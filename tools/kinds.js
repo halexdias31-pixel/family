@@ -8,12 +8,15 @@ const { main } = require('./lib/gen.js');
 const ROOT = path.resolve(__dirname, '..');
 function run() {
   const j = SD.json('data/settings/kinds.json');
-  /* THE FRONT DOORS ARE SAID ONCE (rule 1.75, batch 6): every `find.under` (a kind's or an entry's) is a `doors` name, each named once,
-     so Find's first menu never shows a door out of the owner's order. */
+  /* TWO DOORS, NOTHING PLACED BY HAND (owner, 28 Nov): the front doors are exactly Docket and Find, each named once; exactly one door claims nothing
+     (the rest stand behind it); and no kind or entry says where it stands (`find.under` is gone: kindUnder_ generates it). */
   const doors = (j.doors || []).map(d => d && d.name), bad = [];
   doors.forEach((d, i) => { if (!d || doors.indexOf(d) !== i) bad.push('doors[' + i + '] ' + JSON.stringify(d) + ' is blank or twice'); });
-  const under = (k, f) => String((f && f.under) || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => { if (doors.indexOf(t) < 0) bad.push(k + ': under ' + t + ' is not in kinds.json doors'); });
-  Object.keys(j.kinds || {}).forEach(k => { const f = (j.kinds[k] || {}).find; under(k, f); Object.keys((f && f.entries) || {}).forEach(e => under(k + '.' + e, f.entries[e])); });
+  const front = (j.doors || []).filter(d => d && d.front !== false).map(d => d.name);
+  if (front.join(',') !== 'Docket,Find') bad.push('the front doors are ' + front.join(', ') + ', not exactly Docket and Find');
+  if ((j.doors || []).filter(d => d && !d.kinds && !d.groups).length !== 1) bad.push('kinds.json doors: not exactly one door that claims nothing (where every other kind stands)');
+  const placed = (k, f) => { if (f && f.under !== undefined) bad.push(k + ': find.under ' + JSON.stringify(f.under) + ' places it by hand'); };
+  Object.keys(j.kinds || {}).forEach(k => { const f = (j.kinds[k] || {}).find; placed(k, f); Object.keys((f && f.entries) || {}).forEach(e => placed(k + '.' + e, f.entries[e])); });
   /* THE SETTINGS REGISTRY IS ONE LIST (unify batch 9, setting-for.json folded in): each id once; a `type:` row names its group's col and label
      (a type with no col is a tag only); every `under` is a type it names, so a card is never filed under a type Find has no menu for. */
   const reg = ((j.kinds.setting || {}).cards || []), ids = {}, types = reg.filter(r => /^type:/.test(r.id || '')).map(r => r.id.slice(5));
@@ -43,4 +46,4 @@ function run() {
   return have !== want;
 }
 module.exports = { run };
-main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; every find.under is one of kinds.json doors; the settings registry is whole'));
+main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the front doors are Docket and Find, no kind placed by hand; the settings registry is whole'));

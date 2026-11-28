@@ -581,10 +581,13 @@ function facetAnswersSpec_(facet, values, then) {
      its chip says it (1180: SATs said `Paper 1 · Maths · SATs · KS2`). */
   /* `.answers` IS WHAT MAKES THEM CHIPS ON A LINE rather than rows down the card — see the block of that name in style.css. § */
   /* ---------- A NUMBERED RUN IS A GRID — any facet whose answers are all bare numbers (396) § */
+  /* THE FIRST SCREEN IS EXACTLY THE FRONT DOORS (owner, 28 Nov: Docket and Find), whoever looks: a door off the front (Settings, your own profile)
+     is never a chip here, and a front door holding nothing for this viewer yet is greyed, never missing. */
+  if (facet.field === 'kindLabel') values = FRONT_ORDER.map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
   const grid = numberedRun_(values);
   const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true, act: 'facet-pick',
     data: Object.assign({ tag: tagOf_(facet.field), field: facet.field, value: v.value }, v.also && v.also.length ? { also: JSON.stringify(v.also) } : {}),
-    label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && frontSoonOnly_(v.value) ? 'is-off' : '' }));
+    label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
   return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: opts.concat([skip]) }], then: then || [] };
 }
 

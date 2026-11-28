@@ -367,11 +367,9 @@ if (x.widget && typeof widgetOnColumn_ === 'function') return widgetOnColumn_(x.
 return cardBlock_({ type: 'group', look: 'tool-name', blocks: [{ type: 'group', tag: 'h3', text: x.name }] });
 }
 const SOON_WIDGET_NAMES = { videos: 'Videos', termdates: 'Term dates', libcards: 'Library cards' };
-const SOON_WIDGET_UNDER = { videos: 'Videos' };
 const NEED_CALC_ = { 'Non-calculator': 1, 'Calculator allowed': 1 };
 const FRONT_SOON_MEMO = new WeakMap();
 function frontSoonOnly_(value) {
-if (value === 'Coming soon') return false;
 try {
 const items = stuffItems();
 let by = FRONT_SOON_MEMO.get(items);
@@ -386,7 +384,7 @@ return !b ? soonItems_().some(x => x.top === value) : b.soon;
 }
 function soonItems_() {
 const ws = (typeof TIER_OFF_WIDGETS !== 'undefined' ? TIER_OFF_WIDGETS : []).map(id => ({ kind: 'soon', name: SOON_WIDGET_NAMES[id] || id,
-sub: SOON_WIDGET_NAMES[id] || id, image: '', key: 'soon:w:' + id, soon: 'widget', soonId: id, top: SOON_WIDGET_UNDER[id] || '' }));
+sub: SOON_WIDGET_NAMES[id] || id, image: '', key: 'soon:w:' + id, soon: 'widget', soonId: id }));
 return ws.map(x => Object.assign(x, { text: [x.name, x.sub].join(' ') }));
 }
 const soonSpec_ = x => ({ look: 'soon-card', tags: [{ text: x.name, colour: 0 }, { text: brand('comingSoon', 'Coming soon') }],
@@ -416,14 +414,14 @@ const K = ITEM_KINDS.kinds[k], f = K.find || {};
 if (!f.group) return;
 Object.keys(f.entries || { [(K.card || {}).card || k]: 1 }).forEach(e => {
 if (out[e]) return;
-const o = Object.assign({ kind: k, group: f.group, label: f.label, under: f.under || '', draw: f.draw || '', see: (K.see || {}).who || 'anyone' }, (f.entries || {})[e]);
+const o = Object.assign({ kind: k, group: f.group, label: f.label, draw: f.draw || '', see: (K.see || {}).who || 'anyone' }, (f.entries || {})[e]);
 out[e] = Object.assign(o, { at: (Object.keys(out).length + 1) * 10, card: (x, c) => { if (o.draw === 'none') return ''; const d = o.draw && kindGlobal_(o.draw); return d ? d(x, c) : findCard(x, c); } });
 });
 });
 return (KIND_LIVE = out);
 }
-const toolNameOf_ = x => { const door = ((ITEM_KINDS.kinds.tool || {}).find || {}).under;
-return door && asList_(kindTop_(x)).indexOf(door) !== -1 ? String((x.widget && (x.widget.name || x.widget.id)) || kindOf_(x).label || '') : ''; };
+const toolNameOf_ = x => { const g = ((ITEM_KINDS.kinds.tool || {}).find || {}).group;
+return g && asList_(x.groups || kindOf_(x).group).indexOf(g) !== -1 ? String((x.widget && (x.widget.name || x.widget.id)) || kindOf_(x).label || '') : ''; };
 const kindSees_ = x => { const m = x && kindMap_()[x.kind];
 return !!m && String(m.see).split(',').map(w => w.trim()).some(w => w === 'anyone' || may_(/^(self|family)$/.test(w) ? 'signedIn' : w)); };
 let GROUP_ORDER = null, GROUP_ORDER_FOR = null;
@@ -516,8 +514,7 @@ return [f.field, Object.assign(r, f.read.tag === false ? { tagOf: () => '' } : {
 const FACET_READ = {
 ...facetReadData_(),
 forLabel: { of: x => x.groups || kindOf_(x).group },
-kindLabel: { of: x => kindTop_(x) || x.kindLabel || kindOf_(x).label,
-tagOf: (x, page) => kindTopTag_(x) || (page === 'ans' && isQ_(x) ? ansKind_() : (x.kindLabel || kindOf_(x).label)) },
+kindLabel: { of: x => kindTop_(x) || x.kindLabel || kindOf_(x).label, tagOf: () => '' },
 kindOwn: { of: x => !kindTop_(x) ? '' : notTop_(x, isQ_(x) && questionHasAns_(x) ? [kindOf_(x).label, ansKind_()] : (x.kindLabel || kindOf_(x).label)),
 tagOf: (x, page) => !kindTop_(x) ? '' : notTop_(x, page === 'ans' && isQ_(x) ? ansKind_() : (x.kindLabel || kindOf_(x).label)) },
 ...Object.fromEntries(storeFacets_().map(f => [f, { of: x => x[f] || '' }])),
@@ -708,14 +705,11 @@ return i === -1 ? null : Number(m[2]) * 12 + i;
 };
 function kindRank_() {
 const m = kindMap_(), labels = new Map();
-Object.keys(m).sort((a, b) => m[a].at - m[b].at).forEach(k => {
-if (kindUnder_(k) && !labels.has(kindUnder_(k))) labels.set(kindUnder_(k), labels.size);
-if (!labels.has(m[k].label)) labels.set(m[k].label, labels.size);
-});
+Object.keys(m).sort((a, b) => m[a].at - m[b].at).forEach(k => { if (!labels.has(m[k].label)) labels.set(m[k].label, labels.size); });
 const groups = new Map(groupOrder_().map((g, i) => [g, i]));
 return { labels, groups };
 }
-const FRONT_ORDER = ITEM_KINDS.doors.map(d => d.name);
+const FRONT_ORDER = ITEM_KINDS.doors.filter(d => d.front !== false).map(d => d.name);
 const LADDER_ORDER = (() => { const L = SHARED_SETTINGS.levels.list, rungOf = s => (L.find(e => e.rung && e.stages.indexOf(s) >= 0) || {}).rung;
 const at = (e, i) => e.rung || (rungOf(e.stages[0]) ? rungOf(e.stages[0]) - 0.5 : 100 + i);
 return L.map((e, i) => [e.level, at(e, i)]).sort((a, b) => a[1] - b[1]).map(e => e[0]); })();
@@ -831,22 +825,29 @@ split: Object.keys(folded).length < 2 || !whole ? 0 : (whole - top) / whole,
 perList[facet.field] = out;
 return out;
 }
+function everyCarries_(items, facet) {
+let s = null;
+for (const x of items) {
+const k = new Set(facetOwn_(facet, x).map(spellKey_));
+s = s ? new Set([...s].filter(v => k.has(v))) : k;
+if (!s.size) break;
+}
+return s || new Set();
+}
 function facetValues(items, facet) {
-const all = facetTally_(items, facet).values;
+const tally = facetTally_(items, facet).values, every = facet.field === 'kindLabel' ? null : everyCarries_(items, facet);
+const all = !every || !every.size ? tally : tally.filter(v => ![v.value].concat(v.also || []).some(u => every.has(spellKey_(u))));
 const chips = ((STUFF && STUFF.filters) || []).filter(c => c && !c.any && c.field !== facet.field).map(c => spellKey_(c.value));
 if (!chips.length) return all;
 const said = v => chips.includes(spellKey_(v.value)) || chips.includes(spellKey_(v.show || v.text || v.value));
 return all.some(said) ? all.filter(v => !said(v)) : all;
 }
 const FACET_MAX_ANSWERS = 40;
-const kindUnder_ = k => (kindMap_()[k] || {}).under || '';
-function kindTopTag_(x) {
-const l = asList_(kindTop_(x)); if (l.length < 2) return l[0] || '';
-let g = '';
-try { const f = chipsOn_(STUFF.filters, 'kindLabel').find(f => l.indexOf(f.value) >= 0); g = f ? f.value : kindOf_(x).group; } catch (e) { g = ''; }
-return l.indexOf(g) >= 0 ? g : l[0];
-}
-function kindTop_(x) { return (x && x.top) || (x && x.widget && typeof FIND_WIDGET_GROUPS !== 'undefined' && FIND_WIDGET_GROUPS[x.widget.id]) || (x && kindUnder_(x.kind)) || ''; }
+const kindUnder_ = k => { const m = kindMap_()[k]; if (!m) return '';
+const D = ITEM_KINDS.doors, own = asList_(m.group);
+const d = D.find(d => asList_(d.kinds).indexOf(m.kind) !== -1 || asList_(d.groups).some(g => own.indexOf(g) !== -1)) || D.find(d => !d.kinds && !d.groups);
+return d ? d.name : ''; };
+function kindTop_(x) { return (x && x.top) || (x && kindUnder_(x.kind)) || ''; }
 function notTop_(x, v) { const top = asList_(kindTop_(x)).map(spellKey_); const l = [].concat(v || []).filter(k => k && top.indexOf(spellKey_(k)) === -1); return l.length > 1 ? l : (l[0] || ''); }
 const FACET_MAX_GRID = 200;
 const runNumber_ = v => (/^(?:([A-Za-z]+) )?(\d+)$/.exec(String(v.show || v.value)) || []);
@@ -894,8 +895,9 @@ return ECHO_MEMO_.m[k];
 }
 function nextFacet(items) {
 const asked = STUFF.filters.map(f => f.field);
+if (!asked.length) { const K = facetBy('kindLabel'); if (K) return K; }
 for (const facet of facetOrder_()) {
-if (asked.indexOf(facet.field) === -1 && !facetWhy_(items, facet)) return facet;
+if (asked.indexOf(facet.field) === -1 && !facetWhy_(items, facet) && facetValues(items, facet).length) return facet;
 }
 return null;
 }
@@ -930,9 +932,18 @@ return b.size > 0;
 };
 const over = new Map(list.map(F => [F.field, []]));
 for (const B of live) for (const A of live) if (A !== B && inside(B, A) && !inside(A, B)) over.get(B.field).push(A.field);
+const N = items.length || 1, score = new Map(list.map(F => {
+const at = has[F.field], n = new Map();
+for (const k of at.values()) k.forEach(v => n.set(v, (n.get(v) || 0) + 1 / k.length));
+let left = (N - at.size) * (N - at.size);
+for (const c of n.values()) left += c * c;
+return [F.field, { on: live.indexOf(F) !== -1 ? at.size : -1, left: left / N }];
+}));
+const better = (F, G) => { const a = score.get(F.field), b = score.get(G.field); return a.on !== b.on ? a.on > b.on : a.left !== b.left ? a.left < b.left : false; };
 const out = [], done = new Set(), left = list.slice();
 while (left.length) {
-let i = left.findIndex(F => over.get(F.field).every(f => done.has(f)));
+let i = -1;
+left.forEach((F, j) => { if (over.get(F.field).every(f => done.has(f)) && (i < 0 || better(F, left[i]))) i = j; });
 if (i < 0) i = 0;
 const F = left.splice(i, 1)[0];
 out.push(F); done.add(F.field);
@@ -8104,7 +8115,7 @@ if (i >= 0) goPage(F.id, stuffFirstResult_() + i, true);
 }
 const RETIRED_SHELVES = ['@family. textbooks', 'Icons'];
 const RETIRED_ANSWERS = { shelf: RETIRED_SHELVES, kindLabel: ['Bundles', 'Icons', 'Inserts', 'Content'], documentType: ['Insert'] };
-const MOVED_ANSWERS = { shelf: { Books: BIBLE_SHELF }, kindLabel: { Practice: 'Learn', Library: 'Learn' } };
+const MOVED_ANSWERS = { shelf: { Books: BIBLE_SHELF }, kindLabel: Object.fromEntries(['Practice', 'Library', 'Learn', 'Videos', 'Coming soon', 'Profiles', 'Booking', 'Tools'].map(d => [d, 'Find'])) };
 const MOVED_BY_FACET = { wText: f => placeTextMoved_(f) };
 const placeChipMoved_ = f => (f && MOVED_ANSWERS[f.field] && MOVED_ANSWERS[f.field][f.value]
 ? Object.assign({}, f, { value: MOVED_ANSWERS[f.field][f.value] }) : f && !f.any && Object.prototype.hasOwnProperty.call(MOVED_BY_FACET, f.field) ? MOVED_BY_FACET[f.field](f) : f);
@@ -8121,17 +8132,10 @@ if ((RETIRED_ANSWERS[f.field] || []).indexOf(f.value) !== -1) return true;
 return !facetBy(f.field);
 }
 let FUNNEL_MEMO = { key: null, from: null, items: null };
-const DOORS_OFF = [];
-function doorsOff_(items) {
-if (!DOORS_OFF.length) return items;
-const off = x => { let t = []; try { t = asList_(kindTop_(x)); } catch (e) { return false; } return t.length > 0 && t.every(d => DOORS_OFF.indexOf(d) >= 0); };
-const keep = x => { let t = []; try { t = asList_(kindTop_(x)); } catch (e) { return x; } const k = t.filter(d => DOORS_OFF.indexOf(d) < 0); return k.length === t.length ? x : Object.assign({}, x, { top: k.length === 1 ? k[0] : k }); };
-return items.filter(x => !off(x)).map(keep).concat(DOORS_OFF.map(d => ({ kind: 'soon', name: d, sub: d, image: '', key: 'soon:door:' + d, soon: 'widget', soonId: d, top: d, text: d })));
-}
 function stuffItems() {
 const key = itemMemoKey_();
 if (!(FUNNEL_MEMO.from === DATA && FUNNEL_MEMO.key === key)) {
-FUNNEL_MEMO = { key: key, from: DATA, items: doorsOff_(stuffItemsBuild_()).filter(kindSees_) };
+FUNNEL_MEMO = { key: key, from: DATA, items: stuffItemsBuild_().filter(kindSees_) };
 }
 const admit = writingAdmit_();
 if (ITEM_MEMO.from === DATA && ITEM_MEMO.key === key + '|' + admit) return ITEM_MEMO.items;
@@ -8303,6 +8307,7 @@ const LEVEL_TABLE = SHARED_SETTINGS.levels.list;
 ;
 /* js/find-doors.js */
 const DOOR_FIELD = 'kindLabel';
+const bookingFilters_ = () => { const m = kindMap_().bookform || {}; return [{ field: DOOR_FIELD, value: kindUnder_('bookform') }, { field: 'forLabel', value: m.group }]; };
 function profileTypes_(p, tutor) {
 const out = [], role = String((p && p.role) || ''), admin = seeMay_('find:admin-tags');
 const titles = Object.keys(((SHARED_SETTINGS.roles || {}).titles) || {}).join('|');
@@ -8454,16 +8459,13 @@ try { if (typeof paintStuff === 'function') inFinder_(FINDER, () => paintStuff(t
 function doorItems_() {
 return [].concat(profileDoorItems_(), settingDoorItems_());
 }
-const guestDoors_ = () => typeof can_ !== 'function' ? [] : FRONT_ORDER.filter(d => d !== 'Learn' && PRACTICE_DOORS.indexOf(d) === -1 && can_('anyone', 'item', d.toLowerCase() + ':read'));
-function findSignedOut_(x) { const doors = guestDoors_(); return kindTop_(x) === 'Settings' || asList_(kindTop_(x)).some(t => doors.indexOf(t) !== -1) || x.kind === 'bookform' || (guestLibrary_() && libraryCard_(x)) || (guestPractice_() && practiceCard_(x)); }
+const guestGroups_ = () => typeof can_ !== 'function' ? [] : groupOrder_().filter(g => can_('anyone', 'item', String(g).toLowerCase() + ':read'));
+function findSignedOut_(x) { const gs = guestGroups_(); return kindTop_(x) === 'Settings' || asList_(x.groups || kindOf_(x).group).some(g => gs.indexOf(g) !== -1) || x.kind === 'bookform' || (guestLibrary_() && libraryCard_(x)) || (guestPractice_() && practiceCard_(x)); }
 const guestPractice_ = () => typeof can_ === 'function' && can_('anyone', 'item', 'question:read');
-const PRACTICE_DOORS = ITEM_KINDS.doors.filter(d => d.practice).map(d => d.name);
-const practiceDoor_ = x => asList_(kindTop_(x)).some(t => PRACTICE_DOORS.indexOf(t) !== -1);
-const practiceCard_ = x => !!x && x.kind !== 'answer' && (x.kind === 'question' || practiceDoor_(x));
+const practiceCard_ = x => !!x && x.kind === 'question';
 const guestLibrary_ = () => typeof can_ === 'function' && can_('anyone', 'item', 'library:read');
 function libraryCard_(x) {
 if (!x || x.kind === 'question' || x.kind === 'answer') return false;
-if (practiceDoor_(x) && x.kind !== 'practical') return false;
 return asList_(x.groups || kindOf_(x).group).indexOf('Learning') !== -1;
 }
 const VENUE_PIX = {
@@ -8499,7 +8501,8 @@ if (to[0] !== 'find') return false;
 if (to[1] === 'Settings') { findSettings_(to[2] || ''); return true; }
 const pick = /^(\w+)=(.+)$/.exec(to.slice(2).join(':'));
 if (!to[1] && !pick) return false;
-const filters = (to[1] ? [{ field: DOOR_FIELD, value: to[1] }] : []).concat(pick ? [{ field: pick[1], value: pick[2] }] : []);
+const door = to[1] && ((MOVED_ANSWERS.kindLabel || {})[to[1]] || to[1]), group = door !== to[1] && groupOrder_().indexOf(to[1]) !== -1;
+const filters = (door ? [{ field: DOOR_FIELD, value: door }] : []).concat(group ? [{ field: 'forLabel', value: to[1] }] : [], pick ? [{ field: pick[1], value: pick[2] }] : []);
 finderSet_(FINDERS.stuff, { filters, show: true }); go('stuff'); return true;
 }
 let SETTING_CARDS_ON_ = null;
@@ -10224,10 +10227,11 @@ return [facetAnswersSpec_(facet, values, [sw != null ? sw : typeof awaiting_ ===
 }
 function facetAnswersSpec_(facet, values, then) {
 const skip = { text: text_('doesnt-matter'), act: 'facet-skip', data: { field: facet.field }, look: 'is-skip' };
+if (facet.field === 'kindLabel') values = FRONT_ORDER.map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
 const grid = numberedRun_(values);
 const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true, act: 'facet-pick',
 data: Object.assign({ tag: tagOf_(facet.field), field: facet.field, value: v.value }, v.also && v.also.length ? { also: JSON.stringify(v.also) } : {}),
-label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && frontSoonOnly_(v.value) ? 'is-off' : '' }));
+label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
 return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: opts.concat([skip]) }], then: then || [] };
 }
 setTimeout(() => { try { if (awaiting_() && SCREENS[FINDER.id]) paint(FINDER.id); } catch (e) { oops_(e, 'find:early'); } }, 0);
@@ -16163,7 +16167,7 @@ BOOKING.how = text_('waiting-list-class');
 BOOKING.joining = openClassLabel_(j);
 joiningSet_();
 closeStep_();
-finderSet_(FINDERS.stuff, { filters: [{ field: DOOR_FIELD, value: 'Booking' }], show: true });
+finderSet_(FINDERS.stuff, { filters: bookingFilters_(), show: true });
 go('stuff');
 PAGE.stuff = stuffQuestionPage_() + 1;
 paintPager('stuff', true);
@@ -16176,7 +16180,7 @@ BOOKING.how = text_('instant-class');
 BOOKING.joining = openClassLabel_(j);
 joiningSet_();
 closeStep_();
-finderSet_(FINDERS.stuff, { filters: [{ field: DOOR_FIELD, value: 'Booking' }], show: true });
+finderSet_(FINDERS.stuff, { filters: bookingFilters_(), show: true });
 go('stuff');
 PAGE.stuff = stuffQuestionPage_() + 1;
 paintPager('stuff', true);
@@ -16870,7 +16874,7 @@ function mechExtras_(x) { const r = x.mech || {}; return x.mFile === 'models' &&
 window.CARD_EXTRAS_MORE = Object.assign(window.CARD_EXTRAS_MORE || {}, { mech: mechExtras_ });
 on('mech-parts', el => {
 const c = (MECH.cars && MECH.cars.get(el.dataset.engine)) || {};
-finderSet_(finderAt_(el), { filters: [{ field: 'kindLabel', value: 'Learn' }, { field: 'subject', value: MECH_SUBJECT },
+finderSet_(finderAt_(el), { filters: [{ field: 'kindLabel', value: kindUnder_('mech') }, { field: 'subject', value: MECH_SUBJECT },
 { field: 'mScope', value: MECH_PART }, { field: 'mMake', value: c.make || '' }, { field: 'mModel', value: c.model || '' },
 { field: 'mEngine', value: el.dataset.engine }, { field: 'documentType', value: 'Part' }].filter(f => f.value) });
 });

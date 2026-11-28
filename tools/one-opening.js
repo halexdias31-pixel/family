@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-/* @family. — tools/one-opening.js THE ONE-OPENING CHECK (rule 1.75, owner queue item 9, 24 Nov: "What kind / What for / Which as one question; a chip always has a name"):
-   a tutor saw "Practice", "Any which", "Questions" — three questions saying one thing. Find opens on ONE question, What kind, its answers one flat set
-   (kinds.json `doors`: Practice, Library, Tools …; Questions, Answers and Inserts one step inside Practice, owner 24 Nov), and no question after it asks the same again.
-   Counted: the funnel's live facets (one kind question: forLabel, kindLabel, kindOwn — only kindLabel asked; Which only inside Practice); every asked facet's label a phrasebook word
-   (data/settings/words.json); and, on a phone for a child and for a guest, the opening's answers are the doors, and every chip on the page — the menu's answers,
+/* @family. — tools/one-opening.js THE ONE-OPENING CHECK (rule 1.75, owner queue item 9, 24 Nov: "a chip always has a name"; owner 28 Nov: TWO DOORS):
+   the owner opened the site and saw the old hand-made menu, many tags at the top. The first screen is EXACTLY TWO DOORS, Docket and Find
+   (kinds.json `doors` not marked `front: false`; Settings is your own profile, never a chip), for a child and an admin alike; under each door no
+   door is offered again; every asked facet's label is a phrasebook word (data/settings/words.json); and every chip on the page — the menu's answers,
    the chosen chips, "Doesn't matter" answered — has a name: never empty, never a bare "*" (only sign-in's PIN dots, `.sign-dot`, by design).
    `--prove` breaks each rule in the page and fails unless every break is caught. Run by tools/build.js after `bundle`. */
 'use strict';
@@ -15,19 +14,19 @@ const WORDS = SD.phrasebook();
 const KINDS = SD.raw('data/settings/kinds.json');
 const FACETS = SD.raw('data/settings/facets.json');
 
-/* THE KIND QUESTIONS: of these, only the opening one may be asked. */
-/* Which (kindOwn) is asked inside Practice only (owner, 24 Nov: Questions, Answers and Inserts out of the main menu, back under Practice). */
-const KIND_FIELDS = ['forLabel', 'kindLabel'];
+/* THE DOORS' QUESTION, and the doors the first screen shows: kinds.json's, read here from the file, not the page. */
 const OPENING = 'kindLabel';
+const FRONT = KINDS.doors.filter(d => d.front !== false).map(d => d.name);
 const ANY = "Doesn't matter";
 
 /* THE BREAKS --prove makes, each one way the opening could split again or a chip lose its name. */
 const BREAKS = [
   { name: 'none' },
-  { name: 'What for asked again', js: () => { ITEM_KINDS.facets.find(f => f.field === 'forLabel').active = true; FACET_LIVE = null; } },
+  { name: 'Settings a front door again', js: () => { FRONT_ORDER.push('Settings'); } },
+  { name: 'a door missing from the front', js: () => { FRONT_ORDER.shift(); } },
+  { name: 'a hand-made tag at the top', js: () => { const real = nextFacet; nextFacet = items => (STUFF.filters || []).length ? real(items) : facetBy('forLabel'); } },
   { name: 'a label off the phrasebook', js: () => { ITEM_KINDS.facets.find(f => f.field === 'subject').label = ''; } },
   { name: 'a bare * chip', js: () => { chipText_ = () => '*'; } },
-  { name: 'Questions a door again', js: () => { ITEM_KINDS.doors.unshift({ name: 'Questions', practice: true }); } },
 ];
 
 const COUNT = { chips: 0, doors: 0 };
@@ -40,8 +39,7 @@ async function look(as, brk) {
     if (brk && brk.js) await pg.evaluate(brk.js);
     const W = words();
     const live = await pg.evaluate(() => ({ asked: facetList().map(f => f.field), rows: ITEM_KINDS.facets.filter(f => f.active !== false).map(f => [f.field, f.label]), doors: ITEM_KINDS.doors.map(d => d.name) }));
-    const kinds = live.asked.filter(f => KIND_FIELDS.indexOf(f) !== -1);
-    if (kinds.length !== 1 || kinds[0] !== OPENING) bad.push(as + ': the kind is asked as ' + (kinds.join(' + ') || 'nothing') + ', not one question (' + OPENING + ')');
+    if (live.asked.indexOf(OPENING) === -1) bad.push(as + ': the doors (' + OPENING + ') are not asked');
     /* THE LABEL'S WORD (facets.json, a words.json key) and what the page shows for it (that word, said). */
     live.rows.forEach(([f, shown]) => { const r = FACETS.find(x => x.field === f) || {}, l = r.label;
       if (!l || !W.has(l) || !shown || shown !== WORDS[l]) bad.push(as + ': facet ' + f + "'s label \"" + (l || '') + '" (shown "' + (shown || '') + '") is no phrasebook word'); });
@@ -56,14 +54,16 @@ async function look(as, brk) {
         all: [...new Set(els)].filter(e => e.offsetParent).map(e => ({ t: e.textContent.replace(/\s+/g, ' ').replace(/[✕×]/g, '').trim(), dot: e.matches('.sign-dot') })) };
     });
     const named = (c, where) => c.all.forEach(x => { COUNT.chips++; if (!x.dot && (!x.t || /^\*+$/.test(x.t))) bad.push(as + ': a chip with no name ("' + x.t + '") ' + where); });
+    /* THE FIRST SCREEN DRAWN AFRESH, so a break made after the page opened is on it. */
+    if (as !== 'none') { await pg.evaluate(() => inFinder_(FINDERS.stuff, () => { STUFF.filters = []; paintStuff(); })).catch(() => {}); await pg.waitForTimeout(600); }
     const open = await chips();
     named(open, 'at the opening');
     /* SIGNED OUT, THE WELCOME SCREEN: its sign-in chips ("@name * * * *", by design) are named or PIN dots; Find's doors are asked once signed in. */
     if (as === 'none') return bad;
     if (open.q && open.q !== OPENING) bad.push(as + ': Find opens on ' + open.q + ', not ' + OPENING);
     const front = open.ask.filter(t => t !== ANY);
-    const doorsOn = front.filter(t => live.doors.indexOf(t) !== -1);
-    if (!doorsOn.length || doorsOn.length !== front.length) bad.push(as + ': the opening\'s answers are not the doors (' + front.join(', ') + ')');
+    const doorsOn = front.filter(t => FRONT.indexOf(t) !== -1);
+    if (front.join(',') !== FRONT.join(',')) bad.push(as + ': the first screen shows ' + (front.join(', ') || 'nothing') + ', not exactly the two doors ' + FRONT.join(' and '));
     /* EACH OPENING ANSWER: the next question never says an opening answer again (Practice › Questions). */
     COUNT.doors = Math.max(COUNT.doors, doorsOn.length);
     for (const d of doorsOn) {
@@ -71,7 +71,7 @@ async function look(as, brk) {
       await SB.tap(pg, d);
       const c = await chips();
       named(c, 'under ' + d);
-      const again = c.ask.filter(t => t !== d && front.indexOf(t) !== -1);
+      const again = c.ask.filter(t => live.doors.indexOf(t) !== -1);
       if (again.length) bad.push(as + ': under ' + d + ' the next question offers ' + again.join(', ') + ' — an opening answer asked twice');
     }
     /* "Doesn't matter" ANSWERED: its chip says the question by name. */
@@ -102,7 +102,7 @@ async function run() {
     return;
   }
   const bad = await check(null);
-  console.log('one-opening: Find opens on one question (What kind), answers the kinds.json doors, every chip named — for a child, an admin and the welcome screen: ' + COUNT.doors + ' opening answers walked, ' + COUNT.chips + ' chips read' + (bad.length ? '' : ' — ok'));
+  console.log('one-opening: the first screen is exactly the two doors (' + FRONT.join(', ') + '), none offered again, every chip named — for a child, an admin and the welcome screen: ' + COUNT.doors + ' opening answers walked, ' + COUNT.chips + ' chips read' + (bad.length ? '' : ' — ok'));
   bad.forEach(b => console.log('  ' + b));
   await SB.done();
   if (bad.length) throw new Error('one-opening: ' + bad.length + ' problem(s)');

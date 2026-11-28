@@ -41,7 +41,7 @@ async function run() {
   const bad = [];
   const pg = await SB.open({ user: Object.assign({}, SB.USERS.admin, { owner: true, todo: JSON.stringify(DOCKET) }), answer: backend(JSON.stringify(DOCKET)), dark: true });
   try {
-    for (const t of ['Tools', 'Docket']) await SB.tap(pg, t);
+    for (const t of ['Docket']) await SB.tap(pg, t);
     await pg.waitForTimeout(600);
     const heads = await pg.evaluate(() => [...document.querySelectorAll('#screen .kc-docket')].map(c => c.getAttribute('aria-label')));
     if (heads.length !== 1 || !/Docket/.test(heads[0] || '')) bad.push('(card) the Docket is not one card named Docket: ' + JSON.stringify(heads));
