@@ -645,17 +645,6 @@ function waitlistWhen(jobId) {
   };
 }
 
-/* ---------- WHAT THE JOURNEY TO A VENUE COSTS § */
-function travelCost(venueName, sessions) {
-  if (!S(venueName)) return 0;
-  /* THE BUILDING, WHICHEVER ROOM. § */
-  const v = spaceOf_(venueName).venue;
-  if (!v) return 0;
-  const each = N(v.travel_cost);
-  if (each <= 0) return 0;
-  return Math.round(each * Math.max(1, N(sessions) || 1) * 100) / 100;
-}
-
 /* ---------- THE SERVER'S OWN PRICE (owner, 17 Nov): the phone's figures are never kept ----------
    The site's `priceFrom` (js/core-price.js, copied whole as `priceCore_` by tools/cards-gen.js) over the sheet's own rows,
    in the shape the site's payload gives them (`tutorOut_`, `getFamilyVenues_`, `getPayloadSite_`), so an honest phone and this agree to the penny. */
@@ -694,7 +683,7 @@ function serverPrice_(body, data) {
   if (!SH || !e) return null;
   const p2 = x => String(Math.round((Number(x) || 0) * 100) / 100);
   return { price: String(SH.pays), profit: String(SH.admin), tutorPay: String(SH.tutor),
-           gross: p2(e.charged), tutorPayout: p2(e.tutorPayout), venueCost: p2(e.venue), cardFees: p2(e.cardFees), netProfit: p2(e.net) };
+           gross: p2(e.charged), tutorPayout: p2(e.tutorPayout), travel: p2(e.travel), venueCost: p2(e.venue), cardFees: p2(e.cardFees), netProfit: p2(e.net) };
 }
 
 /* ---------- WHAT A WAITLIST SEAT COSTS § */

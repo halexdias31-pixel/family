@@ -1474,7 +1474,9 @@ function bookMoney_(m) {
   const pos = x => { const v = Number(x); return isFinite(v) && v > 0 ? v : 0; };
   const teaching = pos(m.tutorPay) + pos(m.profit);
   const venue = pos(m.venue);
-  const gross = teaching + venue;
+  /* TRAVEL (owner, 28 Nov): config `travel_fee` per whole in-person lesson, none online; never discounted, all of it the tutor's. */
+  const travel = pos(m.travel);
+  const gross = teaching + venue + travel;
   const d = m.discount || {};
   const discountType = d.type === '%' ? '%' : (d.type === '£' ? '£' : '');
   const discountValue = discountType ? pos(d.value) : 0;
@@ -1485,7 +1487,7 @@ function bookMoney_(m) {
   const tutor = pos(m.tutorPay), p = pos(m.feePct) / 100, f = pos(m.feeFixed);
   const discount = Math.min(Math.round(asked * 100) / 100, teaching);
   const scale = teaching > 0 ? 1 - discount / teaching : 1;
-  const tutorPayout = Math.round(tutor * scale * 100) / 100;
+  const tutorPayout = Math.round((tutor * scale + travel) * 100) / 100;
   const charged = Math.round((gross - discount) * 100) / 100;
   const cardFees = charged > 0 ? Math.round((charged * p + f) * 100) / 100 : 0;
   /* THE MANAGERS' PART OF THE EXTRA-SEAT MONEY, after the discount like the tutor's (`chainShares_`); it comes out of @family.'s. */
@@ -1494,7 +1496,7 @@ function bookMoney_(m) {
     amount: Math.round(seatMoney * x.share * 100) / 100 }));
   const managerTotal = Math.round(managers.reduce((a, x) => a + x.amount, 0) * 100) / 100;
   const net = Math.round((charged - tutorPayout - venue - cardFees - managerTotal) * 100) / 100;
-  return { managers, managerTotal, seatMoney,
+  return { managers, managerTotal, seatMoney, travel,
     gross, discount, discountType, discountValue, discountCode: String(d.code || ''),
     absorbedBy: discount ? text_('shared-with-tutor') : '',
     charged, teaching, tutorPayout, venue, cardFees, net, margin: charged > 0 ? net / charged : 0,
@@ -1559,7 +1561,9 @@ function priceKnobs_() {
     return (isNaN(x) || x <= 0) ? 1 : x;
   };
   const openRate = () => cvD('open_tutor_rate', 10);
-  return { cv, cvD, sur, openRate };
+  /* THE TRAVEL FEE (owner, 28 Nov): one config row, £ per whole in-person lesson (default 5). */
+  const travelFee = () => cvD('travel_fee', 5);
+  return { cv, cvD, sur, openRate, travelFee };
 }
 
 /* The booking as asked for, every field defaulted, so an empty spec still prices. */
@@ -1756,10 +1760,10 @@ function priceFrom(spec) {
 
   const promoAdj = activePromoFactor({ subjects, n, weeks: W, day, time, level,
                                        lessonCount: spec.lessonCount || 1 });
-  const { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal,
+  const { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal, travel,
           cost, tutorHourly, belowMinWage, mo, total, wholeTotal, shareAmount } = priceMoney_(spec, knobs,
     { R, fSeats, discountFactor, promoAdj, V, splitOthers, bookedDays, sessionDates, slots,
-      chargeRate, avgSubject, L, D, T, fSubjects, cUsed, bUsed, M, tutorRow,
+      chargeRate, avgSubject, L, D, T, fSubjects, cUsed, bUsed, M, tutorRow, online: norm(loc) === 'online',
       rows: { chargeRate, avgSubject, fSubjectCount: fSubjects, L, D, T, fChildrenAll: fSeats, n } });
   return {
     i, total, weeks, slots, n, V, loc, day, time, level, subjects, tutor, interval, endDate, startDate, lastSun,
@@ -1786,7 +1790,7 @@ function priceFrom(spec) {
     usingTutorRate,
     perChildHourly, addSubjects, addChildren, fSubjectCount, fChildrenAll, fBulk, fAdvance,
     discountFactor, discountFloored, F, R,
-    chargePerHour, hoursTotal, tutorPay, venueTotal, cost, tutorHourly, belowMinWage,
+    chargePerHour, hoursTotal, tutorPay, venueTotal, travel, cost, tutorHourly, belowMinWage,
     promoAdj, splitOthers, splitShares, shareAmount, profitTotal, wholeTotal,
     // THE MONEY BLOCK'S FIGURES, whole-booking — see `bookMoney_`. Only an admin's screen draws them.
     earn: mo,
@@ -1825,6 +1829,9 @@ function priceMoney_(spec, knobs, p) {
   const tutorPay    = Math.min(tutorHour, rate) * hoursTotal;
   const profitTotal = rate * hoursTotal - tutorPay;
   const venueTotal  = V * hoursTotal;                                   // venue gets
+  /* TRAVEL: per whole lesson (not per child), £0 when the lesson is online (the Online venue row); only once there is a priced total. */
+  const lessons = sessionDates.length || slots || 0;
+  const travel = (hoursTotal && !p.online) ? pence_(knobs.travelFee() * lessons) : 0;
   const cost        = tutorPay + venueTotal;                            // what the job costs us
 
   /* THE TUTOR'S REAL £/HOUR, shown (never clamped) so a discount under minimum wage is seen. */
@@ -1836,12 +1843,13 @@ function priceMoney_(spec, knobs, p) {
     hours: hoursTotal,
     tutorPay, profit: profitTotal, venue: venueTotal,
     discount: spec.discount || null, seatMoney: seatHour * hoursTotal, chain,
+    travel,
     feePct: knobs.cvD('card_fee_pct', 0), feeFixed: knobs.cvD('card_fee_fixed', 0),
   });
   /* THE TOTAL IS THE CHARGED FIGURE NOW, still per family. § */
   const total = teachTotal === null ? null : mo.charged / splitShares;
   const wholeTotal = total === null ? null : mo.charged;
-  return { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal,
+  return { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal, travel,
            cost, tutorHourly, belowMinWage, mo, total, wholeTotal, shareAmount: total };
 }
 return { priceFrom, bookMoney_, bookShares_, parseDMY };

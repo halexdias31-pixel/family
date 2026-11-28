@@ -446,7 +446,6 @@ function postCreateJob_(body, action, began) {
   if (tooMany) return jsonOut({ error: tooMany });
 
   /* THE ONE NUMBER THE PHONE MUST NOT CHOOSE, checked before anything is written. § */
-  /* ---------- IF THE CLIENT IS PAYING THE TRAVEL, IT IS ADDED HERE AND NOWHERE ELSE § */
   /* ---------- HOW MANY TIMES SOMEBODY MAKES THE JOURNEY § */
   const sessionCount = S(body.dates).split(',').filter(Boolean).length || 1;
 
@@ -454,9 +453,6 @@ function postCreateJob_(body, action, began) {
   const priced = serverPrice_(body);
   if (!priced) return jsonOut({ error: 'This booking has no price yet — tick its hours and a term. Nothing has been booked.' });
   Object.assign(body, priced);
-  const travel = travelCost(S(body.location), sessionCount);
-  const chargeTravel = N(cfg3.travel_on_client) > 0 && travel > 0;
-  if (chargeTravel) body.price = N(body.price) + travel;
 
   const jobId = S(body.forceItemId) || ('J-' + Date.now());
   const named = S(body.requestedTutor) && !/^(no preference|any)$/i.test(S(body.requestedTutor));
@@ -540,10 +536,10 @@ function createJobRow_(body, ctx) {
     price_total: N(body.price),
     /* WHAT THE TUTOR EARNS, which `priceFrom` works out on the phone beside `profit` below and which was dropped here — `tutor_pay` was written as an empty string on § */
     tutor_pay: S(body.tutorPay) !== '' ? Math.round(N(body.tutorPay) * 100) / 100 : '',
-    travel_paid: travelCost(S(body.location), sessionCount),
+    /* THE TRAVEL (owner, 28 Nov): priceFrom's own figure, already in price_total and tutor_pay. */
+    travel_paid: N(body.travel),
     /* THE SUBTRACTION, rather than whatever the phone worked out. § */
-    admin_profit: Math.round((N(body.profit)
-      - (N(cfg3.travel_on_client) ? 0 : travelCost(S(body.location), sessionCount))) * 100) / 100,
+    admin_profit: Math.round(N(body.profit) * 100) / 100,
     // Who else is splitting this booking. Stored on the job because it's a fact ABOUT the
     // booking — who was invited to share it — not about any one person's account.
     split_emails: takesAllSeats_(body.location) ? '' : S(body.splitEmails),

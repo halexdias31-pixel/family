@@ -599,8 +599,8 @@ const CONFIG_DEFAULTS = [
   ['open_tutor_rate', 10, "the hourly rate for a tutor nobody chose (No preference bookings and waitlist seats alike)"],
   ['waitlist_extra_seat', 3, 'added to the HOURLY total for each seat after the first. 3 = £3'],
 
-  /* ---------- WHO CARRIES THE TRAVEL § */
-  ['travel_on_client', 0, 'set to 1 to add the venue travel cost to what the client pays, as its own line on the receipt. 0 = you absorb it'],
+  /* THE TRAVEL FEE (owner, 28 Nov): £ per whole in-person lesson, added to the price and paid wholly to the tutor; an online lesson has none. */
+  ['travel_fee', 5, 'pounds per whole in-person lesson (not per child), added to what the client pays and all paid to the tutor. Online lessons: 0'],
   /* ---------- WHAT A BOOKING COSTS BEYOND THE TUTOR AND THE ROOM (docs/history/353) § */
   ['card_fee_pct', '', 'card fee as a PERCENT of what the client is charged: 1.5 means 1.5%. Blank = 0. Only the admin Money block and the frozen job row use it; nobody is charged it'],
   ['card_fee_fixed', '', 'card fee in pounds per booking, on top of card_fee_pct: 0.2 means 20p. Blank = 0'],
