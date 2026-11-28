@@ -1675,6 +1675,20 @@
      "on": "doneOn",
      "daily": "repeat"
     },
+    "rotate": {
+     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group least recently ticked (its `picks`); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all); a row in a `buys` item's `bought` comes first until ticked; a row's `place` is the line's (out counts as time away). js/map.js dkRot_; the rows reach the plan as DK_POOLS (backend docketPools_).",
+     "food": {
+      "list": "food",
+      "by": "group",
+      "share": "styles",
+      "any": "any",
+      "lead": "Protein"
+     },
+     "exercise": {
+      "list": "exercise",
+      "by": "group"
+     }
+    },
     "fields": [
      {
       "f": "title",
@@ -1849,6 +1863,42 @@
       "f": "noAI",
       "type": "flag",
       "say": "no generative AI: tracked only, nothing on the site helps with its content"
+     },
+     {
+      "f": "rotate",
+      "type": "text",
+      "max": 40,
+      "say": "a rotating line (owner, 28 Nov): the key of docket.list.rotate whose rows it shows (food, exercise)"
+     },
+     {
+      "f": "of",
+      "type": "text",
+      "max": 40,
+      "say": "the rotating line's group of that list (Protein, Carbs, Veg, Fruit, Dairy, Fats; push, pull, legs, core)"
+     },
+     {
+      "f": "chose",
+      "type": "text",
+      "max": 300,
+      "say": "a row swapped to by a tap, for the cycle `choseOn` only, kept only while it still fits (js/map.js dkRot_)"
+     },
+     {
+      "f": "choseOn",
+      "type": "text",
+      "max": 16,
+      "say": "the cycle of `chose` (dkOn_)"
+     },
+     {
+      "f": "buys",
+      "type": "text",
+      "max": 40,
+      "say": "the Shopping item (owner, 28 Nov): its fold marks rows of this rotate list as bought"
+     },
+     {
+      "f": "bought",
+      "type": "titles",
+      "max": 300,
+      "say": "rows marked bought (no counts: owner 28 Nov); each comes first in its group until it is ticked as eaten"
      }
     ]
    },
@@ -2921,6 +2971,26 @@
       "f": "how",
       "type": "text",
       "max": 8000
+     },
+     {
+      "f": "group",
+      "type": "choice",
+      "options": [
+       "Protein",
+       "Carbs",
+       "Veg",
+       "Fruit",
+       "Dairy",
+       "Fats"
+      ],
+      "def": "",
+      "say": "its meal line (owner, 28 Nov): Protein, Carbs, Veg, Fruit, Dairy or Fats"
+     },
+     {
+      "f": "styles",
+      "type": "text",
+      "max": 200,
+      "say": "the meal styles it goes in, comma-separated (breakfast, bowl, pasta, potato, wrap; any fits all): the lines of one cycle share one"
      }
     ]
    },
@@ -2935,7 +3005,9 @@
      "price",
      "minutes",
      "meal",
-     "how"
+     "how",
+     "group",
+     "styles"
     ]
    },
    "find": {
@@ -3027,6 +3099,146 @@
        "f": "how",
        "type": "long",
        "label": "how"
+      }
+     ]
+    }
+   }
+  },
+  "exercise": {
+   "shape": "Card", "bodyAs": "item",
+   "list": {
+    "name": "Exercise",
+    "say": "ONE LIST KIND (owner, 28 Nov): the owner's exercises, rows of the items tab (`exercise`), shown one a group by the Docket's rotating lines (docket.list.rotate).",
+    "store": {
+     "tab": "exercise"
+    },
+    "save": "as-is",
+    "fields": [
+     {
+      "f": "name",
+      "type": "text",
+      "max": 300
+     },
+     {
+      "f": "group",
+      "type": "choice",
+      "options": [
+       "push",
+       "pull",
+       "legs",
+       "core"
+      ],
+      "def": ""
+     },
+     {
+      "f": "place",
+      "type": "choice",
+      "options": [
+       "home",
+       "out"
+      ],
+      "def": "",
+      "say": "out counts as time away on the Docket (owner, 28 Nov)"
+     },
+     {
+      "f": "kit",
+      "type": "text",
+      "max": 200
+     }
+    ]
+   },
+   "source": "the owner's exercises (owner, 28 Nov); rows in the items tab",
+   "sheet": {
+    "tab": "exercise",
+    "id": "exercise_id",
+    "columns": [
+     "exercise_id",
+     "name",
+     "group",
+     "place",
+     "kit"
+    ]
+   },
+   "find": {
+    "group": "Life",
+    "label": "exercise",
+    "under": "Settings",
+    "from": "store",
+    "new": "New exercise",
+    "facets": [
+     "forLabel",
+     "kindLabel"
+    ]
+   },
+   "card": {
+    "look": "kc-facts",
+    "lines": true,
+    "name": "name",
+    "tags": [
+     "group",
+     "place"
+    ]
+   },
+   "see": {
+    "who": "owner"
+   },
+   "forms": {
+    "exercise-new": {
+     "ask": "find",
+     "store": true,
+     "skip": true,
+     "send": {
+      "t": "Save"
+     },
+     "say": "the \"New exercise\" card in Find (form.js storeSend_), as New food.",
+     "fields": [
+      {
+       "f": "name",
+       "type": "text",
+       "label": "name-2"
+      },
+      {
+       "f": "group",
+       "type": "choice",
+       "label": "group",
+       "options": [
+        {
+         "v": "push",
+         "t": "Push"
+        },
+        {
+         "v": "pull",
+         "t": "Pull"
+        },
+        {
+         "v": "legs",
+         "t": "Legs"
+        },
+        {
+         "v": "core",
+         "t": "Core"
+        }
+       ]
+      },
+      {
+       "f": "place",
+       "type": "choice",
+       "label": "place",
+       "options": [
+        {
+         "v": "home",
+         "t": "Home"
+        },
+        {
+         "v": "out",
+         "t": "Out"
+        }
+       ]
+      },
+      {
+       "f": "kit",
+       "type": "text",
+       "label": "kit"
       }
      ]
     }
@@ -3923,6 +4135,7 @@
    "fact",
    "partner",
    "food",
+   "exercise",
    "task",
    "drive_area", "archive"
   ],
