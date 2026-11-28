@@ -578,13 +578,7 @@ function dpTutors_(add) {
       }
       if (!N(r.rate_per_hour)) {
         add('stops bookings', personDisplayName(r) + ' has no hourly rate',
-            'Their bookings will price at the open rate.');
-      }
-      /* THEIR OWN CUT OF AN EXTRA SEAT (docs/history/345), typed into the sheet by hand where the card's refusal cannot reach. § */
-      const cut = S(r.extra_seat_cut);
-      if (cut !== '') {
-        add('pricing looks wrong', personDisplayName(r) + "'s extra_seat_cut is " + cut,
-            'It is ignored since 8 Nov: config B is the one @family. share for every tutor. Clear the cell.');
+            'No preference never picks them, and they cannot be booked by name at a price.');
       }
     }
     /* Email is how everybody finds out anything. Without one, every notification this system

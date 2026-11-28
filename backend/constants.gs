@@ -203,8 +203,6 @@ const SCHEMA = {
     "rate_per_hour", "extra_seat_rate",
     /* THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov): "Maths=1.1, GCSE=1.2", blank or unnamed = 1. */
     "subject_mult", "level_mult",
-    /* THE BUSINESS'S CUT OF AN EXTRA SEAT, PER TUTOR (docs/history/345) — a fraction of THIS tutor's rate, beside their own share. § */
-    "extra_seat_cut",
     /* WHO MANAGES THIS TUTOR (13 Nov): a person id the tutor chooses (an admin may too); blank is the admin. `chainShares_` splits the extra-seat money up it. */
     "manager",
     "min_students", "max_students", "min_hours", "max_hours",
@@ -244,8 +242,6 @@ const SCHEMA = {
     "postcode", "lat", "lng",
     "town", "photo", "link", "description",
     "cost_per_hour",
-    /* ---------- WHAT IT COSTS TO SEND SOMEBODY HERE § */
-    "travel_cost",
     "max_students", "min_students",
     /* TRUE where a booking takes every seat the tutor holds (owner, 8 Nov: the client's house) — a field, so no code checks a name. */
     "takes_all_seats",
@@ -1066,7 +1062,6 @@ const RATE_MAX = 200;
 const SEAT_RATE_MAX = 1;
 
 /* ---------- AND THE BUSINESS'S CUT OF AN EXTRA SEAT, WHICH IS ON THE RATE PAGE AND NOT THE FIFTH OF THEM § */
-const SEAT_CUT_FIELD = 'extra_seat_cut';
 /* WHO A TUTOR ANSWERS TO, a tutor's own choice (owner, 13 Nov: a manager who poaches loses tutors). `managerRefusal_` checks it. */
 const MANAGER_FIELD = 'manager';
 
@@ -1095,10 +1090,9 @@ const PROFILE_GROUPS = {
   /* THE INTRO VIDEO IS UPLOADED, NOT LINKED (8 Nov): `videoPart`, so `video` is no box here. */
   'Photos': ['photo'].concat(PHOTO_FIELDS),
   /* THE QUOTE, THEN HOW LONG A SESSION IS — `SESSION_FIELDS`' note says why they share a page and not a clock. */
-  /* AND THE BUSINESS'S CUT OF AN EXTRA SEAT straight after the tutor's own share, as the card reads them — an
-     admin's to write, which `seatCutRefusal_` decides, not this list (`SEAT_CUT_FIELD` above says why). */
+  /* AND THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov). */
   'Your rate and group size': PRICING_FIELDS.slice()
-                                .concat(SESSION_FIELDS, [MANAGER_FIELD]),
+                                .concat(['subject_mult', 'level_mult'], SESSION_FIELDS, [MANAGER_FIELD]),
   /* WHAT YOU TEACH, WHAT YOU ARE STUDYING AND ANYTHING ELSE — one page, because they are the
      three answers to "what do you know". `Qualifications` beside it is the graded list. */
   /* ---------- WHAT YOU SPECIALISE IN, THEN WHAT ELSE YOU TEACH § */
@@ -1152,7 +1146,7 @@ const VENUE_GROUPS = {
   'Capacity & booking': ['max_students','min_students','notice_days'],
   /* The room, and the journey to it. Two costs of the same booking, edited together because
      that is how somebody thinks about a venue: what does this place cost me. */
-  'Rate':     ['cost_per_hour', 'travel_cost'],
+  'Rate':     ['cost_per_hour'],
 };
 const flat = g => Object.keys(g).reduce((a, k) => a.concat(g[k]), []);
 const PROFILE_EDITABLE = [...new Set([].concat(flat(PROFILE_GROUPS), flat(CLIENT_GROUPS), flat(STUDENT_GROUPS)))];

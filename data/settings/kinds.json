@@ -385,7 +385,6 @@
       "rate",
       "rate_per_hour",
       "extra_seat_rate",
-      "extra_seat_cut",
       "subject_mult",
       "level_mult"
      ],
@@ -404,7 +403,7 @@
     "card-seat": {
      "attr": "data-pound",
      "draft": false,
-     "say": "the extra seat in pounds, kept as the share in the hidden twin (type `shown`: `show` draws the stored value, `store` turns what is typed back); @family.'s share only for an admin.",
+     "say": "the extra seat in pounds, kept as the share in the hidden twin (type `shown`: `show` draws the stored value, `store` turns what is typed back);",
      "fields": [
       {
        "f": "extra_seat_rate",
@@ -413,15 +412,6 @@
        "twin": "data-me",
        "show": "cardSeatShown_",
        "store": "cardSeatShare_"
-      },
-      {
-       "f": "extra_seat_cut",
-       "type": "shown",
-       "as": "money",
-       "twin": "data-me",
-       "show": "cardSeatShown_",
-       "store": "cardSeatShare_",
-       "may": "admin"
       }
      ]
     },
@@ -462,14 +452,6 @@
      "min": 0,
      "max": 1,
      "step": 0.05
-    },
-    "extra_seat_cut": {
-     "label": "family-s-share-of-an",
-     "labelLocked": "@family.'s share of an extra seat — set by @family. (blank = the usual)",
-     "min": 0,
-     "max": 2,
-     "step": 0.01,
-     "pad": "decimal"
     }
    }
   },
@@ -527,8 +509,7 @@
     "hide": {
      "prices": [
       "price",
-      "cost_per_hour",
-      "travel_cost"
+      "cost_per_hour"
      ]
     }
    }
@@ -1984,8 +1965,7 @@
     "hide": {
      "prices": [
       "rate_per_hour",
-      "extra_seat_rate",
-      "extra_seat_cut"
+      "extra_seat_rate"
      ]
     }
    },

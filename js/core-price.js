@@ -83,22 +83,13 @@ function levelMult(name, tutorRow) {
 /* AN EXTRA SEAT COSTS AT MOST THE FIRST STUDENT (620) — the server's `SEAT_RATE_MAX`, as a share of the rate. */
 /* THE MOST AN EXTRA SEAT MAY BE, AS A SHARE OF THE RATE: kinds.json's `extra_seat_rate` max (askProps_, form.js), read when asked. */
 const STAFF_SEAT_MAX_ = () => askProps_('extra_seat_rate').max;
-/* AND @FAMILY.'S PART OF ONE, 0 to twice the rate: kinds.json's `extra_seat_cut` max, the one ceiling the card, `seatCutOf_` and the server read. */
-const CUT_MAX_ = () => askProps_('extra_seat_cut').max;
 /* THE EXTRA SEAT IS THE TUTOR'S OWN FIELD ONLY (owner, 28 Nov): their `extra_seat_rate`, a share of their rate, blank = 1, never above 1.
    No site-wide `c` and no `B`; the extra-seat money goes up the manager chain (`chainShares_`). */
 function seatShare_(tutorRow) {
   const seatOwn = !!tutorRow && Number(tutorRow.extraSeat) > 0;
   const cRaw = seatOwn ? Number(tutorRow.extraSeat) : 1;
   const cUsed = Math.min(cRaw, STAFF_SEAT_MAX_(), 1);
-  return { cRaw, seatOwn, cutOwn: false, cUsed };
-}
-/* ---------- A TUTOR'S OWN CUT, READ THE ONE WAY THE SERVER SENDS IT (`seatCutOut_`, people.gs) § */
-function seatCutOf_(v) {
-  const s = typeof v === 'number' ? String(v) : String(v == null ? '' : v).trim();
-  if (!/^\d*\.?\d+$/.test(s)) return NaN;
-  const x = Number(s);
-  return x <= CUT_MAX_() ? x : NaN;
+  return { cRaw, seatOwn, cUsed };
 }
 
 /* NO FORMAT, PRACTICAL OR TRIP ON A BOOKING (463): a booking is teaching and a room. */
@@ -184,12 +175,12 @@ function priced_(v) {
 
 /* ---------- THREE CARDS, ONE PRICE (620): n students pay x + k·x·(n−1) + g·x·(n−1) an hour — x the rate, k the tutor's share, g @family.'s ---------- */
 /* THE PARTS AS PRICED, through `seatShare_` (the booking's own reader): a blank is the config's usual. */
-function cardSeatParts_(rate, seat, cut) {
-  const s = seatShare_({ extraSeat: seat, extraSeatCut: cut });
-  return { k: s.cUsed, g: 0, kOwn: s.seatOwn, gOwn: false, kx: pence_(rate * s.cUsed), gx: 0 };
+function cardSeatParts_(rate, seat) {
+  const s = seatShare_({ extraSeat: seat });
+  return { k: s.cUsed, kOwn: s.seatOwn, kx: pence_(rate * s.cUsed) };
 }
 /* WHAT n STUDENTS PAY AN HOUR: the booking's own seat line (`priceSeats_`, `runningAfter`), before subjects, level, day and time multiply it. */
-const cardGroupTotal_ = (rate, seat, cut, n) => runningAfter('students',
+const cardGroupTotal_ = (rate, seat, n) => runningAfter('students',
   { chargeRate: rate, fChildrenAll: priceSeats_({ extraSeat: seat }, Math.max(1, n)).fSeats });
 
 /* The config readers priceFrom's helpers share: a constant by any of its names, and a surcharge lookup. */

@@ -343,7 +343,6 @@
   "your-subject-multipliers": "your subject multipliers, e.g. Maths=1.1, Physics=1.2 (blank = 1)",
   "your-level-multipliers": "your level multipliers, e.g. GCSE=1.1, A-Level=1.3 (blank = 1)",
   "extra-seat-share-of-your": "extra seat: share of your rate, 0–1 (0.5 = half)",
-  "family-s-share-of-an": "@family.'s share of an extra seat, 0–2 (blank = the usual)",
   "venues": "Venues",
   "subjects": "Subjects",
   "levels": "Levels",
