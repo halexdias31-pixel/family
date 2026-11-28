@@ -214,7 +214,7 @@ function padFrame_() {
   if (PAD_DUE) padJudge_(false);
   if (PAD_GO && PAD_GO.refused) padRace_(PAD_GO, false);
   const g = PAD_GO;
-  if (g && g.dirty && !PAD_HUSH && g.tool === 'pen') { padChunks_(g); if (padShown_(g)) padAid_(g); }
+  if (g && g.dirty && !PAD_HUSH && g.tool === 'pen' && padInked_(g)) { padChunks_(g); if (padShown_(g)) padAid_(g); }
   /* AND THE LOUPE, here and nowhere else (357). */
   if (g) padLoupe_(g);
 }
@@ -293,6 +293,9 @@ function padGone_(c, now, how) {
       else if (cand) { cand.role = 'rest'; cand.pts = null; }
       return;
     }
+    /* A QUICK TAP (owner, 28 Nov): lifted inside `PAD_LOOK_MS` without going `PAD_INK_PX` is a dot, placed as the dot mode places it
+       (357); lifted later, still, it was a look. */
+    if (how === 'up' && padGate_(c) === '') c.gate = now - c.t0 <= PAD_LOOK_MS ? 'ink' : 'look';
     /* A PIN-RULE PAIR NOT YET TOLD APART: decided now, from what has come (`padRace_`). */
     if (g.refused) padRace_(g, true);
     /* THE LOCK PRESSED OFF BY ANOTHER HAND mid-stroke: an established stroke is kept, as it always was. */
@@ -307,7 +310,8 @@ function padCommit_() {
   const g = PAD_GO;
   padHoldClear_();
   if (!g) return;
-  let st = PAD_DRAW[g.tool].end(g, PAD_ST);
+  /* A LOOK, NEVER A MARK (owner, 28 Nov): a contact that never went `PAD_INK_PX` in time stores nothing. */
+  let st = padInked_(g) ? PAD_DRAW[g.tool].end(g, PAD_ST) : null;
   PAD_ST = null; PAD_GO = null; PAD_HUSH = null; PAD_DUE = null;
   /* THE FRAME NOT YET RUN IS DONE HERE, NOW: the stroke is stored from every sample fed, and drawn below
      from what was stored -- never from what the last frame happened to have drawn. */
