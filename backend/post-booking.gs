@@ -601,6 +601,14 @@ function lessonNotify_(body, me, jobId, named) {
   }
 }
 
+/* A WAITING LIST RUNS FROM A START DATE TO AN END DATE (owner, 28 Nov: no terms): "start – end" on the row, shutting three weeks before the start. */
+function waitSpan_(body) {
+  const a = dateOf_(S(body.startDate)), b = dateOf_(S(body.endDate));
+  if (!a || !b || b < a) return null;
+  const shut = new Date(a.getTime() - WAIT.SHUTS_DAYS_BEFORE * 864e5); shut.setHours(0, 0, 0, 0);
+  return { say: fmtDate(a) + ' \u2013 ' + fmtDate(b), shuts: shut };
+}
+
 function postOpenWaitlist_(body, action, began) {
   const me = findPerson(S(body.name), S(body.personId));
   if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
@@ -609,6 +617,8 @@ function postOpenWaitlist_(body, action, began) {
   }
   const venue = S(body.venue);
   if (!venue) return refuse_('err-which-venue', 'no-venue');
+  const span = waitSpan_(body);
+  if (!span) return jsonOut({ error: 'Pick the start and end dates. Nothing was opened.' });
 
   const t = read(TAB.jobs);
   /* ONE PER VENUE AND LEVEL. Two open lists for the same class split the families between them
@@ -642,7 +652,7 @@ function postOpenWaitlist_(body, action, began) {
     max_students: price.seats,
     open_to_others: 'TRUE',
     /* ---------- THE COLUMN NAMES THE SHEET ACTUALLY USES § */
-    term_name: termForNow(),
+    term_name: span.say, closes_on: span.shuts,
     booked_by: '',
   });
   /* AN EVENT SAYING IT WAS OPENED, and deliberately not a REQUEST — `participantsOf` folds
@@ -686,7 +696,9 @@ function postJoinWaitlist_(body, action, began) {
       return jsonOut({ error: 'That list is full — it will run once three of them have paid.' });
     }
   } else {
-    /* THE FIRST FAMILY, so the session comes into existence around them. */
+    /* THE FIRST FAMILY, so the session comes into existence around them, for the dates they picked. */
+    const span = waitSpan_(body);
+    if (!span) return jsonOut({ error: 'Pick the start and end dates. Nothing was booked.' });
     const jobId = 'W-' + Date.now();
     addRow(t, {
       job_id: jobId,
@@ -715,7 +727,7 @@ function postJoinWaitlist_(body, action, began) {
          one for a tutor nobody chose. */
       stealable: 'TRUE',
       /* ---------- WHEN IT SHUTS, WORKED OUT RATHER THAN SENT § */
-      closes_on: waitShutsOn_() || '',
+      term_name: span.say, closes_on: span.shuts,
       created_at: new Date(),
     });
     j = t.rows[t.rows.length - 1];

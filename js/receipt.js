@@ -717,6 +717,8 @@ on('book-send', el => {
       name: USER.name, personId: (USER && USER.personId) || '',
       venue: BOOKING.loc,
       level: BOOKING.level,
+      /* ITS START AND END DATES (owner, 28 Nov: no terms). */
+      startDate: BOOKING.startDate || '', endDate: BOOKING.endDate || '',
       /* WHEN THIS FAMILY COULD COME. Sent as the words they ticked rather than as a code — it is
          read by a person deciding what day to run the class on, and "Weekday evenings, Weekends"
          is already the sentence they want. */

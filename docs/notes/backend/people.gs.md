@@ -759,54 +759,6 @@ in `pricingRefusal_`
      a class nobody can book. Only when something moved, like the rule below. */
 ```
 
-### THE BUSINESS'S CUT OF AN EXTRA SEAT, PER TUTOR — AN ADMIN'S TO SET, AND ONE READER FOR WHAT IS SENT.
-
-top level, before `seatCutOut_`
-
-```
-/* ==================================================================================================
-   THE BUSINESS'S CUT OF AN EXTRA SEAT, PER TUTOR — AN ADMIN'S TO SET, AND ONE READER FOR WHAT IS SENT.
-
-   THE OWNER, 12 Oct: *"Your cut off extra child for tutors should be editable on thir card. Like they can
-   edit that small number to the right of their normal rate"* (docs/history/345). The number to the right of
-   the rate is `+£X/h a seat`, which is the rate times the tutor's share plus the business's — and the
-   business's was ONE config number (`B`, Settings' "Your cut of an extra child") for every tutor. It is
-   `extra_seat_cut` on each tutor's row now, edited on their card, and the config `B` is what a BLANK cell
-   means, so a sheet nobody has typed into prices exactly as it did.
-
-   `seatCutOut_` IS WHAT `doGet` SENDS: '' for a blank cell — "use the default" — and the number otherwise.
-   NOT `N()` alone, which turns a blank into nought, and nought here is a different answer: no cut at all,
-   the tutor keeps the whole of the seat. ONLY A PLAIN DECIMAL FROM 0 TO 2 IS A CUT; anything else states no
-   decision the price can use, so it is sent as blank, the default: a typo in the sheet must not quietly take
-   the business's margin to nothing. That held only for words until the review of 345 — "10" typed by hand
-   meaning ten per cent, or "-0.1", went out as the number and `seatShare_` priced it as NO cut; and "£0.10"
-   was priced as 0.1 by this while the health card called it "no cut" and an admin's own write of it was
-   refused. One reading now, and the health card (`dataProblems`, setup.gs) asks this function too.
-   AND THE PATTERN IS THE PARSER, `Number()` OVER A STRING THAT PASSED IT. This tested with `Number()` and sent
-   with `N()`'s `parseFloat`, and the two disagree on exactly the strings a person would craft: `Number('0x1')`
-   is 1 and `parseFloat('0x1')` is 0, likewise "0b10" and "0o2". So a tutor's post of "0x1" over an admin's
-   cut of 1 looked unchanged to the refusal below, was written, and went to every phone as 0 — no cut, for
-   that tutor, by that tutor (measured through the real `doPost`). A string the pattern refuses is no cut of
-   anybody's, and the phone reads it the same way (`seatCutOf_`, js/core.js).
-
-   `seatCutRefusal_` IS ASKED BEFORE ANYTHING IS WRITTEN, beside `pricingRefusal_` and in its shape (the row,
-   the wanted-only fields, whether the TOKEN's row is an admin), so a check can cut it out by name. Three
-   answers, and only when the value MOVED — the rate page and the card post every box on a no-change Save, and
-   a rule firing on a value being present would refuse a tutor's headline over a number they never touched:
-     · moved by anybody but an admin — refused. A tutor deciding the business's margin is the one thing this
-       column must not allow; the card does not offer them the box, and the server does not trust the card.
-     · a value `seatShare_` (js/core.js) would not read as a share — refused, an admin included. Above 2 is
-       pounds typed into a fraction, which the price would silently read as nothing.
-     · blank, nought, or a share above 0 up to 2 — allowed.
-   "MOVED" IS THE CELL ITSELF, OR THE SAME CUT WRITTEN TWO WAYS — and the second is asked of `seatCutOut_`, the
-   one reading, never of a second parser. Blank → 0 takes the cut away and is a change; '0.10' → 0.1 is the same
-   cut written twice and is not; anything `seatCutOut_` does not read as a cut is a change unless it is the very
-   cell that is there, so a tutor can neither write "0x1" over a 1 nor tidy an admin's cell into another
-   spelling. And it starts no month's clock: that clock is the TUTOR's, on what THEY charge, and this is not
-   theirs to move (`SEAT_CUT_FIELD`, constants.gs).
-================================================================================================== */
-```
-
 ### THE AGES A TUTOR TEACHES — ONE READER, AND A REFUSAL ASKED BEFORE ANYTHING IS WRITTEN.
 
 top level, before `ageRank_`

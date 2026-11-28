@@ -177,8 +177,8 @@ const BOOKING = {
   slots: [],
   /* WHICH OF YOUR OWN CHILDREN THIS IS FOR. § */
   kids: [],
-  /* A LIST NOW — see the `interval` step. § */
-  interval: [], tutor: '', service: '',
+  /* LESSONS RUN FROM A START DATE TO AN END DATE, weekly, skipping holidays (owner, 28 Nov), as dd/mm/yyyy. */
+  startDate: '', endDate: '', tutor: '', service: '',
   /* WHICH QUESTION'S LIST IS OPEN, or '' for the form. Here rather than in the DOM for the reason
      `note` is: a redraw rebuilds the page, and state kept in the markup is state a redraw loses. */
   picking: '',
@@ -378,7 +378,9 @@ const BOOK_FNS = {
     levels: () => (DATA.dropdowns || {}).levels,
     tutors: () => DATA.tutors,
     venues: () => bookableSpaces(),
-    intervals: () => intervals_(),
+    /* THE WEEKS A BOOKING MAY START AND END: each Monday for a year from this week's, and each Sunday from the start's week. */
+    startWeeks: () => bookWeeks_(1, new Date()),
+    endWeeks: () => bookWeeks_(0, parseDMY(BOOKING.startDate) || new Date()),
     /* ALWAYS FOUR CHOICES, so the control stays put; past the cap is greyed by `overCap`, never hidden (owner, 7 Nov). At home, the tutor's whole capacity. */
     seats: () => {
       const lim = seatLimits(spaceFor(BOOKING.loc), tutorRow_(), BOOKING.loc);
@@ -409,7 +411,7 @@ const BOOK_FNS = {
   me: () => (USER && USER.name) || '',
   waitNoPreference: () => isWaiting_() ? text_('no-preference') : '',
   atHomeYes: () => takesAllSeats_(BOOKING.loc) ? 'Yes' : '',
-  waitTerm: () => { const t = isWaiting_() ? waitTerm_() : null; return t ? (t.label || t.term) : ''; },
+  dateSay: v => fmtDate_(parseDMY(v), 'day') + ' ' + v,
   homeSeats: () => homeSeats_() > 0,
   /* `set`: what answering a step does to the others (book-rows.js) */
   kidsFor: () => bookKidsFor_(),
@@ -468,27 +470,19 @@ function venueRate_() {
 BOOK_STEPS.forEach(st => { st.multi = !!formAsk_('booking', st.id).many; });
 const bookStep_ = id => BOOK_STEPS.find(s => s.id === id);
 
-/* ---------- ONE TERM PER NAME, AND THE NEAREST ONE § */
-function intervals_() {
-  const seen = {};
-  const list = (DATA.intervals || []).filter(x => {
-    const k = norm(x.label || x.term);
-    if (!k || seen[k]) return false;
-    seen[k] = 1;
-    return true;
-  });
-  return (rest => rest ? list.concat([rest]) : list)(restInterval_(list));
-}
-
 /** What the pricing chain wants, out of what has been answered so far. */
+/* A YEAR OF WEEKS FROM `from`'s: Mondays (`day` 1) to start on, Sundays (0) to end on, as dd/mm/yyyy. */
+function bookWeeks_(day, from) {
+  const d = new Date(from); d.setHours(0, 0, 0, 0);
+  while (d.getDay() !== day) d.setDate(d.getDate() + (day === 1 ? -1 : 1));
+  return Array.from({ length: 53 }, (_, k) => fmtDate_(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 * k)));
+}
+/* HOW MANY WEEKS THE SPAN COVERS, holidays included (the sessions count is the dates'). */
+function bookSpanWeeks_(from, to) {
+  const a = parseDMY(from || BOOKING.startDate), b = parseDMY(to || BOOKING.endDate);
+  return a && b && b >= a ? Math.round((b - a) / (7 * 864e5)) + 1 : 0;
+}
 function bookSpec() {
-  /* ---------- EVERY TERM CHOSEN, IN DATE ORDER § */
-  const want = Array.isArray(BOOKING.interval) ? BOOKING.interval
-             : (BOOKING.interval ? [BOOKING.interval] : []);
-  const ivs = intervals_()
-    .filter(x => want.some(w => norm(w) === norm(x.label || x.term)));
-  const first = ivs[0] || {};
-  const last = ivs[ivs.length - 1] || {};
   const runs = bookRuns();
   /* The session length IS the length of a run — not a separate answer that has to be reconciled with the hours ticked. § */
   const hours = runs.length ? runs[0].hours : 0;
@@ -510,14 +504,13 @@ function bookSpec() {
     hoursPerWeek: perWeek,
     /* The runs themselves, so the chain can work out the real session dates across every day. */
     runs: runs.map(r => ({ dayName: r.dayName, day: r.day, hours: r.hours })),
-    /* ---------- THE SPAN, AND THE WINDOWS INSIDE IT § */
-    /* THE REST NAMES ITS TERM on the record, so a booking saved mid-term still says which once the term is over. */
-    interval: ivs.map(x => x.rest ? text_('rest-of') + x.rest : (x.label || x.term)).join(', '),
-    weeks: ivs.reduce((n, x) => n + (Number(x.weeks) || 0), 0),
-    startDate: first.startDate || '', endDate: last.endDate || '',
-    lastSun: last.lastSun || last.endDate || '',
-    windows: ivs.map(x => ({ startDate: x.startDate || '',
-                             lastSun: x.lastSun || x.endDate || '' })),
+    /* EVERY TICKED HOUR'S CODE, so No preference is priced by a tutor free at them (`openTutors_`). */
+    slotCodes: (Array.isArray(BOOKING.slots) ? BOOKING.slots : []).slice(),
+    /* ---------- THE SPAN: ONE START DATE, ONE END DATE (owner, 28 Nov), the record saying both. */
+    interval: BOOKING.startDate && BOOKING.endDate ? BOOKING.startDate + ' – ' + BOOKING.endDate : '',
+    weeks: bookSpanWeeks_(),
+    startDate: BOOKING.startDate || '', endDate: BOOKING.endDate || '',
+    lastSun: BOOKING.endDate || '',
     tutor: BOOKING.tutor === text_('no-preference') ? '' : BOOKING.tutor,
     /* AN ADMIN'S ALONE, and asked here as well as hidden on the form: a draft carried from an admin's
        session to a family's on one device must not price their booking with the admin's discount. */

@@ -4,7 +4,7 @@
 
 ## How lessons work
 - A lesson is booked inside the tutor's free times and is **confirmed straight away**.
-- A booking runs **weekly to the end of the current term**. It skips school holidays and UK bank holidays.
+- A booking runs **every week from the start date to the end date**. A single lesson can be moved.
 - You pay **by bank transfer, once per term**. Our bank details come with your booking confirmation. Nothing is paid on the website.
 
 ## Your 14-day right to cancel
@@ -18,7 +18,7 @@ Additional Charges) Regulations 2013. You can cancel **for any reason within 14 
 
 ## After 14 days
 - A term's lessons are not cancelled or refunded one by one. Missed lessons are not refunded.
-- To stop lessons, tell us; they end at the end of the current term, and next term is simply not booked.
+- To stop lessons, tell us; they end at the end of the current term, and no more are booked.
 
 ## If we cannot teach a lesson
 We offer another time. If we cannot, we repay that lesson by bank transfer. Your statutory rights are not affected.

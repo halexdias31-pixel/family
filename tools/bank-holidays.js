@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/bank-holidays.js BANK HOLIDAYS BY FORMULA (rule 1.39, 1.75, owner 28 Nov: formula only, no list, no refresh): js/arcade.js
+/* @family. — tools/bank-holidays.js BANK HOLIDAYS BY FORMULA (rule 1.39, 1.75, owner 28 Nov: formula only, no list, no refresh): js/core.js
    tdBankHolidays_ (England and Wales; copied into backend/cards-gen.gs, read by booking.gs bankHolidays) against gov.uk's published dates for
    2019-2028 below. The government's one-off changes (2020 VE day move, 2022 Jubilee move and the State Funeral, 2023 Coronation) are listed as the
    expected differences the formula ignores on purpose; any other difference fails. The backend copy is checked to be the site's. --prove breaks
@@ -48,7 +48,7 @@ const unexpected = f => diffs(f).filter(x => !(ONE_OFFS[x.slice(1)] && ONE_OFFS[
 const missingOneOffs = f => { const d = diffs(f); return Object.keys(ONE_OFFS).filter(k => d.indexOf(ONE_OFFS[k][0] + k) < 0); };
 
 function run() {
-  const site = fs.readFileSync(path.join(ROOT, 'js/arcade.js'), 'utf8'), back = fs.readFileSync(path.join(ROOT, 'backend/cards-gen.gs'), 'utf8');
+  const site = fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8'), back = fs.readFileSync(path.join(ROOT, 'backend/cards-gen.gs'), 'utf8');
   const bk = fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
   const f = load(site), bad = [];
   const u = unexpected(f), mo = missingOneOffs(f);

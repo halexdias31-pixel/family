@@ -248,10 +248,9 @@ function profileSave_(form, o) {
   if (o.gate) o.gate(fields, go, () => resolve(null), said); else go();
   });
 }
-/* A BOX NOBODY HERE MAY CHANGE: the sheet's read-only list, and @family.'s cut of an extra seat to all but an admin
-   (`seatCutRefusal_`). The one rule — Settings (me-roles.js) and the card editor both ask it. */
+/* A BOX NOBODY HERE MAY CHANGE: the sheet's read-only list. The one rule — Settings (me-roles.js) and the card editor both ask it. */
 function fieldReadonly_(f) {
-  return (((typeof DATA !== 'undefined' && DATA && DATA.profileReadonly) || []).indexOf(f) !== -1) || (f === 'extra_seat_cut' && !may_('admin'));
+  return (((typeof DATA !== 'undefined' && DATA && DATA.profileReadonly) || []).indexOf(f) !== -1);
 }
 /* ---------- THE SAVE ITSELF, LIFTED OUT SO THE QUALIFICATION EDITORS CAN CALL IT § */
 function meSave_(el, auto) {
@@ -468,6 +467,8 @@ const CARD_SECTIONS = [
   { id: 'handle', own: true, cap: 'Handle' },
   /* THREE CARDS, EACH ONE HOME (620): the rate and the tutor's seat k; @family.'s share g, an admin's; the class size. */
   { id: 'seat', cap: 'Rate and extra seat', fields: ['rate_per_hour', 'extra_seat_rate'] },
+  /* THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov). */
+  { id: 'mult', cap: 'Subject and level prices', fields: ['subject_mult', 'level_mult'] },
   { id: 'size', cap: 'Class size', fields: ['min_students', 'max_students'] },
   /* WHO MANAGES YOU (13 Nov): a tutor you choose, and the extra-seat split it makes (`chainShares_`). */
   { id: 'manager', cap: 'Your manager', fields: ['manager'] },

@@ -764,47 +764,6 @@ top level, before `waitlistWhen`
  */
 ```
 
-### ---------- WHAT THE JOURNEY TO A VENUE COSTS
-
-top level, before `travelCost`
-
-```
-/* ---------- WHAT THE JOURNEY TO A VENUE COSTS -----------------------------------------------------
- * READ FROM THE VENUE, never from the request — the same rule as every other price on this site,
- * and for the same reason: a figure the browser sends is a figure the browser chose.
- *
- * PER SESSION. A journey does not get longer because the lesson does, so this is not multiplied by
- * hours. It IS multiplied by the number of sessions, because each one is another trip.
- *
- * ONLINE IS THE CASE THIS EXISTS FOR. There is no journey, so there is no cost, and it needs no
- * special rule: the venue row simply has nothing in the column and nothing is added. A venue
- * nobody has filled in behaves the same way, which is the safe direction — travel that is not
- * charged is a margin question, and travel invented out of a blank cell is a wrong invoice.
- */
-```
-
-### ONLINE, BY NAME. The venue row for it has no travel cost and never will, so this changes nothing today — it is here because "Online" is the one venue whose
-
-in `travelCost`
-
-```
-/* ONLINE, BY NAME. The venue row for it has no travel cost and never will, so this changes
-     nothing today — it is here because "Online" is the one venue whose zero is a FACT rather than
-     a cell somebody has not filled in yet, and it should stay zero even if somebody types a number
-     into that row by mistake. */
-```
-
-### THE BUILDING, WHICHEVER ROOM.
-
-in `travelCost`
-
-```
-/* THE BUILDING, WHICHEVER ROOM. A journey is to an address, so "Colliers Wood Library — Large
-     room 1" travels exactly as far as "Colliers Wood Library" — and looked up whole, the label found
-     no venue and a booking in any room was charged no travel at all. `spaceOf_` reads the venue off
-     the front of it. */
-```
-
 ### ---------- IS THAT PRICE PLAUSIBLE?
 
 top level, before `priceLooksWrong`
