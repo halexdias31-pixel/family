@@ -656,7 +656,7 @@ function priceData_() {
                    rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager),
                    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult),
                    /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */
-                   teaches: teachesOf_(r).all, avail: availGridOut(r.availability), venues: venuesFor_(r, venueRows) })),
+                   teaches: teachesOf_(r).all, avail: availGridOut(r.availability), busy: busyHours(personDisplayName(r)), venues: venuesFor_(r, venueRows) })),
     venues: read(TAB.venues).rows.filter(r => S(r.name)).map(r => ({
       title: S(r.name), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
       minCapacity: N(r.min_students) || 1, maxCapacity: N(r.max_students),

@@ -1712,7 +1712,7 @@ function priceWaitlist_(spec, knobs) {
 }
 
 /* WHO COULD TAKE A NO-PREFERENCE BOOKING (owner, 28 Nov): a tutor with their own rate who teaches every subject at that level
-   (`teaches`, "Maths (GCSE)"; an entry with no level fits any), is free at every ticked hour (`avail`, spec.slotCodes) and
+   (`teaches`, "Maths (GCSE)"; an entry with no level fits any), is free at every ticked hour (`avail`, spec.slotCodes, and not `busy` on another job) and
    is happy at the place (`venues`). A question not yet answered rules nobody out. */
 function openTutors_(spec) {
   const lvl = norm(spec.level || ''), codes = spec.slotCodes || [];
@@ -1720,6 +1720,8 @@ function openTutors_(spec) {
   return ((typeof DATA !== 'undefined' && DATA && DATA.tutors) || []).filter(t => Number(t.rate) > 0
     && (spec.subjects || []).every(s => (t.teaches || []).some(x => subjOf(x) === norm(s) && (!lvl || !lvlOf(x) || lvlOf(x) === lvl)))
     && codes.every(c => { const v = (t.avail || {})[c] !== undefined ? t.avail[c] : (t.avail || {})[norm(c)]; return v === true || v === 'TRUE'; })
+    /* AND NOT ALREADY TEACHING THEN (owner, 28 Nov): `busy`, the hours their other jobs hold (booking.gs `busyHours`). */
+    && !codes.some(c => !!(t.busy || {})[c])
     && (!spec.loc || (t.venues || []).some(v => norm(v) === norm(spec.loc))));
 }
 
