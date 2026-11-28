@@ -1242,8 +1242,9 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 #topbar { display: none; }
 /* THE WHOLE WINDOW (owner, 10 Nov): no column cap; gutters never inside a notch. Width is shared out by `.card-grid`, a reading measure by `70ch` on text. */
 html.flow body { max-width: none; padding: var(--safe-top) max(16px, var(--safe-right)) calc(var(--s4) + var(--safe-bottom)) max(16px, var(--safe-left)); box-shadow: none; }
-/* THE PAD'S ROOM while it is up, so you can scroll the last box above it yourself; the pad itself never scrolls the page (owner, 16 Nov). */
-html.flow.kp-up body { padding-bottom: calc(var(--kp-h, 50dvh) + var(--s4)); }
+/* THE PAD'S ROOM, RESERVED STATICALLY on any page with an answer box (owner 28 Nov, static-1): the same foot whether the pad is up or not, so opening
+   or closing it never changes the page's height (a page scrolled to its foot would otherwise jump on close). The pad never scrolls the page. */
+html.flow body:has(.kp-field) { padding-bottom: calc(50svh + var(--s4) + var(--safe-bottom)); }
 html.flow #topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--tap); }
 html.flow #screen { height: auto; overflow: visible; touch-action: auto; background: none; display: flex; flex-direction: column; }
 html.flow .screen { position: static; transform: none; visibility: visible; transition: none; will-change: auto; }
@@ -3339,7 +3340,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 }
 
 /* ---------- THE MATHS BOX: THE ANSWER DRAWN, THE INPUT INVISIBLE OVER IT § */
-.kp-field { position: relative; display: block; touch-action: manipulation; cursor: text; }
+.kp-field { position: relative; display: block; touch-action: manipulation; cursor: default; }
 .kp-show {
   display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s0);
   min-height: var(--tap); padding: var(--s1) 0; box-sizing: border-box;
@@ -3429,6 +3430,15 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
   touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 #kp[hidden] { display: none; }
+/* A BOX UNDER THE PAD'S FOOT: the pad sits on the top of the screen instead, and the page is not scrolled (`kpInView_`) */
+#kp.kp-at-top { top: 0; bottom: auto; padding-top: calc(var(--s2) + var(--safe-top)); padding-bottom: var(--s2); border-top: 0; border-bottom: 1px solid var(--line); }
+/* THE TYPE BUTTON (owner 28 Nov, static-1): the one way into typing; the box itself takes no touch until then */
+.kp-field:has(> .kp-type) > .kp-show { padding-inline-end: calc(var(--tap) * 1.8); }
+.kp-type { position: absolute; top: 50%; right: 0; transform: translateY(-50%); z-index: 1; min-height: var(--tap); min-width: var(--tap);
+  padding: 0 var(--s3); font: 600 var(--fs-small)/1 var(--font); }
+.kp-field.kp-words > .kp-type { top: var(--s1); transform: none; }
+/* ON THE SHEET the box is the lines under the ink: the button alone takes a touch, over the ink, at the sheet's top corner */
+.qp-sheet-type .kp-type { top: var(--s1); right: var(--s1); transform: none; pointer-events: auto; z-index: var(--z-2); }
 /* 48px, 44 ON A SHORT SCREEN AND 56 FROM 700px UP. 44 is the floor (CLAUDE.md) and 320x568 needs every
    pixel of it for the box above the pad; a tablet held by a child has room for a key a thumb cannot
    miss. */

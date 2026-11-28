@@ -75,7 +75,8 @@ document.addEventListener('pointerdown', e => {
   const h = t && t.closest && t.closest('.kp-handle');
   const f = t && t.closest && t.closest('.kp-field');
   const inp = f && f.querySelector('.kp-in');
-  if (!inp) return;
+  /* A BOX NOT TYPING TAKES NO TOUCH (owner 28 Nov, static-1): only its Type button opens it; the caret is placed once it types */
+  if (!inp || KP_AT !== inp || (t.closest && t.closest('.kp-type'))) return;
   clearTimeout(KP_EDIT && KP_EDIT.timer);
   if (h && KP_AT === inp) {
     e.preventDefault();

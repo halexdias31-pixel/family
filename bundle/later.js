@@ -4567,26 +4567,6 @@ return fcG_('div', 'qp-sheet', { 'data-k': ansKey_(x), 'data-lines': String(n), 
 (print || '') + fcG_('div', 'qp-sheet-lines', null, padWrap_(sheetLinesItem_(x, print), sheetSvg_(n), 'row')
 + (typed ? fcG_('label', 'qp-ans qp-sheet-type', { 'aria-label': text_('your-answer') }, typed) : '')));
 }
-function sheetInput_(sheet) {
-if (!sheet) return null;
-const t = sheet.querySelector('.qp-sheet-type .kp-in');
-if (t) return t;
-const cells = [].slice.call(sheet.querySelectorAll('.qp-cell'));
-return cells.find(c => !c.value) || cells[0] || null;
-}
-let SHEET_DOWN = null;
-document.addEventListener('pointerdown', e => {
-const sheet = e.target && e.target.closest && e.target.closest('.qp-sheet');
-SHEET_DOWN = sheet ? { sheet, x: e.clientX, y: e.clientY } : null;
-}, true);
-['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => {
-const d = SHEET_DOWN;
-SHEET_DOWN = null;
-if (!d || ev === 'pointercancel' || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || !d.sheet.isConnected) return;
-if (typeof PAD_ON !== 'undefined' && PAD_ON && d.sheet.querySelector('.qpad[data-k="' + PAD_ON.replace(/"/g, '') + '"]')) return;
-const inp = sheetInput_(d.sheet);
-if (inp && typeof KP_AT !== 'undefined' && KP_AT !== inp && typeof kpTake_ === 'function') kpTake_(inp);
-}, true));
 function sheetHop_(inp, cmd) {
 const sheet = inp && inp.classList && inp.classList.contains('qp-cell') && inp.closest('.qp-sheet');
 if (!sheet) return false;
@@ -10742,12 +10722,13 @@ const words = !!box.words;
 const v = val == null ? '' : String(val);
 const lock = { class: 'qp-ans-in kp-in', 'data-do': 'qp-ans',
 'data-k': k, 'data-kp': words ? 'words' : 'maths', 'data-kp-signs': signs & 1 ? '1' : null, 'data-kp-vec': signs & 2 ? '1' : null, 'data-kp-essay': essay ? '1' : null,
-'aria-label': name || text_('your-answer'), readonly: true, inputmode: 'none', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
+'aria-label': name || text_('your-answer'), tabindex: '-1', readonly: true, inputmode: 'none', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
 enterkeyhint: essay ? 'enter' : 'done' };
 if (more) Object.assign(lock, more);
 return cardBlocks_({ type: 'group', tag: 'span', look: 'kp-field kp-' + (words ? 'words' : 'maths') + (essay ? ' kp-essay' + (v ? '' : ' is-blank') : ''), blocks: [
 { type: 'group', tag: 'span', look: 'kp-show', attrs: { 'aria-hidden': 'true' }, inner: kpDraw_(v, -1, words) },
-words ? { type: 'control', tag: 'textarea', attrs: Object.assign({}, lock, { rows: '1' }), value: v } : { type: 'control', attrs: Object.assign({}, lock, { value: v }) }] });
+words ? { type: 'control', tag: 'textarea', attrs: Object.assign({}, lock, { rows: '1' }), value: v } : { type: 'control', attrs: Object.assign({}, lock, { value: v }) }],
+parts: lock.disabled ? [] : ['<button type="button" class="kp-type" data-k="' + esc(k) + '">' + esc(text_('type-answer')) + '</button>'] });
 }
 const KP_SEL_A = '\u03dd', KP_SEL_B = '\u03df';
 function kpTypeset_(v, caret, end) {
@@ -10944,10 +10925,9 @@ if (!same) kpInView_(inp, pad);
 }
 function kpInView_(inp, pad) {
 try {
-const box = (inp.closest && inp.closest('.kp-field, .qp-ans')) || inp, r = box.getBoundingClientRect();
-const room = Math.round(pad.getBoundingClientRect().top);
-if (!(room > 0) || (r.top >= 0 && r.bottom <= room - 8)) return;
-window.scrollBy({ top: Math.round(r.top + r.height / 2 - room / 2), behavior: 'instant' });
+pad.classList.remove('kp-at-top');
+const box = (inp.closest && inp.closest('.kp-field, .qp-ans')) || inp, r = box.getBoundingClientRect(), p = pad.getBoundingClientRect();
+if (p.height > 0 && r.bottom > p.top - 8 && r.top < p.bottom && r.top >= p.height + 8) pad.classList.add('kp-at-top');
 } catch (e) { }
 }
 function kpClose_() {
@@ -11260,14 +11240,17 @@ say.textContent = inp.getAttribute('data-kp') === 'words' || kpSite_(inp)
 }, 600);
 }
 const kpOfTap_ = t => {
-const lab = t && t.closest && t.closest('label.qp-ans');
+const lab = t && t.closest && (t.closest('label.qp-ans') || t.closest('.kp-field'));
 return lab ? lab.querySelector('.kp-in') : null;
 };
+const kpTypeOf_ = t => (t && t.closest && t.closest('.kp-type')) || null;
 document.addEventListener('mousedown', e => { if (kpOfTap_(e.target)) e.preventDefault(); }, true);
 document.addEventListener('click', e => {
 const inp = kpOfTap_(e.target);
 if (!inp) return;
 e.preventDefault();
+if (kpTypeOf_(e.target)) { kpTake_(inp); return; }
+if (KP_AT !== inp) return;
 if (Date.now() < KP_SWALLOW) { KP_SWALLOW = 0; return; }
 if (PRESS_MOVED) return;
 const show = inp.parentNode && inp.parentNode.querySelector('.kp-show');
@@ -11702,7 +11685,7 @@ const t = e.target;
 const h = t && t.closest && t.closest('.kp-handle');
 const f = t && t.closest && t.closest('.kp-field');
 const inp = f && f.querySelector('.kp-in');
-if (!inp) return;
+if (!inp || KP_AT !== inp || (t.closest && t.closest('.kp-type'))) return;
 clearTimeout(KP_EDIT && KP_EDIT.timer);
 if (h && KP_AT === inp) {
 e.preventDefault();
