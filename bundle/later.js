@@ -14353,7 +14353,7 @@ function dkLessonLine_(ls, now) {
 const next = (Array.isArray(ls.dates) ? ls.dates : []).find(d => d >= String(now || '').replace(' ', 'T')) || '';
 const who = [ls.learner && ls.as !== 'child' ? 'for ' + ls.learner : '', ls.tutor ? 'with ' + ls.tutor : ''].filter(Boolean).join(' ');
 const facts = [next ? next.replace('T', ' ') : '', String(ls.rrule || '') ? 'weekly' : '', ls.meet ? 'online' : (ls.venue || ''), ls.room || '', who].filter(Boolean).join(' · ');
-const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson · ' + dkPounds_(ls.totalPence) + ' to the end of ' + (ls.term || 'term') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
+const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson · ' + dkPounds_(ls.totalPence) + ' in all' + (ls.term ? ' · ' + ls.term : '') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
 const tiles = [ls.meet ? { icon: 'join', label: 'Join', href: ls.meet, leave: true, cls: 'dk-join is-submit' } : null,
 ls.paid && typeof ls.paid === 'object' && ls.term ? { icon: 'tick', label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
 data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean);
@@ -14369,7 +14369,7 @@ on('dk-lpaid', el => { el.disabled = true;
 Promise.resolve(api({ action: 'lessonPaid', personId: (USER && USER.personId) || '', lessonId: el.getAttribute('data-id'), term: el.getAttribute('data-term'), paid: el.getAttribute('data-paid') }))
 .then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } DK.lessons = null; dkLessonsFetch_(); })
 .catch(err => { el.disabled = false; toast(why_(err)); }); });
-const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place'], ['meet', 'Google Meet link (online)']];
+const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place'], ['meet', 'Google Meet link (online)'], ['end', 'Last lesson (yyyy-mm-dd; every week until then)']];
 function dkMakeLessonForm_(i) {
 return [{ type: 'group', look: 'dk-form', blocks: DK_MK_FIELDS.map(([k, cap]) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', attrs: { 'data-dkml': k, maxlength: 200, 'aria-label': cap } }] })) },
 { type: 'tiles', tiles: [{ icon: 'save', label: 'Make it a lesson', act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-mk', data: { at: i } }] }];
@@ -14539,7 +14539,7 @@ subjects: [], level: '', n: '', loc: '', hosting: '',
 avail: [],
 slots: [],
 kids: [],
-interval: [], tutor: '', service: '',
+startDate: '', endDate: '', tutor: '', service: '',
 picking: '',
 discValue: '',
 };
@@ -14660,7 +14660,8 @@ subjects: () => subjectRows(),
 levels: () => (DATA.dropdowns || {}).levels,
 tutors: () => DATA.tutors,
 venues: () => bookableSpaces(),
-intervals: () => intervals_(),
+startWeeks: () => bookWeeks_(1, new Date()),
+endWeeks: () => bookWeeks_(0, parseDMY(BOOKING.startDate) || new Date()),
 seats: () => {
 const lim = seatLimits(spaceFor(BOOKING.loc), tutorRow_(), BOOKING.loc);
 if (homeSeats_() > 0) return [String(lim.max)];
@@ -14685,7 +14686,7 @@ extraSeats: v => String(Math.max(0, Number(v) - 1)),
 me: () => (USER && USER.name) || '',
 waitNoPreference: () => isWaiting_() ? text_('no-preference') : '',
 atHomeYes: () => takesAllSeats_(BOOKING.loc) ? 'Yes' : '',
-waitTerm: () => { const t = isWaiting_() ? waitTerm_() : null; return t ? (t.label || t.term) : ''; },
+dateSay: v => fmtDate_(parseDMY(v), 'day') + ' ' + v,
 homeSeats: () => homeSeats_() > 0,
 kidsFor: () => bookKidsFor_(),
 howSet: () => { BOOKING.tutor = ''; if (!isWaiting_()) BOOKING.joining = ''; },
@@ -14730,23 +14731,16 @@ return v ? Number(v.bestRate) || 0 : 0;
 }
 BOOK_STEPS.forEach(st => { st.multi = !!formAsk_('booking', st.id).many; });
 const bookStep_ = id => BOOK_STEPS.find(s => s.id === id);
-function intervals_() {
-const seen = {};
-const list = (DATA.intervals || []).filter(x => {
-const k = norm(x.label || x.term);
-if (!k || seen[k]) return false;
-seen[k] = 1;
-return true;
-});
-return (rest => rest ? list.concat([rest]) : list)(restInterval_(list));
+function bookWeeks_(day, from) {
+const d = new Date(from); d.setHours(0, 0, 0, 0);
+while (d.getDay() !== day) d.setDate(d.getDate() + (day === 1 ? -1 : 1));
+return Array.from({ length: 53 }, (_, k) => fmtDate_(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 * k)));
+}
+function bookSpanWeeks_(from, to) {
+const a = parseDMY(from || BOOKING.startDate), b = parseDMY(to || BOOKING.endDate);
+return a && b && b >= a ? Math.round((b - a) / (7 * 864e5)) + 1 : 0;
 }
 function bookSpec() {
-const want = Array.isArray(BOOKING.interval) ? BOOKING.interval
-: (BOOKING.interval ? [BOOKING.interval] : []);
-const ivs = intervals_()
-.filter(x => want.some(w => norm(w) === norm(x.label || x.term)));
-const first = ivs[0] || {};
-const last = ivs[ivs.length - 1] || {};
 const runs = bookRuns();
 const hours = runs.length ? runs[0].hours : 0;
 const perWeek = runs.reduce((n, r) => n + r.hours, 0);
@@ -14762,12 +14756,11 @@ day: days.join(', '), time: firstHour,
 hours: hours,
 hoursPerWeek: perWeek,
 runs: runs.map(r => ({ dayName: r.dayName, day: r.day, hours: r.hours })),
-interval: ivs.map(x => x.rest ? text_('rest-of') + x.rest : (x.label || x.term)).join(', '),
-weeks: ivs.reduce((n, x) => n + (Number(x.weeks) || 0), 0),
-startDate: first.startDate || '', endDate: last.endDate || '',
-lastSun: last.lastSun || last.endDate || '',
-windows: ivs.map(x => ({ startDate: x.startDate || '',
-lastSun: x.lastSun || x.endDate || '' })),
+slotCodes: (Array.isArray(BOOKING.slots) ? BOOKING.slots : []).slice(),
+interval: BOOKING.startDate && BOOKING.endDate ? BOOKING.startDate + ' – ' + BOOKING.endDate : '',
+weeks: bookSpanWeeks_(),
+startDate: BOOKING.startDate || '', endDate: BOOKING.endDate || '',
+lastSun: BOOKING.endDate || '',
 tutor: BOOKING.tutor === text_('no-preference') ? '' : BOOKING.tutor,
 discount: (typeof may_ === 'function' && may_('admin') && !isWaiting_() && Number(BOOKING.discValue) > 0)
 ? { type: '%', value: BOOKING.discValue, by: text_('shared-with-tutor') }
@@ -14953,33 +14946,6 @@ if (!el) return;
 BOOKING.note = el.value || '';
 bookKeep_();
 });
-function runningTerm_(list, now) {
-const dt = v => parseDMY(v);
-return (list || []).filter(t => norm(t.kind) !== 'holiday')
-.find(t => dt(t.opensOn) && dt(t.closesOn) && now >= dt(t.opensOn) && now <= dt(t.closesOn)) || null;
-}
-function restInterval_(list, today) {
-const now = today ? new Date(today) : new Date();
-now.setHours(0, 0, 0, 0);
-const t = runningTerm_(list, now);
-if (!t || !(now > parseDMY(t.opensOn))) return null;
-const end = parseDMY(t.closesOn);
-const dmy = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear();
-return Object.assign({}, t, {
-label: text_('rest-of-this') + (SHARED_SETTINGS.calendar.kinds[norm(t.kind)] || SHARED_SETTINGS.calendar.kinds.term).say,
-rest: t.label || t.term, opensOn: dmy, startDate: dmy,
-weeks: Math.max(1, Math.ceil((end - now + 864e5) / (7 * 864e5))),
-});
-}
-function waitTerm_() {
-const now = new Date(); now.setHours(0, 0, 0, 0);
-const terms = intervals_().filter(t => norm(t.kind) !== 'holiday');
-const dt = v => parseDMY(v);
-const running = runningTerm_(terms.filter(t => !t.rest), now);
-const next = terms.filter(t => dt(t.opensOn) && dt(t.opensOn) > now)
-.sort((a, b) => dt(a.opensOn) - dt(b.opensOn))[0];
-return running || next || null;
-}
 function familiesSay_(n) {
 const k = Math.max(1, Number(n) || 1);
 if (k === 1) return text_('just-you');
@@ -14993,12 +14959,10 @@ push('A seat', esc(BOOKING.loc || 'no venue'), '', fmtMoney_(w.chargePerHour, 'h
 fmtMoney_(w.perSeatSession), { end: true, step: 'loc' });
 push(text_('shared-by'), familiesSay_(w.seats), '', '', '', { free: true });
 push(text_('per-session'), esc(w.hours) + ' hours', '', '', '', { free: true });
-const term = waitTerm_();
-if (term) {
-if (term.weeks) {
-push('About', esc(term.weeks) + ' × ' + fmtMoney_(w.perSeatSession),
-'', '', fmtMoney_(w.perSeatSession * term.weeks), { est: true });
-}
+const weeks = bookSpanWeeks_();
+if (weeks) {
+push('About', esc(weeks) + ' × ' + fmtMoney_(w.perSeatSession),
+'', '', fmtMoney_(w.perSeatSession * weeks), { est: true });
 }
 stageRows_(null).forEach(r => rows.push(r));
 return rows;
@@ -15030,7 +14994,7 @@ const plain = r.value
 .replace(/<[^>]*>/g, '').trim()
 : '';
 const asked = { base: 'tutor', subject: 'subjects', level: 'level', students: 'n',
-venue: 'loc', host: 'hosting', term: 'interval' }[r.key];
+venue: 'loc', host: 'hosting', term: 'startDate' }[r.key];
 const sel = '';
 push(r.row || r.label, plain || (asked ? dash_() : ''), c.mul, c.rate, c.total,
 { end: gi === inGroup.length - 1, step: asked, key: r.key, sel: sel });
@@ -15372,7 +15336,7 @@ push(text_('can-come'), wc.slots.map(s => s.slot + ' ' + s.n + '/' + wc.people).
 { free: true, tally: whenCouldHtml(j) });
 }
 if (norm(j.kind) === 'waitlist') {
-const iv = intervals_().find(x => norm(x.label || x.term) === norm(j.term)) || null;
+const span = String(j.term || '').split(' – '), iv = { weeks: span.length === 2 ? bookSpanWeeks_(span[0], span[1]) : 0 };
 if (iv && iv.weeks && j.price && !!may_('prices')) {
 push('About', iv.weeks + ' × ' + fmtMoney_(j.price || 0), fmtMoney_((j.price || 0) * iv.weeks));
 }
@@ -16117,7 +16081,7 @@ if (!nm || !ct) { if (said) tell_(said, 'error', 'Your name and a phone number o
 el.disabled = true;
 send_({ action: 'addLesson', guestName: nm, guestContact: ct, tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
 subject: (spec.subjects || []).join(', '), level: spec.level, venue: BOOKING.loc, message: BOOKING.note || '',
-start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY' })
+start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: BOOKING.endDate || '' })
 .then(d => { el.disabled = false; if (d && d.error) throw new Error(d.error); toast('Sent — we will reply to you'); resetBooking_(); })
 .catch(err => { el.disabled = false; if (said) tell_(said, 'error', why_(err)); });
 return;
@@ -16155,6 +16119,7 @@ send_({ action: forNobody ? 'openWaitlist' : 'joinWaitlist',
 name: USER.name, personId: (USER && USER.personId) || '',
 venue: BOOKING.loc,
 level: BOOKING.level,
+startDate: BOOKING.startDate || '', endDate: BOOKING.endDate || '',
 availability: (BOOKING.avail || []).filter(Boolean).join(', '),
 requestId: 'wl-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
 })
@@ -16176,7 +16141,7 @@ bookSending_(true);
 send_({ action: 'addLesson', name: USER.name, personId: USER.personId || '',
 tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
 subject: spec.subjects.join(', '), level: spec.level, venue: BOOKING.loc,
-start: ymd(first) + 'T' + hhmm, minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY' })
+start: ymd(first) + 'T' + hhmm, minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: ymd((L && L.sessionDates || []).slice(-1)[0]) })
 .then(d => {
 if (d && d.error) throw new Error(d.error);
 resetBooking_();

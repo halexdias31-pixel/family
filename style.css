@@ -3412,7 +3412,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 #kp.kp-at-top { top: 0; bottom: auto; padding-top: calc(var(--s2) + var(--safe-top)); padding-bottom: var(--s2); border-top: 0; border-bottom: 1px solid var(--line); }
 /* THE TYPE BUTTON (owner 28 Nov, static-1): the one way into typing; the box itself takes no touch until then */
 .kp-field:has(> .kp-type) > .kp-show { padding-inline-end: calc(var(--tap) * 1.8); }
-.kp-type { position: absolute; top: 50%; right: 0; transform: translateY(-50%); z-index: 1; min-height: var(--tap); min-width: var(--tap);
+.kp-type { position: absolute; top: 50%; right: 0; transform: translateY(-50%); z-index: var(--z-1); min-height: var(--tap); min-width: var(--tap);
   padding: 0 var(--s3); font: 600 var(--fs-small)/1 var(--font); }
 .kp-field.kp-words > .kp-type { top: var(--s1); transform: none; }
 /* ON THE SHEET the box is the lines under the ink: the button alone takes a touch, over the ink, at the sheet's top corner */
