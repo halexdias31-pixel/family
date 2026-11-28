@@ -15,7 +15,7 @@
     "button.background": 13,
     "button.font-size": 2,
     "button.color": 11,
-    "text.font-size": 2,
+    "text.font-size": 1,
     "text.color": 9,
     "card.shape": 3
   }

@@ -38,6 +38,33 @@ const PROPS = {
 function collect() {
   const out = [];
   const px = v => v;
+  /* WHERE A VALUE IS SET: the last rule in source order that matches and declares it (specificity not weighed, so read it as a pointer),
+     walking up for what inherits; its declared text and the :root tokens it draws, each token's own definition followed. */
+  const rules = [], root = {};
+  const walk = list => { for (const r of list) {
+    if (r.cssRules && r.media) { if (matchMedia(r.media.mediaText).matches) walk(r.cssRules); continue; }
+    if (r.cssRules && !r.selectorText) { try { walk(r.cssRules); } catch (e) {} continue; }
+    if (!r.selectorText || !r.style) continue;
+    if (/^(:root|html)$/.test(r.selectorText.trim())) for (const n of r.style) if (n.startsWith('--')) root[n] = r.style.getPropertyValue(n).trim();
+    rules.push(r); } };
+  for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) {} }
+  const CSSP = { radius: ['border-top-left-radius', 'border-radius'], padding: ['padding-top', 'padding'], border: ['border-top-width', 'border-top-color', 'border-top', 'border', 'border-color'],
+    shadow: ['box-shadow'], background: ['background-color', 'background'], gap: ['row-gap', 'gap'], margin: ['margin-top', 'margin'], 'font-size': ['font-size', 'font'], color: ['color'] };
+  const INHERITS = { 'font-size': 1, color: 1 };
+  const chain = txt => { const out = [], seen = new Set(); let todo = [txt];
+    while (todo.length) { const t = todo.shift(); (t.match(/--[\w-]+/g) || []).forEach(n => { if (seen.has(n) || root[n] == null) return; seen.add(n); out.push(n + ': ' + root[n]); todo.push(root[n]); }); }
+    return out; };
+  const source = (e, prop) => {
+    for (let x = e, up = 0; x && x.nodeType === 1; x = INHERITS[prop] ? x.parentElement : null, up++) {
+      let hit = null;
+      for (const r of rules) { let v = ''; for (const c of CSSP[prop]) { v = r.style.getPropertyValue(c); if (v) break; }
+        if (!v) continue; try { if (x.matches(r.selectorText)) hit = { sel: r.selectorText, v: v.trim() }; } catch (er) {} }
+      if (hit) { const tokens = chain(hit.v); return { rule: (up ? '(inherited) ' : '') + hit.sel.replace(/\s+/g, ' ').slice(0, 80) + ' { ' + hit.v + ' }', tokens,
+        derived: /calc\(/.test([hit.v].concat(tokens).join(' ')) }; }
+      if (!INHERITS[prop]) break;
+    }
+    return { rule: '(browser default)', tokens: [], derived: false };
+  };
   for (const e of document.body.querySelectorAll('*')) {
     if (/^(SCRIPT|STYLE|LINK|META|svg|path|g|circle|line|rect|polygon|text|BR|OPTION)$/.test(e.tagName)) continue;
     const b = e.getBoundingClientRect(); if (b.width < 1 || b.height < 1) continue;
@@ -53,15 +80,17 @@ function collect() {
     const look = { radius: px(radius), padding: [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].join(' '), border, shadow, background: bg,
       gap: /flex|grid/.test(s.display) && s.rowGap !== 'normal' ? s.rowGap : null, margin: [s.marginTop, s.marginRight, s.marginBottom, s.marginLeft].join(' '),
       'font-size': s.fontSize, color: s.color };
-    if (isBtn) out.push({ kind: 'button', cls, look });
-    else if (isCard) out.push({ kind: 'card', cls, look });
-    if (hasText && !isBtn) out.push({ kind: 'text', cls, look });
+    const kinds = [isBtn ? 'button' : isCard ? 'card' : null, hasText && !isBtn ? 'text' : null].filter(Boolean);
+    if (!kinds.length) continue;
+    const src = {}; for (const p of new Set([].concat(...kinds.map(k => PROPS[k])))) if (look[p] != null) src[p] = source(e, p);
+    kinds.forEach(kind => out.push({ kind, cls, look, src }));
   }
   return out;
 }
 
 const PROVE_CSS = '#screen .card, #screen button { border-radius: 13.37px !important; }';
 async function look(sc) {
+  const PROPS_ = PROPS;
   const pg = await SB.open(sc.open);
   try {
     for (const t of sc.taps) await SB.tap(pg, t);
@@ -69,7 +98,7 @@ async function look(sc) {
     if (sc.skip) for (let i = 0; i < 40 && await pg.getByText("Doesn't matter", { exact: true }).locator('visible=true').count(); i++) await SB.tap(pg, "Doesn't matter");
     for (let i = 0, last = -1; i < 16; i++) { const n = await pg.evaluate(() => document.querySelectorAll('#screen *').length); if (n === last) break; last = n; await pg.waitForTimeout(500); }
     if (PROVE) await pg.addStyleTag({ content: PROVE_CSS });
-    return (await pg.evaluate(collect)).map(x => Object.assign(x, { screen: sc.name }));
+    return (await pg.evaluate(new Function('PROPS', 'return (' + collect.toString() + ')()'), PROPS_)).map(x => Object.assign(x, { screen: sc.name }));
   } finally { await pg.close(); }
 }
 
@@ -80,7 +109,8 @@ function tally(els) {
   const shapes = {};
   for (const e of els) {
     for (const p of PROPS[e.kind]) { const v = e.look[p]; if (v == null) continue;
-      const m = by[e.kind + '.' + p]; (m[v] = m[v] || { n: 0, eg: new Set() }).n++; m[v].eg.add(e.screen + ' ' + e.cls); }
+      const m = by[e.kind + '.' + p]; (m[v] = m[v] || { n: 0, eg: new Set(), src: {}, derived: 0 }).n++; m[v].eg.add(e.screen + ' ' + e.cls);
+      const sr = e.src[p]; if (sr) { const k = sr.rule + (sr.tokens.length ? ' ← ' + sr.tokens.join('; ') : ''); m[v].src[k] = (m[v].src[k] || 0) + 1; if (sr.derived) m[v].derived++; } }
     if (e.kind === 'card') { const sig = ['radius', 'padding', 'border', 'shadow', 'background'].map(p => e.look[p]).join(' | '); shapes[sig] = (shapes[sig] || 0) + 1; }
   }
   const counts = {}; Object.keys(by).forEach(k => { counts[k] = Object.keys(by[k]).length; });
@@ -106,6 +136,13 @@ function near(prop, a, b) {
     if (t > lim || (x[i] >= 100) !== (y[i] >= 100) || ((x[i] === 0) !== (y[i] === 0))) return null; d += t; }
   return d > 0 ? d : null;
 }
+/* THE WINNER RULE (owner, 28 Nov): a value set as a fraction or multiple of another token (a calc() in its rule or token chain, e.g. the
+   chip text at .78rem × the tag scale) loses to the base it is made from; otherwise the value already used most wins (ties: the smaller). */
+const derived = x => x.derived * 2 > x.n;
+function beats(x, y, vx, vy) {
+  if (derived(x) !== derived(y)) return !derived(x);
+  return x.n > y.n || (x.n === y.n && vx < vy);
+}
 function twins(by) {
   const list = [];
   for (const prop of Object.keys(by)) {
@@ -114,24 +151,38 @@ function twins(by) {
       /* EACH LOSER TO ITS NEAREST TWIN THAT IS USED MORE (ties: the smaller value). */
       let best = null;
       for (const b of vals) { if (a === b) continue; const d = near(prop, a, b); if (d == null) continue;
-        const na = by[prop][a].n, nb = by[prop][b].n; if (nb < na || (nb === na && b > a)) continue;
+        if (!beats(by[prop][b], by[prop][a], b, a)) continue;
+        const nb = by[prop][b].n;
         if (!best || d < best.d || (d === best.d && nb > by[prop][best.to].n)) best = { prop, from: a, to: b, d }; }
-      if (best) list.push(Object.assign(best, { nFrom: by[prop][a].n, nTo: by[prop][best.to].n, eg: [...by[prop][a].eg].slice(0, 3) }));
+      if (best) list.push(Object.assign(best, { nFrom: by[prop][a].n, nTo: by[prop][best.to].n, eg: [...by[prop][a].eg].slice(0, 3),
+        why: derived(by[prop][a]) && !derived(by[prop][best.to]) ? 'base' : 'most used' }));
     }
   }
   /* RANKED: the cheapest first (fewest uses to move, then the closest). */
   return list.sort((p, q) => p.nFrom - q.nFrom || p.d - q.d || p.prop.localeCompare(q.prop));
 }
 
-function queueMd(counts, list) {
+function queueMd(counts, list, by) {
   const L = ['<!-- generated by tools/one-shape-ratchet.js — do not edit; run: node tools/one-shape-ratchet.js -->', '', '# Unify queue', '',
     'Near-twin values on the main screens (Docket, Find, Booking, a profile, a question) as an iPhone 13 draws them. The winner is the value already',
     'used most; merge at the single source (a style.css token or the one rule that sets it), then re-run: the counts in data/settings/unify.json fall.', '',
     '## Distinct values now', '', '| property | distinct |', '|---|---|'];
   Object.keys(counts).forEach(k => L.push('| ' + k + ' | ' + counts[k] + ' |'));
-  L.push('', '## Merges, cheapest first', '', '| # | property | from (uses) | to (uses) | seen at |', '|---|---|---|---|---|');
-  list.forEach((m, i) => L.push('| ' + (i + 1) + ' | ' + m.prop + ' | `' + m.from + '` (' + m.nFrom + ') | `' + m.to + '` (' + m.nTo + ') | ' + m.eg.join('; ').replace(/\|/g, '/') + ' |'));
+  L.push('', '## Merges, cheapest first', '', '| # | property | from (uses) | to (uses) | won by | seen at |', '|---|---|---|---|---|---|');
+  list.forEach((m, i) => L.push('| ' + (i + 1) + ' | ' + m.prop + ' | `' + m.from + '` (' + m.nFrom + ') | `' + m.to + '` (' + m.nTo + ') | ' + m.why + ' | ' + m.eg.join('; ').replace(/\|/g, '/') + ' |'));
   if (!list.length) L.push('', 'None: no two values are near-twins.');
+  L.push('', '## Every distinct value still present', '',
+    'Each property\'s values, most used first, with where they are seen and the rule (and :root tokens) that sets them — the last matching rule in',
+    'source order, so a pointer rather than the cascade. Distant variety is merged by the same rule: a calc()-derived value gives way to its base,',
+    'otherwise the most used wins.');
+  for (const prop of Object.keys(by)) {
+    const vals = Object.keys(by[prop]).sort((a, b) => by[prop][b].n - by[prop][a].n || (a < b ? -1 : 1));
+    if (!vals.length) continue;
+    L.push('', '### ' + prop + ' (' + vals.length + ')', '', '| value | uses | seen at | set by |', '|---|---|---|---|');
+    const esc = t => String(t).replace(/\|/g, '/').replace(/\n/g, ' ');
+    vals.forEach(v => { const x = by[prop][v], src = Object.keys(x.src).sort((a, b) => x.src[b] - x.src[a]).slice(0, 3);
+      L.push('| `' + esc(v) + '`' + (derived(x) ? ' (derived)' : '') + ' | ' + x.n + ' | ' + esc([...x.eg].slice(0, 4).join('; ')) + ' | ' + esc(src.map(k => '`' + k + '` ×' + x.src[k]).join('<br>')) + ' |'); });
+  }
   return L.join('\n') + '\n';
 }
 
@@ -151,7 +202,7 @@ async function run() {
     console.log('  --prove a new radius 13.37px: caught (' + up.filter(x => /radius/.test(x)).join(', ') + ')'); return;
   }
   const list = twins(by);
-  fs.writeFileSync(QUEUE, queueMd(counts, list));
+  fs.writeFileSync(QUEUE, queueMd(counts, list, by));
   console.log('  ' + list.length + ' near-twin merge(s) listed in docs/unify-queue.md');
   if (up.length) throw new Error('one-shape-ratchet: distinct values rose — ' + up.join(', ') + ' (merge to a value already used; the queue is docs/unify-queue.md)');
   const next = {}; Object.keys(counts).forEach(k => { next[k] = was[k] == null ? counts[k] : Math.min(was[k], counts[k]); });

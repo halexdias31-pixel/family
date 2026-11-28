@@ -142,7 +142,7 @@
   /* A FIGURE'S LABELS: user units of its viewBox, so they scale with the drawing and never with a card's text size (owner, 13 Nov). */
   --fig-fs: var(--fs-small); --fig-font: serif;
   /* THE TAG'S SIZE, AND A CARD'S CONTENT READS AT IT (owner, 13 Nov: "body text the same size as tag text"). The dial is --tag-scale. */
-  --fs-tag: calc(.78rem * var(--tag-scale));
+  --fs-tag: var(--fs-body); /* was .78rem × the tag scale (.975rem): the base wins (owner, 28 Nov, unify ratchet) */
   /* A DIAGRAM'S LINES, IN SCREEN PIXELS (bold figures, style.css): grid, thin, mid, normal, bold. */
   --fig-grid: .75px; --fig-thin: 1.25px; --fig-mid: 1.75px; --fig-line: 2.25px; --fig-bold: 3px;
   /* A SCANNED CROP IS LIGHT INK ON BLACK: LIFT ITS GREYS (faint grids, thin rules) WITHOUT SPREADING ITS TEXT. */
