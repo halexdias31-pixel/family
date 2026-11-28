@@ -1,79 +1,78 @@
-# What still moves (audit, 28 Nov, branch `static-1`)
+# What still moves (audit, 28 Nov; decided on branch `static-2`)
 
-The owner (28 Nov): "least dynamic wins"; a static page feels sturdier. This is the list of every remaining source of motion in `js/` and
-`style.css` after `static-1` (the Type button; the keypad never scrolls the page). Nothing here was changed. Grouped, most noticeable
-first within each group; line numbers are as of `static-1`.
+The owner (28 Nov): "Remove dynamic stuff where possible. Where not possible, keep it." Least dynamic wins. This was the list of every
+source of motion in `js/` and `style.css` after `static-1`; on `static-2` each entry is **REMOVED** or **KEPT** with the reason it cannot
+go. What is kept is on the allow-list `data/settings/static-page.json` (one reason per entry), and `tools/static-page.js` fails the build on
+any CSS transition/animation/@keyframes, programmatic scroll, Web Animation, smooth scroll or bare `.focus()` that is not on it. Line
+numbers are as of `static-1`.
 
 ## 1. Page scrolls the site does by itself (the page jumps under the finger)
 
-| Where | What moves, and when |
-|---|---|
-| js/shell-go.js:74 | The whole window jumps to the top of the new screen (`scrollIntoView`) every time you go to another screen in the flow layout. |
-| js/shell-pages.js:68 | A page turned to by a tap (a question opened, its answer shown) is scrolled to the top, after the slide's fills have run. |
-| js/find-pages.js:284 | Opening a question at a named part scrolls that part to the top, one task after the card is drawn (`Q_SCROLL_TO`). |
-| js/find-bundles.js:364 | `stuffKeepPlace_`: when pages above are filled or emptied, the window is scrolled by the height difference to hold the view (a correction jump, visible on slow frames). |
-| js/book-spine.js:586-588 | Redrawing the booking card puts the window's scroll back where it was, now and again a frame later (a visible snap if the redraw shifted it). |
-| js/shell-click.js:147 | Opening a sheet (an inline panel) scrolls it into view (`block: nearest`). |
-| js/shell-click.js:204, 233-234 | Going back a step puts the old scroll back, then again after a frame, 250 ms and 600 ms (up to four snaps as Find repaints late). |
-| js/me-account.js:87 | Apply: the form below is smooth-scrolled to (the only `behavior: 'smooth'` left). |
-| js/me-settings.js:46 | Adding a qualification scrolls its new row into view (`block: nearest`). |
-| js/shell-go.js:179 | Restoring a screen puts saved scroll offsets back on its inner scrollers. |
+| Where | What moved | Decision |
+|---|---|---|
+| js/shell-go.js:74 | The window goes to the top of the new screen on every screen change (flow layout). | KEPT: changing screens must show the new screen's top. |
+| js/shell-pages.js:68 | A page turned to by a tap is scrolled to its top. | KEPT: the tap asked for that page; it starts at its top. |
+| js/find-pages.js:284 | Opening a question at a named part scrolls that part to the top. | KEPT: the tap asked for that part. |
+| js/find-bundles.js:364 | `stuffKeepPlace_` scrolls by the height difference when pages above fill or empty. | KEPT: it holds the reading position; without it the text would move. |
+| js/book-spine.js:586-588 | The booking card's redraw puts the scroll back. | KEPT: holds the place across the redraw (without it the list jumps to its top). |
+| js/shell-click.js:147 | Opening a sheet scrolled it into view. | REMOVED: the sheet opens where it is. |
+| js/shell-click.js:204, 233-234 | Back a step restores the old scroll (now, a frame, 250 ms, 600 ms). | KEPT: back returns to where you were reading. |
+| js/me-account.js:87 | Apply smooth-scrolled to the form. | Smooth REMOVED; the jump KEPT: taking you to the form is the button's whole job. |
+| js/me-settings.js:46 | A new qualification row was scrolled into view. | REMOVED. |
+| js/shell-go.js:179 | Restoring a screen puts its inner scrollers back. | KEPT: the reading position. |
+| js/book-rows.js:328 (`tickListShow_`), me-shelves.js | Opening a several-of-a-list field scrolled its pane 120 ms and 420 ms later. | REMOVED (the function and its caller). |
 
-## 2. Scrolls inside a box (the page stays, the box's content moves)
+## 2. Scrolls inside a box
 
-| Where | What moves, and when |
-|---|---|
-| js/find-pages.js:155-161 | A card with a pen whose pane must scroll opens scrolled towards its picture and bar. |
-| js/find-bundles.js:284, 397 | A pane emptied, or a new question opened, is put back to its top (`scrollTop = 0`). |
-| js/book-rows.js:328 | The booking list's pane scrolls to bring the chosen row and its head into view. |
-| js/keypad-keys.js:286-291 | While typing, a long answer's drawing scrolls sideways or down inside its box to keep the caret in sight (only the box moves, never the page). |
-| js/calc.js:47 | The calculator's line scrolls to its end as you type. |
+| Where | What moved | Decision |
+|---|---|---|
+| js/find-pages.js:155-161 | A card with a pen opened its pane scrolled towards its picture. | REMOVED: it opens at its top. |
+| js/find-bundles.js:284, 397 (and :70, the To-top button) | A pane emptied or a new question opened goes to its top. | KEPT: new content starts at its top; To-top is asked for. |
+| js/keypad-keys.js:286-291 | A long answer's drawing scrolls to keep the caret in sight. | KEPT: inside the box only, never the page; otherwise you type blind. |
+| js/calc.js:47 | The calculator's line shows its end. | KEPT: inside the box; you see what you typed. |
 
-## 3. Things that slide, grow or fade as content opens or arrives (layout visibly moves)
+## 3. Things that slid, grew or faded
 
-| Where | What moves, and when |
-|---|---|
-| js/shell-click.js:301-321 (`expand_`) | Opening a sheet, a fold (`<details>`, :360) or a step (:222): everything below slides down from where it was (FLIP `translate`, `--dur-move` 280 ms, spring ease) and the new content wipes open. |
-| js/shell-click.js:325-340 (`expandOut_`) | Closing one: it fades out, then everything below slides up to close the gap. |
-| js/shell-boot.js:290-294, style.css:1102 | Whatever replaces the loading dots fades in (`.arrive`, 440 ms); the dots' slot is held at `min-height: 6rem` (style.css:1095) and the real content then grows or shrinks the page. |
-| js/writings.js:189-200 | Late sources (writings, mechanics, chemistry) landing repaint the Find column in front a moment after it was drawn: lists and counts change and the page below shifts. |
-| js/find-pages.js:169 (`paneReach_`), :234 | A card's pane is shrunk-to-fit (zoomed) after its content arrives, and again on later arrivals: the card resizes once drawn. |
-| js/fig-place.js:185 | Every added drawing, a resize and a font load re-place figure labels a frame later (labels shift slightly). |
-| js/find-quick.js:120-124 | A tapped filter repaints Find's chips and results after a frame plus a task: the chip row reflows and the list below changes. |
-| js/keypad-keys.js:413-416, style.css:3434 | New in `static-1`: a box low on the screen puts the keypad on the top of the screen instead of the foot (the pad itself, not the page). |
-| js/keypad-keys.js:444 (`kpPin_`) | The keypad is lifted by the visual-viewport gap on every Safari pan and resize (iPhone). |
-| style.css:972-978, js/shell-click.js:636-661 | Toasts slide in and out (`translate`, spring), stacked. |
-| style.css:419-434 | Paged layout only: whole screens slide sideways (`transform .3s`); off in the flow layout (style.css:1250). |
+| Where | What moved | Decision |
+|---|---|---|
+| js/shell-click.js `expand_` | Opening a sheet, fold or step slid what was below (FLIP) and wiped the content open. | REMOVED: `expand_` just makes the change. |
+| js/shell-click.js `expandOut_` | Closing faded out, then slid up. | REMOVED: it closes at once. |
+| js/shell-boot.js `arrive_`, `arriveWatch_`, `arrivePages_`; style.css `.arrive` | What replaced the loading dots faded in. | REMOVED (the fade, its watcher and its CSS). The dots' held slot stays. |
+| js/writings.js:189-200 | Late sources repaint the Find column. | KEPT: the lists are what arrived; the first paint already comes from the build's answers (`find-settled.js`) and `stuffKeepPlace_` holds the place. |
+| js/find-pages.js `paneReach_` | A card's pane shrunk-to-fit after its content arrives. | KEPT: without it the card would overflow its picture height. |
+| js/fig-place.js:185 | Figure labels re-placed a frame later. | KEPT: a label must sit on its drawing at the drawing's real size. |
+| js/find-quick.js:120-124 | A tapped filter repaints chips and results. | KEPT: the new list is the answer to the tap (tags in one fixed order, `one-order`). |
+| js/keypad-keys.js:413-416 | A low box puts the pad at the top of the screen. | KEPT: the pad must not cover the box, and the page must not move (static-keypad). |
+| js/keypad-keys.js:444 (`kpPin_`) | The pad follows Safari's visual viewport. | KEPT: otherwise the pad floats off the screen on an iPhone. |
+| style.css toast `transition: translate`; js/shell-click.js toast `.animate` | Toasts slid and faded in and out. | REMOVED: a toast is simply there, then gone. |
+| style.css `.screen` `transition: transform .3s` | Paged layout: screens slid sideways. | REMOVED: the screen is simply there. |
 
-## 4. Endless animations (always moving while on screen)
+## 4. Endless animations
 
-| Where | What moves, and when |
-|---|---|
-| style.css:4408-4437 | Science animations (`.sa`): steps fade in turn on a 10 s loop, arrows flow, parts jiggle, slide, spin, swing and pulse, forever (off under reduced motion). |
-| style.css:4397, 4401 | A picture with `kc-pan` slowly zooms and drifts back and forth, forever. |
-| style.css:4386-4400, 4139 | Timelines: the line grows and each stop rises in as it is drawn or scrolled into view (`animation-timeline: view()`); `tl-pop` pops a stop in. |
-| style.css:1084-1089 | Loading spinners and busy buttons/tiles rotate. |
-| style.css:3388-3389, 1209, 3616 | Carets blink (the keypad's, the calculator's, the mental-maths one). |
+| Where | What moved | Decision |
+|---|---|---|
+| style.css `.sa` | Science animations. | KEPT: they ARE the content; still under reduced motion. |
+| style.css `img.kc-pan` (history-topics.js `look: 'kc-pan'`) | A picture slowly zoomed and drifted. | REMOVED (CSS, `--dur-drift`, and the look). |
+| style.css `.kc-tl` timeline, `tl-pop` | The line grew and each stop rose in. | REMOVED (and `--dur-pan`). |
+| style.css `loading` | Spinners and busy buttons rotate. | KEPT: something is on its way; a still dot reads as stuck. |
+| style.css `kp-blink`, `caret` | Carets blink. | KEPT: shows where typing goes. |
 
-## 5. Press feedback (small, on touch)
+## 5. Press feedback
 
-| Where | What moves, and when |
-|---|---|
-| style.css:496, 1904, 3002-3021 | Tapped cards and rows shift/scale (`transform`) and their arrow moves on press. |
-| style.css:523-533, 2884-2893, 1184-1191, 1664-1674 | Buttons, tiles, chips and `.hr` controls scale and recolour on press (`--dur-quick` 120 ms). |
-| style.css:554-565, 885-891 | Fields' focus ring and tick boxes animate their colour/shadow. |
-| style.css:1231 | Feed pictures scale on press. |
-| js/shell-click.js:796, 849 | A slow act shows its ring at once and works a frame later; the pressed look is cleared two frames later. |
+| Where | What moved | Decision |
+|---|---|---|
+| style.css cards, rows, arrows, buttons, tiles, chips, `.hr`, feed pictures | Pressed scale/colour eased in and out (`--dur-quick`). | Easing REMOVED (every such `transition`); the pressed look itself KEPT, instant: a finger needs to see the tap landed. |
+| style.css fields, tick boxes | Focus ring and tick colour eased. | Easing REMOVED. |
+| js/shell-click.js:796, 849 | A slow act's ring shows at once; pressed look cleared two frames later. | KEPT: that is the instant pressed look, not an animation. |
 
-## 6. Focus jumps (focus, and on some browsers the page, moves by itself)
+## 6. Focus jumps
 
-| Where | What moves, and when |
-|---|---|
-| js/map.js:513 | After adding a docket question, focus jumps to the add box 400 ms later (no `preventScroll`: the browser may scroll to it). |
-| js/words.js:86 | Opening a word game focuses its first field (no `preventScroll`). |
-| js/me-send.js:45 | After sending, focus goes back to the control that was focused (no `preventScroll`). |
-| js/find-figures.js:782 | Closing a figure's answer moves focus to its toggle (with `preventScroll`: no scroll). |
-| js/find-cells.js:409-417 (`sheetHop_`) | Done or an arrow at a table cell's edge moves typing to the next cell (with `preventScroll`: no scroll). |
+| Where | What moved | Decision |
+|---|---|---|
+| js/map.js:513 | Focus jumped to the add box 400 ms after adding. | REMOVED. |
+| js/words.js:86 | Opening a word game focused its first field. | KEPT with `preventScroll` (typing starts there; the page does not move). |
+| js/me-send.js:45 | Focus went back after sending. | KEPT with `preventScroll`. |
+| js/find-figures.js:782, js/find-cells.js `sheetHop_` | Focus moves with `preventScroll`. | KEPT: no scroll; they follow the person's key. |
 
 ## Not motion (checked and left out)
 

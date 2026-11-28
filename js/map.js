@@ -606,8 +606,7 @@ on('dk-fdel', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i]; 
   dkLoad_().splice(i, 1); DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 on('dk-qadd', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), t = String((inp && inp.value) || '').trim();
   if (!t) return;
-  dkLoad_().push({ title: t.slice(0, 300) }); dkKeep_();
-  setTimeout(() => { const again = document.querySelector('.dk-qadd'); if (again) again.focus(); }, 400); });
+  dkLoad_().push({ title: t.slice(0, 300) }); dkKeep_(); }); /* NO FOCUS JUMP AFTER (static-2): the add box is where it was, a tap away. */
 /* AN EVENT: its title and first moment (.ics DTSTART); pinned at its time in the plan. A LESSON is booked where its tutor's free time is (the booking form), or an event made one (Make it a lesson). */
 on('dk-qevent', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), w = card && card.querySelector('.dk-qwhen'),
     t = String((inp && inp.value) || '').trim(), at = String((w && w.value) || '').slice(0, 16);

@@ -84,7 +84,7 @@ function applyFormOpen_() {
   const st = whose_().application && whose_().application.status;
   return st !== 'new' && st !== 'interview';
 }
-on('apply-open', () => { const f = document.querySelector('.apply-card .app-form'); if (f) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+on('apply-open', () => { const f = document.querySelector('.apply-card .app-form'); if (f) f.scrollIntoView({ block: 'start' }); });
 on('apply-pick', el => { const d = el.closest('.apply-doc'), inp = d && d.querySelector('.apply-in'); if (inp) inp.click(); });
 document.addEventListener('change', e => {
   const inp = e.target;

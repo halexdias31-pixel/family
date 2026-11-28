@@ -83,7 +83,7 @@ function wordsEditOn_(root) {
   root.insertAdjacentHTML('beforeend', cardBlock_({ type: 'group', look: 'wk-bar', blocks: [{ type: 'tiles', tiles: [
     all.length ? { icon: 'save', label: 'Save words', act: 'words-save', tone: 'admin' } : null,
     { icon: 'close', label: 'Done', note: 'stop editing words', act: 'words-done', tone: 'admin' }].filter(Boolean) }] }));
-  if (all[0]) try { all[0].focus(); } catch (e) {}
+  if (all[0]) try { all[0].focus({ preventScroll: true }); } catch (e) {}
 }
 /* REDRAWN EDITABLE (or not), then the bar put on the card found again by its tile. */
 function wordsEditSet_(scope) {

@@ -1,0 +1,32 @@
+{
+  "_about": "THE STILL-PAGE ALLOW-LIST (owner 28 Nov: \"Remove dynamic stuff where possible. Where not possible, keep it.\" Least dynamic wins). Every CSS transition/animation/@keyframes in style.css and every programmatic scroll, Web Animation, smooth scroll or bare .focus() in js/ must match one entry here (file + a piece of its line), each with the reason it cannot go. tools/static-page.js fails the build on anything else, and on an entry nothing matches. docs/dynamism.md is the audit.",
+  "css": [
+    { "has": "transition-duration: var(--dur-press) !important", "reason": "Not motion: it sets the pressed state's transition to 0s, so a press arrives at once." },
+    { "has": "animation: loading .9s linear infinite", "reason": "The loading spinner: something is on its way, and a still dot would read as stuck." },
+    { "has": "@keyframes loading", "reason": "The loading spinner's turn." },
+    { "has": "{ animation-duration: 4s; }", "reason": "The loading spinner, slowed under reduced motion." },
+    { "has": "@keyframes caret", "reason": "A blinking caret shows where typing goes (the mental-maths line)." },
+    { "has": "animation: caret 1.06s", "reason": "A blinking caret shows where typing goes." },
+    { "has": "animation: kp-blink", "reason": "The keypad's caret: where the next key lands." },
+    { "has": "@keyframes kp-blink", "reason": "The keypad's caret blink." },
+    { "has": "@keyframes sa-", "reason": "Science animations ARE the content (steps in turn, flow, particles); still under reduced motion." },
+    { "has": ".sa .", "reason": "Science animations ARE the content; still under reduced motion." }
+  ],
+  "js": [
+    { "file": "js/shell-go.js", "has": "$('s-' + AT).scrollIntoView({ block: 'start' })", "reason": "Changing screens must show the new screen's top." },
+    { "file": "js/shell-go.js", "has": "n.scrollTop = k.top; n.scrollLeft = k.left;", "reason": "Coming back to a screen puts its boxes where you left them (the reading position)." },
+    { "file": "js/shell-pages.js", "has": "el.scrollIntoView({ block: 'start' })", "reason": "A page turned to by a tap (a question opened, its answer) starts at its top: the tap asked for that page." },
+    { "file": "js/find-pages.js", "has": "at.scrollIntoView({ block: 'start' })", "reason": "A question opened at a named part: the tap asked for that part." },
+    { "file": "js/find-bundles.js", "has": "else if (p) p.scrollTop = 0;", "reason": "The To-top button: the person asked for it." },
+    { "file": "js/find-bundles.js", "has": "pane.scrollTop = 0; pane.style.overflowY = ''", "reason": "A pane emptied starts at its top, not scrolled into nothing." },
+    { "file": "js/find-bundles.js", "has": "window.scrollBy(0, -d)", "reason": "Holds the reading position when pages above are filled or emptied: without it the text would move." },
+    { "file": "js/find-bundles.js", "has": "qp.scrollTop = 0", "reason": "A new question opens at its top." },
+    { "file": "js/book-spine.js", "has": "now.scrollTop = was", "reason": "Holds the booking list's place across its redraw (without it the list would jump to its top)." },
+    { "file": "js/book-spine.js", "has": "window.scrollTo(window.scrollX || 0, y)", "reason": "Holds the page's place across the booking card's redraw." },
+    { "file": "js/shell-click.js", "has": "el.scrollTop = top;", "reason": "Back a step returns to where you were reading." },
+    { "file": "js/me-account.js", "has": "f.scrollIntoView({ block: 'start' })", "reason": "The Apply button's whole job is to take you to the form (no longer smooth)." },
+    { "file": "js/keypad-keys.js", "has": "show.scroll", "reason": "Inside the answer box only (never the page): the caret kept in sight in a long answer." },
+    { "file": "js/keypad-keys.js", "has": "try { inp.focus(); }", "reason": "Fallback for a browser without focus options; the keypad never scrolls the page (static-keypad)." },
+    { "file": "js/calc.js", "has": "inp.scrollLeft = inp.scrollWidth", "reason": "The calculator's line shows its end as you type (inside the box only)." }
+  ]
+}

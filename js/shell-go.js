@@ -224,7 +224,6 @@ function paint(id, fresh, o) {
     return 'kept';
   }
   const held = !fresh && typeof widgetsHeld_ === 'function' ? widgetsHeld_(id, pre) : [];
-  const waited = waitingPages_(el);
   const kept = pre ? null : placeKeep_(el);
   el.innerHTML = html !== null
     ? html
@@ -237,7 +236,6 @@ function paint(id, fresh, o) {
     if (typeof finderOf_ === 'function' && finderOf_(id)) WIDGET_HELD[id] = left;
   }
   shapeHold_(el, id);
-  arrivePages_(el, waited);
   if (kept) placeBack_(el, kept);
   /* NEW MARKUP IS NEW PAGES, so the next placement walks this column's pages whatever its signature says
      (`placePages_`). */

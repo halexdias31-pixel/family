@@ -9897,11 +9897,6 @@ list.forEach((p, i) => {
 const to = over[i] ? 'auto' : '';
 if (p.style.overflowY !== to) {
 p.style.overflowY = to;
-const art = to && drawn[i] ? p.querySelector('.qcard .qpad .qpad-art') : null;
-if (art) {
-const top = art.getBoundingClientRect().top - p.getBoundingClientRect().top - (p.clientTop || 0) + p.scrollTop - 8;
-p.scrollTop = Math.max(0, Math.min(p.scrollHeight - p.clientHeight, Math.floor(top)));
-}
 }
 });
 }
@@ -14422,8 +14417,7 @@ on('dk-fdel', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i]; 
 dkLoad_().splice(i, 1); DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 on('dk-qadd', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), t = String((inp && inp.value) || '').trim();
 if (!t) return;
-dkLoad_().push({ title: t.slice(0, 300) }); dkKeep_();
-setTimeout(() => { const again = document.querySelector('.dk-qadd'); if (again) again.focus(); }, 400); });
+dkLoad_().push({ title: t.slice(0, 300) }); dkKeep_(); });
 on('dk-qevent', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), w = card && card.querySelector('.dk-qwhen'),
 t = String((inp && inp.value) || '').trim(), at = String((w && w.value) || '').slice(0, 16);
 if (!t || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)) { toast('An event needs a name and a time.'); return; }
@@ -15055,19 +15049,6 @@ sel: cardBlock_({ type: 'paperInput', wide: true, id: bkCtl_('note'), act: 'book
 placeholder: 'anything else we should know', aria: text_('anything-else-we-should-know') }) };
 }
 const bkCtl_ = id => 'bk-ctl-' + String(id || '').replace(/[^\w-]/g, '');
-function tickListShow_(find, still) {
-const fit = () => {
-const got = find();
-const list = got && got.list, head = (got && got.head) || list;
-const pane = list && list.closest('.pane');
-if (!pane || (still && !still()) || pane.scrollHeight <= pane.clientHeight) return;
-const pr = pane.getBoundingClientRect(), lr = list.getBoundingClientRect(), hr = head.getBoundingClientRect();
-const by = Math.min(lr.bottom - pr.bottom + 8, hr.top - pr.top - 8);
-if (by > 1) pane.scrollTop += by;
-};
-setTimeout(fit, 120);
-setTimeout(fit, 420);
-}
 function weekRows_(days, cell, opts) {
 const o = opts || {};
 const cols = ((days[0] || {}).hours || []).map(h => (typeof h === 'object' ? h.h : h));
@@ -17089,7 +17070,7 @@ return [{ type: 'list', items: [{ label: 'When', value: r.date || '' }] }, { typ
 };
 return [].concat(...(sl.order || []).map(k => (draw[k] ? draw[k]() : [])));
 }
-const histTopicPic_ = h => (h && h.row && h.row.pic && h.row.pic.src ? { src: h.row.pic.src, alt: h.name, look: 'kc-pan' } : null);
+const histTopicPic_ = h => (h && h.row && h.row.pic && h.row.pic.src ? { src: h.row.pic.src, alt: h.name } : null);
 ;
 /* js/qr.js */
 const QR_EXP_ = new Array(512), QR_LOG_ = new Array(256);
@@ -17266,7 +17247,7 @@ tiles: [{ icon: 'undo', label: 'Reset this text', note: 'back to the code\'s wor
 root.insertAdjacentHTML('beforeend', cardBlock_({ type: 'group', look: 'wk-bar', blocks: [{ type: 'tiles', tiles: [
 all.length ? { icon: 'save', label: 'Save words', act: 'words-save', tone: 'admin' } : null,
 { icon: 'close', label: 'Done', note: 'stop editing words', act: 'words-done', tone: 'admin' }].filter(Boolean) }] }));
-if (all[0]) try { all[0].focus(); } catch (e) {}
+if (all[0]) try { all[0].focus({ preventScroll: true }); } catch (e) {}
 }
 function wordsEditSet_(scope) {
 WORDS_EDIT = scope;
