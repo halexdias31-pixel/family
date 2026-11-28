@@ -1739,6 +1739,13 @@
       "say": "hands-on minutes (owner, 27 Nov: the plan, js/map.js dkSort_)"
      },
      {
+      "f": "lead",
+      "type": "number",
+      "min": 0,
+      "max": 1440,
+      "say": "an event's minutes to get ready and get there (owner, 28 Nov): it climbs the plan to sit on top by its start minus this; unknown is 15 (js/map.js dkSort_)"
+     },
+     {
       "f": "place",
       "type": "choice",
       "options": [

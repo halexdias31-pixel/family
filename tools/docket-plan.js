@@ -50,6 +50,9 @@ const idx = (L, t) => L.findIndex(x => x.title === t);
 /* A LEAVE IS AN EVENT AWAY FROM HOME (the Timetable tool went, owner 27 Nov): a made-up outing 10:00-12:00. */
 const OUTING = [{ title: 'Made-up outing', start: DAY + 'T10:00', minutes: 120, place: 'out' }];
 const LEAVE = P => P.dkLeaves_(OUTING, DAY + ' 09:30');
+/* A COMMITMENT CLIMBS AS ITS TIME NEARS (owner, 28 Nov): a made-up lesson at 09:30, 15 minutes to get there. */
+const LESSON = () => [{ title: 'Tidy', repeat: '8h', minutes: 40, place: 'home' }, { title: 'Tea', repeat: '8h', minutes: 60, place: 'home', runs: 1 },
+  { title: 'Read', repeat: '8h', minutes: 50, place: 'desk' }, { title: 'Made-up lesson', start: DAY + 'T09:30', minutes: 60, place: 'out', lead: 15 }];
 const RULES = [
   ['Prayer (before: *) is first at 06:00, 10:30 (still in bed), 12:30 and 23:00 with nothing ticked; without it, it drops', P => { const L = LIST(), M = LIST(); delete M[0].before;
     return ['06:00', '10:30', '12:30', '23:00'].every(h => at(P, h, L).open[0] === 0) && at(P, '10:30', M).open[0] !== 0; }],
@@ -111,6 +114,15 @@ const RULES = [
   ['laundry then a 20-minute shopping trip is allowed (back at 09:25, before its 09:55 end)', P => { const L = WASH({ minutes: 20 }); L[0].minutes = 5; const { o } = clock(P, L); return o.join() === '0,1'; }],
   ['an out item longer than the run never covers laundry\'s end: done first, laundry after', P => { const L = WASH({ minutes: 60 }), { o, sp } = clock(P, L), E = sp[0][1] + 50;
     return o.length === 2 && !(sp[1][0] <= E && E < sp[1][1]) && o[0] === 1; }],
+  ['at 07:30 a 09:30 lesson (lead 15) sits below what fits before 09:15 and above what does not (60+40 fit, the 50 would not)', P => T(LESSON(), at(P, '07:30', LESSON()).open) === 'Tea|Tidy|Made-up lesson|Read'],
+  ['as slack shrinks it climbs: at 08:00 only the 60 fits; at 09:10 it is first', P => T(LESSON(), at(P, '08:00', LESSON()).open) === 'Tea|Made-up lesson|Tidy|Read' && at(P, '09:10', LESSON()).open[0] === 3],
+  ['its open line says its start ("from 09:30"), on the card rows too', P => { const r = P.dkNowNextOf_(LESSON(), DAY + ' 09:10', []).rows[0]; return r.title === 'Made-up lesson' && r.tags.join() === 'from 09:30'; }],
+  ['once it has begun (09:40) it is pinned on top', P => at(P, '09:40', LESSON()).open[0] === 3],
+  ['the lead counts: at 08:16 the 60 no longer fits before 09:15, so it is first; at 08:15 it still fits', P => at(P, '08:16', LESSON()).open[0] === 3 && at(P, '08:15', LESSON()).open[1] === 3],
+  ['no lead known: 15 minutes (at 08:16 first, at 08:15 second)', P => { const L = LESSON(); delete L[3].lead; return at(P, '08:16', L).open[0] === 3 && at(P, '08:15', L).open[1] === 3; }],
+  ['another day\'s lesson is later, saying when', P => { const L = LESSON(); L[3].start = '2026-11-29T09:30'; const g = at(P, '07:30', L);
+    return g.open.indexOf(3) < 0 && P.dkWhen_(g.when[3], DAY + ' 07:30') === 'from Sun 09:30'; }],
+  ['two commitments: the soonest latest start first', P => { const L = LESSON(); L.push({ title: 'Made-up call slot', start: DAY + 'T09:20', lead: 10 }); return T(L, at(P, '09:12', L).open.slice(0, 2)) === 'Made-up call slot|Made-up lesson'; }],
   ['the same input gives the same order', P => JSON.stringify(at(P, '09:00')) === JSON.stringify(at(P, '09:00'))],
 ];
 const MUTS = [
@@ -139,7 +151,14 @@ const MUTS = [
   ['option not recorded', s => s.replace('    it.pick = got;\n  }\n  /* A TRACK', '  }\n  /* A TRACK')],
   ['no slot words', s => s.replace("(o ? ' · ' + o : '')", "''")],
   ['when in hours only', s => s.replace("(d ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][wd] + ' ' : '') + hhmm", 'hhmm')],
-  ['later rows left out', s => s.replace('g.open.map(i => row(i, [])).concat(g.later.map', 'g.open.map(i => row(i, [])).concat([].map')],
+  ['commitments stay later', s => s.replace('if (m < 1440) { g.open.push(i);', 'if (false) { g.open.push(i);')],
+  ['commitments on top', s => s.replace('run + mins(items[o[k]]) > ev[e]', 'true')],
+  ['commitments at the foot', s => s.replace('run + mins(items[o[k]]) > ev[e]', 'false')],
+  ['no lead', s => s.replace('ev[i] = m - (', 'ev[i] = m - 0 * (')],
+  ['lead unknown is 0', s => s.replace('DK_UNKNOWN_MIN = 15', 'DK_UNKNOWN_MIN = 0')],
+  ['latest last', s => s.replace('sort((a, b) => ev[a] - ev[b] || a - b)', 'sort((a, b) => ev[b] - ev[a] || a - b)')],
+  ['no start on its line', s => s.replace('g.open.map(i => row(i, g.when[i] != null ? [dkWhen_(g.when[i], now)] : []))', 'g.open.map(i => row(i, []))')],
+  ['later rows left out', s => s.replace("[])).concat(g.later.map", "[])).concat([].map")],
 ];
 
 /* ---------- (3) THE JOB ---------- */
