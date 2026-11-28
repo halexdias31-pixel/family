@@ -136,7 +136,7 @@ const MUTS = [
   ['no days', s => s.replace('if (days.length && days.indexOf(w) < 0) continue;', '')],
   ['later unsorted', s => s.replace('g.later.sort(', '[].sort(')],
   ['most recent option', s => s.replace('o.find(x => p.indexOf(x) < 0) || p.find(x => o.indexOf(x) >= 0)', 'p.slice().reverse().find(x => o.indexOf(x) >= 0)')],
-  ['option not recorded', s => s.replace('    it.pick = got;\n  }\n  if (dkEv_(it))', '  }\n  if (dkEv_(it))')],
+  ['option not recorded', s => s.replace('    it.pick = got;\n  }\n  /* A TRACK', '  }\n  /* A TRACK')],
   ['no slot words', s => s.replace("(o ? ' · ' + o : '')", "''")],
   ['when in hours only', s => s.replace("(d ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][wd] + ' ' : '') + hhmm", 'hhmm')],
   ['later rows left out', s => s.replace('g.open.map(i => row(i, [])).concat(g.later.map', 'g.open.map(i => row(i, [])).concat([].map')],
