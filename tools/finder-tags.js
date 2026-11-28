@@ -30,12 +30,9 @@ const fresh = () => { try { return fs.readFileSync(STAMP, 'utf8').trim() === inp
 module.exports = { fresh };
 /* HOW MANY ANSWERS DEEP (1070: 1 → 3): a finger taps three menus in before the library lands, and each must already be the final answer. */
 const DEPTH = 3;
-/* AND DEEPER WHILE A LIST IS BIG (1100): a tap over more than DEEP cards is looked up, not counted, so it settles at once on a phone at 4x; under it the live count is quick. */
-const DEEP = 400, DEEPEST = 12;
-/* ONLY IN THE COMMON FUNNEL, PRACTICE (1100; its doors since queue item 9 — Questions, Answers, Inserts): Library's writings run to some lists that take minutes each to ask; past depth 3 they are counted live. */
-const DEEP_UNDER = new RegExp('^kindLabel=(' + require('./lib/site-data.js').raw('data/settings/kinds.json').doors.filter(d => d.practice).map(d => d.name).join('|') + ')(&|$)');
-/* AND THE PLACES A CHECK HOLDS THE FUNNEL TO (check-writings: Religion is asked first in Learn › Religious Studies). */
-const NAMED = [[{ field: 'kindLabel', value: 'Learn' }, { field: 'subject', value: 'Religious Studies' }]];
+/* (THE DEEPER WALK UNDER PRACTICE'S DOORS went with the hand-made doors, 28 Nov: no door had been marked `practice` since 26 Nov, so it walked nothing.) */
+/* AND THE PLACES A CHECK HOLDS THE FUNNEL TO (check-writings: Religion is asked first in Find › Learning › Religious Studies). */
+const NAMED = [[{ field: 'kindLabel', value: 'Find' }, { field: 'forLabel', value: 'Learning' }, { field: 'subject', value: 'Religious Studies' }]];
 
 const HEAD = '/* @family. — js/finder-tags.js WRITTEN BY tools/finder-tags.js, NEVER BY HAND (546): the finder\'s first questions and answers, counted at build time. */\n';
 /* ONE QUESTION A LINE, so a change to the library shows in a diff as the questions it changed. */
@@ -102,7 +99,7 @@ async function run() {
       const q = JSON.parse(r), k = filters.map(f => f.field + '=' + f.value).join('&');
       out[k] = q;
       if (process.env.PROGRESS) process.stderr.write(Object.keys(out).length + ' ' + ((Date.now() - t1) / 1000 | 0) + 's ' + q[3] + ' ' + k.slice(0, 120) + '\n');
-      if (depth < DEPTH || (q[3] > DEEP && depth < DEEPEST && DEEP_UNDER.test(k))) q[1].forEach(x => walk(filters.concat([x[0]].concat(x[2] || []).map(v => ({ field: q[0], value: v }))), depth + 1));
+      if (depth < DEPTH) q[1].forEach(x => walk(filters.concat([x[0]].concat(x[2] || []).map(v => ({ field: q[0], value: v }))), depth + 1));
     };
     walk([], 0);
     NAMED.forEach(st => walk(st, DEPTH));

@@ -117,8 +117,6 @@ function widgetsBack_(col, held) {
 }
 
 
-/* A WIDGET THAT IS ITS OWN FIRST ANSWER IN FIND (batch B): a browsable thing gets a menu pill, not a column or a mini-app. */
-const FIND_WIDGET_GROUPS = { videos: 'Videos', reels: 'Tools', newspaper: 'Tools' };
 /* EVERY WIDGET IS A FIND CARD (790) FOR THIS VIEWER, in the code's order — but the reel's: each of its videos is a Find card of its own (kind video). */
 function findWidgetList_() {
   return allWidgets().filter(w => w && w.kind !== 'reel').filter(widgetFor_);
