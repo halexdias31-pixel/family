@@ -118,14 +118,18 @@ function kpSay_(inp) {
 
 /* ---------- A TAP ON THE BOX § */
 const kpOfTap_ = t => {
-  const lab = t && t.closest && t.closest('label.qp-ans');
+  const lab = t && t.closest && (t.closest('label.qp-ans') || t.closest('.kp-field'));
   return lab ? lab.querySelector('.kp-in') : null;
 };
+/* THE TYPE BUTTON (owner 28 Nov, static-1: "least dynamic wins"): the one way into typing; a touch on the box itself does nothing until then */
+const kpTypeOf_ = t => (t && t.closest && t.closest('.kp-type')) || null;
 document.addEventListener('mousedown', e => { if (kpOfTap_(e.target)) e.preventDefault(); }, true);
 document.addEventListener('click', e => {
   const inp = kpOfTap_(e.target);
   if (!inp) return;
   e.preventDefault();
+  if (kpTypeOf_(e.target)) { kpTake_(inp); return; }
+  if (KP_AT !== inp) return;
   /* THE CLICK AFTER A HOLD, A DRAG OR A DOUBLE TAP (385) sets no caret: the gesture already put it where it belongs */
   if (Date.now() < KP_SWALLOW) { KP_SWALLOW = 0; return; }
   if (PRESS_MOVED) return;

@@ -402,30 +402,8 @@ function sheet_(x, typed, print) {
     (print || '') + fcG_('div', 'qp-sheet-lines', null, padWrap_(sheetLinesItem_(x, print), sheetSvg_(n), 'row')
       + (typed ? fcG_('label', 'qp-ans qp-sheet-type', { 'aria-label': text_('your-answer') }, typed) : '')));
 }
-/* WHERE THE KEYS GO ON A SHEET: its lines, or a table's first empty cell (else its first) */
-function sheetInput_(sheet) {
-  if (!sheet) return null;
-  const t = sheet.querySelector('.qp-sheet-type .kp-in');
-  if (t) return t;
-  const cells = [].slice.call(sheet.querySelectorAll('.qp-cell'));
-  return cells.find(c => !c.value) || cells[0] || null;
-}
-/* A TOUCH ON THE SHEET SCROLLS UNTIL A DRAWING TILE IS PICKED (owner, 24 Nov: the Pen tile on, the pen draws; tapped again, it is put down).
-   A TAP (not a scroll) opens the keyboard on its lines once the touch is lifted: opened on the way down it moved the page under the finger. */
-let SHEET_DOWN = null;
-document.addEventListener('pointerdown', e => {
-  const sheet = e.target && e.target.closest && e.target.closest('.qp-sheet');
-  SHEET_DOWN = sheet ? { sheet, x: e.clientX, y: e.clientY } : null;
-}, true);
-['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => {
-  const d = SHEET_DOWN;
-  SHEET_DOWN = null;
-  if (!d || ev === 'pointercancel' || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || !d.sheet.isConnected) return;
-  /* NOT WHILE ITS PEN IS IN HAND: that touch was a mark */
-  if (typeof PAD_ON !== 'undefined' && PAD_ON && d.sheet.querySelector('.qpad[data-k="' + PAD_ON.replace(/"/g, '') + '"]')) return;
-  const inp = sheetInput_(d.sheet);
-  if (inp && typeof KP_AT !== 'undefined' && KP_AT !== inp && typeof kpTake_ === 'function') kpTake_(inp);
-}, true));
+/* A TOUCH ON THE SHEET IS THE INK'S, NEVER TYPING (owner 28 Nov, static-1: "least dynamic wins"): the keyboard opens only from the
+   answer's own Type button (keypad-keys.js `kpField_`), so a touch on the lines can't type or open the pad by accident. */
 /* A TABLE'S CELLS IN READING ORDER: <- at a cell's start goes to the one before, -> at its end (or done) to the next */
 function sheetHop_(inp, cmd) {
   const sheet = inp && inp.classList && inp.classList.contains('qp-cell') && inp.closest('.qp-sheet');
