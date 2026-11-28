@@ -6706,6 +6706,7 @@ if (takes) padSwap_(cand, true);
 else if (cand) { cand.role = 'rest'; cand.pts = null; }
 return;
 }
+if (how === 'up' && padGate_(c) === '') c.gate = now - c.t0 <= PAD_LOOK_MS ? 'ink' : 'look';
 if (g.refused) padRace_(g, true);
 if ((how === 'cancel' || PAD_ON !== c.k) && padTentative_(now)) { padWithdraw_(); return; }
 padCommit_();

@@ -3,7 +3,8 @@
    question's pad, opened as a child sees it with the Pen picked, for pointerType touch AND pen:
    (a) a STILL touch, held and lifted, shows the loupe and stores no stroke and leaves no ink on the screen;
    (b) a touch that MOVES AT ONCE draws (one stroke stored);
-   (c) a touch held STILL past the hold time, then moved, never draws (the loupe follows; nothing stored).
+   (c) a QUICK still tap (lifted inside the hold time) stores one dot, as the dot mode placed it (357);
+   (d) a touch held STILL past the hold time, then moved, never draws (the loupe follows; nothing stored).
    Each run (and --prove) also breaks the rule in the page -- every contact inks at once -- and fails unless (a) and (c) catch it.
    Fails the build. Run by tools/build.js after `one-canvas`. */
 'use strict';
@@ -69,6 +70,8 @@ async function trials(pg) {
     if (still.stored) bad.push(type + ': a still touch stored a stroke');
     if (still.live) bad.push(type + ': a still touch left ink on the screen');
     if (!still.loupe) bad.push(type + ': a still touch did not show the loupe');
+    const tap = await contact(pg, type, ++n, 0, 0);
+    if (tap.stored !== 1) bad.push(type + ': a quick still tap stored ' + tap.stored + ' strokes, not 1 dot');
     const go = await contact(pg, type, ++n, 0, 12);
     if (go.stored !== 1) bad.push(type + ': a touch that moved at once stored ' + go.stored + ' strokes, not 1');
     const later = await contact(pg, type, ++n, 400, 12);
@@ -97,7 +100,7 @@ async function run() {
     console.log('  --prove ' + (caught ? 'caught' : 'MISSED') + ': every contact inking at once');
     if (!caught) bad.push('--prove: a pad that inks every contact at once was not caught');
   } finally { await pg.close(); }
-  console.log('pad-hold: on ' + id + ', touch and pen: a still touch the loupe and no ink, a touch moved at once a stroke, a still-then-moved touch no ink');
+  console.log('pad-hold: on ' + id + ', touch and pen: a quick tap one dot, a held still touch the loupe and no ink, a touch moved at once a stroke, a still-then-moved touch no ink');
   bad.forEach(b => console.log('  ' + b));
   await SB.done();
   if (bad.length) throw new Error('pad-hold: ' + bad.length + ' problem(s)');

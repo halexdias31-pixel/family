@@ -293,6 +293,9 @@ function padGone_(c, now, how) {
       else if (cand) { cand.role = 'rest'; cand.pts = null; }
       return;
     }
+    /* A QUICK TAP (owner, 28 Nov): lifted inside `PAD_LOOK_MS` without going `PAD_INK_PX` is a dot, placed as the dot mode places it
+       (357); lifted later, still, it was a look. */
+    if (how === 'up' && padGate_(c) === '') c.gate = now - c.t0 <= PAD_LOOK_MS ? 'ink' : 'look';
     /* A PIN-RULE PAIR NOT YET TOLD APART: decided now, from what has come (`padRace_`). */
     if (g.refused) padRace_(g, true);
     /* THE LOCK PRESSED OFF BY ANOTHER HAND mid-stroke: an established stroke is kept, as it always was. */
