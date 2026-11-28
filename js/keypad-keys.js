@@ -167,12 +167,14 @@ function kpField_(k, val, kind, signs, name, more) {
   const v = val == null ? '' : String(val);
   const lock = { class: 'qp-ans-in kp-in', 'data-do': 'qp-ans',
     'data-k': k, 'data-kp': words ? 'words' : 'maths', 'data-kp-signs': signs & 1 ? '1' : null, 'data-kp-vec': signs & 2 ? '1' : null, 'data-kp-essay': essay ? '1' : null,
-    'aria-label': name || text_('your-answer'), readonly: true, inputmode: 'none', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
+    'aria-label': name || text_('your-answer'), tabindex: '-1', readonly: true, inputmode: 'none', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
     enterkeyhint: essay ? 'enter' : 'done' };
   if (more) Object.assign(lock, more);
   return cardBlocks_({ type: 'group', tag: 'span', look: 'kp-field kp-' + (words ? 'words' : 'maths') + (essay ? ' kp-essay' + (v ? '' : ' is-blank') : ''), blocks: [
     { type: 'group', tag: 'span', look: 'kp-show', attrs: { 'aria-hidden': 'true' }, inner: kpDraw_(v, -1, words) },
-    words ? { type: 'control', tag: 'textarea', attrs: Object.assign({}, lock, { rows: '1' }), value: v } : { type: 'control', attrs: Object.assign({}, lock, { value: v }) }] });
+    words ? { type: 'control', tag: 'textarea', attrs: Object.assign({}, lock, { rows: '1' }), value: v } : { type: 'control', attrs: Object.assign({}, lock, { value: v }) }],
+    /* THE ONE WAY INTO TYPING (owner 28 Nov, static-1): a touch on the box neither types nor draws; this button puts it into typing (none on a shown key) */
+    parts: lock.disabled ? [] : ['<button type="button" class="kp-type" data-k="' + esc(k) + '">' + esc(text_('type-answer')) + '</button>'] });
 }
 
 /* ---------- DRAWING WHAT HAS BEEN TYPED § */
@@ -404,14 +406,15 @@ function kpOpen_(inp) {
   kpPadH_(pad);
   if (!same) kpInView_(inp, pad);
 }
-/* A BOX THE PAD WOULD HIDE IS BROUGHT ABOVE IT, ONCE, AS IT OPENS (owner, 17 Nov: "sometimes inputs are offset"): centred in the room over the pad, as a phone's own keyboard does; a box already in that room stays put, and nothing moves while you type. */
+/* THE PAGE NEVER MOVES FOR THE PAD (owner 28 Nov, static-1: "least dynamic wins"): no scroll on open, type or close. A box the pad would
+   hide is not lifted; the pad sits on the top of the screen instead, over what is above the box, and the page stays exactly where it was. */
 function kpInView_(inp, pad) {
   try {
-    const box = (inp.closest && inp.closest('.kp-field, .qp-ans')) || inp, r = box.getBoundingClientRect();
-    const room = Math.round(pad.getBoundingClientRect().top);
-    if (!(room > 0) || (r.top >= 0 && r.bottom <= room - 8)) return;
-    window.scrollBy({ top: Math.round(r.top + r.height / 2 - room / 2), behavior: 'instant' });
-  } catch (e) { /* the box stays where it is; the body's foot still leaves room to scroll it up */ }
+    pad.classList.remove('kp-at-top');
+    const box = (inp.closest && inp.closest('.kp-field, .qp-ans')) || inp, r = box.getBoundingClientRect(), p = pad.getBoundingClientRect();
+    /* only where the top leaves it seen: a screen too short for either (a phone on its side) keeps the pad on its foot */
+    if (p.height > 0 && r.bottom > p.top - 8 && r.top < p.bottom && r.top >= p.height + 8) pad.classList.add('kp-at-top');
+  } catch (e) { /* the pad stays on the foot */ }
 }
 
 function kpClose_() {
@@ -424,7 +427,7 @@ function kpClose_() {
   if (was) kpRender_(was);
 }
 
-/* ---------- THE PAD OPENS OVER THE FOOT OF THE PAGE (owner, 16 Nov): nothing moves while you type; the body's foot makes the room (style.css, `.kp-up`), and only a box it would hide is lifted, once (`kpInView_`) ---------- */
+/* ---------- THE PAD OPENS OVER THE FOOT OF THE PAGE (owner, 16 Nov): nothing moves while you type; the body's foot makes the room (style.css, `.kp-up`), and a box it would hide puts the pad on the top instead (`kpInView_`); the page is never scrolled ---------- */
 /* THE PAD'S HEIGHT, FOR THE STYLESHEET: § */
 function kpPadH_(pad) {
   try {
