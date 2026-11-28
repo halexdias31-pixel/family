@@ -14,7 +14,7 @@ const data = () => ({ multipliers: { subjects: { Maths: 3 }, levels: { GCSE: 3 }
            { title: 'Tutor B', rate: 20, personId: 'p2' }],
   venues: [{ title: 'Online', bestRate: 0 }], constants: { vars: {} } });
 function check(be) {
-  const bad = [], P = be.priceCore_(data(), () => ({}));
+  const bad = [], P = be.priceCore_(data(), be.$('askProps_'));
   const rate = (tutor, subject, level) => P.priceFrom({ loc: 'Online', n: 1, tutor, subjects: [subject], level, hours: 1 }).chargePerHour;
   const want = [['Tutor A', 'Maths', 'GCSE', 36], ['Tutor A', 'English', 'GCSE', 24], ['Tutor A', 'Maths', 'A-Level', 30],
                 ['Tutor A', 'English', 'A-Level', 20], ['Tutor B', 'Maths', 'GCSE', 20]];

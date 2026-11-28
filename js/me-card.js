@@ -366,7 +366,7 @@ function cardEditForm_(t, e, vals, only) {
 /* WHAT A BLANK MEANS IN POUNDS AT THIS RATE — the config's `c` and `B` through the one reader, `seatShare_`. */
 function cardSeatUsual_(rate) {
   const u = seatShare_(null);
-  return { extra_seat_rate: pence_(rate * u.cUsed), extra_seat_cut: pence_(rate * u.bUsed) };
+  return { extra_seat_rate: pence_(rate * u.cUsed), extra_seat_cut: 0 };
 }
 /* A BLANK BOX SAYS "usual" AND NO MORE — "usual £3.00" was cut off in a box half a 390px card wide (measured);
    the amounts are in the line under the boxes, which has the room. Nothing without a rate: the line says why. */
@@ -375,7 +375,7 @@ const cardSeatPh_ = rate => rate > 0 ? 'usual' : '';
 function cardSeatShown_(f, rate, frac) {
   if (!(rate > 0)) return '';
   const s = seatShare_({ extraSeat: frac, extraSeatCut: frac });
-  if (f === 'extra_seat_cut') return s.cutOwn ? pence_(s.bRaw * rate).toFixed(2) : '';
+  if (f === 'extra_seat_cut') return '';
   return s.seatOwn ? pence_(s.cRaw * rate).toFixed(2) : '';
 }
 /* POUNDS TYPED INTO A PART → THE SHARE THE HIDDEN BOX HOLDS. § */

@@ -767,7 +767,7 @@ const KID_PRICE_KEYS = ['rate', 'extraSeat', 'subjectMult', 'levelMult', 'subjec
   'cost_per_hour', 'rate_per_hour', 'extra_seat_rate', 'extra_seat_cut', 'price_per_child', 'ticket_child',
   'ticket_adult', 'travel_per_child', 'price_total', 'tutor_pay', 'admin_profit', 'surcharge_per_hour'];
 /* THE CONFIG ROWS THAT PRICE A BOOKING — config.vars reaches every phone (`configPublic_`). */
-const KID_PRICE_VARS = ['M', 's', 'c', 'B', 'b', 'a', 'open_tutor_rate', 'waitlist_extra_seat',
+const KID_PRICE_VARS = ['M', 's', 'b', 'a', 'open_tutor_rate', 'waitlist_extra_seat',
   'travel_fee', 'card_fee_pct', 'card_fee_fixed', 'materials_markup'];
 /* WHAT A CHILD IS TOLD INSTEAD OF A PRICE, by a refused action and by the phone (`KID_ASK_PARENT`, core.js). */
 const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to book this one. Nothing was booked.';

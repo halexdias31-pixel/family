@@ -13,7 +13,7 @@ const data = fee => ({ tutors: [{ title: 'Tutor A', rate: 20, personId: 'p1' }],
   venues: [{ title: 'Hall', bestRate: 0 }, { title: 'Online', bestRate: 0 }],
   constants: { vars: fee == null ? {} : { travel_fee: fee } } });
 function priceOf(be, fee, loc, n) {
-  const P = be.priceCore_(data(fee), () => ({}));
+  const P = be.priceCore_(data(fee), be.$('askProps_'));
   const L = P.priceFrom({ loc, n, tutor: 'Tutor A', hours: 1, hoursPerWeek: 1, sessionDates: DATES.map(P.parseDMY) });
   return { pays: L.earn.charged, tutor: L.earn.tutorPayout, admin: (P.bookShares_(L) || {}).admin };
 }
@@ -46,7 +46,7 @@ function cardOf(rowsSrc) {
 function cardCheck(be, card) {
   const bad = [], row = card.PRICE_ROWS.find(r => r.key === 'travel');
   if (!row) return ['the quote card has no Travel row'];
-  const P = be.priceCore_(data(), () => ({}));
+  const P = be.priceCore_(data(), be.$('askProps_'));
   const L = loc => P.priceFrom({ loc, n: 1, tutor: 'Tutor A', hours: 1, hoursPerWeek: 1, sessionDates: DATES.map(P.parseDMY) });
   const hall = L('Hall'), online = L('Online');
   if (row.show && !row.show(hall)) bad.push('an in-person quote hides its Travel row');

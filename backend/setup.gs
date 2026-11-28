@@ -607,19 +607,11 @@ function dpVenueHours_(add) {
 }
 /* --- the numbers that decide what you earn --- */
 function dpShares_(add) {
-  const cfg = config();
-  const c = N(cfg.c), B = N(cfg.B);
-  if (c + B > 1) {
-    add('pricing looks wrong', 'Each extra seat adds ' + Math.round((c + B) * 100) + '%'
-        + ' (c ' + c + ' + B ' + B + ')',
-        'These are FRACTIONS of the rate — 0.25 means +25%. A value above 1 is usually a pound '
-        + 'figure left over from an older formula.');
-  }
-  /* B IS THE ONE @FAMILY SHARE (8 Nov), a fraction of each tutor's extra-seat rate: a nought here is nothing earned on any extra seat. */
-  if (!B) {
-    add('you earn nothing', 'B is 0 — you take no share of any extra seat',
-        'Every hour such a tutor teaches earns you £0. That is a directory, not an agency.');
-  }
+  /* THE EXTRA SEAT IS EACH TUTOR'S OWN SHARE (owner, 28 Nov), at most 1: a figure above it prices as 1. */
+  read(TAB.people).rows.forEach(r => {
+    if (N(r.extra_seat_rate) > 1) add('pricing looks wrong', personDisplayName(r) + "'s extra seat is " + N(r.extra_seat_rate),
+      'It is a FRACTION of their rate, at most 1 — it prices as 1. A value above 1 is usually a pound figure.');
+  });
 }
 
 function dpJobs_(add, deep) {

@@ -573,9 +573,6 @@ const CONFIG_DEFAULTS = [
   // in the code. The open rate is ONE row, `open_tutor_rate` below (owner, 21 Nov), which
   // core-price.js reads for No preference bookings and waitlist seats alike.
   ['s', 0, 'each extra subject adds this FRACTION of the base rate. 0.15 = +15%'],
-  ['c', 0, "each extra seat adds this fraction — the tutor's share of it. 0.15 = +15%"],
-  /* B IS THE DEFAULT NOW, NOT THE CUT (docs/history/345): § */
-  ['B', 0, "Not used since 13 Nov: an extra seat costs the tutor's own extra-seat rate, and half of it goes up the manager chain"],
   ['b', 0, 'bulk discount taken off per session AFTER THE FIRST. 0.01 is about 9% off a 10-session term. 0 = off'],
 
   ['a', 0, 'advance discount taken off per week ahead AFTER THE FIRST. 0 = off'],
