@@ -1,0 +1,25 @@
+{
+  "about": "UNESCO ISCED 2011 levels (docs/concept-web.md section 2; owner 28 Nov: GCSE years at level 3) and, beside them, each country's own stage words, in the order a learner meets them. A stored level is '<isced>:<stage>', e.g. '3:GCSE Higher'. Read by tools/concept-web.js and tools/one-web.js; every stage a country file uses must be listed here.",
+  "levels": {
+    "0": "Early childhood education",
+    "1": "Primary education",
+    "2": "Lower secondary education",
+    "3": "Upper secondary education",
+    "4": "Post-secondary non-tertiary education",
+    "5": "Short-cycle tertiary education",
+    "6": "Bachelor's or equivalent",
+    "7": "Master's or equivalent",
+    "8": "Doctoral or equivalent"
+  },
+  "stages": {
+    "uk": [
+      { "stage": "KS1", "isced": 1 },
+      { "stage": "KS2", "isced": 1 },
+      { "stage": "KS3", "isced": 2 },
+      { "stage": "GCSE Foundation", "isced": 3 },
+      { "stage": "GCSE Combined", "isced": 3 },
+      { "stage": "GCSE Higher", "isced": 3 },
+      { "stage": "GCSE Separate", "isced": 3 }
+    ]
+  }
+}

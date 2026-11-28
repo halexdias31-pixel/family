@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+/* @family. — tools/concept-web.js THE CONCEPT WEB, DRAFTED (docs/concept-web.md, owner 28 Nov: philosophy first, the web of needs is the top,
+   no hand-picked roots; maths first). Writes data/settings/concepts.json mechanically from what exists, never by hand:
+   - a concept per maths idea (data/settings/taxonomy.json Maths.ideaNames, the idea_id groups of tools/lib/ideas.js), holding the UK
+     statements (country-file leaves) that maths.json `ideas` / `gen_ideas` give it;
+   - a concept per UK maths statement no idea covers (the tree already joins the same statement across documents into one node);
+   - needs by rule (a), level order inside a strand: under one government heading, a concept met at a later stage (data/settings/isced.json)
+     needs the concepts met at the stage just before it. Each need carries its rule and a reason in words.
+   Science statements are not drafted yet: they are counted (gap counter 2). Rules (b) pattern inputs and (c) the document's words are later.
+   Nothing the site loads reads the file yet (the country tree stays live). Checked by tools/one-web.js. Run by tools/build.js. */
+'use strict';
+const path = require('path');
+const { ROOT, main, writeIfChanged } = require('./lib/gen.js');
+const SD = require('./lib/site-data.js');
+const CU = require('./lib/curriculum.js');
+
+const OUT = 'data/settings/concepts.json';
+const COUNTRY = 'uk';
+const leafRef = (country, id) => country + ':' + id;
+
+/* Every country leaf (statement) and heading, per subject, with its stages. */
+function country() {
+  const E = CU.entries().filter(e => e.country === COUNTRY), out = {};
+  E.forEach(e => {
+    const T = e.T, X = CU.index(T);
+    out[e.subject] = { T, X, leaves: T.nodes.filter(n => !X.kids[n.id]), levels: id => CU.levelsOf(id, X, T) };
+  });
+  return out;
+}
+
+function stageRank(isced) {
+  const r = {}; (isced.stages[COUNTRY] || []).forEach((s, i) => { r[s.stage] = { i, isced: s.isced }; }); return r;
+}
+
+/* THE DRAFT: { concepts, questionsOf } from the stored files (pure, so the check can rebuild it on broken copies). */
+function draft(d) {
+  const C = d.country, M = C.maths, tax = d.tax.Maths, R = stageRank(d.isced);
+  const concepts = [], by = {};
+  Object.keys(tax.ideaNames).sort().forEach(id => { by[id] = { id, name: tax.ideaNames[id], from: 'idea', statements: [], needs: [] }; concepts.push(by[id]); });
+  /* node id -> idea concepts covering it */
+  const cover = {};
+  const add = (n, i) => { if (by[i] && M.X.by[n]) (cover[n] = cover[n] || new Set()).add(i); };
+  Object.keys(M.T.ideas || {}).forEach(i => add(M.T.ideas[i], i));
+  Object.keys(M.T.gen_ideas || {}).forEach(n => add(n, M.T.gen_ideas[n]));
+  const ofLeaf = {};
+  M.leaves.forEach(n => {
+    let ids = [...(cover[n.id] || [])].sort();
+    if (!ids.length) {
+      const id = 'st.' + n.id.replace(/^dfe\./, '');
+      by[id] = { id, name: n.name, from: 'statement', statements: [], needs: [] }; concepts.push(by[id]); ids = [id];
+    }
+    ids.forEach(i => by[i].statements.push(leafRef(COUNTRY, n.id)));
+    ofLeaf[n.id] = ids;
+  });
+  /* A concept's first stage: the earliest stage of its statements and of the headings its idea names. */
+  const rank = {};
+  const meet = (cid, nodeId) => M.levels(nodeId).forEach(l => { const s = R[l]; if (s && (!rank[cid] || s.i < rank[cid].i)) rank[cid] = { i: s.i, stage: l, isced: s.isced }; });
+  Object.keys(ofLeaf).forEach(n => ofLeaf[n].forEach(c => meet(c, n)));
+  Object.keys(cover).forEach(n => { if (M.X.kids[n]) cover[n].forEach(c => meet(c, n)); });
+  /* RULE (a): under one heading, the later stage needs the stage just before it. */
+  const parents = {};
+  M.leaves.forEach(n => (parents[n.parent] = parents[n.parent] || []).push(n));
+  Object.keys(parents).sort().forEach(p => {
+    const head = M.X.by[p], cs = new Set(); parents[p].forEach(n => ofLeaf[n.id].forEach(c => { if (rank[c]) cs.add(c); }));
+    const list = [...cs].sort();
+    list.forEach(a => {
+      const below = list.filter(b => rank[b].i < rank[a].i); if (!below.length) return;
+      const top = Math.max(...below.map(b => rank[b].i));
+      below.filter(b => rank[b].i === top).forEach(b => {
+        if (by[a].needs.some(x => x.concept === b)) return;
+        const A = rank[a], B = rank[b];
+        by[a].needs.push({ concept: b, rule: 'level-order',
+          reason: 'the government heading "' + (head ? head.name : p) + '" (' + p + ') has it at ' + B.stage + ' (ISCED ' + B.isced + ') before this at ' + A.stage + ' (ISCED ' + A.isced + ')' });
+      });
+    });
+  });
+  concepts.forEach(c => c.needs.sort((x, y) => (x.concept < y.concept ? -1 : x.concept > y.concept ? 1 : 0)));
+  /* A concept's questions: a question's idea_id, or a node its dfe tag names (a leaf's concepts, a heading's ideas). */
+  const asked = new Set();
+  (d.questions || []).forEach(q => {
+    if (q.idea_id && by[q.idea_id]) asked.add(q.idea_id);
+    String(q[CU.FIELD] || '').split(/\s+/).forEach(n => { (ofLeaf[n] || []).forEach(c => asked.add(c)); (cover[n] || []).forEach(c => asked.add(c)); });
+  });
+  return { concepts, asked };
+}
+
+/* THE GAP COUNTERS (docs/concept-web.md section 1): each may only fall; loops must be 0. */
+function loops(concepts) {
+  const by = {}; concepts.forEach(c => { by[c.id] = c; });
+  const state = {}, found = [];
+  const visit = (id, trail) => {
+    if (state[id] === 2) return; if (state[id] === 1) { found.push(trail.slice(trail.indexOf(id)).concat(id).join(' > ')); return; }
+    state[id] = 1; trail.push(id);
+    ((by[id] || {}).needs || []).forEach(n => visit(n.concept, trail));
+    trail.pop(); state[id] = 2;
+  };
+  concepts.forEach(c => visit(c.id, []));
+  return found;
+}
+function counters(d, concepts, asked) {
+  const mapped = new Set(); concepts.forEach(c => c.statements.forEach(s => mapped.add(s)));
+  let statements = 0; Object.keys(d.country).forEach(k => d.country[k].leaves.forEach(n => { if (!mapped.has(leafRef(COUNTRY, n.id))) statements++; }));
+  let noReason = 0; concepts.forEach(c => c.needs.forEach(n => { if (!String(n.reason || '').trim()) noReason++; }));
+  return {
+    concepts_with_no_question: concepts.filter(c => !asked.has(c.id)).length,
+    statements_with_no_concept: statements,
+    needs_with_no_reason: noReason,
+    needs_in_a_loop: loops(concepts).length,
+  };
+}
+
+function data() {
+  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json') };
+}
+
+function render(d) {
+  const { concepts, asked } = draft(d);
+  const count = counters(d, concepts, asked);
+  const needs = concepts.reduce((s, c) => s + c.needs.length, 0);
+  const head = {
+    about: 'GENERATED by tools/concept-web.js — never edit by hand (tools/one-web.js fails a hand edit). THE CONCEPT WEB (docs/concept-web.md, owner 28 Nov): one concept per maths idea, then one per UK maths statement no idea covers; `statements` are the country-file leaves it stands for ("<country>:<node id>"); `needs` are "you cannot learn this without that", each with the rule that drafted it and its reason. No roots: the web of needs is the top. Levels live in the country files, with ISCED beside each stage in data/settings/isced.json. Only the owner may change a need\'s reason. Nothing the site loads reads this file yet.',
+    generated: 'tools/concept-web.js',
+    counts: { concepts: concepts.length, from_ideas: concepts.filter(c => c.from === 'idea').length, from_statements: concepts.filter(c => c.from === 'statement').length, needs },
+    counters: count,
+  };
+  const lines = JSON.stringify(head, null, 2).replace(/\n}$/, ',\n  "concepts": [\n');
+  return lines + concepts.map(c => '    ' + JSON.stringify(c)).join(',\n') + '\n  ]\n}\n';
+}
+
+function run() {
+  const text = render(data());
+  const wrote = writeIfChanged(path.join(ROOT, OUT), text);
+  const T = JSON.parse(text);
+  console.log('concept-web: ' + (wrote ? 'wrote ' : 'unchanged ') + OUT + ': ' + T.counts.concepts + ' concepts (' + T.counts.from_ideas + ' ideas, ' + T.counts.from_statements
+    + ' statements), ' + T.counts.needs + ' needs | counters: ' + Object.keys(T.counters).map(k => k.replace(/_/g, ' ') + ' ' + T.counters[k]).join(', '));
+}
+
+module.exports = { run, render, data, draft, counters, loops, OUT, COUNTRY };
+main(module, run);
