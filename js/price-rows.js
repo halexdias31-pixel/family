@@ -21,6 +21,11 @@ const PRICE_ROWS = [
     idle:  L => '',
     show:  L => !!L.W },
 
+  /* TRAVEL (owner, 28 Nov): config `travel_fee` per whole in-person lesson, on the total, so the card says where the total's £ came from. */
+  { key: 'travel', label: 'Travel', kind: 'total-add', group: 'shape',
+    value: L => L.lessons + ' ' + plural_(L.lessons, 'lesson'),
+    show:  L => L.travel > 0 },
+
   { key: 'base',    label: 'Tuition',  kind: 'rate-add',  group: 'rate',
     control: 'l-tutor',
     value: L => L.tutor || text_('no-preference'),
@@ -108,6 +113,14 @@ function priceCells(row, L, fmt) {
               : '';
     return { total: (row.key === 'hoursweek' && why) ? cardBlock_({ type: 'group', tag: 'span', look: 'note', text: why }) : dash_() };
   };
+
+  /* --- a fixed amount on the finished total: travel, per lesson, not discounted --------------- */
+  if (row.kind === 'total-add') {
+    out.mul = '× ' + L.lessons;
+    out.rate = signed(pence_(L.travel / L.lessons));
+    out.total = L.total > 0 ? fmtMoney_(L.wholeTotal) : dash_();
+    return out;
+  }
 
   /* --- a multiplier on the finished total: length, term, split, bulk, advance --------------- */
   if (row.kind === 'total-mult') {

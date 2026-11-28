@@ -402,7 +402,7 @@ function priceFrom(spec) {
 
   const promoAdj = activePromoFactor({ subjects, n, weeks: W, day, time, level,
                                        lessonCount: spec.lessonCount || 1 });
-  const { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal, travel,
+  const { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal, travel, lessons,
           cost, tutorHourly, belowMinWage, mo, total, wholeTotal, shareAmount } = priceMoney_(spec, knobs,
     { R, fSeats, discountFactor, promoAdj, V, splitOthers, bookedDays, sessionDates, slots,
       chargeRate, avgSubject, L, D, T, fSubjects, cUsed, bUsed, M, tutorRow, online: norm(loc) === 'online',
@@ -432,7 +432,7 @@ function priceFrom(spec) {
     usingTutorRate,
     perChildHourly, addSubjects, addChildren, fSubjectCount, fChildrenAll, fBulk, fAdvance,
     discountFactor, discountFloored, F, R,
-    chargePerHour, hoursTotal, tutorPay, venueTotal, travel, cost, tutorHourly, belowMinWage,
+    chargePerHour, hoursTotal, tutorPay, venueTotal, travel, lessons, cost, tutorHourly, belowMinWage,
     promoAdj, splitOthers, splitShares, shareAmount, profitTotal, wholeTotal,
     // THE MONEY BLOCK'S FIGURES, whole-booking — see `bookMoney_`. Only an admin's screen draws them.
     earn: mo,
@@ -491,6 +491,6 @@ function priceMoney_(spec, knobs, p) {
   /* THE TOTAL IS THE CHARGED FIGURE NOW, still per family. § */
   const total = teachTotal === null ? null : mo.charged / splitShares;
   const wholeTotal = total === null ? null : mo.charged;
-  return { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal, travel,
+  return { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal, travel, lessons,
            cost, tutorHourly, belowMinWage, mo, total, wholeTotal, shareAmount: total };
 }

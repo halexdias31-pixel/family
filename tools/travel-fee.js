@@ -36,9 +36,36 @@ const MUTS = [
   ['@family. takes a cut', '(tutor * scale + travel)', '(tutor * scale + travel * 0.8)'],
   ['a fixed £5, not the config row', "cvD('travel_fee', 5)", '5'],
 ];
+/* THE QUOTE CARD (js/price-rows.js): an in-person quote has a Travel row saying the lessons, the fee each and the total; online has none. */
+function cardOf(rowsSrc) {
+  const s = rowsSrc.slice(0, rowsSrc.indexOf('\n/* ---------- WHAT A TUTOR WROTE'));
+  return new Function('text_', 'fmtMoney_', 'dash_', 'plural_', 'pence_', 'runningAfter', 'cardBlock_', 'esc',
+    s + '\nreturn { PRICE_ROWS, priceCells };')(k => k, n => '£' + Number(n).toFixed(2), v => (v == null || v === '' ? '—' : v),
+    (n, one) => (n === 1 ? one : one + 's'), x => Math.round(x * 100) / 100, () => 0, () => '', x => x);
+}
+function cardCheck(be, card) {
+  const bad = [], row = card.PRICE_ROWS.find(r => r.key === 'travel');
+  if (!row) return ['the quote card has no Travel row'];
+  const P = be.priceCore_(data(), () => ({}));
+  const L = loc => P.priceFrom({ loc, n: 1, tutor: 'Tutor A', hours: 1, hoursPerWeek: 1, sessionDates: DATES.map(P.parseDMY) });
+  const hall = L('Hall'), online = L('Online');
+  if (row.show && !row.show(hall)) bad.push('an in-person quote hides its Travel row');
+  if (!row.show || row.show(online)) bad.push('an online quote shows a Travel row');
+  const c = card.priceCells(row, hall, { esc: x => x });
+  if (c.mul !== '× ' + DATES.length || !/£5\.00/.test(c.rate) || c.total !== '£' + hall.wholeTotal.toFixed(2) || row.value(hall) !== DATES.length + ' lessons')
+    bad.push('the Travel row says ' + JSON.stringify([row.value(hall), c.mul, c.rate, c.total]) + ', not ' + DATES.length + ' lessons × £5.00 and the total');
+  return bad;
+}
 function run() {
   const be = load({ at: true });
   const bad = check((fee, loc, n) => priceOf(be, fee, loc, n));
+  const rowsSrc = fs.readFileSync(path.join(ROOT, 'js/price-rows.js'), 'utf8');
+  bad.push(...cardCheck(be, cardOf(rowsSrc)));
+  [['no Travel row', "{ key: 'travel',", "{ key: 'travelx',"], ['Travel row shown online', 'show:  L => L.travel > 0 },', 'show:  L => true },'],
+   ['Travel row says no lessons', "out.mul = '× ' + L.lessons;", "out.mul = '';"]].forEach(([name, from, to]) => {
+    if (!rowsSrc.includes(from)) return bad.push('--prove: "' + name + '" finds no ' + from + ' in js/price-rows.js');
+    if (!cardCheck(be, cardOf(rowsSrc.replace(from, to))).length) bad.push('--prove: the card break "' + name + '" was not caught');
+  });
   const src = fs.readFileSync(path.join(ROOT, 'backend/cards-gen.gs'), 'utf8');
   const fn = /\nfunction priceCore_\([\s\S]*?\nreturn \{ priceFrom[^\n]*\n\}\n/.exec(src);
   if (!fn) bad.push('backend/cards-gen.gs has no priceCore_');
