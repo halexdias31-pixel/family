@@ -108,6 +108,20 @@ function tdEaster_(yy) {
     l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
   return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
 }
+function tdBankHolidays_(y) {
+  const D = (m, d) => new Date(y, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const wk = d => d.getDay() !== 0 && d.getDay() !== 6, iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  const firstMon = m => { const d = D(m, 1); return add(d, (8 - d.getDay()) % 7); }, lastMon = m => { const d = D(m + 1, 0); return add(d, -((d.getDay() + 6) % 7)); };
+  let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);
+  const eas = tdEaster_(y);
+  let c = D(11, 25); while (!wk(c)) c = add(c, 1);
+  let b = add(c, 1); while (!wk(b)) b = add(b, 1);
+  /* the 26th a weekday while the 25th was not (a Sunday Christmas): Boxing Day keeps the 26th, Christmas the 27th */
+  if (wk(D(11, 26)) && !wk(D(11, 25))) { b = D(11, 26); c = D(11, 27); }
+  return [[ny, "New Year's Day"], [add(eas, -2), 'Good Friday'], [add(eas, 1), 'Easter Monday'], [firstMon(4), 'Early May bank holiday'],
+    [lastMon(4), 'Spring bank holiday'], [lastMon(7), 'Summer bank holiday'], [c, 'Christmas Day'], [b, 'Boxing Day']]
+    .map(([d, n]) => [iso(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
+}
 function tdJul_(y) { const d = new Date(y, 6, 22); return d.getDay() % 6 ? d : new Date(y, 6, d.getDay() ? 21 : 20); }
 /* THE FIRST DAY OF A YEAR'S AUTUMN TERM: the first Wednesday from 1 Sep, or past the 5th the first Mon-Thu. */
 function tdYear0_(y) {

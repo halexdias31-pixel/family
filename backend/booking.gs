@@ -900,11 +900,9 @@ function openWaitlistAt(venueName) {
 }
 
 /* THE DAYS NOBODY IS TAUGHT, INSIDE A TERM. § */
-/* GOV.UK'S LIST IS THE ONLY SOURCE (owner, 28 Nov: no sellotape): data/settings/bank-holidays.json (England and Wales, fetched and stored), as
-   SHARED_SETTINGS.bankHolidays; nothing is worked out. tools/bank-holidays.js refreshes the file and fails the build before it runs out. */
+/* BANK HOLIDAYS BY THE ONE FORMULA (owner, 28 Nov: formula only, no list): js/arcade.js tdBankHolidays_, copied into cards-gen.gs, as local dates. */
 function bankHolidays(y) {
-  return ((typeof SHARED_SETTINGS !== 'undefined' && SHARED_SETTINGS.bankHolidays) || []).filter(h => +String(h[0]).slice(0, 4) === y)
-    .map(h => ({ date: new Date(+h[0].slice(0, 4), +h[0].slice(5, 7) - 1, +h[0].slice(8, 10)), name: S(h[1]) }));
+  return tdBankHolidays_(y).map(h => ({ date: new Date(+h[0].slice(0, 4), +h[0].slice(5, 7) - 1, +h[0].slice(8, 10)), name: S(h[1]) }));
 }
 
 /* EVERY CLOSED DAY FROM LAST YEAR TO NEXT, as `{ date: 'dd/mm/yyyy', name, kind }`. § */

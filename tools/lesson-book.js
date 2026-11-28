@@ -84,11 +84,11 @@ function scene() {
   m.everywhere = v.B.tabs.items.v.slice(1).map(r => r[2]).join('\n').split(EVENT.id).length - 1;
   m.madeSeen = seenBy(v, ['P-PAR', 'P-KID', 'P-TUT', 'P-STR']);
   m.makeAgain = v.call('postMakeLesson_', { personId: 'P-PAR', itemId: EVENT.id, learnerId: 'P-KID', tutorId: 'P-TUT' });
-  /* (5) A BANK HOLIDAY (gov.uk's list: Early May, Monday 3 May 2027) and the school holidays, by the real calendar. */
+  /* (5) A BANK HOLIDAY (the formula: Early May, Monday 3 May 2027) and the school holidays, by the real calendar. */
   const cal = w.ctx.lessonCalendar_('2027-04-26T17:00');
   m.bank = w.ctx.lessonPlanPure_({ start: '2027-04-26T17:00', rrule: 'FREQ=WEEKLY' }, cal.terms, cal.shut);
-  m.bankList = JSON.parse(text('data/settings/bank-holidays.json')).events.filter(e => e.date === '2027-05-03').map(e => e.title);
-  m.bankShared = (w.ctx.$('SHARED_SETTINGS').bankHolidays || []).some(h => h[0] === '2027-05-03');
+  m.bankList = w.ctx.$('tdBankHolidays_')(2027).filter(h => h[0] === '2027-05-03').map(h => h[1]);
+  m.bankShared = w.ctx.$('bankHolidays')(2027).some(h => h.name === 'Early May bank holiday' && h.date.getMonth() === 4 && h.date.getDate() === 3);
   m.bankBooked = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-TUT', start: '2027-04-26T17:00', minutes: 60, rrule: 'FREQ=WEEKLY' });
   m.terms = cal.terms.map(t => ({ kind: t.kind, from: w.ctx.$('lsDay_')(t.start), to: w.ctx.$('lsDay_')(t.end) }));
   /* (6) A GUEST: no sign-in; the request reaches the owner with the name and contact; nothing is written. */
@@ -131,7 +131,7 @@ const RULES = [
     && !/£/.test(m.drawn['P-KID'].text) && /£/.test(m.drawn['P-PAR'].text) && m.seen['P-PAR'][0].perLessonPence === PENCE],
   ['a guest\'s booking reaches the owner as a request with their name and contact, nothing written, no sign-in asked', m => m.guest && m.guest.success === true && m.guest.requested === true
     && m.guestMail.length === 1 && /Gil Madeup/.test(m.guestMail[0].body + m.guestMail[0].subj) && /gil@example\.test/.test(m.guestMail[0].body) && !m.guestWrote && err(m.guestNoContact)],
-  ['a bank holiday is skipped (gov.uk\'s list, the one source)', m => m.bankList.length === 1 && m.bankShared && m.bank.dates.indexOf('2027-05-03T17:00') < 0 && m.bank.skipped.indexOf('2027-05-03T17:00') >= 0
+  ['a bank holiday is skipped (the one formula)', m => m.bankList.length === 1 && m.bankShared && m.bank.dates.indexOf('2027-05-03T17:00') < 0 && m.bank.skipped.indexOf('2027-05-03T17:00') >= 0
     && m.bank.dates.indexOf('2027-04-26T17:00') >= 0 && m.bank.dates.indexOf('2027-05-10T17:00') >= 0 && m.bankBooked && m.bankBooked.success && m.bankBooked.lesson.dates.indexOf('2027-05-03T17:00') < 0
     && m.bankBooked.lesson.exdate.indexOf('2027-05-03T17:00') >= 0],
   ['a school holiday is skipped: a weekly lesson never falls in a half-term or holiday', m => m.made[0].dates.concat(m.kidCell[0].dates, m.bank.dates).every(d => !inHoliday(m, d.slice(0, 10)))

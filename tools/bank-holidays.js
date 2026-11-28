@@ -1,62 +1,77 @@
 #!/usr/bin/env node
-/* @family. — tools/bank-holidays.js BANK HOLIDAYS NEVER RUN OUT (rule 1.39, 1.75, owner 28 Nov: "no sellotape"): data/settings/bank-holidays.json is
-   gov.uk's England-and-Wales list, the only source (backend/booking.gs bankHolidays(y) reads it and nothing else). Run: when online it refetches
-   https://www.gov.uk/bank-holidays.json and rewrites the file if the list changed (offline or a bad answer: the file is left as it is). Then the
-   check: the file's last year must be at least next year, so a missing year fails the build before it is needed, and bankHolidays must have no
-   worked-out fallback. --prove breaks the result and shows each break caught; --offline skips the fetch. Fails the build. */
+/* @family. — tools/bank-holidays.js BANK HOLIDAYS BY FORMULA (rule 1.39, 1.75, owner 28 Nov: formula only, no list, no refresh): js/arcade.js
+   tdBankHolidays_ (England and Wales; copied into backend/cards-gen.gs, read by booking.gs bankHolidays) against gov.uk's published dates for
+   2019-2028 below. The government's one-off changes (2020 VE day move, 2022 Jubilee move and the State Funeral, 2023 Coronation) are listed as the
+   expected differences the formula ignores on purpose; any other difference fails. The backend copy is checked to be the site's. --prove breaks
+   Easter and the Christmas substitute rule and shows each break caught. Fails the build. */
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), vm = require('vm');
 const { ROOT, report, main } = require('./lib/gen.js');
-const FILE = path.join(ROOT, 'data/settings/bank-holidays.json'), URL = 'https://www.gov.uk/bank-holidays.json', DIV = 'england-and-wales';
 
-async function refresh() {
-  if (process.argv.includes('--offline') || typeof fetch !== 'function') return 'offline: left as it is';
-  let got;
-  try {
-    const r = await fetch(URL, { signal: AbortSignal.timeout(15000) });
-    if (!r.ok) return 'gov.uk said ' + r.status + ': left as it is';
-    got = await r.json();
-  } catch (e) { return 'not online (' + (e && e.message || e) + '): left as it is'; }
-  const ev = got && got[DIV] && Array.isArray(got[DIV].events) ? got[DIV].events : null;
-  if (!ev || !ev.length || !ev.every(e => /^\d{4}-\d{2}-\d{2}$/.test(String(e.date)) && String(e.title || '').trim())) return 'gov.uk answer not a list: left as it is';
-  const old = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-  const events = ev.map(e => ({ title: String(e.title), date: String(e.date) })).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-  if (JSON.stringify(events) === JSON.stringify(old.events)) return 'up to date';
-  const today = new Date().toISOString().slice(0, 10);
-  const out = Object.assign({}, old, { fetched: today, events });
-  out._about = String(old._about || '').replace(/fetched [^,(]*?\d{4}(?= and stored)/, 'fetched ' + today);
-  fs.writeFileSync(FILE, JSON.stringify(out, null, 2) + '\n');
-  return 'refreshed (' + events.length + ' days, to ' + events[events.length - 1].date.slice(0, 4) + ')';
+/* gov.uk https://www.gov.uk/bank-holidays.json, england-and-wales, as published (28 Nov 2026). */
+const GOVUK = {
+  2019: ['01-01', '04-19', '04-22', '05-06', '05-27', '08-26', '12-25', '12-26'],
+  2020: ['01-01', '04-10', '04-13', '05-08', '05-25', '08-31', '12-25', '12-28'],
+  2021: ['01-01', '04-02', '04-05', '05-03', '05-31', '08-30', '12-27', '12-28'],
+  2022: ['01-03', '04-15', '04-18', '05-02', '06-02', '06-03', '08-29', '09-19', '12-26', '12-27'],
+  2023: ['01-02', '04-07', '04-10', '05-01', '05-08', '05-29', '08-28', '12-25', '12-26'],
+  2024: ['01-01', '03-29', '04-01', '05-06', '05-27', '08-26', '12-25', '12-26'],
+  2025: ['01-01', '04-18', '04-21', '05-05', '05-26', '08-25', '12-25', '12-26'],
+  2026: ['01-01', '04-03', '04-06', '05-04', '05-25', '08-31', '12-25', '12-28'],
+  2027: ['01-01', '03-26', '03-29', '05-03', '05-31', '08-30', '12-27', '12-28'],
+  2028: ['01-03', '04-14', '04-17', '05-01', '05-29', '08-28', '12-25', '12-26'],
+};
+/* THE GOVERNMENT'S ONE-OFFS: in gov.uk's list and not the formula's (+), or the formula's and not gov.uk's (-). */
+const ONE_OFFS = {
+  '2020-05-08': '+ Early May moved to VE day', '2020-05-04': '- the first Monday, moved that year',
+  '2022-06-02': '+ Spring moved for the Platinum Jubilee', '2022-06-03': '+ Platinum Jubilee', '2022-05-30': '- the last Monday, moved that year',
+  '2022-09-19': '+ State Funeral of Queen Elizabeth II', '2023-05-08': '+ Coronation of King Charles III',
+};
+
+function load(src) {
+  const ctx = {};
+  vm.createContext(ctx);
+  const fn = n => { const m = new RegExp('\\nfunction ' + n + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}\\n').exec(src); if (!m) throw new Error('no ' + n); return m[0]; };
+  vm.runInContext(fn('tdEaster_') + fn('tdBankHolidays_') + 'this.f = tdBankHolidays_;', ctx);
+  return ctx.f;
 }
+function diffs(f) {
+  const out = [];
+  Object.keys(GOVUK).forEach(y => {
+    const want = GOVUK[y].map(d => y + '-' + d), got = f(+y).map(h => h[0]);
+    want.filter(d => got.indexOf(d) < 0).forEach(d => out.push('+' + d));
+    got.filter(d => want.indexOf(d) < 0).forEach(d => out.push('-' + d));
+  });
+  return out;
+}
+const unexpected = f => diffs(f).filter(x => !(ONE_OFFS[x.slice(1)] && ONE_OFFS[x.slice(1)][0] === x[0]));
+const missingOneOffs = f => { const d = diffs(f); return Object.keys(ONE_OFFS).filter(k => d.indexOf(ONE_OFFS[k][0] + k) < 0); };
 
-const RULES = [
-  ['the list reaches next year', m => m.last >= m.next],
-  ['every day a date and a name', m => m.events.length > 0 && m.events.every(e => /^\d{4}-\d{2}-\d{2}$/.test(e.date) && String(e.title).trim())],
-  ['England and Wales, from gov.uk', m => m.division === DIV && m.source === URL],
-  ['bankHolidays(y) reads only the list (no worked-out fallback)', m => /SHARED_SETTINGS\.bankHolidays/.test(m.fn) && !/Rule_|easter|getDay|weekday/i.test(m.fn)],
-];
-const BREAKS = [
-  m => Object.assign({}, m, { last: m.next - 1 }),
-  m => Object.assign({}, m, { events: m.events.concat([{ date: '2099-13', title: '' }]) }),
-  m => Object.assign({}, m, { division: 'scotland' }),
-  m => Object.assign({}, m, { fn: m.fn + ' return got.length ? got : bankHolidaysRule_(y);' }),
-];
-
-async function run() {
-  const said = await refresh();
-  const j = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-  const gs = fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
-  const fm = /function bankHolidays\(y\) \{[\s\S]*?\n\}/.exec(gs);
-  const events = Array.isArray(j.events) ? j.events : [];
-  const m = { events, division: j.division, source: j.source, fn: fm ? fm[0] : '',
-    last: Math.max(0, ...events.map(e => +String(e.date).slice(0, 4))), next: new Date().getFullYear() + 1 };
-  const bad = RULES.filter(([, f]) => { try { return !f(m); } catch (e) { return true; } }).map(([n]) => n);
-  const missed = BREAKS.map((b, i) => { let ok = true; try { ok = RULES[i][1](b(m)); } catch (e) { ok = false; } return ok ? RULES[i][0] : null; }).filter(Boolean);
+function run() {
+  const site = fs.readFileSync(path.join(ROOT, 'js/arcade.js'), 'utf8'), back = fs.readFileSync(path.join(ROOT, 'backend/cards-gen.gs'), 'utf8');
+  const bk = fs.readFileSync(path.join(ROOT, 'backend/booking.gs'), 'utf8');
+  const f = load(site), bad = [];
+  const u = unexpected(f), mo = missingOneOffs(f);
+  if (u.length) bad.push('differs from gov.uk: ' + u.join(', '));
+  if (mo.length) bad.push('a listed one-off no longer differs (update ONE_OFFS): ' + mo.join(', '));
+  if (!f(2022).every((h, i, a) => !i || a[i - 1][0] < h[0]) || f(2022).find(h => h[0] === '2022-12-26')[1] !== 'Boxing Day') bad.push('names and order as gov.uk (2022: Boxing Day the 26th)');
+  const body = s => (/\nfunction tdBankHolidays_\([\s\S]*?\n\}\n/.exec(s) || [''])[0];
+  if (!body(back) || body(back) !== body(site)) bad.push('backend/cards-gen.gs holds the site\'s tdBankHolidays_ (run node tools/build.js)');
+  if (!/function bankHolidays\(y\) \{\n  return tdBankHolidays_\(y\)/.test(bk) || /SHARED_SETTINGS\.bankHolidays/.test(bk)) bad.push('booking.gs bankHolidays reads only the formula');
+  /* --prove: Easter broken (a week late), and the substitute rule broken (no weekend move for Christmas). */
+  const breaks = [
+    ['Easter', site.replace('return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);', 'return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 8);')],
+    ['Christmas substitute', site.replace('let c = D(11, 25); while (!wk(c)) c = add(c, 1);', 'let c = D(11, 25);')],
+    ['Boxing Day substitute', site.replace('let b = add(c, 1); while (!wk(b)) b = add(b, 1);', 'let b = add(c, 1);')],
+    ['New Year substitute', site.replace('let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);', 'let ny = D(0, 1);')],
+    ['last Monday', site.replace('return add(d, -((d.getDay() + 6) % 7)); };', 'return add(d, -((d.getDay() + 5) % 7)); };')],
+  ];
+  const missed = breaks.filter(([n, s]) => s === site || !unexpected(load(s)).length).map(([n]) => n);
   if (missed.length) bad.push('proved by mutation: missed ' + missed.join(', '));
-  if (process.argv.includes('--prove')) console.log('  --prove: ' + (missed.length ? 'break(s) missed: ' + missed.join(', ') : 'every break caught (' + BREAKS.length + ')'));
-  console.log('bank-holidays: ' + said + '; list to ' + m.last + ', next year ' + m.next + '; ' + RULES.length + ' rules, ' + bad.length + ' broken' + (bad.length ? ': ' + bad.join(' | ') : ''));
+  if (process.argv.includes('--prove')) console.log('  --prove: ' + (missed.length ? 'break(s) missed: ' + missed.join(', ') : 'every break caught (' + breaks.map(b => b[0]).join(', ') + ')'));
+  console.log('bank-holidays: the formula against gov.uk 2019-2028, ' + Object.keys(ONE_OFFS).length + ' one-offs expected; ' + bad.length + ' broken' + (bad.length ? ': ' + bad.join(' | ') : ''));
   report('bank-holidays', bad, 'bank holiday rule(s) broken');
-  return { n: RULES.length + 1, bad: bad.length };
+  return { n: 6, bad: bad.length };
 }
 module.exports = { run };
 main(module, run);
