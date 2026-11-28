@@ -200,7 +200,9 @@ function sharedInto(file) {
   const j = SD.settings();
   /* AND OUR PICTURES' NAMES (owner, 20 Nov): data/settings/default-pictures.json, the one list, as `pictures` (PFP_PICTURES, PFP_ART's keys). */
   j.pictures = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/default-pictures.json'), 'utf8')).map(r => String(r.picture || '').trim()).filter(Boolean);
-  const block = '/* SHARED:BEGIN — data/settings/settings.json (and default-pictures.json as `pictures`), written by `node tools/build.js`; edit the json, never this. */\n'
+  /* AND THE BANK HOLIDAYS (owner, 28 Nov): data/settings/bank-holidays.json, gov.uk's England-and-Wales list as stored, as `bankHolidays` (yyyy-mm-dd). */
+  j.bankHolidays = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/bank-holidays.json'), 'utf8')).events.map(e => [String(e.date), String(e.title)]);
+  const block = '/* SHARED:BEGIN — data/settings/settings.json (and default-pictures.json as `pictures`, bank-holidays.json as `bankHolidays`), written by `node tools/build.js`; edit the json, never this. */\n'
     + 'const SHARED_SETTINGS = ' + JSON.stringify(j, (k, v) => (k === '_about' ? undefined : v)) + ';\n'
     /* AND THE ROLE HELPERS BOTH SIDES SHARE (one role check, owner 21 Nov): data/settings/roles.js as it stands. */
     + fs.readFileSync(path.join(ROOT, 'data/settings/roles.js'), 'utf8').replace(/\n*$/, '\n') + '/* SHARED:END */';

@@ -9558,7 +9558,7 @@ const w = (facetTally_(stuffFiltered(), facet).values || []).find(v => [v.value]
 if (w) return w.show || w.text || w.value; } catch (e) { oops_(e, 'find:chipShow_') } finally { STUFF.filters = was; }
 return answerSay_(facet, f.value);
 }
-const TAG_OF = {kindLabel: 0, toolName: 7, kindOwn: 1, profileType: 1, settingFor: 1, venueArea: 8, venueFor: 9, venueSize: 2, partnerStatus: 5, foodMeal: 1, foodShop: 2, taskList: 5, taskRepeat: 6, taskDone: 4, subject: 2, shelf: 2, wReligion: 9, histKind: 5, wCollection: 8, histPart: 11, wWork: 7, wSection: 1, wSource: 11, wLanguage: 6, wForm: 11, wAuthor: 10, wText: 3, wBook: 11, wChapter: 3, wUnit: 4, wPrimacy: 0, mScope: 9, mMake: 7, mModel: 6, mGen: 4, mEngine: 5, mSystem: 8, pcType: 9, pcSocket: 8, pcIface: 6, pcLinks: 7, mPhase: 7, mMarket: 5, mYears: 0, mSize: 10, mValves: 11, mBadge: 1, mFuel: 2, mPart: 6, mPrice: 8, cCategory: 5, cGroup: 9, cPeriod: 10, cState: 6, fighter: 8, decade: 5, division: 6, boutRound: 4, boutMethod: 10, boutWinner: 1, boutEvent: 0, histEra: 3, histMaterial: 3, histFormat: 11, histRole: 4, personName: 7, personYears: 11, personFrom: 10, histRepository: 4, histSide: 2, histFound: 1, histDated: 0, histTheatre: 6, required: 9, level: 4, documentType: 3, keystage: 11, yearGroup: 3, bandValue: 0, topic: 7, examBoard: 9, specTopic: 7, specPoint: 10, tier: 10, examYear: 10, examMonth: 0, examDay: 2, paperId: 5, paperSection: 8, qNumber: 8, qPart: 9, qSub: 0, marks: 0, needCalc: 3, needs: 4, myTried: 2, myResult: 1, source: 3};
+const TAG_OF = {kindLabel: 0, toolName: 1, kindOwn: 1, profileType: 1, settingFor: 2, venueArea: 8, venueFor: 9, venueSize: 2, partnerStatus: 6, foodMeal: 2, foodShop: 0, taskList: 6, taskRepeat: 7, taskDone: 5, subject: 2, shelf: 3, wReligion: 9, histKind: 5, wCollection: 8, histPart: 11, wWork: 7, wSection: 1, wSource: 11, wLanguage: 6, wForm: 11, wAuthor: 10, wText: 3, wBook: 11, wChapter: 3, wUnit: 4, wPrimacy: 0, mScope: 10, mMake: 7, mModel: 7, mGen: 5, mEngine: 5, mSystem: 8, pcType: 10, pcSocket: 9, pcIface: 7, pcLinks: 8, mPhase: 8, mMarket: 6, mYears: 1, mSize: 11, mValves: 0, mBadge: 2, mFuel: 4, mPart: 6, mPrice: 9, cCategory: 5, cGroup: 9, cPeriod: 10, cState: 6, fighter: 8, decade: 5, division: 6, boutRound: 4, boutMethod: 10, boutWinner: 2, boutEvent: 0, histEra: 3, histMaterial: 3, histFormat: 11, histRole: 4, personName: 7, personYears: 0, personFrom: 11, histRepository: 4, histSide: 0, histFound: 2, histDated: 1, histTheatre: 6, required: 9, level: 4, documentType: 3, keystage: 11, yearGroup: 3, bandValue: 0, topic: 7, examBoard: 9, specTopic: 7, specPoint: 10, tier: 10, examYear: 10, examMonth: 1, examDay: 0, paperId: 5, paperSection: 8, qNumber: 8, qPart: 9, qSub: 1, marks: 1, needCalc: 4, needs: 5, myTried: 3, myResult: 2, source: 4};
 const tagOf_ = field => 'h' + (TAG_OF[field] || 0);
 const tagAttr_ = field => ` data-tag="${tagOf_(field)}"`;
 function chipText_(f, i) {
@@ -14005,7 +14005,7 @@ into: 'dk-box', what: 'Your docket',
 get html() { return mapHtml_('Docket', mapBox_('dk-box', 'dk-box')); } },
 ];
 tierGuardWidgets_(WIDGETS);
-const DK = { items: null, rest: null, say: '', addr: null, fresh: false, base: null, asking: null, q: Promise.resolve() };
+const DK = { items: null, rest: null, say: '', addr: null, fresh: false, base: null, asking: null, q: Promise.resolve(), lessons: null, lessonsAsking: null, mk: -1 };
 const dkDay_ = d => todayIso_(d);
 const dkRep_ = i => !!i && i.repeat === '8h';
 const DK_CYCLE = ['06:00', '12:00', '18:00'];
@@ -14249,8 +14249,11 @@ const dkAddr_ = renew => Promise.resolve(api({ action: 'docketAddress', personId
 on('dk-addr', () => { if (DK.addr != null) { DK.addr = null; dkPaint_(); } else { DK.addr = ''; dkPaint_(); dkAddr_(false); } });
 on('dk-addr-new', () => { if (confirm(text_('dk-addr-new') + '? The old address stops working.')) dkAddr_(true); });
 function dkItems_() {
-if (typeof may_ !== 'function' || !may_('owner') || !DK.fresh) return [];
-return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(dkLoad_().map(it => it.title)).filter(Boolean).join(' ') }];
+if (typeof may_ === 'function' && !may_('owner')) {
+if (typeof USER !== 'undefined' && USER && DK.lessons == null) dkLessonsFetch_();
+if (!(typeof USER !== 'undefined' && USER && (DK.lessons || []).length)) return [];
+} else if (typeof may_ !== 'function' || !may_('owner') || !DK.fresh) return [];
+return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(may_('owner') ? dkLoad_().map(it => it.title) : []).concat((DK.lessons || []).map(l => l.title)).filter(Boolean).join(' ') }];
 }
 const dkLeavesNow_ = () => dkLeaves_(dkLoad_(), dkNow_());
 const dkNow_ = () => { let t = ''; try { t = new Intl.DateTimeFormat('en-GB', { timeZone: tz_(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); } catch (e) { t = ''; }
@@ -14276,8 +14279,10 @@ facts ? { type: 'text', look: 'note', text: facts } : null,
 track ? { type: 'text', look: 'note', text: track.say } : null,
 opts.length && !editing ? { type: 'tiles', tiles: opts.map(o => ({ label: o, act: 'dk-pick', cls: o === dkOption_(it) ? 'is-submit' : '', data: { at: i, pick: o } })) } : null,
 editing ? { type: 'group', look: 'dk-form', inner: formOf_('docket-item', { title: it.title || '', before: (Array.isArray(it.before) ? it.before : []).join(', ') }) } : null,
+...(DK.mk === i && dkEv_(it) ? dkMakeLessonForm_(i) : []),
 { type: 'tiles', tiles: editing ? [{ icon: 'save', label: text_('save'), act: 'dk-fsave', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-fedit', data: { at: i } }]
-: [{ icon: 'edit', label: 'Edit', act: 'dk-fedit', data: { at: i } }, { icon: 'bin', label: 'Delete', act: 'dk-fdel', tone: 'danger', data: { at: i } }] }].filter(Boolean), 'dk-line');
+: [{ icon: 'edit', label: 'Edit', act: 'dk-fedit', data: { at: i } }, { icon: 'bin', label: 'Delete', act: 'dk-fdel', tone: 'danger', data: { at: i } }]
+.concat(dkEv_(it) && DK.mk !== i ? [{ icon: 'join', label: 'Make it a lesson', act: 'dk-mk', cls: 'dk-mklesson', data: { at: i } }] : []) }].filter(Boolean), 'dk-line');
 }
 function dkFacts_(it, now) {
 const k = dkEv_(it) ? dkSlot_(it, now) : '', r = String(it.rrule || '').toUpperCase();
@@ -14285,16 +14290,65 @@ const rep = !r ? '' : (/FREQ=HOURLY/.test(r) ? 'every ' + ((/INTERVAL=(\d+)/.exe
 return [k ? k.replace('T', ' ') : '', rep, it.date && !dkRep_(it) ? 'due ' + it.date : '', it.course, it.weight !== '' && it.weight != null ? it.weight + '%' : '', it.mark ? 'mark ' + it.mark : '']
 .filter(Boolean).join(' · ');
 }
+const DK_ADD_KINDS = [{ kind: 'task', label: 'Add task', icon: 'plus', act: 'dk-qadd' }, { kind: 'event', label: 'Add event', icon: 'flag', act: 'dk-qevent' },
+{ kind: 'lesson', label: 'Add lesson', icon: 'join', act: 'dk-qlesson' }];
+function dkLessonsFetch_() {
+if (DK.lessonsAsking || typeof api !== 'function' || !(typeof USER !== 'undefined' && USER)) return DK.lessonsAsking;
+DK.lessonsAsking = Promise.resolve(api({ action: 'lessons', personId: USER.personId || '' }))
+.then(d => { DK.lessons = (d && d.success && Array.isArray(d.lessons)) ? d.lessons : []; })
+.catch(() => { DK.lessons = DK.lessons || []; })
+.then(() => { DK.lessonsAsking = null; if (typeof stuffForget_ === 'function') stuffForget_(true); dkRedraw_(); });
+return DK.lessonsAsking;
+}
+const dkPounds_ = p => '£' + (Math.round(Number(p) || 0) / 100).toFixed(2);
+function dkLessonLine_(ls, now) {
+const next = (Array.isArray(ls.dates) ? ls.dates : []).find(d => d >= String(now || '').replace(' ', 'T')) || '';
+const who = [ls.learner && ls.as !== 'child' ? 'for ' + ls.learner : '', ls.tutor ? 'with ' + ls.tutor : ''].filter(Boolean).join(' ');
+const facts = [next ? next.replace('T', ' ') : '', String(ls.rrule || '') ? 'weekly' : '', ls.meet ? 'online' : (ls.venue || ''), ls.room || '', who].filter(Boolean).join(' · ');
+const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson · ' + dkPounds_(ls.totalPence) + ' to the end of ' + (ls.term || 'term') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
+const tiles = [ls.meet ? { icon: 'join', label: 'Join', href: ls.meet, leave: true, cls: 'dk-join is-submit' } : null,
+ls.paid && typeof ls.paid === 'object' && ls.term ? { icon: 'tick', label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
+data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean);
+return cardFold_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
+[facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
+tiles.length ? { type: 'tiles', tiles } : null], 'dk-lessons');
+}
+function dkLessonBlocks_(now) {
+const L = DK.lessons || [];
+return L.length ? [cardFold_('dk:lessons', { type: 'text', text: 'Lessons (' + L.length + ')' }, L.map(ls => dkLessonLine_(ls, now)), 'dk-lessons-all')] : [];
+}
+on('dk-lpaid', el => { el.disabled = true;
+Promise.resolve(api({ action: 'lessonPaid', personId: (USER && USER.personId) || '', lessonId: el.getAttribute('data-id'), term: el.getAttribute('data-term'), paid: el.getAttribute('data-paid') }))
+.then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } DK.lessons = null; dkLessonsFetch_(); })
+.catch(err => { el.disabled = false; toast(why_(err)); }); });
+const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place'], ['meet', 'Google Meet link (online)']];
+function dkMakeLessonForm_(i) {
+return [{ type: 'group', look: 'dk-form', blocks: DK_MK_FIELDS.map(([k, cap]) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', attrs: { 'data-dkml': k, maxlength: 200, 'aria-label': cap } }] })) },
+{ type: 'tiles', tiles: [{ icon: 'save', label: 'Make it a lesson', act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-mk', data: { at: i } }] }];
+}
+on('dk-mk', el => { const i = +el.getAttribute('data-at'); DK.mk = DK.mk === i ? -1 : i; CARD_OPEN.add('dk:' + i); dkRedraw_(); });
+on('dk-mksend', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i], card = el.closest('.card');
+if (!it || !dkEv_(it)) { toast('Only an event (one with a time) can be made a lesson.'); return; }
+const body = { action: 'makeLesson', personId: (USER && USER.personId) || '', itemId: it.id || '', title: it.title || '', start: it.start || '' };
+DK_MK_FIELDS.forEach(([k]) => { const f = card && card.querySelector('[data-dkml="' + k + '"]'); body[k] = String((f && f.value) || '').trim(); });
+el.disabled = true;
+Promise.resolve(api(body)).then(d => { el.disabled = false; if (d && d.error) { toast(d.error); return; }
+toast('It is a lesson now'); DK.mk = -1; DK.lessons = null; DK.fresh = false; DK.items = null; dkFetch_(); dkLessonsFetch_(); })
+.catch(err => { el.disabled = false; toast(why_(err)); }); });
 function dkCard_() {
-const now = dkNow_(), g = dkSort_(dkLoad_(), now, dkLeavesNow_());
+const now = dkNow_();
+if (DK.lessons == null && typeof USER !== 'undefined' && USER) dkLessonsFetch_();
+if (!may_('owner')) return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: dkLessonBlocks_(now), tiles: [] }));
+const g = dkSort_(dkLoad_(), now, dkLeavesNow_());
 return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [],
-body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i))).concat(g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now))))
+body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i))).concat(g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now)))).concat(dkLessonBlocks_(now))
 .concat(g.missed.length ? cardFold_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : [])
 .concat(typeof tdEvents_ === 'function' ? cardFold_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
 text: e.title + ' · ' + e.start + (e.end && e.end !== e.start ? ' – ' + e.end : '') })), 'dk-terms') : [])
 .concat(g.done.length ? cardFold_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : [])
-.concat({ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] }),
-tiles: [{ icon: 'plus', label: 'Add', act: 'dk-qadd', cls: 'is-submit' }] }));
+.concat({ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] })
+.concat({ type: 'field', look: 'dk-qadd-f', cap: 'When (an event)', blocks: [{ type: 'control', attrs: { class: 'dk-qwhen', type: 'datetime-local', 'aria-label': 'When the event starts' } }] }),
+tiles: DK_ADD_KINDS.map(k => ({ icon: k.icon, label: k.label, act: k.act, cls: k.act === 'dk-qadd' ? 'is-submit' : '' })) }));
 }
 const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); if (EINK) dkEinkTry_(); };
 const dkRedraw_ = () => { dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
@@ -14313,6 +14367,11 @@ on('dk-qadd', el => { const card = el.closest('.card'), inp = card && card.query
 if (!t) return;
 dkLoad_().push({ title: t.slice(0, 300) }); dkKeep_();
 setTimeout(() => { const again = document.querySelector('.dk-qadd'); if (again) again.focus(); }, 400); });
+on('dk-qevent', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), w = card && card.querySelector('.dk-qwhen'),
+t = String((inp && inp.value) || '').trim(), at = String((w && w.value) || '').slice(0, 16);
+if (!t || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)) { toast('An event needs a name and a time.'); return; }
+dkLoad_().push({ title: t.slice(0, 300), start: at }); dkKeep_(); });
+on('dk-qlesson', () => go('booking'));
 document.addEventListener('change', e => {
 const el = e.target, at = el && el.getAttribute && el.getAttribute('data-dkf');
 if (at == null) return;
@@ -16002,24 +16061,31 @@ const kidsNote = noKids
 + ', so we cannot ask which of them this is for — the seats will just say ', { b: 'Child' }, '. '
 + (mine ? text_('ask-us-to-add-them-and') : text_('add-them-to-that-account-and'))] })
 : '';
-const foot = (!may_('prices') ? cardBlock_({ type: 'paperNote', look: 'rc-kid', text: KID_ASK_PARENT }) : '') + policyLinks_('family');
+const guest = !USER ? '<label>Your name ' + formInput_('id="book-guest-name" maxlength="80" autocomplete="name"') + '</label>'
++ '<label>Phone or email ' + formInput_('id="book-guest-contact" maxlength="120" autocomplete="email"') + '</label>' : '';
+const foot = (USER && !may_('prices') ? cardBlock_({ type: 'paperNote', look: 'rc-kid', text: KID_ASK_PARENT }) : guest) + policyLinks_('family');
 const money_ = bookBreakdown(L, foot);
 const head = `${kidsNote}${money_ || ''}`;
-const tiles = [].concat(!may_('prices') ? null : { icon: 'send', label: 'Send', tone: 'buy', act: 'book-send' },
+const tiles = [].concat(USER && !may_('prices') ? null : { icon: 'send', label: 'Send', tone: 'buy', act: 'book-send' },
 { icon: 'share', label: text_('share-this-booking'), act: 'book-share' },
 typeof suggestOpts_ === 'function' ? suggestOpts_('widget', 'booking', 'Booking') : null).filter(Boolean);
 return { html: head || cardBlock_({ type: 'paperNote', text: text_('not-enough-answered-to-price-it') }), tiles };
 }
 on('book-send', el => {
 if (!USER) {
-toast(text_('sign-in-to-send-this-booking'));
-SIGN.step = ''; SIGN.pin = [];
-finderEach_(() => paintStuff(true));
+const said = $('book-said'), spec = bookSpec(), L = bookPrice(), first = (L && L.sessionDates || [])[0], hhmm = String(spec.time || '').slice(0, 5);
+const nm = String(($('book-guest-name') || {}).value || '').trim(), ct = String(($('book-guest-contact') || {}).value || '').trim();
+if (!nm || !ct) { if (said) tell_(said, 'error', 'Your name and a phone number or email, so we can reply.'); return; }
+el.disabled = true;
+send_({ action: 'addLesson', guestName: nm, guestContact: ct, tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
+subject: (spec.subjects || []).join(', '), level: spec.level, venue: BOOKING.loc, message: BOOKING.note || '',
+start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY' })
+.then(d => { el.disabled = false; if (d && d.error) throw new Error(d.error); toast('Sent — we will reply to you'); resetBooking_(); })
+.catch(err => { el.disabled = false; if (said) tell_(said, 'error', why_(err)); });
 return;
 }
 const said = $('book-said');
 const L = bookPrice();
-const SH = typeof bookShares_ === 'function' ? bookShares_(L) : null;
 el.disabled = true;
 if (said) tell_(said, 'info', 'Asking…');
 const spec = bookSpec();
@@ -16065,35 +16131,19 @@ load();
 .catch(() => { el.disabled = false; bookSending_(false); });
 return;
 }
+const first = (L && L.sessionDates || [])[0], hhmm = String(spec.time || '').slice(0, 5);
+const ymd = d => d instanceof Date ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : '';
+if (!first || !/^\d\d:\d\d$/.test(hhmm)) { el.disabled = false; if (said) tell_(said, 'error', 'Choose a first day and a time.'); return; }
 bookSending_(true);
-send_({ action: 'createJob',
-name: USER.name, clientName: (BOOKING.client && BOOKING.client !== NOBODY) ? BOOKING.client : USER.name,
-personId: USER.personId || '',
-subject: spec.subjects.join(', '), level: spec.level,
-day: spec.day, time: spec.time, location: BOOKING.loc,
-slots: (Array.isArray(BOOKING.slots) ? BOOKING.slots : []).join(','),
-hosting: spec.hosting, hours: spec.hours, interval: spec.interval,
-requestedTutor: spec.tutor,
-n: String(spec.n || 1),
-dates: (L && L.sessionDates || []).map(d => fmtDate_(d)).join(', '),
-price: SH ? String(SH.pays) : (L ? String(L.total || '') : ''),
-profit: SH ? String(SH.admin) : '',
-tutorPay: SH ? String(SH.tutor) : '',
-...bookMoneySend_(L),
-lines: JSON.stringify(((L2) => L2 ? breakdownRows(L2).map(r => ({
-n: r.n, k: r.k, v: r.v, mul: r.mul, rate: r.rate, total: r.total,
-})) : [])(bookPrice())),
-openToOthers: 'TRUE',
-kids: (BOOKING.kids || []).filter(Boolean).join(', '),
-service: BOOKING.service || 'Tuition',
-message: BOOKING.note || '',
-requestId: 'R' + Date.now() + '-' + Math.floor(Math.random() * 1e6) })
+send_({ action: 'addLesson', name: USER.name, personId: USER.personId || '',
+tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
+subject: spec.subjects.join(', '), level: spec.level, venue: BOOKING.loc,
+start: ymd(first) + 'T' + hhmm, minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY' })
 .then(d => {
 if (d && d.error) throw new Error(d.error);
-toast(text_('asked-we-will-come-back-to'));
-ASKED_JOB = String((d && d.jobId) || '');
 resetBooking_();
 load();
+toast('Booked');
 })
 .catch(err => {
 el.disabled = false;
@@ -16126,61 +16176,6 @@ if (!d || !d.url) { toast(text_('stripe-did-not-give-us-a')); return; }
 location.href = d.url;
 })
 .catch(err => { el.disabled = false; toast(why_(err)); });
-});
-on('job-answer', el => {
-const yes = !!el.dataset.yes;
-if (!yes && !sure_(el, text_('turn-it-down'))) return;
-el.disabled = true;
-api({ action: 'move', jobId: el.dataset.id, role: 'client',
-name: USER.name, personId: (USER && USER.personId) || '', adminName: USER.name, asAdmin: '1',
-move: yes ? 'Accept' : 'Decline',
-requestId: 'ans-' + el.dataset.id + '-' + Date.now() })
-.then(d => {
-el.disabled = false;
-if (d && d.error) { toast(d.error); return; }
-toast(yes ? 'Accepted' : 'Declined');
-closeStep_();
-load();
-})
-.catch(err => { el.disabled = false; toast(why_(err)); });
-});
-function jobMove_(el, body, said) {
-el.disabled = true;
-api(Object.assign({ action: 'move', jobId: el.dataset.id, name: USER.name, personId: (USER && USER.personId) || '',
-requestId: body.move + '-' + el.dataset.id + '-' + Date.now() }, body))
-.then(d => {
-el.disabled = false;
-if (d && d.error) { toast(d.error); return; }
-toast(said);
-load();
-})
-.catch(err => { el.disabled = false; toast(why_(err)); });
-}
-on('job-apply', el => jobMove_(el, { role: 'tutor', move: 'Request' }, text_('applied-the-family-picks')));
-on('job-choose', el => jobMove_(el, { role: 'client', move: 'Accept', counterpart: el.dataset.tutor }, 'Chosen'));
-on('job-request-answer', el => {
-const yes = !!el.dataset.yes, id = el.dataset.id;
-const send = reason => {
-el.disabled = true;
-api({ action: 'answerRequest', jobId: id, yes: yes ? '1' : '', reason: reason || '',
-name: USER.name, personId: (USER && USER.personId) || '' })
-.then(d => {
-el.disabled = false;
-if (d && d.error) { toast(d.error); return; }
-toast(yes ? text_('accepted-the-family-can-pay-and') : text_('declined-the-family-has-been-told'));
-closeStep_();
-load();
-})
-.catch(err => { el.disabled = false; toast(why_(err)); });
-};
-if (yes) { send(''); return; }
-if (!sure_(el, text_('turn-it-down'))) return;
-const row = el.closest('.tile-row');
-if (!row || (row.nextElementSibling && row.nextElementSibling.classList.contains('req-why'))) return;
-row.insertAdjacentHTML('afterend', cardBlock_({ type: 'paperWhy', id }));
-const form = row.nextElementSibling;
-form.addEventListener('submit', e => { e.preventDefault(); form.querySelector('button').disabled = true; send(form.querySelector('input').value.trim()); });
-form.querySelector('input').focus();
 });
 on('job-leave', el => {
 const paid = !!el.dataset.paid;
