@@ -296,8 +296,8 @@ function priceDates_(spec, q) {
     .map(r => r.dayName || DAY_FROM_PREFIX[r.day] || '')
     .filter(Boolean))];
   /* ---------- ONE WINDOW PER TERM, NOT ONE ACROSS ALL OF THEM § */
-  const windows = (spec.windows && spec.windows.length) ? spec.windows
-                                                        : [{ startDate: q.startDate, lastSun: q.lastSun }];
+  /* ONE WINDOW (owner, 28 Nov): the booking's start date to its end date; `computeSessionDates` skips the holidays. */
+  const windows = [{ startDate: q.startDate, lastSun: q.lastSun }];
   const seenDay = {};
   /* THE DATES THE BOOKING CARRIES (`spec.sessionDates`), when given: the server prices those, not a window it would work out again. */
   const sessionDates = spec.sessionDates ? spec.sessionDates.slice() : bookedDays

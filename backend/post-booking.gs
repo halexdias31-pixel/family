@@ -454,7 +454,7 @@ function postCreateJob_(body, action, began) {
   /* NO TUTOR FITS A NO-PREFERENCE BOOKING (owner, 28 Nov): it goes as an unpriced request, priced when a tutor takes it. */
   const openAsk = !priced && !(S(body.requestedTutor) && !/^(no preference|any)$/i.test(S(body.requestedTutor)))
     && S(body.dates) !== '' && S(body.slots) !== '';
-  if (!priced && !openAsk) return jsonOut({ error: 'This booking has no price yet — tick its hours and a term. Nothing has been booked.' });
+  if (!priced && !openAsk) return jsonOut({ error: 'This booking has no price yet — tick its hours and its dates. Nothing has been booked.' });
   if (priced) Object.assign(body, priced);
   else Object.assign(body, { price: '', profit: '', tutorPay: '', travel: '' });
 

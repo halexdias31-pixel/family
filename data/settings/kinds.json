@@ -167,21 +167,23 @@
        }
       },
       {
-       "f": "interval",
-       "many": true,
+       "f": "startDate",
        "step": {
-        "q": "over-what-period",
-        "short": "Term",
-        "from": "intervals",
-        "label": [
-         "label",
-         "term"
-        ],
-        "fallback": "waitTerm",
-        "filter": [
-         "label",
-         "term"
-        ]
+        "q": "from-what-week",
+        "short": "from",
+        "from": "startWeeks",
+        "say": "dateSay",
+        "fallback": "waitFrom"
+       }
+      },
+      {
+       "f": "endDate",
+       "step": {
+        "q": "until-what-week",
+        "short": "until",
+        "from": "endWeeks",
+        "say": "dateSay",
+        "fallback": "waitUntil"
        }
       },
       {

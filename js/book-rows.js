@@ -279,7 +279,7 @@ function breakdownRows(L) {
                             .replace(/<[^>]*>/g, '').trim()
         : '';
       const asked = { base: 'tutor', subject: 'subjects', level: 'level', students: 'n',
-                      venue: 'loc', host: 'hosting', term: 'interval' }[r.key];
+                      venue: 'loc', host: 'hosting', term: 'startDate' }[r.key];
       /* AN UNANSWERED ROW SHOWS A DASH, the same as one on the unpriced card — see `stepRows_`. § */
       /* NO CONTROL ON A PRICED ROW: its answer is a Find step (find-account.js). */
       const sel = '';

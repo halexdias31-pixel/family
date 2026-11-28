@@ -219,9 +219,9 @@ function bookPrefill_() {
   if (!(BOOKING.subjects || []).length && chip('subject')) { BOOKING.subjects = [chip('subject')]; done('subjects'); }
   if (!BOOKING.level && chip('level')) BOOKING.level = chip('level');
   if (!BOOKING.tutor && only(bookStep_('tutor'))[0] === text_('no-preference')) BOOKING.tutor = text_('no-preference');
-  /* THE FIRST TERM ON OFFER (the soonest), and the child when there is only one seat-holder to name. */
-  const terms = only(bookStep_('interval'));
-  if (!(BOOKING.interval || []).length && terms.length) { BOOKING.interval = [terms[0]]; done('interval'); }
+  /* THIS WEEK TO START (the soonest), the end left to ask, and the child when there is only one seat-holder to name. */
+  const weeks = only(bookStep_('startDate'));
+  if (!BOOKING.startDate && weeks.length) { BOOKING.startDate = weeks[0]; done('startDate'); }
   /* NEVER THE UNNAMED SEAT: it is no child the site knows, and an admin with no client yet kept it ticked beside the real child. */
   const named = only(bookStep_('kids')).filter(k => k !== UNNAMED);
   const kid = named.length === 1 ? named[0] : '';

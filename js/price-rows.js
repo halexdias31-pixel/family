@@ -8,7 +8,7 @@ const PRICE_ROWS = [
   /* The 'Hours a week' row lived here. The When row reports the same number beside the grid that
      decides it, and two rows for one fact is the duplication this card has been shedding all along. */
 
-  { key: 'term',   label: 'Time interval', kind: 'total-mult', group: 'shape',
+  { key: 'term',   label: 'Dates', kind: 'total-mult', group: 'shape',
     control: 'l-interval',
     value: L => L.interval || (L.weeksBooked ? L.weeksBooked + ' weeks' : ''),
     // Weeks, matching what it actually multiplies by. It reported the DATE count while the price
@@ -109,7 +109,7 @@ function priceCells(row, L, fmt) {
     if (isRateRow || known) return { total: fmtMoney_(runningAfter(row.key, L)) };
     /* Nothing to total yet — say WHY, on the row that's waiting for it. § */
     const why = !L.hoursPerWeek ? 'tick some hours'
-              : !L.weeksBooked  ? 'pick a time interval'
+              : !L.weeksBooked  ? 'pick the dates'
               : '';
     return { total: (row.key === 'hoursweek' && why) ? cardBlock_({ type: 'group', tag: 'span', look: 'note', text: why }) : dash_() };
   };
