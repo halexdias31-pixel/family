@@ -27,7 +27,7 @@ function planner(src, clash) {
     + FNS.map(n => fnOf(src, n)).join('') + 'return { ' + FNS.concat(CONSTS).join(', ') + ' };')(text_);
 }
 const DAY = '2026-11-28', KINDS = JSON.parse(text('data/settings/kinds.json')).kinds, ROT = KINDS.docket.list.rotate;
-const FOOD = [['Made-up hen', 'Protein', 'breakfast,bowl'], ['Made-up fish', 'Protein', 'bowl,pasta'], ['Made-up shake', 'Protein', 'breakfast'],
+const FOOD = [['Made-up hen', 'Protein', 'breakfast,bowl'], ['Made-up fish', 'Protein', 'bowl,pasta'], ['Made-up shake', 'Protein', 'breakfast,bowl'],
   ['Made-up flakes', 'Carbs', 'breakfast'], ['Made-up oats', 'Carbs', 'breakfast'], ['Made-up grain', 'Carbs', 'bowl'], ['Made-up noodle', 'Carbs', 'pasta'], ['Made-up grain two', 'Carbs', 'bowl'],
   ['Made-up leaf', 'Veg', 'bowl,pasta'], ['Made-up root', 'Veg', 'breakfast'], ['Made-up berry', 'Fruit', 'any'], ['Made-up pear', 'Fruit', 'any'],
   ['Made-up curd', 'Dairy', 'breakfast,any'], ['Made-up rind', 'Dairy', 'pasta'], ['Made-up seed', 'Fats', 'any'], ['Made-up oil', 'Fats', 'bowl,pasta']]
@@ -61,7 +61,7 @@ const RULES = [
     const other = r.fits.find(f => f !== r.row), wrong = FOOD.find(f => f.group === 'Carbs' && r.fits.indexOf(f) < 0);
     if (!other || !wrong) return false;
     L[1].chose = other.name; L[1].choseOn = P.dkOn_(at(0));
-    const held = row(P, L, 1, at(0)) === other, next = row(P, L, 1, at(1)) !== other || P.dkRot_(L, 1, at(1)).fits[0] === other;
+    const held = row(P, L, 1, at(0)) === other, next = row(P, L, 1, at(3)) !== other || P.dkRot_(L, 1, at(3)).fits[0] === other;
     L[1].chose = wrong.name; return held && next && row(P, L, 1, at(0)) !== wrong && P.dkRot_(L, 1, at(0)).fits.every(f => sty(f).some(x => x === r.style || x === 'any')); }],
   ['a swapped protein moves the style of every line with it', P => { pools(P); const L = LIST(); L[0].chose = 'Made-up fish'; L[0].choseOn = P.dkOn_(at(0));
     const s = P.dkRot_(L, 2, at(0)).style; return row(P, L, 0, at(0)).name === 'Made-up fish' && ['bowl', 'pasta'].indexOf(s) >= 0; }],
@@ -76,6 +76,11 @@ const RULES = [
     const mk = () => [{ title: 'Made-up laundry', repeat: '8h', minutes: 2, runs: 10, stay: true }, { title: 'pull', repeat: '8h', minutes: 30, rotate: 'exercise', of: 'pull' }];
     const L = mk(), o = P.dkSort_(L, at(0), []).open; P.DK_POOLS.exercise = { spec: ROT.exercise, rows: EXER.map(e => Object.assign({}, e, { place: 'home' })) };
     const M = mk(), h = P.dkSort_(M, at(0), []).open; return o.join() === '1,0' && h.join() === '0,1'; }],
+  ['the first meal\'s style (breakfast) only in the first cycle: a breakfast-only food never at lunch or dinner', P => { pools(P); const L = LIST();
+    for (let n = 0; n < 6; n++) { const now = at(n), later = n % 3 !== 0;
+      for (let i = 0; i < 6; i++) { const r = row(P, L, i, now); if (later && (!r || sty(r).every(x => x === 'breakfast'))) return false; }
+      if (later && P.dkRot_(L, 1, now).style === 'breakfast') return false; tickAll(P, L, now); }
+    return true; }],
   ['a tick records what was done; an untick takes it off', P => { pools(P); const L = LIST(), r = row(P, L, 2, at(0)).name; P.dkTick_(L, 2, true, at(0));
     const ok1 = L[2].pick === r && L[2].picks.join() === r && P.dkTitle_(L[2], at(0), L) === r; P.dkTick_(L, 2, false, at(0)); return ok1 && L[2].picks.length === 0; }],
 ];
@@ -90,6 +95,7 @@ const MUTS = [
   ['eaten stays bought', s => s.replace("    if (got) items.forEach(x => { if (x && x.buys === it.rotate", "    if (false) items.forEach(x => { if (x && x.buys === it.rotate")],
   ['a tick not recorded', s => s.replace('.concat(on && got ? [got] : []);', '.concat([]);')],
   ['place of the row ignored', s => s.replace("return (r && r.row && r.row.place) || it.place; };", 'return it.place; };')],
+  ['breakfast at dinner', s => s.replace('filter(v => first || !S.first || v !== nm(S.first))', 'filter(v => true)')],
   ['the style not the protein\'s', s => s.replace('sty(lead).filter(s => s !== nm(S.any))', "['pasta']")],
 ];
 const ok = P => RULES.every(([, f]) => { try { return f(P); } catch (e) { return false; } });
