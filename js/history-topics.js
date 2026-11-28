@@ -81,4 +81,4 @@ function histTopicBody_(h) {
   return [].concat(...(sl.order || []).map(k => (draw[k] ? draw[k]() : [])));
 }
 /* ITS PICTURE: a portrait, painting or photo, hot-linked from Wikimedia Commons with its credit in the body. */
-const histTopicPic_ = h => (h && h.row && h.row.pic && h.row.pic.src ? { src: h.row.pic.src, alt: h.name, look: 'kc-pan' } : null);
+const histTopicPic_ = h => (h && h.row && h.row.pic && h.row.pic.src ? { src: h.row.pic.src, alt: h.name } : null);

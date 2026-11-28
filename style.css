@@ -120,8 +120,6 @@
   --dur-move:  280ms;
   /* AN INFORMATION HIGHLIGHT: it says where something is, so reduced motion keeps it. */
   --dur-mark:  1.3s;
-  --dur-drift: 18s;   /* a picture's slow pan and zoom (`.kc-pan`, history topics): slow enough to read the picture as it moves */
-  --dur-pan:   900ms; /* the timeline axis pan (owner-asked, batch F): slow enough to read the years go by */
   --ease-out:    cubic-bezier(.2, .8, .2, 1);
   --ease-in:     cubic-bezier(.4, 0, 1, 1);
   /* THE SLIDE'S SPRING once that rebuild lands here as `linear(…)`; one spring for the app, never a second. */
@@ -424,9 +422,6 @@ html { background: var(--bg); }
   /* ---------- IT FAILS USABLE, NOT DEAD § */
   /* ---------- HOW LONG THE SLIDE TAKES, AND WHAT CURVE IT FOLLOWS § */
   /* `translate` AS WELL: § */
-  transition: transform .3s cubic-bezier(.3, 0, .2, 1),
-              translate .3s cubic-bezier(.3, 0, .2, 1),
-              opacity .22s ease;
   /* NO `contain` HERE, and this is the fault that broke the whole layout when the screen became a column. § */
 }
 
@@ -493,7 +488,7 @@ html { background: var(--bg); }
 
 /* A card that is a button. The whole thing is the target — the only sane size on a touchscreen —
    and it must SAY something happened the instant it is touched. */
-.card.tap { cursor: pointer; transition: transform var(--dur-quick) ease, background var(--dur-quick) ease; }
+.card.tap { cursor: pointer; }
 .card.tap:is(:active, .is-pressed) { transform: scale(var(--press-card)); }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: var(--s4) var(--s2); }
@@ -530,7 +525,6 @@ html { background: var(--bg); }
   background: var(--gold); color: var(--on-gold);
   font: 600 var(--fs-body)/1 var(--font);
   cursor: pointer;
-  transition: transform var(--dur-quick) ease, filter var(--dur-quick) ease;
 }
 .btn:is(:active, .is-pressed) { transform: scale(var(--press-small)); }
 
@@ -562,7 +556,6 @@ input, select, textarea, .many-sum {
      fixed pixel value is the correct answer. */
   font: var(--fs-body)/1.3 var(--font);
   -webkit-appearance: none; appearance: none;
-  transition: box-shadow var(--dur-quick) var(--ease-out);
 }
 /* A BOX YOU WRITE IN IS NOT A PILL: one token, every textarea and written answer box. */
 textarea, [contenteditable="true"] { border-radius: var(--r-box); }
@@ -888,8 +881,6 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
   flex: none; width: max(22px, 1.5rem); height: max(22px, 1.5rem);
   display: flex; align-items: center; justify-content: center;
   font-size: var(--fs-body); color: var(--on-gold);
-  transition: background var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out),
-              box-shadow var(--dur-quick) var(--ease-out);
 }
 /* ---------- ONE TICK (owner 63a, 9 Nov): every tick, checkbox and stage box is this square with a ✓ in it, ghosted when off, gold when on. ---------- */
 :is(.check .box, .bk-tick) {
@@ -975,7 +966,6 @@ code   { font-family: var(--mono); font-size: var(--fs-body); color: var(--ink);
   background: var(--toast-bg); color: var(--bg);
   font-size: var(--fs-body); font-weight: 550; text-align: center;
   box-shadow: 0 .35rem 1.4rem color-mix(in srgb, var(--black) 45%, transparent);
-  transition: translate var(--dur-move) var(--ease-spring);
 }
 
 /* ---------- THE LINE WHILE THE APP ASKS AGAIN § */
@@ -1098,10 +1088,6 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 }
 /* ITS SIZE KNOWN (700, `shapeHold_`): the pane's own quiet surface at the height it landed at last visit, so nothing moves when it fills. */
 .pane[data-keep]:has(> .loading:only-child) { min-height: var(--keep-h); }
-/* WHAT TOOK THE DOTS' PLACE FADES IN (`arrive_`, 700): opacity only, so it is one soft fade and no layout. */
-.arrive { animation: arrive calc(var(--dur-enter) * 2) var(--ease-out) both; }
-@keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .arrive { animation: none; } }
 .pane > .loading:only-child { flex: 1 1 auto; }
 /* OVER WHAT IS ALREADY DRAWN: § */
 [aria-busy="true"]:has(> .loading) { position: relative; min-height: 3rem; }
@@ -1188,7 +1174,6 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
   min-height: var(--tap); padding: 0 var(--s3);
   background: color-mix(in srgb, var(--white) 8%, transparent); border: 1px solid var(--chip-line); border-radius: var(--r-round);
   color: var(--ink); font: inherit; font-size: var(--tp-fs); cursor: pointer;
-  transition: transform var(--dur-quick) ease, border-color var(--dur-quick) ease;
 }
 .chip:is(:active, .is-pressed) { transform: scale(var(--press-small)); }
 /* THE FUNNEL'S OWN CHIPS: the tag's padding, but a 44px tap like every control (950); the radius is the one chip token. */
@@ -1228,7 +1213,6 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 .feed-credit { position: absolute; top: .6rem; left: .9rem; right: .9rem; z-index: var(--z-1);
                font-size: var(--fs-small); color: var(--white);
                overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.feed .feed-art, .reel > .feed-art { transition: transform var(--dur-quick) var(--ease-out); }
 /* A REEL IS ALL PICTURE, so the wash under it cannot show: it sinks as a post's picture does. */
 .feed:is(:active, .is-pressed) .feed-art, .reel:is(:active, .is-pressed) > .feed-art { transform: scale(var(--press-card)); }
 
@@ -1671,7 +1655,6 @@ label.bk-k { cursor: pointer; }
   user-select: none; -webkit-user-select: none;
   background: var(--sunk); border: 1px solid var(--line); border-radius: var(--r-ui);
   color: var(--ink); font: inherit; cursor: pointer;
-  transition: transform var(--dur-quick) ease, border-color var(--dur-quick) ease;
   /* Small enough that the number has to be, too — it is a label on a column, not a word. A `.78rem`
      was set here and again below at `.66rem`; the second won and the first read as though it were
      the size. */
@@ -1788,7 +1771,7 @@ label.bk-k { cursor: pointer; }
 
   /* A cell still moves and still fades — that is the layout rather than the decoration. It simply
      arrives rather than travelling. */
-  .screen, .page { transition: none;  transition: none; }
+  .screen, .page { transition: none; }
 }
 
 /* A WIDGET IS AN OBJECT, AND AN OBJECT HAS AN EDGE § */
@@ -1901,7 +1884,6 @@ textarea { touch-action: none; }
   transform: translateY(-50%);
   font-size: var(--fs-title); line-height: 1;
   color: color-mix(in srgb, var(--ink) 28%, transparent);
-  transition: color var(--dur-quick) var(--ease-out), transform var(--dur-quick) var(--ease-out);
   pointer-events: none;
 }
 .card.tap:active::after, .row.tap:active::after, .card.tap.is-pressed::after, .row.tap.is-pressed::after {
@@ -2890,8 +2872,6 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
   border: 1px solid var(--line);
   font: 600 var(--fs-small)/1 var(--mono);
   text-decoration: none; cursor: pointer;
-  transition: color var(--dur-quick) ease, background var(--dur-quick) ease,
-              border-color var(--dur-quick) ease, transform var(--dur-quick) ease;
 }
 .tile:is(:active, .is-pressed):not(.kp-key) { background: var(--press-wash); border-color: var(--line); transform: scale(var(--press-small)); }
 /* PRESSED IS A COLOUR, because there is no word left to change. Saved, Spotlit and In-your-basket
@@ -3018,8 +2998,6 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
   min-height: var(--tp-h);
   position: relative;
   align-items: center;
-  transition: background var(--dur-quick) ease, border-color var(--dur-quick) ease,
-              transform var(--dur-quick) ease;
 }
 /* THE BOX THE CHIPS WRAP IN. § */
 .answers, .chips, .qtags { --chip-line: var(--paper-ink); }
@@ -4136,7 +4114,6 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 
 /* A TIMELINE'S PICTURE IS ITS ANIMATION (owner, 11 Nov): scene over axis, fitted to the one picture height. */
 
-@keyframes tl-pop { from { opacity: 0; transform: translateY(.4rem) scale(.9); } to { opacity: 1; transform: none; } }
 
 /* THE WEB PROFILE (730): the business card's logo, small, beside its lines. */
 
@@ -4381,24 +4358,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .kc-tl-who { color: var(--hue-8); }
 .htop-quote { border-left: 3px solid var(--hue-4); padding-left: var(--s2); font-style: italic; }
 .htop-credit { font-size: var(--fs-small); }
-/* THE TIMELINE DRAWS ITSELF IN ORDER: its line grows, then each stop rises in a beat after the one above (--dur-quick apart). */
-@media (prefers-reduced-motion: no-preference) {
-  .kc-tl::before { animation: kc-tl-grow var(--dur-pan) var(--ease-out) both; }
-  .kc-tl-stop { animation: kc-tl-in var(--dur-move) var(--ease-out) both; }
-  .kc-tl-stop:nth-child(2) { animation-delay: calc(var(--dur-quick) * 1); } .kc-tl-stop:nth-child(3) { animation-delay: calc(var(--dur-quick) * 2); }
-  .kc-tl-stop:nth-child(4) { animation-delay: calc(var(--dur-quick) * 3); } .kc-tl-stop:nth-child(5) { animation-delay: calc(var(--dur-quick) * 4); }
-  .kc-tl-stop:nth-child(6) { animation-delay: calc(var(--dur-quick) * 5); } .kc-tl-stop:nth-child(n+7) { animation-delay: calc(var(--dur-quick) * 6); }
-  /* WHERE THE BROWSER CAN TIE AN ANIMATION TO SCROLLING, each stop rises as it is scrolled to instead. */
-  @supports (animation-timeline: view()) {
-    .kc-tl > .kc-tl-stop:nth-child(n) { animation: kc-tl-in auto var(--ease-out) both; animation-timeline: view(); animation-range: entry 0% entry 60%; animation-delay: 0s; }
-  }
-  /* THE ONE PICTURE ANIMATION (owner, 16 Nov: information + animation): a card picture with `look: 'kc-pan'` drifts in a slow pan and zoom */
-  /* from the top third (a portrait's face); transform only, so it runs on the compositor. Still where motion is reduced. */
-  img.kc-pan { transform-origin: 50% 30%; animation: kc-pan var(--dur-drift) var(--ease-out) var(--dur-enter) infinite alternate both; }
-}
-@keyframes kc-tl-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes kc-tl-in { from { opacity: 0; transform: translateY(0.6em); } to { opacity: 1; transform: none; } }
-@keyframes kc-pan { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.05) translate(0, 1%); } }
+/* A TIMELINE AND A CARD PICTURE ARE STILL (owner 28 Nov, static-2: least dynamic wins): no line growing, no stop rising, no pan. */
 /* ---------- ONE ANIMATION FORMAT (16 Nov): <svg class="sa">, parts s1..s8 drawn in a second apart, mv-* always moving; sa-auto plays a still diagram. § */
 .sa { display: block; width: 100%; height: auto; max-height: 62vh; color: var(--ink); overflow: visible; }
 .sa .pt, .sa .ln { stroke: currentColor; fill: none; }

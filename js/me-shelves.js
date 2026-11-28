@@ -154,11 +154,7 @@ document.addEventListener('toggle', e => {
   const d = e.target;
   if (!d || !d.matches || !d.matches('details.many-d')) return;
   const k = d.dataset.many || '';
-  /* A PERSON OPENING IT, as against a repaint drawing it open: § */
-  if (d.open && MANY_OPEN_ !== k && typeof tickListShow_ === 'function') {
-    tickListShow_(() => ({ list: d.querySelector('.many-list'), head: d.querySelector('summary') }),
-                  () => d.isConnected && d.open);
-  }
+  /* NOT SCROLLED INTO VIEW (static-2): the list opens where it is. */
   if (d.open) MANY_OPEN_ = k;
   else if (MANY_OPEN_ === k && d.isConnected) MANY_OPEN_ = '';
 }, true);

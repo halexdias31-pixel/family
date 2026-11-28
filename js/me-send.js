@@ -42,7 +42,7 @@ function send_(body, o) {
     /* ONLY IF THE PAGE STILL HOLDS IT. A reply that repaints the card replaces the element that
        had the caret, and focusing a detached node moves focus to the body -- which is worse than
        leaving it where the repaint put it. */
-    if (had && had.focus && document.contains(had)) { try { had.focus(); } catch (e) { /* focus and scrolling are niceties */ } }
+    if (had && had.focus && document.contains(had)) { try { had.focus({ preventScroll: true }); } catch (e) { /* focus and scrolling are niceties */ } }
     if (!btn) return;
     btn.disabled = false;
     tell_(btn, '');

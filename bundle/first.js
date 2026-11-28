@@ -3258,61 +3258,6 @@ el.removeAttribute('aria-busy');
 const dots = el.querySelectorAll(':scope > .loading');
 if (!dots.length) return;
 dots.forEach(l => l.remove());
-[].forEach.call(el.children, arrive_);
-}
-function arrive_(el) {
-if (!el || !el.classList || el.classList.contains('loading') || el.classList.contains('arrive')) return;
-el.classList.add('arrive');
-setTimeout(() => el.classList.remove('arrive'), 700);
-}
-function arriveWatch_() {
-if (typeof MutationObserver !== 'function' || !document.body) return;
-new MutationObserver(ms => {
-const t = performance.now();
-ms.forEach(m => {
-let was = false;
-m.removedNodes.forEach(n => { if (n.nodeType === 1 && n.classList.contains('loading')) was = true; });
-let words = false;
-m.addedNodes.forEach(n => {
-if (n.nodeType === 3 && was && n.textContent.trim()) words = true;
-if (n.nodeType !== 1) return;
-if (was && !m.target.classList.contains('pane')) arrive_(n);
-if (n.tagName === 'IMG') n.arriveT = t;
-else if (n.firstElementChild) n.querySelectorAll('img').forEach(i => { i.arriveT = t; });
-});
-if (was && m.target.classList.contains('pane') && !m.target.querySelector(':scope > .loading')) arrive_(m.target);
-else if (words && !m.target.classList.contains('screen')) arrive_(m.target);
-});
-}).observe(document.body, { childList: true, subtree: true });
-document.addEventListener('load', e => {
-const i = e.target;
-if (i && i.tagName === 'IMG' && i.arriveT && performance.now() - i.arriveT > 80) arrive_(i);
-}, true);
-}
-if (document.body) arriveWatch_(); else document.addEventListener('DOMContentLoaded', arriveWatch_);
-function arrivePages_(el, was) {
-if (!was) return;
-const pages = el.querySelectorAll(':scope > .page > .pane');
-was.forEach((html, i) => {
-const pane = pages[i];
-if (!pane) return;
-if (html === null) { if (!pane.querySelector(':scope > .loading')) arrive_(pane); return; }
-[].forEach.call(pane.children, card => {
-if (slotIn_(card) || html.indexOf(card.outerHTML) !== -1) return;
-if (!card.children.length) { arrive_(card); return; }
-[].forEach.call(card.children, k => { if (!slotIn_(k) && html.indexOf(k.outerHTML) === -1) arrive_(k); });
-});
-});
-}
-const slotIn_ = el => el.classList.contains('widget-slot') || !!el.querySelector('.widget-slot');
-function waitingPages_(el) {
-if (!el.querySelector('.loading')) return null;
-const was = new Map();
-el.querySelectorAll(':scope > .page > .pane').forEach((pane, i) => {
-if (!pane.querySelector('.loading')) return;
-was.set(i, pane.querySelector(':scope > .loading:only-child') ? null : pane.innerHTML);
-});
-return was.size ? was : null;
 }
 function retrying_() {
 try { return !!LOAD_FAILED && typeof reconnecting_ === 'function' && reconnecting_(); }
@@ -3467,7 +3412,6 @@ if (typeof widgetsReveil_ === 'function') widgetsReveil_(id, false);
 return 'kept';
 }
 const held = !fresh && typeof widgetsHeld_ === 'function' ? widgetsHeld_(id, pre) : [];
-const waited = waitingPages_(el);
 const kept = pre ? null : placeKeep_(el);
 el.innerHTML = html !== null
 ? html
@@ -3480,7 +3424,6 @@ const left = widgetsBack_(id, held);
 if (typeof finderOf_ === 'function' && finderOf_(id)) WIDGET_HELD[id] = left;
 }
 shapeHold_(el, id);
-arrivePages_(el, waited);
 if (kept) placeBack_(el, kept);
 el.PG_SIG = null;
 if (typeof PLACED_ONCE !== 'undefined' && PLACED_ONCE && !(o && o.ahead)) {
@@ -3972,7 +3915,6 @@ const at = where.host && (where.after || where.host);
 if (sh.classList.contains('hidden') && at && at.closest('#screen')) expand_([at], fill, { content: () => [sh] });
 else fill();
 sheetOnClose = onClose || null;
-try { sh.scrollIntoView({ block: 'nearest' }); } catch (err) { }
 try { placeCells(undefined, true); } catch (err) { oops_(err, 'shell:sheetShow_') }
 }
 let SHEET_OUT_ = null;
@@ -4088,59 +4030,9 @@ d.expandOut = expandOut_([...d.children].filter(c => c.tagName !== 'SUMMARY'), (
 } });
 }
 function foldShut_(d) { const id = d.stepId; d.stepId = 0; if (id) stepDone_(id, false); }
-const EXPAND_FOLLOW_ = 24;
-const expandMoves_ = el => !!(el && typeof el.animate === 'function' && motionOK_() && MOTION_.move > 0);
-function expandFollowers_(anchors) {
-const out = new Set();
-anchors.forEach(a => {
-for (let n = a; n && n.parentElement && out.size < EXPAND_FOLLOW_; n = n.parentElement) {
-if (n.matches('.page, .screen, #screen, body')) break;
-for (let s = n.nextElementSibling; s && out.size < EXPAND_FOLLOW_; s = s.nextElementSibling) out.add(s);
-}
-});
-return [...out];
-}
-const expandCancel_ = (el, key) => { const a = el && el[key]; if (a) { try { a.cancel(); } catch (e) { } el[key] = null; } };
-function expand_(anchors, mutate, o) {
-const opt = o || {};
-const list = [].concat(anchors).filter(a => a && a.isConnected);
-if (!list.length || !expandMoves_(list[0])) { mutate(); return; }
-const follow = expandFollowers_(list);
-const before = follow.map(f => f.getBoundingClientRect().top);
-follow.forEach(f => expandCancel_(f, 'expandFlip'));
-mutate();
-follow.forEach((f, i) => {
-if (!f.isConnected || !f.getClientRects().length) return;
-const dy = before[i] - f.getBoundingClientRect().top;
-if (Math.abs(dy) < 1) return;
-const z = f.currentCSSZoom || 1;
-f.expandFlip = f.animate([{ translate: `0 ${dy / z}px` }, { translate: '0 0' }], { duration: MOTION_.move, easing: MOTION_.spring });
-});
-const shown = typeof opt.content === 'function' ? opt.content() : opt.content;
-[].concat(shown || []).forEach(c => {
-if (!c || !c.isConnected || !c.getClientRects().length) return;
-expandCancel_(c, 'expandIn');
-c.expandIn = c.animate([{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)' }],
-{ duration: MOTION_.move, easing: MOTION_.spring });
-});
-}
-function expandOut_(leaving, mutate, o) {
-const opt = o || {};
-const els = [].concat(leaving).filter(e => e && e.isConnected && e.getClientRects().length);
-const end = () => { mutate(); if (opt.done) opt.done(); };
-if (!els.length || !expandMoves_(els[0]) || !MOTION_.exit) { end(); return null; }
-els.forEach(e => expandCancel_(e, 'expandIn'));
-const fades = els.map(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MOTION_.exit, easing: MOTION_.in, fill: 'forwards' }));
-const job = { done: false, cancel() { if (job.done) return; job.done = true; fades.forEach(f => { try { f.cancel(); } catch (e) { } }); } };
-const finish = () => {
-if (job.done) return;
-job.done = true;
-expand_(opt.anchors || els, () => { mutate(); fades.forEach(f => { try { f.cancel(); } catch (e) { } }); }, { content: opt.content });
-if (opt.done) opt.done();
-};
-Promise.all(fades.map(f => f.finished)).then(finish, finish);
-return job;
-}
+const expandMoves_ = () => false;
+function expand_(anchors, mutate) { mutate(); }
+function expandOut_(leaving, mutate, o) { mutate(); if (o && o.done) o.done(); return null; }
 addEventListener('click', e => {
 if (e.defaultPrevented || e.button) return;
 const s = e.target && e.target.closest && e.target.closest('summary');
@@ -4352,7 +4244,6 @@ document.body.appendChild(h);
 }
 return h;
 }
-const toastMoves_ = el => motionOK_() && typeof el.animate === 'function';
 function toastStack_() {
 let up = 0;
 for (let i = TOASTS_.length - 1; i >= 0; i--) {
@@ -4361,12 +4252,7 @@ t.el.style.translate = up ? `0 ${-up}px` : '';
 if (!t.leaving) up += t.el.offsetHeight + 6;
 }
 }
-function toastEnter_(t) {
-if (t.anim) { try { t.anim.cancel(); } catch (e) { } t.anim = null; }
-if (!toastMoves_(t.el)) return;
-t.anim = t.el.animate([{ opacity: 0, transform: 'translateY(.5rem) scale(.97)' }, { opacity: 1, transform: 'none' }],
-{ duration: MOTION_.enter, easing: MOTION_.spring });
-}
+function toastEnter_() { }
 function toastLeave_(t) {
 if (t.leaving) return;
 t.leaving = true;
@@ -4378,11 +4264,7 @@ if (i > -1) TOASTS_.splice(i, 1);
 if (isToast_(t.el)) { t.el.removeAttribute('id'); const n = TOASTS_.filter(x => !x.leaving).pop(); if (n) n.el.id = 'toast'; }
 toastStack_();
 };
-if (t.anim) { try { t.anim.cancel(); } catch (e) { } t.anim = null; }
-if (!toastMoves_(t.el) || !MOTION_.exit) { gone(); return; }
-t.anim = t.el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(.35rem) scale(.97)' }],
-{ duration: MOTION_.exit, easing: MOTION_.in, fill: 'forwards' });
-t.anim.finished.then(gone, gone);
+gone();
 }
 function toast(msg) {
 const text = String(msg == null ? '' : msg);
@@ -6511,7 +6393,7 @@ if (!whose_() || whoseAtLeast_('staff') || profileAge_(whose_().profile) === nul
 const st = whose_().application && whose_().application.status;
 return st !== 'new' && st !== 'interview';
 }
-on('apply-open', () => { const f = document.querySelector('.apply-card .app-form'); if (f) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+on('apply-open', () => { const f = document.querySelector('.apply-card .app-form'); if (f) f.scrollIntoView({ block: 'start' }); });
 on('apply-pick', el => { const d = el.closest('.apply-doc'), inp = d && d.querySelector('.apply-in'); if (inp) inp.click(); });
 document.addEventListener('change', e => {
 const inp = e.target;
@@ -7412,7 +7294,7 @@ const done = () => {
 locked.forEach(el => { el.disabled = false; });
 locked.length = 0;
 if (box) box.classList.remove('is-sending');
-if (had && had.focus && document.contains(had)) { try { had.focus(); } catch (e) { } }
+if (had && had.focus && document.contains(had)) { try { had.focus({ preventScroll: true }); } catch (e) { } }
 if (!btn) return;
 btn.disabled = false;
 tell_(btn, '');
@@ -7547,10 +7429,6 @@ document.addEventListener('toggle', e => {
 const d = e.target;
 if (!d || !d.matches || !d.matches('details.many-d')) return;
 const k = d.dataset.many || '';
-if (d.open && MANY_OPEN_ !== k && typeof tickListShow_ === 'function') {
-tickListShow_(() => ({ list: d.querySelector('.many-list'), head: d.querySelector('summary') }),
-() => d.isConnected && d.open);
-}
 if (d.open) MANY_OPEN_ = k;
 else if (MANY_OPEN_ === k && d.isConnected) MANY_OPEN_ = '';
 }, true);
@@ -8059,7 +7937,6 @@ group.appendChild(slot);
 next.querySelector('.q-list').appendChild(group);
 qualFaceNow_(slot);
 qualOpen_(slot);
-try { slot.scrollIntoView({ block: 'nearest' }); } catch (e) { }
 qualNext_(slot.querySelector('select.q-name'));
 }
 function qualRemove_(el, slots, said) {
