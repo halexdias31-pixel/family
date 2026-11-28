@@ -79,7 +79,7 @@ function run() {
   if (bad.length) { console.error('one-web: ' + bad.length + ' problem(s):\n  ' + bad.slice(0, 40).join('\n  ')); throw new Error('one-web check failed'); }
   const F = x.file, c = F.counters;
   console.log('one-web: ' + F.counts.concepts + ' concepts (' + F.counts.from_ideas + ' maths ideas, ' + F.counts.from_statements + ' UK maths statements), '
-    + F.counts.needs + ' needs, no loop; every UK maths statement in a concept, every UK stage at an ISCED level | gap counters (may only fall): '
+    + F.counts.needs + ' needs, no loop, ' + F.counts.in_no_view + ' in no country view (allowed); every UK maths statement in a concept, every UK stage at an ISCED level | gap counters (may only fall): '
     + c.concepts_with_no_question + ' concepts with no question, ' + c.statements_with_no_concept + ' statements with no concept, ' + c.needs_with_no_reason + ' needs with no reason');
 }
 
