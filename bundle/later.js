@@ -5826,6 +5826,17 @@ const PAD_BAR_MS = 400;
 const PAD_KEEPUP_PX = 30;
 const PAD_WITH = 0.5;
 const PAD_LAG_MS = 40;
+const PAD_INK_PX = 8;
+const PAD_LOOK_MS = 180;
+const padGated_ = c => isTouchPointer_(c) || isPenPointer_(c);
+function padGate_(c) {
+if (!c || !padGated_(c)) return 'ink';
+if (c.gate) return c.gate;
+if (c.ti !== undefined && c.ti - c.t0 <= PAD_LOOK_MS) return (c.gate = 'ink');
+if (c.ts - c.t0 > PAD_LOOK_MS) return (c.gate = 'look');
+return '';
+}
+const padInked_ = g => !!g && padGate_(g.c) === 'ink';
 const PAD_TOUCH = new Map();
 let PAD_HUSH = null;
 const PAD_TWO = new Set();
@@ -5885,6 +5896,7 @@ c.p = [x, y];
 const d = padDist_(c.p0, c.p);
 if (d > c.far) c.far = d;
 if (c.tk === undefined && d >= PAD_KEEPUP_PX) c.tk = ts;
+if (c.ti === undefined && d >= PAD_INK_PX) c.ti = ts;
 if (padDist_(c.pm, c.p) >= PAD_ALSO_PX) { c.pm = c.p.slice(); c.tm = ts; }
 if (ts > c.ts) c.ts = ts;
 c.hist.push([ts, x, y]);
@@ -6237,6 +6249,9 @@ return g;
 }
 function padStep_(g, at) {
 let st;
+const was = g.inked;
+g.inked = padInked_(g);
+if (g.inked && !was && PAD_GO === g && !PAD_HUSH) g.show = true;
 if (g.tool === 'pen' && g.dot) {
 const r = g.raw;
 if (r[r.length - 2] !== at[0] || r[r.length - 1] !== at[1]) r.push(at[0], at[1]);
@@ -6253,10 +6268,9 @@ if (g.tool === 'compass' && g.held) g.hold = null;
 st = PAD_DRAW[g.tool].move(g, g.tool === 'pen' || g.board || (g.tool === 'compass' && g.held) ? at : padPlace_(g, at, false), PAD_ST);
 }
 padLoupeStep_(g, at);
-if (g.tool === 'pen' && !g.dot) padHoldWatch_(g);
-if (!st) return;
-PAD_ST = st;
-g.dirty = true;
+if (g.tool === 'pen' && !g.dot && g.inked) padHoldWatch_(g);
+if (st) { PAD_ST = st; g.dirty = true; }
+if (g.show) { g.show = false; padLiveShow_(); }
 }
 function padKeep_(pts, at) {
 if (pts.length && pts[pts.length - 2] === at[0] && pts[pts.length - 1] === at[1]) return;
@@ -6308,7 +6322,7 @@ const g = PAD_GO;
 if (!g) return;
 padLiveOff_(g);
 g.start = 0;
-if (!padShown_(g)) { g.dirty = false; return; }
+if (!padShown_(g) || !padInked_(g)) { g.dirty = false; return; }
 g.live = [padLivePath_(g, '')];
 if (g.tool === 'pen') padChunks_(g);
 else { g.live[0].setAttribute('d', padPath_(PAD_ST, g.k, true)); g.dirty = false; padAid_(g); }
@@ -6316,9 +6330,9 @@ else { g.live[0].setAttribute('d', padPath_(PAD_ST, g.k, true)); g.dirty = false
 function padLive_() {
 const g = PAD_GO;
 if (!g || PAD_HUSH || !g.dirty) return;
-if (g.tool === 'pen') { padFrameWant_(); return; }
+if (g.tool === 'pen') { if (padInked_(g)) padFrameWant_(); else g.dirty = false; return; }
 g.dirty = false;
-if (!padShown_(g)) return;
+if (!padShown_(g) || !padInked_(g)) return;
 const live = g.live[0];
 if (live) live.setAttribute('d', padPath_(PAD_ST, g.k, true));
 padAid_(g);
@@ -6624,7 +6638,7 @@ if (PAD_PINCH && PAD_PINCH.dirty) { PAD_PINCH.dirty = false; padZoomPaint_(PAD_P
 if (PAD_DUE) padJudge_(false);
 if (PAD_GO && PAD_GO.refused) padRace_(PAD_GO, false);
 const g = PAD_GO;
-if (g && g.dirty && !PAD_HUSH && g.tool === 'pen') { padChunks_(g); if (padShown_(g)) padAid_(g); }
+if (g && g.dirty && !PAD_HUSH && g.tool === 'pen' && padInked_(g)) { padChunks_(g); if (padShown_(g)) padAid_(g); }
 if (g) padLoupe_(g);
 }
 function padLand_(e, ink, k) {
@@ -6703,7 +6717,7 @@ function padCommit_() {
 const g = PAD_GO;
 padHoldClear_();
 if (!g) return;
-let st = PAD_DRAW[g.tool].end(g, PAD_ST);
+let st = padInked_(g) ? PAD_DRAW[g.tool].end(g, PAD_ST) : null;
 PAD_ST = null; PAD_GO = null; PAD_HUSH = null; PAD_DUE = null;
 if (PAD_FRAME && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(PAD_FRAME); PAD_FRAME = 0; }
 if (g.c && g.c.role === 'owner') g.c.role = 'rest';
