@@ -451,8 +451,12 @@ function postCreateJob_(body, action, began) {
 
   /* THE SERVER'S OWN PRICE (owner, 17 Nov): `serverPrice_` sums the booking by the site's lines over the sheet's rows, and its figures replace the phone's. */
   const priced = serverPrice_(body);
-  if (!priced) return jsonOut({ error: 'This booking has no price yet — tick its hours and a term. Nothing has been booked.' });
-  Object.assign(body, priced);
+  /* NO TUTOR FITS A NO-PREFERENCE BOOKING (owner, 28 Nov): it goes as an unpriced request, priced when a tutor takes it. */
+  const openAsk = !priced && !(S(body.requestedTutor) && !/^(no preference|any)$/i.test(S(body.requestedTutor)))
+    && S(body.dates) !== '' && S(body.slots) !== '';
+  if (!priced && !openAsk) return jsonOut({ error: 'This booking has no price yet — tick its hours and a term. Nothing has been booked.' });
+  if (priced) Object.assign(body, priced);
+  else Object.assign(body, { price: '', profit: '', tutorPay: '', travel: '' });
 
   const jobId = S(body.forceItemId) || ('J-' + Date.now());
   const named = S(body.requestedTutor) && !/^(no preference|any)$/i.test(S(body.requestedTutor));
@@ -498,7 +502,7 @@ function postCreateJob_(body, action, began) {
   if (early) return early;
 
   createJobNotify_(body, me, jobId, named);
-  const receipt = createJobReceipt_(body, me, jobId, chargeTravel, travel);
+  const receipt = createJobReceipt_(body, me, jobId);
 
   /* A FAILED RECEIPT DOES NOT FAIL THE BOOKING. § */
   return jsonOut({ success: true, jobId,
@@ -594,7 +598,7 @@ function createJobNotify_(body, me, jobId, named) {
 }
 
 /* THE NEW BOOKING'S RECEIPT; its error is returned, never thrown. */
-function createJobReceipt_(body, me, jobId, chargeTravel, travel) {
+function createJobReceipt_(body, me, jobId) {
   /* THE RECEIPT, WRITTEN AT THE MOMENT OF ASKING. § */
   /* THE RECEIPT BELONGS TO THE FAMILY, NOT TO WHOEVER TYPED IT. § */
   const forWhom = findPerson(me, S(body.clientId));
@@ -605,10 +609,8 @@ function createJobReceipt_(body, me, jobId, chargeTravel, travel) {
     lines: (function () {
       let ls = [];
       try { ls = JSON.parse(S(body.lines) || '[]'); } catch (e) { ls = []; }
-      /* ITS OWN LINE, or not at all. § */
-      if (chargeTravel) {
-        ls = ls.concat([{ k: 'Travel to ' + S(body.location), v: travel }]);
-      }
+      /* TRAVEL, ITS OWN LINE (owner, 28 Nov): priceFrom's figure, already in the total. */
+      if (N(body.travel) > 0) ls = ls.concat([{ k: 'Travel', v: N(body.travel) }]);
       return ls;
     })(),
     note: S(body.message),
