@@ -750,7 +750,7 @@ function postDocketImport_(body, action, began) {
   if (!isOwner_(me)) return refuse_('err-docket-owner', 'not-owner');
   const target = S(me.person_id);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its todoBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: todoBase_(S(me.todo)) });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: todoBase_(S(me.todo)), pools: docketPools_() });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: 'No lists to import — nothing was saved.' });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -763,6 +763,17 @@ function postDocketImport_(body, action, began) {
    site's (dkSort_, dkNowNextOf_, dkSay_, dkMatch_, dkTick_: js/map.js, copied into cards-gen.gs). The token lives in Script Properties only, never in the
    repo or a log; the owner sees it, or makes a new one, on the Docket (action docketAddress). tools/docket-address.js checks it. */
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
+/* THE ROTATING LINES' ROWS (owner, 28 Nov; kinds.json docket.list.rotate): each key's spec and its list's rows ({ name, group, styles, place }), read from
+   that list's own tab (food, exercise: the one source), for js/map.js dkRot_ (DK_POOLS). Sent with the Docket's read; set before the address answers. */
+function docketPools_() {
+  const R = ((LIST_KINDS.docket || {}).rotate) || {}, out = {};
+  Object.keys(R).forEach(k => { const spec = R[k], L = spec && typeof spec === 'object' ? LIST_KINDS[spec.list] : null;
+    if (!L || !L.store || !L.store.tab) return;
+    let rows = []; try { rows = read(L.store.tab).rows || []; } catch (e) { rows = []; }
+    out[k] = { spec: spec, rows: rows.map(r => ({ name: S(r.name), group: S(r.group), styles: S(r.styles), place: S(r.place) })).filter(r => r.name) }; });
+  return out;
+}
+const docketPoolsSet_ = () => { const p = docketPools_(); Object.keys(DK_POOLS).forEach(k => delete DK_POOLS[k]); Object.assign(DK_POOLS, p); };
 /* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (dkLeaves_);
    { say, items, changed }. The plan is the site's (dkSort_, owner 27 Nov). */
 function docketAnswer_(items, now, q, leaves) {
@@ -815,6 +826,7 @@ function docketAddress_(p) {
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
   const lists = got && Array.isArray(got.lists) ? got.lists : [], items = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
+  docketPoolsSet_();
   const r = docketAnswer_(items, docketNow_(), p, docketLeaves_(items));
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;

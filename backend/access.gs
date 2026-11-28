@@ -349,6 +349,79 @@ function docketBefore2_28NovRun_() {
   return said + ' (the old cell in ' + DK_BEFORE2_BACKUP + ')';
 }
 
+/* THE DOCKET'S FOOD AND EXERCISE (owner, 28 Nov, queue "Docket data", "Food", "Exercise"): on the owner's one list, each by docketPlanKey_ (any case;
+   no item text in the repo): Shower goes before Minox and Floss before Brush teeth (each `before` given that item's own title, only when absent); Short
+   walk and Wash up are deleted; every item named after a food group (kinds.json food `group` options) becomes a rotating line (`rotate: food`, `of`: the
+   group), and a group with no line gets one, made like the last food line (Fats, owner 28 Nov: a sixth meal line); the Exercise item becomes one
+   line per exercise group (push, pull, legs, core), each its fields (before Shower kept), its minutes shared; Shopping `buys` food. The owner's food
+   and exercise rows come from the private Ledger tab `docket_seed_28nov` (list, name, group, styles, place, kit; never the repo): a row new by name (any
+   case) is added to its list's tab, an existing one has only its blank fields filled. No seed rows yet: it refuses, unchanged (MIGRATIONS retries).
+   Backup tab first (the old cell and the old rows), read back; the size cap; the cell read back. None to change is "nothing to do", so a re-run is a
+   no-op. tools/docket-food.js checks it. */
+const DK_FOOD_BACKUP = 'backup_docket_food_28nov', DK_FOOD_SEED = 'docket_seed_28nov';
+const DK_FOOD_28NOV = { shower: '6.1x3os3v', minox: '5.1w14eeo', floss: '5.1ctg8cu', brush: 'b.4womvh', gone: ['a.1g782yy', '7.th2ynb'], exercise: '8.1w39ce3', shopping: '8.19r3b3x' };
+function docketFood28NovRun_() {
+  const t = read(TAB.people), me = t.rows.find(r => isOwner_(r));
+  if (!me) throw new Error('no owner found');
+  const ss = t.sheet.getParent(), sd = ss.getSheetByName(DK_FOOD_SEED);
+  if (!sd || sd.getLastRow() < 2) throw new Error('no ' + DK_FOOD_SEED + ' rows yet (list, name, group, styles, place, kit) - nothing changed');
+  const H = sd.getRange(1, 1, 1, Math.max(sd.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
+  const seed = sd.getRange(2, 1, sd.getLastRow() - 1, H.length).getValues().map(r => Object.fromEntries(H.map((h, c) => [h, S(r[c]).trim()]))).filter(r => r.list && r.name);
+  const was = S(me.todo);
+  let got = null; try { got = JSON.parse(was); } catch (e) { got = null; }
+  if (!got || !Array.isArray(got.lists) || got.lists.length !== 1 || S(got.lists[0] && got.lists[0].name) !== DK_ONE_LIST)
+    throw new Error('the docket is not yet the one list (docket-onelist-25nov first) - nothing changed');
+  const K = DK_FOOD_28NOV, key = docketPlanKey_, lc = v => S(v).trim().toLowerCase(), said = [];
+  const opts = list => (((LIST_KINDS[list] || {}).fields || []).find(f => f.f === 'group') || {}).options || [];
+  let items = (Array.isArray(got.lists[0].items) ? got.lists[0].items : []).filter(Boolean);
+  const find = h => items.find(it => key(it.title) === h);
+  const before = (it, other) => { if (!it || !other) return; const has = Array.isArray(it.before) ? it.before.slice() : (S(it.before) ? [S(it.before)] : []);
+    if (has.some(x => lc(x) === lc(other.title))) return; it.before = has.concat([S(other.title)]); said.push(S(it.title) + ' before ' + S(other.title)); };
+  before(find(K.shower), find(K.minox));
+  before(find(K.floss), find(K.brush));
+  const gone = items.filter(it => K.gone.indexOf(key(it.title)) >= 0);
+  if (gone.length) { items = items.filter(it => gone.indexOf(it) < 0); said.push('deleted ' + gone.map(it => S(it.title)).join(', ')); }
+  const bare = it => { const o = JSON.parse(JSON.stringify(it)); ['title', 'done', 'doneOn', 'pick', 'picks', 'options', 'chose', 'choseOn', 'rotate', 'of'].forEach(f => delete o[f]); return o; };
+  const fg = opts('food');
+  items.forEach(it => { if (it.rotate) return; const g = fg.find(o => key(o) === key(it.title)); if (!g) return; it.rotate = 'food'; it.of = g; said.push(S(it.title) + ' shows a food'); });
+  fg.forEach(g => { if (items.some(it => it.rotate === 'food' && lc(it.of) === lc(g))) return;
+    let at = -1; items.forEach((it, n) => { if (it.rotate === 'food') at = n; });
+    if (at < 0) return;
+    items.splice(at + 1, 0, Object.assign({ title: g }, bare(items[at]), { rotate: 'food', of: g })); said.push(g + ' line added'); });
+  const ex = items.findIndex(it => key(it.title) === K.exercise && !it.rotate), eg = opts('exercise');
+  if (ex >= 0 && eg.length) { const old = items[ex], m = Number(old.minutes) > 0 ? Math.max(1, Math.round(Number(old.minutes) / eg.length)) : null;
+    items.splice(ex, 1, ...eg.map(g => Object.assign({ title: g.charAt(0).toUpperCase() + g.slice(1) }, bare(old), m == null ? {} : { minutes: m }, { rotate: 'exercise', of: g })));
+    said.push(S(old.title) + ' as ' + eg.length + ' lines (' + eg.join(', ') + ')'); }
+  const sp = find(K.shopping);
+  if (sp && sp.buys !== 'food') { sp.buys = 'food'; said.push(S(sp.title) + ' marks food bought'); }
+  got.lists[0].items = items;
+  /* THE SEED ROWS, planned before anything is written. */
+  const tabs = {}, adds = [], fills = [];
+  seed.forEach(r => { const list = lc(r.list), L = LIST_KINDS[list]; if (!L || !L.store || !L.store.tab) return;
+    const tb = tabs[list] || (tabs[list] = read(L.store.tab)), fields = (L.fields || []).map(f => f.f).filter(f => f !== 'name' && r[f] != null && r[f] !== '');
+    const val = f => { const o = (((L.fields || []).find(x => x.f === f) || {}).options || []).find(x => lc(x) === lc(r[f])); return o != null ? o : r[f]; };
+    const row = tb.rows.find(x => lc(x.name) === lc(r.name)) || adds.find(a => a.list === list && lc(a.obj.name) === lc(r.name));
+    if (!row) { const id = ITEM_STORE_KINDS.kinds[list].sheet.id, obj = { name: r.name }; obj[id] = list + '-' + key(r.name); fields.forEach(f => { obj[f] = val(f); }); adds.push({ list, obj }); return; }
+    if (row.obj) return;
+    fields.forEach(f => { if (S(row[f]) === '') fills.push({ list, row, f, v: val(f) }); }); });
+  if (adds.length) said.push(adds.length + ' row(s) added (' + Object.keys(tabs).filter(l => adds.some(a => a.list === l)).join(', ') + ')');
+  if (fills.length) said.push(fills.length + ' blank field(s) filled');
+  const cell = todoTidy_(JSON.stringify(got));
+  if (!said.length || (cell === was && !adds.length && !fills.length)) return 'nothing to do';
+  const say = said.join('; ');
+  const bk = ss.getSheetByName(DK_FOOD_BACKUP) || ss.insertSheet(DK_FOOD_BACKUP);
+  bk.appendRow([new Date(), was, JSON.stringify(Object.fromEntries(Object.keys(tabs).map(l => [l, tabs[l].rows]))), say]);
+  if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
+  if (cell.length > DOCKET_CELL_MAX) throw new Error('the docket would be ' + cell.length + ' characters, over ' + DOCKET_CELL_MAX + ' - nothing was saved');
+  adds.forEach(a => addRow(tabs[a.list], a.obj));
+  fills.forEach(x => setCell(tabs[x.list], x.row, x.f, x.v));
+  if (cell !== was && !setCell(t, me, 'todo', cell)) throw new Error('the people tab has no todo column - nothing was saved');
+  clearCache();
+  const back = read(TAB.people).rows.find(r => isOwner_(r));
+  if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
+  return say + ' (the old cell and rows in ' + DK_FOOD_BACKUP + ')';
+}
+
 /* ASSIGNMENTS INTO THE DOCKET (owner, 27 Nov: the one time list; "migrate the 6 existing assignments, don't drop them"): every person's `assignments` cell
    becomes to-dos at the end of their own one list ("Docket", made when missing): its title, its due day as `date`, its time as `until`, minutes from its
    words (ASG_WORDS_AN_HOUR), its course, weight, mark and noAI; a submitted or marked one ticked for good (done, no day, so it never leaves). A title
@@ -686,6 +759,11 @@ const MIGRATIONS = [
     retry: true,
     what: "the owner's Shopping item set to go before every meal, Exercise before Shower, every cycle item before one-offs (each added only if absent), Laundry runs 50 (backup tab first)",
     run: () => docketBefore2_28NovRun_() },
+  /* FOOD AND EXERCISE (owner, 28 Nov): the docket data changes, rotating food and exercise lines, the seed rows from docket_seed_28nov (backup tab first; a re-run a no-op). */
+  { id: 'docket-food-28nov',
+    retry: true,
+    what: "the owner's Shower before Minox, Floss before Brush teeth, Short walk and Wash up deleted, the food lines rotating (a Fats line added), Exercise as push, pull, legs and core lines, Shopping marking food bought, the food and exercise rows from docket_seed_28nov (backup tab first)",
+    run: () => docketFood28NovRun_() },
   /* BOOKING IS ADDING TO THE ONE LIST (owner, 27 Nov): every live booking is a lesson in its learners' cells (backup tab first; a re-run a no-op). */
   { id: 'bookings-lessons-27nov',
     retry: true,

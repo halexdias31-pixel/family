@@ -16,13 +16,13 @@ const constOf = (src, name, file) => { const m = new RegExp('\\nconst ' + name +
 const lineOf = (src, name, file) => { const m = new RegExp('\\nconst ' + name + ' = .*;\\n').exec(src);
   if (!m) throw new Error('docket-address: no const ' + name + ' in ' + file); return m[0]; };
 const text_ = SD.textOf();
-const ORDER = ['dkMin_', 'dkIso_', 'dkEv_', 'dkRep_', 'DK_CYCLE', 'dkOn_', 'dkTrackOf_', 'dkMarks_', 'dkIsDone_'], FNS = ['clashDays_', 'clashMin_', 'dkOccur_', 'dkSlot_', 'dkSort_', 'dkLeaves_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_', 'dkSay_', 'dkMatch_', 'dkTick_'];
+const ORDER = ['dkMin_', 'dkIso_', 'dkEv_', 'dkRep_', 'DK_CYCLE', 'dkOn_', 'dkTrackOf_', 'dkMarks_', 'dkIsDone_', 'DK_POOLS'], FNS = ['clashDays_', 'clashMin_', 'dkOccur_', 'dkSlot_', 'dkSort_', 'dkLeaves_', 'dkRot_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_', 'dkSay_', 'dkMatch_', 'dkTick_'];
 /* THE BACKEND, AS SERVED: one owner, one todo cell, one token; a save writes the cell. */
 function backend(state, mut) {
   const gen = text('backend/cards-gen.gs'), be = (mut || (x => x))(text('backend/post-account.gs')), G = 'backend/post-account.gs';
   const src = constOf(gen, 'LIST_KINDS', 'backend/cards-gen.gs') + lineOf(gen, 'CLASH_DAYS', 'backend/cards-gen.gs') + ORDER.map(n => lineOf(gen, n, 'backend/cards-gen.gs')).join('') + FNS.map(n => fnOf(gen, n, 'backend/cards-gen.gs')).join('')
     + constOf(be, 'DOCKET_TOKEN_KEY', G) + constOf(be, 'DOCKET_CELL_MAX', G)
-    + ['listTidy_', 'listItemTidy_', 'todoOneList_', 'todoTidy_', 'docketAnswer_', 'docketSame_', 'docketAddress_'].map(n => fnOf(be, n, G)).join('') + lineOf(be, 'docketLeaves_', G)
+    + ['listTidy_', 'listItemTidy_', 'todoOneList_', 'todoTidy_', 'docketAnswer_', 'docketSame_', 'docketAddress_', 'docketPools_'].map(n => fnOf(be, n, G)).join('') + lineOf(be, 'docketLeaves_', G) + lineOf(be, 'docketPoolsSet_', G)
     + 'return { docketAddress_, docketAnswer_ };';
   const out = s => ({ s, setMimeType() { return this; }, getContent() { return this.s; } });
   const env = {

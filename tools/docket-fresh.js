@@ -14,7 +14,7 @@ const NEW = JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'm
 function backend(be) {
   return new Function('cell', 'const S = v => (v == null ? "" : String(v)).trim(), row = { person_id: "p1", todo: cell }, sets = [];'
     + 'const findPerson = (n, id) => (id === "p1" ? row : null), read = () => ({ headers: ["person_id", "todo"] }), setCell = (t, r, f, v) => { sets.push(f); r[f] = v; return true; };'
-    + 'const TAB = { people: "people" }, jsonOut = o => o, refuse_ = (k, c) => ({ error: k, code: c }), todoTidy_ = s => s, isOwner_ = () => true, docketTidy_ = l => l, DOCKET_CELL_MAX = 1e6;'
+    + 'const TAB = { people: "people" }, jsonOut = o => o, refuse_ = (k, c) => ({ error: k, code: c }), todoTidy_ = s => s, docketPools_ = () => ({}), isOwner_ = () => true, docketTidy_ = l => l, DOCKET_CELL_MAX = 1e6;'
     + fnOf(be, 'todoBase_', 'post-account.gs') + fnOf(be, 'postSaveTodo_', 'post-account.gs') + fnOf(be, 'postDocketImport_', 'post-account.gs')
     + 'return { row, sets, todoBase_, save: postSaveTodo_, imp: postDocketImport_ };');
 }
@@ -24,7 +24,7 @@ function client(js, server) {
     + 'const $ = id => (id === "dk-box" ? box : null), saveUser_ = () => {}, text_ = k => k, dkDay_ = () => "2026-11-25";'
     + 'const api = b => { sent.push(b); return Promise.resolve(b.action === "docketImport" ? server.imp(b) : server.save(b)); };'
     + 'const dkCard_ = () => dkLoad_().map(i => i.title).join("|"), may_ = () => true, cardBlocks_ = b => JSON.stringify(b);'
-    + pick(/\nconst DK = .*\n/) + pick(/\nconst dkMin_ = .*\n/) + pick(/\nconst dkIso_ = .*\n/) + pick(/\nconst dkEv_ = .*\n/) + pick(/\nconst dkRep_ = .*\n/) + pick(/\nconst dkGone_ = .*\n/) + pick(/\nconst dkTidy_ = .*\n/)
+    + pick(/\nconst DK = .*\n/) + pick(/\nconst DK_POOLS = .*\n/) + pick(/\nconst dkMin_ = .*\n/) + pick(/\nconst dkIso_ = .*\n/) + pick(/\nconst dkEv_ = .*\n/) + pick(/\nconst dkRep_ = .*\n/) + pick(/\nconst dkGone_ = .*\n/) + pick(/\nconst dkTidy_ = .*\n/)
     + ['dkOccur_', 'dkSlot_', 'dkLoad_', 'dkItems_', 'todoBase_', 'dkTake_', 'dkFetch_', 'dkSave_', 'dkPaint_'].map(n => fnOf(js, n, 'js/map.js')).join('')
     + 'return { DK, USER, sent, box, dkLoad_, dkSave_, dkPaint_, dkItems_ };')(server);
 }
@@ -73,7 +73,7 @@ async function run() {
     ['page saves before reading', be, js.replace('if (!DK.fresh) { DK.items = null; dkFetch_(); return; }', '')],
     ['page sends no base', be, js.replace('todo, base: DK.base }', 'todo }')],
     ['Find draws the cached cell', be, js.replace("|| !may_('owner') || !DK.fresh) return [];", "|| !may_('owner')) return [];")],
-    ['refusal not reloaded', be, js.replace('if (d && d.stale) { dkTake_(d.todo, d.base);', 'if (d && d.stale) {')]];
+    ['refusal not reloaded', be, js.replace('if (d && d.stale) { dkTake_(d.todo, d.base, d.pools);', 'if (d && d.stale) {')]];
   for (const [what, b, j] of muts) {
     if (b === be && j === js) { bad.push('mutation "' + what + '" no longer applies — update tools/docket-fresh.js'); continue; }
     let got = []; try { got = await check(b, j); } catch (e) { got = [String(e)]; }
