@@ -35,6 +35,8 @@ A concept has: an id, a name, its facts (fact ids, as the 20 Nov queue item says
 
 Later counters can follow the same rule, e.g. "needs that form a loop" (this must be 0 from day one).
 
+**Down to first principles (owner, 28 Nov).** The web is meant to be complete, for every subject, from the most fundamental premises upward; government and board views are windows that show only their part. For maths the deepest layer is the foundational premises (counting, "every number has a next one" — the successor idea — and basic logic), with early concepts (counting objects, more/less, shape, measure) above them. English will follow the same pattern (sounds of speech, letters, the sound–letter link, words carrying meaning). Nothing is a hand-picked root: a root is simply a concept that needs nothing. So a concept no view shows (below KS1, or beyond A-level) is allowed and never an error: `tools/one-web.js` counts it ("in no country view") but does not fail on it. The premises layer is not in the documents or the idea groups, so it is not drafted mechanically; its content is the owner's next step.
+
 ## 2. Levels: UNESCO ISCED 2011
 
 There is one international scale. Every view says its levels in ISCED terms.
