@@ -510,6 +510,8 @@ function bookSpec() {
     hoursPerWeek: perWeek,
     /* The runs themselves, so the chain can work out the real session dates across every day. */
     runs: runs.map(r => ({ dayName: r.dayName, day: r.day, hours: r.hours })),
+    /* EVERY TICKED HOUR'S CODE, so No preference is priced by a tutor free at them (`openTutors_`). */
+    slotCodes: (Array.isArray(BOOKING.slots) ? BOOKING.slots : []).slice(),
     /* ---------- THE SPAN, AND THE WINDOWS INSIDE IT § */
     /* THE REST NAMES ITS TERM on the record, so a booking saved mid-term still says which once the term is over. */
     interval: ivs.map(x => x.rest ? text_('rest-of') + x.rest : (x.label || x.term)).join(', '),

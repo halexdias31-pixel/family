@@ -649,12 +649,14 @@ function waitlistWhen(jobId) {
    The site's `priceFrom` (js/core-price.js, copied whole as `priceCore_` by tools/cards-gen.js) over the sheet's own rows,
    in the shape the site's payload gives them (`tutorOut_`, `getFamilyVenues_`, `getPayloadSite_`), so an honest phone and this agree to the penny. */
 function priceData_() {
-  const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows;
+  const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows, venueRows = read(TAB.venues).rows;
   return {
     tutors: read(TAB.people).rows.filter(r => personDisplayName(r) && (hasRole(r, 'tutor') || whoMay_(r, 'admin')))
       .map(r => ({ title: personDisplayName(r), personId: S(r.person_id), role: ROLE_LABEL[mainRole(r)] || 'Tutor',
                    rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager),
-                   subjectMult: S(r.subject_mult), levelMult: S(r.level_mult) })),
+                   subjectMult: S(r.subject_mult), levelMult: S(r.level_mult),
+                   /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */
+                   teaches: teachesOf_(r).all, avail: availGridOut(r.availability), venues: venuesFor_(r, venueRows) })),
     venues: read(TAB.venues).rows.filter(r => S(r.name)).map(r => ({
       title: S(r.name), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
       minCapacity: N(r.min_students) || 1, maxCapacity: N(r.max_students),
@@ -679,6 +681,7 @@ function serverPrice_(body, data) {
     day: S(body.day), time: S(body.time), hours: N(body.hours),
     hoursPerWeek: S(body.slots).split(',').filter(x => x.trim()).length,
     sessionDates: dates, tutor: /^(no preference|any)$/i.test(tutor) ? '' : tutor, discount: disc,
+    slotCodes: S(body.slots).split(',').map(x => x.trim()).filter(Boolean),
   });
   const SH = P.bookShares_(L), e = L.earn;
   if (!SH || !e) return null;
@@ -702,8 +705,8 @@ function waitlistPrice(venueName) {
   if (seats < 1) return null;
 
   const room = sp.terms ? sp.terms.rate : N(v.cost_per_hour);
-  /* THE ONE PRICE (owner, 21 Nov): the sum is `priceFrom`'s, asked for a waitlist seat; the open rate is config `open_tutor_rate`. */
-  return priceCore_(priceData_(), askProps_).priceFrom({ waitlist: true, room: room, seats: seats });
+  /* THE ONE PRICE (owner, 21 Nov): the sum is `priceFrom`'s, asked for a waitlist seat at the cheapest tutor happy there (28 Nov). */
+  return priceCore_(priceData_(), askProps_).priceFrom({ waitlist: true, room: room, seats: seats, loc: S(v.name) });
 }
 
 /* THE LIFE OF A WAITLIST THE NUMBERS ARE HERE AND NOWHERE ELSE. § */

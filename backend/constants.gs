@@ -570,7 +570,7 @@ const SCHEMA = {
 const FAV_LINKS_MAX = SHARED_SETTINGS.limits.favLinksMax, FAV_TITLE_MAX = SHARED_SETTINGS.limits.favTitleMax, FAV_URL_MAX = SHARED_SETTINGS.limits.favUrlMax;
 const CONFIG_DEFAULTS = [
   // M, w and open_rate are gone: a tutor now sets one charge-out rate and the minimum wage is fixed
-  // in the code. The open rate is ONE row, `open_tutor_rate` below (owner, 21 Nov), which
+  // in the code. No preference is the cheapest tutor who could take it (owner, 28 Nov), which
   // core-price.js reads for No preference bookings and waitlist seats alike.
   ['s', 0, 'each extra subject adds this FRACTION of the base rate. 0.15 = +15%'],
   ['b', 0, 'bulk discount taken off per session AFTER THE FIRST. 0.01 is about 9% off a 10-session term. 0 = off'],
@@ -595,7 +595,6 @@ const CONFIG_DEFAULTS = [
   /* PRINTING. The file is free and always will be; this is paper and toner, at cost. § */
   /* ---------- THE WAITLIST SESSION § */
   ['waitlist_seats', 4, 'how many seats a waitlist session has. The price divides by this'],
-  ['open_tutor_rate', 10, "the hourly rate for a tutor nobody chose (No preference bookings and waitlist seats alike)"],
   ['waitlist_extra_seat', 3, 'added to the HOURLY total for each seat after the first. 3 = £3'],
 
   /* THE TRAVEL FEE (owner, 28 Nov): £ per whole in-person lesson, added to the price and paid wholly to the tutor; an online lesson has none. */

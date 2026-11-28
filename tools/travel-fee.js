@@ -32,7 +32,7 @@ function check(price) {
 /* EACH BREAK, made in the served source (backend/cards-gen.gs priceCore_) and caught every run. */
 const MUTS = [
   ['charged per child', 'pence_(knobs.travelFee() * lessons)', 'pence_(knobs.travelFee() * lessons * (p.rows.n || 1))'],
-  ['charged online too', '(hoursTotal && !p.online)', '(hoursTotal)'],
+  ['charged online too', '(hoursTotal && !p.online && rate > 0)', '(hoursTotal && rate > 0)'],
   ['@family. takes a cut', '(tutor * scale + travel)', '(tutor * scale + travel * 0.8)'],
   ['a fixed £5, not the config row', "cvD('travel_fee', 5)", '5'],
 ];

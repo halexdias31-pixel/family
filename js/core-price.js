@@ -3,7 +3,7 @@
 /* Pure: it reads DATA, `num`, `norm`, `askProps_`, `spaceFor` and `computeSessionDates`, and the server hands it its own of each. */
 
 /* R is the hourly rate, and it is the tutor's own. § */
-/* THE OPEN RATE is config `open_tutor_rate` (owner, 21 Nov: one value, default 10 in CONFIG_DEFAULTS), read by `priceKnobs_().openRate`. */
+/* NO PREFERENCE IS THE CHEAPEST TUTOR WHO COULD TAKE IT (owner, 28 Nov; `openTutors_`): no site-wide open rate. */
 
 
 function activePromoFactor(ctx) {
@@ -205,10 +205,9 @@ function priceKnobs_() {
     const x = num((m[group] || {})[value]);
     return (isNaN(x) || x <= 0) ? 1 : x;
   };
-  const openRate = () => cvD('open_tutor_rate', 10);
   /* THE TRAVEL FEE (owner, 28 Nov): one config row, £ per whole in-person lesson (default 5). */
   const travelFee = () => cvD('travel_fee', 5);
-  return { cv, cvD, sur, openRate, travelFee };
+  return { cv, cvD, sur, travelFee };
 }
 
 /* The booking as asked for, every field defaulted, so an empty spec still prices. */
@@ -254,7 +253,7 @@ function priceRates_(spec, q, knobs) {
   /* WHAT THE CLIENT PAYS PER HOUR, before any multiplier. § */
   // Two ways to book, two rates:
   //   a named tutor  -> that tutor's own rate_per_hour
-  //   No preference  -> config `open_tutor_rate` (one value, the owner's to change; default 10)
+  //   No preference  -> the cheapest tutor who could take it (`openTutors_`, owner 28 Nov)
   // Whoever ends up taking an open job is paid from the price already agreed, so an open rate
   // below the dearest tutor's comes out of the margin every time they're the one who applies.
   /* `spec.tutorRow`: a row not yet saved — the Staff hub's pricing (405) asks this same sum of the figures being typed. */
@@ -262,7 +261,7 @@ function priceRates_(spec, q, knobs) {
   const tutorRate = Number(tutorRow && tutorRow.rate) || 0;
   // Named tutor: their own charge-out rate. No preference: the open rate, which is fixed because a
   // job nobody has claimed can't be priced on the rate of a tutor who hasn't taken it yet.
-  const chargeRate = tutorRate > 0 ? tutorRate : knobs.openRate();
+  const chargeRate = Math.max(0, tutorRate);
   const usingTutorRate = tutorRate > 0;
   const M = tutorRate || cv('M', 'minimum wage', 'min wage', 'μ', 'mu');   // tutor's £/hr
   const wMul = cvD('w', 1, 'wage multiplier', 'W', 'λ', 'lambda');  // wage multiplier (default 1)
@@ -339,7 +338,9 @@ function priceSeats_(tutorRow, n) {
 /* A WAITLIST SEAT (`spec.waitlist`): the room plus the open rate plus `waitlist_extra_seat` £ per seat after the first, an hour, shared by `spec.seats`, over `h` hours. */
 function priceWaitlist_(spec, knobs) {
   const seats = Math.max(1, parseInt(spec.seats) || 1);
-  const tutor = knobs.openRate();
+  /* THE CHEAPEST TUTOR AT THAT PLACE, by their own rate (owner, 28 Nov); none, no price. */
+  const tutor = Math.min(Infinity, ...openTutors_({ loc: spec.loc }).map(t => Number(t.rate)));
+  if (!isFinite(tutor)) return null;
   /* No teaching rate is an unpriced session, not a cheap one. */
   if (tutor <= 0) return null;
   const hourly = (num(spec.room) || 0) + tutor + knobs.cv('waitlist_extra_seat') * (seats - 1);
@@ -350,10 +351,30 @@ function priceWaitlist_(spec, knobs) {
            perSeatSession: Math.round(perSeatHour * hours * 100) / 100 };
 }
 
+/* WHO COULD TAKE A NO-PREFERENCE BOOKING (owner, 28 Nov): a tutor with their own rate who teaches every subject at that level
+   (`teaches`, "Maths (GCSE)"; an entry with no level fits any), is free at every ticked hour (`avail`, spec.slotCodes) and
+   is happy at the place (`venues`). A question not yet answered rules nobody out. */
+function openTutors_(spec) {
+  const lvl = norm(spec.level || ''), codes = spec.slotCodes || [];
+  const subjOf = x => norm(String(x).replace(/\s*\([^)]*\)/, '')), lvlOf = x => norm((String(x).match(/\(([^)]+)\)/) || [, ''])[1]);
+  return ((typeof DATA !== 'undefined' && DATA && DATA.tutors) || []).filter(t => Number(t.rate) > 0
+    && (spec.subjects || []).every(s => (t.teaches || []).some(x => subjOf(x) === norm(s) && (!lvl || !lvlOf(x) || lvlOf(x) === lvl)))
+    && codes.every(c => { const v = (t.avail || {})[c] !== undefined ? t.avail[c] : (t.avail || {})[norm(c)]; return v === true || v === 'TRUE'; })
+    && (!spec.loc || (t.venues || []).some(v => norm(v) === norm(spec.loc))));
+}
+
 function priceFrom(spec) {
   spec = spec || {};
   const knobs = priceKnobs_();
   if (spec.waitlist) return priceWaitlist_(spec, knobs);
+  /* NO PREFERENCE: priced as the cheapest tutor who could take it, their own rate and multipliers; nobody fits, no price. */
+  if (!spec.tutor && !spec.tutorRow && !spec.openPicked) {
+    const each = openTutors_(spec).map(t => Object.assign(priceFrom(Object.assign({}, spec, { tutorRow: t, tutor: t.title, openPicked: true })), { openTutor: t.title }));
+    const best = each.reduce((lo, x) => (!lo || x.chargePerHour < lo.chargePerHour ? x : lo), null)
+      || Object.assign(priceFrom(Object.assign({}, spec, { openPicked: true })), { openTutor: '' });
+    best.tutor = ''; best.summary.requestedTutor = '';
+    return best;
+  }
   const q = priceSpec_(spec);
   const { subjects, n, weeks, interval, endDate, startDate, lastSun, loc, day, time, level, tutor, splitOthers, i, hosting } = q;
   const { venueRate, V, tutorRow, chargeRate, usingTutorRate, M, wMul, L, D, T, k, avgSubject, s, b, a, h } = priceRates_(spec, q, knobs);
@@ -464,7 +485,7 @@ function priceMoney_(spec, knobs, p) {
   const venueTotal  = V * hoursTotal;                                   // venue gets
   /* TRAVEL: per whole lesson (not per child), £0 when the lesson is online (the Online venue row); only once there is a priced total. */
   const lessons = sessionDates.length || slots || 0;
-  const travel = (hoursTotal && !p.online) ? pence_(knobs.travelFee() * lessons) : 0;
+  const travel = (hoursTotal && !p.online && rate > 0) ? pence_(knobs.travelFee() * lessons) : 0;
   const cost        = tutorPay + venueTotal;                            // what the job costs us
 
   /* THE TUTOR'S REAL £/HOUR, shown (never clamped) so a discount under minimum wage is seen. */
