@@ -23,11 +23,9 @@ const want = {
     [/const TIER_OFF_WIDGETS = \[[^\]]*\];/, `const TIER_OFF_WIDGETS = [${q(of('widgets', 'off'))}];`],
     [/const TIER_CORE_KINDS = \[[^\]]*\];/, `const TIER_CORE_KINDS = [${q(of('kinds', 'core'))}];`],
   ],
-  /* WHERE EACH OFF WIDGET'S COMING SOON CARD WAITS (`soonUnder`): a front answer, greyed while all it holds is Coming soon. */
   'js/find-finder.js': [
     /* THE OFF WIDGETS' NAMES, copied from map.js's WIDGETS (the one place a widget is named): map.js is a LATER file, so Find needs them before it loads. */
     [/const SOON_WIDGET_NAMES = \{[^}]*\};/, `const SOON_WIDGET_NAMES = { ${Object.keys(T.widgets || {}).map(id => [id, widgetName(id)]).filter(p => p[1]).map(([id, n]) => id + ': ' + JSON.stringify(n).replace(/^"|"$/g, "'")).join(', ')} };`],
-    [/const SOON_WIDGET_UNDER = \{[^}]*\};/, `const SOON_WIDGET_UNDER = { ${Object.keys(T.soonUnder || {}).filter(k => k !== 'notes').map(k => k + ": '" + T.soonUnder[k] + "'").join(', ')} };`],
   ],
   'index.html': [
     [/window\.LATER = \[[^\]]*\];/, `window.LATER = [${q(later)}];`],

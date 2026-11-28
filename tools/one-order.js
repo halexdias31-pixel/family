@@ -59,7 +59,11 @@ function probe(arg) {
     const top = [{ field: 'kindLabel', value: door }];
     const all = at(top), out = { door, total: all.length, walks: [], wrong: [], nest: [], general: [], made: [], idle: [], reached: 0, unreached: [], anys: 0, nodes: 0, leaves: 0 };
     /* RULE 3, RECOUNTED HERE: over the door's cards, each tag's cards with an answer and the cards a tap leaves on average (no answer: one heap). */
+    /* Counted live, so its nesting (ORDER_MEMO_.why) is known; the built order a phone reads (finder-tags.js `#order`) must be the same. */
+    const built = facetOrder_(door).map(F => F.field), wasLive = window.ORDER_LIVE; window.ORDER_LIVE = true; ORDER_MEMO_.from = null;
     const order = facetOrder_(door), why = ORDER_MEMO_.why[door] || new Map(), N = all.length || 1, sc = {};
+    window.ORDER_LIVE = wasLive; ORDER_MEMO_.from = null;
+    if (built.join() !== order.map(F => F.field).join()) out.general.push(door + ': the built order (js/finder-tags.js) is not the live one; run node tools/finder-tags.js');
     order.forEach(F => { const n = new Map(); let on = 0;
       for (const x of all) { const l = facetOwn_(F, x).map(spellKey_); if (!l.length) continue; on++; l.forEach(v => n.set(v, (n.get(v) || 0) + 1 / l.length)); }
       let left = (N - on) * (N - on); for (const c of n.values()) left += c * c;

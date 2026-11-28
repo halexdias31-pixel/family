@@ -49,7 +49,8 @@ async function onePaper(P) {
       const vis = await pg.evaluate(() => [...document.querySelectorAll('button,a,[role=button]')].filter(e => e.offsetParent).map(e => e.textContent.trim()));
       const chips = vis.indexOf(ANY) >= 0;
       const next = left.find(t => vis.indexOf(t) >= 0 && (chips || t === left[0]));
-      const t = next && chips ? next : chips ? ANY : null;
+      /* The first screen is the two doors alone (no Doesn't matter there, owner 28 Nov): its door is tapped without one. */
+      const t = next || (chips ? ANY : null);
       if (!t) break;
       if (next) left.splice(left.indexOf(next), 1);
       seen.push(t);
@@ -78,10 +79,12 @@ async function onePaper(P) {
 
 async function run() {
   const bad = [];
-  const out = await SB.pool(PAPERS, 3, P => SB.retry(() => onePaper(P), r => !r.left.length, 1));
+  const out = await SB.pool(PAPERS, 3, P => SB.retry(() => onePaper(P), r => !r.left.length || (r.found && r.own.every(id => id === r.P.set)), 1));
   out.forEach(r => {
     const P = r.P;
-    if (r.left.length) return bad.push(P.name + ': the funnel never offered ' + r.left.join(', ') + ' (tapped ' + r.seen.join(' › ') + ')');
+    /* A chip never offered is fine once the list is already that paper alone: a question that changes nothing is not asked (rule 4, owner 28 Nov). */
+    const narrowed = r.found && r.own.every(id => id === P.set);
+    if (r.left.length && !narrowed) return bad.push(P.name + ': the funnel never offered ' + r.left.join(', ') + ' (tapped ' + r.seen.join(' › ') + ')');
     const other = r.own.filter(id => id !== P.set);
     if (!r.found) return bad.push(P.name + ': nothing found under ' + r.seen.join(' › '));
     if (other.length) bad.push(P.name + ': ' + other.length + ' result(s) from another paper (' + other.slice(0, 3).join(', ') + ')');
