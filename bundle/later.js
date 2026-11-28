@@ -8495,6 +8495,7 @@ go(FINDER.id);
 inFinder_(FINDER, () => paintStuff());
 } catch (e) { oops_(e, 'doors:settings'); }
 }
+on('me-open', () => findSettings_(''));
 function oldBranch_(id) {
 const to = String(screenMoved_()[id] || '').split(':');
 if (to[0] !== 'find') return false;
@@ -10232,7 +10233,8 @@ const grid = numberedRun_(values);
 const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true, act: 'facet-pick',
 data: Object.assign({ tag: tagOf_(facet.field), field: facet.field, value: v.value }, v.also && v.also.length ? { also: JSON.stringify(v.also) } : {}),
 label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
-return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: opts.concat([skip]) }], then: then || [] };
+const doors = facet.field === 'kindLabel' && !((STUFF && STUFF.filters) || []).length;
+return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: doors ? opts : opts.concat([skip]) }], then: then || [] };
 }
 setTimeout(() => { try { if (awaiting_() && SCREENS[FINDER.id]) paint(FINDER.id); } catch (e) { oops_(e, 'find:early'); } }, 0);
 const findMenuSpec_ = (F, then) => ({ kind: 'menu', shape: 'Card', look: 'find-menu', name: 'Find', tags: filterChipTags_(), tagLook: 'chips', tagsKeep: true, tagsId: F.id + '-chips',

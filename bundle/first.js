@@ -3574,6 +3574,19 @@ if (el && (PAGE[id] || 0) === n) el.scrollIntoView({ block: 'start' });
 function topbarPaint_() {
 const mark = document.querySelector('#topbar > .logo'), name = brand('name', '@family.');
 if (mark && mark.textContent !== name) mark.textContent = name;
+topbarMe_();
+}
+function topbarMe_() {
+const bar = document.getElementById('topbar'); if (!bar) return;
+let b = bar.querySelector(':scope > .top-me');
+const u = typeof USER !== 'undefined' && USER ? USER : null;
+if (!u) { if (b) b.remove(); return; }
+const key = String(u.personId || u.handle || '') + '|' + String(u.image || u.pic || '');
+if (b && b.dataset.who === key) return;
+if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'top-me'; b.setAttribute('data-do', 'me-open'); b.setAttribute('aria-label', 'Your profile and settings'); bar.appendChild(b); }
+b.dataset.who = key;
+try { b.innerHTML = personFace_({ pic: u.image || u.pic || '', avatar: u.avatar, handle: u.handle, name: u.title || u.name || u.handle, personId: u.personId }, { size: 32 }); }
+catch (e) { b.textContent = String(u.handle || u.name || '?').slice(0, 1).toUpperCase(); }
 }
 let PLACE_WANT = null;
 let PLACED_ONCE = false;

@@ -588,7 +588,9 @@ function facetAnswersSpec_(facet, values, then) {
   const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true, act: 'facet-pick',
     data: Object.assign({ tag: tagOf_(facet.field), field: facet.field, value: v.value }, v.also && v.also.length ? { also: JSON.stringify(v.also) } : {}),
     label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
-  return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: opts.concat([skip]) }], then: then || [] };
+  /* AT THE DOORS IT IS NO FILTER (owner, 28 Nov): the first screen is exactly the two choices; deeper it stays, a real filter. */
+  const doors = facet.field === 'kindLabel' && !((STUFF && STUFF.filters) || []).length;
+  return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: doors ? opts : opts.concat([skip]) }], then: then || [] };
 }
 
 /* `stuff-jump` went with the group list. § */

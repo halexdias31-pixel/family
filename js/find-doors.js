@@ -244,6 +244,8 @@ function findSettings_(type) {
     inFinder_(FINDER, () => paintStuff());
   } catch (e) { oops_(e, 'doors:settings'); }
 }
+/* YOUR OWN FACE IN THE TOP BAR (topbarMe_, shell-pages.js) opens your profile: Settings. */
+on('me-open', () => findSettings_(''));
 /* AN OLD SCREEN'S NAME (a link, a button, a tab remembered on the phone; screens-moved.json): Settings for its account type, or its door. */
 function oldBranch_(id) {
   const to = String(screenMoved_()[id] || '').split(':');

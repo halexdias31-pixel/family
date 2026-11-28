@@ -24,6 +24,9 @@ const BREAKS = [
   { name: 'none' },
   { name: 'Settings a front door again', js: () => { FRONT_ORDER.push('Settings'); } },
   { name: 'a door missing from the front', js: () => { FRONT_ORDER.shift(); } },
+  { name: '"Doesn\'t matter" at the doors', js: () => { const real = facetAnswersSpec_; facetAnswersSpec_ = (f, v, t) => { const r = real(f, v, t); if (f.field === 'kindLabel') r.rows[0].options.push({ text: text_('doesnt-matter'), act: 'facet-skip', data: { field: f.field }, look: 'is-skip' }); return r; }; } },
+  { name: 'no face in the top bar', js: () => { topbarMe_ = () => {}; document.querySelectorAll('#topbar .top-me').forEach(e => e.remove()); } },
+  { name: 'the face opens something else', js: () => { findSettings_ = () => {}; } },
   { name: 'a hand-made tag at the top', js: () => { const real = nextFacet; nextFacet = items => (STUFF.filters || []).length ? real(items) : facetBy('forLabel'); } },
   { name: 'a label off the phrasebook', js: () => { ITEM_KINDS.facets.find(f => f.field === 'subject').label = ''; } },
   { name: 'a bare * chip', js: () => { chipText_ = () => '*'; } },
@@ -61,7 +64,7 @@ async function look(as, brk) {
     /* SIGNED OUT, THE WELCOME SCREEN: its sign-in chips ("@name * * * *", by design) are named or PIN dots; Find's doors are asked once signed in. */
     if (as === 'none') return bad;
     if (open.q && open.q !== OPENING) bad.push(as + ': Find opens on ' + open.q + ', not ' + OPENING);
-    const front = open.ask.filter(t => t !== ANY);
+    const front = open.ask;
     const doorsOn = front.filter(t => FRONT.indexOf(t) !== -1);
     if (front.join(',') !== FRONT.join(',')) bad.push(as + ': the first screen shows ' + (front.join(', ') || 'nothing') + ', not exactly the two doors ' + FRONT.join(' and '));
     /* EACH OPENING ANSWER: the next question never says an opening answer again (Practice › Questions). */
@@ -74,8 +77,17 @@ async function look(as, brk) {
       const again = c.ask.filter(t => live.doors.indexOf(t) !== -1);
       if (again.length) bad.push(as + ': under ' + d + ' the next question offers ' + again.join(', ') + ' — an opening answer asked twice');
     }
+    /* YOUR OWN FACE IN THE TOP BAR, on every screen (owner, 28 Nov): there, and a tap opens Settings, your profile. */
+    const me = await pg.evaluate(() => { const b = [...document.querySelectorAll('#topbar [data-do="me-open"]')].filter(e => e.offsetParent); return b.length; });
+    if (me !== 1) bad.push(as + ': ' + me + ' profile buttons in the top bar, not one');
+    else {
+      /* PRESSED IN THE PAGE: the test server's fixture-backend banner lies over the top bar here, never on the live site. */
+      await pg.evaluate(() => document.querySelector('#topbar [data-do="me-open"]').click()); await pg.waitForTimeout(1500);
+      const open2 = await pg.evaluate(() => ((FINDERS.stuff.filters || STUFF.filters || [])).some(f => f.field === 'kindLabel' && f.value === 'Settings') && document.querySelectorAll('#screen .kc-setting, [id$="-groups"] button').length > 0);
+      if (!open2) bad.push(as + ': the top bar\'s face does not open Settings');
+    }
     /* "Doesn't matter" ANSWERED: its chip says the question by name. */
-    await pg.evaluate(() => inFinder_(FINDERS.stuff, () => { STUFF.filters = []; paintStuff(); })).catch(() => {}); await pg.waitForTimeout(600); await SB.tap(pg, ANY);
+    await pg.evaluate(() => inFinder_(FINDERS.stuff, () => { STUFF.filters = []; paintStuff(); })).catch(() => {}); await pg.waitForTimeout(600); await SB.tap(pg, 'Find'); await SB.tap(pg, ANY);
     await pg.waitForTimeout(800);
     named(await chips(), 'after ' + ANY);
   } finally { await pg.close(); }
