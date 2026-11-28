@@ -97,7 +97,7 @@ function tdEaster_(yy) {
   return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
 }
 /* ---------- TERM DATES (491): THE YEAR AS INTERVALS — terms, half-terms and holidays, each with its real first and last day ---------- */
-/* THE ONE SCHOOL-YEAR RULE: the backend's `schoolYear` (booking.gs) reads this, copied by tools/cards-gen.js: a term runs Monday to Friday, a holiday Saturday to Sunday; `check-terms` holds the two together. */
+/* THE ONE SCHOOL-YEAR RULE (the Docket's term dates; copied to the backend by tools/cards-gen.js): a term runs Monday to Friday, a holiday Saturday to Sunday; `check-terms` holds the two together. */
 function tdYear_(y) {
   const D = (yy, m, d) => new Date(yy, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const nth = (yy, mo, wd, n) => {
@@ -132,25 +132,6 @@ function tdYear0_(y) {
   if (d.getDate() > 5) { d = new Date(y, 8, 1); while (d.getDay() === 0 || d.getDay() > 4) d.setDate(d.getDate() + 1); }
   return d;
 }
-/* A SCHOOL HOLIDAY OR HALF TERM (owner, 28 Nov: lessons run start to end, weekly, skipping holidays): the one school-year rule, `tdYear_`. */
-function tdHoliday_(d) {
-  const x = new Date(d); x.setHours(0, 0, 0, 0);
-  const y = x >= tdYear0_(x.getFullYear()) ? x.getFullYear() : x.getFullYear() - 1;
-  return tdYear_(y).some(i => i.kind !== 'term' && x >= i.from && x <= i.to);
-}
-
-/* ---------- THE DAYS NOBODY IS TAUGHT, AS A LOOKUP § */
-let CLOSED_ = { of: null, at: {} };
-function closedOn_(d) {
-  const list = (typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.closures)) ? DATA.closures : [];
-  if (CLOSED_.of !== list) {
-    const at = {};
-    list.forEach(c => { const x = parseDMY(c && c.date); if (x) at[x.getTime()] = c; });
-    CLOSED_ = { of: list, at };
-  }
-  const k = new Date(d); k.setHours(0, 0, 0, 0);
-  return CLOSED_.at[k.getTime()] || null;
-}
 
 /* ---------- AND THE WEEKS THEY FALL IN STILL COUNT AS WEEKS § */
 function computeSessionDates(dayName, endDateStr, startDateStr) {
@@ -164,7 +145,8 @@ function computeSessionDates(dayName, endDateStr, startDateStr) {
   while (d.getDay() !== target) d.setDate(d.getDate()+1);
   const out = [];
   while (d <= end && out.length < 60) {
-    if (!closedOn_(d) && !tdHoliday_(d)) out.push(new Date(d));
+    /* EVERY WEEK FROM START TO END (owner, 28 Nov): no holiday is skipped, in any country; a single lesson can be moved. */
+    out.push(new Date(d));
     d.setDate(d.getDate()+7);
   }
   return out;

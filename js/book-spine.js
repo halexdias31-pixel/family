@@ -346,7 +346,8 @@ function jobRows(j) {
   }
   /* ---------- WHEN IT RUNS, AND WHAT THE TERM WOULD COME TO § */
   if (norm(j.kind) === 'waitlist') {
-    const iv = intervals_().find(x => norm(x.label || x.term) === norm(j.term)) || null;
+    /* ITS WEEKS, from the "start – end" the list was opened with (owner, 28 Nov). */
+    const span = String(j.term || '').split(' – '), iv = { weeks: span.length === 2 ? bookSpanWeeks_(span[0], span[1]) : 0 };
     /* ---------- `For` MEANS THE CLIENT, AND HERE IT MEANT THE TERM § */
     /* `Running` AND `Weeks left` WERE TWO PUSHES HERE and went with the form's — see the note by the waiting-list branch above. § */
     /* AND ONLY WHERE THERE IS A PRICE. `doGet` withholds it from a tutor who is not also paying —

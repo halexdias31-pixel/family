@@ -378,7 +378,6 @@ const BOOK_FNS = {
     levels: () => (DATA.dropdowns || {}).levels,
     tutors: () => DATA.tutors,
     venues: () => bookableSpaces(),
-    intervals: () => intervals_(),
     /* THE WEEKS A BOOKING MAY START AND END: each Monday for a year from this week's, and each Sunday from the start's week. */
     startWeeks: () => bookWeeks_(1, new Date()),
     endWeeks: () => bookWeeks_(0, parseDMY(BOOKING.startDate) || new Date()),
@@ -412,8 +411,6 @@ const BOOK_FNS = {
   me: () => (USER && USER.name) || '',
   waitNoPreference: () => isWaiting_() ? text_('no-preference') : '',
   atHomeYes: () => takesAllSeats_(BOOKING.loc) ? 'Yes' : '',
-  waitFrom: () => { const t = isWaiting_() ? waitTerm_() : null; return t ? (t.startDate || '') : ''; },
-  waitUntil: () => { const t = isWaiting_() ? waitTerm_() : null; return t ? (t.lastSun || t.endDate || '') : ''; },
   dateSay: v => fmtDate_(parseDMY(v), 'day') + ' ' + v,
   homeSeats: () => homeSeats_() > 0,
   /* `set`: what answering a step does to the others (book-rows.js) */
@@ -473,18 +470,6 @@ function venueRate_() {
 BOOK_STEPS.forEach(st => { st.multi = !!formAsk_('booking', st.id).many; });
 const bookStep_ = id => BOOK_STEPS.find(s => s.id === id);
 
-/* ---------- ONE TERM PER NAME, AND THE NEAREST ONE § */
-function intervals_() {
-  const seen = {};
-  const list = (DATA.intervals || []).filter(x => {
-    const k = norm(x.label || x.term);
-    if (!k || seen[k]) return false;
-    seen[k] = 1;
-    return true;
-  });
-  return (rest => rest ? list.concat([rest]) : list)(restInterval_(list));
-}
-
 /** What the pricing chain wants, out of what has been answered so far. */
 /* A YEAR OF WEEKS FROM `from`'s: Mondays (`day` 1) to start on, Sundays (0) to end on, as dd/mm/yyyy. */
 function bookWeeks_(day, from) {
@@ -493,8 +478,8 @@ function bookWeeks_(day, from) {
   return Array.from({ length: 53 }, (_, k) => fmtDate_(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 * k)));
 }
 /* HOW MANY WEEKS THE SPAN COVERS, holidays included (the sessions count is the dates'). */
-function bookSpanWeeks_() {
-  const a = parseDMY(BOOKING.startDate), b = parseDMY(BOOKING.endDate);
+function bookSpanWeeks_(from, to) {
+  const a = parseDMY(from || BOOKING.startDate), b = parseDMY(to || BOOKING.endDate);
   return a && b && b >= a ? Math.round((b - a) / (7 * 864e5)) + 1 : 0;
 }
 function bookSpec() {

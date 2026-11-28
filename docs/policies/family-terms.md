@@ -11,10 +11,10 @@ We teach with reasonable care and skill; we cannot promise a particular grade or
 
 ## 2. Prices
 Prices are as shown on the site when you book, including any travel charge or shared-lesson split. The price on your booking is what
-you pay for that booking. We give at least 4 weeks' notice of price changes for future terms.
+you pay for that booking. We give at least 4 weeks' notice of price changes for future bookings.
 
 ## 3. Booking and payment
-- You book online, by the **term** (or single lessons where offered). The contract starts when we confirm the booking.
+- You book online: lessons run **every week from the start date to the end date** you choose. A single lesson can be moved. The contract starts when we confirm the booking.
 - You pay **by card at booking**, through Stripe. We never store your card details. Your receipt is on the site.
 - If a payment fails, we may hold the booking until it is paid.
 
@@ -27,7 +27,7 @@ See [cancellation and refunds](cancellation-refunds.md). If we must cancel, we o
 If your usual tutor is unavailable, we may offer another checked tutor.
 
 ## 6. Ending
-- You can cancel within 14 days of booking, and end a term booking later with notice, as the cancellation policy sets out.
+- You can cancel within 14 days of booking, and end a booking later with notice, as the cancellation policy sets out.
 - We may end the agreement if fees are unpaid, or if behaviour puts a tutor or child at risk, refunding any lessons not taught.
 
 ## 7. Our responsibility

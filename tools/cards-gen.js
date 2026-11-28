@@ -13,8 +13,8 @@ const TAKE = [
   ['js/library.js', ['libPaperEach_', 'libJoinPaper_']],
   /* QUESTION ALIASES (answer-ids): the map and the merge the site reads by, as the backend files answers. */
   ['js/qaliases.js', ['QALIAS', 'qAliasKey_', 'qAliasMine_']],
-  /* THE SCHOOL YEAR AND EASTER (491): booking.gs `schoolYear` and setup.gs `easterOf_` date by the site's rule. */
-  ['js/core.js', ['tdEaster_', 'tdJul_', 'tdYear0_', 'tdYear_', 'tdHoliday_']],
+  /* THE SCHOOL YEAR AND EASTER (491): setup.gs `easterOf_` and the Docket's term dates date by the site's rule. */
+  ['js/core.js', ['tdEaster_', 'tdJul_', 'tdYear0_', 'tdYear_']],
   /* A STORED VERDICT AS THE ONE MARKING ENGINE'S SHAPE (owner, 17 Nov): the Sunday email's `digestMark_` reads it as the site's `subSay_` does. */
   /* AND A PICK QUESTION'S OPTIONS READ AS THE MARKER READS THEM (owner, 22 Nov: one Question card): the email marks the option they typed by `choicePicks_`. */
   ['js/find-marking.js', ['STATUS_IDS', 'markResult_', 'statusOf_', 'statusWord_', 'verdictOf_', 'markNorm_', 'MARK_SUPS', 'MARK_SYNONYMS', 'CHOICE_LETTERS', 'choicePicks_']],
@@ -152,7 +152,7 @@ function letterParts() {
 }
 /* THE ONE PRICE (owner, 17 Nov): js/core-price.js whole, inside \`priceCore_(DATA, askProps_)\` with the core.js readers it leans on, */
 /* so createJob prices a booking over the sheet's own rows by the site's own lines (booking.gs \`serverPrice_\`); nothing leaks into the backend's globals. */
-const PRICE_READERS = ['norm', 'num', 'parseDMY', 'CLOSED_', 'closedOn_', 'computeSessionDates', 'bookableSpaces', 'spaceFor'];
+const PRICE_READERS = ['norm', 'num', 'parseDMY', 'computeSessionDates', 'bookableSpaces', 'spaceFor'];
 const PRICE_PHONE_ONLY = ['priced_', 'cardSeatParts_', 'cardGroupTotal_'];
 function priceParts() {
   const core = fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8');

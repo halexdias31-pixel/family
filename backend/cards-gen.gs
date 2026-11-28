@@ -146,11 +146,6 @@ function tdYear_(y) {
   out.push({ name: summerHols.name, kind: summerHols.kind, from: add(jul, 1), to: add(tdYear0_(y + 1), -1) });
   return out;
 }
-function tdHoliday_(d) {
-  const x = new Date(d); x.setHours(0, 0, 0, 0);
-  const y = x >= tdYear0_(x.getFullYear()) ? x.getFullYear() : x.getFullYear() - 1;
-  return tdYear_(y).some(i => i.kind !== 'term' && x >= i.from && x <= i.to);
-}
 /* from js/find-marking.js */
 const STATUS_IDS = ['untried', 'attempted', 'right', 'part', 'wrong'];
 function markResult_(marks, outOf, why, more) {
@@ -1320,17 +1315,6 @@ const fmtDmy_ = v => {
   const d = new Date(s);
   return isNaN(d) ? s : fmtDmy_(d);
 };
-let CLOSED_ = { of: null, at: {} };
-function closedOn_(d) {
-  const list = (typeof DATA !== 'undefined' && DATA && Array.isArray(DATA.closures)) ? DATA.closures : [];
-  if (CLOSED_.of !== list) {
-    const at = {};
-    list.forEach(c => { const x = parseDMY(c && c.date); if (x) at[x.getTime()] = c; });
-    CLOSED_ = { of: list, at };
-  }
-  const k = new Date(d); k.setHours(0, 0, 0, 0);
-  return CLOSED_.at[k.getTime()] || null;
-}
 function computeSessionDates(dayName, endDateStr, startDateStr) {
   const DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
   const target = DAYS.indexOf(String(dayName||'').toLowerCase().replace(/s$/,''));
@@ -1342,7 +1326,8 @@ function computeSessionDates(dayName, endDateStr, startDateStr) {
   while (d.getDay() !== target) d.setDate(d.getDate()+1);
   const out = [];
   while (d <= end && out.length < 60) {
-    if (!closedOn_(d) && !tdHoliday_(d)) out.push(new Date(d));
+    /* EVERY WEEK FROM START TO END (owner, 28 Nov): no holiday is skipped, in any country; a single lesson can be moved. */
+    out.push(new Date(d));
     d.setDate(d.getDate()+7);
   }
   return out;

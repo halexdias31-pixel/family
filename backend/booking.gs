@@ -4,65 +4,6 @@
 const BOOKING_VERSION = "2026-11-27-docket-plan";
 
 
-/* WHEN THE BUSINESS ACTUALLY OPERATES within an interval. § */
-function operatingWindow(startCell, endCell) {
-  const rawStart = sheetDate(startCell), rawEnd = sheetDate(endCell);
-  if (!rawEnd) return null;
-
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  /* THE LATER of the interval's start and today. § */
-  const useStart = rawStart && rawStart <= rawEnd && rawStart > today;
-  const from = useStart ? rawStart : today;
-  /* A start AFTER the end is a typo, and rescuing it silently is worse than it looks: § */
-  const dateFault = !!(rawStart && rawStart > rawEnd);
-
-  // getDay(): 0 = Sunday, 1 = Monday. Days forward to the next Monday — 0 if it's already Monday,
-  // which is what makes an interval beginning on a Monday begin that same day.
-  const first = new Date(from);
-  first.setDate(first.getDate() + ((8 - first.getDay()) % 7));
-
-  // And back to the last Sunday. 0 if the end already IS a Sunday.
-  let last = new Date(rawEnd);
-  last.setDate(last.getDate() - (last.getDay() % 7));
-
-  /* THE INTERVAL WE ARE IN IS OFFERED (owner, 29 Oct: "the current academic interval too, which is October half term"): § */
-  if (!useStart && rawEnd >= today) {
-    if (first > from) first.setDate(first.getDate() - 7);
-    if (last < first) last = new Date(rawEnd);
-  }
-
-  if (last < first) return null;              // no whole week fits
-  return { first, last, weeks: Math.round((last - first) / (7 * 864e5)) + 1, dateFault };
-}
-
-/* WHERE A TERM SITS RELATIVE TO TODAY — current, next, the one after, or past. § */
-function relativeName(startCell, endCell, allRows) {
-  const start = sheetDate(startCell), end = sheetDate(endCell);
-  if (!start || !end) return '';
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  if (end < today) return 'Past';
-  if (start <= today) return 'Current Academic Interval';
-
-  // How many terms begin between now and this one? None means next; one means the one after.
-  const ahead = (allRows || []).filter(r => {
-    const s = sheetDate(r.start_date), e = sheetDate(r.end_date);
-    return s && e && e >= today && s > today && s < start;
-  }).length;
-  return ahead === 0 ? 'Next Academic Interval'
-       : ahead === 1 ? 'Next Next Academic Interval'
-       : 'Later Academic Interval';
-}
-
-/* TERM, HOLIDAY, or HALF-TERM. § */
-function intervalKind(kindCell, nameCell) {
-  /* THE KINDS AND THE WORDS THAT NAME THEM: settings.json's `calendar.kinds` (SHARED_SETTINGS). */
-  const kinds = SHARED_SETTINGS.calendar.kinds, said = norm(kindCell);
-  const own = Object.keys(kinds).find(k => k === said || (kinds[k].also || []).indexOf(said) !== -1);
-  if (own) return own;
-  const n = norm(nameCell);
-  return Object.keys(kinds).find(k => kinds[k].words.some(w => new RegExp(w).test(n))) || 'term';
-}
-
 /* WRITE A RECEIPT, and never fail the thing it is recording. § */
 function writeReceipt_(o) {
   try {
@@ -563,51 +504,8 @@ function codeSaid_(c) {
 
 /* `tutorHoursRefusal_` WAS HERE (488): a tutor's week is a guide now, never a refusal — the tutor accepts or declines (`answerRequest`). */
 
-/* THE SCHOOL YEAR, WORKED OUT RATHER THAN TYPED: the site's one rule (`tdYear_`, `tdEaster_` in js/arcade.js, copied into cards-gen.gs), as UTC days. */
-const utcDay_ = d => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-function easter(y) { return utcDay_(tdEaster_(y)); }
-/* `y` is the September the year STARTS in, so schoolYear(2026) is 2026-27, led by the summer holiday before it. */
-function schoolYear(y) {
-  /* THE TERMS TAB'S NAME FOR EACH BREAK (`sheet`), from settings.json's `calendar.breaks`. */
-  const sheetName = n => (SHARED_SETTINGS.calendar.breaks.find(b => b.name === n) || {}).sheet || n;
-  const one = t => ({ name: sheetName(t.name), kind: t.kind === 'term' ? 'term' : 'holiday', start: utcDay_(t.from), end: utcDay_(t.to) });
-  const was = tdYear_(y - 1), now = tdYear_(y);
-  return [one(was[was.length - 1])].concat(now.slice(0, -1).map(one));
-}
 
-/* ---------- WHICH TERM A WAITING LIST IS FOR § */
-function termForNow(when) {
-  const today = when || new Date();
-  today.setHours(0, 0, 0, 0);
-  const y = today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1;
-  /* THIS YEAR AND THE NEXT, because a list opened in July is for the September after it and that
-     term belongs to the following school year. */
-  const all = termsFor(y).concat(termsFor(y + 1));
-  const terms = all.filter(t => t.kind === 'term');
-  const inside = terms.find(t => today >= t.start && today <= t.end);
-  if (inside) return inside.name;
-  const next = terms.filter(t => t.start > today).sort((a, b) => a.start - b.start)[0];
-  return next ? next.name : '';
-}
 
-/* THE TERMS FOR A YEAR, from the sheet where somebody has entered them and computed where not.
-   `y` is the September the year starts in, so 2026 means 2026-27. */
-function termsFor(y) {
-  const t = read(TAB.terms);
-  const have = {};
-  if (t.sheet) {
-    t.rows.forEach(r => {
-      const s = sheetDate(r.start_date), e = sheetDate(r.end_date);
-      if (!s || !e) return;
-      /* WHICH SCHOOL YEAR A ROW BELONGS TO: the one starting in the September before it. */
-      const yr = s.getMonth() >= 7 ? s.getFullYear() : s.getFullYear() - 1;
-      if (yr !== y) return;
-      have[norm(r.term_name)] = { name: S(r.term_name), kind: norm(r.kind), start: s, end: e,
-                                  fromSheet: true };
-    });
-  }
-  return schoolYear(y).map(c => have[norm(c.name)] || c);
-}
 
 /* ---------- WHEN THE PEOPLE ON A WAITING LIST CAN COME § */
 function waitlistWhen(jobId) {
@@ -666,7 +564,7 @@ function priceData_() {
       }) })),
     multipliers: { levels: sur.level, subjects: sur.subject, subjectsEta: sur.subject, days: sur.day, times: sur.time },
     constants: { vars: configPublic_(cfg) },
-    promotions: [], closures: closures(),
+    promotions: [],
   };
 }
 /* A BOOKING AS createJob CARRIES IT, PRICED: the figures the phone sends (`bookMoneySend_`, `bookShares_`), worked out here; null when nothing can be priced. */
@@ -747,19 +645,6 @@ function waitStage_(job) {
            shutsOn: shutsOn || null };
 }
 
-/* WHEN A LIST OPENED TODAY WOULD SHUT. § */
-function waitShutsOn_() {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const y = today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1;
-  const terms = termsFor(y).concat(termsFor(y + 1))
-    .filter(t => t.kind !== 'holiday' && t.start && t.start > today)
-    .sort((a, b) => a.start - b.start);
-  if (!terms.length) return null;
-  const shut = new Date(terms[0].start.getTime() - WAIT.SHUTS_DAYS_BEFORE * 864e5);
-  shut.setHours(0, 0, 0, 0);
-  return shut;
-}
-
 /* THE ONE WAITLIST A VENUE MAY HAVE OPEN. § */
 function openWaitlistAt(venueName) {
   return read(TAB.jobs).rows.find(j => {
@@ -772,54 +657,6 @@ function openWaitlistAt(venueName) {
   }) || null;
 }
 
-/* THE DAYS NOBODY IS TAUGHT, INSIDE A TERM. § */
-function bankHolidays(y) {
-  const out = [];
-  const at = (m, d) => new Date(y, m, d);
-  const e = easter(y);
-  const eas = new Date(e.getUTCFullYear(), e.getUTCMonth(), e.getUTCDate());
-  const shift = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const weekday = d => d.getDay() !== 0 && d.getDay() !== 6;
-  /* The nth Monday of a month (n = -1 for the last), in local time — `nth` above answers in UTC for
-     the school year, and a bank holiday is a local date. */
-  const monday = (m, n) => {
-    if (n > 0) { const f = at(m, 1); return shift(f, ((8 - f.getDay()) % 7) + (n - 1) * 7); }
-    const l = new Date(y, m + 1, 0); return shift(l, -((l.getDay() + 6) % 7));
-  };
-  let ny = at(0, 1);
-  while (!weekday(ny)) ny = shift(ny, 1);
-  out.push({ date: ny, name: "New Year's Day" });
-  out.push({ date: shift(eas, -2), name: 'Good Friday' });
-  out.push({ date: shift(eas, 1), name: 'Easter Monday' });
-  out.push({ date: monday(4, 1), name: 'Early May bank holiday' });
-  out.push({ date: monday(4, -1), name: 'Spring bank holiday' });
-  out.push({ date: monday(7, -1), name: 'Summer bank holiday' });
-  /* CHRISTMAS AND BOXING DAY TAKE THE NEXT TWO WEEKDAYS FROM THE 25TH that the other has not, in order — which is the whole of the substitute rule: § */
-  let c = at(11, 25), b = at(11, 26);
-  if (!weekday(c) && !weekday(b)) { c = at(11, 27); b = at(11, 28); }
-  else if (!weekday(c)) { c = at(11, 27); }
-  else if (!weekday(b)) { b = at(11, 28); }
-  out.push({ date: c, name: 'Christmas Day' }, { date: b, name: 'Boxing Day' });
-  return out;
-}
-
-/* EVERY CLOSED DAY FROM LAST YEAR TO NEXT, as `{ date: 'dd/mm/yyyy', name, kind }`. § */
-function closures() {
-  const byDate = {};
-  const put = (d, name, kind) => { const k = fmtDate(d); if (k) byDate[k] = { date: k, name: S(name), kind: kind }; };
-  const y = new Date().getFullYear();
-  [y - 1, y, y + 1].forEach(yr => bankHolidays(yr).forEach(h => put(h.date, h.name, 'bank')));
-  try {
-    const t = read(TAB.holidays);
-    (t.sheet ? t.rows : []).forEach(r => {
-      const when = sheetDate(r.date);
-      if (!when) return;
-      const k = norm(r.kind);
-      if (k === 'inset' || k === 'closed' || k === 'bank') put(when, r.name || k, k === 'bank' ? 'bank' : 'inset');
-    });
-  } catch (err) { /* no tab yet: the computed bank holidays are still right */ }
-  return Object.keys(byDate).map(k => byDate[k]);
-}
 
 /* ---------- daily trigger § */
 function closeFinishedJobs() {

@@ -56,7 +56,7 @@ function getCalendar_(meAskedId, viewerIsAdmin, vis, payload) {
   }
 }
 
-/* Discount codes, seat prices, the viewer's own stars, answers and links, the spotlight, closures. */
+/* Discount codes, seat prices, the viewer's own stars, answers and links, the spotlight. */
 function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* ---------- THE DISCOUNT CODES, TO AN ADMIN ALONE (docs/history/353) § */
   if (viewerIsAdmin) {
@@ -136,8 +136,6 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   } catch (err) { delete payload.spotlight; }
 
   /* THE DAYS NOBODY IS TAUGHT — bank holidays and INSET days. § */
-  try { payload.closures = closures(); }
-  catch (err) { payload.closures = []; }
 
   /* `payload.splashOff` WAS HERE, always []: the splashes are read off the repository (data/settings) and nothing read this key (433). */
 }

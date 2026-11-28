@@ -175,39 +175,6 @@ document.addEventListener('input', e => {
 
 /* THE CARD. Photographs, then every priced row, then the dates, then where it stands. § */
 /* THE ROWS OF THE RECEIPT, AS DATA. § */
-/* THE TERM RUNNING TODAY, holidays aside — one rule for the waiting list and for "Rest of this term". */
-function runningTerm_(list, now) {
-  const dt = v => parseDMY(v);
-  return (list || []).filter(t => norm(t.kind) !== 'holiday')
-    .find(t => dt(t.opensOn) && dt(t.closesOn) && now >= dt(t.opensOn) && now <= dt(t.closesOn)) || null;
-}
-
-/* REST OF THIS TERM (owner, 11 Nov): the running term from today; `computeSessionDates` counts its sessions as for any term. */
-function restInterval_(list, today) {
-  const now = today ? new Date(today) : new Date();
-  now.setHours(0, 0, 0, 0);
-  const t = runningTerm_(list, now);
-  if (!t || !(now > parseDMY(t.opensOn))) return null;
-  const end = parseDMY(t.closesOn);
-  const dmy = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear();
-  return Object.assign({}, t, {
-    label: text_('rest-of-this') + (SHARED_SETTINGS.calendar.kinds[norm(t.kind)] || SHARED_SETTINGS.calendar.kinds.term).say,
-    rest: t.label || t.term, opensOn: dmy, startDate: dmy,
-    weeks: Math.max(1, Math.ceil((end - now + 864e5) / (7 * 864e5))),
-  });
-}
-
-/* ---------- WHICH TERM A WAITING LIST IS FOR § */
-function waitTerm_() {
-  const now = new Date(); now.setHours(0, 0, 0, 0);
-  const terms = intervals_().filter(t => norm(t.kind) !== 'holiday');
-  const dt = v => parseDMY(v);
-  const running = runningTerm_(terms.filter(t => !t.rest), now);
-  const next = terms.filter(t => dt(t.opensOn) && dt(t.opensOn) > now)
-    .sort((a, b) => dt(a.opensOn) - dt(b.opensOn))[0];
-  return running || next || null;
-}
-
 /* HOW MANY FAMILIES ARE SPLITTING IT, IN ONE WORDING. § */
 function familiesSay_(n) {
   const k = Math.max(1, Number(n) || 1);
@@ -227,14 +194,11 @@ function waitBreakdownRows_(rows, push) {
   push(text_('shared-by'), familiesSay_(w.seats), '', '', '', { free: true });
   push(text_('per-session'), esc(w.hours) + ' hours', '', '', '', { free: true });
 
-  const term = waitTerm_();
-  if (term) {
-    /* ---------- `Running`, `Weeks left` AND A `For` HOLDING THE TERM WERE ALL HERE § */
-    /* ---------- AND WHAT THE TERM WOULD COME TO § */
-    if (term.weeks) {
-      push('About', esc(term.weeks) + ' × ' + fmtMoney_(w.perSeatSession),
-        '', '', fmtMoney_(w.perSeatSession * term.weeks), { est: true });
-    }
+  /* WHAT ITS WEEKS WOULD COME TO, start date to end date (owner, 28 Nov). */
+  const weeks = bookSpanWeeks_();
+  if (weeks) {
+    push('About', esc(weeks) + ' × ' + fmtMoney_(w.perSeatSession),
+      '', '', fmtMoney_(w.perSeatSession * weeks), { est: true });
   }
 
   /* THE FIVE STAGES, NONE OF THEM TICKED — for the same reason as the ones on the ordinary form below, and a waiting list nobody has joined is not a special case. § */

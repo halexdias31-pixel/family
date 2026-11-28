@@ -120,7 +120,6 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
 
   getViewerBits_(meAsked, viewerIsAdmin, payload);
 
-  getTerms_(payload);
 
   getQuestions_(payload);
   mark('lists');

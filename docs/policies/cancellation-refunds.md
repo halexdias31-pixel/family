@@ -12,16 +12,16 @@ Regulations 2013. You can cancel **for any reason within 14 days** of the day we
 
 > Model cancellation form — To @family., [email]: I cancel my booking for [lessons], made on [date]. Name: … Address: … Date: …
 
-## After 14 days: ending a term booking
+## After 14 days: ending a booking
 - Give **2 weeks' notice** by email or on the site. We refund every lesson booked after the notice ends.
 - Lessons within the notice period are paid for, unless we can fill the slot.
 
 ## Cancelling one lesson
 | When you tell us | What happens |
 |---|---|
-| 24 hours or more before | Moved to another time this term, or credited |
+| 24 hours or more before | Moved to another time before the booking ends, or credited |
 | Less than 24 hours before, or no one home | Charged in full; we will try to rearrange if the tutor can |
-| Illness on the day | One free rearrangement per term |
+| Illness on the day | One free rearrangement per booking |
 
 ## If we cancel
 We offer another time or refund that lesson in full. If we end a booking, we refund every untaught lesson.

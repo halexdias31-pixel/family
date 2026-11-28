@@ -172,8 +172,7 @@
         "q": "from-what-week",
         "short": "from",
         "from": "startWeeks",
-        "say": "dateSay",
-        "fallback": "waitFrom"
+        "say": "dateSay"
        }
       },
       {
@@ -182,8 +181,7 @@
         "q": "until-what-week",
         "short": "until",
         "from": "endWeeks",
-        "say": "dateSay",
-        "fallback": "waitUntil"
+        "say": "dateSay"
        }
       },
       {
