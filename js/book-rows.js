@@ -316,20 +316,6 @@ function noteRow_() {
 
 /* ---------- THE ROW'S LABEL IS THE ROW'S CONTROL'S LABEL § */
 const bkCtl_ = id => 'bk-ctl-' + String(id || '').replace(/[^\w-]/g, '');
-/* ---------- AND THE LIST JUST OPENED IS BROUGHT ONTO THE SCREEN § */
-function tickListShow_(find, still) {
-  const fit = () => {
-    const got = find();
-    const list = got && got.list, head = (got && got.head) || list;
-    const pane = list && list.closest('.pane');
-    if (!pane || (still && !still()) || pane.scrollHeight <= pane.clientHeight) return;
-    const pr = pane.getBoundingClientRect(), lr = list.getBoundingClientRect(), hr = head.getBoundingClientRect();
-    const by = Math.min(lr.bottom - pr.bottom + 8, hr.top - pr.top - 8);
-    if (by > 1) pane.scrollTop += by;
-  };
-  setTimeout(fit, 120);
-  setTimeout(fit, 420);
-}
 /* EVERY `<select>` IS THE PLATFORM'S OWN AGAIN THE OWNER, 9 OCTOBER: § */
 
 /* ---------- ELEVEN HOURS, SAID ONCE § */

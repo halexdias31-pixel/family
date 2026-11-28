@@ -144,7 +144,6 @@ function sheetShow_(title, html, onClose, step) {
   if (sh.classList.contains('hidden') && at && at.closest('#screen')) expand_([at], fill, { content: () => [sh] });
   else fill();
   sheetOnClose = onClose || null;
-  try { sh.scrollIntoView({ block: 'nearest' }); } catch (err) { /* an element no longer on the page is not scrolled */ }
   try { placeCells(undefined, true); } catch (err) { oops_(err, 'shell:sheetShow_') }
 }
 
@@ -282,65 +281,11 @@ function foldStep_(d) {
 }
 function foldShut_(d) { const id = d.stepId; d.stepId = 0; if (id) stepDone_(id, false); }
 
-/* ---------- A HEIGHT THAT CHANGES ON THE GLASS MOVES, IT DOES NOT JUMP (537, U6) ---------- */
-/* What is below a change, at most this many boxes, is slid from where it stood (FLIP); the rest of the page is out of sight anyway. */
-const EXPAND_FOLLOW_ = 24;
-const expandMoves_ = el => !!(el && typeof el.animate === 'function' && motionOK_() && MOTION_.move > 0);
-function expandFollowers_(anchors) {
-  const out = new Set();
-  anchors.forEach(a => {
-    for (let n = a; n && n.parentElement && out.size < EXPAND_FOLLOW_; n = n.parentElement) {
-      if (n.matches('.page, .screen, #screen, body')) break;
-      for (let s = n.nextElementSibling; s && out.size < EXPAND_FOLLOW_; s = s.nextElementSibling) out.add(s);
-    }
-  });
-  return [...out];
-}
-const expandCancel_ = (el, key) => { const a = el && el[key]; if (a) { try { a.cancel(); } catch (e) { /* already gone */ } el[key] = null; } };
-/* `mutate` changes what `anchors` hold. What is below them slides from where it was, and `content` (what the change shows) opens downward as it fades in. Compositor only: translate, opacity, clip-path. */
-function expand_(anchors, mutate, o) {
-  const opt = o || {};
-  const list = [].concat(anchors).filter(a => a && a.isConnected);
-  if (!list.length || !expandMoves_(list[0])) { mutate(); return; }
-  const follow = expandFollowers_(list);
-  /* A MOVE DURING A MOVE starts from where the eye sees it: read with the old slide still running, then the old one goes. */
-  const before = follow.map(f => f.getBoundingClientRect().top);
-  follow.forEach(f => expandCancel_(f, 'expandFlip'));
-  mutate();
-  follow.forEach((f, i) => {
-    if (!f.isConnected || !f.getClientRects().length) return;
-    const dy = before[i] - f.getBoundingClientRect().top;
-    if (Math.abs(dy) < 1) return;
-    const z = f.currentCSSZoom || 1;
-    f.expandFlip = f.animate([{ translate: `0 ${dy / z}px` }, { translate: '0 0' }], { duration: MOTION_.move, easing: MOTION_.spring });
-  });
-  const shown = typeof opt.content === 'function' ? opt.content() : opt.content;
-  [].concat(shown || []).forEach(c => {
-    if (!c || !c.isConnected || !c.getClientRects().length) return;
-    expandCancel_(c, 'expandIn');
-    c.expandIn = c.animate([{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)' }],
-                           { duration: MOTION_.move, easing: MOTION_.spring });
-  });
-}
-/* AND CLOSING: `leaving` fades out first, then `mutate` takes it away and what was below closes the gap with `expand_`. Returns the job (cancel() keeps things as they are), or null when it ran at once. */
-function expandOut_(leaving, mutate, o) {
-  const opt = o || {};
-  const els = [].concat(leaving).filter(e => e && e.isConnected && e.getClientRects().length);
-  const end = () => { mutate(); if (opt.done) opt.done(); };
-  if (!els.length || !expandMoves_(els[0]) || !MOTION_.exit) { end(); return null; }
-  els.forEach(e => expandCancel_(e, 'expandIn'));
-  const fades = els.map(e => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MOTION_.exit, easing: MOTION_.in, fill: 'forwards' }));
-  const job = { done: false, cancel() { if (job.done) return; job.done = true; fades.forEach(f => { try { f.cancel(); } catch (e) { /* already gone */ } }); } };
-  /* FINISHED OR CANCELLED BY THE BROWSER (the box taken out under it), the close still happens: only `job.cancel()` keeps it. */
-  const finish = () => {
-    if (job.done) return;
-    job.done = true;
-    expand_(opt.anchors || els, () => { mutate(); fades.forEach(f => { try { f.cancel(); } catch (e) { /* already gone */ } }); }, { content: opt.content });
-    if (opt.done) opt.done();
-  };
-  Promise.all(fades.map(f => f.finished)).then(finish, finish);
-  return job;
-}
+/* ---------- A HEIGHT THAT CHANGES ON THE GLASS ---------- */
+/* NOTHING SLIDES OR FADES (owner 28 Nov, static-2: least dynamic wins): a sheet, fold or step opens and closes at once; what is below simply is where it lands. */
+const expandMoves_ = () => false;
+function expand_(anchors, mutate) { mutate(); }
+function expandOut_(leaving, mutate, o) { mutate(); if (o && o.done) o.done(); return null; }
 /* EVERY FOLD OPENS AND CLOSES WITH THE ONE MOTION (537): the summary's own toggle is taken over only when there is motion to give it. On `window`, after the app's click handlers, so a swipe's click (prevented there) toggles nothing. */
 addEventListener('click', e => {
   if (e.defaultPrevented || e.button) return;
@@ -623,7 +568,6 @@ function toastHost_() {
   }
   return h;
 }
-const toastMoves_ = el => motionOK_() && typeof el.animate === 'function';
 /* THE NEWEST AT THE FOOT, each older one lifted above it by `translate`, which moves without laying anything out. */
 function toastStack_() {
   let up = 0;
@@ -633,12 +577,7 @@ function toastStack_() {
     if (!t.leaving) up += t.el.offsetHeight + 6;
   }
 }
-function toastEnter_(t) {
-  if (t.anim) { try { t.anim.cancel(); } catch (e) { /* already gone */ } t.anim = null; }
-  if (!toastMoves_(t.el)) return;
-  t.anim = t.el.animate([{ opacity: 0, transform: 'translateY(.5rem) scale(.97)' }, { opacity: 1, transform: 'none' }],
-                        { duration: MOTION_.enter, easing: MOTION_.spring });
-}
+function toastEnter_() { /* A TOAST IS SIMPLY THERE (static-2): no slide in. */ }
 function toastLeave_(t) {
   if (t.leaving) return;
   t.leaving = true;
@@ -651,12 +590,7 @@ function toastLeave_(t) {
     if (isToast_(t.el)) { t.el.removeAttribute('id'); const n = TOASTS_.filter(x => !x.leaving).pop(); if (n) n.el.id = 'toast'; }
     toastStack_();
   };
-  if (t.anim) { try { t.anim.cancel(); } catch (e) { /* already gone */ } t.anim = null; }
-  if (!toastMoves_(t.el) || !MOTION_.exit) { gone(); return; }
-  t.anim = t.el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(.35rem) scale(.97)' }],
-                        { duration: MOTION_.exit, easing: MOTION_.in, fill: 'forwards' });
-  /* REMOVED WHEN ITS EXIT HAS PLAYED, not on a timer that might cut it short. */
-  t.anim.finished.then(gone, gone);
+  gone(); /* AND SIMPLY GOES (static-2): no fade out. */
 }
 function toast(msg) {
   const text = String(msg == null ? '' : msg);

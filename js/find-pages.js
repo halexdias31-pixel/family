@@ -154,12 +154,7 @@ function paneScroll_(list, over, drawn) {
     const to = over[i] ? 'auto' : '';
     if (p.style.overflowY !== to) {
       p.style.overflowY = to;
-      /* A CARD WITH A PEN THAT HAS TO SCROLL OPENS SCROLLED TOWARDS ITS FOOT -- the picture to draw on and its bar on the glass -- AND NO FURTHER THAN PUTS THE § */
-      const art = to && drawn[i] ? p.querySelector('.qcard .qpad .qpad-art') : null;
-      if (art) {
-        const top = art.getBoundingClientRect().top - p.getBoundingClientRect().top - (p.clientTop || 0) + p.scrollTop - 8;
-        p.scrollTop = Math.max(0, Math.min(p.scrollHeight - p.clientHeight, Math.floor(top)));
-      }
+      /* A CARD THAT HAS TO SCROLL OPENS AT ITS TOP (static-2): the pane is not scrolled towards its picture by itself. */
     }
   });
 }

@@ -43,7 +43,6 @@ function qualStart_(next, slot) {
   next.querySelector('.q-list').appendChild(group);
   qualFaceNow_(slot);
   qualOpen_(slot);
-  try { slot.scrollIntoView({ block: 'nearest' }); } catch (e) { /* an element no longer on the page is not scrolled */ }
   qualNext_(slot.querySelector('select.q-name'));
 }
 /* ---------- REMOVING SAVES AT ONCE § */
