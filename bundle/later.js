@@ -14059,7 +14059,12 @@ return cur != null ? dkIso_(cur) : next != null ? dkIso_(next) : '';
 function dkTick_(items, i, on, now, pick) {
 const it = items[i];
 if (!it || it.standing === true) return false;
-if (Array.isArray(it.options) && it.options.length) {
+if (it.rotate) {
+const r = on ? dkRot_(items, i, now) : null, got = on ? String(pick || (r && r.row && r.row.name) || '') : '', was = String(it.pick || ''), lc = v => String(v).trim().toLowerCase();
+it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => lc(x) !== lc(on ? got : was)).concat(on && got ? [got] : []);
+it.pick = got;
+if (got) items.forEach(x => { if (x && x.buys === it.rotate && Array.isArray(x.bought)) x.bought = x.bought.filter(b => lc(b) !== lc(got)); });
+} else if (Array.isArray(it.options) && it.options.length) {
 const got = on ? (pick && it.options.indexOf(pick) >= 0 ? pick : dkOption_(it)) : '', was = String(it.pick || '');
 it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => x !== (on ? got : was)).concat(on ? [got] : []);
 it.pick = got;
@@ -14126,8 +14131,9 @@ const top = g.open.filter(i => tier(items[i]) <= 0), rest = g.open.filter(i => t
 const put = (b, path) => { if (out.indexOf(b) >= 0 || path.indexOf(b) >= 0) return; rest.forEach(a => { if (must(a, b)) put(a, path.concat(b)); }); if (out.indexOf(b) < 0) out.push(b); };
 rest.forEach(b => put(b, []));
 g.open = out;
+const plc = i => { const it = items[i], r = it.rotate ? dkRot_(items, i, now) : null; return (r && r.row && r.row.place) || it.place; };
 const span = o => { let c = t, fin = t; const ends = [], outs = [];
-o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && num(it.runs)) ends.push([i, c + m + num(it.runs)]); if (it.place === 'out') outs.push([i, c, c + m]);
+o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && num(it.runs)) ends.push([i, c + m + num(it.runs)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
 c += m; fin = Math.max(fin, c + num(it.runs)); });
 const bad = outs.map(([o2, s, e]) => { const w = ends.find(([, E]) => s <= E && E < e); return w ? [o2, w[0]] : null; }).find(Boolean);
 return { fin, bad }; };
@@ -14148,11 +14154,38 @@ if (t0 == null) return out;
 if (dkEv_(it) && n && it.place !== 'home') dkOccur_(it, t0 - n, t0 + 8 * 1440).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
 return out;
 }
+const DK_POOLS = {};
+function dkRot_(items, i, now) {
+const it = items && items[i], P = it && it.rotate && typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
+if (!P || !Array.isArray(P.rows)) return null;
+const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = dkOn_(now), by = S.by || 'group';
+const sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean);
+const bought = [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
+const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g));
+const order = (x, rows) => { const p = (Array.isArray(x.picks) ? x.picks : []).map(nm);
+return rows.map((r, k) => { const n = nm(r.name), q = p.lastIndexOf(n); return [r, bought.indexOf(n) >= 0 ? 0 : q < 0 ? 1 : 2, q, k]; })
+.sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(a => a[0]); };
+const cur = (x, rows) => { const has = v => rows.find(r => nm(r.name) === nm(v));
+return (dkIsDone_(x, now) && x.pick && has(x.pick)) || (x.choseOn === cyc && x.chose && has(x.chose)) || order(x, rows)[0] || null; };
+const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
+let style = '';
+if (S.share && S.lead) {
+const li = items.findIndex(x => x && x.rotate === it.rotate && nm(x.of) === nm(S.lead)), lead = li >= 0 ? cur(items[li], inG(S.lead)) : null;
+const others = items.filter(x => x && x.rotate === it.rotate && nm(x.of) !== nm(S.lead)).map(x => inG(x.of));
+let most = -1;
+sty(lead).filter(s => s !== nm(S.any)).forEach(s => { const n = others.filter(rows => fit(rows, s).length).length; if (n > most) { most = n; style = s; } });
+if (nm(it.of) === nm(S.lead)) { const all = inG(S.lead); return { row: cur(it, all), fits: order(it, all), style }; }
+}
+const all = inG(it.of), f = style ? fit(all, style) : all, rows = f.length ? f : all;
+return { row: cur(it, rows), fits: order(it, rows), style };
+}
 function dkOption_(it) {
 const o = Array.isArray(it && it.options) ? it.options.filter(Boolean) : [], p = Array.isArray(it && it.picks) ? it.picks : [];
 return o.length ? (o.find(x => p.indexOf(x) < 0) || p.find(x => o.indexOf(x) >= 0) || o[0]) : '';
 }
-function dkTitle_(it, now) {
+function dkTitle_(it, now, items) {
+const r = it && it.rotate && Array.isArray(items) ? dkRot_(items, items.indexOf(it), now) : null;
+if (r && r.row) return String(r.row.name);
 const o = dkIsDone_(it, now) ? String(it.pick || '') : dkOption_(it);
 return (String(it.title || '') || 'Untitled') + (o ? ' · ' + o : '');
 }
@@ -14181,7 +14214,8 @@ const s = String(cell == null ? '' : cell);
 for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
 return s.length.toString(36) + '.' + h.toString(36);
 }
-function dkTake_(todo, base) {
+function dkTake_(todo, base, pools) {
+if (pools && typeof pools === 'object') { Object.keys(DK_POOLS).forEach(k => delete DK_POOLS[k]); Object.assign(DK_POOLS, pools); }
 if (typeof USER !== 'undefined' && USER) { USER.todo = String(todo || ''); if (typeof saveUser_ === 'function') saveUser_(); }
 DK.items = null; DK.base = base; DK.fresh = true;
 if (typeof stuffForget_ === 'function') stuffForget_(true);
@@ -14189,7 +14223,7 @@ if (typeof stuffForget_ === 'function') stuffForget_(true);
 function dkFetch_() {
 if (DK.asking) return DK.asking;
 DK.asking = Promise.resolve(api({ action: 'docketImport', read: true, personId: (typeof USER !== 'undefined' && USER && USER.personId) || '' }))
-.then(d => { if (d && d.success) { dkTake_(d.todo, d.base); DK.say = ''; } else DK.say = (d && d.error) || 'Your Docket could not be read — try again.'; })
+.then(d => { if (d && d.success) { dkTake_(d.todo, d.base, d.pools); DK.say = ''; } else DK.say = (d && d.error) || 'Your Docket could not be read — try again.'; })
 .catch(() => { DK.say = 'Your Docket could not be read — you look offline.'; })
 .then(() => { DK.asking = null; dkPaint_(); });
 return DK.asking;
@@ -14202,13 +14236,13 @@ if (typeof USER !== 'undefined' && USER) { USER.todo = todo; if (typeof saveUser
 DK.q = DK.q.then(() => Promise.resolve(api({ action: 'item', door: 'save', item: 'todo', personId: (USER && USER.personId) || '', todo, base: DK.base }))
 .then(d => {
 if (d && d.success) { if (d.base) DK.base = d.base; return; }
-if (d && d.stale) { dkTake_(d.todo, d.base); DK.say = 'Your Docket changed elsewhere — reloaded'; dkPaint_(); return; }
+if (d && d.stale) { dkTake_(d.todo, d.base, d.pools); DK.say = 'Your Docket changed elsewhere — reloaded'; dkPaint_(); return; }
 DK.say = (d && d.error) || text_('not-saved-try-again'); dkPaint_();
 })
 .catch(() => { DK.say = 'Not saved — you look offline.'; dkPaint_(); }));
 }
 function dkNowNextOf_(items, now, leaves) {
-const g = dkSort_(items, now, leaves), row = (i, tags, missed) => ({ at: String(i), title: dkTitle_(items[i], now), missed: !!missed, tags });
+const g = dkSort_(items, now, leaves), row = (i, tags, missed) => ({ at: String(i), title: dkTitle_(items[i], now, items), missed: !!missed, tags });
 return { name: text_('docket'), head: text_('docket'), done: text_('dk-all-done'),
 rows: g.open.map(i => row(i, [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)])), g.missed.map(i => row(i, [text_('dk-missed')], true))) };
 }
@@ -14302,14 +14336,18 @@ return kids.length ? cardFold_('dk:' + i, { type: 'text', look: 'dk-stand', text
 : { type: 'text', look: 'dk-stand', text: String(it.title || ''), attrs: { 'data-dkstand': String(i) } };
 }
 function dkLine_(i, when) {
-const it = dkLoad_()[i], editing = DKF.edit === i, now = dkNow_(), words = dkTitle_(it, now) + (when ? ' · ' + when : '');
+const it = dkLoad_()[i], editing = DKF.edit === i, now = dkNow_(), words = dkTitle_(it, now, dkLoad_()) + (when ? ' · ' + when : '');
+const rot = it.rotate && !dkDone_(it) ? dkRot_(dkLoad_(), i, now) : null, swaps = rot && rot.row ? rot.fits.filter(r => r !== rot.row) : [];
+const pool = it.buys && DK_POOLS[it.buys] ? DK_POOLS[it.buys].rows || [] : [], got = (Array.isArray(it.bought) ? it.bought : []).map(b => String(b).toLowerCase());
 const opts = Array.isArray(it.options) ? it.options.filter(Boolean) : [];
 const track = (((ITEM_KINDS.kinds.docket || {}).list || {}).trackOnly || []).find(t => it[t.field] === true), facts = dkFacts_(it, now);
 return cardFold_('dk:' + i, { type: 'tick', text: words, attrs: { 'data-dkf': String(i), checked: dkDone_(it), 'aria-label': 'Done: ' + words } }, [
 facts ? { type: 'text', look: 'note', text: facts } : null,
 ...dkSteps_(it, i),
 track ? { type: 'text', look: 'note', text: track.say } : null,
-opts.length && !editing ? { type: 'tiles', tiles: opts.map(o => ({ label: o, act: 'dk-pick', cls: o === dkOption_(it) ? 'is-submit' : '', data: { at: i, pick: o } })) } : null,
+swaps.length && !editing ? { type: 'tiles', tiles: swaps.map(r => ({ label: String(r.name), act: 'dk-swap', cls: 'dk-swap', data: { at: i, row: String(r.name) } })) } : null,
+pool.length && !editing ? { type: 'tiles', tiles: pool.map(r => ({ label: String(r.name), act: 'dk-buy', cls: 'dk-buy' + (got.indexOf(String(r.name).toLowerCase()) >= 0 ? ' is-submit' : ''), data: { at: i, row: String(r.name) } })) } : null,
+opts.length && !it.rotate && !editing ? { type: 'tiles', tiles: opts.map(o => ({ label: o, act: 'dk-pick', cls: o === dkOption_(it) ? 'is-submit' : '', data: { at: i, pick: o } })) } : null,
 editing ? { type: 'group', look: 'dk-form', inner: formOf_('docket-item', { title: it.title || '', before: (Array.isArray(it.before) ? it.before : []).join(', ') }) } : null,
 ...(DK.mk === i && dkEv_(it) ? dkMakeLessonForm_(i) : []),
 { type: 'tiles', tiles: editing ? [{ icon: 'save', label: text_('save'), act: 'dk-fsave', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-fedit', data: { at: i } }]
@@ -14393,6 +14431,10 @@ const bf = card && card.querySelector('[data-dke="before"]');
 if (bf) { const a = String(bf.value || '').split(',').map(x => x.trim().slice(0, 300)).filter(Boolean).slice(0, 20); if (a.length) it.before = a; else delete it.before; }
 DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 on('dk-pick', el => { if (dkTick_(dkLoad_(), +el.getAttribute('data-at'), true, dkNow_(), el.getAttribute('data-pick') || '')) dkKeep_(); });
+on('dk-swap', el => { const it = dkLoad_()[+el.getAttribute('data-at')]; if (!it || !it.rotate) return; it.chose = String(el.getAttribute('data-row') || '').slice(0, 300); it.choseOn = dkOn_(dkNow_()); dkKeep_(); });
+on('dk-buy', el => { const it = dkLoad_()[+el.getAttribute('data-at')], r = String(el.getAttribute('data-row') || '').slice(0, 300); if (!it || !it.buys || !r) return;
+const b = Array.isArray(it.bought) ? it.bought : [], has = b.some(x => String(x).toLowerCase() === r.toLowerCase());
+it.bought = has ? b.filter(x => String(x).toLowerCase() !== r.toLowerCase()) : b.concat([r]); dkKeep_(); });
 on('dk-fdel', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i]; if (!it || !confirm('Delete "' + (it.title || 'this item') + '"?')) return;
 dkLoad_().splice(i, 1); DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 on('dk-qadd', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), t = String((inp && inp.value) || '').trim();
