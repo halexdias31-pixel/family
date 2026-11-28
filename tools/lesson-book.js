@@ -5,8 +5,8 @@
    Wednesday evenings, a stranger, an admin), the clock 20 Nov 2026; js/map.js dkLessonLine_ for what each copy draws. One check per thing a
    person notices:
    make-it-a-lesson keeps one item (the Docket event becomes the lesson, same id, held once); the payer and the learner see it (the same record);
-   a child sees no price; a guest's booking reaches the owner as a request (name and contact, nothing written); a bank holiday is skipped (gov.uk's
-   list); a school holiday is skipped; the paid tick is the admin's alone; there is no payment code path for a lesson; the Join button shows the
+   a child sees no price; a guest's booking reaches the owner as a request (name and contact, nothing written); lessons run every week from the
+   start date to the end date, a bank holiday and a half-term not skipped (owner, 28 Nov), and a weekly lesson with no end date is refused; the paid tick is the admin's alone; there is no payment code path for a lesson; the Join button shows the
    Meet link on every copy. And kept from before: booked at once inside the tutor's free time, refused outside it or on a clash, a child or a
    stranger cannot book, live bookings moved (backup first, re-run a no-op). Each rule proved by breaking the result (--prove prints it).
    No real names or text, by design. Run by tools/build.js. */
@@ -61,11 +61,12 @@ function scene() {
   const m = {};
   /* (1) BOOKED AT ONCE, ONLINE: Wednesdays 17:30 for an hour, from 25 Nov, for her child. */
   const w = world();
-  m.add = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-TUT', start: '2026-11-25T17:30', minutes: 60, rrule: 'FREQ=WEEKLY', subject: 'Maths', meet: MEET });
+  m.add = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-TUT', start: '2026-11-25T17:30', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2026-12-16', subject: 'Maths', meet: MEET });
+  m.noEnd = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-T2', start: '2026-11-23T17:00', minutes: 60, rrule: 'FREQ=WEEKLY' });
   m.kidCell = lessonsIn(w, 'P-KID');
   m.toldTutor = w.told.filter(t => t.to === 'P-TUT' || /Tam/.test(String(t.to)));
-  m.outside = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-TUT', start: '2026-11-26T17:30', minutes: 60, rrule: 'FREQ=WEEKLY' });
-  m.clash = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-T2', start: '2026-11-25T18:00', minutes: 60, rrule: 'FREQ=WEEKLY' });
+  m.outside = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-TUT', start: '2026-11-26T17:30', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2026-12-17' });
+  m.clash = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-T2', start: '2026-11-25T18:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2026-12-16' });
   m.child = w.call('postAddLesson_', { personId: 'P-KID', tutorId: 'P-T2', start: '2026-11-25T17:00', minutes: 30 });
   m.stranger = w.call('postAddLesson_', { personId: 'P-STR', learnerId: 'P-KID', tutorId: 'P-T2', start: '2026-11-25T17:00', minutes: 30 });
   m.seen = seenBy(w, ['P-PAR', 'P-KID', 'P-TUT', 'P-STR', 'P-ADM']);
@@ -78,19 +79,17 @@ function scene() {
   m.checkout = w.call('postCreateCheckout_', { personId: 'P-PAR', lessonId: id });
   /* (4) MAKE IT A LESSON: the parent's own Docket event (weekly from 21 Oct) made her child's lesson on 20 Nov. */
   const v = world(null, TODO);
-  m.make = v.call('postMakeLesson_', { personId: 'P-PAR', itemId: EVENT.id, learnerId: 'P-KID', tutorId: 'P-TUT', meet: MEET, subject: 'Maths' });
+  m.make = v.call('postMakeLesson_', { personId: 'P-PAR', itemId: EVENT.id, learnerId: 'P-KID', tutorId: 'P-TUT', meet: MEET, subject: 'Maths', end: '2026-12-16' });
   m.parTodo = JSON.parse(v.row('P-PAR').todo || '{"lists":[]}');
   m.made = lessonsIn(v, 'P-KID');
   m.everywhere = v.B.tabs.items.v.slice(1).map(r => r[2]).join('\n').split(EVENT.id).length - 1;
   m.madeSeen = seenBy(v, ['P-PAR', 'P-KID', 'P-TUT', 'P-STR']);
-  m.makeAgain = v.call('postMakeLesson_', { personId: 'P-PAR', itemId: EVENT.id, learnerId: 'P-KID', tutorId: 'P-TUT' });
-  /* (5) A BANK HOLIDAY (the formula: Early May, Monday 3 May 2027) and the school holidays, by the real calendar. */
-  const cal = w.ctx.lessonCalendar_('2027-04-26T17:00');
-  m.bank = w.ctx.lessonPlanPure_({ start: '2027-04-26T17:00', rrule: 'FREQ=WEEKLY' }, cal.terms, cal.shut);
+  m.makeAgain = v.call('postMakeLesson_', { personId: 'P-PAR', itemId: EVENT.id, learnerId: 'P-KID', tutorId: 'P-TUT', end: '2026-12-16' });
+  /* (5) EVERY WEEK, START TO END (owner, 28 Nov): the bank holiday (the formula: Early May, Monday 3 May 2027) and the May half-term (31 May) taught. */
+  m.bank = w.ctx.lessonPlanPure_({ start: '2027-04-26T17:00', rrule: 'FREQ=WEEKLY' }, '2027-06-07');
   m.bankList = w.ctx.$('tdBankHolidays_')(2027).filter(h => h[0] === '2027-05-03').map(h => h[1]);
   m.bankShared = w.ctx.$('bankHolidays')(2027).some(h => h.name === 'Early May bank holiday' && h.date.getMonth() === 4 && h.date.getDate() === 3);
-  m.bankBooked = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-TUT', start: '2027-04-26T17:00', minutes: 60, rrule: 'FREQ=WEEKLY' });
-  m.terms = cal.terms.map(t => ({ kind: t.kind, from: w.ctx.$('lsDay_')(t.start), to: w.ctx.$('lsDay_')(t.end) }));
+  m.bankBooked = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-TUT', start: '2027-04-26T17:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2027-06-07' });
   /* (6) A GUEST: no sign-in; the request reaches the owner with the name and contact; nothing is written. */
   const g = world(), before = JSON.stringify(g.B.tabs.items.v);
   m.guest = g.call('postAddLesson_', { guestName: 'Gil Madeup', guestContact: 'gil@example.test', subject: 'Maths', tutor: 'Tam Madeup', start: '2026-11-25T17:00', rrule: 'FREQ=WEEKLY' });
@@ -117,13 +116,12 @@ function scene() {
 }
 const err = o => !!(o && (o.error || o.threw));
 const MONEY = ['totalPence', 'perLessonPence', 'paid', 'tutorPayPence'];
-const inHoliday = (m, d) => m.terms.some(t => t.kind !== 'term' && d >= t.from && d <= t.to);
 const onlyAdminPaid = s => !!s['P-ADM'][0] && typeof s['P-ADM'][0].paid === 'object' && ['P-PAR', 'P-KID', 'P-TUT'].every(k => !!s[k][0] && !('paid' in s[k][0]));
 const RULES = [
   ['make it a lesson keeps one item: the Docket event becomes the lesson (same id, title, start and repeat), off the Docket, held once', m => m.make && m.make.success === true
     && m.made.length === 1 && m.made[0].id === EVENT.id && m.made[0].title === EVENT.title && m.made[0].start === EVENT.start && m.made[0].rrule === EVENT.rrule
     && !JSON.stringify(m.parTodo).includes(EVENT.id) && JSON.stringify(m.parTodo).includes('Made-up task') && m.everywhere === 1 && err(m.makeAgain)],
-  ['made a lesson, its money counts only from that day to the term\'s end', m => m.made[0].from === '2026-11-20' && m.made[0].dates.length >= 3 && m.made[0].dates.every(d => d >= '2026-11-20' && d <= '2026-12-18T23:59')
+  ['made a lesson, its money counts only from that day to the end date', m => m.made[0].from === '2026-11-20' && m.made[0].dates.length === 4 && m.made[0].dates.every(d => d >= '2026-11-20' && d <= '2026-12-16T23:59')
     && m.made[0].totalPence === PENCE * m.made[0].dates.length],
   ['the payer and the learner see it on their Dockets: the same record', m => m.madeSeen['P-PAR'].length === 1 && m.madeSeen['P-KID'].length === 1 && m.madeSeen['P-PAR'][0].id === EVENT.id
     && m.madeSeen['P-KID'][0].id === EVENT.id && m.madeSeen['P-TUT'].length === 1 && m.madeSeen['P-STR'].length === 0],
@@ -131,11 +129,11 @@ const RULES = [
     && !/£/.test(m.drawn['P-KID'].text) && /£/.test(m.drawn['P-PAR'].text) && m.seen['P-PAR'][0].perLessonPence === PENCE],
   ['a guest\'s booking reaches the owner as a request with their name and contact, nothing written, no sign-in asked', m => m.guest && m.guest.success === true && m.guest.requested === true
     && m.guestMail.length === 1 && /Gil Madeup/.test(m.guestMail[0].body + m.guestMail[0].subj) && /gil@example\.test/.test(m.guestMail[0].body) && !m.guestWrote && err(m.guestNoContact)],
-  ['a bank holiday is skipped (the one formula)', m => m.bankList.length === 1 && m.bankShared && m.bank.dates.indexOf('2027-05-03T17:00') < 0 && m.bank.skipped.indexOf('2027-05-03T17:00') >= 0
-    && m.bank.dates.indexOf('2027-04-26T17:00') >= 0 && m.bank.dates.indexOf('2027-05-10T17:00') >= 0 && m.bankBooked && m.bankBooked.success && m.bankBooked.lesson.dates.indexOf('2027-05-03T17:00') < 0
-    && m.bankBooked.lesson.exdate.indexOf('2027-05-03T17:00') >= 0],
-  ['a school holiday is skipped: a weekly lesson never falls in a half-term or holiday', m => m.made[0].dates.concat(m.kidCell[0].dates, m.bank.dates).every(d => !inHoliday(m, d.slice(0, 10)))
-    && m.bank.dates.every(d => d <= '2027-05-28T23:59')],
+  ['every week from the start date to the end date: a bank holiday (the one formula) is not skipped', m => m.bankList.length === 1 && m.bankShared && m.bank.dates.indexOf('2027-05-03T17:00') >= 0
+    && m.bank.dates.length === 7 && m.bankBooked && m.bankBooked.success && m.bankBooked.lesson.dates.indexOf('2027-05-03T17:00') >= 0 && m.bankBooked.lesson.exdate.length === 0
+    && m.bankBooked.lesson.dates.slice(-1)[0] === '2027-06-07T17:00'],
+  ['a half-term is not skipped, and a weekly lesson with no end date is refused', m => m.bank.dates.indexOf('2027-05-31T17:00') >= 0 && m.bankBooked.lesson.dates.indexOf('2027-05-31T17:00') >= 0
+    && err(m.noEnd) && m.noEnd.why === 'no-end' && m.kidCell[0].dates.length === 4],
   ['the paid tick is the admin\'s alone: only they may tick it and only their copy shows it', m => err(m.paidByPar) && m.paidByAdm && m.paidByAdm.success && onlyAdminPaid(m.seenPaid)
     && Object.keys(m.seenPaid['P-ADM'][0].paid).length === 1 && /Paid/.test(m.drawn['P-ADM'].tiles) && !/Paid|Not paid/.test(m.drawn['P-PAR'].tiles + m.drawn['P-KID'].tiles + m.drawn['P-TUT'].tiles)],
   ['there is no payment path for a lesson: its checkout is refused', m => err(m.checkout) && m.checkout.why === 'no-lesson-payment'],
@@ -154,7 +152,7 @@ function prove(m) {
   const breaks = [x => { x.made.push(cp(x.made[0])); }, x => { x.everywhere = 2; }, x => { x.parTodo.lists[0].items.push({ id: EVENT.id }); }, x => { x.made[0].id = 'other'; },
     x => { x.made[0].dates.unshift('2026-11-18T17:00'); }, x => { x.madeSeen['P-KID'] = []; }, x => { x.madeSeen['P-PAR'][0].id = 'copy'; },
     x => { x.seen['P-KID'][0].perLessonPence = 1; }, x => { x.drawn['P-KID'].text += ' £25.00'; }, x => { x.guestMail = []; }, x => { x.guestWrote = true; }, x => { x.guest = { error: 'sign in' }; },
-    x => { x.bank.dates.push('2027-05-03T17:00'); }, x => { x.bankShared = false; }, x => { x.bankBooked.lesson.dates.push('2027-05-03T17:00'); }, x => { x.made[0].dates.push('2026-12-23T17:00'); },
+    x => { x.bank.dates.splice(x.bank.dates.indexOf('2027-05-03T17:00'), 1); }, x => { x.bankShared = false; }, x => { x.bankBooked.lesson.exdate.push('2027-05-03T17:00'); }, x => { x.bank.dates.splice(x.bank.dates.indexOf('2027-05-31T17:00'), 1); }, x => { x.noEnd = { success: true }; }, x => { x.made[0].dates.push('2026-12-23T17:00'); },
     x => { x.paidByPar = { success: true }; }, x => { x.seenPaid['P-PAR'][0].paid = {}; }, x => { x.drawn['P-KID'].tiles += 'Paid'; }, x => { x.checkout = { url: 'https://x' }; },
     x => { x.drawn['P-KID'].tiles = ''; }, x => { x.kidCell[0].meet = ''; }, x => { x.outside = { success: true }; }, x => { x.toldTutor = [{ m: 'please accept' }]; },
     x => { x.movedKid[0].paid = {}; }, x => { x.movedKidAgain.push({}); }];

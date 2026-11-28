@@ -670,7 +670,7 @@ on('book-send', el => {
     el.disabled = true;
     send_({ action: 'addLesson', guestName: nm, guestContact: ct, tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
       subject: (spec.subjects || []).join(', '), level: spec.level, venue: BOOKING.loc, message: BOOKING.note || '',
-      start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY' })
+      start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: BOOKING.endDate || '' })
       .then(d => { el.disabled = false; if (d && d.error) throw new Error(d.error); toast('Sent — we will reply to you'); resetBooking_(); })
       .catch(err => { el.disabled = false; if (said) tell_(said, 'error', why_(err)); });
     return;
@@ -744,7 +744,7 @@ on('book-send', el => {
   }
 
   /* BOOKING IS ADDING A LESSON TO THE ONE LIST (owner, 27 Nov): no request, no accept or decline. Inside the tutor's availability it is booked at
-     once (addLesson, backend/post-booking.gs), weekly from the first date to the end of its term. No payment on the site (owner, 28 Nov). */
+     once (addLesson, backend/post-booking.gs), every week from the first date to the end date (owner, 28 Nov). No payment on the site (owner, 28 Nov). */
   const first = (L && L.sessionDates || [])[0], hhmm = String(spec.time || '').slice(0, 5);
   const ymd = d => d instanceof Date ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : '';
   if (!first || !/^\d\d:\d\d$/.test(hhmm)) { el.disabled = false; if (said) tell_(said, 'error', 'Choose a first day and a time.'); return; }
@@ -752,7 +752,7 @@ on('book-send', el => {
   send_({ action: 'addLesson', name: USER.name, personId: USER.personId || '',
     tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
     subject: spec.subjects.join(', '), level: spec.level, venue: BOOKING.loc,
-    start: ymd(first) + 'T' + hhmm, minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY' })
+    start: ymd(first) + 'T' + hhmm, minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: ymd((L && L.sessionDates || []).slice(-1)[0]) })
     .then(d => {
       if (d && d.error) throw new Error(d.error);
       resetBooking_();

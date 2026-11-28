@@ -387,10 +387,10 @@ function moveTell_(j, act, me, text, target, others) {
    A lesson is one Docket event (start, rrule, rdate, exdate, moved) with who (tutor, learner, payer), a place or an online `meet` (a Google Meet
    link, the Join button on every copy) and its price by the one formula (priceFrom, through serverPrice_). No money moves on the site: no checkout,
    no refund, no early-start tick; the owner keeps a private per-term `paid` tick (lessonPaid). Inside the tutor's availability it is confirmed
-   at once and the tutor is told (their availability is their yes in advance). Weekly lessons skip school holidays (the term-date rule) and the
-   bank holidays (tdBankHolidays_, the one formula). "Make it a lesson" (makeLesson) turns a Docket event into one, the same item:
+   at once and the tutor is told (their availability is their yes in advance). Lessons run every week from the start date to the end date, no holiday
+   skipped (owner, 28 Nov); a single lesson can be moved. "Make it a lesson" (makeLesson) turns a Docket event into one, the same item:
    it leaves the Docket cell and is kept once, in the learner's `lessons` cell (booking.gs), which every Docket it is shared with reads (lessons);
-   money counts only from that day (`from`) to the end of the term. A guest's booking is a request to the owner (lessonRequest), no sign-in.
+   money counts only from that day (`from`) to the end date. A guest's booking is a request to the owner (lessonRequest), no sign-in.
    tools/lesson-book.js checks it. */
 const LESSON_DMY_ = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
 const LESSON_DAYS_ = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -409,12 +409,12 @@ function lessonPrice_(b, tutor, dates, minutes) {
   const total = Math.round(N(P.price) * 100);
   return { totalPence: total, perLessonPence: Math.round(total / dates.length), tutorPayPence: Math.round(N(P.tutorPay) * 100) };
 }
-/* EVERY TERM THIS YEAR AND NEXT, and the closed days as yyyy-mm-dd: the term-date rule and the bank holidays (closures reads gov.uk's list). */
-function lessonCalendar_(startIso) {
-  const y = +startIso.slice(0, 4), m = +startIso.slice(5, 7), sy = m >= 8 ? y : y - 1;
-  const terms = termsFor(sy).concat(termsFor(sy + 1));
-  const shut = closures().map(c => { const p = S(c.date).split('/'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : ''; }).filter(Boolean);
-  return { terms, shut };
+/* THE LAST LESSON'S DAY (yyyy-mm-dd): the end date asked, else the repeat's UNTIL, else (no repeat) the first lesson's day; '' when a repeat has no end. */
+function lessonEnd_(body, it) {
+  const asked = S(body.end || body.endDate).slice(0, 10), u = /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(S(it.rrule));
+  if (/^\d{4}-\d\d-\d\d$/.test(asked)) return asked;
+  if (u) return u[1] + '-' + u[2] + '-' + u[3];
+  return S(it.rrule) ? '' : S(it.start).slice(0, 10);
 }
 function lessonSave_(t, row, list) {
   const cell = JSON.stringify({ v: 1, lessons: list });
@@ -443,19 +443,21 @@ function lessonShape_(me, body, it) {
   if (lsMin_(it.start) == null) return { error: 'When is the first lesson?' };
   if (it.rrule && !/^(RRULE:)?FREQ=(WEEKLY|DAILY)(;[A-Z]+=[A-Z0-9,]+)*$/i.test(it.rrule)) return { error: 'That repeat is not one the calendar reads.' };
   if (S(body.meet) && !lessonMeet_(body.meet)) return { error: 'An online lesson takes a Google Meet link (https://meet.google.com/…).' };
-  /* FROM TODAY (or the first one) TO THE TERM'S END: money counts forward only (owner, 28 Nov). */
+  /* FROM TODAY (or the first one) TO THE END DATE, EVERY WEEK, NO HOLIDAY SKIPPED: money counts forward only (owner, 28 Nov). */
+  const end = lessonEnd_(body, it);
+  if (!end) return { error: 'When is the last lesson? Lessons run every week from the start date to the end date.', why: 'no-end' };
   const now = lsIso_(Math.floor(Date.now() / 6e4)), from = now.slice(0, 10);
-  const cal = lessonCalendar_(it.start > now ? it.start : now), plan = lessonPlanPure_(Object.assign({}, it, { start: lessonFirstFromPure_(it, now) || it.start }), cal.terms, cal.shut);
+  const plan = lessonPlanPure_(Object.assign({}, it, { start: lessonFirstFromPure_(it, now) || it.start }), end);
   const dates = plan.dates.filter(d => d > now);
-  if (!plan.term || !dates.length) return { error: 'No lesson of that falls in term time.' };
+  if (!plan.term || !dates.length) return { error: 'No lesson falls between the start date and the end date.' };
   /* THE TUTOR'S YES IN ADVANCE, and nobody booked twice. */
   if (!lessonInAvailPure_(dates, minutes, availSet(tutor.availability)))
     return { error: personDisplayName(tutor) + ' is not free then: choose a time inside their availability.', why: 'not-free' };
   const price = lessonPrice_(body, tutor, dates, minutes);
   if (!price) return { error: 'That lesson could not be priced.' };
-  const ex = (Array.isArray(it.exdate) ? it.exdate : []).concat(plan.skipped).filter((d, i, a) => a.indexOf(d) === i);
+  const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);
   const ls = Object.assign({}, it, { kind: 'lesson', start: it.start, minutes, rrule: S(it.rrule), rdate: Array.isArray(it.rdate) ? it.rdate : [],
-    exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], dates, term: S(plan.term.name), from,
+    exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], dates, term: S(plan.term.name), from, end,
     tutorId: S(tutor.person_id), learnerId: S(learner.person_id), payerId: S(payer.person_id),
     subject: S(body.subject || it.subject).slice(0, 60), level: S(body.level || it.level).slice(0, 40),
     venue: S(body.venue).slice(0, 80), room: S(body.room).slice(0, 60), meet: lessonMeet_(body.meet),
@@ -489,6 +491,8 @@ function postAddLesson_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me) return postLessonRequest_(body, action, began);
   if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
+  /* NO PREFERENCE (owner, 28 Nov): no tutor named goes to the owner as an unpriced request, priced when a tutor takes it; a named tutor is still checked. */
+  if (lessonOpenAsk_(body)) return postLessonRequest_(Object.assign({}, body, { guestName: personDisplayName(me), guestContact: S(me.email) || S(me.phone), member: true }), action, began);
   const it = { id: 'L-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), start: S(body.start).slice(0, 16), rrule: S(body.rrule).slice(0, 120),
     rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_).slice(0, 20) };
   const got = lessonShape_(me, body, it);
@@ -532,6 +536,8 @@ function docketTake_(t, me, at, it) {
   if (!gone) return 'Your Docket changed: open it again and try once more.';
   return setCell(t, row, 'todo', JSON.stringify(got)) ? '' : 'The people tab has no todo column.';
 }
+/* A BOOKING WITH NO TUTOR NAMED ("No preference", "any" or blank). */
+const lessonOpenAsk_ = body => !S(body.tutorId) && (!S(body.tutor) || /^(no preference|any)$/i.test(S(body.tutor)));
 /* --- A GUEST'S BOOKING (owner, 28 Nov: "let the booking go through... as uniform as possible"): no sign-in asked; the same form's answers go to
    the owner as a request with the guest's name and contact, and the owner makes it a lesson. Nothing is kept on the site. */
 function postLessonRequest_(body, action, began) {
@@ -540,9 +546,9 @@ function postLessonRequest_(body, action, began) {
   const owner = ownerEmail_();
   if (!owner) return jsonOut({ error: 'The request could not be sent: message us instead.' });
   const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
-    ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
+    ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Last lesson', S(body.end)], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
     ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, 300));
-  notify(owner, 'Lesson request: ' + name, 'A visitor asked for a lesson (not signed in).\n\n' + lines.join('\n') + '\n\nReply to them, then add it as a lesson.\n\n— @family.', 'bookings');
+  notify(owner, 'Lesson request: ' + name, (body.member ? 'A family asked for a lesson with no preference of tutor: no tutor is named, so it is unpriced until one takes it.\n\n' : 'A visitor asked for a lesson (not signed in).\n\n') + lines.join('\n') + '\n\nReply to them, then add it as a lesson.\n\n— @family.', 'bookings');
   return jsonOut({ success: true, requested: true });
 }
 /* --- THE LESSONS A PERSON MAY SEE: their own, their children's, the ones they pay for or teach, and every one for an admin; each as

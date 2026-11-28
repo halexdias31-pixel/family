@@ -532,7 +532,7 @@ function dkLessonLine_(ls, now) {
   const who = [ls.learner && ls.as !== 'child' ? 'for ' + ls.learner : '', ls.tutor ? 'with ' + ls.tutor : ''].filter(Boolean).join(' ');
   const facts = [next ? next.replace('T', ' ') : '', String(ls.rrule || '') ? 'weekly' : '', ls.meet ? 'online' : (ls.venue || ''), ls.room || '', who].filter(Boolean).join(' · ');
   /* THE PRICE where the copy carries one (never a child's: the server leaves it off); the paid tick, the owner's alone. */
-  const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson · ' + dkPounds_(ls.totalPence) + ' to the end of ' + (ls.term || 'term') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
+  const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson · ' + dkPounds_(ls.totalPence) + ' in all' + (ls.term ? ' · ' + ls.term : '') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
   const tiles = [ls.meet ? { icon: 'join', label: 'Join', href: ls.meet, leave: true, cls: 'dk-join is-submit' } : null,
     ls.paid && typeof ls.paid === 'object' && ls.term ? { icon: 'tick', label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
       data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean);
@@ -551,7 +551,7 @@ on('dk-lpaid', el => { el.disabled = true;
     .catch(err => { el.disabled = false; toast(why_(err)); }); });
 /* MAKE IT A LESSON (owner, 28 Nov): an event on the Docket gets a learner, a tutor and a place or Meet link — THE SAME item (makeLesson moves it,
    its id, times and repeats kept, into the one lesson record); it counts only from today. */
-const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place'], ['meet', 'Google Meet link (online)']];
+const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place'], ['meet', 'Google Meet link (online)'], ['end', 'Last lesson (yyyy-mm-dd; every week until then)']];
 function dkMakeLessonForm_(i) {
   return [{ type: 'group', look: 'dk-form', blocks: DK_MK_FIELDS.map(([k, cap]) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', attrs: { 'data-dkml': k, maxlength: 200, 'aria-label': cap } }] })) },
     { type: 'tiles', tiles: [{ icon: 'save', label: 'Make it a lesson', act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-mk', data: { at: i } }] }];

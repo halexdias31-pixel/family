@@ -333,9 +333,8 @@ function sessionDatesOf(j) {
    place/room or an online Meet link, and its price (no payment on the site, owner 28 Nov; the owner's private per-term paid tick). It lives
    once, in the learner's own `lessons` cell ({ v: 1, lessons: [...] }), written only by addLesson, makeLesson and lessonPaid, never by a Docket
    save, so nobody edits their own price; the learner's, payer's and tutor's Dockets read it (lessons). The tutor's availability (settings, m09 to su20) is their yes
-   in advance: a lesson inside it is confirmed at once and the tutor is told, never asked. A lesson runs to the end of the term it
-   starts in (school holidays skipped by the term-date rule, termsFor; bank holidays by gov.uk's list, closures); money is counted from the
-   day it became a lesson to the term's end; nobody cancels and nothing is paid or refunded through the site (owner, 28 Nov). Pure parts first (tools/lesson-book.js runs them in the backend vm). */
+   in advance: a lesson inside it is confirmed at once and the tutor is told, never asked. A lesson runs every week from its start date to
+   its end date, no holiday skipped (owner, 28 Nov: no terms); a single lesson can be moved; money is counted from the day it became a lesson to the end date; nobody cancels and nothing is paid or refunded through the site (owner, 28 Nov). Pure parts first (tools/lesson-book.js runs them in the backend vm). */
 const LESSONS_CELL_MAX = 45000, LESSON_MINUTES_MAX = 240;
 const lsMin_ = s => { const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/.exec(S(s)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 6e4 : null; };
 const lsIso_ = m => new Date(m * 6e4).toISOString().slice(0, 16);
@@ -376,21 +375,13 @@ function lessonOccurPure_(it, untilDay) {
   list(it.rdate).map(lsMin_).forEach(m => { if (m != null && (last == null || m <= last)) keep(m); });
   return got.sort((a, b) => a - b).map(lsIso_);
 }
-/* THE TERM A LESSON STARTS IN (or, from a holiday, the next one): `terms` as termsFor gives them ({ name, kind, start, end }). Pure. */
-function lessonTermPure_(startIso, terms) {
-  const day = S(startIso).slice(0, 10), ts = (terms || []).filter(t => t.kind === 'term').map(t => ({ name: t.name, from: lsDay_(t.start), to: lsDay_(t.end) }))
-    .sort((a, b) => (a.from < b.from ? -1 : 1));
-  return ts.find(t => day >= t.from && day <= t.to) || ts.find(t => t.from > day) || null;
-}
-/* WHAT A BOOKING PAYS FOR: every occurrence from the first to the end of its term that is inside a term and not a closed day (bank holiday,
-   INSET); the rest skipped (written to the lesson's exdate, so the one list skips them too). Pure. */
-function lessonPlanPure_(it, terms, closedDays) {
-  const term = lessonTermPure_(it && it.start, terms);
-  if (!term) return { term: null, dates: [], skipped: [] };
-  const inTerm = d => (terms || []).some(t => t.kind === 'term' && d >= lsDay_(t.start) && d <= lsDay_(t.end));
-  const shut = (closedDays || []).map(S), dates = [], skipped = [];
-  lessonOccurPure_(it, term.to).forEach(o => { const d = o.slice(0, 10); (inTerm(d) && shut.indexOf(d) < 0 ? dates : skipped).push(o); });
-  return { term, dates, skipped };
+/* WHAT A BOOKING PAYS FOR (owner, 28 Nov: every week from the start date to the end date, no holiday skipped): every occurrence from the
+   first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
+function lessonPlanPure_(it, endDay) {
+  const to = S(endDay).slice(0, 10), dmy = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
+  if (!/^\d{4}-\d\d-\d\d$/.test(to) || lsMin_(it && it.start) == null) return { term: null, dates: [], skipped: [] };
+  const dates = lessonOccurPure_(it, to);
+  return { term: dates.length ? { name: dmy(dates[0]) + ' \u2013 ' + dmy(to), from: dates[0].slice(0, 10), to } : null, dates, skipped: [] };
 }
 /* THE TUTOR'S YES IN ADVANCE: every hour each occurrence touches is ticked in their availability (`availSet` codes, m09 to su20). Pure. */
 function lessonInAvailPure_(dates, minutes, avail) {
@@ -784,23 +775,6 @@ function bankHolidays(y) {
   return tdBankHolidays_(y).map(h => ({ date: new Date(+h[0].slice(0, 4), +h[0].slice(5, 7) - 1, +h[0].slice(8, 10)), name: S(h[1]) }));
 }
 
-/* EVERY CLOSED DAY FROM LAST YEAR TO NEXT, as `{ date: 'dd/mm/yyyy', name, kind }`. § */
-function closures() {
-  const byDate = {};
-  const put = (d, name, kind) => { const k = fmtDate(d); if (k) byDate[k] = { date: k, name: S(name), kind: kind }; };
-  const y = new Date().getFullYear();
-  [y - 1, y, y + 1].forEach(yr => bankHolidays(yr).forEach(h => put(h.date, h.name, 'bank')));
-  try {
-    const t = read(TAB.holidays);
-    (t.sheet ? t.rows : []).forEach(r => {
-      const when = sheetDate(r.date);
-      if (!when) return;
-      const k = norm(r.kind);
-      if (k === 'inset' || k === 'closed' || k === 'bank') put(when, r.name || k, k === 'bank' ? 'bank' : 'inset');
-    });
-  } catch (err) { /* no tab yet: the computed bank holidays are still right */ }
-  return Object.keys(byDate).map(k => byDate[k]);
-}
 
 /* ---------- daily trigger § */
 function closeFinishedJobs() {
