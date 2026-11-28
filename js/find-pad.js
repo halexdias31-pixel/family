@@ -146,7 +146,25 @@ const PAD_BAR_MS = 400;       // a resting hand's release becomes a click within
 /* AFTER REVIEW (11 Oct, docs/history/338): § */
 const PAD_KEEPUP_PX = 30;     // 3 x the 10px: at a child's 300px/s, 100ms -- past the 50-80ms a thumb rolls or a palm settles in
 const PAD_WITH = 0.5;         // "kept up": half as far as the one that went furthest (a pan or pinch is about 1, a settle falls away)
-const PAD_LAG_MS = 40;        // a finger that reported within this is still reporting: a frame at 60Hz plus a report's spread
+const PAD_LAG_MS = 40;
+/* LOOK OR DRAW (owner, 28 Nov; one rule for a finger and a pencil): a contact inks only once it has gone `PAD_INK_PX` within
+   `PAD_LOOK_MS` of landing; still past that, it is the loupe alone for the whole contact. 8px is under the 10px "has moved"
+   yet past a fingertip's +-4px wobble (11.3 worst case diagonal is rare at landing), and 180ms is under the 200ms "together"
+   and far over the ~50ms a child's drag needs to go 8px, so a stroke started at once never loses its start (it is replayed). */
+const PAD_INK_PX = 8;
+const PAD_LOOK_MS = 180;
+/* A MOUSE IS NOT HELD TO LOOK -- it has no loupe to look with -- so it inks as it always did. */
+const padGated_ = c => isTouchPointer_(c) || isPenPointer_(c);
+/* THE CONTACT'S ANSWER, from its own samples only (so a candidate replayed by `padSwap_` is judged the same):
+   'ink', 'look', or '' while not yet known. */
+function padGate_(c) {
+  if (!c || !padGated_(c)) return 'ink';
+  if (c.gate) return c.gate;
+  if (c.ti !== undefined && c.ti - c.t0 <= PAD_LOOK_MS) return (c.gate = 'ink');
+  if (c.ts - c.t0 > PAD_LOOK_MS) return (c.gate = 'look');
+  return '';
+}
+const padInked_ = g => !!g && padGate_(g.c) === 'ink';        // a finger that reported within this is still reporting: a frame at 60Hz plus a report's spread
 
 /* THE CONTACTS, by `pointerId` (jsdom's `undefined` is a key like any other). § */
 const PAD_TOUCH = new Map();
@@ -225,6 +243,8 @@ function padTrack_(c, x, y, ts) {
   if (d > c.far) c.far = d;
   /* AND WHEN IT FIRST WENT `PAD_KEEPUP_PX`, by this sample's clock -- the moment `padRace_` compares. */
   if (c.tk === undefined && d >= PAD_KEEPUP_PX) c.tk = ts;
+  /* AND WHEN IT FIRST WENT `PAD_INK_PX`: whether it is drawing or looking (`padGate_`). */
+  if (c.ti === undefined && d >= PAD_INK_PX) c.ti = ts;
   if (padDist_(c.pm, c.p) >= PAD_ALSO_PX) { c.pm = c.p.slice(); c.tm = ts; }
   /* AND WHEN, BY THE SAMPLE'S OWN CLOCK. § */
   if (ts > c.ts) c.ts = ts;
@@ -613,6 +633,10 @@ function padStart_(c, at, r) {
 /* ONE SAMPLE OF THE OWNER, THROUGH ITS TOOL. § */
 function padStep_(g, at) {
   let st;
+  /* NOT YET DRAWING: the stroke is kept unseen, and shown whole the moment it is (`padLiveShow_`). */
+  const was = g.inked;
+  g.inked = padInked_(g);
+  if (g.inked && !was && PAD_GO === g && !PAD_HUSH) g.show = true;
   if (g.tool === 'pen' && g.dot) {
     const r = g.raw;
     if (r[r.length - 2] !== at[0] || r[r.length - 1] !== at[1]) r.push(at[0], at[1]);
@@ -630,10 +654,9 @@ function padStep_(g, at) {
     st = PAD_DRAW[g.tool].move(g, g.tool === 'pen' || g.board || (g.tool === 'compass' && g.held) ? at : padPlace_(g, at, false), PAD_ST);
   }
   padLoupeStep_(g, at);
-  if (g.tool === 'pen' && !g.dot) padHoldWatch_(g);
-  if (!st) return;
-  PAD_ST = st;
-  g.dirty = true;
+  if (g.tool === 'pen' && !g.dot && g.inked) padHoldWatch_(g);
+  if (st) { PAD_ST = st; g.dirty = true; }
+  if (g.show) { g.show = false; padLiveShow_(); }
 }
 /* A CANDIDATE'S OWN SAMPLES, in units of its own ink, for the day it turns out to be the finger. */
 function padKeep_(pts, at) {
@@ -693,7 +716,7 @@ function padLiveShow_() {
   padLiveOff_(g);
   g.start = 0;
   /* NOR WHAT CANNOT BE KEPT: § */
-  if (!padShown_(g)) { g.dirty = false; return; }
+  if (!padShown_(g) || !padInked_(g)) { g.dirty = false; return; }
   g.live = [padLivePath_(g, '')];
   if (g.tool === 'pen') padChunks_(g);
   else { g.live[0].setAttribute('d', padPath_(PAD_ST, g.k, true)); g.dirty = false; padAid_(g); }
@@ -702,9 +725,9 @@ function padLiveShow_() {
 function padLive_() {
   const g = PAD_GO;
   if (!g || PAD_HUSH || !g.dirty) return;
-  if (g.tool === 'pen') { padFrameWant_(); return; }
+  if (g.tool === 'pen') { if (padInked_(g)) padFrameWant_(); else g.dirty = false; return; }
   g.dirty = false;
-  if (!padShown_(g)) return;
+  if (!padShown_(g) || !padInked_(g)) return;
   const live = g.live[0];
   if (live) live.setAttribute('d', padPath_(PAD_ST, g.k, true));
   padAid_(g);

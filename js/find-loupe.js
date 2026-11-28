@@ -214,7 +214,7 @@ function padFrame_() {
   if (PAD_DUE) padJudge_(false);
   if (PAD_GO && PAD_GO.refused) padRace_(PAD_GO, false);
   const g = PAD_GO;
-  if (g && g.dirty && !PAD_HUSH && g.tool === 'pen') { padChunks_(g); if (padShown_(g)) padAid_(g); }
+  if (g && g.dirty && !PAD_HUSH && g.tool === 'pen' && padInked_(g)) { padChunks_(g); if (padShown_(g)) padAid_(g); }
   /* AND THE LOUPE, here and nowhere else (357). */
   if (g) padLoupe_(g);
 }
@@ -307,7 +307,8 @@ function padCommit_() {
   const g = PAD_GO;
   padHoldClear_();
   if (!g) return;
-  let st = PAD_DRAW[g.tool].end(g, PAD_ST);
+  /* A LOOK, NEVER A MARK (owner, 28 Nov): a contact that never went `PAD_INK_PX` in time stores nothing. */
+  let st = padInked_(g) ? PAD_DRAW[g.tool].end(g, PAD_ST) : null;
   PAD_ST = null; PAD_GO = null; PAD_HUSH = null; PAD_DUE = null;
   /* THE FRAME NOT YET RUN IS DONE HERE, NOW: the stroke is stored from every sample fed, and drawn below
      from what was stored -- never from what the last frame happened to have drawn. */
