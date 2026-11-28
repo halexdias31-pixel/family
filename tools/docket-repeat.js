@@ -30,7 +30,7 @@ const RULES = [
   ['(1) weekly on two days, from a start years back (BYDAY=MO,TH)', P => occ(P, { start: '2020-01-06T09:00', rrule: 'FREQ=WEEKLY;BYDAY=MO,TH' }, '2026-11-27', '2026-12-08')
     === '2026-11-30T09:00,2026-12-03T09:00,2026-12-07T09:00'],
   ['(1) every other week (INTERVAL=2)', P => occ(P, { start: '2026-11-28T10:00', rrule: 'FREQ=WEEKLY;INTERVAL=2' }, '2026-11-28', '2026-12-31') === '2026-11-28T10:00,2026-12-12T10:00,2026-12-26T10:00'],
-  ['(2) before it starts it is later, "from 14:30"', P => { const L = LIST(), g = at(P, '14:00', L); return g.open.indexOf(1) < 0 && P.dkWhen_(g.when[1], DAY + ' 14:00') === 'from 14:30'; }],
+  ['(2) before it starts today it is open, climbing toward its time (owner, 28 Nov; tools/docket-plan.js), saying "from 14:30"', P => { const L = LIST(), g = at(P, '14:00', L); return g.open.indexOf(1) >= 0 && P.dkWhen_(g.when[1], DAY + ' 14:00') === 'from 14:30'; }],
   ['(2) once it starts it is open, on top (above a wake item)', P => at(P, '14:30', LIST()).open[0] === 1],
   ['(2) a tick is that occurrence\'s; done for the day, then back on its own day ("from Wed 18:00")', P => { const L = LIST(); P.dkTick_(L, 1, true, DAY + ' 14:40');
     const sun = '2026-11-29 09:00', g = P.dkSort_(L, sun, []);

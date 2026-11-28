@@ -152,7 +152,10 @@ function dkTick_(items, i, on, now, pick) {
    is information only, owner 28 Nov: "ignore place and order only by efficiency").
    (owner, 27 Nov: "run from the top down without it giving me a bad order"; every rule a number, none a feeling). Pure and deterministic:
    the items, London's now ('YYYY-MM-DD HH:MM') and the owner's leave times (dkLeaves_: their events away from home; none known, none assumed).
-   An event (`start`, dkOccur_) is pinned: open, above the rest, once its occurrence in hand has begun; later until then.
+   An event (`start`, dkOccur_) is pinned: open, above the rest, once its occurrence in hand has begun. Its next occurrence today that has not begun is
+   open too (owner, 28 Nov: it rises as its time nears), with a latest start = its start - `lead` (minutes to get ready and there; unknown DK_UNKNOWN_MIN):
+   walking the plan's order from now, adding each item's minutes, it goes just before the first item that would pass that latest start (at the top when
+   no slack is left; several, soonest latest start first); `when[i]` its start, so its line says it. Another day's occurrence: later until then.
    An item may say `minutes` (hands-on), `runs` (unattended after), `place` (home/out/desk/phone/anywhere), `stay` (must be at `place` WHEN `runs` ends: owner 28 Nov, the machine beeps; out during the run is fine),
    `from`/`until` ('HH:MM': start at or after `from`, finish minutes+runs by `until`), `days` ('mon-sat', js/form.js clashDays_), `group` (a name `before` can use, e.g. "meal"; it orders nothing),
    `date` (a one-off's hard deadline) and `options` (a slot's choices). Groups: `open` (can start now, in plan order), `later` (cannot yet; `when[i]` the
@@ -171,7 +174,7 @@ function dkSort_(items, now, leaves) {
   const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
   const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? DK_UNKNOWN_MIN : num(it.minutes));
-  const g = { standing: [], open: [], later: [], missed: [], done: [], when: {} };
+  const g = { standing: [], open: [], later: [], missed: [], done: [], when: {} }, ev = {};
   /* THE FIRST MINUTE (from today's 00:00, at or after `at`) IT MAY START AND STILL FINISH: in its days, its window, and, a `stay` one, with no leave
      over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
   const startAt = (it, at) => {
@@ -199,6 +202,7 @@ function dkSort_(items, now, leaves) {
     if (dkEv_(it)) { const k = dkSlot_(it, now), m = dkMin_(k) - dkMin_(day);
       if (!k) return g.done.push(i);
       if (m <= t) return g.open.push(i);
+      if (m < 1440) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? DK_UNKNOWN_MIN : num(it.lead)); return; }
       g.later.push(i); g.when[i] = m < 7 * 1440 ? m : null; return; }
     if (!dkRep_(it) && it.date && String(it.date) < day) return g.missed.push(i);
     const at = startAt(it, t);
@@ -241,6 +245,15 @@ function dkSort_(items, now, leaves) {
     if (!ok.length) break;
     g.open = ok[0].o;
   }
+  /* A COMMITMENT CLIMBS AS ITS TIME NEARS: before the first item that would make the running total (unknown minutes DK_UNKNOWN_MIN) pass its latest
+     start. Placed last, after `before` and out-while-it-runs: its time wins; `before` never pushes it below an item. */
+  const up = g.open.filter(i => ev[i] != null).sort((a, b) => ev[a] - ev[b] || a - b);
+  let o = g.open.filter(i => ev[i] == null), lo = 0;
+  while (lo < o.length && dkEv_(items[o[lo]]) && ev[o[lo]] == null) lo++;
+  up.forEach(e => { let run = t, k = 0;
+    for (; k < o.length; k++) { if (k >= lo && run + mins(items[o[k]]) > ev[e]) break; run += mins(items[o[k]]); }
+    o.splice(k, 0, e); lo = k + 1; });
+  g.open = o;
   g.later.sort((a, b) => (g.when[a] == null ? 1e9 : g.when[a]) - (g.when[b] == null ? 1e9 : g.when[b]) || a - b);
   return g;
 }
@@ -366,7 +379,7 @@ function dkSave_() {
 function dkNowNextOf_(items, now, leaves) {
   const g = dkSort_(items, now, leaves), row = (i, tags, missed) => ({ at: String(i), title: dkTitle_(items[i], now, items), missed: !!missed, tags });
   return { name: text_('docket'), head: text_('docket'), done: text_('dk-all-done'),
-    rows: g.open.map(i => row(i, [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)])), g.missed.map(i => row(i, [text_('dk-missed')], true))) };
+    rows: g.open.map(i => row(i, g.when[i] != null ? [dkWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)])), g.missed.map(i => row(i, [text_('dk-missed')], true))) };
 }
 /* THE PLAIN-TEXT ADDRESS'S ANSWER (owner, 21 Nov): dkNowNextOf_ said in one line, for Siri or any assistant to read aloud.
    The backend says it by this copy (tools/cards-gen.js TAKE), so the address and the card cannot differ. tools/docket-address.js checks it. */
@@ -572,7 +585,7 @@ function dkCard_() {
   if (!may_('owner')) return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: dkLessonBlocks_(now), tiles: [] }));
   const g = dkSort_(dkLoad_(), now, dkLeavesNow_());
   return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [],
-    body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i))).concat(g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now)))).concat(dkLessonBlocks_(now))
+    body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : ''))).concat(g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now)))).concat(dkLessonBlocks_(now))
       .concat(g.missed.length ? cardFold_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : [])
       /* TERM DATES ARE EVENTS ON THE ONE LIST (js/arcade.js tdEvents_: the one rule, your account's shift): the next four, folded, never ticked. */
       .concat(typeof tdEvents_ === 'function' ? cardFold_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',

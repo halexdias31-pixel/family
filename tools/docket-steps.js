@@ -74,7 +74,7 @@ const STEP_MUTS = [
   ['ticked per step', s => s.replace("[{ type: 'text', look: 'dk-step', text: (n + 1) + '. ' + x.name }]", "[{ type: 'tick', text: (n + 1) + '. ' + x.name }]")],
   ['standing open', s => s.replace('    if (it.standing === true) return g.standing.push(i);\n', '')],
   ['standing tickable', s => s.replace('if (!it || it.standing === true) return false;', 'if (!it) return false;')],
-  ['standing not drawn first', s => s.replace('body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i)))', 'body: g.open.map(i => dkLine_(i)).concat(g.standing.map(i => dkStandLine_(i)))')],
+  ['standing not drawn first', s => s.replace("body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : '')))", "body: g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : '')).concat(g.standing.map(i => dkStandLine_(i)))")],
   ['steps not drawn', s => s.replace('    ...dkSteps_(it, i),\n', '')],
 ];
 const drawn = js => /body: g\.standing\.map\(i => dkStandLine_\(i\)\)\.concat\(g\.open\.map/.test(js) && /\n    \.\.\.dkSteps_\(it, i\),\n/.test(js);
