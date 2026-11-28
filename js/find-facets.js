@@ -86,17 +86,13 @@ const dateKey_ = v => {
 /* THE KINDS TAB'S ORDER, for answers that are all kinds (What kind) or all groups of them (What for). */
 function kindRank_() {
   const m = kindMap_(), labels = new Map();
-  /* AN ANSWER ABOVE KINDS (kinds.json `find.under`) STANDS JUST BEFORE THE FIRST OF THEM. */
-  Object.keys(m).sort((a, b) => m[a].at - m[b].at).forEach(k => {
-    if (kindUnder_(k) && !labels.has(kindUnder_(k))) labels.set(kindUnder_(k), labels.size);
-    if (!labels.has(m[k].label)) labels.set(m[k].label, labels.size);
-  });
+  Object.keys(m).sort((a, b) => m[a].at - m[b].at).forEach(k => { if (!labels.has(m[k].label)) labels.set(m[k].label, labels.size); });
   const groups = new Map(groupOrder_().map((g, i) => [g, i]));
   return { labels, groups };
 }
 /* LISTS WHOSE OWN ORDER IS THE ORDER (473): § */
-/* FIND'S FRONT MENU, in the owner's order (4 Nov): the first question's answers, whatever kinds stand under them — kinds.json `doors`. */
-const FRONT_ORDER = ITEM_KINDS.doors.map(d => d.name);
+/* FIND'S FIRST SCREEN (owner, 28 Nov): exactly the doors on the front, Docket and Find — kinds.json `doors` not `front: false`. */
+const FRONT_ORDER = ITEM_KINDS.doors.filter(d => d.front !== false).map(d => d.name);
 /* THE DOORS' OWN MENUS IN THE OWNER'S ORDER (batch C): account types, who. */
 /* ONE LEVEL LADDER (owner, 17 Nov: KS3 and GCSE side by side in the alphabet felt wrong): a Level menu steps up settings.json `levels.list`
    by rung; a level off the ladder (rung 0) stands just below the rung that shares its key stage (AS before A-Level, 11+ before SATs), else after the ladder. */
@@ -242,10 +238,23 @@ function facetTally_(items, facet) {
   return out;
 }
 
+/* THE ANSWERS EVERY CARD OF A LIST CARRIES (spelt once), or an empty set the moment one card lacks them all. */
+function everyCarries_(items, facet) {
+  let s = null;
+  for (const x of items) {
+    const k = new Set(facetOwn_(facet, x).map(spellKey_));
+    s = s ? new Set([...s].filter(v => k.has(v))) : k;
+    if (!s.size) break;
+  }
+  return s || new Set();
+}
 /** The distinct values of one facet across a set, with how many each would leave. */
 /* AN ANSWER SPELT LIKE A CHOSEN CHIP IS NEVER OFFERED (830), under any question: § */
 function facetValues(items, facet) {
-  const all = facetTally_(items, facet).values;
+  /* RULE 4 (owner, 28 Nov): AN ANSWER EVERY CARD IN THE LIST CARRIES CHANGES NOTHING, so it is never offered (a topic on all ten cards beside the others).
+     The doors are the exception: the first screen is always both. */
+  const tally = facetTally_(items, facet).values, every = facet.field === 'kindLabel' ? null : everyCarries_(items, facet);
+  const all = !every || !every.size ? tally : tally.filter(v => ![v.value].concat(v.also || []).some(u => every.has(spellKey_(u))));
   const chips = ((STUFF && STUFF.filters) || []).filter(c => c && !c.any && c.field !== facet.field).map(c => spellKey_(c.value));
   if (!chips.length) return all;
   const said = v => chips.includes(spellKey_(v.value)) || chips.includes(spellKey_(v.show || v.text || v.value));
@@ -257,17 +266,13 @@ const FACET_MAX_ANSWERS = 40;
 
 /* KINDS UNDER KINDS (546, 610): § */
 /* What kind offers the one above (`kindLabel`); the kind itself is asked after it (`kindOwn`). */
-/* Each kind's door is its `find.under` in kinds.json (kindMap_). */
-const kindUnder_ = k => (kindMap_()[k] || {}).under || '';
-/* A RETURNED WIDGET THAT IS A BROWSABLE THING (batch B) is its own front answer: FIND_WIDGET_GROUPS (arcade.js). */
-/* ITS TAG SAYS ONE DOOR: § */
-function kindTopTag_(x) {
-  const l = asList_(kindTop_(x)); if (l.length < 2) return l[0] || '';
-  let g = '';
-  try { const f = chipsOn_(STUFF.filters, 'kindLabel').find(f => l.indexOf(f.value) >= 0); g = f ? f.value : kindOf_(x).group; } catch (e) { g = ''; }
-  return l.indexOf(g) >= 0 ? g : l[0];
-}
-function kindTop_(x) { return (x && x.top) || (x && x.widget && typeof FIND_WIDGET_GROUPS !== 'undefined' && FIND_WIDGET_GROUPS[x.widget.id]) || (x && kindUnder_(x.kind)) || ''; }
+/* EACH KIND'S DOOR, GENERATED (owner, 28 Nov: two doors): the first kinds.json door that claims it by name (`kinds`) or by its What-for group (`groups`),
+   else the door that claims nothing (Find). No kind says where it stands. */
+const kindUnder_ = k => { const m = kindMap_()[k]; if (!m) return '';
+  const D = ITEM_KINDS.doors, own = asList_(m.group);
+  const d = D.find(d => asList_(d.kinds).indexOf(m.kind) !== -1 || asList_(d.groups).some(g => own.indexOf(g) !== -1)) || D.find(d => !d.kinds && !d.groups);
+  return d ? d.name : ''; };
+function kindTop_(x) { return (x && x.top) || (x && kindUnder_(x.kind)) || ''; }
 /* 680: a kind spelt like the kind above it is never offered twice (What kind, then Which). */
 function notTop_(x, v) { const top = asList_(kindTop_(x)).map(spellKey_); const l = [].concat(v || []).filter(k => k && top.indexOf(spellKey_(k)) === -1); return l.length > 1 ? l : (l[0] || ''); }
 
@@ -331,18 +336,23 @@ function echoInside_(F, G) {
 /* THE NEXT QUESTION, or nothing — ONE PRINCIPLE (owner, 24 Nov): GENERAL BEFORE SPECIFIC. The first facet in the door's one fixed order (facetOrder_) that splits the list. */
 function nextFacet(items) {
   const asked = STUFF.filters.map(f => f.field);
+  /* THE DOORS ARE ALWAYS THE FIRST QUESTION (owner, 28 Nov); what is below them is generated. */
+  if (!asked.length) { const K = facetBy('kindLabel'); if (K) return K; }
   for (const facet of facetOrder_()) {
-    if (asked.indexOf(facet.field) === -1 && !facetWhy_(items, facet)) return facet;
+    /* AND ONLY IF ONE OF ITS ANSWERS CHANGES THE LIST (rule 4): every card carrying all of them is no question. */
+    if (asked.indexOf(facet.field) === -1 && !facetWhy_(items, facet) && facetValues(items, facet).length) return facet;
   }
   return null;
 }
 
-/* THE DOOR a list is under: its What kind chip (Practice, Library…), or '' before one is chosen. */
+/* THE DOOR a list is under: its first chip (Docket, Find), or '' before one is chosen. */
 const facetDoor_ = () => ((STUFF && STUFF.filters) || []).filter(f => f.field === 'kindLabel' && !f.any).map(f => f.value).join('|');
 
-/* ONE FIXED ORDER PER DOOR (owner, 24 Nov), counted ONCE from every item of the door — never the narrowed list — so it is the same whatever was tapped.
-   B NESTS IN A when every card with a B answer has exactly one A answer and each B answer sits inside exactly one A answer, and not the
-   other way round (the same split twice is a tie). A is asked before every B that nests in it; ties and unrelated tags keep `sort_order`. */
+/* ONE FIXED ORDER PER DOOR, GENERATED (owner, 24 and 28 Nov), counted ONCE from every item of the door — never the narrowed list — so it is the same whatever was tapped.
+   RULE 2, NESTING BY IMPLICATION: B NESTS IN A when every card with a B answer has exactly one A answer and each B answer sits inside exactly one A answer,
+   and not the other way round (the same split twice is a tie). A is asked before every B that nests in it.
+   RULE 3, MOST GENERAL FIRST: of the tags free to go next, the one on the most cards; between equals, the one that splits them most evenly
+   (the fewest cards left, on average, after one tap). No hand order: `sort_order` only breaks an exact tie. */
 const ORDER_MEMO_ = { from: null, m: {}, why: {} };
 function facetOrder_(door) {
   const all = stuffItems();
@@ -375,10 +385,19 @@ function facetOrder_(door) {
   };
   const over = new Map(list.map(F => [F.field, []]));
   for (const B of live) for (const A of live) if (A !== B && inside(B, A) && !inside(A, B)) over.get(B.field).push(A.field);
-  /* Placed in sort_order, each tag once every tag it nests in is placed; a loop (none expected) falls back to sort_order. */
+  /* How general (cards with an answer) and how even (cards left after a tap, on average; cards with no answer stay as one heap). */
+  const N = items.length || 1, score = new Map(list.map(F => {
+    const at = has[F.field], n = new Map();
+    for (const k of at.values()) k.forEach(v => n.set(v, (n.get(v) || 0) + 1 / k.length));
+    let left = (N - at.size) * (N - at.size);
+    for (const c of n.values()) left += c * c;
+    return [F.field, { on: live.indexOf(F) !== -1 ? at.size : -1, left: left / N }];
+  }));
+  const better = (F, G) => { const a = score.get(F.field), b = score.get(G.field); return a.on !== b.on ? a.on > b.on : a.left !== b.left ? a.left < b.left : false; };
   const out = [], done = new Set(), left = list.slice();
   while (left.length) {
-    let i = left.findIndex(F => over.get(F.field).every(f => done.has(f)));
+    let i = -1;
+    left.forEach((F, j) => { if (over.get(F.field).every(f => done.has(f)) && (i < 0 || better(F, left[i]))) i = j; });
     if (i < 0) i = 0;
     const F = left.splice(i, 1)[0];
     out.push(F); done.add(F.field);

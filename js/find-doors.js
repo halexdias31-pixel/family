@@ -3,6 +3,8 @@
 
 /* THE FRONT DOOR'S FIELD (batch C): Booking, Practice… are answers to it; `forIs_`, `book-with` and the receipts set and read this, never a literal. */
 const DOOR_FIELD = 'kindLabel';
+/* THE BOOKING FORM'S PLACE IN FIND, read off its kind (its door, then its What-for group): Find › Booking. */
+const bookingFilters_ = () => { const m = kindMap_().bookform || {}; return [{ field: DOOR_FIELD, value: kindUnder_('bookform') }, { field: 'forLabel', value: m.group }]; };
 
 
 /* ---------- PROFILES: who they are is the menu; admin-only answers are asked by rank ---------- */
@@ -32,7 +34,7 @@ function profileDoorItems_() {
     out.push({ kind: 'person', name: fmtName_(p) || p.handle, key: 'person:' + id, sub: '', image: p.image || '', row: p,
       profileType: profileTypes_(p, tutor), text: [p.title, p.name, p.handle, p.role].filter(Boolean).join(' ') });
   };
-  /* Tutors are Booking's tutor items, tagged Profiles too (kinds.json `find.under`): never a second card here. */
+  /* Tutors are Booking's tutor items (Find › Booking › Staff): never a second card here. */
   ((DATA && DATA.tutors) || []).forEach(t => { if (t) seen[String(t.personId || t.title || t.handle || '')] = 1; });
   if (seeMay_('find:all-people')) ((DATA && DATA.everyone) || []).filter(p => p && p.title).forEach(p => add(p, false));
   /* ADD A PERSON (add-person): one card for an admin, in Settings › Admin beside the other admin tools (owner, 17 Nov), not atop Profiles; drawn by `personAddCard_` (me-people.js). */
@@ -197,23 +199,19 @@ function doorItems_() {
 /* SETTINGS AND BOOKING (owner, 13 Nov: a guest books through Find's steps and signs in to Send); no Venues on the signed-out front. */
 /* LEARN (owner, 26 Nov: Practice and Library one door) answers by card, below. AND THE LIBRARY (owner, 15 Nov), by ONE permissions row (`item` library:read for `anyone`): never a question, its answer or Practice. */
 /* AND QUESTIONS AND PRACTICE (owner, 18 Nov: guests do questions too), by the one row `item` question:read for `anyone`. */
-/* AND EVERY DOOR THAT HOLDS NOBODY'S PERSONAL DATA (owner, 18 Nov: "guests see everything"): Tools.
+/* AND EVERY WHAT-FOR GROUP THAT HOLDS NOBODY'S PERSONAL DATA (owner, 18 Nov: "guests see everything"): Tools.
    Profiles stay signed in — they hold children's names and words (rule: a child's data only to the child, parents, tutors, admins). */
-/* Each by its own permissions row, `item` <door>:read for `anyone` (actions.json); Library and Practice answer by card below, not by door. */
-const guestDoors_ = () => typeof can_ !== 'function' ? [] : FRONT_ORDER.filter(d => d !== 'Learn' && PRACTICE_DOORS.indexOf(d) === -1 && can_('anyone', 'item', d.toLowerCase() + ':read'));
+/* Each by its own permissions row, `item` <group>:read for `anyone` (actions.json); Library and Practice answer by card below, not by group. */
+const guestGroups_ = () => typeof can_ !== 'function' ? [] : groupOrder_().filter(g => can_('anyone', 'item', String(g).toLowerCase() + ':read'));
 /* AND EVERY KIND kinds.json opens to `anyone` (`see.who`; owner, 28 Nov: "normal access to everything"): the tutor directory, venues, levels, their prices hidden (roles.may.prices). */
 const guestKind_ = x => !!x && String((((ITEM_KINDS.kinds || {})[x.kind] || {}).see || {}).who || '').split(',').map(w => w.trim()).indexOf('anyone') !== -1;
-function findSignedOut_(x) { const doors = guestDoors_(); return guestKind_(x) || kindTop_(x) === 'Settings' || asList_(kindTop_(x)).some(t => doors.indexOf(t) !== -1) || x.kind === 'bookform' || (guestLibrary_() && libraryCard_(x)) || (guestPractice_() && practiceCard_(x)); }
+function findSignedOut_(x) { const gs = guestGroups_(); return guestKind_(x) || kindTop_(x) === 'Settings' || asList_(x.groups || kindOf_(x).group).some(g => gs.indexOf(g) !== -1) || x.kind === 'bookform' || (guestLibrary_() && libraryCard_(x)) || (guestPractice_() && practiceCard_(x)); }
 const guestPractice_ = () => typeof can_ === 'function' && can_('anyone', 'item', 'question:read');
-/* PRACTICE IS NO DOOR (queue item 9, 24 Nov): its kinds are answers of their own, marked `practice` in kinds.json doors. */
-const PRACTICE_DOORS = ITEM_KINDS.doors.filter(d => d.practice).map(d => d.name);
-const practiceDoor_ = x => asList_(kindTop_(x)).some(t => PRACTICE_DOORS.indexOf(t) !== -1);
-const practiceCard_ = x => !!x && x.kind !== 'answer' && (x.kind === 'question' || practiceDoor_(x));
+const practiceCard_ = x => !!x && x.kind === 'question';
 const guestLibrary_ = () => typeof can_ === 'function' && can_('anyone', 'item', 'library:read');
 /* A LIBRARY CARD: a Learning thing that is not practice — questions, their answers and the Practice widgets are signed in. */
 function libraryCard_(x) {
   if (!x || x.kind === 'question' || x.kind === 'answer') return false;
-  if (practiceDoor_(x) && x.kind !== 'practical') return false;
   return asList_(x.groups || kindOf_(x).group).indexOf('Learning') !== -1;
 }
 
@@ -248,6 +246,8 @@ function findSettings_(type) {
     inFinder_(FINDER, () => paintStuff());
   } catch (e) { oops_(e, 'doors:settings'); }
 }
+/* YOUR OWN FACE IN THE TOP BAR (topbarMe_, shell-pages.js) opens your profile: Settings. */
+on('me-open', () => findSettings_(''));
 /* AN OLD SCREEN'S NAME (a link, a button, a tab remembered on the phone; screens-moved.json): Settings for its account type, or its door. */
 function oldBranch_(id) {
   const to = String(screenMoved_()[id] || '').split(':');
@@ -256,7 +256,9 @@ function oldBranch_(id) {
   /* `find:<door>:<field>=<value>` opens the door with that tag already chosen: Profiles › Apprentice; `find::<field>=<value>` the tag alone (Saved). */
   const pick = /^(\w+)=(.+)$/.exec(to.slice(2).join(':'));
   if (!to[1] && !pick) return false;
-  const filters = (to[1] ? [{ field: DOOR_FIELD, value: to[1] }] : []).concat(pick ? [{ field: pick[1], value: pick[2] }] : []);
+  /* AN OLD HAND-MADE DOOR (Profiles, Booking, Learn…) is behind Find now; one that is a What-for group's name keeps that tag. */
+  const door = to[1] && ((MOVED_ANSWERS.kindLabel || {})[to[1]] || to[1]), group = door !== to[1] && groupOrder_().indexOf(to[1]) !== -1;
+  const filters = (door ? [{ field: DOOR_FIELD, value: door }] : []).concat(group ? [{ field: 'forLabel', value: to[1] }] : [], pick ? [{ field: pick[1], value: pick[2] }] : []);
   finderSet_(FINDERS.stuff, { filters, show: true }); go('stuff'); return true;
 }
 

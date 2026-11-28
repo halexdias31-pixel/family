@@ -835,7 +835,7 @@ on('job-take-seat', el => {
   /* THE SAME RULE AS CHOOSING IT ON THE FORM: the class answers subject, level, place and seats (`joiningSet_`). */
   joiningSet_();
   closeStep_();
-  finderSet_(FINDERS.stuff, { filters: [{ field: DOOR_FIELD, value: 'Booking' }], show: true });
+  finderSet_(FINDERS.stuff, { filters: bookingFilters_(), show: true });
   go('stuff');
   /* ONE PAGE ON FROM THE QUESTION, which is the form. */
   PAGE.stuff = stuffQuestionPage_() + 1;
@@ -853,7 +853,7 @@ on('job-join', el => {
   /* THE SAME RULE AS CHOOSING IT ON THE FORM: the class answers subject, level, place and seats (`joiningSet_`). */
   joiningSet_();
   closeStep_();
-  finderSet_(FINDERS.stuff, { filters: [{ field: DOOR_FIELD, value: 'Booking' }], show: true });
+  finderSet_(FINDERS.stuff, { filters: bookingFilters_(), show: true });
   go('stuff');
   PAGE.stuff = stuffQuestionPage_() + 1;
   paintPager('stuff', true);

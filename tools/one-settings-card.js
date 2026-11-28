@@ -44,7 +44,11 @@ async function run() {
         return { n: c.getAttribute('aria-label') || '?', rows: rows.filter(r => r.offsetHeight > 0 && (r.matches('input, select, textarea, button, .tile') || r.innerText.trim())).length, text: L ? L.innerText : '' }; }));
     try {
       const out = { see, cards: [], hist: null };
-      out.cards = await SB.retry(async () => { await SB.tap(pg, 'Settings'); await SB.tap(pg, 'Doesn\'t matter'); await pg.waitForTimeout(1500); return cards(); }, r => r.length > 0);
+      /* SETTINGS IS YOUR OWN PROFILE (owner, 28 Nov), never a chip on the first screen: opened as the profile opens it, then "Doesn't matter" to every
+         question the generated path asks there (who for, then which kind for an admin) until its cards are drawn. */
+      out.cards = await SB.retry(async () => { await pg.evaluate(() => findSettings_(''));
+        for (let i = 0; i < 4; i++) { await SB.tap(pg, 'Doesn\'t matter'); await pg.waitForTimeout(1500); const c = await cards(); if (c.length) return c; }
+        return cards(); }, r => r.length > 0);
       const has = () => pg.evaluate(s => document.body.innerText.indexOf(s) >= 0, SAID);
       if (see === 'child') out.hist = (out.cards.find(c => c.n === 'Progress') || {}).text && (await has());
       if (see === 'admin') {

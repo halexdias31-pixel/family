@@ -434,8 +434,8 @@ function findPlaceBack_(F) {
 const RETIRED_SHELVES = ['@family. textbooks', 'Icons'];
 /* AN ANSWER THAT WENT, by its facet: the textbooks shelf (347), and `Bundles`, which stopped being a kind to ask for (396). */
 const RETIRED_ANSWERS = { shelf: RETIRED_SHELVES, kindLabel: ['Bundles', 'Icons', 'Inserts', 'Content'], documentType: ['Insert'] };
-/* AN ANSWER THAT WAS RENAMED (504): the `Books` shelf is `Writings`; the Practice and Library doors are one, Learn (owner, 26 Nov). */
-const MOVED_ANSWERS = { shelf: { Books: BIBLE_SHELF }, kindLabel: { Practice: 'Learn', Library: 'Learn' } };
+/* AN ANSWER THAT WAS RENAMED (504): the `Books` shelf is `Writings`; every old hand-made door is behind Find (owner, 28 Nov: two doors). */
+const MOVED_ANSWERS = { shelf: { Books: BIBLE_SHELF }, kindLabel: Object.fromEntries(['Practice', 'Library', 'Learn', 'Videos', 'Coming soon', 'Profiles', 'Booking', 'Tools'].map(d => [d, 'Find'])) };
 /* A FACET WHOSE KEPT ANSWERS ARE READ AGAIN by a rule rather than a list: a translation (546). */
 const MOVED_BY_FACET = { wText: f => placeTextMoved_(f) };
 const placeChipMoved_ = f => (f && MOVED_ANSWERS[f.field] && MOVED_ANSWERS[f.field][f.value]
@@ -458,19 +458,10 @@ function placeChipDead_(f) {
 
 /* ---------- ONE LIST FOR BOTH FINDERS, COUNTED ONCE § */
 let FUNNEL_MEMO = { key: null, from: null, items: null };
-/* DOORS SWITCHED OFF FOR NOW (owner, 10 Nov): their things leave Find and one greyed Coming soon card waits under each, as Videos does. Empty the list to turn them back on. */
-const DOORS_OFF = [];
-function doorsOff_(items) {
-  if (!DOORS_OFF.length) return items;
-  const off = x => { let t = []; try { t = asList_(kindTop_(x)); } catch (e) { return false; } return t.length > 0 && t.every(d => DOORS_OFF.indexOf(d) >= 0); };
-  /* A THING UNDER AN OFF DOOR AND ANOTHER (a tutor: Booking and Profiles) stays under the other only. */
-  const keep = x => { let t = []; try { t = asList_(kindTop_(x)); } catch (e) { return x; } const k = t.filter(d => DOORS_OFF.indexOf(d) < 0); return k.length === t.length ? x : Object.assign({}, x, { top: k.length === 1 ? k[0] : k }); };
-  return items.filter(x => !off(x)).map(keep).concat(DOORS_OFF.map(d => ({ kind: 'soon', name: d, sub: d, image: '', key: 'soon:door:' + d, soon: 'widget', soonId: d, top: d, text: d })));
-}
 function stuffItems() {
   const key = itemMemoKey_();
   if (!(FUNNEL_MEMO.from === DATA && FUNNEL_MEMO.key === key)) {
-    FUNNEL_MEMO = { key: key, from: DATA, items: doorsOff_(stuffItemsBuild_()).filter(kindSees_) };
+    FUNNEL_MEMO = { key: key, from: DATA, items: stuffItemsBuild_().filter(kindSees_) };
   }
   /* THE WRITINGS THIS FUNNEL STARTED WITH (520): an index that comes after an answer joins at the next fresh start. */
   const admit = writingAdmit_();
@@ -523,7 +514,7 @@ function findPeopleItems_() {
       kind: w.kind, name: w.name || w.title || w.label || String(w.id), sub: w.what || '', image: '',
       groups: w.groups, widget: w, text: [w.name, w.what, w.label].filter(Boolean).join(' '),
     })).filter(x => typeof TIER_OFF_WIDGETS === 'undefined' || TIER_OFF_WIDGETS.indexOf(String(x.widget.id)) === -1),
-    /* THE OWNER'S DOCKET (kinds.json kind `docket`): an item a card, under Tools › Docket › its list. */
+    /* THE OWNER'S DOCKET (kinds.json kind `docket`): an item a card, behind the Docket door › its list. */
     ...(typeof dkItems_ === 'function' ? dkItems_() : []),
     ...soonItems_(),
     /* POSTS, PROFILES, SETTINGS AND VIDEOS (batch C): their items and menus are find-doors.js's. */

@@ -9,11 +9,11 @@ used most; merge at the single source (a style.css token or the one rule that se
 
 | property | distinct |
 |---|---|
-| card.radius | 4 |
-| card.padding | 4 |
-| card.border | 5 |
+| card.radius | 3 |
+| card.padding | 3 |
+| card.border | 3 |
 | card.shadow | 1 |
-| card.background | 4 |
+| card.background | 3 |
 | card.gap | 0 |
 | card.margin | 2 |
 | button.radius | 3 |
@@ -23,16 +23,16 @@ used most; merge at the single source (a style.css token or the one rule that se
 | button.background | 13 |
 | button.font-size | 2 |
 | button.color | 11 |
-| text.font-size | 3 |
-| text.color | 9 |
-| card.shape | 5 |
+| text.font-size | 1 |
+| text.color | 4 |
+| card.shape | 3 |
 
 ## Merges, cheapest first
 
 | # | property | from (uses) | to (uses) | won by | seen at |
 |---|---|---|---|---|---|
-| 1 | text.font-size | `11.115px` (2) | `12.35px` (30) | most used | Learn tspan |
-| 2 | text.font-size | `12.35px` (30) | `14.82px` (1479) | most used | Learn sup; Learn sub |
+
+None: no two values are near-twins.
 
 ## Every distinct value still present
 
@@ -40,154 +40,142 @@ Each property's values, most used first, with where they are seen and the rule (
 source order, so a pointer rather than the cascade. Distant variety is merged by the same rule: a calc()-derived value gives way to its base,
 otherwise the most used wins.
 
-### card.radius (4)
+### card.radius (3)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `0px` | 157 | Find .card.fc; Booking .card.fc; Profile .card.fc; Docket .card.fc | `.pane [data-shape="Card"] { 0px }` ×156<br>`.card { 0px }` ×1 |
-| `8px` | 119 | Question .qp-sheet; Learn .qp-sheet | `.qp-sheet { var(--r-box) } ← --r-box: 8px` ×119 |
+| `0px` | 8 | Find .card.fc; Booking .card.fc; Learn .card.fc; Profile .card.fc | `.pane [data-shape="Card"] { 0px }` ×8 |
 | `999px` | 2 | Docket .dk-qadd; Docket .dk-qwhen | `input, select, textarea, .many-sum { var(--r-round) } ← --r-round: 999px` ×2 |
-| `14.3569px` (derived) | 1 | Booking .prof-tag.prof-q | `.prof-tag { var(--r-tag) } ← --r-tag: calc(var(--tp-h) / 2); --tp-h: calc(1.55rem * var(--tag-scale)); --tag-scale: 1.25` ×1 |
+| `8px` | 1 | Question .qp-sheet | `.qp-sheet { var(--r-box) } ← --r-box: 8px` ×1 |
 
-### card.padding (4)
+### card.padding (3)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `11.115px 0px 11.115px 0px` | 157 | Find .card.fc; Booking .card.fc; Profile .card.fc; Docket .card.fc | `.pane [data-shape="Card"] + [data-shape="Card"] { var(--card-gap) } ← --card-gap: var(--s3); --s3: .75rem` ×102<br>`[data-shape="Card"] { var(--s3) } ← --s3: .75rem` ×54<br>`.card { var(--card-gap) 0 } ← --card-gap: var(--s3); --s3: .75rem` ×1 |
-| `7.41px 11.115px 7.41px 11.115px` | 119 | Question .qp-sheet; Learn .qp-sheet | `.qp-sheet { var(--s2) var(--s3) } ← --s2: .5rem; --s3: .75rem` ×119 |
+| `11.115px 0px 11.115px 0px` | 8 | Find .card.fc; Booking .card.fc; Learn .card.fc; Profile .card.fc | `[data-shape="Card"] { var(--s3) } ← --s3: .75rem` ×8 |
 | `11.115px 11.115px 11.115px 11.115px` | 2 | Docket .dk-qadd; Docket .dk-qwhen | `input, select, textarea, .many-sum { var(--s3) var(--s3) } ← --s3: .75rem` ×2 |
-| `1.8525px 12.0413px 1.8525px 12.0413px` | 1 | Booking .prof-tag.prof-q | `.card.kc .prof-tags > * { var(--s0) } ← --s0: .125rem` ×1 |
+| `7.41px 11.115px 7.41px 11.115px` | 1 | Question .qp-sheet | `.qp-sheet { var(--s2) var(--s3) } ← --s2: .5rem; --s3: .75rem` ×1 |
 
-### card.border (5)
+### card.border (3)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `1px solid rgb(35, 35, 35)` | 119 | Question .qp-sheet; Learn .qp-sheet | `.qp-sheet { 1px solid var(--line) } ← --line: #232323` ×119 |
-| `1px solid rgb(23, 23, 23)` | 102 | Learn .card.fc | `.pane [data-shape="Card"] + [data-shape="Card"] { 1px solid var(--line-soft) } ← --line-soft: #171717` ×102 |
-| `none` | 55 | Find .card.fc; Booking .card.fc; Profile .card.fc; Docket .card.fc | `.pane [data-shape="Card"] { 0px }` ×54<br>`.card { 0px }` ×1 |
+| `none` | 8 | Find .card.fc; Booking .card.fc; Learn .card.fc; Profile .card.fc | `.pane [data-shape="Card"] { 0px }` ×8 |
 | `1px solid rgb(244, 241, 232)` | 2 | Docket .dk-qadd; Docket .dk-qwhen | `input, select, textarea, .many-sum { 1px solid var(--paper) } ← --paper: #f4f1e8` ×2 |
-| `1px solid rgb(158, 197, 232)` | 1 | Booking .prof-tag.prof-q | `.prof-tags .prof-tag { var(--tag, var(--chip-line)) }` ×1 |
+| `1px solid rgb(35, 35, 35)` | 1 | Question .qp-sheet | `.qp-sheet { 1px solid var(--line) } ← --line: #232323` ×1 |
 
 ### card.shadow (1)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `none` | 279 | Find .card.fc; Booking .card.fc; Booking .prof-tag.prof-q; Profile .card.fc | `(browser default)` ×279 |
+| `none` | 11 | Find .card.fc; Booking .card.fc; Learn .card.fc; Profile .card.fc | `(browser default)` ×11 |
 
-### card.background (4)
+### card.background (3)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `none` | 157 | Find .card.fc; Booking .card.fc; Profile .card.fc; Docket .card.fc | `.pane [data-shape="Card"] { initial }` ×156<br>`.card { initial }` ×1 |
-| `rgb(11, 11, 11)` | 119 | Question .qp-sheet; Learn .qp-sheet | `.qp-sheet { var(--raised) } ← --raised: #0b0b0b` ×119 |
+| `none` | 8 | Find .card.fc; Booking .card.fc; Learn .card.fc; Profile .card.fc | `.pane [data-shape="Card"] { initial }` ×8 |
 | `rgb(244, 241, 232)` | 2 | Docket .dk-qadd; Docket .dk-qwhen | `input, select, textarea, .many-sum { var(--paper) } ← --paper: #f4f1e8` ×2 |
-| `color(srgb 0.619608 0.772549 0.909804 / 0.1)` | 1 | Booking .prof-tag.prof-q | `.prof-tags .prof-tag { color-mix(in srgb, var(--tag, var(--ink)) 10%, transparent) } ← --ink: #e6e6e6` ×1 |
+| `rgb(11, 11, 11)` | 1 | Question .qp-sheet | `.qp-sheet { var(--raised) } ← --raised: #0b0b0b` ×1 |
 
 ### card.margin (2)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `0px 0px 11.115px 0px` | 156 | Find .card.fc; Booking .card.fc; Profile .card.fc; Docket .card.fc | `.pane [data-shape="Card"] + [data-shape="Card"] { 0px }` ×102<br>`(browser default)` ×54 |
-| `0px 0px 0px 0px` | 123 | Booking .prof-tag.prof-q; Docket .dk-qadd; Docket .dk-qwhen; Docket .card.fc | `.qp-sheet { 0px }` ×119<br>`(browser default)` ×4 |
+| `0px 0px 11.115px 0px` | 8 | Find .card.fc; Booking .card.fc; Learn .card.fc; Profile .card.fc | `(browser default)` ×8 |
+| `0px 0px 0px 0px` | 3 | Docket .dk-qadd; Docket .dk-qwhen; Question .qp-sheet | `(browser default)` ×2<br>`.qp-sheet { 0px }` ×1 |
 
 ### button.radius (3)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `999px` | 971 | Find .tile.chip-x; Find .counted.row; Booking .tile.chip-x; Booking .tile | `.tile { var(--r-round) } ← --r-round: 999px` ×965<br>`.row.tap.counted { var(--r-round) } ← --r-round: 999px` ×6 |
-| `0px` | 133 | Question .kp-type; Learn .kp-type | `(browser default)` ×133 |
-| `14.3569px` (derived) | 66 | Find .chip.sm; Booking .chip.sm; Profile .chip.sm; Docket .chip.sm | `.chip.sm { var(--r-tag) } ← --r-tag: calc(var(--tp-h) / 2); --tp-h: calc(1.55rem * var(--tag-scale)); --tag-scale: 1.25` ×66 |
+| `999px` | 73 | Find .top-me; Find .tile.chip-x; Find .counted.row; Booking .top-me | `.tile { var(--r-round) } ← --r-round: 999px` ×59<br>`.row.tap.counted { var(--r-round) } ← --r-round: 999px` ×8<br>`#topbar > .top-me { var(--r-round) } ← --r-round: 999px` ×6 |
+| `14.3569px` (derived) | 40 | Find .chip.sm; Booking .chip.sm; Learn .chip.sm; Profile .chip.sm | `.chip.sm { var(--r-tag) } ← --r-tag: calc(var(--tp-h) / 2); --tp-h: calc(1.55rem * var(--tag-scale)); --tag-scale: 1.25` ×40 |
+| `0px` | 1 | Question .kp-type | `(browser default)` ×1 |
 
 ### button.padding (3)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `0px 0px 0px 0px` | 965 | Find .tile.chip-x; Booking .tile.chip-x; Booking .tile; Booking .tile.game-lock | `.tile { 0px }` ×965 |
-| `0px 11.115px 0px 11.115px` | 133 | Question .kp-type; Learn .kp-type | `.kp-type { 0 var(--s3) } ← --s3: .75rem` ×133 |
-| `3.3345px 12.0413px 3.3345px 12.0413px` (derived) | 72 | Find .chip.sm; Find .counted.row; Booking .chip.sm; Profile .chip.sm | `.chip.sm { var(--tp-pad) } ← --tp-pad: calc(.18rem * var(--tag-scale)) calc(.65rem * var(--tag-scale)); --tag-scale: 1.25` ×66<br>`.row.tap.counted { var(--tp-pad) } ← --tp-pad: calc(.18rem * var(--tag-scale)) calc(.65rem * var(--tag-scale)); --tag-scale: 1.25` ×6 |
+| `0px 0px 0px 0px` | 65 | Find .top-me; Find .tile.chip-x; Booking .top-me; Booking .tile.chip-x | `.tile { 0px }` ×59<br>`#topbar > .top-me { 0px }` ×6 |
+| `3.3345px 12.0413px 3.3345px 12.0413px` (derived) | 48 | Find .chip.sm; Find .counted.row; Booking .chip.sm; Booking .counted.row | `.chip.sm { var(--tp-pad) } ← --tp-pad: calc(.18rem * var(--tag-scale)) calc(.65rem * var(--tag-scale)); --tag-scale: 1.25` ×40<br>`.row.tap.counted { var(--tp-pad) } ← --tp-pad: calc(.18rem * var(--tag-scale)) calc(.65rem * var(--tag-scale)); --tag-scale: 1.25` ×8 |
+| `0px 11.115px 0px 11.115px` | 1 | Question .kp-type | `.kp-type { 0 var(--s3) } ← --s3: .75rem` ×1 |
 
 ### button.border (12)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `1px solid rgb(35, 35, 35)` | 947 | Find .chip.sm; Booking .chip.sm; Booking .tile; Booking .tile.game-lock | `.tile { 1px solid var(--line) } ← --line: #232323` ×893<br>`.chip { 1px solid var(--chip-line) }` ×48<br>`.tile.is-danger { var(--line) } ← --line: #232323` ×5 |
-| `2px outset rgb(0, 0, 0)` | 133 | Question .kp-type; Learn .kp-type | `(browser default)` ×133 |
-| `none` | 66 | Find .tile.chip-x; Booking .tile.chip-x; Profile .tile.chip-x; Docket .tile.chip-x | `.chip > .tile.chip-x { 0px }` ×66 |
-| `1px solid rgb(255, 123, 114)` | 10 | Find .counted.row; Booking .chip.sm; Profile .chip.sm; Docket .chip.sm | `.row.tap.counted[data-tag]:not(:active):not(.is-pressed) { var(--tag) }` ×5<br>`.chip[data-tag] { var(--tag) }` ×5 |
-| `1px solid rgb(108, 182, 255)` | 5 | Profile .chip.sm; Docket .chip.sm; Question .chip.sm; Learn .chip.sm | `.chip[data-tag] { var(--tag) }` ×5 |
-| `1px solid rgb(126, 231, 135)` | 2 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×2 |
-| `1px solid rgb(240, 240, 138)` | 2 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×2 |
-| `1px dashed rgb(35, 35, 35)` | 1 | Find .counted.row | `.row.tap.counted { 1px solid var(--chip-line) }` ×1 |
+| `1px solid rgb(35, 35, 35)` | 50 | Find .chip.sm; Booking .chip.sm; Learn .chip.sm; Profile .chip.sm | `.chip { 1px solid var(--chip-line) }` ×30<br>`.tile { 1px solid var(--line) } ← --line: #232323` ×15<br>`.tile.is-danger { var(--line) } ← --line: #232323` ×4 |
+| `none` | 46 | Find .top-me; Find .tile.chip-x; Booking .top-me; Booking .tile.chip-x | `.chip > .tile.chip-x { 0px }` ×40<br>`#topbar > .top-me { 0px }` ×6 |
+| `1px solid rgb(255, 123, 114)` | 6 | Find .counted.row; Booking .counted.row; Learn .counted.row; Profile .counted.row | `.row.tap.counted[data-tag]:not(:active):not(.is-pressed) { var(--tag) }` ×4<br>`.chip[data-tag] { var(--tag) }` ×2 |
+| `1px dashed rgb(255, 123, 114)` | 4 | Find .counted.row; Booking .counted.row; Learn .counted.row; Profile .counted.row | `.answers > .row.tap.counted.is-off { var(--dim) } ← --dim: #9a9a9a` ×4 |
+| `1px solid rgb(108, 182, 255)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
+| `1px solid rgb(126, 231, 135)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
 | `1px solid rgb(158, 197, 232)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
 | `1px solid rgb(195, 232, 141)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
+| `1px solid rgb(200, 162, 255)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
 | `1px solid rgb(255, 158, 100)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
 | `1px solid rgb(255, 180, 84)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
+| `1px solid rgb(79, 209, 197)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
 
 ### button.shadow (1)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `none` | 1170 | Find .chip.sm; Find .tile.chip-x; Find .counted.row; Booking .chip.sm | `(browser default)` ×1170 |
+| `none` | 114 | Find .top-me; Find .chip.sm; Find .tile.chip-x; Find .counted.row | `(browser default)` ×114 |
 
 ### button.background (13)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `color(srgb 1 1 1 / 0.03)` | 898 | Booking .tile; Booking .tile.game-lock; Booking .tile.is-buy; Profile .tile | `.tile { color-mix(in srgb, var(--white) 3%, transparent) } ← --white: #ffffff` ×898 |
-| `rgb(239, 239, 239)` | 133 | Question .kp-type; Learn .kp-type | `(browser default)` ×133 |
-| `none` | 72 | Find .tile.chip-x; Find .counted.row; Booking .tile.chip-x; Profile .tile.chip-x | `.chip > .tile.chip-x { initial }` ×66<br>`.row.tap.counted { initial }` ×5<br>`.row.tap.counted.is-skip { initial }` ×1 |
-| `color(srgb 1 1 1 / 0.08)` | 48 | Find .chip.sm; Booking .chip.sm; Profile .chip.sm; Docket .chip.sm | `.chip { color-mix(in srgb, var(--white) 8%, transparent) } ← --white: #ffffff` ×48 |
-| `color(srgb 0.423529 0.713726 1 / 0.1)` | 5 | Profile .chip.sm; Docket .chip.sm; Question .chip.sm; Learn .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×5 |
-| `color(srgb 1 0.482353 0.447059 / 0.1)` | 5 | Booking .chip.sm; Profile .chip.sm; Docket .chip.sm; Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×5 |
-| `color(srgb 0.494118 0.905882 0.529412 / 0.1)` | 2 | Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×2 |
-| `color(srgb 0.941176 0.941176 0.541176 / 0.1)` | 2 | Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×2 |
+| `none` | 54 | Find .top-me; Find .tile.chip-x; Find .counted.row; Booking .top-me | `.chip > .tile.chip-x { initial }` ×40<br>`.row.tap.counted { initial }` ×8<br>`#topbar > .top-me { initial }` ×6 |
+| `color(srgb 1 1 1 / 0.08)` | 30 | Find .chip.sm; Booking .chip.sm; Learn .chip.sm; Profile .chip.sm | `.chip { color-mix(in srgb, var(--white) 8%, transparent) } ← --white: #ffffff` ×30 |
+| `color(srgb 1 1 1 / 0.03)` | 19 | Docket .tile; Docket .tile.is-danger; Docket .tile.is-submit; Question .tile.qp-check | `.tile { color-mix(in srgb, var(--white) 3%, transparent) } ← --white: #ffffff` ×19 |
+| `color(srgb 1 0.482353 0.447059 / 0.1)` | 2 | Docket .chip.sm; Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×2 |
+| `color(srgb 0.309804 0.819608 0.772549 / 0.1)` | 1 | Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×1 |
+| `color(srgb 0.423529 0.713726 1 / 0.1)` | 1 | Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×1 |
+| `color(srgb 0.494118 0.905882 0.529412 / 0.1)` | 1 | Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×1 |
 | `color(srgb 0.619608 0.772549 0.909804 / 0.1)` | 1 | Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×1 |
 | `color(srgb 0.764706 0.909804 0.552941 / 0.1)` | 1 | Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×1 |
+| `color(srgb 0.784314 0.635294 1 / 0.1)` | 1 | Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×1 |
 | `color(srgb 1 0.619608 0.392157 / 0.1)` | 1 | Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×1 |
 | `color(srgb 1 0.705882 0.329412 / 0.1)` | 1 | Question .chip.sm | `.chip[data-tag] { color-mix(in srgb, var(--tag) 10%, transparent) }` ×1 |
-| `color(srgb 1 1 1 / 0.09)` | 1 | Booking .tile.is-admin | `.tile.on { color-mix(in srgb, var(--white) 9%, transparent) } ← --white: #ffffff` ×1 |
+| `rgb(239, 239, 239)` | 1 | Question .kp-type | `(browser default)` ×1 |
 
 ### button.font-size (2)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `11.115px` | 956 | Find .tile.chip-x; Booking .tile.chip-x; Booking .tile; Booking .tile.game-lock | `.tile { 600 var(--fs-small)/1 var(--mono) } ← --fs-small: max(11px, .75rem); --mono: var(--font); --font: 'Family Code', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace` ×956 |
-| `14.82px` | 214 | Find .chip.sm; Find .counted.row; Booking .chip.sm; Profile .chip.sm | `.kp-type { 600 var(--fs-small)/1 var(--font) } ← --fs-small: max(11px, .75rem); --font: 'Family Code', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace` ×133<br>`.chip { var(--tp-fs) } ← --tp-fs: var(--fs-tag); --fs-tag: var(--fs-body); --fs-body: 1rem` ×66<br>`.tile { 600 var(--fs-small)/1 var(--mono) } ← --fs-small: max(11px, .75rem); --mono: var(--font); --font: 'Family Code', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace` ×9 |
+| `14.82px` | 63 | Find .top-me; Find .chip.sm; Find .counted.row; Booking .top-me | `.chip { var(--tp-fs) } ← --tp-fs: var(--fs-tag); --fs-tag: var(--fs-body); --fs-body: 1rem` ×40<br>`.kc-lines .row { var(--fs-small) } ← --fs-small: max(11px, .75rem)` ×8<br>`.tile { 600 var(--fs-small)/1 var(--mono) } ← --fs-small: max(11px, .75rem); --mono: var(--font); --font: 'Family Code', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace` ×8 |
+| `11.115px` | 51 | Find .tile.chip-x; Booking .tile.chip-x; Learn .tile.chip-x; Profile .tile.chip-x | `.tile { 600 var(--fs-small)/1 var(--mono) } ← --fs-small: max(11px, .75rem); --mono: var(--font); --font: 'Family Code', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace` ×51 |
 
 ### button.color (11)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `rgb(230, 230, 230)` | 1018 | Find .chip.sm; Find .tile.chip-x; Find .counted.row; Booking .chip.sm | `.tile { var(--ink) } ← --ink: #e6e6e6` ×958<br>`.chip { var(--ink) } ← --ink: #e6e6e6` ×48<br>`(inherited) body { var(--ink) } ← --ink: #e6e6e6` ×6 |
-| `rgb(0, 0, 0)` | 133 | Question .kp-type; Learn .kp-type | `(inherited) .qp-sheet { var(--ink) } ← --ink: #e6e6e6` ×110<br>`(inherited) .qp-cell-ans { inherit }` ×23 |
-| `rgb(108, 182, 255)` | 5 | Profile .chip.sm; Docket .chip.sm; Question .chip.sm; Learn .chip.sm | `.chip[data-tag] { var(--tag) }` ×5 |
-| `rgb(255, 123, 114)` | 5 | Booking .chip.sm; Profile .chip.sm; Docket .chip.sm; Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×5 |
-| `rgb(126, 231, 135)` | 2 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×2 |
-| `rgb(240, 240, 138)` | 2 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×2 |
+| `rgb(230, 230, 230)` | 100 | Find .top-me; Find .chip.sm; Find .tile.chip-x; Find .counted.row | `.tile { var(--ink) } ← --ink: #e6e6e6` ×55<br>`.chip { var(--ink) } ← --ink: #e6e6e6` ×30<br>`#topbar > .top-me { var(--ink) } ← --ink: #e6e6e6` ×6 |
+| `rgb(154, 154, 154)` | 4 | Find .counted.row; Booking .counted.row; Learn .counted.row; Profile .counted.row | `.answers > .row.tap.counted.is-off { var(--dim) } ← --dim: #9a9a9a` ×4 |
+| `rgb(255, 123, 114)` | 2 | Docket .chip.sm; Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×2 |
+| `rgb(108, 182, 255)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
+| `rgb(126, 231, 135)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
 | `rgb(158, 197, 232)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
 | `rgb(195, 232, 141)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
+| `rgb(200, 162, 255)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
 | `rgb(255, 158, 100)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
 | `rgb(255, 180, 84)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
-| `rgb(255, 255, 255)` | 1 | Booking .tile.is-buy | `.tile.is-buy { var(--gold) } ← --gold: var(--white); --white: #ffffff` ×1 |
+| `rgb(79, 209, 197)` | 1 | Question .chip.sm | `.chip[data-tag] { var(--tag) }` ×1 |
 
-### text.font-size (3)
-
-| value | uses | seen at | set by |
-|---|---|---|---|
-| `14.82px` | 1479 | Find div; Find .logo; Find .k; Booking div | `(inherited) .card.kc > :is(.kc-lines, .kc-form) { var(--fs-tag) } ← --fs-tag: var(--fs-body); --fs-body: 1rem` ×1081<br>`.qtag { var(--tp-fs) } ← --tp-fs: var(--fs-tag); --fs-tag: var(--fs-body); --fs-body: 1rem` ×149<br>`(inherited) [data-shape="Card"] .qpad { 400 var(--fs-small)/1.4 var(--font) } ← --fs-small: max(11px, .75rem); --font: 'Family Code', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace` ×119 |
-| `12.35px` | 30 | Learn sup; Learn sub | `(inherited) .card.kc > :is(.kc-lines, .kc-form) { var(--fs-tag) } ← --fs-tag: var(--fs-body); --fs-body: 1rem` ×30 |
-| `11.115px` | 2 | Learn tspan | `(inherited) :is(figure, .qpad-art) svg text:not([font-size], [font-size] *, [style*="font"]) { var(--fs-small) } ← --fs-small: max(11px, .75rem)` ×2 |
-
-### text.color (9)
+### text.font-size (1)
 
 | value | uses | seen at | set by |
 |---|---|---|---|
-| `rgb(230, 230, 230)` | 1320 | Find .logo; Find .k; Booking .logo; Booking .k | `(inherited) body { var(--ink) } ← --ink: #e6e6e6` ×1026<br>`.qpad-note { var(--ink) } ← --ink: #e6e6e6` ×119<br>`(inherited) .qsheet-stem { var(--ink) } ← --ink: #e6e6e6` ×51 |
-| `rgb(154, 154, 154)` | 154 | Booking .qtag; Profile .qtag; Docket .kc-line; Docket span | `.qtag { var(--tag, var(--dim)) } ← --dim: #9a9a9a` ×149<br>`.kc-fold > .kc-fold-sum > p { var(--dim) } ← --dim: #9a9a9a` ×3<br>`(inherited) .kc-fold > .kc-fold-in { var(--dim) } ← --dim: #9a9a9a` ×2 |
-| `rgb(158, 197, 232)` | 11 | Booking .prof-q-end; Booking sup; Booking sub; Booking .prof-tag.prof-q | `(inherited) .card.kc .prof-tags .prof-iso { inherit }` ×6<br>`(inherited) .prof-tags .prof-tag { var(--tag, var(--ink)) } ← --ink: #e6e6e6` ×3<br>`.prof-tags .prof-tag { var(--tag, var(--ink)) } ← --ink: #e6e6e6` ×2 |
-| `rgb(0, 0, 0)` | 6 | Find div; Booking div; Profile div; Docket div | `#banner { var(--on-gold) } ← --on-gold: var(--black); --black: #000000` ×6 |
-| `rgb(61, 220, 132)` | 6 | Booking .subject; Booking .prof-tag.is-main; Booking span; Booking .prof-tag | `.subject { var(--green) } ← --green: var(--good); --good: #3ddc84` ×2<br>`.prof-tags .prof-tag { var(--tag, var(--ink)) } ← --ink: #e6e6e6` ×2<br>`(inherited) .prof-lv { var(--ink) } ← --ink: #e6e6e6` ×2 |
-| `rgb(255, 123, 114)` | 5 | Find .k | `.row.tap.counted[data-tag] .k { var(--tag) }` ×5 |
-| `rgb(226, 207, 166)` | 4 | Booking .prof-tag | `.prof-tags .prof-tag { var(--tag, var(--ink)) } ← --ink: #e6e6e6` ×4 |
-| `rgb(255, 95, 86)` | 4 | Booking .v.bad | `.bad { var(--bad) } ← --bad: #ff5f56` ×4 |
-| `rgb(255, 255, 255)` | 1 | Booking .prof-key.prof-busy | `.prof-key { var(--ink) } ← --ink: #e6e6e6` ×1 |
+| `14.82px` | 44 | Find div; Find .logo; Find .k; Booking div | `(inherited) .card.kc > :is(.kc-lines, .kc-form) { var(--fs-tag) } ← --fs-tag: var(--fs-body); --fs-body: 1rem` ×16<br>`.row.tap.counted .k { var(--tp-fs) } ← --tp-fs: var(--fs-tag); --fs-tag: var(--fs-body); --fs-body: 1rem` ×8<br>`#banner { var(--fs-body) } ← --fs-body: 1rem` ×6 |
+
+### text.color (4)
+
+| value | uses | seen at | set by |
+|---|---|---|---|
+| `rgb(230, 230, 230)` | 24 | Find .logo; Booking .logo; Learn .logo; Profile .logo | `(inherited) body { var(--ink) } ← --ink: #e6e6e6` ×17<br>`.note { var(--ink) } ← --ink: #e6e6e6` ×5<br>`label.field > span, .apply-doc > span, .dob-cap, .many-cap, .notify-cap { var(--ink) } ← --ink: #e6e6e6` ×1 |
+| `rgb(154, 154, 154)` | 10 | Find .k; Booking .k; Learn .k; Profile .k | `.answers > .row.tap.counted.is-off .k { var(--dim) } ← --dim: #9a9a9a` ×4<br>`.kc-fold > .kc-fold-sum > p { var(--dim) } ← --dim: #9a9a9a` ×3<br>`(inherited) .kc-fold > .kc-fold-in { var(--dim) } ← --dim: #9a9a9a` ×2 |
+| `rgb(0, 0, 0)` | 6 | Find div; Booking div; Learn div; Profile div | `#banner { var(--on-gold) } ← --on-gold: var(--black); --black: #000000` ×6 |
+| `rgb(255, 123, 114)` | 4 | Find .k; Booking .k; Learn .k; Profile .k | `.row.tap.counted[data-tag] .k { var(--tag) }` ×4 |
