@@ -15,7 +15,7 @@ const { report, main, text } = require('./lib/gen.js');
 const text_ = SD.textOf();
 const fnOf = (src, n) => { const m = new RegExp('\\nfunction ' + n + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}\\n').exec(src); if (!m) throw new Error('docket-plan: no ' + n); return m[0]; };
 const lineOf = (src, n) => { const m = new RegExp('\\nconst ' + n + ' = .*;\\n').exec(src); if (!m) throw new Error('docket-plan: no const ' + n); return m[0]; };
-const CONSTS = ['dkMin_', 'dkIso_', 'dkEv_', 'dkRep_', 'DK_CYCLE', 'dkOn_', 'dkIsDone_'], FNS = ['dkOccur_', 'dkSlot_', 'dkTick_', 'dkSort_', 'dkLeaves_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_'];
+const CONSTS = ['dkMin_', 'dkIso_', 'dkEv_', 'dkRep_', 'DK_CYCLE', 'dkOn_', 'dkTrackOf_', 'dkMarks_', 'dkIsDone_'], FNS = ['dkOccur_', 'dkSlot_', 'dkTick_', 'dkSort_', 'dkLeaves_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_'];
 /* THE PLANNER FROM A SOURCE: js/map.js (with js/form.js's clash readers), or backend/cards-gen.gs, which holds both. */
 function planner(src, clash) {
   clash = clash || src;
