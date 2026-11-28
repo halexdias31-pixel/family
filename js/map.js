@@ -50,7 +50,7 @@ tierGuardWidgets_(WIDGETS);
 
 /* ---------- DOCKET (owner, 18 Nov; ONE LIST, owner 25 Nov night): one list, names only, kept whole in your own `todo` cell as { v, lists: [{ name: 'Docket', items }] }.
    An item is a title, an '8h' repeat or none, a date or none, its done state, and one hidden number, `runs` (minutes it runs by itself); nothing else. tools/docket-onelist.js checks it. */
-const DK = { items: null, rest: null, say: '', addr: null, fresh: false, base: null, asking: null, q: Promise.resolve() };
+const DK = { items: null, rest: null, say: '', addr: null, fresh: false, base: null, asking: null, q: Promise.resolve(), lessons: null, lessonsAsking: null, mk: -1 };
 /* THE OWNER'S DAY (owner, 20 Nov): midnight is London's, whatever the device's clock says. */
 const dkDay_ = d => todayIso_(d);   // the one today, js/core.js
 /* EACH CYCLE (owner, 25 Nov; one cycle at 06:00, 12:00 and 18:00, 28 Nov): an '8h' item's `doneOn` is the cycle it was ticked in (dkOn_: '2026-11-25/2'),
@@ -369,8 +369,12 @@ on('dk-addr-new', () => { if (confirm(text_('dk-addr-new') + '? The old address 
 /* THE DOCKET IN FIND (owner, 20 Nov; one list, 25 Nov night): Tools › Docket is its one card (kinds.json kind `docket`, drawn by `dkCard_` through the one maker). */
 function dkItems_() {
   /* NOT YET READ FRESH: no card (the cached cell is never drawn); dkFetch_'s answer makes Find draw it. */
-  if (typeof may_ !== 'function' || !may_('owner') || !DK.fresh) return [];
-  return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(dkLoad_().map(it => it.title)).filter(Boolean).join(' ') }];
+  /* A LESSON IS SHARED (owner, 28 Nov): a learner's or payer's Docket shows theirs, the one record, even with no Docket of their own. */
+  if (typeof may_ === 'function' && !may_('owner')) {
+    if (typeof USER !== 'undefined' && USER && DK.lessons == null) dkLessonsFetch_();
+    if (!(typeof USER !== 'undefined' && USER && (DK.lessons || []).length)) return [];
+  } else if (typeof may_ !== 'function' || !may_('owner') || !DK.fresh) return [];
+  return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(may_('owner') ? dkLoad_().map(it => it.title) : []).concat((DK.lessons || []).map(l => l.title)).filter(Boolean).join(' ') }];
 }
 /* THE OWNER'S LEAVE TIMES ON THE PHONE: their own events' (dkLeaves_). */
 const dkLeavesNow_ = () => dkLeaves_(dkLoad_(), dkNow_());
@@ -405,8 +409,10 @@ function dkLine_(i, when) {
     track ? { type: 'text', look: 'note', text: track.say } : null,
     opts.length && !editing ? { type: 'tiles', tiles: opts.map(o => ({ label: o, act: 'dk-pick', cls: o === dkOption_(it) ? 'is-submit' : '', data: { at: i, pick: o } })) } : null,
     editing ? { type: 'group', look: 'dk-form', inner: formOf_('docket-item', { title: it.title || '', before: (Array.isArray(it.before) ? it.before : []).join(', ') }) } : null,
+    ...(DK.mk === i && dkEv_(it) ? dkMakeLessonForm_(i) : []),
     { type: 'tiles', tiles: editing ? [{ icon: 'save', label: text_('save'), act: 'dk-fsave', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-fedit', data: { at: i } }]
-      : [{ icon: 'edit', label: 'Edit', act: 'dk-fedit', data: { at: i } }, { icon: 'bin', label: 'Delete', act: 'dk-fdel', tone: 'danger', data: { at: i } }] }].filter(Boolean), 'dk-line');
+      : [{ icon: 'edit', label: 'Edit', act: 'dk-fedit', data: { at: i } }, { icon: 'bin', label: 'Delete', act: 'dk-fdel', tone: 'danger', data: { at: i } }]
+        .concat(dkEv_(it) && DK.mk !== i ? [{ icon: 'join', label: 'Make it a lesson', act: 'dk-mk', cls: 'dk-mklesson', data: { at: i } }] : []) }].filter(Boolean), 'dk-line');
 }
 /* WHAT A TAPPED LINE SAYS BESIDE ITS NAME: an event's occurrence in hand and how it repeats; a moved assignment's due day, course, weight and mark. */
 function dkFacts_(it, now) {
@@ -415,17 +421,75 @@ function dkFacts_(it, now) {
   return [k ? k.replace('T', ' ') : '', rep, it.date && !dkRep_(it) ? 'due ' + it.date : '', it.course, it.weight !== '' && it.weight != null ? it.weight + '%' : '', it.mark ? 'mark ' + it.mark : '']
     .filter(Boolean).join(' · ');
 }
+const DK_ADD_KINDS = [{ kind: 'task', label: 'Add task', icon: 'plus', act: 'dk-qadd' }, { kind: 'event', label: 'Add event', icon: 'flag', act: 'dk-qevent' },
+  { kind: 'lesson', label: 'Add lesson', icon: 'join', act: 'dk-qlesson' }];
+/* LESSONS ON THE DOCKET (owner, 28 Nov: booking without payments): each lesson is ONE record (backend lessons cell), and every Docket it is shared
+   with — the learner's, the payer's, the tutor's, the owner's — draws that record (the lessons action sends each its copy: a child no price, only
+   the owner the per-term paid tick). An online one carries its Google Meet link as a Join button on every copy. tools/lesson-book.js checks it. */
+function dkLessonsFetch_() {
+  if (DK.lessonsAsking || typeof api !== 'function' || !(typeof USER !== 'undefined' && USER)) return DK.lessonsAsking;
+  DK.lessonsAsking = Promise.resolve(api({ action: 'lessons', personId: USER.personId || '' }))
+    .then(d => { DK.lessons = (d && d.success && Array.isArray(d.lessons)) ? d.lessons : []; })
+    .catch(() => { DK.lessons = DK.lessons || []; })
+    .then(() => { DK.lessonsAsking = null; if (typeof stuffForget_ === 'function') stuffForget_(true); dkRedraw_(); });
+  return DK.lessonsAsking;
+}
+const dkPounds_ = p => '£' + (Math.round(Number(p) || 0) / 100).toFixed(2);
+function dkLessonLine_(ls, now) {
+  const next = (Array.isArray(ls.dates) ? ls.dates : []).find(d => d >= String(now || '').replace(' ', 'T')) || '';
+  const who = [ls.learner && ls.as !== 'child' ? 'for ' + ls.learner : '', ls.tutor ? 'with ' + ls.tutor : ''].filter(Boolean).join(' ');
+  const facts = [next ? next.replace('T', ' ') : '', String(ls.rrule || '') ? 'weekly' : '', ls.meet ? 'online' : (ls.venue || ''), ls.room || '', who].filter(Boolean).join(' · ');
+  /* THE PRICE where the copy carries one (never a child's: the server leaves it off); the paid tick, the owner's alone. */
+  const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson · ' + dkPounds_(ls.totalPence) + ' to the end of ' + (ls.term || 'term') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
+  const tiles = [ls.meet ? { icon: 'join', label: 'Join', href: ls.meet, leave: true, cls: 'dk-join is-submit' } : null,
+    ls.paid && typeof ls.paid === 'object' && ls.term ? { icon: 'tick', label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
+      data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean);
+  return cardFold_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
+    [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
+      tiles.length ? { type: 'tiles', tiles } : null], 'dk-lessons');
+}
+function dkLessonBlocks_(now) {
+  const L = DK.lessons || [];
+  return L.length ? [cardFold_('dk:lessons', { type: 'text', text: 'Lessons (' + L.length + ')' }, L.map(ls => dkLessonLine_(ls, now)), 'dk-lessons-all')] : [];
+}
+/* THE OWNER'S PAID TICK, per term (lessonPaid; admin only on the server too). */
+on('dk-lpaid', el => { el.disabled = true;
+  Promise.resolve(api({ action: 'lessonPaid', personId: (USER && USER.personId) || '', lessonId: el.getAttribute('data-id'), term: el.getAttribute('data-term'), paid: el.getAttribute('data-paid') }))
+    .then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } DK.lessons = null; dkLessonsFetch_(); })
+    .catch(err => { el.disabled = false; toast(why_(err)); }); });
+/* MAKE IT A LESSON (owner, 28 Nov): an event on the Docket gets a learner, a tutor and a place or Meet link — THE SAME item (makeLesson moves it,
+   its id, times and repeats kept, into the one lesson record); it counts only from today. */
+const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place'], ['meet', 'Google Meet link (online)']];
+function dkMakeLessonForm_(i) {
+  return [{ type: 'group', look: 'dk-form', blocks: DK_MK_FIELDS.map(([k, cap]) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', attrs: { 'data-dkml': k, maxlength: 200, 'aria-label': cap } }] })) },
+    { type: 'tiles', tiles: [{ icon: 'save', label: 'Make it a lesson', act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-mk', data: { at: i } }] }];
+}
+on('dk-mk', el => { const i = +el.getAttribute('data-at'); DK.mk = DK.mk === i ? -1 : i; CARD_OPEN.add('dk:' + i); dkRedraw_(); });
+on('dk-mksend', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i], card = el.closest('.card');
+  if (!it || !dkEv_(it)) { toast('Only an event (one with a time) can be made a lesson.'); return; }
+  const body = { action: 'makeLesson', personId: (USER && USER.personId) || '', itemId: it.id || '', title: it.title || '', start: it.start || '' };
+  DK_MK_FIELDS.forEach(([k]) => { const f = card && card.querySelector('[data-dkml="' + k + '"]'); body[k] = String((f && f.value) || '').trim(); });
+  el.disabled = true;
+  Promise.resolve(api(body)).then(d => { el.disabled = false; if (d && d.error) { toast(d.error); return; }
+    toast('It is a lesson now'); DK.mk = -1; DK.lessons = null; DK.fresh = false; DK.items = null; dkFetch_(); dkLessonsFetch_(); })
+    .catch(err => { el.disabled = false; toast(why_(err)); }); });
 function dkCard_() {
-  const now = dkNow_(), g = dkSort_(dkLoad_(), now, dkLeavesNow_());
+  const now = dkNow_();
+  if (DK.lessons == null && typeof USER !== 'undefined' && USER) dkLessonsFetch_();
+  /* NOT THE OWNER: their Docket is the lessons shared with them, nothing else. */
+  if (!may_('owner')) return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: dkLessonBlocks_(now), tiles: [] }));
+  const g = dkSort_(dkLoad_(), now, dkLeavesNow_());
   return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [],
-    body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i))).concat(g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now))))
+    body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i))).concat(g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now)))).concat(dkLessonBlocks_(now))
       .concat(g.missed.length ? cardFold_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : [])
       /* TERM DATES ARE EVENTS ON THE ONE LIST (js/arcade.js tdEvents_: the one rule, your account's shift): the next four, folded, never ticked. */
       .concat(typeof tdEvents_ === 'function' ? cardFold_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
         text: e.title + ' · ' + e.start + (e.end && e.end !== e.start ? ' – ' + e.end : '') })), 'dk-terms') : [])
       .concat(g.done.length ? cardFold_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : [])
-      .concat({ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] }),
-    tiles: [{ icon: 'plus', label: 'Add', act: 'dk-qadd', cls: 'is-submit' }] }));
+      .concat({ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] })
+      /* ADD ASKS THE KIND (owner, 27 Nov): a task (undated), an event (its first moment, a calendar entry), or a lesson (booked to the term's end; no payment on the site). */
+      .concat({ type: 'field', look: 'dk-qadd-f', cap: 'When (an event)', blocks: [{ type: 'control', attrs: { class: 'dk-qwhen', type: 'datetime-local', 'aria-label': 'When the event starts' } }] }),
+    tiles: DK_ADD_KINDS.map(k => ({ icon: k.icon, label: k.label, act: k.act, cls: k.act === 'dk-qadd' ? 'is-submit' : '' })) }));
 }
 /* A CHANGE IS SAVED (dkSave_, the backend's todoTidy_) and every place that draws the Docket draws it again in the new order. */
 const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); if (EINK) dkEinkTry_(); };
@@ -447,6 +511,12 @@ on('dk-qadd', el => { const card = el.closest('.card'), inp = card && card.query
   if (!t) return;
   dkLoad_().push({ title: t.slice(0, 300) }); dkKeep_();
   setTimeout(() => { const again = document.querySelector('.dk-qadd'); if (again) again.focus(); }, 400); });
+/* AN EVENT: its title and first moment (.ics DTSTART); pinned at its time in the plan. A LESSON is booked where its tutor's free time is (the booking form), or an event made one (Make it a lesson). */
+on('dk-qevent', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), w = card && card.querySelector('.dk-qwhen'),
+    t = String((inp && inp.value) || '').trim(), at = String((w && w.value) || '').slice(0, 16);
+  if (!t || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)) { toast('An event needs a name and a time.'); return; }
+  dkLoad_().push({ title: t.slice(0, 300), start: at }); dkKeep_(); });
+on('dk-qlesson', () => go('booking'));
 document.addEventListener('change', e => {
   const el = e.target, at = el && el.getAttribute && el.getAttribute('data-dkf');
   if (at == null) return;

@@ -16,8 +16,10 @@ function postCreateCheckout_(body, action, began) {
     return jsonOut({ error: 'That checkout was already started — check the tab it opened in.' });
   }
 
+  /* NO PAYMENT FOR A LESSON ON THE SITE (owner, 28 Nov: booking without payments): the family pays off the site; the owner ticks it paid. */
+  if (S(body.lessonId)) return jsonOut({ error: 'Lessons are not paid on the site.', why: 'no-lesson-payment' });
   const stripeKey = PropertiesService.getScriptProperties().getProperty('STRIPE_TEST_KEY');
-  if (!stripeKey) return jsonOut({ error: 'Stripe key not set. Add STRIPE_TEST_KEY in Project Settings → Script Properties.' });
+  if (!stripeKey) return refuse_('err-no-stripe-key', 'no-key');
 
   const t = read(TAB.jobs);
   const j = t.rows.find(x => S(x.job_id) === S(body.jobId));
@@ -99,18 +101,17 @@ function postFinalizePayment_(body, action, began) {
 
     // ASK STRIPE. Landing on the success URL proves only that a browser visited a URL; anyone
     // could type it. This is the check that makes the payment real.
-    let paid = false;
+    let paid = false, intent = '';
     try {
       const res = UrlFetchApp.fetch('https://api.stripe.com/v1/checkout/sessions/' + sessionId, {
         method: 'get', headers: { Authorization: 'Bearer ' + stripeKey }, muteHttpExceptions: true
       });
       const d = JSON.parse(res.getContentText());
-      paid = S(d.payment_status) === 'paid';
+      paid = S(d.payment_status) === 'paid'; intent = S(d.payment_intent);
     } catch (err) {
       return jsonOut({ error: 'Could not confirm the payment with Stripe: ' + err });
     }
     if (!paid) return jsonOut({ error: 'Stripe says that session has not been paid.' });
-
     // Confirm is the only action that reaches Booked, and only this path writes it.
     logEvent({ jobId, actor: payer, role: 'client', action: 'Confirm',
                message: 'payment confirmed by Stripe', requestId: ref });
@@ -224,6 +225,8 @@ function postMove_(body, action, began) {
   const role = norm(body.role) === 'tutor' ? 'tutor' : 'client';
   const me = S(body.name), act = S(body.move), text = S(body.text);
   if (!me) return jsonOut({ error: 'No name given.' });
+  /* NO ACCEPT/DECLINE (owner, 27 Nov): nobody answers a booking; a lesson is confirmed at once inside the tutor's availability (addLesson). */
+  if (act === ACT.ACCEPT || act === ACT.DECLINE) return jsonOut({ error: 'Bookings are confirmed at once now: nothing to accept or decline.', why: 'no-answer' });
 
   const before = participantsOf(jobId);
   const mine = before.find(p2 => key(p2.name) === key(me));
@@ -380,243 +383,222 @@ function moveTell_(j, act, me, text, target, others) {
     (act === ACT.ACCEPT || act === ACT.DECLINE || act === ACT.WITHDRAW) ? 'booked' : 'bookings'));
 }
 
-/* --- A TUTOR ANSWERING A REQUEST (488) ----------------------------------------------------- the named tutor, or an admin, says yes or no in one press. */
-function postAnswerRequest_(body, action, began) {
-  const asker = findPerson('', S(body.personId));
-  if (!asker) return refuse_('err-sign-in-first', 'not-signed-in');
-  const yes = TRUE_(body.yes), reason = S(body.reason).slice(0, 200);
-  let j = null, tutorName = '', clients = [], status = '';
+/* --- A LESSON (owner, 27 Nov: BOOKING IS ADDING TO THE ONE LIST; NO ACCEPT/DECLINE; 28 Nov: BOOKING WITHOUT PAYMENTS) ------------------------
+   A lesson is one Docket event (start, rrule, rdate, exdate, moved) with who (tutor, learner, payer), a place or an online `meet` (a Google Meet
+   link, the Join button on every copy) and its price by the one formula (priceFrom, through serverPrice_). No money moves on the site: no checkout,
+   no refund, no early-start tick; the owner keeps a private per-term `paid` tick (lessonPaid). Inside the tutor's availability it is confirmed
+   at once and the tutor is told (their availability is their yes in advance). Weekly lessons skip school holidays (the term-date rule) and the
+   bank holidays (gov.uk's list, data/settings/bank-holidays.json). "Make it a lesson" (makeLesson) turns a Docket event into one, the same item:
+   it leaves the Docket cell and is kept once, in the learner's `lessons` cell (booking.gs), which every Docket it is shared with reads (lessons);
+   money counts only from that day (`from`) to the end of the term. A guest's booking is a request to the owner (lessonRequest), no sign-in.
+   tools/lesson-book.js checks it. */
+const LESSON_DMY_ = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+const LESSON_DAYS_ = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/* A GOOGLE MEET LINK, or '' (nothing else is shown as a Join button). */
+const lessonMeet_ = v => { const m = /^https:\/\/meet\.google\.com\/[a-z]{3,4}-[a-z]{4}-[a-z]{3,4}$/.exec(S(v).trim()); return m ? m[0] : ''; };
+/* ITS PRICE BY THE RULES (serverPrice_, the site's own priceFrom): pence in all and per lesson, the tutor's pay; null when it cannot be priced. */
+function lessonPrice_(b, tutor, dates, minutes) {
+  if (!dates.length) return null;
+  const d0 = dates[0], wd = (Math.floor(lsMin_(d0) / 1440) + 3) % 7;
+  let P = null;
+  try {
+    P = serverPrice_({ requestedTutor: personDisplayName(tutor), subject: S(b.subject), level: S(b.level), n: 1, location: S(b.venue) || (lessonMeet_(b.meet) ? 'Online' : ''),
+      day: LESSON_DAYS_[wd], time: d0.slice(11, 16), hours: minutes / 60, slots: 'x', dates: dates.map(LESSON_DMY_).join(',') });
+  } catch (e) { P = null; }
+  if (!P || !(N(P.price) > 0)) return null;
+  const total = Math.round(N(P.price) * 100);
+  return { totalPence: total, perLessonPence: Math.round(total / dates.length), tutorPayPence: Math.round(N(P.tutorPay) * 100) };
+}
+/* EVERY TERM THIS YEAR AND NEXT, and the closed days as yyyy-mm-dd: the term-date rule and the bank holidays (closures reads gov.uk's list). */
+function lessonCalendar_(startIso) {
+  const y = +startIso.slice(0, 4), m = +startIso.slice(5, 7), sy = m >= 8 ? y : y - 1;
+  const terms = termsFor(sy).concat(termsFor(sy + 1));
+  const shut = closures().map(c => { const p = S(c.date).split('/'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : ''; }).filter(Boolean);
+  return { terms, shut };
+}
+function lessonSave_(t, row, list) {
+  const cell = JSON.stringify({ v: 1, lessons: list });
+  if (cell.length > LESSONS_CELL_MAX) return 'That would be more lessons than one account holds.';
+  if (!setCell(t, row, 'lessons', cell)) return 'The people tab has no lessons column.';
+  return '';
+}
+/* WHO, WHEN, WHERE AND WHAT IT COSTS, checked once for a new lesson and for an event made a lesson. `it` is the event (start, rrule, rdate,
+   exdate, moved); the result is { error } or { ls, tutor, learner } — the lesson not yet saved. */
+function lessonShape_(me, body, it) {
+  const admin = rankAtLeast_(me, 'admin');
+  /* WHO IT IS FOR: an id, else a child of theirs by name (the booking form's), else themselves. */
+  const byName = S(body.learner) ? acceptedChildren(S(me.person_id)).find(c => key(personDisplayName(c)) === key(body.learner) || key(c.first_name) === key(body.learner)) : null;
+  const learner = S(body.learnerId) ? findPerson('', S(body.learnerId)) : (byName || me);
+  if (!learner) return { error: 'Who is the lesson for?' };
+  const mine = S(learner.person_id) === S(me.person_id) || acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === S(learner.person_id));
+  if (!mine && !admin) return { error: 'You can book only for yourself or your own children.', why: 'not-yours' };
+  /* THE PAYER: the booker, or (an admin making it) the one named, else a parent of the learner, else the learner. */
+  const named = admin && S(body.payerId) ? findPerson('', S(body.payerId)) : null;
+  const payer = named || (admin && !mine ? (acceptedParents(S(learner.person_id))[0] || learner) : me);
+  const tutor = findPerson(S(body.tutor), S(body.tutorId));
+  if (!tutor || !(hasRole(tutor, 'tutor') || rankAtLeast_(tutor, 'admin'))) return { error: 'Choose a tutor.' };
+  if (S(tutor.person_id) === S(learner.person_id)) return { error: 'A tutor cannot book a lesson with themselves.' };
+  const minutes = Math.round(N(body.minutes || it.minutes) || 60);
+  if (minutes < 15 || minutes > LESSON_MINUTES_MAX) return { error: 'A lesson is 15 minutes to ' + (LESSON_MINUTES_MAX / 60) + ' hours.' };
+  if (lsMin_(it.start) == null) return { error: 'When is the first lesson?' };
+  if (it.rrule && !/^(RRULE:)?FREQ=(WEEKLY|DAILY)(;[A-Z]+=[A-Z0-9,]+)*$/i.test(it.rrule)) return { error: 'That repeat is not one the calendar reads.' };
+  if (S(body.meet) && !lessonMeet_(body.meet)) return { error: 'An online lesson takes a Google Meet link (https://meet.google.com/…).' };
+  /* FROM TODAY (or the first one) TO THE TERM'S END: money counts forward only (owner, 28 Nov). */
+  const now = lsIso_(Math.floor(Date.now() / 6e4)), from = now.slice(0, 10);
+  const cal = lessonCalendar_(it.start > now ? it.start : now), plan = lessonPlanPure_(Object.assign({}, it, { start: lessonFirstFromPure_(it, now) || it.start }), cal.terms, cal.shut);
+  const dates = plan.dates.filter(d => d > now);
+  if (!plan.term || !dates.length) return { error: 'No lesson of that falls in term time.' };
+  /* THE TUTOR'S YES IN ADVANCE, and nobody booked twice. */
+  if (!lessonInAvailPure_(dates, minutes, availSet(tutor.availability)))
+    return { error: personDisplayName(tutor) + ' is not free then: choose a time inside their availability.', why: 'not-free' };
+  const price = lessonPrice_(body, tutor, dates, minutes);
+  if (!price) return { error: 'That lesson could not be priced.' };
+  const ex = (Array.isArray(it.exdate) ? it.exdate : []).concat(plan.skipped).filter((d, i, a) => a.indexOf(d) === i);
+  const ls = Object.assign({}, it, { kind: 'lesson', start: it.start, minutes, rrule: S(it.rrule), rdate: Array.isArray(it.rdate) ? it.rdate : [],
+    exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], dates, term: S(plan.term.name), from,
+    tutorId: S(tutor.person_id), learnerId: S(learner.person_id), payerId: S(payer.person_id),
+    subject: S(body.subject || it.subject).slice(0, 60), level: S(body.level || it.level).slice(0, 40),
+    venue: S(body.venue).slice(0, 80), room: S(body.room).slice(0, 60), meet: lessonMeet_(body.meet),
+    totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence, paid: {}, bookedAt: now });
+  if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, 120);
+  return { ls, tutor, learner };
+}
+/* THE CLASH CHECK AND THE ONE WRITE, under the lock: the lesson into its learner's cell; `also` (in the same lock) e.g. takes the item off a Docket. */
+function lessonKeep_(got, also) {
+  let saved = null;
   const early = withWriteLock_(() => {
     clearCache();
-    const t = read(TAB.jobs);
-    j = t.rows.find(x => S(x.job_id) === S(body.jobId) || String(x._row) === S(body.jobId));
-    if (!j) return refuse_('err-job-not-found', 'not-found');
-    const jobId = S(j.job_id) || String(j._row);
-    const me = personDisplayName(asker), admin = rankAtLeast_(asker, 'admin');
-    const pending = tutorsIn(jobId).filter(p2 => p2.status === BM.WAITING);
-    const mine = pending.find(p2 => key(p2.name) === key(me));
-    const who = mine || (admin ? pending[0] : null);
-    if (!who) return jsonOut({ error: admin ? 'Nothing is waiting for an answer.' : 'This request is not yours to answer.' });
-    if (!admin && !rankAtLeast_(asker, 'staff')) return jsonOut({ error: 'Only a tutor can answer a request.' });
-    tutorName = who.name;
-    clients = clientsIn(jobId);
-    const by = mine ? '' : ' (answered by ' + me + ')';
-    if (yes) {
-      /* MUTUAL, as the lobby's Accept is: the client is Agreed too, so Pay and confirm is theirs next. */
-      clients.forEach(c => logEvent({ jobId, actor: tutorName, role: 'tutor', action: ACT.ACCEPT,
-        target: c.name, message: 'accepted the request' + by }));
-      if (jobAgreed_(jobId)) {
-        const frozen = jobMoneyFreeze_(j, config(), new Date());
-        if (frozen) Object.keys(frozen).forEach(f => setCell(t, j, f, frozen[f]));
-      }
-    } else {
-      /* THE TUTOR LEAVES, THE FAMILY STAYS: their card reads Declined, with the reason, from this event. */
-      logEvent({ jobId, actor: tutorName, role: 'tutor', action: ACT.DECLINE, target: tutorName,
-        message: (reason || 'declined the request') + by });
-    }
-    status = jobStatusOf(jobId);
-    setCell(t, j, 'status', status);
-  }, { wait: 10000, busy: () => jsonOut({ error: 'Busy — please press again in a moment.' }) });
-  if (early) return early;
-  clients.forEach(c => deliver_(c.name, 'bookings', { push: { title: (yes ? 'Accepted: ' : 'Declined: ') + S(j.subject),
-    body: tutorName + (yes ? ' accepted. Open to pay and confirm.' : ' cannot take it.'), link: 'job:' + (S(j.job_id) || String(j._row)) } }));
-  clients.forEach(c => notify(c.name,
-    (yes ? 'Accepted: ' : 'Declined: ') + S(j.subject),
-    tutorName + (yes ? ' accepted your request for ' + S(j.subject) + '.\n\nLog in to @family. to pay and confirm.'
-                     : ' cannot take ' + S(j.subject) + (reason ? ':\n"' + reason + '"' : '.')
-                       + '\n\nYou can ask another tutor, or choose No preference.')
-    + '\n\n— @family.', 'booked'));
-  return jsonOut({ success: true, accepted: yes, jobStatus: status });
+    const busy = allLessons_().filter(x => S(x.ls.id) !== S(got.ls.id) && (S(x.ls.tutorId) === S(got.ls.tutorId) || S(x.ls.learnerId) === S(got.ls.learnerId))).map(x => x.ls);
+    const clash = lessonClashPure_(got.ls.dates, got.ls.minutes, busy);
+    if (clash) return jsonOut({ error: 'That clashes with another lesson at ' + clash.replace('T', ' ') + '.', why: 'clash' });
+    const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === S(got.learner.person_id));
+    if (also) { const why = also(t); if (why) return jsonOut({ error: why }); }
+    const why = lessonSave_(t, row, lessonsOfRow_(row).filter(x => S(x.id) !== S(got.ls.id)).concat([got.ls]));
+    if (why) return jsonOut({ error: why });
+    saved = got.ls;
+  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
+  return early || saved;
 }
-
-/* --- a new booking ----------------------------------------------------------------------- */
-function postCreateJob_(body, action, began) {
-  const cfg3 = config();
-  const cap = N(cfg3.max_open_requests) || 2;
-  /* Either name. The booking form sends `clientName`; everything else on the site sends
-     `name`, and one handler using its own word for the same thing is how the gate above came
-     to disagree with it. */
-  /* ---------- `clientName` IS AN ADMIN'S TO GIVE, AND NOBODY ELSE'S § */
-  const asker = findPerson('', S(body.personId));
-  const me = (asker && whoMay_(asker, 'admin') && S(body.clientName)) || S(body.name);
-  const t = read(TAB.jobs);
-
-  // Without a cap one family can paper every open slot and tie up every tutor's queue.
-  const tooMany = createJobCapRefusal_(me, cap, t);
-  if (tooMany) return jsonOut({ error: tooMany });
-
-  /* THE ONE NUMBER THE PHONE MUST NOT CHOOSE, checked before anything is written. § */
-  /* ---------- IF THE CLIENT IS PAYING THE TRAVEL, IT IS ADDED HERE AND NOWHERE ELSE § */
-  /* ---------- HOW MANY TIMES SOMEBODY MAKES THE JOURNEY § */
-  const sessionCount = S(body.dates).split(',').filter(Boolean).length || 1;
-
-  /* THE SERVER'S OWN PRICE (owner, 17 Nov): `serverPrice_` sums the booking by the site's lines over the sheet's rows, and its figures replace the phone's. */
-  const priced = serverPrice_(body);
-  if (!priced) return jsonOut({ error: 'This booking has no price yet — tick its hours and a term. Nothing has been booked.' });
-  Object.assign(body, priced);
-  const travel = travelCost(S(body.location), sessionCount);
-  const chargeTravel = N(cfg3.travel_on_client) > 0 && travel > 0;
-  if (chargeTravel) body.price = N(body.price) + travel;
-
-  const jobId = S(body.forceItemId) || ('J-' + Date.now());
-  const named = S(body.requestedTutor) && !/^(no preference|any)$/i.test(S(body.requestedTutor));
-  /* A TUTOR WHO TICKED THE BOX AND IS WAITING CANNOT BE BOOKED BY NAME. § */
-  const namedRow = named ? findPerson(S(body.requestedTutor)) : null;
-  if (namedRow && tutorPending_(namedRow)) {
-    return jsonOut({ error: 'That tutor is not taking bookings yet.' });
-  }
-  /* THE SEAT CAP, ASKED HERE TOO so a hand-built request cannot book past what the place or the tutor holds. */
-  const seatCap = seatCapFor_(body.location, named ? S(body.requestedTutor) : '');
-  if (seatCap > 0 && (N(body.n) || 1) > seatCap) {
-    return jsonOut({ error: 'That is more seats than ' + seatCap + ' — the most this place and tutor hold. Nothing has been booked.' });
-  }
-  /* AT HOME THE BOOKING TAKES EVERY SEAT (owner, 8 Nov): fewer than the cap is refused, so nobody pays for one seat of a private session. */
-  if (takesAllSeats_(body.location) && seatCap > 0 && (N(body.n) || 1) !== seatCap) {
-    return jsonOut({ error: 'A booking at home takes all ' + seatCap + ' ' + plural_(seatCap, 'seat') + ' and is priced for each. Nothing has been booked.' });
-  }
-  /* AN ADMIN'S DISCOUNT, AND NOBODY ELSE'S — asked before anything is written, like the refusals above (`discountRefusal_`, booking.gs). § */
-  const codes = S(body.discountCode) ? read(TAB.promo_codes) : null;
-  const codeRow = codes ? (codes.rows.find(r => key(r.code) === key(body.discountCode)) || null) : null;
-  const noDiscount = discountRefusal_(body, !!(asker && whoMay_(asker, 'admin')), codeRow, new Date());
-  if (noDiscount) return jsonOut({ error: noDiscount });
-  /* THE CLASH TESTS AND THE WRITE IN ONE HOLD (434): two phones pressing Book in the same second must not both pass. */
+function lessonTell_(saved, me, tutor) {
+  /* THE TUTOR IS TOLD, NOT ASKED; the payer gets the receipt (the site's booking card; a child's carries no price). */
+  lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: saved.dates[0].slice(0, 10), time: saved.dates[0].slice(11, 16), location: saved.meet ? 'Online' : saved.venue,
+    dates: saved.dates.map(d => fmtDate_(d.slice(0, 10), 'short')).join(', '), price: saved.totalPence / 100, requestedTutor: personDisplayName(tutor) }),
+    personDisplayName(me), saved.id, true);
+}
+function postAddLesson_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me) return postLessonRequest_(body, action, began);
+  if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
+  const it = { id: 'L-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), start: S(body.start).slice(0, 16), rrule: S(body.rrule).slice(0, 120),
+    rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_).slice(0, 20) };
+  const got = lessonShape_(me, body, it);
+  if (got.error) return jsonOut(got);
+  const saved = lessonKeep_(got);
+  if (!saved || !saved.id) return saved;
+  lessonTell_(saved, me, got.tutor);
+  return jsonOut({ success: true, lesson: lessonForViewerPure_(saved, lessonViewAs_(me, saved) || 'payer') });
+}
+/* --- MAKE IT A LESSON (owner, 28 Nov): a Docket event of the asker's becomes a lesson, the same item (its id, title, times and repeats kept); it
+   leaves the asker's Docket cell and is kept once, shared to the learner's and the payer's Dockets from today. */
+function postMakeLesson_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
+  if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
+  const items = docketItemsOf_(me), at = items.findIndex(x => x && (S(body.itemId) ? S(x.id) === S(body.itemId) : S(x.title) === S(body.title) && S(x.start) === S(body.start)));
+  const it = at >= 0 ? items[at] : null;
+  if (!it || lsMin_(it.start) == null) return jsonOut({ error: 'Only an event on your Docket (one with a time) can be made a lesson.', why: 'not-an-event' });
+  const ev = JSON.parse(JSON.stringify(it));
+  if (!S(ev.id)) ev.id = 'L-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  delete ev.done; delete ev.doneOn;
+  const got = lessonShape_(me, body, ev);
+  if (got.error) return jsonOut(got);
+  const saved = lessonKeep_(got, t => docketTake_(t, me, at, it));
+  if (!saved || !saved.id) return saved;
+  lessonTell_(saved, me, got.tutor);
+  return jsonOut({ success: true, lesson: lessonForViewerPure_(saved, lessonViewAs_(me, saved) || 'payer') });
+}
+/* A PERSON'S DOCKET ITEMS (their todo cell's one list), read; never throws. */
+function docketItemsOf_(p) {
+  let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
+  return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
+}
+/* THE ITEM OFF THE DOCKET (it is now the lesson, kept once): '' or why not. */
+function docketTake_(t, me, at, it) {
+  const row = t.rows.find(r => S(r.person_id) === S(me.person_id));
+  let got = null; try { got = JSON.parse(S(row && row.todo)); } catch (e) { got = null; }
+  if (!got || !Array.isArray(got.lists)) return 'Your Docket could not be read.';
+  let n = 0, gone = false;
+  got.lists.forEach(L => { if (!L || !Array.isArray(L.items)) return; L.items = L.items.filter(x => { const hit = n++ === at && JSON.stringify(x) === JSON.stringify(it); if (hit) gone = true; return !hit; }); });
+  if (!gone) return 'Your Docket changed: open it again and try once more.';
+  return setCell(t, row, 'todo', JSON.stringify(got)) ? '' : 'The people tab has no todo column.';
+}
+/* --- A GUEST'S BOOKING (owner, 28 Nov: "let the booking go through... as uniform as possible"): no sign-in asked; the same form's answers go to
+   the owner as a request with the guest's name and contact, and the owner makes it a lesson. Nothing is kept on the site. */
+function postLessonRequest_(body, action, began) {
+  const name = S(body.guestName).slice(0, 80), contact = S(body.guestContact).slice(0, 120);
+  if (!name || !contact) return jsonOut({ error: 'Your name and a phone number or email, so we can reply.', why: 'no-contact' });
+  const owner = ownerEmail_();
+  if (!owner) return jsonOut({ error: 'The request could not be sent: message us instead.' });
+  const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
+    ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
+    ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, 300));
+  notify(owner, 'Lesson request: ' + name, 'A visitor asked for a lesson (not signed in).\n\n' + lines.join('\n') + '\n\nReply to them, then add it as a lesson.\n\n— @family.', 'bookings');
+  return jsonOut({ success: true, requested: true });
+}
+/* --- THE LESSONS A PERSON MAY SEE: their own, their children's, the ones they pay for or teach, and every one for an admin; each as
+   lessonForViewerPure_ sends it (a child no money; the paid tick the admin's alone). */
+function postLessons_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
+  const out = [];
+  allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;
+    if (o) { o.learner = fmtName_(x.row); o.tutor = fmtName_(findPerson('', S(x.ls.tutorId)) || ''); o.as = as; out.push(o); } });
+  return jsonOut({ success: true, lessons: out });
+}
+/* --- THE PAID TICK (owner, 28 Nov): per term, the owner's/an admin's private note that the family has paid (off the site); nobody else sees it. */
+function postLessonPaid_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: 'Only the owner ticks a lesson paid.', why: 'admin-only' });
+  const term = S(body.term).slice(0, 60);
+  if (!term) return jsonOut({ error: 'Which term?' });
+  let out = null;
   const early = withWriteLock_(() => {
-    /* Fresh rows under the lock: a copy read before it may lack the booking that just took the hour. */
     clearCache();
-    /* A TUTOR'S WEEK NO LONGER REFUSES (488): any day and hour may be asked; the tutor answers it (`answerRequest`). */
-    /* AND THE ROOM'S HOURS (434): a room taken at any booked hour in those weeks refuses, whoever teaches. */
-    const roomTaken = roomClashRefusal_(body);
-    if (roomTaken) return jsonOut({ error: roomTaken });
-    addRow(read(TAB.jobs), createJobRow_(body, { jobId, me, asker, named, cfg3, sessionCount }));
-    if (codeRow) setCell(codes, codeRow, 'used', N(codeRow.used) + 1);
-
-    /* Who is in it comes from here, not from cells on the row above — and inside the hold, since a job with no events reads as cancelled and holds no hour. */
-    logEvent({ jobId, actor: me, role: 'client', action: ACT.REQUEST,
-               message: S(body.message), requestId: body.requestId });
-    if (named) {
-      /* PENDING, NOT ACCEPTED (488): the named tutor is asked and answers it; nobody accepts on their behalf. */
-      logEvent({ jobId, actor: S(body.requestedTutor), role: 'tutor', action: ACT.REQUEST,
-                 message: 'requested directly by the family' });
-    }
-  }, { wait: 10000, busy: () => jsonOut({ error: 'Busy — please press Book again in a moment.' }) });
+    const t = read(TAB.people), row = t.rows.find(r => lessonsOfRow_(r).some(x => S(x.id) === S(body.lessonId)));
+    if (!row) return refuse_('err-no-lesson', 'not-found');
+    const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId));
+    ls.paid = Object.assign({}, ls.paid && typeof ls.paid === 'object' ? ls.paid : {});
+    if (TRUE_(body.paid)) ls.paid[term] = lsDay_(new Date()); else delete ls.paid[term];
+    const why = lessonSave_(t, row, list);
+    if (why) return jsonOut({ error: why });
+    out = ls;
+  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
   if (early) return early;
-
-  createJobNotify_(body, me, jobId, named);
-  const receipt = createJobReceipt_(body, me, jobId, chargeTravel, travel);
-
-  /* A FAILED RECEIPT DOES NOT FAIL THE BOOKING. § */
-  return jsonOut({ success: true, jobId,
-    receiptId: receipt.receiptId || '', receiptError: receipt.error || '' });
+  return jsonOut({ success: true, lesson: lessonForViewerPure_(out, 'admin') });
 }
 
-/* ONE FAMILY'S OPEN REQUESTS AGAINST THE CAP: only OPEN ones count, settled ones hold nothing. '' when under it. */
-function createJobCapRefusal_(me, cap, t) {
-  if (!me) return '';
-  let live = 0;
-  t.rows.forEach(j => clientsIn(S(j.job_id) || String(j._row)).forEach(c => {
-    if (key(c.name) === key(me) && c.status && c.status !== BM.BOOKED) live++;
-  }));
-  return live >= cap ? 'You already have ' + live + ' requests waiting. Please resolve one first.' : '';
-}
-
-/* THE NEW JOB'S ROW, as `postCreateJob_` writes it inside its hold. */
-function createJobRow_(body, ctx) {
-  const jobId = ctx.jobId, me = ctx.me, asker = ctx.asker, named = ctx.named, cfg3 = ctx.cfg3, sessionCount = ctx.sessionCount;
-  const cash = v => S(v) !== '' ? Math.round(N(v) * 100) / 100 : '';
-  return {
-    job_id: jobId, status: 'unconfirmed',
-    subject: S(body.subject), level: S(body.level), service: S(body.service),
-    weekday: S(body.day), start_time: fmtTime(body.time),
-    /* EVERY BOOKED HOUR (434): weekday + start + length kept only the first run, so a second run was sold twice. */
-    slot_codes: bookingCodes_(body).join(','),
-    // Per booking now, not one global figure — a client picking a three-hour slot has to have
-    // that recorded, or the price and the grid disagree the next time the job is read.
-    hours_per_session: N(body.hours) || N(cfg3.h) || 2,
-    venue: S(body.location),
-    client_hosts: body.hosting ? 'TRUE' : 'FALSE',
-    term_name: S(body.interval), session_dates: S(body.dates),
-    /* NUMBERS, not strings of numbers. § */
-    /* ---------- WHAT IT EARNS, WHAT IT COSTS, AND WHAT IS LEFT § */
-    price_total: N(body.price),
-    /* WHAT THE TUTOR EARNS, which `priceFrom` works out on the phone beside `profit` below and which was dropped here — `tutor_pay` was written as an empty string on § */
-    tutor_pay: S(body.tutorPay) !== '' ? Math.round(N(body.tutorPay) * 100) / 100 : '',
-    travel_paid: travelCost(S(body.location), sessionCount),
-    /* THE SUBTRACTION, rather than whatever the phone worked out. § */
-    admin_profit: Math.round((N(body.profit)
-      - (N(cfg3.travel_on_client) ? 0 : travelCost(S(body.location), sessionCount))) * 100) / 100,
-    // Who else is splitting this booking. Stored on the job because it's a fact ABOUT the
-    // booking — who was invited to share it — not about any one person's account.
-    split_emails: takesAllSeats_(body.location) ? '' : S(body.splitEmails),
-    /* AND WHICH CHILDREN IT IS FOR. Different from the split: those are other FAMILIES sharing
-       the cost, these are the people in the chairs. A tutor needs the second one and has never
-       been told it. */
-    /* A CHILD WHO IS ONLY WORDS IN THE BOOKER'S OWN `children` CELL GOES IN BY HER FIRST WORD, as `childNamesOf` offers her now (`kidsForJob_`) — a phone signed in § */
-    for_children: kidsForJob_(S(body.kids), (asker && whoMay_(asker, 'admin') && S(body.clientName))
-      ? findPerson(S(body.clientName)) : asker),
-    /* TRUE only where they said so. `TRUE_` reads the word; anything else — blank, absent, an
-       older booking — is a no. */
-    /* A HOME BOOKING IS PRIVATE AND HOLDS EXACTLY ITS SEATS (owner, 8 Nov). */
-    open_to_others: (TRUE_(body.openToOthers) && !takesAllSeats_(body.location)) ? 'TRUE' : 'FALSE',
-    max_students: takesAllSeats_(body.location) ? (N(body.n) || 1) : (N(cfg3.max_students_per_job) || 4),
-    // "No preference" IS the consent to being matched; naming a tutor withholds it.
-    stealable: named ? 'FALSE' : 'TRUE',
-    created_at: new Date(),
-    /* AN ADMIN BOOKING FOR A FAMILY. § */
-    booked_by: key(S(body.name)) === key(me) ? '' : S(body.name),
-    /* THE MONEY BLOCK, AS THE PHONE PRICED IT (docs/history/353) — blank from an older phone, never a nought, for `tutor_pay`'s reason. § */
-    gross: cash(body.gross), tutor_payout: cash(body.tutorPayout), venue_cost: cash(body.venueCost),
-    /* NO MATERIALS, TICKETS OR FORMAT FROM A PHONE ANY MORE (463): trips and practicals are not booked. An older phone's fields are ignored; old rows keep theirs. */
-    card_fees: cash(body.cardFees), net_profit: cash(body.netProfit),
-    discount_type: S(body.discountType), discount_value: cash(body.discountValue),
-    discount_code: S(body.discountCode),
-    discount_absorbed_by: S(body.discountType) ? (S(body.discountAbsorbedBy) || 'Shared with tutor') : '',
-  };
-}
-
-/* THE CLIENT'S AND THE NAMED TUTOR'S MESSAGES for a new booking. */
-function createJobNotify_(body, me, jobId, named) {
+/* THE PAYER'S RECEIPT AND THE TUTOR'S NOTE for a new lesson (addLesson): the tutor is told, never asked (owner, 27 Nov). */
+function lessonNotify_(body, me, jobId, named) {
   /* THE CLIENT'S RECEIPT — `booked`, essential: it carries the total they asked to pay. THE ONE CARD MAKER (`renderCard`, copied
      from the site by tools/cards-gen.js) with the email's `inline: 'text'`, never lines of our own; read as its reader, so a child's carries no price. */
   /* ITS PARTS ARE THE SITE CARD'S (kinds.json booking `card.record`, said by `card.letter.words`), their fields picked from the body by `cardLetterRow_`. */
   const card = cardLetterRow_('booking', body);
   const mine = findPerson(me);
-  notify(me, 'Booking received 🎉',
-    'Thanks for requesting ' + S(body.subject) + ' with @family.\n\n' +
+  notify(me, 'Booked 🎉',
+    'Thanks for booking ' + S(body.subject) + ' with @family.\n\n' +
     renderCard({ kind: 'booking', inline: 'text', row: card, see: { kid: isChild_(mine) } }) + '\n\n— @family.', 'booked');
   /* ---------- AND THE NAMED TUTOR'S — `booked` TOO, WHICH THE SURVEY OF 9 OCT HAD AS OPTIONAL § */
   if (named) {
     /* THE BOOKER BY `fmtName_`: a child's surname never leaves the server. The tutor's card has no price — the family's money is theirs. */
     const who = fmtName_(mine || me);
-    deliver_(S(body.requestedTutor), 'bookings', { push: { title: 'New request: ' + S(body.subject),
-      body: who + ' · ' + fmtDate_(body.day, 'day') + ' ' + fmtDate_(body.time, 'time'), link: 'job:' + jobId } });
+    deliver_(S(body.requestedTutor), 'bookings', { push: { title: 'New lesson: ' + S(body.subject),
+      body: who + ' · ' + fmtDate_(body.day, 'day') + ' ' + fmtDate_(body.time, 'time'), link: 'lesson:' + jobId } });
     notify(S(body.requestedTutor),
-      'New request: ' + S(body.subject) + ' — ' + who,
-      who + ' has requested you.\n\n' + renderCard({ kind: 'booking', inline: 'text', row: Object.assign({}, card, { dates: '' }), see: { prices: false } }) + '\n' +
+      'New lesson: ' + S(body.subject) + ' — ' + who,
+      who + ' has booked a lesson with you.\n\n' + renderCard({ kind: 'booking', inline: 'text', row: Object.assign({}, card, { dates: '' }), see: { prices: false } }) + '\n' +
       (S(body.message) ? '\nTheir message:\n"' + S(body.message) + '"\n' : '') +
-      '\nIt may be outside your usual hours. Log in to @family. to accept or decline.\n\n— @family.', 'booked');
+      '\nIt is inside your availability, so it is booked: nothing to answer.\n\n— @family.', 'booked');
   }
-}
-
-/* THE NEW BOOKING'S RECEIPT; its error is returned, never thrown. */
-function createJobReceipt_(body, me, jobId, chargeTravel, travel) {
-  /* THE RECEIPT, WRITTEN AT THE MOMENT OF ASKING. § */
-  /* THE RECEIPT BELONGS TO THE FAMILY, NOT TO WHOEVER TYPED IT. § */
-  const forWhom = findPerson(me, S(body.clientId));
-  return writeReceipt_({
-    kind: 'session', jobId: jobId,
-    personId: S(forWhom && forWhom.person_id) || S(body.personId), personName: me,
-    total: N(body.price), currency: 'GBP',
-    lines: (function () {
-      let ls = [];
-      try { ls = JSON.parse(S(body.lines) || '[]'); } catch (e) { ls = []; }
-      /* ITS OWN LINE, or not at all. § */
-      if (chargeTravel) {
-        ls = ls.concat([{ k: 'Travel to ' + S(body.location), v: travel }]);
-      }
-      return ls;
-    })(),
-    note: S(body.message),
-  });
 }
 
 function postOpenWaitlist_(body, action, began) {
