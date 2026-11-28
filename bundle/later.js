@@ -14066,7 +14066,7 @@ const day = now.slice(0, 10), hm = v => { const m = /^(\d{1,2}):(\d\d)$/.exec(St
 const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
 const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
 const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? DK_UNKNOWN_MIN : num(it.minutes));
-const g = { standing: [], open: [], later: [], missed: [], done: [], when: {} };
+const g = { standing: [], open: [], later: [], missed: [], done: [], when: {} }, ev = {};
 const startAt = (it, at) => {
 const need = mins(it) + num(it.runs), f = hm(it.from), u = hm(it.until), days = it.days && typeof clashDays_ === 'function' ? clashDays_(it.days) : [];
 const end = !dkRep_(it) && it.date ? Math.round((ut(String(it.date)) - ut(day)) / 864e5) : 7;
@@ -14090,6 +14090,7 @@ if (dkIsDone_(it, now)) return g.done.push(i);
 if (dkEv_(it)) { const k = dkSlot_(it, now), m = dkMin_(k) - dkMin_(day);
 if (!k) return g.done.push(i);
 if (m <= t) return g.open.push(i);
+if (m < 1440) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? DK_UNKNOWN_MIN : num(it.lead)); return; }
 g.later.push(i); g.when[i] = m < 7 * 1440 ? m : null; return; }
 if (!dkRep_(it) && it.date && String(it.date) < day) return g.missed.push(i);
 const at = startAt(it, t);
@@ -14122,6 +14123,13 @@ const ok = [A, B].map(o => ({ o, s: span(o) })).filter(x => !x.s.bad).sort((x, y
 if (!ok.length) break;
 g.open = ok[0].o;
 }
+const up = g.open.filter(i => ev[i] != null).sort((a, b) => ev[a] - ev[b] || a - b);
+let o = g.open.filter(i => ev[i] == null), lo = 0;
+while (lo < o.length && dkEv_(items[o[lo]]) && ev[o[lo]] == null) lo++;
+up.forEach(e => { let run = t, k = 0;
+for (; k < o.length; k++) { if (k >= lo && run + mins(items[o[k]]) > ev[e]) break; run += mins(items[o[k]]); }
+o.splice(k, 0, e); lo = k + 1; });
+g.open = o;
 g.later.sort((a, b) => (g.when[a] == null ? 1e9 : g.when[a]) - (g.when[b] == null ? 1e9 : g.when[b]) || a - b);
 return g;
 }
@@ -14222,7 +14230,7 @@ DK.say = (d && d.error) || text_('not-saved-try-again'); dkPaint_();
 function dkNowNextOf_(items, now, leaves) {
 const g = dkSort_(items, now, leaves), row = (i, tags, missed) => ({ at: String(i), title: dkTitle_(items[i], now, items), missed: !!missed, tags });
 return { name: text_('docket'), head: text_('docket'), done: text_('dk-all-done'),
-rows: g.open.map(i => row(i, [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)])), g.missed.map(i => row(i, [text_('dk-missed')], true))) };
+rows: g.open.map(i => row(i, g.when[i] != null ? [dkWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)])), g.missed.map(i => row(i, [text_('dk-missed')], true))) };
 }
 function dkSay_(m) {
 return m.rows.length ? text_('dk-say-now', { name: m.name, first: m.rows[0].title, left: m.rows.length }) : text_('dk-say-over', { name: m.name });
@@ -14389,7 +14397,7 @@ if (DK.lessons == null && typeof USER !== 'undefined' && USER) dkLessonsFetch_()
 if (!may_('owner')) return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: dkLessonBlocks_(now), tiles: [] }));
 const g = dkSort_(dkLoad_(), now, dkLeavesNow_());
 return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [],
-body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i))).concat(g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now)))).concat(dkLessonBlocks_(now))
+body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : ''))).concat(g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now)))).concat(dkLessonBlocks_(now))
 .concat(g.missed.length ? cardFold_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : [])
 .concat(typeof tdEvents_ === 'function' ? cardFold_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
 text: e.title + ' · ' + e.start + (e.end && e.end !== e.start ? ' – ' + e.end : '') })), 'dk-terms') : [])
