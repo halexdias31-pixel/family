@@ -1,6 +1,6 @@
 # Cancellation and refunds
 
-*Version: December 2026 .*
+*Version: December 2026.*
 
 ## How lessons work
 - A lesson is booked inside the tutor's free times and is **confirmed straight away**.
