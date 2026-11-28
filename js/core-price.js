@@ -56,7 +56,15 @@ function runningAfter(key, L) {
 }
 
 /* ---------- ONE READER FOR THE SUBJECT MULTIPLIERS § */
-function subjectMult(name) {
+/* A TUTOR'S OWN MULTIPLIERS (owner, 28 Nov): their `subject_mult` / `level_mult` cell, "Maths=1.1, GCSE=1.2"; a name not in it is 1. */
+function tutorMult_(cell, name) {
+  const hit = String(cell || '').split(',').map(x => x.split('=')).find(x => norm(x[0]) === norm(name) && x.length === 2);
+  const q = hit ? num(hit[1]) : NaN;
+  return (isNaN(q) || q <= 0) ? 1 : q;
+}
+/* A NAMED TUTOR'S subject and level multiply by their own cell; the site-wide table is only for no tutor chosen. */
+function subjectMult(name, tutorRow) {
+  if (tutorRow) return tutorMult_(tutorRow.subjectMult, name);
   const m = DATA.multipliers || {};
   const table = m.subjects || m.subjectsEta || {};
   const q = num(table[name]);
@@ -64,7 +72,8 @@ function subjectMult(name) {
 }
 
 /* ---------- AND ONE READER FOR THE LEVEL MULTIPLIERS § */
-function levelMult(name) {
+function levelMult(name, tutorRow) {
+  if (tutorRow) return tutorMult_(tutorRow.levelMult, name);
   const q = num(((DATA.multipliers || {}).levels || {})[name]);
   return (isNaN(q) || q <= 0) ? 1 : q;
 }
@@ -263,7 +272,7 @@ function priceRates_(spec, q, knobs) {
   const usingTutorRate = tutorRate > 0;
   const M = tutorRate || cv('M', 'minimum wage', 'min wage', 'μ', 'mu');   // tutor's £/hr
   const wMul = cvD('w', 1, 'wage multiplier', 'W', 'λ', 'lambda');  // wage multiplier (default 1)
-  const L = sur('levels', q.level);   // level multiplier: 1.1 is "10% more", whoever teaches it
+  const L = tutorRow ? levelMult(q.level, tutorRow) : sur('levels', q.level);   // level multiplier: 1.1 is "10% more", whoever teaches it
   /* With several days and times in one booking, the DEAREST applies. Averaging would let a cheap
      Monday offset a Sunday, so a booking that includes the expensive slot would cost less than one
      that is only the expensive slot. */
@@ -275,7 +284,7 @@ function priceRates_(spec, q, knobs) {
 
   // Subjects: the AVERAGE of the chosen subjects' multipliers — so a pricey subject among three
   // exerts only a third of its pull. (Σ Sᵢ)/k, written out.
-  const subjAdds = q.subjects.map(subjectMult);
+  const subjAdds = q.subjects.map(x => subjectMult(x, tutorRow));
   const k = Math.max(1, subjAdds.length);                       // k = subject count
   // The mean of the chosen subjects' multipliers: Maths at 1.0 and Physics at 1.2 gives 1.1, so a
   // dear subject among three carries a third of its weight. No subjects chosen means no effect.

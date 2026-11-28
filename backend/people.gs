@@ -760,7 +760,7 @@ function netViewerSet_(row) {
 /* ---------- NO PRICE REACHES A CHILD (398) — the owner, 23 Oct: "Kids' profiles shouldn't be able to see tutors' prices." */
 /* Every reply meets it in `jsonOut`, and the kept doGet body before it is kept. A key here is emptied
    wherever it sits (an array to [], an object to {}, a figure deleted), so every `|| []` still holds. */
-const KID_PRICE_KEYS = ['rate', 'extraSeat', 'extraSeatCut', 'bestRate', 'concession', 'price', 'tutorPay',
+const KID_PRICE_KEYS = ['rate', 'extraSeat', 'subjectMult', 'levelMult', 'subject_mult', 'level_mult', 'extraSeatCut', 'bestRate', 'concession', 'price', 'tutorPay',
   'adminKeeps', 'pricePerChild', 'ticketChild', 'ticketAdult', 'travelPerChild', 'perHour', 'perSession',
   'baseRate', 'perSeat', 'perSeatHour', 'perSeatSession', 'chargePerHour', 'hourlyWhole',
   'multipliers', 'pricingRows', 'promoCodes', 'waitlistSeat',

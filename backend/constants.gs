@@ -201,6 +201,8 @@ const SCHEMA = {
     "address", "town", "city", "borough", "postcode", "travel_km",
     /* what they charge, and when they can teach */
     "rate_per_hour", "extra_seat_rate",
+    /* THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov): "Maths=1.1, GCSE=1.2", blank or unnamed = 1. */
+    "subject_mult", "level_mult",
     /* THE BUSINESS'S CUT OF AN EXTRA SEAT, PER TUTOR (docs/history/345) — a fraction of THIS tutor's rate, beside their own share. § */
     "extra_seat_cut",
     /* WHO MANAGES THIS TUTOR (13 Nov): a person id the tutor chooses (an admin may too); blank is the admin. `chainShares_` splits the extra-seat money up it. */

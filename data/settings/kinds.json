@@ -304,6 +304,8 @@
      "travel_km",
      "rate_per_hour",
      "extra_seat_rate",
+     "subject_mult",
+     "level_mult",
      "min_students",
      "max_students",
      "availability",
@@ -383,7 +385,9 @@
       "rate",
       "rate_per_hour",
       "extra_seat_rate",
-      "extra_seat_cut"
+      "extra_seat_cut",
+      "subject_mult",
+      "level_mult"
      ],
      "admin": [
       "note"
@@ -444,6 +448,14 @@
     "headline": {
      "label": "one-line-about-you-30",
      "chars": 30
+    },
+    "subject_mult": {
+     "label": "your-subject-multipliers",
+     "chars": 200
+    },
+    "level_mult": {
+     "label": "your-level-multipliers",
+     "chars": 200
     },
     "extra_seat_rate": {
      "label": "extra-seat-share-of-your",

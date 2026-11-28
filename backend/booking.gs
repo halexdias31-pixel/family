@@ -653,7 +653,8 @@ function priceData_() {
   return {
     tutors: read(TAB.people).rows.filter(r => personDisplayName(r) && (hasRole(r, 'tutor') || whoMay_(r, 'admin')))
       .map(r => ({ title: personDisplayName(r), personId: S(r.person_id), role: ROLE_LABEL[mainRole(r)] || 'Tutor',
-                   rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager) })),
+                   rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager),
+                   subjectMult: S(r.subject_mult), levelMult: S(r.level_mult) })),
     venues: read(TAB.venues).rows.filter(r => S(r.name)).map(r => ({
       title: S(r.name), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
       minCapacity: N(r.min_students) || 1, maxCapacity: N(r.max_students),
