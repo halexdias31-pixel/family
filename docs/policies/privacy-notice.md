@@ -33,7 +33,7 @@ for any online account for a child under 13. Young people aged 13 and over can a
 
 ## Who we share it with
 We never sell data. We share only what each needs:
-- **Stripe** — takes card payments; we never see or store your full card number.
+- **Bank transfer** — lessons are paid by bank transfer outside the site; the site records only whether a term is paid. A booking sent without an account (name and contact details) is emailed to us and kept only to reply.
 - **Google** (Workspace, Apps Script) — stores our records and email on the business's account.
 - **GitHub Pages** — hosts the website; no personal data is published there.
 - **Your child's tutor** — only what they need to teach.
