@@ -127,6 +127,7 @@ const ORDER = [
   'dead-css',     // the dead-css check (rule 1.75, owner 20 Nov): classes in style.css nothing writes, counted against a budget; a rise fails the build
   'dead-fn',      // the dead-fn check (rule 1.75, unify batch 6 lane E): a top-level function in js/ that nothing in js/, index.html, backend/, tools/ or data/ names fails the build
   'css-tokens',   // the css-tokens check (rule 1.75, unify batch 2): no raw colour (hex, rgb(), a colour keyword) in style.css outside :root; fails the build
+  'one-shape-ratchet', // the unify ratchet (rule 1.75, owner 28 Nov): Docket, Find, Booking, Learn, a profile and a question on an iPhone 13; distinct computed radius/padding/border/shadow/background/font size/gap/margin/colour of cards, buttons and text (and card shapes) held in data/settings/unify.json, a rise fails, a fall is written lower; near-twins (most used wins) to docs/unify-queue.md; --prove injects a radius; fails the build
   'profile-roles', // the profile-roles check (rule 1.75, queue 4h): each role's Settings cards held against permissions.json's see rows; a card out of place fails the build
   'hist-db',      // the one-history-shape check (rule 1.75, unify batch 4): the four history kinds come from js/library.js HIST_DB and labels.json hist-link/hist-kind; a prefix list, kind label or link-column list written elsewhere fails the build
   'shared-lists', // the shared-lists check (rule 1.1 by 1.75, owner 20 Nov): every list or limit both sides keep comes from settings.json via SHARED_SETTINGS; fails the build
