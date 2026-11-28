@@ -55,7 +55,7 @@ const ONE_BREAKS = [['the fold gone', c => { c.todoOneList_ = t => t; }], ['the 
 /* ---------- (2) STEPS AND STANDING ---------- */
 const constOf = (src, n) => { const m = new RegExp('\\nconst ' + n + ' = .*;\\n').exec(src); if (!m) throw new Error('no ' + n); return m[0]; };
 const fnOf = (src, n) => { const m = new RegExp('\\nfunction ' + n + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}\\n').exec(src); if (!m) throw new Error('no ' + n); return m[0]; };
-const stepsOf = js => new Function('cardFold_', constOf(js, 'dkStep_') + fnOf(js, 'dkSteps_') + 'return dkSteps_;')((k, head, kids) => ({ head, kids }));
+const stepsOf = js => new Function('cardFold_', 'dkNow_', 'dkTrackFile_', ['DK_CYCLE', 'dkOn_', 'dkTrackOf_', 'dkMarks_', 'dkStep_'].map(n => constOf(js, n)).join('') + fnOf(js, 'dkReading_') + fnOf(js, 'dkSteps_') + 'return dkSteps_;')((k, head, kids) => ({ head, kids }), () => DAY + ' 07:00', () => undefined);
 const SL = () => [{ title: 'Made-up stepped', repeat: '8h', anchor: 'wake', minutes: 5, steps: ['Made-up first\nmade-up note one', 'Made-up second', 'Made-up third\nnote three'] },
   { title: 'Made-up standing', standing: true, done: true, doneOn: DAY }, { title: 'Made-up shower', repeat: '8h', minutes: 10 }];
 const STEP_RULES = [

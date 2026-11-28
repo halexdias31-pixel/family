@@ -1670,6 +1670,15 @@
       "say": "No generative AI: tracked only, never help with its content"
      }
     ],
+    "tracks": {
+     "say": "A TRACK (owner, 28 Nov: reading tracks): an ordered list of passages with a bookmark that moves only on a tick; a step names one per cycle (the item's `tracks`), its bookmark in the owner's private cell (`marks`). Each recipe below is made mechanically into the public data/tracks.json by tools/tracks-gen.js from the site's public-domain texts (data/bible KJV, data/orthodox); `loop` starts again after the last.",
+     "file": "data/tracks.json",
+     "recipes": [
+      { "id": "bible-year", "name": "Bible in a year", "from": "bible", "split": 365, "loop": true, "say": "every chapter in canonical order, cut into 365 readings of near-equal length by words" },
+      { "id": "wisdom", "name": "Wisdom", "from": "bible", "loop": true, "say": "one chapter each", "refs": ["Psalms", "Proverbs", "Ecclesiastes", "Matthew 5-7", "John 14-17", "Romans 8", "Romans 12", "1 Corinthians 13", "Ephesians 6", "Philippians 4", "Colossians 3", "Hebrews 11-12", "James", "1 John"] },
+      { "id": "fathers", "name": "Fathers", "from": "orthodox", "loop": true, "say": "Church and Desert Fathers only, one chapter each, in order (not the council canons, the church histories, Schaff, Calvin, Aquinas or the service book); a public-domain Desert Fathers collection (Budge, The Paradise of the Fathers, 1907) is not yet on the site", "works": ["OR-0016", "OR-0017", "OR-0018", "OR-0019", "OR-0020", "OR-0021", "OR-0022", "OR-0023"] }
+     ]
+    },
     "gone": {
      "done": "done",
      "on": "doneOn",
@@ -1849,6 +1858,24 @@
       "f": "noAI",
       "type": "flag",
       "say": "no generative AI: tracked only, nothing on the site helps with its content"
+     },
+     {
+      "f": "tracks",
+      "type": "titles",
+      "max": 60,
+      "say": "READING TRACKS (owner, 28 Nov): which step reads which track in which cycle, each '<step number>@<cycle start>=<track id>' (e.g. '9@06:00=bible-year'); the step shows that track's passage at the bookmark, its reference and its full text (js/map.js dkReading_; the tracks are `tracks` above)"
+     },
+     {
+      "f": "marks",
+      "type": "titles",
+      "max": 60,
+      "say": "each track's bookmark, '<track id>=<passages read>' (private, in the owner's cell); it moves one on only when the item is ticked (dkTick_), so not ticked is the same passage next time"
+     },
+     {
+      "f": "markOn",
+      "type": "text",
+      "max": 80,
+      "say": "the tick that moved a bookmark, '<cycle>=<track id>' (dkOn_), so an untick in that cycle moves it back and a re-tick does not move it twice"
      }
     ]
    },
