@@ -98,7 +98,7 @@ const BREAKS = [
   { name: 'a need on itself', d: x => edit(x, F => { const c = firstNeed(F); c.needs[0].concept = c.id; }) },
   { name: 'a need with no rule', d: x => edit(x, F => { delete firstNeed(F).needs[0].rule; }) },
   { name: 'a loop', d: x => edit(x, F => { const a = firstNeed(F), b = F.concepts.find(c => c.id === a.needs[0].concept); b.needs.push({ concept: a.id, rule: 'level-order', reason: 'x' }); }) },
-  { name: 'a counter rising', d: x => { x.head = Object.assign({}, x.head || W.counters(x.d, x.file.concepts, W.draft(x.d).asked)); x.head.concepts_with_no_question--; } },
+  { name: 'a counter rising', d: x => { x.head = Object.assign({}, W.counters(x.d, x.file.concepts, W.draft(x.d).asked)); x.head.concepts_with_no_question--; } },
   { name: 'a stage with no ISCED', d: x => { x.d = Object.assign({}, x.d, { isced: JSON.parse(JSON.stringify(x.d.isced)) }); x.d.isced.stages[W.COUNTRY] = x.d.isced.stages[W.COUNTRY].filter(s => s.stage !== 'KS3'); } },
   { name: 'a hand edit of the view', d: x => { x.viewText = x.viewText.replace('"country": "uk"', '"country": "UK"'); } },
   { name: 'a view topic renamed', d: x => { row(x, r => r.heading).name += ' (renamed)'; } },

@@ -265,9 +265,10 @@ function dkRot_(items, i, now) {
   const it = items && items[i], P = it && it.rotate && typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
   if (!P || !Array.isArray(P.rows)) return null;
   const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = dkOn_(now), by = S.by || 'group';
-  const sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean);
+  /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the first cycle's; later cycles drop it, and a row left with no style is out. */
+  const first = /\/1$/.test(cyc), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
   const bought = [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
-  const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g));
+  const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
   const order = (x, rows) => { const p = (Array.isArray(x.picks) ? x.picks : []).map(nm);
     return rows.map((r, k) => { const n = nm(r.name), q = p.lastIndexOf(n); return [r, bought.indexOf(n) >= 0 ? 0 : q < 0 ? 1 : 2, q, k]; })
       .sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(a => a[0]); };

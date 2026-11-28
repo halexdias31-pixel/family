@@ -1685,13 +1685,13 @@
      "daily": "repeat"
     },
     "rotate": {
-     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group least recently ticked (its `picks`); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all); a row in a `buys` item's `bought` comes first until ticked; a row's `place` is the line's (out counts as time away). js/map.js dkRot_; the rows reach the plan as DK_POOLS (backend docketPools_).",
+     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group least recently ticked (its `picks`); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the first cycle); a row in a `buys` item's `bought` comes first until ticked; a row's `place` is the line's (out counts as time away). js/map.js dkRot_; the rows reach the plan as DK_POOLS (backend docketPools_).",
      "food": {
       "list": "food",
       "by": "group",
       "share": "styles",
       "any": "any",
-      "lead": "Protein"
+      "lead": "Protein", "first": "breakfast"
      },
      "exercise": {
       "list": "exercise",
