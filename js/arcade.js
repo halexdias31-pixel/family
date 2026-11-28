@@ -416,69 +416,6 @@ const progressDaysSaid_ = n => (n === 0 ? 'today' : n + (n === 1 ? ' day' : ' da
 /* ---------- THE COUNTDOWNS WIDGET ON TOOLS (466): every copy by class, as the Saved column draws it too ---------- */
 /* DAYS TO GO BY DEFAULT; one tile shows each one's date instead (a safe press, owner 12 Nov). */
 
-/* EASTER SUNDAY (Meeus/Butcher), as a local date: the one rule the site and the backend (booking.gs, setup.gs, via tools/cards-gen.js) both date by. */
-function tdEaster_(yy) {
-  const D = (y, m, d) => new Date(y, m, d);
-  const a = yy % 19, b = Math.floor(yy / 100), c = yy % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
-    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
-    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
-}
-/* BANK HOLIDAYS, ENGLAND AND WALES, BY FORMULA ONLY (owner, 28 Nov: no list, no refresh): the one rule the site and the backend (booking.gs
-   bankHolidays, via tools/cards-gen.js) both use, as [['yyyy-mm-dd', name]] in date order. New Year's Day moves to the next weekday; Christmas and
-   Boxing Day take the next two weekdays from the 25th in order (a weekend pair is Mon and Tue); Good Friday and Easter Monday from tdEaster_; the
-   first and last Mondays of May, the last of August. A one-off change by the government (a moved or extra day) is not followed. tools/bank-holidays.js
-   holds it to gov.uk's published dates. */
-function tdBankHolidays_(y) {
-  const D = (m, d) => new Date(y, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const wk = d => d.getDay() !== 0 && d.getDay() !== 6, iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-  const firstMon = m => { const d = D(m, 1); return add(d, (8 - d.getDay()) % 7); }, lastMon = m => { const d = D(m + 1, 0); return add(d, -((d.getDay() + 6) % 7)); };
-  let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);
-  const eas = tdEaster_(y);
-  let c = D(11, 25); while (!wk(c)) c = add(c, 1);
-  let b = add(c, 1); while (!wk(b)) b = add(b, 1);
-  /* the 26th a weekday while the 25th was not (a Sunday Christmas): Boxing Day keeps the 26th, Christmas the 27th */
-  if (wk(D(11, 26)) && !wk(D(11, 25))) { b = D(11, 26); c = D(11, 27); }
-  return [[ny, "New Year's Day"], [add(eas, -2), 'Good Friday'], [add(eas, 1), 'Easter Monday'], [firstMon(4), 'Early May bank holiday'],
-    [lastMon(4), 'Spring bank holiday'], [lastMon(7), 'Summer bank holiday'], [c, 'Christmas Day'], [b, 'Boxing Day']]
-    .map(([d, n]) => [iso(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
-}
-/* ---------- TERM DATES (491): THE YEAR AS INTERVALS — terms, half-terms and holidays, each with its real first and last day ---------- */
-/* THE ONE SCHOOL-YEAR RULE: the backend's `schoolYear` (booking.gs) reads this, copied by tools/cards-gen.js: a term runs Monday to Friday, a holiday Saturday to Sunday; `check-terms` holds the two together. */
-function tdYear_(y) {
-  const D = (yy, m, d) => new Date(yy, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const nth = (yy, mo, wd, n) => {
-    if (n > 0) { const d = D(yy, mo, 1); return add(d, ((wd - d.getDay() + 7) % 7) + 7 * (n - 1)); }
-    const d = D(yy, mo + 1, 0); return add(d, -((d.getDay() - wd + 7) % 7));
-  };
-  const fri = d => add(d, -((d.getDay() - 5 + 7) % 7)), mon = d => add(d, (8 - d.getDay()) % 7);
-  const octMon = nth(y, 9, 1, -1), octHalf = octMon.getDate() + 4 > 31 ? add(octMon, -7) : octMon;
-  let xmas = fri(D(y, 11, 21)); if (xmas.getDate() < 16) xmas = D(y, 11, 20);
-  let jan = mon(D(y + 1, 0, 2)); if (jan.getDate() <= 3 && D(y + 1, 0, 1).getDay() % 6 === 0) jan = add(jan, 1);
-  const feb = mon(D(y + 1, 1, 12)), eas = tdEaster_(y + 1), gf = add(eas, -2), em = add(eas, 1);
-  const floor = mon(em < D(y + 1, 2, 29) ? em : D(y + 1, 2, 29)), early = add(gf, -11), easStart = early > floor ? early : floor;
-  const springEnd = gf < easStart ? add(gf, -1) : add(easStart, -3), summer = add(easStart, 14) > em ? add(easStart, 14) : add(em, 1);
-  const may = nth(y + 1, 4, 1, -1), jul = tdJul_(y + 1);
-  const terms = [['Autumn 1', tdYear0_(y), add(octHalf, -3)], ['Autumn 2', add(octHalf, 7), xmas], ['Spring 1', jan, add(feb, -3)],
-    ['Spring 2', add(feb, 7), springEnd], ['Summer 1', summer, add(may, -3)], ['Summer 2', add(may, 7), jul]];
-  /* THE BREAKS' NAMES AND KINDS, IN ORDER: settings.json's `calendar` (SHARED_SETTINGS), the summer last. */
-  const hols = SHARED_SETTINGS.calendar.breaks, summerHols = hols[hols.length - 1];
-  const out = [];
-  terms.forEach((t, i) => {
-    out.push({ name: t[0], kind: 'term', from: t[1], to: t[2] });
-    if (i < hols.length - 1) out.push({ name: hols[i].name, kind: hols[i].kind, from: add(t[2], 1), to: add(terms[i + 1][1], -1) });
-  });
-  out.push({ name: summerHols.name, kind: summerHols.kind, from: add(jul, 1), to: add(tdYear0_(y + 1), -1) });
-  return out;
-}
-/* THE LAST DAY OF SUMMER TERM: 22 July, or the Friday before when that is a weekend. */
-function tdJul_(y) { const d = new Date(y, 6, 22); return d.getDay() % 6 ? d : new Date(y, 6, d.getDay() ? 21 : 20); }
-/* THE FIRST DAY OF A YEAR'S AUTUMN TERM: the first Wednesday from 1 Sep, or past the 5th the first Mon-Thu. */
-function tdYear0_(y) {
-  let d = new Date(y, 8, 1 + ((3 - new Date(y, 8, 1).getDay() + 7) % 7));
-  if (d.getDate() > 5) { d = new Date(y, 8, 1); while (d.getDay() === 0 || d.getDay() > 4) d.setDate(d.getDate() + 1); }
-  return d;
-}
 /* MY SCHOOL (491): starts and ends a few school days earlier or later. KEPT ON THE ACCOUNT (owner, 27 Nov: the one time list; it was on the phone):
    the `term` beside the lists in your own `todo` cell ({ s, e }), so every phone you sign in on shows your dates; signed out, the usual dates. */
 function tdShift_() { let o = null; try { o = JSON.parse(String((typeof USER !== 'undefined' && USER && USER.todo) || 'null')); } catch (e) { o = null; }

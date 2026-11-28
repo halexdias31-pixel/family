@@ -1,58 +1,5 @@
 /* @family. — doGet's payload: terms, questions and jobs. Called from doGet in doget.gs (1140). */
 
-/* The terms still to come, from the computed year. */
-function getTerms_(payload) {
-  /* WHATEVER CAMPAIGN IS RUNNING TODAY. § */
-  // --- terms -> intervals -------------------------------------------------------------------
-  /* ---------- FROM THE COMPUTED YEAR, NOT STRAIGHT OFF THE TAB § */
-  const yNow = (new Date()).getMonth() >= 7
-    ? (new Date()).getFullYear() : (new Date()).getFullYear() - 1;
-  /* ---------- ONE OF EACH NAME, AND ONLY WHAT IS STILL TO COME § */
-  const nowMs = Date.now();
-  const yearOut = nowMs + 370 * 864e5;
-  const onceOnly = {};
-  const computed = termsFor(yNow).concat(termsFor(yNow + 1))
-    .filter(c => c.end.getTime() >= nowMs && c.start.getTime() <= yearOut)
-    .filter(c => {
-      const k = norm(c.name);
-      if (!k || onceOnly[k]) return false;
-      onceOnly[k] = 1;
-      return true;
-    });
-  computed.forEach(c => {
-    /* SHAPED LIKE A SHEET ROW, so everything below reads the same fields either way. */
-    const r = { term_name: c.name, start_date: c.start, end_date: c.end,
-                kind: c.kind, _row: 0 };
-    // A term is bookable if it has a name and an end date. Where it sits is worked out (`relativeName`);
-    // a typed label once filtered here and hid every term nobody had labelled.
-    if (!S(r.term_name) || !(S(r.end_date) || S(r.last_sunday))) return;
-    // An interval whose dates leave no room for a session isn't bookable — usually because its
-    // start is after its end. Offering it and pricing one session hid that error completely.
-    // No whole teaching week inside it means it can't be booked.
-    const win = operatingWindow(r.start_date, r.end_date);
-    if (!win) return;
-    payload.intervals.push({
-      /* WHERE IT SITS, worked out from the dates rather than typed. § */
-      rel: relativeName(r.start_date, r.end_date, read(TAB.terms).rows),
-      term: S(r.term_name),
-      kind: intervalKind(r.kind, r.term_name),
-      /* The OPERATING window, not the interval's own dates: § */
-      weeks: win.weeks || 0,
-      // Says its dates are the wrong way round, so an admin sees WHY two terms look alike.
-      dateFault: !!win.dateFault,
-      opensOn: fmtDate(win.first),
-      closesOn: fmtDate(win.last),
-      /* ONLY a display_name somebody wrote. § */
-      label: S(r.display_name),
-      /* The dates a client books between are the operating ones. The interval's own start and
-         end stay in the sheet as the school's dates; nothing prices from them. */
-      startDate: fmtDate(win.first) || fmtDate(r.start_date),
-      endDate: fmtDate(win.last) || fmtDate(r.end_date),
-      lastSun: fmtDate(r.last_sunday)
-    });
-  });
-}
-
 function getQuestions_(payload) {
   /* questions -------------------------------------------------------------------------- ONE ROW PER PART, plus a stem row per question. § */
   try {

@@ -8,14 +8,13 @@
    and a stale entry, each must be caught. Fails the build. */
 'use strict';
 const fs = require('fs'), path = require('path');
-const { ROOT, read, main } = require('./lib/gen.js');
+const { ROOT, read, main, bare } = require('./lib/gen.js');
 
 const CSS_RE = /(?:^|[;{\s])(?:transition|animation)(?:-[a-z-]+)?\s*:\s*([^;}]*)|@keyframes\b/g;
 const JS_RE = /scrollIntoView\s*\(|\bscroll(?:To|By)\s*\(|\.scroll(?:Top|Left)\s*[+-]?=(?!=)|\.animate\s*\(|behavior\s*:\s*['"]smooth|\.focus\(\s*\)/;
 
 /* COMMENTS BLANKED, line numbers kept. */
-const uncomment = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
-const uncommentJs = s => uncomment(s).split('\n').map(l => l.replace(/^\s*\/\/.*$/, '')).join('\n');
+const uncomment = s => bare(s, { comments: 'js' }), uncommentJs = uncomment;
 
 function scan(cssText, jsFiles, allow) {
   const bad = [], used = new Set();

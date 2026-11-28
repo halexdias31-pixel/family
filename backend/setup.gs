@@ -504,7 +504,7 @@ function ensureSchema_() {
 function dataProblems(deep) {
   const out = [];
   const add = (level, what, fix) => out.push({ level, what, fix });
-  [dpTermRows_, dpTutors_, dpVenueHours_, dpShares_].forEach(part => part(add));
+  [dpTutors_, dpVenueHours_, dpShares_].forEach(part => part(add));
 
   /* ---------- THE LAW-COLOUR CHECK WENT WITH THE TAB § */
 
@@ -531,8 +531,6 @@ function dataProblems(deep) {
 
   /* MONEY OWED BACK. A client who paid and then withdrew is kept on the roster marked `Withdrawn` precisely so this can find them — the seat is gone and the § */
   dpRefunds_(add, deep);
-  /* ---------- THE TERM DATES, CHECKED AGAINST EACH OTHER § */
-  dpTerms_(add, deep);
   /* --- Stripe --- */
   if (!PropertiesService.getScriptProperties().getProperty('STRIPE_TEST_KEY')) {
     add('no money can move', 'Stripe key is not set',
@@ -543,29 +541,6 @@ function dataProblems(deep) {
 }
 
 /* The parts of dataProblems: each adds what it finds via `add`. --- terms: the ones that stop a booking existing at all --- */
-function dpTermRows_(add) {
-  const terms = read(TAB.terms).rows.filter(r => S(r.term_name));
-  terms.forEach(r => {
-    const s = sheetDate(r.start_date), e = sheetDate(r.end_date);
-    if (!s || !e) {
-      add('stops bookings', S(r.term_name) + ' has no dates',
-          'Add a start and an end in the terms tab.');
-    } else if (s > e) {
-      add('stops bookings', S(r.term_name) + ' ends before it starts ('
-          + fmtDate(s) + ' → ' + fmtDate(e) + ')',
-          'One of those two dates is a typo.');
-    }
-  });
-  // Two rows for one term is two entries in the dropdown that look identical.
-  const seen = {};
-  terms.forEach(r => {
-    const k = key(r.term_name);
-    if (seen[k]) add('confusing', 'Two rows are both called ' + S(r.term_name),
-                     'Delete one — clients see both and cannot tell them apart.');
-    seen[k] = true;
-  });
-}
-/* --- tutors: a tutor nobody can book is a tutor who earns nothing --- */
 function dpTutors_(add) {
   read(TAB.people).rows.forEach(r => {
     if (!personDisplayName(r)) return;
@@ -578,13 +553,7 @@ function dpTutors_(add) {
       }
       if (!N(r.rate_per_hour)) {
         add('stops bookings', personDisplayName(r) + ' has no hourly rate',
-            'Their bookings will price at the open rate.');
-      }
-      /* THEIR OWN CUT OF AN EXTRA SEAT (docs/history/345), typed into the sheet by hand where the card's refusal cannot reach. § */
-      const cut = S(r.extra_seat_cut);
-      if (cut !== '') {
-        add('pricing looks wrong', personDisplayName(r) + "'s extra_seat_cut is " + cut,
-            'It is ignored since 8 Nov: config B is the one @family. share for every tutor. Clear the cell.');
+            'No preference never picks them, and they cannot be booked by name at a price.');
       }
     }
     /* Email is how everybody finds out anything. Without one, every notification this system
@@ -607,19 +576,11 @@ function dpVenueHours_(add) {
 }
 /* --- the numbers that decide what you earn --- */
 function dpShares_(add) {
-  const cfg = config();
-  const c = N(cfg.c), B = N(cfg.B);
-  if (c + B > 1) {
-    add('pricing looks wrong', 'Each extra seat adds ' + Math.round((c + B) * 100) + '%'
-        + ' (c ' + c + ' + B ' + B + ')',
-        'These are FRACTIONS of the rate — 0.25 means +25%. A value above 1 is usually a pound '
-        + 'figure left over from an older formula.');
-  }
-  /* B IS THE ONE @FAMILY SHARE (8 Nov), a fraction of each tutor's extra-seat rate: a nought here is nothing earned on any extra seat. */
-  if (!B) {
-    add('you earn nothing', 'B is 0 — you take no share of any extra seat',
-        'Every hour such a tutor teaches earns you £0. That is a directory, not an agency.');
-  }
+  /* THE EXTRA SEAT IS EACH TUTOR'S OWN SHARE (owner, 28 Nov), at most 1: a figure above it prices as 1. */
+  read(TAB.people).rows.forEach(r => {
+    if (N(r.extra_seat_rate) > 1) add('pricing looks wrong', personDisplayName(r) + "'s extra seat is " + N(r.extra_seat_rate),
+      'It is a FRACTION of their rate, at most 1 — it prices as 1. A value above 1 is usually a pound figure.');
+  });
 }
 
 function dpJobs_(add, deep) {
@@ -722,71 +683,6 @@ function dpRefunds_(add, deep) {
         + 'disappear — nothing else anywhere says a refund is owed.');
   }
 }
-function dpTerms_(add, deep) {
-  const t = read(TAB.terms);
-  if (t.sheet) {
-    const rows = t.rows
-      .map(r => ({ name: S(r.term_name) || S(r.term_id), s: sheetDate(r.start_date),
-                   e: sheetDate(r.end_date) }))
-      .filter(r => r.s && r.e)
-      .sort((a, b) => a.s - b.s);
-
-    const backwards = rows.filter(r => r.e < r.s).map(r => r.name);
-    if (backwards.length) add('terms that end before they start', backwards.join(', '),
-      'Every length worked out from these is negative, so a booking inside one is priced for a '
-      + 'negative number of weeks. Swap the two dates.');
-
-    const overlaps = [], gaps = [];
-    for (let i = 0; i < rows.length - 1; i++) {
-      const a = rows[i], b = rows[i + 1];
-      if (a.e < a.s) continue;                       /* already reported above */
-      if (b.s <= a.e) {
-        overlaps.push(a.name + ' and ' + b.name + ' share '
-          + (Math.round((a.e - b.s) / 864e5) + 1) + ' days');
-      } else {
-        /* A WEEKEND BETWEEN A TERM AND A HOLIDAY IS NOT A GAP — schools break on a Friday and
-           come back on a Monday, so up to three days between rows is ordinary. */
-        const between = Math.round((b.s - a.e) / 864e5) - 1;
-        if (between > 3) gaps.push(between + ' days between ' + a.name + ' and ' + b.name);
-      }
-    }
-    if (overlaps.length) add('terms that overlap', overlaps.join('; '),
-      'A day in two terms at once means a booking can be counted in either, and which one it '
-      + 'lands in depends on the order the sheet happens to be read in.');
-    if (gaps.length) add('days in no term', gaps.join('; '),
-      'A booking on one of these days has no term to belong to, so it cannot be priced by the '
-      + 'week or shown on a timetable.');
-
-    /* ---------- AND WHAT IS MISSING, AGAINST THE COMPUTED YEAR § */
-    const thisYear = (function () {
-      const now = new Date();
-      return now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
-    })();
-    const want = termsFor(thisYear);
-    const missing = want.filter(w => !w.fromSheet).map(w => w.name);
-    if (missing.length === want.length) {
-      add('term dates', 'none entered for ' + thisYear + '-' + String(thisYear + 1).slice(2)
-        + ' — using the computed year',
-        'Worked out from Easter, the spring bank holiday and the usual pattern. Close, but the '
-        + 'borough publishes the real ones and they differ by a day now and then. Worth pasting '
-        + 'them in once a year.');
-    } else if (missing.length) {
-      add('terms not entered', missing.join(', '),
-        'These are being computed from the usual pattern while the rest come from the sheet — so '
-        + 'half the year is published dates and half is a guess, which is the combination hardest '
-        + 'to notice being wrong. Either enter them all or none.');
-    }
-
-    const dup = {};
-    rows.forEach(r => { dup[norm(r.name)] = (dup[norm(r.name)] || 0) + 1; });
-    const twice = Object.keys(dup).filter(k => dup[k] > 1);
-    if (twice.length) add('two terms with the same name', twice.join(', '),
-      'Anything that looks a term up by name will find whichever comes first, which is not '
-      + 'reliably the one meant.');
-  }
-}
-
-/* `checkEverything`'s TABS section: each tab found, or MISSING. */
 function checkTabs_(say) {
 say('TABS');
 Object.keys(TAB).filter(k => !storeMoved_(TAB[k])).forEach(k => {

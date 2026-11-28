@@ -465,29 +465,6 @@ function pricingRefusal_(me, fields, isAdmin) {
        + '. You can change them again on ' + fmtDate(next) + '.';
 }
 
-/* THE BUSINESS'S CUT OF AN EXTRA SEAT, PER TUTOR — AN ADMIN'S TO SET, AND ONE READER FOR WHAT IS SENT. § */
-function seatCutOut_(v) {
-  const s = S(v);
-  if (!/^\d*\.?\d+$/.test(s)) return '';
-  const x = Number(s);
-  return x <= 2 ? x : '';
-}
-
-function seatCutRefusal_(me, asked, isAdmin) {
-  if (!me || !asked || !Object.prototype.hasOwnProperty.call(asked, SEAT_CUT_FIELD)) return '';
-  const want = S(asked[SEAT_CUT_FIELD]), was = S(me[SEAT_CUT_FIELD]);
-  const cut = seatCutOut_(want);
-  if (want === was || (cut !== '' && cut === seatCutOut_(was))) return '';
-  if (!isAdmin) return 'Only @family. sets its share of an extra seat.';
-  /* WORDED FOR EITHER BOX: Settings draws the cut as a share and the card in pounds (the card refuses a part past
-     twice the rate itself, in pounds, before it posts — `cardSeatRefusal_`, me.js). */
-  if (want !== '' && cut === '') {
-    return "@family.'s share of an extra seat is at most twice the tutor's hourly rate — as a share, 0 to 2, where "
-         + '0.1 is a tenth of the rate; blank is the usual share.';
-  }
-  return '';
-}
-
 /* A MANAGER IS ANOTHER TUTOR OR THE ADMIN, BY PERSON ID, NEVER YOURSELF; blank is the admin. Loops are cut by `chainShares_`. */
 function managerRefusal_(me, asked) {
   if (!me || !asked || !Object.prototype.hasOwnProperty.call(asked, MANAGER_FIELD)) return '';
@@ -760,15 +737,15 @@ function netViewerSet_(row) {
 /* ---------- NO PRICE REACHES A CHILD (398) — the owner, 23 Oct: "Kids' profiles shouldn't be able to see tutors' prices." */
 /* Every reply meets it in `jsonOut`, and the kept doGet body before it is kept. A key here is emptied
    wherever it sits (an array to [], an object to {}, a figure deleted), so every `|| []` still holds. */
-const KID_PRICE_KEYS = ['rate', 'extraSeat', 'extraSeatCut', 'bestRate', 'concession', 'price', 'tutorPay',
+const KID_PRICE_KEYS = ['rate', 'extraSeat', 'subjectMult', 'levelMult', 'subject_mult', 'level_mult', 'bestRate', 'concession', 'price', 'tutorPay',
   'adminKeeps', 'pricePerChild', 'ticketChild', 'ticketAdult', 'travelPerChild', 'perHour', 'perSession',
   'baseRate', 'perSeat', 'perSeatHour', 'perSeatSession', 'chargePerHour', 'hourlyWhole',
   'multipliers', 'pricingRows', 'promoCodes', 'waitlistSeat',
-  'cost_per_hour', 'rate_per_hour', 'extra_seat_rate', 'extra_seat_cut', 'price_per_child', 'ticket_child',
+  'cost_per_hour', 'rate_per_hour', 'extra_seat_rate', 'price_per_child', 'ticket_child',
   'ticket_adult', 'travel_per_child', 'price_total', 'tutor_pay', 'admin_profit', 'surcharge_per_hour'];
 /* THE CONFIG ROWS THAT PRICE A BOOKING — config.vars reaches every phone (`configPublic_`). */
-const KID_PRICE_VARS = ['M', 's', 'c', 'B', 'b', 'a', 'open_tutor_rate', 'waitlist_extra_seat',
-  'travel_on_client', 'card_fee_pct', 'card_fee_fixed', 'materials_markup'];
+const KID_PRICE_VARS = ['M', 's', 'b', 'a', 'waitlist_extra_seat',
+  'travel_fee', 'card_fee_pct', 'card_fee_fixed', 'materials_markup'];
 /* WHAT A CHILD IS TOLD INSTEAD OF A PRICE, by a refused action and by the phone (`KID_ASK_PARENT`, core.js). */
 const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to book this one. Nothing was booked.';
 /* THE ACTIONS THAT SPEND MONEY are those whose actions.json `roles` name member and not child (`permChildDenied_`). */

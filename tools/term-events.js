@@ -16,7 +16,7 @@ const settings = () => { const s = text('js/core.js'), m = /\nconst SHARED_SETTI
 /* THE TERM CODE AS SERVED, with a USER whose todo cell is `todo` and an `api` that answers from `answers` (each call kept). */
 function load(src, todo, answers) {
   const env = { SHARED_SETTINGS: settings(), USER: todo === null ? null : { personId: 'P-1', todo }, sent: [], answers: answers || [] };
-  const body = 'let TD_MORE = false;\n' + ['tdEaster_', 'tdYear_', 'tdJul_', 'tdYear0_', 'tdShift_', 'tdShiftSave_', 'tdSchoolDays_', 'termDatesRows_'].map(n => fnOf(src, n)).join('')
+  const body = 'let TD_MORE = false;\n' + ['tdEaster_', 'tdYear_', 'tdJul_', 'tdYear0_', 'tdShift_', 'tdShiftSave_', 'tdSchoolDays_', 'termDatesRows_'].map(n => fnOf(/^td(Easter|Year|Jul|Year0)_$/.test(n) ? text('js/core.js') : src, n)).join('')
     + lineOf(src, 'tdIso_') + lineOf(src, 'tdEvents_')
     + 'return { tdYear_, tdEvents_, tdShift_, tdShiftSave_, user: () => USER };';
   const f = new Function('SHARED_SETTINGS', 'USER', 'api', 'todoBase_', 'toast', 'text_', 'saveUser_', 'DK', body);

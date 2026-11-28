@@ -863,18 +863,6 @@ in `doPost`
          the only honest answer. */
 ```
 
-### ---------- AND THE BUSINESS'S CUT OF AN EXTRA SEAT, WHICH IS AN ADMIN'S (docs/history/345)
-
-in `doPost`
-
-```
-/* ---------- AND THE BUSINESS'S CUT OF AN EXTRA SEAT, WHICH IS AN ADMIN'S (docs/history/345) -----------
-         On the same page and the same card as the four, and allowed by the same list, so who may write it is
-         asked here rather than by the allow-list: `seatCutRefusal_` in people.gs. `iAmAdmin` — the TOKEN's row —
-         and not `adminEditing`, which only says "another person's row": an admin who also tutors sets their own
-         cut too. Nothing here touches `pricing_changed_at`; that clock is the tutor's (`SEAT_CUT_FIELD`). */
-```
-
 ### ---------- AND THE AGE RANGE, WHICH IS NOT THE QUOTE AND HAS NO CLOCK
 
 in `doPost`
@@ -2748,21 +2736,6 @@ in `doPost`
          Not recomputed — see `priceLooksWrong` for why a second copy of the formula would be worse
          than the problem — but a total that cannot pay for the room and the teaching is refused
          outright, because there is no honest way to arrive at one. */
-```
-
-### ---------- IF THE CLIENT IS PAYING THE TRAVEL, IT IS ADDED HERE AND NOWHERE ELSE
-
-in `doPost`
-
-```
-/* ---------- IF THE CLIENT IS PAYING THE TRAVEL, IT IS ADDED HERE AND NOWHERE ELSE ----------
-         The phone priced the session without knowing about travel, and it should not have to: the
-         cost is per venue, it is yours to set, and a browser that computed it would be a second
-         copy of a rule that lives on the sheet.
-
-         SO THE SERVER ADDS IT, on the way in, before the price is written or the receipt drawn —
-         which means the figure the client agrees to and the figure they are charged are the same
-         number, and turning this on is one cell rather than a deploy. */
 ```
 
 ### ---------- HOW MANY TIMES SOMEBODY MAKES THE JOURNEY

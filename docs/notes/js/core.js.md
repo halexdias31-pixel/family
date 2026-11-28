@@ -409,22 +409,6 @@ top level, before `seatShare_`
    to the seat printed under them (the review of docs/history/345). */
 ```
 
-### ---------- A TUTOR'S OWN CUT, READ THE ONE WAY THE SERVER SENDS IT (`seatCutOut_`, people.gs)
-
-top level, before `seatCutOf_`
-
-```
-/* ---------- A TUTOR'S OWN CUT, READ THE ONE WAY THE SERVER SENDS IT (`seatCutOut_`, people.gs) ----------
-   A PLAIN DECIMAL FROM 0 TO 2, OR NOTHING — NaN, the default. It was `num`, which reads "10%" as 0.1, "1/10"
-   as 0.1 and "0x1" as nought, while the server tested with `Number()` and sent with `parseFloat`: a tutor's
-   crafted "0x1" over a cut of 1 passed the server's "has it moved?" as 1 and went to every phone as 0, no cut
-   (the review of docs/history/345). One spelling on both sides now, the same pattern and the same bounds, so
-   the cell the phone previews, the cell the server lets through and the number `doGet` sends are one answer.
-   Out of range is the default too, never "no cut": "10" typed by hand meaning ten per cent must not take the
-   business's margin to nothing. The phone's own copy because the phone also reads the RAW cell — the card
-   editor's hidden box and `cardPatchTutor_` — before any `doGet` has shaped it. */
-```
-
 ### ---------- WHAT KIND OF SESSION, AND WHAT IT BRINGS WITH IT (docs/history/353)
 
 top level, before `BOOK_FORMATS`

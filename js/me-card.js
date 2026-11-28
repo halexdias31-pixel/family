@@ -325,7 +325,7 @@ const CARD_SECTION = {
   jobs: (L, c) => ceFold_('jobs', 'Jobs', esc(ceCount_(jobCount_(c.val), 'job', 'jobs')), jobShelf_(L, c.val, { draft: false })),
   quals: (L, c) => ceFold_('quals', 'Qualifications', esc(ceCount_(c.filled(/^qual_\d+$/), 'held', 'held')), qualShelf_(L, c.val)),
   week: (L, c) => availGrid_(L, c.vals, c.ro, false), seat: (L, c) => cardRateHtml_(L, c.val, c.box, c.e),
-  cut: (L, c) => cardCutHtml_(L, c.val, c.box), size: (L, c) => cardSizeHtml_(L, c.val, c.box),
+  size: (L, c) => cardSizeHtml_(L, c.val, c.box),
   manager: (L, c) => ceFold_('manager', 'Your manager', esc(chainSay_(c.t, c.val('manager'))), fieldRows_(L, c.box)),
   glance: (L, c) => ceFold_('glance', 'At a glance', esc(ceGlanceSay_(c.val)), fieldRows_(L, c.box)), where: (L, c) => ceWhere_(L, c.val, c.box),
 };
@@ -341,8 +341,7 @@ function chainSay_(t, manager) {
   return 'Of your extra-seat money: you ' + pc(c.tutor) + ', ' + c.managers.map(m => m.name + ' ' + pc(m.share)).concat(['@family. ' + pc(c.admin)]).join(', ') + '.';
 }
 /* THE MONEY SECTIONS, redrawn as the rate is typed (`cardSeatSync_`): the line each one says, and how. */
-const CARD_RATE_SECTION = { seat: { line: '.ce-seat', say: (rate, seat) => cardSeatSay_(rate, seat) },
-  cut: { line: '.ce-cut', say: (rate, seat, cut) => cardCutSay_(rate, cut) }, size: { sizeLine: true } };
+const CARD_RATE_SECTION = { seat: { line: '.ce-seat', say: (rate, seat) => cardSeatSay_(rate, seat) }, size: { sizeLine: true } };
 /* EACH SECTION THROUGH THE WIDGET SETTINGS DREW IT WITH: § */
 function cardEditForm_(t, e, vals, only) {
   const val = f => (vals[f] == null ? '' : vals[f]);
@@ -363,19 +362,13 @@ function cardEditForm_(t, e, vals, only) {
   }).join('');
 }
 /* ---------- THE RATE, AND WHAT AN EXTRA SEAT ADDS IN POUNDS BESIDE IT (docs/history/345) § */
-/* WHAT A BLANK MEANS IN POUNDS AT THIS RATE — the config's `c` and `B` through the one reader, `seatShare_`. */
-function cardSeatUsual_(rate) {
-  const u = seatShare_(null);
-  return { extra_seat_rate: pence_(rate * u.cUsed), extra_seat_cut: pence_(rate * u.bUsed) };
-}
 /* A BLANK BOX SAYS "usual" AND NO MORE — "usual £3.00" was cut off in a box half a 390px card wide (measured);
    the amounts are in the line under the boxes, which has the room. Nothing without a rate: the line says why. */
 const cardSeatPh_ = rate => rate > 0 ? 'usual' : '';
 /* ---------- A PART IS DRAWN ONLY WHERE THE PRICE USES IT AS THE TUTOR'S OWN, AND ASKED OF `seatShare_` § */
 function cardSeatShown_(f, rate, frac) {
   if (!(rate > 0)) return '';
-  const s = seatShare_({ extraSeat: frac, extraSeatCut: frac });
-  if (f === 'extra_seat_cut') return s.cutOwn ? pence_(s.bRaw * rate).toFixed(2) : '';
+  const s = seatShare_({ extraSeat: frac });
   return s.seatOwn ? pence_(s.cRaw * rate).toFixed(2) : '';
 }
 /* POUNDS TYPED INTO A PART → THE SHARE THE HIDDEN BOX HOLDS. § */
@@ -389,41 +382,32 @@ function cardSeatShare_(f, typed, rate, was) {
 /* A PART PAST WHAT THE SERVER TAKES, read as the typed share: the tutor's 0 to `STAFF_SEAT_MAX` (620), @family.'s 0 to 2. */
 const cardSeatTop_ = f => askProps_(f).max;
 const cardSeatOff_ = (f, v) => { const x = num(v); return !isNaN(x) && (x < 0 || x > cardSeatTop_(f)); };
-const cardSeatOffSay_ = (rate, f) => f === 'extra_seat_cut'
-  ? "@family.'s part is " + fmtMoney_(0) + ' to ' + fmtMoney_(pence_(rate * CUT_MAX_()), 'hour') + ' — twice the rate.'
-  : 'An extra seat adds ' + fmtMoney_(0) + ' to ' + fmtMoney_(pence_(rate * STAFF_SEAT_MAX_()), 'hour') + ' — at most what the first student pays.';
+const cardSeatOffSay_ = (rate, f) => 'An extra seat adds ' + fmtMoney_(0) + ' to ' + fmtMoney_(pence_(rate * STAFF_SEAT_MAX_()), 'hour') + ' — at most what the first student pays.';
 /* ---------- THREE CARDS, ONE PRICE (620): `cardSeatParts_` and `cardGroupTotal_` are core-price.js's, the booking's own sums. */
 /* THE EXTRA SEAT CARD'S LINE: the tutor's part of each extra student, in pounds. */
 function cardSeatSay_(rate, seat) {
   if (!(rate > 0)) return 'An extra seat is priced from the rate — set it first.';
   if (cardSeatOff_('extra_seat_rate', seat)) return esc(cardSeatOffSay_(rate, 'extra_seat_rate'));
-  const p = cardSeatParts_(rate, seat, '');
+  const p = cardSeatParts_(rate, seat);
   return mcG_('span', 'prof-seat', { text: '+' + fmtMoney_(p.kx, 'hour') }) + ' a seat' + (p.kOwn ? '' : ', usual');
 }
-/* THE @FAMILY SHARE BAR (8 Nov): first seat + the tutor's extra seat + @family's block, from `cardSeatParts_`, the formula's own numbers. */
-function cardShareBar_(rate, seat, cut) {
+/* THE SHARE BAR (8 Nov): first seat + the tutor's extra seat, from `cardSeatParts_`, the formula's own numbers. */
+function cardShareBar_(rate, seat) {
   if (!(rate > 0)) return '';
-  const p = cardSeatParts_(rate, seat, cut), blocks = [['shb-first', rate, 'first seat'], ['shb-seat', p.kx, 'another seat'], ['shb-fam', p.gx, '@family.']];
+  const p = cardSeatParts_(rate, seat), blocks = [['shb-first', rate, 'first seat'], ['shb-seat', p.kx, 'another seat']];
   const all = blocks.reduce((t, b) => t + b[1], 0) || 1;
   /* ITS SHARE OF THE BAR is a number, so it rides as the block's own flex-grow attribute (no class can hold every number). */
   return blocks.map(([k, v, say], i) => (i ? mcG_('span', 'shb-plus', { attrs: { 'aria-hidden': 'true' }, text: '+' }) : '')
     + mcG_('span', 'shb-blk ' + k, { attrs: { style: 'flex-grow:' + (v / all).toFixed(4) }, text: [{ b: fmtMoney_(v) }, { span: 'shb-say', text: say }] })).join('');
 }
 /* THE BAR'S BOX, and a line read aloud as it changes. */
-const shareBarBox_ = (cut, inner) => mcG_('div', 'share-bar', { attrs: { role: 'img', 'aria-label': 'Who gets what for a second student', 'aria-live': 'polite', 'data-cut': String(cut || '') }, inner });
+const shareBarBox_ = inner => mcG_('div', 'share-bar', { attrs: { role: 'img', 'aria-label': 'Who gets what for a second student', 'aria-live': 'polite' }, inner });
 const mcLive_ = (look, inner) => mcG_('span', look, { attrs: { 'aria-live': 'polite' }, inner });
-/* @FAMILY.'S CARD'S LINE: its part of each extra student, in pounds. */
-function cardCutSay_(rate, cut) {
-  if (!(rate > 0)) return "@family.'s part is priced from the rate — set it first.";
-  if (cardSeatOff_('extra_seat_cut', cut)) return esc(cardSeatOffSay_(rate, 'extra_seat_cut'));
-  const p = cardSeatParts_(rate, '', cut);
-  return mcG_('span', 'prof-seat', { text: '+' + fmtMoney_(p.gx, 'hour') }) + ' a seat' + (p.gOwn ? '' : ', usual');
-}
 /* THE CLASS SIZE CARD'S LINE: one student and a full class, by the formula. */
-function cardSizeSay_(rate, seat, cut, lo, hi) {
+function cardSizeSay_(rate, seat, lo, hi) {
   if (!(rate > 0)) return 'Set a rate and the class prices show here.';
   const top = Math.max(1, Math.round(num(hi)) || 1), bottom = Math.max(1, Math.round(num(lo)) || 1);
-  const at = n => n + ': ' + fmtMoney_(cardGroupTotal_(rate, seat, cut, n));
+  const at = n => n + ': ' + fmtMoney_(cardGroupTotal_(rate, seat, n));
   return esc([...new Set([bottom, top])].sort((x, y) => x - y).map(at).join(' · ') + '/h');
 }
 /* ---------- THE RATE AND THE TUTOR'S EXTRA SEAT, ONE CARD (620): the seat in pounds beside the rate, kept as the share k ---------- */
@@ -433,39 +417,22 @@ function cardRateHtml_(L, val, box, e) {
   const rate = num(val('rate_per_hour'));
   const live = rate > 0;
   const own = !!(e && e.own);
-  const u = live ? cardSeatUsual_(rate) : null;
   /* THE POUNDS BOX AND ITS HIDDEN SHARE: forms.json's `card-seat`. */
   const pound = formOf_('card-seat', val, { ctx: rate, only: ['extra_seat_rate'],
     with: () => ({ label: own ? 'yours, £/h' : 'theirs, £/h', readonly: !live,
       extra: `type="number" min="0" max="${live ? pence_(rate * STAFF_SEAT_MAX_()) : 0}" step="0.01" placeholder="${esc(cardSeatPh_(rate))}"` }) });
   const bar = own || (typeof may_ === 'function' && may_('admin'))
-    ? shareBarBox_(val('extra_seat_cut'), cardShareBar_(rate, val('extra_seat_rate'), val('extra_seat_cut'))) : '';
+    ? shareBarBox_(cardShareBar_(rate, val('extra_seat_rate'))) : '';
   return box('rate_per_hour', {}) + bar
     + ceFold_('seat', 'Extra seat', mcLive_('ce-seat', cardSeatSay_(rate, val('extra_seat_rate'))),
       pound)
     + fieldRows_(L.filter(f => f !== 'rate_per_hour' && f !== 'extra_seat_rate'), box);
 }
-/* ---------- @FAMILY.'S SHARE OF AN EXTRA SEAT, ITS OWN CARD (620): a box for an admin (`seatCutRefusal_`'s rule), words for anybody else ---------- */
-function cardCutHtml_(L, val, box) {
-  if (L.indexOf('extra_seat_cut') === -1) return '';
-  const rate = num(val('rate_per_hour'));
-  const live = rate > 0, mayCut = may_('admin');
-  const u = live ? cardSeatUsual_(rate) : null;
-  const p = cardSeatParts_(rate, '', val('extra_seat_cut'));
-  const body = mayCut
-    ? formOf_('card-seat', val, { ctx: rate, only: ['extra_seat_cut'],
-        with: () => ({ label: "@family.'s, £/h", readonly: !live,
-          extra: `type="number" min="0" max="${live ? pence_(rate * CUT_MAX_()) : 0}" step="0.01" inputmode="decimal" placeholder="${esc(cardSeatPh_(rate))}"` }) })
-    : '';
-  return mcG_('span', 'ce-rate', { attrs: { hidden: true, 'data-rate': String(rate || 0) } })
-    + ceFold_('cut', "@family.'s share", mcLive_('ce-cut', cardCutSay_(rate, val('extra_seat_cut'))), body)
-    + fieldRows_(L.filter(f => f !== 'extra_seat_cut'), box);
-}
 /* ---------- THE CLASS SIZE, ITS OWN CARD (620), with what one student and a full class pay an hour ---------- */
 function cardSizeHtml_(L, val, box) {
   const rate = num(val('rate_per_hour'));
-  return mcG_('span', 'ce-rate', { attrs: { hidden: true, 'data-rate': String(rate || 0), 'data-seat': String(val('extra_seat_rate')), 'data-cut': String(val('extra_seat_cut')) } })
-    + ceFold_('size', 'Class size', mcLive_('ce-size', cardSizeSay_(rate, val('extra_seat_rate'), val('extra_seat_cut'), val('min_students'), val('max_students'))),
+  return mcG_('span', 'ce-rate', { attrs: { hidden: true, 'data-rate': String(rate || 0), 'data-seat': String(val('extra_seat_rate')) } })
+    + ceFold_('size', 'Class size', mcLive_('ce-size', cardSizeSay_(rate, val('extra_seat_rate'), val('min_students'), val('max_students'))),
       fieldRows_(L, box));
 }
 /* ---------- AND AS IT IS TYPED: POUNDS INTO THE HIDDEN SHARE, EACH CARD'S LINE REDRAWN § */
@@ -479,7 +446,7 @@ function cardSeatSync_(form, t, ev) {
   if (CARD_RATE_SECTION[id] && CARD_RATE_SECTION[id].sizeLine) {
     const v = f => (sec.querySelector('[data-me="' + f + '"]') || {}).value;
     const line = sec.querySelector('.ce-size');
-    if (line && mark) line.innerHTML = cardSizeSay_(rate, mark.dataset.seat, mark.dataset.cut, v('min_students'), v('max_students'));
+    if (line && mark) line.innerHTML = cardSizeSay_(rate, mark.dataset.seat, v('min_students'), v('max_students'));
     return;
   }
   const hid = f => sec.querySelector('input[type="hidden"][data-me="' + f + '"]');
@@ -503,16 +470,16 @@ function cardSeatSync_(form, t, ev) {
       b.value = cardSeatShown_(b.dataset.pound, rate, h ? h.value : '');
     });
   }
-  const seat = hid('extra_seat_rate'), cut = hid('extra_seat_cut');
+  const seat = hid('extra_seat_rate');
   const bar = sec.querySelector('.share-bar');
-  if (bar) bar.innerHTML = cardShareBar_(rate, seat ? seat.value : '', cut ? cut.value : bar.dataset.cut);
+  if (bar) bar.innerHTML = cardShareBar_(rate, seat ? seat.value : '');
   const how = CARD_RATE_SECTION[id] || {}, line = how.line && sec.querySelector(how.line);
-  if (line) line.innerHTML = how.say(rate, seat ? seat.value : '', cut ? cut.value : '');
+  if (line) line.innerHTML = how.say(rate, seat ? seat.value : '');
 }
 /* ---------- AND SAVE LEAVES OUT A PART PAST ITS TOP, IN POUNDS, AND SAYS SO — the rest of the card is still saved (620) § */
 function cardSeatRefusal_(form, fields) {
   const off = [];
-  [['seat', 'extra_seat_rate'], ['cut', 'extra_seat_cut']].forEach(([id, f]) => {
+  [['seat', 'extra_seat_rate']].forEach(([id, f]) => {
     const sec = form.querySelector('.ce-sec[data-sec="' + id + '"]');
     if (!sec || !Object.prototype.hasOwnProperty.call(fields, f) || !cardSeatOff_(f, fields[f])) return;
     const rb = sec.querySelector('[data-me="rate_per_hour"]'), mark = sec.querySelector('.ce-rate');
@@ -548,9 +515,6 @@ function cardPatchTutor_(pid, all, sent) {
   if (has('first_name') || has('last_name')) row.title = (txt(all.first_name) + ' ' + txt(all.last_name)).trim() || row.title;
   /* THE ROW'S OWN FIELDS BY THE SERVER'S OWN MAPPING (`tutorCardOf_`, js/core.js): the card is what the payload will say. */
   Object.assign(row, tutorCardOf_(Object.assign({ photo: row.image }, all)));
-  /* `doGet`'s shape (`seatCutOut_`): '' is the usual cut and nought is none, so not `Number(...) || 0` — read by
-     `seatCutOf_`, the phone's copy of that one reading, so this guess and the payload that replaces it agree. */
-  if (has('extra_seat_cut')) { const x = seatCutOf_(all.extra_seat_cut); row.extraSeatCut = isNaN(x) ? '' : x; }
   if (has('venues_ok')) row.venues = profList_(all.venues_ok);
   const hours = Object.keys(sent).filter(f => CARD_HOUR_.test(f));
   if (hours.length) {
@@ -760,15 +724,14 @@ function shareBarFor_(list, p) {
   const has = f => (list || []).indexOf(f) !== -1;
   if (!has('rate_per_hour') || !has('extra_seat_rate')) return '';
   p = p || {};
-  return shareBarBox_(p.extra_seat_cut, cardShareBar_(num(p.rate_per_hour), p.extra_seat_rate, p.extra_seat_cut));
+  return shareBarBox_(cardShareBar_(num(p.rate_per_hour), p.extra_seat_rate));
 }
 document.addEventListener('input', e => {
   const form = e.target && e.target.closest && e.target.closest('.set-typed');
   const bar = form && form.querySelector(':scope > .share-bar');
   if (!bar) return;
   const v = f => { const b = form.querySelector('[data-me="' + f + '"]'); return b ? b.value : ''; };
-  const cut = form.querySelector('[data-me="extra_seat_cut"]') ? v('extra_seat_cut') : bar.dataset.cut;
-  bar.innerHTML = cardShareBar_(num(v('rate_per_hour')), v('extra_seat_rate'), cut);
+  bar.innerHTML = cardShareBar_(num(v('rate_per_hour')), v('extra_seat_rate'));
 });
 /* THE SPLIT LINE FOLLOWS THE PICKER as it is changed, before Save. */
 document.addEventListener('change', e => {

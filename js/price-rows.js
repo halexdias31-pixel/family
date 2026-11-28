@@ -8,7 +8,7 @@ const PRICE_ROWS = [
   /* The 'Hours a week' row lived here. The When row reports the same number beside the grid that
      decides it, and two rows for one fact is the duplication this card has been shedding all along. */
 
-  { key: 'term',   label: 'Time interval', kind: 'total-mult', group: 'shape',
+  { key: 'term',   label: 'Dates', kind: 'total-mult', group: 'shape',
     control: 'l-interval',
     value: L => L.interval || (L.weeksBooked ? L.weeksBooked + ' weeks' : ''),
     // Weeks, matching what it actually multiplies by. It reported the DATE count while the price
@@ -20,6 +20,11 @@ const PRICE_ROWS = [
     // eye is looking for a number.
     idle:  L => '',
     show:  L => !!L.W },
+
+  /* TRAVEL (owner, 28 Nov): config `travel_fee` per whole in-person lesson, on the total, so the card says where the total's £ came from. */
+  { key: 'travel', label: 'Travel', kind: 'total-add', group: 'shape',
+    value: L => L.lessons + ' ' + plural_(L.lessons, 'lesson'),
+    show:  L => L.travel > 0 },
 
   { key: 'base',    label: 'Tuition',  kind: 'rate-add',  group: 'rate',
     control: 'l-tutor',
@@ -104,10 +109,18 @@ function priceCells(row, L, fmt) {
     if (isRateRow || known) return { total: fmtMoney_(runningAfter(row.key, L)) };
     /* Nothing to total yet — say WHY, on the row that's waiting for it. § */
     const why = !L.hoursPerWeek ? 'tick some hours'
-              : !L.weeksBooked  ? 'pick a time interval'
+              : !L.weeksBooked  ? 'pick the dates'
               : '';
     return { total: (row.key === 'hoursweek' && why) ? cardBlock_({ type: 'group', tag: 'span', look: 'note', text: why }) : dash_() };
   };
+
+  /* --- a fixed amount on the finished total: travel, per lesson, not discounted --------------- */
+  if (row.kind === 'total-add') {
+    out.mul = '× ' + L.lessons;
+    out.rate = signed(pence_(L.travel / L.lessons));
+    out.total = L.total > 0 ? fmtMoney_(L.wholeTotal) : dash_();
+    return out;
+  }
 
   /* --- a multiplier on the finished total: length, term, split, bulk, advance --------------- */
   if (row.kind === 'total-mult') {

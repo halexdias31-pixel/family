@@ -140,7 +140,7 @@
   /* A FIGURE'S LABELS: user units of its viewBox, so they scale with the drawing and never with a card's text size (owner, 13 Nov). */
   --fig-fs: var(--fs-small); --fig-font: serif;
   /* THE TAG'S SIZE, AND A CARD'S CONTENT READS AT IT (owner, 13 Nov: "body text the same size as tag text"). The dial is --tag-scale. */
-  --fs-tag: calc(.78rem * var(--tag-scale));
+  --fs-tag: var(--fs-body); /* was .78rem × the tag scale (.975rem): the base wins (owner, 28 Nov, unify ratchet) */
   /* A DIAGRAM'S LINES, IN SCREEN PIXELS (bold figures, style.css): grid, thin, mid, normal, bold. */
   --fig-grid: .75px; --fig-thin: 1.25px; --fig-mid: 1.75px; --fig-line: 2.25px; --fig-bold: 3px;
   /* A SCANNED CROP IS LIGHT INK ON BLACK: LIFT ITS GREYS (faint grids, thin rules) WITHOUT SPREADING ITS TEXT. */
@@ -173,7 +173,7 @@
   /* ONE FIGURE WIDTH (owner, 13 Nov: "all diagrams feel small"): a figure fills the content width up to this, aspect kept; a library SVG's own width="300" loses to it. */
   --pic-w: 34rem;
   /* ONE GAP BETWEEN CARDS (owner 62a, 9 Nov): a bare card's padding either side of its rule, a boxed card's margin. */
-  --card-gap: .85rem;
+  --card-gap: var(--s3);
   --r-round: 999px;
   /* A TAG'S CORNER: a pill on one line, a rounded box when its words wrap (owner, 18 Nov: a 3-line degree tag was a giant oval). */
   --r-tag: calc(var(--tp-h) / 2);
@@ -3000,7 +3000,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
   align-items: center;
 }
 /* THE BOX THE CHIPS WRAP IN. § */
-.answers, .chips, .qtags { --chip-line: var(--paper-ink); }
+.answers, .chips, .qtags { --chip-line: var(--line); }
 /* `.tag-answers` IS `.answers` UNDER ANOTHER NAME ON PURPOSE: thirty checks read `.answers` as "the
    question being asked", and an optional row is not that question (docs/history/354, 355). */
 .answers { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s1); align-items: center; justify-content: center; }
@@ -3412,7 +3412,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 #kp.kp-at-top { top: 0; bottom: auto; padding-top: calc(var(--s2) + var(--safe-top)); padding-bottom: var(--s2); border-top: 0; border-bottom: 1px solid var(--line); }
 /* THE TYPE BUTTON (owner 28 Nov, static-1): the one way into typing; the box itself takes no touch until then */
 .kp-field:has(> .kp-type) > .kp-show { padding-inline-end: calc(var(--tap) * 1.8); }
-.kp-type { position: absolute; top: 50%; right: 0; transform: translateY(-50%); z-index: 1; min-height: var(--tap); min-width: var(--tap);
+.kp-type { position: absolute; top: 50%; right: 0; transform: translateY(-50%); z-index: var(--z-1); min-height: var(--tap); min-width: var(--tap);
   padding: 0 var(--s3); font: 600 var(--fs-small)/1 var(--font); }
 .kp-field.kp-words > .kp-type { top: var(--s1); transform: none; }
 /* ON THE SHEET the box is the lines under the ink: the button alone takes a touch, over the ink, at the sheet's top corner */

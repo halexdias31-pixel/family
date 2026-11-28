@@ -4,65 +4,6 @@
 const BOOKING_VERSION = "2026-11-27-docket-plan";
 
 
-/* WHEN THE BUSINESS ACTUALLY OPERATES within an interval. § */
-function operatingWindow(startCell, endCell) {
-  const rawStart = sheetDate(startCell), rawEnd = sheetDate(endCell);
-  if (!rawEnd) return null;
-
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  /* THE LATER of the interval's start and today. § */
-  const useStart = rawStart && rawStart <= rawEnd && rawStart > today;
-  const from = useStart ? rawStart : today;
-  /* A start AFTER the end is a typo, and rescuing it silently is worse than it looks: § */
-  const dateFault = !!(rawStart && rawStart > rawEnd);
-
-  // getDay(): 0 = Sunday, 1 = Monday. Days forward to the next Monday — 0 if it's already Monday,
-  // which is what makes an interval beginning on a Monday begin that same day.
-  const first = new Date(from);
-  first.setDate(first.getDate() + ((8 - first.getDay()) % 7));
-
-  // And back to the last Sunday. 0 if the end already IS a Sunday.
-  let last = new Date(rawEnd);
-  last.setDate(last.getDate() - (last.getDay() % 7));
-
-  /* THE INTERVAL WE ARE IN IS OFFERED (owner, 29 Oct: "the current academic interval too, which is October half term"): § */
-  if (!useStart && rawEnd >= today) {
-    if (first > from) first.setDate(first.getDate() - 7);
-    if (last < first) last = new Date(rawEnd);
-  }
-
-  if (last < first) return null;              // no whole week fits
-  return { first, last, weeks: Math.round((last - first) / (7 * 864e5)) + 1, dateFault };
-}
-
-/* WHERE A TERM SITS RELATIVE TO TODAY — current, next, the one after, or past. § */
-function relativeName(startCell, endCell, allRows) {
-  const start = sheetDate(startCell), end = sheetDate(endCell);
-  if (!start || !end) return '';
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  if (end < today) return 'Past';
-  if (start <= today) return 'Current Academic Interval';
-
-  // How many terms begin between now and this one? None means next; one means the one after.
-  const ahead = (allRows || []).filter(r => {
-    const s = sheetDate(r.start_date), e = sheetDate(r.end_date);
-    return s && e && e >= today && s > today && s < start;
-  }).length;
-  return ahead === 0 ? 'Next Academic Interval'
-       : ahead === 1 ? 'Next Next Academic Interval'
-       : 'Later Academic Interval';
-}
-
-/* TERM, HOLIDAY, or HALF-TERM. § */
-function intervalKind(kindCell, nameCell) {
-  /* THE KINDS AND THE WORDS THAT NAME THEM: settings.json's `calendar.kinds` (SHARED_SETTINGS). */
-  const kinds = SHARED_SETTINGS.calendar.kinds, said = norm(kindCell);
-  const own = Object.keys(kinds).find(k => k === said || (kinds[k].also || []).indexOf(said) !== -1);
-  if (own) return own;
-  const n = norm(nameCell);
-  return Object.keys(kinds).find(k => kinds[k].words.some(w => new RegExp(w).test(n))) || 'term';
-}
-
 /* WRITE A RECEIPT, and never fail the thing it is recording. § */
 function writeReceipt_(o) {
   try {
@@ -392,9 +333,8 @@ function sessionDatesOf(j) {
    place/room or an online Meet link, and its price (no payment on the site, owner 28 Nov; the owner's private per-term paid tick). It lives
    once, in the learner's own `lessons` cell ({ v: 1, lessons: [...] }), written only by addLesson, makeLesson and lessonPaid, never by a Docket
    save, so nobody edits their own price; the learner's, payer's and tutor's Dockets read it (lessons). The tutor's availability (settings, m09 to su20) is their yes
-   in advance: a lesson inside it is confirmed at once and the tutor is told, never asked. A lesson runs to the end of the term it
-   starts in (school holidays skipped by the term-date rule, termsFor; bank holidays by gov.uk's list, closures); money is counted from the
-   day it became a lesson to the term's end; nobody cancels and nothing is paid or refunded through the site (owner, 28 Nov). Pure parts first (tools/lesson-book.js runs them in the backend vm). */
+   in advance: a lesson inside it is confirmed at once and the tutor is told, never asked. A lesson runs every week from its start date to
+   its end date, no holiday skipped (owner, 28 Nov: no terms); a single lesson can be moved; money is counted from the day it became a lesson to the end date; nobody cancels and nothing is paid or refunded through the site (owner, 28 Nov). Pure parts first (tools/lesson-book.js runs them in the backend vm). */
 const LESSONS_CELL_MAX = 45000, LESSON_MINUTES_MAX = 240;
 const lsMin_ = s => { const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/.exec(S(s)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 6e4 : null; };
 const lsIso_ = m => new Date(m * 6e4).toISOString().slice(0, 16);
@@ -435,21 +375,13 @@ function lessonOccurPure_(it, untilDay) {
   list(it.rdate).map(lsMin_).forEach(m => { if (m != null && (last == null || m <= last)) keep(m); });
   return got.sort((a, b) => a - b).map(lsIso_);
 }
-/* THE TERM A LESSON STARTS IN (or, from a holiday, the next one): `terms` as termsFor gives them ({ name, kind, start, end }). Pure. */
-function lessonTermPure_(startIso, terms) {
-  const day = S(startIso).slice(0, 10), ts = (terms || []).filter(t => t.kind === 'term').map(t => ({ name: t.name, from: lsDay_(t.start), to: lsDay_(t.end) }))
-    .sort((a, b) => (a.from < b.from ? -1 : 1));
-  return ts.find(t => day >= t.from && day <= t.to) || ts.find(t => t.from > day) || null;
-}
-/* WHAT A BOOKING PAYS FOR: every occurrence from the first to the end of its term that is inside a term and not a closed day (bank holiday,
-   INSET); the rest skipped (written to the lesson's exdate, so the one list skips them too). Pure. */
-function lessonPlanPure_(it, terms, closedDays) {
-  const term = lessonTermPure_(it && it.start, terms);
-  if (!term) return { term: null, dates: [], skipped: [] };
-  const inTerm = d => (terms || []).some(t => t.kind === 'term' && d >= lsDay_(t.start) && d <= lsDay_(t.end));
-  const shut = (closedDays || []).map(S), dates = [], skipped = [];
-  lessonOccurPure_(it, term.to).forEach(o => { const d = o.slice(0, 10); (inTerm(d) && shut.indexOf(d) < 0 ? dates : skipped).push(o); });
-  return { term, dates, skipped };
+/* WHAT A BOOKING PAYS FOR (owner, 28 Nov: every week from the start date to the end date, no holiday skipped): every occurrence from the
+   first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
+function lessonPlanPure_(it, endDay) {
+  const to = S(endDay).slice(0, 10), dmy = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
+  if (!/^\d{4}-\d\d-\d\d$/.test(to) || lsMin_(it && it.start) == null) return { term: null, dates: [], skipped: [] };
+  const dates = lessonOccurPure_(it, to);
+  return { term: dates.length ? { name: dmy(dates[0]) + ' \u2013 ' + dmy(to), from: dates[0].slice(0, 10), to } : null, dates, skipped: [] };
 }
 /* THE TUTOR'S YES IN ADVANCE: every hour each occurrence touches is ticked in their availability (`availSet` codes, m09 to su20). Pure. */
 function lessonInAvailPure_(dates, minutes, avail) {
@@ -684,50 +616,8 @@ function codeSaid_(c) {
 
 /* `tutorHoursRefusal_` WAS HERE (488): a tutor's week is a guide now, never a refusal — the tutor accepts or declines (`answerRequest`). */
 
-/* THE SCHOOL YEAR, WORKED OUT RATHER THAN TYPED: the site's one rule (`tdYear_`, `tdEaster_` in js/arcade.js, copied into cards-gen.gs), as UTC days. */
-const utcDay_ = d => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-/* `y` is the September the year STARTS in, so schoolYear(2026) is 2026-27, led by the summer holiday before it. */
-function schoolYear(y) {
-  /* THE TERMS TAB'S NAME FOR EACH BREAK (`sheet`), from settings.json's `calendar.breaks`. */
-  const sheetName = n => (SHARED_SETTINGS.calendar.breaks.find(b => b.name === n) || {}).sheet || n;
-  const one = t => ({ name: sheetName(t.name), kind: t.kind === 'term' ? 'term' : 'holiday', start: utcDay_(t.from), end: utcDay_(t.to) });
-  const was = tdYear_(y - 1), now = tdYear_(y);
-  return [one(was[was.length - 1])].concat(now.slice(0, -1).map(one));
-}
 
-/* ---------- WHICH TERM A WAITING LIST IS FOR § */
-function termForNow(when) {
-  const today = when || new Date();
-  today.setHours(0, 0, 0, 0);
-  const y = today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1;
-  /* THIS YEAR AND THE NEXT, because a list opened in July is for the September after it and that
-     term belongs to the following school year. */
-  const all = termsFor(y).concat(termsFor(y + 1));
-  const terms = all.filter(t => t.kind === 'term');
-  const inside = terms.find(t => today >= t.start && today <= t.end);
-  if (inside) return inside.name;
-  const next = terms.filter(t => t.start > today).sort((a, b) => a.start - b.start)[0];
-  return next ? next.name : '';
-}
 
-/* THE TERMS FOR A YEAR, from the sheet where somebody has entered them and computed where not.
-   `y` is the September the year starts in, so 2026 means 2026-27. */
-function termsFor(y) {
-  const t = read(TAB.terms);
-  const have = {};
-  if (t.sheet) {
-    t.rows.forEach(r => {
-      const s = sheetDate(r.start_date), e = sheetDate(r.end_date);
-      if (!s || !e) return;
-      /* WHICH SCHOOL YEAR A ROW BELONGS TO: the one starting in the September before it. */
-      const yr = s.getMonth() >= 7 ? s.getFullYear() : s.getFullYear() - 1;
-      if (yr !== y) return;
-      have[norm(r.term_name)] = { name: S(r.term_name), kind: norm(r.kind), start: s, end: e,
-                                  fromSheet: true };
-    });
-  }
-  return schoolYear(y).map(c => have[norm(c.name)] || c);
-}
 
 /* ---------- WHEN THE PEOPLE ON A WAITING LIST CAN COME § */
 function waitlistWhen(jobId) {
@@ -765,26 +655,18 @@ function waitlistWhen(jobId) {
   };
 }
 
-/* ---------- WHAT THE JOURNEY TO A VENUE COSTS § */
-function travelCost(venueName, sessions) {
-  if (!S(venueName)) return 0;
-  /* THE BUILDING, WHICHEVER ROOM. § */
-  const v = spaceOf_(venueName).venue;
-  if (!v) return 0;
-  const each = N(v.travel_cost);
-  if (each <= 0) return 0;
-  return Math.round(each * Math.max(1, N(sessions) || 1) * 100) / 100;
-}
-
 /* ---------- THE SERVER'S OWN PRICE (owner, 17 Nov): the phone's figures are never kept ----------
    The site's `priceFrom` (js/core-price.js, copied whole as `priceCore_` by tools/cards-gen.js) over the sheet's own rows,
    in the shape the site's payload gives them (`tutorOut_`, `getFamilyVenues_`, `getPayloadSite_`), so an honest phone and this agree to the penny. */
 function priceData_() {
-  const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows;
+  const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows, venueRows = read(TAB.venues).rows;
   return {
     tutors: read(TAB.people).rows.filter(r => personDisplayName(r) && (hasRole(r, 'tutor') || whoMay_(r, 'admin')))
       .map(r => ({ title: personDisplayName(r), personId: S(r.person_id), role: ROLE_LABEL[mainRole(r)] || 'Tutor',
-                   rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager) })),
+                   rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager),
+                   subjectMult: S(r.subject_mult), levelMult: S(r.level_mult),
+                   /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */
+                   teaches: teachesOf_(r).all, avail: availGridOut(r.availability), busy: busyHours(personDisplayName(r)), venues: venuesFor_(r, venueRows) })),
     venues: read(TAB.venues).rows.filter(r => S(r.name)).map(r => ({
       title: S(r.name), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
       minCapacity: N(r.min_students) || 1, maxCapacity: N(r.max_students),
@@ -794,7 +676,7 @@ function priceData_() {
       }) })),
     multipliers: { levels: sur.level, subjects: sur.subject, subjectsEta: sur.subject, days: sur.day, times: sur.time },
     constants: { vars: configPublic_(cfg) },
-    promotions: [], closures: closures(),
+    promotions: [],
   };
 }
 /* A BOOKING AS createJob CARRIES IT, PRICED: the figures the phone sends (`bookMoneySend_`, `bookShares_`), worked out here; null when nothing can be priced. */
@@ -809,12 +691,13 @@ function serverPrice_(body, data) {
     day: S(body.day), time: S(body.time), hours: N(body.hours),
     hoursPerWeek: S(body.slots).split(',').filter(x => x.trim()).length,
     sessionDates: dates, tutor: /^(no preference|any)$/i.test(tutor) ? '' : tutor, discount: disc,
+    slotCodes: S(body.slots).split(',').map(x => x.trim()).filter(Boolean),
   });
   const SH = P.bookShares_(L), e = L.earn;
   if (!SH || !e) return null;
   const p2 = x => String(Math.round((Number(x) || 0) * 100) / 100);
   return { price: String(SH.pays), profit: String(SH.admin), tutorPay: String(SH.tutor),
-           gross: p2(e.charged), tutorPayout: p2(e.tutorPayout), venueCost: p2(e.venue), cardFees: p2(e.cardFees), netProfit: p2(e.net) };
+           gross: p2(e.charged), tutorPayout: p2(e.tutorPayout), travel: p2(e.travel), venueCost: p2(e.venue), cardFees: p2(e.cardFees), netProfit: p2(e.net) };
 }
 
 /* ---------- WHAT A WAITLIST SEAT COSTS § */
@@ -832,8 +715,8 @@ function waitlistPrice(venueName) {
   if (seats < 1) return null;
 
   const room = sp.terms ? sp.terms.rate : N(v.cost_per_hour);
-  /* THE ONE PRICE (owner, 21 Nov): the sum is `priceFrom`'s, asked for a waitlist seat; the open rate is config `open_tutor_rate`. */
-  return priceCore_(priceData_(), askProps_).priceFrom({ waitlist: true, room: room, seats: seats });
+  /* THE ONE PRICE (owner, 21 Nov): the sum is `priceFrom`'s, asked for a waitlist seat at the cheapest tutor happy there (28 Nov). */
+  return priceCore_(priceData_(), askProps_).priceFrom({ waitlist: true, room: room, seats: seats, loc: S(v.name) });
 }
 
 /* THE LIFE OF A WAITLIST THE NUMBERS ARE HERE AND NOWHERE ELSE. § */
@@ -874,19 +757,6 @@ function waitStage_(job) {
            shutsOn: shutsOn || null };
 }
 
-/* WHEN A LIST OPENED TODAY WOULD SHUT. § */
-function waitShutsOn_() {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const y = today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1;
-  const terms = termsFor(y).concat(termsFor(y + 1))
-    .filter(t => t.kind !== 'holiday' && t.start && t.start > today)
-    .sort((a, b) => a.start - b.start);
-  if (!terms.length) return null;
-  const shut = new Date(terms[0].start.getTime() - WAIT.SHUTS_DAYS_BEFORE * 864e5);
-  shut.setHours(0, 0, 0, 0);
-  return shut;
-}
-
 /* THE ONE WAITLIST A VENUE MAY HAVE OPEN. § */
 function openWaitlistAt(venueName) {
   return read(TAB.jobs).rows.find(j => {
@@ -900,28 +770,11 @@ function openWaitlistAt(venueName) {
 }
 
 /* THE DAYS NOBODY IS TAUGHT, INSIDE A TERM. § */
-/* BANK HOLIDAYS BY THE ONE FORMULA (owner, 28 Nov: formula only, no list): js/arcade.js tdBankHolidays_, copied into cards-gen.gs, as local dates. */
+/* BANK HOLIDAYS BY THE ONE FORMULA (owner, 28 Nov: formula only, no list): js/core.js tdBankHolidays_, copied into cards-gen.gs, as local dates. */
 function bankHolidays(y) {
   return tdBankHolidays_(y).map(h => ({ date: new Date(+h[0].slice(0, 4), +h[0].slice(5, 7) - 1, +h[0].slice(8, 10)), name: S(h[1]) }));
 }
 
-/* EVERY CLOSED DAY FROM LAST YEAR TO NEXT, as `{ date: 'dd/mm/yyyy', name, kind }`. § */
-function closures() {
-  const byDate = {};
-  const put = (d, name, kind) => { const k = fmtDate(d); if (k) byDate[k] = { date: k, name: S(name), kind: kind }; };
-  const y = new Date().getFullYear();
-  [y - 1, y, y + 1].forEach(yr => bankHolidays(yr).forEach(h => put(h.date, h.name, 'bank')));
-  try {
-    const t = read(TAB.holidays);
-    (t.sheet ? t.rows : []).forEach(r => {
-      const when = sheetDate(r.date);
-      if (!when) return;
-      const k = norm(r.kind);
-      if (k === 'inset' || k === 'closed' || k === 'bank') put(when, r.name || k, k === 'bank' ? 'bank' : 'inset');
-    });
-  } catch (err) { /* no tab yet: the computed bank holidays are still right */ }
-  return Object.keys(byDate).map(k => byDate[k]);
-}
 
 /* ---------- daily trigger § */
 function closeFinishedJobs() {

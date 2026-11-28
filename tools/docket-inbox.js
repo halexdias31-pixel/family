@@ -73,7 +73,7 @@ function prove(m, e, n) {
 
 /* EVERY FIELD (owner, 28 Nov: the inbox uniform): one column per field kinds.json declares for a docket item (read here from the same file), each
    given a made-up good value; an existing title updated with only its given fields; a bad value refuses its row, which stays in the tab. */
-const FIELDS = () => JSON.parse(fs.readFileSync(path.join(__dirname, '../data/settings/kinds.json'), 'utf8')).kinds.docket.list.fields.filter(F => F.f !== 'title');
+const FIELDS = () => require('./lib/site-data.js').kinds().docket.list.fields.filter(F => F.f !== 'title');
 const SAMPLE = F => F.type === 'titles' ? ['Made-up a', 'Made-up b'] : F.type === 'flag' ? true : F.type === 'number' ? F.min + 1 : F.type === 'date' ? '2026-12-01'
   : F.type === 'time' ? '07:30' : F.type === 'moment' ? '2026-12-01T09:00' : F.type === 'choice' ? F.options[F.options.length - 1] : 'made-up ' + F.f;
 const CELLV = v => Array.isArray(v) ? v.join(' | ') : v === true ? 'yes' : String(v);

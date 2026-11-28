@@ -442,18 +442,6 @@ in `people`
        `ensureSchema`, like every new column. */
 ```
 
-### THE BUSINESS'S CUT OF AN EXTRA SEAT, PER TUTOR (docs/history/345) — a fraction of THIS tutor's rate, beside their own share.
-
-in `people`
-
-```
-/* THE BUSINESS'S CUT OF AN EXTRA SEAT, PER TUTOR (docs/history/345) — a fraction of THIS tutor's rate,
-       beside their own share. BLANK IS THE CONFIG TAB'S `B`, which is how every tutor was priced before the
-       column existed, so a sheet that has never typed into it prices exactly as it did; NOUGHT IS NOUGHT, no
-       cut at all. Written only by an admin (`seatCutRefusal_`, people.gs). Added at the END of a live sheet
-       by `ensureSchema`, like every new column. */
-```
-
 ### THE WEEKLY PARENT EMAIL, PER PARENT — see backend/digest.gs.
 
 in `people`
@@ -778,32 +766,6 @@ in `venues`
        `postcode` is the one anybody fills in. `lat` and `lng` are FILLED FOR YOU — see the geocode
        runner — because nobody should be looking up coordinates by hand, and a number typed from a
        website is a number that can be typed wrong with nothing to check it against. */
-```
-
-### ---------- WHAT IT COSTS TO SEND SOMEBODY HERE
-
-in `venues`
-
-```
-/* ---------- WHAT IT COSTS TO SEND SOMEBODY HERE ----------------------------------------------
-       PER SESSION, NOT PER HOUR, because a journey is a journey: Richmond and back costs the same
-       whether the lesson is one hour or three. Charging it by the hour would make a long session
-       look expensive to reach, which is the opposite of true.
-
-       ON THE VENUE, NOT ON THE TUTOR, and that is the whole design. A distance from a tutor's home
-       to a venue is more accurate and it is also a number a tutor can change by editing their own
-       address — which turns a pay field into something to be gamed, and puts the business in the
-       position of auditing where its staff say they live. A figure per venue is set by you, cannot
-       be edited by anybody it pays, and answers the only question that matters: what does it cost
-       to get somebody to this room.
-
-       ZERO IS A REAL ANSWER and Online is the case it was written for: there is no journey, so
-       there is no cost. Blank means the same as zero, so nothing has to be filled in for the
-       venues nobody travels to.
-
-       CLIENT HOUSE IS THE ONE TO THINK ABOUT. It is a door rather than a library and it is the
-       longest journey on the list — so it is the venue most likely to want a figure here, and the
-       one where leaving it blank quietly costs you money. */
 ```
 
 ### AN INVITATION. One row is one family asked to share one booking — who asked, who was asked, which booking, and what happened.
@@ -2022,16 +1984,6 @@ top level, before `CONFIG_DEFAULTS`
    price is reached without anyone having to open the script. */
 ```
 
-### B IS THE DEFAULT NOW, NOT THE CUT (docs/history/345):
-
-in `CONFIG_DEFAULTS`
-
-```
-/* B IS THE DEFAULT NOW, NOT THE CUT (docs/history/345): a tutor's own `extra_seat_cut` wins, and this is
-     what a blank one means. `ensureSchema` never rewrites a note already on the sheet, so a live config tab
-     keeps the old wording until somebody edits it by hand. */
-```
-
 ### ---------- A VISIT TO SOMEBODY'S HOUSE HAS A FLOOR, AND IT IS EDITORIAL
 
 in `CONFIG_DEFAULTS`
@@ -2170,23 +2122,6 @@ in `CONFIG_DEFAULTS`
      card before anybody joins, or nobody can decide whether to. It is safe here in a way it would
      not be otherwise, because nobody is charged until the list is FULL — the acceptance is the
      gate, and a list that never fills costs nothing and runs never. */
-```
-
-### ---------- WHO CARRIES THE TRAVEL
-
-in `CONFIG_DEFAULTS`
-
-```
-/* ---------- WHO CARRIES THE TRAVEL ---------------------------------------------------------
-     TWO DECISIONS, AND ONLY ONE OF THEM HAS TO BE MADE TODAY. What you PAY a tutor to reach a
-     venue is a cost and it is now recorded. Whether a CLIENT pays it is a separate question about
-     pricing, and it can be answered later without touching any code — which is the point of it
-     being a key here rather than a rule in the source.
-
-     OFF, because that is what happens now: the journey comes out of your margin and the client
-     never sees it. Turn it on and it is added to the session price and appears on the receipt as
-     its own line, which is the honest way to charge for it — a fee folded invisibly into an hourly
-     rate is the thing people find later and mind about. */
 ```
 
 ### ---------- WHAT A BOOKING COSTS BEYOND THE TUTOR AND THE ROOM (docs/history/353)
@@ -3236,23 +3171,6 @@ top level, before `PRICING_FIELDS`
 
    THE ORDER IS THE ORDER OF THE BOXES, and it is the order somebody reads a quote in: what an hour
    costs, what a second seat is worth, then the range of class sizes it applies to. */
-```
-
-### ---------- AND THE BUSINESS'S CUT OF AN EXTRA SEAT, WHICH IS ON THE RATE PAGE AND NOT THE FIFTH OF THEM
-
-top level, before `SEAT_CUT_FIELD`
-
-```
-/* ---------- AND THE BUSINESS'S CUT OF AN EXTRA SEAT, WHICH IS ON THE RATE PAGE AND NOT THE FIFTH OF THEM -----
-   THE OWNER, 12 Oct: *"Your cut off extra child for tutors should be editable on thir card. Like they can edit
-   that small number to the right of their normal rate"* — so the cut that was one config number for everybody
-   is a cell on each tutor's row (docs/history/345), drawn on their card's rate section beside their own share.
-   ON THE PAGE, so `PROFILE_GROUPS` (the layout AND the write allow-list) carries it and the card can draw it.
-   NOT IN `PRICING_FIELDS`, for three reasons each of which would be a bug: `pricingMoved_` compares with `N()`,
-   which reads blank and nought as the same number, and those are two different answers here (the default, and
-   no cut); an admin setting it would stamp `pricing_changed_at` and lock the TUTOR out of their own rate for a
-   month over a number they cannot touch; and the tutor is not the one who moves it. Its own rule is
-   `seatCutRefusal_` in people.gs: an admin's alone, blank, nought, or a share from above 0 to 2. */
 ```
 
 ### ---------- THE AGES A TUTOR MAY SAY THEY TEACH, AS ONE LIST THE FORM AND THE RULE BOTH READ

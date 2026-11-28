@@ -123,7 +123,7 @@ function getPayloadLists_() {
     /* ---------- `claims` WAS NEVER IN THIS LITERAL, AND `payload.claims.push` THREW § */
     claims: [],
     /* `links: []` WAS FIRST ON THIS LINE. See "`links` IS NOT SENT AT ALL NOW" below. */
-    promotions: [], intervals: [],
+    promotions: [],
     campaigns: [],
     /* What the search funnel asks and what it calls it — see SCHEMA.facets. */
     facets: [],
@@ -171,8 +171,6 @@ function getPayloadSite_(cfg, opts, sur, venuesTab) {
 function getPayloadRest_(meAsked, filmsOut) {
   const payload = {
     /* Sent, but nothing displays them yet — the shape is settled and the presentation isn't. § */
-    /* THE CLOSED DAYS INSIDE A TERM — filled below by `closures()`. */
-    closures: [],
     exams: [], birthdays: [], laws: [],
     /* AN ADMIN'S DISCOUNT CODES (docs/history/353) — filled below for an admin and nobody else. */
     promoCodes: [],

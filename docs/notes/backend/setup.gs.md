@@ -770,17 +770,6 @@ top level, before `dataProblems`
    `?health=1` turns it on, which is somebody opening the health card on purpose. */
 ```
 
-### THEIR OWN CUT OF AN EXTRA SEAT (docs/history/345), typed into the sheet by hand where the card's refusal cannot reach.
-
-in `dataProblems`
-
-```
-/* THEIR OWN CUT OF AN EXTRA SEAT (docs/history/345), typed into the sheet by hand where the card's
-         refusal cannot reach. ASKED OF `seatCutOut_`, the one reading, because this said "priced as no cut"
-         over a cell the price read otherwise — "£0.10" was 0.1 to the price and "no cut" here (the review
-         of 345). Anything it does not read as a cut is priced at the config B, which is what this says. */
-```
-
 ### ---------- THE LAW-COLOUR CHECK WENT WITH THE TAB
 
 in `dataProblems`
