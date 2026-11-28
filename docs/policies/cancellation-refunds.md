@@ -5,7 +5,7 @@
 ## How lessons work
 - A lesson is booked inside the tutor's free times and is **confirmed straight away**.
 - A booking runs **every week from the start date to the end date**. A single lesson can be moved.
-- You pay **by bank transfer, once per term**. Our bank details come with your booking confirmation. Nothing is paid on the website.
+- You pay **by bank transfer, once per booking**, before the first lesson. Our bank details come with your booking confirmation. Nothing is paid on the website.
 
 ## Your 14-day right to cancel
 A booking agreed online or by message is a distance contract under the Consumer Contracts (Information, Cancellation and

@@ -17,7 +17,7 @@ pay for that term. We give at least 4 weeks' notice of price changes for future 
 - You book online inside the tutor's free times, or we agree a lesson with you and add it. It is **confirmed at once**.
 - Lessons run **every week from the start date to the end date** you choose. A single lesson can be moved.
 - If lessons started informally, the booking (and the charge) runs **from the day it is made a formal lesson**, never earlier.
-- You pay **by bank transfer, once per term**, using the details we send. We record privately when each term is paid.
+- You pay **by bank transfer, once per booking**, before the first lesson, using the details we send. We record privately when each booking is paid.
 - Online lessons use a Google Meet link, shown as a Join button on the lesson.
 - A booking sent without an account reaches us as a request; we reply to confirm.
 
