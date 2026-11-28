@@ -243,6 +243,42 @@ function docketPrayer28NovRun_() {
   return say + ' (the old cell in ' + DK_PRAYER_BACKUP + ')';
 }
 
+/* READING TRACKS (owner, 28 Nov): the owner's Prayer (dkPrayerKeys_ `item`) gets its reading step (the step whose name is a key of the last of
+   `steps`) set to read a track per cycle, 06:00 Bible in a year, 12:00 Wisdom, 18:00 Fathers (DK_TRACKS_28NOV; the tracks are kinds.json and
+   data/tracks.json), each bookmark at the start (`marks` '<id>=0'); kept private in the cell. Only when it has no `tracks` yet, so a re-run is a
+   no-op. Backup tab first, read back; the size cap; the cell read back. After the prayer job. tools/docket-tracks.js checks it. */
+const DK_TRACKS_BACKUP = 'backup_docket_tracks_28nov', DK_TRACKS_28NOV = [['06:00', 'bible-year'], ['12:00', 'wisdom'], ['18:00', 'fathers']];
+function docketTracks28NovRun_() {
+  const K = dkPrayerKeys_(), t = read(TAB.people), me = t.rows.find(r => isOwner_(r));
+  if (!me) throw new Error('no owner found');
+  const was = S(me.todo);
+  let got = null; try { got = JSON.parse(was); } catch (e) { got = null; }
+  if (!got || !Array.isArray(got.lists) || got.lists.length !== 1 || S(got.lists[0] && got.lists[0].name) !== DK_ONE_LIST)
+    throw new Error('the docket is not yet the one list (docket-onelist-28nov first) - nothing changed');
+  const key = x => docketPlanKey_(x), items = Array.isArray(got.lists[0].items) ? got.lists[0].items : [];
+  const pr = items.find(it => it && K.item.indexOf(key(it.title)) >= 0);
+  if (!pr || !(Array.isArray(pr.steps) && pr.steps.length)) throw new Error('the Prayer is not yet an item of steps (docket-prayer-28nov first) - nothing changed');
+  if (Array.isArray(pr.tracks) && pr.tracks.length) return 'nothing to do';
+  const rk = K.steps[K.steps.length - 1], names = pr.steps.map(s => S(s).split('\n')[0].trim()).filter(Boolean);
+  let n = -1; names.forEach((nm, j) => { if (rk.indexOf(key(nm)) >= 0) n = j; });
+  if (n < 0) throw new Error('the reading step is not in the Prayer - nothing changed');
+  pr.tracks = DK_TRACKS_28NOV.map(x => (n + 1) + '@' + x[0] + '=' + x[1]);
+  pr.marks = DK_TRACKS_28NOV.map(x => x[1] + '=0');
+  delete pr.markOn;
+  const say = 'Prayer step ' + (n + 1) + ' reads ' + DK_TRACKS_28NOV.map(x => x[1] + ' at ' + x[0]).join(', ') + ', each from the start';
+  const cell = todoTidy_(JSON.stringify(got));
+  if (cell === was) return 'nothing to do';
+  const ss = t.sheet.getParent(), bk = ss.getSheetByName(DK_TRACKS_BACKUP) || ss.insertSheet(DK_TRACKS_BACKUP);
+  bk.appendRow([new Date(), was, say]);
+  if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
+  if (cell.length > DOCKET_CELL_MAX) throw new Error('the docket would be ' + cell.length + ' characters, over ' + DOCKET_CELL_MAX + ' - nothing was saved');
+  if (!setCell(t, me, 'todo', cell)) throw new Error('the people tab has no todo column - nothing was saved');
+  clearCache();
+  const back = read(TAB.people).rows.find(r => isOwner_(r));
+  if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
+  return say + ' (the old cell in ' + DK_TRACKS_BACKUP + ')';
+}
+
 /* BRUSH TEETH BEFORE A MEAL (owner, 28 Nov: "Brush teeth has to go before breakfast"): the owner's item of that title (docketPlanKey_, any case) gets
    `before: ["meal"]` (js/map.js dkSort_ places it ahead of every open meal item), only when it has no `before` yet; nothing else touched. Backup tab
    first (the whole old cell), read back; the size cap; the cell read back. None to change is "nothing to do", so a re-run is a no-op. tools/docket-before.js. */
@@ -635,6 +671,11 @@ const MIGRATIONS = [
     retry: true,
     what: "the owner's Prayer as one item of steps in order (each option's note kept), the reading item removed, three standing lines, the empty slot gone (backup tab first)",
     run: () => docketPrayer28NovRun_() },
+  /* READING TRACKS (owner, 28 Nov): Prayer's reading step reads a track per cycle, bookmarks at the start (after the prayer job; backup tab first). */
+  { id: 'docket-tracks-28nov',
+    retry: true,
+    what: "the owner's Prayer reading step set to read Bible in a year at 06:00, Wisdom at 12:00 and Fathers at 18:00, each bookmark at the start (backup tab first)",
+    run: () => docketTracks28NovRun_() },
   /* BEFORE (owner, 28 Nov): the owner's brush-teeth item goes before every meal (after the one list; backup tab first; a re-run a no-op). */
   { id: 'docket-before-28nov',
     retry: true,

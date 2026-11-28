@@ -62,6 +62,10 @@ const dkRep_ = i => !!i && i.repeat === '8h';
    last). The `repeat` value stays '8h' in the data and means "each cycle" (kinds.json). Single source: the backend copies this (tools/cards-gen.js). */
 const DK_CYCLE = ['06:00', '12:00', '18:00'];
 const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, 10) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - 864e5); return (isNaN(d) ? now.slice(0, 10) : d.toISOString().slice(0, 10)) + '/' + DK_CYCLE.length; };
+/* READING TRACKS (owner, 28 Nov; kinds.json kinds.docket.list.tracks): an item's `tracks` name, per cycle start, the track a step reads
+   ('<step>@<HH:MM>=<id>'); `marks` each track's bookmark ('<id>=<n>'). dkTrackOf_: the step/track pairs of the cycle `on` ('YYYY-MM-DD/n'). Pure. */
+const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
+const dkMarks_ = it => { const o = {}; (Array.isArray(it && it.marks) ? it.marks : []).forEach(s => { const m = /^(.+)=(\d+)$/.exec(String(s)); if (m) o[m[1]] = +m[2]; }); return o; };
 /* ONE TIME LIST (owner, 27 Nov: "everything with a time follows the common calendar file standard (.ics)"): an item with a `start` ('YYYY-MM-DDTHH:MM',
    London's wall clock; a bare day is all-day) is an event, as an .ics VEVENT: `rrule` its RRULE (FREQ=HOURLY|DAILY|WEEKLY, INTERVAL, BYDAY, UNTIL, COUNT),
    `rdate` extra occurrences (RDATE: a different first one, "Sat 14:30 once, then Wed 18:00 weekly"), `exdate` cancelled ones (EXDATE) and `moved` single
@@ -122,6 +126,14 @@ function dkTick_(items, i, on, now, pick) {
     const got = on ? (pick && it.options.indexOf(pick) >= 0 ? pick : dkOption_(it)) : '', was = String(it.pick || '');
     it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => x !== (on ? got : was)).concat(on ? [got] : []);
     it.pick = got;
+  }
+  /* A TRACK'S BOOKMARK MOVES ONLY ON A TICK (owner, 28 Nov): ticked, each track this cycle reads moves one on, once (`markOn` the cycle and tracks);
+     unticked in that cycle, they move back; never ticked, the same passage next time. */
+  if (dkRep_(it) && Array.isArray(it.tracks) && it.tracks.length) {
+    const c = dkOn_(now), mk = dkMarks_(it), was = String(it.markOn || ''), hit = was.split('=')[0] === c;
+    if (on && !hit) { const ids = [...new Set(dkTrackOf_(it, c).map(x => x.id))]; ids.forEach(t => { mk[t] = (mk[t] || 0) + 1; }); it.markOn = c + '=' + ids.join(','); }
+    else if (!on && hit) { was.slice(c.length + 1).split(',').filter(Boolean).forEach(t => { mk[t] = Math.max(0, (mk[t] || 0) - 1); }); it.markOn = ''; }
+    it.marks = Object.keys(mk).map(t => t + '=' + mk[t]);
   }
   if (dkEv_(it)) it.doneOn = on ? dkSlot_(it, now) : '';
   else if (dkRep_(it)) it.doneOn = on ? dkOn_(now) : '';
@@ -391,7 +403,34 @@ const DKF = { edit: -1 };
 const dkStep_ = s => { const t = String(s == null ? '' : s), k = t.indexOf('\n'); return k < 0 ? { name: t.trim(), note: '' } : { name: t.slice(0, k).trim(), note: t.slice(k + 1).trim() }; };
 function dkSteps_(it, i) {
   return (Array.isArray(it.steps) ? it.steps : []).map(dkStep_).filter(x => x.name).map((x, n) => [{ type: 'text', look: 'dk-step', text: (n + 1) + '. ' + x.name }]
-    .concat(x.note ? [{ type: 'text', look: 'note', text: x.note }] : [])).flat();
+    .concat(x.note ? [{ type: 'text', look: 'note', text: x.note }] : []).concat(dkReading_(it, n + 1, dkNow_(), dkTrackFile_))).flat();
+}
+/* A STEP'S READING (owner, 28 Nov: "text written out"): the track this cycle names for step `n`, its passage at the bookmark (one back while this
+   cycle's tick moved it), the reference, then every chapter's full text. `get(path)` gives a data/ file parsed, undefined while it comes, false if
+   it did not. Pure but for `get`. */
+function dkReading_(it, n, now, get) {
+  const c = dkOn_(now), T = get('tracks.json'), mk = dkMarks_(it), was = String(it.markOn || '');
+  return dkTrackOf_(it, c).filter(x => x.step === n).map(x => {
+    if (!T) return [{ type: 'text', look: 'note', text: T === false ? 'The reading did not load.' : 'Fetching the reading…' }];
+    const tr = (T.tracks || []).find(t => t.id === x.id);
+    if (!tr || !tr.passages.length) return [{ type: 'text', look: 'note', text: 'No track ' + x.id + '.' }];
+    const back = was.split('=')[0] === c && was.slice(c.length + 1).split(',').indexOf(x.id) >= 0 ? 1 : 0, k = Math.max(0, (mk[x.id] || 0) - back);
+    const at = tr.loop ? k % tr.passages.length : Math.min(k, tr.passages.length - 1), p = tr.passages[at];
+    return [{ type: 'text', look: 'dk-step', text: tr.name + ': ' + p.ref + ' (' + (at + 1) + ' of ' + tr.passages.length + ')' }].concat(...p.parts.map(([f, ch]) => {
+      const d = get(f), C = d && d.chapters ? d.chapters[ch] : null;
+      if (!C) return [{ type: 'text', look: 'note', text: d === false ? 'The reading did not load.' : 'Fetching the reading…' }];
+      const head = Array.isArray(C) ? (p.parts.length > 1 ? [{ type: 'text', look: 'dk-step', text: d.book + ' ' + (ch + 1) }] : []) : [{ type: 'text', look: 'dk-step', text: String(C.say || '') }];
+      return head.concat([{ type: 'text', look: 'note', text: Array.isArray(C) ? C.map((v, j) => (j + 1) + ' ' + v).join(' ') : String(C.en || '') }]);
+    }));
+  }).flat();
+}
+/* THE FILES A READING NEEDS, fetched once (js/data.js dataFile_), the Docket painted again when each lands. */
+const DK_TRK = {};
+function dkTrackFile_(f) {
+  if (f in DK_TRK) return DK_TRK[f];
+  DK_TRK[f] = undefined;
+  dataFile_('data/' + f, { memo: true }).then(v => { DK_TRK[f] = v || false; dkPaint_(); });
+  return undefined;
 }
 /* A STANDING LINE: its words alone, no tick box, a tap folds out its steps or note if any. */
 function dkStandLine_(i) {
