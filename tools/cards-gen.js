@@ -14,7 +14,7 @@ const TAKE = [
   /* QUESTION ALIASES (answer-ids): the map and the merge the site reads by, as the backend files answers. */
   ['js/qaliases.js', ['QALIAS', 'qAliasKey_', 'qAliasMine_']],
   /* THE SCHOOL YEAR AND EASTER (491): booking.gs `schoolYear` and setup.gs `easterOf_` date by the site's rule. */
-  ['js/arcade.js', ['tdEaster_', 'tdJul_', 'tdYear0_', 'tdYear_']],
+  ['js/arcade.js', ['tdEaster_', 'tdBankHolidays_', 'tdJul_', 'tdYear0_', 'tdYear_']],
   /* A STORED VERDICT AS THE ONE MARKING ENGINE'S SHAPE (owner, 17 Nov): the Sunday email's `digestMark_` reads it as the site's `subSay_` does. */
   /* AND A PICK QUESTION'S OPTIONS READ AS THE MARKER READS THEM (owner, 22 Nov: one Question card): the email marks the option they typed by `choicePicks_`. */
   ['js/find-marking.js', ['STATUS_IDS', 'markResult_', 'statusOf_', 'statusWord_', 'verdictOf_', 'markNorm_', 'MARK_SUPS', 'MARK_SYNONYMS', 'CHOICE_LETTERS', 'choicePicks_']],
@@ -200,9 +200,7 @@ function sharedInto(file) {
   const j = SD.settings();
   /* AND OUR PICTURES' NAMES (owner, 20 Nov): data/settings/default-pictures.json, the one list, as `pictures` (PFP_PICTURES, PFP_ART's keys). */
   j.pictures = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/default-pictures.json'), 'utf8')).map(r => String(r.picture || '').trim()).filter(Boolean);
-  /* AND THE BANK HOLIDAYS (owner, 28 Nov): data/settings/bank-holidays.json, gov.uk's England-and-Wales list as stored, as `bankHolidays` (yyyy-mm-dd). */
-  j.bankHolidays = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/bank-holidays.json'), 'utf8')).events.map(e => [String(e.date), String(e.title)]);
-  const block = '/* SHARED:BEGIN — data/settings/settings.json (and default-pictures.json as `pictures`, bank-holidays.json as `bankHolidays`), written by `node tools/build.js`; edit the json, never this. */\n'
+  const block = '/* SHARED:BEGIN — data/settings/settings.json (and default-pictures.json as `pictures`), written by `node tools/build.js`; edit the json, never this. */\n'
     + 'const SHARED_SETTINGS = ' + JSON.stringify(j, (k, v) => (k === '_about' ? undefined : v)) + ';\n'
     /* AND THE ROLE HELPERS BOTH SIDES SHARE (one role check, owner 21 Nov): data/settings/roles.js as it stands. */
     + fs.readFileSync(path.join(ROOT, 'data/settings/roles.js'), 'utf8').replace(/\n*$/, '\n') + '/* SHARED:END */';

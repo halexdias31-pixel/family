@@ -686,7 +686,6 @@ function codeSaid_(c) {
 
 /* THE SCHOOL YEAR, WORKED OUT RATHER THAN TYPED: the site's one rule (`tdYear_`, `tdEaster_` in js/arcade.js, copied into cards-gen.gs), as UTC days. */
 const utcDay_ = d => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-function easter(y) { return utcDay_(tdEaster_(y)); }
 /* `y` is the September the year STARTS in, so schoolYear(2026) is 2026-27, led by the summer holiday before it. */
 function schoolYear(y) {
   /* THE TERMS TAB'S NAME FOR EACH BREAK (`sheet`), from settings.json's `calendar.breaks`. */
@@ -901,41 +900,9 @@ function openWaitlistAt(venueName) {
 }
 
 /* THE DAYS NOBODY IS TAUGHT, INSIDE A TERM. § */
-/* GOV.UK'S LIST IS THE SOURCE (owner, 28 Nov): data/settings/bank-holidays.json (England and Wales, fetched and stored), as SHARED_SETTINGS.bankHolidays;
-   only a year the list does not reach yet is worked out by the rule below (bankHolidaysRule_), until the list is fetched again. */
+/* BANK HOLIDAYS BY THE ONE FORMULA (owner, 28 Nov: formula only, no list): js/arcade.js tdBankHolidays_, copied into cards-gen.gs, as local dates. */
 function bankHolidays(y) {
-  const got = ((typeof SHARED_SETTINGS !== 'undefined' && SHARED_SETTINGS.bankHolidays) || []).filter(h => +String(h[0]).slice(0, 4) === y)
-    .map(h => ({ date: new Date(+h[0].slice(0, 4), +h[0].slice(5, 7) - 1, +h[0].slice(8, 10)), name: S(h[1]) }));
-  return got.length ? got : bankHolidaysRule_(y);
-}
-function bankHolidaysRule_(y) {
-  const out = [];
-  const at = (m, d) => new Date(y, m, d);
-  const e = easter(y);
-  const eas = new Date(e.getUTCFullYear(), e.getUTCMonth(), e.getUTCDate());
-  const shift = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const weekday = d => d.getDay() !== 0 && d.getDay() !== 6;
-  /* The nth Monday of a month (n = -1 for the last), in local time — `nth` above answers in UTC for
-     the school year, and a bank holiday is a local date. */
-  const monday = (m, n) => {
-    if (n > 0) { const f = at(m, 1); return shift(f, ((8 - f.getDay()) % 7) + (n - 1) * 7); }
-    const l = new Date(y, m + 1, 0); return shift(l, -((l.getDay() + 6) % 7));
-  };
-  let ny = at(0, 1);
-  while (!weekday(ny)) ny = shift(ny, 1);
-  out.push({ date: ny, name: "New Year's Day" });
-  out.push({ date: shift(eas, -2), name: 'Good Friday' });
-  out.push({ date: shift(eas, 1), name: 'Easter Monday' });
-  out.push({ date: monday(4, 1), name: 'Early May bank holiday' });
-  out.push({ date: monday(4, -1), name: 'Spring bank holiday' });
-  out.push({ date: monday(7, -1), name: 'Summer bank holiday' });
-  /* CHRISTMAS AND BOXING DAY TAKE THE NEXT TWO WEEKDAYS FROM THE 25TH that the other has not, in order — which is the whole of the substitute rule: § */
-  let c = at(11, 25), b = at(11, 26);
-  if (!weekday(c) && !weekday(b)) { c = at(11, 27); b = at(11, 28); }
-  else if (!weekday(c)) { c = at(11, 27); }
-  else if (!weekday(b)) { b = at(11, 28); }
-  out.push({ date: c, name: 'Christmas Day' }, { date: b, name: 'Boxing Day' });
-  return out;
+  return tdBankHolidays_(y).map(h => ({ date: new Date(+h[0].slice(0, 4), +h[0].slice(5, 7) - 1, +h[0].slice(8, 10)), name: S(h[1]) }));
 }
 
 /* EVERY CLOSED DAY FROM LAST YEAR TO NEXT, as `{ date: 'dd/mm/yyyy', name, kind }`. § */

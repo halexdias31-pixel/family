@@ -388,7 +388,7 @@ function moveTell_(j, act, me, text, target, others) {
    link, the Join button on every copy) and its price by the one formula (priceFrom, through serverPrice_). No money moves on the site: no checkout,
    no refund, no early-start tick; the owner keeps a private per-term `paid` tick (lessonPaid). Inside the tutor's availability it is confirmed
    at once and the tutor is told (their availability is their yes in advance). Weekly lessons skip school holidays (the term-date rule) and the
-   bank holidays (gov.uk's list, data/settings/bank-holidays.json). "Make it a lesson" (makeLesson) turns a Docket event into one, the same item:
+   bank holidays (tdBankHolidays_, the one formula). "Make it a lesson" (makeLesson) turns a Docket event into one, the same item:
    it leaves the Docket cell and is kept once, in the learner's `lessons` cell (booking.gs), which every Docket it is shared with reads (lessons);
    money counts only from that day (`from`) to the end of the term. A guest's booking is a request to the owner (lessonRequest), no sign-in.
    tools/lesson-book.js checks it. */

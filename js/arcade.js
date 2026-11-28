@@ -424,6 +424,25 @@ function tdEaster_(yy) {
     l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
   return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
 }
+/* BANK HOLIDAYS, ENGLAND AND WALES, BY FORMULA ONLY (owner, 28 Nov: no list, no refresh): the one rule the site and the backend (booking.gs
+   bankHolidays, via tools/cards-gen.js) both use, as [['yyyy-mm-dd', name]] in date order. New Year's Day moves to the next weekday; Christmas and
+   Boxing Day take the next two weekdays from the 25th in order (a weekend pair is Mon and Tue); Good Friday and Easter Monday from tdEaster_; the
+   first and last Mondays of May, the last of August. A one-off change by the government (a moved or extra day) is not followed. tools/bank-holidays.js
+   holds it to gov.uk's published dates. */
+function tdBankHolidays_(y) {
+  const D = (m, d) => new Date(y, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const wk = d => d.getDay() !== 0 && d.getDay() !== 6, iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  const firstMon = m => { const d = D(m, 1); return add(d, (8 - d.getDay()) % 7); }, lastMon = m => { const d = D(m + 1, 0); return add(d, -((d.getDay() + 6) % 7)); };
+  let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);
+  const eas = tdEaster_(y);
+  let c = D(11, 25); while (!wk(c)) c = add(c, 1);
+  let b = add(c, 1); while (!wk(b)) b = add(b, 1);
+  /* the 26th a weekday while the 25th was not (a Sunday Christmas): Boxing Day keeps the 26th, Christmas the 27th */
+  if (wk(D(11, 26)) && !wk(D(11, 25))) { b = D(11, 26); c = D(11, 27); }
+  return [[ny, "New Year's Day"], [add(eas, -2), 'Good Friday'], [add(eas, 1), 'Easter Monday'], [firstMon(4), 'Early May bank holiday'],
+    [lastMon(4), 'Spring bank holiday'], [lastMon(7), 'Summer bank holiday'], [c, 'Christmas Day'], [b, 'Boxing Day']]
+    .map(([d, n]) => [iso(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
+}
 /* ---------- TERM DATES (491): THE YEAR AS INTERVALS — terms, half-terms and holidays, each with its real first and last day ---------- */
 /* THE ONE SCHOOL-YEAR RULE: the backend's `schoolYear` (booking.gs) reads this, copied by tools/cards-gen.js: a term runs Monday to Friday, a holiday Saturday to Sunday; `check-terms` holds the two together. */
 function tdYear_(y) {
