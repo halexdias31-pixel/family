@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/docket-inbox.js DOCKET INBOX (rule 1.75, owner 25 Nov; one list, 25 Nov night): rows dropped in the private Ledger tab docket_inbox
+/* @family. — tools/docket-inbox.js DOCKET INBOX (rule 1.75, owner 25 Nov; one list, 25 Nov night; every field, 28 Nov: a column per kinds.json docket field, bad values refuse the row, an existing title updated, delete yes; --prove): rows dropped in the private Ledger tab docket_inbox
    (title, replaces; `list` and `note` are ignored) reach the owner's Docket on an admin page load. Run in the backend vm on a made-up docket and made-up
    rows: docketInboxRun_ puts each row as an undated one-off {title} at the end of the one list "Docket" (made when missing), skips a title already there
    (any case), removes the items `replaces` names (" | ", any case) putting the new one in the first one's place, a row with no title and a `replaces`
@@ -71,15 +71,66 @@ function prove(m, e, n) {
   return missed;
 }
 
+/* EVERY FIELD (owner, 28 Nov: the inbox uniform): one column per field kinds.json declares for a docket item (read here from the same file), each
+   given a made-up good value; an existing title updated with only its given fields; a bad value refuses its row, which stays in the tab. */
+const FIELDS = () => JSON.parse(fs.readFileSync(path.join(__dirname, '../data/settings/kinds.json'), 'utf8')).kinds.docket.list.fields.filter(F => F.f !== 'title');
+const SAMPLE = F => F.type === 'titles' ? ['Made-up a', 'Made-up b'] : F.type === 'flag' ? true : F.type === 'number' ? F.min + 1 : F.type === 'date' ? '2026-12-01'
+  : F.type === 'time' ? '07:30' : F.type === 'moment' ? '2026-12-01T09:00' : F.type === 'choice' ? F.options[F.options.length - 1] : 'made-up ' + F.f;
+const CELLV = v => Array.isArray(v) ? v.join(' | ') : v === true ? 'yes' : String(v);
+function fieldScene() {
+  const fs_ = FIELDS(), head = ['title', 'replaces', 'delete', 'note'].concat(fs_.map(F => F.f));
+  const row = o => head.map(h => (o[h] == null ? '' : o[h]));
+  const all = { title: 'Made-up all fields' }; fs_.forEach(F => { all[F.f] = CELLV(SAMPLE(F)); });
+  const rows = [row(all), row({ title: 'floss', minutes: '5' }), row({ title: 'Made-up bad', place: 'the moon' }), row({ title: 'Made-up bad two', weight: '500' }),
+    row({ title: 'Gone made-up C', delete: 'yes' }), row({ title: 'Made-up keep', rrule: 'FREQ=WEEKLY;BYDAY=MO', start: '2026-12-01T09:00', before: 'Floss | meal' })];
+  const w = world(DOCKET);
+  w.B.tabs.docket_inbox = w.B.sheet('docket_inbox', [head.slice()].concat(rows));
+  w.ctx.clearCache();
+  const said = w.ctx.docketInboxRun_();
+  return { said, fields: fs_, after: JSON.parse(w.cell()), inbox: w.B.tabs.docket_inbox };
+}
+const it_ = (f, t) => f.after.lists[0].items.find(i => i.title.toLowerCase() === t.toLowerCase());
+const FIELD_RULES = [
+  ['every field kinds.json declares is a column and kept as given', f => { const a = it_(f, 'Made-up all fields'); return !!a && f.fields.length > 20
+    && f.fields.every(F => JSON.stringify(a[F.f]) === JSON.stringify(SAMPLE(F))); }],
+  ['an existing title gets only its given fields (others untouched)', f => { const x = it_(f, 'Floss'); return !!x && x.minutes === 5 && x.repeat === '8h' && Object.keys(x).length === 3; }],
+  ['repeats and before set on an existing item', f => { const k = it_(f, 'Made-up keep'); return !!k && k.rrule === 'FREQ=WEEKLY;BYDAY=MO' && k.start === '2026-12-01T09:00'
+    && JSON.stringify(k.before) === '["Floss","meal"]'; }],
+  ['a bad value refuses its row: not applied, left in the tab, named', f => !it_(f, 'Made-up bad') && !it_(f, 'Made-up bad two') && f.inbox.v.length === 3
+    && f.inbox.v[1][0] === 'Made-up bad' && f.inbox.v[2][0] === 'Made-up bad two' && /2 refused/.test(f.said) && /place/.test(f.said) && /weight/.test(f.said)],
+  ['delete yes removes the titled item', f => !it_(f, 'Gone made-up C') && !!it_(f, 'Gone made-up D')],
+];
+function proveFields(f) {
+  const cp = o => JSON.parse(JSON.stringify(o)), wa = (a, x) => Object.assign({}, f, { after: a }, x || {});
+  const breaks = [
+    a => { delete it_({ after: a }, 'Made-up all fields')[f.fields[f.fields.length - 1].f]; },
+    a => { it_({ after: a }, 'Made-up all fields').minutes = 99; },
+    a => { delete it_({ after: a }, 'Floss').repeat; },
+    a => { delete it_({ after: a }, 'Made-up keep').before; },
+    a => { a.lists[0].items.push({ title: 'Made-up bad', place: '' }); },
+    a => { a.lists[0].items.push({ title: 'Gone made-up C' }); },
+  ].map(b => () => { const a = cp(f.after); b(a); return wa(a); });
+  breaks.push(() => wa(f.after, { inbox: { v: [f.inbox.v[0]] } }), () => wa(f.after, { said: f.said.replace(/refused.*/, '') }),
+    () => wa(f.after, { fields: f.fields.slice(0, 3) }));
+  return breaks.map((b, i) => (FIELD_RULES.some(([, r]) => { try { return !r(b()); } catch (x) { return true; } }) ? -1 : 'f' + i)).filter(i => i !== -1);
+}
+
 function run() {
   const bad = [], checks = [];
   let m, e, n;
   try { m = scene(ROWS); e = scene([]); n = scene(null); } catch (x) { console.log(x.stack); }
+  let f; try { f = fieldScene(); } catch (x) { console.log(x.stack); }
+  if (!f) checks.push(['every field: docketInboxRun_ ran', () => false]);
+  else {
+    FIELD_RULES.forEach(([name, r]) => checks.push([name, () => r(f)]));
+    checks.push(['proved by mutation: every field break caught', () => { const p = proveFields(f); if (p.length || process.argv.includes('--prove'))
+      console.log('  --prove: ' + (p.length ? 'missed ' + p.join(',') : 'every field break caught')); return p.length === 0; }]);
+  }
   if (!m || !e || !n) checks.push(['docketInboxRun_ ran', () => false]);
   else {
     RULES.forEach(([name, f]) => checks.push([name, () => f(m)]));
     checks.push(['an empty tab changes nothing', () => EMPTY_RULES[0][1](e)], ['no tab changes nothing', () => EMPTY_RULES[1][1](n)]);
-    checks.push(['proved by mutation: every break caught', () => { const p = prove(m, e, n); if (p.length) console.log('missed', p); return p.length === 0; }]);
+    checks.push(['proved by mutation: every break caught', () => { const p = prove(m, e, n); if (p.length || process.argv.includes('--prove')) console.log('  --prove: ' + (p.length ? 'missed ' + p.join(',') : 'every break caught')); return p.length === 0; }]);
     const setup = fs.readFileSync(path.join(__dirname, '../backend/setup.gs'), 'utf8');
     const hooked = s => /id: 'docket-inbox', fn: \(\) => withWriteLock_\(\(\) => docketInboxRun_\(\)[^\n]*everyLoad: true \}/.test(s) && /KEEP_BOOKED\.filter\(job => job\.everyLoad \|\| due\)/.test(s);
     checks.push(['run on every admin page load, after the migrations', () => hooked(setup) && !hooked(setup.replace('docketInboxRun_()', 'docketInbox()'))]);
