@@ -871,12 +871,6 @@ const LISTED_PENDING = 'PENDING';
 /* THE POSTCODES I COULD VERIFY, from each council's own pages. § */
 /* ---------- `KNOWN_FAMILIES` WAS HERE, AND IT WAS REAL CHILDREN'S NAMES IN A PUBLIC REPOSITORY § */
 
-const KNOWN_POSTCODES = {
-  'Colliers Wood Library': 'SW19 2HR',
-  'Mitcham Library':       'CR4 2YR',
-  'Morden Library':        'SM4 5DX',
-  'York Gardens Library':  'SW11 2UG',
-};
 
 /* ---------- THE MAP, FROM OPENSTREETMAP § */
 

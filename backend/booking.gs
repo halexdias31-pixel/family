@@ -789,19 +789,6 @@ function roomClashRefusal_(body) {
 }
 
 /* ---------- THE BACKFILL: EVERY OLD JOB GETS ITS slot_codes (434) ---------- */
-/* Only a blank cell is written, so running it twice does what once did. Run by MIGRATIONS (361). */
-function backfillSlotCodes_() {
-  const t = read(TAB.jobs);
-  if (t.headers.indexOf('slot_codes') < 0) throw new Error('the jobs tab has no slot_codes column yet');
-  let wrote = 0, left = 0;
-  t.rows.forEach(j => {
-    if (slotCodes_(j.slot_codes).length) return;
-    const codes = jobCodes_(j);
-    if (!codes.length) { left++; return; }
-    if (setCell(t, j, 'slot_codes', codes.join(','))) wrote++;
-  });
-  return { wrote: wrote, noHours: left };
-}
 
 /* A CODE AS A PERSON SAYS IT — `m16` is `Monday 16:00`. */
 function codeSaid_(c) {
