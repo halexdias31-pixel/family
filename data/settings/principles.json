@@ -120,9 +120,8 @@
   "paths": []
  },
  "axioms": {
-  "_about": "THE SITE'S FOUNDATION (owner, 29 Nov): one purpose and two principles; the bedrock is the fewest base facts. Every rule below follows from these, and a rule that clashes with another is deleted.",
+  "_about": "THE SITE'S FOUNDATION (owner, 29 Nov): one purpose and one principle, the fewest base facts. A rule that clashes with it is deleted. 'Least effort' is not a principle (it lost to fewest facts, 29 Nov); where an order or size must still be chosen among equally-few-fact options, it is read off the purpose (what lets the person do the thing with least time).",
   "purpose": "Children learn. Conditions: lawful where it runs; pays for itself; the owner lives without worry.",
-  "least_effort": "The least effort for the person. (Covers: least total time on the Docket; fewest taps in Find; ask only if it narrows; nothing moves unless asked.)",
   "fewest_facts": "The fewest base facts; everything else derived from them (owner, 29 Nov: the bedrock). Covers: each fact once; one-size-fits-all (one answer design, one keypad, one card, one shape); derived beats typed; fewest kinds; natural units; most-used wins; who sees by relationship; any country; no checks as we go."
  },
  "ui": {
