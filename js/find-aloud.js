@@ -711,6 +711,16 @@ function dfeNamesOf_(x) {
   });
   return out;
 }
+/* THE SAME PATHS, ONE LEVEL A FACET (29 Nov, the owner's four rules): Topic is the view's broadest level (its strands), and each finer level is its own
+   question (subTopic …, js/find-finder.js TOPIC_LEVELS_), so a finer answer nests by implication inside the one above it, never beside it in one flat list. */
+function dfeLevelOf_(x, k) {
+  const out = [];
+  String((x && x.row && x.row.dfe) || '').split(/\s+/).filter(Boolean).forEach(id => {
+    const path = []; for (let n = id; n && DFE_[n]; n = DFE_[n][1]) path.unshift(DFE_[n][0]);
+    if (path[k] && !out.includes(path[k])) out.push(path[k]);
+  });
+  return out;
+}
 const isMathsQ_ = x => !!(x && x.row && x.row.kind === 'question' && DFE_SUBJECTS_.includes(x.subject));
 function topicShown_(x) {
   return !isQ_(x) || (isMathsQ_(x) ? dfeNamesOf_(x).length > 0 : !!ideaNameOf_(x));

@@ -172,7 +172,8 @@ async function page(brk) {
       const names = new Set(Object.keys(D).map(k => D[k][0])), out = { bad: [], n: 0, shown: new Set(), tagged: 0 };
       stuffItemsAll_().filter(x => isQ_(x) && x.row && subs.includes(x.subject)).forEach(x => {
         out.n++;
-        const v = [].concat(FACET_READ.topic.of(x) || []).filter(Boolean);
+        /* THE TOPIC AND EVERY LEVEL BELOW IT (owner, 29 Nov: one view level a question, js/find-finder.js TOPIC_LEVELS_). */
+        const v = [].concat(...TOPIC_LEVELS_.map(f => [].concat(FACET_READ[f].of(x) || []))).filter(Boolean);
         if (v.length) out.tagged++;
         v.forEach(t => { out.shown.add(t); if (!names.has(t) && out.bad.length < 20) out.bad.push((x.row.row_id || x.key) + ': Find shows topic "' + t + '"' + (t === x.row.worksheet ? ', its worksheet\'s title' : '') + ', no curriculum topic'); });
       });
