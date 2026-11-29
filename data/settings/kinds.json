@@ -43,9 +43,7 @@
     "label": "booking-form",
     "draw": "none"
    },
-   "see": {
-    "who": "anyone"
-   },
+   "audience": ["anyone"],
    "forms": {
     "booking": {
      "ask": "find",
@@ -373,8 +371,8 @@
     "money": "kcTutorMoney_(row)",
     "say": "kcTutorSay_(row)"
    },
+   "audience": ["anyone"],
    "see": {
-    "who": "anyone",
     "hide": {
      "prices": [
       "rate",
@@ -498,8 +496,8 @@
    "live": {
     "rooms": "kcRooms_(row)"
    },
+   "audience": ["anyone"],
    "see": {
-    "who": "anyone",
     "hide": {
      "prices": [
       "price",
@@ -533,9 +531,7 @@
     "levels": "kcLevels_(row)",
     "tutors": "kcTutorNames_(row)"
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "level": {
    "source": "payload (Ledger people/pricing)",
@@ -566,9 +562,7 @@
     "subjects": "kcSubjects_(row)",
     "tutors": "kcTutorNames_(row)"
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "booking": {
    "source": "Ledger events + receipts tabs",
@@ -653,8 +647,8 @@
    "live": {
     "money": "kcBookingMoney_(row)"
    },
+   "audience": ["self", "parent", "tutor"],
    "see": {
-    "who": "self, family, staff, admin",
     "hide": {
      "prices": [
       "rate",
@@ -859,9 +853,7 @@
      }
     }
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "practical": {
    "source": "data/practicals.json + data-private + Ledger lib_practicals",
@@ -937,9 +929,7 @@
     "off": "excluded",
     "parts": ["practical"]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "project": {
    "source": "data/projects.json + data-private + Ledger lib_projects",
@@ -1003,9 +993,7 @@
     "lines": true,
     "parts": ["project"]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "content": {
    "source": "data/textbooks.json + Ledger lib_content",
@@ -1104,9 +1092,7 @@
      ]
     }
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "insert": {
    "source": "data/inserts.json + Ledger lib_inserts",
@@ -1171,9 +1157,7 @@
     },
     "parts": ["insert"]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "spec": {
    "source": "data/specs.json",
@@ -1205,9 +1189,7 @@
     "lines": true,
     "parts": ["spec"]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "manuscript": {
    "source": "data/manuscripts.json",
@@ -1244,9 +1226,7 @@
     ],
     "picture": "kcMsPic_(item, entry)"
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "figure": {
    "shape": "Card", "bodyAs": "person",
@@ -1285,9 +1265,7 @@
      "events"
     ]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "boxer": {
    "shape": "Card", "bodyAs": "person",
@@ -1327,9 +1305,7 @@
      "stance"
     ]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "writing": {
    "source": "data/writings.json",
@@ -1351,9 +1327,7 @@
      "manuscripts"
     ]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "event": {
    "source": "data/timeline.json",
@@ -1389,9 +1363,7 @@
      "writings"
     ]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "fight": {
    "source": "data/fights.json",
@@ -1437,9 +1409,7 @@
     ],
     "body": "fightBody_(row)"
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "libcard": {
    "source": "a library card: one passage of a text collection (js/bible.js, talmud.js, quran.js, works.js, hadith.js, texts.js, pdtexts.js, orthodox.js, hymns.js)",
@@ -1458,9 +1428,7 @@
      "hymn": {}
     }
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "mech": {
    "source": "data/mechanics/*.json",
@@ -1511,9 +1479,7 @@
     "picture": "kcMechPic_(item)",
     "parts": [{"text": "does", "look": "mech-does"}]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "chem": {
    "source": "data/chemistry/*.json",
@@ -1563,9 +1529,7 @@
      ]
     }
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "hist": {
    "source": "one file a topic, data/library/history/<id>.json: its timeline, people, sources and items, a card each",
@@ -1595,9 +1559,7 @@
     "picture": "histTopicPic_(raw)",
     "parts": ["history"]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "tool": {
    "source": "js/map.js WIDGETS (kind tool)",
@@ -1605,9 +1567,7 @@
     "group": "Tools",
     "label": "tools"
    },
-   "see": {
-    "who": "anyone"
-   },
+   "audience": ["anyone"],
    "entries": {
     "docket": {
      "say": "Docket (owner, 18 Nov; one list, names only, 25 Nov night; ONE TIME LIST, 27 Nov): the owner's one list like Google Tasks — a title, an 8h repeat or a date, or an event with a start and a calendar-standard repeat, ticked; kept in their own `todo` cell; js/map.js dkCard_ draws it. The Timetable and Assignments tools went into it (owner, 27 Nov).",
@@ -1955,9 +1915,7 @@
      "toolName"
     ]
    },
-   "see": {
-    "who": "signedIn"
-   },
+   "audience": ["signedIn"],
    "forms": {
     "docket-address": {
      "draft": false,
@@ -1997,9 +1955,7 @@
     "group": "Coming soon",
     "label": "coming-soon"
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "person": {
    "shape": "Card", "bodyAs": "person",
@@ -2082,8 +2038,8 @@
     "picture": "profFace_(entry, 160)",
     "tiles": "peopleOpts_(raw)"
    },
+   "audience": ["self", "parent", "tutor"],
    "see": {
-    "who": "self, family, staff, admin",
     "hide": {
      "prices": [
       "rate_per_hour",
@@ -2769,9 +2725,7 @@
      }
     }
    },
-   "see": {
-    "who": "anyone"
-   },
+   "audience": ["anyone"],
    "cardsSay": "THE SETTINGS CARDS (job E, 20 Nov): the one list of fixed card ids; each card carries its id as data-card (renderCard spec.card). col is its account type's group, only marks the one place a setting is edited, say is Find's line. THE ONE REGISTRY (unify batch 9, was setting-for.json): its order is Find's order; a `type:<T>` row is an account type (col its group, label the group's name, admin an admin's); `under` lists the other types a card is found under (menu grouping, never who sees it, which is permissions.json), `find` its name in Find when not its title, notes the why. The set:<col>:<group> groups the payload draws are written out; CARD_DYN (find-doors.js) is only the fallback for one not listed.",
    "cardSay": "ONE SETTINGS CARD (owner, 22 Nov, after PR 670's four shapes): every settings card is the one `cardType` (never `card`, which names a kind's card spec and would make ITEM_MAPS draw every setting empty, 23 Nov) — a title, a stack of rows, optional buttons — drawn by setCard_ (js/me-shelves.js) and marked data-shape. A row is one of `rows`: text (a fact), field (a box typed into or picked), item (a list entry that opens on tap); setCard_ marks each row data-row. A card that saves as you type is listed in `typed` (ids) or `typedBy` (id patterns): a field behaviour, not another card. tools/one-settings-card.js fails on a second card type or a fourth row kind.",
    "cardType": "Card",
@@ -2843,9 +2797,7 @@
     "group": "Settings",
     "label": "settings"
    },
-   "see": {
-    "who": "admin"
-   }
+   "audience": []
   },
   "post": {
    "source": "Ledger posts tabs (Posts left the site, owner 26 Nov: the rows are kept, never read)",
@@ -2863,9 +2815,7 @@
      "posted_by"
     ]
    },
-   "see": {
-    "who": "signedIn"
-   }
+   "audience": ["signedIn"]
   },
   "paper": {
    "source": "data/questions.json paper_id (+ data/expected-papers.json)",
@@ -2875,9 +2825,7 @@
      "paperId"
     ]
    },
-   "see": {
-    "who": "anyone"
-   }
+   "audience": ["anyone"]
   },
   "partner": {
    "shape": "Card", "bodyAs": "item",
@@ -2919,9 +2867,7 @@
      "who"
     ]
    },
-   "see": {
-    "who": "admin"
-   },
+   "audience": [],
    "forms": {
     "partner-new": {
      "ask": "find",
@@ -3092,9 +3038,7 @@
      "shop"
     ]
    },
-   "see": {
-    "who": "owner"
-   },
+   "audience": ["owner"],
    "forms": {
     "food-new": {
      "ask": "find",
@@ -3234,9 +3178,7 @@
      "place"
     ]
    },
-   "see": {
-    "who": "owner"
-   },
+   "audience": ["owner"],
    "forms": {
     "exercise-new": {
      "ask": "find",
@@ -3406,9 +3348,7 @@
      "label": "done"
     }
    },
-   "see": {
-    "who": "admin"
-   },
+   "audience": [],
    "forms": {
     "task-new": {
      "ask": "find",
@@ -3534,9 +3474,7 @@
     "lines": true,
     "name": "title"
    },
-   "see": {
-    "who": "self, admin"
-   },
+   "audience": ["self"],
    "edit": "self",
    "forms": {
     "archive-new": {
@@ -3585,9 +3523,7 @@
      "folder_id"
     ]
    },
-   "see": {
-    "who": "admin"
-   },
+   "audience": [],
    "forms": {
     "drive_area-new": {
      "ask": "find",
@@ -3638,9 +3574,7 @@
     "lines": true,
     "parts": [{"text": "path"}, {"text": "note"}, {"tags": "foods"}]
    },
-   "see": {
-    "who": "owner"
-   }
+   "audience": ["owner"]
   }
  },
  "doorsSay": "TWO DOORS, THE REST GENERATED (owner, 28 Nov): the first screen is exactly two doors, Docket and Find. A door claims a kind by name (`kinds`) or by its What-for group (`groups`), the first claim wins, and a kind no door claims stands behind the door that claims nothing (Find). A door with `front: false` is never on the first screen: Settings is your own profile, reached from you, not a tag. Everything below the doors is generated by facetOrder_ (find-facets.js) from the items themselves, by four rules: a tag exists only if the data produces it; B is asked inside A when every item with B has one A (nesting by implication); most general first (the tag on most items), then the one that splits what is left most evenly; a question is shown only if answering it changes the list. No kind says where it stands (`find.under` is gone). `built` doors are walked ahead by the build (js/finder-tags.js) and warmed while idle (find-quick.js). Who may open one signed out is a permissions row (`item` <door>:read for `anyone`, data/settings/actions.json).",
