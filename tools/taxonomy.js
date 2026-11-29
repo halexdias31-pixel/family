@@ -23,6 +23,16 @@ function viewTrees() {
   Object.keys(v).forEach(s => { o[s] = {}; v[s].forEach(r => { o[s][r.id] = [r.name, r.heading || '']; }); });
   return o;
 }
+function derivedTopics() {
+  const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/concepts.json'), 'utf8')).concepts, rows = JSON.parse(fs.readFileSync(VIEW_FILE, 'utf8')).subjects.maths;
+  const p = [], key = {}, of = {}, R = {}; rows.forEach(r => { R[r.id] = r; });
+  C.forEach(c => { const v = [c.rests || [], c.under || []], k = JSON.stringify(v); if (key[k] == null) { key[k] = p.length; p.push(v); } of[c.id] = key[k]; });
+  const n = {}; rows.forEach(r => { const ix = [...new Set((r.concepts || []).map(c => of[c]).filter(i => i != null))]; if (ix.length) n[r.id] = ix; });
+  const strand = id => { let r = R[id]; while (r && r.heading && R[r.heading]) r = R[r.heading]; return r ? r.name : ''; };
+  const tally = {}; C.forEach(c => (c.statements || []).forEach(s => (c.rests || []).forEach(top => { const st = strand(s.replace(/^uk:/, '')); if (top && st) { const m = tally[top] = tally[top] || {}; m[st] = (m[st] || 0) + 1; } })));
+  const uk = {}; Object.keys(tally).sort().forEach(top => { uk[top] = Object.keys(tally[top]).sort((a, b) => tally[top][b] - tally[top][a] || (a < b ? -1 : 1))[0]; });
+  return { p, n, uk };
+}
 /* THE ENGINE GETS THE LEVELS, NOT A SUBJECT'S IDEA REPORT (Maths.ideas, tools/lib/ideas.js): that is build-time data, checked by tools/one-idea.js. */
 function write(t) {
   t = JSON.parse(JSON.stringify(t));
@@ -31,6 +41,9 @@ function write(t) {
      data/settings/views/uk.json, never taxonomy.json's stored copy; Find's Topic and the levels below it are read off it. */
   const view = viewTrees();
   Object.keys(t).forEach(k => { if (t[k] && t[k].dfe && view[k.toLowerCase()]) t[k].dfe = view[k.toLowerCase()]; });
+  /* FIND'S TOPICS ARE DERIVED (owner, 29 Nov): `topics` = { p: [rests, under] tag lists (tools/concept-web.js topicTags), n: view node id -> p
+     indexes, uk: top topic -> the UK strand most of its statements sit in, a label beside the derived name, never the structure }. */
+  Object.keys(t).forEach(k => { if (t[k] && t[k].dfe && k === 'Maths') t[k].topics = derivedTopics(); });
   const file = path.join(ROOT, ENGINE), src = fs.readFileSync(file, 'utf8');
   writeIfChanged(file, blockInto(src, '/* TAXONOMY:start', '/* TAXONOMY:end */', 'const TAXONOMY = ' + JSON.stringify(t) + ';\n',
     () => { throw new Error('taxonomy: no TAXONOMY block in ' + ENGINE); }));

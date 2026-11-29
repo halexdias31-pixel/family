@@ -39,7 +39,22 @@ function itemViewer_(row) {
     if (S(r.parent_id) === id) fam.push(S(r.child_id));
     if (S(r.child_id) === id) fam.push(S(r.parent_id));
   });
-  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: fam };
+  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: fam, students: null };
+}
+/* A TUTOR'S OWN STUDENTS (owner, 29 Nov): `tutor` means a tutor OF THIS subject — the learners (and their parents) of jobs */
+/* they teach (bookedCircles_, as factsFor_), derived once per request on first need; never any tutor. */
+function itemStudents_(v) {
+  if (v.students) return v.students;
+  const mine = {};
+  if (v.staff) {
+    try {
+      bookedCircles_().forEach(c => {
+        if (!c.teach.some(t => S(t.person_id) === v.id)) return;
+        c.learn.concat(c.kin || []).forEach(p => { if (p && S(p.person_id)) mine[S(p.person_id)] = 1; });
+      });
+    } catch (err) { /* no circles is the safe answer: no students */ }
+  }
+  return (v.students = mine);
 }
 /* THE ROLE permissions.json names (anyone, member, child, admin). */
 function itemRole_(v) { return !v.row ? 'anyone' : v.admin ? 'admin' : v.child ? 'child' : 'member'; }
@@ -60,8 +75,11 @@ function itemMaySee_(spec, data, v) {
   if (words.indexOf('anyone') !== -1) return true;
   if (!v.row) return false;
   if (words.indexOf('signedin') !== -1) return true;
-  if (words.indexOf('staff') !== -1 && v.staff) return true;
   const owners = itemOwners_(spec, data);
+  if (words.indexOf('staff') !== -1 && v.staff) {
+    const mine = itemStudents_(v);
+    if (owners.concat(['person_id', 'learner_id', 'payer_id'].map(c => S(data[c])).filter(Boolean)).some(o => mine[o])) return true;
+  }
   if (words.indexOf('self') !== -1 && owners.indexOf(v.id) !== -1) return true;
   if (words.indexOf('family') !== -1 && owners.some(o => v.family.indexOf(o) !== -1)) return true;
   return false;

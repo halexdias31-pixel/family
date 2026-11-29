@@ -677,7 +677,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
   display: flex; align-items: baseline; gap: var(--s0); margin: 0 0 var(--s2);
   font-size: var(--fs-body); color: var(--ink); overflow-wrap: anywhere; min-width: 0;
 }
-.handle-now > b, .handle-now > .handle-at { color: var(--gold); font-weight: 600; }
+.handle-now > b, .handle-now > .handle-at { color: var(--gold); font-weight: var(--fw-title); }
 .handle-said { margin: var(--s2) 0 0; }
 
 /* ---------- THE SIGN-IN SLIP: A HANDLE AND A PIN, HANDED TO SOMEBODY ON PAPER § */
@@ -1224,7 +1224,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 /* THE LAST LINE OF THE FUNNEL — "Nothing left to narrow", "That is the paper" — was an inline
    `style="margin:.6rem 0 0"` in `--faint`. Its own class now: dim, with the instruction in ink. */
 .find-end { margin: var(--s1) 0 0; font-size: var(--fs-small); line-height: var(--lh-loose); color: var(--ink); }
-.find-end b { color: var(--ink); font-weight: 600; }
+.find-end b { color: var(--ink); font-weight: var(--fw-title); }
 .chip {
   display: flex; align-items: center; gap: var(--s1);
   /* ---------- 44px, AND THIS IS THE FOURTH CONVICTION OF THE SAME RULE § */
@@ -2103,7 +2103,7 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
 .ce-sec + .ce-sec, .kid-sec + .kid-sec, .kid-sec + :is(.kc-embed, .kc-set) > .kid-sec:first-child { margin-top: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--line-soft); }
 .ce-sec > .prof-cap:first-child { margin-top: 0; }
 /* ITS TWO FORMS ARE HEADED, NOT CAPTIONED (the review of docs/history/339). § */
-.kid-sec > .kid-h { margin: 0 0 var(--s2); font-size: var(--fs-body); font-weight: 600; letter-spacing: -.005em; color: var(--ink); }
+.kid-sec > .kid-h { margin: 0 0 var(--s2); font-size: var(--fs-body); font-weight: var(--fw-title); letter-spacing: -.005em; color: var(--ink); }
 
 /* SOMEBODY ELSE'S PICTURE, ON AN ADMIN'S EDIT: the card's own circle, and why it is not offered. */
 .ce-pic { display: flex; gap: var(--s3); align-items: center; }
@@ -2180,7 +2180,7 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
 /* THE @FAMILY SHARE BAR (8 Nov): the tutor's money green, @family's gold — colour by meaning. */
 .share-bar { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--s1); margin: var(--s2) 0; font: 400 var(--fs-small)/1.2 var(--mono); }
 .share-bar .shb-blk { flex-basis: 0; min-width: var(--u9); display: flex; flex-direction: column; justify-content: center; padding: var(--s1) var(--s2); border-radius: var(--r-ui); color: var(--bg); }
-.share-bar .shb-blk b { font-weight: 600; font-size: var(--fs-small); }
+.share-bar .shb-blk b { font-weight: var(--fw-title); font-size: var(--fs-small); }
 .share-bar .shb-say { font-size: var(--fs-small); }
 .share-bar .shb-first { background: var(--green); }
 .share-bar .shb-seat { background: color-mix(in srgb, var(--green) 70%, var(--bg)); }
@@ -2682,7 +2682,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* ---------- `min-width: 0`, AND WITHOUT IT FOUR CARDS RAN PAST THE COLUMN § */
 .fc-head h3 { margin: 0; min-width: 0; overflow-wrap: break-word; }
 /* ONE TITLE SIZE FOR A CARD THAT OWNS A PAGE, and a part page's title is one too — "Steps" under its kicker is the page's name exactly as § */
-.fc .fc-head h3, .fc.prac-part > h3 { font-size: var(--fs-title); font-weight: 600; line-height: var(--lh-close);
+.fc .fc-head h3, .fc.prac-part > h3 { font-size: var(--fs-title); font-weight: var(--fw-title); line-height: var(--lh-close);
                                       letter-spacing: -.01em; }
 /* THE LINE UNDER THE TITLE SITS UNDER IT. § */
 .fc .fc-head + .note { margin: var(--fc-in) 0 0; }
@@ -2720,14 +2720,14 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .prac-part > h3 { margin: 0 0 var(--fc-line); }
 /* `.prac-safety b` AND `.prac-maths b` WERE IN THIS SELECTOR and went with their two rules above.
    `.fc-say` is the card's own "You end up with", which is untouched. */
-.fc-say b { color: var(--gold); font-weight: 600; }
+.fc-say b { color: var(--gold); font-weight: var(--fw-title); }
 
 /* A CONTENT CARD'S TAG ROW, UNDER ITS TITLE (347, part 2). § */
 .ct > .qtags { margin: var(--s2) 0 var(--s2); }
 
 /* ---------- THE @family. TEXTBOOK — WHAT A BOOK HAS THAT A PROJECT DOES NOT (each chapter is a content card now) § */
 
-.tb-words b { color: var(--ink); font-weight: 600; }
+.tb-words b { color: var(--ink); font-weight: var(--fw-title); }
 /* A FORMULA'S NAME ABOVE IT, THE FORMULA IN THE CARD'S OWN INK AND A SIZE UP — it is the thing on the page somebody came for, and a stacked fraction at .8rem is § */
 /* NO BULLET ON A FORMULA. Its name is the label, so a dot in front is a third marker for one line,
    and the indent it costs is width a stacked fraction under a root needs on a 320px phone. */
@@ -2757,7 +2757,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .gd > :first-child { margin-top: 0; }
 
 /* ---------- THE QUESTION, AND THE LINE THAT SAYS WHY IT IS BEING ASKED § */
-.gd-ask { display: block; font-size: var(--fs-small); line-height: var(--lh-body); font-weight: 600; color: var(--ink); }
+.gd-ask { display: block; font-size: var(--fs-small); line-height: var(--lh-body); font-weight: var(--fw-title); color: var(--ink); }
 .gd-hint { display: block; margin: var(--s0) 0 var(--s1); font-size: var(--fs-small); line-height: var(--lh-body);
            color: var(--ink); }
 
@@ -3202,7 +3202,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 
 /* THE TITLE IS THE THING BEING CHOSEN, so it carries the weight — and it sits tight under the
    breadcrumb, because the two are one block and the space belongs below them, not between. */
-.card .crumb + h3 { margin-top: 0; font-size: var(--fs-body); font-weight: 600; }
+.card .crumb + h3 { margin-top: 0; font-size: var(--fs-body); font-weight: var(--fw-title); }
 
 /* THE TITLE IS WHAT IS BEING CHOSEN, so it is the one large line -- ink, not gold, because gold is
    the header's word on every card in this family. It wraps on its middots, which is where it reads. */
@@ -3614,7 +3614,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
                     min-height: 0; overflow: hidden; color: var(--ink); }
 .calc .mc-stat { flex: none; display: flex; gap: var(--s2); height: var(--s3); font: 700 var(--um3)/1 var(--font); letter-spacing: var(--ls-4); color: var(--hue-1); }
 .calc .mc-in { flex: none; height: var(--s6); line-height: var(--s6); font-size: var(--fs-body); color: var(--dim); overflow: auto hidden; scrollbar-width: none; }
-.calc .mc-out { flex: none; height: var(--u6); line-height: var(--u6); font-size: var(--s5); font-weight: 600; overflow: auto hidden; scrollbar-width: none; }
+.calc .mc-out { flex: none; height: var(--u6); line-height: var(--u6); font-size: var(--s5); font-weight: var(--fw-title); overflow: auto hidden; scrollbar-width: none; }
 .calc .mc-in::-webkit-scrollbar, .calc .mc-out::-webkit-scrollbar { display: none; }
 .calc .mc-out .mc-note { white-space: nowrap; font-size: var(--fs-small); color: var(--dim); }
 .calc .mc-menu { font: 600 var(--fs-body) var(--font); white-space: nowrap; }
@@ -4022,7 +4022,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .kc-r9 { grid-row: 9; }
 .kc-r10 { grid-row: 10; }
 .kc-tree { margin: 0; padding-left: var(--s3); }
-.kc-tree-k { font-weight: 600; margin-right: var(--s1); }
+.kc-tree-k { font-weight: var(--fw-title); margin-right: var(--s1); }
 .kc-badge { margin-left: var(--s1); font: 600 var(--fs-small)/1 var(--mono); color: var(--gold); }
 .kc-sec { margin: 0 0 var(--s2); }
 .insh-key { margin: var(--s2) 0 0; font-size: var(--fs-small); color: var(--paper-dim); }
@@ -4233,7 +4233,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .card.kc > .kc-pic :is(img, video, canvas, svg, figure) { height: 100%; width: 100%; margin: 0; object-fit: cover; }
 .card.kc-tutor > .kc-head h3 { margin: 0; }
 /* A HEADING ITS OWN MAKER DREW AMONG THE LINES is a bold line (`kcTidy_`); a long tag moved down is a small credit line. */
-.card.kc > .kc-lines .kc-h { margin: var(--s2) 0 var(--s1); font-weight: 600; }
+.card.kc > .kc-lines .kc-h { margin: var(--s2) 0 var(--s1); font-weight: var(--fw-title); }
 .card.kc > .kc-lines .kc-credit { margin: var(--s2) 0 0; font-size: var(--fs-small); }
 .card.kc .kc-who { margin: var(--s1) 0 0; }
 /* EXTREMES STAY ONE SCREEN (8 Nov): name and rate on one line (a long name cut), a long handle, words and a long pill one line each, cut with an ellipsis. */
@@ -4303,7 +4303,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 }
 /* ONE CARD ANATOMY, CENTRED, STATIC (owner, 10 Nov): picture, tags, lines and content, four buttons, on one axis; drawn once, whole. */
 .card.kc { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.card.kc > * { width: 100%; max-width: 70ch; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+.card.kc > * { width: 100%; max-width: var(--measure); margin-left: auto; margin-right: auto; box-sizing: border-box; }
 .card.kc > .kc-head { display: none; }
 .card.kc > .kc-pic { flex: none; width: var(--pic-h); border-radius: var(--r-circle); }
 .card.kc > .kc-pic > * { max-width: none; width: 100%; height: 100%; border-radius: var(--r-circle); }

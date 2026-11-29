@@ -33,6 +33,7 @@ const ORDER = [
   'finder-tags',  // walks it again, TAG_OF included -> js/finder-tags.js
   'cards-gen',    // again (26 Nov): facet-hues/finder-tags just rewrote TAG_OF, which backend/cards-gen.gs copies; one-twin failed on the stale copy
   'rules',        // rules.json -> docs/rules.md
+  'derive',       // the arbitrariness finder (owner, 29 Nov; mechanical, no AI): data/settings/*.json, style.css, js/, backend/ -> docs/derive-queue.md (duplicated facts, hand orders, hand groupings, typed arithmetic, each typed value classed by data/settings/principles.json); the unexplained count in data/settings/derive.json may only fall; `node tools/derive.js --fix 1` applies the safe fixes
   'policies-gen', // rules.json each rule's `policy` sentences -> docs/policies/*.md (owner, 29 Nov: the policy pages are generated from the rules they state, never hand copies)
   'validate-questions', // the questions marked by the site's own marker -> data/question-status.json (ok / tutor / broken), marking again only questions whose row or marker code changed
   'validate-cache', // the questions' cache check (rule 1.75, queue step 2): on made-up questions a cached verdict equals a fresh one, a changed key or the marker's code marks again; fails the build
@@ -141,7 +142,7 @@ const ORDER = [
 ];
 /* THE FAST SET (owner, 28 Nov: "switch to that now"): a change ships once its own checks pass with these — every step that writes what is served
    (generators, bundles, the stamp) and the few that prove the whole site still starts. `--fast a,b` runs FAST plus the named checks, in ORDER. */
-const FAST = ['kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'rules', 'policies-gen', 'backend-loads', 'bundle',
+const FAST = ['kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'rules', 'derive', 'policies-gen', 'backend-loads', 'bundle',
   'one-action-roles', 'build-stamp'];
 const fastAt = process.argv.indexOf('--fast');
 const PICK = fastAt < 0 ? null : new Set(FAST.concat(String(process.argv[fastAt + 1] || '').split(',').filter(Boolean)));
