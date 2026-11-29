@@ -10,11 +10,11 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 ## Reading cheaply
 - Grep first, then Read a line range. Never Read a big file whole (`style.css`, `check/states.js`, `data/*.json` — use a `node -e` one-liner).
 - Cut files are read as one: Find by `tools/find-src.js`; `me-*`, `shell-*`, `book-*` by `tools/piece-src.js`.
-- A comment ending `§` was shortened; its story is in `docs/notes/<path>.md`. A pathless Grep skips `docs/`, `data/`, `attic/`.
+- A comment ending `§` was shortened (its old story is gone). A pathless Grep skips `docs/`, `data/`, `attic/`.
 
 ## Commands
 - No checks as we go (rule 1.75, owner 29 Nov): design from first principles; the owner finding an issue is the test, fixed at the source. Ship after `node tools/build.js --fast` (generators, bundles, stamp). Only the children's-data and PIN checks are kept, run when those parts change. No full build.
 
 ## Reference, not rules
-- `docs/map-detail.md` (screens, data, deploying, CI; grep it) and `docs/history/` (`grep -ril <keyword> docs/history`).
+- `docs/map-detail.md` (screens, data, deploying, CI; grep it); the past is in git log.
 - `docs/owner-queue.md` is the to-do list.
