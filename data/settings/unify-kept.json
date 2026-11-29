@@ -1,0 +1,17 @@
+{
+  "about": "Values the unify ratchet keeps on purpose (owner 28-29 Nov: merge what carries no meaning). Keyed by kind.property, then the value as docs/unify-queue.md prints it; one line of meaning each. Read by tools/one-shape-ratchet.js into the queue's 'kept because' column. '*tag' covers every subject tag colour.",
+  "kept": {
+    "card.radius": { "999px": "a field you type into (input/select), not a card" },
+    "card.padding": { "11.115px 11.115px 11.115px 11.115px": "a field you type into: room round the typed words" },
+    "card.border": { "1px solid rgb(244, 241, 232)": "a field you type into: its paper edge" },
+    "card.background": { "rgb(244, 241, 232)": "a field you type into: paper, where you write" },
+    "card.margin": { "0px 0px 0px 0px": "a field sits in its form row; only cards stack with the card gap" },
+    "button.radius": { "14.3569px": "a tag's corner: a pill on one line, a rounded box when it wraps, never an oval (owner 18 Nov)" },
+    "button.padding": { "3.3345px 12.0413px 3.3345px 12.0413px": "a word button (tag, counted row) needs room either side; a tile is a sized circle with none" },
+    "button.border": { "1px solid rgb(35, 35, 35)": "the ring round a tap target (tile, chip); bare only where a plate already draws it", "1px solid rgb(255, 123, 114)": "a subject tag's colour", "1px dashed rgb(255, 123, 114)": "an answer turned off (dashed = off)", "*tag": "a subject tag's colour" },
+    "button.background": { "color(srgb 1 1 1 / 0.08)": "a tag/chip plate, so it reads as a label not a tap ring", "*tag": "a subject tag's wash" },
+    "button.font-size": { "11.115px": "a tile's word must fit inside its fixed circle" },
+    "button.color": { "rgb(154, 154, 154)": "an answer turned off (dim = off)", "*tag": "a subject tag's colour" },
+    "text.color": { "rgb(154, 154, 154)": "quieter words: off answers and folded detail", "rgb(0, 0, 0)": "words on the gold banner (contrast)", "rgb(255, 123, 114)": "a subject tag's colour" }
+  }
+}
