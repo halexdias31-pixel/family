@@ -14269,7 +14269,10 @@ const dkPounds_ = p => '£' + (Math.round(Number(p) || 0) / 100).toFixed(2);
 function dkLessonLine_(ls, now) {
 const next = (Array.isArray(ls.dates) ? ls.dates : []).find(d => d >= String(now || '').replace(' ', 'T')) || '';
 const who = [ls.learner && ls.as !== 'child' ? 'for ' + ls.learner : '', ls.tutor ? 'with ' + ls.tutor : ''].filter(Boolean).join(' ');
-const facts = [next ? next.replace('T', ' ') : '', String(ls.rrule || '') ? 'weekly' : '', ls.meet ? 'online' : (ls.venue || ''), ls.room || '', who].filter(Boolean).join(' · ');
+const pl = ls.place || null, lead = pl && pl.lead > 0 && next ? dkLeave_(next, pl.lead) : '';
+const where = ls.meet ? 'online' : (pl ? [pl.name, pl.address, pl.postcode].filter(Boolean).join(', ') : (ls.venue || ''));
+const theirs = ls.through && !/^@family\.?$/i.test(String(ls.through).trim()) ? 'through ' + ls.through : '';
+const facts = [next ? next.replace('T', ' ') : '', String(ls.rrule || '') ? 'weekly' : '', where, ls.room || '', who, lead ? 'leave by ' + lead : '', theirs].filter(Boolean).join(' · ');
 const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson · ' + dkPounds_(ls.totalPence) + ' in all' + (ls.term ? ' · ' + ls.term : '') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
 const tiles = [ls.meet ? { icon: 'join', label: 'Join', href: ls.meet, leave: true, cls: 'dk-join is-submit' } : null,
 ls.paid && typeof ls.paid === 'object' && ls.term ? { icon: 'tick', label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
@@ -14278,15 +14281,25 @@ return cardFold_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String
 [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
 tiles.length ? { type: 'tiles', tiles } : null], 'dk-lessons');
 }
+function dkLeave_(at, lead) {
+const m = /T(\d\d):(\d\d)/.exec(String(at || '')); if (!m) return '';
+const t = ((+m[1] * 60 + +m[2] - Math.round(Number(lead) || 0)) % 1440 + 1440) % 1440;
+return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}
+function dkMoneyLines_() {
+return [].concat(...(DK.lessons || []).map(ls => (Array.isArray(ls.money) ? ls.money : []))).map(m => ({ type: 'tiles', look: 'dk-money', tiles: [{ icon: 'tick',
+label: m.title + (m.done ? ' · paid' : ''), act: 'dk-lpaid', cls: 'dk-lpaid dk-money' + (m.done ? ' is-submit' : ''), data: { id: m.lessonId, term: m.term, paid: m.done ? '' : '1' } }] }));
+}
 function dkLessonBlocks_(now) {
-const L = DK.lessons || [];
-return L.length ? [cardFold_('dk:lessons', { type: 'text', text: 'Lessons (' + L.length + ')' }, L.map(ls => dkLessonLine_(ls, now)), 'dk-lessons-all')] : [];
+const L = DK.lessons || [], M = dkMoneyLines_();
+return (L.length ? [cardFold_('dk:lessons', { type: 'text', text: 'Lessons (' + L.length + ')' }, L.map(ls => dkLessonLine_(ls, now)), 'dk-lessons-all')] : [])
+.concat(M.length ? [cardFold_('dk:money', { type: 'text', text: 'Money (' + M.length + ')' }, M, 'dk-money-all')] : []);
 }
 on('dk-lpaid', el => { el.disabled = true;
 Promise.resolve(api({ action: 'lessonPaid', personId: (USER && USER.personId) || '', lessonId: el.getAttribute('data-id'), term: el.getAttribute('data-term'), paid: el.getAttribute('data-paid') }))
 .then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } DK.lessons = null; dkLessonsFetch_(); })
 .catch(err => { el.disabled = false; toast(why_(err)); }); });
-const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place'], ['meet', 'Google Meet link (online)'], ['end', 'Last lesson (yyyy-mm-dd; every week until then)']];
+const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place (one of your places, or Online)'], ['through', 'Booked through (@family, or the company)'], ['meet', 'Google Meet link (online)'], ['end', 'Last lesson (yyyy-mm-dd; every week until then)']];
 function dkMakeLessonForm_(i) {
 return [{ type: 'group', look: 'dk-form', blocks: DK_MK_FIELDS.map(([k, cap]) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', attrs: { 'data-dkml': k, maxlength: 200, 'aria-label': cap } }] })) },
 { type: 'tiles', tiles: [{ icon: 'save', label: 'Make it a lesson', act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-mk', data: { at: i } }] }];
