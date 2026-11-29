@@ -647,6 +647,95 @@ function docketInboxRun_() {
   return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced; ' + done.length + ' inbox row(s) cleared'
     + (refused.length ? '; ' + refused.length + ' refused and left in the tab: ' + refused.join(' / ') : '');
 }
+/* THE REGULAR CLIENTS AS LESSONS (owner, 29 Nov: his five regulars were only `session` rows in the items tab, so not on his Docket). Each
+   session row becomes an official lesson through the site's own path (lessonShape_ then lessonKeep_, post-booking.gs; lessonTell_ is never
+   called, and neither reaches notify, deliver_ or mail, so nobody is told): learner its person_id (and its `learners` names matched among the
+   payer's children), payer the learner's parent (family_link) else the learner, tutor the owner, the first lesson the first `days` on/after
+   SESS_LESSONS_FROM at `start`, weekly on `days`, minutes end - start, end date `last_date` else open-ended, `through` as the row's, a private
+   place built from place/address/room (Online carries the Meet link found in `notes`), `paid` the booking's paid tick. The backup tab first
+   (every session row, once), read back. A row already moved (a lesson `fromSession` it) is skipped, so a re-run is a no-op; a row the shape
+   refuses is named and the job throws (retried) once the rest are kept. The session rows stay. */
+const SESS_LESSONS_BACKUP = 'backup_sessions_lessons_29nov', SESS_LESSONS_FROM = '2026-11-30';
+const SESS_DAY_ = { mo: 'MO', tu: 'TU', we: 'WE', th: 'TH', fr: 'FR', sa: 'SA', su: 'SU' };
+function sessHm_(v) {
+  if (v instanceof Date) return ('0' + v.getHours()).slice(-2) + ':' + ('0' + v.getMinutes()).slice(-2);
+  const m = /(\d{1,2})[:.](\d{2})/.exec(S(v)) || /^(\d{1,2})$/.exec(S(v).trim());
+  return m ? ('0' + m[1]).slice(-2) + ':' + (m[2] || '00') : '';
+}
+function sessionsToLessons29NovRun_() {
+  clearCache();
+  const img = storeImg_(TAB.items, ['session']);
+  if (!img.sheet) throw new Error('no items tab');
+  const H = img.headers, rows = img.rows.filter(r => S(r.kind) === 'session').sort((a, b) => a._row - b._row);
+  if (!rows.length) return 'nothing to do';
+  const owner = read(TAB.people).rows.find(r => isOwner_(r));
+  if (!owner) throw new Error('no owner found');
+  const me = findPerson('', S(owner.person_id)), moved = {};
+  read(TAB.people).rows.forEach(r => lessonsOfRow_(r).forEach(ls => { if (S(ls.fromSession)) moved[S(ls.fromSession)] = true; }));
+  const data = r => { let d = {}; try { d = JSON.parse(S(r.data_1) || '{}'); } catch (e) { d = {}; } const o = {}; Object.keys(d).forEach(k => { o[k] = storeCell_(d[k]); }); return o; };
+  const todo = rows.map(r => { const d = data(r); return { r, d, sid: S(d.session_id) || S(r.id) || String(r._row) }; }).filter(x => !moved[x.sid]);
+  if (!todo.length) return 'nothing to do';
+  /* THE BACKUP, FIRST: every session row to move, each column as it is; one already held is not added again. */
+  const cells = r => H.map(h => (r[h] === undefined || r[h] === null ? '' : r[h])), k = v => JSON.stringify(v.map(c => (c instanceof Date ? c.getTime() : String(c))));
+  const ss = img.sheet.getParent(), bk = ss.getSheetByName(SESS_LESSONS_BACKUP) || ss.insertSheet(SESS_LESSONS_BACKUP);
+  const held = () => { const n = bk.getLastRow(); return n > 1 ? bk.getRange(2, 1, n - 1, H.length).getValues().map(k) : []; };
+  if (!bk.getLastRow()) bk.getRange(1, 1, 1, H.length).setValues([H]);
+  const have = held(), add = todo.map(x => cells(x.r)).filter(v => have.indexOf(k(v)) === -1);
+  if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, H.length).setValues(add);
+  const now = held();
+  if (!todo.every(x => now.indexOf(k(cells(x.r))) !== -1)) throw new Error('the backup does not hold every session row - nothing changed');
+  let n = 0; const left = [];
+  todo.forEach(({ d, sid }) => {
+    const no = why => { left.push(sid + ': ' + why); };
+    const learner = findPerson('', S(d.person_id));
+    if (!learner) return no('no person ' + S(d.person_id));
+    const payer = acceptedParents(S(learner.person_id))[0] || learner;
+    const kids = acceptedChildren(S(payer.person_id)), names = S(d.learners).split(/[,&\n]|\band\b/).map(x => key(x)).filter(Boolean);
+    const more = names.map(nm => kids.find(c => key(personDisplayName(c)) === nm || key(c.first_name) === nm || key(S(c.first_name) + ' ' + S(c.last_name)) === nm))
+      .filter(c => c && S(c.person_id) !== S(learner.person_id)).map(c => S(c.person_id));
+    const by = S(d.days).toLowerCase().match(/mo|tu|we|th|fr|sa|su/g) || [], days = by.map(x => SESS_DAY_[x]).filter((x, i, a) => a.indexOf(x) === i);
+    const a = sessHm_(d.start), b = sessHm_(d.end);
+    if (!days.length || !a || !b) return no('its days or times could not be read');
+    const minutes = (+b.slice(0, 2) * 60 + +b.slice(3)) - (+a.slice(0, 2) * 60 + +a.slice(3));
+    const order = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], base = Date.parse(SESS_LESSONS_FROM + 'T00:00Z');
+    let first = '';
+    for (let i = 0; i < 7 && !first; i++) { const day = new Date(base + i * 864e5); if (days.indexOf(order[day.getUTCDay()]) >= 0) first = day.toISOString().slice(0, 10); }
+    const end = d.last_date ? lsDay_(d.last_date) : '';
+    /* ITS PLACE, a private record in the owner's lessons cell (as postPlaceSave_ keeps one); an Online one named with its learner, each its own Meet link. */
+    const online = /online/i.test(S(d.place)), meet = online ? lessonMeet_((/https:\/\/meet\.google\.com\/[a-z]{3,4}-[a-z]{4}-[a-z]{3,4}/.exec(S(d.notes)) || [''])[0]) : '';
+    let placeId = '';
+    if (S(d.place) || S(d.address)) {
+      const name = (online ? 'Online (' + personDisplayName(learner) + ')' : (S(d.place).trim() || S(d.address).trim())).slice(0, 80);
+      const why = withWriteLock_(() => {
+        clearCache();
+        const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === S(me.person_id));
+        let c = null; try { c = JSON.parse(S(row && row.lessons)); } catch (e) { c = null; }
+        const list = c && Array.isArray(c.places) ? c.places : [], was = placeFindPure_(list, '', name);
+        const pc = (/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i.exec(S(d.address)) || [''])[0];
+        const p = { id: was ? S(was.id) : 'PL-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), name,
+          address: online ? '' : S(d.address).slice(0, 160), postcode: pc.toUpperCase().slice(0, 10), meet };
+        placeId = p.id;
+        return lessonSave_(t, row, lessonsOfRow_(row), list.filter(x => x !== was).concat([p]));
+      }, { wait: 10000, busy: () => 'busy' });
+      if (why) return no('its place: ' + why);
+    }
+    const it = { id: 'L-S-' + sid, fromSession: sid, start: first + 'T' + a, rrule: 'FREQ=WEEKLY;BYDAY=' + days.join(','), rdate: [] };
+    const body = { learnerId: S(learner.person_id), learnerIds: more, payerId: S(payer.person_id), tutorId: S(me.person_id), minutes, end,
+      through: S(d.through), placeId, room: S(d.room), subject: S(d.subject), level: S(d.level) };
+    clearCache();
+    const got = lessonShape_(me, body, it);
+    if (got.error) return no(got.error);
+    /* THE BOOKING'S PAID TICK (the invoice's, lessonMoneyPure_). */
+    if (TRUE_(d.paid)) got.ls.paid = { invoice: lsDay_(new Date()) };
+    const saved = lessonKeep_(got);
+    if (!saved || !saved.id) { let e = 'not saved'; try { e = JSON.parse(saved.getContent()).error || e; } catch (x) { e = 'not saved'; } return no(e); }
+    n++;
+  });
+  clearCache();
+  const said = n + ' lesson(s) from the session rows (the rows kept, and copied to ' + SESS_LESSONS_BACKUP + ')';
+  if (left.length) throw new Error(said + '; not made: ' + left.join(' / '));
+  return said;
+}
 /* ---------- THE ONE-OFF JOBS, RUN ONCE, BY THEMSELVES § */
 const MIGRATIONS = [
   /* EVERY PIN FOUR DIGITS (owner, 10 Nov): a longer one keeps its first four; signing in with the old one still works (authCheckPin_). */
@@ -835,6 +924,11 @@ const MIGRATIONS = [
     retry: true,
     what: "every live booking as a lesson on its learners' one list (dates from today, tutor, payer, learners, venue, price; paid ones ticked paid for their term; backup tab first)",
     run: () => bookingsToLessons27NovRun_() },
+  /* THE REGULAR CLIENTS (owner, 29 Nov): every `session` row an official lesson by the site's own path, nobody told (backup tab first; a re-run a no-op). */
+  { id: 'lessons-from-sessions-29nov',
+    retry: true,
+    what: "every session row (the owner's regular clients) as an official lesson: its learner, the parent paying, the owner teaching, weekly on its days from 30 Nov, its own place, through and paid tick; no notifications; the rows stay (backup tab first)",
+    run: () => sessionsToLessons29NovRun_() },
 ];
 
 /* ---------- MOVING ROWS OUT OF THE ITEMS TAB, NEVER LOSING ONE (queue step 7, 22 Nov) ----------
