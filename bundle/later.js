@@ -2255,7 +2255,7 @@ why = tidy(why);
 why = why.replace(/^((?:\s*<[a-z][^>]*>)*\s*)([a-z])(?=[a-z])/, (w, tags, c) => tags + c.toUpperCase());
 return { head: head, why: seen(why) ? why : '' };
 }
-function answerSay_(answer, choices, right, order) {
+function keySay_(answer, choices, right, order) {
 const opts = choices || [], ks = (right || []).filter(k => k > 0 && k <= opts.length);
 if (ks.length && !order) {
 const words = ks.map(k => opts[k - 1]).join(', ');
@@ -4388,7 +4388,7 @@ if (acc) return ansPlain_(acc);
 return String(x.answer || '').trim() ? ansPlain_(answerParts_(x.answer).head) : '';
 }
 function ansKeyNote_(x, inBox, table) {
-const said = table || typeof answerSay_ !== 'function' ? '' : answerSay_(x.answer, x.choices, x.choiceRight, orderIs_(x));
+const said = table || typeof keySay_ !== 'function' ? '' : keySay_(x.answer, x.choices, x.choiceRight, orderIs_(x));
 const why = String(x.answer || '').trim() ? answerParts_(x.answer).why : '';
 const bits = [said, why].filter(b => b && ansPlain_(b) && ansPlain_(b) !== inBox);
 return bits.length ? fcG_('p', 'qp-fb qans-note', null, typeset_(bits.join(' \u2014 '))) : '';
@@ -10337,7 +10337,8 @@ const stuffSeen_ = () => { const k = JSON.stringify([STUFF.filters, USER ? USER.
 function paintStuffSoon_() {
 const F = FINDER;
 let now = true;
-try { now = !!(finderTagsAt_() || finderTagsLook_() || stuffSeen_()); } catch (e) { now = true; }
+const door = STUFF.filters.length === 1 && STUFF.filters[0].field === 'kindLabel' && FRONT_WARM.at.indexOf(STUFF.filters[0].value) !== -1;
+try { now = !!(door || finderTagsAt_() || finderTagsLook_() || stuffSeen_()); } catch (e) { now = true; }
 if (now || typeof requestAnimationFrame !== 'function') return paintStuff();
 findMenuFill_(F, [{ type: 'wait', on: true }]);
 const want = JSON.stringify(STUFF.filters), at = PAGE[F.id] || 0;

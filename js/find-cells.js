@@ -320,7 +320,7 @@ function ansKeyVal_(x) {
 }
 /* THE NOTE UNDER IT: what the answer says beyond the box (a pick's words, the scheme's head and why), never the box again. */
 function ansKeyNote_(x, inBox, table) {
-  const said = table || typeof answerSay_ !== 'function' ? '' : answerSay_(x.answer, x.choices, x.choiceRight, orderIs_(x));
+  const said = table || typeof keySay_ !== 'function' ? '' : keySay_(x.answer, x.choices, x.choiceRight, orderIs_(x));
   const why = String(x.answer || '').trim() ? answerParts_(x.answer).why : '';
   const bits = [said, why].filter(b => b && ansPlain_(b) && ansPlain_(b) !== inBox);
   return bits.length ? fcG_('p', 'qp-fb qans-note', null, typeset_(bits.join(' \u2014 '))) : '';
