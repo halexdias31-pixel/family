@@ -42,9 +42,9 @@ const out = ['# UI derive — the audit', '',
   '## Counts', '', `- ${list.length} functions in ${files.length} files hand-build something.`,
   ...TESTS.map(([a, say]) => `- Axiom ${a}, ${say}: ${totals[a]} functions`), '',
   '## Highest reach (convert first)', '',
-  '- Docket card, `js/map.js:dkCard_`: body hand-ordered (standing, open, later, lessons, folds) and add-tiles placed (axioms 2, 3, 4). The `docket` kind in kinds.json has an empty `card`. Not yet converted.',
+  '- Docket card, `js/map.js:dkCard_`: body hand-ordered (standing, open, later, lessons, folds) and add-tiles placed (axioms 2, 3, 4). Converted 29 Nov: sections from kinds.json `docket.list.order`, Add tiles from actions.json `card` rows (owner).',
   '- Find result cards: already `findCard` -> `cardOfKind_` -> `cardOfItem_` from kinds.json `card` (derived); the `KC_OWN` makers are what remains.',
-  '- Question card: kinds.json `question.card` (derived); its tiles come from a function (`qCardTiles_`), not actions.json (axiom 4).',
+  '- Question card: kinds.json `question.card` (derived); Undo now from actions.json `card` (29 Nov); the check and pen tiles still from `qtTiles_` / qengine.json `buttons` (axiom 4).',
   '- Profile, `js/cards-people.js:meCard`: converted 29 Nov to `findCard({ kind: \'person\' })`.', '',
   '## Every place, by file', '', '| file:function | line | axioms (hits) |', '|---|---|---|'];
 for (const [, rs] of byFile) for (const r of rs) out.push(`| \`js/${r.file}:${r.fn}\` | ${r.line} | ${Object.entries(r.ax).map(([a, n]) => a + ' (' + n + ')').join(', ')} |`);

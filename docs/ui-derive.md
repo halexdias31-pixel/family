@@ -8,18 +8,18 @@ The one renderer (`js/cards-render.js` renderCard, `js/cards-make.js` findCard, 
 
 ## Counts
 
-- 165 functions in 55 files hand-build something.
+- 164 functions in 54 files hand-build something.
 - Axiom 1, hand-written HTML (not the one card): 10 functions
 - Axiom 2, card spec laid out by hand (renderCard({...})): 21 functions
 - Axiom 3, order chosen in the renderer (.sort): 79 functions
-- Axiom 4, action tiles placed by hand ({ icon:, act: }): 58 functions
+- Axiom 4, action tiles placed by hand ({ icon:, act: }): 57 functions
 - Axiom 5, menu/nav outside Find: 0 functions
 
 ## Highest reach (convert first)
 
-- Docket card, `js/map.js:dkCard_`: body hand-ordered (standing, open, later, lessons, folds) and add-tiles placed (axioms 2, 3, 4). The `docket` kind in kinds.json has an empty `card`. Not yet converted.
+- Docket card, `js/map.js:dkCard_`: body hand-ordered (standing, open, later, lessons, folds) and add-tiles placed (axioms 2, 3, 4). Converted 29 Nov: sections from kinds.json `docket.list.order`, Add tiles from actions.json `card` rows (owner).
 - Find result cards: already `findCard` -> `cardOfKind_` -> `cardOfItem_` from kinds.json `card` (derived); the `KC_OWN` makers are what remains.
-- Question card: kinds.json `question.card` (derived); its tiles come from a function (`qCardTiles_`), not actions.json (axiom 4).
+- Question card: kinds.json `question.card` (derived); Undo now from actions.json `card` (29 Nov); the check and pen tiles still from `qtTiles_` / qengine.json `buttons` (axiom 4).
 - Profile, `js/cards-people.js:meCard`: converted 29 Nov to `findCard({ kind: 'person' })`.
 
 ## Every place, by file
@@ -45,9 +45,9 @@ The one renderer (`js/cards-render.js` renderCard, `js/cards-make.js` findCard, 
 | `js/map.js:dkEinkPaint_` | 414 | 1 (1) |
 | `js/map.js:dkPaint_` | 431 | 4 (2) |
 | `js/map.js:dkLine_` | 523 | 4 (3) |
-| `js/map.js:dkLessonLine_` | 561 | 4 (1) |
-| `js/map.js:dkMakeLessonForm_` | 594 | 4 (1) |
-| `js/map.js:dkCard_` | 609 | 2 (2) |
+| `js/map.js:dkLessonLine_` | 574 | 4 (1) |
+| `js/map.js:dkMakeLessonForm_` | 607 | 4 (1) |
+| `js/map.js:dkCard_` | 625 | 2 (1) |
 | `js/me-roles.js:pendingAddr_` | 19 | 4 (1) |
 | `js/me-roles.js:kidListSec_` | 68 | 4 (1) |
 | `js/me-roles.js:voiceCard_` | 182 | 4 (1) |
@@ -109,7 +109,7 @@ The one renderer (`js/cards-render.js` renderCard, `js/cards-make.js` findCard, 
 | `js/find-figures.js:walk` | 122 | 3 (1) |
 | `js/find-figures.js:inside` | 210 | 3 (1) |
 | `js/find-figures.js:tagsKept_` | 240 | 3 (1) |
-| `js/find-figures.js:qaToggleOpts_` | 738 | 4 (2) |
+| `js/find-figures.js:qaToggleOpts_` | 740 | 4 (2) |
 | `js/me-account.js:versionSaid_` | 21 | 3 (1) |
 | `js/me-account.js:applyOpts_` | 55 | 4 (3) |
 | `js/me-account.js:registerSpec_` | 324 | 4 (1) |
@@ -187,7 +187,6 @@ The one renderer (`js/cards-render.js` renderCard, `js/cards-make.js` findCard, 
 | `js/me-people.js:psResults_` | 54 | 4 (1) |
 | `js/me-settings.js:videoPicker_` | 547 | 4 (2) |
 | `js/mechanics.js:mechExtras_` | 87 | 4 (1) |
-| `js/qtools-row.js:qtTiles_` | 75 | 4 (1) |
 | `js/shell-go.js:paint` | 214 | 2 (1) |
 | `js/submit.js:subMigrateMark_` | 322 | 3 (2) |
 | `js/working.js:workSeeOpts_` | 44 | 4 (1) |
