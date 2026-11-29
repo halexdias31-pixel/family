@@ -29,7 +29,8 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     venues: venuesFor_(r, venuesTab),
     focus: S(r.focus).split(/[,\n]/).map(x => x.trim()).filter(Boolean),
     xp: N(r.xp), credits: N(r.credits),
-    avail: availGridOut(r.availability),
+    /* THE GAPS IN THEIR DOCKET (owner, 29 Nov: booking.gs tutorAvail_), and the lesson lengths those free blocks allow. */
+    avail: availGridOut(tutorAvail_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)),
     /* WHAT THEY ARE ALREADY TEACHING, as the same `m16` codes — so the booking grid can show an hour as taken WITHOUT the tutor's own availability having been edited. § */
     busy: busyHours(personDisplayName(r)),
     /* ---------- THE SAME SUBJECT TWICE IS ONE SUBJECT § */
@@ -270,7 +271,29 @@ function factsFor_(viewer) {
     mine = {};
     bookedCircles_().forEach(c => { if (c.teach.some(t => key(t.person_id) === key(viewer.person_id))) c.learn.forEach(s => { mine[key(s.person_id)] = 1; }); });
   }
-  return read(TAB.facts).rows
-    .filter(r => PERSON_FACT_KEYS.indexOf(S(r.what).trim()) >= 0 && S(r.who).trim() && (!mine || mine[key(r.who)]))
-    .map(r => ({ who: S(r.who).trim(), what: S(r.what).trim(), value: S(r.value), as_of: r.as_of instanceof Date ? isoDate_(r.as_of) : S(r.as_of) }));
+  /* A school year and an age are read from date of birth wherever one is known (schoolYearOf_); a typed one is then left unread. */
+  const now = new Date(), born = {}, out = [];
+  read(TAB.people).rows.forEach(r => { const d = sheetDate(r.date_of_birth), w = S(r.person_id).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
+  Object.keys(born).forEach(w => {
+    const y = schoolYearOf_(born[w], now);
+    out.push({ who: w, what: 'age', value: String(ageOf_(born[w], now)), as_of: isoDate_(now) });
+    if (y <= 13) out.push({ who: w, what: 'school_year', value: (y > 0 ? String(y) : 'Reception') + ' (' + iscedOf_(y).name + ')', as_of: isoDate_(now) });
+  });
+  return out.concat(read(TAB.facts).rows
+    .filter(r => PERSON_FACT_KEYS.indexOf(S(r.what).trim()) >= 0 && S(r.who).trim() && (!mine || mine[key(r.who)])
+      && !(born[S(r.who).trim()] && /^(school_year|age)$/.test(S(r.what).trim())))
+    .map(r => ({ who: S(r.who).trim(), what: S(r.what).trim(), value: S(r.value), as_of: r.as_of instanceof Date ? isoDate_(r.as_of) : S(r.as_of) })));
 }
+
+/* SCHOOL YEAR FROM DATE OF BIRTH (settings.json schoolYear): the year group on `now` by the country's cut-off; Reception 0, below it negative. */
+function schoolYearOf_(dob, now, country) {
+  const Y = SHARED_SETTINGS.schoolYear, c = (Y.cutoff[country || Y.country] || '09-01').split('-').map(Number);
+  const acad = d => d.getFullYear() - ((d.getMonth() + 1 < c[0] || (d.getMonth() + 1 === c[0] && d.getDate() < c[1])) ? 1 : 0);
+  return acad(now) - acad(dob) - 5;
+}
+function ageOf_(dob, now) {
+  const a = now.getFullYear() - dob.getFullYear();
+  return (now.getMonth() < dob.getMonth() || (now.getMonth() === dob.getMonth() && now.getDate() < dob.getDate())) ? a - 1 : a;
+}
+/* The ISCED stage a year group is in (settings.json schoolYear.isced). */
+function iscedOf_(year) { return SHARED_SETTINGS.schoolYear.isced.find(x => year <= x.upTo); }

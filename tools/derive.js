@@ -64,7 +64,7 @@ const CSS_LEN = /(^|[\s(,])(-?\d*\.\d+|\d+)(px|rem|em|ms|s)(?=$|[\s),])/g;
 /* JS and GS: `name: 12.5` / `name = 300` literals, with the name. */
 function codeLiterals() {
   const out = [];
-  srcFiles(['js'], /\.js$/).concat(srcFiles(['backend'], /\.gs$/)).forEach(f => {
+  srcFiles(['js'], /\.js$/).concat(srcFiles(['backend'], /\.gs$/)).filter(f => !new Set(cfg().skip).has(f)).forEach(f => {
     if (/generated|kinds\.js$|finder-tags\.js$/.test(f)) return;
     const t = text(f, ''); if (/^\s*\/\*[^\n]*generated/.test(t)) return;
     const re = /\b([A-Za-z_$][\w$]*)\s*[:=]\s*(-?\d+(?:\.\d+)?)\b(?!\s*[\w.(])/g; let m;

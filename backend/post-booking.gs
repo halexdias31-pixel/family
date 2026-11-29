@@ -467,8 +467,10 @@ function lessonShape_(me, body, it) {
   const dates = plan.dates.filter(d => d > now);
   if (!plan.term || !dates.length) return { error: 'No lesson falls between the start date and the end date.' };
   /* THE TUTOR'S YES IN ADVANCE, and nobody booked twice. */
-  if (!lessonInAvailPure_(dates, minutes, availSet(tutor.availability)))
-    return { error: personDisplayName(tutor) + ' is not free then: choose a time inside their availability.', why: 'not-free' };
+  /* WHO CAN TAKE IT (canTakePure_): what they teach, a gap in their Docket (tutorAvail_), and time to get there (tutorLead_). */
+  const cant = canTakePure_(qualsList_(tutor), body.subject || it.subject, body.level || it.level, dates, minutes, availSet(tutorAvail_(tutor)), tutorLead_(tutor, place, dates[0]));
+  if (cant === 'subject') return { error: personDisplayName(tutor) + ' does not teach that subject at that level.', why: 'not-theirs' };
+  if (cant) return { error: personDisplayName(tutor) + ' is not free then (with time to get there): choose a time in a gap in their Docket.', why: 'not-free' };
   const price = ours ? lessonPrice_(Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), meet }), tutor, dates, minutes) : {};
   if (!price) return { error: 'That lesson could not be priced.' };
   const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);
@@ -585,6 +587,10 @@ function postLessons_(body, action, began) {
     const tutor = findPerson('', S(x.ls.tutorId)), named = id => { const p = findPerson('', S(id)); return p ? fmtName_(p) : ''; };
     o.learner = (Array.isArray(x.ls.learners) && x.ls.learners.length > 1 ? x.ls.learners.map(named).filter(Boolean).join(', ') : '') || fmtName_(x.row);
     o.tutor = fmtName_(tutor || ''); o.as = as;
+    /* WHO EACH LEARNER CAN BE SWAPPED FOR ON ONE DATE (owner, 29 Nov): their siblings from shared parents (siblingsOf), to the payer and the owner only. */
+    if (as === 'payer' || as === 'admin') { o.swaps = {};
+      lessonWhoPure_(x.ls, '').forEach(id => { o.swaps[id] = siblingsOf(id).filter(c => as === 'admin' || acceptedChildren(S(me.person_id)).some(k => S(k.person_id) === S(c.person_id)))
+        .map(c => ({ id: S(c.person_id), name: fmtName_(c) })); }); }
     /* ITS PLACE to everyone it is shared with (the address is how they get there), never to anyone else. */
     const pl = placeFindPure_(places, S(x.ls.placeId), '');
     if (pl) { const pre = 'L:' + S(x.ls.id) + '@', mine = {}, n = nextOf(x.ls);
@@ -594,7 +600,7 @@ function postLessons_(body, action, began) {
     if (as === 'admin') {
       const prior = allLessons_().map(y => y.ls).filter(y => S(y.id) !== S(x.ls.id) && lessonOursPure_(y) && S(y.payerId) === S(x.ls.payerId) && S(y.tutorId) === S(x.ls.tutorId) && S(y.end) && S(y.end) < S((x.ls.dates || [])[0] || x.ls.start).slice(0, 10))
         .sort((a, b) => (S(a.end) < S(b.end) ? 1 : -1))[0] || null;
-      o.money = lessonMoneyPure_(x.ls, now, { family: named(x.ls.payerId), tutor: o.tutor }, prior);
+      o.money = lessonMoneyPure_(x.ls, now, { family: named(x.ls.payerId), address: placeWherePure_(findPerson('', S(x.ls.payerId))), tutor: o.tutor }, prior);
     }
     /* AN OPEN-ENDED LESSON (no end date) keeps going: its dates drawn afresh a year ahead of today. */
     if (!S(x.ls.end) && S(x.ls.rrule)) o.dates = lessonOccurPure_(x.ls, lessonHorizonPure_(now)).filter(d => d >= S(x.ls.from || '').slice(0, 10));
@@ -664,9 +670,10 @@ function postLessonSwap_(body, action, began) {
     if (as !== 'payer' && as !== 'admin') return jsonOut({ error: 'Only the family who pays, or the owner, can swap who comes.', why: 'not-yours' });
     if (lessonOccurPure_(ls, S(ls.end)).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' });
     if (lessonWhoPure_(ls, at).indexOf(out_) < 0) return jsonOut({ error: 'They are not coming to that lesson.' });
+    /* A SIBLING, DERIVED (owner, 29 Nov): someone who shares a parent with the one swapped out (family_link, siblingsOf), never typed. */
     const kid = findPerson('', in_);
-    if (!kid || (as !== 'admin' && !acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === in_)))
-      return jsonOut({ error: 'Swap in only one of your own children.', why: 'not-yours' });
+    if (!kid || !siblingsOf(out_).some(c => S(c.person_id) === in_) || (as !== 'admin' && !acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === in_)))
+      return jsonOut({ error: 'Swap in only a brother or sister of theirs.', why: 'not-yours' });
     const same = x => { const p = S(x).split('='); return !!p[2] && (S(p[1]) || S(p[0])).slice(0, 16) === at && p[2].split('>')[0] === out_; };
     ls.moved = (Array.isArray(ls.moved) ? ls.moved : []).filter(x => !same(x)).concat([at + '=' + at + '=' + out_ + '>' + in_]);
     const why = lessonSave_(t, row, list);

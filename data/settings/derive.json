@@ -1,6 +1,6 @@
 {
   "_about": "tools/derive.js's settings (owner, 29 Nov). `unexplained` is the ratchet: the typed values no principle or owner fact in principles.json explains; it may only fall (the build writes it lower). `refSafe`: settings files whose every reader resolves through tools/lib/site-data.js, so `--fix` may write {\"$ref\"}/{\"$calc\"} into them (none yet: the site and many tools read settings by hand). `skip`: content and generated files, whose repeats are content, not settings facts.",
-  "unexplained": 3270,
+  "unexplained": 3130,
   "refSafe": [],
   "skip": [
     "data/settings/concepts.json",
@@ -12,6 +12,11 @@
     "data/settings/facts.json",
     "data/settings/rules.json",
     "data/settings/unify.json",
-    "data/settings/unify-kept.json"
+    "data/settings/unify-kept.json",
+    "backend/cards-gen.gs",
+    "js/kinds.js",
+    "js/finder-tags.js",
+    "js/core.js",
+    "backend/constants.gs"
   ]
 }

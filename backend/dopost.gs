@@ -233,7 +233,7 @@ function postActions_() {
 /* ---------- THE REPLY A SIGNED-IN PERSON GETS § */
 /* EVERY BOX ON THE SETTINGS FORM OPENED EMPTY, AND SAVING ONE EMPTIED THE SHEET TO MATCH. § */
 function profileOf_(r) {
-  const avail = availSet(r.availability);
+  const avail = availSet(tutorAvail_(r)); /* the gaps in their Docket (owner, 29 Nov), shown, never typed */
   /* The qualifications are rows on a tab of their own, read once (the library cards are Archive entries now, owner 27 Nov). */
   const photos = photosOut(r.photos);
   const jobs = jobsOut(r.jobs);
