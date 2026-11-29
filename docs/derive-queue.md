@@ -11,78 +11,78 @@
 
 ## Every typed value, by the owner's principles (data/settings/principles.json)
 
-- 4984 significant typed values
+- 4985 significant typed values
 - governed (a principle makes them): 519
-- governed but off their principle (fix to it): 85
-- owner facts: 1098
+- governed but off their principle (fix to it): 83
+- owner facts: 1101
 - **unexplained: 3282** (the ratchet in data/settings/derive.json: 3282; it may only fall)
 
-By principle: versions 468, order 3, audience 7, lengths 101, durations 25
+By principle: versions 468, order 3, audience 7, lengths 99, durations 25
 
 Most common unexplained keys (a principle or fact for these explains the most): `action` 356, `shows` 174, `sort_order` 117, `of` 110, `handler` 106, `notes` 95, `also` 78, `document_type` 63, `reason` 60, `qualification` 43, `source` 39, `description` 38, `evidence` 28, `slot` 26, `has` 23, `subject` 22, `q` 22, `loader` 22, `f` 21, `prices` 20, `all` 19, `weights` 18, `cuts` 18, `short` 18, `surface` 17
 
 ### Off their principle (first 60)
 
-- lengths: `13.5px` at style.css:372
-- lengths: `15.5px` at style.css:372
-- lengths: `-.01em` at style.css:391
-- lengths: `-.01em` at style.css:544
-- lengths: `.2em` at style.css:666
-- lengths: `.05em` at style.css:670
-- lengths: `.8em` at style.css:884
-- lengths: `4.5em` at style.css:1494
-- lengths: `4.4em` at style.css:1494
-- lengths: `.3em` at style.css:1549
-- lengths: `.3em` at style.css:1589
-- lengths: `1.05em` at style.css:1636
-- lengths: `1.05em` at style.css:1636
-- lengths: `-.02em` at style.css:1700
-- lengths: `-.02em` at style.css:1705
-- lengths: `1.55em` at style.css:1713
-- lengths: `-.02em` at style.css:1722
-- lengths: `.42em` at style.css:2074
-- lengths: `-.6em` at style.css:2082
-- lengths: `-.6em` at style.css:2082
-- lengths: `-.005em` at style.css:2106
-- lengths: `.07em` at style.css:2300
-- lengths: `1.25em` at style.css:2617
-- lengths: `.85em` at style.css:2665
-- lengths: `.08em` at style.css:2665
-- lengths: `.12em` at style.css:2666
-- lengths: `-.01em` at style.css:2686
-- lengths: `1.3em` at style.css:2785
-- lengths: `.01em` at style.css:3194
-- lengths: `1.3em` at style.css:3310
-- lengths: `1.1em` at style.css:3346
-- lengths: `1.3em` at style.css:3371
-- lengths: `1.25em` at style.css:3401
-- lengths: `.75em` at style.css:3410
-- lengths: `.72em` at style.css:3414
-- lengths: `.8em` at style.css:3416
-- lengths: `1.1em` at style.css:3417
-- lengths: `.55em` at style.css:3428
-- lengths: `1.3em` at style.css:3428
-- lengths: `.6em` at style.css:3429
-- lengths: `.75em` at style.css:3591
-- lengths: `-.3em` at style.css:3592
-- lengths: `.8em` at style.css:3598
+- lengths: `13.5px` at style.css:373
+- lengths: `15.5px` at style.css:373
+- lengths: `-.01em` at style.css:392
+- lengths: `-.01em` at style.css:545
+- lengths: `.2em` at style.css:667
+- lengths: `.05em` at style.css:671
+- lengths: `.8em` at style.css:885
+- lengths: `4.5em` at style.css:1495
+- lengths: `4.4em` at style.css:1495
+- lengths: `.3em` at style.css:1550
+- lengths: `.3em` at style.css:1590
+- lengths: `1.05em` at style.css:1637
+- lengths: `1.05em` at style.css:1637
+- lengths: `-.02em` at style.css:1701
+- lengths: `-.02em` at style.css:1706
+- lengths: `1.55em` at style.css:1714
+- lengths: `-.02em` at style.css:1723
+- lengths: `.42em` at style.css:2075
+- lengths: `-.6em` at style.css:2083
+- lengths: `-.6em` at style.css:2083
+- lengths: `-.005em` at style.css:2107
+- lengths: `.07em` at style.css:2301
+- lengths: `1.25em` at style.css:2618
+- lengths: `.85em` at style.css:2666
+- lengths: `.08em` at style.css:2666
+- lengths: `.12em` at style.css:2667
+- lengths: `-.01em` at style.css:2687
+- lengths: `1.3em` at style.css:2786
+- lengths: `.01em` at style.css:3195
+- lengths: `1.3em` at style.css:3311
+- lengths: `1.1em` at style.css:3347
+- lengths: `1.3em` at style.css:3372
+- lengths: `1.25em` at style.css:3402
+- lengths: `.75em` at style.css:3411
+- lengths: `.72em` at style.css:3415
+- lengths: `.8em` at style.css:3417
+- lengths: `1.1em` at style.css:3418
+- lengths: `.6em` at style.css:3430
+- lengths: `.75em` at style.css:3592
+- lengths: `-.3em` at style.css:3593
 - lengths: `.8em` at style.css:3599
-- lengths: `.65em` at style.css:3600
-- lengths: `.95em` at style.css:3600
+- lengths: `.8em` at style.css:3600
+- lengths: `.65em` at style.css:3601
 - lengths: `.95em` at style.css:3601
-- lengths: `.9em` at style.css:3602
-- lengths: `.65em` at style.css:3631
-- lengths: `.55em` at style.css:3631
-- lengths: `1.2em` at style.css:3647
-- lengths: `1.2em` at style.css:3649
-- lengths: `1.3em` at style.css:3880
-- lengths: `1.3em` at style.css:3883
-- lengths: `.05em` at style.css:4094
-- lengths: `.7em` at style.css:4199
-- lengths: `.7em` at style.css:4199
-- lengths: `.7em` at style.css:4202
-- lengths: `.7em` at style.css:4202
-- lengths: `.7em` at style.css:4207
+- lengths: `.95em` at style.css:3602
+- lengths: `.9em` at style.css:3603
+- lengths: `.65em` at style.css:3632
+- lengths: `.55em` at style.css:3632
+- lengths: `1.2em` at style.css:3648
+- lengths: `1.2em` at style.css:3650
+- lengths: `1.3em` at style.css:3881
+- lengths: `1.3em` at style.css:3884
+- lengths: `.05em` at style.css:4095
+- lengths: `.7em` at style.css:4200
+- lengths: `.7em` at style.css:4200
+- lengths: `.7em` at style.css:4203
+- lengths: `.7em` at style.css:4203
+- lengths: `.7em` at style.css:4208
+- lengths: `.7em` at style.css:4208
+- lengths: `0.3em` at style.css:4409
 
 ## 1. Duplicated facts (1378; ranked by reach, children/parents seeing it counts double; first 150)
 
