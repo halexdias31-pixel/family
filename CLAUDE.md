@@ -13,8 +13,7 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 - A comment ending `§` was shortened; its story is in `docs/notes/<path>.md`. A pathless Grep skips `docs/`, `data/`, `attic/`.
 
 ## Commands
-- Checks (rule 1.75, 17 Nov): only for what a child/parent would notice, one per rule, counted site-wide, run by `tools/build.js`. A change ships once its own checks pass with `node tools/build.js --fast <its checks>` (rule 1.75, 28 Nov); the full build runs after it is live.
-- `node tools/build.js --fast <checks>` after a change (minutes); `node tools/build.js` (everything, ~2 h) after it is live.
+- No checks as we go (rule 1.75, owner 29 Nov): design from first principles; the owner finding an issue is the test, fixed at the source. Ship after `node tools/build.js --fast` (generators, bundles, stamp). Only the children's-data and PIN checks are kept, run when those parts change. No full build.
 
 ## Reference, not rules
 - `docs/map-detail.md` (screens, data, deploying, CI; grep it) and `docs/history/` (`grep -ril <keyword> docs/history`).
