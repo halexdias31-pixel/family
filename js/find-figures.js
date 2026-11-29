@@ -368,7 +368,7 @@ const qCardPic_ = x => { const was = qWas_(x), pic = was.stems.length ? qStemPic
 const qCardLook_ = x => 'qb favwrap qcard qb-part' + (isFav(x.key) ? ' is-fav' : '');
 /* AN ANSWER CARD WEARS THE SAME ROW: what writes or marks an answer is greyed in its place there (QT_KEY_OFF), never taken away. */
 const QT_KEY_OFF = /^(qp-check|qp-send|qp-cells-check|qp-noscheme|pad-|qt-pen|qt-inst)/;
-/* AN ANSWER-ONLY CARD GREYS ITS KEY TILES (QT_KEY_OFF); actions.json `offIf` names this for its own (pad-undo). */
+/* AN ANSWER-ONLY CARD GREYS ITS KEY TILES (QT_KEY_OFF); kinds.json `actions` `offIf` names this for its own (pad-undo). */
 function qKeyOff_(x) { try { return !!qWas_(x).only; } catch (e) { return false; } }
 const qCardTiles_ = x => { const was = qWas_(x); try { const t = qtTiles_(x, was.ans && questionHasAns_(x) && !schemeOwed_(x));
   return was.only ? t.map(o => (o && QT_KEY_OFF.test(o.act || '') ? Object.assign({}, o, { off: true, on: false, pressed: false, note: 'not on an answer' }) : o)) : t; }

@@ -694,6 +694,13 @@
    }
   },
   "question": {
+   "actions": [
+    {"name":"pad-undo","icon":"undo","label":"Undo","note":"the last stroke","cls":"qpad-undo","audience":["anyone"],"offIf":"qKeyOff_","offNote":"not on an answer"},
+    {"name":"qt-pen","cls":"qt-t","icon":"pen","label":"Pen","note":"tap to draw; again to stop","audience":["anyone"]},
+    {"name":"qt-inst","cls":"qt-t","icon":"ruler","label":"Measure","note":"a ruler, then a protractor","audience":["anyone"]},
+    {"name":"read-aloud","cls":"qt-t","icon":"speak","label":"Read aloud","note":"reads the question out","audience":["anyone"]},
+    {"name":"qt-calc","cls":"qt-t","icon":"calc","label":"Calculator","note":"scientific","audience":["anyone"]}
+   ],
    "facets": [
     {"field": "bandValue", "label": "grade", "sort_order": 80, "note": "band_type grade", "active": true},
     {"field": "verified", "label": "answer-checked", "read": {"by": "fn", "col": "verifyTags_.verified"}, "sort_order": 136, "note": "Verified only when the answer was checked against the official scheme AND the question type is complete and machine-marked (388); one tag, not two (owner, 10 Nov); asked before Paper, Question and Part (owner, 29 Oct); OFF 24 Nov (owner, UNIFY item 4: answer checked is the library's bookkeeping, kept out of what a child sees)", "active": false},
@@ -1670,6 +1677,16 @@
    }
   },
   "docket": {
+   "actions": [
+    {"name":"dk-qadd","icon":"plus","label":"Add task","cls":"is-submit","audience":["owner"]},
+    {"name":"dk-qevent","icon":"flag","label":"Add event","audience":["owner"]},
+    {"name":"dk-qlesson","icon":"join","label":"Add lesson","audience":["owner"]},
+    {"name":"dk-fsave","kinds":["docket-line"],"icon":"save","label":"Save","cls":"is-submit","audience":["owner"],"data":{"at":"at"}},
+    {"name":"dk-fclose","kinds":["docket-line"],"act":"dk-fedit","icon":"close","label":"Close","audience":["owner"],"data":{"at":"at"}},
+    {"name":"dk-fedit","kinds":["docket-line"],"icon":"edit","label":"Edit","audience":["owner"],"data":{"at":"at"}},
+    {"name":"dk-fdel","kinds":["docket-line"],"icon":"bin","label":"Delete","tone":"danger","audience":["owner"],"data":{"at":"at"}},
+    {"name":"dk-mk","kinds":["docket-line"],"icon":"join","label":"Make it a lesson","cls":"dk-mklesson","audience":["owner"],"data":{"at":"at"}}
+   ],
    "facets": [
     {"field": "toolName", "label": "which-tool", "read": {"by": "fn", "col": "toolNameOf_", "choose": true}, "sort_order": 20.4, "note": "under Tools (owner, 20 Nov): each tool its own tag — a widget by its name, any other kind there by its label (Docket, Foods); asked however lopsided", "active": true}
    ],
@@ -2057,6 +2074,13 @@
    "audience": ["anyone"]
   },
   "person": {
+   "actions": [
+    {"name":"business-edit","icon":"edit","label":"Edit","note":"the business details","tone":"admin","audience":["admin"],"data":{}},
+    {"name":"person-edit","icon":"edit","label":"Edit","note":"their details","tone":"admin","audience":["admin"],"data":{"id":"personId","name":"title"}},
+    {"name":"person-del","icon":"bin","label":"Delete","note":"their account","tone":"danger","audience":["admin"],"data":{"id":"personId","name":"first"}},
+    {"name":"pin-show","icon":"key","label":"Show PIN","note":"tap again to hide","tone":"admin","audience":["admin"],"data":{"id":"personId"}},
+    {"name":"digest-send-now","icon":"send","label":"Send last week","note":"their child’s work, Mon–Sun","tone":"admin","audience":["admin"],"data":{"id":"personId"}}
+   ],
    "shape": "Card", "bodyAs": "person",
    "source": "Ledger people tab",
    "loader": "payload -> find-doors.js",

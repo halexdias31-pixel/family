@@ -35,11 +35,11 @@ function run() {
   Object.keys(j.kinds).forEach(k => { const K = j.kinds[k]; if (typeof K.shape === 'string' && K.shape !== 'Card') bad.push(k + ': shape ' + K.shape + ' is not the one card (Card)');
     if (K.shape && BODIES.indexOf(K.bodyAs) < 0) bad.push(k + ': bodyAs ' + K.bodyAs + ' is not one of ' + BODIES.join(', ')); });
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
-  const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json, actions.json and tags.json; edit those. */\n'
+  const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json and tags.json; edit those. */\n'
     + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors: j.doors, facets: SD.facets() }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): data/settings/tags.json, as the backend's CARD_TAGS (tools/cards-gen.js). */
-    /* THE CARDS' ACTIONS (UI derive, owner 29 Nov, axiom 4): actions.json rows with a `card` {kinds, icon, label, audience, tone}, drawn by kcActRow_. */
-    + 'const ACTION_CARDS = ' + JSON.stringify(SD.json('data/settings/actions.json').actions.filter(a => a.card).map(a => Object.assign({ act: a.name, name: a.name }, a.card))) + ';\n'
+    /* THE CARDS' ACTIONS (UI derive, owner 29 Nov, axiom 4): each kind's kinds.json `actions` {name, icon, label, audience, tone}, drawn by kcActRow_. */
+    + 'const ACTION_CARDS = ' + JSON.stringify(SD.actionCards()) + ';\n'
     + 'const CARD_TAGS = ' + JSON.stringify((t => ({ max: t.max, kinds: t.kinds }))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/tags.json'), 'utf8')))) + ';\n';
   const file = path.join(ROOT, 'js/kinds.js');
   let have = '';
