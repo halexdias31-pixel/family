@@ -45,6 +45,34 @@ function text(files) {
 
 /* THE SAME FOR style.css -> style.min.css (index.html loads it; ?dev loads style.css): comments and runs of space dropped outside quotes, nothing else. */
 /* Beside index.html, not in bundle/, so its url('fonts/…') still points where it did. */
+/* NO color-mix() SERVED (owner, 29 Nov: Safari 16.2+, children's older iPads): each `color-mix(in srgb, A p%, B)` whose colours resolve
+   through :root to hex (or `transparent`) is written as plain hex / rgba in style.min.css; style.css keeps the mix as the source.
+   One that names a colour only known on the page (`var(--tag)`) keeps the mix, after a plain fallback declaration (its second colour). */
+function mixCss(src) {
+  const root = ((/:root\s*\{([\s\S]*?)\n\}/.exec(src) || [])[1] || '').replace(/\/\*[\s\S]*?\*\//g, ''), decl = {};
+  for (const m of root.matchAll(/--([\w-]+):\s*([^;]+);/g)) if (!(m[1] in decl)) decl[m[1]] = m[2].trim();
+  const rgb = (v, seen = 0) => {
+    v = String(v || '').trim();
+    if (v === 'transparent') return [0, 0, 0, 0];
+    let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
+    if (m) { const h = m[1].length === 3 ? m[1].replace(/./g, c => c + c) : m[1]; return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).concat(1); }
+    m = /^var\(--([\w-]+)\)$/.exec(v);
+    return m && seen < 8 && decl[m[1]] ? rgb(decl[m[1]], seen + 1) : null;
+  };
+  const out = c => (c[3] >= 1 ? '#' + c.slice(0, 3).map(x => Math.round(x).toString(16).padStart(2, '0')).join('')
+    : 'rgba(' + c.slice(0, 3).map(Math.round).join(',') + ',' + +c[3].toFixed(3) + ')');
+  const RE = /color-mix\(in srgb,\s*((?:var\([^()]*(?:\([^()]*\))?[^()]*\)|[^,()]+))\s+(\d+(?:\.\d+)?)%,\s*((?:var\([^()]*(?:\([^()]*\))?[^()]*\)|[^,()]+))\)/g;
+  const fixed = src.replace(RE, (all, a, p, b) => {
+    const A = rgb(a), B = rgb(b), w = +p / 100;
+    if (!A || !B) return all;
+    const al = A[3] * w + B[3] * (1 - w);
+    if (!al) return 'transparent';
+    return out([0, 1, 2].map(i => (A[i] * A[3] * w + B[i] * B[3] * (1 - w)) / al).concat(al));
+  });
+  /* what is left needs the page: a plain declaration first, so an older iPad keeps the second colour */
+  return fixed.replace(/([;{]\s*)([\w-]+)\s*:\s*([^;{}]*color-mix\([^;{}]*);/g, (all, pre, prop, val) =>
+    pre + prop + ': ' + val.replace(RE, (m, a, p, b) => b) + '; ' + prop + ': ' + val + ';');
+}
 function leanCss(src) {
   let out = '', i = 0;
   while (i < src.length) {
@@ -100,7 +128,7 @@ function run() {
     if (have !== want) { fs.writeFileSync(file, want); wrote.push('bundle/' + k + '.js'); }
   }
   if (scale()) wrote.push('style.css (scale)');
-  const css = path.join(ROOT, 'style.min.css'), want = leanCss(fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8'));
+  const css = path.join(ROOT, 'style.min.css'), want = leanCss(mixCss(fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8')));
   let have = null;
   try { have = fs.readFileSync(css, 'utf8'); } catch (e) { /* not written yet */ }
   if (have !== want) { fs.writeFileSync(css, want); wrote.push('style.min.css'); }
