@@ -122,14 +122,15 @@
   /* Everything below is in rem, so it all scales together from the one root above. */
   /* Square, near enough. A terminal has no rounded corners, and this is the single value that
      decides whether the look lands or reads as an app in fancy dress. */
-  --r:      var(--um12);
+  /* CORNERS ARE 0 OR FULL (owner, 29 Nov): only the extremes need no number. */
+  --r:      0;
   /* ONE TILE SPEC (467, 487, 508): a 36px plate, a 16px mark, 6px apart -- 487 halved it to 22px and kids missed taps (508). */
-  --tile: var(--tap); --tile-i: var(--u0); --tile-gap: var(--um7); --tile-send: var(--tap); --tile-r: var(--r-round); --btn-r: var(--fm5);
+  --tile: var(--tap); --tile-i: var(--u0); --tile-gap: var(--um7); --tile-send: var(--tap); --tile-r: var(--r-round); --btn-r: 0;
   /* ONE PILL SIZE (owner, 1040 r12): a chosen chip, a menu answer and a card tag are drawn alike; a tappable one keeps 44px in an invisible ::before. */
   /* ONE DIAL FOR EVERY TAG'S SIZE (owner, 10 Nov): change this, not each tag. */
   --tag-scale: 1.25; /* was 1.75; smaller everywhere so a staff card fits one phone screen (owner, 18 Nov) */
   --tp-fs: var(--fs-tag); --tp-lh: 1.35; --tp-pad: calc(var(--um13) * var(--tag-scale)) calc(var(--um3) * var(--tag-scale)); --tp-h: calc(var(--u3) * var(--tag-scale));
-  --r-sm:   var(--um15);
+  --r-sm:   0;
 
   /* ---------- THE SECOND PALETTE, WHICH HAD NO NAMES AT ALL § */
   --paper:       #f4f1e8;   /* the page itself */
@@ -217,10 +218,10 @@
   --s6: var(--u5);
 
   /* RADIUS, in px: a panel's corner does not grow with the type. `--r` and `--r-sm` above stay the controls'. */
-  --r-surface: var(--um1);
+  --r-surface: 0;
   --r-pill: var(--r-round);
   /* A TEXT BOX'S CORNER (owner, 15 Nov): one small rounding for every box you write in, so a tall box never clips its words. */
-  --r-box: var(--um5);
+  --r-box: 0;
   /* ONE CORNER (owner 57a, 9 Nov): a card's corner, which is square; a round tile or a pill's end is `--r-round`. */
   --r-ui: 0;
   /* THE FIXED SCALE (owner, 11 Nov: a small set of sizes; nothing makes its own). js/check-scale.js holds every rule to it. */
@@ -236,7 +237,7 @@
   /* A TAG'S CORNER: a pill on one line, a rounded box when its words wrap (owner, 18 Nov: a 3-line degree tag was a giant oval). */
   --r-tag: calc(var(--tp-h) / 2);
   /* ONE NAME PER REPEATED VALUE (unify batch 2, job I): a circle, a calculator key, the focus rings, letter-spacing and line-height steps. */
-  --r-circle: 50%; --r-key: var(--um3);
+  --r-circle: 50%; --r-key: 0;
   --ring-gold: 0 0 0 var(--um12) var(--gold); --ring-gold-thin: 0 0 0 var(--um15) var(--gold); --ring-good: 0 0 0 var(--um12) var(--good);
   --ring-warn: 0 0 0 var(--um12) var(--warn); --ring-bad: 0 0 0 var(--um12) var(--bad); --inset-gold: inset 0 0 0 var(--um15) var(--gold);
   --ls-1: .02em; --ls-2: .04em; --ls-3: .06em; --ls-4: .08em; --ls-5: .12em;
@@ -3425,10 +3426,10 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* A COLUMN VECTOR (385): top over bottom between one pair of round brackets, wherever an answer is drawn */
 .vec { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15;
        padding: 0 var(--s1); margin: 0 var(--s0); border-left: var(--um17) solid currentColor; border-right: var(--um17) solid currentColor;
-       border-radius: .55em / 1.3em; }
+       border-radius: var(--r-circle); }
 .vec-a, .vec-b { display: block; min-width: .6em; text-align: center; }
 .kp-key .kp-vc { display: inline-flex; flex-direction: column; gap: var(--s0); padding: var(--s0) var(--s1); border-left: var(--s0) solid currentColor;
-                 border-right: var(--s0) solid currentColor; border-radius: var(--um7) / var(--s3); }
+                 border-right: var(--s0) solid currentColor; border-radius: var(--r-circle); }
 .kp-key .kp-vc i { display: block; width: var(--um4); height: var(--um4); border: var(--um17) solid currentColor; border-radius: var(--r-ui); }
 /* THE MEASURING TOOLS ON A FIGURE (385): a see-through protractor or ruler over the picture, in its own units */
 .meas-body { fill: color-mix(in srgb, var(--gold) 12%, transparent); stroke: var(--gold); stroke-width: 1; }
