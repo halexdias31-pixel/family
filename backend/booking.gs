@@ -391,6 +391,57 @@ function lessonInAvailPure_(dates, minutes, avail) {
       if (!avail[pre[(d + 3) % 7] + String(h).padStart(2, '0')]) return false; }
     return true; });
 }
+/* A TUTOR'S AVAILABILITY IS THE GAPS IN THEIR DOCKET (owner, 29 Nov: no separate grid): every hour of the week's grid (AVAIL_DAYS x
+   AVAIL_HOURS) not touched, in the seven days from `nowIso`, by a timed Docket event (its `minutes`, else an hour; a bare day blocks the day)
+   or a lesson they teach. `items` the Docket's items, `lessons` [{ dates, minutes }]. The codes, comma-separated (availSet reads them). Pure. */
+function availFromGapsPure_(items, lessons, nowIso) {
+  const pre = ['m', 'tu', 'w', 'th', 'f', 'sa', 'su'], d0 = S(nowIso).slice(0, 10), lo = lsMin_(d0 + 'T00:00');
+  if (lo == null) return '';
+  const hi = lo + AVAIL_DAYS.length * 1440, to = lsIso_(hi).slice(0, 10), busy = {};
+  const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
+    const d = Math.floor(m / 1440); busy[pre[(d + 3) % 7] + String(Math.floor((m % 1440) / 60)).padStart(2, '0')] = true; } };
+  (items || []).forEach(it => { if (!it || !S(it.start)) return;
+    const allDay = !/T\d\d:\d\d/.test(S(it.start)), x = allDay ? Object.assign({}, it, { start: S(it.start).slice(0, 10) + 'T00:00' }) : it;
+    lessonOccurPure_(x, to).forEach(o => block(lsMin_(o), allDay ? 1440 : Math.max(1, N(it.minutes) || 60))); });
+  (lessons || []).forEach(l => ((l && l.dates) || []).forEach(o => { const m = lsMin_(o); if (m != null) block(m, Math.max(1, N(l.minutes) || 60)); }));
+  const out = [];
+  AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => { const c = p + String(h).padStart(2, '0'); if (!busy[c]) out.push(c); }));
+  return out.join(',');
+}
+/* THE LESSON LENGTHS ON OFFER (owner, 29 Nov): from the free blocks, every half hour from 30 minutes to the longest run of free hours in a
+   day (at most LESSON_MINUTES_MAX). `codes` as availFromGapsPure_ gives. Pure. */
+function lessonLengthsPure_(codes) {
+  const have = availSet(codes);
+  let best = 0;
+  AVAIL_DAYS.forEach(([p]) => { let run = 0; AVAIL_HOURS.forEach(h => { run = have[p + String(h).padStart(2, '0')] ? run + 1 : 0; best = Math.max(best, run); }); });
+  const out = [];
+  const half = Math.round(60 / 2); /* a half hour */
+  for (let m = half; m <= Math.min(best * 60, LESSON_MINUTES_MAX); m += half) out.push(m);
+  return out;
+}
+/* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket (post-booking.gs docketItemsOf_) and the lessons they teach (availFromGapsPure_). */
+function tutorAvail_(r) {
+  const id = S(r && r.person_id), now = lsIso_(Math.floor(Date.now() / 6e4));
+  return availFromGapsPure_(docketItemsOf_(r), id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], now);
+}
+/* WHO CAN TAKE A LESSON (owner, 29 Nov), derived, never ticked: the subject and level among what they teach (their qualifications, when they
+   have any; none says nothing against them), every occurrence inside a gap in their Docket (`avail`, availSet codes) from `lead` minutes
+   before it (getting there, placeLeadsPure_) to its end. `quals` [{ subject, level, teach, spec }]. '' or why not. Pure. */
+function canTakePure_(quals, subject, level, dates, minutes, avail, lead) {
+  const k = v => S(v).trim().toLowerCase(), Q = (quals || []).filter(q => q && (q.teach || q.spec) && S(q.subject));
+  /* A level held at or above the lesson's (settings levels.quals, highest first: qualRank_); a level either side does not know says nothing. */
+  const none = qualRank_(''), atLeast = q => { const a = qualRank_(q.level), b = qualRank_(level); return a === none || b === none || a <= b; };
+  if (Q.length && k(subject) && !Q.some(q => k(q.subject) === k(subject) && atLeast(q))) return 'subject';
+  const before = Math.max(0, Math.round(N(lead) || 0));
+  if (!lessonInAvailPure_((dates || []).map(d => { const m = lsMin_(d); return m == null ? d : lsIso_(m - before); }), (N(minutes) || 60) + before, avail || {})) return 'not-free';
+  return '';
+}
+/* THIS TUTOR'S MINUTES TO GET TO `place` for its first occurrence: from their own home by their own travel_mode, the owner's cached routes. */
+function tutorLead_(tutor, place, at) {
+  if (!place) return 0;
+  const o = routeOwner_(), r = placeLeadsPure_([{ key: 'x', at: S(at).slice(0, 16), place }], placeWherePure_(tutor), tutor && tutor.travel_mode, o ? o.routes : {}, mapsMinutes_);
+  return 'x' in r.leads ? r.leads.x : 0;
+}
 /* A CLASH: an occurrence overlapping one of `others` ({ dates, minutes, cancelled }). The first clash, or ''. Pure. */
 function lessonClashPure_(dates, minutes, others) {
   const mins = Math.max(1, N(minutes) || 60);
@@ -440,11 +491,11 @@ function lessonWhoPure_(ls, occ) {
 /* EVERYONE WHO COMES TO ANY OCCURRENCE: its learners and anyone swapped in for a date. Pure. */
 const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls && ls.moved) ? ls.moved : []).map(x => (/>(.+)$/.exec(S(S(x).split('=')[2])) || [])[1]).filter(Boolean))
   .filter((x, i, a) => a.indexOf(x) === i);
-/* THE MONEY A LESSON MAKES, never stored (owner, 28 Nov): two Docket items derived from it. On the booking's first day, "Invoice <family> —
+/* THE MONEY A LESSON MAKES, never stored (owner, 28 Nov): two Docket items derived from it. On the booking's first day (its due date, rule 1.39), "Invoice <family> —
    £X (N lessons)": one price formula (perLessonPence) times the lessons booked from start to end, plus what the family's previous booking with
    this tutor came out different by (lessons cancelled or added after it was invoiced land on this invoice). "Pay <tutor> — £Y (N lessons)":
    the tutor's pay per lesson times the lessons actually taught (past, not cancelled) and not yet paid. `paid` holds the ticks: `invoice` (a
-   day) and `pay` (lessons paid so far). Another company's lesson makes neither. `names` { family, tutor }; `prior` the previous booking or
+   day) and `pay` (lessons paid so far). Another company's lesson makes neither. `names` { family, address, tutor }, the invoice's name and address the payer's own record's (owner, 29 Nov: never re-typed); `prior` the previous booking or
    null. A weekly lesson with no end date (open-ended, owner 29 Nov) makes no invoice but "<family>: set an end date to invoice". Pure. */
 function lessonMoneyPure_(ls, nowIso, names, prior) {
   if (!ls || !lessonOursPure_(ls) || !(N(ls.perLessonPence) > 0)) return [];
@@ -459,8 +510,11 @@ function lessonMoneyPure_(ls, nowIso, names, prior) {
   if (open) out.push({ id: 'END-' + S(ls.id), kind: 'end-date', lessonId: S(ls.id), title: S(nm.family || 'family') + ': set an end date to invoice', done: false });
   else if (first && now.slice(0, 10) >= first.slice(0, 10)) {
     const n = booked.length + carry;
-    out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: first.slice(0, 10), n, pence: n * per,
-      title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(n * per) + ' (' + ls_(n) + ')', done: !!paid.invoice });
+    /* DUE BEFORE THE FIRST LESSON (rule 1.39, owner 29 Nov): the payment's due date is the booking's first lesson date, never typed. */
+    const due = first.slice(0, 10);
+    out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: due, due, n, pence: n * per,
+      to: { name: S(nm.family), address: S(nm.address) },
+      title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(n * per) + ' (' + ls_(n) + '), due ' + due.slice(8, 10) + '/' + due.slice(5, 7) + '/' + due.slice(0, 4), done: !!paid.invoice });
   }
   const taught = real.filter(d => d < now).length, owed = taught - Math.max(0, Math.floor(N(paid.pay) || 0));
   if (tper > 0 && owed > 0) out.push({ id: 'PAY-' + S(ls.id) + '-' + taught, kind: 'pay', lessonId: S(ls.id), term: 'pay:' + taught, n: owed, pence: owed * tper,
@@ -486,7 +540,8 @@ function allPlaces_() {
    Docket event with a placeId), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
    Online is 0; no address, or no route found, is ROUTE_UNKNOWN_MIN (js/map.js DK_UNKNOWN_MIN). Each origin>destination pair's minutes are kept
    in the owner's lessons cell (`routes`), keyed by the two addresses as written, so the Maps service is asked only when an address changes
-   (fixed per pair, not live traffic); a pair with no route is kept as null (15) and asked again only when an address changes too.
+   (fixed per pair, not live traffic); a pair with no route is kept as { none: '<day asked>' } (15) and asked again on a later day, at most
+   once a day per pair (owner, 29 Nov: a failed lookup is retried; a bare null from before is asked again).
    tools/place-lead.js checks it. */
 const ROUTE_UNKNOWN_MIN = 15;
 const TRAVEL_MODES = ['driving', 'walking', 'bicycling', 'transit'];
@@ -496,7 +551,8 @@ const placeOnlinePure_ = p => !!p && (!!S(p.meet) || /^online$/i.test(S(p.name).
 const routeKeyPure_ = (mode, from, to) => [mode, from, to].map(x => S(x).trim().toLowerCase().replace(/\s+/g, ' ')).join('|');
 /* `events` [{ key, at ('yyyy-mm-ddThh:mm'), place }], `home` an address, `routes` the cache, `ask(from, to, mode)` minutes or null.
    { leads: { key: minutes }, routes (a copy, with what was asked), asked (how many pairs were asked) }. Pure but for `ask`. */
-function placeLeadsPure_(events, home, mode, routes, ask) {
+function placeLeadsPure_(events, home, mode, routes, ask, today) {
+  const day0 = S(today || new Date().toISOString()).slice(0, 10);
   const R = Object.assign({}, routes && typeof routes === 'object' ? routes : {}), leads = {}, m = travelModePure_(mode);
   const L = (Array.isArray(events) ? events : []).filter(e => e && e.place && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(S(e.at))).slice()
     .sort((a, b) => (S(a.at) < S(b.at) ? -1 : S(a.at) > S(b.at) ? 1 : 0));
@@ -508,9 +564,10 @@ function placeLeadsPure_(events, home, mode, routes, ask) {
     if (!from || !to) { leads[e.key] = ROUTE_UNKNOWN_MIN; return; }
     const k = routeKeyPure_(m, from, to), p = k.split('|');
     if (p[1] === p[2]) { leads[e.key] = 0; return; }
-    if (!(k in R)) { asked++; let got = null; try { got = ask ? ask(from, to, m) : null; } catch (x) { got = null; }
-      R[k] = got != null && got !== '' && isFinite(+got) && +got >= 0 ? Math.round(+got) : null; }
-    leads[e.key] = R[k] == null ? ROUTE_UNKNOWN_MIN : R[k];
+    const was = R[k], retry = !(k in R) || was == null || (typeof was === 'object' && S(was.none) < day0);
+    if (retry && ask) { asked++; let got = null; try { got = ask(from, to, m); } catch (x) { got = null; }
+      R[k] = got != null && got !== '' && isFinite(+got) && +got >= 0 ? Math.round(+got) : { none: day0 }; }
+    leads[e.key] = typeof R[k] === 'number' ? R[k] : ROUTE_UNKNOWN_MIN;
   });
   return { leads, routes: R, asked };
 }
@@ -534,7 +591,7 @@ function placeLeads_(events) {
   const o = routeOwner_();
   if (!o) return placeLeadsPure_(events, '', 'driving', {}, null).leads;
   const r = placeLeadsPure_(events, o.home, o.mode, o.routes, mapsMinutes_);
-  if (Object.keys(r.routes).length !== Object.keys(o.routes).length) withWriteLock_(() => {
+  if (r.asked) withWriteLock_(() => {
     clearCache();
     const t = read(TAB.people), row = t.rows.find(x => S(x.person_id) === S(o.row.person_id));
     if (row) lessonSave_(t, row, lessonsOfRow_(row), null, r.routes);
@@ -805,7 +862,7 @@ function priceData_() {
                    rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager),
                    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult),
                    /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */
-                   teaches: teachesOf_(r).all, avail: availGridOut(r.availability), busy: busyHours(personDisplayName(r)), venues: venuesFor_(r, venueRows) })),
+                   teaches: teachesOf_(r).all, avail: availGridOut(tutorAvail_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)), busy: busyHours(personDisplayName(r)), venues: venuesFor_(r, venueRows) })),
     venues: read(TAB.venues).rows.filter(r => S(r.name)).map(r => ({
       title: S(r.name), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
       minCapacity: N(r.min_students) || 1, maxCapacity: N(r.max_students),

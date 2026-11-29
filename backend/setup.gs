@@ -547,9 +547,9 @@ function dpTutors_(add) {
     const role = mainRole(r);
     if (role === 'tutor' || role === 'admin') {
       // Availability is ONE cell, not a column per hour — `availSet` unpacks it.
-      if (!Object.keys(availSet(r.availability)).length) {
-        add('stops bookings', personDisplayName(r) + ' has no available hours',
-            'Nothing can be booked with them until some are ticked.');
+      if (!Object.keys(availSet(tutorAvail_(r))).length) {
+        add('stops bookings', personDisplayName(r) + ' has no free hours',
+            'Their Docket fills the week: nothing can be booked with them until it has a gap.');
       }
       if (!N(r.rate_per_hour)) {
         add('stops bookings', personDisplayName(r) + ' has no hourly rate',
