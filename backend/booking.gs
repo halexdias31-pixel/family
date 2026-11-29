@@ -467,7 +467,8 @@ function lessonMoneyPure_(ls, nowIso, names, prior) {
     title: 'Pay ' + S(nm.tutor || 'tutor') + ' \u2014 ' + pounds(owed * tper) + ' (' + ls_(owed) + ')', done: false });
   return out;
 }
-/* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, lead (minutes to get there), meet (Online's Google Meet link) },
+/* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, meet (Online's Google Meet link) }; the minutes to get there are
+   worked out (placeLeadsPure_, owner 29 Nov), never typed;
    kept with the lessons (the `places` list of a lessons cell), never on the public venues list; a lesson points to it by `placeId`. By id, else
    by name (any case). Pure. */
 function placeFindPure_(places, id, name) {
@@ -478,6 +479,84 @@ function placeFindPure_(places, id, name) {
 function allPlaces_() {
   const out = [];
   read(TAB.people).rows.forEach(r => { let c = null; try { c = JSON.parse(S(r.lessons)); } catch (e) { c = null; } if (c && Array.isArray(c.places)) c.places.forEach(p => out.push(p)); });
+  return out;
+}
+/* GETTING THERE IS WORKED OUT, NEVER TYPED (owner, 29 Nov): a place's lead (minutes to get there: "leave by" on the Docket, and when a
+   commitment climbs, js/map.js dkSort_) is the route's minutes from the ORIGIN, the place of the event just before it that day (a lesson, or a
+   Docket event with a placeId), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
+   Online is 0; no address, or no route found, is ROUTE_UNKNOWN_MIN (js/map.js DK_UNKNOWN_MIN). Each origin>destination pair's minutes are kept
+   in the owner's lessons cell (`routes`), keyed by the two addresses as written, so the Maps service is asked only when an address changes
+   (fixed per pair, not live traffic); a pair with no route is kept as null (15) and asked again only when an address changes too.
+   tools/place-lead.js checks it. */
+const ROUTE_UNKNOWN_MIN = 15;
+const TRAVEL_MODES = ['driving', 'walking', 'bicycling', 'transit'];
+const travelModePure_ = v => { const m = S(v).trim().toLowerCase(); return TRAVEL_MODES.indexOf(m) >= 0 ? m : 'driving'; };
+const placeWherePure_ = p => [S(p && p.address), S(p && p.postcode)].map(x => x.trim()).filter(Boolean).join(', ');
+const placeOnlinePure_ = p => !!p && (!!S(p.meet) || /^online$/i.test(S(p.name).trim()));
+const routeKeyPure_ = (mode, from, to) => [mode, from, to].map(x => S(x).trim().toLowerCase().replace(/\s+/g, ' ')).join('|');
+/* `events` [{ key, at ('yyyy-mm-ddThh:mm'), place }], `home` an address, `routes` the cache, `ask(from, to, mode)` minutes or null.
+   { leads: { key: minutes }, routes (a copy, with what was asked), asked (how many pairs were asked) }. Pure but for `ask`. */
+function placeLeadsPure_(events, home, mode, routes, ask) {
+  const R = Object.assign({}, routes && typeof routes === 'object' ? routes : {}), leads = {}, m = travelModePure_(mode);
+  const L = (Array.isArray(events) ? events : []).filter(e => e && e.place && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(S(e.at))).slice()
+    .sort((a, b) => (S(a.at) < S(b.at) ? -1 : S(a.at) > S(b.at) ? 1 : 0));
+  let asked = 0;
+  L.forEach((e, i) => {
+    if (placeOnlinePure_(e.place)) { leads[e.key] = 0; return; }
+    const day = S(e.at).slice(0, 10), prev = L.slice(0, i).filter(x => S(x.at).slice(0, 10) === day && S(x.at) < S(e.at)).pop();
+    const from = prev && !placeOnlinePure_(prev.place) ? placeWherePure_(prev.place) : S(home).trim(), to = placeWherePure_(e.place);
+    if (!from || !to) { leads[e.key] = ROUTE_UNKNOWN_MIN; return; }
+    const k = routeKeyPure_(m, from, to), p = k.split('|');
+    if (p[1] === p[2]) { leads[e.key] = 0; return; }
+    if (!(k in R)) { asked++; let got = null; try { got = ask ? ask(from, to, m) : null; } catch (x) { got = null; }
+      R[k] = got != null && got !== '' && isFinite(+got) && +got >= 0 ? Math.round(+got) : null; }
+    leads[e.key] = R[k] == null ? ROUTE_UNKNOWN_MIN : R[k];
+  });
+  return { leads, routes: R, asked };
+}
+/* THE MAPS SERVICE'S MINUTES for one route (Apps Script's built-in Maps, no key), or null. */
+function mapsMinutes_(from, to, mode) {
+  try {
+    const M = Maps.DirectionFinder.Mode, r = Maps.newDirectionFinder().setOrigin(from).setDestination(to).setMode(M[S(mode).toUpperCase()] || M.DRIVING).getDirections();
+    const legs = r && r.routes && r.routes[0] && r.routes[0].legs;
+    if (!legs || !legs.length) return null;
+    return Math.ceil(legs.reduce((n, l) => n + (+(l.duration && l.duration.value) || 0), 0) / 60);
+  } catch (e) { return null; }
+}
+/* THE OWNER WHOSE PLACES THESE ARE: the row whose lessons cell keeps places (else the site's owner); their home, mode and cached routes. */
+function routeOwner_() {
+  const cell = r => { try { return JSON.parse(S(r && r.lessons)) || {}; } catch (e) { return {}; } }, R = read(TAB.people).rows;
+  const row = R.find(r => Array.isArray(cell(r).places) && cell(r).places.length) || R.find(r => isOwner_(r)) || null;
+  return row ? { row, home: placeWherePure_(row), mode: travelModePure_(row.travel_mode), routes: cell(row).routes || {} } : null;
+}
+/* THE LEADS FOR THESE EVENTS, any new pair asked once and kept in the owner's cell. */
+function placeLeads_(events) {
+  const o = routeOwner_();
+  if (!o) return placeLeadsPure_(events, '', 'driving', {}, null).leads;
+  const r = placeLeadsPure_(events, o.home, o.mode, o.routes, mapsMinutes_);
+  if (Object.keys(r.routes).length !== Object.keys(o.routes).length) withWriteLock_(() => {
+    clearCache();
+    const t = read(TAB.people), row = t.rows.find(x => S(x.person_id) === S(o.row.person_id));
+    if (row) lessonSave_(t, row, lessonsOfRow_(row), null, r.routes);
+  }, { wait: 5000, busy: () => null });
+  return r.leads;
+}
+/* EVERY EVENT WITH A PLACE on these days (yyyy-mm-dd): each lesson's occurrences ('L:<id>@<at>') and the owner's Docket events with a placeId
+   ('D:<n>@<at>', n its place in the list), each with its place record. */
+function placeEventsOn_(days, docketItems) {
+  const places = allPlaces_(), out = [], last = days.slice().sort().pop();
+  if (!last) return out;
+  const add = (pre, it, pl) => lessonOccurPure_(it, last).map(a => S(a).slice(0, 16)).filter(a => days.indexOf(a.slice(0, 10)) >= 0)
+    .forEach(a => out.push({ key: pre + '@' + a, at: a, place: pl }));
+  allLessons_().forEach(x => { const pl = placeFindPure_(places, S(x.ls.placeId), ''); if (pl) add('L:' + S(x.ls.id), x.ls, pl); });
+  (docketItems || []).forEach((it, n) => { const pl = it && S(it.placeId) && it.start ? placeFindPure_(places, S(it.placeId), '') : null; if (pl) add('D:' + n, it, pl); });
+  return out;
+}
+/* THE OWNER'S DOCKET EVENTS' LEADS TODAY (by their place in the list): what dkSort_ reads as `lead`, worked out, never stored. */
+function docketLeads_(items, now) {
+  const day = /^\d{4}-\d\d-\d\d/.test(S(now)) ? S(now).slice(0, 10) : lsIso_(Math.floor(Date.now() / 6e4)).slice(0, 10);
+  const L = placeLeads_(placeEventsOn_([day], items)), out = {};
+  Object.keys(L).forEach(k => { const m = /^D:(\d+)@/.exec(k); if (m && !(m[1] in out)) out[m[1]] = L[k]; });
   return out;
 }
 /* A PERSON'S LESSONS CELL, read; never throws. */

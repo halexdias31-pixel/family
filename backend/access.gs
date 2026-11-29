@@ -310,6 +310,27 @@ function docketBefore28NovRun_() {
   return said + ' (the old cell in ' + DK_BEFORE_BACKUP + ')';
 }
 
+/* NO TYPED LEAD (owner, 29 Nov: a place's minutes to get there are worked out, booking.gs placeLeadsPure_): `lead` removed from every lessons
+   cell's places and every todo cell's Docket items; nothing else touched. Backup tab first (each old cell), read back; none to change is
+   "nothing to do", so a re-run is a no-op. tools/place-lead.js. */
+const PLACE_LEAD_BACKUP = 'backup_place_lead_29nov';
+function placeLead29NovRun_() {
+  const t = read(TAB.people), parse = v => { try { return JSON.parse(S(v)); } catch (e) { return null; } }, want = [];
+  t.rows.forEach(r => {
+    const c = parse(r.lessons);
+    if (c && Array.isArray(c.places) && c.places.some(p => p && 'lead' in p)) { c.places.forEach(p => { if (p) delete p.lead; }); want.push([r, 'lessons', JSON.stringify(c)]); }
+    const d = parse(r.todo), items = d && Array.isArray(d.lists) ? [].concat(...d.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
+    if (items.some(it => it && 'lead' in it)) { items.forEach(it => { if (it) delete it.lead; }); want.push([r, 'todo', JSON.stringify(d)]); }
+  });
+  if (!want.length) return 'nothing to do';
+  const ss = t.sheet.getParent(), bk = ss.getSheetByName(PLACE_LEAD_BACKUP) || ss.insertSheet(PLACE_LEAD_BACKUP);
+  want.forEach(([r, col]) => { bk.appendRow([new Date(), S(r.person_id), col, S(r[col])]);
+    if (S(bk.getRange(bk.getLastRow(), 4).getValue()) !== S(r[col])) throw new Error('the backup did not read back - nothing changed'); });
+  want.forEach(([r, col, cell]) => { if (!setCell(t, r, col, cell)) throw new Error('the people tab has no ' + col + ' column'); });
+  clearCache();
+  return want.length + ' cell(s) without a typed lead (the old cells in ' + PLACE_LEAD_BACKUP + ')';
+}
+
 /* SHOPPING BEFORE A MEAL, EXERCISE BEFORE THE SHOWER, CYCLE ITEMS BEFORE ONE-OFFS (owner, 28 Nov: buy food before eating it; shower after sweating;
    the plan's old cycle tier, now a fact in the data): each pair [title keys, before] by docketPlanKey_ (any case): Shopping gets "meal", Exercise
    "Shower"; every item with `repeat` gets "one-offs"; each added to its `before` only when not already there (any case); nothing else touched. Backup tab first, the size cap, read back; none to change is "nothing to do", so a re-run is a no-op. tools/docket-before.js. */
@@ -804,6 +825,11 @@ const MIGRATIONS = [
     retry: true,
     what: "the owner's Shower before Minox, Floss before Brush teeth, Short walk and Wash up deleted, the food lines rotating (a Fats line added), Exercise as push, pull, legs and core lines, Shopping marking food bought, the food and exercise rows from docket_seed_28nov (backup tab first)",
     run: () => docketFood28NovRun_() },
+  /* GETTING THERE IS WORKED OUT (owner, 29 Nov): every typed `lead` gone from places and Docket items (backup tab first; a re-run a no-op). */
+  { id: 'place-lead-29nov',
+    retry: true,
+    what: "every place's and Docket item's typed minutes to get there (lead) removed: it is worked out from the addresses now (backup tab first)",
+    run: () => placeLead29NovRun_() },
   /* BOOKING IS ADDING TO THE ONE LIST (owner, 27 Nov): every live booking is a lesson in its learners' cells (backup tab first; a re-run a no-op). */
   { id: 'bookings-lessons-27nov',
     retry: true,

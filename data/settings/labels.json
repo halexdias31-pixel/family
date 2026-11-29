@@ -20,6 +20,7 @@
 {"group": "row-label", "key": "years_experience", "label": "years-teaching", "sort_order": 1, "active": true},
 {"group": "row-label", "key": "video", "label": "video-link", "sort_order": 2, "active": true},
 {"group": "row-label", "key": "travel_km", "label": "will-travel-km", "sort_order": 3, "active": true},
+{"group": "row-label", "key": "travel_mode", "label": "travel-mode", "sort_order": 3, "active": true},
 {"group": "row-label", "key": "favourite_colour", "label": "favourite-colour", "sort_order": 4, "active": true},
 {"group": "row-label", "key": "venues_ok", "label": "venues-you-teach-at", "sort_order": 5, "active": true},
 {"group": "row-label", "key": "manager", "label": "your-manager", "sort_order": 6, "active": true},

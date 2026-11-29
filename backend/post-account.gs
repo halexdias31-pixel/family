@@ -740,6 +740,11 @@ function docketTidy_(lists) {
   const all = [].concat(...(Array.isArray(lists) ? lists : []).map(l => (Array.isArray(l && l.items) ? l.items : [])));
   return all.length ? [{ name: 'Docket', items: listTidy_('docket', all, 'whole') }] : [];
 }
+/* THE OWNER'S ONE LIST'S ITEMS, in order, from their todo cell. */
+function docketItemsOf_(row) {
+  let got = null; try { got = JSON.parse(S(row && row.todo)); } catch (e) { got = null; }
+  return [].concat(...(got && Array.isArray(got.lists) ? got.lists : []).map(L => (L && Array.isArray(L.items) ? L.items : [])));
+}
 function postDocketImport_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id)) return refuse_('err-not-signed-in', 'not-signed-in');
@@ -747,7 +752,7 @@ function postDocketImport_(body, action, began) {
   if (!isOwner_(me)) return refuse_('err-docket-owner', 'not-owner');
   const target = S(me.person_id);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its todoBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: todoBase_(S(me.todo)), pools: docketPools_() });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: todoBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()) });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: 'No lists to import — nothing was saved.' });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -824,6 +829,9 @@ function docketAddress_(p) {
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
   const lists = got && Array.isArray(got.lists) ? got.lists : [], items = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
   docketPoolsSet_();
+  /* HOW LONG TO GET THERE (owner, 29 Nov): each event's `lead` worked out from its place, for the plan only; never saved (the tidy drops it). */
+  const leads = docketLeads_(items, docketNow_());
+  Object.keys(leads).forEach(n => { if (items[n]) items[n].lead = leads[n]; });
   const r = docketAnswer_(items, docketNow_(), p, docketLeaves_(items));
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;
