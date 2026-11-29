@@ -418,12 +418,7 @@ function lessonLengthsPure_(codes) {
   for (let m = 30; m <= Math.min(best * 60, LESSON_MINUTES_MAX); m += 30) out.push(m);
   return out;
 }
-/* A PERSON'S DOCKET ITEMS (their `todo` cell's lists), read; never throws. */
-function docketItemsOf_(r) {
-  let d = null; try { d = JSON.parse(S(r && r.todo)); } catch (e) { d = null; }
-  return d && Array.isArray(d.lists) ? [].concat(...d.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
-}
-/* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket and the lessons they teach (availFromGapsPure_). */
+/* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket (post-booking.gs docketItemsOf_) and the lessons they teach (availFromGapsPure_). */
 function tutorAvail_(r) {
   const id = S(r && r.person_id), now = lsIso_(Math.floor(Date.now() / 6e4));
   return availFromGapsPure_(docketItemsOf_(r), id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], now);
