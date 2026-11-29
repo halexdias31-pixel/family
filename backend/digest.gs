@@ -410,7 +410,7 @@ function digestSummary_(items, days, lib, week) {
     + '<span style="color:' + ink.dim + '">' + label + '</span> ' + esc(S(text)) + '</p>';
   /* THE SITE'S PANE — `.pane`, #101010 inside a faint rim, rounded — every fill said, so a dark inbox has nothing to invert into mud. */
   const html = '<table role="presentation" class="kp" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + ink.pane + '" style="border:1px solid ' + ink.paneLine
-    + ';border-radius:14px;margin:4px 0 16px"><tr><td style="padding:16px 14px">'
+    + ';border-radius:0;margin:4px 0 16px"><tr><td style="padding:16px 14px">'
     /* A HEADING NOBODY SCROLLS PAST (the owner missed the first one, 20 Oct): the size of a title, then the topics before any figure. */
     + '<p class="gi" style="margin:0 0 10px;font-size:17px;line-height:1.3;font-weight:bold;color:' + ink.gold + '">Summary of the week</p>'
     + (said ? '<p style="margin:0 0 8px">' + esc(S(said)) + '</p>' : '')
@@ -633,7 +633,7 @@ function digestTheirAnswer_(q, a) {
   /* A COLUMN VECTOR TYPED ON THE KEYPAD (`⟮5,-4⟯`, 385) stacked in one pair of brackets, as the site draws it */
   const vec = /\u27ee([^\u27ee\u27ef,]*),([^\u27ee\u27ef]*)\u27ef/g;
   const plain = s => ({ text: s.replace(vec, '($1 over $2)'), html: esc(S(s)).replace(vec,
-    '<span style="display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;padding:0 4px;border-left:1.5px solid currentColor;border-right:1.5px solid currentColor;border-radius:7px/16px">$1<br>$2</span>') });
+    '<span style="display:inline-block;vertical-align:middle;text-align:center;line-height:1.15;padding:0 4px;border-left:1.5px solid currentColor;border-right:1.5px solid currentColor;border-radius:50%">$1<br>$2</span>') });
   if (/^drawing · /.test(t)) return { text: 'a drawing (it is on the site)', html: '<i>a drawing (it is on the site)</i>' };
   if (q) {
     const opts = S(q.choices).split('|').map(x => x.trim()).filter(Boolean);
