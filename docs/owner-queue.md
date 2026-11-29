@@ -279,3 +279,20 @@ Open: Bible plan by reading time instead of chapters (owner to decide); travel f
 29 Nov (later), approved: Docket item place from its kind; places' opening hours; siblings from shared parents; payment due = first lesson's date; picture sizes from screen + finger scale; subject colours from their place in the web; reading minutes from word count (chapters stay the unit: one chapter a reading); tutor subjects from qualifications; who can take a lesson (subject, level, Docket gaps, travel); invoice name/address from the parent's record; a question's equipment from what its drawing uses; Docket groups from what items share; question language from the child's language; past-paper questions linked to concepts by what they ask; currency/timezone/language per place and person; meal/exercise lines from the lists; set length from the concept; search words from content; version from date. Travel stays £5 flat. Topic names and distinctions: derive (see concept web).
 - Languages: matching each country's curriculum (in its own language) to the concept web, so adding a country's view works for any language (owner, 29 Nov).
 - Unifications (owner 29 Nov): 1 one schema (running); 2 one codebase front+back, no generated backend copies; 3 build on deploy, generated files not committed; 4 one time model (Docket items, lessons, events, deadlines as one kind); 5 Ledger tidy: backup tabs to one archive file, leftover tabs removed (needs owner's explicit go-ahead to delete tabs).
+
+## 29 Nov — master queue (everything agreed, not yet running)
+Running now: drastic cuts (unused checks, finished jobs, history/notes deleted, rulebook deleted → 3 lines in CLAUDE.md, e-ink + Videos deleted); unification #1 one schema.
+Then, in order:
+1. Single back-end handler: one generic save/delete/read from schema + relationships (accept a few days of small breakages).
+2. One renderer to the end: UI = schema + data + viewer; delete every other HTML-drawing path; remaining hand-placed buttons → actions.
+3. Validation from the schema at save time (replaces checks).
+4. Unification #2 one codebase front+back (no generated backend copies).
+5. Unification #3 build on deploy (generated files not committed); then fix finder-tags hanging in work areas.
+6. Build derives its own order (steps declare reads/writes).
+7. Unification #4 one time model (Docket items, lessons, events, deadlines).
+8. Words from field/kind names; spreadsheet columns from the schema; kinds from data shape.
+9. Remaining derivations: Docket item place from kind; groups from what items share; meal/exercise lines from lists; food portions from targets; exercise progression; places' opening hours; picture sizes; subject colours from the web; reading minutes from length; marks from steps; reading level from words; equipment from drawing; set length from concept; search words from content; question language from the child's; grade boundaries from boards' data; version from date.
+10. Subject boundaries and names derived from the concept web's clusters.
+11. Remaining Ledger backup tabs deleted once their jobs are gone (already archived).
+Paused (owner): learning content — A-level maths, past papers linked by content, unlinked concepts, science, English, any-language curriculum matching.
+Owner only: essay page numbers (4 Dec); ICO number + insurer; business socials; a regular lesson's subject (for pricing); look at the site.
