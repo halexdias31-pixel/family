@@ -781,11 +781,20 @@ function configPublic_(cfg) {
   return out;
 }
 
-/* ---------- THE SEVEN CONFIG ROWS docs/policies/*.md fill their placeholders from; '' when a row is absent. */
+/* ---------- THE SEVEN CONFIG ROWS docs/policies/*.md and the business profile fill from; '' when a row is absent. */
+/* `address` is never the row itself (owner, 28 Nov): only its town and area, `policyArea_`, reach a phone. */
 function policyContacts_(cfg) {
   const c = cfg || {}, v = k => S(c[k] == null ? '' : c[k]);
   return { dsl: v('policy_dsl_name'), deputy: v('policy_deputy_dsl'), email: v('policy_email'), phone: v('policy_phone'),
-    address: v('policy_address'), ico: v('policy_ico'), insurer: v('policy_insurer') };
+    address: policyArea_(v(POLICY_ADDRESS_KEY)), ico: v('policy_ico'), insurer: v('policy_insurer') };
+}
+/* THE TOWN AND AREA OF AN ADDRESS, derived, never typed twice: its comma or line parts less any with a digit (a house number, a postcode), */
+/* a street ending in a street word, or a postcode; the last two left (locality, city). '' when nothing safe is left. */
+const POLICY_STREET_RE = /\b(road|rd|street|st|lane|ln|avenue|ave|close|drive|dr|way|court|ct|crescent|place|pl|gardens|grove|terrace|row|walk|square|mews|hill|parade|rise|view|vale|green|end|yard|wharf|flat|apartment|house|cottage|farm)\.?$/i;
+function policyArea_(addr) {
+  const parts = S(addr).split(/[,\n]+/).map(x => x.trim()).filter(Boolean)
+    .filter(x => !/\d/.test(x) && !POLICY_STREET_RE.test(x));
+  return parts.slice(-2).join(', ');
 }
 
 /* ---------- THE RULES (496): `{set: {id: 'universal'}, hist: [{id, was, to, at}]}`, known unlocked ids only; null when broken ---------- */

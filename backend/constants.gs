@@ -630,7 +630,11 @@ const CONFIG_RESEEDED = [
 /* ---------- THE CONFIG KEYS NO PHONE IS SENT § */
 const FILMS_FOLDER_KEY = 'films_folder';
 const OWNER_EMAIL_KEY = 'owner_email';
-const CONFIG_PRIVATE = [FILMS_FOLDER_KEY, OWNER_EMAIL_KEY];
+/* THE BUSINESS'S HOME ADDRESS (owner, 28 Nov) is the owner's home: never sent; a phone is sent only its town and area (`policyArea_`). */
+const POLICY_ADDRESS_KEY = 'policy_address';
+const CONFIG_PRIVATE = [FILMS_FOLDER_KEY, OWNER_EMAIL_KEY, POLICY_ADDRESS_KEY];
+/* THE BUSINESS PROFILE'S ROWS (owner, 28 Nov: the business is an account like any other): the config keys `business:save` may write, admin only. */
+const POLICY_KEYS = ['policy_email', 'policy_phone', POLICY_ADDRESS_KEY, 'policy_ico', 'policy_insurer', 'policy_dsl_name', 'policy_deputy_dsl'];
 /* THE RULES (496): config's `rules` row, `{set, hist}`; js/rules.js registers each rule. A locked one is in RULES_LOCKED and never saved universal. */
 const RULES_KEY = 'rules';
 /* THE IDS AND THE LOCKED ONES ARE settings.json `siteRules` (SHARED_SETTINGS); tools/shared-lists.js holds js/rules.js to them. */

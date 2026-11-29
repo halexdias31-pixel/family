@@ -133,6 +133,7 @@ const ORDER = [
   'profile-roles', // the profile-roles check (rule 1.75, queue 4h): each role's Settings cards held against permissions.json's see rows; a card out of place fails the build
   'hist-db',      // the one-history-shape check (rule 1.75, unify batch 4): the four history kinds come from js/library.js HIST_DB and labels.json hist-link/hist-kind; a prefix list, kind label or link-column list written elsewhere fails the build
   'shared-lists', // the shared-lists check (rule 1.1 by 1.75, owner 20 Nov): every list or limit both sides keep comes from settings.json via SHARED_SETTINGS; fails the build
+  'business-profile', // the business-profile check (rule 1.75, owner 28 Nov: the business is an account like any other): Find › Profiles has its person card showing the settings' email, phone, ICO number, insurer and safeguarding lead and the policies; no house number or street reaches a phone (payload, profile, policy [address]: the derived town and area only); only an admin may edit it; --prove; fails the build
   'build-stamp',  // everything served -> index.html's BUILD_STAMP; last
 ];
 /* THE FAST SET (owner, 28 Nov: "switch to that now"): a change ships once its own checks pass with these — every step that writes what is served
