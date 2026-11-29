@@ -531,7 +531,7 @@ html { background: var(--bg); }
 /* ---------- A BUTTON OR TILE THAT IS WAITING SHOWS THE ONE RING (owner, 12 Nov): drawn by the WAITING block below, scaled to 1em. */
 .btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before { content: ''; margin: 0 var(--s2); }
 /* A TILE WAITING SHOWS THE RING IN PLACE OF ITS MARK. */
-.tile:is(.is-busy, [aria-busy="true"]) { opacity: 1; background: color-mix(in srgb, var(--white) 3%, transparent);
+.tile:is(.is-busy, [aria-busy="true"]) { opacity: 1; background: transparent;
   border-color: var(--line-soft); cursor: progress; }
 .tile:is(.is-busy, [aria-busy="true"]) svg { display: none; }
 .btn.ghost { background: transparent; color: var(--gold); border: 1px solid var(--line); }
@@ -2870,7 +2870,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
   width: var(--tile); height: var(--tile); padding: 0; flex: none; box-sizing: border-box;
   /* ROUND (508): the owner, "turn all tiles into circles"; a square plate, so a circle; its focus ring follows the radius. */
   color: var(--ink); border-radius: var(--r-round);
-  background: color-mix(in srgb, var(--white) 3%, transparent);
+  background: transparent; /* ONE BUTTON FILL (unify, 29 Nov): bare, as the most-used button; the ring alone draws the tile. */
   border: 1px solid var(--line);
   font: 600 var(--fs-small)/1 var(--mono);
   text-decoration: none; cursor: pointer;

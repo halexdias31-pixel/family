@@ -1,22 +1,22 @@
 {
   "about": "The unify ratchet (tools/one-shape-ratchet.js, owner 28 Nov): distinct computed values per kind.property on the main screens. Written by the build; a count may only fall.",
   "counts": {
-    "card.radius": 3,
-    "card.padding": 3,
-    "card.border": 3,
+    "card.radius": 2,
+    "card.padding": 2,
+    "card.border": 2,
     "card.shadow": 1,
-    "card.background": 3,
+    "card.background": 2,
     "card.gap": 0,
     "card.margin": 2,
-    "button.radius": 3,
-    "button.padding": 3,
+    "button.radius": 2,
+    "button.padding": 2,
     "button.border": 12,
     "button.shadow": 1,
-    "button.background": 13,
+    "button.background": 11,
     "button.font-size": 2,
     "button.color": 11,
     "text.font-size": 1,
     "text.color": 4,
-    "card.shape": 3
+    "card.shape": 2
   }
 }
