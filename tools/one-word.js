@@ -4,7 +4,7 @@
    (1) one phrase is written under two keys (trailing stops and spaces aside) — merge them and keep the old key in `aliases`;
    (2) a string literal in js/ or backend/*.gs equals a words.json value — 12+ characters, or one of the SHORT phrases — outside a generated
        file or BEGIN…END block: the same text written twice;
-   (3) a `label` in labels.json, kinds.json or facets.json is not a words.json key (UNIFY AFTER 1): the label's words written there, not named. OWED lists the other lanes' files still to do; printed as owed. */
+   (3) a `label` in labels.json or kinds.json (its facets too) is not a words.json key (UNIFY AFTER 1): the label's words written there, not named. OWED lists the other lanes' files still to do; printed as owed. */
 'use strict';
 const SD = require('./lib/site-data.js');
 const fs = require('fs'), path = require('path');
@@ -72,7 +72,7 @@ async function run() {
   const lab = labels();
   if (lab.length) {
     lab.slice(0, 20).forEach(d => console.log('  ' + d));
-    throw new Error('one-word: ' + lab.length + ' label(s) in labels/kinds/facets.json are words, not a words.json key — add the words to words.json and name the key');
+    throw new Error('one-word: ' + lab.length + ' label(s) in labels/kinds.json are words, not a words.json key — add the words to words.json and name the key');
   }
   const dup = twice();
   if (dup.length) {
@@ -82,7 +82,7 @@ async function run() {
   const hits = scan();
   const owed = hits.filter(h => OWED.includes(h.f)), bad = hits.filter(h => !OWED.includes(h.f));
   const per = {}; owed.forEach(h => (per[h.f] = (per[h.f] || 0) + 1));
-  console.log('one-word: every label in labels/kinds/facets.json a words.json key; no phrase under two keys; ' + hits.length + ' literal(s) repeat words.json; owed by other lanes: ' + (Object.entries(per).map(([f, n]) => f + ' ' + n).join(', ') || 'none'));
+  console.log('one-word: every label in labels/kinds.json a words.json key; no phrase under two keys; ' + hits.length + ' literal(s) repeat words.json; owed by other lanes: ' + (Object.entries(per).map(([f, n]) => f + ' ' + n).join(', ') || 'none'));
   if (bad.length) {
     bad.forEach(h => console.log('  ' + h.rel + ':' + h.line + ' ' + JSON.stringify(h.s) + ' is text_(\'' + h.key + '\')'));
     throw new Error('one-word: ' + bad.length + ' literal(s) repeat a words.json value — read them through text_(key)');

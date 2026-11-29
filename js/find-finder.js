@@ -264,8 +264,8 @@ function taxonomyRead_() {
   });
   return out;
 }
-/* THE HELPERS A facets.json `read` {by: "fn"} MAY NAME (batch 6): const arrows in other files, so each is called through here, never looked up on window; `col` "name.key" reads one key of its answer. */
-/* ONE WHAT SORT (UNIFY AFTER 3, 23 Nov): an item's own sort, whichever kind it is (facets.json documentType); no item carries two of these. */
+/* THE HELPERS A kinds.json facet `read` {by: "fn"} MAY NAME (batch 6): const arrows in other files, so each is called through here, never looked up on window; `col` "name.key" reads one key of its answer. */
+/* ONE WHAT SORT (UNIFY AFTER 3, 23 Nov): an item's own sort, whichever kind it is (kinds.json facet documentType); no item carries two of these. */
 const sortOf_ = x => x.documentType || x.projectType || x.practicalType || x.boxKind || x.mKind || (specTreeOf_(x).topic ? 'Exam topics' : '');
 const FACET_FN = {
   mechScope_: x => mechScope_(x),
@@ -290,7 +290,7 @@ const FACET_FN = {
   sortOf_: x => sortOf_(x),
 };
 const facetFn_ = c => { const [f, k] = c.split('.'); return k ? x => (FACET_FN[f](x) || {})[k] : FACET_FN[f]; };
-/* ONE-LINE COLUMN READERS ARE DATA (batch 4): a facets.json row's `read` {by, col} names one of these; FACET_READ keeps only facets with real code. */
+/* ONE-LINE COLUMN READERS ARE DATA (batch 4): a kinds.json facet row's `read` {by, col} names one of these; FACET_READ keeps only facets with real code. */
 const FACET_BY_READ_ = {
   row: c => ({ of: x => x[c] || '' }),
   writing: c => ({ of: x => writingAt_(x, c) }),
@@ -373,7 +373,7 @@ const FACET_READ = {
 };
 
 
-/* THE FUNNEL'S QUESTIONS (rule 1.80): data/settings/facets.json (ITEM_KINDS.facets) is each one's label, order and whether it is asked; FACET_READ only how it reads an item. */
+/* THE FUNNEL'S QUESTIONS (rule 1.80): kinds.json's facets (ITEM_KINDS.facets) is each one's label, order and whether it is asked; FACET_READ only how it reads an item. */
 let FACET_LIVE = null;
 function facetList() {
   return FACET_LIVE || (FACET_LIVE = ITEM_KINDS.facets.filter(f => f.active !== false && FACET_READ[f.field])

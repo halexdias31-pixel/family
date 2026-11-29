@@ -52,7 +52,7 @@ function shapeFault(r, ids) {
 /* EVERYTHING THE CHECK LOOKS AT, gathered once */
 function gather() {
   const words = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings', 'words.json'), 'utf8')).words;
-  const facets = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings', 'facets.json'), 'utf8'));
+  const facets = require('./lib/site-data.js').facets(true);
   const app = VQ.appCode(), call = app.call, ctx = app.ctx;
   call('qtMarker_(workRow_({row:{}}))'); call('padGrid_', true); call('CARD_BLOCKS', true);
   call('text_'); vm_words(ctx, call);

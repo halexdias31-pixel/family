@@ -87,7 +87,7 @@ function inkParts() {
   return '/* from style.css :root (tools/cards-gen.js DIGEST_INK_TOKENS) */\nconst DIGEST_INK = ' + JSON.stringify(inkOf()).replace(/":"/g, '": "').replace(/","/g, '", "') + ';';
 }
 /* THE EMAIL'S TAGS, FROM THE SITE'S ONE RULE (owner rule 1.1, 16 Nov): no hand table of facets or colours in the backend. */
-/* DIGEST_TAG_FIELDS: data/settings/facets.json's live facets in its order (the site's one facet list, rule 1.80). */
+/* DIGEST_TAG_FIELDS: kinds.json's facets (site.facets and each kind's, SD.facets()) in its order (the site's one facet list, rule 1.80). */
 /* DIGEST_TAG_INK: each hue `hN` as style.css's `--hue-N`, the colour `[data-tag="hN"]` draws. */
 const cardTags = () => { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/tags.json'), 'utf8')); return { max: j.max, kinds: j.kinds }; };
 function tagParts() {
@@ -99,7 +99,7 @@ function tagParts() {
   const re = /--hue-(\d+):\s*(#[0-9a-fA-F]{3,8})/g;
   while ((m = re.exec(css))) if (!(('h' + m[1]) in ink)) ink['h' + m[1]] = m[2];
   if (!Object.keys(ink).length) throw new Error('tools/cards-gen.js: style.css has no `--hue-N: #…` tokens');
-  return '/* from data/settings/facets.json and style.css --hue-N */\n'
+  return '/* from data/settings/kinds.json facets and style.css --hue-N */\n'
     + 'const DIGEST_TAG_FIELDS = ' + JSON.stringify(fields).replace(/","/g, '", "') + ';\n'
     + 'const DIGEST_TAG_INK = ' + JSON.stringify(ink).replace(/":"/g, '": "').replace(/","/g, '", "') + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): data/settings/tags.json, the site's js/kinds.js CARD_TAGS, read by the one picker tagsKept_. */
