@@ -8,7 +8,8 @@
    Meet link is the Join button; siblings share one lesson, and one date can swap a learner for that date only (the payer or the owner, never
    a stranger); on the booking's first day (not before) the owner's Docket shows "Invoice <family> — £X (N lessons)", the one price times the
    lessons from start to end; "Pay <tutor> — £Y (N lessons)" counts only lessons actually taught, and its tick marks them paid; a lesson
-   cancelled after the invoice lands on the family's next invoice; the money is never stored (no invoice or pay record anywhere); only the
+   cancelled after the invoice lands on the family's next invoice; a weekly lesson with no end date (owner, 29 Nov: open-ended) makes no
+   invoice but "<family>: set an end date to invoice" on the owner's Docket, and another company's open-ended lesson none; the money is never stored (no invoice or pay record anywhere); only the
    owner sees it. Each rule proved by breaking the result (--prove prints it). No real names or text, by design. Run by tools/build.js. */
 'use strict';
 const vm = require('vm');
@@ -89,6 +90,14 @@ function scene() {
   m.paid = d.call('postLessonPaid_', { personId: 'P-ADM', lessonId: id, term: pay && pay.term, paid: '1' });
   m.inv = d.call('postLessonPaid_', { personId: 'P-ADM', lessonId: id, term: 'invoice', paid: '1' });
   m.afterTick = money(d.seen('P-ADM')).filter(x => x.lessonId === id);
+  /* (6) NO END DATE (owner, 29 Nov): Saturdays 14:00 for Kai, @family and through another company, both open-ended. */
+  const f = at(B, '2026-11-20T10:00');
+  m.openOurs = f.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-K2', tutorId: 'P-TUT', start: '2026-11-28T14:00', minutes: 60, rrule: 'FREQ=WEEKLY', subject: 'Maths', place: 'Online' });
+  m.openTheirs = f.call('postAddLesson_', { personId: 'P-ADM', learnerId: 'P-K3', payerId: 'P-PAR', tutorId: 'P-TUT', start: '2026-11-24T18:00', minutes: 60, rrule: 'FREQ=WEEKLY', subject: 'Maths', through: 'Madeup Tutors Ltd' });
+  const g = at(B, '2026-12-15T09:00'), gs = g.seen('P-ADM');
+  m.openMoney = money(gs).filter(x => x.lessonId === (m.openOurs.lesson && m.openOurs.lesson.id));
+  m.openTheirsMoney = money(gs).filter(x => x.lessonId === (m.openTheirs.lesson && m.openTheirs.lesson.id));
+  m.drawOpen = draw(gs, '2026-12-15 09:00');
   const e = at(B, '2027-01-04T09:00');
   m.jan = money(e.seen('P-ADM')).filter(x => x.lessonId === nid);
   m.otherMoney = money(e.seen('P-ADM')).filter(x => x.lessonId === (m.other.lesson && m.other.lesson.id));
@@ -116,6 +125,9 @@ const RULES = [
     && one(m.dec, 'pay').length === 1 && /£45\.00 \(3 lessons\)$/.test(one(m.dec, 'pay')[0].title) && err(m.payByTut) && m.paid.success && one(m.afterTick, 'pay').length === 0
     && one(m.afterTick, 'invoice')[0].done === true],
   ['a lesson cancelled after the invoice lands on the family\'s next invoice', m => m.ex && one(m.jan, 'invoice').length === 1 && /£75\.00 \(3 lessons\)$/.test(one(m.jan, 'invoice')[0].title) && m.next.lesson.dates.length === 4],
+  ['a weekly lesson with no end date runs until stopped: @family makes no invoice but "<family>: set an end date to invoice", another company\'s nothing', m => m.openOurs && m.openOurs.success === true && m.openOurs.lesson.end === ''
+    && m.openTheirs && m.openTheirs.success === true && one(m.openMoney, 'invoice').length === 0 && one(m.openMoney, 'end-date').length === 1
+    && /^Pat\b.*: set an end date to invoice$/.test(one(m.openMoney, 'end-date')[0].title) && /Pat[^|]*: set an end date to invoice/.test(m.drawOpen) && m.openTheirsMoney.length === 0],
   ['the money is never stored, and only the owner sees it', m => !/INV-|PAY-|Invoice |"money"/.test(m.cells) && m.firstPar.concat(m.firstTut, m.firstKid).every(l => !('money' in l))
     && !/Invoice|Pay Tam/.test(m.drawPar + m.drawKid + m.drawTut) && !MONEY.some(k => m.firstKid.some(l => k in l))],
 ];
@@ -126,7 +138,8 @@ function prove(m) {
     x => { x.drawKid = ''; }, x => { x.who[2] = ['P-K1', 'P-K3']; }, x => { x.who[1] = ['P-K1', 'P-K2']; }, x => { x.swapStr = { success: true }; },
     x => { x.before.push({ kind: 'invoice' }); }, x => { x.firstMoney = x.firstMoney.filter(y => y.kind !== 'invoice'); }, x => { one(x.firstMoney, 'invoice').forEach(y => { y.title = y.title.replace('4 lessons', '3 lessons'); }); },
     x => { one(x.dec, 'pay')[0].title = 'Pay Tam — £60.00 (4 lessons)'; }, x => { x.payByTut = { success: true }; }, x => { x.afterTick.push({ kind: 'pay' }); },
-    x => { one(x.jan, 'invoice')[0].title = 'Invoice Pat — £100.00 (4 lessons)'; }, x => { x.cells += 'INV-'; }, x => { x.firstPar[0].money = []; }, x => { x.drawKid += 'Invoice'; }];
+    x => { one(x.jan, 'invoice')[0].title = 'Invoice Pat — £100.00 (4 lessons)'; }, x => { x.cells += 'INV-'; }, x => { x.firstPar[0].money = []; }, x => { x.drawKid += 'Invoice'; },
+    x => { x.openOurs = { error: 'When is the last lesson?' }; }, x => { x.openMoney.push({ kind: 'invoice' }); }, x => { x.openMoney = x.openMoney.filter(y => y.kind !== 'end-date'); }, x => { x.openTheirsMoney.push({ kind: 'end-date' }); }, x => { x.drawOpen = ''; }];
   return breaks.map((b, i) => { const x = cp(m); b(x); return RULES.some(([, r]) => { try { return !r(x); } catch (e) { return true; } }) ? -1 : i; }).filter(i => i >= 0);
 }
 function run() {

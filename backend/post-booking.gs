@@ -409,7 +409,7 @@ function lessonPrice_(b, tutor, dates, minutes) {
   const total = Math.round(N(P.price) * 100);
   return { totalPence: total, perLessonPence: Math.round(total / dates.length), tutorPayPence: Math.round(N(P.tutorPay) * 100) };
 }
-/* THE LAST LESSON'S DAY (yyyy-mm-dd): the end date asked, else the repeat's UNTIL, else (no repeat) the first lesson's day; '' when a repeat has no end. */
+/* THE LAST LESSON'S DAY (yyyy-mm-dd): the end date asked, else the repeat's UNTIL, else (no repeat) the first lesson's day; '' when a repeat has no end (open-ended, owner 29 Nov). */
 function lessonEnd_(body, it) {
   const asked = S(body.end || body.endDate).slice(0, 10), u = /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(S(it.rrule));
   if (/^\d{4}-\d\d-\d\d$/.test(asked)) return asked;
@@ -457,10 +457,11 @@ function lessonShape_(me, body, it) {
   const meet = (place && lessonMeet_(place.meet)) || lessonMeet_(body.meet);
   if (S(body.meet) && !lessonMeet_(body.meet)) return { error: 'An online lesson takes a Google Meet link (https://meet.google.com/…).' };
   /* FROM TODAY (or the first one) TO THE END DATE, EVERY WEEK, NO HOLIDAY SKIPPED: money counts forward only (owner, 28 Nov). */
+  /* NO END DATE (owner, 29 Nov): open-ended, every week until stopped; its dates are drawn a year ahead (lessonHorizonPure_), end ''. */
   const end = lessonEnd_(body, it);
-  if (!end) return { error: 'When is the last lesson? Lessons run every week from the start date to the end date.', why: 'no-end' };
   const now = lsIso_(Math.floor(Date.now() / 6e4)), from = now.slice(0, 10);
-  const plan = lessonPlanPure_(Object.assign({}, it, { start: lessonFirstFromPure_(it, now) || it.start }), end);
+  const plan = lessonPlanPure_(Object.assign({}, it, { start: lessonFirstFromPure_(it, now) || it.start }), end || lessonHorizonPure_(now));
+  if (!end && plan.term) plan.term.name = 'from ' + LESSON_DMY_(plan.term.from);
   const dates = plan.dates.filter(d => d > now);
   if (!plan.term || !dates.length) return { error: 'No lesson falls between the start date and the end date.' };
   /* THE TUTOR'S YES IN ADVANCE, and nobody booked twice. */
@@ -584,6 +585,8 @@ function postLessons_(body, action, began) {
         .sort((a, b) => (S(a.end) < S(b.end) ? 1 : -1))[0] || null;
       o.money = lessonMoneyPure_(x.ls, now, { family: named(x.ls.payerId), tutor: o.tutor }, prior);
     }
+    /* AN OPEN-ENDED LESSON (no end date) keeps going: its dates drawn afresh a year ahead of today. */
+    if (!S(x.ls.end) && S(x.ls.rrule)) o.dates = lessonOccurPure_(x.ls, lessonHorizonPure_(now)).filter(d => d >= S(x.ls.from || '').slice(0, 10));
     out.push(o); });
   return jsonOut({ success: true, lessons: out });
 }
