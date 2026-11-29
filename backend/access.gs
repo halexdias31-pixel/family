@@ -518,7 +518,6 @@ const RUNNABLE = {
   clearPayloadCache: () => runClearPayloadCache_(),
   warmPayload: () => warmPayload(),
   checkEverything: () => checkEverything(),
-  syncFilms: () => syncFilms(),
   libraryCopyStep: () => libraryCopyStep(),
   libraryStatus: () => libMigState_(),
   libImportDrive: () => runLibImportDrive_(),

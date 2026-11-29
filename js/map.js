@@ -10,14 +10,6 @@ const mapHtml_ = (name, ...parts) => cardBlocks_([mapHead_(name)].concat(parts))
 /* ---------- `draw` AND `pure`: WHAT THE BUILDER MAY DO WITH A WIDGET BEFORE ANYBODY ARRIVES § */
 const WIDGETS = [
 
-  /* ---------- VIDEOS — TYPE, TAP, WATCH § */
-  { id: 'videos', kind: 'reel', name: 'Videos', start: () => window.initVideos?.(),
-    /* DRAWN AHEAD FROM WHAT IS ALREADY HERE (`vidPaint_`): `initVideos` asks the network for the list and,
-       for an admin, the films' sync. */
-    draw: () => window.vidPaint_?.(),
-    stop: () => window.videosStop_?.(),
-    into: 'vid-box', what: 'The videos',
-    get html() { return mapHtml_('Videos', mapBox_('vid-box', 'vid-box')); } },
   /* ---------- NEWSPAPER (owner, 12 Nov): a Sunday paper's fun section, one page on one card, never endless — newspaper.js reads data/settings/newspaper.json. */
   /* `solid` — AN INSTRUMENT, NOT A CARD. § */
 
@@ -117,7 +109,7 @@ function dkSlot_(it, now) {
   const o = dkOccur_(it, d0, t + 400 * 1440), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
   return cur != null ? dkIso_(cur) : next != null ? dkIso_(next) : '';
 }
-/* THE ONE TICK: every done path (the card, ?eink, the private address) ticks through this. Pure: the items, which one, ticked or not, London's now. */
+/* THE ONE TICK: every done path (the card, the private address) ticks through this. Pure: the items, which one, ticked or not, London's now. */
 function dkTick_(items, i, on, now, pick) {
   const it = items[i];
   if (!it || it.standing === true) return false;
@@ -163,7 +155,7 @@ function dkTick_(items, i, on, now, pick) {
    The open order (ONE PRINCIPLE, owner 28 Nov: least total time, plus the items' own `before` facts; no tiers but these two): (-1) an event in
    hand, at its time; (2) an item whose latest start (a one-off's date and `until`) is before the time it would get if it waited behind every other
    open item, latest start first; (3) every other open item, cycle or one-off alike (cycle items first only as data: before: ["one-offs"]): the unattended
-   ones first (`runs`, longest first: they run while the rest is done), then the fewest minutes. Overdue is no reason to go first. Ties keep the list's order. The card, ?eink and the private address
+   ones first (`runs`, longest first: they run while the rest is done), then the fewest minutes. Overdue is no reason to go first. Ties keep the list's order. The card and the private address
    (backend/cards-gen.gs copies this) all read this one plan. Then `before` (below). tools/docket-plan.js and tools/docket-before.js check it. */
 function dkSort_(items, now, leaves) {
   /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov): an item without `minutes` takes this many, wherever the plan reads minutes. */
@@ -377,7 +369,7 @@ function dkSave_() {
     })
     .catch(() => { DK.say = 'Not saved — you look offline.'; dkPaint_(); }));
 }
-/* WHAT ?eink AND THE PRIVATE ADDRESS SAY: the plan's open items, then the later ones (each with when), then the missed ("new date?"), marked so.
+/* WHAT THE PRIVATE ADDRESS SAYS: the plan's open items, then the later ones (each with when), then the missed ("new date?"), marked so.
    Each row's `at` is the item's place (the tick's address). */
 function dkNowNextOf_(items, now, leaves) {
   const g = dkSort_(items, now, leaves), row = (i, tags, missed) => ({ at: String(i), title: dkTitle_(items[i], now, items), missed: !!missed, tags });
@@ -396,28 +388,7 @@ function dkMatch_(titles, what) {
   titles.forEach((t, k) => { const has = new Set(ws(t)), n = said.filter(w => has.has(w)).length; if (n > most) { most = n; best = k; } });
   return best;
 }
-/* THE E-INK PAGE (owner, 21 Nov; open the site with ?eink): the card's open items alone, black on white, large, still, in the card's order. A tick is the
-   card's (`data-dkf`). Owner-only: anybody else sees only the way to sign in. Redrawn each minute in place (only when it changed), so the screen does not
-   flash. tools/eink.js checks it matches the card's order. */
-function dkEinkHtml_(items, now, leaves) {
-  const m = dkNowNextOf_(items, now, leaves);
-  const row = r => '<li class="ek-row' + (r.missed ? ' is-missed' : '') + '"><label class="ek-tick">' + formInput_('type="checkbox" data-dkf="' + esc(r.at) + '" aria-label="' + esc('Done: ' + r.title) + '"')
-    + '<span class="ek-t">' + esc(r.title) + '</span>' + (r.tags.length ? '<span class="ek-tags">' + esc(r.tags.join(' · ')) + '</span>' : '') + '</label></li>';
-  return '<h1 class="ek-now">' + esc(m.head) + '</h1>' + (m.rows.length ? '<ol class="ek-rows">' + m.rows.map(row).join('') + '</ol>' : '<p class="ek-say">' + esc(m.done) + '</p>');
-}
-const EINK = /(?:^|[?&])eink(?:[=&]|$)/.test(location.search);
-function dkEinkPaint_() {
-  let box = $('eink');
-  if (!box) { box = document.createElement('main'); box.id = 'eink'; document.body.appendChild(box); document.documentElement.classList.add('eink'); }
-  const owner = typeof may_ === 'function' && may_('owner');
-  const html = owner ? dkEinkHtml_(dkLoad_(), dkNow_(), dkLeavesNow_())
-    : '<p class="ek-say"><a class="ek-sign" href="' + esc(location.pathname) + '">' + esc(text_('dk-eink-sign-in')) + '</a></p>';
-  if (box.getAttribute('data-was') !== html) { box.innerHTML = html; box.setAttribute('data-was', html); }
-}
-/* AFTER THE WHOLE FILE HAS RUN (its consts, dkNow_ among them, exist only then); a throw here never stops the app beneath. */
-const dkEinkTry_ = () => { try { dkEinkPaint_(); } catch (e) { if (typeof oops_ === 'function') oops_(e, 'map:eink'); } };
-if (EINK) { setTimeout(dkEinkTry_, 0); setInterval(dkEinkTry_, 60000); }
-/* EACH APP LOAD, SIGNED IN AS THE OWNER: the Docket is asked fresh at once, so Find's docket card and ?eink draw the server's list too. */
+/* EACH APP LOAD, SIGNED IN AS THE OWNER: the Docket is asked fresh at once, so Find's docket card draws the server's list too. */
 setTimeout(() => { try { if (typeof may_ === 'function' && may_('owner') && typeof api === 'function') dkFetch_(); } catch (e) { if (typeof oops_ === 'function') oops_(e, 'map:dk-fetch'); } }, 0);
 /* THE WIDGET: what it has to say and the private address; the list itself is Find's one Docket card beside it (dkCard_). */
 function dkPaint_() {
@@ -634,7 +605,7 @@ function dkCard_() {
   return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: [].concat(...sections.filter(s => owner || s === 'lessons').map(s => DK_SECTIONS[s](g, now))) }));
 }
 /* A CHANGE IS SAVED (dkSave_, the backend's todoTidy_) and every place that draws the Docket draws it again in the new order. */
-const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); if (EINK) dkEinkTry_(); };
+const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 const dkRedraw_ = () => { dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 on('dk-fedit', el => { const i = +el.getAttribute('data-at'); if (DKF.edit === i) { DKF.edit = -1; stepDone_(DKF.step, false); dkRedraw_(); return; }
   DKF.step = openStep_({ el, draw: () => { DKF.edit = i; CARD_OPEN.add('dk:' + i); dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });

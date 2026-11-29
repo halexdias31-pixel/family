@@ -109,10 +109,8 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* ---------- THE VIEWER'S OWN FAVOURITE LINKS (509), and nobody else's: fresh every load, never kept in the cached body. */
   try { payload.favLinks = favLinksOf_(meAsked); } catch (err) { payload.favLinks = []; }
 
-  /* ---------- WHEN THE FILMS WERE LAST FILLED FROM DRIVE, FOR THE ADMIN AND NOBODY ELSE § */
   if (viewerIsAdmin) {
-    try { payload.filmsSync = filmsSyncSays_(); } catch (err) { payload.filmsSync = { at: '', more: false }; }
-    /* THE SETUP CARD ON YOU (361) — versions, run-once jobs, triggers. Fresh every time, like filmsSync. */
+    /* THE SETUP CARD ON YOU (361) — versions, run-once jobs, triggers. Fresh every time. */
     try { payload.setup = setupStatus_(); } catch (err) { payload.setup = { error: String(err && err.message || err) }; }
     /* THE OPEN NOTES FOR CLAUDE (484), the admin's alone. */
     try { payload.claudeNotes = claudeNotesOpen_(); } catch (err) { payload.claudeNotes = []; }

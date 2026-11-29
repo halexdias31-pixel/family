@@ -117,9 +117,9 @@ function widgetsBack_(col, held) {
 }
 
 
-/* EVERY WIDGET IS A FIND CARD (790) FOR THIS VIEWER, in the code's order — but the reel's: each of its videos is a Find card of its own (kind video). */
+/* EVERY WIDGET IS A FIND CARD (790) FOR THIS VIEWER, in the code's order. */
 function findWidgetList_() {
-  return allWidgets().filter(w => w && w.kind !== 'reel').filter(widgetFor_);
+  return allWidgets().filter(w => w).filter(widgetFor_);
 }
 /* THE WIDGETS ON A FINDER: the slots its filled pages hold — Find fills only the pages near the glass, so a card not drawn yet has nothing to start. */
 function finderWidgets_(col) {
@@ -127,7 +127,6 @@ function finderWidgets_(col) {
 }
 
 /* WHICH WIDGETS A COLUMN HOLDS, by its id — the lists `toolsStart_` and `savedStart_` start from, asked by `widgetsGlass_` of a column beside the one in front. § */
-/* `reel` (414): the widgets leading the Reels column, before the admin's "+" and the first reel (`reelLead_`, posts.js). */
 /* `stuff` (790): the tools and games are Find cards, started and stopped as a column's are. */
 const WIDGET_COLS = ['stuff'];
 function widgetsOn_(col) {

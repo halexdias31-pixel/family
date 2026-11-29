@@ -3784,15 +3784,6 @@
     }
    }
   },
-  "film": {
-   "sheet": {
-    "tab": "films",
-    "id": "film_id"
-   },
-   "see": {
-    "who": "signedIn"
-   }
-  },
   "comment": {
    "sheet": {
     "tab": "post_comments",
@@ -3869,15 +3860,6 @@
    },
    "see": {
     "who": "staff, admin"
-   }
-  },
-  "media": {
-   "sheet": {
-    "tab": "media",
-    "id": "media_id"
-   },
-   "see": {
-    "who": "anyone"
    }
   },
   "application": {
@@ -4097,8 +4079,6 @@
    "product",
    "option",
    "holiday",
-   "film",
-   "media",
    "spotlight",
    "fav_link",
    "favourite",

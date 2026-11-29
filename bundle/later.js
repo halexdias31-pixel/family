@@ -36,9 +36,6 @@ const FINDER_TAGS = {
 ;
 /* js/facts.js */
 const FEED_FACTS = [
-['@family.', '', '', '', 'data/reels/archetest.mp4'],
-['@family.', '', '', '', 'data/reels/v24044gl0000d88i15nog65im2kilnbg.mp4'],
-['@family.', '', '', '', 'https://youtube.com/shorts/jD2Yy_wCBLE'],
 ['Space', 'You are seeing the sun as it was eight minutes ago',
 'Light takes 8 minutes 20 seconds to cross 150 million km. If it went out you would carry on reading in bright daylight for the length of a song.', 'sun solar corona'],
 ['Space', 'There is a planet where it rains glass, sideways',
@@ -269,7 +266,7 @@ function widgetCard_(x) {
 if (x.widget && typeof widgetOnColumn_ === 'function') return widgetOnColumn_(x.widget, true);
 return cardBlock_({ type: 'group', look: 'tool-name', blocks: [{ type: 'group', tag: 'h3', text: x.name }] });
 }
-const SOON_WIDGET_NAMES = { videos: 'Videos', termdates: 'Term dates' };
+const SOON_WIDGET_NAMES = { termdates: 'Term dates' };
 const NEED_CALC_ = { 'Non-calculator': 1, 'Calculator allowed': 1 };
 const FRONT_SOON_MEMO = new WeakMap();
 function frontSoonOnly_(value) {
@@ -12776,11 +12773,6 @@ const mapHead_ = text => ({ type: 'msgHead', text });
 const mapBox_ = (id, look, more) => Object.assign({ type: 'group', id, look }, more || {});
 const mapHtml_ = (name, ...parts) => cardBlocks_([mapHead_(name)].concat(parts));
 const WIDGETS = [
-{ id: 'videos', kind: 'reel', name: 'Videos', start: () => window.initVideos?.(),
-draw: () => window.vidPaint_?.(),
-stop: () => window.videosStop_?.(),
-into: 'vid-box', what: 'The videos',
-get html() { return mapHtml_('Videos', mapBox_('vid-box', 'vid-box')); } },
 { id: 'termdates', kind: 'tool', name: 'Term dates', pure: true, start: () => paintTermDates_?.(),
 draw: () => paintTermDates_?.(),
 into: 'td-box', what: 'The term dates',
@@ -13050,23 +13042,6 @@ let best = -1, most = 0;
 titles.forEach((t, k) => { const has = new Set(ws(t)), n = said.filter(w => has.has(w)).length; if (n > most) { most = n; best = k; } });
 return best;
 }
-function dkEinkHtml_(items, now, leaves) {
-const m = dkNowNextOf_(items, now, leaves);
-const row = r => '<li class="ek-row' + (r.missed ? ' is-missed' : '') + '"><label class="ek-tick">' + formInput_('type="checkbox" data-dkf="' + esc(r.at) + '" aria-label="' + esc('Done: ' + r.title) + '"')
-+ '<span class="ek-t">' + esc(r.title) + '</span>' + (r.tags.length ? '<span class="ek-tags">' + esc(r.tags.join(' · ')) + '</span>' : '') + '</label></li>';
-return '<h1 class="ek-now">' + esc(m.head) + '</h1>' + (m.rows.length ? '<ol class="ek-rows">' + m.rows.map(row).join('') + '</ol>' : '<p class="ek-say">' + esc(m.done) + '</p>');
-}
-const EINK = /(?:^|[?&])eink(?:[=&]|$)/.test(location.search);
-function dkEinkPaint_() {
-let box = $('eink');
-if (!box) { box = document.createElement('main'); box.id = 'eink'; document.body.appendChild(box); document.documentElement.classList.add('eink'); }
-const owner = typeof may_ === 'function' && may_('owner');
-const html = owner ? dkEinkHtml_(dkLoad_(), dkNow_(), dkLeavesNow_())
-: '<p class="ek-say"><a class="ek-sign" href="' + esc(location.pathname) + '">' + esc(text_('dk-eink-sign-in')) + '</a></p>';
-if (box.getAttribute('data-was') !== html) { box.innerHTML = html; box.setAttribute('data-was', html); }
-}
-const dkEinkTry_ = () => { try { dkEinkPaint_(); } catch (e) { if (typeof oops_ === 'function') oops_(e, 'map:eink'); } };
-if (EINK) { setTimeout(dkEinkTry_, 0); setInterval(dkEinkTry_, 60000); }
 setTimeout(() => { try { if (typeof may_ === 'function' && may_('owner') && typeof api === 'function') dkFetch_(); } catch (e) { if (typeof oops_ === 'function') oops_(e, 'map:dk-fetch'); } }, 0);
 function dkPaint_() {
 const box = $('dk-box');
@@ -13239,7 +13214,7 @@ const owner = may_('owner'), g = owner ? dkSort_(dkLoad_(), now, dkLeavesNow_())
 const sections = (((ITEM_KINDS.kinds.docket || {}).list || {}).order || {}).sections || [];
 return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: [].concat(...sections.filter(s => owner || s === 'lessons').map(s => DK_SECTIONS[s](g, now))) }));
 }
-const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); if (EINK) dkEinkTry_(); };
+const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 const dkRedraw_ = () => { dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 on('dk-fedit', el => { const i = +el.getAttribute('data-at'); if (DKF.edit === i) { DKF.edit = -1; stepDone_(DKF.step, false); dkRedraw_(); return; }
 DKF.step = openStep_({ el, draw: () => { DKF.edit = i; CARD_OPEN.add('dk:' + i); dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
