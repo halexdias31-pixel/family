@@ -636,7 +636,7 @@ const VOICE_BAD = /espeak|\bfred\b|compact|albert|bad news|bahh|bells|boing|bubb
 const voiceLang_ = v => String((v && v.lang) || '').replace('_', '-').toLowerCase();
 /* A VOICE'S SCORE FOR `lang`: same language and region first, then en-US for English, then the language anywhere; -1000 is another language. */
 function voiceScore_(v, lang) {
-  const want = String(lang || 'en-GB').toLowerCase(), l = voiceLang_(v), name = String((v && v.name) || '');
+  const want = String(lang || locale_()).toLowerCase(), l = voiceLang_(v), name = String((v && v.name) || '');
   if (l.slice(0, 2) !== want.slice(0, 2)) return -1000;
   let s = l === want ? 300 : (want.slice(0, 2) === 'en' && l === 'en-us') ? 200 : 100;
   s += Math.max(0, ...VOICE_GOOD.filter(g => g[0].test(name)).map(g => g[1]));  /* its best tier only, so the ranking reads in order */
@@ -696,7 +696,7 @@ const SAY_RATE = 0.9, SAY_PITCH = 0.95;
 function say_(text, o) {
   o = o || {};
   try {
-    const lang = /^[a-z]{2}-[A-Z]{2}$/.test(String(o.lang || '')) ? o.lang : 'en-GB';
+    const lang = /^[a-z]{2}-[A-Z]{2}$/.test(String(o.lang || '')) ? o.lang : locale_();
     const parts = sayChunks_(/^en/.test(lang) ? sayMaths_(text) : String(text));
     if (!parts.length || !canSay_()) { if (o.onend) o.onend(); return null; }
     const ss = window.speechSynthesis, voice = voicePick_(lang);

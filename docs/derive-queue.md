@@ -4,20 +4,20 @@
 
 | category | found | same-meaning (one edit) |
 |---|---|---|
-| 1 Duplicated facts | 1393 | 584 |
+| 1 Duplicated facts | 1396 | 585 |
 | 2 Hand-ordered lists | 4 | 0 |
 | 3 Hand groupings | 0 | 0 |
 | 4 Typed arithmetic | 47 | 0 |
 
 ## Every typed value
 
-- 4910 significant typed values
+- 4918 significant typed values
 - given by a person (`given_by: "person"` fields, the scale inputs): 303
 - style.css lengths on the scale: 13
 - style.css lengths off the scale: 74
-- unexplained: 4520
+- unexplained: 4528
 
-Most common unexplained keys: `action` 356, `to` 292, `why` 236, `shows` 174, `say` 171, `label` 164, `note` 130, `sort_order` 117, `of` 110, `handler` 106, `notes` 95, `also` 78, `document_type` 63, `reason` 60, `max` 57, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `evidence` 28, `slot` 26, `has` 23, `q` 22
+Most common unexplained keys: `action` 356, `to` 292, `why` 236, `say` 176, `shows` 174, `label` 164, `note` 130, `sort_order` 117, `of` 110, `handler` 106, `notes` 95, `also` 78, `document_type` 63, `reason` 60, `max` 57, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `evidence` 28, `slot` 26, `q` 23, `has` 23
 
 ### Off the scale (first 60)
 
@@ -82,7 +82,7 @@ Most common unexplained keys: `action` 356, `to` 292, `why` 236, `shows` 174, `s
 - `.5em` at style.css:4441
 - `.35em` at style.css:4441
 
-## 1. Duplicated facts (1393; ranked by reach, children/parents seeing it counts double; first 150)
+## 1. Duplicated facts (1396; ranked by reach, children/parents seeing it counts double; first 150)
 
 - `3` at data/settings/kinds.json#kinds.level.card.liveTags.tutors -> data/settings/foods.json#slots.1.need (reach 79, seen)
 - `3` at data/settings/kinds.json#kinds.practical.sheet.lib.order -> data/settings/foods.json#slots.1.need (reach 79, seen)
@@ -160,18 +160,20 @@ Most common unexplained keys: `action` 356, `to` 292, `why` 236, `shows` 174, `s
 - [one edit] `Question set` at data/settings/content.json#families.7.card.document_type -> data/settings/content.json#families.1.card.document_type (reach 63, seen)
 - [one edit] `Question set` at data/settings/content.json#families.8.card.document_type -> data/settings/content.json#families.1.card.document_type (reach 63, seen)
 - [one edit] `Question set` at data/settings/content.json#families.9.card.document_type -> data/settings/content.json#families.1.card.document_type (reach 63, seen)
-- `4` at data/settings/kinds.json#kinds.person.forms.dob.fields.2.max -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/kinds.json#kinds.project.sheet.lib.order -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/labels.json#10.sort_order -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/labels.json#22.sort_order -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/labels.json#5.sort_order -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/settings.json#levels.list.6.rung -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/settings.json#levels.quals.teachBelow.A-Level -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/settings.json#levels.quals.teachBelow.AS -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/settings.json#levels.quals.teachBelow.BTEC -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/settings.json#levels.quals.teachBelow.International Baccalaureate -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/settings.json#levels.quals.teachBelow.T Level -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
-- `4` at data/settings/settings.json#schoolYear.isced.4.level -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 56, seen)
+- `4` at data/settings/kinds.json#kinds.person.forms.dob.fields.2.max -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/kinds.json#kinds.project.sheet.lib.order -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/labels.json#10.sort_order -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/labels.json#22.sort_order -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/labels.json#5.sort_order -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/settings.json#calendar.exams.2.weekday -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/settings.json#calendar.exams.3.weekday -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/settings.json#levels.list.6.rung -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/settings.json#levels.quals.teachBelow.A-Level -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/settings.json#levels.quals.teachBelow.AS -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/settings.json#levels.quals.teachBelow.BTEC -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/settings.json#levels.quals.teachBelow.International Baccalaureate -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/settings.json#levels.quals.teachBelow.T Level -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
+- `4` at data/settings/settings.json#schoolYear.isced.4.level -> data/settings/kinds.json#kinds.tutor.card.quals.grades.4 (reach 58, seen)
 - `3` at data/settings/isced.json#stages.uk.3.isced -> data/settings/foods.json#slots.1.need (reach 79)
 - `3` at data/settings/isced.json#stages.uk.4.isced -> data/settings/foods.json#slots.1.need (reach 79)
 - `3` at data/settings/isced.json#stages.uk.5.isced -> data/settings/foods.json#slots.1.need (reach 79)
@@ -232,8 +234,6 @@ Most common unexplained keys: `action` 356, `to` 292, `why` 236, `shows` 174, `s
 - `3` at data/settings/shop.json#10.max_per_person -> data/settings/foods.json#slots.1.need (reach 79)
 - `3` at data/settings/shop.json#39.stock -> data/settings/foods.json#slots.1.need (reach 79)
 - `3` at data/settings/shop.json#41.level_required -> data/settings/foods.json#slots.1.need (reach 79)
-- `3` at data/settings/shop.json#56.level_required -> data/settings/foods.json#slots.1.need (reach 79)
-- `3` at data/settings/shop.json#60.level_required -> data/settings/foods.json#slots.1.need (reach 79)
 
 ## 2. Hand-ordered lists (4; ranked by reach, children/parents seeing it counts double; first 150)
 
@@ -248,7 +248,7 @@ Most common unexplained keys: `action` 356, `to` 292, `why` 236, `shows` 174, `s
 ## 4. Typed arithmetic (47; ranked by reach, children/parents seeing it counts double; first 150)
 
 - `8.5` at data/settings/kinds.json#kinds.tutor.card.quals.grades.A* -> {"$calc": "kinds.tutor.card.quals.grades.4 + kinds.tutor.card.quals.grades.C"} (reach 1, seen)
-- `20` at data/settings/settings.json#hours.11 -> {"$calc": "limits.libraryCards * schoolYear.isced.4.level"} (reach 1, seen)
+- `20` at data/settings/settings.json#hours.11 -> {"$calc": "limits.libraryCards * calendar.exams.2.weekday"} (reach 1, seen)
 - `300` at data/settings/settings.json#limits.digestWordMax -> {"$calc": "hours.3 * submissionsPerPost"} (reach 1, seen)
 - `80` at data/settings/settings.json#limits.favTitleMax -> {"$calc": "hours.1 * limits.photoMax"} (reach 1, seen)
 - `2000` at data/settings/settings.json#limits.favUrlMax -> {"$calc": "limits.favTitleMax * submissionsPerPost"} (reach 1, seen)

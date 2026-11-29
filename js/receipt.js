@@ -670,7 +670,7 @@ on('book-send', el => {
     el.disabled = true;
     send_({ action: 'addLesson', guestName: nm, guestContact: ct, tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
       subject: (spec.subjects || []).join(', '), level: spec.level, venue: BOOKING.loc, message: BOOKING.note || '',
-      start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: BOOKING.endDate || '' })
+      start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Number(BOOKING.minutes) || Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: BOOKING.endDate || '' })
       .then(d => { el.disabled = false; if (d && d.error) throw new Error(d.error); toast('Sent — we will reply to you'); resetBooking_(); })
       .catch(err => { el.disabled = false; if (said) tell_(said, 'error', why_(err)); });
     return;
@@ -752,7 +752,7 @@ on('book-send', el => {
   send_({ action: 'addLesson', name: USER.name, personId: USER.personId || '',
     tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
     subject: spec.subjects.join(', '), level: spec.level, venue: BOOKING.loc,
-    start: ymd(first) + 'T' + hhmm, minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: ymd((L && L.sessionDates || []).slice(-1)[0]) })
+    start: ymd(first) + 'T' + hhmm, minutes: String(Number(BOOKING.minutes) || Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: ymd((L && L.sessionDates || []).slice(-1)[0]) })
     .then(d => {
       if (d && d.error) throw new Error(d.error);
       resetBooking_();

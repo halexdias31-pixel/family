@@ -477,7 +477,7 @@ function jobMoney_(j) {
 function bookMoneySend_(L) {
   const e = L && L.earn;
   if (!e) return {};
-  const p2 = x => String(Math.round((Number(x) || 0) * 100) / 100);
+  const p2 = x => String(money_(x));
   const out = {
     gross: p2(e.charged), tutorPayout: p2(e.tutorPayout), venueCost: p2(e.venue),
     cardFees: p2(e.cardFees), netProfit: p2(e.net),
