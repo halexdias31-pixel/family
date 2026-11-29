@@ -486,7 +486,8 @@ function allPlaces_() {
    Docket event with a placeId), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
    Online is 0; no address, or no route found, is ROUTE_UNKNOWN_MIN (js/map.js DK_UNKNOWN_MIN). Each origin>destination pair's minutes are kept
    in the owner's lessons cell (`routes`), keyed by the two addresses as written, so the Maps service is asked only when an address changes
-   (fixed per pair, not live traffic); a pair with no route is kept as null (15) and asked again only when an address changes too.
+   (fixed per pair, not live traffic); a pair with no route is kept as { none: '<day asked>' } (15) and asked again on a later day, at most
+   once a day per pair (owner, 29 Nov: a failed lookup is retried; a bare null from before is asked again).
    tools/place-lead.js checks it. */
 const ROUTE_UNKNOWN_MIN = 15;
 const TRAVEL_MODES = ['driving', 'walking', 'bicycling', 'transit'];
@@ -496,7 +497,8 @@ const placeOnlinePure_ = p => !!p && (!!S(p.meet) || /^online$/i.test(S(p.name).
 const routeKeyPure_ = (mode, from, to) => [mode, from, to].map(x => S(x).trim().toLowerCase().replace(/\s+/g, ' ')).join('|');
 /* `events` [{ key, at ('yyyy-mm-ddThh:mm'), place }], `home` an address, `routes` the cache, `ask(from, to, mode)` minutes or null.
    { leads: { key: minutes }, routes (a copy, with what was asked), asked (how many pairs were asked) }. Pure but for `ask`. */
-function placeLeadsPure_(events, home, mode, routes, ask) {
+function placeLeadsPure_(events, home, mode, routes, ask, today) {
+  const day0 = S(today || new Date().toISOString()).slice(0, 10);
   const R = Object.assign({}, routes && typeof routes === 'object' ? routes : {}), leads = {}, m = travelModePure_(mode);
   const L = (Array.isArray(events) ? events : []).filter(e => e && e.place && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(S(e.at))).slice()
     .sort((a, b) => (S(a.at) < S(b.at) ? -1 : S(a.at) > S(b.at) ? 1 : 0));
@@ -508,9 +510,10 @@ function placeLeadsPure_(events, home, mode, routes, ask) {
     if (!from || !to) { leads[e.key] = ROUTE_UNKNOWN_MIN; return; }
     const k = routeKeyPure_(m, from, to), p = k.split('|');
     if (p[1] === p[2]) { leads[e.key] = 0; return; }
-    if (!(k in R)) { asked++; let got = null; try { got = ask ? ask(from, to, m) : null; } catch (x) { got = null; }
-      R[k] = got != null && got !== '' && isFinite(+got) && +got >= 0 ? Math.round(+got) : null; }
-    leads[e.key] = R[k] == null ? ROUTE_UNKNOWN_MIN : R[k];
+    const was = R[k], retry = !(k in R) || was == null || (typeof was === 'object' && S(was.none) < day0);
+    if (retry && ask) { asked++; let got = null; try { got = ask(from, to, m); } catch (x) { got = null; }
+      R[k] = got != null && got !== '' && isFinite(+got) && +got >= 0 ? Math.round(+got) : { none: day0 }; }
+    leads[e.key] = typeof R[k] === 'number' ? R[k] : ROUTE_UNKNOWN_MIN;
   });
   return { leads, routes: R, asked };
 }
@@ -534,7 +537,7 @@ function placeLeads_(events) {
   const o = routeOwner_();
   if (!o) return placeLeadsPure_(events, '', 'driving', {}, null).leads;
   const r = placeLeadsPure_(events, o.home, o.mode, o.routes, mapsMinutes_);
-  if (Object.keys(r.routes).length !== Object.keys(o.routes).length) withWriteLock_(() => {
+  if (r.asked) withWriteLock_(() => {
     clearCache();
     const t = read(TAB.people), row = t.rows.find(x => S(x.person_id) === S(o.row.person_id));
     if (row) lessonSave_(t, row, lessonsOfRow_(row), null, r.routes);
