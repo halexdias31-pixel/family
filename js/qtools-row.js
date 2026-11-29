@@ -71,8 +71,8 @@ function qtTiles_(x, ans) {
   const art = true;
   const ids = QT_ROW.concat(art ? Object.keys(QT_DRAWING) : []);
   /* ONE UNDO (owner, 24 Nov): the last stroke on the card's sheet, whichever of its pads took it (find-loupe.js `padOfTile_`); no Clear */
-  return [qtCheckOpts_(x)].concat(ids.map(qtTool_).filter(Boolean).map(t => qtToolOpts_(t, x)),
-    [{ icon: 'undo', label: 'Undo', note: 'the last stroke', act: 'pad-undo', cls: 'qpad-undo', data: { key: x.key } }]).filter(Boolean);
+  /* Undo is the question kind's action in actions.json (`pad-undo`, its `card`), drawn by kcActRow_ (UI derive, 29 Nov). */
+  return [qtCheckOpts_(x)].concat(ids.map(qtTool_).filter(Boolean).map(t => qtToolOpts_(t, x))).filter(Boolean);
 }
 const qtItem_ = key => { try { return stuffItemsAll_().find(it => it && it.key === key) || null; } catch (e) { return null; } };
 const qtKeyOf_ = el => (el && el.getAttribute('data-key')) || '';

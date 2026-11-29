@@ -49,7 +49,8 @@ function itemRows() {
 /* rows in the table (itemRows), so a merged name is gated, and answered, exactly as its kind:verb is. tools/one-action-roles.js holds it to its old tiers. */
 const ITEM_ALLOWED = {};
 itemRows().forEach(r => { if (r.allow) (ITEM_ALLOWED[r.action] = ITEM_ALLOWED[r.action] || []).push(r.role); });
-const POSTS = ACTIONS.actions.filter(a => !a.run).map(a => {
+/* A `client` row (UI derive, 29 Nov) is a card tile only: no post, no permission row. */
+const POSTS = ACTIONS.actions.filter(a => !a.run && !a.client).map(a => {
   if (!a.item) return a;
   const it = ACTIONS.items[a.item];
   if (!it || !it.handler) throw new Error('actions.json: ' + a.name + ' names item ' + a.item + ', which has no handler');
