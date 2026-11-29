@@ -117,9 +117,11 @@ function draft(d) {
 }
 
 /* THE DERIVED TOPIC TREE (owner, 29 Nov: Find's topics come from first principles, never a country's strand names). A topic is the group of
-   concepts resting mainly on one premise — the premise the most of the concept's need paths reach, a tie going to the more basic premise (the
-   one standing on fewer premises, then the earlier in premises.json) — named by that premise. Inside a group, a sub-topic is the concept the
-   most others in the group need, with everything in the group that needs it, named by that concept; repeated downward (TOPIC_DEPTH levels in all).
+   concepts resting on one premise as their most DISTINGUISHING foundation (29 Nov: the commonest foundation says nothing) — the highest
+   premise it reaches (the one itself standing on the most premises), a tie going to the one fewer concepts reach (rarer), then the earlier in
+   premises.json — named by that premise. Inside a group, a sub-topic is the concept the most others in the group need, with everything in the
+   group that needs it, named by its short name (an idea's name; for a statement sentence, the shortest name in the sub-topic); repeated
+   downward (TOPIC_DEPTH levels in all).
    A concept reaching no premise goes in 'Not yet linked': the gap itself, named honestly. Returns { path: conceptId -> [names, broad → narrow] }. */
 const TOPIC_DEPTH = 5, UNLINKED = 'Not yet linked';
 function topicTree(concepts, premises) {
@@ -134,11 +136,12 @@ function topicTree(concepts, premises) {
     (c.needs || []).forEach(n => { const s = count(n.concept); Object.keys(s).forEach(p => { o[p] = (o[p] || 0) + s[p]; }); });
     return o;
   };
-  const home = {};
+  const home = {}, reachN = {};
+  concepts.forEach(c => { if (c.from !== 'premise') Object.keys(count(c.id)).forEach(p => { reachN[p] = (reachN[p] || 0) + 1; }); });
   concepts.forEach(c => {
     if (c.from === 'premise') { home[c.id] = c.id; return; }
-    const s = count(c.id), ps = Object.keys(s);
-    home[c.id] = ps.length ? ps.sort((a, b) => s[b] - s[a] || basic[a][0] - basic[b][0] || basic[a][1] - basic[b][1])[0] : '';
+    const ps = Object.keys(count(c.id));
+    home[c.id] = ps.length ? ps.sort((a, b) => basic[b][0] - basic[a][0] || (reachN[a] || 0) - (reachN[b] || 0) || basic[a][1] - basic[b][1])[0] : '';
   });
   const needers = {}; const upOf = id => (needers[id] = needers[id] || new Set());
   concepts.forEach(c => (c.needs || []).forEach(n => upOf(n.concept).add(c.id)));
@@ -152,7 +155,8 @@ function topicTree(concepts, premises) {
       const inR = new Set(rest), sc = {}; rest.forEach(i => { sc[i] = [...ab[i]].filter(j => inR.has(j)).length; });
       const m = rest.slice().sort((a, b) => sc[b] - sc[a] || (a < b ? -1 : 1))[0];
       const grp = rest.filter(i => i !== m && ab[m].has(i));
-      path[m] = trail.concat(by[m].name);
+      const nm = by[m].from === 'idea' ? by[m].name : grp.concat(m).map(i => by[i].name).sort((a, b) => a.length - b.length || (a < b ? -1 : 1))[0];
+      path[m] = trail.concat(nm);
       if (grp.length) split(grp, path[m]);
       const took = new Set(grp.concat(m)); rest = rest.filter(i => !took.has(i));
     }
