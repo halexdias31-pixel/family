@@ -113,6 +113,18 @@
     { "subject": "science", "any": ["molar gas volume", "volumes of gases"], "skills": ["sc-gas-volume", "sc-gas-moles"] },
     { "subject": "science", "any": ["known concentration"], "skills": ["sc-titration"] },
     { "subject": "science", "any": ["biomass is lost", "transfer through trophic"], "skills": ["sc-biomass-eff"] },
-    { "subject": "science", "any": ["how the speed of each may be measured"], "skills": ["sc-echo"] }
+    { "subject": "science", "any": ["how the speed of each may be measured"], "skills": ["sc-echo"] },
+    { "subject": "maths", "any": ["use <, > and = signs", "language of: equal to, more than, less than"], "skills": ["true-false"] },
+    { "subject": "maths", "any": ["counting the number of objects in each category", "compare and sort common 2-D and 3-D shapes and everyday objects"], "skills": ["sort-count"] },
+    { "subject": "maths", "any": ["number bonds and related subtraction facts", "inverse relationship between addition and subtraction", "missing number problems such as", "meaning of the equals sign"], "skills": ["missing-equal"] },
+    { "subject": "maths", "any": ["identify one more and one less"], "skills": ["one-more"] },
+    { "subject": "maths", "any": ["count in multiples of twos, fives and tens", "count in steps of 2, 3, and 5"], "skills": ["count-steps"] },
+    { "subject": "maths", "any": ["compare and order numbers from 0 up to 100", "identify and represent numbers using objects and pictorial representations"], "skills": ["compare"] },
+    { "subject": "maths", "any": ["add and subtract one-digit and two-digit numbers to 20", "addition and subtraction facts to 20", "one-step problems that involve addition and subtraction"], "skills": ["add-within", "sub-within"] },
+    { "subject": "maths", "any": ["repeated addition", "statements for multiplication and division within the multiplication tables"], "skills": ["repeated-add"] },
+    { "subject": "maths", "any": ["one-step problems involving multiplication and division", "repeated addition"], "skills": ["share"] },
+    { "subject": "maths", "any": ["place value of each digit in a (three|four)-digit number", "read and write numbers up to 1000"], "skills": ["place-whole"] },
+    { "subject": "maths", "any": ["compare and order lengths, mass, volume/capacity", "^lengths and heights \\[", "^mass/weight \\[", "^capacity and volume \\[", "measure, compare, add and subtract: lengths"], "skills": ["measure-compare"] },
+    { "subject": "maths", "any": ["identify right angles", "other multiples of 90", "recognise angles as a property of shape or a description of a turn"], "skills": ["right-angles"] }
   ]
 }

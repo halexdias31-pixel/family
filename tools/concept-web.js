@@ -6,6 +6,7 @@
    - a concept per UK maths statement no idea covers (the tree already joins the same statement across documents into one node);
    - needs by rule (a), level order inside a strand: under one government heading, a concept met at a later stage (data/settings/isced.json)
      needs the concepts met at the stage just before it. Each need carries its rule and a reason in words.
+   The premises (data/settings/premises.json, hand-written: in no document) sit beneath: every lowest concept stands on them by its grounds.
    Science statements are not drafted yet: they are counted (gap counter 2). Rules (b) pattern inputs and (c) the document's words are later.
    A concept no country view shows (no statements: a premise below KS1, or beyond A-level) is allowed and is no error (owner 28 Nov: the web
    reaches down to first principles; a root is only a concept that needs nothing).
@@ -17,6 +18,7 @@ const SD = require('./lib/site-data.js');
 const CU = require('./lib/curriculum.js');
 
 const OUT = 'data/settings/concepts.json';
+const PREMISES = 'data/settings/premises.json';
 const COUNTRY = 'uk';
 const leafRef = (country, id) => country + ':' + id;
 
@@ -81,8 +83,21 @@ function draft(d) {
       });
     });
   });
+  /* THE PREMISES (owner 28-29 Nov: maths derived from first principles; data/settings/premises.json, hand-written, the one part nothing can
+     draft): each premise is a concept with its needs among the premises (rule `premise`); every lowest concept (one level order gives no
+     need) stands on the premises its grounds match (rule `grounded`), each with the ground's reason. */
+  const P = d.premises || { premises: [], grounds: [] };
+  const lowest = concepts.filter(c => !c.needs.length);
+  P.premises.forEach(p => { by[p.id] = { id: p.id, name: p.name, from: 'premise', statement: p.statement, statements: [], needs: p.needs.map(n => ({ concept: n.concept, rule: 'premise', reason: n.reason })) }; if (p.patterns && p.patterns.length) by[p.id].patterns = p.patterns.slice().sort(); concepts.push(by[p.id]); });
+  lowest.forEach(c => {
+    const text = c.name, hit = x => new RegExp(x, 'i').test(text);
+    P.grounds.forEach(g => {
+      if (!g.any.some(hit) || (g.none || []).some(hit)) return;
+      g.premises.forEach(pid => { if (!c.needs.some(x => x.concept === pid)) c.needs.push({ concept: pid, rule: 'grounded', reason: g.reason }); });
+    });
+  });
   /* A CONCEPT'S PATTERNS (migration step 4): the templates its country file binds to its statements (rules.json, matched on the printed text). */
-  concepts.forEach(c => { const p = new Set(); c.statements.forEach(st => ((M.T.templates || {})[st.slice(COUNTRY.length + 1)] || []).forEach(x => p.add(x))); if (p.size) c.patterns = [...p].sort(); });
+  concepts.forEach(c => { if (c.from === 'premise') return; const p = new Set(); c.statements.forEach(st => ((M.T.templates || {})[st.slice(COUNTRY.length + 1)] || []).forEach(x => p.add(x))); if (p.size) c.patterns = [...p].sort(); });
   concepts.forEach(c => c.needs.sort((x, y) => (x.concept < y.concept ? -1 : x.concept > y.concept ? 1 : 0)));
   /* A concept's questions: a question's idea_id, or a node its dfe tag names (a leaf's concepts, a heading's ideas). */
   const asked = new Set();
@@ -90,6 +105,9 @@ function draft(d) {
     if (q.idea_id && by[q.idea_id]) asked.add(q.idea_id);
     String(q[CU.FIELD] || '').split(/\s+/).forEach(n => { (ofLeaf[n] || []).forEach(c => asked.add(c)); (cover[n] || []).forEach(c => asked.add(c)); });
   });
+  /* A premise is asked when a template it names is bound to some statement (so it makes questions). */
+  const bound = new Set([].concat(...Object.values(M.T.templates || {})));
+  concepts.forEach(c => { if (c.from === 'premise' && (c.patterns || []).some(t => bound.has(t))) asked.add(c.id); });
   return { concepts, asked, ofLeaf, cover };
 }
 
@@ -106,6 +124,15 @@ function loops(concepts) {
   concepts.forEach(c => visit(c.id, []));
   return found;
 }
+/* THE CONCEPTS THAT REACH NO PREMISE: following needs down, never arriving at a `from: premise` concept (owner 29 Nov: must be 0). */
+function unfounded(concepts) {
+  const by = {}, ok = {}; concepts.forEach(c => { by[c.id] = c; });
+  const reach = (id, seen) => {
+    if (ok[id] != null) return ok[id]; const c = by[id]; if (!c || seen.has(id)) return false; seen.add(id);
+    return (ok[id] = c.from === 'premise' || (c.needs || []).some(n => reach(n.concept, seen)));
+  };
+  return concepts.filter(c => !reach(c.id, new Set())).map(c => c.id);
+}
 function counters(d, concepts, asked) {
   const mapped = new Set(); concepts.forEach(c => c.statements.forEach(s => mapped.add(s)));
   let statements = 0; Object.keys(d.country).forEach(k => d.country[k].leaves.forEach(n => { if (!mapped.has(leafRef(COUNTRY, n.id))) statements++; }));
@@ -115,11 +142,12 @@ function counters(d, concepts, asked) {
     statements_with_no_concept: statements,
     needs_with_no_reason: noReason,
     needs_in_a_loop: loops(concepts).length,
+    concepts_reaching_no_premise: unfounded(concepts).length,
   };
 }
 
 function data() {
-  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT) };
+  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: SD.json(PREMISES) };
 }
 
 function render(d) {
@@ -127,9 +155,9 @@ function render(d) {
   const count = counters(d, concepts, asked);
   const needs = concepts.reduce((s, c) => s + c.needs.length, 0);
   const head = {
-    about: 'GENERATED by tools/concept-web.js — never edit by hand (tools/one-web.js fails a hand edit). THE CONCEPT WEB (docs/concept-web.md, owner 28 Nov): one concept per maths idea, then one per UK maths statement no idea covers; `statements` are the country-file leaves it stands for ("<country>:<node id>"); `needs` are "you cannot learn this without that", each with the rule that drafted it and its reason; `patterns` the qgen.json templates its statements are bound to; a statement keeps the concepts it was given (ids are permanent). No roots: the web of needs is the top. Levels live in the country files, with ISCED beside each stage in data/settings/isced.json. Only the owner may change a need\'s reason. Nothing the site loads reads this file yet.',
+    about: 'GENERATED by tools/concept-web.js — never edit by hand (tools/one-web.js fails a hand edit). THE CONCEPT WEB (docs/concept-web.md, owner 28 Nov): one concept per maths idea, then one per UK maths statement no idea covers, then the premises (data/settings/premises.json, `from: premise`, with their `statement`) that every lowest concept stands on (rule `grounded`); `statements` are the country-file leaves it stands for ("<country>:<node id>"); `needs` are "you cannot learn this without that", each with the rule that drafted it and its reason; `patterns` the qgen.json templates its statements are bound to; a statement keeps the concepts it was given (ids are permanent). No roots: the web of needs is the top. Levels live in the country files, with ISCED beside each stage in data/settings/isced.json. Only the owner may change a need\'s reason. Nothing the site loads reads this file yet.',
     generated: 'tools/concept-web.js',
-    counts: { concepts: concepts.length, from_ideas: concepts.filter(c => c.from === 'idea').length, from_statements: concepts.filter(c => c.from === 'statement').length, in_no_view: concepts.filter(c => !c.statements.length).length, with_patterns: concepts.filter(c => c.patterns).length, needs },
+    counts: { concepts: concepts.length, from_ideas: concepts.filter(c => c.from === 'idea').length, from_statements: concepts.filter(c => c.from === 'statement').length, premises: concepts.filter(c => c.from === 'premise').length, in_no_view: concepts.filter(c => !c.statements.length).length, with_patterns: concepts.filter(c => c.patterns).length, needs },
     counters: count,
   };
   const lines = JSON.stringify(head, null, 2).replace(/\n}$/, ',\n  "concepts": [\n');
@@ -170,5 +198,5 @@ function run() {
     + ' statements), ' + T.counts.needs + ' needs | counters: ' + Object.keys(T.counters).map(k => k.replace(/_/g, ' ') + ' ' + T.counters[k]).join(', '));
 }
 
-module.exports = { run, render, renderView, VIEW, data, draft, counters, loops, OUT, COUNTRY };
+module.exports = { run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);

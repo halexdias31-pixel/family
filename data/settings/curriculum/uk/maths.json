@@ -6672,9 +6672,14 @@
   "dfe.ma.a.s29": "ma.alg.function-machines",
   "dfe.ma.a.s30": "ma.alg.function-machines",
   "dfe.ma.a.s6": "ma.alg.function-machines",
+  "dfe.ma.g.mens.perimarea.s16": "ma.geo.units-and-measures",
+  "dfe.ma.g.mens.perimarea.s2": "ma.geo.units-and-measures",
+  "dfe.ma.g.mens.perimarea.s23": "ma.geo.perimeter",
+  "dfe.ma.g.mens.perimarea.s3": "ma.geo.units-and-measures",
   "dfe.ma.g.mens.perimarea.s30": "ma.geo.perimeter",
   "dfe.ma.g.mens.perimarea.s36": "ma.geo.perimeter",
   "dfe.ma.g.mens.perimarea.s39": "ma.geo.perimeter",
+  "dfe.ma.g.mens.perimarea.s4": "ma.geo.units-and-measures",
   "dfe.ma.g.mens.perimarea.s43": "ma.geo.perimeter",
   "dfe.ma.g.mens.perimarea.s44": "ma.geo.perimeter",
   "dfe.ma.g.mens.perimarea.s48": "ma.geo.perimeter",
@@ -6687,18 +6692,27 @@
   "dfe.ma.g.s3": "ma.geo.pythagoras-theorem",
   "dfe.ma.g.s5": "ma.geo.pythagoras-theorem",
   "dfe.ma.g.s9": "ma.geo.pythagoras-theorem",
+  "dfe.ma.g.shape.2d.s10": "ma.geo.types-of-angle",
   "dfe.ma.g.shape.2d.s20": "ma.geo.angles-at-a-point-and-on-a-line",
   "dfe.ma.g.shape.2d.s21": "ma.geo.angles-at-a-point-and-on-a-line",
+  "dfe.ma.g.shape.2d.s22": "ma.geo.angles-at-a-point-and-on-a-line",
   "dfe.ma.g.shape.2d.s24": "ma.geo.angles-at-a-point-and-on-a-line",
   "dfe.ma.g.shape.2d.s27": "ma.geo.angles-in-triangles-and-quadrilaterals",
   "dfe.ma.g.shape.2d.s28": "ma.geo.angles-in-triangles-and-quadrilaterals",
+  "dfe.ma.g.shape.2d.s7": "ma.geo.2-d-shapes",
+  "dfe.ma.g.shape.2d.s9": "ma.geo.types-of-angle",
   "dfe.ma.g.shape.reason": "ma.geo.similar-shapes",
   "dfe.ma.g.vec.g25": "ma.geo.translations-vector-translation",
   "dfe.ma.n.acc.n16": "ma.num.bounds-and-error-intervals",
+  "dfe.ma.n.calc.addsub.s15": "ma.num.addition",
+  "dfe.ma.n.calc.addsub.s2": "ma.num.addition",
   "dfe.ma.n.calc.addsub.s21": "ma.num.addition-adding",
   "dfe.ma.n.calc.addsub.s22": "ma.num.addition-adding",
   "dfe.ma.n.calc.addsub.s24": "ma.num.addition-adding",
   "dfe.ma.n.calc.addsub.s28": "ma.num.addition-adding",
+  "dfe.ma.n.calc.addsub.s3": "ma.num.addition",
+  "dfe.ma.n.calc.addsub.s4": "ma.num.addition",
+  "dfe.ma.n.calc.addsub.s8": "ma.num.addition",
   "dfe.ma.n.calc.decimals.s13": "ma.num.calculating-with-decimals",
   "dfe.ma.n.calc.decimals.s15": "ma.num.calculating-with-decimals",
   "dfe.ma.n.calc.decimals.s16": "ma.num.calculating-with-decimals",
@@ -6755,6 +6769,7 @@
   "dfe.ma.s.data.charts.s16": "ma.stat.statistics",
   "dfe.ma.s.data.charts.s17": "ma.stat.statistics",
   "dfe.ma.s.data.charts.s19": "ma.stat.statistics",
+  "dfe.ma.s.data.charts.s8": "ma.stat.bar-charts-and-pictograms",
   "dfe.ma.x.number-addition-subtraction-mult.s1": "ma.num.estimation",
   "dfe.ma.x.number-addition-subtraction-mult.s2": "ma.num.estimation",
   "dfe.ma.x.number-addition-subtraction-mult.s3": "ma.num.estimation",
@@ -6764,14 +6779,20 @@
   "dfe.ma.x.number-fractions-including-decim.s1": "ma.num.adding-and-subtracting-fractions",
   "dfe.ma.x.number-fractions-including-decim.s4": "ma.num.adding-and-subtracting-fractions",
   "dfe.ma.x.number-fractions-including-decim.s8": "ma.num.adding-and-subtracting-fractions",
+  "dfe.ma.x.number-multiplication-and-divisi.s1": "ma.num.division",
   "dfe.ma.x.number-multiplication-and-divisi.s10": "ma.num.multiplication",
   "dfe.ma.x.number-multiplication-and-divisi.s14": "ma.num.long-multiplication",
   "dfe.ma.x.number-multiplication-and-divisi.s17": "ma.num.long-multiplication",
   "dfe.ma.x.number-multiplication-and-divisi.s19": "ma.num.long-multiplication",
   "dfe.ma.x.number-multiplication-and-divisi.s21": "ma.num.long-multiplication",
+  "dfe.ma.x.number-multiplication-and-divisi.s23": "ma.num.long-multiplication",
+  "dfe.ma.x.number-multiplication-and-divisi.s3": "ma.num.multiplication",
+  "dfe.ma.x.number-multiplication-and-divisi.s5": "ma.num.multiplication",
   "dfe.ma.x.number-number-and-place-value.s11": "ma.num.reading-and-writing-numbers",
   "dfe.ma.x.number-number-and-place-value.s13": "ma.num.place-value-and-ordering",
   "dfe.ma.x.number-number-and-place-value.s14": "ma.num.place-value-and-ordering",
+  "dfe.ma.x.number-number-and-place-value.s16": "ma.num.place-value-and-ordering",
+  "dfe.ma.x.number-number-and-place-value.s2": "ma.num.reading-and-writing-numbers",
   "dfe.ma.x.number-number-and-place-value.s20": "ma.num.negative-numbers",
   "dfe.ma.x.number-number-and-place-value.s21": "ma.num.negative-numbers",
   "dfe.ma.x.number-number-and-place-value.s22": "ma.num.negative-numbers",
@@ -6780,9 +6801,12 @@
   "dfe.ma.x.number-number-and-place-value.s26": "ma.num.place-value-and-ordering",
   "dfe.ma.x.number-number-and-place-value.s28": "ma.num.place-value-and-ordering",
   "dfe.ma.x.number-number-and-place-value.s29": "ma.num.place-value-and-ordering",
+  "dfe.ma.x.number-number-and-place-value.s3": "ma.num.reading-and-writing-numbers",
   "dfe.ma.x.number-number-and-place-value.s32": "ma.num.rounding",
   "dfe.ma.x.number-number-and-place-value.s33": "ma.num.rounding",
   "dfe.ma.x.number-number-and-place-value.s34": "ma.num.rounding",
+  "dfe.ma.x.number-number-and-place-value.s4": "ma.num.reading-and-writing-numbers",
+  "dfe.ma.x.number-number-and-place-value.s6": "ma.num.reading-and-writing-numbers",
   "dfe.ma.x.number-number-and-place-value.s7": "ma.num.reading-and-writing-numbers",
   "dfe.ma.x.number-number-and-place-value.s9": "ma.num.reading-and-writing-numbers"
  },
@@ -6912,6 +6936,18 @@
   "dfe.ma.g.mens.measure": [
    "convert-len"
   ],
+  "dfe.ma.g.mens.perimarea.s16": [
+   "measure-compare"
+  ],
+  "dfe.ma.g.mens.perimarea.s2": [
+   "measure-compare"
+  ],
+  "dfe.ma.g.mens.perimarea.s23": [
+   "measure-compare"
+  ],
+  "dfe.ma.g.mens.perimarea.s3": [
+   "measure-compare"
+  ],
   "dfe.ma.g.mens.perimarea.s30": [
    "convert-len"
   ],
@@ -6921,6 +6957,9 @@
   "dfe.ma.g.mens.perimarea.s39": [
    "area-rect",
    "area-tri"
+  ],
+  "dfe.ma.g.mens.perimarea.s4": [
+   "measure-compare"
   ],
   "dfe.ma.g.mens.perimarea.s43": [
    "convert-len"
@@ -6983,11 +7022,17 @@
    "similar",
    "area-scale"
   ],
+  "dfe.ma.g.shape.2d.s10": [
+   "right-angles"
+  ],
   "dfe.ma.g.shape.2d.s20": [
    "angle-point"
   ],
   "dfe.ma.g.shape.2d.s21": [
    "angle-point"
+  ],
+  "dfe.ma.g.shape.2d.s22": [
+   "right-angles"
   ],
   "dfe.ma.g.shape.2d.s24": [
    "polygon-missing"
@@ -6997,6 +7042,12 @@
   ],
   "dfe.ma.g.shape.2d.s28": [
    "circle-pi"
+  ],
+  "dfe.ma.g.shape.2d.s7": [
+   "sort-count"
+  ],
+  "dfe.ma.g.shape.2d.s9": [
+   "right-angles"
   ],
   "dfe.ma.g.shape.circleparts": [
    "circle-pi"
@@ -7030,6 +7081,12 @@
   "dfe.ma.n.acc.n16": [
    "bounds"
   ],
+  "dfe.ma.n.calc.addsub.s15": [
+   "missing-equal"
+  ],
+  "dfe.ma.n.calc.addsub.s2": [
+   "missing-equal"
+  ],
   "dfe.ma.n.calc.addsub.s21": [
    "estimate"
   ],
@@ -7042,6 +7099,19 @@
   "dfe.ma.n.calc.addsub.s28": [
    "round-dp",
    "round-sf"
+  ],
+  "dfe.ma.n.calc.addsub.s3": [
+   "add-within",
+   "sub-within"
+  ],
+  "dfe.ma.n.calc.addsub.s4": [
+   "missing-equal",
+   "add-within",
+   "sub-within"
+  ],
+  "dfe.ma.n.calc.addsub.s8": [
+   "add-within",
+   "sub-within"
   ],
   "dfe.ma.n.calc.decimals.s13": [
    "hcf",
@@ -7347,6 +7417,9 @@
   "dfe.ma.s.data.charts.s19": [
    "pie"
   ],
+  "dfe.ma.s.data.charts.s8": [
+   "sort-count"
+  ],
   "dfe.ma.s.data.pie": [
    "pie"
   ],
@@ -7384,6 +7457,9 @@
    "round-dp",
    "round-sf"
   ],
+  "dfe.ma.x.number-multiplication-and-divisi.s1": [
+   "share"
+  ],
   "dfe.ma.x.number-multiplication-and-divisi.s10": [
    "digit-value"
   ],
@@ -7399,21 +7475,39 @@
   "dfe.ma.x.number-multiplication-and-divisi.s21": [
    "powers-roots"
   ],
+  "dfe.ma.x.number-multiplication-and-divisi.s23": [
+   "missing-equal"
+  ],
+  "dfe.ma.x.number-multiplication-and-divisi.s3": [
+   "repeated-add"
+  ],
+  "dfe.ma.x.number-multiplication-and-divisi.s5": [
+   "repeated-add",
+   "share"
+  ],
   "dfe.ma.x.number-number-and-place-value.s11": [
    "digit-value"
   ],
   "dfe.ma.x.number-number-and-place-value.s13": [
-   "digit-value"
+   "digit-value",
+   "place-whole"
   ],
   "dfe.ma.x.number-number-and-place-value.s14": [
    "order"
+  ],
+  "dfe.ma.x.number-number-and-place-value.s16": [
+   "place-whole"
+  ],
+  "dfe.ma.x.number-number-and-place-value.s2": [
+   "count-steps"
   ],
   "dfe.ma.x.number-number-and-place-value.s20": [
    "neg-temp",
    "neg-mul"
   ],
   "dfe.ma.x.number-number-and-place-value.s21": [
-   "digit-value"
+   "digit-value",
+   "place-whole"
   ],
   "dfe.ma.x.number-number-and-place-value.s22": [
    "order"
@@ -7437,6 +7531,9 @@
    "round-dp",
    "round-sf"
   ],
+  "dfe.ma.x.number-number-and-place-value.s3": [
+   "one-more"
+  ],
   "dfe.ma.x.number-number-and-place-value.s32": [
    "order",
    "digit-value"
@@ -7449,11 +7546,20 @@
    "neg-temp",
    "neg-mul"
   ],
+  "dfe.ma.x.number-number-and-place-value.s4": [
+   "true-false",
+   "compare"
+  ],
+  "dfe.ma.x.number-number-and-place-value.s6": [
+   "count-steps"
+  ],
   "dfe.ma.x.number-number-and-place-value.s7": [
    "digit-value"
   ],
   "dfe.ma.x.number-number-and-place-value.s9": [
-   "order"
+   "order",
+   "true-false",
+   "compare"
   ]
  },
  "budget": 2712
