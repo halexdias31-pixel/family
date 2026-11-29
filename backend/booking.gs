@@ -472,7 +472,7 @@ function lessonWhoPure_(ls, occ) {
 /* EVERYONE WHO COMES TO ANY OCCURRENCE: its learners and anyone swapped in for a date. Pure. */
 const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls && ls.moved) ? ls.moved : []).map(x => (/>(.+)$/.exec(S(S(x).split('=')[2])) || [])[1]).filter(Boolean))
   .filter((x, i, a) => a.indexOf(x) === i);
-/* THE MONEY A LESSON MAKES, never stored (owner, 28 Nov): two Docket items derived from it. On the booking's first day, "Invoice <family> —
+/* THE MONEY A LESSON MAKES, never stored (owner, 28 Nov): two Docket items derived from it. On the booking's first day (its due date, rule 1.39), "Invoice <family> —
    £X (N lessons)": one price formula (perLessonPence) times the lessons booked from start to end, plus what the family's previous booking with
    this tutor came out different by (lessons cancelled or added after it was invoiced land on this invoice). "Pay <tutor> — £Y (N lessons)":
    the tutor's pay per lesson times the lessons actually taught (past, not cancelled) and not yet paid. `paid` holds the ticks: `invoice` (a
@@ -491,8 +491,10 @@ function lessonMoneyPure_(ls, nowIso, names, prior) {
   if (open) out.push({ id: 'END-' + S(ls.id), kind: 'end-date', lessonId: S(ls.id), title: S(nm.family || 'family') + ': set an end date to invoice', done: false });
   else if (first && now.slice(0, 10) >= first.slice(0, 10)) {
     const n = booked.length + carry;
-    out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: first.slice(0, 10), n, pence: n * per,
-      title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(n * per) + ' (' + ls_(n) + ')', done: !!paid.invoice });
+    /* DUE BEFORE THE FIRST LESSON (rule 1.39, owner 29 Nov): the payment's due date is the booking's first lesson date, never typed. */
+    const due = first.slice(0, 10);
+    out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: due, due, n, pence: n * per,
+      title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(n * per) + ' (' + ls_(n) + '), due ' + due.slice(8, 10) + '/' + due.slice(5, 7) + '/' + due.slice(0, 4), done: !!paid.invoice });
   }
   const taught = real.filter(d => d < now).length, owed = taught - Math.max(0, Math.floor(N(paid.pay) || 0));
   if (tper > 0 && owed > 0) out.push({ id: 'PAY-' + S(ls.id) + '-' + taught, kind: 'pay', lessonId: S(ls.id), term: 'pay:' + taught, n: owed, pence: owed * tper,
