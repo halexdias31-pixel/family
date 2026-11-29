@@ -112,7 +112,30 @@ function draft(d) {
   /* A premise is asked when a template it names is bound to some statement (so it makes questions). */
   const bound = new Set([].concat(...Object.values(M.T.templates || {})));
   concepts.forEach(c => { if (c.from === 'premise' && (c.patterns || []).some(t => bound.has(t))) asked.add(c.id); });
+  const TT = topicTags(concepts); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; });
   return { concepts, asked, ofLeaf, cover };
+}
+
+/* WHAT A CONCEPT RESTS ON, AS TAGS (29 Nov: no single-premise rule — a concept rests on a SET of premises). Each concept carries `rests`, the
+   name of every premise its needs reach (itself, for a premise), or 'Not yet linked' when it reaches none — the gap itself, named honestly; and
+   `under`, the name of every other concept its needs reach. Find nests them by its own four rules (implication, the most even split, ask only
+   if it narrows): no hand tree, no topic picked for a concept. Returns { rests, under }: conceptId -> sorted names. */
+const UNLINKED = 'Not yet linked';
+function topicTags(concepts) {
+  const by = {}; concepts.forEach(c => { by[c.id] = c; });
+  const down = {};
+  const reach = id => {
+    if (down[id]) return down[id]; const s = new Set(); down[id] = s;
+    ((by[id] || {}).needs || []).forEach(n => { if (!by[n.concept]) return; s.add(n.concept); reach(n.concept).forEach(x => s.add(x)); });
+    return s;
+  };
+  const rests = {}, under = {};
+  concepts.forEach(c => {
+    const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise').concat(c.from === 'premise' ? [c.id] : []);
+    rests[c.id] = ps.length ? [...new Set(ps.map(i => by[i].name))].sort() : [UNLINKED];
+    under[c.id] = [...new Set(all.filter(i => by[i].from !== 'premise').map(i => by[i].name))].sort();
+  });
+  return { rests, under };
 }
 
 /* THE GAP COUNTERS (docs/concept-web.md section 1): each may only fall; loops must be 0. */
@@ -202,5 +225,5 @@ function run() {
     + ' statements), ' + T.counts.needs + ' needs | counters: ' + Object.keys(T.counters).map(k => k.replace(/_/g, ' ') + ' ' + T.counters[k]).join(', '));
 }
 
-module.exports = { run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
+module.exports = { topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
