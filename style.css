@@ -65,6 +65,16 @@
   --dim: #999999;
   --faint: #858585;
   --tag-other: #bdbdbd;
+  --paper: #f5f5f5;
+  --paper-ink: #262626;
+  --paper-dim: #616161;
+  --paper-faint: #666666;
+  --paper-strip: #e3e3e3;
+  --paper-rule: #c7c7c7;
+  --email-pane: #0f0f0f;
+  --email-pane-line: #383838;
+  --email-chip: #3d3d3d;
+  --email-box: #1a1a1a;
   /* end generated:scale */
   /* WHERE A CROPPED PICTURE KEEPS ITS MIDDLE (owner, 17 Nov): a portrait's face is in its top third, so every cover crop keeps the top, never a cut-off head. */
   --crop-y: 22%;
@@ -95,7 +105,8 @@
   --coral:     var(--hue-0);
   /* THE GREYS, EACH A STEP FROM BLACK TOWARD WHITE (owner, 29 Nov: white text on black), in percent; tools/bundle.js writes each as hex in the
      generated:scale block, so the served CSS has no color-mix() (Safari 16.2+; children's older iPads). */
-  --greys: raised 4, sunk 2, line 14, line-soft 9, ink 90, dim 60, faint 52, tag-other 74;
+  --greys: raised 4, sunk 2, line 14, line-soft 9, ink 90, dim 60, faint 52, tag-other 74, paper 96, paper-ink 15, paper-dim 38, paper-faint 40, paper-strip 89, paper-rule 78, email-pane 6, email-pane-line 22, email-chip 24, email-box 10;
+  /* PAPER IS THE INVERSE (owner, 29 Nov): black on white, its steps from the same two; the email's panes the same greys. */
   --white:  #ffffff;   /* plain white and black, for shadows and highlights mixed from tokens */
   --black:  #000000;
   /* THE E-INK PAGE (?eink, js/map.js dkEinkPaint_): pure black on white, nothing between. */
@@ -143,12 +154,12 @@
   --r-sm:   var(--r-round);
 
   /* ---------- THE SECOND PALETTE, WHICH HAD NO NAMES AT ALL § */
-  --paper:       #f4f1e8;   /* the page itself */
-  --paper-ink:   #2b2620;   /* what is printed on it */
-  --paper-dim:   #6a6259;   /* a second voice — labels, rules, quiet numbers */
-  --paper-faint: #6a635a;   /* a third — captions, disabled, the small print */
-  --paper-strip: #e7e2d5;   /* the punched binding strip at the top of the calendar */
-  --paper-rule:  #cfc7b5;   /* a hairline drawn on paper */
+  /* --paper: generated from --greys */   /* the page itself */
+  /* --paper-ink: generated from --greys */   /* what is printed on it */
+  /* --paper-dim: generated from --greys */   /* a second voice — labels, rules, quiet numbers */
+  /* --paper-faint: generated from --greys */   /* a third — captions, disabled, the small print */
+  /* --paper-strip: generated from --greys */   /* the punched binding strip at the top of the calendar */
+  /* --paper-rule: generated from --greys */   /* a hairline drawn on paper */
   --paper-red:   #9b2d22;   /* the one red printed on paper: a protractor's inner scale, an angle's arc */
   /* THE CREAM ANSWER PILL (1030): every typing box on the site is drawn as the question's answer box. */
   --pill-r: var(--fm4); --pill-h: var(--f1);
@@ -332,10 +343,10 @@
      whitens the page, so the email's links stay amber; pane, rim, rule and answer box are its table fills. tools/cards-gen.js
      writes these and the site tokens into backend/cards-gen.gs DIGEST_INK; tools/email-ink.js holds them to it. */
   --email-gold: #ffb454;
-  --email-pane: #101010;
-  --email-pane-line: #383838;
-  --email-chip: #3d3d3d;
-  --email-box: #1a1a1a;
+  /* --email-pane: generated from --greys */
+  /* --email-pane-line: generated from --greys */
+  /* --email-chip: generated from --greys */
+  /* --email-box: generated from --greys */
 }
 /* LESS MOTION ASKED FOR: movement takes no time, but a highlight that says where something is (`--dur-mark`) stays (D14). */
 @media (prefers-reduced-motion: reduce) {
@@ -3479,11 +3490,10 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 #kp.kp-at-top { top: 0; bottom: auto; padding-top: calc(var(--s2) + var(--safe-top)); padding-bottom: var(--s2); border-top: 0; border-bottom: 1px solid var(--line); }
 /* THE TYPE BUTTON (owner 28 Nov, static-1): the one way into typing; the box itself takes no touch until then */
 .kp-field:has(> .kp-type) > .kp-show { padding-inline-end: calc(var(--tap) * 1.8); }
-.kp-type { position: absolute; top: 50%; right: 0; transform: translateY(-50%); z-index: var(--z-1); min-height: var(--tap); min-width: var(--tap);
-  padding: 0 var(--s3); font: 600 var(--fs-small)/1 var(--font); border: 1px solid var(--line); color: var(--ink); }
-.kp-field.kp-words > .kp-type { top: var(--s1); transform: none; }
+.tile.kp-type { position: absolute; top: 50%; right: 0; transform: translateY(-50%); z-index: var(--z-1); }
+.kp-field.kp-words > .tile.kp-type { top: var(--s1); transform: none; }
 /* ON THE SHEET the box is the lines under the ink: the button alone takes a touch, over the ink, at the sheet's top corner */
-.qp-sheet-type .kp-type { top: var(--s1); right: var(--s1); transform: none; pointer-events: auto; z-index: var(--z-2); }
+.qp-sheet-type .tile.kp-type { top: var(--s1); right: var(--s1); transform: none; pointer-events: auto; z-index: var(--z-2); }
 /* 48px, 44 ON A SHORT SCREEN AND 56 FROM 700px UP. 44 is the floor (CLAUDE.md) and 320x568 needs every
    pixel of it for the box above the pad; a tablet held by a child has room for a key a thumb cannot
    miss. */
