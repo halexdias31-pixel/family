@@ -8,9 +8,9 @@ The one renderer (`js/cards-render.js` renderCard, `js/cards-make.js` findCard, 
 
 ## Counts
 
-- 164 functions in 54 files hand-build something.
+- 163 functions in 54 files hand-build something.
 - Axiom 1, hand-written HTML (not the one card): 10 functions
-- Axiom 2, card spec laid out by hand (renderCard({...})): 21 functions
+- Axiom 2, card spec laid out by hand (renderCard({...})): 20 functions
 - Axiom 3, order chosen in the renderer (.sort): 79 functions
 - Axiom 4, action tiles placed by hand ({ icon:, act: }): 57 functions
 - Axiom 5, menu/nav outside Find: 0 functions
@@ -58,7 +58,6 @@ The one renderer (`js/cards-render.js` renderCard, `js/cards-make.js` findCard, 
 | `js/me-roles.js:rolesCard_` | 376 | 4 (1) |
 | `js/me-roles.js:on` | 532 | 3 (1) |
 | `js/me-roles.js:studentSetPages_` | 661 | 4 (1) |
-| `js/me-roles.js:soonCards_` | 683 | 2 (1) |
 | `js/find-history.js:insSay_` | 113 | 4 (1) |
 | `js/find-history.js:insertSheet_` | 158 | 2 (1) |
 | `js/find-history.js:insertExtras_` | 163 | 4 (1) |
