@@ -5072,7 +5072,8 @@ const S = straights(ink, F.sq * (it.min || 1.5));
 const ok = S.filter(s => (want == null || dDir(dirOf(s[0], s[1]), want) <= (it.atol || 4))
 && (!it.len || Math.abs(near(F.f(s[0]), F.f(s[1])) - it.len) <= (it.ltol || 0.2))
 && (!it.meet || !to || dSeg(s[0], to[0], to[1]) <= tol || dSeg(s[1], to[0], to[1]) <= tol || cross(s, to))
-&& (!it.apart || !to || dLine(s[0], to[0], to[1]) > tol * 2)).length >= (it.need || 1);
+&& (!it.apart || !to || dLine(s[0], to[0], to[1]) > tol * 2)
+&& (!it.thru || dSeg(F.v(it.thru), s[0], s[1]) <= tol)).length >= (it.need || 1);
 return { ok: ok, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= tol * 1.5) };
 },
 pair(it, ink, F, tol) {
@@ -5262,6 +5263,17 @@ const c = it.near ? F.v(it.near) : null, R_ = it.r ? it.r * Math.abs(F.u[0]) : I
 const C = ink.filter(s => s.segs.length >= 4 && s.len >= F.sq * 0.8 && (!c || s.pl.some(p => near(p, c) <= R_)));
 return { ok: C.length >= (it.n || 2), ex: q => C.some(s => dPoly(q, s.pl) <= F.sq * 0.3) };
 },
+centred(it, ink, F, tol) {
+const C = it.c.map(F.v), want = it.r ? it.r * Math.abs(F.u[0]) : null, arcs = [];
+ink.forEach(s => {
+if (s.pl.length < 4 || s.len < F.sq) return;
+C.forEach((c, i) => { const d = s.pl.map(p => near(p, c)), r = d.reduce((a, b) => a + b, 0) / d.length;
+if (r >= F.sq && d.every(x => Math.abs(x - r) <= tol)) arcs.push({ i: i, r: r, s: s }); });
+});
+const fits = r => C.every((c, i) => arcs.some(a => a.i === i && Math.abs(a.r - r) <= tol));
+const ok = want != null ? fits(want) : it.same ? arcs.some(a => fits(a.r)) : C.every((c, i) => arcs.some(a => a.i === i));
+return { ok: ok, ex: q => arcs.some(a => dPoly(q, a.s.pl) <= tol) };
+},
 sketch(it, ink, F, tol) {
 const pts = [].concat.apply([], ink.map(s => s.pl.map(p => F.f(p)))).sort((p, q) => p[0] - q[0]);
 if (pts.length < 4) return { ok: false, ex: () => false };
@@ -5405,7 +5417,7 @@ const DRAW_ONE = {
 pts: ['point', ''], segs: ['line', ''], line: ['line', 'through'], radius: ['line', 'radius'], dir: ['line', 'direction'],
 pair: ['line', 'pair'], angle: ['line', 'angle'], join: ['line', 'join'], interval: ['line', 'interval'], box: ['line', 'box'],
 clock: ['line', 'hands'], dial: ['line', 'pointer'], scale: ['line', 'scale'], pie: ['line', 'sectors'],
-fit: ['curve', ''], curves: ['curve', 'arcs'], sketch: ['curve', 'sketch'],
+fit: ['curve', ''], curves: ['curve', 'arcs'], centred: ['curve', 'centred'], sketch: ['curve', 'sketch'],
 inside: ['region', ''], cells: ['region', 'cells'], polygon: ['region', 'shape'], area: ['region', 'area'], hist: ['region', 'bars'], cuboid: ['region', 'cuboid'],
 };
 const DRAW_IS = ['point', 'line', 'curve', 'region'];

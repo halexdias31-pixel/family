@@ -6748,6 +6748,7 @@
   "dfe.ma.g.s16": "ma.geo.pythagoras-theorem",
   "dfe.ma.g.s2": "ma.geo.pythagoras-theorem",
   "dfe.ma.g.s3": "ma.geo.pythagoras-theorem",
+  "dfe.ma.g.s4": "ma.geo.pythagoras-theorem",
   "dfe.ma.g.s5": "ma.geo.pythagoras-theorem",
   "dfe.ma.g.s6": "ma.geo.pythagoras-theorem",
   "dfe.ma.g.s7": "ma.geo.pythagoras-theorem",
@@ -6755,10 +6756,14 @@
   "dfe.ma.g.s9": "ma.geo.pythagoras-theorem",
   "dfe.ma.g.shape.2d.s1": "ma.geo.2-d-shapes",
   "dfe.ma.g.shape.2d.s10": "ma.geo.types-of-angle",
+  "dfe.ma.g.shape.2d.s11": "ma.geo.types-of-angle",
   "dfe.ma.g.shape.2d.s12": "ma.geo.2-d-shapes",
   "dfe.ma.g.shape.2d.s13": "ma.geo.2-d-shapes",
+  "dfe.ma.g.shape.2d.s14": "ma.geo.2-d-shapes",
+  "dfe.ma.g.shape.2d.s15": "ma.geo.2-d-shapes",
   "dfe.ma.g.shape.2d.s16": "ma.geo.angles-at-a-point-and-on-a-line",
   "dfe.ma.g.shape.2d.s17": "ma.geo.angles-at-a-point-and-on-a-line",
+  "dfe.ma.g.shape.2d.s18": "ma.geo.angles-at-a-point-and-on-a-line",
   "dfe.ma.g.shape.2d.s19": "ma.geo.angles-at-a-point-and-on-a-line",
   "dfe.ma.g.shape.2d.s2": "ma.geo.2-d-shapes",
   "dfe.ma.g.shape.2d.s20": "ma.geo.angles-at-a-point-and-on-a-line",
@@ -6766,6 +6771,7 @@
   "dfe.ma.g.shape.2d.s22": "ma.geo.angles-at-a-point-and-on-a-line",
   "dfe.ma.g.shape.2d.s23": "ma.geo.angles-at-a-point-and-on-a-line",
   "dfe.ma.g.shape.2d.s24": "ma.geo.angles-at-a-point-and-on-a-line",
+  "dfe.ma.g.shape.2d.s25": "ma.geo.angles-in-triangles-and-quadrilaterals",
   "dfe.ma.g.shape.2d.s26": "ma.geo.angles-in-triangles-and-quadrilaterals",
   "dfe.ma.g.shape.2d.s27": "ma.geo.angles-in-triangles-and-quadrilaterals",
   "dfe.ma.g.shape.2d.s28": "ma.geo.angles-in-triangles-and-quadrilaterals",
@@ -7368,6 +7374,9 @@
   "dfe.ma.g.s3": [
    "scale-map"
   ],
+  "dfe.ma.g.s4": [
+   "draw-perp-bisector"
+  ],
   "dfe.ma.g.s5": [
    "polygon-missing"
   ],
@@ -7390,17 +7399,30 @@
   "dfe.ma.g.shape.2d.s10": [
    "right-angles"
   ],
+  "dfe.ma.g.shape.2d.s11": [
+   "draw-perp",
+   "draw-parallel"
+  ],
   "dfe.ma.g.shape.2d.s12": [
    "shape-sides"
   ],
   "dfe.ma.g.shape.2d.s13": [
    "angle-type"
   ],
+  "dfe.ma.g.shape.2d.s14": [
+   "draw-sym-line"
+  ],
+  "dfe.ma.g.shape.2d.s15": [
+   "draw-sym-complete"
+  ],
   "dfe.ma.g.shape.2d.s16": [
    "solid-faces"
   ],
   "dfe.ma.g.shape.2d.s17": [
    "angle-type"
+  ],
+  "dfe.ma.g.shape.2d.s18": [
+   "draw-angle"
   ],
   "dfe.ma.g.shape.2d.s19": [
    "angle-point"
@@ -7422,6 +7444,9 @@
   ],
   "dfe.ma.g.shape.2d.s24": [
    "polygon-missing"
+  ],
+  "dfe.ma.g.shape.2d.s25": [
+   "draw-triangle"
   ],
   "dfe.ma.g.shape.2d.s26": [
    "solid-faces"
@@ -7459,6 +7484,9 @@
   ],
   "dfe.ma.g.shape.circleparts": [
    "circle-pi"
+  ],
+  "dfe.ma.g.shape.construct": [
+   "draw-perp-bisector"
   ],
   "dfe.ma.g.shape.reason": [
    "similar",

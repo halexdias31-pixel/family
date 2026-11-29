@@ -7,6 +7,7 @@
        has them, and is mapped by some country; each node it is bound to is a sub-topic, taught at one of the country's `gen.level` levels where it names any;
      - 200 seeds each: text, key and typed forms whole; the id makes the same question again; at least half the questions different;
      - every typed form marked right and the near miss marked wrong by the site's own marker (js/find-marking.js markAnswer_, in a vm);
+       a drawn answer's (`draw`) by tools/one-draw.js;
      - THE FINGERPRINT: the same template and node give the same questions; an edit to either gives other ids; a revert the same ids again;
      - data/questions.json's live generated rows are exactly emit()'s (tools/gen-questions.js, never by hand), and where this machine has the
        words, each one's words are emit()'s;
@@ -69,11 +70,12 @@ function problems(d) {
       ids.add(q.id);
       const words = [q.text, q.key].concat(q.typed, q.wrong == null ? [] : [q.wrong]);
       if (words.some(w => !String(w).trim() || BAD_TEXT.test(w))) { say(q.id + ' reads "' + q.text + '" / key "' + q.key + '"'); fails++; continue; }
-      if (!q.typed.length || q.wrong == null) { say('no typed answer or near miss'); fails++; continue; }
+      /* A DRAWN ANSWER (`draw`) is drawn, not typed: tools/one-draw.js marks its right drawing and its near miss */
+      if (!q.draw && (!q.typed.length || q.wrong == null)) { say('no typed answer or near miss'); fails++; continue; }
       let again; try { again = QG.fromId(q.id, d.gen, d.entries); } catch (e) { again = null; }
       if (!again || again.text !== q.text || again.key !== q.key) { say(q.id + ': the id does not make the same question again'); fails++; continue; }
       q.typed.forEach(ty => { if (!mark(ty, q.key)) { say(q.id + ' "' + q.text + '": "' + ty + '" marked wrong against key "' + q.key + '"'); fails++; } });
-      if (mark(q.wrong, q.key)) { say(q.id + ' "' + q.text + '": the near miss "' + q.wrong + '" marked right against key "' + q.key + '"'); fails++; }
+      if (q.wrong != null && mark(q.wrong, q.key)) { say(q.id + ' "' + q.text + '": the near miss "' + q.wrong + '" marked right against key "' + q.key + '"'); fails++; }
     }
     if (ids.size < seeds / 2) say('only ' + ids.size + ' different questions in ' + SEEDS + ' seeds');
     out.push({ name, node: n.name, distinct: ids.size, sample: firstQ });

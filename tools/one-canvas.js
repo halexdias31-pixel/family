@@ -21,7 +21,7 @@ const SD = require('./lib/site-data.js');
 
 /* THE EIGHT OLD SETUPS, by the reader of a key's first piece: the sample takes questions from each */
 const OLD = { points: ['pts'], graph: ['hist', 'box', 'pie', 'sketch', 'area', 'fit'], line: ['segs', 'line', 'pair', 'dir', 'radius', 'angle'],
-  numline: ['interval'], shape: ['polygon', 'cuboid'], shade: ['cells', 'inside'], construct: ['curves'], hand: ['clock', 'dial', 'scale'] };
+  numline: ['interval'], shape: ['polygon', 'cuboid'], shade: ['cells', 'inside'], construct: ['curves', 'centred'], hand: ['clock', 'dial', 'scale'] };
 const PER = 2;
 /* ONE PEN AND UNDO (owner, 24 Nov): Point, Line, Curve, Shade and Compass are the one Pen, its stroke read on lift */
 const TILES = ['qt-pen/pen:pen:Pen', 'pad-undo:undo:Undo'];
