@@ -1672,7 +1672,7 @@
      "recipes": [
       { "id": "bible-year", "name": "Bible in a year", "from": "bible", "split": 365, "loop": true, "say": "every chapter in canonical order, cut into 365 readings of near-equal length by words" },
       { "id": "wisdom", "name": "Wisdom", "from": "bible", "loop": true, "say": "one chapter each", "refs": ["Psalms", "Proverbs", "Ecclesiastes", "Matthew 5-7", "John 14-17", "Romans 8", "Romans 12", "1 Corinthians 13", "Ephesians 6", "Philippians 4", "Colossians 3", "Hebrews 11-12", "James", "1 John"] },
-      { "id": "fathers", "name": "Fathers", "from": "orthodox", "loop": true, "say": "Church and Desert Fathers only, one chapter each, in order (not the council canons, the church histories, Schaff, Calvin, Aquinas or the service book); a public-domain Desert Fathers collection (Budge, The Paradise of the Fathers, 1907) is not yet on the site", "works": ["OR-0016", "OR-0017", "OR-0018", "OR-0019", "OR-0020", "OR-0021", "OR-0022", "OR-0023"] }
+      { "id": "fathers", "name": "Fathers", "from": "orthodox", "loop": true, "say": "Church and Desert Fathers only, one chapter each, in order (not the council canons, the church histories, Schaff, Calvin, Aquinas or the service book); then the Desert Fathers: Budge, The Paradise of the Holy Fathers (1907), every chapter of its contents in order (data/fathers/paradise.json, made by tools/paradise-gen.py; the chapter title and a link to read it), appended after the Church Fathers", "lists": ["fathers/paradise.json"], "works": ["OR-0016", "OR-0017", "OR-0018", "OR-0019", "OR-0020", "OR-0021", "OR-0022", "OR-0023"] }
      ]
     },
     "gone": {

@@ -14216,6 +14216,7 @@ return [{ type: 'text', look: 'dk-step', text: tr.name + ': ' + p.ref + ' (' + (
 const d = get(f), C = d && d.chapters ? d.chapters[ch] : null;
 if (!C) return [{ type: 'text', look: 'note', text: d === false ? 'The reading did not load.' : 'Fetching the reading…' }];
 const head = Array.isArray(C) ? (p.parts.length > 1 ? [{ type: 'text', look: 'dk-step', text: d.book + ' ' + (ch + 1) }] : []) : [{ type: 'text', look: 'dk-step', text: String(C.say || '') }];
+if (!Array.isArray(C) && C.url && !C.en) return head.concat([{ type: 'text', look: 'note', text: [{ link: 'Read this chapter', href: String(C.url), look: 'link', out: true }] }]);
 return head.concat([{ type: 'text', look: 'note', text: Array.isArray(C) ? C.map((v, j) => (j + 1) + ' ' + v).join(' ') : String(C.en || '') }]);
 }));
 }).flat();
