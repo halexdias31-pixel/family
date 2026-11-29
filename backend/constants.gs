@@ -143,9 +143,6 @@ const TAB = {
   spotlight: 'spotlight',
   /* What the Reels column shows. One row is one slide: a subject, a heading, a line or two, and a
      few words to find a photograph by — see SCHEMA.facts. */
-  films: 'films',
-  /* YouTube reels and videos an admin pasted in from the phone — see SCHEMA.media (404). */
-  media: 'media',
   posts: 'posts', post_votes: 'post_votes',
   post_reactions: 'post_reactions', post_comments: 'post_comments',
   /* Phone notifications (492) — see SCHEMA.push_tokens and push.gs. */
@@ -333,19 +330,6 @@ const SCHEMA = {
   /* THE LAWS — how words are coloured, wherever they appear. § */
 
   /* POSTS. What the front of the app is: § */
-  /* ---------- ONE ROW PER FILM OR SERIES, NOT PER EPISODE § */
-  films: [
-    "film_id", "title", "year", "kind", "audience", "director", "lead", "seasons",
-    "drive_id", "drive_url", "file_kind", "size_gb", "placeholder", "notes", "active",
-    "drive_name"
-  ],
-
-  /* ONE ROW PER (kind, YouTube id): `kind` reel or video; `hidden` TRUE also hides a repository item with that id (404). */
-  media: [
-    "media_id", "kind", "yt_id", "url", "title", "channel", "thumb", "subject", "tags",
-    "vkind", "age", "notes", "hidden", "added_by", "added_on", "updated_on"
-  ],
-
   posts: [
     /* `file_name` is what the caption was taken FROM. § */
     /* WHETHER IT MAY BE SEEN, and it is NOT the same question as `active` below. § */
@@ -589,8 +573,6 @@ const CONFIG_DEFAULTS = [
   ['giphy_key', '', 'leave BLANK for Wikimedia Commons photographs (no key needed). A Giphy API key switches the reels to GIFs instead'],
   /* WHERE A PROFILE PICTURE CHOSEN IN SETTINGS IS KEPT. § */
   ['photos_folder', '', 'Drive folder id (or its URL) for profile pictures chosen in Settings. BLANK uses the posts folder'],
-  /* ---------- WHERE THE FILMS COME FROM, AND IT NEVER LEAVES THE SERVER § */
-  ['films_folder', '', 'Drive folder id (or its URL) the admin film search is filled from. BLANK uses the folder synced before, or the one folder named Notflix. Never sent to any phone'],
 
   /* PRINTING. The file is free and always will be; this is paper and toner, at cost. § */
   /* ---------- THE WAITLIST SESSION § */
@@ -628,11 +610,10 @@ const CONFIG_RESEEDED = [
 ];
 
 /* ---------- THE CONFIG KEYS NO PHONE IS SENT § */
-const FILMS_FOLDER_KEY = 'films_folder';
 const OWNER_EMAIL_KEY = 'owner_email';
 /* THE BUSINESS'S HOME ADDRESS (owner, 28 Nov) is the owner's home: never sent; a phone is sent only its town and area (`policyArea_`). */
 const POLICY_ADDRESS_KEY = 'policy_address';
-const CONFIG_PRIVATE = [FILMS_FOLDER_KEY, OWNER_EMAIL_KEY, POLICY_ADDRESS_KEY];
+const CONFIG_PRIVATE = [OWNER_EMAIL_KEY, POLICY_ADDRESS_KEY];
 /* THE BUSINESS PROFILE'S ROWS (owner, 28 Nov: the business is an account like any other): the config keys `business:save` may write, admin only. */
 const POLICY_KEYS = ['policy_email', 'policy_phone', POLICY_ADDRESS_KEY, 'policy_ico', 'policy_insurer', 'policy_dsl_name', 'policy_deputy_dsl'];
 /* THE RULES (496): config's `rules` row, `{set, hist}`; js/rules.js registers each rule. A locked one is in RULES_LOCKED and never saved universal. */
@@ -658,27 +639,6 @@ const CLAUDE_NOTES_DONE_FILE ='data/notes-done.json';
 /* VIRTUALLY UNLIMITED (562, owner note 119): a sheet cell holds 50,000 characters, so the note stops just short of it. */
 const CLAUDE_NOTE_MAX = 40000;
 
-/* ---------- THE FILMS SYNC — see `filmsSync_` in content.gs § */
-const FILMS_FOLDER_NAME = 'notflix';
-const FILMS_SYNC_PROP = 'FILMS_SYNC';
-/* WHO A FILM IS SHARED WITH ON DRIVE, kept ten minutes: a removed share stops showing within that (450). */
-const FILMS_SHARE_TTL_S = 600;
-const FILMS_SHARE_PREFIX = 'fshare:';
-const FILMS_SYNC_BUDGET_MS = 20000;
-const FILMS_SYNC_EDITOR_MS = 270000;
-const FILMS_SYNC_CEILING_MS = 330000;
-/* WHAT EACH LEVEL OF THE TREE IS CALLED, as the map of the folder found it on 9 Oct: `Films` and
-   `films`, `Tv shows` and `tv shows`, `s1`..`s6`. Matched, never compared — the case already differs
-   between the two audiences. */
-const FILMS_RE_FILMS = /^(films?|movies?)$/i;
-const FILMS_RE_TV = /^(tv(\s*(shows?|series))?|series|shows?)$/i;
-const FILMS_RE_DOCS = /^documentar/i;
-const FILMS_RE_SEASON = /^s(?:eason)?\s*0*(\d{1,2})$/i;
-/* A FOLDER INSIDE A FILM THAT IS NOT THE FILM — extras, a sample, the subtitles. */
-const FILMS_RE_EXTRA = /^(extras?|samples?|featurettes?|bonus|subs?|subtitles?|trailers?)$/i;
-/* A VIDEO BY ITS TYPE OR, WHEN DRIVE DID NOT KNOW THE TYPE, BY ITS NAME. § */
-const FILMS_RE_VIDEO_EXT = /\.(mkv|mp4|m4v|avi|mov|webm|wmv|mpe?g|ts)$/i;
-const FILMS_MIME_DOC = 'application/vnd.google-apps.document';
 
 /* The option lists the CODE owns. § */
 const OPTION_DEFAULTS = {
@@ -871,12 +831,6 @@ const LISTED_PENDING = 'PENDING';
 /* THE POSTCODES I COULD VERIFY, from each council's own pages. § */
 /* ---------- `KNOWN_FAMILIES` WAS HERE, AND IT WAS REAL CHILDREN'S NAMES IN A PUBLIC REPOSITORY § */
 
-const KNOWN_POSTCODES = {
-  'Colliers Wood Library': 'SW19 2HR',
-  'Mitcham Library':       'CR4 2YR',
-  'Morden Library':        'SM4 5DX',
-  'York Gardens Library':  'SW11 2UG',
-};
 
 /* ---------- THE MAP, FROM OPENSTREETMAP § */
 

@@ -222,14 +222,3 @@ function postClaudeNoteAdd_(body, action, began) {
   return jsonOut(out);
 }
 
-/* ---------- THE FILMS, FILLED FROM THE NOTFLIX FOLDER § */
-function postFilmsSync_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me || !whoMay_(me, 'admin')) return jsonOut({ error: 'Only an admin can sync the films.' });
-  let out;
-  try { out = filmsSync_({ budgetMs: FILMS_SYNC_BUDGET_MS }); }
-  catch (err) { return jsonOut({ error: 'The films could not be synced: ' + S(err && err.message || err) }); }
-  if (out.error) return jsonOut({ error: out.error, why: out.why });
-  return jsonOut(Object.assign({ success: true }, out, { films: filmsFor_(me), sync: filmsSyncSays_() }));
-}
-

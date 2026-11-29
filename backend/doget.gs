@@ -52,8 +52,8 @@ function doGet(e) {
 
     /* `payload.timings` WAS HERE on every load, read by nothing; `?debugTiming=1` above is how the timings are asked for (433). */
     /* ---------- KEPT, AND THEN SENT § */
-    /* ---------- WITHOUT `submissions` OR THE FILMS, WHICH GO ON FRESH EVERY TIME § */
-    /* BY NAME IN A LIST, not `payload.films` here: `check-payload.js` counts every `payload.<key>` as a
+    /* ---------- WITHOUT `submissions`, WHICH GOES ON FRESH EVERY TIME § */
+    /* BY NAME IN A LIST, not `payload.submissions` here: `check-payload.js` counts every `payload.<key>` as a
        key sent, and a line that takes a key OUT would answer for one that was never put in. */
     return getKeepAndSend_(payload, cacheKey);
   } catch (err) {
@@ -100,16 +100,13 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   const cfg = config(), opts = allOptions(), sur = surcharges();
   mark('config');
 
-  /* ---------- THE FILMS, READ ONLY IF THE PERSON LOOKING MAY SEE THEM § */
-  const filmsOut = filmsFor_(meAsked);
-  /* `drive_id` IS DELIBERATELY NOT SENT. § */
 
   const people = read(TAB.people).rows;
   const venuesTab = read(TAB.venues).rows;
   const jobsTab = read(TAB.jobs).rows;
   mark('records');
 
-  const payload = getPayloadInit_(behind, migrated, meAsked, cfg, opts, sur, filmsOut, venuesTab);
+  const payload = getPayloadInit_(behind, migrated, meAsked, cfg, opts, sur, venuesTab);
   mark('payloadInit');
 
   getPeople_(meAsked, viewerIsAdmin, vis, people, venuesTab, payload);
@@ -208,7 +205,7 @@ function getKeepAndSend_(payload, cacheKey) {
     /* AND NO PRICE TO A CHILD (398) — kept per viewer, so a child's kept body is a child's. */
     try { kidPricesOff_(payload); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
     const fresh = {};
-    ['submissions', 'films', 'favLinks', 'filmsSync', 'setup', 'claudeNotes'].forEach(k => { fresh[k] = payload[k]; delete payload[k]; });
+    ['submissions', 'favLinks', 'setup', 'claudeNotes'].forEach(k => { fresh[k] = payload[k]; delete payload[k]; });
     const body = JSON.stringify(payload);
     cachePut_(cacheKey, body);
     return jsonRaw_(payloadWithFresh_(body, fresh, false));
@@ -262,15 +259,12 @@ function submissionsNow_(viewer) {
 }
 function freshFor_(viewer) {
   const admin = !!viewer && whoMay_(viewer, 'admin');
-  const out = { submissions: submissionsNow_(viewer), films: [] };
-  /* EVERY VIEWER'S OWN FILMS, fresh each load: who may see one is Drive's sharing, not the kept body (450). */
-  try { out.films = filmsFor_(viewer); } catch (err) { out.films = []; }
+  const out = { submissions: submissionsNow_(viewer) };
   /* AND THE VIEWER'S OWN FAVOURITE LINKS (509), fresh each load and never in the kept body, which is shared by a role. */
   try { out.favLinks = favLinksOf_(viewer); } catch (err) { out.favLinks = []; }
   /* PERSON FACTS, to an admin (all) or a tutor (their own students) only — never in the kept body (kinds.json person.facts.see). */
   try { const f = factsFor_(viewer); if (f) out.personFacts = f; } catch (err) { /* no facts is the safe answer */ }
   if (admin) {
-    try { out.filmsSync = filmsSyncSays_(); } catch (err) { out.filmsSync = { at: '', more: false }; }
     try { out.setup = setupStatus_(); } catch (err) { out.setup = { error: String(err && err.message || err) }; }
     try { out.claudeNotes = claudeNotesOpen_(); } catch (err) { out.claudeNotes = []; }
   }
@@ -282,93 +276,11 @@ function payloadWithFresh_(body, fresh, cached) {
   const f = fresh || {};
   return String(body).slice(0, -1)
     + ',"submissions":' + JSON.stringify(f.submissions || { for: '', mine: {} })
-    + ',"films":' + JSON.stringify(Array.isArray(f.films) ? f.films : [])
     + ',"favLinks":' + JSON.stringify(Array.isArray(f.favLinks) ? f.favLinks : [])
     + (Array.isArray(f.personFacts) ? ',"personFacts":' + JSON.stringify(f.personFacts) : '')
-    + (f.filmsSync ? ',"filmsSync":' + JSON.stringify(f.filmsSync) : '')
     + (f.setup ? ',"setup":' + JSON.stringify(f.setup) : '')
     + (f.claudeNotes ? ',"claudeNotes":' + JSON.stringify(f.claudeNotes) : '')
     + (cached ? ',"cached":true' : '') + '}';
-}
-
-/* `payload.media` (404): every row, a hidden one as its id alone — it is there to hide a repository item with that id. */
-/* `cap` IS THE OLDEST RATING THE VIEWER MAY SEE (`mediaAgeCap_`, 406): a row rated above it goes as its veil alone. */
-function mediaOut_(cap) {
-  const out = [];
-  const most = typeof cap === 'number' ? cap : MEDIA_AGE_UNKNOWN;
-  try {
-    read(TAB.media).rows.forEach(function (r) {
-      const kind = S(r.kind), id = S(r.yt_id);
-      if (MEDIA_KINDS.indexOf(kind) === -1 || !mediaIdOk_(id)) return;
-      if (TRUE_(r.hidden)) { out.push({ kind: kind, id: id, hidden: true }); return; }
-      const age = mediaAgeOf_(r.age);
-      if (age > most) { out.push({ kind: kind, veil: mediaVeil_(kind, id), hidden: true }); return; }
-      out.push({ kind: kind, id: id, url: S(r.url), title: S(r.title), channel: S(r.channel),
-        thumb: S(r.thumb), subject: S(r.subject), tags: S(r.tags), vkind: S(r.vkind),
-        age: age ? String(age) : '', notes: S(r.notes) });
-    });
-  } catch (err) { /* a broken media tab gives an empty shelf, not a failed load */ }
-  return out;
-}
-
-/* ---------- `payload.films`: AN ADMIN ALL, EVERYBODY ELSE WHAT THE DRIVE FILE IS SHARED WITH THEM (450) ----------
-   Only a share naming the viewer's own email counts; signed out, no email or Drive unreadable = nothing. */
-function filmsFor_(viewer) {
-  const out = [];
-  if (!viewer || typeof viewer !== 'object') return out;
-  const admin = whoMay_(viewer, 'admin');
-  const me = S(viewer.email).trim().toLowerCase();
-  if (!admin && me.indexOf('@') < 1) return out;
-  const rows = read(TAB.films).rows.filter(function (r) { return ON_(r.active); });
-  const shares = filmShares_(rows.filter(function (r) { return !TRUE_(r.placeholder) && S(r.drive_id); }));
-  rows.forEach(function (r) {
-    const who = shares[S(r.drive_id)] || null;
-    if (!admin && !(who && who.indexOf(me) !== -1)) return;
-    const f = {
-      id: S(r.film_id), title: S(r.title), year: S(r.year), kind: S(r.kind),
-      audience: S(r.audience), director: S(r.director), lead: S(r.lead),
-      seasons: S(r.seasons), url: S(r.drive_url), fileKind: S(r.file_kind),
-      sizeGb: S(r.size_gb), placeholder: TRUE_(r.placeholder), notes: S(r.notes)
-    };
-    /* THE ADMIN'S CHECK: who Drive says may open it, one line. */
-    if (admin) f.sharedWith = who ? who.join(', ') : TRUE_(r.placeholder) ? '' : 'unknown: Drive could not be read';
-    out.push(f);
-  });
-  return out;
-}
-
-/* WHO EACH FILE OR FOLDER IS SHARED WITH, by person: { drive_id: [emails] }, an unreadable one left out.
-   Kept FILMS_SHARE_TTL_S so a revoked share is gone within minutes; anyone-with-link is not a person. */
-function filmShares_(rows) {
-  const out = {};
-  if (!rows.length) return out;
-  let cache = null, kept = {};
-  try { cache = CacheService.getScriptCache(); kept = cache.getAll(rows.map(function (r) { return FILMS_SHARE_PREFIX + S(r.drive_id); })) || {}; }
-  catch (err) { cache = null; kept = {}; }
-  const put = {};
-  rows.forEach(function (r) {
-    const id = S(r.drive_id), k = FILMS_SHARE_PREFIX + id;
-    if (kept[k] != null) { try { const v = JSON.parse(kept[k]); if (v) out[id] = v; return; } catch (err) { /* a malformed stored value counts as absent */ } }
-    try {
-      const x = S(r.file_kind) === 'folder' ? DriveApp.getFolderById(id) : DriveApp.getFileById(id);
-      if (!x) return;
-      const seen = {};
-      (x.getViewers() || []).concat(x.getEditors() || []).forEach(function (u) {
-        const e = S(u && u.getEmail ? u.getEmail() : '').trim().toLowerCase();
-        if (e.indexOf('@') > 0) seen[e] = true;
-      });
-      out[id] = Object.keys(seen).sort();
-      put[k] = JSON.stringify(out[id]);
-    } catch (err) { put[k] = 'null'; /* NOT READABLE IS NOT SHARED, and kept so: hidden from all but the admin. */ }
-  });
-  try { if (cache && Object.keys(put).length) cache.putAll(put, FILMS_SHARE_TTL_S); } catch (err) { /* the cache is an optimisation; a miss just rebuilds */ }
-  return out;
-}
-
-/* ---------- WHAT THE LAST SYNC FROM DRIVE SAYS, FOR THE ADMIN'S CARD § */
-function filmsSyncSays_() {
-  const st = filmsState_();
-  return { at: S(st.at), more: !!S(st.pass), folder: S(st.folder), found: st.found || null };
 }
 
 /* ---------- `payload.submissions`, BUILT FOR ONE VIEWER § */

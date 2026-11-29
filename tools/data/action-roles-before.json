@@ -289,21 +289,6 @@
   "claudeNoteDone": [
    "admin"
   ],
-  "filmsSync": [
-   "admin"
-  ],
-  "mediaSave": [
-   "admin"
-  ],
-  "mediaUpload": [
-   "admin"
-  ],
-  "mediaHide": [
-   "admin"
-  ],
-  "mediaDelete": [
-   "admin"
-  ],
   "pushState": [
    "member",
    "child",
@@ -366,9 +351,6 @@
    "admin"
   ],
   "?run=checkEverything": [
-   "admin"
-  ],
-  "?run=syncFilms": [
    "admin"
   ],
   "?run=libraryCopyStep": [

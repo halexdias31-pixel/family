@@ -789,19 +789,6 @@ function roomClashRefusal_(body) {
 }
 
 /* ---------- THE BACKFILL: EVERY OLD JOB GETS ITS slot_codes (434) ---------- */
-/* Only a blank cell is written, so running it twice does what once did. Run by MIGRATIONS (361). */
-function backfillSlotCodes_() {
-  const t = read(TAB.jobs);
-  if (t.headers.indexOf('slot_codes') < 0) throw new Error('the jobs tab has no slot_codes column yet');
-  let wrote = 0, left = 0;
-  t.rows.forEach(j => {
-    if (slotCodes_(j.slot_codes).length) return;
-    const codes = jobCodes_(j);
-    if (!codes.length) { left++; return; }
-    if (setCell(t, j, 'slot_codes', codes.join(','))) wrote++;
-  });
-  return { wrote: wrote, noHours: left };
-}
 
 /* A CODE AS A PERSON SAYS IT — `m16` is `Monday 16:00`. */
 function codeSaid_(c) {
@@ -1344,7 +1331,6 @@ const PERMISSIONS = {
   docketAddress: ['admin'],
   docketImport: ['admin'],
   factSet: ['admin'],
-  filmsSync: ['admin'],
   finalizePayment: ['member', 'admin'],
   findChild: ['member', 'child', 'admin'],
   forgotPin: ['anyone', 'member', 'child', 'admin'],
@@ -1370,10 +1356,6 @@ const PERMISSIONS = {
   makeChild: ['member', 'child', 'admin'],
   makeLesson: ['member', 'admin'],
   markWorking: ['member', 'child', 'admin'],
-  mediaDelete: ['admin'],
-  mediaHide: ['admin'],
-  mediaSave: ['admin'],
-  mediaUpload: ['admin'],
   move: ['member', 'child', 'admin'],
   openWaitlist: ['admin'],
   payStatement: ['member', 'child', 'admin'],
@@ -1446,8 +1428,6 @@ const ITEM_PERMISSIONS = {
   'job:delete': ['admin'],
   'library:read': ['anyone', 'member', 'child', 'admin'],
   'listed:save': ['admin'],
-  'media:delete': ['admin'],
-  'media:save': ['admin'],
   'notify:save': ['member', 'child', 'admin'],
   'person:delete': ['admin'],
   'person:read': ['admin'],
@@ -1523,8 +1503,6 @@ function itemDoors_() {
     'application:list': { self: postListApplications_ },
     'statement:read': { self: postPayStatement_ },
     'staff:list': { self: postListStaff_ },
-    'media:save': { self: mediaWrite_ },
-    'media:delete': { self: mediaWrite_ },
     'push:read': { self: pushAction_ },
     'push:save': { self: pushAction_ },
     'push:delete': { self: pushAction_ },

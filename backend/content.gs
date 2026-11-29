@@ -11,23 +11,6 @@ function consentUrl_() {
   } catch (err) { return ''; }
 }
 
-/** Fill in the postcodes we know, for venues that have none. Returns how many it wrote. */
-function seedPostcodes() {
-  const t = read(TAB.venues);
-  if (!t.sheet || t.headers.indexOf('postcode') < 0) return 0;
-  const by = {};
-  Object.keys(KNOWN_POSTCODES).forEach(n => { by[key(n)] = KNOWN_POSTCODES[n]; });
-  let wrote = 0;
-  t.rows.forEach(r => {
-    if (S(r.postcode)) return;                       // theirs wins, always
-    const got = by[key(S(r.name))];
-    if (!got) return;
-    setCell(t, r, 'postcode', got);
-    wrote++;
-  });
-  if (wrote) clearCache();
-  return wrote;
-}
 
 function geocodeVenues(force) {
   const t = read(TAB.venues);
@@ -243,24 +226,6 @@ function claudeNotesPending_() {
     return o;
   }).sort((a, b) => b.at - a.at);
 }
-/* THE OLD REPORTS, READ ONCE (494): every row not closed becomes a note for Claude, as its reporter on its own date, and is marked `migrated`; the tab is history after. */
-function reportsMigrate_() {
-  const tr = read(TAB.reports), tn = read(TAB.claude_notes);
-  if (!tr.sheet) return 'no reports tab';
-  if (!tn.sheet) throw new Error('no claude_notes tab yet');
-  let moved = 0;
-  tr.rows.forEach(r => {
-    const x = reportRow_(r);
-    if (x.status !== 'open' && x.status !== 'confirmed') return;
-    const note = '[old report] ' + S(r.reason) + (S(r.note) ? ' — ' + S(r.note) : '');
-    suggestRow_(tn, S(r.person_id), x.kind, x.item_id, S(r.label), note, 'open', r.at instanceof Date ? r.at : (sheetDate(r.at) || new Date()));
-    setCells(tr, r, { status: 'migrated', status_at: new Date() });
-    moved++;
-  });
-  clearCache();
-  try { claudeNotesWrite_(claudeNotesOpen_()); } catch (err) { /* the notes sheet is optional; the edit itself already landed */ }
-  return moved + ' old ' + plural_(moved, 'report') + ' moved to Notes for Claude';
-}
 
 /* A CHILD UPLOADS NO PICTURE (413): rank Student, refused at every door that would keep one. */
 const CHILD_NO_UPLOAD = 'Pictures are put up by a grown-up — ask your parent or tutor. Nothing was sent.';
@@ -397,23 +362,4 @@ function claudeNotesDoneSync_(ids) {
   });
   if (n) { clearCache(); try { claudeNotesWrite_(); } catch (err) { Logger.log('notes file: ' + err); } }
   return n;
-}
-/* ONE DAY'S DONE UNDONE (498): the owner ticked an old note by mistake; any done that day and not addressed by a session is open again. */
-function claudeNotesReopen_(day) {
-  const ids = claudeNotesDoneIds_();
-  if (ids === null) throw new Error('data/notes-done.json could not be read; trying again later');
-  const t = read(TAB.claude_notes);
-  if (!t.sheet) return 'no claude_notes tab';
-  const addressed = {};
-  ids.forEach(id => { addressed[id] = 1; });
-  let n = 0;
-  t.rows.forEach(r => {
-    if (norm(r.status) !== 'done' || addressed[S(r.note_id)]) return;
-    const v = r.done_at, d = v instanceof Date ? todayIso_(v) : S(v).slice(0, 10);
-    if (d !== day) return;
-    setCells(t, r, { status: 'open', done_at: '' });
-    n++;
-  });
-  if (n) { clearCache(); try { claudeNotesWrite_(); } catch (err) { Logger.log('notes file: ' + err); } }
-  return n + ' ' + plural_(n, 'note') + ' open again';
 }

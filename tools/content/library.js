@@ -60,7 +60,7 @@ function idsForLife(before, rows) {
   const now = new Set((rows || []).map(r => r && String(r.row_id || '')));
   const lost = (before || []).map(r => r && String(r.row_id || '')).filter(id => id && !now.has(id) && !A[id]);
   if (lost.length) throw new Error('tools/content.js library split questions: ' + lost.length + ' part id(s) dropped with no alias (' + lost.slice(0, 8).join(', ')
-    + '). One item per printed part, ids for life: keep the part, or add it to data/settings/question-aliases.json (docs/rules.md).');
+    + '). One item per printed part, ids for life: keep the part, or add it to data/settings/question-aliases.json.');
 }
 
 /* ONE ROW SPLIT: its words into `map` (merged over what a metadata row already had there), the metadata row back, with
