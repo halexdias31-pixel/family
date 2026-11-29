@@ -13800,13 +13800,11 @@ if (box) { floatPlace_(box, innerWidth - box.offsetWidth - 12, 64); calcPaint_(b
 });
 ;
 /* js/qtools.js */
-const QT_TOOLS = [
-{ id: 'pen', icon: 'pen', label: 'Pen', note: 'tap to draw; again to stop', act: 'qt-pen' },
-{ id: 'measure', icon: 'ruler', label: 'Measure', note: 'a ruler, then a protractor', act: 'qt-inst' },
-{ id: 'read', icon: 'speak', label: 'Read aloud', note: 'reads the question out', act: 'read-aloud' },
-{ id: 'calc', icon: 'calc', label: 'Calculator', note: 'scientific', act: 'qt-calc' },
-{ id: 'check', icon: 'send', label: 'Check', note: '', act: '' },
-];
+const QT_TOOL_ID = { 'qt-pen': 'pen', 'qt-inst': 'measure', 'read-aloud': 'read', 'qt-calc': 'calc' };
+if (typeof ACTION_WHEN === 'object') Object.keys(QT_TOOL_ID).forEach(n => { ACTION_WHEN[n] = () => false; });
+const QT_TOOLS = (typeof ACTION_CARDS === 'undefined' ? [] : ACTION_CARDS).filter(a => (a.kinds || []).indexOf('question') >= 0 && QT_TOOL_ID[a.act])
+.map(a => ({ id: QT_TOOL_ID[a.act] || a.act, icon: a.icon, label: a.label, note: a.note || '', act: a.act }))
+.concat({ id: 'check', icon: 'send', label: 'Check', note: '', act: '' });
 const QT_ROW = QENGINE.row;
 const QT_DRAWING = { pen: 1 };
 const QT_PAD_TOOL = { pen: 'pen' };
