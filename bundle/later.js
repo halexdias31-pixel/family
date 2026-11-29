@@ -1645,7 +1645,7 @@ return BIBLE.failed ? end(['The list of the Bible\u2019s books did not arrive. '
 }
 if (items.length === 1) return end([first.name + '. ', { b: SWIPE_UP + ' for it.' }]);
 const to = first.bb === last.bb ? last.ch + ':' + last.v : last.name;
-return end([first.name + ' to ' + to + '. ', { b: `${SWIPE_UP} for the ${items.length.toLocaleString('en-GB')} verses.` }]);
+return end([first.name + ' to ' + to + '. ', { b: `${SWIPE_UP} for the ${items.length.toLocaleString(locale_())} verses.` }]);
 }
 function bibleItems_() {
 if (!bibleFor_()) return [];
@@ -13093,7 +13093,7 @@ if (!(typeof USER !== 'undefined' && USER && (DK.lessons || []).length)) return 
 return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(may_('owner') ? dkLoad_().map(it => it.title) : []).concat((DK.lessons || []).map(l => l.title)).filter(Boolean).join(' ') }];
 }
 const dkLeavesNow_ = () => dkLeaves_(dkLoad_(), dkNow_());
-const dkNow_ = () => { let t = ''; try { t = new Intl.DateTimeFormat('en-GB', { timeZone: tz_(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); } catch (e) { t = ''; }
+const dkNow_ = () => { let t = ''; try { t = new Intl.DateTimeFormat(locale_(), { timeZone: tz_(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); } catch (e) { t = ''; }
 return dkDay_() + ' ' + (t || '00:00'); };
 const DKF = { edit: -1 };
 const dkStep_ = s => { const t = String(s == null ? '' : s), k = t.indexOf('\n'); return k < 0 ? { name: t.trim(), note: '' } : { name: t.slice(0, k).trim(), note: t.slice(k + 1).trim() }; };
@@ -13176,7 +13176,7 @@ DK.lessonsAsking = Promise.resolve(api({ action: 'lessons', personId: USER.perso
 .then(() => { DK.lessonsAsking = null; if (typeof stuffForget_ === 'function') stuffForget_(true); dkRedraw_(); });
 return DK.lessonsAsking;
 }
-const dkPounds_ = p => '£' + (Math.round(Number(p) || 0) / 100).toFixed(2);
+const dkPounds_ = p => fmtMoney_((Math.round(Number(p) || 0)) / 100);
 function dkLessonLine_(ls, now) {
 const next = (Array.isArray(ls.dates) ? ls.dates : []).find(d => d >= String(now || '').replace(' ', 'T')) || '';
 const who = [ls.learner && ls.as !== 'child' ? 'for ' + ls.learner : '', ls.tutor ? 'with ' + ls.tutor : ''].filter(Boolean).join(' ');
@@ -13188,7 +13188,9 @@ const facts = [next ? next.replace('T', ' ') : '', String(ls.rrule || '') ? 'wee
 const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson' + (ls.end ? ' · ' + dkPounds_(ls.totalPence) + ' in all' : ' · until stopped') + (ls.term ? ' · ' + ls.term : '') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
 const tiles = [ls.meet ? { icon: 'join', label: 'Join', href: ls.meet, leave: true, cls: 'dk-join is-submit' } : null,
 ls.paid && typeof ls.paid === 'object' && ls.term ? { icon: 'tick', label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
-data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean);
+data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean)
+.concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ icon: 'tick', label: c.name + ' instead, that day',
+act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []);
 return cardFold_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
 [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
 tiles.length ? { type: 'tiles', tiles } : null], 'dk-lessons');
@@ -13210,6 +13212,10 @@ return (L.length ? [cardFold_('dk:lessons', { type: 'text', text: 'Lessons (' + 
 on('dk-lpaid', el => { el.disabled = true;
 Promise.resolve(api({ action: 'lessonPaid', personId: (USER && USER.personId) || '', lessonId: el.getAttribute('data-id'), term: el.getAttribute('data-term'), paid: el.getAttribute('data-paid') }))
 .then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } DK.lessons = null; dkLessonsFetch_(); })
+.catch(err => { el.disabled = false; toast(why_(err)); }); });
+on('dk-lswap', el => { el.disabled = true; const g = k => el.getAttribute('data-' + k);
+Promise.resolve(api({ action: 'lessonSwap', personId: (USER && USER.personId) || '', lessonId: g('id'), date: g('date'), out: g('out'), in: g('in') }))
+.then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } toast('Swapped for that lesson'); DK.lessons = null; dkLessonsFetch_(); })
 .catch(err => { el.disabled = false; toast(why_(err)); }); });
 const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place (one of your places, or Online)'], ['through', 'Booked through (@family, or the company)'], ['meet', 'Google Meet link (online)'], ['end', 'Last lesson (yyyy-mm-dd; every week until then; blank: until stopped)']];
 function dkMakeLessonForm_(i) {
@@ -13504,7 +13510,9 @@ for (let i = lim.min; i <= lim.min + 3; i++) out.push(String(i));
 return out;
 },
 hourGrid: () => slotGrid().rows.length ? ['grid'] : [],
+lengths: () => ((tutorRow_() || {}).lengths || []).map(String),
 },
+minutesSay: v => v + ' min',
 waiting: () => isWaiting_(),
 atHome: () => takesAllSeats_(BOOKING.loc),
 sameKind: j => isWaitJob_(j) === isWaiting_() && (isWaiting_() || !!j.canAsk),
@@ -14254,7 +14262,7 @@ return { label: null, total: fmtMoney_(j.price || 0), more: [] };
 function bookMoneySend_(L) {
 const e = L && L.earn;
 if (!e) return {};
-const p2 = x => String(Math.round((Number(x) || 0) * 100) / 100);
+const p2 = x => String(money_(x));
 const out = {
 gross: p2(e.charged), tutorPayout: p2(e.tutorPayout), venueCost: p2(e.venue),
 cardFees: p2(e.cardFees), netProfit: p2(e.net),
@@ -14915,7 +14923,7 @@ if (!nm || !ct) { if (said) tell_(said, 'error', 'Your name and a phone number o
 el.disabled = true;
 send_({ action: 'addLesson', guestName: nm, guestContact: ct, tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
 subject: (spec.subjects || []).join(', '), level: spec.level, venue: BOOKING.loc, message: BOOKING.note || '',
-start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: BOOKING.endDate || '' })
+start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Number(BOOKING.minutes) || Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: BOOKING.endDate || '' })
 .then(d => { el.disabled = false; if (d && d.error) throw new Error(d.error); toast('Sent — we will reply to you'); resetBooking_(); })
 .catch(err => { el.disabled = false; if (said) tell_(said, 'error', why_(err)); });
 return;
@@ -14975,7 +14983,7 @@ bookSending_(true);
 send_({ action: 'addLesson', name: USER.name, personId: USER.personId || '',
 tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
 subject: spec.subjects.join(', '), level: spec.level, venue: BOOKING.loc,
-start: ymd(first) + 'T' + hhmm, minutes: String(Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: ymd((L && L.sessionDates || []).slice(-1)[0]) })
+start: ymd(first) + 'T' + hhmm, minutes: String(Number(BOOKING.minutes) || Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: ymd((L && L.sessionDates || []).slice(-1)[0]) })
 .then(d => {
 if (d && d.error) throw new Error(d.error);
 resetBooking_();
