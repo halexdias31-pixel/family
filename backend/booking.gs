@@ -391,7 +391,7 @@ function lessonInAvailPure_(dates, minutes, avail) {
       if (!avail[pre[(d + 3) % 7] + String(h).padStart(2, '0')]) return false; }
     return true; });
 }
-/* A TUTOR'S AVAILABILITY IS THE GAPS IN THEIR DOCKET (owner, 29 Nov: no separate grid): every hour of the week's grid (AVAIL_DAYS x
+/* THE WEEKLY GRID FAMILIES SEE (a 7-day summary only; booking checks the actual dates, canTakePure_): the gaps in their Docket (owner, 29 Nov: no separate grid): every hour of the week's grid (AVAIL_DAYS x
    AVAIL_HOURS) not touched, in the seven days from `nowIso`, by a timed Docket event (its `minutes`, else an hour; a bare day blocks the day)
    or a lesson they teach. `items` the Docket's items, `lessons` [{ dates, minutes }]. The codes, comma-separated (availSet reads them). Pure. */
 function availFromGapsPure_(items, lessons, nowIso) {
@@ -424,17 +424,39 @@ function tutorAvail_(r) {
   const id = S(r && r.person_id), now = lsIso_(Math.floor(Date.now() / 6e4));
   return availFromGapsPure_(docketItemsOf_(r), id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], now);
 }
+/* WHAT A TUTOR IS DOING ON THE ACTUAL DATES (owner, 29 Nov: per date, never a weekly pattern): every occurrence, up to `untilDay`, of each
+   timed Docket event (its own start, rrule UNTIL/COUNT, exdates and moves: lessonOccurPure_; its `minutes`, else an hour; a bare day the whole
+   day) and of each lesson they teach (its own `dates`, less its cancelled ones). [[from, to]] in minutes. Pure. */
+function tutorBusyPure_(items, lessons, untilDay) {
+  const out = [];
+  (items || []).forEach(it => { if (!it || !S(it.start)) return;
+    const allDay = !/T\d\d:\d\d/.test(S(it.start)), x = allDay ? Object.assign({}, it, { start: S(it.start).slice(0, 10) + 'T00:00' }) : it;
+    lessonOccurPure_(x, untilDay).forEach(o => { const m = lsMin_(o); if (m != null) out.push([m, m + (allDay ? 1440 : Math.max(1, N(it.minutes) || 60))]); }); });
+  (lessons || []).forEach(l => { const off = [].concat((l && l.exdate) || [], (l && l.cancelled) || []);
+    ((l && l.dates) || []).forEach(o => { const m = lsMin_(o); if (m != null && off.indexOf(o) < 0) out.push([m, m + Math.max(1, N(l.minutes) || 60)]); }); });
+  return out;
+}
 /* WHO CAN TAKE A LESSON (owner, 29 Nov), derived, never ticked: the subject and level among what they teach (their qualifications, when they
-   have any; none says nothing against them), every occurrence inside a gap in their Docket (`avail`, availSet codes) from `lead` minutes
-   before it (getting there, placeLeadsPure_) to its end. `quals` [{ subject, level, teach, spec }]. '' or why not. Pure. */
-function canTakePure_(quals, subject, level, dates, minutes, avail, lead) {
+   have any; none says nothing against them), every occurrence inside the site's teaching hours (AVAIL_DAYS x AVAIL_HOURS) from `lead` minutes
+   before it (getting there, placeLeadsPure_) to its end, and overlapping nothing the tutor does ON THAT DATE (`busy`, tutorBusyPure_).
+   `quals` [{ subject, level, teach, spec }]. '' or why not. Pure. */
+function canTakePure_(quals, subject, level, dates, minutes, busy, lead) {
   const k = v => S(v).trim().toLowerCase(), Q = (quals || []).filter(q => q && (q.teach || q.spec) && S(q.subject));
   /* A level held at or above the lesson's (settings levels.quals, highest first: qualRank_); a level either side does not know says nothing. */
   const none = qualRank_(''), atLeast = q => { const a = qualRank_(q.level), b = qualRank_(level); return a === none || b === none || a <= b; };
   if (Q.length && k(subject) && !Q.some(q => k(q.subject) === k(subject) && atLeast(q))) return 'subject';
-  const before = Math.max(0, Math.round(N(lead) || 0));
-  if (!lessonInAvailPure_((dates || []).map(d => { const m = lsMin_(d); return m == null ? d : lsIso_(m - before); }), (N(minutes) || 60) + before, avail || {})) return 'not-free';
+  const before = Math.max(0, Math.round(N(lead) || 0)), mins = (N(minutes) || 60) + before;
+  const open = {};
+  AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => { open[p + String(h).padStart(2, '0')] = true; }));
+  const starts = (dates || []).map(d => { const m = lsMin_(d); return m == null ? d : lsIso_(m - before); });
+  if (!lessonInAvailPure_(starts, mins, open)) return 'not-free';
+  if (starts.some(o => { const a = lsMin_(o); return (busy || []).some(([b, e]) => a < e && b < a + mins); })) return 'not-free';
   return '';
+}
+/* THIS TUTOR'S BUSY TIMES up to `untilDay` (tutorBusyPure_ over their Docket and the lessons they teach). */
+function tutorBusy_(r, untilDay) {
+  const id = S(r && r.person_id);
+  return tutorBusyPure_(docketItemsOf_(r), id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], untilDay);
 }
 /* THIS TUTOR'S MINUTES TO GET TO `place` for its first occurrence: from their own home by their own travel_mode, the owner's cached routes. */
 function tutorLead_(tutor, place, at) {

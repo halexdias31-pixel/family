@@ -72,8 +72,8 @@ function scene() {
   m.other = a.call('postAddLesson_', { personId: 'P-ADM', learnerId: 'P-K1', payerId: 'P-PAR', tutorId: 'P-TUT', start: '2026-11-24T17:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2026-12-15', subject: 'Maths', through: 'Madeup Tutors Ltd', placeId: m.home.place && m.home.place.id });
   /* (2) @FAMILY, SIBLINGS: Mondays 17:00, 23 Nov to 14 Dec, Kit and Kai together, online; then booking two, 4 Jan to 25 Jan. */
   m.ours = a.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-K1', learnerIds: ['P-K2'], tutorId: 'P-TUT', start: '2026-11-23T17:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2026-12-14', subject: 'Maths', place: 'Online' });
-  /* BOOKING TWO is made once booking one has ended (20 Dec): until then its Monday 17:00 is not a gap (availFromGapsPure_, the week ahead). */
-  m.next = at(B, '2026-12-20T10:00').call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-K1', tutorId: 'P-TUT', start: '2027-01-04T17:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2027-01-25', subject: 'Maths', placeId: m.home.place && m.home.place.id });
+  /* BOOKING TWO, made on 20 Nov: booking one's Mondays end 14 Dec, so 4 Jan is free (busy is per actual date, tutorBusyPure_). */
+  m.next = a.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-K1', tutorId: 'P-TUT', start: '2027-01-04T17:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2027-01-25', subject: 'Maths', placeId: m.home.place && m.home.place.id });
   const id = m.ours.lesson && m.ours.lesson.id, nid = m.next.lesson && m.next.lesson.id;
   /* (3) A SWAP for 30 Nov only: Kim instead of Kai (by the parent); a stranger's swap refused. */
   m.swap = a.call('postLessonSwap_', { personId: 'P-PAR', lessonId: id, date: '2026-11-30T17:00', out: 'P-K2', in: 'P-K3' });
