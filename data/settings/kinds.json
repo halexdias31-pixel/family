@@ -2178,6 +2178,20 @@
      ],
      "draft": "form"
     },
+    "business-edit": {
+     "attr": "data-biz",
+     "say": "the business profile's rows (owner, 28 Nov): config's policy_* rows, admin only (business:save); the address is kept whole there and shown only as its town and area",
+     "fields": [
+      {"f": "policy_email", "type": "text", "input": "email", "label": "email"},
+      {"f": "policy_phone", "type": "text", "input": "tel", "label": "phone"},
+      {"f": "policy_address", "type": "text", "label": "address-private"},
+      {"f": "policy_ico", "type": "text", "label": "ico-number"},
+      {"f": "policy_insurer", "type": "text", "label": "insurer"},
+      {"f": "policy_dsl_name", "type": "text", "label": "safeguarding-lead"},
+      {"f": "policy_deputy_dsl", "type": "text", "label": "deputy-safeguarding-lead"}
+     ],
+     "draft": false
+    },
     "person-edit": {
      "attr": "data-pe",
      "fields": [

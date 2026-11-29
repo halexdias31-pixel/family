@@ -472,6 +472,9 @@
   "words:save": [
    "admin"
   ],
+  "business:save": [
+   "admin"
+  ],
   "profile:read": [
    "member",
    "child",

@@ -580,6 +580,12 @@
    "principle": 1,
    "text": "A guest has normal access to everything, and nothing they do is kept (owner, 28 Nov: \"make sure guest has access to everything ... The only thing that doesn't happen is none of their work gets saved.\"). Signed out, a person sees and uses what a student does (settings.json `roles.guest.as`): every question, its answer and marking, practicals, projects, the library, the specification, videos, tools, and every kind kinds.json opens to `anyone`. Every request a guest's tier is refused but a student or member may make (answers, progress, xp, docket and archive saves, bookings) is simply not sent (js/shell-click.js `guestUnkept_`, read from permissions.json): no error, no nag, the result just isn't kept. What is private stays private: nobody's own data, no admin tools, no profile beyond what is public; and as a guest may be a child, a guest sees no price (`roles.may.prices`, 2.6). tools/guest-all.js checks it.",
    "since": "2026-11-28"
+  },
+  {
+   "id": "1.85",
+   "principle": 1,
+   "text": "The business is an account like any other (owner, 28 Nov): one profile, a person card under Find › Profiles › Business, made from the config rows the policies already fill from (policy_email, policy_phone, policy_address, policy_ico, policy_insurer, policy_dsl_name, policy_deputy_dsl), showing the name, contact email and phone, area, ICO number, insurer, safeguarding lead and the policies. Its home address is never sent to a phone: only its town and area, derived from it (backend/core.gs `policyArea_`), never typed twice, and the policy pages' [address] is that same area. Only the owner or an admin edits it (`business:save`). No real contact detail is ever in the repo; they live in the private sheet. tools/business-profile.js checks it.",
+   "since": "2026-11-28"
   }
  ],
  "sweep": [

@@ -8232,11 +8232,56 @@ profileType: profileTypes_(p, tutor), text: [p.title, p.name, p.handle, p.role].
 };
 ((DATA && DATA.tutors) || []).forEach(t => { if (t) seen[String(t.personId || t.title || t.handle || '')] = 1; });
 if (seeMay_('find:all-people')) ((DATA && DATA.everyone) || []).filter(p => p && p.title).forEach(p => add(p, false));
+const biz = businessRow_();
+out.push({ kind: 'person', name: biz.title, key: 'person:' + biz.personId, sub: '', image: '', row: biz, profileType: ['Business'],
+text: [biz.title, biz.role, biz.area].filter(Boolean).join(' ') });
 if (typeof personAddMay_ === 'function' && personAddMay_()) out.push({ kind: 'setting', settingFor: 'Admin', add: true, parts: [], ownCard: true, name: 'Add a person', key: 'person:add', sub: '',
 image: '', row: {}, text: 'add a person new account student parent staff tutor' });
 return out;
 }
-const personDoorBody_ = t => [t.handle ? { type: 'text', text: '@' + t.handle } : null,
+const BUSINESS_ID = 'business';
+function businessRow_() {
+const p = (DATA && DATA.policy) || {};
+return { personId: BUSINESS_ID, business: true, title: brand('name', '@family.'), role: 'Business', email: p.email || '', phone: p.phone || '',
+area: p.address || '', ico: p.ico || '', insurer: p.insurer || '', dsl: p.dsl || '', deputy: p.deputy || '' };
+}
+const BUSINESS_LINES_ = [['email', 'email'], ['phone', 'phone'], ['area', 'area'], ['ico', 'ico-number'], ['insurer', 'insurer'], ['dsl', 'safeguarding-lead'], ['deputy', 'deputy-safeguarding-lead']];
+const businessPolicyLinks_ = () => {
+const seen = {}, docs = [].concat(...Object.values(typeof POLICY_DOCS !== 'undefined' ? POLICY_DOCS : {})).filter(d => !seen[d[0]] && (seen[d[0]] = 1) && policyHref_(d[0]));
+return docs.length ? { type: 'paperLinks', say: 'Policies: ', links: docs.map(d => ({ href: policyHref_(d[0]), text: d[1] })) } : null;
+};
+let BUSINESS_ED_ = null;
+function businessEdMay_() { return typeof may_ === 'function' && may_('admin'); }
+const businessBody_ = t => [
+{ type: 'list', items: BUSINESS_LINES_.filter(([f]) => String(t[f] || '').trim()).map(([f, w]) => ({ label: text_(w), value: String(t[f]) })) },
+businessPolicyLinks_(),
+BUSINESS_ED_ && businessEdMay_() ? { type: 'embed', tool: 'business-edit', args: {} } : null].filter(Boolean);
+CARD_EMBEDS['business-edit'] = () => {
+const F = BUSINESS_ED_;
+if (!F || !businessEdMay_()) return '';
+if (!F.data) return pplG_('biz-form', F.err ? [pplP_('note biz-said', F.err)] : loading_());
+return pplG_('biz-form', [formOf_('business-edit', f => F.data[f] || '', {}),
+pplP_('note biz-said', 'The address is kept private: only its town and area are shown.', { attrs: { 'aria-live': 'polite' } }),
+tile_({ form: true, label: text_('save'), act: 'business-save', tone: 'admin' }), tile_({ form: true, label: 'Done', act: 'business-edit', kind: 'quiet' })]);
+};
+const businessRedraw_ = () => { try { if (typeof paintStuff === 'function' && typeof FINDER !== 'undefined') inFinder_(FINDER, () => paintStuff(true)); } catch (e) { oops_(e, 'business-edit:redraw'); } };
+const businessSend_ = set => send({ action: 'item', door: 'save', item: 'business', personId: (USER && USER.personId) || '', set: set || {} });
+on('business-edit', () => {
+if (!businessEdMay_()) return;
+if (BUSINESS_ED_) { BUSINESS_ED_ = null; businessRedraw_(); return; }
+const F = BUSINESS_ED_ = { data: null, err: '' }, draw = () => { if (BUSINESS_ED_ === F) businessRedraw_(); };
+draw();
+businessSend_({}).then(d => { F.data = (d && d.business) || {}; draw(); }).catch(e => { F.err = why_(e); draw(); });
+});
+on('business-save', el => {
+const F = BUSINESS_ED_, form = el && el.closest('.biz-form');
+if (!F || !F.data || !form || !businessEdMay_()) return;
+const set = {};
+form.querySelectorAll('[data-biz]').forEach(b => { const k = b.getAttribute('data-biz'), v = String(b.value || '').trim(); if (v !== String(F.data[k] || '')) set[k] = v; });
+if (!Object.keys(set).length) { toast(text_('nothing-changed')); return; }
+businessSend_(set).then(d => { F.data = (d && d.business) || F.data; toast(text_('saved-for-everyone')); }).catch(e => toast(why_(e)));
+});
+const personDoorBody_ = t => t.business ? businessBody_(t) : [t.handle ? { type: 'text', text: '@' + t.handle } : null,
 typeof PERSON_ED_ !== 'undefined' && PERSON_ED_ && String(PERSON_ED_.id) === String(t.personId) ? { type: 'embed', tool: 'person-edit', args: { row: t } } : null].filter(Boolean);
 CARD_EMBEDS['person-edit'] = a => (typeof personEdHtml_ === 'function' ? personEdHtml_(a.row) : '');
 function settingTypes_() {
@@ -9446,7 +9491,7 @@ const w = (facetTally_(stuffFiltered(), facet).values || []).find(v => [v.value]
 if (w) return w.show || w.text || w.value; } catch (e) { oops_(e, 'find:chipShow_') } finally { STUFF.filters = was; }
 return answerSay_(facet, f.value);
 }
-const TAG_OF = {forLabel: 1, kindLabel: 0, toolName: 3, kindOwn: 2, profileType: 2, settingFor: 1, venueArea: 4, venueFor: 5, venueSize: 6, partnerStatus: 1, foodMeal: 7, foodShop: 8, taskList: 2, taskRepeat: 3, taskDone: 1, subject: 3, shelf: 10, wReligion: 11, histKind: 1, wCollection: 8, histPart: 3, wWork: 9, wSection: 0, wSource: 1, wLanguage: 7, wForm: 9, wAuthor: 7, wText: 2, wBook: 5, wChapter: 6, wUnit: 8, wPrimacy: 10, mScope: 3, mMake: 11, mModel: 1, mGen: 10, mEngine: 4, mSystem: 5, pcType: 5, pcSocket: 4, pcIface: 2, pcLinks: 3, mPhase: 2, mMarket: 0, mYears: 7, mSize: 4, mValves: 6, mBadge: 8, mFuel: 9, mPart: 7, mPrice: 8, cCategory: 0, cGroup: 1, cPeriod: 2, cState: 3, fighter: 5, decade: 4, division: 11, boutRound: 2, boutMethod: 1, boutWinner: 3, boutEvent: 0, histEra: 10, histMaterial: 2, histFormat: 11, histRole: 5, personName: 7, personYears: 8, personFrom: 6, histRepository: 4, histSide: 6, histFound: 0, histDated: 9, histTheatre: 7, required: 10, level: 5, documentType: 6, keystage: 7, yearGroup: 9, bandValue: 0, topic: 4, examBoard: 10, specTopic: 0, specPoint: 11, tier: 6, examYear: 10, examMonth: 5, examDay: 4, paperId: 9, paperSection: 0, qNumber: 11, qPart: 6, qSub: 9, marks: 8, needCalc: 10, needs: 11, myTried: 9, myResult: 8, source: 11};
+const TAG_OF = {forLabel: 1, kindLabel: 0, toolName: 3, kindOwn: 2, profileType: 2, settingFor: 1, venueArea: 4, venueFor: 5, venueSize: 6, partnerStatus: 1, foodMeal: 7, foodShop: 8, taskList: 2, taskRepeat: 3, taskDone: 1, subject: 3, shelf: 10, wReligion: 11, histKind: 1, wCollection: 8, histPart: 3, wWork: 10, wSection: 0, wSource: 1, wLanguage: 8, wForm: 9, wAuthor: 7, wText: 2, wBook: 5, wChapter: 7, wUnit: 9, wPrimacy: 10, mScope: 3, mMake: 11, mModel: 1, mGen: 10, mEngine: 4, mSystem: 5, pcType: 5, pcSocket: 4, pcIface: 2, pcLinks: 3, mPhase: 2, mMarket: 0, mYears: 7, mSize: 4, mValves: 6, mBadge: 8, mFuel: 9, mPart: 7, mPrice: 8, cCategory: 0, cGroup: 1, cPeriod: 2, cState: 3, fighter: 5, decade: 4, division: 11, boutRound: 2, boutMethod: 1, boutWinner: 3, boutEvent: 0, histEra: 10, histMaterial: 2, histFormat: 11, histRole: 5, personName: 7, personYears: 8, personFrom: 6, histRepository: 4, histSide: 6, histFound: 0, histDated: 9, histTheatre: 7, required: 10, level: 5, documentType: 6, keystage: 7, yearGroup: 9, bandValue: 0, topic: 4, examBoard: 6, specTopic: 0, specPoint: 11, tier: 6, examYear: 9, examMonth: 5, examDay: 4, paperId: 10, paperSection: 0, qNumber: 11, qPart: 6, qSub: 9, marks: 8, needCalc: 10, needs: 11, myTried: 9, myResult: 8, source: 11};
 const tagOf_ = field => 'h' + (TAG_OF[field] || 0);
 const tagAttr_ = field => ` data-tag="${tagOf_(field)}"`;
 function chipText_(f, i) {
