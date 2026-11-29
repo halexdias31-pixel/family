@@ -235,6 +235,12 @@
     { "subject": "maths", "any": ["coefficients written as fractions rather than as decimals"], "skills": ["coef-frac"] },
     { "subject": "maths", "any": ["read Roman numerals to 1000"], "skills": ["roman"] },
     { "subject": "maths", "any": ["including scaling by simple fractions and problems involving simple rates"], "skills": ["scale-frac"] },
-    { "subject": "maths", "any": ["^solve problems involving addition, subtraction, multiplication and division$"], "skills": ["four-ops"] }
+    { "subject": "maths", "any": ["^solve problems involving addition, subtraction, multiplication and division$"], "skills": ["four-ops"] },
+    { "subject": "maths", "any": ["pairs of perpendicular and parallel lines"], "skills": ["draw-perp", "draw-parallel"] },
+    { "subject": "maths", "any": ["^identify lines of symmetry in 2-D shapes"], "skills": ["draw-sym-line"] },
+    { "subject": "maths", "any": ["^complete a simple symmetric figure"], "skills": ["draw-sym-complete"] },
+    { "subject": "maths", "any": ["^draw given angles"], "skills": ["draw-angle"] },
+    { "subject": "maths", "any": ["^draw 2-D shapes using given dimensions and angles"], "skills": ["draw-triangle"] },
+    { "subject": "maths", "any": ["standard ruler and compass constructions"], "skills": ["draw-perp-bisector"] }
   ]
 }

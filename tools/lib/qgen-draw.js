@@ -201,4 +201,52 @@ function ofTemplate(t, env, evaluate, fill) {
   return { kind: d.kind, svg: draw(d.kind, size, label) };
 }
 
-module.exports = { KINDS, draw, labels, ofTemplate };
+/* A DRAWN ANSWER (owner 29 Nov: drawn answers marked mechanically, never by a person or an AI). A template's `draw` is the question's own
+   squared grid and the key it is marked by, all worked out from the question's numbers:
+     { grid: [w, h], points: { A: expr, ... }, segs: [[p, q]], dash: [[p, q]], key: [piece, ...], right: [polyline], miss: [polyline] }
+   `points` are named [x, y] in squares (y up; tools/lib/qgen.js gp, off, mid), each a name later expressions may use; `segs` are drawn, `dash`
+   dashed across the grid (a mirror line); `key` is the pieces of the one drawing form (js/find-pen.js drawOne_: a point, a line, a curve or a
+   region, read on the grid frame at the one tolerance, half a square), every string in it an expression but the words `is`, `as`, `rel`, `shape`; `right` is a
+   correct drawing and `miss` a near miss, as polylines of points (or { arc: [centre, r, from, to] }, degrees): the key holds `right` as its
+   example (`eg`), and tools/one-draw.js marks both with the site's one marker. */
+const SQ = 20, GM = 22;
+function ofDraw(d, env0, evaluate) {
+  const env = Object.assign({}, env0), ev = x => (typeof x === 'string' ? evaluate(x, env) : x);
+  const [w, h] = d.grid.map(ev);
+  const pt = x => (Array.isArray(x) && x.length === 2 && !Array.isArray(x[0]) ? x.map(ev) : ev(x)).map(Number);
+  Object.keys(d.points || {}).forEach(k => { env[k] = pt(d.points[k]); });
+  const val = (x, k) => ['is', 'as', 'rel', 'shape'].includes(k) ? x : typeof x === 'string' ? ev(x) : Array.isArray(x) ? x.map(y => val(y)) : x && typeof x === 'object'
+    ? Object.keys(x).reduce((o, j) => { o[j] = val(x[j], j); return o; }, {}) : x;
+  const r3 = n => Math.round(n * 1000) / 1000;
+  const poly = list => [].concat(...(list || []).map(L => {
+    if (L && L.arc) { const [c, r, a0, a1] = [pt(L.arc[0])].concat(L.arc.slice(1).map(ev)), out = [], n = Math.max(8, Math.ceil(Math.abs(a1 - a0) / 6));
+      for (let i = 0; i <= n; i++) { const g = (a0 + (a1 - a0) * i / n) * Math.PI / 180; out.push([r3(c[0] + r * Math.cos(g)), r3(c[1] + r * Math.sin(g))]); } return [out]; }
+    return [L.map(p => pt(p).map(r3))];
+  }));
+  const X = p => GM + p[0] * SQ, Y = p => GM + (h - p[1]) * SQ;
+  let body = '';
+  for (let i = 0; i <= w; i++) body += '<line x1="' + X([i]) + '" y1="' + GM + '" x2="' + X([i]) + '" y2="' + (GM + h * SQ) + '" stroke="currentColor" stroke-opacity="0.25"/>';
+  for (let j = 0; j <= h; j++) body += '<line x1="' + GM + '" y1="' + Y([0, j]) + '" x2="' + (GM + w * SQ) + '" y2="' + Y([0, j]) + '" stroke="currentColor" stroke-opacity="0.25"/>';
+  /* a dashed line runs edge to edge of the grid */
+  (d.dash || []).forEach(([p, q]) => { const a = pt(p), b = pt(q), dx = b[0] - a[0], dy = b[1] - a[1], k = 2 * (w + h) / (Math.hypot(dx, dy) || 1);
+    const A = [a[0] - dx * k, a[1] - dy * k], B = [a[0] + dx * k, a[1] + dy * k], cut = clipBox(A, B, w, h);
+    if (cut) body += line([X(cut[0]), Y(cut[0])], [X(cut[1]), Y(cut[1])], true); });
+  (d.segs || []).forEach(([p, q]) => { const a = pt(p), b = pt(q); body += '<line x1="' + r1(X(a)) + '" y1="' + r1(Y(a)) + '" x2="' + r1(X(b)) + '" y2="' + r1(Y(b)) + '" stroke="currentColor" stroke-width="2"/>'; });
+  Object.keys(d.points || {}).filter(k => !(d.hide || []).includes(k)).forEach(k => { const p = env[k], x = X(p), y = Y(p);
+    body += '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="2.5" fill="currentColor" stroke="none"/>' + text(x + 8, y - 9, k, 'start'); });
+  const W2 = w * SQ + 2 * GM, H2 = h * SQ + 2 * GM;
+  const svg = '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" role="img" aria-label="Squared grid, one square 1 cm">' + body + '</svg>';
+  const key = { one: 1, frame: { is: 'grid', at: 'grid' }, pieces: val(d.key), marks: 1, eg: poly(d.right) };
+  return { svg, key, miss: poly(d.miss) };
+}
+/* THE PART OF THE LINE A-B INSIDE THE GRID [0, w] x [0, h] (Liang-Barsky), or null */
+function clipBox(A, B, w, h) {
+  let t0 = 0, t1 = 1; const dx = B[0] - A[0], dy = B[1] - A[1];
+  const ok = [[-dx, A[0]], [dx, w - A[0]], [-dy, A[1]], [dy, h - A[1]]].every(([p, q]) => {
+    if (Math.abs(p) < 1e-12) return q >= 0;
+    const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } return true;
+  });
+  return ok ? [[A[0] + t0 * dx, A[1] + t0 * dy], [A[0] + t1 * dx, A[1] + t1 * dy]] : null;
+}
+
+module.exports = { KINDS, draw, labels, ofTemplate, ofDraw };

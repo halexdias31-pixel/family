@@ -30,13 +30,21 @@ const HELP = {
   sgn: n => (n < 0 ? '- ' + -n : '+ ' + n),            /* the sign and size of a term after the first: + 3, - 3 */
   co: n => (n === 1 ? '' : n === -1 ? '-' : String(n)), /* a coefficient: 1x is x */
   fix: n => String(+n.toFixed(10)),
-  sqrt: Math.sqrt,
+  sqrt: Math.sqrt, abs: Math.abs,
   pow: (a, b) => Math.pow(a, b),                       /* a power, for an equation rearranged (tools/spec-formulas.js) */
   tight: s => String(s).replace(/ /g, ''),
   /* right-angled trigonometry in degrees, as a GCSE question gives them; rd(n, d) is n to d decimal places as written (2 to 1 d.p. is 2.0) */
   sin: d => Math.sin(d * Math.PI / 180), cos: d => Math.cos(d * Math.PI / 180), tan: d => Math.tan(d * Math.PI / 180),
   asin: r => Math.asin(r) * 180 / Math.PI, acos: r => Math.acos(r) * 180 / Math.PI, atan: r => Math.atan(r) * 180 / Math.PI,
   rd: (n, d) => { const k = 10 ** d; return (Math.round((n + Number.EPSILON * Math.abs(n)) * k) / k).toFixed(d); },
+  /* POINTS ON A DRAWING GRID (tools/lib/qgen-draw.js `draw`), [x, y] in squares, y up. gp: from the centre (cx, cy), u along an axis and v across it,
+     the axis by `o` (0 up, 1 right, 2 and 3 the diagonals), so one shape is drawn in four orientations on grid points; off: d from a point at a
+     heading (degrees, anticlockwise from the x axis); dir: the heading from A to B; mid: halfway; seg: two points as x1, y1, x2, y2. */
+  gp: (o, cx, cy, u, v) => { const a = [[0, 1], [1, 0], [1, 1], [1, -1]][o], n = [[1, 0], [0, -1], [1, -1], [-1, -1]][o]; return [cx + u * a[0] + v * n[0], cy + u * a[1] + v * n[1]]; },
+  off: (P, d, deg) => [P[0] + d * Math.cos(deg * Math.PI / 180), P[1] + d * Math.sin(deg * Math.PI / 180)],
+  dir: (A, B) => Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI,
+  mid: (A, B) => [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2],
+  seg: (A, B) => [A[0], A[1], B[0], B[1]],
   plain(m, e) { /* the integer m times 10^e written out in full, no float error */
     const neg = m < 0, d = String(Math.abs(m));
     let s;
@@ -107,11 +115,14 @@ function make(t, nums, D) {
   const env = {};
   varNames(t).forEach((k, i) => { env[k] = nums[i]; });
   Object.keys(t.let || {}).forEach(k => { env[k] = evaluate(t.let[k], env); });
-  return {
+  const q = {
     id: 'gen:' + t._node + ':' + tplId(t, D) + ':' + nums.join(','), node: t._node, template: tplId(t, D), version: version(t, D), nums: nums.slice(),
     text: fill(t.text, env), key: fill(t.key, env), typed: (t.typed || []).map(p => fill(p, env)), wrong: t.wrong == null ? null : fill(t.wrong, env),
     answer_type: t.answer_type, marks: t.marks, env, diagram: DR.ofTemplate(t, env, evaluate, fill),
   };
+  /* A DRAWN ANSWER (`draw`, tools/lib/qgen-draw.js): its grid is the diagram, its key the one drawing form (`draw_answer`), its near miss kept for the check */
+  if (t.draw) { const g = DR.ofDraw(t.draw, env, evaluate); q.diagram = { kind: 'grid', svg: g.svg }; q.draw = g.key; q.miss = g.miss; }
+  return q;
 }
 /* ONE QUESTION FROM A SEED: numbers drawn until the conditions hold (a template that cannot meet them in 5000 draws is broken). */
 function generate(t, seed, D) {
@@ -195,13 +206,13 @@ function emit(T, E) {
     let k = 0;
     list.forEach(t => fixed(t, D).forEach(q => {
       const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
-        active: 'True', lib_has: q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
+        active: 'True', lib_has: q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
       if (q.diagram) r.figure = q.diagram.kind;
       if (idea[node]) r.idea_id = idea[node];
       r[CU().FIELD] = node;
       rows.push(r);
       /* A DIAGRAM (tools/lib/qgen-draw.js) is the words' `diagram`, placed before them by `<!--fig-->`, as every question figure is. */
-      words[id] = Object.assign({ html: (q.diagram ? '<!--fig-->' : '') + '<p>' + html(q.text) + '</p>' }, q.diagram ? { diagram: q.diagram.svg } : {}, { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>', accept: q.key });
+      words[id] = Object.assign({ html: (q.diagram ? '<!--fig-->' : '') + '<p>' + html(q.text) + '</p>' }, q.diagram ? { diagram: q.diagram.svg } : {}, { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
     }));
   });
   return { rows, words };
