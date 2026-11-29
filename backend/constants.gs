@@ -199,6 +199,8 @@ const SCHEMA = {
     "dbs_checked_on", "dbs_number",
     /* where they are */
     "address", "town", "city", "borough", "postcode", "travel_km",
+    /* HOW THEY GET ABOUT (owner, 29 Nov): driving, walking, bicycling or transit; a place's minutes to get there are worked out by it (placeLeadsPure_). */
+    "travel_mode",
     /* what they charge, and when they can teach */
     "rate_per_hour", "extra_seat_rate",
     /* THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov): "Maths=1.1, GCSE=1.2", blank or unnamed = 1. */
@@ -1084,7 +1086,7 @@ const PROFILE_GROUPS = {
                   ['favourite_colour','adjective_1','adjective_2','adjective_3']),
   /* ---------- CONTACT IS SECOND NOW, AND THE ORDER OF THIS OBJECT IS THE ORDER OF THE COLUMN § */
   /* ---------- CONTACT SECOND, AND FOR A TUTOR IT IS ONE PAGE WITH WHERE NOW § */
-  'Contact & address': ['email','phone','date_of_birth','city','town','borough','postcode','address','travel_km',
+  'Contact & address': ['email','phone','date_of_birth','city','town','borough','postcode','address','travel_km','travel_mode',
                         /* THE VENUES THEY ARE HAPPY AT — a form name over `venues.tutors_happy_here`,
                            not a column here; see `venuesWrites_` in core.gs. */
                         'venues_ok'],
@@ -1132,7 +1134,8 @@ const FIELD_OPTIONS = {
 };
 /* ---------- AND THE LISTS THE CODE OWNS, sent in the same `validations` shape § */
 const FIELD_FIXED = { age_min: AGE_OPTIONS, age_max: AGE_OPTIONS,
-                      min_hours: SESSION_OPTIONS, max_hours: SESSION_OPTIONS };
+                      min_hours: SESSION_OPTIONS, max_hours: SESSION_OPTIONS,
+                      travel_mode: ['driving', 'walking', 'bicycling', 'transit'] };
 /* `RESOURCE_OPTIONS` WAS AN ALIAS FOR `FIELD_OPTIONS`, kept because the resource form read it under that name. § */
 
 const VENUE_GROUPS = {

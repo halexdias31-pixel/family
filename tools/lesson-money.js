@@ -19,7 +19,7 @@ const { load, book } = require('./lib/backend-vm.js');
 const P = (id, role, first, x) => Object.assign({ person_id: id, role, first_name: first, last_name: 'Madeup', email: id.toLowerCase() + '@example.test' }, x || {});
 const MEET = 'https://meet.google.com/abc-defg-hij';
 const PEOPLE = () => [P('P-PAR', 'client', 'Pat'), P('P-K1', 'student', 'Kit', { date_of_birth: '2015-01-01' }), P('P-K2', 'student', 'Kai', { date_of_birth: '2016-01-01' }),
-  P('P-K3', 'student', 'Kim', { date_of_birth: '2017-01-01' }), P('P-TUT', 'tutor', 'Tam', { availability: 'm17,m18,tu17,tu18,w17,w18,sa14' }), P('P-STR', 'client', 'Sam'), P('P-ADM', 'admin', 'Ada')];
+  P('P-K3', 'student', 'Kim', { date_of_birth: '2017-01-01' }), P('P-TUT', 'tutor', 'Tam', { availability: 'm17,m18,tu17,tu18,w17,w18,sa14' }), P('P-STR', 'client', 'Sam'), P('P-ADM', 'admin', 'Ada', { address: '9 Madeup Lane', postcode: 'ZZ9 9ZZ' })];
 const PENCE = 2500, TPAY = 1500;
 const clock = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16));
 
@@ -36,6 +36,9 @@ function at(B, when) {
   Object.assign(ctx, { jsonOut: o => o, deliver_: () => ({}), notify: () => {}, ownerEmail_: () => 'owner@example.test', isChild_: p => !!p && String(p.role) === 'student',
     acceptedLinks: () => ['P-K1', 'P-K2', 'P-K3'].map(c => ({ parent_id: 'P-PAR', child_id: c, state: 'accepted' })),
     lessonPrice_: (b, t, dates) => (dates.length ? { totalPence: PENCE * dates.length, perLessonPence: PENCE, tutorPayPence: TPAY * dates.length } : null) });
+  /* THE MAPS SERVICE, made up: every route 25 minutes (tools/place-lead.js checks the route itself). */
+  const finder = { setOrigin() { return finder; }, setDestination() { return finder; }, setMode() { return finder; }, getDirections: () => ({ routes: [{ legs: [{ duration: { value: 1500 } }] }] }) };
+  ctx.Maps = { DirectionFinder: { Mode: { DRIVING: 'driving', WALKING: 'walking', BICYCLING: 'bicycling', TRANSIT: 'transit' } }, newDirectionFinder: () => finder };
   const call = (fn, body) => { ctx.clearCache(); let o; try { o = ctx[fn](body, '', Date.now()); } catch (e) { o = { threw: String(e && e.stack || e) }; } return o; };
   const seen = id => { const r = call('postLessons_', { personId: id }); return (r && r.lessons) || []; };
   return { ctx, call, seen };
@@ -57,9 +60,9 @@ const money = L => [].concat(...L.map(l => l.money || []));
 
 function scene() {
   const m = {}, B = sheet(), draw = drawn();
-  /* THE OWNER'S PLACES on 20 Nov: a made-up home 25 minutes away, and Online. */
+  /* THE OWNER'S PLACES on 20 Nov: a made-up place (the made-up route 25 minutes from the owner's made-up home), and Online. */
   const a = at(B, '2026-11-20T10:00');
-  m.home = a.call('postPlaceSave_', { personId: 'P-ADM', name: 'Madeup home', address: '1 Madeup Road', postcode: 'zz1 1zz', lead: 25 });
+  m.home = a.call('postPlaceSave_', { personId: 'P-ADM', name: 'Madeup home', address: '1 Madeup Road', postcode: 'zz1 1zz' });
   m.online = a.call('postPlaceSave_', { personId: 'P-ADM', name: 'Online', meet: MEET });
   m.placeByPar = a.call('postPlaceSave_', { personId: 'P-PAR', name: 'Mine', address: 'x' });
   /* (1) THROUGH ANOTHER COMPANY: Tuesdays 17:00, to 15 Dec, for Kit, at home. */
