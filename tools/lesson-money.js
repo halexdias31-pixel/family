@@ -47,9 +47,12 @@ function at(B, when) {
 function drawn() {
   const map = text('js/map.js'), tiles = text('js/tiles.js');
   const grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('lesson-money: no ' + re); return m[0]; };
-  const code = grab(map, /\nconst dkPounds_ = [^\n]*\n/) + grab(map, /\nfunction dkLessonLine_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(map, /\nfunction dkLeave_\([^)]*\) \{[\s\S]*?\n\}\n/)
+  /* THE ONE MONEY FORMATTER the line calls (js/core.js), with the site's currency and country. */
+  const core = text('js/core.js'), money = grab(core, /\nconst locale_ = [^\n]*\n/) + grab(core, /\nfunction minorUnit_\([^)]*\) \{[\s\S]*?\n\}\n/)
+    + grab(core, /\nfunction money_\([^\n]*\n/) + grab(core, /\nfunction fmtMoney_\([^)]*\) \{[\s\S]*?\n\}\n/);
+  const code = money + grab(map, /\nconst dkPounds_ = [^\n]*\n/) + grab(map, /\nfunction dkLessonLine_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(map, /\nfunction dkLeave_\([^)]*\) \{[\s\S]*?\n\}\n/)
     + grab(map, /\nfunction dkMoneyLines_\(\) \{[\s\S]*?\n\}\n/) + grab(map, /\nfunction dkLessonBlocks_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(tiles, /\nfunction tile_\(o\) \{[\s\S]*?\n\}\n/);
-  const c = { DK: { lessons: [] }, esc: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), tileIcon_: () => '<svg></svg>',
+  const c = { SHARED_SETTINGS: { currency: 'GBP', schoolYear: { country: 'GB' } }, Intl, DK: { lessons: [] }, esc: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), tileIcon_: () => '<svg></svg>',
     cardFold_: (key, head, blocks) => ({ key, head, blocks: blocks.filter(Boolean) }) };
   vm.createContext(c); vm.runInContext(code + '\nthis.blocks = dkLessonBlocks_; this.tile = tile_;', c);
   const flat = b => [b.head && b.head.text, b.text, b.tiles ? c.tile(b.tiles) : ''].concat((b.blocks || []).map(flat)).filter(Boolean).join(' | ');
@@ -69,7 +72,8 @@ function scene() {
   m.other = a.call('postAddLesson_', { personId: 'P-ADM', learnerId: 'P-K1', payerId: 'P-PAR', tutorId: 'P-TUT', start: '2026-11-24T17:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2026-12-15', subject: 'Maths', through: 'Madeup Tutors Ltd', placeId: m.home.place && m.home.place.id });
   /* (2) @FAMILY, SIBLINGS: Mondays 17:00, 23 Nov to 14 Dec, Kit and Kai together, online; then booking two, 4 Jan to 25 Jan. */
   m.ours = a.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-K1', learnerIds: ['P-K2'], tutorId: 'P-TUT', start: '2026-11-23T17:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2026-12-14', subject: 'Maths', place: 'Online' });
-  m.next = a.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-K1', tutorId: 'P-TUT', start: '2027-01-04T17:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2027-01-25', subject: 'Maths', placeId: m.home.place && m.home.place.id });
+  /* BOOKING TWO is made once booking one has ended (20 Dec): until then its Monday 17:00 is not a gap (availFromGapsPure_, the week ahead). */
+  m.next = at(B, '2026-12-20T10:00').call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-K1', tutorId: 'P-TUT', start: '2027-01-04T17:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2027-01-25', subject: 'Maths', placeId: m.home.place && m.home.place.id });
   const id = m.ours.lesson && m.ours.lesson.id, nid = m.next.lesson && m.next.lesson.id;
   /* (3) A SWAP for 30 Nov only: Kim instead of Kai (by the parent); a stranger's swap refused. */
   m.swap = a.call('postLessonSwap_', { personId: 'P-PAR', lessonId: id, date: '2026-11-30T17:00', out: 'P-K2', in: 'P-K3' });
@@ -122,12 +126,12 @@ const RULES = [
     && m.swap && m.swap.success && m.who[0].join() === 'P-K1,P-K2' && m.who[1].join() === 'P-K1,P-K3' && m.who[2].join() === 'P-K1,P-K2' && err(m.swapStr) && m.k3sees.indexOf(m.ours.lesson.id) >= 0
     && m.ours.lesson.totalPence === PENCE * 4],
   ['on the booking\'s first day, not before, the owner\'s Docket shows "Invoice <family> — £X (N lessons)": the one price times the lessons start to end', m => m.before.filter(x => x.kind === 'invoice').length === 0
-    && one(m.firstMoney, 'invoice').some(x => x.title === 'Invoice Pat M. — £100.00 (4 lessons)' || /^Invoice Pat\b.* — £100\.00 \(4 lessons\)$/.test(x.title))
+    && one(m.firstMoney, 'invoice').some(x => /^Invoice Pat\b.* — £100\.00 \(4 lessons\)(, due [\d/]+)?$/.test(x.title))
     && /Invoice Pat[^|]*£100\.00 \(4 lessons\)/.test(m.drawAdm)],
   ['"Pay <tutor> — £Y (N lessons)" counts the lessons actually taught, and its tick marks them paid (the owner\'s alone)', m => one(m.firstMoney, 'pay').some(x => /^Pay Tam\b.* — £15\.00 \(1 lesson\)$/.test(x.title))
     && one(m.dec, 'pay').length === 1 && /£45\.00 \(3 lessons\)$/.test(one(m.dec, 'pay')[0].title) && err(m.payByTut) && m.paid.success && one(m.afterTick, 'pay').length === 0
     && one(m.afterTick, 'invoice')[0].done === true],
-  ['a lesson cancelled after the invoice lands on the family\'s next invoice', m => m.ex && one(m.jan, 'invoice').length === 1 && /£75\.00 \(3 lessons\)$/.test(one(m.jan, 'invoice')[0].title) && m.next.lesson.dates.length === 4],
+  ['a lesson cancelled after the invoice lands on the family\'s next invoice', m => m.ex && one(m.jan, 'invoice').length === 1 && /£75\.00 \(3 lessons\)(, due [\d/]+)?$/.test(one(m.jan, 'invoice')[0].title) && m.next.lesson.dates.length === 4],
   ['a weekly lesson with no end date runs until stopped: @family makes no invoice but "<family>: set an end date to invoice", another company\'s nothing', m => m.openOurs && m.openOurs.success === true && m.openOurs.lesson.end === ''
     && m.openTheirs && m.openTheirs.success === true && one(m.openMoney, 'invoice').length === 0 && one(m.openMoney, 'end-date').length === 1
     && /^Pat\b.*: set an end date to invoice$/.test(one(m.openMoney, 'end-date')[0].title) && /Pat[^|]*: set an end date to invoice/.test(m.drawOpen) && m.openTheirsMoney.length === 0],

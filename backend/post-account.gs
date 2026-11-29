@@ -742,10 +742,7 @@ function docketTidy_(lists) {
   return all.length ? [{ name: 'Docket', items: listTidy_('docket', all, 'whole') }] : [];
 }
 /* THE OWNER'S ONE LIST'S ITEMS, in order, from their todo cell. */
-function docketItemsOf_(row) {
-  let got = null; try { got = JSON.parse(S(row && row.todo)); } catch (e) { got = null; }
-  return [].concat(...(got && Array.isArray(got.lists) ? got.lists : []).map(L => (L && Array.isArray(L.items) ? L.items : [])));
-}
+/* `docketItemsOf_` is post-booking.gs's, the one copy. */
 function postDocketImport_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id)) return refuse_('err-not-signed-in', 'not-signed-in');

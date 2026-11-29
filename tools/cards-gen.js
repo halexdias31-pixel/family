@@ -184,7 +184,7 @@ function grab(src, name, file) {
   if (at < 0) throw new Error('tools/cards-gen.js: ' + file + ' has no top-level ' + name);
   const out = [];
   if (lines[at].startsWith('function ')) {
-    for (let i = at; i < lines.length; i++) { out.push(lines[i]); if (/^}/.test(lines[i])) break; }
+    for (let i = at; i < lines.length; i++) { out.push(lines[i]); if (/^}/.test(lines[i]) || (i === at && /\}\s*$/.test(lines[i]))) break; } /* a one-line function ends on its line */
   } else {
     /* A `const` ENDS at an unindented `;` line, or at an indented one that the next statement follows (a three-line arrow). */
     for (let i = at; i < lines.length; i++) { out.push(lines[i]); if (/;\s*$/.test(lines[i]) && (!/^\s/.test(lines[i]) || /^(const |let |function |\/\*|$)/.test(lines[i + 1] || ''))) break; }

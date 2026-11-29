@@ -123,12 +123,6 @@ function tdBankHolidays_(y) {
     .map(([d, n]) => [iso(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
 }
 function tdJul_(y) { const d = new Date(y, 6, 22); return d.getDay() % 6 ? d : new Date(y, 6, d.getDay() ? 21 : 20); }
-/* THE FIRST DAY OF A YEAR'S AUTUMN TERM: the first Wednesday from 1 Sep, or past the 5th the first Mon-Thu. */
-function tdYear0_(y) {
-  let d = new Date(y, 8, 1 + ((3 - new Date(y, 8, 1).getDay() + 7) % 7));
-  if (d.getDate() > 5) { d = new Date(y, 8, 1); while (d.getDay() === 0 || d.getDay() > 4) d.setDate(d.getDate() + 1); }
-  return d;
-}
 function tdYear0_(y) {
   let d = new Date(y, 8, 1 + ((3 - new Date(y, 8, 1).getDay() + 7) % 7));
   if (d.getDate() > 5) { d = new Date(y, 8, 1); while (d.getDay() === 0 || d.getDay() > 4) d.setDate(d.getDate() + 1); }
@@ -306,10 +300,6 @@ function minorUnit_(cur) {
   try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur || SHARED_SETTINGS.currency }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }
 }
 function money_(x, cur) { const k = Math.pow(10, minorUnit_(cur)); return Math.round((Number(x) || 0) * k) / k; }
-function fmtMoney_(n, style, c) {
-  const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency }).format(Math.abs(v));
-  return style === 'hour' ? m + '/h' : m;
-}
 function fmtMoney_(n, style, c) {
   const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency }).format(Math.abs(v));
   return style === 'hour' ? m + '/h' : m;
@@ -1411,20 +1401,6 @@ function num(raw) {
   return parseFloat(t);
 }
 function parseDMY(s) { return dateOf_(s); }
-
-
-/* Dates always DD/MM/YY (08/11/26), from a Date, ms, ISO or an already-British string. */
-const fmtDmy_ = v => {
-  if (v instanceof Date || typeof v === 'number') { const d = new Date(v); return isNaN(d) ? '' : `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(-2)}`; }
-  const s = String(v ?? '').trim();
-  if (!s) return '';
-  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (iso) return `${iso[3].padStart(2,'0')}/${iso[2].padStart(2,'0')}/${iso[1].slice(-2)}`;
-  const m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);   // already DD/MM/YYYY
-  if (m) { const y = m[3].slice(-2); return `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${y}`; }
-  const d = new Date(s);
-  return isNaN(d) ? s : fmtDmy_(d);
-};
 function computeSessionDates(dayName, endDateStr, startDateStr) {
   const DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
   const target = DAYS.indexOf(String(dayName||'').toLowerCase().replace(/s$/,''));
