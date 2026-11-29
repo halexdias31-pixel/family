@@ -585,12 +585,6 @@ function facetAnswersSpec_(facet, values, then) {
     label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
   /* AT THE DOORS IT IS NO FILTER (owner, 28 Nov): the first screen is exactly the two choices; deeper it stays, a real filter. */
   const doors = facet.field === 'kindLabel' && !((STUFF && STUFF.filters) || []).length;
-  /* WHAT YOU HAVE (pick have): Nothing first, then Nothing else once something is picked; Doesn't matter only before the first pick. */
-  if (facet.pick === 'have') {
-    const again = STUFF.filters.some(f => f.field === facet.field && !f.any);
-    const end = { text: text_(again ? 'nothing-else' : 'nothing'), act: 'facet-end', data: { field: facet.field }, look: 'is-skip' };
-    return { type: 'choices', rows: [{ look: '', options: opts.concat(again ? [end] : [end, skip]) }], then: then || [] };
-  }
   return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: doors ? opts : opts.concat([skip]) }], then: then || [] };
 }
 

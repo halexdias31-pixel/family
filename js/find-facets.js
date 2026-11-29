@@ -250,23 +250,7 @@ function everyCarries_(items, facet) {
 }
 /** The distinct values of one facet across a set, with how many each would leave. */
 /* AN ANSWER SPELT LIKE A CHOSEN CHIP IS NEVER OFFERED (830), under any question: § */
-/* THE ANSWERS STILL TO ADD to a have facet: its answers in the list before any of its picks, less those picked. */
-function haveMore_(facet) {
-  const was = STUFF.filters, mine = was.filter(f => f.field === facet.field && !f.any);
-  if (!mine.length) return [];
-  let base;
-  try { STUFF.filters = was.filter(f => f.field !== facet.field); base = stuffFiltered(); } finally { STUFF.filters = was; }
-  const got = new Set(mine.filter(f => !f.end).map(f => spellKey_(f.value)));
-  /* RULE 4: only an answer that brings in a card (one needing it and nothing outside the set with it). */
-  const adds = v => { const k = spellKey_(v.value); return base.some(x => { const n = facetOwn_(facet, x).map(spellKey_); return n.indexOf(k) >= 0 && n.every(u => u === k || got.has(u)); }); };
-  return facetTally_(base, facet).values.filter(v => !got.has(spellKey_(v.value)) && adds(v));
-}
 function facetValues(items, facet) {
-  /* ANYTHING ELSE? A have facet already picked offers what is left to add, from the list before its picks. */
-  if (facet.pick === 'have' && ((STUFF && STUFF.filters) || []).some(f => f.field === facet.field && !f.any)) return haveMore_(facet);
-  /* FIRST PICK OF A HAVE FACET: an answer is offered only if a card needs just it (rule 1) and some card needs something else (rule 4). */
-  if (facet.pick === 'have') { const own = items.map(x => facetOwn_(facet, x).map(spellKey_));
-    return facetTally_(items, facet).values.filter(v => { const k = spellKey_(v.value); return own.some(n => n.some(u => u !== k)) && own.some(n => n.length && n.every(u => u === k)); }); }
   /* RULE 4 (owner, 28 Nov): AN ANSWER EVERY CARD IN THE LIST CARRIES CHANGES NOTHING, so it is never offered (a topic on all ten cards beside the others).
      The doors are the exception: the first screen is always both. */
   const tally = facetTally_(items, facet).values, every = facet.field === 'kindLabel' ? null : everyCarries_(items, facet);
@@ -354,13 +338,9 @@ function nextFacet(items) {
   const asked = STUFF.filters.map(f => f.field);
   /* THE DOORS ARE ALWAYS THE FIRST QUESTION (owner, 28 Nov); what is below them is generated. */
   if (!asked.length) { const K = facetBy('kindLabel'); if (K) return K; }
-  /* ANYTHING ELSE? (pick have): the facet last picked asks again while there is more to add and no Nothing (else) yet. */
-  const last = STUFF.filters[STUFF.filters.length - 1], lastF = last && !last.any && !last.end && facetBy(last.field);
-  if (lastF && lastF.pick === 'have' && haveMore_(lastF).length) return lastF;
   for (const facet of facetOrder_()) {
     /* AND ONLY IF ONE OF ITS ANSWERS CHANGES THE LIST (rule 4): every card carrying all of them is no question. */
-    /* A HAVE FACET (pick have) changes the list only when two things are needed: one alone keeps every card (it needs that or nothing). */
-    if (asked.indexOf(facet.field) === -1 && !facetWhy_(items, facet) && facetValues(items, facet).length > (facet.pick === 'have' ? 1 : 0)) return facet;
+    if (asked.indexOf(facet.field) === -1 && !facetWhy_(items, facet) && facetValues(items, facet).length) return facet;
   }
   return null;
 }
