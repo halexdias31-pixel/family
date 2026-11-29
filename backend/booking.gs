@@ -416,6 +416,8 @@ function lessonForViewerPure_(ls, as) {
   if (!lessonOursPure_(ls)) LESSON_MONEY.concat(['tutorPayPence']).forEach(k => { delete o[k]; });
   return o;
 }
+/* HOW FAR AHEAD AN OPEN-ENDED LESSON'S DATES ARE DRAWN (owner, 29 Nov: no end date runs until stopped): a year from `nowIso`. Pure. */
+const lessonHorizonPure_ = nowIso => new Date(Date.parse(S(nowIso).slice(0, 10) + 'T00:00Z') + 365 * 864e5).toISOString().slice(0, 10);
 /* THE FIRST OCCURRENCE FROM `nowIso` ON (an event made a lesson counts forward only, owner 28 Nov), or ''. Pure. */
 function lessonFirstFromPure_(it, nowIso) {
   const d = new Date(Date.parse(S(nowIso).slice(0, 10) + 'T00:00Z') + 400 * 864e5).toISOString().slice(0, 10);
@@ -443,16 +445,19 @@ const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls 
    this tutor came out different by (lessons cancelled or added after it was invoiced land on this invoice). "Pay <tutor> — £Y (N lessons)":
    the tutor's pay per lesson times the lessons actually taught (past, not cancelled) and not yet paid. `paid` holds the ticks: `invoice` (a
    day) and `pay` (lessons paid so far). Another company's lesson makes neither. `names` { family, tutor }; `prior` the previous booking or
-   null. Pure. */
+   null. A weekly lesson with no end date (open-ended, owner 29 Nov) makes no invoice but "<family>: set an end date to invoice". Pure. */
 function lessonMoneyPure_(ls, nowIso, names, prior) {
   if (!ls || !lessonOursPure_(ls) || !(N(ls.perLessonPence) > 0)) return [];
   const now = S(nowIso).slice(0, 16).replace(' ', 'T'), nm = names || {}, paid = ls.paid && typeof ls.paid === 'object' ? ls.paid : {};
-  const booked = Array.isArray(ls.dates) ? ls.dates : [], held = l => lessonOccurPure_(l, S(l.end)).filter(d => d >= S(l.from || '').slice(0, 10));
+  const open = !S(ls.end) && !!S(ls.rrule);
+  const booked = Array.isArray(ls.dates) ? ls.dates : [], held = l => lessonOccurPure_(l, S(l.end) || now.slice(0, 10)).filter(d => d >= S(l.from || '').slice(0, 10));
   const real = held(ls), first = booked[0] || real[0] || '';
   const per = N(ls.perLessonPence), tper = booked.length ? Math.round(N(ls.tutorPayPence) / booked.length) : 0;
   const carry = prior && lessonOursPure_(prior) && Array.isArray(prior.dates) ? held(prior).length - prior.dates.length : 0;
   const out = [], pounds = p => '\u00a3' + (Math.round(p) / 100).toFixed(2), ls_ = n => n + (Math.abs(n) === 1 ? ' lesson' : ' lessons');
-  if (first && now.slice(0, 10) >= first.slice(0, 10)) {
+  /* NO END DATE (owner, 29 Nov): no whole-booking invoice; a request for one on the owner's Docket instead. */
+  if (open) out.push({ id: 'END-' + S(ls.id), kind: 'end-date', lessonId: S(ls.id), title: S(nm.family || 'family') + ': set an end date to invoice', done: false });
+  else if (first && now.slice(0, 10) >= first.slice(0, 10)) {
     const n = booked.length + carry;
     out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: first.slice(0, 10), n, pence: n * per,
       title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(n * per) + ' (' + ls_(n) + ')', done: !!paid.invoice });
