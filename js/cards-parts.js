@@ -140,13 +140,21 @@ const actionSees_ = (w, x) => { const r = (x && x.row) || {}, me = typeof USER !
   if (w === 'parent') return !!(me && pid && [].concat(me.children || []).some(c => String((c && (c.personId || c.id)) || c) === pid));
   if (w === 'tutor') return typeof may_ === 'function' && may_('staff');
   return typeof may_ === 'function' && may_(w); };
+/* ACTION_WHEN[act] (the kind's own file) tests the item, `offIf` one that greys it; `data` maps a tile's data to the row's fields (`first`: the first name). */
+const ACTION_WHEN = {};
+const actionFn_ = (n, x) => !!(n && typeof window[n] === 'function' && window[n](x));
+function actionOpts_(x, have) {
+  if (!x || !x.kind || typeof ACTION_CARDS === 'undefined') return [];
+  const r = x.row || {}, first = String((typeof nameBesideHandle_ === 'function' && nameBesideHandle_(r.title, r.handle)) || r.title || '').trim().split(' ')[0] || 'them';
+  return ACTION_CARDS.filter(a => (a.kinds || []).indexOf(x.kind) >= 0 && (have || []).indexOf(a.act) < 0 && (a.audience || ['anyone']).some(w => actionSees_(w, x))
+    && (typeof ACTION_WHEN === 'undefined' || typeof ACTION_WHEN[a.act] !== 'function' || ACTION_WHEN[a.act](x)))
+    .map(a => { const off = actionFn_(a.offIf, x);
+      const data = a.data ? Object.fromEntries(Object.entries(a.data).map(([k, f]) => [k, f === 'first' ? first : r[f] == null ? '' : r[f]])) : x.key ? { key: x.key } : {};
+      return { icon: a.icon, label: a.label, note: off ? a.offNote || a.note : a.note, act: a.act, cls: a.cls, tone: a.tone, off, on: off ? false : undefined, pressed: off ? false : undefined, data }; });
+}
 function actionTiles_(x, own) {
   /* a keyless card (the Docket) takes its kind's actions too; an item's carry its key. */
-  if (!x || !x.kind || typeof ACTION_CARDS === 'undefined') return '';
-  const have = (String(own || '').match(KC_TILE_RE) || []).map(kcAct_);
-  return tile_(ACTION_CARDS.filter(a => (a.kinds || []).indexOf(x.kind) >= 0 && have.indexOf(a.act) < 0 && (a.audience || ['anyone']).some(w => actionSees_(w, x)))
-    .map(a => { const off = !!(a.offIf && typeof window[a.offIf] === 'function' && window[a.offIf](x));
-      return { icon: a.icon, label: a.label, note: off ? a.offNote || a.note : a.note, act: a.act, cls: a.cls, tone: a.tone, off, on: off ? false : undefined, pressed: off ? false : undefined, data: x.key ? { key: x.key } : {} }; }));
+  return tile_(actionOpts_(x, (String(own || '').match(KC_TILE_RE) || []).map(kcAct_)));
 }
 /* THE CARD'S OWN ROW when no tool row of its own (a question's `qtRow_`) already carries the four. */
 /* `o`: { look, key } -- a question's row is its tool row (`.qt-row`, its key on it) with every tile shown. */

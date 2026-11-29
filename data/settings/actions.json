@@ -171,6 +171,11 @@
   {"name":"pad-undo","client":true,"say":"a tile only (UI derive, owner 29 Nov): drawn on the kinds' cards by kcActRow_, posts nothing","card":{"kinds":["question"],"icon":"undo","label":"Undo","note":"the last stroke","cls":"qpad-undo","audience":["anyone"],"offIf":"qKeyOff_","offNote":"not on an answer"}},
   {"name":"dk-qadd","client":true,"say":"a tile only: the Docket's Add task (js/map.js)","card":{"kinds":["docket"],"icon":"plus","label":"Add task","cls":"is-submit","audience":["owner"]}},
   {"name":"dk-qevent","client":true,"say":"a tile only: the Docket's Add event","card":{"kinds":["docket"],"icon":"flag","label":"Add event","audience":["owner"]}},
-  {"name":"dk-qlesson","client":true,"say":"a tile only: the Docket's Add lesson","card":{"kinds":["docket"],"icon":"join","label":"Add lesson","audience":["owner"]}}
+  {"name":"dk-qlesson","client":true,"say":"a tile only: the Docket's Add lesson","card":{"kinds":["docket"],"icon":"join","label":"Add lesson","audience":["owner"]}},
+  {"name":"business-edit","client":true,"say":"a tile only: the business profile's editor (business:save checks)","card":{"kinds":["person"],"icon":"edit","label":"Edit","note":"the business details","tone":"admin","audience":["admin"],"data":{}}},
+  {"name":"person-edit","client":true,"say":"a tile only: an admin edits somebody else's details (edit-person)","card":{"kinds":["person"],"icon":"edit","label":"Edit","note":"their details","tone":"admin","audience":["admin"],"data":{"id":"personId","name":"title"}}},
+  {"name":"person-del","client":true,"say":"a tile only: an admin deletes somebody else's account","card":{"kinds":["person"],"icon":"bin","label":"Delete","note":"their account","tone":"danger","audience":["admin"],"data":{"id":"personId","name":"first"}}},
+  {"name":"pin-show","client":true,"say":"a tile only: SHOW PIN (452), fetched on the tap by pinShow, admin only on the server too","card":{"kinds":["person"],"icon":"key","label":"Show PIN","note":"tap again to hide","tone":"admin","audience":["admin"],"data":{"id":"personId"}}},
+  {"name":"digest-send-now","client":true,"say":"a tile only: last week's work emailed now (378), digestSendNow checks","card":{"kinds":["person"],"icon":"send","label":"Send last week","note":"their child\u2019s work, Mon\u2013Sun","tone":"admin","audience":["admin"],"data":{"id":"personId"}}}
  ]
 }
