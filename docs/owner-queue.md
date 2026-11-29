@@ -296,3 +296,4 @@ Then, in order:
 11. Remaining Ledger backup tabs deleted once their jobs are gone (already archived).
 Paused (owner): learning content — A-level maths, past papers linked by content, unlinked concepts, science, English, any-language curriculum matching.
 Owner only: essay page numbers (4 Dec); ICO number + insurer; business socials; a regular lesson's subject (for pricing); look at the site.
+- Meta (owner 29 Nov): standard formats (JSON Schema for kinds, iCalendar for time, Markdown for text); one language (JavaScript only, Python tools rewritten or removed); no build step (browser loads files directly; derived values computed at load or on deploy). Database move: not now.
