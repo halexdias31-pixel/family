@@ -20,6 +20,11 @@ function drawFig_(svg) {
   return { vb: vb, grid: typeof padGrid_ === 'function' ? padGrid_(s) : null, labels: labels, shift: shift };
 }
 /* THE MARKER IN STAGES, each handed the names of those before it: geometry, frame, ink, shapes, the kinds (drawKinds1_ to 5_), the example; `drawMarker_` joins them. */
+/* THE TOOLS THE TOLERANCES COME FROM (owner 29 Nov: derived from the tools, nothing typed per question): a protractor is marked in whole
+   degrees, so it reads to ±1°; the pen snaps a corner to a grid point within PEN_TOOLS.snapSq of a square, which can turn a line by up to the
+   angle that snap makes over its length; a fingertip touches about 1 cm of glass, so a tap lands within half that of where it was meant,
+   on a picture shown at most --pic-w (style.css, 34rem = 544 CSS px) wide, 96 CSS px to the inch. */
+const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
   const H = Math.hypot, R = Math.PI / 180;
   const near = (a, b) => H(a[0] - b[0], a[1] - b[1]);
@@ -87,7 +92,9 @@ function drawGeom_() {
     const c = b.map((v, i) => v / A[i][i]);
     return x => c.reduce((s, k, i) => s + k * Math.pow((x - x0) / w, i), 0);
   }
-  return { H, R, near, dSeg, dLine, dPoly, len, rdp, inside, area, bearing, dirOf, dDir, latSnap, onDots, convex, cross, lsq };
+  /* THE ONE ANGLE RULE: the protractor's reading, plus the turn the pen's grid snap can give a line this long (none off a grid) */
+  const atol = (L, F) => PEN_TOOLS.protractorDeg + (F.grid && L > 0 ? Math.atan2(2 * PEN_TOOLS.snapSq * F.sq, L) / R : 0);
+  return { atol, H, R, near, dSeg, dLine, dPoly, len, rdp, inside, area, bearing, dirOf, dDir, latSnap, onDots, convex, cross, lsq };
 }
 function drawFrame_() {
   /* THE FRAME: figure units to the picture's. Labels give an axis its scale; a grid alone counts squares from its bottom-left corner, y up. */
@@ -148,7 +155,7 @@ function drawFrame_() {
 function drawInk_(g) { const { H, R, near, dSeg, dPoly, len, rdp, bearing } = g;
   /* THE INK: each stroke as a polyline in the picture's units, its corners snapped to grid points (357's snap, read back). */
   function inkOf(strokes, F) {
-    const vb = F.vb, G = F.grid, snap = F.sq * 0.22;
+    const vb = F.vb, G = F.grid, snap = F.sq * PEN_TOOLS.snapSq;
     const gp = (v, list) => list.reduce((m, l) => Math.abs(l - v) < Math.abs(m - v) ? l : m, list[0]);
     return (strokes || []).filter(s => Array.isArray(s) && s.length >= 2).map(s => {
       const pl = [];
@@ -319,7 +326,7 @@ function drawKinds1_(g) { const { near, dSeg, dLine, dInk, covered } = g;
     },
   };
 }
-function drawKinds2_(g) { const { near, dSeg, dLine, inside, area, dirOf, dDir, cross, straights, sides, corners } = g;
+function drawKinds2_(g) { const { atol, near, dSeg, dLine, inside, area, dirOf, dDir, cross, straights, sides, corners } = g;
   return {
     cells(it, ink, F) {
       const C = (it.cells || []).map(c => c.map(F.v)).concat((it.rects || []).map(r => [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0] + r[2], r[1] + r[3]], [r[0], r[1] + r[3]]].map(F.v)));
@@ -353,8 +360,8 @@ function drawKinds2_(g) { const { near, dSeg, dLine, inside, area, dirOf, dDir, 
       const to = it.to ? [F.v([it.to[0], it.to[1]]), F.v([it.to[2], it.to[3]])] : null;
       const want = to ? (dirOf(to[0], to[1]) + (it.rel === 'perp' ? 90 : 0)) % 180 : it.ang;
       const S = straights(ink, F.sq * (it.min || 1.5));
-      const ok = S.filter(s => (want == null || dDir(dirOf(s[0], s[1]), want) <= (it.atol || 4))
-        && (!it.len || Math.abs(near(F.f(s[0]), F.f(s[1])) - it.len) <= (it.ltol || 0.2))
+      const ok = S.filter(s => (want == null || dDir(dirOf(s[0], s[1]), want) <= atol(near(s[0], s[1]), F))
+        && (!it.len || Math.abs(near(F.f(s[0]), F.f(s[1])) - it.len) <= tol / Math.abs(F.u[0]))
         && (!it.meet || !to || dSeg(s[0], to[0], to[1]) <= tol || dSeg(s[1], to[0], to[1]) <= tol || cross(s, to))
         && (!it.apart || !to || dLine(s[0], to[0], to[1]) > tol * 2)
         /* `thru`: the line passes through this point (a perpendicular or a parallel from a given point) */
@@ -366,8 +373,8 @@ function drawKinds2_(g) { const { near, dSeg, dLine, inside, area, dirOf, dDir, 
       let ok = false;
       S.forEach((s, i) => S.forEach((t, j) => {
         if (j <= i) return;
-        const d = dDir(dirOf(s[0], s[1]), dirOf(t[0], t[1]));
-        if (it.rel === 'perp' ? Math.abs(d - 90) <= (it.atol || 4) : d <= (it.atol || 3) && dLine(t[0], s[0], s[1]) > tol * 2) ok = true;
+        const d = dDir(dirOf(s[0], s[1]), dirOf(t[0], t[1])), at = atol(Math.min(near(s[0], s[1]), near(t[0], t[1])), F);
+        if (it.rel === 'perp' ? Math.abs(d - 90) <= at : d <= at && dLine(t[0], s[0], s[1]) > tol * 2) ok = true;
       }));
       return { ok: ok, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= tol * 1.5) };
     },
@@ -380,14 +387,14 @@ function drawKinds2_(g) { const { near, dSeg, dLine, inside, area, dirOf, dDir, 
           if (near(s[e[0]], t[e[1]]) > j) return;
           const v = s[e[0]], a = s[1 - e[0]], b = t[1 - e[1]];
           const g = corners([a, v, b])[1];
-          if (Math.abs(g - it.deg) <= (it.atol || 2)) ok = true;
+          if (Math.abs(g - it.deg) <= atol(Math.min(near(v, a), near(v, b)), F)) ok = true;
         });
       }));
       return { ok: ok, ex: q => S.some(s => dSeg(q, s[0], s[1]) <= F.sq * 0.4) };
     },
   };
 }
-function drawKinds3_(g) { const { near, dSeg, dPoly, area, bearing, onDots, straights, rays, polygons, sides, corners, SHAPE } = g;
+function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots, straights, rays, polygons, sides, corners, SHAPE } = g;
   return {
     polygon(it, ink, F, tol) {
       const join = F.sq * (it.join || 0.5);
@@ -396,11 +403,11 @@ function drawKinds3_(g) { const { near, dSeg, dPoly, area, bearing, onDots, stra
         const p = P.f, s = sides(p), a = corners(p);
         if (it.n && p.length !== it.n) return false;
         if (it.is && !(SHAPE[it.is] && SHAPE[it.is](p, s, a))) return false;
-        if (it.side && !s.every(x => Math.abs(x - it.side) <= (it.ltol || 0.25))) return false;
+        if (it.side && !s.every(x => Math.abs(x - it.side) <= tol / Math.abs(F.u[0]))) return false;
         if (it.area && Math.abs(area(p) - it.area) > (it.atol || 0.5)) return false;
         if (it.on && !P.v.every(q => onDots(q, it.on, F, tol))) return false;
         if (it.sas) {
-          const [l1, l2, g] = it.sas, lt = it.ltol || 0.25;
+          const [l1, l2, g] = it.sas, lt = tol / Math.abs(F.u[0]);
           /* `sim`: the right shape at any size, where the screen cannot be a ruler -- the two sides' ratio and the angle between them */
           const fits = (x, y) => it.sim ? Math.abs(x / y - l1 / l2) <= 0.06 * l1 / l2 : Math.abs(x - l1) <= lt && Math.abs(y - l2) <= lt;
           if (p.length !== 3 || !p.some((v, i) => {
@@ -453,7 +460,7 @@ function drawKinds3_(g) { const { near, dSeg, dPoly, area, bearing, onDots, stra
       rays(ink, c, r, 0.18, 0.5).forEach(h => { const b = h.g; if (!g.some(x => Math.abs(((x - b + 540) % 360) - 180) < 3)) g.push(b); });
       g.sort((a, b) => a - b);
       const gaps = g.map((x, i) => ((g[(i + 1) % g.length] - x + 360) % 360) || 360);
-      const want = it.sect.slice(), at = it.atol || 2;
+      const want = it.sect.slice(), at = atol(r, F);
       let hit = 0;
       gaps.forEach(d => { const k = want.findIndex(w => Math.abs(w - d) <= at); if (k >= 0) { want.splice(k, 1); hit++; } });
       const ok = it.need ? hit >= it.need : (hit === it.sect.length && gaps.length === it.sect.length);
@@ -810,9 +817,9 @@ function drawItemOf_(p) {
   });
   return it;
 }
-/* THE FRAME AS THE FIGURE'S READER (`frameOf`) TAKES IT, and the one tolerance: half a step, in the picture's units */
+/* THE FRAME AS THE FIGURE'S READER (`frameOf`) TAKES IT, and the one position tolerance: half a fingertip, in the picture's units */
 const drawFrameSpec_ = one => ({ frame: one.frame.at, sq: one.frame.sq });
-const drawTol_ = (one, F) => F.sq * 0.5 * (Number(one.frame.step) || 1);
+const drawTol_ = (one, F) => PEN_TOOLS.fingerCm / 2 * PEN_TOOLS.cssPxPerCm / PEN_TOOLS.picCssPx * F.vb[2];
 function drawMarker_() {
   const g = drawGeom_(); [drawFrame_, drawInk_, drawShapes_].forEach(f => Object.assign(g, f(g)));
   const { frameOf, inkOf, samples, polygons } = g;

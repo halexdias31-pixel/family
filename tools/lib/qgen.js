@@ -12,6 +12,8 @@
 const crypto = require('crypto');
 const SD = require('./site-data.js');
 const DR = require('./qgen-draw.js');
+const PU = require('./premise-uses.js');
+const PREM = (SD.json('data/settings/premises.json') || { premises: [] }).premises;
 
 const TABLE = 'data/settings/qgen.json';
 /* THE TEMPLATES SERVED (27 Nov): qgen.json's hand ones, less those data/settings/qgen-derived.json retires (a derived template asks the
@@ -192,10 +194,12 @@ function emit(T, E) {
   bindings(T, E).filter(x => x.b).forEach(x => {
     const k = x.e.file + '|' + x.node;
     if (!at.has(k)) { at.set(k, { e: x.e, node: x.node, list: [] }); groups.push(at.get(k)); }
-    at.get(k).list.push(x.b);
+    at.get(k).list.push({ b: x.b, d: PU.depth(x.t, PREM) });
   });
   const ideas = new Map();
-  groups.forEach(({ e, node, list }) => {
+  groups.forEach(({ e, node, list: L }) => {
+    /* A SET'S QUESTIONS IN THE WEB'S ORDER (owner 29 Nov): the template standing on fewer premises first (tools/lib/premise-uses.js depth), file order between equals */
+    const list = L.map((x, i) => Object.assign({ i }, x)).sort((a, b) => a.d - b.d || a.i - b.i).map(x => x.b);
     const c = cfg(e), D = e.T, pid = setOf(node, e), n = nodeOf({ _node: node }, D);
     if (!ideas.has(e)) ideas.set(e, ideaOfNode(D));
     const idea = ideas.get(e);
