@@ -132,12 +132,28 @@ function kcFour_(x, rest, main) {
   const left = all.reduce((h, t) => h.replace(t, ''), [main, lead, star].reduce((h, t) => (t ? h.replace(t, '') : h), String(rest || '')));
   return cardBlock_({ type: 'group', tag: 'span', look: 'kc-four', inner: lead + star + all.join('') + left });
 }
+/* THE KIND'S ACTIONS (UI derive, owner 29 Nov, axiom 4): actions.json rows whose `card.kinds` names this kind and whose `card.audience` (kinds.json's
+   words: anyone, signedIn, self, parent, tutor, owner, plus admin) holds the viewer's relationship to the item. The handler still checks. */
+const actionSees_ = (w, x) => { const r = (x && x.row) || {}, me = typeof USER !== 'undefined' && USER, pid = String(r.personId || r.person_id || '');
+  if (w === 'anyone') return true;
+  if (w === 'self') return !!(me && pid && pid === String(me.personId || ''));
+  if (w === 'parent') return !!(me && pid && [].concat(me.children || []).some(c => String((c && (c.personId || c.id)) || c) === pid));
+  if (w === 'tutor') return typeof may_ === 'function' && may_('staff');
+  return typeof may_ === 'function' && may_(w); };
+function actionTiles_(x, own) {
+  /* a keyless card (the Docket) takes its kind's actions too; an item's carry its key. */
+  if (!x || !x.kind || typeof ACTION_CARDS === 'undefined') return '';
+  const have = (String(own || '').match(KC_TILE_RE) || []).map(kcAct_);
+  return tile_(ACTION_CARDS.filter(a => (a.kinds || []).indexOf(x.kind) >= 0 && have.indexOf(a.act) < 0 && (a.audience || ['anyone']).some(w => actionSees_(w, x)))
+    .map(a => { const off = !!(a.offIf && typeof window[a.offIf] === 'function' && window[a.offIf](x));
+      return { icon: a.icon, label: a.label, note: off ? a.offNote || a.note : a.note, act: a.act, cls: a.cls, tone: a.tone, off, on: off ? false : undefined, pressed: off ? false : undefined, data: x.key ? { key: x.key } : {} }; }));
+}
 /* THE CARD'S OWN ROW when no tool row of its own (a question's `qtRow_`) already carries the four. */
 /* `o`: { look, key } -- a question's row is its tool row (`.qt-row`, its key on it) with every tile shown. */
 function kcActRow_(x, html, own, o) {
   o = o || {};
   if (/class="[^"]*\bkc-four\b/.test(html)) return '';
-  let rest = own || '';
+  let rest = (own || '') + actionTiles_(x, own);
   try { rest += x && x.key && typeof cardRow_ === 'function' ? cardRow_(x, true) : ''; } catch (e) { oops_(e, 'card:tiles'); }
   /* A KIND'S TILE GREYED FOR WANT OF ONE goes when its own maker's row brought the real one. */
   const real = (String(own || '').match(KC_TILE_RE) || []).map(kcAct_);

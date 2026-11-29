@@ -38,6 +38,8 @@ function run() {
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json, facets.json and tags.json; edit those. */\n'
     + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: j.kinds, doors: j.doors, facets: SD.facets() }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): data/settings/tags.json, as the backend's CARD_TAGS (tools/cards-gen.js). */
+    /* THE CARDS' ACTIONS (UI derive, owner 29 Nov, axiom 4): actions.json rows with a `card` {kinds, icon, label, audience, tone}, drawn by kcActRow_. */
+    + 'const ACTION_CARDS = ' + JSON.stringify(SD.json('data/settings/actions.json').actions.filter(a => a.card).map(a => Object.assign({ act: a.name }, a.card))) + ';\n'
     + 'const CARD_TAGS = ' + JSON.stringify((t => ({ max: t.max, kinds: t.kinds }))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/tags.json'), 'utf8')))) + ';\n';
   const file = path.join(ROOT, 'js/kinds.js');
   let have = '';

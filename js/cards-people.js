@@ -29,8 +29,8 @@ function meCard(given) {
     return findCard({ kind: 'tutor', row: mine });
   }
 
-  return renderCard(shapeCard_('person', { kind: 'me', look: 'is-widget', name: USER.name, picture: profFace_({ kind: 'me', key: USER.personId, row: { image: face, personId: USER.personId } }),
-    tags: [{ text: nameBesideHandle_(USER.name, USER.handle), colour: 0 }], body: USER.handle ? [{ type: 'text', look: 'prof-handle', text: '@' + USER.handle }] : [] }));
+  /* UI DERIVE (owner, 29 Nov, axiom 2): your own card is the person kind's card (kinds.json `person.card`), not laid out here. */
+  return findCard({ kind: 'person', key: USER.personId, row: { title: USER.name, name: USER.name, personId: USER.personId, handle: USER.handle || '', role: USER.role || '', image: face, photo: face } });
 }
 
 /* ---------- A FIELD THAT MIGHT BE A LIST, AND MIGHT BE A STRING, AND MIGHT BE NEITHER § */
