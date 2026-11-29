@@ -675,10 +675,7 @@ function studentSetPages_() {
     prog, wait);
 }
 /* PLACEHOLDERS (562, owner notes 116, 118, 114): one card each, its title and one line, until the thing is built; each in kinds.json setting.cards so it moves and deletes. */
-const SOON_CARDS = [
-  ['soon-brownie', text_('brownie-points'), 'Points you earn for good work. Coming soon.'],
-  ['soon-roadmap', 'Roadmap', 'How much of your syllabus is left, subject by subject. Coming soon.'],
-  ['soon-conduct', text_('code-of-conduct'), 'How we treat each other here. Coming soon.'],
-];
-const soonCards_ = () => SOON_CARDS.map(([c, h, p]) => renderCard({ kind: 'soon', card: c.replace(/^soon-/, 'acct:'), look: 'soon-card ' + c, tags: [{ text: h, colour: 0 }], body: [{ type: 'text', text: p }] }));
+/* UI DERIVE (29 Nov): the placeholder rows (a `note`, nothing built yet) in kinds.json setting.cards, each the soon kind's card (find-finder.js soonSpec_). */
+const soonCards_ = () => ((ITEM_KINDS.kinds.setting || {}).cards || []).filter(r => r.note)
+  .map(r => findCard({ kind: 'soon', card: r.id, name: text_(r.label), sub: r.note }));
 /* KIDS SETTINGS IS Find › Settings › Student, drawn from CARD_BUILD.account. */

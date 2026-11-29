@@ -66,6 +66,13 @@ function cssTokens() {
   const root = (/:root\s*\{([\s\S]*?)\n\}/.exec(css) || [])[1] || '';
   const t = {}, re = /--([\w-]+):\s*(#[0-9a-fA-F]{3,8})\s*;/g; let m;
   while ((m = re.exec(root))) if (!(m[1] in t)) t[m[1]] = m[2].toLowerCase();
+  /* A GREY STEPPED FROM WHITE AND BLACK (owner, 29 Nov): `color-mix(in srgb, var(--white) N%, var(--black))`, written out as hex for mail clients. */
+  const hex = v => parseInt(v, 16), mix = /--([\w-]+):\s*color-mix\(in srgb, var\(--([\w-]+)\) (\d+(?:\.\d+)?)%, var\(--([\w-]+)\)\)\s*;/g;
+  while ((m = mix.exec(root))) {
+    const a = t[m[2]], b = t[m[4]], w = +m[3] / 100;
+    if (m[1] in t || !a || !b || a.length !== 7 || b.length !== 7) continue;
+    t[m[1]] = '#' + [1, 3, 5].map(i => Math.round(hex(a.slice(i, i + 2)) * w + hex(b.slice(i, i + 2)) * (1 - w)).toString(16).padStart(2, '0')).join('');
+  }
   return t;
 }
 function inkOf() {

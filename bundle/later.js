@@ -290,7 +290,7 @@ const ws = (typeof TIER_OFF_WIDGETS !== 'undefined' ? TIER_OFF_WIDGETS : []).map
 sub: SOON_WIDGET_NAMES[id] || id, image: '', key: 'soon:w:' + id, soon: 'widget', soonId: id }));
 return ws.map(x => Object.assign(x, { text: [x.name, x.sub].join(' ') }));
 }
-const soonSpec_ = x => ({ look: 'soon-card', tags: [{ text: x.name, colour: 0 }, { text: brand('comingSoon', 'Coming soon') }],
+const soonSpec_ = x => ({ look: 'soon-card', card: x.card || '', tags: [{ text: x.name, colour: 0 }, { text: brand('comingSoon', 'Coming soon') }],
 body: [{ type: 'text', text: x.sub && x.sub !== x.name ? x.sub : brand('soonSay', 'Not switched on yet.') }] });
 ['soon', 'offBooking'].forEach(k => cardKind_(k, soonSpec_));
 const soonCard_ = x => renderCard(Object.assign({ kind: x.kind || 'soon', key: x.key }, soonSpec_(x)));
