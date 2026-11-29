@@ -4406,19 +4406,9 @@ const why = String(x.answer || '').trim() ? answerParts_(x.answer).why : '';
 const bits = [said, why].filter(b => b && ansPlain_(b) && ansPlain_(b) !== inBox);
 return bits.length ? fcG_('p', 'qp-fb qans-note', null, typeset_(bits.join(' \u2014 '))) : '';
 }
-function ansSlotBox_(x, slot, ask, hint) {
-const k = ansKey_(x) + '#' + slot, val = ansRead_(k);
-const field = cardBlock_({ type: 'group', tag: 'label', look: 'qp-ans gd-box', blocks: [{ type: 'group', tag: 'span', look: 'gd-ask', text: ask },
-hint ? { type: 'group', tag: 'span', look: 'gd-hint', text: hint } : ''], inner: kpField_(k, val, 'words', false, ask) });
-const send = typeof whoIs_ === 'function' && whoIs_() ? tile_({ send: true, act: 'qp-send', cls: 'qp-send' }) : '';
-if (!send) return field;
-const said = subBoxSay_(k, val);
-return cardBlock_({ type: 'group', look: 'qp-mark gd-mark' + (said.cls ? ' ' + said.cls : ''), inner: field + send + cardBlocks_([
-{ type: 'group', tag: 'span', look: 'qp-verdict', attrs: { role: 'status', 'aria-live': 'polite' }, text: said.text },
-{ type: 'group', tag: 'span', look: 'qp-saved', attrs: { 'data-k': k }, text: ansSavedSay_(k) }]) });
-}
 function ansBox_(x, key, o) {
-if (o && o.slot) return ansSlotBox_(x, o.slot, o.ask, o.hint);
+if (o && o.slot) return fcG_('p', 'q-hint gd-ask', null, '', [o.ask, o.hint].filter(Boolean).join(' \u2014 '))
++ ansBox_(Object.assign({}, x, { key: String((x && (x.key || x.name)) || '?') + '#' + o.slot, accept: '', markWords: '', drawAnswer: '' }), key);
 const face = qtFace_(x);
 if (face.cells) return cellsBox_(x, key);
 if (key) {
@@ -14315,10 +14305,11 @@ pool.length && !editing ? { type: 'tiles', tiles: pool.map(r => ({ label: String
 opts.length && !it.rotate && !editing ? { type: 'tiles', tiles: opts.map(o => ({ label: o, act: 'dk-pick', cls: o === dkOption_(it) ? 'is-submit' : '', data: { at: i, pick: o } })) } : null,
 editing ? { type: 'group', look: 'dk-form', inner: formOf_('docket-item', { title: it.title || '', before: (Array.isArray(it.before) ? it.before : []).join(', ') }) } : null,
 ...(DK.mk === i && dkEv_(it) ? dkMakeLessonForm_(i) : []),
-{ type: 'tiles', tiles: editing ? [{ icon: 'save', label: text_('save'), act: 'dk-fsave', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-fedit', data: { at: i } }]
-: [{ icon: 'edit', label: 'Edit', act: 'dk-fedit', data: { at: i } }, { icon: 'bin', label: 'Delete', act: 'dk-fdel', tone: 'danger', data: { at: i } }]
-.concat(dkEv_(it) && DK.mk !== i ? [{ icon: 'join', label: 'Make it a lesson', act: 'dk-mk', cls: 'dk-mklesson', data: { at: i } }] : []) }].filter(Boolean), 'dk-line');
+{ type: 'tiles', tiles: actionOpts_({ kind: 'docket-line', row: { at: i, it, editing } }) }].filter(Boolean), 'dk-line');
 }
+const dkLineEd_ = x => !!(x && x.row && x.row.editing);
+Object.assign(ACTION_WHEN, { 'dk-fsave': dkLineEd_, 'dk-fclose': dkLineEd_, 'dk-fedit': x => !dkLineEd_(x), 'dk-fdel': x => !dkLineEd_(x),
+'dk-mk': x => !dkLineEd_(x) && dkEv_(x.row.it) && DK.mk !== x.row.at });
 function dkFacts_(it, now) {
 const k = dkEv_(it) ? dkSlot_(it, now) : '', r = String(it.rrule || '').toUpperCase();
 const rep = !r ? '' : (/FREQ=HOURLY/.test(r) ? 'every ' + ((/INTERVAL=(\d+)/.exec(r) || [])[1] || 1) + ' h' : /FREQ=DAILY/.test(r) ? 'daily' : 'weekly' + ((/BYDAY=([A-Z,]+)/.exec(r) || [])[1] ? ' ' + (/BYDAY=([A-Z,]+)/.exec(r) || [])[1].toLowerCase() : ''));

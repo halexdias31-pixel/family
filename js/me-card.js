@@ -700,22 +700,15 @@ const peopleRolePicks_ = () => 'student client tutor'.split(' ').map(r => (ROLE_
 const peopleMay_ = () => typeof may_ === 'function' && may_('admin') && !!USER;
 const peopleSelf_ = p => !!(USER && p && p.personId && String(p.personId) === String(USER.personId || ''));
 
-/* DELETE, SHOW PIN AND THE DIGEST UNDER SOMEBODY ELSE'S CARD, for an admin; null for anybody else and on your own. */
-function peopleOpts_(p) {
-  /* THE BUSINESS PROFILE'S ONE TILE: its rows' editor, the owner's and an admin's (`business:save`, admin only on the server too). */
-  if (p && p.business) return typeof businessEdMay_ === 'function' && businessEdMay_() ? [{ icon: 'edit', label: 'Edit', note: 'the business details', act: 'business-edit', tone: 'admin' }] : null;
-  if (!peopleMay_() || !p || !p.personId || peopleSelf_(p)) return null;
-  const first = String(nameBesideHandle_(p.title, p.handle) || p.title || '').trim().split(' ')[0] || 'them';
-  /* EDIT THEIR DETAILS (edit-person): an admin's, by the permissions table; the card becomes the form (`personEdHtml_`). */
-  return [typeof personEdMay_ === 'function' && personEdMay_() ? { icon: 'edit', label: 'Edit', note: 'their details', act: 'person-edit', tone: 'admin',
-              data: { id: p.personId, name: p.title || '' } } : null,
-    { icon: 'bin', label: 'Delete', note: 'their account', act: 'person-del', tone: 'danger', data: { id: p.personId, name: first } },
-    /* "SHOW PIN" (452): fetched on the tap by `pinShow`, admin only on the server too; never in the payload. */
-    { icon: 'key', label: 'Show PIN', note: 'tap again to hide', act: 'pin-show', tone: 'admin', data: { id: p.personId } },
-    /* AND ON A PARENT'S CARD, LAST MONDAY–SUNDAY'S WORK EMAILED NOW (378) — `digestSendNow`, admin only on the server too. */
-    /^Client\b/.test(String(p.role || '')) ? { icon: 'send', label: 'Send last week', note: 'their child’s work, Mon–Sun',
-              act: 'digest-send-now', tone: 'admin', data: { id: p.personId } } : null];
-}
+/* DELETE, SHOW PIN AND THE DIGEST UNDER SOMEBODY ELSE'S CARD, for an admin; null for anybody else and on your own: the person kind's actions
+   in actions.json (`card`, UI derive 29 Nov). The tests they name: */
+const peopleRow_ = x => (x && x.row) || {};
+function peopleOther_(x) { const p = peopleRow_(x); return peopleMay_() && !p.business && !!p.personId && !peopleSelf_(p); }
+function personEdRow_(x) { return peopleOther_(x) && typeof personEdMay_ === 'function' && personEdMay_(); }
+function peopleClient_(x) { return peopleOther_(x) && /^Client\b/.test(String(peopleRow_(x).role || '')); }
+function businessEdRow_(x) { return !!peopleRow_(x).business && typeof businessEdMay_ === 'function' && businessEdMay_(); }
+Object.assign(ACTION_WHEN, { 'business-edit': businessEdRow_, 'person-edit': personEdRow_, 'person-del': peopleOther_, 'pin-show': peopleOther_, 'digest-send-now': peopleClient_ });
+function peopleOpts_(p) { const o = typeof actionOpts_ === 'function' ? actionOpts_({ kind: 'person', row: p || {} }) : []; return o.length ? o : null; }
 
 /* THE TOP OF THE LIST: the "+", or the new person's form, or the slip once they are made. */
 /* `col` (453): the people column it is drawn on — "Add a tutor" on Tutors, the form's role ticked to match, drawn where it was opened. */

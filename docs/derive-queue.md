@@ -11,10 +11,10 @@
 
 ## Every typed value, by the owner's principles (data/settings/principles.json)
 
-- 4983 significant typed values
+- 5002 significant typed values
 - governed (a principle makes them): 519
 - governed but off their principle (fix to it): 81
-- owner facts: 1101
+- owner facts: 1120
 - **unexplained: 3282** (the ratchet in data/settings/derive.json: 3282; it may only fall)
 
 By principle: versions 468, order 3, audience 7, lengths 97, durations 25
