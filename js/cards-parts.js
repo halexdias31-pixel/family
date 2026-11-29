@@ -141,11 +141,12 @@ const actionSees_ = (w, x) => { const r = (x && x.row) || {}, me = typeof USER !
   if (w === 'tutor') return typeof may_ === 'function' && may_('staff');
   return typeof may_ === 'function' && may_(w); };
 function actionTiles_(x, own) {
-  if (!x || !x.key || typeof ACTION_CARDS === 'undefined') return '';
+  /* a keyless card (the Docket) takes its kind's actions too; an item's carry its key. */
+  if (!x || !x.kind || typeof ACTION_CARDS === 'undefined') return '';
   const have = (String(own || '').match(KC_TILE_RE) || []).map(kcAct_);
   return tile_(ACTION_CARDS.filter(a => (a.kinds || []).indexOf(x.kind) >= 0 && have.indexOf(a.act) < 0 && (a.audience || ['anyone']).some(w => actionSees_(w, x)))
     .map(a => { const off = !!(a.offIf && typeof window[a.offIf] === 'function' && window[a.offIf](x));
-      return { icon: a.icon, label: a.label, note: off ? a.offNote || a.note : a.note, act: a.act, cls: a.cls, tone: a.tone, off, on: off ? false : undefined, pressed: off ? false : undefined, data: { key: x.key } }; }));
+      return { icon: a.icon, label: a.label, note: off ? a.offNote || a.note : a.note, act: a.act, cls: a.cls, tone: a.tone, off, on: off ? false : undefined, pressed: off ? false : undefined, data: x.key ? { key: x.key } : {} }; }));
 }
 /* THE CARD'S OWN ROW when no tool row of its own (a question's `qtRow_`) already carries the four. */
 /* `o`: { look, key } -- a question's row is its tool row (`.qt-row`, its key on it) with every tile shown. */
