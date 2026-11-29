@@ -1,6 +1,6 @@
 /* @family. — tools/lib/pick-key.js ONE ANSWER FORMAT (owner, UNIFY AFTER 7, 23 Nov): a pick question (tick one box, multiple choice: two or
    more `choices`, not an ordering) stores its right answer once, as `choice_right` in the options' letters ("C", "A,D"), and any working
-   as its note in `answer`, with no letter or "(1)" in front. The site's card, the Sunday email (answerSay_) and the markers read the key
+   as its note in `answer`, with no letter or "(1)" in front. The site's card, the Sunday email (keySay_) and the markers read the key
    alone (js/library.js choiceKeys_). An ordering keeps its numbers in order ("3,1,2"). Applied where the words are written
    (lib-full.js writePrivate, so the importer, tools/content.js and a seed from history all come through it); held by tools/one-answer.js. */
 'use strict';

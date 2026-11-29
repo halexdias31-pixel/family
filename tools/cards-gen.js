@@ -49,7 +49,7 @@ const TAKE = [
   /* THE ANSWER AS THE CARD SAYS IT (owner, 22 Nov: one Question card): the email's Answer line is the site's answer card's. */
   /* ONE ANSWER FORMAT (UNIFY AFTER 7): a pick's key as letters, read as the site reads it. */
   ['js/library.js', ['choiceKeys_']],
-  ['js/find-parts.js', ['ROMAN_ONLY', 'NUM_ROMAN', 'partBare_', 'partSplit_', 'answerParts_', 'answerSay_']],
+  ['js/find-parts.js', ['ROMAN_ONLY', 'NUM_ROMAN', 'partBare_', 'partSplit_', 'answerParts_', 'keySay_']],
   /* A ROW'S `cells` (owner, batch 7): the site's reader, for digest.gs to switch its `digestCells_` to. */
   ['js/find-cells.js', ['CELL_ENT', 'cellsOf_']],
   /* THE RULES' ONE SHAPE (496): core.gs `rulesClean_` is its length cap and this; `RULE_OF_` is core.gs's, off RULE_IDS/RULES_LOCKED. */

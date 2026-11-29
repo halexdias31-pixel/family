@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/one-question-card.js THE ONE-QUESTION-CARD CHECK (rule 1.75, owner 22 Nov: "ONE question card"): the Sunday email draws a
    question as the site's one Question card does — the same parts in the same order (kinds.json `card.question.parts`), the options of a pick
-   question with theirs and the right one marked, and the answer as the site's answer card says it (`answerSay_`). Made-up questions only.
+   question with theirs and the right one marked, and the answer as the site's answer card says it (`keySay_`). Made-up questions only.
    The email: digestRender_ in the backend's vm (tools/lib/backend-vm.js), each card's parts read off its `<!--part:…-->` marks. The site: the
    same pick question drawn by questionWhole_ on an iPhone 13 (tools/lib/site-browser.js), each part found by its `site` selector.
    Fails the build when either card's parts are out of the order, a part is on one card and not the other, the email draws a part the site has
