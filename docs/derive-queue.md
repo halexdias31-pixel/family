@@ -11,15 +11,15 @@
 
 ## Every typed value, by the owner's principles (data/settings/principles.json)
 
-- 4977 significant typed values
+- 4984 significant typed values
 - governed (a principle makes them): 519
 - governed but off their principle (fix to it): 85
-- owner facts: 939
-- **unexplained: 3434** (the ratchet in data/settings/derive.json: 3434; it may only fall)
+- owner facts: 1098
+- **unexplained: 3282** (the ratchet in data/settings/derive.json: 3282; it may only fall)
 
 By principle: versions 468, order 3, audience 7, lengths 101, durations 25
 
-Most common unexplained keys (a principle or fact for these explains the most): `action` 356, `shows` 174, `say` 152, `sort_order` 117, `of` 110, `handler` 106, `notes` 95, `also` 78, `document_type` 63, `reason` 60, `qualification` 43, `source` 39, `description` 38, `evidence` 28, `slot` 26, `has` 23, `subject` 22, `q` 22, `loader` 22, `f` 21, `prices` 20, `all` 19, `weights` 18, `cuts` 18, `short` 18
+Most common unexplained keys (a principle or fact for these explains the most): `action` 356, `shows` 174, `sort_order` 117, `of` 110, `handler` 106, `notes` 95, `also` 78, `document_type` 63, `reason` 60, `qualification` 43, `source` 39, `description` 38, `evidence` 28, `slot` 26, `has` 23, `subject` 22, `q` 22, `loader` 22, `f` 21, `prices` 20, `all` 19, `weights` 18, `cuts` 18, `short` 18, `surface` 17
 
 ### Off their principle (first 60)
 

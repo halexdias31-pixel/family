@@ -112,7 +112,10 @@
    "_about",
    "says",
    "note",
-   "why"
+   "why",
+   "offNote",
+   "sections",
+   "say"
   ],
   "paths": []
  },
