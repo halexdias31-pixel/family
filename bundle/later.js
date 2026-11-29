@@ -10690,7 +10690,7 @@ if (more) Object.assign(lock, more);
 return cardBlocks_({ type: 'group', tag: 'span', look: 'kp-field kp-' + (words ? 'words' : 'maths') + (essay ? ' kp-essay' + (v ? '' : ' is-blank') : ''), blocks: [
 { type: 'group', tag: 'span', look: 'kp-show', attrs: { 'aria-hidden': 'true' }, inner: kpDraw_(v, -1, words) },
 words ? { type: 'control', tag: 'textarea', attrs: Object.assign({}, lock, { rows: '1' }), value: v } : { type: 'control', attrs: Object.assign({}, lock, { value: v }) }],
-parts: lock.disabled ? [] : ['<button type="button" class="kp-type" data-k="' + esc(k) + '">' + esc(text_('type-answer')) + '</button>'] });
+parts: lock.disabled ? [] : [tile_(actionOpts_({ kind: 'answer', row: { k } }))] });
 }
 const KP_SEL_A = '\u03dd', KP_SEL_B = '\u03df';
 function kpTypeset_(v, caret, end) {

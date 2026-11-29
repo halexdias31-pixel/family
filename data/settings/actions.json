@@ -181,6 +181,7 @@
   {"name":"dk-fclose","client":true,"say":"a tile only: a Docket line's Close, while it is edited (the same toggle as Edit)","card":{"kinds":["docket-line"],"act":"dk-fedit","icon":"close","label":"Close","audience":["owner"],"data":{"at":"at"}}},
   {"name":"dk-fedit","client":true,"say":"a tile only: a Docket line's Edit","card":{"kinds":["docket-line"],"icon":"edit","label":"Edit","audience":["owner"],"data":{"at":"at"}}},
   {"name":"dk-fdel","client":true,"say":"a tile only: a Docket line's Delete","card":{"kinds":["docket-line"],"icon":"bin","label":"Delete","tone":"danger","audience":["owner"],"data":{"at":"at"}}},
-  {"name":"dk-mk","client":true,"say":"a tile only: an event on the Docket made a lesson","card":{"kinds":["docket-line"],"icon":"join","label":"Make it a lesson","cls":"dk-mklesson","audience":["owner"],"data":{"at":"at"}}}
+  {"name":"dk-mk","client":true,"say":"a tile only: an event on the Docket made a lesson","card":{"kinds":["docket-line"],"icon":"join","label":"Make it a lesson","cls":"dk-mklesson","audience":["owner"],"data":{"at":"at"}}},
+  {"name":"kp-type","client":true,"say":"a tile only: THE ONE WAY INTO TYPING (owner 28 Nov, static-1), the keypad opens on its box","card":{"kinds":["answer"],"icon":"edit","label":"Type","cls":"kp-type","audience":["anyone"],"data":{"k":"k"}}}
  ]
 }

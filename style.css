@@ -3479,11 +3479,10 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 #kp.kp-at-top { top: 0; bottom: auto; padding-top: calc(var(--s2) + var(--safe-top)); padding-bottom: var(--s2); border-top: 0; border-bottom: 1px solid var(--line); }
 /* THE TYPE BUTTON (owner 28 Nov, static-1): the one way into typing; the box itself takes no touch until then */
 .kp-field:has(> .kp-type) > .kp-show { padding-inline-end: calc(var(--tap) * 1.8); }
-.kp-type { position: absolute; top: 50%; right: 0; transform: translateY(-50%); z-index: var(--z-1); min-height: var(--tap); min-width: var(--tap);
-  padding: 0 var(--s3); font: 600 var(--fs-small)/1 var(--font); border: 1px solid var(--line); color: var(--ink); }
-.kp-field.kp-words > .kp-type { top: var(--s1); transform: none; }
+.tile.kp-type { position: absolute; top: 50%; right: 0; transform: translateY(-50%); z-index: var(--z-1); }
+.kp-field.kp-words > .tile.kp-type { top: var(--s1); transform: none; }
 /* ON THE SHEET the box is the lines under the ink: the button alone takes a touch, over the ink, at the sheet's top corner */
-.qp-sheet-type .kp-type { top: var(--s1); right: var(--s1); transform: none; pointer-events: auto; z-index: var(--z-2); }
+.qp-sheet-type .tile.kp-type { top: var(--s1); right: var(--s1); transform: none; pointer-events: auto; z-index: var(--z-2); }
 /* 48px, 44 ON A SHORT SCREEN AND 56 FROM 700px UP. 44 is the floor (CLAUDE.md) and 320x568 needs every
    pixel of it for the box above the pad; a tablet held by a child has room for a key a thumb cannot
    miss. */

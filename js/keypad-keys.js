@@ -174,7 +174,8 @@ function kpField_(k, val, kind, signs, name, more) {
     { type: 'group', tag: 'span', look: 'kp-show', attrs: { 'aria-hidden': 'true' }, inner: kpDraw_(v, -1, words) },
     words ? { type: 'control', tag: 'textarea', attrs: Object.assign({}, lock, { rows: '1' }), value: v } : { type: 'control', attrs: Object.assign({}, lock, { value: v }) }],
     /* THE ONE WAY INTO TYPING (owner 28 Nov, static-1): a touch on the box neither types nor draws; this button puts it into typing (none on a shown key) */
-    parts: lock.disabled ? [] : ['<button type="button" class="kp-type" data-k="' + esc(k) + '">' + esc(text_('type-answer')) + '</button>'] });
+    /* the one button: the answer kind's `kp-type` row in actions.json (UI derive, 29 Nov) */
+    parts: lock.disabled ? [] : [tile_(actionOpts_({ kind: 'answer', row: { k } }))] });
 }
 
 /* ---------- DRAWING WHAT HAS BEEN TYPED § */
