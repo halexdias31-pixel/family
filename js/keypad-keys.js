@@ -56,7 +56,10 @@ const KP_MIC = { v: '!mic', a: 'dictate, speak instead of typing', c: ' kp-mode 
 /* AN ESSAY'S RETURN KEY YOU CAN SEE § */
 const KP_RETURN = { v: '!nl', a: 'return, a new line', c: ' kp-mode kp-ret',
   t: [{ type: 'group', tag: 'span', look: 'kp-ret-i', attrs: { 'aria-hidden': 'true' }, text: '↵' }, { type: 'group', tag: 'span', look: 'kp-ret-k', text: 'return' }] };
-const KP_ONE = [].concat(
+/* KP_FREQ:BEGIN -- written by tools/kp-keys.js from every answer's characters; edit nothing here. */
+const KP_FREQ = [[" ",13484],["1",11108],["2",9732],["0",9023],["5",6396],["3",6157],["4",5432],["6",4861],[".",4265],["7",4082],["8",4030],["m",3901],["9",3370],["c",2316],["!pow",2310],["!frac",1966],["x",1830],["-",1702],["s",1596],["n",1475],["a",1388],[",",1337],["=",1292],["e",1196],["y",921],["t",892],["+",853],["r",826],["o",763],["g",731],["(",718],[")",718],["i",718],["d",704],["°",638],["×",562],["l",504],["k",496],["£",487],["p",470],["h",443],["u",434],["w",414],["v",396],[":",286],["b",267],["%",208],["Ω",194],["f",177],["j",166],["<",158],["q",157],["π",129],["!sqrt",121],["≤",74],[">",50],["z",34],["µ",21],["≥",16],["{",12],["}",12],["½",11],["±",9],["→",9],["$",8],["≈",8],["⁴",7],["₂",7],["'",6],["÷",6],["¹",4],["€",4],["¼",2],["¾",2],["⁵",2],["⁻",2],["₆",2],["&",1],["α",1],["…",1],["⁷",1],["⁸",1],["⁹",1],["₁",1],["⅓",1],["∛",1]];
+/* KP_FREQ:END */
+const KP_NAMED = [].concat(
   '1234567890'.split('').map(c => kpCh_(c)),
   [kpOp_('+', 'plus'), kpOp_('−', 'minus', '-'), kpOp_('×', 'times'), kpOp_('÷', 'divide'), kpOp_('=', 'equals'),
     kpOp_('(', 'open bracket'), kpOp_(')', 'close bracket'), KP_FRAC, KP_POW, kpOp_('√', 'square root', '!sqrt')],
@@ -100,6 +103,21 @@ const KP_SYM = [
   kpSy_('ℤ', 'the integers'), kpSy_('ℝ', 'the real numbers'), kpSy_('µ', 'micro, for a unit'),
 ];
 
+/* THE ONE KEYPAD (owner, 29 Nov: one keypad for every answer, the fewest base facts): its keys are every character any answer holds
+   (KP_FREQ, tools/kp-keys.js), the most used nearest the thumb -- the bottom rows, filled from the right hand's corner up -- then the
+   editing row (delete, move, space, return, done, dictate). The same keys on every question; a key's name and face are KP_NAMED's or
+   KP_SYM's where they have one. */
+const KP_EDIT = ['!back', '!left', ' ', '!right', '!nl', '!done', '!mic'];
+const kpNamed_ = v => KP_NAMED.concat(KP_SYM).find(k => kpV_(k) === v) || null;
+const KP_ONE = (() => {
+  const chars = KP_FREQ.map(([v]) => v).filter(v => KP_EDIT.indexOf(v) < 0).map(v => Object.assign({}, kpNamed_(v) || kpCh_(v, v), { span: kpCh_(v).span, at: 0 }));
+  /* rows of ten from the most used up: the last row drawn (nearest the thumb) holds the ten most used */
+  const rows = [];
+  for (let i = 0; i < chars.length; i += 10) rows.unshift(chars.slice(i, i + 10));
+  /* the space bar takes what the six other editing keys leave of the row */
+  const one = kpCh_('').span, edit = KP_EDIT.map(v => Object.assign({}, kpNamed_(v), { span: v === ' ' ? one * (10 - KP_EDIT.length + 1) : one, at: 0 }));
+  return [].concat(...rows, edit);
+})();
 /* A KEY'S FACE: its text escaped, or its drawing (a group or drawing block, or several) drawn by the one maker. */
 const kpFace_ = t => (t != null && typeof t === 'object' ? cardBlocks_(t) : esc(String(t || '')));
 /* A KEY IS A TILE (owner's look rule: every control is a tile), drawn by `tile_` with the key's own face; `.kp-key` gives it the pad's
@@ -115,19 +133,6 @@ function kpRows_(keys) {
 }
 const KP_SIGNS_RE = /[<>≤≥:±]/, KP_VEC_RE = /[%£°⟮⟯]/;
 const kpWays_ = acc => String(acc || '').split('|').map(w => w.trim()).filter(w => w && !/^rule:/i.test(w));
-/* A ROW UNDER THE SEVEN for a capital or a sign the answer uses that no key types (a Greek letter): added below, never in the layout's
-   places, so every key above stays where it always is */
-function kpNeedKeys_(acc) {
-  const on = new Set(KP_ONE.map(kpV_).filter(v => typeof v === 'string' && v.length === 1).concat(['−', '/', '^', '√']));
-  const out = [];
-  for (const c of [...new Set(kpWays_(acc).join('').replace(/\s/g, ''))]) {
-    if (on.has(c) || /[²³⟮⟯]/.test(c)) continue;
-    const sym = KP_SYM.find(k => (k.v || k.t) === c);
-    out.push(Object.assign(kpCh_(c, sym ? sym.a : (/[A-Z]/.test(c) ? 'capital ' + c : c), 6), { need: true }));
-    if (out.length >= 10) break;
-  }
-  return out;
-}
 /* WHAT THIS BOX CAN USE: `box` is { kind: 'maths' | 'words' | 'letters' | 'site', essay, site: 'abc' | 'mail' | 'num', secret, acc } */
 function kpCan_(k, box) {
   const v = kpV_(k);
@@ -151,8 +156,10 @@ function kpCan_(k, box) {
 /* THE PAD'S KEYS FOR A BOX: the one layout, each key greyed or not, and the row of what no key types when the answer needs one */
 function kpPadHtml_(box) {
   const b = box || { kind: 'maths' };
-  const need = (b.kind === 'maths' || b.kind === 'words') && !b.essay ? kpNeedKeys_(b.acc) : [];
-  return kpRows_(KP_ONE.map(k => (b.essay && k.v === '!done' ? KP_DONE_ESSAY : k)).concat(need)).map(k => kpKey_(k, !kpCan_(k, b))).join('');
+  /* AN ANSWER'S KEYS ARE THE ONE KEYPAD, none greyed; only a site box (a PIN, an email) keeps to what it can take */
+  /* a site box (an email) also takes the characters no answer holds (`@`) */
+  const extra = b.kind === 'site' ? KP_NAMED.filter(k => typeof kpV_(k) === 'string' && kpV_(k).length === 1 && !KP_ONE.some(o => kpV_(o) === kpV_(k))) : [];
+  return kpRows_(KP_ONE.map(k => (b.essay && k.v === '!done' ? KP_DONE_ESSAY : k)).concat(extra)).map(k => kpKey_(k, b.kind === 'site' && !kpCan_(k, b))).join('');
 }
 
 /* ---------- THE BOX § */
