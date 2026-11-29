@@ -57,6 +57,29 @@ function leanCss(src) {
   return out.replace(/ ?([{};]) ?/g, '$1').replace(/;}/g, '}').trim() + '\n';
 }
 
+/* THE ONE SCALE (owner, 29 Nov): style.css names --base, --ratio and --finger once; every --uN (base x ratio^N, rem) and
+   --fN (finger x ratio^N, px) it uses is written here as a plain number between the generated:scale markers, so the
+   served CSS needs no pow() (older iPads). N may be mN for a negative step. Returns true when it rewrote style.css. */
+function scale() {
+  const file = path.join(ROOT, 'style.css'), src = fs.readFileSync(file, 'utf8');
+  const num = k => { const m = src.match(new RegExp('--' + k + ':\\s*([\\d.]+)')); if (!m) throw new Error('style.css has no --' + k); return +m[1]; };
+  const base = num('base'), ratio = num('ratio'), finger = num('finger');
+  const open = '/* generated:scale', close = '/* end generated:scale */';
+  const a = src.indexOf(open), z = src.indexOf(close);
+  if (a < 0 || z < 0) throw new Error('style.css has no generated:scale block');
+  const head = src.indexOf('*/', a) + 2, rest = src.slice(0, a) + src.slice(z);
+  const step = s => s[0] === 'm' ? -+s.slice(1) : +s, round = x => +x.toFixed(4);
+  const used = k => [...new Set([...rest.matchAll(new RegExp('var\\(--' + k + '(m?\\d+)\\)', 'g'))].map(m => m[1]))].sort((p, q) => step(p) - step(q));
+  const lines = [
+    ...used('u').map(s => `  --u${s}: ${round(base * Math.pow(ratio, step(s)))}rem;`),
+    ...used('f').map(s => `  --f${s}: ${round(finger * Math.pow(ratio, step(s)))}px;`),
+  ];
+  const out = src.slice(0, head) + '\n' + lines.join('\n') + '\n  ' + src.slice(z);
+  if (out === src) return false;
+  fs.writeFileSync(file, out);
+  return true;
+}
+
 function run() {
   const b = batches(), wrote = [];
   fs.mkdirSync(OUT, { recursive: true });
@@ -66,6 +89,7 @@ function run() {
     try { have = fs.readFileSync(file, 'utf8'); } catch (e) { /* not written yet */ }
     if (have !== want) { fs.writeFileSync(file, want); wrote.push('bundle/' + k + '.js'); }
   }
+  if (scale()) wrote.push('style.css (scale)');
   const css = path.join(ROOT, 'style.min.css'), want = leanCss(fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8'));
   let have = null;
   try { have = fs.readFileSync(css, 'utf8'); } catch (e) { /* not written yet */ }

@@ -1,6 +1,64 @@
 /* @family. — a phone app. § */
 
 :root {
+  /* THE ONE SCALE (owner, 29 Nov): every size and space is --base x --ratio^n (numbers written by tools/bundle.js, no runtime pow()). --base is the body text (1rem);
+     --ratio 1.1448 is the least-squares fit to the tokens this file had before (spacing, type, radii, tap). --uN is step N, --umN step -N. */
+  --base: 1rem; --ratio: 1.1448;
+  /* A FINGERTIP (~9 mm = 44 CSS px) is a physical size, not a text size: the tap target and the tiles and pills built on it hang off this, on the same ratio (--fN = finger x ratio^N). */
+  --finger: 44px;
+  /* THE SMALLEST LETTER A CHILD CAN READ on any screen: small text never renders under it. */
+  --legible: 11px;
+  /* generated:scale (node tools/bundle.js writes this block from --base, --ratio and --finger; do not edit) */
+  --um18: 0.0877rem;
+  --um17: 0.1004rem;
+  --um16: 0.1149rem;
+  --um15: 0.1315rem;
+  --um14: 0.1506rem;
+  --um13: 0.1724rem;
+  --um12: 0.1974rem;
+  --um11: 0.2259rem;
+  --um10: 0.2586rem;
+  --um9: 0.2961rem;
+  --um8: 0.339rem;
+  --um7: 0.3881rem;
+  --um6: 0.4442rem;
+  --um5: 0.5086rem;
+  --um4: 0.5822rem;
+  --um3: 0.6665rem;
+  --um2: 0.763rem;
+  --um1: 0.8735rem;
+  --u0: 1rem;
+  --u1: 1.1448rem;
+  --u2: 1.3106rem;
+  --u3: 1.5003rem;
+  --u4: 1.7176rem;
+  --u5: 1.9663rem;
+  --u6: 2.251rem;
+  --u7: 2.577rem;
+  --u9: 3.3773rem;
+  --u10: 3.8663rem;
+  --u11: 4.4261rem;
+  --u13: 5.8008rem;
+  --u14: 6.6407rem;
+  --u15: 7.6023rem;
+  --u16: 8.7031rem;
+  --u17: 9.9633rem;
+  --u18: 11.406rem;
+  --u19: 13.0576rem;
+  --u21: 17.1128rem;
+  --u22: 19.5908rem;
+  --u23: 22.4275rem;
+  --u24: 25.675rem;
+  --u26: 33.6488rem;
+  --u27: 38.5212rem;
+  --u28: 44.0991rem;
+  --u29: 50.4846rem;
+  --u31: 66.1635rem;
+  --u48: 659.207rem;
+  --fm5: 22.3771px;
+  --fm4: 25.6173px;
+  --f1: 50.3712px;
+  /* end generated:scale */
   /* WHERE A CROPPED PICTURE KEEPS ITS MIDDLE (owner, 17 Nov): a portrait's face is in its top third, so every cover crop keeps the top, never a cut-off head. */
   --crop-y: 22%;
   --measure: 70ch;   /* the reading measure: ~70 characters a line, the one width text and cards are held to */
@@ -64,14 +122,14 @@
   /* Everything below is in rem, so it all scales together from the one root above. */
   /* Square, near enough. A terminal has no rounded corners, and this is the single value that
      decides whether the look lands or reads as an app in fancy dress. */
-  --r:      3px;
+  --r:      var(--um12);
   /* ONE TILE SPEC (467, 487, 508): a 36px plate, a 16px mark, 6px apart -- 487 halved it to 22px and kids missed taps (508). */
-  --tile: 44px; --tile-i: 16px; --tile-gap: 6px; --tile-send: 44px; --tile-r: var(--r-round); --btn-r: 22px;
+  --tile: var(--tap); --tile-i: var(--u0); --tile-gap: var(--um7); --tile-send: var(--tap); --tile-r: var(--r-round); --btn-r: var(--fm5);
   /* ONE PILL SIZE (owner, 1040 r12): a chosen chip, a menu answer and a card tag are drawn alike; a tappable one keeps 44px in an invisible ::before. */
   /* ONE DIAL FOR EVERY TAG'S SIZE (owner, 10 Nov): change this, not each tag. */
   --tag-scale: 1.25; /* was 1.75; smaller everywhere so a staff card fits one phone screen (owner, 18 Nov) */
-  --tp-fs: var(--fs-tag); --tp-lh: 1.35; --tp-pad: calc(.18rem * var(--tag-scale)) calc(.65rem * var(--tag-scale)); --tp-h: calc(1.55rem * var(--tag-scale));
-  --r-sm:   2px;
+  --tp-fs: var(--fs-tag); --tp-lh: 1.35; --tp-pad: calc(var(--um13) * var(--tag-scale)) calc(var(--um3) * var(--tag-scale)); --tp-h: calc(var(--u3) * var(--tag-scale));
+  --r-sm:   var(--um15);
 
   /* ---------- THE SECOND PALETTE, WHICH HAD NO NAMES AT ALL § */
   --paper:       #f4f1e8;   /* the page itself */
@@ -82,10 +140,10 @@
   --paper-rule:  #cfc7b5;   /* a hairline drawn on paper */
   --paper-red:   #9b2d22;   /* the one red printed on paper: a protractor's inner scale, an angle's arc */
   /* THE CREAM ANSWER PILL (1030): every typing box on the site is drawn as the question's answer box. */
-  --pill-r: 26px; --pill-h: 52px;
-  --ans-w: 6rem;   /* ONE ANSWER-BOX WIDTH (owner, 12 Nov): every box sharing a line is this wide, whatever its kind */
-  --pad:    1rem;
-  --gap:    0.62rem;
+  --pill-r: var(--fm4); --pill-h: var(--f1);
+  --ans-w: var(--u13);   /* ONE ANSWER-BOX WIDTH (owner, 12 Nov): every box sharing a line is this wide, whatever its kind */
+  --pad:    var(--u0);
+  --gap:    var(--um4);
   /* WAS 3.25rem OF HEADER. § */
   --top:    0rem;
   /* WAS 3.6rem OF TAB BAR. § */
@@ -104,7 +162,7 @@
   --mono: var(--font);
 
   /* How wide the app is ever allowed to be. A phone, and on a desktop still a phone. */
-  --app: 26.5rem;
+  --app: var(--u24);
 
   /* ---------- THE POLISH TOKENS (531): one scale each for motion, press, type, spacing, radius and edge. Defined
      here first and adopted package by package, so nothing below changes look until it moves onto them. */
@@ -134,15 +192,15 @@
 
   /* TYPE. In rem so it scales from the html clamp; the smallest step never renders under 11px. */
   /* THREE SIZES AND NO OTHER (owner 61a, 9 Nov): body, title, small (tags). The root size (html) is the lever they all follow. */
-  --fs-body:  1rem;
-  --fs-title: 1.125rem;
-  --fs-small: max(11px, .75rem);
+  --fs-body:  var(--u0);
+  --fs-title: var(--u1);
+  --fs-small: max(var(--legible), var(--um2));
   /* A FIGURE'S LABELS: user units of its viewBox, so they scale with the drawing and never with a card's text size (owner, 13 Nov). */
   --fig-fs: var(--fs-small); --fig-font: serif;
   /* THE TAG'S SIZE, AND A CARD'S CONTENT READS AT IT (owner, 13 Nov: "body text the same size as tag text"). The dial is --tag-scale. */
   --fs-tag: var(--fs-body); /* was .78rem × the tag scale (.975rem): the base wins (owner, 28 Nov, unify ratchet) */
   /* A DIAGRAM'S LINES, IN SCREEN PIXELS (bold figures, style.css): grid, thin, mid, normal, bold. */
-  --fig-grid: .75px; --fig-thin: 1.25px; --fig-mid: 1.75px; --fig-line: 2.25px; --fig-bold: 3px;
+  --fig-grid: .75px; --fig-thin: var(--um18); --fig-mid: var(--um16); --fig-line: var(--um14); --fig-bold: var(--um12);
   /* A SCANNED CROP IS LIGHT INK ON BLACK: LIFT ITS GREYS (faint grids, thin rules) WITHOUT SPREADING ITS TEXT. */
   --fig-scan: brightness(1.35) contrast(1.08);
   --lh-tight: 1.2;
@@ -150,37 +208,37 @@
   --fw-title: 600;
 
   /* SPACING. `--pad` is `--s4`; `--gap` stays .62rem until package I moves it onto `--s2`. */
-  --s0: .125rem;
-  --s1: .25rem;
-  --s2: .5rem;
-  --s3: .75rem;
-  --s4: 1rem;
-  --s5: 1.5rem;
-  --s6: 2rem;
+  --s0: var(--um15);
+  --s1: var(--um10);
+  --s2: var(--um5);
+  --s3: var(--um2);
+  --s4: var(--u0);
+  --s5: var(--u3);
+  --s6: var(--u5);
 
   /* RADIUS, in px: a panel's corner does not grow with the type. `--r` and `--r-sm` above stay the controls'. */
-  --r-surface: 14px;
+  --r-surface: var(--um1);
   --r-pill: var(--r-round);
   /* A TEXT BOX'S CORNER (owner, 15 Nov): one small rounding for every box you write in, so a tall box never clips its words. */
-  --r-box: 8px;
+  --r-box: var(--um5);
   /* ONE CORNER (owner 57a, 9 Nov): a card's corner, which is square; a round tile or a pill's end is `--r-round`. */
   --r-ui: 0;
   /* THE FIXED SCALE (owner, 11 Nov: a small set of sizes; nothing makes its own). js/check-scale.js holds every rule to it. */
-  --tap: 44px;
-  --pic-s: 48px; --pic-l: 88px;
+  --tap: var(--finger);
+  --pic-s: var(--u9); --pic-l: var(--u13);
   /* ONE PICTURE HEIGHT (owner 58a, 9 Nov; 12 Nov: the same for every kind, a face or an animation): every card's picture. */
-  --pic-h: 12rem;
+  --pic-h: var(--u18);
   /* ONE FIGURE WIDTH (owner, 13 Nov: "all diagrams feel small"): a figure fills the content width up to this, aspect kept; a library SVG's own width="300" loses to it. */
-  --pic-w: 34rem;
+  --pic-w: var(--u26);
   /* ONE GAP BETWEEN CARDS (owner 62a, 9 Nov): a bare card's padding either side of its rule, a boxed card's margin. */
   --card-gap: var(--s3);
-  --r-round: 999px;
+  --r-round: var(--u31);
   /* A TAG'S CORNER: a pill on one line, a rounded box when its words wrap (owner, 18 Nov: a 3-line degree tag was a giant oval). */
   --r-tag: calc(var(--tp-h) / 2);
   /* ONE NAME PER REPEATED VALUE (unify batch 2, job I): a circle, a calculator key, the focus rings, letter-spacing and line-height steps. */
-  --r-circle: 50%; --r-key: 10px;
-  --ring-gold: 0 0 0 3px var(--gold); --ring-gold-thin: 0 0 0 2px var(--gold); --ring-good: 0 0 0 3px var(--good);
-  --ring-warn: 0 0 0 3px var(--warn); --ring-bad: 0 0 0 3px var(--bad); --inset-gold: inset 0 0 0 2px var(--gold);
+  --r-circle: 50%; --r-key: var(--um3);
+  --ring-gold: 0 0 0 var(--um12) var(--gold); --ring-gold-thin: 0 0 0 var(--um15) var(--gold); --ring-good: 0 0 0 var(--um12) var(--good);
+  --ring-warn: 0 0 0 var(--um12) var(--warn); --ring-bad: 0 0 0 var(--um12) var(--bad); --inset-gold: inset 0 0 0 var(--um15) var(--gold);
   --ls-1: .02em; --ls-2: .04em; --ls-3: .06em; --ls-4: .08em; --ls-5: .12em;
   --lh-close: 1.3; --lh-snug: 1.35; --lh-mid: 1.4; --lh-loose: 1.5;
   --game-c1: #a8a9b2;
@@ -207,8 +265,8 @@
 
   /* EDGE, ELEVATION AND THE INK ON THE ACCENT: one of each, so a surface or a pressed thing is never drawn two ways. */
   --edge-surface: 1px solid rgb(255 255 255 / .16);
-  --shadow-1: inset 0 1px 0 rgb(255 255 255 / .2), 0 10px 30px rgb(0 0 0 / .5);
-  --shadow-press: inset 0 1px 3px rgb(0 0 0 / .5);
+  --shadow-1: inset 0 1px 0 rgb(255 255 255 / .2), 0 var(--um3) var(--u5) rgb(0 0 0 / .5);
+  --shadow-press: inset 0 1px var(--um12) rgb(0 0 0 / .5);
   --on-gold: var(--black);
   --toast-bg: var(--ink);
 
@@ -491,7 +549,7 @@ html { background: var(--bg); }
 .card.tap { cursor: pointer; }
 .card.tap:is(:active, .is-pressed) { transform: scale(var(--press-card)); }
 
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: var(--s4) var(--s2); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--u11), 1fr)); gap: var(--s4) var(--s2); }
 
 /* ---------- A ROW OF FACTS ---------------------------------------------------------------------- */
 .row {
@@ -520,7 +578,7 @@ html { background: var(--bg); }
   /* max(44px, …) — the rem scales it up on a big phone, and the 44px floor means the smallest
      phone never drops below what a thumb can reliably hit. A minimum that scales is not a
      minimum. */
-  min-height: max(44px, 2.9rem); padding: 0 var(--s4); width: 100%;
+  min-height: max(var(--tap), var(--tap)); padding: 0 var(--s4); width: 100%;
   border: 0; border-radius: var(--r-ui);
   background: var(--gold); color: var(--on-gold);
   font: 600 var(--fs-body)/1 var(--font);
@@ -563,9 +621,9 @@ input::placeholder, textarea::placeholder { color: var(--paper-dim); opacity: 1;
 /* ---------- A DROPDOWN LOOKS LIKE A DROPDOWN, AND THE OPEN LIST IS THE PLATFORM'S § */
 select, .many-sum {
   --sel-arrow: var(--paper-dim);
-  --sel-tri: 5px;      /* half the arrow's width, and all of its height */
-  --sel-at: calc(.55rem + var(--sel-tri));   /* the arrow's middle, from the box's right edge */
-  padding-right: calc(var(--sel-at) + var(--sel-tri) + .3rem);
+  --sel-tri: var(--um8);      /* half the arrow's width, and all of its height */
+  --sel-at: calc(var(--um4) + var(--sel-tri));   /* the arrow's middle, from the box's right edge */
+  padding-right: calc(var(--sel-at) + var(--sel-tri) + var(--um9));
   background-image: linear-gradient(45deg, transparent 50%, var(--sel-arrow) 50%),
                     linear-gradient(135deg, var(--sel-arrow) 50%, transparent 50%);
   background-position: right var(--sel-at) center, right calc(var(--sel-at) - var(--sel-tri)) center;
@@ -596,9 +654,9 @@ input:disabled, select:disabled, textarea:disabled {
 /* AND THE CAPTION WITH IT, or the label stands at full strength over a box that has receded and
    the pair reads as a rendering fault rather than as a state. */
 .is-sending .field > span { color: var(--ink); }
-textarea { min-height: 5.8rem; resize: vertical; }
+textarea { min-height: var(--u13); resize: vertical; }
 /* ONE VISIBLE RING FOR EVERY CONTROL REACHED BY KEYBOARD (561, U15): zero specificity, so a control's own ring still wins. */
-:where(:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+:where(:focus-visible) { outline: var(--s0) solid var(--gold); outline-offset: var(--s0); }
 input:focus, select:focus, textarea:focus, .many-sum:focus-visible, details[open] > .many-sum {
   outline: 0; box-shadow: var(--ring-gold); }
 label.field { display: block; margin-bottom: var(--s3); }
@@ -679,7 +737,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 .q-can { color: var(--ink); font-size: var(--fs-small); }
 /* ---------- AN OPEN LINE: ITS EDITOR UNDER IT, AND A GOLD RULE DOWN THE LEFT § */
 .q-ed { display: none; }
-.q-slot.is-open { margin-left: -.6rem; padding-left: calc(.6rem - 2px); border-left: 2px solid var(--gold); }
+.q-slot.is-open { margin-left: calc(-1 * var(--um4)); padding-left: calc(var(--um4) - var(--s0)); border-left: var(--s0) solid var(--gold); }
 .q-slot.is-open > .q-ed { display: block; padding: var(--s0) 0 var(--s2); }
 /* SCOPED TO THE EDITOR, because `.q-row` is also the business records card's (`.lib-row.q-row`,
    below) — a bare `.q-row` here would set that card's gap from a rule about qualifications. */
@@ -696,7 +754,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 /* ---------- THE CAPTION INSIDE THE BOX, OVER THE ANSWER § */
 .q-ed label.field.q-f { position: relative; min-width: 0; margin-bottom: var(--s2); }
 .q-ed .q-f > span {
-  position: absolute; top: 5px; left: .6rem; right: .6rem; z-index: var(--z-1); margin: 0;
+  position: absolute; top: var(--um8); left: var(--um4); right: var(--um4); z-index: var(--z-1); margin: 0;
   font-size: var(--fs-small); line-height: 1; color: var(--ink); pointer-events: none;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -714,8 +772,8 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 .q-cyc-v { font-size: var(--fs-small); }
 /* THE LINE'S MARK IS ITS OWN BUTTON over the line's right end, so a tap there cycles without opening. */
 .q-slot { position: relative; }
-.q-line .q-mark { visibility: hidden; min-width: 6.5rem; }
-.q-mark-b { position: absolute; top: 0; right: 0; min-height: var(--tap); min-width: 6.5rem; padding: 0 0 0 var(--s2);
+.q-line .q-mark { visibility: hidden; min-width: var(--u14); }
+.q-mark-b { position: absolute; top: 0; right: 0; min-height: var(--tap); min-width: var(--u14); padding: 0 0 0 var(--s2);
   background: none; border: 0; text-align: right; font: inherit; cursor: pointer; }
 .q-slot.is-cert .q-mark-b, .q-slot[data-new] > .q-mark-b { display: none; }
 /* THE TICK AND THE BIN IN THE ONE LEFT-ALIGNED FLOW (487) -- the owner wants every tile row read like a paragraph. */
@@ -762,7 +820,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 .f-rowwrap .f-row label.field { margin-bottom: var(--s3); }
 /* A RANGE — `[min] – [max]` — is two boxes and a dash, so its own three tracks rather than `--n`. */
 /* The code is five characters and the number is the rest of the line. */
-.f-row.is-phone { grid-template-columns: 6.5rem minmax(0, 1fr); }
+.f-row.is-phone { grid-template-columns: var(--u14) minmax(0, 1fr); }
 .f-row.is-range { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
 .f-row.is-range .f-dash { color: var(--ink); margin-bottom: var(--s3); }
 /* AN UNCHOSEN END OF A RANGE OF SELECTS READS AS A PLACEHOLDER — the ages a tutor teaches. § */
@@ -773,7 +831,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 /* 16px ON THE GRID, BECAUSE `ch` RESOLVES AGAINST THE ELEMENT THAT DECLARES THE TRACK. § */
 /* ONE SPARE `ch` A BOX: the caret and a placeholder glyph wider than a digit clipped "MM" and "YYYY" at exactly Nch. */
 .dob-boxes { display: grid; font-size: var(--fs-body);
-  grid-template-columns: repeat(2, max(44px, calc(3ch + 1.9rem))) calc(5ch + 1.9rem); gap: var(--s2); }
+  grid-template-columns: repeat(2, max(var(--tap), calc(3ch + var(--s6)))) calc(5ch + var(--s6)); gap: var(--s2); }
 .dob-boxes label.field { margin-bottom: 0; min-width: 0; }
 .dob-boxes input { min-width: 0; text-align: center; }
 
@@ -817,12 +875,12 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
   color: var(--paper-ink); text-overflow: ellipsis;
 }
 .lib-shelf .lib-face input::placeholder { color: var(--paper-dim); opacity: 1; font-weight: 400; letter-spacing: normal; }
-.lib-shelf .lib-face input:focus { outline: 2px solid var(--paper-ink); outline-offset: 1px; }
+.lib-shelf .lib-face input:focus { outline: var(--s0) solid var(--paper-ink); outline-offset: 1px; }
 .lib-shelf .lib-name input { font-size: var(--fs-title); font-weight: 700; }
-.lib-shelf .lib-pin input { width: max(44px, calc(4ch + .6rem)); text-align: right; font-variant-numeric: tabular-nums; }
+.lib-shelf .lib-pin input { width: max(var(--tap), calc(4ch + var(--um4))); text-align: right; font-variant-numeric: tabular-nums; }
 /* THE EMPTY PIN'S LINE IS DRAWN UNDER THE WORDS' LINE, NOT AT THE FOOT OF THE BOX. § */
 .lib-shelf .lib-pin input:placeholder-shown {
-  background-image: repeating-linear-gradient(90deg, var(--paper-faint) 0 3px, transparent 3px 6px);
+  background-image: repeating-linear-gradient(90deg, var(--paper-faint) 0 var(--um12), transparent var(--um12) var(--um7));
   background-size: 100% 1px; background-repeat: no-repeat; background-position: 0 calc(50% + .8em);
 }
 /* THE NUMBER SITS UNDER THE BARS, NOT IN THE MIDDLE OF ITS BOX. § */
@@ -830,21 +888,21 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
   padding: 1px var(--s0) var(--s4); text-align: center;
   letter-spacing: .16em; font-variant-numeric: tabular-nums;
 }
-.lib-shelf .lib-face .lib-no input:focus { outline-offset: -2px; }
+.lib-shelf .lib-face .lib-no input:focus { outline-offset: calc(-1 * var(--s0)); }
 /* THE BARS — `libBars_` in me.js, decoration and not a symbology. The card's ink through `currentColor`;
    an empty number's even stand-in in `--paper-rule`, so a card with no number does not look as though
    it holds one. */
-.lib-bars { grid-area: bars; display: block; width: 100%; height: clamp(1.9rem, 15cqw, 4rem); color: var(--paper-ink); }
+.lib-bars { grid-area: bars; display: block; width: 100%; height: clamp(var(--s6), 15cqw, var(--u10)); color: var(--paper-ink); }
 .lib-bars.is-blank { color: var(--paper-rule); }
 /* THE PHOTOGRAPH SHELF — `photoShelf_` in me.js. § */
-.lib-shelf .ph-slot { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: var(--s2); align-items: start; }
+.lib-shelf .ph-slot { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); gap: var(--s2); align-items: start; }
 .ph-thumb {
   width: var(--tap); height: var(--tap); border-radius: var(--r-ui); overflow: hidden;
   background: var(--sunk); border: 1px solid var(--line);
 }
 .ph-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* ---------- YOUR PICTURE — `photoPicker_` in me.js § */
-.pfp { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--s3); align-items: center;
+.pfp { display: grid; grid-template-columns: var(--u13) minmax(0, 1fr); gap: var(--s3); align-items: center;
        margin: var(--s0) 0 var(--s3); container-type: inline-size; }
 .pfp-face { width: var(--pic-l); height: var(--pic-l); border-radius: var(--r-ui); overflow: hidden; display: grid; place-items: center;
             background: var(--sunk); border: 1px solid var(--line); }
@@ -863,7 +921,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
            border: 0; border-radius: var(--r-circle); background: none; display: grid; place-items: center;
            cursor: pointer; opacity: .82; }
 .pfp-opt > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.pfp-opt.on { opacity: 1; box-shadow: inset 0 0 0 3px var(--gold); }
+.pfp-opt.on { opacity: 1; box-shadow: inset 0 0 0 var(--um12) var(--gold); }
 .pfp-opt:disabled { cursor: default; }
 
 /* ---------- A FACE DRAWN RATHER THAN PHOTOGRAPHED — `personFace_` in links.js § */
@@ -873,19 +931,19 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 
 /* The whole row is the target, not the little box. § */
 .check { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) 0; cursor: pointer;
-         min-height: max(44px, 2.9rem); }
+         min-height: max(var(--tap), var(--tap)); }
 .check input { position: absolute; opacity: 0; width: 0; height: 0; }
 .check .box {
   /* The box is small, but the LABEL around it is the target — .7rem of padding above and below
      gives the whole row a 44px reach without a 44px square, which would look absurd. */
-  flex: none; width: max(22px, 1.5rem); height: max(22px, 1.5rem);
+  flex: none; width: max(var(--s5), var(--s5)); height: max(var(--s5), var(--s5));
   display: flex; align-items: center; justify-content: center;
   font-size: var(--fs-body); color: var(--on-gold);
 }
 /* ---------- ONE TICK (owner 63a, 9 Nov): every tick, checkbox and stage box is this square with a ✓ in it, ghosted when off, gold when on. ---------- */
 :is(.check .box, .bk-tick) {
   border-radius: var(--r-ui);
-  border: 1.5px solid color-mix(in srgb, var(--white) 14%, transparent);
+  border: var(--um17) solid color-mix(in srgb, var(--white) 14%, transparent);
   background: color-mix(in srgb, var(--white) 4%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--white) 5%, transparent);
   display: inline-flex; align-items: center; justify-content: center; }
@@ -927,7 +985,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 .link  { color: var(--gold); text-decoration: none; }
 /* ---------- GOLD ON AMBER IS NOT A COLOUR, IT IS AN ABSENCE § */
 #banner .link { color: inherit; text-decoration: underline;
-                text-underline-offset: 2px; font-weight: 700; }
+                text-underline-offset: var(--s0); font-weight: 700; }
 .empty { padding: var(--s6) var(--s4); text-align: center; color: var(--ink); font-size: var(--fs-body); }
 code   { font-family: var(--mono); font-size: var(--fs-body); color: var(--ink); }
 
@@ -957,7 +1015,7 @@ code   { font-family: var(--mono); font-size: var(--fs-body); color: var(--ink);
 /* A STACK, NEWEST AT THE FOOT (537): each message keeps its own time; an older one is lifted by `translate` (shell.js `toastStack_`), so nothing is laid out again. */
 #toasts {
   pointer-events: none;
-  bottom: calc(var(--bar) + var(--safe-bottom) + .85rem); z-index: var(--z-bar);
+  bottom: calc(var(--bar) + var(--safe-bottom) + var(--um1)); z-index: var(--z-bar);
   height: 0;
 }
 .toast {
@@ -965,14 +1023,14 @@ code   { font-family: var(--mono); font-size: var(--fs-body); color: var(--ink);
   padding: var(--s2) var(--s4); border-radius: var(--r-ui);
   background: var(--toast-bg); color: var(--bg);
   font-size: var(--fs-body); font-weight: 550; text-align: center;
-  box-shadow: 0 .35rem 1.4rem color-mix(in srgb, var(--black) 45%, transparent);
+  box-shadow: 0 var(--um8) var(--u2) color-mix(in srgb, var(--black) 45%, transparent);
 }
 
 /* ---------- THE LINE WHILE THE APP ASKS AGAIN § */
 #reconnect {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: var(--z-float);
-  top: calc(var(--top) + var(--safe-top) + .5rem);
-  margin: 0; max-width: calc(100% - 2rem);
+  top: calc(var(--top) + var(--safe-top) + var(--s2));
+  margin: 0; max-width: calc(100% - var(--s6));
   padding: var(--s1) var(--s3); border: 1px solid var(--line); border-radius: var(--r-ui);
   background: var(--raised); color: var(--ink);
   font-size: var(--fs-small); line-height: var(--lh-snug); text-align: center;
@@ -1034,7 +1092,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 /* ---------- A THING WITH A PICTURE § */
 .thing { display: flex; gap: var(--s3); align-items: flex-start; }
 .thing-pic {
-  flex: none; width: 3.6rem; height: 3.6rem;
+  flex: none; width: var(--u9); height: var(--u9);
   border: 1px solid var(--line); background: var(--sunk);
   object-fit: cover; display: block;
 }
@@ -1066,7 +1124,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 /* ---------- WAITING: ONE LOADER, AND THIS IS THE ONLY BLOCK THAT DRAWS ONE § */
 .loading {
   display: flex; align-items: center; justify-content: center; gap: var(--s2);
-  width: 100%; min-height: 3rem; margin: 0; padding: 0;
+  width: 100%; min-height: var(--tap); margin: 0; padding: 0;
 }
 .loading > span, .btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before {
   flex: none; display: block; width: var(--s5); height: var(--s5); box-sizing: border-box;
@@ -1083,14 +1141,14 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 }
 /* A WHOLE PAGE WAITING: § */
 .pane:not([data-keep]):has(> .loading:only-child) {
-  min-height: 6rem;
+  min-height: var(--u13);
   background: none; border-color: transparent; box-shadow: none;
 }
 /* ITS SIZE KNOWN (700, `shapeHold_`): the pane's own quiet surface at the height it landed at last visit, so nothing moves when it fills. */
 .pane[data-keep]:has(> .loading:only-child) { min-height: var(--keep-h); }
 .pane > .loading:only-child { flex: 1 1 auto; }
 /* OVER WHAT IS ALREADY DRAWN: § */
-[aria-busy="true"]:has(> .loading) { position: relative; min-height: 3rem; }
+[aria-busy="true"]:has(> .loading) { position: relative; min-height: var(--tap); }
 [aria-busy="true"]:has(> .loading) > :not(.loading) { visibility: hidden; }
 [aria-busy="true"] > .loading { position: absolute; inset: 0; min-height: 0; }
 
@@ -1112,7 +1170,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 /* ---------- VIDEOS: A PILL, A WATCH PAGE, AND A LIST OF PICTURES — YOUTUBE'S SHAPES IN OUR COLOURS § */
 
 /* THE CARD'S LAST MARGIN STAYS INSIDE IT (`flow-root`), so the box's `offsetHeight` is the room the card takes. § */
-.vid-box { --vid-r: 8px;
+.vid-box { --vid-r: var(--um5);
            --vid-scrim: color-mix(in srgb, var(--bg) 80%, transparent);
            --vid-frame: color-mix(in srgb, var(--ink) 11%, var(--raised));
            --vid-mark: var(--faint);  display: flow-root; }
@@ -1120,13 +1178,13 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 /* THE PILL. The magnifier sits inside the box at the left and is not a target — `pointer-events: none`, and the `<label>` round both hands a tap on it to the box. § */
 .search-pill { position: relative; display: block; }
 
-.search-pill .tile-i { width: 18px; height: 18px; position: absolute; left: .75rem; top: 0; bottom: 0; margin: auto 0;
+.search-pill .tile-i { width: var(--u1); height: var(--u1); position: absolute; left: var(--s3); top: 0; bottom: 0; margin: auto 0;
                       color: var(--ink); pointer-events: none; }
 .search-pill:focus-within .tile-i { color: var(--gold); }
-.search-pill > input { width: 100%; margin: 0; padding-left: calc(.75rem + 18px + .55rem); }
+.search-pill > input { width: 100%; margin: 0; padding-left: calc(var(--s3) + var(--u1) + var(--um4)); }
 /* THE ✕ A BROWSER DRAWS IN A SEARCH BOX, IN THE CARD'S OWN GREY. § */
 .search-pill > input::-webkit-search-cancel-button {
-  -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin: 0; cursor: pointer;
+  -webkit-appearance: none; appearance: none; width: var(--um1); height: var(--um1); margin: 0; cursor: pointer;
   background: var(--dim);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M3 3l8 8M11 3l-8 8'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M3 3l8 8M11 3l-8 8'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -1178,7 +1236,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 .chip:is(:active, .is-pressed) { transform: scale(var(--press-small)); }
 /* THE FUNNEL'S OWN CHIPS: the tag's padding, but a 44px tap like every control (950); the radius is the one chip token. */
 .chip.sm { min-height: var(--tp-h); padding: var(--tp-pad); border-radius: var(--r-tag); position: relative; line-height: var(--tp-lh); gap: var(--s1); }
-.chip.sm::before, .row.tap.counted::before { content: ""; position: absolute; inset: calc((var(--tp-h) - 44px) / 2) 0; }
+.chip.sm::before, .row.tap.counted::before { content: ""; position: absolute; inset: calc((var(--tp-h) - var(--tap)) / 2) 0; }
 /* A CHIP OF A KIND IS DRAWN IN ITS COLOUR: § */
 .chip[data-tag] {
   border-color: var(--tag); color: var(--tag);
@@ -1195,7 +1253,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 
 .btn.tiny { min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s2); font-size: var(--fs-small); }
 
-.dot { display: inline-block; width: 4px; height: 4px; border-radius: var(--r-circle); }
+.dot { display: inline-block; width: var(--s1); height: var(--s1); border-radius: var(--r-circle); }
 .row .dot { margin-right: var(--s1); vertical-align: middle; }
 
 /* ---------- A REEL CARD § */
@@ -1210,7 +1268,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 /* WHOSE PICTURE IT IS. Small, top-left, and only there when there is one — Commons images carry
    a licence that expects the photographer to be named, and a credit that appears before the
    photograph does is a credit for nothing. */
-.feed-credit { position: absolute; top: .6rem; left: .9rem; right: .9rem; z-index: var(--z-1);
+.feed-credit { position: absolute; top: var(--um4); left: var(--um1); right: var(--um1); z-index: var(--z-1);
                font-size: var(--fs-small); color: var(--white);
                overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A REEL IS ALL PICTURE, so the wash under it cannot show: it sinks as a post's picture does. */
@@ -1225,7 +1283,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 /* ---------- THE ONE SCROLLING PAGE (900, `FLOW_LAYOUT` in shell.js): the grid above undone — one centred column in flow, scrolled by the browser. */
 #topbar { display: none; }
 /* THE WHOLE WINDOW (owner, 10 Nov): no column cap; gutters never inside a notch. Width is shared out by `.card-grid`, a reading measure by `70ch` on text. */
-html.flow body { max-width: none; padding: var(--safe-top) max(16px, var(--safe-right)) calc(var(--s4) + var(--safe-bottom)) max(16px, var(--safe-left)); box-shadow: none; }
+html.flow body { max-width: none; padding: var(--safe-top) max(var(--s4), var(--safe-right)) calc(var(--s4) + var(--safe-bottom)) max(var(--s4), var(--safe-left)); box-shadow: none; }
 /* THE PAD'S ROOM, RESERVED STATICALLY on any page with an answer box (owner 28 Nov, static-1): the same foot whether the pad is up or not, so opening
    or closing it never changes the page's height (a page scrolled to its foot would otherwise jump on close). The pad never scrolls the page. */
 html.flow body:has(.kp-field) { padding-bottom: calc(50svh + var(--s4) + var(--safe-bottom)); }
@@ -1273,7 +1331,7 @@ html.flow:not(.is-loaded) #s-feed { min-height: 100svh; }   /* the home column h
   width: 100%;
   height: fit-content;
   /* CAPPED AGAINST THE SCREEN, not against the page. § */
-  max-height: calc(100dvh - var(--bar) - var(--safe-bottom) - 2.5rem);
+  max-height: calc(100dvh - var(--bar) - var(--safe-bottom) - var(--u7));
   align-self: center;
   min-height: 0;
   display: flex; flex-direction: column;
@@ -1284,7 +1342,7 @@ html.flow:not(.is-loaded) #s-feed { min-height: 100svh; }   /* the home column h
   /* ---------- WHY THE MIDDLE OF THE SCREEN BEHAVED DIFFERENTLY FROM THE EDGES § */
   touch-action: none;
   /* ---------- THE GLASS'S OWN MARGIN, TRIMMED ONCE § */
-  --pane-pad: .85rem;
+  --pane-pad: var(--um1);
   padding: var(--pane-pad) var(--pane-pad) var(--s4);
   border-radius: var(--r-ui);
   /* Same promise as the cell above, for the same reason: a pane's contents changing must not cost
@@ -1296,7 +1354,7 @@ html.flow:not(.is-loaded) #s-feed { min-height: 100svh; }   /* the home column h
     var(--raised);
   /* THE EDGE, and it is the whole reason a card reads as a card. § */
   border: 1px solid color-mix(in srgb, var(--white) 16%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--white) 20%, transparent), 0 10px 30px color-mix(in srgb, var(--black) 50%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--white) 20%, transparent), 0 var(--um3) var(--s6) color-mix(in srgb, var(--black) 50%, transparent);
 }
 /* A CARD THAT NEARLY FITS IS DRAWN AT FULL SIZE IN A TIGHTER PANE, not at .97 (533, `paneReach_`'s `PANE_ZOOM_SNUG`). */
 .pane.is-snug { padding-block: var(--s1) var(--s2); }
@@ -1340,7 +1398,7 @@ html.flow:not(.is-loaded) #s-feed { min-height: 100svh; }   /* the home column h
   /* A CASE, not a pane: a hard edge and a shadow it sits in, rather than a light edge it catches.
      The difference between an object on a table and a sheet of glass over one. */
   border: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--white) 6%, transparent), 0 14px 34px color-mix(in srgb, var(--black) 55%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--white) 6%, transparent), 0 var(--um1) var(--u6) color-mix(in srgb, var(--black) 55%, transparent);
 }
 /* `:has` is recent. Without it the pane stays glass — the widget still works and still reads, which
    is the right way for this to fail. */
@@ -1393,8 +1451,8 @@ html.flow:not(.is-loaded) #s-feed { min-height: 100svh; }   /* the home column h
 /* ---------- `background: transparent` WAS A PAPER RULE DRAWN ON BLACK § */
 .rost-slot:not(.on) { border-style: dashed; background: var(--paper); }
 /* The tutor is not a seat. A line above the slot says so without needing a different shape. */
-.rost-slot.tut { border-top: 2px solid var(--rost-tutor); }
-.rost-pic { width: 18px; height: 18px; display: grid; place-items: center; }
+.rost-slot.tut { border-top: var(--s0) solid var(--rost-tutor); }
+.rost-pic { width: var(--u1); height: var(--u1); display: grid; place-items: center; }
 .rost-pic svg { width: 100%; height: 100%; border-radius: var(--r-circle); }
 .rost-plus { font-size: var(--fs-title); color: var(--paper-faint); line-height: 1; }
 .rost-name { font-size: var(--fs-small); font-weight: 700; color: var(--paper-ink); max-width: 100%;
@@ -1487,7 +1545,7 @@ html.flow:not(.is-loaded) #s-feed { min-height: 100svh; }   /* the home column h
 .bk-sel {
   appearance: none; -webkit-appearance: none;
   width: 100%; height: auto; min-height: 0;
-  --sel-tri: 4px; --sel-at: 4px;   /* whole pixels: the two halves of the arrow must meet on one */
+  --sel-tri: var(--um10); --sel-at: var(--um10);   /* whole pixels: the two halves of the arrow must meet on one */
   padding: 0 calc(var(--sel-tri) * 2 + .3em) 0 0; margin: 0;
   font: inherit; line-height: var(--lh-snug);
   text-align: right; text-align-last: right;
@@ -1528,7 +1586,7 @@ label.bk-k { cursor: pointer; }
 .bk-face { position: relative; display: block; }
 .bk-said {
   display: block; text-align: right; line-height: var(--lh-snug);
-  padding-right: calc(4px * 2 + .3em);
+  padding-right: calc(var(--s1) * 2 + .3em);
   overflow-wrap: break-word;
 }
 .bk-face > .bk-sel {
@@ -1612,7 +1670,7 @@ label.bk-k { cursor: pointer; }
 /* ---------- AND THE WEEK IS IN THE ANSWER COLUMN, BECAUSE A DAY HAS A MULTIPLIER NOW § */
 .bk-row.bk-wk .bk-v { grid-column: 2 / 3; width: 100%; }
 .bk-row.bk-wk .slot-hours { gap: 1px; }
-.bk-row.bk-wk .hr { min-height: 14px; }
+.bk-row.bk-wk .hr { min-height: var(--um1); }
 /* ---------- AND THE HOUR COUNT MUST NOT BE THE TALLEST THING ON THE ROW § */
 /* ---------- AND THE DATES ROW IS THE SAME SHAPE FOR THE SAME REASON § */
 .bk-row.bk-wk .bk-m,
@@ -1622,7 +1680,7 @@ label.bk-k { cursor: pointer; }
 /* A DAY NOBODY WORKS IS STILL DRAWN AND IS NOT THUMB-SIZED. Same rule the old `.slot-row` had: a
    missing Wednesday and a Wednesday nobody works are different facts, and only one of them has
    anything to press. */
-.bk-row.bk-wk.is-shut .hr { min-height: 11px; }
+.bk-row.bk-wk.is-shut .hr { min-height: var(--s3); }
 /* AND A WEEK THAT CANNOT BE ANSWERED RECEDES RATHER THAN VANISHING — a joined class's hours are
    somebody else's decision, and greying them still says which ones they were. */
 .bk-row.bk-wk.is-off .slot-hours { opacity: .45; }
@@ -1632,11 +1690,11 @@ label.bk-k { cursor: pointer; }
 
 .slot-grid { display: flex; flex-direction: column; gap: 1px; margin: var(--s0) 0 0; }
 .slot-row { display: flex; align-items: center; gap: var(--s1); }
-.slot-day { flex: 0 0 1.5rem; font-size: var(--fs-small); color: var(--ink); letter-spacing: var(--ls-2); }
+.slot-day { flex: 0 0 var(--s5); font-size: var(--fs-small); color: var(--ink); letter-spacing: var(--ls-2); }
 /* WRAPS rather than scrolls sideways. A row that scrolls can hide an hour, and an hour you cannot
    see is one you will not book. */
 /* THIN AND TALL. Fourteen hours at a 38px square is two lines on any phone, and a day that wraps stops reading as a day. § */
-.slot-hours { display: flex; gap: 2px; flex: 1; min-width: 0; }
+.slot-hours { display: flex; gap: var(--s0); flex: 1; min-width: 0; }
 /* ---------- THE HOUR, ONCE, ABOVE THE COLUMN IT NAMES § */
 .slot-hh { flex: 1 1 0; min-width: 0; text-align: center;
            font-size: var(--fs-small); letter-spacing: -.02em; color: var(--ink);
@@ -1652,7 +1710,7 @@ label.bk-k { cursor: pointer; }
   /* FOR THE BRIDGE BELOW, which is the only thing that paints outside a cell. */
   position: relative;
   /* IN `em` SO IT COMES DOWN WITH THE ROOT. § */
-  min-height: max(20px, 1.55em);
+  min-height: max(var(--u2), 1.55em);
   display: grid; place-items: center;
   user-select: none; -webkit-user-select: none;
   background: var(--sunk); border: 1px solid var(--line); border-radius: var(--r-ui);
@@ -1667,7 +1725,7 @@ label.bk-k { cursor: pointer; }
 
 /* ---------- AND THE WAITING LIST'S THREE BLOCKS GET A REAL FINGERTIP § */
 /* NAMED THROUGH THE ROW, because a day is a row of the card now and `.bk-row.bk-wk .hr` is three classes deep — a bare `.hr.blk` is two and lost, so the blocks § */
-.bk-row.bk-wk .hr.blk { min-height: 20px; }
+.bk-row.bk-wk .hr.blk { min-height: var(--u2); }
 
 /* A SAVED BOOKING'S WEEK IS THE FORM'S WEEK, same cells and sizes (owner, 8 Nov: the booking form is the booking record). */
 /* THE ROOM FORM'S LABEL IS A QUESTION ON THE RECEIPT, so it is in ink like the rest of the paper's words. */
@@ -1694,7 +1752,7 @@ label.bk-k { cursor: pointer; }
 /* ---------- AND THE BRIDGE IS PAINTED BY THE SECOND CELL, LEFTWARDS § */
 .hr.on + .hr.on::before {
   content: ''; position: absolute; top: -1px; bottom: -1px;
-  left: calc(-3px - var(--r-sm)); width: calc(3px + var(--r-sm));
+  left: calc(calc(-1 * var(--um12)) - var(--r-sm)); width: calc(var(--um12) + var(--r-sm));
   background: var(--gold);
 }
 /* NOT AVAILABLE — greyed, never removed. § */
@@ -1756,7 +1814,7 @@ label.bk-k { cursor: pointer; }
 
 /* ---------- WHEN I CAN TEACH, AS A TIDY WEEK § */
 .me-week .slot-grid { gap: var(--s0); margin: 0 0 var(--s3); }
-.me-week .slot-row { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr);
+.me-week .slot-row { display: grid; grid-template-columns: var(--s6) minmax(0, 1fr);
                      gap: var(--s1); align-items: center; }
 .me-week .slot-day { font-size: var(--fs-small); text-transform: none; letter-spacing: 0; color: var(--ink); }
 .me-week .slot-hours { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
@@ -1764,7 +1822,7 @@ label.bk-k { cursor: pointer; }
 .me-week .slot-hh { font-size: var(--fs-small); }
 .me-week .hr { aspect-ratio: 1; min-height: 0; border-radius: var(--r-ui); }
 /* THE BRIDGE REACHES ACROSS A 3px GUTTER HERE, not the 2px the booking week has. */
-.me-week .hr.on + .hr.on::before { left: -4px; width: 4px; }
+.me-week .hr.on + .hr.on::before { left: calc(-1 * var(--s1)); width: var(--s1); }
 
 /* Somebody who asked their phone to stop animating things meant it. The dial still WORKS — the
    pages still move and still fade, because that is the layout rather than the decoration — it just
@@ -1782,7 +1840,7 @@ label.bk-k { cursor: pointer; }
   border: 1px solid var(--line-soft);
   border-radius: var(--r-ui);
   padding: var(--s4);
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--black) 45%, transparent);
+  box-shadow: 0 var(--um1) var(--u6) color-mix(in srgb, var(--black) 45%, transparent);
 }
 
 /* AND IT MAY NOT GROW PAST ITS PANE. § */
@@ -1817,7 +1875,7 @@ label.bk-k { cursor: pointer; }
 /* ---------- A LIST IS NOT A SHEET § */
 .board .row { padding: var(--s1) 0; font-size: var(--fs-body); }
 .board .row.is-me {
-  box-shadow: inset 2px 0 0 var(--gold);
+  box-shadow: inset var(--s0) 0 0 var(--gold);
   padding-left: var(--s2);
 }
 /* ---------- AND HERE THE LABEL IS THE CONTENT § */
@@ -1835,7 +1893,7 @@ label.bk-k { cursor: pointer; }
   border-radius: var(--r-ui);
   padding: var(--s2) var(--s2);
   margin: var(--s2) 0 var(--s2);
-  box-shadow: inset 0 2px 10px color-mix(in srgb, var(--black) 70%, transparent);
+  box-shadow: inset 0 var(--s0) var(--um3) color-mix(in srgb, var(--black) 70%, transparent);
 
   /* One cell for the time; the colour is the screen's own ink, like every other widget (owner, 8 Nov). */
   display: grid;
@@ -1882,14 +1940,14 @@ textarea { touch-action: none; }
 .card.tap, .row.tap { position: relative; }
 .card.tap::after, .row.tap::after {
   content: '›';
-  position: absolute; right: .7rem; top: 50%;
+  position: absolute; right: var(--um3); top: 50%;
   transform: translateY(-50%);
   font-size: var(--fs-title); line-height: 1;
   color: color-mix(in srgb, var(--ink) 28%, transparent);
   pointer-events: none;
 }
 .card.tap:active::after, .row.tap:active::after, .card.tap.is-pressed::after, .row.tap.is-pressed::after {
-  color: var(--gold); transform: translateY(-50%) translateX(2px);
+  color: var(--gold); transform: translateY(-50%) translateX(var(--s0));
 }
 /* ---------- A ROW THAT ENDS IN A NUMBER HAS NO ROOM FOR ONE § */
 .row.tap.counted::after { content: none; }
@@ -1900,7 +1958,7 @@ textarea { touch-action: none; }
 span[data-do]:not(.act):not(.chip):not(.qw) {
   text-decoration: underline;
   text-decoration-style: dotted;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--um12);
   text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
 }
 span[data-do]:is(:active, .is-pressed) { text-decoration-color: var(--gold); }
@@ -1922,7 +1980,7 @@ span[data-do]:is(:active, .is-pressed) { text-decoration-color: var(--gold); }
    with the rest thrown away. */
 
 .prof-pic {
-  width: 4.2rem; height: 4.2rem; flex: none; /* A BIT BIGGER (562, owner note 126). */
+  width: var(--u11); height: var(--u11); flex: none; /* A BIT BIGGER (562, owner note 126). */
   object-fit: cover;
   border-radius: var(--r-circle);
   border: 1px solid var(--line);
@@ -1947,13 +2005,13 @@ span[data-do]:is(:active, .is-pressed) { text-decoration-color: var(--gold); }
    as a quotation and not as a field: italic, indented off a rule, no label. */
 .prof-say {
   margin: var(--s3) 0 0; padding-left: var(--s2);
-  border-left: 2px solid var(--line);
+  border-left: var(--s0) solid var(--line);
   font-style: italic; color: var(--ink); font-size: var(--fs-body); line-height: var(--lh-body);
 }
 .prof-tags { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
 /* A TUTOR'S OTHER PHOTOGRAPHS — `findCard`. § */
 /* A wide column keeps them phone-sized squares, not a wall of 9rem pictures. */
-.prof-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 6.5rem)); gap: var(--s1); margin-top: var(--s2); }
+.prof-photos { display: grid; grid-template-columns: repeat(4, minmax(0, var(--u14))); gap: var(--s1); margin-top: var(--s2); }
 .prof-shot {
   display: block; border-radius: var(--r-ui); overflow: hidden;
   aspect-ratio: 1 / 1; background: var(--sunk);
@@ -1993,8 +2051,8 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
 .prof-teach.prof-jobs { --tag: var(--tag-job); }
 /* ONE LINE A JOB (8 Nov): role, where, then from–to side by side. */
 .job-slot { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
-.job-slot > * { flex: 1 1 8rem; min-width: 0; }
-.job-slot > .job-when { display: flex; align-items: center; gap: var(--s1); flex: 1 1 10rem; }
+.job-slot > * { flex: 1 1 var(--u15); min-width: 0; }
+.job-slot > .job-when { display: flex; align-items: center; gap: var(--s1); flex: 1 1 var(--u17); }
 .job-slot > .set-drop { flex: 0 0 auto; }
 /* ONE SETTINGS-CARD SHAPE (8 Nov, `setCard_`): one box a line, the Save row at the foot, every list's Add tile alike. */
 :is(.kc-embed, .kc-set) .tile-row.set-adds { margin: var(--s1) 0 var(--s2); }
@@ -2051,7 +2109,7 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
 .ce-pic { display: flex; gap: var(--s3); align-items: center; }
 
 /* ---------- THE CARD'S EDIT ON ONE PHONE SCREEN: ONE LINE A THING, LABEL LEFT, VALUE RIGHT (docs/history/425) § */
-:is(.kc-embed, .kc-set) { --ce-row: 32px; --ce-k: 6.6rem; }
+:is(.kc-embed, .kc-set) { --ce-row: var(--u6); --ce-k: var(--u14); }
 .kc-set > .kc-fields, :is(.kc-embed, .kc-set) [data-draw] { line-height: 1.25; }
 :is(.kc-embed, .kc-set) .ce-sec + .ce-sec { margin-top: 0; padding-top: 0; border-top: 0; }
 :is(.kc-embed, .kc-set) .ce-sec > .prof-cap:first-child { margin: var(--s2) 0 var(--s1); }
@@ -2063,9 +2121,9 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
   flex: 1 1 40%; margin: 0; text-align: left; font-size: var(--fs-small); letter-spacing: var(--ls-2);
   line-height: 1.1; color: var(--ink); overflow: hidden; }
 :is(.kc-embed, .kc-set) label.field > input, :is(.kc-embed, .kc-set) label.field > select, :is(.kc-embed, .kc-set) .many-sum {
-  flex: 1 1 55%; min-width: 0; min-height: 0; height: 28px; padding: 0 var(--s2); }
-:is(.kc-embed, .kc-set) label.field > select, :is(.kc-embed, .kc-set) .many-sum { padding-right: calc(var(--sel-at) + var(--sel-tri) + .3rem); }
-:is(.kc-embed, .kc-set) .many-sum { line-height: 26px; }
+  flex: 1 1 55%; min-width: 0; min-height: 0; height: var(--s6); padding: 0 var(--s2); }
+:is(.kc-embed, .kc-set) label.field > select, :is(.kc-embed, .kc-set) .many-sum { padding-right: calc(var(--sel-at) + var(--sel-tri) + var(--um9)); }
+:is(.kc-embed, .kc-set) .many-sum { line-height: var(--u4); }
 /* THE VENUES' OWN SUMMARY IS THE FOLD'S LINE — the ticks are drawn open inside it (`ceWhere_`). */
 :is(.kc-embed, .kc-set) .ce-fold .field.many { display: block; border: 0; min-height: 0; }
 :is(.kc-embed, .kc-set) .ce-fold .many-cap, :is(.kc-embed, .kc-set) .ce-fold .many-sum { display: none; }
@@ -2083,8 +2141,8 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
 :is(.kc-embed, .kc-set) .ce-fold > summary::-webkit-details-marker { display: none; }
 :is(.kc-embed, .kc-set) .ce-v { flex: 1 1 auto; min-width: 0; display: block; text-align: right;
   font-size: var(--fs-body); line-height: var(--lh-mid); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:is(.kc-embed, .kc-set) .ce-line::after { content: ''; flex: none; width: 6px; height: 6px; margin-left: var(--s0);
-  border-right: 1.5px solid var(--dim); border-bottom: 1.5px solid var(--dim); transform: rotate(45deg) translateY(-2px); }
+:is(.kc-embed, .kc-set) .ce-line::after { content: ''; flex: none; width: var(--um7); height: var(--um7); margin-left: var(--s0);
+  border-right: var(--um17) solid var(--dim); border-bottom: var(--um17) solid var(--dim); transform: rotate(45deg) translateY(calc(-1 * var(--s0))); }
 :is(.kc-embed, .kc-set) .ce-fold > .ce-line::after { content: none; }   /* always open (487): no chevron to promise a fold */
 :is(.kc-embed, .kc-set) .ce-fold[open] > .ce-line { border-bottom-color: transparent; }
 :is(.kc-embed, .kc-set) .ce-body, :is(.kc-embed, .kc-set) details.pfp > :not(summary) { padding: var(--s1) 0 var(--s2); }
@@ -2098,7 +2156,7 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
 :is(.kc-embed, .kc-set) .ce-v .handle-now { display: inline-flex; }
 :is(.kc-embed, .kc-set) details.pfp > .ce-line { justify-content: space-between; }
 :is(.kc-embed, .kc-set) details.pfp > .ce-line .ce-k { flex: 1 1 auto; }
-:is(.kc-embed, .kc-set) details.pfp .pfp-face { width: 28px; height: 28px; border-radius: var(--r-ui); }
+:is(.kc-embed, .kc-set) details.pfp .pfp-face { width: var(--s6); height: var(--s6); border-radius: var(--r-ui); }
 :is(.kc-embed, .kc-set) details.pfp[open] .pfp-face { width: var(--tap); height: var(--tap); }
 :is(.kc-embed, .kc-set) details.pfp .pfp-none { font-size: var(--fs-body); }
 
@@ -2107,8 +2165,8 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
 :is(.kc-embed, .kc-set) .ph-shelf { margin-top: var(--s1); }
 /* THE WEEK, SMALLER: 20px rows instead of square cells, so seven days are a fifth of the screen (`.hr` in `ACCEPTED_TAP`). */
 :is(.kc-embed, .kc-set) .me-week { margin-top: var(--s1); }
-:is(.kc-embed, .kc-set) .me-week .slot-grid { gap: 2px; margin: 0; }
-:is(.kc-embed, .kc-set) .me-week .hr { aspect-ratio: auto; min-height: 0; height: 20px; }
+:is(.kc-embed, .kc-set) .me-week .slot-grid { gap: var(--s0); margin: 0; }
+:is(.kc-embed, .kc-set) .me-week .hr { aspect-ratio: auto; min-height: 0; height: var(--u2); }
 :is(.kc-embed, .kc-set) .ce-tiles { margin-top: var(--s2); }
 
 /* ITS FORM, AND THE PEOPLE COLUMN'S EDIT — `personFormHtml_` in me.js. */
@@ -2117,11 +2175,11 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
 .person-form .pf-said { margin: var(--s0) 0 var(--s2); }
 .pf-go { display: flex; gap: var(--s2); flex-wrap: wrap; }
 /* WHAT AN EXTRA SEAT ADDS, UNDER ITS TWO PARTS — `cardRateHtml_` in me.js (docs/history/345). § */
-.ce-seat { margin: -.35rem 0 0; font: 400 var(--fs-small)/1.35 var(--mono); color: var(--ink); }
+.ce-seat { margin: calc(-1 * var(--um8)) 0 0; font: 400 var(--fs-small)/1.35 var(--mono); color: var(--ink); }
 .ce-seat .prof-seat { font-family: var(--mono); font-size: inherit; line-height: inherit; }
 /* THE @FAMILY SHARE BAR (8 Nov): the tutor's money green, @family's gold — colour by meaning. */
 .share-bar { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--s1); margin: var(--s2) 0; font: 400 var(--fs-small)/1.2 var(--mono); }
-.share-bar .shb-blk { flex-basis: 0; min-width: 3.4rem; display: flex; flex-direction: column; justify-content: center; padding: var(--s1) var(--s2); border-radius: var(--r-ui); color: var(--bg); }
+.share-bar .shb-blk { flex-basis: 0; min-width: var(--u9); display: flex; flex-direction: column; justify-content: center; padding: var(--s1) var(--s2); border-radius: var(--r-ui); color: var(--bg); }
 .share-bar .shb-blk b { font-weight: 600; font-size: var(--fs-small); }
 .share-bar .shb-say { font-size: var(--fs-small); }
 .share-bar .shb-first { background: var(--green); }
@@ -2152,7 +2210,7 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
    would win a tie on order alone. */
 .tile-row.ce-tiles {
   position: sticky; bottom: calc(-1 * var(--s4)); z-index: var(--z-2);
-  margin-top: 0; padding: var(--s2) 0 calc(.45rem + var(--s4));
+  margin-top: 0; padding: var(--s2) 0 calc(var(--um6) + var(--s4));
   background: var(--raised);
   box-shadow: 0 -1px 0 var(--line-soft);
 }
@@ -2215,7 +2273,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
             background: color-mix(in srgb, var(--hue-5) 18%, transparent); }
 .wc-row.is-all i { background: color-mix(in srgb, var(--hue-10) 30%, transparent); }
 .wc-n { position: relative; font-variant-numeric: tabular-nums; font-weight: 700;
-        color: var(--hue-5); min-width: 2.1rem; }
+        color: var(--hue-5); min-width: var(--s6); }
 .wc-row.is-all .wc-n { color: var(--hue-10); }
 .wc-slot { position: relative; }
 
@@ -2264,8 +2322,8 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 }
 /* The bite marks. `--bg` so they read as holes rather than as dots. */
 .cpn::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px;
-  background: radial-gradient(circle at 0 50%, var(--bg) 3.5px, transparent 3.6px) 0 0 / 7px 12px repeat-y;
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--um6);
+  background: radial-gradient(circle at 0 50%, var(--bg) var(--um11), transparent var(--um11)) 0 0 / var(--um6) var(--s3) repeat-y;
 }
 
 /* THE SCARCITY, and it is the only thing on the card allowed to be loud besides the price. */
@@ -2557,7 +2615,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* THE BOX A PAPER LEAVES FOR AN ANSWER. § */
 .qsheet span.box {
   display: inline-block; min-width: 2.4em; height: 1.25em; vertical-align: middle;
-  border: 1.5px solid currentColor; border-radius: var(--r-ui); opacity: .8;
+  border: var(--um17) solid currentColor; border-radius: var(--r-ui); opacity: .8;
 }
 /* THE FIGURES COME THROUGH AS SVG using `currentColor`, so a diagram drawn for white paper reads on this black screen without a second copy of it. § */
 .qsheet figure, .gd figure { margin: var(--s4) 0; text-align: center; }
@@ -2612,7 +2670,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
           white-space: nowrap; pointer-events: none; }
 
 /* THE FIND CARD — FIVE PARTS, ONE SCALE, EVERY KIND THAT IS NOT A QUESTION § */
-.fc { --fc-in: .25rem; --fc-line: .45rem; --fc-group: .8rem; }
+.fc { --fc-in: var(--um10); --fc-line: var(--um6); --fc-group: var(--um2); }
 
 /* ---------- A PRACTICAL § */
 /* ---------- IT WRAPS NOW, BECAUSE THERE ARE TWO FLAGS § */
@@ -2710,7 +2768,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 }
 .gd-box .kp-field:focus-within { box-shadow: var(--ring-gold); }
 .gd-box .kp-field.kp-words > .kp-show {
-  min-height: max(44px, 4.2rem); max-height: 12rem; padding: var(--s2) var(--s2);
+  min-height: max(var(--tap), var(--u11)); max-height: var(--u18); padding: var(--s2) var(--s2);
   color: var(--paper-ink); font: var(--fs-body)/1.3 var(--font);
 }
 .gd-box .kp-show:empty::before { color: var(--paper-dim); }
@@ -2812,11 +2870,11 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .pp-u { fill: var(--pp-u); } .pp-c { fill: var(--pp-c); } .pp-g { fill: var(--pp-g); } .pp-o { fill: var(--pp-o); }
 .pp-e { fill: var(--pp-e); } .pp-t { fill: var(--pp-t); } .pp-y { fill: var(--pp-y); } .pp-p { fill: var(--pp-p); }
 .pp-s { fill: var(--pp-s); } .pp-f { fill: var(--pp-f); } .pp-a { fill: var(--pp-a); }
-.person-pic { margin: var(--s2) auto 0; width: min(100%, 16rem); background: var(--raised); border-radius: var(--r-ui); padding: var(--s2); }
+.person-pic { margin: var(--s2) auto 0; width: min(100%, var(--u21)); background: var(--raised); border-radius: var(--r-ui); padding: var(--s2); }
 /* BATCH E: a car, car part or PC part is its tags, its 8-bit drawing and (a part) one line of what it does. */
-.mech-pic { margin: var(--s2) auto 0; width: min(100%, 12rem); background: var(--raised); border-radius: var(--r-ui); padding: var(--s2); }
+.mech-pic { margin: var(--s2) auto 0; width: min(100%, var(--u18)); background: var(--raised); border-radius: var(--r-ui); padding: var(--s2); }
 .mech-does { margin: var(--s2) 0 0; }
-.boxer-pic.is-small { flex: 0 0 auto; width: 5.6rem; margin: 0; }
+.boxer-pic.is-small { flex: 0 0 auto; width: var(--u13); margin: 0; }
 
 /* THE CREDITS FOR BOTH FACES, centred under them at the card's foot, at the profile's caption size. § */
 .fight-credit { margin: var(--s1) 0 0;
@@ -2943,7 +3001,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* NOT CENTRED AND NOT RULED OFF ANY MORE. § */
 .rc-tiles { justify-content: flex-start; }
 /* A TILE'S WORD ON A LONG PRESS (owner, 8 Nov, 4c): icon-only everywhere; holding one shows its word in this label (tiles.js). */
-.tile-word { position: fixed; z-index: var(--z-top); transform: translate(-50%, calc(-100% - .4rem)); pointer-events: none;
+.tile-word { position: fixed; z-index: var(--z-top); transform: translate(-50%, calc(-100% - var(--um7))); pointer-events: none;
   padding: var(--s1) var(--s2); border: 1px solid var(--line); border-radius: var(--r-ui); background: var(--raised);
   font: 600 var(--fs-small)/1.2 var(--mono); color: var(--ink); white-space: nowrap; }
 /* ---------- 40px, IN px, ON THE TWO CONTROLS THE WHOLE CARD EXISTS TO REACH § */
@@ -2953,7 +3011,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 
 /* A LINE LENGTH THAT CAN BE READ. Sheet width on a phone is fine; on a desktop an unbounded
    paragraph runs the full window and the eye loses the line it was on coming back. */
-.doc { max-width: 38rem; }
+.doc { max-width: var(--u27); }
 
 /* SPACE BETWEEN CLAUSES, NOT BETWEEN LINES. Each section is a numbered thing in the sheet and has to
    look like one — the gap is what says "this is where the rate clause ends". */
@@ -3056,7 +3114,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .answers.is-grid > .row.tap.counted:not(.is-skip) .k { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .answers.is-grid > .row.tap.counted.is-skip { grid-column: 1 / -1; justify-self: start; }
 /* SIGNED OUT, THE NAME IS A BLANK TAG (owner, 13 Nov): a tag's height and type, drawn as an underline to type on. */
-.answers > .row.counted.sign-type { display: inline-flex; align-items: center; flex: 1 1 100%; max-width: 20rem; min-height: var(--tp-h); padding: 0 var(--s1); margin: 0; border: 0; border-bottom: 2px solid var(--chip-line); border-radius: 0; }
+.answers > .row.counted.sign-type { display: inline-flex; align-items: center; flex: 1 1 100%; max-width: var(--u22); min-height: var(--tp-h); padding: 0 var(--s1); margin: 0; border: 0; border-bottom: var(--s0) solid var(--chip-line); border-radius: 0; }
 .sign-type .sign-box { width: 100%; min-height: var(--tap); border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--tp-fs); text-align: center; outline: none; padding: 0; }
 .sign-type:focus-within, .sign-type:has(.sign-box[aria-invalid]) { border-bottom-color: var(--gold); }
 .answers.sign-more { margin-top: var(--s2); }
@@ -3069,7 +3127,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
   /* ---------- AND ON A LAPTOP IT WAS A SMALL BOX PINNED TO THE TOP OF THE SCREEN § */
   /* `svh` RATHER THAN `vh` so the mobile browser's collapsing address bar does not change the
      card's height mid-flick and land the pager between two reels. */
-  height: min(78svh, 40rem);
+  height: min(78svh, var(--u27));
   position: relative;
 }
 
@@ -3093,7 +3151,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
   content: '▶';
   position: absolute; z-index: var(--z-3); top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  width: 4rem; height: 4rem;
+  width: var(--u10); height: var(--u10);
   display: flex; align-items: center; justify-content: center;
   border-radius: var(--r-circle);
   background: var(--over-wash);
@@ -3251,7 +3309,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
    than cutting a sentence off when one is longer. Set in from the edge to sit under the field's words. */
 .qp-compose > .qp-verdict { display: block; min-height: 1.3em; margin: var(--s1) var(--s3) 0; }
 /* The saved line under the verdict, indented with it to the field's own text (`.qp-saved` below). */
-.qp-compose > .qp-saved { margin: 2px var(--s3) 0; }
+.qp-compose > .qp-saved { margin: var(--s0) var(--s3) 0; }
 
 /* ---------- THE ONE ANSWER SHEET (owner, 24 Nov): every part the same lined paper, its height its lines (`--sheet-lines`, find-cells.js `sheet_`).
    What the part prints on it (a picture, a table) at the top; the typed words sit on its rules, over the pad's ink, and take no touch -- a touch only draws. */
@@ -3337,7 +3395,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* ---------- A WORDED ANSWER IS DRAWN AS TEXT § */
 .kp-field.kp-words > .kp-show {
   display: block; white-space: pre-wrap; overflow-wrap: anywhere;
-  min-height: var(--tap); max-height: 9.5rem; overflow-y: auto; padding: var(--s3) 0;
+  min-height: var(--tap); max-height: var(--u17); overflow-y: auto; padding: var(--s3) 0;
   font: var(--fs-body)/1.3 var(--font);
 }
 .kp-field.kp-words .kp-caret { vertical-align: text-bottom; height: 1.25em; }
@@ -3349,46 +3407,46 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .kp-sel-band { position: absolute; background: var(--paper-rule); mix-blend-mode: multiply;
                border-radius: var(--r-ui); pointer-events: none; }
 /* A SLOT IS A DASHED BOX, the shape Hegarty draws for "something goes here". § */
-.kp-hole { display: inline-block; width: .75em; height: 1em; min-width: 10px; min-height: 14px;
+.kp-hole { display: inline-block; width: .75em; height: 1em; min-width: var(--um3); min-height: var(--um1);
            vertical-align: middle; border: 1px dashed var(--paper-dim); border-radius: var(--r-ui); }
 /* A POWER IS DRAWN RAISED (owner, 16 Nov): `.kp-show` is a flex row, so a <sup> straight in it was a flex item, centred on the line
    a gap away from its base -- it read as x 2, not x². It sits at the top, against its base, smaller, with a hole big enough to see. */
 .kp-show sup { font-size: .72em; line-height: 1; }
 .kp-show > sup { align-self: flex-start; margin-left: calc(-1 * var(--s0)); }
-.kp-show sup .kp-hole { width: .8em; height: 1em; min-height: 14px; min-width: 12px; vertical-align: baseline; }
+.kp-show sup .kp-hole { width: .8em; height: 1em; min-height: var(--um1); min-width: var(--s3); vertical-align: baseline; }
 .kp-show sup .kp-caret { height: 1.1em; vertical-align: text-bottom; }
 /* AND THE BOX THE CARET IS UP IN IS SHADED, so the child can see the next key goes up there until → or an operator brings it down */
-.kp-show sup:has(> .kp-caret) { background: var(--paper-rule); border-radius: var(--r-ui); padding: 0 2px; }
+.kp-show sup:has(> .kp-caret) { background: var(--paper-rule); border-radius: var(--r-ui); padding: 0 var(--s0); }
 /* THE CARET IN THE PAPER'S INK. It was gold on black; gold on the cream is 1.56:1 and it vanished. */
-.kp-caret { display: inline-block; width: 2px; height: 1.15em; margin: 0 -1px; vertical-align: middle;
+.kp-caret { display: inline-block; width: var(--s0); height: 1.15em; margin: 0 -1px; vertical-align: middle;
             background: var(--paper-ink); animation: kp-blink 1.1s steps(1) infinite; }
 @keyframes kp-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .kp-caret { animation: none; } }
 /* A COLUMN VECTOR (385): top over bottom between one pair of round brackets, wherever an answer is drawn */
 .vec { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15;
-       padding: 0 var(--s1); margin: 0 var(--s0); border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor;
+       padding: 0 var(--s1); margin: 0 var(--s0); border-left: var(--um17) solid currentColor; border-right: var(--um17) solid currentColor;
        border-radius: .55em / 1.3em; }
 .vec-a, .vec-b { display: block; min-width: .6em; text-align: center; }
-.kp-key .kp-vc { display: inline-flex; flex-direction: column; gap: var(--s0); padding: 2px var(--s1); border-left: 2px solid currentColor;
-                 border-right: 2px solid currentColor; border-radius: 6px / 12px; }
-.kp-key .kp-vc i { display: block; width: 9px; height: 9px; border: 1.5px solid currentColor; border-radius: var(--r-ui); }
+.kp-key .kp-vc { display: inline-flex; flex-direction: column; gap: var(--s0); padding: var(--s0) var(--s1); border-left: var(--s0) solid currentColor;
+                 border-right: var(--s0) solid currentColor; border-radius: var(--um7) / var(--s3); }
+.kp-key .kp-vc i { display: block; width: var(--um4); height: var(--um4); border: var(--um17) solid currentColor; border-radius: var(--r-ui); }
 /* THE MEASURING TOOLS ON A FIGURE (385): a see-through protractor or ruler over the picture, in its own units */
 .meas-body { fill: color-mix(in srgb, var(--gold) 12%, transparent); stroke: var(--gold); stroke-width: 1; }
 .meas-tick { stroke: var(--gold); stroke-width: 1; fill: none; }
 .meas-num { fill: var(--gold); text-anchor: middle; dominant-baseline: middle; font-family: var(--font); }
 .meas-num.meas-in { fill: color-mix(in srgb, var(--gold) 70%, transparent); }
 /* EDITING LIKE iOS (385): the loupe over a held finger, and a selection's two ends as handles to drag */
-.kp-loupe { position: fixed; z-index: var(--z-top); width: 132px; height: 56px; border-radius: var(--r-ui); overflow: hidden;
-            background: var(--paper); box-shadow: 0 0 0 1px var(--paper-rule), 0 6px 18px color-mix(in srgb, var(--black) 45%, transparent); pointer-events: none; }
+.kp-loupe { position: fixed; z-index: var(--z-top); width: var(--u16); height: var(--u10); border-radius: var(--r-ui); overflow: hidden;
+            background: var(--paper); box-shadow: 0 0 0 1px var(--paper-rule), 0 var(--um7) var(--u1) color-mix(in srgb, var(--black) 45%, transparent); pointer-events: none; }
 .kp-loupe[hidden] { display: none; }
 .kp-loupe-in { position: absolute; inset: 0; }
-.kp-handle { position: absolute; width: 2px; margin-left: -1px; background: var(--paper-ink); z-index: var(--z-2); touch-action: none; }
-.kp-handle::before { content: ""; position: absolute; left: -21px; width: var(--tap); height: var(--tap); }
-.kp-handle-a::before { top: -36px; }
-.kp-handle-b::before { bottom: -36px; }
-.kp-handle::after { content: ""; position: absolute; left: -5px; width: 12px; height: 12px; border-radius: var(--r-circle); background: var(--paper-ink); }
-.kp-handle-a::after { top: -11px; }
-.kp-handle-b::after { bottom: -11px; }
+.kp-handle { position: absolute; width: var(--s0); margin-left: -1px; background: var(--paper-ink); z-index: var(--z-2); touch-action: none; }
+.kp-handle::before { content: ""; position: absolute; left: calc(-1 * var(--u2)); width: var(--tap); height: var(--tap); }
+.kp-handle-a::before { top: calc(-1 * var(--u6)); }
+.kp-handle-b::before { bottom: calc(-1 * var(--u6)); }
+.kp-handle::after { content: ""; position: absolute; left: calc(-1 * var(--um8)); width: var(--s3); height: var(--s3); border-radius: var(--r-circle); background: var(--paper-ink); }
+.kp-handle-a::after { top: calc(-1 * var(--s3)); }
+.kp-handle-b::after { bottom: calc(-1 * var(--s3)); }
 
 /* ---------- THE PAD § */
 /* ---------- LIGHT KEYS ON THE BLACK PAD, FOR SUNLIGHT § */
@@ -3400,9 +3458,9 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
   position: fixed; left: 50%; bottom: var(--kp-vv, 0px); transform: translateX(-50%);
   width: 100%; max-width: var(--app); box-sizing: border-box; z-index: var(--z-pad); /* over the header and bar it can reach on a short screen, under the loupe */
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s1);
-  padding: var(--s2) var(--s4) calc(8px + var(--safe-bottom));
+  padding: var(--s2) var(--s4) calc(var(--s2) + var(--safe-bottom));
   background: var(--bg); border-top: 1px solid var(--line);
-  box-shadow: 0 -.4rem 1.2rem color-mix(in srgb, var(--black) 50%, transparent);
+  box-shadow: 0 calc(-1 * var(--um7)) var(--u1) color-mix(in srgb, var(--black) 50%, transparent);
   touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 #kp[hidden] { display: none; }
@@ -3419,7 +3477,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
    pixel of it for the box above the pad; a tablet held by a child has room for a key a thumb cannot
    miss. */
 .kp-key {
-  width: auto; height: auto; min-height: clamp(44px, min(max(48px, 8vw), 8dvh), 56px); min-width: 0; padding: 0;
+  width: auto; height: auto; min-height: clamp(var(--tap), min(max(var(--u9), 8vw), 8dvh), var(--u10)); min-width: 0; padding: 0;
   background: var(--kp-face); color: var(--kp-ink);
   border: 0; border-radius: var(--r-ui);
   font: 600 var(--fs-title)/1 var(--font); cursor: pointer;
@@ -3431,25 +3489,25 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .kp-key.kp-mode { background: var(--kp-mode-face); color: var(--kp-mode-ink); font-size: var(--fs-body); }
 .kp-key.kp-del { background: var(--kp-del-face); color: var(--kp-del-ink); }
 .kp-key.kp-done { background: var(--kp-mode-face); color: var(--kp-mode-ink); font: 700 var(--fs-body)/1 var(--font); }
-.kp-del-i { display: inline-block; width: 26px; height: 26px; vertical-align: middle; }
+.kp-del-i { display: inline-block; width: var(--u4); height: var(--u4); vertical-align: middle; }
 /* THE FRACTION KEY IS A FRACTION: two boxes and a line, drawn, not a glyph that varies by font. */
-.kp-fr { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; vertical-align: middle; }
-.kp-fr i { display: block; width: 9px; height: 8px; border: 1px solid currentColor; border-radius: var(--r-ui); }
-.kp-fr b { display: block; width: 15px; height: 1px; background: currentColor; }
+.kp-fr { display: inline-flex; flex-direction: column; align-items: center; gap: var(--s0); vertical-align: middle; }
+.kp-fr i { display: block; width: var(--um4); height: var(--s2); border: 1px solid currentColor; border-radius: var(--r-ui); }
+.kp-fr b { display: block; width: var(--s4); height: 1px; background: currentColor; }
 /* THE POWER KEY IS A POWER: x and a raised box for what goes up, drawn as the fraction's boxes are (the owner could not find "to the power of") */
 .kp-pw { display: inline-flex; align-items: flex-start; font: 600 var(--fs-title)/1 var(--font); }
-.kp-pw i { display: block; width: 8px; height: 9px; margin: -2px 0 0 1px; border: 1.5px solid currentColor; border-radius: var(--r-ui); }
+.kp-pw i { display: block; width: var(--s2); height: var(--um4); margin: calc(-1 * var(--s0)) 0 0 1px; border: var(--um17) solid currentColor; border-radius: var(--r-ui); }
 
 /* ---------- THE ONE KEYBOARD (owner 23 Nov): seven rows of ten in sixty columns, the same on every box; an iPad's keys today's size,
    a phone's as wide as the screen allows (2px each side of the pad) and never under 44px tall */
-#kp { grid-template-columns: repeat(60, minmax(0, 1fr)); column-gap: 0; max-width: 640px; }
-#kp .kp-key { border-inline: 2px solid transparent; background-clip: padding-box; }
+#kp { grid-template-columns: repeat(60, minmax(0, 1fr)); column-gap: 0; max-width: var(--u28); }
+#kp .kp-key { border-inline: var(--s0) solid transparent; background-clip: padding-box; }
 @media (max-width: 480px) { #kp { padding-inline: 1px; } }
 /* A PHONE ON ITS SIDE (owner 23 Nov, "offset up"): seven rows of 44px and the pad's margins were taller than an iPhone's landscape screen, so
    the top row was drawn above it. There the gaps close up and a row is a seventh of the screen left, 38px at the least (`KP_MIN`). */
 @media (orientation: landscape) and (max-height: 500px) {
-  #kp { row-gap: 2px; padding-top: 2px; padding-bottom: calc(2px + var(--safe-bottom)); }
-  #kp .kp-key { min-height: clamp(38px, calc((100dvh - 16px - var(--safe-bottom)) / 7 - 2px), 44px); }
+  #kp { row-gap: var(--s0); padding-top: var(--s0); padding-bottom: calc(var(--s0) + var(--safe-bottom)); }
+  #kp .kp-key { min-height: clamp(var(--u7), calc((100dvh - var(--s4) - var(--safe-bottom)) / 7 - var(--s0)), var(--tap)); }
 }
 /* A KEY THIS BOX CANNOT USE, greyed where it stands (`kpCan_`), never hidden */
 #kp .kp-key.kp-off { opacity: .3; filter: grayscale(1); cursor: default; }
@@ -3462,14 +3520,14 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 #kp.is-shift .kp-ch { text-transform: uppercase; }
 /* ⇧ LIT WHILE IT IS ON, AND A BAR UNDER IT WHILE IT IS LOCKED -- the phone's own two signs for it. */
 /* AN ESSAY'S RETURN (`KP_RETURN`, keypad.js): § */
-.kp-key.kp-ret { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.kp-key.kp-ret { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s0); }
 .kp-ret-i { font: 600 var(--fs-title)/1 var(--font); }
 .kp-ret-k { font: 600 var(--fs-small)/1 var(--font); letter-spacing: var(--ls-1); }
 /* AT A SIXTH OF THE ROW (562) the return key is its mark alone; the word comes back where there is room. */
 #kp { container-type: inline-size; }
 @container (max-width: 40rem) { .kp-ret-k { display: none; } }
 /* THE MIC (562, `kpMic_`): its drawn mark, lit as ⇧ is while it listens. */
-.kp-key.kp-mic .tile-i { width: 20px; height: 20px; }
+.kp-key.kp-mic .tile-i { width: var(--u2); height: var(--u2); }
 .kp-key.kp-mic.is-on { background: var(--kp-face); color: var(--kp-ink); }
 /* AND AN ESSAY'S ✓ SAYS "done" (`KP_DONE_ESSAY`, keypad.js): on an essay it only puts the pad away, and
    the paper aeroplane it wears elsewhere is Send's mark. */
@@ -3477,10 +3535,10 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* ---------- THE LETTER UNDER THE FINGER, SHOWN ABOVE IT § */
 .kp-key.kp-ch.is-pressed, .kp-key.kp-ch:active { filter: none; transform: none; }
 .kp-key.kp-ch.is-pressed::after {
-  content: attr(data-v); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  content: attr(data-v); position: absolute; left: 50%; bottom: calc(100% + var(--um7)); transform: translateX(-50%);
   min-width: var(--tap); padding: var(--s2) 0; box-sizing: border-box; border-radius: var(--r-ui);
   background: var(--kp-face); color: var(--kp-ink); font: 600 var(--fs-title)/1 var(--font); text-align: center;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--black) 50%, transparent); pointer-events: none;
+  box-shadow: 0 var(--s0) var(--s2) color-mix(in srgb, var(--black) 50%, transparent); pointer-events: none;
 }
 
 /* WHAT THE BOX NOW SAYS, FOR A SCREEN READER ONLY (`kpSay_`): in the page, out of sight. */
@@ -3495,9 +3553,9 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .qp-fb:empty { display: none; }
 /* OLD SAVED WORKING (501), as thumbnails, each with its remove (work-file.js; no photo is taken at a question any more: owner, 22 Nov) */
 .qp-work-pics { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.qp-work-pic { position: relative; display: block; width: 5.5rem; height: 7rem; border: 1px solid var(--line); border-radius: var(--r-ui); overflow: hidden; }
+.qp-work-pic { position: relative; display: block; width: var(--u13); height: var(--u14); border: 1px solid var(--line); border-radius: var(--r-ui); overflow: hidden; }
 .qp-work-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.qp-work-x { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; border-radius: var(--r-circle); border: 1px solid var(--line);
+.qp-work-x { position: absolute; top: var(--s0); right: var(--s0); width: var(--u6); height: var(--u6); border-radius: var(--r-circle); border: 1px solid var(--line);
   background: var(--bg); color: var(--ink); font: 400 var(--fs-title)/1 var(--font); padding: 0; cursor: pointer; }
 .work-seen { margin: var(--s2) var(--s3); font: 400 var(--fs-small)/1.45 var(--font); color: var(--ink); }
 .work-seen-row + .work-seen-row { margin-top: var(--s2); }
@@ -3505,12 +3563,12 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* WORK ON FILE: the scanned pages on a student's account, newest first, centred like every card. */
 .wf-seen { margin: var(--s2) var(--s3); text-align: center; font: 400 var(--fs-small)/1.45 var(--font); color: var(--ink); }
 .workfile-card .qp-work-pics, .wf-seen .qp-work-pics, .wf-seen .tile-row { justify-content: center; }
-.wf-line { display: block; margin: var(--s2) auto 0; max-width: 20rem; }
+.wf-line { display: block; margin: var(--s2) auto 0; max-width: var(--u22); }
 .wf-line input { display: block; width: 100%; margin-top: var(--s1); }
 .wf-say:empty { display: none; }
 .wf-rows { list-style: none; margin: var(--s2) 0 0; padding: 0; }
 .row.wf-item { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--s2); text-align: left; }
-.wf-thumb { flex: none; width: 3rem; height: 4rem; object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-ui); }
+.wf-thumb { flex: none; width: var(--tap); height: var(--u10); object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-ui); }
 .wf-what { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: center; }
 .wf-name { overflow-wrap: anywhere; }
 .wf-page { display: block; max-width: 100%; margin: 0 auto var(--s2); border: 1px solid var(--line); }
@@ -3523,12 +3581,12 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* THE ONE TOOL ROW (round 3, qtools.js): every tool on every part, in one order, all drawn from the start on a phone too (1020). */
 .qt-row { margin-top: var(--s2); }
 /* THE CALCULATOR (calc.js, owner 11 Nov; calm and simple since 20 Nov): the sum and its answer, three rows of functions (SHIFT for their second meanings), the number pad */
-.mc-display { position: relative; min-height: 6.4rem;
+.mc-display { position: relative; min-height: var(--u14);
               display: flex; flex-direction: column; justify-content: space-between; cursor: default;
               user-select: none; font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; }
-.mc-display:focus-visible { outline: 2px solid var(--calc-shift); outline-offset: 2px; }
+.mc-display:focus-visible { outline: var(--s0) solid var(--calc-shift); outline-offset: var(--s0); }
 .mc-in { font-size: var(--fs-title); text-align: left; overflow-x: auto; white-space: nowrap; line-height: 2.1; }
-.mc-out { font-size: var(--fs-title); text-align: right; min-height: 1.9rem; white-space: nowrap; overflow-x: auto; }
+.mc-out { font-size: var(--fs-title); text-align: right; min-height: var(--s6); white-space: nowrap; overflow-x: auto; }
 .mc-word { font-style: normal; }
 .mc-sup, .mc-idx { font-size: var(--fs-small); vertical-align: .75em; line-height: 0; }
 .mc-idx { margin-right: -.3em; }
@@ -3542,37 +3600,37 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .mc-box { display: inline-block; min-width: .65em; height: .95em; border: 1px dashed currentColor;
           vertical-align: middle; line-height: .95em; }
 .mc-box .mc-caret { height: .9em; }
-.calc { --calc-key: var(--raised); --calc-key-fn: var(--sunk); --calc-gap: 6px; --calc-key-h: 44px;
-        width: min(21rem, calc(100vw - 24px)); box-sizing: border-box; padding: 0 var(--s2) var(--s2); margin-inline: auto;
+.calc { --calc-key: var(--raised); --calc-key-fn: var(--sunk); --calc-gap: var(--um7); --calc-key-h: var(--tap);
+        width: min(var(--u23), calc(100vw - var(--s5))); box-sizing: border-box; padding: 0 var(--s2) var(--s2); margin-inline: auto;
         background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-surface);
-        box-shadow: 0 16px 40px color-mix(in srgb, var(--black) 70%, transparent);
+        box-shadow: 0 var(--s4) var(--u7) color-mix(in srgb, var(--black) 70%, transparent);
         font: 500 var(--fs-body)/1 var(--font); display: flex; flex-direction: column; gap: var(--calc-gap); }
 /* THE TOP EDGE IS THE HANDLE: a grip to carry it by, DEG/RAD, and the ✕ (find-measure.js puts it there) */
-.calc-head { display: flex; align-items: center; justify-content: space-between; height: 36px; padding-right: 40px; }
-.calc-grip { width: 36px; height: 4px; border-radius: var(--r-sm); background: var(--line); margin-left: calc(50% - 18px); position: absolute; left: 0; top: 10px; }
-.mc-drg { min-height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-round); background: none; color: var(--dim);
+.calc-head { display: flex; align-items: center; justify-content: space-between; height: var(--u6); padding-right: var(--u7); }
+.calc-grip { width: var(--u6); height: var(--s1); border-radius: var(--r-sm); background: var(--line); margin-left: calc(50% - var(--u1)); position: absolute; left: 0; top: var(--um3); }
+.mc-drg { min-height: var(--s6); padding: 0 var(--um3); border: 1px solid var(--line); border-radius: var(--r-round); background: none; color: var(--dim);
           font: 600 var(--fs-small)/1 var(--font); letter-spacing: var(--ls-3); cursor: pointer; }
-.calc .mc-display { background: var(--raised); border: 1px solid var(--line-soft); border-radius: var(--r-key); padding: 6px 12px 8px; height: 5.6rem; box-sizing: border-box; font-family: var(--font);
+.calc .mc-display { background: var(--raised); border: 1px solid var(--line-soft); border-radius: var(--r-key); padding: var(--um7) var(--s3) var(--s2); height: var(--u13); box-sizing: border-box; font-family: var(--font);
                     min-height: 0; overflow: hidden; color: var(--ink); }
-.calc .mc-stat { flex: none; display: flex; gap: var(--s2); height: .8rem; font: 700 10px/1 var(--font); letter-spacing: var(--ls-4); color: var(--hue-1); }
-.calc .mc-in { flex: none; height: 1.9rem; line-height: 1.9rem; font-size: var(--fs-body); color: var(--dim); overflow: auto hidden; scrollbar-width: none; }
-.calc .mc-out { flex: none; height: 2.4rem; line-height: 2.4rem; font-size: 1.6rem; font-weight: 600; overflow: auto hidden; scrollbar-width: none; }
+.calc .mc-stat { flex: none; display: flex; gap: var(--s2); height: var(--s3); font: 700 var(--um3)/1 var(--font); letter-spacing: var(--ls-4); color: var(--hue-1); }
+.calc .mc-in { flex: none; height: var(--s6); line-height: var(--s6); font-size: var(--fs-body); color: var(--dim); overflow: auto hidden; scrollbar-width: none; }
+.calc .mc-out { flex: none; height: var(--u6); line-height: var(--u6); font-size: var(--s5); font-weight: 600; overflow: auto hidden; scrollbar-width: none; }
 .calc .mc-in::-webkit-scrollbar, .calc .mc-out::-webkit-scrollbar { display: none; }
 .calc .mc-out .mc-note { white-space: nowrap; font-size: var(--fs-small); color: var(--dim); }
 .calc .mc-menu { font: 600 var(--fs-body) var(--font); white-space: nowrap; }
 .calc .mc-menu b { background: var(--ink); color: var(--bg); padding: 0 var(--s1); }
 .calc-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--calc-gap); }
-.calc-row-last { padding-bottom: 4px; border-bottom: 1px solid var(--line-soft); margin-bottom: 2px; }
+.calc-row-last { padding-bottom: var(--s1); border-bottom: 1px solid var(--line-soft); margin-bottom: var(--s0); }
 .mc-btn { position: relative; height: var(--calc-key-h); min-width: 0; padding: 0; border: 0; border-radius: var(--r-key); cursor: pointer;
-          background: var(--calc-key); color: var(--ink); font: 500 1.05rem/1 var(--font); display: grid; place-items: center; }
-.mc-btn.mc-f { --calc-key-h: 40px; background: var(--calc-key-fn); color: var(--dim); font-size: .95rem; }
-.mc-btn.mc-d { font-size: 1.3rem; }
+          background: var(--calc-key); color: var(--ink); font: 500 var(--s4)/1 var(--font); display: grid; place-items: center; }
+.mc-btn.mc-f { --calc-key-h: var(--u7); background: var(--calc-key-fn); color: var(--dim); font-size: var(--s4); }
+.mc-btn.mc-d { font-size: var(--u2); }
 .mc-btn.mc-clr { color: var(--warn); }
-.mc-btn.mc-eq { background: var(--gold); color: var(--bg); font-size: 1.4rem; font-weight: 700; }
+.mc-btn.mc-eq { background: var(--gold); color: var(--bg); font-size: var(--u2); font-weight: 700; }
 .mc-btn.mc-sh { font-size: var(--fs-small); letter-spacing: var(--ls-3); color: var(--hue-1); }
 .mc-btn sup { font-size: .65em; vertical-align: .55em; line-height: 0; }
 .mc-btn:is(:active, .is-pressed) { filter: brightness(1.6); }
-.mc-btn:focus-visible { outline: 2px solid var(--hue-1); outline-offset: 1px; }
+.mc-btn:focus-visible { outline: var(--s0) solid var(--hue-1); outline-offset: 1px; }
 /* SHIFT ON: the keys with a second meaning show it, in the SHIFT colour; the others rest */
 .mc-alt { display: none; }
 .calc.mc-shifted .mc-btn[data-alt] .mc-lab { display: none; }
@@ -3588,33 +3646,33 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .mk-dots { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Ccircle cx='4.5' cy='12' r='2.6'/%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3Ccircle cx='19.5' cy='12' r='2.6'/%3E%3C/svg%3E"); width: 1.4em; }
 .mk-del { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 4h14v16H8l-7-8z' fill='%23000'/%3E%3Cpath d='M12 9l6 6m0-6-6 6' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); width: 1.2em; }
 
-.mc-caret { display: inline-block; width: 2px; height: 1.2em; background: var(--gold); margin: 0 -1px;
+.mc-caret { display: inline-block; width: var(--s0); height: 1.2em; background: var(--gold); margin: 0 -1px;
             vertical-align: middle; animation: caret 1.06s steps(1) infinite; }
 /* ONE FLOATING TOOL (owner, 20 Nov): the calculator, the ruler and the protractor over the page (`floatToggle_`, find-measure.js); carried by the body, keys stay taps. */
 .floaty { position: fixed; z-index: var(--z-top); left: 0; top: 0; margin: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .floaty.held { cursor: grabbing; }
-.float-x { position: absolute; z-index: var(--z-2); top: 4px; right: 4px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-circle);
-           background: var(--raised); color: var(--ink); font: 600 .95rem/1 var(--font); cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+.float-x { position: absolute; z-index: var(--z-2); top: var(--s1); right: var(--s1); width: var(--u6); height: var(--u6); padding: 0; border: 0; border-radius: var(--r-circle);
+           background: var(--raised); color: var(--ink); font: 600 var(--s4)/1 var(--font); cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
 .calc.floaty { position: fixed; }
 /* THE RULER AND THE PROTRACTOR: see-through, so the figure under them reads; the round handle turns them about their zero or centre */
 .meas-float { background: none; pointer-events: none; }
 .meas-float > svg.meas { display: block; overflow: visible; pointer-events: none; }
 .meas-float .meas-body, .meas-float .meas-tick, .meas-float .meas-num { pointer-events: auto; }
-.meas-float .float-x { top: -14px; right: auto; left: -14px; pointer-events: auto; }
+.meas-float .float-x { top: calc(-1 * var(--um1)); right: auto; left: calc(-1 * var(--um1)); pointer-events: auto; }
 .float-pin { position: absolute; width: 0; height: 0; }
-.float-turn { position: absolute; z-index: var(--z-2); right: -22px; top: 50%; translate: 0 -50%; width: 40px; height: 40px; padding: 0; border-radius: var(--r-circle);
-              border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 22%, var(--bg)); color: var(--gold); font: 600 1.15rem/1 var(--font);
+.float-turn { position: absolute; z-index: var(--z-2); right: calc(-1 * var(--s5)); top: 50%; translate: 0 -50%; width: var(--u7); height: var(--u7); padding: 0; border-radius: var(--r-circle);
+              border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 22%, var(--bg)); color: var(--gold); font: 600 var(--u1)/1 var(--font);
               cursor: alias; pointer-events: auto; touch-action: none; }
-.float-protractor .float-turn { top: auto; bottom: -6px; translate: 0 0; }
-.float-protractor .float-x { top: auto; bottom: -6px; left: -22px; }
+.float-protractor .float-turn { top: auto; bottom: calc(-1 * var(--um7)); translate: 0 0; }
+.float-protractor .float-x { top: auto; bottom: calc(-1 * var(--um7)); left: calc(-1 * var(--s5)); }
 /* HOW THIS PART WILL BE MARKED, one short line under its Check: never a person (markerOf_, qtools.js) */
 /* HOW A PART IS MARKED IS A TAG (owner, 8 Nov: no grey sentences), on its own line under the tool row. */
 
 .page.mag-host { position: relative; }
 /* BACK TO TOP (463): under every result of a finder, its last row. */
 .find-top { margin-top: var(--s4); }
-.mag { position: absolute; z-index: var(--z-float); width: 160px; height: 160px; border-radius: var(--r-circle); overflow: hidden;
-  pointer-events: none; background: var(--bg); border: 2px solid var(--gold); box-shadow: 0 6px 24px color-mix(in srgb, var(--black) 55%, transparent); }
+.mag { position: absolute; z-index: var(--z-float); width: var(--u18); height: var(--u18); border-radius: var(--r-circle); overflow: hidden;
+  pointer-events: none; background: var(--bg); border: var(--s0) solid var(--gold); box-shadow: 0 var(--um7) var(--s5) color-mix(in srgb, var(--black) 55%, transparent); }
 .mag-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-direction: column; justify-content: center; }
 body.mag-on .page:has(.q-mag) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 @media (hover: hover) { body.mag-on .page.mag-host { cursor: none; } }
@@ -3649,8 +3707,8 @@ body.mag-on .page:has(.q-mag) { -webkit-touch-callout: none; -webkit-user-select
 .pane:has(.qpad.is-drawing) :is(input, textarea) {
   -webkit-user-select: text; user-select: text; }
 /* ---------- `?pen=sizes`: THE LAST EIGHT CONTACTS' WIDTHS, FOR ONE READING ON AN iPAD § */
-.pad-sizes { position: fixed; left: calc(8px + var(--safe-left)); bottom: calc(8px + var(--safe-bottom)); z-index: var(--z-top);
-  max-width: calc(100% - 16px - var(--safe-left) - var(--safe-right));
+.pad-sizes { position: fixed; left: calc(var(--s2) + var(--safe-left)); bottom: calc(var(--s2) + var(--safe-bottom)); z-index: var(--z-top);
+  max-width: calc(100% - var(--s4) - var(--safe-left) - var(--safe-right));
   padding: var(--s1) var(--s2); font: 400 var(--fs-small)/1.35 var(--font); white-space: pre;
   color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-ui);
   pointer-events: none; }
@@ -3658,8 +3716,8 @@ body.mag-on .page:has(.q-mag) { -webkit-touch-callout: none; -webkit-user-select
 .qpad.is-zoomed .qpad-art { overflow: hidden; }
 .qpad.is-zoomed .qpad-art > svg { transform-origin: 0 0; transform: var(--pad-zoom); }
 /* YOUR INK STAYS ITS OWN WIDTH ON THE SCREEN however close the picture is pinched */
-.qpad.is-zoomed :is(.qpad-g, .qpad-was) path { stroke-width: calc(2.5px / var(--pad-zoom-s, 1)); }
-.qpad.is-zoomed .qpad-aid .qpad-pred { stroke-width: calc(2.5px / var(--pad-zoom-s, 1)); }
+.qpad.is-zoomed :is(.qpad-g, .qpad-was) path { stroke-width: calc(var(--um13) / var(--pad-zoom-s, 1)); }
+.qpad.is-zoomed .qpad-aid .qpad-pred { stroke-width: calc(var(--um13) / var(--pad-zoom-s, 1)); }
 /* GOLD, BECAUSE THE PAPER'S OWN INK IS `currentColor`. Your marks have to be visibly yours — a line
    of best fit in the same colour as the axis it crosses is a line you cannot check. */
 .qpad-g path { fill: none; stroke: var(--gold); stroke-width: 2.5;
@@ -3686,9 +3744,9 @@ body.mag-on .page:has(.q-mag) { -webkit-touch-callout: none; -webkit-user-select
 .qpad-prot .qprot-knob { fill: var(--gold); stroke: var(--bg); stroke-width: 1.5; pointer-events: auto; cursor: grab; }
 
 /* ---------- THE LOUPE (357, `padLoupe_`) § */
-.pad-loupe { position: fixed; left: 0; top: 0; width: 128px; height: 128px; border-radius: var(--r-circle); overflow: hidden;
+.pad-loupe { position: fixed; left: 0; top: 0; width: var(--u16); height: var(--u16); border-radius: var(--r-circle); overflow: hidden;
   pointer-events: none; z-index: var(--z-top); display: none; contain: strict; background: var(--raised); color: var(--ink);
-  border: 2px solid var(--gold); box-shadow: 0 6px 18px color-mix(in srgb, var(--black) 45%, transparent); }
+  border: var(--s0) solid var(--gold); box-shadow: 0 var(--um7) var(--u1) color-mix(in srgb, var(--black) 45%, transparent); }
 .pad-loupe.on { display: block; }
 .pad-loupe.is-paper { background: var(--paper); color: var(--paper-ink); }
 .pad-loupe.is-paper .qpad-g path { stroke: var(--paper-ink); }
@@ -3696,8 +3754,8 @@ body.mag-on .page:has(.q-mag) { -webkit-touch-callout: none; -webkit-user-select
 .pad-loupe-in .qpad-art { display: block; max-width: none; }
 .pad-loupe-in .qpad-art > svg:first-child { width: 100%; }
 .pad-loupe-x::before, .pad-loupe-x::after { content: ''; position: absolute; background: var(--gold); opacity: .8; }
-.pad-loupe-x::before { left: 63px; top: 52px; width: 2px; height: 24px; }
-.pad-loupe-x::after { left: 52px; top: 63px; width: 24px; height: 2px; }
+.pad-loupe-x::before { left: var(--u11); top: var(--u9); width: var(--s0); height: var(--s5); }
+.pad-loupe-x::after { left: var(--u9); top: var(--u11); width: var(--s5); height: var(--s0); }
 
 /* ---------- THE BAR IS A ROW OF TILES § */
 .tile.is-lead { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
@@ -3731,8 +3789,8 @@ body.mag-on .page:has(.q-mag) { -webkit-touch-callout: none; -webkit-user-select
 /* THE HIT AREA IS A PSEUDO-ELEMENT AND NOT PADDING, because an outline is drawn round the padding box: § */
 .qsheet-part.is-text .qsheet-pb { line-height: 2.4; }
 .qw { position: relative; border-radius: var(--r-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.qw::before { content: ""; position: absolute; inset: -9px -1px; }
-.qw.is-circled { outline: 2px solid var(--gold); outline-offset: 3px; }
+.qw::before { content: ""; position: absolute; inset: calc(-1 * var(--um4)) -1px; }
+.qw.is-circled { outline: var(--s0) solid var(--gold); outline-offset: var(--um12); }
 .qw-note { margin-top: var(--s2); }
 
 /* THE METHOD FOR A PRACTICAL, above the questions — read before you start, not beside them. */
@@ -3788,30 +3846,30 @@ body.mag-on .page:has(.q-mag) { -webkit-touch-callout: none; -webkit-user-select
 }
 
 /* ---------- WHERE A TUTOR TUTORS, AS A HEAT MAP — see `profHeat_` in cards.js § */
-.prof-heat { position: relative; height: 200px; margin: var(--s0) 0 var(--s2); overflow: hidden;
+.prof-heat { position: relative; height: var(--u19); margin: var(--s0) 0 var(--s2); overflow: hidden;
              border-radius: var(--r-ui); background: var(--sunk); border: 1px solid var(--line); }
 /* TWO LAYERS, because the tiles are filtered and the glows must not be. § */
 
 .prof-heat .heat-tiles { position: absolute; inset: 0; pointer-events: none;  filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.4); }
 
 /* ---------- A TUTOR'S WEEK ON THEIR CARD — see `profAvail_` in cards.js § */
-.prof-week .slot-grid { gap: 2px; margin: var(--s0) 0 var(--s1); }
-.prof-week .slot-day { flex-basis: 1.9rem; font-size: var(--fs-small); text-transform: none; letter-spacing: 0; color: var(--ink); }
-.prof-week .hr { min-height: 12px; border-radius: var(--r-ui); }
+.prof-week .slot-grid { gap: var(--s0); margin: var(--s0) 0 var(--s1); }
+.prof-week .slot-day { flex-basis: var(--s6); font-size: var(--fs-small); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.prof-week .hr { min-height: var(--s3); border-radius: var(--r-ui); }
 /* THE ARROW, BY SPECIFICITY AND NOT BY ORDER. § */
 .prof-week .hr:not(.shut), .prof-week .hr.shut { cursor: default; }
 .prof-week .hr:is(:active, .is-pressed) { transform: none; }
 /* ---------- A TAUGHT HOUR LOOKS TAUGHT, BECAUSE A WHOLE DAY CAN BE KEPT FOR IT § */
 .prof-week .hr.is-busy {
   opacity: 1; border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
-  background: repeating-linear-gradient(135deg, transparent 0 2px,
-                color-mix(in srgb, var(--gold) 45%, transparent) 2px 3.5px), var(--sunk);
+  background: repeating-linear-gradient(135deg, transparent 0 var(--s0),
+                color-mix(in srgb, var(--gold) 45%, transparent) var(--s0) var(--um11)), var(--sunk);
 }
 .prof-key { display: flex; align-items: center; gap: var(--s1); margin: 0 0 var(--s1);
             font-size: var(--fs-small); line-height: var(--lh-tight); color: var(--ink); }
 /* THE SWATCH IS A CELL, so it is the cell's look by construction and cannot drift from it. `.hr` is
    `flex: 1 1 0` to share a row with nine others; alone in the key it would take the whole line. */
-.prof-week .prof-key .hr { flex: 0 0 1.6rem; }
+.prof-week .prof-key .hr { flex: 0 0 var(--s5); }
 
 /* EVERY PART IN ONE BOX (owner, 13 and 22 Nov): the one line over it names the parts, in order. */
 /* FILL A TABLE IS TYPED (owner, 23 Nov, find-cells.js `cellsTable_`): the table drawn in the box, each empty cell the one answer box. */
@@ -3819,7 +3877,7 @@ body.mag-on .page:has(.q-mag) { -webkit-touch-callout: none; -webkit-user-select
 table.qp-cells { border-collapse: collapse; margin: var(--s2) auto; }
 table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) var(--s2); text-align: center; vertical-align: middle; }
 /* AN EMPTY ANSWER CELL IS AN ORDINARY PAPER CELL (owner, 24 Nov): no box in it, no words in it; what is typed is in the printed cells' own font */
-.qp-cell-ans { display: block; margin: 0; min-width: 3rem; min-height: 1.3em; padding: 0; box-sizing: border-box; cursor: text;
+.qp-cell-ans { display: block; margin: 0; min-width: var(--tap); min-height: 1.3em; padding: 0; box-sizing: border-box; cursor: text;
   background: none; color: inherit; border: 0; border-radius: 0; font: inherit; text-align: inherit; }
 .qp-cell-ans > .kp-field { min-width: 0; }
 .qp-cell-ans .kp-show { color: inherit; font: inherit; min-height: 1.3em; justify-content: center; }
@@ -3832,7 +3890,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 /* IN THE CARD a long maths answer stops at four lines and scrolls, where it used to push the card taller. */
 
 /* A CARD WHOSE WORDS ARE STILL IN THE LEDGER (397, `libWaitHtml_`): its tags, then the dots, the sign-in line or Try again. */
-[data-state~="wait"] .lib-say { margin-top: var(--s4); min-height: 3rem; }
+[data-state~="wait"] .lib-say { margin-top: var(--s4); min-height: var(--tap); }
 
 /* ---------- WHAT NEEDS YOU (400): a Business card with something to act on glows, says how many, and the dot carries the total ---------- */
 
@@ -3845,10 +3903,10 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 
 /* ================= SPEED READ (403): the word on a fixed guide, its recognition letter in gold ================= */
 .rsvp-stage { position: relative; padding: var(--s4) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.rsvp-tick { position: absolute; left: 50%; width: 2px; height: .9rem; margin-left: -1px; background: var(--gold); }
+.rsvp-tick { position: absolute; left: 50%; width: var(--s0); height: var(--um1); margin-left: -1px; background: var(--gold); }
 .rsvp-tick-t { top: 0; }
 .rsvp-tick-b { bottom: 0; }
-.rsvp-word { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; min-height: 3rem;
+.rsvp-word { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; min-height: var(--tap);
   font-family: var(--mono, monospace); font-size: var(--fs-title); line-height: var(--lh-loose); color: var(--ink); white-space: pre; }
 .rsvp-word > [aria-busy], .rsvp-word > .empty, .rsvp-word > p { grid-column: 1 / -1; white-space: normal; font-size: var(--fs-body); text-align: center; }
 .rsvp-pre { text-align: right; overflow: hidden; }
@@ -3858,11 +3916,11 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .rsvp-speed { display: flex; flex-direction: column; gap: var(--s1); margin-top: var(--s3); }
 
 .rsvp-speed input[type=range] { width: 100%; height: var(--tap); padding: 0; border: 0; background: none; accent-color: var(--gold);  -webkit-appearance: none; appearance: none; }
-.rsvp-speed input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: var(--r-ui); background: var(--line); }
-.rsvp-speed input[type=range]::-moz-range-track { height: 4px; border-radius: var(--r-ui); background: var(--line); }
-.rsvp-speed input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px;
+.rsvp-speed input[type=range]::-webkit-slider-runnable-track { height: var(--s1); border-radius: var(--r-ui); background: var(--line); }
+.rsvp-speed input[type=range]::-moz-range-track { height: var(--s1); border-radius: var(--r-ui); background: var(--line); }
+.rsvp-speed input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: var(--s5); height: var(--s5); margin-top: calc(-1 * var(--um3));
   border-radius: var(--r-circle); background: var(--gold); border: 0; }
-.rsvp-speed input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: var(--r-circle); background: var(--gold); border: 0; }
+.rsvp-speed input[type=range]::-moz-range-thumb { width: var(--s5); height: var(--s5); border-radius: var(--r-circle); background: var(--gold); border: 0; }
 
 /* ================= PROGRESS (435): one line per thing on the black and gold; a paper opens in place ================= */
 .prog-tot .v { color: var(--gold); font-weight: 620; }
@@ -3875,7 +3933,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 
 .prog-paper > summary, .miss-q > summary { min-height: var(--tap); cursor: pointer; list-style: none; align-items: center; }
 .prog-paper > summary::-webkit-details-marker, .miss-q > summary::-webkit-details-marker { display: none; }
-.prog-paper > summary .k::before, .miss-q > summary .k::before { content: "▸"; display: inline-block; width: 1rem; color: var(--gold); }
+.prog-paper > summary .k::before, .miss-q > summary .k::before { content: "▸"; display: inline-block; width: var(--s4); color: var(--gold); }
 .prog-paper[open] > summary .k::before, .miss-q[open] > summary .k::before { content: "▾"; }
 /* THE ONE FOLD (js/cards-render.js cardFold_): a plain row on a thin line, no box; its line taps open what is under it, laid left like a list. */
 .kc-fold { border-bottom: 1px solid var(--line-soft); text-align: left; }
@@ -3883,14 +3941,14 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .kc-fold > .kc-fold-sum::-webkit-details-marker { display: none; }
 .kc-fold > .kc-fold-sum > .check { flex: 1; padding: var(--s2) 0; }
 .kc-fold > .kc-fold-sum > p { margin: 0; color: var(--dim); }
-.kc-fold > .kc-fold-in { padding: 0 0 var(--s3) calc(var(--s3) + 1.5rem); color: var(--dim); }
+.kc-fold > .kc-fold-in { padding: 0 0 var(--s3) calc(var(--s3) + var(--s5)); color: var(--dim); }
 .kc-fold > .kc-fold-in :is(.tile-row, .tiles) { justify-content: flex-start; }
 .kc-fold > .kc-fold-in > .kc-fold:last-child, .kc-fold.dk-done > .kc-fold-in { border-bottom: 0; padding-left: 0; }
 .dk-qadd-f { margin-top: var(--s3); }
 .prog-qs, .miss-gaps { padding-left: var(--s4); border-bottom: 1px solid var(--line); }
 .prog-qs .row, .miss-gaps .row { font-size: var(--fs-body); }
 /* WHAT'S MISSING (525): a complete qualification lines up with the folded ones beside it. */
-.miss-done .k::before { content: ""; display: inline-block; width: 1rem; }
+.miss-done .k::before { content: ""; display: inline-block; width: var(--s4); }
 .prog-paper > summary .v { white-space: nowrap; }
 /* A LONG PAPER OR TOPIC NAME WRAPS ON ITS OWN SIDE; the value keeps its line and never leaves the card. */
 .prog-all .row .k, .prog-sessions .row .k, .miss-card .row .k { flex: 1 1 auto; min-width: 0; }
@@ -3926,13 +3984,13 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .insrc-note { margin: 0 0 var(--s2); font-style: italic; font-size: var(--fs-small); color: var(--paper-dim); }
 .insrc-p { position: relative; margin: 0 0 var(--s3); }
 .insrc-p .kc-ln { position: absolute; left: calc(-1 * var(--s6)); width: var(--s5); text-align: right; font: var(--fs-small)/2.2 var(--mono); color: var(--paper-faint); }
-.insrc-wait { min-height: 3rem; font-family: inherit; }
+.insrc-wait { min-height: var(--tap); font-family: inherit; }
 /* ON A QUESTION'S CARD (owner, 20 Nov): the lines it names, quoted in the card's own ink with a rule down the side, not on paper */
-.insrc-q { color: var(--ink); text-align: left; border-left: 2px solid var(--line); margin: 0 0 var(--s3); }
+.insrc-q { color: var(--ink); text-align: left; border-left: var(--s0) solid var(--line); margin: 0 0 var(--s3); }
 .insrc-q .insrc-p .kc-ln { color: var(--faint); }
 /* THE TABLE SCROLLS SIDEWAYS INSIDE ITS OWN BOX — eighteen columns do not fit 320px, and the box says it may. */
 .kc-grid-wrap { overflow-x: auto; }
-.kc-grid { display: grid; grid-template-columns: repeat(18, minmax(2.6rem, 1fr)); gap: 2px; min-width: 48rem; }
+.kc-grid { display: grid; grid-template-columns: repeat(18, minmax(var(--u7), 1fr)); gap: var(--s0); min-width: var(--u29); }
 .kc-cell { display: flex; flex-direction: column; align-items: center; padding: var(--s0) 0; border: 1px solid var(--line); font-size: var(--fs-small); }
 .kc-cell-1 { font-weight: 700; font-size: var(--fs-body); }
 .kc-c1 { grid-column: 1; }
@@ -3982,8 +4040,8 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 /* ---------- EVERY CARD VISIBLE, A PADLOCK ON THOSE NOT YOURS (467) ---------- */
 .is-locked { position: relative; }
 /* Its other children recede in colour beside `.card.is-off` (541): opacity took the field labels to 2.3:1. */
-.card-lock { position: absolute; top: .7rem; right: .8rem; color: var(--ink); pointer-events: none; }
-.card-lock svg { width: 18px; height: 18px; display: block; }
+.card-lock { position: absolute; top: var(--um3); right: var(--s3); color: var(--ink); pointer-events: none; }
+.card-lock svg { width: var(--u1); height: var(--u1); display: block; }
 .is-locked > h3 { padding-right: var(--s5); }
 /* WHAT A CARD IS FOR, one faint line under its title. */
 .card-say { margin: var(--s0) 0 var(--s2); font-size: var(--fs-body); line-height: var(--lh-snug); }
@@ -3995,7 +4053,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .prof-hours .prof-hour-line .prof-sep { display: none; }
 .prof-hours .prof-key { margin: var(--s1) 0 0; font-size: var(--fs-small); }
 /* A SHORTER MAP on a person's card, so a full card fits a phone's height (467). */
-.kc-lines .prof-heat { height: 130px; }
+.kc-lines .prof-heat { height: var(--u16); }
 
 /* ---------- THE TALMUD (473): THE VILNA PAGE ---------- */
 /* Noto Serif Hebrew for the Gemara's square letters, Noto Rashi Hebrew for the commentaries' — both OFL, self-hosted (fonts/README.md). */
@@ -4067,7 +4125,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 /* A SUGGESTION'S PICTURE (498), shown small in the box before it is sent. */
 
 /* WRITING IN PLACE OF THE THING (489, `boxInPlace_`): the note or report box takes the thing's own footprint, its content hidden until Cancel or Send. */
-.is-writing { height: var(--writing-h, auto); min-height: 12rem; overflow: hidden; display: flex; flex-direction: column; }
+.is-writing { height: var(--writing-h, auto); min-height: var(--u18); overflow: hidden; display: flex; flex-direction: column; }
 /* `:not(#no-such-id)` lends ID weight, so no card part's own display outranks the hiding. */
 .is-writing > :not(.rep-box):not(#no-such-id) { display: none; }
 .is-writing > .rep-box { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding-top: 0; border-top: 0; }
@@ -4080,7 +4138,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 :root[data-uni~="tap-44"] .tile.is-submit { width: var(--tile); height: var(--tile); }
 :root[data-uni~="search-icon"] .search-pill .tile-i { width: var(--tile-i); height: var(--tile-i); }
 /* ---------- EDIT WORDS IN PLACE AND WHO SEES THIS (497, words.js) ---------- */
-.wk-editing [data-wk] { outline: 1px dashed var(--gold); outline-offset: 2px; cursor: text; min-width: 2rem; display: inline-block; }
+.wk-editing [data-wk] { outline: 1px dashed var(--gold); outline-offset: var(--s0); cursor: text; min-width: var(--s6); display: inline-block; }
 .wk-editing h1[data-wk], .wk-editing h2[data-wk], .wk-editing h3[data-wk], .wk-editing h4[data-wk], .wk-editing p[data-wk] { display: block; }
 .wk-editing [data-wk]:focus { outline-style: solid; }
 .wk-reset { display: inline-flex; margin: var(--s1) 0; vertical-align: middle; }
@@ -4090,7 +4148,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 /* ---------- THE EMAIL WIDGET (493): one line per message, the unread dot in the accent; a static overview, nothing opens (547). */
 
 /* ---------- A PROFILE SHARED AS A PICTURE (412, 547): the card itself, drawn off the screen at a phone column's width for the snapshot (`tutorPng_`). */
-.tpng-host { position: absolute; left: -10000px; top: 0; width: 24rem; pointer-events: none; }
+.tpng-host { position: absolute; left: calc(-1 * var(--u48)); top: 0; width: var(--u24); pointer-events: none; }
 /* THE PICTURE'S CARD STANDS IN THE SITE CARD'S OWN SLOT, at its width; its margin is the column's, not the picture's. */
 .tpng-host > .card { margin: 0; }
 /* FLAT AS IN THE PANE (690), so the picture is the card exactly as seen: no box, no inset. */
@@ -4138,15 +4196,15 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 [data-state~="receipt"] .bk-v > .bk-in { padding-right: var(--s3); }
 [data-state~="receipt"] .bk-face > .bk-sel { background-color: transparent; border-radius: var(--r-round); }
 [data-state~="receipt"] .bk-face > .bk-said, [data-state~="receipt"] .bk-face:not(.is-set):has(> .bk-sel option[value=""]:checked) > .bk-said { color: var(--paper-ink); padding-right: 0; }
-[data-state~="receipt"] .bk-sel { --sel-arrow: var(--paper-dim); background-position: right .7em center, right calc(.7em + 4px) center; }
+[data-state~="receipt"] .bk-sel { --sel-arrow: var(--paper-dim); background-position: right .7em center, right calc(.7em + var(--s1)) center; }
 [data-state~="receipt"] .bk-face { --sel-arrow: var(--paper-dim);
   background-image: linear-gradient(45deg, transparent 50%, var(--sel-arrow) 50%), linear-gradient(135deg, var(--sel-arrow) 50%, transparent 50%);
-  background-position: right calc(.7em + 4px) center, right .7em center; background-size: 4px 4px; background-repeat: no-repeat; }
+  background-position: right calc(.7em + var(--s1)) center, right .7em center; background-size: var(--s1) var(--s1); background-repeat: no-repeat; }
 [data-state~="receipt"] .bk-sel:disabled, [data-state~="receipt"] .bk-in:read-only { opacity: .55; color: var(--paper-ink); }
 [data-state~="receipt"] .bk-v > .bk-sel, [data-state~="receipt"] .bk-face > .bk-said { text-align: left; text-align-last: left; }
 [data-state~="receipt"] .bk-v > .bk-sel { padding-right: var(--s5); }
 [data-state~="receipt"] .bk-face > .bk-sel { background-image: none; }
-[data-state~="receipt"] .bk-v > .bk-sel { background-position: right calc(.7em + 4px) center, right .7em center; }
+[data-state~="receipt"] .bk-v > .bk-sel { background-position: right calc(.7em + var(--s1)) center, right .7em center; }
 [data-state~="receipt"] .bk-v > .bk-in { text-align: left; }
 
 /* ---------- LIBRARY CARDS, ONE LOOK (owner's look rule): picture first, facts as tags, no grey text, the tiles on one line ---------- */
@@ -4156,14 +4214,14 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .pane:has(> [data-state~="fav"] > .lib-c) > .tile-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 /* ---------- THE TUTOR CARD FITS ONE PHONE SCREEN (8 Nov): small face, name and rate on one line, tight pills, short map, hours as day pills. */
 
-.card.kc .prof-pic { width: 2.75rem; height: 2.75rem; }
+.card.kc .prof-pic { width: var(--u7); height: var(--u7); }
 
 .card.kc .prof-tags { gap: var(--s1); margin-top: var(--s1); }
 .card.kc .prof-cap { margin: var(--s2) 0 var(--s0); }
 .card.kc .prof-say { margin-top: var(--s2); font-size: var(--fs-small); line-height: var(--lh-snug); }
 .card.kc .prof-words { margin: var(--s1) 0 0; font-size: var(--fs-body); }
-.card.kc .prof-photos { grid-template-columns: repeat(5, 2.6rem); margin-top: var(--s2); }
-.card.kc .prof-heat { height: 64px; margin: var(--s0) 0 var(--s1); }
+.card.kc .prof-photos { grid-template-columns: repeat(5, var(--u7)); margin-top: var(--s2); }
+.card.kc .prof-heat { height: var(--u11); margin: var(--s0) 0 var(--s1); }
 .card.kc .prof-busy { margin: var(--s1) 0 0; font-size: var(--fs-small); }
 .card.kc .prof-tags > * { padding-top: var(--s0); padding-bottom: var(--s0); }
 .card.kc .prof-hours .prof-hour-line { display: flex; flex-wrap: wrap; font-size: var(--fs-small); gap: var(--s0); }
@@ -4214,8 +4272,8 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .note.note-gap { margin: var(--s1) 0 var(--s2); }
 
 /* THE FILTER'S ✕ IS A 44px TAP TARGET, its 10px overhang taken back by negative margins so the pill keeps its 24px line. */
-.chip > .tile.chip-x { width: var(--tap); height: var(--tap); min-width: var(--tap); min-height: var(--tap); border: 0; background: none; margin: -10px -10px -10px calc(var(--s1) - 10px); }
-.chip > .tile.chip-x .tile-i { width: 12px; height: 12px; }
+.chip > .tile.chip-x { width: var(--tap); height: var(--tap); min-width: var(--tap); min-height: var(--tap); border: 0; background: none; margin: calc(-1 * var(--um3)) calc(-1 * var(--um3)) calc(-1 * var(--um3)) calc(var(--s1) - var(--um3)); }
+.chip > .tile.chip-x .tile-i { width: var(--s3); height: var(--s3); }
 /* LONG CARD TEXT, CUT TO TWO LINES WITH "…" (owner 8 Nov, 29a); `cut-open` toggles .is-open on a tap. */
 .cut2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; cursor: pointer; }
 .cut2.is-open { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
@@ -4281,9 +4339,9 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .card.kc > .kc-form :is(label, .field, p, .note, .dob-cap, li, dt, dd), .card.kc-panel > .kc-lines :is(label, .field, p, .note, li, dt, dd) { text-align: center; }
 .card.kc > .kc-form :is(.f-row, .dob-boxes, .btn-row, .tile-row, .check), .card.kc-panel > .kc-lines :is(.f-row, .btn-row, .tile-row) { justify-content: center; }
 .card.kc > .kc-form :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea):not(.dob-boxes *),
-.card.kc-panel > .kc-lines :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea) { box-sizing: border-box; width: 100%; max-width: 26rem; margin-inline: auto; text-align: left; }
+.card.kc-panel > .kc-lines :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea) { box-sizing: border-box; width: 100%; max-width: var(--u24); margin-inline: auto; text-align: left; }
 /* A BOX WITH ITS OWN PARTS (a composer and its Send, a search pill and its glass) takes the 26rem measure whole, so the parts stay together on the centre line. */
-.card.kc > :is(.kc-form, .kc-lines) .search-pill { box-sizing: border-box; width: 100%; max-width: 26rem; margin-inline: auto; }
+.card.kc > :is(.kc-form, .kc-lines) .search-pill { box-sizing: border-box; width: 100%; max-width: var(--u24); margin-inline: auto; }
 .card.kc > :is(.kc-form, .kc-lines) .search-pill > input { max-width: none; }
 .card.kc > .kc-form :is(ul, ol), .card.kc-panel > .kc-lines :is(ul, ol) { list-style-position: inside; padding-left: 0; }
 /* A WIDE TABLE OR FORMULA LINE IS CENTRED AND SCROLLS INSIDE ITSELF, never past the card's edge. */
@@ -4316,7 +4374,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .card.kc .prof-hours .prof-hour-line { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1); font-size: var(--tp-fs); }
 .card.kc .prof-hours .prof-hour-line .prof-day { display: inline-flex; align-items: center; min-height: var(--tp-h); padding: var(--tp-pad); border: 1px solid var(--line); border-radius: var(--r-round); font-size: var(--tp-fs); letter-spacing: var(--ls-1); }
 .card.kc .prof-photos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1); }
-.card.kc .prof-photos > * { flex: 0 0 4rem; width: 4rem; aspect-ratio: 1; }
+.card.kc .prof-photos > * { flex: 0 0 var(--u10); width: var(--u10); aspect-ratio: 1; }
 .card.kc .prof-q-end { white-space: normal; }
 .card.kc .prof-hours .prof-busy { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s1); margin-top: var(--s1); }
 
@@ -4340,21 +4398,21 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 /* ON PAPER the round tiles take the paper's ink and rule, as the sheet's words do. */
 /* THE BOOKING PAPER INSIDE A TEMPLATE CARD lays out as it did in the card's form slot: full width, left-aligned, never wider than the card. */
 .card.kc > .kc-lines > .bookform-paper { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; text-align: left;
-  --fs-body: 1rem; --fs-small: max(11px, .75rem); font-size: var(--fs-body); }
+  --fs-body: var(--u0); --fs-small: max(var(--legible), var(--um2)); font-size: var(--fs-body); }
 .card.kc > .kc-lines > .bookform-paper > [data-state~="receipt"] { box-sizing: border-box; min-width: 0; max-width: 100%; }
 
 /* ---------- HISTORY TOPICS (owner, 16 Nov): a painting shown whole, and the one vertical timeline (`CARD_BLOCKS.timeline`) ---------- */
 .card.kc-hist > .kc-pic { overflow: hidden; }
 .card.kc-hist > .kc-pic img { object-fit: contain; background: var(--sunk); }
 .kc-tl { list-style: none; margin: 0; padding: 0 0 0 var(--s4); position: relative; }
-.kc-tl::before { content: ""; position: absolute; left: 0.3em; top: 0.4em; bottom: 0.4em; width: 2px; background: var(--line); transform-origin: top; }
+.kc-tl::before { content: ""; position: absolute; left: 0.3em; top: 0.4em; bottom: 0.4em; width: var(--s0); background: var(--line); transform-origin: top; }
 .kc-tl-stop { position: relative; display: grid; grid-template-columns: max-content 1fr; gap: var(--s2); padding: 0 0 var(--s3); text-align: left; }
-.kc-tl-stop::before { content: ""; position: absolute; left: calc(var(--s1) - var(--s4) - 4px); top: 0.35em; width: 10px; height: 10px; border-radius: var(--r-circle); background: var(--hue-4); }
+.kc-tl-stop::before { content: ""; position: absolute; left: calc(var(--s1) - var(--s4) - var(--s1)); top: 0.35em; width: var(--um3); height: var(--um3); border-radius: var(--r-circle); background: var(--hue-4); }
 .kc-tl-when { font-weight: 700; color: var(--hue-4); font-variant-numeric: tabular-nums; }
 .kc-tl-what b { display: block; }
 .kc-tl-what p { margin: 0; }
 .kc-tl-who { color: var(--hue-8); }
-.htop-quote { border-left: 3px solid var(--hue-4); padding-left: var(--s2); font-style: italic; }
+.htop-quote { border-left: var(--um12) solid var(--hue-4); padding-left: var(--s2); font-style: italic; }
 .htop-credit { font-size: var(--fs-small); }
 /* A TIMELINE AND A CARD PICTURE ARE STILL (owner 28 Nov, static-2: least dynamic wins): no line growing, no stop rising, no pan. */
 /* ---------- ONE ANIMATION FORMAT (16 Nov): <svg class="sa">, parts s1..s8 drawn in a second apart, mv-* always moving; sa-auto plays a still diagram. § */
@@ -4381,7 +4439,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .sa .s8, .sa-auto > :nth-child(8), .sa-auto > :nth-child(n+9) { animation: sa-s8 10s linear infinite both; }
 @keyframes sa-flow { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
 .sa .mv-flow { stroke-dasharray: 4 4; animation: sa-flow .8s linear infinite; } .sa .mv-flow.b { stroke-dashoffset: 4; animation-delay: -.4s; }
-@keyframes sa-jig { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.5px, -1px); } 50% { transform: translate(-1px, 1.5px); } 75% { transform: translate(-1.5px, -1px); } }
+@keyframes sa-jig { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(var(--um17), -1px); } 50% { transform: translate(-1px, var(--um17)); } 75% { transform: translate(calc(-1 * var(--um17)), -1px); } }
 .sa .mv-jig { animation: sa-jig .7s linear infinite; }
 .sa .mv-jig:nth-of-type(3n) { animation-duration: .55s; } .sa .mv-jig:nth-of-type(3n+1) { animation-direction: reverse; }
 @keyframes sa-slide { 0%, 10% { transform: translate(0, 0); } 70%, 100% { transform: translate(var(--x, 0px), var(--y, 0px)); } }
@@ -4403,11 +4461,11 @@ img, video { object-position: 50% var(--crop-y); }
 html.eink, html.eink body { background: var(--eink-paper); color: var(--eink-ink); }
 html.eink body > :not(#eink) { display: none !important; }
 html.eink *, html.eink *::before, html.eink *::after { animation: none !important; transition: none !important; box-shadow: none; text-shadow: none; }
-#eink { display: block; box-sizing: border-box; min-height: 100vh; padding: 3vmin 4vmin; font: 700 clamp(18px, 5.2vmin, 48px)/1.25 system-ui, sans-serif;
+#eink { display: block; box-sizing: border-box; min-height: 100vh; padding: 3vmin 4vmin; font: 700 clamp(var(--u1), 5.2vmin, var(--u9))/1.25 system-ui, sans-serif;
   background: var(--eink-paper); color: var(--eink-ink); overflow-wrap: anywhere; }
 #eink .ek-now { font-size: 1.25em; margin: 0 0 .5em; padding-bottom: .3em; border-bottom: .12em solid var(--eink-ink); }
 #eink .ek-rows { list-style: none; margin: 0; padding: 0; }
-#eink .ek-row { border-bottom: 2px solid var(--eink-ink); }
+#eink .ek-row { border-bottom: var(--s0) solid var(--eink-ink); }
 #eink .ek-tick { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5em; padding: .35em 0; min-height: 1.6em; cursor: pointer; }
 #eink .ek-tick input { appearance: none; -webkit-appearance: none; flex: none; box-sizing: border-box; width: 1.1em; min-width: 1.1em; height: 1.1em; min-height: 0; margin: 0; padding: 0; border-radius: 0; border: .12em solid var(--eink-ink); background: var(--eink-paper); }
 #eink .ek-tick input:checked { background: var(--eink-ink); }
