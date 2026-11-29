@@ -1102,7 +1102,7 @@ function answerParts_(raw) {
   why = why.replace(/^((?:\s*<[a-z][^>]*>)*\s*)([a-z])(?=[a-z])/, (w, tags, c) => tags + c.toUpperCase());
   return { head: head, why: seen(why) ? why : '' };
 }
-function answerSay_(answer, choices, right, order) {
+function keySay_(answer, choices, right, order) {
   const opts = choices || [], ks = (right || []).filter(k => k > 0 && k <= opts.length);
   /* ONE ANSWER FORMAT (UNIFY AFTER 7, 23 Nov): a pick's answer is its key alone -- the letters and their options' words; `answer` is its working, not said here. */
   if (ks.length && !order) {

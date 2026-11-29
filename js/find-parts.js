@@ -324,7 +324,7 @@ function answerParts_(raw) {
 /* THE ANSWER AS THE ONE QUESTION CARD SAYS IT (owner, 22 Nov: the site and the Sunday email alike, backend/cards-gen.gs copies this): the mark
    scheme's head (answerParts_); a pick question its key's letters and their options' words ("C 0.15 × 0.08 = 0.012"), never the scheme's
    text. No letter where the options are letters themselves. `right` is the 1-based right options; `order` an ordering, said by its head. */
-function answerSay_(answer, choices, right, order) {
+function keySay_(answer, choices, right, order) {
   const opts = choices || [], ks = (right || []).filter(k => k > 0 && k <= opts.length);
   /* ONE ANSWER FORMAT (UNIFY AFTER 7, 23 Nov): a pick's answer is its key alone -- the letters and their options' words; `answer` is its working, not said here. */
   if (ks.length && !order) {

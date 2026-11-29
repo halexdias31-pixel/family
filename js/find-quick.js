@@ -116,7 +116,9 @@ const stuffSeen_ = () => { const k = JSON.stringify([STUFF.filters, USER ? USER.
 function paintStuffSoon_() {
   const F = FINDER;
   let now = true;
-  try { now = !!(finderTagsAt_() || finderTagsLook_() || stuffSeen_()); } catch (e) { now = true; }
+  /* A DOOR OPENS IN ONE PAINT (owner, 29 Nov: the Docket "jumped"): a door alone is counted now, never a loader first and the list after. */
+  const door = STUFF.filters.length === 1 && STUFF.filters[0].field === 'kindLabel' && FRONT_WARM.at.indexOf(STUFF.filters[0].value) !== -1;
+  try { now = !!(door || finderTagsAt_() || finderTagsLook_() || stuffSeen_()); } catch (e) { now = true; }
   if (now || typeof requestAnimationFrame !== 'function') return paintStuff();
   findMenuFill_(F, [{ type: 'wait', on: true }]);
   const want = JSON.stringify(STUFF.filters), at = PAGE[F.id] || 0;

@@ -11,11 +11,11 @@
 
 ## Every typed value
 
-- 4918 significant typed values
+- 4919 significant typed values
 - given by a person (`given_by: "person"` fields, the scale inputs): 303
 - style.css lengths on the scale: 13
 - style.css lengths off the scale: 74
-- unexplained: 4528
+- unexplained: 4529
 
 Most common unexplained keys: `action` 356, `to` 292, `why` 236, `say` 176, `shows` 174, `label` 164, `note` 130, `sort_order` 117, `of` 110, `handler` 106, `notes` 95, `also` 78, `document_type` 63, `reason` 60, `max` 57, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `evidence` 28, `slot` 26, `q` 23, `has` 23
 
