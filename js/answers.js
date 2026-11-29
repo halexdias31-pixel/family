@@ -392,8 +392,8 @@ function ansRefresh_(keys) {
       const v = typeof ansRead_ === 'function' ? ansRead_(k) : (ansValue_(k) || '');
       if (el.value === v) return;
       el.value = v;
-      /* REDRAWN BY THE PAD'S OWN DRAWING (`kpRender_`), which knows a worded box from a maths one: § */
-      if (el.classList.contains('kp-in') && typeof kpRender_ === 'function') kpRender_(el);
+      /* REDRAWN: the line's drawing under it (answer-line.js `ansLineShow_`). */
+      if (el.classList.contains('ans-in') && typeof ansLineShow_ === 'function') ansLineShow_(el);
       const card = el.closest('.qcard');
       [card && card.querySelector('.qp-mark[data-accept]'), card && card.querySelector('.qp-keep')].forEach(m => {
         if (!m) return;
@@ -669,9 +669,8 @@ window.addEventListener('storage', e => {
     document.querySelectorAll('[data-do="qp-ans"][data-k]').forEach(el => {
       if (el.getAttribute('data-k') !== k || el.value === v) return;
       el.value = v;
-      if (el.classList.contains('kp-in') && typeof kpRender_ === 'function') kpRender_(el);
+      if (el.classList.contains('ans-in') && typeof ansLineShow_ === 'function') ansLineShow_(el);
     });
-    if (typeof KP_UNDO !== 'undefined' && KP_UNDO && typeof KP_UNDO.delete === 'function') KP_UNDO.delete(k);
     ansRefresh_([k]);
     ansSavedPaint_();
   } catch (err) { /* a page mid-change: the answer is already dropped */ }
@@ -684,8 +683,7 @@ function findKeep_(id) {
     const host = document.getElementById('s-' + id);
     if (!host) return false;
     const a = document.activeElement;
-    if (a && host.contains(a) && a.matches && a.matches('[data-do="qp-ans"], .kp-in, textarea, input')) return true;
-    if (document.documentElement.classList.contains('kp-up')) return true;
+    if (a && host.contains(a) && a.matches && a.matches('[data-do="qp-ans"], .ans-in, textarea, input')) return true;
     return typeof PAD_ST !== 'undefined' && !!PAD_ST;
   } catch (e) { return false; }
 }

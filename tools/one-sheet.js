@@ -176,7 +176,7 @@ function split(html) {
 function wrong(html, lines) {
   const { sheets, outside } = split(String(html || ''));
   if (sheets.length !== 1) return sheets.length + ' sheets';
-  if (/\bkp-in\b|\bqpad\b|\bqp-cell\b|<textarea|<input/.test(outside)) return 'an answer element outside the sheet';
+  if (/\bans-in\b|\bqpad\b|\bqp-cell\b|<textarea|<input/.test(outside)) return 'an answer element outside the sheet';
   if (/\bqp-face\b|data-do="qp-paper|\bqp-ans-row\b|\bqp-bar\b/.test(html)) return 'a face or face-swap tile';
   const n = (/data-lines="(\d+)"/.exec(sheets[0]) || [])[1];
   if (String(n) !== String(lines)) return 'lines ' + n + ', the data says ' + lines;
@@ -236,7 +236,7 @@ async function run(o) {
   if (prove && sample) {
     const breaks = {
       'a second sheet': sample.html + '<div class="qp-sheet" data-lines="1"></div>',
-      'a box outside it': sample.html + '<label class="qp-ans"><textarea class="qp-ans-in kp-in"></textarea></label>',
+      'a box outside it': sample.html + '<label class="qp-ans"><input class="qp-ans-in ans-in"></label>',
       'a face-swap tile': sample.html.replace('</div>', '<button class="tile" data-do="qp-paper">Paper</button></div>'),
       'two notes on one sheet': sample.html.replace(/(<p class="qpad-note)/, '<p class="qpad-note"></p>$1'),
       'the wrong line count': sample.html.replace(/data-lines="\d+"/, 'data-lines="99"'),

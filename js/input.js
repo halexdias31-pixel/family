@@ -4,7 +4,7 @@
    rules (keypad-*.js) sit above this: a box the keypad serves is typing, so no tool key fires in it. */
 
 /* SOMEBODY IS TYPING: a field, an editable, or a box the site keypad is serving. */
-const inputTyping_ = t => !!(t && (t.isContentEditable || (t.closest && t.closest('input, textarea, select, [contenteditable], .kp-in, [data-kpb]'))));
+const inputTyping_ = t => !!(t && (t.isContentEditable || (t.closest && t.closest('input, textarea, select, [contenteditable], .ans-in, [data-kpb]'))));
 const inputBare_ = e => !(e.metaKey || e.ctrlKey || e.altKey);
 
 /* KEYS TO ACTIONS: `map` is key (or code) -> action; `fn(action, down, e)` runs when `when(e)` allows, and the key is
