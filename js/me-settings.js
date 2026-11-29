@@ -502,7 +502,8 @@ function ownCardSections_(col) {
   const g = myGroups_();
   const sent = [].concat(...Object.keys(g).map(k => g[k] || [])).filter(f => RETIRED_FIELDS_.indexOf(f) === -1);
   /* `col` (469): the Students face edits every account's four, whatever your rank; Tutors the rest, less what the Staff hub edits. None: both. */
-  const all = cardSections_({ own: true, sent, bare: !cardMine_() });
+  /* NO AVAILABILITY GRID (owner, 29 Nov): when a tutor can teach is the gaps in their Docket (booking.gs tutorAvail_), never typed, so its section is not offered. */
+  const all = cardSections_({ own: true, sent, bare: !cardMine_() }).filter(s => s.id !== 'week');
   const you = all.filter(s => OWN_CARD_SECTIONS_.indexOf(s.id) !== -1);
   const staff = all.filter(s => OWN_CARD_SECTIONS_.indexOf(s.id) === -1 && s.list.length);
   if (!col) return you.concat(staff);
@@ -515,7 +516,7 @@ const OWN_SEC_TITLE_ = { picture: 'Picture', name: 'Name', handle: 'Handle', sea
   photos: 'Photographs', words: '3 words', glance: 'At a glance', quals: 'Qualifications', jobs: 'Jobs', where: text_('where-you-teach'), week: 'Available' };
 /* EACH SECTION ON ONE COLUMN FOR EVERYONE, the lowest rank it applies to (469): the owner, "the lowest common denominator". */
 const OWN_SEC_OF_SET_ = { account: OWN_CARD_SECTIONS_, family: [],
-  staff: ['seat', 'size', 'manager', 'headline', 'photos', 'words', 'glance', 'quals', 'jobs', 'where', 'week'] };
+  staff: ['seat', 'size', 'manager', 'headline', 'photos', 'words', 'glance', 'quals', 'jobs', 'where'] };
 /* THE RATE, THE SEAT AND THE CLASS SIZE HAVE ONE HOME, the Rate and class size card (620); the hub's Pricing only tries figures and points here. */
 const ownCardFields_ = () => [].concat(...ownCardSections_().map(s => s.list));
 

@@ -1128,11 +1128,19 @@ function wants_(r, kind) {
   if (!K || K.always || !K.col) return true;
   return notifyCellOn_(r, K);
 }
-/* A PARENT GETS NOTHING UNTIL THEY TICK IT (owner, 11 Nov): blank is off where the kind reaches them as a parent; a tutor's own kinds stay on. */
+/* A BLANK CELL IS ITS FIELD'S DEFAULT FOR THE ROLES IT REACHES THEM BY (kinds.json person.fields `def`, roleDefault_): a parent's is off until ticked. */
 function notifyCellOn_(r, K) {
   const v = S(r && r[K.col]);
   if (v !== '') return TRUE_(v);
-  return notifyHow_(r, K).indexOf('client') === -1;
+  return roleDefault_(K.col, notifyHow_(r, K)) !== false;
+}
+/* ONE TABLE OF DEFAULTS BY ROLE (owner queue 29 Nov, 12): a field's `def`, or its {role: value, "*": other} row for the lowest-ranked role held. */
+function roleDefault_(field, roles) {
+  const d = askProps_(field).def;
+  if (!d || typeof d !== 'object') return d;
+  const ranks = SHARED_SETTINGS.roles.ranks, rank = x => ranks.indexOf((SHARED_SETTINGS.roles.ids[x] || {}).rank);
+  const held = (roles || []).filter(x => Object.prototype.hasOwnProperty.call(d, x)).sort((a, b) => rank(a) - rank(b));
+  return held.length ? d[held[0]] : d['*'];
 }
 
 /* ---------- AND WHEN IT SAYS NO, IT IS WRITTEN DOWN, NOT DROPPED § */

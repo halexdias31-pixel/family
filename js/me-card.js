@@ -369,20 +369,20 @@ const cardSeatPh_ = rate => rate > 0 ? 'usual' : '';
 function cardSeatShown_(f, rate, frac) {
   if (!(rate > 0)) return '';
   const s = seatShare_({ extraSeat: frac });
-  return s.seatOwn ? pence_(s.cRaw * rate).toFixed(2) : '';
+  return s.seatOwn ? money_(s.cRaw * rate).toFixed(2) : '';
 }
 /* POUNDS TYPED INTO A PART → THE SHARE THE HIDDEN BOX HOLDS. § */
 function cardSeatShare_(f, typed, rate, was) {
   const s = String(typed == null ? '' : typed).trim(), P = num(s);
   const cell = String(was == null ? '' : was).trim();
   const usual = s === '' || isNaN(P) || (f === 'extra_seat_rate' && P === 0);
-  if (cardSeatShown_(f, rate, cell) === (usual ? '' : pence_(P).toFixed(2))) return cell;
+  if (cardSeatShown_(f, rate, cell) === (usual ? '' : money_(P).toFixed(2))) return cell;
   return usual ? '' : String(Math.round(P / rate * 1e6) / 1e6);
 }
 /* A PART PAST WHAT THE SERVER TAKES, read as the typed share: the tutor's 0 to `STAFF_SEAT_MAX` (620), @family.'s 0 to 2. */
 const cardSeatTop_ = f => askProps_(f).max;
 const cardSeatOff_ = (f, v) => { const x = num(v); return !isNaN(x) && (x < 0 || x > cardSeatTop_(f)); };
-const cardSeatOffSay_ = (rate, f) => 'An extra seat adds ' + fmtMoney_(0) + ' to ' + fmtMoney_(pence_(rate * STAFF_SEAT_MAX_()), 'hour') + ' — at most what the first student pays.';
+const cardSeatOffSay_ = (rate, f) => 'An extra seat adds ' + fmtMoney_(0) + ' to ' + fmtMoney_(money_(rate * STAFF_SEAT_MAX_()), 'hour') + ' — at most what the first student pays.';
 /* ---------- THREE CARDS, ONE PRICE (620): `cardSeatParts_` and `cardGroupTotal_` are core-price.js's, the booking's own sums. */
 /* THE EXTRA SEAT CARD'S LINE: the tutor's part of each extra student, in pounds. */
 function cardSeatSay_(rate, seat) {
@@ -420,7 +420,7 @@ function cardRateHtml_(L, val, box, e) {
   /* THE POUNDS BOX AND ITS HIDDEN SHARE: forms.json's `card-seat`. */
   const pound = formOf_('card-seat', val, { ctx: rate, only: ['extra_seat_rate'],
     with: () => ({ label: own ? 'yours, £/h' : 'theirs, £/h', readonly: !live,
-      extra: `type="number" min="0" max="${live ? pence_(rate * STAFF_SEAT_MAX_()) : 0}" step="0.01" placeholder="${esc(cardSeatPh_(rate))}"` }) });
+      extra: `type="number" min="0" max="${live ? money_(rate * STAFF_SEAT_MAX_()) : 0}" step="0.01" placeholder="${esc(cardSeatPh_(rate))}"` }) });
   const bar = own || (typeof may_ === 'function' && may_('admin'))
     ? shareBarBox_(cardShareBar_(rate, val('extra_seat_rate'))) : '';
   return box('rate_per_hour', {}) + bar
@@ -463,7 +463,7 @@ function cardSeatSync_(form, t, ev) {
   if (t === rateBox) {
     sec.querySelectorAll('[data-pound]').forEach(b => {
       b.disabled = !(rate > 0);
-      b.max = String(rate > 0 ? pence_(rate * cardSeatTop_(b.dataset.pound)) : 0);
+      b.max = String(rate > 0 ? money_(rate * cardSeatTop_(b.dataset.pound)) : 0);
       b.placeholder = cardSeatPh_(rate);
       if (b.dataset.typed) { share(b); return; }
       const h = hid(b.dataset.pound);

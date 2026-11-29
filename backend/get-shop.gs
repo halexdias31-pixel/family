@@ -89,7 +89,7 @@ function jobCardWhat_(j, x, viewerIsAdmin, cfg) {
     tutorPay: (viewerIsAdmin || iTeach) && S(j.tutor_pay) !== '' ? N(j.tutor_pay) : '',
     adminKeeps: viewerIsAdmin && S(j.admin_profit) !== '' ? N(j.admin_profit) : '',
     /* THE ROOM AND CARD FEES, so the admin's card adds up: client pays = tutor + this + admin. */
-    feesKept: viewerIsAdmin ? Math.round((N(j.venue_cost) + N(j.card_fees)) * 100) / 100 : '',
+    feesKept: viewerIsAdmin ? money_(N(j.venue_cost) + N(j.card_fees)) : '',
     /* AND WHICH TERM, so the card can say when. `term_name` is the column; `term` is what I
        called it and it does not exist. */
     term: S(j.term_name),

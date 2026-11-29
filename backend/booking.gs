@@ -156,7 +156,7 @@ function tutorsIn(jobId)  { return participantsOf(jobId).filter(p => p.role === 
 /* WHAT A BOOKING EARNS, FROZEN WHEN IT IS AGREED (docs/history/353) § */
 function jobMoneyFreeze_(row, cfg, now) {
   if (!row || S(row.priced_at) !== '' || S(row.gross) === '') return null;
-  const r2 = x => Math.round(x * 100) / 100;
+  const r2 = money_;
   const gross = N(row.gross);
   const pct = Math.max(0, N((cfg || {}).card_fee_pct)), fixed = Math.max(0, N((cfg || {}).card_fee_fixed));
   const fees = gross > 0 ? r2(gross * pct / 100 + fixed) : 0;
@@ -276,7 +276,7 @@ function payStatement_(tutor, ym) {
   if (!tutor || !m) return null;
   const y = Number(m[1]), mo = Number(m[2]) - 1, me = key(personDisplayName(tutor));
   const cfg = config();
-  const r2 = x => Math.round(x * 100) / 100;
+  const r2 = money_;
   /* THE FIRST FIGURE WRITTEN WINS: the booking's own price, else the money frozen when it was agreed (353). */
   const cash = (j, a, b) => S(j[a]) !== '' ? N(j[a]) : N(j[b]);
   const rows = [];
@@ -891,7 +891,7 @@ function serverPrice_(body, data) {
   });
   const SH = P.bookShares_(L), e = L.earn;
   if (!SH || !e) return null;
-  const p2 = x => String(Math.round((Number(x) || 0) * 100) / 100);
+  const p2 = x => String(money_(x));
   return { price: String(SH.pays), profit: String(SH.admin), tutorPay: String(SH.tutor),
            gross: p2(e.charged), tutorPayout: p2(e.tutorPayout), travel: p2(e.travel), venueCost: p2(e.venue), cardFees: p2(e.cardFees), netProfit: p2(e.net) };
 }

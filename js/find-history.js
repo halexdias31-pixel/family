@@ -754,7 +754,7 @@ function bibleEnd_(items) {
   }
   if (items.length === 1) return end([first.name + '. ', { b: SWIPE_UP + ' for it.' }]);
   const to = first.bb === last.bb ? last.ch + ':' + last.v : last.name;
-  return end([first.name + ' to ' + to + '. ', { b: `${SWIPE_UP} for the ${items.length.toLocaleString('en-GB')} verses.` }]);
+  return end([first.name + ' to ' + to + '. ', { b: `${SWIPE_UP} for the ${items.length.toLocaleString(locale_())} verses.` }]);
 }
 
 /* EVERY VERSE A CARD ON THE EVERYDAY LIST (499), as the Quran's: § */

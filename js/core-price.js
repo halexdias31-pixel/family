@@ -28,7 +28,6 @@ function promoApplies(p, ctx) {
   }
 }
 
-const pence_ = x => Math.round((Number(x) || 0) * 100) / 100;
 const RATE_KEYS_ = ['base', 'subject', 'complexity', 'level', 'daytime', 'students'];
 
 /* THE RUNNING TOTAL after a given row has applied. § */
@@ -38,7 +37,7 @@ function runningAfter(key, L) {
                  level: L.L, daytime: (Number(L.D) || 1) * (Number(L.T) || 1), students: L.fChildrenAll };
   /* ROUNDED TO THE PENNY AT EVERY LINE (owner, 8 Nov), so each line's figure is the product of what the row shows. */
   for (const k of RATE_KEYS_) {
-    if (k !== 'base') p = pence_(p * (Number(step[k]) || 1));
+    if (k !== 'base') p = money_(p * (Number(step[k]) || 1));
     if (k === key) return p;
   }
   /* NET ON ONE ROW (owner, 7 Nov): the venue's rate, unless the family provides the space. */
@@ -110,17 +109,17 @@ function bookMoney_(m) {
     : discountType === '%' ? teaching * Math.min(discountValue, 100) / 100
     : discountValue;
   const tutor = pos(m.tutorPay), p = pos(m.feePct) / 100, f = pos(m.feeFixed);
-  const discount = Math.min(Math.round(asked * 100) / 100, teaching);
+  const discount = Math.min(money_(asked), teaching);
   const scale = teaching > 0 ? 1 - discount / teaching : 1;
-  const tutorPayout = Math.round((tutor * scale + travel) * 100) / 100;
-  const charged = Math.round((gross - discount) * 100) / 100;
-  const cardFees = charged > 0 ? Math.round((charged * p + f) * 100) / 100 : 0;
+  const tutorPayout = money_(tutor * scale + travel);
+  const charged = money_(gross - discount);
+  const cardFees = charged > 0 ? money_(charged * p + f) : 0;
   /* THE MANAGERS' PART OF THE EXTRA-SEAT MONEY, after the discount like the tutor's (`chainShares_`); it comes out of @family.'s. */
   const seatMoney = pos(m.seatMoney) * scale;
   const managers = ((m.chain && m.chain.managers) || []).map(x => ({ id: x.id, name: x.name, share: x.share,
-    amount: Math.round(seatMoney * x.share * 100) / 100 }));
-  const managerTotal = Math.round(managers.reduce((a, x) => a + x.amount, 0) * 100) / 100;
-  const net = Math.round((charged - tutorPayout - venue - cardFees - managerTotal) * 100) / 100;
+    amount: money_(seatMoney * x.share) }));
+  const managerTotal = money_(managers.reduce((a, x) => a + x.amount, 0));
+  const net = money_(charged - tutorPayout - venue - cardFees - managerTotal);
   return { managers, managerTotal, seatMoney, travel,
     gross, discount, discountType, discountValue, discountCode: String(d.code || ''),
     absorbedBy: discount ? text_('shared-with-tutor') : '',
@@ -153,11 +152,11 @@ function chainShares_(tutorId, people) {
 function bookShares_(L) {
   const e = L && L.earn;
   if (!e || !(Number(L.total) > 0)) return null;
-  const n = Math.max(1, Number(L.splitShares) || 1), p2 = x => Math.round((Number(x) || 0) / n * 100) / 100;
+  const n = Math.max(1, Number(L.splitShares) || 1), p2 = x => money_((Number(x) || 0) / n);
   const pays = p2(e.charged), tutor = p2(e.tutorPayout), fees = p2(e.venue + e.cardFees);
   const managers = (e.managers || []).map(x => ({ name: x.name, share: x.share, amount: p2(x.amount) }));
   const up = managers.reduce((a, x) => a + x.amount, 0);
-  return { pays, tutor, fees, managers, admin: Math.round((pays - tutor - fees - up) * 100) / 100 };
+  return { pays, tutor, fees, managers, admin: money_(pays - tutor - fees - up) };
 }
 
 /* THE RUNNING RATE JUST BEFORE A ROW (the breakdown's `of`): `runningAfter` the row above it, so the card and the price round alike. */
@@ -177,7 +176,7 @@ function priced_(v) {
 /* THE PARTS AS PRICED, through `seatShare_` (the booking's own reader): a blank is the config's usual. */
 function cardSeatParts_(rate, seat) {
   const s = seatShare_({ extraSeat: seat });
-  return { k: s.cUsed, kOwn: s.seatOwn, kx: pence_(rate * s.cUsed) };
+  return { k: s.cUsed, kOwn: s.seatOwn, kx: money_(rate * s.cUsed) };
 }
 /* WHAT n STUDENTS PAY AN HOUR: the booking's own seat line (`priceSeats_`, `runningAfter`), before subjects, level, day and time multiply it. */
 const cardGroupTotal_ = (rate, seat, n) => runningAfter('students',
@@ -337,9 +336,9 @@ function priceWaitlist_(spec, knobs) {
   const hourly = (num(spec.room) || 0) + tutor + knobs.cv('waitlist_extra_seat') * (seats - 1);
   const hours = knobs.cv('h') || 2;
   /* Rounded to the penny at the seat, not at the total, so the seats add up to what each is charged. */
-  const perSeatHour = Math.round((hourly / seats) * 100) / 100;
-  return { seats, hours, hourlyWhole: Math.round(hourly * 100) / 100, perSeatHour,
-           perSeatSession: Math.round(perSeatHour * hours * 100) / 100 };
+  const perSeatHour = money_(hourly / seats);
+  return { seats, hours, hourlyWhole: money_(hourly), perSeatHour,
+           perSeatSession: money_(perSeatHour * hours) };
 }
 
 /* WHO COULD TAKE A NO-PREFERENCE BOOKING (owner, 28 Nov): a tutor with their own rate who teaches every subject at that level
@@ -462,23 +461,23 @@ function priceMoney_(spec, knobs, p) {
   /* SPLITTING DIVIDES BOTH FIGURES. § */
   const splitShares = splitOthers + 1;
   /* THE HOURLY RATE THE ROWS SHOW, penny-rounded line by line (`runningAfter`), so gross = rows × hours exactly. */
-  const rate = pence_(runningAfter('students', p.rows) * discountFactor * promoAdj);
+  const rate = money_(runningAfter('students', p.rows) * discountFactor * promoAdj);
   const chargePerHour = (rate + V) / splitShares;
   const teachTotal = hoursTotal ? chargePerHour * hoursTotal : null;
 
   /* THE SHARES ADD UP TO WHAT THE CLIENT PAYS, so each comes from the same numbers. */
   /* TUTOR = THEIR OWN RATE FOR THE FIRST SEAT + THEIR EXTRA-SEAT RATE FOR EACH OTHER, × HOURS (owner, 8 Nov); @family. keeps the rest of the teaching. */
-  const r = pence_(runningAfter('daytime', p.rows) * discountFactor * promoAdj);
+  const r = money_(runningAfter('daytime', p.rows) * discountFactor * promoAdj);
   /* THE EXTRA-SEAT MONEY IS SHARED UP THE MANAGER CHAIN (`chainShares_`); the 1-to-1 rate stays the tutor's. */
   const chain = chainShares_(p.tutorRow && p.tutorRow.personId, (typeof DATA !== 'undefined' && DATA && DATA.tutors) || []);
-  const seatHour = pence_(r * cUsed * Math.max(0, (p.rows.n || 1) - 1));
-  const tutorHour = pence_(r + seatHour * chain.tutor);
+  const seatHour = money_(r * cUsed * Math.max(0, (p.rows.n || 1) - 1));
+  const tutorHour = money_(r + seatHour * chain.tutor);
   const tutorPay    = Math.min(tutorHour, rate) * hoursTotal;
   const profitTotal = rate * hoursTotal - tutorPay;
   const venueTotal  = V * hoursTotal;                                   // venue gets
   /* TRAVEL: per whole lesson (not per child), £0 when the lesson is online (the Online venue row); only once there is a priced total. */
   const lessons = sessionDates.length || slots || 0;
-  const travel = (hoursTotal && !p.online && rate > 0) ? pence_(knobs.travelFee() * lessons) : 0;
+  const travel = (hoursTotal && !p.online && rate > 0) ? money_(knobs.travelFee() * lessons) : 0;
   const cost        = tutorPay + venueTotal;                            // what the job costs us
 
   /* THE TUTOR'S REAL £/HOUR, shown (never clamped) so a discount under minimum wage is seen. */
