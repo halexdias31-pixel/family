@@ -55,9 +55,16 @@
   --u29: 50.4846rem;
   --u31: 66.1635rem;
   --u48: 659.207rem;
-  --fm5: 22.3771px;
   --fm4: 25.6173px;
   --f1: 50.3712px;
+  --raised: #0a0a0a;
+  --sunk: #050505;
+  --line: #242424;
+  --line-soft: #171717;
+  --ink: #e6e6e6;
+  --dim: #999999;
+  --faint: #858585;
+  --tag-other: #bdbdbd;
   /* end generated:scale */
   /* WHERE A CROPPED PICTURE KEEPS ITS MIDDLE (owner, 17 Nov): a portrait's face is in its top third, so every cover crop keeps the top, never a cut-off head. */
   --crop-y: 22%;
@@ -67,18 +74,18 @@
 
   /* A TERMINAL. Black, monospace, white text — and colour held back so that when it appears it means something. § */
   --bg:        #000000;
-  --raised:    color-mix(in srgb, var(--white) 4%, var(--black));
-  --sunk:      color-mix(in srgb, var(--white) 2%, var(--black));
-  --line:      color-mix(in srgb, var(--white) 14%, var(--black));
-  --line-soft: color-mix(in srgb, var(--white) 9%, var(--black));
+  /* --raised: generated from --greys */
+  /* --sunk: generated from --greys */
+  /* --line: generated from --greys */
+  /* --line-soft: generated from --greys */
   /* EVERY VIDEO'S LETTERBOX, a player's and a clip's alike: black, not `--bg`, because the
      bars round a picture are black on every screen there is, whatever colour the page around them. */
   --letterbox: var(--black);
 
-  --ink:       color-mix(in srgb, var(--white) 90%, var(--black));
-  --dim:       color-mix(in srgb, var(--white) 60%, var(--black));
+  /* --ink: generated from --greys */
+  /* --dim: generated from --greys */
   /* ---------- FAINT, BUT STILL READABLE § */
-  --faint:     color-mix(in srgb, var(--white) 52%, var(--black));
+  /* --faint: generated from --greys */
 
   --green:     var(--good);   /* a subject. Reserved — nothing else uses it. */
   --purple:    #b98cff;   /* a venue */
@@ -86,6 +93,9 @@
   --pink:      var(--hue-6);
   /* A TUTOR, and a paper tag. § */
   --coral:     var(--hue-0);
+  /* THE GREYS, EACH A STEP FROM BLACK TOWARD WHITE (owner, 29 Nov: white text on black), in percent; tools/bundle.js writes each as hex in the
+     generated:scale block, so the served CSS has no color-mix() (Safari 16.2+; children's older iPads). */
+  --greys: raised 4, sunk 2, line 14, line-soft 9, ink 90, dim 60, faint 52, tag-other 74;
   --white:  #ffffff;   /* plain white and black, for shadows and highlights mixed from tokens */
   --black:  #000000;
   /* THE E-INK PAGE (?eink, js/map.js dkEinkPaint_): pure black on white, nothing between. */
@@ -115,7 +125,7 @@
   --tag-check:   var(--hue-8);
   /* A TUTOR'S JOBS (8 Nov), warm beside the qualifications' blue. */
   --tag-job:     var(--warn);
-  --tag-other:   color-mix(in srgb, var(--white) 74%, var(--black));
+  /* --tag-other: generated from --greys */
   /* YOUR RESULT (463): attempted, correct and so on, yours alone. */
   --tag-mine:    #ffcf70;
 
