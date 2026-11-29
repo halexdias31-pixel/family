@@ -7299,6 +7299,7 @@ const qCardKeep_ = x => { if (x.key) Q_ITEM.set(x.key, x.item || x); };
 const qCardPic_ = x => { const was = qWas_(x), pic = was.stems.length ? qStemPic_(x, was) : ''; return pic ? { svg: pic } : null; };
 const qCardLook_ = x => 'qb favwrap qcard qb-part' + (isFav(x.key) ? ' is-fav' : '');
 const QT_KEY_OFF = /^(qp-check|qp-send|qp-cells-check|qp-noscheme|pad-|qt-pen|qt-inst)/;
+function qKeyOff_(x) { try { return !!qWas_(x).only; } catch (e) { return false; } }
 const qCardTiles_ = x => { const was = qWas_(x); try { const t = qtTiles_(x, was.ans && questionHasAns_(x) && !schemeOwed_(x));
 return was.only ? t.map(o => (o && QT_KEY_OFF.test(o.act || '') ? Object.assign({}, o, { off: true, on: false, pressed: false, note: 'not on an answer' }) : o)) : t; }
 catch (e) { oops_(e, 'question:spec'); return []; } };
@@ -13907,8 +13908,7 @@ function qtTiles_(x, ans) {
 if (!x || !x.key) return [];
 const art = true;
 const ids = QT_ROW.concat(art ? Object.keys(QT_DRAWING) : []);
-return [qtCheckOpts_(x)].concat(ids.map(qtTool_).filter(Boolean).map(t => qtToolOpts_(t, x)),
-[{ icon: 'undo', label: 'Undo', note: 'the last stroke', act: 'pad-undo', cls: 'qpad-undo', data: { key: x.key } }]).filter(Boolean);
+return [qtCheckOpts_(x)].concat(ids.map(qtTool_).filter(Boolean).map(t => qtToolOpts_(t, x))).filter(Boolean);
 }
 const qtItem_ = key => { try { return stuffItemsAll_().find(it => it && it.key === key) || null; } catch (e) { return null; } };
 const qtKeyOf_ = el => (el && el.getAttribute('data-key')) || '';
@@ -14324,8 +14324,18 @@ const rep = !r ? '' : (/FREQ=HOURLY/.test(r) ? 'every ' + ((/INTERVAL=(\d+)/.exe
 return [k ? k.replace('T', ' ') : '', rep, it.date && !dkRep_(it) ? 'due ' + it.date : '', it.course, it.weight !== '' && it.weight != null ? it.weight + '%' : '', it.mark ? 'mark ' + it.mark : '']
 .filter(Boolean).join(' · ');
 }
-const DK_ADD_KINDS = [{ kind: 'task', label: 'Add task', icon: 'plus', act: 'dk-qadd' }, { kind: 'event', label: 'Add event', icon: 'flag', act: 'dk-qevent' },
-{ kind: 'lesson', label: 'Add lesson', icon: 'join', act: 'dk-qlesson' }];
+const DK_SECTIONS = {
+standing: g => g.standing.map(i => dkStandLine_(i)),
+open: (g, now) => g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : '')),
+later: (g, now) => g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now))),
+lessons: (g, now) => dkLessonBlocks_(now),
+missed: g => (g.missed.length ? cardFold_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : []),
+terms: () => (typeof tdEvents_ === 'function' ? cardFold_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
+text: e.title + ' · ' + e.start + (e.end && e.end !== e.start ? ' – ' + e.end : '') })), 'dk-terms') : []),
+done: g => (g.done.length ? cardFold_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : []),
+add: () => [{ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] },
+{ type: 'field', look: 'dk-qadd-f', cap: 'When (an event)', blocks: [{ type: 'control', attrs: { class: 'dk-qwhen', type: 'datetime-local', 'aria-label': 'When the event starts' } }] }]
+};
 function dkLessonsFetch_() {
 if (DK.lessonsAsking || typeof api !== 'function' || !(typeof USER !== 'undefined' && USER)) return DK.lessonsAsking;
 DK.lessonsAsking = Promise.resolve(api({ action: 'lessons', personId: USER.personId || '' }))
@@ -14386,17 +14396,9 @@ toast('It is a lesson now'); DK.mk = -1; DK.lessons = null; DK.fresh = false; DK
 function dkCard_() {
 const now = dkNow_();
 if (DK.lessons == null && typeof USER !== 'undefined' && USER) dkLessonsFetch_();
-if (!may_('owner')) return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: dkLessonBlocks_(now), tiles: [] }));
-const g = dkSort_(dkLoad_(), now, dkLeavesNow_());
-return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [],
-body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : ''))).concat(g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now)))).concat(dkLessonBlocks_(now))
-.concat(g.missed.length ? cardFold_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : [])
-.concat(typeof tdEvents_ === 'function' ? cardFold_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
-text: e.title + ' · ' + e.start + (e.end && e.end !== e.start ? ' – ' + e.end : '') })), 'dk-terms') : [])
-.concat(g.done.length ? cardFold_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : [])
-.concat({ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] })
-.concat({ type: 'field', look: 'dk-qadd-f', cap: 'When (an event)', blocks: [{ type: 'control', attrs: { class: 'dk-qwhen', type: 'datetime-local', 'aria-label': 'When the event starts' } }] }),
-tiles: DK_ADD_KINDS.map(k => ({ icon: k.icon, label: k.label, act: k.act, cls: k.act === 'dk-qadd' ? 'is-submit' : '' })) }));
+const owner = may_('owner'), g = owner ? dkSort_(dkLoad_(), now, dkLeavesNow_()) : null;
+const sections = (((ITEM_KINDS.kinds.docket || {}).list || {}).order || {}).sections || [];
+return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: [].concat(...sections.filter(s => owner || s === 'lessons').map(s => DK_SECTIONS[s](g, now))) }));
 }
 const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); if (EINK) dkEinkTry_(); };
 const dkRedraw_ = () => { dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };

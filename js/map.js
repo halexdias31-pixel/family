@@ -531,8 +531,21 @@ function dkFacts_(it, now) {
   return [k ? k.replace('T', ' ') : '', rep, it.date && !dkRep_(it) ? 'due ' + it.date : '', it.course, it.weight !== '' && it.weight != null ? it.weight + '%' : '', it.mark ? 'mark ' + it.mark : '']
     .filter(Boolean).join(' · ');
 }
-const DK_ADD_KINDS = [{ kind: 'task', label: 'Add task', icon: 'plus', act: 'dk-qadd' }, { kind: 'event', label: 'Add event', icon: 'flag', act: 'dk-qevent' },
-  { kind: 'lesson', label: 'Add lesson', icon: 'join', act: 'dk-qlesson' }];
+/* EACH DOCKET SECTION BY NAME: kinds.json `docket.list.order.sections` says which, in what order. */
+const DK_SECTIONS = {
+  standing: g => g.standing.map(i => dkStandLine_(i)),
+  open: (g, now) => g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : '')),
+  later: (g, now) => g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now))),
+  lessons: (g, now) => dkLessonBlocks_(now),
+  missed: g => (g.missed.length ? cardFold_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : []),
+  /* TERM DATES ARE EVENTS ON THE ONE LIST (js/arcade.js tdEvents_: the one rule, your account's shift): the next four, folded, never ticked. */
+  terms: () => (typeof tdEvents_ === 'function' ? cardFold_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
+    text: e.title + ' · ' + e.start + (e.end && e.end !== e.start ? ' – ' + e.end : '') })), 'dk-terms') : []),
+  done: g => (g.done.length ? cardFold_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : []),
+  /* ADD ASKS THE KIND (owner, 27 Nov): a task (undated), an event (its first moment, a calendar entry), or a lesson (booked to the term's end; no payment on the site). */
+  add: () => [{ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] },
+    { type: 'field', look: 'dk-qadd-f', cap: 'When (an event)', blocks: [{ type: 'control', attrs: { class: 'dk-qwhen', type: 'datetime-local', 'aria-label': 'When the event starts' } }] }]
+};
 /* LESSONS ON THE DOCKET (owner, 28 Nov: booking without payments): each lesson is ONE record (backend lessons cell), and every Docket it is shared
    with — the learner's, the payer's, the tutor's, the owner's — draws that record (the lessons action sends each its copy: a child no price, only
    the owner the per-term paid tick). An online one carries its Google Meet link as a Join button on every copy. tools/lesson-book.js checks it. */
@@ -606,19 +619,10 @@ function dkCard_() {
   const now = dkNow_();
   if (DK.lessons == null && typeof USER !== 'undefined' && USER) dkLessonsFetch_();
   /* NOT THE OWNER: their Docket is the lessons shared with them, nothing else. */
-  if (!may_('owner')) return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: dkLessonBlocks_(now), tiles: [] }));
-  const g = dkSort_(dkLoad_(), now, dkLeavesNow_());
-  return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [],
-    body: g.standing.map(i => dkStandLine_(i)).concat(g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : ''))).concat(g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now)))).concat(dkLessonBlocks_(now))
-      .concat(g.missed.length ? cardFold_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : [])
-      /* TERM DATES ARE EVENTS ON THE ONE LIST (js/arcade.js tdEvents_: the one rule, your account's shift): the next four, folded, never ticked. */
-      .concat(typeof tdEvents_ === 'function' ? cardFold_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
-        text: e.title + ' · ' + e.start + (e.end && e.end !== e.start ? ' – ' + e.end : '') })), 'dk-terms') : [])
-      .concat(g.done.length ? cardFold_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : [])
-      .concat({ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] })
-      /* ADD ASKS THE KIND (owner, 27 Nov): a task (undated), an event (its first moment, a calendar entry), or a lesson (booked to the term's end; no payment on the site). */
-      .concat({ type: 'field', look: 'dk-qadd-f', cap: 'When (an event)', blocks: [{ type: 'control', attrs: { class: 'dk-qwhen', type: 'datetime-local', 'aria-label': 'When the event starts' } }] }),
-    tiles: DK_ADD_KINDS.map(k => ({ icon: k.icon, label: k.label, act: k.act, cls: k.act === 'dk-qadd' ? 'is-submit' : '' })) }));
+  /* UI DERIVE (owner, 29 Nov): the sections in kinds.json `docket.list.order`, the Add tiles the docket kind's actions (actions.json `card`, owner only). */
+  const owner = may_('owner'), g = owner ? dkSort_(dkLoad_(), now, dkLeavesNow_()) : null;
+  const sections = (((ITEM_KINDS.kinds.docket || {}).list || {}).order || {}).sections || [];
+  return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: [].concat(...sections.filter(s => owner || s === 'lessons').map(s => DK_SECTIONS[s](g, now))) }));
 }
 /* A CHANGE IS SAVED (dkSave_, the backend's todoTidy_) and every place that draws the Docket draws it again in the new order. */
 const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); if (EINK) dkEinkTry_(); };

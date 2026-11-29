@@ -167,6 +167,10 @@
   {"name":"tidyOldRows","run":true,"handler":"migrateOldRows_","roles":["admin"]},
   {"name":"renameHandles","run":true,"handler":"renameHandles_","roles":["admin"]},
   {"name":"seedHolidays","run":true,"handler":"seedHolidays","roles":["admin"],"arg":true},
-  {"name":"rerun","run":true,"handler":"runRerun_","roles":["admin"],"arg":true}
+  {"name":"rerun","run":true,"handler":"runRerun_","roles":["admin"],"arg":true},
+  {"name":"pad-undo","client":true,"say":"a tile only (UI derive, owner 29 Nov): drawn on the kinds' cards by kcActRow_, posts nothing","card":{"kinds":["question"],"icon":"undo","label":"Undo","note":"the last stroke","cls":"qpad-undo","audience":["anyone"],"offIf":"qKeyOff_","offNote":"not on an answer"}},
+  {"name":"dk-qadd","client":true,"say":"a tile only: the Docket's Add task (js/map.js)","card":{"kinds":["docket"],"icon":"plus","label":"Add task","cls":"is-submit","audience":["owner"]}},
+  {"name":"dk-qevent","client":true,"say":"a tile only: the Docket's Add event","card":{"kinds":["docket"],"icon":"flag","label":"Add event","audience":["owner"]}},
+  {"name":"dk-qlesson","client":true,"say":"a tile only: the Docket's Add lesson","card":{"kinds":["docket"],"icon":"join","label":"Add lesson","audience":["owner"]}}
  ]
 }

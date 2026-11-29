@@ -238,7 +238,7 @@ function classify(values, ctx) {
     if (factKeys.has(t.key) || factPaths.some(p => t.at.endsWith(p))) { tally.fact++; return; }
     const p = (P.principles || []).find(p => { const g = p.governs || {};
       return (!g.in || g.in.some(x => globOk(x, t.file))) && (!g.key || new RegExp(g.key).test(t.key)) && (!g.value || new RegExp(g.value).test(vs)); });
-    if (!p) { tally.unexplained++; unexplainedKeys.set(t.key, (unexplainedKeys.get(t.key) || 0) + 1); return; }
+    if (!p) { if (process.env.DERIVE_DUMP) console.log("U", t.file, t.key, JSON.stringify(t.value).slice(0,80)); tally.unexplained++; unexplainedKeys.set(t.key, (unexplainedKeys.get(t.key) || 0) + 1); return; }
     byPrin[p.id] = (byPrin[p.id] || 0) + 1;
     const r = p.test && TESTS[p.test] ? TESTS[p.test](vs, ctx) : true;
     if (r === false) { tally.breaks++; breaks.push({ p: p.id, at: t.at, value: vs }); } else tally.governed++;

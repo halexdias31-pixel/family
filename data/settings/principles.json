@@ -1,19 +1,128 @@
 {
-  "_about": "THE OWNER'S PRINCIPLES (owner, 29 Nov): why a typed value is what it is, machine-readable, so tools/derive.js can sort every typed value into governed (a principle makes it: the fixer moves it to what the principle gives), owner-fact (the owner said so: left alone) or unexplained (reported, counted in derive.json's ratchet). Add a principle or a fact here and the fixer needs Claude less. `governs` is the kind of value it covers: `in` file globs (style.css, js/*.js, backend/*.gs, data/settings/*.json), `key` a regex on the key name or CSS property, `value` a regex on the value as written. `test` names a mechanical test in tools/derive.js (TESTS); a principle with no test only explains.",
-  "principles": [
-    { "id": "lengths", "says": "every length is base x ratio^n or finger x ratio^n", "governs": { "in": ["style.css"], "value": "^-?[0-9.]+(rem|px|em)$" }, "test": "scale" },
-    { "id": "readings", "says": "a reading is one chapter", "governs": { "in": ["data/settings/kinds.json"], "key": "^(chapters?|reading|per_day)$" } },
-    { "id": "winner", "says": "when two values should be one, the most used wins; a derived value gives way to its base", "governs": { "key": "^$" } },
-    { "id": "order", "says": "lists run by least total time, the owner's own before facts", "governs": { "key": "^(order|rank|sort)$" } },
-    { "id": "audience", "says": "who sees an item is by relationship (kinds.json `audience`), never a hand list", "governs": { "in": ["data/settings/kinds.json"], "key": "^(audience|who)$" } },
-    { "id": "travel", "says": "travel is a flat 5 per in-person lesson", "governs": { "key": "^travel(_fee)?$" }, "test": "travel" },
-    { "id": "legible", "says": "no text under the smallest letter a child can read (--legible)", "governs": { "in": ["style.css"], "key": "^--legible$" } },
-    { "id": "durations", "says": "nothing moves by itself (least dynamic wins); a duration is 0 or a token", "governs": { "in": ["style.css"], "value": "^[0-9.]+m?s$" } },
-    { "id": "versions", "says": "ids, dates, versions and hashes are names, not quantities", "governs": { "key": "(^|_)(id|ids|date|at|ver|version|hash|stamp|seed|year|from|to|ref|url|href|src|path|file|key)$" } }
-  ],
-  "facts": {
-    "_about": "Values the owner gave: a key name, a dotted path tail, or file#path. Never moved by the fixer.",
-    "keys": ["--base", "--ratio", "--finger", "travel_fee", "price", "rate", "rates", "fee", "email", "phone", "ico", "insurer", "postcode", "max", "min", "limit", "label", "text", "title", "name", "hint", "help", "words", "about", "_about", "says", "note", "why"],
-    "paths": []
+ "_about": "THE OWNER'S PRINCIPLES (owner, 29 Nov): why a typed value is what it is, machine-readable, so tools/derive.js can sort every typed value into governed (a principle makes it: the fixer moves it to what the principle gives), owner-fact (the owner said so: left alone) or unexplained (reported, counted in derive.json's ratchet). Add a principle or a fact here and the fixer needs Claude less. `governs` is the kind of value it covers: `in` file globs (style.css, js/*.js, backend/*.gs, data/settings/*.json), `key` a regex on the key name or CSS property, `value` a regex on the value as written. `test` names a mechanical test in tools/derive.js (TESTS); a principle with no test only explains.",
+ "principles": [
+  {
+   "id": "lengths",
+   "says": "every length is base x ratio^n or finger x ratio^n",
+   "governs": {
+    "in": [
+     "style.css"
+    ],
+    "value": "^-?[0-9.]+(rem|px|em)$"
+   },
+   "test": "scale"
+  },
+  {
+   "id": "readings",
+   "says": "a reading is one chapter",
+   "governs": {
+    "in": [
+     "data/settings/kinds.json"
+    ],
+    "key": "^(chapters?|reading|per_day)$"
+   }
+  },
+  {
+   "id": "winner",
+   "says": "when two values should be one, the most used wins; a derived value gives way to its base",
+   "governs": {
+    "key": "^$"
+   }
+  },
+  {
+   "id": "order",
+   "says": "lists run by least total time, the owner's own before facts",
+   "governs": {
+    "key": "^(order|rank|sort)$"
+   }
+  },
+  {
+   "id": "audience",
+   "says": "who sees an item is by relationship (kinds.json `audience`), never a hand list",
+   "governs": {
+    "in": [
+     "data/settings/kinds.json"
+    ],
+    "key": "^(audience|who)$"
+   }
+  },
+  {
+   "id": "travel",
+   "says": "travel is a flat 5 per in-person lesson",
+   "governs": {
+    "key": "^travel(_fee)?$"
+   },
+   "test": "travel"
+  },
+  {
+   "id": "legible",
+   "says": "no text under the smallest letter a child can read (--legible)",
+   "governs": {
+    "in": [
+     "style.css"
+    ],
+    "key": "^--legible$"
+   }
+  },
+  {
+   "id": "durations",
+   "says": "nothing moves by itself (least dynamic wins); a duration is 0 or a token",
+   "governs": {
+    "in": [
+     "style.css"
+    ],
+    "value": "^[0-9.]+m?s$"
+   }
+  },
+  {
+   "id": "versions",
+   "says": "ids, dates, versions and hashes are names, not quantities",
+   "governs": {
+    "key": "(^|_)(id|ids|date|at|ver|version|hash|stamp|seed|year|from|to|ref|url|href|src|path|file|key)$"
+   }
   }
+ ],
+ "facts": {
+  "_about": "Values the owner gave: a key name, a dotted path tail, or file#path. Never moved by the fixer.",
+  "keys": [
+   "--base",
+   "--ratio",
+   "--finger",
+   "travel_fee",
+   "price",
+   "rate",
+   "rates",
+   "fee",
+   "email",
+   "phone",
+   "ico",
+   "insurer",
+   "postcode",
+   "max",
+   "min",
+   "limit",
+   "label",
+   "text",
+   "title",
+   "name",
+   "hint",
+   "help",
+   "words",
+   "about",
+   "_about",
+   "says",
+   "note",
+   "why",
+   "offNote",
+   "sections",
+   "say"
+  ],
+  "paths": []
+ },
+ "axioms": {
+  "_about": "THE SITE'S FOUNDATION (owner, 29 Nov): one purpose and two principles; every rule below them (the `principles` list) must follow from these, and a rule that clashes with another is deleted, since a clash means one of them is wrong.",
+  "purpose": "Children learn. Conditions: lawful where it runs; pays for itself; the owner lives without worry.",
+  "one_fact": "Each fact is stored once; everything else is derived from it. (Covers: derived beats typed; fewest kinds; natural units; most-used wins; who sees by relationship; any country; no checks as we go.)",
+  "least_effort": "The least effort for the person. (Covers: least total time on the Docket; fewest taps in Find; ask only if it narrows; nothing moves unless asked.)"
+ }
 }
