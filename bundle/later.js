@@ -4406,19 +4406,9 @@ const why = String(x.answer || '').trim() ? answerParts_(x.answer).why : '';
 const bits = [said, why].filter(b => b && ansPlain_(b) && ansPlain_(b) !== inBox);
 return bits.length ? fcG_('p', 'qp-fb qans-note', null, typeset_(bits.join(' \u2014 '))) : '';
 }
-function ansSlotBox_(x, slot, ask, hint) {
-const k = ansKey_(x) + '#' + slot, val = ansRead_(k);
-const field = cardBlock_({ type: 'group', tag: 'label', look: 'qp-ans gd-box', blocks: [{ type: 'group', tag: 'span', look: 'gd-ask', text: ask },
-hint ? { type: 'group', tag: 'span', look: 'gd-hint', text: hint } : ''], inner: kpField_(k, val, 'words', false, ask) });
-const send = typeof whoIs_ === 'function' && whoIs_() ? tile_({ send: true, act: 'qp-send', cls: 'qp-send' }) : '';
-if (!send) return field;
-const said = subBoxSay_(k, val);
-return cardBlock_({ type: 'group', look: 'qp-mark gd-mark' + (said.cls ? ' ' + said.cls : ''), inner: field + send + cardBlocks_([
-{ type: 'group', tag: 'span', look: 'qp-verdict', attrs: { role: 'status', 'aria-live': 'polite' }, text: said.text },
-{ type: 'group', tag: 'span', look: 'qp-saved', attrs: { 'data-k': k }, text: ansSavedSay_(k) }]) });
-}
 function ansBox_(x, key, o) {
-if (o && o.slot) return ansSlotBox_(x, o.slot, o.ask, o.hint);
+if (o && o.slot) return fcG_('p', 'q-hint gd-ask', null, '', [o.ask, o.hint].filter(Boolean).join(' \u2014 '))
++ ansBox_(Object.assign({}, x, { key: String((x && (x.key || x.name)) || '?') + '#' + o.slot, accept: '', markWords: '', drawAnswer: '' }), key);
 const face = qtFace_(x);
 if (face.cells) return cellsBox_(x, key);
 if (key) {
