@@ -586,6 +586,10 @@ function postLessons_(body, action, began) {
     const tutor = findPerson('', S(x.ls.tutorId)), named = id => { const p = findPerson('', S(id)); return p ? fmtName_(p) : ''; };
     o.learner = (Array.isArray(x.ls.learners) && x.ls.learners.length > 1 ? x.ls.learners.map(named).filter(Boolean).join(', ') : '') || fmtName_(x.row);
     o.tutor = fmtName_(tutor || ''); o.as = as;
+    /* WHO EACH LEARNER CAN BE SWAPPED FOR ON ONE DATE (owner, 29 Nov): their siblings from shared parents (siblingsOf), to the payer and the owner only. */
+    if (as === 'payer' || as === 'admin') { o.swaps = {};
+      lessonWhoPure_(x.ls, '').forEach(id => { o.swaps[id] = siblingsOf(id).filter(c => as === 'admin' || acceptedChildren(S(me.person_id)).some(k => S(k.person_id) === S(c.person_id)))
+        .map(c => ({ id: S(c.person_id), name: fmtName_(c) })); }); }
     /* ITS PLACE to everyone it is shared with (the address is how they get there), never to anyone else. */
     const pl = placeFindPure_(places, S(x.ls.placeId), '');
     if (pl) { const pre = 'L:' + S(x.ls.id) + '@', mine = {}, n = nextOf(x.ls);
@@ -665,9 +669,10 @@ function postLessonSwap_(body, action, began) {
     if (as !== 'payer' && as !== 'admin') return jsonOut({ error: 'Only the family who pays, or the owner, can swap who comes.', why: 'not-yours' });
     if (lessonOccurPure_(ls, S(ls.end)).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' });
     if (lessonWhoPure_(ls, at).indexOf(out_) < 0) return jsonOut({ error: 'They are not coming to that lesson.' });
+    /* A SIBLING, DERIVED (owner, 29 Nov): someone who shares a parent with the one swapped out (family_link, siblingsOf), never typed. */
     const kid = findPerson('', in_);
-    if (!kid || (as !== 'admin' && !acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === in_)))
-      return jsonOut({ error: 'Swap in only one of your own children.', why: 'not-yours' });
+    if (!kid || !siblingsOf(out_).some(c => S(c.person_id) === in_) || (as !== 'admin' && !acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === in_)))
+      return jsonOut({ error: 'Swap in only a brother or sister of theirs.', why: 'not-yours' });
     const same = x => { const p = S(x).split('='); return !!p[2] && (S(p[1]) || S(p[0])).slice(0, 16) === at && p[2].split('>')[0] === out_; };
     ls.moved = (Array.isArray(ls.moved) ? ls.moved : []).filter(x => !same(x)).concat([at + '=' + at + '=' + out_ + '>' + in_]);
     const why = lessonSave_(t, row, list);
