@@ -1637,7 +1637,7 @@
      }
     ],
     "places": {
-     "say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode, lead minutes to get there; Online is a place with its Meet link), kept with the lessons in the owner's lessons cell, never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).",
+     "say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and dkSort_ reads for when a commitment climbs, kept with the lessons in the owner's lessons cell, never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).",
      "store": {
       "cell": "lessons",
       "wrap": "places"
@@ -1657,13 +1657,6 @@
        "f": "postcode",
        "type": "text",
        "max": 10
-      },
-      {
-       "f": "lead",
-       "type": "number",
-       "min": 0,
-       "max": 240,
-       "say": "minutes to get there; the lesson's line says when to leave"
       },
       {
        "f": "meet",
@@ -1747,13 +1740,6 @@
       "min": 0,
       "max": 1440,
       "say": "hands-on minutes (owner, 27 Nov: the plan, js/map.js dkSort_)"
-     },
-     {
-      "f": "lead",
-      "type": "number",
-      "min": 0,
-      "max": 1440,
-      "say": "an event's minutes to get ready and get there (owner, 28 Nov): it climbs the plan to sit on top by its start minus this; unknown is 15 (js/map.js dkSort_)"
      },
      {
       "f": "place",
@@ -2020,6 +2006,14 @@
    "source": "Ledger people tab",
    "loader": "payload -> find-doors.js",
    "sample": "check/fixture.json everyone",
+   "fields": {
+    "travel_mode": {
+     "label": "travel-mode",
+     "options": ["driving", "walking", "bicycling", "transit"],
+     "def": "driving",
+     "say": "how they get about (owner, 29 Nov): a place's minutes to get there are the Maps service's route minutes by this mode (backend/booking.gs placeLeadsPure_)"
+    }
+   },
    "sheet": {
     "tab": "people",
     "columns": [

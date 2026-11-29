@@ -416,10 +416,12 @@ function lessonEnd_(body, it) {
   if (u) return u[1] + '-' + u[2] + '-' + u[3];
   return S(it.rrule) ? '' : S(it.start).slice(0, 10);
 }
-function lessonSave_(t, row, list, places) {
+function lessonSave_(t, row, list, places, routes) {
   let had = null; try { had = JSON.parse(S(row && row.lessons)); } catch (e) { had = null; }
-  const keep = places || (had && Array.isArray(had.places) ? had.places : null);
-  const cell = JSON.stringify(Object.assign({ v: 1, lessons: list }, keep && keep.length ? { places: keep } : {}));
+  /* A PLACE'S OLD TYPED `lead` IS DROPPED (owner, 29 Nov: worked out, never typed); the cached route minutes (`routes`) are kept. */
+  const keep = (places || (had && Array.isArray(had.places) ? had.places : [])).map(p => { const o = Object.assign({}, p); delete o.lead; return o; });
+  const way = routes || (had && had.routes && typeof had.routes === 'object' ? had.routes : null);
+  const cell = JSON.stringify(Object.assign({ v: 1, lessons: list }, keep.length ? { places: keep } : {}, way && Object.keys(way).length ? { routes: way } : {}));
   if (cell.length > LESSONS_CELL_MAX) return 'That would be more lessons than one account holds.';
   if (!setCell(t, row, 'lessons', cell)) return 'The people tab has no lessons column.';
   return '';
@@ -570,6 +572,13 @@ function postLessons_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
   const out = [], places = allPlaces_(), now = lsIso_(Math.floor(Date.now() / 6e4));
+  /* HOW LONG TO GET THERE (owner, 29 Nov: worked out, never typed): each lesson's occurrences in the next fortnight and its next one, each from
+     the place before it that day, else home (placeLeads_). */
+  const nextOf = ls => lessonOccurPure_(ls, S(ls.end) || lsIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, 10)).map(a => S(a).slice(0, 16)).find(a => a >= now) || '';
+  const days = [];
+  for (let d = 0; d < 15; d++) days.push(lsIso_(Math.floor(Date.now() / 6e4) + d * 1440).slice(0, 10));
+  allLessons_().forEach(x => { const n = x.ls.placeId ? nextOf(x.ls) : ''; if (n && days.indexOf(n.slice(0, 10)) < 0) days.push(n.slice(0, 10)); });
+  const leads = placeLeads_(placeEventsOn_(days, []));
   allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;
     if (!o) return;
     const tutor = findPerson('', S(x.ls.tutorId)), named = id => { const p = findPerson('', S(id)); return p ? fmtName_(p) : ''; };
@@ -577,7 +586,9 @@ function postLessons_(body, action, began) {
     o.tutor = fmtName_(tutor || ''); o.as = as;
     /* ITS PLACE to everyone it is shared with (the address is how they get there), never to anyone else. */
     const pl = placeFindPure_(places, S(x.ls.placeId), '');
-    if (pl) o.place = { name: S(pl.name), address: S(pl.address), postcode: S(pl.postcode), lead: Math.max(0, Math.round(N(pl.lead) || 0)) };
+    if (pl) { const pre = 'L:' + S(x.ls.id) + '@', mine = {}, n = nextOf(x.ls);
+      Object.keys(leads).forEach(k => { if (k.indexOf(pre) === 0) mine[k.slice(pre.length)] = leads[k]; });
+      o.place = { name: S(pl.name), address: S(pl.address), postcode: S(pl.postcode), leads: mine, lead: n in mine ? mine[n] : (placeOnlinePure_(pl) ? 0 : ROUTE_UNKNOWN_MIN) }; }
     /* THE MONEY ITEMS, derived (the owner's Docket alone): the invoice on the first day, the tutor's pay from lessons taught. */
     if (as === 'admin') {
       const prior = allLessons_().map(y => y.ls).filter(y => S(y.id) !== S(x.ls.id) && lessonOursPure_(y) && S(y.payerId) === S(x.ls.payerId) && S(y.tutorId) === S(x.ls.tutorId) && S(y.end) && S(y.end) < S((x.ls.dates || [])[0] || x.ls.start).slice(0, 10))
@@ -612,7 +623,8 @@ function postLessonPaid_(body, action, began) {
   return jsonOut({ success: true, lesson: lessonForViewerPure_(out, 'admin') });
 }
 
-/* --- A PLACE (owner, 28 Nov): the owner keeps each place once, privately (name, address, postcode, lead minutes, Online's Meet link), in their own
+/* --- A PLACE (owner, 28 Nov): the owner keeps each place once, privately (name, address, postcode, Online's Meet link; the minutes to get there
+   are worked out, owner 29 Nov: placeLeadsPure_), in their own
    lessons cell's `places`; lessons point to it. Same id (or name) replaces it. */
 function postPlaceSave_(body, action, began) {
   const me = findPerson('', S(body.personId));
@@ -620,8 +632,6 @@ function postPlaceSave_(body, action, began) {
   const name = S(body.name).trim().slice(0, 80);
   if (!name) return jsonOut({ error: 'What is the place called?' });
   if (S(body.meet) && !lessonMeet_(body.meet)) return jsonOut({ error: 'An online place takes a Google Meet link (https://meet.google.com/...).' });
-  const lead = Math.round(N(body.lead) || 0);
-  if (lead < 0 || lead > 240) return jsonOut({ error: 'Getting there is 0 to 240 minutes.' });
   let out = null;
   const early = withWriteLock_(() => {
     clearCache();
@@ -629,7 +639,7 @@ function postPlaceSave_(body, action, began) {
     let c = null; try { c = JSON.parse(S(row && row.lessons)); } catch (e) { c = null; }
     const list = c && Array.isArray(c.places) ? c.places : [], was = placeFindPure_(list, S(body.id), name);
     const p = { id: was ? S(was.id) : 'PL-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), name, address: S(body.address).slice(0, 160),
-      postcode: S(body.postcode).toUpperCase().slice(0, 10), lead, meet: lessonMeet_(body.meet) };
+      postcode: S(body.postcode).toUpperCase().slice(0, 10), meet: lessonMeet_(body.meet) };
     const why = lessonSave_(t, row, lessonsOfRow_(row), list.filter(x => x !== was).concat([p]));
     if (why) return jsonOut({ error: why });
     out = p;

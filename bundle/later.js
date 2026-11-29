@@ -14101,6 +14101,7 @@ DK.rest = ok ? Object.assign({}, got) : {};
 delete DK.rest.lists;
 DK.items = dkTidy_(ok ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : [])))
 : raw.split('\n').map(t => t.trim()).filter(Boolean).map(title => ({ title })));
+Object.keys(DK.leads || {}).forEach(n => { if (DK.items[n]) DK.items[n].lead = DK.leads[n]; });
 return DK.items;
 }
 function todoBase_(cell) {
@@ -14109,7 +14110,8 @@ const s = String(cell == null ? '' : cell);
 for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
 return s.length.toString(36) + '.' + h.toString(36);
 }
-function dkTake_(todo, base, pools) {
+function dkTake_(todo, base, pools, leads) {
+DK.leads = leads && typeof leads === 'object' ? leads : (DK.leads || {});
 if (pools && typeof pools === 'object') { Object.keys(DK_POOLS).forEach(k => delete DK_POOLS[k]); Object.assign(DK_POOLS, pools); }
 if (typeof USER !== 'undefined' && USER) { USER.todo = String(todo || ''); if (typeof saveUser_ === 'function') saveUser_(); }
 DK.items = null; DK.base = base; DK.fresh = true;
@@ -14118,7 +14120,7 @@ if (typeof stuffForget_ === 'function') stuffForget_(true);
 function dkFetch_() {
 if (DK.asking) return DK.asking;
 DK.asking = Promise.resolve(api({ action: 'docketImport', read: true, personId: (typeof USER !== 'undefined' && USER && USER.personId) || '' }))
-.then(d => { if (d && d.success) { dkTake_(d.todo, d.base, d.pools); DK.say = ''; } else DK.say = (d && d.error) || 'Your Docket could not be read — try again.'; })
+.then(d => { if (d && d.success) { dkTake_(d.todo, d.base, d.pools, d.leads); DK.say = ''; } else DK.say = (d && d.error) || 'Your Docket could not be read — try again.'; })
 .catch(() => { DK.say = 'Your Docket could not be read — you look offline.'; })
 .then(() => { DK.asking = null; dkPaint_(); });
 return DK.asking;
@@ -14131,7 +14133,7 @@ if (typeof USER !== 'undefined' && USER) { USER.todo = todo; if (typeof saveUser
 DK.q = DK.q.then(() => Promise.resolve(api({ action: 'item', door: 'save', item: 'todo', personId: (USER && USER.personId) || '', todo, base: DK.base }))
 .then(d => {
 if (d && d.success) { if (d.base) DK.base = d.base; return; }
-if (d && d.stale) { dkTake_(d.todo, d.base, d.pools); DK.say = 'Your Docket changed elsewhere — reloaded'; dkPaint_(); return; }
+if (d && d.stale) { dkTake_(d.todo, d.base, d.pools, d.leads); DK.say = 'Your Docket changed elsewhere — reloaded'; dkPaint_(); return; }
 DK.say = (d && d.error) || text_('not-saved-try-again'); dkPaint_();
 })
 .catch(() => { DK.say = 'Not saved — you look offline.'; dkPaint_(); }));
@@ -14269,7 +14271,8 @@ const dkPounds_ = p => '£' + (Math.round(Number(p) || 0) / 100).toFixed(2);
 function dkLessonLine_(ls, now) {
 const next = (Array.isArray(ls.dates) ? ls.dates : []).find(d => d >= String(now || '').replace(' ', 'T')) || '';
 const who = [ls.learner && ls.as !== 'child' ? 'for ' + ls.learner : '', ls.tutor ? 'with ' + ls.tutor : ''].filter(Boolean).join(' ');
-const pl = ls.place || null, lead = pl && pl.lead > 0 && next ? dkLeave_(next, pl.lead) : '';
+const pl = ls.place || null, mins = pl ? (pl.leads && next.slice(0, 16) in pl.leads ? pl.leads[next.slice(0, 16)] : pl.lead) : 0;
+const lead = pl && mins > 0 && next ? dkLeave_(next, mins) : '';
 const where = ls.meet ? 'online' : (pl ? [pl.name, pl.address, pl.postcode].filter(Boolean).join(', ') : (ls.venue || ''));
 const theirs = ls.through && !/^@family\.?$/i.test(String(ls.through).trim()) ? 'through ' + ls.through : '';
 const facts = [next ? next.replace('T', ' ') : '', String(ls.rrule || '') ? 'weekly' : '', where, ls.room || '', who, lead ? 'leave by ' + lead : '', theirs].filter(Boolean).join(' · ');
