@@ -3959,13 +3959,6 @@ return cardBlocks_([{ type: 'group', tag: 'ol', look: 'qp-optlist', attrs: { typ
 blocks: bare ? [] : [{ type: 'group', tag: 'b', look: 'qp-optl', text: CHOICE_LETTERS[i] || String(i + 1) }], inner: (bare ? '' : ' ') + typeset_(c) })) },
 { type: 'group', tag: 'span', look: 'qp-ans-k', text: say }]);
 }
-function choiceKeysAt_(x) {
-if (!x || !Array.isArray(x.choices) || x.choices.length < 2) return null;
-const bare = x.choices.map(c => String(c).replace(/<[^>]*>/g, '').trim());
-const own = bare.every(c => /^[A-Za-z]$/.test(c)) && new Set(bare).size === bare.length;
-const letters = own ? bare.join('') : CHOICE_LETTERS.slice(0, x.choices.length);
-return { 'data-kp-letters': letters, 'data-kp-pick': orderIs_(x) ? 'order' : (x.choiceRight || []).length > 1 ? 'set' : 'one' };
-}
 function choicePicks_(x, typed) {
 const opts = ((x && x.choices) || []).map(c => markNorm_(String(c).replace(/<[^>]*>/g, ' ')));
 const t = String(typed == null ? '' : typed).trim();
@@ -4299,10 +4292,9 @@ const fcSaved_ = k => fcG_('span', 'qp-saved', { 'data-k': k }, '', ansSavedSay_
 const cellsVals_ = (v, cells) => { const s = String(v == null ? '' : v); return / ; /.test(s) || !s.trim() ? s.split(' ; ') : cellsOneBox_([s], cells); };
 const cellsFirstWay_ = c => String(c.ways || '').split('|').map(w => w.trim()).find(w => w && !/^rule:/i.test(w)) || '';
 function cellsCellBox_(k, c, i, v, acc, key) {
-const maths = kpMathsy_(cellsFirstWay_(c));
-return fcG_('label', 'qp-ans qp-cell-ans' + (maths ? ' qp-ans-maths' : '') + (key ? ' is-key' : ''), key ? null : { 'data-accept': acc || c.ways },
-kpField_(key ? '' : k, v || '', maths ? 'maths' : 'words', 3, (key ? 'Answer, blank ' : 'Blank ') + c.label,
-key ? ANS_KEY_IN : { class: 'qp-ans-in kp-in qp-cell', 'data-do': 'qp-cell', 'data-n': String(i) }));
+return fcG_('label', 'qp-ans qp-cell-ans' + (key ? ' is-key' : ''), key ? null : { 'data-accept': acc || c.ways },
+ansLine_(key ? '' : k, v || '', (key ? 'Answer, blank ' : 'Blank ') + c.label,
+key ? ANS_KEY_IN : { class: 'qp-ans-in ans-in qp-cell', 'data-do': 'qp-cell', 'data-n': String(i) }));
 }
 function cellsTable_(x, key) {
 const cells = cellsOf_(x), k = ansKey_(x), vals = key ? [] : cellsVals_(ansRead_(k), cells), o = cellsOrder_(x), p = o.places;
@@ -4384,7 +4376,7 @@ if (own) return own;
 const card = el && el.closest && el.closest('.qcard');
 return card ? card.querySelector(s) : null;
 }
-const ANS_KEY_IN = { class: 'qp-ans-in kp-in qp-key-in', 'data-do': null, 'data-k': null, disabled: true, inputmode: null };
+const ANS_KEY_IN = { class: 'qp-ans-in ans-in qp-key-in', 'data-do': null, 'data-k': null, disabled: true, readonly: true };
 const ansPlain_ = h => String(h == null ? '' : h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*<p[^>]*>/gi, '\n').replace(/<[^>]*>/g, '')
 .replace(/&nbsp;/g, ' ').replace(/&times;/g, '\u00d7').replace(/&divide;/g, '\u00f7').replace(/&minus;/g, '\u2212').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
 .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
@@ -4407,9 +4399,9 @@ if (o && o.slot) return fcG_('p', 'q-hint gd-ask', null, '', [o.ask, o.hint].fil
 const face = qtFace_(x);
 if (face.cells && key) return cellsBox_(x);
 if (key) {
-const v = ansKeyVal_(x), field = kpField_('', v, ansMaths_(x) ? 'maths' : 'words', 3, 'The answer', ANS_KEY_IN);
+const v = ansKeyVal_(x), field = ansLine_('', v, 'The answer', ANS_KEY_IN);
 return fcG_('div', 'qp-mark qp-compose qp-key', null, choiceList_(x)
-+ fcG_('div', 'qp-ans-row qp-bar', null, fcG_('label', 'qp-ans is-key' + (ansMaths_(x) ? ' qp-ans-maths' : ''), null, field))
++ fcG_('div', 'qp-ans-row qp-bar', null, fcG_('label', 'qp-ans is-key', null, field))
 + ansKeyNote_(x, v));
 }
 const opts = choiceList_(x);
@@ -4418,7 +4410,6 @@ const m = markerOf_(x);
 const can = m.kind === 'accept' ? String(x.accept || '').trim() : '';
 const rule = m.kind === 'words' ? String(x.markWords || '').trim() : '';
 const geo = m.kind === 'draw' ? String(x.drawAnswer || '').trim() : '';
-const maths = ansMaths_(x);
 const val = ansRead_(k);
 const drawAt = geo ? { 'data-k': k, 'data-pad': padKey_(x), 'data-draw': geo, 'data-marks': String(Number(x.marks) || '') } : {};
 const kept = !markSchemeOf_(x).length;
@@ -4426,7 +4417,7 @@ const cls = 'qp-mark qp-compose' + (kept ? ' qp-keep' : '') + (geo ? ' qpad-send
 const dataAt = Object.assign(can ? { 'data-accept': can } : {}, rule ? { 'data-rule': rule, 'data-marks': String(Number(x.marks) || '') } : {}, drawAt);
 const fb = why => (kept && why ? fcG_('p', 'qp-fb', null, '', why) : '');
 const cells = !!face.cells;
-const typed = cells ? '' : kpField_(k, val, maths ? 'maths' : 'words', 3, null, choiceKeysAt_(x));
+const typed = cells ? '' : ansLine_(k, val);
 const print = cells ? fcG_('p', 'q-hint', null, '', cellsHint_(cellsOrder_(x).by)) + fcG_('div', 'qp-cells-wrap q-tscroll', null, cellsTable_(x)) : sheetPrint_(x);
 const said = geo ? subBoxSay_(k, padSay_(padRead_(padKey_(x)))) : subBoxSay_(k, cells ? String(val || '') : val);
 return fcG_('div', cls + (cells ? ' qp-cells-box' : '') + (said.cls ? ' ' + said.cls : ''), cells ? Object.assign({ 'data-k': k }, dataAt) : dataAt,
@@ -4463,7 +4454,7 @@ const cells = [].slice.call(sheet.querySelectorAll('.qp-cell')), i = cells.index
 const a = inp.selectionStart, b = inp.selectionEnd, n = String(inp.value || '').length;
 const to = cmd === '!left' ? (a === 0 && b === 0 ? cells[i - 1] : null) : cmd === '!done' || (a === n && b === n) ? cells[i + 1] : null;
 if (!to) return false;
-kpTake_(to);
+to.focus();
 return true;
 }
 function subBoxSay_(k, val) {
@@ -4518,7 +4509,7 @@ document.addEventListener('input', e => {
 const el = e.target && e.target.closest && e.target.closest('[data-do="qp-ans"]');
 if (!el) return;
 ansStore_(el.getAttribute('data-k') || '', el.value || '', el.getAttribute('data-kp') === 'words');
-if (el.tagName === 'TEXTAREA' && el.closest('.qp-sheet') && !el.classList.contains('kp-in')) {
+if (el.tagName === 'TEXTAREA' && el.closest('.qp-sheet') && !el.classList.contains('ans-in')) {
 el.style.height = '';
 if (el.scrollHeight) el.style.height = el.scrollHeight + 'px';
 }
@@ -10549,1183 +10540,44 @@ measRot_(el, (+el.getAttribute('data-rot') || 0) + (e.deltaY > 0 ? 1 : -1) * (e.
 document.addEventListener('touchmove', e => { const t = e.target; if (t && t.closest && t.closest('.floaty.held') && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
 if (typeof addEventListener === 'function') addEventListener('resize', () => { document.querySelectorAll('.floaty').forEach(el => floatPlace_(el, el.offsetLeft, el.offsetTop)); });
 ;
-/* js/keypad-keys.js */
-const KP_LEAD = new RegExp('^(-?[\\d.,\\/\\s]*' + MARK_NUM + ')\\s*[a-z\u00b0%].*$');
-const kpMathsy_ = w => {
-const s = markNorm_(w).replace(KP_LEAD, '$1').trim().replace(/\u221a|\u03c0/g, '1')
-.replace(/\s+[a-z]{1,3}(?:[\/\^][a-z0-9]+|[²³])?$/, '');
-return !!s && /[0-9a-z]/.test(s) && !/[a-z]{2,}/.test(s);
-};
-function ansMaths_(x) {
-if (!x) return false;
-if (Array.isArray(x.choices) && x.choices.length >= 2) return false;
-const ways = String(x.accept || '').split('|').map(w => w.trim()).filter(w => w && !/^rule:/i.test(w));
-if (ways.length) return kpMathsy_(ways[0].replace(/\s+(or|and)\s+/gi, ' '));
-return false;
-}
-const KP_NOT_WORD = /^[.,;:!?'"()\[\]\-‐-―‘-‟…·*\/]+$/;
-function kpWordCount_(v) { return (String(v || '').match(/\S+/g) || []).filter(w => !KP_NOT_WORD.test(w)).length; }
-function kpWordsSay_(v) { const n = kpWordCount_(v); return n + (n === 1 ? ' word' : ' words'); }
-const kpCh_ = (t, a, span, at) => ({ t: t, a: a || '', c: ' kp-ch', span: span || 6, at: at || 0 });
-const kpOp_ = (t, a, v) => ({ v: v, t: t, a: a, c: ' kp-op' });
-const KP_POW = { v: '!pow', a: 'to the power of', c: ' kp-op kp-pow', t: { type: 'group', tag: 'span', look: 'kp-pw', attrs: { 'aria-hidden': 'true' }, text: ['x', { i: '' }] } };
-const KP_FRAC = { v: '!frac', a: 'fraction', c: ' kp-op', t: { type: 'group', tag: 'span', look: 'kp-fr', text: [{ i: '' }, { b: '' }, { i: '' }] } };
-const KP_VEC_A = '⟮', KP_VEC_B = '⟯';
-const KP_VEC = { v: '!vec', a: 'column vector', c: ' kp-op kp-vec', t: { type: 'group', tag: 'span', look: 'kp-vc', attrs: { 'aria-hidden': 'true' }, text: [{ i: '' }, { i: '' }] } };
-const KP_BACK = { v: '!back', a: 'delete', c: ' kp-del',
-t: { type: 'drawing', node: { el: 'svg', a: { class: 'kp-del-i', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false', fill: 'none',
-stroke: 'currentColor', 'stroke-width': '2.2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
-kids: [{ el: 'path', a: { d: 'M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z' } }, { el: 'path', a: { d: 'm12.5 9.5 5 5M17.5 9.5l-5 5' } }] } } };
-const KP_DONE = { v: '!done', a: 'done, put the keypad away', c: ' kp-done', t: 'done' };
-const KP_DONE_ESSAY = { v: '!done', a: 'done, put the keypad away', c: ' kp-done kp-done-k', t: 'done' };
-const KP_MIC = { v: '!mic', a: 'dictate, speak instead of typing', c: ' kp-mode kp-mic', icon: 'mic' };
-const KP_RETURN = { v: '!nl', a: 'return, a new line', c: ' kp-mode kp-ret',
-t: [{ type: 'group', tag: 'span', look: 'kp-ret-i', attrs: { 'aria-hidden': 'true' }, text: '↵' }, { type: 'group', tag: 'span', look: 'kp-ret-k', text: 'return' }] };
-const KP_FREQ = [[" ",13484],["1",11108],["2",9732],["0",9023],["5",6396],["3",6157],["4",5432],["6",4861],[".",4265],["7",4082],["8",4030],["m",3901],["9",3370],["c",2316],["!pow",2310],["!frac",1966],["x",1830],["-",1702],["s",1596],["n",1475],["a",1388],[",",1337],["=",1292],["e",1196],["y",921],["t",892],["+",853],["r",826],["o",763],["g",731],["(",718],[")",718],["i",718],["d",704],["°",638],["×",562],["l",504],["k",496],["£",487],["p",470],["h",443],["u",434],["w",414],["v",396],[":",286],["b",267],["%",208],["Ω",194],["f",177],["j",166],["<",158],["q",157],["π",129],["!sqrt",121],["≤",74],[">",50],["z",34],["µ",21],["≥",16],["{",12],["}",12],["½",11],["±",9],["→",9],["$",8],["≈",8],["⁴",7],["₂",7],["'",6],["÷",6],["¹",4],["€",4],["¼",2],["¾",2],["⁵",2],["⁻",2],["₆",2],["&",1],["α",1],["…",1],["⁷",1],["⁸",1],["⁹",1],["₁",1],["⅓",1],["∛",1]];
-const KP_NAMED = [].concat(
-'1234567890'.split('').map(c => kpCh_(c)),
-[kpOp_('+', 'plus'), kpOp_('−', 'minus', '-'), kpOp_('×', 'times'), kpOp_('÷', 'divide'), kpOp_('=', 'equals'),
-kpOp_('(', 'open bracket'), kpOp_(')', 'close bracket'), KP_FRAC, KP_POW, kpOp_('√', 'square root', '!sqrt')],
-'qwertyuiop'.split('').map(c => kpCh_(c)),
-'asdfghjkl'.split('').map(c => kpCh_(c)), [kpCh_('\'', 'apostrophe')],
-'zxcvbnm'.split('').map(c => kpCh_(c)), [kpCh_('.', 'point, full stop'), kpCh_(',', 'comma'), KP_BACK],
-[kpOp_('<', 'less than'), kpOp_('>', 'greater than'), kpOp_('≤', 'less than or equal to'), kpOp_('≥', 'greater than or equal to'),
-kpOp_(':', 'colon, for a ratio'), kpOp_('±', 'plus or minus'), kpOp_('π', 'pi'), kpOp_('%', 'per cent'), kpOp_('£', 'pounds'), kpOp_('°', 'degrees')],
-[KP_VEC, kpCh_('?', 'question mark'), kpCh_('@', 'at'), KP_MIC,
-{ v: '!left', a: 'move left', c: ' kp-mode', t: '←' },
-{ v: ' ', a: 'space', c: ' kp-space kp-mode', t: 'space', span: 12 },
-{ v: '!right', a: 'move right', c: ' kp-mode', t: '→' }, KP_RETURN, KP_DONE]);
-const kpV_ = k => (k.v != null ? k.v : k.t);
-const kpHoles_ = h => h.replace(/<span class="vec-(a|b)">(ϛ?)<\/span>/g, (m, w, c) => cardBlocks_({ type: 'group', tag: 'span', look: 'vec-' + w, text: c, blocks: [kpDotB_('kp-hole')] }));
-function kpDotB_(look) { return { type: 'group', tag: 'span', look }; }
-const kpDot_ = look => cardBlocks_(kpDotB_(look));
-const kpSel_ = t => cardBlocks_({ type: 'group', tag: 'mark', look: 'kp-sel', text: t });
-const kpSelEnds_ = () => kpSel_('\u0000').split('\u0000');
-function kpVecStep_(v, a) {
-const c = v.charAt(a - 1);
-if (v.slice(a - 1, a + 2) === KP_VEC_A + ',' + KP_VEC_B) return { del: true, from: a - 1, to: a + 2 };
-if (c === KP_VEC_A || c === KP_VEC_B) return { at: a - 1 };
-if (c === ',' && v.lastIndexOf(KP_VEC_A, a - 1) > v.lastIndexOf(KP_VEC_B, a - 1)) return { at: a - 1 };
-return null;
-}
-const kpSy_ = (t, a, v) => ({ v: v, t: t, a: a, c: ' kp-op', span: 6 });
-const KP_SYM = [
-kpSy_('α', 'alpha'), kpSy_('β', 'beta'), kpSy_('γ', 'gamma'), kpSy_('θ', 'theta'), kpSy_('λ', 'lambda'),
-kpSy_('μ', 'mu'), kpSy_('σ', 'sigma'), kpSy_('φ', 'phi'), kpSy_('ω', 'omega'), kpSy_('Ω', 'capital omega, ohms'),
-kpSy_('≈', 'approximately equal to'), kpSy_('≠', 'not equal to'), kpSy_('→', 'an arrow, tends to'), kpSy_('∞', 'infinity'),
-kpSy_('…', 'and so on'), kpSy_('∛', 'cube root'), kpSy_('~', 'tilde, is distributed as'), kpSy_('∈', 'is a member of'),
-kpSy_('∪', 'union'), kpSy_('∩', 'intersection'),
-kpSy_('{', 'open curly bracket'), kpSy_('}', 'close curly bracket'), kpSy_('[', 'open square bracket'), kpSy_(']', 'close square bracket'),
-kpSy_('_', 'underscore, for a subscript'), kpSy_('!', 'exclamation mark, factorial'), kpSy_('x̄', 'a bar over the letter before', '̄'),
-kpSy_(';', 'semicolon', ';'), kpSy_('"', 'quotation mark', '"'), kpSy_('&', 'and', '&'),
-kpSy_('ℤ', 'the integers'), kpSy_('ℝ', 'the real numbers'), kpSy_('µ', 'micro, for a unit'),
+/* js/answer-line.js */
+const ANS_NOTATION = [
+[/\*/g, '×'], [/(^|[^a-z])pi(?![a-z])/gi, '$1π'], [/(^|[^a-z])sqrt/gi, '$1√'], [/<=/g, '≤'], [/>=/g, '≥'], [/!=/g, '≠'], [/\+-/g, '±'],
 ];
-const KP_EDIT_ROW = ['!back', '!left', ' ', '!right', '!nl', '!done', '!mic'];
-const kpNamed_ = v => KP_NAMED.concat(KP_SYM).find(k => kpV_(k) === v) || null;
-const KP_ONE = (() => {
-const chars = KP_FREQ.map(([v]) => v).filter(v => KP_EDIT_ROW.indexOf(v) < 0).map(v => Object.assign({}, kpNamed_(v) || kpCh_(v, v), { span: kpCh_(v).span, at: 0 }));
-const rows = [];
-for (let i = 0; i < chars.length; i += 10) rows.unshift(chars.slice(i, i + 10));
-const one = kpCh_('').span, edit = KP_EDIT_ROW.map(v => Object.assign({}, kpNamed_(v), { span: v === ' ' ? one * (10 - KP_EDIT_ROW.length + 1) : one, at: 0 }));
-return [].concat(...rows, edit);
-})();
-const kpFace_ = t => (t != null && typeof t === 'object' ? cardBlocks_(t) : esc(String(t || '')));
-const kpKey_ = (k, off) => tile_({ act: 'kp-key', label: k.a || String(k.t || ''),
-data: off ? { v: kpV_(k), off: '1' } : { v: kpV_(k) }, icon: k.icon, face: k.icon ? '' : kpFace_(k.t),
-cls: 'kp-key' + (k.c || '') + ' kp-s' + (k.span || 6) + (k.at ? ' kp-at' + k.at : '') + (off ? ' kp-off' : '') });
-function kpRows_(keys) {
-let used = 0;
-return keys.map(k => { const span = k.span || 6, first = used % 60 === 0; used += (k.at ? k.at - 1 - used % 60 : 0) + span;
-return first && !k.at ? Object.assign({}, k, { at: 1 }) : k; });
+const ansNotate_ = s => ANS_NOTATION.reduce((v, [re, to]) => v.replace(re, to), String(s == null ? '' : s));
+const ANS_DRAWS = /[\/^√]/;
+function ansShow_(s) {
+const t = String(s == null ? '' : s);
+if (!ANS_DRAWS.test(t)) return '';
+const atom = '(\\([^()]*\\)|[-−]?[0-9.]+[a-zπ]*|[a-zπ]+)';
+const bare = a => a.replace(/^\((.*)\)$/, '$1');
+let h = esc(t);
+h = h.replace(new RegExp('\\^' + atom, 'gi'), (m, a) => '<sup>' + bare(a) + '</sup>');
+h = h.replace(new RegExp(atom + '\\s*/\\s*' + atom, 'gi'), (m, a, b) => '<span class="ans-fr"><span>' + bare(a) + '</span><span>' + bare(b) + '</span></span>');
+return h;
 }
-const KP_SIGNS_RE = /[<>≤≥:±]/, KP_VEC_RE = /[%£°⟮⟯]/;
-const kpWays_ = acc => String(acc || '').split('|').map(w => w.trim()).filter(w => w && !/^rule:/i.test(w));
-function kpCan_(k, box) {
-const v = kpV_(k);
-if (k.need || /^!(back|left|right|done)$/.test(v)) return true;
-if (v === '!nl') return !!box.essay;
-if (box.kind === 'letters') return /^[a-z]$/.test(v) && String(box.acc || '').indexOf(v.toUpperCase()) >= 0;
-if (box.kind === 'site') {
-if (box.site === 'num') return /^[\d.,+\-() ]$/.test(v);
-return v !== '!vec' && !(v === '!mic' && box.secret);
-}
-if (box.kind === 'words') return true;
-const ways = kpWays_(box.acc).join(' ');
-if (!ways) return v !== '!mic' && !/^[?'@]$/.test(v);
-if (/^[\d+\-×÷=().,π xy]$/.test(v) || /^!(frac|pow|sqrt)$/.test(v)) return true;
-if (/^[<>≤≥:±]$/.test(v)) return KP_SIGNS_RE.test(ways);
-if (/^[%£°]$/.test(v) || v === '!vec') return KP_VEC_RE.test(ways);
-if (/^[a-z?'@]$/.test(v)) return ways.toLowerCase().indexOf(v) >= 0;
-return false;
-}
-function kpPadHtml_(box) {
-const b = box || { kind: 'maths' };
-const extra = b.kind === 'site' ? KP_NAMED.filter(k => typeof kpV_(k) === 'string' && kpV_(k).length === 1 && !KP_ONE.some(o => kpV_(o) === kpV_(k))) : [];
-return kpRows_(KP_ONE.map(k => (b.essay && k.v === '!done' ? KP_DONE_ESSAY : k)).concat(extra)).map(k => kpKey_(k, b.kind === 'site' && !kpCan_(k, b))).join('');
-}
-const KP_HOLE = '\u03d9', KP_CARET = '\u03db';
-const KP_BOX_KINDS = { essay: { essay: true, words: true }, words: { words: true } };
-function kpField_(k, val, kind, signs, name, more) {
-const box = Object.prototype.hasOwnProperty.call(KP_BOX_KINDS, kind) ? KP_BOX_KINDS[kind] : {};
-const essay = !!box.essay;
-const words = !!box.words;
+function ansLine_(k, val, name, more) {
 const v = val == null ? '' : String(val);
-const lock = { class: 'qp-ans-in kp-in', 'data-do': 'qp-ans',
-'data-k': k, 'data-kp': words ? 'words' : 'maths', 'data-kp-signs': signs & 1 ? '1' : null, 'data-kp-vec': signs & 2 ? '1' : null, 'data-kp-essay': essay ? '1' : null,
-'aria-label': name || text_('your-answer'), tabindex: '-1', readonly: true, inputmode: 'none', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false',
-enterkeyhint: essay ? 'enter' : 'done' };
-if (more) Object.assign(lock, more);
-return cardBlocks_({ type: 'group', tag: 'span', look: 'kp-field kp-' + (words ? 'words' : 'maths') + (essay ? ' kp-essay' + (v ? '' : ' is-blank') : ''), blocks: [
-{ type: 'group', tag: 'span', look: 'kp-show', attrs: { 'aria-hidden': 'true' }, inner: kpDraw_(v, -1, words) },
-words ? { type: 'control', tag: 'textarea', attrs: Object.assign({}, lock, { rows: '1' }), value: v } : { type: 'control', attrs: Object.assign({}, lock, { value: v }) }],
-parts: lock.disabled ? [] : [tile_(actionOpts_({ kind: 'answer', row: { k } }))] });
+const attrs = Object.assign({ class: 'qp-ans-in ans-in', 'data-do': 'qp-ans', 'data-k': k, type: 'text', inputmode: 'text', 'aria-label': name || text_('your-answer'),
+autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', value: v }, more || {});
+return cardBlocks_({ type: 'group', tag: 'span', look: 'ans-line', blocks: [{ type: 'control', attrs },
+{ type: 'group', tag: 'span', look: 'ans-show', attrs: { 'aria-hidden': 'true' }, inner: ansShow_(v) }] });
 }
-const KP_SEL_A = '\u03dd', KP_SEL_B = '\u03df';
-function kpTypeset_(v, caret, end) {
-let s = String(v == null ? '' : v).replace(/[\u03d9\u03db\u03dd\u03df]/g, '');
-if (caret >= 0 && end != null && end > caret && caret < s.length) {
-const a = Math.min(caret, s.length), b = Math.min(end, s.length);
-s = s.slice(0, a) + KP_SEL_A + s.slice(a, b) + KP_SEL_B + s.slice(b);
-} else if (caret >= 0) {
-const at = Math.min(caret, s.length);
-s = s.slice(0, at) + KP_CARET + s.slice(at);
+function ansLineShow_(el) {
+const show = el && el.parentNode && el.parentNode.querySelector && el.parentNode.querySelector('.ans-show');
+if (show) show.innerHTML = ansShow_(el.value);
 }
-if (!s) return '';
-const END = '(?=$|[\\s)+\\-\u00d7\u00f7=,\\/])';
-s = s.replace(/\u27ee(\u03db?),/g, '\u27ee' + KP_HOLE + '$1,').replace(/,(\u03db?)\u27ef/g, ',' + KP_HOLE + '$1\u27ef')
-.replace(/\((\u03db?)\)/g, '(' + KP_HOLE + '$1)')
-.replace(/\((\u03db?),/g, '(' + KP_HOLE + '$1,').replace(/,(\u03db?)\)/g, ',' + KP_HOLE + '$1)')
-.replace(/(^|[\s(+\-\u00d7\u00f7=,])(\u03db?)\//g, '$1$2' + KP_HOLE + '/')
-.replace(new RegExp('\\/(\u03db?)' + END, 'g'), '/' + KP_HOLE + '$1')
-.replace(new RegExp('\\^(\u03db?)' + END, 'g'), '^(' + KP_HOLE + '$1)')
-.replace(new RegExp('\u221a(\u03db?)' + END, 'g'), '\u221a' + KP_HOLE + '$1')
-.replace(/\^\(\(([^()]*)\)\/\(([^()]*)\)\)/g, (m, p, q) => (/^-?[^-+\u00d7\u00f7=\s]*$/.test(p) && /^[^-+\u00d7\u00f7=\s]*$/.test(q) ? '^(' + p + '/' + q + ')' : m));
-const h = typeset_(esc(s).replace(/\//g, '&frasl;').replace(/-/g, '\u2212'));
-return h.replace(/\u03d9/g, () => kpDot_('kp-hole'))
-.replace(/\u03db/g, () => kpDot_('kp-caret'))
-.replace(/\u03dd/g, () => kpDot_('kp-sel-a')).replace(/\u03df/g, () => kpDot_('kp-sel-b'));
+document.addEventListener('input', e => {
+const el = e.target;
+if (!el || !el.classList || !el.classList.contains('ans-in')) return;
+const was = el.value, now = ansNotate_(was);
+if (now !== was) {
+const at = el.selectionStart == null ? now.length : ansNotate_(was.slice(0, el.selectionStart)).length;
+el.value = now;
+try { el.setSelectionRange(at, at); } catch (err) { }
 }
-function kpSelBand_(show) {
-const a = show.querySelector('.kp-sel-a'), b = show.querySelector('.kp-sel-b');
-const field = show.parentNode;
-if (!a || !b || !field) return;
-try {
-const f = field.getBoundingClientRect(), sr = show.getBoundingClientRect();
-const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-const one = rb.top < ra.bottom - 1;
-const left = one ? Math.min(ra.left, rb.left) : sr.left, right = one ? Math.max(ra.right, rb.right) : sr.right;
-const top = Math.min(ra.top, rb.top), bottom = Math.max(ra.bottom, rb.bottom);
-if (right - left < 1 || bottom - top < 1) return;
-const band = document.createElement('span');
-band.className = 'kp-sel-band';
-band.setAttribute('aria-hidden', 'true');
-band.style.cssText = 'left:' + (left - f.left) + 'px;top:' + (top - f.top) + 'px;width:' + (right - left)
-+ 'px;height:' + (bottom - top) + 'px';
-show.appendChild(band);
-} catch (e) { }
-}
-function kpDraw_(v, caret, words, end) {
-if (!words) return kpTypeset_(v, caret, end);
-const s = String(v == null ? '' : v);
-if (caret < 0) return vecHtml_(esc(s));
-if (s.indexOf(KP_VEC_A) !== -1) {
-const a0 = Math.min(caret, s.length), b0 = Math.max(a0, Math.min(end == null ? a0 : end, s.length));
-const m = s.slice(0, a0) + (b0 > a0 ? KP_SEL_A + s.slice(a0, b0) + KP_SEL_B : KP_CARET) + s.slice(b0);
-const sel = kpSelEnds_();
-return kpHoles_(vecHtml_(esc(m))).replace(/\u03db/g, () => kpDot_('kp-caret'))
-.replace(/\u03dd/g, () => sel[0]).replace(/\u03df/g, () => sel[1]);
-}
-const a = Math.min(caret, s.length);
-const b = Math.max(a, Math.min(end == null ? a : end, s.length));
-return esc(s.slice(0, a)) + (b > a ? kpSel_(s.slice(a, b)) : kpDot_('kp-caret')) + esc(s.slice(b));
-}
-function kpRender_(inp) {
-if (kpSite_(inp)) return;
-const show = inp && inp.parentNode && inp.parentNode.querySelector('.kp-show');
-if (!show) return;
-const words = inp.getAttribute('data-kp') === 'words';
-let caret = -1, end = -1;
-if (KP_AT === inp) {
-caret = inp.selectionStart;
-end = inp.selectionEnd;
-if (caret == null) caret = end = inp.value.length;
-KP_WAS = { k: inp.getAttribute('data-k') || '', caret: caret };
-}
-show.innerHTML = kpDraw_(inp.value, caret, words, end);
-if (caret >= 0) kpCaretSeen_(show);
-if (!words && end > caret) kpSelBand_(show);
-if (inp.hasAttribute('data-kp-essay')) kpCount_(inp);
-kpHandles_(inp);
-}
-function kpCount_(inp) {
-const field = inp.parentNode;
-if (field && field.classList) field.classList.toggle('is-blank', !inp.value);
-const box = inp.closest && inp.closest('.qp-essay');
-const out = box && box.querySelector('.qp-words');
-if (!out) return;
-const say = kpWordsSay_(inp.value);
-tell_(out, 'info', say);
-}
-function kpCaretSeen_(show) {
-try {
-const c = show.querySelector('.kp-caret, .kp-sel');
-if (!c) return;
-const cr = c.getBoundingClientRect(), sr = show.getBoundingClientRect();
-if (show.scrollWidth > show.clientWidth + 1) {
-if (cr.right > sr.right - 4) show.scrollLeft += cr.right - sr.right + 12;
-else if (cr.left < sr.left + 4) show.scrollLeft -= sr.left - cr.left + 12;
-}
-if (show.scrollHeight <= show.clientHeight + 1) return;
-if (cr.bottom > sr.bottom - 4) show.scrollTop += cr.bottom - sr.bottom + 8;
-else if (cr.top < sr.top + 4) show.scrollTop -= sr.top - cr.top + 8;
-} catch (e) { }
-}
-let KP_WAS = null;
-function kpFind_(k) {
-if (!k) return null;
-const has = root => (root ? [...root.querySelectorAll('.kp-in')].find(i => i.getAttribute('data-k') === k) : null) || null;
-return has(document.querySelector('#screen .page.on')) || has(document);
-}
-function kpLive_() {
-if (!KP_AT) return null;
-if (KP_AT.isConnected) return KP_AT;
-const now = kpFind_(KP_AT.getAttribute('data-k'));
-if (!now) { kpClose_(); return null; }
-kpTake_(now);
-return KP_AT === now ? now : null;
-}
-function kpTake_(inp) {
-try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) { } }
-if (KP_AT !== inp) kpOpen_(inp);
-}
-let KP_AT = null;
-let KP_LAYER = 'maths';
-function kpPad_() {
-let pad = document.getElementById('kp');
-if (pad) return pad;
-pad = document.createElement('div');
-pad.id = 'kp';
-pad.className = 'kp';
-pad.hidden = true;
-pad.setAttribute('data-noswipe', '');
-pad.setAttribute('role', 'group');
-pad.setAttribute('aria-label', 'Keyboard');
-pad.innerHTML = kpPadHtml_({ kind: 'maths' });
-pad.setAttribute('data-sig', '');
-pad.setAttribute('data-layer', 'maths');
-pad.addEventListener('mousedown', e => e.preventDefault());
-pad.addEventListener('contextmenu', e => e.preventDefault());
-pad.addEventListener('click', kpNear_);
-pad.addEventListener('pointerdown', kpHold_);
-['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => pad.addEventListener(ev, kpHoldStop_));
-document.body.appendChild(pad);
-const say = document.createElement('span');
-say.id = 'kp-say';
-say.className = 'kp-say';
-say.setAttribute('aria-live', 'polite');
-document.body.appendChild(say);
-return pad;
-}
-function kpBoxOf_(inp) {
-const site = kpSite_(inp) ? (inp.getAttribute('data-kpb') || 'abc') : '';
-const essay = !!inp && (inp.hasAttribute('data-kp-essay') || (!!site && kpLines_(inp)));
-const holder = inp && inp.closest ? inp.closest('[data-accept]') : null;
-const kind = site ? 'site' : KP_LAYER === 'letters' ? 'letters' : inp && inp.getAttribute('data-kp') === 'words' ? 'words' : 'maths';
-const acc = kind === 'letters' ? inp.getAttribute('data-kp-letters') : kind === 'site' ? null : holder ? holder.getAttribute('data-accept') : null;
-return { kind, essay, site, secret: !!site && kpSecret_(inp), acc };
-}
-function kpLayout_(inp) {
-const pad = kpPad_();
-const box = kpBoxOf_(inp);
-const sig = JSON.stringify(box);
-if (pad.getAttribute('data-sig') !== sig) {
-pad.innerHTML = kpPadHtml_(box);
-pad.setAttribute('data-sig', sig);
-}
-pad.setAttribute('data-layer', box.kind);
-kpShiftPaint_();
-if (!pad.hidden) kpPadH_(pad);
-return pad;
-}
-function kpOpen_(inp) {
-if (!kpIs_(inp)) return;
-const site = kpSite_(inp);
-const was = KP_AT;
-KP_AT = inp;
-if (was && was !== inp && was.isConnected) kpRender_(was);
-const back = !!(was && was !== inp && !was.isConnected && KP_WAS && KP_WAS.k === inp.getAttribute('data-k'));
-const same = was === inp;
-if (!back && !same) {
-KP_LAYER = site ? (inp.getAttribute('data-kpb') === 'num' ? 'maths' : 'abc') : inp.hasAttribute('data-kp-letters') ? 'letters' : inp.getAttribute('data-kp') === 'words' ? 'abc' : 'maths';
-KP_SHIFT = 'off';
-}
-const pad = kpLayout_(inp);
-pad.hidden = false;
-document.documentElement.classList.add('kp-up');
-if (!same && !site) {
-const at = back ? Math.max(0, Math.min(KP_WAS.caret, inp.value.length)) : inp.value.length;
-try { inp.setSelectionRange(at, at); } catch (e) { }
-}
-kpRender_(inp);
-if (!back && !same) kpAutoShift_(inp);
-kpShiftPaint_();
-kpPin_();
-kpPadH_(pad);
-if (!same) kpInView_(inp, pad);
-}
-function kpInView_(inp, pad) {
-try {
-pad.classList.remove('kp-at-top');
-const box = (inp.closest && inp.closest('.kp-field, .qp-ans')) || inp, r = box.getBoundingClientRect(), p = pad.getBoundingClientRect();
-if (p.height > 0 && r.bottom > p.top - 8 && r.top < p.bottom && r.top >= p.height + 8) pad.classList.add('kp-at-top');
-} catch (e) { }
-}
-function kpClose_() {
-const pad = document.getElementById('kp');
-if (pad) pad.hidden = true;
-document.documentElement.classList.remove('kp-up');
-const was = KP_AT;
-KP_AT = null;
-kpHoldStop_();
-if (was) kpRender_(was);
-}
-function kpPadH_(pad) {
-try {
-const h = Math.round(pad.getBoundingClientRect().height);
-if (h > 0 && document.documentElement.style.getPropertyValue('--kp-h') !== h + 'px') {
-document.documentElement.style.setProperty('--kp-h', h + 'px');
-}
-} catch (e) { }
-}
-function kpPin_() {
-try {
-const vv = window.visualViewport, root = document.documentElement;
-if (!vv) return;
-const lay = root.clientHeight || innerHeight;
-const gap = Math.round(Math.max(0, lay - (vv.offsetTop + vv.height)));
-if (root.style.getPropertyValue('--kp-vv') !== gap + 'px') root.style.setProperty('--kp-vv', gap + 'px');
-} catch (e) { }
-}
-if (typeof window !== 'undefined' && window.visualViewport && window.visualViewport.addEventListener) {
-['resize', 'scroll'].forEach(ev => window.visualViewport.addEventListener(ev, kpPin_, { passive: true }));
-}
-function kpPartner_(v, i) {
-const c = v.charAt(i);
-const step = c === '(' ? 1 : c === ')' ? -1 : 0;
-if (!step) return -1;
-for (let j = i, depth = 0; j >= 0 && j < v.length; j += step) {
-const d = v.charAt(j);
-if (d === '(' || d === ')') depth += (d === c ? 1 : -1);
-if (!depth) return j;
-}
-return -1;
-}
-function kpLineStart_(v, i) { return i <= 0 ? 0 : v.lastIndexOf('\n', i - 1) + 1; }
-function kpLineEnd_(v, i) { const n = v.indexOf('\n', i); return n < 0 ? v.length : n; }
-function kpPowAt_(v, a) {
-if (v.charAt(a) !== ')') return -1;
-const o = kpPartner_(v, a);
-return o > 0 && v.charAt(o - 1) === '^' ? a : -1;
-}
-const kpBal_ = s => { let d = 0; for (const c of s) { d += c === '(' ? 1 : c === ')' ? -1 : 0; if (d < 0) return false; } return !d; };
-function kpPowOut_(v, a, cmd) {
-const z = kpPowAt_(v, a);
-if (z < 0) return a;
-const box = v.slice(kpPartner_(v, z) + 1, z);
-if (!box || !kpBal_(box)) return a;
-if (/^[-+\u00d7\u00f7=<>\u2264\u2265,:\u00b1]$/.test(cmd) && !(cmd === '-' && /[(\u00d7\u00f7+\-^]$/.test(box))) return z + 1;
-if ((/^[a-z\u03b1-\u03c9]$/i.test(cmd) && /^[\d.]+$/.test(box))) return z + 1;
-return a;
-}
-function kpPowShut_(v, a) {
-if (v.charAt(a) !== ')') return null;
-const p = kpPartner_(v, a);
-if (p > 1 && p + 1 < a && v.slice(p - 2, p) === '^(' && kpPartner_(v, p - 1) < 0) return { v: v.slice(0, p) + v.slice(p + 1), at: a };
-const z = kpPowAt_(v, a);
-const box = z < 0 ? '' : v.slice(kpPartner_(v, z) + 1, z);
-return box && kpBal_(box) ? { v: v.slice(0, z + 1) + ')' + v.slice(z + 1), at: z + 2 } : null;
-}
-function kpEdit_(inp, cmd) {
-if (kpSite_(inp)) return kpSiteEdit_(inp, KP_WORD_SIGN[cmd] || cmd);
-const v = inp.value;
-const words = inp.getAttribute('data-kp') === 'words';
-let a = inp.selectionStart, b = inp.selectionEnd;
-if (a == null) { a = v.length; b = v.length; }
-if (!words && a === b) { a = kpPowOut_(v, a, cmd); b = a; }
-const a0 = a, b0 = b;
-const shut = !words && a === b && cmd === ')' ? kpPowShut_(v, a) : null;
-const pick = inp.getAttribute('data-kp-pick'), lets = inp.getAttribute('data-kp-letters') || '';
-if (pick && /^[a-z]$/i.test(cmd)) cmd = '!pick:' + (lets.indexOf(cmd) >= 0 ? cmd : lets.indexOf(cmd.toUpperCase()) >= 0 ? cmd.toUpperCase() : cmd);
-if (pick && (/^!pick:/.test(cmd) || cmd === '!back')) {
-if (cmd !== '!back' && lets.indexOf(cmd.slice(6)) < 0) return;
-let got = v.split(/[^A-Za-z]+/).filter(Boolean);
-const c = cmd.slice(6);
-if (cmd === '!back') got.pop();
-else if (pick === 'one') got = [c];
-else if (pick === 'set') got = got.indexOf(c) >= 0 ? got : got.concat(c).sort();
-else if (got.indexOf(c) < 0) got.push(c);
-inp.value = got.join(',');
-inp.setSelectionRange(inp.value.length, inp.value.length);
-if (inp.value !== v) { kpUndoNote_(inp, v, a0, b0, cmd); inp.dispatchEvent(new Event('input', { bubbles: true })); }
-return;
-}
-const put = (t, at) => {
-inp.value = v.slice(0, a) + t + v.slice(b);
-const c = a + (at == null ? t.length : at);
-inp.setSelectionRange(c, c);
-};
-const to = c => inp.setSelectionRange(c, c);
-const term = /[0-9a-z.\u03c0)]$/i.test(v.slice(0, a));
-if (shut) { inp.value = shut.v; to(shut.at); }
-else if (cmd === '!vec') put(KP_VEC_A + ',' + KP_VEC_B, 1);
-else if (cmd === '!frac') { if (term) put('/()', 2); else put('()/()', 1); }
-else if (cmd === '!pow') put('^()', 2);
-else if (cmd === '!sqrt') put('\u221a()', 2);
-else if (cmd === '!home') to(kpLineStart_(v, a));
-else if (cmd === '!end') to(kpLineEnd_(v, b));
-else if (cmd === '!top') to(0);
-else if (cmd === '!bottom') to(v.length);
-else if (cmd === '!left') {
-to(b > a ? a : !words && /^\)[\/ ]\($/.test(v.slice(a - 3, a)) ? a - 3 : Math.max(0, a - 1));
-} else if (cmd === '!right') {
-to(b > a ? b : !words && /^\)[\/ ]\($/.test(v.slice(a, a + 3)) ? a + 3 : Math.min(v.length, a + 1));
-} else if (cmd === '!back' && b === a && kpVecStep_(v, a)) {
-const r = kpVecStep_(v, a);
-if (r.del) { inp.value = v.slice(0, r.from) + v.slice(r.to); to(r.from); } else to(r.at);
-} else if (cmd === '!back' && words) {
-if (b > a) put('');
-else if (a > 0) { inp.value = v.slice(0, a - 1) + v.slice(a); to(a - 1); }
-} else if (cmd === '!back') {
-const c = v.charAt(a - 1);
-const sign = /[\^\u221a\/]/;
-let step = -1;
-if (b > a || a < 1 || (c === '(' && v.charAt(a) === ')')) step = -1;
-else if (c === ')' && kpPartner_(v, a - 1) >= 0) step = a - 1;
-else if (c === '(' && kpPartner_(v, a - 1) >= 0) {
-step = v.slice(a - 3, a) === ')/(' ? a - 3 : sign.test(v.charAt(a - 2)) ? a - 2 : a - 1;
-} else if (sign.test(c) && v.charAt(a) === '(' && kpPartner_(v, a) > a + 1) step = a - 1;
-if (step >= 0) to(step);
-else if (b > a) put('');
-else if (a === 0 && v) {
-inp.value = v.slice(0, -1); to(inp.value.length);
-} else if (a > 0) {
-let from = a - 1, end = a;
-if (v.slice(a - 3, a + 1) === '^(()' && kpPartner_(v, a - 2) < 0) from = a - 1;
-else if (v.slice(a - 1, a + 2) === '(,)') end = a + 2;
-else if (v.slice(a - 1, a + 1) === '()') {
-end = a + 1;
-if (v.slice(a + 1, a + 6) === ' ()/()') end = a + 6;
-else if (v.slice(a + 1, a + 4) === '/()') { end = a + 4; if (/\d $/.test(v.slice(0, a - 1))) from = a - 2; }
-else if (/[\^\u221a\/]/.test(v.charAt(a - 2))) from = a - 2;
-}
-inp.value = v.slice(0, from) + v.slice(end);
-to(from);
-}
-} else if (cmd === '!del') {
-if (b > a) put('');
-else if (a < v.length) {
-if (!words && /[()\^\u221a\/]/.test(v.charAt(a))) to(a + 1);
-else { inp.value = v.slice(0, a) + v.slice(a + 1); to(a); }
-}
-} else put(cmd);
-if (inp.value !== v) {
-kpUndoNote_(inp, v, a0, b0, cmd);
-inp.dispatchEvent(new Event('input', { bubbles: true }));
-}
-}
-const KP_UNDO = new Map();
-const kpMark_ = k => (typeof ansMarkable_ === 'function' && ansMarkable_(k) && typeof ansGoneOf_ === 'function' ? ansGoneOf_(k) : null);
-function kpUndoNote_(inp, was, a, b, cmd) {
-const k = inp.getAttribute('data-k') || '';
-let h = KP_UNDO.get(k);
-if (!h) { h = { back: [], fwd: [], kind: '', at: -1, t: 0 }; KP_UNDO.set(k, h); }
-const kind = a !== b ? '' : (cmd === '!back' || cmd === '!del') ? 'del'
-: (cmd.length === 1 && cmd !== '\n') ? 'type' : '';
-const now = Date.now();
-const word = kind === 'type' && !/\s/.test(cmd) && /\s/.test(was.charAt(a - 1));
-if (!(kind && kind === h.kind && a === h.at && now - h.t < 2000 && !word)) {
-h.back.push({ v: was, a: a, b: b, mark: kpMark_(k) });
-if (h.back.length > 200) h.back.shift();
-}
-h.fwd = [];
-h.kind = kind;
-h.at = inp.selectionStart;
-h.t = now;
-}
-function kpUndo_(inp, redo) {
-const k = inp.getAttribute('data-k') || '';
-const h = KP_UNDO.get(k);
-const from = h && (redo ? h.fwd : h.back);
-if (!from || !from.length) return;
-const to = from.pop();
-(redo ? h.back : h.fwd).push({ v: inp.value, a: inp.selectionStart, b: inp.selectionEnd, mark: kpMark_(k) });
-h.kind = '';
-inp.value = to.v;
-try { inp.setSelectionRange(Math.min(to.a, to.v.length), Math.min(to.b, to.v.length)); } catch (e) { }
-const fire = () => inp.dispatchEvent(new Event('input', { bubbles: true }));
-if (typeof ansPutBack_ === 'function') ansPutBack_(k, to.mark || null, fire); else fire();
-kpAfter_(inp, '');
-}
-const KP_WORD_SIGN = { '!frac': '/', '!pow': '^', '!sqrt': '\u221a' };
-function kpType_(inp, cmd, typed) {
-if ((cmd === '!left' || cmd === '!right') && typeof sheetHop_ === 'function' && sheetHop_(inp, cmd)) return;
-const words = inp.getAttribute('data-kp') === 'words';
-let c = cmd === '!nl' ? '\n' : cmd;
-if (!typed && KP_LAYER === 'abc' && /^[a-z]$/.test(c) && KP_SHIFT !== 'off') {
-c = c.toUpperCase();
-if (KP_SHIFT === 'once') KP_SHIFT = 'off';
-}
-if (words && KP_WORD_SIGN[c]) c = KP_WORD_SIGN[c];
-KP_SHIFT_AT = 0;
-kpEdit_(inp, c);
-kpAfter_(inp, c);
-}
-function kpAfter_(inp, c) {
-kpRender_(inp);
-if (!/^!(left|right|home|end|top|bottom)$/.test(c)) kpAutoShift_(inp);
-kpShiftPaint_();
-kpSay_(inp);
-}
-let KP_REPEATED = false;
-;
-/* js/keypad-pad.js */
-on('kp-key', (el) => {
-if (KP_REPEATED) { KP_REPEATED = false; return; }
-if (el.hasAttribute('data-off')) return;
-const inp = kpLive_();
-if (!inp) return;
-const v = el.getAttribute('data-v') || '';
-if (v === '!done') return kpDone_(inp);
-if (v === '!mic') return kpMic_(inp, el);
-kpType_(inp, v, false);
-});
-let KP_MIC_ON = null;
-const kpMicApi_ = () => (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)) || null;
-function kpMicPaint_(on) { document.querySelectorAll('.kp-mic').forEach(k => { k.classList.toggle('is-on', !!on); k.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
-function kpMic_(inp, el) {
-if (KP_MIC_ON) { try { KP_MIC_ON.stop(); } catch (e) { } return; }
-const Api = kpMicApi_();
-if (!Api) { if (typeof toast === 'function') toast(text_('dictation-is-not-available-in-this')); return; }
-let r;
-try { r = new Api(); } catch (e) { return; }
-r.lang = 'en-GB'; r.interimResults = false; r.continuous = false;
-r.onresult = ev => {
-const said = [].map.call(ev.results || [], x => (x && x[0] && x[0].transcript) || '').join(' ').trim();
-const box = kpLive_() || inp;
-if (!said || !box) return;
-const v = String(box.value || ''), a = box.selectionStart == null ? v.length : box.selectionStart;
-kpType_(box, (a > 0 && !/\s$/.test(v.slice(0, a)) ? ' ' : '') + said, true);
-};
-r.onend = r.onerror = () => { KP_MIC_ON = null; kpMicPaint_(false); };
-try { r.start(); KP_MIC_ON = r; kpMicPaint_(true); } catch (e) { KP_MIC_ON = null; kpMicPaint_(false); }
-}
-function kpDone_(inp) {
-if (typeof sheetHop_ === 'function' && sheetHop_(inp, '!done')) return;
-if (kpSite_(inp)) return kpSiteDone_(inp);
-inp.blur();
-kpClose_();
-}
-let KP_SHIFT = 'off';
-let KP_SHIFT_AT = 0;
-function kpAutoShift_(inp) {
-if (KP_SHIFT === 'lock') return;
-if (!inp || (!inp.hasAttribute('data-kp-essay') && !kpSiteCaps_(inp))) { KP_SHIFT = 'off'; return; }
-const at = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
-const before = inp.value.slice(0, at);
-KP_SHIFT = (!before.trim() || /[.?!]\s+$/.test(before) || /\n\s*$/.test(before)) ? 'once' : 'off';
-}
-function kpShiftPaint_() {
-const pad = document.getElementById('kp');
-if (!pad) return;
-pad.classList.toggle('is-shift', KP_LAYER === 'abc' && KP_SHIFT !== 'off');
-}
-function kpNear_(e) {
-const pad = e.currentTarget;
-if (e.target !== pad || !e.detail || PRESS_MOVED) return;
-const ks = [...pad.querySelectorAll('.kp-key:not(.kp-off)')].map(k => ({ k: k, r: k.getBoundingClientRect() }));
-const band = ks.filter(o => e.clientY >= o.r.top - 3 && e.clientY <= o.r.bottom + 3);
-let best = null, bd = Infinity;
-(band.length ? band : ks).forEach(o => {
-const dx = Math.max(o.r.left - e.clientX, 0, e.clientX - o.r.right);
-const dy = Math.max(o.r.top - e.clientY, 0, e.clientY - o.r.bottom);
-const d = dx * dx + dy * dy * 4;
-if (d < bd) { bd = d; best = o.k; }
-});
-if (best && ACTIONS['kp-key']) ACTIONS['kp-key'](best);
-}
-let KP_HOLD = 0;
-function kpHoldStop_() {
-clearTimeout(KP_HOLD);
-clearInterval(KP_HOLD);
-KP_HOLD = 0;
-}
-function kpHold_(e) {
-KP_REPEATED = false;
-kpHoldStop_();
-const key = e.target && e.target.closest && e.target.closest('.kp-key');
-const v = key ? key.getAttribute('data-v') || '' : '';
-if (!/^!(back|left|right)$/.test(v)) return;
-const step = () => {
-const inp = kpLive_();
-if (!inp || !key.isConnected) return kpHoldStop_();
-KP_REPEATED = true;
-kpType_(inp, v, true);
-};
-KP_HOLD = setTimeout(() => { step(); if (KP_HOLD) KP_HOLD = setInterval(step, 70); }, 450);
-}
-let KP_SAY = 0;
-const kpSpoken_ = v => String(v || '')
-.replace(/\(([^()]*)\)\/\(([^()]*)\)/g, '$1 over $2').replace(/\/\(([^()]*)\)/g, ' over $1')
-.replace(/\^\(([^()]*)\)/g, ' to the power $1').replace(/\u221a\(([^()]*)\)/g, 'root $1')
-.replace(/-/g, ' minus ').replace(/\s+/g, ' ').trim();
-function kpSay_(inp) {
-clearTimeout(KP_SAY);
-KP_SAY = setTimeout(() => {
-const say = document.getElementById('kp-say');
-if (!say || KP_AT !== inp) return;
-if (kpSecret_(inp)) { say.textContent = ''; return; }
-const v = String(kpSite_(inp) ? kpText_(inp) : inp.value);
-say.textContent = inp.getAttribute('data-kp') === 'words' || kpSite_(inp)
-? v.split(/[.?!\n]\s*/).filter(s => s.trim()).slice(-1).join('').slice(-160) : kpSpoken_(v);
-}, 600);
-}
-const kpOfTap_ = t => {
-const lab = t && t.closest && (t.closest('label.qp-ans') || t.closest('.kp-field'));
-return lab ? lab.querySelector('.kp-in') : null;
-};
-const kpTypeOf_ = t => (t && t.closest && t.closest('.kp-type')) || null;
-document.addEventListener('mousedown', e => { if (kpOfTap_(e.target)) e.preventDefault(); }, true);
-document.addEventListener('click', e => {
-const inp = kpOfTap_(e.target);
-if (!inp) return;
-e.preventDefault();
-if (kpTypeOf_(e.target)) { kpTake_(inp); return; }
-if (KP_AT !== inp) return;
-if (Date.now() < KP_SWALLOW) { KP_SWALLOW = 0; return; }
-if (PRESS_MOVED) return;
-const show = inp.parentNode && inp.parentNode.querySelector('.kp-show');
-let at = null;
-if (KP_AT === inp && show && show.contains(e.target) && e.detail && inp.value) {
-try { at = kpHit_(inp, show, e.clientX, e.clientY); } catch (err) { at = null; }
-}
-kpTake_(inp);
-if (KP_AT !== inp || at == null) return;
-try { inp.setSelectionRange(at, at); } catch (err) { }
-kpRender_(inp);
-kpAutoShift_(inp);
-kpShiftPaint_();
+ansLineShow_(el);
 }, true);
-function kpHit_(inp, show, x, y) {
-return inp.getAttribute('data-kp') === 'words' ? kpHitWords_(show, x, y) : kpHitMaths_(inp, show, x, y);
-}
-function kpHitWords_(show, x, y) {
-const texts = [];
-const walk = document.createTreeWalker(show, NodeFilter.SHOW_TEXT);
-for (let t = walk.nextNode(); t; t = walk.nextNode()) texts.push(t);
-const index = (node, off) => {
-let n = 0;
-for (const t of texts) { if (t === node) return n + off; n += t.length; }
-return null;
-};
-let node = null, off = 0;
-try {
-if (document.caretPositionFromPoint) {
-const p = document.caretPositionFromPoint(x, y);
-if (p) { node = p.offsetNode; off = p.offset; }
-} else if (document.caretRangeFromPoint) {
-const r = document.caretRangeFromPoint(x, y);
-if (r) { node = r.startContainer; off = r.startOffset; }
-}
-} catch (e) { node = null; }
-if (node && node.nodeType === 3 && show.contains(node)) {
-const i = index(node, off);
-if (i != null) return i;
-}
-let best = texts.reduce((n, t) => n + t.length, 0), bd = Infinity, n = 0;
-const rg = document.createRange();
-for (const t of texts) {
-for (let i = 0; i < t.length; i++) {
-rg.setStart(t, i); rg.setEnd(t, i + 1);
-const b = rg.getBoundingClientRect();
-if (!b.width && !b.height) continue;
-const dy = y < b.top ? b.top - y : y > b.bottom ? y - b.bottom : 0;
-const mid = (b.left + b.right) / 2;
-const d = dy * 1000 + Math.abs(x - (x < mid ? b.left : b.right));
-if (d < bd) { bd = d; best = n + i + (x < mid ? 0 : 1); }
-}
-n += t.length;
-}
-return best;
-}
-function kpHitMaths_(inp, show, x, y) {
-const sr = show.getBoundingClientRect();
-const host = document.createElement('div');
-host.className = 'kp-hit';
-host.style.cssText = 'position:fixed;left:' + sr.left + 'px;top:' + sr.top + 'px;width:' + sr.width
-+ 'px;visibility:hidden;pointer-events:none;contain:layout style paint';
-let html = '';
-for (let i = 0; i <= inp.value.length; i++) {
-html += cardBlock_({ type: 'group', tag: 'span', look: 'kp-show', inner: kpTypeset_(inp.value, i) });
-}
-host.innerHTML = html;
-[...host.children].forEach(g => { g.style.cssText = 'position:absolute;left:0;top:0;width:' + sr.width + 'px'; });
-document.body.appendChild(host);
-let best = inp.value.length, bd = Infinity;
-try {
-[...host.children].forEach((g, i) => {
-const c = g.querySelector('.kp-caret');
-if (!c) return;
-const r = c.getBoundingClientRect();
-const d = Math.abs(r.left - x) + 2 * Math.abs((r.top + r.bottom) / 2 - y);
-if (d < bd) { bd = d; best = i; }
-});
-} finally { host.remove(); }
-return best;
-}
-document.addEventListener('focusin', e => {
-const t = e.target;
-if (t && t.classList && t.classList.contains('kp-in')) kpOpen_(t);
-});
-document.addEventListener('focusout', e => {
-const t = e.target;
-if (!kpIs_(t)) return;
-setTimeout(() => {
-const now = document.activeElement;
-if (kpIs_(now) && (now.classList.contains('kp-in') || KP_AT === now)) return;
-if (KP_AT === t && !t.isConnected) {
-const again = kpFind_(t.getAttribute('data-k'));
-if (again) { kpTake_(again); return; }
-}
-if (KP_AT === t) kpClose_();
-}, 0);
-});
-['input', 'keyup'].forEach(ev => document.addEventListener(ev, e => {
-const t = e.target;
-if (t && t.classList && t.classList.contains('kp-in')) kpRender_(t);
-}));
-const kpSite_ = el => !!(el && el.nodeType === 1 && el.hasAttribute('data-kpb') && !el.classList.contains('kp-in'));
-const kpIs_ = el => !!(el && el.classList && (el.classList.contains('kp-in') || kpSite_(el)));
-const kpField2_ = el => el.tagName === 'INPUT' || el.tagName === 'TEXTAREA';
-const kpLines_ = el => !!el && el.tagName === 'TEXTAREA';
-const kpText_ = el => String((kpField2_(el) ? el.value : el.textContent) || '');
-const kpWritable_ = el => !!el && !el.disabled && !(kpField2_(el) && el.readOnly);
-const kpSecret_ = el => !!el && el.tagName === 'INPUT' && (/^password$/i.test(el.type || '') || el.classList.contains('pin-dots')
-|| /password|one-time-code/i.test(el.getAttribute('autocomplete') || ''));
-function kpSiteCaps_(el) {
-if (!kpSite_(el) || el.getAttribute('data-kpb') !== 'abc' || kpSecret_(el)) return false;
-if (/^(off|none)$/i.test(el.getAttribute('autocapitalize') || '')) return false;
-return el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(|text)$/i.test(el.getAttribute('type') || ''));
-}
-const KP_TEXT_TYPE = /^(|text|search|email|url|tel|password|number)$/;
-function kpTakesText_(el) {
-if (!el || el.nodeType !== 1 || !el.classList || el.classList.contains('kp-in')) return false;
-if (el.tagName === 'TEXTAREA') return true;
-if (el.tagName === 'INPUT') return KP_TEXT_TYPE.test(String(el.getAttribute('type') || '').trim().toLowerCase());
-const ce = el.getAttribute('contenteditable');
-return ce != null && /^(|true|plaintext-only)$/i.test(ce.trim());
-}
-function kpSiteKind_(el) {
-const ty = String(el.getAttribute('type') || '').toLowerCase(), im = String(el.getAttribute('inputmode') || '').toLowerCase();
-if (/^(number|tel)$/.test(ty) || /^(numeric|decimal|tel)$/.test(im)) return 'num';
-if (/^(email|url)$/.test(ty) || /^(email|url)$/.test(im)) return 'mail';
-return 'abc';
-}
-function kpBind_(el) {
-if (!kpTakesText_(el) || el.hasAttribute('data-kpb')) return;
-el.setAttribute('data-kpb', kpSiteKind_(el));
-el.setAttribute('inputmode', 'none');
-}
-function kpBindIn_(root) {
-if (!root || root.nodeType !== 1) return;
-kpBind_(root);
-if (root.firstElementChild) root.querySelectorAll('input, textarea, [contenteditable]').forEach(kpBind_);
-}
-const kpGone_ = () => { if (KP_AT && kpSite_(KP_AT) && !KP_AT.isConnected) kpClose_(); };
-try {
-new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) kpBindIn_(n); kpGone_(); })
-.observe(document.documentElement, { childList: true, subtree: true });
-} catch (e) { }
-kpBindIn_(document.documentElement);
-const KP_USER_MS = 1500;
-let KP_USER_AT = 0;
-const kpUser_ = () => Date.now() - KP_USER_AT < KP_USER_MS;
-const kpBoxAt_ = t => (t && t.closest ? t.closest('input, textarea, [contenteditable]') : null);
-['pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, e => {
-KP_USER_AT = Date.now();
-kpBind_(kpBoxAt_(e.target));
-}, { capture: true, passive: true }));
-document.addEventListener('keydown', e => { if (e.key === 'Tab') KP_USER_AT = Date.now(); }, true);
-document.addEventListener('focusin', e => {
-const t = e.target;
-if (kpSite_(t) && kpWritable_(t) && kpUser_()) kpOpen_(t);
-}, true);
-document.addEventListener('click', e => {
-const t = kpBoxAt_(e.target);
-if (kpSite_(t) && document.activeElement === t && KP_AT !== t && kpWritable_(t)) kpOpen_(t);
-});
-const KP_PEND = new WeakMap();
-function kpSiteEdit_(el, cmd) {
-if (!kpWritable_(el)) return;
-if (cmd === '!left' || cmd === '!right') return kpSiteMove_(el, cmd === '!left' ? -1 : 1);
-if (/^!(home|end|top|bottom)$/.test(cmd) || (cmd === '\n' && !kpLines_(el))) return;
-const back = cmd === '!back' || cmd === '!del';
-const t = back ? '' : cmd;
-if (document.activeElement === el && typeof document.execCommand === 'function') {
-let done = false;
-try { done = document.execCommand(back ? (cmd === '!del' ? 'forwardDelete' : 'delete') : 'insertText', false, t); } catch (e) { done = false; }
-if (done) { KP_PEND.delete(el); return; }
-}
-if (!kpField2_(el)) return kpSiteEditable_(el, t, back);
-let pend = KP_PEND.get(el);
-if (pend != null && el.value !== '') { KP_PEND.delete(el); pend = null; }
-const v = pend != null ? pend : el.value;
-let a = pend != null ? null : el.selectionStart, b = pend != null ? null : el.selectionEnd;
-if (a == null) a = b = v.length;
-if (back && a === b) {
-if (cmd === '!del') { if (b >= v.length) return; b++; } else { if (!a) return; a--; }
-}
-let put = t;
-const max = el.maxLength;
-if (max >= 0 && v.length - (b - a) + put.length > max) put = put.slice(0, Math.max(0, max - (v.length - (b - a))));
-if (!back && !put) return;
-const nv = v.slice(0, a) + put + v.slice(b);
-el.value = nv;
-if (el.value !== nv) KP_PEND.set(el, nv); else KP_PEND.delete(el);
-try { el.setSelectionRange(a + put.length, a + put.length); } catch (e) { }
-kpSiteInput_(el, back ? 'deleteContentBackward' : 'insertText', back ? null : put);
-}
-function kpSiteInput_(el, type, data) {
-let ev;
-try { ev = new window.InputEvent('input', { bubbles: true, inputType: type, data: data }); } catch (e) { ev = new Event('input', { bubbles: true }); }
-el.dispatchEvent(ev);
-}
-function kpSiteMove_(el, dir) {
-if (!kpField2_(el)) {
-try { const s = window.getSelection(); if (s && s.modify) s.modify('move', dir < 0 ? 'backward' : 'forward', 'character'); } catch (e) { }
-return;
-}
-const a = el.selectionStart, b = el.selectionEnd;
-if (a == null) return;
-const c = b > a ? (dir < 0 ? a : b) : Math.max(0, Math.min(el.value.length, a + dir));
-try { el.setSelectionRange(c, c); } catch (e) { }
-}
-function kpSiteEditable_(el, t, back) {
-try {
-const s = window.getSelection();
-let r = s && s.rangeCount ? s.getRangeAt(0) : null;
-if (!r || !el.contains(r.commonAncestorContainer)) { r = document.createRange(); r.selectNodeContents(el); r.collapse(false); }
-if (back && r.collapsed) {
-let n = r.startContainer, o = r.startOffset;
-if (n.nodeType === 1 && o > 0 && n.childNodes[o - 1].nodeType === 3) { n = n.childNodes[o - 1]; o = n.length; }
-if (n.nodeType !== 3 || !o) return;
-r.setStart(n, o - 1);
-r.setEnd(n, o);
-}
-r.deleteContents();
-if (t) { const tn = document.createTextNode(t); r.insertNode(tn); r.setStartAfter(tn); r.collapse(true); }
-s.removeAllRanges();
-s.addRange(r);
-} catch (e) { return; }
-kpSiteInput_(el, back ? 'deleteContentBackward' : 'insertText', back ? null : t);
-}
-function kpSiteDone_(el) {
-if (!kpLines_(el)) {
-let go = true;
-try { go = el.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true })); } catch (e) { go = true; }
-if (go && el.form && el.isConnected && typeof el.form.requestSubmit === 'function') { try { el.form.requestSubmit(); } catch (e) { } }
-}
-if (document.activeElement === el) el.blur();
-kpClose_();
-}
-function kpKeys_(e) {
-const t = e.target;
-if (kpSite_(t)) { if (e.key === 'Escape' && KP_AT === t) kpClose_(); return; }
-if (!t || !t.classList || !t.classList.contains('kp-in') || e.isComposing || e.keyCode === 229) return;
-const words = t.getAttribute('data-kp') === 'words';
-const essay = words && t.hasAttribute('data-kp-essay');
-const k = e.key || '';
-let altGr = false;
-try { altGr = !!(e.getModifierState && e.getModifierState('AltGraph')); } catch (err) { oops_(err, 'keypad:kpKeys_') }
-if (!altGr && e.ctrlKey && e.altKey && !e.metaKey && k.length === 1) altGr = true;
-let cmd = null;
-if (k === 'Enter') {
-e.preventDefault();
-const done = essay ? (e.ctrlKey || e.metaKey) : !(words && e.shiftKey);
-if (done) return kpDone_(t);
-cmd = '\n';
-} else if (k === 'Escape') {
-e.preventDefault();
-t.blur();
-kpClose_();
-return;
-} else if ((e.ctrlKey || e.metaKey) && !altGr && (k === 'Home' || k === 'End')) {
-e.preventDefault();
-if (KP_AT !== t) kpOpen_(t);
-if (e.shiftKey) return kpExtend_(t, k, true);
-return kpType_(t, k === 'Home' ? '!top' : '!bottom', true);
-} else if ((e.ctrlKey || e.metaKey) && !altGr) {
-const c = k.toLowerCase();
-const redo = (c === 'z' && e.shiftKey) || (c === 'y' && e.ctrlKey && !e.metaKey);
-if (c === 'z' || redo) {
-e.preventDefault();
-if (KP_AT !== t) kpOpen_(t);
-return kpUndo_(t, redo);
-}
-if (c === 'x') return kpCut_(e, t);
-return;
-} else if (e.shiftKey && /^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) {
-e.preventDefault();
-if (KP_AT !== t) kpOpen_(t);
-return kpExtend_(t, k);
-} else if (e.shiftKey && words && (k === 'ArrowUp' || k === 'ArrowDown')) {
-e.preventDefault();
-if (KP_AT !== t) kpOpen_(t);
-return kpLine_(t, k === 'ArrowUp' ? -1 : 1, true);
-} else if (k === 'Backspace') cmd = '!back';
-else if (k === 'Delete') cmd = '!del';
-else if (k === 'ArrowLeft') cmd = '!left';
-else if (k === 'ArrowRight') cmd = '!right';
-else if (k === 'Home') cmd = '!home';
-else if (k === 'End') cmd = '!end';
-else if ((k === 'ArrowUp' || k === 'ArrowDown') && words) cmd = k;
-else if (k.length === 1) cmd = !words && k === '*' ? '\u00d7' : k;
-if (cmd == null) return;
-e.preventDefault();
-if (KP_AT !== t) kpOpen_(t);
-if (cmd === 'ArrowUp' || cmd === 'ArrowDown') return kpLine_(t, cmd === 'ArrowUp' ? -1 : 1);
-kpType_(t, cmd, true);
-}
-document.addEventListener('keydown', kpKeys_, true);
-function kpLine_(inp, dir, grow) {
-const show = inp.parentNode && inp.parentNode.querySelector('.kp-show');
-if (!show) return;
-const v = inp.value;
-let s = inp.selectionStart, e = inp.selectionEnd;
-if (s == null) s = e = v.length;
-const back = inp.selectionDirection === 'backward';
-const anchor = back ? e : s;
-const from = grow ? (back ? s : e) : (dir < 0 ? s : e);
-show.innerHTML = kpDraw_(v, from, true);
-const c = show.querySelector('.kp-caret');
-if (!c) return kpRender_(inp);
-const r = c.getBoundingClientRect();
-const lh = parseFloat(getComputedStyle(show).lineHeight) || r.height || 20;
-const at = kpHitWords_(show, r.left, r.top + r.height / 2 + dir * lh);
-if (grow) return kpSelect_(inp, anchor, at);
-try { inp.setSelectionRange(at, at); } catch (err) { }
-kpRender_(inp);
-}
-function kpExtend_(inp, k, whole) {
-const v = inp.value;
-let s = inp.selectionStart, e = inp.selectionEnd;
-if (s == null) s = e = v.length;
-const back = inp.selectionDirection === 'backward';
-const anchor = back ? e : s;
-let to = back ? s : e;
-if (k === 'ArrowLeft') to = Math.max(0, to - 1);
-else if (k === 'ArrowRight') to = Math.min(v.length, to + 1);
-else if (k === 'Home') to = whole ? 0 : kpLineStart_(v, to);
-else if (k === 'End') to = whole ? v.length : kpLineEnd_(v, to);
-kpSelect_(inp, anchor, to);
-}
-let KP_CUT = false;
-function kpCut_(e, t) {
-e.preventDefault();
-if (!(t.selectionEnd > t.selectionStart)) return;
-KP_CUT = false;
-try { document.execCommand('cut'); } catch (err) { oops_(err, 'keypad:kpCut_') }
-if (KP_CUT) return;
-let copied = false;
-try { copied = document.execCommand('copy'); } catch (err) { copied = false; }
-if (!copied) return;
-if (KP_AT !== t) kpOpen_(t);
-kpType_(t, '!back', true);
-}
-document.addEventListener('cut', e => {
-const t = e.target;
-if (!t || !t.classList || !t.classList.contains('kp-in')) return;
-KP_CUT = true;
-e.preventDefault();
-const a = t.selectionStart, b = t.selectionEnd;
-if (!(b > a)) return;
-try { e.clipboardData.setData('text/plain', t.value.slice(a, b)); } catch (err) { return; }
-if (KP_AT !== t) kpOpen_(t);
-kpType_(t, '!back', true);
-}, true);
-document.addEventListener('paste', e => {
-const t = e.target;
-if (!t || !t.classList || !t.classList.contains('kp-in')) return;
-e.preventDefault();
-let s = '';
-try { s = (e.clipboardData && e.clipboardData.getData('text')) || ''; } catch (err) { s = ''; }
-if (!s) return;
-if (KP_AT !== t) kpOpen_(t);
-kpType_(t, t.getAttribute('data-kp') === 'words' ? s.replace(/\r\n?/g, '\n') : s.replace(/\s*[\r\n]+\s*/g, ' '), true);
-}, true);
-;
-/* js/keypad-edit.js */
-const KP_LOUPE_MS = 350;
-const KP_SLOP_PX = 8;
-const KP_DBL_MS = 320;
-const KP_PAD_STEP_PX = 9;
-let KP_EDIT = null;
-let KP_TAP = null;
-let KP_SWALLOW = 0;
-let KP_SPACE = null;
-const kpBusy_ = () => !!(KP_EDIT && KP_EDIT.mode !== 'wait');
-const kpPlace_ = (inp, x, y) => {
-const show = inp.parentNode && inp.parentNode.querySelector('.kp-show');
-if (!show || !inp.value) return 0;
-try { return kpHit_(inp, show, x, y); } catch (e) { return inp.value.length; }
-};
-function kpSelect_(inp, a, b) {
-const lo = Math.min(a, b), hi = Math.max(a, b);
-try { inp.setSelectionRange(lo, hi, a > b ? 'backward' : 'forward'); } catch (e) { }
-kpRender_(inp);
-}
-function kpWordAt_(v, i) {
-const w = /[0-9a-zÀ-ɏ'.]/i;
-let a = Math.min(i, v.length), b = a;
-if (!w.test(v.charAt(a)) && a > 0 && w.test(v.charAt(a - 1))) a = b = a - 1;
-if (!w.test(v.charAt(a))) return [a, Math.min(v.length, a + 1)];
-while (a > 0 && w.test(v.charAt(a - 1))) a--;
-while (b < v.length && w.test(v.charAt(b))) b++;
-return [a, b];
-}
-function kpLoupe_(inp, x, y) {
-let L = document.getElementById('kp-loupe');
-if (!inp) { if (L) L.hidden = true; return; }
-const show = inp.parentNode && inp.parentNode.querySelector('.kp-show');
-if (!show) return;
-if (!L) { L = document.createElement('div'); L.id = 'kp-loupe'; L.className = 'kp-loupe'; L.setAttribute('aria-hidden', 'true'); document.body.appendChild(L); }
-const sr = show.getBoundingClientRect(), Z = 1.6, W = 132, H = 56;
-L.hidden = false;
-L.innerHTML = cardBlock_({ type: 'group', look: 'kp-loupe-in' });
-const inner = L.firstChild, copy = show.cloneNode(true);
-copy.style.cssText = 'position:absolute;margin:0;left:0;top:0;width:' + sr.width + 'px;height:' + sr.height + 'px;transform-origin:0 0;transform:scale(' + Z + ')';
-inner.appendChild(copy);
-copy.style.left = (W / 2 - (x - sr.left) * Z) + 'px';
-copy.style.top = (H / 2 - (y - sr.top) * Z) + 'px';
-L.style.left = Math.max(4, Math.min(innerWidth - W - 4, x - W / 2)) + 'px';
-L.style.top = Math.max(4, y - H - 44) + 'px';
-}
-function kpHandles_(inp) {
-if (inp && inp.parentNode) inp.parentNode.querySelectorAll('.kp-handle').forEach(h => h.remove());
-if (!inp || KP_AT !== inp || !(inp.selectionEnd > inp.selectionStart)) return;
-const f = inp.parentNode, show = f && f.querySelector('.kp-show');
-if (!show) return;
-const fr = f.getBoundingClientRect();
-const ends = [show.querySelector('.kp-sel-a') || show.querySelector('mark.kp-sel'), show.querySelector('.kp-sel-b') || show.querySelector('mark.kp-sel')];
-ends.forEach((el, i) => {
-if (!el) return;
-const rs = el.getClientRects(), r = i ? rs[rs.length - 1] : rs[0];
-if (!r) return;
-const h = document.createElement('span');
-h.className = 'kp-handle kp-handle-' + (i ? 'b' : 'a');
-h.setAttribute('data-end', i ? 'b' : 'a');
-h.setAttribute('aria-hidden', 'true');
-h.style.left = ((i ? r.right : r.left) - fr.left) + 'px';
-h.style.top = (r.top - fr.top) + 'px';
-h.style.height = r.height + 'px';
-f.appendChild(h);
-});
-}
-document.addEventListener('pointerdown', e => {
-const t = e.target;
-const h = t && t.closest && t.closest('.kp-handle');
-const f = t && t.closest && t.closest('.kp-field');
-const inp = f && f.querySelector('.kp-in');
-if (!inp || KP_AT !== inp || (t.closest && t.closest('.kp-type'))) return;
-clearTimeout(KP_EDIT && KP_EDIT.timer);
-if (h && KP_AT === inp) {
-e.preventDefault();
-KP_EDIT = { inp, id: e.pointerId, mode: 'handle', end: h.getAttribute('data-end'),
-fixed: h.getAttribute('data-end') === 'a' ? inp.selectionEnd : inp.selectionStart };
-return;
-}
-KP_EDIT = { inp, id: e.pointerId, x0: e.clientX, y0: e.clientY, mode: 'wait', mouse: e.pointerType === 'mouse' };
-if (KP_EDIT.mouse) {
-if (e.button !== 0) { KP_EDIT = null; return; }
-kpTake_(inp);
-KP_EDIT.anchor = kpPlace_(inp, e.clientX, e.clientY);
-return;
-}
-const g = KP_EDIT;
-g.timer = setTimeout(() => {
-if (KP_EDIT !== g || g.mode !== 'wait') return;
-g.mode = 'loupe';
-kpTake_(inp);
-const at = kpPlace_(inp, g.x0, g.y0);
-kpSelect_(inp, at, at);
-kpLoupe_(inp, g.x0, g.y0);
-}, KP_LOUPE_MS);
-}, true);
-document.addEventListener('pointermove', e => {
-const g = KP_EDIT;
-if (g && g.id === e.pointerId) {
-const far = g.x0 == null ? 0 : Math.hypot(e.clientX - g.x0, e.clientY - g.y0);
-if (g.mode === 'wait') {
-if (g.mouse && far > 3 && e.buttons & 1) g.mode = 'drag';
-else if (!g.mouse && far > KP_SLOP_PX) { clearTimeout(g.timer); KP_EDIT = null; return; }
-else return;
-}
-if (e.cancelable) e.preventDefault();
-const at = kpPlace_(g.inp, e.clientX, e.clientY);
-if (g.mode === 'loupe') { kpSelect_(g.inp, at, at); kpLoupe_(g.inp, e.clientX, e.clientY); }
-else if (g.mode === 'drag') kpSelect_(g.inp, g.anchor, at);
-else if (g.mode === 'handle') kpSelect_(g.inp, g.fixed, at);
-return;
-}
-const S = KP_SPACE;
-if (S && S.id === e.pointerId) {
-const dx = e.clientX - S.x0;
-if (!S.on && Math.abs(dx) < KP_SLOP_PX) return;
-const inp = kpLive_();
-if (!inp) return;
-if (!S.on) { S.on = true; S.at = inp.selectionEnd == null ? inp.value.length : inp.selectionEnd; kpHoldStop_(); }
-KP_REPEATED = true;
-const at = Math.max(0, Math.min(inp.value.length, S.at + Math.round(dx / KP_PAD_STEP_PX)));
-kpSelect_(inp, at, at);
-}
-}, { capture: true, passive: false });
-const kpEditEnd_ = e => {
-const g = KP_EDIT;
-const S = KP_SPACE;
-if (S && S.id === e.pointerId) {
-const inp = S.on && kpLive_();
-if (inp) { const at = Math.max(0, Math.min(inp.value.length, S.at + Math.round((e.clientX - S.x0) / KP_PAD_STEP_PX))); kpSelect_(inp, at, at); }
-KP_SPACE = null;
-}
-if (!g || g.id !== e.pointerId) return;
-clearTimeout(g.timer);
-KP_EDIT = null;
-if (g.mode === 'wait') {
-const now = Date.now(), T = KP_TAP;
-KP_TAP = { inp: g.inp, at: now, x: e.clientX, y: e.clientY };
-if (T && T.inp === g.inp && now - T.at < KP_DBL_MS && Math.hypot(e.clientX - T.x, e.clientY - T.y) < 24 && g.inp.value) {
-KP_TAP = null;
-KP_SWALLOW = now + 600;
-kpTake_(g.inp);
-const w = kpWordAt_(g.inp.value, kpPlace_(g.inp, e.clientX, e.clientY));
-kpSelect_(g.inp, w[0], w[1]);
-}
-return;
-}
-if (g.mode !== 'wait' && e.type === 'pointerup') {
-const at = kpPlace_(g.inp, e.clientX, e.clientY);
-if (g.mode === 'loupe') kpSelect_(g.inp, at, at);
-else kpSelect_(g.inp, g.mode === 'drag' ? g.anchor : g.fixed, at);
-}
-kpLoupe_(null);
-KP_SWALLOW = Date.now() + 600;
-kpHandles_(g.inp);
-};
-['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, kpEditEnd_, true));
-document.addEventListener('pointerdown', e => {
-const k = e.target && e.target.closest && e.target.closest('#kp .kp-key');
-if (k && k.getAttribute('data-v') === ' ') KP_SPACE = { id: e.pointerId, x0: e.clientX, on: false };
-}, true);
-document.addEventListener('touchmove', e => { if ((kpBusy_() || (KP_SPACE && KP_SPACE.on)) && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
 ;
 /* js/answers.js */
 const ANS_KEY_WHO = /^(?:ans|pad):(u:[^:]+):/;
@@ -12059,7 +10911,7 @@ if (!has(k)) return;
 const v = typeof ansRead_ === 'function' ? ansRead_(k) : (ansValue_(k) || '');
 if (el.value === v) return;
 el.value = v;
-if (el.classList.contains('kp-in') && typeof kpRender_ === 'function') kpRender_(el);
+if (el.classList.contains('ans-in') && typeof ansLineShow_ === 'function') ansLineShow_(el);
 const card = el.closest('.qcard');
 [card && card.querySelector('.qp-mark[data-accept]'), card && card.querySelector('.qp-keep')].forEach(m => {
 if (!m) return;
@@ -12300,9 +11152,8 @@ const v = e.newValue === null ? '' : String(e.newValue);
 document.querySelectorAll('[data-do="qp-ans"][data-k]').forEach(el => {
 if (el.getAttribute('data-k') !== k || el.value === v) return;
 el.value = v;
-if (el.classList.contains('kp-in') && typeof kpRender_ === 'function') kpRender_(el);
+if (el.classList.contains('ans-in') && typeof ansLineShow_ === 'function') ansLineShow_(el);
 });
-if (typeof KP_UNDO !== 'undefined' && KP_UNDO && typeof KP_UNDO.delete === 'function') KP_UNDO.delete(k);
 ansRefresh_([k]);
 ansSavedPaint_();
 } catch (err) { }
@@ -12313,8 +11164,7 @@ try {
 const host = document.getElementById('s-' + id);
 if (!host) return false;
 const a = document.activeElement;
-if (a && host.contains(a) && a.matches && a.matches('[data-do="qp-ans"], .kp-in, textarea, input')) return true;
-if (document.documentElement.classList.contains('kp-up')) return true;
+if (a && host.contains(a) && a.matches && a.matches('[data-do="qp-ans"], .ans-in, textarea, input')) return true;
 return typeof PAD_ST !== 'undefined' && !!PAD_ST;
 } catch (e) { return false; }
 }
