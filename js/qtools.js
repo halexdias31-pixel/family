@@ -4,7 +4,7 @@
 /* ---------- THE REGISTRY: what each tool is called, the act its tile carries, and how it opens, closes, saves and restores. */
 /* `open`/`close` take the card and the part; `save`/`restore` read and write the part's one record (`partRec_`). */
 /* THE OWNER'S ROW (round 4): no Grid, Table or Formula sheet -- a question brings its own -- one padlock; Calculator back (owner, 11 Nov) */
-/* UI DERIVE (29 Nov): each tool is a question row in actions.json (`card`: its icon, label, note; its id QT_TOOL_ID); Check is the marker's (qtCheckOpts_). */
+/* UI DERIVE (29 Nov): each tool is a question kind tile in kinds.json `actions` (its icon, label, note; its id QT_TOOL_ID); Check is the marker's (qtCheckOpts_). */
 /* each tool's id, by its act (the row, the pad and qengine.json `buttons` name tools by id) */
 const QT_TOOL_ID = { 'qt-pen': 'pen', 'qt-inst': 'measure', 'read-aloud': 'read', 'qt-calc': 'calc' };
 /* the tool row draws these (qtToolOpts_: lit, gated by the paper), so the card's generic action row leaves them to it */

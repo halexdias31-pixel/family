@@ -33,7 +33,7 @@ const BREAKS = [
     facetOrder_ = d => { const o = real(d), w = ORDER_MEMO_.why[d === undefined ? facetDoor_() : d];
       const deep = w ? o.filter(f => (w.get(f.field) || []).length) : [];
       return deep.concat(o.filter(f => deep.indexOf(f) === -1)); }; } },
-  /* Rule 3 broken: the old hand order (facets.json sort_order), nesting kept. */
+  /* Rule 3 broken: the old hand order (kinds.json facet sort_order), nesting kept. */
   { name: 'a hand order, not most general first', js: () => { const real = facetOrder_; window.ORDER_LIVE = true; ORDER_MEMO_.from = null;
     facetOrder_ = d => { const o = real(d), w = ORDER_MEMO_.why[d === undefined ? facetDoor_() : d] || new Map(), out = [], so = F => (ITEM_KINDS.facets.find(r => r.field === F.field) || {}).sort_order, left = o.slice().sort((a, b) => so(a) - so(b));
       while (left.length) { let i = left.findIndex(F => (w.get(F.field) || []).every(f => out.some(g => g.field === f))); if (i < 0) i = 0; out.push(left.splice(i, 1)[0]); }

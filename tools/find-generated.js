@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @family. — tools/find-generated.js THE MADE-BY CHECK (rule 1.75, owner 29 Nov), for a child on a phone:
-   A GENERATED SET IS REACHABLE AND NAMED: down Find › Learning › Questions › Maths › GCSE, the Made by question (facets.json `source`, read from
+   A GENERATED SET IS REACHABLE AND NAMED: down Find › Learning › Questions › Maths › GCSE, the Made by question (kinds.json facet `source`, read from
        each row's company) offers @family beside the boards; picking @family leaves only @family generated questions (Q-GEN), picking a board only
        that board's own papers, and Doesn't matter on exam board keeps every generated question;
    `--prove` breaks each in the page and fails unless every break is caught. */
