@@ -147,7 +147,7 @@ function actionOpts_(x, have) {
   if (!x || !x.kind || typeof ACTION_CARDS === 'undefined') return [];
   const r = x.row || {}, first = String((typeof nameBesideHandle_ === 'function' && nameBesideHandle_(r.title, r.handle)) || r.title || '').trim().split(' ')[0] || 'them';
   return ACTION_CARDS.filter(a => (a.kinds || []).indexOf(x.kind) >= 0 && (have || []).indexOf(a.act) < 0 && (a.audience || ['anyone']).some(w => actionSees_(w, x))
-    && (typeof ACTION_WHEN === 'undefined' || typeof ACTION_WHEN[a.act] !== 'function' || ACTION_WHEN[a.act](x)))
+    && (typeof ACTION_WHEN === 'undefined' || typeof ACTION_WHEN[a.name || a.act] !== 'function' || ACTION_WHEN[a.name || a.act](x)))
     .map(a => { const off = actionFn_(a.offIf, x);
       const data = a.data ? Object.fromEntries(Object.entries(a.data).map(([k, f]) => [k, f === 'first' ? first : r[f] == null ? '' : r[f]])) : x.key ? { key: x.key } : {};
       return { icon: a.icon, label: a.label, note: off ? a.offNote || a.note : a.note, act: a.act, cls: a.cls, tone: a.tone, off, on: off ? false : undefined, pressed: off ? false : undefined, data }; });
