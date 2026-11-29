@@ -5,7 +5,8 @@
    statement maps to no concept or one maps to a concept twice, when a need names no concept, itself, or has no rule; when the needs form a
    loop; when a gap counter (concepts with no question, statements with no concept, needs with no reason) rose above the committed file's;
    when the UK view (data/settings/views/uk.json) is not the generator's or gives Find other topics or question counts than the tree;
-   or when a stage used by a country file has no ISCED number in data/settings/isced.json. Prints the counters. --prove breaks each.
+   or when a stage used by a country file has no ISCED number in data/settings/isced.json; when a concept reaches no premise (owner 29 Nov:
+   maths from first principles, data/settings/premises.json; must be 0) or a premise needs a concept that is no premise. Prints the counters. --prove breaks each.
    Run by tools/build.js. */
 'use strict';
 const cp = require('child_process');
@@ -35,6 +36,8 @@ function problems(x) {
   W.loops(F.concepts).slice(0, 5).forEach(l => bad.push('the needs loop: ' + l));
   const now = W.counters(d, F.concepts, W.draft(d).asked), was = x.head;
   if (now.needs_in_a_loop) bad.push(now.needs_in_a_loop + ' needs in a loop — must be 0');
+  W.unfounded(F.concepts).slice(0, 5).forEach(id => bad.push(id + ' reaches no premise (data/settings/premises.json: give it a ground) — must be 0'));
+  F.concepts.filter(c => c.from === 'premise').forEach(c => (c.needs || []).forEach(n => { if (by[n.concept] && by[n.concept].from !== 'premise') bad.push('premise ' + c.id + ' needs ' + n.concept + ', which is no premise'); }));
   if (was) Object.keys(now).forEach(k => { if (was[k] != null && now[k] > was[k]) bad.push('gap counter ' + k.replace(/_/g, ' ') + ' rose from ' + was[k] + ' to ' + now[k] + ' — it may only fall'); });
   const stages = new Set(((d.isced.stages || {})[W.COUNTRY] || []).filter(s => d.isced.levels[String(s.isced)]).map(s => s.stage));
   Object.keys(d.country).forEach(k => d.country[k].T.nodes.forEach(n => (n.levels || []).forEach(l => {
@@ -98,6 +101,8 @@ const BREAKS = [
   { name: 'a need on itself', d: x => edit(x, F => { const c = firstNeed(F); c.needs[0].concept = c.id; }) },
   { name: 'a need with no rule', d: x => edit(x, F => { delete firstNeed(F).needs[0].rule; }) },
   { name: 'a loop', d: x => edit(x, F => { const a = firstNeed(F), b = F.concepts.find(c => c.id === a.needs[0].concept); b.needs.push({ concept: a.id, rule: 'level-order', reason: 'x' }); }) },
+  { name: 'a concept reaching no premise', d: x => edit(x, F => { const c = F.concepts.find(y => y.needs.length && y.needs.every(n => n.rule === 'grounded')); c.needs = []; }) },
+  { name: 'a premise standing on a concept', d: x => edit(x, F => { const p = F.concepts.find(y => y.from === 'premise' && y.needs.length); p.needs[0].concept = F.concepts[0].id; }) },
   { name: 'a counter rising', d: x => { x.head = Object.assign({}, W.counters(x.d, x.file.concepts, W.draft(x.d).asked)); x.head.concepts_with_no_question--; } },
   { name: 'a stage with no ISCED', d: x => { x.d = Object.assign({}, x.d, { isced: JSON.parse(JSON.stringify(x.d.isced)) }); x.d.isced.stages[W.COUNTRY] = x.d.isced.stages[W.COUNTRY].filter(s => s.stage !== 'KS3'); } },
   { name: 'a hand edit of the view', d: x => { x.viewText = x.viewText.replace('"country": "uk"', '"country": "UK"'); } },
@@ -122,8 +127,8 @@ function run() {
   if (bad.length) { console.error('one-web: ' + bad.length + ' problem(s):\n  ' + bad.slice(0, 40).join('\n  ')); throw new Error('one-web check failed'); }
   const F = x.file, c = F.counters;
   console.log('one-web: ' + F.counts.concepts + ' concepts (' + F.counts.from_ideas + ' maths ideas, ' + F.counts.from_statements + ' UK maths statements), '
-    + F.counts.needs + ' needs, no loop; the UK view (' + Object.keys(x.view.subjects).map(k => x.view.subjects[k].length + ' ' + k).join(', ') + ' rows) gives Find the same topics and question counts as the tree; ' + F.counts.in_no_view + ' in no country view (allowed); every UK maths statement in a concept, every UK stage at an ISCED level | gap counters (may only fall): '
-    + c.concepts_with_no_question + ' concepts with no question, ' + c.statements_with_no_concept + ' statements with no concept, ' + c.needs_with_no_reason + ' needs with no reason');
+    + F.counts.needs + ' needs, no loop; ' + F.counts.premises + ' premises, every concept reaches one; the UK view (' + Object.keys(x.view.subjects).map(k => x.view.subjects[k].length + ' ' + k).join(', ') + ' rows) gives Find the same topics and question counts as the tree; ' + F.counts.in_no_view + ' in no country view (allowed); every UK maths statement in a concept, every UK stage at an ISCED level | gap counters (may only fall): '
+    + c.concepts_with_no_question + ' concepts with no question, ' + c.statements_with_no_concept + ' statements with no concept, ' + c.needs_with_no_reason + ' needs with no reason, ' + c.concepts_reaching_no_premise + ' concepts that reach no premise');
 }
 
 module.exports = { run, problems };
