@@ -120,10 +120,36 @@
   "paths": []
  },
  "axioms": {
-  "_about": "THE SITE'S FOUNDATION (owner, 29 Nov): one purpose and two principles; every rule below them (the `principles` list) must follow from these, and a rule that clashes with another is deleted, since a clash means one of them is wrong.",
+  "_about": "THE SITE'S FOUNDATION (owner, 29 Nov): one purpose and two principles; the bedrock is the fewest base facts. Every rule below follows from these, and a rule that clashes with another is deleted.",
   "purpose": "Children learn. Conditions: lawful where it runs; pays for itself; the owner lives without worry.",
-  "one_fact": "Each fact is stored once; everything else is derived from it. (Covers: derived beats typed; fewest kinds; natural units; most-used wins; who sees by relationship; any country; no checks as we go.)",
-  "least_effort": "The least effort for the person. (Covers: least total time on the Docket; fewest taps in Find; ask only if it narrows; nothing moves unless asked.)"
+  "least_effort": "The least effort for the person. (Covers: least total time on the Docket; fewest taps in Find; ask only if it narrows; nothing moves unless asked.)",
+  "fewest_facts": "The fewest base facts; everything else derived from them (owner, 29 Nov: the bedrock). Covers: each fact once; one-size-fits-all (one answer design, one keypad, one card, one shape); derived beats typed; fewest kinds; natural units; most-used wins; who sees by relationship; any country; no checks as we go."
  },
- "ui": {"say": "THE UI FROM FIRST PRINCIPLES (owner, 29 Nov).", "find": {"say": "Find asks one question at a time, the one with the most even split (the fewest expected taps)."}, "answer": {"say": "An answer is the smallest readable, tappable thing: a chip, finger-sized."}, "path": {"say": "The path chips are the questions answered so far, each undone in one tap."}, "shape": {"say": "One shape for everything: fully round (half the shorter side), for cards, boxes, keys, buttons and chips."}, "sizes": {"say": "Every size from the base, the ratio and the finger."}, "text": {"say": "The text size is the person's own browser setting: the root font-size is never set."}, "colour": {"say": "Every colour steps from white text on black."}, "font": {"say": "One font: the site's."}}
+ "ui": {
+  "say": "THE UI FROM FIRST PRINCIPLES (owner, 29 Nov).",
+  "find": {
+   "say": "Find asks one question at a time, the one with the most even split (the fewest expected taps)."
+  },
+  "answer": {
+   "say": "An answer is the smallest readable, tappable thing: a chip, finger-sized."
+  },
+  "path": {
+   "say": "The path chips are the questions answered so far, each undone in one tap."
+  },
+  "shape": {
+   "say": "One shape for everything: fully round (half the shorter side), for cards, boxes, keys, buttons and chips."
+  },
+  "sizes": {
+   "say": "Every size from the base, the ratio and the finger."
+  },
+  "text": {
+   "say": "The text size is the person's own browser setting: the root font-size is never set."
+  },
+  "colour": {
+   "say": "Every colour steps from white text on black."
+  },
+  "font": {
+   "say": "One font: the site's."
+  }
+ }
 }
