@@ -10,7 +10,9 @@ function rules() { return (book().rules || []).map(r => ({ n: r.id, text: r.text
 /* THE PAGE: docs/rules.md is written from the JSON, never edited. */
 function render() {
   const b = book(), out = ['# The rulebook — the one foundation', '', '<!-- generated — edit data/settings/rules.json, then run: node tools/build.js -->', '',
-    '**' + b.core + '**', '', b.about];
+    b.foundation || '', '', '**Purpose.** ' + (b.purpose || ''), '', '**' + b.core + '**', ''];
+  if (b.ui) { out.push('## The UI from first principles', '', b.ui.say || ''); Object.entries(b.ui).forEach(([k, v]) => { if (k !== 'say') out.push('- **' + k + '** ' + v); }); out.push(''); }
+  out.push(b.about);
   (b.principles || []).forEach(p => { out.push('', '## ' + p.n + '. ' + p.name);
     (b.rules || []).filter(r => r.principle === p.n).forEach(r => out.push('- **' + r.id + '** ' + r.text)); });
   out.push('', '## How a sweep works'); (b.sweep || []).forEach((t, i) => out.push((i + 1) + '. ' + t));

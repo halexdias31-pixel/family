@@ -1,7 +1,7 @@
 {
  "say": "THE MASTER SSOT (owner, 16 Nov, the four step 1): every kind described once. Each kind gives its source, its sheet tab and columns, Find's facets for it in order (`find`), its card (`card`: which field fills the picture slot, which are its tags, which blocks make the body, its tiles), its computed fields (`live`), who may see it and which fields are kept from whom (`see`), and its forms (`forms`, drawn by formOf_). Read by js/kinds.js (written from this file by tools/kinds.js) and nothing else: cardOfItem_, item_, formOf_ and may_ all read KINDS.",
  "hooks": "A card or live entry is a column name, or \"fn(arg, ...)\" naming a global function: args are row (the item's row), live (its computed fields), item, raw, entry (the Find entry), entryRow, pic (its picture), or a JSON literal. A missing function gives the slot's empty value (`lookElse` for look).",
- "formsSay": "FORMS FROM THE ITEM SHAPE (foundation 2): a form is an item kind (this file) plus this field list: which fields, their order, type (a FORM kind), caption or placeholder, and `may` (a may_() word) for who sees it; money fields also need may_('prices'), so a child never sees a price. `draft`: \"form\" keeps each box a draft until saved (the handler drops it on success), \"set\" is Settings' own (fieldHtml), false none. `fields`: a list, or \"groups\"/\"list\" for names the backend sends, typed by `rules`. `{x}` in a name is o.vars.x. Drawn by formOf_ (js/form.js) through renderCard's field/control blocks.",
+ "formsSay": "FORMS FROM THE ITEM SHAPE (foundation 2): a form is an item kind (this file) plus this field list: which fields, their order, type (a FORM kind), caption or placeholder, and `may` (a may_() word) for who sees it; money fields also need may_('prices'), so a child never sees a price. `draft`: \"form\" keeps each box a draft until saved (the handler drops it on success), \"set\" is Settings' own (fieldHtml), false none. `fields`: a list, or \"groups\"/\"list\" for names the backend sends, typed by `rules`. `{x}` in a name is o.vars.x. Drawn by formOf_ (js/form.js) through renderCard's field/control blocks. `given_by: \"person\"`: the value is given by a person (owner, 29 Nov: a base fact, never derived), so tools/derive.js counts any value under that key as given; distinct from `given` (the site answers a booking step).",
  "shape": {
   "id": {
    "type": "string",
@@ -399,7 +399,7 @@
      "say": "the extra seat in pounds, kept as the share in the hidden twin (type `shown`: `show` draws the stored value, `store` turns what is typed back);",
      "fields": [
       {
-       "f": "extra_seat_rate",
+       "f": "extra_seat_rate", "given_by": "person",
        "type": "shown",
        "as": "money",
        "twin": "data-me",
@@ -1606,17 +1606,17 @@
      },
      "fields": [
       {
-       "f": "name",
+       "f": "name", "given_by": "person",
        "type": "text",
        "max": 80
       },
       {
-       "f": "address",
+       "f": "address", "given_by": "person",
        "type": "text",
        "max": 160
       },
       {
-       "f": "postcode",
+       "f": "postcode", "given_by": "person",
        "type": "text",
        "max": 10
       },
@@ -1658,7 +1658,7 @@
     },
     "fields": [
      {
-      "f": "title",
+      "f": "title", "given_by": "person",
       "type": "text",
       "max": 300
      },
@@ -1925,7 +1925,7 @@
      "say": "the owner's private plain-text address (owner, 21 Nov): the Docket's Private address tile opens it; the backend's doGet `?docket=<token>` answers the Docket's open items as text, `&do=done&what=` ticks, `&do=add&what=` adds. Make a new address (action docketAddress, renew) kills the old token.",
      "fields": [
       {
-       "f": "address",
+       "f": "address", "given_by": "person",
        "type": "text",
        "label": "dk-addr-head",
        "input": "url"
@@ -1938,7 +1938,7 @@
      "say": "a docket item's name and what it goes before (owner, 25 Nov night: names only; 28 Nov: before): its Edit tile opens this form in its line, Save under it, saved whole through dkSave_.",
      "fields": [
       {
-       "f": "title",
+       "f": "title", "given_by": "person",
        "type": "text",
        "label": "title-2"
       },
@@ -2070,7 +2070,7 @@
        "draft": false
       },
       {
-       "f": "email",
+       "f": "email", "given_by": "person",
        "type": "text",
        "input": "email",
        "ph": "Email",
@@ -2108,7 +2108,7 @@
        "tickLook": ""
       },
       {
-       "f": "email",
+       "f": "email", "given_by": "person",
        "type": "text",
        "input": "email",
        "ph": "Email (optional)"
@@ -2140,13 +2140,13 @@
      "attr": "data-biz",
      "say": "the business profile's rows (owner, 28 Nov): config's policy_* rows, admin only (business:save); the address is kept whole there and shown only as its town and area",
      "fields": [
-      {"f": "policy_email", "type": "text", "input": "email", "label": "email"},
-      {"f": "policy_phone", "type": "text", "input": "tel", "label": "phone"},
-      {"f": "policy_address", "type": "text", "label": "address-private"},
-      {"f": "policy_ico", "type": "text", "label": "ico-number"},
-      {"f": "policy_insurer", "type": "text", "label": "insurer"},
-      {"f": "policy_dsl_name", "type": "text", "label": "safeguarding-lead"},
-      {"f": "policy_deputy_dsl", "type": "text", "label": "deputy-safeguarding-lead"}
+      {"f": "policy_email", "given_by": "person", "type": "text", "input": "email", "label": "email"},
+      {"f": "policy_phone", "given_by": "person", "type": "text", "input": "tel", "label": "phone"},
+      {"f": "policy_address", "given_by": "person", "type": "text", "label": "address-private"},
+      {"f": "policy_ico", "given_by": "person", "type": "text", "label": "ico-number"},
+      {"f": "policy_insurer", "given_by": "person", "type": "text", "label": "insurer"},
+      {"f": "policy_dsl_name", "given_by": "person", "type": "text", "label": "safeguarding-lead"},
+      {"f": "policy_deputy_dsl", "given_by": "person", "type": "text", "label": "deputy-safeguarding-lead"}
      ],
      "draft": false
     },
@@ -2173,21 +2173,21 @@
        "label": "date-of-birth"
       },
       {
-       "f": "email",
+       "f": "email", "given_by": "person",
        "type": "text",
        "input": "email"
       },
       {
-       "f": "phone",
+       "f": "phone", "given_by": "person",
        "type": "phone",
        "input": "tel"
       },
       {
-       "f": "address",
+       "f": "address", "given_by": "person",
        "type": "text"
       },
       {
-       "f": "postcode",
+       "f": "postcode", "given_by": "person",
        "type": "text"
       }
      ],
@@ -2345,26 +2345,26 @@
        "label": "full-name"
       },
       {
-       "f": "phone",
+       "f": "phone", "given_by": "person",
        "type": "text",
        "input": "tel",
        "label": "phone",
        "row": "r1"
       },
       {
-       "f": "email",
+       "f": "email", "given_by": "person",
        "type": "text",
        "input": "email",
        "label": "email",
        "row": "r1"
       },
       {
-       "f": "address",
+       "f": "address", "given_by": "person",
        "type": "long",
        "label": "home-address"
       },
       {
-       "f": "postcode",
+       "f": "postcode", "given_by": "person",
        "type": "text",
        "label": "postcode",
        "caps": true,
@@ -2440,7 +2440,7 @@
        "label": "another-qualification-certificate-optional"
       },
       {
-       "f": "rate",
+       "f": "rate", "given_by": "person",
        "type": "money",
        "input": "number",
        "label": "hourly-rate",
@@ -2622,7 +2622,7 @@
        "ph": "Last name"
       },
       {
-       "f": "email",
+       "f": "email", "given_by": "person",
        "type": "text",
        "input": "email",
        "ph": "Email"
@@ -2942,7 +2942,7 @@
     "save": "as-is",
     "fields": [
      {
-      "f": "name",
+      "f": "name", "given_by": "person",
       "type": "text",
       "max": 300
      },
@@ -2952,7 +2952,7 @@
       "max": 200
      },
      {
-      "f": "price",
+      "f": "price", "given_by": "person",
       "type": "text",
       "max": 40
      },
@@ -3052,7 +3052,7 @@
      "say": "the \"New food\" card in Find (form.js storeSend_): one field a step, any left empty, sent as the one action `item` (mode write).",
      "fields": [
       {
-       "f": "name",
+       "f": "name", "given_by": "person",
        "type": "text",
        "label": "name-2"
       },
@@ -3062,7 +3062,7 @@
        "label": "shop"
       },
       {
-       "f": "price",
+       "f": "price", "given_by": "person",
        "type": "text",
        "label": "price",
        "min": 0,
@@ -3117,7 +3117,7 @@
     "save": "as-is",
     "fields": [
      {
-      "f": "name",
+      "f": "name", "given_by": "person",
       "type": "text",
       "max": 300
      },
@@ -3192,7 +3192,7 @@
      "say": "the \"New exercise\" card in Find (form.js storeSend_), as New food.",
      "fields": [
       {
-       "f": "name",
+       "f": "name", "given_by": "person",
        "type": "text",
        "label": "name-2"
       },
@@ -3254,7 +3254,7 @@
     "save": "as-is",
     "fields": [
      {
-      "f": "title",
+      "f": "title", "given_by": "person",
       "type": "text",
       "max": 300
      },
@@ -3362,7 +3362,7 @@
      "say": "the \"New task\" card in Find (form.js storeSend_): one field a step, any left empty, sent as the one action `item` (mode write).",
      "fields": [
       {
-       "f": "title",
+       "f": "title", "given_by": "person",
        "type": "text",
        "label": "title-2"
       },
@@ -3452,9 +3452,9 @@
     },
     "save": "as-is",
     "fields": [
-     { "f": "title", "type": "text", "max": 300 },
+     { "f": "title", "given_by": "person", "type": "text", "max": 300 },
      { "f": "fields", "type": "text", "max": 4000 },
-     { "f": "text", "type": "text", "max": 40000 }
+     { "f": "text", "given_by": "person", "type": "text", "max": 40000 }
     ]
    },
    "source": "each person's own archive (owner, 27 Nov): rows in the items tab; the library cards and notepads moved there by archive28NovRun_",
@@ -3486,9 +3486,9 @@
      "send": { "t": "Save" },
      "say": "the \"New archive entry\" card in Find (form.js storeSend_): a title, free fields and text, sent as the one action `item` (mode write); the writer is its person (items.gs itemWrite_). No draft: a login typed here is never kept on the phone.",
      "fields": [
-      { "f": "title", "type": "text", "label": "title-2" },
+      { "f": "title", "given_by": "person", "type": "text", "label": "title-2" },
       { "f": "fields", "type": "long", "label": "archive-fields" },
-      { "f": "text", "type": "long", "label": "archive-text" }
+      { "f": "text", "given_by": "person", "type": "long", "label": "archive-text" }
      ]
     }
    }
@@ -3537,7 +3537,7 @@
      "say": "the \"New Drive area\" card in Find (form.js storeSend_): one field a step, any left empty, sent as the one action `item` (mode write).",
      "fields": [
       {
-       "f": "name",
+       "f": "name", "given_by": "person",
        "type": "text",
        "label": "name-2"
       },

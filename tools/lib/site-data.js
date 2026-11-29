@@ -8,7 +8,7 @@ function raw(rel) {
   const f = path.join(ROOT, rel);
   return fs.existsSync(f) ? resolve(JSON.parse(fs.readFileSync(f, 'utf8')), rel) : null;
 }
-/* THE DERIVE METAS (owner, 29 Nov; tools/derive.js writes them): {"$ref": "file#a.b.0"} is that value; {"$sort": "field" | "-field", "items": [...]} the items
+/* THE DERIVE METAS (owner, 29 Nov; written by hand where wanted: tools/derive.js only reports where one would fit): {"$ref": "file#a.b.0"} is that value; {"$sort": "field" | "-field", "items": [...]} the items
    sorted by it; {"$calc": "a.b * c.d"} the sum/difference/product/ratio of two numbers of the same file. Resolved bottom-up, a $ref followed through its file. */
 function resolve(o, rel, seen) {
   seen = seen || new Set();

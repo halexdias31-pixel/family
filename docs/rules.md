@@ -2,7 +2,23 @@
 
 <!-- generated — edit data/settings/rules.json, then run: node tools/build.js -->
 
-**One source for every truth: every fact, rule and design lives in exactly one place and everything else is generated from it. Only the safety rules stand beside it. Where the rules don't decide, ask the owner.**
+THE SITE'S FOUNDATION (owner, 29 Nov): one purpose and one principle, the fewest base facts. A rule that clashes with it is deleted. 'Least effort' is not a principle (it lost to fewest facts, 29 Nov); where an order or size must still be chosen among equally-few-fact options, it is read off the purpose (what lets the person do the thing with least time).
+
+**Purpose.** Children learn. Conditions: lawful where it runs; pays for itself; the owner lives without worry.
+
+**The fewest base facts; everything else derived from them (owner, 29 Nov: the bedrock). Covers: each fact once (one source for every truth: every fact, rule and design lives in exactly one place and everything else is generated from it); one-size-fits-all (one answer design, one keypad, one card, one shape); derived beats typed; fewest kinds; natural units; most-used wins; who sees by relationship; any country; no checks as we go. Only the safety rules stand beside it. Where the rules don't decide, ask the owner.**
+
+## The UI from first principles
+
+THE UI FROM FIRST PRINCIPLES (owner, 29 Nov).
+- **find** Find asks one question at a time, the one with the most even split (the fewest expected taps).
+- **answer** An answer is the smallest readable, tappable thing: a chip, finger-sized.
+- **path** The path chips are the questions answered so far, each undone in one tap.
+- **shape** One shape for everything: fully round (half the shorter side), for cards, boxes, keys, buttons and chips.
+- **sizes** Every size from the base, the ratio and the finger.
+- **text** The text size is the person's own browser setting: the root font-size is never set.
+- **colour** Every colour steps from white text on black.
+- **font** One font: the site's.
 
 Everything below derives from that core: 2 principles (single source of truth, and safety), each with its specific rules. Each rule is stated once, in its current form, with the checks that enforce it after `Checks:`; a check id is a `tools/health.js` rule, `js/check-<id>.js` or `check/<id>.js`, and `flow/*` is every journey in `check/flow/`. A higher principle wins a clash. The rulebook is code: `data/settings/rules.json` is the one source, `node tools/rules.js --write` writes this page from it, and `node tools/rules.js` fails when a rule names no check, a check serves no rule, a named check does not exist, or this page is stale. Superseded decisions and their dates: `docs/history/1213-one-rulebook.md`.
 
