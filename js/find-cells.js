@@ -330,8 +330,24 @@ function ansKeyNote_(x, inBox, table) {
   const bits = [said, why].filter(b => b && ansPlain_(b) && ansPlain_(b) !== inBox);
   return bits.length ? fcG_('p', 'qp-fb qans-note', null, typeset_(bits.join(' \u2014 '))) : '';
 }
-/* THE FACE IS THE ONE SOURCE'S (qtypes.js `qtFace_`, owner 20 Nov): one box for every question (22 Nov). */
-function ansBox_(x, key) {
+/* ---------- ONE BOX, ONE SLOT § */
+/* THE BOX IS A TOOL (the keypad's field, its Send and its verdict), so the page carries it as an embed block. */
+function ansSlotBox_(x, slot, ask, hint) {
+  const k = ansKey_(x) + '#' + slot, val = ansRead_(k);
+  const field = cardBlock_({ type: 'group', tag: 'label', look: 'qp-ans gd-box', blocks: [{ type: 'group', tag: 'span', look: 'gd-ask', text: ask },
+    hint ? { type: 'group', tag: 'span', look: 'gd-hint', text: hint } : ''], inner: kpField_(k, val, 'words', false, ask) });
+  /* ---------- AND A SEND UNDER EACH, SIGNED IN § */
+  const send = typeof whoIs_ === 'function' && whoIs_() ? tile_({ send: true, act: 'qp-send', cls: 'qp-send' }) : '';
+  if (!send) return field;
+  const said = subBoxSay_(k, val);
+  return cardBlock_({ type: 'group', look: 'qp-mark gd-mark' + (said.cls ? ' ' + said.cls : ''), inner: field + send + cardBlocks_([
+    { type: 'group', tag: 'span', look: 'qp-verdict', attrs: { role: 'status', 'aria-live': 'polite' }, text: said.text },
+    { type: 'group', tag: 'span', look: 'qp-saved', attrs: { 'data-k': k }, text: ansSavedSay_(k) }]) });
+}
+/* THE FACE IS THE ONE SOURCE'S (qtypes.js `qtFace_`, owner 20 Nov): one box for every question (22 Nov); every answer box on the site is drawn here
+   (a guide's slot: `o.slot`, UI derive 29 Nov). */
+function ansBox_(x, key, o) {
+  if (o && o.slot) return ansSlotBox_(x, o.slot, o.ask, o.hint);
   const face = qtFace_(x);
   if (face.cells) return cellsBox_(x, key);
   if (key) {

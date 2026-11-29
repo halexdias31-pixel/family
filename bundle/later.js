@@ -904,18 +904,7 @@ const lines = [off ? 'Why not ' + off + (p.reconsiderAt ? ' Worth another look a
 !off && (p.wow === 'high' || p.wow === 'very high') ? 'Worth opening a session with.' : ''];
 return [{ type: 'text', paras: lines }];
 }
-function guideBox_(x, slot, ask, hint) {
-const k = ansKey_(x) + '#' + slot, val = ansRead_(k);
-const field = cardBlock_({ type: 'group', tag: 'label', look: 'qp-ans gd-box', blocks: [{ type: 'group', tag: 'span', look: 'gd-ask', text: ask },
-hint ? { type: 'group', tag: 'span', look: 'gd-hint', text: hint } : ''], inner: kpField_(k, val, 'words', false, ask) });
-const send = typeof whoIs_ === 'function' && whoIs_() ? tile_({ send: true, act: 'qp-send', cls: 'qp-send' }) : '';
-if (!send) return field;
-const said = subBoxSay_(k, val);
-return cardBlock_({ type: 'group', look: 'qp-mark gd-mark' + (said.cls ? ' ' + said.cls : ''), inner: field + send + cardBlocks_([
-{ type: 'group', tag: 'span', look: 'qp-verdict', attrs: { role: 'status', 'aria-live': 'polite' }, text: said.text },
-{ type: 'group', tag: 'span', look: 'qp-saved', attrs: { 'data-k': k }, text: ansSavedSay_(k) }]) });
-}
-CARD_EMBEDS['guide-box'] = a => (a.x ? guideBox_(a.x, a.slot, a.ask, a.hint) : '');
+CARD_EMBEDS['guide-box'] = a => (a.x ? ansBox_(a.x, false, { slot: a.slot, ask: a.ask, hint: a.hint }) : '');
 const partPage_ = (look, part, kick, what, body, tiles) => renderCard({ kind: 'part', look: look + ' prac-part is-' + part, name: what,
 tags: [{ text: what }], body: [{ type: 'text', look: 'fc-kick', text: kick }].concat(body.filter(Boolean)), tiles: tiles || [] });
 const kitList_ = list => ({ type: 'list', items: (list || []).map(e => e.name + (e.qty ? ': ' + e.qty : '')) });
@@ -4417,7 +4406,19 @@ const why = String(x.answer || '').trim() ? answerParts_(x.answer).why : '';
 const bits = [said, why].filter(b => b && ansPlain_(b) && ansPlain_(b) !== inBox);
 return bits.length ? fcG_('p', 'qp-fb qans-note', null, typeset_(bits.join(' \u2014 '))) : '';
 }
-function ansBox_(x, key) {
+function ansSlotBox_(x, slot, ask, hint) {
+const k = ansKey_(x) + '#' + slot, val = ansRead_(k);
+const field = cardBlock_({ type: 'group', tag: 'label', look: 'qp-ans gd-box', blocks: [{ type: 'group', tag: 'span', look: 'gd-ask', text: ask },
+hint ? { type: 'group', tag: 'span', look: 'gd-hint', text: hint } : ''], inner: kpField_(k, val, 'words', false, ask) });
+const send = typeof whoIs_ === 'function' && whoIs_() ? tile_({ send: true, act: 'qp-send', cls: 'qp-send' }) : '';
+if (!send) return field;
+const said = subBoxSay_(k, val);
+return cardBlock_({ type: 'group', look: 'qp-mark gd-mark' + (said.cls ? ' ' + said.cls : ''), inner: field + send + cardBlocks_([
+{ type: 'group', tag: 'span', look: 'qp-verdict', attrs: { role: 'status', 'aria-live': 'polite' }, text: said.text },
+{ type: 'group', tag: 'span', look: 'qp-saved', attrs: { 'data-k': k }, text: ansSavedSay_(k) }]) });
+}
+function ansBox_(x, key, o) {
+if (o && o.slot) return ansSlotBox_(x, o.slot, o.ask, o.hint);
 const face = qtFace_(x);
 if (face.cells) return cellsBox_(x, key);
 if (key) {
