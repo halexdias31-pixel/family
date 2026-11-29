@@ -17,8 +17,8 @@ Additional Charges) Regulations 2013. You can cancel **for any reason within 14 
 > Model cancellation form — To @family., [email]: I cancel my booking for [lessons], made on [date]. Name: … Date: …
 
 ## After 14 days
-- A term's lessons are not cancelled or refunded one by one. Missed lessons are not refunded.
-- To stop lessons, tell us; they end at the end of the current term, and no more are booked.
+- A booking's lessons are not cancelled or refunded one by one. Missed lessons are not refunded.
+- A booking runs to its end date. To stop a booking with no end date, tell us; we set its end date, and no more are booked.
 
 ## If we cannot teach a lesson
 We offer another time. If we cannot, we repay that lesson by bank transfer. Your statutory rights are not affected.

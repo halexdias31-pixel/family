@@ -11,11 +11,11 @@ We teach with reasonable care and skill; we cannot promise a particular grade or
 
 ## 2. Prices
 Prices are worked out by the site from the tutor's rate, the number of students and any travel. The price on your lesson is what you
-pay for that term. We give at least 4 weeks' notice of price changes for future terms. Children never see prices.
+pay for that booking. We give at least 4 weeks' notice of price changes for future bookings. Children never see prices.
 
 ## 3. Booking and payment
 - You book online inside the tutor's free times, or we agree a lesson with you and add it. It is **confirmed at once**.
-- Lessons run **every week from the start date to the end date** you choose. A single lesson can be moved.
+- Lessons run **every week from the start date to the end date** you choose, no holiday skipped; with no end date they run every week until you stop them, and are invoiced once an end date is set. A single lesson can be moved.
 - If lessons started informally, the booking (and the charge) runs **from the day it is made a formal lesson**, never earlier.
 - You pay **by bank transfer, once per booking**, before the first lesson, using the details we send. We record privately when each booking is paid.
 - Online lessons use a Google Meet link, shown as a Join button on the lesson.
@@ -31,7 +31,7 @@ and if we cannot teach a lesson we offer another time or repay it.
 If your usual tutor is unavailable, we may offer another checked tutor.
 
 ## 6. Ending
-- You can cancel within 14 days of booking; after that, lessons stop at the end of the current term when you tell us.
+- You can cancel within 14 days of booking; after that, a booking runs to its end date, and one with no end date stops when you tell us.
 - We may end the agreement if fees are unpaid, or if behaviour puts a tutor or child at risk, repaying any lessons not taught.
 
 ## 7. Our responsibility
