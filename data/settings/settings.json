@@ -73,6 +73,12 @@
    {"id": "alevel", "name": "A-level exams", "onOrAfter": "05-08", "weekday": 1, "_rule": "JCQ summer series: the Monday on/after 8 May"}
   ]
  },
+ "schoolYear": {
+  "_about": "A CHILD'S SCHOOL YEAR IS DERIVED, NEVER TYPED (owner queue 29 Nov): from date of birth and the country's cut-off. Year N in the school year starting on the cut-off in year Y holds children born from the cut-off in Y-N-5 to the day before it in Y-N-4 (England: 1 Sep; Reception is 0). `isced` names the stage each year group is in (UNESCO ISCED 2011 levels), so level words come from age, not from a typed year.",
+  "cutoff": {"GB": "09-01"},
+  "country": "GB",
+  "isced": [{"upTo": 0, "level": 0, "name": "Early years"}, {"upTo": 6, "level": 1, "name": "Primary"}, {"upTo": 9, "level": 2, "name": "Lower secondary"}, {"upTo": 13, "level": 3, "name": "Upper secondary"}, {"upTo": 99, "level": 4, "name": "Post-secondary"}]
+ },
  "levels": {
   "_about": "THE LIBRARY'S LEVELS, ONE TABLE (R4; owner, 17 Nov): each level, its rung on the ladder a range is read along (0: never in a range), its key stages, its tiers and its other spellings. A key stage follows from its level, so Find never asks one a level already answers. KS1 SATs and KS2 SATs are two facts and the level is one of them; ESL is off the school ladder, its CEFR bands its tiers. Every level stands on the ladder, by its rung or a key stage (Functional Skills L2 is KS4, so it sorts beside GCSE and a KS4 filter holds it), unless it says `ladder: false` (a level outside England's school years); tools/one-list.js fails one that does neither. LEVEL_TABLE (js/find-aloud.js), the backend's digest and tools/lib/library-schema.js all read this.",
   "list": [
