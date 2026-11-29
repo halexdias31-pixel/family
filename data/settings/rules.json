@@ -40,7 +40,781 @@
    "id": "1.4",
    "principle": 1,
    "text": "Money disputes follow the written terms, leaning to the business; policies (terms, privacy, safeguarding, refunds) are drafted by the site, approved by the owner, reviewed yearly.",
-   "since": "2026-11-12"
+   "since": "2026-11-12",
+   "policy": [
+    {
+     "page": "README",
+     "heading": "",
+     "n": 10,
+     "text": "# @family. — policies"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 20,
+     "text": "Plain-English policies for @family., a small home and online tutoring business in Merton and Wandsworth, London.",
+     "gap": true
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 30,
+     "text": "They are for families, tutors and the owner. Each is reviewed at least once a year (see the date at the top of each)."
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 40,
+     "text": "Guidance written for the business, not legal advice."
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 50,
+     "text": "| For | Document | What it covers |",
+     "gap": true
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 60,
+     "text": "|---|---|---|"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 70,
+     "text": "| Families | [Terms for families](family-terms.md) | What we provide, prices, paying, bookings, ending |"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 80,
+     "text": "| Families | [Cancellation and refunds](cancellation-refunds.md) | 14-day right to cancel, notice, missed lessons, refunds |"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 90,
+     "text": "| Families | [Complaints](complaints.md) | How to complain and how fast we answer |"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 100,
+     "text": "| Everyone | [Privacy notice](privacy-notice.md) | What personal data we hold, why, and your rights |"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 110,
+     "text": "| Everyone | [Children's data](childrens-data.md) | The extra care we take with children's information |"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 120,
+     "text": "| Everyone | [Safeguarding policy](safeguarding-policy.md) | Keeping children safe; who to tell and how |"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 130,
+     "text": "| Everyone | [Online safety](online-safety.md) | Rules for video lessons |"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 140,
+     "text": "| Everyone | [Home visits](home-visits.md) | Rules for lessons in a family's home |"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 150,
+     "text": "| Owner | [Data breach plan](data-breach-plan.md) | What to do if data is lost or seen by the wrong person |"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 160,
+     "text": "| Tutors | [Tutor onboarding](tutor-onboarding.md) | Every new tutor's first steps, in order |"
+    },
+    {
+     "page": "README",
+     "heading": "",
+     "n": 170,
+     "text": "| Owner | [Safer recruitment](safer-recruitment.md) | Checks before a tutor teaches any child |"
+    },
+    {
+     "page": "README",
+     "heading": "Placeholders the owner must fill",
+     "n": 180,
+     "text": "Search these files for `[` to find each one: `[DSL name]`, `[deputy DSL name]`, `[phone]`, `[email]`, `[address]`,",
+     "gap": true
+    },
+    {
+     "page": "README",
+     "heading": "Placeholders the owner must fill",
+     "n": 190,
+     "text": "`[ICO registration number]`, `[insurer]`, and the LADO and MASH contacts in the safeguarding policy."
+    },
+    {
+     "page": "README",
+     "heading": "Placeholders the owner must fill",
+     "n": 200,
+     "text": "This repository is public: fill real names, emails and numbers in the copy you publish or print, not here."
+    },
+    {
+     "page": "README",
+     "heading": "Where the site links them",
+     "n": 210,
+     "text": "The booking form (under its tiles) links the family documents and the Staff hub's tutor terms card links the tutor ones.",
+     "gap": true
+    },
+    {
+     "page": "README",
+     "heading": "Where the site links them",
+     "n": 220,
+     "text": "The base address is the brand key `policies_url`; set it empty to hide the links."
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "",
+     "n": 10,
+     "text": "# Cancellation and refunds"
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "",
+     "n": 20,
+     "text": "*Version: December 2026.*",
+     "gap": true
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "Your 14-day right to cancel",
+     "n": 60,
+     "text": "A booking agreed online or by message is a distance contract under the Consumer Contracts (Information, Cancellation and"
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "Your 14-day right to cancel",
+     "n": 70,
+     "text": "Additional Charges) Regulations 2013. You can cancel **for any reason within 14 days** of the day we confirm your booking."
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "Your 14-day right to cancel",
+     "n": 80,
+     "text": "- Tell us by email ([email]). A clear statement is enough; you may use the model form below."
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "Your 14-day right to cancel",
+     "n": 90,
+     "text": "- We repay what you paid, by bank transfer, within **14 days** of hearing from you."
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "Your 14-day right to cancel",
+     "n": 100,
+     "text": "- **If you asked for lessons to start within the 14 days**, we keep a fair amount for the lessons already taught."
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "Your 14-day right to cancel",
+     "n": 110,
+     "text": "> Model cancellation form — To @family., [email]: I cancel my booking for [lessons], made on [date]. Name: … Date: …",
+     "gap": true
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "If we cannot teach a lesson",
+     "n": 140,
+     "text": "We offer another time. If we cannot, we repay that lesson by bank transfer. Your statutory rights are not affected."
+    },
+    {
+     "page": "complaints",
+     "heading": "",
+     "n": 10,
+     "text": "# Complaints"
+    },
+    {
+     "page": "complaints",
+     "heading": "",
+     "n": 20,
+     "text": "*Last reviewed: November 2026.*",
+     "gap": true
+    },
+    {
+     "page": "complaints",
+     "heading": "",
+     "n": 30,
+     "text": "We want to put things right quickly. **A worry about a child's safety is not a complaint**: tell the DSL at once",
+     "gap": true
+    },
+    {
+     "page": "complaints",
+     "heading": "",
+     "n": 40,
+     "text": "(see the [safeguarding policy](safeguarding-policy.md)), or call 999 in an emergency."
+    },
+    {
+     "page": "complaints",
+     "heading": "How to complain",
+     "n": 50,
+     "text": "1. **Talk to us.** Tell your tutor or the owner: [email], [phone]. Most things are sorted here."
+    },
+    {
+     "page": "complaints",
+     "heading": "How to complain",
+     "n": 60,
+     "text": "2. **Put it in writing.** If not, email [email]: what happened, when, and what you would like done."
+    },
+    {
+     "page": "complaints",
+     "heading": "How to complain",
+     "n": 70,
+     "text": "   We acknowledge within **3 working days** and answer in full within **14 days**, or tell you why we need longer."
+    },
+    {
+     "page": "complaints",
+     "heading": "How to complain",
+     "n": 80,
+     "text": "3. **Review.** If you are unhappy with the answer, ask for a review. The owner looks at it afresh and gives a final answer within 14 days."
+    },
+    {
+     "page": "complaints",
+     "heading": "If you are still unhappy",
+     "n": 90,
+     "text": "- About personal data: the ICO (ico.org.uk, 0303 123 1113)."
+    },
+    {
+     "page": "complaints",
+     "heading": "If you are still unhappy",
+     "n": 100,
+     "text": "- Consumer advice: the Citizens Advice consumer helpline, 0808 223 1133."
+    },
+    {
+     "page": "complaints",
+     "heading": "If you are still unhappy",
+     "n": 110,
+     "text": "- You can also use the small claims court."
+    },
+    {
+     "page": "complaints",
+     "heading": "What we keep",
+     "n": 120,
+     "text": "A short record of each complaint, what we did and the outcome, kept for 6 years and used to improve the service."
+    },
+    {
+     "page": "family-terms",
+     "heading": "",
+     "n": 10,
+     "text": "# Terms for families"
+    },
+    {
+     "page": "family-terms",
+     "heading": "",
+     "n": 20,
+     "text": "*Version: December 2026.* The contract between you (the parent, carer or adult learner who books) and @family.",
+     "gap": true
+    },
+    {
+     "page": "family-terms",
+     "heading": "",
+     "n": 30,
+     "text": "Read with our [cancellation and refunds](cancellation-refunds.md), [privacy notice](privacy-notice.md) and"
+    },
+    {
+     "page": "family-terms",
+     "heading": "",
+     "n": 40,
+     "text": "[safeguarding policy](safeguarding-policy.md)."
+    },
+    {
+     "page": "family-terms",
+     "heading": "1. What we provide",
+     "n": 50,
+     "text": "One-to-one and small-group tutoring for ages about 5 to 18, and adults, in your home (Merton and Wandsworth) or online by video."
+    },
+    {
+     "page": "family-terms",
+     "heading": "1. What we provide",
+     "n": 60,
+     "text": "Lessons are taught by the owner or a tutor who has passed our [safer recruitment](safer-recruitment.md) checks."
+    },
+    {
+     "page": "family-terms",
+     "heading": "1. What we provide",
+     "n": 70,
+     "text": "We teach with reasonable care and skill; we cannot promise a particular grade or exam result."
+    },
+    {
+     "page": "family-terms",
+     "heading": "2. Prices",
+     "n": 90,
+     "text": "pay for that booking. We give at least 4 weeks' notice of price changes for future bookings."
+    },
+    {
+     "page": "family-terms",
+     "heading": "4. Your part",
+     "n": 170,
+     "text": "Be ready at the booked time, and have a parent or carer at home (in the room for under-8s); see [home visits](home-visits.md)"
+    },
+    {
+     "page": "family-terms",
+     "heading": "4. Your part",
+     "n": 180,
+     "text": "and [online safety](online-safety.md). Tell us anything that affects your child's safety or learning."
+    },
+    {
+     "page": "family-terms",
+     "heading": "5. Changes and missed lessons",
+     "n": 190,
+     "text": "See [cancellation and refunds](cancellation-refunds.md): your 14-day right to cancel, no lesson-by-lesson cancellations after that,"
+    },
+    {
+     "page": "family-terms",
+     "heading": "5. Changes and missed lessons",
+     "n": 200,
+     "text": "and if we cannot teach a lesson we offer another time or repay it."
+    },
+    {
+     "page": "family-terms",
+     "heading": "5. Changes and missed lessons",
+     "n": 210,
+     "text": "If your usual tutor is unavailable, we may offer another checked tutor."
+    },
+    {
+     "page": "family-terms",
+     "heading": "6. Ending",
+     "n": 230,
+     "text": "- We may end the agreement if fees are unpaid, or if behaviour puts a tutor or child at risk, repaying any lessons not taught."
+    },
+    {
+     "page": "family-terms",
+     "heading": "7. Our responsibility",
+     "n": 240,
+     "text": "We are responsible for foreseeable loss caused by our breaking these terms or not using reasonable care. Nothing here limits your rights"
+    },
+    {
+     "page": "family-terms",
+     "heading": "7. Our responsibility",
+     "n": 250,
+     "text": "under the Consumer Rights Act 2015, or our liability for death or injury caused by negligence."
+    },
+    {
+     "page": "family-terms",
+     "heading": "8. Complaints and law",
+     "n": 260,
+     "text": "See [complaints](complaints.md). These terms are governed by the law of England and Wales."
+    },
+    {
+     "page": "family-terms",
+     "heading": "8. Complaints and law",
+     "n": 270,
+     "text": "Contact: [email] · [phone] · [address]."
+    },
+    {
+     "page": "home-visits",
+     "heading": "",
+     "n": 10,
+     "text": "# Home visits"
+    },
+    {
+     "page": "home-visits",
+     "heading": "",
+     "n": 20,
+     "text": "*Last reviewed: November 2026.* Part of the [safeguarding policy](safeguarding-policy.md).",
+     "gap": true
+    },
+    {
+     "page": "home-visits",
+     "heading": "Rules for every home lesson",
+     "n": 30,
+     "text": "- **A parent or carer stays at home for the whole lesson.** If no adult is home, the tutor does not start and tells the owner."
+    },
+    {
+     "page": "home-visits",
+     "heading": "Rules for every home lesson",
+     "n": 40,
+     "text": "- **Under-8s: a parent or carer is in the same room** for the whole lesson."
+    },
+    {
+     "page": "home-visits",
+     "heading": "Rules for every home lesson",
+     "n": 50,
+     "text": "- Lessons happen in a shared room (kitchen, dining or living room) with the door open, never a bedroom."
+    },
+    {
+     "page": "home-visits",
+     "heading": "Rules for every home lesson",
+     "n": 60,
+     "text": "- **Tutors never take a child anywhere else**: not out of the house, to the tutor's home, a car, a shop or a park. No lifts."
+    },
+    {
+     "page": "home-visits",
+     "heading": "Rules for every home lesson",
+     "n": 70,
+     "text": "- The tutor arrives and leaves at the booked times and hands the child back to the parent at the end."
+    },
+    {
+     "page": "home-visits",
+     "heading": "Rules for every home lesson",
+     "n": 80,
+     "text": "- No photos of the child or the home; no personal contact details swapped with the child."
+    },
+    {
+     "page": "home-visits",
+     "heading": "Rules for every home lesson",
+     "n": 90,
+     "text": "- Tutors carry photo ID and their DBS details and show them when asked."
+    },
+    {
+     "page": "home-visits",
+     "heading": "Before the first visit",
+     "n": 100,
+     "text": "The parent confirms the address, who will be home, pets, allergies or access needs, and an emergency contact."
+    },
+    {
+     "page": "home-visits",
+     "heading": "Before the first visit",
+     "n": 110,
+     "text": "The owner passes the tutor only what they need."
+    },
+    {
+     "page": "home-visits",
+     "heading": "Tutor safety",
+     "n": 120,
+     "text": "Tutors share their lesson times with the owner. A tutor who feels unsafe leaves and tells the owner."
+    },
+    {
+     "page": "home-visits",
+     "heading": "Tutor safety",
+     "n": 130,
+     "text": "Any accident, injury or worry is written down and reported to the owner the same day, and to the DSL for any concern about a child."
+    },
+    {
+     "page": "online-safety",
+     "heading": "",
+     "n": 10,
+     "text": "# Online safety (video lessons)"
+    },
+    {
+     "page": "online-safety",
+     "heading": "",
+     "n": 20,
+     "text": "*Last reviewed: November 2026.* Part of the [safeguarding policy](safeguarding-policy.md).",
+     "gap": true
+    },
+    {
+     "page": "online-safety",
+     "heading": "For families",
+     "n": 30,
+     "text": "- A parent agrees to online lessons at booking; for a child under 13 a parent sets up access."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For families",
+     "n": 40,
+     "text": "- A parent or carer is at home and within earshot for the whole lesson; for under-8s, in the room."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For families",
+     "n": 50,
+     "text": "- The child joins from a shared space, not a bedroom."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For families",
+     "n": 60,
+     "text": "- Lessons use only the link the business sends, on the business's account."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For tutors",
+     "n": 70,
+     "text": "- Use only the business's video account and the lesson link; use the waiting room and lock the meeting once everyone is in."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For tutors",
+     "n": 80,
+     "text": "- Plain background, professional dress, no one else in your room, headphones if others are nearby."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For tutors",
+     "n": 90,
+     "text": "- No one-to-one contact with a child outside the lesson: no private chat, calls, texts, social media or gaming."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For tutors",
+     "n": 100,
+     "text": "  Messages go through the site or to the parent."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For tutors",
+     "n": 110,
+     "text": "- Do not record a lesson unless a parent agrees in writing for a stated reason; keep it on the business's account and delete it within 30 days."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For tutors",
+     "n": 120,
+     "text": "- No screenshots or photos of the child. Share only learning materials; close other tabs and notifications first."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For tutors",
+     "n": 130,
+     "text": "- If something worrying happens on screen or a child says something worrying, end the lesson calmly if needed and tell the DSL the same day."
+    },
+    {
+     "page": "online-safety",
+     "heading": "For everyone",
+     "n": 140,
+     "text": "Report online sexual abuse to CEOP (ceop.police.uk). Family advice: nspcc.org.uk, \"Online safety\"."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "",
+     "n": 10,
+     "text": "# Safeguarding policy"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "",
+     "n": 20,
+     "text": "*Adopted: November 2026. Review: every November, and after any serious incident or change in the law.*",
+     "gap": true
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "",
+     "n": 30,
+     "text": "Based on the DfE's *Keeping children safe in out-of-school settings* (guidance for providers, including tuition),"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "",
+     "n": 40,
+     "text": "*Working Together to Safeguard Children*, *Keeping Children Safe in Education*, and the NSPCC safeguarding policy template."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Our commitment",
+     "n": 50,
+     "text": "Every child we teach has an equal right to be safe from harm, and the child's welfare always comes first. This policy applies"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Our commitment",
+     "n": 60,
+     "text": "to the owner, every tutor and anyone working for @family., in homes, online and anywhere else."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Who is responsible",
+     "n": 70,
+     "text": "- **Designated Safeguarding Lead (DSL):** [DSL name], [phone], [email]"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Who is responsible",
+     "n": 80,
+     "text": "- **Deputy DSL** (when the DSL is away or is the concern): [deputy DSL name], [phone]"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Who is responsible",
+     "n": 90,
+     "text": "The DSL holds DSL-level training, refreshed every two years. Every tutor completes safeguarding training before teaching and every year.",
+     "gap": true
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Recognising concerns",
+     "n": 100,
+     "text": "Abuse can be physical, emotional, sexual or neglect, and includes exploitation, online abuse, radicalisation, FGM, domestic abuse and"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Recognising concerns",
+     "n": 110,
+     "text": "child-on-child abuse. Signs include unexplained injuries, sudden changes in behaviour, fear of an adult, or a child saying something worrying."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "If a child tells you something",
+     "n": 120,
+     "text": "Listen and stay calm. Do not ask leading questions or promise secrecy (\"I have to tell someone who can help\")."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "If a child tells you something",
+     "n": 130,
+     "text": "Write down what was said in the child's words, with date, time and who was there. **Tell the DSL the same day.**"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Reporting",
+     "n": 140,
+     "text": "| Situation | Contact |"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Reporting",
+     "n": 150,
+     "text": "|---|---|"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Reporting",
+     "n": 160,
+     "text": "| A child is in immediate danger | **999** |"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Reporting",
+     "n": 170,
+     "text": "| A concern about a child living in Merton | Merton Children and Families Hub (MASH): 020 8545 4226 / 4227, mash@merton.gov.uk · out of hours: 020 8770 5000 |"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Reporting",
+     "n": 180,
+     "text": "| A concern about a child living in Wandsworth | Wandsworth MASH: 020 8871 6622, mash@wandsworth.gov.uk · out of hours: 020 8871 6000 |"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Reporting",
+     "n": 190,
+     "text": "| A child living elsewhere | Children's services for the child's home area |"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Reporting",
+     "n": 200,
+     "text": "| Advice | NSPCC helpline 0808 800 5000, help@nspcc.org.uk |"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Reporting",
+     "n": 210,
+     "text": "| Online sexual abuse | CEOP: ceop.police.uk |"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Reporting",
+     "n": 220,
+     "text": "The DSL decides on a referral and makes it within 24 hours. Anyone may refer directly if the DSL is unavailable or does not act.",
+     "gap": true
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Reporting",
+     "n": 230,
+     "text": "Parents are told unless that could put the child at greater risk; the MASH advises."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Allegations against the owner or a tutor",
+     "n": 240,
+     "text": "Any sign that an adult has harmed a child, may have committed an offence against a child, or has behaved in a way that shows they"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Allegations against the owner or a tutor",
+     "n": 250,
+     "text": "may be unsuitable to work with children goes to the **LADO within one working day**, before we look into it ourselves:"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Allegations against the owner or a tutor",
+     "n": 260,
+     "text": "- Merton LADO: 020 8545 3179 / 3187, lado@merton.gov.uk"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Allegations against the owner or a tutor",
+     "n": 270,
+     "text": "- Wandsworth LADO: through the MASH, 020 8871 6622, lado@wandsworth.gov.uk"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Allegations against the owner or a tutor",
+     "n": 280,
+     "text": "If it concerns the DSL, the deputy (or whoever hears it) goes straight to the LADO. The adult is not told details until the LADO agrees,",
+     "gap": true
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Allegations against the owner or a tutor",
+     "n": 290,
+     "text": "and does not teach while it is looked into if the LADO advises. If someone is removed from work with children because they harmed or"
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Allegations against the owner or a tutor",
+     "n": 300,
+     "text": "posed a risk to a child, we must refer them to the **DBS**. Low-level concerns are written down and reviewed by the DSL."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Safe working rules",
+     "n": 310,
+     "text": "- The [home visits](home-visits.md) and [online safety](online-safety.md) rules are part of this policy."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Safe working rules",
+     "n": 320,
+     "text": "- No contact with children on personal phones or social media; messages go through the site or to the parent."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Safe working rules",
+     "n": 330,
+     "text": "- No gifts, favours or secrets; no physical contact beyond what is necessary and appropriate."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Safe working rules",
+     "n": 340,
+     "text": "- Every tutor is recruited under the [safer recruitment](safer-recruitment.md) policy, with an enhanced DBS and children's barred list check."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Records",
+     "n": 350,
+     "text": "Concerns are written up the same day, factually, signed and dated, and kept securely apart from lesson records; only the DSL sees them."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Records",
+     "n": 360,
+     "text": "Kept until the child is 25. Allegations against adults: until their normal retirement age or 10 years, whichever is longer."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Review",
+     "n": 370,
+     "text": "The DSL reviews this policy every November, checks every contact number still works, and ticks the review on the business checklist."
+    },
+    {
+     "page": "safeguarding-policy",
+     "heading": "Review",
+     "n": 380,
+     "text": "Council contacts checked 10 November 2026 on merton.gov.uk and wandsworth.gov.uk; check them again at each yearly review.",
+     "gap": true
+    }
+   ]
   },
   {
    "id": "1.5",
@@ -220,7 +994,15 @@
    "id": "1.34",
    "principle": 1,
    "text": "Prices and tutor pay come from one formula each, never by hand; a discount comes off teaching only and is shared by tutor and margin alike.",
-   "since": "2026-11-12"
+   "since": "2026-11-12",
+   "policy": [
+    {
+     "page": "family-terms",
+     "heading": "2. Prices",
+     "n": 80,
+     "text": "Prices are worked out by the site from the tutor's rate, the number of students and any travel. The price on your lesson is what you"
+    }
+   ]
   },
   {
    "id": "1.35",
@@ -250,7 +1032,81 @@
    "id": "1.39",
    "principle": 1,
    "text": "Booking terms (owner, 27-28 Nov: booking without payments): a lesson is one Docket event (its start and repeats as the one time list keeps them) with a learner, a payer (the parent), a tutor, a place or an online Google Meet link (a Join button on every copy) and a price worked out by the one formula (priceFrom); it is booked at once inside the tutor's availability (their yes in advance; nobody accepts or declines, the tutor is told); \"Make it a lesson\" turns any Docket event into one, the same item, shared from that day with the learner's and payer's Dockets, and its money counts only from that day to its end date; (owner, 28 Nov) weekly lessons run every week from the start date to the end date, no holiday skipped; (owner, 29 Nov) a weekly lesson with no end date is open-ended, every week until stopped: an @family one makes no whole-booking invoice but \"<family>: set an end date to invoice\" on the owner's Docket, another company's is fine open-ended (works in any country; one lesson can be moved); no money moves on the site (no checkout, refund or payment link for a lesson): the family pays off the site and the owner ticks a private per-booking paid flag nobody else sees; a child never sees a price; a guest's booking goes through as a request to the owner with their name and contact, no sign-in asked (tools/lesson-book.js); (owner, 28 Nov) a lesson is booked `through` @family or another company: only an @family lesson carries a price, an invoice or tutor pay, another company's shows nobody a price; its place is one private record (name, address, postcode, minutes to get there, so the line says when to leave), never the public venues list, and Online is a place with its Meet link; siblings share one lesson and one date can swap a learner for that date only; money is never stored but worked out from the lessons: on a booking's first day the owner's Docket shows \"Invoice <family> — £X (N lessons)\" (the one price times the lessons from start to end) and \"Pay <tutor> — £Y (N lessons)\" counted from lessons actually taught, ticking marks paid, and a difference mid-booking lands on the family's next invoice (tools/lesson-money.js); seats = the smaller of tutor and place capacity (online and at home hold 4; at home takes every seat the tutor holds).",
-   "since": "2026-11-12"
+   "since": "2026-11-12",
+   "policy": [
+    {
+     "page": "cancellation-refunds",
+     "heading": "How lessons work",
+     "n": 30,
+     "text": "- A lesson is booked inside the tutor's free times and is **confirmed straight away**."
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "How lessons work",
+     "n": 40,
+     "text": "- A booking runs **every week from the start date to the end date**. A single lesson can be moved."
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "How lessons work",
+     "n": 50,
+     "text": "- You pay **by bank transfer, once per booking**, before the first lesson. Our bank details come with your booking confirmation. Nothing is paid on the website."
+    },
+    {
+     "page": "family-terms",
+     "heading": "3. Booking and payment",
+     "n": 110,
+     "text": "- You book online inside the tutor's free times, or we agree a lesson with you and add it. It is **confirmed at once**."
+    },
+    {
+     "page": "family-terms",
+     "heading": "3. Booking and payment",
+     "n": 120,
+     "text": "- Lessons run **every week from the start date to the end date** you choose, no holiday skipped; with no end date they run every week until you stop them, and are invoiced once an end date is set. A single lesson can be moved."
+    },
+    {
+     "page": "family-terms",
+     "heading": "3. Booking and payment",
+     "n": 130,
+     "text": "- If lessons started informally, the booking (and the charge) runs **from the day it is made a formal lesson**, never earlier."
+    },
+    {
+     "page": "family-terms",
+     "heading": "3. Booking and payment",
+     "n": 140,
+     "text": "- You pay **by bank transfer, once per booking**, before the first lesson, using the details we send. We record privately when each booking is paid."
+    },
+    {
+     "page": "family-terms",
+     "heading": "3. Booking and payment",
+     "n": 150,
+     "text": "- Online lessons use a Google Meet link, shown as a Join button on the lesson."
+    },
+    {
+     "page": "family-terms",
+     "heading": "3. Booking and payment",
+     "n": 160,
+     "text": "- A booking sent without an account reaches us as a request; we reply to confirm."
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "After 14 days",
+     "n": 120,
+     "text": "- A booking's lessons are not cancelled or refunded one by one. Missed lessons are not refunded."
+    },
+    {
+     "page": "cancellation-refunds",
+     "heading": "After 14 days",
+     "n": 130,
+     "text": "- A booking runs to its end date. To stop a booking with no end date, tell us; we set its end date, and no more are booked."
+    },
+    {
+     "page": "family-terms",
+     "heading": "6. Ending",
+     "n": 220,
+     "text": "- You can cancel within 14 days of booking; after that, a booking runs to its end date, and one with no end date stops when you tell us."
+    }
+   ]
   },
   {
    "id": "1.40",
@@ -472,19 +1328,780 @@
    "id": "2.2",
    "principle": 2,
    "text": "Private things (learners, money, staff records, library private fields) live only in the owner's Sheets; the public repo holds no real names, emails, PINs, learner data, secrets or model ids.",
-   "since": "2026-11-12"
+   "since": "2026-11-12",
+   "policy": [
+    {
+     "page": "childrens-data",
+     "heading": "",
+     "n": 10,
+     "text": "# Children's data"
+    },
+    {
+     "page": "childrens-data",
+     "heading": "",
+     "n": 20,
+     "text": "*Last reviewed: November 2026.* Follows UK GDPR and the ICO's Age Appropriate Design Code (the Children's Code).",
+     "gap": true
+    },
+    {
+     "page": "childrens-data",
+     "heading": "Collect only what lessons need",
+     "n": 30,
+     "text": "- **Yes:** first name, school year, subjects, level, what they find hard, lesson notes and work."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "Collect only what lessons need",
+     "n": 40,
+     "text": "- **Only if a parent chooses to tell us**, to keep lessons safe and suitable: health, allergies, SEN or access needs."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "Collect only what lessons need",
+     "n": 50,
+     "text": "- **No:** date of birth (school year is enough), photos, the child's own contact details, the school name unless an exam board"
+    },
+    {
+     "page": "childrens-data",
+     "heading": "Collect only what lessons need",
+     "n": 60,
+     "text": "  depends on it, or anything \"just in case\"."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "Consent and who decides",
+     "n": 70,
+     "text": "- **Under 13:** a parent or carer books, agrees the terms and gives consent for any online account, video lesson or app the"
+    },
+    {
+     "page": "childrens-data",
+     "heading": "Consent and who decides",
+     "n": 80,
+     "text": "  child uses (13 is the UK age of consent for online services, UK GDPR Art. 8). We check the consent comes from the account holder."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "Consent and who decides",
+     "n": 90,
+     "text": "- **13 and over:** bookings still go through a parent, but the young person can ask about their own data and we explain it to them directly."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "Consent and who decides",
+     "n": 100,
+     "text": "- Consent can be withdrawn at any time; we then stop and delete what we no longer need."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "How we look after it",
+     "n": 130,
+     "text": "- No profiling, no advertising, no selling."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "How we look after it",
+     "n": 140,
+     "text": "- Tutors keep no children's data on personal phones or accounts; work stays on the business's Google account."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "How we look after it",
+     "n": 150,
+     "text": "- Photos or recordings of a child only with a parent's written consent for a stated purpose, never published without it."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "Deleting it",
+     "n": 160,
+     "text": "Lesson notes and work are deleted 1 year after lessons end. Safeguarding records follow the [safeguarding policy](safeguarding-policy.md)."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "Deleting it",
+     "n": 170,
+     "text": "A lost or wrongly shared record follows the [data breach plan](data-breach-plan.md)."
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "",
+     "n": 10,
+     "text": "# Data breach plan"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "",
+     "n": 20,
+     "text": "*One page. Last reviewed: November 2026.*",
+     "gap": true
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "",
+     "n": 30,
+     "text": "A breach is any loss, theft, wrong sharing or unauthorised access to personal data: a lost phone or laptop, an email to",
+     "gap": true
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "",
+     "n": 40,
+     "text": "the wrong parent, a hacked account, a lost exercise book with a child's name on it."
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "Who decides",
+     "n": 50,
+     "text": "The **owner** ([DSL name]) leads every breach and makes every decision below. A tutor who finds one tells the owner"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "Who decides",
+     "n": 60,
+     "text": "**the same day**, by phone: [phone]."
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The steps",
+     "n": 70,
+     "text": "1. **Contain it (first hour).** Recall the email, change passwords, sign the device out of Google, ask a wrong recipient to delete it."
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The steps",
+     "n": 80,
+     "text": "2. **Assess it (first 24 hours).** What data, whose, how many people? Is any about children, health, safeguarding or money? Could it harm anyone?"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The steps",
+     "n": 90,
+     "text": "3. **Decide on the ICO (within 72 hours of finding out).** If there is a risk to people's rights (likely whenever children's,"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The steps",
+     "n": 100,
+     "text": "   health, safeguarding or financial data is involved), report to the ICO within **72 hours**, even before every fact is known:"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The steps",
+     "n": 110,
+     "text": "   ico.org.uk/for-organisations/report-a-breach, 0303 123 1113. If there is no risk, do not report, but write down why."
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The steps",
+     "n": 120,
+     "text": "4. **Tell the people affected** without delay if the risk is **high**: what happened, what it means, what we are doing,"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The steps",
+     "n": 130,
+     "text": "   what they can do, and who to contact."
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The steps",
+     "n": 140,
+     "text": "5. **Tell others where needed:** Stripe or Google if their service is involved; the police for theft or hacking; the local"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The steps",
+     "n": 150,
+     "text": "   authority (MASH or LADO) if a child could be at risk; our insurer, [insurer]."
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The steps",
+     "n": 160,
+     "text": "6. **Learn from it.** Fix the cause within a month and note the change."
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "Who is told — at a glance",
+     "n": 170,
+     "text": "| Who | When |"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "Who is told — at a glance",
+     "n": 180,
+     "text": "|---|---|"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "Who is told — at a glance",
+     "n": 190,
+     "text": "| Owner | Same day, always |"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "Who is told — at a glance",
+     "n": 200,
+     "text": "| ICO | Within 72 hours, if any risk |"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "Who is told — at a glance",
+     "n": 210,
+     "text": "| People affected | Without delay, if high risk |"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "Who is told — at a glance",
+     "n": 220,
+     "text": "| Stripe / Google / police / MASH / insurer | When their part applies |"
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The breach log",
+     "n": 230,
+     "text": "Every breach goes in the log (Records, Business records), **including ones not reported**. Keep it for 6 years."
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The breach log",
+     "n": 240,
+     "text": "| Date found | What happened | Data and people affected | Risk | ICO told? (date, or why not) | People told? | Fix | Closed |",
+     "gap": true
+    },
+    {
+     "page": "data-breach-plan",
+     "heading": "The breach log",
+     "n": 250,
+     "text": "|---|---|---|---|---|---|---|---|"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "",
+     "n": 10,
+     "text": "# Privacy notice"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "",
+     "n": 20,
+     "text": "*Last reviewed: November 2026. Next review: November 2027.*",
+     "gap": true
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Who we are",
+     "n": 30,
+     "text": "@family. is a tutoring business run by a sole trader in London. We are the **controller** of your personal data."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Who we are",
+     "n": 40,
+     "text": "Contact: [email] · [address] · ICO registration number: [ICO registration number]."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "What we collect",
+     "n": 50,
+     "text": "- **Parents and adult learners:** name, email, phone, home address (for home visits), what you book and pay, messages to us."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "What we collect",
+     "n": 60,
+     "text": "- **Children:** first name, school year, subjects and levels, what they need help with, lesson notes and work, and any"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "What we collect",
+     "n": 70,
+     "text": "  health, special educational need or access information you choose to tell us so lessons are safe and suitable."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "What we collect",
+     "n": 80,
+     "text": "- **Tutors and applicants:** full name, contact details, home address, date of birth, ID and right-to-work document,"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "What we collect",
+     "n": 90,
+     "text": "  qualification copies, referees' details and references, DBS certificate number and Update Service status, subjects, availability,"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "What we collect",
+     "n": 100,
+     "text": "  rate, training records, bank details for payment, and the tutor agreement you signed. Stored on the business's Google account, seen only by the owner."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "What we collect",
+     "n": 110,
+     "text": "- **Using the site:** sign-in records and basic technical logs needed to keep it working and secure. No advertising cookies."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Why we use it, and the lawful basis",
+     "n": 120,
+     "text": "| Purpose | Lawful basis (UK GDPR Art. 6) |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Why we use it, and the lawful basis",
+     "n": 130,
+     "text": "|---|---|"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Why we use it, and the lawful basis",
+     "n": 140,
+     "text": "| Arranging, teaching and charging for lessons | Contract |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Why we use it, and the lawful basis",
+     "n": 150,
+     "text": "| Tax and payment records (HMRC requires them) | Legal obligation |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Why we use it, and the lawful basis",
+     "n": 160,
+     "text": "| Safeguarding children; DBS and recruitment checks | Legal obligation; legitimate interests (keeping children safe) |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Why we use it, and the lawful basis",
+     "n": 170,
+     "text": "| Lesson notes, progress and reminders | Legitimate interests (teaching well) |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Why we use it, and the lawful basis",
+     "n": 180,
+     "text": "| Occasional news about new courses (stop any time) | Consent, or the soft opt-in for existing customers |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Why we use it, and the lawful basis",
+     "n": 190,
+     "text": "Health and SEN information is special category data: we use it only with your explicit consent or where needed to",
+     "gap": true
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Why we use it, and the lawful basis",
+     "n": 200,
+     "text": "safeguard a child (UK GDPR Art. 9; Data Protection Act 2018, Sch. 1). DBS information is criminal offence data, handled under the same Schedule."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Children",
+     "n": 210,
+     "text": "We collect only what lessons need (see [Children's data](childrens-data.md)). A parent books for a child and gives consent"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Children",
+     "n": 220,
+     "text": "for any online account for a child under 13. Young people aged 13 and over can ask us about their own data."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Who we share it with",
+     "n": 230,
+     "text": "We never sell data. We share only what each needs:"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Who we share it with",
+     "n": 240,
+     "text": "- **Bank transfer** — lessons are paid by bank transfer outside the site; the site records only whether a booking is paid. A booking sent without an account (name and contact details) is emailed to us and kept only to reply."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Who we share it with",
+     "n": 250,
+     "text": "- **Google** (Workspace, Apps Script) — stores our records and email on the business's account."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Who we share it with",
+     "n": 260,
+     "text": "- **GitHub Pages** — hosts the website; no personal data is published there."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Who we share it with",
+     "n": 270,
+     "text": "- **Your child's tutor** — only what they need to teach."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Who we share it with",
+     "n": 280,
+     "text": "- **Authorities** — police, the local authority (MASH or LADO), the DBS or HMRC where the law requires, or to protect a child."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Who we share it with",
+     "n": 290,
+     "text": "Some providers store data outside the UK; they do so under UK adequacy regulations or the UK International Data Transfer Agreement or Addendum.",
+     "gap": true
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "How long we keep it",
+     "n": 300,
+     "text": "| Data | Kept for |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "How long we keep it",
+     "n": 310,
+     "text": "|---|---|"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "How long we keep it",
+     "n": 320,
+     "text": "| Bookings, receipts, payments | 6 years after the end of the tax year |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "How long we keep it",
+     "n": 330,
+     "text": "| Lesson notes and children's work | 1 year after lessons end |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "How long we keep it",
+     "n": 340,
+     "text": "| Safeguarding records | Until the child is 25 (longer if the local authority asks) |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "How long we keep it",
+     "n": 350,
+     "text": "| Tutor records | While the tutor works with us, then 6 years; DBS: number, date and result only |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "How long we keep it",
+     "n": 360,
+     "text": "| Unsuccessful applicants and enquiries | 6 months |"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Your rights",
+     "n": 370,
+     "text": "You can ask to see your data (we answer within one month), correct it, delete it, restrict or object to its use, move it,"
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Your rights",
+     "n": 380,
+     "text": "and withdraw consent at any time. Some rights have limits (we must keep tax records, for example). Ask: [email]."
+    },
+    {
+     "page": "privacy-notice",
+     "heading": "Complaints",
+     "n": 390,
+     "text": "Please tell us first. You can also complain to the **Information Commissioner's Office**: ico.org.uk/make-a-complaint, 0303 123 1113."
+    }
+   ]
   },
   {
    "id": "2.3",
    "principle": 2,
    "text": "Private by default: a student sees only themselves and their tutors, a parent their own children, a tutor their own students and their parents, admin everyone.",
-   "since": "2026-11-12"
+   "since": "2026-11-12",
+   "policy": [
+    {
+     "page": "childrens-data",
+     "heading": "How we look after it",
+     "n": 110,
+     "text": "- Private by default: children's profiles are not public, share no location, and no one outside their lessons can message them."
+    },
+    {
+     "page": "childrens-data",
+     "heading": "How we look after it",
+     "n": 120,
+     "text": "- Only the child's own tutor and the owner see their notes."
+    }
+   ]
   },
   {
    "id": "2.4",
    "principle": 2,
    "text": "Check, then trust: actions gated until approval, ID and DBS; staff only by application; one rank per account; three roles (admin, tutor, family).",
-   "since": "2026-11-12"
+   "since": "2026-11-12",
+   "policy": [
+    {
+     "page": "safer-recruitment",
+     "heading": "",
+     "n": 10,
+     "text": "# Safer recruitment"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "",
+     "n": 20,
+     "text": "*Last reviewed: November 2026.* Follows the DfE's out-of-school settings guidance and the safer recruitment part of",
+     "gap": true
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "",
+     "n": 30,
+     "text": "*Keeping Children Safe in Education*. No tutor is alone with any child until every check below is complete and recorded."
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "What the tutor sends us first",
+     "n": 40,
+     "text": "Full name, contact details, home address, date of birth, right-to-work document, photo ID, copies of qualifications,"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "What the tutor sends us first",
+     "n": 50,
+     "text": "two referees' contact details, enhanced DBS certificate number with consent to an Update Service status check, subjects and levels,"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "What the tutor sends us first",
+     "n": 60,
+     "text": "availability and rate. Stored on the business's Google account only, seen only by the owner, kept as the [privacy notice](privacy-notice.md) says."
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 70,
+     "text": "| Check | How |",
+     "gap": true
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 80,
+     "text": "|---|---|"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 90,
+     "text": "| **Application** | Full work and education history; any gaps explained at interview |"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 100,
+     "text": "| **Interview** | Includes safeguarding questions and why they want to work with children |"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 110,
+     "text": "| **Identity** | Original photo ID (passport or driving licence) and proof of address, seen in person |"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 120,
+     "text": "| **Right to work** | Original document or a Home Office share code checked on gov.uk; keep a dated copy |"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 130,
+     "text": "| **Qualifications** | Original certificates for the subjects and levels they will teach |"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 140,
+     "text": "| **Two references** | Asked for **directly** from each referee, never passed on by the candidate; one from the latest employer or work with children; confirmed by phone |"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 150,
+     "text": "| **Enhanced DBS** | Enhanced check **with the children's barred list**, through a registered umbrella body. If they are on the **DBS Update Service**, see the original certificate and do a status check with consent |"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 160,
+     "text": "| **Time abroad** | Overseas criminal record check or certificate of good conduct for any country lived in during the last 5 years |"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 170,
+     "text": "| **Safeguarding training** | Completed before the first lesson; renewed every year |"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "The checks",
+     "n": 180,
+     "text": "| **First lesson checked** | Good practice, not a legal requirement: the owner observes the first lesson, or sees a short demo lesson at interview, or checks in with the family afterwards |"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "Decisions",
+     "n": 190,
+     "text": "Any concern from a reference, DBS result or gap is discussed with the candidate and decided by the owner, with reasons written down."
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "Decisions",
+     "n": 200,
+     "text": "We record the DBS certificate number, date and result; we do not keep copies of certificates beyond 6 months."
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "Ongoing",
+     "n": 210,
+     "text": "A yearly Update Service status check and safeguarding refresher, and a duty on every tutor to tell us at once of any caution,"
+    },
+    {
+     "page": "safer-recruitment",
+     "heading": "Ongoing",
+     "n": 220,
+     "text": "conviction or investigation."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "",
+     "n": 10,
+     "text": "# Tutor onboarding"
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "",
+     "n": 20,
+     "text": "*Last reviewed: November 2026.* Every new tutor, in this order. No child is taught until steps 1 to 6 are done.",
+     "gap": true
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "What you send us",
+     "n": 30,
+     "text": "Your full name, phone and email, home address, date of birth, right-to-work document, photo ID, copies of your qualifications,"
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "What you send us",
+     "n": 40,
+     "text": "contact details for two referees (we contact them ourselves), your enhanced DBS certificate number and your consent for an"
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "What you send us",
+     "n": 50,
+     "text": "Update Service status check, the subjects and levels you teach, your availability, and your hourly rate."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "What you send us",
+     "n": 60,
+     "text": "**How it is stored:** on the business's Google account only, seen only by the owner, never in this public website's files.",
+     "gap": true
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "What you send us",
+     "n": 70,
+     "text": "We keep it while you work with us and 6 years after (6 months if you do not join); DBS: number, date and result only."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "What you send us",
+     "n": 80,
+     "text": "See the [privacy notice](privacy-notice.md)."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 90,
+     "text": "1. **Apply and interview** — the [safer recruitment](safer-recruitment.md) checks start: ID, right to work, qualifications, two references."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 100,
+     "text": "2. **Enhanced DBS** with the children's barred list, or an Update Service status check — cleared before teaching."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 110,
+     "text": "3. **Confirm self-employed status** with HMRC's Check Employment Status for Tax tool; keep the result."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 120,
+     "text": "4. **Sign the tutor agreement** on the site (Staff, Tutor terms); the version and date are recorded."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 130,
+     "text": "5. **Read and confirm** the [safeguarding policy](safeguarding-policy.md), [online safety](online-safety.md),"
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 140,
+     "text": "   [home visits](home-visits.md), [children's data](childrens-data.md) and the [data breach plan](data-breach-plan.md)."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 150,
+     "text": "6. **Safeguarding training** — an accredited course (for example the NSPCC's online course); certificate kept, refreshed yearly."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 160,
+     "text": "7. **Set up** — access to the business's accounts only (no children's data on personal devices), lesson links, payment details."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 170,
+     "text": "8. **First lesson checked (good practice, not a legal requirement)** — one of: the owner observes the first lesson, or the"
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 180,
+     "text": "   tutor gives the owner a short demo lesson at interview, or the owner checks in with the family after the first lesson. A short note is kept."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "The steps",
+     "n": 190,
+     "text": "9. **Check-in after the first half-term** — how it is going and any support needed."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "Records kept",
+     "n": 200,
+     "text": "The date of each step, DBS certificate number and date, training certificate, references, signed agreement and observation note."
+    },
+    {
+     "page": "tutor-onboarding",
+     "heading": "Records kept",
+     "n": 210,
+     "text": "Kept while the tutor works with us, then 6 years."
+    }
+   ]
   },
   {
    "id": "2.5",
@@ -496,7 +2113,16 @@
    "id": "2.6",
    "principle": 2,
    "text": "No price reaches a child; no child's surname leaves the server.",
-   "since": "2026-11-12"
+   "since": "2026-11-12",
+   "policy": [
+    {
+     "page": "family-terms",
+     "heading": "2. Prices",
+     "n": 100,
+     "text": " Children never see prices.",
+     "join": true
+    }
+   ]
   },
   {
    "id": "2.7",

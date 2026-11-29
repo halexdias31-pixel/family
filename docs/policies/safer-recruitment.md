@@ -9,7 +9,6 @@ two referees' contact details, enhanced DBS certificate number with consent to a
 availability and rate. Stored on the business's Google account only, seen only by the owner, kept as the [privacy notice](privacy-notice.md) says.
 
 ## The checks
-
 | Check | How |
 |---|---|
 | **Application** | Full work and education history; any gaps explained at interview |
