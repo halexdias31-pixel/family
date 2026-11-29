@@ -3,10 +3,32 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT } = require('./gen.js');
-/* raw(rel): the parsed file as written, fresh each call (a check may change what it is handed), or null when it is not here. */
+/* raw(rel): the parsed file, its derive metas resolved (resolve()), fresh each call (a check may change what it is handed), or null when it is not here. */
 function raw(rel) {
   const f = path.join(ROOT, rel);
-  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
+  return fs.existsSync(f) ? resolve(JSON.parse(fs.readFileSync(f, 'utf8')), rel) : null;
+}
+/* THE DERIVE METAS (owner, 29 Nov; tools/derive.js writes them): {"$ref": "file#a.b.0"} is that value; {"$sort": "field" | "-field", "items": [...]} the items
+   sorted by it; {"$calc": "a.b * c.d"} the sum/difference/product/ratio of two numbers of the same file. Resolved bottom-up, a $ref followed through its file. */
+function resolve(o, rel, seen) {
+  seen = seen || new Set();
+  const at = (file, p) => { const k = file + '#' + p; if (seen.has(k)) throw new Error('site-data: $ref loop at ' + k);
+    const f = path.join(ROOT, file), d = file === rel && root ? root : JSON.parse(fs.readFileSync(f, 'utf8'));
+    seen.add(k); const v = p ? p.split('.').reduce((x, s) => x == null ? x : x[s], d) : d; const r = resolve(v, file, seen); seen.delete(k); return r; };
+  let root = null;
+  const walk = x => {
+    if (Array.isArray(x)) return x.map(walk);
+    if (!x || typeof x !== 'object') return x;
+    if (typeof x.$ref === 'string') { const [file, p] = x.$ref.split('#'); return at(file || rel, p || ''); }
+    if (typeof x.$calc === 'string') { const m = /^\s*([\w.]+)\s*([-+*/])\s*([\w.]+)\s*$/.exec(x.$calc); if (!m) throw new Error('site-data: bad $calc ' + x.$calc);
+      const n = s => isNaN(Number(s)) ? Number(at(rel, s)) : Number(s), a = n(m[1]), b = n(m[3]);
+      return m[2] === '+' ? a + b : m[2] === '-' ? a - b : m[2] === '*' ? a * b : a / b; }
+    if (typeof x.$sort === 'string' && Array.isArray(x.items)) { const f = x.$sort.replace(/^-/, ''), s = x.$sort[0] === '-' ? -1 : 1;
+      return x.items.map(walk).slice().sort((a, b) => s * ((typeof a[f] === 'number' && typeof b[f] === 'number') ? a[f] - b[f] : String(a[f]).localeCompare(String(b[f]), 'en'))); }
+    const out = {}; for (const [k, v] of Object.entries(x)) out[k] = walk(v); return out;
+  };
+  root = o;
+  return walk(o);
 }
 /* THE FILES WHOSE `label` IS A PHRASEBOOK KEY (UNIFY AFTER 1, 23 Nov): labels.json, kinds.json, facets.json name each label by its words.json key. */
 const LABEL_FILES = ['data/settings/labels.json', 'data/settings/kinds.json', 'data/settings/facets.json'];
@@ -66,4 +88,4 @@ function textOf() {
 const questions = () => json('data/questions.json') || [];
 const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'questions.json'));
 const privateQuestions = () => json('data-private/questions.json');
-module.exports = { raw, json, LABEL_FILES, phrasebook, labelled, kinds, facets, labels, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions };
+module.exports = { raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, facets, labels, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions };
