@@ -1615,16 +1615,6 @@ function choiceList_(x) {
     blocks: bare ? [] : [{ type: 'group', tag: 'b', look: 'qp-optl', text: CHOICE_LETTERS[i] || String(i + 1) }], inner: (bare ? '' : ' ') + typeset_(c) })) },
     { type: 'group', tag: 'span', look: 'qp-ans-k', text: say }]);
 }
-/* THE KEYPAD OF ONLY THE OPTIONS' LETTERS (owner 23 Nov: pick merged into type): the box's attributes -- the letters its keys type
-   (an option that is a letter already is its own key) and how a tap adds one: `one` replaces, `set` adds in A–Z order without repeats,
-   `order` appends in sequence. null for a part with no options. */
-function choiceKeysAt_(x) {
-  if (!x || !Array.isArray(x.choices) || x.choices.length < 2) return null;
-  const bare = x.choices.map(c => String(c).replace(/<[^>]*>/g, '').trim());
-  const own = bare.every(c => /^[A-Za-z]$/.test(c)) && new Set(bare).size === bare.length;
-  const letters = own ? bare.join('') : CHOICE_LETTERS.slice(0, x.choices.length);
-  return { 'data-kp-letters': letters, 'data-kp-pick': orderIs_(x) ? 'order' : (x.choiceRight || []).length > 1 ? 'set' : 'one' };
-}
 /* WHAT WAS TYPED, AS OPTION NUMBERS (1-based): a letter, a number or an option's own words; null for nothing, [] for something that is no option. */
 function choicePicks_(x, typed) {
   const opts = ((x && x.choices) || []).map(c => markNorm_(String(c).replace(/<[^>]*>/g, ' ')));

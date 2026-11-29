@@ -209,10 +209,9 @@ const fcSaved_ = k => fcG_('span', 'qp-saved', { 'data-k': k }, '', ansSavedSay_
 const cellsVals_ = (v, cells) => { const s = String(v == null ? '' : v); return / ; /.test(s) || !s.trim() ? s.split(' ; ') : cellsOneBox_([s], cells); };
 const cellsFirstWay_ = c => String(c.ways || '').split('|').map(w => w.trim()).find(w => w && !/^rule:/i.test(w)) || '';
 function cellsCellBox_(k, c, i, v, acc, key) {
-  const maths = kpMathsy_(cellsFirstWay_(c));
-  return fcG_('label', 'qp-ans qp-cell-ans' + (maths ? ' qp-ans-maths' : '') + (key ? ' is-key' : ''), key ? null : { 'data-accept': acc || c.ways },
-    kpField_(key ? '' : k, v || '', maths ? 'maths' : 'words', 3, (key ? 'Answer, blank ' : 'Blank ') + c.label,
-      key ? ANS_KEY_IN : { class: 'qp-ans-in kp-in qp-cell', 'data-do': 'qp-cell', 'data-n': String(i) }));
+  return fcG_('label', 'qp-ans qp-cell-ans' + (key ? ' is-key' : ''), key ? null : { 'data-accept': acc || c.ways },
+    ansLine_(key ? '' : k, v || '', (key ? 'Answer, blank ' : 'Blank ') + c.label,
+      key ? ANS_KEY_IN : { class: 'qp-ans-in ans-in qp-cell', 'data-do': 'qp-cell', 'data-n': String(i) }));
 }
 /* THE TABLE OF BOXES: the question's own, its blanks (or the labels in them) made boxes; else one of its own */
 function cellsTable_(x, key) {
@@ -307,7 +306,7 @@ function qMark_(el, sel) {
 }
 /* ---------- THE ANSWER IS THE SAME BOX (owner, 23 Nov: "uniformalize the way the answers work compared to the questions"): `key` draws the
    question's own answer box read-only, the right answer in it, the note under it -- one drawing for the child's answer and the shown one. */
-const ANS_KEY_IN = { class: 'qp-ans-in kp-in qp-key-in', 'data-do': null, 'data-k': null, disabled: true, inputmode: null };
+const ANS_KEY_IN = { class: 'qp-ans-in ans-in qp-key-in', 'data-do': null, 'data-k': null, disabled: true, readonly: true };
 const ansPlain_ = h => String(h == null ? '' : h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*<p[^>]*>/gi, '\n').replace(/<[^>]*>/g, '')
   .replace(/&nbsp;/g, ' ').replace(/&times;/g, '\u00d7').replace(/&divide;/g, '\u00f7').replace(/&minus;/g, '\u2212').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
@@ -339,9 +338,9 @@ function ansBox_(x, key, o) {
   /* THE SHOWN KEY (an answer's key, read-only) keeps its own drawing; the child's answer below is one thing for every part */
   if (face.cells && key) return cellsBox_(x);
   if (key) {
-    const v = ansKeyVal_(x), field = kpField_('', v, ansMaths_(x) ? 'maths' : 'words', 3, 'The answer', ANS_KEY_IN);
+    const v = ansKeyVal_(x), field = ansLine_('', v, 'The answer', ANS_KEY_IN);
     return fcG_('div', 'qp-mark qp-compose qp-key', null, choiceList_(x)
-      + fcG_('div', 'qp-ans-row qp-bar', null, fcG_('label', 'qp-ans is-key' + (ansMaths_(x) ? ' qp-ans-maths' : ''), null, field))
+      + fcG_('div', 'qp-ans-row qp-bar', null, fcG_('label', 'qp-ans is-key', null, field))
       + ansKeyNote_(x, v));
   }
   const opts = choiceList_(x);
@@ -350,8 +349,6 @@ function ansBox_(x, key, o) {
   const can = m.kind === 'accept' ? String(x.accept || '').trim() : '';
   const rule = m.kind === 'words' ? String(x.markWords || '').trim() : '';
   const geo = m.kind === 'draw' ? String(x.drawAnswer || '').trim() : '';
-  /* ONE KEYPAD THAT TYPES ANYTHING (keypad.js): the answer's shape only picks the layer it opens on */
-  const maths = ansMaths_(x);
   const val = ansRead_(k);
   /* A DRAWN ANSWER IS MARKED HERE TOO, by its geometry (366): the row carries the pad's key for `padCheck_` */
   const drawAt = geo ? { 'data-k': k, 'data-pad': padKey_(x), 'data-draw': geo, 'data-marks': String(Number(x.marks) || '') } : {};
@@ -364,7 +361,7 @@ function ansBox_(x, key, o) {
   /* ONE SIZE FITS ALL (owner, 29 Nov): every answer is the pen over the question and one typed line on the one sheet; a table's empty cells
      are that line's boxes in the table printed on the sheet. No kind lays it out differently; the marker alone differs. */
   const cells = !!face.cells;
-  const typed = cells ? '' : kpField_(k, val, maths ? 'maths' : 'words', 3, null, choiceKeysAt_(x));
+  const typed = cells ? '' : ansLine_(k, val);
   const print = cells ? fcG_('p', 'q-hint', null, '', cellsHint_(cellsOrder_(x).by)) + fcG_('div', 'qp-cells-wrap q-tscroll', null, cellsTable_(x)) : sheetPrint_(x);
   const said = geo ? subBoxSay_(k, padSay_(padRead_(padKey_(x)))) : subBoxSay_(k, cells ? String(val || '') : val);
   return fcG_('div', cls + (cells ? ' qp-cells-box' : '') + (said.cls ? ' ' + said.cls : ''), cells ? Object.assign({ 'data-k': k }, dataAt) : dataAt,
@@ -407,7 +404,7 @@ function sheet_(x, typed, print) {
       + (typed ? fcG_('label', 'qp-ans qp-sheet-type', { 'aria-label': text_('your-answer') }, typed) : '')));
 }
 /* A TOUCH ON THE SHEET IS THE INK'S, NEVER TYPING (owner 28 Nov, static-1: "least dynamic wins"): the keyboard opens only from the
-   answer's own Type button (keypad-keys.js `kpField_`), so a touch on the lines can't type or open the pad by accident. */
+   answer's own line (answer-line.js `ansLine_`), so a touch on the lines below it only ever draws. */
 /* A TABLE'S CELLS IN READING ORDER: <- at a cell's start goes to the one before, -> at its end (or done) to the next */
 function sheetHop_(inp, cmd) {
   const sheet = inp && inp.classList && inp.classList.contains('qp-cell') && inp.closest('.qp-sheet');
@@ -416,7 +413,7 @@ function sheetHop_(inp, cmd) {
   const a = inp.selectionStart, b = inp.selectionEnd, n = String(inp.value || '').length;
   const to = cmd === '!left' ? (a === 0 && b === 0 ? cells[i - 1] : null) : cmd === '!done' || (a === n && b === n) ? cells[i + 1] : null;
   if (!to) return false;
-  kpTake_(to);
+  to.focus();
   return true;
 }
 /* WHAT A BOX'S VERDICT LINE SAYS AS IT IS DRAWN: the latest submission's verdict, if the box holds it. */
@@ -487,7 +484,7 @@ document.addEventListener('input', e => {
   /* THROUGH `ansStore_`, which keeps it on this device. § */
   ansStore_(el.getAttribute('data-k') || '', el.value || '', el.getAttribute('data-kp') === 'words');
   /* A WORDED ANSWER GROWS AS IT IS TYPED, the way a message bar does: § */
-  if (el.tagName === 'TEXTAREA' && el.closest('.qp-sheet') && !el.classList.contains('kp-in')) {
+  if (el.tagName === 'TEXTAREA' && el.closest('.qp-sheet') && !el.classList.contains('ans-in')) {
     el.style.height = '';
     if (el.scrollHeight) el.style.height = el.scrollHeight + 'px';
   }
