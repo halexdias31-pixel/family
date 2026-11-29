@@ -423,6 +423,24 @@ function tutorAvail_(r) {
   const id = S(r && r.person_id), now = lsIso_(Math.floor(Date.now() / 6e4));
   return availFromGapsPure_(docketItemsOf_(r), id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], now);
 }
+/* WHO CAN TAKE A LESSON (owner, 29 Nov), derived, never ticked: the subject and level among what they teach (their qualifications, when they
+   have any; none says nothing against them), every occurrence inside a gap in their Docket (`avail`, availSet codes) from `lead` minutes
+   before it (getting there, placeLeadsPure_) to its end. `quals` [{ subject, level, teach, spec }]. '' or why not. Pure. */
+function canTakePure_(quals, subject, level, dates, minutes, avail, lead) {
+  const k = v => S(v).trim().toLowerCase(), Q = (quals || []).filter(q => q && (q.teach || q.spec) && S(q.subject));
+  /* A level held at or above the lesson's (settings levels.quals, highest first: qualRank_); a level either side does not know says nothing. */
+  const atLeast = q => { const a = qualRank_(q.level), b = qualRank_(level); return a === 999 || b === 999 || a <= b; };
+  if (Q.length && k(subject) && !Q.some(q => k(q.subject) === k(subject) && atLeast(q))) return 'subject';
+  const before = Math.max(0, Math.round(N(lead) || 0));
+  if (!lessonInAvailPure_((dates || []).map(d => { const m = lsMin_(d); return m == null ? d : lsIso_(m - before); }), (N(minutes) || 60) + before, avail || {})) return 'not-free';
+  return '';
+}
+/* THIS TUTOR'S MINUTES TO GET TO `place` for its first occurrence: from their own home by their own travel_mode, the owner's cached routes. */
+function tutorLead_(tutor, place, at) {
+  if (!place) return 0;
+  const o = routeOwner_(), r = placeLeadsPure_([{ key: 'x', at: S(at).slice(0, 16), place }], placeWherePure_(tutor), tutor && tutor.travel_mode, o ? o.routes : {}, mapsMinutes_);
+  return 'x' in r.leads ? r.leads.x : 0;
+}
 /* A CLASH: an occurrence overlapping one of `others` ({ dates, minutes, cancelled }). The first clash, or ''. Pure. */
 function lessonClashPure_(dates, minutes, others) {
   const mins = Math.max(1, N(minutes) || 60);
