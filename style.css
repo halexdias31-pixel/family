@@ -67,18 +67,18 @@
 
   /* A TERMINAL. Black, monospace, white text — and colour held back so that when it appears it means something. § */
   --bg:        #000000;
-  --raised:    #0b0b0b;
-  --sunk:      #050505;
-  --line:      #232323;
-  --line-soft: #171717;
+  --raised:    color-mix(in srgb, var(--white) 4%, var(--black));
+  --sunk:      color-mix(in srgb, var(--white) 2%, var(--black));
+  --line:      color-mix(in srgb, var(--white) 14%, var(--black));
+  --line-soft: color-mix(in srgb, var(--white) 9%, var(--black));
   /* EVERY VIDEO'S LETTERBOX, a player's and a clip's alike: black, not `--bg`, because the
      bars round a picture are black on every screen there is, whatever colour the page around them. */
   --letterbox: var(--black);
 
-  --ink:       #e6e6e6;
-  --dim:       #9a9a9a;
+  --ink:       color-mix(in srgb, var(--white) 90%, var(--black));
+  --dim:       color-mix(in srgb, var(--white) 60%, var(--black));
   /* ---------- FAINT, BUT STILL READABLE § */
-  --faint:     #848484;
+  --faint:     color-mix(in srgb, var(--white) 52%, var(--black));
 
   --green:     var(--good);   /* a subject. Reserved — nothing else uses it. */
   --purple:    #b98cff;   /* a venue */
@@ -115,22 +115,22 @@
   --tag-check:   var(--hue-8);
   /* A TUTOR'S JOBS (8 Nov), warm beside the qualifications' blue. */
   --tag-job:     var(--warn);
-  --tag-other:   #bdbdbd;
+  --tag-other:   color-mix(in srgb, var(--white) 74%, var(--black));
   /* YOUR RESULT (463): attempted, correct and so on, yours alone. */
   --tag-mine:    #ffcf70;
 
   /* Everything below is in rem, so it all scales together from the one root above. */
   /* Square, near enough. A terminal has no rounded corners, and this is the single value that
      decides whether the look lands or reads as an app in fancy dress. */
-  /* CORNERS ARE 0 OR FULL (owner, 29 Nov): only the extremes need no number. */
-  --r:      0;
+  /* ONE SHAPE (owner, 29 Nov): every corner fully round, half the shorter side; no square, no in-between. */
+  --r:      var(--r-round);
   /* ONE TILE SPEC (467, 487, 508): a 36px plate, a 16px mark, 6px apart -- 487 halved it to 22px and kids missed taps (508). */
-  --tile: var(--tap); --tile-i: var(--u0); --tile-gap: var(--um7); --tile-send: var(--tap); --tile-r: var(--r-round); --btn-r: 0;
+  --tile: var(--tap); --tile-i: var(--u0); --tile-gap: var(--um7); --tile-send: var(--tap); --tile-r: var(--r-round); --btn-r: var(--r-round);
   /* ONE PILL SIZE (owner, 1040 r12): a chosen chip, a menu answer and a card tag are drawn alike; a tappable one keeps 44px in an invisible ::before. */
   /* ONE DIAL FOR EVERY TAG'S SIZE (owner, 10 Nov): change this, not each tag. */
   --tag-scale: 1.25; /* was 1.75; smaller everywhere so a staff card fits one phone screen (owner, 18 Nov) */
   --tp-fs: var(--fs-tag); --tp-lh: 1.35; --tp-pad: calc(var(--um13) * var(--tag-scale)) calc(var(--um3) * var(--tag-scale)); --tp-h: calc(var(--u3) * var(--tag-scale));
-  --r-sm:   0;
+  --r-sm:   var(--r-round);
 
   /* ---------- THE SECOND PALETTE, WHICH HAD NO NAMES AT ALL § */
   --paper:       #f4f1e8;   /* the page itself */
@@ -218,12 +218,12 @@
   --s6: var(--u5);
 
   /* RADIUS, in px: a panel's corner does not grow with the type. `--r` and `--r-sm` above stay the controls'. */
-  --r-surface: 0;
+  --r-surface: var(--r-round);
   --r-pill: var(--r-round);
   /* A TEXT BOX'S CORNER (owner, 15 Nov): one small rounding for every box you write in, so a tall box never clips its words. */
-  --r-box: 0;
+  --r-box: var(--r-round);
   /* ONE CORNER (owner 57a, 9 Nov): a card's corner, which is square; a round tile or a pill's end is `--r-round`. */
-  --r-ui: 0;
+  --r-ui: var(--r-round);
   /* THE FIXED SCALE (owner, 11 Nov: a small set of sizes; nothing makes its own). js/check-scale.js holds every rule to it. */
   --tap: var(--finger);
   --pic-s: var(--u9); --pic-l: var(--u13);
@@ -235,9 +235,9 @@
   --card-gap: var(--s3);
   --r-round: var(--u31);
   /* A TAG'S CORNER: a pill on one line, a rounded box when its words wrap (owner, 18 Nov: a 3-line degree tag was a giant oval). */
-  --r-tag: calc(var(--tp-h) / 2);
+  --r-tag: var(--r-round);
   /* ONE NAME PER REPEATED VALUE (unify batch 2, job I): a circle, a calculator key, the focus rings, letter-spacing and line-height steps. */
-  --r-circle: 50%; --r-key: 0;
+  --r-circle: var(--r-round); --r-key: var(--r-round);
   --ring-gold: 0 0 0 var(--um12) var(--gold); --ring-gold-thin: 0 0 0 var(--um15) var(--gold); --ring-good: 0 0 0 var(--um12) var(--good);
   --ring-warn: 0 0 0 var(--um12) var(--warn); --ring-bad: 0 0 0 var(--um12) var(--bad); --inset-gold: inset 0 0 0 var(--um15) var(--gold);
   --ls-1: .02em; --ls-2: .04em; --ls-3: .06em; --ls-4: .08em; --ls-5: .12em;
@@ -370,7 +370,7 @@
    room, and every rem in the file follows without being told. */
 html {
   /* ---------- THE ROOT SIZE IS THE ONE LEVER THAT MOVES EVERYTHING § */
-  font-size: clamp(13.5px, 3.8vw, 15.5px);
+  /* THE PERSON'S OWN TEXT SIZE (owner, 29 Nov): the root is never set, so 1rem is their browser's setting. */
   /* On a screen wider than a phone the app is a fixed-width column, so the root stops growing and
      the layout is exactly what a phone gets. */
   -webkit-text-size-adjust: 100%;
@@ -535,7 +535,7 @@ html { background: var(--bg); }
   background: none;
   border: 0;
   border-bottom: 1px solid var(--line-soft);
-  border-radius: 0;
+  border-radius: var(--r-round);
   padding: var(--card-gap) 0;
   position: relative;
 }
@@ -1304,7 +1304,7 @@ html.flow .page { width: 100%; min-width: 0; }
 /* A CARD IS NO WIDER THAN ITS READING MEASURE (owner, 11 Nov: a card stretched edge to edge is hard on the eyes): ~70 characters a line, the typographic norm. */
 .card-grid > * { max-width: calc(var(--measure) + 2 * var(--s4)); margin-inline: auto; }
 /* A LIST, NOT CARDS (owner, 4 Nov): no frame per result, a hairline between rows, the tags one small line. */
-html.flow .pane { max-height: none; touch-action: auto; background: none; border: 0; border-radius: 0; box-shadow: none; padding-inline: 0; }
+html.flow .pane { max-height: none; touch-action: auto; background: none; border: 0; border-radius: var(--r-round); box-shadow: none; padding-inline: 0; }
 html.flow #screen .page + .page { border-top: 1px solid var(--line); }
 /* A RESULT NOT YET DRAWN takes no room; it is drawn as the scroll comes near (`flowMore_`, find.js). */
 html.flow .page.is-res:not([data-filled]) { display: none; }
@@ -1550,7 +1550,7 @@ html.flow:not(.is-loaded) #s-feed { min-height: 100svh; }   /* the home column h
   padding: 0 calc(var(--sel-tri) * 2 + .3em) 0 0; margin: 0;
   font: inherit; line-height: var(--lh-snug);
   text-align: right; text-align-last: right;
-  color: inherit; background-color: transparent; border: 0; border-radius: 0;
+  color: inherit; background-color: transparent; border: 0; border-radius: var(--r-round);
   cursor: pointer;
   /* A SELECT CANNOT WRAP. § */
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -1575,7 +1575,7 @@ label.bk-k { cursor: pointer; }
   padding: 0; margin: 0;
   font: inherit; line-height: var(--lh-snug);
   text-align: right;
-  color: inherit; background: none; border: 0; border-radius: 0;
+  color: inherit; background: none; border: 0; border-radius: var(--r-round);
 }
 .bk-in:focus { outline: 0; }
 .bk-in::placeholder { color: var(--paper-dim); opacity: 1; }
@@ -1748,7 +1748,7 @@ label.bk-k { cursor: pointer; }
    — which is exactly what it is. */
 .hr.on { font-weight: 650; }
 /* ---------- TWO HOURS IN A ROW ARE ONE SESSION, SO THEY ARE ONE BAR § */
-.hr.on + .hr.on { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.hr.on + .hr.on { border-top-left-radius: var(--r-round); border-bottom-left-radius: var(--r-round); }
 /* ---------- THE LEFT CELL'S CORNERS ARE SQUARED BY THE BRIDGE, NOT BY A `:has()` § */
 /* ---------- AND THE BRIDGE IS PAINTED BY THE SECOND CELL, LEFTWARDS § */
 .hr.on + .hr.on::before {
@@ -2534,8 +2534,8 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* ---------- HOW YOUR LAST ANSWER WENT, BESIDE THE STAR § */
 
 /* ---------- ONE QUESTION NUMBER, NO BOX ROUND IT (1030): its parts are cards one under another, none indented (owner, 8 Nov, 1160). */
-.qwhole { background: none; border: 0; border-radius: 0; padding: var(--s3) 0; margin: 0; }
-.qwhole [data-shape="Card"]:not(.card) { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; }
+.qwhole { background: none; border: 0; border-radius: var(--r-round); padding: var(--s3) 0; margin: 0; }
+.qwhole [data-shape="Card"]:not(.card) { background: none; border: 0; border-radius: var(--r-round); padding: 0; margin: 0; }
 .qwhole .qb-stem { color: var(--ink); border-bottom: 0; margin: var(--s2) 0 0; }
 .qwhole > [data-shape="Card"] + [data-shape="Card"] { margin-top: var(--card-gap); }
 .qwhole [data-shape="Card"] .qsheet { margin-top: var(--s2); }
@@ -3115,7 +3115,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .answers.is-grid > .row.tap.counted:not(.is-skip) .k { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .answers.is-grid > .row.tap.counted.is-skip { grid-column: 1 / -1; justify-self: start; }
 /* SIGNED OUT, THE NAME IS A BLANK TAG (owner, 13 Nov): a tag's height and type, drawn as an underline to type on. */
-.answers > .row.counted.sign-type { display: inline-flex; align-items: center; flex: 1 1 100%; max-width: var(--u22); min-height: var(--tp-h); padding: 0 var(--s1); margin: 0; border: 0; border-bottom: var(--s0) solid var(--chip-line); border-radius: 0; }
+.answers > .row.counted.sign-type { display: inline-flex; align-items: center; flex: 1 1 100%; max-width: var(--u22); min-height: var(--tp-h); padding: 0 var(--s1); margin: 0; border: 0; border-bottom: var(--s0) solid var(--chip-line); border-radius: var(--r-round); }
 .sign-type .sign-box { width: 100%; min-height: var(--tap); border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--tp-fs); text-align: center; outline: none; padding: 0; }
 .sign-type:focus-within, .sign-type:has(.sign-box[aria-invalid]) { border-bottom-color: var(--gold); }
 .answers.sign-more { margin-top: var(--s2); }
@@ -3241,7 +3241,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 
 /* ---------- ONE SURFACE, AND IT IS THE PANE (690): what sits in it is flat, set apart by space and a hairline, as an iOS grouped list. */
 .pane [data-shape="Card"] {
-  background: none; border: 0; border-radius: 0; padding-inline: 0; margin-inline: 0; }
+  background: none; border: 0; border-radius: var(--r-round); padding-inline: 0; margin-inline: 0; }
 .pane [data-shape="Card"] + [data-shape="Card"] {
   border-top: 1px solid var(--line-soft); padding-top: var(--card-gap); margin-top: 0; }
 
@@ -3257,7 +3257,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* THE BUTTONS WRAP. `Again`, `Save it` and `Try the camera again` all live on this row now, and at most two are ever shown at once — but "Try the camera again" § */
 
 /* 44px, in px — a fingertip does not scale with the viewport, and the root here is
-   clamp(13.5px, 3.8vw, 16px). See the note in the house style. */
+   the person's own browser text size (owner, 29 Nov). */
 
 /* THE FOUR CONTROLS. ASKED FOR BY SHAPE AND COLOUR — "white circle for take pic, Red for record, and switch camera, and photos". § */
 
@@ -3387,7 +3387,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* THREE CLASSES, (0,3,0), OVER the global `textarea` rule's height and anything else that names the box. */
 .kp-field > .kp-in.qp-ans-in {
   position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; max-height: none;
-  padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; overflow: hidden;
+  padding: 0; margin: 0; border: 0; border-radius: var(--r-round); background: transparent; overflow: hidden;
   color: transparent; caret-color: transparent; font-size: var(--fs-body); resize: none; field-sizing: fixed;
   pointer-events: none;
 }
@@ -3879,7 +3879,7 @@ table.qp-cells { border-collapse: collapse; margin: var(--s2) auto; }
 table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) var(--s2); text-align: center; vertical-align: middle; }
 /* AN EMPTY ANSWER CELL IS AN ORDINARY PAPER CELL (owner, 24 Nov): no box in it, no words in it; what is typed is in the printed cells' own font */
 .qp-cell-ans { display: block; margin: 0; min-width: var(--tap); min-height: 1.3em; padding: 0; box-sizing: border-box; cursor: text;
-  background: none; color: inherit; border: 0; border-radius: 0; font: inherit; text-align: inherit; }
+  background: none; color: inherit; border: 0; border-radius: var(--r-round); font: inherit; text-align: inherit; }
 .qp-cell-ans > .kp-field { min-width: 0; }
 .qp-cell-ans .kp-show { color: inherit; font: inherit; min-height: 1.3em; justify-content: center; }
 .qp-cell-ans .kp-caret { background: var(--ink); }
@@ -4153,7 +4153,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 /* THE PICTURE'S CARD STANDS IN THE SITE CARD'S OWN SLOT, at its width; its margin is the column's, not the picture's. */
 .tpng-host > .card { margin: 0; }
 /* FLAT AS IN THE PANE (690), so the picture is the card exactly as seen: no box, no inset. */
-.tpng-host > .card.kc { background: none; border: 0; border-radius: 0; padding-inline: 0; }
+.tpng-host > .card.kc { background: none; border: 0; border-radius: var(--r-round); padding-inline: 0; }
 
 /* SPOTIFY (510, spotify.js): now playing, one line per playlist, a search pill. */
 
@@ -4184,7 +4184,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 
 
 /* ---------- FIND › BOOKING, FINISHED (owner, 7 Nov): no box, tags on top, cream-pill answers, two columns when nothing is priced ---------- */
-#bookr [data-state~="receipt"], .page [data-state~="receipt"] { background: none; border: 0; border-radius: 0; padding: var(--s1) 0 var(--s2); }
+#bookr [data-state~="receipt"], .page [data-state~="receipt"] { background: none; border: 0; border-radius: var(--r-round); padding: var(--s1) 0 var(--s2); }
 .rc-head .qtags { margin: 0 0 var(--s1); }
 /* THREE PRICE COLUMNS ON EVERY FORM, priced or not (owner, 8 Nov): the same lines always, the last column carries a dash until it has a figure. */
 .bk-row:not(.is-cols):not(.rc-total):not(:has(.bk-tick)) > .bk-t:empty::before { content: '\2014'; }
@@ -4358,7 +4358,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .kc-four { display: contents; }
 .prof-tag-name { color: var(--ink); }
 /* ONE FRAME FOR EVERY KIND: a widget's own surface, and a frame its maker drew inside, never box a one-shape card twice. */
-.card.kc > .kc-lines .card { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; }
+.card.kc > .kc-lines .card { background: none; border: 0; border-radius: var(--r-round); padding: 0; margin: 0; box-shadow: none; }
 /* A TUTOR'S PHOTOS, WORDS, HOURS AND MAP sit on the same centre line as everything else. */
 .card.kc > .kc-lines :is(.prof-photos, .prof-hour-line, .prof-busy, .prof-week) { justify-content: center; }
 .card.kc > .kc-lines .prof-heat { margin-left: auto; margin-right: auto; }
@@ -4468,7 +4468,7 @@ html.eink *, html.eink *::before, html.eink *::after { animation: none !importan
 #eink .ek-rows { list-style: none; margin: 0; padding: 0; }
 #eink .ek-row { border-bottom: var(--s0) solid var(--eink-ink); }
 #eink .ek-tick { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5em; padding: .35em 0; min-height: 1.6em; cursor: pointer; }
-#eink .ek-tick input { appearance: none; -webkit-appearance: none; flex: none; box-sizing: border-box; width: 1.1em; min-width: 1.1em; height: 1.1em; min-height: 0; margin: 0; padding: 0; border-radius: 0; border: .12em solid var(--eink-ink); background: var(--eink-paper); }
+#eink .ek-tick input { appearance: none; -webkit-appearance: none; flex: none; box-sizing: border-box; width: 1.1em; min-width: 1.1em; height: 1.1em; min-height: 0; margin: 0; padding: 0; border-radius: var(--r-round); border: .12em solid var(--eink-ink); background: var(--eink-paper); }
 #eink .ek-tick input:checked { background: var(--eink-ink); }
 #eink .ek-t { flex: 1 1 auto; min-width: 0; }
 #eink .is-missed .ek-t { font-style: italic; text-decoration: underline; text-decoration-thickness: .08em; }
