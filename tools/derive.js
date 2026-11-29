@@ -1,32 +1,40 @@
 #!/usr/bin/env node
-/* @family. — tools/derive.js THE ARBITRARINESS FINDER-AND-FIXER (owner, 29 Nov): mechanical, no AI. It reads data/settings/*.json, style.css, js/*.js and
-   backend/*.gs and finds typed values that could be derived:
-     1 duplicated facts  — one significant literal written in two places for one meaning (fix: JSON {"$ref":"file#path"}, CSS var(--token))
-     2 hand-ordered lists — an array of objects whose order is exactly a sort by one field (fix: {"$sort": field, "items": [...]})
-     3 hand groupings    — groups whose membership is exactly one shared field of the items they name (listed)
-     4 typed arithmetic  — a number equal to a+b, a*b or a/b of two other named numbers in its file (fix: CSS calc(), JSON {"$calc":"a*b"})
-   Every typed value is then classed by data/settings/principles.json as governed, owner-fact or unexplained; the unexplained count is a ratchet held
-   in data/settings/derive.json that may only fall. Writes docs/derive-queue.md. `--fix 1` (or 1,4) applies the safe fixes of those categories;
-   JSON fixes only in derive.json `refSafe` files (every reader of them resolves through tools/lib/site-data.js resolve()). No checks (rule 1.75). */
+/* @family. — tools/derive.js THE ARBITRARINESS SCANNER (owner, 29 Nov): mechanical, no AI, REPORT-ONLY. It reads data/settings/*.json, style.css, js/*.js
+   and backend/*.gs and lists typed values that could be derived:
+     1 duplicated facts  — one significant literal written in two places for one meaning (would be JSON {"$ref":"file#path"}, CSS var(--token))
+     2 hand-ordered lists — an array of objects whose order is exactly a sort by one field (would be {"$sort": field, "items": [...]})
+     3 hand groupings    — groups whose membership is exactly one shared field of the items they name
+     4 typed arithmetic  — a number equal to a+b, a*b or a/b of two other named numbers in its file (would be CSS calc(), JSON {"$calc":"a*b"})
+   Every typed value is then classed with no stored list: given (its key is a field declared `given_by: "person"` in data/settings/kinds.json, or
+   one of the scale's own inputs --base/--ratio/--finger), on or off the scale (a style.css length, tested against those inputs read from style.css),
+   or unexplained. Writes docs/derive-queue.md only; it never edits a source and never fails the build. No checks (rule 1.75). */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, read, text, srcFiles, writeIfChanged } = require('./lib/gen.js');
-const { resolve } = require('./lib/site-data.js');
 
-const CFG = 'data/settings/derive.json', PRIN = 'data/settings/principles.json', PAGE = 'docs/derive-queue.md';
-const cfg = () => Object.assign({ unexplained: null, refSafe: [], skip: [] }, read(CFG) || {});
+const PAGE = 'docs/derive-queue.md';
+/* GENERATED FILES are known, never listed: a file whose first line (or JSON `_about`/`say`) says a tool or the build writes it;
+   inside a hand file, a NAME:BEGIN ... NAME:END block the build writes (SHARED, WORDS, FORMS, QENGINE) is blanked. Their repeats are the tool's. */
+const GEN_RE = /GENERATED|WRITTEN BY|written by `?(node )?tools\/|Written by the build/;
+const BUILT_BLOCK = /\/\* ([A-Z_]+):BEGIN[\s\S]*?\/\* \1:END \*\//g;
+const handText = f => text(f, '').replace(BUILT_BLOCK, m => m.replace(/[^\n]/g, ' '));
+const generated = f => { if (GEN_RE.test(text(f, '').split('\n')[0])) return true;
+  if (!f.endsWith('.json')) return false; const o = read(f) || {}; return GEN_RE.test(String(o._about || o.say || o.about || '')); };
+/* CONTENT FILES: prose and catalogues (the rulebook, topic trees, approvals), whose repeats are content, not settings facts. The one kept list:
+   no field can say "this file is content" without adding a fact per file. */
+const CONTENT = ['data/settings/taxonomy.json', 'data/settings/gallery-approved.json', 'data/settings/question-ideas.json', 'data/settings/facts.json',
+  'data/settings/rules.json', 'data/settings/unify-kept.json'];
+const skipped = f => CONTENT.includes(f) || generated(f);
 const TOL = 1e-6;
 /* SIGNIFICANCE: 0, 1, -1, 2, true, '' and short words carry no fact of their own. */
 const sigNum = n => typeof n === 'number' && isFinite(n) && Math.abs(n) !== 0 && Math.abs(n) !== 1 && n !== 2 && (Math.abs(n) >= 3 || !Number.isInteger(n));
 const sigStr = s => typeof s === 'string' && s.length >= 12 && /\S\s*\S/.test(s);
 const sig = v => sigNum(v) || sigStr(v);
 const near = (a, b) => Math.abs(a - b) <= TOL * Math.max(1, Math.abs(a), Math.abs(b));
-
 /* ---------- THE SOURCES ---------- */
 function jsonFiles() {
-  const skip = new Set(cfg().skip);
   return fs.readdirSync(path.join(ROOT, 'data/settings')).filter(f => f.endsWith('.json')).map(f => 'data/settings/' + f)
-    .filter(f => f !== CFG && f !== PRIN && !skip.has(f));
+    .filter(f => !skipped(f));
 }
 /* leaves(o): every primitive under o as {path, key, value}; a key is the last non-index step. */
 function leaves(o, file) {
@@ -64,9 +72,9 @@ const CSS_LEN = /(^|[\s(,])(-?\d*\.\d+|\d+)(px|rem|em|ms|s)(?=$|[\s),])/g;
 /* JS and GS: `name: 12.5` / `name = 300` literals, with the name. */
 function codeLiterals() {
   const out = [];
-  srcFiles(['js'], /\.js$/).concat(srcFiles(['backend'], /\.gs$/)).filter(f => !new Set(cfg().skip).has(f)).forEach(f => {
-    if (/generated|kinds\.js$|finder-tags\.js$/.test(f)) return;
-    const t = text(f, ''); if (/^\s*\/\*[^\n]*generated/.test(t)) return;
+  srcFiles(['js'], /\.js$/).concat(srcFiles(['backend'], /\.gs$/)).filter(f => !skipped(f)).forEach(f => {
+    if (/generated/.test(f)) return;
+    const t = handText(f);
     const re = /\b([A-Za-z_$][\w$]*)\s*[:=]\s*(-?\d+(?:\.\d+)?)\b(?!\s*[\w.(])/g; let m;
     while ((m = re.exec(t))) { const v = Number(m[2]); if (sigNum(v)) out.push({ file: f, key: m[1], value: v, line: t.slice(0, m.index).split('\n').length }); }
   });
@@ -218,54 +226,40 @@ function arithCss(C) {
   return arith(nums, 'style.css').filter(h => h.op !== '-' || h.x.unit).map(h => ({ cat: 4, where: 'css', at: 'style.css :root ' + h.x.name, value: h.x.v + h.x.unit, base: 'calc(var(' + h.a.name + ') ' + h.op + ' ' + (h.op === '*' || h.op === '/' ? h.b.v : 'var(' + h.b.name + ')') + ')', key: h.x.name, fixable: false, reach: 1, seen: true }));
 }
 
-/* ---------- THE PRINCIPLES ---------- */
-const TESTS = {
-  /* a length is base (16px a rem) or finger (44px) x ratio^n for a whole n, to the 4 places the scale is written to */
-  scale: (v, ctx) => {
-    const m = /^(-?[\d.]+)(rem|px|em)$/.exec(v); if (!m) return null;
-    const ratio = parseFloat(ctx.tokens['--ratio']) || 1.1448, base = 16, finger = parseFloat(ctx.tokens['--finger']) || 44, px = Math.abs(Number(m[1])) * (m[2] === 'px' ? 1 : base);
-    if (px === 0) return true;
-    return [base, finger].some(b => { const n = Math.round(Math.log(px / b) / Math.log(ratio)); return Math.abs(b * Math.pow(ratio, n) - px) / px < 0.005; });
-  },
-  travel: v => Number(v) === 5,
-};
-function globOk(g, f) { return new RegExp('^' + g.replace(/[.]/g, '\\.').replace(/\*/g, '[^/]*') + '$').test(f); }
+/* ---------- THE CLASSES (no stored data) ---------- */
+/* a length is base or finger x ratio^n for a whole n, to the 4 places the scale is written to; the three inputs read from style.css itself */
+function onScale(v, tokens) {
+  const m = /^(-?[\d.]+)(rem|px|em)$/.exec(v); if (!m) return null;
+  const px = t => { const x = /^([\d.]+)(rem|px|em)?$/.exec(String(tokens[t] || '').trim()); return x ? Number(x[1]) * (x[2] === 'px' ? 1 : 16) : NaN; };
+  const ratio = parseFloat(tokens['--ratio']), base = px('--base'), finger = px('--finger');
+  if (!(ratio > 1) || !(base > 0)) return null;
+  const len = Math.abs(Number(m[1])) * (m[2] === 'px' ? 1 : 16);
+  if (len === 0) return true;
+  return [base, finger].filter(b => b > 0).some(b => { const n = Math.round(Math.log(len / b) / Math.log(ratio)); return Math.abs(b * Math.pow(ratio, n) - len) / len < 0.005; });
+}
+const SCALE_INPUTS = ['--base', '--ratio', '--finger'];
+/* the fields a person gives: every form field in kinds.json declared `given_by: "person"` (a policy_x field gives the key x too) */
+function givenKeys() {
+  const out = new Set();
+  (function walk(x) {
+    if (Array.isArray(x)) return x.forEach(walk);
+    if (!x || typeof x !== 'object') return;
+    if (x.given_by === 'person' && typeof x.f === 'string') { out.add(x.f); out.add(x.f.replace(/^policy_/, '')); }
+    Object.values(x).forEach(walk);
+  })(read('data/settings/kinds.json'));
+  return out;
+}
 function classify(values, ctx) {
-  const P = read(PRIN) || { principles: [], facts: {} }, factKeys = new Set((P.facts && P.facts.keys) || []), factPaths = (P.facts && P.facts.paths) || [];
-  const tally = { governed: 0, breaks: 0, fact: 0, unexplained: 0 }, breaks = [], byPrin = {}, unexplainedKeys = new Map();
+  const given = givenKeys(), tally = { onScale: 0, offScale: 0, given: 0, unexplained: 0 }, off = [], unexplainedKeys = new Map();
   values.forEach(t => {
     const vs = String(t.value);
-    if (factKeys.has(t.key) || factPaths.some(p => t.at.endsWith(p))) { tally.fact++; return; }
-    const p = (P.principles || []).find(p => { const g = p.governs || {};
-      return (!g.in || g.in.some(x => globOk(x, t.file))) && (!g.key || new RegExp(g.key).test(t.key)) && (!g.value || new RegExp(g.value).test(vs)); });
-    if (!p) { if (process.env.DERIVE_DUMP) console.log("U", t.file, t.key, JSON.stringify(t.value).slice(0,80)); tally.unexplained++; unexplainedKeys.set(t.key, (unexplainedKeys.get(t.key) || 0) + 1); return; }
-    byPrin[p.id] = (byPrin[p.id] || 0) + 1;
-    const r = p.test && TESTS[p.test] ? TESTS[p.test](vs, ctx) : true;
-    if (r === false) { tally.breaks++; breaks.push({ p: p.id, at: t.at, value: vs }); } else tally.governed++;
+    if (given.has(t.key) || (t.file === 'style.css' && SCALE_INPUTS.includes(t.key))) { tally.given++; return; }
+    const s = t.file === 'style.css' ? onScale(vs, ctx.tokens) : null;
+    if (s === true) { tally.onScale++; return; }
+    if (s === false) { tally.offScale++; off.push({ at: t.at, value: vs }); return; }
+    tally.unexplained++; unexplainedKeys.set(t.key, (unexplainedKeys.get(t.key) || 0) + 1);
   });
-  return { tally, breaks, byPrin, unexplainedKeys };
-}
-
-/* ---------- THE FIXES ---------- */
-function getAt(o, p) { return p.reduce((x, k) => x == null ? x : x[k], o); }
-function setAt(o, p, v) { getAt(o, p.slice(0, -1))[p[p.length - 1]] = v; }
-function fix(cats, found) {
-  const C = cfg(), done = { css: 0, json: 0 };
-  if (cats.has(1)) {
-    const css = found.filter(f => f.cat === 1 && f.where === 'css' && f.css && f.fixable).sort((a, b) => b.css.off - a.css.off);
-    if (css.length) {
-      let src = text('style.css');
-      css.forEach(f => { if (src.substr(f.css.off, f.css.from.length) === f.css.from) { src = src.slice(0, f.css.off) + f.css.to + src.slice(f.css.off + f.css.from.length); done.css++; } });
-      writeIfChanged(path.join(ROOT, 'style.css'), src);
-    }
-    const files = {};
-    found.filter(f => f.cat === 1 && f.where === 'json' && f.fixable && C.refSafe.includes(f.l.file)).forEach(f => {
-      const o = files[f.l.file] = files[f.l.file] || read(f.l.file);
-      setAt(o, f.l.path, { $ref: f.first.file + '#' + ptr(f.first.path) }); done.json++;
-    });
-    Object.entries(files).forEach(([f, o]) => fs.writeFileSync(path.join(ROOT, f), JSON.stringify(o, null, 2) + '\n'));
-  }
-  return done;
+  return { tally, off, unexplainedKeys };
 }
 
 /* ---------- THE QUEUE ---------- */
@@ -282,37 +276,32 @@ function scan() {
   code.forEach(c => values.push({ file: c.file, key: c.key, value: c.value, at: c.file + ':' + c.line }));
   return { found, cls: classify(values, C), values: values.length };
 }
-function page(r, ratchet) {
+function page(r) {
   const { found, cls } = r, out = ['# The derive queue — typed values that could be derived', '',
-    '<!-- generated by node tools/derive.js (a build step); edit data/settings/principles.json to explain a value, run `node tools/derive.js --fix 1` to apply the safe fixes -->', '',
-    '| category | found | auto-fixable |', '|---|---|---|'];
+    '<!-- generated by node tools/derive.js (a build step, report-only: it edits no source and fails nothing); mark a person-given field `given_by: "person"` in data/settings/kinds.json -->', '',
+    '| category | found | same-meaning (one edit) |', '|---|---|---|'];
   [1, 2, 3, 4].forEach(c => { const f = found.filter(x => x.cat === c); out.push('| ' + c + ' ' + NAMES[c] + ' | ' + f.length + ' | ' + f.filter(x => x.fixable).length + ' |'); });
-  out.push('', '## Every typed value, by the owner\'s principles (data/settings/principles.json)', '',
-    '- ' + r.values + ' significant typed values', '- governed (a principle makes them): ' + cls.tally.governed, '- governed but off their principle (fix to it): ' + cls.tally.breaks,
-    '- owner facts: ' + cls.tally.fact, '- **unexplained: ' + cls.tally.unexplained + '** (the ratchet in ' + CFG + ': ' + ratchet + '; it may only fall)', '',
-    'By principle: ' + Object.entries(cls.byPrin).map(([k, n]) => k + ' ' + n).join(', '), '',
-    'Most common unexplained keys (a principle or fact for these explains the most): ' +
+  out.push('', '## Every typed value', '',
+    '- ' + r.values + ' significant typed values', '- given by a person (`given_by: "person"` fields, the scale inputs): ' + cls.tally.given,
+    '- style.css lengths on the scale: ' + cls.tally.onScale, '- style.css lengths off the scale: ' + cls.tally.offScale,
+    '- unexplained: ' + cls.tally.unexplained, '',
+    'Most common unexplained keys: ' +
     [...cls.unexplainedKeys].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, n]) => '`' + (k || '(array item)') + '` ' + n).join(', '));
-  if (cls.breaks.length) { out.push('', '### Off their principle (first 60)', ''); cls.breaks.slice(0, 60).forEach(b => out.push('- ' + b.p + ': `' + b.value + '` at ' + b.at)); }
+  if (cls.off.length) { out.push('', '### Off the scale (first 60)', ''); cls.off.slice(0, 60).forEach(b => out.push('- `' + b.value + '` at ' + b.at)); }
   [1, 2, 3, 4].forEach(c => {
     const f = found.filter(x => x.cat === c).sort((a, b) => b.rank - a.rank || (a.at < b.at ? -1 : 1));
     out.push('', '## ' + c + '. ' + NAMES[c] + ' (' + f.length + '; ranked by reach, children/parents seeing it counts double; first 150)', '');
-    f.slice(0, 150).forEach(x => out.push('- ' + (x.fixable ? '[fix] ' : '') + '`' + String(x.value).slice(0, 60) + '` at ' + x.at + ' -> ' + x.base + ' (reach ' + x.reach + (x.seen ? ', seen' : '') + ')'));
+    f.slice(0, 150).forEach(x => out.push('- ' + (x.fixable ? '[one edit] ' : '') + '`' + String(x.value).slice(0, 60) + '` at ' + x.at + ' -> ' + x.base + ' (reach ' + x.reach + (x.seen ? ', seen' : '') + ')'));
   });
   return out.join('\n') + '\n';
 }
-function run(opts) {
-  const o = opts || {}, argv = o.argv || [];
-  const fa = argv.indexOf('--fix'), cats = new Set(fa < 0 ? [] : String(argv[fa + 1] || '1').split(',').map(Number));
-  let r = scan(), fixed = null;
-  if (cats.size) { fixed = fix(cats, r.found); r = scan(); }
-  const C = cfg(), n = r.cls.tally.unexplained;
-  if (C.unexplained != null && n > C.unexplained) throw new Error('derive: unexplained typed values rose ' + C.unexplained + ' -> ' + n + ' (explain the new ones in ' + PRIN + ', or derive them; see ' + PAGE + ')');
-  if (C.unexplained == null || n < C.unexplained) { C.unexplained = n; fs.writeFileSync(path.join(ROOT, CFG), JSON.stringify(Object.assign({ _about: C._about }, C), null, 2) + '\n'); }
-  writeIfChanged(path.join(ROOT, PAGE), page(r, C.unexplained));
-  const counts = [1, 2, 3, 4].map(c => c + ':' + r.found.filter(x => x.cat === c).length + '(' + r.found.filter(x => x.cat === c && x.fixable).length + ' fixable)').join(' ');
-  console.log('derive: ' + counts + '; unexplained ' + n + (fixed ? '; fixed css ' + fixed.css + ', json ' + fixed.json : '') + ' -> ' + PAGE);
-  return { r, fixed };
+function run() {
+  let r;
+  try { r = scan(); } catch (e) { console.log('derive: scan skipped (' + e.message + ')'); return null; }
+  writeIfChanged(path.join(ROOT, PAGE), page(r));
+  const counts = [1, 2, 3, 4].map(c => c + ':' + r.found.filter(x => x.cat === c).length).join(' ');
+  console.log('derive: ' + counts + '; unexplained ' + r.cls.tally.unexplained + ' -> ' + PAGE);
+  return r;
 }
-module.exports = { run: () => run({ argv: [] }), scan, TESTS, handGroups, handOrders };
-if (require.main === module) run({ argv: process.argv.slice(2) });
+module.exports = { run, scan, onScale, handGroups, handOrders };
+if (require.main === module) run();
