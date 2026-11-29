@@ -8,11 +8,11 @@ The one renderer (`js/cards-render.js` renderCard, `js/cards-make.js` findCard, 
 
 ## Counts
 
-- 163 functions in 54 files hand-build something.
+- 161 functions in 54 files hand-build something.
 - Axiom 1, hand-written HTML (not the one card): 10 functions
 - Axiom 2, card spec laid out by hand (renderCard({...})): 20 functions
 - Axiom 3, order chosen in the renderer (.sort): 79 functions
-- Axiom 4, action tiles placed by hand ({ icon:, act: }): 57 functions
+- Axiom 4, action tiles placed by hand ({ icon:, act: }): 55 functions
 - Axiom 5, menu/nav outside Find: 0 functions
 
 ## Highest reach (convert first)
@@ -44,10 +44,9 @@ The one renderer (`js/cards-render.js` renderCard, `js/cards-make.js` findCard, 
 | `js/map.js:row` | 404 | 1 (3) |
 | `js/map.js:dkEinkPaint_` | 414 | 1 (1) |
 | `js/map.js:dkPaint_` | 431 | 4 (2) |
-| `js/map.js:dkLine_` | 523 | 4 (3) |
-| `js/map.js:dkLessonLine_` | 574 | 4 (1) |
-| `js/map.js:dkMakeLessonForm_` | 607 | 4 (1) |
-| `js/map.js:dkCard_` | 625 | 2 (1) |
+| `js/map.js:dkLessonLine_` | 576 | 4 (1) |
+| `js/map.js:dkMakeLessonForm_` | 609 | 4 (1) |
+| `js/map.js:dkCard_` | 627 | 2 (1) |
 | `js/me-roles.js:pendingAddr_` | 19 | 4 (1) |
 | `js/me-roles.js:kidListSec_` | 68 | 4 (1) |
 | `js/me-roles.js:voiceCard_` | 182 | 4 (1) |
@@ -80,12 +79,6 @@ The one renderer (`js/cards-render.js` renderCard, `js/cards-make.js` findCard, 
 | `js/arcade.js:progressStats_` | 564 | 3 (6) |
 | `js/arcade.js:progressSessions_` | 705 | 3 (1) |
 | `js/arcade.js:row` | 713 | 4 (1) |
-| `js/me-card.js:cardEditOpts_` | 89 | 4 (1) |
-| `js/me-card.js:cardSaveOpts_` | 246 | 4 (1) |
-| `js/me-card.js:cardCancelOpts_` | 249 | 4 (1) |
-| `js/me-card.js:ceWhere_` | 303 | 3 (1) |
-| `js/me-card.js:at` | 411 | 3 (1) |
-| `js/me-card.js:peopleOpts_` | 706 | 4 (4) |
 | `js/find-doors.js:settingTypes_` | 103 | 3 (1) |
 | `js/find-doors.js:add` | 176 | 3 (2) |
 | `js/find-doors.js:settingDoorCard_` | 198 | 4 (1) |
@@ -94,17 +87,22 @@ The one renderer (`js/cards-render.js` renderCard, `js/cards-make.js` findCard, 
 | `js/find-facets.js:kindRank_` | 89 | 3 (1) |
 | `js/find-facets.js:at` | 101 | 3 (1) |
 | `js/find-facets.js:named` | 219 | 3 (1) |
-| `js/find-facets.js:partPage_` | 502 | 2 (1) |
-| `js/find-facets.js:contentPart_` | 593 | 2 (1) |
+| `js/find-facets.js:partPage_` | 489 | 2 (1) |
+| `js/find-facets.js:contentPart_` | 580 | 2 (1) |
 | `js/find-levels.js:satsStagesOf_` | 78 | 3 (1) |
 | `js/find-levels.js:ksFallback_` | 112 | 3 (1) |
 | `js/find-levels.js:stuffSorted_` | 355 | 3 (1) |
 | `js/find-levels.js:stuffFiltered` | 395 | 3 (1) |
 | `js/find-levels.js:jobPage_` | 644 | 4 (1) |
+| `js/me-card.js:cardEditOpts_` | 89 | 4 (1) |
+| `js/me-card.js:cardSaveOpts_` | 246 | 4 (1) |
+| `js/me-card.js:cardCancelOpts_` | 249 | 4 (1) |
+| `js/me-card.js:ceWhere_` | 303 | 3 (1) |
+| `js/me-card.js:at` | 411 | 3 (1) |
 | `js/find-cells.js:score` | 191 | 3 (1) |
 | `js/find-cells.js:put_` | 225 | 1 (1), 3 (1) |
 | `js/find-cells.js:named` | 239 | 1 (1) |
-| `js/find-cells.js:padUndoOpts_` | 662 | 4 (2) |
+| `js/find-cells.js:padUndoOpts_` | 669 | 4 (2) |
 | `js/find-figures.js:walk` | 122 | 3 (1) |
 | `js/find-figures.js:inside` | 210 | 3 (1) |
 | `js/find-figures.js:tagsKept_` | 240 | 3 (1) |
