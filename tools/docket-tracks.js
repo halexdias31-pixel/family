@@ -2,7 +2,8 @@
 /* @family. — tools/docket-tracks.js READING TRACKS (rule 1.75; owner 28 Nov). What the owner would notice, made-up items only:
    (1) THE TRACKS, data/tracks.json as made by tools/tracks-gen.js from kinds.json: Bible in a year is 365 readings covering every chapter once, in
        order, of near-equal length; Wisdom is the owner's list, one chapter each, and loops; Fathers is Church and Desert Fathers only (none of the
-       councils, the histories, Schaff, Calvin, Aquinas or the service book), one chapter each, in order. The file is what the generator makes now.
+       councils, the histories, Schaff, Calvin, Aquinas or the service book), one chapter each, in order, then every chapter of Budge's Paradise
+       (data/fathers/paradise.json, tools/paradise-gen.py) in order, one each, named and linked. The file is what the generator makes now.
    (2) THE BOOKMARK, js/map.js as served (dkTick_, dkReading_): ticking moves it one passage on; not ticking keeps the same passage next time; an
        untick in the cycle moves it back, a re-tick does not move it twice; each cycle shows its own track (06:00 Bible, 12:00 Wisdom, 18:00 Fathers);
        the step shows the reference and every verse or the whole chapter, in full; the stepped item draws it (dkSteps_).
@@ -22,6 +23,7 @@ const keyOf = ctx => t => ctx.todoBase_((String(t == null ? '' : t).toLowerCase(
 const NOT_FATHERS = /Calvin|Aquinas|Schaff|Hapgood|Eusebius|Socrates|Sozomen|Theodoret|Nicaea|Constantinople|Ephesus|Chalcedon|Trullo|Local synods|Apostolic Canons/;
 const WISDOM = [['Psalms', 1, 150], ['Proverbs', 1, 31], ['Ecclesiastes', 1, 12], ['Matthew', 5, 7], ['John', 14, 17], ['Romans', 8, 8], ['Romans', 12, 12], ['1 Corinthians', 13, 13],
   ['Ephesians', 6, 6], ['Philippians', 4, 4], ['Colossians', 3, 3], ['Hebrews', 11, 12], ['James', 1, 5], ['1 John', 1, 5]];
+const PARADISE = 'fathers/paradise.json';
 const FATHERS = ['OR-0016', 'OR-0017', 'OR-0018', 'OR-0019', 'OR-0020', 'OR-0021', 'OR-0022', 'OR-0023'];
 
 /* ---------- (1) THE TRACKS ---------- */
@@ -38,11 +40,16 @@ const TRACK_RULES = [
   ['Wisdom: the owner\'s list, one chapter each, in order, and it loops', T => { const t = byId(T, 'wisdom'), B = bix(), want = [];
     WISDOM.forEach(([b, a, z]) => { const f = B.find(x => x.book === b); for (let c = a; c <= z; c++) want.push('bible/' + f.file + ':' + (c - 1)); });
     return t.loop === true && t.passages.every(p => p.parts.length === 1) && t.passages.map(p => p.parts[0].join(':')).join() === want.join(); }],
-  ['Fathers: only Church and Desert Fathers, every chapter of each, one each, in order', T => { const t = byId(T, 'fathers'), W = J('orthodox/index.json').works, want = [];
+  ['Fathers: only Church and Desert Fathers, every chapter of each, one each, in order', T => { let t = byId(T, 'fathers'), W = J('orthodox/index.json').works, want = [];
     FATHERS.forEach(id => { const w = W.find(x => x.id === id); J('orthodox/' + w.file).chapters.forEach((c, n) => want.push('orthodox/' + w.file + ':' + n)); });
-    const auth = t.passages.map(p => W.find(w => 'orthodox/' + w.file === p.parts[0][0]));
+    const auth = t.passages.filter(p => p.parts[0][0] !== PARADISE).map(p => W.find(w => 'orthodox/' + w.file === p.parts[0][0]));
+    t = { passages: t.passages.filter(p => p.parts[0][0] !== PARADISE) };
     return t.passages.length > 0 && t.passages.every(p => p.parts.length === 1) && auth.every(w => w && !NOT_FATHERS.test(w.author + ' ' + w.title) && w.era !== 'Ecumenical Councils')
       && t.passages.map(p => p.parts[0].join(':')).join() === want.join(); }],
+  ['Fathers: then every chapter of Budge\'s Paradise of the Holy Fathers (1907), in its order, one each, after the Church Fathers, each named and linked', T => {
+    const t = byId(T, 'fathers'), d = J(PARADISE), at = t.passages.findIndex(p => p.parts[0][0] === PARADISE), tail = t.passages.slice(at);
+    return at > 0 && d.chapters.length >= 180 && tail.length === d.chapters.length && tail.every((p, n) => p.parts.length === 1 && p.parts[0][0] === PARADISE && p.parts[0][1] === n
+      && p.ref.indexOf(d.chapters[n].say) >= 0 && /^https:\/\/en\.wikisource\.org\/wiki\/The_Paradise\//.test(d.chapters[n].url)); }],
 ];
 const TRACK_BREAKS = [
   ['a chapter dropped', T => { byId(T, 'bible-year').passages[10].parts.pop(); }],
@@ -52,6 +59,10 @@ const TRACK_BREAKS = [
   ['Wisdom no loop', T => { byId(T, 'wisdom').loop = false; }],
   ['Wisdom a chapter missing', T => { byId(T, 'wisdom').passages.pop(); }],
   ['Calvin among the Fathers', T => { byId(T, 'fathers').passages.push({ ref: 'x', parts: [['orthodox/OR-0024.json', 0]] }); }],
+  ['a Paradise chapter dropped', T => { const p = byId(T, 'fathers').passages; p.splice(p.length - 5, 1); }],
+  ['two Paradise chapters swapped', T => { const p = byId(T, 'fathers').passages, a = p[p.length - 3]; p[p.length - 3] = p[p.length - 2]; p[p.length - 2] = a; }],
+  ['two Paradise chapters in one reading', T => { const p = byId(T, 'fathers').passages; p[p.length - 2].parts.push(p.pop().parts[0]); }],
+  ['the Paradise before the Church Fathers', T => { const p = byId(T, 'fathers').passages, k = p.findIndex(x => x.parts[0][0] === 'fathers/paradise.json'); p.unshift(...p.splice(k)); }],
   ['a council among the Fathers', T => { byId(T, 'fathers').passages.unshift({ ref: 'x', parts: [['orthodox/OR-0001.json', 0]] }); }],
 ];
 
