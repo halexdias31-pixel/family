@@ -4,27 +4,25 @@
 
 | category | found | auto-fixable |
 |---|---|---|
-| 1 Duplicated facts | 1378 | 584 |
+| 1 Duplicated facts | 1369 | 584 |
 | 2 Hand-ordered lists | 3 | 0 |
 | 3 Hand groupings | 0 | 0 |
 | 4 Typed arithmetic | 47 | 0 |
 
 ## Every typed value, by the owner's principles (data/settings/principles.json)
 
-- 4985 significant typed values
+- 4983 significant typed values
 - governed (a principle makes them): 519
-- governed but off their principle (fix to it): 83
+- governed but off their principle (fix to it): 81
 - owner facts: 1101
 - **unexplained: 3282** (the ratchet in data/settings/derive.json: 3282; it may only fall)
 
-By principle: versions 468, order 3, audience 7, lengths 99, durations 25
+By principle: versions 468, order 3, audience 7, lengths 97, durations 25
 
 Most common unexplained keys (a principle or fact for these explains the most): `action` 356, `shows` 174, `sort_order` 117, `of` 110, `handler` 106, `notes` 95, `also` 78, `document_type` 63, `reason` 60, `qualification` 43, `source` 39, `description` 38, `evidence` 28, `slot` 26, `has` 23, `subject` 22, `q` 22, `loader` 22, `f` 21, `prices` 20, `all` 19, `weights` 18, `cuts` 18, `short` 18, `surface` 17
 
 ### Off their principle (first 60)
 
-- lengths: `13.5px` at style.css:373
-- lengths: `15.5px` at style.css:373
 - lengths: `-.01em` at style.css:392
 - lengths: `-.01em` at style.css:545
 - lengths: `.2em` at style.css:667
@@ -83,8 +81,10 @@ Most common unexplained keys (a principle or fact for these explains the most): 
 - lengths: `.7em` at style.css:4208
 - lengths: `.7em` at style.css:4208
 - lengths: `0.3em` at style.css:4409
+- lengths: `0.4em` at style.css:4409
+- lengths: `0.4em` at style.css:4409
 
-## 1. Duplicated facts (1378; ranked by reach, children/parents seeing it counts double; first 150)
+## 1. Duplicated facts (1369; ranked by reach, children/parents seeing it counts double; first 150)
 
 - `3` at data/settings/kinds.json#kinds.level.card.liveTags.tutors -> data/settings/foods.json#slots.1.need (reach 76, seen)
 - `3` at data/settings/kinds.json#kinds.practical.sheet.lib.order -> data/settings/foods.json#slots.1.need (reach 76, seen)
