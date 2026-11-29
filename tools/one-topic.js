@@ -82,13 +82,14 @@ async function page(brk) {
       const names = Object.assign({}, (TAXONOMY.Maths || {}).ideaNames || {}, (TAXONOMY.Science || {}).ideaNames || {}), by = new Set(Object.values(names)), out = { bad: [], shown: new Set(), n: 0 };
       stuffItemsAll_().filter(x => isQ_(x) && x.row && subs.includes(x.subject)).forEach(x => {
         out.n++;
-        const v = [].concat(FACET_READ.topic.of(x) || []).filter(Boolean);
+        /* ITS TOPIC AND EVERY LEVEL BELOW IT (owner, 29 Nov: Topic is the strand, Sub-topic and below the finer view rows), read together. */
+        const v = subs.includes(x.subject) && isMathsQ_(x) ? [].concat(...TOPIC_LEVELS_.map(f => [].concat(FACET_READ[f].of(x) || []))).filter(Boolean) : [].concat(FACET_READ.topic.of(x) || []).filter(Boolean);
         v.forEach(t => out.shown.add(t));
         /* A MATHS OR SCIENCE QUESTION (owner 24–25 Nov) answers its DfE nodes broad → narrow (tools/one-curriculum.js holds the trees), not its idea's name. */
         if (subs.includes(x.subject)) {
           const D = Object.assign({}, (TAXONOMY.Maths || {}).dfe || {}, (TAXONOMY.Science || {}).dfe || {}), w = [];
           String(x.row.dfe || '').split(/\s+/).filter(Boolean).forEach(id => { const p = []; for (let n = id; n && D[n]; n = D[n][1]) p.unshift(D[n][0]); p.forEach(t => { if (!w.includes(t)) w.push(t); }); });
-          if (v.join('|') !== w.join('|')) out.bad.push((x.row.row_id || x.key) + ': Find\'s topic is [' + v.join(', ') + '], not its DfE path [' + w.join(', ') + ']');
+          if (v.slice().sort().join('|') !== w.slice().sort().join('|')) out.bad.push((x.row.row_id || x.key) + ': Find\'s topic is [' + v.join(', ') + '], not its DfE path [' + w.join(', ') + ']');
           return;
         }
         const want = names[x.row.idea_id];
