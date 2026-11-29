@@ -260,3 +260,19 @@ Everything with a time follows the common calendar file standard (.ics). Shown a
 - **The question card (owner confirmed 28 Nov)**: every question = the question, one ink layer over the whole card, one answer line the marker reads; a single flag where the drawing is the answer.
 - **FIND'S PATHWAY GENERATED (owner DECIDED 28 Nov), after the concept web**: which tags appear, their order, their nesting and any pins come from the data by four rules, never by hand — (1) A sits inside B when every item tagged A is also tagged B; (2) general before specific, and between independent groups the one that splits what's left most evenly comes first (fewest taps); (3) a tag shows only if picking it changes what you see; (4) no hand pins — what must come first follows from (2). A check fails on any hand arrangement (extends one-order). The TAGS THEMSELVES are generated too (owner 28 Nov): which tag groups exist and every tag's name come from the sources — concepts and their groupings from the concept web, levels from ISCED (+ stage), views from the government/board documents' own headings, resource kinds from kinds.json — not from today's hand-made tags; a tag nobody's data produces doesn't exist.
 - **Bank holidays** (owner DECIDED 28 Nov): formula only (tdBankHolidays_), no list; one-off government changes are not followed. BUILT.
+
+## 29 Nov — first-principles queue (owner-approved, no checks: rule 1.75)
+1. Policies generated from the rulebook (rules.json), never hand copies.
+2. Who-sees-what derived from relationships (parent, child, tutor), not a hand table.
+3. All colours from one rule (one base, fixed steps).
+4. Kinds decided by their fields.
+5. Food portions from daily targets; exercise progression from the last set.
+6. Every label from its field's own name; settings screens generated from fields.
+7. Tutor availability from the gaps in their Docket (no separate grid); lesson length options from those blocks.
+8. School year from date of birth + the country's cut-off; exam season dates by the yearly rule; level names from age (ISCED views).
+9. Generated questions' marks from their steps; reading level of every question from its words.
+10. "Make it a lesson": learner and payer from family links; money rounding from the currency; dates/times/money in the person's country's format.
+11. Grade boundaries from the boards' published data.
+12. Every setting's default from the person's role.
+Done 29 Nov: holiday/event rows removed from the sheet (backup tab first); socials put on the owner's Docket for later.
+Open: Bible plan by reading time instead of chapters (owner to decide); travel fee £5 vs travel minutes × rate (owner to decide).
