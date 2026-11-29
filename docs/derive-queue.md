@@ -4,20 +4,20 @@
 
 | category | found | same-meaning (one edit) |
 |---|---|---|
-| 1 Duplicated facts | 1396 | 585 |
-| 2 Hand-ordered lists | 4 | 0 |
+| 1 Duplicated facts | 1398 | 598 |
+| 2 Hand-ordered lists | 11 | 0 |
 | 3 Hand groupings | 0 | 0 |
 | 4 Typed arithmetic | 47 | 0 |
 
 ## Every typed value
 
-- 4919 significant typed values
-- given by a person (`given_by: "person"` fields, the scale inputs): 303
+- 4922 significant typed values
+- given by a person (`given_by: "person"` fields, the scale inputs): 305
 - style.css lengths on the scale: 13
 - style.css lengths off the scale: 74
-- unexplained: 4529
+- unexplained: 4530
 
-Most common unexplained keys: `action` 356, `to` 292, `why` 236, `say` 176, `shows` 174, `label` 164, `note` 130, `sort_order` 117, `of` 110, `handler` 106, `notes` 95, `also` 78, `document_type` 63, `reason` 60, `max` 57, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `evidence` 28, `slot` 26, `q` 23, `has` 23
+Most common unexplained keys: `action` 356, `to` 292, `why` 236, `say` 177, `shows` 174, `label` 164, `note` 130, `sort_order` 117, `of` 110, `handler` 106, `notes` 95, `also` 78, `document_type` 63, `reason` 60, `max` 57, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `evidence` 28, `slot` 26, `q` 23, `has` 23
 
 ### Off the scale (first 60)
 
@@ -82,7 +82,7 @@ Most common unexplained keys: `action` 356, `to` 292, `why` 236, `say` 176, `sho
 - `.5em` at style.css:4441
 - `.35em` at style.css:4441
 
-## 1. Duplicated facts (1396; ranked by reach, children/parents seeing it counts double; first 150)
+## 1. Duplicated facts (1398; ranked by reach, children/parents seeing it counts double; first 150)
 
 - `3` at data/settings/kinds.json#kinds.level.card.liveTags.tutors -> data/settings/foods.json#slots.1.need (reach 79, seen)
 - `3` at data/settings/kinds.json#kinds.practical.sheet.lib.order -> data/settings/foods.json#slots.1.need (reach 79, seen)
@@ -235,12 +235,19 @@ Most common unexplained keys: `action` 356, `to` 292, `why` 236, `say` 176, `sho
 - `3` at data/settings/shop.json#39.stock -> data/settings/foods.json#slots.1.need (reach 79)
 - `3` at data/settings/shop.json#41.level_required -> data/settings/foods.json#slots.1.need (reach 79)
 
-## 2. Hand-ordered lists (4; ranked by reach, children/parents seeing it counts double; first 150)
+## 2. Hand-ordered lists (11; ranked by reach, children/parents seeing it counts double; first 150)
 
+- `36 items` at data/settings/kinds.json#site.facets -> {"$sort": "sort_order"} (reach 36, seen)
+- `18 items` at data/settings/kinds.json#kinds.mech.facets -> {"$sort": "sort_order"} (reach 18, seen)
 - `22 items` at data/settings/screens-moved.json# -> {"$sort": "screen"} (reach 22)
+- `10 items` at data/settings/kinds.json#kinds.writing.facets -> {"$sort": "sort_order"} (reach 10, seen)
+- `9 items` at data/settings/kinds.json#kinds.question.facets -> {"$sort": "sort_order"} (reach 9, seen)
+- `7 items` at data/settings/kinds.json#kinds.manuscript.facets -> {"$sort": "sort_order"} (reach 7, seen)
 - `13 items` at data/settings/venues.json# -> {"$sort": "venue_id"} (reach 13)
 - `5 items` at data/settings/settings.json#schoolYear.isced -> {"$sort": "upTo"} (reach 5, seen)
+- `4 items` at data/settings/kinds.json#kinds.chem.facets -> {"$sort": "field"} (reach 4, seen)
 - `4 items` at data/settings/kinds.json#kinds.exercise.forms.exercise-new.fields.1.options -> {"$sort": "-v"} (reach 4, seen)
+- `4 items` at data/settings/kinds.json#kinds.fight.facets -> {"$sort": "sort_order"} (reach 4, seen)
 
 ## 3. Hand groupings (0; ranked by reach, children/parents seeing it counts double; first 150)
 

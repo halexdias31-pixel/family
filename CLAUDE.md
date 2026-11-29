@@ -18,3 +18,7 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 ## Reference, not rules
 - `docs/map-detail.md` (screens, data, deploying, CI; grep it) and `docs/history/` (`grep -ril <keyword> docs/history`).
 - `docs/owner-queue.md` is the to-do list.
+
+## How Claude works (owner, 29 Nov)
+- One job at a time on the main branch copy; no parallel side branches (merges cost more than they save).
+- A change that follows from the principles ships without asking first; tell the owner after. Ask only for a new fact or taste.

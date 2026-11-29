@@ -520,7 +520,7 @@ function dkLine_(i, when) {
     opts.length && !it.rotate && !editing ? { type: 'tiles', tiles: opts.map(o => ({ label: o, act: 'dk-pick', cls: o === dkOption_(it) ? 'is-submit' : '', data: { at: i, pick: o } })) } : null,
     editing ? { type: 'group', look: 'dk-form', inner: formOf_('docket-item', { title: it.title || '', before: (Array.isArray(it.before) ? it.before : []).join(', ') }) } : null,
     ...(DK.mk === i && dkEv_(it) ? dkMakeLessonForm_(i) : []),
-    /* A LINE'S TILES ARE THE docket-line KIND'S ACTIONS (actions.json `card`, UI derive 29 Nov); DK_LINE_WHEN says which show. */
+    /* A LINE'S TILES ARE THE docket-line KIND'S ACTIONS (kinds.json `actions`, UI derive 29 Nov); DK_LINE_WHEN says which show. */
     { type: 'tiles', tiles: actionOpts_({ kind: 'docket-line', row: { at: i, it, editing } }) }].filter(Boolean), 'dk-line');
 }
 const dkLineEd_ = x => !!(x && x.row && x.row.editing);
@@ -628,7 +628,7 @@ function dkCard_() {
   const now = dkNow_();
   if (DK.lessons == null && typeof USER !== 'undefined' && USER) dkLessonsFetch_();
   /* NOT THE OWNER: their Docket is the lessons shared with them, nothing else. */
-  /* UI DERIVE (owner, 29 Nov): the sections in kinds.json `docket.list.order`, the Add tiles the docket kind's actions (actions.json `card`, owner only). */
+  /* UI DERIVE (owner, 29 Nov): the sections in kinds.json `docket.list.order`, the Add tiles the docket kind's actions (kinds.json `actions`, owner only). */
   const owner = may_('owner'), g = owner ? dkSort_(dkLoad_(), now, dkLeavesNow_()) : null;
   const sections = (((ITEM_KINDS.kinds.docket || {}).list || {}).order || {}).sections || [];
   return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: [].concat(...sections.filter(s => owner || s === 'lessons').map(s => DK_SECTIONS[s](g, now))) }));

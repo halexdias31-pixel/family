@@ -13,7 +13,7 @@ const ORDER = [
   'spec-formulas', // the government documents' own equations (data/settings/curriculum/<country>/sources, Appendix 1 and 2 of the GCSE science documents) -> data/settings/qgen-derived.json: one template per quantity of each equation, units solved from the equations, one sentence frame, one list of near-miss rules; a hand template asking the same thing retired; first, so gen-questions serves them
   'gen-questions', // data/settings/qgen.json + every data/settings/curriculum/<country>/<subject>.json -> data/questions.json: each mapped template's fixed ten as @family questions, one set per country sub-topic (owner 25 Nov), words in data-private; first, so every later step sees them
   'spec-links',   // questions' spec_ref -> data/spec/aqa-846x.json q: links, data/specs.json; fails on a tag that opens no card
-  'kinds',        // data/settings/kinds.json, facets.json -> js/kinds.js
+  'kinds',        // data/settings/kinds.json (its facets and card actions) -> js/kinds.js
   'tiers',        // tiers.json -> shell piece, js/find-finder.js, index.html's LATER/LAZY/OFF
   'aliases_gs',   // question-aliases.json -> js/qaliases.js (cards-gen copies it on)
   'words',        // words.json -> js/core.js (cards-gen copies it on)
@@ -28,7 +28,7 @@ const ORDER = [
   'word-freq',    // data/pdtexts -> data/word-freq.json
   'taxonomy',     // the one-taxonomy check (rule 1.75, owner 21 Nov): data/settings/taxonomy.json -> js/find-finder.js TAXONOMY; a History paper or topic part outside it, or a subject case in the engine, fails the build
   'one-idea',     // the one-idea check (rule 1.75, owner 22 Nov: queue step 10; science, item 8, 24 Nov): every maths and GCSE science content card has a topics.json part_of and an idea_id, each group of data/settings/taxonomy.json Maths.ideas one id; fails the build
-  'facet-readers', // the facet-readers check (rule 1.75, batch 4 lane B): a one-column facet reads by its facets.json `read`; a hand one-line reader in FACET_READ fails the build
+  'facet-readers', // the facet-readers check (rule 1.75, batch 4 lane B): a one-column facet reads by its kinds.json facet's `read`; a hand one-line reader in FACET_READ fails the build
   'facet-hues',   // walks the app over every js/ write above -> TAG_OF, data/facet-graph.json
   'finder-tags',  // walks it again, TAG_OF included -> js/finder-tags.js
   'cards-gen',    // again (26 Nov): facet-hues/finder-tags just rewrote TAG_OF, which backend/cards-gen.gs copies; one-twin failed on the stale copy

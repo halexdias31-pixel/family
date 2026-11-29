@@ -11,17 +11,9 @@ function digestLibrary_(site) {
 
 /* ---------- THE CARD'S TAGS, AS THE SITE DRAWS THEM (20 Oct, docs/history/380): `tagRow_` (js/find.js) for a question, ported § */
 /* THE TAG FACETS AND THEIR HUES ARE THE SITE'S (owner rule 1.1, 16 Nov): `DIGEST_TAG_FIELDS`, `TAG_OF` and `DIGEST_TAG_INK` are generated */
-/* into cards-gen.gs by tools/cards-gen.js from data/settings/facets.json, js/find-finder.js's FACETS, js/find-bundles.js and style.css. */
-/* The ORDER is the facets file's as fetched (`digestFacetOrder_`, 546); the generated list is the fallback when it cannot be. */
+/* into cards-gen.gs by tools/cards-gen.js from data/settings/kinds.json's facets, js/find-finder.js's FACETS, js/find-bundles.js and style.css. */
+/* The ORDER is the generated DIGEST_TAG_FIELDS (kinds.json's facets, sort_order); facets.json, once fetched for it, is folded into kinds.json (ONE SCHEMA, 29 Nov). */
 /* ONE `verified` TAG (owner 10 Nov): the email reads the ledger's `function_verified` (397), which qtypes.js worked out in the browser, beside `verified`. */
-const DIGEST_FACETS_PATH = 'data/settings/facets.json';
-/* THE FACETS FILE THE PHONE ORDERS ITS TAGS BY (546): the site's copy first, then raw.githubusercontent.com; null when neither answers. */
-function digestFacetOrder_(site) {
-  return fetchSiteThenRaw_(DIGEST_FACETS_PATH, text => {
-    const rows = JSON.parse(text);
-    return Array.isArray(rows) && rows.some(r => r && r.field) ? rows : null;
-  }, site).got;
-}
 /* THE EMAIL'S TAG FACETS IN THE FILE'S ORDER — one order, the card's: a facet the file switches off is not said; one it does not list keeps its place. */
 function digestTagFacets_(rows) {
   if (!Array.isArray(rows)) return DIGEST_TAG_FIELDS.slice();
@@ -293,7 +285,7 @@ function digestLibraryFind_(text, ids) {
   /* AND EACH ROW'S TAGS, AS ITS CARD WEARS THEM (`digestCardTags_`); a failure costs the tags, never the email. */
   const worn = {};
   try {
-    const T = digestTagIndex_(text, papers, digestFacetOrder_());
+    const T = digestTagIndex_(text, papers, null);
     Object.keys(rows).forEach(id => { worn[id] = digestCardTags_(rows[id], T); });
   } catch (err) { /* the cards fall back to what their labels say */ }
   return { rows: rows, pre: pre, tags: worn };

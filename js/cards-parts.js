@@ -132,7 +132,7 @@ function kcFour_(x, rest, main) {
   const left = all.reduce((h, t) => h.replace(t, ''), [main, lead, star].reduce((h, t) => (t ? h.replace(t, '') : h), String(rest || '')));
   return cardBlock_({ type: 'group', tag: 'span', look: 'kc-four', inner: lead + star + all.join('') + left });
 }
-/* THE KIND'S ACTIONS (UI derive, owner 29 Nov, axiom 4): actions.json rows whose `card.kinds` names this kind and whose `card.audience` (kinds.json's
+/* THE KIND'S ACTIONS (UI derive, owner 29 Nov, axiom 4): kinds.json `actions` of this kind (a tile on another card names `kinds`) and whose `card.audience` (kinds.json's
    words: anyone, signedIn, self, parent, tutor, owner, plus admin) holds the viewer's relationship to the item. The handler still checks. */
 const actionSees_ = (w, x) => { const r = (x && x.row) || {}, me = typeof USER !== 'undefined' && USER, pid = String(r.personId || r.person_id || '');
   if (w === 'anyone') return true;

@@ -30,8 +30,8 @@ function resolve(o, rel, seen) {
   root = o;
   return walk(o);
 }
-/* THE FILES WHOSE `label` IS A PHRASEBOOK KEY (UNIFY AFTER 1, 23 Nov): labels.json, kinds.json, facets.json name each label by its words.json key. */
-const LABEL_FILES = ['data/settings/labels.json', 'data/settings/kinds.json', 'data/settings/facets.json'];
+/* THE FILES WHOSE `label` IS A PHRASEBOOK KEY (UNIFY AFTER 1, 23 Nov): labels.json and kinds.json (its facets too) name each label by its words.json key. */
+const LABEL_FILES = ['data/settings/labels.json', 'data/settings/kinds.json'];
 /* phrasebook(): every key's text, an old key (`aliases`) reading its one key's. */
 function phrasebook() {
   const wj = raw('data/settings/words.json') || {}, w = Object.assign({}, wj.words || {});
@@ -75,7 +75,17 @@ function audienced(o) {
   return o;
 }
 const kinds = () => json('data/settings/kinds.json').kinds;
-const facets = () => json('data/settings/facets.json');
+/* EVERY FIND FACET (ONE SCHEMA, 29 Nov): kinds.json `site.facets` and each kind's `facets`, in Find's order (sort_order; a tie by where it is written); facets(true) with labels as written, phrasebook keys. */
+const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/kinds.json');
+  const all = [].concat((o.site || {}).facets || [], ...Object.values(o.kinds).map(k => k.facets || []));
+  return all.map((f, i) => [f, i]).sort((a, b) => a[0].sort_order - b[0].sort_order || a[1] - b[1]).map(x => x[0]); };
+/* ONE KIND'S OWN PARTS LEFT OUT (facets, actions): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets(), actionCards()). */
+const OWN_PARTS = ['facets', 'actions'];
+/* THE CARDS' ACTIONS (ONE SCHEMA, 29 Nov): each kind's `actions` tiles (as written: their labels are words, not keys), as js/kinds.js ACTION_CARDS
+   {act, name, kinds, ...}; a tile on another kind's card (docket-line) says its `kinds`. Its posting row, if any, is actions.json's of the same name. */
+const actionCards = () => Object.entries(raw('data/settings/kinds.json').kinds).flatMap(([k, K]) => (K.actions || [])
+  .map(a => { const c = Object.assign({}, a); delete c.name; return Object.assign({ act: a.name, name: a.name }, { kinds: [k] }, c); }));
+const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)))]));
 const labels = () => json('data/settings/labels.json');
 const settings = () => json('data/settings/settings.json');
 const permissions = () => json('data/settings/permissions.json');
@@ -88,4 +98,4 @@ function textOf() {
 const questions = () => json('data/questions.json') || [];
 const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'questions.json'));
 const privateQuestions = () => json('data-private/questions.json');
-module.exports = { raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, facets, labels, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions };
+module.exports = { raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, kindsBare, facets, actionCards, labels, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions };

@@ -701,7 +701,7 @@ const peopleMay_ = () => typeof may_ === 'function' && may_('admin') && !!USER;
 const peopleSelf_ = p => !!(USER && p && p.personId && String(p.personId) === String(USER.personId || ''));
 
 /* DELETE, SHOW PIN AND THE DIGEST UNDER SOMEBODY ELSE'S CARD, for an admin; null for anybody else and on your own: the person kind's actions
-   in actions.json (`card`, UI derive 29 Nov). The tests they name: */
+   in kinds.json `actions` (UI derive 29 Nov). The tests they name: */
 const peopleRow_ = x => (x && x.row) || {};
 function peopleOther_(x) { const p = peopleRow_(x); return peopleMay_() && !p.business && !!p.personId && !peopleSelf_(p); }
 function personEdRow_(x) { return peopleOther_(x) && typeof personEdMay_ === 'function' && personEdMay_(); }

@@ -12,7 +12,7 @@ const SD = require('./lib/site-data.js');
 /* THE PHRASEBOOK (words.json, its aliases read through) and the facets and doors as written (labels still phrasebook keys). */
 const WORDS = SD.phrasebook();
 const KINDS = SD.raw('data/settings/kinds.json');
-const FACETS = SD.raw('data/settings/facets.json');
+const FACETS = SD.facets(true);
 
 /* THE DOORS' QUESTION, and the doors the first screen shows: kinds.json's, read here from the file, not the page. */
 const OPENING = 'kindLabel';
@@ -43,7 +43,7 @@ async function look(as, brk) {
     const W = words();
     const live = await pg.evaluate(() => ({ asked: facetList().map(f => f.field), rows: ITEM_KINDS.facets.filter(f => f.active !== false).map(f => [f.field, f.label]), doors: ITEM_KINDS.doors.map(d => d.name) }));
     if (live.asked.indexOf(OPENING) === -1) bad.push(as + ': the doors (' + OPENING + ') are not asked');
-    /* THE LABEL'S WORD (facets.json, a words.json key) and what the page shows for it (that word, said). */
+    /* THE LABEL'S WORD (kinds.json facet, a words.json key) and what the page shows for it (that word, said). */
     live.rows.forEach(([f, shown]) => { const r = FACETS.find(x => x.field === f) || {}, l = r.label;
       if (!l || !W.has(l) || !shown || shown !== WORDS[l]) bad.push(as + ': facet ' + f + "'s label \"" + (l || '') + '" (shown "' + (shown || '') + '") is no phrasebook word'); });
     const own = KINDS.doors.map(d => d.name);
