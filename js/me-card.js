@@ -702,6 +702,8 @@ const peopleSelf_ = p => !!(USER && p && p.personId && String(p.personId) === St
 
 /* DELETE, SHOW PIN AND THE DIGEST UNDER SOMEBODY ELSE'S CARD, for an admin; null for anybody else and on your own. */
 function peopleOpts_(p) {
+  /* THE BUSINESS PROFILE'S ONE TILE: its rows' editor, the owner's and an admin's (`business:save`, admin only on the server too). */
+  if (p && p.business) return typeof businessEdMay_ === 'function' && businessEdMay_() ? [{ icon: 'edit', label: 'Edit', note: 'the business details', act: 'business-edit', tone: 'admin' }] : null;
   if (!peopleMay_() || !p || !p.personId || peopleSelf_(p)) return null;
   const first = String(nameBesideHandle_(p.title, p.handle) || p.title || '').trim().split(' ')[0] || 'them';
   /* EDIT THEIR DETAILS (edit-person): an admin's, by the permissions table; the card becomes the form (`personEdHtml_`). */

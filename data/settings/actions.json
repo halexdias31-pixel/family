@@ -15,6 +15,7 @@
   "practical:save": {"roles":["admin"]},
   "project:save": {"roles":["admin"]},
   "words:save": {"roles":["admin"],"handler":"postWordsSave_"},
+  "business:save": {"roles":["admin"],"handler":"postBusinessSave_"},
   "profile:read": {"roles":"signedIn","handler":"postMyProfile_","other":"postLensOpen_","logged":true},
   "notify:save": {"roles":"signedIn","handler":"postSetNotify_"},
   "card:read": {"roles":["admin"],"other":"postGetProfile_"},

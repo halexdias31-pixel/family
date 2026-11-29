@@ -242,6 +242,25 @@ function postWordsSave_(body, action, began) {
 }
 
 
+/* THE BUSINESS PROFILE'S ROWS (owner, 28 Nov): admin only, by the item table and here; `set` writes POLICY_KEYS only, an empty one reads. */
+/* The answer is the rows themselves (the address whole), for the admin's form; the payload carries only `policyContacts_`. */
+function postBusinessSave_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me || !rankAtLeast_(me, 'admin')) return refuse_('err-not-authorised', 'not-allowed');
+  const t = read(TAB.config);
+  if (!t.sheet) return jsonOut({ error: 'There is no config tab to keep the business on.' });
+  const set = body.set && typeof body.set === 'object' ? body.set : {}, out = {};
+  POLICY_KEYS.forEach(k => { const row = t.rows.find(r => norm(r.key) === k); out[k] = row ? S(row.value) : ''; });
+  Object.keys(set).filter(k => POLICY_KEYS.indexOf(k) !== -1).forEach(k => {
+    const value = S(set[k]).trim().slice(0, 300), row = t.rows.find(r => norm(r.key) === k);
+    out[k] = value;
+    if (row) setCell(t, row, 'value', value);
+    else addRow(t, { key: k, value: value, what_it_does: 'The business profile and the policies (owner, 28 Nov).' });
+  });
+  if (Object.keys(set).length) clearCache();
+  return jsonOut({ success: true, business: out });
+}
+
 /* A PERSON FACT (kinds.json person.facts): admin only by PERMISSIONS; one row appended, `what` from PERSON_FACT_KEYS, as_of today unless given. */
 function postFactSet_(body, action, began) {
   const who = S(body.who).trim(), what = S(body.what).trim(), value = S(body.value).trim();
