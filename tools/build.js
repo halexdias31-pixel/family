@@ -14,6 +14,7 @@ const ORDER = [
   'gen-questions', // data/settings/qgen.json + every data/settings/curriculum/<country>/<subject>.json -> data/questions.json: each mapped template's fixed ten as @family questions, one set per country sub-topic (owner 25 Nov), words in data-private; first, so every later step sees them
   'spec-links',   // questions' spec_ref -> data/spec/aqa-846x.json q: links, data/specs.json; fails on a tag that opens no card
   'kinds',        // data/settings/kinds.json, facets.json -> js/kinds.js
+  'kp-keys',      // every answer's characters -> js/keypad-keys.js KP_FREQ: the one keypad's keys by use (owner 29 Nov)
   'tiers',        // tiers.json -> shell piece, js/find-finder.js, index.html's LATER/LAZY/OFF
   'aliases_gs',   // question-aliases.json -> js/qaliases.js (cards-gen copies it on)
   'words',        // words.json -> js/core.js (cards-gen copies it on)

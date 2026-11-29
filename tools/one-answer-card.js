@@ -22,7 +22,7 @@ async function site(Q, brk) {
       const all = stuffItemsAll_().filter(isQ_).filter(x => questionHasAns_(x));
       const kindOf = x => { try { return markerOf_(x).kind; } catch (e) { return '?'; } };
       const faces = { pick: x => kindOf(x) === 'choice', number: x => kindOf(x) === 'accept' && /^\s*-?[\d.]+\s*$/.test(String(x.accept || '').split('|')[0]),
-        table: x => kindOf(x) === 'cells', essay: x => ansEssay_(x) || qtFace_(x).sheet };
+        table: x => kindOf(x) === 'cells', essay: x => !!qtFace_(x).sheet };
       const out = [];
       Object.keys(faces).forEach(face => all.filter(faces[face]).slice(0, 6).forEach(x => {
         ANS_SHOWN.add(ansKey_(x));
