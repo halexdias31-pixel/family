@@ -59,6 +59,8 @@ ISCED is coarse. Level 3 covers both GCSE and A-level, and it does not split Fou
 
 ## 3. Country views
 
+**Adding a country = adding its view file (owner, 29 Nov).** The countries and curricula the site offers are derived, never listed by hand: they are the views that exist (`data/settings/views/<country>.json`, built from `data/settings/curriculum/<country>/`) plus ISCED. Everything else follows from the view: its levels, tiers and spellings in `settings.json` `levels.list`, its spec cards in `data/specs.json`, its boards. A country with no view and no content appears nowhere. So `levels.list` holds only levels a view or library content uses; the BNCC (Brazil), ENEM and Australian Curriculum entries were removed with their spec cards (source files kept in `attic/spec/`) until those countries have views.
+
 A national curriculum is a list of rows: **statement (as printed, with its source and reference) → one or more concepts, at a level.** The headings are kept as printed, because Find shows them. But they are labels on the list. They are not a stored tree. Adding a country is still one data file (the 25 Nov rule). Its statements are read by code, and each one is mapped to existing concepts or adds new ones. Australia (ACARA codes) and Brazil (BNCC codes), already in `data/spec/`, are next.
 
 ## 4. Exam-board views
