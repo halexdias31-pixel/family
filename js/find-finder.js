@@ -107,7 +107,7 @@ function widgetCard_(x) {
 }
 
 /* THE OFF WIDGETS' NAMES (880), for a card whose file is never fetched: written by tools/tiers.js from map.js's WIDGETS, never by hand. */
-const SOON_WIDGET_NAMES = { videos: 'Videos', termdates: 'Term dates' };
+const SOON_WIDGET_NAMES = { termdates: 'Term dates' };
 /* A FRONT ANSWER HOLDING ONLY COMING SOON CARDS IS GREYED, never hidden (owner, 7 Nov P7/P8): Videos and Games until one is turned on. */
 /* One walk per list for every front answer (slow taps, 8 Nov): the front menu asked it a dozen times, a walk each. */
 const NEED_CALC_ = { 'Non-calculator': 1, 'Calculator allowed': 1 };

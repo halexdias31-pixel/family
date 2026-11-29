@@ -520,13 +520,12 @@ function goPageHere_(id, to, instant, F) {
   if (ref && typeof stuffKeepPlace_ === 'function') stuffKeepPlace_($('s-' + id), top0 - (typeof stuffTop_ === 'function' ? stuffTop_(ref) : ref.offsetTop));
   /* A WIDGET STILL WAITING ITS TURN to start is started now if this is its page — see `widgetsNear_` in arcade.js. § */
   if (typeof widgetsNear_ === 'function') widgetsNear_(id);
-  /* AND THE REELS KEPT SIX AHEAD, one slide appended now if fewer are left — markup only (`reelAhead_`). */
   const H = SCREEN_HOOKS[id] || {};
   if (H.paged) H.paged(n);
   if (id === AT) placeCells('y', instant);
   /* AFTER THE SLIDE, THE LANDING'S OWN WORK — the page in front and one either side if a jump left them empty, its textbook animation and its running widget. § */
   if (F && !bare) afterSlide_(() => finderSoon_(F, fillStuffPages), 'fill:' + id);
-  /* ---------- AFTER THE SLIDE, THE SCREEN'S OWN WORK: the reel being watched, the feed's camera started or put at rest (SCREEN_HOOKS). */
+  /* ---------- AFTER THE SLIDE, THE SCREEN'S OWN WORK: the feed's camera started or put at rest (SCREEN_HOOKS). */
   if (H.slid) H.slid(n);
   paintPager(id);
   flowShow_(id, n);

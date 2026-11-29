@@ -91,23 +91,7 @@ function libProgress_(st) {
     return k + ' ' + (f.verified ? 'checked (' + (f.rows || 0) + ')' : f.total ? (f.next || 0) + ' of ' + f.total + (f.next >= f.total ? ', checking' : '') : 'waiting');
   }).join('; ');
 }
-/* WHAT THE SETUP CARD SAYS WHILE IT RUNS — a job still copying is waiting, not failed (361's card). */
-function libSetupSays_() {
-  const st = libMigState_();
-  if (st.done) return { working: false, said: 'copied from ' + S(st.commit).slice(0, 7) + ' and checked: ' + libProgress_(st) };
-  if (st.stuck) return { working: false, said: 'STOPPED: ' + S(st.error) };
-  return { working: true, said: 'copying in the background — ' + libProgress_(st) + (st.error ? ' (last: ' + S(st.error) + ')' : '') };
-}
 
-/* THE MIGRATIONS JOB. Cheap, on an admin's page load: it books the step and never copies itself, so nobody waits. Throws
-   until the copy is checked, so the job stays pending and is asked again; returns once it is. */
-function libMigrate_() {
-  const st = libMigState_();
-  if (st.done) return libSetupSays_().said;
-  if (st.stuck) throw new Error(S(st.error) + ' — fix the cause, then ?run=rerun&arg=library-to-ledger');
-  if (!st.beat || Date.now() - Number(st.beat) > 10 * 60 * 1000) libStepBook_();
-  throw new Error('copying in the background — ' + libProgress_(st));
-}
 function libStepUnbook_() {
   try { ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === LIB_STEP_FN) ScriptApp.deleteTrigger(t); }); } catch (err) { /* a trigger left behind fires once more and does nothing */ }
 }

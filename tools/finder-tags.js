@@ -9,8 +9,8 @@ const OUT = path.join(ROOT, 'js', 'finder-tags.js');
 const FULL = process.argv.includes('--full');
 /* THE INPUTS' FINGERPRINT (CI after be32d73): the walk takes minutes, so run() skips it on a stamp of every file the app reads, made by the last full run. */
 const STAMP = path.join(ROOT, 'tools', 'finder-tags.stamp');
-/* NOT INPUTS: the checks, the health and stability reports and index.html's BUILD_STAMP are written after this tool and never steer the finder; nor does the rulebook (data/settings/rules.json). */
-const SKIP = f => f === 'js/finder-tags.js' || /^js\/check[-.]/.test(f) || /^data\/(health|health-trend|stability|[\w-]+-health)\.json$/.test(f) || f === 'data/settings/rules.json';
+/* NOT INPUTS: the checks, the health and stability reports and index.html's BUILD_STAMP are written after this tool and never steer the finder. */
+const SKIP = f => f === 'js/finder-tags.js' || /^js\/check[-.]/.test(f) || /^data\/(health|health-trend|stability|[\w-]+-health)\.json$/.test(f);
 const inputsHash = () => {
   const crypto = require('crypto'), h = crypto.createHash('sha256');
   const list = srcFiles(['js', 'data'], /(?:)/, { deep: true }).concat(['index.html', 'tools/lib/jsdom-app.js', 'tools/lib/lib-full.js', 'tools/lib/payload.json', 'tools/finder-tags.js']).filter(f => !SKIP(f));
