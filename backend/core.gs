@@ -1046,15 +1046,21 @@ function qualsIn(fields) {
 const QUAL_COLS = ['subject', 'level', 'grade', 'institution', 'completed', 'teach', 'can_teach'];
 /* WHAT A TUTOR TEACHES, AS THE CARD PRINTS IT — `Maths (GCSE)` — derived from the ticks rather than kept in a column of its own. § */
 const teachPhrase_ = q => S(q.subject) + (S(q.level) ? ' (' + S(q.level) + ')' : '');
+/* TEACHES, DERIVED (settings.json levels.quals.teachBelow): a qualification at rung R in S teaches S at every ladder level below R, highest first; */
+/* the top one per subject is `main`. The hand-ticked teach/can_teach columns are left unread. */
 function teachesOf_(r) {
-  const list = qualsList_(r);
+  const list = qualsList_(r), L = SHARED_SETTINGS.levels, T = L.quals.teachBelow;
+  const ladder = L.list.filter(x => x.rung > 0 && x.ladder !== false).sort((a, b) => b.rung - a.rung);
   const seen = {}, all = [], main = [];
-  list.filter(q => q.spec).concat(list.filter(q => q.teach && !q.spec)).forEach(q => {
-    if (!S(q.subject)) return;
-    const p = teachPhrase_(q), k = p.toLowerCase();
-    if (seen[k]) return;
-    seen[k] = true; all.push(p);
-    if (q.spec) main.push(p);
+  list.forEach(q => {
+    const R = typeof T[q.level] === 'number' ? T[q.level] : 0;
+    if (!S(q.subject) || !R) return;
+    ladder.filter(x => x.rung < R).forEach((x, i) => {
+      const p = teachPhrase_({ subject: q.subject, level: x.level }), k = p.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true; all.push(p);
+      if (!i) main.push(p);
+    });
   });
   /* `main` is EVERY level ticked Teach, in sheet order. `first` is the first of them, for a phone
      built before several were allowed — it reads one string as `teachesMain`. */
