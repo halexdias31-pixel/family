@@ -7,16 +7,7 @@
 
 /* listing a tutor ------------------------------------------------------------------------- `listed` decides whether a tutor appears on the site at all. § */
 /* ---------- IT LOOKED THE PERSON UP ITSELF, AND HALF THE ROSTER HAS NO `full_name` § */
-function postSetListed_(body, action, began) {
-  const t = read(TAB.people);
-  const who = findPerson(S(body.who), S(body.whoId));
-  if (!who) return refuse_('err-no-such-person', 'not-found');
-  /* Written as the word rather than as a blank when off — blank already MEANS listed, for
-     every row that predates the column, so an empty cell cannot also mean hidden. */
-  setCell(t, who, 'listed', TRUE_(body.on) ? 'TRUE' : 'FALSE');
-  clearCache();
-  return jsonOut({ success: true, listed: TRUE_(body.on) });
-}
+/* `postSetListed_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.listed). */
 
 /* JOINING A WAITLIST --------------------------------------------------------------------- A DIFFERENT PRODUCT IN THE SAME SHAPE. § */
 /* ---------- OPENING A WAITING LIST WITH NOBODY ON IT § */

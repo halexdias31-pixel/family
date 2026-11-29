@@ -390,17 +390,7 @@ function todoBase_(cell) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   return s.length.toString(36) + '.' + h.toString(36);
 }
-function postSaveTodo_(body, action, began) {
-  const r = findPerson(S(body.name), S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
-  const now = S(r.todo);
-  if (S(body.base) !== todoBase_(now)) return jsonOut({ error: 'Your Docket changed elsewhere — reloaded', stale: true, todo: now, base: todoBase_(now) });
-  const cell = todoTidy_(S(body.todo));
-  const t = read(TAB.people);
-  if (t.headers.indexOf('todo') < 0) return jsonOut({ error: 'The sheet has no `todo` column. Open the site once as an admin — nothing was saved.' });
-  setCell(t, r, 'todo', cell);
-  return jsonOut({ success: true, base: todoBase_(cell) });
-}
+/* `postSaveTodo_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.todo; its stale-base check is the declared precondition ITEM_HOOKS_.todo). */
 /* THE ONE TIDY (owner, 22 Nov, UNIFY NEXT 6): every list of the owner's (Docket, Assignments, Tasks, Food) is one list kind, its items one shape,
    declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each field's type and size, what an item needs.
    `whole` makes every item whole, each field in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
@@ -497,62 +487,10 @@ function todoTidy_(raw) {
 }
 
 /* ---------- THE TIMETABLE, KEPT ON THE ACCOUNT § */
-function postSaveTimetable_(body, action, began) {
-  const raw = S(body.timetable);
-  let t = null;
-  try { t = JSON.parse(raw); } catch (e) { t = null; }
-  if (!t || !Array.isArray(t.days) || t.days.length !== 7 || !t.days.every(Array.isArray)) {
-    return jsonOut({ error: 'That is not a timetable — nothing was saved.' });
-  }
-  if (raw.length > 40000) return jsonOut({ error: 'That timetable is too long to keep — nothing was saved.' });
-  return postSavePerson_(body, 'timetable', raw);
-}
+/* `postSaveTimetable_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.timetable). */
 
 /* ---------- WHICH EMAILS YOU WANT: ONE TICK ON THE NOTIFICATIONS CARD § */
-function postSetNotify_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
-  const kind = S(body.kind);
-  const K = Object.prototype.hasOwnProperty.call(NOTIFY_KINDS, kind) ? NOTIFY_KINDS[kind] : null;
-  if (!K) return jsonOut({ error: 'There is no email called "' + kind + '" to turn on or off. Nothing was changed.' });
-  if (K.always) {
-    return jsonOut({ error: '"' + K.label + '" is always sent — ' + K.why + '. Nothing was changed.' });
-  }
-  const t = read(TAB.people);
-  const want = S(body.targetId);
-  let r = t.rows.find(x => S(x.person_id) === S(me.person_id)) || me;
-  if (want && want !== S(me.person_id)) {
-    const kid = t.rows.find(x => S(x.person_id) === want);
-    if (!kid) return refuse_('err-no-that-account', 'not-found');
-    const mine = acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === want);
-    if (!whoMay_(me, 'admin') && !mine) {
-      return jsonOut({ error: 'Only their parent or an admin can choose what they are emailed. Nothing was changed.' });
-    }
-    if (!whoMay_(me, 'admin') && addressPending_(me)) {
-      return jsonOut(confirmFirst_(me, 'you can choose what ' + (S(kid.first_name) || 'they') + ' is emailed'));
-    }
-    if (whoMay_(kid, 'admin')) return jsonOut({ error: 'An admin chooses their own emails. Nothing was changed.' });
-    r = kid;
-  }
-  /* `notifyHow_`, THE CARD'S OWN QUESTION, so the two cannot disagree. § */
-  if (!notifyHow_(r, K).length) {
-    return jsonOut({ error: '"' + K.label + '" is not an email that reaches ' + (r === me || S(r.person_id) === S(me.person_id) ? 'you' : 'them')
-                          + '. Nothing was changed.' });
-  }
-  if (t.headers.indexOf(K.col) === -1) {
-    return jsonOut({ error: 'The sheet has no `' + K.col + '` column. Open the site once as an admin — nothing was saved.' });
-  }
-  const on = TRUE_(body.on);
-  /* WRITTEN ONLY WHEN IT CHANGES WHAT THE CELL MEANS: a `yes` typed by hand is already on, and turning
-     it on again is not a reason to rewrite somebody's cell or throw the payload cache away. */
-  const changed = notifyCellOn_(r, K) !== on;
-  if (changed && !setCell(t, r, K.col, on ? 'yes' : 'no')) {
-    return jsonOut({ error: 'That could not be written to the sheet — nothing was saved.' });
-  }
-  if (changed) { clearCache(); lensLog_(me, r, 'setNotify', [K.col]); }
-  return jsonOut({ success: true, kind: kind, on: on, changed: changed ? 1 : 0,
-                   personId: S(r.person_id), notify: notifyOf_(r) });
-}
+/* `postSetNotify_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.notify, ITEM_HOOKS_.notify). */
 
 /* a student changes their avatar ------------------------------------------------------- Every equipped item is re-checked here. § */
 /* a person changes their own profile picture -------------------------------------------- ASKED FOR AS § */
