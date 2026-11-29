@@ -713,8 +713,17 @@ function dfeNamesOf_(x) {
 }
 /* THE SAME PATHS, ONE LEVEL A FACET (29 Nov, the owner's four rules): Topic is the view's broadest level (its strands), and each finer level is its own
    question (subTopic …, js/find-finder.js TOPIC_LEVELS_), so a finer answer nests by implication inside the one above it, never beside it in one flat list. */
+/* THE LEVELS ARE THE DERIVED TREE'S (owner, 29 Nov): a subject with `topics` (tools/concept-web.js topicTree, via tools/taxonomy.js) answers its
+   concepts' first-principles paths; the view's own strand name only labels a topic (topicViewLabel_), never the structure. */
+const TOPICS_ = Object.keys(TAXONOMY).map(k => (TAXONOMY[k] || {}).topics).filter(Boolean);
+const TOPIC_UK_ = TOPICS_.reduce((a, t) => Object.assign(a, t.uk || {}), {});
+const topicViewLabel_ = v => (TOPIC_UK_[v] ? v + ' (UK: ' + TOPIC_UK_[v] + ')' : v);
 function dfeLevelOf_(x, k) {
-  const out = [];
+  const out = [], ids = String((x && x.row && x.row.dfe) || '').split(/\s+/).filter(Boolean), T = TOPICS_.find(t => ids.some(id => t.n[id]));
+  if (T) {
+    ids.forEach(id => (T.n[id] || []).forEach(i => { const v = T.p[i][k]; if (v && !out.includes(v)) out.push(v); }));
+    return out;
+  }
   String((x && x.row && x.row.dfe) || '').split(/\s+/).filter(Boolean).forEach(id => {
     const path = []; for (let n = id; n && DFE_[n]; n = DFE_[n][1]) path.unshift(DFE_[n][0]);
     if (path[k] && !out.includes(path[k])) out.push(path[k]);

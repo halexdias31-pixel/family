@@ -112,7 +112,58 @@ function draft(d) {
   /* A premise is asked when a template it names is bound to some statement (so it makes questions). */
   const bound = new Set([].concat(...Object.values(M.T.templates || {})));
   concepts.forEach(c => { if (c.from === 'premise' && (c.patterns || []).some(t => bound.has(t))) asked.add(c.id); });
+  const TT = topicTree(concepts, P.premises); concepts.forEach(c => { c.topic = TT.path[c.id]; });
   return { concepts, asked, ofLeaf, cover };
+}
+
+/* THE DERIVED TOPIC TREE (owner, 29 Nov: Find's topics come from first principles, never a country's strand names). A topic is the group of
+   concepts resting mainly on one premise — the premise the most of the concept's need paths reach, a tie going to the more basic premise (the
+   one standing on fewer premises, then the earlier in premises.json) — named by that premise. Inside a group, a sub-topic is the concept the
+   most others in the group need, with everything in the group that needs it, named by that concept; repeated downward (TOPIC_DEPTH levels in all).
+   A concept reaching no premise goes in 'Not yet linked': the gap itself, named honestly. Returns { path: conceptId -> [names, broad → narrow] }. */
+const TOPIC_DEPTH = 5, UNLINKED = 'Not yet linked';
+function topicTree(concepts, premises) {
+  const by = {}; concepts.forEach(c => { by[c.id] = c; });
+  const P = premises.map(p => p.id), basic = {};
+  const under = id => { const s = new Set(), go = i => ((by[i] || {}).needs || []).forEach(n => { if (!s.has(n.concept)) { s.add(n.concept); go(n.concept); } }); go(id); return s; };
+  P.forEach((p, i) => { basic[p] = [under(p).size, i]; });
+  const paths = {};
+  const count = id => {
+    if (paths[id]) return paths[id]; const c = by[id], o = {}; paths[id] = o; if (!c) return o;
+    if (c.from === 'premise') { o[id] = 1; return o; }
+    (c.needs || []).forEach(n => { const s = count(n.concept); Object.keys(s).forEach(p => { o[p] = (o[p] || 0) + s[p]; }); });
+    return o;
+  };
+  const home = {};
+  concepts.forEach(c => {
+    if (c.from === 'premise') { home[c.id] = c.id; return; }
+    const s = count(c.id), ps = Object.keys(s);
+    home[c.id] = ps.length ? ps.sort((a, b) => s[b] - s[a] || basic[a][0] - basic[b][0] || basic[a][1] - basic[b][1])[0] : '';
+  });
+  const needers = {}; const upOf = id => (needers[id] = needers[id] || new Set());
+  concepts.forEach(c => (c.needs || []).forEach(n => upOf(n.concept).add(c.id)));
+  const ab = {};
+  concepts.forEach(c => { const s = new Set(), go = i => upOf(i).forEach(j => { if (!s.has(j)) { s.add(j); go(j); } }); go(c.id); ab[c.id] = s; });
+  const path = {};
+  const split = (ids, trail) => {
+    if (trail.length >= TOPIC_DEPTH) { ids.forEach(i => { path[i] = trail; }); return; }
+    let rest = ids.slice();
+    while (rest.length) {
+      const inR = new Set(rest), sc = {}; rest.forEach(i => { sc[i] = [...ab[i]].filter(j => inR.has(j)).length; });
+      const m = rest.slice().sort((a, b) => sc[b] - sc[a] || (a < b ? -1 : 1))[0];
+      const grp = rest.filter(i => i !== m && ab[m].has(i));
+      path[m] = trail.concat(by[m].name);
+      if (grp.length) split(grp, path[m]);
+      const took = new Set(grp.concat(m)); rest = rest.filter(i => !took.has(i));
+    }
+  };
+  const groups = {}; concepts.forEach(c => { const h = home[c.id]; (groups[h] = groups[h] || []).push(c.id); });
+  P.concat(['']).forEach(p => {
+    const ids = (groups[p] || []).filter(i => i !== p).sort(), top = [p ? by[p].name : UNLINKED];
+    if (p) path[p] = top;
+    split(ids, top);
+  });
+  return { path, home };
 }
 
 /* THE GAP COUNTERS (docs/concept-web.md section 1): each may only fall; loops must be 0. */
@@ -202,5 +253,5 @@ function run() {
     + ' statements), ' + T.counts.needs + ' needs | counters: ' + Object.keys(T.counters).map(k => k.replace(/_/g, ' ') + ' ' + T.counters[k]).join(', '));
 }
 
-module.exports = { run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
+module.exports = { topicTree, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
