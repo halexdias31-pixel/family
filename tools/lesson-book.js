@@ -20,7 +20,7 @@ const MEET = 'https://meet.google.com/abc-defg-hij';
 /* MONDAYS AND WEDNESDAYS 17:00-19:00, Saturday 14:00-15:00. */
 const PEOPLE = todo => [P('P-PAR', 'client', 'Pat', { todo: todo || '' }), P('P-KID', 'student', 'Kit', { date_of_birth: '2015-01-01' }),
   P('P-TUT', 'tutor', 'Tam', { availability: 'm17,m18,w17,w18,sa14',
-    /* HER FREE TIME IS THE GAPS IN HER DOCKET (owner, 29 Nov: availFromGapsPure_): Thursdays 17:00–19:00 are taken. */
+    /* HER FREE TIME IS THE GAPS IN HER DOCKET (owner, 29 Nov: tutorBusyPure_, per actual date): Thursdays 17:00–19:00 are taken. */
     todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Made-up class', start: '2026-11-26T17:00', minutes: 120, rrule: 'FREQ=WEEKLY' }] }] }) }), P('P-STR', 'client', 'Sam'), P('P-ADM', 'admin', 'Ada'), P('P-T2', 'tutor', 'Tia', { availability: 'm17,m18,w17,w18' })];
 const PENCE = 2500;
 const EVENT = { id: 'E-MADEUP-1', title: 'Made-up maths', start: '2026-10-21T17:00', rrule: 'FREQ=WEEKLY', minutes: 60 };
