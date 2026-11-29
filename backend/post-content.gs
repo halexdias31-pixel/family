@@ -21,60 +21,9 @@ function postSetListed_(body, action, began) {
 /* JOINING A WAITLIST --------------------------------------------------------------------- A DIFFERENT PRODUCT IN THE SAME SHAPE. § */
 /* ---------- OPENING A WAITING LIST WITH NOBODY ON IT § */
 /* ---------- STARRING SOMETHING, AND UNSTARRING IT § */
-function postSpotlight_(body, action, began) {
-  const me = findPerson(S(body.name), S(body.personId));
-  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
-  if (!isAdminPerson(S(body.name))) return jsonOut({ error: 'Admins only.' });
-  const kind = norm(body.kind), itemId = S(body.itemId);
-  if (!kind || !itemId) return jsonOut({ error: 'Nothing to spotlight.' });
+/* `postSpotlight_` WAS HERE: a spotlight is saved by the one generic save (items.gs itemSave_, kinds.json stored.spotlight). */
 
-  const t = read(TAB.spotlight);
-  const row = t.rows.find(r => norm(r.kind) === kind && key(r.item_id) === key(itemId));
-  const on = TRUE_(body.on) ? 'TRUE' : '';
-  if (row) {
-    setCell(t, row, 'on', on);
-    setCell(t, row, 'who', S(me.person_id));
-    setCell(t, row, 'at', new Date());
-  } else {
-    addRow(t, {
-      spot_id: 'S-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-      kind: kind, item_id: itemId, on: on, who: S(me.person_id), at: new Date(),
-    });
-  }
-  clearCache();
-  return jsonOut({ success: true, on: !!on });
-}
-
-function postFavourite_(body, action, began) {
-  const me = findPerson(S(body.name), S(body.personId));
-  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
-  const kind = norm(body.kind), itemId = S(body.itemId);
-  if (!kind || !itemId) return jsonOut({ error: 'Nothing to favourite.' });
-
-  const t = read(TAB.favourites);
-  const mine = t.rows.find(r => key(r.person_id) === key(me.person_id)
-    && norm(r.kind) === kind && key(r.item_id) === key(itemId));
-
-  if (TRUE_(body.on)) {
-    /* ALREADY THERE IS A SUCCESS, not an error. Two taps on a slow connection, or the same
-       thing starred on a phone and a laptop, must not produce a complaint about something the
-       person plainly wanted. */
-    if (!mine) {
-      addRow(t, {
-        fav_id: 'F-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-        person_id: S(me.person_id), kind: kind, item_id: itemId,
-        at: new Date(),
-      });
-    }
-  } else if (mine) {
-    /* DELETED, NOT FLAGGED. An unfavourite leaves nothing worth keeping — there is no history
-       anybody wants of things somebody stopped liking, and a tab full of dead rows makes the
-       live ones slower to find. */
-    delRow(t, mine);
-  }
-  clearCache();
-  return jsonOut({ ok: true, on: TRUE_(body.on) });
-}
+/* `postFavourite_` WAS HERE: a star is the one generic save, `on` false taking it off (items.gs itemSave_, kinds.json stored.favourite). */
 
 /* ---------- SUGGEST A CHANGE (494): one `claude_notes` row ----------
    An admin's is open at once and in the Drive file; anybody else's waits (`pending`) for Confirm or Dismiss. */

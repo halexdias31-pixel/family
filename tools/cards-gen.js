@@ -113,7 +113,9 @@ function factParts() {
 /* EVERY KIND'S STORE AND WHO SEES IT (kinds.json `kinds`, `stored`, `ledger`; owner, 16 Nov): the one general action `item` reads this. */
 function kindParts() {
   const j = SD.json('data/settings/kinds.json'), kinds = {};
-  const take = (k, v) => { if (v.sheet && v.sheet.tab) kinds[k] = Object.assign({ sheet: v.sheet, see: v.see || {}, edit: v.edit || null }, v.clash ? { clash: v.clash } : {}); };
+  const take = (k, v) => { if (v.sheet && v.sheet.tab) kinds[k] = Object.assign({ sheet: v.sheet, see: v.see || {}, edit: v.edit || null }, v.clash ? { clash: v.clash } : {},
+    /* THE ONE GENERIC SAVE (items.gs itemSave_): a kind's declared fields and how an item is found, made and taken off. */
+    ...['fields', 'match', 'toggle', 'idPrefix', 'append'].filter(w => v[w] !== undefined).map(w => ({ [w]: v[w] }))); };
   Object.entries(j.kinds).forEach(([k, v]) => take(k, v));
   Object.entries(j.stored || {}).forEach(([k, v]) => take(k, v));
   const L = j.ledger;
