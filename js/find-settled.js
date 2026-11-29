@@ -23,7 +23,7 @@ function finderTagsView_() {
   return v ? Object.assign({}, T.same || {}, v) : null;
 }
 /* WHERE THE FINDER STANDS, as the build writes it: each chip in the order pressed, `field=value` or `field=*` for Doesn't matter. */
-const finderStateKey_ = () => (STUFF.filters || []).map(f => f.field + '=' + (f.any ? '*' : f.value)).join('&');
+const finderStateKey_ = () => (STUFF.filters || []).map(f => f.field + '=' + (f.any ? '*' : f.end ? '.' : f.value)).join('&');
 /* A FRESH START ONLY (no answer pressed, R4): once pressed, the funnel answers over what had come, as it always did. */
 function finderTagsAt_() {
   if (STUFF.admit != null || finderSettled_()) return null;

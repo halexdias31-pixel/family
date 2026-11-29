@@ -121,11 +121,13 @@ function probe(arg) {
         const keys = new Set([v.value].concat(v.also || []).map(spellKey_)), has = x => facetOwn_(f, x).some(u => keys.has(spellKey_(u)));
         /* Read under this menu's own chips: the menu walked before this answer left its deeper ones on STUFF. */
         STUFF.filters = filters;
-        const kids = items.filter(has);
+        /* A HAVE FACET (facets.json pick have) keeps the cards needing only what is picked: its cards are the page's own list under the new chip. */
+        const kids = f.pick === 'have' ? at(filters.concat(chips(f, v))) : items.filter(has);
+        STUFF.filters = filters;
         /* RULES 1 AND 4: an answer no card carries was invented; one every card carries changes nothing. */
         if (!kids.length && out.made.length < 5) out.made.push(door + ': ' + f.field + ' offers "' + v.value + '", which no card in the list carries');
-        if (kids.length === items.length && out.idle.length < 5) out.idle.push(door + ': ' + f.field + ' asked over ' + items.length + ' cards, and "' + v.value + '" keeps them all — it changes nothing');
-        const sub = want.filter(has);
+        if (kids.length === items.length && (f.pick !== 'have' || kids.every(x => items.indexOf(x) >= 0)) && out.idle.length < 5) out.idle.push(door + ': ' + f.field + ' asked over ' + items.length + ' cards, and "' + v.value + '" keeps them all — it changes nothing');
+        const sub = f.pick === 'have' ? want.filter(x => kids.indexOf(x) >= 0) : want.filter(has);
         if (!sub.length) continue;
         /* A menu of one card shows that card: reached without asking. */
         if (kids.length < 2) { kids.forEach(x => got.add(x)); continue; }

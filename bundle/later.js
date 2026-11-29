@@ -452,7 +452,7 @@ needs: { of: x => asList_(x.needs).filter(v => !NEED_CALC_[v]) },
 let FACET_LIVE = null;
 function facetList() {
 return FACET_LIVE || (FACET_LIVE = ITEM_KINDS.facets.filter(f => f.active !== false && FACET_READ[f.field])
-.map((f, i) => Object.assign({ field: f.field, label: f.label, at: facetNum_(f.sort_order, 1000 + i) }, FACET_READ[f.field])).sort((x, y) => x.at - y.at));
+.map((f, i) => Object.assign({ field: f.field, label: f.label, pick: f.pick, at: facetNum_(f.sort_order, 1000 + i) }, FACET_READ[f.field])).sort((x, y) => x.at - y.at));
 }
 const facetNum_ = (v, fallback) => {
 const n = Number(v);
@@ -737,7 +737,19 @@ if (!s.size) break;
 }
 return s || new Set();
 }
+function haveMore_(facet) {
+const was = STUFF.filters, mine = was.filter(f => f.field === facet.field && !f.any);
+if (!mine.length) return [];
+let base;
+try { STUFF.filters = was.filter(f => f.field !== facet.field); base = stuffFiltered(); } finally { STUFF.filters = was; }
+const got = new Set(mine.filter(f => !f.end).map(f => spellKey_(f.value)));
+const adds = v => { const k = spellKey_(v.value); return base.some(x => { const n = facetOwn_(facet, x).map(spellKey_); return n.indexOf(k) >= 0 && n.every(u => u === k || got.has(u)); }); };
+return facetTally_(base, facet).values.filter(v => !got.has(spellKey_(v.value)) && adds(v));
+}
 function facetValues(items, facet) {
+if (facet.pick === 'have' && ((STUFF && STUFF.filters) || []).some(f => f.field === facet.field && !f.any)) return haveMore_(facet);
+if (facet.pick === 'have') { const own = items.map(x => facetOwn_(facet, x).map(spellKey_));
+return facetTally_(items, facet).values.filter(v => { const k = spellKey_(v.value); return own.some(n => n.some(u => u !== k)) && own.some(n => n.length && n.every(u => u === k)); }); }
 const tally = facetTally_(items, facet).values, every = facet.field === 'kindLabel' ? null : everyCarries_(items, facet);
 const all = !every || !every.size ? tally : tally.filter(v => ![v.value].concat(v.also || []).some(u => every.has(spellKey_(u))));
 const chips = ((STUFF && STUFF.filters) || []).filter(c => c && !c.any && c.field !== facet.field).map(c => spellKey_(c.value));
@@ -799,8 +811,10 @@ return ECHO_MEMO_.m[k];
 function nextFacet(items) {
 const asked = STUFF.filters.map(f => f.field);
 if (!asked.length) { const K = facetBy('kindLabel'); if (K) return K; }
+const last = STUFF.filters[STUFF.filters.length - 1], lastF = last && !last.any && !last.end && facetBy(last.field);
+if (lastF && lastF.pick === 'have' && haveMore_(lastF).length) return lastF;
 for (const facet of facetOrder_()) {
-if (asked.indexOf(facet.field) === -1 && !facetWhy_(items, facet) && facetValues(items, facet).length) return facet;
+if (asked.indexOf(facet.field) === -1 && !facetWhy_(items, facet) && facetValues(items, facet).length > (facet.pick === 'have' ? 1 : 0)) return facet;
 }
 return null;
 }
@@ -8560,9 +8574,10 @@ const l = levelsOf_(x);
 return l.length > 1 ? l : (l[0] || '');
 }
 const LIB_SOURCES = ['1st Class Maths', 'Corbettmaths', 'Access Tuition', 'GL Assessment', 'Physics & Maths Tutor', '@family'];
-const sourceOf_ = x => LIB_SOURCES.find(s => spellKey_(s) === spellKey_(x && x.company)) || '';
+const sourceOf_ = x => LIB_SOURCES.find(s => spellKey_(s) === spellKey_(x && x.company))
+|| (x && x.company && spellKey_(x.company) === spellKey_(x.examBoard) ? String(x.company) : '');
 const LIB_BOARD_SOURCES = ['Physics & Maths Tutor', '@family'];
-const boardOf_ = x => (sourceOf_(x) && LIB_BOARD_SOURCES.indexOf(sourceOf_(x)) === -1 ? '' : (x && x.examBoard) || '');
+const boardOf_ = x => (sourceOf_(x) && LIB_BOARD_SOURCES.indexOf(sourceOf_(x)) === -1 && sourceOf_(x) !== (x && x.examBoard) ? '' : (x && x.examBoard) || '');
 function satsStagesOf_(x) {
 if (levelsOf_(x).indexOf('SATs') === -1) return [];
 const yr = (x && x.bandType === 'year') ? Number(x.bandValue) : NaN;
@@ -8751,14 +8766,20 @@ out = stuffNarrow_(out, STUFF.filters, credits);
 return out;
 }
 function stuffNarrow_(out, filters, credits) {
-const byField = {};
+const byField = {}, have = {};
 filters.forEach(f => {
 if (f.any) return;
+const F = facetBy(f.field);
+if (F && F.pick === 'have') { (have[f.field] = have[f.field] || []).push(f); return; }
 (byField[f.field] = byField[f.field] || []).push(f);
 });
 Object.keys(byField).forEach(field => {
 const list = byField[field], ix = list.length === 1 ? narrowIndex_(out, field) : null;
 out = ix ? (ix.get(spellKey_(list[0].value)) || []) : out.filter(x => list.some(f => filterHit(x, f, credits)));
+});
+Object.keys(have).forEach(field => {
+const F = facetBy(field), got = new Set(have[field].filter(f => !f.end).map(f => spellKey_(f.value)));
+out = out.filter(x => facetOwn_(F, x).every(v => got.has(spellKey_(v))));
 });
 return out;
 }
@@ -9510,6 +9531,7 @@ function chipText_(f, i) {
 const row = (ITEM_KINDS.facets || []).find(r => r.field === f.field) || {};
 const key = String((facetBy(f.field) || {}).label || (row.label ? text_(row.label) : '') || text_('doesnt-matter'));
 if (f.any) return 'Any ' + key.toLowerCase();
+if (f.end) return text_(STUFF.filters.some((g, j) => j < i && g.field === f.field && !g.any && !g.end) ? 'nothing-else' : 'nothing');
 const show = String(chipShow_(f, i)).trim();
 return !show || show === '*' ? key : /^\d{1,3}$/.test(show) ? key + ' ' + show : show;
 }
@@ -9543,6 +9565,7 @@ let also = [];
 try { also = el.dataset.also ? JSON.parse(el.dataset.also) : []; } catch (e) { also = []; }
 return [el.dataset.value].concat(also).map(v => ({ field: el.dataset.field, value: v }));
 }));
+on('facet-end', el => findStep_(el, () => [{ field: el.dataset.field, end: true }]));
 on('facet-skip', el => findStep_(el, () => [{ field: el.dataset.field, any: true }]));
 on('filter-drop', el => inFinder_(finderAt_(el), () => {
 const i = Number(el.dataset.i), f = STUFF.filters[i];
@@ -10185,6 +10208,11 @@ const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? 
 data: Object.assign({ tag: tagOf_(facet.field), field: facet.field, value: v.value }, v.also && v.also.length ? { also: JSON.stringify(v.also) } : {}),
 label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
 const doors = facet.field === 'kindLabel' && !((STUFF && STUFF.filters) || []).length;
+if (facet.pick === 'have') {
+const again = STUFF.filters.some(f => f.field === facet.field && !f.any);
+const end = { text: text_(again ? 'nothing-else' : 'nothing'), act: 'facet-end', data: { field: facet.field }, look: 'is-skip' };
+return { type: 'choices', rows: [{ look: '', options: opts.concat(again ? [end] : [end, skip]) }], then: then || [] };
+}
 return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: doors ? opts : opts.concat([skip]) }], then: then || [] };
 }
 setTimeout(() => { try { if (awaiting_() && SCREENS[FINDER.id]) paint(FINDER.id); } catch (e) { oops_(e, 'find:early'); } }, 0);
@@ -10245,7 +10273,7 @@ try { adm = typeof may_ === 'function' && may_('admin'); } catch (e) { adm = fal
 const v = T.views[(adm ? 'admin+' : '') + (typeof bibleFor_ === 'function' && bibleFor_() ? 'bible' : '')];
 return v ? Object.assign({}, T.same || {}, v) : null;
 }
-const finderStateKey_ = () => (STUFF.filters || []).map(f => f.field + '=' + (f.any ? '*' : f.value)).join('&');
+const finderStateKey_ = () => (STUFF.filters || []).map(f => f.field + '=' + (f.any ? '*' : f.end ? '.' : f.value)).join('&');
 function finderTagsAt_() {
 if (STUFF.admit != null || finderSettled_()) return null;
 const key = finderStateKey_(), view = key === null ? null : finderTagsView_();

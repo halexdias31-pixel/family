@@ -373,7 +373,7 @@ const FACET_READ = {
 let FACET_LIVE = null;
 function facetList() {
   return FACET_LIVE || (FACET_LIVE = ITEM_KINDS.facets.filter(f => f.active !== false && FACET_READ[f.field])
-    .map((f, i) => Object.assign({ field: f.field, label: f.label, at: facetNum_(f.sort_order, 1000 + i) }, FACET_READ[f.field])).sort((x, y) => x.at - y.at));
+    .map((f, i) => Object.assign({ field: f.field, label: f.label, pick: f.pick, at: facetNum_(f.sort_order, 1000 + i) }, FACET_READ[f.field])).sort((x, y) => x.at - y.at));
 }
 
 /* ---------- WHAT A SPREADSHEET CELL IS ALLOWED TO DO TO THE FUNNEL § */

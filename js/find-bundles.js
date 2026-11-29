@@ -199,6 +199,7 @@ function chipText_(f, i) {
   const row = (ITEM_KINDS.facets || []).find(r => r.field === f.field) || {};
   const key = String((facetBy(f.field) || {}).label || (row.label ? text_(row.label) : '') || text_('doesnt-matter'));
   if (f.any) return 'Any ' + key.toLowerCase();
+  if (f.end) return text_(STUFF.filters.some((g, j) => j < i && g.field === f.field && !g.any && !g.end) ? 'nothing-else' : 'nothing');
   const show = String(chipShow_(f, i)).trim();
   return !show || show === '*' ? key : /^\d{1,3}$/.test(show) ? key + ' ' + show : show;
 }
@@ -254,6 +255,8 @@ on('facet-pick', el => findStep_(el, () => {
 /* ---------- AND NOT ANSWERING IT IS ALSO AN ANSWER ----------------------------------------------
    Same step, same repaint, no value. See the `any` note in `stuffFind` for what that entry does and
    does not do. */
+/* NOTHING (ELSE) ON A HAVE FACET: the set is closed; first, it is the empty set. */
+on('facet-end', el => findStep_(el, () => [{ field: el.dataset.field, end: true }]));
 on('facet-skip', el => findStep_(el, () => [{ field: el.dataset.field, any: true }]));
 /* A CHIP SAID ONCE FOR SEVERAL FILTERS (`filterChips`) takes all of them off. */
 on('filter-drop', el => inFinder_(finderAt_(el), () => {
