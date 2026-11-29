@@ -10558,14 +10558,17 @@ return h;
 }
 function ansLine_(k, val, name, more) {
 const v = val == null ? '' : String(val);
-const attrs = Object.assign({ class: 'qp-ans-in ans-in', 'data-do': 'qp-ans', 'data-k': k, type: 'text', inputmode: 'text', 'aria-label': name || text_('your-answer'),
-autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', value: v }, more || {});
-return cardBlocks_({ type: 'group', tag: 'span', look: 'ans-line', blocks: [{ type: 'control', attrs },
+const attrs = Object.assign({ class: 'qp-ans-in ans-in', 'data-do': 'qp-ans', 'data-k': k, rows: '1', inputmode: 'text', 'aria-label': name || text_('your-answer'),
+autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'enter' }, more || {});
+return cardBlocks_({ type: 'group', tag: 'span', look: 'ans-line', blocks: [{ type: 'control', tag: 'textarea', attrs, value: v },
 { type: 'group', tag: 'span', look: 'ans-show', attrs: { 'aria-hidden': 'true' }, inner: ansShow_(v) }] });
 }
+function ansGrow_(el) { if (!el || !el.style) return; el.style.height = ''; if (el.scrollHeight) el.style.height = el.scrollHeight + 'px'; }
+document.addEventListener('focusin', e => { if (e.target && e.target.classList && e.target.classList.contains('ans-in')) ansGrow_(e.target); });
 function ansLineShow_(el) {
 const show = el && el.parentNode && el.parentNode.querySelector && el.parentNode.querySelector('.ans-show');
 if (show) show.innerHTML = ansShow_(el.value);
+ansGrow_(el);
 }
 document.addEventListener('input', e => {
 const el = e.target;
@@ -10577,6 +10580,7 @@ el.value = now;
 try { el.setSelectionRange(at, at); } catch (err) { }
 }
 ansLineShow_(el);
+ansGrow_(el);
 }, true);
 ;
 /* js/answers.js */

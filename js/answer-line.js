@@ -21,19 +21,23 @@ function ansShow_(s) {
   return h;
 }
 
-/* ---------- THE LINE: a native text box and, under it, what it says drawn. `k` its answer's key (empty for a shown key), `name` what a
+/* ---------- THE LINE: one native textarea, a row high, growing with what is written (a number stays one line, an essay grows), and, under it, what it says drawn. `k` its answer's key (empty for a shown key), `name` what a
    reader hears, `more` the box's own attributes over the answer's (a table's cell, a shown key's read-only box). */
 function ansLine_(k, val, name, more) {
   const v = val == null ? '' : String(val);
-  const attrs = Object.assign({ class: 'qp-ans-in ans-in', 'data-do': 'qp-ans', 'data-k': k, type: 'text', inputmode: 'text', 'aria-label': name || text_('your-answer'),
-    autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', value: v }, more || {});
-  return cardBlocks_({ type: 'group', tag: 'span', look: 'ans-line', blocks: [{ type: 'control', attrs },
+  const attrs = Object.assign({ class: 'qp-ans-in ans-in', 'data-do': 'qp-ans', 'data-k': k, rows: '1', inputmode: 'text', 'aria-label': name || text_('your-answer'),
+    autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'enter' }, more || {});
+  return cardBlocks_({ type: 'group', tag: 'span', look: 'ans-line', blocks: [{ type: 'control', tag: 'textarea', attrs, value: v },
     { type: 'group', tag: 'span', look: 'ans-show', attrs: { 'aria-hidden': 'true' }, inner: ansShow_(v) }] });
 }
+/* IT GROWS WITH ITS CONTENT (where the browser cannot size it itself) */
+function ansGrow_(el) { if (!el || !el.style) return; el.style.height = ''; if (el.scrollHeight) el.style.height = el.scrollHeight + 'px'; }
+document.addEventListener('focusin', e => { if (e.target && e.target.classList && e.target.classList.contains('ans-in')) ansGrow_(e.target); });
 /* A LINE GIVEN A VALUE FROM ELSEWHERE (an answer synced in) draws it again */
 function ansLineShow_(el) {
   const show = el && el.parentNode && el.parentNode.querySelector && el.parentNode.querySelector('.ans-show');
   if (show) show.innerHTML = ansShow_(el.value);
+  ansGrow_(el);
 }
 /* AS IT IS TYPED: the notation's characters put in place (the caret kept where it was), then drawn; the answer's own `input` listener
    (find-cells.js) stores the result, so this runs first */
@@ -47,4 +51,5 @@ document.addEventListener('input', e => {
     try { el.setSelectionRange(at, at); } catch (err) { /* not a text box that takes a caret */ }
   }
   ansLineShow_(el);
+  ansGrow_(el);
 }, true);
