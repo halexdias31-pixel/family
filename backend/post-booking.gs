@@ -599,7 +599,7 @@ function postLessons_(body, action, began) {
     if (as === 'admin') {
       const prior = allLessons_().map(y => y.ls).filter(y => S(y.id) !== S(x.ls.id) && lessonOursPure_(y) && S(y.payerId) === S(x.ls.payerId) && S(y.tutorId) === S(x.ls.tutorId) && S(y.end) && S(y.end) < S((x.ls.dates || [])[0] || x.ls.start).slice(0, 10))
         .sort((a, b) => (S(a.end) < S(b.end) ? 1 : -1))[0] || null;
-      o.money = lessonMoneyPure_(x.ls, now, { family: named(x.ls.payerId), tutor: o.tutor }, prior);
+      o.money = lessonMoneyPure_(x.ls, now, { family: named(x.ls.payerId), address: placeWherePure_(findPerson('', S(x.ls.payerId))), tutor: o.tutor }, prior);
     }
     /* AN OPEN-ENDED LESSON (no end date) keeps going: its dates drawn afresh a year ahead of today. */
     if (!S(x.ls.end) && S(x.ls.rrule)) o.dates = lessonOccurPure_(x.ls, lessonHorizonPure_(now)).filter(d => d >= S(x.ls.from || '').slice(0, 10));

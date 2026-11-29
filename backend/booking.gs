@@ -476,7 +476,7 @@ const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls 
    £X (N lessons)": one price formula (perLessonPence) times the lessons booked from start to end, plus what the family's previous booking with
    this tutor came out different by (lessons cancelled or added after it was invoiced land on this invoice). "Pay <tutor> — £Y (N lessons)":
    the tutor's pay per lesson times the lessons actually taught (past, not cancelled) and not yet paid. `paid` holds the ticks: `invoice` (a
-   day) and `pay` (lessons paid so far). Another company's lesson makes neither. `names` { family, tutor }; `prior` the previous booking or
+   day) and `pay` (lessons paid so far). Another company's lesson makes neither. `names` { family, address, tutor }, the invoice's name and address the payer's own record's (owner, 29 Nov: never re-typed); `prior` the previous booking or
    null. A weekly lesson with no end date (open-ended, owner 29 Nov) makes no invoice but "<family>: set an end date to invoice". Pure. */
 function lessonMoneyPure_(ls, nowIso, names, prior) {
   if (!ls || !lessonOursPure_(ls) || !(N(ls.perLessonPence) > 0)) return [];
@@ -494,6 +494,7 @@ function lessonMoneyPure_(ls, nowIso, names, prior) {
     /* DUE BEFORE THE FIRST LESSON (rule 1.39, owner 29 Nov): the payment's due date is the booking's first lesson date, never typed. */
     const due = first.slice(0, 10);
     out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: due, due, n, pence: n * per,
+      to: { name: S(nm.family), address: S(nm.address) },
       title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(n * per) + ' (' + ls_(n) + '), due ' + due.slice(8, 10) + '/' + due.slice(5, 7) + '/' + due.slice(0, 4), done: !!paid.invoice });
   }
   const taught = real.filter(d => d < now).length, owed = taught - Math.max(0, Math.floor(N(paid.pay) || 0));
