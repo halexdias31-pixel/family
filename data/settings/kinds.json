@@ -1636,6 +1636,43 @@
       "say": "No generative AI: tracked only, never help with its content"
      }
     ],
+    "places": {
+     "say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode, lead minutes to get there; Online is a place with its Meet link), kept with the lessons in the owner's lessons cell, never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).",
+     "store": {
+      "cell": "lessons",
+      "wrap": "places"
+     },
+     "fields": [
+      {
+       "f": "name",
+       "type": "text",
+       "max": 80
+      },
+      {
+       "f": "address",
+       "type": "text",
+       "max": 160
+      },
+      {
+       "f": "postcode",
+       "type": "text",
+       "max": 10
+      },
+      {
+       "f": "lead",
+       "type": "number",
+       "min": 0,
+       "max": 240,
+       "say": "minutes to get there; the lesson's line says when to leave"
+      },
+      {
+       "f": "meet",
+       "type": "text",
+       "max": 60,
+       "say": "Online's Google Meet link"
+      }
+     ]
+    },
     "tracks": {
      "say": "A TRACK (owner, 28 Nov: reading tracks): an ordered list of passages with a bookmark that moves only on a tick; a step names one per cycle (the item's `tracks`), its bookmark in the owner's private cell (`marks`). Each recipe below is made mechanically into the public data/tracks.json by tools/tracks-gen.js from the site's public-domain texts (data/bible KJV, data/orthodox); `loop` starts again after the last.",
      "file": "data/tracks.json",
@@ -1820,7 +1857,26 @@
       "f": "moved",
       "type": "titles",
       "max": 33,
-      "say": "single occurrences moved (RECURRENCE-ID), each '<its start>=<its new start>'"
+      "say": "single occurrences moved (RECURRENCE-ID), each '<its start>=<its new start>'; a lesson's learner swapped for that date only adds '=<out id>><in id>' (owner, 28 Nov: a sibling instead; backend/booking.gs lessonWhoPure_)"
+     },
+     {
+      "f": "through",
+      "type": "text",
+      "max": 60,
+      "def": "@family",
+      "say": "a lesson's business (owner, 28 Nov): @family or another company's name; only @family carries a price, an invoice or tutor pay (backend/booking.gs lessonOursPure_)"
+     },
+     {
+      "f": "learners",
+      "type": "titles",
+      "max": 40,
+      "say": "a lesson's learners, person ids (owner, 28 Nov: siblings share one lesson)"
+     },
+     {
+      "f": "placeId",
+      "type": "text",
+      "max": 40,
+      "say": "a lesson's place, one private record of the list's places"
      },
      {
       "f": "course",

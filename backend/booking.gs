@@ -413,12 +413,67 @@ function lessonForViewerPure_(ls, as) {
   if (as === 'child' || as === 'tutor' || (as === 'learner' && S(ls.payerId) !== S(ls.learnerId))) LESSON_MONEY.forEach(k => { delete o[k]; });
   if (as !== 'admin') delete o.paid;
   if (as !== 'tutor' && as !== 'admin') delete o.tutorPayPence;
+  if (!lessonOursPure_(ls)) LESSON_MONEY.concat(['tutorPayPence']).forEach(k => { delete o[k]; });
   return o;
 }
 /* THE FIRST OCCURRENCE FROM `nowIso` ON (an event made a lesson counts forward only, owner 28 Nov), or ''. Pure. */
 function lessonFirstFromPure_(it, nowIso) {
   const d = new Date(Date.parse(S(nowIso).slice(0, 10) + 'T00:00Z') + 400 * 864e5).toISOString().slice(0, 10);
   return lessonOccurPure_(it, d).find(o => o >= S(nowIso).slice(0, 16)) || '';
+}
+/* THROUGH WHOM IT IS BOOKED (owner, 28 Nov): `through` is '@family' or another company's name; only an @family lesson carries a price, an
+   invoice or tutor pay. None given is @family. Pure. */
+const LESSON_US = '@family';
+const lessonOursPure_ = ls => { const t = S(ls && ls.through).trim().toLowerCase().replace(/[.\s]+$/, ''); return !t || t === LESSON_US; };
+/* WHO COMES TO ONE OCCURRENCE (owner, 28 Nov: siblings): the lesson's `learners` (else its learnerId), with a swap for that date only, kept
+   the .ics way as a RECURRENCE-ID override in `moved`: '<its start>=<its start, or a new one>=<out id>><in id>'. `occ` is the occurrence as
+   drawn (the moved start). Pure. */
+function lessonWhoPure_(ls, occ) {
+  let who = (Array.isArray(ls && ls.learners) && ls.learners.length ? ls.learners : [S(ls && ls.learnerId)]).map(S).filter(Boolean);
+  (Array.isArray(ls && ls.moved) ? ls.moved : []).forEach(x => { const p = S(x).split('='), sw = /^([^>]+)>(.+)$/.exec(S(p[2]).trim());
+    if (!sw || (S(p[1]) || S(p[0])).slice(0, 16) !== S(occ).slice(0, 16)) return;
+    who = who.map(id => (id === sw[1] ? sw[2] : id)); });
+  return who.filter((x, i, a) => a.indexOf(x) === i);
+}
+/* EVERYONE WHO COMES TO ANY OCCURRENCE: its learners and anyone swapped in for a date. Pure. */
+const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls && ls.moved) ? ls.moved : []).map(x => (/>(.+)$/.exec(S(S(x).split('=')[2])) || [])[1]).filter(Boolean))
+  .filter((x, i, a) => a.indexOf(x) === i);
+/* THE MONEY A LESSON MAKES, never stored (owner, 28 Nov): two Docket items derived from it. On the booking's first day, "Invoice <family> —
+   £X (N lessons)": one price formula (perLessonPence) times the lessons booked from start to end, plus what the family's previous booking with
+   this tutor came out different by (lessons cancelled or added after it was invoiced land on this invoice). "Pay <tutor> — £Y (N lessons)":
+   the tutor's pay per lesson times the lessons actually taught (past, not cancelled) and not yet paid. `paid` holds the ticks: `invoice` (a
+   day) and `pay` (lessons paid so far). Another company's lesson makes neither. `names` { family, tutor }; `prior` the previous booking or
+   null. Pure. */
+function lessonMoneyPure_(ls, nowIso, names, prior) {
+  if (!ls || !lessonOursPure_(ls) || !(N(ls.perLessonPence) > 0)) return [];
+  const now = S(nowIso).slice(0, 16).replace(' ', 'T'), nm = names || {}, paid = ls.paid && typeof ls.paid === 'object' ? ls.paid : {};
+  const booked = Array.isArray(ls.dates) ? ls.dates : [], held = l => lessonOccurPure_(l, S(l.end)).filter(d => d >= S(l.from || '').slice(0, 10));
+  const real = held(ls), first = booked[0] || real[0] || '';
+  const per = N(ls.perLessonPence), tper = booked.length ? Math.round(N(ls.tutorPayPence) / booked.length) : 0;
+  const carry = prior && lessonOursPure_(prior) && Array.isArray(prior.dates) ? held(prior).length - prior.dates.length : 0;
+  const out = [], pounds = p => '\u00a3' + (Math.round(p) / 100).toFixed(2), ls_ = n => n + (Math.abs(n) === 1 ? ' lesson' : ' lessons');
+  if (first && now.slice(0, 10) >= first.slice(0, 10)) {
+    const n = booked.length + carry;
+    out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: first.slice(0, 10), n, pence: n * per,
+      title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(n * per) + ' (' + ls_(n) + ')', done: !!paid.invoice });
+  }
+  const taught = real.filter(d => d < now).length, owed = taught - Math.max(0, Math.floor(N(paid.pay) || 0));
+  if (tper > 0 && owed > 0) out.push({ id: 'PAY-' + S(ls.id) + '-' + taught, kind: 'pay', lessonId: S(ls.id), term: 'pay:' + taught, n: owed, pence: owed * tper,
+    title: 'Pay ' + S(nm.tutor || 'tutor') + ' \u2014 ' + pounds(owed * tper) + ' (' + ls_(owed) + ')', done: false });
+  return out;
+}
+/* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, lead (minutes to get there), meet (Online's Google Meet link) },
+   kept with the lessons (the `places` list of a lessons cell), never on the public venues list; a lesson points to it by `placeId`. By id, else
+   by name (any case). Pure. */
+function placeFindPure_(places, id, name) {
+  const L = Array.isArray(places) ? places : [], k = v => S(v).trim().toLowerCase();
+  return L.find(p => S(id) && S(p.id) === S(id)) || L.find(p => k(name) && k(p.name) === k(name)) || null;
+}
+/* EVERY PLACE ON THE SITE (each lessons cell's `places`). */
+function allPlaces_() {
+  const out = [];
+  read(TAB.people).rows.forEach(r => { let c = null; try { c = JSON.parse(S(r.lessons)); } catch (e) { c = null; } if (c && Array.isArray(c.places)) c.places.forEach(p => out.push(p)); });
+  return out;
 }
 /* A PERSON'S LESSONS CELL, read; never throws. */
 function lessonsOfRow_(r) {
@@ -429,11 +484,11 @@ function lessonsOfRow_(r) {
 function lessonViewAs_(viewer, ls) {
   if (!viewer || !ls) return '';
   const id = S(viewer.person_id);
-  if (id && id === S(ls.learnerId)) return isChild_(viewer) ? 'child' : (id === S(ls.payerId) ? 'payer' : 'learner');
+  if (id && (id === S(ls.learnerId) || lessonAllWhoPure_(ls).indexOf(id) >= 0)) return isChild_(viewer) ? 'child' : (id === S(ls.payerId) ? 'payer' : 'learner');
   if (id && id === S(ls.payerId)) return 'payer';
   if (rankAtLeast_(viewer, 'admin')) return 'admin';
   if (id && id === S(ls.tutorId)) return 'tutor';
-  if (id && acceptedParents(S(ls.learnerId)).some(p => S(p.person_id) === id)) return 'payer';
+  if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => S(p.person_id) === id))) return 'payer';
   return '';
 }
 /* EVERY LESSON ON THE SITE, each with the people row it lives on. */
@@ -1159,6 +1214,7 @@ const PERMISSIONS = {
   item: ['anyone', 'member', 'child', 'admin'],
   joinWaitlist: ['member', 'admin'],
   lessonPaid: ['member', 'child', 'admin'],
+  lessonSwap: ['member', 'admin'],
   lessons: ['member', 'child', 'admin'],
   libExport: ['admin'],
   libImport: ['admin'],
@@ -1183,6 +1239,7 @@ const PERMISSIONS = {
   photoFile: ['member', 'child', 'admin'],
   pinLink: ['anyone', 'member', 'child', 'admin'],
   pinShow: ['admin'],
+  placeSave: ['admin'],
   pushSet: ['member', 'child', 'admin'],
   pushState: ['member', 'child', 'admin'],
   pushSubscribe: ['member', 'child', 'admin'],

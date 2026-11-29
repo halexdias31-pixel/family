@@ -416,8 +416,10 @@ function lessonEnd_(body, it) {
   if (u) return u[1] + '-' + u[2] + '-' + u[3];
   return S(it.rrule) ? '' : S(it.start).slice(0, 10);
 }
-function lessonSave_(t, row, list) {
-  const cell = JSON.stringify({ v: 1, lessons: list });
+function lessonSave_(t, row, list, places) {
+  let had = null; try { had = JSON.parse(S(row && row.lessons)); } catch (e) { had = null; }
+  const keep = places || (had && Array.isArray(had.places) ? had.places : null);
+  const cell = JSON.stringify(Object.assign({ v: 1, lessons: list }, keep && keep.length ? { places: keep } : {}));
   if (cell.length > LESSONS_CELL_MAX) return 'That would be more lessons than one account holds.';
   if (!setCell(t, row, 'lessons', cell)) return 'The people tab has no lessons column.';
   return '';
@@ -430,8 +432,18 @@ function lessonShape_(me, body, it) {
   const byName = S(body.learner) ? acceptedChildren(S(me.person_id)).find(c => key(personDisplayName(c)) === key(body.learner) || key(c.first_name) === key(body.learner)) : null;
   const learner = S(body.learnerId) ? findPerson('', S(body.learnerId)) : (byName || me);
   if (!learner) return { error: 'Who is the lesson for?' };
-  const mine = S(learner.person_id) === S(me.person_id) || acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === S(learner.person_id));
+  const yours = p => S(p.person_id) === S(me.person_id) || acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === S(p.person_id));
+  /* SIBLINGS (owner, 28 Nov): one lesson, its learners; the first is where it is kept. */
+  const more = (Array.isArray(body.learnerIds) ? body.learnerIds : S(body.learnerIds).split(',')).map(x => S(x).trim()).filter(Boolean).map(x => findPerson('', x));
+  if (more.some(x => !x)) return { error: 'Who is the lesson for?' };
+  const group = [learner].concat(more).filter((x, i, a) => a.findIndex(y => S(y.person_id) === S(x.person_id)) === i);
+  const mine = group.every(yours);
   if (!mine && !admin) return { error: 'You can book only for yourself or your own children.', why: 'not-yours' };
+  /* THROUGH WHOM (owner, 28 Nov): @family, or another company's name; only an @family lesson is priced. */
+  const through = S(body.through || it.through).trim().slice(0, 60) || LESSON_US, ours = lessonOursPure_({ through });
+  /* ITS PLACE, one private record (placeId, else a place's name); Online carries the Meet link. */
+  const place = placeFindPure_(allPlaces_(), S(body.placeId || it.placeId), S(body.place || body.venue));
+  if (S(body.placeId) && !place) return { error: 'That place is not one of yours: add it first.' };
   /* THE PAYER: the booker, or (an admin making it) the one named, else a parent of the learner, else the learner. */
   const named = admin && S(body.payerId) ? findPerson('', S(body.payerId)) : null;
   const payer = named || (admin && !mine ? (acceptedParents(S(learner.person_id))[0] || learner) : me);
@@ -442,6 +454,7 @@ function lessonShape_(me, body, it) {
   if (minutes < 15 || minutes > LESSON_MINUTES_MAX) return { error: 'A lesson is 15 minutes to ' + (LESSON_MINUTES_MAX / 60) + ' hours.' };
   if (lsMin_(it.start) == null) return { error: 'When is the first lesson?' };
   if (it.rrule && !/^(RRULE:)?FREQ=(WEEKLY|DAILY)(;[A-Z]+=[A-Z0-9,]+)*$/i.test(it.rrule)) return { error: 'That repeat is not one the calendar reads.' };
+  const meet = (place && lessonMeet_(place.meet)) || lessonMeet_(body.meet);
   if (S(body.meet) && !lessonMeet_(body.meet)) return { error: 'An online lesson takes a Google Meet link (https://meet.google.com/…).' };
   /* FROM TODAY (or the first one) TO THE END DATE, EVERY WEEK, NO HOLIDAY SKIPPED: money counts forward only (owner, 28 Nov). */
   const end = lessonEnd_(body, it);
@@ -453,15 +466,15 @@ function lessonShape_(me, body, it) {
   /* THE TUTOR'S YES IN ADVANCE, and nobody booked twice. */
   if (!lessonInAvailPure_(dates, minutes, availSet(tutor.availability)))
     return { error: personDisplayName(tutor) + ' is not free then: choose a time inside their availability.', why: 'not-free' };
-  const price = lessonPrice_(body, tutor, dates, minutes);
+  const price = ours ? lessonPrice_(Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), meet }), tutor, dates, minutes) : {};
   if (!price) return { error: 'That lesson could not be priced.' };
   const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);
   const ls = Object.assign({}, it, { kind: 'lesson', start: it.start, minutes, rrule: S(it.rrule), rdate: Array.isArray(it.rdate) ? it.rdate : [],
     exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], dates, term: S(plan.term.name), from, end,
-    tutorId: S(tutor.person_id), learnerId: S(learner.person_id), payerId: S(payer.person_id),
+    tutorId: S(tutor.person_id), learnerId: S(learner.person_id), learners: group.map(x => S(x.person_id)), payerId: S(payer.person_id), through, placeId: place ? S(place.id) : '',
     subject: S(body.subject || it.subject).slice(0, 60), level: S(body.level || it.level).slice(0, 40),
-    venue: S(body.venue).slice(0, 80), room: S(body.room).slice(0, 60), meet: lessonMeet_(body.meet),
-    totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence, paid: {}, bookedAt: now });
+    venue: (place ? S(place.name) : S(body.venue)).slice(0, 80), room: S(body.room).slice(0, 60), meet,
+    paid: {}, bookedAt: now }, ours ? { totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence } : {});
   if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, 120);
   return { ls, tutor, learner };
 }
@@ -556,9 +569,22 @@ function postLessonRequest_(body, action, began) {
 function postLessons_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
-  const out = [];
+  const out = [], places = allPlaces_(), now = lsIso_(Math.floor(Date.now() / 6e4));
   allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;
-    if (o) { o.learner = fmtName_(x.row); o.tutor = fmtName_(findPerson('', S(x.ls.tutorId)) || ''); o.as = as; out.push(o); } });
+    if (!o) return;
+    const tutor = findPerson('', S(x.ls.tutorId)), named = id => { const p = findPerson('', S(id)); return p ? fmtName_(p) : ''; };
+    o.learner = (Array.isArray(x.ls.learners) && x.ls.learners.length > 1 ? x.ls.learners.map(named).filter(Boolean).join(', ') : '') || fmtName_(x.row);
+    o.tutor = fmtName_(tutor || ''); o.as = as;
+    /* ITS PLACE to everyone it is shared with (the address is how they get there), never to anyone else. */
+    const pl = placeFindPure_(places, S(x.ls.placeId), '');
+    if (pl) o.place = { name: S(pl.name), address: S(pl.address), postcode: S(pl.postcode), lead: Math.max(0, Math.round(N(pl.lead) || 0)) };
+    /* THE MONEY ITEMS, derived (the owner's Docket alone): the invoice on the first day, the tutor's pay from lessons taught. */
+    if (as === 'admin') {
+      const prior = allLessons_().map(y => y.ls).filter(y => S(y.id) !== S(x.ls.id) && lessonOursPure_(y) && S(y.payerId) === S(x.ls.payerId) && S(y.tutorId) === S(x.ls.tutorId) && S(y.end) && S(y.end) < S((x.ls.dates || [])[0] || x.ls.start).slice(0, 10))
+        .sort((a, b) => (S(a.end) < S(b.end) ? 1 : -1))[0] || null;
+      o.money = lessonMoneyPure_(x.ls, now, { family: named(x.ls.payerId), tutor: o.tutor }, prior);
+    }
+    out.push(o); });
   return jsonOut({ success: true, lessons: out });
 }
 /* --- THE PAID TICK (owner, 28 Nov): per term, the owner's/an admin's private note that the family has paid (off the site); nobody else sees it. */
@@ -574,13 +600,67 @@ function postLessonPaid_(body, action, began) {
     if (!row) return refuse_('err-no-lesson', 'not-found');
     const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId));
     ls.paid = Object.assign({}, ls.paid && typeof ls.paid === 'object' ? ls.paid : {});
-    if (TRUE_(body.paid)) ls.paid[term] = lsDay_(new Date()); else delete ls.paid[term];
+    /* THE TUTOR'S PAY TICK ('pay:<lessons taught>') marks every lesson taught so far paid; anything else is a day-stamped tick (the invoice's). */
+    const pay = /^pay:(\d+)$/.exec(term);
+    if (pay) { if (TRUE_(body.paid)) ls.paid.pay = Math.max(N(ls.paid.pay) || 0, +pay[1]); else delete ls.paid.pay; }
+    else if (TRUE_(body.paid)) ls.paid[term] = lsDay_(new Date()); else delete ls.paid[term];
     const why = lessonSave_(t, row, list);
     if (why) return jsonOut({ error: why });
     out = ls;
   }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
   if (early) return early;
   return jsonOut({ success: true, lesson: lessonForViewerPure_(out, 'admin') });
+}
+
+/* --- A PLACE (owner, 28 Nov): the owner keeps each place once, privately (name, address, postcode, lead minutes, Online's Meet link), in their own
+   lessons cell's `places`; lessons point to it. Same id (or name) replaces it. */
+function postPlaceSave_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: 'Only the owner keeps places.', why: 'admin-only' });
+  const name = S(body.name).trim().slice(0, 80);
+  if (!name) return jsonOut({ error: 'What is the place called?' });
+  if (S(body.meet) && !lessonMeet_(body.meet)) return jsonOut({ error: 'An online place takes a Google Meet link (https://meet.google.com/...).' });
+  const lead = Math.round(N(body.lead) || 0);
+  if (lead < 0 || lead > 240) return jsonOut({ error: 'Getting there is 0 to 240 minutes.' });
+  let out = null;
+  const early = withWriteLock_(() => {
+    clearCache();
+    const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === S(me.person_id));
+    let c = null; try { c = JSON.parse(S(row && row.lessons)); } catch (e) { c = null; }
+    const list = c && Array.isArray(c.places) ? c.places : [], was = placeFindPure_(list, S(body.id), name);
+    const p = { id: was ? S(was.id) : 'PL-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), name, address: S(body.address).slice(0, 160),
+      postcode: S(body.postcode).toUpperCase().slice(0, 10), lead, meet: lessonMeet_(body.meet) };
+    const why = lessonSave_(t, row, lessonsOfRow_(row), list.filter(x => x !== was).concat([p]));
+    if (why) return jsonOut({ error: why });
+    out = p;
+  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
+  return early || jsonOut({ success: true, place: out });
+}
+/* --- ONE DATE'S LEARNER SWAPPED (owner, 28 Nov: a sibling instead, that date only): a RECURRENCE-ID override in `moved`
+   ('<start>=<start>=<out>><in>'); the payer (a parent of both) or the owner. The price is not changed (a swap is the same lesson). */
+function postLessonSwap_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
+  const at = S(body.date).slice(0, 16), out_ = S(body.out), in_ = S(body.in);
+  let res = null;
+  const early = withWriteLock_(() => {
+    clearCache();
+    const t = read(TAB.people), row = t.rows.find(r => lessonsOfRow_(r).some(x => S(x.id) === S(body.lessonId)));
+    if (!row) return refuse_('err-no-lesson', 'not-found');
+    const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId)), as = lessonViewAs_(me, ls);
+    if (as !== 'payer' && as !== 'admin') return jsonOut({ error: 'Only the family who pays, or the owner, can swap who comes.', why: 'not-yours' });
+    if (lessonOccurPure_(ls, S(ls.end)).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' });
+    if (lessonWhoPure_(ls, at).indexOf(out_) < 0) return jsonOut({ error: 'They are not coming to that lesson.' });
+    const kid = findPerson('', in_);
+    if (!kid || (as !== 'admin' && !acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === in_)))
+      return jsonOut({ error: 'Swap in only one of your own children.', why: 'not-yours' });
+    const same = x => { const p = S(x).split('='); return !!p[2] && (S(p[1]) || S(p[0])).slice(0, 16) === at && p[2].split('>')[0] === out_; };
+    ls.moved = (Array.isArray(ls.moved) ? ls.moved : []).filter(x => !same(x)).concat([at + '=' + at + '=' + out_ + '>' + in_]);
+    const why = lessonSave_(t, row, list);
+    if (why) return jsonOut({ error: why });
+    res = ls;
+  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
+  return early || jsonOut({ success: true, lesson: lessonForViewerPure_(res, lessonViewAs_(me, res) || 'payer') });
 }
 
 /* THE PAYER'S RECEIPT AND THE TUTOR'S NOTE for a new lesson (addLesson): the tutor is told, never asked (owner, 27 Nov). */

@@ -87,6 +87,8 @@
   {"name":"addLesson","handler":"postAddLesson_","roles":"tiers","feature":true},
   {"name":"makeLesson","handler":"postMakeLesson_","roles":"grownUp","feature":true},
   {"name":"lessonPaid","handler":"postLessonPaid_","roles":"signedIn"},
+  {"name":"lessonSwap","handler":"postLessonSwap_","roles":"grownUp"},
+  {"name":"placeSave","handler":"postPlaceSave_","roles":["admin"]},
   {"name":"lessons","handler":"postLessons_","roles":"signedIn"},
   {"name":"joinWaitlist","handler":"postJoinWaitlist_","roles":"grownUp","feature":true},
   {"name":"openWaitlist","handler":"postOpenWaitlist_","roles":["admin"],"feature":true},
