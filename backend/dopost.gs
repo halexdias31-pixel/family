@@ -150,7 +150,7 @@ function postActions_() {
     signOut: postSignOut_,
     videoPart: postVideoPart_,
     photoFile: postPhotoFile_,
-    saveTimetable: (b, a, g) => postSaveTimetable_(b, 'timetable:save', g),
+    saveTimetable: (b, a, g) => itemSave_(b, 'timetable:save', g),
     savePhoto: postSavePhoto_,
     setMyRoles: postSetMyRoles_,
     claimChild: postClaimChild_,

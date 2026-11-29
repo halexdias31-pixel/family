@@ -206,10 +206,10 @@ function itemField_(F, v) {
   const say = why => ({ bad: F.f + ' ' + why });
   if (v === undefined || v === null || S(v) === '') {
     if (F.need) return say('is needed.');
-    return { v: F.def !== undefined ? F.def : '' };
+    return { v: F.def !== undefined ? F.def : F.type === 'flag' && F.as ? F.as[1] : '' };
   }
   const t = F.type || 'text', s = S(v).trim();
-  if (t === 'flag') return { v: TRUE_(v) ? 'TRUE' : '' };
+  if (t === 'flag') return { v: (F.as || ['TRUE', ''])[TRUE_(v) ? 0 : 1] };
   if (F.max && s.length > F.max && t !== 'number') return say('is longer than ' + F.max + '.');
   if (t === 'text') return { v: s };
   if (t === 'word') return { v: norm(s) };
@@ -256,6 +256,7 @@ function itemFind_(kind, spec, item, body) {
 }
 function itemViewerOf_(body) { return itemViewer_(findPerson('', S(body.personId)) || null); }
 function itemSaveOf_(kind, body, v) {
+  if (Object.prototype.hasOwnProperty.call(ITEM_CELL_KINDS, kind)) return itemCellSave_(kind, ITEM_CELL_KINDS[kind], body, v);
   const spec = itemKind_(kind);
   if (!spec || !spec.fields) return { error: 'That kind cannot be saved here.', why: 'kind' };
   if (spec.toggle && !TRUE_(body[spec.toggle])) return itemDeleteOf_(kind, body, v);
@@ -286,6 +287,88 @@ function itemDeleteOf_(kind, body, v) {
   clearCache();
   return { ok: true, kind, id: have.id, gone: true };
 }
+/* ---------- A KIND STORED IN CELLS (kinds.json `cells`, owner 29 Nov): `store.in` "person" (a column of a person's row) or "config" (key rows of */
+/* the config tab). `store.whose`: "self" (the token's row, or `targetId` when an admin, or a parent for their own child) or a field naming the */
+/* row (`who`/`whoId`). `store.from`: where the fields are in the request ("set" for an object of them; else the body). `store.partial`: only */
+/* the fields sent are written. `pre`/`post` name a declared precondition and answer (ITEM_HOOKS_), e.g. the Docket's stale-base check. */
+function itemCellWhose_(spec, body, v) {
+  const st = spec.store, t = read(TAB.people);
+  if (st.whose === 'who') {
+    const r = findPerson(S(body.who), S(body.whoId));
+    return r ? { t, r } : { error: text_('err-no-such-person'), why: 'not-found' };
+  }
+  const want = S(body.targetId);
+  if (!want || want === v.id) return { t, r: t.rows.find(x => S(x.person_id) === v.id) || v.row };
+  const r = t.rows.find(x => S(x.person_id) === want);
+  if (!r) return { error: text_('err-no-that-account'), why: 'not-found' };
+  const mine = acceptedChildren(v.id).some(c => S(c.person_id) === want);
+  if (!v.admin && !(st.family && mine)) return { error: text_('err-not-authorised'), why: 'owner' };
+  return { t, r, other: true };
+}
+const ITEM_HOOKS_ = {
+  /* A TIMETABLE IS SEVEN DAYS OF LISTS. */
+  timetable: { pre: (it) => { let t = null; try { t = JSON.parse(S(it.timetable)); } catch (e) { t = null; }
+    return t && Array.isArray(t.days) && t.days.length === 7 && t.days.every(Array.isArray) ? '' : 'That is not a timetable — nothing was saved.'; } },
+  /* THE DOCKET: a save based on a stale cell is refused, the cell sent back (todoBase_); the cell is folded and tidied (todoTidy_). */
+  todo: {
+    pre: (it, body, r) => S(body.base) !== todoBase_(S(r.todo)) ? { error: 'Your Docket changed elsewhere — reloaded', stale: true, todo: S(r.todo), base: todoBase_(S(r.todo)) } : '',
+    tidy: it => ({ todo: todoTidy_(S(it.todo)) }),
+    post: (it) => ({ success: true, base: todoBase_(it.todo) }) },
+  /* WHICH EMAILS: the column is the email kind's own (NOTIFY_KINDS), never an always-sent one, only one that reaches them; `yes`/`no`. */
+  notify: {
+    pre: (it, body, r, v) => { const k = S(body.kind), K = Object.prototype.hasOwnProperty.call(NOTIFY_KINDS, k) ? NOTIFY_KINDS[k] : null;
+      if (!K) return 'There is no email called "' + k + '" to turn on or off. Nothing was changed.';
+      if (K.always) return '"' + K.label + '" is always sent — ' + K.why + '. Nothing was changed.';
+      if (whoMay_(r, 'admin') && S(body.targetId) && S(body.targetId) !== S(findPerson('', S(body.personId)).person_id)) return 'An admin chooses their own emails. Nothing was changed.';
+      if (v && !v.admin && S(r.person_id) !== v.id && addressPending_(v.row)) return confirmFirst_(v.row, 'you can choose what ' + (S(r.first_name) || 'they') + ' is emailed');
+      if (!notifyHow_(r, K).length) return '"' + K.label + '" is not an email that reaches them. Nothing was changed.';
+      return ''; },
+    tidy: (it, body) => { const K = NOTIFY_KINDS[S(body.kind)]; return { [K.col]: TRUE_(it.on) ? 'yes' : 'no' }; },
+    post: (it, body, r) => ({ success: true, kind: S(body.kind), on: TRUE_(body.on), personId: S(r.person_id), notify: notifyOf_(r) }) },
+  /* THE SITE'S WORDS: `set` merged into, `reset` taken out of, the one `words` row (wordsClean_). */
+  words: {
+    tidy: (it, body, t) => { const row = t.rows.find(x => norm(x.key) === WORDS_KEY), now = wordsClean_(row ? row.value : '');
+      const set = wordsClean_(body.set && typeof body.set === 'object' ? body.set : {});
+      Object.keys(set).forEach(k => { now[k] = set[k]; }); (Array.isArray(body.reset) ? body.reset : []).forEach(k => { delete now[S(k)]; });
+      return { [WORDS_KEY]: JSON.stringify(now) }; },
+    pre: (it) => S(it[WORDS_KEY]).length > WORDS_MAX ? 'Too many words to keep. Reset some first.' : '',
+    post: (it) => ({ success: true, words: JSON.parse(it[WORDS_KEY]) }) },
+  /* THE BUSINESS PROFILE: every key's row as it now stands, for the admin's form. */
+  business: { post: (it, body, t) => { const out = {}; POLICY_KEYS.forEach(k => { const row = t.rows.find(x => norm(x.key) === k); out[k] = row ? S(row.value) : ''; });
+    return { success: true, business: out }; } },
+};
+function itemCellSave_(kind, spec, body, v) {
+  if (!itemMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
+  const st = spec.store, H = ITEM_HOOKS_[st.hook || kind] || {};
+  const src = st.from === 'set' ? (body.set && typeof body.set === 'object' ? body.set : {}) : body;
+  const fields = (spec.fields || []).filter(F => !st.partial || src[F.from || F.f] !== undefined);
+  const made = itemFromRequest_(Object.assign({}, spec, { fields }), st.from === 'set' ? { data: src } : body, v);
+  if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
+  let it = made.item;
+  if (st.in === 'config') {
+    const t = read(TAB.config);
+    if (!t.sheet) return { error: 'There is no config tab to keep that on.' };
+    if (H.tidy) it = H.tidy(it, body, t);
+    const no = H.pre ? H.pre(it, body, t) : '';
+    if (no) return typeof no === 'string' ? { error: no } : no;
+    Object.keys(it).forEach(k => { const row = t.rows.find(x => norm(x.key) === k);
+      if (row) setCell(t, row, 'value', it[k]); else addRow(t, { key: k, value: it[k], what_it_does: S(st.note) }); });
+    if (Object.keys(it).length) clearCache();
+    return H.post ? H.post(it, body, read(TAB.config)) : { success: true, item: it };
+  }
+  const w = itemCellWhose_(spec, body, v);
+  if (w.error) return w;
+  const no = H.pre ? H.pre(it, body, w.r, v) : '';
+  if (no) return typeof no === 'string' ? { error: no } : no;
+  if (H.tidy) it = H.tidy(it, body, w.r);
+  const miss = Object.keys(it).filter(c => w.t.headers.indexOf(c) < 0);
+  if (miss.length) return { error: 'The sheet has no `' + miss.join('`, `') + '` column. Open the site once as an admin — nothing was saved.' };
+  setCells(w.t, w.r, it);
+  clearCache();
+  if (w.other && typeof lensLog_ === 'function') lensLog_(v.row, w.r, kind + ':save', Object.keys(it));
+  return H.post ? H.post(it, body, w.r) : { success: true, item: it };
+}
+
 /* THE DOOR HANDLERS actions.json names (`itemSave_`, `itemDelete_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
 function itemSave_(body, action, began) { return jsonOut(itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body))); }
 function itemDelete_(body, action, began) { return jsonOut(itemDeleteOf_(S(action).split(':')[0], body, itemViewerOf_(body))); }

@@ -223,43 +223,12 @@ function postPinShow_(body, action, began) {
 }
 
 /* ---------- EDIT WORDS IN PLACE (497): `set: {key: text}` and `reset: [key]` merged into config's one `words` row ---------- */
-function postWordsSave_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me || !rankAtLeast_(me, 'admin')) return refuse_('err-not-authorised', 'not-allowed');
-  const t = read(TAB.config);
-  if (!t.sheet) return jsonOut({ error: 'There is no config tab to keep the words on.' });
-  const row = t.rows.find(r => norm(r.key) === WORDS_KEY);
-  const now = wordsClean_(row ? row.value : '');
-  const set = wordsClean_(body.set && typeof body.set === 'object' ? body.set : {});
-  Object.keys(set).forEach(k => { now[k] = set[k]; });
-  (Array.isArray(body.reset) ? body.reset : []).forEach(k => { delete now[S(k)]; });
-  const value = JSON.stringify(now);
-  if (value.length > WORDS_MAX) return jsonOut({ error: 'Too many words to keep. Reset some first.' });
-  if (row) setCell(t, row, 'value', value);
-  else addRow(t, { key: WORDS_KEY, value: value, what_it_does: 'The site\'s words an admin typed in place over the code\'s (497), {card|slot: text}. Empty: the code\'s own words.' });
-  clearCache();
-  return jsonOut({ success: true, words: now });
-}
+/* `postWordsSave_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.words). */
 
 
 /* THE BUSINESS PROFILE'S ROWS (owner, 28 Nov): admin only, by the item table and here; `set` writes POLICY_KEYS only, an empty one reads. */
 /* The answer is the rows themselves (the address whole), for the admin's form; the payload carries only `policyContacts_`. */
-function postBusinessSave_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me || !rankAtLeast_(me, 'admin')) return refuse_('err-not-authorised', 'not-allowed');
-  const t = read(TAB.config);
-  if (!t.sheet) return jsonOut({ error: 'There is no config tab to keep the business on.' });
-  const set = body.set && typeof body.set === 'object' ? body.set : {}, out = {};
-  POLICY_KEYS.forEach(k => { const row = t.rows.find(r => norm(r.key) === k); out[k] = row ? S(row.value) : ''; });
-  Object.keys(set).filter(k => POLICY_KEYS.indexOf(k) !== -1).forEach(k => {
-    const value = S(set[k]).trim().slice(0, 300), row = t.rows.find(r => norm(r.key) === k);
-    out[k] = value;
-    if (row) setCell(t, row, 'value', value);
-    else addRow(t, { key: k, value: value, what_it_does: 'The business profile and the policies (owner, 28 Nov).' });
-  });
-  if (Object.keys(set).length) clearCache();
-  return jsonOut({ success: true, business: out });
-}
+/* `postBusinessSave_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.business). */
 
 /* A PERSON FACT (kinds.json person.facts): admin only by PERMISSIONS; one row appended, `what` from PERSON_FACT_KEYS, as_of today unless given. */
 /* `postFactSet_` WAS HERE: a fact is the one generic save, appended (items.gs itemSave_, kinds.json stored.fact). */

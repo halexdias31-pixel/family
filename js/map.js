@@ -311,7 +311,7 @@ function dkWhen_(at, now) {
   const hhmm = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   return text_('dk-from', { at: (d ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][wd] + ' ' : '') + hhmm });
 }
-/* ON EVERY LOAD: a one-off ticked before today leaves (the backend's postSaveTodo_ does the same on each save). */
+/* ON EVERY LOAD: a one-off ticked before today leaves (the backend's Docket save, items.gs itemSave_, does the same). */
 const dkTidy_ = items => items.filter(it => it && !dkGone_(it));
 /* ONE LIST: an older cell's lists are read as one, in their order; what else the cell holds is kept as it was (DK.rest). */
 function dkLoad_() {
