@@ -31,7 +31,7 @@ function check(price) {
 }
 /* EACH BREAK, made in the served source (backend/cards-gen.gs priceCore_) and caught every run. */
 const MUTS = [
-  ['charged per child', 'pence_(knobs.travelFee() * lessons)', 'pence_(knobs.travelFee() * lessons * (p.rows.n || 1))'],
+  ['charged per child', 'money_(knobs.travelFee() * lessons)', 'money_(knobs.travelFee() * lessons * (p.rows.n || 1))'],
   ['charged online too', '(hoursTotal && !p.online && rate > 0)', '(hoursTotal && rate > 0)'],
   ['@family. takes a cut', '(tutor * scale + travel)', '(tutor * scale + travel * 0.8)'],
   ['a fixed £5, not the config row', "cvD('travel_fee', 5)", '5'],
@@ -39,7 +39,7 @@ const MUTS = [
 /* THE QUOTE CARD (js/price-rows.js): an in-person quote has a Travel row saying the lessons, the fee each and the total; online has none. */
 function cardOf(rowsSrc) {
   const s = rowsSrc.slice(0, rowsSrc.indexOf('\n/* ---------- WHAT A TUTOR WROTE'));
-  return new Function('text_', 'fmtMoney_', 'dash_', 'plural_', 'pence_', 'runningAfter', 'cardBlock_', 'esc',
+  return new Function('text_', 'fmtMoney_', 'dash_', 'plural_', 'money_', 'runningAfter', 'cardBlock_', 'esc',
     s + '\nreturn { PRICE_ROWS, priceCells };')(k => k, n => '£' + Number(n).toFixed(2), v => (v == null || v === '' ? '—' : v),
     (n, one) => (n === 1 ? one : one + 's'), x => Math.round(x * 100) / 100, () => 0, () => '', x => x);
 }

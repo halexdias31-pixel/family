@@ -117,7 +117,7 @@ function priceCells(row, L, fmt) {
   /* --- a fixed amount on the finished total: travel, per lesson, not discounted --------------- */
   if (row.kind === 'total-add') {
     out.mul = '× ' + L.lessons;
-    out.rate = signed(pence_(L.travel / L.lessons));
+    out.rate = signed(money_(L.travel / L.lessons));
     out.total = L.total > 0 ? fmtMoney_(L.wholeTotal) : dash_();
     return out;
   }
@@ -167,7 +167,7 @@ function priceCells(row, L, fmt) {
     }
     if (!m || m === 1) { out.mul = row.value && row.value(L) ? dash_() : ''; return out; }
     const base = row.of(L);
-    const perHour = pence_(runningAfter(row.key, L) - base);
+    const perHour = money_(runningAfter(row.key, L) - base);
     /* The multiplier AND the percentage. § */
     out.mul   = '× ' + Number(m).toFixed(m % 1 ? (m * 100 % 1 ? 3 : 2) : 0);
     out.rate  = signed(perHour, '/h');

@@ -199,8 +199,15 @@ const fmtHours_ = (a, b) => fmtTime_(a + ':00') + '–' + fmtTime_(b + ':00');
 const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
 /* Money always with pence: £12.00, and a minus sign before the pound. */
 /* ONE FORMATTER FOR MONEY (foundation 3): `fmtMoney_(n)` £12.00; `fmtMoney_(n, 'hour')` £12.00/h. A price shown at all is the caller's may_('prices'). */
-function fmtMoney_(n, style) {
-  const v = Number(n) || 0, m = (v < 0 ? '−' : '') + '£' + Math.abs(v).toFixed(2);
+/* THE PLACE'S OWN FORMAT (owner queue 29 Nov, 10): a person's or place's country (settings.json schoolYear.country when none) names the Intl locale every date, time, count and sum is said in. */
+const locale_ = c => 'en-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase();
+/* MONEY ROUNDS TO ITS CURRENCY'S SMALLEST COIN (settings.json `currency`): the minor unit is Intl's, never a written 100. */
+function minorUnit_(cur) {
+  try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur || SHARED_SETTINGS.currency }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }
+}
+function money_(x, cur) { const k = Math.pow(10, minorUnit_(cur)); return Math.round((Number(x) || 0) * k) / k; }
+function fmtMoney_(n, style, c) {
+  const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency }).format(Math.abs(v));
   return style === 'hour' ? m + '/h' : m;
 }
 /* Days of the week, short, Monday first: Mon Tue Wed Thu Fri Sat Sun. */

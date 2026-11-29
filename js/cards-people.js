@@ -230,7 +230,7 @@ const profSpan_ = ([a, b]) => fmtDate_(a, 'hours', b);
 function profSeat_(t) {
   if (!(Number(t.rate) > 0) || typeof seatShare_ !== 'function') return 0;
   const s = seatShare_(t);
-  return Math.round(Number(t.rate) * s.cUsed * 100) / 100;
+  return money_(Number(t.rate) * s.cUsed);
 }
 
 /* A TUTOR'S RATE AS SHOWN: £first-seat–full-class/h, or one rate when they take one seat (549). Display only; priceFrom charges. */
