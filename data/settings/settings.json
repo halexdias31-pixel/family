@@ -68,10 +68,10 @@
    "holiday": {"say": "holiday", "words": ["holiday", "christmas", "easter", "summer break", "break"]}
   },
   "exams": [
-   {"id": "sats", "name": "SATs", "onOrAfter": "05-08", "weekday": 1, "_rule": "KS2 SATs week: the second Monday of May (STA)"},
-   {"id": "elevenplus", "name": "11+", "onOrAfter": "09-06", "weekday": 6, "_rule": "grammar tests: the first Saturday on/after 6 Sep"},
-   {"id": "gcse", "name": "GCSE exams", "onOrAfter": "05-08", "weekday": 1, "_rule": "JCQ summer series: the Monday on/after 8 May"},
-   {"id": "alevel", "name": "A-level exams", "onOrAfter": "05-08", "weekday": 1, "_rule": "JCQ summer series: the Monday on/after 8 May"}
+   {"id": "sats", "name": "SATs", "onOrAfter": "05-08", "weekday": 1, "_rule": "KS2 SATs week: the second Monday of May (STA)", "say": "checked 29 Nov 2026: STA KS2 test weeks 13 May 2024, 12 May 2025, 11 May 2026, each the second Monday"},
+   {"id": "elevenplus", "name": "11+", "onOrAfter": "09-06", "weekday": 6, "_rule": "grammar tests: the first Saturday on/after 6 Sep", "say": "not verified 29 Nov 2026: each 11+ consortium (Kent, Bucks, CSSE, GL areas) sets its own September date; no one published rule to check against"},
+   {"id": "gcse", "name": "GCSE exams", "onOrAfter": "05-07", "weekday": 4, "_rule": "JCQ summer series: the Thursday on/after 7 May", "say": "checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"},
+   {"id": "alevel", "name": "A-level exams", "onOrAfter": "05-07", "weekday": 4, "_rule": "JCQ summer series: the Thursday on/after 7 May", "say": "checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"}
   ]
  },
  "schoolYear": {
