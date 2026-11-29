@@ -397,7 +397,7 @@ function lessonInAvailPure_(dates, minutes, avail) {
 function availFromGapsPure_(items, lessons, nowIso) {
   const pre = ['m', 'tu', 'w', 'th', 'f', 'sa', 'su'], d0 = S(nowIso).slice(0, 10), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';
-  const hi = lo + 7 * 1440, to = lsIso_(hi).slice(0, 10), busy = {};
+  const hi = lo + AVAIL_DAYS.length * 1440, to = lsIso_(hi).slice(0, 10), busy = {};
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
     const d = Math.floor(m / 1440); busy[pre[(d + 3) % 7] + String(Math.floor((m % 1440) / 60)).padStart(2, '0')] = true; } };
   (items || []).forEach(it => { if (!it || !S(it.start)) return;
@@ -415,7 +415,8 @@ function lessonLengthsPure_(codes) {
   let best = 0;
   AVAIL_DAYS.forEach(([p]) => { let run = 0; AVAIL_HOURS.forEach(h => { run = have[p + String(h).padStart(2, '0')] ? run + 1 : 0; best = Math.max(best, run); }); });
   const out = [];
-  for (let m = 30; m <= Math.min(best * 60, LESSON_MINUTES_MAX); m += 30) out.push(m);
+  const half = Math.round(60 / 2); /* a half hour */
+  for (let m = half; m <= Math.min(best * 60, LESSON_MINUTES_MAX); m += half) out.push(m);
   return out;
 }
 /* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket (post-booking.gs docketItemsOf_) and the lessons they teach (availFromGapsPure_). */
@@ -429,7 +430,7 @@ function tutorAvail_(r) {
 function canTakePure_(quals, subject, level, dates, minutes, avail, lead) {
   const k = v => S(v).trim().toLowerCase(), Q = (quals || []).filter(q => q && (q.teach || q.spec) && S(q.subject));
   /* A level held at or above the lesson's (settings levels.quals, highest first: qualRank_); a level either side does not know says nothing. */
-  const atLeast = q => { const a = qualRank_(q.level), b = qualRank_(level); return a === 999 || b === 999 || a <= b; };
+  const none = qualRank_(''), atLeast = q => { const a = qualRank_(q.level), b = qualRank_(level); return a === none || b === none || a <= b; };
   if (Q.length && k(subject) && !Q.some(q => k(q.subject) === k(subject) && atLeast(q))) return 'subject';
   const before = Math.max(0, Math.round(N(lead) || 0));
   if (!lessonInAvailPure_((dates || []).map(d => { const m = lsMin_(d); return m == null ? d : lsIso_(m - before); }), (N(minutes) || 60) + before, avail || {})) return 'not-free';
