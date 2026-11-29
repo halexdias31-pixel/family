@@ -158,7 +158,7 @@ function postActions_() {
     findChild: postFindChild_,
     raiseHand: (b, a, g) => postRaiseHand_(b, 'hand:save', g),
     hands: (b, a, g) => postRaiseHand_(b, 'hand:read', g),
-    factSet: (b, a, g) => postFactSet_(b, 'fact:save', g),
+    factSet: (b, a, g) => itemSave_(b, 'fact:save', g),
     listRecords: (b, a, g) => recordsAction_(b, 'record:list', g),
     saveRecordsPage: (b, a, g) => recordsAction_(b, 'record:save', g),
     changePin: postChangePin_,

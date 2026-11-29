@@ -160,6 +160,12 @@ function itemWrite_(body, v) {
   if (!spec || spec.sheet.to === 'events' || spec.sheet.blob) return { error: 'That kind cannot be written here.', why: 'kind' };
   if (!given || typeof given !== 'object' || Array.isArray(given)) return { error: 'Send the item as an object.', why: 'item' };
   if (!itemMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
+  /* EACH SENT FIELD AGAINST ITS DECLARATION (kinds.json `fields`), the checks' job done at save time. */
+  if (spec.fields) {
+    const bad = [];
+    spec.fields.forEach(F => { if ((F.given_by || 'person') === 'person' && given[F.f] !== undefined) { const r = itemField_(Object.assign({}, F, { need: false }), given[F.f]); if (r.bad) bad.push(r.bad); } });
+    if (bad.length) return { error: bad.join(' '), why: 'fields' };
+  }
   /* A LIST KIND'S ROW (task, food: kinds.json `list`) goes through the one tidy as it is sent (post-account.gs listTidy_, `as-is`). */
   if (LIST_KINDS[kind]) given = listTidy_(kind, [given], 'as-is')[0];
   const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet;
@@ -190,6 +196,99 @@ function itemWrite_(body, v) {
   clearCache();
   return { ok: true, kind, id, made: !have };
 }
+
+/* ---------- THE ONE GENERIC SAVE AND DELETE (owner, 29 Nov: one back-end handler). A kind's kinds.json `fields` say what an item holds: */
+/* each `f` (its column), `type` (text, word, person, choice, number, date, flag), `max`/`min`/`options`, `need`, `def`, `from` (the request's name for it), */
+/* and `given_by`: person (sent), viewer (the token's person), now (the time). `match` names the columns an item is found by when no id is sent; */
+/* `idPrefix` makes a new id; `toggle` names the request word that, false, deletes the item instead (a star taken off). */
+/* A FIELD AGAINST ITS DECLARATION: the value to store, or {bad} saying why not. Validated, never silently tidied. */
+function itemField_(F, v) {
+  const say = why => ({ bad: F.f + ' ' + why });
+  if (v === undefined || v === null || S(v) === '') {
+    if (F.need) return say('is needed.');
+    return { v: F.def !== undefined ? F.def : '' };
+  }
+  const t = F.type || 'text', s = S(v).trim();
+  if (t === 'flag') return { v: TRUE_(v) ? 'TRUE' : '' };
+  if (F.max && s.length > F.max && t !== 'number') return say('is longer than ' + F.max + '.');
+  if (t === 'text') return { v: s };
+  if (t === 'word') return { v: norm(s) };
+  if (t === 'person') return findPerson(s) ? { v: s } : say('is nobody this site knows.');
+  if (t === 'choice') {
+    const opts = Array.isArray(F.options) ? F.options : itemOptions_(F.options);
+    return opts.indexOf(s) !== -1 ? { v: s } : say('must be one of ' + opts.join(', ') + '.');
+  }
+  if (t === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(s) ? { v: s } : say('must be a date (yyyy-mm-dd).');
+  if (t === 'number') {
+    const x = Number(s);
+    if (!isFinite(x)) return say('must be a number.');
+    if ((F.min !== undefined && x < F.min) || (F.max !== undefined && x > F.max)) return say('must be from ' + F.min + ' to ' + F.max + '.');
+    return { v: x };
+  }
+  return say('has an unknown type ' + t + '.');
+}
+/* OPTIONS NAMED BY A WORD rather than listed (one list, never two): `person.facts.keys`. */
+function itemOptions_(name) {
+  if (name === 'person.facts.keys') return PERSON_FACT_KEYS;
+  return [];
+}
+/* THE ITEM A REQUEST DESCRIBES: each declared field from `item` (or the body), validated; given_by filled. */
+function itemFromRequest_(spec, body, v) {
+  const src = body.data && typeof body.data === 'object' && !Array.isArray(body.data) ? body.data : body, out = {}, bad = [];
+  (spec.fields || []).forEach(F => {
+    const by = F.given_by || 'person';
+    if (by === 'viewer') { out[F.f] = v.id; return; }
+    if (by === 'now') { out[F.f] = new Date(); return; }
+    if (by === 'today') { const r = itemField_(Object.assign({}, F, { need: false }), src[F.from || F.f]); out[F.f] = r.bad || r.v === '' ? isoDate_(new Date()) : r.v; return; }
+    const r = itemField_(F, src[F.from || F.f]);
+    if (r.bad) bad.push(r.bad); else out[F.f] = r.v;
+  });
+  return { item: out, bad };
+}
+/* THE STORED ITEM a request names: by its id when sent, else by the kind's `match` columns. */
+function itemFind_(kind, spec, item, body) {
+  const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet, ids = [].concat(home.id);
+  const sent = S(body.id) || (ids.length === 1 ? S(item[ids[0]]) : '');
+  const rows = itemRows_(kind);
+  if (sent) return rows.find(it => it.id === sent) || null;
+  if (!spec.match) return null;
+  return rows.find(it => spec.match.every(c => key(it.data[c]) === key(item[c]))) || null;
+}
+function itemViewerOf_(body) { return itemViewer_(findPerson('', S(body.personId)) || null); }
+function itemSaveOf_(kind, body, v) {
+  const spec = itemKind_(kind);
+  if (!spec || !spec.fields) return { error: 'That kind cannot be saved here.', why: 'kind' };
+  if (spec.toggle && !TRUE_(body[spec.toggle])) return itemDeleteOf_(kind, body, v);
+  const made = itemFromRequest_(spec, body, v);
+  if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
+  const item = made.item, have = itemFind_(kind, spec, item, body), home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet;
+  const idCol = [].concat(home.id)[0];
+  if ([].concat(home.id).length === 1 && !S(item[idCol])) item[idCol] = have ? have.id : (spec.idPrefix || '') + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  if (spec.append) { /* A HISTORY KIND (facts): every save is a new row, never an overwrite. */
+    if (!itemMayWrite_(kind, spec, v)) return { error: text_('err-not-authorised'), why: 'kind' };
+    addRow(read(home.tab), item);
+    clearCache();
+    return { ok: true, kind, made: true, item: itemShape_(spec, item, v) };
+  }
+  const out = itemWrite_({ kind, item }, v);
+  return out.ok ? Object.assign(out, { item: itemShape_(spec, item, v) }) : out;
+}
+function itemDeleteOf_(kind, body, v) {
+  const spec = itemKind_(kind);
+  if (!spec || spec.sheet.to === 'events' || spec.sheet.blob) return { error: 'That kind cannot be deleted here.', why: 'kind' };
+  if (!itemMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
+  const made = spec.fields ? itemFromRequest_(Object.assign({}, spec, { fields: spec.fields.map(F => Object.assign({}, F, { need: false })) }), body, v).item : {};
+  const have = itemFind_(kind, spec, made, body);
+  /* ALREADY GONE IS DONE, not an error: two taps, two devices. */
+  if (!have) return { ok: true, kind, gone: false };
+  if (!v.admin && itemOwners_(spec, have.data).indexOf(v.id) === -1) return { error: 'That is not yours to change.', why: 'owner' };
+  delRow(read((spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet).tab), have._row);
+  clearCache();
+  return { ok: true, kind, id: have.id, gone: true };
+}
+/* THE DOOR HANDLERS actions.json names (`itemSave_`, `itemDelete_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
+function itemSave_(body, action, began) { return jsonOut(itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body))); }
+function itemDelete_(body, action, began) { return jsonOut(itemDeleteOf_(S(action).split(':')[0], body, itemViewerOf_(body))); }
 
 /* ---------- EVENT: one row appended, {at, who, kind, what, item, data}. `who` is the token's person (an admin may name another). */
 function itemEvent_(body, v) {

@@ -3810,6 +3810,10 @@
    }
   },
   "favourite": {
+   "match": ["person_id", "kind", "item_id"],
+   "toggle": "on",
+   "idPrefix": "F-",
+   "fields": [{"f": "kind", "type": "word", "max": 40, "def": "item"}, {"f": "item_id", "from": "itemId", "type": "text", "max": 300, "need": true}, {"f": "person_id", "given_by": "viewer"}, {"f": "at", "given_by": "now"}],
    "sheet": {
     "tab": "favourites",
     "id": "fav_id",
@@ -3919,6 +3923,9 @@
    }
   },
   "spotlight": {
+   "match": ["kind", "item_id"],
+   "idPrefix": "S-",
+   "fields": [{"f": "kind", "type": "word", "max": 40, "need": true}, {"f": "item_id", "from": "itemId", "type": "text", "max": 300, "need": true}, {"f": "on", "type": "flag"}, {"f": "who", "given_by": "viewer"}, {"f": "at", "given_by": "now"}],
    "sheet": {
     "tab": "spotlight",
     "id": "spot_id"
@@ -3970,6 +3977,8 @@
    }
   },
   "fact": {
+   "append": true,
+   "fields": [{"f": "who", "type": "person", "max": 80, "need": true}, {"f": "what", "type": "choice", "options": "person.facts.keys", "need": true}, {"f": "value", "type": "text", "max": 2000, "need": true}, {"f": "as_of", "given_by": "today", "type": "date"}],
    "sheet": {
     "tab": "facts",
     "id": [
