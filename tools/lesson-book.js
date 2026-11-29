@@ -19,7 +19,9 @@ const P = (id, role, first, x) => Object.assign({ person_id: id, role, first_nam
 const MEET = 'https://meet.google.com/abc-defg-hij';
 /* MONDAYS AND WEDNESDAYS 17:00-19:00, Saturday 14:00-15:00. */
 const PEOPLE = todo => [P('P-PAR', 'client', 'Pat', { todo: todo || '' }), P('P-KID', 'student', 'Kit', { date_of_birth: '2015-01-01' }),
-  P('P-TUT', 'tutor', 'Tam', { availability: 'm17,m18,w17,w18,sa14' }), P('P-STR', 'client', 'Sam'), P('P-ADM', 'admin', 'Ada'), P('P-T2', 'tutor', 'Tia', { availability: 'm17,m18,w17,w18' })];
+  P('P-TUT', 'tutor', 'Tam', { availability: 'm17,m18,w17,w18,sa14',
+    /* HER FREE TIME IS THE GAPS IN HER DOCKET (owner, 29 Nov: availFromGapsPure_): Thursdays 17:00–19:00 are taken. */
+    todo: JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Made-up class', start: '2026-11-26T17:00', minutes: 120, rrule: 'FREQ=WEEKLY' }] }] }) }), P('P-STR', 'client', 'Sam'), P('P-ADM', 'admin', 'Ada'), P('P-T2', 'tutor', 'Tia', { availability: 'm17,m18,w17,w18' })];
 const PENCE = 2500;
 const EVENT = { id: 'E-MADEUP-1', title: 'Made-up maths', start: '2026-10-21T17:00', rrule: 'FREQ=WEEKLY', minutes: 60 };
 const TODO = JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Made-up task' }, EVENT] }] });
@@ -49,8 +51,11 @@ const seenBy = (w, ids) => { const o = {}; ids.forEach(id => { const r = w.call(
 function drawn() {
   const map = text('js/map.js'), tiles = text('js/tiles.js');
   const grab = (src, re) => { const m = re.exec(src); if (!m) throw new Error('lesson-book: no ' + re); return m[0]; };
-  const code = grab(map, /\nconst dkPounds_ = [^\n]*\n/) + grab(map, /\nfunction dkLessonLine_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(tiles, /\nfunction tile_\(o\) \{[\s\S]*?\n\}\n/);
-  const c = { esc: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), tileIcon_: () => '<svg></svg>',
+  /* THE ONE MONEY FORMATTER the line calls (js/core.js), with the site's currency and country. */
+  const core = text('js/core.js'), money = grab(core, /\nconst locale_ = [^\n]*\n/) + grab(core, /\nfunction minorUnit_\([^)]*\) \{[\s\S]*?\n\}\n/)
+    + grab(core, /\nfunction money_\([^\n]*\n/) + grab(core, /\nfunction fmtMoney_\([^)]*\) \{[\s\S]*?\n\}\n/);
+  const code = money + grab(map, /\nconst dkPounds_ = [^\n]*\n/) + grab(map, /\nfunction dkLessonLine_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(tiles, /\nfunction tile_\(o\) \{[\s\S]*?\n\}\n/);
+  const c = { SHARED_SETTINGS: { currency: 'GBP', schoolYear: { country: 'GB' } }, Intl, esc: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), tileIcon_: () => '<svg></svg>',
     cardFold_: (key, head, blocks) => ({ key, head, blocks: blocks.filter(Boolean) }) };
   vm.createContext(c); vm.runInContext(code + '\nthis.line = dkLessonLine_; this.tile = tile_;', c);
   return ls => { const f = c.line(ls, '2026-11-20 10:00'); const t = f.blocks.filter(b => b.type === 'tiles').map(b => c.tile(b.tiles)).join('');
@@ -179,7 +184,7 @@ function run() {
   const perms = JSON.parse(text('data/settings/permissions.json')), allow = (role, a) => (perms.find(p => p.kind === 'action' && p.role === role && p.action === a) || {}).allow;
   checks.push(['a guest\'s booking is sent (addLesson open to anyone, so the guest rule does not drop it); make and paid are not', () => allow('anyone', 'addLesson') === true && allow('anyone', 'makeLesson') === false
     && allow('anyone', 'lessonPaid') === false && /if \(!USER\) \{[\s\S]{0,1200}action: 'addLesson', guestName/.test(rec)]);
-  checks.push(['MIGRATIONS runs the move, retried until it works', () => /\{ id: 'bookings-lessons-27nov',\s*retry: true,[\s\S]*?run: \(\) => bookingsToLessons27NovRun_\(\) \}/.test(acc)]);
+  checks.push(['the move ran and was cut: MIGRATIONS keeps its id spent (owner, 29 Nov)', () => /Every job before 29 Nov ran and was cut[^*]*\bbookings-lessons-27nov\b/.test(acc) && !/id: 'bookings-lessons-27nov'/.test(acc)]);
   checks.push(['the Docket draws the shared lessons and offers Make it a lesson on an event', () => /dkLessonBlocks_\(now\)/.test(map) && /act: 'dk-mk'/.test(map) && /action: 'makeLesson'/.test(map)]);
   checks.forEach(([name, f]) => { let ok = false; try { ok = f(); } catch (x) { ok = false; } if (!ok) bad.push(name); });
   console.log('lesson-book: ' + checks.length + ' rules' + (m ? ' (move: ' + String(m.moveSaid).slice(0, 120) + ')' : '') + '; ' + bad.length + ' broken' + (bad.length ? ': ' + bad.join(' | ') : ''));

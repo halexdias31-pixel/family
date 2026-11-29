@@ -29,6 +29,8 @@ function backend(state, mut) {
     S: v => (v == null ? '' : String(v)).trim(), text_, todayIso_: () => state.now.slice(0, 10), docketNow_: () => state.now,
     ContentService: { createTextOutput: out, MimeType: { TEXT: 'TEXT' } },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => state.props[k] || null }) },
+    /* NO ITEM HERE HAS A PLACE, so none has a lead (booking.gs docketLeads_, by the Maps routes; tools/place-lead.js checks those). */
+    docketLeads_: () => ({}),
     TAB: { people: 'people' }, read: () => ({ rows: [state.owner] }), isOwner_: r => r === state.owner,
     postSavePerson_: (b, f, v) => { state.owner[f] = v; state.saves++; return out(JSON.stringify({ success: true })); },
   };
