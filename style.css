@@ -1,56 +1,64 @@
 /* @family. — a phone app. § */
 
 :root {
-  /* THE ONE SCALE (owner, 29 Nov): every size and space is --base x --ratio^n. --base is the body text (1rem);
+  /* THE ONE SCALE (owner, 29 Nov): every size and space is --base x --ratio^n (numbers written by tools/bundle.js, no runtime pow()). --base is the body text (1rem);
      --ratio 1.1448 is the least-squares fit to the tokens this file had before (spacing, type, radii, tap). --uN is step N, --umN step -N. */
   --base: 1rem; --ratio: 1.1448;
-  --um18: calc(var(--base) * pow(var(--ratio), -18));
-  --um17: calc(var(--base) * pow(var(--ratio), -17));
-  --um16: calc(var(--base) * pow(var(--ratio), -16));
-  --um15: calc(var(--base) * pow(var(--ratio), -15));
-  --um14: calc(var(--base) * pow(var(--ratio), -14));
-  --um13: calc(var(--base) * pow(var(--ratio), -13));
-  --um12: calc(var(--base) * pow(var(--ratio), -12));
-  --um11: calc(var(--base) * pow(var(--ratio), -11));
-  --um10: calc(var(--base) * pow(var(--ratio), -10));
-  --um9: calc(var(--base) * pow(var(--ratio), -9));
-  --um8: calc(var(--base) * pow(var(--ratio), -8));
-  --um7: calc(var(--base) * pow(var(--ratio), -7));
-  --um6: calc(var(--base) * pow(var(--ratio), -6));
-  --um5: calc(var(--base) * pow(var(--ratio), -5));
-  --um4: calc(var(--base) * pow(var(--ratio), -4));
-  --um3: calc(var(--base) * pow(var(--ratio), -3));
-  --um2: calc(var(--base) * pow(var(--ratio), -2));
-  --um1: calc(var(--base) * pow(var(--ratio), -1));
-  --u0: calc(var(--base) * pow(var(--ratio), 0));
-  --u1: calc(var(--base) * pow(var(--ratio), 1));
-  --u2: calc(var(--base) * pow(var(--ratio), 2));
-  --u3: calc(var(--base) * pow(var(--ratio), 3));
-  --u4: calc(var(--base) * pow(var(--ratio), 4));
-  --u5: calc(var(--base) * pow(var(--ratio), 5));
-  --u6: calc(var(--base) * pow(var(--ratio), 6));
-  --u7: calc(var(--base) * pow(var(--ratio), 7));
-  --u8: calc(var(--base) * pow(var(--ratio), 8));
-  --u9: calc(var(--base) * pow(var(--ratio), 9));
-  --u10: calc(var(--base) * pow(var(--ratio), 10));
-  --u11: calc(var(--base) * pow(var(--ratio), 11));
-  --u13: calc(var(--base) * pow(var(--ratio), 13));
-  --u14: calc(var(--base) * pow(var(--ratio), 14));
-  --u15: calc(var(--base) * pow(var(--ratio), 15));
-  --u16: calc(var(--base) * pow(var(--ratio), 16));
-  --u17: calc(var(--base) * pow(var(--ratio), 17));
-  --u18: calc(var(--base) * pow(var(--ratio), 18));
-  --u19: calc(var(--base) * pow(var(--ratio), 19));
-  --u21: calc(var(--base) * pow(var(--ratio), 21));
-  --u22: calc(var(--base) * pow(var(--ratio), 22));
-  --u23: calc(var(--base) * pow(var(--ratio), 23));
-  --u24: calc(var(--base) * pow(var(--ratio), 24));
-  --u26: calc(var(--base) * pow(var(--ratio), 26));
-  --u27: calc(var(--base) * pow(var(--ratio), 27));
-  --u28: calc(var(--base) * pow(var(--ratio), 28));
-  --u29: calc(var(--base) * pow(var(--ratio), 29));
-  --u31: calc(var(--base) * pow(var(--ratio), 31));
-  --u48: calc(var(--base) * pow(var(--ratio), 48));
+  /* A FINGERTIP (~9 mm = 44 CSS px) is a physical size, not a text size: the tap target and the tiles and pills built on it hang off this, on the same ratio (--fN = finger x ratio^N). */
+  --finger: 44px;
+  /* THE SMALLEST LETTER A CHILD CAN READ on any screen: small text never renders under it. */
+  --legible: 11px;
+  /* generated:scale (node tools/bundle.js writes this block from --base, --ratio and --finger; do not edit) */
+  --um18: 0.0877rem;
+  --um17: 0.1004rem;
+  --um16: 0.1149rem;
+  --um15: 0.1315rem;
+  --um14: 0.1506rem;
+  --um13: 0.1724rem;
+  --um12: 0.1974rem;
+  --um11: 0.2259rem;
+  --um10: 0.2586rem;
+  --um9: 0.2961rem;
+  --um8: 0.339rem;
+  --um7: 0.3881rem;
+  --um6: 0.4442rem;
+  --um5: 0.5086rem;
+  --um4: 0.5822rem;
+  --um3: 0.6665rem;
+  --um2: 0.763rem;
+  --um1: 0.8735rem;
+  --u0: 1rem;
+  --u1: 1.1448rem;
+  --u2: 1.3106rem;
+  --u3: 1.5003rem;
+  --u4: 1.7176rem;
+  --u5: 1.9663rem;
+  --u6: 2.251rem;
+  --u7: 2.577rem;
+  --u9: 3.3773rem;
+  --u10: 3.8663rem;
+  --u11: 4.4261rem;
+  --u13: 5.8008rem;
+  --u14: 6.6407rem;
+  --u15: 7.6023rem;
+  --u16: 8.7031rem;
+  --u17: 9.9633rem;
+  --u18: 11.406rem;
+  --u19: 13.0576rem;
+  --u21: 17.1128rem;
+  --u22: 19.5908rem;
+  --u23: 22.4275rem;
+  --u24: 25.675rem;
+  --u26: 33.6488rem;
+  --u27: 38.5212rem;
+  --u28: 44.0991rem;
+  --u29: 50.4846rem;
+  --u31: 66.1635rem;
+  --u48: 659.207rem;
+  --fm5: 22.3771px;
+  --fm4: 25.6173px;
+  --f1: 50.3712px;
+  /* end generated:scale */
   /* WHERE A CROPPED PICTURE KEEPS ITS MIDDLE (owner, 17 Nov): a portrait's face is in its top third, so every cover crop keeps the top, never a cut-off head. */
   --crop-y: 22%;
   --measure: 70ch;   /* the reading measure: ~70 characters a line, the one width text and cards are held to */
@@ -116,7 +124,7 @@
      decides whether the look lands or reads as an app in fancy dress. */
   --r:      var(--um12);
   /* ONE TILE SPEC (467, 487, 508): a 36px plate, a 16px mark, 6px apart -- 487 halved it to 22px and kids missed taps (508). */
-  --tile: var(--u8); --tile-i: var(--u0); --tile-gap: var(--um7); --tile-send: var(--u8); --tile-r: var(--r-round); --btn-r: var(--u3);
+  --tile: var(--tap); --tile-i: var(--u0); --tile-gap: var(--um7); --tile-send: var(--tap); --tile-r: var(--r-round); --btn-r: var(--fm5);
   /* ONE PILL SIZE (owner, 1040 r12): a chosen chip, a menu answer and a card tag are drawn alike; a tappable one keeps 44px in an invisible ::before. */
   /* ONE DIAL FOR EVERY TAG'S SIZE (owner, 10 Nov): change this, not each tag. */
   --tag-scale: 1.25; /* was 1.75; smaller everywhere so a staff card fits one phone screen (owner, 18 Nov) */
@@ -132,7 +140,7 @@
   --paper-rule:  #cfc7b5;   /* a hairline drawn on paper */
   --paper-red:   #9b2d22;   /* the one red printed on paper: a protractor's inner scale, an angle's arc */
   /* THE CREAM ANSWER PILL (1030): every typing box on the site is drawn as the question's answer box. */
-  --pill-r: var(--u4); --pill-h: var(--u9);
+  --pill-r: var(--fm4); --pill-h: var(--f1);
   --ans-w: var(--u13);   /* ONE ANSWER-BOX WIDTH (owner, 12 Nov): every box sharing a line is this wide, whatever its kind */
   --pad:    var(--u0);
   --gap:    var(--um4);
@@ -186,7 +194,7 @@
   /* THREE SIZES AND NO OTHER (owner 61a, 9 Nov): body, title, small (tags). The root size (html) is the lever they all follow. */
   --fs-body:  var(--u0);
   --fs-title: var(--u1);
-  --fs-small: var(--um2);
+  --fs-small: max(var(--legible), var(--um2));
   /* A FIGURE'S LABELS: user units of its viewBox, so they scale with the drawing and never with a card's text size (owner, 13 Nov). */
   --fig-fs: var(--fs-small); --fig-font: serif;
   /* THE TAG'S SIZE, AND A CARD'S CONTENT READS AT IT (owner, 13 Nov: "body text the same size as tag text"). The dial is --tag-scale. */
@@ -216,7 +224,7 @@
   /* ONE CORNER (owner 57a, 9 Nov): a card's corner, which is square; a round tile or a pill's end is `--r-round`. */
   --r-ui: 0;
   /* THE FIXED SCALE (owner, 11 Nov: a small set of sizes; nothing makes its own). js/check-scale.js holds every rule to it. */
-  --tap: var(--u8);
+  --tap: var(--finger);
   --pic-s: var(--u9); --pic-l: var(--u13);
   /* ONE PICTURE HEIGHT (owner 58a, 9 Nov; 12 Nov: the same for every kind, a face or an animation): every card's picture. */
   --pic-h: var(--u18);
@@ -570,7 +578,7 @@ html { background: var(--bg); }
   /* max(44px, …) — the rem scales it up on a big phone, and the 44px floor means the smallest
      phone never drops below what a thumb can reliably hit. A minimum that scales is not a
      minimum. */
-  min-height: max(var(--u8), var(--u8)); padding: 0 var(--s4); width: 100%;
+  min-height: max(var(--tap), var(--tap)); padding: 0 var(--s4); width: 100%;
   border: 0; border-radius: var(--r-ui);
   background: var(--gold); color: var(--on-gold);
   font: 600 var(--fs-body)/1 var(--font);
@@ -823,7 +831,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 /* 16px ON THE GRID, BECAUSE `ch` RESOLVES AGAINST THE ELEMENT THAT DECLARES THE TRACK. § */
 /* ONE SPARE `ch` A BOX: the caret and a placeholder glyph wider than a digit clipped "MM" and "YYYY" at exactly Nch. */
 .dob-boxes { display: grid; font-size: var(--fs-body);
-  grid-template-columns: repeat(2, max(var(--u8), calc(3ch + var(--s6)))) calc(5ch + var(--s6)); gap: var(--s2); }
+  grid-template-columns: repeat(2, max(var(--tap), calc(3ch + var(--s6)))) calc(5ch + var(--s6)); gap: var(--s2); }
 .dob-boxes label.field { margin-bottom: 0; min-width: 0; }
 .dob-boxes input { min-width: 0; text-align: center; }
 
@@ -869,7 +877,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 .lib-shelf .lib-face input::placeholder { color: var(--paper-dim); opacity: 1; font-weight: 400; letter-spacing: normal; }
 .lib-shelf .lib-face input:focus { outline: var(--s0) solid var(--paper-ink); outline-offset: 1px; }
 .lib-shelf .lib-name input { font-size: var(--fs-title); font-weight: 700; }
-.lib-shelf .lib-pin input { width: max(var(--u8), calc(4ch + var(--um4))); text-align: right; font-variant-numeric: tabular-nums; }
+.lib-shelf .lib-pin input { width: max(var(--tap), calc(4ch + var(--um4))); text-align: right; font-variant-numeric: tabular-nums; }
 /* THE EMPTY PIN'S LINE IS DRAWN UNDER THE WORDS' LINE, NOT AT THE FOOT OF THE BOX. § */
 .lib-shelf .lib-pin input:placeholder-shown {
   background-image: repeating-linear-gradient(90deg, var(--paper-faint) 0 var(--um12), transparent var(--um12) var(--um7));
@@ -887,7 +895,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 .lib-bars { grid-area: bars; display: block; width: 100%; height: clamp(var(--s6), 15cqw, var(--u10)); color: var(--paper-ink); }
 .lib-bars.is-blank { color: var(--paper-rule); }
 /* THE PHOTOGRAPH SHELF — `photoShelf_` in me.js. § */
-.lib-shelf .ph-slot { display: grid; grid-template-columns: var(--u8) minmax(0, 1fr) var(--u8); gap: var(--s2); align-items: start; }
+.lib-shelf .ph-slot { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); gap: var(--s2); align-items: start; }
 .ph-thumb {
   width: var(--tap); height: var(--tap); border-radius: var(--r-ui); overflow: hidden;
   background: var(--sunk); border: 1px solid var(--line);
@@ -923,7 +931,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 
 /* The whole row is the target, not the little box. § */
 .check { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) 0; cursor: pointer;
-         min-height: max(var(--u8), var(--u8)); }
+         min-height: max(var(--tap), var(--tap)); }
 .check input { position: absolute; opacity: 0; width: 0; height: 0; }
 .check .box {
   /* The box is small, but the LABEL around it is the target — .7rem of padding above and below
@@ -1116,7 +1124,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 /* ---------- WAITING: ONE LOADER, AND THIS IS THE ONLY BLOCK THAT DRAWS ONE § */
 .loading {
   display: flex; align-items: center; justify-content: center; gap: var(--s2);
-  width: 100%; min-height: var(--u8); margin: 0; padding: 0;
+  width: 100%; min-height: var(--tap); margin: 0; padding: 0;
 }
 .loading > span, .btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before {
   flex: none; display: block; width: var(--s5); height: var(--s5); box-sizing: border-box;
@@ -1140,7 +1148,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 .pane[data-keep]:has(> .loading:only-child) { min-height: var(--keep-h); }
 .pane > .loading:only-child { flex: 1 1 auto; }
 /* OVER WHAT IS ALREADY DRAWN: § */
-[aria-busy="true"]:has(> .loading) { position: relative; min-height: var(--u8); }
+[aria-busy="true"]:has(> .loading) { position: relative; min-height: var(--tap); }
 [aria-busy="true"]:has(> .loading) > :not(.loading) { visibility: hidden; }
 [aria-busy="true"] > .loading { position: absolute; inset: 0; min-height: 0; }
 
@@ -1228,7 +1236,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 .chip:is(:active, .is-pressed) { transform: scale(var(--press-small)); }
 /* THE FUNNEL'S OWN CHIPS: the tag's padding, but a 44px tap like every control (950); the radius is the one chip token. */
 .chip.sm { min-height: var(--tp-h); padding: var(--tp-pad); border-radius: var(--r-tag); position: relative; line-height: var(--tp-lh); gap: var(--s1); }
-.chip.sm::before, .row.tap.counted::before { content: ""; position: absolute; inset: calc((var(--tp-h) - var(--u8)) / 2) 0; }
+.chip.sm::before, .row.tap.counted::before { content: ""; position: absolute; inset: calc((var(--tp-h) - var(--tap)) / 2) 0; }
 /* A CHIP OF A KIND IS DRAWN IN ITS COLOUR: § */
 .chip[data-tag] {
   border-color: var(--tag); color: var(--tag);
@@ -2760,7 +2768,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 }
 .gd-box .kp-field:focus-within { box-shadow: var(--ring-gold); }
 .gd-box .kp-field.kp-words > .kp-show {
-  min-height: max(var(--u8), var(--u11)); max-height: var(--u18); padding: var(--s2) var(--s2);
+  min-height: max(var(--tap), var(--u11)); max-height: var(--u18); padding: var(--s2) var(--s2);
   color: var(--paper-ink); font: var(--fs-body)/1.3 var(--font);
 }
 .gd-box .kp-show:empty::before { color: var(--paper-dim); }
@@ -3469,7 +3477,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
    pixel of it for the box above the pad; a tablet held by a child has room for a key a thumb cannot
    miss. */
 .kp-key {
-  width: auto; height: auto; min-height: clamp(var(--u8), min(max(var(--u9), 8vw), 8dvh), var(--u10)); min-width: 0; padding: 0;
+  width: auto; height: auto; min-height: clamp(var(--tap), min(max(var(--u9), 8vw), 8dvh), var(--u10)); min-width: 0; padding: 0;
   background: var(--kp-face); color: var(--kp-ink);
   border: 0; border-radius: var(--r-ui);
   font: 600 var(--fs-title)/1 var(--font); cursor: pointer;
@@ -3499,7 +3507,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
    the top row was drawn above it. There the gaps close up and a row is a seventh of the screen left, 38px at the least (`KP_MIN`). */
 @media (orientation: landscape) and (max-height: 500px) {
   #kp { row-gap: var(--s0); padding-top: var(--s0); padding-bottom: calc(var(--s0) + var(--safe-bottom)); }
-  #kp .kp-key { min-height: clamp(var(--u7), calc((100dvh - var(--s4) - var(--safe-bottom)) / 7 - var(--s0)), var(--u8)); }
+  #kp .kp-key { min-height: clamp(var(--u7), calc((100dvh - var(--s4) - var(--safe-bottom)) / 7 - var(--s0)), var(--tap)); }
 }
 /* A KEY THIS BOX CANNOT USE, greyed where it stands (`kpCan_`), never hidden */
 #kp .kp-key.kp-off { opacity: .3; filter: grayscale(1); cursor: default; }
@@ -3560,7 +3568,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .wf-say:empty { display: none; }
 .wf-rows { list-style: none; margin: var(--s2) 0 0; padding: 0; }
 .row.wf-item { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--s2); text-align: left; }
-.wf-thumb { flex: none; width: var(--u8); height: var(--u10); object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-ui); }
+.wf-thumb { flex: none; width: var(--tap); height: var(--u10); object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-ui); }
 .wf-what { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: center; }
 .wf-name { overflow-wrap: anywhere; }
 .wf-page { display: block; max-width: 100%; margin: 0 auto var(--s2); border: 1px solid var(--line); }
@@ -3592,7 +3600,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .mc-box { display: inline-block; min-width: .65em; height: .95em; border: 1px dashed currentColor;
           vertical-align: middle; line-height: .95em; }
 .mc-box .mc-caret { height: .9em; }
-.calc { --calc-key: var(--raised); --calc-key-fn: var(--sunk); --calc-gap: var(--um7); --calc-key-h: var(--u8);
+.calc { --calc-key: var(--raised); --calc-key-fn: var(--sunk); --calc-gap: var(--um7); --calc-key-h: var(--tap);
         width: min(var(--u23), calc(100vw - var(--s5))); box-sizing: border-box; padding: 0 var(--s2) var(--s2); margin-inline: auto;
         background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-surface);
         box-shadow: 0 var(--s4) var(--u7) color-mix(in srgb, var(--black) 70%, transparent);
@@ -3869,7 +3877,7 @@ body.mag-on .page:has(.q-mag) { -webkit-touch-callout: none; -webkit-user-select
 table.qp-cells { border-collapse: collapse; margin: var(--s2) auto; }
 table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) var(--s2); text-align: center; vertical-align: middle; }
 /* AN EMPTY ANSWER CELL IS AN ORDINARY PAPER CELL (owner, 24 Nov): no box in it, no words in it; what is typed is in the printed cells' own font */
-.qp-cell-ans { display: block; margin: 0; min-width: var(--u8); min-height: 1.3em; padding: 0; box-sizing: border-box; cursor: text;
+.qp-cell-ans { display: block; margin: 0; min-width: var(--tap); min-height: 1.3em; padding: 0; box-sizing: border-box; cursor: text;
   background: none; color: inherit; border: 0; border-radius: 0; font: inherit; text-align: inherit; }
 .qp-cell-ans > .kp-field { min-width: 0; }
 .qp-cell-ans .kp-show { color: inherit; font: inherit; min-height: 1.3em; justify-content: center; }
@@ -3882,7 +3890,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 /* IN THE CARD a long maths answer stops at four lines and scrolls, where it used to push the card taller. */
 
 /* A CARD WHOSE WORDS ARE STILL IN THE LEDGER (397, `libWaitHtml_`): its tags, then the dots, the sign-in line or Try again. */
-[data-state~="wait"] .lib-say { margin-top: var(--s4); min-height: var(--u8); }
+[data-state~="wait"] .lib-say { margin-top: var(--s4); min-height: var(--tap); }
 
 /* ---------- WHAT NEEDS YOU (400): a Business card with something to act on glows, says how many, and the dot carries the total ---------- */
 
@@ -3898,7 +3906,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .rsvp-tick { position: absolute; left: 50%; width: var(--s0); height: var(--um1); margin-left: -1px; background: var(--gold); }
 .rsvp-tick-t { top: 0; }
 .rsvp-tick-b { bottom: 0; }
-.rsvp-word { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; min-height: var(--u8);
+.rsvp-word { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; min-height: var(--tap);
   font-family: var(--mono, monospace); font-size: var(--fs-title); line-height: var(--lh-loose); color: var(--ink); white-space: pre; }
 .rsvp-word > [aria-busy], .rsvp-word > .empty, .rsvp-word > p { grid-column: 1 / -1; white-space: normal; font-size: var(--fs-body); text-align: center; }
 .rsvp-pre { text-align: right; overflow: hidden; }
@@ -3976,7 +3984,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .insrc-note { margin: 0 0 var(--s2); font-style: italic; font-size: var(--fs-small); color: var(--paper-dim); }
 .insrc-p { position: relative; margin: 0 0 var(--s3); }
 .insrc-p .kc-ln { position: absolute; left: calc(-1 * var(--s6)); width: var(--s5); text-align: right; font: var(--fs-small)/2.2 var(--mono); color: var(--paper-faint); }
-.insrc-wait { min-height: var(--u8); font-family: inherit; }
+.insrc-wait { min-height: var(--tap); font-family: inherit; }
 /* ON A QUESTION'S CARD (owner, 20 Nov): the lines it names, quoted in the card's own ink with a rule down the side, not on paper */
 .insrc-q { color: var(--ink); text-align: left; border-left: var(--s0) solid var(--line); margin: 0 0 var(--s3); }
 .insrc-q .insrc-p .kc-ln { color: var(--faint); }
@@ -4390,7 +4398,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 /* ON PAPER the round tiles take the paper's ink and rule, as the sheet's words do. */
 /* THE BOOKING PAPER INSIDE A TEMPLATE CARD lays out as it did in the card's form slot: full width, left-aligned, never wider than the card. */
 .card.kc > .kc-lines > .bookform-paper { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; text-align: left;
-  --fs-body: var(--u0); --fs-small: var(--um2); font-size: var(--fs-body); }
+  --fs-body: var(--u0); --fs-small: max(var(--legible), var(--um2)); font-size: var(--fs-body); }
 .card.kc > .kc-lines > .bookform-paper > [data-state~="receipt"] { box-sizing: border-box; min-width: 0; max-width: 100%; }
 
 /* ---------- HISTORY TOPICS (owner, 16 Nov): a painting shown whole, and the one vertical timeline (`CARD_BLOCKS.timeline`) ---------- */
