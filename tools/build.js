@@ -26,9 +26,7 @@ const ORDER = [
   'facet-hues',   // walks the app over every js/ write above -> TAG_OF, data/facet-graph.json
   'finder-tags',  // walks it again, TAG_OF included -> js/finder-tags.js
   'cards-gen',    // again (26 Nov): facet-hues/finder-tags just rewrote TAG_OF, which backend/cards-gen.gs copies; one-twin failed on the stale copy
-  'rules',        // rules.json -> docs/rules.md
   'derive',       // the arbitrariness finder (owner, 29 Nov; mechanical, no AI): data/settings/*.json, style.css, js/, backend/ -> docs/derive-queue.md (duplicated facts, hand orders, hand groupings, typed arithmetic, each typed value classed as given (kinds.json `given_by: "person"`), on/off the style.css scale, or unexplained); report-only: edits no source, never fails the build
-  'policies-gen', // rules.json each rule's `policy` sentences -> docs/policies/*.md (owner, 29 Nov: the policy pages are generated from the rules they state, never hand copies)
   'validate-questions', // the questions marked by the site's own marker -> data/question-status.json (ok / tutor / broken), marking again only questions whose row or marker code changed
   'docket-onelist', // the one-list Docket (rule 1.75, 1.82, owner 25 Nov night): an 8h item back each third (dkOn_, dkTick_), and docketOneList25NovRun_ in the backend vm merges the two lists into one, names only (a slot item its options' names), backup first, a re-run a no-op; proved by mutation; fails the build
   'archive-move', // the personal-archive check (rule 1.75, owner 27 Nov: PERSONAL ARCHIVE): access.gs archive28NovRun_ in the backend vm makes each made-up library card and notepad an Archive entry of its person (title, free fields, text), none dropped or doubled, backup first, old rows gone, a re-run a no-op, no login in the reply; seen by its person and an admin only, a new one its writer's, no draft, declared once in kinds.json; the Library cards tool and the notepad action gone; --prove; fails the build
@@ -47,7 +45,7 @@ const ORDER = [
 ];
 /* THE FAST SET (owner, 28 Nov: "switch to that now"): a change ships once its own checks pass with these — every step that writes what is served
    (generators, bundles, the stamp) and the few that prove the whole site still starts. `--fast a,b` runs FAST plus the named checks, in ORDER. */
-const FAST = ['kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'rules', 'derive', 'policies-gen', 'backend-loads', 'bundle',
+const FAST = ['kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'bundle',
   'one-action-roles', 'build-stamp'];
 const fastAt = process.argv.indexOf('--fast');
 const PICK = fastAt < 0 ? null : new Set(FAST.concat(String(process.argv[fastAt + 1] || '').split(',').filter(Boolean)));

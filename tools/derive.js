@@ -20,10 +20,10 @@ const BUILT_BLOCK = /\/\* ([A-Z_]+):BEGIN[\s\S]*?\/\* \1:END \*\//g;
 const handText = f => text(f, '').replace(BUILT_BLOCK, m => m.replace(/[^\n]/g, ' '));
 const generated = f => { if (GEN_RE.test(text(f, '').split('\n')[0])) return true;
   if (!f.endsWith('.json')) return false; const o = read(f) || {}; return GEN_RE.test(String(o._about || o.say || o.about || '')); };
-/* CONTENT FILES: prose and catalogues (the rulebook, topic trees, approvals), whose repeats are content, not settings facts. The one kept list:
+/* CONTENT FILES: prose and catalogues (topic trees, approvals), whose repeats are content, not settings facts. The one kept list:
    no field can say "this file is content" without adding a fact per file. */
 const CONTENT = ['data/settings/taxonomy.json', 'data/settings/gallery-approved.json', 'data/settings/question-ideas.json', 'data/settings/facts.json',
-  'data/settings/rules.json', 'data/settings/unify-kept.json'];
+  'data/settings/unify-kept.json'];
 const skipped = f => CONTENT.includes(f) || generated(f);
 const TOL = 1e-6;
 /* SIGNIFICANCE: 0, 1, -1, 2, true, '' and short words carry no fact of their own. */
