@@ -202,6 +202,16 @@
        }
       },
       {
+       "f": "minutes",
+       "step": {
+        "q": "How long is each lesson?",
+        "short": "Length",
+        "unless": "waiting",
+        "from": "lengths",
+        "say": "minutesSay"
+       }
+      },
+      {
        "f": "avail",
        "many": true,
        "grid": true,
@@ -254,6 +264,7 @@
       "n",
       "interval",
       "slots",
+      "minutes",
       "avail"
      ]
     }

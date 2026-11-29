@@ -559,7 +559,7 @@ function dkLessonsFetch_() {
     .then(() => { DK.lessonsAsking = null; if (typeof stuffForget_ === 'function') stuffForget_(true); dkRedraw_(); });
   return DK.lessonsAsking;
 }
-const dkPounds_ = p => '£' + (Math.round(Number(p) || 0) / 100).toFixed(2);
+const dkPounds_ = p => fmtMoney_((Math.round(Number(p) || 0)) / 100);
 function dkLessonLine_(ls, now) {
   const next = (Array.isArray(ls.dates) ? ls.dates : []).find(d => d >= String(now || '').replace(' ', 'T')) || '';
   const who = [ls.learner && ls.as !== 'child' ? 'for ' + ls.learner : '', ls.tutor ? 'with ' + ls.tutor : ''].filter(Boolean).join(' ');
@@ -574,7 +574,10 @@ function dkLessonLine_(ls, now) {
   const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson' + (ls.end ? ' · ' + dkPounds_(ls.totalPence) + ' in all' : ' · until stopped') + (ls.term ? ' · ' + ls.term : '') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
   const tiles = [ls.meet ? { icon: 'join', label: 'Join', href: ls.meet, leave: true, cls: 'dk-join is-submit' } : null,
     ls.paid && typeof ls.paid === 'object' && ls.term ? { icon: 'tick', label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
-      data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean);
+      data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean)
+    /* THE ONE-DATE SWAP (owner, 29 Nov): a learner's brothers and sisters, as the server sends them (`swaps`, siblingsOf), offered for the next lesson only. */
+    .concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ icon: 'tick', label: c.name + ' instead, ' + next.slice(5, 10),
+      act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []);
   return cardFold_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
     [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
       tiles.length ? { type: 'tiles', tiles } : null], 'dk-lessons');
@@ -600,6 +603,10 @@ function dkLessonBlocks_(now) {
 on('dk-lpaid', el => { el.disabled = true;
   Promise.resolve(api({ action: 'lessonPaid', personId: (USER && USER.personId) || '', lessonId: el.getAttribute('data-id'), term: el.getAttribute('data-term'), paid: el.getAttribute('data-paid') }))
     .then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } DK.lessons = null; dkLessonsFetch_(); })
+    .catch(err => { el.disabled = false; toast(why_(err)); }); });
+on('dk-lswap', el => { el.disabled = true; const g = k => el.getAttribute('data-' + k);
+  Promise.resolve(api({ action: 'lessonSwap', personId: (USER && USER.personId) || '', lessonId: g('id'), date: g('date'), out: g('out'), in: g('in') }))
+    .then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } toast('Swapped for that lesson'); DK.lessons = null; dkLessonsFetch_(); })
     .catch(err => { el.disabled = false; toast(why_(err)); }); });
 /* MAKE IT A LESSON (owner, 28 Nov): an event on the Docket gets a learner, a tutor and a place or Meet link — THE SAME item (makeLesson moves it,
    its id, times and repeats kept, into the one lesson record); it counts only from today. */

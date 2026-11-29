@@ -390,7 +390,10 @@ const BOOK_FNS = {
       return out;
     },
     hourGrid: () => slotGrid().rows.length ? ['grid'] : [],
+    /* THE LESSON LENGTHS THE TUTOR'S FREE DOCKET BLOCKS ALLOW (owner, 29 Nov): the server's `lengths`, never a typed list. */
+    lengths: () => ((tutorRow_() || {}).lengths || []).map(String),
   },
+  minutesSay: v => { const m = Number(v) || 0, h = Math.floor(m / 60); return (h ? h + ' h' : '') + (m % 60 ? (h ? ' ' : '') + (m % 60) + ' min' : ''); },
   /* conditions (`when`, `unless`) */
   waiting: () => isWaiting_(),
   atHome: () => takesAllSeats_(BOOKING.loc),
