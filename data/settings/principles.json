@@ -86,6 +86,7 @@
   "_about": "Values the owner gave: a key name, a dotted path tail, or file#path. Never moved by the fixer.",
   "keys": [
    "--base",
+   "weekday",
    "--ratio",
    "--finger",
    "travel_fee",
