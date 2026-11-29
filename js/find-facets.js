@@ -482,21 +482,8 @@ function practicalBody_(p) {
 
 /* THE GUIDE — WHAT A PRACTICAL NEEDS AROUND IT BEFORE ANYBODY RUNS ONE. § */
 
-/* ---------- ONE BOX, ONE SLOT § */
-/* THE BOX IS A TOOL (the keypad's field, its Send and its verdict), so the page carries it as an embed block. */
-function guideBox_(x, slot, ask, hint) {
-  const k = ansKey_(x) + '#' + slot, val = ansRead_(k);
-  const field = cardBlock_({ type: 'group', tag: 'label', look: 'qp-ans gd-box', blocks: [{ type: 'group', tag: 'span', look: 'gd-ask', text: ask },
-    hint ? { type: 'group', tag: 'span', look: 'gd-hint', text: hint } : ''], inner: kpField_(k, val, 'words', false, ask) });
-  /* ---------- AND A SEND UNDER EACH, SIGNED IN § */
-  const send = typeof whoIs_ === 'function' && whoIs_() ? tile_({ send: true, act: 'qp-send', cls: 'qp-send' }) : '';
-  if (!send) return field;
-  const said = subBoxSay_(k, val);
-  return cardBlock_({ type: 'group', look: 'qp-mark gd-mark' + (said.cls ? ' ' + said.cls : ''), inner: field + send + cardBlocks_([
-    { type: 'group', tag: 'span', look: 'qp-verdict', attrs: { role: 'status', 'aria-live': 'polite' }, text: said.text },
-    { type: 'group', tag: 'span', look: 'qp-saved', attrs: { 'data-k': k }, text: ansSavedSay_(k) }]) });
-}
-CARD_EMBEDS['guide-box'] = a => (a.x ? guideBox_(a.x, a.slot, a.ask, a.hint) : '');
+/* A GUIDE'S SLOT IS THE ONE ANSWER BOX's (find-cells.js ansBox_, `o.slot`): no answer box of its own (UI derive, 29 Nov). */
+CARD_EMBEDS['guide-box'] = a => (a.x ? ansBox_(a.x, false, { slot: a.slot, ask: a.ask, hint: a.hint }) : '');
 
 /* A PART IS A PAGE: its title the tag, whose page it is the first line, then its blocks (the master template). */
 const partPage_ = (look, part, kick, what, body, tiles) => renderCard({ kind: 'part', look: look + ' prac-part is-' + part, name: what,
