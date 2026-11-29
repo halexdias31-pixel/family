@@ -67,10 +67,10 @@
    "holiday": {"say": "holiday", "words": ["holiday", "christmas", "easter", "summer break", "break"]}
   },
   "exams": [
-   {"id": "sats", "name": "SATs", "key": "exam_sats_start", "at": "05-11"},
-   {"id": "elevenplus", "name": "11+", "key": "exam_11plus_start", "at": "09-12"},
-   {"id": "gcse", "name": "GCSE exams", "key": "exam_gcse_start", "at": "05-11"},
-   {"id": "alevel", "name": "A-level exams", "key": "exam_alevel_start", "at": "05-11"}
+   {"id": "sats", "name": "SATs", "onOrAfter": "05-08", "weekday": 1, "_rule": "KS2 SATs week: the second Monday of May (STA)"},
+   {"id": "elevenplus", "name": "11+", "onOrAfter": "09-06", "weekday": 6, "_rule": "grammar tests: the first Saturday on/after 6 Sep"},
+   {"id": "gcse", "name": "GCSE exams", "onOrAfter": "05-08", "weekday": 1, "_rule": "JCQ summer series: the Monday on/after 8 May"},
+   {"id": "alevel", "name": "A-level exams", "onOrAfter": "05-08", "weekday": 1, "_rule": "JCQ summer series: the Monday on/after 8 May"}
   ]
  },
  "levels": {
