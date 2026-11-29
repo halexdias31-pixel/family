@@ -262,7 +262,7 @@ function facetValues(items, facet) {
 }
 
 /* ---------- A QUESTION WITH FORTY ANSWERS IS NOT A QUESTION, IT IS THE LIST § */
-const FACET_MAX_ANSWERS = 40;
+/* NO ANSWER-COUNT LIMIT (owner, 29 Nov): a question is asked as long as it narrows the list, however many answers it has. */
 
 /* KINDS UNDER KINDS (546, 610): § */
 /* What kind offers the one above (`kindLabel`); the kind itself is asked after it (`kindOwn`). */
@@ -284,10 +284,8 @@ const runNumber_ = v => (/^(?:([A-Za-z]+) )?(\d+)$/.exec(String(v.show || v.valu
 const numberedRun_ = values => values.length > 1 && values.every(v => runNumber_(v)[2]) && new Set(values.map(v => runNumber_(v)[1] || '')).size === 1;
 function facetWhy_(items, facet, over) {
   /* COUNTED BEFORE NAMED: § */
-  if (!over && facetTally_(items, facet).count - ((STUFF && STUFF.filters) || []).length > FACET_MAX_GRID) return 'too many answers — that is a list, not a question (max ' + FACET_MAX_ANSWERS + ')';
   const all = facetValues(items, facet), vals = all.length;
   if (vals < 2) return (vals ? 'one answer' : 'nobody can answer it') + ' — nothing to decide';
-  if (!over && vals > (vals <= FACET_MAX_GRID && numberedRun_(all) ? FACET_MAX_GRID : FACET_MAX_ANSWERS)) return 'too many answers — that is a list, not a question (max ' + FACET_MAX_ANSWERS + ')';
   /* ONE FIXED ORDER (owner, 24 Nov: "remove it"): no thin, lopsided or local skips — a tag is asked in the facets tab's order whenever it has 2+ answers. */
   const echo = facetEcho_(items, facet);
   if (echo) return echo + ' asked finer, and it was answered Any — each answer sits inside one of that question\'s';
@@ -408,15 +406,8 @@ function facetOrder_(door) {
 
 /* AND WHEN NOTHING QUALIFIES, THE CLOSEST THING TO A QUESTION RATHER THAN A DEAD END: § */
 function overFacet_(items) {
-  const asked = STUFF.filters.map(f => f.field);
-  let best = null;
-  for (const facet of facetList()) {
-    if (asked.indexOf(facet.field) !== -1) continue;
-    const vals = facetValues(items, facet).length;
-    if (vals <= FACET_MAX_ANSWERS || facetWhy_(items, facet, true)) continue;
-    if (!best || vals < best.n) best = { facet: facet, n: vals };
-  }
-  return best ? best.facet : null;
+  /* With no answer-count limit (owner, 29 Nov) every question that narrows is already nextFacet's, so there is nothing closer to offer. */
+  return null;
 }
 
 /* THE CARD. Small — a reference, the marks, and the first line of the question, because a list of ninety § */

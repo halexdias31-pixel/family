@@ -17,10 +17,20 @@ const BOARD_ORDER = ['AQA', 'Edexcel', 'OCR'];
 
 function taxonomy() { const t = JSON.parse(fs.readFileSync(TAX_FILE, 'utf8')); delete t._note; return t; }
 
+const VIEW_FILE = path.join(ROOT, 'data/settings/views/uk.json');
+function viewTrees() {
+  const v = JSON.parse(fs.readFileSync(VIEW_FILE, 'utf8')).subjects || {}, o = {};
+  Object.keys(v).forEach(s => { o[s] = {}; v[s].forEach(r => { o[s][r.id] = [r.name, r.heading || '']; }); });
+  return o;
+}
 /* THE ENGINE GETS THE LEVELS, NOT A SUBJECT'S IDEA REPORT (Maths.ideas, tools/lib/ideas.js): that is build-time data, checked by tools/one-idea.js. */
 function write(t) {
   t = JSON.parse(JSON.stringify(t));
   Object.keys(t).forEach(k => { if (t[k]) delete t[k].ideas; });
+  /* FIND SWITCHES TO THE VIEW (docs/concept-web.md; owner, 29 Nov): a subject's topic tree is its concept-web country view's rows (id -> [name, heading]),
+     data/settings/views/uk.json, never taxonomy.json's stored copy; Find's Topic and the levels below it are read off it. */
+  const view = viewTrees();
+  Object.keys(t).forEach(k => { if (t[k] && t[k].dfe && view[k.toLowerCase()]) t[k].dfe = view[k.toLowerCase()]; });
   const file = path.join(ROOT, ENGINE), src = fs.readFileSync(file, 'utf8');
   writeIfChanged(file, blockInto(src, '/* TAXONOMY:start', '/* TAXONOMY:end */', 'const TAXONOMY = ' + JSON.stringify(t) + ';\n',
     () => { throw new Error('taxonomy: no TAXONOMY block in ' + ENGINE); }));
