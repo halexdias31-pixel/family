@@ -17,15 +17,11 @@ function ansMaths_(x) {
   const ways = String(x.accept || '').split('|').map(w => w.trim()).filter(w => w && !/^rule:/i.test(w));
   /* "x < 4 or x > 5" is two inequalities joined by a word: the joining word is not what is typed most */
   if (ways.length) return kpMathsy_(ways[0].replace(/\s+(or|and)\s+/gi, ' '));
-  try { return qtKeys_(qType_(workRow_(x))) === 'maths'; } catch (e) { return false; }
+  /* no key to read: the words box (the one keypad types either; no per-type layer, owner 29 Nov) */
+  return false;
 }
 
-/* ---------- WHICH ANSWERS ARE ESSAYS § */
-/* THE SAME ONE BOX, BIGGER: a part qType_ calls an essay is written on the sheet. */
-function ansEssay_(x) {
-  if (!x) return false;
-  try { return qtKeys_(qType_(workRow_(x))) === 'sheet'; } catch (e) { return false; }
-}
+/* NO ESSAY BOX (owner, 29 Nov): every answer is the one line; its word count is said where the box is a sheet's. */
 /* AND HOW LONG IT IS, in words -- the one thing a pupil checks about an essay while writing it, so the sheet says it under itself rather than leaving it to be § */
 const KP_NOT_WORD = /^[.,;:!?'"()\[\]\-‐-―‘-‟…·*\/]+$/;
 function kpWordCount_(v) { return (String(v || '').match(/\S+/g) || []).filter(w => !KP_NOT_WORD.test(w)).length; }

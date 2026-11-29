@@ -4328,14 +4328,9 @@ return '<table class="qp-cells qp-cells-own" data-order="place"><tbody>' + cells
 const cellsKeyTable_ = x => cellsTable_(x, true);
 const cellsHint_ = by => by === 'rows' ? 'Fill in every empty cell — the rows can go in any order'
 : by === 'cols' ? 'Fill in every empty cell — the columns can go in any order' : 'Fill in every empty cell';
-function cellsBox_(x, key) {
-const k = ansKey_(x), o = cellsOrder_(x);
-if (key) return fcG_('div', 'qp-mark qp-compose qp-cells-box qp-key', null, fcG_('p', 'q-hint', null, '', 'Answer')
+function cellsBox_(x) {
+return fcG_('div', 'qp-mark qp-compose qp-cells-box qp-key', null, fcG_('p', 'q-hint', null, '', 'Answer')
 + fcG_('div', 'qp-cells-wrap q-tscroll', null, cellsTable_(x, true)) + ansKeyNote_(x, '', true));
-const said = subBoxSay_(k, String(ansRead_(k) || ''));
-return fcG_('div', 'qp-mark qp-compose qp-cells-box' + (said.cls ? ' ' + said.cls : ''), { 'data-k': k },
-fcG_('p', 'q-hint', null, '', cellsHint_(o.by)) + sheet_(x, '', fcG_('div', 'qp-cells-wrap q-tscroll', null, cellsTable_(x)))
-+ fcVerdict_(said.text) + fcSaved_(k));
 }
 function cellsHere_(x, html) {
 const cells = cellsOf_(x);
@@ -4410,12 +4405,11 @@ function ansBox_(x, key, o) {
 if (o && o.slot) return fcG_('p', 'q-hint gd-ask', null, '', [o.ask, o.hint].filter(Boolean).join(' \u2014 '))
 + ansBox_(Object.assign({}, x, { key: String((x && (x.key || x.name)) || '?') + '#' + o.slot, accept: '', markWords: '', drawAnswer: '' }), key);
 const face = qtFace_(x);
-if (face.cells) return cellsBox_(x, key);
+if (face.cells && key) return cellsBox_(x);
 if (key) {
-const v = ansKeyVal_(x), essay = !!(ansEssay_(x) || face.sheet);
-const field = kpField_('', v, essay ? 'essay' : ansMaths_(x) ? 'maths' : 'words', 3, 'The answer', ANS_KEY_IN);
-return fcG_('div', 'qp-mark qp-compose qp-key' + (essay ? ' qp-essay' : ''), null, (essay ? '' : choiceList_(x))
-+ (essay ? fcG_('label', 'qp-ans qp-sheet is-key', null, field) : fcG_('div', 'qp-ans-row qp-bar', null, fcG_('label', 'qp-ans is-key' + (ansMaths_(x) ? ' qp-ans-maths' : ''), null, field)))
+const v = ansKeyVal_(x), field = kpField_('', v, ansMaths_(x) ? 'maths' : 'words', 3, 'The answer', ANS_KEY_IN);
+return fcG_('div', 'qp-mark qp-compose qp-key', null, choiceList_(x)
++ fcG_('div', 'qp-ans-row qp-bar', null, fcG_('label', 'qp-ans is-key' + (ansMaths_(x) ? ' qp-ans-maths' : ''), null, field))
 + ansKeyNote_(x, v));
 }
 const opts = choiceList_(x);
@@ -4431,19 +4425,18 @@ const kept = !markSchemeOf_(x).length;
 const cls = 'qp-mark qp-compose' + (kept ? ' qp-keep' : '') + (geo ? ' qpad-send' : '');
 const dataAt = Object.assign(can ? { 'data-accept': can } : {}, rule ? { 'data-rule': rule, 'data-marks': String(Number(x.marks) || '') } : {}, drawAt);
 const fb = why => (kept && why ? fcG_('p', 'qp-fb', null, '', why) : '');
-const essay = ansEssay_(x) || face.sheet;
-const typed = kpField_(k, val, essay ? 'essay' : maths ? 'maths' : 'words', 3, null, essay ? null : choiceKeysAt_(x));
-const said = geo ? subBoxSay_(k, padSay_(padRead_(padKey_(x)))) : subBoxSay_(k, val);
-return fcG_('div', cls + (essay ? ' qp-essay' : '') + (said.cls ? ' ' + said.cls : ''), dataAt,
-opts + sheet_(x, typed, sheetPrint_(x)) + (essay ? fcG_('p', 'qp-words', null, '', kpWordsSay_(val)) : '')
+const cells = !!face.cells;
+const typed = cells ? '' : kpField_(k, val, maths ? 'maths' : 'words', 3, null, choiceKeysAt_(x));
+const print = cells ? fcG_('p', 'q-hint', null, '', cellsHint_(cellsOrder_(x).by)) + fcG_('div', 'qp-cells-wrap q-tscroll', null, cellsTable_(x)) : sheetPrint_(x);
+const said = geo ? subBoxSay_(k, padSay_(padRead_(padKey_(x)))) : subBoxSay_(k, cells ? String(val || '') : val);
+return fcG_('div', cls + (cells ? ' qp-cells-box' : '') + (said.cls ? ' ' + said.cls : ''), cells ? Object.assign({ 'data-k': k }, dataAt) : dataAt,
+opts + sheet_(x, typed, print)
 + fcVerdict_(geo ? padSaid_(said.text) : said.text) + fcSaved_(k)) + fb(said.text ? said.why : '');
 }
 const SHEET_LINE = 28;
 function ansLines_(x) {
-const f = qtFace_(x), m = Math.round(Number((x && (x.marks || (x.row && x.row.marks))) || 1)) || 1;
-if (f.cells) return 2;
-if (ansEssay_(x) || f.sheet) return Math.max(6, Math.min(16, m));
-return Math.max(f.face === 'draw' ? 3 : 1, Math.min(4, m));
+const m = Math.round(Number((x && (x.marks || (x.row && x.row.marks))) || 1)) || 1;
+return Math.max(1, Math.min(16, m));
 }
 const sheetSvg_ = n => figDraw_({ el: 'svg', a: { class: 'qsurf is-lines', viewBox: '0 0 340 ' + n * SHEET_LINE, role: 'img', 'aria-label': 'Lined paper' },
 kids: Array.from({ length: n }, (_, i) => ({ el: 'line', a: { class: 'grid', x1: 0, y1: (i + 1) * SHEET_LINE - 1, x2: 340, y2: (i + 1) * SHEET_LINE - 1 } })) });
@@ -10568,11 +10561,7 @@ if (!x) return false;
 if (Array.isArray(x.choices) && x.choices.length >= 2) return false;
 const ways = String(x.accept || '').split('|').map(w => w.trim()).filter(w => w && !/^rule:/i.test(w));
 if (ways.length) return kpMathsy_(ways[0].replace(/\s+(or|and)\s+/gi, ' '));
-try { return qtKeys_(qType_(workRow_(x))) === 'maths'; } catch (e) { return false; }
-}
-function ansEssay_(x) {
-if (!x) return false;
-try { return qtKeys_(qType_(workRow_(x))) === 'sheet'; } catch (e) { return false; }
+return false;
 }
 const KP_NOT_WORD = /^[.,;:!?'"()\[\]\-‐-―‘-‟…·*\/]+$/;
 function kpWordCount_(v) { return (String(v || '').match(/\S+/g) || []).filter(w => !KP_NOT_WORD.test(w)).length; }
