@@ -6,7 +6,7 @@
    - a concept per UK maths statement no idea covers (the tree already joins the same statement across documents into one node);
    - needs by rule (a), level order inside a strand: under one government heading, a concept met at a later stage (data/settings/isced.json)
      needs the concepts met at the stage just before it. Each need carries its rule and a reason in words.
-   The premises (data/settings/premises.json, hand-written: in no document) sit beneath: every lowest concept stands on them by its grounds.
+   The premises (data/settings/premises.json, hand-written: in no document) sit beneath: every lowest concept stands on the ones its question templates' working uses.
    Science statements are not drafted yet: they are counted (gap counter 2). Rules (b) pattern inputs and (c) the document's words are later.
    A concept no country view shows (no statements: a premise below KS1, or beyond A-level) is allowed and is no error (owner 28 Nov: the web
    reaches down to first principles; a root is only a concept that needs nothing).
@@ -16,6 +16,7 @@ const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');
 const SD = require('./lib/site-data.js');
 const CU = require('./lib/curriculum.js');
+const { usesOf } = require('./lib/premise-uses.js');
 
 const OUT = 'data/settings/concepts.json';
 const PREMISES = 'data/settings/premises.json';
@@ -83,21 +84,24 @@ function draft(d) {
       });
     });
   });
+  /* A CONCEPT'S PATTERNS (migration step 4): the templates its country file binds to its statements (rules.json, matched on the printed text). */
+  concepts.forEach(c => { const p = new Set(); c.statements.forEach(st => ((M.T.templates || {})[st.slice(COUNTRY.length + 1)] || []).forEach(x => p.add(x))); if (p.size) c.patterns = [...p].sort(); });
   /* THE PREMISES (owner 28-29 Nov: maths derived from first principles; data/settings/premises.json, hand-written, the one part nothing can
-     draft): each premise is a concept with its needs among the premises (rule `premise`); every lowest concept (one level order gives no
-     need) stands on the premises its grounds match (rule `grounded`), each with the ground's reason. */
-  const P = d.premises || { premises: [], grounds: [] };
+     draft): each premise is a concept with its needs among the premises (rule `premise`). A concept with needs reaches its premises through
+     them; a lowest concept (one level order gives no need) needs the premises its own question templates use (rule `derived`, owner 29 Nov:
+     the link follows the maths the template really does, not the concept's name). */
+  const P = d.premises || { premises: [] };
   const lowest = concepts.filter(c => !c.needs.length);
   P.premises.forEach(p => { by[p.id] = { id: p.id, name: p.name, from: 'premise', statement: p.statement, statements: [], needs: p.needs.map(n => ({ concept: n.concept, rule: 'premise', reason: n.reason })) }; if (p.patterns && p.patterns.length) by[p.id].patterns = p.patterns.slice().sort(); concepts.push(by[p.id]); });
-  lowest.forEach(c => {
-    const text = c.name, hit = x => new RegExp(x, 'i').test(text);
-    P.grounds.forEach(g => {
-      if (!g.any.some(hit) || (g.none || []).some(hit)) return;
-      g.premises.forEach(pid => { if (!c.needs.some(x => x.concept === pid)) c.needs.push({ concept: pid, rule: 'grounded', reason: g.reason }); });
+  const tpl = {}; ((d.qgen || {}).templates || []).forEach(t => { tpl[t.id] = t; });
+  lowest.forEach(c => (c.patterns || []).forEach(id => {
+    const t = tpl[id]; if (!t) return;
+    usesOf(t, P.premises).forEach(u => {
+      const why = 'its question template ' + id + ' ' + u.what + ': ' + u.reason;
+      const had = c.needs.find(x => x.concept === u.id);
+      if (!had) c.needs.push({ concept: u.id, rule: 'derived', reason: why });
     });
-  });
-  /* A CONCEPT'S PATTERNS (migration step 4): the templates its country file binds to its statements (rules.json, matched on the printed text). */
-  concepts.forEach(c => { if (c.from === 'premise') return; const p = new Set(); c.statements.forEach(st => ((M.T.templates || {})[st.slice(COUNTRY.length + 1)] || []).forEach(x => p.add(x))); if (p.size) c.patterns = [...p].sort(); });
+  }));
   concepts.forEach(c => c.needs.sort((x, y) => (x.concept < y.concept ? -1 : x.concept > y.concept ? 1 : 0)));
   /* A concept's questions: a question's idea_id, or a node its dfe tag names (a leaf's concepts, a heading's ideas). */
   const asked = new Set();
@@ -147,7 +151,7 @@ function counters(d, concepts, asked) {
 }
 
 function data() {
-  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: SD.json(PREMISES) };
+  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: SD.json(PREMISES), qgen: SD.json('data/settings/qgen.json') };
 }
 
 function render(d) {
@@ -155,7 +159,7 @@ function render(d) {
   const count = counters(d, concepts, asked);
   const needs = concepts.reduce((s, c) => s + c.needs.length, 0);
   const head = {
-    about: 'GENERATED by tools/concept-web.js — never edit by hand (tools/one-web.js fails a hand edit). THE CONCEPT WEB (docs/concept-web.md, owner 28 Nov): one concept per maths idea, then one per UK maths statement no idea covers, then the premises (data/settings/premises.json, `from: premise`, with their `statement`) that every lowest concept stands on (rule `grounded`); `statements` are the country-file leaves it stands for ("<country>:<node id>"); `needs` are "you cannot learn this without that", each with the rule that drafted it and its reason; `patterns` the qgen.json templates its statements are bound to; a statement keeps the concepts it was given (ids are permanent). No roots: the web of needs is the top. Levels live in the country files, with ISCED beside each stage in data/settings/isced.json. Only the owner may change a need\'s reason. Nothing the site loads reads this file yet.',
+    about: 'GENERATED by tools/concept-web.js — never edit by hand (tools/one-web.js fails a hand edit). THE CONCEPT WEB (docs/concept-web.md, owner 28 Nov): one concept per maths idea, then one per UK maths statement no idea covers, then the premises (data/settings/premises.json, `from: premise`, with their `statement`) that every lowest concept stands on (rule `derived`: the premises its question templates\' working uses); `statements` are the country-file leaves it stands for ("<country>:<node id>"); `needs` are "you cannot learn this without that", each with the rule that drafted it and its reason; `patterns` the qgen.json templates its statements are bound to; a statement keeps the concepts it was given (ids are permanent). No roots: the web of needs is the top. Levels live in the country files, with ISCED beside each stage in data/settings/isced.json. Only the owner may change a need\'s reason. Nothing the site loads reads this file yet.',
     generated: 'tools/concept-web.js',
     counts: { concepts: concepts.length, from_ideas: concepts.filter(c => c.from === 'idea').length, from_statements: concepts.filter(c => c.from === 'statement').length, premises: concepts.filter(c => c.from === 'premise').length, in_no_view: concepts.filter(c => !c.statements.length).length, with_patterns: concepts.filter(c => c.patterns).length, needs },
     counters: count,
