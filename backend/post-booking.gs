@@ -467,8 +467,9 @@ function lessonShape_(me, body, it) {
   const dates = plan.dates.filter(d => d > now);
   if (!plan.term || !dates.length) return { error: 'No lesson falls between the start date and the end date.' };
   /* THE TUTOR'S YES IN ADVANCE, and nobody booked twice. */
-  if (!lessonInAvailPure_(dates, minutes, availSet(tutor.availability)))
-    return { error: personDisplayName(tutor) + ' is not free then: choose a time inside their availability.', why: 'not-free' };
+  /* Their availability is the gaps in their Docket (tutorAvail_). */
+  if (!lessonInAvailPure_(dates, minutes, availSet(tutorAvail_(tutor))))
+    return { error: personDisplayName(tutor) + ' is not free then: choose a time in a gap in their Docket.', why: 'not-free' };
   const price = ours ? lessonPrice_(Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), meet }), tutor, dates, minutes) : {};
   if (!price) return { error: 'That lesson could not be priced.' };
   const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);

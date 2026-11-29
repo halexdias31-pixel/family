@@ -74,7 +74,8 @@ function postGetProfile_(body, action, began) {
 /* --- profile writes ---------------------------------------------------------------------- */
 /* WHICH PACKED AND OWN-TAB GROUPS THE FORM SENT, each only when this editor may write it. */
 function profileSent_(fields, allowed, sent, HOUR) {
-  const availSent = sent(HOUR);
+  /* NO AVAILABILITY GRID (owner, 29 Nov): a tutor's free hours are the gaps in their Docket (booking.gs tutorAvail_); never written. */
+  const availSent = false;
   /* THE LIBRARY CARDS ARE ARCHIVE ENTRIES (owner, 27 Nov): a stale phone's lib boxes are never written. */
   const libSent   = false;
   const qualsSent = sent(QUAL_FIELD) && QUAL_FIELDS.some(f => allowed.indexOf(f) !== -1);

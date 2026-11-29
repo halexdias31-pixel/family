@@ -391,6 +391,43 @@ function lessonInAvailPure_(dates, minutes, avail) {
       if (!avail[pre[(d + 3) % 7] + String(h).padStart(2, '0')]) return false; }
     return true; });
 }
+/* A TUTOR'S AVAILABILITY IS THE GAPS IN THEIR DOCKET (owner, 29 Nov: no separate grid): every hour of the week's grid (AVAIL_DAYS x
+   AVAIL_HOURS) not touched, in the seven days from `nowIso`, by a timed Docket event (its `minutes`, else an hour; a bare day blocks the day)
+   or a lesson they teach. `items` the Docket's items, `lessons` [{ dates, minutes }]. The codes, comma-separated (availSet reads them). Pure. */
+function availFromGapsPure_(items, lessons, nowIso) {
+  const pre = ['m', 'tu', 'w', 'th', 'f', 'sa', 'su'], d0 = S(nowIso).slice(0, 10), lo = lsMin_(d0 + 'T00:00');
+  if (lo == null) return '';
+  const hi = lo + 7 * 1440, to = lsIso_(hi).slice(0, 10), busy = {};
+  const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
+    const d = Math.floor(m / 1440); busy[pre[(d + 3) % 7] + String(Math.floor((m % 1440) / 60)).padStart(2, '0')] = true; } };
+  (items || []).forEach(it => { if (!it || !S(it.start)) return;
+    const allDay = !/T\d\d:\d\d/.test(S(it.start)), x = allDay ? Object.assign({}, it, { start: S(it.start).slice(0, 10) + 'T00:00' }) : it;
+    lessonOccurPure_(x, to).forEach(o => block(lsMin_(o), allDay ? 1440 : Math.max(1, N(it.minutes) || 60))); });
+  (lessons || []).forEach(l => ((l && l.dates) || []).forEach(o => { const m = lsMin_(o); if (m != null) block(m, Math.max(1, N(l.minutes) || 60)); }));
+  const out = [];
+  AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => { const c = p + String(h).padStart(2, '0'); if (!busy[c]) out.push(c); }));
+  return out.join(',');
+}
+/* THE LESSON LENGTHS ON OFFER (owner, 29 Nov): from the free blocks, every half hour from 30 minutes to the longest run of free hours in a
+   day (at most LESSON_MINUTES_MAX). `codes` as availFromGapsPure_ gives. Pure. */
+function lessonLengthsPure_(codes) {
+  const have = availSet(codes);
+  let best = 0;
+  AVAIL_DAYS.forEach(([p]) => { let run = 0; AVAIL_HOURS.forEach(h => { run = have[p + String(h).padStart(2, '0')] ? run + 1 : 0; best = Math.max(best, run); }); });
+  const out = [];
+  for (let m = 30; m <= Math.min(best * 60, LESSON_MINUTES_MAX); m += 30) out.push(m);
+  return out;
+}
+/* A PERSON'S DOCKET ITEMS (their `todo` cell's lists), read; never throws. */
+function docketItemsOf_(r) {
+  let d = null; try { d = JSON.parse(S(r && r.todo)); } catch (e) { d = null; }
+  return d && Array.isArray(d.lists) ? [].concat(...d.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
+}
+/* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket and the lessons they teach (availFromGapsPure_). */
+function tutorAvail_(r) {
+  const id = S(r && r.person_id), now = lsIso_(Math.floor(Date.now() / 6e4));
+  return availFromGapsPure_(docketItemsOf_(r), id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], now);
+}
 /* A CLASH: an occurrence overlapping one of `others` ({ dates, minutes, cancelled }). The first clash, or ''. Pure. */
 function lessonClashPure_(dates, minutes, others) {
   const mins = Math.max(1, N(minutes) || 60);
@@ -808,7 +845,7 @@ function priceData_() {
                    rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager),
                    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult),
                    /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */
-                   teaches: teachesOf_(r).all, avail: availGridOut(r.availability), busy: busyHours(personDisplayName(r)), venues: venuesFor_(r, venueRows) })),
+                   teaches: teachesOf_(r).all, avail: availGridOut(tutorAvail_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)), busy: busyHours(personDisplayName(r)), venues: venuesFor_(r, venueRows) })),
     venues: read(TAB.venues).rows.filter(r => S(r.name)).map(r => ({
       title: S(r.name), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
       minCapacity: N(r.min_students) || 1, maxCapacity: N(r.max_students),
