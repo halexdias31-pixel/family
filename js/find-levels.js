@@ -54,10 +54,12 @@ function levelOf_(x) {
 /* WHO MADE A WORKSHEET IS ITS SOURCE, NOT AN EXAM BOARD (O3): a maker's sheet has no board, a board's paper no Source.
    check/library-schema.js reads this list; backend/digest.gs keeps a copy that check-funnel compares card by card. */
 const LIB_SOURCES = ['1st Class Maths', 'Corbettmaths', 'Access Tuition', 'GL Assessment', 'Physics & Maths Tutor', '@family'];
-const sourceOf_ = x => LIB_SOURCES.find(s => spellKey_(s) === spellKey_(x && x.company)) || '';
+/* A BOARD'S OWN PAPER IS MADE BY THAT BOARD (owner, 29 Nov: past paper or @family generated is a fact a child chooses by): its company is its board, read from the row. */
+const sourceOf_ = x => LIB_SOURCES.find(s => spellKey_(s) === spellKey_(x && x.company))
+  || (x && x.company && spellKey_(x.company) === spellKey_(x.examBoard) ? String(x.company) : '');
 /* A SOURCE WHOSE SETS ARE ONE BOARD'S OWN QUESTIONS BY TOPIC keeps that board (owner, 24 Nov: Physics & Maths Tutor's AQA topic sets are AQA). */
 const LIB_BOARD_SOURCES = ['Physics & Maths Tutor', '@family'];
-const boardOf_ = x => (sourceOf_(x) && LIB_BOARD_SOURCES.indexOf(sourceOf_(x)) === -1 ? '' : (x && x.examBoard) || '');
+const boardOf_ = x => (sourceOf_(x) && LIB_BOARD_SOURCES.indexOf(sourceOf_(x)) === -1 && sourceOf_(x) !== (x && x.examBoard) ? '' : (x && x.examBoard) || '');
 
 /* ---------- WHICH KEY STAGE A SATs ROW IS, AND ONLY A SATs ROW § */
 function satsStagesOf_(x) {
@@ -322,14 +324,22 @@ function stuffFind(items, credits) {
 }
 /* THE NARROWING ITSELF, split out of `stuffFind` so `stuffFiltered` can run it over the list it already has rather than over the whole library — see the note § */
 function stuffNarrow_(out, filters, credits) {
-  const byField = {};
+  const byField = {}, have = {};
   filters.forEach(f => {
     if (f.any) return;
+    /* A HAVE FACET (facets.json `pick: "have"`): its picks are one set, not an AND; kept below. */
+    const F = facetBy(f.field);
+    if (F && F.pick === 'have') { (have[f.field] = have[f.field] || []).push(f); return; }
     (byField[f.field] = byField[f.field] || []).push(f);
   });
   Object.keys(byField).forEach(field => {
     const list = byField[field], ix = list.length === 1 ? narrowIndex_(out, field) : null;
     out = ix ? (ix.get(spellKey_(list[0].value)) || []) : out.filter(x => list.some(f => filterHit(x, f, credits)));
+  });
+  /* WHAT YOU HAVE: a card stays when everything it needs is in the set (a card needing nothing always stays). */
+  Object.keys(have).forEach(field => {
+    const F = facetBy(field), got = new Set(have[field].filter(f => !f.end).map(f => spellKey_(f.value)));
+    out = out.filter(x => facetOwn_(F, x).every(v => got.has(spellKey_(v))));
   });
   return out;
 }
