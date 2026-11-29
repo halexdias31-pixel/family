@@ -19,9 +19,9 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| maths questions tagged | 21214 of 23926 | 21094 of 23806 |
-| distinct nodes tagged | 951 | 1295 |
-| generated questions | 870 | 5240 |
+| maths questions tagged | 21294 of 24006 | 21174 of 23886 |
+| distinct nodes tagged | 951 | 1301 |
+| generated questions | 870 | 5320 |
 
 ### renamed (29)
 
@@ -515,7 +515,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | science questions tagged | 13569 of 22990 | 13569 of 22990 |
-| distinct nodes tagged | 951 | 1295 |
+| distinct nodes tagged | 951 | 1301 |
 | generated questions | 260 | 3140 |
 
 ### renamed (33)
