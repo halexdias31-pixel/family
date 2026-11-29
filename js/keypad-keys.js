@@ -103,15 +103,15 @@ const KP_SYM = [
    (KP_FREQ, tools/kp-keys.js), the most used nearest the thumb -- the bottom rows, filled from the right hand's corner up -- then the
    editing row (delete, move, space, return, done, dictate). The same keys on every question; a key's name and face are KP_NAMED's or
    KP_SYM's where they have one. */
-const KP_EDIT = ['!back', '!left', ' ', '!right', '!nl', '!done', '!mic'];
+const KP_EDIT_ROW = ['!back', '!left', ' ', '!right', '!nl', '!done', '!mic'];
 const kpNamed_ = v => KP_NAMED.concat(KP_SYM).find(k => kpV_(k) === v) || null;
 const KP_ONE = (() => {
-  const chars = KP_FREQ.map(([v]) => v).filter(v => KP_EDIT.indexOf(v) < 0).map(v => Object.assign({}, kpNamed_(v) || kpCh_(v, v), { span: kpCh_(v).span, at: 0 }));
+  const chars = KP_FREQ.map(([v]) => v).filter(v => KP_EDIT_ROW.indexOf(v) < 0).map(v => Object.assign({}, kpNamed_(v) || kpCh_(v, v), { span: kpCh_(v).span, at: 0 }));
   /* rows of ten from the most used up: the last row drawn (nearest the thumb) holds the ten most used */
   const rows = [];
   for (let i = 0; i < chars.length; i += 10) rows.unshift(chars.slice(i, i + 10));
   /* the space bar takes what the six other editing keys leave of the row */
-  const one = kpCh_('').span, edit = KP_EDIT.map(v => Object.assign({}, kpNamed_(v), { span: v === ' ' ? one * (10 - KP_EDIT.length + 1) : one, at: 0 }));
+  const one = kpCh_('').span, edit = KP_EDIT_ROW.map(v => Object.assign({}, kpNamed_(v), { span: v === ' ' ? one * (10 - KP_EDIT_ROW.length + 1) : one, at: 0 }));
   return [].concat(...rows, edit);
 })();
 /* A KEY'S FACE: its text escaped, or its drawing (a group or drawing block, or several) drawn by the one maker. */
