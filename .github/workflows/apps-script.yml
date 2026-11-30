@@ -164,11 +164,13 @@ jobs:
       # ACTIONS and SHARED blocks) never reaches live. It only writes; it never blocks the push (rule 1.75).
       - name: Build (node tools/build.js)
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
-        # A runner has no data-private/, so the app walks may fail there; the backend generators run first either way.
+        # A runner has no data-private/ (LIB_PRIVATE=absent): the steps that read it skip; the generators (cards-gen.gs, the blocks) run.
         continue-on-error: true
+        env:
+          LIB_PRIVATE: absent
         run: |
           npm ci --no-audit --no-fund
-          node tools/build.js
+          node tools/build.js --fast
 
       # THE SITE FILES THE BACKEND RUNS (backend/files.json `../js/x.js`) go in as `js/x`, copied at deploy only, never committed:
       # clasp pushes rootDir's subfolders by path, the same names pullFromGitHub writes and tools/lib/backend-vm.js loads.

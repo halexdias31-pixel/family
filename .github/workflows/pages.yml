@@ -1,6 +1,6 @@
-# THE SITE, PUT LIVE BY GITHUB (owner, 30 Nov: Pages source switched to GitHub Actions).
-# Step one serves exactly the committed files, as the branch source did, so nothing on the site changes.
-# Building here (and taking generated files out of git) comes next, on top of this.
+# THE SITE, BUILT AND PUT LIVE BY GITHUB (owner, 30 Nov: build on deploy, so generated files leave git and parallel jobs stop clashing).
+# The runner builds from the committed sources (`node tools/build.js --fast`, no data-private/: the steps that need it skip and their
+# committed output is served), then serves only what the site serves.
 name: Pages
 on:
   push:
@@ -21,9 +21,23 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
-      # The committed files only (as the branch source served them).
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install the build tools
+        run: npm ci --no-audit --no-fund
+      - name: Build (generators, bundles, stamp)
+        env:
+          LIB_PRIVATE: absent
+        run: node tools/build.js --fast
+      # WHAT IS SERVED: the committed files and the built ones, less the tools, the backend, the notes and the attic (docs/policies/ is a page).
       - name: The site's files
-        run: mkdir -p _site && git archive HEAD | tar -x -C _site
+        run: |
+          { git ls-files; git ls-files --others --ignored --exclude-standard -- bundle style.min.css stamp.txt js/kinds.js data/settings/kinds.schema.json; } \
+            | grep -vE '^(\.github/|\.claude/|tools/|backend/|attic/|shots/|node_modules/|data-private/|package(-lock)?\.json$|CLAUDE\.md$|sync\.js$|heavy\.lock$|\.gitignore$|\.ignore$)' \
+            | awk '!/^docs\// || /^docs\/policies\//' > ../served.txt
+          mkdir -p _site && tar -c -T ../served.txt | tar -x -C _site
+          echo "$(wc -l < ../served.txt) files"; ls _site _site/bundle
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
