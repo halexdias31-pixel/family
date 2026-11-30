@@ -11,7 +11,7 @@ permissions:
   contents: read
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}  # main never cancels: with parallel jobs merging often, cancelling starved every deploy (30 Nov)
 jobs:
   checks:
     runs-on: ubuntu-latest
