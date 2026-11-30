@@ -64,6 +64,7 @@ async function run() {
     console.log('profile-roles: ' + ROLES.length + ' roles, ' + bad.length + ' cards out of place');
     console.log('  by role: ' + ROLES.map((r, i) => r.see + ' ' + got[i].items.length).join(', ') + ' (' + cards + ' cards)');
     bad.forEach(x => console.log('  ' + x));
+    if (process.env.LIST) ROLES.forEach((r, i) => console.log('  ' + r.see + ': ' + got[i].items.map(x => x.name + '[' + x.parts.map(p => p.id || p.col).join('+') + ']').join(' · ')));
     if (bad.length) throw new Error('profile-roles: ' + bad.length + ' card(s) out of place');
   } finally { await SB.done(); }
 }

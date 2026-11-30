@@ -171,7 +171,6 @@ function settingDoorItems_() {
       if (name) add(name, g.id, { col: col, at: i, id: g.id || '' }, type, own && (ok || /^\s*<div\b[^>]*\bdata-yours="1"/.test(html)) && !/^\s*<div\b[^>]*\bis-locked\b/.test(html));
     });
   });
-  if (settingMay_('door:notify') && !lensOn_()) add(text_('notifications'), 'set:notify', { notify: true }, 'Business', true);
   /* ORDER IS DATA (the registry's rows, types too); an untagged card keeps its column's place after them. */
   out.sort((a, b) => a.rank - b.rank);
   const order = settingTypes_().map(t => t.type);
@@ -180,13 +179,11 @@ function settingDoorItems_() {
 }
 function settingPart_(p) {
   if (p.lens) return lensCard_();
-  if (p.notify) return notifyDoorCard_();
   const gs = settingGroups_(p.col), g = (p.id && gs.find(k => k.id === p.id)) || gs[p.at];
   return g ? g.pages.join('').replace(/<!--(card|person):[^>]*-->/g, '') : '';
 }
 function settingDoorCard_(x) {
   if (x.join) return typeof registerCard_ === 'function' ? registerCard_() : '';
-  if (x.notify) return notifyDoorCard_();
   return (x.parts || [{ col: x.setCol, at: x.setAt, id: x.setId }]).map(settingPart_).join('');
 }
 /* ---------- THE ADMIN'S LENS (owner, 13 Nov): Find › Settings drawn as somebody else's, every card through `whose_()` (data-who.js) ---------- */
@@ -221,13 +218,7 @@ on('lens-pick', el => {
 on('lens-off', () => { LENS = null; lensRedraw_(); });
 
 /* WHAT THE TOP BAR'S RED DOT USED TO SAY (owner, 6 Nov): each Business or Site card that needs you, by name, with a way there. */
-function notifyDoorCard_() {
-  /* THE BUSINESS RECORDS ARE SWITCHED OFF (attic/js/records.js, owner 13 Nov): their counts come back with them. */
-  const BIZ_NEEDS = window.BIZ_NEEDS || {}, needs = Object.keys(BIZ_NEEDS).filter(k => BIZ_NEEDS[k] > 0);
-  const rows = needs.map(k => ({ label: k.replace(/[-_]/g, ' '), value: String(BIZ_NEEDS[k]) }));
-  return renderCard({ kind: 'panel', look: 'notify-door', tags: [{ text: text_('notifications'), colour: 0 }],
-    body: [rows.length ? { type: 'list', items: rows } : { type: 'text', text: 'Nothing needs you.' }] });
-}
+/* ONE NOTIFICATIONS CARD (owner, 30 Nov): the Business door's "Nothing needs you" card went; its counts were switched off with the records. */
 
 /* A LIST THAT COMES LATER (the lazy files) joins Find when it lands: the memo is dropped and Find repainted once. */
 const DOOR_ASKED = new Set();

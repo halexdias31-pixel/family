@@ -687,35 +687,11 @@ function progressGrades_(st) {
 }
 
 /* ---------- SESSIONS ---------- */
-/* SESSIONS FROM `myJobs_`, the Booking column's own list: four weeks either side of today, the next three and the last three. */
-function progressSessions_() {
-  const jobs = typeof myJobs_ === 'function' ? myJobs_() : [];
-  const ahead = [], past = [];
-  const t0 = progressToday_();
-  jobs.forEach(j => {
-    if (/cancel/i.test(String(j.status || '')) || typeof jobOn_ !== 'function') return;
-    for (let i = -28; i <= 28; i++) {
-      const d = new Date(t0.getTime()); d.setDate(d.getDate() + i);
-      let on = false;
-      try { on = jobOn_(j, d); } catch (e) { on = false; }
-      if (on) (i >= 0 ? ahead : past).push({ d: d, j: j });
-    }
-  });
-  ahead.sort((a, b) => a.d - b.d); past.sort((a, b) => b.d - a.d);
-  return { ahead: ahead.slice(0, 3), past: past.slice(0, 3) };
-}
-function progressSessionsCard_(ss) {
-  if (!ss.ahead.length && !ss.past.length) return setCard_({ card: 'acct:prog-sessions', title: 'Sessions', state: 'empty' });
-  const when = s => fmtDate_(s.d, 'day') + ' ' + fmtDate_(s.d) + (s.j.time ? ' · ' + fmtDate_(s.j.time, 'time') : '');
-  const row = s => progRow_(when(s), s.j.title || s.j.subject || 'Session');
-  return progressCard_('prog-sessions', 'Sessions', ss.ahead.map(row).concat(ss.past.map(row)),
-    { actions: [{ note: 'on Book', act: 'prog-sessions' }] });
-}
 
 /* ---------- THE COLUMN: every widget, always, so each is where it was; one with nothing to say is its title alone (414). ---------- */
 function progressCards_() {
   const signed = typeof USER !== 'undefined' && !!USER;
-  return [progressAllCard_(), progressSessionsCard_(signed ? progressSessions_() : { ahead: [], past: [] })];
+  return [progressAllCard_()];
 }
 /* ---------- ONE PROGRESS CARD (4g, owner 20 Nov): what were History, Questions, Recent activity, Work on next, Grade estimate and a card per
    source, made once by the one card maker: a summary, a row per source, then the day view (`history`, the backend's postHistory_). ---------- */
@@ -741,4 +717,3 @@ function progressAllCard_(of) {
 /* ARE PROGRESS'S NUMBERS STILL COMING: the payload or the library, asked of the waits themselves, never of a card's HTML. */
 const progressComing_ = () => typeof USER !== 'undefined' && !!USER && ((typeof awaiting_ === 'function' && awaiting_())
   || (typeof LIBRARY_ROWS !== 'undefined' && LIBRARY_ROWS === null && !LIBRARY_FAILED));
-on('prog-sessions', () => { go('booking'); });

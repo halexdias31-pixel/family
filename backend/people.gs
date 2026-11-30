@@ -152,7 +152,6 @@ function handleTrouble_(want, me, wordsOnly) {
     }
   }
 
-  /* THE ADMIN'S RENAME OF EVERYBODY (`renameAllUsernames`) keeps its own list of what is taken. */
   if (wordsOnly) return '';
   /* ---------- TAKEN, AND AGAINST ALL THREE COLUMNS § */
   /* ---------- AND AGAINST EVERY HANDLE SOMEBODY ELSE USED TO HAVE (342) § */
@@ -330,16 +329,6 @@ function handleLawIs_(h, r) {
   const re = new RegExp('^' + esc(F.pattern).replace('\\{First\\}', stem).replace('\\{Pick\\}', '(?:' + (F.picks.map(esc).join('|') || 'x') + ')')
     .replace('\\{Initial\\}', '[A-Z]?').replace('\\{Year\\}', '\\d{4}') + '(?:' + esc(F.counter).replace('\\{n\\}', '\\d+') + ')?$');
   return re.test(S(h));
-}
-/* A DRAW THAT REPEATS: the same seed gives the same colours, so Apply writes exactly the list Preview showed. */
-function handleSeeded_(seed) {
-  let a = (Number(seed) >>> 0) || 1;
-  return n => {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * n);
-  };
 }
 
 /* THE THREE COLUMNS A HANDLE MOVE NEEDS, the ones `t` lacks: one list for the follow and the rename. */

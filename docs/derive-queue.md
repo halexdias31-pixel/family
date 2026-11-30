@@ -4,20 +4,20 @@
 
 | category | found | same-meaning (one edit) |
 |---|---|---|
-| 1 Duplicated facts | 1386 | 558 |
+| 1 Duplicated facts | 1360 | 556 |
 | 2 Hand-ordered lists | 12 | 0 |
 | 3 Hand groupings | 0 | 0 |
 | 4 Typed arithmetic | 48 | 0 |
 
 ## Every typed value
 
-- 4986 significant typed values
-- given by a person (`given_by: "person"` fields, the scale inputs): 317
+- 4917 significant typed values
+- given by a person (`given_by: "person"` fields, the scale inputs): 313
 - style.css lengths on the scale: 10
 - style.css lengths off the scale: 61
-- unexplained: 4598
+- unexplained: 4533
 
-Most common unexplained keys: `action` 344, `to` 292, `why` 236, `say` 181, `shows` 174, `label` 162, `note` 132, `sort_order` 117, `of` 110, `notes` 94, `handler` 93, `also` 78, `max` 77, `reason` 60, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `word` 34, `people` 28, `f` 26, `evidence` 26, `slot` 26
+Most common unexplained keys: `action` 320, `to` 292, `why` 236, `shows` 174, `say` 173, `label` 156, `note` 129, `sort_order` 117, `of` 110, `handler` 92, `notes` 88, `also` 78, `max` 77, `reason` 60, `words` 47, `from` 44, `qualification` 43, `id` 42, `source` 38, `description` 38, `word` 32, `people` 28, `f` 26, `evidence` 26, `slot` 26
 
 ### Off the scale (first 60)
 
@@ -26,55 +26,55 @@ Most common unexplained keys: `action` 344, `to` 292, `why` 236, `say` 181, `sho
 - `.2em` at style.css:701
 - `.05em` at style.css:705
 - `.8em` at style.css:919
-- `4.5em` at style.css:1507
-- `4.4em` at style.css:1507
-- `.3em` at style.css:1562
-- `.3em` at style.css:1602
-- `1.05em` at style.css:1649
-- `1.05em` at style.css:1649
-- `-.02em` at style.css:1713
-- `-.02em` at style.css:1718
-- `1.55em` at style.css:1726
-- `-.02em` at style.css:1735
-- `.42em` at style.css:2080
-- `-.6em` at style.css:2088
-- `-.6em` at style.css:2088
-- `-.005em` at style.css:2112
-- `.07em` at style.css:2306
-- `1.25em` at style.css:2623
-- `.85em` at style.css:2671
-- `.08em` at style.css:2671
-- `.12em` at style.css:2672
-- `-.01em` at style.css:2692
-- `1.3em` at style.css:2786
-- `.01em` at style.css:3159
-- `1.3em` at style.css:3275
-- `1.3em` at style.css:3344
-- `.6em` at style.css:3384
-- `.75em` at style.css:3514
-- `-.3em` at style.css:3515
-- `.8em` at style.css:3521
+- `4.5em` at style.css:1508
+- `4.4em` at style.css:1508
+- `.3em` at style.css:1563
+- `.3em` at style.css:1603
+- `1.05em` at style.css:1650
+- `1.05em` at style.css:1650
+- `-.02em` at style.css:1714
+- `-.02em` at style.css:1719
+- `1.55em` at style.css:1727
+- `-.02em` at style.css:1736
+- `.42em` at style.css:2081
+- `-.6em` at style.css:2089
+- `-.6em` at style.css:2089
+- `-.005em` at style.css:2113
+- `.07em` at style.css:2307
+- `1.25em` at style.css:2624
+- `.85em` at style.css:2672
+- `.08em` at style.css:2672
+- `.12em` at style.css:2673
+- `-.01em` at style.css:2693
+- `1.3em` at style.css:2787
+- `.01em` at style.css:3160
+- `1.3em` at style.css:3276
+- `1.3em` at style.css:3345
+- `.6em` at style.css:3385
+- `.75em` at style.css:3515
+- `-.3em` at style.css:3516
 - `.8em` at style.css:3522
-- `.65em` at style.css:3523
-- `.95em` at style.css:3523
+- `.8em` at style.css:3523
+- `.65em` at style.css:3524
 - `.95em` at style.css:3524
-- `.9em` at style.css:3525
-- `.65em` at style.css:3554
-- `.55em` at style.css:3554
-- `1.2em` at style.css:3570
-- `1.2em` at style.css:3572
-- `1.3em` at style.css:3803
-- `.05em` at style.css:4027
-- `.7em` at style.css:4132
-- `.7em` at style.css:4132
-- `.7em` at style.css:4135
-- `.7em` at style.css:4135
-- `.7em` at style.css:4140
-- `.7em` at style.css:4140
-- `0.3em` at style.css:4341
-- `0.4em` at style.css:4341
-- `0.4em` at style.css:4341
-- `0.35em` at style.css:4343
+- `.95em` at style.css:3525
+- `.9em` at style.css:3526
+- `.65em` at style.css:3555
+- `.55em` at style.css:3555
+- `1.2em` at style.css:3571
+- `1.2em` at style.css:3573
+- `1.3em` at style.css:3804
+- `.05em` at style.css:4028
+- `.7em` at style.css:4133
+- `.7em` at style.css:4133
+- `.7em` at style.css:4136
+- `.7em` at style.css:4136
+- `.7em` at style.css:4141
+- `.7em` at style.css:4141
+- `0.3em` at style.css:4342
+- `0.4em` at style.css:4342
+- `0.4em` at style.css:4342
+- `0.35em` at style.css:4344
 - `11px` at style.css :root --legible
 - `.75px` at style.css :root --fig-grid
 - `.02em` at style.css :root --ls-1
@@ -82,7 +82,7 @@ Most common unexplained keys: `action` 344, `to` 292, `why` 236, `say` 181, `sho
 - `.06em` at style.css :root --ls-3
 - `.08em` at style.css :root --ls-4
 
-## 1. Duplicated facts (1386; ranked by reach, children/parents seeing it counts double; first 150)
+## 1. Duplicated facts (1360; ranked by reach, children/parents seeing it counts double; first 150)
 
 - `3` at data/settings/kinds.json#kinds.level.card.liveTags.tutors -> data/settings/foods.json#slots.1.need (reach 79, seen)
 - `3` at data/settings/kinds.json#kinds.practical.sheet.lib.order -> data/settings/foods.json#slots.1.need (reach 79, seen)
