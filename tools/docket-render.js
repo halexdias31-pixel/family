@@ -22,7 +22,12 @@ const POOLS = { food: { spec: { list: 'food', by: 'group', share: 'styles', any:
     rows: [{ name: 'Eggs', group: 'Protein', styles: 'breakfast,bowl' }, { name: 'Rice', group: 'Carbs', styles: 'bowl' }, { name: 'Oats', group: 'Carbs', styles: 'breakfast' }] },
   exercise: { spec: { list: 'exercise', by: 'group' }, rows: [{ name: 'Push-ups', group: 'push', place: 'home' }, { name: 'Squats', group: 'legs', place: 'home' }] } };
 const LESSONS = [{ id: 'L-made-up', title: 'Lesson', learner: 'Made-up Learner', as: 'admin', start: '2026-11-30T09:30', rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',
-  minutes: 180, dates: ['2026-12-01T09:30', '2026-12-02T09:30'] }];
+  minutes: 180, dates: ['2026-12-01T09:30', '2026-12-02T09:30'] },
+  /* a lesson whose learners vary each week, as the server sends it to the owner (who, came, seat prices, rdate/moved lists) */
+  { id: 'L-made-up-we', title: 'Lesson', learner: 'Made-up Sibling A, Made-up Sibling B', tutor: 'Made-up Owner', as: 'admin', start: '2026-12-02T18:30', rrule: 'FREQ=WEEKLY;BYDAY=WE', rdate: [], exdate: [], moved: [],
+    varies: true, kind: 'lesson', minutes: 60, dates: ['2026-12-02T18:30', '2026-12-09T18:30'], term: 'from 02/12/2026', from: '2026-11-30', end: '', tutorId: 'P-OWNER', learnerId: 'P-A',
+    learners: ['P-A', 'P-B'], payerId: 'P-P', through: '@family', placeId: '', venue: '', room: '', meet: '', paid: {}, totalPence: 1000, perLessonPence: 100, came: {}, seatPence: [70, 100],
+    who: [{ id: 'P-A', name: 'Made-up Sibling A' }, { id: 'P-B', name: 'Made-up Sibling B' }], swaps: { 'P-A': [], 'P-B': [] } }];
 const tick = ms => new Promise(o => setTimeout(o, ms));
 async function run() {
   const bad = [];
@@ -60,7 +65,7 @@ async function run() {
   ev('dkLessonsFetch_()'); await tick(500);
   const card = ev('dkCard_()'), words = typeof card === 'string' ? card.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') : '';
   if (!words.trim()) bad.push('the Docket card draws nothing: ' + JSON.stringify(card).slice(0, 200));
-  else ['Made-up morning', 'Step one', 'Glass of water', 'Eggs', 'Push-ups', 'Laundry', 'Made-up essay', 'Made-up call', 'Made-up weekly', 'Made-up Learner']
+  else ['Made-up morning', 'Step one', 'Glass of water', 'Eggs', 'Push-ups', 'Laundry', 'Made-up essay', 'Made-up call', 'Made-up weekly', 'Made-up Learner', 'Made-up Sibling A']
     .forEach(t => { if (words.indexOf(t) < 0) bad.push('the Docket card does not show "' + t + '"'); });
   await tick(2000); w.close();
   report('docket-render', bad, 'Docket drawing failure(s)');
