@@ -31,9 +31,9 @@ function runRerun_(a) {
    reshaped the lists the one list below replaces, so they went with it (owner, 25 Nov night); their ids stay spent (MIGRATIONS). */
 /* THE DOCKET IS ONE LIST, NAMES ONLY (owner, 25 Nov night: "simplest, most stable"): "Every 8 hours" and "@ Desk" (and any other list, after them, in
    order) become the one list "Docket". Each item keeps only its title, its repeat ('8h'; a 'daily' one becomes '8h'), its date (a one-off's), its done
-   state and `runs` (owner, 25 Nov night: the one hidden number), and a slot item its slot's option names as `options` (the plan, owner 27 Nov: "Prayer ·
+   state and `runs` (owner, 25 Nov night: the one hidden number), and a slot item its slot's option names as `options` (the plan, owner 27 Nov: "<title> ·
    <option>"); its note, minutes, place, effort, slot, covers and the rest go, and so do the cell's `slots` (their notes with them): all of it stays in the backup row. "10-minute
-   tidy" is renamed "Tidy room"; the food, Prayer and Exercise slot items are plain items. Only a cell the two-list job left ("Every 8 hours" among its
+   tidy" is renamed "Tidy room"; the food, reading and Exercise slot items are plain items. Only a cell the two-list job left ("Every 8 hours" among its
    lists) is changed; the backup tab first, read back; the size cap; the cell read back; a re-run finds nothing to do. tools/docket-onelist.js checks it. */
 const DK_ONE_LIST = 'Docket', DK_ONE_BACKUP = 'backup_docket_onelist_25nov', DK_ONE_FIRST = ['every 8 hours', '@ desk'];
 const DK_ONE_RENAME = [[/^10[- ]?minute tidy$/i, 'Tidy room']];
@@ -712,9 +712,63 @@ function docketCopies30NovRun_() {
   if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
   return said + ' (the old cell in ' + DK_COPIES_BACKUP + ')';
 }
+/* READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: "they are my own facts, not code; other people would have different plans, or none"):
+   a plan is { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? } in that person's own `todo` cell (`plans`),
+   read only by them. Unit: the chapter; pace: one chapter a reading, or `cuts` (the chapter index each reading starts at). The site's old
+   generated tracks file (fetched at its last commit, so it is never in the repo again) becomes the owner's plans. Backup tab first, read back;
+   the size cap; the cell read back; plans already there is "nothing to do". */
+const PLANS_FROM = 'https://raw.githubusercontent.com/halexdias31-pixel/family/3834cf853be5bc76266136c63fb59f8f3b1d6f91/data/tracks.json';
+const PLANS_BACKUP = 'backup_reading_plans_30nov';
+function plansFromTracksPure_(T) {
+  return ((T && T.tracks) || []).map(tr => { const parts = [], cuts = []; let n = 0;
+    (tr.passages || []).forEach(p => { cuts.push(n); (p.parts || []).forEach(([f, c]) => { n++; const l = parts[parts.length - 1];
+      if (l && l[0] === f && l[2] === c - 1) l[2] = c; else parts.push([f, c, c]); }); });
+    const o = { id: S(tr.id), name: S(tr.name), loop: !!tr.loop, parts };
+    if (!cuts.every((x, i) => x === i)) o.cuts = cuts;
+    return o; });
+}
+function proofReadingPlans_() {
+  const me = read(TAB.people).rows.find(r => isOwner_(r));
+  let got = null; try { got = JSON.parse(S(me && me.todo)); } catch (e) { got = null; }
+  const have = got && Array.isArray(got.plans) ? got.plans.map(p => S(p && p.id)) : [];
+  const want = [].concat(...((got && got.lists) || []).map(L => (L && L.items) || [])).map(it => (it && it.tracks) || [])
+    .reduce((a, b) => a.concat(b), []).map(t => S(t).split('=')[1]).filter(Boolean);
+  const miss = want.filter(id => have.indexOf(id) < 0);
+  return miss.length ? miss.length + ' reading track(s) with no plan of their own' : '';
+}
+function readingPlans30NovRun_() {
+  const t = read(TAB.people), me = t.rows.find(r => isOwner_(r));
+  if (!me) throw new Error('no owner found');
+  const was = S(me.todo);
+  let got = null; try { got = JSON.parse(was); } catch (e) { got = null; }
+  if (!got || !Array.isArray(got.lists)) return 'nothing to do';
+  if (Array.isArray(got.plans) && got.plans.length) return 'nothing to do';
+  const res = UrlFetchApp.fetch(PLANS_FROM, { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error('the old tracks file did not load (' + res.getResponseCode() + ') - nothing changed');
+  const plans = plansFromTracksPure_(JSON.parse(res.getContentText()));
+  if (!plans.length || plans.some(p => !p.id || !p.parts.length)) throw new Error('the old tracks file held no plans - nothing changed');
+  got.plans = plans;
+  const cell = JSON.stringify(got), said = plans.length + ' reading plan(s) on the owner\'s own record: ' + plans.map(p => p.name).join(', ');
+  const ss = t.sheet.getParent(), bk = ss.getSheetByName(PLANS_BACKUP) || ss.insertSheet(PLANS_BACKUP);
+  bk.appendRow([new Date(), was, said]);
+  if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
+  if (cell.length > DOCKET_CELL_MAX) throw new Error('the docket would be over ' + DOCKET_CELL_MAX + ' characters - nothing was saved');
+  if (!setCell(t, me, 'todo', cell)) throw new Error('the people tab has no todo column - nothing was saved');
+  clearCache();
+  const back = read(TAB.people).rows.find(r => isOwner_(r));
+  if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
+  return said + ' (the old cell in ' + PLANS_BACKUP + ')';
+}
 
 const MIGRATIONS = [
-  /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-prayer-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
+  /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-slot-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
+  /* READING PLANS ARE HIS OWN (owner, 30 Nov): the old generated tracks become plans on his own record (backup tab first; a re-run a no-op). */
+  { id: 'reading-plans-30nov',
+    proof: () => proofReadingPlans_(),
+    backups: [PLANS_BACKUP],
+    retry: true,
+    what: "the owner's reading plans moved out of the site's code onto his own private record (backup tab first)",
+    run: () => readingPlans30NovRun_() },
   /* A LESSON IS ITS BOOKING (owner, 30 Nov): the Docket's typed copies of lessons, and notes' old "was:" wordings, gone (backup tab first; a re-run a no-op). */
   { id: 'docket-copies-30nov',
     proof: () => proofDocketCopies_(),

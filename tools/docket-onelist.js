@@ -54,7 +54,7 @@ const ORDER_MUTS = [
 /* ---------- (2) THE ONE-OFF JOB ---------- */
 const it = (title, x) => Object.assign({ title }, x || {});
 const TWO = () => [
-  { name: 'Every 8 hours', start: '00:00', items: [it('Prayer', { repeat: '8h', slot: 'prayer', note: 'made-up note', pick: 'x', pickOn: DAY + '/1' }),
+  { name: 'Every 8 hours', start: '00:00', items: [it('Reading', { repeat: '8h', slot: 'reading', note: 'made-up note', pick: 'x', pickOn: DAY + '/1' }),
     it('Glass of water', { repeat: '8h', doneOn: DAY + '/1', minutes: 2, place: 'home', runs: 60 }), it('10-minute tidy', { repeat: '8h', effort: 'easy', runs: 0 }),
     it('Protein', { repeat: '8h', slot: 'Protein' }), it('Exercise', { repeat: 'daily', slot: 'Exercise', doneOn: DAY })] },
   { name: '@ Desk', items: [it('Made-up one-off', { note: 'made-up desk note', minutes: 20 }), it('Made-up dated', { date: '2026-12-02', time: '09:00' }),
@@ -64,7 +64,7 @@ const KEEP = ['title', 'repeat', 'date', 'done', 'doneOn', 'runs', 'options'];
 const ITEMS = m => m.after.lists[0].items;
 const JOB_RULES = [
   ['one list named Docket', m => m.after.lists.length === 1 && m.after.lists[0].name === 'Docket' && Object.keys(m.after.lists[0]).join() === 'name,items'],
-  ['the cycle first, then the desk, every titled item kept, in order', m => ITEMS(m).map(i => i.title).join('|') === 'Prayer|Glass of water|Tidy room|Protein|Exercise|Made-up one-off|Made-up dated|Made-up ticked'],
+  ['the cycle first, then the desk, every titled item kept, in order', m => ITEMS(m).map(i => i.title).join('|') === 'Reading|Glass of water|Tidy room|Protein|Exercise|Made-up one-off|Made-up dated|Made-up ticked'],
   ['each item keeps only title, repeat, date and done state', m => ITEMS(m).every(i => Object.keys(i).every(k => KEEP.indexOf(k) >= 0))],
   ['8h stays 8h, daily becomes 8h, one-offs repeat nothing', m => ITEMS(m).slice(0, 5).every(i => i.repeat === '8h') && ITEMS(m).slice(5).every(i => !i.repeat)],
   ['done state kept: the third of an 8h item, a one-off\'s done and day', m => ITEMS(m)[1].doneOn === DAY + '/1' && !ITEMS(m)[4].doneOn
@@ -78,7 +78,7 @@ const JOB_RULES = [
   ['under DOCKET_CELL_MAX', m => m.cell.length <= m.cap],
 ];
 function scene() {
-  const w = world(TWO, { slots: [{ name: 'Prayer', need: 1, options: [{ name: 'made-up option', note: 'made-up text' }] }] }), was = w.cell();
+  const w = world(TWO, { slots: [{ name: 'Reading', need: 1, options: [{ name: 'made-up option', note: 'made-up text' }] }] }), was = w.cell();
   const said = w.onelist(), cell = w.cell(), again = w.onelist();
   return { said, again, was, cell, cellAgain: w.cell(), after: JSON.parse(cell), backup: w.B.tabs.backup_docket_onelist_25nov,
     backupAgain: w.B.tabs.backup_docket_onelist_25nov.v.length, cap: w.ctx.$('DOCKET_CELL_MAX') };
