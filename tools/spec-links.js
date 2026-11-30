@@ -50,3 +50,5 @@ function run() {
 }
 if (require.main === module) run();
 module.exports = { run };
+/* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
+module.exports.io = {"reads": ["data/questions.json", "data/spec/**", "data/specs.json"], "writes": ["data/spec/aqa-*.json", "data/specs.json"]};

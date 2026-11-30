@@ -135,3 +135,5 @@ async function run() {
 }
 module.exports.run = run;
 if (require.main === module) run().then(() => process.exit(0), e => { console.error('finder-tags: ' + (e && e.stack || e)); process.exit(2); });
+/* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
+module.exports.io = {"reads": ["js/**", "data/**", "data-private/**", "index.html#files", "tools/lib/payload.json"], "writes": ["js/finder-tags.js", "tools/finder-tags.stamp"]};

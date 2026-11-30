@@ -138,3 +138,5 @@ function run() {
 
 module.exports = { run, batches };
 if (require.main === module) run();
+/* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
+module.exports.io = {"reads": ["js/**", "index.html#files", "style.css"], "writes": ["bundle/**", "style.min.css"]};

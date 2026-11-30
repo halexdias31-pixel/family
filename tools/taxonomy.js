@@ -104,3 +104,5 @@ function run() {
 }
 module.exports = { run, paperProblems, topicProblems, codeProblems, taxonomy };
 main(module, run);
+/* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
+module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/views/*.json", "data/settings/concepts.json", "data/library/history/**"], "writes": ["js/find-finder.js#taxonomy"]};
