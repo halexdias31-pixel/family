@@ -11,13 +11,13 @@
 
 ## Every typed value
 
-- 4956 significant typed values
+- 4954 significant typed values
 - given by a person (`given_by: "person"` fields, the scale inputs): 319
 - style.css lengths on the scale: 10
 - style.css lengths off the scale: 61
-- unexplained: 4566
+- unexplained: 4564
 
-Most common unexplained keys: `action` 352, `to` 292, `why` 236, `say` 180, `shows` 174, `label` 164, `note` 132, `sort_order` 117, `of` 110, `handler` 95, `notes` 94, `also` 78, `max` 76, `document_type` 63, `reason` 60, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `word` 35, `evidence` 28, `f` 26, `slot` 26
+Most common unexplained keys: `action` 352, `to` 292, `why` 236, `say` 180, `shows` 174, `label` 162, `note` 132, `sort_order` 117, `of` 110, `handler` 95, `notes` 94, `also` 78, `max` 76, `document_type` 63, `reason` 60, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `word` 35, `evidence` 28, `f` 26, `slot` 26
 
 ### Off the scale (first 60)
 

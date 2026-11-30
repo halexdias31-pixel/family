@@ -44,6 +44,9 @@ function labelled(o, w) {
   (function walk(x) {
     if (Array.isArray(x)) return x.forEach(walk);
     if (!x || typeof x !== 'object') return;
+    /* A FACET'S LABEL IS ITS FIELD'S NAME (owner, 29 Nov: labels = field names; words only where a name needs to read better): no `label`
+       reads the words.json key the name makes (subTopic -> sub-topic), so a label equal to it is never typed. */
+    if (typeof x.field === 'string' && x.label === undefined) { const k = x.field.replace(/_/g, '-').replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase(); if (typeof w[k] === 'string') x.label = k; }
     for (const [k, v] of Object.entries(x)) if (k === 'label' && typeof v === 'string' && typeof w[v] === 'string') x[k] = w[v]; else walk(v);
   })(o);
   return o;
