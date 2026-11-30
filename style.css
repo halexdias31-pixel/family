@@ -58,12 +58,16 @@
   --u48: 659.207rem;
   --fm4: 25.6173px;
   --f1: 50.3712px;
+  --t4: 172ms;
+  --t6: 225ms;
+  --t8: 295ms;
   --t10: 387ms;
   --t13: 580ms;
   --t14: 664ms;
   --t15: 760ms;
   --t16: 870ms;
   --t17: 996ms;
+  --t19: 1306ms;
   --t20: 1495ms;
   --t21: 1711ms;
   --t27: 3852ms;
@@ -89,8 +93,6 @@
   --email-chip: #3d3d3d;
   --email-box: #1a1a1a;
   /* end generated:scale */
-  /* WHERE A CROPPED PICTURE KEEPS ITS MIDDLE (owner, 17 Nov): a portrait's face is in its top third, so every cover crop keeps the top, never a cut-off head. */
-  --crop-y: 22%;
   --measure: 70ch;   /* the reading measure: ~70 characters a line, the one width text and cards are held to */
   /* WHICH STYLESHEET THIS IS. § */
   --css-version: "2026-11-04-900";
@@ -204,16 +206,16 @@
      --z-float is a thing floating over its screen, --z-bar the bars pinned over the page, --z-top what rides above them all. */
   --z-under: -1; --z-0: 0; --z-1: 1; --z-2: 2; --z-3: 3; --z-4: 4; --z-6: 6; --z-7: 7;
   --z-float: 30; --z-bar: 50; --z-pad: 55; --z-top: 60;
-  --dur-quick: 120ms;
-  --dur-enter: 220ms;
-  --dur-exit:  180ms;
-  --dur-move:  280ms;
+  --dur-quick: var(--instant);
+  --dur-enter: var(--t6);
+  --dur-exit:  var(--t4);
+  --dur-move:  var(--t8);
   /* AN INFORMATION HIGHLIGHT: it says where something is, so reduced motion keeps it. */
-  --dur-mark:  1.3s;
-  --ease-out:    cubic-bezier(.2, .8, .2, 1);
-  --ease-in:     cubic-bezier(.4, 0, 1, 1);
-  /* THE SLIDE'S SPRING once that rebuild lands here as `linear(…)`; one spring for the app, never a second. */
-  --ease-spring: cubic-bezier(.2, .9, .3, 1);
+  --dur-mark:  var(--t19);
+  --ease-out:    ease-out;
+  --ease-in:     ease-in;
+  /* ONE CURVE EACH WAY, the platform's own (owner, 30 Nov: no hand-set curve numbers); the spring is the way out. */
+  --ease-spring: var(--ease-out);
 
   /* PRESS. Sinks as the finger lands (D7): about 4% for a small control, less for a whole card, a faint wash. */
   --press-small: .96;
@@ -257,7 +259,8 @@
   --r-ui: var(--r-round);
   /* THE FIXED SCALE (owner, 11 Nov: a small set of sizes; nothing makes its own). js/check-scale.js holds every rule to it. */
   --tap: var(--finger);
-  --pic-s: var(--u9); --pic-l: var(--u13);
+  /* A PICTURE IN A ROW is the row's own height, a fingertip; every other picture is --pic-h (owner, 30 Nov: as few sizes as the jobs need). */
+  --pic-s: var(--tap); --pic-l: var(--pic-h);
   /* ONE PICTURE HEIGHT (owner 58a, 9 Nov; 12 Nov: the same for every kind, a face or an animation): every card's picture. */
   --pic-h: var(--u18);
   /* ONE FIGURE WIDTH (owner, 13 Nov: "all diagrams feel small"): a figure fills the content width up to this, aspect kept; a library SVG's own width="300" loses to it. */
@@ -1085,9 +1088,6 @@ a { color: inherit; text-decoration: none; }
 .note a { color: var(--gold); text-decoration: underline; }
 
 /* ---------- THE FEED ---------------------------------------------------------------------------- */
-/* THE SHAPE OF A REEL, not of a thumbnail. § */
-.feed { position: relative; aspect-ratio: 9/16; border-radius: var(--r-ui); overflow: hidden;
-        background: var(--sunk); cursor: pointer; }
 
 /* ---------- CALENDAR § */
 
@@ -1836,7 +1836,6 @@ label.bk-k { cursor: pointer; }
 
 /* A board is square and a side-scroller is not. Both are sized by width in the sheet, which is the
    axis that is known. */
-#sheet-body .feed { aspect-ratio: 4/5; }
 
 /* A DRAWN PICTURE ON A CARD sits in the same square a photograph would, so rows line up. */
 .thing-pic.art { display: flex; align-items: center; justify-content: center;
@@ -4414,6 +4413,4 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .sa .mv-pulse { transform-box: fill-box; transform-origin: center; animation: sa-beat var(--t21) ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sa [class], .sa.sa-auto > * { animation: none; } }
 
-/* ONE CROP FOR EVERY PICTURE: only matters where `object-fit: cover` cuts one; centred across, kept high down (`--crop-y`). */
-img, video { object-position: 50% var(--crop-y); }
 

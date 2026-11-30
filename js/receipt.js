@@ -131,7 +131,7 @@ function rcPicData_(src) {
   const id = rcDriveId_(src);
   /* The address already on screen first (the browser may hold it), then smaller and bare; each tried twice with a pause,
      since Google answers a burst with 429. */
-  const one = id ? [...new Set([/lh3\.googleusercontent/.test(src) ? src : '', 'https://lh3.googleusercontent.com/d/' + id + '=w600',
+  const one = id ? [...new Set([/lh3\.googleusercontent/.test(src) ? src : '', 'https://lh3.googleusercontent.com/d/' + id + '=w' + picEdge_(),
                     'https://lh3.googleusercontent.com/d/' + id].filter(Boolean))] : [src];
   const tries = one.concat(one);
   /* SMALL JPEG, DRAWN ON ITS OWN CANVAS FIRST (owner, 18 Nov). WebKit drew nothing at all once a full-size photo sat
@@ -141,11 +141,11 @@ function rcPicData_(src) {
       const url = URL.createObjectURL(b), im = new Image();
       im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => {
         try {
-          const k = Math.min(1, 480 / Math.max(im.naturalWidth || 1, im.naturalHeight || 1));
+          const k = Math.min(1, picEdge_() / Math.max(im.naturalWidth || 1, im.naturalHeight || 1));
           const cv = document.createElement('canvas');
           cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
           cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-          URL.revokeObjectURL(url); ok(cv.toDataURL('image/jpeg', 0.85));
+          URL.revokeObjectURL(url); ok(cv.toDataURL('image/jpeg'));
         } catch (e) { URL.revokeObjectURL(url); no(e); }
       });
       im.onerror = () => { URL.revokeObjectURL(url); no(new Error('picture would not decode')); };

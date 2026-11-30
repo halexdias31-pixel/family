@@ -27,25 +27,9 @@ document.addEventListener('input', e => {
   const v = String(t.value || '').trim();
   if (thumb) thumb.innerHTML = /^https?:\/\/\S+$/i.test(v) ? cardBlock_(phThumb_(v)) : '';
 });
-/* ---------- AN EXTRA PHOTO IS UPLOADED, NOT LINKED (owner, 8 Nov): redrawn here at 1200px JPEG, kept in Drive by
+/* ---------- AN EXTRA PHOTO IS UPLOADED, NOT LINKED (owner, 8 Nov): redrawn by the one shrink (messages.js picShrink_), kept in Drive by
    `photoFile`, and its link put in the slot's box so Save keeps it with the rest of the card. */
-const PHOTO_EDGE_ = 1200;
-function photoShrink_(file) {
-  return new Promise(done => {
-    try {
-      const url = URL.createObjectURL(file), img = new Image();
-      img.onload = () => {
-        const w = img.naturalWidth || 1, h = img.naturalHeight || 1, k = Math.min(1, PHOTO_EDGE_ / Math.max(w, h));
-        const cv = document.createElement('canvas');
-        cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
-        try { cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); done(cv.toDataURL('image/jpeg', 0.82)); } catch (e) { done(null); }
-        URL.revokeObjectURL(url);
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); done(null); };
-      img.src = url;
-    } catch (e) { done(null); }
-  });
-}
+const photoShrink_ = file => picShrink_(file);
 on('ph-pick', el => { const slot = el.closest('.ph-slot'), inp = slot && slot.querySelector('.ph-in'); if (inp) inp.click(); });
 document.addEventListener('change', e => {
   const inp = e.target;
@@ -123,27 +107,9 @@ function pfpKept_(chose) {
     ? ' The server has not been updated for the pictures yet; until it is, a photo still works.' : '');
 }
 /* ---------- SQUARE, AND SMALL ENOUGH TO POST § */
-const PFP_SIZE = 600;
 function pfpPrepare_(file) {
   if (typeof camItemOf_ !== 'function') return Promise.resolve(null);
-  return camItemOf_(file).then(it => {
-    if (!it || it.kind !== 'image' || !it.data) return null;
-    return new Promise(done => {
-      const img = new Image();
-      img.onload = () => {
-        const w = img.naturalWidth || 1, h = img.naturalHeight || 1, s = Math.min(w, h);
-        const out = Math.max(1, Math.min(PFP_SIZE, s));
-        const cv = document.createElement('canvas');
-        cv.width = cv.height = out;
-        try {
-          cv.getContext('2d').drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, out, out);
-          done(cv.toDataURL('image/jpeg', 0.85));
-        } catch (e) { done(null); }
-      };
-      img.onerror = () => done(null);
-      img.src = it.data;
-    });
-  }).catch(() => null);
+  return camItemOf_(file).then(it => (it && it.kind === 'image' && it.data ? picShrink_(it.data, { square: true }) : null)).catch(() => null);
 }
 /* WHAT THE SERVER SAID THE PICTURE NOW IS, written everywhere this phone keeps it: § */
 function pfpTake_(box, url, said) {

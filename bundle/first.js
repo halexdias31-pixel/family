@@ -4704,8 +4704,7 @@ else { d.expandOut = expandOut_(kids(), () => { d.open = false; }, { anchors: [d
 function motionOK_() {
 try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; }
 }
-const MOTION_FALL_ = { press: 0, quick: 120, enter: 220, exit: 180, move: 280, mark: 1300,
-out: 'cubic-bezier(.2, .8, .2, 1)', in: 'cubic-bezier(.4, 0, 1, 1)', spring: 'cubic-bezier(.2, .9, .3, 1)' };
+const MOTION_FALL_ = { press: 0, quick: 0, enter: 0, exit: 0, move: 0, mark: 0, out: 'linear', in: 'linear', spring: 'linear' };
 let MOTION_READ_ = null;
 function motionRead_() {
 if (MOTION_READ_) return MOTION_READ_;
@@ -8939,23 +8938,7 @@ const thumb = t.closest('.ph-slot').querySelector('.ph-thumb');
 const v = String(t.value || '').trim();
 if (thumb) thumb.innerHTML = /^https?:\/\/\S+$/i.test(v) ? cardBlock_(phThumb_(v)) : '';
 });
-const PHOTO_EDGE_ = 1200;
-function photoShrink_(file) {
-return new Promise(done => {
-try {
-const url = URL.createObjectURL(file), img = new Image();
-img.onload = () => {
-const w = img.naturalWidth || 1, h = img.naturalHeight || 1, k = Math.min(1, PHOTO_EDGE_ / Math.max(w, h));
-const cv = document.createElement('canvas');
-cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
-try { cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); done(cv.toDataURL('image/jpeg', 0.82)); } catch (e) { done(null); }
-URL.revokeObjectURL(url);
-};
-img.onerror = () => { URL.revokeObjectURL(url); done(null); };
-img.src = url;
-} catch (e) { done(null); }
-});
-}
+const photoShrink_ = file => picShrink_(file);
 on('ph-pick', el => { const slot = el.closest('.ph-slot'), inp = slot && slot.querySelector('.ph-in'); if (inp) inp.click(); });
 document.addEventListener('change', e => {
 const inp = e.target;
@@ -9025,27 +9008,9 @@ const old = !!chose && /^\d{4}-\d\d-\d\d/.test(v) && v < PFP_SINCE;
 return 'Your picture is unchanged.' + (old
 ? ' The server has not been updated for the pictures yet; until it is, a photo still works.' : '');
 }
-const PFP_SIZE = 600;
 function pfpPrepare_(file) {
 if (typeof camItemOf_ !== 'function') return Promise.resolve(null);
-return camItemOf_(file).then(it => {
-if (!it || it.kind !== 'image' || !it.data) return null;
-return new Promise(done => {
-const img = new Image();
-img.onload = () => {
-const w = img.naturalWidth || 1, h = img.naturalHeight || 1, s = Math.min(w, h);
-const out = Math.max(1, Math.min(PFP_SIZE, s));
-const cv = document.createElement('canvas');
-cv.width = cv.height = out;
-try {
-cv.getContext('2d').drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, out, out);
-done(cv.toDataURL('image/jpeg', 0.85));
-} catch (e) { done(null); }
-};
-img.onerror = () => done(null);
-img.src = it.data;
-});
-}).catch(() => null);
+return camItemOf_(file).then(it => (it && it.kind === 'image' && it.data ? picShrink_(it.data, { square: true }) : null)).catch(() => null);
 }
 function pfpTake_(box, url, said) {
 if (!USER) return;
@@ -10195,7 +10160,30 @@ function pic(url) {
 const u = String(url || '').trim();
 if (!u) return '';
 const id = (u.match(/\/file\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/) || [])[1];
-return id ? 'https://lh3.googleusercontent.com/d/' + id + '=w1200' : u;
+return id ? 'https://lh3.googleusercontent.com/d/' + id + '=w' + picEdge_() : u;
+}
+const picEdge_ = () => { let w = 0; try { const t = document.createElement('div'); t.style.width = 'var(--pic-w)'; document.body.appendChild(t); w = t.getBoundingClientRect().width; t.remove(); } catch (e) { w = 0; } return Math.round(2 * (w || window.innerWidth)); };
+function picShrink_(src, o) {
+o = o || {};
+return new Promise(done => {
+let url = '', own = false;
+try { if (src && typeof src === 'object') { url = URL.createObjectURL(src); own = true; } else url = String(src || ''); } catch (e) { done(null); return; }
+const img = new Image(), end = v => { if (own) URL.revokeObjectURL(url); done(v); };
+img.onload = () => {
+try {
+const w = img.naturalWidth || 1, h = img.naturalHeight || 1, s = o.square ? Math.min(w, h) : 0;
+const sw = s || w, sh = s || h, k = Math.min(1, picEdge_() / Math.max(sw, sh));
+const cv = document.createElement('canvas');
+cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k));
+const g = cv.getContext('2d');
+if (o.white) { g.fillStyle = token_('--white', 'white'); g.fillRect(0, 0, cv.width, cv.height); }
+g.drawImage(img, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, cv.width, cv.height);
+end(cv.toDataURL('image/jpeg'));
+} catch (e) { end(null); }
+};
+img.onerror = () => end(null);
+img.src = url;
+});
 }
 const CAM_VID_MAX = 20 * 1048576;
 function camItemOf_(file) {
@@ -10210,20 +10198,7 @@ try { r.readAsDataURL(file); } catch (e) { done(null); }
 return;
 }
 if (!/^image\//i.test(type)) { done(null); return; }
-let url = '';
-try { url = URL.createObjectURL(file); } catch (e) { done(null); return; }
-const img = new Image();
-img.onload = () => {
-const k = Math.min(1, 1600 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-const cv = document.createElement('canvas');
-cv.width = Math.max(1, Math.round(img.naturalWidth * k));
-cv.height = Math.max(1, Math.round(img.naturalHeight * k));
-cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-URL.revokeObjectURL(url);
-try { done({ kind: 'image', data: cv.toDataURL('image/jpeg', 0.85) }); } catch (e) { done(null); }
-};
-img.onerror = () => { URL.revokeObjectURL(url); done(null); };
-img.src = url;
+picShrink_(file).then(d => done(d ? { kind: 'image', data: d } : null));
 });
 }
 function stamp_() {

@@ -82,24 +82,32 @@ function narrowIndex_(items, field, make) {
   return by;
 }
 
-/* THE FRONT ANSWERS' LISTS, NARROWED WHILE NOTHING ELSE RUNS (1100), one an idle moment, so the first tap on Practice or § */
+/* ONE TAP AWAY IS ALREADY NARROWED (owner, 30 Nov: no "handful of branches"): after each step, while nothing else runs, every answer on the
+   screen (the current question's chips, the children of where the child is) has its list narrowed and its next question indexed, one an idle
+   moment; recomputed at every step, so what is warm is always exactly what one tap can reach. `at` is the doors, the first screen's answers. */
 const FRONT_WARM = { list: [], for: null, at: ITEM_KINDS.doors.filter(d => d.built).map(d => d.name) };
 function frontWarm_() {
   if (typeof finderSettled_ !== 'function' || !finderSettled_()) return;
-  const F = FINDERS.stuff, all = inFinder_(F, () => stuffItems());
-  if (FRONT_WARM.for === all) return;
-  FRONT_WARM.for = all; FRONT_WARM.list = [];
-  const idle = typeof requestIdleCallback === 'function' ? requestIdleCallback : f => setTimeout(f, 50);
+  const F = FINDERS.stuff, all = inFinder_(F, () => stuffItems()), here = inFinder_(F, () => STUFF.filters.map(f => Object.assign({}, f)));
+  const node = JSON.stringify([all.length, here]);
+  if (FRONT_WARM.for === node) return;
+  const scr = document.getElementById(F.id) || document;
+  const kids = [...scr.querySelectorAll('[data-act="facet-pick"]')].map(el => {
+    let also = []; try { also = el.dataset.also ? JSON.parse(el.dataset.also) : []; } catch (e) { also = []; }
+    return [el.dataset.value].concat(also).map(v => ({ field: el.dataset.field, value: v }));
+  });
+  FRONT_WARM.for = node; FRONT_WARM.list = [];
+  const idle = typeof requestIdleCallback === 'function' ? requestIdleCallback : f => setTimeout(f, 0);
   const one = i => idle(() => {
-    if (FRONT_WARM.for !== all || i >= FRONT_WARM.at.length) return;
+    if (FRONT_WARM.for !== node || i >= kids.length) return;
     inFinder_(F, () => {
       const was = STUFF.filters, memo = FIND_MEMO;
       try {
-        STUFF.filters = [{ field: 'kindLabel', value: FRONT_WARM.at[i] }];
+        STUFF.filters = here.concat(kids[i]);
         const items = stuffFiltered();
         FRONT_WARM.list.push(Object.assign({}, FIND_MEMO, { recent: null }));
         /* AND ITS NEXT QUESTION'S ANSWERS INDEXED, as the build says it is asked. */
-        const view = finderTagsView_(), q = view && view['kindLabel=' + FRONT_WARM.at[i]];
+        const view = finderTagsView_(), q = view && view[finderStateKey_()];
         if (q) narrowIndex_(items, q[0]);
       } catch (e) { /* warmed or not, the tap narrows as before */ }
       STUFF.filters = was; FIND_MEMO = memo;

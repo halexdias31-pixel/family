@@ -7,7 +7,33 @@ function pic(url) {
   const u = String(url || '').trim();
   if (!u) return '';
   const id = (u.match(/\/file\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/) || [])[1];
-  return id ? 'https://lh3.googleusercontent.com/d/' + id + '=w1200' : u;
+  return id ? 'https://lh3.googleusercontent.com/d/' + id + '=w' + picEdge_() : u;
+}
+/* ---------- ONE PICTURE SIZE, ONE SHRINK (owner, 30 Nov): a picture is kept no larger than the largest the screen ever shows it,
+   --pic-w at two device pixels to a CSS pixel; the JPEG at the browser's own quality. Every upload, snapshot and Drive address uses it. */
+const picEdge_ = () => { let w = 0; try { const t = document.createElement('div'); t.style.width = 'var(--pic-w)'; document.body.appendChild(t); w = t.getBoundingClientRect().width; t.remove(); } catch (e) { w = 0; } return Math.round(2 * (w || window.innerWidth)); };
+/* `src` a File/Blob or an address; `o.square` crops the centre square, `o.white` fills under a transparent picture. A data URL, or null. */
+function picShrink_(src, o) {
+  o = o || {};
+  return new Promise(done => {
+    let url = '', own = false;
+    try { if (src && typeof src === 'object') { url = URL.createObjectURL(src); own = true; } else url = String(src || ''); } catch (e) { done(null); return; }
+    const img = new Image(), end = v => { if (own) URL.revokeObjectURL(url); done(v); };
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || 1, h = img.naturalHeight || 1, s = o.square ? Math.min(w, h) : 0;
+        const sw = s || w, sh = s || h, k = Math.min(1, picEdge_() / Math.max(sw, sh));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k));
+        const g = cv.getContext('2d');
+        if (o.white) { g.fillStyle = token_('--white', 'white'); g.fillRect(0, 0, cv.width, cv.height); }
+        g.drawImage(img, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, cv.width, cv.height);
+        end(cv.toDataURL('image/jpeg'));
+      } catch (e) { end(null); }
+    };
+    img.onerror = () => end(null);
+    img.src = url;
+  });
 }
 
 /* TWENTY MEGABYTES A CLIP, because the whole file travels in one request and base64 adds a third. */
@@ -25,21 +51,7 @@ function camItemOf_(file) {
       return;
     }
     if (!/^image\//i.test(type)) { done(null); return; }
-    /* NO OBJECT URLS (an old browser, a test page): nothing redrawn, and the caller sends the file as it is. */
-    let url = '';
-    try { url = URL.createObjectURL(file); } catch (e) { done(null); return; }
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, 1600 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-      const cv = document.createElement('canvas');
-      cv.width = Math.max(1, Math.round(img.naturalWidth * k));
-      cv.height = Math.max(1, Math.round(img.naturalHeight * k));
-      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      URL.revokeObjectURL(url);
-      try { done({ kind: 'image', data: cv.toDataURL('image/jpeg', 0.85) }); } catch (e) { done(null); }
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); done(null); };
-    img.src = url;
+    picShrink_(file).then(d => done(d ? { kind: 'image', data: d } : null));
   });
 }
 /* ONE FILENAME STAMP for every saved picture. */
