@@ -932,6 +932,7 @@ function autoMigrate_() {
         /* WHEN IT LAST FAILED, so the next request does not immediately try again. Cleared on
            success below, so a job that starts working stops being paced. */
         props.setProperty('TRIED_' + m.id, String(Date.now()));
+        alarm_('one-off job ' + m.id + ' failed: ' + err);
         out.ran.push({ id: m.id, error: String((err && err.message) || err),
                        willRetry: !!m.retry, tryingAgainIn: '2 minutes' });
       }
@@ -1003,7 +1004,7 @@ function setupWork_() {
     if (due) props.setProperty('SETUP_CHECKED_AT', String(Date.now()));
     KEEP_BOOKED.filter(job => job.everyLoad || due).forEach(job => {
       try { job.fn(); props.deleteProperty('FAILED_' + job.id); }
-      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, 300)); }
+      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, 300)); alarm_('setup job ' + job.id + ' failed: ' + err); }
       /* THE NOTES A SESSION ADDRESSED (498), marked done from data/notes-done.json, after the Sunday hour as before. */
       if (job.id === 'sunday-email-hour') { try { claudeNotesDoneSync_(); } catch (err) { Logger.log('notes done: ' + err); } }
     });

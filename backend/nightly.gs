@@ -78,5 +78,49 @@ function ledgerBackup_() {
 function nightlyJob_(id, fn) {
   const props = PropertiesService.getScriptProperties();
   try { const out = fn(); props.deleteProperty('FAILED_' + id); props.setProperty('RAN_' + id, new Date().toISOString()); return out; }
-  catch (err) { props.setProperty('FAILED_' + id, String((err && err.message) || err).slice(0, 300)); throw err; }
+  catch (err) { props.setProperty('FAILED_' + id, String((err && err.message) || err).slice(0, 300)); alarm_('nightly job ' + id + ' failed: ' + err); throw err; }
+}
+
+/* ---------- ALARMS (owner, 30 Nov): a backend exception, a failed time-trigger job, or a red workflow on main emails the owner only,
+   batched: lines wait in ALARM_QUEUE and go at most once an hour (ALARM_SENT_AT); a one-shot `alarmFlush` trigger sends what waits. ---------- */
+const ALARM_FLUSH = 'alarmFlush', ALARM_HOUR = 3600 * 1000;
+function alarm_(what) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]').slice(-49);
+    q.push(Utilities.formatDate(new Date(), 'Europe/London', 'd MMM HH:mm') + '  ' + S(what).slice(0, 300));
+    props.setProperty('ALARM_QUEUE', JSON.stringify(q));
+    const wait = Number(props.getProperty('ALARM_SENT_AT') || 0) + ALARM_HOUR - Date.now();
+    if (wait <= 0) return alarmFlush();
+    if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === ALARM_FLUSH))
+      ScriptApp.newTrigger(ALARM_FLUSH).timeBased().after(wait + 60000).create();
+  } catch (err) { Logger.log('alarm: ' + err + ' / ' + what); }
+}
+function alarmFlush() {
+  const props = PropertiesService.getScriptProperties();
+  try { ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === ALARM_FLUSH).forEach(t => ScriptApp.deleteTrigger(t)); } catch (err) { /* a spent one-shot */ }
+  const q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
+  if (!q.length || !to) return null;
+  MailApp.sendEmail(to, '@family. ' + q.length + ' thing' + (q.length === 1 ? '' : 's') + ' went wrong', q.join('\n') + '\n\nAt most one of these emails an hour.');
+  props.setProperty('ALARM_SENT_AT', String(Date.now()));
+  props.deleteProperty('ALARM_QUEUE');
+  return q.length;
+}
+/* A RED WORKFLOW ON MAIN (checks.yml, pages.yml, apps-script.yml call `?alarm=ci&run=<run id>` from a failure step). No shared secret:
+   the backend asks GitHub's public API whether that run is this repo's, on main, with a failed step, so a forged call alarms nothing.
+   Each run alarms once (ALARM_RUNS). */
+function alarmFromCi_(p) {
+  const run = S(p.run).replace(/\D/g, '');
+  if (!run) return { ok: false };
+  const props = PropertiesService.getScriptProperties(), seen = JSON.parse(props.getProperty('ALARM_RUNS') || '[]');
+  if (seen.indexOf(run) !== -1) return { ok: true, already: true };
+  const get = path => JSON.parse(UrlFetchApp.fetch('https://api.github.com/repos/' + NAMES_REPO + '/actions/runs/' + run + path,
+    { headers: { Accept: 'application/vnd.github+json' }, muteHttpExceptions: true }).getContentText() || '{}');
+  const r = get(''), jobs = get('/jobs').jobs || [];
+  const red = jobs.some(j => j.conclusion === 'failure' || (j.steps || []).some(s => s.conclusion === 'failure'));
+  if (S(r.head_branch) !== 'main' || !red) return { ok: false };
+  seen.push(run);
+  props.setProperty('ALARM_RUNS', JSON.stringify(seen.slice(-30)));
+  alarm_('GitHub: ' + S(r.name) + ' failed on main - ' + S(r.html_url));
+  return { ok: true };
 }
