@@ -5,10 +5,11 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
-- [ ] 30 Nov: Claude may look at the site: tools/site-walk.js walks it headless as each role after a deploy and reports failures (report-only).
-- [ ] 30 Nov: the circle top-right goes; settings are reached through your own account.
-- [ ] 30 Nov: "@family." goes; the logo sits above Find.
-- [ ] 30 Nov: the Docket lives inside your account.
+- [x] 30 Nov: Claude may look at the site: tools/site-walk.js walks it headless as each role after a deploy and reports failures (report-only).
+- [x] 30 Nov: the circle top-right goes; settings are reached through your own account. (PR 862)
+- [x] 30 Nov: "@family." goes; the logo sits above Find. (PR 862)
+- [x] 30 Nov: the Docket lives inside your account. (PR 862)
+- [x] 30 Nov: Claude may improve tools/site-walk.js (detectors, roles, paths, speed) whenever it helps a job, without asking; it stays report-only.
 - [ ] 30 Nov: settings purge: a card stays only if it is a fact about you you can change, or a derived fact you act on.
 - [ ] 30 Nov: Your roles shows the stored roles; client is derived.
 - [ ] 30 Nov: the Reading aloud card goes.
@@ -72,15 +73,15 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 
 ## FIRST (owner, 30 Nov, after PR 850 broke Maths)
 S1. **OPEN** Generated-question ids from immutable facts only (template id + index within the template), never ranges, wording or position; every existing id reproduced before it ships.
-S2. **OPEN** A generated question's words computed from its template when shown, not stored in the library; stored words only for imported questions.
+S2. **DONE (PR 857)** A generated question's words computed from its template when shown, not stored in the library; stored words only for imported questions.
 S3. **OPEN** Tenth kept check `answers-attached`: every saved answer still points at an existing question; run whenever questions change.
 S4. **OPEN** Sweep: (a) every id/key (questions, library, answers, lessons, places, Docket items, people, files) and what it is derived from; one that depends on a mutable fact is re-derived from immutable ones, existing ids kept (old maps to same); (b) every fact stored twice, one source each (tools/derive.js's report first). Inventory first, then small PRs.
 S5. **OPEN** (owner, 30 Nov) An import never blocks the site: it runs in the background trigger in small chunks, releasing the write lock between rows; reads never wait on it.
 
 ## THEN (owner, 30 Nov, raised before)
-T1. **OPEN** Delete the top-right avatar circle; settings are reached through your own account in Find (the @handle answer), inside it. Check nothing else was only reachable through the circle.
-T2. **OPEN** Delete the "@family." wordmark top-left; the site's existing logo sits above Find, sized from the scale. The "Reconnecting…" pill keeps a place where nothing else is drawn.
-T3. **OPEN** (owner, 30 Nov) The Docket is the person's: it lives inside your own account (your @handle in Find), not a front door; Find is one door. Every viewer's account shows their own Docket (children and parents: their lessons). Food and exercise lists sit under the Docket, not as settings cards.
+T1. **DONE (PR 862)** Delete the top-right avatar circle; settings are reached through your own account in Find (the @handle answer), inside it. Check nothing else was only reachable through the circle.
+T2. **DONE (PR 862)** Delete the "@family." wordmark top-left; the site's existing logo sits above Find, sized from the scale. The "Reconnecting…" pill keeps a place where nothing else is drawn.
+T3. **DONE (PR 862, food/exercise lists not yet moved under the Docket)** (owner, 30 Nov) The Docket is the person's: it lives inside your own account (your @handle in Find), not a front door; Find is one door. Every viewer's account shows their own Docket (children and parents: their lessons). Food and exercise lists sit under the Docket, not as settings cards.
 T4. **OPEN** (owner, 30 Nov) Settings purge by rule: a card stays only if it is a stored fact about the person they can change, or a derived fact about them they act on (empty, Coming-soon, duplicate, undecided and Docket-owned cards go; Y1-Y8 fold in). Report a before->after list; run the ten kept checks.
    T4 owner decisions (30 Nov): Your roles shows the stored roles (admin, tutor/staff, student); "client" derived from family links/payer, not stored; Reading aloud card deleted (default voice stays); the availability grid and the stored `availability` column deleted (availability is Docket gaps), migrated safely once nothing reads it; "New partner" found, reported, deleted; one Notes card in your account (library-card rows and Notepad items are its notes).
 
