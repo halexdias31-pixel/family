@@ -195,7 +195,8 @@ function run() {
   /* THE BACKEND'S VERSION, FROM ITS CODE (owner queue 29 Nov, 9): a hash of every file Apps Script runs (this one's body included), so a
      deploy that changes behaviour changes it and one that does not, does not; never bumped by hand. */
   const h = require('crypto').createHash('sha256').update(body);
-  const files = JSON.parse(fs.readFileSync(path.join(ROOT, 'backend/files.json'), 'utf8')).filter(f => f !== 'cards-gen.gs' && f !== 'files.json');
+  /* every file Apps Script runs, found as it finds them (backend/*.gs by the glob, the shared js/ files backend/files.json names), A–Z */
+  const files = ['appsscript.json'].concat(require('./lib/backend-vm.js').files(path.join(ROOT, 'backend'))).filter(f => f !== 'cards-gen.gs' && f !== 'ci-key.gs');
   files.forEach(f => { const p = path.join(ROOT, 'backend', f); h.update(f + '\0' + (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '')); });
   fs.writeFileSync(OUT, body + '/* the code\'s own version (tools/cards-gen.js) */\nconst BACKEND_VERSION = "v-' + h.digest('hex').slice(0, 12) + '";\n');
   console.log('cards-gen: backend/cards-gen.gs written (' + TAKE.reduce((n, t) => n + t[1].length, 0) + ' names)');
