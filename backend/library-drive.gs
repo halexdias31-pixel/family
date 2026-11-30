@@ -240,49 +240,52 @@ function libImport_(pack, by) {
 /* THE PRESS (and `?run=libImportDrive`): every waiting file, oldest first, each whole or not at all; a done file moves to `imported`. */
 /* `auto` (the hourly run, 443): the same press, but it makes no folder, and an empty folder or a busy lock leaves no trace. */
 function libImportDrive_(by, auto) {
-  /* NO PAYLOAD CARRIES THE LIBRARY'S WORDS OR THE LOG, so the stored payload stands (keepPayload). */
-  return withWriteLock_(() => {
+  /* AN IMPORT NEVER BLOCKS THE SITE (owner, 30 Nov, S5): the write lock is held for ONE file at a time and let go between files, so a
+     person's save waits at most one pack, never the whole folder; reads never take it. Each file is still whole or not at all. */
   const t0 = Date.now();
   const report = { success: true, at: new Date().toISOString(), files: [], imported: 0, failed: 0, left: 0 };
   if (auto) report.auto = true;
-    let folder, done, files;
-    try {
-      folder = auto ? libDriveFind_(DriveApp.getFoldersByName(LIB_DRIVE_FOLDER)) : libDriveFolder_();
-      const wait = folder ? libDriveWaiting_(folder, libDriveFind_(folder.getFoldersByName(LIB_DRIVE_DONE))) : null;
-      files = wait ? wait.files : [];
-      if (wait && wait.skipped) report.skipped = wait.skipped;
-      if (wait && wait.capped) report.capped = wait.capped;
-      if (auto && !files.length) return { success: true, auto: true, at: report.at, files: [], imported: 0, failed: 0, left: 0, nothing: true };
-      done = libDriveDone_(folder);
-    }
-    catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, 160) + '. Run authoriseDrive once from the Apps Script editor.' }; }
-    const memo = {};
-    let any = false;
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i].f, name = files[i].name;
-      if (Date.now() - t0 > LIB_DRIVE_MS) { report.left = files.length - i; break; }
-      let one;
-      try {
-        const parsed = libPackCheck_(libDriveText_(f));
-        one = parsed.error ? { error: parsed.error + ' — nothing was written' } : libPackApply_(parsed, memo);
-        if (!one.error) one.note = parsed.note;
-      } catch (err) { one = { error: S(err && err.message || err).slice(0, 200) }; }
-      if (one.error) { report.failed++; report.files.push({ name: name, error: one.error }); continue; }
-      if (one.written) any = true;
-      let moved = true;
-      try { libDriveMove_(f, files[i].parent, done); } catch (err) { moved = false; }
-      report.imported++;
-      report.files.push({ name: name, counts: one.counts, written: one.written, note: one.note, moved: moved, flagged: (one.flagged || []).slice(0, 40) });
-      libDriveLog_(by, name, one);
-    }
-    /* EVERY CACHED ITEM AND INDEX IS KEYED BY THE GENERATION: a new one and nobody is served the old words. */
-    if (any) libGenBump_();
-    if (report.failed) report.success = report.imported > 0;
-    if (report.failed && !report.imported) report.error = report.files.filter(x => x.error).map(x => x.name + ': ' + x.error).join('; ');
-    try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_LAST, JSON.stringify(report).slice(0, 8000)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
-    if (auto) try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_AUTO, JSON.stringify(report).slice(0, 8000)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
-    return report;
-  }, { wait: auto ? 5000 : 30000, keepPayload: true, busy: () => ({ error: 'Busy — another import or write is running. Try again in a moment.', why: 'busy' }) });
+  let folder, done, files;
+  try {
+    folder = auto ? libDriveFind_(DriveApp.getFoldersByName(LIB_DRIVE_FOLDER)) : libDriveFolder_();
+    const wait = folder ? libDriveWaiting_(folder, libDriveFind_(folder.getFoldersByName(LIB_DRIVE_DONE))) : null;
+    files = wait ? wait.files : [];
+    if (wait && wait.skipped) report.skipped = wait.skipped;
+    if (wait && wait.capped) report.capped = wait.capped;
+    if (auto && !files.length) return { success: true, auto: true, at: report.at, files: [], imported: 0, failed: 0, left: 0, nothing: true };
+    done = libDriveDone_(folder);
+  }
+  catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, 160) + '. Run authoriseDrive once from the Apps Script editor.' }; }
+  const memo = {};
+  let any = false, busy = false;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i].f, name = files[i].name;
+    if (Date.now() - t0 > LIB_DRIVE_MS) { report.left = files.length - i; break; }
+    let parsed;
+    try { parsed = libPackCheck_(libDriveText_(f)); } catch (err) { parsed = { error: S(err && err.message || err).slice(0, 200) }; }
+    if (parsed.error) { report.failed++; report.files.push({ name: name, error: parsed.error + ' — nothing was written' }); continue; }
+    /* the lock for this one file only: read and checked outside it */
+    const one = withWriteLock_(() => {
+      try { const o = libPackApply_(parsed, memo); if (!o.error) o.note = parsed.note; return o; }
+      catch (err) { return { error: S(err && err.message || err).slice(0, 200) }; }
+    }, { wait: auto ? 5000 : 15000, keepPayload: true, busy: () => ({ error: 'busy', why: 'busy' }) });
+    if (one && one.why === 'busy') { busy = true; report.left = files.length - i; break; }
+    if (one.error) { report.failed++; report.files.push({ name: name, error: one.error }); continue; }
+    if (one.written) any = true;
+    let moved = true;
+    try { libDriveMove_(f, files[i].parent, done); } catch (err) { moved = false; }
+    report.imported++;
+    report.files.push({ name: name, counts: one.counts, written: one.written, note: one.note, moved: moved, flagged: (one.flagged || []).slice(0, 40) });
+    libDriveLog_(by, name, one);
+  }
+  /* EVERY CACHED ITEM AND INDEX IS KEYED BY THE GENERATION: a new one and nobody is served the old words. */
+  if (any) libGenBump_();
+  if (busy && !report.imported) return { error: 'Busy — another import or write is running. Try again in a moment.', why: 'busy' };
+  if (report.failed) report.success = report.imported > 0;
+  if (report.failed && !report.imported) report.error = report.files.filter(x => x.error).map(x => x.name + ': ' + x.error).join('; ');
+  try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_LAST, JSON.stringify(report).slice(0, 8000)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+  if (auto) try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_AUTO, JSON.stringify(report).slice(0, 8000)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+  return report;
 }
 /* THE HOURLY TRIGGER'S HANDLER (443): no person, so the log's handle says `hourly`. Public — a trigger cannot call a name ending _. */
 function libImportHourly() {

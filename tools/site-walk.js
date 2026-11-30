@@ -98,7 +98,7 @@ async function role(browser, name, user, report) {
     await check(m.screen + ' → ' + m.to);
   }
   /* FIND'S OWN TREE: each chip of the menu card, path replayed from home, to DEPTH */
-  const chips = () => page.evaluate(() => [...document.querySelectorAll('.find-menu [data-do]')].filter(e => e.offsetParent && !/^sign/.test(e.getAttribute('data-do'))).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim()).filter(Boolean));
+  const chips = () => page.evaluate(() => [...document.querySelectorAll('.find-menu [data-do]')].filter(e => e.offsetParent && !/^sign|drop|remove|change|signout/.test(e.getAttribute('data-do')) && !/^(Remove|Change) /.test(e.getAttribute('aria-label') || '')).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim()).filter(Boolean));
   const press = async t => { const el = page.locator('.find-menu [data-do]:not([data-do^="sign"])', { hasText: t }).first(); await el.click({ timeout: 3000 }); };
   const walk = async (trail) => {
     if (trail.length >= DEPTH || n >= CAP) return;
