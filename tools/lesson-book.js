@@ -54,7 +54,7 @@ function drawn() {
   /* THE ONE MONEY FORMATTER the line calls (js/core.js), with the site's currency and country. */
   const core = text('js/shared.js'), money = grab(core, /\nconst locale_ = [^\n]*\n/) + grab(core, /\nfunction minorUnit_\([^)]*\) \{[\s\S]*?\n\}\n/)
     + grab(core, /\nfunction money_\([^\n]*\n/) + grab(core, /\nfunction fmtMoney_\([^)]*\) \{[\s\S]*?\n\}\n/);
-  const code = money + grab(map, /\nconst dkPounds_ = [^\n]*\n/) + grab(map, /\nfunction dkLessonLine_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(tiles, /\nfunction tile_\(o\) \{[\s\S]*?\n\}\n/);
+  const code = money + grab(map, /\nconst dkPounds_ = [^\n]*\n/) + grab(map, /\nfunction dkLessonLine_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(map, /\nfunction dkCameTiles_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(tiles, /\nfunction tile_\(o\) \{[\s\S]*?\n\}\n/);
   const c = { SHARED_SETTINGS: { currency: 'GBP', schoolYear: { country: 'GB' } }, Intl, esc: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), tileIcon_: () => '<svg></svg>',
     cardFold_: (key, head, blocks) => ({ key, head, blocks: blocks.filter(Boolean) }), dkRow_: (key, head, blocks, look, tools) => ({ key, head, blocks: [].concat(blocks || [], tools || []).filter(Boolean) }) };
   vm.createContext(c); vm.runInContext(code + '\nthis.line = dkLessonLine_; this.tile = tile_;', c);
