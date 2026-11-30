@@ -565,7 +565,9 @@ function rcShareFail_(e) {
   toast(text_('could-not-make-the-picture') + (typeof why_ === 'function' ? why_(e) : String((e && e.message) || e || '')));
 }
 
-function rcHand_(blob, name, rc, title) {
+/* `url`: the card's own link goes with its picture (owner, 30 Nov: a profile shared opens for a guest), copied too where the phone cannot share. */
+function rcHand_(blob, name, rc, title, url) {
+  if (url && navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
   const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
   const can = !!(file && navigator.share && navigator.canShare
                  && (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })());
@@ -573,7 +575,7 @@ function rcHand_(blob, name, rc, title) {
   rcOffer_(blob, name, rc, title);
   if (!can) return rcSave_(blob, name, rc);
   if (navigator.userActivation && !navigator.userActivation.isActive) return;
-  return navigator.share({ files: [file], title: title || 'Booking' }).catch(e => {
+  return navigator.share(Object.assign({ files: [file], title: title || 'Booking' }, url ? { url: url } : {})).catch(e => {
     if (e && e.name === 'AbortError') return;
     /* THE TAP HAS RUN OUT (iPhone: the picture took too long, NotAllowedError): the picture with its own Share button. */
     /* (it is in its step already) */
@@ -736,7 +738,7 @@ on('book-send', el => {
   if (!first || !/^\d\d:\d\d$/.test(hhmm)) { el.disabled = false; if (said) tell_(said, 'error', 'Choose a first day and a time.'); return; }
   bookSending_(true);
   send_({ action: 'addLesson', name: USER.name, personId: USER.personId || '',
-    tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
+    tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '', payerId: bookPayerId_(),
     subject: spec.subjects.join(', '), level: spec.level, venue: BOOKING.loc,
     start: ymd(first) + 'T' + hhmm, minutes: String(Number(BOOKING.minutes) || Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: ymd((L && L.sessionDates || []).slice(-1)[0]) })
     .then(d => {
@@ -752,6 +754,8 @@ on('book-send', el => {
     });
 });
 
+/* THE CLIENT AN ADMIN BOOKS FOR (owner, 30 Nov): their id from the admin's client list; '' when booking for yourself. */
+const bookPayerId_ = () => { const c = BOOKING.client && USER && norm(BOOKING.client) !== norm(USER.name) ? (DATA.clients || []).find(x => norm(x.name) === norm(BOOKING.client)) : null; return (c && c.id) || ''; };
 /* THE WHOLE RECEIPT, on tap. § */
 /* ---------- A SESSION OPENS ON ITS OWN PAGE, NOT OVER THE TOP OF THE APP § */
 /* NO `job` HANDLER: nothing draws a Job door; a push opens one by `openJob_` (push.js), and the journeys call it the same way. */

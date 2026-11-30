@@ -321,6 +321,12 @@ const ITEM_HOOKS_ = {
     pre: (it, body, r, v, P) => profilePre_(P, body, r, v),
     tidy: (it, body, r, P) => profileCells_(P, r),
     post: (it, body, r, wrote, P) => profileAfter_(P, r, wrote) },
+  /* A LESSON COMMENT (owner, 30 Nov): one day's words sent ({day, words}), folded into the learner's {day: words} cell; empty words clear it. */
+  lesson_comments: {
+    pre: (it, body) => /^\d{4}-\d{2}-\d{2}$/.test(S(body.day)) ? '' : 'Pick a day.',
+    tidy: (it, body, r) => { let all = {}; try { all = JSON.parse(S(r.lesson_comments) || '{}') || {}; } catch (e) { all = {}; }
+      const w = S(body.words).slice(0, 1000); if (w) all[S(body.day)] = w; else delete all[S(body.day)];
+      return { lesson_comments: JSON.stringify(all) }; } },
   /* A TIMETABLE IS SEVEN DAYS OF LISTS. */
   timetable: { pre: (it) => { let t = null; try { t = JSON.parse(S(it.timetable)); } catch (e) { t = null; }
     return t && Array.isArray(t.days) && t.days.length === 7 && t.days.every(Array.isArray) ? '' : 'That is not a timetable — nothing was saved.'; } },
