@@ -25,6 +25,7 @@ const STEPS = [
   'coverage',     // what a learner can practise (owner, 30 Nov): country → subject → level → spec topic, each cell by generator or questions -> docs/coverage.md; always reporting
   'derive',       // the arbitrariness finder (owner, 29 Nov; mechanical, no AI): data/settings/*.json, style.css, js/, backend/ -> docs/derive-queue.md (duplicated facts, hand orders, hand groupings, typed arithmetic, each typed value classed as given (kinds.json `given_by: "person"`), on/off the style.css scale, or unexplained); report-only: edits no source, never fails the build
   'docket-address', // the private address check (rule 1.75, owner 21 Nov; one list 25 Nov night): the plain-text ?docket= address refuses a wrong or missing token, says the card's order, ticks "done shower" and adds "add milk" to the one list; fails the build
+  'docket-render',  // the owner's Docket drawn in jsdom from a made-up owner shaped like the real one (owner, 30 Nov: "I open Docket and see nothing"); empty fails the build
   'docket-onelist', // the one-list Docket (rule 1.75, 1.82, owner 25 Nov night): an 8h item back each third (dkOn_, dkTick_), and docketOneList25NovRun_ in the backend vm merges the two lists into one, names only (a slot item its options' names), backup first, a re-run a no-op; proved by mutation; fails the build
   'english-words', // English Appendix 1 (the stored KS1–2 English programme of study) -> data/settings/english-words.json (the spelling lists, affixed words, contractions) and data/settings/qgen-english.json (one template per list, its words in it)
   'facet-hues',   // walks the app over every js/ write above -> TAG_OF, data/facet-graph.json
@@ -80,7 +81,7 @@ if (process.argv.includes('--order')) { console.log(ORDER.join('\n')); process.e
 /* THE FAST SET (owner, 28 Nov: "switch to that now"): a change ships once its own checks pass with these — every step that writes what is served
    (generators, bundles, the stamp) and the few that prove the whole site still starts. `--fast a,b` runs FAST plus the named checks, in ORDER. */
 const FAST = ['subjects', 'arbitrary-scan', 'kinds-schema', 'file-map', 'kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'one-name', 'bundle',
-  'one-action-roles', 'build-stamp', 'coverage', 'question-render'];
+  'one-action-roles', 'build-stamp', 'coverage', 'question-render', 'docket-render'];
 /* NO PRIVATE WORDS (the deploy runner, LIB_PRIVATE=absent): a step that reads data-private/ is skipped and its committed output served as is. */
 const NO_PRIVATE = process.env.LIB_PRIVATE === 'absent' || !fs.existsSync(path.join(__dirname, '..', 'data-private'));
 const fastAt = process.argv.indexOf('--fast');
