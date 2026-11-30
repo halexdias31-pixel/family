@@ -61,7 +61,7 @@ async function run() {
   const NODE = {}; require('./lib/curriculum.js').entries().forEach(e => ((e.T && e.T.nodes) || []).forEach(n => { NODE[e.country + ':' + n.id] = n.name; }));
   const textOf = c => [c.name, pst[c.id] || ''].concat((c.statements || []).map(x => NODE[x] || '')).join(' ');
   const K = CN.commands(C.filter(c => c.from === 'statement').map(c => c.name));
-  const key = crypto.createHash('sha256').update('wp2\n' + C.map(c => c.id + '\t' + c.name).join('\n')).digest('hex').slice(0, 16);
+  const key = crypto.createHash('sha256').update('wp3\n' + C.map(c => c.id + '\t' + c.name).join('\n')).digest('hex').slice(0, 16);
   const file = path.join(ROOT, OUT);
   const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
   if (old && old.key === key && !process.argv.includes('--force')) { console.log('wikidata-link: unchanged (' + Object.keys(old.links).length + ' named, ' + old.unmatched.length + ' not)'); return; }
@@ -76,7 +76,9 @@ async function run() {
       for (const q of Q[c.id]) {
         if (!hits[q]) { const r = await getRetry(API + 'action=opensearch&namespace=0&limit=8&search=' + encodeURIComponent(q)); hits[q] = r[1] || []; if (CACHE && ++n % 25 === 0) fs.writeFileSync(CACHE, JSON.stringify(hits)); }
         const okBracket = t => { const b = (String(t).match(/\(([^)]*)\)\s*$/) || [])[1]; return !b || MATHS_BRACKET.test(b); };
-        const cands = hits[q].filter(t => okBracket(t) && (() => { const w = content(strip(t)); return w.length && w.every(x => mine.has(lemma(x))); })());
+        /* the title names the same thing: every word of it is the concept's own, and it covers the phrase's head noun (its last word) */
+        const headN = lemma(content(q).slice(-1)[0] || '');
+        const cands = hits[q].filter(t => okBracket(t) && (() => { const w = content(strip(t)); return w.length && w.every(x => mine.has(lemma(x))) && w.map(lemma).includes(headN); })());
         /* a premise takes the exact title of its formal idea when there is one */
         pick = (c.from === 'premise' && cands.find(t => norm(strip(t)) === q)) || cands[0] || '';
         if (pick) break;
@@ -108,8 +110,8 @@ async function run() {
     const byId = {}; C.forEach(c => { byId[c.id] = c; });
     Object.keys(links).forEach(id => {
       const l = links[id];
-      /* a one-word title must be a maths item ("Problems", "Answer" are not) */
-      if (content(l.label).length === 1 && !(l.q && mathsQ.has(l.q)) && !(byId[id].from === 'premise')) { delete links[id]; unmatched.push(id); return; }
+      /* a title must be a maths item ("Problems", "Answer", "Cent symbol" are not); a premise's formal idea is exempt */
+      if (!(l.q && mathsQ.has(l.q)) && byId[id].from !== 'premise') { delete links[id]; unmatched.push(id); return; }
       if (l.q && sup[l.q]) l.isa = [...new Set(sup[l.q].a)].sort();
     });
     if (CACHE) fs.writeFileSync(CACHE, JSON.stringify(hits));

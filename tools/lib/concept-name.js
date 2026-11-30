@@ -9,11 +9,11 @@
 const nlp = require('compromise');
 const DICT = new Set(require('an-array-of-english-words'));
 /* nouns that only hold another phrase: "problems involving X", "the language of X" */
-const HOLDER = new Set('problem problems concept concepts vocabulary language terms term notation notations range variety ways way kinds types type use uses context contexts situations methods method strategies knowledge understanding'.split(' '));
+const HOLDER = new Set('answer answers question questions value values idea ideas problem problems concept concepts vocabulary language terms term notation notations range variety ways way kinds types type use uses context contexts situations methods method strategies knowledge understanding'.split(' '));
 const LINK = new Set('of involving with including for about on'.split(' '));
 const DROP = new Set('a an the their its his her simple given appropriate different suitable standard all any some each other'.split(' '));
 
-const clean = t => String(t).replace(/(\w)\/(\w)/g, '$1 or $2').replace(/\b([1-4])-D\b/g, '$1D').replace(/\s*\([^)]*\)/g, ',').replace(/\s*\[[^\]]*\]/g, ',').replace(/,(\s*,)+/g, ',').replace(/[‘’“”]/g, "'").replace(/\s+/g, ' ').trim();
+const clean = t => String(t).replace(/\bper cent\b/gi, 'percent').replace(/(\w)\/(\w)/g, '$1 or $2').replace(/\b([1-4])-D\b/g, '$1D').replace(/\s*\([^)]*\)/g, ',').replace(/\s*\[[^\]]*\]/g, ',').replace(/,(\s*,)+/g, ',').replace(/[‘’“”]/g, "'").replace(/\s+/g, ' ').trim();
 
 function termsOf(text) {
   const out = [];
@@ -29,6 +29,7 @@ function phraseAt(T, i, COMMAND) {
   for (; i < T.length; i++) {
     const t = T[i];
     if (DROP.has(t.n) && !p.length) continue;
+    if (!p.length && (t.tags.has('Gerund') || t.tags.has('Verb') && /ing$/.test(t.n)) && T[i + 1] && isNounish(T[i + 1])) continue;
     if (t.tags.has('Pronoun')) break;
     if (t.n === 'and' && p.length && T[i + 1] && isNounish(T[i + 1]) && !(COMMAND && COMMAND.has(T[i + 1].n))) { p.push(t); continue; }
     if (!isNounish(t) || /\d/.test(t.w) && !DIM(t.w)) break;
@@ -51,17 +52,25 @@ function fromStatement(text, COMMAND) {
   /* the main verb group: verbs, adverbs, 'and', commas, 'to' */
   while (i < T.length && verbish(T[i])) i++;
   if (!T.slice(i).some(t => t.tags.has('Noun'))) i = 0;
-  for (let guard = 0; guard < 6 && i < T.length; guard++) {
+  for (let guard = 0; guard < 30 && i < T.length; guard++) {
     while (i < T.length && (LINK.has(T[i].n) || DROP.has(T[i].n) || T[i].tags.has('Preposition'))) i++;
     const { p, next } = phraseAt(T, i, COMMAND);
     if (!p.length) { i++; continue; }
     const head = p[p.length - 1].n;
-    if (p.every(t => HOLDER.has(t.n) || t.n === 'and' || t.tags.has('Adjective')) || HOLDER.has(head) && T[next] && LINK.has(T[next].n)) { i = next; continue; }
+    /* a lone word the statement uses as an adjective ("analogue and digital clocks") is no name: read on */
+    if (p.length === 1 && T[next] && T[next].n === 'and' && T[next + 1] && !T[next + 1].tags.has('Noun')) {
+      /* "analogue and digital … clocks": the coordinated modifiers and the noun they share */
+      let j = next + 1; const mods = [p[0].w, 'and']; while (j < T.length && !T[j].tags.has('Noun')) { if (!/\d/.test(T[j].w) && isNounish(T[j])) mods.push(T[j].w); j++; }
+      if (T[j]) return mods.concat(T[j].w).map(w => w.replace(/[^A-Za-z'-]/g, '')).filter(Boolean).join(' ');
+    }
+    if (p.every(t => HOLDER.has(t.n) || t.n === 'and' || t.tags.has('Adjective')) || HOLDER.has(head) && p.length === 1) { i = next; continue; }
     let words = p.map((t, j) => t.w.replace(/[^A-Za-z0-9'-]/g, '') + (j < p.length - 1 && /,/.test(t.post) ? ',' : '')).filter(Boolean);
     /* "X of Y": the of-phrase belongs to the name (properties of shapes, number of seconds) */
-    if (T[next] && T[next].n === 'of' && !/[,;:.]/.test(p[p.length - 1].post)) { const q = phraseAt(T, next + 1, COMMAND).p; if (q.length) words = words.concat('of', q.map(t => t.w.replace(/[^A-Za-z0-9'-]/g, '')).filter(Boolean)); }
+    if (T[next] && T[next].n === 'of' && !/[,;:.]/.test(p[p.length - 1].post)) { const q = phraseAt(T, next + 1, COMMAND).p; const qw = q.map(t => t.w.replace(/[^A-Za-z0-9'-]/g, '')).filter(Boolean); if (qw.length) words = words.concat('of', qw); }
     /* the source's own hyphens back (one-digit, multi-step) */
     const src = clean(text).toLowerCase();
+    /* a leading verb in -ing ("knowing percentage …") is the statement's action, not its object */
+    while (words.length > 1 && /ing$/i.test(words[0]) && nlp(words[0]).has('#Verb')) words.shift();
     let out = words.join(' '); for (let k = 0; k < 4; k++) out = out.replace(/(\S+) (?=(\S+))/g, (m, a, b) => src.includes((a + '-' + b).toLowerCase()) ? a + '-' : m);
     return out;
   }
@@ -74,7 +83,7 @@ function nameOf(c, COMMAND) {
   if (c.from === 'idea' && ok(String(c.name).trim(), true)) return String(c.name).trim();
   for (const K of [COMMAND, null]) { const n = cap(fromStatement(c.name, K).toLowerCase().replace(/,\s*/g, ', ')); if (ok(n)) return n; }
   /* the object phrase failed the check (a pronoun, a misprint in the source): the statement's first noun phrase that passes */
-  const alt = nlp(clean(c.name)).nouns().out('array').map(x => cap(x.replace(/^(the|a|an|their|its)\s+/i, '').replace(/[^A-Za-z0-9' -]/g, ' ').replace(/(\s+\S{1,2})+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase()).replace(/^(\w+ )*?(\w+) of /, (m, a, h) => HOLDER.has(h) ? '' : m)).find(x => ok(x) && !(COMMAND && COMMAND.has(x.toLowerCase())));
+  const alt = nlp(clean(c.name)).nouns().out('array').map(x => cap(x.replace(/^(the|a|an|their|its)\s+/i, '').replace(/[^A-Za-z0-9' -]/g, ' ').replace(/(\s+\S{1,2})+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase()).replace(/^(\w+ )*?(\w+) of /, (m, a, h) => HOLDER.has(h) ? '' : m)).find(x => ok(x) && !(COMMAND && COMMAND.has(x.toLowerCase())) && !x.toLowerCase().split(' ').every(w => HOLDER.has(w)));
   return alt || '';
 }
 
@@ -84,7 +93,9 @@ let CMD = new Set();
 function commands(texts) {
   const C = new Set(); CMD = C;
   texts.forEach(t => {
-    const w = clean(t).toLowerCase().split(/\s+/);
+    const w = String(t).toLowerCase().split(/\s+/);
+    /* a statement that is a bare noun phrase with its examples ("time [for example …]", "time (hours …)") opens with no command */
+    if (/^[\[(]/.test(w[1] || '')) return;
     /* the opening list "a, b, c and d": its words up to the one after the first 'and' */
     for (let i = 0; i < w.length; i++) {
       const x = w[i].replace(/[^a-z]/g, ''); if (!x) break;
