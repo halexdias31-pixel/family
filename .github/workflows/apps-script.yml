@@ -161,6 +161,16 @@ jobs:
 
       # THE SITE FILES THE BACKEND RUNS (backend/files.json `../js/x.js`) go in as `js/x`, copied at deploy only, never committed:
       # clasp pushes rootDir's subfolders by path, the names tools/lib/backend-vm.js loads.
+      # THE CI KEY'S HASH (backend/library-machine.gs): the papers workflow posts the machine's question words with a key made from these
+      # same credentials; only its hash goes live, written here and never committed, so it follows the credentials by itself.
+      - name: Write the CI key's hash
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
+        env:
+          CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
+        run: |
+          node -e 'const c=require("crypto"),k=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
+            require("fs").writeFileSync("backend/ci-key.gs","/* GENERATED at deploy (apps-script.yml): never committed. */\nconst CI_KEY_HASH = \x27"+c.createHash("sha256").update(k).digest("hex")+"\x27;\n")'
+
       - name: Push backend/ (and the shared js/ files) to Apps Script
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         run: |

@@ -1488,6 +1488,7 @@ const PERMISSIONS = {
   libImport: ['admin'],
   libImportDrive: ['admin'],
   libImportList: ['admin'],
+  libImportMachine: ['anyone', 'member', 'child', 'admin'],
   linkChild: ['admin'],
   listApplications: ['admin'],
   listClientErrors: ['admin'],

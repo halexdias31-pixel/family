@@ -36,4 +36,5 @@ backend/js/
 /docs/file-map.md
 /docs/derive-queue.md
 /backend/cards-gen.gs
+/backend/ci-key.gs
 /data/settings/permissions.json

@@ -103,31 +103,43 @@ function judge(heldRows, got) {
   const pre = heldRows[0].row_id.slice(0, heldRows[0].row_id.lastIndexOf('-', heldRows[0].row_id.length - 1) + 1);
   const prefix = heldRows.reduce((p, r) => { while (!r.row_id.startsWith(p)) p = p.slice(0, -1); return p; }, heldRows[0].row_id);
   const base = heldRows.length > 1 ? prefix.slice(0, prefix.lastIndexOf('-') + 1) : pre;
-  const map = [], miss = [];
+  /* A PART THE PAPER DOES NOT PRINT ("1.1ii" where the paper has only 1.1): a hand split of a printed part. It is retired (kept,
+     inactive, so an answer saved under it stays attached) and its marks count to the printed part it came from. */
+  const place = r => placeOfId(r.row_id.slice(base.length));
+  const printedAbove = p => got.filter(x => p !== x.place && p.startsWith(x.place) && !/^\d/.test(p.slice(x.place.length)) && !got.some(y => y.place !== x.place && y.place.startsWith(x.place)))
+    .sort((a, b) => b.place.length - a.place.length)[0];
+  const map = [], miss = [], retire = [], extra = new Map();
+  heldRows.forEach(r => { const p = place(r); if (p && !byPlace.has(p)) { const up = printedAbove(p); if (up) { retire.push(r.row_id); extra.set(up.place, (extra.get(up.place) || 0) + (Number(r.marks) || 0)); } } });
   heldRows.forEach(r => {
-    const g = byPlace.get(placeOfId(r.row_id.slice(base.length)));
-    if (!g || !g.words || !g.answer || (Number(r.marks) && g.marks && Number(r.marks) !== g.marks)) miss.push(r.row_id); else map.push([r.row_id, g]);
+    if (retire.includes(r.row_id)) return;
+    const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
+    if (!g || !g.words || !g.answer || (want && g.marks && want !== g.marks)) miss.push(r.row_id); else map.push([r.row_id, g]);
   });
-  return { map, miss };
+  return { map, miss, retire };
 }
 
-async function words_main(args) {
+async function words_main(argv) {
+  const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => at < 0 || (i !== at && i !== at + 1));
+  const made_rows = [];
   const chain = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/england/chain.json'), 'utf8'));
   const held = new Map();
   JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')).forEach(r => { if (r.kind === 'question' && r.paper_id && r.active !== 'False') (held.get(r.paper_id) || held.set(r.paper_id, []).get(r.paper_id)).push(r); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'));
-  let made = 0, rows = 0, left = 0;
+  let made = 0, rows = 0, left = 0, retired = 0;
   for (const pid of pids) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; continue; }
     if (!got || !held.has(pid)) { left++; continue; }
-    const { map, miss } = judge(held.get(pid), got);
+    const { map, miss, retire } = judge(held.get(pid), got);
     if (miss.length) { left++; if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
-    made++; rows += map.length;
-    if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], { html: html(g.words), answer: html(g.answer), source: 'machine' }); });
+    made++; rows += map.length; retired += retire.length;
+    map.forEach(([id, g]) => made_rows.push({ id, html: html(g.words), answer: html(g.answer) }));
+    if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], { html: html(g.words), answer: html(g.answer) }); });
   }
   if (W) fs.writeFileSync(priv, JSON.stringify(W) + '\n');
-  console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
+  /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
+  if (packDir) { fs.mkdirSync(packDir, { recursive: true }); for (let i = 0; i * 300 < made_rows.length; i++) fs.writeFileSync(path.join(packDir, 'machine-' + String(i).padStart(3, '0') + '.json'), JSON.stringify({ version: 1, note: made + ' papers', files: { questions: made_rows.slice(i * 300, i * 300 + 300) } })); }
+  console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
 }
 
 async function main() {
