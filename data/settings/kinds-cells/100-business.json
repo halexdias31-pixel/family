@@ -1,0 +1,45 @@
+{
+ "store": {
+  "in": "config",
+  "from": "set",
+  "partial": true,
+  "note": "The business profile and the policies (owner, 28 Nov)."
+ },
+ "fields": [
+  {
+   "f": "policy_email",
+   "type": "text",
+   "max": 300
+  },
+  {
+   "f": "policy_phone",
+   "type": "text",
+   "max": 300
+  },
+  {
+   "f": "policy_address",
+   "type": "text",
+   "max": 300
+  },
+  {
+   "f": "policy_ico",
+   "type": "text",
+   "max": 300
+  },
+  {
+   "f": "policy_insurer",
+   "type": "text",
+   "max": 300
+  },
+  {
+   "f": "policy_dsl_name",
+   "type": "text",
+   "max": 300
+  },
+  {
+   "f": "policy_deputy_dsl",
+   "type": "text",
+   "max": 300
+  }
+ ]
+}

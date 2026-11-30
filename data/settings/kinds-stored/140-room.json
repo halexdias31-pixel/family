@@ -1,0 +1,15 @@
+{
+ "sheet": {
+  "tab": "rooms",
+  "id": "room_id"
+ },
+ "see": {
+  "who": "anyone",
+  "hide": {
+   "prices": [
+    "rate_per_hour",
+    "concession_rate"
+   ]
+  }
+ }
+}

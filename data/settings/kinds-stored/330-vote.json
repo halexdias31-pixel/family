@@ -1,0 +1,13 @@
+{
+ "sheet": {
+  "tab": "post_votes",
+  "to": "events",
+  "at": "voted_on",
+  "who": "person_id",
+  "what": "choice",
+  "item": "post_id"
+ },
+ "see": {
+  "who": "admin"
+ }
+}

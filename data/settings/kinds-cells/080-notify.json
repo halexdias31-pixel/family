@@ -1,0 +1,13 @@
+{
+ "store": {
+  "in": "person",
+  "whose": "self",
+  "family": true
+ },
+ "fields": [
+  {
+   "f": "on",
+   "type": "flag"
+  }
+ ]
+}

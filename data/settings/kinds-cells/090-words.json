@@ -1,0 +1,7 @@
+{
+ "store": {
+  "in": "config",
+  "note": "The site's words an admin typed in place over the code's (497), {card|slot: text}. Empty: the code's own words."
+ },
+ "fields": []
+}

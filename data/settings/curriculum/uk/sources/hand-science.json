@@ -3440,8 +3440,16 @@
   "key": "dfe",
   "level": [
    "GCSE Combined",
-   "GCSE Separate"
+   "GCSE Separate",
+   "KS3",
+   "KS2",
+   "KS1"
   ],
+  "rows": {
+   "KS3": { "key_stage": "KS3", "band_type": "stage", "band_value": "KS3", "level": "KS3" },
+   "KS2": { "key_stage": "KS2", "band_type": "stage", "band_value": "KS2", "level": "KS2" },
+   "KS1": { "key_stage": "KS1", "band_type": "stage", "band_value": "KS1", "level": "KS1" }
+  },
   "subject": "root"
  },
  "templates": {

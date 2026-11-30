@@ -1,0 +1,16 @@
+{
+ "typed": "One box on the site's keypad",
+ "pen": "Its figure under the pen, in place on the card: its own, or the stem's (the stem's words carried onto the card above it), else a made-up grid. One figure, no second copy, no Draw switch, no box or keypad; Check under the part's words",
+ "penTiles": [
+  "Figure",
+  "Point",
+  "Line",
+  "Curve",
+  "Shade",
+  "Compass",
+  "Undo",
+  "Check"
+ ],
+ "penPhone": "Finger draws, two fingers pan; the loupe follows the finger",
+ "penPc": "Mouse or stylus on a lazy brush (368); the ruler snaps to the grid"
+}

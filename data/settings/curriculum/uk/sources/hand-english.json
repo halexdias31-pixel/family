@@ -62,7 +62,9 @@
    "KS1",
    "KS2",
    "KS3",
-   "KS4"
+   "KS4",
+   "GCSE Language",
+   "GCSE Literature"
   ],
   "rows": {
    "KS1": {

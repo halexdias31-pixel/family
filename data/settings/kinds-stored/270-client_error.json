@@ -1,0 +1,27 @@
+{
+ "sheet": {
+  "tab": "client_errors",
+  "id": "error_id",
+  "list": {
+   "keep": [
+    "error_id"
+   ],
+   "out": {
+    "id": "error_id",
+    "first": "first_at ms",
+    "last": "last_at ms",
+    "count": "count num",
+    "devices": "devices num",
+    "message": "message",
+    "where": "where",
+    "version": "version",
+    "screen": "screen"
+   },
+   "sort": "-last",
+   "max": 50
+  }
+ },
+ "see": {
+  "who": "admin"
+ }
+}

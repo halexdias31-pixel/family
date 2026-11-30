@@ -1,0 +1,15 @@
+{
+ "sheet": {
+  "tab": "library_cards",
+  "id": [
+   "person_id",
+   "library"
+  ],
+  "owner": [
+   "person_id"
+  ]
+ },
+ "see": {
+  "who": "self, admin"
+ }
+}
