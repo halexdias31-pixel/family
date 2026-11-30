@@ -112,8 +112,12 @@ function draft(d) {
   /* A premise is asked when a template it names is bound to some statement (so it makes questions). */
   const bound = new Set([].concat(...Object.values(M.T.templates || {})));
   concepts.forEach(c => { if (c.from === 'premise' && (c.patterns || []).some(t => bound.has(t))) asked.add(c.id); });
-  const TT = topicTags(concepts); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; c.label = TT.label[c.id]; c.order = TT.order[c.id]; c.depth = TT.depth[c.id]; });
+  const TT = topicTags(concepts, M); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; c.label = TT.label[c.id]; c.order = TT.order[c.id]; c.depth = TT.depth[c.id]; });
   concepts.sort((x, y) => x.order - y.order);
+  /* THE NAME CHECK (owner 30 Nov): every name a noun phrase of dictionary words; siblings never share one. */
+  { const CN = require('./lib/concept-name.js'), bad = concepts.filter(c => !CN.ok(c.label, c.from !== 'statement')).map(c => c.id + ' "' + c.label + '"');
+    const seen = {}; concepts.forEach(c => { const k = c.rests.join('|') + '#' + c.label.toLowerCase(); if (seen[k]) bad.push(c.id + ' "' + c.label + '" shares its name with sibling ' + seen[k]); seen[k] = c.id; });
+    if (bad.length) throw new Error('concept-web: ' + bad.length + ' name(s) refused (not a noun phrase of dictionary words, or a sibling\'s):\n  ' + bad.slice(0, 20).join('\n  ')); }
   return { concepts, asked, ofLeaf, cover };
 }
 
@@ -122,7 +126,8 @@ function draft(d) {
    `under`, the name of every other concept its needs reach. Find nests them by its own four rules (implication, the most even split, ask only
    if it narrows): no hand tree, no topic picked for a concept. Returns { rests, under }: conceptId -> sorted names. */
 const UNLINKED = 'Not yet linked';
-function topicTags(concepts) {
+function topicTags(concepts, M) {
+  const headingOf = c => { const n = M && M.X.by[String((c.statements || [])[0] || '').replace(/^[a-z]+:/, '')]; const p = n && M.X.by[n.parent]; return p ? String(p.name).split(' – ').pop() : ''; };
   const by = {}; concepts.forEach(c => { by[c.id] = c; });
   const down = {};
   const reach = id => {
@@ -130,26 +135,12 @@ function topicTags(concepts) {
     ((by[id] || {}).needs || []).forEach(n => { if (!by[n.concept]) return; s.add(n.concept); reach(n.concept).forEach(x => s.add(x)); });
     return s;
   };
-  /* NAME (owner 30 Nov): the shortest wording that tells a concept apart from the concepts shown beside it (premises among premises, the rest among the rest): the fewest of its own name's words, kept in their order, that no other
-     concept's name holds all of; its length falls out of uniqueness, no cap. A name no subset sets apart stays whole. */
-  const STOP = new Set('a an the of and or in to for with on by as at from into its their using use including e g i either both all any each other some such that this these those which what when where who how why not only up down within between than then there them they it is are be can will may given simple appropriate increasing different range ways way example examples etc'.split(' '));
-  /* the documents' command words: the first word of every statement a concept was drafted from (a verb, never a term) */
-  concepts.forEach(c => { if (c.from === 'statement') STOP.add(String(c.name).toLowerCase().split(/[^a-z0-9’']+/)[0]); });
-  const words = t => String(t).toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w) && !/^\d/.test(w));
-  const W = {}; concepts.forEach(c => { W[c.id] = new Set(words(c.name)); });
+  /* NAME (owner 30 Nov): the term for what the concept is about (tools/lib/concept-name.js): a premise's own name, an idea's name, a
+     statement's head noun phrase by a part-of-speech parser; a statement with none takes its government heading's. Uniqueness comes from
+     position: only siblings (the same umbrellas) with the same name get their next distinguishing noun. */
+  const CN = require('./lib/concept-name.js'), K = CN.commands(concepts.filter(c => c.from === 'statement').map(c => c.name));
   const label = {};
-  concepts.forEach(c => {
-    /* the shortest unbroken run of its name's words (starting and ending on a term), earliest first, whose terms no other name holds all of */
-    const raw = String(c.name).replace(/[’']/g, '').split(/[^A-Za-z0-9]+/).filter(Boolean), low = raw.map(w => w.toLowerCase());
-    const isTerm = w => !STOP.has(w) && !/^\d/.test(w), others = concepts.filter(o => o !== c && (o.from === 'premise') === (c.from === 'premise')).map(o => W[o.id]);
-    let pick = null;
-    for (let len = 1; len <= raw.length && !pick; len++) for (let i = 0; i + len <= raw.length && !pick; i++) {
-      if (!isTerm(low[i]) || !isTerm(low[i + len - 1])) continue;
-      const t = low.slice(i, i + len).filter(isTerm);
-      if (!others.some(o => t.every(w => o.has(w)))) pick = raw.slice(i, i + len);
-    }
-    label[c.id] = pick ? pick.join(' ').replace(/^./, x => x.toUpperCase()) : c.name;
-  });
+  concepts.forEach(c => { label[c.id] = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: (headingOf && headingOf(c)) || '' }, K) || ''; });
   /* ORDER: the needs order; a concept after all it needs, ties by depth from the premises, then id. */
   const depth = {}, dOf = id => depth[id] != null ? depth[id] : (depth[id] = 0, depth[id] = 1 + Math.max(-1, ...((by[id] || {}).needs || []).filter(n => by[n.concept]).map(n => dOf(n.concept))));
   const order = {}; concepts.map(c => c.id).sort((a, b) => dOf(a) - dOf(b) || (a < b ? -1 : 1)).forEach((id, i) => { order[id] = i; });
@@ -159,8 +150,11 @@ function topicTags(concepts) {
     const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise').concat(c.from === 'premise' ? [c.id] : []);
     const top = ps.filter(p => !ps.some(q => q !== p && reach(q).has(p)));
     rests[c.id] = top.length ? [...new Set(top.map(i => label[i]))].sort() : [UNLINKED];
-    under[c.id] = [...new Set(all.filter(i => by[i].from !== 'premise').map(i => label[i]))].sort();
   });
+  /* siblings: the same umbrellas; a shared name takes each one's next distinguishing noun */
+  const groups = {}; concepts.forEach(c => { const k = rests[c.id].join('|') + '#' + label[c.id].toLowerCase(); (groups[k] = groups[k] || []).push(c); });
+  Object.values(groups).forEach(g => { if (g.length < 2) return; const taken = new Set(); g.forEach(c => { const x = CN.nextNoun(c, label[c.id], taken, K) || (!taken.has(headingOf(c).toLowerCase()) && headingOf(c).toLowerCase()); if (x) { taken.add(x); label[c.id] += ' (' + x + ')'; } }); });
+  concepts.forEach(c => { under[c.id] = [...new Set([...reach(c.id)].filter(i => by[i].from !== 'premise').map(i => label[i]))].sort(); });
   return { rests, under, label, order, depth };
 }
 
