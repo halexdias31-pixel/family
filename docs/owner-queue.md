@@ -6,6 +6,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
 2. **OPEN** Drawing pad friction at phone size (line tool, magnifier hit area, snapping): find the real cause in the one pad engine.
 3. **OPEN** One history card on a student's profile: History, Recent activity, stats, Work on next, per-source progress and Grade estimate as one card (progress by source, the day view inside).
+3a. **OPEN** "Lesson" is the one name everywhere (owner, 30 Nov): session/job/booking become lesson in words, code names and kinds; data moves with a backup and a no-op re-run; the four families' live lessons keep working.
 4. **OPEN** One form engine: the profile editor's own boxes join the form maker.
 5. **OPEN** Find and people: the name at the top of Find is the login handle; booking asks no questions ("Who is this for?" is a Find step); Staff (Tutor / Coach / Head of Boxing inside) not Tutor; "Add a person" placed where it belongs.
 6. **OPEN** Marker fixes at the one marker, each a marker case: order-aware named values and ordered phrases; "No, because X" negates only its clause; the 21 Nov traps (up/down words, one word one point, comma lists, typo rule passing different words, [2] mid-point, spaced ~ lists); standard form required.
@@ -27,12 +28,11 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 22. **OPEN** A tutor emails qualifications → Apps Script reads and OCRs them, matches against fixed lists, fills the profile; owner approves.
 23. **OPEN** Racer roads: one map source and one road massager, any location.
 
+Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the Ledger config tab is the one place for the owner's facts; one name is "lesson".
+
 ## OWNER (one question each)
 - Bible plan: by reading time, or chapters as now?
-- One name per idea: session, lesson, job, booking — which one word?
 - Build on deploy: change the GitHub Pages setting to deploy from a workflow (generated files no longer committed)?
-- Form-field labels from field names would add captions where none show today: look and say yes or no?
-- The owner's facts place: is the Ledger config tab the one private place you type facts?
 - Venues: do clients see only an area (not the town)?
 - Lecture transcript summariser: who uses it, where are transcripts kept, and is AI allowed for it?
 - Room layout tool and 3D view (very low priority): still wanted?
