@@ -1,0 +1,17 @@
+{
+ "store": {
+  "in": "person",
+  "whose": "who"
+ },
+ "fields": [
+  {
+   "f": "listed",
+   "from": "on",
+   "type": "flag",
+   "as": [
+    "TRUE",
+    "FALSE"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "family": {
+  "parent_id": "people",
+  "child_id": "people"
+ },
+ "receipts": {
+  "person_id": "people"
+ },
+ "events": {
+  "actor": "people",
+  "target": "people"
+ },
+ "people": {
+  "invited_by": "people",
+  "manager": "people"
+ },
+ "post_reactions": {
+  "person_id": "people"
+ },
+ "post_votes": {
+  "person_id": "people"
+ },
+ "post_comments": {
+  "person_id": "people"
+ },
+ "push_tokens": {
+  "person_id": "people"
+ },
+ "favourites": {
+  "person_id": "people"
+ },
+ "reports": {
+  "person_id": "people"
+ },
+ "applications": {
+  "person_id": "people"
+ },
+ "exams": {
+  "person_id": "people"
+ },
+ "digest_log": {
+  "learner_id": "people",
+  "parent_id": "people"
+ }
+}

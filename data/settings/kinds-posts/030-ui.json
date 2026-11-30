@@ -1,0 +1,12 @@
+{
+ "edit-person": [
+  "admin"
+ ],
+ "add-person": [
+  "admin"
+ ],
+ "upload-photo": [
+  "member",
+  "admin"
+ ]
+}

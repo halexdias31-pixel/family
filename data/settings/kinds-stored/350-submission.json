@@ -1,0 +1,13 @@
+{
+ "sheet": {
+  "tab": "submissions",
+  "to": "events",
+  "at": "submitted_at",
+  "who": "person_id",
+  "what": "verdict",
+  "item": "key"
+ },
+ "see": {
+  "who": "admin"
+ }
+}

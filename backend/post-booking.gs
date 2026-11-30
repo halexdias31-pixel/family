@@ -274,12 +274,12 @@ const LESSON_DAYS_ = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'S
 /* A GOOGLE MEET LINK, or '' (nothing else is shown as a Join button). */
 const lessonMeet_ = v => { const m = /^https:\/\/meet\.google\.com\/[a-z]{3,4}-[a-z]{4}-[a-z]{3,4}$/.exec(S(v).trim()); return m ? m[0] : ''; };
 /* ITS PRICE BY THE RULES (serverPrice_, the site's own priceFrom): pence in all and per lesson, the tutor's pay; null when it cannot be priced. */
-function lessonPrice_(b, tutor, dates, minutes) {
+function lessonPrice_(b, tutor, dates, minutes, n) {
   if (!dates.length) return null;
   const d0 = dates[0], wd = (Math.floor(lsMin_(d0) / 1440) + 3) % 7;
   let P = null;
   try {
-    P = serverPrice_({ requestedTutor: personDisplayName(tutor), subject: S(b.subject), level: S(b.level), n: 1, location: S(b.venue) || (lessonMeet_(b.meet) ? 'Online' : ''),
+    P = serverPrice_({ requestedTutor: personDisplayName(tutor), subject: S(b.subject), level: S(b.level), n: n || 1, location: S(b.venue) || (lessonMeet_(b.meet) ? 'Online' : ''),
       day: LESSON_DAYS_[wd], time: d0.slice(11, 16), hours: minutes / 60, slots: 'x', dates: dates.map(LESSON_DMY_).join(',') });
   } catch (e) { P = null; }
   if (!P || !(N(P.price) > 0)) return null;
@@ -359,15 +359,26 @@ function lessonShape_(me, body, it, opts) {
   const lsVenue = place ? '' : S(body.venue).trim(), lsRoom = S(body.room).trim();
   const lsBad = itemKind_('booking').fields.filter(F => F.f === 'venue' || F.f === 'room').map(F => itemField_(F, F.f === 'venue' ? lsVenue : lsRoom).bad).filter(Boolean);
   if (lsBad.length) return { error: lsBad.join(' '), why: 'fields' };
-  const price = ours ? lessonPrice_(Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), meet }), tutor, dates, minutes) : {};
+  const pb = Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), meet });
+  let price = ours ? lessonPrice_(pb, tutor, dates, minutes) : {};
   if (!price) return { error: 'That lesson could not be priced.' };
+  /* LEARNERS THAT VARY EACH WEEK (owner, 30 Nov): every possible learner held; one lesson priced for 1, 2, … of them by the same rules, each
+     session then priced by who came (lessonSessionPure_); the booking's own figures are for everyone, the default. */
+  const varies = TRUE_(body.varies || it.varies) && group.length > 1;
+  let seat = null;
+  if (varies && ours) {
+    const each = group.map((g, i) => (i ? lessonPrice_(pb, tutor, dates, minutes, i + 1) : price));
+    if (each.some(x => !x)) return { error: 'That lesson could not be priced.' };
+    seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {}, seatPence: each.map(x => x.perLessonPence), seatPayPence: each.map(x => Math.round(x.tutorPayPence / dates.length)) };
+    price = each[each.length - 1];
+  } else if (varies) seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {} };
   const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);
   const ls = Object.assign({}, it, { kind: 'lesson', start: it.start, minutes, rrule: S(it.rrule), rdate: Array.isArray(it.rdate) ? it.rdate : [],
     exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], dates, term: S(plan.term.name), from, end,
     tutorId: S(tutor.person_id), learnerId: S(learner.person_id), learners: group.map(x => S(x.person_id)), payerId: S(payer.person_id), through, placeId: place ? S(place.id) : '',
     subject: S(body.subject || it.subject).slice(0, 60), level: S(body.level || it.level).slice(0, 40),
     venue: lsVenue, room: lsRoom, meet,
-    paid: {}, bookedAt: now }, ours ? { totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence } : {});
+    paid: {}, bookedAt: now }, ours ? { totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence } : {}, seat || {});
   if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, 120);
   return { ls, tutor, learner };
 }
@@ -430,6 +441,7 @@ function postMakeLesson_(body, action, began) {
 /* A PERSON'S DOCKET ITEMS (their todo cell's one list), read; never throws. */
 function docketItemsOf_(p) {
   let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
+  dkCycleSet_(got);
   return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
 }
 /* THE ITEM OFF THE DOCKET (it is now the lesson, kept once): '' or why not. */
@@ -474,6 +486,8 @@ function postLessons_(body, action, began) {
     const tutor = findPerson('', S(x.ls.tutorId)), named = id => { const p = findPerson('', S(id)); return p ? fmtName_(p) : ''; };
     o.learner = (Array.isArray(x.ls.learners) && x.ls.learners.length > 1 ? x.ls.learners.map(named).filter(Boolean).join(', ') : '') || fmtName_(x.row);
     o.tutor = fmtName_(tutor || ''); o.as = as;
+    /* A VARYING LESSON'S LEARNERS BY NAME, for "who came" (owner, 30 Nov). */
+    if (x.ls.varies) o.who = lessonAllWhoPure_(x.ls).map(id => { const p = findPerson('', id); return { id, name: p ? S(p.first_name) || fmtName_(p) : id }; });
     /* WHO EACH LEARNER CAN BE SWAPPED FOR ON ONE DATE (owner, 29 Nov): their siblings from shared parents (siblingsOf), to the payer and the owner only. */
     if (as === 'payer' || as === 'admin') { o.swaps = {};
       lessonWhoPure_(x.ls, '').forEach(id => { o.swaps[id] = siblingsOf(id).filter(c => as === 'admin' || acceptedChildren(S(me.person_id)).some(k => S(k.person_id) === S(c.person_id)))
@@ -571,6 +585,35 @@ function postLessonSwap_(body, action, began) {
   return early || jsonOut({ success: true, lesson: lessonForViewerPure_(res, lessonViewAs_(me, res) || 'payer') });
 }
 
+/* --- WHO CAME TO ONE SESSION, AND FOR HOW LONG (owner, 30 Nov: a varying lesson): `came` 'P1:60,P2:0' (minutes each; blank puts back the
+   default, everyone for the whole lesson), only its possible learners; the payer, the tutor or the owner. Price and pay follow (lessonSessionPure_). */
+function postLessonCame_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
+  const at = S(body.date).slice(0, 16);
+  let res = null;
+  const early = withWriteLock_(() => {
+    clearCache();
+    const t = read(TAB.people), row = t.rows.find(r => lessonsOfRow_(r).some(x => S(x.id) === S(body.lessonId)));
+    if (!row) return refuse_('err-no-lesson', 'not-found');
+    const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId)), as = lessonViewAs_(me, ls);
+    if (['payer', 'admin', 'tutor'].indexOf(as) < 0) return jsonOut({ error: 'Only the family who pays, the tutor or the owner can say who came.', why: 'not-yours' });
+    if (!ls.varies) return jsonOut({ error: 'This lesson has the same learners every week.' });
+    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(lsIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, 16)).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' });
+    const full = Math.round(N(ls.minutes) || 60), may = lessonAllWhoPure_(ls), rec = {};
+    const parts = S(body.came).split(',').map(x => x.trim()).filter(Boolean);
+    for (const p of parts) { const m = /^([^:]+):(\d+)$/.exec(p);
+      if (!m || may.indexOf(m[1]) < 0) return jsonOut({ error: 'Only this lesson\'s learners can be marked.' });
+      if (+m[2] > full) return jsonOut({ error: 'Nobody comes for longer than the lesson.' });
+      rec[m[1]] = +m[2]; }
+    ls.came = Object.assign({}, ls.came && typeof ls.came === 'object' ? ls.came : {});
+    if (parts.length) ls.came[at] = rec; else delete ls.came[at];
+    const why = lessonSave_(t, row, list);
+    if (why) return jsonOut({ error: why });
+    res = ls;
+  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
+  return early || jsonOut({ success: true, lesson: lessonForViewerPure_(res, lessonViewAs_(me, res) || 'payer') });
+}
 /* THE PAYER'S RECEIPT AND THE TUTOR'S NOTE for a new lesson (addLesson): the tutor is told, never asked (owner, 27 Nov). */
 function lessonNotify_(body, me, jobId, named) {
   /* THE CLIENT'S RECEIPT — `booked`, essential: it carries the total they asked to pay. THE ONE CARD MAKER (`renderCard`, copied

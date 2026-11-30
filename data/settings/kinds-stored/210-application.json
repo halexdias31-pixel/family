@@ -1,0 +1,23 @@
+{
+ "sheet": {
+  "tab": "applications",
+  "id": "application_id",
+  "list": {
+   "keep": [],
+   "out": {
+    "id": "application_id",
+    "at": "at ms",
+    "status": "status norm",
+    "statusAt": "status_at ms",
+    "personId": "person_id"
+   },
+   "sort": "-at"
+  },
+  "owner": [
+   "person_id"
+  ]
+ },
+ "see": {
+  "who": "self, admin"
+ }
+}

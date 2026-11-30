@@ -28,7 +28,7 @@ function world(docket, extra) {
 const sorter = src => {
   const c = n => { const m = new RegExp('\\nconst ' + n + ' = (.*);\\n').exec(src); if (!m) throw new Error('docket-onelist: no ' + n + ' in js/map.js'); return 'const ' + n + ' = ' + m[1] + ';\n'; };
   const f = n => { const m = new RegExp('\\nfunction ' + n + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}\\n').exec(src); if (!m) throw new Error('docket-onelist: no ' + n + ' in js/map.js'); return m[0]; };
-  return new Function(c('dkMin_') + c('dkIso_') + c('dkEv_') + c('dkRep_') + c('DK_CYCLE') + c('dkOn_') + c('dkTrackOf_') + c('dkMarks_') + c('dkIsDone_') + f('dkOccur_') + f('dkSlot_') + f('dkTick_') + f('dkOption_') + 'return { dkTick_, dkIsDone_ };')();
+  return new Function(c('dkMin_') + c('dkIso_') + c('dkEv_') + c('dkRep_') + c('DK_CYCLE') + c('dkCycleSet_') + "dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });\n" + c('dkOn_') + c('dkTrackOf_') + c('dkMarks_') + c('dkIsDone_') + f('dkOccur_') + f('dkSlot_') + f('dkTick_') + f('dkOption_') + 'return { dkTick_, dkIsDone_ };')();
 };
 const LIST = () => [{ title: 'Undated A' }, { title: 'Cycle B', repeat: '8h', doneOn: DAY + '/1' }, { title: 'Cycle C', repeat: '8h', doneOn: DAY + '/2' },
   { title: 'Later D', date: '2026-12-01' }, { title: 'Soon E', date: '2026-11-28' }, { title: 'Late F', date: '2026-11-20' }, { title: 'Late G', date: '2026-11-01' },
@@ -44,7 +44,7 @@ const ORDER_RULES = [
   ['a one-off tick sets done and the day', Sx => { const L = LIST(); Sx.dkTick_(L, 0, true, DAY + ' 10:00'); return L[0].done === true && L[0].doneOn === DAY; }],
 ];
 const ORDER_MUTS = [
-  ['the first cycle at 08:00', s => s.replace("const DK_CYCLE = ['06:00', '12:00', '18:00'];", "const DK_CYCLE = ['08:00', '12:00', '18:00'];")],
+  ['the first cycle at 08:00', s => s.replace("DK_CYCLE.length = 0;", "DK_CYCLE.length = 0; DK_CYCLE.push('08:00');")],
   ['a new cycle at midnight', s => s.replace("if (n) return now.slice(0, 10) + '/' + n;", "return now.slice(0, 10) + '/' + n;")],
   ['an 8h item done all day', s => s.replace("const dkIsDone_ = (i, now) => (dkRep_(i) ? i.doneOn === dkOn_(now)", "const dkIsDone_ = (i, now) => (dkRep_(i) ? String(i.doneOn || '').slice(0, 10) === String(now).slice(0, 10)")],
   ['a one-off tick without its day', s => s.replace("it.doneOn = on ? String(now).slice(0, 10) : '';", "it.doneOn = '';")],

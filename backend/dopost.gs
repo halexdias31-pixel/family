@@ -169,6 +169,7 @@ function postActions_() {
     makeLesson: postMakeLesson_,
     lessonPaid: postLessonPaid_,
     lessonSwap: postLessonSwap_,
+    lessonCame: postLessonCame_,
     placeSave: postPlaceSave_,
     lessons: postLessons_,
     joinWaitlist: postJoinWaitlist_,

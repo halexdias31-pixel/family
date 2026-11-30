@@ -1,0 +1,14 @@
+{
+ "store": {
+  "in": "person",
+  "whose": "self"
+ },
+ "fields": [
+  {
+   "f": "timetable",
+   "type": "text",
+   "max": 40000,
+   "need": true
+  }
+ ]
+}

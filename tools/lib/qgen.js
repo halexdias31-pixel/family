@@ -19,11 +19,12 @@ const TABLE = 'data/settings/qgen.json';
 /* THE TEMPLATES SERVED (27 Nov): qgen.json's hand ones, less those data/settings/qgen-derived.json retires (a derived template asks the
    same thing: least dynamic wins), then the derived ones (tools/spec-formulas.js, from the government documents' own equations). */
 const DERIVED = 'data/settings/qgen-derived.json', ENGLISH = 'data/settings/qgen-english.json';
+const FACTS = 'data/settings/qgen-facts.json';   /* the facts tables' forms (tools/spec-facts.js) */
 function table() {
   const T = SD.json(TABLE), D = SD.json(DERIVED) || {}, gone = D.retired || {};
   /* and the English ones (tools/english-words.js, words read from the government's Appendix 1, each template's words in it) */
-  const EN = SD.json(ENGLISH) || {};
-  return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).concat(D.templates || [], EN.templates || []) };
+  const EN = SD.json(ENGLISH) || {}, F = SD.json(FACTS) || {};
+  return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).concat(D.templates || [], EN.templates || [], F.templates || []) };
 }
 const SET_SIZE = 10, COMPANY = '@family';
 
@@ -35,7 +36,8 @@ const HELP = {
   co: n => (n === 1 ? '' : n === -1 ? '-' : String(n)), /* a coefficient: 1x is x */
   fix: n => String(+n.toFixed(10)),
   sqrt: Math.sqrt, abs: Math.abs,
-  pow: (a, b) => Math.pow(a, b),                       /* a power, for an equation rearranged (tools/spec-formulas.js) */
+  pow: (a, b) => Math.pow(a, b),
+  nth: (i, ...xs) => xs[i],                           /* the i-th of its arguments: a facts table's row (tools/spec-facts.js) */                       /* a power, for an equation rearranged (tools/spec-formulas.js) */
   tight: s => String(s).replace(/ /g, ''),
   /* WORDS (English, tools/english-words.js): pick(i, 'a|b|c') is the i-th of a template's own list; gap(w) is w with its vowels after the
      first letter shown as _ (a word with none, its y) */
@@ -71,7 +73,17 @@ function evaluate(src, env) {
   const names = Object.keys(HELP).concat(Object.keys(env).filter(k => !(k in HELP)));
   return Function(...names, '"use strict"; return (' + src + ');')(...names.map(n => (n in HELP ? HELP[n] : env[n])));
 }
-const fill = (pat, env) => String(pat).replace(/\{([^{}]+)\}/g, (m, e) => String(evaluate(e, env)));
+/* THE ONE FORMATTER every generated word goes through (owner, 30 Nov: what the student sees, right at the source): each slot's value as
+   written, a term's coefficient of 1 left unwritten (1x is x, - 1y is - y), and a slot that cannot be filled refuses the template here, never
+   reaching a student as {x}, undefined or NaN. */
+const TERM_ONE = /(^|[\s(=+\-−])1([a-z])(?![a-z\d(])/g;
+const fill = (pat, env) => {
+  const out = String(pat).replace(/\{([^{}]+)\}/g, (m, e) => { const v = evaluate(e, env);
+    if (v === undefined || v === null || (typeof v === 'number' && !isFinite(v))) throw new Error('qgen: the slot {' + e + '} has no value (' + v + ')');
+    return String(v); });
+  if (/\{[^{}]*\}|\bundefined\b|\bNaN\b|\[object /.test(out.replace(/\{x\s*:|= \{/g, ''))) throw new Error('qgen: a slot stayed unfilled in "' + out.slice(0, 80) + '"');
+  return out.replace(TERM_ONE, '$1$2');
+};
 
 /* THE SEEDED DRAW: the same template and seed always give the same numbers. */
 function rng(seed) {

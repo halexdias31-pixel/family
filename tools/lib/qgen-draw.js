@@ -151,12 +151,13 @@ const KINDS = {
       + '" r="2.5" fill="currentColor" stroke="none"/>' + line(A, B) + (l.line ? text((A[0] + B[0]) / 2, O[1] - 11, l.line) : ''),
       say: 'Circle with its ' + (d ? 'diameter' : 'radius') + ' marked' };
   },
+  /* A SECTOR from its own numbers: the angle centred on the upright, the radius label on its radius, inside the sector (towards the arc) */
   sector(s, l) {
     const t = Number(s.angle), O = [W / 2, H / 2 + (t <= 180 ? 40 : 0)], R = t <= 180 ? 110 : 80;
     const a0 = 90 - t / 2, a1 = 90 + t / 2, p = d => [O[0] + R * Math.cos(rad(d)), O[1] - R * Math.sin(rad(d))];
     const A = p(a0), B = p(a1);
     const body = '<path d="M' + r1(O[0]) + ' ' + r1(O[1]) + ' L' + r1(A[0]) + ' ' + r1(A[1]) + ' A' + R + ' ' + R + ' 0 ' + (t > 180 ? 1 : 0) + ' 0 ' + r1(B[0]) + ' '
-      + r1(B[1]) + ' Z" fill="none" stroke="currentColor"/>' + angleMark(O, A, B, l.angle, false, t) + sideLabel(O, A, [O[0], O[1] - R / 2], l.r);
+      + r1(B[1]) + ' Z" fill="none" stroke="currentColor"/>' + angleMark(O, A, B, l.angle, false, t) + sideLabel(O, A, [O[0], O[1] + R], l.r, 10);
     return { body, say: 'Sector of a circle' };
   },
   /* A BEAM ON A PIVOT: the pivot in the middle, a load at the end of each arm that has one (its force label above, its distance under the arm),
