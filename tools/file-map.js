@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const { ROOT, writeIfChanged, main } = require('./lib/gen.js');
 const OUT = 'docs/file-map.md';
-const DIRS = [['js', /\.js$/], ['backend', /\.gs$/], ['tools', /\.js$/], ['tools/lib', /\.js$/], ['data/settings', /\.js$/], ['.', /^(index\.html|style\.css|sw\.js)$/]];
+const DIRS = [['js', /\.js$/], ['backend', /\.gs$/], ['tools', /\.js$/], ['tools/lib', /\.js$/], ['data/settings', /\.js$/], ['css', /\.css$/], ['.', /^(index\.html|sw\.js)$/]];
 /* THE JOB: the first `@family. —` comment's words after the file's name, with the ` §` shortening mark and the comment close dropped. */
 function jobOf(text, name) {
   const m = /@family\.\s*—\s*(.*?)(\*\/|-->|$)/m.exec(text.slice(0, 2000));
@@ -29,4 +29,4 @@ function run() { const w = writeIfChanged(path.join(ROOT, OUT), build()); consol
 module.exports = { run, build };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["js/*.js", "backend/*.gs", "tools/*.js", "tools/lib/*.js", "data/settings/*.js", "index.html#head", "style.css", "sw.js"], "writes": ["docs/file-map.md"]};
+module.exports.io = {"reads": ["js/*.js", "backend/*.gs", "tools/*.js", "tools/lib/*.js", "data/settings/*.js", "index.html#head", "css/**", "sw.js"], "writes": ["docs/file-map.md"]};

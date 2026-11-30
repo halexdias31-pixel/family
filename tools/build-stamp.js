@@ -11,7 +11,7 @@ const SERVED = ['js/', 'bundle/', 'style.css', 'style.min.css', 'fonts/', 'data/
 /* THE CHECKS ARE NEVER SERVED TO A PHONE, so editing one must not make every phone download the app again. */
 const NOT = f => /^js\/check[-.]/.test(f);
 /* BUILT ON DEPLOY, NOT IN GIT (.gitignore): hashed all the same, since they are what is served. */
-const BUILT = ['bundle/', 'style.min.css', 'js/kinds.js', 'data/settings/kinds.schema.json'];
+const BUILT = ['bundle/', 'style.css', 'style.min.css', 'js/kinds.js', 'data/settings/kinds.schema.json'];
 
 function files() {
   let out;
