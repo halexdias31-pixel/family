@@ -558,6 +558,11 @@ const MIGRATIONS = [
     retry: true,
     what: "the people tab's typed availability column removed: free time is the gaps in each Docket (the column kept whole in backup_people_availability_30nov first)",
     run: () => peopleAvail30NovRun_() },
+  /* SONGS (owner, 30 Nov): his first song, the seed he named; added only when the songs tab has no row of that track (a re-run a no-op). */
+  { id: 'songs-seed-30nov',
+    retry: true,
+    what: "the owner's first song: Closer, The Chainsmokers (featuring Halsey is derived from iTunes), on his list white girl party songs",
+    run: () => songsSeed30NovRun_() },
 ];
 
 /* THE PEOPLE TAB'S `availability` COLUMN, BACKED UP WHOLE (person_id and the cell, every row) AND READ BACK, THEN DELETED. Nothing reads it. */
@@ -602,6 +607,15 @@ function peopleAvail30NovRun_() {
   POST_WROTE = true;
   clearCache();
   return rows.filter((r, i) => i && r[2]).length + ' filled cell(s) kept in ' + name + '; the column removed';
+}
+
+function songsSeed30NovRun_() {
+  const t = read('songs');
+  if (t.rows.some(r => S(r.itunes_id) === '1170699703')) return 'nothing to do';
+  addRow(t, listTidy_('song', [{ song_id: 'song-closer', title: 'Closer', artist: 'The Chainsmokers', itunes_id: '1170699703', lists: 'white girl party songs', downloaded: '' }], 'as-is')[0]);
+  clearCache();
+  if (!read('songs').rows.some(r => S(r.itunes_id) === '1170699703')) throw new Error('the song did not read back');
+  return '1 song added';
 }
 
 function storeDropKinds_(kinds, backup) {
