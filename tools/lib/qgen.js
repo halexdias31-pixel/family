@@ -85,7 +85,7 @@ const CU = () => require('./curriculum.js');
 function cfg(e) {
   const g = (e && e.T && e.T.gen) || {}, CC = String(e.country).toUpperCase();
   return { set_prefix: g.set_prefix || SET_PREFIX + CC + '-', row_prefix: g.row_prefix || 'Q-GEN-' + CC + '-', strip: g.strip != null ? g.strip : stem(e.T),
-    key: g.key || 'node', levels: [].concat(g.level || []), tiers: g.tiers || {}, rows: g.rows || {}, subject: g.subject || '',
+    key: g.key || 'node', levels: [].concat(g.level || []), tiers: g.tiers || {}, rows: g.rows || {}, subject: g.subject || '', largest: g.largest || {},
     row: Object.assign({ key_stage: 'KS4', band_type: 'stage', band_value: 'GCSE', level: 'GCSE', tier: 'Foundation' }, g.row || {}) };
 }
 /* THE DOTTED STEM every node id of a tree shares ("xx.ma." for xx.ma, xx.ma.num, ...), cut from its set ids. */
@@ -98,6 +98,10 @@ function stem(T) {
 function bind(t, node, e) {
   const c = cfg(e), b = Object.assign({}, t);
   b[c.key] = node; b._node = node; b._key = c.key; b._cc = e.country; b._sub = e.subject;
+  /* THE LEVEL'S LARGEST NUMBER (owner, 30 Nov: a question's numbers come from its level, one fact a level, `gen.largest`, the national
+     curriculum's own wording): the first level the node is taught at; none (KS3, GCSE) is unbounded. Not part of the version: ids stay. */
+  const n = (e.T.nodes || []).find(x => x.id === node), l = c.levels.find(x => ((n && n.levels) || []).includes(x));
+  Object.defineProperty(b, '_largest', { value: l && c.largest[l] ? +c.largest[l] : Infinity });
   return b;
 }
 const liveTable = t => { const e = CU().entries().find(x => x.country === t._cc && x.subject === (t._sub || 'maths')); return e ? e.T : { nodes: [] }; };
@@ -127,14 +131,22 @@ function make(t, nums, D) {
   return q;
 }
 /* ONE QUESTION FROM A SEED: numbers drawn until the conditions hold (a template that cannot meet them in 5000 draws is broken). */
+const OVER_LEVEL = new Set();
 function generate(t, seed, D) {
   const r = rng(hash(tplId(t, D)) ^ seed);
+  let over = null;
   for (let i = 0; i < 5000; i++) {
     const nums = varNames(t).map(k => { const [lo, hi] = t.vars[k]; return lo + Math.floor(r() * (hi - lo + 1)); });
     if (!nums.every((n, j) => inRange(t, varNames(t)[j], n))) continue;
     const env = {}; varNames(t).forEach((k, j) => { env[k] = nums[j]; });
-    if (meets(t, env)) return make(t, nums, D);
+    if (!meets(t, env)) continue;
+    const q = make(t, nums, D);
+    /* every number the question shows or answers (its words and its key), within its level's largest */
+    if (t._largest !== Infinity && ((String(q.text) + ' ' + String(q.key)).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || []).some(v => +v > t._largest)) { over = over || q; continue; }
+    return q;
   }
+  /* A TEMPLATE THAT CANNOT FIT ITS LEVEL at all is bound to the wrong level: its own numbers, and named (OVER_LEVEL). */
+  if (over) { OVER_LEVEL.add(t.id + ' @ ' + t._node); return over; }
   throw new Error('template ' + tplId(t, D) + ' found no numbers meeting its conditions');
 }
 
@@ -177,19 +189,9 @@ function setNode(pid, E) {
   return null;
 }
 const rowId = (q, e) => cfg(e).row_prefix + q.template.replace('.', '-') + '-' + q.nums.map(n => (n < 0 ? 'm' + -n : String(n))).join('-');
-/* A GENERATED QUESTION'S ID (owner, 30 Nov: immutable facts only): its set, its template's id and its place in that template's fixed set.
-   An id already given to that place (an active row of data/questions.json, its template read back from the id) is kept for ever, so a
-   saved answer never detaches when a template's wording or ranges change; a place never given one is `<prefix><template>-<set>-<n>`. */
-const KEPT_RE = /^(.*)-([0-9a-f]{8})-(m?\d+(?:-m?\d+)*)$/;
-function keptIds(rows) {
-  if (!rows) { try { rows = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'data', 'questions.json'), 'utf8')); } catch (e) { rows = []; } }
-  const out = new Map();
-  rows.filter(r => r.kind === 'question' && String(r.paper_id || '').startsWith(SET_PREFIX) && r.active !== 'False')
-    .sort((a, b) => (+a.question || 0) - (+b.question || 0))
-    .forEach(r => { const m = KEPT_RE.exec(String(r.row_id)); if (!m) return; const k = r.paper_id + '|' + m[1]; out.set(k, (out.get(k) || []).concat(r.row_id)); });
-  return out;
-}
-const idAt = (pid, t, j, c, kept) => ((kept.get(pid + '|' + c.row_prefix + t.id) || [])[j]) || c.row_prefix + t.id + '-' + pid.slice(c.set_prefix.length) + '-' + (j + 1);
+/* A GENERATED QUESTION'S ID IS ITS WORDS' FACTS (coordinator for owner, 30 Nov: a question whose wording changes is a new question): its
+   template's id and version and its numbers, so a child's answer never sits under different words. A question no longer made keeps its id,
+   inactive, its last words kept (tools/gen-questions.js), so a saved answer still shows what the child answered. */
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const html = s => esc(s).replace(/\^(-?\d+)/g, '<sup>$1</sup>');
 
@@ -203,7 +205,6 @@ function fixed(t, D) {
    A set's idea: the one its country file's `ideas` (or `gen_ideas`) gives its node (ideaOfNode), or none. */
 function emit(T, E, rows0) {
   T = T || table(); E = E || CU().entries();
-  const kept = keptIds(rows0);
   const rows = [], words = {}, groups = [], at = new Map();
   bindings(T, E).filter(x => x.b).forEach(x => {
     const k = x.e.file + '|' + x.node;
@@ -223,7 +224,7 @@ function emit(T, E, rows0) {
       trackable: 'True', printable: 'False', active: 'True' });
     let k = 0;
     list.forEach(t => fixed(t, D).forEach((q, j) => {
-      const id = idAt(pid, t, j, c, kept), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
+      const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
         active: 'True', lib_has: q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
       if (q.diagram) r.figure = q.diagram.kind;
       if (idea[node]) r.idea_id = idea[node];
