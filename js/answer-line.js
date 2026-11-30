@@ -10,7 +10,7 @@ const ANS_NOTATION = [
 const ansNotate_ = s => ANS_NOTATION.reduce((v, [re, to]) => v.replace(re, to), String(s == null ? '' : s));
 /* AND THE SAME TEXT DRAWN: a/b stacked, ^n raised, √(...) over its bracket; plain text is left as it is (nothing to draw) */
 const ANS_DRAWS = /[\/^√]/;
-function ansShow_(s) {
+function ansDrawn_(s) {
   const t = String(s == null ? '' : s);
   if (!ANS_DRAWS.test(t)) return '';
   const atom = '(\\([^()]*\\)|[-−]?[0-9.]+[a-zπ]*|[a-zπ]+)';
@@ -28,7 +28,7 @@ function ansLine_(k, val, name, more) {
   const attrs = Object.assign({ class: 'qp-ans-in ans-in', 'data-do': 'qp-ans', 'data-k': k, rows: '1', inputmode: 'text', 'aria-label': name || text_('your-answer'),
     autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'enter' }, more || {});
   return cardBlocks_({ type: 'group', tag: 'span', look: 'ans-line', blocks: [{ type: 'control', tag: 'textarea', attrs, value: v },
-    { type: 'group', tag: 'span', look: 'ans-show', attrs: { 'aria-hidden': 'true' }, inner: ansShow_(v) }] });
+    { type: 'group', tag: 'span', look: 'ans-show', attrs: { 'aria-hidden': 'true' }, inner: ansDrawn_(v) }] });
 }
 /* IT GROWS WITH ITS CONTENT (where the browser cannot size it itself) */
 function ansGrow_(el) { if (!el || !el.style) return; el.style.height = ''; if (el.scrollHeight) el.style.height = el.scrollHeight + 'px'; }
@@ -36,7 +36,7 @@ document.addEventListener('focusin', e => { if (e.target && e.target.classList &
 /* A LINE GIVEN A VALUE FROM ELSEWHERE (an answer synced in) draws it again */
 function ansLineShow_(el) {
   const show = el && el.parentNode && el.parentNode.querySelector && el.parentNode.querySelector('.ans-show');
-  if (show) show.innerHTML = ansShow_(el.value);
+  if (show) show.innerHTML = ansDrawn_(el.value);
   ansGrow_(el);
 }
 /* AS IT IS TYPED: the notation's characters put in place (the caret kept where it was), then drawn; the answer's own `input` listener
