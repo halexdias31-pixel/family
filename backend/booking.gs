@@ -96,8 +96,8 @@ function logEvent(ev) {
     if (read(TAB.events).headers.indexOf('target') < 0) { ensureSchema_(); clearCache(); }
     addRow(read(TAB.events), {
       event_id: 'e-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-      at: new Date(), job_id: S(ev.jobId), actor: personIdOf_(ev.actor) || S(ev.actor), role: S(ev.role),
-      action: S(ev.action), target: personIdOf_(ev.target) || S(ev.target), message: S(ev.message),
+      at: new Date(), job_id: S(ev.jobId), actor: personIdOf_(ev.actor), role: S(ev.role),
+      action: S(ev.action), target: personIdOf_(ev.target), message: S(ev.message),
       request_id: S(ev.requestId)
     });
     return true;

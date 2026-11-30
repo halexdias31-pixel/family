@@ -87,7 +87,7 @@ function registerInviter_(t, body) {
   let inviter = '';
   if (arrivedWith) {
     const owner = t.rows.find(x => S(x.referral_code).toUpperCase() === arrivedWith);
-    if (owner) inviter = S(owner.person_id) || personDisplayName(owner);
+    if (owner) inviter = S(owner.person_id);
   }
   return { arrivedWith, inviter };
 }

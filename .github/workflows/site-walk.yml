@@ -26,6 +26,11 @@ jobs:
         run: |
           set -o pipefail
           node tools/site-walk.js --fail | tee walk.txt
+      - name: One fact, one cell (the backend's last backstop scan; counts only)
+        if: always()
+        run: |
+          url=$(grep -o "https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec" js/data.js | head -1)
+          curl -sL --max-time 120 "$url?ping=facts" | tee -a walk.txt | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const o=JSON.parse(s);const n=Object.keys(o.copies||{}).length+Object.keys(o.badRefs||{}).length;console.log("\nfacts scan at "+o.at+": "+JSON.stringify(o));process.exit(n?1:0)})'
       - name: File an issue on failure
         if: failure()
         env:
