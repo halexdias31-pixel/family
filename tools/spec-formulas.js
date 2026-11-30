@@ -363,12 +363,12 @@ function build(opt) {
   opt = opt || {};
   const country = 'uk', S = readSources(country, opt), U = solveUnits(S), V = unitsShown(S, U), T = templatesOf(S, U, V);
   const hand = (opt.qgen || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/qgen.json'), 'utf8'))).templates;
-  /* TAUGHT: an equation's templates are kept only when a statement at a generated level (hand-science.json `gen.level`) asks for it —
+  /* TAUGHT: an equation's templates are kept only when a statement at a generated level (the live science.json `gen.level`) asks for it —
      by the derived rule, or by a rules.json rule whose hand template it retires. The rest are listed, not served. */
   const retired = retiredOf(hand, T.made, S.eqs.map(e => (e.skip ? null : termsOf(e))), V, U, S.units.named);
   const rules = rulesOf(S, T.made), eqOf = {}; T.made.forEach(m => { eqOf[m.id] = m.equation; });
   const fam = ei => T.made.filter(m => m.equation === ei).map(m => m.id);
-  const lv = [].concat(((opt.handScience || JSON.parse(fs.readFileSync(path.join(ROOT, SR.DIR, country, SR.SRC, 'hand-science.json'), 'utf8'))).gen || {}).level || []);
+  const lv = [].concat(((opt.handScience || JSON.parse(fs.readFileSync(path.join(ROOT, SR.DIR, country, 'science.json'), 'utf8'))).gen || {}).level || []);
   const RU = opt.rules || JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/rules.json'), 'utf8'));
   const R = SR.readAll(country, opt), taught = new Set();
   const hits = (r, t) => r.any.some(p => new RegExp(p, 'i').test(t)) && !(r.none || []).some(p => new RegExp(p, 'i').test(t));
