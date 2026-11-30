@@ -231,17 +231,6 @@ function facetOwn_(facet, x) {
   return asList_(facet.of(x));
 }
 
-/* ---------- THE SAME FIFTY WORDS, FIVE THOUSAND TIMES EACH § */
-const SPELL_KEYS = new Map();
-const spellKey_ = v => {
-  const raw = String(v == null ? '' : v);
-  let k = SPELL_KEYS.get(raw);
-  if (k === undefined) {
-    k = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
-    SPELL_KEYS.set(raw, k);
-  }
-  return k;
-};
 
 /* THE FUNNEL'S QUESTIONS (396): a field, a label and a reader (`of`) each, asked by `facetWhy_`, sorted by `answerCmp_`,
    said by `facetSay_`, coloured by `tagOf_`. */

@@ -107,7 +107,7 @@ function proveJob(m) {
 }
 
 function run() {
-  const bad = [], checks = [], src = text('js/map.js');
+  const bad = [], checks = [], src = text('js/map.js') + text('js/shared.js');
   let Sx = null; try { Sx = sorter(src); } catch (e) { bad.push(String(e.message)); }
   if (Sx) ORDER_RULES.forEach(([n, f]) => checks.push([n, () => f(Sx)]));
   checks.push(['the order: every mutation of dkSort_ caught', () => { const missed = ORDER_MUTS.filter(([, mut]) => { const s2 = mut(src);

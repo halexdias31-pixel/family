@@ -660,7 +660,7 @@ function postDocketImport_(body, action, began) {
 
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
    Siri Shortcuts, ChatGPT or Gemini; `&do=done&what=<words>` ticks the best match, `&do=add&what=<words>` adds an undated one-off. The order is the
-   site's (dkSort_, dkNowNextOf_, dkSay_, dkMatch_, dkTick_: js/map.js, copied into cards-gen.gs). The token lives in Script Properties only, never in the
+   site's (dkSort_, dkNowNextOf_, dkSay_, dkMatch_, dkTick_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
    repo or a log; the owner sees it, or makes a new one, on the Docket (action docketAddress). tools/docket-address.js checks it. */
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
 /* THE ROTATING LINES' ROWS (owner, 28 Nov; kinds.json docket.list.rotate): each key's spec and its list's rows ({ name, group, styles, place }), read from

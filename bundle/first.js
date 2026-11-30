@@ -19,14 +19,8 @@ if (m.owner) ok = ok && !!isOwner;
 return ok;
 }
 const WORDS_FILE = {"undo":"Undo","close":"Close","sessions":"Sessions","share":"Share","save-the-room":"Save the room","new-pin":"New PIN","remove-this-digit":"Remove this digit","hear-it":"Hear it","tile-bible-go":"Open","tile-find-open":"Open","back-to-top":"Back to top","clear":"Clear","hide-the-answer":"Hide the answer","show-the-answer":"Show the answer","print":"Print","official":"Official","practise-this":"Practise this","tile-file-view-close":"Close","float-close":"✕","leave-this-empty-for-now":"Leave this empty for now","i-m-ok-now":"I’m OK now","make-it-a-lesson":"Make it a lesson","email-me-the-link":"Email me the link","edit":"Edit","cancel":"Cancel","choose-photo":"Choose photo","remove":"Remove","yes":"Yes","no":"No","add-as-my-child":"Add as my child","tile-pa-unpick":"Remove","add-another":"Add another","add-them":"Add them","tile-pe-unlink":"Remove","send-the-link-again":"Send the link again","make-a-new-pin":"Make a new PIN","hear-a-sample":"Hear a sample","preview-list":"Preview list","apply":"Apply","sign-out":"Sign out","tile-vid-remove":"Remove","tile-qual-drop":"Remove","parts":"Parts","speed-read":"Speed read","back":"Back","play":"Play","tile-rc-shot-share":"Share","send":"Send","delete":"Delete","share-my-profile":"Share my profile","edit-words":"Edit words","reset-this-text":"Reset this text","save-words":"Save words","save-to-file":"Save to file","scan-a-page":"Scan a page","wf-x":"×","tile-wf-open":"Open","tile-wf-del":"Delete","working-photos":"Working photos","accept-request":"Accept request","accepted-by":"Accepted by ","accepted-the-family-can-pay-and":"Accepted — the family can pay and confirm","account-made-sign-in-now-as":"Account made — sign in now as ","account-made-sign-in-now-with":"Account made — sign in now with your PIN. We have also emailed you a link to confirm your address.","account-made-sign-in-now-with-2":"Account made — sign in now with your PIN. Open the link we have emailed you before making ","add-them-to-that-account-and":"Add them to that account and the next booking will name them.","admin-earns":"Admin earns","ages-up-to":"Ages up to ","all-ages":"All ages","already-teaching":"Already teaching","email-does-not-look-right":"That email address does not look right.","handle-shape":"A handle is 3 to 30 characters, starts with a letter, and holds only letters, numbers, underscores and hyphens.","an-email-address-please-the-link":"An email address, please — the link goes to it.","anyone-in-particular":"Anyone in particular?","anything-else-we-should-know":"Anything else we should know","application-sent":"Application sent","applied-for":"Applied for","applied-the-family-picks":"Applied — the family picks","apply-again":"Apply again","apply-to-teach":"Apply to teach","are-you-providing-the-space":"Are you providing the space?","ask-to-join":"Ask to join","ask-us-to-add-them-and":"Ask us to add them and the next booking will name them.","asked-they-will-be-in-touch":"Asked — they will be in touch","asked-we-will-come-back-to":"Asked — we will come back to you","book-this":"Book this","booking-form":"Booking form","can-come":"Can come","cancellation-and-refunds":"Cancellation and refunds","card-dates":"Dates: {dates}","card-day-at-time":"{day} at {time}","card-subject-level":"{subject} ({level})","card-total":"Total: {total}","change-photo":"Change photo","client-i-book-and-pay":"Client — I book and pay","client-pays":"Client pays","clients-cannot-see-them-the-crossed":"Clients cannot see them. The crossed-out eye below puts them back on the site.","correct-check-the-spelling":"Correct (check the spelling: ","correct-every":"Correct — every ","could-not-make-the-picture":"Could not make the picture: ","could-not-reach-the-server":"Could not reach the server","could-not-share-it-press-and":"Could not share it — press and hold the picture to save it","decline-request":"Decline request","declined-by":"Declined by ","declined-the-family-has-been-told":"Declined — the family has been told","dictation-is-not-available-in-this":"Dictation is not available in this browser.","digest_footer":"Don’t want these any more? Just reply and say so.","digest_greeting":"Hi {parent},","digest_intro":"Here’s what {child} worked on this week: {count} ({span}).","digest_subject":"{child}’s week: {count}","draw-your-answer-first":"Draw your answer first","each-seat-pays":"Each seat pays","end-it":"End it?","every-hour-they-have-ticked-is":" Every hour they have ticked is outside ","extra-seats":"Extra seats","extra-subj":"Extra subj.","fill-a-cell-first":"Fill a cell first","getting-the-photo-ready":"Getting the photo ready…","hidden-from-clients":"Hidden from clients","home-visits":"Home visits","how-many-extra-seats":"How many extra seats?","how-would-you-like-to-book":"How would you like to book?","if-there-is-an-account-with":"If there is an account with that email, a new PIN is on its way.","image-saved-link-copied":"Image saved · link copied","instant-class":"Instant class","its-a-grown-ups-email":"It's a grown-up's email","just-you":"Just you","link-copied":"Link copied","mail-apply-approved":"Good news — your application to teach with {brand} has been approved. You are listed as a tutor now: sign in to fill in your card.","mail-apply-body":"Hello {first},\n\n{said}\n\n{site}\n","mail-apply-declined":"Thank you for applying to teach with {brand}. We are not able to take your application further this time.","mail-apply-interview":"Thank you for applying to teach with {brand}. We would like to talk to you — we will be in touch to arrange a time.","mail-apply-owner-body":"{who} has applied to teach: {subjects}.\n\nRead it and say yes, interview or no in the Business column:\n\n{site}\n","mail-apply-owner-subject":"A new application to teach","mail-apply-subject":"Your application to teach","mail-attempts-kid-body":"{said}If that was {first}, \"New PIN\" on their card on your account gives them a new one at once. If it was not, tell us.","mail-attempts-own-tail":"If that was not you, reply here.","mail-attempts-said":"Somebody has tried the {brand} PIN for {who} {n} times and got it wrong.\n\nSigning in is held up for a minute, and for longer on each wrong answer after that.\n","mail-attempts-subject":"Too many sign-in attempts","mail-child-made-body":"Hello,\n\n{first} has made an account on {brand} and gave this address as their grown-up's, because they have no email of their own.\n\nTheir account works already. If that is right, open this link to confirm your address (it also puts them on your {brand} parent account if you have one and have confirmed it):\n\n{link}\n\nThey sign in with their handle, {handle}, and the PIN they chose. Once you have opened the link, \"Forgotten your PIN?\" sends a new one to this address if they forget it.\n\nIf you have an {brand} parent account on this address and have confirmed it, opening the link also puts {first} on it. If you do not know who this is, ignore this email and nothing happens.","mail-child-made-subject":"{first} has made an {brand} account","mail-confirm-body":"Hello {first},\n\nConfirm your email address by opening this link:\n\n{link}\n\nYou can already sign in with this email address{handleSaid} and the PIN you chose — the link only confirms the address is yours. Until it is opened we send nothing else to this address.\n\nIf you did not make this account, do not open the link: use \"Forgotten your PIN?\" with this address instead — it takes the account over and signs everyone else out.","mail-confirm-or-handle":" (or your handle, {handle})","mail-confirm-parent-next":"\n\nOnce you have opened the link, your child makes their own account; find their handle on Student profiles and tap Add as my child, and they say yes.","mail-confirm-subject":"Confirm your {brand} account","mail-invite-body":"Hello {first},\n\nAn account has been made for you on {brand}.\n\nSign in at {site} with your email (or your handle, @{handle}) and the PIN {pin}\n\nChange the PIN under Settings → Signing in.","mail-invite-subject":"Your {brand} account","mail-move-body":"Hello,\n\nSomebody signed in to an {brand} account has asked to use this email address for it.\n\nIf that was you, open this link on a phone or computer where you are signed in to that account:\n\n{link}\n\nUntil it is opened, the account keeps its old address — sign in with that, or with your handle. The link works for {days} days.\n\nIf it was not you, ignore this email. Nothing changes, and the link does nothing for anybody who is not signed in to that account.","mail-move-subject":"Confirm your new {brand} email address","mail-pin-body":"Somebody asked for a new PIN on your {brand} account{byHandle}.\n\nYour new PIN is {pin}\n\nSign in with {signInWith} and this PIN. It works for a day; your old PIN keeps working too until you use this one. Change it under Settings → Signing in.\n\nOr open this link to sign in with it straight away — it works even if wrong PINs have locked the account:\n\n{link}\n\nIf this was not you, do nothing — your PIN has not changed, and whoever asked cannot read this email.","mail-pin-by-handle":", by your handle ({handle})","mail-pin-kid-body":"{first}{handleSaid} has no email of their own and asked for a new PIN.\n\nThe new PIN is {pin}\n\nPass it on to them. They sign in with their handle and this PIN; it works for a day, and their old PIN keeps working until they use this one. \"New PIN\" on their card in the people column gives a fresh one at once.\n\nOr open this link on their device to sign them in as {who} straight away:\n\n{link}\n\nIf they did not ask, do nothing — nothing has changed.","mail-pin-kid-subject":"A forgotten PIN: {who}","mail-pin-subject":"Your new {brand} PIN","mail-pin-with-email":"your email","mail-pin-with-handle":"your handle, {handle}, or your email","mail-sign-off":"— {brand}","make-an-account":"Make an account","make-my-account":"Make my account","making-a-picture-of-this-booking":"Making a picture of this booking…","making-a-picture-of-this-profile":"Making a picture of this profile…","making-it":"Making it…","no-children-are-on":"No children are on ","no-connection-that-hand-is-still":"No connection — that hand is still up.","no-free-hours-this-week":"No free hours this week","no-free-hours-this-week-2":"No free hours this week.","no-preference":"No preference","no-surcharge":"No surcharge","no-tutor-yet":"No tutor yet","no-we-book-the-room":"No — we book the room","nobody-yet":"Nobody yet","nobody-yet-just-open-it":"Nobody yet — just open it","none-yet":"None yet","not-deployed":"Not deployed: ","not-enough-answered-to-price-it":"Not enough answered to price it yet.","not-listed":"Not listed","not-offered":"Not offered","not-on-the-booking-form":"Not on the booking form","not-priced-yet":"Not priced yet","not-yet-have-another-go":"Not yet — have another go","nothing-changed":"Nothing changed","nothing-here-yet":"Nothing here yet.","nothing-was-added-a-qualification-needs":"Nothing was added — a qualification needs a subject and a level.","nothing-yet":"Nothing yet","on-the-list":"On the list","on-the-list-2":"On the list — ","online-safety":"Online safety","open":"Open — ","over-what-period":"Over what period?","paste-some-text-first":"Paste some text first","pay-and-confirm":"Pay and confirm","payment-cancelled-nothing-was-charged-your":"Payment cancelled — nothing was charged. Your booking is still waiting.","per-session":"Per session","photo-ready":"Photo ready.","pick-at-least-one-first":"Pick at least one first.","picture-removed":"Picture removed","picture-saved":"Picture saved","picture-saved-link-copied":"Picture saved · link copied","pin-or-date":"Pin or date","please-add":"Please add ","press-and-hold-the-picture-to":"Press and hold the picture to save it.","press-share-to-send-it":"Press Share to send it.","put-back":"Put back","put-back-as-it-was-your":"Put back as it was — your picture too","rest-of":"Rest of ","rest-of-this":"Rest of this ","room-and-fees":"Room and fees","room-saved":"Room saved","safer-recruitment":"Safer recruitment","save-or-cancel-the-card-you":"Save or cancel the card you are editing first.","saved-a-picture-of-this-booking":"Saved a picture of this booking","saved-for-everyone":"Saved for everyone","say-who-the-account-is-for":"Say who the account is for first — a parent or a student.","send-my-application":"Send my application","session-ended":"Session ended","share-this-booking":"Share this booking","shared-by":"Shared by","shared-with-tutor":"Shared with tutor","sign-in-to-book-your-account":"Sign in to book — your account is a few screens to the right.","sign-in-to-finish-your-booking":"Sign in to finish your booking — your payment is safe.","sign-in-to-open-a-session":"Sign in to open a session","sign-in-to-send-it":"Sign in to send it","sign-in-to-send-this-booking":"Sign in to send this booking — your answers are kept.","sign-in-to-send-your-working":"Sign in to send your working","sign-in-to-suggest-a-change":"Sign in to suggest a change.","signed-out":"Signed out","signed-out-please-sign-in-again":"Signed out — please sign in again","someone-else":"Someone else","something-already-going-or-a-new":"Something already going, or a new one?","something-went-wrong":"Something went wrong: ","something-went-wrong-there":"Something went wrong there.","start-a-new-one":"Start a new one","stripe-did-not-give-us-a":"Stripe did not give us a payment page.","student-im-learning":"Student — I'm learning","take-a-photo-of-your-working":"Take a photo of your working first","take-a-seat":"Take a seat","tap-to-choose":"Tap to choose","that-account-has-no-id-yet":"That account has no id yet — ask us.","that-class-has-gone":"That class has gone.","that-did-not-work":"That did not work.","that-did-not-work-everything-else":"That did not work. Everything else still works.","that-is-not-a-picture-take":"That is not a picture. Take a photo of the document.","that-is-the-most-this-card":"That is the most this card holds — 10 qualifications in all.","that-room-is-booked-every-hour":"That room is booked every hour.","that-session-is-not-in-this":"That session is not in this list any more","the-answers-are-still-on-their":"The answers are still on their way — a moment.","the-board-is-full-clear-it":"The board is full. Clear it to carry on.","the-phone-could-not-read-that":"The phone could not read that photo. Try another.","the-reply-was-not-valid-json":"The reply was not valid JSON (HTTP ","the-room":"The room","the-tutor-was-not-told-no":"The tutor was not told — no connection. Your card is still red.","there-is-no-booking-on-screen":"There is no booking on screen to share","there-is-nothing-to-share-on":"There is nothing to share on this card yet","they-tick-them-in-settings-under":" They tick them in Settings, under their week.","they-ticked-tutor-in-their-settings":"They ticked Tutor in their settings. Until you list them they are not on the site, cannot be booked and cannot take a session — the crossed-out eye below approves them.","this-booking-as-a-picture":"This booking, as a picture","this-browser-is-not-saving-what":"This browser is not saving what you type — leaving the page would lose it.","this-session-is-no-longer-yours":"This session is no longer yours.","turn-it-down":"Turn it down?","tutor-earns":"Tutor earns","type-answer":"Type","type-the-letter":"Type the letter","type-the-letters-in-order-e":"Type the letters in order, e.g. B, A, C","type-your-email-address-or-your":"Type your email address or your handle first.","type-your-name-username-or-email":"Type your name, @username or email first.","video-removed":"Video removed","video-saved":"Video saved","waiting-for":"Waiting for ","waiting-list-class":"Waiting list class","watch-intro":"Watch intro","we-email-a-link-to-open":"We email a link to open. Then sign in with your handle or email and the PIN. A parent ","we-email-you-a-link-to":"We email you a link to open. Once you have opened it, find your child's handle on Student profiles ","we-would-like-to-talk-to":"We would like to talk to you about teaching — we will be in touch to arrange it.","what-are-we-working-on":"What are we working on?","what-level-the-highest-among-the":"What level? (the highest among the children)","when-could-you-come":"When could you come?","when-free":"When free","which-of-your-children-is-this":"Which of your children is this for?","who-is-in-it":"Who is in it","who-is-this-for":"Who is this for?","withdraw-from-this":"Withdraw from this","write-something-first":"Write something first","write-the":"Write the ","write-the-note-first":"Write the note first.","yes-no-room-hire":"Yes — no room hire","you-earn":"You earn","your-answer":"Your answer","your-answers-in-order":"Your answers, in order","your-application-to-teach-is-with":"Your application to teach is with us. We will be in touch.","your-application-to-teach-was-approved":"Your application to teach was approved.","your-application-to-teach-was-not":"Your application to teach was not taken further this time. You can apply again.","your-booking":"Your booking","your-first-and-last-name-please":"Your first and last name, please.","your-picture-is-still-saving-cancel":"Your picture is still saving — Cancel once it has.","your-seat":"Your seat","your-sessions":"Your sessions","err-not-signed-in":"Not signed in.","err-sign-in-first":"Sign in first.","err-busy":"Busy — try again in a moment.","err-no-lesson":"No such lesson.","err-no-stripe-key":"Stripe key not set. Add STRIPE_TEST_KEY in Project Settings → Script Properties.","err-person-not-found":"Person not found.","err-not-authorised":"Not authorised.","err-sign-in-again":"Please sign in again.","err-no-account":"We could not find your account.","err-job-not-found":"Job not found.","err-not-found":"Not found.","doesnt-matter":"Doesn't matter","err-no-column-admin":"The sheet has no column for: {cols}. Open the site once as an admin to add it — nothing was saved.","err-no-column-setup":"The sheet has no column for: {cols}. Run ?setup=1 — nothing was saved.","err-which-venue":"Which venue?","err-venue-no-price":"That venue has no price set for a shared session yet.","err-not-a-picture":"That is not a picture. Choose a photo from your phone.","err-picture-too-big":"That picture is too big. Try a smaller one.","err-no-such-person":"No such person.","err-no-session":"No session with that id.","err-no-free-handle":"No free handle could be made just now. Nothing was saved — try again.","err-email-on-many":"That email address is on more than one account — ask us to sort it out.","err-no-such-email":"No account has that email address.","err-no-that-person":"We could not find that person.","err-no-that-account":"We could not find that account.","err-needs-title":"It needs a title. Nothing was saved.","err-busy-press":"Busy — press it again in a moment.","err-busy-resend":"Busy — it will be sent again.","err-no-people-tab":"no people tab","err-not-in-session":"You're not part of this session.","dk-say-now":"{name}: {first} next, {left} left.","dk-say-over":"{name}: all done.","dk-say-ticked":"Ticked {title}.","dk-say-added":"Added {title} to {name}.","dk-say-no-match":"Didn't find '{what}'.","dk-say-already":"{title} already done.","dk-say-and":"and","dk-overdue":"Overdue","dk-all-done":"All done.","dk-from":"from {at}","dk-not-week":"not this week","dk-before":"Goes before (names, commas; meal = every meal)","dk-missed":"Missed — new date?","dk-say-what":"Say what, after what=.","dk-addr-head":"Your private address","dk-addr-say":"Siri Shortcuts, ChatGPT or Gemini can read this address for what is next on your Docket. Add &do=done&what=shower to tick, &do=add&what=milk to add. Keep it secret; a new one stops the old one working.","dk-addr-new":"Make a new address","dk-addr-show":"Private address","err-docket-token":"That is not your docket address.","err-docket-owner":"Docket is the owner's alone.","err-docket-saved":"That was not saved — try again.","save":"Save","saved":"Saved","not-saved":"Not saved","try-again":"Try again","not-saved-try-again":"Not saved — try again.","too-many-wrong-pins-try-again-in":"Too many wrong PINs. Try again in ","could-not-save-the-picture":"Could not save the picture. ","bundle":"Bundle","game":"Game","kit":"Kit","equipment":"Equipment","stationery":"Stationery","consumable":"Consumable","made-to-order":"Made to order","thing":"Thing","trip":"Trip","buy":"Buy","earn-with-ticks":"Earn with ticks","unlock-by-level":"Unlock by level","borrow":"Borrow","given-out":"Given out","front-recto":"Front (recto)","back-verso":"Back (verso)","manuscript":"Manuscript","author":"Author","figure":"Figure","writing":"Writing","event":"Event","manuscripts":"Manuscripts","events":"Events","writings":"Writings","people":"People","deuterocanon":"Deuterocanon","battle-of-the-little-giants":"Battle of the Little Giants","st-valentine-s-day-massacre":"St Valentine's Day Massacre","wbss-final":"WBSS Final","c-1147-bc-ramesses-v":"c. 1147 BC, Ramesses V","number-plate-interior-bulbs":"Number plate & interior bulbs","national-archives":"National Archives","years-teaching":"years teaching","video-link":"video link","will-travel-km":"will travel (km)","travel-mode":"how you travel (driving, walking, bicycling, transit)","favourite-colour":"favourite colour","venues-you-teach-at":"venues you teach at","your-manager":"your manager","where-you-teach":"Where you teach","about-you-as-a-tutor":"About you as a tutor","name":"name","openclass":"openClass","title":"title","label":"label","staff":"Staff","areas-you-teach-in":"Areas you teach in","one-line-about-you-30":"one line about you (30 characters)","your-subject-multipliers":"your subject multipliers, e.g. Maths=1.1, Physics=1.2 (blank = 1)","your-level-multipliers":"your level multipliers, e.g. GCSE=1.1, A-Level=1.3 (blank = 1)","extra-seat-share-of-your":"extra seat: share of your rate, 0–1 (0.5 = half)","venues":"Venues","subjects":"Subjects","levels":"Levels","receipts":"Receipts","booking":"Booking","questions":"Questions","answers":"Answers","margin-gap-px-0-4px":"margin:{gap}px 0 4px;font-size:{small}px;color:{faint}","practicals":"Practicals","projects":"Projects","library":"Library","inserts":"Inserts","specification":"Specification","timeline":"Timeline","symbol":"Symbol","atomic-number":"Atomic number","relative-atomic-mass":"Relative atomic mass","block":"Block","electron-configuration":"Electron configuration","discovered":"Discovered","also-called":"Also called","formula":"Formula","use":"Use","hazard":"Hazard","pattern":"Pattern","conditions":"Conditions","observations":"Observations","tools":"Tools","docket":"Docket","term-dates":"Term dates","title-2":"Title","place":"Place","date":"Date","time":"Time","the-time-is":"The time is","repeats":"Repeats","note":"Note","coming-soon":"Coming soon","profiles":"Profiles","role":"Role","date-of-birth-optional":"Date of birth (optional)","parents":"Parents","their-parent-optional":"Their parent (optional)","handle-theirs-to-change":"handle (theirs to change)","date-of-birth":"date of birth","pin":"PIN","you":"You","full-name":"full name","phone":"phone","email":"email","home-address":"home address","address-private":"address (private: only the town and area are shown)","ico-number":"ICO registration number","insurer":"insurer","safeguarding-lead":"safeguarding lead","deputy-safeguarding-lead":"deputy safeguarding lead","postcode":"postcode","documents":"Documents","photo-id-passport-or-driving":"photo ID — passport or driving licence","right-to-work-in-the":"right to work in the UK","right-to-work-document-passport":"right-to-work document — passport, share code or visa","what-you-teach":"What you teach","qualifications-degrees-teaching-qualifications-anything":"qualifications — degrees, teaching qualifications, anything relevant","a-qualification-certificate":"a qualification certificate","another-qualification-certificate-optional":"another qualification certificate (optional)","hourly-rate":"hourly rate (£)","checks":"Checks","enhanced-dbs-certificate-number":"enhanced DBS certificate number","issued-on":"issued on","i-consent-to-you-checking":"I consent to you checking it on the DBS Update Service","i-need-a-dbs-check":"I need a DBS check","when-and-where":"When and where","when-you-can-teach":"when you can teach","area-and-venues-you-can":"area and venues you can reach","experience":"experience","2-references":"2 references","relationship-to-you":"relationship to you","a-short-statement-why-you":"a short statement — why you want to teach","cv-link-optional":"CV link (optional)","i-agree-to-family-keeping":"I agree to @family. keeping these details and documents privately to consider my application, contacting my referees and checking my DBS.","who-is-the-account-for":"Who is the account for?","whose-email-will-you-give":"Whose email will you give?","pin-4-digits":"PIN — 4 digits","your-username-or-email":"Your username or email","current-pin":"current PIN","new-pin-4-numbers-not":"new PIN, 4 numbers, not 1234","new-pin-again":"new PIN again","settings":"Settings","kids-settings":"Kids settings","parent-settings":"Parent settings","tutor-settings":"Tutor settings","apprentice-settings":"Apprentice settings","biz-settings":"Biz settings","web-settings":"Web settings","signed-in":"Signed in","signing-in":"Signing in","your-role":"Your role","notifications":"Notifications","reading-aloud":"Reading aloud","work-on-file":"Work on file","progress":"Progress","brownie-points":"Brownie points","roadmap":"Roadmap","code-of-conduct":"Code of conduct","progress-sessions":"Progress: sessions","lego-piece-check":"LEGO piece check","staff-hub":"Staff hub","card-template":"Card template","needs-help":"Needs help","add-a-student":"Add a student","find-by-handle":"Find by handle","you-and-your-family-students":"You and your family (students)","manage-your-child":"Manage your child","every-student":"Every student","add-a-parent":"Add a parent","your-card-parent-profiles":"Your card (Parent profiles)","you-and-your-family-parents":"You and your family (parents)","parent-claims":"Parent claims","every-parent":"Every parent","stability":"Stability","rename-every-username":"Rename every username","build":"Build","things":"Things","shop":"Shop","partners":"Partners","who-their-person-id":"Who (their person id)","business":"Business","what-we-could-do-together":"What we could do together","terms":"Terms / %","status":"Status","food":"Food","name-2":"Name","price":"Price (£)","minutes-to-make":"Minutes to make","meal":"Meal","how":"How","tasks":"Tasks","done":"Done","notes":"Notes","archive":"Archive","exercise":"Exercise","archive-fields":"Fields, one a line (Card number: …)","archive-text":"Text","due":"Due","repeat":"Repeat","list":"List","person-id":"Person (id)","booking-id":"Booking (id)","item-id":"Item (id)","drive":"Drive","folder-id":"Folder id","what-goes-there":"What goes there","week":"Week","timetable":"Timetable","who":"Who","person-id-if-they-have":"Person id (if they have a file)","where":"Where","address":"Address","days-e-g-mon-fri":"Days (e.g. Mon-Fri, Mon)","start-hh-mm":"Start (HH:MM)","end-hh-mm":"End (HH:MM)","term":"Term","foods":"Foods","subject-or-module":"Subject or module","what-it-is":"What it is","how-much-a-number":"How much (a number)","of-what":"Of what","due-time":"Due time","of-the-grade":"% of the grade","mark":"Mark","link":"Link","car-or-car-part":"Car or car part?","brand":"Brand","model":"Model","generation":"Generation","phase":"Phase","market":"Market","years-made":"Years made","engine-size":"Engine size","valves":"Valves","version":"Version","fuel":"Fuel","part":"Part","price-band":"Price band","part-type":"Part type","socket-or-form-factor":"Socket or form factor","interface":"Interface","connects-to":"Connects to","what-sort":"What sort","system":"System","engine":"Engine","chemical-type":"Chemical type","group":"Group","period":"Period","state":"State","what-for":"What for","what-kind":"What kind","which":"Which","which-tool":"Which tool","religion":"Religion","work":"Work","source-text":"Source text","language":"Language","translation-or-edition":"Translation or edition","collection":"Collection","section":"Section","book":"Book","chapter":"Chapter","unit":"Unit","primary-or-secondary-source":"Primary or secondary source","kind-of-writing":"Kind of writing","shelf":"Shelf","subject":"Subject","fighter":"Fighter","decade":"Decade","division":"Division","round":"Round","result":"Result","winner":"Winner","required":"Required","level":"Level","key-stage":"Key stage","school-year":"School year","grade":"Grade","topic":"Topic","sub-topic":"Sub-topic","topic-part":"Topic part","topic-detail":"Topic detail","topic-point":"Topic point","exam-board":"Exam board","exam-topic":"Exam topic","exam-sub-topic":"Exam sub-topic","tier":"Tier","year":"Year","month":"Month","day":"Day","paper":"Paper","paper-section":"Paper section","question":"Question","sub-part":"Sub-part","marks":"Marks","calculator":"Calculator","what-you-need":"What you need","source":"Made by","answer-checked":"Answer checked","status-untried":"Unattempted","status-right":"Correct","status-part":"Part correct","status-wrong":"Incorrect","status-attempted":"Attempted","answer-hidden-say":"The answer is hidden","which-part":"Which part","era":"Era","material":"Material","format":"Format","years":"Years","from":"From","from-what-week":"Starting which week?","until-what-week":"Until which week?","until":"Until","held-at":"Held at","found":"Found","dated":"Dated","side":"Side","theatre":"Theatre","who-for":"Who for","when":"When","who-with":"Who with","area":"Area","good-for":"Good for","holds":"Holds","sign-in-first":"Sign in first.","sign-in-first-2":"Sign in first.","your-result":"Result","your-attempt":"Attempted"};
-function text_(key, vars) {
-const w = WORDS_FILE[key];
-const s = typeof w === 'string' ? w : key;
-return vars ? s.replace(/\{(\w+)\}/g, (all, k) => (vars[k] == null ? all : String(vars[k]))) : s;
-}
 const norm = s => String(s || '').toLowerCase().trim();
 const deployStamp_ = () => (window.LOAD ? '?t=' + window.LOAD : '');
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const row = (label, value, extra) => {
 const v = String(value == null ? '' : value);
 const looksNumeric = /^[£$€]?[\d.,\s—–-]+%?$/.test(v.trim()) || /^\d/.test(v.trim());
@@ -36,132 +30,10 @@ return rowOf_('row', label, { look: cls, text: v });
 const rowOf_ = (rowCls, label, v) => cardBlock_({ type: 'group', look: rowCls, blocks: [
 label === false ? null : { type: 'group', tag: 'span', look: 'k', text: label == null ? '' : String(label) },
 Object.assign({ type: 'group', tag: 'span' }, v)] });
-function bookableSpaces() {
-const out = [];
-(DATA.venues || []).forEach(v => {
-if (v.rooms && v.rooms.length) {
-v.rooms.forEach(r => out.push({
-label: v.title + ' \u2014 ' + r.name, venue: v.title, room: r.name,
-rate: r.rate, concession: r.concession, min: r.min, max: r.max, image: v.image,
-avail: r.avail, busy: r.busy || {}, rowIndex: r.rowIndex, fields: r.fields,
-minHours: v.minHours, maxHours: v.maxHours, takesAllSeats: !!v.takesAllSeats
-}));
-} else {
-out.push({ label: v.title, venue: v.title, room: '',
-rate: Number(v.bestRate) || 0, concession: 0,
-min: v.minCapacity || 1, max: v.maxCapacity, image: v.image,
-avail: v.avail, minHours: v.minHours, maxHours: v.maxHours,
-takesAllSeats: !!v.takesAllSeats });
-}
-});
-return out;
-}
-function tdEaster_(yy) {
-const D = (y, m, d) => new Date(y, m, d);
-const a = yy % 19, b = Math.floor(yy / 100), c = yy % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
-g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
-l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
-}
-function tdBankHolidays_(y) {
-const D = (m, d) => new Date(y, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const wk = d => d.getDay() !== 0 && d.getDay() !== 6, iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-const firstMon = m => { const d = D(m, 1); return add(d, (8 - d.getDay()) % 7); }, lastMon = m => { const d = D(m + 1, 0); return add(d, -((d.getDay() + 6) % 7)); };
-let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);
-const eas = tdEaster_(y);
-let c = D(11, 25); while (!wk(c)) c = add(c, 1);
-let b = add(c, 1); while (!wk(b)) b = add(b, 1);
-if (wk(D(11, 26)) && !wk(D(11, 25))) { b = D(11, 26); c = D(11, 27); }
-return [[ny, "New Year's Day"], [add(eas, -2), 'Good Friday'], [add(eas, 1), 'Easter Monday'], [firstMon(4), 'Early May bank holiday'],
-[lastMon(4), 'Spring bank holiday'], [lastMon(7), 'Summer bank holiday'], [c, 'Christmas Day'], [b, 'Boxing Day']]
-.map(([d, n]) => [iso(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
-}
-function tdYear_(y) {
-const D = (yy, m, d) => new Date(yy, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const nth = (yy, mo, wd, n) => {
-if (n > 0) { const d = D(yy, mo, 1); return add(d, ((wd - d.getDay() + 7) % 7) + 7 * (n - 1)); }
-const d = D(yy, mo + 1, 0); return add(d, -((d.getDay() - wd + 7) % 7));
-};
-const fri = d => add(d, -((d.getDay() - 5 + 7) % 7)), mon = d => add(d, (8 - d.getDay()) % 7);
-const octMon = nth(y, 9, 1, -1), octHalf = octMon.getDate() + 4 > 31 ? add(octMon, -7) : octMon;
-let xmas = fri(D(y, 11, 21)); if (xmas.getDate() < 16) xmas = D(y, 11, 20);
-let jan = mon(D(y + 1, 0, 2)); if (jan.getDate() <= 3 && D(y + 1, 0, 1).getDay() % 6 === 0) jan = add(jan, 1);
-const feb = mon(D(y + 1, 1, 12)), eas = tdEaster_(y + 1), gf = add(eas, -2), em = add(eas, 1);
-const floor = mon(em < D(y + 1, 2, 29) ? em : D(y + 1, 2, 29)), early = add(gf, -11), easStart = early > floor ? early : floor;
-const springEnd = gf < easStart ? add(gf, -1) : add(easStart, -3), summer = add(easStart, 14) > em ? add(easStart, 14) : add(em, 1);
-const may = nth(y + 1, 4, 1, -1), jul = tdJul_(y + 1);
-const terms = [['Autumn 1', tdYear0_(y), add(octHalf, -3)], ['Autumn 2', add(octHalf, 7), xmas], ['Spring 1', jan, add(feb, -3)],
-['Spring 2', add(feb, 7), springEnd], ['Summer 1', summer, add(may, -3)], ['Summer 2', add(may, 7), jul]];
-const hols = SHARED_SETTINGS.calendar.breaks, summerHols = hols[hols.length - 1];
-const out = [];
-terms.forEach((t, i) => {
-out.push({ name: t[0], kind: 'term', from: t[1], to: t[2] });
-if (i < hols.length - 1) out.push({ name: hols[i].name, kind: hols[i].kind, from: add(t[2], 1), to: add(terms[i + 1][1], -1) });
-});
-out.push({ name: summerHols.name, kind: summerHols.kind, from: add(jul, 1), to: add(tdYear0_(y + 1), -1) });
-return out;
-}
-function tdJul_(y) { const d = new Date(y, 6, 22); return d.getDay() % 6 ? d : new Date(y, 6, d.getDay() ? 21 : 20); }
-function tdYear0_(y) {
-let d = new Date(y, 8, 1 + ((3 - new Date(y, 8, 1).getDay() + 7) % 7));
-if (d.getDate() > 5) { d = new Date(y, 8, 1); while (d.getDay() === 0 || d.getDay() > 4) d.setDate(d.getDate() + 1); }
-return d;
-}
-function computeSessionDates(dayName, endDateStr, startDateStr) {
-const DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
-const target = DAYS.indexOf(String(dayName||'').toLowerCase().replace(/s$/,''));
-const end = parseDMY(endDateStr);
-if (target < 0 || !end) return [];
-const today = new Date(); today.setHours(0,0,0,0);
-const winStart = parseDMY(startDateStr);
-const d = (winStart && winStart > today) ? new Date(winStart) : new Date(today);
-while (d.getDay() !== target) d.setDate(d.getDate()+1);
-const out = [];
-while (d <= end && out.length < 60) {
-out.push(new Date(d));
-d.setDate(d.getDate()+7);
-}
-return out;
-}
-const fmtTime_ = t => {
-if (t instanceof Date || typeof t === 'number') { const d = new Date(t); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
-const s = String(t ?? '').trim();
-if (!s) return '';
-if (/^\d{1,2}$/.test(s)) return s.padStart(2, '0') + ':00';
-let h, min;
-const m = s.match(/(\d{1,2}):(\d{2})\s*([ap]m)?/i);
-const a = m ? null : s.match(/^(\d{1,2})\s*([ap]m)$/i);
-if (m) { h = +m[1]; min = +m[2]; if (m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); }
-else if (a) { h = +a[1] % 12 + (/p/i.test(a[2]) ? 12 : 0); min = 0; }
-else { const d = new Date(s); if (isNaN(d)) return s; h = d.getHours(); min = d.getMinutes(); }
-return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
-};
 function token_(name, or) {
 try { return String(getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || or; } catch (e) { return or; }
 }
 const dash_ = v => (v === undefined || v === null || String(v).trim() === '' ? '—' : v);
-const fmtHours_ = (a, b) => fmtTime_(a + ':00') + '–' + fmtTime_(b + ':00');
-const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
-const locale_ = c => 'en-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase();
-function minorUnit_(cur) {
-try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur || SHARED_SETTINGS.currency }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }
-}
-function money_(x, cur) { const k = Math.pow(10, minorUnit_(cur)); return Math.round((Number(x) || 0) * k) / k; }
-function fmtMoney_(n, style, c) {
-const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency }).format(Math.abs(v));
-return style === 'hour' ? m + '/h' : m;
-}
-const DAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const fmtDay_ = v => {
-if (v instanceof Date) return isNaN(v) ? '' : DAYS_SHORT[(v.getDay() + 6) % 7];
-const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? '').trim());
-if (iso) return fmtDay_(new Date(+iso[1], +iso[2] - 1, +iso[3]));
-const s = String(v ?? '').trim().toLowerCase();
-const pre = { m: 0, tu: 1, w: 2, th: 3, f: 4, sa: 5, su: 6 };
-if (s in pre) return DAYS_SHORT[pre[s]];
-const i = DAYS_SHORT.findIndex(d => s.slice(0, 3) === d.toLowerCase());
-return i === -1 ? String(v ?? '') : DAYS_SHORT[i];
-};
 const roleAliases_ = () => { try { return (DATA && DATA.roleAliases) || ROLE_ALIASES; } catch (e) { return ROLE_ALIASES; } };
 const roleOf = r => roleAliases_()[norm(r)] || norm(r);
 const heldRoles = (u = USER) => (u && (u.roles || [u.role]) || []).map(x => String(x).toLowerCase());
@@ -172,69 +44,6 @@ let h = 2166136261;
 for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
 return h >>> 0;
 };
-function dateOf_(v, keepTime) {
-if (v == null || v === '') return null;
-let d = null;
-if (v instanceof Date) d = new Date(v.getTime());
-else if (typeof v === 'number') d = v > 0 ? new Date(v) : null;
-else {
-const t = String(v).trim();
-const at = (y, mo, da, h, mi, se) => {
-const x = new Date(y, mo - 1, da, +(h || 0), +(mi || 0), +(se || 0));
-return x.getFullYear() === y && x.getMonth() === mo - 1 && x.getDate() === da ? x : null;
-};
-const iso = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[\sT]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/i);
-const dmy = t.match(/^(?:[A-Za-z]+,?\s+)?(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})(?:[\s,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
-const loose = !iso && !dmy && t.match(/(?:^|[^\d\/\-.])(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?![\d\/\-.])/);
-if (iso && iso[7]) d = new Date(t);
-else if (iso) d = at(+iso[1], +iso[2], +iso[3], iso[4], iso[5], iso[6]);
-else if (dmy) d = at(dmy[3].length === 2 ? 2000 + (+dmy[3]) : +dmy[3], +dmy[2], +dmy[1], dmy[4], dmy[5], dmy[6]);
-else if (loose) d = at(loose[3].length === 2 ? 2000 + (+loose[3]) : +loose[3], +loose[2], +loose[1]);
-else if (!/[A-Za-z]/.test(t)) d = null;
-else d = new Date(t);
-}
-if (!d || isNaN(d)) return null;
-if (!keepTime) d.setHours(0, 0, 0, 0);
-return d;
-}
-const tz_ = () => SHARED_SETTINGS.tz;
-function todayIso_(at) {
-const d = at == null ? new Date() : (at instanceof Date ? at : new Date(at));
-return new Intl.DateTimeFormat('en-CA', { timeZone: tz_(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-}
-function parseDMY(s) { return dateOf_(s); }
-const fmtDmy_ = v => {
-if (v instanceof Date || typeof v === 'number') { const d = new Date(v); return isNaN(d) ? '' : `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(-2)}`; }
-const s = String(v ?? '').trim();
-if (!s) return '';
-const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-if (iso) return `${iso[3].padStart(2,'0')}/${iso[2].padStart(2,'0')}/${iso[1].slice(-2)}`;
-const m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-if (m) { const y = m[3].slice(-2); return `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${y}`; }
-const d = new Date(s);
-return isNaN(d) ? s : fmtDmy_(d);
-};
-function fmtDate_(v, style, b) {
-if (style === 'time') return fmtTime_(v);
-if (style === 'day') return fmtDay_(v);
-if (style === 'hours') return fmtHours_(v, b);
-return fmtDmy_(v);
-}
-function num(raw) {
-if (typeof raw === 'number') return raw;
-const t = String(raw == null ? '' : raw).trim().replace(/[£$,\s]/g, '');
-if (!t) return NaN;
-const frac = t.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);
-if (frac) { const den = parseFloat(frac[2]); return den === 0 ? NaN : parseFloat(frac[1]) / den; }
-if (t.endsWith('%')) { const p = parseFloat(t); return isNaN(p) ? NaN : p / 100; }
-return parseFloat(t);
-}
-function spaceFor(label) {
-const want = norm(label);
-const all = bookableSpaces();
-if (want === norm('At home')) return all.find(x => x.takesAllSeats) || null;
-return all.find(x => norm(x.label) === want) || null;
-}
 function takesAllSeats_(loc) {
 const want = norm(loc || '');
 if (!want) return false;
@@ -284,6 +93,336 @@ function levelPriced(name) {
 const t = (DATA.multipliers || {}).levels || {};
 return Object.prototype.hasOwnProperty.call(t, name) && String(t[name]).trim() !== '';
 }
+;
+/* js/shared.js */
+function nameBesideHandle_(name, handle) {
+const n = String(name || ''), h = String(handle || '').replace(/^@/, '');
+if (!h) return n;
+const tail = ' (@' + h + ')';
+return n.slice(-tail.length).toLowerCase() === tail.toLowerCase() ? n.slice(0, -tail.length) : n;
+}
+const capFirst_ = s => (/^@/.test(String(s || '')) ? String(s) : String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1));
+const nameKid_ = p => {
+const rs = [].concat(p.roles || [], p.role || [], p.type || []).map(r => String(r).toLowerCase());
+return p.kid === true || p.child === true || rs.some(r => r === 'kid' || r === 'child' || r === 'student');
+};
+function fmtName_(person, style) {
+const p = person && typeof person === 'object' ? person : { name: person };
+const first = String(p.first_name || p.firstName || '').trim(), last = String(p.last_name || p.lastName || '').trim();
+const full = nameBesideHandle_(String(p.name || p.title || (first + ' ' + last)).trim(), p.handle);
+const w = full.split(/\s+/).filter(Boolean);
+if (style === 'first') return capFirst_(first || (/[@(]/.test(full) ? full : w[0] || ''));
+if (style === 'full' && !nameKid_(p)) return capFirst_(full);
+if (first && last) return capFirst_(first) + ' ' + last.charAt(0).toUpperCase() + '.';
+if (w.length < 2 || /[@(]/.test(full)) return capFirst_(full);
+return capFirst_(w[0]) + ' ' + w[w.length - 1].charAt(0).toUpperCase() + '.';
+}
+function qualLevel_(v) {
+const t = String(v == null ? '' : v).trim(), k = x => String(x).toLowerCase().replace(/[^a-z0-9+]/g, '');
+if (!t) return '';
+const Q = SHARED_SETTINGS.levels.quals, want = k(t);
+const inList = Q.list.find(x => k(x) === want);
+if (inList) return inList;
+const say = Object.keys(Q.says).find(x => k(x) === want);
+if (say) return Q.says[say];
+const lib = SHARED_SETTINGS.levels.list.find(l => k(l.level) === want || (l.says || []).some(x => k(x) === want));
+return lib && Q.list.indexOf(lib.level) >= 0 ? lib.level : t;
+}
+function qualRank_(v) {
+const i = SHARED_SETTINGS.levels.quals.list.indexOf(qualLevel_(v));
+return i < 0 ? 999 : i;
+}
+function tdEaster_(yy) {
+const D = (y, m, d) => new Date(y, m, d);
+const a = yy % 19, b = Math.floor(yy / 100), c = yy % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+}
+function tdBankHolidays_(y) {
+const D = (m, d) => new Date(y, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const wk = d => d.getDay() !== 0 && d.getDay() !== 6, iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+const firstMon = m => { const d = D(m, 1); return add(d, (8 - d.getDay()) % 7); }, lastMon = m => { const d = D(m + 1, 0); return add(d, -((d.getDay() + 6) % 7)); };
+let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);
+const eas = tdEaster_(y);
+let c = D(11, 25); while (!wk(c)) c = add(c, 1);
+let b = add(c, 1); while (!wk(b)) b = add(b, 1);
+if (wk(D(11, 26)) && !wk(D(11, 25))) { b = D(11, 26); c = D(11, 27); }
+return [[ny, "New Year's Day"], [add(eas, -2), 'Good Friday'], [add(eas, 1), 'Easter Monday'], [firstMon(4), 'Early May bank holiday'],
+[lastMon(4), 'Spring bank holiday'], [lastMon(7), 'Summer bank holiday'], [c, 'Christmas Day'], [b, 'Boxing Day']]
+.map(([d, n]) => [iso(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
+}
+function tdJul_(y) { const d = new Date(y, 6, 22); return d.getDay() % 6 ? d : new Date(y, 6, d.getDay() ? 21 : 20); }
+function tdYear0_(y) {
+let d = new Date(y, 8, 1 + ((3 - new Date(y, 8, 1).getDay() + 7) % 7));
+if (d.getDate() > 5) { d = new Date(y, 8, 1); while (d.getDay() === 0 || d.getDay() > 4) d.setDate(d.getDate() + 1); }
+return d;
+}
+function tdYear_(y) {
+const D = (yy, m, d) => new Date(yy, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const nth = (yy, mo, wd, n) => {
+if (n > 0) { const d = D(yy, mo, 1); return add(d, ((wd - d.getDay() + 7) % 7) + 7 * (n - 1)); }
+const d = D(yy, mo + 1, 0); return add(d, -((d.getDay() - wd + 7) % 7));
+};
+const fri = d => add(d, -((d.getDay() - 5 + 7) % 7)), mon = d => add(d, (8 - d.getDay()) % 7);
+const octMon = nth(y, 9, 1, -1), octHalf = octMon.getDate() + 4 > 31 ? add(octMon, -7) : octMon;
+let xmas = fri(D(y, 11, 21)); if (xmas.getDate() < 16) xmas = D(y, 11, 20);
+let jan = mon(D(y + 1, 0, 2)); if (jan.getDate() <= 3 && D(y + 1, 0, 1).getDay() % 6 === 0) jan = add(jan, 1);
+const feb = mon(D(y + 1, 1, 12)), eas = tdEaster_(y + 1), gf = add(eas, -2), em = add(eas, 1);
+const floor = mon(em < D(y + 1, 2, 29) ? em : D(y + 1, 2, 29)), early = add(gf, -11), easStart = early > floor ? early : floor;
+const springEnd = gf < easStart ? add(gf, -1) : add(easStart, -3), summer = add(easStart, 14) > em ? add(easStart, 14) : add(em, 1);
+const may = nth(y + 1, 4, 1, -1), jul = tdJul_(y + 1);
+const terms = [['Autumn 1', tdYear0_(y), add(octHalf, -3)], ['Autumn 2', add(octHalf, 7), xmas], ['Spring 1', jan, add(feb, -3)],
+['Spring 2', add(feb, 7), springEnd], ['Summer 1', summer, add(may, -3)], ['Summer 2', add(may, 7), jul]];
+const hols = SHARED_SETTINGS.calendar.breaks, summerHols = hols[hols.length - 1];
+const out = [];
+terms.forEach((t, i) => {
+out.push({ name: t[0], kind: 'term', from: t[1], to: t[2] });
+if (i < hols.length - 1) out.push({ name: hols[i].name, kind: hols[i].kind, from: add(t[2], 1), to: add(terms[i + 1][1], -1) });
+});
+out.push({ name: summerHols.name, kind: summerHols.kind, from: add(jul, 1), to: add(tdYear0_(y + 1), -1) });
+return out;
+}
+function num(raw) {
+if (typeof raw === 'number') return raw;
+const t = String(raw == null ? '' : raw).trim().replace(/[£$,\s]/g, '');
+if (!t) return NaN;
+const frac = t.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);
+if (frac) { const den = parseFloat(frac[2]); return den === 0 ? NaN : parseFloat(frac[1]) / den; }
+if (t.endsWith('%')) { const p = parseFloat(t); return isNaN(p) ? NaN : p / 100; }
+return parseFloat(t);
+}
+function parseDMY(s) { return dateOf_(s); }
+function computeSessionDates(dayName, endDateStr, startDateStr) {
+const DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+const target = DAYS.indexOf(String(dayName||'').toLowerCase().replace(/s$/,''));
+const end = parseDMY(endDateStr);
+if (target < 0 || !end) return [];
+const today = new Date(); today.setHours(0,0,0,0);
+const winStart = parseDMY(startDateStr);
+const d = (winStart && winStart > today) ? new Date(winStart) : new Date(today);
+while (d.getDay() !== target) d.setDate(d.getDate()+1);
+const out = [];
+while (d <= end && out.length < 60) {
+out.push(new Date(d));
+d.setDate(d.getDate()+7);
+}
+return out;
+}
+function bookableSpaces() {
+const out = [];
+(DATA.venues || []).forEach(v => {
+if (v.rooms && v.rooms.length) {
+v.rooms.forEach(r => out.push({
+label: v.title + ' \u2014 ' + r.name, venue: v.title, room: r.name,
+rate: r.rate, concession: r.concession, min: r.min, max: r.max, image: v.image,
+avail: r.avail, busy: r.busy || {}, rowIndex: r.rowIndex, fields: r.fields,
+minHours: v.minHours, maxHours: v.maxHours, takesAllSeats: !!v.takesAllSeats
+}));
+} else {
+out.push({ label: v.title, venue: v.title, room: '',
+rate: Number(v.bestRate) || 0, concession: 0,
+min: v.minCapacity || 1, max: v.maxCapacity, image: v.image,
+avail: v.avail, minHours: v.minHours, maxHours: v.maxHours,
+takesAllSeats: !!v.takesAllSeats });
+}
+});
+return out;
+}
+function spaceFor(label) {
+const want = norm(label);
+const all = bookableSpaces();
+if (want === norm('At home')) return all.find(x => x.takesAllSeats) || null;
+return all.find(x => norm(x.label) === want) || null;
+}
+const STATUS_IDS = ['untried', 'attempted', 'right', 'part', 'wrong'];
+function markResult_(marks, outOf, why, more) {
+const m = Math.max(0, Number(marks) || 0), of = Math.max(0, Number(outOf) || 0);
+const verdict = more && more.state === 'unmarked' ? 'attempted' : (more && more.state) || !of ? 'untried' : m >= of ? 'right' : m > 0 ? 'part' : 'wrong';
+return Object.assign({ marks: m, outOf: of, verdict, why: String(why || '').split('\n')[0] }, more || {});
+}
+function statusOf_(v) {
+if (v && typeof v === 'object') return STATUS_IDS.includes(v.verdict) ? v.verdict : 'untried';
+const r = verdictOf_(v);
+return r ? r.verdict : 'untried';
+}
+const statusWord_ = v => text_('status-' + (STATUS_IDS.includes(v) ? v : statusOf_(v)));
+function verdictOf_(v) {
+const t = String(v == null ? '' : v);
+if (t === 'right' || t === 'wrong') return markResult_(t === 'right' ? 1 : 0, 1, '', { method: 'dogma' });
+if (t === 'sent') return markResult_(0, 0, '', { method: 'unmarked', state: 'unmarked' });
+const m = /^(ai|rule):(\d{1,3})\/(\d{1,3})$/.exec(t);
+if (!m) return null;
+return markResult_(+m[2], +m[3], '', { method: m[1] === 'ai' ? 'ai' : 'rules' });
+}
+function markNorm_(s) {
+return String(s == null ? '' : s)
+.replace(/<\/?[a-z][a-z0-9]*(?=[\s\/>])[^>]*>/gi, ' ')
+.replace(/&pound;/g, '£').replace(/&euro;/g, '€').replace(/&minus;/g, '−')
+.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+.replace(/&nbsp;/g, ' ')
+.replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, '')
+.replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u201c\u201d]/g, '"')
+.replace(/[\uff10-\uff19]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xff10 + 48))
+.toLowerCase()
+.replace(/\s*[\r\n;]+\s*/g, ', ').replace(/^[,\s]+|[,\s]+$/g, '')
+.replace(/[−–—]/g, '-')
+.replace(/(^|[^\d.)a-z])\.(?=\d)/g, '$10.')
+.replace(/(\d)\s*(degrees?|deg|per\s?cent|percent)(?![a-z])/g, (m, d, u) => d + MARK_SYNONYMS[u.replace(/\s/g, '')])
+.replace(/[⁰¹²³⁴-⁹⁻]+/g, m => '^' + [...m].map(c => MARK_SUPS[c]).join(''))
+.replace(/[£$€]/g, '')
+.replace(/(\d)[,\u2009\u00a0 ](?=\d\d\d\b)/g, '$1')
+.replace(/[\u2044\u2215]/g, '/')
+.replace(/[\u00bc\u00bd\u00be\u2150-\u215e]/g, c => ' ' + {
+'\u00bc': '1/4', '\u00bd': '1/2', '\u00be': '3/4', '\u2150': '1/7', '\u2151': '1/9',
+'\u2152': '1/10', '\u2153': '1/3', '\u2154': '2/3', '\u2155': '1/5', '\u2156': '2/5',
+'\u2157': '3/5', '\u2158': '4/5', '\u2159': '1/6', '\u215a': '5/6', '\u215b': '1/8',
+'\u215c': '3/8', '\u215d': '5/8', '\u215e': '7/8' }[c] + ' ')
+.replace(/\s*\/\s*/g, '/')
+.replace(/sqrt\s*/g, '√').replace(/(^|[^a-z])root\s*(?=[\d(])/g, '$1√')
+.replace(/(^|[^a-z])pi(?![a-z])/g, '$1π')
+.replace(/(\d)\s+(?=[√π])/g, '$1')
+.replace(/(^|[^\w)])\((-?\d+)\)\s+(?=\(?\d+\)?\/)/g, '$1$2 ')
+.replace(/([√^])\((-?[a-z0-9.π]+)\)/g, '$1$2')
+.replace(/\((-?√?[a-z0-9.π]+(?:\^-?[a-z0-9.π]+)?)\)(?=\/)/g, '$1')
+.replace(/([\/^√])\((-?√?[a-z0-9.π]+)\)/g, '$1$2')
+.replace(/\s*:\s*/g, ':')
+.replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/≠/g, '!=')
+.replace(/\*/g, '×').replace(/([\d²³¹⁰⁴-⁹])\s*x\s*(?=\d)/g, '$1×')
+.replace(/\s*([-+×÷=<>!])\s*/g, '$1')
+.replace(/\band\b|&/g, ',')
+.replace(/[.\s]+$/, '')
+.replace(/\s+/g, ' ')
+.trim()
+.replace(/^[√✔☑]$/, '✓').replace(/^[✘×]$/, '✗');
+}
+const MARK_SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+const MARK_SYNONYMS = { degree: '°', degrees: '°', deg: '°', percent: '%' };
+const CHOICE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function choicePicks_(x, typed) {
+const opts = ((x && x.choices) || []).map(c => markNorm_(String(c).replace(/<[^>]*>/g, ' ')));
+const t = String(typed == null ? '' : typed).trim();
+if (!t) return null;
+const one = p => {
+const w = markNorm_(p);
+if (opts.indexOf(w) >= 0) return opts.indexOf(w) + 1;
+if (/^[a-z]$/.test(w) && w.charCodeAt(0) - 96 <= opts.length) return w.charCodeAt(0) - 96;
+if (/^\d+$/.test(w) && +w >= 1 && +w <= opts.length) return +w;
+const at = opts.indexOf(w);
+return at >= 0 ? at + 1 : 0;
+};
+const whole = one(t);
+if (whole) return [whole];
+let parts = t.split(/\s*(?:[,;>\n]|\bthen\b|\band\b)\s*/i).filter(Boolean);
+if (parts.length === 1) parts = t.split(/\s+/);
+const out = parts.map(one);
+return out.some(n => !n) ? [] : out;
+}
+const TAG_NAME = /[A-Za-z]/;
+function tagMadeOf_(text, said) {
+const t = String(text).toLowerCase(), parts = said.map(w => String(w).toLowerCase()).filter(Boolean);
+const from = i => i === t.length || parts.some(p => t.startsWith(p, i) && (i + p.length === t.length || (t[i + p.length] === ' ' && from(i + p.length + 1))));
+return parts.length > 1 && t.indexOf(' ') > 0 && from(0);
+}
+const tagKindOf_ = f => { const k = CARD_TAGS.kinds.find(k => k.fields.indexOf(f) >= 0); return k ? k.kind : ''; };
+function tagsKept_(tags) {
+const out = [];
+CARD_TAGS.kinds.forEach(k => {
+const mine = (tags || []).filter(t => t && k.fields.indexOf(t.field) >= 0)
+.sort((a, b) => k.fields.indexOf(a.field) - k.fields.indexOf(b.field));
+if (!mine.length) return;
+out.push(k.join ? Object.assign({}, mine[0], { text: mine.map(t => t.text).join('') }) : mine[0]);
+});
+return out.slice(0, CARD_TAGS.max);
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function text_(key, vars) {
+const w = WORDS_FILE[key];
+const s = typeof w === 'string' ? w : key;
+return vars ? s.replace(/\{(\w+)\}/g, (all, k) => (vars[k] == null ? all : String(vars[k]))) : s;
+}
+const fmtTime_ = t => {
+if (t instanceof Date || typeof t === 'number') { const d = new Date(t); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+const s = String(t ?? '').trim();
+if (!s) return '';
+if (/^\d{1,2}$/.test(s)) return s.padStart(2, '0') + ':00';
+let h, min;
+const m = s.match(/(\d{1,2}):(\d{2})\s*([ap]m)?/i);
+const a = m ? null : s.match(/^(\d{1,2})\s*([ap]m)$/i);
+if (m) { h = +m[1]; min = +m[2]; if (m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); }
+else if (a) { h = +a[1] % 12 + (/p/i.test(a[2]) ? 12 : 0); min = 0; }
+else { const d = new Date(s); if (isNaN(d)) return s; h = d.getHours(); min = d.getMinutes(); }
+return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+};
+const fmtHours_ = (a, b) => fmtTime_(a + ':00') + '–' + fmtTime_(b + ':00');
+const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
+const locale_ = c => 'en-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase();
+function minorUnit_(cur) {
+try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur || SHARED_SETTINGS.currency }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }
+}
+function money_(x, cur) { const k = Math.pow(10, minorUnit_(cur)); return Math.round((Number(x) || 0) * k) / k; }
+function fmtMoney_(n, style, c) {
+const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency }).format(Math.abs(v));
+return style === 'hour' ? m + '/h' : m;
+}
+const DAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const fmtDay_ = v => {
+if (v instanceof Date) return isNaN(v) ? '' : DAYS_SHORT[(v.getDay() + 6) % 7];
+const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? '').trim());
+if (iso) return fmtDay_(new Date(+iso[1], +iso[2] - 1, +iso[3]));
+const s = String(v ?? '').trim().toLowerCase();
+const pre = { m: 0, tu: 1, w: 2, th: 3, f: 4, sa: 5, su: 6 };
+if (s in pre) return DAYS_SHORT[pre[s]];
+const i = DAYS_SHORT.findIndex(d => s.slice(0, 3) === d.toLowerCase());
+return i === -1 ? String(v ?? '') : DAYS_SHORT[i];
+};
+const fmtDmy_ = v => {
+if (v instanceof Date || typeof v === 'number') { const d = new Date(v); return isNaN(d) ? '' : `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(-2)}`; }
+const s = String(v ?? '').trim();
+if (!s) return '';
+const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+if (iso) return `${iso[3].padStart(2,'0')}/${iso[2].padStart(2,'0')}/${iso[1].slice(-2)}`;
+const m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+if (m) { const y = m[3].slice(-2); return `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${y}`; }
+const d = new Date(s);
+return isNaN(d) ? s : fmtDmy_(d);
+};
+function fmtDate_(v, style, b) {
+if (style === 'time') return fmtTime_(v);
+if (style === 'day') return fmtDay_(v);
+if (style === 'hours') return fmtHours_(v, b);
+return fmtDmy_(v);
+}
+function dateOf_(v, keepTime) {
+if (v == null || v === '') return null;
+let d = null;
+if (v instanceof Date) d = new Date(v.getTime());
+else if (typeof v === 'number') d = v > 0 ? new Date(v) : null;
+else {
+const t = String(v).trim();
+const at = (y, mo, da, h, mi, se) => {
+const x = new Date(y, mo - 1, da, +(h || 0), +(mi || 0), +(se || 0));
+return x.getFullYear() === y && x.getMonth() === mo - 1 && x.getDate() === da ? x : null;
+};
+const iso = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[\sT]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/i);
+const dmy = t.match(/^(?:[A-Za-z]+,?\s+)?(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})(?:[\s,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+const loose = !iso && !dmy && t.match(/(?:^|[^\d\/\-.])(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?![\d\/\-.])/);
+if (iso && iso[7]) d = new Date(t);
+else if (iso) d = at(+iso[1], +iso[2], +iso[3], iso[4], iso[5], iso[6]);
+else if (dmy) d = at(dmy[3].length === 2 ? 2000 + (+dmy[3]) : +dmy[3], +dmy[2], +dmy[1], dmy[4], dmy[5], dmy[6]);
+else if (loose) d = at(loose[3].length === 2 ? 2000 + (+loose[3]) : +loose[3], +loose[2], +loose[1]);
+else if (!/[A-Za-z]/.test(t)) d = null;
+else d = new Date(t);
+}
+if (!d || isNaN(d)) return null;
+if (!keepTime) d.setHours(0, 0, 0, 0);
+return d;
+}
+const tz_ = () => SHARED_SETTINGS.tz;
+function todayIso_(at) {
+const d = at == null ? new Date() : (at instanceof Date ? at : new Date(at));
+return new Intl.DateTimeFormat('en-CA', { timeZone: tz_(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
 function ageRank_(v) {
 const s = String(v ?? '').trim();
 if (!s) return null;
@@ -322,6 +461,483 @@ ageMin: ageOut_(r.age_min), ageMax: ageOut_(r.age_max),
 extraSeat: N(r.extra_seat_rate),
 subjectMult: S(r.subject_mult), levelMult: S(r.level_mult)
 };
+}
+const SIGN_PIN_LEN = 4;
+const SHOW_MAX = 30;
+function showForms_(s) {
+s = String(s == null ? '' : s).trim();
+if (s.length <= SHOW_MAX) return [s];
+const trim = t => t.replace(/[\s,;:.?!'’·/&…-]+$/, '');
+const head = t => trim(t.slice(0, SHOW_MAX - 1).replace(/\s+\S*$/, ''));
+const out = [], ref = /^((?:[IVX]+(?:-[IVX]+)*\.)?\d+(?:\.\d+)+)\s/.exec(s), cut = trim(s.replace(/\s*[([].*$/, ''));
+const num = /(?:^|[\s,;:.-])((?:part|canon|section|chapter|book|article|question|no\.?|act|scene)\s+[\w.]+|\d+[\w.]*)$/i.exec(s);
+const ends = tail => trim(s.slice(0, SHOW_MAX - tail.length - 2).replace(/\s+\S*$/, '')) + '… ' + tail;
+if (ref) out.push(ref[1]);
+const head1 = trim(s.replace(/:\s.*$/, ''));
+if (!ref && head1 !== s && head1.length >= 4 && head1.length <= SHOW_MAX) out.push(head1);
+if (num && !ref) out.push(ends(num[1]));
+if (cut.length >= 4 && cut.length <= SHOW_MAX) out.push(cut);
+const h = head(cut.length >= 4 ? cut : s);
+if (h.length >= 4) out.push(h + '…');
+out.push(ends(s.slice(-12).replace(/^\S*\s/, '').replace(/^[\s,;:.-]+/, '')), s.slice(0, SHOW_MAX - 1).trim() + '…');
+return out.filter(t => t.length <= SHOW_MAX && t.length > 2);
+}
+const FORM_TESTS = {
+filled: v => String(v == null ? '' : v).trim() !== '',
+email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim()),
+postcode: v => /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i.test(String(v || '').trim()),
+isodate: v => /^\d{4}-\d\d-\d\d$/.test(String(v || '').trim()),
+image: v => /^data:image\//i.test(String(v || '')),
+pics: v => [].concat(v || []).some(x => /^data:image\//i.test(String(x || ''))),
+yes: v => v === true || /^true$/i.test(String(v || '')),
+yesno: v => /^(yes|no)$/i.test(String(v || '').trim()),
+rate: v => Number(v) > 0 && Number(v) < 1000,
+};
+function formGaps_(gaps, body) {
+const ok = t => { const [f, test] = t.split(':'); return FORM_TESTS[test](body[f]); };
+return (gaps || []).filter(g => !(g.any ? g.any.some(l => l.every(ok)) : (g.all || []).every(ok))).map(g => g.say);
+}
+const CLASH_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+function clashDays_(v) {
+const s = String(v == null ? '' : v).toLowerCase(), out = [];
+if (/\b(daily|every ?day)\b/.test(s)) return [0, 1, 2, 3, 4, 5, 6];
+const day = w => { w = w.replace(/[^a-z]/g, '').replace(/(..)s$/, '$1'); return w.length < 2 ? -1 : CLASH_DAYS.findIndex(d => d.indexOf(w) === 0); };
+s.replace(/\s*(?:-|–|\bto\b)\s*/g, '-').split(/[\s,;/&+]+|\band\b/).filter(Boolean).forEach(t => {
+if (/^weekdays?$/.test(t)) { out.push(0, 1, 2, 3, 4); return; }
+if (/^weekends?$/.test(t)) { out.push(5, 6); return; }
+const [a, b] = t.split('-').map(day);
+if (a < 0) return;
+if (b == null || b < 0) { out.push(a); return; }
+for (let i = a; ; i = (i + 1) % 7) { out.push(i); if (i === b) break; }
+});
+return out.filter((d, i) => out.indexOf(d) === i);
+}
+function clashMin_(v) {
+const m = String(v == null ? '' : v).trim().toLowerCase().match(/^(\d{1,2})(?:[:.](\d\d))?\s*(am|pm)?$/);
+if (!m) return null;
+let h = Number(m[1]) % (m[3] ? 12 : 24);
+if (m[3] === 'pm') h += 12;
+return h * 60 + Number(m[2] || 0);
+}
+function clashOf_(rule, item, rows) {
+if (!rule || !item) return '';
+const days = clashDays_(item[rule.days]), s = clashMin_(item[rule.start]), e = clashMin_(item[rule.end]);
+if (!days.length || s == null || e == null) return '';
+const term = x => String(x == null ? '' : x).trim().toLowerCase(), t = term(item[rule.term]), id = String(item[rule.id] == null ? '' : item[rule.id]);
+const hm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+for (const r of rows || []) {
+if (id && String(r[rule.id]) === id) continue;
+const rs = clashMin_(r[rule.start]), re = clashMin_(r[rule.end]), rt = term(r[rule.term]);
+if (rs == null || re == null || !(s < re && rs < e) || (t && rt && t !== rt)) continue;
+const d = clashDays_(r[rule.days]).find(x => days.indexOf(x) !== -1);
+if (d == null) continue;
+const name = String(r[rule.name] == null ? '' : r[rule.name]).trim() || 'another session';
+return 'Overlaps ' + CLASH_DAYS[d][0].toUpperCase() + CLASH_DAYS[d].slice(1) + ' ' + hm(rs) + '–' + hm(re) + ' with ' + name + '.';
+}
+return '';
+}
+function phoneCodes_() {
+const c = typeof PHONE_CODES !== 'undefined' ? PHONE_CODES : (typeof DATA !== 'undefined' && DATA ? DATA.phoneCodes : null);
+return Array.isArray(c) && c.length ? c : ['+44'];
+}
+function phoneOut(cellValue) {
+const codes = phoneCodes_();
+let v = String(cellValue == null ? '' : cellValue).trim().replace(/^00/, '+');
+if (!v) return { phone_cc: codes[0], phone_no: '' };
+if (v[0] === '+') {
+const digits = v.slice(1).replace(/\D/g, '');
+const cc = codes.filter(c => digits.indexOf(c.slice(1)) === 0).sort((a, b) => b.length - a.length)[0];
+if (cc) return { phone_cc: cc, phone_no: v.replace(/^\+\s*/, '').replace(new RegExp('^' + cc.slice(1)), '').trim() };
+const m = v.match(/^\+(\d{1,4})\s*(.*)$/);
+return { phone_cc: m ? '+' + m[1] : codes[0], phone_no: m ? m[2].trim() : v };
+}
+return { phone_cc: codes[0], phone_no: v.replace(/^0(?=\d)/, '') };
+}
+function phoneIn(fields) {
+const t = x => String(x == null ? '' : x).trim();
+const cc = /^\+\d{1,4}$/.test(t(fields.phone_cc)) ? t(fields.phone_cc) : phoneCodes_()[0];
+let no = t(fields.phone_no);
+const ccd = cc.slice(1);
+if (/^(\+|00)/.test(no)) no = no.replace(/^(\+|00)\s*/, '').replace(new RegExp('^' + ccd + '\\s*'), '');
+no = no.replace(/[^\d ]/g, ' ').replace(/\s+/g, ' ').trim();
+if (cc !== '+39') no = no.replace(/^0(?=\d)/, '');
+return no ? cc + ' ' + no : '';
+}
+const HANDLE_SHAPE = /^[a-z][a-z0-9_-]{2,29}$/;
+const handleTyped_ = v => String(v == null ? '' : v).trim().replace(/^@/, '').toLowerCase();
+function handleFold_(v) {
+return String(v == null ? '' : v).toLowerCase()
+.replace(/[^a-z0-9]/g, '')
+.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a')
+.replace(/5/g, 's').replace(/7/g, 't').replace(/8/g, 'b').replace(/9/g, 'g');
+}
+const MONTH_NAMES = ['January','February','March','April','May','June',
+'July','August','September','October','November','December'];
+const LEVEL_TABLE = SHARED_SETTINGS.levels.list;
+const SPELL_KEYS = new Map();
+const spellKey_ = v => {
+const raw = String(v == null ? '' : v);
+let k = SPELL_KEYS.get(raw);
+if (k === undefined) {
+k = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
+SPELL_KEYS.set(raw, k);
+}
+return k;
+};
+function levelsIn_(cell) {
+const key = v => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9+]/g, '');
+const find = v => LEVEL_TABLE.find(l => key(l.level) === key(v) || l.says.some(s => key(s) === key(v)));
+const out = [];
+const add = v => { if (v && out.indexOf(v) === -1) out.push(v); };
+const pair = t => {
+const e = t.split(/\s*[–—/]\s*|\s+-\s+|\s+to\s+/i);
+if (e.length === 2 && find(e[0]) && find(e[1])) return [find(e[0]), find(e[1]), t.indexOf('/') !== -1];
+for (let i = t.indexOf('-'); i > 0; i = t.indexOf('-', i + 1)) {
+const a = find(t.slice(0, i)), b = find(t.slice(i + 1));
+if (a && b) return [a, b, false];
+}
+return null;
+};
+String(Array.isArray(cell) ? cell.join(',') : cell == null ? '' : cell).split(',').forEach(atom => {
+const t = atom.trim();
+if (!t) return;
+const l = find(t);
+if (l) { add(l.level); return; }
+const p = pair(t);
+if (!p) { add(t); return; }
+const [a, b, list] = p;
+if (list || !a.rung || !b.rung) { add(a.level); add(b.level); return; }
+const lo = Math.min(a.rung, b.rung), hi = Math.max(a.rung, b.rung);
+LEVEL_TABLE.filter(e => e.rung >= lo && e.rung <= hi).forEach(e => add(e.level));
+});
+return out;
+}
+const LEVELS_IN = new Map();
+const levelsMemo_ = cell => {
+const k = Array.isArray(cell) ? cell.join(',') : String(cell == null ? '' : cell);
+let v = LEVELS_IN.get(k);
+if (!v) { v = Object.freeze(levelsIn_(k)); LEVELS_IN.set(k, v); }
+return v;
+};
+function levelsOf_(x) {
+const band = (x && x.bandType === 'stage' && x.bandValue) ? String(x.bandValue) : '';
+const own = levelsMemo_(band || (x && x.level) || (x && x.row && x.row.level) || '');
+return own.length ? own : levelsMemo_(ksFallback_(x));
+}
+function satsStagesOf_(x) {
+if (levelsOf_(x).indexOf('SATs') === -1) return [];
+const yr = (x && x.bandType === 'year') ? Number(x.bandValue) : NaN;
+if (yr >= 1 && yr <= 6) return [yr <= 2 ? 'KS1' : 'KS2'];
+const named = /\bks\s*([12])\b/i.exec(String((x && x.bandType === 'stage' && x.bandValue)
+|| (x && x.level) || (x && x.row && x.row.level) || ''));
+if (named) return ['KS' + named[1]];
+const out = [];
+keyStagesOf_(x).forEach(k => {
+const m = /^ks\s*([12])$/i.exec(k);
+if (m && out.indexOf('KS' + m[1]) < 0) out.push('KS' + m[1]);
+});
+return out.sort();
+}
+function ksLevel_(k) {
+const l = LEVEL_TABLE.find(e => e.rung && e.stages.some(s => spellKey_(s) === spellKey_(k)));
+return l ? l.level : String(k || '');
+}
+function keyStagesOf_(x) {
+return String((x && x.keystage) || '').split(',').map(s => s.trim()).filter(Boolean);
+}
+function ksFallback_(x) {
+const yr = (x && x.bandType === 'year') ? Number(x.bandValue) : NaN;
+if (yr >= 1 && yr <= 11) return yr <= 6 ? 'SATs' : yr <= 9 ? 'KS3' : 'GCSE';
+const ks = keyStagesOf_(x).filter(k => /^ks[1-5]$/i.test(k)).sort();
+return ks.length ? ksLevel_(ks[ks.length - 1]) : '';
+}
+function yearOf(x) {
+const own = String((x && x.year) || '').trim();
+const inOwn = own.match(/\b(19|20)\d{2}\b/);
+if (inOwn) return inOwn[0];
+if (own && own.length <= 9 && !/\s/.test(own)) return own;
+const m = String((x && x.examWave) || '').match(/\b(19|20)\d{2}\b/);
+return m ? m[0] : '';
+}
+function seriesOf_(m) {
+const MONTH = MONTH_NAMES;
+const n = Number(m);
+if (!isFinite(n) || n < 1 || n > 12) return '';
+if (n >= 5 && n <= 7) return SERIES_SUMMER;
+if (n >= 10 && n <= 12) return SERIES_AUTUMN;
+return MONTH[n - 1];
+}
+const SERIES_SUMMER = 'Summer';
+const SERIES_AUTUMN = 'Autumn';
+function waveOf(x) {
+const raw = String((x && x.examWave) || '').trim();
+if (!raw) return waveFromDoc_(x);
+const MONTH = MONTH_NAMES;
+const phase = raw.match(/^(first|second|third)\s+wave$/i);
+if (phase) {
+const mth = Number((x && x.month) || (x && x.row && x.row.month) || 0);
+const yr = yearOf(x);
+const series = seriesOf_(mth) || (/^first$/i.test(phase[1]) ? SERIES_SUMMER : SERIES_AUTUMN);
+return yr ? series + ' ' + yr : raw;
+}
+const said = raw.match(/^([A-Za-z]{3,9})\s+((?:19|20)\d{2})$/);
+if (said) {
+const i = MONTH.findIndex(m => m.toLowerCase().startsWith(said[1].toLowerCase().slice(0, 3)));
+return i < 0 ? raw : seriesOf_(i + 1) + ' ' + said[2];
+}
+const long = raw.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b[^]*?\b((?:19|20)\d{2})\b/);
+if (long) {
+const i = MONTH.findIndex(m => m.slice(0, 3) === long[1]);
+return i < 0 ? long[2] : seriesOf_(i + 1) + ' ' + long[2];
+}
+const iso = raw.match(/\b((?:19|20)\d{2})-(\d{2})-\d{2}\b/);
+if (iso) {
+return seriesOf_(parseInt(iso[2], 10)) + ' ' + iso[1];
+}
+const bare = raw.match(/\b(19|20)\d{2}\b/);
+return bare ? bare[0] : raw;
+}
+function waveFromDoc_(x) {
+const r = (x && x.row) || x || {};
+if (!String((x && x.examBoard) || r.exam_board || '').trim()) return '';
+const doc = docById_(paperIdOf_(r)) || {};
+const named = /\s[\u2014\u2013]\s([A-Za-z]{3,9})\s+((?:19|20)\d{2})\s*$/.exec(String(doc.name || r.name || ''));
+const fromName = named ? MONTH_NAMES.findIndex(m => m.toLowerCase().startsWith(named[1].toLowerCase().slice(0, 3))) + 1 : 0;
+const mth = Number((x && x.month) || r.month || doc.month || 0) || fromName;
+const yr = yearOf(x) || String(doc.year || '').trim() || (named ? named[2] : '');
+const series = seriesOf_(mth);
+return series && /^(19|20)\d{2}$/.test(yr) ? series + ' ' + yr : '';
+}
+const CELL_ENT = { amp: '&', nbsp: ' ', rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c', apos: "'", quot: '"', deg: '\u00b0',
+minus: '\u2212', times: '\u00d7', divide: '\u00f7', ndash: '\u2013', mdash: '\u2014', hellip: '\u2026', pound: '\u00a3', micro: '\u00b5', plusmn: '\u00b1', lt: '<', gt: '>' };
+function cellsOf_(x) {
+const raw = String((x && x.cells) || '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === '#'
+? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? 16 : 10))
+: (CELL_ENT[e.toLowerCase()] || m)).trim();
+if (!raw) return [];
+return raw.split(';').map((c, i) => {
+const m = /^\s*([^=|]{1,60}?)\s*=\s*(.*)$/.exec(c);
+const ways = (m ? m[2] : c).trim();
+return { label: m ? m[1].trim() : String(i + 1), ways: ways === '-' ? '' : ways };
+});
+}
+function rulesSane_(v) {
+let o = v;
+if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { return null; } }
+if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+const set = {}, s = o.set && typeof o.set === 'object' ? o.set : {};
+Object.keys(s).forEach(k => { const r = RULE_OF_(k); if (r && !r.lock && s[k] === 'universal') set[k] = 'universal'; });
+const ok = x => x === 'exception' || x === 'universal';
+const hist = (Array.isArray(o.hist) ? o.hist : []).filter(h => h && RULE_OF_(h.id) && !RULE_OF_(h.id).lock && ok(h.was) && ok(h.to))
+.slice(-RULES_HIST_MAX).map(h => ({ id: String(h.id), was: h.was, to: h.to, at: String(h.at || '').slice(0, 40) }));
+return { set: set, hist: hist };
+}
+const dkMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim()); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
+const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, 16);
+const dkEv_ = i => !!i && dkMin_(i.start) != null;
+const dkRep_ = i => !!i && i.repeat === '8h';
+const DK_CYCLE = ['06:00', '12:00', '18:00'];
+const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, 10) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - 864e5); return (isNaN(d) ? now.slice(0, 10) : d.toISOString().slice(0, 10)) + '/' + DK_CYCLE.length; };
+const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
+const dkMarks_ = it => { const o = {}; (Array.isArray(it && it.marks) ? it.marks : []).forEach(s => { const m = /^(.+)=(\d+)$/.exec(String(s)); if (m) o[m[1]] = +m[2]; }); return o; };
+const dkIsDone_ = (i, now) => (dkRep_(i) ? i.doneOn === dkOn_(now) : dkEv_(i) ? !!i.doneOn && i.doneOn === dkSlot_(i, now) : !!(i && i.done));
+function dkOccur_(it, from, to) {
+const s = dkMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
+if (s == null) return [];
+String(it.rrule || '').toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
+const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
+const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
+const ex = list(it.exdate).map(dkMin_), moved = {}, got = [];
+list(it.moved).forEach(x => { const p = String(x).split('='), a = dkMin_(p[0]), b = dkMin_(p[1]); if (a != null && b != null) moved[a] = b; });
+const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (n >= from && n <= to && got.indexOf(n) < 0) got.push(n); };
+const days = (r.BYDAY || '').split(',').map(d => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
+const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? 1440 * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * 1440;
+if (!gap) keep(s);
+else {
+const d0 = Math.floor(s / 1440), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * 1440, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
+const base = wk ? mon * 1440 + tod : s, skip = count ? 0 : Math.max(0, Math.floor((from - 31 * 1440 - base) / gap));
+for (let k = skip, n = 0; k < skip + 20000; k++) {
+const b = base + k * gap;
+if (b > far || (until != null && b > until + 10080)) break;
+let stop = false;
+for (const d of ds) {
+const m = b + d * 1440;
+if (m < s) continue;
+if ((until != null && m > until) || (count && n >= count) || m > far) { stop = true; break; }
+n++; keep(m);
+}
+if (stop) break;
+}
+}
+list(it.rdate).map(dkMin_).forEach(m => { if (m != null) keep(m); });
+return got.sort((a, b) => a - b);
+}
+function dkSlot_(it, now) {
+const t = dkMin_(now), d0 = t == null ? null : Math.floor(t / 1440) * 1440;
+if (t == null) return '';
+const o = dkOccur_(it, d0, t + 400 * 1440), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
+return cur != null ? dkIso_(cur) : next != null ? dkIso_(next) : '';
+}
+function dkSort_(items, now, leaves) {
+const DK_UNKNOWN_MIN = 15;
+now = String(now || '');
+items = items || [];
+const day = now.slice(0, 10), hm = v => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(v == null ? '' : v).trim()); return m ? +m[1] * 60 + +m[2] : null; };
+const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
+const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? DK_UNKNOWN_MIN : num(it.minutes));
+const g = { standing: [], open: [], later: [], missed: [], done: [], when: {} }, ev = {};
+const startAt = (it, at) => {
+const need = mins(it) + num(it.runs), f = hm(it.from), u = hm(it.until), days = it.days && typeof clashDays_ === 'function' ? clashDays_(it.days) : [];
+const end = !dkRep_(it) && it.date ? Math.round((ut(String(it.date)) - ut(day)) / 864e5) : 7;
+for (let d = 0; d <= Math.min(7, end); d++) {
+const w = (wd + d) % 7;
+if (days.length && days.indexOf(w) < 0) continue;
+let s = Math.max(at - d * 1440, f == null ? 0 : f);
+for (let k = 0; k < 50 && s < 1440; k++) {
+if (u != null && s + need > u) break;
+const E = d * 1440 + s + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null;
+if (!hit) return d * 1440 + s;
+s = Math.max(hit.e - d * 1440 - need, s + 1);
+}
+}
+return null;
+};
+items.forEach((it, i) => {
+if (!it) return;
+if (it.standing === true) return g.standing.push(i);
+if (dkIsDone_(it, now)) return g.done.push(i);
+if (dkEv_(it)) { const k = dkSlot_(it, now), m = dkMin_(k) - dkMin_(day);
+if (!k) return g.done.push(i);
+if (m <= t) return g.open.push(i);
+if (m < 1440) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? DK_UNKNOWN_MIN : num(it.lead)); return; }
+g.later.push(i); g.when[i] = m < 7 * 1440 ? m : null; return; }
+if (!dkRep_(it) && it.date && String(it.date) < day) return g.missed.push(i);
+const at = startAt(it, t);
+if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
+});
+const free = t + g.open.reduce((n, i) => n + mins(items[i]), 0);
+const last = it => (dkRep_(it) || !it.date ? null : Math.round((ut(String(it.date)) - ut(day)) / 864e5) * 1440 + (hm(it.until) == null ? 1440 : hm(it.until)) - mins(it) - num(it.runs));
+const tier = it => { const ls = last(it); return dkEv_(it) ? -1 : ls != null && ls < free - mins(it) ? 2 : 3; };
+const key = i => { const it = items[i], k = tier(it), r = num(it.runs);
+return [k, k === 2 ? last(it) : r > 0 ? 0 : 1, k === 2 ? 0 : r > 0 ? -r : mins(it), i]; };
+const by = (a, b) => { const x = key(a), y = key(b); for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] - y[n]; return 0; };
+g.open.sort(by);
+const nm = v => String(v == null ? '' : v).trim().toLowerCase(), must = (a, b) => { const A = items[a], B = items[b];
+const star = X => Array.isArray(X.before) && X.before.some(x => nm(x) === '*');
+return a !== b && Array.isArray(A.before) && ((star(A) && (!star(B) || a < b)) || A.before.some(x => nm(x) === nm(B.title) || (!!nm(B.group) && nm(x) === nm(B.group)) || (nm(x) === 'one-offs' && !dkRep_(B) && !dkEv_(B)))); };
+const top = g.open.filter(i => tier(items[i]) <= 0), rest = g.open.filter(i => tier(items[i]) > 0), out = top.slice();
+const put = (b, path) => { if (out.indexOf(b) >= 0 || path.indexOf(b) >= 0) return; rest.forEach(a => { if (must(a, b)) put(a, path.concat(b)); }); if (out.indexOf(b) < 0) out.push(b); };
+rest.forEach(b => put(b, []));
+g.open = out;
+const plc = i => { const it = items[i], r = it.rotate ? dkRot_(items, i, now) : null; return (r && r.row && r.row.place) || it.place; };
+const span = o => { let c = t, fin = t; const ends = [], outs = [];
+o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && num(it.runs)) ends.push([i, c + m + num(it.runs)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
+c += m; fin = Math.max(fin, c + num(it.runs)); });
+const bad = outs.map(([o2, s, e]) => { const w = ends.find(([, E]) => s <= E && E < e); return w ? [o2, w[0]] : null; }).find(Boolean);
+return { fin, bad }; };
+for (let k = 0, sp = span(g.open); sp.bad && k < g.open.length; k++, sp = span(g.open)) {
+const [o2, w] = sp.bad, cut = (a, x) => a.filter(y => y !== x), at2 = (a, x, n) => a.slice(0, n).concat(x, a.slice(n));
+const A = (z => at2(z, o2, Math.max(top.length, z.indexOf(w))))(cut(g.open, o2)), B = (z => at2(z, w, z.indexOf(o2) + 1))(cut(g.open, w));
+const ok = [A, B].map(o => ({ o, s: span(o) })).filter(x => !x.s.bad).sort((x, y) => x.s.fin - y.s.fin);
+if (!ok.length) break;
+g.open = ok[0].o;
+}
+const up = g.open.filter(i => ev[i] != null).sort((a, b) => ev[a] - ev[b] || a - b);
+let o = g.open.filter(i => ev[i] == null), lo = 0;
+while (lo < o.length && dkEv_(items[o[lo]]) && ev[o[lo]] == null) lo++;
+up.forEach(e => { let run = t, k = 0;
+for (; k < o.length; k++) { if (k >= lo && run + mins(items[o[k]]) > ev[e]) break; run += mins(items[o[k]]); }
+o.splice(k, 0, e); lo = k + 1; });
+g.open = o;
+g.later.sort((a, b) => (g.when[a] == null ? 1e9 : g.when[a]) - (g.when[b] == null ? 1e9 : g.when[b]) || a - b);
+return g;
+}
+function dkLeaves_(items, now) {
+const t0 = dkMin_(String(now || '').slice(0, 10)), out = [];
+if (t0 == null) return out;
+(Array.isArray(items) ? items : []).forEach(it => { const n = Math.max(0, +(it && it.minutes) || 0);
+if (dkEv_(it) && n && it.place !== 'home') dkOccur_(it, t0 - n, t0 + 8 * 1440).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
+return out;
+}
+const DK_POOLS = {};
+function dkRot_(items, i, now) {
+const it = items && items[i], P = it && it.rotate && typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
+if (!P || !Array.isArray(P.rows)) return null;
+const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = dkOn_(now), by = S.by || 'group';
+const first = /\/1$/.test(cyc), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
+const bought = [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
+const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
+const order = (x, rows) => { const p = (Array.isArray(x.picks) ? x.picks : []).map(nm);
+return rows.map((r, k) => { const n = nm(r.name), q = p.lastIndexOf(n); return [r, bought.indexOf(n) >= 0 ? 0 : q < 0 ? 1 : 2, q, k]; })
+.sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(a => a[0]); };
+const cur = (x, rows) => { const has = v => rows.find(r => nm(r.name) === nm(v));
+return (dkIsDone_(x, now) && x.pick && has(x.pick)) || (x.choseOn === cyc && x.chose && has(x.chose)) || order(x, rows)[0] || null; };
+const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
+let style = '';
+if (S.share && S.lead) {
+const li = items.findIndex(x => x && x.rotate === it.rotate && nm(x.of) === nm(S.lead)), lead = li >= 0 ? cur(items[li], inG(S.lead)) : null;
+const others = items.filter(x => x && x.rotate === it.rotate && nm(x.of) !== nm(S.lead)).map(x => inG(x.of));
+let most = -1;
+sty(lead).filter(s => s !== nm(S.any)).forEach(s => { const n = others.filter(rows => fit(rows, s).length).length; if (n > most) { most = n; style = s; } });
+if (nm(it.of) === nm(S.lead)) { const all = inG(S.lead); return { row: cur(it, all), fits: order(it, all), style }; }
+}
+const all = inG(it.of), f = style ? fit(all, style) : all, rows = f.length ? f : all;
+return { row: cur(it, rows), fits: order(it, rows), style };
+}
+function dkOption_(it) {
+const o = Array.isArray(it && it.options) ? it.options.filter(Boolean) : [], p = Array.isArray(it && it.picks) ? it.picks : [];
+return o.length ? (o.find(x => p.indexOf(x) < 0) || p.find(x => o.indexOf(x) >= 0) || o[0]) : '';
+}
+function dkTitle_(it, now, items) {
+const r = it && it.rotate && Array.isArray(items) ? dkRot_(items, items.indexOf(it), now) : null;
+if (r && r.row) return String(r.row.name);
+const o = dkIsDone_(it, now) ? String(it.pick || '') : dkOption_(it);
+return (String(it.title || '') || 'Untitled') + (o ? ' · ' + o : '');
+}
+function dkWhen_(at, now) {
+if (at == null) return text_('dk-not-week');
+const d = Math.floor(at / 1440), m = at % 1440, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
+const hhmm = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+return text_('dk-from', { at: (d ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][wd] + ' ' : '') + hhmm });
+}
+function dkNowNextOf_(items, now, leaves) {
+const g = dkSort_(items, now, leaves), row = (i, tags, missed) => ({ at: String(i), title: dkTitle_(items[i], now, items), missed: !!missed, tags });
+return { name: text_('docket'), head: text_('docket'), done: text_('dk-all-done'),
+rows: g.open.map(i => row(i, g.when[i] != null ? [dkWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)])), g.missed.map(i => row(i, [text_('dk-missed')], true))) };
+}
+function dkSay_(m) {
+return m.rows.length ? text_('dk-say-now', { name: m.name, first: m.rows[0].title, left: m.rows.length }) : text_('dk-say-over', { name: m.name });
+}
+function dkMatch_(titles, what) {
+const ws = s => String(s || '').toLowerCase().match(/[a-z0-9]+/g) || [], said = ws(what);
+let best = -1, most = 0;
+titles.forEach((t, k) => { const has = new Set(ws(t)), n = said.filter(w => has.has(w)).length; if (n > most) { most = n; best = k; } });
+return best;
+}
+function dkTick_(items, i, on, now, pick) {
+const it = items[i];
+if (!it || it.standing === true) return false;
+if (it.rotate) {
+const r = on ? dkRot_(items, i, now) : null, got = on ? String(pick || (r && r.row && r.row.name) || '') : '', was = String(it.pick || ''), lc = v => String(v).trim().toLowerCase();
+it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => lc(x) !== lc(on ? got : was)).concat(on && got ? [got] : []);
+it.pick = got;
+if (got) items.forEach(x => { if (x && x.buys === it.rotate && Array.isArray(x.bought)) x.bought = x.bought.filter(b => lc(b) !== lc(got)); });
+} else if (Array.isArray(it.options) && it.options.length) {
+const got = on ? (pick && it.options.indexOf(pick) >= 0 ? pick : dkOption_(it)) : '', was = String(it.pick || '');
+it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => x !== (on ? got : was)).concat(on ? [got] : []);
+it.pick = got;
+}
+if (dkRep_(it) && Array.isArray(it.tracks) && it.tracks.length) {
+const c = dkOn_(now), mk = dkMarks_(it), was = String(it.markOn || ''), hit = was.split('=')[0] === c;
+if (on && !hit) { const ids = [...new Set(dkTrackOf_(it, c).map(x => x.id))]; ids.forEach(t => { mk[t] = (mk[t] || 0) + 1; }); it.markOn = c + '=' + ids.join(','); }
+else if (!on && hit) { was.slice(c.length + 1).split(',').filter(Boolean).forEach(t => { mk[t] = Math.max(0, (mk[t] || 0) - 1); }); it.markOn = ''; }
+it.marks = Object.keys(mk).map(t => t + '=' + mk[t]);
+}
+if (dkEv_(it)) it.doneOn = on ? dkSlot_(it, now) : '';
+else if (dkRep_(it)) it.doneOn = on ? dkOn_(now) : '';
+else { it.done = !!on; it.doneOn = on ? String(now).slice(0, 10) : ''; }
+return true;
 }
 ;
 /* js/input.js */
@@ -1641,43 +2257,6 @@ let LOADED = false;
 let LOAD_FAILED = '';
 let LIBRARY_FAILED = '';
 let LOAD_SLOW = false;
-function nameBesideHandle_(name, handle) {
-const n = String(name || ''), h = String(handle || '').replace(/^@/, '');
-if (!h) return n;
-const tail = ' (@' + h + ')';
-return n.slice(-tail.length).toLowerCase() === tail.toLowerCase() ? n.slice(0, -tail.length) : n;
-}
-const capFirst_ = s => (/^@/.test(String(s || '')) ? String(s) : String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1));
-const nameKid_ = p => {
-const rs = [].concat(p.roles || [], p.role || [], p.type || []).map(r => String(r).toLowerCase());
-return p.kid === true || p.child === true || rs.some(r => r === 'kid' || r === 'child' || r === 'student');
-};
-function qualLevel_(v) {
-const t = String(v == null ? '' : v).trim(), k = x => String(x).toLowerCase().replace(/[^a-z0-9+]/g, '');
-if (!t) return '';
-const Q = SHARED_SETTINGS.levels.quals, want = k(t);
-const inList = Q.list.find(x => k(x) === want);
-if (inList) return inList;
-const say = Object.keys(Q.says).find(x => k(x) === want);
-if (say) return Q.says[say];
-const lib = SHARED_SETTINGS.levels.list.find(l => k(l.level) === want || (l.says || []).some(x => k(x) === want));
-return lib && Q.list.indexOf(lib.level) >= 0 ? lib.level : t;
-}
-function qualRank_(v) {
-const i = SHARED_SETTINGS.levels.quals.list.indexOf(qualLevel_(v));
-return i < 0 ? 999 : i;
-}
-function fmtName_(person, style) {
-const p = person && typeof person === 'object' ? person : { name: person };
-const first = String(p.first_name || p.firstName || '').trim(), last = String(p.last_name || p.lastName || '').trim();
-const full = nameBesideHandle_(String(p.name || p.title || (first + ' ' + last)).trim(), p.handle);
-const w = full.split(/\s+/).filter(Boolean);
-if (style === 'first') return capFirst_(first || (/[@(]/.test(full) ? full : w[0] || ''));
-if (style === 'full' && !nameKid_(p)) return capFirst_(full);
-if (first && last) return capFirst_(first) + ' ' + last.charAt(0).toUpperCase() + '.';
-if (w.length < 2 || /[@(]/.test(full)) return capFirst_(full);
-return capFirst_(w[0]) + ' ' + w[w.length - 1].charAt(0).toUpperCase() + '.';
-}
 try {
 const p = USER && USER.profile, first = String((p && p.first_name) || '').trim();
 const rs = USER ? (Array.isArray(USER.roles) && USER.roles.length ? USER.roles : [USER.role]).map(String) : [];
@@ -2001,8 +2580,6 @@ if (how) out = how(out, law, wrap);
 });
 return out.replace(/\u0000(\d+)\u0000/g, (all, i) => parked[i]);
 }
-const MONTH_NAMES = ['January','February','March','April','May','June',
-'July','August','September','October','November','December'];
 function parseWhen(v) { return dateOf_(v, true); }
 function ago(value) {
 const d = parseWhen(value);
@@ -5055,17 +5632,6 @@ const RULES_STORE = 'familyRules';
 const RULES_HIST_MAX = 20;
 let RULES_MEMO = { src: undefined, out: null };
 let RULES_KEPT;
-function rulesSane_(v) {
-let o = v;
-if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { return null; } }
-if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
-const set = {}, s = o.set && typeof o.set === 'object' ? o.set : {};
-Object.keys(s).forEach(k => { const r = RULE_OF_(k); if (r && !r.lock && s[k] === 'universal') set[k] = 'universal'; });
-const ok = x => x === 'exception' || x === 'universal';
-const hist = (Array.isArray(o.hist) ? o.hist : []).filter(h => h && RULE_OF_(h.id) && !RULE_OF_(h.id).lock && ok(h.was) && ok(h.to))
-.slice(-RULES_HIST_MAX).map(h => ({ id: String(h.id), was: h.was, to: h.to, at: String(h.at || '').slice(0, 40) }));
-return { set: set, hist: hist };
-}
 function rulesKept_() {
 if (RULES_KEPT !== undefined) return RULES_KEPT;
 try { RULES_KEPT = rulesSane_(keep_.get(RULES_STORE)); } catch (e) { RULES_KEPT = null; }
@@ -5876,95 +6442,6 @@ go('stuff');
 ;
 /* js/form.js */
 const FORM_SPECS = {"kinds":["text","number","money","choice","toggle","date","time","picture","list","pin","slider","phone","file","tick","hidden","long","ticks","toggles","search","timetable","many","doc","head","subjects","shelf","dob","shown"],"rules":[{"kind":"list","match":"^(qual_\\d+|job_\\d+|lib\\d+_|photo_\\d+)|^video$|^venues_ok$"},{"kind":"picture","match":"^photo$"},{"kind":"toggle","match":"^(dbs|active|listed|is_|has_|allow|paid|trackable|stealable)"},{"kind":"date","match":"_date$|^date_of_birth$|^dob_[dmy]$"},{"kind":"time","match":"^(m|tu|w|th|f|sa|su)\\d\\d$"},{"kind":"money","match":"rate|price|cost|fee|seat_cut"},{"kind":"number","match":"hours|km|fraction|pages|year|students|days|weeks|count|level_required|age_|_cut$"},{"kind":"choice","match":"^(borough|city|town|focus|favourite_colour)$"},{"kind":"text","match":""}],"cards":{"signing-in":{"title":"Signing in","ask":"pin-change","said":"pin-said"}}};
-const FORM_TESTS = {
-filled: v => String(v == null ? '' : v).trim() !== '',
-email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim()),
-postcode: v => /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i.test(String(v || '').trim()),
-isodate: v => /^\d{4}-\d\d-\d\d$/.test(String(v || '').trim()),
-image: v => /^data:image\//i.test(String(v || '')),
-pics: v => [].concat(v || []).some(x => /^data:image\//i.test(String(x || ''))),
-yes: v => v === true || /^true$/i.test(String(v || '')),
-yesno: v => /^(yes|no)$/i.test(String(v || '').trim()),
-rate: v => Number(v) > 0 && Number(v) < 1000,
-};
-function formGaps_(gaps, body) {
-const ok = t => { const [f, test] = t.split(':'); return FORM_TESTS[test](body[f]); };
-return (gaps || []).filter(g => !(g.any ? g.any.some(l => l.every(ok)) : (g.all || []).every(ok))).map(g => g.say);
-}
-const CLASH_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-function clashDays_(v) {
-const s = String(v == null ? '' : v).toLowerCase(), out = [];
-if (/\b(daily|every ?day)\b/.test(s)) return [0, 1, 2, 3, 4, 5, 6];
-const day = w => { w = w.replace(/[^a-z]/g, '').replace(/(..)s$/, '$1'); return w.length < 2 ? -1 : CLASH_DAYS.findIndex(d => d.indexOf(w) === 0); };
-s.replace(/\s*(?:-|–|\bto\b)\s*/g, '-').split(/[\s,;/&+]+|\band\b/).filter(Boolean).forEach(t => {
-if (/^weekdays?$/.test(t)) { out.push(0, 1, 2, 3, 4); return; }
-if (/^weekends?$/.test(t)) { out.push(5, 6); return; }
-const [a, b] = t.split('-').map(day);
-if (a < 0) return;
-if (b == null || b < 0) { out.push(a); return; }
-for (let i = a; ; i = (i + 1) % 7) { out.push(i); if (i === b) break; }
-});
-return out.filter((d, i) => out.indexOf(d) === i);
-}
-function clashMin_(v) {
-const m = String(v == null ? '' : v).trim().toLowerCase().match(/^(\d{1,2})(?:[:.](\d\d))?\s*(am|pm)?$/);
-if (!m) return null;
-let h = Number(m[1]) % (m[3] ? 12 : 24);
-if (m[3] === 'pm') h += 12;
-return h * 60 + Number(m[2] || 0);
-}
-function clashOf_(rule, item, rows) {
-if (!rule || !item) return '';
-const days = clashDays_(item[rule.days]), s = clashMin_(item[rule.start]), e = clashMin_(item[rule.end]);
-if (!days.length || s == null || e == null) return '';
-const term = x => String(x == null ? '' : x).trim().toLowerCase(), t = term(item[rule.term]), id = String(item[rule.id] == null ? '' : item[rule.id]);
-const hm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
-for (const r of rows || []) {
-if (id && String(r[rule.id]) === id) continue;
-const rs = clashMin_(r[rule.start]), re = clashMin_(r[rule.end]), rt = term(r[rule.term]);
-if (rs == null || re == null || !(s < re && rs < e) || (t && rt && t !== rt)) continue;
-const d = clashDays_(r[rule.days]).find(x => days.indexOf(x) !== -1);
-if (d == null) continue;
-const name = String(r[rule.name] == null ? '' : r[rule.name]).trim() || 'another session';
-return 'Overlaps ' + CLASH_DAYS[d][0].toUpperCase() + CLASH_DAYS[d].slice(1) + ' ' + hm(rs) + '–' + hm(re) + ' with ' + name + '.';
-}
-return '';
-}
-function phoneCodes_() {
-const c = typeof PHONE_CODES !== 'undefined' ? PHONE_CODES : (typeof DATA !== 'undefined' && DATA ? DATA.phoneCodes : null);
-return Array.isArray(c) && c.length ? c : ['+44'];
-}
-function phoneOut(cellValue) {
-const codes = phoneCodes_();
-let v = String(cellValue == null ? '' : cellValue).trim().replace(/^00/, '+');
-if (!v) return { phone_cc: codes[0], phone_no: '' };
-if (v[0] === '+') {
-const digits = v.slice(1).replace(/\D/g, '');
-const cc = codes.filter(c => digits.indexOf(c.slice(1)) === 0).sort((a, b) => b.length - a.length)[0];
-if (cc) return { phone_cc: cc, phone_no: v.replace(/^\+\s*/, '').replace(new RegExp('^' + cc.slice(1)), '').trim() };
-const m = v.match(/^\+(\d{1,4})\s*(.*)$/);
-return { phone_cc: m ? '+' + m[1] : codes[0], phone_no: m ? m[2].trim() : v };
-}
-return { phone_cc: codes[0], phone_no: v.replace(/^0(?=\d)/, '') };
-}
-function phoneIn(fields) {
-const t = x => String(x == null ? '' : x).trim();
-const cc = /^\+\d{1,4}$/.test(t(fields.phone_cc)) ? t(fields.phone_cc) : phoneCodes_()[0];
-let no = t(fields.phone_no);
-const ccd = cc.slice(1);
-if (/^(\+|00)/.test(no)) no = no.replace(/^(\+|00)\s*/, '').replace(new RegExp('^' + ccd + '\\s*'), '');
-no = no.replace(/[^\d ]/g, ' ').replace(/\s+/g, ' ').trim();
-if (cc !== '+39') no = no.replace(/^0(?=\d)/, '');
-return no ? cc + ' ' + no : '';
-}
-const HANDLE_SHAPE = /^[a-z][a-z0-9_-]{2,29}$/;
-const handleTyped_ = v => String(v == null ? '' : v).trim().replace(/^@/, '').toLowerCase();
-function handleFold_(v) {
-return String(v == null ? '' : v).toLowerCase()
-.replace(/[^a-z0-9]/g, '')
-.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a')
-.replace(/5/g, 's').replace(/7/g, 't').replace(/8/g, 'b').replace(/9/g, 'g');
-}
 FORM_SPECS.forms = Object.assign({}, ...Object.keys(ITEM_KINDS.kinds).map(k => Object.fromEntries(Object.entries(ITEM_KINDS.kinds[k].forms || {}).map(([id, f]) => [id, Object.assign({ item: k }, f)]))));
 const formAsks_ = id => ((FORM_SPECS.forms[id] || {}).fields || []).map(x => x.f);
 const formAsk_ = (id, f) => ((FORM_SPECS.forms[id] || {}).fields || []).find(x => x.f === f) || {};

@@ -11,7 +11,10 @@ const GH_DIR    = 'backend';
 function thisScriptId_() { return ScriptApp.getScriptId(); }
 
 /* ---------- WHAT APPS SCRIPT CALLS A FILE § */
+/* A SITE FILE BOTH SIDES RUN (unification 2, one codebase): files.json names it `../js/shared.js`; it is fetched from the repo root and
+   written as `js/shared`, the one copy the site loads too. */
 function ghToApps_(filename, source) {
+  filename = String(filename).replace(/^\.\.\//, '');
   const dot = filename.lastIndexOf('.');
   const stem = dot === -1 ? filename : filename.slice(0, dot);
   const ext  = dot === -1 ? '' : filename.slice(dot + 1).toLowerCase();
@@ -26,7 +29,7 @@ const RAW = 'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/
    which is long enough to pull the version from before the merge you just did and spend twenty
    minutes wondering why. */
 function rawUrl_(name) {
-  return RAW + GH_DIR + '/' + name + '?v=' + Date.now();
+  return RAW + (/^\.\.\//.test(name) ? name.slice(3) : GH_DIR + '/' + name) + '?v=' + Date.now();
 }
 
 function fetchOne_(name) {
@@ -49,7 +52,7 @@ function fetchBackend_() {
 
   const files = [];
   names.forEach(name => {
-    if (!/\.(gs|json|html)$/i.test(name)) return;
+    if (!/\.(gs|json|html)$/i.test(name) && !/^\.\.\/js\/[\w-]+\.js$/.test(name)) return;
     if (name.toLowerCase() === 'files.json') return;   // the manifest is repo metadata, not source
 
     const got = fetchOne_(name);

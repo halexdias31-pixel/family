@@ -748,14 +748,14 @@ function jsonRaw_(body) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-/** DD/MM/YYYY: the site's `fmtDmy_` (cards-gen.gs) with the year written whole; anything unreadable as itself. */
+/** DD/MM/YYYY: the site's `fmtDmy_` (js/shared.js) with the year written whole; anything unreadable as itself. */
 function fmtDate(v) {
   if (v instanceof Date) return isNaN(v) ? '' : fmtDmy_(v).slice(0, 6) + v.getFullYear();
-  const d = dateOf_(v);                                  // the one reader (cards-gen.gs, from js/core.js)
+  const d = dateOf_(v);                                  // the one reader (js/shared.js)
   return d ? fmtDmy_(d).slice(0, 6) + d.getFullYear() : S(v);
 }
 
-/** "09:00" from a Date, "9:00", "4:30pm" or "9": the site's `fmtTime_` (cards-gen.gs); a sheet's number is an hour. */
+/** "09:00" from a Date, "9:00", "4:30pm" or "9": the site's `fmtTime_` (js/shared.js); a sheet's number is an hour. */
 function fmtTime(v) { return fmtTime_(typeof v === 'number' ? String(v) : v); }
 
 /* ---------- CONFIG / OPTIONS / PRICING -------------------------------------------------------
@@ -798,7 +798,7 @@ function policyArea_(addr) {
 }
 
 /* ---------- THE RULES (496): `{set: {id: 'universal'}, hist: [{id, was, to, at}]}`, known unlocked ids only; null when broken ---------- */
-/* js/rules.js `rulesSane_` (cards-gen.gs) is the rule; the sheet's cell is capped at RULES_MAX first. `RULE_OF_` is the site's lookup, off settings.json. */
+/* js/rules.js `rulesSane_` (js/shared.js) is the rule; the sheet's cell is capped at RULES_MAX first. `RULE_OF_` is the site's lookup, off settings.json. */
 const RULE_OF_ = id => (RULE_IDS.indexOf(id) !== -1 ? { id: id, lock: RULES_LOCKED.indexOf(id) !== -1 } : null);
 function rulesClean_(v) {
   if (typeof v === 'string' && (!v.trim() || v.length > RULES_MAX)) return null;
@@ -1086,7 +1086,7 @@ function qualSentence_(p) {
 }
 
 /* ---------- A DATE OF BIRTH, AS THREE BOXES AND BACK § */
-/* THE PHONE CELL AS TWO BOXES: phoneOut/phoneIn are js/form.js's, copied into cards-gen.gs. */
+/* THE PHONE CELL AS TWO BOXES: phoneOut/phoneIn are js/form.js's, js/shared.js. */
 function dobOut(cellValue) {
   /* ---------- A REAL DATE, OR THE ONE WRITTEN FORM — AND NOTHING ELSE § */
   const d = (cellValue instanceof Date && !isNaN(cellValue)) ? cellValue
@@ -1125,7 +1125,7 @@ function dobRefusal_(fields) {
 /* ---------- A DATE AS `yyyy-mm-dd`, WHICH IS THE ONE FORM A DATE PICKER SPEAKS § */
 function isoDate_(v) {
   const p = n => ('0' + n).slice(-2);
-  const d = dateOf_(v);                                  // the one reader (cards-gen.gs, from js/core.js)
+  const d = dateOf_(v);                                  // the one reader (js/shared.js)
   return d ? d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) : '';
 }
 
@@ -1148,7 +1148,7 @@ function isoRefusal_(v, what) {
     became zero sessions. */
 function sheetDate(v) {
   if (v instanceof Date) return isNaN(v) ? null : v;
-  return dateOf_(v, true);                               // the one reader (cards-gen.gs, from js/core.js)
+  return dateOf_(v, true);                               // the one reader (js/shared.js)
 }
 
 /**

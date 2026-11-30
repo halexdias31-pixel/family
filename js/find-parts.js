@@ -321,7 +321,7 @@ function answerParts_(raw) {
   return { head: head, why: seen(why) ? why : '' };
 }
 
-/* THE ANSWER AS THE ONE QUESTION CARD SAYS IT (owner, 22 Nov: the site and the Sunday email alike, backend/cards-gen.gs copies this): the mark
+/* THE ANSWER AS THE ONE QUESTION CARD SAYS IT (owner, 22 Nov: the site and the Sunday email alike, the backend runs this file): the mark
    scheme's head (answerParts_); a pick question its key's letters and their options' words ("C 0.15 × 0.08 = 0.012"), never the scheme's
    text. No letter where the options are letters themselves. `right` is the 1-based right options; `order` an ordering, said by its head. */
 function keySay_(answer, choices, right, order) {

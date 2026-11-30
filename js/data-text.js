@@ -66,9 +66,6 @@ function mark(text) {
   return out.replace(/\u0000(\d+)\u0000/g, (all, i) => parked[i]);
 }
 
-/* ---------- WHEN SOMETHING HAPPENED § */
-const MONTH_NAMES = ['January','February','March','April','May','June',
-                     'July','August','September','October','November','December'];
 
 /* A timestamp WITH its time. § */
 function parseWhen(v) { return dateOf_(v, true); }   // the one reader, js/core.js `dateOf_`

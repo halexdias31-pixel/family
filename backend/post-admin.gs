@@ -40,7 +40,7 @@ function applyFields_(body) {
   f.ref2_contact = [f.ref2_email, f.ref2_phone].filter(Boolean).join(' · ');
   return f;
 }
-/* WHAT AN APPLICATION STILL LACKS: kinds.json's `apply-teach` gaps by the site's own formGaps_ (cards-gen.gs), the words the phone said first. */
+/* WHAT AN APPLICATION STILL LACKS: kinds.json's `apply-teach` gaps by the site's own formGaps_ (js/shared.js), the words the phone said first. */
 function applyGaps_(f, body, pics) {
   return formGaps_(FORM_GAPS['apply-teach'], Object.assign({}, body, { qualDocs: pics }));
 }

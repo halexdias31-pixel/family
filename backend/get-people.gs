@@ -42,7 +42,7 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     quals: qp.map(qualSentence_),
     qualsParts: qp,
     actionText: '▶ Watch Intro',
-    /* THE ROW'S OWN FIELDS, by the one mapping the site also reads a saved row by (`tutorCardOf_`, js/core.js via cards-gen). */
+    /* THE ROW'S OWN FIELDS, by the one mapping the site also reads a saved row by (`tutorCardOf_`, js/shared.js). */
     ...tutorCardOf_(r, { photos: PHOTO_MAX, jobs: JOB_MAX })
   };
 }

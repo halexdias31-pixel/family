@@ -861,7 +861,7 @@ function waitlistWhen(jobId) {
 }
 
 /* ---------- THE SERVER'S OWN PRICE (owner, 17 Nov): the phone's figures are never kept ----------
-   The site's `priceFrom` (js/core-price.js, copied whole as `priceCore_` by tools/cards-gen.js) over the sheet's own rows,
+   The site's `priceFrom` (js/core-price.js, run here as it stands through `priceCore_`) over the sheet's own rows,
    in the shape the site's payload gives them (`tutorOut_`, `getFamilyVenues_`, `getPayloadSite_`), so an honest phone and this agree to the penny. */
 function priceData_() {
   const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows, venueRows = read(TAB.venues).rows;
@@ -884,9 +884,16 @@ function priceData_() {
     promotions: [],
   };
 }
+/* THE ONE PRICE, NOT A COPY (unification 2): js/core-price.js and its readers (js/shared.js) run here as they stand, over `DATA`, the global
+   the site's price reads; it is set to the sheet's rows before each sum (one request at a time, so nothing else reads it meanwhile). */
+var DATA = {};
+function priceCore_(data) {
+  DATA = data;
+  return { priceFrom, bookMoney_, bookShares_, parseDMY };
+}
 /* A BOOKING AS createJob CARRIES IT, PRICED: the figures the phone sends (`bookMoneySend_`, `bookShares_`), worked out here; null when nothing can be priced. */
 function serverPrice_(body, data) {
-  const P = priceCore_(data || priceData_(), askProps_);
+  const P = priceCore_(data || priceData_());
   const tutor = S(body.requestedTutor);
   const dates = S(body.dates).split(',').map(x => P.parseDMY(x.trim())).filter(Boolean);
   const disc = S(body.discountType) ? { type: S(body.discountType), value: N(body.discountValue), code: S(body.discountCode) } : null;
@@ -921,7 +928,7 @@ function waitlistPrice(venueName) {
 
   const room = sp.terms ? sp.terms.rate : N(v.cost_per_hour);
   /* THE ONE PRICE (owner, 21 Nov): the sum is `priceFrom`'s, asked for a waitlist seat at the cheapest tutor happy there (28 Nov). */
-  return priceCore_(priceData_(), askProps_).priceFrom({ waitlist: true, room: room, seats: seats, loc: S(v.name) });
+  return priceCore_(priceData_()).priceFrom({ waitlist: true, room: room, seats: seats, loc: S(v.name) });
 }
 
 /* THE LIFE OF A WAITLIST THE NUMBERS ARE HERE AND NOWHERE ELSE. § */
@@ -975,7 +982,7 @@ function openWaitlistAt(venueName) {
 }
 
 /* THE DAYS NOBODY IS TAUGHT, INSIDE A TERM. § */
-/* BANK HOLIDAYS BY THE ONE FORMULA (owner, 28 Nov: formula only, no list): js/core.js tdBankHolidays_, copied into cards-gen.gs, as local dates. */
+/* BANK HOLIDAYS BY THE ONE FORMULA (owner, 28 Nov: formula only, no list): js/shared.js tdBankHolidays_, as local dates. */
 function bankHolidays(y) {
   return tdBankHolidays_(y).map(h => ({ date: new Date(+h[0].slice(0, 4), +h[0].slice(5, 7) - 1, +h[0].slice(8, 10)), name: S(h[1]) }));
 }

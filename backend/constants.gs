@@ -801,7 +801,7 @@ const QUAL_FIELD = /^qual_\d+(_level|_board|_grade|_received|_teach|_spec)?$/;
 
 /* ---------- A DATE OF BIRTH IS THREE NUMBERS SOMEBODY REMEMBERS, NOT A DATE THEY PICK § */
 /* THE PHONE AS A COUNTRY CODE AND A NUMBER, one cell (`phone`, "+44 7700 900123") — see
-   `phoneOut`/`phoneIn` in js/form.js (cards-gen.gs). The list is the codes offered; the first is the default. */
+   `phoneOut`/`phoneIn` in js/shared.js. The list is the codes offered; the first is the default. */
 const PHONE_FIELDS = ['phone_cc', 'phone_no'];
 const PHONE_FIELD = /^phone_(cc|no)$/;
 const PHONE_CODES = ['+44', '+1', '+353', '+33', '+49', '+34', '+39', '+351', '+48', '+40',
@@ -1124,7 +1124,7 @@ const PROFILE_READONLY = ['dbs_checked', 'role'];
 /* ---------- A MONTH ON WHAT A TUTOR CHARGES § */
 const PRICING_COOLDOWN_DAYS = 30;
 
-/* A HANDLE'S SHAPE (HANDLE_SHAPE) is js/form.js's, copied into cards-gen.gs. */
+/* A HANDLE'S SHAPE (HANDLE_SHAPE) is js/form.js's, js/shared.js. */
 
 /* NAMES THAT WOULD SPEAK FOR THE BUSINESS. Someone called @office or @admin messaging a parent is
    not rude, it is a person with the school's voice — and the roles system cannot help, because the

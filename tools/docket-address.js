@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/docket-address.js THE PRIVATE ADDRESS CHECK (rule 1.75; owner 21 Nov; one list, 25 Nov night): the plain-text address Siri, ChatGPT or
    Gemini read must say the order the site shows, tick and add what is asked, and answer nobody without the token. backend/post-account.gs docketAddress_
-   is run as served, over backend/cards-gen.gs's copies of the order (dkSort_ and the rest), on a made-up one-list day, against js/map.js's own
+   is run as served, over the one order both sides run (js/shared.js dkSort_ and the rest), on a made-up one-list day, against the site's
    dkNowNextOf_/dkSay_. Counted: reads with no, an empty, a wrong and a short token, the read at three clock times, "done shower", "done zebra",
    "add milk" (into the one list, `list` ignored), several in one `what` (26 Nov, Siri: "water, protein and floss" — commas, and, &, plus,
    new lines; each its best match; one already done this cycle said so, not re-ticked; one sentence back), each multi rule proved by mutating the served
@@ -19,8 +19,8 @@ const text_ = SD.textOf();
 const ORDER = ['dkMin_', 'dkIso_', 'dkEv_', 'dkRep_', 'DK_CYCLE', 'dkOn_', 'dkTrackOf_', 'dkMarks_', 'dkIsDone_', 'DK_POOLS'], FNS = ['clashDays_', 'clashMin_', 'dkOccur_', 'dkSlot_', 'dkSort_', 'dkLeaves_', 'dkRot_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_', 'dkSay_', 'dkMatch_', 'dkTick_'];
 /* THE BACKEND, AS SERVED: one owner, one todo cell, one token; a save writes the cell. */
 function backend(state, mut) {
-  const gen = text('backend/cards-gen.gs'), be = (mut || (x => x))(text('backend/post-account.gs')), G = 'backend/post-account.gs';
-  const src = constOf(gen, 'LIST_KINDS', 'backend/cards-gen.gs') + lineOf(gen, 'CLASH_DAYS', 'backend/cards-gen.gs') + ORDER.map(n => lineOf(gen, n, 'backend/cards-gen.gs')).join('') + FNS.map(n => fnOf(gen, n, 'backend/cards-gen.gs')).join('')
+  const gen = text('backend/cards-gen.gs'), sh = text('js/shared.js'), be = (mut || (x => x))(text('backend/post-account.gs')), G = 'backend/post-account.gs';
+  const src = constOf(gen, 'LIST_KINDS', 'backend/cards-gen.gs') + lineOf(sh, 'CLASH_DAYS', 'js/shared.js') + ORDER.map(n => lineOf(sh, n, 'js/shared.js')).join('') + FNS.map(n => fnOf(sh, n, 'js/shared.js')).join('')
     + constOf(be, 'DOCKET_TOKEN_KEY', G) + constOf(be, 'DOCKET_CELL_MAX', G)
     + ['listTidy_', 'listItemTidy_', 'todoOneList_', 'todoTidy_', 'docketAnswer_', 'docketSame_', 'docketAddress_', 'docketPools_'].map(n => fnOf(be, n, G)).join('') + lineOf(be, 'docketLeaves_', G) + lineOf(be, 'docketPoolsSet_', G)
     + 'return { docketAddress_, docketAnswer_ };';
@@ -37,9 +37,9 @@ function backend(state, mut) {
   return new Function(...Object.keys(env), src)(...Object.values(env));
 }
 function site() {
-  const js = text('js/map.js'), form = text('js/form.js');
-  return new Function('text_', lineOf(form, 'CLASH_DAYS', 'js/form.js') + fnOf(form, 'clashDays_', 'js/form.js') + fnOf(form, 'clashMin_', 'js/form.js') + ORDER.map(n => lineOf(js, n, 'js/map.js')).join('')
-    + ['dkOccur_', 'dkSlot_', 'dkSort_', 'dkLeaves_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_', 'dkSay_'].map(n => fnOf(js, n, 'js/map.js')).join('')
+  const js = text('js/shared.js'), form = js;
+  return new Function('text_', lineOf(form, 'CLASH_DAYS', 'js/shared.js') + fnOf(form, 'clashDays_', 'js/shared.js') + fnOf(form, 'clashMin_', 'js/shared.js') + ORDER.map(n => lineOf(js, n, 'js/shared.js')).join('')
+    + ['dkOccur_', 'dkSlot_', 'dkSort_', 'dkLeaves_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_', 'dkSay_'].map(n => fnOf(js, n, 'js/shared.js')).join('')
     + 'return { dkNowNextOf_, dkSay_, dkLeaves_ };')(text_);
 }
 const DAY = '2026-11-25';
