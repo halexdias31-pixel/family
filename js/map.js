@@ -399,10 +399,10 @@ function dkPaint_() {
   const out = DK.say ? [{ type: 'text', text: DK.say }] : [];
   /* THE PRIVATE ADDRESS (owner, 21 Nov): owner-only; asked of the backend (docketAddress) when opened, never kept on the phone. */
   if (typeof may_ === 'function' && may_('owner')) {
-    out.push({ type: 'tiles', tiles: [{ icon: 'key', label: text_('dk-addr-show'), act: 'dk-addr', cls: DK.addr != null ? 'is-submit' : '' }] });
+    out.push({ type: 'tiles', tiles: [{ label: text_('dk-addr-show'), act: 'dk-addr', cls: DK.addr != null ? 'is-submit' : '' }] });
     if (DK.addr != null) out.push({ type: 'section', head: text_('dk-addr-head'), blocks: [{ type: 'text', text: text_('dk-addr-say') },
       { type: 'group', look: 'dk-form', inner: formOf_('docket-address', { address: DK.addr }) },
-      { type: 'tiles', tiles: [{ icon: 'again', label: text_('dk-addr-new'), act: 'dk-addr-new', tone: 'danger' }] }] });
+      { type: 'tiles', tiles: [{ label: text_('dk-addr-new'), act: 'dk-addr-new', tone: 'danger' }] }] });
   }
   box.innerHTML = cardBlocks_(out);
 }

@@ -52,12 +52,12 @@ function applyAdult_() {
 function applyOpts_() {
   if (!whose_() || whoseAtLeast_('staff')) return null;
   if (profileAge_(whose_().profile) === null)
-    return { icon: 'join', label: text_('apply-to-teach'), note: 'add your date of birth first', act: 'apply-open', off: true };
+    return { label: text_('apply-to-teach'), note: 'add your date of birth first', act: 'apply-open', off: true };
   if (!applyAdult_()) return null;
   const st = whose_().application && whose_().application.status;
   if (st === 'new' || st === 'interview')
-    return { icon: 'join', label: text_('application-sent'), note: st === 'interview' ? 'we will arrange a talk' : 'we will be in touch', act: 'apply-open', off: true };
-  return { icon: 'join', label: st === 'declined' ? text_('apply-again') : text_('apply-to-teach'), note: st === 'approved' ? 'approved' : '', act: 'apply-open' };
+    return { label: text_('application-sent'), note: st === 'interview' ? 'we will arrange a talk' : 'we will be in touch', act: 'apply-open', off: true };
+  return { label: st === 'declined' ? text_('apply-again') : text_('apply-to-teach'), note: st === 'approved' ? 'approved' : '', act: 'apply-open' };
 }
 /* THE DOCUMENT PHOTOS PICKED SO FAR, as 1200px JPEG data URLs by slot (idDoc, rtwDoc, qual0…): sent with the form, kept nowhere else. */
 const APPLY_DOCS = {};
@@ -318,14 +318,14 @@ const REG_NOTE = {
 };
 /* MAKE AN ACCOUNT, OUTSIDE FIND (the Account column and Settings' door, signed out): one tile that starts Find's own asking of it. */
 const registerSpec_ = () => ({ kind: 'panel', look: 'reg-card', name: text_('make-an-account'), tags: [text_('make-an-account')],
-  tiles: [{ icon: 'plus', label: text_('make-an-account'), act: 'sign-join' }] });
+  tiles: [{ label: text_('make-an-account'), act: 'sign-join' }] });
 function registerCard_() { return renderCard(registerSpec_()); }
 
 /* ---------- FIND'S PIN STEP OPENS Forgot PIN (owner, 15 Nov). */
 /* FORGOT PIN: one button, the reset link to the address on that account (`forgotPin`, the existing door). */
 const signForgotSpec_ = () => ({ kind: 'panel', look: 'reg-card sign-forgot', name: 'Forgot PIN', tags: [{ text: 'Forgot PIN' }],
   body: [{ type: 'text', look: 'note', text: 'We email a link to reset your PIN to the address on this account.' }],
-  tiles: [{ icon: 'send', label: 'Email me the link', act: 'forgot-pin' }] });
+  tiles: [{ act: 'forgot-pin' }] });
 /* MAKE AN ACCOUNT IS kinds.json's person form `sign-join`, asked in Find a field a step (askMenu_, form.js); what was typed as the name fills the email or the first name. */
 const signJoinStart_ = who => askReset_('sign-join', String(who || '').indexOf('@') > 0 ? { email: who } : who ? { first: String(who).replace(/^@+/, '') } : {});
 /* ITS SEND IS THE EXISTING `register`. A student giving a grown-up's email sends it as `parent_email`; the PIN goes with the call and nowhere else. */

@@ -72,7 +72,7 @@ function speedSheet_() {
   return cardBlock_({ type: 'group', look: 'rsvp', id: 'rsvp', blocks: [
     { type: 'group', look: 'rsvp-stage', attrs: { 'aria-live': 'off' }, blocks: [tick('t'), { type: 'group', look: 'rsvp-word', id: 'rsvp-word', inner: loading_() }, tick('b')] },
     { type: 'group', tag: 'p', look: 'note rsvp-at', id: 'rsvp-at' },
-    { type: 'tiles', look: 'rsvp-tiles', tiles: [{ icon: 'undo', label: 'Back', note: 'a sentence', act: 'speed-back' }, { icon: 'play', label: 'Play', act: 'speed-play', cls: 'rsvp-play' }] },
+    { type: 'tiles', look: 'rsvp-tiles', tiles: [{ note: 'a sentence', act: 'speed-back' }, { act: 'speed-play', cls: 'rsvp-play' }] },
     { type: 'group', tag: 'label', look: 'rsvp-speed', blocks: [{ type: 'group', tag: 'span', id: 'rsvp-wpm-say', text: SPEED.wpm + ' words a minute' },
       { type: 'control', attrs: { type: 'range', id: 'rsvp-wpm', min: SPEED_MIN, max: SPEED_MAX, step: SPEED_STEP, value: SPEED.wpm } }] }] });
 }

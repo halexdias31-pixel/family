@@ -116,7 +116,7 @@ function floatToggle_(kind, key, html) {
   el.classList.add('floaty', 'float-' + kind);
   el.setAttribute('data-float', kind);
   el.setAttribute('data-key', key);
-  el.insertAdjacentHTML('beforeend', tile_({ form: true, look: 'float-x', act: 'float-close', aria: 'Close', label: '✕' }));
+  el.insertAdjacentHTML('beforeend', tile_({ form: true, look: 'float-x', act: 'float-close', aria: 'Close' }));
   FLOATS.set(kind, { key, el });
   floatLight_();
   return el;

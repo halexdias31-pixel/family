@@ -267,7 +267,7 @@ const peNameOf_ = (id, d) => ((((DATA && DATA.everyone) || []).find(p => p && St
 function personEdHtml_(p) {
   const F = PERSON_ED_;
   if (!F || !p || !p.personId || String(p.personId) !== F.id || !personEdMay_()) return '';
-  const done = tile_({ form: true, label: 'Done', act: 'person-edit-done', kind: 'quiet' });
+  const done = tile_({ form: true, act: 'person-edit-done', kind: 'quiet' });
   const at = { attrs: { 'data-pid': F.id } };
   if (!F.data) return pplG_('pe-form', F.err ? [pplP_('note pe-said', F.err), done] : loading_(), at);
   const q = F.data.person || {};
@@ -400,13 +400,13 @@ function personAddCard_() {
       F.made.pin ? pinSlip_(F.made.first, F.made.handle, F.made.pin) + pplP_('note', 'Write it down or read it to them — the PIN is not shown again.')
         : pplP_('note', `The PIN went to ${F.made.email}, with the handle @${F.made.handle}.`),
       F.made.said ? pplP_('note', F.made.said) : '',
-      tile_({ form: true, label: 'Add another', act: 'pa-again', kind: 'quiet' })]);
+      tile_({ form: true, act: 'pa-again', kind: 'quiet' })]);
   }
   const kid = F.role === 'student', tutor = F.role === 'tutor';
   return pplCard_('is-prof pa-card', 'Add a person', [formOf_('person-add', Object.assign({}, F.v, { role: F.role }), { kid, options: { role: PA_ROLES_ }, was: () => '' }),
     tutor ? '' : famPick_('pa', kid ? 'client' : 'student', kid ? 'Their parent' : 'Their child') + paPickedHtml_(F),
     pplP_('note pa-said', '', { attrs: { 'aria-live': 'polite' } }),
-    pplG_('pf-go', tile_({ form: true, label: 'Add them', act: 'pa-save' }))]);
+    pplG_('pf-go', tile_({ form: true, act: 'pa-save' }))]);
 }
 const paRedraw_ = () => { try { if (typeof paintStuff === 'function' && typeof FINDER !== 'undefined') inFinder_(FINDER, () => paintStuff(true)); } catch (e) { oops_(e, 'add-person:redraw'); } };
 ['input', 'change'].forEach(ev => document.addEventListener(ev, e => {

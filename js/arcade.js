@@ -709,7 +709,7 @@ function progressSessionsCard_(ss) {
   const when = s => fmtDate_(s.d, 'day') + ' ' + fmtDate_(s.d) + (s.j.time ? ' · ' + fmtDate_(s.j.time, 'time') : '');
   const row = s => progRow_(when(s), s.j.title || s.j.subject || 'Session');
   return progressCard_('prog-sessions', 'Sessions', ss.ahead.map(row).concat(ss.past.map(row)),
-    { actions: [{ icon: 'book', label: 'Sessions', note: 'on Book', act: 'prog-sessions' }] });
+    { actions: [{ note: 'on Book', act: 'prog-sessions' }] });
 }
 
 /* ---------- THE COLUMN: every widget, always, so each is where it was; one with nothing to say is its title alone (414). ---------- */

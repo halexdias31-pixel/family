@@ -172,6 +172,8 @@ function tile_(o) {
   /* ONE MAKER, ANY AMOUNT (950): a place passes one tile's data, a list of them, or nothing when it has none to show. */
   if (Array.isArray(o)) return o.map(tile_).join('');
   if (!o) return '';
+  /* ITS FACE FROM ITS ROW (actions.json `label`, `icon`): a place passes the act; what it passes itself wins. */
+  if (o.act && typeof ACTION_FACES !== 'undefined' && ACTION_FACES[o.act]) o = Object.assign({}, ACTION_FACES[o.act], o);
   /* A FORM'S STEP (950) IS A WORD, NOT A MARK: `form: true` draws the one `.btn` (44px up); `kind` quiet, danger or ghost. */
   /* EVERY OTHER FORM CONTROL IS THIS ONE TOO (rule 8): `look` replaces the .btn class (a poll row, a week cell), `html` is trusted inner markup. */
   if (o.form) return `<button type="${o.submit ? 'submit' : 'button'}" class="${esc(o.look || 'btn' + (o.kind ? ' ' + o.kind : '') + (o.cls ? ' ' + o.cls : ''))}"${
@@ -368,7 +370,7 @@ function cardCore_(x) {
     share: () => tile_({ icon: 'share', label: 'Share', act: 'card-share', data: { key: x.key } }),
     fav: () => tile_(favOpts_(x)),
     suggest: () => (typeof suggestOptsFor_ === 'function' ? tile_(suggestOptsFor_(x)) : ''),
-    top: () => tile_({ icon: 'up', label: 'Top', act: 'find-top' }) };
+    top: () => tile_({ label: 'Top', act: 'find-top' }) };
   return x.key ? CARD_CORE_.map(k => one[k]()).join('') : '';
 }
 /* A CARD'S `lead` (a question's Help) straight after the core four, the same place for every rank (owner, 6 Nov). */

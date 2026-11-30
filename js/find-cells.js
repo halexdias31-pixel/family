@@ -661,8 +661,8 @@ const PAD_TOOLS = ['pen', 'ruler', 'compass', 'protractor', 'point', 'shade'];
 
 /* UNDO AND CLEAR, dimmed while there is nothing to take back; in a question's tool row by key (1020). The row offers a pen only where the pad is already drawn */
 const padUndoOpts_ = (x, k0) => { const k = k0 || padKey_(x), n = padRead_(k).length, data = k0 ? {} : { k };
-  return [{ icon: 'undo', label: 'Undo', note: 'the last mark', act: 'pad-undo', cls: 'qpad-undo', off: !n && !PAD_CLEARED.has(k), data },
-    { icon: 'bin', label: 'Clear', note: 'every mark', act: 'pad-clear', cls: 'qpad-clear', off: !n, data }]; };
+  return [{ note: 'the last mark', act: 'pad-undo', cls: 'qpad-undo', off: !n && !PAD_CLEARED.has(k), data },
+    { note: 'every mark', act: 'pad-clear', cls: 'qpad-clear', off: !n, data }]; };
 const padUndoTiles_ = (x, k0) => tile_(padUndoOpts_(x, k0));
 const padBar_ = k => fcG_('div', 'qpad-bar tile-row', { role: 'toolbar', 'aria-label': 'Drawing' }, fcG_('span', 'qpad-group', null, padUndoTiles_(null, k)));
 /* A PAD'S INK AS A DRAWING: one group of strokes, each a path at the pad's shape. */

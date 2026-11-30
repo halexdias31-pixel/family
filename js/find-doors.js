@@ -71,7 +71,7 @@ CARD_EMBEDS['business-edit'] = () => {
   if (!F.data) return pplG_('biz-form', F.err ? [pplP_('note biz-said', F.err)] : loading_());
   return pplG_('biz-form', [formOf_('business-edit', f => F.data[f] || '', {}),
     pplP_('note biz-said', 'The address is kept private: only its town and area are shown.', { attrs: { 'aria-live': 'polite' } }),
-    tile_({ form: true, label: text_('save'), act: 'business-save', tone: 'admin' }), tile_({ form: true, label: 'Done', act: 'business-edit', kind: 'quiet' })]);
+    tile_({ form: true, label: text_('save'), act: 'business-save', tone: 'admin' }), tile_({ form: true, act: 'business-edit', kind: 'quiet' })]);
 };
 const businessRedraw_ = () => { try { if (typeof paintStuff === 'function' && typeof FINDER !== 'undefined') inFinder_(FINDER, () => paintStuff(true)); } catch (e) { oops_(e, 'business-edit:redraw'); } };
 const businessSend_ = set => send({ action: 'item', door: 'save', item: 'business', personId: (USER && USER.personId) || '', set: set || {} });
@@ -195,7 +195,7 @@ const LENS_COLS_ = ['account', 'family', 'staff'];
 CARD_EMBEDS['lens-pick'] = () => famPick_('lens', 'any', 'Somebody\'s settings');
 CARD_EMBEDS['lens-tag'] = () => {
   const who = String(whose_().name || whose_().handle || 'somebody'), label = 'Back to your own settings';
-  return qtag_(`Viewing ${esc(who)}'s settings${tile_({ icon: 'close', label: label, act: 'lens-off', cls: 'chip-x' })}`,
+  return qtag_(`Viewing ${esc(who)}'s settings${tile_({ label: label, act: 'lens-off', cls: 'chip-x' })}`,
     ` data-do="lens-off" role="button" tabindex="0" aria-label="${esc(label)}"`, 'sm lens-tag', 'chip');
 };
 function lensCard_() {

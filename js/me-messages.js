@@ -37,7 +37,7 @@ function verifyFromLink_(again) {
           'Open the "Confirm your @family. account" email we sent you — or sign in and press "Send the link again" — then add '
             + (first || 'them') + ' with "Add your child" on Students. They say yes, and they are on your account.',
           'Did you never make an account here? Then somebody else did, with your email. Use "Forgotten your PIN?" with your email to take it back — it signs them out.'] })
-          + tile_({ form: true, label: 'Done', act: 'sheet-done', kind: 'quiet' }) });
+          + tile_({ form: true, act: 'sheet-done', kind: 'quiet' }) });
         try { if (USER) load(); } catch (e) { oops_(e, 'me:verifyFromLink_') }
       } else if (d && d.noEmail) {
         toast('Confirmed — ' + (first || 'they') + ' can sign in now'
@@ -79,7 +79,7 @@ function accountChanged_() { ACCOUNT_AT_ = Date.now(); }
 function afterSignIn_(d) {
   if (d && (d.childrenHeld || d.pinCleared || d.pinLink || d.moveDropped || d.handleMoved) && d.message) {
     openStep_({ title: d.pinCleared ? 'Your PIN has changed' : d.childrenHeld ? 'Signed in — one thing to know'
-              : d.handleMoved ? 'Your handle has changed' : 'Signed in', html: cardBlock_({ type: 'text', look: 'note', text: d.message }) + tile_({ form: true, label: 'Done', act: 'sheet-done', kind: 'quiet' }) });
+              : d.handleMoved ? 'Your handle has changed' : 'Signed in', html: cardBlock_({ type: 'text', look: 'note', text: d.message }) + tile_({ form: true, act: 'sheet-done', kind: 'quiet' }) });
   }
   let waiting = '';
   waiting = keep_.get('familyVerify') || ''; keep_.del('familyVerify');

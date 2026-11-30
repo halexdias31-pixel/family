@@ -16,7 +16,7 @@ function pendingAddr_() { return (whose_() && whose_().pendingEmail) ? String(wh
 
 /* A TILE, because the link is a thing about your account, not a field on a form (CLAUDE.md). The same
    tile in both places, so a fix to its words is one fix. `send` is the mark that means the act. */
-const RESEND_LINK = { icon: 'send', label: 'Send the link again', note: 'to confirm your email', act: 'resend-link' };
+const RESEND_LINK = { note: 'to confirm your email', act: 'resend-link' };
 
 /* ONE PARAGRAPH UNDER THE ROW — the house rule for a warning a tile has no room for. The address is in
    it: when it is a typo, the address is the whole of what is wrong, and the only place it shows. */
@@ -179,7 +179,7 @@ function notLibrary_(groups) {
 /* ---------- READING ALOUD (453, 463) — no choice: the device's calmest natural voice, free; a sample is all there is to do ---------- */
 function voiceCard_() {
   if (!canSay_()) return '';
-  return setCard_({ card: 'acct:voice', title: text_('reading-aloud'), body: [{ type: 'text', text: 'Questions are read in this device\'s calmest natural voice.' }], actions: [{ icon: 'speak', label: 'Hear a sample', note: 'the reading voice', act: 'voice-try' }] });
+  return setCard_({ card: 'acct:voice', title: text_('reading-aloud'), body: [{ type: 'text', text: 'Questions are read in this device\'s calmest natural voice.' }], actions: [{ note: 'the reading voice', act: 'voice-try' }] });
 }
 const VOICE_SAMPLE = 'Hello. This is how your questions will be read. For example: x² ÷ 4 is less than 3/4.';
 on('voice-try', () => { hush_(); say_(VOICE_SAMPLE); });
@@ -302,8 +302,8 @@ function siteTplCard_() {
 const RENAME = { list: null, seed: 0, busy: false, said: '' };
 function siteRenameCard_() {
   const rows = (RENAME.list || []).map(p => (p.name || p.personId) + ': ' + (p.from ? '@' + p.from : '(none)') + ' → ' + (p.to ? '@' + p.to : 'could not make one'));
-  const tiles = [{ icon: 'show', label: 'Preview list', act: 'rename-preview' }]
-    .concat(RENAME.list ? [{ icon: 'save', label: 'Apply', act: 'rename-apply' }] : []);
+  const tiles = [{ act: 'rename-preview' }]
+    .concat(RENAME.list ? [{ act: 'rename-apply' }] : []);
   return setCard_({ card: 'site:rename', title: text_('rename-every-username'), actions: tiles, body: [
     { type: 'text', look: 'note', text: 'Everybody gets a new username in the site\'s username format (being decided). Old usernames stop working — tell people their new one.' }]
     .concat(RENAME.said ? [{ type: 'text', look: 'note', text: RENAME.said }] : [])
@@ -373,7 +373,7 @@ function rolesCard_() {
   const can = rolesPickable_() ? ROLE_PICKS.filter(([r]) => r !== 'tutor') : [];
   const picks = can.length ? [{ type: 'formRow', label: 'You are', control: { kind: 'select', look: 'role-pick-in', aria: 'Your role', value: 'client',
       options: can.map(([r, label]) => ({ value: r, text: label, data: { 'role-pick': r } })) } },
-    { type: 'tiles', tiles: [{ icon: 'save', label: text_('save'), act: 'roles-save' }] }] : [];
+    { type: 'tiles', tiles: [{ label: text_('save'), act: 'roles-save' }] }] : [];
   const said = rolesSaid_();
   return setCard_({ card: 'acct:roles', title: 'Your roles', state: lensOn_() ? 'locked' : '', body: picks.concat(picks.length || said ? [{ type: 'paperNote', look: 'roles-said', live: true, text: said }] : []) });
 }
@@ -658,7 +658,7 @@ function studentSetPages_() {
   const who = nameBesideHandle_(whose_().name, whose_().handle) || 'you';
   /* SIGNED IN AS, AND SIGN OUT — off your card since 453, because it is a setting of every account. */
   /* IN THE LENS, SIGN OUT IS THE ADMIN'S OWN SESSION: shut, greyed not hidden (the fixed tile rule). */
-  const top = setCard_({ card: 'acct:signed-in', title: 'Signed in', state: lensOn_() ? 'locked' : '', body: [tileRow_(tile_({ icon: 'out', label: 'Sign out', act: 'signout' })
+  const top = setCard_({ card: 'acct:signed-in', title: 'Signed in', state: lensOn_() ? 'locked' : '', body: [tileRow_(tile_({ act: 'signout' })
       + (typeof pendingAddr_ === 'function' && pendingAddr_() && typeof RESEND_LINK !== 'undefined' ? tile_(RESEND_LINK) : ''), '', true),
     /* "WE WILL EMAIL YOU ONCE YOU OPEN THE LINK" — one line under Sign out and Send the link again while your address is unproved. */
     typeof mailHeldNote_ === 'function' ? mailHeldNote_() : ''] });

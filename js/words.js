@@ -81,8 +81,8 @@ function wordsEditOn_(root) {
       tiles: [{ icon: 'undo', label: 'Reset this text', note: 'back to the code\'s wording', act: 'words-reset', tone: 'admin', data: { wk: p.getAttribute('data-wk') } }] }));
   });
   root.insertAdjacentHTML('beforeend', cardBlock_({ type: 'group', look: 'wk-bar', blocks: [{ type: 'tiles', tiles: [
-    all.length ? { icon: 'save', label: 'Save words', act: 'words-save', tone: 'admin' } : null,
-    { icon: 'close', label: 'Done', note: 'stop editing words', act: 'words-done', tone: 'admin' }].filter(Boolean) }] }));
+    all.length ? { act: 'words-save', tone: 'admin' } : null,
+    { note: 'stop editing words', act: 'words-done', tone: 'admin' }].filter(Boolean) }] }));
   if (all[0]) try { all[0].focus({ preventScroll: true }); } catch (e) {}
 }
 /* REDRAWN EDITABLE (or not), then the bar put on the card found again by its tile. */
