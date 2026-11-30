@@ -12570,7 +12570,7 @@ setTimeout(() => { try { if (typeof may_ === 'function' && may_('owner') && type
 function dkPaint_() {
 const box = $('dk-box');
 if (!box) return;
-if (!DK.fresh) { if (!DK.asking && !DK.say) dkFetch_(); box.innerHTML = cardBlocks_([{ type: 'text', text: DK.say || 'Fetching your Docket…' }]); return; }
+if (!DK.fresh) { if (!DK.asking && !DK.say) dkFetch_(); box.innerHTML = DK.say ? cardBlocks_([{ type: 'text', text: DK.say }]) : loading_(); return; }
 const out = DK.say ? [{ type: 'text', text: DK.say }] : [];
 if (typeof may_ === 'function' && may_('owner')) {
 out.push({ type: 'tiles', tiles: [{ act: 'dk-addr', cls: DK.addr != null ? 'is-submit' : '' }] });
@@ -12604,14 +12604,14 @@ return (Array.isArray(it.steps) ? it.steps : []).map(dkStep_).filter(x => x.name
 function dkReading_(it, n, now, get) {
 const c = dkOn_(now), T = get('tracks.json'), mk = dkMarks_(it), was = String(it.markOn || '');
 return dkTrackOf_(it, c).filter(x => x.step === n).map(x => {
-if (!T) return [{ type: 'text', look: 'note', text: T === false ? 'The reading did not load.' : 'Fetching the reading…' }];
+if (!T) return [{ type: 'text', look: 'note', text: T === false ? 'The reading did not load.' : '' }];
 const tr = (T.tracks || []).find(t => t.id === x.id);
 if (!tr || !tr.passages.length) return [{ type: 'text', look: 'note', text: 'No track ' + x.id + '.' }];
 const back = was.split('=')[0] === c && was.slice(c.length + 1).split(',').indexOf(x.id) >= 0 ? 1 : 0, k = Math.max(0, (mk[x.id] || 0) - back);
 const at = tr.loop ? k % tr.passages.length : Math.min(k, tr.passages.length - 1), p = tr.passages[at];
 return [{ type: 'text', look: 'dk-step', text: tr.name + ': ' + p.ref + ' (' + (at + 1) + ' of ' + tr.passages.length + ')' }].concat(...p.parts.map(([f, ch]) => {
 const d = get(f), C = d && d.chapters ? d.chapters[ch] : null;
-if (!C) return [{ type: 'text', look: 'note', text: d === false ? 'The reading did not load.' : 'Fetching the reading…' }];
+if (!C) return [{ type: 'text', look: 'note', text: d === false ? 'The reading did not load.' : '' }];
 const head = Array.isArray(C) ? (p.parts.length > 1 ? [{ type: 'text', look: 'dk-step', text: d.book + ' ' + (ch + 1) }] : []) : [{ type: 'text', look: 'dk-step', text: String(C.say || '') }];
 if (!Array.isArray(C) && C.url && !C.en) return head.concat([{ type: 'text', look: 'note', text: [{ link: 'Read this chapter', href: String(C.url), look: 'link', out: true }] }]);
 return head.concat([{ type: 'text', look: 'note', text: Array.isArray(C) ? C.map((v, j) => (j + 1) + ' ' + v).join(' ') : String(C.en || '') }]);
