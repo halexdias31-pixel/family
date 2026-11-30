@@ -1013,9 +1013,7 @@ function setupTriggerWhen_(fn, hour) {
 /* ---------- WHAT THE SETUP CARD ON YOU SAYS (361), for an admin only — doGet sends it to nobody else. ---------- */
 function setupStatus_() {
   const out = { backend: BACKEND_VERSION, files: {}, jobs: [], triggers: [], sunday: {} };
-  try {
-    out.files = { constants: BACKEND_VERSION, doGet: DOGET_VERSION, doPost: DOPOST_VERSION, booking: BOOKING_VERSION };
-  } catch (err) { out.files = { constants: BACKEND_VERSION }; }
+  out.files = { constants: BACKEND_VERSION };
   let seen = {};
   try { seen = PropertiesService.getScriptProperties().getProperties() || {}; } catch (err) { seen = {}; }
   const schemaOk = seen.SCHEMA_VERSION === BACKEND_VERSION;

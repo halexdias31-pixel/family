@@ -1,7 +1,5 @@
 /* @family. — 60_doGet.gs (7 of 8) THE PAYLOAD. § */
 
-/* ---------- THIS FILE'S OWN STAMP § */
-const DOGET_VERSION = "2026-11-27-docket-plan";
 
 
 function doGet(e) {
@@ -16,7 +14,7 @@ function doGet(e) {
     const mark = n => { timings[n] = Date.now() - t0; };
     const p = (e && e.parameter) || {};
     /* THE KEEP-AWAKE PING (`keepWarm`, core.gs): answered before any sheet, cache or sign-in work (by `jsonRaw_`: jsonOut's strips read sheets, and a ping carries no name), so it costs milliseconds. */
-    if (p.ping) return jsonRaw_(JSON.stringify({ ok: true, ping: 1, v: DOGET_VERSION }));
+    if (p.ping) return jsonRaw_(JSON.stringify({ ok: true, ping: 1, v: BACKEND_VERSION }));
     /* THE OWNER'S PLAIN-TEXT DOCKET (NOW, NEXT step 3; post-account.gs docketAddress_): `?docket=` (or a `do=` without it) is answered as text, never the payload. */
     if (p.docket != null || p.do != null) return docketAddress_(p);
 

@@ -97,8 +97,7 @@ const NOTIFY_KINDS = {
                why: 'the business is run on it' },
 };
 
-/* Bumped on every paste that changes behaviour. § */
-const BACKEND_VERSION = "2026-11-27-docket-plan";
+/* BACKEND_VERSION is derived (owner queue 29 Nov, 9: version from the code, never typed): tools/cards-gen.js writes it into cards-gen.gs. */
 const SITE_URL = "https://halexdias31-pixel.github.io/family/";
 
 /* EVERY TAB NAME CODE READS BY. A kind in kinds.json ledger.moved is read through the items/events store

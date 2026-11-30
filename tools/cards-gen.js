@@ -177,10 +177,15 @@ function run() {
   const body = build();
   sharedInto('js/core.js');
   sharedInto('backend/constants.gs');
-  fs.writeFileSync(OUT, body);
+  /* THE BACKEND'S VERSION, FROM ITS CODE (owner queue 29 Nov, 9): a hash of every file Apps Script runs (this one's body included), so a
+     deploy that changes behaviour changes it and one that does not, does not; never bumped by hand. */
+  const h = require('crypto').createHash('sha256').update(body);
+  const files = JSON.parse(fs.readFileSync(path.join(ROOT, 'backend/files.json'), 'utf8')).filter(f => f !== 'cards-gen.gs' && f !== 'files.json');
+  files.forEach(f => { const p = path.join(ROOT, 'backend', f); h.update(f + '\0' + (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '')); });
+  fs.writeFileSync(OUT, body + '/* the code\'s own version (tools/cards-gen.js) */\nconst BACKEND_VERSION = "v-' + h.digest('hex').slice(0, 12) + '";\n');
   console.log('cards-gen: backend/cards-gen.gs written (' + TAKE.reduce((n, t) => n + t[1].length, 0) + ' names)');
 }
 module.exports = { cardTags, run, build, formsBlock, FORMS_RE, inkOf, cssTokens, DIGEST_INK_TOKENS };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/**", "style.css", "js/core.js#words", "tools/lib/lib-files.js"], "writes": ["js/qtypes.js#qengine", "js/form.js#forms", "js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};
+module.exports.io = {"reads": ["data/settings/**", "style.css", "js/core.js#words", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/find-parts.js", "js/library.js", "js/predicates-fig.js"], "writes": ["js/qtypes.js#qengine", "js/form.js#forms", "js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};
