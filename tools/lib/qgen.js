@@ -40,6 +40,7 @@ const HELP = {
   /* WORDS (English, tools/english-words.js): pick(i, 'a|b|c') is the i-th of a template's own list; gap(w) is w with its vowels after the
      first letter shown as _ (a word with none, its y) */
   pick: (i, list) => String(list).split('|')[i],
+  alts: s => String(s).split('/').join(' | '),            /* a term's forms (compound/compounding) as a key's accepted answers */
   gap: w => { const g = w[0] + w.slice(1).replace(/[aeiou]/g, '_'); return g !== w ? g : w[0] + w.slice(1).replace(/y/g, '_'); },
   /* right-angled trigonometry in degrees, as a GCSE question gives them; rd(n, d) is n to d decimal places as written (2 to 1 d.p. is 2.0) */
   sin: d => Math.sin(d * Math.PI / 180), cos: d => Math.cos(d * Math.PI / 180), tan: d => Math.tan(d * Math.PI / 180),

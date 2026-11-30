@@ -249,6 +249,9 @@
     { "subject": "english", "any": ["‘silent’ letters"], "skills": ["en-spell-y56"] },
     { "subject": "english", "any": ["using the prefix un–", "where no change is needed in the spelling of root words", "plural marker", "add suffixes to spell longer words"], "skills": ["en-affix-y12"] },
     { "subject": "english", "any": ["further prefixes and suffixes"], "skills": ["en-affix-y34"] },
-    { "subject": "english", "any": ["contracted forms", "apostrophes? to mark where letters are missing"], "skills": ["en-contract"] }
+    { "subject": "english", "any": ["contracted forms", "apostrophes? to mark where letters are missing"], "skills": ["en-contract"] },
+    { "subject": "english", "any": ["grammatical terminology", "learning the grammar for years? ", "linguistic and literary terminology", "grammatical terms"], "skills": ["en-term"] },
+    { "subject": "english", "any": ["morphology and etymology in spelling"], "skills": ["en-affix-y34"] },
+    { "subject": "english", "any": ["19 ?(th)? century novel", "classic literature", "pre-1914", "works from the 19th"], "skills": ["en-read-novel"] }
   ]
 }
