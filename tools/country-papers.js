@@ -117,11 +117,18 @@ async function main() {
   const hand = path.join(ROOT, 'data-private/paper-sources.json');
   if (fs.existsSync(hand)) {
     const H = JSON.parse(fs.readFileSync(hand, 'utf8')).filter(x => x.paper_id), C = new Map(p.map(x => [x.paper_id + '|' + x.role, x.url]));
+    /* an older hand id names no board (P-8382-…): it is the board's own paper whose id is the same with the board put in */
+    const ids = Object.values(countries.boards || {}).map(b => b.id), own = (x, b) => x.paper_id.startsWith('P-' + b + '-') ? x.paper_id : 'P-' + b + '-' + x.paper_id.slice(2);
+    const boardOf = x => ids.find(b => x.paper_id.startsWith('P-' + b + '-')) || ids.find(b => C.has(own(x, b) + '|' + x.role));
+    let lost = H.filter(x => !boardOf(x)).length;
     Object.values(countries.boards || {}).forEach(b => {
-      const mine = H.filter(x => x.paper_id.startsWith('P-' + b.id + '-')); let same = 0, other = [], none = [];
-      mine.forEach(x => { const u = C.get(x.paper_id + '|' + x.role); if (u === x.url) same++; else (u ? other : none).push(x.paper_id + ' ' + x.role); });
+      const mine = H.filter(x => boardOf(x) === b.id); let same = 0, other = [], none = [];
+      mine.forEach(x => { const u = C.get(own(x, b.id) + '|' + x.role); if (u === x.url) same++; else (u ? other : none).push(x.paper_id + ' ' + x.role); });
+      lost += none.length;
       console.log('  ' + b.id + ': of ' + mine.length + ' hand-listed files, ' + same + ' found at the same address, ' + other.length + ' at another of the board\'s own (' + other.slice(0, 4).join(', ') + '), ' + none.length + ' not found' + (none.length ? ' (' + none.slice(0, 4).join(', ') + ')' : ''));
     });
+    /* EVERY HAND-LISTED FILE FOUND: the hand list has done its job and goes, by itself (owner, 30 Nov: no manual steps) */
+    if (!lost && H.length) { fs.unlinkSync(hand); console.log('  the hand list is reproduced in full (' + H.length + ' files): data-private/paper-sources.json deleted'); }
   }
   console.log('country-papers ' + COUNTRY + ': ' + docs.length + ' subject documents, ' + q.length + ' qualifications from ' + new Set(q.map(x => x.board)).size + ' boards (' + unpaired + ' with no subject document named alike); ' + p.length + ' papers and mark schemes from the boards\' own pages');
 }
