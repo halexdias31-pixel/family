@@ -1,0 +1,48 @@
+# PAST PAPERS, MADE BY THE MACHINE AND PUT IN THE LEDGER BY THEMSELVES (L11, owner 30 Nov: nothing waits on a person).
+# Daily, and whenever the parser or the found papers change: every public paper we hold questions on is read with its mark scheme
+# (tools/paper-parse.js --words, PDFs cached between runs); each paper that comes through whole goes, as question words under the ids
+# we already hold, to the backend's machine door (backend/library-machine.gs), which checks and imports them through the one importer.
+# The words never touch the repository or the run's logs. The key is made from CLASP_CREDENTIALS, as the deploy makes its hash.
+name: papers
+on:
+  schedule:
+    - cron: '41 3 * * *'
+  push:
+    branches: [main]
+    paths: ['tools/paper-parse.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs']
+  workflow_dispatch:
+concurrency: { group: papers, cancel-in-progress: false }
+jobs:
+  papers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get install -y poppler-utils
+      - uses: actions/cache@v4
+        with:
+          path: .cache/papers
+          key: papers-${{ github.run_id }}
+          restore-keys: papers-
+      - name: Read the papers
+        run: node tools/paper-parse.js --words --pack "$RUNNER_TEMP/packs"
+      - name: Put them in the Ledger
+        env:
+          CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
+        run: |
+          [ -n "$CLASP_CREDENTIALS" ] || { echo "::notice::no CLASP_CREDENTIALS: nothing sent"; exit 0; }
+          node -e '
+            const fs=require("fs"),path=require("path"),c=require("crypto");
+            const key=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
+            const api=/const API\s*=\s*\x27([^\x27]+)\x27/.exec(fs.readFileSync("js/data.js","utf8"))[1], dir=process.argv[1];
+            (async()=>{ let bad=0;
+              for (const f of fs.existsSync(dir)?fs.readdirSync(dir).sort():[]) {
+                const pack=JSON.parse(fs.readFileSync(path.join(dir,f),"utf8"));
+                const r=await fetch(api,{method:"POST",body:JSON.stringify({action:"libImportMachine",ciKey:key,pack}),redirect:"follow"});
+                const d=await r.json().catch(()=>({error:"not json ("+r.status+")"}));
+                console.log(f+": "+(d.error?"refused: "+d.error:"imported "+JSON.stringify(d.counts||{})));
+                if (d.error) bad++;
+              }
+              process.exit(bad?1:0); })();' "$RUNNER_TEMP/packs"
