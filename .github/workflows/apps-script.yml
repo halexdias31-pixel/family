@@ -220,3 +220,6 @@ jobs:
       - name: Shred the credentials
         if: always()
         run: rm -f "$HOME/.clasprc.json" .clasp.json
+      - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
+        if: failure() && github.ref == 'refs/heads/main'
+        run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/data.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
