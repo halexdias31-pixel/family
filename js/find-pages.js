@@ -585,7 +585,9 @@ function facetAnswersSpec_(facet, values, then) {
   const inAccount = facet.field === 'kindLabel' && ACCOUNT.open && !((STUFF && STUFF.filters) || []).length;
   if (facet.field === 'kindLabel') values = (inAccount ? ACCOUNT_ORDER.filter(accountDoorSeen_) : FRONT_ORDER).map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
   const grid = numberedRun_(values);
-  const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true, act: 'facet-pick',
+  const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true,
+    /* A DOOR HOLDING NOTHING FOR YOU YET (no Docket items, no lessons) is greyed and does nothing: never a tap into "Nothing matches". */
+    act: facet.field === 'kindLabel' && v.none ? '' : 'facet-pick',
     data: Object.assign({ tag: tagOf_(facet.field), field: facet.field, value: v.value }, v.also && v.also.length ? { also: JSON.stringify(v.also) } : {}),
     label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
   /* AT THE DOORS IT IS NO FILTER (owner, 28 Nov): the first screen is exactly the two choices; deeper it stays, a real filter. */

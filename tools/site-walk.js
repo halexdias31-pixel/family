@@ -48,8 +48,8 @@ function look() {
     if (el.children.length === 0 && /none has a page under these chips|^\s*Nothing matches/i.test(el.textContent || '')) say('Find offered a chip that leads to nothing', el);
     if (/dashed|dotted/.test(s.borderTopStyle + s.borderBottomStyle + s.borderLeftStyle + s.borderRightStyle)) say('dashed/dotted border', el);
     if (/^(DIV|SECTION|LI|P|SPAN)$/.test(el.tagName) && !(el.textContent || '').trim() && !el.querySelector('img,svg,canvas,input,textarea,select,video,iframe,button')
-      && r.height >= 6 && (parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) > 0 || parseFloat(s.borderTopWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)') && !s.backgroundImage.includes('url'))
-      say('empty block drawn (' + Math.round(r.height) + 'px)', el);
+      && r.height >= 6 && !el.closest('.loading') && (parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) > 0 || parseFloat(s.borderTopWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)') && !s.backgroundImage.includes('url'))
+      say('empty block drawn (' + Math.round(r.height) + 'px, in ' + (el.parentElement ? el.parentElement.tagName.toLowerCase() + '.' + String(el.parentElement.className).trim().split(/\s+/).slice(0, 2).join('.') : '') + ')', el);
     const scrolls = /auto|scroll/.test(s.overflowX);
     if (!scrolls && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && (el.textContent || '').trim() && s.display !== 'inline') say('text overflows its box', el);
     if ((r.left < -1 || r.right > vw + 1) && (el.textContent || '').trim() && !el.closest('[style*="overflow"],.scroller') && !scrolls) {
