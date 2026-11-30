@@ -92,6 +92,71 @@
       "bytes": 165020,
       "text_sha256": "2165767e8058e2787710941c3dade904b073eccc5bb56581f73981cacb98edab",
       "fetched": "2026-11-26"
+    },
+    "english-nc-ks12": {
+      "subject": "english",
+      "doc": "nc-ks12",
+      "title": "National curriculum in England: English programmes of study, key stages 1 and 2 (DfE, September 2013, updated July 2014)",
+      "url": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7de93840f0b62305b7f8ee/PRIMARY_national_curriculum_-_English_220714.pdf",
+      "file": "english-nc-ks12.tsv",
+      "layout": "nc-years-english",
+      "sha256": "cafa62081e38ab50cca559580ed3afc98743e493cfc80670b41130c848d4017a",
+      "bytes": 1068791,
+      "text_sha256": "ed9d28d0968d7b0508865a3d8407a53b77ea757442eb72796edeb1dce54c7dc5",
+      "fetched": "2026-11-30"
+    },
+    "english-nc-ks3": {
+      "subject": "english",
+      "doc": "nc-ks3",
+      "title": "National curriculum in England: English programmes of study, key stage 3 (DfE, September 2013)",
+      "url": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7b8761ed915d4147620f6b/SECONDARY_national_curriculum_-_English2.pdf",
+      "file": "english-nc-ks3.tsv",
+      "layout": "nc-ks3-english",
+      "sha256": "08b0616a3faf6b493dd47b85c05fc46e3bde2ef3a497540c54b55cc20f22d5eb",
+      "bytes": 442057,
+      "text_sha256": "b7526c0d555844ee50af23f33a6e94b8eeada10cfa3b7703d4a77763a471f937",
+      "fetched": "2026-11-30"
+    },
+    "english-nc-ks4": {
+      "subject": "english",
+      "doc": "nc-ks4",
+      "title": "National curriculum in England: English programmes of study, key stage 4 (DfE, July 2014)",
+      "url": "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7585a1ed915d731495a9dd/KS4_English_PoS_FINAL_170714.pdf",
+      "file": "english-nc-ks4.tsv",
+      "layout": "nc-ks4-english",
+      "sha256": "07b0e2e924a59c9ed412c9810e1ab98ae22c2cb1158d16be96b6d7a8f56dcdc4",
+      "bytes": 174907,
+      "text_sha256": "9f31b7477dcf9731b759621aad949b7c5b852cb3dd00f300b71fcbfdf6d6c4c8",
+      "fetched": "2026-11-30"
+    },
+    "english-gcse-language": {
+      "subject": "english",
+      "doc": "gcse-language",
+      "title": "English language GCSE subject content and assessment objectives (DfE, June 2013)",
+      "url": "https://www.gov.uk/government/publications/gcse-english-language-and-gcse-english-literature-new-content",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7bfd7640f0b63f7572aa8b/GCSE_English_language.pdf",
+      "file": "english-gcse-language.tsv",
+      "layout": "gcse-english-language",
+      "sha256": "41c4d4f6d1b1afb8c0d2a39d436b7a33f793cc495565da3ebc085ff81ad962bc",
+      "bytes": 100403,
+      "text_sha256": "b2d1abc5f28336463aaa0e65670a3d79d1bc44949d11cbce29079193ee686d6b",
+      "fetched": "2026-11-30"
+    },
+    "english-gcse-literature": {
+      "subject": "english",
+      "doc": "gcse-literature",
+      "title": "English literature GCSE subject content and assessment objectives (DfE, June 2013)",
+      "url": "https://www.gov.uk/government/publications/gcse-english-language-and-gcse-english-literature-new-content",
+      "pdf": "https://assets.publishing.service.gov.uk/media/5a7ca069e5274a29d8363d20/GCSE_English_literature.pdf",
+      "file": "english-gcse-literature.tsv",
+      "layout": "gcse-english-literature",
+      "sha256": "6dec6fc05dd8998b5d6de5311826e98a396346c3593003c182fefa6b88d3165a",
+      "bytes": 102507,
+      "text_sha256": "d6d9b8d36e72755a82c20997c6659deb094af0980dd53cab8d68c45ae3debd29",
+      "fetched": "2026-11-30"
     }
   }
 }

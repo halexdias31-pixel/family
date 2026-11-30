@@ -365,4 +365,4 @@ main(module, () => {
   return run();
 });
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/curriculum/**", "data/settings/qgen-derived.json", "data/questions.json"], "writes": ["data/settings/curriculum/*/headings.json", "data/settings/curriculum/*/sources/tree-*.json", "docs/curriculum-diff-*.md"]};
+module.exports.io = {"reads": ["data/settings/curriculum/**", "data/settings/qgen-derived.json", "data/settings/qgen-english.json", "data/questions.json"], "writes": ["data/settings/curriculum/*/headings.json", "data/settings/curriculum/*/sources/tree-*.json", "docs/curriculum-diff-*.md"]};

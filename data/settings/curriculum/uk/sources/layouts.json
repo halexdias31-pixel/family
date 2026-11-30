@@ -2,7 +2,8 @@
   "about": "HOW EACH UK DOCUMENT IS PRINTED, as data (tools/spec-read.js reads every layout the same way; 26 Nov). `begin`/`end`: the bold line where the content starts and the line where it stops. `lines`: the first rule whose `if` a line meets (size, bold, left [min, max], text pattern) says what it is: `heading` (at `depth`; `prefix` is what it adds before its descendants' refs, $0 its text, $1 a group of its pattern), `skills` (a heading whose content is skills, not content: listed, never a node), `context` (a year heading: not listed, sets the year's level), `open`/`close` (statements are read only between them, when `opens` is set), `aside` (a heading whose statements are left out: Use of mathematics), `skip`. A heading printed over two lines (the same rule, within `wrapGap`) is one. `statement.start`: a statement's first line (a bullet or a number; continuation lines are indented further); `statement.code`: the strand letter a numbered statement's code starts with (GCSE maths N1). `levels`: `all` the document's own level, `year` a year heading's key stage, `bold` the level of a statement printed in bold (GCSE maths: Higher). `groupText`: a year document lists each section's own heading as a group. `minSize`: runs of type smaller than this (superscripts, stacked fractions) are left out. `levels` (top): each subject's levels in order.",
   "levels": {
     "maths": ["KS1", "KS2", "KS3", "GCSE Foundation", "GCSE Higher"],
-    "science": ["KS1", "KS2", "KS3", "GCSE Combined", "GCSE Separate"]
+    "science": ["KS1", "KS2", "KS3", "GCSE Combined", "GCSE Separate"],
+    "english": ["KS1", "KS2", "KS3", "KS4", "GCSE Language", "GCSE Literature"]
   },
   "layouts": {
     "gcse-maths": {
@@ -102,6 +103,11 @@
       ],
       "statement": { "start": "^[\u2022\uf0a7\uf0b7]\\s*" },
       "levels": { "all": ["KS3"] }
-    }
+    },
+    "nc-years-english": {"begin":"^Year 1 programme of study$","beginBold":true,"end":"^English Appendix 1","endBold":true,"minSize":16,"opens":true,"groupText":true,"lineTol":4,"lines":[{"if":{"bold":true,"text":"^Years? (\\d)(?: and \\d)? programme of study$"},"role":"context","depth":0,"prefix":"Y$1 "},{"if":{"bold":true,"size":[26,28]},"role":"skip"},{"if":{"bold":true,"text":"^Statutory requirements$"},"role":"open"},{"if":{"bold":true,"text":"^Notes and guidance"},"role":"close"},{"if":{"bold":true,"size":[17,19],"left":[80,95],"text":"^(Spoken language|Reading|Writing)"},"role":"heading","depth":1}],"statement":{"start":"^[\\uf0a7\\u2022]\\s*"},"levels":{"year":{"1":"KS1","2":"KS1","3":"KS2","5":"KS2"}}},
+    "nc-ks3-english": {"begin":"^Subject content$","beginBold":true,"end":"^Glossary for the programmes","endBold":true,"minSize":16,"lineTol":4,"lines":[{"if":{"size":[14,16]},"role":"skip"},{"if":{"bold":true,"size":[20,22]},"role":"heading","depth":1}],"statement":{"start":"^[\\uf0a7\\u2022]\\s*"},"levels":{"all":["KS3"]}},
+    "nc-ks4-english": {"begin":"^Key stage 4","beginBold":true,"end":"^Glossary for the programmes","endBold":true,"minSize":16,"lineTol":4,"lines":[{"if":{"size":[14,16]},"role":"skip"},{"if":{"bold":true,"size":[20,22]},"role":"heading","depth":1}],"statement":{"start":"^[\\uf0a7\\u2022]\\s*"},"levels":{"all":["KS4"]}},
+    "gcse-english-language": {"begin":"^Scope of study","beginBold":true,"end":"^Assessment objectives","endBold":true,"minSize":16,"lineTol":4,"lines":[{"if":{"bold":true,"size":[20,22]},"role":"heading","depth":1}],"statement":{"start":"^[\\uf0a7\\u2022]\\s*"},"levels":{"all":["GCSE Language"]}},
+    "gcse-english-literature": {"begin":"^Scope of study","beginBold":true,"end":"^Assessment objectives","endBold":true,"minSize":16,"lineTol":4,"lines":[{"if":{"bold":true,"size":[20,22]},"role":"heading","depth":1}],"statement":{"start":"^[\\uf0a7\\u2022]\\s*"},"levels":{"all":["GCSE Literature"]}}
   }
 }
