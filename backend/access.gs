@@ -684,6 +684,33 @@ function wedLesson2DecRun_() {
   return 'the Wednesday lesson made (60 minutes, P012 and P013 varying, @family)';
 }
 
+/* THE SUNDAY PARENT EMAIL SENT (owner, 30 Nov: his go-ahead): `weekly_digest` send, at the hour on the config tab (weekly_digest_hour, the
+   owner's 18:00, London: his time zone, DIGEST_TZ), booked by installWeeklyDigest_. Each child's lesson comments go beside their practice. */
+const DIGEST_SEND_1DEC = { mode: 'send', hour: '18' };
+function digestSendWrong_() {
+  clearCache();
+  const cfg = config(), bad = [];
+  if (digestMode_(cfg) !== DIGEST_SEND_1DEC.mode) bad.push('weekly_digest is ' + digestMode_(cfg));
+  if (digestHour_(cfg) !== +DIGEST_SEND_1DEC.hour) bad.push('weekly_digest_hour is ' + digestHour_(cfg));
+  if (!digestScheduled_(DIGEST_RUN)) bad.push('no Sunday run booked');
+  else if (digestBookedHour_(cfg) !== +DIGEST_SEND_1DEC.hour) bad.push('booked at ' + digestBookedHour_(cfg));
+  return bad.join('; ');
+}
+function digestSend1DecRun_() {
+  if (!digestSendWrong_()) return 'nothing to do';
+  withWriteLock_(() => {
+    clearCache();
+    const t = read(TAB.config);
+    if (!t.sheet) throw new Error('no config tab');
+    [['weekly_digest', DIGEST_SEND_1DEC.mode], ['weekly_digest_hour', DIGEST_SEND_1DEC.hour]].forEach(([k, v]) => {
+      const row = t.rows.find(x => norm(x.key) === k);
+      if (row) setCell(t, row, 'value', v); else addRow(t, { key: k, value: v, what_it_does: '' }); });
+  }, { block: true, wait: 30000 });
+  clearCache();
+  installWeeklyDigest_();
+  return 'the Sunday parent email set to send at ' + DIGEST_SEND_1DEC.hour + ':00 London';
+}
+
 /* SATURDAY'S LESSON (owner, 30 Nov): the owner's personal client P011, weekly on Saturdays at 09:00 from 5 Dec, GCSE, paid by his
    parent P004; `through` Personal, so it makes no business invoice (lessonOursPure_) and shows on the owner's Docket. No past lesson of his
    is in the Ledger, so its length is the owner's usual personal lesson (120 minutes, as his other weekly family lessons) and it has no place yet. */
@@ -991,6 +1018,11 @@ const MIGRATIONS = [
     backups: [],
     what: "the regular clients' lessons not as their session rows say (a day range read as its ends, a paying parent listed as a learner, an online Meet link missed) made again",
     run: () => sessionDaysFix30NovRun_() },
+  { id: 'digest-send-1dec',
+    retry: true,
+    proof: () => digestSendWrong_(),
+    what: "the Sunday parent email sent for real at 18:00 London (weekly_digest send, weekly_digest_hour 18), with each child's lesson comments beside their practice, to that child's parents only",
+    run: () => digestSend1DecRun_() },
   { id: 'wed-lesson-2dec',
     retry: true,
     proof: () => wedLessonWrong_(),

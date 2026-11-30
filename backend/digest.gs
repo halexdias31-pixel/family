@@ -55,6 +55,12 @@ function digestPlan_(week, subRows, peopleRows, parentsOf, look) {
   const byId = {};
   (peopleRows || []).forEach(p => { const id = S(p && p.person_id); if (id && !byId[id]) byId[id] = p; });
   const per = digestLearners_(week, subRows);
+  /* THE WEEK'S LESSON COMMENTS (owner, 30 Nov): each child's saved words (people.lesson_comments, {day: words}) for the days of this week,
+     beside what they practised; a child with comments and no practice is told about too. To that child's parents only (digestReach_). */
+  Object.keys(byId).forEach(pid => { const cs = digestComments_(byId[pid], week);
+    if (!cs.length) return;
+    const L = per[pid] || (per[pid] = { id: pid, fresh: [], again: [], days: [], count: 0 });
+    L.comments = cs; });
   const learners = [], emails = [], unreachable = [];
   Object.keys(per).forEach(pid => {
     const L = per[pid];
@@ -88,6 +94,13 @@ function digestPlan_(week, subRows, peopleRows, parentsOf, look) {
   });
   learners.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   return { week: week, learners: learners, emails: emails, unreachable: unreachable, look: look || {} };
+}
+
+/* ONE CHILD'S LESSON COMMENTS IN THE WEEK, by day: [{ day, words }]. Pure. */
+function digestComments_(person, week) {
+  let all = {}; try { all = JSON.parse(S(person && person.lesson_comments) || '{}') || {}; } catch (e) { all = {}; }
+  return Object.keys(all).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= week.start && d <= week.end && S(all[d]).trim()).sort()
+    .map(d => ({ day: d, words: S(all[d]).trim().slice(0, 1000) }));
 }
 
 /* EACH LEARNER'S QUESTIONS IN A SPAN, ONE LINE EACH — the week's email and the History card's one day (`postHistory_`) fold the same way. */
@@ -238,12 +251,14 @@ function digestRender_(L, P, week, look) {
     /* THE KEY IS FOR THE PLAIN BODY: in the HTML each card says its verdict in words (380). */
     const lead = (k === 1 ? first : partSay) + (said ? (Q.fromLib ? ' How each one went: ' : ' Beside each one is how it went: ') + said + '.' : '') + (k === 1 ? unnamed : '');
     const p = emailP_;
-    const body = p(esc(S(hi))) + (k === 1 ? p(esc(S(first + unnamed))) + (partSay ? p(esc(S(partSay))) : '') + S0.html : p(esc(S(partSay))))
+    /* THE WEEK'S LESSON COMMENTS, in the first part, after the summary (owner, 30 Nov). */
+    const C = k === 1 ? digestCommentsOut_(L.comments) : { html: '', lines: [] };
+    const body = p(esc(S(hi))) + (k === 1 ? p(esc(S(first + unnamed))) + (partSay ? p(esc(S(partSay))) : '') + S0.html + C.html : p(esc(S(partSay))))
       + Q.html + (moreSay ? p(esc(S(moreSay))) : '')
       + p(esc(S(foot)), 'margin:24px 0 0;color:' + ink.dim + ';font-size:12px');
     return {
       subject: subject + (of > 1 ? ' (part ' + k + ' of ' + of + ')' : ''),
-      text: [hi, '', lead].concat(k === 1 && partSay ? [partSay] : [], k === 1 ? S0.lines : [], ['']).concat(Q.lines, moreSay ? [moreSay, ''] : [], [foot]).join('\n'),
+      text: [hi, '', lead].concat(k === 1 && partSay ? [partSay] : [], k === 1 ? S0.lines.concat(C.lines) : [], ['']).concat(Q.lines, moreSay ? [moreSay, ''] : [], [foot]).join('\n'),
       /* THE ONE EMAIL FRAME (email.gs `emailFrame_`), the frame every email the site sends is in. */
       html: emailFrame_(body),
     };
@@ -272,6 +287,15 @@ function digestRender_(L, P, week, look) {
   }
   const parts = chunks.map((list, i) => out(one(list, i + 1, chunks.length, true, i === chunks.length - 1)));
   return Object.assign({}, parts[0], { parts: parts });
+}
+
+/* THE LESSON COMMENTS AS THE EMAIL SAYS THEM: "From the lessons:" then each day's words. */
+function digestCommentsOut_(cs) {
+  if (!Array.isArray(cs) || !cs.length) return { html: '', lines: [] };
+  const NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const day = d => NAMES[new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay()];
+  return { html: emailP_('<b>From the lessons:</b>') + cs.map(c => emailP_('<b>' + esc(day(c.day)) + ':</b> ' + esc(c.words))).join(''),
+           lines: ['', 'From the lessons:'].concat(cs.map(c => day(c.day) + ': ' + c.words)) };
 }
 
 /* THE QUESTIONS THE LIST CAN NAME (a label that is not hidden and not only its key), in the order `digestShown_` prints them: heading, then number. */
