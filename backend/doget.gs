@@ -14,7 +14,9 @@ function doGet(e) {
     const mark = n => { timings[n] = Date.now() - t0; };
     const p = (e && e.parameter) || {};
     /* THE KEEP-AWAKE PING (`keepWarm`, core.gs): answered before any sheet, cache or sign-in work (by `jsonRaw_`: jsonOut's strips read sheets, and a ping carries no name), so it costs milliseconds. */
-    if (p.ping) return jsonRaw_(JSON.stringify({ ok: true, ping: 1, v: BACKEND_VERSION }));
+    /* `?ping=setup` (the Apps Script workflow, after each deploy; owner 30 Nov: nothing manual): the setup and the pending one-off jobs
+       booked to run a moment later in their own trigger, as an admin's load books them; the answer is the same ping. */
+    if (p.ping) { if (S(p.ping) === 'setup') setupOnAdminLoad_(); return jsonRaw_(JSON.stringify({ ok: true, ping: 1, v: BACKEND_VERSION })); }
     /* THE OWNER'S PLAIN-TEXT DOCKET (NOW, NEXT step 3; post-account.gs docketAddress_): `?docket=` (or a `do=` without it) is answered as text, never the payload. */
     if (p.docket != null || p.do != null) return docketAddress_(p);
 

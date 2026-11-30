@@ -25,7 +25,8 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [ ] 30 Nov: no duplicate cards.
 - [ ] 30 Nov: no empty or Coming-soon cards.
 - [ ] 30 Nov: Progress lines say their subject.
-- [ ] 30 Nov: PINs stored hashed.
+- [x] 30 Nov: PINs stored hashed. (PR 869)
+- [x] 30 Nov: nothing manual: the PIN backup drops itself at each person's sign-in; the reset PIN held hashed, fresh each time; one-off jobs run after each deploy and every 5 minutes, never waiting for an admin; backups expire after 30 days. (backend PR)
 - [ ] 30 Nov: question ids immutable, generated words computed, a tenth kept check (check: PR 852).
 - [ ] 30 Nov: a site-wide sweep of ids and facts stored twice.
 - [x] 30 Nov: diagrams, pictures, timings and the pad derived from base facts (PRs 844, 845, 849).
@@ -96,7 +97,7 @@ Y5. **OPEN** Progress: every "Not started N papers" line labelled from its data 
 Y6. **OPEN** The undecided "Rename every username" admin tool removed until decided.
 Y7. **OPEN** "Picture: Your photo is your picture." cut.
 Y8. **OPEN** "Your manager" options are the admin roster derived from roles, not a hand list (check).
-Y9. **DONE (backend PR; migration pins-hashed-30nov runs itself; `?run=forgetPinBackup` drops the plain backup once sign-in is seen working)** SECURITY: sign-in PINs stored as a salted hash, not digits (booking.gs PIN compare); a migration hashes the existing ones (re-run a no-op, nobody locked out); PIN and kept checks run.
+Y9. **DONE (backend PR; migration pins-hashed-30nov runs itself; the plain backup drops itself per person at sign-in, the rest after 30 days)** SECURITY: sign-in PINs stored as a salted hash, not digits (booking.gs PIN compare); a migration hashes the existing ones (re-run a no-op, nobody locked out); PIN and kept checks run.
 
 ## OPEN, learning content (owner unpaused 30 Nov: "Unpause anything"), children first
 What Ernie (practice questions) and Finley (maths, English, sciences, past papers, library) meet this week comes first; the larger web/taxonomy work after.

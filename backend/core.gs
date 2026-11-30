@@ -611,7 +611,9 @@ function warmPayload() {
 /* THE KEEP-AWAKE (owner, 13 Nov): a ping every 5 minutes so a visitor never waits for a cold start; `?ping=1` touches no sheet, so it is cheap. */
 const KEEP_WARM_FN = 'keepWarm';
 /* The trigger's handler. Public: a trigger cannot call a name ending _. */
-function keepWarm() { return keepWarm_(); }
+/* AND THE SETUP (owner, 30 Nov: nothing waits on a person): every five minutes the one-off jobs still pending and the keep-booked jobs run here,
+   so no job waits for an admin to open the site. `autoMigrate_` reads only script properties when nothing is due. */
+function keepWarm() { const out = keepWarm_(); try { setupWork_(); } catch (err) { Logger.log('keepWarm setup: ' + err); } return out; }
 function keepWarm_() {
   try {
     const url = webAppUrl_();
