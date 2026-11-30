@@ -249,7 +249,8 @@ const isTimetable_ = list => (list || []).length > 12
 const isLibraryCard_ = f => /^lib\d+_(name|no|pin)$/.test(String(f || ''));
 
 /* ---------- AND `library_note` IS NOT DRAWN, WHATEVER THE BACKEND SENDS § */
-const RETIRED_FIELDS_ = ['library_note'];
+/* NOT ASKED ON A TUTOR'S CARD (owner, 30 Nov): no family's booking decision uses three adjectives, a typed headline or typed years (experience is derived). */
+const RETIRED_FIELDS_ = ['library_note', 'headline', 'years_experience'].concat(ADJECTIVE_FIELDS);
 
 /* ---------- AND A DATE OF BIRTH IS THREE BOXES, NOT ONE § */
 const isDobBox_ = f => /^dob_[dmy]$/.test(String(f || ''));
