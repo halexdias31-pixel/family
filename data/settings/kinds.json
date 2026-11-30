@@ -4026,7 +4026,11 @@
    },
    "see": {
     "who": "self, family, staff, admin"
-   }
+   },
+   "fields": [
+    {"f": "title", "type": "text", "max": 80},
+    {"f": "subject", "type": "text", "max": 40}
+   ]
   },
   "push_token": {
    "sheet": {

@@ -102,7 +102,7 @@ function postWorkFile_(body, action) {
     pics.forEach((x, i) => ids.push(folder.createFile(Utilities.newBlob(Utilities.base64Decode(S(x).split(',')[1] || ''), 'image/jpeg', id + '-' + (i + 1) + '.jpg')).getId()));
   } catch (err) { return jsonOut({ success: false, message: 'Drive would not take the pages right now — try again later.' }); }
   const put = itemPut_('work_file', null, { work_id: id, person_id: of, uploaded_by: S(me.person_id), uploaded_at: new Date(),
-              title: S(body.title).trim().slice(0, 80), subject: S(body.subject).trim().slice(0, 40), pages: ids.join(' '), deleted_at: '' });
+              title: S(body.title).trim(), subject: S(body.subject).trim(), pages: ids.join(' '), deleted_at: '' });
   if (put) return jsonOut({ success: false, message: put });
   return jsonOut({ success: true, id: id, pages: ids.length });
 }
