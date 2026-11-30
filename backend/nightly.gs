@@ -80,7 +80,7 @@ function nightlyJob_(id, fn) {
   const props = PropertiesService.getScriptProperties();
   const t0 = Date.now();
   try { const out = fn(); quotaUse_('runMs', Date.now() - t0); props.deleteProperty('FAILED_' + id); props.setProperty('RAN_' + id, new Date().toISOString()); return out; }
-  catch (err) { props.setProperty('FAILED_' + id, String((err && err.message) || err).slice(0, 300)); alarm_('nightly job ' + id + ' failed: ' + err); throw err; }
+  catch (err) { props.setProperty('FAILED_' + id, String((err && err.message) || err).slice(0, 300)); alarm_('nightly job ' + id + ' failed: ' + err); throw err; } // base: the FAILED_<id> length the setup card shows (setup.gs)
 }
 
 /* ---------- ALARMS (owner, 30 Nov): a backend exception, a failed time-trigger job, or a red workflow on main emails the owner only,
@@ -90,7 +90,7 @@ function alarm_(what) {
   try {
     const props = PropertiesService.getScriptProperties();
     const q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]').slice(-49);
-    q.push(Utilities.formatDate(new Date(), 'Europe/London', 'd MMM HH:mm') + '  ' + S(what).slice(0, 300));
+    q.push(Utilities.formatDate(new Date(), 'Europe/London', 'd MMM HH:mm') + '  ' + S(what).slice(0, 300)); // base: the FAILED_<id> length (setup.gs)
     props.setProperty('ALARM_QUEUE', JSON.stringify(q));
     const wait = Number(props.getProperty('ALARM_SENT_AT') || 0) + ALARM_HOUR - Date.now();
     if (wait <= 0) return alarmFlush();
@@ -148,7 +148,7 @@ function quotaReport_() {
   const props = PropertiesService.getScriptProperties();
   let u = {}; try { u = JSON.parse(props.getProperty('QUOTA_USE') || '{}'); } catch (err) { u = {}; }
   if (u.day !== quotaDay_()) u = {};
-  const left = MailApp.getRemainingDailyQuota(), work = left > 100;
+  const left = MailApp.getRemainingDailyQuota(), work = left > 100; // base: Google's free-account daily email quota
   const lim = work ? { emails: 1500, runMin: 360, fetches: 100000 } : { emails: 100, runMin: 90, fetches: 20000 };
   let cells = 0;
   SpreadsheetApp.openById(ledgerId_()).getSheets().forEach(sh => { cells += sh.getMaxRows() * sh.getMaxColumns(); });
@@ -157,7 +157,7 @@ function quotaReport_() {
     emailsPct: pc(Math.max(0, lim.emails - left), lim.emails), runtimePct: pc((u.runMs || 0) / 60000, lim.runMin),
     fetchPct: pc(u.fetches || 0, lim.fetches), cellsPct: pc(cells, 1e7) };
   props.setProperty('QUOTA_REPORT', JSON.stringify(out));
-  const high = ['emailsPct', 'runtimePct', 'fetchPct', 'cellsPct'].filter(k => out[k] >= 80);
+  const high = Object.keys(out).filter(k => /Pct$/.test(k)).filter(k => out[k] >= 80); // base: the owner's 80% warning line (30 Nov)
   if (high.length) alarm_('near a Google limit: ' + high.map(k => k.replace('Pct', '') + ' ' + out[k] + '%').join(', '));
   return out;
 }

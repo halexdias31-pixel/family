@@ -340,7 +340,7 @@ document.addEventListener('change', e => {
 });
 function settingsKeep_(id) {
   /* AND THE YOU COLUMN, WHILE A CARD ON IT IS BEING EDITED (`cardEditHtml_`) — the same rule for the same reason: § */
-  if (['tutors', 'students', 'parents'].indexOf(id) !== -1 && USER) {
+  if (PEOPLE_COLS_.indexOf(id) !== -1 && USER) {
     const acc = $('s-' + id);
     /* AND STUDENT SETTINGS' CARDS, and the card editors and person forms on the people columns (453). */
     return !!(acc && acc.querySelector('.card-ed .me-form[data-dirty], .is-sending .card-ed, .me-form[data-dirty], .me-form.is-sending'));

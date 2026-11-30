@@ -74,4 +74,4 @@ function run() {
 }
 if (require.main === module) run();
 module.exports = { run };
-module.exports.io = { reads: ['data/settings/qgen.json', 'data/settings/curriculum/uk/maths.json', 'data/questions.json', 'data-private/questions.json'], writes: ['data/settings/qgen-ranges.json'] };
+module.exports.io = { reads: ['data/settings/qgen.json', 'data/settings/curriculum/uk/maths.json', 'data/questions.json#papers', 'data-private/questions.json#papers'], writes: ['data/settings/qgen-ranges.json'] };

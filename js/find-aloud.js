@@ -239,7 +239,6 @@ function readAloudLines_(x) {
 }
 
 /* ---------- MATHS, SAID THE WAY A TEACHER SAYS IT -------------------------------------------- */
-const SAY_NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const SAY_NTH = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'],
   6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'],
   11: ['eleventh', 'elevenths'], 12: ['twelfth', 'twelfths'], 100: ['hundredth', 'hundredths'], 1000: ['thousandth', 'thousandths'] };
@@ -253,7 +252,7 @@ const isBox_ = s => /^\s*(\?|□|☐|)\s*$/.test(s);
 function sayFrac_(n, d) {
   n = String(n).trim(); d = String(d).trim();
   const nth = /^\d+$/.test(d) ? SAY_NTH[+d] : null;
-  if (nth && /^\d+$/.test(n) && +n <= 12) return SAY_NUM[+n] + ' ' + nth[+n === 1 ? 0 : 1];
+  if (nth && /^\d+$/.test(n) && +n < MARK_NUM_WORDS.length) return MARK_NUM_WORDS[+n] + ' ' + nth[+n === 1 ? 0 : 1];
   if (nth && isBox_(n)) return 'how many ' + nth[1];
   return (isBox_(n) ? 'what' : n) + ' over ' + (isBox_(d) ? 'what' : d);
 }
