@@ -8,9 +8,9 @@
   "_about": "THE ROLES (owner, 17 Nov), one place: `ids` in order of precedence (the first a person holds is their main role) — each its label, the old words that mean it (`aliases`), what the app calls it (`app`), its rank (people.gs rankOf; a `pending` tutor keeps their other rank), the permission tier its rank maps to (actions.json `roles`), whether a person may tick it for themselves (`self`), and `signIn: false` for a role that never signs in (a contact, owner 17 Nov: a person with no account, never listed, who may have facts; authWhoIs_ gives such a row no token). `default` is a blank role cell; `guest` is nobody signed in: they see and use what `as` (a student) does, but `keeps: false`, nothing they do is sent to be saved (owner, 28 Nov; js/shell-click.js `guestUnkept_`), and as a child may be behind the screen, no prices (`may.prices`). `titles` decide nothing. `tiers` and `ranks` are each in order, lowest first. `notify`: the roles an email reaches somebody by (constants.gs NOTIFY_ALL_ROLES). `form`: the roles the admin's people form ticks, in the order it draws them (people.gs PEOPLE_ROLES_).",
   "ids": {
    "admin": {"label": "Admin", "aliases": ["administrator"], "rank": "admin", "tier": "admin", "self": false},
-   "tutor": {"label": "Tutor", "aliases": ["teacher"], "rank": "staff", "tier": "member", "self": true, "pending": true},
-   "client": {"label": "Client", "aliases": ["parent", "guardian"], "app": "parent", "rank": "client", "tier": "member", "self": true},
-   "student": {"label": "Student", "aliases": ["kid", "child", "pupil"], "app": "kid", "rank": "student", "tier": "child", "self": true},
+   "tutor": {"label": "Tutor", "aliases": ["teacher"], "rank": "staff", "tier": "member", "self": true, "pending": true, "say": "You teach here. Teaching starts with \"Apply to teach\" on Tutor settings."},
+   "client": {"label": "Client", "aliases": ["parent", "guardian"], "app": "parent", "rank": "client", "tier": "member", "self": true, "say": "A parent or payer. You book and pay for sessions."},
+   "student": {"label": "Student", "aliases": ["kid", "child", "pupil"], "app": "kid", "rank": "student", "tier": "child", "self": true, "say": "You are the one learning. Only @family. can change a student account back."},
    "contact": {"label": "Contact", "aliases": [], "rank": "contact", "tier": "anyone", "self": false, "signIn": false}
   },
   "default": "client",
@@ -37,6 +37,7 @@
  },
  "limits": {
   "_about": "LIMITS BOTH SIDES KEEP (owner, 20 Nov): how many photos, jobs and library cards a profile holds, favourite links and their title and address lengths, and the weekly email's word cap. Backend constants read these; the site reads SHARED_SETTINGS.limits.",
+  "docketTextMax": 300,
   "photoMax": 8,
   "jobMax": 6,
   "libraryCards": 5,
@@ -96,6 +97,7 @@
    {"level": "University", "rung": 5, "stages": [], "tiers": ["FHEQ 4", "FHEQ 5", "FHEQ 6", "FHEQ 7"], "says": ["Degree", "Undergraduate", "FHEQ", "MSOR"]}
   ],
   "quals": {
+   "certs": {"_about": "THE CERTIFICATES (not a subject taught): a qualification whose subject is one of `subjects` or whose level is one of `levels` (the DBS check levels) is a certificate, both sides (js/me-shelves.js, backend/core.gs).", "subjects": ["PGCE", "QTS", "DBS", "First Aid", "DofE Gold"], "levels": ["Basic", "Standard", "Enhanced"]},
    "teachBelow": {"_about": "WHAT A TUTOR TEACHES IS DERIVED FROM THEIR QUALIFICATIONS (owner queue 29 Nov): a qualification at this rung in a subject teaches that subject at every ladder level whose rung is below it. Rungs are the levels list's (GCSE 3, A-Level 4, University 5).", "Doctorate": 6, "Master's degree": 6, "PGCE": 5, "Bachelor's degree": 5, "Foundation Degree": 5, "HND": 5, "HNC": 5, "International Baccalaureate": 4, "A-Level": 4, "T Level": 4, "BTEC": 4, "AS": 4, "IGCSE": 3, "GCSE": 3},
    "_about": "A QUALIFICATION'S LEVEL (owner, 18 Nov): always one of `list`, which is in order, highest first — a person's qualifications are sorted by it, so the most important never fall off. A stored spelling in `says`, or any library level's `says` above, is read as its canonical name by qualLevel_ (js/data.js), on the site and the server alike. The qualification form offers `list`.",
    "list": ["Doctorate", "Master's degree", "PGCE", "Bachelor's degree", "Foundation Degree", "HND", "HNC", "Diploma", "Access to HE", "International Baccalaureate", "A-Level", "T Level", "BTEC", "AS", "IGCSE", "GCSE", "Certificate", "11+", "SATs", "Entry Level", "Enhanced", "Standard", "Basic"],

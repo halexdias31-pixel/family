@@ -22,10 +22,19 @@ function files() {
   return [...new Set(out.split('\0').filter(Boolean))].filter(f => !NOT(f) && fs.existsSync(path.join(ROOT, f))).sort();
 }
 
+/* EACH BUNDLE SAYS WHICH STAMP IT IS (owner, 30 Nov: a deploy sat stale for ten minutes): GitHub Pages can serve the new index.html while
+   its edge still has the old bundle, and caches that old body under the new `?t=` for max-age. The bundle's last line names its stamp;
+   index.html's staleBundle_ reloads with a fresh `?t=` when they differ. The line is left out of the hash, so the stamp is still the files'. */
+const SEAL = /\n;window\.BUNDLE_STAMP='[0-9a-f]*';[^\n]*\n?$/;
+const unseal_ = (buf, f) => (/^bundle\/.*\.js$/.test(f) ? Buffer.from(buf.toString('utf8').replace(SEAL, '')) : buf);
+function seal_(now) {
+  files().filter(f => /^bundle\/.*\.js$/.test(f)).forEach(f => { const p = path.join(ROOT, f), s = fs.readFileSync(p, 'utf8').replace(SEAL, '');
+    fs.writeFileSync(p, s + "\n;window.BUNDLE_STAMP='" + now + "';if (window.BUILD_STAMP && window.BUILD_STAMP !== '" + now + "' && window.staleBundle_) staleBundle_();\n"); });
+}
 function stamp() {
   const h = crypto.createHash('sha256');
   const list = files();
-  for (const f of list) { h.update(f + '\0'); h.update(fs.readFileSync(path.join(ROOT, f))); h.update('\0'); }
+  for (const f of list) { h.update(f + '\0'); h.update(unseal_(fs.readFileSync(path.join(ROOT, f)), f)); h.update('\0'); }
   return { stamp: h.digest('hex').slice(0, 12), n: list.length };
 }
 
@@ -36,6 +45,7 @@ function run() {
   if (!m) throw new Error("build-stamp: index.html has no `var BUILD_STAMP = '…';` line — nothing to stamp");
   const { stamp: now, n } = stamp();
   fs.writeFileSync(path.join(path.dirname(HTML), 'stamp.txt'), now + '\n');
+  seal_(now);
   if (m[1] === now) console.log(`build-stamp: ${now} already (${n} files)`);
   else { fs.writeFileSync(HTML, html.replace(RE, `var BUILD_STAMP = '${now}';`)); console.log(`build-stamp: ${m[1] || '(empty)'} -> ${now} (${n} files)`); }
 }
