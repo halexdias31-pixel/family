@@ -251,7 +251,7 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
 :is(.kc-embed, .kc-set) label.field > input, :is(.kc-embed, .kc-set) label.field > select, :is(.kc-embed, .kc-set) .many-sum {
   flex: 1 1 55%; min-width: 0; min-height: 0; height: var(--s6); padding: 0 var(--s2); }
 :is(.kc-embed, .kc-set) label.field > select, :is(.kc-embed, .kc-set) .many-sum { padding-right: calc(var(--sel-at) + var(--sel-tri) + var(--um9)); }
-:is(.kc-embed, .kc-set) .many-sum { line-height: var(--u4); }
+:is(.kc-embed, .kc-set) .many-sum { line-height: var(--u4); height: auto; min-height: var(--s6); white-space: normal; overflow-wrap: anywhere; } /* a several-of-a-list face wraps in a narrow card ("Tap to choose" ran out of its fixed-height box, site-walk 30 Nov) */
 /* THE VENUES' OWN SUMMARY IS THE FOLD'S LINE — the ticks are drawn open inside it (`ceWhere_`). */
 :is(.kc-embed, .kc-set) .ce-fold .field.many { display: block; border: 0; min-height: 0; }
 :is(.kc-embed, .kc-set) .ce-fold .many-cap, :is(.kc-embed, .kc-set) .ce-fold .many-sum { display: none; }

@@ -285,7 +285,7 @@ function ceSums_(form) {
 function ceGlanceSay_(get) {
   const g = f => String(get(f) == null ? '' : get(f)).trim();
   const range = (a, b, unit) => (g(a) || g(b)) ? (g(a) || '?') + '–' + (g(b) || '?') + unit : '';
-  return [g('years_experience') ? g('years_experience') + ' yrs' : '', g('favourite_colour'),
+  return [g('favourite_colour'),
     range('age_min', 'age_max', ''), range('min_hours', 'max_hours', ' h')].filter(Boolean).join(' · ') || 'none';
 }
 /* BY AREA, NOT BY LIBRARY (owner, 8 Nov: "the operation will grow"): a tick an area; every venue stays in the data, and a tick adds or drops all of its area's. */

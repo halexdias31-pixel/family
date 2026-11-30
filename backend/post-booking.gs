@@ -441,6 +441,7 @@ function postMakeLesson_(body, action, began) {
 /* A PERSON'S DOCKET ITEMS (their todo cell's one list), read; never throws. */
 function docketItemsOf_(p) {
   let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
+  dkCycleSet_(got);
   return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
 }
 /* THE ITEM OFF THE DOCKET (it is now the lesson, kept once): '' or why not. */

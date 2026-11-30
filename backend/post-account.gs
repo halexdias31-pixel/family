@@ -718,6 +718,7 @@ function docketAddress_(p) {
   if (!me || !S(me.person_id)) return say(text_('err-docket-owner'));
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
+  dkCycleSet_(got);
   const lists = got && Array.isArray(got.lists) ? got.lists : [], items = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
   docketPoolsSet_();
   /* HOW LONG TO GET THERE (owner, 29 Nov): each event's `lead` worked out from its place, for the plan only; never saved (the tidy drops it). */

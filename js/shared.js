@@ -422,13 +422,10 @@ function tutorCardOf_(r, max) {
       .filter(o => o.role || o.where).slice(0, m.jobs || Infinity),
     /* THE OTHER PHOTOGRAPHS, links only, without the face. */
     photos: photos.map(S).filter((v, i, all) => /^https?:\/\//i.test(v) && v !== face && all.indexOf(v) === i).slice(0, m.photos || Infinity),
-    tags: [r.adjective_1, r.adjective_2, r.adjective_3].map(S).filter(Boolean),
-    /* THE HEADLINE IN QUOTATION MARKS (owner, 17 Nov), added once here, never doubled. */
-    description: S(r.headline) ? '“' + S(r.headline).replace(/^["“”']+|["“”']+$/g, '') + '”' : '',
-    /* THE ONE PLACE A CARD SAYS (owner, 18 Nov): their town, not the venues they picked. */
-    town: S(r.town),
+    /* NO ADJECTIVES, HEADLINE OR TYPED YEARS (owner, 30 Nov): no family's booking decision uses them; experience is derived (tutorOut_ `since`). */
+    /* WHERE THEY TEACH: their town and how far they travel, beside the venues they picked (tutorOut_ `venues`). */
+    town: S(r.town), travelKm: N(r.travel_km),
     rate: N(r.rate_per_hour),
-    yrsExp: S(r.years_experience),
     /* 0 means "no limit set"; blank means "no view", and the smallest real booking is one student for one hour. */
     minStudents: N(r.min_students) || 1, maxStudents: N(r.max_students),
     minHours: N(r.min_hours) || 1, maxHours: N(r.max_hours),
@@ -789,7 +786,10 @@ const dkMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.
 const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, 16);
 const dkEv_ = i => !!i && dkMin_(i.start) != null;
 const dkRep_ = i => !!i && i.repeat === '8h';
-const DK_CYCLE = ['06:00', '12:00', '18:00'];
+/* HIS DAY'S DIVISIONS ARE HIS OWN FACT (owner, 30 Nov: "06:00, 12:00 and 18:00"), kept in his todo cell as `cycle` (backend job
+   docket-cycle-1dec), never in code: dkCycleSet_ reads them from the cell wherever it is read. None given: one cycle a day, from midnight. */
+const DK_CYCLE = ['00:00'];
+const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); DK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => DK_CYCLE.push(x)); };
 const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, 10) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - 864e5); return (isNaN(d) ? now.slice(0, 10) : d.toISOString().slice(0, 10)) + '/' + DK_CYCLE.length; };
 const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
 const dkMarks_ = it => { const o = {}; (Array.isArray(it && it.marks) ? it.marks : []).forEach(s => { const m = /^(.+)=(\d+)$/.exec(String(s)); if (m) o[m[1]] = +m[2]; }); return o; };

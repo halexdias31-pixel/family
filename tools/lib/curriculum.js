@@ -31,8 +31,8 @@ const FIELD = 'dfe';
 const SUBJECTS = {
   maths: { tax: 'Maths', questions: rows => QI.mathsQuestions(rows) },
   science: { tax: 'Science', questions: rows => QI.scienceQuestions(rows) },
-  /* English (30 Nov): the tree and its generated questions; no paper question is tagged to it yet */
-  english: { tax: 'English', questions: () => [] },
+  /* English (30 Nov): its papers' questions are tagged by their words (`by_words`, nodesOf) */
+  english: { tax: 'English', questions: rows => { const D = docs(rows); return rows.filter(r => r.kind === 'question' && D[r.paper_id] && /^English/.test(S(D[r.paper_id].subject)) && !/ESL/.test(S(D[r.paper_id].level))); } },
 };
 
 /* EVERY COUNTRY FILE IN `dir` (default the live folder): [{ country, subject, file, T }], countries A–Z, subjects in SUBJECTS order. */
@@ -99,8 +99,34 @@ function nodesOf(r, e, X, D, QT, others) {
   if ((T.ideas || {})[S(r.idea_id)]) want.push(T.ideas[S(r.idea_id)]);
   S(r.spec_ref).split(/[\s,]+/).filter(Boolean).forEach(ref => { const v = specNode(ref, T, X); if (v) want.push(v); });
   QI.atoms(r.topics).forEach(t => { const v = (T.topic || {})[t] || (T.ideas || {})[(QT.topic || {})[t]]; if (v) want.push(v); });
+  if (!want.length && T.by_words) byWords(r, T, X, D[r.paper_id]).forEach(v => want.push(v));
   const u = [...new Set(want)];
   return u.filter(id => !u.some(o => o !== id && path_(o, X).includes(id)));
+}
+/* A QUESTION TAGGED BY ITS WORDS (a tree with `by_words`, 30 Nov: English, whose papers name topics, not spec points): the nodes taught at
+   the paper's level whose name holds a word of the question's topics or section (words of 4+ letters, a plural s off), less the words of
+   the paper's own subject and any word in over half the level's nodes. The level: the paper's key stage, a GCSE paper's "GCSE <its subject's
+   last word>" (English Language -> GCSE Language). */
+/* A topic that is a text of the library (data/pdtexts, its title): the words of its source line (its author) and its century ("1843": 19th century) */
+let LIB = null;
+function libText(t) {
+  if (!LIB) { LIB = {}; const dir = path.join(ROOT, 'data/pdtexts'); if (fs.existsSync(dir)) fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).forEach(f => {
+    const x = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), src = S((x.sources[0] || {}).text), y = /\((\d{4})\)/.exec(src);
+    LIB[S(x.title).toLowerCase().replace(/^the /, '')] = src + (y ? ' ' + (Math.floor(+y[1] / 100) + 1) + 'th century' : ''); }); }
+  return LIB[S(t).toLowerCase().replace(/^the /, '')] || '';
+}
+const wordsOf = t => new Set((S(t).toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.replace(/(?<!s)s$/, '')));
+function byWords(r, T, X, doc) {
+  if (!doc) return [];
+  const sub = S(doc.subject), lv = /GCSE/.test(S(doc.level) + S(doc.band_value)) ? 'GCSE ' + sub.split(' ').pop() : S(doc.key_stage) || S(doc.level);
+  const at = T.nodes.filter(n => (n.levels || []).includes(lv)), lvIds = new Set(at.map(n => n.id));
+  if (!at.length) return [];
+  const heads = new Set(); at.forEach(n => path_(n.id, X).forEach(id => heads.add(id)));
+  const cand = T.nodes.filter(n => lvIds.has(n.id) || heads.has(n.id)), nw = {}, df = {};
+  cand.forEach(n => { nw[n.id] = wordsOf(n.name); nw[n.id].forEach(w => { df[w] = (df[w] || 0) + 1; }); });
+  const lib = QI.atoms(r.topics).map(t => libText(t)).join(' ');
+  const skip = wordsOf(sub), q = [...wordsOf(S(r.topics) + ' ' + lib + ' ' + S(r.section).replace(/^Section [A-Z]:/, ''))].filter(w => !skip.has(w) && (df[w] || 0) <= cand.length / 2);
+  return q.length ? cand.filter(n => q.some(w => nw[n.id].has(w))).map(n => n.id) : [];
 }
 
 /* ONE COUNTRY'S NODES FOR A SUBJECT'S QUESTIONS: a question shown in a second set (`same_as`) is one question, it and its source wearing the

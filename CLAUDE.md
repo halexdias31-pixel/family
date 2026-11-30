@@ -20,6 +20,7 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 ## Commands
 - Checks run in CI, never by hand (owner, 30 Nov): `.github/workflows/checks.yml` runs the build, the ten kept checks, `tools/pin-hash.js`, `tools/answers-attached.js` and `tools/one-fact.js` (no base fact stored twice) on every PR and push to main; red blocks the merge and Pages deploys only after green. `.github/workflows/site-walk.yml` walks the live site after each deploy and nightly; a failure files a `site-walk` issue. Design from first principles; ship after `node tools/build.js --fast` when you need generated files locally. No full build.
 - Ship by auto-merge (owner, 30 Nov): open the PR, then `gh api -X PUT repos/halexdias31-pixel/family/pulls/N/ccr/auto_merge -f merge_method=merge`; it merges itself when Checks is green. If it is already green (422 "clean status"), merge it directly with `.../pulls/N/merge`.
+- Standing OKs (owner, 30 Nov): public lookups needed for the work (e.g. a client's street on postcodes.io / OS Open Names) need no asking; results stay in the Ledger. His day divides at 06:00, 12:00, 18:00 (his fact); never ask for wake or meal times.
 
 ## Reference
 - `docs/map-detail.md` (screens, data, deploying, CI; grep it); the past is in git log.

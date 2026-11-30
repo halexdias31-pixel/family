@@ -102,6 +102,7 @@ function dkLoad_() {
   try { got = JSON.parse(raw); } catch (e) { got = null; }
   const ok = !!got && typeof got === 'object' && Array.isArray(got.lists);
   DK.rest = ok ? Object.assign({}, got) : {};
+  dkCycleSet_(DK.rest);
   delete DK.rest.lists;
   const all = ok ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : [])))
     : raw.split('\n').map(t => t.trim()).filter(Boolean).map(title => ({ title }));
@@ -193,7 +194,12 @@ function dkItems_() {
   return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(may_('owner') ? dkLoad_().map(it => it.title) : []).concat((DK.lessons || []).map(l => l.title)).filter(Boolean).join(' ') }];
 }
 /* THE OWNER'S LEAVE TIMES ON THE PHONE: their own events' (dkLeaves_). */
-const dkLeavesNow_ = () => dkLeaves_(dkLoad_(), dkNow_());
+/* HIS LESSONS ARE HIS TIME AWAY TOO (owner, 30 Nov: lessons come from bookings, never typed): each lesson he can see, as the event it is
+   (its start, rule, cancelled dates and minutes; online at his desk), joins his own events for the plan's leave times. */
+const dkLessonEvents_ = () => (DK.lessons || []).filter(l => l && l.start).map(l => ({ title: String(l.learner || l.title || 'Lesson'), start: String(l.start).slice(0, 16),
+  rrule: String(l.rrule || '') + (l.end && !/UNTIL=/i.test(String(l.rrule || '')) ? ';UNTIL=' + String(l.end).replace(/-/g, '') : ''),
+  exdate: [].concat(l.exdate || [], l.cancelled || []), minutes: +l.minutes || 0, place: l.meet ? 'desk' : 'out' }));
+const dkLeavesNow_ = () => dkLeaves_(dkLoad_().concat(dkLessonEvents_()), dkNow_());
 /* LONDON'S MOMENT, as dkSort_ reads it. */
 const dkNow_ = () => { let t = ''; try { t = new Intl.DateTimeFormat(locale_(), { timeZone: tz_(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); } catch (e) { t = ''; }
   return dkDay_() + ' ' + (t || '00:00'); };
@@ -356,7 +362,7 @@ function dkLessonLine_(ls, now) {
       act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []
     /* WHO CAME (owner, 30 Nov: learners that vary each week): the latest session begun, else the next; everyone by default, changed after. */
     ).concat(dkCameTiles_(ls, now));
-  return dkRow_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
+  return dkRow_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: (ls.learner && ls.as !== 'child' ? ls.learner + ' · ' : '') + String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
     [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
     ], 'dk-lessons', tiles.length ? [{ type: 'tiles', tiles }] : []);
 }
