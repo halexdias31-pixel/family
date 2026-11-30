@@ -31,12 +31,21 @@ async function run() {
     let nodes = 0, leaves = 0;
     const draw = (x, p) => { try { const h = String(stuffCard(x) || ''); if (/\\bundefined\\b|\\bNaN\\b/.test(h.replace(/<[^>]*>/g, ' '))) bad.push(said(p) + ': card "' + (x.name || x.key) + '" says undefined or NaN'); }
       catch (e) { bad.push(said(p) + ': card "' + (x.name || x.key) + '" would not draw: ' + String(e && e.message || e).slice(0, 120)); } };
+    /* A SUBTREE IS ITS CARDS AND THE QUESTIONS ALREADY ASKED (nextFacet reads nothing else): one seen before is not walked again. The card
+       set is hashed by two random 32-bit words per card, summed, so the order the cards came in does not matter. */
+    const all = stuffItems(), h1 = new Map(), h2 = new Map(); all.forEach(x => { h1.set(x, (Math.random() * 4294967296) >>> 0); h2.set(x, (Math.random() * 4294967296) >>> 0); });
+    const seen = new Set(); let reused = 0;
     const walk = (p, items) => {
+      let a = 0, b = 0; for (const x of items) { a = (a + h1.get(x)) >>> 0; b = (b + h2.get(x)) >>> 0; }
+      const key = items.length + ':' + a + ':' + b + '|' + p.map(f => f.field).sort().join(',');
+      if (seen.has(key)) { reused++; return; }
+      seen.add(key);
       nodes++;
       STUFF.filters = p;
       const f = items.length > 1 ? nextFacet(items) : null;
       if (!f) {
         leaves++;
+        items.forEach(x => reached.add(x.kind));
         if (items[0]) draw(items[0], p);
         return;
       }
@@ -49,13 +58,22 @@ async function run() {
         if (l.length === items.length && vs.length > 1) bad.push(said(p) + ' › ' + v.value + ': splits nothing (every card has it)');
         if (l.length < items.length) walk(p.concat([{ field: f.field, value: v.value }]), l); });
     };
-    walk([], stuffItems());
+    /* WHAT EACH KIND IS REACHED BY: a kind no path reaches is named (owner, 30 Nov: nothing becomes unreachable). */
+    const reached = new Set();
+    walk([], all);
     STUFF.filters = [];
-    return JSON.stringify({ bad, nodes, leaves });
+    new Set(all.map(x => x.kind)).forEach(k => { if (!reached.has(k)) bad.push('kind "' + k + '": no path reaches it'); });
+    STUFF.filters = []; const f0 = nextFacet(all), top = f0 ? f0.field + ': ' + facetValues(all, f0).map(v => v.value).join(' | ') : 'none';
+    let top2 = '';
+    if (f0) facetValues(all, f0).forEach(v => { const sub = all.filter(x => facetOwn_(f0, x).some(u => spellKey_(u) === spellKey_(v.value))); STUFF.filters = [{ field: f0.field, value: v.value }];
+      const f1 = sub.length > 1 ? nextFacet(sub) : null; top2 += '\\n  ' + v.value + ' › ' + (f1 ? f1.field + ': ' + facetValues(sub, f1).map(w => w.value).join(' | ') : '(' + sub.length + ' cards)'); });
+    STUFF.filters = [];
+    return JSON.stringify({ bad, nodes, leaves, reused, top: top + top2 });
   })`));
   A.close();
   out.bad.forEach(b => console.log('- ' + b));
-  console.log('tree-walk: ' + out.nodes + ' nodes, ' + out.leaves + ' leaves, ' + out.bad.length + ' failures (' + ((Date.now() - t0) / 1000 | 0) + 's)');
+  console.log('tree-walk: the first question is ' + out.top);
+  console.log('tree-walk: ' + out.nodes + ' nodes, ' + out.leaves + ' leaves (' + out.reused + ' repeated subtrees skipped), ' + out.bad.length + ' failures (' + ((Date.now() - t0) / 1000 | 0) + 's)');
   return out.bad.length;
 }
 if (require.main === module) run().then(n => process.exit(process.argv.includes('--fail') && n ? 1 : 0), e => { console.error(e && e.stack || e); process.exit(2); });

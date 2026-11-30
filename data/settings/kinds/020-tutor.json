@@ -47,7 +47,7 @@
   ]
  },
  "find": {
-  "group": "Booking",
+  "group": "Profiles",
   "label": "staff",
   "draw": "findTutorCard_",
   "facets": [

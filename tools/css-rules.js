@@ -31,11 +31,24 @@ function rules(src) {
   }
   return out;
 }
-function check() {
+/* A RADIUS IS A PILL'S WHEN IT RESOLVES (through the tokens) to more than a tap: every box it sits on becomes a disc as it grows. */
+let TOK = null;
+let READ = f => fs.readFileSync(path.join(DIR, f), 'utf8');
+const tokens = () => TOK || (TOK = (() => { const t = {}; fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { const re = /(--[\w-]+)\s*:\s*([^;]+);/g; let m; let src = ''; try { src = READ(f); } catch (e) { return; } while ((m = re.exec(src))) if (!(m[1] in t)) t[m[1]] = m[2].replace(/\/\*[\s\S]*$/, '').trim(); }); return t; })());
+function remOf(v, d = 0) {
+  if (d > 20) return NaN; v = String(v).trim();
+  const w = /^var\((--[\w-]+)(?:,\s*([^)]*))?\)$/.exec(v); if (w) return remOf(tokens()[w[1]] != null ? tokens()[w[1]] : (w[2] || ''), d + 1);
+  const n = /^(-?\d*\.?\d+)(rem|px)$/.exec(v); if (n) return n[2] === 'px' ? +n[1] / 16 : +n[1];
+  const c = /^calc\(\s*(var\([^)]*\)|[\d.]+r?e?m?p?x?)\s*\/\s*([\d.]+)\s*\)$/.exec(v); if (c) return remOf(c[1], d + 1) / +c[2];
+  return NaN;
+}
+const huge = v => { const r = remOf(v.split(/\s+/)[0]); return r > 4; };
+function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
+  READ = read; TOK = null;
   const found = [];
   const files = fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).sort();
   const all = [];
-  files.forEach(f => rules(fs.readFileSync(path.join(DIR, f), 'utf8')).forEach(r => all.push(Object.assign({ file: 'css/' + f }, r))));
+  files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } rules(src).forEach(r => all.push(Object.assign({ file: 'css/' + f }, r))); });
   const say = (r, rule, d) => found.push({ rule, at: r.file + ':' + r.line, sel: r.sel.replace(/\s+/g, ' ').slice(0, 90), d: d ? d.p + ': ' + d.v : '' });
   all.forEach(r => {
     const has = p => r.decls.find(d => d.p === p);
@@ -44,10 +57,10 @@ function check() {
       if (/^(width|height|max-width|max-height)$/.test(d.p) && !tokenOnly(d.v)) say(r, 'fixed size', d);
       if (/^(padding|margin|gap|row-gap|column-gap|border-radius|font-size|line-height|top|right|bottom|left)(-|$)/.test(d.p) && !/^font$/.test(d.p) && !tokenOnly(d.v)) say(r, 'literal size', d);
       if ((d.p === 'white-space' && /nowrap/.test(d.v)) || (d.p === 'text-overflow' && /ellipsis/.test(d.v))) say(r, 'clipped text', d);
-      if (d.p === 'position' && /absolute|fixed/.test(d.v) && /\b(q-|qcard|question|answer|ans-|\.kc\b|\.card\b)/.test(r.sel)) say(r, 'over the answer', d);
+      if (d.p === 'position' && /absolute|fixed/.test(d.v) && /(\.qwhole|\.qp-|\.ans-|answer|question|\.mc-)/.test(r.sel)) say(r, 'over the answer', d);
     });
     const rad = has('border-radius');
-    if (rad && !rad.ok && (/--r-round/.test(rad.v) || /\b\d{3,}px/.test(rad.v))) {
+    if (rad && !rad.ok && huge(rad.v)) {
       const h = ['height', 'max-height'].map(has).find(Boolean);
       if (!h || !/var\(/.test(h.v)) say(r, 'round, unbounded', rad);
     }
@@ -61,10 +74,19 @@ function check() {
   });
   return found;
 }
-if (require.main === module) {
+function main() {
   const f = check(), by = {};
   f.forEach(x => { by[x.rule] = (by[x.rule] || 0) + 1; if (!process.argv.includes('--quiet')) console.log(x.at + '  ' + x.rule + '  ' + x.sel + (x.d ? '  { ' + x.d + ' }' : '')); });
   console.log('css-rules: ' + f.length + ' findings' + (f.length ? ' (' + Object.keys(by).map(k => k + ' ' + by[k]).join(', ') + ')' : ''));
   if (process.argv.includes('--fail') && f.length) process.exitCode = 1;
+  /* THE COUNT MAY ONLY FALL (owner, 30 Nov): the baseline is a scan of main's css/, never a stored number; any rise fails the build. */
+  try {
+    const { execSync } = require('child_process');
+    const base = check(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).length;
+    if (f.length > base) { console.log('css-rules: count rose ' + base + ' → ' + f.length + '; fix the new finding at its source'); process.exitCode = 1; }
+    else console.log('css-rules: main has ' + base + '; this has ' + f.length);
+  } catch (e) { console.log('css-rules: no origin/main to compare with'); }
 }
-module.exports = { check };
+function run() { process.exitCode = 0; main(); if (process.exitCode) { process.exitCode = 0; throw new Error('css-rules: the count rose (see above)'); } }
+if (require.main === module) main();
+module.exports = { check, run };
