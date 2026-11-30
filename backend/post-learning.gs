@@ -112,7 +112,7 @@ function readItemsRole_(me) {
   if (whoMay_(me, 'admin')) return 'admin';
   return netViewerIsChild_() ? 'child' : 'member';
 }
-/* ONE WAY TO THE SERVER (step 2, slice 2): people and answers, each answered by its handler in `itemDoors_` (actions.json `items`). */
+/* ONE WAY TO THE SERVER (step 2, slice 2): people and answers, each answered by its handler in `itemDoors_` (kinds.json `posts` `items`). */
 /* `self` is your own only; `other` is somebody else's, an admin's alone; `logged` leaves a lens_log row of ids; `blank` lets an admin ask for none (a new person's form). */
 function readItemsOwn_(kind, how, body, began, verb) {
   const me = findPerson('', S(body.personId));
@@ -156,7 +156,7 @@ function postReadItems_(body, action, began, verb) {
 }
 
 /* ONE WAY TO THE SERVER (step 2, slice 3): save and delete. Gated by kind:verb (itemMay_, permissions.json item rows), then answered */
-/* by its handler in `itemDoors_` (actions.json `items`) with the very same request, so the fields, checks and logging are that handler's. */
+/* by its handler in `itemDoors_` (kinds.json `posts` `items`) with the very same request, so the fields, checks and logging are that handler's. */
 function itemsWrite_(verb, body, began) {
   const item = S(body.item), how = itemDoors_()[item + ':' + verb];
   if (!how || !how.self) return jsonOut({ error: 'That kind cannot be ' + (verb === 'save' ? 'saved' : 'deleted') + ' here yet.', why: 'kind' });

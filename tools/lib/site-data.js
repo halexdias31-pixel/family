@@ -83,9 +83,15 @@ const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/
   const all = [].concat((o.site || {}).facets || [], ...Object.values(o.kinds).map(k => k.facets || []));
   return all.map((f, i) => [f, i]).sort((a, b) => a[0].sort_order - b[0].sort_order || a[1] - b[1]).map(x => x[0]); };
 /* ONE KIND'S OWN PARTS LEFT OUT (facets, actions): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets(), actionCards()). */
-const OWN_PARTS = ['facets', 'actions', 'cardFields', 'tier'];
+const OWN_PARTS = ['facets', 'actions', 'cardFields', 'tier', 'verbs'];
+/* EVERY POSTED ACTION AND ITEM DOOR (one schema, 30 Nov): kinds.json `posts`, with each kind's own `verbs` as its kind:verb items. */
+function posts() {
+  const j = json('data/settings/kinds.json'), P = JSON.parse(JSON.stringify(j.posts)), items = Object.assign({}, P.items);
+  Object.keys(j.kinds).forEach(k => Object.keys(j.kinds[k].verbs || {}).forEach(v => { items[k + ':' + v] = JSON.parse(JSON.stringify(j.kinds[k].verbs[v])); }));
+  return Object.assign(P, { items });
+}
 /* THE CARDS' ACTIONS (ONE SCHEMA, 29 Nov): each kind's `actions` tiles (as written: their labels are words, not keys), as js/kinds.js ACTION_CARDS
-   {act, name, kinds, ...}; a tile on another kind's card (docket-line) says its `kinds`. Its posting row, if any, is actions.json's of the same name. */
+   {act, name, kinds, ...}; a tile on another kind's card (docket-line) says its `kinds`. Its posting row, if any, is kinds.json `posts`'s of the same name. */
 const actionCards = () => Object.entries(raw('data/settings/kinds.json').kinds).flatMap(([k, K]) => (K.actions || [])
   .map(a => { const c = Object.assign({}, a); delete c.name; return Object.assign({ act: a.name, name: a.name }, { kinds: [k] }, c); }));
 const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)))]));
@@ -101,4 +107,4 @@ function textOf() {
 const questions = () => json('data/questions.json') || [];
 const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'questions.json'));
 const privateQuestions = () => json('data-private/questions.json');
-module.exports = { raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, kindsBare, facets, actionCards, labels, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions };
+module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, kindsBare, facets, actionCards, labels, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions };

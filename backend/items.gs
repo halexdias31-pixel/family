@@ -410,7 +410,7 @@ function itemPut_(kind, row, cells) {
   return '';
 }
 
-/* THE DOOR HANDLERS actions.json names (`itemSave_`, `itemDelete_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
+/* THE DOOR HANDLERS kinds.json `posts` names (`itemSave_`, `itemDelete_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
 function itemSave_(body, action, began) { const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
 function itemDelete_(body, action, began) { return jsonOut(itemDeleteOf_(S(action).split(':')[0], body, itemViewerOf_(body))); }
 

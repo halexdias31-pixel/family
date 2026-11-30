@@ -748,7 +748,7 @@ const KID_PRICE_VARS = ['M', 's', 'b', 'a', 'waitlist_extra_seat',
   'travel_fee', 'card_fee_pct', 'card_fee_fixed', 'materials_markup'];
 /* WHAT A CHILD IS TOLD INSTEAD OF A PRICE, by a refused action and by the phone (`KID_ASK_PARENT`, core.js). */
 const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to book this one. Nothing was booked.';
-/* THE ACTIONS THAT SPEND MONEY are those whose actions.json `roles` name member and not child (`permChildDenied_`). */
+/* THE ACTIONS THAT SPEND MONEY are those whose kinds.json `posts` `roles` name member and not child (`permChildDenied_`). */
 const KID_MONEY_MOVES = ['request', 'pay'];
 
 function netViewerIsChild_() { return !!(NET_VIEWER_ && NET_VIEWER_.child); }
