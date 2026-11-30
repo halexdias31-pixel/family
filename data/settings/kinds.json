@@ -583,6 +583,7 @@
   "booking": {
    "fields": [
     {"f": "room", "type": "text", "max": 80},
+    {"f": "venue", "type": "text", "max": 80},
     {"f": "level", "type": "text", "max": 80}
    ],
    "source": "Ledger events + receipts tabs",

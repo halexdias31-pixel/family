@@ -4,20 +4,20 @@
 
 | category | found | same-meaning (one edit) |
 |---|---|---|
-| 1 Duplicated facts | 1416 | 618 |
+| 1 Duplicated facts | 1417 | 619 |
 | 2 Hand-ordered lists | 12 | 0 |
 | 3 Hand groupings | 0 | 0 |
 | 4 Typed arithmetic | 47 | 0 |
 
 ## Every typed value
 
-- 4955 significant typed values
+- 4956 significant typed values
 - given by a person (`given_by: "person"` fields, the scale inputs): 319
 - style.css lengths on the scale: 10
 - style.css lengths off the scale: 61
-- unexplained: 4565
+- unexplained: 4566
 
-Most common unexplained keys: `action` 352, `to` 292, `why` 236, `say` 180, `shows` 174, `label` 164, `note` 132, `sort_order` 117, `of` 110, `handler` 95, `notes` 94, `also` 78, `max` 75, `document_type` 63, `reason` 60, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `word` 35, `evidence` 28, `f` 26, `slot` 26
+Most common unexplained keys: `action` 352, `to` 292, `why` 236, `say` 180, `shows` 174, `label` 164, `note` 132, `sort_order` 117, `of` 110, `handler` 95, `notes` 94, `also` 78, `max` 76, `document_type` 63, `reason` 60, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `word` 35, `evidence` 28, `f` 26, `slot` 26
 
 ### Off the scale (first 60)
 
@@ -82,7 +82,7 @@ Most common unexplained keys: `action` 352, `to` 292, `why` 236, `say` 180, `sho
 - `.06em` at style.css :root --ls-3
 - `.08em` at style.css :root --ls-4
 
-## 1. Duplicated facts (1416; ranked by reach, children/parents seeing it counts double; first 150)
+## 1. Duplicated facts (1417; ranked by reach, children/parents seeing it counts double; first 150)
 
 - `3` at data/settings/kinds.json#kinds.level.card.liveTags.tutors -> data/settings/foods.json#slots.1.need (reach 79, seen)
 - `3` at data/settings/kinds.json#kinds.practical.sheet.lib.order -> data/settings/foods.json#slots.1.need (reach 79, seen)
