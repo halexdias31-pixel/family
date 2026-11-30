@@ -330,7 +330,7 @@ function makeBrandAccount(pin) {
   const email = '';
 
   const row = addRow(t, {
-    person_id: 'P' + Date.now(),
+    person_id: newId_('P'),
     role: 'admin',
     first_name: name, last_name: '', handle: name,
     /* NO `pin` HERE. It used to be `pin: String(pin)` — the brand account's PIN sitting in a spreadsheet cell in plain sight, which is the whole thing `authSetPin_` § */
