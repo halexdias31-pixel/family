@@ -183,11 +183,9 @@
 
 .card.kc .prof-handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card.kc .prof-say { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.card.kc .prof-quals .prof-tag, .card.kc .prof-jobs .prof-tag, .card.kc .prof-places .prof-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A PILL'S LEVEL AND GRADE ON ITS OWN LINE, IN ITS OWN SIZE (owner, 9 Nov: "A-Level" spilled out of the pill): read "Maths A-Level, GCSE"; a long one wraps inside. */
 .card.kc .prof-tags .prof-tag { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
 .card.kc .prof-tags .prof-lv { font-size: inherit; line-height: inherit; vertical-align: baseline; }
-.card.kc .prof-quals .prof-tag { white-space: normal; text-overflow: clip; }
 .card.kc .prof-tags .prof-iso { display: inline; margin: 0 0 0 1ch; font-size: inherit; line-height: inherit; vertical-align: baseline; color: inherit; }
 .card.kc .prof-tags .prof-iso :is(sup, sub) { display: inline; margin: 0; }
 .card.kc .prof-tags .prof-iso sup + sub { margin-left: 1ch; }
