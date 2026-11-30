@@ -40,7 +40,7 @@ function profileAge_(p) {
 }
 function applyAdult_() {
   const age = profileAge_(whose_() && whose_().profile);
-  return age !== null && age >= 18;
+  return age !== null && age >= ADULT_AGE_;
 }
 /* THE PADLOCK'S ONE TILE (464): Apply to teach, or where the application stands, on the tile itself; null for a child. */
 function applyOpts_() {
