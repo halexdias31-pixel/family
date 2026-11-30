@@ -317,7 +317,6 @@
      "level_mult",
      "min_students",
      "max_students",
-     "availability",
      "listed",
      "avatar",
      "dbs_checked"
@@ -2639,11 +2638,6 @@
        "label": "when-and-where"
       },
       {
-       "f": "availability",
-       "type": "timetable",
-       "label": "when-you-can-teach"
-      },
-      {
        "f": "area",
        "type": "text",
        "label": "area-and-venues-you-can"
@@ -4299,7 +4293,7 @@
    ]
   },
   "columns": {
-   "people": ["person_id", "role", "first_name", "last_name", "handle", "handle_changed_at", "handle_was", "name_was", "email", "phone", "pin", "date_of_birth", "parent_email", "verified", "verify_token", "listed", "details_confirmed", "joined_on", "came_from", "invited_by", "referral_code", "photo", "photos", "video", "video_file", "jobs", "headline", "adjective_1", "adjective_2", "adjective_3", "years_experience", "age_min", "age_max", "focus", "dbs_checked", "dbs_checked_on", "dbs_number", "address", "town", "city", "borough", "postcode", "travel_km", "travel_mode", "rate_per_hour", "extra_seat_rate", "subject_mult", "level_mult", "manager", "min_students", "max_students", "min_hours", "max_hours", "pricing_changed_at", "availability", "agreement_signed_at", "agreement_version", "children", "favourite_colour", "exam_small_date", "exam_big_date", "weekly_email", "bookings_email", "posts_email", "referrals_email", "approvals_email", "avatar", "avatar_owned", "xp", "credits", "high_score_flappy", "high_score_tables", "friends", "notepad", "todo", "lessons", "assignments", "timetable"],
+   "people": ["person_id", "role", "first_name", "last_name", "handle", "handle_changed_at", "handle_was", "name_was", "email", "phone", "pin", "date_of_birth", "parent_email", "verified", "verify_token", "listed", "details_confirmed", "joined_on", "came_from", "invited_by", "referral_code", "photo", "photos", "video", "video_file", "jobs", "headline", "adjective_1", "adjective_2", "adjective_3", "years_experience", "age_min", "age_max", "focus", "dbs_checked", "dbs_checked_on", "dbs_number", "address", "town", "city", "borough", "postcode", "travel_km", "travel_mode", "rate_per_hour", "extra_seat_rate", "subject_mult", "level_mult", "manager", "min_students", "max_students", "min_hours", "max_hours", "pricing_changed_at", "agreement_signed_at", "agreement_version", "children", "favourite_colour", "exam_small_date", "exam_big_date", "weekly_email", "bookings_email", "posts_email", "referrals_email", "approvals_email", "avatar", "avatar_owned", "xp", "credits", "high_score_flappy", "high_score_tables", "friends", "notepad", "todo", "lessons", "assignments", "timetable"],
    "qualifications": ["person_id", "subject", "level", "grade", "institution", "completed", "teach", "can_teach"],
    "library_cards": ["person_id", "library", "card_number", "pin"],
    "receipts": ["receipt_id", "kind", "job_id", "order_id", "person_id", "issued_on", "total_pence", "currency", "lines", "note"],

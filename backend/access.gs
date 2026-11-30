@@ -450,7 +450,33 @@ const MIGRATIONS = [
     retry: true,
     what: "every sign-in PIN on the people tab stored as a salted hash, never digits (the plain cells backed up in script properties first; `?run=forgetPinBackup` drops them)",
     run: () => { const o = hashPins_(); if (o.error) throw new Error(o.error); return o; } },
+  /* NO AVAILABILITY GRID (owner, 30 Nov): a tutor's free time is the gaps in their Docket (booking.gs tutorAvail_); the people tab's typed
+     `availability` column kept whole in a backup tab, then removed (a re-run a no-op). Venues' and rooms' opening hours are theirs and stay. */
+  { id: 'people-availability-30nov',
+    retry: true,
+    what: "the people tab's typed availability column removed: free time is the gaps in each Docket (the column kept whole in backup_people_availability_30nov first)",
+    run: () => peopleAvail30NovRun_() },
 ];
+
+/* THE PEOPLE TAB'S `availability` COLUMN, BACKED UP WHOLE (person_id and the cell, every row) AND READ BACK, THEN DELETED. Nothing reads it. */
+function peopleAvail30NovRun_() {
+  clearCache();
+  const t = read(TAB.people), c = t.headers.indexOf('availability');
+  if (!t.sheet || c === -1) return 'nothing to do';
+  const ss = t.sheet.getParent(), name = 'backup_people_availability_30nov', bk = ss.getSheetByName(name) || ss.insertSheet(name);
+  const n = t.sheet.getLastRow(), ids = t.headers.indexOf('person_id');
+  const vals = n > 1 ? t.sheet.getRange(2, 1, n - 1, t.sheet.getLastColumn()).getValues() : [];
+  const rows = [['row', 'person_id', 'availability']].concat(vals.map((v, i) => [i + 2, ids === -1 ? '' : S(v[ids]), S(v[c])]));
+  bk.clearContents();
+  bk.getRange(1, 1, rows.length, 3).setValues(rows);
+  const back = bk.getRange(1, 1, rows.length, 3).getValues();
+  if (back.length !== rows.length || !rows.every((r, i) => S(back[i][2]) === S(r[2]) && S(back[i][1]) === S(r[1])))
+    throw new Error('the backup did not read back - the column is kept');
+  t.sheet.deleteColumn(c + 1);
+  POST_WROTE = true;
+  clearCache();
+  return rows.filter((r, i) => i && r[2]).length + ' filled cell(s) kept in ' + name + '; the column removed';
+}
 
 function storeDropKinds_(kinds, backup) {
   clearCache();

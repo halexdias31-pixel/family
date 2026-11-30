@@ -74,8 +74,7 @@ function postGetProfile_(body, action, began) {
 /* --- profile writes ---------------------------------------------------------------------- */
 /* WHICH PACKED AND OWN-TAB GROUPS THE FORM SENT, each only when this editor may write it. */
 function profileSent_(fields, allowed, sent, HOUR) {
-  /* NO AVAILABILITY GRID (owner, 29 Nov): a tutor's free hours are the gaps in their Docket (booking.gs tutorAvail_); never written. */
-  const availSent = false;
+  /* NO AVAILABILITY GRID (owner, 29 Nov): a tutor's free hours are the gaps in their Docket (booking.gs tutorAvail_); no column, never written. */
   /* THE LIBRARY CARDS ARE ARCHIVE ENTRIES (owner, 27 Nov): a stale phone's lib boxes are never written. */
   const libSent   = false;
   const qualsSent = sent(QUAL_FIELD) && QUAL_FIELDS.some(f => allowed.indexOf(f) !== -1);
@@ -85,19 +84,19 @@ function profileSent_(fields, allowed, sent, HOUR) {
   const jobsSent = sent(JOB_FIELD) && JOB_FIELDS.some(f => allowed.indexOf(f) !== -1);
   /* THE VENUES ARE ON ANOTHER TAB — `venuesWrites_` in core.gs says why there is no column here. */
   const venuesSent = fields.venues_ok !== undefined && allowed.indexOf('venues_ok') !== -1;
-  return { availSent, libSent, qualsSent, phoneSent, dobSent, photosSent, jobsSent, venuesSent };
+  return { libSent, qualsSent, phoneSent, dobSent, photosSent, jobsSent, venuesSent };
 }
 
 /* THE ROW AND WHO IS EDITING IT, or `fail` in words. */
 /* `profileWho_` WAS HERE: whose profile is items.gs itemCellWhose_ (`whose: target`). */
 
 /* A PACKED COLUMN OR AN OWN TAB THE SENT FIELDS NEED AND THE SHEET LACKS, in words, or "". */
-function profileColumnsNo_(has, venueTab, availSent, phoneSent, dobSent, photosSent, jobsSent, qualsSent, libSent) {
+function profileColumnsNo_(has, venueTab, phoneSent, dobSent, photosSent, jobsSent, qualsSent, libSent) {
   if (venueTab && venueTab.headers.indexOf('tutors_happy_here') === -1) {
     return ('The venues tab has no column for: tutors_happy_here. '
       + 'Open the site once as an admin to add it — nothing was saved.');
   }
-  const packedMissing = [availSent && 'availability', phoneSent && 'phone',
+  const packedMissing = [phoneSent && 'phone',
                          dobSent && 'date_of_birth', photosSent && 'photos', jobsSent && 'jobs']
     .filter(c => c && !has(c));
   if (packedMissing.length) {
@@ -155,9 +154,8 @@ function profileRowNo_(r, has, wanted, fields, priceAsked) {
 }
 
 /* EVERY CELL THE ROW TAKES, and the full name when it was renamed. */
-function profilePut_(r, t, fields, wanted, priceAsked, mailPlan, mailKey, availSent, photosSent, jobsSent, phoneSent, dobSent) {
+function profilePut_(r, t, fields, wanted, priceAsked, mailPlan, mailKey, photosSent, jobsSent, phoneSent, dobSent) {
   const put = {};
-  if (availSent) put.availability = availGridIn(fields);
   if (photosSent) put.photos = photosIn(fields);
   if (jobsSent) put.jobs = jobsIn(fields);
   if (phoneSent) put.phone = phoneIn(fields);
@@ -211,7 +209,7 @@ function profilePre_(P, body, r, v) {
   const HOUR = /^(m|tu|w|th|f|sa|su)\d\d$/;
   const S_ = profileSent_(fields, allowed, sent, HOUR);
   const venueTab = S_.venuesSent ? read(TAB.venues) : null;
-  const columnsNo = profileColumnsNo_(has, venueTab, S_.availSent, S_.phoneSent, S_.dobSent, S_.photosSent, S_.jobsSent, S_.qualsSent, S_.libSent);
+  const columnsNo = profileColumnsNo_(has, venueTab, S_.phoneSent, S_.dobSent, S_.photosSent, S_.jobsSent, S_.qualsSent, S_.libSent);
   if (columnsNo) return columnsNo;
   const valueNo = profileValueRefusal_(fields, allowed, S_.dobSent, S_.photosSent);
   if (valueNo) return valueNo;
@@ -225,7 +223,7 @@ function profilePre_(P, body, r, v) {
   const noColumn = wanted.filter(f => !has(f));
   if (noColumn.length) return { error: text_('err-no-column-admin', { cols: noColumn.join(', ') }), why: 'no-column' };
   const asked = profileRefused_(r, wanted, fields, iAmAdmin);
-  const elseSent = S_.availSent || S_.photosSent || S_.jobsSent || S_.phoneSent || S_.dobSent || S_.qualsSent || S_.libSent || !!venueTab;
+  const elseSent = S_.photosSent || S_.jobsSent || S_.phoneSent || S_.dobSent || S_.qualsSent || S_.libSent || !!venueTab;
   if (asked.refused.length && !wanted.length && !elseSent) return nothingSaved_(asked.refused.map(p => p[1]).join(' '));
   const rowNo = profileRowNo_(r, has, wanted, fields, asked.priceAsked);
   if (rowNo) return rowNo;
@@ -236,7 +234,7 @@ function profilePre_(P, body, r, v) {
 }
 /* 2. EVERY CELL THE ROW TAKES, one object (profilePut_). */
 function profileCells_(P, r) {
-  const c = profilePut_(r, P.t, P.fields, P.wanted, P.asked.priceAsked, P.mail.plan, P.mail.key, P.S_.availSent, P.S_.photosSent, P.S_.jobsSent, P.S_.phoneSent, P.S_.dobSent);
+  const c = profilePut_(r, P.t, P.fields, P.wanted, P.asked.priceAsked, P.mail.plan, P.mail.key, P.S_.photosSent, P.S_.jobsSent, P.S_.phoneSent, P.S_.dobSent);
   P.renamed = c.renamed; P.full = c.full;
   return c.put;
 }
