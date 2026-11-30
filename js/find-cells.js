@@ -454,10 +454,7 @@ on('qp-send', (el) => {
   const notYet = partReady_('save', { typed: inp.value });
   if (notYet) { tell_(out, 'info', notYet); return; }
   const sent = subRecord_(k, inp.value, 'sent');
-  /* LEVEL-MARKED (tools/validate-questions.js `tutor`): never a silent save -- the tutor marks it */
-  const x = typeof qStatus_ === 'function' ? stuffItemsAll_().find(it => ansKey_(it) === k) : null;
-  const tutor = !!x && qStatus_(x) === 'tutor';
-  tell_(out, sent ? 'saved' : 'error', sent ? (box.classList.contains('qp-keep') ? text_('saved') : 'Sent') + (tutor ? ' \u2014 marked by your tutor' : '') : text_('sign-in-to-send-it'));
+  tell_(out, sent ? 'saved' : 'error', sent ? (box.classList.contains('qp-keep') ? text_('saved') : 'Sent') : text_('sign-in-to-send-it'));
 });
 
 /* ---------- WHO IS WORKING § */

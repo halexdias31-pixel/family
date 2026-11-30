@@ -4374,9 +4374,7 @@ const k = inp.getAttribute('data-k');
 const notYet = partReady_('save', { typed: inp.value });
 if (notYet) { tell_(out, 'info', notYet); return; }
 const sent = subRecord_(k, inp.value, 'sent');
-const x = typeof qStatus_ === 'function' ? stuffItemsAll_().find(it => ansKey_(it) === k) : null;
-const tutor = !!x && qStatus_(x) === 'tutor';
-tell_(out, sent ? 'saved' : 'error', sent ? (box.classList.contains('qp-keep') ? text_('saved') : 'Sent') + (tutor ? ' \u2014 marked by your tutor' : '') : text_('sign-in-to-send-it'));
+tell_(out, sent ? 'saved' : 'error', sent ? (box.classList.contains('qp-keep') ? text_('saved') : 'Sent') : text_('sign-in-to-send-it'));
 });
 document.addEventListener('input', e => {
 const el = e.target && e.target.closest && e.target.closest('[data-do="qp-ans"]');
@@ -12430,7 +12428,7 @@ if (QT_SCHEME_KINDS[m.kind] && m.ready) return { send: true, act: 'qp-check', cl
 if (m.kind === 'cells') return { send: true, act: 'qp-cells-check', cls: 'qp-check' };
 if (m.kind === 'draw') return { send: true, act: 'pad-check', cls: 'qp-check' };
 if (!m.ready) return { send: true, act: 'qp-noscheme', cls: 'qp-check', data: { key: (x && x.key) || '' } };
-return Object.assign({ send: true, act: 'qp-send', cls: 'qp-send' }, typeof qStatus_ === 'function' && qStatus_(x) === 'tutor' ? { note: 'marked by your tutor' } : {});
+return { send: true, act: 'qp-send', cls: 'qp-send' };
 }
 const PEN_OPEN = new Set();
 const QT_TILE = {
