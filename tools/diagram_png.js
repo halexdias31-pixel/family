@@ -64,7 +64,7 @@ async function main() {
   const exe = ['/opt/pw-browsers/chromium-1194/chrome-linux/chrome', '/opt/pw-browsers/chromium/chrome-linux/chrome']
     .find(p => fs.existsSync(p));
   const browser = await chromium.launch(exe ? { executablePath: exe } : {});
-  const css = fs.readFileSync(path.join(REPO, 'style.css'), 'utf8');
+  const css = require('./lib/css-src.js').cssSrc(REPO);
   /* THE CARD'S WRAPPER AND ITS GROUND: the card's black and the screen's ink, so `currentColor` lines come out light; nothing transparent, so no client shows a box. */
   const bg = PAPER ? 'var(--paper)' : '#0b0b0b', fg = PAPER ? 'var(--paper-ink)' : 'var(--ink)';
   const page0 = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style><style>

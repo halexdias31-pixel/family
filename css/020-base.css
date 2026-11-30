@@ -1,0 +1,71 @@
+/* ---------- THE TYPEFACE, SELF-HOSTED § */
+@font-face {
+  font-family: 'Family Code';
+  src: url('fonts/family-code.woff2') format('woff2-variations'),
+       url('fonts/family-code.woff2') format('woff2');
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+/* ---------- THE PRESS: ONE LOOK, AT ONCE, ON EVERY CONTROL (536, U9) ---------- */
+/* A WASH LAID OVER THE CONTROL'S OWN COLOUR, not in place of it, so gold stays gold. `:is` twice is (0,2,0): it beats a component's `background: none` reset and loses to its own press rule. */
+:where([data-do]:not(input, select, textarea), .tab, button, summary, a[href], label:has(input[type="checkbox"], input[type="radio"]), [role="button"]):not(:where([class^="kp-"], [class*=" kp-"])):is(:active, .is-pressed):is(:active, .is-pressed) {
+  background-image: linear-gradient(var(--press-wash), var(--press-wash));
+}
+/* PRESS-IN IS FRAME ONE: whatever a component eases, the pressed state arrives at once and only the release eases (its own duration). Important, because no component may slow a finger down. */
+:where([data-do], .tab, button, summary, a[href], label, [role="button"]):not(:where([class^="kp-"], [class*=" kp-"])):is(:active, .is-pressed),
+:where([data-do], .tab, button, summary, a[href], label, [role="button"]):not(:where([class^="kp-"], [class*=" kp-"])):is(:active, .is-pressed) * {
+  transition-duration: var(--dur-press) !important;
+}
+/* HOLDING A CONTROL SELECTS NOTHING AND PREVIEWS NOTHING (D12); a field, and anything `.is-held` (later, so it wins), stays selectable. */
+:where([data-do], .tab, button, summary, a[href], label, [role="button"]) {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+:where(input, textarea, [contenteditable]:not([contenteditable="false"])) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+/* ONE DISABLED LOOK for a control that says "not yet". It still takes the tap, so a tap on it never lands on what is under it; a taken board square is not this and keeps its own look. */
+:where(.btn, .tile, .chip):is([disabled], [aria-disabled="true"]) {
+  opacity: var(--disabled); cursor: default;
+}
+/* PAPER IS LIGHT: a white wash would not show on it, so the wash on paper is dark. */
+.paper, .pin-slip { --press-wash: var(--press-wash-paper); }
+
+/* THE ONE LINE. 4.1vw between 15 and 17px — so a small phone is legible and a large one uses the
+   room, and every rem in the file follows without being told. */
+html {
+  /* ---------- THE ROOT SIZE IS THE ONE LEVER THAT MOVES EVERYTHING § */
+  /* THE PERSON'S OWN TEXT SIZE (owner, 29 Nov): the root is never set, so 1rem is their browser's setting. */
+  /* On a screen wider than a phone the app is a fixed-width column, so the root stops growing and
+     the layout is exactly what a phone gets. */
+  -webkit-text-size-adjust: 100%;
+  /* ---------- NO BOUNCE, AND IT HAS TO BE DECLARED HERE RATHER THAN ON `body` § */
+  overscroll-behavior-y: none;
+  /* NO DOUBLE-TAP ZOOM (466): iPad Safari ignores user-scalable=no, and a double tap zoomed and shifted the widget list up. Pinch stays. */
+  touch-action: manipulation;
+}
+
+body {
+  margin: 0 auto;
+  max-width: var(--app);
+  /* NOTHING SCROLLS SIDEWAYS — but with `clip`, not `hidden`. § */
+  overflow-x: clip;
+  min-height: 100dvh;                 /* dvh, not vh — vh ignores the browser chrome on a phone */
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--fs-body)/1.55 var(--font);
+  letter-spacing: -.01em;
+  padding: calc(var(--top) + var(--safe-top)) 0 calc(var(--bar) + var(--safe-bottom));
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+  /* `overscroll-behavior-y: none` WAS HERE and did nothing on the one platform that needed it — the
+     viewport reads it off `html`, where it is now. One declaration, not two. */
+  position: relative;
+}
+
+/* ONE FIELD AT EVERY WIDTH (owner, 8 Nov): the page colour runs edge to edge, so a wide window shows a centred column, never a side panel. */
+html { background: var(--bg); }
+
+.hidden { display: none !important; }
+

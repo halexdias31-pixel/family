@@ -1,0 +1,125 @@
+/* ---------- CONTROLS § */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: var(--s2);
+  /* max(44px, …) — the rem scales it up on a big phone, and the 44px floor means the smallest
+     phone never drops below what a thumb can reliably hit. A minimum that scales is not a
+     minimum. */
+  min-height: max(var(--tap), var(--tap)); padding: 0 var(--s4); width: 100%;
+  border: 0; border-radius: var(--r-ui);
+  background: var(--gold); color: var(--on-gold);
+  font: 600 var(--fs-body)/1 var(--font);
+  cursor: pointer;
+}
+.btn:is(:active, .is-pressed) { transform: scale(var(--press-small)); }
+
+/* ---------- A BUTTON OR TILE THAT IS WAITING SHOWS THE ONE RING (owner, 12 Nov): drawn by the WAITING block below, scaled to 1em. */
+.btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before { content: ''; margin: 0 var(--s2); }
+/* A TILE WAITING SHOWS THE RING IN PLACE OF ITS MARK. */
+.tile:is(.is-busy, [aria-busy="true"]) { opacity: 1; background: transparent;
+  border-color: var(--line-soft); cursor: progress; }
+.tile:is(.is-busy, [aria-busy="true"]) svg { display: none; }
+.btn.ghost { background: transparent; color: var(--gold); border: 1px solid var(--line); }
+.btn.quiet { background: var(--sunk); color: var(--ink); border: 1px solid var(--line); }
+.btn.danger { background: transparent; color: var(--bad); border: 1px solid var(--paper-ink); }
+/* A BUSY BUTTON IS WAITING, NOT REFUSING: its ring says so, so it is not dimmed as well. */
+.btn.is-busy:is([disabled], [aria-disabled="true"]) { opacity: 1; cursor: progress; }
+
+.btn-row { display: flex; gap: var(--s2); }
+.btn-row .btn { width: auto; flex: 1; }
+
+/* `.many-sum` IS IN THIS GROUP — the closed face of a several-of-a-list field (`fieldHtml` in me.js) is
+   a field, so it is drawn by the field's own rule rather than by a copy of it that could drift. */
+input, select, textarea, .many-sum {
+  width: 100%;
+  min-height: var(--pill-h); padding: var(--s3) var(--s3);
+  background-color: var(--paper);
+  border: 1px solid var(--paper); border-radius: var(--r-round);
+  color: var(--paper-ink);
+  /* 16px EXACTLY, not a rem — below 16px iOS zooms the page when a field is focused and never
+     zooms back, and a fluid root would drop under it on a small phone. This is the one place a
+     fixed pixel value is the correct answer. */
+  font: var(--fs-body)/1.3 var(--font);
+  -webkit-appearance: none; appearance: none;
+}
+/* A BOX YOU WRITE IN IS NOT A PILL: one token, every textarea and written answer box. */
+textarea, [contenteditable="true"] { border-radius: var(--r-box); }
+input::placeholder, textarea::placeholder { color: var(--paper-dim); opacity: 1; }
+/* ---------- A DROPDOWN LOOKS LIKE A DROPDOWN, AND THE OPEN LIST IS THE PLATFORM'S § */
+select, .many-sum {
+  --sel-arrow: var(--paper-dim);
+  --sel-tri: var(--um8);      /* half the arrow's width, and all of its height */
+  --sel-at: calc(var(--um4) + var(--sel-tri));   /* the arrow's middle, from the box's right edge */
+  padding-right: calc(var(--sel-at) + var(--sel-tri) + var(--um9));
+  background-image: linear-gradient(45deg, transparent 50%, var(--sel-arrow) 50%),
+                    linear-gradient(135deg, var(--sel-arrow) 50%, transparent 50%);
+  background-position: right var(--sel-at) center, right calc(var(--sel-at) - var(--sel-tri)) center;
+  background-size: var(--sel-tri) var(--sel-tri);
+  background-repeat: no-repeat;
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+  cursor: pointer;
+}
+details[open] > .many-sum {
+  background-image: linear-gradient(135deg, transparent 50%, var(--sel-arrow) 50%),
+                    linear-gradient(45deg, var(--sel-arrow) 50%, transparent 50%);
+}
+/* A LIST BOX HAS NO ARROW. `multiple` or `size` draws a select open, as a box of rows; none exists
+   today, and one that ever does should not carry a dropdown's arrow over its scrollbar. */
+select[multiple], select[size] { background-image: none; padding-right: var(--s3); }
+/* ---------- THE OPEN LIST TAKES TWO COLOURS FROM US AND NOTHING ELSE § */
+select option, select optgroup { background-color: var(--bg); color: var(--ink); }
+/* THE BLANK IS THE QUIET ONE — inside the list, where there is something to be quiet against — but
+   readable, because on several selects (`Not sure`, `No preference`) the blank is a real answer. */
+select option[value=""] { color: var(--ink); }
+
+/* ---------- A FIELD THAT IS WAITING HAS TO LOOK LIKE IT IS § */
+input:disabled, select:disabled, textarea:disabled {
+  opacity: .62;
+  cursor: not-allowed;
+  background-color: var(--paper);
+}
+/* AND THE CAPTION WITH IT, or the label stands at full strength over a box that has receded and
+   the pair reads as a rendering fault rather than as a state. */
+.is-sending .field > span { color: var(--ink); }
+textarea { min-height: var(--u13); resize: vertical; }
+/* ONE VISIBLE RING FOR EVERY CONTROL REACHED BY KEYBOARD (561, U15): zero specificity, so a control's own ring still wins. */
+:where(:focus-visible) { outline: var(--s0) solid var(--gold); outline-offset: var(--s0); }
+input:focus, select:focus, textarea:focus, .many-sum:focus-visible, details[open] > .many-sum {
+  outline: 0; box-shadow: var(--ring-gold); }
+label.field { display: block; margin-bottom: var(--s3); }
+/* ---------- A WRONG PIN SAYS WHICH BOX § */
+input[aria-invalid="true"], input[aria-invalid="true"]:focus { box-shadow: var(--ring-bad); }
+/* ---------- THE PIN, AS DOTS, WITHOUT BEING A PASSWORD § */
+.pin-dots { -webkit-text-security: disc; text-security: disc; letter-spacing: .2em; }
+/* `.dob-cap` IS IN THIS GROUP RATHER THAN BESIDE IT. § */
+label.field > span, .apply-doc > span, .dob-cap, .many-cap, .notify-cap {
+  display: block; margin-bottom: var(--s1);
+  font-size: var(--fs-small); letter-spacing: .05em; color: var(--ink);
+}
+/* A note UNDER a field — why an input is disabled, what will happen when it is saved. It is not
+   the label, so it does not get the label's uppercase treatment. */
+label.field > .note { display: block; margin-top: var(--s1); text-transform: none; letter-spacing: 0; }
+/* ---------- YOUR HANDLE, SHOWN RATHER THAN TYPED § */
+.handle-now {
+  display: flex; align-items: baseline; gap: var(--s0); margin: 0 0 var(--s2);
+  font-size: var(--fs-body); color: var(--ink); overflow-wrap: anywhere; min-width: 0;
+}
+.handle-now > b, .handle-now > .handle-at { color: var(--gold); font-weight: var(--fw-title); }
+.handle-said { margin: var(--s2) 0 0; }
+
+/* ---------- THE SIGN-IN SLIP: A HANDLE AND A PIN, HANDED TO SOMEBODY ON PAPER § */
+.pin-slip {
+  background: var(--paper); color: var(--paper-ink);
+  border: 1px solid var(--paper-rule); border-radius: var(--r-ui);
+  padding: var(--s3) var(--s4); margin: var(--s3) 0 var(--s2); min-width: 0;
+}
+.pin-slip-k {
+  margin: 0; font-size: var(--fs-small); letter-spacing: var(--ls-3); color: var(--paper-dim);
+}
+.pin-slip-v {
+  margin: var(--s0) 0 var(--s2); font-size: var(--fs-title); font-weight: 700; line-height: var(--lh-tight);
+  overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+.pin-slip-v:last-child { margin-bottom: 0; }
+
+/* ---------- THREE LIBRARY CARDS ON ONE PAGE, WHICH NINE STACKED BOXES CANNOT BE § */
+.lib-shelf { display: flex; flex-direction: column; }

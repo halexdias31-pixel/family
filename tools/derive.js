@@ -50,7 +50,7 @@ const ptr = p => p.join('.');
 const tail = p => p.filter(s => typeof s === 'string').slice(-2).join('.');
 /* CSS: the :root tokens (name -> value) and every declaration outside :root and outside generated blocks. */
 function cssParts() {
-  const src = text('style.css'), tokens = {}, redefined = new Set(), decls = [];
+  const src = require('./lib/css-src.js').cssSrc(), tokens = {}, redefined = new Set(), decls = [];
   const noComments = src.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
   const re = /([^{}]+)\{([^{}]*)\}/g; let m;
   while ((m = re.exec(noComments))) {
@@ -306,4 +306,4 @@ function run() {
 module.exports = { run, scan, onScale, handGroups, handOrders };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/**", "style.css", "js/**", "backend/**"], "writes": ["docs/derive-queue.md"]};
+module.exports.io = {"reads": ["data/settings/**", "css/**", "js/**", "backend/**"], "writes": ["docs/derive-queue.md"]};

@@ -1,0 +1,505 @@
+/* ---------- A LIST IS NOT A SHEET § */
+.board .row { padding: var(--s1) 0; font-size: var(--fs-body); }
+.board .row.is-me {
+  box-shadow: inset var(--s0) 0 0 var(--gold);
+  padding-left: var(--s2);
+}
+/* ---------- AND HERE THE LABEL IS THE CONTENT § */
+.board .row .k { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.board .row .v { flex: 0 0 auto; }
+/* The heading took a muted ink of its own while the flappy card was a charcoal handheld with greys of its own. § */
+
+/* ---------- AND NOTHING MAY BE UNBOUNDED § */
+.page > .pane:has(.widget-full) { overflow: hidden; }
+
+.widget-full #timer-display { /* THE SIZE COMES FROM THE FIRST RULE for this selector, further up: § */
+  /* THE PANEL the numerals sit on — darker than the case, the way the glass of a clock is. */
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-ui);
+  padding: var(--s2) var(--s2);
+  margin: var(--s2) 0 var(--s2);
+  box-shadow: inset 0 var(--s0) var(--um3) color-mix(in srgb, var(--black) 70%, transparent);
+
+  /* One cell for the time; the colour is the screen's own ink, like every other widget (owner, 8 Nov). */
+  display: grid;
+  grid-template-areas: 'clock';
+  place-items: center;
+
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ls-3);
+  line-height: 1.1;
+  color: var(--ink);  grid-area: clock; }
+.widget-full:has(#timer-display) .btn:is(:active, .is-pressed) { background-image: linear-gradient(var(--press-wash), var(--press-wash)); }
+
+/* ---------- THE THINGS THAT KEEP THE FINGER FOR THEMSELVES § */
+/* `select` WAS FIRST IN THIS LIST, beside `[data-noswipe]`, and goes with it in `axisFree` — a swipe that begins on a dropdown moves the column like a swipe § */
+/* THE FEW BOXES THAT STILL SCROLL, #docket-body { touch-action: pan-y; }
+
+/* ---------- A TEXTAREA IS NOT A DIV, AND `touch-action` IS THE ONLY THING THAT SETTLES IT § */
+textarea { touch-action: none; }
+
+/* ---------- NO SCROLLBAR ANYWHERE, ON ANYTHING § */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* ---------- THE BLANK ONE § */
+/* `.rc-blank` WAS THE EMPTY STUB — "Nothing booked / Tap to start" — and it goes with the rest of the stub stylesheet. § */
+
+/* NO SPLASH (466): nothing covers the app while the payload comes; only a load still waiting after 30 s says so, here. */
+/* IN THE FLOW, ITS OWN SLOT (owner, 13 Nov): fixed, it was drawn over a card's tag and text. */
+#boot-slow { display: flex; align-items: center; gap: var(--s2); min-width: 0; font-size: var(--fs-small); }
+#boot-slow .loading { width: auto; min-height: 0; }
+#boot-slow .loading > span { width: 1em; height: 1em; }
+#boot-slow .boot-why { word-break: break-all; }
+
+/* IF IT CAN BE TAPPED, IT LOOKS LIKE IT THE PROBLEM. § */
+
+/* EVERYTHING. A press that answers is the one signal that costs nothing and cannot be wrong. */
+/* NO PRESS ANIMATION, AND THAT WAS A MISTAKE TO ADD. § */
+[data-do] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- THE BLOCK-SHAPED ONES § */
+.card.tap, .row.tap { position: relative; }
+.card.tap::after, .row.tap::after {
+  content: '›';
+  position: absolute; right: var(--um3); top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--fs-title); line-height: 1;
+  color: color-mix(in srgb, var(--ink) 28%, transparent);
+  pointer-events: none;
+}
+.card.tap:active::after, .row.tap:active::after, .card.tap.is-pressed::after, .row.tap.is-pressed::after {
+  color: var(--gold); transform: translateY(-50%) translateX(var(--s0));
+}
+/* ---------- A ROW THAT ENDS IN A NUMBER HAS NO ROOM FOR ONE § */
+.row.tap.counted::after { content: none; }
+
+/* ---------- THE ONES INSIDE A LINE OF TEXT § */
+/* `.post-edit` WAS IN THIS EXCEPTION LIST and there is no `.post-edit` — the post's ⋯ became a tile with everything else you can do to a post. § */
+/* `.qw` IS NOT UNDERLINED EITHER: § */
+span[data-do]:not(.act):not(.chip):not(.qw) {
+  text-decoration: underline;
+  text-decoration-style: solid;
+  text-underline-offset: var(--um12);
+  text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+span[data-do]:is(:active, .is-pressed) { text-decoration-color: var(--gold); }
+
+/* ---------- AND THE ONES THAT ARE ALREADY OBVIOUS § */
+.btn::after, .chip::after, button.tap::after { content: none; }
+.act, .picker { text-decoration: none; }
+
+/* ---------- A POST THAT IS WAITING § */
+
+/* WAITING FOR APPROVAL (413): dotted, inset so a picture that bleeds to the edge cannot cover it; the line says what the dots mean. */
+
+/* THREE THINGS THAT ARE WHAT THEY ARE The receipt works because a booking genuinely produces a receipt — the form is not a costume, it is the honest shape of the § */
+
+/* ---------- A PERSON, AS A WIDGET § */
+
+/* THE FACE AND THE NAME, side by side, and the photograph does not shrink. `flex: none` on the
+   picture is what stops a long name squeezing it — the pass got this right and it is worth keeping
+   with the rest thrown away. */
+
+.prof-pic {
+  width: var(--u11); height: var(--u11); flex: none; /* A BIT BIGGER (562, owner note 126). */
+  object-fit: cover;
+  border-radius: var(--r-circle);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+/* NO PHOTOGRAPH IS AN INITIAL, NOT A GAP. A face-shaped hole reads as broken; a letter in a circle
+   reads as a profile awaiting a photograph, which is what it is. */
+.prof-none {
+  display: grid; place-items: center;
+  font-size: var(--fs-title); font-weight: 700; color: var(--ink);
+}
+
+/* WRAPS. `.pass-name` was one line with `text-overflow: ellipsis` on the lines under it, because a pass is a fixed object and a name that does not fit gets cut. § */
+/* ---------- THE ONE RED THIS CARD USES, DECLARED ONCE AND RAISED TO READABLE § */
+
+/* ---------- THE HANDLE, IN GOLD AND SMALLER THAN THE NAME § */
+.prof-handle { font: 400 var(--fs-small)/1.2 var(--mono); color: var(--gold); overflow-wrap: anywhere; }
+/* A LEARNER'S DONE QUESTIONS, on an admin's people column — `12 questions · last 4 Oct`. The seat
+   price's ink and size: a fact under the name, quieter than the handle above it. */
+.prof-act { font: 400 var(--fs-small)/1.2 var(--mono); color: var(--ink); }
+/* WHAT THEY WROTE ABOUT THEMSELVES. `doget.gs` already puts the quotation marks on, so this is set
+   as a quotation and not as a field: italic, indented off a rule, no label. */
+.prof-say {
+  margin: var(--s3) 0 0; padding-left: var(--s2);
+  border-left: var(--s0) solid var(--line);
+  font-style: italic; color: var(--ink); font-size: var(--fs-body); line-height: var(--lh-body);
+}
+.prof-tags { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
+/* A TUTOR'S OTHER PHOTOGRAPHS — `findCard`. § */
+/* A wide column keeps them phone-sized squares, not a wall of 9rem pictures. */
+.prof-photos { display: grid; grid-template-columns: repeat(4, minmax(0, var(--u14))); gap: var(--s1); margin-top: var(--s2); }
+.prof-shot {
+  display: block; border-radius: var(--r-ui); overflow: hidden;
+  aspect-ratio: 1 / 1; background: var(--sunk);
+}
+.prof-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* THE ONE TAG/CHIP BLOCK: a profile's pills, a question's `Teach`, Sentence Scramble's words (a button). */
+.prof-tag {
+  /* A LONG TAG WRAPS INSIDE THE CARD (owner, 30 Nov: a job line ran off the edge), never wider than its row. */
+  max-width: 100%; overflow-wrap: anywhere;
+  display: inline-block; font-family: var(--mono); font-size: var(--tp-fs); letter-spacing: var(--ls-4);
+  padding: var(--tp-pad); border-radius: var(--r-tag); background: transparent;
+  border: 1px solid var(--line); color: var(--ink);
+}
+button.prof-tag { min-height: var(--tap); min-width: var(--tap); cursor: pointer; }
+button.prof-tag[aria-pressed="true"] { }
+button.prof-tag:disabled { cursor: default; }
+/* THE SMALL SIZE: a question line's `Teach` and a Scramble word, at the small text size they always had. */
+.prof-tag.is-sm { font-family: var(--font); font-size: var(--fs-small); letter-spacing: normal; padding: var(--s0) var(--s2); }
+button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; }
+/* THE ROWS NEED AIR ABOVE THEM, or the first one sits against the adjectives as though it were one
+   of them. Applied to the first row only, so rows keep their own even spacing among themselves. */
+.kc-lines .prof-say + .row, .kc-lines .prof-tags + .row, .kc-lines .prof-words + .row { margin-top: var(--s3); }
+/* THE ADJECTIVES — bold words rather than chips; see `findCard`. The dots are gold and faint so the
+   words carry the line. */
+.prof-words { margin: var(--s2) 0 0; font-size: var(--fs-body); line-height: var(--lh-close); color: var(--ink); }
+.prof-words b { font-weight: 800; }
+.prof-words i { font-style: normal; color: var(--ink); margin: 0 var(--s2); }
+/* ---------- AND THE ROWS ARE A NOTCH SMALLER THAN AN ORDINARY ROW, because a profile has twice as § */
+.kc-lines .row { padding: var(--s1) 0; font-size: var(--fs-small); }
+.kc-lines .prof-say { font-size: var(--fs-small); line-height: var(--lh-snug); }
+/* THE SUBJECTS, AS THE ADJECTIVES' CHIPS. § */
+.prof-teach .prof-tag { text-transform: none; letter-spacing: var(--ls-1); font-size: var(--tp-fs); }
+/* A COLOUR PER KIND OF PILL (look rules): facts, subjects green, qualifications, places; never the grey line. */
+.prof-tags .prof-tag { border-color: var(--tag, var(--chip-line)); color: var(--tag, var(--ink));
+  background: color-mix(in srgb, var(--tag, var(--ink)) 10%, transparent); }
+.prof-facts { --tag: var(--tag-kind); }
+.prof-teach:not(.prof-facts, .prof-quals, .prof-places) { --tag: var(--green); }
+.prof-quals { --tag: var(--tag-check); }
+.prof-teach.prof-jobs { --tag: var(--tag-job); }
+/* ONE LINE A JOB (8 Nov): role, where, then from–to side by side. */
+.job-slot { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.job-slot > * { flex: 1 1 var(--u15); min-width: 0; }
+.job-slot > .job-when { display: flex; align-items: center; gap: var(--s1); flex: 1 1 var(--u17); }
+.job-slot > .set-drop { flex: 0 0 auto; }
+/* ONE SETTINGS-CARD SHAPE (8 Nov, `setCard_`): one box a line, the Save row at the foot, every list's Add tile alike. */
+:is(.kc-embed, .kc-set) .tile-row.set-adds { margin: var(--s1) 0 var(--s2); }
+.job-dash { flex: 0 0 auto; }
+/* THE INTRO VIDEO: the Drive player at 16:9, on the card and on the Photos card. */
+.vid-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: var(--s2) 0; border-radius: var(--r-ui); overflow: hidden; background: var(--bg); }
+.vid-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* THE VIDEO LINE ON A SETTINGS CARD reads "Intro video ... none" as on the card editor, not run together. */
+.vid-pick > .ce-line { display: flex; justify-content: space-between; gap: var(--s2); margin: var(--s2) 0; }
+.vid-pick > .ce-line .ce-k { font-size: var(--fs-small); letter-spacing: var(--ls-2); color: var(--ink); }
+.prof-places { --tag: var(--tag-board); }
+.prof-tags .prof-lv { color: inherit; }
+.prof-hours .prof-busy { color: var(--gold); }
+
+/* NO STRONGER OUTLINE FOR "Teaches" (720, owner: "one of the tags is harder outlined"): the caption over the row says which they teach; every chip is drawn alike. */
+.prof-tags + .prof-teach { margin-top: var(--s1); }
+/* THE LEVELS, RAISED AFTER THE SUBJECT — `teachChip_` in cards.js. § */
+.prof-lv {
+  font-size: var(--fs-body); line-height: 0; vertical-align: .42em;
+  color: var(--ink); letter-spacing: 0;
+}
+.prof-lv span { white-space: nowrap; }
+/* A QUALIFICATION, WRITTEN LIKE AN ISOTOPE — `profQualChip_` in cards.js. § */
+.prof-q-end { white-space: nowrap; }
+.prof-iso {
+  display: inline-flex; flex-direction: column; align-items: flex-start;
+  vertical-align: middle; margin: -.6em 0 -.6em 1ch;
+  font-size: var(--fs-body); line-height: .98; letter-spacing: 0; color: var(--ink);
+}
+.prof-iso sup, .prof-iso sub { display: block; font-size: inherit; line-height: inherit; vertical-align: baseline; }
+/* ONE OF THE TWO KEEPS ITS OWN HALF. § */
+.prof-iso sup:only-child { margin-bottom: var(--s4); }
+.prof-iso sub:only-child { margin-top: var(--s4); }
+.prof-iso i { font-style: italic; }
+/* THE RATE, UP BY THE NAME AND BIGGER than any row — it is the number a parent opened the card for.
+   Gold because it is a price and this app's prices are gold; the `/h` recedes so the figure leads. */
+
+/* THE RANGE ON ONE LINE (549): it replaced the "+£x a seat" note, so the box holds the rate alone. */
+
+/* A CAPTION OVER EACH ROW OF CHIPS — "Teaches", "Qualifications", "Tutors at" — because two rows of identical pills could not be told apart: § */
+.prof-cap {
+  margin: var(--s2) 0 var(--s1); font: 400 var(--fs-small)/1 var(--mono); letter-spacing: var(--ls-5); color: var(--ink);
+}
+.prof-cap + .prof-tags { margin-top: 0; }
+/* ---------- A CARD BEING EDITED — `cardEditHtml_` in me.js (docs/history/330) § */
+:is(.kc-embed, .kc-set) .ce-what { color: var(--gold); }
+/* `.kid-sec` IS "MANAGE YOUR CHILD"'S SECTION (docs/history/339) — the children linked to you, then making an account, then linking one — and it is drawn as the § */
+.ce-sec + .ce-sec, .kid-sec + .kid-sec, .kid-sec + :is(.kc-embed, .kc-set) > .kid-sec:first-child { margin-top: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--line-soft); }
+.ce-sec > .prof-cap:first-child { margin-top: 0; }
+/* ITS TWO FORMS ARE HEADED, NOT CAPTIONED (the review of docs/history/339). § */
+.kid-sec > .kid-h { margin: 0 0 var(--s2); font-size: var(--fs-body); font-weight: var(--fw-title); letter-spacing: -.005em; color: var(--ink); }
+
+/* SOMEBODY ELSE'S PICTURE, ON AN ADMIN'S EDIT: the card's own circle, and why it is not offered. */
+.ce-pic { display: flex; gap: var(--s3); align-items: center; }
+
+/* ---------- THE CARD'S EDIT ON ONE PHONE SCREEN: ONE LINE A THING, LABEL LEFT, VALUE RIGHT (docs/history/425) § */
+:is(.kc-embed, .kc-set) { --ce-row: var(--u6); --ce-k: var(--u14); }
+.kc-set > .kc-fields, :is(.kc-embed, .kc-set) [data-draw] { line-height: 1.25; }
+:is(.kc-embed, .kc-set) .ce-sec + .ce-sec { margin-top: 0; padding-top: 0; border-top: 0; }
+:is(.kc-embed, .kc-set) .ce-sec > .prof-cap:first-child { margin: var(--s2) 0 var(--s1); }
+/* A LINE: a label at a fixed width, the box taking the rest; the label is the 32px target (`ACCEPTED_TAP`, check/ui.js). */
+:is(.kc-embed, .kc-set) label.field, :is(.kc-embed, .kc-set) .f-rowwrap, :is(.kc-embed, .kc-set) .field.many, :is(.kc-embed, .kc-set) .ce-line {
+  display: flex; align-items: center; gap: var(--s2); min-height: var(--ce-row); margin: 0;
+  border-bottom: 1px solid var(--line-soft); }
+:is(.kc-embed, .kc-set) label.field > span, :is(.kc-embed, .kc-set) .f-rowwrap > .dob-cap, :is(.kc-embed, .kc-set) .many-cap, :is(.kc-embed, .kc-set) .ce-k {
+  flex: 1 1 40%; margin: 0; text-align: left; font-size: var(--fs-small); letter-spacing: var(--ls-2);
+  line-height: 1.1; color: var(--ink); overflow: hidden; }
+:is(.kc-embed, .kc-set) label.field > input, :is(.kc-embed, .kc-set) label.field > select, :is(.kc-embed, .kc-set) .many-sum {
+  flex: 1 1 55%; min-width: 0; min-height: 0; height: var(--s6); padding: 0 var(--s2); }
+:is(.kc-embed, .kc-set) label.field > select, :is(.kc-embed, .kc-set) .many-sum { padding-right: calc(var(--sel-at) + var(--sel-tri) + var(--um9)); }
+:is(.kc-embed, .kc-set) .many-sum { line-height: var(--u4); }
+/* THE VENUES' OWN SUMMARY IS THE FOLD'S LINE — the ticks are drawn open inside it (`ceWhere_`). */
+:is(.kc-embed, .kc-set) .ce-fold .field.many { display: block; border: 0; min-height: 0; }
+:is(.kc-embed, .kc-set) .ce-fold .many-cap, :is(.kc-embed, .kc-set) .ce-fold .many-sum { display: none; }
+:is(.kc-embed, .kc-set) .f-row { display: block; }
+:is(.kc-embed, .kc-set) .f-rowwrap > .f-row { display: grid; flex: 1 1 auto; min-width: 0; gap: var(--s1); }
+:is(.kc-embed, .kc-set) .f-rowwrap .f-row label.field { border: 0; min-height: 0; margin: 0; }
+:is(.kc-embed, .kc-set) .f-row.is-range .f-dash { margin: 0; }
+:is(.kc-embed, .kc-set) .f-row.is-range { align-items: center; }
+:is(.kc-embed, .kc-set) .field.many { flex-wrap: wrap; }
+:is(.kc-embed, .kc-set) .many-d { flex: 1 1 0; min-width: 0; }
+:is(.kc-embed, .kc-set) .many-d[open] { flex-basis: 100%; padding-bottom: var(--s2); }
+:is(.kc-embed, .kc-set) .many-list { margin-top: var(--s1); }
+/* A FOLD: its line is a summary, the value right-aligned; open, its inside sits under the line. */
+:is(.kc-embed, .kc-set) .ce-fold > summary { list-style: none; cursor: default; }
+:is(.kc-embed, .kc-set) .ce-fold > summary::-webkit-details-marker { display: none; }
+:is(.kc-embed, .kc-set) .ce-v { flex: 1 1 auto; min-width: 0; display: block; text-align: right;
+  font-size: var(--fs-body); line-height: var(--lh-mid); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* NO CHEVRON ON A CARD LINE (owner, 30 Nov): no `ce-line` opens anything (folds are always open, 487), and the rotated mark stuck out of the card. */
+:is(.kc-embed, .kc-set) .ce-fold[open] > .ce-line { border-bottom-color: transparent; }
+:is(.kc-embed, .kc-set) .ce-body, :is(.kc-embed, .kc-set) details.pfp > :not(summary) { padding: var(--s1) 0 var(--s2); }
+:is(.kc-embed, .kc-set) .ce-fold[open] { border-bottom: 1px solid var(--line-soft); }
+:is(.kc-embed, .kc-set) .ce-body > label.field:last-of-type { border-bottom: 0; }
+:is(.kc-embed, .kc-set) .ce-seat, :is(.kc-embed, .kc-set) .ce-seat .prof-seat { font-size: var(--fs-small); color: var(--ink); }
+:is(.kc-embed, .kc-set) .handle-now { margin: 0; font-size: var(--fs-body); }
+:is(.kc-embed, .kc-set) .handle-said { margin: 0; font-size: var(--fs-small); }
+/* THE PICTURE'S LINE: the face at 28px, at 44 once open; the picker keeps its own grid under it. */
+:is(.kc-embed, .kc-set) details.pfp { display: block; margin: 0; }
+:is(.kc-embed, .kc-set) .ce-v .handle-now { display: inline-flex; }
+:is(.kc-embed, .kc-set) details.pfp > .ce-line { justify-content: space-between; }
+:is(.kc-embed, .kc-set) details.pfp > .ce-line .ce-k { flex: 1 1 auto; }
+:is(.kc-embed, .kc-set) details.pfp .pfp-face { width: var(--s6); height: var(--s6); border-radius: var(--r-ui); }
+:is(.kc-embed, .kc-set) details.pfp[open] .pfp-face { width: var(--tap); height: var(--tap); }
+:is(.kc-embed, .kc-set) details.pfp .pfp-none { font-size: var(--fs-body); }
+
+:is(.kc-embed, .kc-set) details.pfp > .pfp-said { margin: 0; padding-top: 0; }
+:is(.kc-embed, .kc-set) .q-shelf { margin: 0; }
+:is(.kc-embed, .kc-set) .ph-shelf { margin-top: var(--s1); }
+/* THE WEEK, SMALLER: 20px rows instead of square cells, so seven days are a fifth of the screen (`.hr` in `ACCEPTED_TAP`). */
+:is(.kc-embed, .kc-set) .me-week { margin-top: var(--s1); }
+:is(.kc-embed, .kc-set) .me-week .slot-grid { gap: var(--s0); margin: 0; }
+:is(.kc-embed, .kc-set) .me-week .hr { aspect-ratio: auto; min-height: 0; height: var(--u2); }
+:is(.kc-embed, .kc-set) .ce-tiles { margin-top: var(--s2); }
+
+/* ITS FORM, AND THE PEOPLE COLUMN'S EDIT — `personFormHtml_` in me.js. */
+.person-form .pf-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s2); }
+.person-form .pf-roles .check { padding: var(--s2) 0; }
+.person-form .pf-said { margin: var(--s0) 0 var(--s2); }
+.pf-go { display: flex; gap: var(--s2); flex-wrap: wrap; }
+/* WHAT AN EXTRA SEAT ADDS, UNDER ITS TWO PARTS — `cardRateHtml_` in me.js (docs/history/345). § */
+.ce-seat { margin: calc(-1 * var(--um8)) 0 0; font: 400 var(--fs-small)/1.35 var(--mono); color: var(--ink); }
+.ce-seat .prof-seat { font-family: var(--mono); font-size: inherit; line-height: inherit; }
+/* THE @FAMILY SHARE BAR (8 Nov): the tutor's money green, @family's gold — colour by meaning. */
+.share-bar { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--s1); margin: var(--s2) 0; font: 400 var(--fs-small)/1.2 var(--mono); }
+.share-bar .shb-blk { flex-basis: 0; min-width: var(--u9); display: flex; flex-direction: column; justify-content: center; padding: var(--s1) var(--s2); border-radius: var(--r-ui); color: var(--bg); }
+.share-bar .shb-blk b { font-weight: var(--fw-title); font-size: var(--fs-small); }
+.share-bar .shb-say { font-size: var(--fs-small); }
+.share-bar .shb-first { background: var(--green); }
+.share-bar .shb-seat { background: color-mix(in srgb, var(--green) 70%, var(--bg)); }
+.share-bar .shb-plus { align-self: center; color: var(--ink); }
+
+/* THE MAP UNDER THE VENUES, redrawn from the ticks; nothing ticked is no map and no gap. */
+/* WHERE THE PAGES WENT, once, at the top of Settings — for everybody since docs/history/339. */
+/* ---------- A CHILD LINKED TO YOU, ONE LINE EACH — `kidListSec_` in me.js (docs/history/339) § */
+.row.kid-item { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--s2); }
+.kid-face {
+  width: var(--pic-s); height: var(--pic-s); flex: none; object-fit: cover;
+  border-radius: var(--r-circle); border: 1px solid var(--line); background: var(--bg);
+}
+.kid-face.prof-none { font-size: var(--fs-body); }
+.kid-who { display: flex; flex-direction: column; gap: var(--s0); min-width: 0; flex: 1; margin: 0; overflow-wrap: anywhere; }
+.row.kid-item > .tile-row { margin: 0; flex: none; }
+/* FIND BY HANDLE (442): one found person per line, like a child on "Manage your child". */
+.ps-hit { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s2); }
+.ps-hit > .tile-row { margin: 0; flex: none; }
+.ps-out:empty { display: none; }
+/* ONE SEARCH BAR (469): the box and Find on one line, nothing under them. */
+.ps-bar { display: flex; gap: var(--s2); align-items: stretch; }
+.ps-bar > .search-pill { flex: 1; min-width: 0; }
+.ps-bar .search-pill > input { min-height: var(--tap); }
+/* ---------- SAVE AND CANCEL STAY IN REACH: THE ROW IS STUCK TO THE FOOT OF THE PANE § */
+/* `.tile-row.ce-tiles`, TWO CLASSES, because `.tile-row`'s own margin is declared further down this file and
+   would win a tie on order alone. */
+.tile-row.ce-tiles {
+  position: sticky; bottom: calc(-1 * var(--s4)); z-index: var(--z-2);
+  margin-top: 0; padding: var(--s2) 0 calc(var(--um6) + var(--s4));
+  background: var(--raised);
+  box-shadow: 0 -1px 0 var(--line-soft);
+}
+/* A SECTION'S OWN CARD (468) is short, so its Save and Cancel are a plain row under it, not a bar stuck to the pane. */
+/* QUALIFICATIONS, AS CHIPS. Same pill as the subjects; a free-typed extra is dashed, because it is
+   what somebody wrote rather than a subject, level and grade the form asked for. */
+/* SWITCHED OFF. The whole card dims (in colour: see `.card.is-off`) and the heading says so in words — a tutor hidden from the
+   public list is a state an admin has to be able to see at a glance without reading a row. */
+/* A LOCKED GAME (461, `gameLockTile_`): the card ringed in gold, and while it holds nothing on the page pans or overscrolls. */
+.card.kc.is-locked { box-shadow: var(--inset-gold); }
+/* HELD BY ITS PADLOCK (498): not dimmed, and its words selectable for copy and paste. */
+.card.kc.is-locked > * { --ink: inherit; --gold: inherit; }
+.is-held, .is-held * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+[data-state~="fav"].is-held { box-shadow: var(--inset-gold); border-radius: var(--r-ui); }
+html.padlocked, html.padlocked * { touch-action: none !important; overscroll-behavior: none !important; }
+.prof-off { color: var(--bad); }
+/* AND THE ONE LINE THAT SAYS WHAT THE MARK MEANS. § */
+.prof-hid { color: var(--bad); font-style: normal; }
+
+/* ---------- AND THE ASK, which is not under the receipt any more ---------------------------------- */
+/* `.join` AND `.join-say` STOOD HERE — the block a stranger saw under somebody else's session, with the seats, the price, the list's tally and a gold button. § */
+/* `.live-row`, `.live-what` AND `.live-stage` STOOD HERE — the line above each roster saying what the session is, when, and where it has got to. § */
+
+/* `.money-note` STOOD HERE — the business's arithmetic floating under the paper. § */
+
+/* THE GAP BETWEEN THEM, once the glass is gone. § */
+/* `.pane:has(.pass) .pass + .pass` WENT WITH THE PASS. Two profiles in one pane are two
+   `.card.is-widget`s, and that rule already carries the gap — see `margin-bottom` on it. */
+.pane:has(.paper) .paper + .paper { margin-top: var(--s3); }
+
+/* FOUR OBJECTS BECAME ONE, AND THIS IS WHERE THE OTHER THREE LIVED. § */
+
+/* `#install-bar` AND `.ib-*` WERE HERE — the "Keep @family. on your phone" bar. Removed at the owner's
+   word (6 Oct); see me.js. */
+
+
+/* ---------- WHEN THE FAMILIES ON A WAITING LIST CAN COME § */
+/* ---------- IT IS THE ANSWER CELL OF A RECEIPT ROW NOW, NOT A BLOCK UNDER THE RECEIPT § */
+.wc { text-align: left; }
+/* ---------- AND THE BARS TAKE THE THREE FIGURE TRACKS, ON THIS ROW ONLY § */
+.bk-row.bk-tally .bk-v { grid-column: 2 / -1; }
+.wc-row { position: relative; display: flex; align-items: center; gap: var(--s2);
+          padding: var(--s1) var(--s2); border-radius: var(--r-ui); background: color-mix(in srgb, var(--black) 16%, transparent);
+          margin-bottom: var(--s0); overflow: hidden; }
+.wc-row:last-child { margin-bottom: 0; }
+/* THE BAR IS BEHIND THE WORDS, not beside them — a row that is both a label and a measurement
+   reads faster than a label with a chart next to it, and takes half the width. */
+.wc-row i[data-f="0"] { --f: 0%; }
+.wc-row i[data-f="10"] { --f: 10%; }
+.wc-row i[data-f="20"] { --f: 20%; }
+.wc-row i[data-f="30"] { --f: 30%; }
+.wc-row i[data-f="40"] { --f: 40%; }
+.wc-row i[data-f="50"] { --f: 50%; }
+.wc-row i[data-f="60"] { --f: 60%; }
+.wc-row i[data-f="70"] { --f: 70%; }
+.wc-row i[data-f="80"] { --f: 80%; }
+.wc-row i[data-f="90"] { --f: 90%; }
+.wc-row i[data-f="100"] { --f: 100%; }
+.wc-row i { position: absolute; inset: 0 auto 0 0; width: var(--f);
+            background: color-mix(in srgb, var(--hue-5) 18%, transparent); }
+.wc-row.is-all i { background: color-mix(in srgb, var(--hue-10) 30%, transparent); }
+.wc-n { position: relative; font-variant-numeric: tabular-nums; font-weight: 700;
+        color: var(--hue-5); min-width: var(--s6); }
+.wc-row.is-all .wc-n { color: var(--hue-10); }
+.wc-slot { position: relative; }
+
+/* ---------- A ROW WITH NOTHING IN THE FIGURE COLUMNS § */
+/* THE SAME TWO COLUMNS AS EVERY OTHER ROW, so a card of mixed rows lines up down its left edge. § */
+/* ---------- AND THE LABEL COLUMN GIVES WAY WHEREVER NOTHING BESIDE IT WANTS THE ROOM § */
+/* ---------- AND THE FIGURE COLUMN WAS NEVER WIDE ENOUGH FOR THE FIGURE § */
+/* ---------- AND A BLANK ROW'S LABEL COLUMN GIVES WAY INSTEAD OF THE LABEL § */
+/* ---------- AND THE DASH ENDS WHERE EVERY OTHER VALUE ENDS § */
+
+/* ---------- A ROW WITH NO FIGURES DRAWS NO FIGURES, AND KEEPS THE TRACKS ANYWAY § */
+/* ---------- AND A DAY ROW IS THE ONE THAT CARRIES A MULTIPLIER WITHOUT A TOTAL § */
+/* ---------- AND THE DATES ROW IS THE SECOND OF THOSE, ASKED FOR BY NAME § */
+.bk-row:not(.is-cols):not(.bk-wk):not(:has(.bk-dates)):not(:has(.bk-t:not(:empty))) .bk-m,
+.bk-row:not(.is-cols):not(.bk-wk):not(:has(.bk-dates)):not(:has(.bk-t:not(:empty))) .bk-r { visibility: hidden; }
+/* ---------- AND THE ANSWER STAYS IN THE ANSWER COLUMN § */
+
+/* ---------- THE FIGURE COLUMNS STAY ON AN UNPRICED CARD, FOURTH TIME OF ASKING § */
+
+/* ---------- AND THE SMALL ROW THAT SAYS WHICH COLUMN IS WHICH § */
+/* ---------- AND IT IS TRIMMED TO WHAT THE TIGHTEST CARD CAN PAY § */
+/* ---------- AND `text-transform: uppercase` WENT WHEN THE WORDS BECAME SYMBOLS § */
+.bk-row.is-cols {
+  font-size: var(--fs-small); letter-spacing: .07em;
+  color: var(--ink); line-height: 1.15;
+  padding-bottom: 0; margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+/* THE GAP ABOVE IT WAS THE DELETED RULE'S. § */
+.bk:has(.bk-row.is-cols) { margin-top: var(--s0); }
+/* ---------- AND `Q` TOOK THE LABEL COLUMN'S OWN INK § */
+.bk-row.is-cols .bk-k { color: inherit; }
+.bk-row.is-cols .bk-v { border-bottom: 0; color: inherit; }
+.bk-row.is-cols .bk-m,
+.bk-row.is-cols .bk-r,
+.bk-row.is-cols .bk-t { font-family: inherit; font-weight: 400; color: inherit; }
+
+.bk-row.is-bare .bk-m, .bk-row.is-bare .bk-r { visibility: hidden; }
+
+/* AN OPEN WAITING LIST — A TICKET, NOT A CARD. § */
+.cpn {
+  display: flex; align-items: stretch; gap: 0;
+  background: var(--raised); border: 1px solid var(--gold);
+  border-radius: var(--r-ui); overflow: hidden; position: relative;
+  margin-bottom: var(--s2);
+}
+/* The bite marks. `--bg` so they read as holes rather than as dots. */
+.cpn::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--um6);
+  background: radial-gradient(circle at 0 50%, var(--bg) var(--um11), transparent var(--um11)) 0 0 / var(--um6) var(--s3) repeat-y;
+}
+
+/* THE SCARCITY, and it is the only thing on the card allowed to be loud besides the price. */
+
+/* THE STUB, divided by a dashed line — the part you tear off, which is where the price lives. */
+
+.cpn:is(:active, .is-pressed) { transform: scale(var(--press-card)); }
+@media (prefers-reduced-motion: reduce) { .cpn:is(:active, .is-pressed) { transform: none; } }
+
+/* ---------- THE FAVOURITE STAR § */
+[data-state~="fav"] { position: relative; }
+
+/* PRINTING FROM INSIDE THE APP. § */
+@media print {
+  /* ---------- THE BODY IS STILL A 26.5rem COLUMN, AND THAT IS WHAT CLIPS THE PAGE § */
+  /* ONE PRINTED PAGE, whichever paper is printing: the column let go and everything else hidden. */
+  body:is(.printing-insh) { max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+  body:is(.printing-insh) * { visibility: hidden !important; }
+  @page { size: A4 portrait; margin: 0; }
+}
+
+/* THE MATHS MAT — every rule prefixed `mat-`, and every colour its own. § */
+/* ---------- THE CHOICES, ONE ABOVE THE OTHER § */
+
+/* THE BOX IS THE APP'S OWN CHECKBOX — `.check`, a 44px row with the tick drawn — and tighter than
+   its usual padding, because it sits between two rows of controls rather than in a form of them. */
+/* NO PADDING NOW, because the row is already 44px and there are three selects above it rather than two: § */
+
+/* ---------- SHORTER ROWS, SO MORE OF THEM FIT ACROSS § */
+/* 7.5rem, NOT 6.5. A face that pairs a symbol with a word runs to twelve characters — `◡ protractor`,
+   `km→m units` — and at 6.5rem those wrap, which costs more height than the extra width does. */
+/* `align-items: start` SO A ROW WITH A NOTE DOES NOT PULL ITS NEIGHBOUR OUT OF LINE. § */
+
+/* ---------- NO FLOOR AND NO SCROLL, BECAUSE THE LIST IS NOT A SCROLLER ANY MORE § */
+/* ---------- AND THE ROWS THEMSELVES, FOR THE SAME REASON § */
+/* ---------- A GRID, SO THE FIRST LINE OF EVERY ROW IS THE SAME 44px § */
+
+/* ---------- AND THE NOTE IS INSIDE THE 44px, UNDER THE FACE § */
+
+/* THE MATHS, SET AS MATHS. § */
+
+/* DRAWN, NOT STYLED — a background on a native checkbox stops the browser drawing its own control and there is nothing left to replace the tick. § */
+
+/* THE GAUGE turns red at 100%, not at 90% — a warning that fires early is one people learn to
+   ignore, and then ignore when it matters. */
+
+/* THE BAR GROWS BY SCALE (537): a width change lays the card out again every frame, a scale is the compositor's alone. */
+
+/* PRINT AND THE TROLLEY ON ONE ROW. The button keeps the width it had less one tile and a gap; the
+   tile is the app's own 44px plate (`.tile`), so nothing here sets a tap size. */
+
+/* ---------- THE PAPER'S OWN QUESTIONS § */
+

@@ -50,7 +50,7 @@ on:
       - 'js/**'
       # and what cards-gen.gs and js/qaliases.js are built from, now they are not committed (owner, 30 Nov)
       - 'data/settings/**'
-      - 'style.css'
+      - 'css/**'
       - 'tools/**'
       - '.github/workflows/apps-script.yml'
   # AND BY HAND, for the case where a deploy failed and the fix is a secret rather than a commit.
@@ -84,7 +84,7 @@ jobs:
           go=$(CHANGED="$changed" node -e '
             const shared = require("./backend/files.json").filter(f => f.startsWith("../")).map(f => f.slice(3));
             const c = process.env.CHANGED.split("\n").filter(Boolean);
-            console.log(c.some(f => f.startsWith("backend/") || f.startsWith("data/settings/") || f.startsWith("tools/") || f === "style.css" || f === ".github/workflows/apps-script.yml" || shared.includes(f)) ? "true" : "false")')
+            console.log(c.some(f => f.startsWith("backend/") || f.startsWith("data/settings/") || f.startsWith("tools/") || f.startsWith("css/") || f === ".github/workflows/apps-script.yml" || shared.includes(f)) ? "true" : "false")')
           echo "go=$go" >> "$GITHUB_OUTPUT"
           [ "$go" = "true" ] || echo "::notice::Skipped: no backend file and none of backend/files.json's shared js/ files changed."
 

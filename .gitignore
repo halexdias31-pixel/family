@@ -28,6 +28,7 @@ backend/js/
 # BUILT ON DEPLOY (owner, 30 Nov): .github/workflows/pages.yml runs `node tools/build.js --fast` and serves these; git holds only their sources.
 # Still committed, though generated: blocks inside hand-edited files; js/finder-tags.js, tools/finder-tags.stamp, data/facet-graph.json and data/gen/ (their generators need data-private/).
 /bundle/
+/style.css
 /style.min.css
 /stamp.txt
 /js/kinds.js
