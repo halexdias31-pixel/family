@@ -328,6 +328,49 @@ function sessHm_(v) {
   const m = /(\d{1,2})[:.](\d{2})/.exec(S(v)) || /^(\d{1,2})$/.exec(S(v).trim());
   return m ? ('0' + m[1]).slice(-2) + ':' + (m[2] || '00') : '';
 }
+/* WHO A SESSION ROW TEACHES AND WHO PAYS: a row on a parent naming `learners` teaches those children (not the parent), the parent paying;
+   otherwise its person, paid by their first parent. ids[0] is the main learner. */
+function sessLearners_(d, person) {
+  const parents = acceptedParents(S(person.person_id)), payer = parents[0] || person;
+  const kids = acceptedChildren(S(payer.person_id)), names = S(d.learners).split(/[,&\n]|\band\b/).map(x => key(x)).filter(Boolean);
+  const named = names.map(nm => kids.find(c => key(personDisplayName(c)) === nm || key(c.first_name) === nm || key(S(c.first_name) + ' ' + S(c.last_name)) === nm))
+    .filter(Boolean).map(c => S(c.person_id)).filter((x, i, a) => a.indexOf(x) === i);
+  const teachesKids = !parents.length && named.length && named.indexOf(S(person.person_id)) === -1;
+  const ids = teachesKids ? named : [S(person.person_id)].concat(named.filter(x => x !== S(person.person_id)));
+  return { payer, ids };
+}
+/* A SESSION'S MEET LINK, written with or without https:// in its notes. */
+function sessMeet_(notes) {
+  const m = /(?:https:\/\/)?meet\.google\.com\/[a-z]{3,4}-[a-z]{4}-[a-z]{3,4}/.exec(S(notes));
+  return m ? lessonMeet_(m[0].indexOf('https://') === 0 ? m[0] : 'https://' + m[0]) : '';
+}
+/* A SESSION'S DAYS AS RRULE DAYS: "Mon-Fri" is every day from Monday to Friday, "Mon, Wed-Fri" Monday and Wednesday to Friday (the first
+   version read a range as its two ends). */
+function sessDays_(text) {
+  const week = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'], out = [];
+  S(text).toLowerCase().split(/[,;&\/]|\band\b/).forEach(part => {
+    const ends = part.split(/\s*(?:-|–|to)\s*/).map(x => (x.match(/mo|tu|we|th|fr|sa|su/) || [''])[0]).filter(Boolean);
+    if (ends.length === 2) { let i = week.indexOf(ends[0]); for (let n = 0; n < 7; n++, i = (i + 1) % 7) { out.push(week[i]); if (week[i] === ends[1]) break; } }
+    else (part.match(/mo|tu|we|th|fr|sa|su/g) || []).forEach(x => out.push(x));
+  });
+  return out.map(x => SESS_DAY_[x]).filter((x, i, a) => a.indexOf(x) === i);
+}
+/* THE LESSONS MADE FROM A RANGE OF DAYS, MADE AGAIN: one whose BYDAY is not its session's days (sessDays_) is taken out of every lessons
+   cell, then the move runs again and makes it right; none wrong is "nothing to do". Its backup is the move's (the session rows, kept). */
+function sessionDaysFix30NovRun_() {
+  clearCache();
+  const bad = sessionWrong_();
+  if (!Object.keys(bad).length) return 'nothing to do';
+  let cells = 0;
+  withWriteLock_(() => {
+    clearCache();
+    const t2 = read(TAB.people);
+    t2.rows.forEach(r => { const list = lessonsOfRow_(r), keep = list.filter(ls => !bad[S(ls.fromSession)]);
+      if (keep.length !== list.length) { const why = lessonSave_(t2, r, keep); if (why) throw new Error(why); cells++; } });
+  }, { block: true, wait: 30000 });
+  clearCache();
+  return Object.keys(bad).length + ' session lesson(s) not as their rows say taken out of ' + cells + ' cell(s); made again: ' + sessionsToLessons29NovRun_();
+}
 function sessionsToLessons29NovRun_() {
   clearCache();
   const img = storeImg_(TAB.items, ['session']);
@@ -355,11 +398,8 @@ function sessionsToLessons29NovRun_() {
     const no = why => { left.push(sid + ': ' + why); };
     const learner = findPerson('', S(d.person_id));
     if (!learner) return no('no person ' + S(d.person_id));
-    const payer = acceptedParents(S(learner.person_id))[0] || learner;
-    const kids = acceptedChildren(S(payer.person_id)), names = S(d.learners).split(/[,&\n]|\band\b/).map(x => key(x)).filter(Boolean);
-    const more = names.map(nm => kids.find(c => key(personDisplayName(c)) === nm || key(c.first_name) === nm || key(S(c.first_name) + ' ' + S(c.last_name)) === nm))
-      .filter(c => c && S(c.person_id) !== S(learner.person_id)).map(c => S(c.person_id));
-    const by = S(d.days).toLowerCase().match(/mo|tu|we|th|fr|sa|su/g) || [], days = by.map(x => SESS_DAY_[x]).filter((x, i, a) => a.indexOf(x) === i);
+    const who = sessLearners_(d, learner), payer = who.payer, more = who.ids.slice(1);
+    const days = sessDays_(d.days);
     const a = sessHm_(d.start), b = sessHm_(d.end);
     if (!days.length || !a || !b) return no('its days or times could not be read');
     const minutes = (+b.slice(0, 2) * 60 + +b.slice(3)) - (+a.slice(0, 2) * 60 + +a.slice(3));
@@ -368,7 +408,7 @@ function sessionsToLessons29NovRun_() {
     for (let i = 0; i < 7 && !first; i++) { const day = new Date(base + i * 864e5); if (days.indexOf(order[day.getUTCDay()]) >= 0) first = day.toISOString().slice(0, 10); }
     const end = d.last_date ? lsDay_(d.last_date) : '';
     /* ITS PLACE, a private record in the owner's lessons cell (as postPlaceSave_ keeps one); an Online one named with its learner, each its own Meet link. */
-    const online = /online/i.test(S(d.place)), meet = online ? lessonMeet_((/https:\/\/meet\.google\.com\/[a-z]{3,4}-[a-z]{4}-[a-z]{3,4}/.exec(S(d.notes)) || [''])[0]) : '';
+    const online = /online/i.test(S(d.place)), meet = online ? sessMeet_(d.notes) : '';
     let placeId = '';
     if (S(d.place) || S(d.address)) {
       const name = (online ? 'Online (' + personDisplayName(learner) + ')' : (S(d.place).trim() || S(d.address).trim())).slice(0, 80);
@@ -386,7 +426,7 @@ function sessionsToLessons29NovRun_() {
       if (why) return no('its place: ' + why);
     }
     const it = { id: 'L-S-' + sid, fromSession: sid, start: first + 'T' + a, rrule: 'FREQ=WEEKLY;BYDAY=' + days.join(','), rdate: [] };
-    const body = { learnerId: S(learner.person_id), learnerIds: more, payerId: S(payer.person_id), tutorId: S(me.person_id), minutes, end,
+    const body = { learnerId: who.ids[0], learnerIds: more, payerId: S(payer.person_id), tutorId: S(me.person_id), minutes, end,
       through: S(d.through), placeId, room: S(d.room), subject: S(d.subject), level: S(d.level) };
     clearCache();
     const got = lessonShape_(me, body, it, { standing: true });
@@ -428,31 +468,93 @@ function venuePhotosIn30NovRun_() {
   return n + ' venue photo(s) kept on Drive (the old addresses in ' + VENUE_PHOTO_BACKUP + ')' + (left.length ? '; not fetched: ' + left.join(' / ') : '');
 }
 /* ---------- THE ONE-OFF JOBS, RUN ONCE, BY THEMSELVES § */
+/* EACH ONE-OFF JOB'S PROOF (owner, 30 Nov): what its result must look like, read from the Ledger after it runs; '' when it holds, else
+   what is wrong. The runner (setup.gs autoMigrate_) marks a job done only when its proof holds. */
+function proofSessionLessons_() { const b = sessionWrong_(); return Object.keys(b).map(k => k + ': ' + b[k]).join('; '); }
+/* EACH SESSION ROW'S LESSON AS IT MUST BE: on its learner's record, the weekdays its `days` names, the learners it names (a parent paying for
+   named children is not a learner), and an online one's Meet link from its notes. { sid: what is wrong }. */
+function sessionWrong_() {
+  const img = storeImg_(TAB.items, ['session']), people = read(TAB.people).rows, bad = {};
+  img.rows.filter(r => S(r.kind) === 'session').forEach(r => {
+    let d = {}; try { d = JSON.parse(S(r.data_1) || '{}'); } catch (e) { d = {}; }
+    const sid = S(d.session_id) || S(r.id), want = sessDays_(d.days).join(',');
+    if (!sid || !want) return;
+    const person = people.find(p => S(p.person_id) === S(d.person_id));
+    if (!person) { bad[sid] = 'no person ' + S(d.person_id); return; }
+    const who = sessLearners_(d, person);
+    const holder = people.find(p => S(p.person_id) === who.ids[0]);
+    const ls = holder && lessonsOfRow_(holder).find(x => S(x.fromSession) === sid);
+    if (!ls) { bad[sid] = 'no lesson on its learner'; return; }
+    const by = (/BYDAY=([A-Z,]+)/.exec(S(ls.rrule)) || ['', ''])[1], sort = v => v.slice().sort().join(',');
+    if (sort(by.split(',')) !== sort(want.split(','))) bad[sid] = 'days ' + by + ', its row says ' + want;
+    else if (sort((ls.learners || []).map(S)) !== sort(who.ids)) bad[sid] = 'learners ' + (ls.learners || []).join(',') + ', its row says ' + who.ids.join(',');
+    else if (/online/i.test(S(d.place)) && sessMeet_(d.notes) && !S(ls.meet)) bad[sid] = 'no Meet link (its notes have one)';
+  });
+  return bad;
+}
+function proofNoAvailability_() {
+  const t = read(TAB.people);
+  if (t.headers.indexOf('availability') !== -1) return 'the people headers still name availability';
+  const n = t.rows.filter(r => Object.prototype.hasOwnProperty.call(r, 'availability')).length;
+  return n ? n + ' person record(s) still have availability' : '';
+}
+function proofPlaceLead_() {
+  const n = read(TAB.people).rows.filter(r => /"lead"\s*:/.test(S(r.lessons)) || /"lead"\s*:/.test(S(r.todo))).length;
+  return n ? n + ' person record(s) still hold a typed lead' : '';
+}
+function proofVenuePhotos_() {
+  const outside = u => /^https?:\/\//i.test(u) && !/(?:drive|docs)\.google\.com|googleusercontent\.com/i.test(u);
+  const n = (read(TAB.venues).rows || []).filter(r => outside(S(r.photo))).length;
+  return n ? n + ' venue photo(s) still point at an outside site' : '';
+}
+/* every PIN hashed, but a number cell of four or more digits, which hashes at its owner's sign-in (hashPins_) */
+function proofPinsHashed_() {
+  const n = read(TAB.people).rows.filter(r => S(r.pin) && !authPinHashed_(r.pin) && !(typeof r.pin === 'number' && String(r.pin).length >= 4)).length;
+  return n ? n + ' PIN(s) still plain' : '';
+}
+
 const MIGRATIONS = [
   /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-prayer-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
   /* GETTING THERE IS WORKED OUT (owner, 29 Nov): every typed `lead` gone from places and Docket items (backup tab first; a re-run a no-op). */
   { id: 'place-lead-29nov',
+    proof: () => proofPlaceLead_(),
+    backups: [PLACE_LEAD_BACKUP],
     retry: true,
     what: "every place's and Docket item's typed minutes to get there (lead) removed: it is worked out from the addresses now (backup tab first)",
     run: () => placeLead29NovRun_() },
   /* THE REGULAR CLIENTS (owner, 29 Nov): every `session` row an official lesson by the site's own path, nobody told (backup tab first; a re-run a no-op). */
   { id: 'lessons-from-sessions-29nov',
+    proof: () => proofSessionLessons_(),
+    backups: [SESS_LESSONS_BACKUP],
     retry: true,
     what: "every session row (the owner's regular clients) as an official lesson: its learner, the parent paying, the owner teaching, weekly on its days from 30 Nov, its own place, through and paid tick; no notifications; the rows stay (backup tab first)",
     run: () => sessionsToLessons29NovRun_() },
   /* VENUE PHOTOS KEPT ON DRIVE, NOT HOT-LINKED (owner, 30 Nov; backup tab first; a re-run a no-op). */
   { id: 'venue-photos-in-30nov',
+    proof: () => proofVenuePhotos_(),
+    backups: [VENUE_PHOTO_BACKUP],
     retry: true,
     what: "every venue photo that pointed at an outside site fetched once and kept on Drive (backup tab first)",
     run: () => venuePhotosIn30NovRun_() },
   /* PINS STORED HASHED (Y9, owner 30 Nov): every plain PIN cell its salted hash (backup in script properties first; a re-run a no-op). */
   { id: 'pins-hashed-30nov',
+    proof: () => proofPinsHashed_(),
     retry: true,
     what: "every sign-in PIN on the people tab stored as a salted hash, never digits (the plain cells backed up in script properties first; `?run=forgetPinBackup` drops them)",
     run: () => { const o = hashPins_(); if (o.error) throw new Error(o.error); return o; } },
   /* NO AVAILABILITY GRID (owner, 30 Nov): a tutor's free time is the gaps in their Docket (booking.gs tutorAvail_); the people tab's typed
      `availability` column kept whole in a backup tab, then removed (a re-run a no-op). Venues' and rooms' opening hours are theirs and stay. */
-  { id: 'people-availability-30nov',
+  /* "Mon-Fri" READ AS MONDAY AND FRIDAY: the session lessons with the wrong days made again (sessDays_). */
+  { id: 'session-lessons-fix-30nov',
+    proof: () => proofSessionLessons_(),
+    retry: true,
+    backups: [],
+    what: "the regular clients' lessons not as their session rows say (a day range read as its ends, a paying parent listed as a learner, an online Meet link missed) made again",
+    run: () => sessionDaysFix30NovRun_() },
+  /* `people-availability-30nov` ran and did nothing on the items-backed people tab (its id spent); this is the job done right. */
+  { id: 'people-availability-fix-30nov',
+    proof: () => proofNoAvailability_(),
+    backups: ['backup_people_availability_30nov'],
     retry: true,
     what: "the people tab's typed availability column removed: free time is the gaps in each Docket (the column kept whole in backup_people_availability_30nov first)",
     run: () => peopleAvail30NovRun_() },
@@ -466,9 +568,33 @@ const MIGRATIONS = [
 /* THE PEOPLE TAB'S `availability` COLUMN, BACKED UP WHOLE (person_id and the cell, every row) AND READ BACK, THEN DELETED. Nothing reads it. */
 function peopleAvail30NovRun_() {
   clearCache();
-  const t = read(TAB.people), c = t.headers.indexOf('availability');
-  if (!t.sheet || c === -1) return 'nothing to do';
-  const ss = t.sheet.getParent(), name = 'backup_people_availability_30nov', bk = ss.getSheetByName(name) || ss.insertSheet(name);
+  const t = read(TAB.people);
+  if (!t.sheet) return 'nothing to do';
+  const name = 'backup_people_availability_30nov';
+  /* PEOPLE LIVE IN THE ITEMS TAB (t.moved): the field is in each person's JSON and the kind's marker `_headers`, not a sheet column. The
+     first version of this job (`people-availability-30nov`) deleted a sheet column by the person headers' index — on the items tab, an empty
+     column past the data — and left every person's field; this one takes the field out of each JSON (backup first, read back). */
+  if (t.moved) {
+    const it = t.moved.items, col = it.headers.indexOf('data_1') + 1, parse = v => { try { return JSON.parse(S(v) || '{}'); } catch (e) { return null; } };
+    const rows = t.rows.map(r => ({ r, d: parse(it.sheet.getRange(r._item._row, col).getValue()) })).filter(x => x.d && Object.prototype.hasOwnProperty.call(x.d, 'availability'));
+    const marks = (t.moved.marks || []).map(m => ({ m, d: parse(m.data_1) })).filter(x => x.d && (x.d._headers || []).indexOf('availability') !== -1);
+    if (!rows.length && !marks.length) return 'nothing to do';
+    const ss = it.sheet.getParent(), bk = ss.getSheetByName(name) || ss.insertSheet(name);
+    const out = [['item_row', 'person_id', 'availability']].concat(rows.map(x => [x.r._item._row, S(x.d.person_id), S(x.d.availability)]));
+    bk.clearContents();
+    bk.getRange(1, 1, out.length, 3).setValues(out);
+    const back = bk.getRange(1, 1, out.length, 3).getValues();
+    if (back.length !== out.length || !out.every((r, i) => S(back[i][1]) === S(r[1]) && S(back[i][2]) === S(r[2])))
+      throw new Error('the backup did not read back - nothing removed');
+    rows.forEach(x => { delete x.d.availability; it.sheet.getRange(x.r._item._row, col).setValue(JSON.stringify(x.d)); });
+    marks.forEach(x => { x.d._headers = x.d._headers.filter(h => h !== 'availability'); setCell(it, x.m, 'data_1', JSON.stringify(x.d)); });
+    POST_WROTE = true;
+    clearCache();
+    return rows.length + ' person row(s) without availability (' + out.filter((r, i) => i && r[2]).length + ' filled, kept in ' + name + ')';
+  }
+  const c = t.headers.indexOf('availability');
+  if (c === -1) return 'nothing to do';
+  const ss = t.sheet.getParent(), bk = ss.getSheetByName(name) || ss.insertSheet(name);
   const n = t.sheet.getLastRow(), ids = t.headers.indexOf('person_id');
   const vals = n > 1 ? t.sheet.getRange(2, 1, n - 1, t.sheet.getLastColumn()).getValues() : [];
   const rows = [['row', 'person_id', 'availability']].concat(vals.map((v, i) => [i + 2, ids === -1 ? '' : S(v[ids]), S(v[c])]));

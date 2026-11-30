@@ -199,7 +199,10 @@ jobs:
           fi
           clasp deploy --deploymentId "$DEPLOYMENT_ID" \
             --description "${GITHUB_SHA:0:7} $(date -u +%Y-%m-%dT%H:%MZ)"
-          echo "Live. Check the version with: /exec?run=sheetWatchStatus&name=…&pin=…"
+          # NOTHING MANUAL (owner, 30 Nov): the new version books its own setup and pending one-off jobs (`?ping=setup`, doget.gs).
+          url=$(grep -o "https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec" js/data.js | head -1)
+          for i in 1 2 3; do curl -sL --max-time 120 "$url?ping=setup" && break; sleep 20; done
+          echo
 
       # The credentials are a real Google token with access to the spreadsheets and Drive. The runner
       # is thrown away regardless; removing them is cheap and means a later step added to this file

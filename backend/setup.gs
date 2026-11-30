@@ -558,8 +558,8 @@ function dpJobs_(add, deep) {
   MIGRATIONS.forEach(m => {
     if (seen['MIGRATED_' + m.id]) return;
     add('a one-off job has not run', m.id + ' — ' + m.what,
-        'It runs by itself the next time an admin opens the site. If it keeps saying this, that attempt '
-        + 'failed — the Setup card on the You screen shows the error, and it retries on the next page load.');
+        'It runs by itself after each deploy and every five minutes, and is done only when its own proof holds; '
+        + (seen['FAILED_' + m.id] ? 'last attempt: ' + seen['FAILED_' + m.id] : 'not tried yet.'));
   });
 }
 function dpDrive_(add, deep) {
@@ -869,6 +869,14 @@ function autoMigrate_() {
     return Date.now() - at > 120000;
   })();
   /* A JOB THAT KEEPS FAILING MUST NOT KEEP TRYING ON EVERY PAGE LOAD. § */
+  /* A JOB IS DONE ONLY WHEN ITS OWN PROOF HOLDS (owner, 30 Nov: two jobs "ran" and did the wrong thing). One marked done whose proof was
+     never seen to hold is checked here once; if it fails it is pending again. */
+  MIGRATIONS.filter(m => m.proof && seen['MIGRATED_' + m.id] && !seen['PROVEN_' + m.id]).forEach(m => {
+    let why = '';
+    try { clearCache(); why = S(m.proof()); } catch (err) { why = 'its proof could not be read: ' + String((err && err.message) || err); }
+    if (why) { props.deleteProperty('MIGRATED_' + m.id); delete seen['MIGRATED_' + m.id]; props.setProperty('FAILED_' + m.id, 'not proven: ' + why.slice(0, 280)); }
+    else { props.setProperty('PROVEN_' + m.id, new Date().toISOString()); seen['PROVEN_' + m.id] = '1'; }
+  });
   const pending = MIGRATIONS.filter(m => {
     if (seen['MIGRATED_' + m.id]) return false;
     const tried = Number(seen['TRIED_' + m.id] || 0);
@@ -908,8 +916,14 @@ function autoMigrate_() {
       /* RECORDED BEFORE IT RUNS, which is right for a rename: § */
       if (!m.retry) props.setProperty('MIGRATED_' + m.id, new Date().toISOString());
       try {
-        out.ran.push({ id: m.id, what: m.what, result: m.run() });
+        const result = m.run();
+        /* ITS PROOF, read from the Ledger after the run: a job whose result is not what it says stays pending, with the reason. */
+        clearCache();
+        const why = m.proof ? S(m.proof()) : '';
+        if (why) { if (!m.retry) props.deleteProperty('MIGRATED_' + m.id); throw new Error('ran (' + S(typeof result === 'string' ? result : JSON.stringify(result)).slice(0, 120) + ') but not proven: ' + why); }
+        out.ran.push({ id: m.id, what: m.what, result: result });
         if (m.retry) props.setProperty('MIGRATED_' + m.id, new Date().toISOString());
+        if (m.proof) props.setProperty('PROVEN_' + m.id, new Date().toISOString());
         props.deleteProperty('TRIED_' + m.id);
         props.deleteProperty('FAILED_' + m.id);
       } catch (err) {
@@ -939,11 +953,27 @@ const KEEP_BOOKED = [
   { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import kept booked', when: { libImportHourly: 'every hour' } },
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
+  { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted once it finished and a re-run did nothing', when: {} },
   { id: 'docket-inbox', fn: () => withWriteLock_(() => docketInboxRun_(), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }
 ];
 /* A PAGE LOAD ONLY READS (owner, 30 Nov: "Reconnecting…" after every deploy): an admin's load books the setup to run on its own a moment
    later (`setupRun`, a one-shot time trigger), never inside the request. Booked at most once a minute (SETUP_BOOKED_AT). */
 const SETUP_RUN_FN = 'setupRun';
+
+/* A BACKUP GOES WHEN WHAT IT PROTECTS IS PROVEN (owner, 30 Nov: no picked number, nothing manual): its one-off job finished (MIGRATED_<id>)
+   and a re-run of it then did nothing ("nothing …"), recorded as VERIFIED_<id>; then the job's `backups` tabs are deleted. A re-run that did
+   something keeps them. The PIN backup is per person instead, dropped at each one's sign-in against the hash (booking.gs authPinBackupDrop_). */
+function backupsExpire_() {
+  const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
+  MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id]) && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
+    const again = withWriteLock_(() => m.run(), { wait: 5000, busy: () => null });
+    if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
+    props.setProperty('VERIFIED_' + m.id, new Date().toISOString());
+    const ss = read(TAB.people).sheet.getParent();
+    m.backups.forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
+  });
+  return { deleted: gone };
+}
 function setupOnAdminLoad_() {
   try {
     const props = PropertiesService.getScriptProperties(), at = Number(props.getProperty('SETUP_BOOKED_AT') || 0);

@@ -1,0 +1,39 @@
+{
+ "about": "A COUNTRY IS ONE BASE FACT (L11, owner 30 Nov): its government's publishing site and its exam regulator's register. Everything else (subject documents, boards, their papers and mark schemes, questions) is derived by tools/country-papers.js. `types`: the regulator's qualification type → the government collection written for it. `boards`: each board's public pages as a layout (tools/lib/board-papers.js): its id in paper ids, the regulator's name for it, its subject index and the subject links on it (beside the register's own links, some of which are stale), the spec links on a subject page, the resources page, and its file-name grammar.",
+ "countries": {
+  "england": {
+   "government": {
+    "site": "https://www.gov.uk",
+    "api": "https://www.gov.uk/api",
+    "organisation": "department-for-education",
+    "query": "subject content"
+   },
+   "regulator": {
+    "api": "https://register-api.ofqual.gov.uk/api/Qualifications",
+    "offered": "offeredInEngland",
+    "types": {
+     "GCSE (9 to 1)": "GCSE subject content",
+     "GCE A Level": "GCE AS and A level subject content",
+     "GCE AS Level": "GCE AS and A level subject content"
+    }
+   }
+  }
+ },
+ "boards": {
+  "AQA": {
+   "id": "AQA",
+   "regulator": "AQA",
+   "spec": "href=\"(?:https?://www\\.aqa\\.org\\.uk)?/subjects/[a-z0-9-]+/(?:gcse|a-level|as-level|as-and-a-level)/[a-z0-9-]+-(\\d{4}[A-Z]?)\"",
+   "resources": "/assessment-resources",
+   "listing": "\"originalFilename\":\"([^\"]+)\",\"path\":\"[^\"]*\",\"sha1hash\":\"[0-9a-f]+\",\"size\":\\d+,\"uploadId\":\"[^\"]*\",\"url\":\"([^\"]+)\"",
+   "file": "^AQA-(?<code>\\d{4}(?:[A-Z](?=\\d))?)(?<paper>[0-9][0-9A-Z]*)-(?:W-)?(?<role>QP|MS|INS)-(?<month>JUN|NOV)(?<yy>\\d{2})(?:-CR)?\\.PDF$",
+   "roles": {
+    "QP": "qp",
+    "MS": "ms",
+    "INS": "insert"
+   },
+   "index": "https://www.aqa.org.uk/subjects",
+   "subject": "href=\"(/subjects/[a-z0-9-]+)\""
+  }
+ }
+}
