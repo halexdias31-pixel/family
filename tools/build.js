@@ -24,6 +24,7 @@ const STEPS = [
   'derive',       // the arbitrariness finder (owner, 29 Nov; mechanical, no AI): data/settings/*.json, style.css, js/, backend/ -> docs/derive-queue.md (duplicated facts, hand orders, hand groupings, typed arithmetic, each typed value classed as given (kinds.json `given_by: "person"`), on/off the style.css scale, or unexplained); report-only: edits no source, never fails the build
   'docket-address', // the private address check (rule 1.75, owner 21 Nov; one list 25 Nov night): the plain-text ?docket= address refuses a wrong or missing token, says the card's order, ticks "done shower" and adds "add milk" to the one list; fails the build
   'docket-onelist', // the one-list Docket (rule 1.75, 1.82, owner 25 Nov night): an 8h item back each third (dkOn_, dkTick_), and docketOneList25NovRun_ in the backend vm merges the two lists into one, names only (a slot item its options' names), backup first, a re-run a no-op; proved by mutation; fails the build
+  'english-words', // English Appendix 1 (the stored KS1–2 English programme of study) -> data/settings/english-words.json (the spelling lists, affixed words, contractions) and data/settings/qgen-english.json (one template per list, its words in it)
   'facet-hues',   // walks the app over every js/ write above -> TAG_OF, data/facet-graph.json
   'kinds-schema', // kinds.json fields -> data/settings/kinds.schema.json (JSON Schema, owner meta 29 Nov)
   'file-map',     // each file's first `@family. —` line -> docs/file-map.md (the file map, owner 29 Nov)

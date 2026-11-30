@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+/* @family. — tools/english-words.js THE ENGLISH WORD LISTS, READ FROM THE GOVERNMENT'S OWN APPENDIX 1 (owner, 30 Nov: "words come from templates;
+   nothing is written by hand or by AI"). Input: the stored text of the KS1–2 English programme of study (data/settings/curriculum/uk/sources/
+   english-nc-ks12.tsv, tools/spec-read.js; Crown copyright, Open Government Licence v3.0), whose English Appendix 1: Spelling is a table per
+   year — the statutory requirement (left column), its rules and its example words (right column) — and the two statutory word lists.
+   Out: data/settings/english-words.json (GENERATED, never edit), the lists the English templates of data/settings/qgen.json draw from by index
+   (tools/lib/qgen.js `ew`, `en`):
+     spell-y12, spell-y34, spell-y56  the words of a year's rows (Y1–2: the common exception words and every example word; Y3–4, Y5–6: the
+                                      statutory word list, "accident(ally)" both accident and accidentally, "busy/business" both)
+     affix-y12, affix-y34, affix-y56  every example word of a row about a prefix, suffix or ending that is a root the row's affix was added to,
+                                      as "word|root|affix" (a row naming a prefix, a suffix or adding; the root found by the spelling rules the rows teach: as is, a doubled last letter
+                                      undone, i back to y, a dropped e put back; a root must be one of the 20,000 commonest words of data/word-freq.json, the public-
+                                      domain texts' own words, or of the appendix)
+     contract                         every example word with an apostrophe of a row about contractions, as "word|full" (n't is not, 'll will,
+                                      's is, 're are, 've have, 'd would, 'm am; the full form's first word must be one of the 2,000 commonest words)
+   Run by tools/build.js (generators). */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { ROOT, main, writeIfChanged } = require('./lib/gen.js');
+
+const SRC = 'data/settings/curriculum/uk/sources/english-nc-ks12.tsv';
+const OUT = 'data/settings/english-words.json', QOUT = 'data/settings/qgen-english.json';
+const norm = s => String(s).replace(/\s+/g, ' ').trim();
+const apos = s => s.replace(/[’‘]/g, "'");
+
+/* THE APPENDIX'S ROWS: [{ year: 'y12'|'y34'|'y56', label, words: [] }] and the word lists. */
+function rows(text) {
+  const R = text.split('\n').filter(Boolean).map(l => { const f = l.split('\t'); return { p: +f[0], top: +f[1], left: +f[2], size: +f[3], b: f[4] === '1', t: f.slice(5).join('\t') }; });
+  let on = false, year = '', list = null, exCol = null, page = 0, cur = null;
+  const out = [], lists = { y34: [], y56: [] };
+  const yearOf = t => /year 1\b|year 2\b|years 1 and 2/i.test(t) ? 'y12' : /years 3 and 4/i.test(t) ? 'y34' : /years 5 and 6/i.test(t) ? 'y56' : '';
+  for (const r of R) {
+    if (r.size >= 26 && r.b && /^English Appendix 1/.test(r.t)) { on = true; continue; }
+    if (!on) continue;
+    if (r.size >= 26 && r.b && /^English Appendix 2/.test(r.t)) break;
+    if (r.p !== page) { page = r.p; exCol = null; cur = null; }
+    if (r.size <= 15) continue;
+    if (r.b && r.size >= 26) {
+      const t = norm(r.t);
+      if (/^Word list/.test(t)) { list = yearOf(t); year = list; } else { list = null; if (yearOf(t)) year = yearOf(t); }
+      continue;
+    }
+    if (r.b && /^Example words/.test(norm(r.t))) { exCol = r.left; continue; }
+    if (r.b && /^Notes and guidance/.test(norm(r.t))) { list = null; continue; }
+    if (list) { if (!r.b && r.size >= 17 && r.size <= 19 && /^[A-Za-z’'()\/ ]+$/.test(norm(r.t))) lists[list].push(norm(r.t)); continue; }
+    if (!year || exCol == null || r.b) continue;
+    if (r.left >= 85 && r.left <= 95) {
+      if (cur && cur.lastLabel != null && r.top - cur.lastLabel <= 30 && !cur.words.length) { cur.label = norm(cur.label + ' ' + r.t); cur.lastLabel = r.top; }
+      else { cur = { year, label: norm(r.t), words: [], lastLabel: r.top, top: r.top }; out.push(cur); }
+    } else if (cur && r.left >= exCol - 5) {
+      apos(r.t).split(/[,;:\s]+/).map(w => w.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, '')).filter(w => /^[A-Za-z][A-Za-z']*$/.test(w)).forEach(w => cur.words.push(w));
+    }
+  }
+  out.forEach(o => { delete o.lastLabel; delete o.top; });
+  return { rows: out, lists };
+}
+
+/* A WORD LIST ENTRY AS PRINTED -> its words: accident(ally) is accident and accidentally, busy/business both. */
+const expand = e => [].concat(...e.split('/').map(x => { const m = /^([A-Za-z]+)\(([a-z]+)\)$/.exec(x.trim()); return m ? [m[1], m[1] + m[2]] : [x.trim()]; })).filter(w => /^[A-Za-z]+$/.test(w));
+
+/* THE ROOT OF A WORD WITH AN AFFIX, by the spelling rules the appendix teaches; '' if none is a known word. */
+function rootOf(w, affix, pre, lex) {
+  const lw = w.toLowerCase();
+  if (pre) return lw.startsWith(affix) && lw.length - affix.length >= 3 && lex.has(lw.slice(affix.length)) ? lw.slice(affix.length) : '';
+  if (!lw.endsWith(affix) || lw.length <= affix.length + 1) return '';
+  const s = lw.slice(0, -affix.length), c = [s];
+  if (/([b-df-hj-np-tv-z])\1$/.test(s)) c.push(s.slice(0, -1));
+  if (/i$/.test(s)) c.push(s.slice(0, -1) + 'y');
+  c.push(s + 'e');
+  return c.find(x => x.length > 1 && lex.has(x)) || '';
+}
+const TOP = 20000; /* a root is one of the 20,000 commonest words of the texts, or the appendix's own */
+const FULL = { "n't": 'not', "'ll": 'will', "'s": 'is', "'re": 'are', "'ve": 'have', "'d": 'would', "'m": 'am' };
+
+function build(text) {
+  const { rows: R, lists } = rows(text);
+  const lex = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.slice(0, TOP));
+  R.forEach(r => r.words.forEach(w => lex.add(w.toLowerCase())));
+  const uniq = a => [...new Set(a)];
+  const out = { about: 'GENERATED by tools/english-words.js from English Appendix 1: Spelling (' + SRC + ', the DfE English programmes of study key stages 1 and 2; Crown copyright, Open Government Licence v3.0) — never edit by hand. The lists the English templates of data/settings/qgen.json draw from (tools/lib/qgen.js ew/en).' };
+  ['y12', 'y34', 'y56'].forEach(y => {
+    const own = y === 'y12' ? [].concat(...R.filter(r => r.year === y).map(r => r.words)) : [].concat(...lists[y].map(expand));
+    out['spell-' + y] = uniq(own.filter(w => /^[A-Za-z]{3,}$/.test(w)));
+    const aff = [];
+    R.filter(r => r.year === y && /prefix|suffix|adding/i.test(r.label)).forEach(r => {
+      /* the affixes the row names (–ing, un–; the appendix once prints a prefix as –un), each tried as a prefix where the row says prefix */
+      const affs = uniq((apos(r.label).match(/[–-][a-z]+|[a-z]+[–-](?![a-z])/g) || []).map(a => a.replace(/[–-]/g, '')));
+      const ways = /prefix/i.test(r.label) ? [true, false] : [false];
+      /* a row naming none ("More prefixes"): the starts (or ends) of 2 to 5 letters that two of its words share, each leaving a known word */
+      if (!affs.length) {
+        const ws = r.words.map(w => w.toLowerCase()), cut = (w, k) => (ways[0] ? w.slice(0, k) : w.slice(-k)), rest = (w, k) => (ways[0] ? w.slice(k) : w.slice(0, -k));
+        ws.forEach(w => { for (let k = 2; k <= 5; k++) { const a = cut(w, k); if (ws.filter(v => cut(v, k) === a).length > 1 && (ways[0] ? lex.has(rest(w, k)) : rootOf(w, a, false, lex)) && !affs.includes(a)) affs.push(a); } });
+      }
+      r.words.forEach(w => {
+        for (const x of affs) for (const pre of ways) {
+          const root = rootOf(w, x, pre, lex);
+          if (root && root !== w.toLowerCase()) { aff.push(w.toLowerCase() + '|' + root + '|' + (pre ? x + '–' : '–' + x)); return; }
+        }
+      });
+    });
+    out['affix-' + y] = uniq(aff);
+  });
+  const con = [], common = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/word-freq.json'), 'utf8')).words.slice(0, 2000));
+  R.filter(r => /contraction/i.test(r.label)).forEach(r => r.words.filter(w => /'/.test(w)).forEach(w => {
+    const k = Object.keys(FULL).find(e => w.toLowerCase().endsWith(e)); if (!k) return;
+    const base = w.slice(0, -k.length); if (!common.has(base.toLowerCase())) return;
+    con.push(w + '|' + base + ' ' + FULL[k]);
+  }));
+  out.contract = uniq(con);
+  return out;
+}
+
+/* THE TEMPLATES, one per list, its words in it (so a template's fingerprint, tools/lib/qgen.js, is its words: a list that changes makes new
+   questions, never new words under an old id). An apostrophe is written ’ (a template's quoted text has none). */
+const Q = w => w.replace(/'/g, '’');
+function templates(o) {
+  const T = [], L = { y12: 'Years 1 and 2', y34: 'Years 3 and 4', y56: 'Years 5 and 6' };
+  ['y12', 'y34', 'y56'].forEach(y => {
+    const sp = o['spell-' + y];
+    if (sp.length) T.push({ id: 'en-spell-' + y, answer_type: 'short', marks: 1, vars: { i: [0, sp.length - 1] }, let: { w: "pick(i, '" + sp.map(Q).join('|') + "')" },
+      text: 'Fill in the missing letters to spell the word (English Appendix 1, ' + L[y] + '): {gap(w)}', key: '{w}', typed: ['{w}'], wrong: '{gap(w)}' });
+    const af = o['affix-' + y].map(x => x.split('|'));
+    if (af.length) T.push({ id: 'en-affix-' + y, answer_type: 'short', marks: 1, vars: { i: [0, af.length - 1] },
+      let: { w: "pick(i, '" + af.map(x => x[0]).join('|') + "')", r: "pick(i, '" + af.map(x => x[1]).join('|') + "')", a: "pick(i, '" + af.map(x => x[2]).join('|') + "')" },
+      text: 'Add {a} to the word {r}. Write the new word.', key: '{w}', typed: ['{w}'], wrong: '{r}' });
+  });
+  const c = o.contract.map(x => x.split('|'));
+  if (c.length) T.push({ id: 'en-contract', answer_type: 'short', marks: 1, vars: { i: [0, c.length - 1] },
+    let: { w: "pick(i, '" + c.map(x => Q(x[0])).join('|') + "')", f: "pick(i, '" + c.map(x => x[1]).join('|') + "')" },
+    text: 'Write {f} as one word, using an apostrophe to show where letters are missing.', key: '{w}', typed: ['{w}'], wrong: '{f}' });
+  return T;
+}
+
+function run() {
+  const o = build(fs.readFileSync(path.join(ROOT, SRC), 'utf8'));
+  writeIfChanged(path.join(ROOT, OUT), JSON.stringify(o, null, 1) + '\n');
+  writeIfChanged(path.join(ROOT, QOUT), JSON.stringify({ about: 'GENERATED by tools/english-words.js from ' + OUT + ' — never edit by hand. The English templates (the format of data/settings/qgen.json), read with it by tools/lib/qgen.js.', templates: templates(o) }, null, 1) + '\n');
+  console.log('english-words: ' + Object.keys(o).filter(k => k !== 'about').map(k => k + ' ' + o[k].length).join(', '));
+}
+module.exports = { run, build, rows };
+main(module, run);
+module.exports.io = { reads: [SRC, 'data/word-freq.json'], writes: [OUT, QOUT] };
