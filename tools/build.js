@@ -40,6 +40,7 @@ const STEPS = [
   'one-role',    // the one-role check (rule 1.75, owner 21 Nov): role words, ranks and may_ rules only in settings.json `roles` and data/settings/roles.js; a twin fails the build
   'permissions',  // -> permissions.json and backend/*.gs blocks
   'profile-roles', // the profile-roles check (rule 1.75, queue 4h): each role's Settings cards held against permissions.json's see rows; a card out of place fails the build
+  'qgen-ranges',  // a generator's numbers from the real papers (owner, 30 Nov): each quantity slot's range read from the board questions of its topics -> data/settings/qgen-ranges.json, laid over qgen.json
   'question-render', // what the student sees (owner, 30 Nov): every question's words and figure checked (slots, float noise, -0, raw LaTeX, 1x, choices, impossible values, a figure against its words) -> data/question-render.json, withheld by validate-questions; --browser in CI checks the page
   'spec-formulas', // the government documents' own equations (data/settings/curriculum/<country>/sources, Appendix 1 and 2 of the GCSE science documents) -> data/settings/qgen-derived.json: one template per quantity of each equation, units solved from the equations, one sentence frame, one list of near-miss rules; a hand template asking the same thing retired; first, so gen-questions serves them
   'spec-facts',   // the facts tables (data/chemistry/*.json) -> data/settings/qgen-facts.json: one template per question form, its row picked from the table, and the rules binding each to the statements naming what it asks
