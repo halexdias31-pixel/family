@@ -590,10 +590,14 @@ function drawKinds5_(g) { const { near, dSeg, dPoly, inside, area, polygons, sam
         if (t === 'inc') return steps.filter(d => d < -yt).length === 0;
         if (t === 'dec') return steps.filter(d => d > yt).length === 0;
         if (t === 'above') return pts.every(p => p[1] > -yt);
-        if (t === 'crossy') { const at = pts.filter(p => Math.abs(p[0]) <= 2 * tol / Math.abs(F.u[0])); return at.length && at.every(p => p[1] > yt); }
+        /* `crossy`: where the ink meets the y-axis (read between the two points either side of x = 0), above the origin by more than a fingertip */
+        if (t === 'crossy') { const i = pts.findIndex(p => p[0] >= 0); if (i < 1) return false; const a = pts[i - 1], b = pts[i];
+          return a[1] + (b[1] - a[1]) * (0 - a[0]) / ((b[0] - a[0]) || 1) > yt; }
         if (t === 'flatleft') { const L = pts.slice(0, Math.max(2, pts.length >> 3)); return L.every(p => Math.abs(p[1]) <= 3 * yt); }
-        /* `asym`: a vertical asymptote at each value -- no ink on it, and the curve running away up on its left and down on its right (tan) */
-        if (t === 'asym') return (it.asym || []).every(a => { const w = 2 * tol / Math.abs(F.u[0]); return !pts.some(p => Math.abs(p[0] - a) < w * 0.5)
+        /* `asym`: a vertical asymptote at each value -- no stroke crosses it (ink may come as near as the child likes), and the curve running
+           away up on its left and down on its right (tan) */
+        if (t === 'asym') return (it.asym || []).every(a => { const w = 2 * tol / Math.abs(F.u[0]);
+          return !ink.some(st => st.pl.map(p => F.f(p)).some((p, i, L) => i && (L[i - 1][0] - a) * (p[0] - a) < 0))
           && pts.some(p => p[0] < a && p[0] > a - 8 * w && p[1] > 3 * yt) && pts.some(p => p[0] > a && p[0] < a + 8 * w && p[1] < -3 * yt); });
         if (t === 'steepright') { const L = pts.slice(-Math.max(2, pts.length >> 3)); return L[L.length - 1][1] - L[0][1] > 4 * yt; }
         return false;
