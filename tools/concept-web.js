@@ -112,7 +112,8 @@ function draft(d) {
   /* A premise is asked when a template it names is bound to some statement (so it makes questions). */
   const bound = new Set([].concat(...Object.values(M.T.templates || {})));
   concepts.forEach(c => { if (c.from === 'premise' && (c.patterns || []).some(t => bound.has(t))) asked.add(c.id); });
-  const TT = topicTags(concepts); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; });
+  const TT = topicTags(concepts); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; c.label = TT.label[c.id]; c.order = TT.order[c.id]; c.depth = TT.depth[c.id]; });
+  concepts.sort((x, y) => x.order - y.order);
   return { concepts, asked, ofLeaf, cover };
 }
 
@@ -129,13 +130,38 @@ function topicTags(concepts) {
     ((by[id] || {}).needs || []).forEach(n => { if (!by[n.concept]) return; s.add(n.concept); reach(n.concept).forEach(x => s.add(x)); });
     return s;
   };
+  /* NAME (owner 30 Nov): the shortest wording that tells a concept apart from the concepts shown beside it (premises among premises, the rest among the rest): the fewest of its own name's words, kept in their order, that no other
+     concept's name holds all of; its length falls out of uniqueness, no cap. A name no subset sets apart stays whole. */
+  const STOP = new Set('a an the of and or in to for with on by as at from into its their using use including e g i either both all any each other some such that this these those which what when where who how why not only up down within between than then there them they it is are be can will may given simple appropriate increasing different range ways way example examples etc'.split(' '));
+  /* the documents' command words: the first word of every statement a concept was drafted from (a verb, never a term) */
+  concepts.forEach(c => { if (c.from === 'statement') STOP.add(String(c.name).toLowerCase().split(/[^a-z0-9’']+/)[0]); });
+  const words = t => String(t).toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w) && !/^\d/.test(w));
+  const W = {}; concepts.forEach(c => { W[c.id] = new Set(words(c.name)); });
+  const label = {};
+  concepts.forEach(c => {
+    /* the shortest unbroken run of its name's words (starting and ending on a term), earliest first, whose terms no other name holds all of */
+    const raw = String(c.name).replace(/[’']/g, '').split(/[^A-Za-z0-9]+/).filter(Boolean), low = raw.map(w => w.toLowerCase());
+    const isTerm = w => !STOP.has(w) && !/^\d/.test(w), others = concepts.filter(o => o !== c && (o.from === 'premise') === (c.from === 'premise')).map(o => W[o.id]);
+    let pick = null;
+    for (let len = 1; len <= raw.length && !pick; len++) for (let i = 0; i + len <= raw.length && !pick; i++) {
+      if (!isTerm(low[i]) || !isTerm(low[i + len - 1])) continue;
+      const t = low.slice(i, i + len).filter(isTerm);
+      if (!others.some(o => t.every(w => o.has(w)))) pick = raw.slice(i, i + len);
+    }
+    label[c.id] = pick ? pick.join(' ').replace(/^./, x => x.toUpperCase()) : c.name;
+  });
+  /* ORDER: the needs order; a concept after all it needs, ties by depth from the premises, then id. */
+  const depth = {}, dOf = id => depth[id] != null ? depth[id] : (depth[id] = 0, depth[id] = 1 + Math.max(-1, ...((by[id] || {}).needs || []).filter(n => by[n.concept]).map(n => dOf(n.concept))));
+  const order = {}; concepts.map(c => c.id).sort((a, b) => dOf(a) - dOf(b) || (a < b ? -1 : 1)).forEach((id, i) => { order[id] = i; });
+  /* UMBRELLAS (owner 30 Nov): every HIGHEST premise a concept reaches (one no other reached premise needs), the graph's own fact. */
   const rests = {}, under = {};
   concepts.forEach(c => {
     const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise').concat(c.from === 'premise' ? [c.id] : []);
-    rests[c.id] = ps.length ? [...new Set(ps.map(i => by[i].name))].sort() : [UNLINKED];
-    under[c.id] = [...new Set(all.filter(i => by[i].from !== 'premise').map(i => by[i].name))].sort();
+    const top = ps.filter(p => !ps.some(q => q !== p && reach(q).has(p)));
+    rests[c.id] = top.length ? [...new Set(top.map(i => label[i]))].sort() : [UNLINKED];
+    under[c.id] = [...new Set(all.filter(i => by[i].from !== 'premise').map(i => label[i]))].sort();
   });
-  return { rests, under };
+  return { rests, under, label, order, depth };
 }
 
 /* THE GAP COUNTERS (docs/concept-web.md section 1): each may only fall; loops must be 0. */
