@@ -10,11 +10,14 @@ const HTML = path.join(ROOT, 'index.html');
 const SERVED = ['js/', 'bundle/', 'style.css', 'style.min.css', 'fonts/', 'data/'];
 /* THE CHECKS ARE NEVER SERVED TO A PHONE, so editing one must not make every phone download the app again. */
 const NOT = f => /^js\/check[-.]/.test(f);
+/* BUILT ON DEPLOY, NOT IN GIT (.gitignore): hashed all the same, since they are what is served. */
+const BUILT = ['bundle/', 'style.min.css', 'js/kinds.js', 'data/settings/kinds.schema.json'];
 
 function files() {
   let out;
   try {
     out = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...SERVED], { cwd: ROOT, maxBuffer: 1 << 28 }).toString();
+    out += execFileSync('git', ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--', ...BUILT], { cwd: ROOT, maxBuffer: 1 << 28 }).toString();
   } catch (e) { throw new Error('build-stamp: git ls-files failed — cannot list the served files: ' + e.message); }
   return [...new Set(out.split('\0').filter(Boolean))].filter(f => !NOT(f) && fs.existsSync(path.join(ROOT, f))).sort();
 }

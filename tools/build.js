@@ -73,6 +73,8 @@ if (process.argv.includes('--order')) { console.log(ORDER.join('\n')); process.e
    (generators, bundles, the stamp) and the few that prove the whole site still starts. `--fast a,b` runs FAST plus the named checks, in ORDER. */
 const FAST = ['kinds-schema', 'file-map', 'kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'bundle',
   'one-action-roles', 'build-stamp'];
+/* NO PRIVATE WORDS (the deploy runner, LIB_PRIVATE=absent): a step that reads data-private/ is skipped and its committed output served as is. */
+const NO_PRIVATE = process.env.LIB_PRIVATE === 'absent' || !fs.existsSync(path.join(__dirname, '..', 'data-private'));
 const fastAt = process.argv.indexOf('--fast');
 const PICK = fastAt < 0 ? null : new Set(FAST.concat(String(process.argv[fastAt + 1] || '').split(',').filter(Boolean)));
 if (PICK) [...PICK].forEach(n => { if (ORDER.indexOf(n) < 0) throw new Error('build --fast: no step ' + n); });
@@ -85,6 +87,7 @@ if (PICK) [...PICK].forEach(n => { if (ORDER.indexOf(n) < 0) throw new Error('bu
     if (PICK && !PICK.has(name)) continue;
     const file = path.join(__dirname, name + '.js');
     if (!fs.existsSync(file)) { console.log(name + ': gone, skipped'); continue; }
+    if (NO_PRIVATE && ((require(file).io || {}).reads || []).some(r => /^data-private\//.test(r))) { console.log(name + ': skipped, no private words here (its output stays as committed)'); continue; }
     const t = Date.now();
     await require(file).run();
     console.log('  (' + name + ' ' + ((Date.now() - t) / 1000).toFixed(1) + 's)');
