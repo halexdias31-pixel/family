@@ -446,7 +446,7 @@ function askMenu_(id, o) {
   if (askOf_(id).more === x.f) return [{ type: 'choices', rows: [] }];
   const pin = x.type === 'pin' ? askOf_(id).pin.length : 0, tags = askTags_(id, x);
   /* A FORM WHOSE FIELDS MAY STAY EMPTY (`skip`) offers Skip beside each. */
-  const skip = spec.skip ? [{ text: 'Skip', act: 'ask-skip', data: { form: id, f: x.f }, label: 'Leave this empty for now' }] : [];
+  const skip = spec.skip ? [{ text: 'Skip', act: 'ask-skip', data: { form: id, f: x.f } }] : [];
   return [{ type: 'choices', ask: x.note || '',
     rows: [tags.box ? { look: 'sign-who', options: [tags].concat(skip) } : Object.assign({}, tags, { options: tags.options.concat(skip) })] }];
 }
@@ -629,7 +629,7 @@ function storeSheet_(it, x) {
 function storeTiles_(it, x) {
   if (!x || x.storeNew) return [];
   const k = it.kind, id = String(x.key).slice(k.length + 1), t = (ITEM_KINDS.kinds[k].card || {}).tick, on = t && String((it.raw || {})[t.f]) === String(t.on);
-  return [{ icon: 'edit', label: STORE_EDIT_[k + ':' + id] ? 'Close' : 'Edit', act: 'store-edit', data: { kind: k, id } }]
+  return [{ label: STORE_EDIT_[k + ':' + id] ? 'Close' : 'Edit', act: 'store-edit', data: { kind: k, id } }]
     .concat(t ? [{ label: (on ? '✓ ' : '') + t.label, act: 'store-tick', pressed: on, data: { kind: k, id } }] : []);
 }
 const storeRow_ = (k, id) => (((STORE_ROWS_[k] || {}).rows || []).find(r => String(r.id) === String(id)) || {}).data || {};

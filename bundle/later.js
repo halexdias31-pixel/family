@@ -1117,7 +1117,7 @@ function insSay_(r) {
 if (typeof USER === 'undefined' || !USER || !USER.token) return cardBlock_({ type: 'paperNote', look: 'lib-sign', text: 'Sign in to read the source — your account is a few screens to the right.' });
 const t = 'in:' + r.id;
 if (LIB.gone.has(t)) return empty_(r.pending ? 'Coming soon.' : 'Not in the library yet.');
-if (LIB.failed) return `${empty_('Couldn’t load this.')}${tileRow_(tile_({ label: text_('try-again'), act: 'lib-retry' }))}`;
+if (LIB.failed) return `${empty_('Couldn’t load this.')}${tileRow_(tile_({ act: 'lib-retry' }))}`;
 return loading_();
 }
 function insWant_(r) {
@@ -1152,8 +1152,8 @@ return { label: [same ? '' : name].concat(mark(l)), text: [{ typeset: math }].co
 CARD_EMBEDS['ins-source'] = a => { const r = insertRow_(a.id); return !r ? '' : r.sourceText ? insSource_(r) : insSay_(r); };
 const insertSheet_ = r => renderCard({ kind: 'insert', look: 'insh', name: r.name, tags: [{ text: r.name, colour: 0 }], body: insertBody_(r) });
 function insertExtras_(x) { const on = (x.row.parents || []).length ? x.row.parents : [x.row.id];
-return on.map(id => ({ icon: 'print', label: 'Print', note: on.length > 1 || id !== x.row.id ? 'the ' + ((insertSheetRow_(id) || {}).name || id) : 'or save as PDF', act: 'ins-print', data: { id: id } }))
-.concat((x.row.official || []).map(o => ({ icon: 'open', label: 'Official', note: o.label, act: 'file-view', data: { url: o.url, title: o.label } }))); }
+return on.map(id => ({ note: on.length > 1 || id !== x.row.id ? 'the ' + ((insertSheetRow_(id) || {}).name || id) : 'or save as PDF', act: 'ins-print', data: { id: id } }))
+.concat((x.row.official || []).map(o => ({ label: 'Official', note: o.label, act: 'file-view', data: { url: o.url, title: o.label } }))); }
 function specItem_(r) {
 return {
 kind: 'spec', name: r.code, key: 'spec:' + r.id, sub: '', image: '',
@@ -1192,7 +1192,7 @@ return all.map((i, n) => ({ i, n })).sort((a, b) => wat(a.i) - wat(b.i) || a.n -
 }
 function specPracticeOpts_(x) {
 const k = specKeyOfCard_(x && x.row), n = k ? specPracticeParts_(k).length : 0;
-return n ? { icon: 'edit', label: 'Practise this', note: n + ' ' + plural_(n, 'part'), act: 'spec-practise', data: { k } } : null;
+return n ? { note: n + ' ' + plural_(n, 'part'), act: 'spec-practise', data: { k } } : null;
 }
 on('spec-practise', el => {
 const card = el && el.closest('.card'), k = el && el.getAttribute('data-k');
@@ -1211,7 +1211,7 @@ const part = [...card.children].find(c => c.contains(el));
 if (part) card.insertBefore(box, part.nextSibling); else card.appendChild(box);
 });
 window.CARD_EXTRAS_MORE = Object.assign(window.CARD_EXTRAS_MORE || {}, { content: specPracticeOpts_ });
-const specExtras_ = x => [{ icon: 'open', label: 'Official', note: /\.pdf$/i.test(x.row.url) ? 'specification PDF' : 'the framework page', act: 'file-view', data: { url: x.row.url, title: x.row.board + ' ' + x.row.code } }];
+const specExtras_ = x => [{ label: 'Official', note: /\.pdf$/i.test(x.row.url) ? 'specification PDF' : 'the framework page', act: 'file-view', data: { url: x.row.url, title: x.row.board + ' ' + x.row.code } }];
 on('ins-print', el => {
 const r = insertRow_(el.getAttribute('data-id'));
 if (!r) return;
@@ -1796,12 +1796,12 @@ return readingCard_(x, { cls: 'bible bb-verse', cardData: { bb: 'v', bn: String(
 function bibleOpts_(x) {
 if (!bibleFor_() || !x) return [];
 if (!x.bb) {
-if (BIBLE.index) return [{ icon: 'open', label: 'Open', note: BIBLE.index.translation, act: 'bible-go' }];
-return BIBLE.failed ? [{ icon: 'undo', label: text_('try-again'), note: 'the list of books', act: 'bible-retry' }] : [];
+if (BIBLE.index) return [{ note: BIBLE.index.translation, act: 'bible-go' }];
+return BIBLE.failed ? [{ note: 'the list of books', act: 'bible-retry' }] : [];
 }
 const bb = x.bb;
 return [BIBLE.missed[bb.slot] && !BIBLE.loading[bb.slot]
-? { icon: 'undo', label: text_('try-again'), note: bb.book, act: 'bible-retry', data: { n: bb.slot } } : null,
+? { note: bb.book, act: 'bible-retry', data: { n: bb.slot } } : null,
 bibleHere_(x) ? null : { icon: 'book', label: 'Chapter', note: bibleCite_(bb, x.ch), act: 'bible-go', data: { key: x.key } }];
 }
 function bibleHere_(x) {
@@ -1894,7 +1894,7 @@ if (!KEPT_DRAW || !x || !x.key || isBible_(x)) return null;
 let parts;
 try { parts = pageParts_(x); } catch (e) { return null; }
 if (parts.every(keptPart_)) return null;
-return { icon: 'search', label: 'Open', note: 'in Find', act: 'find-open', data: { key: x.key } };
+return { note: 'in Find', act: 'find-open', data: { key: x.key } };
 }
 on('find-open', el => {
 const k = el && el.getAttribute('data-key');
@@ -2543,7 +2543,7 @@ return cardBlock_({ type: 'paperNote', look: 'lib-sign', text: 'Sign in to see t
 if (libIdsFor_(x).some(t => LIB.gone.has(t))) return empty_(x && x.row && (x.row.pending === true || libTrue(x.row.lib_pending)) ? 'Coming soon.' : 'Not in the library yet.');
 if (LIB.failed) {
 return `${empty_('Couldn’t load this. ' + LIB.failed)}
-      ${tileRow_(tile_({ label: text_('try-again'), act: 'lib-retry' }))}`;
+      ${tileRow_(tile_({ act: 'lib-retry' }))}`;
 }
 return loading_();
 }
@@ -7566,8 +7566,8 @@ if (!r || !isQ_(x) || questionHasAns_(x) || libTrue(r.verified) || !String(r.exa
 return !['accept', 'cells', 'mark_words', 'draw_answer', 'choice_right'].some(f => libHasField_(r, f));
 }
 const qaToggleOpts_ = (k, open) => open
-? { icon: 'hide', label: 'Hide the answer', note: 'one tap', act: 'qa-hide', cls: 'qa-toggle', data: { k: k } }
-: { icon: 'show', label: 'Show the answer', note: 'one tap', act: 'qa-show', cls: 'qa-toggle', data: { k: k } };
+? { note: 'one tap', act: 'qa-hide', cls: 'qa-toggle', data: { k: k } }
+: { note: 'one tap', act: 'qa-show', cls: 'qa-toggle', data: { k: k } };
 const qaToggle_ = (k, open) => tile_(qaToggleOpts_(k, open));
 function questionAnsCard_(x, inRow, bare) {
 const tags = bare ? '' : tagRow_(x, 'ans');
@@ -7787,7 +7787,7 @@ const hearItLang_ = x => (x && isContent_(x) && (typeof ruleOn_ !== 'function' |
 const hearItLines_ = x => ((x && x.row && x.row.points) || []).map(p => String(p.text || '').split(' — ')[0].trim()).filter(Boolean);
 function hearItOpts_(x) {
 if (!hearItLang_(x) || !canSay_() || !x.key || !hearItLines_(x).length) return null;
-return { icon: 'speak', label: 'Hear it', note: 'the ' + x.subject + ', read out', act: 'hear-it', cls: 'hear-it', data: { key: x.key } };
+return { note: 'the ' + x.subject + ', read out', act: 'hear-it', cls: 'hear-it', data: { key: x.key } };
 }
 on('hear-it', el => {
 const k = el && el.getAttribute('data-key');
@@ -8256,7 +8256,7 @@ if (!F || !businessEdMay_()) return '';
 if (!F.data) return pplG_('biz-form', F.err ? [pplP_('note biz-said', F.err)] : loading_());
 return pplG_('biz-form', [formOf_('business-edit', f => F.data[f] || '', {}),
 pplP_('note biz-said', 'The address is kept private: only its town and area are shown.', { attrs: { 'aria-live': 'polite' } }),
-tile_({ form: true, label: text_('save'), act: 'business-save', tone: 'admin' }), tile_({ form: true, act: 'business-edit', kind: 'quiet' })]);
+tile_({ form: true, act: 'business-save', tone: 'admin' }), tile_({ form: true, act: 'business-edit', kind: 'quiet' })]);
 };
 const businessRedraw_ = () => { try { if (typeof paintStuff === 'function' && typeof FINDER !== 'undefined') inFinder_(FINDER, () => paintStuff(true)); } catch (e) { oops_(e, 'business-edit:redraw'); } };
 const businessSend_ = set => send({ action: 'item', door: 'save', item: 'business', personId: (USER && USER.personId) || '', set: set || {} });
@@ -8970,7 +8970,7 @@ const admin = typeof may_ === 'function' && may_('admin');
 const own = typeof jobOpts_ === 'function' ? tile_(jobOpts_({ row: j })) : '';
 const pays = own.indexOf('job-pay') !== -1;
 const tiles = own
-+ tile_({ label: text_('share-this-booking'), act: 'book-share' })
++ tile_({ act: 'book-share' })
 + (typeof suggestOpts_ === 'function' && j && j.id ? tile_(suggestOpts_('session', String(j.id), 'Booking')) : '')
 + (admin && typeof jobAdminOpts_ === 'function' ? tile_(jobAdminOpts_(j, stage, yes && !pays)) : '');
 const said = typeof requestSaid_ === 'function' ? requestSaid_(j) : '';
@@ -9138,7 +9138,7 @@ paint: () => bookFindPaint_(),
 };
 const jobRoomForm_ = j => cardBlock_({ type: 'group', look: 'rc-form room-form', blocks: [
 { type: 'field', cap: 'the room in the venue — the family sees it', blocks: [{ type: 'control', attrs: { class: 'room-name', value: j.room || '', autocomplete: 'off' } }] },
-{ type: 'group', look: 'btn-row', tiles: [{ form: true, label: 'Save the room', act: 'job-room', data: { id: String(j.id) } }] },
+{ type: 'group', look: 'btn-row', tiles: [{ form: true, act: 'job-room', data: { id: String(j.id) } }] },
 { type: 'group', tag: 'p', look: 'note room-said', attrs: { 'aria-live': 'polite' } }] });
 on('job-room', el => {
 const f = el.closest('.room-form');
@@ -9202,8 +9202,7 @@ return (typeof may_ === 'function' && may_('admin') && Array.isArray(DATA.everyo
 .map(p => Object.assign({}, p, { activity: subsLine_(p.personId),
 role: (p.role || 'Client') + (p.handle ? '' : ' · no handle yet') }))
 .map(p => personMark_(p.personId, personForm_(p) || tcard_(p)
-+ (typeof tile_ === 'function' ? tileRow_((p.personId ? tile_({ icon: 'key',
-label: 'New PIN', note: 'to sign in with', act: 'kid-pin',
++ (typeof tile_ === 'function' ? tileRow_((p.personId ? tile_({ note: 'to sign in with', act: 'kid-pin',
 data: { id: p.personId, name: String(p.title || '').split(' ')[0] } }) : '')
 + tile_(isStudentsCol_(col) ? [typeof workSeeOpts_ === 'function' ? workSeeOpts_(p.personId) : null,
 typeof workFileOpts_ === 'function' ? workFileOpts_(p.personId) : null, typeof histOpts_ === 'function' ? histOpts_(p.personId) : null] : null)
@@ -9410,7 +9409,7 @@ const html = pg.part === 'q' && pg.parts ? questionWhole_(pg.x, pg.parts, pg.ope
 : pg.part ? partCard_(pg.x, pg.part) : stuffCard(pg.x, credits);
 return rowsOne_(html + (pg.part === 'q' || /data-do="find-top"/.test(html) ? '' : findTopRow_()));
 }
-const findTopRow_ = () => cardBlock_({ type: 'tiles', look: 'find-top', tiles: [{ label: 'Back to top', note: 'the first page of this finder', act: 'find-top' }] });
+const findTopRow_ = () => cardBlock_({ type: 'tiles', look: 'find-top', tiles: [{ note: 'the first page of this finder', act: 'find-top' }] });
 on('find-top', el => { const F = finderAt_(el), p = el.closest('.pane'); if (F) inFinder_(F, () => goPage(F.id, stuffQuestionPage_())); else if (p) p.scrollTop = 0; });
 let FAVS = (() => {
 try { return new Set(JSON.parse(keep_.get('favs') || '[]')); }
@@ -11877,7 +11876,7 @@ img.src = url;
 const workBytes_ = d => Math.floor((String(d).length - String(d).indexOf(',') - 1) * 3 / 4);
 function workSeeOpts_(pid, asParent) {
 if (!pid || !(asParent === true || may_('admin'))) return null;
-return ({ icon: 'photo', label: 'Working photos', note: 'saved with the answer', act: 'work-see', data: { id: pid } });
+return ({ note: 'saved with the answer', act: 'work-see', data: { id: pid } });
 }
 on('work-see', el => {
 const pid = el.getAttribute('data-id');
@@ -11919,8 +11918,8 @@ body: wfBody_(of, true), actions: wfTeach_(of) ? [] : wfTiles_(of) });
 const wfTeach_ = of => !!USER && String(of) === String(USER.personId || '') && typeof rank_ === 'function' && rank_() === 'staff';
 const wfNote_ = text => ({ type: 'group', tag: 'p', look: 'note', text });
 const wfTiles_ = of => { const s = wfOf_(of);
-return (s.pending.length ? [{ icon: 'save', label: 'Save to file', note: s.pending.length + ' ' + plural_(s.pending.length, 'page'), act: 'wf-save', cls: 'is-submit', data: { of } }] : [])
-.concat({ icon: 'photo', label: 'Scan a page', note: 'camera or photos', act: 'wf-pick', data: { of } }); };
+return (s.pending.length ? [{ note: s.pending.length + ' ' + plural_(s.pending.length, 'page'), act: 'wf-save', cls: 'is-submit', data: { of } }] : [])
+.concat({ note: 'camera or photos', act: 'wf-pick', data: { of } }); };
 function wfBody_(of, inCard) {
 const s = wfOf_(of);
 if (!s.asked) setTimeout(() => wfLoad_(of), 0);
@@ -11930,7 +11929,7 @@ if (wfTeach_(of)) return [s.rows === null ? { type: 'wait', on: true } : (s.othe
 const line = (text, box) => ({ type: 'group', tag: 'label', look: 'wf-line', text: text + ' ', blocks: [box] });
 const pend = s.pending.length ? { type: 'group', look: 'wf-pend', blocks: [{ type: 'group', look: 'qp-work-pics', blocks: s.pending.map((p, i) => ({ type: 'group', tag: 'span', look: 'qp-work-pic',
 blocks: [{ type: 'media', kind: 'image', src: p, title: 'New page ' + (i + 1) }],
-tiles: [{ form: true, look: 'qp-work-x', act: 'wf-x', data: { of, i }, aria: 'Remove page ' + (i + 1), label: '×' }] })) },
+tiles: [{ form: true, look: 'qp-work-x', act: 'wf-x', data: { of, i }, aria: 'Remove page ' + (i + 1) }] })) },
 line('Title', { type: 'control', attrs: { class: 'wf-title', 'data-of': of, maxlength: 80, placeholder: 'Optional' } }),
 line('Subject', { type: 'control', attrs: { class: 'wf-subject', 'data-of': of, maxlength: 40, placeholder: 'Optional' } })] } : null;
 return [pend, inCard ? null : { type: 'tiles', tiles: wfTiles_(of).reverse() },
@@ -11946,8 +11945,8 @@ return [{ type: 'group', look: 'wf-rows', attrs: { role: 'list' }, blocks: s.row
 blocks: [r.thumb ? { type: 'media', kind: 'image', look: 'wf-thumb', src: r.thumb } : { type: 'group', tag: 'span', look: 'wf-thumb', attrs: { 'aria-hidden': 'true' } },
 { type: 'group', tag: 'span', look: 'wf-what', blocks: [span('wf-name', r.title || r.subject || 'Scanned work'),
 span('wf-when note', wfDate_(r.at) + (r.subject && r.title ? ' · ' + r.subject : '') + ' · ' + String(r.pages || 1) + ' ' + plural_(r.pages, 'page') + (r.by && r.by !== 'you' ? ' · by ' + r.by : ''))] }],
-tiles: [{ icon: 'open', label: 'Open', note: 'see the pages', act: 'wf-open', data: { id: r.id, title: r.title || 'Scanned work' } }]
-.concat(s.mayDelete ? [{ icon: 'bin', label: 'Delete', note: 'from your file', act: 'wf-del', data: { id: r.id, of } }] : []) })) }];
+tiles: [{ note: 'see the pages', act: 'wf-open', data: { id: r.id, title: r.title || 'Scanned work' } }]
+.concat(s.mayDelete ? [{ note: 'from your file', act: 'wf-del', data: { id: r.id, of } }] : []) })) }];
 }
 const wfDate_ = ms => { try { return ms ? fmtDate_(Number(ms)) : ''; } catch (e) { return ''; } };
 function wfPaint_(of) {
@@ -12036,7 +12035,7 @@ wfPaint_(of);
 }).catch(() => toast(text_('could-not-reach-the-server')));
 });
 function workFileOpts_(pid, name) {
-return pid ? ({ icon: 'doc', label: name ? String(name) : text_('work-on-file'), note: name ? 'their work on file' : 'their scanned pages', act: 'wf-see', data: { id: pid } }) : null;
+return pid ? ({ label: name ? String(name) : text_('work-on-file'), note: name ? 'their work on file' : 'their scanned pages', act: 'wf-see', data: { id: pid } }) : null;
 }
 on('wf-see', el => {
 const pid = el.getAttribute('data-id'), row = el.closest('.tile-row') || el;
@@ -12095,7 +12094,7 @@ histPaint_(of);
 }).catch(() => { s.busy = false; s.say = 'That day could not be fetched — try again.'; histPaint_(of); });
 }
 function histOpts_(pid, name) {
-return pid ? ({ icon: 'doc', label: name ? String(name) + ' · progress' : 'Progress', note: 'their questions by day', act: 'hist-see', data: { id: pid } }) : null;
+return pid ? ({ label: name ? String(name) + ' · progress' : 'Progress', note: 'their questions by day', act: 'hist-see', data: { id: pid } }) : null;
 }
 on('hist-see', el => {
 const pid = el.getAttribute('data-id'), row = el.closest('.tile-row') || el;
@@ -12700,7 +12699,7 @@ if (QT_SCHEME_KINDS[m.kind] && m.ready) return { send: true, act: 'qp-check', cl
 if (m.kind === 'cells') return { send: true, act: 'qp-cells-check', cls: 'qp-check' };
 if (m.kind === 'draw') return { send: true, act: 'pad-check', cls: 'qp-check' };
 if (!m.ready) return { send: true, act: 'qp-noscheme', cls: 'qp-check', data: { key: (x && x.key) || '' } };
-return Object.assign({ send: true, label: text_('save'), act: 'qp-send', cls: 'qp-send' }, typeof qStatus_ === 'function' && qStatus_(x) === 'tutor' ? { note: 'marked by your tutor' } : {});
+return Object.assign({ send: true, act: 'qp-send', cls: 'qp-send' }, typeof qStatus_ === 'function' && qStatus_(x) === 'tutor' ? { note: 'marked by your tutor' } : {});
 }
 const PEN_OPEN = new Set();
 const QT_TILE = {
@@ -13053,10 +13052,10 @@ if (!box) return;
 if (!DK.fresh) { if (!DK.asking && !DK.say) dkFetch_(); box.innerHTML = cardBlocks_([{ type: 'text', text: DK.say || 'Fetching your Docket…' }]); return; }
 const out = DK.say ? [{ type: 'text', text: DK.say }] : [];
 if (typeof may_ === 'function' && may_('owner')) {
-out.push({ type: 'tiles', tiles: [{ label: text_('dk-addr-show'), act: 'dk-addr', cls: DK.addr != null ? 'is-submit' : '' }] });
+out.push({ type: 'tiles', tiles: [{ act: 'dk-addr', cls: DK.addr != null ? 'is-submit' : '' }] });
 if (DK.addr != null) out.push({ type: 'section', head: text_('dk-addr-head'), blocks: [{ type: 'text', text: text_('dk-addr-say') },
 { type: 'group', look: 'dk-form', inner: formOf_('docket-address', { address: DK.addr }) },
-{ type: 'tiles', tiles: [{ label: text_('dk-addr-new'), act: 'dk-addr-new', tone: 'danger' }] }] });
+{ type: 'tiles', tiles: [{ act: 'dk-addr-new', tone: 'danger' }] }] });
 }
 box.innerHTML = cardBlocks_(out);
 }
@@ -13167,9 +13166,9 @@ const theirs = ls.through && !/^@family\.?$/i.test(String(ls.through).trim()) ? 
 const facts = [next ? next.replace('T', ' ') : '', String(ls.rrule || '') ? 'weekly' : '', where, ls.room || '', who, lead ? 'leave by ' + lead : '', theirs].filter(Boolean).join(' · ');
 const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson' + (ls.end ? ' · ' + dkPounds_(ls.totalPence) + ' in all' : ' · until stopped') + (ls.term ? ' · ' + ls.term : '') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
 const tiles = [ls.meet ? { icon: 'join', label: 'Join', href: ls.meet, leave: true, cls: 'dk-join is-submit' } : null,
-ls.paid && typeof ls.paid === 'object' && ls.term ? { icon: 'tick', label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
+ls.paid && typeof ls.paid === 'object' && ls.term ? { label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
 data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean)
-.concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ icon: 'tick', label: c.name + ' instead, that day',
+.concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ label: c.name + ' instead, that day',
 act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []);
 return cardFold_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
 [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
@@ -13181,8 +13180,7 @@ const t = ((+m[1] * 60 + +m[2] - Math.round(Number(lead) || 0)) % 1440 + 1440) %
 return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
 }
 function dkMoneyLines_() {
-return [].concat(...(DK.lessons || []).map(ls => (Array.isArray(ls.money) ? ls.money : []))).map(m => m.kind === 'end-date' ? { type: 'text', look: 'note dk-money', text: m.title } : ({ type: 'tiles', look: 'dk-money', tiles: [{ icon: 'tick',
-label: m.title + (m.done ? ' · paid' : ''), act: 'dk-lpaid', cls: 'dk-lpaid dk-money' + (m.done ? ' is-submit' : ''), data: { id: m.lessonId, term: m.term, paid: m.done ? '' : '1' } }] }));
+return [].concat(...(DK.lessons || []).map(ls => (Array.isArray(ls.money) ? ls.money : []))).map(m => m.kind === 'end-date' ? { type: 'text', look: 'note dk-money', text: m.title } : ({ type: 'tiles', look: 'dk-money', tiles: [{ label: m.title + (m.done ? ' · paid' : ''), act: 'dk-lpaid', cls: 'dk-lpaid dk-money' + (m.done ? ' is-submit' : ''), data: { id: m.lessonId, term: m.term, paid: m.done ? '' : '1' } }] }));
 }
 function dkLessonBlocks_(now) {
 const L = DK.lessons || [], M = dkMoneyLines_();
@@ -13200,7 +13198,7 @@ Promise.resolve(api({ action: 'lessonSwap', personId: (USER && USER.personId) ||
 const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place (one of your places, or Online)'], ['through', 'Booked through (@family, or the company)'], ['meet', 'Google Meet link (online)'], ['end', 'Last lesson (yyyy-mm-dd; every week until then; blank: until stopped)']];
 function dkMakeLessonForm_(i) {
 return [{ type: 'group', look: 'dk-form', blocks: DK_MK_FIELDS.map(([k, cap]) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', attrs: { 'data-dkml': k, maxlength: 200, 'aria-label': cap } }] })) },
-{ type: 'tiles', tiles: [{ icon: 'save', label: 'Make it a lesson', act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-mk', data: { at: i } }] }];
+{ type: 'tiles', tiles: [{ act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { act: 'dk-mk', data: { at: i } }] }];
 }
 on('dk-mk', el => { const i = +el.getAttribute('data-at'); DK.mk = DK.mk === i ? -1 : i; CARD_OPEN.add('dk:' + i); dkRedraw_(); });
 on('dk-mksend', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i], card = el.closest('.card');
@@ -14822,7 +14820,7 @@ if (!at) { toast(text_('there-is-no-booking-on-screen')); return; }
 openStep_({ title: 'Share', el: at, beside: true, html: renderCard({ kind: 'shot', look: 'rc-shot-box', name: said,
 picture: { src: RC_SHOT.url, alt: said },
 body: [{ type: 'text', look: 'note', text: can ? text_('press-share-to-send-it') : text_('press-and-hold-the-picture-to') }],
-tiles: [can ? { act: 'rc-shot-share', tone: 'buy' } : null, { label: text_('save'), act: 'rc-shot-save', data: { name } }].filter(Boolean) }) });
+tiles: [can ? { act: 'rc-shot-share', tone: 'buy' } : null, { act: 'rc-shot-save', data: { name } }].filter(Boolean) }) });
 }
 function rcShareStep_(at) { openStep_({ title: 'Share', el: at, beside: true, html: cardBlock_({ type: 'wait', look: 'rc-shot-wait', on: true }) }); }
 on('rc-shot-save', el => {
@@ -14891,7 +14889,7 @@ const foot = (USER && !may_('prices') ? cardBlock_({ type: 'paperNote', look: 'r
 const money_ = bookBreakdown(L, foot);
 const head = `${kidsNote}${money_ || ''}`;
 const tiles = [].concat(USER && !may_('prices') ? null : { tone: 'buy', act: 'book-send' },
-{ label: text_('share-this-booking'), act: 'book-share' },
+{ act: 'book-share' },
 typeof suggestOpts_ === 'function' ? suggestOpts_('widget', 'booking', 'Booking') : null).filter(Boolean);
 return { html: head || cardBlock_({ type: 'paperNote', text: text_('not-enough-answered-to-price-it') }), tiles };
 }
@@ -15124,7 +15122,7 @@ return x.kind === 'bible' && !!x.bb;
 }
 function speedOpts_(x) {
 if (!speedFor_(x)) return null;
-return { icon: 'speed', label: 'Speed read', note: 'one word at a time', act: 'speed-open', data: { key: x.key } };
+return { note: 'one word at a time', act: 'speed-open', data: { key: x.key } };
 }
 function speedText_(x) {
 if (!x) return '';
@@ -15728,7 +15726,7 @@ function mechFitTag_(x, field) { return x && x.mFile === 'parts' && !mechChosen_
 function mechScope_(x) { return !x || x.kind !== 'mech' || x.mFile === 'pc' ? '' : x.mFile === 'models' ? MECH_ONE : MECH_PART; }
 const mechOwn_ = (x, file, k) => (x && x.kind === 'mech' && x.mFile === file && x.mech[k]) || '';
 function mechPic_(px, name) { return cardBlock_({ type: 'drawing', node: { el: 'figure', a: { class: 'mech-pic' }, inner: pixSvg_(px, name, false, ' mech-px') } }); }
-function mechExtras_(x) { const r = x.mech || {}; return x.mFile === 'models' && r.code ? { icon: 'search', label: 'Parts', note: 'every part for this car', act: 'mech-parts', data: { engine: r.code } } : null; }
+function mechExtras_(x) { const r = x.mech || {}; return x.mFile === 'models' && r.code ? { note: 'every part for this car', act: 'mech-parts', data: { engine: r.code } } : null; }
 window.CARD_EXTRAS_MORE = Object.assign(window.CARD_EXTRAS_MORE || {}, { mech: mechExtras_ });
 on('mech-parts', el => {
 const c = (MECH.cars && MECH.cars.get(el.dataset.engine)) || {};
@@ -15893,7 +15891,7 @@ function helpOpts_(x, pg) {
 const on = helpHere_(x, pg);
 const data = { q: helpQ_(x), pg: String(pg || ''), label: x ? String(x.name || x.title || '') : '' };
 return on
-? { label: 'I’m OK now', note: 'put my hand down', act: 'help-hand', cls: 'help-hand', on: true, pressed: true, data: data }
+? { note: 'put my hand down', act: 'help-hand', cls: 'help-hand', on: true, pressed: true, data: data }
 : { label: 'Help', note: 'ask the tutor over', act: 'help-hand', cls: 'help-hand', pressed: false, data: data };
 }
 function helpRow_(x, pg) {
@@ -15928,7 +15926,7 @@ const rows = list === null ? loading_()
 : !list.length ? cardBlock_({ type: 'group', tag: 'p', look: 'help-none', text: 'Nobody has a hand up.' })
 : cardBlocks_(list.map(h => ({ type: 'group', look: 'help-who', attrs: { 'data-id': h.personId }, blocks: [
 { type: 'group', tag: 'p', look: 'help-line', text: [{ b: h.name || h.handle || 'Someone' }, ` · ${h.label || h.q || 'a question'} · ${helpAgo_(h.at)}`] },
-{ type: 'tiles', tiles: [{ icon: 'tick', label: 'Done', note: 'helped ' + (h.name || ''), act: 'help-done', data: { id: h.personId } }] }] })));
+{ type: 'tiles', tiles: [{ note: 'helped ' + (h.name || ''), act: 'help-done', data: { id: h.personId } }] }] })));
 return card_(cardBlock_({ type: 'group', look: 'help-list', attrs: { 'aria-busy': list === null ? 'true' : null }, blocks: [{ type: 'group', tag: 'h3', text: 'Needs help' }], inner: rows }));
 }
 function helpListPaint_() {
@@ -16013,7 +16011,7 @@ return `${o} data-wkp="${k}" data-wko="${wordsAttr_(t)}" placeholder="${set ? es
 }
 function wordsOpts_(scope) {
 if (!may_('admin')) return null;
-return [{ icon: 'edit', label: 'Edit words', note: 'type over this card\'s words, for everyone', act: 'words-edit', tone: 'admin', data: { ws: scope } }];
+return [{ note: 'type over this card\'s words, for everyone', act: 'words-edit', tone: 'admin', data: { ws: scope } }];
 }
 const wordsRoot_ = el => el.closest('.wk-editing') || el.closest('.card, .own-set');
 const wordsText_ = s => String(s || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, WORDS_PIECE_MAX);
@@ -16029,7 +16027,7 @@ inp.insertAdjacentHTML('afterend', cardBlock_({ type: 'group', tag: 'span', look
 const all = [...root.querySelectorAll('[data-wk]')];
 all.forEach(p => {
 if (p.hasAttribute('data-wk-set')) p.insertAdjacentHTML('afterend', cardBlock_({ type: 'group', tag: 'span', look: 'tile-row wk-reset',
-tiles: [{ icon: 'undo', label: 'Reset this text', note: 'back to the code\'s wording', act: 'words-reset', tone: 'admin', data: { wk: p.getAttribute('data-wk') } }] }));
+tiles: [{ note: 'back to the code\'s wording', act: 'words-reset', tone: 'admin', data: { wk: p.getAttribute('data-wk') } }] }));
 });
 root.insertAdjacentHTML('beforeend', cardBlock_({ type: 'group', look: 'wk-bar', blocks: [{ type: 'tiles', tiles: [
 all.length ? { act: 'words-save', tone: 'admin' } : null,

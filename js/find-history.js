@@ -110,7 +110,7 @@ function insSay_(r) {
   if (typeof USER === 'undefined' || !USER || !USER.token) return cardBlock_({ type: 'paperNote', look: 'lib-sign', text: 'Sign in to read the source — your account is a few screens to the right.' });
   const t = 'in:' + r.id;
   if (LIB.gone.has(t)) return empty_(r.pending ? 'Coming soon.' : 'Not in the library yet.');
-  if (LIB.failed) return `${empty_('Couldn’t load this.')}${tileRow_(tile_({ label: text_('try-again'), act: 'lib-retry' }))}`;
+  if (LIB.failed) return `${empty_('Couldn’t load this.')}${tileRow_(tile_({ act: 'lib-retry' }))}`;
   return loading_();
 }
 /* ASKED FOR, if it has words in the Ledger and they are not here yet */
@@ -159,8 +159,8 @@ const insertSheet_ = r => renderCard({ kind: 'insert', look: 'insh', name: r.nam
 /* EXTRAS ON A CARD'S ONE ROW (`CARD_EXTRAS_`): an insert's Print and official copies. */
 /* A FORMULA'S PRINT IS ITS WHOLE SHEET, one per sheet it is on: the sheet is drawn only on paper, never as a card to browse (owner, 20 Nov). */
 function insertExtras_(x) { const on = (x.row.parents || []).length ? x.row.parents : [x.row.id];
-  return on.map(id => ({ icon: 'print', label: 'Print', note: on.length > 1 || id !== x.row.id ? 'the ' + ((insertSheetRow_(id) || {}).name || id) : 'or save as PDF', act: 'ins-print', data: { id: id } }))
-  .concat((x.row.official || []).map(o => ({ icon: 'open', label: 'Official', note: o.label, act: 'file-view', data: { url: o.url, title: o.label } }))); }
+  return on.map(id => ({ note: on.length > 1 || id !== x.row.id ? 'the ' + ((insertSheetRow_(id) || {}).name || id) : 'or save as PDF', act: 'ins-print', data: { id: id } }))
+  .concat((x.row.official || []).map(o => ({ label: 'Official', note: o.label, act: 'file-view', data: { url: o.url, title: o.label } }))); }
 /* ---------- A SPECIFICATION (owner, 12 Nov): one card per board's spec, data/spec/<id>.json via data/specs.json (tools/coverage.js). ---------- */
 function specItem_(r) {
   return {
@@ -209,7 +209,7 @@ function specPracticeParts_(k) {
 }
 function specPracticeOpts_(x) {
   const k = specKeyOfCard_(x && x.row), n = k ? specPracticeParts_(k).length : 0;
-  return n ? { icon: 'edit', label: 'Practise this', note: n + ' ' + plural_(n, 'part'), act: 'spec-practise', data: { k } } : null;
+  return n ? { note: n + ' ' + plural_(n, 'part'), act: 'spec-practise', data: { k } } : null;
 }
 /* THE LIST, GROUPED BY WORKSHEET (a headed section a sheet, open): drawn under the card's tiles on the first tap, put away on the next; each part opens in Find. */
 on('spec-practise', el => {
@@ -231,7 +231,7 @@ on('spec-practise', el => {
   if (part) card.insertBefore(box, part.nextSibling); else card.appendChild(box);
 });
 window.CARD_EXTRAS_MORE = Object.assign(window.CARD_EXTRAS_MORE || {}, { content: specPracticeOpts_ });
-const specExtras_ = x => [{ icon: 'open', label: 'Official', note: /\.pdf$/i.test(x.row.url) ? 'specification PDF' : 'the framework page', act: 'file-view', data: { url: x.row.url, title: x.row.board + ' ' + x.row.code } }];
+const specExtras_ = x => [{ label: 'Official', note: /\.pdf$/i.test(x.row.url) ? 'specification PDF' : 'the framework page', act: 'file-view', data: { url: x.row.url, title: x.row.board + ' ' + x.row.code } }];
 /* PRINTED ALONE, as a statement is (`stmt-print`): a paper copy of the sheet and nothing else of the app. */
 on('ins-print', el => {
   const r = insertRow_(el.getAttribute('data-id'));

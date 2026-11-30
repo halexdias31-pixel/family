@@ -33,7 +33,7 @@ function helpOpts_(x, pg) {
   const on = helpHere_(x, pg);
   const data = { q: helpQ_(x), pg: String(pg || ''), label: x ? String(x.name || x.title || '') : '' };
   return on
-    ? { label: 'I’m OK now', note: 'put my hand down', act: 'help-hand', cls: 'help-hand', on: true, pressed: true, data: data }
+    ? { note: 'put my hand down', act: 'help-hand', cls: 'help-hand', on: true, pressed: true, data: data }
     : { label: 'Help', note: 'ask the tutor over', act: 'help-hand', cls: 'help-hand', pressed: false, data: data };
 }
 /* THE ROW ON EVERY QUESTION'S PAGES: the hand alone, pressed while it is up (owner, 20 Nov). */
@@ -77,7 +77,7 @@ function helpListCard_() {
     : !list.length ? cardBlock_({ type: 'group', tag: 'p', look: 'help-none', text: 'Nobody has a hand up.' })
     : cardBlocks_(list.map(h => ({ type: 'group', look: 'help-who', attrs: { 'data-id': h.personId }, blocks: [
       { type: 'group', tag: 'p', look: 'help-line', text: [{ b: h.name || h.handle || 'Someone' }, ` · ${h.label || h.q || 'a question'} · ${helpAgo_(h.at)}`] },
-      { type: 'tiles', tiles: [{ icon: 'tick', label: 'Done', note: 'helped ' + (h.name || ''), act: 'help-done', data: { id: h.personId } }] }] })));
+      { type: 'tiles', tiles: [{ note: 'helped ' + (h.name || ''), act: 'help-done', data: { id: h.personId } }] }] })));
   return card_(cardBlock_({ type: 'group', look: 'help-list', attrs: { 'aria-busy': list === null ? 'true' : null }, blocks: [{ type: 'group', tag: 'h3', text: 'Needs help' }], inner: rows }));
 }
 function helpListPaint_() {

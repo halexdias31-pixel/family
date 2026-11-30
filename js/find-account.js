@@ -153,7 +153,7 @@ FORM_ASK_.booking = {
 /* SET THE ROOM, A FORM ON THE RECEIPT from the start (no sheet, owner 7 Nov). */
 const jobRoomForm_ = j => cardBlock_({ type: 'group', look: 'rc-form room-form', blocks: [
   { type: 'field', cap: 'the room in the venue — the family sees it', blocks: [{ type: 'control', attrs: { class: 'room-name', value: j.room || '', autocomplete: 'off' } }] },
-  { type: 'group', look: 'btn-row', tiles: [{ form: true, label: 'Save the room', act: 'job-room', data: { id: String(j.id) } }] },
+  { type: 'group', look: 'btn-row', tiles: [{ form: true, act: 'job-room', data: { id: String(j.id) } }] },
   { type: 'group', tag: 'p', look: 'note room-said', attrs: { 'aria-live': 'polite' } }] });
 on('job-room', el => {
   const f = el.closest('.room-form');
@@ -237,8 +237,7 @@ function accountEveryone_(col, famIds, personForm_, tcard_) {
     /* THROUGH `tileRow_`, which puts six tiles on even lines rather than leaving one alone (453: Parents is narrower company). */
     /* A PERSON'S ROW STANDS ALONE (498): the list's layout row was joined onto the last person's, so one client "has loads of tile options". */
     .map(p => personMark_(p.personId, personForm_(p) || tcard_(p)
-      + (typeof tile_ === 'function' ? tileRow_((p.personId ? tile_({ icon: 'key',
-          label: 'New PIN', note: 'to sign in with', act: 'kid-pin',
+      + (typeof tile_ === 'function' ? tileRow_((p.personId ? tile_({ note: 'to sign in with', act: 'kid-pin',
           data: { id: p.personId, name: String(p.title || '').split(' ')[0] } }) : '')
           + tile_(isStudentsCol_(col) ? [typeof workSeeOpts_ === 'function' ? workSeeOpts_(p.personId) : null,
             typeof workFileOpts_ === 'function' ? workFileOpts_(p.personId) : null, typeof histOpts_ === 'function' ? histOpts_(p.personId) : null] : null)

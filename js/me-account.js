@@ -52,7 +52,7 @@ function applyAdult_() {
 function applyOpts_() {
   if (!whose_() || whoseAtLeast_('staff')) return null;
   if (profileAge_(whose_().profile) === null)
-    return { label: text_('apply-to-teach'), note: 'add your date of birth first', act: 'apply-open', off: true };
+    return { note: 'add your date of birth first', act: 'apply-open', off: true };
   if (!applyAdult_()) return null;
   const st = whose_().application && whose_().application.status;
   if (st === 'new' || st === 'interview')
@@ -73,7 +73,7 @@ function applyFormHtml_() { return cardBlock_(applyFormSpec_()); }
 /* THE FORM IS forms.json's `apply-teach` (foundation 2): every box a draft until it is sent; the account's own details filled in. */
 function applyFormSpec_() {
   return { type: 'group', look: 'me-form app-form', inner: formOf_('apply-teach', applyKnown_(), { docs: APPLY_DOCS, draftId: String((whose_() && whose_().personId) || '') })
-    + cardBlock_({ type: 'group', look: 'btn-row', tiles: [{ form: true, label: text_('send-my-application'), act: 'apply-send' }] })
+    + cardBlock_({ type: 'group', look: 'btn-row', tiles: [{ form: true, act: 'apply-send' }] })
     + cardBlock_({ type: 'status', saved: true, look: 'apply-said', live: true }) };
 }
 /* WHAT IS STILL MISSING, in the backend's words (`postApplyTeach_` asks the same), so the phone says it before anything is sent. */
@@ -318,7 +318,7 @@ const REG_NOTE = {
 };
 /* MAKE AN ACCOUNT, OUTSIDE FIND (the Account column and Settings' door, signed out): one tile that starts Find's own asking of it. */
 const registerSpec_ = () => ({ kind: 'panel', look: 'reg-card', name: text_('make-an-account'), tags: [text_('make-an-account')],
-  tiles: [{ label: text_('make-an-account'), act: 'sign-join' }] });
+  tiles: [{ act: 'sign-join' }] });
 function registerCard_() { return renderCard(registerSpec_()); }
 
 /* ---------- FIND'S PIN STEP OPENS Forgot PIN (owner, 15 Nov). */

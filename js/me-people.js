@@ -11,7 +11,7 @@ function peopleAddPage_(col) {
   if (F && !F.id && F.made) {
     return pplCard_('person-made', F.made.first + ' is on the people tab', [pinSlip_(F.made.first, F.made.handle, F.made.pin),
       pplP_('note', 'Write it down or read it to them — the PIN is not shown again.'),
-      tile_({ form: true, label: 'Done', act: 'person-cancel', kind: 'quiet' })]);
+      tile_({ form: true, act: 'person-cancel', kind: 'quiet' })]);
   }
   if (F && !F.id) return personFormHtml_(F);
   return plus;
@@ -51,7 +51,7 @@ function psResults_(col) {
   else if (exact && S.child) {
     const c = S.child, linked = kidsLinked_().some(f => String(f.personId) === String(c.personId));
     out.push(psCard_({ title: c.first, handle: c.handle, avatar: c.avatar, personId: c.personId, role: 'Student' },
-      linked ? '' : tile_({ icon: 'join', label: 'Add as my child', note: 'they say yes first', act: 'ps-add-child',
+      linked ? '' : tile_({ note: 'they say yes first', act: 'ps-add-child',
                             data: { handle: c.handle } })));
   }
   if (!out.length) out.push(pplP_('note ps-none', exact ? 'Nobody has that handle.' : 'Nobody’s handle starts with that.'));
@@ -390,7 +390,7 @@ const PA_ROLES_ = [['student', 'Student'], ['client', 'Parent'], ['tutor', 'Tuto
 const paState_ = () => PERSON_ADD_ || (PERSON_ADD_ = { role: 'student', v: {}, picked: [] });
 function paPickedHtml_(F) {
   return pplG_('pa-picked', F.picked.map(x => pplG_('tile-row', [cardBlock_({ type: 'group', tag: 'span', look: 'note', text: x.name }),
-    tile_({ form: true, kind: 'quiet', label: 'Remove', act: 'pa-unpick', data: { id: x.id } })])));
+    tile_({ form: true, kind: 'quiet', act: 'pa-unpick', data: { id: x.id } })])));
 }
 function personAddCard_() {
   if (!personAddMay_()) return '';
@@ -469,7 +469,7 @@ function peFamHtml_(F) {
     const ids = (q[key] || []).filter(Boolean);
     if (!ids.length && roles.indexOf(mine) === -1) return '';
     return pplP_('note pe-fam', say) + ids.map(id => pplG_('tile-row', [cardBlock_({ type: 'group', tag: 'span', look: 'note', text: fmtName_(peNameOf_(id, F.data)) }),
-      tile_({ form: true, kind: 'quiet', label: 'Remove', act: 'pe-unlink', data: { id, side: key } })])).join('') + famPick_('pe', want, add);
+      tile_({ form: true, kind: 'quiet', act: 'pe-unlink', data: { id, side: key } })])).join('') + famPick_('pe', want, add);
   };
   return pplG_('pe-fambox', [side('Linked parents', 'parentIds', 'client', 'student', text_('add-a-parent')), side('Linked children', 'childIds', 'student', 'client', 'Add a child')]);
 }

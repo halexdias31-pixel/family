@@ -41,7 +41,7 @@ const workBytes_ = d => Math.floor((String(d).length - String(d).indexOf(',') - 
 /* `workingMaySee_` (dopost.gs): a parent or Admin, never a tutor (owner, 28 Oct). § */
 function workSeeOpts_(pid, asParent) {
   if (!pid || !(asParent === true || may_('admin'))) return null;
-  return ({ icon: 'photo', label: 'Working photos', note: 'saved with the answer', act: 'work-see', data: { id: pid } });
+  return ({ note: 'saved with the answer', act: 'work-see', data: { id: pid } });
 }
 on('work-see', el => {
   const pid = el.getAttribute('data-id');

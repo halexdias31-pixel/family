@@ -84,7 +84,7 @@ const mechOwn_ = (x, file, k) => (x && x.kind === 'mech' && x.mFile === file && 
 /* Its card is its item map (ITEM_MAPS.mech, cards-parts.js); this is the drawing it shows. */
 function mechPic_(px, name) { return cardBlock_({ type: 'drawing', node: { el: 'figure', a: { class: 'mech-pic' }, inner: pixSvg_(px, name, false, ' mech-px') } }); }
 /* A CAR'S PARTS ARE A FIND (650): its every part, Car part chosen and the car's make, model and engine (`CARD_EXTRAS_`). */
-function mechExtras_(x) { const r = x.mech || {}; return x.mFile === 'models' && r.code ? { icon: 'search', label: 'Parts', note: 'every part for this car', act: 'mech-parts', data: { engine: r.code } } : null; }
+function mechExtras_(x) { const r = x.mech || {}; return x.mFile === 'models' && r.code ? { note: 'every part for this car', act: 'mech-parts', data: { engine: r.code } } : null; }
 window.CARD_EXTRAS_MORE = Object.assign(window.CARD_EXTRAS_MORE || {}, { mech: mechExtras_ });
 
 on('mech-parts', el => {

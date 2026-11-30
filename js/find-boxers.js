@@ -32,12 +32,12 @@ function bibleVerseCard_(x) {
 function bibleOpts_(x) {
   if (!bibleFor_() || !x) return [];
   if (!x.bb) {
-    if (BIBLE.index) return [{ icon: 'open', label: 'Open', note: BIBLE.index.translation, act: 'bible-go' }];
-    return BIBLE.failed ? [{ icon: 'undo', label: text_('try-again'), note: 'the list of books', act: 'bible-retry' }] : [];
+    if (BIBLE.index) return [{ note: BIBLE.index.translation, act: 'bible-go' }];
+    return BIBLE.failed ? [{ note: 'the list of books', act: 'bible-retry' }] : [];
   }
   const bb = x.bb;
   return [BIBLE.missed[bb.slot] && !BIBLE.loading[bb.slot]
-    ? { icon: 'undo', label: text_('try-again'), note: bb.book, act: 'bible-retry', data: { n: bb.slot } } : null,
+    ? { note: bb.book, act: 'bible-retry', data: { n: bb.slot } } : null,
   bibleHere_(x) ? null : { icon: 'book', label: 'Chapter', note: bibleCite_(bb, x.ch), act: 'bible-go', data: { key: x.key } }];
 }
 /* IN THIS VERSE'S CHAPTER ALREADY: its Book and Chapter answered and no Verse answer — the strip is
@@ -155,7 +155,7 @@ function finderOpenOpts_(x) {
   try { parts = pageParts_(x); } catch (e) { return null; }
   if (parts.every(keptPart_)) return null;
   /* A MAGNIFIER, NOT THE LEAVE-THE-SITE ARROW (489): it opens the card in Find, not "a new place". */
-  return { icon: 'search', label: 'Open', note: 'in Find', act: 'find-open', data: { key: x.key } };
+  return { note: 'in Find', act: 'find-open', data: { key: x.key } };
 }
 on('find-open', el => {
   const k = el && el.getAttribute('data-key');

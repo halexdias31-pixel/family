@@ -60,7 +60,7 @@ function wordsIn_(scope, html) {
 /* ---------- THE ADMIN'S TILE on every widget, card and item: Edit words ---------- */
 function wordsOpts_(scope) {
   if (!may_('admin')) return null;
-  return [{ icon: 'edit', label: 'Edit words', note: 'type over this card\'s words, for everyone', act: 'words-edit', tone: 'admin', data: { ws: scope } }];
+  return [{ note: 'type over this card\'s words, for everyone', act: 'words-edit', tone: 'admin', data: { ws: scope } }];
 }
 const wordsRoot_ = el => el.closest('.wk-editing') || el.closest('.card, .own-set');
 const wordsText_ = s => String(s || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, WORDS_PIECE_MAX);
@@ -78,7 +78,7 @@ function wordsEditOn_(root) {
   const all = [...root.querySelectorAll('[data-wk]')];
   all.forEach(p => {
     if (p.hasAttribute('data-wk-set')) p.insertAdjacentHTML('afterend', cardBlock_({ type: 'group', tag: 'span', look: 'tile-row wk-reset',
-      tiles: [{ icon: 'undo', label: 'Reset this text', note: 'back to the code\'s wording', act: 'words-reset', tone: 'admin', data: { wk: p.getAttribute('data-wk') } }] }));
+      tiles: [{ note: 'back to the code\'s wording', act: 'words-reset', tone: 'admin', data: { wk: p.getAttribute('data-wk') } }] }));
   });
   root.insertAdjacentHTML('beforeend', cardBlock_({ type: 'group', look: 'wk-bar', blocks: [{ type: 'tiles', tiles: [
     all.length ? { act: 'words-save', tone: 'admin' } : null,

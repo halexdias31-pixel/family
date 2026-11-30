@@ -181,7 +181,7 @@ const hearItLang_ = x => (x && isContent_(x) && (typeof ruleOn_ !== 'function' |
 const hearItLines_ = x => ((x && x.row && x.row.points) || []).map(p => String(p.text || '').split(' — ')[0].trim()).filter(Boolean);
 function hearItOpts_(x) {
   if (!hearItLang_(x) || !canSay_() || !x.key || !hearItLines_(x).length) return null;
-  return { icon: 'speak', label: 'Hear it', note: 'the ' + x.subject + ', read out', act: 'hear-it', cls: 'hear-it', data: { key: x.key } };
+  return { note: 'the ' + x.subject + ', read out', act: 'hear-it', cls: 'hear-it', data: { key: x.key } };
 }
 /* QUEUED INSIDE THE TAP, as Read aloud's lines are; a second tap starts it again from the top. */
 on('hear-it', el => {
