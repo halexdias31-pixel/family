@@ -123,8 +123,10 @@ async function role(browser, name, user, report) {
     n++;
   };
   /* a guest comes in by the Guest tag, as a person does */
-  const home = async () => { await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(2500);
-    if (!user) { await page.locator('[data-do="sign-guest"]').first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(1500); } };
+  /* HOME, WAITED FOR RATHER THAN TIMED (a slow first paint left the guest button unpressed and every chip "could not press"). */
+  const home = async () => { await page.goto(BASE, { waitUntil: 'load' });
+    if (!user) await page.locator('[data-do="sign-guest"]').first().click({ timeout: 20000 }).catch(() => {});
+    await page.locator('.find-menu [data-do]').first().waitFor({ timeout: 20000 }).catch(() => {}); await page.waitForTimeout(500); };
   await home(); await check('Find');
   /* THE SCREENS THE SITE NAMES (Docket, account, settings…) */
   for (const m of MOVED) {
