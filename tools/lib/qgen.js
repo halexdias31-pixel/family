@@ -189,19 +189,9 @@ function setNode(pid, E) {
   return null;
 }
 const rowId = (q, e) => cfg(e).row_prefix + q.template.replace('.', '-') + '-' + q.nums.map(n => (n < 0 ? 'm' + -n : String(n))).join('-');
-/* A GENERATED QUESTION'S ID (owner, 30 Nov: immutable facts only): its set, its template's id and its place in that template's fixed set.
-   An id already given to that place (an active row of data/questions.json, its template read back from the id) is kept for ever, so a
-   saved answer never detaches when a template's wording or ranges change; a place never given one is `<prefix><template>-<set>-<n>`. */
-const KEPT_RE = /^(.*)-([0-9a-f]{8})-(m?\d+(?:-m?\d+)*)$/;
-function keptIds(rows) {
-  if (!rows) { try { rows = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'data', 'questions.json'), 'utf8')); } catch (e) { rows = []; } }
-  const out = new Map();
-  rows.filter(r => r.kind === 'question' && String(r.paper_id || '').startsWith(SET_PREFIX) && r.active !== 'False')
-    .sort((a, b) => (+a.question || 0) - (+b.question || 0))
-    .forEach(r => { const m = KEPT_RE.exec(String(r.row_id)); if (!m) return; const k = r.paper_id + '|' + m[1]; out.set(k, (out.get(k) || []).concat(r.row_id)); });
-  return out;
-}
-const idAt = (pid, t, j, c, kept) => ((kept.get(pid + '|' + c.row_prefix + t.id) || [])[j]) || c.row_prefix + t.id + '-' + pid.slice(c.set_prefix.length) + '-' + (j + 1);
+/* A GENERATED QUESTION'S ID IS ITS WORDS' FACTS (coordinator for owner, 30 Nov: a question whose wording changes is a new question): its
+   template's id and version and its numbers, so a child's answer never sits under different words. A question no longer made keeps its id,
+   inactive, its last words kept (tools/gen-questions.js), so a saved answer still shows what the child answered. */
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const html = s => esc(s).replace(/\^(-?\d+)/g, '<sup>$1</sup>');
 
@@ -215,7 +205,6 @@ function fixed(t, D) {
    A set's idea: the one its country file's `ideas` (or `gen_ideas`) gives its node (ideaOfNode), or none. */
 function emit(T, E, rows0) {
   T = T || table(); E = E || CU().entries();
-  const kept = keptIds(rows0);
   const rows = [], words = {}, groups = [], at = new Map();
   bindings(T, E).filter(x => x.b).forEach(x => {
     const k = x.e.file + '|' + x.node;
@@ -235,7 +224,7 @@ function emit(T, E, rows0) {
       trackable: 'True', printable: 'False', active: 'True' });
     let k = 0;
     list.forEach(t => fixed(t, D).forEach((q, j) => {
-      const id = idAt(pid, t, j, c, kept), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
+      const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
         active: 'True', lib_has: q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
       if (q.diagram) r.figure = q.diagram.kind;
       if (idea[node]) r.idea_id = idea[node];
