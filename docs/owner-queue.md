@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 30 Nov: the tutor profile from first principles: only the facts a family books by (subject, level, place, time, price, safety), in the booking form's order, each derived (quals, first lesson, venues and travel, Docket gaps, price rules, DBS date and references) with a words.json summary; adjectives, headline and typed years dropped (job profile-fields-30nov, backup first); children see no price (PR 941).
 - [ ] 30 Nov (MAIN, autopilot): Find pathways and titles derived, not hand-made; told when layout and pathways are all good (site-walk green on leaf paths).
 - [ ] 30 Nov (MAIN): hand-made past papers gone; all papers from the machine.
 - [ ] 30 Nov (MAIN): teach Maths, English and Science at GCSE and below with any learner, fully derived.
@@ -119,7 +120,7 @@ Y8. **OPEN** "Your manager" options are the admin roster derived from roles, not
 Y9. **DONE (backend PR; migration pins-hashed-30nov runs itself; the plain backup drops itself per person at sign-in, the backup whole once empty)** SECURITY: sign-in PINs stored as a salted hash, not digits (booking.gs PIN compare); a migration hashes the existing ones (re-run a no-op, nobody locked out); PIN and kept checks run.
 
 ## OPEN, learning content (owner unpaused 30 Nov: "Unpause anything"), children first
-What Ernie (practice questions) and Finley (maths, English, sciences, past papers, library) meet this week comes first; the larger web/taxonomy work after.
+What one student (practice questions) and the student (maths, English, sciences, past papers, library) meet this week comes first; the larger web/taxonomy work after.
 L1. ~~Science library → questions walk~~ 30 Nov: the 22 required-practical chapters had no board/spec/spec_ref, so their cards led nowhere; now tagged to their AQA points (each opens 1–45 parts); "Infrared radiation" topic was "Electromagnetic Waves", a name no AQA section has: now "Waves". GCSE theory chapters already walk (298/311); KS2/KS3/A-level have no tagged questions yet (L7–L9).
 L1a. **OPEN** (owner, 30 Nov) Drawing pad and question cards: no arbitrary numbers. Every constant in js/find-pad.js, js/find-loupe.js and the question-card code (snap radii, hold time, loupe size and offset, card sizes) derives from the base facts (--finger, --base, --ratio, --legible) or goes.
 L1e. **OPEN** (owner approved, 30 Nov) Pictures, no arbitrary numbers: one upload shrink (now 5 places, 5 sets of numbers: working, submit-suggest, messages, receipt, me-fields) with one rule: long edge = the largest size the screen ever shows it (--pic-w x 2 device px), one quality; the on-screen sizes (--pic-s/-l/-h/-w) as few as the jobs need, each derived; --crop-y 22% derived or centred; one aspect, the picture's own (not 9/16 vs 4/5); venue photos not hot-linked from outside sites. 30 Nov: one shrink (picShrink_, 2 x --pic-w), crop centred, dead feed aspects gone, row picture = --tap, face = --pic-h; venue photos copied to Drive by the one-off job venue-photos-in-30nov (backup tab first).
