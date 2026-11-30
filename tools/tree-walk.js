@@ -13,11 +13,29 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
+/* EACH ROLE, ITS OWN WALK (owner, 30 Nov: the Docket is the owner's alone, so a walk as admin cannot see a parent cut off from booking).
+   A kind a role's list holds that no path of that role reaches is a failure; a child's card that names a price (£) is one; a guest's
+   list holding a kind whose audience is not `anyone` is one. Made-up users, as tools/lib/jsdom-app.js's admin is; never real data. */
+const ROLES = {
+  guest: null,
+  child: { name: 'Walk Child', personId: 'P-WALK-C', role: 'Student', roles: ['student'] },
+  parent: { name: 'Walk Parent', personId: 'P-WALK-P', role: 'Client', roles: ['client'] },
+  tutor: { name: 'Walk Tutor', personId: 'P-WALK-T', role: 'Tutor', roles: ['tutor'] },
+  admin: undefined,
+};
 async function run() {
+  const only = process.argv.indexOf('--role') >= 0 ? process.argv[process.argv.indexOf('--role') + 1] : null;
+  let total = 0;
+  for (const r of Object.keys(ROLES)) if (!only || r === only) total += await walkAs(r, ROLES[r]);
+  console.log('tree-walk: ' + total + ' failures over ' + (only || Object.keys(ROLES).join(', ')));
+  if (total && !require.main) throw new Error('tree-walk: ' + total + ' failures (see above)');
+  return total;
+}
+async function walkAs(role, user) {
   const { app, tick } = require('./lib/jsdom-app.js');
   const lib = require('./lib/lib-full.js');
   const payload = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'lib', 'payload.json'), 'utf8'));
-  const A = await app(payload, (f, j) => { const t = lib.serve(path.join(ROOT, f)); return t !== null ? JSON.parse(t) : j; });
+  const A = await app(payload, (f, j) => { const t = lib.serve(path.join(ROOT, f)); return t !== null ? JSON.parse(t) : j; }, user);
   const ev = s => A.w.__ev(s);
   ev('window.ORDER_LIVE = true');
   const t0 = Date.now();
@@ -27,9 +45,10 @@ async function run() {
     await tick(250); ev('inFinder_(FINDERS.stuff, () => stuffItems())');
   }
   const out = JSON.parse(ev(`inFinder_(FINDERS.stuff, () => {
-    const bad = [], said = p => p.map(f => f.value).join(' › ') || 'Find';
+    const ROLE = ${JSON.stringify(role)};
+    const bad = [], said = p => p.map(f => f.any ? 'Doesn\\'t matter' : f.value).join(' › ') || 'Find';
     let nodes = 0, leaves = 0;
-    const draw = (x, p) => { try { const h = String(stuffCard(x) || ''); if (/\\bundefined\\b|\\bNaN\\b/.test(h.replace(/<[^>]*>/g, ' '))) bad.push(said(p) + ': card "' + (x.name || x.key) + '" says undefined or NaN'); }
+    const draw = (x, p) => { try { const h = String(stuffCard(x) || ''); const t = h.replace(/<[^>]*>/g, ' '); if (/\\bundefined\\b|\\bNaN\\b/.test(t)) bad.push(said(p) + ': card "' + (x.name || x.key) + '" says undefined or NaN'); if (ROLE === 'child' && /£\\s?\\d/.test(t)) bad.push(said(p) + ': a child sees a price on "' + (x.name || x.key) + '"'); }
       catch (e) { bad.push(said(p) + ': card "' + (x.name || x.key) + '" would not draw: ' + String(e && e.message || e).slice(0, 120)); } };
     /* A SUBTREE IS ITS CARDS AND THE QUESTIONS ALREADY ASKED (nextFacet reads nothing else): one seen before is not walked again. The card
        set is hashed by two random 32-bit words per card, summed, so the order the cards came in does not matter. */
@@ -57,11 +76,16 @@ async function run() {
         if (!l.length) { bad.push(said(p) + ' › ' + v.value + ': a chip that leads to nothing'); return; }
         if (l.length === items.length && vs.length > 1) bad.push(said(p) + ' › ' + v.value + ': splits nothing (every card has it)');
         if (l.length < items.length) walk(p.concat([{ field: f.field, value: v.value }]), l); });
+      /* "Doesn't matter" walks on with the question set aside: the cards no offered answer holds are reached that way, or not at all. */
+      const held = new Set(); by.forEach(l => l.forEach(x => held.add(x)));
+      const rest = items.filter(x => !held.has(x));
+      if (rest.length) walk(p.concat([{ field: f.field, any: true }]), rest);
     };
     /* WHAT EACH KIND IS REACHED BY: a kind no path reaches is named (owner, 30 Nov: nothing becomes unreachable). */
     const reached = new Set();
     walk([], all);
     STUFF.filters = [];
+    if (ROLE === 'guest') new Set(all.map(x => x.kind)).forEach(k => { const a = ((ITEM_KINDS.kinds[k] || {}).audience) || ['anyone']; if (a.indexOf('anyone') < 0) bad.push('a guest is shown kind "' + k + '" (audience ' + a.join(', ') + ')'); });
     new Set(all.map(x => x.kind)).forEach(k => { if (!reached.has(k)) bad.push('kind "' + k + '": no path reaches it'); });
     STUFF.filters = []; const f0 = nextFacet(all), top = f0 ? f0.field + ': ' + facetValues(all, f0).map(v => v.value).join(' | ') : 'none';
     let top2 = '';
@@ -71,9 +95,9 @@ async function run() {
     return JSON.stringify({ bad, nodes, leaves, reused, top: top + top2 });
   })`));
   A.close();
-  out.bad.forEach(b => console.log('- ' + b));
-  console.log('tree-walk: the first question is ' + out.top);
-  console.log('tree-walk: ' + out.nodes + ' nodes, ' + out.leaves + ' leaves (' + out.reused + ' repeated subtrees skipped), ' + out.bad.length + ' failures (' + ((Date.now() - t0) / 1000 | 0) + 's)');
+  out.bad.forEach(b => console.log('- [' + role + '] ' + b));
+  console.log('tree-walk [' + role + ']: the first question is ' + out.top);
+  console.log('tree-walk [' + role + ']: ' + out.nodes + ' nodes, ' + out.leaves + ' leaves (' + out.reused + ' repeated subtrees skipped), ' + out.bad.length + ' failures (' + ((Date.now() - t0) / 1000 | 0) + 's)');
   return out.bad.length;
 }
 if (require.main === module) run().then(n => process.exit(process.argv.includes('--fail') && n ? 1 : 0), e => { console.error(e && e.stack || e); process.exit(2); });
