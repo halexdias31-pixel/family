@@ -11,6 +11,10 @@
                                       as "word|root|affix" (a row naming a prefix, a suffix or adding; the root found by the spelling rules the rows teach: as is, a doubled last letter
                                       undone, i back to y, a dropped e put back; a root must be one of the 20,000 commonest words of data/word-freq.json, the public-
                                       domain texts' own words, or of the appendix)
+     terms                            every glossary term with the first sentence of its guidance, the term's own words shown as ____
+                                      (the glossary of the KS3 document, english-nc-ks3.tsv), as "term[/form]|clue"
+     novels                           up to 8 sentences of each 19th-century novel of data/pdtexts (a first-edition text of 1800–1899), as
+                                      "title|sentence"
      contract                         every example word with an apostrophe of a row about contractions, as "word|full" (n't is not, 'll will,
                                       's is, 're are, 've have, 'd would, 'm am; the full form's first word must be one of the 2,000 commonest words)
    Run by tools/build.js (generators). */
@@ -108,12 +112,34 @@ function build(text) {
     con.push(w + '|' + base + ' ' + FULL[k]);
   }));
   out.contract = uniq(con);
+  out.terms = glossaryTerms();
+  out.novels = novels();
   return out;
 }
 
 /* THE TEMPLATES, one per list, its words in it (so a template's fingerprint, tools/lib/qgen.js, is its words: a list that changes makes new
    questions, never new words under an old id). An apostrophe is written ’ (a template's quoted text has none). */
 const Q = w => w.replace(/'/g, '’');
+function glossaryTerms() {
+  const seen = new Set();
+  return glossary(fs.readFileSync(path.join(ROOT, GLOSS), 'utf8')).map(o => ({ o, c: clue(o) }))
+    .filter(x => x.c.split(' ').length >= 5 && !/[\uf000-\uf8ff]/.test(x.c) && x.c.length <= 220 && !/[{}|\\]/.test(x.c) && /^[A-Za-z][A-Za-z -]*$/.test(x.o.terms[0]) && !seen.has(x.o.terms[0]) && seen.add(x.o.terms[0]))
+    .map(x => x.o.terms.join('/') + '|' + x.c.replace(/'/g, '’'));
+}
+/* READING (the library's public-domain texts, data/pdtexts): from each 19th-century novel there (a first-edition text dated 1800–1899), up to
+   8 of its sentences of 12 to 30 words, evenly spaced through it, as "title|sentence" */
+function novels() {
+  const dir = path.join(ROOT, 'data/pdtexts'), out = [];
+  fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
+    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
+    if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
+    const ss = [].concat(...t.cards.map(c => String(c[0]).replace(/\s+/g, ' ').match(/[A-Z][^.!?]*[.!?](?=\s|$)/g) || []))
+      .map(x => x.replace(/'/g, '’')).filter(x => { if (/["“”]/.test(x)) return false; const n = x.split(' ').length; return n >= 12 && n <= 30 && !/[{}|\\_]/.test(x); });
+    const k = Math.max(1, Math.floor(ss.length / 8));
+    for (let i = 0; i < ss.length && out.filter(x => x.startsWith(t.title + '|')).length < 8; i += k) out.push(t.title.replace(/'/g, '’') + '|' + ss[i]);
+  });
+  return out;
+}
 function templates(o) {
   const T = [], L = { y12: 'Years 1 and 2', y34: 'Years 3 and 4', y56: 'Years 5 and 6' };
   ['y12', 'y34', 'y56'].forEach(y => {
@@ -129,7 +155,47 @@ function templates(o) {
   if (c.length) T.push({ id: 'en-contract', answer_type: 'short', marks: 1, vars: { i: [0, c.length - 1] },
     let: { w: "pick(i, '" + c.map(x => Q(x[0])).join('|') + "')", f: "pick(i, '" + c.map(x => x[1]).join('|') + "')" },
     text: 'Write {f} as one word, using an apostrophe to show where letters are missing.', key: '{w}', typed: ['{w}'], wrong: '{f}' });
+  const n = o.novels.map(x => x.split('|'));
+  if (n.length) T.push({ id: 'en-read-novel', answer_type: 'short', marks: 1, vars: { i: [0, n.length - 1] },
+    let: { t: "pick(i, '" + n.map(x => x[0]).join('|') + "')", s: "pick(i, '" + n.map(x => x[1]).join('|') + "')" },
+    text: 'Which 19th-century novel is this sentence from? “{s}”', key: '{t}', typed: ['{t}'], wrong: 'Macbeth' });
+  const g = o.terms.map(x => x.split('|'));
+  if (g.length) T.push({ id: 'en-term', answer_type: 'short', marks: 1, vars: { i: [0, g.length - 1] },
+    let: { t: "pick(i, '" + g.map(x => x[0].split('/')[0]).join('|') + "')", c: "pick(i, '" + g.map(x => x[1].replace(/\|/g, '/')).join('|') + "')",
+      k: "pick(i, '" + g.map(x => x[0]).join('|') + "')" },
+    text: 'Which grammatical term (English Appendix 2 and its glossary) is this? {c}', key: '{alts(k)}', typed: ['{t}'], wrong: 'word' });
   return T;
+}
+
+/* THE GLOSSARY (the KS3 document's "Glossary for the programmes of study for English", the same as the KS1–2 one): [{ terms, guidance }],
+   a term the bold words of the left column (a term printed over two lines is one; "compound, compounding" is two forms), its guidance the
+   middle column up to the next term. */
+const GLOSS = 'data/settings/curriculum/uk/sources/english-nc-ks3.tsv';
+function glossary(text) {
+  const R = text.split('\n').filter(Boolean).map(l => { const f = l.split('\t'); return { p: +f[0], top: +f[1], left: +f[2], size: +f[3], b: f[4] === '1', t: f.slice(5).join('\t') }; });
+  let on = false, cur = null, lastTerm = null;
+  const out = [];
+  for (const r of R) {
+    if (r.b && /^Glossary for the programmes/.test(norm(r.t))) { on = true; continue; }
+    if (!on || r.size < 16 || r.size > 17) continue;
+    if (r.b && r.left >= 90 && r.left <= 100 && !/^Term$/.test(norm(r.t))) {
+      if (cur && lastTerm && lastTerm.p === r.p && r.top - lastTerm.top <= 30 && !cur.g.length) cur.term = norm(cur.term + (/-$/.test(cur.term) ? '' : ' ') + norm(r.t));
+      else { cur = { term: norm(r.t), g: [] }; out.push(cur); }
+      lastTerm = r; continue;
+    }
+    if (cur && !r.b && r.left >= 245 && r.left < 530) cur.g.push(r);
+  }
+  return out.map(o => {
+    const g = norm(o.g.map((r, i) => (i && o.g[i - 1].top === r.top ? '' : ' ') + r.t).join('').replace(/\s+([,.;:])/g, '$1'));
+    return { terms: o.term.split(/,\s*/).map(x => norm(x)).filter(Boolean), guidance: g };
+  }).filter(o => o.guidance);
+}
+/* ONE CLUE A TERM: the guidance's first sentence with every form of the term (and its words' -s, -al, -ly …) shown as ____ */
+function clue(o) {
+  const first = (o.guidance.match(/^.*?[.!?](?=\s+[A-Z]|$)/) || [o.guidance])[0];
+  let c = first;
+  o.terms.forEach(t => t.split(/[\s-]+/).filter(w => w.length > 2).forEach(w => { c = c.replace(new RegExp('\\b' + w.replace(/[^a-z]/gi, '') + '[a-z]*', 'gi'), '____'); }));
+  return /____/.test(c) || c !== first ? c : first;
 }
 
 function run() {
@@ -140,4 +206,4 @@ function run() {
 }
 module.exports = { run, build, rows };
 main(module, run);
-module.exports.io = { reads: [SRC, 'data/word-freq.json'], writes: [OUT, QOUT] };
+module.exports.io = { reads: [SRC, GLOSS, 'data/word-freq.json', 'data/pdtexts/*.json'], writes: [OUT, QOUT] };
