@@ -40,6 +40,12 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 - Ideas at the end of the old queue: things that cycle with meals (water, tidy zone, walk): which, if any, become Docket lines?
 - Ledger: delete backup_docket_inbox / backup_sessions_lessons_29nov once their jobs end?
 
+## FIRST (owner, 30 Nov, after PR 850 broke Maths)
+S1. **OPEN** Generated-question ids from immutable facts only (template id + index within the template), never ranges, wording or position; every existing id reproduced before it ships.
+S2. **OPEN** A generated question's words computed from its template when shown, not stored in the library; stored words only for imported questions.
+S3. **OPEN** Tenth kept check `answers-attached`: every saved answer still points at an existing question; run whenever questions change.
+S4. **OPEN** Sweep: (a) every id/key (questions, library, answers, lessons, places, Docket items, people, files) and what it is derived from; one that depends on a mutable fact is re-derived from immutable ones, existing ids kept (old maps to same); (b) every fact stored twice, one source each (tools/derive.js's report first). Inventory first, then small PRs.
+
 ## OPEN, learning content (owner unpaused 30 Nov: "Unpause anything"), children first
 What Ernie (practice questions) and Finley (maths, English, sciences, past papers, library) meet this week comes first; the larger web/taxonomy work after.
 L1. ~~Science library → questions walk~~ 30 Nov: the 22 required-practical chapters had no board/spec/spec_ref, so their cards led nowhere; now tagged to their AQA points (each opens 1–45 parts); "Infrared radiation" topic was "Electromagnetic Waves", a name no AQA section has: now "Waves". GCSE theory chapters already walk (298/311); KS2/KS3/A-level have no tagged questions yet (L7–L9).
