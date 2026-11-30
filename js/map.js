@@ -353,10 +353,22 @@ function dkLessonLine_(ls, now) {
       data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean)
     /* THE ONE-DATE SWAP (owner, 29 Nov): a learner's brothers and sisters, as the server sends them (`swaps`, siblingsOf), offered for the next lesson only. */
     .concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ label: c.name + ' instead, that day',
-      act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []);
+      act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []
+    /* WHO CAME (owner, 30 Nov: learners that vary each week): the latest session begun, else the next; everyone by default, changed after. */
+    ).concat(dkCameTiles_(ls, now));
   return dkRow_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
     [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
     ], 'dk-lessons', tiles.length ? [{ type: 'tiles', tiles }] : []);
+}
+function dkCameTiles_(ls, now) {
+  if (!ls.varies || !Array.isArray(ls.who) || ls.who.length < 2 || ls.as === 'child' || ls.as === 'learner') return [];
+  const t = String(now || '').replace(' ', 'T'), ds = (Array.isArray(ls.dates) ? ls.dates : []).map(d => String(d).slice(0, 16));
+  const at = ds.filter(d => d <= t).pop() || ds.find(d => d > t) || ''; if (!at) return [];
+  const full = Math.round(Number(ls.minutes) || 60), half = Math.floor(full / ls.who.length), rec = ls.came && ls.came[at];
+  const opts = [['All', ls.who.map(w => w.id + ':' + full).join(',')]].concat(ls.who.map(w => [w.name + ' only', ls.who.map(x => x.id + ':' + (x.id === w.id ? full : 0)).join(',')]),
+    [[ls.who.length === 2 ? 'Half each' : 'Shared', ls.who.map(w => w.id + ':' + half).join(',')]]);
+  const now_ = rec ? ls.who.map(w => w.id + ':' + (Number(rec[w.id]) || 0)).join(',') : opts[0][1];
+  return opts.map(([label, came]) => ({ label: label + ' \u00b7 ' + at.slice(5).replace('T', ' '), act: 'dk-lcame', cls: 'dk-lswap' + (came === now_ ? ' is-submit' : ''), data: { id: ls.id, date: at, came } }));
 }
 /* LEAVE BY: `lead` minutes before the lesson's start (HH:MM). */
 function dkLeave_(at, lead) {
@@ -378,6 +390,10 @@ function dkLessonBlocks_(now) {
 on('dk-lpaid', el => { el.disabled = true;
   Promise.resolve(api({ action: 'lessonPaid', personId: (USER && USER.personId) || '', lessonId: el.getAttribute('data-id'), term: el.getAttribute('data-term'), paid: el.getAttribute('data-paid') }))
     .then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } DK.lessons = null; dkLessonsFetch_(); })
+    .catch(err => { el.disabled = false; toast(why_(err)); }); });
+on('dk-lcame', el => { el.disabled = true; const g = k => el.getAttribute('data-' + k);
+  Promise.resolve(api({ action: 'lessonCame', personId: (USER && USER.personId) || '', lessonId: g('id'), date: g('date'), came: g('came') }))
+    .then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } toast('Noted who came'); DK.lessons = null; dkLessonsFetch_(); })
     .catch(err => { el.disabled = false; toast(why_(err)); }); });
 on('dk-lswap', el => { el.disabled = true; const g = k => el.getAttribute('data-' + k);
   Promise.resolve(api({ action: 'lessonSwap', personId: (USER && USER.personId) || '', lessonId: g('id'), date: g('date'), out: g('out'), in: g('in') }))
