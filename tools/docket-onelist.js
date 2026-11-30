@@ -118,8 +118,7 @@ function run() {
   else {
     JOB_RULES.concat(OTHER).forEach(([n, f]) => checks.push([n, () => f(m)]));
     checks.push(['the job: every break caught', () => { const p = proveJob(m); if (p.length) console.log('missed', p); return !p.length; }]);
-    const acc = text('backend/access.gs');
-    checks.push(['run by MIGRATIONS (docket-onelist-25nov, retried until it works)', () => /\{ id: 'docket-onelist-25nov',\s*retry: true,[\s\S]*?run: \(\) => docketOneList25NovRun_\(\) \}/.test(acc)]);
+    /* NO 'RUN BY MIGRATIONS' RULE: docket-onelist-25nov ran and was cut from MIGRATIONS on 29 Nov (backend/access.gs); the Ledger keeps its id. */
   }
   checks.forEach(([name, f]) => { let ok = false; try { ok = f(); } catch (x) { ok = false; } if (!ok) bad.push(name); });
   console.log('docket-onelist: ' + checks.length + ' rules (the order, the one-off job' + (m ? ': ' + m.said : '') + '); ' + bad.length + ' broken' + (bad.length ? ': ' + bad.join(' | ') : ''));

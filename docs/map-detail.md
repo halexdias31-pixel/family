@@ -456,7 +456,7 @@ list, one written reason each. (`missingKeys()` only knows the screens you happe
 | What changed | How it goes live |
 |---|---|
 | `index.html`, `js/`, `style.css` | `git push` → GitHub Pages, about a minute. |
-| `backend/*.gs` | merge to `main`; in Apps Script press ↓ (GitHub Assistant), Deploy → New version, then open the site once as an admin — setup runs itself (361). |
+| `backend/*.gs` (and the js/ files backend/files.json names) | merge to `main`: the clasp workflow pushes and deploys; then open the site once as an admin — setup runs itself (361). |
 | Spreadsheet contents | Immediately, if the edit watch is installed. |
 
 Every sync route replaces the project's files wholesale: code typed only into the Apps Script editor is
