@@ -149,21 +149,31 @@ function topicTags(concepts, M) {
   const cap = x => String(x).replace(/^./, y => y.toUpperCase());
   const own = {}, label = {}, genus = {};
   concepts.forEach(c => { delete c.wikidata; delete c.wikipedia; if (WD[c.id]) { c.wikipedia = WD[c.id].title; if (WD[c.id].q) c.wikidata = WD[c.id].q; own[c.id] = cap(WD[c.id].label); } });
-  const nearest = id => {
-    let front = [id], seen = new Set([id]);
-    while (front.length) {
-      const next = [];
-      front.forEach(x => ((by[x] || {}).needs || []).forEach(n => { if (by[n.concept] && !seen.has(n.concept)) { seen.add(n.concept); next.push(n.concept); } }));
-      const hit = next.filter(x => own[x]).sort((a, b) => dOf(b) - dOf(a) || order[a] - order[b]);
-      if (hit.length) return hit[0];
-      front = next;
-    }
-    return '';
-  };
   const content_ = x => String(x).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(Boolean);
   const STOPW = new Set('a an the of and or in to for with on by as at from into its their e g i'.split(' '));
-  const termsOf = c => { const n = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; return [...new Set(String(n).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(w => w && !STOPW.has(w)))]; };
-  concepts.forEach(c => { if (own[c.id]) { label[c.id] = own[c.id]; return; } const g = nearest(c.id); if (g) genus[c.id] = g; });
+  const DROPW = new Set(['including', 'numbers', 'number', 'problems', 'facts']);
+  const termsOf = c => { const n = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; return [...new Set(String(n).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && !/^\d+$/.test(w)))]; };
+  /* IS-A (owner 30 Nov): a concept is a kind of another linked concept when its Wikidata item is an instance or subclass of that one's
+     (tools/wikidata-link.js `isa`, the nearest step); where Wikidata has none, a statement is of its government heading's kind: the linked
+     concept whose title's words all stand in the heading (the most words, then the needs order). Genus follows is-a only. */
+  const byQ = {}; concepts.forEach(c => { if (c.wikidata) (byQ[c.wikidata] = byQ[c.wikidata] || []).push(c.id); });
+  const lem = w => w.replace(/ies$/, 'y').replace(/(ch|sh|x|ss|s)es$/, '$1').replace(/([^su])s$/, '$1');
+  const wordsOf = x => String(x).toLowerCase().replace(/[^a-z0-9 -]+/g, ' ').split(/[\s-]+/).filter(w => w && !STOPW.has(w)).map(lem);
+  const linked = concepts.filter(c => own[c.id]).map(c => ({ id: c.id, w: wordsOf(own[c.id]) }));
+  const headsOf = c => (c.statements || []).map(x => { const n = M && M.X.by[String(x).replace(/^[a-z]+:/, '')]; const p = n && M.X.by[n.parent]; return p ? String(p.name) : ''; }).filter(Boolean);
+  const isa = {};
+  concepts.forEach(c => {
+    const l = WD[c.id];
+    let up = l && l.isa ? [].concat(...l.isa.map(q => byQ[q] || [])).filter(x => x !== c.id) : [];
+    if (!up.length) {
+      const hw = new Set([].concat(...headsOf(c).map(wordsOf)));
+      const fit = linked.filter(x => x.id !== c.id && x.w.length && x.w.every(w => hw.has(w)) && !(own[c.id] && own[c.id] === own[x.id]));
+      fit.sort((a, b) => b.w.length - a.w.length || order[a.id] - order[b.id]);
+      if (fit.length) up = [fit[0].id];
+    }
+    if (up.length) { isa[c.id] = [...new Set(up)].sort((a, b) => order[a] - order[b]); c.isa = isa[c.id]; } else delete c.isa;
+  });
+  concepts.forEach(c => { if (own[c.id]) { label[c.id] = own[c.id]; return; } if (isa[c.id]) genus[c.id] = isa[c.id][0]; });
   const sibs = {}; Object.keys(genus).forEach(id => { (sibs[genus[id]] = sibs[genus[id]] || []).push(id); });
   Object.keys(sibs).forEach(g => {
     const gw = new Set(own[g].toLowerCase().split(/[\s,]+/).map(w => w.replace(/s$/, '')));
@@ -205,7 +215,7 @@ function topicTags(concepts, M) {
     rests[c.id] = top.length ? inOrder(top) : [UNLINKED];
     under[c.id] = inOrder(all.filter(i => by[i].from !== 'premise'));
   });
-  return { rests, under, label, order, depth };
+  return { rests, under, label, order, depth, noIsa: concepts.filter(c => !isa[c.id]).length };
 }
 
 /* THE GAP COUNTERS (docs/concept-web.md section 1): each may only fall; loops must be 0. */
@@ -240,6 +250,7 @@ function counters(d, concepts, asked) {
     needs_with_no_reason: noReason,
     needs_in_a_loop: loops(concepts).length,
     concepts_reaching_no_premise: unfounded(concepts).length,
+    concepts_with_no_isa: concepts.filter(c => !c.isa).length,
   };
 }
 

@@ -21,6 +21,9 @@ const CONCEPTS = 'data/settings/concepts.json', PREMISES = 'data/settings/premis
 const UA = 'family-tools/1.0 (education site build)';
 const API = 'https://en.wikipedia.org/w/api.php?format=json&';
 
+/* a disambiguation bracket is kept only when it names a branch of mathematics */
+const MATHS_BRACKET = /math|arithmetic|algebra|geometry|statistic|probability|number|calculus|logic|set theory/i;
+const MATH_ROOTS = ['Q24034552', 'Q246672', 'Q1936384'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function get(url) {
   return new Promise((res, rej) => {
@@ -41,8 +44,9 @@ function queriesOf(c, CN, K) {
   const q = [];
   const add = x => { x = norm(x).replace(/^(the|a|an) /, ''); if (x && !q.includes(x)) q.push(x); };
   if (c.from === 'premise') {
+    /* its own formal idea: the name's head before ':' or ' as ' (Addition, Division …), then its bracketed idea (the successor, a set) */
+    add(String(c.name).split(':')[0].split(/ as | is /)[0].replace(/\([^)]*\)/g, ''));
     (String(c.name).match(/\(([^)]*)\)/g) || []).forEach(x => add(x.slice(1, -1)));
-    add(String(c.name).split(':')[0].replace(/\([^)]*\)/g, ''));
   } else {
     const n = c.from === 'idea' ? c.name : CN.nameOf(c, K);
     if (n) { add(n); add(require('compromise')(n).nouns().toSingular().all().text()); }
@@ -57,7 +61,7 @@ async function run() {
   const NODE = {}; require('./lib/curriculum.js').entries().forEach(e => ((e.T && e.T.nodes) || []).forEach(n => { NODE[e.country + ':' + n.id] = n.name; }));
   const textOf = c => [c.name, pst[c.id] || ''].concat((c.statements || []).map(x => NODE[x] || '')).join(' ');
   const K = CN.commands(C.filter(c => c.from === 'statement').map(c => c.name));
-  const key = crypto.createHash('sha256').update('wp1\n' + C.map(c => c.id + '\t' + c.name).join('\n')).digest('hex').slice(0, 16);
+  const key = crypto.createHash('sha256').update('wp2\n' + C.map(c => c.id + '\t' + c.name).join('\n')).digest('hex').slice(0, 16);
   const file = path.join(ROOT, OUT);
   const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
   if (old && old.key === key && !process.argv.includes('--force')) { console.log('wikidata-link: unchanged (' + Object.keys(old.links).length + ' named, ' + old.unmatched.length + ' not)'); return; }
@@ -71,7 +75,10 @@ async function run() {
       let pick = '';
       for (const q of Q[c.id]) {
         if (!hits[q]) { const r = await getRetry(API + 'action=opensearch&namespace=0&limit=8&search=' + encodeURIComponent(q)); hits[q] = r[1] || []; if (CACHE && ++n % 25 === 0) fs.writeFileSync(CACHE, JSON.stringify(hits)); }
-        pick = hits[q].find(t => { const w = content(strip(t)); return w.length && w.every(x => mine.has(lemma(x))); }) || '';
+        const okBracket = t => { const b = (String(t).match(/\(([^)]*)\)\s*$/) || [])[1]; return !b || MATHS_BRACKET.test(b); };
+        const cands = hits[q].filter(t => okBracket(t) && (() => { const w = content(strip(t)); return w.length && w.every(x => mine.has(lemma(x))); })());
+        /* a premise takes the exact title of its formal idea when there is one */
+        pick = (c.from === 'premise' && cands.find(t => norm(strip(t)) === q)) || cands[0] || '';
         if (pick) break;
       }
       if (pick) links[c.id] = { title: pick, label: strip(pick) }; else unmatched.push(c.id);
@@ -85,9 +92,29 @@ async function run() {
       titles.slice(i, i + 50).forEach(t => { const to = red[red[t]] || red[t] || t; if (item[to]) item[t] = item[to]; });
     }
     Object.values(links).forEach(l => { if (item[l.title]) l.q = item[l.title]; });
+    /* SPARQL over the linked items: which are maths items (within three class steps of mathematical concept / object / area of mathematics),
+       and each one's nearest linked superclass (instance of / subclass of, one to three steps): the web's is-a. */
+    const sparql = async q => { const r = await getRetry('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q)); return r.results.bindings; };
+    const qsAll = [...new Set(Object.values(links).map(l => l.q).filter(Boolean))], mathsQ = new Set(), sup = {};
+    const V = xs => xs.map(x => 'wd:' + x).join(' ');
+    for (let i = 0; i < qsAll.length; i += 100) {
+      (await sparql('SELECT DISTINCT ?i WHERE { VALUES ?i { ' + V(qsAll.slice(i, i + 100)) + ' } VALUES ?r { ' + V(MATH_ROOTS) + ' } ?i (wdt:P31|wdt:P279)/wdt:P279?/wdt:P279? ?r }')).forEach(b => mathsQ.add(b.i.value.split('/').pop()));
+    }
+    const paths = ['(wdt:P279|wdt:P31)', '(wdt:P279|wdt:P31)/wdt:P279', '(wdt:P279|wdt:P31)/wdt:P279/wdt:P279'];
+    for (let d = 0; d < paths.length; d++) for (let i = 0; i < qsAll.length; i += 100) {
+      (await sparql('SELECT ?i ?a WHERE { VALUES ?i { ' + V(qsAll.slice(i, i + 100)) + ' } VALUES ?a { ' + V(qsAll) + ' } ?i ' + paths[d] + ' ?a FILTER(?i != ?a) }')).forEach(b => {
+        const x = b.i.value.split('/').pop(), a = b.a.value.split('/').pop(); if (sup[x] && sup[x].d < d) return; (sup[x] = sup[x] && sup[x].d === d ? sup[x] : { d, a: [] }).a.push(a); });
+    }
+    const byId = {}; C.forEach(c => { byId[c.id] = c; });
+    Object.keys(links).forEach(id => {
+      const l = links[id];
+      /* a one-word title must be a maths item ("Problems", "Answer" are not) */
+      if (content(l.label).length === 1 && !(l.q && mathsQ.has(l.q)) && !(byId[id].from === 'premise')) { delete links[id]; unmatched.push(id); return; }
+      if (l.q && sup[l.q]) l.isa = [...new Set(sup[l.q].a)].sort();
+    });
     if (CACHE) fs.writeFileSync(CACHE, JSON.stringify(hits));
   } catch (e) { if (old) { console.log('wikidata-link: offline (' + e.message + '); the stored names stand'); return; } throw e; }
-  const body = { about: 'GENERATED by tools/wikidata-link.js from data/settings/concepts.json and Wikipedia — never edit by hand. Each concept\'s world name: the Wikipedia article title whose every content word is in the concept\'s own words (`label` without its disambiguation bracket) and, as the cross-check, the article\'s Wikidata item `q`; `unmatched` the concepts no title passes (named by genus and differentia in tools/concept-web.js). `key` hashes the concepts\' names.', key, links: Object.keys(links).sort().reduce((o, k) => { o[k] = links[k]; return o; }, {}), unmatched: unmatched.sort() };
+  const body = { about: 'GENERATED by tools/wikidata-link.js from data/settings/concepts.json, Wikipedia and Wikidata — never edit by hand. `isa`: the Wikidata items (of other linked concepts) the item is an instance or subclass of, nearest step only. Each concept\'s world name: the Wikipedia article title whose every content word is in the concept\'s own words (`label` without its disambiguation bracket) and, as the cross-check, the article\'s Wikidata item `q`; `unmatched` the concepts no title passes (named by genus and differentia in tools/concept-web.js). `key` hashes the concepts\' names.', key, links: Object.keys(links).sort().reduce((o, k) => { o[k] = links[k]; return o; }, {}), unmatched: unmatched.sort() };
   writeIfChanged(file, JSON.stringify(body, null, 1) + '\n');
   console.log('wikidata-link: ' + Object.keys(links).length + ' of ' + C.length + ' concepts named by a Wikipedia title, ' + unmatched.length + ' not');
 }
