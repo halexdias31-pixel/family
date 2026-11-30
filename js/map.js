@@ -442,16 +442,16 @@ on('dk-fedit', el => { const i = +el.getAttribute('data-at'); if (DKF.edit === i
   DKF.step = openStep_({ el, draw: () => { DKF.edit = i; const it = dkLoad_()[i]; DK_TOOLS.add('dk:' + ((it && it.id) || i)); dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
 on('dk-fsave', el => { const it = dkLoad_()[+el.getAttribute('data-at')], card = el.closest('.card'), b = card && card.querySelector('[data-dke="title"]'), v = String((b && b.value) || '').trim();
   if (!it) return;
-  if (v) it.title = v.slice(0, 300);
+  if (v) it.title = v.slice(0, SHARED_SETTINGS.limits.docketTextMax);
   /* BEFORE: names, comma-separated (an item, a slot, or `meal`); none clears it. */
   const bf = card && card.querySelector('[data-dke="before"]');
-  if (bf) { const a = String(bf.value || '').split(',').map(x => x.trim().slice(0, 300)).filter(Boolean).slice(0, 20); if (a.length) it.before = a; else delete it.before; }
+  if (bf) { const a = String(bf.value || '').split(',').map(x => x.trim().slice(0, SHARED_SETTINGS.limits.docketTextMax)).filter(Boolean).slice(0, 20); if (a.length) it.before = a; else delete it.before; }
   DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 /* A SLOT'S OPTION TAPPED: the item ticked with that option (dkTick_ records it). */
 on('dk-pick', el => { if (dkTick_(dkLoad_(), +el.getAttribute('data-at'), true, dkNow_(), el.getAttribute('data-pick') || '')) dkKeep_(); });
 /* A SWAP: the row held for this cycle on that line (dkRot_ keeps it while it fits). */
 on('dk-swap', el => { const it = dkLoad_()[+el.getAttribute('data-at')]; if (!it || !it.rotate) return;
-  const got = String(el.getAttribute('data-row') || '').slice(0, 300), c = dkOn_(dkNow_());
+  const got = String(el.getAttribute('data-row') || '').slice(0, SHARED_SETTINGS.limits.docketTextMax), c = dkOn_(dkNow_());
   /* ONE RULE FOR THE LIST (of "*"): the swap replaces only that row's group in this cycle's choices. */
   if (String(it.of).trim() === '*') { const P = DK_POOLS[it.rotate] || {}, by = (P.spec || {}).by || 'group', lc = v => String(v).trim().toLowerCase(),
       g = r => ((P.rows || []).find(x => x && lc(x.name) === lc(r)) || {})[by], was = it.choseOn === c && Array.isArray(it.chose) ? it.chose : [];
@@ -459,19 +459,19 @@ on('dk-swap', el => { const it = dkLoad_()[+el.getAttribute('data-at')]; if (!it
   else it.chose = got;
   it.choseOn = c; dkKeep_(); });
 /* BOUGHT (owner, 28 Nov): a row marked on the Shopping line rises in its group until eaten (dkTick_ takes it off); tapped again, unmarked. */
-on('dk-buy', el => { const it = dkLoad_()[+el.getAttribute('data-at')], r = String(el.getAttribute('data-row') || '').slice(0, 300); if (!it || !it.buys || !r) return;
+on('dk-buy', el => { const it = dkLoad_()[+el.getAttribute('data-at')], r = String(el.getAttribute('data-row') || '').slice(0, SHARED_SETTINGS.limits.docketTextMax); if (!it || !it.buys || !r) return;
   const b = Array.isArray(it.bought) ? it.bought : [], has = b.some(x => String(x).toLowerCase() === r.toLowerCase());
   it.bought = has ? b.filter(x => String(x).toLowerCase() !== r.toLowerCase()) : b.concat([r]); dkKeep_(); });
 on('dk-fdel', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i]; if (!it || !confirm('Delete "' + (it.title || 'this item') + '"?')) return;
   dkLoad_().splice(i, 1); DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 on('dk-qadd', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), t = String((inp && inp.value) || '').trim();
   if (!t) return;
-  dkLoad_().push({ id: dkNewId_(), title: t.slice(0, 300) }); dkKeep_(); }); /* NO FOCUS JUMP AFTER (static-2): the add box is where it was, a tap away. */
+  dkLoad_().push({ id: dkNewId_(), title: t.slice(0, SHARED_SETTINGS.limits.docketTextMax) }); dkKeep_(); }); /* NO FOCUS JUMP AFTER (static-2): the add box is where it was, a tap away. */
 /* AN EVENT: its title and first moment (.ics DTSTART); pinned at its time in the plan. A LESSON is booked where its tutor's free time is (the booking form), or an event made one (Make it a lesson). */
 on('dk-qevent', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), w = card && card.querySelector('.dk-qwhen'),
     t = String((inp && inp.value) || '').trim(), at = String((w && w.value) || '').slice(0, 16);
   if (!t || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)) { toast('An event needs a name and a time.'); return; }
-  dkLoad_().push({ id: dkNewId_(), title: t.slice(0, 300), start: at }); dkKeep_(); });
+  dkLoad_().push({ id: dkNewId_(), title: t.slice(0, SHARED_SETTINGS.limits.docketTextMax), start: at }); dkKeep_(); });
 on('dk-qlesson', () => go('booking'));
 document.addEventListener('change', e => {
   const el = e.target, at = el && el.getAttribute && el.getAttribute('data-dkf');

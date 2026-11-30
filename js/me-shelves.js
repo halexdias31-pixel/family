@@ -26,7 +26,7 @@ const QUAL_SUBJECTS = [
   'Greek', 'History', 'Italian', 'Latin', 'Law', 'Maths', 'Media Studies', 'Medicine', 'Music',
   'Philosophy', 'Physical Education', 'Physics', 'Politics', 'Portuguese', 'Psychology',
   'Religious Studies', 'Russian', 'Sociology', 'Spanish', 'Statistics', 'Theology',
-  'PGCE', 'QTS', 'DBS', 'First Aid', 'DofE Gold',
+  ...SHARED_SETTINGS.levels.quals.certs.subjects,
 ];
 /* ---------- AND THE LEVELS, WHICH STOPPED AT A-LEVEL § */
 /* FROM settings.json `levels.quals` (owner, 18 Nov): the one list a qualification's level is chosen from. */
@@ -358,9 +358,9 @@ const isQuals_ = list => (list || []).some(isQualField_);
 /* THE SEVEN BOXES OF ONE SLOT, in the order they are read, compared and put back. */
 const QUAL_KEYS = ['', '_level', '_grade', '_board', '_received', '_spec', '_teach'];
 /* ---------- ONE LINE A QUALIFICATION, AND THE LINE IS THE DOOR § */
-/* THE CERTIFICATES ARE THE TAILS OF THE TWO LISTS — the same tails `QUAL_CERTS` in core.gs copies, and `check-people.js` holds that copy to these. § */
-const QUAL_CERT_SUBJECTS_ = QUAL_SUBJECTS.slice(QUAL_SUBJECTS.indexOf('PGCE'));
-const QUAL_CERT_LEVELS_ = QUAL_LEVELS.filter(l => ['Basic', 'Standard', 'Enhanced'].indexOf(l) >= 0);
+/* THE CERTIFICATES: settings.json `levels.quals.certs`, the one list both sides read (core.gs QUAL_CERTS). */
+const QUAL_CERT_SUBJECTS_ = SHARED_SETTINGS.levels.quals.certs.subjects;
+const QUAL_CERT_LEVELS_ = SHARED_SETTINGS.levels.quals.certs.levels;
 function qualShelf_(list, value) {
   const nums = [...new Set((list || []).filter(isQualField_)
     .map(f => String(f).match(/^qual_(\d+)/)[1]))];

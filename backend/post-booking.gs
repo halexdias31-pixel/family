@@ -270,7 +270,7 @@ function moveTell_(j, act, me, text, target, others) {
    money counts only from that day (`from`) to the end date. A guest is asked to sign in (owner, 30 Nov).
    tools/lesson-book.js checks it. */
 const LESSON_DMY_ = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
-const LESSON_DAYS_ = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const LESSON_DAYS_ = SHARED_SETTINGS.days.map(([, day]) => day);
 /* A GOOGLE MEET LINK, or '' (nothing else is shown as a Join button). */
 const lessonMeet_ = v => { const m = /^https:\/\/meet\.google\.com\/[a-z]{3,4}-[a-z]{4}-[a-z]{3,4}$/.exec(S(v).trim()); return m ? m[0] : ''; };
 /* ITS PRICE BY THE RULES (serverPrice_, the site's own priceFrom): pence in all and per lesson, the tutor's pay; null when it cannot be priced. */
