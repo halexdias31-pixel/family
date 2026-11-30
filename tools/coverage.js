@@ -43,7 +43,7 @@ function run() {
     nodes.filter(n => Array.isArray(n.levels) && n.levels.length).forEach(n => n.levels.filter(l => LEVELS.test(l)).forEach(level => {
       const c = cell[level] || (cell[level] = { country, subject, level, topics: 0, gen: 0, paper: 0, none: 0 });
       c.topics++;
-      const g = !!(tpl[n.id] && tpl[n.id].some(x => FP.reach(n.id, x)) && genAt.has(level)), p = under(n.id);
+      const g = !!(tpl[n.id] && tpl[n.id].some(x => FP.reach(n.id, x, (t.gen || {}).row_prefix)) && genAt.has(level)), p = under(n.id);
       if (g) c.gen++; if (p) c.paper++;
       if (!g && !p) { c.none++; gaps.push({ country, subject, level, id: n.id, name: String(n.name || '').replace(/\s+/g, ' ').trim() }); }
     }));

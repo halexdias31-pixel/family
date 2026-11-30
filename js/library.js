@@ -215,7 +215,7 @@ async function libraryExtraAsk_(names) {
 function libPractical_(r) {
   const id = libS(r.practical_id).trim();
   return {
-    id: id, name: libS(r.name), subject: subjectOn_(libS(r.subject)), level: libS(r.level),
+    id: id, name: libS(r.name), subject: subjectOn_(libS(r.subject), libS(r.paper_id)), level: libS(r.level),
     board: libS(r.exam_board), specRef: libS(r.spec_ref),
     compliance: libS(r.compliance),
     /* AN EXACT MATCH, NOT A SUBSTRING, AND THE DIFFERENCE IS FIVE PRACTICALS. § */
@@ -258,7 +258,7 @@ function libProject_(r) {
   const id = libS(r.project_id).trim();
   return {
     id: id, name: libS(r.name), summary: libS(r.summary),
-    subject: subjectOn_(libS(r.subject)), level: libS(r.level),
+    subject: subjectOn_(libS(r.subject), libS(r.paper_id)), level: libS(r.level),
     ageMin: libNum(r.age_min), ageMax: libNum(r.age_max), sessions: libNum(r.sessions),
     makes: libS(r.makes), topics: libS(r.topics),
     materials: kitParse_(libS(r.materials)),
@@ -306,7 +306,7 @@ function libExtrasSheets_(d, extra) {
       out.push({
         id: id, name: libS(r.name), levels: libS(r.levels), tier: libS(r.tier),
         /* WHICH SUBJECT, for the cheat sheet's subject select — a column of the file like `levels`, and it wins the way `levels` does. § */
-        subject: subjectOn_(libS(r.subject)),
+        subject: subjectOn_(libS(r.subject), libS(r.paper_id)),
         heightMm: libS(r.height_mm) === '' ? null : libN(r.height_mm),
         half: libS(r.half_width) === '' ? null : libOn(r.half_width),
         startOn: libOn(r.start_on),
@@ -354,7 +354,7 @@ function libExtrasBooks_(d, extra) {
       if (!books[id]) { books[id] = { id: id, chapters: [] }; order.push(id); }
       const b = books[id], n = libN(r.chapter);
       /* ---------- THE COVER IS THE CHAPTERS' DEFAULTS, AND NOT A CARD ANY MORE § */
-      const own = { subject: subjectOn_(libS(r.subject)).trim(), level: libS(r.level).trim(),
+      const own = { subject: subjectOn_(libS(r.subject), libS(r.paper_id)).trim(), level: libS(r.level).trim(),
                     keystage: libS(r.keystage).trim(), board: libS(r.board).trim(), spec: libS(r.spec).trim() };
       if (n === 0) {
         Object.assign(b, own, { name: libS(r.title), summary: libS(r.summary) });
@@ -388,7 +388,7 @@ function libExtrasData_(d, extra) {
       /* ONE ATTACHMENT KIND (queue item 6): a title, its sheet or text, the sets it belongs to; `of` (source | sheet) only a tag */
       kind: 'attachment', of: libS(r.of).trim(),
       id: libS(r.insert_id).trim(), name: libS(r.name), summary: libS(r.summary),
-      subject: subjectOn_(libS(r.subject)).trim(), levels: list(r.level), keystage: libS(r.keystage).trim(),
+      subject: subjectOn_(libS(r.subject), libS(r.paper_id)).trim(), levels: list(r.level), keystage: libS(r.keystage).trim(),
       boards: list(r.board), tiers: list(r.tier),
       forSubjects: list(r.for_subjects), forLevels: list(r.for_levels), forTiers: list(r.for_tiers),
       verified: libOn(r.verified), verifiedNote: libS(r.verified_note),
@@ -527,7 +527,7 @@ function libQuestion_(r) {
     needsPrint: libTrue(r.needs_print) || libTrue(r.print_required),
     examinerNote: libS(r.examiner_note), examinerReport: libS(r.examiner_report),
     guide: libS(r.guide),
-    name: libS(r.name), subject: subjectOn_(libS(r.subject)),
+    name: libS(r.name), subject: subjectOn_(libS(r.subject), libS(r.paper_id)),
     documentType: libS(r.document_type), keystage: libS(r.key_stage),
     bandType: libS(r.band_type), bandValue: libS(r.band_value),
     tier: libS(r.tier), examBoard: libS(r.exam_board),

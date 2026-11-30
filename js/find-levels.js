@@ -24,7 +24,7 @@ function levelOf_(x) {
 const LIB_SOURCES = ['1st Class Maths', 'Corbettmaths', 'Access Tuition', 'GL Assessment', 'Physics & Maths Tutor', '@family'];
 /* A BOARD'S OWN PAPER IS MADE BY THAT BOARD (owner, 29 Nov: past paper or @family generated is a fact a child chooses by): its company is its board, read from the row. */
 const sourceOf_ = x => LIB_SOURCES.find(s => spellKey_(s) === spellKey_(x && x.company))
-  || (x && x.company && spellKey_(x.company) === spellKey_(x.examBoard) ? String(x.company) : '');
+  || (x && x.examBoard ? String(x.examBoard) : ''); /* the board, whatever the company is spelt (STA's papers are the Standards & Testing Agency's) */
 /* A SOURCE WHOSE SETS ARE ONE BOARD'S OWN QUESTIONS BY TOPIC keeps that board (owner, 24 Nov: Physics & Maths Tutor's AQA topic sets are AQA). */
 const LIB_BOARD_SOURCES = ['Physics & Maths Tutor', '@family'];
 const boardOf_ = x => (sourceOf_(x) && LIB_BOARD_SOURCES.indexOf(sourceOf_(x)) === -1 && sourceOf_(x) !== (x && x.examBoard) ? '' : (x && x.examBoard) || '');
@@ -65,7 +65,7 @@ function itemDate_(x) {
   const named = /\s[\u2014\u2013]\s(\d{1,2})\s+([A-Za-z]{3,9})\s*$/.exec(String(r.name || x.name || ''));
   const mi = iso ? Number(iso[1]) : named ? MONTH_NAMES.findIndex(n => n.slice(0, 3).toLowerCase() === named[2].slice(0, 3).toLowerCase()) + 1 : 0;
   const day = iso ? Number(iso[2]) : named ? Number(named[1]) : 0;
-  const out = mi >= 1 && mi <= 12 && day >= 1 && day <= 31 ? { month: MONTH_NAMES[mi - 1], day: String(day) } : {};
+  const out = mi >= 1 && mi <= MONTH_NAMES.length && day >= 1 && day <= new Date(2000, mi, 0).getDate() ? { month: MONTH_NAMES[mi - 1], day: String(day) } : {};
   ITEM_DATE.set(x, out);
   return out;
 }
@@ -98,7 +98,7 @@ function sittingMonth_(x) {
        Paper 2 under June; Month = June then hid Paper 1, and only Paper-before-Month reached it. The month a series
        is named by is its last: every paper of the same subject, board, level, year and series answers that. */
     const n = Math.max(own, sittingLastMonth_(Object.assign({}, doc, r), sittingOf_(x).year, own) || 0);
-    out = n >= 1 && n <= 12 ? MONTH_NAMES[n - 1] : '';
+    out = n >= 1 && n <= MONTH_NAMES.length ? MONTH_NAMES[n - 1] : '';
   }
   SITTING_MONTH.set(x, out);
   return out;

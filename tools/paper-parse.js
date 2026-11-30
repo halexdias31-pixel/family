@@ -26,7 +26,7 @@ const letter = n => String.fromCharCode(96 + n);
 /* THE PAPER'S OWN NUMBERING, read from the paper, never per board: a label at a line's start in any of the forms papers print it --
    "0 1 . 1" (AQA science), "1 (a)" / "1 (a) (i)" (maths, OCR, Pearson), "1" alone -- and its id is the label as printed with the spaces
    and brackets taken out ("0 1 . 1" → 011, "1 (a)" → 1a), the one rule every imported paper's ids already follow */
-const LABEL = /^\s{0,3}(\d\s?\d?(?:\s?\.\s?\d(?:\s?\.\s?\d)?)?)\*?((?:\s*\([a-z]{1,4}\))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
+const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\([a-z]{1,4}\))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
 function parts(text, paperId) {
   const base = 'Q-' + paperId.replace(/^P-/, '') + '-', out = [];
   let cur = null, last = 0;
@@ -90,7 +90,7 @@ async function read(chain, pid) {
   let a = [];
   if (ms) {
     const lines = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^[ \t]{1,8}(?=\d)/gm, '').split('\n');
-    lines.forEach((l, i) => { if (/^\s{0,3}0?\s?1(?![\d.])/.test(l) || /^\s{0,3}0\s?1\s?\.\s?1/.test(l)) { const r = parts(lines.slice(i).join('\n'), pid); if (r.length > a.length) a = r; } });
+    lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?![\d.])/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { const r = parts(lines.slice(i).join('\n'), pid); if (r.length > a.length) a = r; } });
   }
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
   return q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
@@ -114,7 +114,7 @@ function judge(heldRows, got) {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
     const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer ? 'no answer' : (want && g.marks && want !== g.marks) ? 'marks differ' : '';
-    if (why) { miss.push(r.row_id); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
+    if (why) { miss.push(r.row_id); (judge.last = judge.last || []).push(r.row_id.split('-').pop() + ':' + why.split(' ')[0] + (g ? '(' + g.marks + 'v' + want + ')' : '')); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
   });
   return { map, miss, retire };
 }
@@ -131,8 +131,13 @@ async function words_main(argv) {
   for (const pid of pids) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
-    const { map, miss, retire } = judge(held.get(pid), got);
-    if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
+    judge.last = []; const { map, miss, retire } = judge(held.get(pid), got);
+    if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
+      /* how this paper prints its numbers: the first 20 characters of the lines that open with a digit, shown as structure only */
+      const t = pdfText(path.join(CACHE, pid + '.pdf')).split('\n').filter(l => /^\s{0,12}\d/.test(l)).slice(0, 14).map(l => JSON.stringify(l.slice(0, 20)));
+      console.log('  lines of ' + pid + ': ' + t.join(' '));
+    }
+    tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
     made++; rows += map.length; retired += retire.length;
     map.forEach(([id, g]) => made_rows.push({ id, html: html(g.words), answer: html(g.answer) }));
     if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], { html: html(g.words), answer: html(g.answer) }); });
