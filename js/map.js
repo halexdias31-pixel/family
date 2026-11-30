@@ -102,6 +102,7 @@ function dkLoad_() {
   try { got = JSON.parse(raw); } catch (e) { got = null; }
   const ok = !!got && typeof got === 'object' && Array.isArray(got.lists);
   DK.rest = ok ? Object.assign({}, got) : {};
+  dkCycleSet_(DK.rest);
   delete DK.rest.lists;
   const all = ok ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : [])))
     : raw.split('\n').map(t => t.trim()).filter(Boolean).map(title => ({ title }));
