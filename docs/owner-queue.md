@@ -7,11 +7,11 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 2. **OPEN** Drawing pad friction at phone size (line tool, magnifier hit area, snapping): find the real cause in the one pad engine.
 3. ~~One history card~~ already done (4g: kinds.json `acct:progress`, one Progress card).
 3a. **OPEN** "Lesson" is the one name everywhere (owner, 30 Nov): session/job/booking become lesson in words, code names and kinds; data moves with a backup and a no-op re-run; the four families' live lessons keep working. 30 Nov: user words done (PR 831); site payment removed (PR 833). The `booking` kind (jobs tab) still holds live waiting-list seats, so it is renamed or folded with the one time model (14, HELD), not before; `session` after the sessions→lessons job runs.
-4. **OPEN** One form engine: settings already draw through formOf_ (formGroupsOf_); left: the repeating shelves (qualifications, jobs, photos) in js/me-shelves.js.
+4. **PARKED** (30 Nov, until the owner sees a problem with them) One form engine: settings already draw through formOf_ (formGroupsOf_); left: the repeating shelves (qualifications, jobs, photos) in js/me-shelves.js.
 5. ~~Find and people~~ done: Find greets by handle; booking asks no "Who is this for?" (word deleted 30 Nov); Staff with roles inside; Add a person is an Admin setting.
 6. ~~Marker fixes~~ done earlier: a not stays in its clause ("No, because…", queue 4d), a real word is not a typo (4i), word order and standard form (21 Nov). New marking traps come from the owner.
 7. ~~One loading / nothing here / something broke; one date format~~ 30 Nov: the Docket and its readings wait on the one loader (loading_), "Nothing yet" folded into "Nothing here yet"; dates already go through fmtDate_ only.
-8. **OPEN** One way to open: every tap that opens something pushes one step, same back gesture, look and code.
+8. ~~One way to open~~ done: openStep_ (js/shell-click.js) is the one step for sheets, in-place edits and folds (foldStep_), one Back.
 9. **OPEN** 29 Nov master queue 1: single back-end handler, one generic save/delete/read from schema + relationships.
 10. ~~One renderer~~ DONE PRs 806–810.
 11. ~~Validation from the schema at save time~~ DONE PRs 811–812.
@@ -22,8 +22,8 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 16. **OPEN** Master queue 9, remaining derivations not under PAUSED: Docket item place from kind; Docket groups from what items share; meal/exercise lines from the lists; food portions from daily targets; exercise progression from the last set; places' opening hours; picture sizes from screen + finger scale; reading minutes from word count.
 17. **OPEN** 29 Nov first-principles leftovers: who-sees-what from relationships (parent, child, tutor), not a hand table; every setting's default from the role; school year from date of birth + the country's cut-off; "Make it a lesson" learner and payer from family links; dates/times/money in the person's country's format; siblings from shared parents; invoice name/address from the parent's record; tutor subjects from qualifications; currency/timezone/language per place and person.
 18. **OPEN** One notification kind (email, phone, on-site) sent where the person chose; every email the site sends is the site card.
-19. **OPEN** Gemini guide: one page on editing the Docket through the docket_inbox tab.
-20. **OPEN** Reading tracks (steps of Prayer): morning Bible in a year, midday "Wisdom" (looping), evening Church and Desert Fathers, one chapter a reading.
+19. ~~Gemini guide~~ done: docs/gemini-docket.md.
+20. ~~Reading tracks~~ done: data/tracks.json, read on the Prayer line (dkReading_); by chapters (owner, 30 Nov).
 21. **OPEN** Meta: one language (JavaScript only; Python tools rewritten or removed); standard formats (JSON Schema for kinds).
 22. **OPEN** A tutor emails qualifications → Apps Script reads and OCRs them, matches against fixed lists, fills the profile; owner approves.
 23. **OPEN** Racer roads: one map source and one road massager, any location.
