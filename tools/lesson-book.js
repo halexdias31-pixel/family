@@ -56,7 +56,7 @@ function drawn() {
     + grab(core, /\nfunction money_\([^\n]*\n/) + grab(core, /\nfunction fmtMoney_\([^)]*\) \{[\s\S]*?\n\}\n/);
   const code = money + grab(map, /\nconst dkPounds_ = [^\n]*\n/) + grab(map, /\nfunction dkLessonLine_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(tiles, /\nfunction tile_\(o\) \{[\s\S]*?\n\}\n/);
   const c = { SHARED_SETTINGS: { currency: 'GBP', schoolYear: { country: 'GB' } }, Intl, esc: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), tileIcon_: () => '<svg></svg>',
-    cardFold_: (key, head, blocks) => ({ key, head, blocks: blocks.filter(Boolean) }) };
+    cardFold_: (key, head, blocks) => ({ key, head, blocks: blocks.filter(Boolean) }), dkRow_: (key, head, blocks, look, tools) => ({ key, head, blocks: [].concat(blocks || [], tools || []).filter(Boolean) }) };
   vm.createContext(c); vm.runInContext(code + '\nthis.line = dkLessonLine_; this.tile = tile_;', c);
   return ls => { const f = c.line(ls, '2026-11-20 10:00'); const t = f.blocks.filter(b => b.type === 'tiles').map(b => c.tile(b.tiles)).join('');
     return { text: [f.head.text].concat(f.blocks.filter(b => b.text).map(b => b.text)).join(' | '), tiles: t }; };
