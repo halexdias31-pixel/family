@@ -103,7 +103,7 @@ jobs:
         run: npm install -g @google/clasp@2.4.2
 
       # ---------- CLASP IS THE ONE DEPLOY ROUTE (owner, 30 Nov) -------------------------------------
-      # The editor's pullFromGitHub fallback is retired: the generated files (backend/cards-gen.gs, js/qaliases.js) are built here
+      # The editor's pullFromGitHub fallback is retired: the generated files (backend/cards-gen.gs, and js/qaliases.js's QALIAS block) are built here
       # and never committed, so a copy from raw GitHub would lack them. Missing secrets skip, with a notice.
       - name: Check the secrets exist before touching anything
         if: steps.ours.outputs.go == 'true'
