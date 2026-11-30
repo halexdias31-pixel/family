@@ -12,7 +12,7 @@ const PAYLOAD = () => fs.readFileSync(path.join(ROOT, 'tools/lib/payload.json'),
 
 /* EACH ROLE'S ACCOUNT, as the phone keeps it in localStorage `familyUser`. */
 const USERS = {
-  child: { name: 'Finley Student', handle: 'finley', personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' },
+  child: { name: 'Test Student', handle: 'student', personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' },
   family: { name: 'Carl Client', handle: 'carl', personId: 'P-E2', role: 'client', roles: ['client'], rank: 'client', token: 'tok' },
   tutor: { name: 'Ada Tutor', handle: 'ada', personId: 'P002', role: 'tutor', roles: ['tutor'], rank: 'staff', token: 'tok' },
   admin: { name: 'Test Admin', handle: 'testadmin', personId: 'P001', role: 'admin', roles: ['admin'], rank: 'admin', token: 'tok' },

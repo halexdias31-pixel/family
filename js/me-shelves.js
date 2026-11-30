@@ -255,7 +255,7 @@ const RETIRED_FIELDS_ = ['library_note', 'headline', 'years_experience'].concat(
 /* ---------- AND A DATE OF BIRTH IS THREE BOXES, NOT ONE § */
 const isDobBox_ = f => /^dob_[dmy]$/.test(String(f || ''));
 const isDob_ = list => (list || []).some(isDobBox_);
-/* EMPTY MEANS EMPTY (4h, owner 20 Nov: Finley's showed 01/01/2000): the boxes show a birthday only when all three make a real past date, */
+/* EMPTY MEANS EMPTY (4h, owner 20 Nov: a student's showed 01/01/2000): the boxes show a birthday only when all three make a real past date, */
 /* and 1 January 2000 — the placeholder a sheet cell was filled with — is nobody's birthday here. */
 function dobReal_(value) {
   const n = f => Number(String((typeof value === 'function' ? value(f) : (value || {})[f]) || '').replace(/\D/g, ''));

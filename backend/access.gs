@@ -654,7 +654,7 @@ function weekSubjects1DecRun_() {
   return bad.length + ' lesson(s) given the subjects the owner stated';
 }
 
-/* PHOEBE'S WEDNESDAY LESSON (owner, 30 Nov): weekly on Wednesdays at 18:30 from 2 Dec, 60 minutes, @family, paid by P006; who comes varies
+/* A WEDNESDAY LESSON (owner, 30 Nov): weekly on Wednesdays at 18:30 from 2 Dec, 60 minutes, @family, paid by P006; who comes varies
    each week (`varies`: P012 and P013 both possible, who came recorded per session, lessonSessionPure_), priced by the same rules. No place yet
    (the owner is confirming the street); it is added to the Ledger after. */
 const WED_LESSON = { id: 'L-P012-WE', learnerId: 'P012', learnerIds: ['P013'], payerId: 'P006', start: '2026-12-02T18:30', rrule: 'FREQ=WEEKLY;BYDAY=WE', minutes: 60 };
@@ -994,7 +994,7 @@ const MIGRATIONS = [
   { id: 'wed-lesson-2dec',
     retry: true,
     proof: () => wedLessonWrong_(),
-    what: "Phoebe's Wednesday 18:30 lesson from 2 Dec, 60 minutes, Augie and/or Mabel each week (who came recorded per session), priced by the usual rules; no place yet",
+    what: "a tutor's Wednesday 18:30 lesson from 2 Dec, 60 minutes, one or both of two children each week (who came recorded per session), priced by the usual rules; no place yet",
     run: () => wedLesson2DecRun_() },
   { id: 'sat-lesson-5dec',
     retry: true,
