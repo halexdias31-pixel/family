@@ -1,5 +1,5 @@
 {
- "about": "THE @FAMILY ENGLISH TOPIC TREE, FROM THE GOVERNMENT'S OWN DOCUMENTS (30 Nov): the national curriculum programmes of study for English (KS1–2 by year, KS3, KS4) and the DfE GCSE English language and English literature subject content, read by tools/spec-read.js. This file holds only the facts a reader cannot: the documents, the levels and how generated questions are filed. The nodes are the documents' own (tools/spec-tree.js); `dfe.en.root` only fixes the id stem.",
+ "about": "THE @FAMILY ENGLISH TOPIC TREE, FROM THE GOVERNMENT'S OWN DOCUMENTS (30 Nov): the national curriculum programmes of study for English (KS1–2 by year, KS3, KS4) and the DfE GCSE English language and English literature subject content, read by tools/spec-read.js. `by_words`: its papers' questions are tagged by their topics' words (tools/lib/curriculum.js byWords). This file holds only the facts a reader cannot: the documents, the levels and how generated questions are filed. The nodes are the documents' own (tools/spec-tree.js); `dfe.en.root` only fixes the id stem.",
  "levels": [
   "KS1",
   "KS2",
@@ -92,5 +92,6 @@
     "level": "KS4"
    }
   }
- }
+ },
+ "by_words": true
 }
