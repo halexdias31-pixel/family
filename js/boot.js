@@ -30,5 +30,3 @@ bootIdle_(() => splashForget_());
 try { verifyFromLink_(); } catch (e) { oops_(e, 'boot:top') }
 /* AND `?signin=<key>`, the link in a forgotten-PIN email — see `pinFromLink_` in me.js. Same reasons. */
 try { pinFromLink_(); } catch (e) { oops_(e, 'boot:top') }
-/* AND `?paid=1&ref=…`, a card payment coming back from Stripe — see `paidFromLink_` in me.js (430). */
-try { paidFromLink_(); } catch (e) { oops_(e, 'boot:top') }

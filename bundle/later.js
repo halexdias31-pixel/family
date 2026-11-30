@@ -8699,11 +8699,10 @@ const stage = typeof jobStage_ === 'function' ? jobStage_(j) : '';
 const yes = typeof jobAccepted_ === 'function' ? jobAccepted_(j) : false;
 const admin = typeof may_ === 'function' && may_('admin');
 const own = typeof jobOpts_ === 'function' ? tile_(jobOpts_({ row: j })) : '';
-const pays = own.indexOf('job-pay') !== -1;
 const tiles = own
 + tile_({ act: 'book-share' })
 + (typeof suggestOpts_ === 'function' && j && j.id ? tile_(suggestOpts_('session', String(j.id), 'Booking')) : '')
-+ (admin && typeof jobAdminOpts_ === 'function' ? tile_(jobAdminOpts_(j, stage, yes && !pays)) : '');
++ (admin && typeof jobAdminOpts_ === 'function' ? tile_(jobAdminOpts_(j, stage, yes)) : '');
 const said = typeof requestSaid_ === 'function' ? requestSaid_(j) : '';
 const roomOk = j && j.id && (admin || (USER && norm(j.tutor || '') === norm(USER.name)));
 const forms = roomOk ? jobRoomForm_(j) : '';
@@ -14497,19 +14496,6 @@ const at = host ? [...host.querySelectorAll(':scope > .page')].findIndex(p => re
 if (at >= 0 && typeof goPage === 'function') goPage('stuff', at, true);
 return true;
 }
-on('job-pay', el => {
-el.disabled = true;
-api({ action: 'createCheckout', jobId: el.dataset.id,
-name: USER.name, personId: USER.personId || '',
-requestId: 'pay-' + el.dataset.id + '-' + Date.now() })
-.then(d => {
-el.disabled = false;
-if (d && d.error) { toast(d.error); return; }
-if (!d || !d.url) { toast(text_('stripe-did-not-give-us-a')); return; }
-location.href = d.url;
-})
-.catch(err => { el.disabled = false; toast(why_(err)); });
-});
 on('job-leave', el => {
 const paid = !!el.dataset.paid;
 if (!sure_(el, paid ? 'Withdraw? (refunds go through Stripe)' : 'Withdraw?')) return;

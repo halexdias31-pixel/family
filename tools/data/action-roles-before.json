@@ -126,14 +126,6 @@
    "child",
    "admin"
   ],
-  "createCheckout": [
-   "member",
-   "admin"
-  ],
-  "finalizePayment": [
-   "member",
-   "admin"
-  ],
   "move": [
    "member",
    "child",

@@ -30,7 +30,7 @@ const KC_DEFAULT = {
   writing: { cls: 'hdb lib-c', pic: [], title: [], tags: [], lines: [], tiles: [] },
   event: { cls: 'hdb lib-c', pic: [], title: [], tags: [], lines: [], tiles: ['file-view:ext:Source'] },
   people: { cls: 'person lib-c', pic: [], title: [], tags: [], lines: [], tiles: [] },
-  receipt: { cls: '', pic: [], title: [], tags: [], lines: [], tiles: ['job-pay:pound:Pay'] },
+  receipt: { cls: '', pic: [], title: [], tags: [], lines: [], tiles: [] },
   question: { cls: '', pic: ['ownPic'], title: ['ownHead'], tags: ['ownTags'], lines: ['ownLines'], tiles: [] },
   answer: { cls: '', pic: ['ownPic'], title: ['ownHead'], tags: ['ownTags'], lines: ['ownLines'], tiles: [] },
   practical: { cls: '', pic: [], title: [], tags: [], lines: [], tiles: [] },

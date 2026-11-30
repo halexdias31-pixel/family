@@ -164,8 +164,6 @@ function postActions_() {
     makeChild: postMakeChild_,
     resetPin: postResetPin_,
     resendLink: postResendLink_,
-    createCheckout: postCreateCheckout_,
-    finalizePayment: postFinalizePayment_,
     move: postMove_,
     addLesson: postAddLesson_,
     makeLesson: postMakeLesson_,
