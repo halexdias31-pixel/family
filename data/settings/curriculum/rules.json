@@ -241,6 +241,7 @@
     { "subject": "maths", "any": ["^complete a simple symmetric figure"], "skills": ["draw-sym-complete"] },
     { "subject": "maths", "any": ["^draw given angles"], "skills": ["draw-angle"] },
     { "subject": "maths", "any": ["^draw 2-D shapes using given dimensions and angles"], "skills": ["draw-triangle"] },
-    { "subject": "maths", "any": ["standard ruler and compass constructions"], "skills": ["draw-perp-bisector"] }
+    { "subject": "maths", "any": ["standard ruler and compass constructions"], "skills": ["draw-perp-bisector"] },
+    { "subject": "maths", "any": ["infinite nature of the sets"], "skills": ["rational-between"] }
   ]
 }

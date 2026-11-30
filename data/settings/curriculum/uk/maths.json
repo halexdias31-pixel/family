@@ -6620,7 +6620,7 @@
   }
  },
  "doc_url": "^https://www\\.gov\\.uk/",
- "gen": {"largest": {"KS1": 100, "KS2": 10000000},
+ "gen": {
   "set_prefix": "P-FAM-GEN-",
   "row_prefix": "Q-GEN-",
   "strip": "dfe.ma.",
@@ -6858,6 +6858,7 @@
   "dfe.ma.n.s13": "ma.num.ordering-numbers-and-decimals",
   "dfe.ma.n.s14": "ma.num.ordering-numbers-and-decimals",
   "dfe.ma.n.s15": "ma.num.ordering-numbers-and-decimals",
+  "dfe.ma.n.s16": "ma.num.ordering-numbers-and-decimals",
   "dfe.ma.n.s2": "ma.num.ordering-numbers-and-decimals",
   "dfe.ma.n.s3": "ma.num.ordering-numbers-and-decimals",
   "dfe.ma.n.s4": "ma.num.ordering-numbers-and-decimals",
@@ -7793,6 +7794,9 @@
   ],
   "dfe.ma.n.s15": [
    "calc-sqrt"
+  ],
+  "dfe.ma.n.s16": [
+   "rational-between"
   ],
   "dfe.ma.n.s2": [
    "order",
