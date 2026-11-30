@@ -66,7 +66,7 @@ function stuffPageHtml(n) {
   return rowsOne_(html + (pg.part === 'q' || /data-do="find-top"/.test(html) ? '' : findTopRow_()));
 }
 /* BACK TO TOP (463): "a button to scroll back to the top of the finder"; on a kept card outside one, its column scrolls up. */
-const findTopRow_ = () => cardBlock_({ type: 'tiles', look: 'find-top', tiles: [{ icon: 'up', label: 'Back to top', note: 'the first page of this finder', act: 'find-top' }] });
+const findTopRow_ = () => cardBlock_({ type: 'tiles', look: 'find-top', tiles: [{ label: 'Back to top', note: 'the first page of this finder', act: 'find-top' }] });
 on('find-top', el => { const F = finderAt_(el), p = el.closest('.pane'); if (F) inFinder_(F, () => goPage(F.id, stuffQuestionPage_())); else if (p) p.scrollTop = 0; });
 
 /* One card. Lifted out of the list so the pager and anything else can build one without rebuilding

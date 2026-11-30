@@ -545,8 +545,8 @@ function videoPicker_(value, said) {
   return cardBlock_({ type: 'group', look: 'vid-pick', attrs: { 'data-file': id }, blocks: [
     { type: 'group', look: 'ce-line', blocks: [{ type: 'group', tag: 'span', look: 'ce-k', text: 'Intro video' }, { type: 'group', tag: 'span', look: 'ce-v', text: id ? 'uploaded' : 'none' }] },
     id ? { type: 'group', look: 'vid-frame', blocks: [{ type: 'media', src: introSrc_(id), title: 'Your intro video', allow: 'autoplay; fullscreen', full: true }] } : null,
-    { type: 'group', look: 'tile-row', tiles: [{ icon: 'plus', label: id ? 'Change video' : 'Upload video', note: 'about a minute', act: 'vid-pick' },
-      { icon: 'bin', label: 'Remove', act: 'vid-remove', off: !id }] },
+    { type: 'group', look: 'tile-row', tiles: [{ label: id ? 'Change video' : 'Upload video', note: 'about a minute', act: 'vid-pick' },
+      { act: 'vid-remove', off: !id }] },
     { type: 'group', tag: 'p', look: 'note vid-said', text: said || (id ? 'Parents can watch this on your card.' : 'A short clip saying hello: about a minute, 100 MB at most.') },
     { type: 'control', attrs: { type: 'file', class: 'vid-in', accept: 'video/*', hidden: true } }] });
 }

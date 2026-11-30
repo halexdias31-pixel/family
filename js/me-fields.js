@@ -12,7 +12,7 @@ function photoShelf_(list, value, o) {
       return cardBlock_({ type: 'group', look: 'lib-card ph-slot', attrs: { hidden: !!hide },
         inner: cardBlock_({ type: 'group', tag: 'span', look: 'ph-thumb', blocks: [v ? phThumb_(v) : null] })
         + fieldHtml('photos_' + i, v, { placeholder: 'Photo', draft: (o || {}).draft, extra: 'type="hidden"' })
-        + cardBlock_({ type: 'group', look: 'tile-row', inner: tile_({ icon: 'plus', label: v ? text_('change-photo') : 'Choose photo', act: 'ph-pick' }) + shelfDrop_('photo') })
+        + cardBlock_({ type: 'group', look: 'tile-row', inner: tile_({ label: v ? text_('change-photo') : 'Choose photo', act: 'ph-pick' }) + shelfDrop_('photo') })
         + cardBlock_({ type: 'group', tag: 'p', look: 'note ph-said' }) + formFile_('ph-in', 'image/*') });
     }, 'photo') });
 }
@@ -83,8 +83,8 @@ function photoPicker_(value, said, o) {
   const fold = !!(o && o.fold);
   /* A CHILD CHOOSES FROM THE GRID, NEVER A FILE (413) — `savePhoto` refuses one too. */
   const rest = [{ type: 'group', look: 'pfp-side', blocks: [{ type: 'group', look: 'tile-row', tiles: [
-      uiMay_('upload-photo') ? { icon: 'photo', label: 'Choose photo', act: 'pfp-pick' } : null,
-      { icon: 'bin', label: 'Remove', act: 'pfp-remove', off: !v }].filter(Boolean) }] },
+      uiMay_('upload-photo') ? { act: 'pfp-pick' } : null,
+      { act: 'pfp-remove', off: !v }].filter(Boolean) }] },
     { type: 'group', tag: 'p', look: 'note pfp-said', text: said || pfpSaid_(v) }];
   const file = uiMay_('upload-photo') ? formFile_('pfp-in', 'image/*') : '';
   return fold

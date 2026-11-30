@@ -537,7 +537,7 @@ function rcOffer_(blob, name, rc, title) {
   openStep_({ title: 'Share', el: at, beside: true, html: renderCard({ kind: 'shot', look: 'rc-shot-box', name: said,
     picture: { src: RC_SHOT.url, alt: said },
     body: [{ type: 'text', look: 'note', text: can ? text_('press-share-to-send-it') : text_('press-and-hold-the-picture-to') }],
-    tiles: [can ? { label: 'Share', act: 'rc-shot-share', tone: 'buy' } : null, { label: text_('save'), act: 'rc-shot-save', data: { name } }].filter(Boolean) }) });
+    tiles: [can ? { act: 'rc-shot-share', tone: 'buy' } : null, { label: text_('save'), act: 'rc-shot-save', data: { name } }].filter(Boolean) }) });
 }
 /* THE SHARE STEP OPENS AT THE PRESS, the picture still being made of the card it stands beside. */
 function rcShareStep_(at) { openStep_({ title: 'Share', el: at, beside: true, html: cardBlock_({ type: 'wait', look: 'rc-shot-wait', on: true }) }); }
@@ -654,8 +654,8 @@ function drawBooker_() {
   /* THE PAPER IS THE WHOLE THING NOW. The note box moved into it as a row, the buttons are printed
      on it above the barcode, and what is left out here is nothing at all. */
   /* THE CARD'S ROUND ROW (owner, 12 Nov): Send leads; findCard lifts this top-level row into the card's one row. */
-  const tiles = [].concat(USER && !may_('prices') ? null : { icon: 'send', label: 'Send', tone: 'buy', act: 'book-send' },
-    { icon: 'share', label: text_('share-this-booking'), act: 'book-share' },
+  const tiles = [].concat(USER && !may_('prices') ? null : { tone: 'buy', act: 'book-send' },
+    { label: text_('share-this-booking'), act: 'book-share' },
     /* REPORT OR SUGGEST A CHANGE ON THE BOOKING FORM TOO (489). */
     typeof suggestOpts_ === 'function' ? suggestOpts_('widget', 'booking', 'Booking') : null).filter(Boolean);
   return { html: head || cardBlock_({ type: 'paperNote', text: text_('not-enough-answered-to-price-it') }), tiles };

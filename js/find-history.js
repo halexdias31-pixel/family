@@ -110,7 +110,7 @@ function insSay_(r) {
   if (typeof USER === 'undefined' || !USER || !USER.token) return cardBlock_({ type: 'paperNote', look: 'lib-sign', text: 'Sign in to read the source — your account is a few screens to the right.' });
   const t = 'in:' + r.id;
   if (LIB.gone.has(t)) return empty_(r.pending ? 'Coming soon.' : 'Not in the library yet.');
-  if (LIB.failed) return `${empty_('Couldn’t load this.')}${tileRow_(tile_({ icon: 'again', label: text_('try-again'), act: 'lib-retry' }))}`;
+  if (LIB.failed) return `${empty_('Couldn’t load this.')}${tileRow_(tile_({ label: text_('try-again'), act: 'lib-retry' }))}`;
   return loading_();
 }
 /* ASKED FOR, if it has words in the Ledger and they are not here yet */
@@ -851,7 +851,7 @@ function policyView_(u, host, name) {
   const box = document.createElement('div');
   box.className = 'file-view file-view-policy';
   box.setAttribute('data-url', u);
-  box.innerHTML = cardBlock_({ type: 'wait', look: 'policy-page', on: true }) + tileRow_(tile_({ icon: 'close', label: 'Close', act: 'file-view-close' }));
+  box.innerHTML = cardBlock_({ type: 'wait', look: 'policy-page', on: true }) + tileRow_(tile_({ act: 'file-view-close' }));
   host.appendChild(box);
   const page = box.querySelector('.policy-page'), show = md => { page.removeAttribute('aria-busy'); page.innerHTML = policyMd_(policyFill_(md)); };
   const get = url => dataFile_(url, { as: 'text', cache: 'no-cache', stamp: false, fail: true });
@@ -881,7 +881,7 @@ function fileView_(u, host, title) {
   const box = document.createElement('div');
   box.className = 'file-view file-view-' + kind;
   box.setAttribute('data-url', u);
-  box.innerHTML = body + tileRow_(tile_({ icon: 'close', label: 'Close', act: 'file-view-close' }));
+  box.innerHTML = body + tileRow_(tile_({ act: 'file-view-close' }));
   host.appendChild(box);
   return true;
 }
