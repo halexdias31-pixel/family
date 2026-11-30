@@ -241,6 +241,13 @@
     { "subject": "maths", "any": ["^complete a simple symmetric figure"], "skills": ["draw-sym-complete"] },
     { "subject": "maths", "any": ["^draw given angles"], "skills": ["draw-angle"] },
     { "subject": "maths", "any": ["^draw 2-D shapes using given dimensions and angles"], "skills": ["draw-triangle"] },
-    { "subject": "maths", "any": ["standard ruler and compass constructions"], "skills": ["draw-perp-bisector"] }
+    { "subject": "maths", "any": ["standard ruler and compass constructions"], "skills": ["draw-perp-bisector"] },
+    { "subject": "english", "any": ["common exception words", "words containing each of the 40\\+ phonemes", "segmenting spoken words into phonemes", "learning new ways of spelling phonemes"], "none": ["^read", "noting unusual"], "skills": ["en-spell-y12"] },
+    { "subject": "english", "any": ["apply (simple )?spelling rules and guidance"], "skills": ["en-spell-y12", "en-affix-y12"] },
+    { "subject": "english", "any": ["words that are often misspelt"], "skills": ["en-spell-y34", "en-spell-y56"] },
+    { "subject": "english", "any": ["‘silent’ letters"], "skills": ["en-spell-y56"] },
+    { "subject": "english", "any": ["using the prefix un–", "where no change is needed in the spelling of root words", "plural marker", "add suffixes to spell longer words"], "skills": ["en-affix-y12"] },
+    { "subject": "english", "any": ["further prefixes and suffixes"], "skills": ["en-affix-y34"] },
+    { "subject": "english", "any": ["contracted forms", "apostrophes? to mark where letters are missing"], "skills": ["en-contract"] }
   ]
 }
