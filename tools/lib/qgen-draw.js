@@ -181,7 +181,7 @@ function draw(kind, size, label) {
   const k = KINDS[kind];
   if (!k) throw new Error('no diagram kind "' + kind + '" (kinds: ' + Object.keys(KINDS).join(', ') + ')');
   const { body, say } = k(size, label);
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(say) + ' (not drawn accurately)">' + body + '</svg>';
+  return require('./fig-norm.js').norm('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(say) + ' (not drawn accurately)">' + body + '</svg>');
 }
 const labels = svg => (String(svg).match(/<text\b[^>]*>([^<]*)<\/text>/g) || []).map(t => t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
 
@@ -235,7 +235,7 @@ function ofDraw(d, env0, evaluate) {
   Object.keys(d.points || {}).filter(k => !(d.hide || []).includes(k)).forEach(k => { const p = env[k], x = X(p), y = Y(p);
     body += '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="2.5" fill="currentColor" stroke="none"/>' + text(x + 8, y - 9, k, 'start'); });
   const W2 = w * SQ + 2 * GM, H2 = h * SQ + 2 * GM;
-  const svg = '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" role="img" aria-label="Squared grid, one square 1 cm">' + body + '</svg>';
+  const svg = require('./fig-norm.js').norm('<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" role="img" aria-label="Squared grid, one square 1 cm">' + body + '</svg>');
   const key = { one: 1, frame: { is: 'grid', at: 'grid' }, pieces: val(d.key), marks: 1, eg: poly(d.right) };
   return { svg, key, miss: poly(d.miss) };
 }
