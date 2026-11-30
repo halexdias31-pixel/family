@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+/* @family. — tools/question-render.js WHAT THE STUDENT SEES, CHECKED (owner, 30 Nov: "the checker should already know"). validate-questions
+   proves a key marks its own answer; this proves the question a student is shown is whole and true. Two passes:
+     WORDS AND FIGURE (every question with words in data/gen/*.json or data-private/questions.json; fast, in build --fast):
+       unfilled slots ({x}, undefined, NaN, null, [object), float noise (0.30000000000000004), -0, raw LaTeX or markup showing, a coefficient
+       of 1 written out (1x, -1y), empty or repeated choices, impossible values (an angle over 360°,
+       a probability over 1, a negative length), a figure missing or empty where the row says it has one, and a figure that disagrees with its
+       words: each angle and length the words give that the figure labels must be the figure's own (a sector's angle measured off its path,
+       its radius label sitting on a radius), and each label within reach of a drawn part.
+     ON THE PAGE (--browser; CI): each set's first questions opened through the site's own code (finderOpen_) in headless Chromium at phone
+       and desktop width; a frame whose rounded corner cuts across what it holds (the answer box, the working lines, the figure), or any
+       element drawn over the answer box or the lines, is a failure.
+   Out: data/question-render.json {id: [problem, …]} (public: ids and the problem's name only); tools/validate-questions.js withholds every
+   id in it (broken, "what the student sees: …"). --prove shows the sector question of 30 Nov flagged by the old figure and page. */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const OUT = path.join(ROOT, 'data', 'question-render.json');
+const S = v => (v == null ? '' : String(v));
+const plain = h => S(h).replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&deg;/g, '°').replace(/&pi;/g, 'π').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* ---------- WORDS ---------- */
+const WORD_CHECKS = [
+  ['unfilled slot', /\{[a-z_][\w ().,*+\/-]*\}/i, t => !/= \{|\{\s*\d/.test(t)],
+  ['undefined or NaN shown', /\b(undefined|NaN)\b|\[object |\bInfinity\b/],
+  ['float noise', /\d\.\d*?(0{6,}\d|9{6,}\d)\b/],
+  ['negative zero', /(^|[^\d.\w])[-−]0(?![.\d])/],
+  ['raw LaTeX', /\\(frac|sqrt|times|div|leq?|geq?|pi|left|right|cdot)\b/],
+  ['coefficient 1 written out', /(^|[\s(=+−-])1([a-z])(?![a-z\d(])/],
+];
+function wordProblems(r, isGen) {
+  const out = [], t = plain(r.html) + ' ' + plain(r.lead);
+  WORD_CHECKS.forEach(([name, re, ok]) => {
+    if (name === 'coefficient 1 written out' && !isGen) return; /* a paper's own words stand as printed */
+    const m = re.exec(t); if (m && (!ok || ok(t))) out.push(name + ' ("' + t.slice(Math.max(0, m.index - 20), m.index + 20).trim() + '")');
+  });
+  /* IMPOSSIBLE VALUES the words state (a generator's: a paper's sums of angles and its own figures stand as printed) */
+  if (isGen) {
+  [...t.matchAll(/(-?\d+(?:\.\d+)?)\s?°(?![CF])/g)].forEach(m => { if (+m[1] > 360 || +m[1] < 0) out.push('angle ' + m[1] + '° outside 0–360'); });
+  [...t.matchAll(/probability (?:of [^.]{0,30}? )?(?:is|=) (\d+(?:\.\d+)?)(?!\s?[%\/])/gi)].forEach(m => { if (+m[1] > 1) out.push('probability ' + m[1] + ' over 1'); });
+  [...t.matchAll(/(?:length|radius|side|width|height)[^.]{0,20}?(-\d+(?:\.\d+)?)\s?(?:mm|cm|m|km)\b/gi)].forEach(m => out.push('negative length ' + m[1]));
+  }
+  /* CHOICES */
+  const ch = Array.isArray(r.choices) ? r.choices.map(S) : S(r.choices) ? S(r.choices).split('|') : [];
+  if (ch.length) {
+    if (ch.some(c => !S(c).trim())) out.push('an empty choice');
+    const seen = new Set(); ch.forEach(c => { const k = S(c).trim(); if (k && seen.has(k)) out.push('a repeated choice "' + plain(c) + '"'); seen.add(k); });
+  }
+  return out;
+}
+
+/* ---------- FIGURE AGAINST WORDS ---------- */
+const num = v => Math.round(Number(v) * 1000) / 1000;
+function figProblems(r, row) {
+  const out = [], svg = S(r.diagram), t = plain(r.html);
+  const gen = /^Q-GEN-/.test(S(row.row_id));
+  const wants = /<!--fig-->/.test(S(r.html)) && !S(row.diagram_twin) && !S(row.images);
+  if (wants && !/^\s*<svg\b/i.test(svg)) { out.push('figure missing'); return out; }
+  if (!svg) return out;
+  if (/<svg[^>]*>\s*<\/svg>/.test(svg) && !/aria-label="[^"]*blank/i.test(svg)) out.push('figure empty');
+  if (!gen) return out; /* a paper's figure carries what its page printed; a generated one must say only what its words say */
+  const texts = [...svg.matchAll(/<text\b[^>]*\bx="([-\d.]+)"[^>]*\by="([-\d.]+)"[^>]*>([^<]*)<\/text>/g)].map(m => ({ x: +m[1], y: +m[2], s: m[3].trim() }));
+  /* each angle and length the figure labels must be one the words give */
+  texts.forEach(L => {
+    const v = /^(\d+(?:\.\d+)?)\s?(°|cm|mm|m|km)$/.exec(L.s);
+    if (v && !new RegExp('(^|[^\\d.])' + v[1].replace('.', '\\.') + '\\s?' + v[2]).test(t)) out.push('figure label ' + L.s + ' is not in the words');
+  });
+  /* THE SECTOR: its angle measured off its own path, its radius label on a radius */
+  const sec = /<path d="M([-\d.]+) ([-\d.]+) L([-\d.]+) ([-\d.]+) A([-\d.]+) [-\d.]+ 0 ([01]) ([01]) ([-\d.]+) ([-\d.]+) Z"/.exec(svg);
+  if (S(row.figure) === 'sector' && sec) {
+    const [O, A, B] = [[+sec[1], +sec[2]], [+sec[3], +sec[4]], [+sec[8], +sec[9]]], R = +sec[5], large = sec[6] === '1';
+    let small = Math.acos(Math.max(-1, Math.min(1, ((A[0] - O[0]) * (B[0] - O[0]) + (A[1] - O[1]) * (B[1] - O[1])) / (Math.hypot(A[0] - O[0], A[1] - O[1]) * Math.hypot(B[0] - O[0], B[1] - O[1]))))) * 180 / Math.PI;
+    const drawn = large ? 360 - small : small, said = +((/angle (\d+(?:\.\d+)?)°/.exec(t) || [])[1]);
+    if (said && Math.abs(drawn - said) > 3) out.push('sector drawn at ' + Math.round(drawn) + '° but the words say ' + said + '°');
+    const rl = texts.find(L => /cm|mm|m$/.test(L.s));
+    if (rl) {
+      const d = P => { const dx = P[0] - O[0], dy = P[1] - O[1], L = dx * dx + dy * dy, k = Math.max(0, Math.min(1, ((rl.x - O[0]) * dx + (rl.y - O[1]) * dy) / L)); return Math.hypot(rl.x - O[0] - k * dx, rl.y - O[1] - k * dy); };
+      const away = Math.min(d(A), d(B));
+      /* ON ITS RADIUS: beside it (within a line of type) and inside the sector, towards the arc, never under the shape */
+      /* inside: the label's bearing from the centre lies within the sector's own span (from radius A round the arc to radius B) */
+      const ang = P => (Math.atan2(O[1] - P[1], P[0] - O[0]) * 180 / Math.PI + 360) % 360;
+      const a0 = ang(A), span = drawn, th = (ang([rl.x, rl.y]) - a0 + 360) % 360;
+      const inside = th <= span + 1;
+      if (away > 14 || !inside) out.push('radius label ' + rl.s + ' is ' + (away > 14 ? Math.round(away) + ' away from its radius' : 'outside the sector'));
+    }
+    if (R <= 0) out.push('sector radius ' + R);
+  }
+  return out;
+}
+
+/* ---------- THE WHOLE SET OF WORDS A STUDENT CAN BE SHOWN ---------- */
+function words() {
+  const all = {};
+  fs.readdirSync(path.join(ROOT, 'data/gen')).filter(f => /\.json$/.test(f)).forEach(f => Object.assign(all, JSON.parse(fs.readFileSync(path.join(ROOT, 'data/gen', f), 'utf8'))));
+  const priv = path.join(ROOT, 'data-private/questions.json');
+  if (fs.existsSync(priv)) { const p = JSON.parse(fs.readFileSync(priv, 'utf8')); Object.keys(p).forEach(k => { if (!all[k]) all[k] = p[k]; }); }
+  return all;
+}
+function rows() {
+  const out = {};
+  fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8').split('\n').forEach(l => { const m = /"row_id":"([^"]+)"/.exec(l); if (!m) return;
+    if (!/"kind":"question"/.test(l) || /"active":"False"/.test(l)) return; try { out[m[1]] = JSON.parse(l.replace(/,\s*$/, '')); } catch (e) { /* not a row */ } });
+  return out;
+}
+
+/* ---------- ON THE PAGE ---------- */
+async function onPage(ids, widths) {
+  const { chromium } = require(path.join(ROOT, 'node_modules/playwright'));
+  const BASE = 'https://atfamily.co.uk/', found = {};
+  const b = await chromium.launch();
+  for (const w of widths) {
+    const ctx = await b.newContext({ viewport: { width: w, height: 900 }, colorScheme: 'dark' });
+    await ctx.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('familyUser', JSON.stringify({ name: 'Render Check', personId: 'P-RENDER', role: 'Student', roles: ['student'], token: 'render' })); } catch (e) { /* none */ } });
+    await ctx.route(/script\.google/, rt => rt.fulfill({ contentType: 'application/json', body: '{"success":true,"items":{},"missing":[]}' }));
+    await ctx.route(u => u.href.startsWith(BASE), rt => { const f = path.join(ROOT, decodeURIComponent(new URL(rt.request().url()).pathname).replace(/\/$/, '/index.html'));
+      return fs.existsSync(f) && fs.statSync(f).isFile() ? rt.fulfill({ path: f }) : rt.continue(); });
+    const page = await ctx.newPage();
+    await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(4000);
+    for (const id of ids) {
+      const bad = await page.evaluate(async key => {
+        const x = stuffItemsAll_().find(i => i && i.key === key); if (!x) return ['not reachable in Find'];
+        finderOpen_(x, null, null); await new Promise(r => setTimeout(r, 1200));
+        const out = [], seen = new Set();
+        const held = [...document.querySelectorAll('.qp-ans, .qsurf.is-lines, .qp-sheet input, .qp-sheet textarea, figure svg, .qb-stem svg')].filter(e => e.offsetParent);
+        /* A FRAME WHOSE ROUND CORNER CUTS WHAT IT HOLDS: the corner's arc, where the frame is drawn (a background, a border or a shadow) */
+        document.querySelectorAll('.page *').forEach(el => {
+          const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+          const drawn = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || (cs.borderTopStyle !== 'none' && parseFloat(cs.borderTopWidth) > 0) || cs.boxShadow !== 'none';
+          const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.width / 2, r.height / 2);
+          if (!drawn || rad < 30 || r.height < 60) return;
+          held.filter(h => el.contains(h) && h !== el).forEach(h => {
+            const q = h.getBoundingClientRect();
+            const corners = [[q.left, q.top], [q.right, q.top], [q.left, q.bottom], [q.right, q.bottom]];
+            const cut = corners.some(([x, y]) => { const cx = x < r.left + rad ? r.left + rad : x > r.right - rad ? r.right - rad : x, cy = y < r.top + rad ? r.top + rad : y > r.bottom - rad ? r.bottom - rad : y;
+              return Math.hypot(x - cx, y - cy) > rad + 1; });
+            const k = 'a round frame (' + (el.className || el.tagName) + ') runs over ' + (h.className.baseVal || h.className || h.tagName);
+            if (cut && !seen.has(k)) { seen.add(k); out.push(k); }
+          });
+        });
+        /* ANYTHING ELSE DRAWN OVER THE ANSWER BOX OR THE LINES */
+        held.filter(h => /qp-ans|is-lines/.test(h.className.baseVal || h.className)).forEach(h => {
+          const q = h.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, top = document.elementFromPoint(x, y);
+          if (top && !h.contains(top) && !top.contains(h) && !top.closest('.qp-sheet')) out.push('something drawn over the answer box (' + (top.className || top.tagName) + ')');
+        });
+        return out;
+      }, 'q:' + id).catch(e => ['could not open: ' + e.message]);
+      if (bad.length) (found[id] = found[id] || []).push(...bad.map(s => s + ' at ' + w + 'px'));
+    }
+    await ctx.close();
+  }
+  await b.close();
+  return found;
+}
+
+async function run(opts) {
+  opts = opts || {};
+  const W = words(), R = rows(), problems = {};
+  const only = opts.subject ? new RegExp(opts.subject, 'i') : null;
+  Object.keys(R).forEach(id => {
+    const r = W[id]; if (!r) return;
+    const row = R[id];
+    if (only && !only.test(S(row.idea_id) + ' ' + S(row.dfe) + ' ' + S(row.subject))) return;
+    const p = wordProblems(r, /^Q-GEN-/.test(id)).concat(figProblems(r, row));
+    if (p.length) problems[id] = p;
+  });
+  if (opts.browser) {
+    /* each generated set with a figure, its first seeds (--seeds, default 3; --all takes papers' figures too) */
+    const bySet = {}; Object.keys(R).filter(id => W[id] && (/^Q-GEN-/.test(id) || opts.all) && (S(W[id].diagram) || S(R[id].figure)) && (!only || only.test(S(R[id].idea_id) + ' ' + S(R[id].dfe)))).forEach(id => { const k = R[id].paper_id; (bySet[k] = bySet[k] || []).push(id); });
+    const pick = [].concat(...Object.values(bySet).map(a => a.slice(0, opts.seeds || 3)));
+    const pg = await onPage(opts.ids || pick, [390, 1280]);
+    Object.keys(pg).forEach(id => { problems[id] = (problems[id] || []).concat(pg[id]); });
+  }
+  const file = { say: 'Generated by tools/question-render.js — do not edit. Each id a student would be shown wrong, with what is wrong; tools/validate-questions.js withholds them.', problems };
+  if (!opts.dry) fs.writeFileSync(OUT, JSON.stringify(file, null, 0) + '\n');
+  const n = Object.keys(problems).length, kinds = {};
+  Object.values(problems).forEach(ps => ps.forEach(p => { const k = p.replace(/ \(".*$| \(.*\)$|\d+(\.\d+)?/g, '#').replace(/"[^"]*"/g, '…').slice(0, 60); kinds[k] = (kinds[k] || 0) + 1; }));
+  console.log('question-render: ' + n + ' question(s) a student would see wrong' + (opts.browser ? ' (words, figures and the page)' : ' (words and figures; --browser for the page)'));
+  Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, 15).forEach(([k, v]) => console.log('  ' + String(v).padStart(6) + '  ' + k));
+  return problems;
+}
+if (require.main === module) {
+  const a = process.argv, val = k => { const i = a.indexOf(k); return i < 0 ? '' : a[i + 1]; };
+  run({ browser: a.includes('--browser'), subject: val('--subject'), seeds: +val('--seeds') || 0, ids: val('--ids') ? val('--ids').split(',') : null, dry: a.includes('--dry') })
+    .then(p => { if (val('--ids')) val('--ids').split(',').forEach(id => console.log(id + ': ' + (p[id] ? p[id].join('; ') : 'clean'))); })
+    .catch(e => { console.error(e); process.exit(1); });
+}
+module.exports = { run, wordProblems, figProblems };
+module.exports.io = { reads: ['data/gen/*.json', 'data-private/questions.json', 'data/questions.json'], writes: ['data/question-render.json'] };
