@@ -1506,6 +1506,7 @@ const PERMISSIONS = {
   joinWaitlist: ['member', 'admin'],
   lessonPaid: ['member', 'child', 'admin'],
   lessonSwap: ['member', 'admin'],
+  lessonCame: ['member', 'admin'],
   lessons: ['member', 'child', 'admin'],
   libExport: ['admin'],
   libImport: ['admin'],
