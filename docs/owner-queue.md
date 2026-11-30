@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 30 Nov: the tutor profile from first principles: only the facts a family books by (subject, level, place, time, price, safety), in the booking form's order, each derived (quals, first lesson, venues and travel, Docket gaps, price rules, DBS date and references) with a words.json summary; adjectives, headline and typed years dropped (job profile-fields-30nov, backup first); children see no price (PR 941).
 - [ ] 30 Nov (MAIN, autopilot): Find pathways and titles derived, not hand-made; told when layout and pathways are all good (site-walk green on leaf paths).
 - [ ] 30 Nov (MAIN): hand-made past papers gone; all papers from the machine.
 - [ ] 30 Nov (MAIN): teach Maths, English and Science at GCSE and below with any learner, fully derived.
