@@ -26,6 +26,8 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [ ] 30 Nov: no empty or Coming-soon cards.
 - [ ] 30 Nov: Progress lines say their subject.
 - [x] 30 Nov: PINs stored hashed. (PR 869)
+- [x] 30 Nov: a person's name lives in one place: links, receipts, the events log and session rows keep the id; the name is worked out when read. (backend PR)
+- [x] 30 Nov: the 30 Nov Monday lesson the tutor cancelled stays on the paid invoice, is not taught (no tutor pay), and the family's 2h40 credit is recorded on the lesson. (backend PR)
 - [x] 30 Nov: nothing manual: the PIN backup drops itself at each person's sign-in; the reset PIN held hashed, fresh each time; one-off jobs run after each deploy and every 5 minutes, never waiting for an admin; a backup goes once its job finished and a re-run did nothing. (backend PR)
 - [ ] 30 Nov: question ids immutable, generated words computed, a tenth kept check (check: PR 852).
 - [ ] 30 Nov: a site-wide sweep of ids and facts stored twice.

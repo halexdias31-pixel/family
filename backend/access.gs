@@ -333,7 +333,8 @@ function sessHm_(v) {
 function sessLearners_(d, person) {
   const parents = acceptedParents(S(person.person_id)), payer = parents[0] || person;
   const kids = acceptedChildren(S(payer.person_id)), names = S(d.learners).split(/[,&\n]|\band\b/).map(x => key(x)).filter(Boolean);
-  const named = names.map(nm => kids.find(c => key(personDisplayName(c)) === nm || key(c.first_name) === nm || key(S(c.first_name) + ' ' + S(c.last_name)) === nm))
+  /* `learners` holds ids (names-to-ids-30nov); a name is still read for a row not yet moved */
+  const named = names.map(nm => kids.find(c => key(c.person_id) === nm || key(personDisplayName(c)) === nm || key(c.first_name) === nm || key(S(c.first_name) + ' ' + S(c.last_name)) === nm))
     .filter(Boolean).map(c => S(c.person_id)).filter((x, i, a) => a.indexOf(x) === i);
   const teachesKids = !parents.length && named.length && named.indexOf(S(person.person_id)) === -1;
   const ids = teachesKids ? named : [S(person.person_id)].concat(named.filter(x => x !== S(person.person_id)));
@@ -468,6 +469,97 @@ function venuePhotosIn30NovRun_() {
   return n + ' venue photo(s) kept on Drive (the old addresses in ' + VENUE_PHOTO_BACKUP + ')' + (left.length ? '; not fetched: ' + left.join(' / ') : '');
 }
 /* ---------- THE ONE-OFF JOBS, RUN ONCE, BY THEMSELVES § */
+/* THE 30 NOV LESSON THE TUTOR CANCELLED (owner, 30 Nov): a term already paid keeps its invoice, so the paid session lesson whose 30 Nov
+   occurrence the remake dropped gets that date back in `dates` (the invoice counts it), in `exdate` (not taught, so no tutor pay is owed) with
+   `cancelledBy` tutor, and the family's credit the owner stated as a fact on the lesson (`credit`: minutes, why, on). Owner's facts, not derived. */
+const CANCEL_30NOV = { day: '2026-11-30', minutes: 160, why: 'tutor cancelled the 30 Nov lesson (wrong place): 2h, plus about 40 min of past lateness' };
+function cancel30NovPick_(ls) {
+  const at = lessonOccurPure_(Object.assign({}, ls, { exdate: [] }), CANCEL_30NOV.day).find(d => d.slice(0, 10) === CANCEL_30NOV.day);
+  return S(ls.fromSession) && ls.paid && S(ls.paid.invoice) && S(ls.end) && at ? at : '';
+}
+function cancel30NovWrong_() {
+  const bad = [];
+  read(TAB.people).rows.forEach(r => lessonsOfRow_(r).forEach(ls => { const at = cancel30NovPick_(ls); if (!at) return;
+    const ok = (ls.dates || []).indexOf(at) >= 0 && (ls.exdate || []).indexOf(at) >= 0 && (ls.cancelledBy || {})[at] === 'tutor'
+      && N(ls.tutorPayPence) === N(ls.perLessonPence) * (ls.dates || []).length && (ls.credit || []).some(c => S(c.on) === CANCEL_30NOV.day && N(c.minutes) === CANCEL_30NOV.minutes);
+    if (!ok) bad.push(S(ls.id)); }));
+  return bad;
+}
+function cancel30NovRun_() {
+  clearCache();
+  if (!cancel30NovWrong_().length) return 'nothing to do';
+  let n = 0;
+  withWriteLock_(() => {
+    clearCache();
+    const t = read(TAB.people);
+    t.rows.forEach(r => { const list = lessonsOfRow_(r); let changed = false;
+      list.forEach(ls => { const at = cancel30NovPick_(ls); if (!at) return;
+        ls.dates = (ls.dates || []).concat((ls.dates || []).indexOf(at) >= 0 ? [] : [at]).sort();
+        ls.exdate = (ls.exdate || []).concat((ls.exdate || []).indexOf(at) >= 0 ? [] : [at]);
+        ls.cancelledBy = Object.assign({}, ls.cancelledBy, { [at]: 'tutor' });
+        /* the paid term's totals as invoiced: every booked date at the per-lesson price; the tutor's per-lesson pay likewise (pay counts taught dates only) */
+        ls.totalPence = N(ls.perLessonPence) * ls.dates.length; ls.tutorPayPence = N(ls.perLessonPence) * ls.dates.length;
+        if (!(ls.credit || []).some(c => S(c.on) === CANCEL_30NOV.day)) ls.credit = (ls.credit || []).concat([{ minutes: CANCEL_30NOV.minutes, why: CANCEL_30NOV.why, on: CANCEL_30NOV.day }]);
+        changed = true; n++; });
+      if (changed) { const why = lessonSave_(t, r, list); if (why) throw new Error(why); } });
+  }, { block: true, wait: 30000 });
+  clearCache();
+  return n + ' lesson(s): 30 Nov back as a booked date, cancelled by the tutor, the credit recorded';
+}
+
+/* A NAME IN ONE PLACE (owner, 30 Nov: fixing one spelling took 17 cells): the rows that kept a copy of a person's name beside (or instead of)
+   their id keep only the id; the name is worked out when read (personNameOf_). Family links' `child_typed` where the child is linked;
+   receipts' old `person_name` (its person_id filled first when the name is exactly one person's); the events log's `actor` and `target`
+   when they name exactly one person; session rows' `who` (their person_id says it) and `learners` as ids. A name nobody or two people
+   have, and free text anybody typed (notes, messages, a booking's typed children), stay as they are. Backup first; proof after. */
+const NAMES_BACKUP = 'backup_names_30nov';
+function namesToIdsTodo_() {
+  const todo = [], people = read(TAB.people).rows;
+  const one = v => { const id = personIdOf_(v); return id && people.some(p => S(p.person_id) === id) ? id : ''; };
+  read(TAB.family).rows.forEach(r => { if (S(r.child_id) && S(r.child_typed)) todo.push({ tab: TAB.family, r, field: 'child_typed', to: '' }); });
+  read(TAB.receipts).rows.forEach(r => { if (!S(r.person_name)) return;
+    const id = S(r.person_id) || one(r.person_name);
+    if (!id) return;
+    if (!S(r.person_id)) todo.push({ tab: TAB.receipts, r, field: 'person_id', to: id });
+    todo.push({ tab: TAB.receipts, r, field: 'person_name', to: '' }); });
+  read(TAB.events).rows.forEach(r => ['actor', 'target'].forEach(f => { const v = S(r[f]); if (!v) return;
+    const id = one(v); if (id && id !== v) todo.push({ tab: TAB.events, r, field: f, to: id }); }));
+  storeImg_(TAB.items, ['session']).rows.filter(r => S(r.kind) === 'session').forEach(r => {
+    let d = {}; try { d = JSON.parse(S(r.data_1) || '{}'); } catch (e) { return; }
+    const person = people.find(p => S(p.person_id) === S(d.person_id));
+    if (!person) return;
+    const ids = S(d.learners) ? sessLearners_(d, person).ids : [];
+    const want = S(d.learners) ? ids.join(', ') : '';
+    if (S(d.who) || S(d.learners) !== want) todo.push({ item: r, d, set: { who: '', learners: want } });
+  });
+  return todo;
+}
+function namesToIds30NovRun_() {
+  clearCache();
+  const todo = namesToIdsTodo_();
+  if (!todo.length) return 'nothing to do';
+  const ss = read(TAB.people).sheet.getParent(), bk = ss.getSheetByName(NAMES_BACKUP) || ss.insertSheet(NAMES_BACKUP);
+  const rows = [['tab', 'id', 'field', 'was']].concat([].concat(...todo.map(x => x.item
+    ? Object.keys(x.set).map(f => ['session', S(x.item.id), f, S(x.d[f])])
+    : [[x.tab, S(x.r[Object.keys(x.r).find(k => /_id$/.test(k))] || x.r._row), x.field, S(x.r[x.field])]])));
+  const n0 = bk.getLastRow(), at = n0 ? n0 + 1 : 1, put = n0 ? rows.slice(1) : rows;
+  bk.getRange(at, 1, put.length, 4).setValues(put);
+  const back = bk.getRange(at, 1, put.length, 4).getValues();
+  if (!put.every((r, i) => r.every((c, j) => S(back[i][j]) === S(c)))) throw new Error('the backup did not read back - nothing changed');
+  withWriteLock_(() => {
+    const tabs = {};
+    todo.forEach(x => {
+      if (x.item) { Object.assign(x.d, x.set); const it = storeImg_(TAB.items, ['session']).sheet; it.getRange(x.item._row, 3).setValue(JSON.stringify(x.d)); return; }
+      const t = tabs[x.tab] || (tabs[x.tab] = read(x.tab));
+      setCell(t, x.r, x.field, x.to);
+    });
+  }, { block: true, wait: 30000 });
+  POST_WROTE = true;
+  clearCache();
+  return todo.length + ' name copies replaced by ids or emptied (each old value in ' + NAMES_BACKUP + ')';
+}
+function proofNamesToIds_() { const n = namesToIdsTodo_().length; return n ? n + ' name copies left' : ''; }
+
 /* EACH ONE-OFF JOB'S PROOF (owner, 30 Nov): what its result must look like, read from the Ledger after it runs; '' when it holds, else
    what is wrong. The runner (setup.gs autoMigrate_) marks a job done only when its proof holds. */
 function proofSessionLessons_() { const b = sessionWrong_(); return Object.keys(b).map(k => k + ': ' + b[k]).join('; '); }
@@ -551,6 +643,17 @@ const MIGRATIONS = [
     backups: [],
     what: "the regular clients' lessons not as their session rows say (a day range read as its ends, a paying parent listed as a learner, an online Meet link missed) made again",
     run: () => sessionDaysFix30NovRun_() },
+  { id: 'names-to-ids-30nov',
+    retry: true,
+    backups: [NAMES_BACKUP],
+    proof: () => proofNamesToIds_(),
+    what: "a person's name kept only on their own record: links, receipts, the events log and session rows keep the id, the name worked out when read (backup first)",
+    run: () => namesToIds30NovRun_() },
+  { id: 'lesson-cancel-30nov',
+    retry: true,
+    proof: () => cancel30NovWrong_().join(', '),
+    what: "the paid term's 30 Nov lesson the tutor cancelled: back as a booked date (the paid invoice unchanged), not taught (no tutor pay), and the family's 2h40 credit recorded on the lesson",
+    run: () => cancel30NovRun_() },
   /* `people-availability-30nov` ran and did nothing on the items-backed people tab (its id spent); this is the job done right. */
   { id: 'people-availability-fix-30nov',
     proof: () => proofNoAvailability_(),

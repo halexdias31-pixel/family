@@ -2,8 +2,11 @@
 # The runner builds from the committed sources (`node tools/build.js --fast`, no data-private/: the steps that need it skip and their
 # committed output is served), then serves only what the site serves.
 name: Pages
+# DEPLOYS ONLY GREEN (owner, 30 Nov): it runs when the Checks workflow has passed on main.
 on:
-  push:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 permissions:
@@ -15,12 +18,15 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
