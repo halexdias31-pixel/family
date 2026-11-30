@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 30 Nov: Claude may look at the site: tools/site-walk.js walks it headless as each role after a deploy and reports failures (report-only).
 - [ ] 30 Nov: the circle top-right goes; settings are reached through your own account.
 - [ ] 30 Nov: "@family." goes; the logo sits above Find.
 - [ ] 30 Nov: the Docket lives inside your account.
