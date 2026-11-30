@@ -391,7 +391,7 @@ function moveTell_(j, act, me, text, target, others) {
    at once and the tutor is told (their availability is their yes in advance). Lessons run every week from the start date to the end date, no holiday
    skipped (owner, 28 Nov); a single lesson can be moved. "Make it a lesson" (makeLesson) turns a Docket event into one, the same item:
    it leaves the Docket cell and is kept once, in the learner's `lessons` cell (booking.gs), which every Docket it is shared with reads (lessons);
-   money counts only from that day (`from`) to the end date. A guest's booking is a request to the owner (lessonRequest), no sign-in.
+   money counts only from that day (`from`) to the end date. A guest is asked to sign in (owner, 30 Nov).
    tools/lesson-book.js checks it. */
 const LESSON_DMY_ = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
 const LESSON_DAYS_ = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -512,10 +512,10 @@ function lessonTell_(saved, me, tutor) {
 }
 function postAddLesson_(body, action, began) {
   const me = findPerson('', S(body.personId));
-  if (!me) return postLessonRequest_(body, action, began);
+  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
   if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
   /* NO PREFERENCE (owner, 28 Nov): no tutor named goes to the owner as an unpriced request, priced when a tutor takes it; a named tutor is still checked. */
-  if (lessonOpenAsk_(body)) return postLessonRequest_(Object.assign({}, body, { guestName: personDisplayName(me), guestContact: S(me.email) || S(me.phone), member: true }), action, began);
+  if (lessonOpenAsk_(body)) return postLessonRequest_(Object.assign({}, body, { guestName: personDisplayName(me), guestContact: S(me.email) || S(me.phone) }), action, began);
   const it = { id: newId_('L-'), start: S(body.start).slice(0, 16), rrule: S(body.rrule).slice(0, 120),
     rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_).slice(0, 20) };
   const got = lessonShape_(me, body, it);
@@ -561,8 +561,7 @@ function docketTake_(t, me, at, it) {
 }
 /* A BOOKING WITH NO TUTOR NAMED ("No preference", "any" or blank). */
 const lessonOpenAsk_ = body => !S(body.tutorId) && (!S(body.tutor) || /^(no preference|any)$/i.test(S(body.tutor)));
-/* --- A GUEST'S BOOKING (owner, 28 Nov: "let the booking go through... as uniform as possible"): no sign-in asked; the same form's answers go to
-   the owner as a request with the guest's name and contact, and the owner makes it a lesson. Nothing is kept on the site. */
+/* --- A REQUEST WITH NO TUTOR NAMED (owner, 28 Nov): a signed-in family's answers go to the owner with their name and contact; the owner makes it a lesson. */
 function postLessonRequest_(body, action, began) {
   const name = S(body.guestName).slice(0, 80), contact = S(body.guestContact).slice(0, 120);
   if (!name || !contact) return jsonOut({ error: 'Your name and a phone number or email, so we can reply.', why: 'no-contact' });
@@ -571,7 +570,7 @@ function postLessonRequest_(body, action, began) {
   const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
     ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Last lesson', S(body.end)], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
     ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, 300));
-  notify(owner, 'Lesson request: ' + name, (body.member ? 'A family asked for a lesson with no preference of tutor: no tutor is named, so it is unpriced until one takes it.\n\n' : 'A visitor asked for a lesson (not signed in).\n\n') + lines.join('\n') + '\n\nReply to them, then add it as a lesson.\n\n— @family.', 'bookings');
+  notify(owner, 'Lesson request: ' + name, 'A family asked for a lesson with no preference of tutor: no tutor is named, so it is unpriced until one takes it.\n\n' + lines.join('\n') + '\n\nReply to them, then add it as a lesson.\n\n— @family.', 'bookings');
   return jsonOut({ success: true, requested: true });
 }
 /* --- THE LESSONS A PERSON MAY SEE: their own, their children's, the ones they pay for or teach, and every one for an admin; each as

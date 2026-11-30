@@ -2,7 +2,7 @@
 const FINDER_TAGS = {
 "facets": "forLabel,kindLabel,toolName,kindOwn,profileType,settingFor,venueArea,venueFor,venueSize,partnerStatus,foodMeal,foodShop,taskList,taskRepeat,taskDone,subject,shelf,wReligion,histKind,wCollection,histPart,wWork,wSection,wSource,wLanguage,wForm,wAuthor,wText,wBook,wChapter,wUnit,wPrimacy,mScope,mMake,mModel,mGen,mEngine,mSystem,pcType,pcSocket,pcIface,pcLinks,mPhase,mMarket,mYears,mSize,mValves,mBadge,mFuel,mPart,mPrice,cCategory,cGroup,cPeriod,cState,fighter,decade,division,boutRound,boutMethod,boutWinner,boutEvent,histEra,histMaterial,histFormat,histRole,personName,personYears,personFrom,histRepository,histSide,histFound,histDated,histTheatre,required,level,documentType,keystage,yearGroup,bandValue,topic,subTopic,topicPart,topicDetail,topicPoint,examBoard,specTopic,specPoint,tier,examYear,examMonth,examDay,paperId,paperSection,qNumber,qPart,qSub,marks,needCalc,needs,myTried,myResult,source",
 "same": {
-"kindLabel=Find&forLabel=Booking": ["kindOwn",[["Booking form"],["Staff"],["Levels"]],[1,1,2],4,["Booking form","Staff","Levels"]],
+"kindLabel=Find&forLabel=Booking": ["kindOwn",[["Lesson form"],["Staff"],["Levels"]],[1,1,2],4,["Lesson form","Staff","Levels"]],
 "kindLabel=Find&forLabel=Learning&kindOwn=Practicals": ["subject",[["Biology"],["Chemistry"],["Maths"],["Physics"]],[12,26,10,29],77,["Biology","Chemistry","Maths","Physics"]],
 "kindLabel=Find&forLabel=Learning&kindOwn=Projects": ["subject",[["Design and Technology"],["English Language"],["Maths"]],[1,3,5],9,["Design and Technology","English Language","Maths"]],
 "kindLabel=Find&forLabel=Learning&kindOwn=Library": ["subject",[["Art and Design"],["Astronomy"],["Biology"],["Business"],["Chemistry"],["Citizenship"],["Classical Civilisation"],["Computer Science"],["Design and Technology"],["Drama"],["Economics"],["English Language"],["English Literature"],["Food Preparation and Nutrition"],["French"],["Further Maths"],["Geography"],["German"],["History"],["Latin"],["Maths"],["Mechanics"],["Media Studies"],["Music"],["Non-verbal Reasoning"],["Phonics"],["Physical Education"],["Physics"],["Politics"],["Psychology"],["Religious Studies"],["Russian"],["Sociology"],["Spanish"],["Statistics"],["Study Skills"],["Verbal Reasoning"]],[8,14,142,35,576,10,10,45,49,8,28,178,5213,8,41,34,34,14,3664,14,189,76,10,9,14,12,269,132,16,27,177988,15,24,41,16,14,21],188994,["Art and Design","Astronomy","Biology","Business","Chemistry","Citizenship","Classical Civilisation","Computer Science","Design and Technology","Drama","Economics","English Language","English Literature","Food Preparation and Nutrition","French","Further Maths","Geography","German","History","Latin","Maths","Mechanics","Media Studies","Music","Non-verbal Reasoning","Phonics","Physical Education","Physics","Politics","Psychology","Religious Studies","Russian","Sociology","Spanish","Statistics","Study Skills","Verbal Reasoning"]],
@@ -14405,29 +14405,17 @@ const kidsNote = noKids
 + ', so we cannot ask which of them this is for — the seats will just say ', { b: 'Child' }, '. '
 + (mine ? text_('ask-us-to-add-them-and') : text_('add-them-to-that-account-and'))] })
 : '';
-const guest = !USER ? cardBlocks_([{ type: 'group', tag: 'label', text: 'Your name ', blocks: [{ type: 'control', attrs: { id: 'book-guest-name', maxlength: '80', autocomplete: 'name' } }] },
-{ type: 'group', tag: 'label', text: 'Phone or email ', blocks: [{ type: 'control', attrs: { id: 'book-guest-contact', maxlength: '120', autocomplete: 'email' } }] }]) : '';
+const guest = !USER ? cardBlock_({ type: 'paperNote', text: text_('sign-in-to-book-your-account') }) : '';
 const foot = (USER && !may_('prices') ? cardBlock_({ type: 'paperNote', look: 'rc-kid', text: KID_ASK_PARENT }) : guest) + policyLinks_('family');
 const money_ = bookBreakdown(L, foot);
 const head = `${kidsNote}${money_ || ''}`;
-const tiles = [].concat(USER && !may_('prices') ? null : { tone: 'buy', act: 'book-send' },
+const tiles = [].concat(!USER || !may_('prices') ? null : { tone: 'buy', act: 'book-send' },
 { act: 'book-share' },
 typeof suggestOpts_ === 'function' ? suggestOpts_('widget', 'booking', 'Booking') : null).filter(Boolean);
 return { html: head || cardBlock_({ type: 'paperNote', text: text_('not-enough-answered-to-price-it') }), tiles };
 }
 on('book-send', el => {
-if (!USER) {
-const said = $('book-said'), spec = bookSpec(), L = bookPrice(), first = (L && L.sessionDates || [])[0], hhmm = String(spec.time || '').slice(0, 5);
-const nm = String(($('book-guest-name') || {}).value || '').trim(), ct = String(($('book-guest-contact') || {}).value || '').trim();
-if (!nm || !ct) { if (said) tell_(said, 'error', 'Your name and a phone number or email, so we can reply.'); return; }
-el.disabled = true;
-send_({ action: 'addLesson', guestName: nm, guestContact: ct, tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
-subject: (spec.subjects || []).join(', '), level: spec.level, venue: BOOKING.loc, message: BOOKING.note || '',
-start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Number(BOOKING.minutes) || Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: BOOKING.endDate || '' })
-.then(d => { el.disabled = false; if (d && d.error) throw new Error(d.error); toast('Sent — we will reply to you'); resetBooking_(); })
-.catch(err => { el.disabled = false; if (said) tell_(said, 'error', why_(err)); });
-return;
-}
+if (!USER) { toast(text_('sign-in-to-book-your-account')); return; }
 const said = $('book-said');
 const L = bookPrice();
 el.disabled = true;

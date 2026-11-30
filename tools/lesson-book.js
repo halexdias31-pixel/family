@@ -5,7 +5,7 @@
    Wednesday evenings, a stranger, an admin), the clock 20 Nov 2026; js/map.js dkLessonLine_ for what each copy draws. One check per thing a
    person notices:
    make-it-a-lesson keeps one item (the Docket event becomes the lesson, same id, held once); the payer and the learner see it (the same record);
-   a child sees no price; a guest's booking reaches the owner as a request (name and contact, nothing written); lessons run every week from the
+   a child sees no price; a guest is asked to sign in to book (owner, 30 Nov); lessons run every week from the
    start date to the end date, a bank holiday and a half-term not skipped (owner, 28 Nov), and a weekly lesson with no end date runs until stopped (owner, 29 Nov: its dates go on a year ahead, no end kept); the paid tick is the admin's alone; there is no payment code path for a lesson; the Join button shows the
    Meet link on every copy. And kept from before: booked at once inside the tutor's free time, refused outside it or on a clash, a child or a
    stranger cannot book, live bookings moved (backup first, re-run a no-op). Each rule proved by breaking the result (--prove prints it).
@@ -96,10 +96,9 @@ function scene() {
   m.bankBooked = w.call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-TUT', start: '2027-04-26T17:00', minutes: 60, rrule: 'FREQ=WEEKLY', end: '2027-06-07' });
   /* NO END DATE (owner, 29 Nov): weekly from 23 Nov, runs until stopped (its own sheet). */
   m.noEnd = world().call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-T2', start: '2026-11-23T17:00', minutes: 60, rrule: 'FREQ=WEEKLY' });
-  /* (6) A GUEST: no sign-in; the request reaches the owner with the name and contact; nothing is written. */
+  /* (6) A GUEST: refused, asked to sign in (owner, 30 Nov); nothing written, nothing mailed. */
   const g = world(), before = JSON.stringify(g.B.tabs.items.v);
   m.guest = g.call('postAddLesson_', { guestName: 'Gil Madeup', guestContact: 'gil@example.test', subject: 'Maths', tutor: 'Tam Madeup', start: '2026-11-25T17:00', rrule: 'FREQ=WEEKLY' });
-  m.guestNoContact = g.call('postAddLesson_', { guestName: 'Gil Madeup', subject: 'Maths' });
   m.guestMail = g.told.filter(t => t.mail && t.to === 'owner@example.test');
   m.guestWrote = JSON.stringify(g.B.tabs.items.v) !== before;
   /* (7) THE MOVE: two live bookings (one paid, for the child; one awaiting a tutor's answer, for the parent), one cancelled, one past. */
@@ -133,8 +132,7 @@ const RULES = [
     && m.madeSeen['P-KID'][0].id === EVENT.id && m.madeSeen['P-TUT'].length === 1 && m.madeSeen['P-STR'].length === 0],
   ['a child sees no price: not in her copy, not on her Docket line', m => MONEY.every(k => !(k in m.seen['P-KID'][0])) && !/Pence|"paid"/.test(JSON.stringify(m.seen['P-KID']))
     && !/£/.test(m.drawn['P-KID'].text) && /£/.test(m.drawn['P-PAR'].text) && m.seen['P-PAR'][0].perLessonPence === PENCE],
-  ['a guest\'s booking reaches the owner as a request with their name and contact, nothing written, no sign-in asked', m => m.guest && m.guest.success === true && m.guest.requested === true
-    && m.guestMail.length === 1 && /Gil Madeup/.test(m.guestMail[0].body + m.guestMail[0].subj) && /gil@example\.test/.test(m.guestMail[0].body) && !m.guestWrote && err(m.guestNoContact)],
+  ['a guest\'s booking is refused (sign in first), nothing written, nothing mailed', m => err(m.guest) && m.guestMail.length === 0 && !m.guestWrote],
   ['every week from the start date to the end date: a bank holiday (the one formula) is not skipped', m => m.bankList.length === 1 && m.bankShared && m.bank.dates.indexOf('2027-05-03T17:00') >= 0
     && m.bank.dates.length === 7 && m.bankBooked && m.bankBooked.success && m.bankBooked.lesson.dates.indexOf('2027-05-03T17:00') >= 0 && m.bankBooked.lesson.exdate.length === 0
     && m.bankBooked.lesson.dates.slice(-1)[0] === '2027-06-07T17:00'],
@@ -157,7 +155,7 @@ function prove(m) {
   const cp = o => JSON.parse(JSON.stringify(o));
   const breaks = [x => { x.made.push(cp(x.made[0])); }, x => { x.everywhere = 2; }, x => { x.parTodo.lists[0].items.push({ id: EVENT.id }); }, x => { x.made[0].id = 'other'; },
     x => { x.made[0].dates.unshift('2026-11-18T17:00'); }, x => { x.madeSeen['P-KID'] = []; }, x => { x.madeSeen['P-PAR'][0].id = 'copy'; },
-    x => { x.seen['P-KID'][0].perLessonPence = 1; }, x => { x.drawn['P-KID'].text += ' £25.00'; }, x => { x.guestMail = []; }, x => { x.guestWrote = true; }, x => { x.guest = { error: 'sign in' }; },
+    x => { x.seen['P-KID'][0].perLessonPence = 1; }, x => { x.drawn['P-KID'].text += ' £25.00'; }, x => { x.guestMail = [{}]; }, x => { x.guestWrote = true; }, x => { x.guest = { success: true }; },
     x => { x.bank.dates.splice(x.bank.dates.indexOf('2027-05-03T17:00'), 1); }, x => { x.bankShared = false; }, x => { x.bankBooked.lesson.exdate.push('2027-05-03T17:00'); }, x => { x.bank.dates.splice(x.bank.dates.indexOf('2027-05-31T17:00'), 1); }, x => { x.noEnd = { error: 'When is the last lesson?' }; }, x => { x.noEnd.lesson.dates = x.noEnd.lesson.dates.slice(0, 4); }, x => { x.made[0].dates.push('2026-12-23T17:00'); },
     x => { x.paidByPar = { success: true }; }, x => { x.seenPaid['P-PAR'][0].paid = {}; }, x => { x.drawn['P-KID'].tiles += 'Paid'; }, x => { x.checkout = { url: 'https://x' }; },
     x => { x.drawn['P-KID'].tiles = ''; }, x => { x.kidCell[0].meet = ''; }, x => { x.outside = { success: true }; }, x => { x.toldTutor = [{ m: 'please accept' }]; },
@@ -182,8 +180,8 @@ function run() {
   checks.push(['no payment code for lessons: no lesson checkout, Stripe call, refund, payment link or early-start tick', () => sec.length > 1000 && !/stripe|checkout|refund|payIntent|earlyStart|UrlFetchApp/i.test(sec)
     && !/lessonCheckout_|lessonPaid_\(|earlyStart|lessonStripeRefund_|refundedPence/.test(gs + rec + map) && !/createCheckout', lessonId/.test(rec) && !words['lesson-early-start'] && !words['err-tick-early-start']]);
   const perms = JSON.parse(text('data/settings/permissions.json')), allow = (role, a) => (perms.find(p => p.kind === 'action' && p.role === role && p.action === a) || {}).allow;
-  checks.push(['a guest\'s booking is sent (addLesson open to anyone, so the guest rule does not drop it); make and paid are not', () => allow('anyone', 'addLesson') === true && allow('anyone', 'makeLesson') === false
-    && allow('anyone', 'lessonPaid') === false && /if \(!USER\) \{[\s\S]{0,1200}action: 'addLesson', guestName/.test(rec)]);
+  checks.push(['a guest may not add, make or tick a lesson; the form sends no guest request', () => allow('anyone', 'addLesson') === false && allow('anyone', 'makeLesson') === false
+    && allow('anyone', 'lessonPaid') === false && !/book-guest-|guestName/.test(rec)]);
   checks.push(['the move ran and was cut: MIGRATIONS keeps its id spent (owner, 29 Nov)', () => /Every job before 29 Nov ran and was cut[^*]*\bbookings-lessons-27nov\b/.test(acc) && !/id: 'bookings-lessons-27nov'/.test(acc)]);
   checks.push(['the Docket draws the shared lessons and offers Make it a lesson on an event', () => /dkLessonBlocks_\(now\)/.test(map) && /act: 'dk-mk'/.test(map) && /action: 'makeLesson'/.test(map)]);
   checks.forEach(([name, f]) => { let ok = false; try { ok = f(); } catch (x) { ok = false; } if (!ok) bad.push(name); });

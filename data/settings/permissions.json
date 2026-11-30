@@ -1,5 +1,5 @@
 [
-{"kind":"action","role":"anyone","action":"addLesson","allow":true},
+{"kind":"action","role":"anyone","action":"addLesson","allow":false},
 {"kind":"action","role":"member","action":"addLesson","allow":true},
 {"kind":"action","role":"child","action":"addLesson","allow":true},
 {"kind":"action","role":"admin","action":"addLesson","allow":true},

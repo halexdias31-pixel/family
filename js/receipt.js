@@ -640,10 +640,8 @@ function drawBooker_() {
   /* THE RUNNING BREAKDOWN. § */
   /* ---------- THE ACTIONS ARE PRINTED ON THE PAPER § */
   /* A CHILD ASKS A PARENT, NOT THE BUSINESS (398): no price reaches her, so the parent books it. Share stays — it is how she shows them. */
-  /* A GUEST BOOKS TOO (owner, 28 Nov: "let the booking go through... as uniform as possible"): the same form, no sign-in asked, only a name and a
-     way to reply; it reaches the owner as a request (addLesson → lessonRequest, backend/post-booking.gs). No price is shown to a guest. */
-  const guest = !USER ? cardBlocks_([{ type: 'group', tag: 'label', text: 'Your name ', blocks: [{ type: 'control', attrs: { id: 'book-guest-name', maxlength: '80', autocomplete: 'name' } }] },
-    { type: 'group', tag: 'label', text: 'Phone or email ', blocks: [{ type: 'control', attrs: { id: 'book-guest-contact', maxlength: '120', autocomplete: 'email' } }] }]) : '';
+  /* A GUEST IS ASKED TO SIGN IN TO BOOK (owner, 30 Nov: no signed-out request box). No price is shown to a guest. */
+  const guest = !USER ? cardBlock_({ type: 'paperNote', text: text_('sign-in-to-book-your-account') }) : '';
   const foot = (USER && !may_('prices') ? cardBlock_({ type: 'paperNote', look: 'rc-kid', text: KID_ASK_PARENT }) : guest) + policyLinks_('family');
   const money_ = bookBreakdown(L, foot);
 
@@ -654,7 +652,7 @@ function drawBooker_() {
   /* THE PAPER IS THE WHOLE THING NOW. The note box moved into it as a row, the buttons are printed
      on it above the barcode, and what is left out here is nothing at all. */
   /* THE CARD'S ROUND ROW (owner, 12 Nov): Send leads; findCard lifts this top-level row into the card's one row. */
-  const tiles = [].concat(USER && !may_('prices') ? null : { tone: 'buy', act: 'book-send' },
+  const tiles = [].concat(!USER || !may_('prices') ? null : { tone: 'buy', act: 'book-send' },
     { act: 'book-share' },
     /* REPORT OR SUGGEST A CHANGE ON THE BOOKING FORM TOO (489). */
     typeof suggestOpts_ === 'function' ? suggestOpts_('widget', 'booking', 'Booking') : null).filter(Boolean);
@@ -662,19 +660,7 @@ function drawBooker_() {
 }
 
 on('book-send', el => {
-  /* A GUEST'S BOOKING IS A REQUEST TO THE OWNER (owner, 28 Nov): the same answers, their name and contact; nothing kept, no sign-in asked. */
-  if (!USER) {
-    const said = $('book-said'), spec = bookSpec(), L = bookPrice(), first = (L && L.sessionDates || [])[0], hhmm = String(spec.time || '').slice(0, 5);
-    const nm = String(($('book-guest-name') || {}).value || '').trim(), ct = String(($('book-guest-contact') || {}).value || '').trim();
-    if (!nm || !ct) { if (said) tell_(said, 'error', 'Your name and a phone number or email, so we can reply.'); return; }
-    el.disabled = true;
-    send_({ action: 'addLesson', guestName: nm, guestContact: ct, tutor: spec.tutor, learner: (BOOKING.kids || []).filter(Boolean)[0] || '',
-      subject: (spec.subjects || []).join(', '), level: spec.level, venue: BOOKING.loc, message: BOOKING.note || '',
-      start: (first instanceof Date ? first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-' + String(first.getDate()).padStart(2, '0') : '') + (hhmm ? 'T' + hhmm : ''), minutes: String(Number(BOOKING.minutes) || Math.round((Number(spec.hours) || 1) * 60)), rrule: 'FREQ=WEEKLY', end: BOOKING.endDate || '' })
-      .then(d => { el.disabled = false; if (d && d.error) throw new Error(d.error); toast('Sent — we will reply to you'); resetBooking_(); })
-      .catch(err => { el.disabled = false; if (said) tell_(said, 'error', why_(err)); });
-    return;
-  }
+  if (!USER) { toast(text_('sign-in-to-book-your-account')); return; }
   const said = $('book-said');
   const L = bookPrice();
   el.disabled = true;
