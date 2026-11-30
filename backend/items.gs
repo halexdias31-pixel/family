@@ -395,8 +395,16 @@ function itemPut_(kind, row, cells) {
   /* A CHANGED ROW's columns must be there (setCells would drop a cell unseen); a NEW row takes what its tab has, as addRow always did. */
   const miss = row && !t.moved ? Object.keys(cells).filter(c => t.headers.indexOf(c) < 0) : []; /* a moved kind's row is JSON: any field */
   if (miss.length) return 'The ' + kind + ' tab has no ' + miss.join(', ') + ' column: open the site once as an admin — nothing was saved.';
-  if (cell) (cell.fields || []).forEach(F => { if (cells[F.f] !== undefined && F.max && S(cells[F.f]).length > F.max) miss.push(F.f); });
-  if (miss.length) return 'That is too much to keep (' + miss.join(', ') + ').';
+  /* EVERY CELL AGAINST ITS DECLARATION (owner, 30 Nov: validation from the schema at save): each written field a person gives is held to its
+     kinds.json type, limits and options (itemField_, as itemSave_ is); a new row's needed fields must be there. Nothing is written on a refusal. */
+  const bad = [];
+  ((cell || spec).fields || []).filter(F => (F.given_by || 'person') === 'person').forEach(F => {
+    const v = cells[F.f];
+    if (v === undefined) { if (!row && F.need) bad.push(F.f + ' is needed.'); return; }
+    if (v instanceof Date) return;
+    const r = itemField_(Object.assign({}, F, { need: !row && F.need }), v);
+    if (r.bad) bad.push(r.bad); });
+  if (bad.length) return bad.join(' ') + ' Nothing was saved.';
   if (row) setCells(t, row, cells); else addRow(t, cells);
   clearCache();
   return '';
