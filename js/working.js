@@ -1,6 +1,5 @@
 /* ---------- WORKING (501): no photo is taken or marked any more (owner, 22 Nov: "no more photo marking") -- children draw on screen.
    What stays: a part's row as the type reads it, the phone's photo shrink (work-file.js scans a page with it), and old saved working, seen by who may. */
-const WORK_EDGE = 1600, WORK_BYTES = 500 * 1024;
 
 /* A PART AS ITS TYPE READS IT (qtypes.js): the row with the item's own fields over it -- the keypad and the tool row ask it. */
 function workRow_(x) {
@@ -10,31 +9,8 @@ function workRow_(x) {
     choices: (x.choices || []).join('|'), choice_right: (x.choiceRight || []).join('|'), marks: x.marks, subject: x.subject || r.subject });
 }
 
-/* ---------- SHRUNK ON THE PHONE: long edge 1600px, JPEG 0.8, stepped down until it is under 500 KB. */
-function workShrink_(file) {
-  return new Promise((ok, bad) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const s = Math.min(1, WORK_EDGE / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.naturalWidth * s));
-        c.height = Math.max(1, Math.round(img.naturalHeight * s));
-        const g = c.getContext('2d');
-        g.fillStyle = token_('--white', 'white');
-        g.fillRect(0, 0, c.width, c.height);
-        g.drawImage(img, 0, 0, c.width, c.height);
-        let q = 0.8, out = c.toDataURL('image/jpeg', q);
-        while (workBytes_(out) > WORK_BYTES && q > 0.35) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
-        URL.revokeObjectURL(url);
-        workBytes_(out) > WORK_BYTES ? bad(new Error('too big')) : ok(out);
-      } catch (e) { URL.revokeObjectURL(url); bad(e); }
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('not a picture')); };
-    img.src = url;
-  });
-}
+/* ---------- SHRUNK ON THE PHONE: the one shrink (messages.js picShrink_), on white. */
+const workShrink_ = file => picShrink_(file, { white: true }).then(d => d || Promise.reject(new Error('not a picture')));
 const workBytes_ = d => Math.floor((String(d).length - String(d).indexOf(',') - 1) * 3 / 4);
 
 /* ---------- SEEN BY WHO MAY (`workingOf`): student, accepted parent, admin; fetched on the tap. § */

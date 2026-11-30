@@ -28,8 +28,10 @@ const outHash = t => require('crypto').createHash('sha256').update(t).digest('he
 /* FRESH WITHOUT A WALK: what health.js --changed asks before it warns that this file wants re-running. */
 const fresh = () => { try { return fs.readFileSync(STAMP, 'utf8').trim() === inputsHash() + ' ' + outHash(fs.readFileSync(OUT, 'utf8')); } catch (e) { return false; } };
 module.exports = { fresh };
-/* HOW MANY ANSWERS DEEP (1070: 1 → 3): a finger taps three menus in before the library lands, and each must already be the final answer. */
-const DEPTH = 3;
+/* HOW MANY ANSWERS DEEP (owner, 30 Nov: one tap away from what is on screen): the first screen and its answers' questions. Past that the phone
+   narrows the current question's answers itself as each step lands (js/find-quick.js frontWarm_). The whole tree was measured (30 Nov):
+   depth 3 is 64 KB (15 KB gzip), 4 is 113 KB (24 KB), the full walk did not finish in 15 minutes: too big to ship once. */
+const DEPTH = 1;
 /* (THE DEEPER WALK UNDER PRACTICE'S DOORS went with the hand-made doors, 28 Nov: no door had been marked `practice` since 26 Nov, so it walked nothing.) */
 /* AND THE PLACES A CHECK HOLDS THE FUNNEL TO (check-writings: Religion is asked first in Find › Learning › Religious Studies). */
 const NAMED = [[{ field: 'kindLabel', value: 'Find' }, { field: 'forLabel', value: 'Learning' }, { field: 'subject', value: 'Religious Studies' }]];

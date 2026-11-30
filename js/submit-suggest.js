@@ -57,12 +57,11 @@ function flagShot_(el) {
     const u = URL.createObjectURL(p.blob), img = new Image();
     img.onerror = () => { URL.revokeObjectURL(u); no(new Error('flag picture')); };
     img.onload = () => {
-      const k = p.w / r.width, sw = (x1 - x0) * k, sh = (y1 - y0) * k, f = Math.min(1, 1000 / sw);
+      const k = p.w / r.width, sw = (x1 - x0) * k, sh = (y1 - y0) * k, f = Math.min(1, picEdge_() / Math.max(sw, sh));
       const cv = document.createElement('canvas'); cv.width = Math.round(sw * f); cv.height = Math.round(sh * f);
       cv.getContext('2d').drawImage(img, x0 * k, y0 * k, sw, sh, 0, 0, cv.width, cv.height);
       URL.revokeObjectURL(u);
-      let d = ''; for (const q of [0.7, 0.5, 0.35]) { d = cv.toDataURL('image/jpeg', q); if (d.length < 400000) break; }
-      ok(d.length < 400000 ? d : '');
+      ok(cv.toDataURL('image/jpeg'));
     };
     img.src = u;
   }));

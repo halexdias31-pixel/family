@@ -311,9 +311,8 @@ addEventListener('click', e => {
 function motionOK_() {
   try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; }
 }
-/* THE STYLESHEET'S `--dur-*` AND `--ease-*`, in ms and as curves, read once they exist; the fallbacks are the same numbers, for a page whose CSS has not arrived. */
-const MOTION_FALL_ = { press: 0, quick: 120, enter: 220, exit: 180, move: 280, mark: 1300,
-  out: 'cubic-bezier(.2, .8, .2, 1)', in: 'cubic-bezier(.4, 0, 1, 1)', spring: 'cubic-bezier(.2, .9, .3, 1)' };
+/* THE STYLESHEET'S `--dur-*` AND `--ease-*`, in ms and as curves, read once they exist (style.css is the one source); before its CSS arrives a page does not move. */
+const MOTION_FALL_ = { press: 0, quick: 0, enter: 0, exit: 0, move: 0, mark: 0, out: 'linear', in: 'linear', spring: 'linear' };
 let MOTION_READ_ = null;
 function motionRead_() {
   if (MOTION_READ_) return MOTION_READ_;
