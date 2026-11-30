@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/* @family. — tools/css-rules.js LAYOUT BUGS MADE IMPOSSIBLE BY DESIGN, CHECKED AS CODE (owner, 30 Nov: "no browser check at all, including for
+   looks"). Every rule of css/*.css is read, and each declaration that can cut, spill or cover text is named:
+     fixed size        width / height / max-width / max-height a literal length (px, rem, em, ch, vw) where a token or the content
+                       should decide; a min- size is a floor and is allowed.
+     literal size      padding, margin, gap, border-radius, font-size, line-height, top/right/bottom/left a literal length, not a token
+                       (var(--…)); 0, auto, %, inherit and calc() of tokens are allowed.
+     clipped text      white-space: nowrap or text-overflow: ellipsis: ellipsis never beats wrap.
+     round, unbounded  a pill radius (--r-round or a literal over 99) on a rule that bounds no height with a token: a box that grows
+                       with its words becomes a disc (the grey disc, 30 Nov).
+     over the answer   position: absolute or fixed under a question, answer or card selector: nothing may sit on the answer area.
+     no wrap in a track  display: grid or flex with no min-width: 0 and no overflow-wrap anywhere in the rule's children rule.
+   A declaration that is meant may say so on its own line: a `css-ok: <reason>` comment after it. Out: one line per finding, then
+   `css-rules: N findings` per rule; --fail exits 1 on any. Read by tools/build.js. */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const DIR = path.join(ROOT, 'css');
+
+const LIT = /(?:^|[\s(,])-?\d*\.?\d+(px|rem|em|ch|vw|vh|pt)\b/;
+const tokenOnly = v => !LIT.test(v.replace(/var\([^)]*\)/g, ''));
+function rules(src) {
+  const out = [], s = src.replace(/\/\*(?![\s\S]*?css-ok)[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
+  const re = /([^{}]+)\{([^{}]*)\}/g; let m;
+  while ((m = re.exec(s))) {
+    const sel = m[1].trim(); if (!sel || sel.startsWith('@')) continue;
+    const line = s.slice(0, m.index + m[0].indexOf(m[1].trim())).split('\n').length;
+    const decls = m[2].split(';').map(d => { const i = d.indexOf(':'); return i < 0 ? null : { p: d.slice(0, i).trim().toLowerCase(), v: d.slice(i + 1).trim(), ok: /css-ok/.test(d) }; })
+      .filter(d => d && d.p && !d.p.startsWith('--'));
+    out.push({ sel, line, decls });
+  }
+  return out;
+}
+/* A RADIUS IS A PILL'S WHEN IT RESOLVES (through the tokens) to more than a tap: every box it sits on becomes a disc as it grows. */
+let TOK = null;
+let READ = f => fs.readFileSync(path.join(DIR, f), 'utf8');
+const tokens = () => TOK || (TOK = (() => { const t = {}; fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { const re = /(--[\w-]+)\s*:\s*([^;]+);/g; let m; let src = ''; try { src = READ(f); } catch (e) { return; } while ((m = re.exec(src))) if (!(m[1] in t)) t[m[1]] = m[2].replace(/\/\*[\s\S]*$/, '').trim(); }); return t; })());
+function remOf(v, d = 0) {
+  if (d > 20) return NaN; v = String(v).trim();
+  const w = /^var\((--[\w-]+)(?:,\s*([^)]*))?\)$/.exec(v); if (w) return remOf(tokens()[w[1]] != null ? tokens()[w[1]] : (w[2] || ''), d + 1);
+  const n = /^(-?\d*\.?\d+)(rem|px)$/.exec(v); if (n) return n[2] === 'px' ? +n[1] / 16 : +n[1];
+  const c = /^calc\(\s*(var\([^)]*\)|[\d.]+r?e?m?p?x?)\s*\/\s*([\d.]+)\s*\)$/.exec(v); if (c) return remOf(c[1], d + 1) / +c[2];
+  return NaN;
+}
+const huge = v => { const r = remOf(v.split(/\s+/)[0]); return r > 4; };
+function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
+  READ = read; TOK = null;
+  const found = [];
+  const files = fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).sort();
+  const all = [];
+  files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } rules(src).forEach(r => all.push(Object.assign({ file: 'css/' + f }, r))); });
+  const say = (r, rule, d) => found.push({ rule, at: r.file + ':' + r.line, sel: r.sel.replace(/\s+/g, ' ').slice(0, 90), d: d ? d.p + ': ' + d.v : '' });
+  all.forEach(r => {
+    const has = p => r.decls.find(d => d.p === p);
+    r.decls.forEach(d => {
+      if (d.ok) return;
+      if (/^(width|height|max-width|max-height)$/.test(d.p) && !tokenOnly(d.v)) say(r, 'fixed size', d);
+      if (/^(padding|margin|gap|row-gap|column-gap|border-radius|font-size|line-height|top|right|bottom|left)(-|$)/.test(d.p) && !/^font$/.test(d.p) && !tokenOnly(d.v)) say(r, 'literal size', d);
+      if ((d.p === 'white-space' && /nowrap/.test(d.v)) || (d.p === 'text-overflow' && /ellipsis/.test(d.v))) say(r, 'clipped text', d);
+      if (d.p === 'position' && /absolute|fixed/.test(d.v) && /(\.qwhole|\.qp-|\.ans-|answer|question|\.mc-)/.test(r.sel)) say(r, 'over the answer', d);
+    });
+    const rad = has('border-radius');
+    if (rad && !rad.ok && huge(rad.v)) {
+      const h = ['height', 'max-height'].map(has).find(Boolean);
+      if (!h || !/var\(/.test(h.v)) say(r, 'round, unbounded', rad);
+    }
+    const disp = has('display');
+    if (disp && !disp.ok && /^(inline-)?(grid|flex)$/.test(disp.v)) {
+      const base = r.sel.split(',').map(x => x.trim());
+      const kid = all.some(o => o.sel.split(',').some(x => base.some(b => x.trim().startsWith(b + ' >') || x.trim().startsWith(b + '>'))) && o.decls.some(d => d.p === 'min-width' && /^0/.test(d.v)));
+      const own = /minmax\(0/.test((has('grid-template-columns') || {}).v || '');
+      if (!kid && !own) say(r, 'no wrap in a track', disp);
+    }
+  });
+  return found;
+}
+function main() {
+  const f = check(), by = {};
+  f.forEach(x => { by[x.rule] = (by[x.rule] || 0) + 1; if (!process.argv.includes('--quiet')) console.log(x.at + '  ' + x.rule + '  ' + x.sel + (x.d ? '  { ' + x.d + ' }' : '')); });
+  console.log('css-rules: ' + f.length + ' findings' + (f.length ? ' (' + Object.keys(by).map(k => k + ' ' + by[k]).join(', ') + ')' : ''));
+  if (process.argv.includes('--fail') && f.length) process.exitCode = 1;
+  /* THE COUNT MAY ONLY FALL (owner, 30 Nov): the baseline is a scan of main's css/, never a stored number; any rise fails the build. */
+  try {
+    const { execSync } = require('child_process');
+    const base = check(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).length;
+    if (f.length > base) { console.log('css-rules: count rose ' + base + ' → ' + f.length + '; fix the new finding at its source'); process.exitCode = 1; }
+    else console.log('css-rules: main has ' + base + '; this has ' + f.length);
+  } catch (e) { console.log('css-rules: no origin/main to compare with'); }
+}
+function run() { process.exitCode = 0; main(); if (process.exitCode) { process.exitCode = 0; throw new Error('css-rules: the count rose (see above)'); } }
+if (require.main === module) main();
+module.exports = { check, run };
