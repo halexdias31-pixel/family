@@ -148,6 +148,71 @@
    "wrong": "Macbeth"
   },
   {
+   "id": "en-underline",
+   "answer_type": "short",
+   "marks": 1,
+   "vars": {
+    "i": [
+     0,
+     118
+    ]
+   },
+   "let": {
+    "t": "pick(i, 'adjective|adjective|adverb|adverb|adverb|adverb|adverbial|adverbial|apostrophe|apostrophe|article|auxiliary verb|auxiliary verb|auxiliary verb|auxiliary verb|clause|clause|cohesion|cohesive device|cohesive device|cohesive device|cohesive device|complement|complement|conjunction|conjunction|conjunction|conjunction|co-ordinate|co-ordination|digraph|digraph|digraph|ellipsis|ellipsis|finite verb|finite verb|finite verb|fronting/fronted|fronting/fronted|future|future|grapheme|grapheme|homonym|homonym|homonym|homonym|infinitive|infinitive|intransitive verb|intransitive verb|main clause|modal verb|modal verb|modal verb|modal verb|noun|noun|noun|noun phrase|noun phrase|object|object|object|participle|participle|participle|passive|passive|past tense|perfect|perfect|phrase|phrase|possessive|preposition|preposition|preposition|preposition|phrase|present tense|present tense|present tense|present tense|progressive|progressive|progressive|pronoun|pronoun|relative clause|relative clause|relative clause|relative clause|subject|subject|subject|subject|subjunctive|subjunctive|subjunctive|subordination|subordination|subordinate|clause|clause|clause|tense|tense|tense|tense|tense|transitive verb|transitive verb|verb|verb|verb|verb|word')",
+    "s": "pick(i, 'The pupils did some really good work.|Their work was good.|Usha soon started snoring loudly.|That match was really exciting!|We don’t get to play games very often.|Fortunately, it didn’t rain.|The bus leaves in five minutes.|She promised to see him last night.|I’m going out and I won’t be long.|Hannah’s mother went to town in Justin’s car.|The dog found a bone in an old box.|They are winning the match.|Have you finished your picture?|No, I don’t know him.|Will you come with me or not?|If you are coming to the party, please let us know.|Usha went upstairs to play on her computer.|During the afternoon, the children will follow the trail.|The football was expensive!|He liked it very much.|We’ll be going shopping before we go to the park.|Meanwhile, we could have a cup of tea.|She is our teacher.|Learning makes me happy.|James bought a bat and ball.|Kylie is young but she can kick the ball hard.|Everyone watches when Kyle does back-flips.|Joe can’t practise kicking because he’s injured.|Susan and Amra met in a café.|Susan got a bus but Amra walked.|The digraph ea in each is pronounced /i:/.|The digraph sh in shed is pronounced /ʃ/.|Example The split digraph i–e in line is pronounced /aɪ/.|Frankie waved to Ivana and she watched her drive away.|She did it because she wanted to do it.|Lizzie does the dishes every day.|Even Hana did the dishes yesterday.|Do the dishes, Naser!|Before we begin, make sure you’ve got a pencil.|The day after tomorrow, I’m visiting my granddad.|He will leave tomorrow.|He may leave tomorrow.|The grapheme t in the words ten, bet and ate corresponds to the phoneme /t/.|The grapheme ph in the word dolphin corresponds to the phoneme /f/.|Has he left yet?|Yes – he went through the door on the left.|The noise a dog makes is called a bark.|Trees have bark.|I want to walk.|I will be quiet.|We all laughed.|We would like to stay longer, but we must leave.|It was raining but the sun was shining.|I can do this maths work by myself.|This ride may be too scary for you!|You should help your little brother.|Yes, it might.|Our dog bit the burglar on his behind!|My big brother did an amazing jump on his skateboard.|Actions speak louder than words.|Adult foxes can jump.|Almost all healthy adult foxes in this area can jump.|Year 2 designed puppets.|I like that.|Example Some people suggested a pretty display.|He is walking to school.|He has taken the bus to school.|The photo was taken in the rain.|A visit was arranged by the school.|Our cat got run over by a bus.|Tom and Chris showed me their new TV.|She has downloaded some songs.|I had eaten lunch when you came.|She waved to her mother.|She waved to her mother.|That essay is mine.|Tom waved goodbye to Christy.|She’ll be back from Australia in two weeks.|I haven’t seen my dog since this morning.|He was in bed.|I met them after the party.|Jamal goes to the pool every day.|He can swim.|The bus arrives at three.|My friends are coming to play.|Michael is singing in the store room.|Amanda was making a patchwork quilt.|Usha had been practising for an hour when I called.|John’s His mother is over there.|This will be an overnight visit.|That’s the who lives near boy school.|The I won was a book.|The prize I won was a book.|Tom broke the game, which annoyed Ali.|Rula’s mother went out.|That is uncertain.|The children will study the animals.|Will the children study the animals?|The school requires that all pupils be honest.|The school rules demand that pupils not enter the gym at lunchtime.|If Zoë were the class president, things would be much better.|Big dogs need long walks.|We can watch TV when we’ve finished.|That’s the street where Ben lives.|He watched her as she disappeared.|What you said was very nice.|She noticed an hour had passed.|He studies.|He studied yesterday.|He studies tomorrow, or else!|He plans to study tomorrow.|If he studied tomorrow, he’d see the difference!|He loves Juliet.|She understands English grammar.|He lives in Birmingham.|The teacher wrote a song for the class.|He likes chocolate.|He knew my father.|I’m going out.')",
+    "w": "pick(i, 'good|good|soon loudly|really|very|Fortunately|in five minutes|last night|I’m won’t|Hannah’s Justin’s|The a an|are|Have|don’t|Will|If you are coming to the party|to play on her computer|the children|The|He it|before|Meanwhile|our teacher|happy|and|but|when|because|and|but|ea each|sh shed|i–e line pronounced /aɪ/|she|do it|does|did|Do|Before we begin|The day after tomorrow|will leave|may leave|t ten bet ate|ph dolphin|left|left|bark|bark|walk|be|laughed|leave|It was raining the sun was shining|can|may|should|might|dog burglar behind|brother jump skateboard|Actions words|Adult foxes|Almost all healthy adult foxes in this area|puppets|that|a pretty display|walking|taken|taken|arranged|run|showed|has downloaded|had eaten|her mother|to her mother|mine|to|from in|since|in bed|after the party|goes|can|arrives|are|is singing|was making|had been practising|His|This|who lives near school|I won|I won|which annoyed Ali|Rula’s mother|That|The children|the children|be|enter|were|Big dogs long walks|when we’ve finished|where Ben lives|as she disappeared|What you said|an hour had passed|studies|studied|studies|plans study|studied|loves|understands|lives|wrote|likes|knew|I’m')"
+   },
+   "text": "In the sentence “{s}”, which grammatical term names the words “{w}” (English Appendix 2 and its glossary)?",
+   "key": "{alts(t)}",
+   "typed": [
+    "{alts(t)}"
+   ],
+   "wrong": "word"
+  },
+  {
+   "id": "en-endmark",
+   "answer_type": "short",
+   "marks": 1,
+   "vars": {
+    "i": [
+     0,
+     59
+    ]
+   },
+   "let": {
+    "s": "pick(i, 'There is no doubt whatever about that|Utterson reflected a little, looking in the fire|Yes, vanity is a weakness indeed|All expectation from the brother was now absolutely over|Yes, Sir, I know I am|Bingley’s friend, without being heard by either of them|I think I can explain that circumstance, sir|I asked if Georgiana would accompany her|Don’t make her talk any more now, St|I may truly say I’ve never had this apron of mine off since born you were|The guns have been going since dark, about|It was protected from the weather by an ingenious little tarpaulin contrivance in the nature of an umbrella|He grasped them heartily, raised them to his lips, kissed them, and still held them|I was very careful indeed as to that|No, I confess that I do not see how this bears upon the matter|Toby could eat these scraps, I dare say|You see, Morstan,’ said he, ‘Small is a man of his word|But Nancy sat quite still, only that her eyes dropped and ceased to meet his|Never before in the history of warfare had destruction been so indiscriminate and so universal|And this was the sum of the Martian organs|What right have you to be merry|Supposing that I escaped capture in the streets, how was I to make my way into his presence|What, all five out at once|Could he expect to be noticed again by the regiment, after such an affront to Colonel Forster|But what is that to me|Why did they send me so far and so lonely, Up where the moors spread and grey rocks are piled|And why had I these aspirations and these regrets|Rochester would be likely to make|Do you think I can stay to become nothing to you|Am I about to do it|That village a few miles off|And you will marry him, Jane, won’t you|How far might you call yourselves from the marshes, hereabouts|You would not object to cancel his indentures at his request and for his good|When should I awaken the heart within her that was mute and sleeping now|Handel, my dear fellow, how are you, and again how are you, and again how are you|Then why go into subjects, old chap, which as betwixt two sech must be for ever onnecessary|How could you possibly tell that it was the wooden-legged man who came in the night|If the weaver was dead, who had a right to his money|How long had she been out|But he was a tight-fisted hand at the grind-stone, Scrooge|The joy, and gratitude, and ecstasy|They have brought him to a rich end, truly|God bless me, the man seems hardly human|I declare after all there is no enjoyment like reading|She is almost three and twenty|But to be sure, the good lady who shewed us the house, did give him a most flaming character|I went away, I am sure I had no more idea of being married till I came back again|What do I not owe you|How much I wished to reply fully to this question|Oh, you are quite a lady, Miss Jane|God grant it may be so|Oh, how blind had been my eyes|Here was a new card turned up|Oh, you are indeed there, my skylark|That, they were all in excellent spirits on the road home, and sang, O Lady Fair|Even yet I could not recall a single feature, but I knew him|Why, they would have it so|How often, while he was with me in my illness, had it risen to my lips|If he had only not been irritable at cards')",
+    "m": "pick(i, '.|.|.|.|.|.|.|.|.|.|.|.|.|.|.|.|.|.|.|.|?|?|?|?|?|?|?|?|?|?|?|?|?|?|?|?|?|?|?|?|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!|!')",
+    "n": "pick(i, 'full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|full stop|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|question mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark|exclamation mark')"
+   },
+   "text": "Which punctuation mark should end this sentence? {s}",
+   "key": "{m} | {n}",
+   "typed": [
+    "{n}"
+   ],
+   "wrong": ","
+  },
+  {
+   "id": "en-apostrophe",
+   "answer_type": "short",
+   "marks": 1,
+   "vars": {
+    "i": [
+     0,
+     29
+    ]
+   },
+   "let": {
+    "s": "pick(i, 'I dont mean to say that I know, of my own knowledge, what there is particularly dead about a door-nail.|Tiny Tim drank it last of all, but he didnt care twopence for it.|I ant so fond of his company that I’d loiter about him for such things, if he did.|Ive told Missis often my opinion about the child, and Missis agreed with me.|Youre not turning your head to look after more moths, are you?|Dont make her talk any more now, St.|But they wouldnt leave me alone.|No, ma’am, I am very sorry for you, and very sorry I cant play just now.|Sure youre not a-going to favour only one of us.|That’s just what I dont want, Joe.|I didnt care much for it.|For several reasons, and not least because I didnt clearly know what Mr.|I cant pretend that I do like them, and I suppose you don’t particularly.|Dont say any more, if you please, Biddy.|I aint took so many year to make a gentleman, not without knowing what’s due to him.|Dont let her throw it over my shoulders.|Now, I thought very well of it, for three reasons Ill give you.|Ill have no feelings here.|Im going to take a holiday.|Still, we cant deny that you hit the nail on the head sometimes.|I dont think that you have any cause to be uneasy, Mrs.|Godfrey didnt look half so fresh-coloured and open as he used to do.|Youll sell him all fair, and hand over the money?|Let any man bet me ten pound as I shall see Cliff’s Holiday, and Ill go and stand by myself.|Ill turn the whole pack of you out of the house together, and marry again.|Hold your tongue, and dont worry me.|And I should like things to be so as you neednt work much.|If you hadnt been sent to save me, I should ha’ gone to the grave in my misery.|Im glad you don’t live in this town now, father.|And losing our heads, and rushing off in crowds to where there wasnt any more safety than where we were.')",
+    "w": "pick(i, 'don’t|didn’t|an’t|I’ve|You’re|Don’t|wouldn’t|can’t|you’re|don’t|didn’t|didn’t|can’t|Don’t|ain’t|Don’t|I’ll|I’ll|I’m|can’t|don’t|didn’t|You’ll|I’ll|I’ll|don’t|needn’t|hadn’t|I’m|wasn’t')"
+   },
+   "text": "One word in this sentence is missing its apostrophe. Write that word correctly. {s}",
+   "key": "{w}",
+   "typed": [
+    "{w}"
+   ],
+   "wrong": "{tight(w)}"
+  },
+  {
    "id": "en-term",
    "answer_type": "short",
    "marks": 1,

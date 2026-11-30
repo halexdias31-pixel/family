@@ -15,6 +15,10 @@
                                       (the glossary of the KS3 document, english-nc-ks3.tsv), as "term[/form]|clue"
      novels                           up to 8 sentences of each 19th-century novel of data/pdtexts (a first-edition text of 1800–1899), as
                                       "title|sentence"
+     underlined                       every glossary example with its underlined words (english-glossary-examples.tsv, the PDF's drawn
+                                      underlines), as "term[/form]|sentence|underlined"
+     endmark, apostrophe              sentences of those novels: the end mark taken off ("sentence|mark|name"), or a contraction's
+                                      apostrophe taken off ("sentence|word")
      contract                         every example word with an apostrophe of a row about contractions, as "word|full" (n't is not, 'll will,
                                       's is, 're are, 've have, 'd would, 'm am; the full form's first word must be one of the 2,000 commonest words)
    Run by tools/build.js (generators). */
@@ -114,6 +118,8 @@ function build(text) {
   out.contract = uniq(con);
   out.terms = glossaryTerms();
   out.novels = novels();
+  out.underlined = underlined();
+  const P = punctuation(); out.endmark = P.end; out.apostrophe = P.apo;
   return out;
 }
 
@@ -140,6 +146,41 @@ function novels() {
   });
   return out;
 }
+/* THE GLOSSARY'S UNDERLINED EXAMPLES (tools/english-underlines.py: the drawn underlines of the glossary PDF), as "terms|sentence|underlined":
+   a term the glossary's own (lower case; "fronting, fronted" its forms), the sentence without a bracketed comment, the underlined words as printed */
+const UNDER = 'data/settings/curriculum/uk/sources/english-glossary-examples.tsv';
+function underlined() {
+  const f = path.join(ROOT, UNDER); if (!fs.existsSync(f)) return [];
+  const out = [];
+  fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).forEach(l => {
+    const [t, s0, u0] = l.split('\t'), term = t.replace(/,\s*$/, '').trim();
+    const sent = norm(s0.replace(/\s*\[.*$/, '')), u = norm(u0.replace(/[.,!?]+(\s|$)/g, '$1'));
+    if (!/^[a-z][a-z ,-]*[a-z]$/.test(term) || !/[.!?]$/.test(sent) || !u || !sent.includes(u.split(' ')[0]) || u === sent.replace(/[.!?]$/, '') || /[|{}\\]/.test(sent)) return;
+    out.push(term.split(/,\s*/).join('/') + '|' + sent.replace(/'/g, '’') + '|' + u.replace(/'/g, '’'));
+  });
+  return [...new Set(out)];
+}
+/* PUNCTUATION FROM THE NOVELS: a sentence's end mark (up to 20 sentences of 6–20 words each ending ., ? and !), and a contraction's apostrophe
+   (a sentence with a word in n’t, ’ll, ’s, ’re, ’ve, ’d or ’m, that word written without it) */
+function novelSentences() {
+  const dir = path.join(ROOT, 'data/pdtexts'), out = [];
+  fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
+    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
+    if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
+    [].concat(...t.cards.map(c => String(c[0]).replace(/\s+/g, ' ').match(/[A-Z][^.!?]*[.!?](?=\s|$)/g) || [])).forEach(x => {
+      x = x.replace(/'/g, '’'); if (/["“”{}|\\_—;:()]/.test(x) || /^[A-Z]{2}/.test(x)) return; out.push(x);
+    });
+  });
+  return out;
+}
+function punctuation() {
+  const S = novelSentences(), n = x => x.split(' ').length, mark = { '.': 'full stop', '?': 'question mark', '!': 'exclamation mark' }, end = [], apo = [];
+  Object.keys(mark).forEach(m => { const ss = S.filter(x => x.endsWith(m) && n(x) >= 6 && n(x) <= 20), k = Math.max(1, Math.floor(ss.length / 20));
+    for (let i = 0; i < ss.length && end.filter(e => e.endsWith('|' + mark[m])).length < 20; i += k) end.push(ss[i].slice(0, -1) + '|' + m + '|' + mark[m]); });
+  const ss = S.filter(x => n(x) >= 5 && n(x) <= 20 && /\b[A-Za-z]+(n’t|’ll|’re|’ve|’m)\b/.test(x)), k = Math.max(1, Math.floor(ss.length / 30));
+  for (let i = 0; i < ss.length && apo.length < 30; i += k) { const w = /\b[A-Za-z]+(n’t|’ll|’re|’ve|’m)\b/.exec(ss[i])[0]; apo.push(ss[i].replace(w, w.replace('’', '')) + '|' + w); }
+  return { end, apo };
+}
 function templates(o) {
   const T = [], L = { y12: 'Years 1 and 2', y34: 'Years 3 and 4', y56: 'Years 5 and 6' };
   ['y12', 'y34', 'y56'].forEach(y => {
@@ -159,6 +200,18 @@ function templates(o) {
   if (n.length) T.push({ id: 'en-read-novel', answer_type: 'short', marks: 1, vars: { i: [0, n.length - 1] },
     let: { t: "pick(i, '" + n.map(x => x[0]).join('|') + "')", s: "pick(i, '" + n.map(x => x[1]).join('|') + "')" },
     text: 'Which 19th-century novel is this sentence from? “{s}”', key: '{t}', typed: ['{t}'], wrong: 'Macbeth' });
+  const u = o.underlined.map(x => x.split('|'));
+  if (u.length) T.push({ id: 'en-underline', answer_type: 'short', marks: 1, vars: { i: [0, u.length - 1] },
+    let: { t: "pick(i, '" + u.map(x => x[0]).join('|') + "')", s: "pick(i, '" + u.map(x => x[1]).join('|') + "')", w: "pick(i, '" + u.map(x => x[2]).join('|') + "')" },
+    text: 'In the sentence “{s}”, which grammatical term names the words “{w}” (English Appendix 2 and its glossary)?', key: '{alts(t)}', typed: ['{alts(t)}'], wrong: 'word' });
+  const em = o.endmark.map(x => x.split('|'));
+  if (em.length) T.push({ id: 'en-endmark', answer_type: 'short', marks: 1, vars: { i: [0, em.length - 1] },
+    let: { s: "pick(i, '" + em.map(x => x[0]).join('|') + "')", m: "pick(i, '" + em.map(x => x[1]).join('|') + "')", n: "pick(i, '" + em.map(x => x[2]).join('|') + "')" },
+    text: 'Which punctuation mark should end this sentence? {s}', key: '{m} | {n}', typed: ['{n}'], wrong: ',' });
+  const ap = o.apostrophe.map(x => x.split('|'));
+  if (ap.length) T.push({ id: 'en-apostrophe', answer_type: 'short', marks: 1, vars: { i: [0, ap.length - 1] },
+    let: { s: "pick(i, '" + ap.map(x => x[0]).join('|') + "')", w: "pick(i, '" + ap.map(x => x[1]).join('|') + "')" },
+    text: 'One word in this sentence is missing its apostrophe. Write that word correctly. {s}', key: '{w}', typed: ['{w}'], wrong: '{tight(w)}' });
   const g = o.terms.map(x => x.split('|'));
   if (g.length) T.push({ id: 'en-term', answer_type: 'short', marks: 1, vars: { i: [0, g.length - 1] },
     let: { t: "pick(i, '" + g.map(x => x[0].split('/')[0]).join('|') + "')", c: "pick(i, '" + g.map(x => x[1].replace(/\|/g, '/')).join('|') + "')",
@@ -206,4 +259,4 @@ function run() {
 }
 module.exports = { run, build, rows };
 main(module, run);
-module.exports.io = { reads: [SRC, GLOSS, 'data/word-freq.json', 'data/pdtexts/*.json'], writes: [OUT, QOUT] };
+module.exports.io = { reads: [SRC, GLOSS, UNDER, 'data/word-freq.json', 'data/pdtexts/*.json'], writes: [OUT, QOUT] };
