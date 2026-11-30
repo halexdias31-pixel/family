@@ -293,6 +293,16 @@ function itemDeleteOf_(kind, body, v) {
 /* the fields sent are written. `pre`/`post` name a declared precondition and answer (ITEM_HOOKS_), e.g. the Docket's stale-base check. */
 function itemCellWhose_(spec, body, v) {
   const st = spec.store, t = read(TAB.people);
+  if (st.whose === 'target') {
+    /* NAMED BY id (targetId) or by name (target); a name two rows answer to is refused rather than guessed. */
+    const target = S(body.targetId) || S(body.target);
+    if (!target) return { error: 'No profile named for that change.' };
+    if (!S(body.targetId) && peopleNamed(target).length > 1) return { error: 'More than one account answers to "' + target + '". Nothing was changed — give them different names, or reload so the site can use ids.' };
+    const r = findPerson(target);
+    if (!r) return { error: 'Profile not found.' };
+    if (S(r.person_id) !== v.id && !v.admin) return { error: 'Not authorised to edit that profile.' };
+    return { t, r, other: S(r.person_id) !== v.id };
+  }
   if (st.whose === 'who') {
     const r = findPerson(S(body.who), S(body.whoId));
     return r ? { t, r } : { error: text_('err-no-such-person'), why: 'not-found' };
@@ -306,6 +316,11 @@ function itemCellWhose_(spec, body, v) {
   return { t, r, other: true };
 }
 const ITEM_HOOKS_ = {
+  /* A PROFILE (post-account.gs): its refusals, its cells, and what waits beside the row; `loose`: its cells are the ones the steps name. */
+  profile: { loose: true, ctx: true,
+    pre: (it, body, r, v, P) => profilePre_(P, body, r, v),
+    tidy: (it, body, r, P) => profileCells_(P, r),
+    post: (it, body, r, wrote, P) => profileAfter_(P, r, wrote) },
   /* A TIMETABLE IS SEVEN DAYS OF LISTS. */
   timetable: { pre: (it) => { let t = null; try { t = JSON.parse(S(it.timetable)); } catch (e) { t = null; }
     return t && Array.isArray(t.days) && t.days.length === 7 && t.days.every(Array.isArray) ? '' : 'That is not a timetable — nothing was saved.'; } },
@@ -358,19 +373,20 @@ function itemCellSave_(kind, spec, body, v) {
   }
   const w = itemCellWhose_(spec, body, v);
   if (w.error) return w;
-  const no = H.pre ? H.pre(it, body, w.r, v) : '';
+  const P = {};
+  const no = H.pre ? H.pre(it, body, w.r, v, P) : '';
   if (no) return typeof no === 'string' ? { error: no } : no;
-  if (H.tidy) it = H.tidy(it, body, w.r);
-  const miss = Object.keys(it).filter(c => w.t.headers.indexOf(c) < 0);
+  if (H.tidy) it = H.tidy(it, body, w.r, P);
+  const miss = H.loose ? [] : Object.keys(it).filter(c => w.t.headers.indexOf(c) < 0);
   if (miss.length) return { error: 'The sheet has no `' + miss.join('`, `') + '` column. Open the site once as an admin — nothing was saved.' };
-  setCells(w.t, w.r, it);
+  const wrote = setCells(w.t, w.r, it) || [];
   clearCache();
-  if (w.other && typeof lensLog_ === 'function') lensLog_(v.row, w.r, kind + ':save', Object.keys(it));
-  return H.post ? H.post(it, body, w.r) : { success: true, item: it };
+  if (w.other && typeof lensLog_ === 'function') lensLog_(v.row, w.r, kind + ':save', Object.keys(H.loose && body.fields ? body.fields : it));
+  return H.post ? H.post(it, body, w.r, wrote, P) : { success: true, item: it };
 }
 
 /* THE DOOR HANDLERS actions.json names (`itemSave_`, `itemDelete_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
-function itemSave_(body, action, began) { return jsonOut(itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body))); }
+function itemSave_(body, action, began) { const o = itemSaveOf_(S(action).split(':')[0], body, itemViewerOf_(body)); return o && typeof o.getContent === 'function' ? o : jsonOut(o); }
 function itemDelete_(body, action, began) { return jsonOut(itemDeleteOf_(S(action).split(':')[0], body, itemViewerOf_(body))); }
 
 /* ---------- EVENT: one row appended, {at, who, kind, what, item, data}. `who` is the token's person (an admin may name another). */

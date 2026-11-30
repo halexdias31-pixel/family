@@ -3,7 +3,7 @@
  "_items": "`items`: what the `item` door (door get/save/delete) answers, by kind:verb — the tiers allowed (permissions.json item rows, itemMay_), the handler for your own (`handler`) and for an admin asking after somebody else (`other`; `logged` leaves a lens_log row, `blank` lets an admin ask for none), `library` read by the library reader (no handler: a library write is the tools` libImport), every kind:verb with a handler is listed in the payload`s `features`. No tiers: refused for everybody. STEP 6 (22 Nov): a plain read, save, delete or list of one kind is an item here; its old action name is a row with `item` (kind:verb) and no tiers or handler of its own, taking the item`s handler and its tiers from the table; The handler is handed kind:verb, by the item door and by the old name alike, and never the old name. The door answers `list` as it does `get`. tools/one-action-roles.js fails the build if any old name is now open wider.",
  "features": ["events","tabs"],
  "items": {
-  "profile:save": {"roles":"signedIn","handler":"postUpdateProfile_"},
+  "profile:save": {"roles":"signedIn","handler":"itemSave_"},
   "todo:save": {"roles":"signedIn","handler":"itemSave_"},
   "spotlight:save": {"roles":["admin"],"handler":"itemSave_"},
   "favourite:save": {"roles":"signedIn","handler":"itemSave_"},
