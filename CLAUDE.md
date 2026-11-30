@@ -15,7 +15,7 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 - A comment ending `§` was shortened (its old story is gone). A pathless Grep skips `docs/`, `data/`, `attic/`.
 
 ## Commands
-- No checks as we go (owner, 29 Nov): design from first principles; the owner finding an issue is the test, fixed at the source. Ship after `node tools/build.js --fast` (generators, bundles, stamp). Only the children's-data and PIN checks are kept, run when those parts change. No full build.
+- No checks as we go (owner, 29 Nov): design from first principles; the owner finding an issue is the test, fixed at the source. Ship after `node tools/build.js --fast` (generators, bundles, stamp). Only the children's-data and PIN checks are kept, run when those parts change; and `node tools/answers-attached.js` (every saved answer still points at an existing question: owner, 30 Nov), run whenever questions change. No full build.
 
 ## Reference
 - `docs/map-detail.md` (screens, data, deploying, CI; grep it); the past is in git log.
