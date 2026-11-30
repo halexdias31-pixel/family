@@ -203,6 +203,12 @@ function storeTrim_(days) {
 const STORE_TRIM_AT = { health: 'at', lens: 'at' };
 
 function read(name) {
+  const t = readTab_(name);
+  /* THE TAB'S NAME ON ITS RESULT, so a write knows whose rules it is under (writeGuard_). */
+  if (t && !t.tab) Object.defineProperty(t, 'tab', { value: name, enumerable: false });
+  return t;
+}
+function readTab_(name) {
   if (_cache[name]) return _cache[name];
   const moved = storeMoved_(name), fromItems = moved && storeRead_(name, moved);
   if (fromItems) return (_cache[name] = fromItems);
@@ -243,6 +249,7 @@ function readCols_(name, cols) {
 /** Write one cell and keep the in-memory object in step. Records a column that is not there. */
 function setCell(t, row, field, value) {
   if (!t.sheet || !row) return false;
+  writeGuard_(t, { [field]: value });
   /* THE DOCKET IS STORED AS ONE LIST, whoever writes it (post-account.gs todoOneList_). */
   if (field === 'todo' && typeof todoOneCell_ === 'function') value = todoOneCell_(value);
   if (t.moved) {
@@ -277,8 +284,32 @@ function cellSafe_(v) {
 }
 
 /* ---------- SEVERAL CELLS OF ONE ROW, IN AS FEW CALLS AS THE COLUMNS ALLOW § */
+/* ONE FACT, ONE CELL, AT THE MOMENT OF WRITING (owner, 30 Nov): a field kinds.json `ledger.refs` types as a reference takes only ids of
+   records that exist in its tab; any other field of any tab but people refuses a value that is a person's full name (a copy of the fact the
+   person record owns), except the `ledger.typed` fields that keep what someone typed. A refused write throws, and nothing is written. */
+function writeGuard_(t, values) {
+  const tab = t && t.tab;
+  if (!tab || !values) return;
+  const refs = (typeof LEDGER_REFS === 'object' && LEDGER_REFS[tab]) || {}, typed = (typeof LEDGER_TYPED === 'object' && LEDGER_TYPED[tab]) || [];
+  let names = null;
+  Object.keys(values).forEach(f => {
+    const v = values[f];
+    if (v === '' || v === null || v === undefined || v instanceof Date || typeof v === 'number' || typeof v === 'boolean') return;
+    if (refs[f]) {
+      const to = read(refs[f]), idCol = (to.headers || [])[0];
+      const bad = S(v).split(',').map(x => x.trim()).filter(Boolean).filter(id => !to.rows.some(r => key(r[idCol]) === key(id)));
+      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, 40) + '" is not one (nothing was written)');
+      return;
+    }
+    if (tab === TAB.people || typed.indexOf(f) !== -1 || typeof v !== 'string' || v.length > 80) return;
+    if (!names) { names = {}; read(TAB.people).rows.forEach(r => { const n = key(S(r.first_name) + ' ' + S(r.last_name)); if (S(r.last_name) && n) names[n] = true; }); }
+    if (names[key(v)]) throw new Error(tab + '.' + f + ' would hold a copy of a person\'s name; it keeps their id (nothing was written)');
+  });
+}
+
 function setCells(t, row, values) {
   if (!t.sheet || !row) return [];
+  writeGuard_(t, values);
   if (values && values.todo !== undefined && typeof todoOneCell_ === 'function') values = Object.assign({}, values, { todo: todoOneCell_(values.todo) });
   if (t.moved) {
     const want = {};
@@ -327,6 +358,7 @@ function sameCell_(have, want) {
 /** Append a record. Fields not in the tab are dropped rather than shifting the row. */
 function addRow(t, obj) {
   if (!t.sheet) return null;
+  writeGuard_(t, obj);
   if (t.moved) { const r = storeAdd_(t, obj || {}); kidMemoDrop_(t); return r; }
   Object.keys(obj || {}).forEach(k => {
     if (t.headers.indexOf(k) < 0) missedWrite_(t, k);

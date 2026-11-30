@@ -6,6 +6,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'bundle');
+const CSS = require('./lib/css-src.js');
 
 function list_(html, name) {
   const m = new RegExp('window\\.' + name + '\\s*=\\s*\\[([\\s\\S]*?)\\]').exec(html);
@@ -98,7 +99,7 @@ function greys(src) {
     + [0, 2, 4].map(i => Math.round(ch(w, i) * pct / 100 + ch(k, i) * (1 - pct / 100)).toString(16).padStart(2, '0')).join('') + ';');
 }
 function scale() {
-  const file = path.join(ROOT, 'style.css'), src = fs.readFileSync(file, 'utf8');
+  const src = CSS.cssSrc();
   const num = k => { const m = src.match(new RegExp('--' + k + ':\\s*([\\d.]+)')); if (!m) throw new Error('style.css has no --' + k); return +m[1]; };
   const base = num('base'), ratio = num('ratio'), finger = num('finger'), instant = num('instant');
   const open = '/* generated:scale', close = '/* end generated:scale */';
@@ -113,9 +114,13 @@ function scale() {
     ...used('t').map(s => `  --t${s}: ${Math.round(instant * Math.pow(ratio, step(s)))}ms;`),
     ...greys(rest),
   ];
-  const out = src.slice(0, head) + '\n' + lines.join('\n') + '\n  ' + src.slice(z);
-  if (out === src) return false;
-  fs.writeFileSync(file, out);
+  const body = '\n' + lines.join('\n') + '\n  ';
+  if (src.slice(head, z) === body) return false;
+  /* THE BLOCK IS IN ONE PIECE: written back there, the rest of the piece as it stands. */
+  const file = CSS.cssFiles().map(f => path.join(ROOT, f)).find(f => fs.readFileSync(f, 'utf8').includes(open));
+  const p = fs.readFileSync(file, 'utf8'), pa = p.indexOf(open), pz = p.indexOf(close);
+  if (pz < 0) throw new Error('bundle: the generated:scale block runs across css pieces');
+  fs.writeFileSync(file, p.slice(0, p.indexOf('*/', pa) + 2) + body + p.slice(pz));
   return true;
 }
 
@@ -128,8 +133,11 @@ function run() {
     try { have = fs.readFileSync(file, 'utf8'); } catch (e) { /* not written yet */ }
     if (have !== want) { fs.writeFileSync(file, want); wrote.push('bundle/' + k + '.js'); }
   }
-  if (scale()) wrote.push('style.css (scale)');
-  const css = path.join(ROOT, 'style.min.css'), want = leanCss(mixCss(fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8')));
+  if (scale()) wrote.push('css/ (scale)');
+  /* style.css, BUILT FROM css/ (git-ignored): what ?dev and <noscript> load. */
+  const full = CSS.cssSrc(), styleFile = path.join(ROOT, 'style.css');
+  if (!fs.existsSync(styleFile) || fs.readFileSync(styleFile, 'utf8') !== full) { fs.writeFileSync(styleFile, full); wrote.push('style.css'); }
+  const css = path.join(ROOT, 'style.min.css'), want = leanCss(mixCss(full));
   let have = null;
   try { have = fs.readFileSync(css, 'utf8'); } catch (e) { /* not written yet */ }
   if (have !== want) { fs.writeFileSync(css, want); wrote.push('style.min.css'); }
@@ -140,4 +148,4 @@ function run() {
 module.exports = { run, batches };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["js/**", "index.html#files", "style.css"], "writes": ["bundle/**", "style.min.css"]};
+module.exports.io = {"reads": ["js/**", "index.html#files", "css/**"], "writes": ["bundle/**", "style.css", "style.min.css"]};

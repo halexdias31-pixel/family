@@ -412,14 +412,16 @@ function sessionsToLessons29NovRun_() {
     const online = /online/i.test(S(d.place)), meet = online ? sessMeet_(d.notes) : '';
     let placeId = '';
     if (S(d.place) || S(d.address)) {
-      const name = (online ? 'Online (' + personDisplayName(learner) + ')' : (S(d.place).trim() || S(d.address).trim())).slice(0, 80);
+      /* AN ONLINE PLACE is "Online" for one learner (`learnerId`); its shown name is worked out (placeNameOf_). */
+      const name = (online ? 'Online' : (S(d.place).trim() || S(d.address).trim())).slice(0, 80);
       const why = withWriteLock_(() => {
         clearCache();
         const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === S(me.person_id));
         let c = null; try { c = JSON.parse(S(row && row.lessons)); } catch (e) { c = null; }
-        const list = c && Array.isArray(c.places) ? c.places : [], was = placeFindPure_(list, '', name);
+        const list = c && Array.isArray(c.places) ? c.places : [];
+        const was = online ? list.find(p => S(p.learnerId) === who.ids[0] && /^online/i.test(S(p.name))) || null : placeFindPure_(list, '', name);
         const pc = (/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i.exec(S(d.address)) || [''])[0];
-        const p = { id: was ? S(was.id) : newId_('PL-'), name,
+        const p = { id: was ? S(was.id) : newId_('PL-'), name, learnerId: online ? who.ids[0] : undefined,
           address: online ? '' : S(d.address).slice(0, 160), postcode: pc.toUpperCase().slice(0, 10), meet };
         placeId = p.id;
         return lessonSave_(t, row, lessonsOfRow_(row), list.filter(x => x !== was).concat([p]));
@@ -560,6 +562,66 @@ function namesToIds30NovRun_() {
 }
 function proofNamesToIds_() { const n = namesToIdsTodo_().length; return n ? n + ' name copies left' : ''; }
 
+/* THE LEFTOVER COPIES (owner, 30 Nov): a lesson with a place keeps no `venue` (the place's name is worked out when shown); an online place
+   named "Online (<learner>)" becomes "Online" with that learner's id; a receipt line whose value is exactly one person's name holds their id
+   (`ref: 'people'`); an events-log actor or target that is no one's (or more than one person's) is emptied and noted as unmatched in its
+   message, never guessed. Backup first; proof after; the backup goes once proven and a re-run does nothing. */
+const REFS_BACKUP = 'backup_refs_30nov';
+function refsTodo_() {
+  const todo = [], people = read(TAB.people).rows, isId = v => people.some(p => key(p.person_id) === key(v));
+  people.forEach(r => {
+    let c = null; try { c = JSON.parse(S(r.lessons)); } catch (e) { c = null; }
+    if (!c) return;
+    const lessons = Array.isArray(c.lessons) ? c.lessons : [], places = Array.isArray(c.places) ? c.places : [];
+    const mine = allLessons_().map(x => x.ls);
+    const bad = lessons.some(ls => S(ls.placeId) && S(ls.venue))
+      || places.some(p => /^online \(/i.test(S(p.name)) && !S(p.learnerId) && mine.some(ls => S(ls.placeId) === S(p.id)));
+    if (bad) todo.push({ lessonsOf: r, was: S(r.lessons) });
+  });
+  read(TAB.receipts).rows.forEach(r => {
+    let lines = []; try { lines = JSON.parse(S(r.lines) || '[]'); } catch (e) { return; }
+    if (lines.some(l => l && l.ref !== 'people' && typeof l.v === 'string' && personIdOf_(l.v) && !isId(l.v))) todo.push({ receipt: r, was: S(r.lines) });
+  });
+  read(TAB.events).rows.forEach(r => ['actor', 'target'].forEach(f => { if (S(r[f]) && !isId(r[f])) todo.push({ event: r, field: f, was: S(r[f]) }); }));
+  return todo;
+}
+function refs30NovRun_() {
+  clearCache();
+  const todo = refsTodo_();
+  if (!todo.length) return 'nothing to do';
+  const ss = read(TAB.people).sheet.getParent(), bk = ss.getSheetByName(REFS_BACKUP) || ss.insertSheet(REFS_BACKUP);
+  const rows = todo.map(x => x.lessonsOf ? ['lessons', S(x.lessonsOf.person_id), 'lessons', x.was] : x.receipt ? ['receipts', S(x.receipt.receipt_id), 'lines', x.was]
+    : ['events', S(x.event.event_id), x.field, x.was]);
+  const n0 = bk.getLastRow(), at = n0 ? n0 + 1 : 1, put = n0 ? rows : [['tab', 'id', 'field', 'was']].concat(rows);
+  bk.getRange(at, 1, put.length, 4).setValues(put);
+  const back = bk.getRange(at, 1, put.length, 4).getValues();
+  if (!put.every((r, i) => r.every((c, j) => S(back[i][j]) === S(c)))) throw new Error('the backup did not read back - nothing changed');
+  const lessonOf = {}; allLessons_().forEach(x => { if (S(x.ls.placeId)) lessonOf[S(x.ls.placeId)] = x.ls; });
+  withWriteLock_(() => {
+    clearCache();
+    const tp = read(TAB.people), tr = read(TAB.receipts), te = read(TAB.events);
+    todo.forEach(x => {
+      if (x.lessonsOf) {
+        const row = tp.rows.find(r => S(r.person_id) === S(x.lessonsOf.person_id)); let c = null; try { c = JSON.parse(S(row.lessons)); } catch (e) { return; }
+        const lessons = (c.lessons || []).map(ls => (S(ls.placeId) && S(ls.venue) ? Object.assign({}, ls, { venue: '' }) : ls));
+        const places = (c.places || []).map(p => { const ls = lessonOf[S(p.id)];
+          return /^online \(/i.test(S(p.name)) && !S(p.learnerId) && ls ? Object.assign({}, p, { name: 'Online', learnerId: S(ls.learnerId) }) : p; });
+        const why = lessonSave_(tp, row, lessons, places); if (why) throw new Error(why);
+      } else if (x.receipt) {
+        const lines = JSON.parse(x.was).map(l => (l && l.ref !== 'people' && typeof l.v === 'string' && personIdOf_(l.v) ? Object.assign({}, l, { v: personIdOf_(l.v), ref: 'people' }) : l));
+        setCell(tr, tr.rows.find(r => S(r.receipt_id) === S(x.receipt.receipt_id)), 'lines', JSON.stringify(lines));
+      } else {
+        const r = te.rows.find(y => S(y.event_id) === S(x.event.event_id));
+        setCells(te, r, { [x.field]: '', message: '[unmatched ' + x.field + ': ' + x.was + '] ' + S(r.message) });
+        r.message = '[unmatched ' + x.field + ': ' + x.was + '] ' + S(r.message);
+      }
+    });
+  }, { block: true, wait: 30000 });
+  POST_WROTE = true;
+  clearCache();
+  return todo.length + ' copies made references (each old value in ' + REFS_BACKUP + ')';
+}
+
 /* EACH ONE-OFF JOB'S PROOF (owner, 30 Nov): what its result must look like, read from the Ledger after it runs; '' when it holds, else
    what is wrong. The runner (setup.gs autoMigrate_) marks a job done only when its proof holds. */
 function proofSessionLessons_() { const b = sessionWrong_(); return Object.keys(b).map(k => k + ': ' + b[k]).join('; '); }
@@ -604,9 +666,62 @@ function proofPinsHashed_() {
   const n = read(TAB.people).rows.filter(r => S(r.pin) && !authPinHashed_(r.pin) && !(typeof r.pin === 'number' && String(r.pin).length >= 4)).length;
   return n ? n + ' PIN(s) still plain' : '';
 }
+/* A LESSON IS ITS BOOKING, NEVER A TYPED COPY (owner, 30 Nov: "an automated week"): a timed Docket event every one of whose occurrences in the
+   next two weeks is the start of a lesson the owner teaches (same moment) is that lesson typed by hand, so it goes; and a note's "was: …" paragraphs
+   (old wordings kept as copies) go. Nothing else touched. Backup tab first (the old cell), read back; the size cap; the cell read back; none to
+   change is "nothing to do", so a re-run is a no-op. Pure part: docketCopiesPure_. */
+const DK_COPIES_BACKUP = 'backup_docket_copies_30nov';
+function docketCopiesPure_(items, lessonStarts, today) {
+  const at = {}, until = lsIso_(lsMin_(today + 'T00:00') + 14 * 1440).slice(0, 10), gone = [];
+  (lessonStarts || []).forEach(d => { at[S(d).slice(0, 16)] = true; });
+  const kept = (items || []).filter(it => {
+    if (!it || !S(it.start) || !/T\d\d:\d\d/.test(S(it.start))) return true;
+    const occ = lessonOccurPure_(it, until).filter(o => S(o).slice(0, 10) >= today);
+    if (occ.length && occ.every(o => at[S(o).slice(0, 16)])) { gone.push(S(it.title)); return false; }
+    return true; });
+  let notes = 0;
+  kept.forEach(it => { if (!it || !S(it.note)) return;
+    const n = S(it.note).split(/\n\s*\n/).filter(p => !/^\s*was:/i.test(p)).join('\n\n').trim();
+    if (n !== S(it.note)) { notes++; if (n) it.note = n; else delete it.note; } });
+  return { items: kept, gone, notes };
+}
+function docketCopiesPlan_() {
+  const t = read(TAB.people), me = t.rows.find(r => isOwner_(r));
+  if (!me) throw new Error('no owner found');
+  let got = null; try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
+  if (!got || !Array.isArray(got.lists)) return { t, me, cell: null };
+  const id = S(me.person_id), starts = [].concat(...allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => {
+    const off = [].concat(x.ls.exdate || [], x.ls.cancelled || []); return (x.ls.dates || []).filter(d => off.indexOf(d) < 0); }));
+  const today = lsIso_(Math.floor(Date.now() / 6e4)).slice(0, 10);
+  let gone = [], notes = 0;
+  got.lists.forEach(L => { if (!L || !Array.isArray(L.items)) return; const p = docketCopiesPure_(L.items, starts, today); L.items = p.items; gone = gone.concat(p.gone); notes += p.notes; });
+  return { t, me, cell: gone.length || notes ? JSON.stringify(got) : null, gone, notes };
+}
+function proofDocketCopies_() { const p = docketCopiesPlan_(); return p.cell ? p.gone.length + ' typed lesson copy(ies), ' + p.notes + ' note(s) with old wordings' : ''; }
+function docketCopies30NovRun_() {
+  const p = docketCopiesPlan_(), was = S(p.me.todo);
+  if (!p.cell) return 'nothing to do';
+  const cell = todoTidy_(p.cell), said = 'removed ' + p.gone.length + ' typed lesson copy(ies) (' + p.gone.join(', ') + ') and old wordings from ' + p.notes + ' note(s)';
+  const ss = p.t.sheet.getParent(), bk = ss.getSheetByName(DK_COPIES_BACKUP) || ss.insertSheet(DK_COPIES_BACKUP);
+  bk.appendRow([new Date(), was, said]);
+  if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
+  if (cell.length > DOCKET_CELL_MAX) throw new Error('the docket would be over ' + DOCKET_CELL_MAX + ' characters - nothing was saved');
+  if (!setCell(p.t, p.me, 'todo', cell)) throw new Error('the people tab has no todo column - nothing was saved');
+  clearCache();
+  const back = read(TAB.people).rows.find(r => isOwner_(r));
+  if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
+  return said + ' (the old cell in ' + DK_COPIES_BACKUP + ')';
+}
 
 const MIGRATIONS = [
   /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-prayer-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
+  /* A LESSON IS ITS BOOKING (owner, 30 Nov): the Docket's typed copies of lessons, and notes' old "was:" wordings, gone (backup tab first; a re-run a no-op). */
+  { id: 'docket-copies-30nov',
+    proof: () => proofDocketCopies_(),
+    backups: [DK_COPIES_BACKUP],
+    retry: true,
+    what: "the Docket's hand-typed copies of lessons the owner teaches (the lesson is the one record) and its notes' old 'was:' wordings removed (backup tab first)",
+    run: () => docketCopies30NovRun_() },
   /* GETTING THERE IS WORKED OUT (owner, 29 Nov): every typed `lead` gone from places and Docket items (backup tab first; a re-run a no-op). */
   { id: 'place-lead-29nov',
     proof: () => proofPlaceLead_(),
@@ -643,6 +758,12 @@ const MIGRATIONS = [
     backups: [],
     what: "the regular clients' lessons not as their session rows say (a day range read as its ends, a paying parent listed as a learner, an online Meet link missed) made again",
     run: () => sessionDaysFix30NovRun_() },
+  { id: 'refs-30nov',
+    retry: true,
+    backups: [REFS_BACKUP],
+    proof: () => { const n = refsTodo_().length; return n ? n + ' copies left' : ''; },
+    what: "a lesson's venue and an online place's name worked out from the place and the learner, receipt lines naming a person by id, unmatched event names noted, never guessed (backup first)",
+    run: () => refs30NovRun_() },
   { id: 'names-to-ids-30nov',
     retry: true,
     backups: [NAMES_BACKUP],

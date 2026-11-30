@@ -87,6 +87,12 @@ function personNameOf_(v) {
   return r ? personDisplayName(r) : S(v);
 }
 
+/* AN ACTOR OR TARGET THAT IS NO ONE'S, OR MORE THAN ONE PERSON'S, is never guessed: the id cell stays empty and the message says so. */
+function eventUnmatched_(ev) {
+  return ['actor', 'target'].filter(f => S(ev[f] && typeof ev[f] === 'object' ? ev[f].person_id : ev[f]) && !personIdOf_(ev[f]))
+    .map(f => '[unmatched ' + f + ': ' + S(ev[f]) + '] ').join('');
+}
+
 function logEvent(ev) {
   try {
     // Self-heal a sheet that predates a column. Without `target`, an Accept loses WHO it was
@@ -96,8 +102,8 @@ function logEvent(ev) {
     if (read(TAB.events).headers.indexOf('target') < 0) { ensureSchema_(); clearCache(); }
     addRow(read(TAB.events), {
       event_id: 'e-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-      at: new Date(), job_id: S(ev.jobId), actor: personIdOf_(ev.actor) || S(ev.actor), role: S(ev.role),
-      action: S(ev.action), target: personIdOf_(ev.target) || S(ev.target), message: S(ev.message),
+      at: new Date(), job_id: S(ev.jobId), actor: personIdOf_(ev.actor), role: S(ev.role),
+      action: S(ev.action), target: personIdOf_(ev.target), message: eventUnmatched_(ev) + S(ev.message),
       request_id: S(ev.requestId)
     });
     return true;
@@ -562,6 +568,11 @@ function lessonMoneyPure_(ls, nowIso, names, prior) {
    worked out (placeLeadsPure_, owner 29 Nov), never typed;
    kept with the lessons (the `places` list of a lessons cell), never on the public venues list; a lesson points to it by `placeId`. By id, else
    by name (any case). Pure. */
+/* A PLACE'S NAME AS SHOWN: an online place kept for one learner (`learnerId`) is "Online (<their name>)", worked out when shown. */
+function placeNameOf_(p) {
+  if (!p) return '';
+  return S(p.learnerId) ? S(p.name || 'Online') + ' (' + personNameOf_(p.learnerId) + ')' : S(p.name);
+}
 function placeFindPure_(places, id, name) {
   const L = Array.isArray(places) ? places : [], k = v => S(v).trim().toLowerCase();
   return L.find(p => S(id) && S(p.id) === S(id)) || L.find(p => k(name) && k(p.name) === k(name)) || null;
@@ -575,7 +586,7 @@ function allPlaces_() {
 /* GETTING THERE IS WORKED OUT, NEVER TYPED (owner, 29 Nov): a place's lead (minutes to get there: "leave by" on the Docket, and when a
    commitment climbs, js/map.js dkSort_) is the route's minutes from the ORIGIN, the place of the event just before it that day (a lesson, or a
    Docket event with a placeId), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
-   Online is 0; no address, or no route found, is ROUTE_UNKNOWN_MIN (js/map.js DK_UNKNOWN_MIN). Each origin>destination pair's minutes are kept
+   Online is 0; no address, or no route found, is ROUTE_UNKNOWN_MIN (was the Docket's 15). Each origin>destination pair's minutes are kept
    in the owner's lessons cell (`routes`), keyed by the two addresses as written, so the Maps service is asked only when an address changes
    (fixed per pair, not live traffic); a pair with no route is kept as { none: '<day asked>' } (15) and asked again on a later day, at most
    once a day per pair (owner, 29 Nov: a failed lookup is retried; a bare null from before is asked again).

@@ -26,7 +26,7 @@ function colour(fields, edges, n) {
 }
 
 async function run() {
-  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  const css = require('./lib/css-src.js').cssSrc();
   const N = [...css.matchAll(/--hue-(\d+):\s*#[0-9a-f]{6}/gi)].length;
   if (!N) { throw new Error('facet-hues: no --hue-N palette on :root in style.css'); }
   const { app, tick } = require('./lib/jsdom-app.js');
@@ -84,4 +84,4 @@ async function run() {
 module.exports = { run };
 if (require.main === module) run().then(() => process.exit(0), e => { console.error('facet-hues: ' + (e && e.stack || e)); process.exit(2); });
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["js/**", "!js/finder-tags.js", "data/**", "data-private/**", "index.html#files", "style.css", "tools/lib/payload.json"], "writes": ["js/shared.js#tag_of", "data/facet-graph.json"]};
+module.exports.io = {"reads": ["js/**", "!js/finder-tags.js", "data/**", "data-private/**", "index.html#files", "css/**", "tools/lib/payload.json"], "writes": ["js/shared.js#tag_of", "data/facet-graph.json"]};

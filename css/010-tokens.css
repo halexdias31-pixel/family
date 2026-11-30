@@ -1,0 +1,368 @@
+/* @family. — a phone app. § */
+
+:root {
+  /* THE ONE SCALE (owner, 29 Nov): every size and space is --base x --ratio^n (numbers written by tools/bundle.js, no runtime pow()). --base is the body text (1rem);
+     --ratio 1.1448 is the least-squares fit to the tokens this file had before (spacing, type, radii, tap). --uN is step N, --umN step -N. */
+  --base: 1rem; --ratio: 1.1448;
+  /* A FINGERTIP (~9 mm = 44 CSS px) is a physical size, not a text size: the tap target and the tiles and pills built on it hang off this, on the same ratio (--fN = finger x ratio^N). */
+  --finger: 44px;
+  /* THE PERCEPTUAL INSTANT (~100ms, Card, Moran & Newell's processor cycle): every duration is this x --ratio^n (js/find-cells.js msOf_). */
+  --instant: 100ms;
+  /* THE SMALLEST LETTER A CHILD CAN READ on any screen: small text never renders under it. */
+  --legible: 11px;
+  /* generated:scale (node tools/bundle.js writes this block from --base, --ratio and --finger; do not edit) */
+  --um18: 0.0877rem;
+  --um17: 0.1004rem;
+  --um16: 0.1149rem;
+  --um15: 0.1315rem;
+  --um14: 0.1506rem;
+  --um13: 0.1724rem;
+  --um12: 0.1974rem;
+  --um11: 0.2259rem;
+  --um10: 0.2586rem;
+  --um9: 0.2961rem;
+  --um8: 0.339rem;
+  --um7: 0.3881rem;
+  --um6: 0.4442rem;
+  --um5: 0.5086rem;
+  --um4: 0.5822rem;
+  --um3: 0.6665rem;
+  --um2: 0.763rem;
+  --um1: 0.8735rem;
+  --u0: 1rem;
+  --u1: 1.1448rem;
+  --u2: 1.3106rem;
+  --u3: 1.5003rem;
+  --u4: 1.7176rem;
+  --u5: 1.9663rem;
+  --u6: 2.251rem;
+  --u7: 2.577rem;
+  --u9: 3.3773rem;
+  --u10: 3.8663rem;
+  --u11: 4.4261rem;
+  --u13: 5.8008rem;
+  --u14: 6.6407rem;
+  --u15: 7.6023rem;
+  --u16: 8.7031rem;
+  --u17: 9.9633rem;
+  --u18: 11.406rem;
+  --u19: 13.0576rem;
+  --u21: 17.1128rem;
+  --u22: 19.5908rem;
+  --u23: 22.4275rem;
+  --u24: 25.675rem;
+  --u26: 33.6488rem;
+  --u27: 38.5212rem;
+  --u29: 50.4846rem;
+  --u31: 66.1635rem;
+  --u48: 659.207rem;
+  --fm4: 25.6173px;
+  --f1: 50.3712px;
+  --t4: 172ms;
+  --t6: 225ms;
+  --t8: 295ms;
+  --t10: 387ms;
+  --t13: 580ms;
+  --t14: 664ms;
+  --t15: 760ms;
+  --t16: 870ms;
+  --t17: 996ms;
+  --t19: 1306ms;
+  --t20: 1495ms;
+  --t21: 1711ms;
+  --t27: 3852ms;
+  --t29: 5048ms;
+  --t30: 5779ms;
+  --t34: 9927ms;
+  --raised: #0a0a0a;
+  --sunk: #050505;
+  --line: #242424;
+  --line-soft: #171717;
+  --ink: #e6e6e6;
+  --dim: #999999;
+  --faint: #858585;
+  --tag-other: #bdbdbd;
+  --paper: #f5f5f5;
+  --paper-ink: #262626;
+  --paper-dim: #616161;
+  --paper-faint: #666666;
+  --paper-strip: #e3e3e3;
+  --paper-rule: #c7c7c7;
+  --email-pane: #0f0f0f;
+  --email-pane-line: #383838;
+  --email-chip: #3d3d3d;
+  --email-box: #1a1a1a;
+  /* end generated:scale */
+  --measure: 70ch;   /* the reading measure: ~70 characters a line, the one width text and cards are held to */
+  /* WHICH STYLESHEET THIS IS. § */
+  --css-version: "2026-11-04-900";
+
+  /* A TERMINAL. Black, monospace, white text — and colour held back so that when it appears it means something. § */
+  --bg:        #000000;
+  /* --raised: generated from --greys */
+  /* --sunk: generated from --greys */
+  /* --line: generated from --greys */
+  /* --line-soft: generated from --greys */
+  /* EVERY VIDEO'S LETTERBOX, a player's and a clip's alike: black, not `--bg`, because the
+     bars round a picture are black on every screen there is, whatever colour the page around them. */
+  --letterbox: var(--black);
+
+  /* --ink: generated from --greys */
+  /* --dim: generated from --greys */
+  /* ---------- FAINT, BUT STILL READABLE § */
+  /* --faint: generated from --greys */
+
+  --green:     var(--good);   /* a subject. Reserved — nothing else uses it. */
+  --purple:    #b98cff;   /* a venue */
+  /* Something you WEAR. Warm rather than cold so it does not read as a second purple — the two sit beside each other on the Stuff list, and a venue and a cape must § */
+  --pink:      var(--hue-6);
+  /* A TUTOR, and a paper tag. § */
+  --coral:     var(--hue-0);
+  /* THE GREYS, EACH A STEP FROM BLACK TOWARD WHITE (owner, 29 Nov: white text on black), in percent; tools/bundle.js writes each as hex in the
+     generated:scale block, so the served CSS has no color-mix() (Safari 16.2+; children's older iPads). */
+  --greys: raised 4, sunk 2, line 14, line-soft 9, ink 90, dim 60, faint 52, tag-other 74, paper 96, paper-ink 15, paper-dim 38, paper-faint 40, paper-strip 89, paper-rule 78, email-pane 6, email-pane-line 22, email-chip 24, email-box 10;
+  /* PAPER IS THE INVERSE (owner, 29 Nov): black on white, its steps from the same two; the email's panes the same greys. */
+  --white:  #ffffff;   /* plain white and black, for shadows and highlights mixed from tokens */
+  --black:  #000000;
+  --gold:      var(--white);   /* the one action: white on black since 466 (the name stays) */
+  /* WHO CAN SEE IT, not what it is. See the tile rules at the end of this file. */
+  --admin:     #f2d24b;   /* a yellow for content (a game's key, a chess move); never a marker for admin (11a) */
+  --warn:      var(--hue-4);
+  --good:      #3ddc84;
+  --bad:       #ff5f56;
+  /* SOMETHING IN THE BUSINESS COLUMN NEEDS YOU (400) — the glow, the count line and the dot. */
+  --alert:     #ff3b30;
+
+  --hue-0: #ff7b72; --hue-1: #6cb6ff; --hue-2: #c3e88d; --hue-3: #c8a2ff; --hue-4: #ffb454; --hue-5: #4fd1c5; --hue-6: #ff8fc4; --hue-7: #f0f08a; --hue-8: #9ec5e8; --hue-9: #ff9e64; --hue-10: #7ee787; --hue-11: #e2cfa6;
+  /* ---------- A COLOUR PER KIND OF TAG § */
+  --tag-paper:   var(--coral);
+  --tag-level:   var(--hue-1);
+  --tag-sitting: var(--hue-3);
+  --tag-board:   var(--hue-5);
+  --tag-type:    var(--hue-2);
+  --tag-topic:   var(--hue-9);
+  /* ---------- AND THE FOUR A QUESTION'S PAGE ADDED § */
+  --tag-needs:   var(--hue-7);
+  /* AND THE REST, SO EVERY FACET HAS A COLOUR (396): what it is, a claim about it, and any facet the sheet invents. */
+  --tag-kind:    var(--hue-11);
+  --tag-check:   var(--hue-8);
+  /* A TUTOR'S JOBS (8 Nov), warm beside the qualifications' blue. */
+  --tag-job:     var(--warn);
+  /* --tag-other: generated from --greys */
+  /* YOUR RESULT (463): attempted, correct and so on, yours alone. */
+  --tag-mine:    #ffcf70;
+
+  /* Everything below is in rem, so it all scales together from the one root above. */
+  /* Square, near enough. A terminal has no rounded corners, and this is the single value that
+     decides whether the look lands or reads as an app in fancy dress. */
+  /* ONE SHAPE (owner, 29 Nov): every corner fully round, half the shorter side; no square, no in-between. */
+  --r:      var(--r-round);
+  /* ONE TILE SPEC (467, 487, 508): a 36px plate, a 16px mark, 6px apart -- 487 halved it to 22px and kids missed taps (508). */
+  --tile: var(--tap); --tile-i: var(--u0); --tile-gap: var(--um7); --tile-send: var(--tap); --tile-r: var(--r-round); --btn-r: var(--r-round);
+  /* ONE PILL SIZE (owner, 1040 r12): a chosen chip, a menu answer and a card tag are drawn alike; a tappable one keeps 44px in an invisible ::before. */
+  /* ONE DIAL FOR EVERY TAG'S SIZE (owner, 10 Nov): change this, not each tag. */
+  --tag-scale: 1.25; /* was 1.75; smaller everywhere so a staff card fits one phone screen (owner, 18 Nov) */
+  --tp-fs: var(--fs-tag); --tp-lh: 1.35; --tp-pad: calc(var(--um13) * var(--tag-scale)) calc(var(--um3) * var(--tag-scale)); --tp-h: calc(var(--u3) * var(--tag-scale));
+  --r-sm:   var(--r-round);
+
+  /* ---------- THE SECOND PALETTE, WHICH HAD NO NAMES AT ALL § */
+  /* --paper: generated from --greys */   /* the page itself */
+  /* --paper-ink: generated from --greys */   /* what is printed on it */
+  /* --paper-dim: generated from --greys */   /* a second voice — labels, rules, quiet numbers */
+  /* --paper-faint: generated from --greys */   /* a third — captions, disabled, the small print */
+  /* --paper-strip: generated from --greys */   /* the punched binding strip at the top of the calendar */
+  /* --paper-rule: generated from --greys */   /* a hairline drawn on paper */
+  --paper-red:   #9b2d22;   /* the one red printed on paper: a protractor's inner scale, an angle's arc */
+  /* THE CREAM ANSWER PILL (1030): every typing box on the site is drawn as the question's answer box. */
+  --pill-r: var(--fm4); --pill-h: var(--f1);
+  --ans-w: var(--u13);   /* ONE ANSWER-BOX WIDTH (owner, 12 Nov): every box sharing a line is this wide, whatever its kind */
+  --pad:    var(--u0);
+  --gap:    var(--um4);
+  /* WAS 3.25rem OF HEADER. § */
+  --top:    0rem;
+  /* WAS 3.6rem OF TAB BAR. § */
+  --bar:    0rem;
+
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* AND THE SIDES, which only a phone on its side has — the notch is on the left or the right then. Read
+     by the videos card's own full screen (note 321), the one surface here that reaches the glass's edge
+     when a phone is turned. */
+  --safe-left:   env(safe-area-inset-left, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
+
+  /* ---------- ONE FAMILY, AND IT IS SHIPPED RATHER THAN HOPED FOR § */
+  --font: 'Family Code', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  --mono: var(--font);
+
+  /* How wide the app is ever allowed to be. A phone, and on a desktop still a phone. */
+  --app: var(--u24);
+
+  /* ---------- THE POLISH TOKENS (531): one scale each for motion, press, type, spacing, radius and edge. Defined
+     here first and adopted package by package, so nothing below changes look until it moves onto them. */
+  /* MOTION. js/shell.js reads these into `MOTION_`; a press lands at once and only its release eases. */
+  --dur-press: 0s;
+  /* LAYERS: every z-index draws one of these. 0-7 stack the parts inside one thing (a pad, a card, a game);
+     --z-float is a thing floating over its screen, --z-bar the bars pinned over the page, --z-top what rides above them all. */
+  --z-under: -1; --z-0: 0; --z-1: 1; --z-2: 2; --z-3: 3; --z-4: 4; --z-6: 6; --z-7: 7;
+  --z-float: 30; --z-bar: 50; --z-pad: 55; --z-top: 60;
+  --dur-quick: var(--instant);
+  --dur-enter: var(--t6);
+  --dur-exit:  var(--t4);
+  --dur-move:  var(--t8);
+  /* AN INFORMATION HIGHLIGHT: it says where something is, so reduced motion keeps it. */
+  --dur-mark:  var(--t19);
+  --ease-out:    ease-out;
+  --ease-in:     ease-in;
+  /* ONE CURVE EACH WAY, the platform's own (owner, 30 Nov: no hand-set curve numbers); the spring is the way out. */
+  --ease-spring: var(--ease-out);
+
+  /* PRESS. Sinks as the finger lands (D7): about 4% for a small control, less for a whole card, a faint wash. */
+  --press-small: .96;
+  --press-card:  .985;
+  --press-wash:  rgb(255 255 255 / .08);
+  --press-wash-paper: rgb(0 0 0 / .06);
+  --disabled: .4;
+
+  /* TYPE. In rem so it scales from the html clamp; the smallest step never renders under 11px. */
+  /* THREE SIZES AND NO OTHER (owner 61a, 9 Nov): body, title, small (tags). The root size (html) is the lever they all follow. */
+  --fs-body:  var(--u0);
+  --fs-title: var(--u1);
+  --fs-small: max(var(--legible), var(--um2));
+  /* A FIGURE'S LABELS: user units of its viewBox, so they scale with the drawing and never with a card's text size (owner, 13 Nov). */
+  --fig-fs: var(--fs-small); --fig-font: serif;
+  /* THE TAG'S SIZE, AND A CARD'S CONTENT READS AT IT (owner, 13 Nov: "body text the same size as tag text"). The dial is --tag-scale. */
+  --fs-tag: var(--fs-body); /* was .78rem × the tag scale (.975rem): the base wins (owner, 28 Nov, unify ratchet) */
+  /* A DIAGRAM'S LINES, IN SCREEN PIXELS (bold figures, style.css): grid, thin, mid, normal, bold. */
+  --fig-grid: .75px; --fig-thin: var(--um18); --fig-mid: var(--um16); --fig-line: var(--um14); --fig-bold: var(--um12);
+  /* A SCANNED CROP IS LIGHT INK ON BLACK: LIFT ITS GREYS (faint grids, thin rules) WITHOUT SPREADING ITS TEXT. */
+  --fig-scan: brightness(1.35) contrast(1.08);
+  --lh-tight: 1.2;
+  --lh-body:  1.45;
+  --fw-title: 600;
+
+  /* SPACING. `--pad` is `--s4`; `--gap` stays .62rem until package I moves it onto `--s2`. */
+  --s0: var(--um15);
+  --s1: var(--um10);
+  --s2: var(--um5);
+  --s3: var(--um2);
+  --s4: var(--u0);
+  --s5: var(--u3);
+  --s6: var(--u5);
+
+  /* RADIUS, in px: a panel's corner does not grow with the type. `--r` and `--r-sm` above stay the controls'. */
+  --r-surface: var(--r-round);
+  --r-pill: var(--r-round);
+  /* A TEXT BOX'S CORNER (owner, 15 Nov): one small rounding for every box you write in, so a tall box never clips its words. */
+  --r-box: var(--r-round);
+  /* ONE CORNER (owner 57a, 9 Nov): a card's corner, which is square; a round tile or a pill's end is `--r-round`. */
+  --r-ui: var(--r-round);
+  /* THE FIXED SCALE (owner, 11 Nov: a small set of sizes; nothing makes its own). js/check-scale.js holds every rule to it. */
+  --tap: var(--finger);
+  /* A PICTURE IN A ROW is the row's own height, a fingertip; every other picture is --pic-h (owner, 30 Nov: as few sizes as the jobs need). */
+  --pic-s: var(--tap); --pic-l: var(--pic-h);
+  /* ONE PICTURE HEIGHT (owner 58a, 9 Nov; 12 Nov: the same for every kind, a face or an animation): every card's picture. */
+  --pic-h: var(--u18);
+  /* ONE FIGURE WIDTH (owner, 13 Nov: "all diagrams feel small"): a figure fills the content width up to this, aspect kept; a library SVG's own width="300" loses to it. */
+  --pic-w: var(--u26);
+  /* ONE GAP BETWEEN CARDS (owner 62a, 9 Nov): a bare card's padding either side of its rule, a boxed card's margin. */
+  --card-gap: var(--s3);
+  --r-round: var(--u31);
+  /* A TAG'S CORNER: a pill on one line, a rounded box when its words wrap (owner, 18 Nov: a 3-line degree tag was a giant oval). */
+  --r-tag: var(--r-round);
+  /* ONE NAME PER REPEATED VALUE (unify batch 2, job I): a circle, a calculator key, the focus rings, letter-spacing and line-height steps. */
+  --r-circle: var(--r-round); --r-key: var(--r-round);
+  --ring-gold: 0 0 0 var(--um12) var(--gold); --ring-gold-thin: 0 0 0 var(--um15) var(--gold); --ring-good: 0 0 0 var(--um12) var(--good);
+  --ring-warn: 0 0 0 var(--um12) var(--warn); --ring-bad: 0 0 0 var(--um12) var(--bad); --inset-gold: inset 0 0 0 var(--um15) var(--gold);
+  --ls-1: .02em; --ls-2: .04em; --ls-3: .06em; --ls-4: .08em; --ls-5: .12em;
+  --lh-close: 1.3; --lh-snug: 1.35; --lh-mid: 1.4; --lh-loose: 1.5;
+  --game-c1: #a8a9b2;
+  --game-c2: #b4b5bd;
+  --game-c3: rgba(255, 255, 255, .8);
+  --game-c4: rgba(0, 0, 0, .1);
+  --game-c5: rgba(255, 255, 255, .7);
+  --game-c6: #c9ccd3;
+  --game-c7: rgba(0, 0, 0, .28);
+  --game-c8: rgba(0, 0, 0, .14);
+  --game-c9: #2a2a30;
+  --game-c10: #45454d;
+  /* THE TIMETABLE'S TEN SUBJECT COLOURS, a lesson's by its subject. */
+  --tmt-0: #5b9bd5;
+  --tmt-1: #6cc08a;
+  --tmt-2: #d9822b;
+  --tmt-3: #c46bd1;
+  --tmt-4: #e06c75;
+  --tmt-5: #4fc1c1;
+  --tmt-6: #c7b84a;
+  --tmt-7: #8f8fe0;
+  --tmt-8: #a3d65c;
+  --tmt-9: #e8a0bf;
+
+  /* EDGE, ELEVATION AND THE INK ON THE ACCENT: one of each, so a surface or a pressed thing is never drawn two ways. */
+  --edge-surface: 1px solid rgb(255 255 255 / .16);
+  --shadow-1: inset 0 1px 0 rgb(255 255 255 / .2), 0 var(--um3) var(--u5) rgb(0 0 0 / .5);
+  --shadow-press: inset 0 1px var(--um12) rgb(0 0 0 / .5);
+  --on-gold: var(--black);
+  --toast-bg: var(--ink);
+
+  /* ---------- A CONTROL LAID OVER A MOVING PICTURE § */
+  --over-wash: rgb(0 0 0 / .55);
+  --over-edge: rgb(255 255 255 / .28);
+  --over-ink:  var(--white);
+
+  /* ---------- THE TEN DEFAULT PICTURES' PALETTE (js/links.js PFP_ART names these; they paint nothing else). The site is dark-only: one set. */
+  --pfp-aerial:       #5b6574;
+  --pfp-beak:         #f2a516;
+  --pfp-blue:         #3c6fd1;
+  --pfp-board:        #e2b77a;
+  --pfp-brick:        #d9534f;
+  --pfp-coral:        #f07f4f;
+  --pfp-cyan:         #3cc4f0;
+  --pfp-flame:        #ffb020;
+  --pfp-flame-hot:    #ff6b2c;
+  --pfp-fox:          #e8742c;
+  --pfp-fox-dark:     #6b2f12;
+  --pfp-green:        #3fa34d;
+  --pfp-green-dark:   #2c7a3a;
+  --pfp-hull:         #eef2f5;
+  --pfp-ink:          #1f2328;
+  --pfp-lime:         #b6e36b;
+  --pfp-night:        #24366e;
+  --pfp-owl:          #8b5a2b;
+  --pfp-owl-pale:     #e3c08f;
+  --pfp-paint-blue:   #3b6fd8;
+  --pfp-pink:         #ef8fae;
+  --pfp-pink-pale:    #f4b6c8;
+  --pfp-pitch:        #3a9d5d;
+  --pfp-planet:       #f08a4b;
+  --pfp-planet-band:  #c9602a;
+  --pfp-purple:       #8e44ad;
+  --pfp-red:          #e5484d;
+  --pfp-rim:          #34495e;
+  --pfp-sky:          #6cc6e6;
+  --pfp-slate:        #5b6270;
+  --pfp-steel:        #8a96a5;
+  --pfp-steel-pale:   #d3dbe3;
+  --pfp-string:       #fde6c4;
+  --pfp-teal:         #2e8b7a;
+  --pfp-violet:       #5b3d8f;
+  --pfp-white:        var(--white);
+  --pfp-window:       #5ec8f2;
+  --pfp-wood:         #6b3f1d;
+  --pfp-wood-dark:    #3d2412;
+  --pfp-wood-pale:    #f2a65a;
+  --pfp-yellow:       #f5c542;
+  /* THE EMAIL'S OWN COLOURS (20 Nov): where the Sunday email cannot take a site token. White `--gold` is lost when a client
+     whitens the page, so the email's links stay amber; pane, rim, rule and answer box are its table fills. tools/cards-gen.js
+     writes these and the site tokens into backend/cards-gen.gs DIGEST_INK; tools/email-ink.js holds them to it. */
+  --email-gold: #ffb454;
+  /* --email-pane: generated from --greys */
+  /* --email-pane-line: generated from --greys */
+  /* --email-chip: generated from --greys */
+  /* --email-box: generated from --greys */
+}
+/* LESS MOTION ASKED FOR: movement takes no time, but a highlight that says where something is (`--dur-mark`) stays (D14). */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-quick: 0s; --dur-enter: 0s; --dur-exit: 0s; --dur-move: 0s; }
+}
+

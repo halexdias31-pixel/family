@@ -56,7 +56,8 @@ function getReceipts_(p, askedBy_) {
     lines: (function () {
       /* A malformed cell is one receipt without its detail, not an exception that takes the
          whole list down with it. */
-      try { return JSON.parse(S(r.lines) || '[]'); } catch (e) { return []; }
+      /* A LINE NAMING A PERSON holds their id (`ref: 'people'`); the name is worked out here, when shown. */
+      try { return JSON.parse(S(r.lines) || '[]').map(l => (l && l.ref === 'people' ? Object.assign({}, l, { v: personNameOf_(l.v) }) : l)); } catch (e) { return []; }
     })(),
   })) });
 }

@@ -16,7 +16,7 @@ const TAKE = [
 const DIGEST_INK_TOKENS = { page: 'bg', pane: 'email-pane', paneLine: 'email-pane-line', card: 'raised', line: 'line', ink: 'ink', dim: 'dim',
   faint: 'faint', chip: 'email-chip', gold: 'email-gold', right: 'good', wrong: 'bad', box: 'email-box' };
 function cssTokens() {
-  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  const css = require('./lib/css-src.js').cssSrc();
   const root = (/:root\s*\{([\s\S]*?)\n\}/.exec(css) || [])[1] || '';
   const t = {}, re = /--([\w-]+):\s*(#[0-9a-fA-F]{3,8})\s*;/g; let m;
   while ((m = re.exec(root))) if (!(m[1] in t)) t[m[1]] = m[2].toLowerCase();
@@ -43,12 +43,12 @@ function inkParts() {
 /* THE EMAIL'S TAGS, FROM THE SITE'S ONE RULE (owner rule 1.1, 16 Nov): no hand table of facets or colours in the backend. */
 /* DIGEST_TAG_FIELDS: kinds.json's facets (site.facets and each kind's, SD.facets()) in its order (the site's one facet list, rule 1.80). */
 /* DIGEST_TAG_INK: each hue `hN` as style.css's `--hue-N`, the colour `[data-tag="hN"]` draws. */
-const cardTags = () => { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).tagSet; return { max: j.max, kinds: j.kinds }; };
+const cardTags = () => { const j = require('./lib/kinds-src.js').kindsJson().tagSet; return { max: j.max, kinds: j.kinds }; };
 function tagParts() {
   const rows = SD.facets();
   const fields = rows.filter(r => r && r.field && r.active !== false && isFinite(Number(r.sort_order)) && String(r.sort_order) !== '')
     .map((r, i) => ({ f: r.field, at: Number(r.sort_order), i })).sort((x, y) => x.at - y.at || x.i - y.i).map(o => o.f);
-  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8'), ink = {};
+  const css = require('./lib/css-src.js').cssSrc(), ink = {};
   let m;
   const re = /--hue-(\d+):\s*(#[0-9a-fA-F]{3,8})/g;
   while ((m = re.exec(css))) if (!(('h' + m[1]) in ink)) ink['h' + m[1]] = m[2];
@@ -80,7 +80,10 @@ function kindParts() {
     /* THE BUSINESS PROFILE'S CONFIG KEYS, the one list: cells.business.fields. */
     + 'const POLICY_KEYS = ' + JSON.stringify(((j.cells || {}).business || { fields: [] }).fields.map(F => F.f)) + ';\n'
     /* EVERY TAB'S COLUMNS (owner queue 29 Nov, 8: sheet columns from the schema): kinds.json `ledger.columns`, made and widened by setup.gs ensureSchema_. */
-    + 'const SCHEMA = ' + JSON.stringify(L.columns || {}) + ';';
+    + 'const SCHEMA = ' + JSON.stringify(L.columns || {}) + ';\n'
+    /* ONE FACT, ONE CELL (owner, 30 Nov): kinds.json `ledger.refs` (fields holding an id) and `ledger.typed` (free text), read by core.gs writeGuard_. */
+    + 'const LEDGER_REFS = ' + JSON.stringify(L.refs || {}) + ';\n'
+    + 'const LEDGER_TYPED = ' + JSON.stringify(L.typed || {}) + ';';
 }
 /* THE OWNER'S LISTS AS ONE LIST KIND (UNIFY NEXT 6): each kind's `list` (its name, storage, fields and rules), read by post-account.gs listTidy_, the one tidy. */
 function listParts() {
@@ -97,7 +100,7 @@ function formGapParts() {
 /* THE FORM SPECS (data/settings/kinds.json formSpecs kinds, rules, cards) as FORM_SPECS in js/form.js: no hand copy to drift. */
 const FORMS_RE = /\/\* FORMS:BEGIN[\s\S]*?\/\* FORMS:END \*\//;
 function formsBlock() {
-  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).formSpecs;
+  const j = require('./lib/kinds-src.js').kindsJson().formSpecs;
   return '/* FORMS:BEGIN — data/settings/kinds.json formSpecs, written by `node tools/build.js` (tools/cards-gen.js); edit the json, never this. */\n'
     + 'const FORM_SPECS = ' + JSON.stringify({ kinds: j.kinds, rules: j.rules, cards: j.cards }) + ';\n/* FORMS:END */';
 }
@@ -174,7 +177,7 @@ function sharedInto(file) {
 /* THE ONE LIST OF QUESTION TYPES (owner, 17 Nov): data/settings/kinds.json qengine's types, phrases, row and its every-button list (buttons, cut), as QENGINE in js/qtypes.js. */
 const QENGINE_RE = /\/\* QENGINE:BEGIN[\s\S]*?\/\* QENGINE:END \*\//;
 function qengineInto(file) {
-  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).qengine;
+  const j = require('./lib/kinds-src.js').kindsJson().qengine;
   const block = '/* QENGINE:BEGIN — data/settings/kinds.json qengine, written by `node tools/build.js`; edit the json, never this. */\n'
     + 'const QENGINE = ' + JSON.stringify({ types: j.types, phrases: j.phrases, row: j.row, buttons: j.buttons, cut: j.cut }) + ';\n/* QENGINE:END */';
   const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -198,4 +201,4 @@ function run() {
 module.exports = { cardTags, run, build, formsBlock, FORMS_RE, inkOf, cssTokens, DIGEST_INK_TOKENS };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/**", "data/specs.json", "style.css", "js/core.js#words", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/find-parts.js", "js/library.js", "js/predicates-fig.js"], "writes": ["js/qtypes.js#qengine", "js/form.js#forms", "js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};
+module.exports.io = {"reads": ["data/settings/**", "data/specs.json", "css/**", "js/core.js#words", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/find-parts.js", "js/library.js", "js/predicates-fig.js"], "writes": ["js/qtypes.js#qengine", "js/form.js#forms", "js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};
