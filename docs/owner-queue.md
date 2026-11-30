@@ -18,13 +18,13 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 12. **OPEN** Master queue 4 leftover: the SHARED block (settings + roles.js) written once, not into both js/core.js and backend/constants.gs. Depends on 13 (build on deploy).
 13. ~~finder-tags hanging~~ DONE PR 817. Build on deploy is OWNER (below).
 14. **HELD** (until the owner opens the site as admin) Master queue 7: one time model (Docket items, lessons, events, deadlines one kind); the .ics link for phone calendars; the "Add" kind question; the Docket's own fixed-time items as events.
-15. **OPEN** Master queue 8 leftovers: kinds from data shape.
+15. ~~Kinds from data shape~~ folded into 21 (30 Nov): a kind is its declared fields; their JSON Schema is generated.
 16. **OPEN** Master queue 9, remaining derivations not under PAUSED: Docket item place from kind; Docket groups from what items share; meal/exercise lines from the lists; food portions from daily targets; exercise progression from the last set; places' opening hours; picture sizes from screen + finger scale; reading minutes from word count.
 17. ~~Who-sees-what and the 29 Nov derivations~~ done 29 Nov: kinds.json `audience` (4ba6b97d), role defaults (9dd91467), school year from birth date (ea843b00), learner from family links (lessonShape_), money by currency and locale (9be75a04), siblings (c8e1b994), invoice from the payer (5e930f17), tutor subjects from qualifications (29ae62ba). Time zone stays one site setting until a second country.
 18. ~~One notification kind; emails as the site card~~ done: every email and push goes through deliver_ (backend/people.gs: kind, prefs, quota, channel), emails drawn by emailOf_ (PR 698). An on-site channel would be a new feature: not added.
 19. ~~Gemini guide~~ done: docs/gemini-docket.md.
 20. ~~Reading tracks~~ done: data/tracks.json, read on the Prayer line (dkReading_); by chapters (owner, 30 Nov).
-21. One language: DONE 30 Nov for Python (234 one-off .py generators removed; their output is in data/, nothing ran them; the past is in git). Left: JSON Schema for kinds.
+21. ~~One language; JSON Schema for kinds~~ done 30 Nov: Python tools removed (PR 838); data/settings/kinds.schema.json generated from kinds.json by tools/kinds-schema.js (kinds.json stays the one source; itemField_ checks saves against the same declarations).
 22. **OPEN** A tutor emails qualifications → Apps Script reads and OCRs them, matches against fixed lists, fills the profile; owner approves.
 23. **OPEN** Racer roads: one map source and one road massager, any location.
 
