@@ -319,10 +319,22 @@ function nextFacet(items) {
   const asked = STUFF.filters.map(f => f.field);
   /* THE DOORS ARE ALWAYS THE FIRST QUESTION (owner, 28 Nov); what is below them is generated. */
   if (!asked.length) { const K = facetBy('kindLabel'); if (K) return K; }
-  for (const facet of facetOrder_()) {
-    /* AND ONLY IF ONE OF ITS ANSWERS CHANGES THE LIST (rule 4): every card carrying all of them is no question. */
-    if (asked.indexOf(facet.field) === -1 && !facetWhy_(items, facet) && facetValues(items, facet).length) return facet;
-  }
+  /* ONE NEXT QUESTION, THE ONE THAT SPLITS WHAT IS LEFT MOST (owner, 30 Nov): the entropy of its answers over the remaining cards.
+     A question must apply to every card left (year, month, day, sub-part wait until past papers are chosen) and have two answers or more;
+     only when none applies to all is the best-covered one asked, its entropy weighted by how many cards it covers. facetOrder_ breaks a tie. */
+  const order = facetOrder_(), best = { all: null, some: null };
+  order.forEach((facet, rank) => {
+    if (asked.indexOf(facet.field) !== -1) return;
+    const n = new Map(); let covered = 0;
+    for (const x of items) { const l = facetOwn_(facet, x).map(spellKey_); if (!l.length) continue; covered++; new Set(l).forEach(v => n.set(v, (n.get(v) || 0) + 1)); }
+    if (n.size < 2 || !covered) return;
+    let h = 0; n.forEach(c => { const p = c / covered; h -= p * Math.log2(p); });
+    if (facetWhy_(items, facet) || !facetValues(items, facet).length) return;
+    const all = covered === items.length, score = all ? h : h * covered / items.length, slot = all ? 'all' : 'some';
+    if (!best[slot] || score > best[slot].score + 1e-9) best[slot] = { facet, score, rank };
+  });
+  if (best.all) return best.all.facet;
+  if (best.some) return best.some.facet;
   return null;
 }
 
