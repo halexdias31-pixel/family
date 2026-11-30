@@ -1,0 +1,32 @@
+# THE SITE, PUT LIVE BY GITHUB (owner, 30 Nov: Pages source switched to GitHub Actions).
+# Step one serves exactly the committed files, as the branch source did, so nothing on the site changes.
+# Building here (and taking generated files out of git) comes next, on top of this.
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      # The committed files only (as the branch source served them).
+      - name: The site's files
+        run: mkdir -p _site && git archive HEAD | tar -x -C _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
