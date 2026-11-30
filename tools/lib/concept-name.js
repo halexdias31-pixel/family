@@ -66,7 +66,7 @@ function fromStatement(text, COMMAND) {
     if (p.every(t => HOLDER.has(t.n) || t.n === 'and' || t.tags.has('Adjective')) || HOLDER.has(head) && p.length === 1) { i = next; continue; }
     let words = p.map((t, j) => t.w.replace(/[^A-Za-z0-9'-]/g, '') + (j < p.length - 1 && /,/.test(t.post) ? ',' : '')).filter(Boolean);
     /* "X of Y": the of-phrase belongs to the name (properties of shapes, number of seconds) */
-    if (T[next] && T[next].n === 'of' && !/[,;:.]/.test(p[p.length - 1].post)) { const q = phraseAt(T, next + 1, COMMAND).p; const qw = q.map(t => t.w.replace(/[^A-Za-z0-9'-]/g, '')).filter(Boolean); if (qw.length) words = words.concat('of', qw); }
+    if (T[next] && T[next].n === 'of' && !/[,;:.]/.test(p[p.length - 1].post)) { const q = phraseAt(T, next + 1, COMMAND).p; const qw = q.map((t, j) => t.w.replace(/[^A-Za-z0-9'-]/g, '') + (j < q.length - 1 && /,/.test(t.post) ? ',' : '')).filter(Boolean); if (qw.length) words = words.concat('of', qw); }
     /* the source's own hyphens back (one-digit, multi-step) */
     const src = clean(text).toLowerCase();
     /* a leading verb in -ing ("knowing percentage …") is the statement's action, not its object */
@@ -80,7 +80,9 @@ function fromStatement(text, COMMAND) {
 const cap = s => s.replace(/^./, x => x.toUpperCase()).replace(/\b(\d)d\b/g, '$1D');
 function nameOf(c, COMMAND) {
   if (c.from === 'premise') return cap(String(c.name).split(':')[0].trim());
-  if (c.from === 'idea' && ok(String(c.name).trim(), true)) return String(c.name).trim();
+  /* an idea's name without its trailing manner clause (", with worked examples") */
+  const idea = String(c.name).replace(/,?\s+with (worked )?examples?$/i, '').trim();
+  if (c.from === 'idea' && ok(idea, true)) return idea;
   for (const K of [COMMAND, null]) { const n = cap(fromStatement(c.name, K).toLowerCase().replace(/,\s*/g, ', ')); if (ok(n)) return n; }
   /* the object phrase failed the check (a pronoun, a misprint in the source): the statement's first noun phrase that passes */
   const alt = nlp(clean(c.name)).nouns().out('array').map(x => cap(x.replace(/^(the|a|an|their|its)\s+/i, '').replace(/[^A-Za-z0-9' -]/g, ' ').replace(/(\s+\S{1,2})+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase()).replace(/^(\w+ )*?(\w+) of /, (m, a, h) => HOLDER.has(h) ? '' : m)).find(x => ok(x) && !(COMMAND && COMMAND.has(x.toLowerCase())) && !x.toLowerCase().split(' ').every(w => HOLDER.has(w)));
