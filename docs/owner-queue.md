@@ -46,7 +46,7 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 
 ## OPEN, learning content (owner unpaused 30 Nov: "Unpause anything"), children first
 What Ernie (practice questions) and Finley (maths, English, sciences, past papers, library) meet this week comes first; the larger web/taxonomy work after.
-L1. **OPEN** Science library → questions walk working end to end (a card leads to its questions).
+L1. ~~Science library → questions walk~~ 30 Nov: the 22 required-practical chapters had no board/spec/spec_ref, so their cards led nowhere; now tagged to their AQA points (each opens 1–45 parts); "Infrared radiation" topic was "Electromagnetic Waves", a name no AQA section has: now "Waves". GCSE theory chapters already walk (298/311); KS2/KS3/A-level have no tagged questions yet (L7–L9).
 L2. **OPEN** Outside worksheets' fidelity: corner letters on shapes; the 85 figure-less questions.
 L3. **OPEN** Wrong topic tags (W-1CM-parallel-lines first), found and fixed at the tag's source.
 L4. **OPEN** Marking coverage: keys for the ~9,200 unkeyed parts; misaligned mark schemes; marks from steps; "this mark is wrong" answer bank; marking signals; essays distilled (more Q5 exemplars).
