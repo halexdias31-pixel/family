@@ -298,7 +298,7 @@ function ceAreas_() {
 function ceWhere_(L, val, box) {
   const got = profList_(val('venues_ok')), by = ceAreas_(), has = t => got.some(g => norm(g) === norm(t));
   const ro = fieldReadonly_('venues_ok');
-  /* forms.json's `card-where`: the hidden venues_ok and an area a tick. */
+  /* kinds.json `formSpecs`'s `card-where`: the hidden venues_ok and an area a tick. */
   const ticks = L.indexOf('venues_ok') === -1 ? '' : formOf_('card-where', { venues_ok: got.join(', ') }, { locked: ro,
     options: { areas: Object.keys(by).sort().map(a => [a, { html: mcG_('span', null, { text: a }) + ' ' + qtag_(esc(ceCount_(by[a].length, 'venue', 'venues'))) }, by[a].some(has)]) } });
   return ceFold_('where', 'Areas', esc(ceCount_(got.length, 'venue', 'venues')), ticks)
@@ -346,7 +346,7 @@ const CARD_RATE_SECTION = { seat: { line: '.ce-seat', say: (rate, seat) => cardS
 function cardEditForm_(t, e, vals, only) {
   const val = f => (vals[f] == null ? '' : vals[f]);
   const ro = (DATA && DATA.profileReadonly) || [];
-  /* EACH BOX IS forms.json's `card-edit` form, one name at a time (its sections lay them out); a price only for may_('prices'). */
+  /* EACH BOX IS kinds.json `formSpecs`'s `card-edit` form, one name at a time (its sections lay them out); a price only for may_('prices'). */
   const box = (f, extra) => formOf_('card-edit', val, { fields: [f], options: fieldOptions_, with: () => Object.assign({ label: ROW_LABEL[f],
     readonly: fieldReadonly_(f),
     raw: { person_id: (t && t.personId) || (whose_() || {}).personId || '' } }, extra) });
@@ -417,7 +417,7 @@ function cardRateHtml_(L, val, box, e) {
   const rate = num(val('rate_per_hour'));
   const live = rate > 0;
   const own = !!(e && e.own);
-  /* THE POUNDS BOX AND ITS HIDDEN SHARE: forms.json's `card-seat`. */
+  /* THE POUNDS BOX AND ITS HIDDEN SHARE: kinds.json `formSpecs`'s `card-seat`. */
   const pound = formOf_('card-seat', val, { ctx: rate, only: ['extra_seat_rate'],
     with: () => ({ label: own ? 'yours, £/h' : 'theirs, £/h', readonly: !live,
       extra: `type="number" min="0" max="${live ? money_(rate * STAFF_SEAT_MAX_()) : 0}" step="0.01" placeholder="${esc(cardSeatPh_(rate))}"` }) });

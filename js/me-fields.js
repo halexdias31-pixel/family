@@ -235,7 +235,7 @@ function availCodes_() {
   const hit = Object.keys(groups).find(g => isTimetable_(groups[g]));
   return hit ? groups[hit] : [];
 }
-/* THE SETTINGS FIELDS ARE A FORM NOW: forms.json's `settings`, drawn by formOf_ (form.js formGroupsOf_). */
+/* THE SETTINGS FIELDS ARE A FORM NOW: kinds.json `formSpecs`'s `settings`, drawn by formOf_ (form.js formGroupsOf_). */
 /* The sheet writes TRUE/FALSE as text and the payload sends real booleans; rows written by older
    versions send neither consistently. One reader for all three. */
 const TRUEish_ = v => v === true || /^(true|yes|1|✓)$/i.test(String(v ?? '').trim());

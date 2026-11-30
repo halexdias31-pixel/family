@@ -35,15 +35,17 @@ function run() {
   Object.keys(j.kinds).forEach(k => { const K = j.kinds[k]; if (typeof K.shape === 'string' && K.shape !== 'Card') bad.push(k + ': shape ' + K.shape + ' is not the one card (Card)');
     if (K.shape && BODIES.indexOf(K.bodyAs) < 0) bad.push(k + ': bodyAs ' + K.bodyAs + ' is not one of ' + BODIES.join(', ')); });
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
-  const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json, actions.json and tags.json; edit those. */\n'
+  const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json and actions.json; edit those. */\n'
     + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors: j.doors, facets: SD.facets() }) + ';\n'
-    /* THE ONE TAG SET (owner, 23 Nov): data/settings/tags.json, as the backend's CARD_TAGS (tools/cards-gen.js). */
+    /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* THE CARDS' ACTIONS (UI derive, owner 29 Nov, axiom 4): each kind's kinds.json `actions` {name, icon, label, audience, tone}, drawn by kcActRow_. */
     + 'const ACTION_CARDS = ' + JSON.stringify(SD.actionCards()) + ';\n'
     /* EACH TILE'S FACE (owner, 30 Nov): an actions.json row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/actions.json'), 'utf8')).actions
       .filter(a => a.word != null || a.icon != null).map(a => [a.name, Object.assign({}, a.word != null ? { word: a.word } : {}, a.icon != null ? { icon: a.icon } : {})]))) + ';\n'
-    + 'const CARD_TAGS = ' + JSON.stringify((t => ({ max: t.max, kinds: t.kinds }))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/tags.json'), 'utf8')))) + ';\n';
+    + 'const CARD_TAGS = ' + JSON.stringify((t => ({ max: t.max, kinds: t.kinds }))(j.tagSet)) + ';\n'
+    /* EACH KIND'S CARD FIELDS (owner, 8 Nov): kinds.json `cardFields`, read by setCardFields_ (settings-read.js). */
+    + 'const CARD_FIELDS = ' + JSON.stringify(j.cardFields) + ';\n';
   const file = path.join(ROOT, 'js/kinds.js');
   let have = '';
   try { have = fs.readFileSync(file, 'utf8'); } catch (e) { /* not written yet */ }
@@ -53,4 +55,4 @@ function run() {
 module.exports = { run };
 main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the front doors are Docket and Find, no kind placed by hand; the settings registry is whole'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/actions.json", "data/settings/tags.json"], "writes": ["js/kinds.js"]};
+module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/actions.json"], "writes": ["js/kinds.js"]};

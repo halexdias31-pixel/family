@@ -4,7 +4,7 @@
 
 | category | found | same-meaning (one edit) |
 |---|---|---|
-| 1 Duplicated facts | 1457 | 619 |
+| 1 Duplicated facts | 1457 | 620 |
 | 2 Hand-ordered lists | 12 | 0 |
 | 3 Hand groupings | 0 | 0 |
 | 4 Typed arithmetic | 47 | 0 |

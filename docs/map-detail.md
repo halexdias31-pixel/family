@@ -485,7 +485,7 @@ node check/live.js --sheets s.json --out /tmp/p.json && node check/ui.js --paylo
 node check/digest-dry.js --sheets s.json --week 2026-10-18 --out /tmp/sunday   # Sunday's emails, nothing sent
 ```
 
-**Two tiers** (860): only Find must never break. `data/settings/tiers.json` marks each screen, widget, kind, file and check
+**Two tiers** (860): only Find must never break. `kinds.json `tiers`` marks each screen, widget, kind, file and check
 core or secondary; core checks and journeys block, secondary ones (`--all`, `FLOW_TIER=all`) only print WARN.
 Each check's header says what it proves, its flags and its port variable. The full list: `docs/map-detail.md`.
 

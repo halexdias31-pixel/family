@@ -33,7 +33,7 @@ const WIDGETS = [
   /* ---------- ASSIGNMENTS WENT INTO THE DOCKET (owner, 27 Nov: the one time list): each a to-do with its due date, minutes, course, weight, mark and noAI (access.gs assignmentsToDocket27NovRun_). */
   /* ---------- THE LIBRARY CARDS WENT INTO THE ARCHIVE (owner, 27 Nov): each card an Archive entry of its person (kinds.json `archive`; access.gs archive28NovRun_). */
 ];
-/* SECONDARY (860): every widget here not named core in data/settings/tiers.json throws into oops_, never into its caller. */
+/* SECONDARY (860): every widget here not named core in kinds.json `tiers` throws into oops_, never into its caller. */
 tierGuardWidgets_(WIDGETS);
 
 

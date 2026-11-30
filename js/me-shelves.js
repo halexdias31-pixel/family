@@ -267,7 +267,7 @@ function dobReal_(value) {
 
 function dobBoxes_(value) {
   /* NO SAVED BIRTHDAY OFFERED (383) — no field suggests; `maxlength` stops a third digit in a two-digit box. */
-  /* THE THREE BOXES ARE forms.json's `dob` form. */
+  /* THE THREE BOXES ARE kinds.json `formSpecs`'s `dob` form. */
   const real = dobReal_(value);
   const box = f => formOf_('dob', g => (real ? value(g) : ''), { only: [f] });
   return cardBlock_({ type: 'group', look: 'dob-row', attrs: { role: 'group', 'aria-label': 'Date of birth' }, blocks: [

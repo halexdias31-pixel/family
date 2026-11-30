@@ -64,7 +64,7 @@ function applyKnown_() {
   return { fullName: [q.first_name, q.last_name].filter(Boolean).join(' '), email: q.email || '', phone: q.phone || '', dob };
 }
 function applyFormHtml_() { return cardBlock_(applyFormSpec_()); }
-/* THE FORM IS forms.json's `apply-teach` (foundation 2): every box a draft until it is sent; the account's own details filled in. */
+/* THE FORM IS kinds.json `formSpecs`'s `apply-teach` (foundation 2): every box a draft until it is sent; the account's own details filled in. */
 function applyFormSpec_() {
   return { type: 'group', look: 'me-form app-form', inner: formOf_('apply-teach', applyKnown_(), { docs: APPLY_DOCS, draftId: String((whose_() && whose_().personId) || '') })
     + cardBlock_({ type: 'group', look: 'btn-row', tiles: [{ form: true, act: 'apply-send' }] })

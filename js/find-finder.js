@@ -125,7 +125,7 @@ function frontSoonOnly_(value) {
     return !b ? soonItems_().some(x => x.top === value) : b.soon;
   } catch (e) { return false; }
 }
-/* EVERY SWITCHED-OFF WIDGET, from tiers.json, so turning one on removes its card. */
+/* EVERY SWITCHED-OFF WIDGET, from kinds.json `tiers`, so turning one on removes its card. */
 function soonItems_() {
   const ws = (typeof TIER_OFF_WIDGETS !== 'undefined' ? TIER_OFF_WIDGETS : []).map(id => ({ kind: 'soon', name: SOON_WIDGET_NAMES[id] || id,
     sub: SOON_WIDGET_NAMES[id] || id, image: '', key: 'soon:w:' + id, soon: 'widget', soonId: id }));

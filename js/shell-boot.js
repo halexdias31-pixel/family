@@ -74,7 +74,7 @@ if (FIELD.on) {
 function oopsTry_(where, fn, host) {
   try { return fn(); } catch (err) { oops_(err, where, host); return undefined; }
 }
-/* TWO TIERS (860): data/settings/tiers.json. What is not core runs through tierRun_, so its throw is reported and never reaches boot, the pager or Find. check-tiers holds these lists to the file. */
+/* TWO TIERS (860): kinds.json `tiers`. What is not core runs through tierRun_, so its throw is reported and never reaches boot, the pager or Find. check-tiers holds these lists to the file. */
 const TIER_CORE_WIDGETS = [];
 const TIER_LAZY_WIDGETS = [];
 const TIER_OFF_WIDGETS = [];
