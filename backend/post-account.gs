@@ -723,7 +723,7 @@ function docketAddress_(p) {
   docketPoolsSet_();
   /* HOW LONG TO GET THERE (owner, 29 Nov): each event's `lead` worked out from its place, for the plan only; never saved (the tidy drops it). */
   const leads = docketLeads_(items, docketNow_());
-  Object.keys(leads).forEach(n => { if (items[n]) items[n].lead = leads[n]; });
+  Object.keys(leads).forEach(k => { const it = items.find(x => x && S(x.id) === k) || items[k]; if (it) it.lead = leads[k]; });
   const r = docketAnswer_(items, docketNow_(), p, docketLeaves_(items));
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;

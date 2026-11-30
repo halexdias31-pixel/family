@@ -92,6 +92,7 @@ const dkGone_ = i => (dkEv_(i) ? !dkSlot_(i, dkDay_()) : !dkRep_(i) && !!i.done 
 /* THE LINE'S WORDS: the title, and a slot's option ("Prayer · <option>": the one to do, or the one done); nothing else. A rotating line (`items`
    given) is its row's name alone (owner, 28 Nov: a real food, not the category), its title when the list has none. */
 /* ON EVERY LOAD: a one-off ticked before today leaves (the backend's Docket save, items.gs itemSave_, does the same). */
+const dkNewId_ = () => 'dk' + Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36);
 const dkTidy_ = items => items.filter(it => it && !dkGone_(it));
 /* ONE LIST: an older cell's lists are read as one, in their order; what else the cell holds is kept as it was (DK.rest). */
 function dkLoad_() {
@@ -102,9 +103,13 @@ function dkLoad_() {
   const ok = !!got && typeof got === 'object' && Array.isArray(got.lists);
   DK.rest = ok ? Object.assign({}, got) : {};
   delete DK.rest.lists;
-  DK.items = dkTidy_(ok ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : [])))
-    : raw.split('\n').map(t => t.trim()).filter(Boolean).map(title => ({ title })));
-  Object.keys(DK.leads || {}).forEach(n => { if (DK.items[n]) DK.items[n].lead = DK.leads[n]; });
+  const all = ok ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : [])))
+    : raw.split('\n').map(t => t.trim()).filter(Boolean).map(title => ({ title }));
+  /* AN ITEM'S ID (owner 30 Nov, S4): made once, kept in the cell; never its place in the list, which a tick or a delete moves. */
+  all.forEach(it => { if (it && !it.id) it.id = dkNewId_(); });
+  /* the server's leads are keyed by id (or, from an older server, by place in the cell, before the tidy) */
+  Object.keys(DK.leads || {}).forEach(k => { const it = all.find(x => x && x.id === k) || all[k]; if (it) it.lead = DK.leads[k]; });
+  DK.items = dkTidy_(all);
   return DK.items;
 }
 /* THE SERVER'S DOCKET, NEVER THE CACHED ONE (owner, 25 Nov: a backend job rewrote the cell, the phone kept drawing — and would have saved — the old lists):
@@ -245,7 +250,7 @@ const dkRow_ = (key, head, blocks, look, tools) => { const open = DK_TOOLS.has(k
 function dkStandLine_(i) {
   const it = dkLoad_()[i], kids = dkSteps_(it, i);
   /* EVERY LINE ONE SHAPE (owner, 30 Nov): a standing line is a fold too, its slot empty, so its words start where every line's do. */
-  return dkRow_('dk:' + i, { type: 'text', look: 'dk-stand', text: String(it.title || ''), attrs: kids.length ? {} : { 'data-dkstand': String(i) } }, kids, 'dk-standing');
+  return dkRow_('dk:' + (it.id || i), { type: 'text', look: 'dk-stand', text: String(it.title || ''), attrs: kids.length ? {} : { 'data-dkstand': String(i) } }, kids, 'dk-standing');
 }
 function dkLine_(i, when) {
   const it = dkLoad_()[i], editing = DKF.edit === i, now = dkNow_(), words = dkTitle_(it, now, dkLoad_()) + (when ? ' · ' + when : '');
@@ -255,7 +260,7 @@ function dkLine_(i, when) {
   const pool = it.buys && DK_POOLS[it.buys] ? DK_POOLS[it.buys].rows || [] : [], got = (Array.isArray(it.bought) ? it.bought : []).map(b => String(b).toLowerCase());
   const opts = Array.isArray(it.options) ? it.options.filter(Boolean) : [];
   const track = (((ITEM_KINDS.kinds.docket || {}).list || {}).trackOnly || []).find(t => it[t.field] === true), facts = dkFacts_(it, now);
-  return dkRow_('dk:' + i, { type: 'tick', text: words, attrs: { 'data-dkf': String(i), checked: dkDone_(it), 'aria-label': 'Done: ' + words } }, [
+  return dkRow_('dk:' + (it.id || i), { type: 'tick', text: words, attrs: { 'data-dkf': String(i), checked: dkDone_(it), 'aria-label': 'Done: ' + words } }, [
     facts ? { type: 'text', look: 'note', text: facts } : null,
     ...dkSteps_(it, i),
     track ? { type: 'text', look: 'note', text: track.say } : null].filter(Boolean), 'dk-line', [
@@ -385,7 +390,7 @@ function dkCard_() {
 const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 const dkRedraw_ = () => { dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 on('dk-fedit', el => { const i = +el.getAttribute('data-at'); if (DKF.edit === i) { DKF.edit = -1; stepDone_(DKF.step, false); dkRedraw_(); return; }
-  DKF.step = openStep_({ el, draw: () => { DKF.edit = i; DK_TOOLS.add('dk:' + i); dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
+  DKF.step = openStep_({ el, draw: () => { DKF.edit = i; const it = dkLoad_()[i]; DK_TOOLS.add('dk:' + ((it && it.id) || i)); dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
 on('dk-fsave', el => { const it = dkLoad_()[+el.getAttribute('data-at')], card = el.closest('.card'), b = card && card.querySelector('[data-dke="title"]'), v = String((b && b.value) || '').trim();
   if (!it) return;
   if (v) it.title = v.slice(0, 300);
@@ -405,12 +410,12 @@ on('dk-fdel', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i]; 
   dkLoad_().splice(i, 1); DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 on('dk-qadd', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), t = String((inp && inp.value) || '').trim();
   if (!t) return;
-  dkLoad_().push({ title: t.slice(0, 300) }); dkKeep_(); }); /* NO FOCUS JUMP AFTER (static-2): the add box is where it was, a tap away. */
+  dkLoad_().push({ id: dkNewId_(), title: t.slice(0, 300) }); dkKeep_(); }); /* NO FOCUS JUMP AFTER (static-2): the add box is where it was, a tap away. */
 /* AN EVENT: its title and first moment (.ics DTSTART); pinned at its time in the plan. A LESSON is booked where its tutor's free time is (the booking form), or an event made one (Make it a lesson). */
 on('dk-qevent', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), w = card && card.querySelector('.dk-qwhen'),
     t = String((inp && inp.value) || '').trim(), at = String((w && w.value) || '').slice(0, 16);
   if (!t || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)) { toast('An event needs a name and a time.'); return; }
-  dkLoad_().push({ title: t.slice(0, 300), start: at }); dkKeep_(); });
+  dkLoad_().push({ id: dkNewId_(), title: t.slice(0, 300), start: at }); dkKeep_(); });
 on('dk-qlesson', () => go('booking'));
 document.addEventListener('change', e => {
   const el = e.target, at = el && el.getAttribute && el.getAttribute('data-dkf');

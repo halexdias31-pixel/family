@@ -39,6 +39,11 @@
   "docket.list": {
    "type": "object",
    "properties": {
+    "id": {
+     "type": "string",
+     "maxLength": 40,
+     "description": "the item's id (S4, 30 Nov): made once (js/map.js dkNewId_), never its place in the list"
+    },
     "title": {
      "type": "string",
      "maxLength": 300
