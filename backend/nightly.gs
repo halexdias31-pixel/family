@@ -43,9 +43,8 @@ function safetyOwner_() {
 
 /* ---------- NO REAL NAME IN THE PUBLIC REPO (owner, 30 Nov; replaces tools/no-names.js and its token) ----------
    The script has the names; it reads the public repo's tracked files (GitHub's public API, no token), and any word of three letters or more
-   that is a person's first or last name is a hit, outside data/ and attic/ (outside text: books, hymns, boxers). A word used 20 times or more
-   in the repo is an ordinary word (Rose, Will). A hit emails the owner file:line only, never the name. */
-const NAMES_REPO = 'halexdias31-pixel/family', NAMES_COMMON = 20;
+   that is a person's first or last name is a hit, outside data/ and attic/ (outside text: books, hymns, boxers). A word in the English frequency list (data/word-freq.json) is an ordinary word (Rose, Will). A hit emails the owner file:line only, never the name. */
+const NAMES_REPO = 'halexdias31-pixel/family';
 function namesScanNightly() { return nightlyJob_('names-scan', namesScan_); }
 function namesScan_() {
   const names = {};
@@ -55,20 +54,22 @@ function namesScan_() {
     { headers: { Accept: 'application/vnd.github+json' } }).getContentText());
   const files = (tree.tree || []).filter(t => t.type === 'blob' && !/^(data|attic|node_modules)\//.test(t.path)
     && /\.(js|gs|md|html|css|json|yml|txt)$/.test(t.path)).map(t => t.path);
-  const hits = [], count = {};
+  const hits = [];
   {
     const part = files;
     UrlFetchApp.fetchAll(part.map(f => ({ url: 'https://raw.githubusercontent.com/' + NAMES_REPO + '/main/' + f.split('/').map(encodeURIComponent).join('/'),
       muteHttpExceptions: true }))).forEach((res, k) => {
       if (res.getResponseCode() !== 200) return;
       res.getContentText().split('\n').forEach((l, n) => (l.toLowerCase().match(/[a-zà-ɏ]{3,}/g) || []).forEach(w => {
-        count[w] = (count[w] || 0) + 1;
         if (names[w]) hits.push([w, part[k] + ':' + (n + 1)]);
       }));
     });
   }
-  quotaUse_('fetches', files.length + 1);
-  const bad = hits.filter(h => count[h[0]] < NAMES_COMMON).map(h => h[1]);
+  quotaUse_('fetches', files.length + 2);
+  /* AN ORDINARY WORD is one in the English frequency list (data/word-freq.json, tools/word-freq.js): a name that is also a common word passes. */
+  const freq = {}; (JSON.parse(UrlFetchApp.fetch('https://raw.githubusercontent.com/' + NAMES_REPO + '/main/data/word-freq.json').getContentText()).words || [])
+    .forEach(w => { freq[S(w).toLowerCase()] = 1; });
+  const bad = hits.filter(h => !freq[h[0]]).map(h => h[1]);
   if (bad.length) {
     const to = safetyOwner_();
     if (to) MailApp.sendEmail(to, '@family. a real name is in the public repo', 'A person\'s name was found at:\n\n' + bad.join('\n')
@@ -120,6 +121,7 @@ function alarm_(what) {
   } catch (err) { Logger.log('alarm: ' + err + ' / ' + what); }
 }
 function alarmFlush() {
+  try { quotaToday_(); } catch (err) { /* the hourly look at today's pace must not stop the batch */ }
   const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
   if (!q.length || !to) return null;
   MailApp.sendEmail(to, '@family. ' + q.length + ' thing' + (q.length === 1 ? '' : 's') + ' went wrong', q.join('\n') + '\n\nAt most one of these emails an hour.');
@@ -164,18 +166,35 @@ function quotaUse_(kind, n) {
   } catch (err) { /* counting must never break the job it counts */ }
 }
 function quotaNightly() { return nightlyJob_('quota', quotaReport_); }
-function quotaReport_() {
-  const props = PropertiesService.getScriptProperties(), G = SHARED_SETTINGS.safety.google;
-  const day = new Date().getHours() * 60 < ownerNight_().first ? quotaDay_(1) : quotaDay_();
-  let u = {}; try { u = JSON.parse(props.getProperty('QUOTA_USE') || '{}')[day] || {}; } catch (err) { u = {}; }
+/* A LIMIT IS IN DANGER when the day's use so far, at the rate it has gone, would pass it by the day's end: use x (whole day / time gone).
+   Checked each hour (alarmFlush) for today, once an alarm per limit a day (QUOTA_WARNED); the night's report for the day just ended,
+   whose projection is its whole use. Cells are no daily limit: the cap is passed or not. */
+function quotaShares_(day, gone) {
+  const G = SHARED_SETTINGS.safety.google;
+  let u = {}; try { u = JSON.parse(PropertiesService.getScriptProperties().getProperty('QUOTA_USE') || '{}')[day] || {}; } catch (err) { u = {}; }
   const left = MailApp.getRemainingDailyQuota(), work = left > G.consumer.emails, lim = work ? G.workspace : G.consumer;
+  const pace = used => used / Math.max(gone, Number.MIN_VALUE);
+  return { day: day, workspace: work, emails: pace((lim.emails - left) / lim.emails), runtime: pace((u.runMs || 0) / 60000 / lim.triggerMinutes),
+    fetches: pace((u.fetches || 0) / lim.urlFetches) };
+}
+function quotaWarn_(out) {
+  const props = PropertiesService.getScriptProperties(), done = JSON.parse(props.getProperty('QUOTA_WARNED') || '[]');
+  const high = Object.keys(out).filter(k => typeof out[k] === 'number' && out[k] > 1 && done.indexOf(out.day + k) === -1);
+  if (!high.length) return;
+  props.setProperty('QUOTA_WARNED', fitProperty_(done.concat(high.map(k => out.day + k))));
+  alarm_('at today\'s rate a Google limit is passed by the day\'s end: ' + high.map(k => k + ' ' + Math.round(out[k] * 100) + '% of it').join(', '));
+}
+function quotaToday_() {
+  const now = new Date(), start = new Date(Utilities.formatDate(now, SHARED_SETTINGS.tz, "yyyy-MM-dd'T00:00:00XXX")).getTime();
+  quotaWarn_(quotaShares_(quotaDay_(), (now.getTime() - start) / DAY_MS_));
+}
+function quotaReport_() {
+  const day = new Date().getHours() * 60 < ownerNight_().first ? quotaDay_(1) : quotaDay_();
+  const out = quotaShares_(day, 1);
   let cells = 0;
   SpreadsheetApp.openById(ledgerId_()).getSheets().forEach(sh => { cells += sh.getMaxRows() * sh.getMaxColumns(); });
-  const share = (a, b) => a / b;
-  const out = { day: day, workspace: work, emails: share(Math.max(0, lim.emails - left), lim.emails),
-    runtime: share((u.runMs || 0) / 60000, lim.triggerMinutes), fetches: share(u.fetches || 0, lim.urlFetches), cells: share(cells, G.sheetCells) };
-  props.setProperty('QUOTA_REPORT', JSON.stringify(out));
-  const high = Object.keys(out).filter(k => typeof out[k] === 'number' && out[k] >= SHARED_SETTINGS.safety.warnAt);
-  if (high.length) alarm_('near a Google limit: ' + high.map(k => k + ' ' + Math.round(out[k] * 100) + '%').join(', '));
+  out.cells = cells / SHARED_SETTINGS.safety.google.sheetCells;
+  PropertiesService.getScriptProperties().setProperty('QUOTA_REPORT', JSON.stringify(out));
+  quotaWarn_(out);
   return out;
 }

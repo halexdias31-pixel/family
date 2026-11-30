@@ -109,9 +109,8 @@
   "show": ["generated", "past-papers"]
  },
  "safety": {
-  "_about": "THE SAFETY JOBS' FACTS (backend/nightly.gs, tools/quota.js), each from its source. keepDays: the owner, 30 Nov (the last 30 daily Ledger copies kept; migration backups stay 30 days). warnAt: the owner, 30 Nov (warn at 80%). google: Google's published limits as printed at `source` (Apps Script quotas per day, consumer vs Workspace account; the Properties value cap) and `sheetsSource` (cells per spreadsheet).",
+  "_about": "THE SAFETY JOBS' FACTS (backend/nightly.gs, tools/quota.js), each from its source. keepDays: the owner, 30 Nov (the last 30 daily Ledger copies kept; migration backups stay 30 days). google: Google's published limits as printed at `source` (Apps Script quotas per day, consumer vs Workspace account; the Properties value cap) and `sheetsSource` (cells per spreadsheet).",
   "keepDays": 30,
-  "warnAt": 0.8,
   "google": {
    "source": "https://developers.google.com/apps-script/guides/services/quotas",
    "sheetsSource": "https://support.google.com/drive/answer/37603",
