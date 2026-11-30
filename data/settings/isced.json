@@ -1,25 +1,124 @@
 {
-  "about": "UNESCO ISCED 2011 levels (docs/concept-web.md section 2; owner 28 Nov: GCSE years at level 3) and, beside them, each country's own stage words, in the order a learner meets them. A stored level is '<isced>:<stage>', e.g. '3:GCSE Higher'. Read by tools/concept-web.js and tools/one-web.js; every stage a country file uses must be listed here.",
-  "levels": {
-    "0": "Early childhood education",
-    "1": "Primary education",
-    "2": "Lower secondary education",
-    "3": "Upper secondary education",
-    "4": "Post-secondary non-tertiary education",
-    "5": "Short-cycle tertiary education",
-    "6": "Bachelor's or equivalent",
-    "7": "Master's or equivalent",
-    "8": "Doctoral or equivalent"
-  },
-  "stages": {
-    "uk": [
-      { "stage": "KS1", "isced": 1 },
-      { "stage": "KS2", "isced": 1 },
-      { "stage": "KS3", "isced": 2 },
-      { "stage": "GCSE Foundation", "isced": 3 },
-      { "stage": "GCSE Combined", "isced": 3 },
-      { "stage": "GCSE Higher", "isced": 3 },
-      { "stage": "GCSE Separate", "isced": 3 }
-    ]
+ "about": "UNESCO ISCED 2011 levels (docs/concept-web.md section 2; owner 28 Nov: GCSE years at level 3) and, beside them, each country's own stage words, in the order a learner meets them. A stored level is '<isced>:<stage>', e.g. '3:GCSE Higher'. Read by tools/concept-web.js and tools/one-web.js; every stage a country file uses must be listed here.",
+ "levels": {
+  "0": "Early childhood education",
+  "1": "Primary education",
+  "2": "Lower secondary education",
+  "3": "Upper secondary education",
+  "4": "Post-secondary non-tertiary education",
+  "5": "Short-cycle tertiary education",
+  "6": "Bachelor's or equivalent",
+  "7": "Master's or equivalent",
+  "8": "Doctoral or equivalent"
+ },
+ "stages": {
+  "uk": [
+   {
+    "stage": "KS1",
+    "isced": 1
+   },
+   {
+    "stage": "KS2",
+    "isced": 1
+   },
+   {
+    "stage": "KS3",
+    "isced": 2
+   },
+   {
+    "stage": "GCSE Foundation",
+    "isced": 3
+   },
+   {
+    "stage": "GCSE Combined",
+    "isced": 3
+   },
+   {
+    "stage": "GCSE Higher",
+    "isced": 3
+   },
+   {
+    "stage": "GCSE Separate",
+    "isced": 3
+   }
+  ]
+ },
+ "school": {
+  "uk": {
+   "about": "ENGLAND'S SCHOOL YEARS, THE ONE BASE FACT (owner, 30 Nov): Year 1 to 13 in order, each year's key stage and ISCED level, and the exam that ends a stage. The Level ladder (Find's Level menu: KS1 (SATs) … KS5 (A-Level), each exam named on its stage), which key stage a level is, and the rungs are derived from this (js/shared.js SCHOOL_*).",
+   "years": [
+    {
+     "year": 1,
+     "stage": "KS1",
+     "isced": 1
+    },
+    {
+     "year": 2,
+     "stage": "KS1",
+     "isced": 1
+    },
+    {
+     "year": 3,
+     "stage": "KS2",
+     "isced": 1
+    },
+    {
+     "year": 4,
+     "stage": "KS2",
+     "isced": 1
+    },
+    {
+     "year": 5,
+     "stage": "KS2",
+     "isced": 1
+    },
+    {
+     "year": 6,
+     "stage": "KS2",
+     "isced": 1
+    },
+    {
+     "year": 7,
+     "stage": "KS3",
+     "isced": 2
+    },
+    {
+     "year": 8,
+     "stage": "KS3",
+     "isced": 2
+    },
+    {
+     "year": 9,
+     "stage": "KS3",
+     "isced": 2
+    },
+    {
+     "year": 10,
+     "stage": "KS4",
+     "isced": 3
+    },
+    {
+     "year": 11,
+     "stage": "KS4",
+     "isced": 3
+    },
+    {
+     "year": 12,
+     "stage": "KS5",
+     "isced": 3
+    },
+    {
+     "year": 13,
+     "stage": "KS5",
+     "isced": 3
+    }
+   ],
+   "exams": {
+    "KS1": "SATs",
+    "KS2": "SATs",
+    "KS4": "GCSE",
+    "KS5": "A-Level"
+   }
   }
+ }
 }
