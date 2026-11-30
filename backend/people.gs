@@ -117,7 +117,7 @@ function emailRefusal_(want, me) {
 
 /* ONE FUNCTION THAT SAYS WHY A HANDLE IS REFUSED, OR NOTHING AT ALL. § */
 
-/* WHAT A HANDLE MEANS RATHER THAN HOW IT IS SPELLED: handleFold_ and HANDLE_SHAPE are js/form.js's (cards-gen.gs). */
+/* WHAT A HANDLE MEANS RATHER THAN HOW IT IS SPELLED: handleFold_ and HANDLE_SHAPE are js/form.js's (js/shared.js). */
 
 /**
  * Why `want` may not be this person's handle — '' when it may.

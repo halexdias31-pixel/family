@@ -29,11 +29,6 @@ const WORDS_FILE = {"undo":"Undo","close":"Close","sessions":"Sessions","share":
 /* WORDS:END */
 /* ONE WORDS FILE (foundation 3): every label, button, message and caption is a key in data/settings/words.json.
    `text_(key)`; `{name}` in a word is filled from `vars`. A key that is missing reads as itself, so a gap shows. */
-function text_(key, vars) {
-  const w = WORDS_FILE[key];
-  const s = typeof w === 'string' ? w : key;
-  return vars ? s.replace(/\{(\w+)\}/g, (all, k) => (vars[k] == null ? all : String(vars[k]))) : s;
-}
 
 /* THE RULES. Carried over whole. § */
 
@@ -46,7 +41,6 @@ const norm = s => String(s || '').toLowerCase().trim();
 const deployStamp_ = () => (window.LOAD ? '?t=' + window.LOAD : '');
 
 
-const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* A ROW: A LABEL ON THE LEFT, A VALUE ON THE RIGHT § */
 const row = (label, value, extra) => {
@@ -66,162 +60,22 @@ const rowOf_ = (rowCls, label, v) => cardBlock_({ type: 'group', look: rowCls, b
 
 
 
-function bookableSpaces() {
-  const out = [];
-  (DATA.venues || []).forEach(v => {
-    if (v.rooms && v.rooms.length) {
-      v.rooms.forEach(r => out.push({
-        label: v.title + ' \u2014 ' + r.name, venue: v.title, room: r.name,
-        rate: r.rate, concession: r.concession, min: r.min, max: r.max, image: v.image,
-        avail: r.avail, busy: r.busy || {}, rowIndex: r.rowIndex, fields: r.fields,
-        minHours: v.minHours, maxHours: v.maxHours, takesAllSeats: !!v.takesAllSeats
-      }));
-    } else {
-      out.push({ label: v.title, venue: v.title, room: '',
-                 rate: Number(v.bestRate) || 0, concession: 0,
-                 min: v.minCapacity || 1, max: v.maxCapacity, image: v.image,
-                 avail: v.avail, minHours: v.minHours, maxHours: v.maxHours,
-                 takesAllSeats: !!v.takesAllSeats });
-    }
-  });
-  return out;
-}
 
 
-/* EASTER SUNDAY (Meeus/Butcher), as a local date: the one rule the site and the backend (booking.gs, setup.gs, via tools/cards-gen.js) both date by. */
-function tdEaster_(yy) {
-  const D = (y, m, d) => new Date(y, m, d);
-  const a = yy % 19, b = Math.floor(yy / 100), c = yy % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
-    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
-    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  return D(yy, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
-}
 /* BANK HOLIDAYS, ENGLAND AND WALES, BY FORMULA ONLY (owner, 28 Nov: no list, no refresh): the one rule the site and the backend (booking.gs
-   bankHolidays, via tools/cards-gen.js) both use, as [['yyyy-mm-dd', name]] in date order. New Year's Day moves to the next weekday; Christmas and
+   bankHolidays, via js/shared.js) both use, as [['yyyy-mm-dd', name]] in date order. New Year's Day moves to the next weekday; Christmas and
    Boxing Day take the next two weekdays from the 25th in order (a weekend pair is Mon and Tue); Good Friday and Easter Monday from tdEaster_; the
    first and last Mondays of May, the last of August. A one-off change by the government (a moved or extra day) is not followed. tools/bank-holidays.js
    holds it to gov.uk's published dates. */
-function tdBankHolidays_(y) {
-  const D = (m, d) => new Date(y, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const wk = d => d.getDay() !== 0 && d.getDay() !== 6, iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-  const firstMon = m => { const d = D(m, 1); return add(d, (8 - d.getDay()) % 7); }, lastMon = m => { const d = D(m + 1, 0); return add(d, -((d.getDay() + 6) % 7)); };
-  let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);
-  const eas = tdEaster_(y);
-  let c = D(11, 25); while (!wk(c)) c = add(c, 1);
-  let b = add(c, 1); while (!wk(b)) b = add(b, 1);
-  /* the 26th a weekday while the 25th was not (a Sunday Christmas): Boxing Day keeps the 26th, Christmas the 27th */
-  if (wk(D(11, 26)) && !wk(D(11, 25))) { b = D(11, 26); c = D(11, 27); }
-  return [[ny, "New Year's Day"], [add(eas, -2), 'Good Friday'], [add(eas, 1), 'Easter Monday'], [firstMon(4), 'Early May bank holiday'],
-    [lastMon(4), 'Spring bank holiday'], [lastMon(7), 'Summer bank holiday'], [c, 'Christmas Day'], [b, 'Boxing Day']]
-    .map(([d, n]) => [iso(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
-}
-/* ---------- TERM DATES (491): THE YEAR AS INTERVALS — terms, half-terms and holidays, each with its real first and last day ---------- */
-/* THE ONE SCHOOL-YEAR RULE (the Docket's term dates; copied to the backend by tools/cards-gen.js): a term runs Monday to Friday, a holiday Saturday to Sunday; `check-terms` holds the two together. */
-function tdYear_(y) {
-  const D = (yy, m, d) => new Date(yy, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const nth = (yy, mo, wd, n) => {
-    if (n > 0) { const d = D(yy, mo, 1); return add(d, ((wd - d.getDay() + 7) % 7) + 7 * (n - 1)); }
-    const d = D(yy, mo + 1, 0); return add(d, -((d.getDay() - wd + 7) % 7));
-  };
-  const fri = d => add(d, -((d.getDay() - 5 + 7) % 7)), mon = d => add(d, (8 - d.getDay()) % 7);
-  const octMon = nth(y, 9, 1, -1), octHalf = octMon.getDate() + 4 > 31 ? add(octMon, -7) : octMon;
-  let xmas = fri(D(y, 11, 21)); if (xmas.getDate() < 16) xmas = D(y, 11, 20);
-  let jan = mon(D(y + 1, 0, 2)); if (jan.getDate() <= 3 && D(y + 1, 0, 1).getDay() % 6 === 0) jan = add(jan, 1);
-  const feb = mon(D(y + 1, 1, 12)), eas = tdEaster_(y + 1), gf = add(eas, -2), em = add(eas, 1);
-  const floor = mon(em < D(y + 1, 2, 29) ? em : D(y + 1, 2, 29)), early = add(gf, -11), easStart = early > floor ? early : floor;
-  const springEnd = gf < easStart ? add(gf, -1) : add(easStart, -3), summer = add(easStart, 14) > em ? add(easStart, 14) : add(em, 1);
-  const may = nth(y + 1, 4, 1, -1), jul = tdJul_(y + 1);
-  const terms = [['Autumn 1', tdYear0_(y), add(octHalf, -3)], ['Autumn 2', add(octHalf, 7), xmas], ['Spring 1', jan, add(feb, -3)],
-    ['Spring 2', add(feb, 7), springEnd], ['Summer 1', summer, add(may, -3)], ['Summer 2', add(may, 7), jul]];
-  /* THE BREAKS' NAMES AND KINDS, IN ORDER: settings.json's `calendar` (SHARED_SETTINGS), the summer last. */
-  const hols = SHARED_SETTINGS.calendar.breaks, summerHols = hols[hols.length - 1];
-  const out = [];
-  terms.forEach((t, i) => {
-    out.push({ name: t[0], kind: 'term', from: t[1], to: t[2] });
-    if (i < hols.length - 1) out.push({ name: hols[i].name, kind: hols[i].kind, from: add(t[2], 1), to: add(terms[i + 1][1], -1) });
-  });
-  out.push({ name: summerHols.name, kind: summerHols.kind, from: add(jul, 1), to: add(tdYear0_(y + 1), -1) });
-  return out;
-}
-/* THE LAST DAY OF SUMMER TERM: 22 July, or the Friday before when that is a weekend. */
-function tdJul_(y) { const d = new Date(y, 6, 22); return d.getDay() % 6 ? d : new Date(y, 6, d.getDay() ? 21 : 20); }
-/* THE FIRST DAY OF A YEAR'S AUTUMN TERM: the first Wednesday from 1 Sep, or past the 5th the first Mon-Thu. */
-function tdYear0_(y) {
-  let d = new Date(y, 8, 1 + ((3 - new Date(y, 8, 1).getDay() + 7) % 7));
-  if (d.getDate() > 5) { d = new Date(y, 8, 1); while (d.getDay() === 0 || d.getDay() > 4) d.setDate(d.getDate() + 1); }
-  return d;
-}
-
-/* ---------- AND THE WEEKS THEY FALL IN STILL COUNT AS WEEKS § */
-function computeSessionDates(dayName, endDateStr, startDateStr) {
-  const DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
-  const target = DAYS.indexOf(String(dayName||'').toLowerCase().replace(/s$/,''));
-  const end = parseDMY(endDateStr);
-  if (target < 0 || !end) return [];
-  const today = new Date(); today.setHours(0,0,0,0);
-  const winStart = parseDMY(startDateStr);
-  const d = (winStart && winStart > today) ? new Date(winStart) : new Date(today);
-  while (d.getDay() !== target) d.setDate(d.getDate()+1);
-  const out = [];
-  while (d <= end && out.length < 60) {
-    /* EVERY WEEK FROM START TO END (owner, 28 Nov): no holiday is skipped, in any country; a single lesson can be moved. */
-    out.push(new Date(d));
-    d.setDate(d.getDate()+7);
-  }
-  return out;
-}
 
 
-/* FORMATS (owner, 8 Nov): one helper each, and check-format fails on a hand-formatted value. Times are 24-hour: 16:00. */
-const fmtTime_ = t => {
-  if (t instanceof Date || typeof t === 'number') { const d = new Date(t); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
-  const s = String(t ?? '').trim();
-  if (!s) return '';
-  /* A BARE HOUR ("9", a sheet's 16) IS THAT HOUR ON THE DOT. */
-  if (/^\d{1,2}$/.test(s)) return s.padStart(2, '0') + ':00';
-  let h, min;
-  const m = s.match(/(\d{1,2}):(\d{2})\s*([ap]m)?/i);
-  const a = m ? null : s.match(/^(\d{1,2})\s*([ap]m)$/i);
-  if (m) { h = +m[1]; min = +m[2]; if (m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); }
-  else if (a) { h = +a[1] % 12 + (/p/i.test(a[2]) ? 12 : 0); min = 0; }
-  else { const d = new Date(s); if (isNaN(d)) return s; h = d.getHours(); min = d.getMinutes(); }
-  return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
-};
+
 /* A VALUE THAT IS MISSING READS "—" (owner 65a, 9 Nov), the one way; 0 is a value and shows. */
 /* A CANVAS PAINTS IN THE THEME'S OWN TOKENS (owner, 10 Nov): `token_('--bg', 'black')`; the keyword is only for a page whose css never came. */
 function token_(name, or) {
   try { return String(getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || or; } catch (e) { return or; }
 }
 const dash_ = v => (v === undefined || v === null || String(v).trim() === '' ? '—' : v);
-/* A whole-hour span, 24-hour: 09:00–10:00. */
-const fmtHours_ = (a, b) => fmtTime_(a + ':00') + '–' + fmtTime_(b + ':00');
-/* ONE PLURAL (job R, 21 Nov): the word for n of a thing, `many` for an irregular (copy, copies); tools/one-plural.js keeps it the only one. */
-const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
-/* Money always with pence: £12.00, and a minus sign before the pound. */
-/* ONE FORMATTER FOR MONEY (foundation 3): `fmtMoney_(n)` £12.00; `fmtMoney_(n, 'hour')` £12.00/h. A price shown at all is the caller's may_('prices'). */
-/* THE PLACE'S OWN FORMAT (owner queue 29 Nov, 10): a person's or place's country (settings.json schoolYear.country when none) names the Intl locale every date, time, count and sum is said in. */
-const locale_ = c => 'en-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase();
-/* MONEY ROUNDS TO ITS CURRENCY'S SMALLEST COIN (settings.json `currency`): the minor unit is Intl's, never a written 100. */
-function minorUnit_(cur) {
-  try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur || SHARED_SETTINGS.currency }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }
-}
-function money_(x, cur) { const k = Math.pow(10, minorUnit_(cur)); return Math.round((Number(x) || 0) * k) / k; }
-function fmtMoney_(n, style, c) {
-  const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency }).format(Math.abs(v));
-  return style === 'hour' ? m + '/h' : m;
-}
-/* Days of the week, short, Monday first: Mon Tue Wed Thu Fri Sat Sun. */
-const DAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const fmtDay_ = v => {
-  if (v instanceof Date) return isNaN(v) ? '' : DAYS_SHORT[(v.getDay() + 6) % 7];
-  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? '').trim());
-  if (iso) return fmtDay_(new Date(+iso[1], +iso[2] - 1, +iso[3]));
-  const s = String(v ?? '').trim().toLowerCase();
-  const pre = { m: 0, tu: 1, w: 2, th: 3, f: 4, sa: 5, su: 6 };
-  if (s in pre) return DAYS_SHORT[pre[s]];
-  const i = DAYS_SHORT.findIndex(d => s.slice(0, 3) === d.toLowerCase());
-  return i === -1 ? String(v ?? '') : DAYS_SHORT[i];
-};
 
 
 /* THE ROLES ARE settings.json `roles` (owner, 17 Nov): ROLES_, ROLE_IDS, ROLE_ALIASES, RANKS and rankTier_ are the SHARED block's (data/settings/roles.js). */
@@ -251,83 +105,14 @@ const hashOf = str => {                       // FNV-1a: small, fast, well-sprea
    `dateOf_(v)` reads a Date, ms, DD/MM/YY(YY), ISO yyyy-mm-dd and either with a time; day first, never month first, so
    25/10/26 is 25 October and 10/25/26 is nothing. A day that does not exist is null, never rolled on. By default the day
    at local midnight; `keepTime` keeps the clock. An ISO stamp with Z or an offset is that instant. */
-function dateOf_(v, keepTime) {
-  if (v == null || v === '') return null;
-  let d = null;
-  if (v instanceof Date) d = new Date(v.getTime());
-  else if (typeof v === 'number') d = v > 0 ? new Date(v) : null;
-  else {
-    const t = String(v).trim();
-    const at = (y, mo, da, h, mi, se) => {
-      const x = new Date(y, mo - 1, da, +(h || 0), +(mi || 0), +(se || 0));
-      return x.getFullYear() === y && x.getMonth() === mo - 1 && x.getDate() === da ? x : null;
-    };
-    const iso = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[\sT]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/i);
-    const dmy = t.match(/^(?:[A-Za-z]+,?\s+)?(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})(?:[\s,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
-    /* A day written inside other words ("25/10/2026 (half term)"); never the tail of an ISO date, which once read 2026-10-25 as 26/10/25. */
-    const loose = !iso && !dmy && t.match(/(?:^|[^\d\/\-.])(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?![\d\/\-.])/);
-    if (iso && iso[7]) d = new Date(t);
-    else if (iso) d = at(+iso[1], +iso[2], +iso[3], iso[4], iso[5], iso[6]);
-    else if (dmy) d = at(dmy[3].length === 2 ? 2000 + (+dmy[3]) : +dmy[3], +dmy[2], +dmy[1], dmy[4], dmy[5], dmy[6]);
-    else if (loose) d = at(loose[3].length === 2 ? 2000 + (+loose[3]) : +loose[3], +loose[2], +loose[1]);
-    else if (!/[A-Za-z]/.test(t)) d = null;            // digits we cannot read day-first: never new Date()'s month-first guess
-    else d = new Date(t);                              // a sheet's Date as text ("Sun Oct 25 2026 …"), "25 Oct 2026"
-  }
-  if (!d || isNaN(d)) return null;
-  if (!keepTime) d.setHours(0, 0, 0, 0);
-  return d;
-}
-/* The site's one time zone, data/settings/settings.json `tz`; read when asked, so the backend's file order never matters. */
-const tz_ = () => SHARED_SETTINGS.tz;
-/* yyyy-mm-dd of that instant (now when none) in the one time zone: the day on a London wall, whatever the machine's clock says. */
-function todayIso_(at) {
-  const d = at == null ? new Date() : (at instanceof Date ? at : new Date(at));
-  return new Intl.DateTimeFormat('en-CA', { timeZone: tz_(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-}
-/* The old name, kept for its callers (core-price.js, book-*.js, booking.gs `P.parseDMY`). */
-function parseDMY(s) { return dateOf_(s); }
 
 
-/* Dates always DD/MM/YY (08/11/26), from a Date, ms, ISO or an already-British string. */
-const fmtDmy_ = v => {
-  if (v instanceof Date || typeof v === 'number') { const d = new Date(v); return isNaN(d) ? '' : `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(-2)}`; }
-  const s = String(v ?? '').trim();
-  if (!s) return '';
-  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (iso) return `${iso[3].padStart(2,'0')}/${iso[2].padStart(2,'0')}/${iso[1].slice(-2)}`;
-  const m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);   // already DD/MM/YYYY
-  if (m) { const y = m[3].slice(-2); return `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${y}`; }
-  const d = new Date(s);
-  return isNaN(d) ? s : fmtDmy_(d);
-};
 /* ONE FORMATTER FOR DATES AND TIMES (foundation 3): `fmtDate_(v)` 08/11/26; style 'time' 16:00, 'day' Mon,
    'hours' 09:00–10:00 (v and `b` whole hours). The four pieces above are its parts, used by nothing else. */
-function fmtDate_(v, style, b) {
-  if (style === 'time') return fmtTime_(v);
-  if (style === 'day') return fmtDay_(v);
-  if (style === 'hours') return fmtHours_(v, b);
-  return fmtDmy_(v);
-}
 
 
-function num(raw) {
-  if (typeof raw === 'number') return raw;
-  const t = String(raw == null ? '' : raw).trim().replace(/[£$,\s]/g, '');
-  if (!t) return NaN;
-  const frac = t.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);
-  if (frac) { const den = parseFloat(frac[2]); return den === 0 ? NaN : parseFloat(frac[1]) / den; }
-  if (t.endsWith('%')) { const p = parseFloat(t); return isNaN(p) ? NaN : p / 100; }
-  return parseFloat(t);
-}
 
 
-function spaceFor(label) {
-  const want = norm(label);
-  const all = bookableSpaces();
-  /* An older saved "At home" answer is the venue row marked `takes_all_seats`, found by its field. */
-  if (want === norm('At home')) return all.find(x => x.takesAllSeats) || null;
-  return all.find(x => norm(x.label) === want) || null;
-}
 
 
 /* A VENUE WHOSE ROW SAYS `takes_all_seats` (owner, 8 Nov: the client's house): a field, never a name — same as `takesAllSeats_` in booking.gs. */
@@ -420,49 +205,3 @@ function levelPriced(name) {
 
 
 
-/* ---------- ONE PERSON ROW, ONE TUTOR CARD (owner, 17 Nov): the server's `tutorOut_` and the site's `cardPatchTutor_` both read a row by this. */
-/* Copied to the backend by tools/cards-gen.js. A row is the sheet's (`jobs` JSON, `photos` piped) or the form's (`job_N_*`, `photos_N`). */
-function ageRank_(v) {
-  const s = String(v ?? '').trim();
-  if (!s) return null;
-  if (/^adults?$/i.test(s) || /^18\s*\+$/.test(s)) return Infinity;
-  if (!/^\d{1,3}$/.test(s)) return NaN;
-  return Number(s) || null;
-}
-function ageOut_(v) {
-  const n = ageRank_(v);
-  return n === Infinity ? 'Adults' : (n == null || isNaN(n)) ? '' : n;
-}
-function tutorCardOf_(r, max) {
-  const S = v => String(v ?? '').trim();
-  const N = v => { const x = parseFloat(String(v ?? '').replace(/[£$,\s]/g, '')); return isNaN(x) ? 0 : x; };
-  const m = max || {}, keys = Object.keys(r || {});
-  let jobs = [];
-  if ('jobs' in r) { try { jobs = JSON.parse(S(r.jobs) || '[]'); } catch (err) { jobs = []; } }
-  else jobs = keys.map(k => (/^job_(\d+)_role$/.exec(k) || [])[1]).filter(Boolean).sort((a, b) => a - b)
-    .map(n => ({ role: r['job_' + n + '_role'], where: r['job_' + n + '_where'], from: r['job_' + n + '_from'], to: r['job_' + n + '_to'] }));
-  const face = S(r.photo);
-  const photos = 'photos' in r ? S(r.photos).split('|')
-    : keys.filter(k => /^photos_\d+$/.test(k)).sort((a, b) => a.slice(7) - b.slice(7)).map(k => r[k]);
-  return {
-    image: S(r.photo), mediaUrl: S(r.video), videoFile: S(r.video_file),
-    jobs: (Array.isArray(jobs) ? jobs : []).map(o => ({ role: S((o || {}).role), where: S((o || {}).where), from: S((o || {}).from), to: S((o || {}).to) }))
-      .filter(o => o.role || o.where).slice(0, m.jobs || Infinity),
-    /* THE OTHER PHOTOGRAPHS, links only, without the face. */
-    photos: photos.map(S).filter((v, i, all) => /^https?:\/\//i.test(v) && v !== face && all.indexOf(v) === i).slice(0, m.photos || Infinity),
-    tags: [r.adjective_1, r.adjective_2, r.adjective_3].map(S).filter(Boolean),
-    /* THE HEADLINE IN QUOTATION MARKS (owner, 17 Nov), added once here, never doubled. */
-    description: S(r.headline) ? '“' + S(r.headline).replace(/^["“”']+|["“”']+$/g, '') + '”' : '',
-    /* THE ONE PLACE A CARD SAYS (owner, 18 Nov): their town, not the venues they picked. */
-    town: S(r.town),
-    rate: N(r.rate_per_hour),
-    yrsExp: S(r.years_experience),
-    /* 0 means "no limit set"; blank means "no view", and the smallest real booking is one student for one hour. */
-    minStudents: N(r.min_students) || 1, maxStudents: N(r.max_students),
-    minHours: N(r.min_hours) || 1, maxHours: N(r.max_hours),
-    ageMin: ageOut_(r.age_min), ageMax: ageOut_(r.age_max),
-    extraSeat: N(r.extra_seat_rate),
-    /* THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov), read by core-price.js `tutorMult_`. */
-    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult)
-  };
-}

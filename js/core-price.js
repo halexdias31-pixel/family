@@ -1,5 +1,5 @@
 /* @family. — core-price.js THE ONE PRICE (owner, 17 Nov): every sum a price is made of, for the site and the server alike. */
-/* tools/cards-gen.js copies this whole file into backend/cards-gen.gs as `priceCore_`, so createJob prices a booking by these lines and no other. */
+/* tools/cards-gen.js no longer copies it (unification 2): backend/files.json names this file, so Apps Script runs it as it stands (booking.gs priceCore_). */
 /* Pure: it reads DATA, `num`, `norm`, `askProps_`, `spaceFor` and `computeSessionDates`, and the server hands it its own of each. */
 
 /* R is the hourly rate, and it is the tutor's own. § */

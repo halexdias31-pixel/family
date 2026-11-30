@@ -48,7 +48,7 @@ async function libFile_(early, path, what) {
 }
 /* ONE ANSWER FORMAT (owner, UNIFY AFTER 7, 23 Nov): a pick question's key is `choice_right` as its letters ("C", "A,D"),
    its working a note in `answer`; an ordering's key is its options' numbers in order ("3,1,2"), `|` between ways. Read once here,
-   as 1-based options, by the site's card and marker, the Sunday email (backend/cards-gen.gs copies it) and the importer's check. */
+   as 1-based options, by the site's card and marker, the Sunday email (the backend runs this file) and the importer's check. */
 function choiceKeys_(raw) {
   return String(raw == null ? '' : raw).split('|').map(w => w.split(',').map(t => (t = t.trim(), /^[A-Z]$/.test(t) ? t.charCodeAt(0) - 64 : /^\d+$/.test(t) ? +t : 0))
     .filter(n => n > 0)).filter(w => w.length);
@@ -69,7 +69,7 @@ function libraryRows_() {
 }
 /* A QUESTION WEARS ITS PAPER'S CARD (owner, 17 Nov): kinds.json `sheet.lib.joined` names the card fields (name, subject, level …) a row
    takes from its paper's own row (`kind` document, the same paper_id) instead of keeping a copy. A field a row does keep is its own
-   (an override); null is "none here though the paper has one". The backend joins the same way (cards-gen.gs). */
+   (an override); null is "none here though the paper has one". The backend joins by this very code. */
 function libPaperEach_(rows, join, each) {
   if (!join || !Array.isArray(join.fields) || !Array.isArray(rows)) return rows;
   const card = new Map();

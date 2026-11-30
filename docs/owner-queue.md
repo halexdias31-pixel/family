@@ -286,7 +286,7 @@ Then, in order:
 1. Single back-end handler: one generic save/delete/read from schema + relationships (accept a few days of small breakages).
 2. One renderer to the end: UI = schema + data + viewer; delete every other HTML-drawing path; remaining hand-placed buttons → actions.
 3. Validation from the schema at save time (replaces checks).
-4. Unification #2 one codebase front+back (no generated backend copies).
+4. ~~Unification #2 one codebase front+back (no generated backend copies).~~ DONE 30 Nov: the shared pure code lives once in js/shared.js (plus js/cards-render, core-price, qaliases, find-parts, library, predicates-fig whole); backend/files.json names them as `../js/x.js` and pullFromGitHub writes them into Apps Script as they stand; backend/cards-gen.gs is data only (json-made tables, words, hues). Left: the SHARED block (settings + data/settings/roles.js) is still written into both js/core.js and backend/constants.gs, since constants.gs reads it at load before js/ files run.
 5. Unification #3 build on deploy (generated files not committed); then fix finder-tags hanging in work areas.
 6. Build derives its own order (steps declare reads/writes).
 7. Unification #4 one time model (Docket items, lessons, events, deadlines).

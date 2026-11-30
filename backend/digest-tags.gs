@@ -72,7 +72,7 @@ function digestTagItem_(q) {
            examBoard: digestTagSource_(q) && DIGEST_BOARD_SOURCES.indexOf(digestTagSource_(q)) === -1 && digestTagSource_(q) !== digestLibS_(q.exam_board) ? '' : digestLibS_(q.exam_board), examWave: digestLibS_(q.exam_wave), year: digestLibS_(q.year), sub: digestLibS_(q.name) };
 }
 /* THE ITEM AS THE SITE'S `questionItems` HANDS IT TO ITS READERS (unify batch 7): the cells by the item's names, the row as `row`. */
-/* The level, key stage and sitting are then the site's own `levelsOf_`, `satsStagesOf_` and `waveOf` (cards-gen.gs), never a port. */
+/* The level, key stage and sitting are then the site's own `levelsOf_`, `satsStagesOf_` and `waveOf` (js/shared.js), never a port. */
 const digestSiteItem_ = it => ({ bandType: it.bandType, bandValue: it.bandValue, keystage: it.keystage, examWave: it.examWave, year: it.year,
   documentType: it.documentType, row: it.src });
 /* `levelOf_` (find-levels.js; booking.gs has its own `levelOf_`, of roles): one level as itself, several as a list. */
@@ -147,7 +147,7 @@ function digestTagSection_(q, T) {
   if (sec) return sec.section + (sec.topic ? ': ' + sec.topic : '');
   return (/, (Section [A-F])\b/.exec(S((d || {}).name)) || [])[1] || '';
 }
-/* `showFit_` (js/find-facets.js): an over-long answer takes its first form (`showForms_`, cards-gen.gs) that no short answer */
+/* `showFit_` (js/find-facets.js): an over-long answer takes its first form (`showForms_`, js/shared.js) that no short answer */
 /* of its menu already says. The menu is the library's: every paper's section, read off its document rows. */
 function digestTagFit_(f, text, T) {
   const key = v => digestSpell_(v);
@@ -166,7 +166,7 @@ function digestTagDate_(q) {
   const day = iso ? Number(iso[2]) : named ? Number(named[1]) : 0;
   return mi >= 1 && mi <= 12 && day >= 1 && day <= 31 ? { month: MONTH_NAMES[mi - 1], day: String(day) } : {};
 }
-/* `verifyTags_` (js/find-levels.js): checked against the scheme, machine-marked, and nothing it names undrawn (`figUndrawn_`, cards-gen.gs) */
+/* `verifyTags_` (js/find-levels.js): checked against the scheme, machine-marked, and nothing it names undrawn (`figUndrawn_`, js/predicates-fig.js) */
 /* — beside its stems and the part it `uses`. */
 function digestTagVerified_(q, T) {
   if (!(digestLibTrue_(q.verified) && digestLibTrue_(q.function_verified))) return 'Not verified';
@@ -221,7 +221,7 @@ function digestCardTags_(q, T) {
   };
   /* SAID AS THE CARD SAYS THEM: the paper by `paperTag_`, the marks as the paper prints them, "[1]". */
   const say = { paperId: () => digestTagPaper_(pid, T), marks: v => { const m = /^(\d+) marks?$/.exec(v); return m ? '[' + m[1] + ']' : v; } };
-  /* `tagRow_`'s dedupe: a word already said, an id already said, or a tag that is only earlier tags side by side (`tagMadeOf_`, the site's own, cards-gen.gs). */
+  /* `tagRow_`'s dedupe: a word already said, an id already said, or a tag that is only earlier tags side by side (`tagMadeOf_`, the site's own, js/shared.js). */
   const out = [], words = Object.create(null), ids = Object.create(null), said = [];
   (T.facets || DIGEST_TAG_FIELDS).forEach(f => {
     if (!of[f]) return;
@@ -239,7 +239,7 @@ function digestCardTags_(q, T) {
       out.push({ field: f, kind: digestTagHue_(f), text: text });
     });
   });
-  /* THE ONE TAG SET (owner, 23 Nov): the site's one picker, tagsKept_ (cards-gen.gs), over data/settings/tags.json. */
+  /* THE ONE TAG SET (owner, 23 Nov): the site's one picker, tagsKept_ (js/shared.js), over data/settings/tags.json. */
   return tagsKept_(out);
 }
 

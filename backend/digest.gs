@@ -194,7 +194,7 @@ function digestReach_(pid, parentsOf) {
 
 /* ---------- ONE EMAIL: A SUBJECT, A PLAIN BODY AND THE SAME IN HTML § */
 function digestRender_(L, P, week, look) {
-  /* THE ONE NAME FORMATTER (`fmtName_`, the site's, cards-gen.gs): a capital, and a child's first name only. */
+  /* THE ONE NAME FORMATTER (`fmtName_`, the site's, js/shared.js): a capital, and a child's first name only. */
   const kid = fmtName_({ first_name: S(L && L.first), kid: true }, 'first') || 'Your child';
   /* THE OWNER (372): each parent by their first name, casual, no branding anywhere. A name that is not safe to print is just "Hi,". */
   const pf = fmtName_({ first_name: S(P && P.first).split(/\s+/)[0] }, 'first');
@@ -336,7 +336,7 @@ function digestInk_() {
 }
 
 /* HOW ONE QUESTION WENT, by the week's last word on it — never how many goes it took (the owner, 20 Oct): the site's ONE STATUS SET
-   (owner, 23 Nov, UNIFY item 4), `statusOf_` and its words, as cards-gen.gs copies them. */
+   (owner, 23 Nov, UNIFY item 4), `statusOf_` and its words, as js/shared.js has them. */
 function digestHow_(verdict) {
   return statusOf_(S(verdict));
 }

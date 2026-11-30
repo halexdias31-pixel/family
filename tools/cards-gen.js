@@ -1,62 +1,17 @@
 #!/usr/bin/env node
 /* @family. — tools/cards-gen.js ONE CARD RULE, TWO PLACES (owner, 16 Nov): the Sunday email drifted from the site's cards. */
-/* run() copies the site's card maker (renderCard and its blocks), name formatter, words and tag dedupe verbatim into backend/cards-gen.gs. */
+/* run() writes the tables both sides read (kinds, forms, words, hues, inks) into backend/cards-gen.gs; the code itself is shared, not copied. */
 'use strict';
 const SD = require('./lib/site-data.js');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'backend/cards-gen.gs');
-/* WHAT IS SHARED, FROM WHERE: each a top-level `function NAME` or `const NAME =` in a site file, copied as it stands. */
+/* THE CODE IS NOT COPIED (owner queue 29 Nov, unification 2: one codebase front and back): the pure functions both sides run live once, in
+   js/shared.js and the whole pure site files backend/files.json names (`../js/...`), which pullFromGitHub writes into Apps Script as they stand.
+   What is left here is DATA: two generated tables the site keeps in its own files (the words, each facet's hue), and the json-made tables below. */
 const TAKE = [
-  ['js/data.js', ['nameBesideHandle_', 'capFirst_', 'nameKid_', 'fmtName_', 'qualLevel_', 'qualRank_']],
-  /* A QUESTION WEARS ITS PAPER'S CARD (owner, 17 Nov): the email joins the file's rows as the site does, by LIB_FILES.questions.joined. */
-  ['js/library.js', ['libPaperEach_', 'libJoinPaper_']],
-  /* QUESTION ALIASES (answer-ids): the map and the merge the site reads by, as the backend files answers. */
-  ['js/qaliases.js', ['QALIAS', 'qAliasKey_', 'qAliasMine_']],
-  /* THE SCHOOL YEAR AND EASTER (491): booking.gs `bankHolidays`, setup.gs `easterOf_` date by the site's rule. */
-  ['js/core.js', ['tdEaster_', 'tdBankHolidays_', 'tdJul_', 'tdYear0_', 'tdYear_']],
-  /* A STORED VERDICT AS THE ONE MARKING ENGINE'S SHAPE (owner, 17 Nov): the Sunday email's `digestMark_` reads it as the site's `subSay_` does. */
-  /* AND A PICK QUESTION'S OPTIONS READ AS THE MARKER READS THEM (owner, 22 Nov: one Question card): the email marks the option they typed by `choicePicks_`. */
-  ['js/find-marking.js', ['STATUS_IDS', 'markResult_', 'statusOf_', 'statusWord_', 'verdictOf_', 'markNorm_', 'MARK_SUPS', 'MARK_SYNONYMS', 'CHOICE_LETTERS', 'choicePicks_']],
-  ['js/find-figures.js', ['TAG_NAME', 'tagMadeOf_', 'tagKindOf_', 'tagsKept_']],
-  /* THE WORDS FILE AND THE FORMATTERS (owner rule 1.1): every line a card says in an email goes through these. */
-  ['js/core.js', ['WORDS_FILE', 'esc', 'text_', 'fmtTime_', 'fmtHours_', 'plural_', 'locale_', 'minorUnit_', 'money_', 'fmtMoney_', 'DAYS_SHORT', 'fmtDay_', 'fmtDmy_', 'fmtDate_',
-    /* ONE DATE READER, ONE TODAY (owner, 20 Nov): tools/date-cases.js holds this copy to the site's. */
-    'dateOf_', 'tz_', 'todayIso_',
-    /* ONE PERSON ROW, ONE TUTOR CARD (owner, 17 Nov): get-people.gs `tutorOut_` and me-card.js `cardPatchTutor_` read a row by it. */
-    'ageRank_', 'ageOut_', 'tutorCardOf_']],
-  /* THE ONE CARD MAKER (owner, 16 Nov: one card maker everywhere): renderCard and the blocks it draws; an email calls it with its inline setting. */
-  ['js/cards-render.js', ['cardRuns_', 'CARD_ENT', 'cardHasMarkup_', 'cardMarkupRuns_', 'CARD_SUB', 'cardSub_', 'cardFrac_', 'cardLastGap_', 'cardAttrs_',
-    'cardPic_', 'pixSvg_', 'cardTag_', 'renderTags', 'cardControl_', 'cardAnswer_', 'CARD_EMBEDS', 'cardEmbed_', 'cardTree_', 'cardGrid_', 'cardChoice_',
-    'cardChoices_', 'CARD_BLOCKS', 'CARD_DRAW_ELS', 'cardDraw_', 'cardBlock_', 'cardBlocks_', 'renderCard', 'cardLetterOf_', 'cardSiteParts_', 'cardLetterParts_', 'cardLetterRow_','cardLetterLines_', 'cardLetter_',
-    'answerTag_', 'answersRow_', 'answerBox_']],
-  /* EACH FACET'S HUE (tools/facet-hues.js): a card's tag is `h` + TAG_OF[field], and so is the email's. */
+  ['js/core.js', ['WORDS_FILE']],
   ['js/find-bundles.js', ['TAG_OF']],
-  /* HOW MANY DIGITS A PIN HAS (owner, 16 Nov): the sign-in keypad's number is the one the backend makes PINs to. */
-  ['js/find-account.js', ['SIGN_PIN_LEN']],
-  /* A PART THAT NAMES A PICTURE HAS ONE (11 Nov): the email's `Verified` asks `figUndrawn_` as the card's `verifyTags_` does. */
-  /* A VALUE TOO LONG FOR A TAG IS SAID AS THE MENU SAYS IT (`showForms_`, `SHOW_MAX`): "Section A: Modern prose or…". */
-  ['js/find-facets.js', ['SHOW_MAX', 'showForms_']],
-  /* ONE FORM ENGINE (job G): the gap tests a form is sent by; the backend asks them again over FORM_GAPS. */
-  ['js/form.js', ['FORM_TESTS', 'formGaps_', 'CLASH_DAYS', 'clashDays_', 'clashMin_', 'clashOf_', 'phoneCodes_', 'phoneOut', 'phoneIn', 'HANDLE_SHAPE', 'handleTyped_', 'handleFold_']],
-  /* ONE LEVEL, KEY STAGE, SITTING AND PART READER (unify batch 7): the Sunday email's `digestTag*_` (digest-tags.gs) ask these of a */
-  /* site-shaped item, so the email tags a question as the site's card does. LEVEL_TABLE and spellKey_ with them; `docById_` is digest-tags.gs's. */
-  ['js/data-text.js', ['MONTH_NAMES']],
-  ['js/find-aloud.js', ['LEVEL_TABLE']],
-  ['js/find-finder.js', ['SPELL_KEYS', 'spellKey_']],
-  ['js/find-levels.js', ['levelsIn_', 'LEVELS_IN', 'levelsMemo_', 'levelsOf_', 'satsStagesOf_', 'ksLevel_', 'keyStagesOf_', 'ksFallback_',
-    'yearOf', 'seriesOf_', 'SERIES_SUMMER', 'SERIES_AUTUMN', 'waveOf', 'waveFromDoc_']],
-  /* THE ANSWER AS THE CARD SAYS IT (owner, 22 Nov: one Question card): the email's Answer line is the site's answer card's. */
-  /* ONE ANSWER FORMAT (UNIFY AFTER 7): a pick's key as letters, read as the site reads it. */
-  ['js/library.js', ['choiceKeys_']],
-  ['js/find-parts.js', ['ROMAN_ONLY', 'NUM_ROMAN', 'partBare_', 'partSplit_', 'answerParts_', 'keySay_']],
-  /* A ROW'S `cells` (owner, batch 7): the site's reader, for digest.gs to switch its `digestCells_` to. */
-  ['js/find-cells.js', ['CELL_ENT', 'cellsOf_']],
-  /* THE RULES' ONE SHAPE (496): core.gs `rulesClean_` is its length cap and this; `RULE_OF_` is core.gs's, off RULE_IDS/RULES_LOCKED. */
-  ['js/rules.js', ['rulesSane_']],
-  /* THE DOCKET'S ORDER (owner, 21 Nov; one list 25 Nov night): the private plain-text address (post-account.gs docketAddress_) sorts and says it as the site does. */
-  ['js/map.js', ['dkMin_', 'dkIso_', 'dkEv_', 'dkRep_', 'DK_CYCLE', 'dkOn_', 'dkTrackOf_', 'dkMarks_', 'dkIsDone_', 'dkOccur_', 'dkSlot_', 'dkSort_', 'dkLeaves_', 'DK_POOLS', 'dkRot_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_', 'dkSay_', 'dkMatch_', 'dkTick_']],
-  ['js/predicates-fig.js', ['FIG_WORDS', 'FIG_NOT_WORDS', 'figWords_', 'figPictured_', 'figUndrawn_']],
 ];
 /* THE EMAIL'S COLOURS, FROM style.css `:root` (20 Nov): DIGEST_INK, each email name as the token it draws; `--email-*` where the email needs its own. */
 const DIGEST_INK_TOKENS = { page: 'bg', pane: 'email-pane', paneLine: 'email-pane-line', card: 'raised', line: 'line', ink: 'ink', dim: 'dim',
@@ -163,19 +118,6 @@ function letterParts() {
     c.record ? { record: c.record, tags: c.tags || [] } : {}) }; });
   return '/* from data/settings/kinds.json card.letter, card.question.parts, card.record and card.tags */\nconst ITEM_KINDS = ' + JSON.stringify({ kinds: out }) + ';';
 }
-/* THE ONE PRICE (owner, 17 Nov): js/core-price.js whole, inside \`priceCore_(DATA, askProps_)\` with the core.js readers it leans on, */
-/* so createJob prices a booking over the sheet's own rows by the site's own lines (booking.gs \`serverPrice_\`); nothing leaks into the backend's globals. */
-const PRICE_READERS = ['norm', 'num', 'parseDMY', 'computeSessionDates', 'bookableSpaces', 'spaceFor'];
-const PRICE_PHONE_ONLY = ['priced_', 'cardSeatParts_', 'cardGroupTotal_'];
-function priceParts() {
-  const core = fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8');
-  /* PHONE-ONLY (job E, 21 Nov): the card's own sums, which nothing in backend/ calls, stay out of the copy. */
-  const price = PRICE_PHONE_ONLY.reduce((s, n) => s.replace(grab(s, n, 'js/core-price.js') + '\n', ''),
-    fs.readFileSync(path.join(ROOT, 'js/core-price.js'), 'utf8'));
-  return '/* from js/core.js (its readers) and js/core-price.js (whole) */\nfunction priceCore_(DATA, askProps_) {\n'
-    + PRICE_READERS.map(n => grab(core, n, 'js/core.js')).join('\n') + '\n' + price.trim() + '\n'
-    + 'return { priceFrom, bookMoney_, bookShares_, parseDMY };\n}';
-}
 /* EVERY FIELD'S PROPERTIES (kinds.json \`fields\`: bounds, longest text): the server's \`askProps_\`, the same object form.js reads. */
 function seatFieldParts() {
   const k = SD.kinds();
@@ -198,13 +140,10 @@ function grab(src, name, file) {
 function build() {
   const parts = TAKE.map(([file, names]) => {
     const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
-    /* A COPIED CONST THAT READS SHARED_SETTINGS IS READ WHEN ASKED (22 Nov: the backend was down): Apps Script loads files A–Z, so
-       cards-gen.gs runs before constants.gs defines SHARED_SETTINGS; a getter waits until a function asks. */
-    return '/* from ' + file + ' */\n' + names.map(n => grab(src, n, file)
-      .replace(/^const (\w+) = (SHARED_SETTINGS\b[^;\n]*);$/m, (m, k, e) => 'Object.defineProperty(globalThis, \'' + k + '\', { get: () => ' + e + ' });')).join('\n');
-  }).concat([inkParts(), tagParts(), factParts(), kindParts(), letterParts(), formGapParts(), listParts(), libParts(), seatFieldParts(), priceParts()]);
-  return '/* @family. — cards-gen.gs GENERATED by `node tools/build.js` from the site\'s own code; edit the site, never this. */\n'
-    + '/* The Sunday email and every booking email name, tag, word, format and draw their cards by these (renderCard), so none can drift from the site. */\n'
+    return '/* from ' + file + ' */\n' + names.map(n => grab(src, n, file)).join('\n');
+  }).concat([inkParts(), tagParts(), factParts(), kindParts(), letterParts(), formGapParts(), listParts(), libParts(), seatFieldParts()]);
+  return '/* @family. — cards-gen.gs GENERATED by `node tools/build.js` from data/settings/*.json and style.css (and the words and hues tables the site keeps); edit those, never this. */\n'
+    + '/* Data only: the code both sides run is js/shared.js and the site files backend/files.json names, never copied (tools/cards-gen.js). */\n'
     + parts.join('\n') + '\n';
 }
 /* THE ONE SETTINGS FILE (data/settings/settings.json), as SHARED_SETTINGS at the top of the first file each side loads. */

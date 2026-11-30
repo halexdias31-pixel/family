@@ -742,5 +742,3 @@ function topicOf_(x) {
 
 /* ---------- THE TOPIC TREE WAS READ HERE § */
 
-/* THE LIBRARY'S LEVELS, ONE TABLE (R4): data/settings/settings.json `levels` — each level's key stages, tiers, other spellings and rung. */
-const LEVEL_TABLE = SHARED_SETTINGS.levels.list;

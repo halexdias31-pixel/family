@@ -195,14 +195,6 @@ on('qw-tap', (el) => {
 const pics_ = list => (list || []).map(src =>
   figDraw_({ el: 'figure', a: { class: 'qpic' }, inner: cardPic_({ src, alt: 'Picture printed with this question' }) })).join('');
 
-/* EVERY TAG ON A CARD IS AN ANSWER YOU CAN PICK IN THE FINDER: § */
-const TAG_NAME = /[A-Za-z]/;
-/* A TAG THAT IS ONLY TAGS ALREADY ON THE ROW, SIDE BY SIDE — `5-a-day Foundation` after `5-a-day` and `Foundation` — says nothing new. */
-function tagMadeOf_(text, said) {
-  const t = String(text).toLowerCase(), parts = said.map(w => String(w).toLowerCase()).filter(Boolean);
-  const from = i => i === t.length || parts.some(p => t.startsWith(p, i) && (i + p.length === t.length || (t[i + p.length] === ' ' && from(i + p.length + 1))));
-  return parts.length > 1 && t.indexOf(' ') > 0 && from(0);
-}
 /* A TITLE TAG HOLDING TWO+ OTHER TAGS AS WHOLE WORDS (`Arabic Quran` beside Arabic, Quran) says them: they fold into its `data-also`. */
 function tagFold_(out) {
   const k = s => ' ' + String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
@@ -227,21 +219,6 @@ function tagShared_(x, facet, raw) {
   const k = facet.field + '\u0000' + raw;
   if (!memo.has(k)) memo.set(k, list.every(i => { try { return (facetTags_(facet, i) || []).some(v => String(v == null ? '' : v).trim() === raw); } catch (e) { return false; } }));
   return memo.get(k);
-}
-/* A CARD'S FACET TAGS AS DATA (the master template's `tags`); tagRow_ draws them as a row. */
-/* THE ONE TAG SET (owner, 23 Nov; data/settings/tags.json as CARD_TAGS): a facet's tag kind, '' when it is not one a card shows. */
-const tagKindOf_ = f => { const k = CARD_TAGS.kinds.find(k => k.fields.indexOf(f) >= 0); return k ? k.kind : ''; };
-/* THE ONE PICKER, the site's and the email's: `{ field, text }` tags in, the set's kinds out, one of each in its order, a `join` kind's */
-/* tags as one ("Q1" "a" "i" is Q1ai), never more than `max`. Anything else on the tag rides along on the one kept. */
-function tagsKept_(tags) {
-  const out = [];
-  CARD_TAGS.kinds.forEach(k => {
-    const mine = (tags || []).filter(t => t && k.fields.indexOf(t.field) >= 0)
-      .sort((a, b) => k.fields.indexOf(a.field) - k.fields.indexOf(b.field));
-    if (!mine.length) return;
-    out.push(k.join ? Object.assign({}, mine[0], { text: mine.map(t => t.text).join('') }) : mine[0]);
-  });
-  return out.slice(0, CARD_TAGS.max);
 }
 function tagList_(x, page) {
   const out = [], words = new Map(), ids = new Map(), said = [];

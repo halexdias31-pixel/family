@@ -691,7 +691,7 @@ function postLessonSwap_(body, action, began) {
 /* THE PAYER'S RECEIPT AND THE TUTOR'S NOTE for a new lesson (addLesson): the tutor is told, never asked (owner, 27 Nov). */
 function lessonNotify_(body, me, jobId, named) {
   /* THE CLIENT'S RECEIPT — `booked`, essential: it carries the total they asked to pay. THE ONE CARD MAKER (`renderCard`, copied
-     from the site by tools/cards-gen.js) with the email's `inline: 'text'`, never lines of our own; read as its reader, so a child's carries no price. */
+     js/cards-render.js, run as it stands) with the email's `inline: 'text'`, never lines of our own; read as its reader, so a child's carries no price. */
   /* ITS PARTS ARE THE SITE CARD'S (kinds.json booking `card.record`, said by `card.letter.words`), their fields picked from the body by `cardLetterRow_`. */
   const card = cardLetterRow_('booking', body);
   const mine = findPerson(me);

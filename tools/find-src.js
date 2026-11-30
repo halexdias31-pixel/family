@@ -9,6 +9,7 @@ function findFiles(root) {
   if (!names.length) throw new Error('tools/find-src.js: no find pieces in index.html window.FILES');
   return names.map(n => 'js/' + n + '.js');
 }
-/* Joined with nothing between: each piece already ends in a newline. */
-function findSrc(root) { return findFiles(root).map(f => fs.readFileSync(path.join(root || ROOT_, f), 'utf8')).join(''); }
+/* Joined with nothing between: each piece already ends in a newline. AND js/shared.js after them (unification 2): what Find shares with the
+   backend (levelsIn_, statusOf_ and the rest) lives there once, still part of Find's text. */
+function findSrc(root) { return findFiles(root).concat(['js/shared.js']).map(f => fs.readFileSync(path.join(root || ROOT_, f), 'utf8')).join(''); }
 module.exports = { findFiles, findSrc };

@@ -48,97 +48,20 @@ const dkDay_ = d => todayIso_(d);   // the one today, js/core.js
 /* EACH CYCLE (owner, 25 Nov; one cycle at 06:00, 12:00 and 18:00, 28 Nov): an '8h' item's `doneOn` is the cycle it was ticked in (dkOn_: '2026-11-25/2'),
    so it is back, unticked, in the next. A one-off keeps `done` and the day (`doneOn`), and leaves after midnight (dkTidy_).
    Pure, from `now` ('YYYY-MM-DD HH:MM', London's). */
-const dkRep_ = i => !!i && i.repeat === '8h';
 /* ONE CYCLE FOR EVERY REPEATING ITEM (owner, 28 Nov): a cycle starts at each of these London times (the last runs to the first, next day). An item
    ticked in the cycle in hand is done until the next starts; its tick is that cycle's ('YYYY-MM-DD/n', n from 1; before the first start, yesterday's
-   last). The `repeat` value stays '8h' in the data and means "each cycle" (kinds.json). Single source: the backend copies this (tools/cards-gen.js). */
-const DK_CYCLE = ['06:00', '12:00', '18:00'];
-const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, 10) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - 864e5); return (isNaN(d) ? now.slice(0, 10) : d.toISOString().slice(0, 10)) + '/' + DK_CYCLE.length; };
+   last). The `repeat` value stays '8h' in the data and means "each cycle" (kinds.json). Single source: js/shared.js, which the backend runs too. */
 /* READING TRACKS (owner, 28 Nov; kinds.json kinds.docket.list.tracks): an item's `tracks` name, per cycle start, the track a step reads
    ('<step>@<HH:MM>=<id>'); `marks` each track's bookmark ('<id>=<n>'). dkTrackOf_: the step/track pairs of the cycle `on` ('YYYY-MM-DD/n'). Pure. */
-const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
-const dkMarks_ = it => { const o = {}; (Array.isArray(it && it.marks) ? it.marks : []).forEach(s => { const m = /^(.+)=(\d+)$/.exec(String(s)); if (m) o[m[1]] = +m[2]; }); return o; };
 /* ONE TIME LIST (owner, 27 Nov: "everything with a time follows the common calendar file standard (.ics)"): an item with a `start` ('YYYY-MM-DDTHH:MM',
    London's wall clock; a bare day is all-day) is an event, as an .ics VEVENT: `rrule` its RRULE (FREQ=HOURLY|DAILY|WEEKLY, INTERVAL, BYDAY, UNTIL, COUNT),
    `rdate` extra occurrences (RDATE: a different first one, "Sat 14:30 once, then Wed 18:00 weekly"), `exdate` cancelled ones (EXDATE) and `moved` single
    occurrences elsewhere ('<was>=<now>', RECURRENCE-ID), `minutes` how long. Its tick is the occurrence it ticked (`doneOn`), so the next one comes back.
    An item without a `start` is a to-do, as before. Times are minutes from 1970 on the wall clock (dkMin_), so a clock change moves nothing. tools/docket-repeat.js. */
-const dkMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim()); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
-const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, 16);
-const dkEv_ = i => !!i && dkMin_(i.start) != null;
-const dkIsDone_ = (i, now) => (dkRep_(i) ? i.doneOn === dkOn_(now) : dkEv_(i) ? !!i.doneOn && i.doneOn === dkSlot_(i, now) : !!(i && i.done));
 const dkDone_ = i => dkIsDone_(i, dkNow_());
 const dkGone_ = i => (dkEv_(i) ? !dkSlot_(i, dkDay_()) : !dkRep_(i) && !!i.done && !!i.doneOn && i.doneOn < dkDay_());
 /* AN EVENT'S OCCURRENCES from `from` to `to` (dkMin_ minutes), sorted, each once: the rule's from `start` (COUNT counted from it, UNTIL a day or a moment),
    then RDATE's; an EXDATE gone, a `moved` one at its new time. Pure. */
-function dkOccur_(it, from, to) {
-  const s = dkMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
-  if (s == null) return [];
-  String(it.rrule || '').toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
-  const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
-  const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
-  const ex = list(it.exdate).map(dkMin_), moved = {}, got = [];
-  list(it.moved).forEach(x => { const p = String(x).split('='), a = dkMin_(p[0]), b = dkMin_(p[1]); if (a != null && b != null) moved[a] = b; });
-  const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (n >= from && n <= to && got.indexOf(n) < 0) got.push(n); };
-  const days = (r.BYDAY || '').split(',').map(d => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
-  const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? 1440 * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * 1440;
-  if (!gap) keep(s);
-  else {
-    const d0 = Math.floor(s / 1440), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * 1440, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
-    const base = wk ? mon * 1440 + tod : s, skip = count ? 0 : Math.max(0, Math.floor((from - 31 * 1440 - base) / gap));
-    for (let k = skip, n = 0; k < skip + 20000; k++) {
-      const b = base + k * gap;
-      if (b > far || (until != null && b > until + 10080)) break;
-      let stop = false;
-      for (const d of ds) {
-        const m = b + d * 1440;
-        if (m < s) continue;
-        if ((until != null && m > until) || (count && n >= count) || m > far) { stop = true; break; }
-        n++; keep(m);
-      }
-      if (stop) break;
-    }
-  }
-  list(it.rdate).map(dkMin_).forEach(m => { if (m != null) keep(m); });
-  return got.sort((a, b) => a - b);
-}
-/* WHICH OCCURRENCE IS IN HAND at `now`: the last today that has begun, else the next (within a year and a bit); '' when none is left. Pure. */
-function dkSlot_(it, now) {
-  const t = dkMin_(now), d0 = t == null ? null : Math.floor(t / 1440) * 1440;
-  if (t == null) return '';
-  const o = dkOccur_(it, d0, t + 400 * 1440), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
-  return cur != null ? dkIso_(cur) : next != null ? dkIso_(next) : '';
-}
-/* THE ONE TICK: every done path (the card, the private address) ticks through this. Pure: the items, which one, ticked or not, London's now. */
-function dkTick_(items, i, on, now, pick) {
-  const it = items[i];
-  if (!it || it.standing === true) return false;
-  /* A SLOT RECORDS WHICH OPTION (owner, 27 Nov): `pick` (else the least recent, dkOption_) is this tick's and goes to the end of `picks`; an untick takes it off. */
-  /* A ROTATING LINE RECORDS WHAT WAS DONE (owner, 28 Nov: "ticking records what was eaten"): its row (`pick`, else dkRot_'s) goes to the end of `picks`;
-     ticked, it leaves every `bought` list (eaten); an untick takes it off `picks`. */
-  if (it.rotate) {
-    const r = on ? dkRot_(items, i, now) : null, got = on ? String(pick || (r && r.row && r.row.name) || '') : '', was = String(it.pick || ''), lc = v => String(v).trim().toLowerCase();
-    it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => lc(x) !== lc(on ? got : was)).concat(on && got ? [got] : []);
-    it.pick = got;
-    if (got) items.forEach(x => { if (x && x.buys === it.rotate && Array.isArray(x.bought)) x.bought = x.bought.filter(b => lc(b) !== lc(got)); });
-  } else if (Array.isArray(it.options) && it.options.length) {
-    const got = on ? (pick && it.options.indexOf(pick) >= 0 ? pick : dkOption_(it)) : '', was = String(it.pick || '');
-    it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => x !== (on ? got : was)).concat(on ? [got] : []);
-    it.pick = got;
-  }
-  /* A TRACK'S BOOKMARK MOVES ONLY ON A TICK (owner, 28 Nov): ticked, each track this cycle reads moves one on, once (`markOn` the cycle and tracks);
-     unticked in that cycle, they move back; never ticked, the same passage next time. */
-  if (dkRep_(it) && Array.isArray(it.tracks) && it.tracks.length) {
-    const c = dkOn_(now), mk = dkMarks_(it), was = String(it.markOn || ''), hit = was.split('=')[0] === c;
-    if (on && !hit) { const ids = [...new Set(dkTrackOf_(it, c).map(x => x.id))]; ids.forEach(t => { mk[t] = (mk[t] || 0) + 1; }); it.markOn = c + '=' + ids.join(','); }
-    else if (!on && hit) { was.slice(c.length + 1).split(',').filter(Boolean).forEach(t => { mk[t] = Math.max(0, (mk[t] || 0) - 1); }); it.markOn = ''; }
-    it.marks = Object.keys(mk).map(t => t + '=' + mk[t]);
-  }
-  if (dkEv_(it)) it.doneOn = on ? dkSlot_(it, now) : '';
-  else if (dkRep_(it)) it.doneOn = on ? dkOn_(now) : '';
-  else { it.done = !!on; it.doneOn = on ? String(now).slice(0, 10) : ''; }
-  return true;
-}
 /* THE PLAN. PRINCIPLE 1 (owner, 28 Nov): the order minimises the TOTAL TIME to finish everything; a deadline or a time window matters only if it would
    otherwise be missed. Every rule below follows from it (a far deadline never jumps the queue; unknown minutes are DK_UNKNOWN_MIN, 15, not 0; `place`
    is information only, owner 28 Nov: "ignore place and order only by efficiency").
@@ -156,108 +79,9 @@ function dkTick_(items, i, on, now, pick) {
    hand, at its time; (2) an item whose latest start (a one-off's date and `until`) is before the time it would get if it waited behind every other
    open item, latest start first; (3) every other open item, cycle or one-off alike (cycle items first only as data: before: ["one-offs"]): the unattended
    ones first (`runs`, longest first: they run while the rest is done), then the fewest minutes. Overdue is no reason to go first. Ties keep the list's order. The card and the private address
-   (backend/cards-gen.gs copies this) all read this one plan. Then `before` (below). tools/docket-plan.js and tools/docket-before.js check it. */
-function dkSort_(items, now, leaves) {
-  /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov): an item without `minutes` takes this many, wherever the plan reads minutes. */
-  const DK_UNKNOWN_MIN = 15;
-  now = String(now || '');
-  items = items || [];
-  const day = now.slice(0, 10), hm = v => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(v == null ? '' : v).trim()); return m ? +m[1] * 60 + +m[2] : null; };
-  const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
-  const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
-  const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? DK_UNKNOWN_MIN : num(it.minutes));
-  const g = { standing: [], open: [], later: [], missed: [], done: [], when: {} }, ev = {};
-  /* THE FIRST MINUTE (from today's 00:00, at or after `at`) IT MAY START AND STILL FINISH: in its days, its window, and, a `stay` one, with no leave
-     over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
-  const startAt = (it, at) => {
-    const need = mins(it) + num(it.runs), f = hm(it.from), u = hm(it.until), days = it.days && typeof clashDays_ === 'function' ? clashDays_(it.days) : [];
-    const end = !dkRep_(it) && it.date ? Math.round((ut(String(it.date)) - ut(day)) / 864e5) : 7;
-    for (let d = 0; d <= Math.min(7, end); d++) {
-      const w = (wd + d) % 7;
-      if (days.length && days.indexOf(w) < 0) continue;
-      let s = Math.max(at - d * 1440, f == null ? 0 : f);
-      for (let k = 0; k < 50 && s < 1440; k++) {
-        if (u != null && s + need > u) break;
-        const E = d * 1440 + s + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null;
-        if (!hit) return d * 1440 + s;
-        s = Math.max(hit.e - d * 1440 - need, s + 1);
-      }
-    }
-    return null;
-  };
-  items.forEach((it, i) => {
-    if (!it) return;
-    /* A STANDING LINE (owner, 28 Nov): never ticked, never gone, above everything, not open work. */
-    if (it.standing === true) return g.standing.push(i);
-    if (dkIsDone_(it, now)) return g.done.push(i);
-    /* AN EVENT IS PINNED AT ITS TIME: open (on top) once its occurrence in hand has begun, else later from then; none left, done. */
-    if (dkEv_(it)) { const k = dkSlot_(it, now), m = dkMin_(k) - dkMin_(day);
-      if (!k) return g.done.push(i);
-      if (m <= t) return g.open.push(i);
-      if (m < 1440) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? DK_UNKNOWN_MIN : num(it.lead)); return; }
-      g.later.push(i); g.when[i] = m < 7 * 1440 ? m : null; return; }
-    if (!dkRep_(it) && it.date && String(it.date) < day) return g.missed.push(i);
-    const at = startAt(it, t);
-    if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
-  });
-  const free = t + g.open.reduce((n, i) => n + mins(items[i]), 0);
-  const last = it => (dkRep_(it) || !it.date ? null : Math.round((ut(String(it.date)) - ut(day)) / 864e5) * 1440 + (hm(it.until) == null ? 1440 : hm(it.until)) - mins(it) - num(it.runs));
-  const tier = it => { const ls = last(it); return dkEv_(it) ? -1 : ls != null && ls < free - mins(it) ? 2 : 3; };
-  const key = i => { const it = items[i], k = tier(it), r = num(it.runs);
-    return [k, k === 2 ? last(it) : r > 0 ? 0 : 1, k === 2 ? 0 : r > 0 ? -r : mins(it), i]; };
-  const by = (a, b) => { const x = key(a), y = key(b); for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] - y[n]; return 0; };
-  g.open.sort(by);
-  /* BEFORE (owner, 28 Nov: "Brush teeth has to go before breakfast"): an open item whose `before` names another open one (its title or its `group`,
-     any case: `meal` for every item of the meal group; `one-offs` for every open item with no `repeat` and no `start`; `*` for every other open item: owner 28 Nov, "prayer should still be at the top", whenever the
-     cycle is begun, until ticked) is placed ahead of it, absolutely, over a deadline at risk too; two `*` items keep the list's order between them;
-     everything else keeps the order above. An event stays on top, never
-     jumped. A ticked one is not open, so it binds nothing. Each in turn, in that order, comes after whatever must go before it (pulled
-     up just ahead of it, theirs ahead of them); a cycle is broken where it closes on itself, so both stay listed, each once. tools/docket-before.js. */
-  const nm = v => String(v == null ? '' : v).trim().toLowerCase(), must = (a, b) => { const A = items[a], B = items[b];
-    const star = X => Array.isArray(X.before) && X.before.some(x => nm(x) === '*');
-    return a !== b && Array.isArray(A.before) && ((star(A) && (!star(B) || a < b)) || A.before.some(x => nm(x) === nm(B.title) || (!!nm(B.group) && nm(x) === nm(B.group)) || (nm(x) === 'one-offs' && !dkRep_(B) && !dkEv_(B)))); };
-  const top = g.open.filter(i => tier(items[i]) <= 0), rest = g.open.filter(i => tier(items[i]) > 0), out = top.slice();
-  const put = (b, path) => { if (out.indexOf(b) >= 0 || path.indexOf(b) >= 0) return; rest.forEach(a => { if (must(a, b)) put(a, path.concat(b)); }); if (out.indexOf(b) < 0) out.push(b); };
-  rest.forEach(b => put(b, []));
-  g.open = out;
-  /* OUT WHILE IT RUNS (owner, 28 Nov): an open `out` item is a leave from the moment the plan would start it for its minutes; no order may have
-     one away over a `stay` item's end. Where one does, the out item goes just before the stay item, or the stay item just after it, whichever
-     finishes everything (its runs too) sooner, the first on a tie; never above an event in hand. tools/docket-plan.js checks it. */
-  /* A ROTATING LINE IS WHERE ITS ROW IS (owner, 28 Nov: pull-ups are out, time away like Shopping): dkRot_'s row's `place`, else its own. */
-  const plc = i => { const it = items[i], r = it.rotate ? dkRot_(items, i, now) : null; return (r && r.row && r.row.place) || it.place; };
-  const span = o => { let c = t, fin = t; const ends = [], outs = [];
-    o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && num(it.runs)) ends.push([i, c + m + num(it.runs)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
-      c += m; fin = Math.max(fin, c + num(it.runs)); });
-    const bad = outs.map(([o2, s, e]) => { const w = ends.find(([, E]) => s <= E && E < e); return w ? [o2, w[0]] : null; }).find(Boolean);
-    return { fin, bad }; };
-  for (let k = 0, sp = span(g.open); sp.bad && k < g.open.length; k++, sp = span(g.open)) {
-    const [o2, w] = sp.bad, cut = (a, x) => a.filter(y => y !== x), at2 = (a, x, n) => a.slice(0, n).concat(x, a.slice(n));
-    const A = (z => at2(z, o2, Math.max(top.length, z.indexOf(w))))(cut(g.open, o2)), B = (z => at2(z, w, z.indexOf(o2) + 1))(cut(g.open, w));
-    const ok = [A, B].map(o => ({ o, s: span(o) })).filter(x => !x.s.bad).sort((x, y) => x.s.fin - y.s.fin);
-    if (!ok.length) break;
-    g.open = ok[0].o;
-  }
-  /* A COMMITMENT CLIMBS AS ITS TIME NEARS: before the first item that would make the running total (unknown minutes DK_UNKNOWN_MIN) pass its latest
-     start. Placed last, after `before` and out-while-it-runs: its time wins; `before` never pushes it below an item. */
-  const up = g.open.filter(i => ev[i] != null).sort((a, b) => ev[a] - ev[b] || a - b);
-  let o = g.open.filter(i => ev[i] == null), lo = 0;
-  while (lo < o.length && dkEv_(items[o[lo]]) && ev[o[lo]] == null) lo++;
-  up.forEach(e => { let run = t, k = 0;
-    for (; k < o.length; k++) { if (k >= lo && run + mins(items[o[k]]) > ev[e]) break; run += mins(items[o[k]]); }
-    o.splice(k, 0, e); lo = k + 1; });
-  g.open = o;
-  g.later.sort((a, b) => (g.when[a] == null ? 1e9 : g.when[a]) - (g.when[b] == null ? 1e9 : g.when[b]) || a - b);
-  return g;
-}
+   (the backend runs this file) all read this one plan. Then `before` (below). tools/docket-plan.js and tools/docket-before.js check it. */
 /* THE OWNER'S LEAVE TIMES (the Timetable tool went, owner 27 Nov: its times are events on the one list): every occurrence, in the coming eight days,
    of an event not at home that lasts (`minutes`), each { s, e } in minutes from `now`'s day's 00:00. Pure. */
-function dkLeaves_(items, now) {
-  const t0 = dkMin_(String(now || '').slice(0, 10)), out = [];
-  if (t0 == null) return out;
-  (Array.isArray(items) ? items : []).forEach(it => { const n = Math.max(0, +(it && it.minutes) || 0);
-    if (dkEv_(it) && n && it.place !== 'home') dkOccur_(it, t0 - n, t0 + 8 * 1440).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
-  return out;
-}
 /* ROTATING LINES (owner, 28 Nov: "each line names a real food"; one push, pull, legs and core): an item with `rotate` (a key of kinds.json
    docket.list.rotate) and `of` (a group of that list) shows a row of the list, not its group's name. DK_POOLS holds each list's spec and rows
    ({ name, group, styles, place }: the backend's docketPools_, sent with the Docket). Each cycle: the `lead` line's row is its group's least recently
@@ -265,52 +89,8 @@ function dkLeaves_(items, now) {
    can fill, the first on a tie; every other line takes its group's least recent row sharing that style (`any` fits all; none fits, any of its group).
    A row in a `buys` item's `bought` comes first in its group until ticked. A tap's swap (`chose`) holds for its cycle while it still fits; a ticked
    line keeps what was ticked (`pick`). Pure: { row, fits (best first), style }, or null for a plain line. tools/docket-food.js checks it. */
-const DK_POOLS = {};
-function dkRot_(items, i, now) {
-  const it = items && items[i], P = it && it.rotate && typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
-  if (!P || !Array.isArray(P.rows)) return null;
-  const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = dkOn_(now), by = S.by || 'group';
-  /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the first cycle's; later cycles drop it, and a row left with no style is out. */
-  const first = /\/1$/.test(cyc), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
-  const bought = [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
-  const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
-  const order = (x, rows) => { const p = (Array.isArray(x.picks) ? x.picks : []).map(nm);
-    return rows.map((r, k) => { const n = nm(r.name), q = p.lastIndexOf(n); return [r, bought.indexOf(n) >= 0 ? 0 : q < 0 ? 1 : 2, q, k]; })
-      .sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(a => a[0]); };
-  const cur = (x, rows) => { const has = v => rows.find(r => nm(r.name) === nm(v));
-    return (dkIsDone_(x, now) && x.pick && has(x.pick)) || (x.choseOn === cyc && x.chose && has(x.chose)) || order(x, rows)[0] || null; };
-  const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
-  let style = '';
-  if (S.share && S.lead) {
-    const li = items.findIndex(x => x && x.rotate === it.rotate && nm(x.of) === nm(S.lead)), lead = li >= 0 ? cur(items[li], inG(S.lead)) : null;
-    const others = items.filter(x => x && x.rotate === it.rotate && nm(x.of) !== nm(S.lead)).map(x => inG(x.of));
-    let most = -1;
-    sty(lead).filter(s => s !== nm(S.any)).forEach(s => { const n = others.filter(rows => fit(rows, s).length).length; if (n > most) { most = n; style = s; } });
-    if (nm(it.of) === nm(S.lead)) { const all = inG(S.lead); return { row: cur(it, all), fits: order(it, all), style }; }
-  }
-  const all = inG(it.of), f = style ? fit(all, style) : all, rows = f.length ? f : all;
-  return { row: cur(it, rows), fits: order(it, rows), style };
-}
-/* A SLOT'S OPTION (owner, 27 Nov): the one least recently ticked (`picks`, oldest first; never ticked first, in the list's order). */
-function dkOption_(it) {
-  const o = Array.isArray(it && it.options) ? it.options.filter(Boolean) : [], p = Array.isArray(it && it.picks) ? it.picks : [];
-  return o.length ? (o.find(x => p.indexOf(x) < 0) || p.find(x => o.indexOf(x) >= 0) || o[0]) : '';
-}
 /* THE LINE'S WORDS: the title, and a slot's option ("Prayer · <option>": the one to do, or the one done); nothing else. A rotating line (`items`
    given) is its row's name alone (owner, 28 Nov: a real food, not the category), its title when the list has none. */
-function dkTitle_(it, now, items) {
-  const r = it && it.rotate && Array.isArray(items) ? dkRot_(items, items.indexOf(it), now) : null;
-  if (r && r.row) return String(r.row.name);
-  const o = dkIsDone_(it, now) ? String(it.pick || '') : dkOption_(it);
-  return (String(it.title || '') || 'Untitled') + (o ? ' · ' + o : '');
-}
-/* WHEN A LATER ONE CAN START: "from 09:00" today, "from Sat 09:00" another day, "not this week" never. */
-function dkWhen_(at, now) {
-  if (at == null) return text_('dk-not-week');
-  const d = Math.floor(at / 1440), m = at % 1440, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
-  const hhmm = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-  return text_('dk-from', { at: (d ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][wd] + ' ' : '') + hhmm });
-}
 /* ON EVERY LOAD: a one-off ticked before today leaves (the backend's Docket save, items.gs itemSave_, does the same). */
 const dkTidy_ = items => items.filter(it => it && !dkGone_(it));
 /* ONE LIST: an older cell's lists are read as one, in their order; what else the cell holds is kept as it was (DK.rest). */
@@ -371,23 +151,8 @@ function dkSave_() {
 }
 /* WHAT THE PRIVATE ADDRESS SAYS: the plan's open items, then the later ones (each with when), then the missed ("new date?"), marked so.
    Each row's `at` is the item's place (the tick's address). */
-function dkNowNextOf_(items, now, leaves) {
-  const g = dkSort_(items, now, leaves), row = (i, tags, missed) => ({ at: String(i), title: dkTitle_(items[i], now, items), missed: !!missed, tags });
-  return { name: text_('docket'), head: text_('docket'), done: text_('dk-all-done'),
-    rows: g.open.map(i => row(i, g.when[i] != null ? [dkWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)])), g.missed.map(i => row(i, [text_('dk-missed')], true))) };
-}
 /* THE PLAIN-TEXT ADDRESS'S ANSWER (owner, 21 Nov): dkNowNextOf_ said in one line, for Siri or any assistant to read aloud.
-   The backend says it by this copy (tools/cards-gen.js TAKE), so the address and the card cannot differ. tools/docket-address.js checks it. */
-function dkSay_(m) {
-  return m.rows.length ? text_('dk-say-now', { name: m.name, first: m.rows[0].title, left: m.rows.length }) : text_('dk-say-over', { name: m.name });
-}
-/* "DONE SHOWER": the open item whose title holds the most of the words said (case ignored, whole words); the first in order on a tie; -1 for none. */
-function dkMatch_(titles, what) {
-  const ws = s => String(s || '').toLowerCase().match(/[a-z0-9]+/g) || [], said = ws(what);
-  let best = -1, most = 0;
-  titles.forEach((t, k) => { const has = new Set(ws(t)), n = said.filter(w => has.has(w)).length; if (n > most) { most = n; best = k; } });
-  return best;
-}
+   The backend says it by this same code (js/shared.js), so the address and the card cannot differ. tools/docket-address.js checks it. */
 /* EACH APP LOAD, SIGNED IN AS THE OWNER: the Docket is asked fresh at once, so Find's docket card draws the server's list too. */
 setTimeout(() => { try { if (typeof may_ === 'function' && may_('owner') && typeof api === 'function') dkFetch_(); } catch (e) { if (typeof oops_ === 'function') oops_(e, 'map:dk-fetch'); } }, 0);
 /* THE WIDGET: what it has to say and the private address; the list itself is Find's one Docket card beside it (dkCard_). */

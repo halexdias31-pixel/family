@@ -303,7 +303,7 @@ function renderCard(spec) {
     + `<div class="kc-lines">${lines || (spec.empty ? `<p class="kc-line kc-empty">${esc(spec.empty)}</p>` : '')}</div>${cut.form ? `<div class="kc-form">${cut.form}</div>` : ''}`
     + `<div class="kc-act">${row}</div></div>`;
 }
-/* THE CARD IN A LETTER (owner, 16 Nov: one card maker everywhere — the Sunday email, every booking email, the backend's copy by tools/cards-gen.js). */
+/* THE CARD IN A LETTER (owner, 16 Nov: one card maker everywhere — the Sunday email, every booking email, the backend running this file as it stands). */
 /* `inline: 'text'` writes the kind's lines as plain text; an ink object (the email's colours, `hues` its tag inks) writes a table with every style inline, */
 /* as mail clients read no stylesheet. The lines, labels, sizes and styles are the kind's `card.letter` in kinds.json and nowhere else. */
 const cardLetterOf_ = kind => (((ITEM_KINDS.kinds[kind] || {}).card || {}).letter || {});
