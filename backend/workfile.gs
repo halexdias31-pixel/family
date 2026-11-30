@@ -73,7 +73,8 @@ function postWorkFile_(body, action) {
     const ids = S(row.pages).split(' ').filter(Boolean);
     if (verb === 'read') return jsonOut({ success: true, id: S(row.work_id), title: S(row.title), pages: ids.map(i => workFileData_(i, false)).filter(Boolean) });
     if (!workFileMayDelete_(me, S(row.person_id))) return jsonOut({ success: false, message: 'Only the student or the admin can delete this.' });
-    setCells(t, row, { deleted_at: new Date() });
+    const gone = itemPut_('work_file', row, { deleted_at: new Date() });
+    if (gone) return jsonOut({ success: false, message: gone });
     /* A PAGE ALREADY GONE FROM DRIVE is counted, not fatal: the row is deleted either way. */
     const lost = ids.filter(i => { try { DriveApp.getFileById(i).setTrashed(true); return false; } catch (err) { return true; } }).length;
     return jsonOut({ success: true, id: S(row.work_id), lost: lost });
@@ -100,7 +101,8 @@ function postWorkFile_(body, action) {
   try {
     pics.forEach((x, i) => ids.push(folder.createFile(Utilities.newBlob(Utilities.base64Decode(S(x).split(',')[1] || ''), 'image/jpeg', id + '-' + (i + 1) + '.jpg')).getId()));
   } catch (err) { return jsonOut({ success: false, message: 'Drive would not take the pages right now — try again later.' }); }
-  addRow(t, { work_id: id, person_id: of, uploaded_by: S(me.person_id), uploaded_at: new Date(),
+  const put = itemPut_('work_file', null, { work_id: id, person_id: of, uploaded_by: S(me.person_id), uploaded_at: new Date(),
               title: S(body.title).trim().slice(0, 80), subject: S(body.subject).trim().slice(0, 40), pages: ids.join(' '), deleted_at: '' });
+  if (put) return jsonOut({ success: false, message: put });
   return jsonOut({ success: true, id: id, pages: ids.length });
 }

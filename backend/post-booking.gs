@@ -144,7 +144,8 @@ function postSetRoom_(body, action, began) {
   /* A PERSON ROW HAS NO `name` CELL: who they are is `personDisplayName`, as the roster spells the tutor. */
   const teaches = participantsOf(S(j.job_id)).some(p2 => p2.role === 'tutor' && key(p2.name) === key(personDisplayName(me)));
   if (!rankAtLeast_(me, 'admin') && !teaches) return jsonOut({ error: 'Only an admin or the tutor can set the room.' });
-  if (!setCell(t, j, 'room', S(body.room).slice(0, 80))) return jsonOut({ error: 'The jobs tab has no room column yet: open the /exec address with ?setup=1 once.' });
+  const roomNo = itemPut_('booking', j, { room: S(body.room).slice(0, 80) });
+  if (roomNo) return jsonOut({ error: roomNo });
   logEvent({ jobId: S(j.job_id), actor: personDisplayName(me), action: 'room', message: S(body.room).slice(0, 80) });
   clearCache();
   return jsonOut({ success: true });
@@ -423,8 +424,8 @@ function lessonSave_(t, row, list, places, routes) {
   const way = routes || (had && had.routes && typeof had.routes === 'object' ? had.routes : null);
   const cell = JSON.stringify(Object.assign({ v: 1, lessons: list }, keep.length ? { places: keep } : {}, way && Object.keys(way).length ? { routes: way } : {}));
   if (cell.length > LESSONS_CELL_MAX) return 'That would be more lessons than one account holds.';
-  if (!setCell(t, row, 'lessons', cell)) return 'The people tab has no lessons column.';
-  return '';
+  /* THE STORING PART is the one store step (items.gs itemPut_, kinds.json cells.lessons). */
+  return itemPut_('lessons', row, { lessons: cell });
 }
 /* WHO, WHEN, WHERE AND WHAT IT COSTS, checked once for a new lesson and for an event made a lesson. `it` is the event (start, rrule, rdate,
    exdate, moved); the result is { error } or { ls, tutor, learner } — the lesson not yet saved. */
@@ -744,7 +745,7 @@ function postOpenWaitlist_(body, action, began) {
     return refuse_('err-venue-no-price', 'no-price');
   }
   const jobId = 'W-' + Date.now();
-  addRow(t, {
+  const wlNo = itemPut_('booking', null, {
     job_id: jobId,
     status: 'unconfirmed',
     kind: 'waitlist',
@@ -761,6 +762,7 @@ function postOpenWaitlist_(body, action, began) {
     term_name: span.say, closes_on: span.shuts,
     booked_by: '',
   });
+  if (wlNo) return jsonOut({ error: wlNo });
   /* AN EVENT SAYING IT WAS OPENED, and deliberately not a REQUEST — `participantsOf` folds
      REQUEST into a seat, so using it here would put the admin on the list, which is the whole
      thing this exists to avoid. */
