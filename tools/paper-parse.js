@@ -65,7 +65,7 @@ function parts(text, paperId) {
 function placeOf(q, part) { const m = /^\.?(\d*)([a-z]*)$/.exec(part || ''); return m ? +q + (m[1] ? '.' + +m[1] : '') + m[2] : null; }
 function placeOfId(suffix) {
   let m = /^S?-?0*(\d+)-(\d+)([a-z]*)$/.exec(suffix); if (m) return +m[1] + '.' + +m[2] + m[3];
-  m = /^0(\d)(\d)([a-z]*)$/.exec(suffix); if (m) return +m[1] + '.' + +m[2] + m[3];
+  m = /^(\d\d)(\d)([a-z]*)$/.exec(suffix); /* AQA's boxed two-digit question, then its part: 011 → 1.1, 101 → 10.1 */ if (m) return +m[1] + '.' + +m[2] + m[3];
   m = /^0*(\d+)([a-z]*)$/.exec(suffix); return m ? +m[1] + m[2] : null;
 }
 /* what a page prints that is not the question: answer lines, margins, page furniture, the marks themselves */
@@ -93,7 +93,13 @@ async function read(chain, pid) {
     lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?![\d.])/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { const r = parts(lines.slice(i).join('\n'), pid); if (r.length > a.length) a = r; } });
   }
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
-  return q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
+  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
+  /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */
+  const at = new Set(got.map(x => x.place)), ans = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
+  const first = p => at.has(p + 'ii') && !at.has(p + 'i') ? p + 'i' : p;
+  got.forEach(x => { const p = first(x.place); if (p !== x.place) { x.place = p; x.answer = x.answer || ans.get(p) || ''; } });
+  [...ans.keys()].forEach(p => { const f = p + 'i'; if (at.has(p + 'ii') && !ans.has(f)) { const g = got.find(x => x.place === f); if (g && !g.answer) g.answer = ans.get(p); } });
+  return got;
 }
 
 /* A PAPER THE MACHINE NOW MAKES: every question we hold on it is read, at its place, with the same marks, with words and an answer.
@@ -114,7 +120,7 @@ function judge(heldRows, got) {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
     const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer ? 'no answer' : (want && g.marks && want !== g.marks) ? 'marks differ' : '';
-    if (why) { miss.push(r.row_id); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
+    if (why) { miss.push(r.row_id); (judge.last = judge.last || []).push(r.row_id.split('-').pop() + ':' + why.split(' ')[0] + (g ? '(' + g.marks + 'v' + want + ')' : '')); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
   });
   return { map, miss, retire };
 }
@@ -131,8 +137,8 @@ async function words_main(argv) {
   for (const pid of pids) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
-    const { map, miss, retire } = judge(held.get(pid), got);
-    if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
+    judge.last = []; const { map, miss, retire } = judge(held.get(pid), got);
+    if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
       /* how this paper prints its numbers: the first 20 characters of the lines that open with a digit, shown as structure only */
       const t = pdfText(path.join(CACHE, pid + '.pdf')).split('\n').filter(l => /^\s{0,12}\d/.test(l)).slice(0, 14).map(l => JSON.stringify(l.slice(0, 20)));
       console.log('  lines of ' + pid + ': ' + t.join(' '));

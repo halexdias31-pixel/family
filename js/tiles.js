@@ -168,6 +168,8 @@ function tileIcon_(name) {
 
 
 /* ---------- ONE CONTROL § */
+/* A TIME ON THE TOKEN SCALE (css/010-tokens.css --t<n>), in ms; the scale is the one source of how long things take. */
+function tokMs_(n) { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t' + n)) || 0; }
 function tile_(o) {
   /* ONE MAKER, ANY AMOUNT (950): a place passes one tile's data, a list of them, or nothing when it has none to show. */
   if (Array.isArray(o)) return o.map(tile_).join('');
@@ -242,11 +244,11 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     tileWordHide_(); TILE_HOLD.shown = false;
     if (!el) return;
     TILE_HOLD.el = el;
-    TILE_HOLD.t = setTimeout(() => { if (TILE_HOLD.el === el) tileWordShow_(el); }, 500);
+    TILE_HOLD.t = setTimeout(() => { if (TILE_HOLD.el === el) tileWordShow_(el); }, tokMs_(13));
   }, { passive: true });
   ['pointerup', 'pointercancel', 'scroll'].forEach(k => document.addEventListener(k, () => {
     clearTimeout(TILE_HOLD.t);
-    if (TILE_HOLD.shown) setTimeout(tileWordHide_, 900);
+    if (TILE_HOLD.shown) setTimeout(tileWordHide_, tokMs_(16));
   }, { passive: true, capture: true }));
   /* A HOLD THAT SHOWED THE WORD IS NOT ALSO A PRESS. */
   document.addEventListener('click', e => {

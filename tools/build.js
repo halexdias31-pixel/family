@@ -40,6 +40,7 @@ const STEPS = [
   'one-name',     // one top-level name, one thing (owner, 30 Nov): js/ and backend/ each one global scope; a name declared twice fails the build
   'one-price',    // the one-price check (rule 1.75, owner 21 Nov): one price formula in js/core-price.js, No preference by openTutors_ (no open_tutor_rate); a hand rate or second sum fails the build
   'one-role',    // the one-role check (rule 1.75, owner 21 Nov): role words, ranks and may_ rules only in settings.json `roles` and data/settings/roles.js; a twin fails the build
+  'concept-web-subjects', // the science and English webs, drafted (owner 30 Nov): statements -> concepts, needs by level order and the documents' words -> data/settings/concepts-<subject>.json, docs/concept-web-premises.md
   'permissions',  // -> permissions.json and backend/*.gs blocks
   'profile-roles', // the profile-roles check (rule 1.75, queue 4h): each role's Settings cards held against permissions.json's see rows; a card out of place fails the build
   'qgen-ranges',  // a generator's numbers from the real papers (owner, 30 Nov): each quantity slot's range read from the board questions of its topics -> data/settings/qgen-ranges.json, laid over qgen.json
