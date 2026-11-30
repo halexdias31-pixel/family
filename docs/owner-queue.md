@@ -19,7 +19,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 13. ~~finder-tags hanging~~ DONE PR 817. Build on deploy is OWNER (below).
 14. **HELD** (until the owner opens the site as admin) Master queue 7: one time model (Docket items, lessons, events, deadlines one kind); the .ics link for phone calendars; the "Add" kind question; the Docket's own fixed-time items as events.
 15. ~~Kinds from data shape~~ folded into 21 (30 Nov): a kind is its declared fields; their JSON Schema is generated.
-16. **OPEN** Master queue 9, remaining derivations outside learning content: Docket item place from kind; Docket groups from what items share; meal/exercise lines from the lists; food portions from daily targets; exercise progression from the last set; places' opening hours; picture sizes from screen + finger scale; reading minutes from word count.
+16. **OPEN** Master queue 9, remaining derivations outside learning content: Docket item place from kind; Docket groups from what items share; meal/exercise lines from the lists; food portions (L1d, held); places' opening hours; picture sizes from screen + finger scale; reading minutes from word count.
 17. ~~Who-sees-what and the 29 Nov derivations~~ done 29 Nov: kinds.json `audience` (4ba6b97d), role defaults (9dd91467), school year from birth date (ea843b00), learner from family links (lessonShape_), money by currency and locale (9be75a04), siblings (c8e1b994), invoice from the payer (5e930f17), tutor subjects from qualifications (29ae62ba). Time zone stays one site setting until a second country.
 18. ~~One notification kind; emails as the site card~~ done: every email and push goes through deliver_ (backend/people.gs: kind, prefs, quota, channel), emails drawn by emailOf_ (PR 698). An on-site channel would be a new feature: not added.
 19. ~~Gemini guide~~ done: docs/gemini-docket.md.
@@ -30,16 +30,12 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 
 ## OWNER (one question each)
 - Qualification emails read by Apps Script (Gmail + Drive OCR, owner approves): a new feature needing Gmail/Drive permissions; still wanted?
-- Racer roads: the racer is no longer on the site, so this would be a new feature; still wanted?
 - Build on deploy: change the GitHub Pages setting to deploy from a workflow (generated files no longer committed)?
 - Venues: do clients see only an area (not the town)?
-- Lecture transcript summariser: who uses it, where are transcripts kept, and is AI allowed for it?
-- Room layout tool and 3D view (very low priority): still wanted?
 - Every old tool back as admin-only cards: still wanted after the 29 Nov cuts?
 - Drive tidy: the two denied moves, "family console saves", the old personal folder's trash, keep bible&theology shared? (structure proposed before any move)
 - Private repo: still not for now?
 - Owner-only facts: ICO number and insurer; business socials; essay page numbers (4 Dec).
-- English extracts withheld for copyright (Nov 2023 P1 Byatt, Nov 2022 P1 Hemingway): a printed copy available?
 - Docket signals (iPhone Shortcuts: alarm, charger, NFC, car) and Siri phrases: which first, and is the Shortcut set up on the phone?
 - Ideas at the end of the old queue: things that cycle with meals (water, tidy zone, walk): which, if any, become Docket lines?
 - Ledger: delete backup_docket_inbox / backup_sessions_lessons_29nov once their jobs end?
@@ -47,15 +43,20 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 ## OPEN, learning content (owner unpaused 30 Nov: "Unpause anything"), children first
 What Ernie (practice questions) and Finley (maths, English, sciences, past papers, library) meet this week comes first; the larger web/taxonomy work after.
 L1. ~~Science library → questions walk~~ 30 Nov: the 22 required-practical chapters had no board/spec/spec_ref, so their cards led nowhere; now tagged to their AQA points (each opens 1–45 parts); "Infrared radiation" topic was "Electromagnetic Waves", a name no AQA section has: now "Waves". GCSE theory chapters already walk (298/311); KS2/KS3/A-level have no tagged questions yet (L7–L9).
-L2. **OPEN** Outside worksheets' fidelity: corner letters on shapes; the 85 figure-less questions.
-L3. **OPEN** Wrong topic tags (W-1CM-parallel-lines first), found and fixed at the tag's source.
+L1a. **OPEN** (owner, 30 Nov) Drawing pad and question cards: no arbitrary numbers. Every constant in js/find-pad.js, js/find-loupe.js and the question-card code (snap radii, hold time, loupe size and offset, card sizes) derives from the base facts (--finger, --base, --ratio, --legible) or goes.
+L1b. ~~Delete racer roads, room layout tool, lecture summariser~~ 30 Nov: none of the three is left in js, backend, css or kinds (nothing to delete).
+L1c. **OPEN** (owner, 30 Nov) Exercise lines show no sets or reps. 30 Nov: no code draws sets or reps (an exercise row is name, group, place, kit; the line shows the name alone); if a line shows them they are in the Ledger exercise tab's names, to be cut there.
+L1d. **HELD** (owner to confirm) Meal portions from the owner's own hand as the unit (palm protein, fist carbs/veg, cupped hand fruit, thumb fats), not NHS figures.
+L2. **OPEN** Outside worksheets' fidelity. 30 Nov: corner letters are mended at import (tools/lib/vertex-labels.js); of 5,167 figures, 10 still name a letter not drawn, 7 rightly (the child's point to find, or given by coordinates); 3 need the printed page to place (1MA1 1906-2H-19 M, 1906-3H-22 B, 1711-2H-12 S). Figure-less questions next.
+L3. ~~Wrong topic tags~~ 30 Nov: W-1CM-parallel-lines was already retagged (Parallel & Perpendicular Lines → equation of a line); the 1CM/CBM sweep found 8 sheets with no idea and CBM parallel/perpendicular lines on "Angles": 233 parts now point at their idea (data/settings/question-ideas.json, the one table).
 L4. **OPEN** Marking coverage: keys for the ~9,200 unkeyed parts; misaligned mark schemes; marks from steps; "this mark is wrong" answer bank; marking signals; essays distilled (more Q5 exemplars).
-L5. **OPEN** Past papers: papers from the manifest (data-private/paper-sources.json); typed-in science text; examiner reports; Corbettmaths 5-a-day finish (5-a-day as worksheet); one question set / status set / mark result. English extracts stay out for copyright (OWNER item above).
+L5. **OPEN** Past papers: papers from the manifest (data-private/paper-sources.json); typed-in science text; examiner reports; Corbettmaths 5-a-day finish (5-a-day as worksheet); one question set / status set / mark result. English extracts with no source copy stay withheld (owner, 30 Nov).
 L6. **OPEN** Questions content derived: reading level from words; question language from the child's; equipment from drawing; set length from concept; search words from content; grade boundaries from boards' data; exam season dates.
 L7. **OPEN** Library: library principle (generated only); one topic-card template; one card per idea for KS2/KS3/A-Level, practicals and other subjects; reading books KS1–2; history topics like the Tudors; animations per concept card; Statistics library; Edexcel GCSE Statistics; QAA MSOR words upload.
 L8. **OPEN** A-level maths, science, English (owner list 29 Nov).
 L9. **OPEN** Taxonomy and level ladders: one level ladder, paper types; level names from age (ISCED views); one library shape by taxonomy; DfE spec trees → cards by board → generated questions; BNCC/ENEM/ACARA/VCE/NSW HSC topics.
 L10. **OPEN** Concept web (docs/concept-web.md) and everything built on it: subject boundaries and names from its clusters; subject colours from the web; topic names; Find's tags generated from the sources; past-paper questions linked to concepts; any-language curriculum matching; any country's spec in → everything out (UK reader, ACARA, BNCC); THE ROOT (ISCED → governments → boards → worksheets as tags).
+L11. **OPEN** (owner, 30 Nov) Country → papers, mechanical: adding a country is the one base fact; everything else derives: its government's specs (England: DfE subject content / Ofqual), the boards whose accredited specs satisfy them (Ofqual register), each board's published past papers and mark schemes (found from the boards' own listing pages, not a hand-kept link list), and questions made from each paper by a repeatable parser, never hand-typed. data-private/paper-sources.json becomes that pipeline's output, not a source. L5 is built as L11's first case (England), not a one-off.
 
 ## Done (struck through)
 - ~~Pen button, no Flag~~ PR 726. ~~Question buttons 21 → 7, the one pen~~ 2021ef57. ~~Pen/finger rule~~ (hold = magnifier, move = ink).
