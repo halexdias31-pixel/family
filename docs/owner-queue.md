@@ -9,8 +9,8 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 3a. **OPEN** "Lesson" is the one name everywhere (owner, 30 Nov): session/job/booking become lesson in words, code names and kinds; data moves with a backup and a no-op re-run; the four families' live lessons keep working. 30 Nov: user words done (PR 831); site payment removed (PR 833). The `booking` kind (jobs tab) still holds live waiting-list seats, so it is renamed or folded with the one time model (14, HELD), not before; `session` after the sessions→lessons job runs.
 4. **OPEN** One form engine: settings already draw through formOf_ (formGroupsOf_); left: the repeating shelves (qualifications, jobs, photos) in js/me-shelves.js.
 5. ~~Find and people~~ done: Find greets by handle; booking asks no "Who is this for?" (word deleted 30 Nov); Staff with roles inside; Add a person is an Admin setting.
-6. **OPEN** Marker fixes at the one marker, each a marker case: order-aware named values and ordered phrases; "No, because X" negates only its clause; the 21 Nov traps (up/down words, one word one point, comma lists, typo rule passing different words, [2] mid-point, spaced ~ lists); standard form required.
-7. **OPEN** One loading / nothing here / something broke; one date and time format (UNIFY AFTER 8, 9).
+6. ~~Marker fixes~~ done earlier: a not stays in its clause ("No, because…", queue 4d), a real word is not a typo (4i), word order and standard form (21 Nov). New marking traps come from the owner.
+7. ~~One loading / nothing here / something broke; one date format~~ 30 Nov: the Docket and its readings wait on the one loader (loading_), "Nothing yet" folded into "Nothing here yet"; dates already go through fmtDate_ only.
 8. **OPEN** One way to open: every tap that opens something pushes one step, same back gesture, look and code.
 9. **OPEN** 29 Nov master queue 1: single back-end handler, one generic save/delete/read from schema + relationships.
 10. ~~One renderer~~ DONE PRs 806–810.
