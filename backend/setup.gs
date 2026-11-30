@@ -953,39 +953,11 @@ const KEEP_BOOKED = [
   { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import kept booked', when: { libImportHourly: 'every hour' } },
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
-  { id: 'facts-scan', fn: () => { const was = JSON.parse(PropertiesService.getScriptProperties().getProperty('FACTS_SCAN') || '{}'); return Date.now() - Date.parse(was.at || 0) > 6 * 36e5 ? factsScan_() : null; }, what: 'the one-fact-one-cell backstop scan (counts kept for ?ping=facts)', when: {} },
   { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted once it finished and a re-run did nothing', when: {} },
   { id: 'docket-inbox', fn: () => withWriteLock_(() => docketInboxRun_(), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }
 ];
 /* A PAGE LOAD ONLY READS (owner, 30 Nov: "Reconnecting…" after every deploy): an admin's load books the setup to run on its own a moment
    later (`setupRun`, a one-shot time trigger), never inside the request. Booked at most once a minute (SETUP_BOOKED_AT). */
-/* THE BACKSTOP (owner, 30 Nov: one fact, one cell, and a wrong schema must not hide a copy): every tab's cells, outside the owning tab and the
-   `typed` fields, compared with each owned fact (kinds.json ledger.owns: a person's full name, handle, email); and every reference field
-   (ledger.refs) checked to hold ids that exist. Counts only, by tab and field, never a value; kept in FACTS_SCAN for `?ping=facts`. */
-function factsScan_() {
-  const owned = {}, people = read(TAB.people).rows;
-  (LEDGER_OWNS.people || []).forEach(f => people.forEach(r => {
-    const v = f === 'name' ? (S(r.last_name) ? S(r.first_name) + ' ' + S(r.last_name) : '') : S(r[f]);
-    if (key(v).length >= 5) owned[key(v)] = true;
-  }));
-  const copies = {}, badRefs = {}, add = (o, k) => { o[k] = (o[k] || 0) + 1; };
-  Object.keys(SCHEMA).forEach(tab => {
-    if (tab === TAB.people) return;
-    let t; try { t = read(tab); } catch (e) { return; }
-    const refs = LEDGER_REFS[tab] || {}, typed = LEDGER_TYPED[tab] || [];
-    (t.rows || []).forEach(r => Object.keys(r).forEach(f => {
-      if (f === '_row') return;
-      const v = r[f];
-      if (refs[f]) { if (S(v) && !read(refs[f]).rows.some(x => S(v).split(',').map(y => key(y.trim())).indexOf(key(x[read(refs[f]).headers[0]])) !== -1)) add(badRefs, tab + '.' + f); return; }
-      if (typed.indexOf(f) !== -1 || typeof v !== 'string') return;
-      if (owned[key(v)]) add(copies, tab + '.' + f);
-    }));
-  });
-  const out = { at: new Date().toISOString(), copies, badRefs };
-  try { PropertiesService.getScriptProperties().setProperty('FACTS_SCAN', JSON.stringify(out).slice(0, 8000)); } catch (e) { /* the next run tries again */ }
-  return out;
-}
-
 const SETUP_RUN_FN = 'setupRun';
 
 /* A BACKUP GOES WHEN WHAT IT PROTECTS IS PROVEN (owner, 30 Nov: no picked number, nothing manual): its one-off job finished (MIGRATED_<id>)

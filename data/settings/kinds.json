@@ -4366,8 +4366,6 @@
    "applications": ["full_name", "email", "phone", "address", "postcode", "dob", "ref1_name", "ref1_contact", "ref1_email", "ref1_phone", "ref2_name", "ref2_contact", "ref2_email", "ref2_phone"],
    "digest_log": ["to"]
   },
-  "ownsSay": "THE RECORD THAT OWNS EACH BASE FACT: the backstop scan (setup.gs factsScan_, read by the Site walk workflow) counts every cell elsewhere, outside `typed`, that equals one of these facts of some record.",
-  "owns": {"people": ["name", "handle", "email"]},
   "columnsSay": {
    "people": "---------- THE PEOPLE TAB, REDESIGNED",
    "people.person_id": "who they are",
