@@ -19,7 +19,7 @@ function run() {
   const doors = (j.doors || []).map(d => d && d.name), bad = [];
   doors.forEach((d, i) => { if (!d || doors.indexOf(d) !== i) bad.push('doors[' + i + '] ' + JSON.stringify(d) + ' is blank or twice'); });
   const front = (j.doors || []).filter(d => d && d.front !== false).map(d => d.name);
-  if (front.join(',') !== 'Docket,Find') bad.push('the front doors are ' + front.join(', ') + ', not exactly Docket and Find');
+  if (front.join(',') !== 'Find') bad.push('the front doors are ' + front.join(', ') + ', not exactly Find (owner, 30 Nov: Find is one door; the Docket is in your account)');
   if ((j.doors || []).filter(d => d && !d.kinds && !d.groups).length !== 1) bad.push('kinds.json doors: not exactly one door that claims nothing (where every other kind stands)');
   const placed = (k, f) => { if (f && f.under !== undefined) bad.push(k + ': find.under ' + JSON.stringify(f.under) + ' places it by hand'); };
   Object.keys(j.kinds || {}).forEach(k => { const f = (j.kinds[k] || {}).find; placed(k, f); Object.keys((f && f.entries) || {}).forEach(e => placed(k + '.' + e, f.entries[e])); });

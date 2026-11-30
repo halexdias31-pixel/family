@@ -244,6 +244,7 @@ function findStep_(el, make) {
   added.forEach(f => { Object.defineProperty(f, 'step', { value: id, writable: true, configurable: true }); });
 }
 on('facet-pick', el => findStep_(el, () => {
+  ACCOUNT.open = false;
   /* ONE ANSWER, SEVERAL VALUES (`tellApart_`'s `also`): each is a filter, so the field reads "either", and the row says it once. */
   let also = [];
   try { also = el.dataset.also ? JSON.parse(el.dataset.also) : []; } catch (e) { also = []; }
@@ -256,6 +257,7 @@ on('facet-pick', el => findStep_(el, () => {
 on('facet-skip', el => findStep_(el, () => [{ field: el.dataset.field, any: true }]));
 /* A CHIP SAID ONCE FOR SEVERAL FILTERS (`filterChips`) takes all of them off. */
 on('filter-drop', el => inFinder_(finderAt_(el), () => {
+  ACCOUNT.open = false;
   const i = Number(el.dataset.i), f = STUFF.filters[i];
   const say = f && !f.any ? spellKey_(chipText_(f, i)) : null;
   const keep = STUFF.filters.filter((g, j) => j !== i && !(say && g.field === f.field && !g.any && spellKey_(chipText_(g, j)) === say));
