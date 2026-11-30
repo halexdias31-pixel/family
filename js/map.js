@@ -259,11 +259,10 @@ function dkLine_(i, when) {
   /* THE SHOPPING LINE (`buys`): every row of that list, a tap marks it bought or not (no counts). */
   const pool = it.buys && DK_POOLS[it.buys] ? DK_POOLS[it.buys].rows || [] : [], got = (Array.isArray(it.bought) ? it.bought : []).map(b => String(b).toLowerCase());
   const opts = Array.isArray(it.options) ? it.options.filter(Boolean) : [];
-  const track = (((ITEM_KINDS.kinds.docket || {}).list || {}).trackOnly || []).find(t => it[t.field] === true), facts = dkFacts_(it, now);
+  const facts = dkFacts_(it, now);
   return dkRow_('dk:' + (it.id || i), { type: 'tick', text: words, attrs: { 'data-dkf': String(i), checked: dkDone_(it), 'aria-label': 'Done: ' + words } }, [
     facts ? { type: 'text', look: 'note', text: facts } : null,
-    ...dkSteps_(it, i),
-    track ? { type: 'text', look: 'note', text: track.say } : null].filter(Boolean), 'dk-line', [
+    ...dkSteps_(it, i)].filter(Boolean), 'dk-line', [
     swaps.length && !editing ? { type: 'tiles', tiles: swaps.map(r => ({ label: String(r.name), act: 'dk-swap', cls: 'dk-swap', data: { at: i, row: String(r.name) } })) } : null,
     pool.length && !editing ? { type: 'tiles', tiles: pool.map(r => ({ label: String(r.name), act: 'dk-buy', cls: 'dk-buy' + (got.indexOf(String(r.name).toLowerCase()) >= 0 ? ' is-submit' : ''), data: { at: i, row: String(r.name) } })) } : null,
     opts.length && !it.rotate && !editing ? { type: 'tiles', tiles: opts.map(o => ({ label: o, act: 'dk-pick', cls: o === dkOption_(it) ? 'is-submit' : '', data: { at: i, pick: o } })) } : null,
@@ -275,11 +274,11 @@ function dkLine_(i, when) {
 const dkLineEd_ = x => !!(x && x.row && x.row.editing);
 Object.assign(ACTION_WHEN, { 'dk-fsave': dkLineEd_, 'dk-fclose': dkLineEd_, 'dk-fedit': x => !dkLineEd_(x), 'dk-fdel': x => !dkLineEd_(x),
   'dk-mk': x => !dkLineEd_(x) && dkEv_(x.row.it) && DK.mk !== x.row.at });
-/* WHAT A TAPPED LINE SAYS BESIDE ITS NAME: an event's occurrence in hand and how it repeats; a moved assignment's due day, course, weight and mark. */
+/* A LINE SAYS ONLY WHEN (owner, 30 Nov: "more derived and simple"): an event's occurrence in hand and how it repeats, or a one-off's due day. */
 function dkFacts_(it, now) {
   const k = dkEv_(it) ? dkSlot_(it, now) : '', r = String(it.rrule || '').toUpperCase();
   const rep = !r ? '' : (/FREQ=HOURLY/.test(r) ? 'every ' + ((/INTERVAL=(\d+)/.exec(r) || [])[1] || 1) + ' h' : /FREQ=DAILY/.test(r) ? 'daily' : 'weekly' + ((/BYDAY=([A-Z,]+)/.exec(r) || [])[1] ? ' ' + (/BYDAY=([A-Z,]+)/.exec(r) || [])[1].toLowerCase() : ''));
-  return [k ? k.replace('T', ' ') : '', rep, it.date && !dkRep_(it) ? 'due ' + it.date : '', it.course, it.weight !== '' && it.weight != null ? it.weight + '%' : '', it.mark ? 'mark ' + it.mark : '']
+  return [k ? k.replace('T', ' ') : '', rep, it.date && !dkRep_(it) ? 'due ' + it.date : '']
     .filter(Boolean).join(' · ');
 }
 /* EACH DOCKET SECTION BY NAME: kinds.json `docket.list.order.sections` says which, in what order. */
@@ -288,15 +287,29 @@ const DK_SECTIONS = {
   open: (g, now) => g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : '')),
   later: (g, now) => g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now))),
   lessons: (g, now) => dkLessonBlocks_(now),
-  missed: g => (g.missed.length ? dkRow_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : []),
-  /* TERM DATES ARE EVENTS ON THE ONE LIST (js/arcade.js tdEvents_: the one rule, your account's shift): the next four, folded, never ticked. */
-  terms: () => (typeof tdEvents_ === 'function' ? dkRow_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
-    text: e.title + ' · ' + e.start + (e.end && e.end !== e.start ? ' – ' + e.end : '') })), 'dk-terms') : []),
-  done: g => (g.done.length ? dkRow_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : []),
+  /* ONE LINE STYLE (owner, 30 Nov): a missed one-off and a ticked line are plain lines too (their when says "due"), no fold of their own. */
+  missed: g => g.missed.map(i => dkLine_(i)),
+  /* FREE TIME IS THE GAPS (owner, 30 Nov: "an automated week"): between now and the end of today's last commitment (its events and lessons), never typed. */
+  free: (g, now) => dkFree_(dkLoad_(), DK.lessons || [], now).map(([a, b]) => dkRow_('dkfree:' + a, { type: 'text', look: 'dk-stand', text: 'Free ' + dkHm_(a) + '–' + dkHm_(b) })),
+  done: g => g.done.map(i => dkLine_(i)),
   /* ADD ASKS THE KIND (owner, 27 Nov): a task (undated), an event (its first moment, a calendar entry), or a lesson (booked to the term's end; no payment on the site). */
   add: () => [{ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] },
     { type: 'field', look: 'dk-qadd-f', cap: 'When (an event)', blocks: [{ type: 'control', attrs: { class: 'dk-qwhen', type: 'datetime-local', 'aria-label': 'When the event starts' } }] }]
 };
+/* TODAY'S GAPS: busy spans today (minutes from 00:00) from each event's occurrences (its minutes) and each lesson's dates (its minutes, less cancelled), merged; the gaps between now and the last end. Pure. */
+const dkHm_ = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+function dkFree_(items, lessons, now) {
+  const t0 = dkMin_(String(now || '').slice(0, 10)), t = (dkMin_(String(now || '').replace(' ', 'T')) || t0) - t0, busy = [];
+  if (t0 == null) return [];
+  (items || []).forEach(it => { const n = +(it && it.minutes) || 0;
+    if (dkEv_(it) && n && /T/.test(String(it.start))) dkOccur_(it, t0 - n, t0 + 1440).forEach(m => busy.push([m - t0, m - t0 + n])); });
+  (lessons || []).forEach(l => { const off = [].concat(l.exdate || [], l.cancelled || []), n = +l.minutes || 0;
+    (l.dates || []).forEach(d => { const m = dkMin_(String(d).slice(0, 16)); if (n && m != null && off.indexOf(d) < 0 && m - t0 >= 0 && m - t0 < 1440) busy.push([m - t0, m - t0 + n]); }); });
+  busy.sort((a, b) => a[0] - b[0]);
+  const out = []; let c = t;
+  busy.forEach(([a, b]) => { if (b <= c) return; if (a > c) out.push([c, Math.min(a, 1440)]); c = Math.max(c, b); });
+  return out.filter(([a, b]) => b > a);
+}
 /* LESSONS ON THE DOCKET (owner, 28 Nov: booking without payments): each lesson is ONE record (backend lessons cell), and every Docket it is shared
    with — the learner's, the payer's, the tutor's, the owner's — draws that record (the lessons action sends each its copy: a child no price, only
    the owner the per-term paid tick). An online one carries its Google Meet link as a Join button on every copy. tools/lesson-book.js checks it. */
