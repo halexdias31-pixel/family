@@ -17,6 +17,8 @@ const sayCase_ = v => {
 function facetSay_(facet, v) {
   let s = v;
   if (facet && typeof facet.showOf === 'function') { try { s = facet.showOf(v) || v; } catch (e) { s = v; } }
+  /* A SUBJECT IS SAID BY ITS SHORT NAME (SUBJECTS.short, js/shared.js: Mathematics is Maths), the register's name kept as the value. */
+  if (facet && facet.field === 'subject' && typeof SUBJECTS !== 'undefined' && SUBJECTS.short && SUBJECTS.short[s]) s = SUBJECTS.short[s];
   s = sayCase_(s);
   let own = '';
   try { own = facet ? labelOf_('facet-show:' + facet.field, s, '') : ''; } catch (e) { own = ''; }

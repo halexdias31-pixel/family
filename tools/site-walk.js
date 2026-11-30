@@ -15,6 +15,10 @@ const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const BASE = arg('--base', 'https://atfamily.co.uk/'), SHOTS = arg('--shots', '');
 const LOCAL = process.argv.includes('--local');
+/* --shard K/N (CI, owner 30 Nov: the whole tree in under 30 minutes): this run walks the second-level paths whose name hashes to K of N; shard 0
+   also walks the named screens and the flows, so N runs together walk everything once. */
+const SHARD = (() => { const m = /^(\d+)\/(\d+)$/.exec(arg('--shard', '0/1')); return m ? { k: +m[1], n: Math.max(1, +m[2]) } : { k: 0, n: 1 }; })();
+const shardOf_ = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % SHARD.n; };
 const PATHS = process.argv.map((a, i) => a === '--path' ? process.argv[i + 1] : null).filter(Boolean);
 const PAYLOAD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lib/payload.json'), 'utf8'));
 /* the fixture answers as a backend that can do what the site asks (shell-load.js NEEDS), so no banner is drawn for the walk's own stand-in */
@@ -159,7 +163,7 @@ async function role(browser, name, user, report) {
     await home();
   }
   /* THE SCREENS THE SITE NAMES (Docket, account, settings…) */
-  for (const m of MOVED) {
+  for (const m of (SHARD.k === 0 ? MOVED : [])) {
     if (n >= CAP) break;
     await page.evaluate(s => { try { go(s); } catch (e) { /* named in the report by the check */ } }, m.screen).catch(() => {});
     await check(m.screen + ' → ' + m.to, true); /* an old screen's name is no chip Find offered */
@@ -186,6 +190,7 @@ async function role(browser, name, user, report) {
     const list = (await chips().catch(() => [])).filter(t => trail.indexOf(t) === -1);
     if (!list.length) { DEEPEST = Math.max(DEEPEST, trail.length); return; } /* a leaf */
     for (const t of list) {
+      if (trail.length === 1 && shardOf_(trail.concat(t).join(' › ')) !== SHARD.k) continue;
       if (n >= CAP) return;
       await home();
       try { for (const s of trail) await press(s); await press(t); } catch (e) { report.push({ role: name, where: trail.concat(t).join(' › '), bad: ['could not press: ' + e.message.split('\n')[0]] }); continue; }
@@ -285,12 +290,13 @@ if (require.main === module) (async () => {
   REAL = await realPayload();
   console.log('site-walk: data ' + (REAL ? 'the live public payload' : 'the fixture'));
   const report = [], count = {};
-  await flows(browser, report);
+  if (SHARD.k === 0) await flows(browser, report);
   if (process.argv.includes('--flows')) { await browser.close(); report.forEach(x => console.log('- [' + x.role + '] ' + x.where + '\n    ' + x.bad.join('\n    '))); if (process.argv.includes('--fail') && report.length) process.exitCode = 1; return; }
   await Promise.all((process.argv.includes('--role') ? [arg('--role')] : Object.keys(ROLES)).map(async r => { count[r] = await role(browser, r, ROLES[r], report); }));
   await browser.close();
   console.log('site-walk: ' + BASE + ' deepest leaf ' + DEEPEST + ' (tree answers ' + TREE + ')' + '; screens ' + Object.keys(count).map(k => k + ' ' + count[k]).join(', ') + '; ' + report.length + ' with failures');
   report.forEach(x => console.log('- [' + x.role + '] ' + x.where + '\n    ' + [...new Set(x.bad)].slice(0, 12).join('\n    ')));
+  console.log('site-walk-failures: ' + report.length); /* one number per shard, summed by the workflow */
   /* `--fail` (the Site walk workflow, owner 30 Nov: no check by hand): any failure fails the run, which files an issue. */
   if (process.argv.includes('--fail') && report.length) process.exitCode = 1;
 })();
