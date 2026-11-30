@@ -253,7 +253,7 @@ function run(opts) {
     const kind = call('markerOf_(libQuestion_(__r)).kind');
     if (kind === 'save') {
       const marks = Number(r.marks) || 0;
-      /* AN ANSWER WITH NO KEY IS THE TUTOR'S TO MARK, NOT HIDDEN (owner, 18 Nov: a part vanished mid-question on Finley's
+      /* AN ANSWER WITH NO KEY IS THE TUTOR'S TO MARK, NOT HIDDEN (owner, 18 Nov: a part vanished mid-question on a student's
          Waves worksheet). The child answers, sees the scheme's answer, and the tutor marks it; a key makes it the site's later. */
       if (plain(r.answer)) return ['tutor', marks >= 6 || LEVELS.test(S(r.answer)) || /essay/i.test(S(r.answer_type)) ? '' : 'no mechanical key yet'];
       return ['broken', 'no key and no answer'];

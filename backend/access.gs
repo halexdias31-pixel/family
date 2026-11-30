@@ -565,7 +565,7 @@ function proofNamesToIds_() { const n = namesToIdsTodo_().length; return n ? n +
 /* THE LEFTOVER COPIES (owner, 30 Nov): a lesson with a place keeps no `venue` (the place's name is worked out when shown); an online place
    named "Online (<learner>)" becomes "Online" with that learner's id; a receipt line whose value is exactly one person's name holds their id
    (`ref: 'people'`); an events-log actor or target that is no one's (or more than one person's) is emptied and noted as unmatched in its
-   message, never guessed. Backup first; proof after; the backup goes once proven and a re-run does nothing. */
+   message, never guessed. Backup first; proof after; the backup goes 30 days after it is proven (backupsExpire_) and a re-run does nothing. */
 const REFS_BACKUP = 'backup_refs_30nov';
 function refsTodo_() {
   const todo = [], people = read(TAB.people).rows, isId = v => people.some(p => key(p.person_id) === key(v));
@@ -654,7 +654,7 @@ function weekSubjects1DecRun_() {
   return bad.length + ' lesson(s) given the subjects the owner stated';
 }
 
-/* PHOEBE'S WEDNESDAY LESSON (owner, 30 Nov): weekly on Wednesdays at 18:30 from 2 Dec, 60 minutes, @family, paid by P006; who comes varies
+/* A WEDNESDAY LESSON (owner, 30 Nov): weekly on Wednesdays at 18:30 from 2 Dec, 60 minutes, @family, paid by P006; who comes varies
    each week (`varies`: P012 and P013 both possible, who came recorded per session, lessonSessionPure_), priced by the same rules. No place yet
    (the owner is confirming the street); it is added to the Ledger after. */
 const WED_LESSON = { id: 'L-P012-WE', learnerId: 'P012', learnerIds: ['P013'], payerId: 'P006', start: '2026-12-02T18:30', rrule: 'FREQ=WEEKLY;BYDAY=WE', minutes: 60 };
@@ -994,7 +994,7 @@ const MIGRATIONS = [
   { id: 'wed-lesson-2dec',
     retry: true,
     proof: () => wedLessonWrong_(),
-    what: "Phoebe's Wednesday 18:30 lesson from 2 Dec, 60 minutes, Augie and/or Mabel each week (who came recorded per session), priced by the usual rules; no place yet",
+    what: "a tutor's Wednesday 18:30 lesson from 2 Dec, 60 minutes, one or both of two children each week (who came recorded per session), priced by the usual rules; no place yet",
     run: () => wedLesson2DecRun_() },
   { id: 'sat-lesson-5dec',
     retry: true,
@@ -1041,7 +1041,38 @@ const MIGRATIONS = [
     retry: true,
     what: "the options tab's typed subject, exam board, borough, weekday and start time rows removed: each list comes from its source now (kept in backup_options_30nov first)",
     run: () => optionsDerived30NovRun_() },
+  /* THE TUTOR PROFILE FROM FIRST PRINCIPLES (owner, 30 Nov): the typed headline, three adjectives and years of experience no booking decision
+     uses (experience is derived); each non-empty cell kept in a backup tab and read back first, then cleared (a re-run a no-op). */
+  { id: 'profile-fields-30nov',
+    proof: () => { const n = profileDropTodo_().length; return n ? n + ' person(s) still have a dropped profile field' : ''; },
+    backups: ['backup_people_profile_30nov'],
+    retry: true,
+    what: "every tutor's typed headline, three adjectives and years of experience removed: the profile shows only what a family books by, and experience comes from their first lesson or teaching certificate (backup tab first)",
+    run: () => profileDrop30NovRun_() },
 ];
+
+/* THE PROFILE FIELDS NO BOOKING DECISION USES, and the people who still have one. */
+const PROFILE_DROPPED = ['headline', 'adjective_1', 'adjective_2', 'adjective_3', 'years_experience'];
+const PROFILE_DROP_BACKUP = 'backup_people_profile_30nov';
+const profileDropTodo_ = () => read(TAB.people).rows.filter(r => PROFILE_DROPPED.some(f => r[f] !== undefined && S(r[f]) !== ''));
+/* BACKED UP (person_id, field, value) AND READ BACK, THEN DROPPED FROM EACH PERSON'S STORED DATA, as peopleAvail30NovRun_. */
+function profileDrop30NovRun_() {
+  clearCache();
+  const t = read(TAB.people), has = profileDropTodo_();
+  if (!t.sheet || !has.length) return 'nothing to do';
+  const ss = t.sheet.getParent(), bk = ss.getSheetByName(PROFILE_DROP_BACKUP) || ss.insertSheet(PROFILE_DROP_BACKUP);
+  const rows = [].concat(...has.map(r => PROFILE_DROPPED.filter(f => r[f] !== undefined && S(r[f]) !== '').map(f => [S(r.person_id), f, S(r[f])])));
+  const n = bk.getLastRow(), J = v => v.map(S).join('\u0001'), old = n > 1 ? bk.getRange(2, 1, n - 1, 3).getValues().map(J) : [];
+  if (!n) bk.getRange(1, 1, 1, 3).setValues([['person_id', 'field', 'value']]);
+  const add = rows.filter(v => old.indexOf(J(v)) === -1);
+  if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, 3).setValues(add);
+  const now = bk.getRange(2, 1, bk.getLastRow() - 1, 3).getValues().map(J);
+  if (!rows.every(v => now.indexOf(J(v)) !== -1)) throw new Error('the backup did not read back - nothing was cleared');
+  has.forEach(r => { PROFILE_DROPPED.forEach(f => { delete r[f]; }); storeSave_(t, r); });
+  POST_WROTE = true;
+  clearCache();
+  return rows.length + ' cell(s) of ' + has.length + ' person(s) kept in ' + PROFILE_DROP_BACKUP + ' and cleared';
+}
 
 /* THE PEOPLE'S `availability` CELLS, BACKED UP (person_id and the cell) AND READ BACK, THEN CLEARED FROM EACH PERSON'S STORED DATA. The people
    live in the items tab (a moved kind): a person's fields are one JSON cell, so the field is dropped from it, never a sheet column deleted. */

@@ -222,7 +222,11 @@ async function flows(browser, report) {
     for (const [k, name] of keys) {
       await page.goto(BASE + '?card=' + encodeURIComponent(k), { waitUntil: 'load' }); await page.waitForTimeout(12000); /* past the late words' repaint, which once threw it back to the first card */
       const got = await page.evaluate(n => ({ text: document.body.innerText, sign: !!document.querySelector('.find-menu [data-do="sign-guest"]:not([hidden])') && !!document.querySelector('[data-do="sign-guest"]').offsetParent,
-        card: [...document.querySelectorAll('.card, .qcard')].some(c => { const r = c.getBoundingClientRect(); return c.offsetParent && r.top < innerHeight && r.bottom > 0 && (!n || c.innerText.includes(String(n).split(' ')[0])); }) }), name);
+        card: [...document.querySelectorAll('.card, .qcard')].some(c => { const r = c.getBoundingClientRect(); return c.offsetParent && r.top < innerHeight && r.bottom > 0 && (!n || c.innerText.includes(String(n).split(' ')[0])); }),
+        said: ([...document.querySelectorAll('.card, .qcard')].find(c => c.offsetParent && (!n || c.innerText.includes(String(n).split(' ')[0]))) || {}).innerText || '' }), name);
+      /* A GUEST IS A CHILD FOR PRICES (settings roles.guest.as): the shared profile says no price (owner, 30 Nov). */
+      if (/£\s?\d/.test(got.said)) report.push({ role: 'guest', where: 'shared profile ' + k, bad: ['a price shows'] });
+      if (process.argv.includes('--say')) console.log('  card: ' + got.said.replace(/\s*\n\s*/g, ' | ').slice(0, 600));
       const bad = errs.splice(0);
       if (got.sign) bad.push('stopped at the sign-in tags');
       if (!got.card) bad.push('the card "' + name + '" is not on screen');

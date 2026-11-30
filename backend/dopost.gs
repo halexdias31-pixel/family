@@ -129,6 +129,7 @@ function doPost(e) {
 
     return jsonOut({ error: 'Unknown action: ' + action });
   } catch (err) {
+    alarm_('a save failed (' + S((typeof action !== 'undefined' && action) || '?') + '): ' + err);
     return jsonOut({ error: err.toString() });
   }
 }

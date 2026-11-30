@@ -42,5 +42,6 @@
   "push.gs",
   "records.gs",
   "setup.gs",
-  "migrate.gs"
+  "migrate.gs",
+  "nightly.gs"
 ]

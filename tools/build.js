@@ -14,6 +14,8 @@ if (!process.execArgv.some(a => a.startsWith('--max-old-space-size'))) {
    everything and writes nothing. A step runs after every step that writes something it reads; ties go A–Z; a cycle is a stop that names it. */
 const STEPS = [
   'aliases_gs',   // question-aliases.json -> js/qaliases.js (cards-gen copies it on)
+  'subjects',     // the one subject list (owner, 30 Nov): data/settings/subjects-register.json (Ofqual, fetched weekly) + every subject the data names mapped onto it -> js/shared.js SUBJECTS
+  'arbitrary-scan', // the hand-made decisions (owner, 30 Nov): word lists, magic numbers, label maps, per-name branches, hand-*.json in js/, backend/, data/settings/ -> docs/arbitrary.md; CI (--ci) fails if the count rises
   'archive-move', // the personal-archive check (rule 1.75, owner 27 Nov: PERSONAL ARCHIVE): access.gs archive28NovRun_ in the backend vm makes each made-up library card and notepad an Archive entry of its person (title, free fields, text), none dropped or doubled, backup first, old rows gone, a re-run a no-op, no login in the reply; seen by its person and an admin only, a new one its writer's, no draft, declared once in kinds.json; the Library cards tool and the notepad action gone; --prove; fails the build
   'backend-loads', // the backend loads (22 Nov: the site was down): every .gs file run in Apps Script's A–Z order with Google's services stubbed; a top-level line reading a later file's name fails the build
   'build-stamp',  // everything served -> index.html's BUILD_STAMP; last
@@ -40,6 +42,7 @@ const STEPS = [
   'one-role',    // the one-role check (rule 1.75, owner 21 Nov): role words, ranks and may_ rules only in settings.json `roles` and data/settings/roles.js; a twin fails the build
   'permissions',  // -> permissions.json and backend/*.gs blocks
   'profile-roles', // the profile-roles check (rule 1.75, queue 4h): each role's Settings cards held against permissions.json's see rows; a card out of place fails the build
+  'qgen-ranges',  // a generator's numbers from the real papers (owner, 30 Nov): each quantity slot's range read from the board questions of its topics -> data/settings/qgen-ranges.json, laid over qgen.json
   'question-render', // what the student sees (owner, 30 Nov): every question's words and figure checked (slots, float noise, -0, raw LaTeX, 1x, choices, impossible values, a figure against its words) -> data/question-render.json, withheld by validate-questions; --browser in CI checks the page
   'spec-formulas', // the government documents' own equations (data/settings/curriculum/<country>/sources, Appendix 1 and 2 of the GCSE science documents) -> data/settings/qgen-derived.json: one template per quantity of each equation, units solved from the equations, one sentence frame, one list of near-miss rules; a hand template asking the same thing retired; first, so gen-questions serves them
   'spec-facts',   // the facts tables (data/chemistry/*.json) -> data/settings/qgen-facts.json: one template per question form, its row picked from the table, and the rules binding each to the statements naming what it asks
@@ -75,7 +78,7 @@ const ORDER = order_(STEPS);
 if (process.argv.includes('--order')) { console.log(ORDER.join('\n')); process.exit(0); }
 /* THE FAST SET (owner, 28 Nov: "switch to that now"): a change ships once its own checks pass with these — every step that writes what is served
    (generators, bundles, the stamp) and the few that prove the whole site still starts. `--fast a,b` runs FAST plus the named checks, in ORDER. */
-const FAST = ['kinds-schema', 'file-map', 'kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'one-name', 'bundle',
+const FAST = ['subjects', 'arbitrary-scan', 'kinds-schema', 'file-map', 'kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'one-name', 'bundle',
   'one-action-roles', 'build-stamp', 'coverage', 'question-render'];
 /* NO PRIVATE WORDS (the deploy runner, LIB_PRIVATE=absent): a step that reads data-private/ is skipped and its committed output served as is. */
 const NO_PRIVATE = process.env.LIB_PRIVATE === 'absent' || !fs.existsSync(path.join(__dirname, '..', 'data-private'));

@@ -427,12 +427,16 @@ function factAged_(f, how, now) {
 /* they are, then the record; the note only if `live` kept it. A person: their handle and Edit form, then the owner's facts to those `facts.see` names. */
 const PERSON_PARTS_ = {
   note: (t, L) => (((L || {}).say || {}).note ? { type: 'text', look: 'prof-say prof-hid', text: L.say.note } : null),
-  places: t => profPlaces_([String(t.town || '').trim()].filter(Boolean)),
+  /* THE ONE-LINE SUMMARY, generated from the derived facts by words.json `tutor-summary` (profSummary_). */
+  summary: t => { const s = profSummary_(t); return s ? { type: 'text', look: 'prof-say', text: s } : null; },
+  /* WHERE: the venues they picked, then their town and how far they travel from it. */
+  places: t => profPlaces_(profList_(t.venues).concat(profTravel_(t) ? [profTravel_(t)] : [])),
   hours: t => profAvail_(t),
-  about: t => (t.description ? { type: 'text', look: 'prof-say cut2', act: 'cut-open', text: t.description } : null),
-  words: t => { const w = profList_(t.tags).slice(0, 3); return w.length ? { type: 'text', look: 'prof-words', text: w.map((v, i) => (i ? [{ i: '·' }, { b: v }] : [{ b: v }])) } : null; },
+  /* THE LIMITS A BOOKING MUST FIT (ages, class size, lesson length), answering the form's how-many question (`asks` n). */
+  limits: t => profTagRow_('prof-facts', profFacts_(t).map(text => ({ pill: true, text }))),
+  /* SAFETY: DBS checked and when, and the references their application named (tutorOut_ dbsOn, refs). */
+  safety: t => profTagRow_('prof-facts', profSafety_(t).map(text => ({ pill: true, text }))),
   photos: t => (Array.isArray(t.photos) && t.photos.length ? { type: 'photos', srcs: t.photos.map(u => pic(u)), more: 4 } : null),
-  jobs: t => profJobs_(t),
   quals: (t, L, k) => profQuals_(t, k),
   door: t => (typeof personDoorBody_ === 'function' ? personDoorBody_(t) : []),
   facts: (t, L, k) => { const F = ITEM_KINDS.kinds[k].facts, facts = typeof may_ === 'function' && F.see.some(w => may_(w)) ? personFacts_(t.personId || t.id) : [];
@@ -474,7 +478,16 @@ const recordPills_ = (R, it) => { const st = R.status ? recordWord_(R.status.fac
     .concat(R.status ? [{ text: st, colour: false, look: (R.status.look || {})[st] || '' }] : []).filter(t => t.text); };
 const recordSum_ = (R, r, live) => { const said = R.sum.map(w => recordWord_(w, r, live)).filter(Boolean).join(' · ');
   return said ? [{ type: 'group', tag: 'p', look: 'rc-sum', text: said }] : []; };
-const personBody_ = (r, live, k) => ITEM_KINDS.kinds[k].card.parts.flatMap(p => [].concat(PERSON_PARTS_[p](r, live, k))).filter(Boolean);
+/* A CARD'S PARTS IN THE BOOKING FORM'S ORDER (owner, 30 Nov): `card.asks` names, for a part, the booking field it answers; asked parts are
+   sorted by that field's place in bookform forms.booking.rows, and a part the form does not ask stays before or after them as it stands. */
+function cardPartsOrder_(k) {
+  const c = ITEM_KINDS.kinds[k].card, A = c.asks, B = ((ITEM_KINDS.kinds.bookform || {}).forms || {}).booking;
+  if (!A || !B) return c.parts;
+  const rows = B.rows, at = p => rows.indexOf(A[p]), asked = c.parts.filter(p => at(p) >= 0).sort((a, b) => at(a) - at(b));
+  const first = c.parts.findIndex(p => at(p) >= 0);
+  return c.parts.slice(0, first).concat(asked, c.parts.slice(first).filter(p => at(p) < 0));
+}
+const personBody_ = (r, live, k) => cardPartsOrder_(k).flatMap(p => [].concat(PERSON_PARTS_[p](r, live, k))).filter(Boolean);
 /* ONE QUESTION BODY (CARD SHAPES, Learning: Question): its kind's `card.question` says it as data. `stem` names the hook that draws its stem's */
 /* figure (the card's picture); `box` the embed that draws its words and the one answer box (its look and tool); `actions` the hook for Check, */
 /* the answer's reveal and the rest of its tiles. The marker is not here: the box and the tiles call it exactly as before. */

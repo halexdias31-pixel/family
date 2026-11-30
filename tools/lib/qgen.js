@@ -19,12 +19,15 @@ const TABLE = 'data/settings/qgen.json';
 /* THE TEMPLATES SERVED (27 Nov): qgen.json's hand ones, less those data/settings/qgen-derived.json retires (a derived template asks the
    same thing: least dynamic wins), then the derived ones (tools/spec-formulas.js, from the government documents' own equations). */
 const DERIVED = 'data/settings/qgen-derived.json', ENGLISH = 'data/settings/qgen-english.json';
-const FACTS = 'data/settings/qgen-facts.json';   /* the facts tables' forms (tools/spec-facts.js) */
+const FACTS = 'data/settings/qgen-facts.json', RANGES = 'data/settings/qgen-ranges.json';   /* the facts tables' forms (tools/spec-facts.js) */
 function table() {
   const T = SD.json(TABLE), D = SD.json(DERIVED) || {}, gone = D.retired || {};
   /* and the English ones (tools/english-words.js, words read from the government's Appendix 1, each template's words in it) */
   const EN = SD.json(ENGLISH) || {}, F = SD.json(FACTS) || {};
-  return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).concat(D.templates || [], EN.templates || [], F.templates || []) };
+  /* and each slot's range read from the papers of the topics it teaches (tools/qgen-ranges.js), over the template's own pick */
+  const RG = (SD.json(RANGES) || {}).ranges || {};
+  const ranged = t => RG[t.id] ? Object.assign({}, t, { vars: Object.assign({}, t.vars, Object.fromEntries(Object.entries(RG[t.id]).filter(([k]) => t.vars && t.vars[k]))) }) : t;
+  return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).map(ranged).concat(D.templates || [], EN.templates || [], F.templates || []) };
 }
 const SET_SIZE = 10, COMPANY = '@family';
 

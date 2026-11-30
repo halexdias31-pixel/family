@@ -239,7 +239,6 @@ function readAloudLines_(x) {
 }
 
 /* ---------- MATHS, SAID THE WAY A TEACHER SAYS IT -------------------------------------------- */
-const SAY_NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const SAY_NTH = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'],
   6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'],
   11: ['eleventh', 'elevenths'], 12: ['twelfth', 'twelfths'], 100: ['hundredth', 'hundredths'], 1000: ['thousandth', 'thousandths'] };
@@ -253,7 +252,7 @@ const isBox_ = s => /^\s*(\?|□|☐|)\s*$/.test(s);
 function sayFrac_(n, d) {
   n = String(n).trim(); d = String(d).trim();
   const nth = /^\d+$/.test(d) ? SAY_NTH[+d] : null;
-  if (nth && /^\d+$/.test(n) && +n <= 12) return SAY_NUM[+n] + ' ' + nth[+n === 1 ? 0 : 1];
+  if (nth && /^\d+$/.test(n) && +n < MARK_NUM_WORDS.length) return MARK_NUM_WORDS[+n] + ' ' + nth[+n === 1 ? 0 : 1];
   if (nth && isBox_(n)) return 'how many ' + nth[1];
   return (isBox_(n) ? 'what' : n) + ' over ' + (isBox_(d) ? 'what' : d);
 }
@@ -719,6 +718,8 @@ function dfeNamesOf_(x) {
    concepts' tags: Topic = every premise it rests on, Sub-topic = every concept it needs (Find nests them by implication), finer levels none; the view's own strand name only labels a topic (topicViewLabel_), never the structure. */
 const TOPICS_ = Object.keys(TAXONOMY).map(k => (TAXONOMY[k] || {}).topics).filter(Boolean);
 const TOPIC_UK_ = TOPICS_.reduce((a, t) => Object.assign(a, t.uk || {}), {});
+/* THE NEEDS ORDER of the derived topic names (owner 30 Nov): a level lists its names in the web's order, never by count or A–Z. */
+const TOPIC_ORD_ = TOPICS_.reduce((a, t) => Object.assign(a, t.ord || {}), {});
 const topicViewLabel_ = v => (TOPIC_UK_[v] ? v + ' (UK: ' + TOPIC_UK_[v] + ')' : v);
 function dfeLevelOf_(x, k) {
   const out = [], ids = String((x && x.row && x.row.dfe) || '').split(/\s+/).filter(Boolean), T = TOPICS_.find(t => ids.some(id => t.n[id]));
