@@ -173,11 +173,38 @@ function histBody_(of) {
   if (!s.got) return [pick, { type: 'text', text: 'Pick a day to see its questions and marks.' }];
   const items = s.got.items || [];
   if (!items.length) return [pick, { type: 'text', text: 'No questions answered that day.' }];
-  return [pick, { type: 'text', paras: s.got.summary || [] },
+  return [pick, { type: 'text', paras: s.got.summary || [] }].concat(histComment_(of, s), [
     { type: 'list', items: items.map(q => ({ label: q.label || 'A question',
       value: (q.mark ? q.mark + ' · ' : '') + histHow_(q.how) + ' · ' + histTyped_(q.answer) + (q.tries > 1 ? ' · ' + q.tries + ' tries' : '') + (q.again ? ' · again' : ''),
-      tone: q.how === 'right' ? 'is-good' : q.how === 'wrong' ? 'is-bad' : '' })) }];
+      tone: q.how === 'right' ? 'is-good' : q.how === 'wrong' ? 'is-bad' : '' })) }]);
 }
+/* ---------- THE LESSON COMMENT (owner, 30 Nov): after a lesson the tutor keeps one or two sentences on the learner's day. Its draft is derived
+   from the day's work by topic (history's `topics`: right / part / wrong), its words a template of the words file: a topic is strong when
+   most of its questions were right, a next step when most were not. The tutor edits it and saves (people.lesson_comments, {day: words}, folded by items.gs ITEM_HOOKS_.lesson_comments). */
+const histAnd_ = list => list.length < 2 ? (list[0] || '') : list.slice(0, -1).join(', ') + ' ' + text_('and') + ' ' + list[list.length - 1];
+function progressComment_(topics) {
+  const T = (topics || []).filter(t => t.n), say = l => histAnd_(l.map(t => t.topic));
+  if (!T.length) return '';
+  const strong = T.filter(t => t.right * 2 > t.n), next = T.filter(t => (t.wrong + t.part) * 2 >= t.n && t.right * 2 <= t.n);
+  const v = { topics: say(T.slice(0, 4)), strong: say(strong.slice(0, 2)), next: say(next.slice(0, 2)) };
+  return text_('lesson-comment-' + (strong.length && next.length ? 'both' : strong.length ? 'strong' : next.length ? 'next' : 'plain'), v);
+}
+function histComment_(of, s) {
+  const mine = typeof USER !== 'undefined' && USER && rank_(USER) === 'admin';
+  const saved = String((s.got && s.got.comment) || '');
+  if (!mine) return saved ? [{ type: 'text', paras: [saved] }] : [];
+  return [{ type: 'formRow', label: text_('lesson-comment'), control: { kind: 'textarea', rows: 3, look: 'hist-comment', data: { of, day: s.day },
+      value: saved || progressComment_(s.got && s.got.topics), aria: text_('lesson-comment') } },
+    { type: 'tiles', tiles: [{ label: text_('lesson-comment-save'), act: 'hist-comment-save', data: { of, day: s.day }, form: true }] }];
+}
+on('hist-comment-save', el => {
+  const of = el.getAttribute('data-of'), day = el.getAttribute('data-day'), box = document.querySelector('.hist-comment[data-of="' + of + '"]');
+  const s = histOf_(of), words = String(box ? box.value : '').trim();
+  Promise.resolve(api({ action: 'item', door: 'save', item: 'lesson_comments', personId: USER.personId || '', targetId: of, day, words, lesson_comments: words }))
+    .then(d => { if (!d || d.error || d.success === false) { toast((d && (d.error || d.message)) || text_('could-not-reach-the-server')); return; }
+      if (s.got) s.got.comment = words; toast(text_('lesson-comment-saved')); })
+    .catch(() => toast(text_('could-not-reach-the-server')));
+});
 /* ONLY WHAT WAS TYPED (owner, 20 Nov, 4e): the backend's `answerTyped_` already trims an old ", , , T"; an older backend's copy is trimmed here too. */
 function histTyped_(a) {
   const t = String(a == null ? '' : a).trim();
