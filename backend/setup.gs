@@ -939,28 +939,25 @@ const KEEP_BOOKED = [
   { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import kept booked', when: { libImportHourly: 'every hour' } },
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
-  { id: 'backups-expire', fn: () => backupsExpire_(), what: 'one-off jobs\' backups deleted BACKUP_DAYS after they were made, once no job is failing', when: {} },
+  { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted once it finished and a re-run did nothing', when: {} },
   { id: 'docket-inbox', fn: () => withWriteLock_(() => docketInboxRun_(), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }
 ];
 /* A PAGE LOAD ONLY READS (owner, 30 Nov: "Reconnecting…" after every deploy): an admin's load books the setup to run on its own a moment
    later (`setupRun`, a one-shot time trigger), never inside the request. Booked at most once a minute (SETUP_BOOKED_AT). */
 const SETUP_RUN_FN = 'setupRun';
 
-/* BACKUPS EXPIRE BY THEMSELVES (owner, 30 Nov: nothing manual): a one-off job's backup tab (`backup_<what>_<day><mon>`) and the PIN backup in
-   script properties are deleted BACKUP_DAYS after they were first seen, and only while no one-off job is failing (a failure may need them). */
-const BACKUP_DAYS = 30;
+/* A BACKUP GOES WHEN WHAT IT PROTECTS IS PROVEN (owner, 30 Nov: no picked number, nothing manual): its one-off job finished (MIGRATED_<id>)
+   and a re-run of it then did nothing ("nothing …"), recorded as VERIFIED_<id>; then the job's `backups` tabs are deleted. A re-run that did
+   something keeps them. The PIN backup is per person instead, dropped at each one's sign-in against the hash (booking.gs authPinBackupDrop_). */
 function backupsExpire_() {
-  const props = PropertiesService.getScriptProperties(), all = props.getProperties(), now = Date.now(), old = at => now - at > BACKUP_DAYS * 864e5;
-  if (Object.keys(all).some(k => k.indexOf('FAILED_') === 0 && MIGRATIONS.some(m => 'FAILED_' + m.id === k))) return { held: 'a one-off job is failing' };
-  const gone = [];
-  const ss = read(TAB.people).sheet.getParent();
-  ss.getSheets().filter(sh => /^backup_\w+_\d{1,2}[a-z]{3}(_\w+)?$/.test(sh.getName())).forEach(sh => {
-    const name = sh.getName(), seen = Number(all['BACKUP_SEEN_' + name] || 0);
-    if (!seen) { props.setProperty('BACKUP_SEEN_' + name, String(now)); return; }
-    if (!old(seen)) return;
-    ss.deleteSheet(sh); props.deleteProperty('BACKUP_SEEN_' + name); gone.push(name);
+  const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
+  MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
+    const again = withWriteLock_(() => m.run(), { wait: 5000, busy: () => null });
+    if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
+    props.setProperty('VERIFIED_' + m.id, new Date().toISOString());
+    const ss = read(TAB.people).sheet.getParent();
+    m.backups.forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
   });
-  Object.keys(all).filter(k => /^PIN_BACKUP_\d+_\d+$/.test(k) && old(Number(k.split('_')[2]))).forEach(k => { props.deleteProperty(k); gone.push(k); });
   return { deleted: gone };
 }
 function setupOnAdminLoad_() {
