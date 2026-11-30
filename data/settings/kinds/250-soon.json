@@ -1,0 +1,9 @@
+{
+ "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "facts": true, "icon": "spark"},
+ "source": "tiers.json: a switched-off widget",
+ "find": {
+  "group": "Coming soon",
+  "label": "coming-soon"
+ },
+ "audience": ["anyone"]
+}

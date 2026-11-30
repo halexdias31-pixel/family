@@ -1,0 +1,57 @@
+{
+ "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "spark"},
+ "facets": [
+  {"field": "cCategory", "label": "chemical-type", "read": {"by": "row", "col": "cCategory"}, "sort_order": 24.65, "note": "a chemistry card (550): an element's category, a substance's or a reaction's type", "active": true},
+  {"field": "cGroup", "label": "group", "read": {"by": "row", "col": "cGroup"}, "sort_order": 24.66, "note": "a chemistry element (550): its group in the periodic table", "active": true},
+  {"field": "cPeriod", "label": "period", "read": {"by": "row", "col": "cPeriod"}, "sort_order": 24.67, "note": "a chemistry element (550): its period", "active": true},
+  {"field": "cState", "label": "state", "read": {"by": "row", "col": "cState"}, "sort_order": 24.68, "note": "a chemistry card (550): state at 20 °C", "active": true}
+ ],
+ "source": "data/chemistry/*.json",
+ "loader": "js/chemistry.js",
+ "find": {
+  "group": "Learning",
+  "label": "library",
+  "facets": [
+   "forLabel",
+   "kindLabel",
+   "subject",
+   "documentType",
+   "cCategory",
+   "cGroup",
+   "cPeriod",
+   "cState"
+  ]
+ },
+ "shape": "Card", "bodyAs": "reference",
+ "card": {
+  "look": "tx kc-facts",
+  "from": "chem",
+  "tags": [
+   "category",
+   "type",
+   "block",
+   "state"
+  ],
+  "lines": true,
+  "parts": [{"paras": ["fields", {"each": "examples", "f": "equation"}, "source"]}],
+  "fields": {
+   "say": "THE CARD'S FACT LINES (unify job J, master decides card fields): in this order, each `label` then the row's `f`, an empty one left out. Read by chemBody_ through cardFieldsOf_ (js/cards-render.js); tools/card-fields.js fails a field list written anywhere else.",
+   "list": [
+    {"label": "symbol", "f": "symbol"},
+    {"label": "atomic-number", "f": "number"},
+    {"label": "relative-atomic-mass", "f": "mass"},
+    {"label": "block", "f": "block"},
+    {"label": "electron-configuration", "f": "config"},
+    {"label": "discovered", "f": "discovered"},
+    {"label": "also-called", "f": "also"},
+    {"label": "formula", "f": "formula"},
+    {"label": "use", "f": "use"},
+    {"label": "hazard", "f": "hazard"},
+    {"label": "pattern", "f": "pattern"},
+    {"label": "conditions", "f": "conditions"},
+    {"label": "observations", "f": "observations"}
+   ]
+  }
+ },
+ "audience": ["anyone"]
+}

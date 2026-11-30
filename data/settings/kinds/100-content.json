@@ -1,0 +1,107 @@
+{
+ "verbs": {"save": {"roles": ["admin"]}, "delete": {"roles": []}},
+ "tier": "core",
+ "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts", "facts": true, "icon": "doc", "own": true},
+ "facets": [
+  {"field": "wWork", "label": "work", "read": {"by": "writing", "col": "work"}, "sort_order": 24.05, "note": "every writing (520): the Bible, the Quran, the Talmud, the Hadith, a hymnal, a play, any work", "active": true},
+  {"field": "specTopic", "label": "exam-topic", "sort_order": 111, "note": "a content card written to one board's spec (16 Nov): the spec's own numbered topic, read from data/spec/<board>-<code>.json by its spec_ref; such a card answers no Topic, so its board is asked first", "active": true},
+  {"field": "specPoint", "label": "exam-sub-topic", "sort_order": 112, "note": "the spec's numbered sub-topic under Spec topic (4.1.1 Cell structure), from the same file", "active": true}
+ ],
+ "source": "data/textbooks.json + Ledger lib_content",
+ "loader": "js/library.js -> find-facets.js",
+ "sheet": {
+  "tab": "lib_content",
+  "columns": [
+   "book_id",
+   "chapter",
+   "subject",
+   "level",
+   "keystage",
+   "board",
+   "tier"
+  ],
+  "id": "id",
+  "blob": true,
+  "lib": {
+   "name": "textbooks",
+   "order": 2,
+   "file": "data/textbooks.json",
+   "prefix": "ct",
+   "key": [
+    "book_id",
+    "chapter"
+   ],
+   "skip": "anim",
+   "private": [
+    "idea",
+    "words",
+    "points",
+    "formulas",
+    "diagram"
+   ]
+  }
+ },
+ "find": {
+  "group": "Learning",
+  "label": "library",
+  "facets": [
+   "forLabel",
+   "kindLabel",
+   "subject",
+   "histKind",
+   "wWork",
+   "documentType",
+   "level",
+   "keystage",
+   "yearGroup",
+   "topic",
+   "examBoard",
+   "specTopic",
+   "specPoint",
+   "tier"
+  ]
+ },
+ "shape": "Card", "bodyAs": "reference",
+ "card": {
+  "look": "prac tb ct lib-c",
+  "id": "kcContentId_(row)",
+  "tags": [
+   "subject",
+   "level",
+   "keystage",
+   "board",
+   "tier"
+  ],
+  "lines": true,
+  "parts": ["topic"],
+  "slots": {
+   "say": "THE TOPIC CARD (rule 1.80, owner 17 Nov): three slots in this order, an empty one hidden: the idea in one line; the animation or figure; the content, everything the topic needs and nothing else. Read by contentBody_ (find-facets.js) and histTopicBody_ (history-topics.js, each History card: its `idea`, the timeline or picture, the content); tools/content/library.js drive-pack refuses a card that breaks it.",
+   "order": [
+    "idea",
+    "figure",
+    "content"
+   ],
+   "idea": "idea",
+   "figure": [
+    "anims",
+    "diagram"
+   ],
+   "content": [
+    "words",
+    "formulas",
+    "points"
+   ],
+   "refuse": [
+    "Worked example",
+    "Common mistake",
+    "Check",
+    "Example",
+    "Exam tip",
+    "Tip",
+    "Quick question",
+    "Question"
+   ]
+  }
+ },
+ "audience": ["anyone"]
+}

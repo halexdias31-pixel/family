@@ -1,0 +1,23 @@
+{
+ "source": "data/settings/foods.json (the kind tree and its foods)",
+ "loader": "js/chemistry.js FOOD",
+ "find": {
+  "group": "Tools",
+  "label": "foods",
+  "facets": [
+   "forLabel",
+   "kindLabel"
+  ]
+ },
+ "shape": "Card", "bodyAs": "reference",
+ "card": {
+  "look": "kc-facts",
+  "from": "food",
+  "tags": [
+   "path"
+  ],
+  "lines": true,
+  "parts": [{"text": "path"}, {"text": "note"}, {"tags": "foods"}]
+ },
+ "audience": ["owner"]
+}

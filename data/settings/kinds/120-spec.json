@@ -1,0 +1,33 @@
+{
+ "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: the section tree, folded, each point its lessons and questions as tiles", "icon": "doc", "own": true},
+ "source": "data/specs.json",
+ "loader": "js/library.js -> find-history.js",
+ "find": {
+  "group": "Learning",
+  "label": "specification",
+  "facets": [
+   "forLabel",
+   "kindLabel",
+   "kindOwn",
+   "subject",
+   "level",
+   "keystage",
+   "examBoard",
+   "tier"
+  ]
+ },
+ "shape": "Card", "bodyAs": "reference",
+ "card": {
+  "look": "insh spec-sheet",
+  "name": "code",
+  "tags": [
+   "board",
+   "qualification",
+   "subject",
+   "level"
+  ],
+  "lines": true,
+  "parts": ["spec"]
+ },
+ "audience": ["anyone"]
+}

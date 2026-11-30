@@ -3,17 +3,18 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT } = require('./gen.js');
+const KS = require('./kinds-src.js');
 /* raw(rel): the parsed file, its derive metas resolved (resolve()), fresh each call (a check may change what it is handed), or null when it is not here. */
 function raw(rel) {
   const f = path.join(ROOT, rel);
-  return fs.existsSync(f) ? resolve(JSON.parse(fs.readFileSync(f, 'utf8')), rel) : null;
+  return fs.existsSync(f) ? resolve(rel === KS.KINDS ? KS.kindsJson() : JSON.parse(fs.readFileSync(f, 'utf8')), rel) : null;
 }
 /* THE DERIVE METAS (owner, 29 Nov; written by hand where wanted: tools/derive.js only reports where one would fit): {"$ref": "file#a.b.0"} is that value; {"$sort": "field" | "-field", "items": [...]} the items
    sorted by it; {"$calc": "a.b * c.d"} the sum/difference/product/ratio of two numbers of the same file. Resolved bottom-up, a $ref followed through its file. */
 function resolve(o, rel, seen) {
   seen = seen || new Set();
   const at = (file, p) => { const k = file + '#' + p; if (seen.has(k)) throw new Error('site-data: $ref loop at ' + k);
-    const f = path.join(ROOT, file), d = file === rel && root ? root : JSON.parse(fs.readFileSync(f, 'utf8'));
+    const f = path.join(ROOT, file), d = file === rel && root ? root : file === KS.KINDS ? KS.kindsJson() : JSON.parse(fs.readFileSync(f, 'utf8'));
     seen.add(k); const v = p ? p.split('.').reduce((x, s) => x == null ? x : x[s], d) : d; const r = resolve(v, file, seen); seen.delete(k); return r; };
   let root = null;
   const walk = x => {

@@ -1,0 +1,67 @@
+{
+ "verbs": {"save": {"roles": ["admin"]}, "delete": {"roles": []}},
+ "tier": "core",
+ "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "spark"},
+ "source": "data/projects.json + data-private + Ledger lib_projects",
+ "loader": "js/library.js libProject_",
+ "sheet": {
+  "tab": "lib_projects",
+  "columns": [
+   "project_id",
+   "subject",
+   "level",
+   "exam_board",
+   "project_type"
+  ],
+  "id": "id",
+  "blob": true,
+  "lib": {
+   "name": "projects",
+   "order": 4,
+   "file": "data/projects.json",
+   "prefix": "pj",
+   "key": [
+    "project_id"
+   ],
+   "private": [
+    "materials",
+    "steps",
+    "safety",
+    "share"
+   ]
+  }
+ },
+ "find": {
+  "group": "Learning",
+  "label": "projects",
+  "facets": [
+   "forLabel",
+   "kindLabel",
+   "kindOwn",
+   "documentType",
+   "subject",
+   "level",
+   "topic",
+   "examBoard"
+  ]
+ },
+ "shape": "Card", "bodyAs": "reference",
+ "card": {
+  "look": "prac proj lib-c kc-facts",
+  "id": [
+   "id",
+   "project_id"
+  ],
+  "tags": [
+   "subject",
+   "level",
+   "board",
+   "exam_board",
+   "documentType",
+   "project_type"
+  ],
+  "lines": true,
+  "parts": ["project"]
+ },
+ "audience": ["anyone"]
+}

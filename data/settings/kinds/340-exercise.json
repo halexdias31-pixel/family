@@ -1,0 +1,137 @@
+{
+ "shape": "Card", "bodyAs": "item",
+ "list": {
+  "name": "Exercise",
+  "say": "ONE LIST KIND (owner, 28 Nov): the owner's exercises, rows of the items tab (`exercise`), shown one a group by the Docket's rotating lines (docket.list.rotate).",
+  "store": {
+   "tab": "exercise"
+  },
+  "save": "as-is",
+  "fields": [
+   {
+    "f": "name", "given_by": "person",
+    "type": "text",
+    "max": 300
+   },
+   {
+    "f": "group",
+    "type": "choice",
+    "options": [
+     "push",
+     "pull",
+     "legs",
+     "core"
+    ],
+    "def": ""
+   },
+   {
+    "f": "place",
+    "type": "choice",
+    "options": [
+     "home",
+     "out"
+    ],
+    "def": "",
+    "say": "out counts as time away on the Docket (owner, 28 Nov)"
+   },
+   {
+    "f": "kit",
+    "type": "text",
+    "max": 200
+   }
+  ]
+ },
+ "source": "the owner's exercises (owner, 28 Nov); rows in the items tab",
+ "sheet": {
+  "tab": "exercise",
+  "id": "exercise_id",
+  "columns": [
+   "exercise_id",
+   "name",
+   "group",
+   "place",
+   "kit"
+  ]
+ },
+ "find": {
+  "group": "Life",
+  "label": "exercise",
+  "from": "store",
+  "new": "New exercise",
+  "facets": [
+   "forLabel",
+   "kindLabel"
+  ]
+ },
+ "card": {
+  "look": "kc-facts",
+  "lines": true,
+  "name": "name",
+  "tags": [
+   "group",
+   "place"
+  ]
+ },
+ "audience": ["owner"],
+ "forms": {
+  "exercise-new": {
+   "ask": "find",
+   "store": true,
+   "skip": true,
+   "send": {
+    "t": "Save"
+   },
+   "say": "the \"New exercise\" card in Find (form.js storeSend_), as New food.",
+   "fields": [
+    {
+     "f": "name", "given_by": "person",
+     "type": "text",
+     "label": "name-2"
+    },
+    {
+     "f": "group",
+     "type": "choice",
+     "label": "group",
+     "options": [
+      {
+       "v": "push",
+       "t": "Push"
+      },
+      {
+       "v": "pull",
+       "t": "Pull"
+      },
+      {
+       "v": "legs",
+       "t": "Legs"
+      },
+      {
+       "v": "core",
+       "t": "Core"
+      }
+     ]
+    },
+    {
+     "f": "place",
+     "type": "choice",
+     "label": "place",
+     "options": [
+      {
+       "v": "home",
+       "t": "Home"
+      },
+      {
+       "v": "out",
+       "t": "Out"
+      }
+     ]
+    },
+    {
+     "f": "kit",
+     "type": "text",
+     "label": "kit"
+    }
+   ]
+  }
+ }
+}

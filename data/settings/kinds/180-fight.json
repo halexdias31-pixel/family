@@ -1,0 +1,53 @@
+{
+ "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: a bout", "facts": true, "icon": "hand", "own": true},
+ "facets": [
+  {"field": "boutRound", "label": "round", "sort_order": 36.1, "note": "the round a bout ended in (445)", "active": true},
+  {"field": "boutMethod", "label": "result", "read": {"by": "fight", "col": "method"}, "sort_order": 36.2, "note": "how a bout ended: KO, TKO, decision (445)", "active": true},
+  {"field": "boutWinner", "label": "winner", "read": {"by": "fn", "col": "boutWinner_"}, "sort_order": 36.3, "note": "who won a bout -- a tag since the fight card lost its A v B title (490)", "active": true},
+  {"field": "boutEvent", "label": "event", "read": {"by": "fight", "col": "event"}, "sort_order": 36.4, "note": "the night a bout was billed as (490)", "active": true}
+ ],
+ "source": "data/fights.json",
+ "loader": "js/library.js libExtrasBoxing_ -> find-aloud.js",
+ "find": {
+  "group": "Learning",
+  "label": "library",
+  "facets": [
+   "forLabel",
+   "kindLabel",
+   "subject",
+   "shelf",
+   "documentType",
+   "fighter",
+   "examMonth",
+   "examYear",
+   "decade",
+   "division",
+   "boutRound",
+   "boutMethod",
+   "boutWinner",
+   "boutEvent",
+   "examDay"
+  ]
+ },
+ "card": {
+  "look": "fight",
+  "id": [
+   "id",
+   "fight_id"
+  ],
+  "name": "kcFightName_(row)",
+  "nameTag": false,
+  "lines": true,
+  "tags": [
+   "division"
+  ],
+  "links": [
+   "aId",
+   "bId",
+   "boxer_a_id",
+   "boxer_b_id"
+  ],
+  "body": "fightBody_(row)"
+ },
+ "audience": ["anyone"]
+}
