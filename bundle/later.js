@@ -4311,8 +4311,9 @@ t = t.slice(0, d.at) + tag + fill + t.slice(d.end - 5);
 return t.replace(/^<table[^>]*>/, '<table class="qp-cells" data-order="' + o.by + '">');
 }
 const named = c => !/^\d+$/.test(c.label);
-return '<table class="qp-cells qp-cells-own" data-order="place"><tbody>' + cells.map((c, n) => (c.ways
-? '<tr><th scope="row">' + esc(named(c) ? c.label : String(n + 1)) + '</th><td class="qp-cell-at">' + put_(c, n) + '</td></tr>' : '')).join('') + '</tbody></table>';
+return cardBlock_({ type: 'group', tag: 'table', look: 'qp-cells qp-cells-own', attrs: { 'data-order': 'place' }, blocks: [{ type: 'group', tag: 'tbody',
+blocks: cells.map((c, n) => (c.ways ? { type: 'group', tag: 'tr', blocks: [{ type: 'group', tag: 'th', attrs: { scope: 'row' }, text: named(c) ? c.label : String(n + 1) },
+{ type: 'group', tag: 'td', look: 'qp-cell-at', inner: put_(c, n) }] } : null)).filter(Boolean) }] });
 }
 const cellsKeyTable_ = x => cellsTable_(x, true);
 const cellsHint_ = by => by === 'rows' ? 'Fill in every empty cell — the rows can go in any order'
