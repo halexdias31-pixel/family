@@ -268,10 +268,19 @@ function findDone_(F) {
 }
 /* A DOOR OR THE REVEAL TILE SHOWS THE CARDS UNDER THESE CHIPS, until the next chip change. */
 function findShow_() { STUFF.shown = JSON.stringify(STUFF.filters || []); }
+/* A QUESTION THE LEDGER SAID IT HAS NO WORDS FOR (LIB.gone) LEAVES THE LIST (owner, 30 Nov): never a "Coming soon" question; one list per (list, gone count). */
+let STUFF_HELD = { from: null, n: -1, out: null };
+function stuffHeld_(items) {
+  if (!LIB.gone.size) return items;
+  if (STUFF_HELD.from === items && STUFF_HELD.n === LIB.gone.size) return STUFF_HELD.out;
+  const out = items.filter(x => !(isQ_(x) && libIdsFor_(x).some(t => LIB.gone.has(t))));
+  STUFF_HELD = { from: items, n: LIB.gone.size, out };
+  return out;
+}
 function stuffPages_() {
   /* ASKED FIRST (1100): while a question is asked no card is built, so the list need not be narrowed yet. */
   if (!findDone_()) return [];
-  const items = stuffFiltered();
+  const items = stuffHeld_(stuffFiltered());
   if (STUFF_PAGES.from === items) return STUFF_PAGES.pages;
   /* BACK TO A LIST JUST SEEN (slow taps, 8 Nov): its pages are kept with it, as `stuffFiltered` keeps the list. */
   const fkey = JSON.stringify(STUFF.filters || []);

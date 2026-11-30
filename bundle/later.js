@@ -2542,16 +2542,19 @@ if (i >= 0 && (!now || !now.x || now.x.key !== key || (now.part || null) !== (pa
 ;
 /* js/find-marking.js */
 function libLanded_() {
+let gone = false;
 try { insLanded_(); } catch (e) { oops_(e, 'find:libLanded_') }
 try {
 document.querySelectorAll('.lib-wait').forEach(el => {
 const x = libItemByKey_(el.getAttribute('data-lib') || '');
+if (x && isQ_(x) && libIdsFor_(x).some(t => LIB.gone.has(t))) { el.remove(); gone = true; return; }
 const say = el.querySelector('.lib-say');
 if (say && x && libSlim_(x)) say.innerHTML = libSay_(x);
 });
 } catch (e) { }
 if (typeof AT === 'undefined') return;
 const F = finderOf_(AT);
+if (F && gone) { libRepaintFinder_(F); return; }
 if (F) {
 inFinder_(F, () => {
 const pages = stuffPages_(), at = (PAGE[F.id] || 0) - stuffFirstResult_();
@@ -8510,9 +8513,17 @@ return v;
 });
 }
 function findShow_() { STUFF.shown = JSON.stringify(STUFF.filters || []); }
+let STUFF_HELD = { from: null, n: -1, out: null };
+function stuffHeld_(items) {
+if (!LIB.gone.size) return items;
+if (STUFF_HELD.from === items && STUFF_HELD.n === LIB.gone.size) return STUFF_HELD.out;
+const out = items.filter(x => !(isQ_(x) && libIdsFor_(x).some(t => LIB.gone.has(t))));
+STUFF_HELD = { from: items, n: LIB.gone.size, out };
+return out;
+}
 function stuffPages_() {
 if (!findDone_()) return [];
-const items = stuffFiltered();
+const items = stuffHeld_(stuffFiltered());
 if (STUFF_PAGES.from === items) return STUFF_PAGES.pages;
 const fkey = JSON.stringify(STUFF.filters || []);
 const seen = (STUFF_PAGES.recent || []).find(r => r.from === items && r.gen === LIB.gen && r.fkey === fkey);

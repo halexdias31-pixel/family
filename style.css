@@ -737,7 +737,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 .q-hint { margin: 0 0 var(--s1); font-size: var(--fs-small); color: var(--ink); line-height: var(--lh-mid); }
 .q-list:empty { display: none; }
 /* A HAIRLINE BETWEEN SUBJECTS AND NONE BETWEEN ONE SUBJECT'S LINES — the grouping is said once. */
-.q-subj + .q-subj { border-top: 1px dashed var(--line); }
+.q-subj + .q-subj { border-top: 1px solid var(--line); }
 /* A SUBJECT'S COLUMN WIDTH in ch is the group's data-qw (me-shelves qualShelf_). */
 .q-subj[data-qw="4"] { --q-w: 4ch; }
 .q-subj[data-qw="5"] { --q-w: 5ch; }
@@ -835,7 +835,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 .check.many-opt { gap: var(--s2); padding: var(--s2) 0; }
 /* THE BUILD STAMPS UNDER AN ADMIN'S SIGNING-IN CARD. Small and faint: a line for the one person who
    asks which build is running, printed where nobody else ever sees it. */
-.me-build { margin-top: var(--s4); padding-top: var(--s2); border-top: 1px dashed var(--line);
+.me-build { margin-top: var(--s4); padding-top: var(--s2); border-top: 1px solid var(--line);
             font-size: var(--fs-small); }
 .me-build p { margin: 0; }
 /* THE SETUP CARD ON YOU (361), an admin's: one line a job. */
@@ -1461,7 +1461,7 @@ html.flow:not(.is-loaded) #s-feed { min-height: 100svh; }   /* the home column h
 /* An open slot is dashed and pale — the same language every lobby uses for a space you could take,
    and unmistakably different from a filled one at a glance. */
 /* ---------- `background: transparent` WAS A PAPER RULE DRAWN ON BLACK § */
-.rost-slot:not(.on) { border-style: dashed; background: var(--paper); }
+.rost-slot:not(.on) { background: var(--paper); }
 /* The tutor is not a seat. A line above the slot says so without needing a different shape. */
 .rost-slot.tut { border-top: var(--s0) solid var(--rost-tutor); }
 .rost-pic { width: var(--u1); height: var(--u1); display: grid; place-items: center; }
@@ -1549,7 +1549,7 @@ html.flow:not(.is-loaded) #s-feed { min-height: 100svh; }   /* the home column h
 /* The chosen value, right against the figures — and dashed underneath, because that is how the
    card says "you picked this" as opposed to "this was worked out". */
 /* `overflow-wrap: anywhere` WAS STILL HERE. § */
-.bk-v { text-align: right; min-width: 0; border-bottom: 1px dashed var(--line); }
+.bk-v { text-align: right; min-width: 0; border-bottom: 1px solid var(--line); }
 
 /* ---------- A FIELD ANSWERED IN PLACE § */
 /* ---------- A SELECT IS TALLER THAN ITS TEXT UNLESS YOU SAY OTHERWISE § */
@@ -1962,7 +1962,7 @@ textarea { touch-action: none; }
 /* `.qw` IS NOT UNDERLINED EITHER: § */
 span[data-do]:not(.act):not(.chip):not(.qw) {
   text-decoration: underline;
-  text-decoration-style: dotted;
+  text-decoration-style: solid;
   text-underline-offset: var(--um12);
   text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
 }
@@ -2029,7 +2029,7 @@ span[data-do]:is(:active, .is-pressed) { text-decoration-color: var(--gold); }
   border: 1px solid var(--line); color: var(--ink);
 }
 button.prof-tag { min-height: var(--tap); min-width: var(--tap); cursor: pointer; }
-button.prof-tag[aria-pressed="true"] { border-style: dashed; }
+button.prof-tag[aria-pressed="true"] { }
 button.prof-tag:disabled { cursor: default; }
 /* THE SMALL SIZE: a question line's `Teach` and a Scramble word, at the small text size they always had. */
 .prof-tag.is-sm { font-family: var(--font); font-size: var(--fs-small); letter-spacing: normal; padding: var(--s0) var(--s2); }
@@ -2305,7 +2305,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
   font-size: var(--fs-small); letter-spacing: .07em;
   color: var(--ink); line-height: 1.15;
   padding-bottom: 0; margin-bottom: 0;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
 }
 /* THE GAP ABOVE IT WAS THE DELETED RULE'S. § */
 .bk:has(.bk-row.is-cols) { margin-top: var(--s0); }
@@ -2573,20 +2573,20 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* ---------- THE TYPESETTING, AND IT HAS MOVED TWICE § */
 .qsheet { font-family: var(--font); line-height: var(--lh-loose); overflow-wrap: break-word; }
 /* ---------- A PREAMBLE THAT IS STANDING IN FOR THE REAL ONE § */
-.qsheet-stem.is-standin { border: 1px dashed var(--line); border-radius: var(--r-ui);
+.qsheet-stem.is-standin { border: 1px solid var(--line); border-radius: var(--r-ui);
   padding: var(--s3) var(--s3); }
 .qsheet-stem.is-standin h4 { margin: 0 0 var(--s2); font-size: var(--fs-body); letter-spacing: var(--ls-2); color: var(--ink); }
 /* ---------- A BLANK THE PAPER FILLS IN § */
 .qsheet .gap {
   color: var(--ink);
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
   padding: 0 var(--s0);
 }
 
 .qsheet ol.levels { margin: var(--s1) 0 var(--s2); padding-left: var(--s5); }
 .qsheet ol.levels li { margin: var(--s0) 0; }
 
-.qsheet-stem { color: var(--ink); border-bottom: 1px dashed var(--line);
+.qsheet-stem { color: var(--ink); border-bottom: 1px solid var(--line);
                padding-bottom: var(--s3); margin-bottom: var(--s4); }
 /* ---------- A STEM CARRIED ONTO THE CARD OF THE PART THAT DRAWS ON ITS FIGURE (381) reads as the paper prints it: its words, the figure, the part */
 .qsheet-stem.is-over { color: var(--ink); border-bottom: 0; padding-bottom: 0; margin-bottom: var(--s4); }
@@ -3097,7 +3097,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* AN ANSWER OF A KIND IS OUTLINED AND LETTERED IN ITS COLOUR, and pressing it makes a chip of the same colour -- so `Paper 1` is red on the menu, red as a chip § */
 .row.tap.counted[data-tag]:not(:active):not(.is-pressed) { border-color: var(--tag); }
 .row.tap.counted[data-tag] .k { color: var(--tag); }
-.row.tap.counted.is-skip { background: none; border-style: dashed; }
+.row.tap.counted.is-skip { background: none; }
 /* THE OTHER HALF OF A YES-OR-NO AT 0 (770, `facetNoneHtml_`): greyed words, never a chip a finger presses. */
 
 .row.tap.counted.is-skip .k { color: var(--ink); font-weight: 400; }
@@ -3109,7 +3109,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* owner 5 Nov: a numbered run reads "Year 4" like every chip, so it wraps as ordinary chips, never a squeezed grid */
 .answers.is-grid { display: flex; flex-wrap: wrap; }
 /* A FRONT ANSWER THAT HOLDS ONLY COMING SOON (frontSoonOnly_): greyed in colour, still pressable. */
-.answers > .row.tap.counted.is-off { --ink: var(--dim); --gold: var(--dim); --chip-line: var(--dim); color: var(--dim); border-color: var(--dim); border-style: dashed; }
+.answers > .row.tap.counted.is-off { --ink: var(--dim); --gold: var(--dim); --chip-line: var(--dim); color: var(--dim); border-color: var(--dim); }
 .answers > .row.tap.counted.is-off .k { color: var(--dim); }
 /* THE SAME CHIP AS EVERY OTHER ANSWER (660): "why is it rectangular?" — a grid places the chips, it does not square them. */
 .answers.is-grid > .row.tap.counted:not(.is-skip) .k { font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -3519,7 +3519,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
            font-size: var(--fs-body); line-height: 1.15; margin: 0 var(--s0); }
 .mc-num { border-bottom: 1px solid currentColor; padding: 0 var(--s0); min-width: .8em; text-align: center; }
 .mc-den { padding: 0 var(--s0); min-width: .8em; text-align: center; }
-.mc-box { display: inline-block; min-width: .65em; height: .95em; border: 1px dashed currentColor;
+.mc-box { display: inline-block; min-width: .65em; height: .95em; border: 1px solid currentColor;
           vertical-align: middle; line-height: .95em; }
 .mc-box .mc-caret { height: .9em; }
 .calc { --calc-key: var(--raised); --calc-key-fn: var(--sunk); --calc-gap: var(--um7); --calc-key-h: var(--tap);
@@ -3601,7 +3601,7 @@ body.mag-on .page:has(.q-mag) { -webkit-touch-callout: none; -webkit-user-select
 /* A FIGURE NOBODY HAS DRAWN YET (`figHtml_`): § */
 .qans-none { margin: var(--s3) 0; color: var(--ink); }
 .qfig-missing { margin: var(--s3) 0; padding: var(--s2) var(--s4); text-align: center; color: var(--ink);
-  border: 1px dashed var(--line); border-radius: var(--r-ui); }
+  border: 1px solid var(--line); border-radius: var(--r-ui); }
 .qans-wait-k { margin-left: var(--s2); font: 500 var(--fs-small)/1.45 var(--font); color: var(--ink); }
 
 /* ---------- A DIAGRAM YOU CAN WRITE ON § */
@@ -4070,7 +4070,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 :root[data-uni~="tap-44"] .tile.is-submit { width: var(--tile); height: var(--tile); }
 :root[data-uni~="search-icon"] .search-pill .tile-i { width: var(--tile-i); height: var(--tile-i); }
 /* ---------- EDIT WORDS IN PLACE AND WHO SEES THIS (497, words.js) ---------- */
-.wk-editing [data-wk] { outline: 1px dashed var(--gold); outline-offset: var(--s0); cursor: text; min-width: var(--s6); display: inline-block; }
+.wk-editing [data-wk] { outline: 1px solid var(--gold); outline-offset: var(--s0); cursor: text; min-width: var(--s6); display: inline-block; }
 .wk-editing h1[data-wk], .wk-editing h2[data-wk], .wk-editing h3[data-wk], .wk-editing h4[data-wk], .wk-editing p[data-wk] { display: block; }
 .wk-editing [data-wk]:focus { outline-style: solid; }
 .wk-reset { display: inline-flex; margin: var(--s1) 0; vertical-align: middle; }
