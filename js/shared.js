@@ -827,14 +827,19 @@ function dkSlot_(it, now) {
   return cur != null ? dkIso_(cur) : next != null ? dkIso_(next) : '';
 }
 function dkSort_(items, now, leaves) {
-  /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov): an item without `minutes` takes this many, wherever the plan reads minutes. */
-  const DK_UNKNOWN_MIN = 15;
   now = String(now || '');
   items = items || [];
+  /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov), NOR A PICKED NUMBER (owner, 30 Nov): the median of the known minutes of items of its own kind
+     (repeating, event, one-off), else of every item; none known at all, 0. */
+  const dkKind_ = it => (dkEv_(it) ? 'e' : dkRep_(it) ? 'r' : 'o'), known = it => it && it.minutes !== '' && it.minutes != null && isFinite(+it.minutes);
+  const med = a => { const v = a.map(Number).sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
+  const medAll = med(items.filter(known).map(it => it.minutes)) || 0, medOf = {};
+  ['e', 'r', 'o'].forEach(k => { const m = med(items.filter(it => known(it) && dkKind_(it) === k).map(it => it.minutes)); medOf[k] = m == null ? medAll : m; });
+  const unknownMin = it => medOf[dkKind_(it)];
   const day = now.slice(0, 10), hm = v => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(v == null ? '' : v).trim()); return m ? +m[1] * 60 + +m[2] : null; };
   const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
-  const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? DK_UNKNOWN_MIN : num(it.minutes));
+  const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? unknownMin(it) : num(it.minutes));
   const g = { standing: [], open: [], later: [], missed: [], done: [], when: {} }, ev = {};
   /* THE FIRST MINUTE (from today's 00:00, at or after `at`) IT MAY START AND STILL FINISH: in its days, its window, and, a `stay` one, with no leave
      over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
@@ -863,7 +868,7 @@ function dkSort_(items, now, leaves) {
     if (dkEv_(it)) { const k = dkSlot_(it, now), m = dkMin_(k) - dkMin_(day);
       if (!k) return g.done.push(i);
       if (m <= t) return g.open.push(i);
-      if (m < 1440) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? DK_UNKNOWN_MIN : num(it.lead)); return; }
+      if (m < 1440) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? 0 : num(it.lead)); return; }
       g.later.push(i); g.when[i] = m < 7 * 1440 ? m : null; return; }
     if (!dkRep_(it) && it.date && String(it.date) < day) return g.missed.push(i);
     const at = startAt(it, t);
@@ -906,7 +911,7 @@ function dkSort_(items, now, leaves) {
     if (!ok.length) break;
     g.open = ok[0].o;
   }
-  /* A COMMITMENT CLIMBS AS ITS TIME NEARS: before the first item that would make the running total (unknown minutes DK_UNKNOWN_MIN) pass its latest
+  /* A COMMITMENT CLIMBS AS ITS TIME NEARS: before the first item that would make the running total (unknown minutes: the median of its kind) pass its latest
      start. Placed last, after `before` and out-while-it-runs: its time wins; `before` never pushes it below an item. */
   const up = g.open.filter(i => ev[i] != null).sort((a, b) => ev[a] - ev[b] || a - b);
   let o = g.open.filter(i => ev[i] == null), lo = 0;

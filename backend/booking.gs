@@ -586,7 +586,7 @@ function allPlaces_() {
 /* GETTING THERE IS WORKED OUT, NEVER TYPED (owner, 29 Nov): a place's lead (minutes to get there: "leave by" on the Docket, and when a
    commitment climbs, js/map.js dkSort_) is the route's minutes from the ORIGIN, the place of the event just before it that day (a lesson, or a
    Docket event with a placeId), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
-   Online is 0; no address, or no route found, is ROUTE_UNKNOWN_MIN (js/map.js DK_UNKNOWN_MIN). Each origin>destination pair's minutes are kept
+   Online is 0; no address, or no route found, is ROUTE_UNKNOWN_MIN (was the Docket's 15). Each origin>destination pair's minutes are kept
    in the owner's lessons cell (`routes`), keyed by the two addresses as written, so the Maps service is asked only when an address changes
    (fixed per pair, not live traffic); a pair with no route is kept as { none: '<day asked>' } (15) and asked again on a later day, at most
    once a day per pair (owner, 29 Nov: a failed lookup is retried; a bare null from before is asked again).
