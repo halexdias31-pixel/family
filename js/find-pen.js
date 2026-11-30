@@ -915,10 +915,10 @@ function padToolNow_(pad) {
 }
 
 /* ---------- SCREEN PIXELS, NOT PICTURE UNITS, FOR ANYTHING ROUND § */
-const PAD_MIN_PX = 4;                     // shorter than this a line or a radius is a slip, not a mark
+const PAD_MIN_PX = WOBBLE;                     // shorter than this a line or a radius is a slip, not a mark
 /* AND LONGER FOR ONE STROKE: § */
 const padMinOf_ = g => (!g ? PAD_MIN_PX : g.refused && !g.mine ? Infinity : g.min || PAD_MIN_PX);
-const PAD_SWING_PX = 16;                  // nearer the point than this, its angle is noise
+const PAD_SWING_PX = 4 * WOBBLE;                  // nearer the point than this, its angle is noise
 const PAD_ARC_MIN = Math.PI / 6;          // a swing of 30 degrees or more is an arc rather than a circle
 
 /* A RING OR AN ARC AS THE POLYLINE THE PEN STORES: § */

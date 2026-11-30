@@ -43,8 +43,8 @@ function padRules_(c) {
   padFrameWant_();
 }
 /* ---------- THE LOUPE: WHAT IS UNDER THE FINGER, ABOVE IT (357; 338 section 7's increment 2) § */
-const PAD_LOUPE_PX = 128;
-const PAD_LOUPE_RISE = 112;
+const PAD_LOUPE_PX = 3 * FINGER;
+const PAD_LOUPE_RISE = 2.5 * FINGER;
 let PAD_LOUPE_T = 0;
 /* EVERY STROKE, EVERY TOOL, EVERY SURFACE (359): the loupe is up from the touch, above the finger, not only for a placement or after a pause. */
 function padLoupeWant_(g) {

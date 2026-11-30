@@ -3,7 +3,7 @@ const PANE_ZOOM_STEPS = [1, 0.875, 0.75];
 /* NEARLY FITTING IS FULL SIZE (533): above this the card is drawn at 1 in a pane with its spacing tightened (`.pane.is-snug`), not at .97. */
 const PANE_ZOOM_SNUG = 0.95;
 /* THE FLOORS (533, D3): no step that draws body words under 11px, a 44px tile (950) under 36px or a Check under 44px; past them the pane scrolls. */
-const PANE_FLOOR_TEXT = 11, PANE_FLOOR_TILE = 36, PANE_FLOOR_SUBMIT = 44;
+const PANE_FLOOR_TEXT = ROOT_NUM_('--legible'), PANE_FLOOR_TILE = FINGER / RATIO, PANE_FLOOR_SUBMIT = FINGER;
 /* WHAT IS ART AND NOT BODY TEXT, so its small print does not stop a card being drawn smaller. */
 const PANE_ART = 'svg, sup, sub, figure';
 /* ---------- AND AN ESSAY'S CARD, NO SMALLER THAN KEEPS ITS TILES AT 44px § */

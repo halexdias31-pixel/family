@@ -769,7 +769,7 @@ function ansHide_(x) { ansSet_(x, false); }
 /* ---------- THE MAGNIFIER (463): the owner, "a magnifying tool instead -- you hold it to see better" ---------- */
 /* On, a circle 2.5 times bigger follows the mouse over the page, or shows above a held finger; a copy of the page drawn big, so words, figures, pictures and the pen's ink alike. */
 const MAG = { on: '', live: false, el: null, page: null, at: 0, tid: 0, pid: null, x0: 0, y0: 0 };
-const MAG_Z = 2.5, MAG_R = 80, MAG_HOLD = 220;
+const MAG_Z = 2.5, MAG_R = 2 * FINGER, MAG_HOLD = msOf_(6);
 const magLook_ = on => ({ icon: 'zoom', label: on ? 'Magnifier on' : 'Magnifier', note: on ? 'tap to put it away' : 'hold it over the page', on: on, pressed: on });
 const magOpts_ = () => Object.assign(magLook_(!!MAG.on), { act: 'q-mag', cls: 'q-mag' });
 function magPaint_() {

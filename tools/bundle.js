@@ -86,7 +86,7 @@ function leanCss(src) {
 }
 
 /* THE ONE SCALE (owner, 29 Nov): style.css names --base, --ratio and --finger once; every --uN (base x ratio^N, rem) and
-   --fN (finger x ratio^N, px) it uses is written here as a plain number between the generated:scale markers, so the
+   --fN (finger x ratio^N, px) and --tN (instant x ratio^N, ms: every duration) it uses is written here as a plain number between the generated:scale markers, so the
    served CSS needs no pow() (older iPads). N may be mN for a negative step. Returns true when it rewrote style.css. */
 /* THE GREYS (owner, 29 Nov): `--greys: name pct, ...` with --white and --black, each written as plain hex (no color-mix() on older iPads). */
 function greys(src) {
@@ -100,7 +100,7 @@ function greys(src) {
 function scale() {
   const file = path.join(ROOT, 'style.css'), src = fs.readFileSync(file, 'utf8');
   const num = k => { const m = src.match(new RegExp('--' + k + ':\\s*([\\d.]+)')); if (!m) throw new Error('style.css has no --' + k); return +m[1]; };
-  const base = num('base'), ratio = num('ratio'), finger = num('finger');
+  const base = num('base'), ratio = num('ratio'), finger = num('finger'), instant = num('instant');
   const open = '/* generated:scale', close = '/* end generated:scale */';
   const a = src.indexOf(open), z = src.indexOf(close);
   if (a < 0 || z < 0) throw new Error('style.css has no generated:scale block');
@@ -110,6 +110,7 @@ function scale() {
   const lines = [
     ...used('u').map(s => `  --u${s}: ${round(base * Math.pow(ratio, step(s)))}rem;`),
     ...used('f').map(s => `  --f${s}: ${round(finger * Math.pow(ratio, step(s)))}px;`),
+    ...used('t').map(s => `  --t${s}: ${Math.round(instant * Math.pow(ratio, step(s)))}ms;`),
     ...greys(rest),
   ];
   const out = src.slice(0, head) + '\n' + lines.join('\n') + '\n  ' + src.slice(z);

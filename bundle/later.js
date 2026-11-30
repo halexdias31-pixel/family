@@ -4000,6 +4000,9 @@ return alts.indexOf(got.map(t => String(parseInt(t, 10))).join(',')) !== -1;
 }
 ;
 /* js/find-cells.js */
+const ROOT_NUM_ = n => (typeof getComputedStyle === 'function' ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) : NaN);
+const FINGER = ROOT_NUM_('--finger'), INSTANT = ROOT_NUM_('--instant'), RATIO = ROOT_NUM_('--ratio'), WOBBLE = FINGER / 11;
+const msOf_ = n => Math.round(INSTANT * RATIO ** n);
 const MARK_NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const MARK_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const MARK_OP_WORDS = { plus: '+', add: '+', minus: '-', take: '-', times: '*', over: '/', squared: '^2', cubed: '^3', equals: '=' };
@@ -5410,9 +5413,9 @@ function padToolNow_(pad) {
 const t = (pad && PAD_TOOL.get(pad.getAttribute('data-k') || '')) || 'pen';
 return t !== 'pen' && t !== 'protractor' && PAD_TOOLS.indexOf(t) !== -1 ? t : 'pen';
 }
-const PAD_MIN_PX = 4;
+const PAD_MIN_PX = WOBBLE;
 const padMinOf_ = g => (!g ? PAD_MIN_PX : g.refused && !g.mine ? Infinity : g.min || PAD_MIN_PX);
-const PAD_SWING_PX = 16;
+const PAD_SWING_PX = 4 * WOBBLE;
 const PAD_ARC_MIN = Math.PI / 6;
 function padArc_(c, R, sx, sy, a0, span) {
 const full = Math.abs(span) >= 2 * Math.PI;
@@ -5492,7 +5495,7 @@ move: (g, at) => padSwing_(g, at),
 end: (g, st) => (g.r >= padMinOf_(g) && st.length >= 4 ? st : null),
 },
 };
-const PAD_READ_MIN = 12, PAD_READ_LINE = 4, PAD_READ_ROUND = 0.04, PAD_READ_SWEEP = 120;
+const PAD_READ_MIN = 3 * WOBBLE, PAD_READ_LINE = WOBBLE, PAD_READ_ROUND = 0.04, PAD_READ_SWEEP = 120;
 function padRead1_(g, st) {
 if (!st || st.length < 6) return st;
 const P = [];
@@ -5564,16 +5567,16 @@ const px = g.tool === 'compass' ? g.r : g.tool === 'ruler' && st.length === 4 ? 
 const say = cm && px >= padMinOf_(g) ? (g.tool === 'compass' ? 'radius ' : 'length ') + (px / g.sx / cm).toFixed(1) + ' cm' : '';
 if (out.textContent !== say) out.textContent = say;
 }
-const PAD_STILL_PX = 10;
-const PAD_ALSO_PX = 5;
-const PAD_TOGETHER_MS = 200;
-const PAD_TOGETHER_PX = 200;
-const PAD_BAR_MS = 400;
-const PAD_KEEPUP_PX = 30;
+const PAD_STILL_PX = 2.5 * WOBBLE;
+const PAD_ALSO_PX = PAD_STILL_PX / 2;
+const PAD_TOGETHER_MS = msOf_(5);
+const PAD_TOGETHER_PX = 4.5 * FINGER;
+const PAD_BAR_MS = msOf_(10);
+const PAD_KEEPUP_PX = 3 * PAD_STILL_PX;
 const PAD_WITH = 0.5;
-const PAD_LAG_MS = 40;
-const PAD_INK_PX = 8;
-const PAD_LOOK_MS = 180;
+const PAD_LAG_MS = msOf_(-7);
+const PAD_INK_PX = 2 * WOBBLE;
+const PAD_LOOK_MS = msOf_(4);
 const padGated_ = c => isTouchPointer_(c) || isPenPointer_(c);
 function padGate_(c) {
 if (!c || !padGated_(c)) return 'ink';
@@ -5657,7 +5660,7 @@ function padMap_(r, cx, cy) {
 if (!r || !r.width || !r.height) return null;
 return [Math.round((cx - r.left) / r.width * 340), Math.round((cy - r.top) / r.height * 340)];
 }
-const PAD_STRING_PX = 6;
+const PAD_STRING_PX = 1.5 * WOBBLE;
 const PAD_STEADY_K = 0.55;
 const padSteady_ = g => !!(g && g.c && isSteadyPointer_(g.c));
 function padLazy_(g, at, st) {
@@ -5670,15 +5673,15 @@ g.lz = [g.lz[0] + (at[0] - g.lz[0]) * t, g.lz[1] + (at[1] - g.lz[1]) * t];
 g.sm = [g.sm[0] + (g.lz[0] - g.sm[0]) * PAD_STEADY_K, g.sm[1] + (g.lz[1] - g.sm[1]) * PAD_STEADY_K];
 return [Math.round(g.sm[0]), Math.round(g.sm[1])];
 }
-const PAD_DOT_PX = 12;
-const PAD_FINE_PX = 13;
+const PAD_DOT_PX = 3 * WOBBLE;
+const PAD_FINE_PX = PAD_DOT_PX;
 const PAD_GAIN = 0.2;
-const PAD_GAIN_OFF_PX = 40;
-const PAD_GAIN_MAX_PX = 48;
-const PAD_GAIN_STILL_PX = 5;
-const PAD_GAIN_STILL_MS = 120;
-const PAD_SNAP_OWN = 24;
-const PAD_SNAP_GRID = 20;
+const PAD_GAIN_OFF_PX = FINGER;
+const PAD_GAIN_MAX_PX = FINGER;
+const PAD_GAIN_STILL_PX = PAD_ALSO_PX;
+const PAD_GAIN_STILL_MS = msOf_(1);
+const PAD_SNAP_OWN = FINGER / 2;
+const PAD_SNAP_GRID = PAD_SNAP_OWN;
 const PAD_SNAP_KEEP = 1.25;
 const PAD_LOCK_DEG = 6;
 const PAD_GRIDS = new Map();
@@ -5856,9 +5859,9 @@ g.at = [Math.round(u[0]), Math.round(u[1])];
 if (start) g.fp = t ? [t.x, t.y] : f;
 return g.at.slice();
 }
-const PAD_HOLD_MS = 500;
-const PAD_HOLD_PX = 8;
-const PAD_SHAPE_MIN = 20;
+const PAD_HOLD_MS = msOf_(12);
+const PAD_HOLD_PX = 2 * WOBBLE;
+const PAD_SHAPE_MIN = FINGER / 2;
 let PAD_HOLD_T = 0;
 const padHoldClear_ = () => { if (PAD_HOLD_T) { clearTimeout(PAD_HOLD_T); PAD_HOLD_T = 0; } };
 function padHoldWatch_(g) {
@@ -5961,7 +5964,7 @@ padLiveShow_();
 try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { }
 return true;
 }
-const PAD_PRED_PX = 12;
+const PAD_PRED_PX = PAD_DOT_PX;
 function padPredict_(g, e, r) {
 if (g.tool !== 'pen' || g.dot || g.frozen || g.qz || !isTouchPointer_(g.c) || !PAD_ST || PAD_ST.length < 4) return null;
 const pr = typeof e.getPredictedEvents === 'function' ? e.getPredictedEvents() : null;
@@ -6228,8 +6231,8 @@ if (!PAD_DUE && !padParties_().some(p => padDist_(p.ref, p.c.p) >= PAD_STILL_PX)
 if (!PAD_DUE) PAD_DUE = { at: c.ts };
 padFrameWant_();
 }
-const PAD_LOUPE_PX = 128;
-const PAD_LOUPE_RISE = 112;
+const PAD_LOUPE_PX = 3 * FINGER;
+const PAD_LOUPE_RISE = 2.5 * FINGER;
 let PAD_LOUPE_T = 0;
 function padLoupeWant_(g) {
 if (PAD_LOUPE_T) { clearTimeout(PAD_LOUPE_T); PAD_LOUPE_T = 0; }
@@ -7465,7 +7468,7 @@ if (had) { try { const tl = scope.querySelector('.qa-toggle'); if (tl) tl.focus(
 function ansShow_(x) { ansSet_(x, true); }
 function ansHide_(x) { ansSet_(x, false); }
 const MAG = { on: '', live: false, el: null, page: null, at: 0, tid: 0, pid: null, x0: 0, y0: 0 };
-const MAG_Z = 2.5, MAG_R = 80, MAG_HOLD = 220;
+const MAG_Z = 2.5, MAG_R = 2 * FINGER, MAG_HOLD = msOf_(6);
 const magLook_ = on => ({ icon: 'zoom', label: on ? 'Magnifier on' : 'Magnifier', note: on ? 'tap to put it away' : 'hold it over the page', on: on, pressed: on });
 const magOpts_ = () => Object.assign(magLook_(!!MAG.on), { act: 'q-mag', cls: 'q-mag' });
 function magPaint_() {
@@ -9458,7 +9461,7 @@ const PANE_REACH = 24;
 /* js/find-pages.js */
 const PANE_ZOOM_STEPS = [1, 0.875, 0.75];
 const PANE_ZOOM_SNUG = 0.95;
-const PANE_FLOOR_TEXT = 11, PANE_FLOOR_TILE = 36, PANE_FLOOR_SUBMIT = 44;
+const PANE_FLOOR_TEXT = ROOT_NUM_('--legible'), PANE_FLOOR_TILE = FINGER / RATIO, PANE_FLOOR_SUBMIT = FINGER;
 const PANE_ART = 'svg, sup, sub, figure';
 const PANE_ZOOM_ESSAY = 0.92;
 function paneFloor_(p) {
@@ -10080,7 +10083,7 @@ return v ? (v.length > 1 ? v[1] : v[0]) : null;
 }
 ;
 /* js/find-measure.js */
-const MEAS_SNAP_PX = 14;
+const MEAS_SNAP_PX = FINGER / 3;
 const MEAS_TURN_DEG = 8;
 function measGeom_(svg) {
 const segs = [], num = s => String(s || '').trim().split(/[\s,]+/).map(Number).filter(n => !isNaN(n));
