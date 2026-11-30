@@ -11408,11 +11408,12 @@ o.id ? ` id="${esc(o.id)}"` : ''}${o.title ? ` title="${esc(o.title)}"` : ''}${o
 o.pressed != null ? ` aria-pressed="${o.pressed ? 'true' : 'false'}"` : ''}${o.off ? ' disabled' : ''}${o.hidden ? ' hidden' : ''}${o.attrs ? ' ' + o.attrs : ''}>${
 o.html != null ? o.html : esc(o.label == null ? '' : String(o.label))}</button>`;
 if (o.send) o = Object.assign({ icon: 'send', label: 'Check' }, o, { cls: ((o.cls || '') + ' is-submit').trim() });
-const cls = 'tile' + (o.tone ? ' is-' + o.tone : '') + (o.on ? ' on' : '') + (o.cls ? ' ' + o.cls : '');
+const cls0 = 'tile' + (o.tone ? ' is-' + o.tone : '') + (o.on ? ' on' : '') + (o.cls ? ' ' + o.cls : '');
 const name = o.label + (o.note ? ' · ' + o.note : '');
 const word = String(o.word || o.label || '').split(' ')[0];
 const attrs = ` title="${esc(name)}" aria-label="${esc(name)}" data-w="${esc(word)}"`;
-const body = o.face || tileIcon_(o.icon) || `<span class="tile-k">${esc(o.label)}</span>`;
+const mark = o.face || tileIcon_(o.icon), body = mark || `<span class="tile-k">${esc(o.label)}</span>`;
+const cls = cls0 + (mark ? '' : ' is-word');
 if (o.href && !o.leave && /^https:\/\//i.test(String(o.href))) return tile_(Object.assign({}, o, { href: '', act: 'file-view', data: Object.assign({ url: o.href, title: o.label }, o.data || {}) }));
 if (o.href && /^https?:\/\//i.test(String(o.href))) {
 return `<a class="${cls}" href="${esc(o.href)}"${attrs}

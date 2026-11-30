@@ -12572,8 +12572,10 @@ DK_TRK[f] = undefined;
 dataFile_('data/' + f, { memo: true }).then(v => { DK_TRK[f] = v || false; dkPaint_(); });
 return undefined;
 }
-const dkRow_ = (key, head, blocks, look) => { const kids = [].concat(blocks || []).filter(Boolean);
-return { type: 'group', look: 'kc-fold kc-full' + (look ? ' ' + look : ''), attrs: { 'data-row-key': key },
+const DK_TOOLS = new Set();
+const dkRow_ = (key, head, blocks, look, tools) => { const open = DK_TOOLS.has(key);
+const kids = [].concat(blocks || [], open ? tools || [] : []).filter(Boolean);
+return { type: 'group', look: 'kc-fold kc-full' + (look ? ' ' + look : ''), attrs: Object.assign({ 'data-row-key': key }, [].concat(tools || []).some(Boolean) ? { 'data-dktools': key } : {}),
 blocks: [{ type: 'group', look: 'kc-fold-sum', blocks: [head] }].concat(kids.length ? [{ type: 'group', look: 'kc-fold-in', blocks: kids }] : []) }; };
 function dkStandLine_(i) {
 const it = dkLoad_()[i], kids = dkSteps_(it, i);
@@ -12588,13 +12590,13 @@ const track = (((ITEM_KINDS.kinds.docket || {}).list || {}).trackOnly || []).fin
 return dkRow_('dk:' + i, { type: 'tick', text: words, attrs: { 'data-dkf': String(i), checked: dkDone_(it), 'aria-label': 'Done: ' + words } }, [
 facts ? { type: 'text', look: 'note', text: facts } : null,
 ...dkSteps_(it, i),
-track ? { type: 'text', look: 'note', text: track.say } : null,
+track ? { type: 'text', look: 'note', text: track.say } : null].filter(Boolean), 'dk-line', [
 swaps.length && !editing ? { type: 'tiles', tiles: swaps.map(r => ({ label: String(r.name), act: 'dk-swap', cls: 'dk-swap', data: { at: i, row: String(r.name) } })) } : null,
 pool.length && !editing ? { type: 'tiles', tiles: pool.map(r => ({ label: String(r.name), act: 'dk-buy', cls: 'dk-buy' + (got.indexOf(String(r.name).toLowerCase()) >= 0 ? ' is-submit' : ''), data: { at: i, row: String(r.name) } })) } : null,
 opts.length && !it.rotate && !editing ? { type: 'tiles', tiles: opts.map(o => ({ label: o, act: 'dk-pick', cls: o === dkOption_(it) ? 'is-submit' : '', data: { at: i, pick: o } })) } : null,
 editing ? { type: 'group', look: 'dk-form', inner: formOf_('docket-item', { title: it.title || '', before: (Array.isArray(it.before) ? it.before : []).join(', ') }) } : null,
 ...(DK.mk === i && dkEv_(it) ? dkMakeLessonForm_(i) : []),
-{ type: 'tiles', tiles: actionOpts_({ kind: 'docket-line', row: { at: i, it, editing } }) }].filter(Boolean), 'dk-line');
+{ type: 'tiles', tiles: actionOpts_({ kind: 'docket-line', row: { at: i, it, editing } }) }].filter(Boolean));
 }
 const dkLineEd_ = x => !!(x && x.row && x.row.editing);
 Object.assign(ACTION_WHEN, { 'dk-fsave': dkLineEd_, 'dk-fclose': dkLineEd_, 'dk-fedit': x => !dkLineEd_(x), 'dk-fdel': x => !dkLineEd_(x),
@@ -12642,7 +12644,7 @@ data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].
 act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []);
 return dkRow_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
 [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
-tiles.length ? { type: 'tiles', tiles } : null], 'dk-lessons');
+], 'dk-lessons', tiles.length ? [{ type: 'tiles', tiles }] : []);
 }
 function dkLeave_(at, lead) {
 const m = /T(\d\d):(\d\d)/.exec(String(at || '')); if (!m) return '';
@@ -12670,6 +12672,10 @@ function dkMakeLessonForm_(i) {
 return [{ type: 'group', look: 'dk-form', blocks: DK_MK_FIELDS.map(([k, cap]) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', attrs: { 'data-dkml': k, maxlength: 200, 'aria-label': cap } }] })) },
 { type: 'tiles', tiles: [{ act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { act: 'dk-mk', data: { at: i } }] }];
 }
+if (typeof document !== 'undefined') document.addEventListener('click', e => { const sum = e.target && e.target.closest && e.target.closest('.kc-full > .kc-fold-sum');
+const row = sum && sum.parentElement, k = row && row.getAttribute('data-dktools');
+if (!k || e.target.closest('label, input, button')) return;
+if (DK_TOOLS.has(k)) DK_TOOLS.delete(k); else DK_TOOLS.add(k); dkRedraw_(); });
 on('dk-mk', el => { const i = +el.getAttribute('data-at'); DK.mk = DK.mk === i ? -1 : i; dkRedraw_(); });
 on('dk-mksend', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i], card = el.closest('.card');
 if (!it || !dkEv_(it)) { toast('Only an event (one with a time) can be made a lesson.'); return; }
@@ -12689,7 +12695,7 @@ return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [
 const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 const dkRedraw_ = () => { dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 on('dk-fedit', el => { const i = +el.getAttribute('data-at'); if (DKF.edit === i) { DKF.edit = -1; stepDone_(DKF.step, false); dkRedraw_(); return; }
-DKF.step = openStep_({ el, draw: () => { DKF.edit = i; dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
+DKF.step = openStep_({ el, draw: () => { DKF.edit = i; DK_TOOLS.add('dk:' + i); dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
 on('dk-fsave', el => { const it = dkLoad_()[+el.getAttribute('data-at')], card = el.closest('.card'), b = card && card.querySelector('[data-dke="title"]'), v = String((b && b.value) || '').trim();
 if (!it) return;
 if (v) it.title = v.slice(0, 300);
