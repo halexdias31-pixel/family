@@ -1090,7 +1090,7 @@ function authCheckPin_(t, r, pin) {
 }
 
 /* ---------- THE MIGRATION (`?run=hashPins`): every plain PIN on the people tab becomes its hash. A backup of the plain cells goes first
-   into script properties (never the sheet; `forgetPinBackup` drops it once sign-in is seen working). A re-run finds nothing plain and does
+   into script properties (never the sheet); each person's line goes at their first hashed sign-in, the rest after BACKUP_DAYS (setup.gs). A re-run finds nothing plain and does
    nothing. A number cell of four or more digits may have lost a leading zero, so it is left to hash itself at its owner's next sign-in. */
 function hashPins_() {
   const t = read(TAB.people);
