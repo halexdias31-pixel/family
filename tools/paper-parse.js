@@ -113,7 +113,8 @@ function judge(heldRows, got) {
   heldRows.forEach(r => {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
-    if (!g || !g.words || !g.answer || (want && g.marks && want !== g.marks)) miss.push(r.row_id); else map.push([r.row_id, g]);
+    const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer ? 'no answer' : (want && g.marks && want !== g.marks) ? 'marks differ' : '';
+    if (why) { miss.push(r.row_id); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
   });
   return { map, miss, retire };
 }
@@ -126,16 +127,19 @@ async function words_main(argv) {
   JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')).forEach(r => { if (r.kind === 'question' && r.paper_id && r.active !== 'False') (held.get(r.paper_id) || held.set(r.paper_id, []).get(r.paper_id)).push(r); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'));
-  let made = 0, rows = 0, left = 0, retired = 0;
+  let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
   for (const pid of pids) {
-    let got; try { got = await read(chain, pid); } catch (e) { left++; continue; }
-    if (!got || !held.has(pid)) { left++; continue; }
+    let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
+    if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     const { map, miss, retire } = judge(held.get(pid), got);
-    if (miss.length) { left++; if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
+    if (miss.length) { left++; tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
     made++; rows += map.length; retired += retire.length;
     map.forEach(([id, g]) => made_rows.push({ id, html: html(g.words), answer: html(g.answer) }));
     if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], { html: html(g.words), answer: html(g.answer) }); });
   }
+  /* why each paper still waits, so the next fix aims at the biggest group */
+  Object.entries(whyPaper).sort((a, b) => b[1].length - a[1].length).forEach(([k, v]) => console.log('  left, ' + k + ': ' + v.length + ' (' + v.slice(0, 4).join(' ') + ')'));
+  console.log('  unmatched parts by cause: ' + JSON.stringify(judge.why || {}));
   if (W) fs.writeFileSync(priv, JSON.stringify(W) + '\n');
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
   if (packDir) { fs.mkdirSync(packDir, { recursive: true }); for (let i = 0; i * 300 < made_rows.length; i++) fs.writeFileSync(path.join(packDir, 'machine-' + String(i).padStart(3, '0') + '.json'), JSON.stringify({ version: 1, note: made + ' papers', files: { questions: made_rows.slice(i * 300, i * 300 + 300) } })); }
