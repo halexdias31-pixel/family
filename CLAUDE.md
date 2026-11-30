@@ -4,7 +4,7 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 
 **Purpose:** children learn.
 **Bedrock:** lawful, pays for itself, the owner without worry.
-**Method:** the fewest base facts; everything else derived.
+**Method:** the fewest base facts; everything else derived. Nothing hand-made (owner, 30 Nov): content, lists and mappings come mechanically from their source; hand entry only for facts a person alone can give.
 
 ## Before any work
 - Read the Ledger `claude_notes` rows whose column is `Handover` (16 Nov), then the `Principles` rows N-20261116-ss1…ss9: the plan in order.
@@ -22,5 +22,5 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 - `docs/owner-queue.md` is the to-do list. Every owner request is logged in owner-queue's Owner-asked section the moment it's said.
 
 ## How Claude works (owner, 29 Nov)
-- One job at a time on the main branch copy; no parallel side branches (merges cost more than they save).
+- Parallel jobs, one area each (owner, 30 Nov): each in its own worktree, merged to main when ready; generated files are built on deploy, not committed, so jobs only clash on real source files.
 - A change that follows from the principles ships without asking first; tell the owner after. Ask only for a new fact or taste.
