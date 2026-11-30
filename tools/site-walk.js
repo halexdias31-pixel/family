@@ -93,12 +93,21 @@ function look() {
   return out;
 }
 
+const SAVED = {};
 async function role(browser, name, user, report) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(u => { try { localStorage.clear(); if (u) localStorage.setItem('familyUser', JSON.stringify(u)); } catch (e) { /* none */ } }, user);
   await ctx.route(/script\.google(usercontent)?\.com/, (rt) => {
     const rq = rt.request();
-    if (rq.method() === 'POST') return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, items: {}, missing: [] }) });
+    if (rq.method() === 'POST') {
+      let b = {}; try { b = JSON.parse(rq.postData() || '{}'); } catch (e) { b = {}; }
+      /* THE LESSON COMMENT'S DAY (the flow below): a made-up learner's day by topic, and the comment the walk saved, read back */
+      if (b.action === 'history') return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, of: b.of, day: b.day, summary: ['3 right and 2 wrong.'],
+        items: [{ label: 'Maths · Fractions · Q1', how: 'right' }, { label: 'Maths · Ratio · Q1', how: 'wrong' }],
+        topics: [{ topic: 'Fractions', n: 3, right: 3, part: 0, wrong: 0 }, { topic: 'Ratio', n: 2, right: 0, part: 0, wrong: 2 }], comment: SAVED[b.of + '|' + b.day] || '' }) });
+      if (b.action === 'item' && b.item === 'lesson_comments') SAVED[b.targetId + '|' + b.day] = String(b.words || '');
+      return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, items: {}, missing: [] }) });
+    }
     /* THE LIVE PUBLIC PAYLOAD (owner, 30 Nov: real data, not the fixture), the made-up user laid over it; --fixture for the old stand-in. */
     return rt.fulfill({ contentType: 'application/json', body: JSON.stringify(REAL ? Object.assign({}, REAL, { features: PAYLOAD.features }) : PAYLOAD) });
   });
@@ -128,6 +137,26 @@ async function role(browser, name, user, report) {
     if (!user) await page.locator('[data-do="sign-guest"]').first().click({ timeout: 20000 }).catch(() => {});
     await page.locator('.find-menu [data-do]').first().waitFor({ timeout: 20000 }).catch(() => {}); await page.waitForTimeout(500); };
   await home(); await check('Find');
+  /* THE LESSON COMMENT (owner, 30 Nov), as the owner uses it: a learner's day opened, the draft derived from its topics, edited, saved, and
+     read back on opening the day again. Admin only; each step that does not hold is a failure in the report. */
+  if (name === 'admin') {
+    const of = 'P-WALK-LEARNER', day = new Date().toISOString().slice(0, 10), bad = [];
+    const open = () => page.evaluate(([o, d]) => { const box = document.querySelector('[data-hist][data-of="' + o + '"]') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'walk-hist' }));
+      box.setAttribute('data-hist', '1'); box.setAttribute('data-of', o); histLoad_(o, d); }, [of, day]);
+    await open().catch(e => bad.push('could not open the day: ' + e.message)); await page.waitForTimeout(1500);
+    const draft = await page.locator('.hist-comment').first().inputValue().catch(() => '');
+    if (draft !== 'Today we worked on Fractions and Ratio; strong on Fractions, next step Ratio.') bad.push(`lesson comment draft was "${draft}"`);
+    const mine = 'Walk check: fractions solid, ratio next.';
+    await page.locator('.hist-comment').first().fill(mine).catch(e => bad.push('could not type the comment: ' + e.message));
+    await page.locator('[data-do="hist-comment-save"]').first().click({ timeout: 3000 }).catch(e => bad.push('could not press Save comment: ' + e.message));
+    await page.waitForTimeout(800);
+    if (SAVED[of + '|' + day] !== mine) bad.push(`the save sent "${SAVED[of + '|' + day] || ''}"`);
+    await open().catch(() => {}); await page.waitForTimeout(1500);
+    const back = await page.locator('.hist-comment').first().inputValue().catch(() => '');
+    if (back !== mine) bad.push(`reopened, the comment read "${back}"`);
+    if (bad.length) report.push({ role: name, where: 'lesson comment', bad }); else console.log('flow [admin] lesson comment: draft, edit, save, read back');
+    await home();
+  }
   /* THE SCREENS THE SITE NAMES (Docket, account, settings…) */
   for (const m of MOVED) {
     if (n >= CAP) break;

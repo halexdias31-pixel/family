@@ -31,6 +31,8 @@ const FIELD = 'dfe';
 const SUBJECTS = {
   maths: { tax: 'Maths', questions: rows => QI.mathsQuestions(rows) },
   science: { tax: 'Science', questions: rows => QI.scienceQuestions(rows) },
+  /* English (30 Nov): the tree and its generated questions; no paper question is tagged to it yet */
+  english: { tax: 'English', questions: () => [] },
 };
 
 /* EVERY COUNTRY FILE IN `dir` (default the live folder): [{ country, subject, file, T }], countries A–Z, subjects in SUBJECTS order. */

@@ -18,10 +18,12 @@ const PREM = (SD.json('data/settings/premises.json') || { premises: [] }).premis
 const TABLE = 'data/settings/qgen.json';
 /* THE TEMPLATES SERVED (27 Nov): qgen.json's hand ones, less those data/settings/qgen-derived.json retires (a derived template asks the
    same thing: least dynamic wins), then the derived ones (tools/spec-formulas.js, from the government documents' own equations). */
-const DERIVED = 'data/settings/qgen-derived.json';
+const DERIVED = 'data/settings/qgen-derived.json', ENGLISH = 'data/settings/qgen-english.json';
 function table() {
   const T = SD.json(TABLE), D = SD.json(DERIVED) || {}, gone = D.retired || {};
-  return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).concat(D.templates || []) };
+  /* and the English ones (tools/english-words.js, words read from the government's Appendix 1, each template's words in it) */
+  const EN = SD.json(ENGLISH) || {};
+  return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).concat(D.templates || [], EN.templates || []) };
 }
 const SET_SIZE = 10, COMPANY = '@family';
 
@@ -35,6 +37,10 @@ const HELP = {
   sqrt: Math.sqrt, abs: Math.abs,
   pow: (a, b) => Math.pow(a, b),                       /* a power, for an equation rearranged (tools/spec-formulas.js) */
   tight: s => String(s).replace(/ /g, ''),
+  /* WORDS (English, tools/english-words.js): pick(i, 'a|b|c') is the i-th of a template's own list; gap(w) is w with its vowels after the
+     first letter shown as _ (a word with none, its y) */
+  pick: (i, list) => String(list).split('|')[i],
+  gap: w => { const g = w[0] + w.slice(1).replace(/[aeiou]/g, '_'); return g !== w ? g : w[0] + w.slice(1).replace(/y/g, '_'); },
   /* right-angled trigonometry in degrees, as a GCSE question gives them; rd(n, d) is n to d decimal places as written (2 to 1 d.p. is 2.0) */
   sin: d => Math.sin(d * Math.PI / 180), cos: d => Math.cos(d * Math.PI / 180), tan: d => Math.tan(d * Math.PI / 180),
   asin: r => Math.asin(r) * 180 / Math.PI, acos: r => Math.acos(r) * 180 / Math.PI, atan: r => Math.atan(r) * 180 / Math.PI,

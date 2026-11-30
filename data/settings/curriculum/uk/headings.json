@@ -467,5 +467,77 @@
     "Measurement"
    ]
   }
+ },
+ "english": {
+  "nc-ks12": {
+   "cite": [
+    "Y1 Reading – word reading",
+    "Y1 Reading – comprehension",
+    "Y1 Writing – transcription",
+    "Y1 Writing – composition",
+    "Y1 Writing – vocabulary, grammar and punctuation",
+    "Y2 Reading – word reading",
+    "Y2 Reading – comprehension",
+    "Y2 Writing – transcription",
+    "Y2 Writing – composition",
+    "Y2 Writing – vocabulary, grammar and punctuation",
+    "Y3 Reading – word reading",
+    "Y3 Reading – comprehension",
+    "Y3 Writing – transcription",
+    "Y3 Writing – composition",
+    "Y3 Writing – vocabulary, grammar and punctuation",
+    "Y5 Reading – word reading",
+    "Y5 Reading – comprehension",
+    "Y5 Writing – transcription",
+    "Y5 Writing – composition",
+    "Y5 Writing – vocabulary, grammar and punctuation"
+   ],
+   "groups": [
+    "Reading – word reading",
+    "Reading – comprehension",
+    "Writing – transcription",
+    "Writing – composition",
+    "Writing – vocabulary, grammar and punctuation"
+   ],
+   "skills": []
+  },
+  "nc-ks3": {
+   "cite": [
+    "Reading",
+    "Writing",
+    "Grammar and vocabulary",
+    "Spoken English"
+   ],
+   "groups": [],
+   "skills": []
+  },
+  "nc-ks4": {
+   "cite": [
+    "Reading",
+    "Writing",
+    "Grammar and vocabulary",
+    "Spoken English"
+   ],
+   "groups": [],
+   "skills": []
+  },
+  "gcse-language": {
+   "cite": [
+    "Critical reading and comprehension",
+    "Writing",
+    "Spoken language"
+   ],
+   "groups": [],
+   "skills": []
+  },
+  "gcse-literature": {
+   "cite": [
+    "Detailed study",
+    "Reading comprehension and reading critically",
+    "Writing"
+   ],
+   "groups": [],
+   "skills": []
+  }
  }
 }
