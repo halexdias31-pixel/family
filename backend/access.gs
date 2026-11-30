@@ -563,5 +563,7 @@ const RUNNABLE = {
   renameHandles: () => renameHandles_(),
   seedHolidays: a => seedHolidays(a),
   rerun: a => runRerun_(a),
+  hashPins: () => hashPins_(),
+  forgetPinBackup: () => forgetPinBackup_(),
 };
 /* ---------- END ACTIONS ---------- */

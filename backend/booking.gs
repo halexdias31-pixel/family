@@ -1037,8 +1037,34 @@ function authSame_(a, b) {
 /* CAN THIS PERSON SIGN IN AT ALL: is there a PIN in the cell. */
 function hasPin_(r) { return !!(r && S(r.pin)); }
 
-/* SET OR CHANGE A PIN: § */
-function authSetPin_(t, r, pin) { setCell(t, r, 'pin', String(pin)); }
+/* ---------- A PIN IS STORED SALTED AND HASHED (Y9, owner 30 Nov): `h1$<salt>$<sha256(pepper|salt|pin)>`. The pepper is a
+   script property, never on the sheet, so a copy of the people tab alone gives no PIN back; a 4-digit PIN without it is 10,000 guesses. */
+const PIN_HASH_TAG = 'h1$';
+function authPepper_() {
+  const p = authProps_();
+  let v = p.getProperty('PIN_PEPPER');
+  if (v) return v;
+  /* MADE ONCE, UNDER THE SCRIPT LOCK: two first requests making two peppers would lock out whoever was hashed with the lost one. */
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    v = p.getProperty('PIN_PEPPER');
+    if (!v) { v = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('PIN_PEPPER', v); }
+  } finally { lock.releaseLock(); }
+  return v;
+}
+function authPinHashed_(cell) { return typeof cell === 'string' && cell.indexOf(PIN_HASH_TAG) === 0; }
+function authPinHashWith_(salt, pin) { return PIN_HASH_TAG + salt + '$' + authDigest_(authPepper_() + '|' + salt + '|' + S(pin)); }
+function authPinHash_(pin) { return authPinHashWith_(Utilities.getUuid().replace(/-/g, '').slice(0, 16), pin); }
+function authPinMatch_(cell, given) {
+  const salt = String(cell).slice(PIN_HASH_TAG.length).split('$')[0];
+  return !!salt && authSame_(cell, authPinHashWith_(salt, given));
+}
+/* A LONGER PIN TYPED counts as its first four (owner, 10 Nov), so the four are what is stored. */
+function authPinNorm_(pin) { const p = S(pin); return /^\d{5,8}$/.test(p) ? p.slice(0, 4) : p; }
+
+/* SET OR CHANGE A PIN: only ever its hash reaches the sheet. */
+function authSetPin_(t, r, pin) { setCell(t, r, 'pin', authPinHash_(authPinNorm_(pin))); }
 
 /* ---------- A PIN CELL THE SHEET HAS TURNED INTO A NUMBER § */
 function authPinLost_(r, given) {
@@ -1047,18 +1073,49 @@ function authPinLost_(r, given) {
 }
 
 function authCheckPin_(t, r, pin) {
-  const given = S(pin), have = S(r && r.pin);
+  const given = S(pin), cell = r ? r.pin : '', have = S(cell);
   if (!given || !have) return false;
-  /* FOUR DIGITS (owner, 10 Nov): a longer PIN still on the row is cut to its first four when it signs in; */
-  if (/^\d{5,8}$/.test(have) && authSame_(have, given)) { try { authSetPin_(t, r, given.slice(0, 4)); } catch (err) { /* the new PIN form is a nicety; the old one still signs in */ } return true; }
-  if (authSame_(have, given)) return true;
-  /* and someone who still types the old, longer PIN gets in by its first four. */
-  if (/^\d{5,8}$/.test(given) && authSame_(have, given.slice(0, 4))) return true;
-  if (!authPinLost_(r, given)) return false;
-  /* THE MIGRATION, NOT A CHANGE: the secret is the same one, so nothing about the throttle or the
-     sessions moves — see `PIN_OK` in check-backend.js. */
-  try { authSetPin_(t, r, given); } catch (err) { /* the new PIN form is a nicety; the old one still signs in */ }
-  return true;
+  if (authPinHashed_(cell)) return authPinMatch_(cell, given) || (/^\d{5,8}$/.test(given) && authPinMatch_(cell, given.slice(0, 4)));
+  /* A ROW NOT YET HASHED (`hashPins` not run, or a number cell it could not read for sure): the old compare, and the PIN that matched is
+     hashed in its place. THE SAME SECRET, NOT A CHANGE: the throttle and the sessions do not move. */
+  const ok = authSame_(have, given)
+    || (/^\d{5,8}$/.test(given) && authSame_(have, given.slice(0, 4)))
+    || authPinLost_(r, given);
+  if (ok) { try { authSetPin_(t, r, given); } catch (err) { /* the hashed form is a nicety here; the old one still signs in */ } }
+  return ok;
+}
+
+/* ---------- THE MIGRATION (`?run=hashPins`): every plain PIN on the people tab becomes its hash. A backup of the plain cells goes first
+   into script properties (never the sheet; `forgetPinBackup` drops it once sign-in is seen working). A re-run finds nothing plain and does
+   nothing. A number cell of four or more digits may have lost a leading zero, so it is left to hash itself at its owner's next sign-in. */
+function hashPins_() {
+  const t = read(TAB.people);
+  if (t.headers.indexOf('pin') === -1) return { error: 'The people tab has no pin column.' };
+  const todo = t.rows.filter(r => S(r.pin) && !authPinHashed_(r.pin));
+  const sure = todo.filter(r => typeof r.pin !== 'number' || String(r.pin).length < 4);
+  const left = todo.length - sure.length;
+  if (!sure.length) return { hashed: 0, already: t.rows.filter(r => authPinHashed_(r.pin)).length, leftForSignIn: left };
+  authPepper_();
+  const backup = JSON.stringify(sure.map(r => [S(r.person_id), typeof r.pin === 'number' ? 'n' + r.pin : S(r.pin)]));
+  const tag = 'PIN_BACKUP_' + Date.now();
+  const props = {};
+  for (let i = 0, n = 0; i < backup.length; i += 8000, n++) props[tag + '_' + n] = backup.slice(i, i + 8000);
+  authProps_().setProperties(props);
+  let hashed = 0;
+  sure.forEach(r => {
+    const plain = typeof r.pin === 'number' ? String(r.pin).padStart(4, '0') : S(r.pin);
+    setCell(t, r, 'pin', authPinHash_(authPinNorm_(plain)));
+    hashed++;
+  });
+  clearCache();
+  return { hashed: hashed, backup: tag, leftForSignIn: left };
+}
+
+/* THE BACKUP DROPPED (`?run=forgetPinBackup`), once the owner has seen sign-in work. */
+function forgetPinBackup_() {
+  const p = authProps_(), gone = Object.keys(p.getProperties()).filter(k => k.indexOf('PIN_BACKUP_') === 0);
+  gone.forEach(k => p.deleteProperty(k));
+  return { dropped: gone.length };
 }
 
 /* ---------- ONE RULE FOR A PIN NOBODY SHOULD HAVE § */

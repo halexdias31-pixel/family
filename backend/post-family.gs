@@ -264,7 +264,7 @@ function postPersonSave_(body, action, began) {
     const handle = handleMake_(draft);
     if (!handle) return refuse_('err-no-free-handle', 'no-handle');
     pin = authFreshPin_();
-    row = addRow(t, Object.assign(draft, { handle: handle, pin: pin, credits: 0, xp: 0,
+    row = addRow(t, Object.assign(draft, { handle: handle, pin: authPinHash_(pin), credits: 0, xp: 0,
       came_from: 'admin', invited_by: S(body.personId), verified: 'TRUE' }));
     if (!row) return jsonOut({ error: 'The people tab could not be opened — nothing was saved.' });
   }
