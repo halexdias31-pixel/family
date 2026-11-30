@@ -32,7 +32,7 @@ function derivedTopics() {
   const tally = {}; C.forEach(c => (c.statements || []).forEach(s => (c.rests || []).forEach(top => { const st = strand(s.replace(/^uk:/, '')); if (top && st) { const m = tally[top] = tally[top] || {}; m[st] = (m[st] || 0) + 1; } })));
   const uk = {}; Object.keys(tally).sort().forEach(top => { uk[top] = Object.keys(tally[top]).sort((a, b) => tally[top][b] - tally[top][a] || (a < b ? -1 : 1))[0]; });
   /* THE NEEDS ORDER (owner 30 Nov): every name Find shows at a topic level, in the web's order (tools/concept-web.js `order`), never by count */
-  const ord = {}; C.forEach(c => { if (c.label != null && c.order != null && ord[c.label] == null) ord[c.label] = c.order; });
+  const ord = {}; C.forEach(c => { const nm = c.label || c.name; if (c.order != null && ord[nm] == null) ord[nm] = c.order; });
   ord['Not yet linked'] = C.length;
   return { p, n, uk, ord };
 }

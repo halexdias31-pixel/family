@@ -249,12 +249,13 @@ const isTimetable_ = list => (list || []).length > 12
 const isLibraryCard_ = f => /^lib\d+_(name|no|pin)$/.test(String(f || ''));
 
 /* ---------- AND `library_note` IS NOT DRAWN, WHATEVER THE BACKEND SENDS § */
-const RETIRED_FIELDS_ = ['library_note'];
+/* NOT ASKED ON A TUTOR'S CARD (owner, 30 Nov): no family's booking decision uses three adjectives, a typed headline or typed years (experience is derived). */
+const RETIRED_FIELDS_ = ['library_note', 'headline', 'years_experience'].concat(ADJECTIVE_FIELDS);
 
 /* ---------- AND A DATE OF BIRTH IS THREE BOXES, NOT ONE § */
 const isDobBox_ = f => /^dob_[dmy]$/.test(String(f || ''));
 const isDob_ = list => (list || []).some(isDobBox_);
-/* EMPTY MEANS EMPTY (4h, owner 20 Nov: Finley's showed 01/01/2000): the boxes show a birthday only when all three make a real past date, */
+/* EMPTY MEANS EMPTY (4h, owner 20 Nov: a student's showed 01/01/2000): the boxes show a birthday only when all three make a real past date, */
 /* and 1 January 2000 — the placeholder a sheet cell was filled with — is nobody's birthday here. */
 function dobReal_(value) {
   const n = f => Number(String((typeof value === 'function' ? value(f) : (value || {})[f]) || '').replace(/\D/g, ''));

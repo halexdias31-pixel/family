@@ -16,11 +16,11 @@ const constOf = (src, name, file) => { const m = new RegExp('\\nconst ' + name +
 const lineOf = (src, name, file) => { const m = new RegExp('\\nconst ' + name + ' = .*;\\n').exec(src);
   if (!m) throw new Error('docket-address: no const ' + name + ' in ' + file); return m[0]; };
 const text_ = SD.textOf();
-const ORDER = ['dkMin_', 'dkIso_', 'dkEv_', 'dkRep_', 'DK_CYCLE', 'dkOn_', 'dkTrackOf_', 'dkMarks_', 'dkIsDone_', 'DK_POOLS'], FNS = ['clashDays_', 'clashMin_', 'dkOccur_', 'dkSlot_', 'dkSort_', 'dkLeaves_', 'dkRot_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_', 'dkSay_', 'dkMatch_', 'dkTick_'];
+const ORDER = ['dkMin_', 'dkIso_', 'dkEv_', 'dkRep_', 'DK_CYCLE', 'dkCycleSet_', 'dkOn_', 'dkTrackOf_', 'dkMarks_', 'dkIsDone_', 'DK_POOLS'], FNS = ['clashDays_', 'clashMin_', 'dkOccur_', 'dkSlot_', 'dkSort_', 'dkLeaves_', 'dkRot_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_', 'dkSay_', 'dkMatch_', 'dkTick_'];
 /* THE BACKEND, AS SERVED: one owner, one todo cell, one token; a save writes the cell. */
 function backend(state, mut) {
   const gen = text('backend/cards-gen.gs'), sh = text('js/shared.js'), be = (mut || (x => x))(text('backend/post-account.gs')), G = 'backend/post-account.gs';
-  const src = constOf(gen, 'LIST_KINDS', 'backend/cards-gen.gs') + lineOf(sh, 'CLASH_DAYS', 'js/shared.js') + ORDER.map(n => lineOf(sh, n, 'js/shared.js')).join('') + FNS.map(n => fnOf(sh, n, 'js/shared.js')).join('')
+  const src = constOf(gen, 'LIST_KINDS', 'backend/cards-gen.gs') + lineOf(sh, 'CLASH_DAYS', 'js/shared.js') + ORDER.map(n => lineOf(sh, n, 'js/shared.js')).join('') + "dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });\n" + FNS.map(n => fnOf(sh, n, 'js/shared.js')).join('')
     + constOf(be, 'DOCKET_TOKEN_KEY', G) + constOf(be, 'DOCKET_CELL_MAX', G)
     + ['listTidy_', 'listItemTidy_', 'todoOneList_', 'todoTidy_', 'docketAnswer_', 'docketSame_', 'docketAddress_', 'docketPools_'].map(n => fnOf(be, n, G)).join('') + lineOf(be, 'docketLeaves_', G) + lineOf(be, 'docketPoolsSet_', G)
     + 'return { docketAddress_, docketAnswer_ };';
@@ -38,7 +38,7 @@ function backend(state, mut) {
 }
 function site() {
   const js = text('js/shared.js'), form = js;
-  return new Function('text_', lineOf(form, 'CLASH_DAYS', 'js/shared.js') + fnOf(form, 'clashDays_', 'js/shared.js') + fnOf(form, 'clashMin_', 'js/shared.js') + ORDER.map(n => lineOf(js, n, 'js/shared.js')).join('')
+  return new Function('text_', lineOf(form, 'CLASH_DAYS', 'js/shared.js') + fnOf(form, 'clashDays_', 'js/shared.js') + fnOf(form, 'clashMin_', 'js/shared.js') + ORDER.map(n => lineOf(js, n, 'js/shared.js')).join('') + "dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });\n"
     + ['dkOccur_', 'dkSlot_', 'dkSort_', 'dkLeaves_', 'dkOption_', 'dkTitle_', 'dkWhen_', 'dkNowNextOf_', 'dkSay_'].map(n => fnOf(js, n, 'js/shared.js')).join('')
     + 'return { dkNowNextOf_, dkSay_, dkLeaves_ };')(text_);
 }
@@ -47,7 +47,7 @@ const ITEMS = () => [{ title: 'Read a made-up book' }, { title: 'Brush teeth', r
   { title: 'Made-up late', date: '2026-11-20' }, { title: 'Made-up soon', date: '2026-11-30' }];
 function run() {
   const bad = [], TOKEN = 'a'.repeat(32) + 'b'.repeat(32), S = site();
-  const make = (at, lists, mut) => { const state = { now: DAY + ' ' + at, props: { DOCKET_TOKEN: TOKEN }, saves: 0, owner: { person_id: 'p1', todo: JSON.stringify({ v: 1, lists: lists || [{ name: 'Docket', items: ITEMS() }] }) } };
+  const make = (at, lists, mut) => { const state = { now: DAY + ' ' + at, props: { DOCKET_TOKEN: TOKEN }, saves: 0, owner: { person_id: 'p1', todo: JSON.stringify({ v: 1, cycle: ['06:00', '12:00', '18:00'], lists: lists || [{ name: 'Docket', items: ITEMS() }] }) } };
     return { state, be: backend(state, mut) }; };
   const ask = (k, q) => k.be.docketAddress_(q).getContent();
   const items = k => JSON.parse(k.state.owner.todo).lists[0].items;

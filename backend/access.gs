@@ -654,6 +654,36 @@ function weekSubjects1DecRun_() {
   return bad.length + ' lesson(s) given the subjects the owner stated';
 }
 
+/* A WEDNESDAY LESSON (owner, 30 Nov): weekly on Wednesdays at 18:30 from 2 Dec, 60 minutes, @family, paid by P006; who comes varies
+   each week (`varies`: P012 and P013 both possible, who came recorded per session, lessonSessionPure_), priced by the same rules. No place yet
+   (the owner is confirming the street); it is added to the Ledger after. */
+const WED_LESSON = { id: 'L-P012-WE', learnerId: 'P012', learnerIds: ['P013'], payerId: 'P006', start: '2026-12-02T18:30', rrule: 'FREQ=WEEKLY;BYDAY=WE', minutes: 60 };
+function wedLessonWrong_() {
+  const x = allLessons_().find(y => S(y.ls.id) === WED_LESSON.id);
+  if (!x) return 'no lesson ' + WED_LESSON.id;
+  const ls = x.ls;
+  return S(ls.learnerId) === WED_LESSON.learnerId && (ls.learners || []).join() === 'P012,P013' && ls.varies === true && S(ls.rrule) === WED_LESSON.rrule
+    && S(ls.start) === WED_LESSON.start && N(ls.minutes) === WED_LESSON.minutes && S(ls.payerId) === WED_LESSON.payerId && lessonOursPure_(ls)
+    && (ls.seatPence || []).length === 2 ? '' : 'lesson ' + WED_LESSON.id + ' not as stated';
+}
+function wedLesson2DecRun_() {
+  clearCache();
+  if (!wedLessonWrong_()) return 'nothing to do';
+  const owner = read(TAB.people).rows.find(r => isOwner_(r));
+  if (!owner) throw new Error('no owner found');
+  const me = findPerson('', S(owner.person_id));
+  const it = { id: WED_LESSON.id, start: WED_LESSON.start, rrule: WED_LESSON.rrule, rdate: [], varies: true };
+  const body = { learnerId: WED_LESSON.learnerId, learnerIds: WED_LESSON.learnerIds, payerId: WED_LESSON.payerId, tutorId: S(me.person_id), minutes: WED_LESSON.minutes,
+    end: '', through: LESSON_US, placeId: '', room: '', subject: '', level: '', varies: true };
+  clearCache();
+  const got = lessonShape_(me, body, it, { standing: true });
+  if (got.error) throw new Error(got.error);
+  const saved = lessonKeep_(got);
+  if (!saved || !saved.id) throw new Error('not saved');
+  clearCache();
+  return 'the Wednesday lesson made (60 minutes, P012 and P013 varying, @family)';
+}
+
 /* SATURDAY'S LESSON (owner, 30 Nov): the owner's personal client P011, weekly on Saturdays at 09:00 from 5 Dec, GCSE, paid by his
    parent P004; `through` Personal, so it makes no business invoice (lessonOursPure_) and shows on the owner's Docket. No past lesson of his
    is in the Ledger, so its length is the owner's usual personal lesson (120 minutes, as his other weekly family lessons) and it has no place yet. */
@@ -873,9 +903,37 @@ function proofDocketOneRule_() {
   const n = items.filter(it => it && ('slot' in it || (S(it.rotate) && S(it.of).trim() !== '*'))).length;
   return n ? n + ' Docket line(s) still a copy per group or with a slot' : '';
 }
+/* HIS DAY'S DIVISIONS (owner, 30 Nov: "06:00, 12:00 and 18:00", a fact he gave): written once into his own todo cell as `cycle`, which the
+   Docket reads (js/shared.js dkCycleSet_); the code holds none. Backup tab first, read back; the cell read back; already there is "nothing to do". */
+const DK_CYCLE_BACKUP = 'backup_docket_cycle_1dec', DK_CYCLE_GIVEN = ['06:00', '12:00', '18:00'];
+function proofDocketCycle_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+  return g && Array.isArray(g.lists) && !(Array.isArray(g.cycle) && g.cycle.length) ? 'the owner\'s day divisions are not on his record' : ''; }
+function docketCycle1DecRun_() {
+  const t = read(TAB.people), me = t.rows.find(r => isOwner_(r));
+  if (!me) throw new Error('no owner found');
+  const was = S(me.todo); let got = null; try { got = JSON.parse(was); } catch (e) { got = null; }
+  if (!got || !Array.isArray(got.lists) || (Array.isArray(got.cycle) && got.cycle.length)) return 'nothing to do';
+  got.cycle = DK_CYCLE_GIVEN.slice();
+  const cell = JSON.stringify(got), ss = t.sheet.getParent(), bk = ss.getSheetByName(DK_CYCLE_BACKUP) || ss.insertSheet(DK_CYCLE_BACKUP);
+  bk.appendRow([new Date(), was, 'cycle ' + DK_CYCLE_GIVEN.join(', ')]);
+  if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
+  if (cell.length > DOCKET_CELL_MAX) throw new Error('the docket would be over the size cap - nothing was saved');
+  if (!setCell(t, me, 'todo', cell)) throw new Error('the people tab has no todo column - nothing was saved');
+  clearCache();
+  const back = read(TAB.people).rows.find(r => isOwner_(r));
+  if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
+  return 'his day divisions ' + DK_CYCLE_GIVEN.join(', ') + ' on his own record (the old cell in ' + DK_CYCLE_BACKUP + ')';
+}
 
 const MIGRATIONS = [
   /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-slot-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
+  /* HIS DAY'S DIVISIONS ARE HIS FACT (owner, 30 Nov): 06:00, 12:00, 18:00 onto his own record, out of the code (backup tab first; a re-run a no-op). */
+  { id: 'docket-cycle-1dec',
+    proof: () => proofDocketCycle_(),
+    backups: [DK_CYCLE_BACKUP],
+    retry: true,
+    what: "the owner's day divisions (06:00, 12:00, 18:00) kept on his own record, read by the Docket (backup tab first)",
+    run: () => docketCycle1DecRun_() },
   /* ONE RULE PER ROTATING LIST (owner, 30 Nov): the food lines and the exercise lines each one line (backup tab first; a re-run a no-op). */
   { id: 'docket-one-rule-30nov',
     proof: () => proofDocketOneRule_(),
@@ -933,6 +991,11 @@ const MIGRATIONS = [
     backups: [],
     what: "the regular clients' lessons not as their session rows say (a day range read as its ends, a paying parent listed as a learner, an online Meet link missed) made again",
     run: () => sessionDaysFix30NovRun_() },
+  { id: 'wed-lesson-2dec',
+    retry: true,
+    proof: () => wedLessonWrong_(),
+    what: "a tutor's Wednesday 18:30 lesson from 2 Dec, 60 minutes, one or both of two children each week (who came recorded per session), priced by the usual rules; no place yet",
+    run: () => wedLesson2DecRun_() },
   { id: 'sat-lesson-5dec',
     retry: true,
     proof: () => satLessonWrong_(),
@@ -978,7 +1041,38 @@ const MIGRATIONS = [
     retry: true,
     what: "the options tab's typed subject, exam board, borough, weekday and start time rows removed: each list comes from its source now (kept in backup_options_30nov first)",
     run: () => optionsDerived30NovRun_() },
+  /* THE TUTOR PROFILE FROM FIRST PRINCIPLES (owner, 30 Nov): the typed headline, three adjectives and years of experience no booking decision
+     uses (experience is derived); each non-empty cell kept in a backup tab and read back first, then cleared (a re-run a no-op). */
+  { id: 'profile-fields-30nov',
+    proof: () => { const n = profileDropTodo_().length; return n ? n + ' person(s) still have a dropped profile field' : ''; },
+    backups: ['backup_people_profile_30nov'],
+    retry: true,
+    what: "every tutor's typed headline, three adjectives and years of experience removed: the profile shows only what a family books by, and experience comes from their first lesson or teaching certificate (backup tab first)",
+    run: () => profileDrop30NovRun_() },
 ];
+
+/* THE PROFILE FIELDS NO BOOKING DECISION USES, and the people who still have one. */
+const PROFILE_DROPPED = ['headline', 'adjective_1', 'adjective_2', 'adjective_3', 'years_experience'];
+const PROFILE_DROP_BACKUP = 'backup_people_profile_30nov';
+const profileDropTodo_ = () => read(TAB.people).rows.filter(r => PROFILE_DROPPED.some(f => r[f] !== undefined && S(r[f]) !== ''));
+/* BACKED UP (person_id, field, value) AND READ BACK, THEN DROPPED FROM EACH PERSON'S STORED DATA, as peopleAvail30NovRun_. */
+function profileDrop30NovRun_() {
+  clearCache();
+  const t = read(TAB.people), has = profileDropTodo_();
+  if (!t.sheet || !has.length) return 'nothing to do';
+  const ss = t.sheet.getParent(), bk = ss.getSheetByName(PROFILE_DROP_BACKUP) || ss.insertSheet(PROFILE_DROP_BACKUP);
+  const rows = [].concat(...has.map(r => PROFILE_DROPPED.filter(f => r[f] !== undefined && S(r[f]) !== '').map(f => [S(r.person_id), f, S(r[f])])));
+  const n = bk.getLastRow(), J = v => v.map(S).join('\u0001'), old = n > 1 ? bk.getRange(2, 1, n - 1, 3).getValues().map(J) : [];
+  if (!n) bk.getRange(1, 1, 1, 3).setValues([['person_id', 'field', 'value']]);
+  const add = rows.filter(v => old.indexOf(J(v)) === -1);
+  if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, 3).setValues(add);
+  const now = bk.getRange(2, 1, bk.getLastRow() - 1, 3).getValues().map(J);
+  if (!rows.every(v => now.indexOf(J(v)) !== -1)) throw new Error('the backup did not read back - nothing was cleared');
+  has.forEach(r => { PROFILE_DROPPED.forEach(f => { delete r[f]; }); storeSave_(t, r); });
+  POST_WROTE = true;
+  clearCache();
+  return rows.length + ' cell(s) of ' + has.length + ' person(s) kept in ' + PROFILE_DROP_BACKUP + ' and cleared';
+}
 
 /* THE PEOPLE'S `availability` CELLS, BACKED UP (person_id and the cell) AND READ BACK, THEN CLEARED FROM EACH PERSON'S STORED DATA. The people
    live in the items tab (a moved kind): a person's fields are one JSON cell, so the field is dropped from it, never a sheet column deleted. */

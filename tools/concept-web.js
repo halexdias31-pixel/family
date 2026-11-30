@@ -115,7 +115,7 @@ function draft(d) {
   const TT = topicTags(concepts, M); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; c.label = TT.label[c.id]; c.order = TT.order[c.id]; c.depth = TT.depth[c.id]; });
   concepts.sort((x, y) => x.order - y.order);
   /* THE NAME CHECK (owner 30 Nov): every name a noun phrase of dictionary words; siblings never share one. */
-  { const CN = require('./lib/concept-name.js'), bad = concepts.filter(c => !c.wikidata && !CN.ok(c.label, c.from !== 'statement')).map(c => c.id + ' "' + c.label + '"');
+  { const CN = require('./lib/concept-name.js'), bad = concepts.filter(c => !c.wikidata && !/\(/.test(c.label) && !CN.ok(c.label, c.from !== 'statement')).map(c => c.id + ' "' + c.label + '"');
     const seen = {}; concepts.forEach(c => { const k = c.rests.join('|') + '#' + c.label.toLowerCase(); if (seen[k]) bad.push(c.id + ' "' + c.label + '" shares its name with sibling ' + seen[k]); seen[k] = c.id; });
     if (bad.length) throw new Error('concept-web: ' + bad.length + ' name(s) refused (not a noun phrase of dictionary words, or a sibling\'s):\n  ' + bad.slice(0, 20).join('\n  ')); }
   return { concepts, asked, ofLeaf, cover };
@@ -135,28 +135,55 @@ function topicTags(concepts, M) {
     ((by[id] || {}).needs || []).forEach(n => { if (!by[n.concept]) return; s.add(n.concept); reach(n.concept).forEach(x => s.add(x)); });
     return s;
   };
-  /* NAME (owner 30 Nov): the term for what the concept is about (tools/lib/concept-name.js): a premise's own name, an idea's name, a
-     statement's head noun phrase by a part-of-speech parser; a statement with none takes its government heading's. Uniqueness comes from
-     position: only siblings (the same umbrellas) with the same name get their next distinguishing noun. */
-  const CN = require('./lib/concept-name.js'), K = CN.commands(concepts.filter(c => c.from === 'statement').map(c => c.name));
-  const label = {};
-  /* the world's own name first (owner 30 Nov): the concept's Wikidata item's English label (data/settings/wikidata.json, tools/wikidata-link.js) */
-  const WD = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(ROOT, 'data/settings/wikidata.json'), 'utf8')).links; } catch (e) { return {}; } })();
-  concepts.forEach(c => { if (WD[c.id]) { c.wikidata = WD[c.id].q; label[c.id] = WD[c.id].label.replace(/^./, x => x.toUpperCase()); return; } delete c.wikidata; label[c.id] = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: (headingOf && headingOf(c)) || '' }, K) || ''; });
-  /* ORDER: the needs order; a concept after all it needs, ties by depth from the premises, then id. */
+  /* ORDER (owner 30 Nov): a concept after everything it needs (depth from the premises); among peers at one depth, the one more concepts
+     need first; the id only for a true tie. */
   const depth = {}, dOf = id => depth[id] != null ? depth[id] : (depth[id] = 0, depth[id] = 1 + Math.max(-1, ...((by[id] || {}).needs || []).filter(n => by[n.concept]).map(n => dOf(n.concept))));
-  const order = {}; concepts.map(c => c.id).sort((a, b) => dOf(a) - dOf(b) || (a < b ? -1 : 1)).forEach((id, i) => { order[id] = i; });
+  const neededBy = {}; concepts.forEach(c => reach(c.id).forEach(x => { neededBy[x] = (neededBy[x] || 0) + 1; }));
+  const order = {}; concepts.map(c => c.id).sort((a, b) => dOf(a) - dOf(b) || (neededBy[b] || 0) - (neededBy[a] || 0) || (a < b ? -1 : 1)).forEach((id, i) => { order[id] = i; });
+  /* NAME (owner 30 Nov), by genus and differentia: a concept with its own Wikidata item (data/settings/wikidata.json, tools/wikidata-link.js)
+     takes its English label; any other is its GENUS — the label of its nearest needed concept that has an item (fewest steps of needs; ties:
+     the deeper, then the needs order) — and its DIFFERENTIA — the fewest of its own terms (the parser's name, tools/lib/concept-name.js) that
+     no sibling under that genus also has. A concept with no such ancestor keeps the parser's name. */
+  const CN = require('./lib/concept-name.js'), K = CN.commands(concepts.filter(c => c.from === 'statement').map(c => c.name));
+  const WD = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(ROOT, 'data/settings/wikidata.json'), 'utf8')).links; } catch (e) { return {}; } })();
+  const cap = x => String(x).replace(/^./, y => y.toUpperCase());
+  const own = {}, label = {}, genus = {};
+  concepts.forEach(c => { if (WD[c.id]) { c.wikidata = WD[c.id].q; own[c.id] = cap(WD[c.id].label); } else delete c.wikidata; });
+  const nearest = id => {
+    let front = [id], seen = new Set([id]);
+    while (front.length) {
+      const next = [];
+      front.forEach(x => ((by[x] || {}).needs || []).forEach(n => { if (by[n.concept] && !seen.has(n.concept)) { seen.add(n.concept); next.push(n.concept); } }));
+      const hit = next.filter(x => own[x]).sort((a, b) => dOf(b) - dOf(a) || order[a] - order[b]);
+      if (hit.length) return hit[0];
+      front = next;
+    }
+    return '';
+  };
+  const STOPW = new Set('a an the of and or in to for with on by as at from into its their e g i'.split(' '));
+  const termsOf = c => { const n = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; return [...new Set(String(n).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(w => w && !STOPW.has(w)))]; };
+  concepts.forEach(c => { if (own[c.id]) { label[c.id] = own[c.id]; return; } const g = nearest(c.id); if (g) genus[c.id] = g; });
+  const sibs = {}; Object.keys(genus).forEach(id => { (sibs[genus[id]] = sibs[genus[id]] || []).push(id); });
+  Object.keys(sibs).forEach(g => {
+    const gw = new Set(own[g].toLowerCase().split(/[\s,]+/).map(w => w.replace(/s$/, '')));
+    const T = {}; sibs[g].forEach(id => { T[id] = termsOf(by[id]).filter(w => !gw.has(w.replace(/s$/, ''))); });
+    const others = id => sibs[g].filter(x => x !== id).map(x => new Set(T[x])).concat([gw]);
+    sibs[g].forEach(id => {
+      const t = T[id], O = others(id); let pick = null;
+      for (let k = 1; k <= t.length && !pick; k++) { const go = (st, acc) => { if (pick) return; if (acc.length === k) { if (!O.some(o => acc.every(w => o.has(w)))) pick = acc.slice(); return; } for (let i = st; i < t.length; i++) go(i + 1, acc.concat(t[i])); }; go(0, []); }
+      label[id] = own[g] + ' (' + (pick || t).join(', ') + ')';
+    });
+  });
+  concepts.forEach(c => { if (label[c.id] == null) label[c.id] = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; });
+  const inOrder = ids => [...new Set(ids.sort((a, b) => order[a] - order[b]).map(i => label[i]))];
   /* UMBRELLAS (owner 30 Nov): every HIGHEST premise a concept reaches (one no other reached premise needs), the graph's own fact. */
   const rests = {}, under = {};
   concepts.forEach(c => {
     const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise').concat(c.from === 'premise' ? [c.id] : []);
     const top = ps.filter(p => !ps.some(q => q !== p && reach(q).has(p)));
-    rests[c.id] = top.length ? [...new Set(top.sort((a, b) => order[a] - order[b]).map(i => label[i]))] : [UNLINKED];
+    rests[c.id] = top.length ? inOrder(top) : [UNLINKED];
+    under[c.id] = inOrder(all.filter(i => by[i].from !== 'premise'));
   });
-  /* siblings: the same umbrellas; a shared name takes each one's next distinguishing noun */
-  const groups = {}; concepts.forEach(c => { const k = rests[c.id].join('|') + '#' + label[c.id].toLowerCase(); (groups[k] = groups[k] || []).push(c); });
-  Object.values(groups).forEach(g => { if (g.length < 2) return; const taken = new Set(); g.forEach(c => { const pn = (CN.nameOf(c, K) || '').toLowerCase(); const x = CN.nextNoun(c, label[c.id], taken, K) || (!taken.has(headingOf(c).toLowerCase()) && headingOf(c).toLowerCase()) || (pn && pn !== label[c.id].toLowerCase() && !taken.has(pn) && pn) || String(c.name).replace(/[\[(].*$/, '').trim().toLowerCase(); if (x) { taken.add(x); label[c.id] += ' (' + x + ')'; } }); });
-  concepts.forEach(c => { under[c.id] = [...new Set([...reach(c.id)].filter(i => by[i].from !== 'premise').map(i => label[i]))].sort(); });
   return { rests, under, label, order, depth };
 }
 

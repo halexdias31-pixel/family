@@ -203,7 +203,7 @@
 }
 .ph-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* NO PHOTO YET: the slot keeps its place but draws no empty box (site-walk, 30 Nov). */
-.ph-thumb:empty { background: none; border-color: transparent; }
+.ph-thumb:empty { visibility: hidden; } /* a transparent border still drew a box; hidden keeps the grid place and draws nothing */
 /* ---------- YOUR PICTURE — `photoPicker_` in me.js § */
 .pfp { display: grid; grid-template-columns: var(--u13) minmax(0, 1fr); gap: var(--s3); align-items: center;
        margin: var(--s0) 0 var(--s3); container-type: inline-size; }

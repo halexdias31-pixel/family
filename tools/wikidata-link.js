@@ -40,10 +40,12 @@ function terms(c, CN, K) {
   const out = [];
   const add = x => { x = norm(x).replace(/^(the|a|an|their|its) /, ''); if (x && x.length > 2 && !/^(of|in|to|for|with|and|or) /.test(x) && !out.includes(x)) out.push(x); };
   const nm = c.from === 'premise' ? String(c.name).split(':')[0] : CN.nameOf(c, K);
+  /* a premise's formal idea, as its name says it in brackets ("(the successor)", "(a set)") */
+  if (c.from === 'premise') (String(c.name).match(/\(([^)]*)\)/g) || []).forEach(x => add(sing(x.slice(1, -1))));
   [nm].concat(nlp(src.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')).nouns().out('array')).forEach(p => {
     norm(p).split(/ and |, /).forEach(q => { add(sing(q)); add(q); const w = norm(q).split(' '); for (let k = w.length - 1; k >= 1; k--) add(sing(w.slice(w.length - k).join(' '))); });
   });
-  return out.slice(0, 8);
+  return out.slice(0, c.from === 'premise' ? 16 : 8);
 }
 
 async function run() {
@@ -51,6 +53,9 @@ async function run() {
   const C = JSON.parse(fs.readFileSync(path.join(ROOT, CONCEPTS), 'utf8')).concepts;
   const P = JSON.parse(fs.readFileSync(path.join(ROOT, PREMISES), 'utf8')).premises; const pst = {}; P.forEach(p => { pst[p.id] = p.statement; });
   C.forEach(c => { if (c.from === 'premise') c.statement = pst[c.id]; });
+  /* each concept's statements as printed (the country file's nodes), for the description check */
+  const NODE = {}; require('./lib/curriculum.js').entries().forEach(e => ((e.T && e.T.nodes) || []).forEach(n => { NODE[e.country + ':' + n.id] = n.name; }));
+  const textOf = c => [c.name, c.statement || ''].concat((c.statements || []).map(x => NODE[x] || '')).join(' ');
   const K = CN.commands(C.filter(c => c.from === 'statement').map(c => c.name));
   const key = crypto.createHash('sha256').update(C.map(c => c.id + '\t' + c.name).join('\n')).digest('hex').slice(0, 16);
   const file = path.join(ROOT, OUT);
@@ -83,9 +88,14 @@ async function run() {
   C.forEach(c => {
     let best = null;
     /* only the concept's own whole name phrase (singular or as printed), never a part of it or a passing noun of its statement */
-    const own = T[c.id].length ? [...new Set([T[c.id][0], sing(T[c.id][0])])] : [];
+    /* a premise: any term its name or statement names (its formal idea); any other concept: its own whole name phrase only */
+    const own = c.from === 'premise' ? T[c.id] : T[c.id].length ? [...new Set([T[c.id][0], sing(T[c.id][0])])] : [];
+    /* the item's description must share a term with the concept's own words (so "charge capacity" fails for capacity and volume) */
+    const stem = w => w.replace(/(ies|es|s)$/, '');
+    const mine = new Set(norm(textOf(c)).split(' ').filter(w => w.length > 3).map(stem));
     own.forEach((t, ti) => (hits[t] || []).forEach(h => {
       if (!good.has(h.q)) return;
+      if (!norm(h.desc).split(' ').some(w => w.length > 3 && mine.has(stem(w)))) return;
       if (norm(h.label) !== t && sing(norm(h.label)) !== t && h.match !== t) return;
       const sc = [t.split(' ').length, norm(h.label) === t || sing(norm(h.label)) === t ? 1 : 0, -ti, -Number(h.q.slice(1))];
       if (!best || cmp(sc, best.sc) > 0) best = { sc, h, t };

@@ -664,8 +664,8 @@ const SESSION_OPTIONS = ['1', '2', '3', '4', '5', '6'];
 const PROFILE_GROUPS = {
   /* ---------- EIGHT PAGES, NOT TWELVE § */
   /* THE AGE RANGE IS HERE, AFTER THE YEARS OF EXPERIENCE, and not on the rate page beside the group size it looks like: § */
-  'About you':   ['first_name','last_name','headline','years_experience'].concat(AGE_FIELDS,
-                  ['favourite_colour','adjective_1','adjective_2','adjective_3']),
+  /* NO HEADLINE, ADJECTIVES OR TYPED YEARS (owner, 30 Nov): the tutor card shows only the facts a booking decides by; experience is derived. */
+  'About you':   ['first_name','last_name'].concat(AGE_FIELDS, ['favourite_colour']),
   /* ---------- CONTACT IS SECOND NOW, AND THE ORDER OF THIS OBJECT IS THE ORDER OF THE COLUMN § */
   /* ---------- CONTACT SECOND, AND FOR A TUTOR IT IS ONE PAGE WITH WHERE NOW § */
   'Contact & address': ['email','phone','date_of_birth','city','town','borough','postcode','address','travel_km','travel_mode',

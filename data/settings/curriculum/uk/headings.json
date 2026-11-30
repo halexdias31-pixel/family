@@ -471,6 +471,7 @@
  "english": {
   "nc-ks12": {
    "cite": [
+    "Spoken language",
     "Y1 Reading – word reading",
     "Y1 Reading – comprehension",
     "Y1 Writing – transcription",
@@ -493,6 +494,8 @@
     "Y5 Writing – vocabulary, grammar and punctuation"
    ],
    "groups": [
+    "Spoken language – years 1 to 6",
+    "Spoken language",
     "Reading – word reading",
     "Reading – comprehension",
     "Writing – transcription",
