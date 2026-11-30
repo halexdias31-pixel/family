@@ -236,15 +236,3 @@ function payloadDropdowns_(opts, venuesTab) {
     };
 }
 
-/* THE NAMES CHECK'S ANSWER (owner, 30 Nov: no real person's name in the public repo). `?nameHashes=<token>`, the token kept in the script
-   property NAMES_TOKEN and the GitHub secret of the same name: the SHA-256 (base64) of every person's first and last name, lowercased, three
-   letters or more. Only hashes leave; tools/no-names.js hashes the repo's words and fails on a match. A wrong or missing token gets nothing. */
-function nameHashes_(p) {
-  const want = S(authProps_().getProperty('NAMES_TOKEN'));
-  if (!want || !authSame_(S(p.nameHashes), want)) return jsonRaw_(JSON.stringify({ ok: false }));
-  const out = {};
-  read(TAB.people).rows.forEach(r => [r.first_name, r.last_name].forEach(v => {
-    S(v).toLowerCase().split(/[^a-zÀ-ɏ]+/).forEach(w => { if (w.length >= 3) out[authDigest_(w)] = 1; });
-  }));
-  return jsonRaw_(JSON.stringify({ ok: true, hashes: Object.keys(out) }));
-}

@@ -19,7 +19,6 @@ function doGet(e) {
     if (p.ping) { if (S(p.ping) === 'setup') setupOnAdminLoad_(); return jsonRaw_(JSON.stringify({ ok: true, ping: 1, v: BACKEND_VERSION })); }
     /* THE OWNER'S PLAIN-TEXT DOCKET (NOW, NEXT step 3; post-account.gs docketAddress_): `?docket=` (or a `do=` without it) is answered as text, never the payload. */
     if (p.docket != null || p.do != null) return docketAddress_(p);
-    if (p.nameHashes != null) return nameHashes_(p);
 
     /* WHO IS LOOKING, AND IT IS THE SESSION TOKEN THAT SAYS SO THIS FUNCTION DECIDED WHO YOU ARE FROM `?name=`. § */
     let ASKED_BY = undefined;
