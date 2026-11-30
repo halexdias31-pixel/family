@@ -74,6 +74,7 @@ S1. **OPEN** Generated-question ids from immutable facts only (template id + ind
 S2. **OPEN** A generated question's words computed from its template when shown, not stored in the library; stored words only for imported questions.
 S3. **OPEN** Tenth kept check `answers-attached`: every saved answer still points at an existing question; run whenever questions change.
 S4. **OPEN** Sweep: (a) every id/key (questions, library, answers, lessons, places, Docket items, people, files) and what it is derived from; one that depends on a mutable fact is re-derived from immutable ones, existing ids kept (old maps to same); (b) every fact stored twice, one source each (tools/derive.js's report first). Inventory first, then small PRs.
+S5. **OPEN** (owner, 30 Nov) An import never blocks the site: it runs in the background trigger in small chunks, releasing the write lock between rows; reads never wait on it.
 
 ## THEN (owner, 30 Nov, raised before)
 T1. **OPEN** Delete the top-right avatar circle; settings are reached through your own account in Find (the @handle answer), inside it. Check nothing else was only reachable through the circle.

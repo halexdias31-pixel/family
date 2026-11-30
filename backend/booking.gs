@@ -633,7 +633,8 @@ function placeEventsOn_(days, docketItems) {
 function docketLeads_(items, now) {
   const day = /^\d{4}-\d\d-\d\d/.test(S(now)) ? S(now).slice(0, 10) : lsIso_(Math.floor(Date.now() / 6e4)).slice(0, 10);
   const L = placeLeads_(placeEventsOn_([day], items)), out = {};
-  Object.keys(L).forEach(k => { const m = /^D:(\d+)@/.exec(k); if (m && !(m[1] in out)) out[m[1]] = L[k]; });
+  /* keyed by the item's id (S4, 30 Nov), its place in the cell only for an item saved before it had one */
+  Object.keys(L).forEach(k => { const m = /^D:(\d+)@/.exec(k), it = m && items[m[1]], key = m && (S(it && it.id) || m[1]); if (m && !(key in out)) out[key] = L[k]; });
   return out;
 }
 /* A PERSON'S LESSONS CELL, read; never throws. */

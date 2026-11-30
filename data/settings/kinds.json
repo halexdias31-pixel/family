@@ -1803,7 +1803,7 @@
      }
     },
     "fields": [
-     {
+     { "f": "id", "type": "text", "max": 40, "say": "the item's id (S4, 30 Nov): made once (js/map.js dkNewId_), never its place in the list" }, {
       "f": "title", "given_by": "person",
       "type": "text",
       "max": 300
