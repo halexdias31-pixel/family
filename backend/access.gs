@@ -468,6 +468,44 @@ function venuePhotosIn30NovRun_() {
   return n + ' venue photo(s) kept on Drive (the old addresses in ' + VENUE_PHOTO_BACKUP + ')' + (left.length ? '; not fetched: ' + left.join(' / ') : '');
 }
 /* ---------- THE ONE-OFF JOBS, RUN ONCE, BY THEMSELVES § */
+/* THE 30 NOV LESSON THE TUTOR CANCELLED (owner, 30 Nov): a term already paid keeps its invoice, so the paid session lesson whose 30 Nov
+   occurrence the remake dropped gets that date back in `dates` (the invoice counts it), in `exdate` (not taught, so no tutor pay is owed) with
+   `cancelledBy` tutor, and the family's credit the owner stated as a fact on the lesson (`credit`: minutes, why, on). Owner's facts, not derived. */
+const CANCEL_30NOV = { day: '2026-11-30', minutes: 160, why: 'tutor cancelled the 30 Nov lesson (wrong place): 2h, plus about 40 min of past lateness' };
+function cancel30NovPick_(ls) {
+  const at = lessonOccurPure_(Object.assign({}, ls, { exdate: [] }), CANCEL_30NOV.day).find(d => d.slice(0, 10) === CANCEL_30NOV.day);
+  return S(ls.fromSession) && ls.paid && S(ls.paid.invoice) && S(ls.end) && at ? at : '';
+}
+function cancel30NovWrong_() {
+  const bad = [];
+  read(TAB.people).rows.forEach(r => lessonsOfRow_(r).forEach(ls => { const at = cancel30NovPick_(ls); if (!at) return;
+    const ok = (ls.dates || []).indexOf(at) >= 0 && (ls.exdate || []).indexOf(at) >= 0 && (ls.cancelledBy || {})[at] === 'tutor'
+      && N(ls.tutorPayPence) === N(ls.perLessonPence) * (ls.dates || []).length && (ls.credit || []).some(c => S(c.on) === CANCEL_30NOV.day && N(c.minutes) === CANCEL_30NOV.minutes);
+    if (!ok) bad.push(S(ls.id)); }));
+  return bad;
+}
+function cancel30NovRun_() {
+  clearCache();
+  if (!cancel30NovWrong_().length) return 'nothing to do';
+  let n = 0;
+  withWriteLock_(() => {
+    clearCache();
+    const t = read(TAB.people);
+    t.rows.forEach(r => { const list = lessonsOfRow_(r); let changed = false;
+      list.forEach(ls => { const at = cancel30NovPick_(ls); if (!at) return;
+        ls.dates = (ls.dates || []).concat((ls.dates || []).indexOf(at) >= 0 ? [] : [at]).sort();
+        ls.exdate = (ls.exdate || []).concat((ls.exdate || []).indexOf(at) >= 0 ? [] : [at]);
+        ls.cancelledBy = Object.assign({}, ls.cancelledBy, { [at]: 'tutor' });
+        /* the paid term's totals as invoiced: every booked date at the per-lesson price; the tutor's per-lesson pay likewise (pay counts taught dates only) */
+        ls.totalPence = N(ls.perLessonPence) * ls.dates.length; ls.tutorPayPence = N(ls.perLessonPence) * ls.dates.length;
+        if (!(ls.credit || []).some(c => S(c.on) === CANCEL_30NOV.day)) ls.credit = (ls.credit || []).concat([{ minutes: CANCEL_30NOV.minutes, why: CANCEL_30NOV.why, on: CANCEL_30NOV.day }]);
+        changed = true; n++; });
+      if (changed) { const why = lessonSave_(t, r, list); if (why) throw new Error(why); } });
+  }, { block: true, wait: 30000 });
+  clearCache();
+  return n + ' lesson(s): 30 Nov back as a booked date, cancelled by the tutor, the credit recorded';
+}
+
 /* EACH ONE-OFF JOB'S PROOF (owner, 30 Nov): what its result must look like, read from the Ledger after it runs; '' when it holds, else
    what is wrong. The runner (setup.gs autoMigrate_) marks a job done only when its proof holds. */
 function proofSessionLessons_() { const b = sessionWrong_(); return Object.keys(b).map(k => k + ': ' + b[k]).join('; '); }
@@ -551,6 +589,11 @@ const MIGRATIONS = [
     backups: [],
     what: "the regular clients' lessons not as their session rows say (a day range read as its ends, a paying parent listed as a learner, an online Meet link missed) made again",
     run: () => sessionDaysFix30NovRun_() },
+  { id: 'lesson-cancel-30nov',
+    retry: true,
+    proof: () => cancel30NovWrong_().join(', '),
+    what: "the paid term's 30 Nov lesson the tutor cancelled: back as a booked date (the paid invoice unchanged), not taught (no tutor pay), and the family's 2h40 credit recorded on the lesson",
+    run: () => cancel30NovRun_() },
   /* `people-availability-30nov` ran and did nothing on the items-backed people tab (its id spent); this is the job done right. */
   { id: 'people-availability-fix-30nov',
     proof: () => proofNoAvailability_(),
