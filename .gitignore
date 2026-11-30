@@ -26,8 +26,7 @@ data-private/
 backend/js/
 
 # BUILT ON DEPLOY (owner, 30 Nov): .github/workflows/pages.yml runs `node tools/build.js --fast` and serves these; git holds only their sources.
-# Still committed, though generated: blocks inside hand-edited files; data/settings/permissions.json (its see/ui rows are hand-kept); backend/cards-gen.gs and js/qaliases.js (pullFromGitHub reads them from
-# raw GitHub); js/finder-tags.js, tools/finder-tags.stamp, data/facet-graph.json and data/gen/ (their generators need data-private/).
+# Still committed, though generated: blocks inside hand-edited files; data/settings/permissions.json (its see/ui rows are hand-kept); js/finder-tags.js, tools/finder-tags.stamp, data/facet-graph.json and data/gen/ (their generators need data-private/).
 /bundle/
 /style.min.css
 /stamp.txt
@@ -35,3 +34,5 @@ backend/js/
 /data/settings/kinds.schema.json
 /docs/file-map.md
 /docs/derive-queue.md
+/backend/cards-gen.gs
+/js/qaliases.js

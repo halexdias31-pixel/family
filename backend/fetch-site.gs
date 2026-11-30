@@ -3,9 +3,11 @@
 /* FETCH A REPOSITORY FILE: the site's copy (the one the phones read) first, then raw.githubusercontent.com. `take(text, url)`
    returns the value, or null/undefined to try the next url (a throw does the same). Returns { got, url, said }: `got` is null
    when neither answered; `said` has one line per url that failed. */
+/* THE REPOSITORY'S RAW FILES (main), the fallback when the site's copy does not answer. */
+const RAW = 'https://raw.githubusercontent.com/halexdias31-pixel/family/main/';
 function fetchSiteThenRaw_(path, take, site) {
   const urls = [S(site || SITE_URL).replace(/\/*$/, '/') + path];
-  try { urls.push(RAW + path); } catch (err) { /* sync.gs is not in this scope */ }
+  urls.push(RAW + path);
   const said = [];
   for (let i = 0; i < urls.length; i++) {
     try {
