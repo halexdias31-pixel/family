@@ -200,9 +200,7 @@ function getFamilyVenues_(p, meAsked, viewerIsAdmin, venuesTab, payload) {
       fields: flat(VENUE_GROUPS).reduce((a, f) => { a[f] = S(r[f]); return a; }, {}),
       avail: availGridOut(r.availability)
     });
-    if (S(r.borough)) {
-      if (payload.dropdowns.boroughs.indexOf(S(r.borough)) === -1) payload.dropdowns.boroughs.push(S(r.borough));
-    }
+    /* THE BOROUGHS ARE THE OFFICIAL LIST (OPTION_SOURCES): a venue's own spelling never widens it. */
   });
 
   /* Only for an admin, and only on request — walking every row costs time, and a client has no use for a list of what needs fixing. § */

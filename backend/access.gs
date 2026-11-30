@@ -666,52 +666,33 @@ const MIGRATIONS = [
     retry: true,
     what: "the owner's first song: Closer, The Chainsmokers (featuring Halsey is derived from iTunes), on his list white girl party songs",
     run: () => songsSeed30NovRun_() },
+  /* THE TYPED OPTION ROWS GO (owner, 30 Nov): subjects, exam boards, boroughs, days and start times are derived (core.gs OPTION_DERIVED_);
+     their typed rows kept whole in a backup tab first, read back, then deleted (a re-run a no-op). */
+  { id: 'options-derived-30nov',
+    retry: true,
+    what: "the options tab's typed subject, exam board, borough, weekday and start time rows removed: each list comes from its source now (kept in backup_options_30nov first)",
+    run: () => optionsDerived30NovRun_() },
 ];
 
-/* THE PEOPLE TAB'S `availability` COLUMN, BACKED UP WHOLE (person_id and the cell, every row) AND READ BACK, THEN DELETED. Nothing reads it. */
+/* THE PEOPLE'S `availability` CELLS, BACKED UP (person_id and the cell) AND READ BACK, THEN CLEARED FROM EACH PERSON'S STORED DATA. The people
+   live in the items tab (a moved kind): a person's fields are one JSON cell, so the field is dropped from it, never a sheet column deleted. */
 function peopleAvail30NovRun_() {
   clearCache();
-  const t = read(TAB.people);
-  if (!t.sheet) return 'nothing to do';
-  const name = 'backup_people_availability_30nov';
-  /* PEOPLE LIVE IN THE ITEMS TAB (t.moved): the field is in each person's JSON and the kind's marker `_headers`, not a sheet column. The
-     first version of this job (`people-availability-30nov`) deleted a sheet column by the person headers' index — on the items tab, an empty
-     column past the data — and left every person's field; this one takes the field out of each JSON (backup first, read back). */
-  if (t.moved) {
-    const it = t.moved.items, col = it.headers.indexOf('data_1') + 1, parse = v => { try { return JSON.parse(S(v) || '{}'); } catch (e) { return null; } };
-    const rows = t.rows.map(r => ({ r, d: parse(it.sheet.getRange(r._item._row, col).getValue()) })).filter(x => x.d && Object.prototype.hasOwnProperty.call(x.d, 'availability'));
-    const marks = (t.moved.marks || []).map(m => ({ m, d: parse(m.data_1) })).filter(x => x.d && (x.d._headers || []).indexOf('availability') !== -1);
-    if (!rows.length && !marks.length) return 'nothing to do';
-    const ss = it.sheet.getParent(), bk = ss.getSheetByName(name) || ss.insertSheet(name);
-    const out = [['item_row', 'person_id', 'availability']].concat(rows.map(x => [x.r._item._row, S(x.d.person_id), S(x.d.availability)]));
-    bk.clearContents();
-    bk.getRange(1, 1, out.length, 3).setValues(out);
-    const back = bk.getRange(1, 1, out.length, 3).getValues();
-    if (back.length !== out.length || !out.every((r, i) => S(back[i][1]) === S(r[1]) && S(back[i][2]) === S(r[2])))
-      throw new Error('the backup did not read back - nothing removed');
-    rows.forEach(x => { delete x.d.availability; it.sheet.getRange(x.r._item._row, col).setValue(JSON.stringify(x.d)); });
-    marks.forEach(x => { x.d._headers = x.d._headers.filter(h => h !== 'availability'); setCell(it, x.m, 'data_1', JSON.stringify(x.d)); });
-    POST_WROTE = true;
-    clearCache();
-    return rows.length + ' person row(s) without availability (' + out.filter((r, i) => i && r[2]).length + ' filled, kept in ' + name + ')';
-  }
-  const c = t.headers.indexOf('availability');
-  if (c === -1) return 'nothing to do';
-  const ss = t.sheet.getParent(), bk = ss.getSheetByName(name) || ss.insertSheet(name);
-  const n = t.sheet.getLastRow(), ids = t.headers.indexOf('person_id');
-  const vals = n > 1 ? t.sheet.getRange(2, 1, n - 1, t.sheet.getLastColumn()).getValues() : [];
-  const rows = [['row', 'person_id', 'availability']].concat(vals.map((v, i) => [i + 2, ids === -1 ? '' : S(v[ids]), S(v[c])]));
-  bk.clearContents();
-  bk.getRange(1, 1, rows.length, 3).setValues(rows);
-  const back = bk.getRange(1, 1, rows.length, 3).getValues();
-  if (back.length !== rows.length || !rows.every((r, i) => S(back[i][2]) === S(r[2]) && S(back[i][1]) === S(r[1])))
-    throw new Error('the backup did not read back - the column is kept');
-  t.sheet.deleteColumn(c + 1);
+  const t = read(TAB.people), has = t.rows.filter(r => r.availability !== undefined && r.availability !== '');
+  if (!t.sheet || !has.length) return 'nothing to do';
+  const ss = t.sheet.getParent(), name = 'backup_people_availability_30nov', bk = ss.getSheetByName(name) || ss.insertSheet(name);
+  const rows = [['person_id', 'availability']].concat(has.map(r => [S(r.person_id), S(r.availability)]));
+  const n = bk.getLastRow(), old = n > 1 ? bk.getRange(2, 1, n - 1, 2).getValues().map(v => v.map(S).join('\u0001')) : [];
+  const add = rows.slice(1).filter(v => old.indexOf(v.join('\u0001')) === -1);
+  if (!n) bk.getRange(1, 1, 1, 2).setValues([rows[0]]);
+  if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, 2).setValues(add);
+  const now = bk.getRange(2, 1, bk.getLastRow() - 1, 2).getValues().map(v => v.map(S).join('\u0001'));
+  if (!rows.slice(1).every(v => now.indexOf(v.join('\u0001')) !== -1)) throw new Error('the backup did not read back - nothing was cleared');
+  has.forEach(r => { delete r.availability; storeSave_(t, r); });
   POST_WROTE = true;
   clearCache();
-  return rows.filter((r, i) => i && r[2]).length + ' filled cell(s) kept in ' + name + '; the column removed';
+  return has.length + ' availability cell(s) kept in ' + name + ' and cleared';
 }
-
 function songsSeed30NovRun_() {
   const t = read('songs');
   if (t.rows.some(r => S(r.itunes_id) === '1170699703')) return 'nothing to do';
@@ -721,13 +702,19 @@ function songsSeed30NovRun_() {
   return '1 song added';
 }
 
-function storeDropKinds_(kinds, backup) {
+/* THE TYPED ROWS OF THE DERIVED LISTS, the option kind's rows in the items tab whose list is derived: storeDropKinds_ backs them up whole and deletes them. */
+function optionsDerived30NovRun_() {
+  const listOf = r => { try { return S(JSON.parse(S(r.data_1) || '{}').list_name); } catch (e) { return ''; } };
+  return storeDropKinds_(['option'], 'backup_options_30nov', r => !!OPTION_DERIVED_[listOf(r)]);
+}
+
+function storeDropKinds_(kinds, backup, pick) {
   clearCache();
   const img = storeImg_(TAB.items, kinds);
   if (!img.sheet) throw new Error('no items tab');
   const H = img.headers, cells = r => H.map(h => (r[h] === undefined || r[h] === null ? '' : r[h]));
   const key = v => JSON.stringify(v.map(c => (c instanceof Date ? c.getTime() : String(c))));
-  const gone = img.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1).sort((a, b) => a._row - b._row);
+  const gone = img.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1 && (!pick || (S(r.id) !== STORE_MARK && pick(r)))).sort((a, b) => a._row - b._row);
   if (!gone.length) return 'nothing left to move';
   const ss = img.sheet.getParent(), bk = ss.getSheetByName(backup) || ss.insertSheet(backup);
   const held = () => { const n = bk.getLastRow(); return n > 1 ? bk.getRange(2, 1, n - 1, H.length).getValues().map(key) : []; };

@@ -829,16 +829,21 @@ function wordsClean_(v) {
 /* `optionList` was here — one named list from the options tab. § */
 
 
+/* THE LISTS FROM THEIR SOURCES (owner, 30 Nov: the typed option rows had typos): subjects and exam boards from the boards' specifications,
+   boroughs from the official London list (cards-gen.gs OPTION_SOURCES), days and start hours from the site's own week (AVAIL_DAYS, AVAIL_HOURS).
+   A typed row of one of these lists is never read (and is removed, backed up, by the job options-derived-30nov). */
+const OPTION_DERIVED_ = { subject: OPTION_SOURCES.subjects, exam_board: OPTION_SOURCES.boards, borough: OPTION_SOURCES.boroughs,
+  weekday: SHARED_SETTINGS.days.map(d => d[1]), start_time: SHARED_SETTINGS.hours.map(h => String(h).padStart(2, '0') + ':00') };
 function allOptions() {
   // band_type isn't a sheet list — a resource is banded by grade or by stage, and nothing else.
   // Declared here so the field renders as a dropdown rather than a free-text trap.
   const out = { band_type: ['grade', 'stage'] };
   read(TAB.options).rows.forEach(r => {
     const l = S(r.list_name), v = S(r.value);
-    if (!l || !v) return;
+    if (!l || !v || OPTION_DERIVED_[l]) return;
     (out[l] = out[l] || []).push(v);
   });
-  return out;
+  return Object.assign(out, OPTION_DERIVED_);
 }
 
 /* WHAT KIND OF THING each option is — academic, sporty, creative, and so on. § */
