@@ -157,6 +157,11 @@
   "roles": "grownUp"
  },
  {
+  "name": "lessonCame",
+  "handler": "postLessonCame_",
+  "roles": "grownUp"
+ },
+ {
   "name": "placeSave",
   "handler": "postPlaceSave_",
   "roles": [
