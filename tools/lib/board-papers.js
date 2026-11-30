@@ -9,18 +9,27 @@ const MONTHS = { JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06
 /* THE SPEC PAGES a subject page links to: [{ code, url }] */
 function specPages(layout, html, base) {
   const re = new RegExp(layout.spec, 'g'), out = new Map();
-  let m; while ((m = re.exec(html))) { const u = new URL(m[0].replace(/^href="|"$/g, ''), base).href.replace(/\/$/, ''); out.set(m[1], u); }
+  let m; while ((m = re.exec(html))) { const u = new URL(m[0].replace(/^href="|"$/g, ''), base).href.replace(/\/$/, ''); out.set(m[1].toUpperCase(), u); }
   return [...out].map(([code, url]) => ({ code, url }));
 }
-/* THE FILES on a resources page: [{ paper_id, role, url, name }] for each name the layout's grammar reads */
-function files(layout, html) {
-  const s = html.replace(/\\"/g, '"'), re = new RegExp(layout.listing, 'g'), name = new RegExp(layout.file, 'i'), out = [];
-  let m;
-  while ((m = re.exec(s))) {
-    const f = name.exec(m[1]); if (!f) continue;
-    const g = f.groups, mm = MONTHS[g.month.toUpperCase().slice(0, 3)]; if (!mm) continue;
-    out.push({ paper_id: 'P-' + layout.id + '-' + g.code.toUpperCase() + '-' + g.yy + mm + '-' + g.paper.toUpperCase(), role: layout.roles[g.role.toUpperCase()], url: m[2], name: m[1] });
+/* THE FILES on a resources page: [{ paper_id, role, url, name }]. One grammar for every board: `listing` reads each file's entry (named
+   groups: url, and any of name, code, paper, role, month, yy, yyyy); `file`, if given, reads more of them from the published name; `series`,
+   if given, is a heading (month, yy or yyyy) holding for the entries after it. A board is only these patterns, never code. */
+function files(layout, html, base) {
+  const s = html.replace(/\\"/g, '"'), name = layout.file && new RegExp(layout.file, 'i'), marks = [], out = [];
+  if (layout.series) for (const m of s.matchAll(new RegExp(layout.series, 'gi'))) marks.push({ at: m.index, series: m.groups });
+  for (const m of s.matchAll(new RegExp(layout.listing, 'g'))) marks.push({ at: m.index, entry: m.groups });
+  marks.sort((a, b) => a.at - b.at);
+  let series = {};
+  for (const k of marks) {
+    if (k.series) { series = k.series; continue; }
+    const f = name ? name.exec(k.entry.name || '') : null; if (name && !f) continue;
+    const g = Object.assign({}, series, k.entry, f ? f.groups : {});
+    const mm = MONTHS[String(g.month || '').toUpperCase().slice(0, 3)], yy = g.yy || String(g.yyyy || '').slice(2);
+    const role = layout.roles[String(g.role || '').toUpperCase()];
+    if (!mm || !yy || !role || !g.code || !g.paper) continue;
+    out.push({ paper_id: 'P-' + layout.id + '-' + g.code.toUpperCase() + '-' + yy + mm + '-' + g.paper.toUpperCase(), role, url: base ? new URL(g.url, base).href : g.url, name: g.name || g.url });
   }
-  return out.filter(x => x.role);
+  return out;
 }
 module.exports = { specPages, files, MONTHS };
