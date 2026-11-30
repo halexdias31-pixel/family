@@ -124,11 +124,16 @@ function models(r) {
   return out;
 }
 
-function figureMissing(r, stemHasFig) {
+function figureMissing(r, stemHasFig, stemHasTable) {
   if (/not transcribed|not reproduced|figure (is )?missing|diagram (is )?missing|image not available/i.test(S(r.examiner_note))) return 'figure not transcribed';
   const words = plain(r.html) + ' ' + plain(r.question) + ' ' + plain(r.lead);
   const has = S(r.diagram) || S(r.diagram_twin) || S(r.images) || S(r.figure) || stemHasFig || /<svg|<img/i.test(S(r.html) + S(r.lead));
   if (/\b(Figure|Fig\.)\s*\d/i.test(words) && !has) return 'refers to a Figure with no diagram';
+  /* WORDS THAT POINT AT A DRAWING THERE IS NOT (L2, 30 Nov): "the diagram", "shown below", "on the grid", "the graph shows", "the picture" */
+  if (!has && /\b(the diagram|diagram (?:shows|below)|shown (?:below|here|opposite|on the grid)|on the grid|the graph (?:shows|below)|the picture)\b/i.test(words)) return 'refers to a diagram with none';
+  if (!has && /\b(in|from|complete) the table\b|\bthe table (?:shows|below|gives)\b/i.test(words) && !stemHasTable && !/<table/i.test(S(r.html) + S(r.lead) + S(r.table) + S(r.cells))) return 'refers to a table with none';
+  /* A FIGURE MISSING A CORNER LETTER ITS WORDS NAME but do not place (L2, 30 Nov): withheld until the printed page is read */
+  if (/^\s*<svg\b/i.test(S(r.diagram))) { const l = require('./lib/vertex-labels.js').lacks(r.diagram, r.html); if (l.length) return 'figure lacks corner letter ' + l.join(''); }
   return '';
 }
 
@@ -209,6 +214,10 @@ function run(opts) {
   };
   /* figures held by a question's preamble rows (same paper, same question number) */
   const stemFig = new Set(), stemSvg = new Map();
+  /* A QUESTION'S OTHER PARTS: a figure or table on any part of the same question is the one its siblings' words point at */
+  rows.forEach(r => { const k = S(r.paper_id) + '#' + S(r.question);
+    if (/<table/i.test(S(r.html) + S(r.lead))) stemFig.add(k + '#table');
+    if (r.kind !== 'preamble' && (S(r.diagram) || S(r.diagram_twin) || S(r.images) || S(r.figure) || /<svg|<img/i.test(S(r.html)))) stemFig.add(k + '#part'); });
   rows.forEach(r => {
     if (r.kind !== 'preamble') return;
     const k = S(r.paper_id) + '#' + S(r.question);
@@ -236,7 +245,7 @@ function run(opts) {
       /* AND ONE WHOSE LEDGER HOLDS AN ANSWER BUT NO KEY: the tutor's, as below (owner, 18 Nov). */
       if (/\banswer\b/.test(S(r.lib_has)) && /\bhtml\b/.test(S(r.lib_has))) return ['tutor', 'answer only in the Ledger, no key yet'];
       return ['broken', S(r.lib_has) ? 'words only in the Ledger, no key listed' : 'no question text']; }
-    const fig = figureMissing(r, stemFig.has(S(r.paper_id) + '#' + S(r.question)));
+    const q = S(r.paper_id) + '#' + S(r.question), fig = figureMissing(r, stemFig.has(q) || stemFig.has(q + '#part'), stemFig.has(q + '#table'));
     if (fig) return ['broken', fig];
     ready();
     ctx.__r = r;

@@ -103,6 +103,24 @@ function owed(svg, html) {
   const want = named(html), ask = asked(html), have = drawn(svg);
   return [...want].filter(c => !ask.has(c) && !have.has(c));
 }
+/* THE LETTERS THE WORDS PLACE: "M is the midpoint of AB", "Point B has coordinates (16, 0)", "M is the point on DA such that",
+   "OCD is a straight line so that", "cuts OB at the point N" -- the child finds these from the words, so the drawing need not show them */
+function placed(html) {
+  const t = plain(html), out = new Set();
+  [/\b(?:point |vertex )?([A-Z])\s+(?:is|lies)\s+(?:the|a)\s+(?:mid-?point|point)\b/gi, /\bpoint\s+([A-Z])\s+(?:has|is|lies)\b/gi,
+   /\b([A-Z])\s+has coordinates\b/g, /\bat the point\s+([A-Z])\b/gi].forEach(re => { let m; while ((m = re.exec(t))) out.add(m[1]); });
+  /* "OCD is a straight line so that OC : CD": the line's new letters are placed by the ratio */
+  [...t.matchAll(/\b([A-Z]{2,4}) is a straight line,? (?:so|such) that\b/g)].forEach(m => m[1].split('').forEach(c => out.add(c)));
+  return out;
+}
+/* THE LETTERS A FIGURE LACKS: owed, and not placed by the words -- the printed page is needed (tools/validate-questions.js withholds it) */
+function lacks(svg, html) {
+  const p = placed(html), have = drawn(svg);
+  /* "Points A, B and C are marked on the grid. ABCD is a rectangle": a named four-sided shape's one corner not drawn is the child's to find */
+  [...plain(html).matchAll(/\b([A-Z]{4}) is an? (?:rectangle|square|parallelogram|kite|trapezium|rhombus)\b/g)].forEach(m => {
+    const gone = m[1].split('').filter(c => !have.has(c)); if (gone.length === 1) p.add(gone[0]); });
+  return owed(svg, html).filter(c => !p.has(c));
+}
 /* THE ONE MENDER: a figure given every letter its question names that the drawing can say where; unchanged when it cannot */
 function mend(svg, html) {
   if (!/^\s*<svg\b/i.test(String(svg || ''))) return svg;
@@ -110,4 +128,4 @@ function mend(svg, html) {
   const want = new Set(named(html));
   return byCoords(svg, want) || byPolygon(svg, want) || svg;
 }
-module.exports = { named, asked, drawn, owed, mend };
+module.exports = { named, asked, drawn, owed, placed, lacks, mend };
