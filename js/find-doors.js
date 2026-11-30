@@ -7,6 +7,19 @@ const DOOR_FIELD = 'kindLabel';
 const bookingFilters_ = () => { const m = kindMap_().bookform || {}; return [{ field: DOOR_FIELD, value: kindUnder_('bookform') }, { field: 'forLabel', value: m.group }]; };
 
 
+/* THE AGE RULE IS ONE FACT (owner, 30 Nov: no hand lists): adulthood at 18 in UK law; the Over/Under words are said from it. */
+const ADULT_AGE_ = 18;
+const ageWord_ = adult => (adult ? 'Over ' : 'Under ') + ADULT_AGE_;
+/* A PROFILE DOOR'S ORDER IS THE ROLES TABLE'S (owner, 30 Nov): a word is a role id, alias, rank or see-word; it stands at its see-role
+   (child, family, tutor, admin, SHARED roles.see), the age words after; -1 for a word the table does not know. */
+function roleDoorRank_(w) {
+  const k = String(w || '').toLowerCase();
+  const age = k.match(/^(over|under) (\d+)$/);
+  if (age) return SEE_ROLES.length + (age[1] === 'under' ? 1 : 0);
+  const id = ROLES_.ids[k] ? k : ROLE_ALIASES[k];
+  const see = ROLE_THREE_[k] || (id && (ROLE_THREE_[id] || ROLE_THREE_[ROLES_.ids[id].rank])) || (SEE_ROLES.indexOf(k) !== -1 ? k : '');
+  return see ? SEE_ROLES.indexOf(see) : -1;
+}
 /* ---------- PROFILES: who they are is the menu; admin-only answers are asked by rank ---------- */
 function profileTypes_(p, tutor) {
   const out = [], role = String((p && p.role) || ''), admin = seeMay_('find:admin-tags');
@@ -19,8 +32,8 @@ function profileTypes_(p, tutor) {
     if (/apprentice/i.test(role)) out.push('Apprentice');
     if (/admin/i.test(role)) out.push('Admin');
     const age = Number(p && p.age);
-    if (age > 0) out.push(age >= 18 ? 'Over 18' : 'Under 18');
-    else if (p && p.over18 !== undefined && p.over18 !== '') out.push(p.over18 === true || /^(true|yes|1)$/i.test(String(p.over18)) ? 'Over 18' : 'Under 18');
+    if (age > 0) out.push(ageWord_(age >= ADULT_AGE_));
+    else if (p && p.over18 !== undefined && p.over18 !== '') out.push(ageWord_(p.over18 === true || /^(true|yes|1)$/i.test(String(p.over18))));
   }
   return out;
 }
