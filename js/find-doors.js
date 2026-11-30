@@ -249,7 +249,7 @@ function doorItems_() {
 /* AND QUESTIONS AND PRACTICE (owner, 18 Nov: guests do questions too), by the one row `item` question:read for `anyone`. */
 /* AND EVERY WHAT-FOR GROUP THAT HOLDS NOBODY'S PERSONAL DATA (owner, 18 Nov: "guests see everything"): Tools.
    Profiles stay signed in — they hold children's names and words (rule: a child's data only to the child, parents, tutors, admins). */
-/* Each by its own permissions row, `item` <group>:read for `anyone` (actions.json); Library and Practice answer by card below, not by group. */
+/* Each by its own permissions row, `item` <group>:read for `anyone` (kinds.json `posts`); Library and Practice answer by card below, not by group. */
 const guestGroups_ = () => typeof can_ !== 'function' ? [] : groupOrder_().filter(g => can_('anyone', 'item', String(g).toLowerCase() + ':read'));
 /* AND EVERY KIND kinds.json opens to `anyone` (`see.who`; owner, 28 Nov: "normal access to everything"): the tutor directory, venues, levels, their prices hidden (roles.may.prices). */
 const guestKind_ = x => !!x && String((((ITEM_KINDS.kinds || {})[x.kind] || {}).see || {}).who || '').split(',').map(w => w.trim()).indexOf('anyone') !== -1;

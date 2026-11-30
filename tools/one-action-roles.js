@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /* @family. — tools/one-action-roles.js THE NO-WIDENING CHECK (rule 1.75, owner 22 Nov: queue step 6). The old action names were folded into */
-/* kind:verb items, the old names kept as aliases (actions.json `item`). Frozen in tools/data/action-roles-before.json is who might call each */
+/* kind:verb items, the old names kept as aliases (kinds.json `posts` `item`). Frozen in tools/data/action-roles-before.json is who might call each */
 /* name before; this reads who may now, from the generated backend tables themselves (PERMISSIONS, ITEM_PERMISSIONS, postActions_, RUNNABLE), */
 /* and fails the build on a name now open to a tier it was not, a name no longer answered, or an item door wider than any old name it stands for. */
 'use strict';
 const { text, srcFiles, report, main, read } = require('./lib/gen.js');
 
 function run() {
-  const bad = [], before = read('tools/data/action-roles-before.json'), A = read('data/settings/actions.json');
+  const bad = [], before = read('tools/data/action-roles-before.json'), A = require('./lib/site-data.js').posts();
   const gs = srcFiles('backend', /\.gs$/).map(f => text(f)).join('\n');
   const table = re => { const m = gs.match(re); if (!m) { bad.push('backend/: no ' + re); return {}; } return new Function('return ' + m[1])(); };
   const P = table(/const PERMISSIONS = (\{[\s\S]*?\n\});/), IP = table(/const ITEM_PERMISSIONS = (\{[\s\S]*?\n\});/);

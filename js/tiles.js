@@ -172,7 +172,7 @@ function tile_(o) {
   /* ONE MAKER, ANY AMOUNT (950): a place passes one tile's data, a list of them, or nothing when it has none to show. */
   if (Array.isArray(o)) return o.map(tile_).join('');
   if (!o) return '';
-  /* ITS FACE FROM ITS ROW (actions.json `word`, a words.json key, and `icon`): a place passes the act; what it passes itself wins. */
+  /* ITS FACE FROM ITS ROW (kinds.json `posts` `word`, a words.json key, and `icon`): a place passes the act; what it passes itself wins. */
   const face = o.act && typeof ACTION_FACES !== 'undefined' && ACTION_FACES[o.act];
   if (face) o = Object.assign({}, face.icon ? { icon: face.icon } : {}, face.word ? { label: text_(face.word) } : {}, o);
   /* A FORM'S STEP (950) IS A WORD, NOT A MARK: `form: true` draws the one `.btn` (44px up); `kind` quiet, danger or ghost. */

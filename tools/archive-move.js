@@ -75,7 +75,7 @@ function run() {
       if (missed.length || process.argv.includes('--prove')) console.log('  --prove: ' + (missed.length ? 'missed break(s) ' + missed.join(', ') : 'every break caught'));
       return !missed.length; }]);
   }
-  const K = SD.kinds(), A = K.archive || {}, acc = text('backend/access.gs'), map = text('js/map.js'), actions = text('data/settings/actions.json');
+  const K = SD.kinds(), A = K.archive || {}, acc = text('backend/access.gs'), map = text('js/map.js'), actions = JSON.stringify(SD.posts());
   const job = (/\nfunction archive28NovRun_\(\) \{[\s\S]*?\n\}\n/.exec(acc) || [''])[0];
   checks.push(['the kind is declared once, in kinds.json: a title, free fields and text, found from the store', () => !!A.list && ['title', 'fields', 'text'].every(f => A.list.fields.some(F => F.f === f)) && (A.find || {}).from === 'store' && (A.sheet.owner || [])[0] === 'person_id']);
   checks.push(['only its person and an admin see it', () => String((A.see || {}).who).split(',').map(s => s.trim()).sort().join() === 'admin,self']);
