@@ -126,7 +126,9 @@ async function role(browser, name, user, report) {
   }
   /* FIND'S OWN TREE: each chip of the menu card, path replayed from home, to DEPTH */
   const chips = () => page.evaluate(() => [...document.querySelectorAll('.find-menu [data-do]')].filter(e => e.offsetParent && !/^sign|drop|remove|change|signout/.test(e.getAttribute('data-do')) && !/^(Remove|Change) /.test(e.getAttribute('aria-label') || '')).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim()).filter(Boolean));
-  const press = async t => { const el = page.locator('.find-menu [data-do]:not([data-do^="sign"])', { hasText: t }).first(); await el.click({ timeout: 3000 }); };
+  /* only a chip on screen, the exact name before a name containing it (a hidden or longer chip took the click and timed out, 30 Nov) */
+  const press = async t => { const all = page.locator('.find-menu [data-do]:not([data-do^="sign"]):visible'), ex = all.filter({ hasText: new RegExp('^\\s*' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$') });
+    await ((await ex.count()) ? ex : all.filter({ hasText: t })).first().click({ timeout: 5000 }); };
   /* GIVEN PATHS (--path "A › B › C", repeatable): pressed in order from home, each step checked and its card count said */
   if (PATHS.length) {
     for (const p of PATHS) { await home(); const trail = [];
