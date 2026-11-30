@@ -737,8 +737,8 @@ function schemeOwed_(x) {
 }
 /* SHOW OR HIDE THE ANSWER, one tile that says which way it goes */
 const qaToggleOpts_ = (k, open) => open
-  ? { icon: 'hide', label: 'Hide the answer', note: 'one tap', act: 'qa-hide', cls: 'qa-toggle', data: { k: k } }
-  : { icon: 'show', label: 'Show the answer', note: 'one tap', act: 'qa-show', cls: 'qa-toggle', data: { k: k } };
+  ? { note: 'one tap', act: 'qa-hide', cls: 'qa-toggle', data: { k: k } }
+  : { note: 'one tap', act: 'qa-show', cls: 'qa-toggle', data: { k: k } };
 const qaToggle_ = (k, open) => tile_(qaToggleOpts_(k, open));
 /* `inRow`: a part of a whole question, whose toggle and Help are in its one tool row, so this card holds no row of its own;
    `bare`: drawn inside a card that already wears the part's tags (Answers only), so not a second tag row under the first (18 Nov). */

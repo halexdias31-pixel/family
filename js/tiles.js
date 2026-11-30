@@ -172,8 +172,9 @@ function tile_(o) {
   /* ONE MAKER, ANY AMOUNT (950): a place passes one tile's data, a list of them, or nothing when it has none to show. */
   if (Array.isArray(o)) return o.map(tile_).join('');
   if (!o) return '';
-  /* ITS FACE FROM ITS ROW (actions.json `label`, `icon`): a place passes the act; what it passes itself wins. */
-  if (o.act && typeof ACTION_FACES !== 'undefined' && ACTION_FACES[o.act]) o = Object.assign({}, ACTION_FACES[o.act], o);
+  /* ITS FACE FROM ITS ROW (actions.json `word`, a words.json key, and `icon`): a place passes the act; what it passes itself wins. */
+  const face = o.act && typeof ACTION_FACES !== 'undefined' && ACTION_FACES[o.act];
+  if (face) o = Object.assign({}, face.icon ? { icon: face.icon } : {}, face.word ? { label: text_(face.word) } : {}, o);
   /* A FORM'S STEP (950) IS A WORD, NOT A MARK: `form: true` draws the one `.btn` (44px up); `kind` quiet, danger or ghost. */
   /* EVERY OTHER FORM CONTROL IS THIS ONE TOO (rule 8): `look` replaces the .btn class (a poll row, a week cell), `html` is trusted inner markup. */
   if (o.form) return `<button type="${o.submit ? 'submit' : 'button'}" class="${esc(o.look || 'btn' + (o.kind ? ' ' + o.kind : '') + (o.cls ? ' ' + o.cls : ''))}"${
@@ -321,18 +322,18 @@ function isMe_(x) {
 /* BOOK THIS TUTOR: never on your own card or a child's; the tutor card and Find › Profiles share it (1150). */
 function bookOpts_(x) {
   const t = (x && x.row) || {};
-  return !isMe_(x) && !!may_('prices') && t.listed !== false ? { icon: 'book', label: 'Book', tone: 'buy',
+  return !isMe_(x) && !!may_('prices') && t.listed !== false ? { tone: 'buy',
     act: 'book-with', data: { tutor: x.name || '' } } : null;
 }
 function tutorOpts_(x) {
   const t = x.row || {};
   return [/* BOOK, FIRST (owner, 7 Nov): Find › Booking with this tutor's row answered. */ bookOpts_(x),
     /* THEIR INTRO VIDEO: the uploaded one plays on the card (`intro-play`); an older row's link still goes out. */
-    String(t.videoFile || '').trim() ? { icon: 'play', label: text_('watch-intro'), act: 'intro-play', data: { file: t.videoFile } }
+    String(t.videoFile || '').trim() ? { act: 'intro-play', data: { file: t.videoFile } }
       : /^https?:\/\//i.test(String(t.mediaUrl || '')) ? { icon: 'play', label: text_('watch-intro'), href: t.mediaUrl } : null,
     typeof cardEditOpts_ === 'function' ? cardEditOpts_(x) : null,
     /* SHARE MY PROFILE (400, 412): on your own tutor card, in Find › Profiles › Tutor since its column went (16 Nov). */
-    USER && isMe_(x) && may_('staff') && t.handle ? { icon: 'share', label: 'Share my profile', note: 'your link', act: 'tutor-share', data: { handle: t.handle } } : null,
+    USER && isMe_(x) && may_('staff') && t.handle ? { note: 'your link', act: 'tutor-share', data: { handle: t.handle } } : null,
     x.key ? { icon: t.listed === false ? 'hide' : 'show', label: t.listed === false ? text_('not-listed') : 'Listed', tone: 'admin',
       on: t.listed !== false, act: 'set-listed', note: t.listed === false ? 'clients cannot see them' : 'clients can see them',
       /* THE ID AS WELL AS THE NAME: `x.key` is a display name, which `findPerson` only falls back to. */
@@ -345,14 +346,14 @@ function tutorOpts_(x) {
 
 /* ---------- A SUBJECT § */
 function subjectOpts_(x) {
-  return { icon: 'book', label: text_('book-this'), act: 'book-with', data: { name: '', subject: x.name || '' } };
+  return { label: text_('book-this'), act: 'book-with', data: { name: '', subject: x.name || '' } };
 }
 
 
 /* ---------- A LEVEL § */
 function levelOpts_(x) {
   const t = x.row || {};
-  return { icon: 'book', label: t.listed === false ? text_('not-on-the-booking-form') : text_('book-this'),
+  return { label: t.listed === false ? text_('not-on-the-booking-form') : text_('book-this'),
               note: t.listed === false ? 'add it to the options tab' : '',
               off: t.listed === false,
               act: 'book-with', data: { name: '', level: x.name || '' } };
@@ -367,7 +368,7 @@ const CARD_EXTRAS_ = { tutor: tutorOpts_, subject: x => tile_(subjectOpts_(x)),
   level: x => tile_(levelOpts_(x)), receipt: x => tile_(jobOpts_(x)), talmud: x => tile_(window.talmudOpts_(x)) };
 function cardCore_(x) {
   const one = {
-    share: () => tile_({ icon: 'share', label: 'Share', act: 'card-share', data: { key: x.key } }),
+    share: () => tile_({ act: 'card-share', data: { key: x.key } }),
     fav: () => tile_(favOpts_(x)),
     suggest: () => (typeof suggestOptsFor_ === 'function' ? tile_(suggestOptsFor_(x)) : ''),
     top: () => tile_({ label: 'Top', act: 'find-top' }) };

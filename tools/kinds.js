@@ -40,9 +40,9 @@ function run() {
     /* THE ONE TAG SET (owner, 23 Nov): data/settings/tags.json, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* THE CARDS' ACTIONS (UI derive, owner 29 Nov, axiom 4): each kind's kinds.json `actions` {name, icon, label, audience, tone}, drawn by kcActRow_. */
     + 'const ACTION_CARDS = ' + JSON.stringify(SD.actionCards()) + ';\n'
-    /* EACH TILE'S FACE (owner, 30 Nov): an actions.json row's `label` and `icon`, which tile_ wears for that act unless a place says otherwise. */
+    /* EACH TILE'S FACE (owner, 30 Nov): an actions.json row's `word` (a words.json key) and `icon`, which tile_ wears for that act unless a place says otherwise. */
     + 'const ACTION_FACES = ' + JSON.stringify(Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/actions.json'), 'utf8')).actions
-      .filter(a => a.label != null || a.icon != null).map(a => [a.name, Object.assign({}, a.label != null ? { label: a.label } : {}, a.icon != null ? { icon: a.icon } : {})]))) + ';\n'
+      .filter(a => a.word != null || a.icon != null).map(a => [a.name, Object.assign({}, a.word != null ? { word: a.word } : {}, a.icon != null ? { icon: a.icon } : {})]))) + ';\n'
     + 'const CARD_TAGS = ' + JSON.stringify((t => ({ max: t.max, kinds: t.kinds }))(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/tags.json'), 'utf8')))) + ';\n';
   const file = path.join(ROOT, 'js/kinds.js');
   let have = '';

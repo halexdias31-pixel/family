@@ -18,8 +18,8 @@ const wfSpec_ = of => ({ card: 'acct:workfile', hook: 'workfile-card', title: te
 const wfTeach_ = of => !!USER && String(of) === String(USER.personId || '') && typeof rank_ === 'function' && rank_() === 'staff';
 const wfNote_ = text => ({ type: 'group', tag: 'p', look: 'note', text });
 const wfTiles_ = of => { const s = wfOf_(of);
-  return (s.pending.length ? [{ icon: 'save', label: 'Save to file', note: s.pending.length + ' ' + plural_(s.pending.length, 'page'), act: 'wf-save', cls: 'is-submit', data: { of } }] : [])
-    .concat({ icon: 'photo', label: 'Scan a page', note: 'camera or photos', act: 'wf-pick', data: { of } }); };
+  return (s.pending.length ? [{ note: s.pending.length + ' ' + plural_(s.pending.length, 'page'), act: 'wf-save', cls: 'is-submit', data: { of } }] : [])
+    .concat({ note: 'camera or photos', act: 'wf-pick', data: { of } }); };
 /* THE INSIDES AS BLOCKS: `inCard` leaves the scan and save tiles to the card's row. */
 function wfBody_(of, inCard) {
   const s = wfOf_(of);
@@ -30,7 +30,7 @@ function wfBody_(of, inCard) {
   const line = (text, box) => ({ type: 'group', tag: 'label', look: 'wf-line', text: text + ' ', blocks: [box] });
   const pend = s.pending.length ? { type: 'group', look: 'wf-pend', blocks: [{ type: 'group', look: 'qp-work-pics', blocks: s.pending.map((p, i) => ({ type: 'group', tag: 'span', look: 'qp-work-pic',
       blocks: [{ type: 'media', kind: 'image', src: p, title: 'New page ' + (i + 1) }],
-      tiles: [{ form: true, look: 'qp-work-x', act: 'wf-x', data: { of, i }, aria: 'Remove page ' + (i + 1), label: '×' }] })) },
+      tiles: [{ form: true, look: 'qp-work-x', act: 'wf-x', data: { of, i }, aria: 'Remove page ' + (i + 1) }] })) },
     line('Title', { type: 'control', attrs: { class: 'wf-title', 'data-of': of, maxlength: 80, placeholder: 'Optional' } }),
     line('Subject', { type: 'control', attrs: { class: 'wf-subject', 'data-of': of, maxlength: 40, placeholder: 'Optional' } })] } : null;
   return [pend, inCard ? null : { type: 'tiles', tiles: wfTiles_(of).reverse() },
@@ -46,8 +46,8 @@ function wfList_(of) {
     blocks: [r.thumb ? { type: 'media', kind: 'image', look: 'wf-thumb', src: r.thumb } : { type: 'group', tag: 'span', look: 'wf-thumb', attrs: { 'aria-hidden': 'true' } },
       { type: 'group', tag: 'span', look: 'wf-what', blocks: [span('wf-name', r.title || r.subject || 'Scanned work'),
         span('wf-when note', wfDate_(r.at) + (r.subject && r.title ? ' · ' + r.subject : '') + ' · ' + String(r.pages || 1) + ' ' + plural_(r.pages, 'page') + (r.by && r.by !== 'you' ? ' · by ' + r.by : ''))] }],
-    tiles: [{ icon: 'open', label: 'Open', note: 'see the pages', act: 'wf-open', data: { id: r.id, title: r.title || 'Scanned work' } }]
-      .concat(s.mayDelete ? [{ icon: 'bin', label: 'Delete', note: 'from your file', act: 'wf-del', data: { id: r.id, of } }] : []) })) }];
+    tiles: [{ note: 'see the pages', act: 'wf-open', data: { id: r.id, title: r.title || 'Scanned work' } }]
+      .concat(s.mayDelete ? [{ note: 'from your file', act: 'wf-del', data: { id: r.id, of } }] : []) })) }];
 }
 const wfDate_ = ms => { try { return ms ? fmtDate_(Number(ms)) : ''; } catch (e) { return ''; } };
 /* THE CARD IS DRAWN AGAIN WHOLE from its spec, kept as the same element so its place in the column stays. */
@@ -144,7 +144,7 @@ on('wf-del', el => {
 
 /* AND UNDER A STUDENT SOMEONE ELSE MAY SEE (a parent's child, the admin's list): the same card, opened in place. */
 function workFileOpts_(pid, name) {
-  return pid ? ({ icon: 'doc', label: name ? String(name) : text_('work-on-file'), note: name ? 'their work on file' : 'their scanned pages', act: 'wf-see', data: { id: pid } }) : null;
+  return pid ? ({ label: name ? String(name) : text_('work-on-file'), note: name ? 'their work on file' : 'their scanned pages', act: 'wf-see', data: { id: pid } }) : null;
 }
 on('wf-see', el => {
   const pid = el.getAttribute('data-id'), row = el.closest('.tile-row') || el;
@@ -212,7 +212,7 @@ function histLoad_(of, day) {
 }
 /* AND UNDER A STUDENT SOMEONE ELSE MAY SEE, beside their Work on file: that student's day by day, opened in place (today first). */
 function histOpts_(pid, name) {
-  return pid ? ({ icon: 'doc', label: name ? String(name) + ' · progress' : 'Progress', note: 'their questions by day', act: 'hist-see', data: { id: pid } }) : null;
+  return pid ? ({ label: name ? String(name) + ' · progress' : 'Progress', note: 'their questions by day', act: 'hist-see', data: { id: pid } }) : null;
 }
 on('hist-see', el => {
   const pid = el.getAttribute('data-id'), row = el.closest('.tile-row') || el;

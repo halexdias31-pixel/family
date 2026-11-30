@@ -641,7 +641,7 @@ function jobPage_(j) {
   const pays = own.indexOf('job-pay') !== -1;
   const tiles = own
     /* ---------- AND SHARE, WHICH THE FORM HAD AND THE BOOKING ITSELF DID NOT § */
-    + tile_({ label: text_('share-this-booking'), act: 'book-share' })
+    + tile_({ act: 'book-share' })
     + (typeof suggestOpts_ === 'function' && j && j.id ? tile_(suggestOpts_('session', String(j.id), 'Booking')) : '')
     + (admin && typeof jobAdminOpts_ === 'function' ? tile_(jobAdminOpts_(j, stage, yes && !pays)) : '');
   /* THE REQUEST'S STANDING, one paragraph under the row (488). */

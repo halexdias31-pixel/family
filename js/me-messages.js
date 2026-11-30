@@ -162,8 +162,8 @@ function paidFromLink_() {
 /* ---------- THE ANSWER HALF HAD NO DOOR EITHER, UNTIL THE ACCOUNT COLUMN DREW IT § */
 function claimCard_(c) {
   return card_(cardBlock_({ type: 'msgBox', parts: [cardBlock_({ type: 'msgHead', text: c.from + ' says they are your parent' }),
-    tileRow_(tile_([{ form: true, label: 'Yes', act: 'claim-yes', data: { row: c.rowIndex } },
-      { form: true, label: 'No', act: 'claim-no', data: { row: c.rowIndex }, kind: 'quiet' }]), 'btn-row')] }));
+    tileRow_(tile_([{ form: true, act: 'claim-yes', data: { row: c.rowIndex } },
+      { form: true, act: 'claim-no', data: { row: c.rowIndex }, kind: 'quiet' }]), 'btn-row')] }));
 }
 
 /* WHO MAY ASK — the same test the tile carried, kept in one place so the card and its handler

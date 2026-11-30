@@ -65,7 +65,7 @@ function kidListSec_(held) {
     const first = String(nameBesideHandle_(f.title, f.handle) || f.title).trim();
     return { type: 'who', look: 'kid-item', whoLook: 'kid-who', name: first, handle: f.handle || '',
       face: { who: { pic: f.image, avatar: f.avatar, handle: f.handle, name: first, personId: f.personId }, o: { cls: 'kid-face', none: 'prof-none', size: 36 } },
-      tiles: held ? [] : [{ icon: 'key', label: 'New PIN', note: 'to sign in with', act: 'kid-pin', data: { id: f.personId, name: first.split(' ')[0] } }] };
+      tiles: held ? [] : [{ note: 'to sign in with', act: 'kid-pin', data: { id: f.personId, name: first.split(' ')[0] } }] };
   }) };
 }
 function childManageCard_() {
@@ -108,7 +108,7 @@ on('kid-pin', el => {
   document.querySelectorAll('.kid-pin-ask').forEach(x => x.remove());
   row.insertAdjacentHTML('afterend', cardBlock_({ type: 'section', look: 'kid-pin-ask', blocks: [
     { type: 'text', look: 'note', text: 'A new PIN for ' + who + ': their old PIN stops working, and they are signed out everywhere. You will see the new one once, to give them.' },
-    { type: 'tiles', tiles: [{ form: true, label: 'Make a new PIN', act: 'kid-pin-go', data: { id: id, name: who } }] }] }));
+    { type: 'tiles', tiles: [{ form: true, act: 'kid-pin-go', data: { id: id, name: who } }] }] }));
 });
 
 on('kid-pin-go', el => {
@@ -373,7 +373,7 @@ function rolesCard_() {
   const can = rolesPickable_() ? ROLE_PICKS.filter(([r]) => r !== 'tutor') : [];
   const picks = can.length ? [{ type: 'formRow', label: 'You are', control: { kind: 'select', look: 'role-pick-in', aria: 'Your role', value: 'client',
       options: can.map(([r, label]) => ({ value: r, text: label, data: { 'role-pick': r } })) } },
-    { type: 'tiles', tiles: [{ label: text_('save'), act: 'roles-save' }] }] : [];
+    { type: 'tiles', tiles: [{ act: 'roles-save' }] }] : [];
   const said = rolesSaid_();
   return setCard_({ card: 'acct:roles', title: 'Your roles', state: lensOn_() ? 'locked' : '', body: picks.concat(picks.length || said ? [{ type: 'paperNote', look: 'roles-said', live: true, text: said }] : []) });
 }

@@ -419,8 +419,8 @@ function qualSlot_(i, value, o) {
         { type: 'field', look: 'q-f q-school', caps: ['School, college or uni', 'Issued by'], blocks: [{ type: 'control',
           attrs: { type: 'text', 'data-me': f('_board'), value: q.board, autocomplete: 'off' } }] }] },
       cyc,
-      { type: 'group', look: 'tile-row q-tiles', tiles: [{ icon: 'save', label: 'Done', act: 'qual-done', data: { unlocked: '', at: i } },
-        { icon: 'bin', label: 'Remove', note: [q.subject, q.level].filter(Boolean).join(' ') || 'this one', act: 'qual-drop',
+      { type: 'group', look: 'tile-row q-tiles', tiles: [{ act: 'qual-done', data: { unlocked: '', at: i } },
+        { note: [q.subject, q.level].filter(Boolean).join(' ') || 'this one', act: 'qual-drop',
           data: { unlocked: '', at: i } }] }] }) });
 }
 /* THE FACE OF A LINE: the subject (on a subject's first line only), the notation, the teaching mark — none on a certificate, which is held and not taught § */

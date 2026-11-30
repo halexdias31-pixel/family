@@ -399,10 +399,10 @@ function dkPaint_() {
   const out = DK.say ? [{ type: 'text', text: DK.say }] : [];
   /* THE PRIVATE ADDRESS (owner, 21 Nov): owner-only; asked of the backend (docketAddress) when opened, never kept on the phone. */
   if (typeof may_ === 'function' && may_('owner')) {
-    out.push({ type: 'tiles', tiles: [{ label: text_('dk-addr-show'), act: 'dk-addr', cls: DK.addr != null ? 'is-submit' : '' }] });
+    out.push({ type: 'tiles', tiles: [{ act: 'dk-addr', cls: DK.addr != null ? 'is-submit' : '' }] });
     if (DK.addr != null) out.push({ type: 'section', head: text_('dk-addr-head'), blocks: [{ type: 'text', text: text_('dk-addr-say') },
       { type: 'group', look: 'dk-form', inner: formOf_('docket-address', { address: DK.addr }) },
-      { type: 'tiles', tiles: [{ label: text_('dk-addr-new'), act: 'dk-addr-new', tone: 'danger' }] }] });
+      { type: 'tiles', tiles: [{ act: 'dk-addr-new', tone: 'danger' }] }] });
   }
   box.innerHTML = cardBlocks_(out);
 }
@@ -544,10 +544,10 @@ function dkLessonLine_(ls, now) {
   /* THE PRICE where the copy carries one (never a child's: the server leaves it off); the paid tick, the owner's alone. */
   const price = 'perLessonPence' in ls ? dkPounds_(ls.perLessonPence) + ' a lesson' + (ls.end ? ' · ' + dkPounds_(ls.totalPence) + ' in all' : ' · until stopped') + (ls.term ? ' · ' + ls.term : '') + (ls.from ? ' (from ' + ls.from + ')' : '') : '';
   const tiles = [ls.meet ? { icon: 'join', label: 'Join', href: ls.meet, leave: true, cls: 'dk-join is-submit' } : null,
-    ls.paid && typeof ls.paid === 'object' && ls.term ? { icon: 'tick', label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
+    ls.paid && typeof ls.paid === 'object' && ls.term ? { label: (ls.paid[ls.term] ? 'Paid' : 'Not paid') + ' · ' + ls.term, act: 'dk-lpaid', cls: 'dk-lpaid' + (ls.paid[ls.term] ? ' is-submit' : ''),
       data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean)
     /* THE ONE-DATE SWAP (owner, 29 Nov): a learner's brothers and sisters, as the server sends them (`swaps`, siblingsOf), offered for the next lesson only. */
-    .concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ icon: 'tick', label: c.name + ' instead, that day',
+    .concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ label: c.name + ' instead, that day',
       act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []);
   return cardFold_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
     [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
@@ -562,8 +562,7 @@ function dkLeave_(at, lead) {
 /* THE MONEY ON THE OWNER'S DOCKET (owner, 28 Nov): the lessons' own derived items (the server's lessonMoneyPure_: "Invoice <family> — £X
    (N lessons)" from the booking's first day, "Pay <tutor> — £Y (N lessons)" from lessons taught), each ticked paid with lessonPaid. Never stored. */
 function dkMoneyLines_() {
-  return [].concat(...(DK.lessons || []).map(ls => (Array.isArray(ls.money) ? ls.money : []))).map(m => m.kind === 'end-date' ? { type: 'text', look: 'note dk-money', text: m.title } : ({ type: 'tiles', look: 'dk-money', tiles: [{ icon: 'tick',
-    label: m.title + (m.done ? ' · paid' : ''), act: 'dk-lpaid', cls: 'dk-lpaid dk-money' + (m.done ? ' is-submit' : ''), data: { id: m.lessonId, term: m.term, paid: m.done ? '' : '1' } }] }));
+  return [].concat(...(DK.lessons || []).map(ls => (Array.isArray(ls.money) ? ls.money : []))).map(m => m.kind === 'end-date' ? { type: 'text', look: 'note dk-money', text: m.title } : ({ type: 'tiles', look: 'dk-money', tiles: [{ label: m.title + (m.done ? ' · paid' : ''), act: 'dk-lpaid', cls: 'dk-lpaid dk-money' + (m.done ? ' is-submit' : ''), data: { id: m.lessonId, term: m.term, paid: m.done ? '' : '1' } }] }));
 }
 function dkLessonBlocks_(now) {
   const L = DK.lessons || [], M = dkMoneyLines_();
@@ -584,7 +583,7 @@ on('dk-lswap', el => { el.disabled = true; const g = k => el.getAttribute('data-
 const DK_MK_FIELDS = [['learner', 'Who it is for (a child of yours, or blank for you)'], ['tutor', 'Tutor'], ['subject', 'Subject'], ['venue', 'Place (one of your places, or Online)'], ['through', 'Booked through (@family, or the company)'], ['meet', 'Google Meet link (online)'], ['end', 'Last lesson (yyyy-mm-dd; every week until then; blank: until stopped)']];
 function dkMakeLessonForm_(i) {
   return [{ type: 'group', look: 'dk-form', blocks: DK_MK_FIELDS.map(([k, cap]) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', attrs: { 'data-dkml': k, maxlength: 200, 'aria-label': cap } }] })) },
-    { type: 'tiles', tiles: [{ icon: 'save', label: 'Make it a lesson', act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { icon: 'close', label: 'Close', act: 'dk-mk', data: { at: i } }] }];
+    { type: 'tiles', tiles: [{ act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { act: 'dk-mk', data: { at: i } }] }];
 }
 on('dk-mk', el => { const i = +el.getAttribute('data-at'); DK.mk = DK.mk === i ? -1 : i; CARD_OPEN.add('dk:' + i); dkRedraw_(); });
 on('dk-mksend', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i], card = el.closest('.card');

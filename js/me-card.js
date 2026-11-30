@@ -86,7 +86,7 @@ function cardEditOpts_(x) {
   /* YOUR OWN CARD'S EDIT IS ON YOUR SETTINGS COLUMN ALONE (464, `ownCardSetPage_`); nobody edits somebody else's (467). */
   if (own && !x.settings) return null;
   if (own ? !ownCardSections_(col).length : !isTutorsCol_(col)) return null;
-  return ({ icon: 'edit', label: 'Edit', note: own ? (isTutorsCol_(col) && may_('staff') ? 'your tutor card' : 'your card') : 'their card', act: 'card-edit',
+  return ({ note: own ? (isTutorsCol_(col) && may_('staff') ? 'your tutor card' : 'your card') : 'their card', act: 'card-edit',
                  tone: own ? '' : 'admin', data: { pid: t.personId, col } });
 }
 
@@ -243,10 +243,10 @@ function cardEditCards_(t, e, secs, setCol) {
   });
 }
 function cardSaveOpts_(pid, saveOff) {
-  return [{ icon: 'save', label: text_('save'), note: 'every change', act: 'card-save', off: !!saveOff, data: { pid } }, cardCancelOpts_(pid)];
+  return [{ note: 'every change', act: 'card-save', off: !!saveOff, data: { pid } }, cardCancelOpts_(pid)];
 }
 /* A SETTINGS SECTION KEEPS ITS CANCEL (what it puts back is the last save) and has no Save: it saves as typed (owner, 8 Nov). */
-const cardCancelOpts_ = pid => ({ icon: 'close', label: 'Cancel', note: 'put it back', act: 'card-cancel', data: { pid } });
+const cardCancelOpts_ = pid => ({ note: 'put it back', act: 'card-cancel', data: { pid } });
 const cardCancelTile_ = pid => tile_(cardCancelOpts_(pid));
 /* ---------- ONE LINE A THING, OPENING IN PLACE (docs/history/425) § */
 /* WHICH FOLDS ARE OPEN, as state and not in the DOM, so a repaint (a save, a figure pick) draws them as they were. */

@@ -12,9 +12,9 @@ function jobOpts_(x) {
     norm(sl.client) === norm(USER.name) && /^(paying|booked)$/i.test(String(sl.status || '')));
   const owed = typeof jobAccepted_ === 'function' && jobAccepted_(j) && !paid;
   return [
-    owed && !!may_('prices') ? { icon: 'pound', label: text_('pay-and-confirm'), tone: 'buy',
+    owed && !!may_('prices') ? { tone: 'buy',
       note: typeof fmtMoney_ === 'function' ? fmtMoney_(j.price || 0) : '', act: 'job-pay', data: { id: id } } : null,
-    { icon: 'undo', label: text_('withdraw-from-this'), act: 'job-leave', data: { id: id, paid: paid ? '1' : '' } }];
+    { act: 'job-leave', data: { id: id, paid: paid ? '1' : '' } }];
 }
 
 /* WHERE A BOOKING STANDS: no request waits on a tutor any more (owner, 27 Nov), so nothing to say. */
@@ -24,9 +24,9 @@ function requestSaid_() { return ''; }
 function joinOpts_(j, id) {
   if (!j || !j.canAsk || !id) return null;
   return norm(j.kind) === 'waitlist'
-    ? { icon: 'join', label: text_('take-a-seat'), tone: 'buy', note: 'charged once it fills',
+    ? { tone: 'buy', note: 'charged once it fills',
               act: 'job-take-seat', data: { id: id } }
-    : ({ icon: 'join', label: text_('ask-to-join'), tone: 'buy', note: 'the family say yes first',
+    : ({ tone: 'buy', note: 'the family say yes first',
               act: 'job-join', data: { id: id } });
 }
 
@@ -36,7 +36,7 @@ function jobAdminOpts_(j, stage, accepted) {
   const id = String((j && (j.id || j.jobId)) || '');
   if (!id) return null;
   /* TILES, NOT A ROW: the receipt's foot (`jobPage_`) is the one row they go in. */
-  return [{ icon: 'bin', label: 'Delete', tone: 'danger', note: 'ends it for everybody', act: 'job-delete', data: { id: id } }];
+  return [{ tone: 'danger', note: 'ends it for everybody', act: 'job-delete', data: { id: id } }];
 }
 
 

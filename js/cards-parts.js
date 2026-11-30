@@ -127,7 +127,7 @@ function kcFour_(x, rest, main) {
   /* NO STAR (owner, 24 Nov). */
   const star = '';
   /* A CARD IS STATIC (owner, 10 Nov): with no main of its own, Share leads; the card already shows everything it holds. */
-  const lead = main || pick(t => kcAct_(t) === 'card-share') || tile_({ icon: 'share', label: 'Share', act: 'card-share', off: !(x && x.key), data: { key: (x && x.key) || '' } });
+  const lead = main || pick(t => kcAct_(t) === 'card-share') || tile_({ act: 'card-share', off: !(x && x.key), data: { key: (x && x.key) || '' } });
   /* ONE BUTTON LAW (owner, 15 Nov): every action is its own visible tile, and all of them flow like words -- fill the line, then wrap. */
   const left = all.reduce((h, t) => h.replace(t, ''), [main, lead, star].reduce((h, t) => (t ? h.replace(t, '') : h), String(rest || '')));
   return cardBlock_({ type: 'group', tag: 'span', look: 'kc-four', inner: lead + star + all.join('') + left });
