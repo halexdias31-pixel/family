@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const WORDS = /\b(bible|scriptures?|prayers?|church fathers?|orthodox|theotokos|liturgy|trisagion|psalms?|jesus|holy spirit|saint \w+)\b/i;
-const files = execSync('git ls-files data/settings/kinds/240-docket.json js/map.js js/shared.js backend/access.gs backend/post-account.gs backend/post-booking.gs "tools/docket-*.js"',
+const files = execSync('git ls-files data/settings/kinds/240-docket.json js/map.js js/shared.js "backend/access*.gs" backend/post-account.gs "backend/post-booking*.gs" "tools/docket-*.js"',
   { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => f && f !== 'tools/docket-private.js');
 const bad = [];
 files.forEach(f => fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((l, n) => { const m = WORDS.exec(l); if (m) bad.push(f + ':' + (n + 1) + ' "' + m[0] + '"'); }));
