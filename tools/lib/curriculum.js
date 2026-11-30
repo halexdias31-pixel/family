@@ -44,7 +44,8 @@ function entries(dir) {
     const cd = path.join(abs, c); if (!fs.statSync(cd).isDirectory()) return;
     const files = fs.readdirSync(cd).filter(f => /\.json$/.test(f)).map(f => f.replace(/\.json$/, '')).filter(f => f !== HEADINGS);
     const order = Object.keys(SUBJECTS).filter(k => files.includes(k)).concat(files.filter(f => !SUBJECTS[f]).sort());
-    order.forEach(k => { const file = dir + '/' + c + '/' + k + '.json'; out.push(headingsOf({ country: c, subject: k, file, T: SD.json(file) })); });
+    /* only a subject's tree (a file with `nodes`): a country's other files (england/chain.json) are not subjects */
+    order.forEach(k => { const file = dir + '/' + c + '/' + k + '.json', T = SD.json(file); if (T && Array.isArray(T.nodes)) out.push(headingsOf({ country: c, subject: k, file, T })); });
   });
   return out;
 }

@@ -5044,250 +5044,1278 @@
  },
  "by_words": true,
  "templates": {
+  "dfe.en.x.critical-reading-and-comprehensi.s1": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.critical-reading-and-comprehensi.s2": [
+   "en-task-read"
+  ],
   "dfe.en.x.critical-reading-and-comprehensi.s3": [
    "en-term",
-   "en-underline"
+   "en-underline",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.critical-reading-and-comprehensi.s4": [
+   "en-task-read"
+  ],
+  "dfe.en.x.detailed-study.s1": [
+   "en-task-read"
   ],
   "dfe.en.x.detailed-study.s2": [
-   "en-read-novel"
+   "en-read-novel",
+   "en-task-read"
+  ],
+  "dfe.en.x.detailed-study.s3": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.detailed-study.s4": [
+   "en-task-read",
+   "en-task-speak"
   ],
   "dfe.en.x.grammar-and-vocabulary.s1": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.grammar-and-vocabulary.s10": [
-   "en-term"
+   "en-term",
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.grammar-and-vocabulary.s2": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.grammar-and-vocabulary.s3": [
+   "en-task-read"
+  ],
+  "dfe.en.x.grammar-and-vocabulary.s4": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.grammar-and-vocabulary.s5": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.grammar-and-vocabulary.s6": [
+   "en-task-write"
   ],
   "dfe.en.x.grammar-and-vocabulary.s7": [
-   "en-term"
+   "en-term",
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.grammar-and-vocabulary.s8": [
+   "en-task-read"
+  ],
+  "dfe.en.x.grammar-and-vocabulary.s9": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension-and-readin.s1": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading-comprehension-and-readin.s2": [
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.reading-comprehension-and-readin.s3": [
-   "en-term"
+   "en-term",
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension-and-readin.s4": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s1": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading-comprehension.s10": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s11": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s12": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s13": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s14": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s15": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s16": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s17": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s18": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s19": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s2": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s20": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s21": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s22": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s23": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s24": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s25": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s26": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s27": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s28": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s29": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s3": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s30": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s31": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading-comprehension.s32": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s33": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s34": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s35": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s36": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading-comprehension.s37": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s38": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s39": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s4": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s40": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s41": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s42": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading-comprehension.s43": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s44": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s45": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s46": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s47": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s48": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s49": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s5": [
+   "en-task-read",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.reading-comprehension.s50": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s51": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s52": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s53": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s54": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s55": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s56": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s57": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading-comprehension.s58": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s59": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s6": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s60": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s61": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s62": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s63": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s64": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-comprehension.s7": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s8": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-comprehension.s9": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading-word-reading.s1": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s10": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s11": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s12": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s13": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s14": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s15": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s16": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-word-reading.s17": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-word-reading.s18": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s19": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-word-reading.s2": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.reading-word-reading.s3": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s4": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s5": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading-word-reading.s6": [
+   "en-task-read"
   ],
   "dfe.en.x.reading-word-reading.s7": [
-   "en-apostrophe"
+   "en-apostrophe",
+   "en-task-read",
+   "en-task-speak",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.reading-word-reading.s8": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading-word-reading.s9": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s1": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s10": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s11": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading.s12": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s13": [
+   "en-task-read"
   ],
   "dfe.en.x.reading.s14": [
-   "en-underline"
+   "en-underline",
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading.s15": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s16": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s17": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading.s18": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s19": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s2": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s20": [
+   "en-task-read"
   ],
   "dfe.en.x.reading.s21": [
-   "en-read-novel"
+   "en-read-novel",
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s22": [
+   "en-task-read"
   ],
   "dfe.en.x.reading.s23": [
    "en-read-novel"
   ],
+  "dfe.en.x.reading.s24": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading.s25": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading.s26": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s27": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s28": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading.s29": [
+   "en-task-read"
+  ],
   "dfe.en.x.reading.s3": [
-   "en-read-novel"
+   "en-read-novel",
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.reading.s30": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s31": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s32": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s33": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.reading.s34": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s35": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s4": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s5": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s6": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s7": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s8": [
+   "en-task-read"
+  ],
+  "dfe.en.x.reading.s9": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.spoken-english.s1": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-english.s10": [
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-english.s11": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-english.s2": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-english.s3": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-english.s4": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-english.s5": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-english.s6": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-english.s7": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.spoken-english.s8": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-english.s9": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s1": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s10": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s11": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s12": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s13": [
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s14": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s15": [
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s2": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s3": [
+   "en-task-write"
+  ],
+  "dfe.en.x.spoken-language.s4": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s5": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s6": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s7": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s8": [
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.spoken-language.s9": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s1": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s10": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s11": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s12": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s13": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s14": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s15": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s16": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s17": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s18": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s19": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s2": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-composition.s20": [
    "en-underline",
-   "en-endmark"
+   "en-endmark",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s21": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s22": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-composition.s23": [
-   "en-underline"
+   "en-underline",
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s24": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s25": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s26": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s27": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s28": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s29": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s3": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s30": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s31": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-composition.s32": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-composition.s33": [
-   "en-endmark"
+   "en-endmark",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s34": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s35": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s36": [
+   "en-task-read"
+  ],
+  "dfe.en.x.writing-composition.s37": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
   ],
   "dfe.en.x.writing-composition.s38": [
-   "en-underline"
+   "en-underline",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s39": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s4": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s40": [
+   "en-task-read"
+  ],
+  "dfe.en.x.writing-composition.s41": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s42": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s43": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-composition.s44": [
    "en-underline",
-   "en-endmark"
+   "en-endmark",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s45": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s46": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s47": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s5": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s6": [
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s7": [
+   "en-task-read",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-composition.s8": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-composition.s9": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s1": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s10": [
    "en-affix-y12"
   ],
   "dfe.en.x.writing-transcription.s11": [
-   "en-affix-y12"
+   "en-affix-y12",
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s12": [
    "en-spell-y12",
-   "en-affix-y12"
+   "en-affix-y12",
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s13": [
-   "en-spell-y12"
+   "en-spell-y12",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s14": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s15": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s16": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s17": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s18": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s19": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s2": [
-   "en-spell-y12"
+   "en-spell-y12",
+   "en-task-read"
   ],
   "dfe.en.x.writing-transcription.s20": [
-   "en-spell-y12"
+   "en-spell-y12",
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
   ],
   "dfe.en.x.writing-transcription.s21": [
-   "en-spell-y12"
+   "en-spell-y12",
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s22": [
-   "en-spell-y12"
+   "en-spell-y12",
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s23": [
    "en-contract",
-   "en-apostrophe"
+   "en-apostrophe",
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s24": [
-   "en-apostrophe"
+   "en-apostrophe",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s25": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s26": [
-   "en-affix-y12"
+   "en-affix-y12",
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s27": [
    "en-spell-y12",
-   "en-affix-y12"
+   "en-affix-y12",
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s28": [
    "en-spell-y12",
-   "en-endmark"
+   "en-endmark",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s29": [
+   "en-copy-draw"
   ],
   "dfe.en.x.writing-transcription.s3": [
-   "en-spell-y12"
+   "en-spell-y12",
+   "en-task-read"
+  ],
+  "dfe.en.x.writing-transcription.s30": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s31": [
+   "en-task-write",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s32": [
+   "en-task-read",
+   "en-copy-draw"
   ],
   "dfe.en.x.writing-transcription.s33": [
-   "en-affix-y34"
+   "en-affix-y34",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s34": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s35": [
    "en-spell-y34",
-   "en-spell-y56"
+   "en-spell-y56",
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s36": [
-   "en-apostrophe"
+   "en-apostrophe",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s37": [
+   "en-task-read",
+   "en-task-write",
+   "en-copy-draw"
   ],
   "dfe.en.x.writing-transcription.s38": [
-   "en-endmark"
+   "en-endmark",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s39": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s4": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s40": [
+   "en-copy-draw"
   ],
   "dfe.en.x.writing-transcription.s41": [
-   "en-affix-y34"
+   "en-affix-y34",
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s42": [
-   "en-spell-y56"
+   "en-spell-y56",
+   "en-task-read",
+   "en-task-write",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s43": [
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s44": [
-   "en-affix-y34"
+   "en-affix-y34",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s45": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s46": [
+   "en-task-read",
+   "en-task-write",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s47": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-transcription.s48": [
+   "en-task-write",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s49": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s5": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s50": [
+   "en-task-write",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s6": [
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s7": [
+   "en-task-write",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-transcription.s8": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-transcription.s9": [
-   "en-affix-y12"
+   "en-affix-y12",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s1": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s10": [
-   "en-endmark"
+   "en-endmark",
+   "en-task-write",
+   "en-task-speak"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s11": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s12": [
-   "en-underline"
+   "en-underline",
+   "en-task-write",
+   "en-task-speak"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s13": [
    "en-underline"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s14": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s15": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s16": [
    "en-term",
-   "en-underline"
+   "en-underline",
+   "en-task-write",
+   "en-task-speak"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s17": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s18": [
-   "en-underline"
+   "en-underline",
+   "en-task-write",
+   "en-task-speak"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s19": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s2": [
+   "en-task-read"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s20": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s21": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s22": [
    "en-term",
-   "en-underline"
+   "en-underline",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s23": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s24": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s25": [
-   "en-apostrophe"
+   "en-apostrophe",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s26": [
-   "en-endmark"
+   "en-endmark",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s27": [
    "en-term",
-   "en-underline"
+   "en-underline",
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s28": [
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s29": [
-   "en-underline"
+   "en-underline",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s3": [
+   "en-task-read",
+   "en-task-write",
+   "en-copy-draw"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s30": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s31": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s32": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s33": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s34": [
    "en-term",
-   "en-underline"
+   "en-underline",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s35": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s36": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s37": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s38": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s39": [
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s4": [
-   "en-endmark"
+   "en-endmark",
+   "en-task-write",
+   "en-task-speak",
+   "en-copy-draw"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s40": [
-   "en-endmark"
+   "en-endmark",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s41": [
    "en-term",
-   "en-underline"
+   "en-underline",
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s5": [
+   "en-task-write",
+   "en-copy-draw"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s6": [
    "en-term",
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s7": [
    "en-term",
-   "en-underline"
+   "en-underline",
+   "en-task-write",
+   "en-task-speak"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s8": [
    "en-contract",
    "en-endmark",
-   "en-apostrophe"
+   "en-apostrophe",
+   "en-task-write",
+   "en-task-speak",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s9": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s1": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s10": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s11": [
+   "en-task-write"
   ],
   "dfe.en.x.writing.s12": [
-   "en-underline"
+   "en-underline",
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing.s13": [
    "en-underline",
-   "en-endmark"
+   "en-endmark",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s14": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s15": [
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing.s16": [
-   "en-underline"
+   "en-underline",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s17": [
+   "en-task-write",
+   "en-task-speak",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing.s18": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s19": [
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s2": [
+   "en-task-write"
   ],
   "dfe.en.x.writing.s20": [
-   "en-underline"
+   "en-underline",
+   "en-task-write"
   ],
   "dfe.en.x.writing.s21": [
    "en-underline",
-   "en-endmark"
+   "en-endmark",
+   "en-task-write"
   ],
   "dfe.en.x.writing.s22": [
-   "en-underline"
+   "en-underline",
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing.s23": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing.s24": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
   ],
   "dfe.en.x.writing.s25": [
    "en-underline",
-   "en-endmark"
+   "en-endmark",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s3": [
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s4": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing.s5": [
+   "en-task-speak"
+  ],
+  "dfe.en.x.writing.s6": [
+   "en-task-read",
+   "en-task-write",
+   "en-copy-draw"
+  ],
+  "dfe.en.x.writing.s7": [
+   "en-task-read",
+   "en-task-write"
   ],
   "dfe.en.x.writing.s8": [
-   "en-underline"
+   "en-underline",
+   "en-task-read",
+   "en-task-write"
+  ],
+  "dfe.en.x.writing.s9": [
+   "en-task-read",
+   "en-task-write",
+   "en-task-speak"
   ]
  }
 }
