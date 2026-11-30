@@ -96,7 +96,7 @@ Y5. **OPEN** Progress: every "Not started N papers" line labelled from its data 
 Y6. **OPEN** The undecided "Rename every username" admin tool removed until decided.
 Y7. **OPEN** "Picture: Your photo is your picture." cut.
 Y8. **OPEN** "Your manager" options are the admin roster derived from roles, not a hand list (check).
-Y9. **DONE (backend PR; owner runs `?run=hashPins` once, then `?run=forgetPinBackup` after sign-in is seen working)** SECURITY: sign-in PINs stored as a salted hash, not digits (booking.gs PIN compare); a migration hashes the existing ones (re-run a no-op, nobody locked out); PIN and kept checks run.
+Y9. **DONE (backend PR; migration pins-hashed-30nov runs itself; `?run=forgetPinBackup` drops the plain backup once sign-in is seen working)** SECURITY: sign-in PINs stored as a salted hash, not digits (booking.gs PIN compare); a migration hashes the existing ones (re-run a no-op, nobody locked out); PIN and kept checks run.
 
 ## OPEN, learning content (owner unpaused 30 Nov: "Unpause anything"), children first
 What Ernie (practice questions) and Finley (maths, English, sciences, past papers, library) meet this week comes first; the larger web/taxonomy work after.

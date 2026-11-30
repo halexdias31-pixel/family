@@ -445,6 +445,11 @@ const MIGRATIONS = [
     retry: true,
     what: "every venue photo that pointed at an outside site fetched once and kept on Drive (backup tab first)",
     run: () => venuePhotosIn30NovRun_() },
+  /* PINS STORED HASHED (Y9, owner 30 Nov): every plain PIN cell its salted hash (backup in script properties first; a re-run a no-op). */
+  { id: 'pins-hashed-30nov',
+    retry: true,
+    what: "every sign-in PIN on the people tab stored as a salted hash, never digits (the plain cells backed up in script properties first; `?run=forgetPinBackup` drops them)",
+    run: () => { const o = hashPins_(); if (o.error) throw new Error(o.error); return o; } },
 ];
 
 function storeDropKinds_(kinds, backup) {
