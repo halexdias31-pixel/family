@@ -40,3 +40,4 @@ backend/js/
 /data/settings/permissions.json
 data/settings/curriculum/*/crawled.json
 data/settings/kinds.schema.json
+/docs/co-change.md
