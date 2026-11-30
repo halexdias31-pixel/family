@@ -32,7 +32,7 @@ function setFor_(d) {
 
 function setCardFields_(d, extra) {
   /* ---------- EACH KIND'S CARD FIELDS (owner, 8 Nov): picture, title, tags and lines, comma lists of `KC_FIELDS` names (cards.js) ---------- */
-  const rows = extra['settings/card-fields'];
+  const rows = typeof CARD_FIELDS === 'undefined' ? [] : CARD_FIELDS;
   const list = v => libS(v).split(',').map(t => t.trim()).filter(Boolean);
   if (rows && rows.length) d.cardFields = Object.fromEntries(rows.filter(r => libS(r.kind).trim()).map(r => [libS(r.kind).trim(),
     { cls: libS(r.cls).trim(), pic: list(r.pic), title: list(r.title), tags: list(r.tags), lines: list(r.lines), tiles: list(r.tiles) }]));

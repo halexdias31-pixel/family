@@ -43,7 +43,7 @@ function inkParts() {
 /* THE EMAIL'S TAGS, FROM THE SITE'S ONE RULE (owner rule 1.1, 16 Nov): no hand table of facets or colours in the backend. */
 /* DIGEST_TAG_FIELDS: kinds.json's facets (site.facets and each kind's, SD.facets()) in its order (the site's one facet list, rule 1.80). */
 /* DIGEST_TAG_INK: each hue `hN` as style.css's `--hue-N`, the colour `[data-tag="hN"]` draws. */
-const cardTags = () => { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/tags.json'), 'utf8')); return { max: j.max, kinds: j.kinds }; };
+const cardTags = () => { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).tagSet; return { max: j.max, kinds: j.kinds }; };
 function tagParts() {
   const rows = SD.facets();
   const fields = rows.filter(r => r && r.field && r.active !== false && isFinite(Number(r.sort_order)) && String(r.sort_order) !== '')
@@ -56,7 +56,7 @@ function tagParts() {
   return '/* from data/settings/kinds.json facets and style.css --hue-N */\n'
     + 'const DIGEST_TAG_FIELDS = ' + JSON.stringify(fields).replace(/","/g, '", "') + ';\n'
     + 'const DIGEST_TAG_INK = ' + JSON.stringify(ink).replace(/":"/g, '": "').replace(/","/g, '", "') + ';\n'
-    /* THE ONE TAG SET (owner, 23 Nov): data/settings/tags.json, the site's js/kinds.js CARD_TAGS, read by the one picker tagsKept_. */
+    /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, the site's js/kinds.js CARD_TAGS, read by the one picker tagsKept_. */
     + 'const CARD_TAGS = ' + JSON.stringify(cardTags()) + ';';
 }
 /* THE PERSON FACT KEYS (kinds.json person.facts.keys, rule 1.80): the backend drops any fact whose `what` is not one. */
@@ -94,11 +94,11 @@ function formGapParts() {
   Object.values(kinds).forEach(k => Object.entries(k.forms || {}).forEach(([id, f]) => { if (f.gaps) out[id] = f.gaps; }));
   return '/* from data/settings/kinds.json forms.<id>.gaps */\nconst FORM_GAPS = ' + JSON.stringify(out) + ';';
 }
-/* THE FORM SPECS (data/settings/forms.json kinds, rules, cards) as FORM_SPECS in js/form.js: no hand copy to drift. */
+/* THE FORM SPECS (data/settings/kinds.json formSpecs kinds, rules, cards) as FORM_SPECS in js/form.js: no hand copy to drift. */
 const FORMS_RE = /\/\* FORMS:BEGIN[\s\S]*?\/\* FORMS:END \*\//;
 function formsBlock() {
-  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/forms.json'), 'utf8'));
-  return '/* FORMS:BEGIN — data/settings/forms.json, written by `node tools/build.js` (tools/cards-gen.js); edit the json, never this. */\n'
+  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).formSpecs;
+  return '/* FORMS:BEGIN — data/settings/kinds.json formSpecs, written by `node tools/build.js` (tools/cards-gen.js); edit the json, never this. */\n'
     + 'const FORM_SPECS = ' + JSON.stringify({ kinds: j.kinds, rules: j.rules, cards: j.cards }) + ';\n/* FORMS:END */';
 }
 function formsInto(file) {
@@ -161,11 +161,11 @@ function sharedInto(file) {
   src = SHARED_RE.test(src) ? src.replace(SHARED_RE, () => block) : src.replace(/^[^\n]*\n/, m => m + block + '\n');
   fs.writeFileSync(path.join(ROOT, file), src);
 }
-/* THE ONE LIST OF QUESTION TYPES (owner, 17 Nov): data/settings/qengine.json's types, phrases, row and its every-button list (buttons, cut), as QENGINE in js/qtypes.js. */
+/* THE ONE LIST OF QUESTION TYPES (owner, 17 Nov): data/settings/kinds.json qengine's types, phrases, row and its every-button list (buttons, cut), as QENGINE in js/qtypes.js. */
 const QENGINE_RE = /\/\* QENGINE:BEGIN[\s\S]*?\/\* QENGINE:END \*\//;
 function qengineInto(file) {
-  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/qengine.json'), 'utf8'));
-  const block = '/* QENGINE:BEGIN — data/settings/qengine.json, written by `node tools/build.js`; edit the json, never this. */\n'
+  const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).qengine;
+  const block = '/* QENGINE:BEGIN — data/settings/kinds.json qengine, written by `node tools/build.js`; edit the json, never this. */\n'
     + 'const QENGINE = ' + JSON.stringify({ types: j.types, phrases: j.phrases, row: j.row, buttons: j.buttons, cut: j.cut }) + ';\n/* QENGINE:END */';
   const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
   if (!QENGINE_RE.test(src)) throw new Error(file + ' has no QENGINE block');

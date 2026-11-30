@@ -1,7 +1,7 @@
 /* @family. — form.js ONE FORM MAKER (84a): every Settings card is drawn here from a spec, so spacing, buttons and labels cannot drift card to card. */
 
-/* THE SPECS ARE data/settings/forms.json (field kinds, rules, Settings cards), copied in below. An item's forms are its kind's, in kinds.json (ITEM_KINDS). */
-/* FORMS:BEGIN — data/settings/forms.json, written by `node tools/build.js` (tools/cards-gen.js); edit the json, never this. */
+/* THE SPECS ARE kinds.json `formSpecs` (field kinds, rules, Settings cards), copied in below. An item's forms are its kind's, in kinds.json (ITEM_KINDS). */
+/* FORMS:BEGIN — data/settings/kinds.json formSpecs, written by `node tools/build.js` (tools/cards-gen.js); edit the json, never this. */
 const FORM_SPECS = {"kinds":["text","number","money","choice","toggle","date","time","picture","list","pin","slider","phone","file","tick","hidden","long","ticks","toggles","search","timetable","many","doc","head","subjects","shelf","dob","shown"],"rules":[{"kind":"list","match":"^(qual_\\d+|job_\\d+|lib\\d+_|photo_\\d+)|^video$|^venues_ok$"},{"kind":"picture","match":"^photo$"},{"kind":"toggle","match":"^(dbs|active|listed|is_|has_|allow|paid|trackable|stealable)"},{"kind":"date","match":"_date$|^date_of_birth$|^dob_[dmy]$"},{"kind":"time","match":"^(m|tu|w|th|f|sa|su)\\d\\d$"},{"kind":"money","match":"rate|price|cost|fee|seat_cut"},{"kind":"number","match":"hours|km|fraction|pages|year|students|days|weeks|count|level_required|age_|_cut$"},{"kind":"choice","match":"^(borough|city|town|focus|favourite_colour)$"},{"kind":"text","match":""}],"cards":{"signing-in":{"title":"Signing in","ask":"pin-change","said":"pin-said"}}};
 /* FORMS:END */
 
@@ -59,7 +59,7 @@ function formToggleB_(t) {
     { type: 'group', tag: 'span', look: 'role-pick-say', text: [{ b: t.label }, ' ', { span: 'qtag', text: t.note || '' }] }] });
 }
 
-/* THE CARD: a title, then `groups` (backend field lists, forms.json's `settings` form), `ask` (a kinds.json form asked a field a step) or `toggles`; `spec.id` fills it from FORM_SPECS.cards. */
+/* THE CARD: a title, then `groups` (backend field lists, kinds.json `formSpecs`'s `settings` form), `ask` (a kinds.json form asked a field a step) or `toggles`; `spec.id` fills it from FORM_SPECS.cards. */
 /* Saving as you type is `autosaveHear_`, which hears every `.set-typed .me-form` this draws. */
 /* `mode`: 'edit' (the default: boxes that save as you type) or 'read' (every box shown and none taken, no Save, no status line). */
 function formCard_(spec) {
@@ -100,7 +100,7 @@ function formPhone_(cc, no, ccOpts, noAttrs) {
     + formLine_('', formInput_(`type="tel" data-me="${no}" inputmode="tel" autocomplete="off" ${noAttrs || ''}`));
 }
 
-/* ---------- A FORM FROM THE ITEM SHAPE (foundation 2): `formOf_(id, values, o)` draws forms.json's `forms[id]` — an item kind and its field list, in order. */
+/* ---------- A FORM FROM THE ITEM SHAPE (foundation 2): `formOf_(id, values, o)` draws kinds.json `formSpecs`'s `forms[id]` — an item kind and its field list, in order. */
 /* A field with `may` shows only if may_(may); a money field also needs may_('prices'), so a child never sees a price. */
 /* o: options {f: list}, kid, skip, only, vars ({x} in a name), was (the saved values a draft is kept against; default `values`), draftId (whose), */
 /* locked (ticks drawn disabled), with(f, x) (more for one box: label, readonly, extra), fields (the names, for a "list" or "groups" form), docs (picked photos by slot). */

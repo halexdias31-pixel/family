@@ -95,7 +95,7 @@ function qtRedraw_(card, x) {
   card.replaceWith(next);
   return next;
 }
-/* ---------- EVERY BUTTON SHOWN (owner, 23 Nov: "I want all to display"): data/settings/qengine.json `buttons`, in its order, on every part. */
+/* ---------- EVERY BUTTON SHOWN (owner, 23 Nov: "I want all to display"): kinds.json `qengine` `buttons`, in its order, on every part. */
 /* Each entry `act[|act][/tool]:icon:label`; a tile the part has fills its place, one it cannot use here is drawn greyed there; `cut` is not drawn. No More. */
 const QT_BUTTONS = (QENGINE.buttons || []).map(s => { const [k, icon, label] = String(s).split(':'), [acts, tool] = k.split('/'); return { acts: acts.split('|'), tool: tool || '', icon, label }; });
 const qtTileAct_ = t => (/\bdata-do="([^"]*)"/.exec(t) || [])[1] || '';

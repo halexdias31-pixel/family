@@ -129,7 +129,7 @@ function personFormHtml_(F) {
   const has = (p.parentIds || []).filter(Boolean);
   const kid = (p.roles || []).indexOf('student') !== -1;
   const pv = { first: p.firstName, last: p.lastName, email: p.email, dob: p.dob };
-  /* ALL OF IT forms.json's `person-form`: the names, the role ticks, email and birthday, then the parents' part, shown only for a child. */
+  /* ALL OF IT kinds.json `formSpecs`'s `person-form`: the names, the role ticks, email and birthday, then the parents' part, shown only for a child. */
   const fo = { draftId: F.id || 'new', options: { roles: peopleRolePicks_().map(([r, label]) => [r, label, (p.roles || []).indexOf(r) !== -1]),
     parents: has.map(id => [id, nameOf(id), true]),
     parent: [['', 'None']].concat(choices.filter(c => has.indexOf(c.personId) === -1).map(c => [c.personId, c.name])) } };
@@ -434,7 +434,7 @@ on('pa-again', () => { PERSON_ADD_ = null; paRedraw_(); });
 on('pa-save', el => {
   const F = paState_(), card = el.closest('.pa-card');
   if (!card || !personAddMay_()) return;
-  /* WHAT WAS TYPED, or a draft a reload drew back into its box (forms.json's `person-add` keeps each as a draft until Added). */
+  /* WHAT WAS TYPED, or a draft a reload drew back into its box (kinds.json `formSpecs`'s `person-add` keeps each as a draft until Added). */
   const val = k => String(F.v[k] || (card.querySelector('[data-pa="' + k + '"]') || {}).value || '').trim(), said = card.querySelector('.pa-said');
   if (!val('first') || !val('last')) { if (said) tell_(said, 'info', 'A first name and a last name, please.'); return; }
   if (F.role !== 'student' && !val('email')) { if (said) tell_(said, 'info', 'An email, please — the PIN goes there.'); return; }

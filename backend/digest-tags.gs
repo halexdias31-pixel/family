@@ -239,7 +239,7 @@ function digestCardTags_(q, T) {
       out.push({ field: f, kind: digestTagHue_(f), text: text });
     });
   });
-  /* THE ONE TAG SET (owner, 23 Nov): the site's one picker, tagsKept_ (js/shared.js), over data/settings/tags.json. */
+  /* THE ONE TAG SET (owner, 23 Nov): the site's one picker, tagsKept_ (js/shared.js), over kinds.json `tagSet`. */
   return tagsKept_(out);
 }
 

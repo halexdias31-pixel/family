@@ -276,7 +276,7 @@ function tagMadeOf_(text, said) {
   return parts.length > 1 && t.indexOf(' ') > 0 && from(0);
 }
 /* A CARD'S FACET TAGS AS DATA (the master template's `tags`); tagRow_ draws them as a row. */
-/* THE ONE TAG SET (owner, 23 Nov; data/settings/tags.json as CARD_TAGS): a facet's tag kind, '' when it is not one a card shows. */
+/* THE ONE TAG SET (owner, 23 Nov; kinds.json `tagSet` as CARD_TAGS): a facet's tag kind, '' when it is not one a card shows. */
 const tagKindOf_ = f => { const k = CARD_TAGS.kinds.find(k => k.fields.indexOf(f) >= 0); return k ? k.kind : ''; };
 /* THE ONE PICKER, the site's and the email's: `{ field, text }` tags in, the set's kinds out, one of each in its order, a `join` kind's */
 /* tags as one ("Q1" "a" "i" is Q1ai), never more than `max`. Anything else on the tag rides along on the one kept. */

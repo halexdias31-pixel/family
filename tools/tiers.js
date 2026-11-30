@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-/* @family. — tools/tiers.js writes data/settings/tiers.json into the code (860): shell.js's TIER_* lists and index.html's LATER and OFF. Turning a widget on is its line in tiers.json, then this. tools/build.js runs it. */
+/* @family. — tools/tiers.js writes data/settings/kinds.json `tiers` into the code (860): shell.js's TIER_* lists and index.html's LATER and OFF. Turning a widget on is its line in kinds.json `tiers`, then this. tools/build.js runs it. */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, writeIfChanged } = require('./lib/gen.js');
-const T = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/tiers.json'), 'utf8'));
+const T = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).tiers;
 const of = (sec, t) => Object.keys(T[sec] || {}).filter(k => T[sec][k] === t);
 /* A FILE IS OFF when every widget it serves is off (`widgetFiles`); its code stays in the repo and in FILES, and is never fetched. */
 const offFiles = Object.keys(T.widgetFiles || {}).filter(f => [].concat(T.widgetFiles[f]).every(w => (T.widgets || {})[w] === 'off'));
@@ -46,4 +46,4 @@ function run() {
 module.exports = { run };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/tiers.json", "js/map.js"], "writes": ["js/find-finder.js#tiers", "index.html#files"]};
+module.exports.io = {"reads": ["data/settings/kinds.json", "js/map.js"], "writes": ["js/find-finder.js#tiers", "index.html#files"]};

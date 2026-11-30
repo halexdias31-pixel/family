@@ -461,7 +461,7 @@ function notifyCard_() {
   /* THE ONE FORM MAKER WITHOUT A Save: each tick is saved the moment it is ticked (`notify-pick`). */
   /* PHONE NOTIFICATIONS (492, push.js) ARE PART OF THIS ONE CARD (owner, 12 Nov). */
   if (typeof window.pushBody_ === 'function') tail += window.pushBody_();
-  /* THE TICKS ARE forms.json's `notify` form. */
+  /* THE TICKS ARE kinds.json `formSpecs`'s `notify` form. */
   return formCard_({ title: text_('notifications'), body: inner + formOf_('notify', null, { options: { kinds: toggles || [] } }), tail: tail, save: false, card: 'acct:notify' });
 }
 
@@ -639,7 +639,7 @@ function youSettingsPages_() {
   /* EVERYBODY'S DETAILS, WHATEVER THE RANK (469): a parent's or tutor's own contact is edited here, as a student's is. */
   const shown = settingsSplit_().you;
   const pages = settingsCards_(shown, '', 'account');
-  /* ONE LINE A BOX, ONE Save: a PIN is never saved as you type; its boxes are forms.json's `signing-in`. */
+  /* ONE LINE A BOX, ONE Save: a PIN is never saved as you type; its boxes are kinds.json `formSpecs`'s `signing-in`. */
   /* THEIR PIN AND ROLES ARE NOT AN ADMIN'S TO CHANGE IN THE LENS: shown shut, greyed not hidden. */
   pages.push(formCard_({ id: 'signing-in', card: 'acct:pin', state: lensOn_() ? 'locked' : '' }));
   /* YOUR ROLES, THEN WHICH EMAILS YOU WANT — every signed-in person has both. */

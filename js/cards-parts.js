@@ -1,6 +1,6 @@
 
 /* ONE CARD FOR EVERY KIND (owner, 8 Nov): picture, title, tags, lines, then its tile row (`cardRow_`).
-   card-fields.json picks each part's fields; check-card-shape holds the shape. */
+   kinds.json `cardFields` picks each part's fields; check-card-shape holds the shape. */
 const KC_PARTS = ['pic', 'head', 'tags', 'lines', 'act'];
 /* WHO A CARD IS DRAWN FOR: undefined is whoever is signed in; a share sets 'public' while it draws (tutorPng_). */
 let CARD_VIEWER;
@@ -58,7 +58,7 @@ const KC_DEFAULT = {
   health: { cls: '', pic: ['ownPic'], title: ['ownHead'], tags: ['ownTags'], lines: ['ownLines'], tiles: [] },
   offBooking: { cls: '', pic: [], title: [], tags: [], lines: [], tiles: [] },
 };
-/* A KIND'S FIELDS: its row in data/settings/card-fields.json (`DATA.cardFields`, settings.js), else the built-in row, else the bare three. */
+/* A KIND'S FIELDS: its row in kinds.json `cardFields` (`DATA.cardFields`, settings.js), else the built-in row, else the bare three. */
 /* A KIND THE FILE DOES NOT NAME BUT WHOSE OWN MAKER DREW IT (a verse another file draws) keeps every part it drew. */
 const KC_OWN_SPEC = { cls: '', pic: ['ownPic'], title: ['ownHead'], tags: ['ownTags'], lines: ['ownLines'], tiles: [] };
 function kcSpec_(kind) {
@@ -339,7 +339,7 @@ function cardOfItem_(it, x) {
   const M = ITEM_MAPS[it.kind] || {}, own = x || { kind: it.kind, key: '', name: it.name };
   if (M.keep) M.keep(it, own);
   const facets = itemFacets_(M, own);
-  /* A KIND'S OWN EXTRA TAGS (`entryTags`, `liveTags`) only where the one tag set (data/settings/tags.json) names their field (owner, 23 Nov). */
+  /* A KIND'S OWN EXTRA TAGS (`entryTags`, `liveTags`) only where the one tag set (kinds.json `tagSet`) names their field (owner, 23 Nov). */
   const more = tagsKept_(Object.keys(M.entryTags || {}).flatMap(f => (own[f] || []).map(t => ({ field: f, text: t, colour: M.entryTags[f], data: { f } })))
     .concat(Object.keys(M.liveTags || {}).flatMap(f => ((it.live || {})[f] || []).map(t => ({ field: f, text: t, colour: M.liveTags[f], data: { f } })))));
   /* `nameTag: false` still leads with the name when it has no facets at all: a card is never without a tag. */

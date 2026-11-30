@@ -5,14 +5,14 @@
 /* `open`/`close` take the card and the part; `save`/`restore` read and write the part's one record (`partRec_`). */
 /* THE OWNER'S ROW (round 4): no Grid, Table or Formula sheet -- a question brings its own -- one padlock; Calculator back (owner, 11 Nov) */
 /* UI DERIVE (29 Nov): each tool is a question kind tile in kinds.json `actions` (its icon, label, note; its id QT_TOOL_ID); Check is the marker's (qtCheckOpts_). */
-/* each tool's id, by its act (the row, the pad and qengine.json `buttons` name tools by id) */
+/* each tool's id, by its act (the row, the pad and kinds.json `qengine` `buttons` name tools by id) */
 const QT_TOOL_ID = { 'qt-pen': 'pen', 'qt-inst': 'measure', 'read-aloud': 'read', 'qt-calc': 'calc' };
 /* the tool row draws these (qtToolOpts_: lit, gated by the paper), so the card's generic action row leaves them to it */
 if (typeof ACTION_WHEN === 'object') Object.keys(QT_TOOL_ID).forEach(n => { ACTION_WHEN[n] = () => false; });
 const QT_TOOLS = (typeof ACTION_CARDS === 'undefined' ? [] : ACTION_CARDS).filter(a => (a.kinds || []).indexOf('question') >= 0 && QT_TOOL_ID[a.act])
   .map(a => ({ id: QT_TOOL_ID[a.act] || a.act, icon: a.icon, label: a.label, note: a.note || '', act: a.act }))
   .concat({ id: 'check', icon: 'send', label: 'Check', note: '', act: '' });
-/* THE ONE ROW EVERY PART SHOWS, identically (owner, 8 Nov): data/settings/qengine.json `row`, as qtypes.js carries it (QENGINE) */
+/* THE ONE ROW EVERY PART SHOWS, identically (owner, 8 Nov): kinds.json `qengine` `row`, as qtypes.js carries it (QENGINE) */
 const QT_ROW = QENGINE.row;
 /* THE PEN'S TILES, added only where the part has a figure to draw on (a drawing answer needs its pen) */
 const QT_DRAWING = { pen: 1 };
