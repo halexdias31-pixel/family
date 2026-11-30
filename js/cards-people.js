@@ -136,7 +136,7 @@ function profAges_(t) {
 
 /* THE FACT CHIPS, in the order a parent asks: § */
 function profFacts_(t) {
-  return [profSince_(t),
+  return [
           profAges_(t),
           profRange_(t.minStudents, t.maxStudents, 'student', 'students'),
           profRange_(t.minHours, t.maxHours, 'hour', 'hours')].filter(Boolean);
@@ -148,7 +148,7 @@ const profSince_ = t => (/^\d{4}$/.test(String(t.since || '')) ? text_('teaching
 const profTravel_ = t => (Number(t.travelKm) > 0 && String(t.town || '').trim() ? text_('travels-km-from', { km: Number(t.travelKm), town: String(t.town).trim() })
   : String(t.town || '').trim());
 /* SAFETY AS FACTS: "DBS checked Mar 2026" (or just "DBS checked"), and "2 references". */
-const profSafety_ = t => [t.dbs ? (t.dbsOn ? text_('dbs-checked-on', { date: t.dbsOn }) : text_('dbs-checked')) : '',
+const profSafety_ = t => [profSince_(t), t.dbs ? (t.dbsOn ? text_('dbs-checked-on', { date: t.dbsOn }) : text_('dbs-checked')) : '',
   Number(t.refs) > 0 ? (Number(t.refs) === 1 ? text_('one-reference') : text_('n-references', { n: Number(t.refs) })) : ''].filter(Boolean);
 /* THE ONE-LINE SUMMARY (owner, 30 Nov): words.json `tutor-summary` over the derived facts: what they teach (from qualifications), at which
    levels, and where. Nothing typed goes in. */
@@ -285,6 +285,5 @@ const profPills_ = (it, t) => [profPill_(fmtName_(t), 0, 'prof-tag-name')].conca
 function profTagRows_(t) {
   const main = profList_(t.teachesSpec || t.teachesMain), also = profList_(t.teaches).filter(v => !main.includes(v));
   return [main.length ? { look: 'prof-tags prof-teach', tags: teachGroups_(main).map(g => teachChip_(g, true)) } : null,
-    also.length ? { look: 'prof-tags prof-teach', tags: teachGroups_(also).map(g => teachChip_(g, false)) } : null,
-    profTagRow_('prof-facts', profFacts_(t).map(text => ({ pill: true, text })))].filter(Boolean);
+    also.length ? { look: 'prof-tags prof-teach', tags: teachGroups_(also).map(g => teachChip_(g, false)) } : null].filter(Boolean);
 }
