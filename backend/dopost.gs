@@ -203,6 +203,7 @@ function postActions_() {
     libImport: postLibImport_,
     libImportList: postLibImportList_,
     libImportDrive: postLibImportDrive_,
+    libImportMachine: postLibImportMachine_,
     digestPreview: postDigestPreview_,
     digestSendNow: postDigestSendNow_,
     pinShow: postPinShow_,

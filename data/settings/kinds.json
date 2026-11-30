@@ -1497,6 +1497,7 @@
    {"name": "libImport", "handler": "postLibImport_", "roles": ["admin"]},
    {"name": "libImportList", "handler": "postLibImportList_", "roles": ["admin"]},
    {"name": "libImportDrive", "handler": "postLibImportDrive_", "roles": ["admin"]},
+   {"name": "libImportMachine", "handler": "postLibImportMachine_", "roles": "tiers"},
    {"name": "digestPreview", "handler": "postDigestPreview_", "roles": ["admin"], "feature": true},
    {"name": "digestSendNow", "handler": "postDigestSendNow_", "roles": ["admin"]},
    {"name": "pinShow", "handler": "postPinShow_", "roles": ["admin"]},
