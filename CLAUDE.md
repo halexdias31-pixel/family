@@ -15,7 +15,7 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 - A comment ending `§` was shortened (its old story is gone). A pathless Grep skips `docs/`, `data/`, `attic/`.
 
 ## Commands
-- No checks as we go (owner, 29 Nov): design from first principles; the owner finding an issue is the test, fixed at the source. Ship after `node tools/build.js --fast` (generators, bundles, stamp). Only the children's-data and PIN checks are kept, run when those parts change; and `node tools/answers-attached.js` (every saved answer still points at an existing question: owner, 30 Nov), run whenever questions change. No full build.
+- Checks run in CI, never by hand (owner, 30 Nov): `.github/workflows/checks.yml` runs the build, the ten kept checks, `tools/pin-hash.js` and `tools/answers-attached.js` on every PR and push to main; red blocks the merge and Pages deploys only after green. `.github/workflows/site-walk.yml` walks the live site after each deploy and nightly; a failure files a `site-walk` issue. Design from first principles; ship after `node tools/build.js --fast` when you need generated files locally. No full build.
 
 ## Reference
 - `docs/map-detail.md` (screens, data, deploying, CI; grep it); the past is in git log.
