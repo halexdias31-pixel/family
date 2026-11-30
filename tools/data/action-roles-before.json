@@ -206,9 +206,6 @@
   "tidyOldRows": [
    "admin"
   ],
-  "renameAllUsernames": [
-   "admin"
-  ],
   "healthLog": [
    "anyone",
    "member",

@@ -188,7 +188,6 @@ function postActions_() {
     clientError: postClientError_,
     listClientErrors: (b, a, g) => postListClientErrors_(b, 'clienterror:list', g),
     tidyOldRows: postTidyOldRows_,
-    renameAllUsernames: postRenameAllUsernames_,
     healthLog: postHealthLog_,
     suggest: postSuggest_,
     suggestUpload: postSuggestUpload_,

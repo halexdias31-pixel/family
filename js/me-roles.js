@@ -176,13 +176,6 @@ function notLibrary_(groups) {
   return out;
 }
 
-/* ---------- READING ALOUD (453, 463) — no choice: the device's calmest natural voice, free; a sample is all there is to do ---------- */
-function voiceCard_() {
-  if (!canSay_()) return '';
-  return setCard_({ card: 'acct:voice', title: text_('reading-aloud'), body: [{ type: 'text', text: 'Questions are read in this device\'s calmest natural voice.' }], actions: [{ note: 'the reading voice', act: 'voice-try' }] });
-}
-const VOICE_SAMPLE = 'Hello. This is how your questions will be read. For example: x² ÷ 4 is less than 3/4.';
-on('voice-try', () => { hush_(); say_(VOICE_SAMPLE); });
 
 /* A COLUMN ABOVE YOUR RANK, OR EMPTY: one line and the next step. Never the column's name (710, 770: "columns don't need names or a widget for the name"). */
 /* `look` names it for the doors that skip it (`settingNone_`); `tiles` its next step. */
@@ -255,10 +248,8 @@ function staffPages_() {
 }
 /* TUTOR SETTINGS WAS A COLUMN; it is Find › Settings › Staff now (docs/history/find-only.md), drawn from CARD_BUILD.staff. */
 
-/* ---------- APPRENTICE: WORK EXPERIENCE, A PLACEHOLDER UNTIL IT IS BUILT (570) ---------- */
-function apprenticePages_() {
-  return [setCard_({ card: 'appr:blurb', body: [{ type: 'text', look: 'note', text: brand('apprentice_blurb', 'Work experience with us. Coming soon.') }] })];
-}
+/* APPRENTICE: no card until work experience is built (owner, 30 Nov: no Coming-soon cards). */
+function apprenticePages_() { return []; }
 /* APPRENTICE SETTINGS WAS A COLUMN; it is Find › Settings › Apprentice now (docs/history/find-only.md), drawn from CARD_BUILD.apprentice. */
 
 
@@ -275,7 +266,7 @@ function sitePages_() {
   return (typeof window.siteBizPages_ === 'function' ? window.siteBizPages_() : [])
     .concat(typeof window.inboxCard_ === 'function' ? [window.inboxCard_()] : [])
     .concat(STABILITY_SHOWN ? [stabilityCard_()] : [])
-    .concat([siteTplCard_(), siteRenameCard_()])
+    .concat([siteTplCard_()])
     .concat([setCard_({ card: 'biz:build', title: 'Build', body: [rolesDrawn_(versionSaid_, 'me-build')] })]);
 }
 /* ---------- THE ONE CARD TEMPLATE, SHOWN (owner, 11 Nov; back on Site 15 Nov): a sample drawn by the card maker, its parts named in order, */
@@ -296,37 +287,6 @@ function siteTplCard_() {
     .concat(...SITE_TPL_SCALE_.map(([name, list]) => [{ type: 'text', look: 'tpl-group', text: name }, { type: 'list', look: 'tpl-row', items: list.map(t => t + ' ' + siteTok_(t)) }])) });
 }
 
-/* ---------- EVERYBODY ONTO THE USERNAME FORMAT, ONCE (owner, 15 Nov): the format is the backend's HANDLE_FORMAT, pending the owner's choice. */
-/* Preview asks the backend for the list only; Apply needs a second tap and writes that same list (its `seed`). */
-/* The list is the admin's alone: held here in memory, never stored, logged or sent anywhere else. Old usernames stop working. */
-const RENAME = { list: null, seed: 0, busy: false, said: '' };
-function siteRenameCard_() {
-  const rows = (RENAME.list || []).map(p => (p.name || p.personId) + ': ' + (p.from ? '@' + p.from : '(none)') + ' → ' + (p.to ? '@' + p.to : 'could not make one'));
-  const tiles = [{ act: 'rename-preview' }]
-    .concat(RENAME.list ? [{ act: 'rename-apply' }] : []);
-  return setCard_({ card: 'site:rename', title: text_('rename-every-username'), actions: tiles, body: [
-    { type: 'text', look: 'note', text: 'Everybody gets a new username in the site\'s username format (being decided). Old usernames stop working — tell people their new one.' }]
-    .concat(RENAME.said ? [{ type: 'text', look: 'note', text: RENAME.said }] : [])
-    .concat(rows.length ? [{ type: 'list', look: 'rename-list', items: rows }] : []) });
-}
-const renameAsk_ = (el, dry) => {
-  if (RENAME.busy) return;
-  RENAME.busy = true;
-  send_({ action: 'renameAllUsernames', token: (USER && USER.token) || '', dryRun: dry, seed: dry ? undefined : RENAME.seed }, { button: el })
-    .then(d => {
-      RENAME.list = Array.isArray(d.list) ? d.list : []; RENAME.seed = Number(d.seed) || 0;
-      RENAME.said = dry ? RENAME.list.length + ' people — nothing changed yet.' : (d.renamed || 0) + ' usernames changed.';
-    })
-    .catch(() => {})
-    .then(() => { RENAME.busy = false; lensRedraw_(); });
-};
-on('rename-preview', el => renameAsk_(el, true));
-on('rename-apply', el => {
-  if (!RENAME.list || !RENAME.seed) return;
-  /* THE SECOND TAP (sure_): every username changes, and the old ones stop working. */
-  if (!sure_(el, 'Rename everybody?')) return;
-  renameAsk_(el, false);
-});
 
 /* ---------- STABILITY (730): data/stability.json, written by tools/stability.js, read the first time the card is drawn ---------- */
 /* ONE SCORE (890): the Optimiser in Find replaces this card; its code stays, switched off. */
@@ -365,62 +325,14 @@ function rolesSaid_() {
   if (rank_(whose_()) === 'student') return 'A parent links you to their account from theirs.';
   return '';
 }
-/* THE CHOICE THE CARD OFFERS: only a Client has one. A waiting Tutor keeps the old row's tutor alongside it (`rolesPicked_`). */
-const rolesPickable_ = () => !!whose_() && rank_(whose_()) === 'client';
+/* YOUR ROLES (owner, 30 Nov): the stored roles (admin, tutor, student), each a line; client is never stored here but derived, a line while a child is linked to you. */
 function rolesCard_() {
-  const name = brand('name', '@family.');
-  /* ONE ROW, THE PHONE'S OWN PICKER, and no notes under it (469: the owner, "so much filler space"). */
-  const can = rolesPickable_() ? ROLE_PICKS.filter(([r]) => r !== 'tutor') : [];
-  const picks = can.length ? [{ type: 'formRow', label: 'You are', control: { kind: 'select', look: 'role-pick-in', aria: 'Your role', value: 'client',
-      options: can.map(([r, label]) => ({ value: r, text: label, data: { 'role-pick': r } })) } },
-    { type: 'tiles', tiles: [{ act: 'roles-save' }] }] : [];
+  const w = whose_(), held = w ? heldRoles(w) : [];
+  const rows = ROLE_IDS.filter(r => r !== 'client' && ROLES_.ids[r].signIn !== false && held.indexOf(r) !== -1).map(r => ({ type: 'text', look: 'role-line', text: ROLES_.ids[r].label }))
+    .concat(kidsLinked_().length ? [{ type: 'text', look: 'role-line', text: ROLES_.ids.client.label + ': a child is linked to you' }] : []);
   const said = rolesSaid_();
-  return setCard_({ card: 'acct:roles', title: 'Your roles', state: lensOn_() ? 'locked' : '', body: picks.concat(picks.length || said ? [{ type: 'paperNote', look: 'roles-said', live: true, text: said }] : []) });
+  return setCard_({ card: 'acct:roles', title: 'Your roles', state: lensOn_() ? 'locked' : '', body: rows.concat(said ? [{ type: 'paperNote', look: 'roles-said', live: true, text: said }] : []) });
 }
-/* WHAT A SAVE POSTS: the one choice, and a waiting Tutor's `tutor`, which is kept, not added (the server refuses adding it). */
-const rolesPicked_ = card => {
-  const b = card.querySelector('[data-role-pick]:checked');
-  if (!b) return [];
-  return [b.dataset.rolePick].concat(USER && USER.tutorPending && tutorHeld_() ? ['tutor'] : []);
-};
-
-on('roles-save', el => {
-  const card = el.closest('.card');
-  if (!USER || !card) return;
-  const said = card.querySelector('.roles-said');
-  const roles = rolesPicked_(card);
-  if (!roles.length) return;
-  send_({ action: 'setMyRoles', name: USER.name, personId: USER.personId || '', roles },
-        { button: el, where: said || undefined, saying: 'Saving…', lock: card })
-    .then(d => {
-      /* THE SERVER'S ANSWER IS WHAT YOU ARE NOW, not the ticks: it may have kept an admin's
-         `admin`, and only it knows whether the Tutor tick is waiting. Kept like every other field
-         of `USER`, so a reload does not undo it. */
-      USER.role = d.role || USER.role;
-      USER.roles = Array.isArray(d.roles) ? d.roles : USER.roles;
-      USER.tutorPending = !!d.tutorPending;
-      if (d.rank) USER.rank = String(d.rank);
-      /* AND WHICH EMAILS REACH YOU NOW — they follow the roles (`notifyOf_`), so the Notifications card
-         is redrawn from the server's list with them. An older backend sends none and the card keeps its own. */
-      if (d.notify) USER.profile = Object.assign({}, USER.profile || {}, { notify: d.notify });
-      saveUser_();
-      toast(d.changed ? 'Role saved' : text_('nothing-changed'));
-      /* THE COLUMN IS DRAWN FROM THE ROLE — which pages of fields, the agreement card — so it is
-         drawn again; then the payload, because who is a tutor is in it. */
-      if (d.changed) { try { repaint(true); } catch (e) { oops_(e, 'me:rolesCard_') } try { load(); } catch (e) { oops_(e, 'me:rolesCard_') } }
-      const now = document.querySelector('.roles-card .roles-said');
-      if (now) now.textContent = d.changed && rolesPickable_() && !USER.tutorPending ? text_('saved') : rolesSaid_();
-    })
-    /* A REFUSAL PUTS THE CHOICE BACK TO WHAT YOU HOLD — Client, the only rank the card is drawn with a choice for. */
-    .catch(err => {
-      if (!err || !err.refused) return;
-      /* THE CARD ON THE PAGE NOW, as the success path asks: the payload arriving mid-request
-         repaints the column, and the card held from the press would then be a detached copy. */
-      const live = document.querySelector('#s-stuff .roles-card') || card;
-      [].forEach.call(live.querySelectorAll('[data-role-pick]'), b => { b.selected = b.dataset.rolePick === 'client'; });
-    });
-});
-
 /* ---------- NOTIFICATIONS: WHAT @family. EMAILS YOU, AND WHAT YOU CAN TURN OFF § */
 /* WHAT THE LINE UNDER THE TICKS SAYS AFTER ONE IS SAVED, kept as state for `HANDLE_SAID`'s reason: § */
 let NOTIFY_SAID = { pid: '', text: '' };
@@ -641,12 +553,15 @@ function youSettingsPages_() {
   const pages = settingsCards_(shown, '', 'account');
   /* ONE LINE A BOX, ONE Save: a PIN is never saved as you type; its boxes are kinds.json `formSpecs`'s `signing-in`. */
   /* THEIR PIN AND ROLES ARE NOT AN ADMIN'S TO CHANGE IN THE LENS: shown shut, greyed not hidden. */
-  pages.push(formCard_({ id: 'signing-in', card: 'acct:pin', state: lensOn_() ? 'locked' : '' }));
+  /* ONE SIGNING IN CARD (owner, 30 Nov): Sign out, then your PIN; it was two cards, "Signed in" and "Signing in". */
+  /* IN THE LENS, SIGN OUT IS THE ADMIN'S OWN SESSION: shut, greyed not hidden (the fixed tile rule). */
+  pages.push(formCard_({ id: 'signing-in', card: 'acct:pin', state: lensOn_() ? 'locked' : '', lead: [tileRow_(tile_({ act: 'signout' })
+      + (typeof pendingAddr_ === 'function' && pendingAddr_() && typeof RESEND_LINK !== 'undefined' ? tile_(RESEND_LINK) : ''), '', true),
+    /* "WE WILL EMAIL YOU ONCE YOU OPEN THE LINK" — one line under Sign out and Send the link again while your address is unproved. */
+    typeof mailHeldNote_ === 'function' ? mailHeldNote_() : ''] }));
   /* YOUR ROLES, THEN WHICH EMAILS YOU WANT — every signed-in person has both. */
   pages.push(rolesCard_());
   pages.push(notifyCard_());
-  const voice = voiceCard_();
-  if (voice) pages.push(voice);
   return pages;
 }
 function studentSetPages_() {
@@ -655,19 +570,12 @@ function studentSetPages_() {
     const reg = typeof registerCard_ === 'function' ? [registerCard_()] : [];
     return reg.concat(lockedPages_('account'));
   }
-  const who = nameBesideHandle_(whose_().name, whose_().handle) || 'you';
-  /* SIGNED IN AS, AND SIGN OUT — off your card since 453, because it is a setting of every account. */
-  /* IN THE LENS, SIGN OUT IS THE ADMIN'S OWN SESSION: shut, greyed not hidden (the fixed tile rule). */
-  const top = setCard_({ card: 'acct:signed-in', title: 'Signed in', state: lensOn_() ? 'locked' : '', body: [tileRow_(tile_({ act: 'signout' })
-      + (typeof pendingAddr_ === 'function' && pendingAddr_() && typeof RESEND_LINK !== 'undefined' ? tile_(RESEND_LINK) : ''), '', true),
-    /* "WE WILL EMAIL YOU ONCE YOU OPEN THE LINK" — one line under Sign out and Send the link again while your address is unproved. */
-    typeof mailHeldNote_ === 'function' ? mailHeldNote_() : ''] });
   const coming = typeof awaiting_ === 'function' && awaiting_() ? [loading_()] : [];
   /* WHAT WAS THE PROGRESS COLUMN (461, the owner: "the progress column content can all be moved to student column account settings"). */
   const all = typeof progressCards_ === 'function' ? progressCards_() : [];
   /* `prog-w` MARKS THEM, so a check can ask the progress widgets apart from the settings around them; after `card fc kc`, so Find keeps the card whole (`findCard`'s test). */
   const prog = all.map(c => String(c).replace(/^(\s*<div class="card fc kc)\b/, '$1 prog-w')), wait = coming.length || !(typeof progressComing_ === 'function' && progressComing_()) ? coming : [loading_()];
-  return [top].concat(ownCardSetPage_('account'), youSettingsPages_(),
+  return ownCardSetPage_('account').concat(youSettingsPages_(),
     /* WORK ON FILE (owner, 11 Nov): a student's own scanned pages; a tutor's opens each booked student's. */
     /^(student|staff)$/.test(rank_(whose_())) && typeof workFileCard_ === 'function' ? [workFileCard_()].filter(Boolean) : [],
     /* HISTORY IS IN THE ONE PROGRESS CARD (4g, owner 20 Nov): its day view, with every source's progress. */

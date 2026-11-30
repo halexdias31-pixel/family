@@ -1395,7 +1395,6 @@ const PERMISSIONS = {
   pushUnsubscribe: ['member', 'child', 'admin'],
   raiseHand: ['member', 'child', 'admin'],
   register: ['anyone', 'member', 'child', 'admin'],
-  renameAllUsernames: ['admin'],
   report: ['member', 'child', 'admin'],
   reportQuestion: ['member', 'child', 'admin'],
   resendLink: ['member', 'child', 'admin'],

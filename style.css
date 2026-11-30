@@ -950,6 +950,7 @@ label.field > .note { display: block; margin-top: var(--s1); text-transform: non
 /* THE LINE IS UNDER THE GRID NOW, across both columns: it says what a tap in the grid did, and a line
    beside the tiles would be a reply printed above the question. */
 .pfp-said { grid-column: 1 / -1; margin: 0; font-size: var(--fs-small); line-height: var(--lh-close); }
+.pfp-said:empty { display: none; }
 /* ---------- THE ELEVEN, AS AN XBOX GAMERPIC PICKER LAYS THEM OUT § */
 
 .pfp-opt { width: 100%; min-width: var(--tap); min-height: var(--tap); aspect-ratio: 1; padding: var(--s0); margin: 0;

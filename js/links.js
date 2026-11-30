@@ -143,12 +143,12 @@ function pfpDefault_(key) {
   return list.length ? list[h % list.length] : '';
 }
 
-/* EACH KIND OF STORED PICTURE: how it is drawn, the sentence that names it, and the art chosen (a basic picture's only). */
+/* EACH KIND OF STORED PICTURE: how it is drawn, no sentence (owner, 30 Nov: the picture shows itself), and the art chosen (a basic picture's only). */
 const PIC_KINDS = {
   photo: { face: (v, cls, size, o) => renderFace_({ cls, src: pic(v), alt: o.alt, eager: o.eager }),
-    said: () => 'Your photo is your picture.', chosen: () => '' },
+    said: () => '', chosen: () => '' },
   basic: { face: (v, cls, size) => renderFace_({ cls, art: PFP_ART[pfpChoice_(v)].art, ground: PFP_ART[pfpChoice_(v)].ground, size }),
-    said: v => 'The ' + PFP_ART[pfpChoice_(v)].name.toLowerCase() + ' is your picture.', chosen: v => pfpChoice_(v) },
+    said: () => '', chosen: v => pfpChoice_(v) },
 };
 const picKindRow_ = v => (Object.prototype.hasOwnProperty.call(PIC_KINDS, picKind_(v)) ? PIC_KINDS[picKind_(v)] : null);
 
