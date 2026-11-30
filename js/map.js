@@ -89,7 +89,7 @@ const dkGone_ = i => (dkEv_(i) ? !dkSlot_(i, dkDay_()) : !dkRep_(i) && !!i.done 
    can fill, the first on a tie; every other line takes its group's least recent row sharing that style (`any` fits all; none fits, any of its group).
    A row in a `buys` item's `bought` comes first in its group until ticked. A tap's swap (`chose`) holds for its cycle while it still fits; a ticked
    line keeps what was ticked (`pick`). Pure: { row, fits (best first), style }, or null for a plain line. tools/docket-food.js checks it. */
-/* THE LINE'S WORDS: the title, and a slot's option ("Prayer · <option>": the one to do, or the one done); nothing else. A rotating line (`items`
+/* THE LINE'S WORDS: the title, and a slot's option ("<title> · <option>": the one to do, or the one done); nothing else. A rotating line (`items`
    given) is its row's name alone (owner, 28 Nov: a real food, not the category), its title when the list has none. */
 /* ON EVERY LOAD: a one-off ticked before today leaves (the backend's Docket save, items.gs itemSave_, does the same). */
 const dkNewId_ = () => 'dk' + Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36);
@@ -198,7 +198,7 @@ const dkLeavesNow_ = () => dkLeaves_(dkLoad_(), dkNow_());
 const dkNow_ = () => { let t = ''; try { t = new Intl.DateTimeFormat(locale_(), { timeZone: tz_(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); } catch (e) { t = ''; }
   return dkDay_() + ' ' + (t || '00:00'); };
 const DKF = { edit: -1 };
-/* ONE CARD, LIKE GOOGLE TASKS (owner, 25 Nov night; the plan, 27 Nov): each item one line, its tick and its words only (dkTitle_: a slot's "Prayer · <option>";
+/* ONE CARD, LIKE GOOGLE TASKS (owner, 25 Nov night; the plan, 27 Nov): each item one line, its tick and its words only (dkTitle_: a slot's "<title> · <option>";
    a later one's "· from 09:00"), in the plan's order (dkSort_): the open, then the later; tapping a line (the one fold, js/cards-render.js cardFold_) shows
    a slot's every option (a tap ticks that one), Edit (its name) and Delete; the missed fold into one "Missed — new date? (n)" line, the ticked into one
    "Done (n)" line at the foot; then the quick add (an undated one-off). Plain rows, thin lines (style.css .kc-fold). tools/docket-look.js checks it. */
@@ -213,23 +213,35 @@ function dkSteps_(it, i) {
    cycle's tick moved it), the reference, then every chapter's full text. `get(path)` gives a data/ file parsed, undefined while it comes, false if
    it did not. Pure but for `get`. */
 function dkReading_(it, n, now, get) {
-  const c = dkOn_(now), T = get('tracks.json'), mk = dkMarks_(it), was = String(it.markOn || '');
+  const c = dkOn_(now), T = dkPlans_(), mk = dkMarks_(it), was = String(it.markOn || '');
   return dkTrackOf_(it, c).filter(x => x.step === n).map(x => {
     if (!T) return [{ type: 'text', look: 'note', text: T === false ? 'The reading did not load.' : '' }];
     const tr = (T.tracks || []).find(t => t.id === x.id);
     if (!tr || !tr.passages.length) return [{ type: 'text', look: 'note', text: 'No track ' + x.id + '.' }];
     const back = was.split('=')[0] === c && was.slice(c.length + 1).split(',').indexOf(x.id) >= 0 ? 1 : 0, k = Math.max(0, (mk[x.id] || 0) - back);
     const at = tr.loop ? k % tr.passages.length : Math.min(k, tr.passages.length - 1), p = tr.passages[at];
-    return [{ type: 'text', look: 'dk-step', text: tr.name + ': ' + p.ref + ' (' + (at + 1) + ' of ' + tr.passages.length + ')' }].concat(...p.parts.map(([f, ch]) => {
+    return [{ type: 'text', look: 'dk-step', text: tr.name + ': ' + dkRef_(p, get) + ' (' + (at + 1) + ' of ' + tr.passages.length + ')' }].concat(...p.parts.map(([f, ch]) => {
       const d = get(f), C = d && d.chapters ? d.chapters[ch] : null;
       if (!C) return [{ type: 'text', look: 'note', text: d === false ? 'The reading did not load.' : '' }];
       const head = Array.isArray(C) ? (p.parts.length > 1 ? [{ type: 'text', look: 'dk-step', text: d.book + ' ' + (ch + 1) }] : []) : [{ type: 'text', look: 'dk-step', text: String(C.say || '') }];
-      /* a chapter not on the site (Budge's Paradise, data/fathers): its title, and a link to read it */
+      /* a chapter not on the site: its title, and a link to read it */
       if (!Array.isArray(C) && C.url && !C.en) return head.concat([{ type: 'text', look: 'note', text: [{ link: 'Read this chapter', href: String(C.url), look: 'link', out: true }] }]);
       return head.concat([{ type: 'text', look: 'note', text: Array.isArray(C) ? C.map((v, j) => (j + 1) + ' ' + v).join(' ') : String(C.en || '') }]);
     }));
   }).flat();
 }
+/* HIS OWN READING PLANS (owner, 30 Nov: his facts, not code): the `plans` kept in his own todo cell (backend access.gs readingPlans30NovRun_),
+   each { id, name, loop, parts: [[file, first, last]], cuts? }, as tracks of passages: one chapter a reading, or a reading from each cut. Pure but for DK.rest. */
+function dkPlans_() {
+  const P = (DK.rest && Array.isArray(DK.rest.plans)) ? DK.rest.plans : [];
+  return { tracks: P.filter(p => p && p.id && Array.isArray(p.parts)).map(p => {
+    const ch = [].concat(...p.parts.map(([f, a, b]) => Array.from({ length: Math.max(0, (+b) - (+a) + 1) }, (_, k) => [String(f), +a + k])));
+    const cuts = Array.isArray(p.cuts) && p.cuts.length ? p.cuts : ch.map((_, k) => k);
+    return { id: String(p.id), name: String(p.name || p.id), loop: !!p.loop, passages: cuts.map((a, k) => ({ parts: ch.slice(a, k + 1 < cuts.length ? cuts[k + 1] : ch.length) })).filter(x => x.parts.length) }; }) };
+}
+/* A READING'S NAME, from its files once loaded: "<book or title> <first>–<last>". */
+const dkRef_ = (p, get) => { const nm = f => { const d = get(f); return (d && (d.book || d.title)) || ''; }, a = p.parts[0], z = p.parts[p.parts.length - 1];
+  return nm(a[0]) + ' ' + (a[1] + 1) + (z !== a ? '–' + (a[0] !== z[0] ? nm(z[0]) + ' ' : '') + (z[1] + 1) : ''); };
 /* THE FILES A READING NEEDS, fetched once (js/data.js dataFile_), the Docket painted again when each lands. */
 const DK_TRK = {};
 function dkTrackFile_(f) {
@@ -416,7 +428,14 @@ on('dk-fsave', el => { const it = dkLoad_()[+el.getAttribute('data-at')], card =
 /* A SLOT'S OPTION TAPPED: the item ticked with that option (dkTick_ records it). */
 on('dk-pick', el => { if (dkTick_(dkLoad_(), +el.getAttribute('data-at'), true, dkNow_(), el.getAttribute('data-pick') || '')) dkKeep_(); });
 /* A SWAP: the row held for this cycle on that line (dkRot_ keeps it while it fits). */
-on('dk-swap', el => { const it = dkLoad_()[+el.getAttribute('data-at')]; if (!it || !it.rotate) return; it.chose = String(el.getAttribute('data-row') || '').slice(0, 300); it.choseOn = dkOn_(dkNow_()); dkKeep_(); });
+on('dk-swap', el => { const it = dkLoad_()[+el.getAttribute('data-at')]; if (!it || !it.rotate) return;
+  const got = String(el.getAttribute('data-row') || '').slice(0, 300), c = dkOn_(dkNow_());
+  /* ONE RULE FOR THE LIST (of "*"): the swap replaces only that row's group in this cycle's choices. */
+  if (String(it.of).trim() === '*') { const P = DK_POOLS[it.rotate] || {}, by = (P.spec || {}).by || 'group', lc = v => String(v).trim().toLowerCase(),
+      g = r => ((P.rows || []).find(x => x && lc(x.name) === lc(r)) || {})[by], was = it.choseOn === c && Array.isArray(it.chose) ? it.chose : [];
+    it.chose = was.filter(x => lc(g(x)) !== lc(g(got))).concat(got); }
+  else it.chose = got;
+  it.choseOn = c; dkKeep_(); });
 /* BOUGHT (owner, 28 Nov): a row marked on the Shopping line rises in its group until eaten (dkTick_ takes it off); tapped again, unmarked. */
 on('dk-buy', el => { const it = dkLoad_()[+el.getAttribute('data-at')], r = String(el.getAttribute('data-row') || '').slice(0, 300); if (!it || !it.buys || !r) return;
   const b = Array.isArray(it.bought) ? it.bought : [], has = b.some(x => String(x).toLowerCase() === r.toLowerCase());

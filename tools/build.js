@@ -43,7 +43,6 @@ const STEPS = [
   'spec-tree',    // the spec reader (owner 26 Nov: a country's spec in, the tree out mechanically): data/settings/curriculum/<country>/sources (the gov.uk PDFs' stored text, layouts as data) -> <country>/headings.json, the generated tree sources/tree-<subject>.json, docs/curriculum-diff-<country>.md (switched live only if tagging and generated questions do not fall) and docs/curriculum-gaps.md (statements rules.json matches to no generator); the stored text its manifest's, the same bytes twice and in a fresh process, every statement matched or listed; --prove breaks each; fails the build
   'taxonomy',     // the one-taxonomy check (rule 1.75, owner 21 Nov): data/settings/taxonomy.json -> js/find-finder.js TAXONOMY; a History paper or topic part outside it, or a subject case in the engine, fails the build
   'tiers',        // kinds.json `tiers` -> shell piece, js/find-finder.js, index.html's LATER/LAZY/OFF
-  'tracks-gen',   // the reading tracks (owner, 28 Nov): kinds.json kinds.docket.list.tracks -> data/tracks.json, mechanically from data/bible and data/orthodox
   'validate-questions', // the questions marked by the site's own marker -> data/question-status.json (ok / tutor / broken), marking again only questions whose row or marker code changed
   'word-freq',    // data/pdtexts -> data/word-freq.json
   'words',        // words.json -> js/core.js (cards-gen copies it on)

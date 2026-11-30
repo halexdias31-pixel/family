@@ -882,7 +882,7 @@ function dkSort_(items, now, leaves) {
   const by = (a, b) => { const x = key(a), y = key(b); for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] - y[n]; return 0; };
   g.open.sort(by);
   /* BEFORE (owner, 28 Nov: "Brush teeth has to go before breakfast"): an open item whose `before` names another open one (its title or its `group`,
-     any case: `meal` for every item of the meal group; `one-offs` for every open item with no `repeat` and no `start`; `*` for every other open item: owner 28 Nov, "prayer should still be at the top", whenever the
+     any case: `meal` for every item of the meal group; `one-offs` for every open item with no `repeat` and no `start`; `*` for every other open item: owner 28 Nov, "it should still be at the top", whenever the
      cycle is begun, until ticked) is placed ahead of it, absolutely, over a deadline at risk too; two `*` items keep the list's order between them;
      everything else keeps the order above. An event stays on top, never
      jumped. A ticked one is not open, so it binds nothing. Each in turn, in that order, comes after whatever must go before it (pulled
@@ -931,7 +931,23 @@ function dkLeaves_(items, now) {
   return out;
 }
 const DK_POOLS = {};
+/* ONE RULE PER LIST (owner, 30 Nov: "repeating things come from one rule, not copies"): a line with `of: "*"` is every group of its list at
+   once, each group's row chosen exactly as a line of that group would be (the same lead and style), named together ("Eggs · Oats · …"); its
+   `picks` hold every group's, its `pick` and `chose` one name per group. Out if any row is out. Pure. */
+function dkRotAll_(items, i, now) {
+  const it = items[i], P = typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
+  if (!P || !Array.isArray(P.rows)) return null;
+  const by = (P.spec || {}).by || 'group', lc = v => String(v == null ? '' : v).trim().toLowerCase(), list = v => (Array.isArray(v) ? v : v ? [v] : []);
+  const groups = [...new Set(P.rows.filter(r => r && r.name && r[by]).map(r => String(r[by])))];
+  const inG = (g, v) => list(v).find(n => P.rows.some(r => r && lc(r.name) === lc(n) && lc(r[by]) === lc(g))) || '';
+  const virt = groups.map(g => Object.assign({}, it, { of: g, pick: inG(g, it.pick), chose: inG(g, it.chose) }));
+  const its = items.slice(0, i).concat(virt, items.slice(i + 1));
+  const per = virt.map((v, k) => dkRot_(its, i + k, now)).filter(x => x && x.row), rows = per.map(x => x.row);
+  return { row: rows.length ? { name: rows.map(x => x.name).join(' · '), place: (rows.find(x => x.place === 'out') || rows[0]).place } : null,
+    rows, fits: [].concat(...per.map(x => x.fits.filter(f => f !== x.row))), style: per.length ? per[0].style : '' };
+}
 function dkRot_(items, i, now) {
+  if (items && items[i] && items[i].rotate && String(items[i].of).trim() === '*') return dkRotAll_(items, i, now);
   const it = items && items[i], P = it && it.rotate && typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
   if (!P || !Array.isArray(P.rows)) return null;
   const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = dkOn_(now), by = S.by || 'group';
@@ -996,7 +1012,13 @@ function dkTick_(items, i, on, now, pick) {
   /* A SLOT RECORDS WHICH OPTION (owner, 27 Nov): `pick` (else the least recent, dkOption_) is this tick's and goes to the end of `picks`; an untick takes it off. */
   /* A ROTATING LINE RECORDS WHAT WAS DONE (owner, 28 Nov: "ticking records what was eaten"): its row (`pick`, else dkRot_'s) goes to the end of `picks`;
      ticked, it leaves every `bought` list (eaten); an untick takes it off `picks`. */
-  if (it.rotate) {
+  if (it.rotate && String(it.of).trim() === '*') {
+    const r = on ? dkRot_(items, i, now) : null, got = on && r ? r.rows.map(x => String(x.name)) : [], lc = v => String(v).trim().toLowerCase();
+    const off = (on ? got : (Array.isArray(it.pick) ? it.pick : [])).map(lc);
+    it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => off.indexOf(lc(x)) < 0).concat(got);
+    it.pick = got;
+    items.forEach(x => { if (x && x.buys === it.rotate && Array.isArray(x.bought)) x.bought = x.bought.filter(b => got.map(lc).indexOf(lc(b)) < 0); });
+  } else if (it.rotate) {
     const r = on ? dkRot_(items, i, now) : null, got = on ? String(pick || (r && r.row && r.row.name) || '') : '', was = String(it.pick || ''), lc = v => String(v).trim().toLowerCase();
     it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => lc(x) !== lc(on ? got : was)).concat(on && got ? [got] : []);
     it.pick = got;

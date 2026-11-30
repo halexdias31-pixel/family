@@ -31,9 +31,9 @@ function runRerun_(a) {
    reshaped the lists the one list below replaces, so they went with it (owner, 25 Nov night); their ids stay spent (MIGRATIONS). */
 /* THE DOCKET IS ONE LIST, NAMES ONLY (owner, 25 Nov night: "simplest, most stable"): "Every 8 hours" and "@ Desk" (and any other list, after them, in
    order) become the one list "Docket". Each item keeps only its title, its repeat ('8h'; a 'daily' one becomes '8h'), its date (a one-off's), its done
-   state and `runs` (owner, 25 Nov night: the one hidden number), and a slot item its slot's option names as `options` (the plan, owner 27 Nov: "Prayer ·
+   state and `runs` (owner, 25 Nov night: the one hidden number), and a slot item its slot's option names as `options` (the plan, owner 27 Nov: "<title> ·
    <option>"); its note, minutes, place, effort, slot, covers and the rest go, and so do the cell's `slots` (their notes with them): all of it stays in the backup row. "10-minute
-   tidy" is renamed "Tidy room"; the food, Prayer and Exercise slot items are plain items. Only a cell the two-list job left ("Every 8 hours" among its
+   tidy" is renamed "Tidy room"; the food, reading and Exercise slot items are plain items. Only a cell the two-list job left ("Every 8 hours" among its
    lists) is changed; the backup tab first, read back; the size cap; the cell read back; a re-run finds nothing to do. tools/docket-onelist.js checks it. */
 const DK_ONE_LIST = 'Docket', DK_ONE_BACKUP = 'backup_docket_onelist_25nov', DK_ONE_FIRST = ['every 8 hours', '@ desk'];
 const DK_ONE_RENAME = [[/^10[- ]?minute tidy$/i, 'Tidy room']];
@@ -622,6 +622,38 @@ function refs30NovRun_() {
   return todo.length + ' copies made references (each old value in ' + REFS_BACKUP + ')';
 }
 
+/* THE OWNER'S WEEK (owner, 30 Nov): subjects he stated for lessons already in the Ledger, by learner id (never a name), written only where
+   the lesson has none; no price is touched. Tuesday's lessons for the first learner: Maths, KS2; for the second: Maths, English and Science. */
+const WEEK_SUBJECTS_1DEC = [
+  { learnerId: 'P1792050400971', day: 'TU', subject: 'Maths', level: 'KS2' },
+  { learnerId: 'P1794231118602', day: 'TU', subject: 'Maths, English, Science', level: '' },
+];
+function weekSubjectsWrong_() {
+  const bad = [];
+  allLessons_().forEach(x => WEEK_SUBJECTS_1DEC.forEach(w => {
+    if (S(x.ls.learnerId) !== w.learnerId || (/BYDAY=([A-Z,]+)/.exec(S(x.ls.rrule)) || ['', ''])[1].split(',').indexOf(w.day) === -1) return;
+    if (S(x.ls.subject) !== w.subject || (w.level && S(x.ls.level) !== w.level)) bad.push(S(x.ls.id));
+  }));
+  return bad;
+}
+function weekSubjects1DecRun_() {
+  clearCache();
+  const bad = weekSubjectsWrong_();
+  if (!bad.length) return 'nothing to do';
+  withWriteLock_(() => {
+    clearCache();
+    const t = read(TAB.people);
+    t.rows.forEach(r => { const list = lessonsOfRow_(r); let changed = false;
+      list.forEach(ls => { if (bad.indexOf(S(ls.id)) === -1) return;
+        const w = WEEK_SUBJECTS_1DEC.find(y => y.learnerId === S(ls.learnerId));
+        if (!S(ls.subject) || S(ls.subject) !== w.subject) { ls.subject = w.subject; changed = true; }
+        if (w.level && S(ls.level) !== w.level) { ls.level = w.level; changed = true; } });
+      if (changed) { const why = lessonSave_(t, r, list); if (why) throw new Error(why); } });
+  }, { block: true, wait: 30000 });
+  clearCache();
+  return bad.length + ' lesson(s) given the subjects the owner stated';
+}
+
 /* EACH ONE-OFF JOB'S PROOF (owner, 30 Nov): what its result must look like, read from the Ledger after it runs; '' when it holds, else
    what is wrong. The runner (setup.gs autoMigrate_) marks a job done only when its proof holds. */
 function proofSessionLessons_() { const b = sessionWrong_(); return Object.keys(b).map(k => k + ': ' + b[k]).join('; '); }
@@ -712,9 +744,123 @@ function docketCopies30NovRun_() {
   if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
   return said + ' (the old cell in ' + DK_COPIES_BACKUP + ')';
 }
+/* READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: "they are my own facts, not code; other people would have different plans, or none"):
+   a plan is { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? } in that person's own `todo` cell (`plans`),
+   read only by them. Unit: the chapter; pace: one chapter a reading, or `cuts` (the chapter index each reading starts at). The site's old
+   generated tracks file (fetched at its last commit, so it is never in the repo again) becomes the owner's plans. Backup tab first, read back;
+   the size cap; the cell read back; plans already there is "nothing to do". */
+const PLANS_FROM = 'https://raw.githubusercontent.com/halexdias31-pixel/family/3834cf853be5bc76266136c63fb59f8f3b1d6f91/data/tracks.json';
+const PLANS_BACKUP = 'backup_reading_plans_30nov';
+function plansFromTracksPure_(T) {
+  return ((T && T.tracks) || []).map(tr => { const parts = [], cuts = []; let n = 0;
+    (tr.passages || []).forEach(p => { cuts.push(n); (p.parts || []).forEach(([f, c]) => { n++; const l = parts[parts.length - 1];
+      if (l && l[0] === f && l[2] === c - 1) l[2] = c; else parts.push([f, c, c]); }); });
+    const o = { id: S(tr.id), name: S(tr.name), loop: !!tr.loop, parts };
+    if (!cuts.every((x, i) => x === i)) o.cuts = cuts;
+    return o; });
+}
+function proofReadingPlans_() {
+  const me = read(TAB.people).rows.find(r => isOwner_(r));
+  let got = null; try { got = JSON.parse(S(me && me.todo)); } catch (e) { got = null; }
+  const have = got && Array.isArray(got.plans) ? got.plans.map(p => S(p && p.id)) : [];
+  const want = [].concat(...((got && got.lists) || []).map(L => (L && L.items) || [])).map(it => (it && it.tracks) || [])
+    .reduce((a, b) => a.concat(b), []).map(t => S(t).split('=')[1]).filter(Boolean);
+  const miss = want.filter(id => have.indexOf(id) < 0);
+  return miss.length ? miss.length + ' reading track(s) with no plan of their own' : '';
+}
+function readingPlans30NovRun_() {
+  const t = read(TAB.people), me = t.rows.find(r => isOwner_(r));
+  if (!me) throw new Error('no owner found');
+  const was = S(me.todo);
+  let got = null; try { got = JSON.parse(was); } catch (e) { got = null; }
+  if (!got || !Array.isArray(got.lists)) return 'nothing to do';
+  if (Array.isArray(got.plans) && got.plans.length) return 'nothing to do';
+  const res = UrlFetchApp.fetch(PLANS_FROM, { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error('the old tracks file did not load (' + res.getResponseCode() + ') - nothing changed');
+  const plans = plansFromTracksPure_(JSON.parse(res.getContentText()));
+  if (!plans.length || plans.some(p => !p.id || !p.parts.length)) throw new Error('the old tracks file held no plans - nothing changed');
+  got.plans = plans;
+  const cell = JSON.stringify(got), said = plans.length + ' reading plan(s) on the owner\'s own record: ' + plans.map(p => p.name).join(', ');
+  const ss = t.sheet.getParent(), bk = ss.getSheetByName(PLANS_BACKUP) || ss.insertSheet(PLANS_BACKUP);
+  bk.appendRow([new Date(), was, said]);
+  if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
+  if (cell.length > DOCKET_CELL_MAX) throw new Error('the docket would be over ' + DOCKET_CELL_MAX + ' characters - nothing was saved');
+  if (!setCell(t, me, 'todo', cell)) throw new Error('the people tab has no todo column - nothing was saved');
+  clearCache();
+  const back = read(TAB.people).rows.find(r => isOwner_(r));
+  if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
+  return said + ' (the old cell in ' + PLANS_BACKUP + ')';
+}
+/* ONE RULE PER ROTATING LIST (owner, 30 Nov: "repeating things come from one rule, not copies"): the Docket's lines that each rotate one
+   group of a list (Protein, Carbs, …; Push, Pull, …) become one line per list, `of: "*"` (js/shared.js dkRotAll_), at the first one's place:
+   titled by its list's key, its minutes the sum, its `before` the union, its group, place and repeat the first's, its `picks` all of theirs, its
+   tick kept when every one shared it. The old `slot` field (a Fats line filed under Fruit) goes from every item. Backup tab first, read back;
+   the size cap; the cell read back; none left is "nothing to do". Pure part: docketOneRulePure_. */
+const DK_RULE_BACKUP = 'backup_docket_one_rule_30nov';
+function docketOneRulePure_(items) {
+  const out = [], at = {}, cap = k => k.charAt(0).toUpperCase() + k.slice(1);
+  let n = 0;
+  (items || []).forEach(it => {
+    if (it && 'slot' in it) { it = Object.assign({}, it); delete it.slot; n++; }
+    if (!it || !S(it.rotate) || !S(it.of) || S(it.of).trim() === '*') { out.push(it); return; }
+    const k = S(it.rotate);
+    if (!(k in at)) { at[k] = out.length; out.push({ title: cap(k), repeat: it.repeat, of: '*', rotate: k, minutes: 0, before: [], picks: [], _done: [] });
+      ['group', 'place', 'from', 'until'].forEach(f => { if (S(it[f])) out[at[k]][f] = it[f]; }); }
+    const o = out[at[k]];
+    o.minutes += +it.minutes || 0; n++;
+    (it.before || []).forEach(b => { if (o.before.indexOf(b) < 0) o.before.push(b); });
+    (it.picks || []).forEach(p => { if (o.picks.indexOf(p) < 0) o.picks.push(p); });
+    o._done.push(S(it.doneOn));
+  });
+  out.forEach(o => { if (!o || !o._done) return; const d = o._done; delete o._done;
+    if (d.length && d.every(x => x && x === d[0])) o.doneOn = d[0];
+    if (!o.before.length) delete o.before; if (!o.minutes) delete o.minutes; if (!o.picks.length) delete o.picks; });
+  return { items: out, changed: n };
+}
+function docketOneRule30NovRun_() {
+  const t = read(TAB.people), me = t.rows.find(r => isOwner_(r));
+  if (!me) throw new Error('no owner found');
+  const was = S(me.todo);
+  let got = null; try { got = JSON.parse(was); } catch (e) { got = null; }
+  if (!got || !Array.isArray(got.lists)) return 'nothing to do';
+  let n = 0;
+  got.lists.forEach(L => { if (!L || !Array.isArray(L.items)) return; const p = docketOneRulePure_(L.items); L.items = p.items; n += p.changed; });
+  if (!n) return 'nothing to do';
+  const cell = todoTidy_(JSON.stringify(got)), said = n + ' Docket line(s) made one rule per rotating list, the old slot field gone';
+  const ss = t.sheet.getParent(), bk = ss.getSheetByName(DK_RULE_BACKUP) || ss.insertSheet(DK_RULE_BACKUP);
+  bk.appendRow([new Date(), was, said]);
+  if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
+  if (cell.length > DOCKET_CELL_MAX) throw new Error('the docket would be over ' + DOCKET_CELL_MAX + ' characters - nothing was saved');
+  if (!setCell(t, me, 'todo', cell)) throw new Error('the people tab has no todo column - nothing was saved');
+  clearCache();
+  const back = read(TAB.people).rows.find(r => isOwner_(r));
+  if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
+  return said + ' (the old cell in ' + DK_RULE_BACKUP + ')';
+}
+function proofDocketOneRule_() {
+  const me = read(TAB.people).rows.find(r => isOwner_(r));
+  let got = null; try { got = JSON.parse(S(me && me.todo)); } catch (e) { got = null; }
+  const items = [].concat(...((got && got.lists) || []).map(L => (L && L.items) || []));
+  const n = items.filter(it => it && ('slot' in it || (S(it.rotate) && S(it.of).trim() !== '*'))).length;
+  return n ? n + ' Docket line(s) still a copy per group or with a slot' : '';
+}
 
 const MIGRATIONS = [
-  /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-prayer-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
+  /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-slot-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
+  /* ONE RULE PER ROTATING LIST (owner, 30 Nov): the food lines and the exercise lines each one line (backup tab first; a re-run a no-op). */
+  { id: 'docket-one-rule-30nov',
+    proof: () => proofDocketOneRule_(),
+    backups: [DK_RULE_BACKUP],
+    retry: true,
+    what: "the Docket's food lines and exercise lines each made one rotating line, and the old slot field removed (backup tab first)",
+    run: () => docketOneRule30NovRun_() },
+  /* READING PLANS ARE HIS OWN (owner, 30 Nov): the old generated tracks become plans on his own record (backup tab first; a re-run a no-op). */
+  { id: 'reading-plans-30nov',
+    proof: () => proofReadingPlans_(),
+    backups: [PLANS_BACKUP],
+    retry: true,
+    what: "the owner's reading plans moved out of the site's code onto his own private record (backup tab first)",
+    run: () => readingPlans30NovRun_() },
   /* A LESSON IS ITS BOOKING (owner, 30 Nov): the Docket's typed copies of lessons, and notes' old "was:" wordings, gone (backup tab first; a re-run a no-op). */
   { id: 'docket-copies-30nov',
     proof: () => proofDocketCopies_(),
@@ -758,6 +904,11 @@ const MIGRATIONS = [
     backups: [],
     what: "the regular clients' lessons not as their session rows say (a day range read as its ends, a paying parent listed as a learner, an online Meet link missed) made again",
     run: () => sessionDaysFix30NovRun_() },
+  { id: 'week-subjects-1dec',
+    retry: true,
+    proof: () => weekSubjectsWrong_().join(', '),
+    what: "Tuesday's lessons given the subjects the owner stated (Maths KS2; Maths, English and Science); no price touched",
+    run: () => weekSubjects1DecRun_() },
   { id: 'refs-30nov',
     retry: true,
     backups: [REFS_BACKUP],
@@ -787,52 +938,33 @@ const MIGRATIONS = [
     retry: true,
     what: "the owner's first song: Closer, The Chainsmokers (featuring Halsey is derived from iTunes), on his list white girl party songs",
     run: () => songsSeed30NovRun_() },
+  /* THE TYPED OPTION ROWS GO (owner, 30 Nov): subjects, exam boards, boroughs, days and start times are derived (core.gs OPTION_DERIVED_);
+     their typed rows kept whole in a backup tab first, read back, then deleted (a re-run a no-op). */
+  { id: 'options-derived-30nov',
+    retry: true,
+    what: "the options tab's typed subject, exam board, borough, weekday and start time rows removed: each list comes from its source now (kept in backup_options_30nov first)",
+    run: () => optionsDerived30NovRun_() },
 ];
 
-/* THE PEOPLE TAB'S `availability` COLUMN, BACKED UP WHOLE (person_id and the cell, every row) AND READ BACK, THEN DELETED. Nothing reads it. */
+/* THE PEOPLE'S `availability` CELLS, BACKED UP (person_id and the cell) AND READ BACK, THEN CLEARED FROM EACH PERSON'S STORED DATA. The people
+   live in the items tab (a moved kind): a person's fields are one JSON cell, so the field is dropped from it, never a sheet column deleted. */
 function peopleAvail30NovRun_() {
   clearCache();
-  const t = read(TAB.people);
-  if (!t.sheet) return 'nothing to do';
-  const name = 'backup_people_availability_30nov';
-  /* PEOPLE LIVE IN THE ITEMS TAB (t.moved): the field is in each person's JSON and the kind's marker `_headers`, not a sheet column. The
-     first version of this job (`people-availability-30nov`) deleted a sheet column by the person headers' index — on the items tab, an empty
-     column past the data — and left every person's field; this one takes the field out of each JSON (backup first, read back). */
-  if (t.moved) {
-    const it = t.moved.items, col = it.headers.indexOf('data_1') + 1, parse = v => { try { return JSON.parse(S(v) || '{}'); } catch (e) { return null; } };
-    const rows = t.rows.map(r => ({ r, d: parse(it.sheet.getRange(r._item._row, col).getValue()) })).filter(x => x.d && Object.prototype.hasOwnProperty.call(x.d, 'availability'));
-    const marks = (t.moved.marks || []).map(m => ({ m, d: parse(m.data_1) })).filter(x => x.d && (x.d._headers || []).indexOf('availability') !== -1);
-    if (!rows.length && !marks.length) return 'nothing to do';
-    const ss = it.sheet.getParent(), bk = ss.getSheetByName(name) || ss.insertSheet(name);
-    const out = [['item_row', 'person_id', 'availability']].concat(rows.map(x => [x.r._item._row, S(x.d.person_id), S(x.d.availability)]));
-    bk.clearContents();
-    bk.getRange(1, 1, out.length, 3).setValues(out);
-    const back = bk.getRange(1, 1, out.length, 3).getValues();
-    if (back.length !== out.length || !out.every((r, i) => S(back[i][1]) === S(r[1]) && S(back[i][2]) === S(r[2])))
-      throw new Error('the backup did not read back - nothing removed');
-    rows.forEach(x => { delete x.d.availability; it.sheet.getRange(x.r._item._row, col).setValue(JSON.stringify(x.d)); });
-    marks.forEach(x => { x.d._headers = x.d._headers.filter(h => h !== 'availability'); setCell(it, x.m, 'data_1', JSON.stringify(x.d)); });
-    POST_WROTE = true;
-    clearCache();
-    return rows.length + ' person row(s) without availability (' + out.filter((r, i) => i && r[2]).length + ' filled, kept in ' + name + ')';
-  }
-  const c = t.headers.indexOf('availability');
-  if (c === -1) return 'nothing to do';
-  const ss = t.sheet.getParent(), bk = ss.getSheetByName(name) || ss.insertSheet(name);
-  const n = t.sheet.getLastRow(), ids = t.headers.indexOf('person_id');
-  const vals = n > 1 ? t.sheet.getRange(2, 1, n - 1, t.sheet.getLastColumn()).getValues() : [];
-  const rows = [['row', 'person_id', 'availability']].concat(vals.map((v, i) => [i + 2, ids === -1 ? '' : S(v[ids]), S(v[c])]));
-  bk.clearContents();
-  bk.getRange(1, 1, rows.length, 3).setValues(rows);
-  const back = bk.getRange(1, 1, rows.length, 3).getValues();
-  if (back.length !== rows.length || !rows.every((r, i) => S(back[i][2]) === S(r[2]) && S(back[i][1]) === S(r[1])))
-    throw new Error('the backup did not read back - the column is kept');
-  t.sheet.deleteColumn(c + 1);
+  const t = read(TAB.people), has = t.rows.filter(r => r.availability !== undefined && r.availability !== '');
+  if (!t.sheet || !has.length) return 'nothing to do';
+  const ss = t.sheet.getParent(), name = 'backup_people_availability_30nov', bk = ss.getSheetByName(name) || ss.insertSheet(name);
+  const rows = [['person_id', 'availability']].concat(has.map(r => [S(r.person_id), S(r.availability)]));
+  const n = bk.getLastRow(), old = n > 1 ? bk.getRange(2, 1, n - 1, 2).getValues().map(v => v.map(S).join('\u0001')) : [];
+  const add = rows.slice(1).filter(v => old.indexOf(v.join('\u0001')) === -1);
+  if (!n) bk.getRange(1, 1, 1, 2).setValues([rows[0]]);
+  if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, 2).setValues(add);
+  const now = bk.getRange(2, 1, bk.getLastRow() - 1, 2).getValues().map(v => v.map(S).join('\u0001'));
+  if (!rows.slice(1).every(v => now.indexOf(v.join('\u0001')) !== -1)) throw new Error('the backup did not read back - nothing was cleared');
+  has.forEach(r => { delete r.availability; storeSave_(t, r); });
   POST_WROTE = true;
   clearCache();
-  return rows.filter((r, i) => i && r[2]).length + ' filled cell(s) kept in ' + name + '; the column removed';
+  return has.length + ' availability cell(s) kept in ' + name + ' and cleared';
 }
-
 function songsSeed30NovRun_() {
   const t = read('songs');
   if (t.rows.some(r => S(r.itunes_id) === '1170699703')) return 'nothing to do';
@@ -842,13 +974,19 @@ function songsSeed30NovRun_() {
   return '1 song added';
 }
 
-function storeDropKinds_(kinds, backup) {
+/* THE TYPED ROWS OF THE DERIVED LISTS, the option kind's rows in the items tab whose list is derived: storeDropKinds_ backs them up whole and deletes them. */
+function optionsDerived30NovRun_() {
+  const listOf = r => { try { return S(JSON.parse(S(r.data_1) || '{}').list_name); } catch (e) { return ''; } };
+  return storeDropKinds_(['option'], 'backup_options_30nov', r => !!OPTION_DERIVED_[listOf(r)]);
+}
+
+function storeDropKinds_(kinds, backup, pick) {
   clearCache();
   const img = storeImg_(TAB.items, kinds);
   if (!img.sheet) throw new Error('no items tab');
   const H = img.headers, cells = r => H.map(h => (r[h] === undefined || r[h] === null ? '' : r[h]));
   const key = v => JSON.stringify(v.map(c => (c instanceof Date ? c.getTime() : String(c))));
-  const gone = img.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1).sort((a, b) => a._row - b._row);
+  const gone = img.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1 && (!pick || (S(r.id) !== STORE_MARK && pick(r)))).sort((a, b) => a._row - b._row);
   if (!gone.length) return 'nothing left to move';
   const ss = img.sheet.getParent(), bk = ss.getSheetByName(backup) || ss.insertSheet(backup);
   const held = () => { const n = bk.getLastRow(); return n > 1 ? bk.getRange(2, 1, n - 1, H.length).getValues().map(key) : []; };

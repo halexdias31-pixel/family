@@ -9,6 +9,7 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [ ] 30 Nov (MAIN): hand-made past papers gone; all papers from the machine.
 - [ ] 30 Nov (MAIN): teach Maths, English and Science at GCSE and below with any learner, fully derived.
 - [ ] 30 Nov (MAIN): the Docket more derived and simpler; an automated week, so the owner doesn't have to think.
+- [x] 30 Nov: reading plans are his own facts, not code: generic plans (source, unit, pace) on each person's own private record; his moved there by job reading-plans-30nov; no faith content in the Docket's code (tools/docket-private.js in CI).
 - [ ] 30 Nov (MAIN): Library good, including diagrams.
 - [ ] 30 Nov (MAIN): share a tutor's profile (and others'), and book clients in, end to end.
 - [ ] 30 Nov: a name lives in one place; the code must make copies impossible, found automatically, never by hand.

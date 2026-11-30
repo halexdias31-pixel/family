@@ -64,14 +64,8 @@
     }
    ]
   },
-  "tracks": {
-   "say": "A TRACK (owner, 28 Nov: reading tracks): an ordered list of passages with a bookmark that moves only on a tick; a step names one per cycle (the item's `tracks`), its bookmark in the owner's private cell (`marks`). Each recipe below is made mechanically into the public data/tracks.json by tools/tracks-gen.js from the site's public-domain texts (data/bible KJV, data/orthodox); `loop` starts again after the last.",
-   "file": "data/tracks.json",
-   "recipes": [
-    { "id": "bible-year", "name": "Bible in a year", "from": "bible", "split": 365, "loop": true, "say": "every chapter in canonical order, cut into 365 readings of near-equal length by words" },
-    { "id": "wisdom", "name": "Wisdom", "from": "bible", "loop": true, "say": "one chapter each", "refs": ["Psalms", "Proverbs", "Ecclesiastes", "Matthew 5-7", "John 14-17", "Romans 8", "Romans 12", "1 Corinthians 13", "Ephesians 6", "Philippians 4", "Colossians 3", "Hebrews 11-12", "James", "1 John"] },
-    { "id": "fathers", "name": "Fathers", "from": "orthodox", "loop": true, "say": "Church and Desert Fathers only, one chapter each, in order (not the council canons, the church histories, Schaff, Calvin, Aquinas or the service book); then the Desert Fathers: Budge, The Paradise of the Holy Fathers (1907), every chapter of its contents in order (data/fathers/paradise.json, made by tools/paradise-gen.py; the chapter title and a link to read it), appended after the Church Fathers", "lists": ["fathers/paradise.json"], "works": ["OR-0016", "OR-0017", "OR-0018", "OR-0019", "OR-0020", "OR-0021", "OR-0022", "OR-0023"] }
-   ]
+  "plans": {
+   "say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark (`marks`) moves only on a tick. js/map.js dkPlans_."
   },
   "gone": {
    "done": "done",
@@ -200,7 +194,7 @@
     "f": "before",
     "type": "titles",
     "max": 300,
-    "say": "goes before these (owner, 28 Nov: brush teeth before breakfast): each an item's title, a `group` name (`meal` for every item of the meal group), or a reserved name: `*` for every other open item (Prayer), `one-offs` for every open item with no `repeat` and no `start` (the owner's cycle items carry it: owner 28 Nov, the old cycle tier as data); the plan puts it ahead of each open one (js/map.js dkSort_)"
+    "say": "goes before these (owner, 28 Nov: brush teeth before breakfast): each an item's title, a `group` name (`meal` for every item of the meal group), or a reserved name: `*` for every other open item, `one-offs` for every open item with no `repeat` and no `start` (the owner's cycle items carry it: owner 28 Nov, the old cycle tier as data); the plan puts it ahead of each open one (js/map.js dkSort_)"
    },
    {
     "f": "picks",
@@ -211,6 +205,7 @@
    {
     "f": "pick",
     "type": "text",
+    "many": true,
     "max": 100,
     "say": "the option this tick did"
    },
@@ -290,7 +285,7 @@
     "f": "tracks",
     "type": "titles",
     "max": 60,
-    "say": "READING TRACKS (owner, 28 Nov): which step reads which track in which cycle, each '<step number>@<cycle start>=<track id>' (e.g. '9@06:00=bible-year'); the step shows that track's passage at the bookmark, its reference and its full text (js/map.js dkReading_; the tracks are `tracks` above)"
+    "say": "READING TRACKS (owner, 28 Nov): which step reads which track in which cycle, each '<step number>@<cycle start>=<track id>' (e.g. '9@06:00=<plan id>'); the step shows that track's passage at the bookmark, its reference and its full text (js/map.js dkReading_; the plans are the person's own, `plans` above)"
    },
    {
     "f": "marks",
@@ -314,11 +309,12 @@
     "f": "of",
     "type": "text",
     "max": 40,
-    "say": "the rotating line's group of that list (Protein, Carbs, Veg, Fruit, Dairy, Fats; push, pull, legs, core)"
+    "say": "the rotating line's group of that list (one group), or '*' for every group of the list at once (one rule per list, owner 30 Nov)"
    },
    {
     "f": "chose",
     "type": "text",
+    "many": true,
     "max": 300,
     "say": "a row swapped to by a tap, for the cycle `choseOn` only, kept only while it still fits (js/map.js dkRot_)"
    },
