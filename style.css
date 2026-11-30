@@ -6,6 +6,8 @@
   --base: 1rem; --ratio: 1.1448;
   /* A FINGERTIP (~9 mm = 44 CSS px) is a physical size, not a text size: the tap target and the tiles and pills built on it hang off this, on the same ratio (--fN = finger x ratio^N). */
   --finger: 44px;
+  /* THE PERCEPTUAL INSTANT (~100ms, Card, Moran & Newell's processor cycle): every duration is this x --ratio^n (js/find-cells.js msOf_). */
+  --instant: 100ms;
   /* THE SMALLEST LETTER A CHILD CAN READ on any screen: small text never renders under it. */
   --legible: 11px;
   /* generated:scale (node tools/bundle.js writes this block from --base, --ratio and --finger; do not edit) */
@@ -56,6 +58,18 @@
   --u48: 659.207rem;
   --fm4: 25.6173px;
   --f1: 50.3712px;
+  --t10: 387ms;
+  --t13: 580ms;
+  --t14: 664ms;
+  --t15: 760ms;
+  --t16: 870ms;
+  --t17: 996ms;
+  --t20: 1495ms;
+  --t21: 1711ms;
+  --t27: 3852ms;
+  --t29: 5048ms;
+  --t30: 5779ms;
+  --t34: 9927ms;
   --raised: #0a0a0a;
   --sunk: #050505;
   --line: #242424;
@@ -1147,7 +1161,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 .loading > span, .btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before {
   flex: none; display: block; width: var(--s5); height: var(--s5); box-sizing: border-box;
   border: var(--s0) solid var(--ink); border-top-color: transparent; border-radius: var(--r-round);
-  animation: loading .9s linear infinite;
+  animation: loading var(--t16) linear infinite;
 }
 /* ON A CONTROL the ring takes the control's size and colour. */
 .btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before { width: 1em; height: 1em; border-color: currentColor; border-top-color: transparent; }
@@ -1155,7 +1169,7 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 @keyframes loading { to { transform: rotate(1turn); } }
 /* SLOWER, NOT GONE, for somebody who asked for less movement: a slow turn still says something is on its way. */
 @media (prefers-reduced-motion: reduce) {
-  .loading > span, .btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before { animation-duration: 4s; }
+  .loading > span, .btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before { animation-duration: var(--t27); }
 }
 /* A WHOLE PAGE WAITING: § */
 .pane:not([data-keep]):has(> .loading:only-child) {
@@ -3590,7 +3604,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 .mk-del { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 4h14v16H8l-7-8z' fill='%23000'/%3E%3Cpath d='M12 9l6 6m0-6-6 6' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); width: 1.2em; }
 
 .mc-caret { display: inline-block; width: var(--s0); height: 1.2em; background: var(--gold); margin: 0 -1px;
-            vertical-align: middle; animation: caret 1.06s steps(1) infinite; }
+            vertical-align: middle; animation: caret var(--t17) steps(1) infinite; }
 /* ONE FLOATING TOOL (owner, 20 Nov): the calculator, the ruler and the protractor over the page (`floatToggle_`, find-measure.js); carried by the body, keys stay taps. */
 .floaty { position: fixed; z-index: var(--z-top); left: 0; top: 0; margin: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .floaty.held { cursor: grabbing; }
@@ -4369,35 +4383,35 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .sa .hot { color: var(--coral); }
 .sa .cool { color: var(--green); }
 @keyframes sa-s1 { 0% { opacity: 0; } 3%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.sa .s1, .sa-auto > :nth-child(1) { animation: sa-s1 10s linear infinite both; }
+.sa .s1, .sa-auto > :nth-child(1) { animation: sa-s1 var(--t34) linear infinite both; }
 @keyframes sa-s2 { 0%, 10% { opacity: 0; } 13%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.sa .s2, .sa-auto > :nth-child(2) { animation: sa-s2 10s linear infinite both; }
+.sa .s2, .sa-auto > :nth-child(2) { animation: sa-s2 var(--t34) linear infinite both; }
 @keyframes sa-s3 { 0%, 20% { opacity: 0; } 23%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.sa .s3, .sa-auto > :nth-child(3) { animation: sa-s3 10s linear infinite both; }
+.sa .s3, .sa-auto > :nth-child(3) { animation: sa-s3 var(--t34) linear infinite both; }
 @keyframes sa-s4 { 0%, 30% { opacity: 0; } 33%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.sa .s4, .sa-auto > :nth-child(4) { animation: sa-s4 10s linear infinite both; }
+.sa .s4, .sa-auto > :nth-child(4) { animation: sa-s4 var(--t34) linear infinite both; }
 @keyframes sa-s5 { 0%, 40% { opacity: 0; } 43%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.sa .s5, .sa-auto > :nth-child(5) { animation: sa-s5 10s linear infinite both; }
+.sa .s5, .sa-auto > :nth-child(5) { animation: sa-s5 var(--t34) linear infinite both; }
 @keyframes sa-s6 { 0%, 50% { opacity: 0; } 53%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.sa .s6, .sa-auto > :nth-child(6) { animation: sa-s6 10s linear infinite both; }
+.sa .s6, .sa-auto > :nth-child(6) { animation: sa-s6 var(--t34) linear infinite both; }
 @keyframes sa-s7 { 0%, 60% { opacity: 0; } 63%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.sa .s7, .sa-auto > :nth-child(7) { animation: sa-s7 10s linear infinite both; }
+.sa .s7, .sa-auto > :nth-child(7) { animation: sa-s7 var(--t34) linear infinite both; }
 @keyframes sa-s8 { 0%, 70% { opacity: 0; } 73%, 94% { opacity: 1; } 100% { opacity: 0; } }
-.sa .s8, .sa-auto > :nth-child(8), .sa-auto > :nth-child(n+9) { animation: sa-s8 10s linear infinite both; }
+.sa .s8, .sa-auto > :nth-child(8), .sa-auto > :nth-child(n+9) { animation: sa-s8 var(--t34) linear infinite both; }
 @keyframes sa-flow { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
-.sa .mv-flow { stroke-dasharray: 4 4; animation: sa-flow .8s linear infinite; } .sa .mv-flow.b { stroke-dashoffset: 4; animation-delay: -.4s; }
+.sa .mv-flow { stroke-dasharray: 4 4; animation: sa-flow var(--t15) linear infinite; } .sa .mv-flow.b { stroke-dashoffset: 4; animation-delay: calc(var(--t10) * -1); }
 @keyframes sa-jig { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(var(--um17), -1px); } 50% { transform: translate(-1px, var(--um17)); } 75% { transform: translate(calc(-1 * var(--um17)), -1px); } }
-.sa .mv-jig { animation: sa-jig .7s linear infinite; }
-.sa .mv-jig:nth-of-type(3n) { animation-duration: .55s; } .sa .mv-jig:nth-of-type(3n+1) { animation-direction: reverse; }
+.sa .mv-jig { animation: sa-jig var(--t14) linear infinite; }
+.sa .mv-jig:nth-of-type(3n) { animation-duration: var(--t13); } .sa .mv-jig:nth-of-type(3n+1) { animation-direction: reverse; }
 @keyframes sa-slide { 0%, 10% { transform: translate(0, 0); } 70%, 100% { transform: translate(var(--x, 0px), var(--y, 0px)); } }
-.sa .mv-slide { animation: sa-slide 5s ease-in-out infinite alternate; }
+.sa .mv-slide { animation: sa-slide var(--t29) ease-in-out infinite alternate; }
 @keyframes sa-turn { to { transform: rotate(-360deg); } }
-.sa .mv-spin { animation: sa-turn 6s linear infinite; }
-.sa .mv-spin.slow { animation-duration: 10s; }
+.sa .mv-spin { animation: sa-turn var(--t30) linear infinite; }
+.sa .mv-spin.slow { animation-duration: var(--t34); }
 @keyframes sa-swing { from { transform: rotate(-35deg); } to { transform: rotate(35deg); } }
-.sa .mv-swing { animation: sa-swing 1.4s ease-in-out infinite alternate; }
+.sa .mv-swing { animation: sa-swing var(--t20) ease-in-out infinite alternate; }
 @keyframes sa-beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-.sa .mv-pulse { transform-box: fill-box; transform-origin: center; animation: sa-beat 1.6s ease-in-out infinite; }
+.sa .mv-pulse { transform-box: fill-box; transform-origin: center; animation: sa-beat var(--t21) ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sa [class], .sa.sa-auto > * { animation: none; } }
 
 /* ONE CROP FOR EVERY PICTURE: only matters where `object-fit: cover` cuts one; centred across, kept high down (`--crop-y`). */

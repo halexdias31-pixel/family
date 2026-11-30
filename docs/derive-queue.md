@@ -4,77 +4,77 @@
 
 | category | found | same-meaning (one edit) |
 |---|---|---|
-| 1 Duplicated facts | 1448 | 619 |
+| 1 Duplicated facts | 1447 | 619 |
 | 2 Hand-ordered lists | 12 | 0 |
 | 3 Hand groupings | 0 | 0 |
-| 4 Typed arithmetic | 47 | 0 |
+| 4 Typed arithmetic | 53 | 0 |
 
 ## Every typed value
 
-- 5092 significant typed values
+- 5060 significant typed values
 - given by a person (`given_by: "person"` fields, the scale inputs): 317
 - style.css lengths on the scale: 10
 - style.css lengths off the scale: 61
-- unexplained: 4704
+- unexplained: 4672
 
 Most common unexplained keys: `action` 344, `to` 292, `why` 236, `say` 180, `shows` 174, `label` 162, `note` 132, `sort_order` 117, `of` 110, `notes` 94, `handler` 93, `also` 78, `max` 76, `document_type` 63, `reason` 60, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `word` 34, `people` 28, `f` 26, `evidence` 26
 
 ### Off the scale (first 60)
 
-- `-.01em` at style.css:409
-- `-.01em` at style.css:562
-- `.2em` at style.css:684
-- `.05em` at style.css:688
-- `.8em` at style.css:902
-- `4.5em` at style.css:1510
-- `4.4em` at style.css:1510
-- `.3em` at style.css:1565
-- `.3em` at style.css:1605
-- `1.05em` at style.css:1652
-- `1.05em` at style.css:1652
-- `-.02em` at style.css:1716
-- `-.02em` at style.css:1721
-- `1.55em` at style.css:1729
-- `-.02em` at style.css:1738
-- `.42em` at style.css:2090
-- `-.6em` at style.css:2098
-- `-.6em` at style.css:2098
-- `-.005em` at style.css:2122
-- `.07em` at style.css:2316
-- `1.25em` at style.css:2633
-- `.85em` at style.css:2681
-- `.08em` at style.css:2681
-- `.12em` at style.css:2682
-- `-.01em` at style.css:2702
-- `1.3em` at style.css:2796
-- `.01em` at style.css:3179
-- `1.3em` at style.css:3295
-- `1.3em` at style.css:3364
-- `.6em` at style.css:3404
-- `.75em` at style.css:3534
-- `-.3em` at style.css:3535
-- `.8em` at style.css:3541
-- `.8em` at style.css:3542
-- `.65em` at style.css:3543
-- `.95em` at style.css:3543
-- `.95em` at style.css:3544
-- `.9em` at style.css:3545
-- `.65em` at style.css:3574
-- `.55em` at style.css:3574
-- `1.2em` at style.css:3590
-- `1.2em` at style.css:3592
-- `1.3em` at style.css:3823
-- `.05em` at style.css:4041
-- `.7em` at style.css:4146
-- `.7em` at style.css:4146
-- `.7em` at style.css:4149
-- `.7em` at style.css:4149
-- `.7em` at style.css:4154
-- `.7em` at style.css:4154
-- `0.3em` at style.css:4355
-- `0.4em` at style.css:4355
-- `0.4em` at style.css:4355
-- `0.35em` at style.css:4357
+- `-.01em` at style.css:423
+- `-.01em` at style.css:576
+- `.2em` at style.css:698
+- `.05em` at style.css:702
+- `.8em` at style.css:916
+- `4.5em` at style.css:1524
+- `4.4em` at style.css:1524
+- `.3em` at style.css:1579
+- `.3em` at style.css:1619
+- `1.05em` at style.css:1666
+- `1.05em` at style.css:1666
+- `-.02em` at style.css:1730
+- `-.02em` at style.css:1735
+- `1.55em` at style.css:1743
+- `-.02em` at style.css:1752
+- `.42em` at style.css:2104
+- `-.6em` at style.css:2112
+- `-.6em` at style.css:2112
+- `-.005em` at style.css:2136
+- `.07em` at style.css:2330
+- `1.25em` at style.css:2647
+- `.85em` at style.css:2695
+- `.08em` at style.css:2695
+- `.12em` at style.css:2696
+- `-.01em` at style.css:2716
+- `1.3em` at style.css:2810
+- `.01em` at style.css:3193
+- `1.3em` at style.css:3309
+- `1.3em` at style.css:3378
+- `.6em` at style.css:3418
+- `.75em` at style.css:3548
+- `-.3em` at style.css:3549
+- `.8em` at style.css:3555
+- `.8em` at style.css:3556
+- `.65em` at style.css:3557
+- `.95em` at style.css:3557
+- `.95em` at style.css:3558
+- `.9em` at style.css:3559
+- `.65em` at style.css:3588
+- `.55em` at style.css:3588
+- `1.2em` at style.css:3604
+- `1.2em` at style.css:3606
+- `1.3em` at style.css:3837
+- `.05em` at style.css:4055
+- `.7em` at style.css:4160
+- `.7em` at style.css:4160
+- `.7em` at style.css:4163
+- `.7em` at style.css:4163
+- `.7em` at style.css:4168
+- `.7em` at style.css:4168
+- `0.3em` at style.css:4369
+- `0.4em` at style.css:4369
+- `0.4em` at style.css:4369
+- `0.35em` at style.css:4371
 - `11px` at style.css :root --legible
 - `.75px` at style.css :root --fig-grid
 - `.02em` at style.css :root --ls-1
@@ -82,7 +82,7 @@ Most common unexplained keys: `action` 344, `to` 292, `why` 236, `say` 180, `sho
 - `.06em` at style.css :root --ls-3
 - `.08em` at style.css :root --ls-4
 
-## 1. Duplicated facts (1448; ranked by reach, children/parents seeing it counts double; first 150)
+## 1. Duplicated facts (1447; ranked by reach, children/parents seeing it counts double; first 150)
 
 - `3` at data/settings/kinds.json#kinds.level.card.liveTags.tutors -> data/settings/foods.json#slots.1.need (reach 79, seen)
 - `3` at data/settings/kinds.json#kinds.practical.sheet.lib.order -> data/settings/foods.json#slots.1.need (reach 79, seen)
@@ -253,24 +253,30 @@ Most common unexplained keys: `action` 344, `to` 292, `why` 236, `say` 180, `sho
 ## 3. Hand groupings (0; ranked by reach, children/parents seeing it counts double; first 150)
 
 
-## 4. Typed arithmetic (47; ranked by reach, children/parents seeing it counts double; first 150)
+## 4. Typed arithmetic (53; ranked by reach, children/parents seeing it counts double; first 150)
 
 - `8.5` at data/settings/kinds.json#kinds.tutor.card.quals.grades.A* -> {"$calc": "kinds.tutor.card.quals.grades.4 + kinds.tutor.card.quals.grades.C"} (reach 1, seen)
 - `20` at data/settings/settings.json#hours.11 -> {"$calc": "limits.libraryCards * calendar.exams.2.weekday"} (reach 1, seen)
 - `300` at data/settings/settings.json#limits.digestWordMax -> {"$calc": "hours.3 * submissionsPerPost"} (reach 1, seen)
 - `80` at data/settings/settings.json#limits.favTitleMax -> {"$calc": "hours.1 * limits.photoMax"} (reach 1, seen)
 - `2000` at data/settings/settings.json#limits.favUrlMax -> {"$calc": "limits.favTitleMax * submissionsPerPost"} (reach 1, seen)
-- `220ms` at style.css :root --dur-enter -> calc(var(--z-4) * 55) (reach 1, seen)
-- `180ms` at style.css :root --dur-exit -> calc(var(--z-3) * 60) (reach 1, seen)
-- `280ms` at style.css :root --dur-move -> calc(var(--z-top) + var(--dur-enter)) (reach 1, seen)
-- `120ms` at style.css :root --dur-quick -> calc(var(--z-4) * 30) (reach 1, seen)
+- `220ms` at style.css :root --dur-enter -> calc(var(--instant) + var(--dur-quick)) (reach 1, seen)
+- `180ms` at style.css :root --dur-exit -> calc(var(--t15) - var(--t13)) (reach 1, seen)
+- `280ms` at style.css :root --dur-move -> calc(var(--instant) + var(--dur-exit)) (reach 1, seen)
+- `120ms` at style.css :root --dur-quick -> calc(var(--instant) * 1.2) (reach 1, seen)
 - `0.75px` at style.css :root --fig-grid -> calc(var(--z-3) / 4) (reach 1, seen)
 - `44px` at style.css :root --finger -> calc(var(--legible) * 4) (reach 1, seen)
+- `100ms` at style.css :root --instant -> calc(var(--z-4) / 0.04) (reach 1, seen)
 - `0.02em` at style.css :root --ls-1 -> calc(var(--lh-tight) / 60) (reach 1, seen)
-- `0.04em` at style.css :root --ls-2 -> calc(var(--lh-tight) / 30) (reach 1, seen)
+- `0.04em` at style.css :root --ls-2 -> calc(var(--z-4) / 100) (reach 1, seen)
 - `0.06em` at style.css :root --ls-3 -> calc(var(--z-3) / 50) (reach 1, seen)
 - `0.08em` at style.css :root --ls-4 -> calc(var(--z-4) / 50) (reach 1, seen)
 - `0.12em` at style.css :root --ls-5 -> calc(var(--z-3) * 0.04) (reach 1, seen)
+- `580ms` at style.css :root --t13 -> calc(var(--t15) - var(--dur-exit)) (reach 1, seen)
+- `664ms` at style.css :root --t14 -> calc(var(--t17) / 1.5) (reach 1, seen)
+- `760ms` at style.css :root --t15 -> calc(var(--t13) + var(--dur-exit)) (reach 1, seen)
+- `870ms` at style.css :root --t16 -> calc(var(--t13) * 1.5) (reach 1, seen)
+- `996ms` at style.css :root --t17 -> calc(var(--t14) * 1.5) (reach 1, seen)
 - `30` at data/settings/shop.json#0.price_pence -> {"$calc": "0.max_per_person * 39.stock"} (reach 1)
 - `40` at data/settings/shop.json#1.price_pence -> {"$calc": "0.max_per_person * 47.level_required"} (reach 1)
 - `100` at data/settings/shop.json#10.price_pence -> {"$calc": "0.max_per_person * 12.price_ticks"} (reach 1)

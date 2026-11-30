@@ -1,6 +1,6 @@
 /* ---------- MEASURING (385): "There needs to be a protocol for this type of question. Like protractor tool." */
 /* Ruler and Protractor are in every part's tool row (qtools.js); since 20 Nov each floats over the page like the calculator, by the one floating-tool mechanism below. */
-const MEAS_SNAP_PX = 14;    // nearer than this (x1.5) to a corner of the figure, the tool's centre or zero sits on it
+const MEAS_SNAP_PX = FINGER / 3;    // nearer than this (x1.5) to a corner of the figure, the tool's centre or zero sits on it
 const MEAS_TURN_DEG = 8;    // nearer than this to an arm's direction, the baseline lies along it
 
 /* THE FIGURE'S CORNERS AND ARMS, read from its lines, polygons and paths: { pts: [[x, y]], segs: [[x1, y1, x2, y2]] } */

@@ -1,3 +1,9 @@
+/* THE BASE FACTS, READ FROM style.css :root (owner, 30 Nov: no arbitrary number on the pad or the question card). A fingertip (--finger) and the
+   perceptual instant (--instant, ~100ms: Card, Moran & Newell) are the only lengths and times; every other is one of them x --ratio^n.
+   WOBBLE is a fingertip's +-wobble, a quarter of its 44px over its ~11 parts: --finger / 11. */
+const ROOT_NUM_ = n => (typeof getComputedStyle === 'function' ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) : NaN);
+const FINGER = ROOT_NUM_('--finger'), INSTANT = ROOT_NUM_('--instant'), RATIO = ROOT_NUM_('--ratio'), WOBBLE = FINGER / 11;
+const msOf_ = n => Math.round(INSTANT * RATIO ** n);
 /* A NUMBER OR SUM SAID IN WORDS (920 qengine): "fifteen" is 15, "two x plus one" is 2 x + 1; null when no word was a number or an operation. */
 const MARK_NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const MARK_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };

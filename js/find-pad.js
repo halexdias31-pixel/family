@@ -57,7 +57,7 @@ const PAD_DRAW = {
    PAD_READ_LINE of its chord (or 6% of the chord, the larger) is a LINE -- its two ends, as Line stored it, each placed on the frame;
    a stroke whose samples lie within PAD_READ_ROUND of one circle (rms, as a share of its radius), turning PAD_READ_SWEEP or more, is that
    circle or arc -- drawn true, as Compass stored it (closed from 330 degrees); anything else is the curve as drawn. */
-const PAD_READ_MIN = 12, PAD_READ_LINE = 4, PAD_READ_ROUND = 0.04, PAD_READ_SWEEP = 120;
+const PAD_READ_MIN = 3 * WOBBLE, PAD_READ_LINE = WOBBLE, PAD_READ_ROUND = 0.04, PAD_READ_SWEEP = 120;
 function padRead1_(g, st) {
   if (!st || st.length < 6) return st;
   const P = [];
@@ -138,21 +138,21 @@ function padLenSay_(g) {
 }
 
 /* A FINGER IS THE PEN, AND TWO FINGERS, A PALM OR A THUMB ARE NOT (docs/history/338). § */
-const PAD_STILL_PX = 10;      // "a dot", and "has moved": the app's own drag decision (`PRESS_MOVED`), iOS's 10pt
-const PAD_ALSO_PX = 5;        // "moving too": half of it -- by the time one finger of a pan has gone 10, the other has gone 5
-const PAD_TOGETHER_MS = 200;  // twice Android's tap timeout, because children's fingers land less in step
-const PAD_TOGETHER_PX = 200;  // two fingertips of one hand (38mm on an iPad, 31 on a phone), not a palm heel
-const PAD_BAR_MS = 400;       // a resting hand's release becomes a click within this: Android's long press
+const PAD_STILL_PX = 2.5 * WOBBLE;      // "a dot", and "has moved": the app's own drag decision (`PRESS_MOVED`), iOS's 10pt
+const PAD_ALSO_PX = PAD_STILL_PX / 2;        // "moving too": half of it -- by the time one finger of a pan has gone 10, the other has gone 5
+const PAD_TOGETHER_MS = msOf_(5);  // twice Android's tap timeout, because children's fingers land less in step
+const PAD_TOGETHER_PX = 4.5 * FINGER;  // two fingertips of one hand (38mm on an iPad, 31 on a phone), not a palm heel
+const PAD_BAR_MS = msOf_(10);       // a resting hand's release becomes a click within this: Android's long press
 /* AFTER REVIEW (11 Oct, docs/history/338): § */
-const PAD_KEEPUP_PX = 30;     // 3 x the 10px: at a child's 300px/s, 100ms -- past the 50-80ms a thumb rolls or a palm settles in
+const PAD_KEEPUP_PX = 3 * PAD_STILL_PX;     // 3 x the 10px: at a child's 300px/s, 100ms -- past the 50-80ms a thumb rolls or a palm settles in
 const PAD_WITH = 0.5;         // "kept up": half as far as the one that went furthest (a pan or pinch is about 1, a settle falls away)
-const PAD_LAG_MS = 40;
+const PAD_LAG_MS = msOf_(-7);
 /* LOOK OR DRAW (owner, 28 Nov; one rule for a finger and a pencil): a contact inks only once it has gone `PAD_INK_PX` within
    `PAD_LOOK_MS` of landing; still past that, it is the loupe alone for the whole contact. 8px is under the 10px "has moved"
    yet past a fingertip's +-4px wobble (11.3 worst case diagonal is rare at landing), and 180ms is under the 200ms "together"
    and far over the ~50ms a child's drag needs to go 8px, so a stroke started at once never loses its start (it is replayed). */
-const PAD_INK_PX = 8;
-const PAD_LOOK_MS = 180;
+const PAD_INK_PX = 2 * WOBBLE;
+const PAD_LOOK_MS = msOf_(4);
 /* A MOUSE IS NOT HELD TO LOOK -- it has no loupe to look with -- so it inks as it always did. */
 const padGated_ = c => isTouchPointer_(c) || isPenPointer_(c);
 /* THE CONTACT'S ANSWER, from its own samples only (so a candidate replayed by `padSwap_` is judged the same):
@@ -265,7 +265,7 @@ function padMap_(r, cx, cy) {
 }
 
 /* A STEADY HAND FOR A MOUSE OR A STYLUS (368): § */
-const PAD_STRING_PX = 6;      // the string: a pointer's jitter inside it moves no ink, and a straight pull draws a straight line
+const PAD_STRING_PX = 1.5 * WOBBLE;      // the string: a pointer's jitter inside it moves no ink, and a straight pull draws a straight line
 const PAD_STEADY_K = 0.55;    // the low-pass: each point this much of the way from the last kept one to the string's end
 const padSteady_ = g => !!(g && g.c && isSteadyPointer_(g.c));
 function padLazy_(g, at, st) {
@@ -280,15 +280,15 @@ function padLazy_(g, at, st) {
 }
 
 /* A POINT PUT DOWN EXACTLY WITH A FINGER (docs/history/357). § */
-const PAD_DOT_PX = 12;        // a dot while the point has gone less than this from landing: +-4px wobble is at most 11.3
-const PAD_FINE_PX = 13;       // a grid square under this is finer than a wobble can hit (2 x 5.66px, the worst radial error)
+const PAD_DOT_PX = 3 * WOBBLE;        // a dot while the point has gone less than this from landing: +-4px wobble is at most 11.3
+const PAD_FINE_PX = PAD_DOT_PX;       // a grid square under this is finer than a wobble can hit (2 x 5.66px, the worst radial error)
 const PAD_GAIN = 0.2;         // the slow mode's gain: measured best of 0.5 / 0.33 / 0.25 / 0.2 by check/pen.js 'plotfine' (357's table)
-const PAD_GAIN_OFF_PX = 40;   // the finger this far from where the slow mode began: it is going somewhere, not aiming
-const PAD_GAIN_MAX_PX = 48;   // and the point is never further than this from the finger, so no band is out of reach
-const PAD_GAIN_STILL_PX = 5;  // a ruler's end is "still" when the finger moved less than this ...
-const PAD_GAIN_STILL_MS = 120; // ... over this long: then the slow mode takes over to aim it
-const PAD_SNAP_OWN = 24;      // the snap radius cap for your own marks, px
-const PAD_SNAP_GRID = 20;     // and for the grid's intersections and the figure's points
+const PAD_GAIN_OFF_PX = FINGER;   // the finger this far from where the slow mode began: it is going somewhere, not aiming
+const PAD_GAIN_MAX_PX = FINGER;   // and the point is never further than this from the finger, so no band is out of reach
+const PAD_GAIN_STILL_PX = PAD_ALSO_PX;  // a ruler's end is "still" when the finger moved less than this ...
+const PAD_GAIN_STILL_MS = msOf_(1); // ... over this long: then the slow mode takes over to aim it
+const PAD_SNAP_OWN = FINGER / 2; // the one snap radius cap, half a fingertip: your own marks,
+const PAD_SNAP_GRID = PAD_SNAP_OWN; // the grid's intersections and the figure's points alike
 const PAD_SNAP_KEEP = 1.25;   // a held snap lets go only past this many radii -- no flicker at the edge
 const PAD_LOCK_DEG = 6;       // a ruler line this near level or upright IS level or upright: how a bar lands on a grid line
 
@@ -478,9 +478,9 @@ function padPlace_(g, at, start) {
   return g.at.slice();
 }
 /* ---------- HOLD TO STRAIGHTEN (374): a pen line paused at its end becomes straight, a ring round, an arc an arc § */
-const PAD_HOLD_MS = 500;      // still this long at a stroke's end: iPad's QuickShape waits about as long, past a child's ordinary 100-300ms pause
-const PAD_HOLD_PX = 8;        // "still": within this of where the pause began -- a fingertip's +-4px wobble is inside it
-const PAD_SHAPE_MIN = 20;     // a run shorter than this is a tick, not a line
+const PAD_HOLD_MS = msOf_(12);      // still this long at a stroke's end: iPad's QuickShape waits about as long, past a child's ordinary 100-300ms pause
+const PAD_HOLD_PX = 2 * WOBBLE;        // "still": within this of where the pause began -- a fingertip's +-4px wobble is inside it
+const PAD_SHAPE_MIN = FINGER / 2;     // a run shorter than this is a tick, not a line
 let PAD_HOLD_T = 0;
 const padHoldClear_ = () => { if (PAD_HOLD_T) { clearTimeout(PAD_HOLD_T); PAD_HOLD_T = 0; } };
 /* EVERY PEN SAMPLE: the pause's clock restarts whenever the point leaves the zone it began in */
@@ -593,7 +593,7 @@ function padStraighten_(g) {
 }
 
 /* ---------- A FINGER'S NEXT FEW MS, PREDICTED (374; 338 section 9's revisit): preview only, at most `PAD_PRED_PX` § */
-const PAD_PRED_PX = 12;
+const PAD_PRED_PX = PAD_DOT_PX;
 function padPredict_(g, e, r) {
   if (g.tool !== 'pen' || g.dot || g.frozen || g.qz || !isTouchPointer_(g.c) || !PAD_ST || PAD_ST.length < 4) return null;
   const pr = typeof e.getPredictedEvents === 'function' ? e.getPredictedEvents() : null;
