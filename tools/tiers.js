@@ -4,6 +4,8 @@
 const fs = require('fs'), path = require('path');
 const { ROOT, writeIfChanged } = require('./lib/gen.js');
 const T = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).tiers;
+/* A KIND IS CORE by its own `tier` in kinds.json; every other kind is `kindDefault`. */
+const KINDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).kinds;
 const of = (sec, t) => Object.keys(T[sec] || {}).filter(k => T[sec][k] === t);
 /* A FILE IS OFF when every widget it serves is off (`widgetFiles`); its code stays in the repo and in FILES, and is never fetched. */
 const offFiles = Object.keys(T.widgetFiles || {}).filter(f => [].concat(T.widgetFiles[f]).every(w => (T.widgets || {})[w] === 'off'));
@@ -21,7 +23,7 @@ const want = {
     [/const TIER_CORE_WIDGETS = \[[^\]]*\];/, `const TIER_CORE_WIDGETS = [${q(of('widgets', 'core'))}];`],
     [/const TIER_LAZY_WIDGETS = \[[^\]]*\];/, `const TIER_LAZY_WIDGETS = [${q(lazyWidgets)}];`],
     [/const TIER_OFF_WIDGETS = \[[^\]]*\];/, `const TIER_OFF_WIDGETS = [${q(of('widgets', 'off'))}];`],
-    [/const TIER_CORE_KINDS = \[[^\]]*\];/, `const TIER_CORE_KINDS = [${q(of('kinds', 'core'))}];`],
+    [/const TIER_CORE_KINDS = \[[^\]]*\];/, `const TIER_CORE_KINDS = [${q(Object.keys(KINDS).filter(k => KINDS[k].tier === 'core'))}];`],
   ],
   'js/find-finder.js': [
     /* THE OFF WIDGETS' NAMES, copied from map.js's WIDGETS (the one place a widget is named): map.js is a LATER file, so Find needs them before it loads. */

@@ -83,7 +83,7 @@ const facets = asWritten => { const o = (asWritten ? raw : json)('data/settings/
   const all = [].concat((o.site || {}).facets || [], ...Object.values(o.kinds).map(k => k.facets || []));
   return all.map((f, i) => [f, i]).sort((a, b) => a[0].sort_order - b[0].sort_order || a[1] - b[1]).map(x => x[0]); };
 /* ONE KIND'S OWN PARTS LEFT OUT (facets, actions): what the browser's ITEM_KINDS.kinds carries, each part reassembled (facets(), actionCards()). */
-const OWN_PARTS = ['facets', 'actions'];
+const OWN_PARTS = ['facets', 'actions', 'cardFields', 'tier'];
 /* THE CARDS' ACTIONS (ONE SCHEMA, 29 Nov): each kind's `actions` tiles (as written: their labels are words, not keys), as js/kinds.js ACTION_CARDS
    {act, name, kinds, ...}; a tile on another kind's card (docket-line) says its `kinds`. Its posting row, if any, is actions.json's of the same name. */
 const actionCards = () => Object.entries(raw('data/settings/kinds.json').kinds).flatMap(([k, K]) => (K.actions || [])
