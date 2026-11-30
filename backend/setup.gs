@@ -953,7 +953,7 @@ const KEEP_BOOKED = [
   { id: 'sunday-email-hour', fn: () => digestKeepBooked_(), what: 'the Sunday email kept at weekly_digest_hour', when: {} },
   { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import kept booked', when: { libImportHourly: 'every hour' } },
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
-  { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: 'every day, about 4am', ledgerBackupNightly: 'every day, about 2am' } },
+  { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: 'every day, about 4am', ledgerBackupNightly: 'every day, about 2am', quotaNightly: 'every day, about 11pm' } },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
   { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted 30 days after it finished and a re-run did nothing', when: {} },
   { id: 'docket-inbox', fn: () => withWriteLock_(() => docketInboxRun_(), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }
@@ -994,7 +994,9 @@ function setupOnAdminLoad_() {
 /* THE SETUP ITSELF, off any request: the schema and the one-off jobs (autoMigrate_), then the keep-booked jobs; its own trigger removed. */
 function setupRun() {
   try { ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t)); } catch (err) { /* a spent one-shot */ }
+  const t0 = Date.now();
   setupWork_();
+  quotaUse_('runMs', Date.now() - t0);
 }
 function setupWork_() {
   try { autoMigrate_(); } catch (err) { Logger.log('setup: ' + err); }

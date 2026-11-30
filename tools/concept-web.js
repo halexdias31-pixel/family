@@ -112,8 +112,12 @@ function draft(d) {
   /* A premise is asked when a template it names is bound to some statement (so it makes questions). */
   const bound = new Set([].concat(...Object.values(M.T.templates || {})));
   concepts.forEach(c => { if (c.from === 'premise' && (c.patterns || []).some(t => bound.has(t))) asked.add(c.id); });
-  const TT = topicTags(concepts); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; c.order = TT.order[c.id]; c.depth = TT.depth[c.id]; });
+  const TT = topicTags(concepts, M); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; c.label = TT.label[c.id]; c.order = TT.order[c.id]; c.depth = TT.depth[c.id]; });
   concepts.sort((x, y) => x.order - y.order);
+  /* THE NAME CHECK (owner 30 Nov): every name a noun phrase of dictionary words; siblings never share one. */
+  { const CN = require('./lib/concept-name.js'), bad = concepts.filter(c => !c.wikidata && !/\(/.test(c.label) && !CN.ok(c.label, c.from !== 'statement')).map(c => c.id + ' "' + c.label + '"');
+    const seen = {}; concepts.forEach(c => { const k = c.label.toLowerCase(); if (seen[k]) bad.push(c.id + ' "' + c.label + '" shares its name with sibling ' + seen[k]); seen[k] = c.id; });
+    if (bad.length) throw new Error('concept-web: ' + bad.length + ' name(s) refused (not a noun phrase of dictionary words, or a sibling\'s):\n  ' + bad.slice(0, 20).join('\n  ')); }
   return { concepts, asked, ofLeaf, cover };
 }
 
@@ -122,7 +126,8 @@ function draft(d) {
    `under`, the name of every other concept its needs reach. Find nests them by its own four rules (implication, the most even split, ask only
    if it narrows): no hand tree, no topic picked for a concept. Returns { rests, under }: conceptId -> sorted names. */
 const UNLINKED = 'Not yet linked';
-function topicTags(concepts) {
+function topicTags(concepts, M) {
+  const headingOf = c => { const n = M && M.X.by[String((c.statements || [])[0] || '').replace(/^[a-z]+:/, '')]; const p = n && M.X.by[n.parent]; return p ? String(p.name).split(' – ').pop() : ''; };
   const by = {}; concepts.forEach(c => { by[c.id] = c; });
   const down = {};
   const reach = id => {
@@ -130,19 +135,96 @@ function topicTags(concepts) {
     ((by[id] || {}).needs || []).forEach(n => { if (!by[n.concept]) return; s.add(n.concept); reach(n.concept).forEach(x => s.add(x)); });
     return s;
   };
-  /* THE NEEDS ORDER (owner 30 Nov): a concept after everything it needs (depth from the premises); among peers at one depth, the one more
-     concepts need (directly or through others) first; the id only for a true tie. Every list below is in this order, never A–Z or by count. */
+  /* ORDER (owner 30 Nov): a concept after everything it needs (depth from the premises); among peers at one depth, the one more concepts
+     need first; the id only for a true tie. */
   const depth = {}, dOf = id => depth[id] != null ? depth[id] : (depth[id] = 0, depth[id] = 1 + Math.max(-1, ...((by[id] || {}).needs || []).filter(n => by[n.concept]).map(n => dOf(n.concept))));
   const neededBy = {}; concepts.forEach(c => reach(c.id).forEach(x => { neededBy[x] = (neededBy[x] || 0) + 1; }));
   const order = {}; concepts.map(c => c.id).sort((a, b) => dOf(a) - dOf(b) || (neededBy[b] || 0) - (neededBy[a] || 0) || (a < b ? -1 : 1)).forEach((id, i) => { order[id] = i; });
-  const inOrder = ids => [...new Set(ids.sort((a, b) => order[a] - order[b]).map(i => by[i].name))];
+  /* NAME (owner 30 Nov), by genus and differentia: a concept with its own Wikidata item (data/settings/wikidata.json, tools/wikidata-link.js)
+     takes its English label; any other is its GENUS — the label of its nearest needed concept that has an item (fewest steps of needs; ties:
+     the deeper, then the needs order) — and its DIFFERENTIA — the fewest of its own terms (the parser's name, tools/lib/concept-name.js) that
+     no sibling under that genus also has. A concept with no such ancestor keeps the parser's name. */
+  const CN = require('./lib/concept-name.js'), K = CN.commands(concepts.filter(c => c.from === 'statement').map(c => c.name));
+  const WD = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(ROOT, 'data/settings/wikidata.json'), 'utf8')).links; } catch (e) { return {}; } })();
+  const cap = x => String(x).replace(/^./, y => y.toUpperCase());
+  const own = {}, label = {}, genus = {};
+  concepts.forEach(c => { delete c.wikidata; delete c.wikipedia; if (WD[c.id]) { c.wikipedia = WD[c.id].title; if (WD[c.id].q) c.wikidata = WD[c.id].q; own[c.id] = cap(WD[c.id].label); } });
+  /* a bracket word must be a noun, or a number of two or more digits (the range a statement is about) */
+  const nounish = x => /^[<>≤≥] \d+$/.test(x) ? true : /^\d+$/.test(x) ? x.length > 1 : !/\d/.test(x) && require('compromise')('the ' + x).terms().last().has('#Noun');
+  const content_ = x => String(x).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(Boolean);
+  const STOPW = new Set('a an the of and or in to for with on by as at from into its their e g i'.split(' '));
+  const DROPW = new Set(['including', 'numbers', 'number', 'problems', 'facts', 'same', 'other', 'example', 'different', 'given', 'taking', 'using', 'up']);
+  const termsOf = c => { const n = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; return [...new Set(String(n).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && !/^\d+$/.test(w)))]; };
+  /* IS-A (owner 30 Nov): a concept is a kind of another linked concept when its Wikidata item is an instance or subclass of that one's
+     (tools/wikidata-link.js `isa`, the nearest step), and only so (a heading says where a statement sits, not what kind it is). Genus follows
+     is-a only; a concept with none keeps its own noun phrase and is counted (concepts_with_no_isa). */
+  const byQ = {}; concepts.forEach(c => { if (c.wikidata) (byQ[c.wikidata] = byQ[c.wikidata] || []).push(c.id); });
+  const lem = w => w.replace(/ies$/, 'y').replace(/(ch|sh|x|ss|s)es$/, '$1').replace(/([^su])s$/, '$1');
+  const wordsOf = x => String(x).toLowerCase().replace(/[^a-z0-9 -]+/g, ' ').split(/[\s-]+/).filter(w => w && !STOPW.has(w)).map(lem);
+  const linked = concepts.filter(c => own[c.id]).map(c => ({ id: c.id, w: wordsOf(own[c.id]) }));
+  void 0; const headsOf = c => (c.statements || []).map(x => { const n = M && M.X.by[String(x).replace(/^[a-z]+:/, '')]; const p = n && M.X.by[n.parent]; return p ? String(p.name) : ''; }).filter(Boolean);
+  const isa = {};
+  concepts.forEach(c => {
+    const l = WD[c.id];
+    let up = l && l.isa ? [].concat(...l.isa.map(q => byQ[q] || [])).filter(x => x !== c.id) : [];
+    if (up.length) { isa[c.id] = [...new Set(up)].sort((a, b) => order[a] - order[b]); c.isa = isa[c.id]; } else delete c.isa;
+  });
+  concepts.forEach(c => { if (own[c.id]) { label[c.id] = own[c.id]; return; } if (isa[c.id]) genus[c.id] = isa[c.id][0]; });
+  const sibs = {}; Object.keys(genus).forEach(id => { (sibs[genus[id]] = sibs[genus[id]] || []).push(id); });
+  Object.keys(sibs).forEach(g => {
+    const gw = new Set(own[g].toLowerCase().split(/[\s,]+/).map(w => w.replace(/s$/, '')));
+    const T = {}; sibs[g].forEach(id => { T[id] = termsOf(by[id]).filter(w => !gw.has(w.replace(/s$/, ''))); });
+    const others = id => sibs[g].filter(x => x !== id).map(x => new Set(T[x])).concat([gw]);
+    sibs[g].forEach(id => {
+      const t = T[id], O = others(id); let pick = null;
+      for (let k = 1; k <= t.length && !pick; k++) { const go = (st, acc) => { if (pick) return; if (acc.length === k) { if (!O.some(o => acc.every(w => o.has(w)))) pick = acc.slice(); return; } for (let i = st; i < t.length; i++) go(i + 1, acc.concat(t[i])); }; go(0, []); }
+      label[id] = own[g] + ' (' + (pick || t).join(', ') + ')';
+    });
+    /* identical siblings: each adds the next distinguishing term of its statement */
+    const same = {}; sibs[g].forEach(id => { (same[label[id]] = same[label[id]] || []).push(id); });
+    Object.values(same).forEach(ids => { if (ids.length < 2) return; const taken = new Set(); ids.forEach(id => { const x = CN.nextNoun(by[id], label[id], taken, K); if (x) { taken.add(x); label[id] = label[id].replace(/\)$/, ', ' + x + ')'); } }); });
+  });
+  concepts.forEach(c => { if (label[c.id] == null) label[c.id] = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; });
+  const inOrder = ids => [...new Set(ids.sort((a, b) => order[a] - order[b]).map(i => label[i]))];
+  /* FILLER OUT: in a bracket, no function word, no word twice, no word the name before it already says, no empty bracket */
+  concepts.forEach(c => {
+    const m = String(label[c.id]).match(/^(.*?) \((.*)\)$/); if (!m) return;
+    const head = new Set(m[1].toLowerCase().split(/[\s,-]+/)), seen = new Set();
+    
+    head.forEach(h => head.add(lem(h)));
+    const ws = m[2].split(/,\s*/).map(x => x.trim()).filter(x => x && !STOPW.has(x) && !DROPW.has(x) && !head.has(x) && !head.has(lem(x)) && nounish(x) && !seen.has(x) && seen.add(x));
+    label[c.id] = ws.length ? m[1] + ' (' + ws.join(', ') + ')' : m[1];
+  });
+  /* TWO CONCEPTS ANYWHERE IN THE WEB WITH ONE NAME (distinct across the whole web) (two concepts given the same title, say): each adds the fewest of its own terms no other has,
+     then its statement's next distinguishing noun; what is left the same is reported (the same idea twice: merge them in the web). */
+  const umb = c => { const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise'); return ps.filter(p => !ps.some(q => q !== p && reach(q).has(p))).sort().join('|'); };
+  for (let round = 0; round < 2; round++) {
+    const grp = {}; concepts.forEach(c => { const k = label[c.id].toLowerCase(); (grp[k] = grp[k] || []).push(c.id); });
+    Object.values(grp).forEach(ids => {
+      if (ids.length < 2) return;
+      const base = new Set(content_(label[ids[0]])), T = {}; ids.forEach(id => { T[id] = [...new Set(termsOf(by[id]).concat(String(by[id].name).toLowerCase().replace(/(\d) (?=\d{3})/g, '$1').match(/[<>≤≥]\s*\d+|[a-z0-9-]+/g) || []).map(w => w.replace(/\s+/, ' ')).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && !K.has(w)))].filter(w => !base.has(w) && !base.has(lem(w)) && ![...base].some(b => lem(b) === lem(w)) && nounish(w)); });
+      const taken = new Set();
+      ids.forEach(id => {
+        const O = ids.filter(x => x !== id).map(x => new Set(T[x])); let pick = null; const t = T[id];
+        for (let k = 1; k <= Math.min(3, t.length) && !pick; k++) { const go = (st, acc) => { if (pick) return; if (acc.length === k) { if (!O.some(o => acc.every(w => o.has(w))) && !taken.has(acc.join(', '))) pick = acc.slice(); return; } for (let i = st; i < t.length; i++) go(i + 1, acc.concat(t[i])); }; go(0, []); }
+        const raw = x => (String(by[x].name).toLowerCase().match(/[<>≤≥]\s*\d+|[a-z0-9-]+/g) || []).map(w => w.replace(/\s+/, ' ')).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && w !== 'including');
+        /* last: the first word of its statement no sibling's statement has (its own verb: "read" against "solve") */
+        const verb = () => { const O2 = ids.filter(x => x !== id).map(x => new Set(raw(x))); return raw(id).find(w => !O2.some(o => o.has(w)) && !taken.has(w) && !base.has(w) && ![...base].some(b => lem(b) === lem(w))) || ''; };
+        let x = pick ? pick.join(', ') : CN.nextNoun(by[id], label[id], taken, K) || '';
+        if (!x || x.split(/[\s,]+/).every(w => base.has(w) || [...base].some(b => lem(b) === lem(w)))) x = verb();
+        if (x) { taken.add(x); label[id] = /\)$/.test(label[id]) ? label[id].replace(/\)$/, ', ' + x + ')') : label[id] + ' (' + x + ')'; }
+      });
+    });
+  }
+  /* UMBRELLAS (owner 30 Nov): every HIGHEST premise a concept reaches (one no other reached premise needs), the graph's own fact. */
   const rests = {}, under = {};
   concepts.forEach(c => {
     const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise').concat(c.from === 'premise' ? [c.id] : []);
-    rests[c.id] = ps.length ? inOrder(ps) : [UNLINKED];
+    const top = ps.filter(p => !ps.some(q => q !== p && reach(q).has(p)));
+    rests[c.id] = top.length ? inOrder(top) : [UNLINKED];
     under[c.id] = inOrder(all.filter(i => by[i].from !== 'premise'));
   });
-  return { rests, under, order, depth };
+  return { rests, under, label, order, depth, noIsa: concepts.filter(c => !isa[c.id]).length };
 }
 
 /* THE GAP COUNTERS (docs/concept-web.md section 1): each may only fall; loops must be 0. */
@@ -177,6 +259,7 @@ function counters(d, concepts, asked) {
     needs_with_no_reason: noReason,
     needs_in_a_loop: loops(concepts).length,
     concepts_reaching_no_premise: unfounded(concepts).length,
+    concepts_with_no_isa: concepts.filter(c => !c.isa).length,
   };
 }
 
@@ -235,4 +318,4 @@ function run() {
 module.exports = { topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
+module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/wikidata.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};

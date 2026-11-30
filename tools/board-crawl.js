@@ -82,7 +82,7 @@ function learnWords(examples, all) {
   /* a word is a role's mark when most of that role's own links carry it and few other links do */
   const share = (set, t) => set.filter(x => x.tok.has(t)).length / Math.max(1, set.length);
   const marks = {};
-  ['qp', 'ms'].forEach(role => {
+  ['qp', 'ms', 'insert'].forEach(role => {
     const mine = examples.filter(x => x.role === role), rest = all.filter(x => !examples.some(e => e.url === x.url && e.role === role));
     const cand = new Set(); mine.forEach(x => x.tok.forEach(t => cand.add(t)));
     marks[role] = [...cand].map(t => [t, share(mine, t), share(rest, t)]).filter(([, a, b]) => a >= 0.5 && a >= 3 * b).map(([t]) => t);
@@ -104,8 +104,11 @@ function learnCover(examples) {
 }
 function readCover(text, board, codes, learned) {
   for (const sep of learned.seps) {
-    const re = new RegExp('\\b([A-Z0-9]{3,6})' + sep.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '([0-9][0-9A-Z]{0,2}|[A-Z][0-9A-Z]{0,2})\\b', 'g');
-    for (const m of text.matchAll(re)) {
+    const q = sep.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+    /* a code with a variant letter between ("8464/C/1H" for our 8464C) is read first, then the plain "code/paper" */
+    const hits = [...text.matchAll(new RegExp('\\b([A-Z0-9]{3,6})' + q + '([A-Z])' + q + '([0-9][0-9A-Z]{0,2})\\b', 'g'))].map(m => [m[0], m[1] + m[2], m[3]])
+      .concat([...text.matchAll(new RegExp('\\b([A-Z0-9]{3,6})' + q + '([0-9][0-9A-Z]{0,2}|[A-Z][0-9A-Z]{0,2})\\b', 'g'))].map(m => [m[0], m[1], m[2]]));
+    for (const m of hits) {
       if (!codes.has(m[1])) continue;
       const d = new RegExp('\\b(' + MONTHS.join('|') + ')[a-z]*\\s+(20\\d\\d)\\b', 'i').exec(text); if (!d) return null;
       const mm = learned.series[d[1].toLowerCase()]; if (!mm) return null;
@@ -136,19 +139,28 @@ async function main() {
     await pool(sample, 6, async e => { e.text = cover(await pdf(e.url, cached(e.url))); });
     const learned = learnCover(sample.filter(e => e.text));
     const codes = new Set(chain.papers.filter(p => p.paper_id.startsWith('P-' + bid + '-')).map(p => p.paper_id.split('-')[2]));
-    const cand = all.filter(l => words.qp.some(t => l.tok.has(t)) || words.ms.some(t => l.tok.has(t)));
+    const roles = Object.keys(words).filter(r => words[r].length), cand = all.filter(l => roles.some(r => words[r].some(t => l.tok.has(t))));
     let read = 0;
     await pool(cand, 6, async l => {
-      const role = words.qp.filter(t => l.tok.has(t)).length >= words.ms.filter(t => l.tok.has(t)).length ? 'qp' : 'ms';
+      const role = roles.map(r => [r, words[r].filter(t => l.tok.has(t)).length]).sort((a, b) => b[1] - a[1])[0][0];
       const f = await pdf(l.url, cached(l.url)), head = cover(f), id = readCover(head, bid, codes, learned); read++;
       if (!cached(l.url)) fs.unlinkSync(f); /* only its cover was wanted: a file not already kept is not kept */
       if (id) out.push({ paper_id: id, role, url: l.url }); else if (known.has(l.url)) missed.push({ url: l.url, why: 'cover not read', head: head.slice(0, 300) });
     });
+    /* BOTH FACTS KEPT (ids never change): where a known file's cover prints another id (its printed series, "June 2020", for the
+       November 2020 sitting the board lists; the board's own paper code, "LH", for our "1H"), the printed id is stored as an alias
+       of the known one. What a known file teaches about a code's printed parts (series, paper) maps printed ids of unknown files too. */
+    const segMap = new Map();
+    out.forEach(x => { const k = known.get(x.url); if (!k || k.paper_id === x.paper_id) return; const a = x.paper_id.split('-'), b = k.paper_id.split('-'); if (a[2] !== b[2]) return;
+      if (a[3] !== b[3]) segMap.set(a[2] + '|s|' + a[3], b[3]); if (a[4] !== b[4]) segMap.set(a[2] + '|p|' + a[4], b[4]); });
+    out.forEach(x => { if (!x.paper_id.startsWith('P-' + bid + '-')) return; const k = known.get(x.url), a = x.paper_id.split('-');
+      const id = k && k.role === x.role ? k.paper_id : [a[0], a[1], a[2], segMap.get(a[2] + '|s|' + a[3]) || a[3], segMap.get(a[2] + '|p|' + a[4]) || a[4]].join('-');
+      if (id !== x.paper_id) { x.printed_id = x.paper_id; x.paper_id = id; } });
     const mine = out.filter(x => x.paper_id.startsWith('P-' + bid + '-')), have = chain.papers.filter(p => p.paper_id.startsWith('P-' + bid + '-'));
     /* each known paper not found again, and the step that lost it */
     const opened = new Set(cand.map(l => l.url));
     have.forEach(p => { if (!found.has(p.url)) missed.push({ url: p.url, paper_id: p.paper_id, why: 'not linked from any sitemap page' }); else if (!opened.has(p.url)) missed.push({ url: p.url, paper_id: p.paper_id, why: 'label has no marker word', label: found.get(p.url).label }); });
-    const got = new Set(mine.map(x => x.paper_id + '|' + x.role)), same = have.filter(p => got.has(p.paper_id + '|' + p.role)).length;
+    const got = new Set(mine.flatMap(x => [x.paper_id, x.printed_id].filter(Boolean).map(i => i + '|' + x.role))), same = have.filter(p => got.has(p.paper_id + '|' + p.role)).length;
     console.log(bid + ' (' + site + '): ' + pages.length + ' pages, ' + all.length + ' PDFs; learned ' + JSON.stringify(words) + ', covers ' + JSON.stringify(learned) + '; ' + cand.length + ' opened, ' + mine.length + ' papers read; of ' + have.length + ' already found, ' + same + ' found again');
   }
   out.sort((a, b) => (a.paper_id + a.role < b.paper_id + b.role ? -1 : 1));
