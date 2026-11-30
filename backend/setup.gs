@@ -932,6 +932,7 @@ function autoMigrate_() {
         /* WHEN IT LAST FAILED, so the next request does not immediately try again. Cleared on
            success below, so a job that starts working stops being paced. */
         props.setProperty('TRIED_' + m.id, String(Date.now()));
+        alarm_('one-off job ' + m.id + ' failed: ' + err);
         out.ran.push({ id: m.id, error: String((err && err.message) || err),
                        willRetry: !!m.retry, tryingAgainIn: '2 minutes' });
       }
@@ -952,24 +953,30 @@ const KEEP_BOOKED = [
   { id: 'sunday-email-hour', fn: () => digestKeepBooked_(), what: 'the Sunday email kept at weekly_digest_hour', when: {} },
   { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import kept booked', when: { libImportHourly: 'every hour' } },
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
+  { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: "every day, in the owner's night", ledgerBackupNightly: "every day, in the owner's night", quotaNightly: "every day, in the owner's night", alarmFlush: 'every hour' } },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
-  { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted once it finished and a re-run did nothing', when: {} },
+  { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted 30 days after it finished and a re-run did nothing', when: {} },
   { id: 'docket-inbox', fn: () => withWriteLock_(() => docketInboxRun_(), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }
 ];
 /* A PAGE LOAD ONLY READS (owner, 30 Nov: "Reconnecting…" after every deploy): an admin's load books the setup to run on its own a moment
    later (`setupRun`, a one-shot time trigger), never inside the request. Booked at most once a minute (SETUP_BOOKED_AT). */
 const SETUP_RUN_FN = 'setupRun';
 
-/* A BACKUP GOES WHEN WHAT IT PROTECTS IS PROVEN (owner, 30 Nov: no picked number, nothing manual): its one-off job finished (MIGRATED_<id>)
-   and a re-run of it then did nothing ("nothing …"), recorded as VERIFIED_<id>; then the job's `backups` tabs are deleted. A re-run that did
-   something keeps them. The PIN backup is per person instead, dropped at each one's sign-in against the hash (booking.gs authPinBackupDrop_). */
+/* A BACKUP GOES 30 DAYS AFTER WHAT IT PROTECTS IS PROVEN (owner, 30 Nov: kept a month, nothing manual): its one-off job finished
+   (MIGRATED_<id>) and a re-run of it then did nothing ("nothing ..."), recorded as VERIFIED_<id>; 30 days after that the job's `backups`
+   tabs delete themselves (settings.json safety.keepDays). A re-run that did something keeps them. The nightly Ledger copy (nightly.gs) covers the whole book besides.
+   The PIN backup is per person instead, dropped at each one's sign-in against the hash (booking.gs authPinBackupDrop_). */
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
   MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id]) && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
     const again = withWriteLock_(() => m.run(), { wait: 5000, busy: () => null });
     if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
     props.setProperty('VERIFIED_' + m.id, new Date().toISOString());
-    const ss = read(TAB.people).sheet.getParent();
+  });
+  const old = Date.now() - SHARED_SETTINGS.safety.keepDays * DAY_MS_;
+  let ss = null;
+  MIGRATIONS.filter(m => (m.backups || []).length && all['VERIFIED_' + m.id] && Date.parse(all['VERIFIED_' + m.id]) < old).forEach(m => {
+    ss = ss || read(TAB.people).sheet.getParent();
     m.backups.forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
   });
   return { deleted: gone };
@@ -986,7 +993,9 @@ function setupOnAdminLoad_() {
 /* THE SETUP ITSELF, off any request: the schema and the one-off jobs (autoMigrate_), then the keep-booked jobs; its own trigger removed. */
 function setupRun() {
   try { ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t)); } catch (err) { /* a spent one-shot */ }
+  const t0 = Date.now();
   setupWork_();
+  quotaUse_('runMs', Date.now() - t0);
 }
 function setupWork_() {
   try { autoMigrate_(); } catch (err) { Logger.log('setup: ' + err); }
@@ -996,7 +1005,7 @@ function setupWork_() {
     if (due) props.setProperty('SETUP_CHECKED_AT', String(Date.now()));
     KEEP_BOOKED.filter(job => job.everyLoad || due).forEach(job => {
       try { job.fn(); props.deleteProperty('FAILED_' + job.id); }
-      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, 300)); }
+      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, 300)); alarm_('setup job ' + job.id + ' failed: ' + err); }
       /* THE NOTES A SESSION ADDRESSED (498), marked done from data/notes-done.json, after the Sunday hour as before. */
       if (job.id === 'sunday-email-hour') { try { claudeNotesDoneSync_(); } catch (err) { Logger.log('notes done: ' + err); } }
     });

@@ -55,7 +55,7 @@ worksheets are covered.
 - **Each page holds exactly three things:**
   1. the lesson (the existing point-by-point card's words);
   2. one visual: one `sa` animation (s1…s8 steps, the existing format; a still diagram plays as one);
-  3. "Practise this": the tagged parts, W-AT first, Foundation first for Finley.
+  3. "Practise this": the tagged parts, W-AT first, Foundation first for the first student.
 - Trade-off: one visual per point means 305 science animations (plus Maths). Many already exist on the TB-AQA cards.
   Missing ones show the lesson without a picture rather than a placeholder.
 
@@ -86,7 +86,7 @@ worksheets are covered.
 There is no `data/spec/aqa-8300.json` yet. Build it from the AQA spec with the same shape as the science files:
 `sections` = the 6 areas, `points` = references. Content Higher-only parts are flagged `ht` (the existing field).
 
-| Area | Refs | Foundation-heavy points (Finley first) |
+| Area | Refs | Foundation-heavy points (the first student first) |
 |---|---|---|
 | Number | N1–N16 | ordering, four operations, negatives, fractions/decimals/percentages, factors/primes, powers & roots, rounding & estimation, standard form |
 | Algebra | A1–A25 | notation, simplifying, substitution, expanding & factorising, formulae, linear equations, inequalities, straight-line graphs, sequences & nth term, real-life graphs |
@@ -102,16 +102,16 @@ There is no `data/spec/aqa-8300.json` yet. Build it from the AQA spec with the s
   Q3 language, Q4 compare viewpoints, Q5 viewpoint writing. The key is `aqa-8700:P1Q2` and so on. Each page shows a
   skill lesson, one annotated-extract visual, and the questions from the 8700 papers (25 rows today).
 
-## 5. Next 24 hours, Finley first
+## 5. Next 24 hours, the first student first
 
 | # | Step | Done when (measurable) |
 |---|---|---|
 | 1 | Add the `spec_ref` field (list) to question rows and content cards. Generate `q:` links from it in the spec build. Check that every `spec_ref` names a real point. | field exists; the generator rebuilds `links` and the existing 91 W-AT links still resolve |
-| 2 | Confirm Finley's science (Combined 8464 vs separate) from the Ledger. Write the 8464→846x point map. | 173/173 Combined points mapped |
-| 3 | Write `keys[]` for the Foundation points of Finley's science | keys on ≥ 90% of the points he sits (from 68/305 today) |
+| 2 | Confirm a student's science (Combined 8464 vs separate) from the Ledger. Write the 8464→846x point map. | 173/173 Combined points mapped |
+| 3 | Write `keys[]` for the Foundation points of a student's science | keys on ≥ 90% of the points he sits (from 68/305 today) |
 | 4 | Tagger: section narrowing, scoring, stem inheritance. Hand-tag 3 sheets and measure. | precision reported on ≥ 60 parts; ≥ 75% first guess, or stop and fix the keys |
 | 5 | Tag all W-AT parts and check the low-confidence list, sheet by sheet | 2,580/2,580 parts have `spec_ref`; check list empty |
-| 6 | UI: "Practise this" on point cards, "Revise this" on parts, back returns to the sheet | every point Finley sits shows ≥ 1 question or an honest "none yet"; a check: every tagged part opens a card |
+| 6 | UI: "Practise this" on point cards, "Revise this" on parts, back returns to the sheet | every point the student sits shows ≥ 1 question or an honest "none yet"; a check: every tagged part opens a card |
 | 7 | Maths: `aqa-8300.json` skeleton, `topics.json` leaf → ref table | ~97 refs; 375 leaves mapped; 46/46 8300 parts carry `spec_ref` |
 | 8 | Science Foundation past papers (`1F`/`2F`) through the same tagger | count tagged / total reported; ≥ 90% |
 | 9 | `node tools/build.js` green | all checks pass |

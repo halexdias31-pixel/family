@@ -235,7 +235,7 @@ function markNorm_(s) {
     .replace(/[.\s]+$/, '')
     .replace(/\s+/g, ' ')
     .trim()
-    /* A TICK IS A TICK HOWEVER IT IS TYPED (owner, 18 Nov: Finley's √ in a tick-or-cross table was marked wrong): the
+    /* A TICK IS A TICK HOWEVER IT IS TYPED (owner, 18 Nov: a student's √ in a tick-or-cross table was marked wrong): the
        keypad's √ alone, ✔ or ☑ is ✓; ✘ or × alone is ✗. Only a whole answer or cell, so √9 stays a root. */
     .replace(/^[√✔☑]$/, '✓').replace(/^[✘×]$/, '✗');
 }
@@ -422,13 +422,10 @@ function tutorCardOf_(r, max) {
       .filter(o => o.role || o.where).slice(0, m.jobs || Infinity),
     /* THE OTHER PHOTOGRAPHS, links only, without the face. */
     photos: photos.map(S).filter((v, i, all) => /^https?:\/\//i.test(v) && v !== face && all.indexOf(v) === i).slice(0, m.photos || Infinity),
-    tags: [r.adjective_1, r.adjective_2, r.adjective_3].map(S).filter(Boolean),
-    /* THE HEADLINE IN QUOTATION MARKS (owner, 17 Nov), added once here, never doubled. */
-    description: S(r.headline) ? '“' + S(r.headline).replace(/^["“”']+|["“”']+$/g, '') + '”' : '',
-    /* THE ONE PLACE A CARD SAYS (owner, 18 Nov): their town, not the venues they picked. */
-    town: S(r.town),
+    /* NO ADJECTIVES, HEADLINE OR TYPED YEARS (owner, 30 Nov): no family's booking decision uses them; experience is derived (tutorOut_ `since`). */
+    /* WHERE THEY TEACH: their town and how far they travel, beside the venues they picked (tutorOut_ `venues`). */
+    town: S(r.town), travelKm: N(r.travel_km),
     rate: N(r.rate_per_hour),
-    yrsExp: S(r.years_experience),
     /* 0 means "no limit set"; blank means "no view", and the smallest real booking is one student for one hour. */
     minStudents: N(r.min_students) || 1, maxStudents: N(r.max_students),
     minHours: N(r.min_hours) || 1, maxHours: N(r.max_hours),
@@ -789,7 +786,10 @@ const dkMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.
 const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, 16);
 const dkEv_ = i => !!i && dkMin_(i.start) != null;
 const dkRep_ = i => !!i && i.repeat === '8h';
-const DK_CYCLE = ['06:00', '12:00', '18:00'];
+/* HIS DAY'S DIVISIONS ARE HIS OWN FACT (owner, 30 Nov: "06:00, 12:00 and 18:00"), kept in his todo cell as `cycle` (backend job
+   docket-cycle-1dec), never in code: dkCycleSet_ reads them from the cell wherever it is read. None given: one cycle a day, from midnight. */
+const DK_CYCLE = ['00:00'];
+const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); DK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => DK_CYCLE.push(x)); };
 const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, 10) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - 864e5); return (isNaN(d) ? now.slice(0, 10) : d.toISOString().slice(0, 10)) + '/' + DK_CYCLE.length; };
 const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
 const dkMarks_ = it => { const o = {}; (Array.isArray(it && it.marks) ? it.marks : []).forEach(s => { const m = /^(.+)=(\d+)$/.exec(String(s)); if (m) o[m[1]] = +m[2]; }); return o; };
@@ -1049,4 +1049,13 @@ function dkTick_(items, i, on, now, pick) {
 }
 /* ---------- from js/find-bundles.js ---------- */
 /* EACH FACET'S HUE (tools/facet-hues.js writes this line): a card's tag is `h` + TAG_OF[field], on the site and in the email alike. */
-const TAG_OF = {forLabel: 1, kindLabel: 0, toolName: 3, kindOwn: 2, profileType: 2, settingFor: 1, venueArea: 8, venueFor: 9, venueSize: 10, partnerStatus: 11, foodMeal: 3, foodShop: 4, taskList: 2, taskRepeat: 3, taskDone: 1, subject: 3, shelf: 9, wReligion: 3, histKind: 9, wCollection: 0, histPart: 11, wWork: 9, wSection: 4, wSource: 5, wLanguage: 5, wForm: 1, wAuthor: 11, wText: 6, wBook: 11, wChapter: 7, wUnit: 8, wPrimacy: 2, mScope: 1, mMake: 8, mModel: 10, mGen: 7, mEngine: 4, mSystem: 3, pcType: 3, pcSocket: 2, pcIface: 0, pcLinks: 1, mPhase: 11, mMarket: 9, mYears: 5, mSize: 2, mValves: 4, mBadge: 5, mFuel: 6, mPart: 5, mPrice: 0, cCategory: 7, cGroup: 8, cPeriod: 9, cState: 10, fighter: 11, decade: 11, division: 0, boutRound: 2, boutMethod: 1, boutWinner: 3, boutEvent: 0, histEra: 6, histMaterial: 10, histFormat: 7, histRole: 1, personName: 5, personYears: 6, personFrom: 4, histRepository: 0, histSide: 2, histFound: 8, histDated: 5, histTheatre: 3, required: 8, level: 5, documentType: 6, keystage: 4, yearGroup: 9, bandValue: 0, topic: 4, subTopic: 0, topicPart: 6, topicDetail: 5, topicPoint: 7, examBoard: 4, specTopic: 11, specPoint: 6, tier: 4, examYear: 10, examMonth: 2, examDay: 1, paperId: 7, paperSection: 10, qNumber: 10, qPart: 7, qSub: 8, marks: 6, needCalc: 8, needs: 9, myTried: 7, myResult: 6, source: 10};
+const TAG_OF = {forLabel: 1, kindLabel: 0, toolName: 3, kindOwn: 2, profileType: 2, settingFor: 1, venueArea: 8, venueFor: 9, venueSize: 10, partnerStatus: 11, foodMeal: 3, foodShop: 4, taskList: 2, taskRepeat: 3, taskDone: 1, subject: 3, shelf: 9, wReligion: 3, histKind: 9, wCollection: 0, histPart: 11, wWork: 9, wSection: 4, wSource: 5, wLanguage: 5, wForm: 1, wAuthor: 11, wText: 6, wBook: 11, wChapter: 7, wUnit: 8, wPrimacy: 2, mScope: 1, mMake: 8, mModel: 10, mGen: 7, mEngine: 4, mSystem: 3, pcType: 3, pcSocket: 2, pcIface: 0, pcLinks: 1, mPhase: 11, mMarket: 9, mYears: 5, mSize: 2, mValves: 4, mBadge: 5, mFuel: 6, mPart: 5, mPrice: 0, cCategory: 7, cGroup: 8, cPeriod: 9, cState: 10, fighter: 11, decade: 11, division: 0, boutRound: 2, boutMethod: 1, boutWinner: 3, boutEvent: 0, histEra: 6, histMaterial: 10, histFormat: 7, histRole: 1, personName: 5, personYears: 6, personFrom: 4, histRepository: 0, histSide: 2, histFound: 8, histDated: 5, histTheatre: 3, required: 7, level: 5, documentType: 6, keystage: 4, yearGroup: 8, bandValue: 0, topic: 4, subTopic: 0, topicPart: 6, topicDetail: 5, topicPoint: 7, examBoard: 9, specTopic: 11, specPoint: 6, tier: 4, examYear: 10, examMonth: 2, examDay: 1, paperId: 6, paperSection: 10, qNumber: 10, qPart: 7, qSub: 8, marks: 4, needCalc: 8, needs: 9, myTried: 7, myResult: 6, source: 10};
+
+/* SUBJECTS:start *//* GENERATED by tools/subjects.js from data/settings/subjects-register.json (Ofqual; off-ladder from their own regulator): the one subject list,
+/* GENERATED by tools/subjects.js from data/settings/subjects-register.json (DfE KS1–KS3, Ofqual KS4 up, off-ladder from their own sources):
+   the one subject list, every other subject name the data uses mapped onto it (`says`), a generated set the register splits (`papers`),
+   the curriculum's own short names (`short`); `unmapped` waits for its source. Never edit by hand. */
+const SUBJECTS = {"list":["Accounting","Ancient History","Arabic","Art and Design","Astronomy","Bengali","Biblical Hebrew","Biology","Business","Business Studies","Chemistry","Chinese","Citizenship Studies","Classical Civilisation","Classical Greek","Combined Science","Computer Science","Computing","Dance","Design and Technology","Digital Technology","Drama","Drama and Theatre","Driving Theory","Economics","Electronics","Engineering","English","English Language","English Language and Literature","English Literature","Environmental Science","Environmental Technology","Film Studies","Food Preparation and Nutrition","French","Further Mathematics","Geography","Geology","German","Government and Politics","Greek","Gujarati","Health and Social Care","History","History of Art","Irish","Italian","Japanese","Latin","Law","Life and Health Sciences","Mathematics","Media Studies","Modern Hebrew","Moving Image Arts","Music","Music Technology","Non-verbal Reasoning","Nutrition and Food Science","Panjabi","Performing Arts","Persian","Philosophy","Physical Education","Physics","Polish","Politics","Portuguese","Professional Business Services","Psychology","Religious Studies","Russian","Science","Sociology","Software Systems Development","Spanish","Sports Science and the Active Leisure Industry","Statistics","Technology and Design","Turkish","Urdu","Verbal Reasoning"],"says":{"Citizenship":"Citizenship Studies","Phonics":"English","Properties and changes of materials":"Chemistry","States of matter":"Chemistry","Subject content – Biology":"Biology","Subject content – Chemistry":"Chemistry","Subject content – Physics":"Physics"},"papers":{"P-FAM-GEN-SC-x-forces-s2":"Science","P-FAM-GEN-SC-x-forces-s3":"Science","P-FAM-GEN-EN-x-critical-reading-and-comprehensi-s3":"English Language","P-FAM-GEN-EN-x-detailed-study-s2":"English Literature","P-FAM-GEN-EN-x-reading-comprehension-and-readin-s3":"English Literature","P-FAM-GEN-EN-x-writing-s22":"English Language","P-FAM-GEN-EN-x-writing-s25":"English Literature"},"short":{"Mathematics":"Maths"},"unmapped":["Study Skills"]};
+/* A ROW'S SUBJECT, ON THE ONE LIST: its set's, else its mapped name, else itself. */
+function subjectOn_(s, paper) { const t = String(s == null ? '' : s).trim(); return (paper && SUBJECTS.papers[paper]) || SUBJECTS.says[t] || t; }
+/* SUBJECTS:end */

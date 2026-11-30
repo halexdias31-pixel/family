@@ -54,7 +54,7 @@ function drawn() {
   /* THE ONE MONEY FORMATTER the line calls (js/core.js), with the site's currency and country. */
   const core = text('js/shared.js'), money = grab(core, /\nconst locale_ = [^\n]*\n/) + grab(core, /\nfunction minorUnit_\([^)]*\) \{[\s\S]*?\n\}\n/)
     + grab(core, /\nfunction money_\([^\n]*\n/) + grab(core, /\nfunction fmtMoney_\([^)]*\) \{[\s\S]*?\n\}\n/);
-  const code = money + grab(map, /\nconst dkPounds_ = [^\n]*\n/) + grab(map, /\nfunction dkLessonLine_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(tiles, /\nfunction tile_\(o\) \{[\s\S]*?\n\}\n/);
+  const code = money + grab(map, /\nconst dkPounds_ = [^\n]*\n/) + grab(map, /\nfunction dkLessonLine_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(map, /\nfunction dkCameTiles_\([^)]*\) \{[\s\S]*?\n\}\n/) + grab(tiles, /\nfunction tile_\(o\) \{[\s\S]*?\n\}\n/);
   const c = { SHARED_SETTINGS: { currency: 'GBP', schoolYear: { country: 'GB' } }, Intl, esc: s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), tileIcon_: () => '<svg></svg>',
     cardFold_: (key, head, blocks) => ({ key, head, blocks: blocks.filter(Boolean) }), dkRow_: (key, head, blocks, look, tools) => ({ key, head, blocks: [].concat(blocks || [], tools || []).filter(Boolean) }) };
   vm.createContext(c); vm.runInContext(code + '\nthis.line = dkLessonLine_; this.tile = tile_;', c);
@@ -174,7 +174,7 @@ function run() {
       return !missed.length; }]);
   }
   /* NO PAYMENT CODE PATH FOR LESSONS, in the source: no lesson checkout, return, refund or early-start tick anywhere; the booking form sends no checkout. */
-  const pb = text('backend/post-booking.gs'), rec = text('js/receipt.js'), map = text('js/map.js'), acc = text('backend/access.gs');
+  const pb = text('backend/post-booking.gs'), rec = text('js/receipt.js'), map = text('js/map.js'), acc = require('./lib/gs-src.js').gsSrc('access');
   const sec = pb.slice(pb.indexOf('/* --- A LESSON (owner'), pb.indexOf("/* THE PAYER'S RECEIPT")).replace(COMMENT_RE, '');
   const gs = require('./lib/gen.js').srcFiles('backend', /\.gs$/).map(f => text(f)).join('\n'), words = JSON.parse(text('data/settings/words.json')).words;
   checks.push(['no payment code for lessons: no lesson checkout, Stripe call, refund, payment link or early-start tick', () => sec.length > 1000 && !/stripe|checkout|refund|payIntent|earlyStart|UrlFetchApp/i.test(sec)

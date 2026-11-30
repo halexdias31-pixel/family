@@ -136,12 +136,30 @@ function profAges_(t) {
 
 /* THE FACT CHIPS, in the order a parent asks: § */
 function profFacts_(t) {
-  const y = String(t.yrsExp == null ? '' : t.yrsExp).trim();
-  const exp = !y || y === '0' ? '' : /^\d+$/.test(y) ? (y === '1' ? '1 year' : y + ' years') : y;
-  return [exp ? exp + ' experience' : '',
+  return [
           profAges_(t),
           profRange_(t.minStudents, t.maxStudents, 'student', 'students'),
           profRange_(t.minHours, t.maxHours, 'hour', 'hours')].filter(Boolean);
+}
+
+/* EXPERIENCE, DERIVED (owner, 30 Nov): the year of their first lesson here or of a teaching certificate (tutorOut_ `since`), never typed. */
+const profSince_ = t => (/^\d{4}$/.test(String(t.since || '')) ? text_('teaching-since', { year: t.since }) : '');
+/* HOW FAR THEY GO: "Travels 5 km from Hackney" off their town and travel_km. */
+const profTravel_ = t => (Number(t.travelKm) > 0 && String(t.town || '').trim() ? text_('travels-km-from', { km: Number(t.travelKm), town: String(t.town).trim() })
+  : String(t.town || '').trim());
+/* SAFETY AS FACTS: "DBS checked Mar 2026" (or just "DBS checked"), and "2 references". */
+const profSafety_ = t => [profSince_(t), t.dbs ? (t.dbsOn ? text_('dbs-checked-on', { date: t.dbsOn }) : text_('dbs-checked')) : '',
+  Number(t.refs) > 0 ? (Number(t.refs) === 1 ? text_('one-reference') : text_('n-references', { n: Number(t.refs) })) : ''].filter(Boolean);
+/* THE ONE-LINE SUMMARY (owner, 30 Nov): words.json `tutor-summary` over the derived facts: what they teach (from qualifications), at which
+   levels, and where. Nothing typed goes in. */
+function profSummary_(t) {
+  const groups = teachGroups_(profList_(t.teachesSpec || t.teachesMain).length ? (t.teachesSpec || t.teachesMain) : t.teaches);
+  if (!groups.length) return '';
+  const levels = [].concat(...groups.map(g => g.levels)).filter((l, i, all) => all.indexOf(l) === i);
+  const place = String(t.town || '').trim() || profList_(t.venues)[0] || '';
+  const and = list => (list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0] || '');
+  return text_(levels.length ? (place ? 'tutor-summary' : 'tutor-summary-noplace') : (place ? 'tutor-summary-nolevel' : 'tutor-summary-subjects'),
+    { subjects: and(groups.map(g => g.subject).slice(0, 3)), levels: and(levels.slice(0, 3)), place });
 }
 
 /* ---------- WHERE THEY TUTOR: every place by name, as tags. */
@@ -267,6 +285,5 @@ const profPills_ = (it, t) => [profPill_(fmtName_(t), 0, 'prof-tag-name')].conca
 function profTagRows_(t) {
   const main = profList_(t.teachesSpec || t.teachesMain), also = profList_(t.teaches).filter(v => !main.includes(v));
   return [main.length ? { look: 'prof-tags prof-teach', tags: teachGroups_(main).map(g => teachChip_(g, true)) } : null,
-    also.length ? { look: 'prof-tags prof-teach', tags: teachGroups_(also).map(g => teachChip_(g, false)) } : null,
-    profTagRow_('prof-facts', profFacts_(t).map(text => ({ pill: true, text })))].filter(Boolean);
+    also.length ? { look: 'prof-tags prof-teach', tags: teachGroups_(also).map(g => teachChip_(g, false)) } : null].filter(Boolean);
 }

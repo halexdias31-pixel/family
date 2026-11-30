@@ -3,7 +3,7 @@
    practisable, all derived"). The grid is derived, never typed: country → subject → level → spec topic, from every tree the spec reader writes
    (data/settings/curriculum/<country>/<subject>.json `nodes`, each leaf with its `levels`), and the school subjects the library teaches at
    KS1–KS4 (data/textbooks.json `keystage`) that have no tree yet. A cell is practisable by
-     a generator  the tree's `templates` names a qgen skill for the leaf (wired by tools/spec-tree.js from data/settings/curriculum/rules.json)
+     a generator  the tree's `templates` names a qgen skill for the leaf whose questions are in Find's pool (tools/lib/find-pool.js) (wired by tools/spec-tree.js from data/settings/curriculum/rules.json)
                   and the leaf's level is one the tree generates at (`gen.level`);
      a paper      questions of data/questions.json tagged with the leaf itself (`dfe`; strict: a sub-topic tag covers no statement) that are not broken (data/question-status.json).
    Out: docs/coverage.md (generated: the summary per country, subject and level, then each gap); the summary also on stdout, and in CI's run
@@ -15,6 +15,8 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'docs', 'coverage.md');
 const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const LEVELS = /^(KS1|KS2|KS3|KS4|GCSE)/;
+/* A GENERATOR COVERS A CELL ONLY WHEN FIND HOLDS ITS QUESTIONS (owner, 30 Nov: only what a student can reach). */
+const FP = require('./lib/find-pool.js');
 
 function run() {
   const status = (J('data/question-status.json').status) || {};
@@ -41,7 +43,7 @@ function run() {
     nodes.filter(n => Array.isArray(n.levels) && n.levels.length).forEach(n => n.levels.filter(l => LEVELS.test(l)).forEach(level => {
       const c = cell[level] || (cell[level] = { country, subject, level, topics: 0, gen: 0, paper: 0, none: 0 });
       c.topics++;
-      const g = !!(tpl[n.id] && tpl[n.id].length && genAt.has(level)), p = under(n.id);
+      const g = !!(tpl[n.id] && tpl[n.id].some(x => FP.reach(n.id, x, (t.gen || {}).row_prefix)) && genAt.has(level)), p = under(n.id);
       if (g) c.gen++; if (p) c.paper++;
       if (!g && !p) { c.none++; gaps.push({ country, subject, level, id: n.id, name: String(n.name || '').replace(/\s+/g, ' ').trim() }); }
     }));

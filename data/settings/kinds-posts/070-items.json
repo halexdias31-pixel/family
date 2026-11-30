@@ -1,0 +1,182 @@
+{
+ "profile:save": {
+  "roles": "signedIn",
+  "handler": "itemSave_"
+ },
+ "todo:save": {
+  "roles": "signedIn",
+  "handler": "itemSave_"
+ },
+ "spotlight:save": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "itemSave_"
+ },
+ "favourite:save": {
+  "roles": "signedIn",
+  "handler": "itemSave_"
+ },
+ "answer:save": {
+  "roles": "signedIn",
+  "handler": "postSaveAnswers_"
+ },
+ "answer:read": {
+  "roles": "signedIn",
+  "handler": "postMyAnswers_"
+ },
+ "words:save": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "itemSave_"
+ },
+ "business:save": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "itemSave_"
+ },
+ "profile:read": {
+  "roles": "signedIn",
+  "handler": "postMyProfile_",
+  "other": "postLensOpen_",
+  "logged": true
+ },
+ "notify:save": {
+  "roles": "signedIn",
+  "handler": "itemSave_"
+ },
+ "card:read": {
+  "roles": [
+   "admin"
+  ],
+  "other": "postGetProfile_"
+ },
+ "listed:save": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "itemSave_"
+ },
+ "library:read": {
+  "roles": "tiers",
+  "library": true
+ },
+ "tools:read": {
+  "roles": "tiers",
+  "door": "Tools"
+ },
+ "timetable:save": {
+  "roles": "signedIn",
+  "handler": "itemSave_"
+ },
+ "hand:save": {
+  "roles": "signedIn",
+  "handler": "postRaiseHand_"
+ },
+ "hand:read": {
+  "roles": "signedIn",
+  "handler": "postRaiseHand_"
+ },
+ "fact:save": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "itemSave_"
+ },
+ "record:list": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "recordsAction_"
+ },
+ "record:save": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "recordsAction_"
+ },
+ "working:save": {
+  "roles": "signedIn",
+  "handler": "postSaveWorking_"
+ },
+ "working:read": {
+  "roles": "signedIn",
+  "handler": "postWorkingOf_"
+ },
+ "history:read": {
+  "roles": "signedIn",
+  "handler": "postHistory_"
+ },
+ "workfile:save": {
+  "roles": "signedIn",
+  "handler": "postWorkFile_"
+ },
+ "workfile:list": {
+  "roles": "signedIn",
+  "handler": "postWorkFile_"
+ },
+ "workfile:read": {
+  "roles": "signedIn",
+  "handler": "postWorkFile_"
+ },
+ "workfile:delete": {
+  "roles": "signedIn",
+  "handler": "postWorkFile_"
+ },
+ "clienterror:list": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "postListClientErrors_"
+ },
+ "suggestion:list": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "postListSuggestions_"
+ },
+ "application:list": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "postListApplications_"
+ },
+ "statement:read": {
+  "roles": "signedIn",
+  "handler": "postPayStatement_"
+ },
+ "staff:list": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "postListStaff_"
+ },
+ "push:read": {
+  "roles": "signedIn",
+  "handler": "pushAction_"
+ },
+ "push:save": {
+  "roles": "signedIn",
+  "handler": "pushAction_"
+ },
+ "push:delete": {
+  "roles": "signedIn",
+  "handler": "pushAction_"
+ },
+ "pushsetting:save": {
+  "roles": "signedIn",
+  "handler": "pushAction_"
+ },
+ "room:save": {
+  "roles": "signedIn",
+  "handler": "postSetRoom_"
+ },
+ "job:delete": {
+  "roles": [
+   "admin"
+  ],
+  "handler": "postDeleteJob_"
+ }
+}

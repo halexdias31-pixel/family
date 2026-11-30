@@ -102,6 +102,7 @@ function dkLoad_() {
   try { got = JSON.parse(raw); } catch (e) { got = null; }
   const ok = !!got && typeof got === 'object' && Array.isArray(got.lists);
   DK.rest = ok ? Object.assign({}, got) : {};
+  dkCycleSet_(DK.rest);
   delete DK.rest.lists;
   const all = ok ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : [])))
     : raw.split('\n').map(t => t.trim()).filter(Boolean).map(title => ({ title }));
@@ -193,7 +194,12 @@ function dkItems_() {
   return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(may_('owner') ? dkLoad_().map(it => it.title) : []).concat((DK.lessons || []).map(l => l.title)).filter(Boolean).join(' ') }];
 }
 /* THE OWNER'S LEAVE TIMES ON THE PHONE: their own events' (dkLeaves_). */
-const dkLeavesNow_ = () => dkLeaves_(dkLoad_(), dkNow_());
+/* HIS LESSONS ARE HIS TIME AWAY TOO (owner, 30 Nov: lessons come from bookings, never typed): each lesson he can see, as the event it is
+   (its start, rule, cancelled dates and minutes; online at his desk), joins his own events for the plan's leave times. */
+const dkLessonEvents_ = () => (DK.lessons || []).filter(l => l && l.start).map(l => ({ title: String(l.learner || l.title || 'Lesson'), start: String(l.start).slice(0, 16),
+  rrule: String(l.rrule || '') + (l.end && !/UNTIL=/i.test(String(l.rrule || '')) ? ';UNTIL=' + String(l.end).replace(/-/g, '') : ''),
+  exdate: [].concat(l.exdate || [], l.cancelled || []), minutes: +l.minutes || 0, place: l.meet ? 'desk' : 'out' }));
+const dkLeavesNow_ = () => dkLeaves_(dkLoad_().concat(dkLessonEvents_()), dkNow_());
 /* LONDON'S MOMENT, as dkSort_ reads it. */
 const dkNow_ = () => { let t = ''; try { t = new Intl.DateTimeFormat(locale_(), { timeZone: tz_(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); } catch (e) { t = ''; }
   return dkDay_() + ' ' + (t || '00:00'); };
@@ -353,10 +359,22 @@ function dkLessonLine_(ls, now) {
       data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean)
     /* THE ONE-DATE SWAP (owner, 29 Nov): a learner's brothers and sisters, as the server sends them (`swaps`, siblingsOf), offered for the next lesson only. */
     .concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ label: c.name + ' instead, that day',
-      act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []);
-  return dkRow_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
+      act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []
+    /* WHO CAME (owner, 30 Nov: learners that vary each week): the latest session begun, else the next; everyone by default, changed after. */
+    ).concat(dkCameTiles_(ls, now));
+  return dkRow_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: (ls.learner && ls.as !== 'child' ? ls.learner + ' · ' : '') + String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
     [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
     ], 'dk-lessons', tiles.length ? [{ type: 'tiles', tiles }] : []);
+}
+function dkCameTiles_(ls, now) {
+  if (!ls.varies || !Array.isArray(ls.who) || ls.who.length < 2 || ls.as === 'child' || ls.as === 'learner') return [];
+  const t = String(now || '').replace(' ', 'T'), ds = (Array.isArray(ls.dates) ? ls.dates : []).map(d => String(d).slice(0, 16));
+  const at = ds.filter(d => d <= t).pop() || ds.find(d => d > t) || ''; if (!at) return [];
+  const full = Math.round(Number(ls.minutes) || 60), half = Math.floor(full / ls.who.length), rec = ls.came && ls.came[at];
+  const opts = [['All', ls.who.map(w => w.id + ':' + full).join(',')]].concat(ls.who.map(w => [w.name + ' only', ls.who.map(x => x.id + ':' + (x.id === w.id ? full : 0)).join(',')]),
+    [[ls.who.length === 2 ? 'Half each' : 'Shared', ls.who.map(w => w.id + ':' + half).join(',')]]);
+  const now_ = rec ? ls.who.map(w => w.id + ':' + (Number(rec[w.id]) || 0)).join(',') : opts[0][1];
+  return opts.map(([label, came]) => ({ label: label + ' \u00b7 ' + at.slice(5).replace('T', ' '), act: 'dk-lcame', cls: 'dk-lswap' + (came === now_ ? ' is-submit' : ''), data: { id: ls.id, date: at, came } }));
 }
 /* LEAVE BY: `lead` minutes before the lesson's start (HH:MM). */
 function dkLeave_(at, lead) {
@@ -378,6 +396,10 @@ function dkLessonBlocks_(now) {
 on('dk-lpaid', el => { el.disabled = true;
   Promise.resolve(api({ action: 'lessonPaid', personId: (USER && USER.personId) || '', lessonId: el.getAttribute('data-id'), term: el.getAttribute('data-term'), paid: el.getAttribute('data-paid') }))
     .then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } DK.lessons = null; dkLessonsFetch_(); })
+    .catch(err => { el.disabled = false; toast(why_(err)); }); });
+on('dk-lcame', el => { el.disabled = true; const g = k => el.getAttribute('data-' + k);
+  Promise.resolve(api({ action: 'lessonCame', personId: (USER && USER.personId) || '', lessonId: g('id'), date: g('date'), came: g('came') }))
+    .then(d => { if (d && d.error) { toast(d.error); el.disabled = false; return; } toast('Noted who came'); DK.lessons = null; dkLessonsFetch_(); })
     .catch(err => { el.disabled = false; toast(why_(err)); }); });
 on('dk-lswap', el => { el.disabled = true; const g = k => el.getAttribute('data-' + k);
   Promise.resolve(api({ action: 'lessonSwap', personId: (USER && USER.personId) || '', lessonId: g('id'), date: g('date'), out: g('out'), in: g('in') }))
@@ -420,16 +442,16 @@ on('dk-fedit', el => { const i = +el.getAttribute('data-at'); if (DKF.edit === i
   DKF.step = openStep_({ el, draw: () => { DKF.edit = i; const it = dkLoad_()[i]; DK_TOOLS.add('dk:' + ((it && it.id) || i)); dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
 on('dk-fsave', el => { const it = dkLoad_()[+el.getAttribute('data-at')], card = el.closest('.card'), b = card && card.querySelector('[data-dke="title"]'), v = String((b && b.value) || '').trim();
   if (!it) return;
-  if (v) it.title = v.slice(0, 300);
+  if (v) it.title = v.slice(0, SHARED_SETTINGS.limits.docketTextMax);
   /* BEFORE: names, comma-separated (an item, a slot, or `meal`); none clears it. */
   const bf = card && card.querySelector('[data-dke="before"]');
-  if (bf) { const a = String(bf.value || '').split(',').map(x => x.trim().slice(0, 300)).filter(Boolean).slice(0, 20); if (a.length) it.before = a; else delete it.before; }
+  if (bf) { const a = String(bf.value || '').split(',').map(x => x.trim().slice(0, SHARED_SETTINGS.limits.docketTextMax)).filter(Boolean).slice(0, 20); if (a.length) it.before = a; else delete it.before; }
   DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 /* A SLOT'S OPTION TAPPED: the item ticked with that option (dkTick_ records it). */
 on('dk-pick', el => { if (dkTick_(dkLoad_(), +el.getAttribute('data-at'), true, dkNow_(), el.getAttribute('data-pick') || '')) dkKeep_(); });
 /* A SWAP: the row held for this cycle on that line (dkRot_ keeps it while it fits). */
 on('dk-swap', el => { const it = dkLoad_()[+el.getAttribute('data-at')]; if (!it || !it.rotate) return;
-  const got = String(el.getAttribute('data-row') || '').slice(0, 300), c = dkOn_(dkNow_());
+  const got = String(el.getAttribute('data-row') || '').slice(0, SHARED_SETTINGS.limits.docketTextMax), c = dkOn_(dkNow_());
   /* ONE RULE FOR THE LIST (of "*"): the swap replaces only that row's group in this cycle's choices. */
   if (String(it.of).trim() === '*') { const P = DK_POOLS[it.rotate] || {}, by = (P.spec || {}).by || 'group', lc = v => String(v).trim().toLowerCase(),
       g = r => ((P.rows || []).find(x => x && lc(x.name) === lc(r)) || {})[by], was = it.choseOn === c && Array.isArray(it.chose) ? it.chose : [];
@@ -437,19 +459,19 @@ on('dk-swap', el => { const it = dkLoad_()[+el.getAttribute('data-at')]; if (!it
   else it.chose = got;
   it.choseOn = c; dkKeep_(); });
 /* BOUGHT (owner, 28 Nov): a row marked on the Shopping line rises in its group until eaten (dkTick_ takes it off); tapped again, unmarked. */
-on('dk-buy', el => { const it = dkLoad_()[+el.getAttribute('data-at')], r = String(el.getAttribute('data-row') || '').slice(0, 300); if (!it || !it.buys || !r) return;
+on('dk-buy', el => { const it = dkLoad_()[+el.getAttribute('data-at')], r = String(el.getAttribute('data-row') || '').slice(0, SHARED_SETTINGS.limits.docketTextMax); if (!it || !it.buys || !r) return;
   const b = Array.isArray(it.bought) ? it.bought : [], has = b.some(x => String(x).toLowerCase() === r.toLowerCase());
   it.bought = has ? b.filter(x => String(x).toLowerCase() !== r.toLowerCase()) : b.concat([r]); dkKeep_(); });
 on('dk-fdel', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i]; if (!it || !confirm('Delete "' + (it.title || 'this item') + '"?')) return;
   dkLoad_().splice(i, 1); DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 on('dk-qadd', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), t = String((inp && inp.value) || '').trim();
   if (!t) return;
-  dkLoad_().push({ id: dkNewId_(), title: t.slice(0, 300) }); dkKeep_(); }); /* NO FOCUS JUMP AFTER (static-2): the add box is where it was, a tap away. */
+  dkLoad_().push({ id: dkNewId_(), title: t.slice(0, SHARED_SETTINGS.limits.docketTextMax) }); dkKeep_(); }); /* NO FOCUS JUMP AFTER (static-2): the add box is where it was, a tap away. */
 /* AN EVENT: its title and first moment (.ics DTSTART); pinned at its time in the plan. A LESSON is booked where its tutor's free time is (the booking form), or an event made one (Make it a lesson). */
 on('dk-qevent', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), w = card && card.querySelector('.dk-qwhen'),
     t = String((inp && inp.value) || '').trim(), at = String((w && w.value) || '').slice(0, 16);
   if (!t || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)) { toast('An event needs a name and a time.'); return; }
-  dkLoad_().push({ id: dkNewId_(), title: t.slice(0, 300), start: at }); dkKeep_(); });
+  dkLoad_().push({ id: dkNewId_(), title: t.slice(0, SHARED_SETTINGS.limits.docketTextMax), start: at }); dkKeep_(); });
 on('dk-qlesson', () => go('booking'));
 document.addEventListener('change', e => {
   const el = e.target, at = el && el.getAttribute && el.getAttribute('data-dkf');

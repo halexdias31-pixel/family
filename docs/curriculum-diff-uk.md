@@ -20,7 +20,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | maths questions tagged | 21477 of 24189 | 21357 of 24069 |
-| distinct nodes tagged | 954 | 1349 |
+| distinct nodes tagged | 954 | 1707 |
 | generated questions | 870 | 5330 |
 
 ### renamed (29)
@@ -515,8 +515,8 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Before (hand) | After (generated) |
 |---|---|---|
 | science questions tagged | 14632 of 24073 | 14652 of 24073 |
-| distinct nodes tagged | 954 | 1349 |
-| generated questions | 260 | 5162 |
+| distinct nodes tagged | 954 | 1707 |
+| generated questions | 260 | 5161 |
 
 ### renamed (33)
 
@@ -1305,28 +1305,42 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 | | Count |
 |---|---|
 | Hand-built nodes | 1 |
-| Generated nodes | 330 (ids kept from the hand tree: 0) |
+| Generated nodes | 343 (ids kept from the hand tree: 0) |
 | identical | 0 |
 | renamed | 0 |
 | merged | 0 |
 | split | 0 |
 | missing | 1 |
-| headings no hand node cites | 330 |
+| headings no hand node cites | 343 |
 
 Question tagging and generated questions (tools/lib/curriculum.js assign and tools/lib/qgen.js emit on the live files, then with this subject's nodes replaced by the generated ones and every map kept where its node keeps its id):
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| english questions tagged | 0 of 0 | 0 of 0 |
-| distinct nodes tagged | 954 | 1349 |
-| generated questions | 0 | 370 |
+| english questions tagged | 0 of 1788 | 6574 of 6988 |
+| distinct nodes tagged | 954 | 1707 |
+| generated questions | 0 | 6140 |
 
 ### missing (1)
 
 - `dfe.en.root` English
 
-### headings no hand node cites (330)
+### headings no hand node cites (343)
 
+- `dfe.en.x.spoken-language-years-1-to-6` Spoken language – years 1 to 6 (nc-ks12: Spoken language – years 1 to 6)
+- `dfe.en.x.spoken-language` Spoken language (nc-ks12: Spoken language; gcse-language: Spoken language)
+- `dfe.en.x.spoken-language.s1` listen and respond appropriately to adults and their peers (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s2` ask relevant questions to extend their understanding and knowledge (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s3` use relevant strategies to build their vocabulary (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s4` articulate and justify answers, arguments and opinions (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s5` give well-structured descriptions, explanations and narratives for different purposes, including for expressing feelings (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s6` maintain attention and participate actively in collaborative conversations, staying on topic and initiating and responding to comments (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s7` use spoken language to develop understanding through speculating, hypothesising, imagining and exploring ideas (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s8` speak audibly and fluently with an increasing command of Standard English (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s9` participate in discussions, presentations, performances, role play, improvisations and debates (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s10` gain, maintain and monitor the interest of the listener(s) (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s11` consider and evaluate different viewpoints, attending to and building on the contributions of others (nc-ks12: Spoken language)
+- `dfe.en.x.spoken-language.s12` select and use appropriate registers for effective communication. (nc-ks12: Spoken language)
 - `dfe.en.x.reading-word-reading` Reading – word reading (nc-ks12: Y1 Reading – word reading; nc-ks12: Y2 Reading – word reading; nc-ks12: Y3 Reading – word reading; nc-ks12: Y5 Reading – word reading)
 - `dfe.en.x.reading-word-reading.s1` apply phonic knowledge and skills as the route to decode words (nc-ks12: Y1 Reading – word reading)
 - `dfe.en.x.reading-word-reading.s2` respond speedily with the correct sound to graphemes (letters or groups of letters) for all 40+ phonemes, including, where applicable, alternative sounds for graphemes (nc-ks12: Y1 Reading – word reading)
@@ -1641,10 +1655,9 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 - `dfe.en.x.critical-reading-and-comprehensi.s4` comparing texts: comparing two or more texts critically with respect to the above. (gcse-language: Critical reading and comprehension)
 - `dfe.en.x.writing.s22` producing clear and coherent text: writing effectively for different purposes and audiences: to describe, narrate, explain, instruct, give and respond to information, and argue; selecting vocabulary, grammar, form, and structural and organisational features judiciously to reflect audience, purpose and context; using language imaginatively and creatively; using information provided by others to write in different forms; maintaining a consistent point of view; maintaining coherence and consistency across a text (gcse-language: Writing)
 - `dfe.en.x.writing.s23` writing for impact: selecting, organising and emphasising facts, ideas and key points; citing evidence and quotation effectively and pertinently to support views; creating emotional impact; using language creatively, imaginatively and persuasively, including rhetorical devices (such as rhetorical questions, antithesis, parenthesis). (gcse-language: Writing)
-- `dfe.en.x.spoken-language` Spoken language (gcse-language: Spoken language)
-- `dfe.en.x.spoken-language.s1` presenting information and ideas: selecting and organising information and ideas effectively and persuasively for prepared spoken presentations; planning effectively for different purposes and audiences; making presentations and speeches (gcse-language: Spoken language)
-- `dfe.en.x.spoken-language.s2` responding to spoken language: listening to and responding appropriately to any questions and feedback (gcse-language: Spoken language)
-- `dfe.en.x.spoken-language.s3` spoken Standard English: expressing ideas using Standard English whenever and wherever appropriate. 6 (gcse-language: Spoken language)
+- `dfe.en.x.spoken-language.s13` presenting information and ideas: selecting and organising information and ideas effectively and persuasively for prepared spoken presentations; planning effectively for different purposes and audiences; making presentations and speeches (gcse-language: Spoken language)
+- `dfe.en.x.spoken-language.s14` responding to spoken language: listening to and responding appropriately to any questions and feedback (gcse-language: Spoken language)
+- `dfe.en.x.spoken-language.s15` spoken Standard English: expressing ideas using Standard English whenever and wherever appropriate. 6 (gcse-language: Spoken language)
 - `dfe.en.x.detailed-study` Detailed study (gcse-literature: Detailed study)
 - `dfe.en.x.detailed-study.s1` at least one play by Shakespeare (gcse-literature: Detailed study)
 - `dfe.en.x.detailed-study.s2` at least one 19 century novel (gcse-literature: Detailed study)

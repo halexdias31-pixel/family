@@ -251,12 +251,15 @@
   --s6: var(--u5);
 
   /* RADIUS, in px: a panel's corner does not grow with the type. `--r` and `--r-sm` above stay the controls'. */
-  --r-surface: var(--r-round);
+  /* ONE ROUNDNESS (owner, 30 Nov: every corner fully round), DERIVED FROM THE BOX'S JOB: a one-line thing (a pill, a chip) is round end to end;
+     a box taller than a line takes the same curve as a fingertip-high pill's end (half --tap), so a tall box is never a disc that runs over
+     its own answer box and working lines (the sector question, 30 Nov). */
+  --r-surface: calc(var(--tap) / 2);
   --r-pill: var(--r-round);
   /* A TEXT BOX'S CORNER (owner, 15 Nov): one small rounding for every box you write in, so a tall box never clips its words. */
-  --r-box: var(--r-round);
-  /* ONE CORNER (owner 57a, 9 Nov): a card's corner, which is square; a round tile or a pill's end is `--r-round`. */
-  --r-ui: var(--r-round);
+  --r-box: calc(var(--tap) / 2);
+  /* ONE CORNER (owner 57a, 9 Nov): a card's corner; a round tile or a pill's end is `--r-round`. */
+  --r-ui: calc(var(--tap) / 2);
   /* THE FIXED SCALE (owner, 11 Nov: a small set of sizes; nothing makes its own). js/check-scale.js holds every rule to it. */
   --tap: var(--finger);
   /* A PICTURE IN A ROW is the row's own height, a fingertip; every other picture is --pic-h (owner, 30 Nov: as few sizes as the jobs need). */

@@ -1,0 +1,17 @@
+{
+ "sheet": {
+  "tab": "trips",
+  "id": "trip_id"
+ },
+ "see": {
+  "who": "anyone",
+  "hide": {
+   "prices": [
+    "price_per_child",
+    "ticket_child",
+    "ticket_adult",
+    "travel_per_child"
+   ]
+  }
+ }
+}

@@ -39,3 +39,5 @@ backend/js/
 /backend/ci-key.gs
 /data/settings/permissions.json
 data/settings/curriculum/*/crawled.json
+data/settings/kinds.schema.json
+/backend/*-gen-*.gs

@@ -1,0 +1,9 @@
+[
+ "qp-check|qp-cells-check|pad-check|qp-noscheme|qp-send:send:Check",
+ "read-aloud:speak:Read aloud",
+ "card-share:share:Share",
+ "qt-pen/pen:pen:Pen",
+ "qt-inst/measure:ruler:Measure",
+ "pad-undo:undo:Undo",
+ "qt-calc:calc:Calculator"
+]

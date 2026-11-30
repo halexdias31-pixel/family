@@ -1,0 +1,27 @@
+{
+ "sheet": {
+  "tab": "records",
+  "id": "record_id",
+  "list": {
+   "keep": [
+    "title",
+    "active true"
+   ],
+   "out": {
+    "id": "record_id",
+    "category": "category",
+    "title": "title",
+    "provider": "provider",
+    "reference": "reference",
+    "due_on": "due_on iso",
+    "cost": "cost",
+    "link": "link",
+    "notes": "notes",
+    "updated_at": "updated_at when"
+   }
+  }
+ },
+ "see": {
+  "who": "admin"
+ }
+}

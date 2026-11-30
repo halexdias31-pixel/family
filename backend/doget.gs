@@ -19,6 +19,10 @@ function doGet(e) {
     if (p.ping) { if (S(p.ping) === 'setup') setupOnAdminLoad_(); return jsonRaw_(JSON.stringify({ ok: true, ping: 1, v: BACKEND_VERSION })); }
     /* THE OWNER'S PLAIN-TEXT DOCKET (NOW, NEXT step 3; post-account.gs docketAddress_): `?docket=` (or a `do=` without it) is answered as text, never the payload. */
     if (p.docket != null || p.do != null) return docketAddress_(p);
+    /* `?alarm=ci&run=<id>`: a red workflow on main, checked against GitHub itself (nightly.gs alarmFromCi_). */
+    if (p.alarm != null) return jsonRaw_(JSON.stringify(alarmFromCi_(p)));
+    /* `?quota=1`: last night's percentages of the daily limits, numbers only (nightly.gs quotaNightly; tools/quota.js warns in CI). */
+    if (p.quota != null) return jsonRaw_(PropertiesService.getScriptProperties().getProperty('QUOTA_REPORT') || '{}');
 
     /* WHO IS LOOKING, AND IT IS THE SESSION TOKEN THAT SAYS SO THIS FUNCTION DECIDED WHO YOU ARE FROM `?name=`. § */
     let ASKED_BY = undefined;
@@ -57,6 +61,7 @@ function doGet(e) {
        key sent, and a line that takes a key OUT would answer for one that was never put in. */
     return getKeepAndSend_(payload, cacheKey);
   } catch (err) {
+    alarm_('a page load failed: ' + err);
     return jsonOut({ error: err.toString() });
   }
 }

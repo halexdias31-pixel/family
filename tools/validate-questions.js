@@ -234,7 +234,10 @@ function run(opts) {
   };
   const verdict = (x, a) => { ctx.__a = a; try { return call('mark_(__x, __a)'); } catch (e) { return { verdict: 'error', why: e.message }; } };
   /* ONE QUESTION'S VERDICT, [ok | tutor | broken, why] */
+  /* WHAT THE STUDENT SEES (tools/question-render.js, owner 30 Nov): a question shown wrong is withheld as a broken one is */
+  let seen = {}; try { seen = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'question-render.json'), 'utf8')).problems || {}; } catch (e) { seen = {}; }
   const judge = r => {
+    if (seen[r.row_id]) return ['broken', 'what the student sees: ' + seen[r.row_id][0].replace(/ \(".*$/, '').slice(0, 60)];
     /* words still only in the Ledger (`lib_has`, 397): the site fetches them later, but nothing here can see or check them */
     /* ONLY IN THE LEDGER: not hidden for that alone (owner's call, 17 Nov) -- kept when the Ledger says it holds a key, so a question that works is never hidden for being unchecked here. */
     if (!plain(r.html) && !plain(r.lead) && !S(r.diagram) && !S(r.choices)) {
@@ -250,7 +253,7 @@ function run(opts) {
     const kind = call('markerOf_(libQuestion_(__r)).kind');
     if (kind === 'save') {
       const marks = Number(r.marks) || 0;
-      /* AN ANSWER WITH NO KEY IS THE TUTOR'S TO MARK, NOT HIDDEN (owner, 18 Nov: a part vanished mid-question on Finley's
+      /* AN ANSWER WITH NO KEY IS THE TUTOR'S TO MARK, NOT HIDDEN (owner, 18 Nov: a part vanished mid-question on a student's
          Waves worksheet). The child answers, sees the scheme's answer, and the tutor marks it; a key makes it the site's later. */
       if (plain(r.answer)) return ['tutor', marks >= 6 || LEVELS.test(S(r.answer)) || /essay/i.test(S(r.answer_type)) ? '' : 'no mechanical key yet'];
       return ['broken', 'no key and no answer'];
@@ -333,4 +336,4 @@ function run(opts) {
 module.exports = { run, appCode, rowsOf, verdictNames };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["js/**", "!js/shared.js#tag_of", "!js/finder-tags.js", "index.html#files", "data/questions.json", "data-private/questions.json", "data/gen/*.json", "data/settings/**", "data/word-freq.json"], "writes": ["data/question-status.json", ".cache/validate-questions.json"]};
+module.exports.io = {"reads": ["js/**", "!js/shared.js#tag_of", "!js/finder-tags.js", "index.html#files", "data/questions.json", "data-private/questions.json", "data/gen/*.json", "data/settings/**", "data/word-freq.json", "data/question-render.json"], "writes": ["data/question-status.json", ".cache/validate-questions.json"]};

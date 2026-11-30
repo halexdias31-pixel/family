@@ -21,11 +21,12 @@ const PAYLOAD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lib/payload.js
 PAYLOAD.features = [...new Set((PAYLOAD.features || []).concat(['profile:save', 'todo:save']))];
 const MOVED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/screens-moved.json'), 'utf8'));
 let DEEPEST = 0; /* the deepest leaf the walk reached, said in the report */
-/* THE CAP IS FIND'S TREE (owner, 30 Nov): every answer js/finder-tags.js counts, in its largest view, plus the named screens and home; --cap overrides. */
+/* NO CAP ON THE TREE (owner, 30 Nov: every leaf reached): the walk ends where the tree does; the roles walk side by side so it ends in time.
+   --cap N limits a quick look by hand; TREE (js/finder-tags.js's answers, largest view) is said in the report beside what was walked. */
 const TREE = (() => { try { const F = new Function(fs.readFileSync(path.join(ROOT, 'js/finder-tags.js'), 'utf8') + ';return FINDER_TAGS')();
   return Math.max(0, ...Object.values(F.views || {}).map(v => Object.keys(v)
     .reduce((n, k) => n + ((v[k] && v[k][1]) || []).length, 0))); } catch (e) { return 80; } })();
-const CAP = +arg('--cap', TREE + MOVED.length + 1);
+const CAP = +arg('--cap', Infinity);
 const ROLES = {
   guest: null,
   child: { name: 'Walk Child', personId: 'P-WALK-C', role: 'Student', roles: ['student'], token: 'walk', profile: { first_name: 'Walk', last_name: 'Child', handle: 'walkchild', dob_y: '2014', dob_m: '1', dob_d: '1' } },
@@ -167,7 +168,8 @@ async function role(browser, name, user, report) {
   const chips = () => page.evaluate(() => [...document.querySelectorAll('.find-menu [data-do]')].filter(e => e.offsetParent && !/^sign|drop|remove|change|signout/.test(e.getAttribute('data-do')) && !/^(Remove|Change) /.test(e.getAttribute('aria-label') || '')).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim()).filter(Boolean));
   /* only a chip on screen, the exact name before a name containing it (a hidden or longer chip took the click and timed out, 30 Nov) */
   const press = async t => { const all = page.locator('.find-menu [data-do]:not([data-do^="sign"]):visible'), ex = all.filter({ hasText: new RegExp('^\\s*' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$') });
-    await ((await ex.count()) ? ex : all.filter({ hasText: t })).first().click({ timeout: 5000 }); };
+    await ex.first().waitFor({ timeout: 20000 }).catch(() => {}); /* the exact chip, waited for, before a longer name containing it ("and" is not Design and Technology) */
+    await ((await ex.count()) ? ex : all.filter({ hasText: t })).first().click({ timeout: 20000 }); }; /* a chip drawn from data that arrives late (Booking's subjects, ~6 s) is waited for, not missed */
   /* GIVEN PATHS (--path "A › B › C", repeatable): pressed in order from home, each step checked and its card count said */
   if (PATHS.length) {
     for (const p of PATHS) { await home(); const trail = [];
@@ -183,7 +185,7 @@ async function role(browser, name, user, report) {
     if (n >= CAP) return;
     const list = (await chips().catch(() => [])).filter(t => trail.indexOf(t) === -1);
     if (!list.length) { DEEPEST = Math.max(DEEPEST, trail.length); return; } /* a leaf */
-    for (const t of list.slice(0, 12)) {
+    for (const t of list) {
       if (n >= CAP) return;
       await home();
       try { for (const s of trail) await press(s); await press(t); } catch (e) { report.push({ role: name, where: trail.concat(t).join(' › '), bad: ['could not press: ' + e.message.split('\n')[0]] }); continue; }
@@ -220,7 +222,11 @@ async function flows(browser, report) {
     for (const [k, name] of keys) {
       await page.goto(BASE + '?card=' + encodeURIComponent(k), { waitUntil: 'load' }); await page.waitForTimeout(12000); /* past the late words' repaint, which once threw it back to the first card */
       const got = await page.evaluate(n => ({ text: document.body.innerText, sign: !!document.querySelector('.find-menu [data-do="sign-guest"]:not([hidden])') && !!document.querySelector('[data-do="sign-guest"]').offsetParent,
-        card: [...document.querySelectorAll('.card, .qcard')].some(c => { const r = c.getBoundingClientRect(); return c.offsetParent && r.top < innerHeight && r.bottom > 0 && (!n || c.innerText.includes(String(n).split(' ')[0])); }) }), name);
+        card: [...document.querySelectorAll('.card, .qcard')].some(c => { const r = c.getBoundingClientRect(); return c.offsetParent && r.top < innerHeight && r.bottom > 0 && (!n || c.innerText.includes(String(n).split(' ')[0])); }),
+        said: ([...document.querySelectorAll('.card, .qcard')].find(c => c.offsetParent && (!n || c.innerText.includes(String(n).split(' ')[0]))) || {}).innerText || '' }), name);
+      /* A GUEST IS A CHILD FOR PRICES (settings roles.guest.as): the shared profile says no price (owner, 30 Nov). */
+      if (/£\s?\d/.test(got.said)) report.push({ role: 'guest', where: 'shared profile ' + k, bad: ['a price shows'] });
+      if (process.argv.includes('--say')) console.log('  card: ' + got.said.replace(/\s*\n\s*/g, ' | ').slice(0, 600));
       const bad = errs.splice(0);
       if (got.sign) bad.push('stopped at the sign-in tags');
       if (!got.card) bad.push('the card "' + name + '" is not on screen');
@@ -281,9 +287,9 @@ if (require.main === module) (async () => {
   const report = [], count = {};
   await flows(browser, report);
   if (process.argv.includes('--flows')) { await browser.close(); report.forEach(x => console.log('- [' + x.role + '] ' + x.where + '\n    ' + x.bad.join('\n    '))); if (process.argv.includes('--fail') && report.length) process.exitCode = 1; return; }
-  for (const r of process.argv.includes('--role') ? [arg('--role')] : Object.keys(ROLES)) count[r] = await role(browser, r, ROLES[r], report);
+  await Promise.all((process.argv.includes('--role') ? [arg('--role')] : Object.keys(ROLES)).map(async r => { count[r] = await role(browser, r, ROLES[r], report); }));
   await browser.close();
-  console.log('site-walk: ' + BASE + ' deepest leaf ' + DEEPEST + '; screens ' + Object.keys(count).map(k => k + ' ' + count[k]).join(', ') + '; ' + report.length + ' with failures');
+  console.log('site-walk: ' + BASE + ' deepest leaf ' + DEEPEST + ' (tree answers ' + TREE + ')' + '; screens ' + Object.keys(count).map(k => k + ' ' + count[k]).join(', ') + '; ' + report.length + ' with failures');
   report.forEach(x => console.log('- [' + x.role + '] ' + x.where + '\n    ' + [...new Set(x.bad)].slice(0, 12).join('\n    ')));
   /* `--fail` (the Site walk workflow, owner 30 Nov: no check by hand): any failure fails the run, which files an issue. */
   if (process.argv.includes('--fail') && report.length) process.exitCode = 1;

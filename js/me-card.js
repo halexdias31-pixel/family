@@ -285,7 +285,7 @@ function ceSums_(form) {
 function ceGlanceSay_(get) {
   const g = f => String(get(f) == null ? '' : get(f)).trim();
   const range = (a, b, unit) => (g(a) || g(b)) ? (g(a) || '?') + '–' + (g(b) || '?') + unit : '';
-  return [g('years_experience') ? g('years_experience') + ' yrs' : '', g('favourite_colour'),
+  return [g('favourite_colour'),
     range('age_min', 'age_max', ''), range('min_hours', 'max_hours', ' h')].filter(Boolean).join(' · ') || 'none';
 }
 /* BY AREA, NOT BY LIBRARY (owner, 8 Nov: "the operation will grow"): a tick an area; every venue stays in the data, and a tick adds or drops all of its area's. */
@@ -695,8 +695,8 @@ on('card-cancel', el => {
 /* THE ONE FORM OPEN: `{ id }` ('' for a new person), `data` once `personGet` answers, `made` for the slip. */
 let PEOPLE_FORM_ = null;
 /* THE ROLES CARD'S OWN WORDS (`ROLE_PICKS`), student first, and Admin, which only an admin gives. */
-const peopleRolePicks_ = () => 'student client tutor'.split(' ').map(r => (ROLE_PICKS.find(x => x[0] === r) || [r, r]).slice(0, 2))
-  .concat([['admin', 'Admin']]);
+const peopleRolePicks_ = () => ROLE_PICKS.slice().sort((a, b) => RANKS.indexOf(ROLES_.ids[a[0]].rank) - RANKS.indexOf(ROLES_.ids[b[0]].rank)).map(x => x.slice(0, 2))
+  .concat([['admin', ROLES_.ids.admin.label]]);
 const peopleMay_ = () => typeof may_ === 'function' && may_('admin') && !!USER;
 const peopleSelf_ = p => !!(USER && p && p.personId && String(p.personId) === String(USER.personId || ''));
 

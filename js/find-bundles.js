@@ -209,6 +209,8 @@ function chipText_(f, i) {
 function filterChipTags_() {
   const said = {};
   return signChips_().concat(STUFF.filters.map((f, i) => {
+    /* A SKIP IS NO CHIP (owner, 30 Nov: a wall of "Any …" said nothing): only an answer shows; the skip stays in the filters. */
+    if (f.any) return null;
     const show = chipText_(f, i), key = spellKey_(show);
     if (said[key]) return null;
     said[key] = 1;

@@ -19,12 +19,15 @@ const TABLE = 'data/settings/qgen.json';
 /* THE TEMPLATES SERVED (27 Nov): qgen.json's hand ones, less those data/settings/qgen-derived.json retires (a derived template asks the
    same thing: least dynamic wins), then the derived ones (tools/spec-formulas.js, from the government documents' own equations). */
 const DERIVED = 'data/settings/qgen-derived.json', ENGLISH = 'data/settings/qgen-english.json';
-const FACTS = 'data/settings/qgen-facts.json';   /* the facts tables' forms (tools/spec-facts.js) */
+const FACTS = 'data/settings/qgen-facts.json', RANGES = 'data/settings/qgen-ranges.json';   /* the facts tables' forms (tools/spec-facts.js) */
 function table() {
   const T = SD.json(TABLE), D = SD.json(DERIVED) || {}, gone = D.retired || {};
   /* and the English ones (tools/english-words.js, words read from the government's Appendix 1, each template's words in it) */
   const EN = SD.json(ENGLISH) || {}, F = SD.json(FACTS) || {};
-  return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).concat(D.templates || [], EN.templates || [], F.templates || []) };
+  /* and each slot's range read from the papers of the topics it teaches (tools/qgen-ranges.js), over the template's own pick */
+  const RG = (SD.json(RANGES) || {}).ranges || {};
+  const ranged = t => RG[t.id] ? Object.assign({}, t, { vars: Object.assign({}, t.vars, Object.fromEntries(Object.entries(RG[t.id]).filter(([k]) => t.vars && t.vars[k]))) }) : t;
+  return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).map(ranged).concat(D.templates || [], EN.templates || [], F.templates || []) };
 }
 const SET_SIZE = 10, COMPANY = '@family';
 
@@ -73,7 +76,17 @@ function evaluate(src, env) {
   const names = Object.keys(HELP).concat(Object.keys(env).filter(k => !(k in HELP)));
   return Function(...names, '"use strict"; return (' + src + ');')(...names.map(n => (n in HELP ? HELP[n] : env[n])));
 }
-const fill = (pat, env) => String(pat).replace(/\{([^{}]+)\}/g, (m, e) => String(evaluate(e, env)));
+/* THE ONE FORMATTER every generated word goes through (owner, 30 Nov: what the student sees, right at the source): each slot's value as
+   written, a term's coefficient of 1 left unwritten (1x is x, - 1y is - y), and a slot that cannot be filled refuses the template here, never
+   reaching a student as {x}, undefined or NaN. */
+const TERM_ONE = /(^|[\s(=+\-−])1([a-z])(?![a-z\d(])/g;
+const fill = (pat, env) => {
+  const out = String(pat).replace(/\{([^{}]+)\}/g, (m, e) => { const v = evaluate(e, env);
+    if (v === undefined || v === null || (typeof v === 'number' && !isFinite(v))) throw new Error('qgen: the slot {' + e + '} has no value (' + v + ')');
+    return String(v); });
+  if (/\{[^{}]*\}|\bundefined\b|\bNaN\b|\[object /.test(out.replace(/\{x\s*:|= \{/g, ''))) throw new Error('qgen: a slot stayed unfilled in "' + out.slice(0, 80) + '"');
+  return out.replace(TERM_ONE, '$1$2');
+};
 
 /* THE SEEDED DRAW: the same template and seed always give the same numbers. */
 function rng(seed) {
@@ -131,6 +144,9 @@ const tplId = (t, D) => t.id + '.' + version(t, D);
 function make(t, nums, D) {
   const env = {};
   varNames(t).forEach((k, i) => { env[k] = nums[i]; });
+  /* A TEMPLATE THAT NAMES ITS STATEMENT (`stmt`, 30 Nov: English tutor-marked tasks): `stmt` the node's words as the document prints them, `ks`
+     its first level's stage (KS1 1, KS2 2, KS3 3, KS4 and GCSE 4); both in the version already, through the node */
+  if (t.stmt) { const n = nodeOf(t, D) || {}, l = String((n.levels || [])[0] || ''); env.stmt = String(n.name || ''); env.ks = /^KS([1-3])/.test(l) ? +l[2] : 4; }
   Object.keys(t.let || {}).forEach(k => { env[k] = evaluate(t.let[k], env); });
   const q = {
     id: 'gen:' + t._node + ':' + tplId(t, D) + ':' + nums.join(','), node: t._node, template: tplId(t, D), version: version(t, D), nums: nums.slice(),
@@ -236,13 +252,14 @@ function emit(T, E, rows0) {
     let k = 0;
     list.forEach(t => fixed(t, D).forEach((q, j) => {
       const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
-        active: 'True', lib_has: q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
+        active: 'True', lib_has: t.scheme ? 'html answer' : q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
       if (q.diagram) r.figure = q.diagram.kind;
       if (idea[node]) r.idea_id = idea[node];
       r[CU().FIELD] = node;
       rows.push(r);
       /* A DIAGRAM (tools/lib/qgen-draw.js) is the words' `diagram`, placed before them by `<!--fig-->`, as every question figure is. */
-      words[id] = Object.assign({ html: (q.diagram ? '<!--fig-->' : '') + '<p>' + html(q.text) + '</p>' }, q.diagram ? { diagram: q.diagram.svg } : {}, { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
+      words[id] = Object.assign({ html: (q.diagram ? '<!--fig-->' : '') + '<p>' + html(q.text) + '</p>' }, q.diagram ? { diagram: q.diagram.svg } : {}, t.scheme ? { answer: '<p>' + html(q.key) + '</p>' } : { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, t.scheme ? {} : q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
+      /* A TUTOR-MARKED TASK (`scheme`): its key is the mark scheme (the document's own objectives), shown after; the tutor marks it */
     }));
   });
   return { rows, words };

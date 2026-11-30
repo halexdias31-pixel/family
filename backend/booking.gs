@@ -376,7 +376,7 @@ function lessonOccurPure_(it, untilDay) {
   const gap = r.FREQ === 'DAILY' ? 1440 * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0;
   if (!gap) keep(s);
   else {
-    const days = (r.BYDAY || '').split(',').map(d => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
+    const days = (r.BYDAY || '').split(',').map(d => SHARED_SETTINGS.days.map(([, day]) => day.slice(0, 2).toUpperCase()).indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
     const d0 = Math.floor(s / 1440), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * 1440, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
     const base = wk ? mon * 1440 + tod : s;
     let n = 0;
@@ -406,7 +406,7 @@ function lessonPlanPure_(it, endDay) {
 }
 /* THE TUTOR'S YES IN ADVANCE: every hour each occurrence touches is ticked in their availability (`availSet` codes, m09 to su20). Pure. */
 function lessonInAvailPure_(dates, minutes, avail) {
-  const pre = ['m', 'tu', 'w', 'th', 'f', 'sa', 'su'], mins = Math.max(1, N(minutes) || 60);
+  const pre = AVAIL_DAYS.map(([code]) => code), mins = Math.max(1, N(minutes) || 60);
   return (dates || []).length > 0 && dates.every(o => { const s = lsMin_(o); if (s == null) return false;
     for (let m = s; m < s + mins; m = (Math.floor(m / 60) + 1) * 60) { const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
       if (!avail[pre[(d + 3) % 7] + String(h).padStart(2, '0')]) return false; }
@@ -416,7 +416,7 @@ function lessonInAvailPure_(dates, minutes, avail) {
    AVAIL_HOURS) not touched, in the seven days from `nowIso`, by a timed Docket event (its `minutes`, else an hour; a bare day blocks the day)
    or a lesson they teach. `items` the Docket's items, `lessons` [{ dates, minutes }]. The codes, comma-separated (availSet reads them). Pure. */
 function availFromGapsPure_(items, lessons, nowIso) {
-  const pre = ['m', 'tu', 'w', 'th', 'f', 'sa', 'su'], d0 = S(nowIso).slice(0, 10), lo = lsMin_(d0 + 'T00:00');
+  const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, 10), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';
   const hi = lo + AVAIL_DAYS.length * 1440, to = lsIso_(hi).slice(0, 10), busy = {};
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
@@ -500,14 +500,14 @@ function lessonClashPure_(dates, minutes, others) {
 /* WHAT A VIEWER IS SENT (a child never sees a price; a child's data goes only to the child, their parents, the tutor and admins): `as` is
    'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's
    private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `meet` link (the Join button). Pure. */
-const LESSON_MONEY = ['totalPence', 'perLessonPence', 'paid'];
+const LESSON_MONEY = ['totalPence', 'perLessonPence', 'seatPence', 'paid'];
 function lessonForViewerPure_(ls, as) {
-  if (!ls || ['payer', 'admin', 'tutor', 'learner', 'child'].indexOf(as) < 0) return null;
+  if (!ls || ITEM_CELL_KINDS.lessons.viewers.sees.indexOf(as) < 0) return null;
   const o = JSON.parse(JSON.stringify(ls));
   if (as === 'child' || as === 'tutor' || (as === 'learner' && S(ls.payerId) !== S(ls.learnerId))) LESSON_MONEY.forEach(k => { delete o[k]; });
   if (as !== 'admin') delete o.paid;
-  if (as !== 'tutor' && as !== 'admin') delete o.tutorPayPence;
-  if (!lessonOursPure_(ls)) LESSON_MONEY.concat(['tutorPayPence']).forEach(k => { delete o[k]; });
+  if (as !== 'tutor' && as !== 'admin') { delete o.tutorPayPence; delete o.seatPayPence; }
+  if (!lessonOursPure_(ls)) LESSON_MONEY.concat(['tutorPayPence', 'seatPayPence']).forEach(k => { delete o[k]; });
   return o;
 }
 /* HOW FAR AHEAD AN OPEN-ENDED LESSON'S DATES ARE DRAWN (owner, 29 Nov: no end date runs until stopped): a year from `nowIso`. Pure. */
@@ -534,6 +534,26 @@ function lessonWhoPure_(ls, occ) {
 /* EVERYONE WHO COMES TO ANY OCCURRENCE: its learners and anyone swapped in for a date. Pure. */
 const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls && ls.moved) ? ls.moved : []).map(x => (/>(.+)$/.exec(S(S(x).split('=')[2])) || [])[1]).filter(Boolean))
   .filter((x, i, a) => a.indexOf(x) === i);
+/* WHO CAME, AND FOR HOW LONG (owner, 30 Nov: a lesson whose learners vary each week). A `varies` lesson holds every possible learner in
+   `learners`; each session's record is `came['<occ yyyy-mm-ddThh:mm>'] = { <id>: minutes }`, none kept meaning everyone due (lessonWhoPure_)
+   for the whole lesson. Pure. */
+function lessonCamePure_(ls, occ) {
+  const at = S(occ).slice(0, 16), full = Math.round(N(ls && ls.minutes) || 60), rec = ls && ls.came && typeof ls.came === 'object' ? ls.came[at] : null, o = {};
+  if (rec && typeof rec === 'object') Object.keys(rec).forEach(id => { const m = Math.round(N(rec[id])); if (m > 0) o[id] = Math.min(m, full); });
+  else lessonWhoPure_(ls, at).forEach(id => { o[id] = full; });
+  return o;
+}
+/* ONE SESSION'S MONEY, by the rules it was booked at: `seatPence` / `seatPayPence` are one lesson priced (priceFrom) for 1, 2, … learners.
+   Seats = learner-minutes over the lesson's minutes (half the hour each is one seat; both all hour is two), never under one (the hour was
+   booked), between whole seats in proportion. Pure. */
+function lessonSessionPure_(ls, occ) {
+  const came = lessonCamePure_(ls, occ), full = Math.round(N(ls && ls.minutes) || 60);
+  const seats = Math.max(1, Object.keys(came).reduce((a, k) => a + came[k], 0) / full);
+  const at = arr => { const a = (Array.isArray(arr) ? arr : []).map(N); if (!a.length) return 0;
+    const k = Math.min(Math.floor(seats), a.length), lo = a[k - 1], hi = k < a.length ? a[k] : lo; return Math.round(lo + (seats - k) * (hi - lo)); };
+  return { came, seats, pence: at(ls && ls.seatPence), payPence: at(ls && ls.seatPayPence) };
+}
+const lessonVariesPure_ = ls => !!(ls && ls.varies && Array.isArray(ls.seatPence) && ls.seatPence.length);
 /* THE MONEY A LESSON MAKES, never stored (owner, 28 Nov): two Docket items derived from it. On the booking's first day (its due date, rule 1.39), "Invoice <family> —
    £X (N lessons)": one price formula (perLessonPence) times the lessons booked from start to end, plus what the family's previous booking with
    this tutor came out different by (lessons cancelled or added after it was invoiced land on this invoice). "Pay <tutor> — £Y (N lessons)":
@@ -555,13 +575,16 @@ function lessonMoneyPure_(ls, nowIso, names, prior) {
     const n = booked.length + carry;
     /* DUE BEFORE THE FIRST LESSON (rule 1.39, owner 29 Nov): the payment's due date is the booking's first lesson date, never typed. */
     const due = first.slice(0, 10);
-    out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: due, due, n, pence: n * per,
+    /* A VARYING LESSON: each session at its own price (lessonSessionPure_; a session not yet recorded counts everyone due). */
+    const sum = lessonVariesPure_(ls) ? booked.reduce((a, d) => a + lessonSessionPure_(ls, d).pence, 0) + carry * per : n * per;
+    out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: due, due, n, pence: sum,
       to: { name: S(nm.family), address: S(nm.address) },
-      title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(n * per) + ' (' + ls_(n) + '), due ' + due.slice(8, 10) + '/' + due.slice(5, 7) + '/' + due.slice(0, 4), done: !!paid.invoice });
+      title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(sum) + ' (' + ls_(n) + '), due ' + due.slice(8, 10) + '/' + due.slice(5, 7) + '/' + due.slice(0, 4), done: !!paid.invoice });
   }
   const taught = real.filter(d => d < now).length, owed = taught - Math.max(0, Math.floor(N(paid.pay) || 0));
-  if (tper > 0 && owed > 0) out.push({ id: 'PAY-' + S(ls.id) + '-' + taught, kind: 'pay', lessonId: S(ls.id), term: 'pay:' + taught, n: owed, pence: owed * tper,
-    title: 'Pay ' + S(nm.tutor || 'tutor') + ' \u2014 ' + pounds(owed * tper) + ' (' + ls_(owed) + ')', done: false });
+  const tsum = lessonVariesPure_(ls) ? real.filter(d => d < now).slice(-Math.max(owed, 0) || real.length).reduce((a, d) => a + lessonSessionPure_(ls, d).payPence, 0) : owed * tper;
+  if ((tper > 0 || lessonVariesPure_(ls)) && owed > 0 && tsum > 0) out.push({ id: 'PAY-' + S(ls.id) + '-' + taught, kind: 'pay', lessonId: S(ls.id), term: 'pay:' + taught, n: owed, pence: tsum,
+    title: 'Pay ' + S(nm.tutor || 'tutor') + ' \u2014 ' + pounds(tsum) + ' (' + ls_(owed) + ')', done: false });
   return out;
 }
 /* A PLACE (owner, 28 Nov): one private record { id, name, address, postcode, meet (Online's Google Meet link) }; the minutes to get there are
@@ -1452,204 +1475,3 @@ function moveMail_(to, key) {
   accessMail_(S(to), 'mail-move', { link: siteLink_('verify', key), days: AUTH.MOVE_DAYS });
 }
 
-/* ---------- PERMISSIONS (generated) ---------- */
-/* GENERATED by tools/permissions.js from kinds.json `posts`: edit the json, never this. */
-/* Each action's allowed tiers: anyone (signed out), member (signed in), child, admin. Not listed → refused. */
-const PERMISSIONS = {
-  addLesson: ['member', 'child', 'admin'],
-  adminUnlinkFamily: ['admin'],
-  answerClaim: ['member', 'child', 'admin'],
-  applyTeach: ['member', 'child', 'admin'],
-  changePin: ['member', 'child', 'admin'],
-  claimChild: ['member', 'child', 'admin'],
-  claudeNoteAdd: ['admin'],
-  claudeNoteDone: ['admin'],
-  clientError: ['anyone', 'member', 'child', 'admin'],
-  decideApplication: ['admin'],
-  decideSuggestion: ['admin'],
-  deleteJob: ['admin'],
-  digestPreview: ['admin'],
-  digestSendNow: ['admin'],
-  docketAddress: ['admin'],
-  docketImport: ['admin'],
-  factSet: ['admin'],
-  findChild: ['member', 'child', 'admin'],
-  forgotPin: ['anyone', 'member', 'child', 'admin'],
-  googleLogin: ['anyone', 'member', 'child', 'admin'],
-  hands: ['member', 'child', 'admin'],
-  healthLog: ['anyone', 'member', 'child', 'admin'],
-  history: ['member', 'child', 'admin'],
-  item: ['anyone', 'member', 'child', 'admin'],
-  joinWaitlist: ['member', 'admin'],
-  lessonPaid: ['member', 'child', 'admin'],
-  lessonSwap: ['member', 'admin'],
-  lessons: ['member', 'child', 'admin'],
-  libExport: ['admin'],
-  libImport: ['admin'],
-  libImportDrive: ['admin'],
-  libImportList: ['admin'],
-  libImportMachine: ['anyone', 'member', 'child', 'admin'],
-  linkChild: ['admin'],
-  listApplications: ['admin'],
-  listClientErrors: ['admin'],
-  listRecords: ['admin'],
-  listStaff: ['admin'],
-  listSuggestions: ['admin'],
-  makeChild: ['member', 'child', 'admin'],
-  makeLesson: ['member', 'admin'],
-  markWorking: ['member', 'child', 'admin'],
-  move: ['member', 'child', 'admin'],
-  openWaitlist: ['admin'],
-  payStatement: ['member', 'child', 'admin'],
-  photoFile: ['member', 'child', 'admin'],
-  pinLink: ['anyone', 'member', 'child', 'admin'],
-  pinShow: ['admin'],
-  placeSave: ['admin'],
-  pushSet: ['member', 'child', 'admin'],
-  pushState: ['member', 'child', 'admin'],
-  pushSubscribe: ['member', 'child', 'admin'],
-  pushUnsubscribe: ['member', 'child', 'admin'],
-  raiseHand: ['member', 'child', 'admin'],
-  register: ['anyone', 'member', 'child', 'admin'],
-  report: ['member', 'child', 'admin'],
-  reportQuestion: ['member', 'child', 'admin'],
-  resendLink: ['member', 'child', 'admin'],
-  resetPin: ['member', 'child', 'admin'],
-  savePhoto: ['member', 'child', 'admin'],
-  saveRecordsPage: ['admin'],
-  saveTimetable: ['member', 'child', 'admin'],
-  setMyRoles: ['member', 'child', 'admin'],
-  setRoom: ['member', 'child', 'admin'],
-  signAgreement: ['member', 'child', 'admin'],
-  signOut: ['member', 'child', 'admin'],
-  submitAnswer: ['member', 'child', 'admin'],
-  suggest: ['member', 'child', 'admin'],
-  suggestUpload: ['admin'],
-  tidyOldRows: ['admin'],
-  verifyEmail: ['anyone', 'member', 'child', 'admin'],
-  verifyLogin: ['anyone', 'member', 'child', 'admin'],
-  videoPart: ['member', 'child', 'admin'],
-  workFileDelete: ['member', 'child', 'admin'],
-  workFileOpen: ['member', 'child', 'admin'],
-  workFileSave: ['member', 'child', 'admin'],
-  workFilesOf: ['member', 'child', 'admin'],
-  workingOf: ['member', 'child', 'admin'],
-};
-
-/* THE GATE'S LEVEL FOR AN ACTION: anyone, self or admin; '' refuses it. */
-function permNeed_(action) {
-  return Object.prototype.hasOwnProperty.call(PERMISSIONS, action) ? levelOf_(PERMISSIONS[action]) : '';
-}
-
-/* THE LEVEL FROM THE TIERS (tools/permissions.js `levelOf`, the same words): anyone, self (signed in; the handler checks whose row) or admin. */
-function levelOf_(roles) {
-  return roles.indexOf('anyone') !== -1 ? 'anyone' : roles.indexOf('member') !== -1 ? 'self' : roles.indexOf('admin') !== -1 ? 'admin' : '';
-}
-
-/* A CHILD REFUSED WHAT A MEMBER MAY DO (398, money): the action's tiers name member and not child. */
-function permChildDenied_(action) {
-  const r = Object.prototype.hasOwnProperty.call(PERMISSIONS, action) ? PERMISSIONS[action] : null;
-  return !!r && r.indexOf('member') !== -1 && r.indexOf('child') === -1;
-}
-
-/* Each item kind:verb → the tiers allowed. Not listed → refused. */
-const ITEM_PERMISSIONS = {
-  'answer:read': ['member', 'child', 'admin'],
-  'answer:save': ['member', 'child', 'admin'],
-  'application:list': ['admin'],
-  'business:save': ['admin'],
-  'card:read': ['admin'],
-  'clienterror:list': ['admin'],
-  'content:save': ['admin'],
-  'fact:save': ['admin'],
-  'favourite:save': ['member', 'child', 'admin'],
-  'hand:read': ['member', 'child', 'admin'],
-  'hand:save': ['member', 'child', 'admin'],
-  'history:read': ['member', 'child', 'admin'],
-  'job:delete': ['admin'],
-  'library:read': ['anyone', 'member', 'child', 'admin'],
-  'listed:save': ['admin'],
-  'notify:save': ['member', 'child', 'admin'],
-  'person:delete': ['admin'],
-  'person:read': ['admin'],
-  'person:save': ['admin'],
-  'practical:save': ['admin'],
-  'profile:read': ['member', 'child', 'admin'],
-  'profile:save': ['member', 'child', 'admin'],
-  'project:save': ['admin'],
-  'push:delete': ['member', 'child', 'admin'],
-  'push:read': ['member', 'child', 'admin'],
-  'push:save': ['member', 'child', 'admin'],
-  'pushsetting:save': ['member', 'child', 'admin'],
-  'question:read': ['anyone', 'member', 'child', 'admin'],
-  'question:save': ['admin'],
-  'record:list': ['admin'],
-  'record:save': ['admin'],
-  'room:save': ['member', 'child', 'admin'],
-  'spotlight:save': ['admin'],
-  'staff:list': ['admin'],
-  'statement:read': ['member', 'child', 'admin'],
-  'suggestion:list': ['admin'],
-  'timetable:save': ['member', 'child', 'admin'],
-  'todo:save': ['member', 'child', 'admin'],
-  'tools:read': ['anyone', 'member', 'child', 'admin'],
-  'words:save': ['admin'],
-  'workfile:delete': ['member', 'child', 'admin'],
-  'workfile:list': ['member', 'child', 'admin'],
-  'workfile:read': ['member', 'child', 'admin'],
-  'workfile:save': ['member', 'child', 'admin'],
-  'working:read': ['member', 'child', 'admin'],
-  'working:save': ['member', 'child', 'admin'],
-};
-
-/* WHETHER THIS TIER MAY kind:verb. */
-function itemMay_(kind, verb, role) {
-  const r = Object.prototype.hasOwnProperty.call(ITEM_PERMISSIONS, kind + ':' + verb) ? ITEM_PERMISSIONS[kind + ':' + verb] : null;
-  return !!r && r.indexOf(role) !== -1;
-}
-
-/* WHAT THE ITEM DOOR ANSWERS kind:verb WITH: `self` your own, `other` an admin asking after somebody else (`logged` leaves a lens_log row, `blank` may name nobody). */
-function itemDoors_() {
-  return {
-    'profile:save': { self: itemSave_ },
-    'todo:save': { self: itemSave_ },
-    'spotlight:save': { self: itemSave_ },
-    'favourite:save': { self: itemSave_ },
-    'answer:save': { self: postSaveAnswers_ },
-    'answer:read': { self: postMyAnswers_ },
-    'words:save': { self: itemSave_ },
-    'business:save': { self: itemSave_ },
-    'profile:read': { self: postMyProfile_, other: postLensOpen_, logged: true },
-    'notify:save': { self: itemSave_ },
-    'card:read': { other: postGetProfile_ },
-    'listed:save': { self: itemSave_ },
-    'timetable:save': { self: itemSave_ },
-    'hand:save': { self: postRaiseHand_ },
-    'hand:read': { self: postRaiseHand_ },
-    'fact:save': { self: itemSave_ },
-    'record:list': { self: recordsAction_ },
-    'record:save': { self: recordsAction_ },
-    'working:save': { self: postSaveWorking_ },
-    'working:read': { self: postWorkingOf_ },
-    'history:read': { self: postHistory_ },
-    'workfile:save': { self: postWorkFile_ },
-    'workfile:list': { self: postWorkFile_ },
-    'workfile:read': { self: postWorkFile_ },
-    'workfile:delete': { self: postWorkFile_ },
-    'clienterror:list': { self: postListClientErrors_ },
-    'suggestion:list': { self: postListSuggestions_ },
-    'application:list': { self: postListApplications_ },
-    'statement:read': { self: postPayStatement_ },
-    'staff:list': { self: postListStaff_ },
-    'push:read': { self: pushAction_ },
-    'push:save': { self: pushAction_ },
-    'push:delete': { self: pushAction_ },
-    'pushsetting:save': { self: pushAction_ },
-    'room:save': { self: postSetRoom_ },
-    'job:delete': { self: postDeleteJob_ },
-    'person:read': { other: postPersonGet_, blank: true },
-    'person:save': { self: postPersonSave_ },
-    'person:delete': { self: postPersonDelete_ },
-  };
-}
-/* ---------- END PERMISSIONS ---------- */

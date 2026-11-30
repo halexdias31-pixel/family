@@ -15,6 +15,12 @@
                                       (the glossary of the KS3 document, english-nc-ks3.tsv), as "term[/form]|clue"
      novels                           up to 8 sentences of each 19th-century novel of data/pdtexts (a first-edition text of 1800–1899), as
                                       "title|sentence"
+     underlined                       every glossary example with its underlined words (english-glossary-examples.tsv, the PDF's drawn
+                                      underlines), as "term[/form]|sentence|underlined"
+     endmark, apostrophe              sentences of those novels: the end mark taken off ("sentence|mark|name"), or a contraction's
+                                      apostrophe taken off ("sentence|word")
+     objectives, passages             the GCSE English language assessment objectives (AO1–AO9, as printed) and 10 passages a stage of
+                                      those novels (KS1 30–60 words … KS4 180–280), "title¦passage": the tutor-marked tasks' material
      contract                         every example word with an apostrophe of a row about contractions, as "word|full" (n't is not, 'll will,
                                       's is, 're are, 've have, 'd would, 'm am; the full form's first word must be one of the 2,000 commonest words)
    Run by tools/build.js (generators). */
@@ -114,6 +120,9 @@ function build(text) {
   out.contract = uniq(con);
   out.terms = glossaryTerms();
   out.novels = novels();
+  out.underlined = underlined();
+  const P = punctuation(); out.endmark = P.end; out.apostrophe = P.apo;
+  out.objectives = objectives(); out.passages = passages();
   return out;
 }
 
@@ -140,6 +149,74 @@ function novels() {
   });
   return out;
 }
+/* THE GLOSSARY'S UNDERLINED EXAMPLES (tools/english-underlines.py: the drawn underlines of the glossary PDF), as "terms|sentence|underlined":
+   a term the glossary's own (lower case; "fronting, fronted" its forms), the sentence without a bracketed comment, the underlined words as printed */
+const UNDER = 'data/settings/curriculum/uk/sources/english-glossary-examples.tsv';
+function underlined() {
+  const f = path.join(ROOT, UNDER); if (!fs.existsSync(f)) return [];
+  const out = [];
+  fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).forEach(l => {
+    const [t, s0, u0] = l.split('\t'), term = t.replace(/,\s*$/, '').trim();
+    const sent = norm(s0.replace(/\s*\[.*$/, '')), u = norm(u0.replace(/[.,!?]+(\s|$)/g, '$1'));
+    if (!/^[a-z][a-z ,-]*[a-z]$/.test(term) || !/[.!?]$/.test(sent) || !u || !sent.includes(u.split(' ')[0]) || u === sent.replace(/[.!?]$/, '') || /[|{}\\]/.test(sent)) return;
+    out.push(term.split(/,\s*/).join('/') + '|' + sent.replace(/'/g, '’') + '|' + u.replace(/'/g, '’'));
+  });
+  return [...new Set(out)];
+}
+/* PUNCTUATION FROM THE NOVELS: a sentence's end mark (up to 20 sentences of 6–20 words each ending ., ? and !), and a contraction's apostrophe
+   (a sentence with a word in n’t, ’ll, ’s, ’re, ’ve, ’d or ’m, that word written without it) */
+function novelSentences() {
+  const dir = path.join(ROOT, 'data/pdtexts'), out = [];
+  fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
+    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
+    if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
+    [].concat(...t.cards.map(c => String(c[0]).replace(/\s+/g, ' ').match(/[A-Z][^.!?]*[.!?](?=\s|$)/g) || [])).forEach(x => {
+      x = x.replace(/'/g, '’'); if (/["“”{}|\\_—;:()]/.test(x) || /^[A-Z]{2}/.test(x)) return; out.push(x);
+    });
+  });
+  return out;
+}
+function punctuation() {
+  const S = novelSentences(), n = x => x.split(' ').length, mark = { '.': 'full stop', '?': 'question mark', '!': 'exclamation mark' }, end = [], apo = [];
+  Object.keys(mark).forEach(m => { const ss = S.filter(x => x.endsWith(m) && n(x) >= 6 && n(x) <= 20), k = Math.max(1, Math.floor(ss.length / 20));
+    for (let i = 0; i < ss.length && end.filter(e => e.endsWith('|' + mark[m])).length < 20; i += k) end.push(ss[i].slice(0, -1) + '|' + m + '|' + mark[m]); });
+  const ss = S.filter(x => n(x) >= 5 && n(x) <= 20 && /\b[A-Za-z]+(n’t|’ll|’re|’ve|’m)\b/.test(x)), k = Math.max(1, Math.floor(ss.length / 30));
+  for (let i = 0; i < ss.length && apo.length < 30; i += k) { const w = /\b[A-Za-z]+(n’t|’ll|’re|’ve|’m)\b/.exec(ss[i])[0]; apo.push(ss[i].replace(w, w.replace('’', '')) + '|' + w); }
+  return { end, apo };
+}
+/* THE GCSE ASSESSMENT OBJECTIVES (the DfE GCSE English language subject content, its "Assessment objectives" page): { AO1: text, ... } */
+const AOSRC = 'data/settings/curriculum/uk/sources/english-gcse-language.tsv';
+function objectives() {
+  const out = {}; let on = false, cur = null;
+  fs.readFileSync(path.join(ROOT, AOSRC), 'utf8').split('\n').filter(Boolean).forEach(l => {
+    const f = l.split('\t'), b = f[4] === '1', t = norm(f.slice(5).join('\t'));
+    if (b && /^Assessment objectives/.test(t)) { on = true; return; }
+    if (!on || /^©/.test(t)) { if (/^©/.test(t)) on = false; return; }
+    if (b && /^AO\d$/.test(t)) { cur = t; out[cur] = ''; return; }
+    if (b || +f[3] < 17 || !cur || !t || /^\d+$/.test(t)) { if (b) cur = null; return; }
+    out[cur] = norm(out[cur] + ' ' + t.replace(/\s*\(This.*$/, ''));
+  });
+  Object.keys(out).forEach(k => { out[k] = norm(out[k]).replace(/\s*[\uf000-\uf8ff]\s*/g, '; ').replace(/^; /, '').replace(/\s*requirement must constitute.*$/, '').replace(/'/g, '’'); });
+  return out;
+}
+/* PASSAGES BY STAGE from the same novels (the run of a card's sentences, from its start): KS1 30–60 words, KS2 60–110, KS3 110–180, KS4 180–280;
+   10 a stage, spread through the novels */
+function passages() {
+  const dir = path.join(ROOT, 'data/pdtexts'), runs = [], band = { 1: [30, 60], 2: [60, 110], 3: [110, 180], 4: [180, 280] }, out = { 1: [], 2: [], 3: [], 4: [] };
+  fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
+    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
+    if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
+    t.cards.forEach(c => { const ss = String(c[0]).replace(/\s+/g, ' ').replace(/'/g, '’').replace(/"/g, '').match(/[A-Z][^.!?]*[.!?](?=\s|$)/g) || [];
+      for (let i = 0; i < ss.length; i += 25) runs.push({ title: t.title.replace(/'/g, '’'), ss: ss.slice(i) }); });
+  });
+  [1, 2, 3, 4].forEach(k => {
+    const [lo, hi] = band[k], ok = [];
+    runs.forEach(r => { let p = '', n = 0; for (const x of r.ss) { const m = x.split(' ').length; if (n + m > hi) break; p += (p ? ' ' : '') + x; n += m; if (n >= lo) { if (!/[|{}\\]/.test(p)) ok.push(r.title + '¦' + p); break; } } });
+    const step = Math.max(1, Math.floor(ok.length / 10));
+    for (let i = 0; i < ok.length && out[k].length < 10; i += step) out[k].push(ok[i]);
+  });
+  return out;
+}
 function templates(o) {
   const T = [], L = { y12: 'Years 1 and 2', y34: 'Years 3 and 4', y56: 'Years 5 and 6' };
   ['y12', 'y34', 'y56'].forEach(y => {
@@ -159,6 +236,34 @@ function templates(o) {
   if (n.length) T.push({ id: 'en-read-novel', answer_type: 'short', marks: 1, vars: { i: [0, n.length - 1] },
     let: { t: "pick(i, '" + n.map(x => x[0]).join('|') + "')", s: "pick(i, '" + n.map(x => x[1]).join('|') + "')" },
     text: 'Which 19th-century novel is this sentence from? “{s}”', key: '{t}', typed: ['{t}'], wrong: 'Macbeth' });
+  const u = o.underlined.map(x => x.split('|'));
+  if (u.length) T.push({ id: 'en-underline', answer_type: 'short', marks: 1, vars: { i: [0, u.length - 1] },
+    let: { t: "pick(i, '" + u.map(x => x[0]).join('|') + "')", s: "pick(i, '" + u.map(x => x[1]).join('|') + "')", w: "pick(i, '" + u.map(x => x[2]).join('|') + "')" },
+    text: 'In the sentence “{s}”, which grammatical term names the words “{w}” (English Appendix 2 and its glossary)?', key: '{alts(t)}', typed: ['{alts(t)}'], wrong: 'word' });
+  const em = o.endmark.map(x => x.split('|'));
+  if (em.length) T.push({ id: 'en-endmark', answer_type: 'short', marks: 1, vars: { i: [0, em.length - 1] },
+    let: { s: "pick(i, '" + em.map(x => x[0]).join('|') + "')", m: "pick(i, '" + em.map(x => x[1]).join('|') + "')", n: "pick(i, '" + em.map(x => x[2]).join('|') + "')" },
+    text: 'Which punctuation mark should end this sentence? {s}', key: '{m} | {n}', typed: ['{n}'], wrong: ',' });
+  const ap = o.apostrophe.map(x => x.split('|'));
+  if (ap.length) T.push({ id: 'en-apostrophe', answer_type: 'short', marks: 1, vars: { i: [0, ap.length - 1] },
+    let: { s: "pick(i, '" + ap.map(x => x[0]).join('|') + "')", w: "pick(i, '" + ap.map(x => x[1]).join('|') + "')" },
+    text: 'One word in this sentence is missing its apostrophe. Write that word correctly. {s}', key: '{w}', typed: ['{w}'], wrong: '{tight(w)}' });
+  /* TUTOR-MARKED TASKS (owner, 30 Nov: open answers marked by the tutor): the statement's own words are the task (`stmt`), a passage of its stage the
+     material, the scheme the statement and, at KS4/GCSE, the GCSE objectives of its kind (reading AO1–AO4, writing AO5–AO6, spoken AO7–AO9) */
+  const P = o.passages, AO = o.objectives, sel = (k, f) => "pick(i, ks == 1 ? '" + P[1].map(x => x.split('¦')[f]).join('|') + "' : ks == 2 ? '" + P[2].map(x => x.split('¦')[f]).join('|') + "' : ks == 3 ? '" + P[3].map(x => x.split('¦')[f]).join('|') + "' : '" + P[4].map(x => x.split('¦')[f]).join('|') + "')";
+  const aos = ks => ks.map(k => k + ': ' + AO[k]).join(' ');
+  const task = (id, text, kinds, type) => T.push({ id, answer_type: type || 'essay', marks: 6, stmt: true, scheme: true, vars: { i: [0, 9] },
+    let: { title: sel(0, 0), p: sel(0, 1), ao: "ks == 4 ? ' Assessment objectives: " + aos(kinds) + "' : ''" },
+    text, key: 'Marked by the tutor against the statement this task practises: {stmt}.{ao}' });
+  if ([1, 2, 3, 4].every(k => P[k].length === 10)) {
+    task('en-task-read', 'Read this passage from {title}: “{p}” Your task: {stmt}.', ['AO1', 'AO2', 'AO3', 'AO4']);
+    task('en-task-write', 'Your writing task: {stmt}. Use this passage from {title} as your starting point: “{p}”', ['AO5', 'AO6']);
+    task('en-task-speak', 'Spoken task (say it aloud to your tutor, or record it): {stmt}. Starting point, a passage from {title}: “{p}”', ['AO7', 'AO8', 'AO9']);
+  }
+  const hw = o.endmark.map(x => x.split('|')).filter(x => x[0].split(' ').length <= 10).slice(0, 10);
+  if (hw.length) T.push({ id: 'en-copy-draw', answer_type: 'essay', marks: 2, stmt: true, scheme: true, vars: { i: [0, hw.length - 1] },
+    let: { s: "pick(i, '" + hw.map(x => x[0] + x[1]).join('|') + "')" },
+    text: 'Handwriting: copy this sentence on the pad, in your best handwriting. “{s}”', key: 'Marked by the tutor against the statement this task practises: {stmt}.' });
   const g = o.terms.map(x => x.split('|'));
   if (g.length) T.push({ id: 'en-term', answer_type: 'short', marks: 1, vars: { i: [0, g.length - 1] },
     let: { t: "pick(i, '" + g.map(x => x[0].split('/')[0]).join('|') + "')", c: "pick(i, '" + g.map(x => x[1].replace(/\|/g, '/')).join('|') + "')",
@@ -206,4 +311,4 @@ function run() {
 }
 module.exports = { run, build, rows };
 main(module, run);
-module.exports.io = { reads: [SRC, GLOSS, 'data/word-freq.json', 'data/pdtexts/*.json'], writes: [OUT, QOUT] };
+module.exports.io = { reads: [SRC, GLOSS, UNDER, AOSRC, 'data/word-freq.json', 'data/pdtexts/*.json'], writes: [OUT, QOUT] };
