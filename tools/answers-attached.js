@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* @family. — tools/answers-attached.js EVERY SAVED ANSWER STILL POINTS AT A QUESTION (owner, 30 Nov: a kept check, after PR 850 changed the
    generated ids and Maths showed "Coming soon"). A child's answer is saved under its question's id, so:
-     1. every question id main has (git origin/main:data/questions.json) is still a row here, active or kept inactive: an id never goes;
+     1. every question id main had where this branch left it (git merge-base HEAD origin/main, so a branch merely behind main is never
+        failed for ids main added since) is still a row here, active or kept inactive: an id never goes;
      2. every active question new here (not on main) has its words on this machine (data-private/questions.json, when it is here), to go
         to the Ledger with it: a row the library has no words for is "Coming soon" on the site.
      3. no active question is new here unless its words are already in the Ledger (`--imported`, said once the library import landed):
@@ -12,7 +13,8 @@ const fs = require('fs'), path = require('path'), { execSync } = require('child_
 const ROOT = path.join(__dirname, '..');
 const now = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8'));
 let main = [];
-try { main = JSON.parse(execSync('git show origin/main:data/questions.json', { cwd: ROOT, maxBuffer: 1 << 30 }).toString()); }
+try { const base = execSync('git merge-base HEAD origin/main', { cwd: ROOT }).toString().trim();
+  main = JSON.parse(execSync('git show ' + base + ':data/questions.json', { cwd: ROOT, maxBuffer: 1 << 30 }).toString()); }
 catch (e) { console.log('answers-attached: no origin/main to compare with (git fetch origin main)'); }
 const have = new Set(now.map(r => r.row_id)), old = new Set(main.map(r => r.row_id)), bad = [];
 const gone = main.filter(r => r.kind === 'question' && !have.has(r.row_id)).map(r => r.row_id);
