@@ -1316,7 +1316,9 @@ html.flow .page { width: 100%; min-width: 0; }
 /* A CARD IS NO WIDER THAN ITS READING MEASURE (owner, 11 Nov: a card stretched edge to edge is hard on the eyes): ~70 characters a line, the typographic norm. */
 .card-grid > * { max-width: calc(var(--measure) + 2 * var(--s4)); margin-inline: auto; }
 /* A LIST, NOT CARDS (owner, 4 Nov): no frame per result, a hairline between rows, the tags one small line. */
-html.flow .pane { max-height: none; touch-action: auto; background: none; border: 0; border-radius: var(--r-round); box-shadow: none; padding-inline: 0; }
+/* NO CORNERS ON A FRAME NOT DRAWN (owner, 30 Nov: "Nothing matches" cut at the left, as "rayer" was): the pane clips (overflow + paint
+   containment), and a pill radius on an invisible pane rounded its clip, eating the first and last letters of any line near its top or bottom. */
+html.flow .pane { max-height: none; touch-action: auto; background: none; border: 0; border-radius: 0; box-shadow: none; padding-inline: 0; }
 html.flow #screen .page + .page { border-top: 1px solid var(--line); }
 /* A RESULT NOT YET DRAWN takes no room; it is drawn as the scroll comes near (`flowMore_`, find.js). */
 html.flow .page.is-res:not([data-filled]) { display: none; }

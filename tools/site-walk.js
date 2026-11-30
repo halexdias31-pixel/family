@@ -6,14 +6,15 @@
    data/settings/screens-moved.json (Docket, account, settings…), then Find's own tree, pressing every chip of the menu card, to a
    depth of one more than the longest moved path (the deepest the site itself names). At each screen it records only failures:
    page errors and unhandled rejections, failed requests, a visible "Coming soon", an empty block drawn (a box with padding, border or
-   background and no content), text overflowing its box or the viewport, dashed or dotted borders, a chip whose word is cut.
-   Out: one short report on stdout; a screenshot of each failing screen (deviceScaleFactor 1) in --shots <dir> (default: none). */
+   background and no content), text overflowing its box or the viewport, text whose painted line starts or ends outside the viewport or a clipping box (rounded corners included), dashed or dotted borders, a chip whose word is cut.
+   `--local` answers the site's own files from this working copy. Out: one short report on stdout; a screenshot of each failing screen (deviceScaleFactor 1) in --shots <dir> (default: none). */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const BASE = arg('--base', 'https://atfamily.co.uk/'), SHOTS = arg('--shots', ''), CAP = +arg('--cap', 80);
+const LOCAL = process.argv.includes('--local');
 const PATHS = process.argv.map((a, i) => a === '--path' ? process.argv[i + 1] : null).filter(Boolean);
 const PAYLOAD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lib/payload.json'), 'utf8'));
 /* the fixture answers as a backend that can do what the site asks (shell-load.js NEEDS), so no banner is drawn for the walk's own stand-in */
@@ -60,6 +61,28 @@ function look() {
       if ((el.innerText || '').split(/\s+/).some(w => w && c.measureText(w).width > room + 1)) say('chip word cut', el);
     }
   });
+  /* TEXT CUT BY ITS BOX (owner, 30 Nov: "Nothing matches" and "rayer" lost letters at the left): each text node's painted line boxes
+     (Range rects) against the viewport and every ancestor that clips (overflow not visible, or paint containment), rounded corners
+     included: a pill radius on a clipping box eats the ends of a line near its top or bottom though the boxes themselves fit. */
+  const clips = new Map(), clipOf = el => { if (clips.has(el)) return clips.get(el); const s = getComputedStyle(el);
+    const c = (s.overflowX !== 'visible' && !/auto|scroll/.test(s.overflowX)) || /paint|content|strict/.test(s.contain) ? { r: el.getBoundingClientRect(), rad: Math.min(parseFloat(s.borderTopLeftRadius) || 0, el.getBoundingClientRect().height / 2, el.getBoundingClientRect().width / 2), bw: parseFloat(s.borderLeftWidth) || 0 } : null;
+    clips.set(el, c); return c; };
+  const inside = (x, y, c) => { const L = c.r.left + c.bw, R = c.r.right - c.bw, T = c.r.top + c.bw, B = c.r.bottom - c.bw, k = Math.max(0, c.rad - c.bw);
+    if (x < L - 1 || x > R + 1 || y < T - 1 || y > B + 1) return false;
+    const cx = x < L + k ? L + k : x > R - k ? R - k : x, cy = y < T + k ? T + k : y > B - k ? B - k : y;
+    return (x - cx) ** 2 + (y - cy) ** 2 <= (k + 1) ** 2; };
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let tn;
+  while ((tn = tw.nextNode())) {
+    const el = tn.parentElement; if (!tn.data.trim() || !el || !shown(el) || el.closest('svg,.scroller,[aria-hidden="true"]')) continue;
+    const rg = document.createRange(); rg.selectNodeContents(tn);
+    const rects = [...rg.getClientRects()].filter(q => q.width > 1 && q.height > 1); if (!rects.length) continue;
+    let cut = rects.some(q => q.left < -1 || q.right > vw + 1);
+    for (let p = el.parentElement; p && !cut && p !== document.documentElement; p = p.parentElement) { const c = clipOf(p); if (!c) continue;
+      if (/auto|scroll/.test(getComputedStyle(p).overflowY) && c.rad === 0) continue;
+      cut = rects.some(q => { const m = q.top + q.height / 2, t = q.top + q.height * .3, b = q.bottom - q.height * .3;
+        return [[q.left + 1, m], [q.right - 1, m], [q.left + 1, t], [q.left + 1, b], [q.right - 1, t], [q.right - 1, b]].some(([x, y]) => !inside(x, y, c)); }); }
+    if (cut) say('text cut at the edge of its box', el);
+  }
   return out;
 }
 
@@ -71,6 +94,9 @@ async function role(browser, name, user, report) {
     if (rq.method() === 'POST') return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, items: {}, missing: [] }) });
     return rt.fulfill({ contentType: 'application/json', body: JSON.stringify(PAYLOAD) });
   });
+  /* --local: the live site's address, every file of it answered from this working copy (a change looked at before it ships, no server) */
+  if (LOCAL) await ctx.route(u => u.href.startsWith(BASE), (rt) => { const f = path.join(ROOT, decodeURIComponent(new URL(rt.request().url()).pathname).replace(/\/$/, '/index.html'));
+    return fs.existsSync(f) && fs.statSync(f).isFile() ? rt.fulfill({ path: f }) : rt.continue(); });
   const page = await ctx.newPage();
   let errs = [];
   page.on('pageerror', e => errs.push('page error: ' + String(e.message || e).slice(0, 160)));
