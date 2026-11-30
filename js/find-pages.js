@@ -578,14 +578,16 @@ function facetAnswersSpec_(facet, values, then) {
   /* ---------- A NUMBERED RUN IS A GRID — any facet whose answers are all bare numbers (396) § */
   /* THE FIRST SCREEN IS EXACTLY THE FRONT DOORS (owner, 28 Nov: Docket and Find), whoever looks: a door off the front (Settings, your own profile)
      is never a chip here, and a front door holding nothing for this viewer yet is greyed, never missing. */
-  if (facet.field === 'kindLabel') values = FRONT_ORDER.map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
+  const inAccount = facet.field === 'kindLabel' && ACCOUNT.open && !((STUFF && STUFF.filters) || []).length;
+  if (facet.field === 'kindLabel') values = (inAccount ? ACCOUNT_ORDER : FRONT_ORDER).map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
   const grid = numberedRun_(values);
   const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true, act: 'facet-pick',
     data: Object.assign({ tag: tagOf_(facet.field), field: facet.field, value: v.value }, v.also && v.also.length ? { also: JSON.stringify(v.also) } : {}),
     label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
   /* AT THE DOORS IT IS NO FILTER (owner, 28 Nov): the first screen is exactly the two choices; deeper it stays, a real filter. */
   const doors = facet.field === 'kindLabel' && !((STUFF && STUFF.filters) || []).length;
-  return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: doors ? opts : opts.concat([skip]) }], then: then || [] };
+  const out = inAccount ? opts.concat([{ text: text_('sign-out'), act: 'signout' }]) : doors ? opts : opts.concat([skip]);
+  return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: out }], then: then || [] };
 }
 
 /* `stuff-jump` went with the group list. § */

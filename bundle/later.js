@@ -546,6 +546,8 @@ const groups = new Map(groupOrder_().map((g, i) => [g, i]));
 return { labels, groups };
 }
 const FRONT_ORDER = ITEM_KINDS.doors.filter(d => d.front !== false).map(d => d.name);
+const ACCOUNT_ORDER = ITEM_KINDS.doors.filter(d => d.account).map(d => d.name);
+const ACCOUNT = { open: false };
 const LADDER_ORDER = (() => { const L = SHARED_SETTINGS.levels.list, rungOf = s => (L.find(e => e.rung && e.stages.indexOf(s) >= 0) || {}).rung;
 const at = (e, i) => e.rung || (rungOf(e.stages[0]) ? rungOf(e.stages[0]) - 0.5 : 100 + i);
 return L.map((e, i) => [e.level, at(e, i)]).sort((a, b) => a[1] - b[1]).map(e => e[0]); })();
@@ -8257,7 +8259,7 @@ go(FINDER.id);
 inFinder_(FINDER, () => paintStuff());
 } catch (e) { oops_(e, 'doors:settings'); }
 }
-on('me-open', () => findSettings_(''));
+on('me-open', () => { try { inFinder_(FINDER, () => { STUFF.filters = []; ACCOUNT.open = true; findShow_(); }); go(FINDER.id); inFinder_(FINDER, () => paintStuff()); } catch (e) { oops_(e, 'doors:account'); } });
 function oldBranch_(id) {
 const to = String(screenMoved_()[id] || '').split(':');
 if (to[0] !== 'find') return false;
@@ -8994,7 +8996,7 @@ if (USER) {
 const h = String(USER.handle || '').replace(/^@/, '').trim();
 const who = h ? '@' + h : (SIGN.who || String(USER.name || '').trim());
 const n = USER.pinDots == null ? SIGN_PIN_LEN : USER.pinDots;
-return [chip(who, 'signout', 'Sign out ' + who)].concat(Array.from({ length: n }, (_, i) => dot(i)));
+return [chip(who, 'me-open', 'Your account')].concat(Array.from({ length: n }, (_, i) => dot(i)));
 }
 if (SIGN.step === 'guest') return [chip('Guest', 'sign-restart', 'Sign in instead')];
 if (SIGN.step === 'join') return [chip(text_('make-an-account'), 'sign-restart', 'Back to sign in')].concat(askChips_('sign-join'));
@@ -9226,12 +9228,14 @@ paintStuffSoon_();
 added.forEach(f => { Object.defineProperty(f, 'step', { value: id, writable: true, configurable: true }); });
 }
 on('facet-pick', el => findStep_(el, () => {
+ACCOUNT.open = false;
 let also = [];
 try { also = el.dataset.also ? JSON.parse(el.dataset.also) : []; } catch (e) { also = []; }
 return [el.dataset.value].concat(also).map(v => ({ field: el.dataset.field, value: v }));
 }));
 on('facet-skip', el => findStep_(el, () => [{ field: el.dataset.field, any: true }]));
 on('filter-drop', el => inFinder_(finderAt_(el), () => {
+ACCOUNT.open = false;
 const i = Number(el.dataset.i), f = STUFF.filters[i];
 const say = f && !f.any ? spellKey_(chipText_(f, i)) : null;
 const keep = STUFF.filters.filter((g, j) => j !== i && !(say && g.field === f.field && !g.any && spellKey_(chipText_(g, j)) === say));
@@ -9866,13 +9870,15 @@ return [facetAnswersSpec_(facet, values, [sw != null ? sw : typeof awaiting_ ===
 }
 function facetAnswersSpec_(facet, values, then) {
 const skip = { text: text_('doesnt-matter'), act: 'facet-skip', data: { field: facet.field }, look: 'is-skip' };
-if (facet.field === 'kindLabel') values = FRONT_ORDER.map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
+const inAccount = facet.field === 'kindLabel' && ACCOUNT.open && !((STUFF && STUFF.filters) || []).length;
+if (facet.field === 'kindLabel') values = (inAccount ? ACCOUNT_ORDER : FRONT_ORDER).map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
 const grid = numberedRun_(values);
 const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true, act: 'facet-pick',
 data: Object.assign({ tag: tagOf_(facet.field), field: facet.field, value: v.value }, v.also && v.also.length ? { also: JSON.stringify(v.also) } : {}),
 label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
 const doors = facet.field === 'kindLabel' && !((STUFF && STUFF.filters) || []).length;
-return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: doors ? opts : opts.concat([skip]) }], then: then || [] };
+const out = inAccount ? opts.concat([{ text: text_('sign-out'), act: 'signout' }]) : doors ? opts : opts.concat([skip]);
+return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: out }], then: then || [] };
 }
 setTimeout(() => { try { if (awaiting_() && SCREENS[FINDER.id]) paint(FINDER.id); } catch (e) { oops_(e, 'find:early'); } }, 0);
 const findMenuSpec_ = (F, then) => ({ kind: 'menu', shape: 'Card', look: 'find-menu', name: 'Find', tags: filterChipTags_(), tagLook: 'chips', tagsKeep: true, tagsId: F.id + '-chips',

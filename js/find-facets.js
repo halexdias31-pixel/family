@@ -70,6 +70,9 @@ function kindRank_() {
 /* LISTS WHOSE OWN ORDER IS THE ORDER (473): § */
 /* FIND'S FIRST SCREEN (owner, 28 Nov): exactly the doors on the front, Docket and Find — kinds.json `doors` not `front: false`. */
 const FRONT_ORDER = ITEM_KINDS.doors.filter(d => d.front !== false).map(d => d.name);
+/* YOUR ACCOUNT (owner, 30 Nov, T1/T3): your @handle chip opens it; its doors are kinds.json `doors` marked `account` (the Docket, Settings), then Sign out. */
+const ACCOUNT_ORDER = ITEM_KINDS.doors.filter(d => d.account).map(d => d.name);
+const ACCOUNT = { open: false };
 /* THE DOORS' OWN MENUS IN THE OWNER'S ORDER (batch C): account types, who. */
 /* ONE LEVEL LADDER (owner, 17 Nov: KS3 and GCSE side by side in the alphabet felt wrong): a Level menu steps up settings.json `levels.list`
    by rung; a level off the ladder (rung 0) stands just below the rung that shares its key stage (AS before A-Level, 11+ before SATs), else after the ladder. */

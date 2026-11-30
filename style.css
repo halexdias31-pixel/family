@@ -1301,9 +1301,8 @@ html.flow body { max-width: none; padding: var(--safe-top) max(var(--s4), var(--
 /* THE PAD'S ROOM, RESERVED STATICALLY on any page with an answer box (owner 28 Nov, static-1): the same foot whether the pad is up or not, so opening
    or closing it never changes the page's height (a page scrolled to its foot would otherwise jump on close). The pad never scrolls the page. */
 
-html.flow #topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--tap); }
-/* YOUR OWN FACE (owner, 28 Nov): one round button that opens your profile and settings. */
-#topbar > .top-me { min-width: var(--tap); min-height: var(--tap); padding: 0; border: 0; background: none; border-radius: var(--r-round); color: var(--ink); font-size: var(--fs-body); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+html.flow #topbar { display: flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap); }
+#topbar > .logo { height: var(--tap); width: auto; display: block; }
 html.flow #screen { height: auto; overflow: visible; touch-action: auto; background: none; display: flex; flex-direction: column; }
 html.flow .screen { position: static; transform: none; visibility: visible; transition: none; will-change: auto; }
 html.flow #s-account { order: -1; }
