@@ -22,6 +22,8 @@ const STEPS = [
   'bundle',       // js/ in index.html's order -> bundle/*.js
   'cards-gen',    // js/ (words, aliases) -> js/core.js and backend/constants.gs SHARED, backend/cards-gen.gs
   'concept-web',  // the concept web, drafted (docs/concept-web.md, owner 28 Nov: philosophy first), and the UK country view data/settings/views/uk.json (a row per heading or statement: src as printed, ISCED:stage, concepts): maths ideas (taxonomy.json Maths.ideaNames) and the UK maths statements no idea covers -> data/settings/concepts.json, each concept its statements and its needs (rule (a), level order under one heading, stages and ISCED from data/settings/isced.json), each need its rule and reason, each concept its patterns (the templates its statements are bound to), a statement's concepts permanent; nothing the site loads reads it yet
+  'tree-walk',    // Find's whole tree as code (owner, 30 Nov: no browser walk): every path by nextFacet/facetValues, each chip non-empty, each question a real split, each leaf's first card drawn; ~2 min
+  'css-rules',    // layout bugs impossible by design (owner, 30 Nov: no browser check): css/*.css read for fixed sizes, literal sizes, clipped text, unbounded pills, covers over the answer, tracks that do not wrap; reports
   'coverage',     // what a learner can practise (owner, 30 Nov): country → subject → level → spec topic, each cell by generator or questions -> docs/coverage.md; always reporting
   'derive',       // the arbitrariness finder (owner, 29 Nov; mechanical, no AI): data/settings/*.json, style.css, js/, backend/ -> docs/derive-queue.md (duplicated facts, hand orders, hand groupings, typed arithmetic, each typed value classed as given (kinds.json `given_by: "person"`), on/off the style.css scale, or unexplained); report-only: edits no source, never fails the build
   'docket-address', // the private address check (rule 1.75, owner 21 Nov; one list 25 Nov night): the plain-text ?docket= address refuses a wrong or missing token, says the card's order, ticks "done shower" and adds "add milk" to the one list; fails the build
@@ -80,7 +82,7 @@ if (process.argv.includes('--order')) { console.log(ORDER.join('\n')); process.e
 /* THE FAST SET (owner, 28 Nov: "switch to that now"): a change ships once its own checks pass with these — every step that writes what is served
    (generators, bundles, the stamp) and the few that prove the whole site still starts. `--fast a,b` runs FAST plus the named checks, in ORDER. */
 const FAST = ['subjects', 'arbitrary-scan', 'kinds-schema', 'file-map', 'kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'one-name', 'bundle',
-  'one-action-roles', 'build-stamp', 'coverage', 'question-render'];
+  'one-action-roles', 'build-stamp', 'coverage', 'question-render', 'css-rules'];
 /* NO PRIVATE WORDS (the deploy runner, LIB_PRIVATE=absent): a step that reads data-private/ is skipped and its committed output served as is. */
 const NO_PRIVATE = process.env.LIB_PRIVATE === 'absent' || !fs.existsSync(path.join(__dirname, '..', 'data-private'));
 const fastAt = process.argv.indexOf('--fast');
