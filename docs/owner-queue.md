@@ -30,6 +30,7 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [ ] 30 Nov: no empty or Coming-soon cards.
 - [ ] 30 Nov: Progress lines say their subject.
 - [x] 30 Nov: PINs stored hashed. (PR 869)
+- [x] 30 Nov: a lesson's venue and an online place's name are references worked out when shown; receipt lines name a person by id; an unmatched event name is noted, never guessed. (backend PR)
 - [x] 30 Nov: one fact, one cell by design: kinds.json types reference fields (ledger.refs) and the one write path refuses a non-id there or a copy of a person's name anywhere but typed text. (backend PR; the backstop scan is the safety-and-CI job's)
 - [x] 30 Nov: a person's name lives in one place: links, receipts, the events log and session rows keep the id; the name is worked out when read. (backend PR)
 - [x] 30 Nov: the 30 Nov Monday lesson the tutor cancelled stays on the paid invoice, is not taught (no tutor pay), and the family's 2h40 credit is recorded on the lesson. (backend PR)

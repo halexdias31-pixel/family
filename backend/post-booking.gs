@@ -351,7 +351,8 @@ function lessonShape_(me, body, it, opts) {
   if (cant === 'subject') return { error: personDisplayName(tutor) + ' does not teach that subject at that level.', why: 'not-theirs' };
   if (cant) return { error: personDisplayName(tutor) + ' is not free then (with time to get there): choose a time in a gap in their Docket.', why: 'not-free' };
   /* THE VENUE AND ROOM HELD TO THEIR DECLARATION (kinds.json booking fields), refused when too long, never cut. */
-  const lsVenue = place ? S(place.name) : S(body.venue).trim(), lsRoom = S(body.room).trim();
+  /* THE VENUE IS THE PLACE'S, by `placeId` (worked out when shown); typed only when there is no place. */
+  const lsVenue = place ? '' : S(body.venue).trim(), lsRoom = S(body.room).trim();
   const lsBad = itemKind_('booking').fields.filter(F => F.f === 'venue' || F.f === 'room').map(F => itemField_(F, F.f === 'venue' ? lsVenue : lsRoom).bad).filter(Boolean);
   if (lsBad.length) return { error: lsBad.join(' '), why: 'fields' };
   const price = ours ? lessonPrice_(Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), meet }), tutor, dates, minutes) : {};
@@ -384,7 +385,7 @@ function lessonKeep_(got, also) {
 }
 function lessonTell_(saved, me, tutor) {
   /* THE TUTOR IS TOLD, NOT ASKED; the payer gets the receipt (the site's booking card; a child's carries no price). */
-  lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: saved.dates[0].slice(0, 10), time: saved.dates[0].slice(11, 16), location: saved.meet ? 'Online' : saved.venue,
+  lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: saved.dates[0].slice(0, 10), time: saved.dates[0].slice(11, 16), location: saved.meet ? 'Online' : (placeNameOf_(placeFindPure_(allPlaces_(), S(saved.placeId), '')) || saved.venue),
     dates: saved.dates.map(d => fmtDate_(d.slice(0, 10), 'short')).join(', '), price: saved.totalPence / 100, requestedTutor: personDisplayName(tutor) }),
     personDisplayName(me), saved.id, true);
 }
@@ -477,7 +478,8 @@ function postLessons_(body, action, began) {
     const pl = placeFindPure_(places, S(x.ls.placeId), '');
     if (pl) { const pre = 'L:' + S(x.ls.id) + '@', mine = {}, n = nextOf(x.ls);
       Object.keys(leads).forEach(k => { if (k.indexOf(pre) === 0) mine[k.slice(pre.length)] = leads[k]; });
-      o.place = { name: S(pl.name), address: S(pl.address), postcode: S(pl.postcode), leads: mine, lead: n in mine ? mine[n] : (placeOnlinePure_(pl) ? 0 : ROUTE_UNKNOWN_MIN) }; }
+      o.venue = placeNameOf_(pl);
+      o.place = { name: placeNameOf_(pl), address: S(pl.address), postcode: S(pl.postcode), leads: mine, lead: n in mine ? mine[n] : (placeOnlinePure_(pl) ? 0 : ROUTE_UNKNOWN_MIN) }; }
     /* THE MONEY ITEMS, derived (the owner's Docket alone): the invoice on the first day, the tutor's pay from lessons taught. */
     if (as === 'admin') {
       const prior = allLessons_().map(y => y.ls).filter(y => S(y.id) !== S(x.ls.id) && lessonOursPure_(y) && S(y.payerId) === S(x.ls.payerId) && S(y.tutorId) === S(x.ls.tutorId) && S(y.end) && S(y.end) < S((x.ls.dates || [])[0] || x.ls.start).slice(0, 10))
