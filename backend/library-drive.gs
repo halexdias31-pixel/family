@@ -153,7 +153,10 @@ function libMayEmpty_(live, declared, unreleased, gone) {
 const LIB_EMPTY_MIN = 100;
 
 /* THE ONE PLACE ROWS ARE APPLIED — one checked pack into the Ledger: merge per id, write, read every row back; any row that does not read back puts every row of the file back as it was. */
-function libPackApply_(parsed, memo) {
+/* `step` (S5, owner 30 Nov): how a write is done — under the write lock a few rows at a time (`libRowsLocked_`), so a person's save waits at
+   most one chunk; the planning and the reading back take no lock. The import lock (`libImportHold_`) keeps a second import out meanwhile. */
+function libPackApply_(parsed, memo, step) {
+  const run = step || (fn => fn());
   const counts = {}, writes = [], flagged = [], index = {};
   const keys = Object.keys(parsed.plan);
   /* PLAN EVERYTHING FIRST, so a refusal leaves the Ledger untouched. */
@@ -192,8 +195,12 @@ function libPackApply_(parsed, memo) {
   /* WRITE, THEN READ BACK — the copy's own check (libCopy_): the id, the stored checksum, the checksum of what the cells hold. */
   let bad = '';
   try {
-    writes.forEach(w => { libSheet_(LIB_FILES[w.key], w.row); w.sh.getRange(w.row, 1, 1, 3 + LIB_PARTS).setValues([libRowOut_(w.item)]); });
-    try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ }
+    for (let i = 0; i < writes.length; i += LIB_ROWS_PER_LOCK) {
+      run(() => {
+        writes.slice(i, i + LIB_ROWS_PER_LOCK).forEach(w => { libSheet_(LIB_FILES[w.key], w.row); w.sh.getRange(w.row, 1, 1, 3 + LIB_PARTS).setValues([libRowOut_(w.item)]); });
+        try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ }
+      });
+    }
     for (let i = 0; i < writes.length && !bad; i++) {
       const w = writes[i], have = libRowIn_(w.sh.getRange(w.row, 1, 1, 3 + LIB_PARTS).getValues()[0]);
       if (have.id !== w.item.id) bad = 'row ' + w.row + ' of ' + LIB_FILES[w.key].tab + ' is ' + have.id + ', not ' + w.item.id;
@@ -204,9 +211,9 @@ function libPackApply_(parsed, memo) {
   if (bad) {
     const blank = new Array(3 + LIB_PARTS).fill('');
     let restored = true;
-    writes.forEach(w => {
+    run(() => writes.forEach(w => {
       try { w.sh.getRange(w.row, 1, 1, 3 + LIB_PARTS).setValues([w.prevCells || blank]); } catch (err) { restored = false; }
-    });
+    }));
     return { error: bad + (restored ? ' — every row of this file was put back as it was' : ' — AND PUTTING THE ROWS BACK FAILED: check the lib_ tabs') };
   }
   /* THE LEDGER MIRRORS THE LIBRARY (owner, 17 Nov: unify): a row whose id the live public file no longer has is emptied — only past libMayEmpty_. */
@@ -218,23 +225,45 @@ function libPackApply_(parsed, memo) {
     const why = libMayEmpty_(Object.keys(pub).length, parsed.declared[key], unreleased, gone.length);
     if (why) { flagged.push(def.tab + ': ' + gone.length + ' rows not in ' + def.file + ' left — ' + why); return; }
     const sh = libSheet_(def, 0), blank = new Array(3 + LIB_PARTS).fill('');
-    gone.forEach(id => sh.getRange(at[id], 1, 1, 3 + LIB_PARTS).setValues([blank]));
+    for (let i = 0; i < gone.length; i += LIB_ROWS_PER_LOCK) run(() => gone.slice(i, i + LIB_ROWS_PER_LOCK).forEach(id => sh.getRange(at[id], 1, 1, 3 + LIB_PARTS).setValues([blank])));
     counts[key].emptied = gone.length;
   });
   return { counts: counts, written: writes.length, flagged: flagged };
+}
+
+/* A FEW ROWS UNDER THE WRITE LOCK, then it is let go (S5): waiting for it, never failing for it, since the import lock is already held. */
+const LIB_ROWS_PER_LOCK = 20;
+function libRowsLocked_(fn) { return withWriteLock_(fn, { block: true, wait: 30000, keepPayload: true }); }
+/* the tools' push, as before, marks the payload written */
+function libRowsLockedPush_(fn) { return withWriteLock_(fn, { block: true, wait: 30000 }); }
+
+/* ONE IMPORT AT A TIME, without holding the write lock: a script property with an end time, taken and dropped under the write lock.
+   A run that dies leaves it to lapse (LIB_IMPORT_HOLD_MS, past Apps Script's six-minute limit). */
+const LIB_IMPORT_HOLD = 'LIB_IMPORT_HELD', LIB_IMPORT_HOLD_MS = 7 * 60 * 1000;
+function libImportHold_(wait) {
+  return withWriteLock_(() => {
+    const p = PropertiesService.getScriptProperties(), until = Number(p.getProperty(LIB_IMPORT_HOLD) || 0);
+    if (until > Date.now()) return false;
+    p.setProperty(LIB_IMPORT_HOLD, String(Date.now() + LIB_IMPORT_HOLD_MS));
+    return true;
+  }, { wait: wait, keepPayload: true, busy: () => false });
+}
+function libImportLetGo_() {
+  try { PropertiesService.getScriptProperties().deleteProperty(LIB_IMPORT_HOLD); } catch (err) { /* it lapses on its own */ }
 }
 
 /* THE TOOLS' DOOR (`libImport`, tools/content.js library push): the same pack a Drive file is, through the same validator and applier. */
 function libImport_(pack, by) {
   const parsed = libPackCheck_(pack);
   if (parsed.error) return { error: parsed.error + ' — nothing was written' };
-  return withWriteLock_(() => {
-    const one = libPackApply_(parsed, {});
+  if (!libImportHold_(10000)) return errOf_('err-busy', 'busy');
+  try {
+    const one = libPackApply_(parsed, {}, libRowsLockedPush_);
     if (one.error) return one;
-    if (one.written) libGenBump_();
-    libDriveLog_(by, 'tools push', Object.assign({ note: parsed.note }, one));
+    if (one.written) libRowsLockedPush_(() => libGenBump_());
+    libRowsLockedPush_(() => libDriveLog_(by, 'tools push', Object.assign({ note: parsed.note }, one)));
     return { success: true, counts: one.counts, written: one.written, flagged: one.flagged };
-  }, { wait: 10000, busy: () => errOf_('err-busy', 'busy') });
+  } finally { libImportLetGo_(); }
 }
 
 /* THE PRESS (and `?run=libImportDrive`): every waiting file, oldest first, each whole or not at all; a done file moves to `imported`. */
@@ -257,30 +286,34 @@ function libImportDrive_(by, auto) {
   }
   catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, 160) + '. Run authoriseDrive once from the Apps Script editor.' }; }
   const memo = {};
-  let any = false, busy = false;
+  let any = false;
+  /* ONE IMPORT AT A TIME (`libImportHold_`); inside it, the write lock a few rows at a time (`libRowsLocked_`). */
+  if (files.length && !libImportHold_(auto ? 5000 : 15000)) {
+    if (auto) { report.left = files.length; return Object.assign(report, { error: 'busy', why: 'busy' }); }
+    return { error: 'Busy — another import or write is running. Try again in a moment.', why: 'busy' };
+  }
+  try {
   for (let i = 0; i < files.length; i++) {
     const f = files[i].f, name = files[i].name;
     if (Date.now() - t0 > (auto ? LIB_DRIVE_AUTO_MS : LIB_DRIVE_MS)) { report.left = files.length - i; break; }
     let parsed;
     try { parsed = libPackCheck_(libDriveText_(f)); } catch (err) { parsed = { error: S(err && err.message || err).slice(0, 200) }; }
     if (parsed.error) { report.failed++; report.files.push({ name: name, error: parsed.error + ' — nothing was written' }); continue; }
-    /* the lock for this one file only: read and checked outside it */
-    const one = withWriteLock_(() => {
-      try { const o = libPackApply_(parsed, memo); if (!o.error) o.note = parsed.note; return o; }
-      catch (err) { return { error: S(err && err.message || err).slice(0, 200) }; }
-    }, { wait: auto ? 5000 : 15000, keepPayload: true, busy: () => ({ error: 'busy', why: 'busy' }) });
-    if (one && one.why === 'busy') { busy = true; report.left = files.length - i; break; }
+    /* read and checked outside any lock; written a few rows under it at a time */
+    let one;
+    try { one = libPackApply_(parsed, memo, libRowsLocked_); if (!one.error) one.note = parsed.note; }
+    catch (err) { one = { error: S(err && err.message || err).slice(0, 200) }; }
     if (one.error) { report.failed++; report.files.push({ name: name, error: one.error }); continue; }
     if (one.written) any = true;
     let moved = true;
     try { libDriveMove_(f, files[i].parent, done); } catch (err) { moved = false; }
     report.imported++;
     report.files.push({ name: name, counts: one.counts, written: one.written, note: one.note, moved: moved, flagged: (one.flagged || []).slice(0, 40) });
-    libDriveLog_(by, name, one);
+    libRowsLocked_(() => libDriveLog_(by, name, one));
   }
+  } finally { libImportLetGo_(); }
   /* EVERY CACHED ITEM AND INDEX IS KEYED BY THE GENERATION: a new one and nobody is served the old words. */
-  if (any) libGenBump_();
-  if (busy && !report.imported) return { error: 'Busy — another import or write is running. Try again in a moment.', why: 'busy' };
+  if (any) libRowsLocked_(() => libGenBump_());
   if (report.failed) report.success = report.imported > 0;
   if (report.failed && !report.imported) report.error = report.files.filter(x => x.error).map(x => x.name + ': ' + x.error).join('; ');
   try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_LAST, JSON.stringify(report).slice(0, 8000)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }

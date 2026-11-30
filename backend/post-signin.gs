@@ -100,7 +100,7 @@ function registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, 
     first_name: first, last_name: last,
     /* THE HANDLE IS THE TEMPLATE (364) — see `handleMake_`. */
     handle: regHandle || '',
-    email, pin, credits: 0, xp: 0,
+    email, pin: authPinHash_(pin), credits: 0, xp: 0,
     /* A FLYER'S TAG WHEN NO FRIEND'S CODE CAME: `flyer-<layout>-<id>` from the QR (flyer.js), kept to its own letters. */
     came_from: arrivedWith || S(body.from).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60),
     invited_by: inviter,
@@ -438,9 +438,8 @@ function postForgotPin_(body, action, began) {
   const cannot = { why: 'no-mail', error: 'We could not send the email just now, so nothing has changed. '
                  + 'Try again later, or ask your tutor for a new PIN.' };
 
-  /* THE SAME PIN AGAIN if one is still waiting, so a grown-up holding two emails holds two copies of one PIN rather than a dead one and a live one — unless wrong § */
-  /* …and only a waiting PIN of today's length is sent again: one emailed when PINs were six digits could not be typed on the four-digit keypad. */
-  const fresh = (was && !was.dead && S(was.pin).length === SIGN_PIN_LEN) ? S(was.pin) : authFreshPin_();
+  /* A FRESH PIN EVERY TIME (owner, 30 Nov): only its hash is held, so it cannot be sent again; the newest email's PIN is the one that works. */
+  const fresh = authFreshPin_();
   /* ---------- AND TO THE ACCOUNT'S OWN ADDRESS, A LINK BESIDE IT THAT NO WRONG GUESS CAN USE UP § */
   /* A CHILD'S LINK TOO (owner, 12 Nov): it goes only to the business, which holds the PIN already. */
   const linkKey = (was && S(was.key)) ? S(was.key)
@@ -453,7 +452,7 @@ function postForgotPin_(body, action, began) {
   } catch (err) { return jsonOut(cannot); }
 
   /* `to` IS THE ACCOUNT'S OWN ADDRESS WHEN THAT IS WHERE IT WENT — typing this PIN back is then proof of that inbox, and a PENDING row is confirmed by it § */
-  if (!authResetPut_(r, { pin: fresh, at: Date.now(), until: Date.now() + AUTH.RESET_HOURS * 36e5,
+  if (!authResetPut_(r, { hash: authPinHash_(fresh), at: Date.now(), until: Date.now() + AUTH.RESET_HOURS * 36e5,
                           misses: (was && !was.dead) ? N(was.misses) : 0, to: own ? norm(own) : '',
                           key: linkKey, via: own ? '' : norm(ownerTo) })) {
     return jsonOut(cannot);

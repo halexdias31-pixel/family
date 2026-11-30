@@ -48,6 +48,10 @@ on:
     paths:
       - 'backend/**'
       - 'js/**'
+      # and what cards-gen.gs and js/qaliases.js are built from, now they are not committed (owner, 30 Nov)
+      - 'data/settings/**'
+      - 'style.css'
+      - 'tools/**'
       - '.github/workflows/apps-script.yml'
   # AND BY HAND, for the case where a deploy failed and the fix is a secret rather than a commit.
   workflow_dispatch:
@@ -80,7 +84,7 @@ jobs:
           go=$(CHANGED="$changed" node -e '
             const shared = require("./backend/files.json").filter(f => f.startsWith("../")).map(f => f.slice(3));
             const c = process.env.CHANGED.split("\n").filter(Boolean);
-            console.log(c.some(f => f.startsWith("backend/") || f === ".github/workflows/apps-script.yml" || shared.includes(f)) ? "true" : "false")')
+            console.log(c.some(f => f.startsWith("backend/") || f.startsWith("data/settings/") || f.startsWith("tools/") || f === "style.css" || f === ".github/workflows/apps-script.yml" || shared.includes(f)) ? "true" : "false")')
           echo "go=$go" >> "$GITHUB_OUTPUT"
           [ "$go" = "true" ] || echo "::notice::Skipped: no backend file and none of backend/files.json's shared js/ files changed."
 
@@ -98,21 +102,9 @@ jobs:
       - name: Install clasp
         run: npm install -g @google/clasp@2.4.2
 
-      # ---------- NOT CONFIGURED IS NOT BROKEN -----------------------------------------------------
-      # THIS FAILED NINE TIMES OUT OF NINE and every one was this step saying the secrets are not
-      # set. They are not set because THIS IS NOT THE PATH THIS PROJECT TOOK: `clasp login` wants a
-      # terminal, and the person who owns this repo does not use one. `pullFromGitHub` in
-      # backend/sync.gs does the same job from a dropdown in the Apps Script editor, needs no token
-      # kept here, and is what to reach for.
-      #
-      # SO AN UNCONFIGURED RUN NOW SKIPS RATHER THAN FAILS. A red cross on every merge, permanently,
-      # for a deploy route nobody has chosen, is a red that teaches you to ignore red — the same
-      # argument as the ACCEPTED lists in check-payload.js and check/ui.js. The workflow stays
-      # because the clasp route is still the better one the day a terminal stops being a problem;
-      # it just no longer shouts about not being set up.
-      #
-      # A SECRET THAT IS PRESENT AND WRONG STILL FAILS, loudly, below. Absent and broken are
-      # different answers and only one of them is yours to act on.
+      # ---------- CLASP IS THE ONE DEPLOY ROUTE (owner, 30 Nov) -------------------------------------
+      # The editor's pullFromGitHub fallback is retired: the generated files (backend/cards-gen.gs, and js/qaliases.js's QALIAS block) are built here
+      # and never committed, so a copy from raw GitHub would lack them. Missing secrets skip, with a notice.
       - name: Check the secrets exist before touching anything
         if: steps.ours.outputs.go == 'true'
         id: secrets
@@ -127,11 +119,7 @@ jobs:
             echo "configured=false" >> "$GITHUB_OUTPUT"
             echo "::notice::Skipped — no clasp secrets set:$missing"
             echo ""
-            echo "Nothing is wrong. This repo deploys the backend the other way round:"
-            echo "  open the hermes Apps Script project, choose pullFromGitHub from the function"
-            echo "  dropdown, press Run. It downloads backend/ from main and writes it in."
-            echo ""
-            echo "To use THIS route instead, add both secrets under"
+            echo "The backend deploys only this way. Add both secrets under"
             echo "Settings > Secrets and variables > Actions > New repository secret:"
             echo "  SCRIPT_ID         the id in the Apps Script project URL"
             echo "  CLASP_CREDENTIALS the whole contents of ~/.clasprc.json after: clasp login"
@@ -161,11 +149,10 @@ jobs:
       # "overwrite harder" — clasp replaces the project's files either way, which is the thing the
       # header above is careful to say out loud.
       # THE GENERATED BACKEND IS REBUILT FROM ITS SOURCES FIRST, so a stale copy (cards-gen.gs, the
-      # ACTIONS and SHARED blocks) never reaches live. It only writes; it never blocks the push (rule 1.75).
+      # ACTIONS and SHARED blocks) never reaches live. cards-gen.gs is built only here, so a failed build stops the push.
       - name: Build (node tools/build.js)
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         # A runner has no data-private/ (LIB_PRIVATE=absent): the steps that read it skip; the generators (cards-gen.gs, the blocks) run.
-        continue-on-error: true
         env:
           LIB_PRIVATE: absent
         run: |
@@ -173,7 +160,7 @@ jobs:
           node tools/build.js --fast
 
       # THE SITE FILES THE BACKEND RUNS (backend/files.json `../js/x.js`) go in as `js/x`, copied at deploy only, never committed:
-      # clasp pushes rootDir's subfolders by path, the same names pullFromGitHub writes and tools/lib/backend-vm.js loads.
+      # clasp pushes rootDir's subfolders by path, the names tools/lib/backend-vm.js loads.
       - name: Push backend/ (and the shared js/ files) to Apps Script
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         run: |
@@ -182,6 +169,7 @@ jobs:
             fs.mkdirSync("backend/js", { recursive: true });
             require("./backend/files.json").filter(f => f.startsWith("../js/")).forEach(f => fs.copyFileSync(f.slice(3), "backend/" + f.slice(3)));'
           ls backend/js
+          test -s backend/cards-gen.gs && test -s js/qaliases.js
           clasp push --force
 
       # ---------- AND THE PART THAT ACTUALLY PUTS IT LIVE -----------------------------------------
@@ -211,7 +199,10 @@ jobs:
           fi
           clasp deploy --deploymentId "$DEPLOYMENT_ID" \
             --description "${GITHUB_SHA:0:7} $(date -u +%Y-%m-%dT%H:%MZ)"
-          echo "Live. Check the version with: /exec?run=sheetWatchStatus&name=…&pin=…"
+          # NOTHING MANUAL (owner, 30 Nov): the new version books its own setup and pending one-off jobs (`?ping=setup`, doget.gs).
+          url=$(grep -o "https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec" js/data.js | head -1)
+          for i in 1 2 3; do curl -sL --max-time 120 "$url?ping=setup" && break; sleep 20; done
+          echo
 
       # The credentials are a real Google token with access to the spreadsheets and Drive. The runner
       # is thrown away regardless; removing them is cheap and means a later step added to this file

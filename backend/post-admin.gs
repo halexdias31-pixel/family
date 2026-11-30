@@ -218,6 +218,8 @@ function postPinShow_(body, action, began) {
   const who = S(body.targetId) ? findPerson('', S(body.targetId)) : null;
   if (!who || key(who.person_id) !== key(body.targetId)) return jsonOut({ error: 'Nobody by that id is on the people tab.' });
   /* A CELL THE SHEET MADE A NUMBER lost its leading zeros (`authPinLost_`); four digits are put back. */
+  /* A HASHED PIN (Y9) cannot be shown: the answer says so, and a new one is sent by "Forgotten your PIN?" or set by its owner. */
+  if (authPinHashed_(who.pin)) return jsonOut({ success: true, pin: '', said: 'PIN kept secret (stored hashed); send a new one with "Forgotten your PIN?"' });
   const pin = typeof who.pin === 'number' ? String(who.pin).padStart(4, '0') : S(who.pin);
   return jsonOut(pin ? { success: true, pin } : { success: true, pin: '', said: 'No PIN' });
 }

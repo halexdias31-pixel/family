@@ -692,7 +692,7 @@ function progressGrades_(st) {
 /* ---------- THE COLUMN: every widget, always, so each is where it was; one with nothing to say is its title alone (414). ---------- */
 function progressCards_() {
   const signed = typeof USER !== 'undefined' && !!USER;
-  return [progressAllCard_()];
+  return [progressAllCard_()].filter(Boolean);
 }
 /* ---------- ONE PROGRESS CARD (4g, owner 20 Nov): what were History, Questions, Recent activity, Work on next, Grade estimate and a card per
    source, made once by the one card maker: a summary, a row per source, then the day view (`history`, the backend's postHistory_). ---------- */
@@ -708,12 +708,13 @@ function progressAllSpec_(of) {
       st.weak.length ? [progRow_('Work on next', st.weak.map(o => o.topic).join(', '))] : []) : [];
   const src = st.series.slice(0, 8).map(progressSourceRow_);
   const day = of && typeof histBody_ === 'function' ? [{ type: 'group', look: 'prog-day', blocks: [{ type: 'msgHead', text: 'Day by day' }].concat(histBody_(of)) }] : [];
-  if (!top.length && !src.length && !day.length) return null;
+  /* NO PROGRESS OF YOUR OWN, NO CARD (owner, 30 Nov: no empty cards): untouched sources alone are not progress. */
+  if (!top.length && !day.length) return null;
   return { card: 'acct:progress', hook: 'prog-all', title: 'Progress', data: of ? { of, hist: 1 } : {}, body: top.concat(src, day) };
 }
 function progressAllCard_(of) {
   const spec = progressAllSpec_(of);
-  return setCard_(spec || { card: 'acct:progress', title: 'Progress', state: 'empty' });
+  return spec ? setCard_(spec) : '';
 }
 /* ARE PROGRESS'S NUMBERS STILL COMING: the payload or the library, asked of the waits themselves, never of a card's HTML. */
 const progressComing_ = () => typeof USER !== 'undefined' && !!USER && ((typeof awaiting_ === 'function' && awaiting_())
