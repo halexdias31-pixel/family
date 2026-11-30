@@ -15,7 +15,7 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 - A comment ending `§` was shortened (its old story is gone). A pathless Grep skips `docs/`, `data/`, `attic/`.
 
 ## Commands
-- Checks run in CI, never by hand (owner, 30 Nov): `.github/workflows/checks.yml` runs the build, the ten kept checks, `tools/pin-hash.js` and `tools/answers-attached.js` on every PR and push to main; red blocks the merge and Pages deploys only after green. `.github/workflows/site-walk.yml` walks the live site after each deploy and nightly; a failure files a `site-walk` issue. Design from first principles; ship after `node tools/build.js --fast` when you need generated files locally. No full build.
+- Checks run in CI, never by hand (owner, 30 Nov): `.github/workflows/checks.yml` runs the build, the ten kept checks, `tools/pin-hash.js`, `tools/answers-attached.js` and `tools/one-fact.js` (no base fact stored twice) on every PR and push to main; red blocks the merge and Pages deploys only after green. `.github/workflows/site-walk.yml` walks the live site after each deploy and nightly; a failure files a `site-walk` issue. Design from first principles; ship after `node tools/build.js --fast` when you need generated files locally. No full build.
 
 ## Reference
 - `docs/map-detail.md` (screens, data, deploying, CI; grep it); the past is in git log.
