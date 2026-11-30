@@ -5,6 +5,10 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 30 Nov: a name lives in one place; the code must make copies impossible, found automatically, never by hand.
+- [ ] 30 Nov: no check or site test is manual; all run by code automatically (CI on every change, site-walk after deploy and nightly).
+- [ ] 30 Nov: past papers board-agnostic: once Pearson and AQA work, OCR and WJEC come with no new code.
+- [ ] 30 Nov: split kinds.json/style.css per area and run more parallel jobs; do whatever makes Claude faster (running rule).
 - [x] 30 Nov: Claude may look at the site: tools/site-walk.js walks it headless as each role after a deploy and reports failures (report-only).
 - [x] 30 Nov: the circle top-right goes; settings are reached through your own account. (PR 862)
 - [x] 30 Nov: "@family." goes; the logo sits above Find. (PR 862)
