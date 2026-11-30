@@ -147,7 +147,7 @@ function liveFile(T, G, RU, sub, budget) {
   });
   const lv = [].concat((T.gen || {}).level || []), rules = RU.rules.filter(r => r.subject === sub), tpl = {};
   G.forEach(g => {
-    if (!g.stmt || !g.leaf || (lv.length && !lv.some(l => g.levels.includes(l)))) return;
+    if (!g.stmt || !g.leaf) return;
     const skills = [];
     rules.forEach(r => { if (r.any.some(p => new RegExp(p, 'i').test(g.name)) && !(r.none || []).some(p => new RegExp(p, 'i').test(g.name))) r.skills.forEach(x => { if (!skills.includes(x)) skills.push(x); }); });
     if (skills.length) tpl[g.id] = skills;
@@ -163,6 +163,12 @@ function liveFile(T, G, RU, sub, budget) {
     for (let n = byId[byId[id].parent]; n; n = byId[n.parent]) if (have[n.id]) { gi[id] = have[n.id]; return; }
   });
   if (T.gen_ideas || Object.keys(gi).length) C.gen_ideas = Object.keys(gi).sort().reduce((o, k) => { o[k] = gi[k]; return o; }, {});
+  /* GENERATION IS ON WHEREVER A TEMPLATE MATCHES (30 Nov): the levels generated at are the hand file's `gen.level` (its order: the first a
+     node is taught at gives its set's row) then every other level a matched statement is taught at, in the tree's own level order */
+  if (C.gen) {
+    const at = new Set(); G.forEach(g => { if (tpl[g.id]) g.levels.forEach(l => at.add(l)); });
+    C.gen = Object.assign({}, C.gen, { level: lv.concat((T.levels || []).filter(l => at.has(l) && !lv.includes(l))) });
+  }
   C.templates = Object.keys(tpl).sort().reduce((o, k) => { o[k] = tpl[k]; return o; }, {});
   if (budget != null) C.budget = budget;
   return C;
