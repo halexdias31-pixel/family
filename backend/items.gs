@@ -377,12 +377,29 @@ function itemCellSave_(kind, spec, body, v) {
   const no = H.pre ? H.pre(it, body, w.r, v, P) : '';
   if (no) return typeof no === 'string' ? { error: no } : no;
   if (H.tidy) it = H.tidy(it, body, w.r, P);
-  const miss = H.loose ? [] : Object.keys(it).filter(c => w.t.headers.indexOf(c) < 0);
+  const miss = H.loose || w.t.moved ? [] : Object.keys(it).filter(c => w.t.headers.indexOf(c) < 0);
   if (miss.length) return { error: 'The sheet has no `' + miss.join('`, `') + '` column. Open the site once as an admin — nothing was saved.' };
   const wrote = setCells(w.t, w.r, it) || [];
   clearCache();
   if (w.other && typeof lensLog_ === 'function') lensLog_(v.row, w.r, kind + ':save', Object.keys(H.loose && body.fields ? body.fields : it));
   return H.post ? H.post(it, body, w.r, wrote, P) : { success: true, item: it };
+}
+
+/* ---------- THE ONE STORE STEP (owner, 29 Nov): what an action that does more than store (a lesson, a place, a room, a waitlist, a work file) */
+/* calls for its storing part, after its own checks: `row` given, its cells set; none, a new row added. The kind's tab (kinds.json `sheet`, or */
+/* `cells` person for a person-row column), every cell's column checked first, nothing written on a miss. '' or the refusal, in words. */
+function itemPut_(kind, row, cells) {
+  const cell = Object.prototype.hasOwnProperty.call(ITEM_CELL_KINDS, kind) ? ITEM_CELL_KINDS[kind] : null, spec = cell ? null : itemKind_(kind);
+  if (!cell && !spec) throw new Error('itemPut_: no kind ' + kind + ' (kinds.json)');
+  const t = read(cell ? (cell.store.in === 'config' ? TAB.config : TAB.people) : (spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet).tab);
+  /* A CHANGED ROW's columns must be there (setCells would drop a cell unseen); a NEW row takes what its tab has, as addRow always did. */
+  const miss = row && !t.moved ? Object.keys(cells).filter(c => t.headers.indexOf(c) < 0) : []; /* a moved kind's row is JSON: any field */
+  if (miss.length) return 'The ' + kind + ' tab has no ' + miss.join(', ') + ' column: open the site once as an admin — nothing was saved.';
+  if (cell) (cell.fields || []).forEach(F => { if (cells[F.f] !== undefined && F.max && S(cells[F.f]).length > F.max) miss.push(F.f); });
+  if (miss.length) return 'That is too much to keep (' + miss.join(', ') + ').';
+  if (row) setCells(t, row, cells); else addRow(t, cells);
+  clearCache();
+  return '';
 }
 
 /* THE DOOR HANDLERS actions.json names (`itemSave_`, `itemDelete_`; a read is `itemRead_`, above): handed kind:verb, as every door handler is. */
