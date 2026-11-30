@@ -1,6 +1,6 @@
 # The queue
 
-Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from the principles, ships, tells the owner after: CLAUDE.md, 29 Nov), **OWNER** (needs a new fact or taste: the question is on the line), **PAUSED** (learning content, concept web, library, questions, taxonomy: owner paused it). Done items are struck through with a note; items a later owner decision replaced are gone (photo marking, e-ink, rulebook, "ask first", the term-payment design, the per-tutor availability grid, the Find "narrows most" rule, hand checks as gates).
+Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from the principles, ships, tells the owner after: CLAUDE.md, 29 Nov), **OWNER** (needs a new fact or taste: the question is on the line). Done items are struck through with a note; items a later owner decision replaced are gone (photo marking, e-ink, rulebook, "ask first", the term-payment design, the per-tutor availability grid, the Find "narrows most" rule, hand checks as gates).
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
@@ -19,7 +19,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 13. ~~finder-tags hanging~~ DONE PR 817. Build on deploy is OWNER (below).
 14. **HELD** (until the owner opens the site as admin) Master queue 7: one time model (Docket items, lessons, events, deadlines one kind); the .ics link for phone calendars; the "Add" kind question; the Docket's own fixed-time items as events.
 15. ~~Kinds from data shape~~ folded into 21 (30 Nov): a kind is its declared fields; their JSON Schema is generated.
-16. **OPEN** Master queue 9, remaining derivations not under PAUSED: Docket item place from kind; Docket groups from what items share; meal/exercise lines from the lists; food portions from daily targets; exercise progression from the last set; places' opening hours; picture sizes from screen + finger scale; reading minutes from word count.
+16. **OPEN** Master queue 9, remaining derivations outside learning content: Docket item place from kind; Docket groups from what items share; meal/exercise lines from the lists; food portions from daily targets; exercise progression from the last set; places' opening hours; picture sizes from screen + finger scale; reading minutes from word count.
 17. ~~Who-sees-what and the 29 Nov derivations~~ done 29 Nov: kinds.json `audience` (4ba6b97d), role defaults (9dd91467), school year from birth date (ea843b00), learner from family links (lessonShape_), money by currency and locale (9be75a04), siblings (c8e1b994), invoice from the payer (5e930f17), tutor subjects from qualifications (29ae62ba). Time zone stays one site setting until a second country.
 18. ~~One notification kind; emails as the site card~~ done: every email and push goes through deliver_ (backend/people.gs: kind, prefs, quota, channel), emails drawn by emailOf_ (PR 698). An on-site channel would be a new feature: not added.
 19. ~~Gemini guide~~ done: docs/gemini-docket.md.
@@ -44,12 +44,18 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 - Ideas at the end of the old queue: things that cycle with meals (water, tidy zone, walk): which, if any, become Docket lines?
 - Ledger: delete backup_docket_inbox / backup_sessions_lessons_29nov once their jobs end?
 
-## PAUSED (owner: learning content, library, questions, taxonomy)
-- Concept web (docs/concept-web.md) and everything built on it: subject boundaries and names from its clusters; subject colours from the web; topic names; Find's tags generated from the sources; past-paper questions linked to concepts; any-language curriculum matching; any country's spec in → everything out (UK reader, ACARA, BNCC); THE ROOT (ISCED → governments → boards → worksheets as tags).
-- @family library and generated questions: DfE spec trees → cards by board → generated questions; reading books KS1–2; library principle (generated only); science library → questions walk; one card per idea for KS2/KS3/A-Level, practicals and other subjects; one topic-card template; animations per concept card; history topics like the Tudors; QAA MSOR words upload; BNCC/ENEM/ACARA/VCE/NSW HSC topics; Statistics library; Edexcel GCSE Statistics.
-- Questions content: marks from steps; reading level from words; question language from the child's; equipment from drawing; set length from concept; search words from content; grade boundaries from boards' data; level names from age (ISCED views); exam season dates.
-- Papers and keys: papers from the manifest (data-private/paper-sources.json); typed-in science text; examiner reports; Corbettmaths 5-a-day finish; outside worksheets' corner letters; the 85 figure-less questions; keys for the ~9,200 unkeyed parts; misaligned mark schemes; essays distilled (more Q5 exemplars); marking signals; "this mark is wrong" answer bank; one question set / status set / mark result; wrong topic W-1CM-parallel-lines; one level ladder, paper types, 5-a-day as worksheet; one library shape by taxonomy.
-- A-level maths, science, English (owner list 29 Nov).
+## OPEN, learning content (owner unpaused 30 Nov: "Unpause anything"), children first
+What Ernie (practice questions) and Finley (maths, English, sciences, past papers, library) meet this week comes first; the larger web/taxonomy work after.
+L1. **OPEN** Science library → questions walk working end to end (a card leads to its questions).
+L2. **OPEN** Outside worksheets' fidelity: corner letters on shapes; the 85 figure-less questions.
+L3. **OPEN** Wrong topic tags (W-1CM-parallel-lines first), found and fixed at the tag's source.
+L4. **OPEN** Marking coverage: keys for the ~9,200 unkeyed parts; misaligned mark schemes; marks from steps; "this mark is wrong" answer bank; marking signals; essays distilled (more Q5 exemplars).
+L5. **OPEN** Past papers: papers from the manifest (data-private/paper-sources.json); typed-in science text; examiner reports; Corbettmaths 5-a-day finish (5-a-day as worksheet); one question set / status set / mark result. English extracts stay out for copyright (OWNER item above).
+L6. **OPEN** Questions content derived: reading level from words; question language from the child's; equipment from drawing; set length from concept; search words from content; grade boundaries from boards' data; exam season dates.
+L7. **OPEN** Library: library principle (generated only); one topic-card template; one card per idea for KS2/KS3/A-Level, practicals and other subjects; reading books KS1–2; history topics like the Tudors; animations per concept card; Statistics library; Edexcel GCSE Statistics; QAA MSOR words upload.
+L8. **OPEN** A-level maths, science, English (owner list 29 Nov).
+L9. **OPEN** Taxonomy and level ladders: one level ladder, paper types; level names from age (ISCED views); one library shape by taxonomy; DfE spec trees → cards by board → generated questions; BNCC/ENEM/ACARA/VCE/NSW HSC topics.
+L10. **OPEN** Concept web (docs/concept-web.md) and everything built on it: subject boundaries and names from its clusters; subject colours from the web; topic names; Find's tags generated from the sources; past-paper questions linked to concepts; any-language curriculum matching; any country's spec in → everything out (UK reader, ACARA, BNCC); THE ROOT (ISCED → governments → boards → worksheets as tags).
 
 ## Done (struck through)
 - ~~Pen button, no Flag~~ PR 726. ~~Question buttons 21 → 7, the one pen~~ 2021ef57. ~~Pen/finger rule~~ (hold = magnifier, move = ink).
