@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'backend/cards-gen.gs');
 /* THE CODE IS NOT COPIED (owner queue 29 Nov, unification 2: one codebase front and back): the pure functions both sides run live once, in
-   js/shared.js and the whole pure site files backend/files.json names (`../js/...`), which pullFromGitHub writes into Apps Script as they stand.
+   js/shared.js and the whole pure site files backend/files.json names (`../js/...`), which the Apps Script workflow pushes as they stand.
    What is left here is DATA: the words table the site keeps in js/core.js, and the json-made tables below. */
 const TAKE = [
   ['js/core.js', ['WORDS_FILE']],
