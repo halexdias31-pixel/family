@@ -622,6 +622,38 @@ function refs30NovRun_() {
   return todo.length + ' copies made references (each old value in ' + REFS_BACKUP + ')';
 }
 
+/* THE OWNER'S WEEK (owner, 30 Nov): subjects he stated for lessons already in the Ledger, by learner id (never a name), written only where
+   the lesson has none; no price is touched. Tuesday's lessons for the first learner: Maths, KS2; for the second: Maths, English and Science. */
+const WEEK_SUBJECTS_1DEC = [
+  { learnerId: 'P1792050400971', day: 'TU', subject: 'Maths', level: 'KS2' },
+  { learnerId: 'P1794231118602', day: 'TU', subject: 'Maths, English, Science', level: '' },
+];
+function weekSubjectsWrong_() {
+  const bad = [];
+  allLessons_().forEach(x => WEEK_SUBJECTS_1DEC.forEach(w => {
+    if (S(x.ls.learnerId) !== w.learnerId || (/BYDAY=([A-Z,]+)/.exec(S(x.ls.rrule)) || ['', ''])[1].split(',').indexOf(w.day) === -1) return;
+    if (S(x.ls.subject) !== w.subject || (w.level && S(x.ls.level) !== w.level)) bad.push(S(x.ls.id));
+  }));
+  return bad;
+}
+function weekSubjects1DecRun_() {
+  clearCache();
+  const bad = weekSubjectsWrong_();
+  if (!bad.length) return 'nothing to do';
+  withWriteLock_(() => {
+    clearCache();
+    const t = read(TAB.people);
+    t.rows.forEach(r => { const list = lessonsOfRow_(r); let changed = false;
+      list.forEach(ls => { if (bad.indexOf(S(ls.id)) === -1) return;
+        const w = WEEK_SUBJECTS_1DEC.find(y => y.learnerId === S(ls.learnerId));
+        if (!S(ls.subject) || S(ls.subject) !== w.subject) { ls.subject = w.subject; changed = true; }
+        if (w.level && S(ls.level) !== w.level) { ls.level = w.level; changed = true; } });
+      if (changed) { const why = lessonSave_(t, r, list); if (why) throw new Error(why); } });
+  }, { block: true, wait: 30000 });
+  clearCache();
+  return bad.length + ' lesson(s) given the subjects the owner stated';
+}
+
 /* EACH ONE-OFF JOB'S PROOF (owner, 30 Nov): what its result must look like, read from the Ledger after it runs; '' when it holds, else
    what is wrong. The runner (setup.gs autoMigrate_) marks a job done only when its proof holds. */
 function proofSessionLessons_() { const b = sessionWrong_(); return Object.keys(b).map(k => k + ': ' + b[k]).join('; '); }
@@ -872,6 +904,11 @@ const MIGRATIONS = [
     backups: [],
     what: "the regular clients' lessons not as their session rows say (a day range read as its ends, a paying parent listed as a learner, an online Meet link missed) made again",
     run: () => sessionDaysFix30NovRun_() },
+  { id: 'week-subjects-1dec',
+    retry: true,
+    proof: () => weekSubjectsWrong_().join(', '),
+    what: "Tuesday's lessons given the subjects the owner stated (Maths KS2; Maths, English and Science); no price touched",
+    run: () => weekSubjects1DecRun_() },
   { id: 'refs-30nov',
     retry: true,
     backups: [REFS_BACKUP],
