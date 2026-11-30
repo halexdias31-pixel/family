@@ -2939,6 +2939,7 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
    one today, and a blank 44px square would be worse than an ugly one. */
 .tile-k { font-size: var(--fs-small); letter-spacing: var(--ls-1); }
 /* TAP AGAIN TO CONFIRM (420, `sure_`): an armed tile says so in words, in place of a pop-up, and widens to fit them. */
+.tile.is-word { width: auto; min-width: var(--tile); padding: 0 var(--s3); white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 .tile.is-submit { width: var(--tile-send); height: var(--tile-send); }
 .tile.is-sure { width: auto; padding: 0 var(--s2); color: var(--bad); border-color: var(--bad); white-space: nowrap; }
 
@@ -3862,6 +3863,7 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .card.kc > .kc-lines:has(> .kc-fold) { align-self: stretch; min-width: 0; }
 .kc-fold, .kc-fold > .kc-fold-sum, .kc-fold > .kc-fold-sum > .check, .kc-fold > .kc-fold-sum > .check > span:last-child { min-width: 0; max-width: 100%; }
 .kc-fold :is(.kc-fold-sum, .kc-fold-in) { overflow-wrap: anywhere; }
+
 /* EVERY LINE ONE SHAPE (owner, 30 Nov: nothing shifts or clips): one leading slot, the tick's width, on every line (the tick, a ring, or
    empty), then the words from one left edge. A tick's label lays its box and words straight into the two columns. */
 .kc-fold > .kc-fold-sum { list-style: none; cursor: pointer; min-height: var(--tap); display: grid; align-items: center;

@@ -186,7 +186,7 @@ function tile_(o) {
   if (o.send) o = Object.assign({ icon: 'send', label: 'Check' }, o, { cls: ((o.cls || '') + ' is-submit').trim() });
   /* `cls` IS A NAME A CHECK OR A NEIGHBOUR FINDS THE TILE BY (`.qp-check`), never a look: the tile's
      appearance is this renderer's alone, which is the point of having one. */
-  const cls = 'tile' + (o.tone ? ' is-' + o.tone : '') + (o.on ? ' on' : '') + (o.cls ? ' ' + o.cls : '');
+  const cls0 = 'tile' + (o.tone ? ' is-' + o.tone : '') + (o.on ? ' on' : '') + (o.cls ? ' ' + o.cls : '');
   const name = o.label + (o.note ? ' · ' + o.note : '');
   /* ITS ONE WORD (owner, 8 Nov): `data-w` is what a long press shows (`tileWordShow_`); `word` overrides the label's first. */
   const word = String(o.word || o.label || '').split(' ')[0];
@@ -194,7 +194,9 @@ function tile_(o) {
   /* A MARK IS REQUIRED. A control with neither word nor mark is a blank square, so anything that
      has not been given one falls back to the word — visibly wrong, rather than invisible. */
   /* `face` IS A KEYPAD KEY'S OWN DRAWN FACE (a fraction, a power), trusted markup from keypad-keys.js, never data. */
-  const body = o.face || tileIcon_(o.icon) || `<span class="tile-k">${esc(o.label)}</span>`;
+  const mark = o.face || tileIcon_(o.icon), body = mark || `<span class="tile-k">${esc(o.label)}</span>`;
+  /* A TILE THAT IS A WORD (no mark) IS A PILL AS WIDE AS ITS WORD (owner, 30 Nov: "Chic ken" broken in a circle): the circle is for a mark. */
+  const cls = cls0 + (mark ? '' : ' is-word');
 
   /* OPENS IN PLACE (owner 68a, 9 Nov): an https address opens inside its card (`fileView_`); only `leave: true` (a sign-in, a consent) goes to a new tab. */
   if (o.href && !o.leave && /^https:\/\//i.test(String(o.href))) return tile_(Object.assign({}, o, { href: '', act: 'file-view', data: Object.assign({ url: o.href, title: o.label }, o.data || {}) }));
