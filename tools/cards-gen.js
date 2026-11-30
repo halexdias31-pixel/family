@@ -78,7 +78,9 @@ function kindParts() {
     /* THE KINDS KEPT IN CELLS (kinds.json `cells`): a column of a person's row, or config rows; saved by items.gs itemCellSave_. */
     + 'const ITEM_CELL_KINDS = ' + JSON.stringify(Object.fromEntries(Object.entries(j.cells || {}).filter(([k]) => k !== 'say'))) + ';\n'
     /* THE BUSINESS PROFILE'S CONFIG KEYS, the one list: cells.business.fields. */
-    + 'const POLICY_KEYS = ' + JSON.stringify(((j.cells || {}).business || { fields: [] }).fields.map(F => F.f)) + ';';
+    + 'const POLICY_KEYS = ' + JSON.stringify(((j.cells || {}).business || { fields: [] }).fields.map(F => F.f)) + ';\n'
+    /* EVERY TAB'S COLUMNS (owner queue 29 Nov, 8: sheet columns from the schema): kinds.json `ledger.columns`, made and widened by setup.gs ensureSchema_. */
+    + 'const SCHEMA = ' + JSON.stringify(L.columns || {}) + ';';
 }
 /* THE OWNER'S LISTS AS ONE LIST KIND (UNIFY NEXT 6): each kind's `list` (its name, storage, fields and rules), read by post-account.gs listTidy_, the one tidy. */
 function listParts() {
