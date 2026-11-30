@@ -1,0 +1,17 @@
+{
+ "sheet": {
+  "tab": "pricing",
+  "id": [
+   "kind",
+   "label"
+  ]
+ },
+ "see": {
+  "who": "staff, admin",
+  "hide": {
+   "prices": [
+    "surcharge_per_hour"
+   ]
+  }
+ }
+}

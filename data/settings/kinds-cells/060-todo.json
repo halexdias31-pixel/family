@@ -1,0 +1,12 @@
+{
+ "store": {
+  "in": "person",
+  "whose": "self"
+ },
+ "fields": [
+  {
+   "f": "todo",
+   "type": "text"
+  }
+ ]
+}

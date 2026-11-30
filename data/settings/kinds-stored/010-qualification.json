@@ -1,0 +1,16 @@
+{
+ "sheet": {
+  "tab": "qualifications",
+  "id": [
+   "person_id",
+   "subject",
+   "level"
+  ],
+  "owner": [
+   "person_id"
+  ]
+ },
+ "see": {
+  "who": "anyone"
+ }
+}

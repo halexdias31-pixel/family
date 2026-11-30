@@ -1,0 +1,152 @@
+{
+ "type:Student": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "type:Parent": [
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "type:Staff": [
+  "tutor",
+  "admin"
+ ],
+ "type:Apprentice": [
+  "tutor",
+  "admin"
+ ],
+ "type:Admin": [
+  "admin"
+ ],
+ "type:Business": [
+  "admin"
+ ],
+ "type:Site": [
+  "admin"
+ ],
+ "own:account:picture": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "own:account:figure": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "own:account:name": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "own:account:handle": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "set:account:about-you": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "set:account:contact-address": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "acct:pin": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "acct:roles": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "staff:lego": [
+  "tutor",
+  "admin"
+ ],
+ "staff:apply": [
+  "family"
+ ],
+ "acct:notify": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "acct:workfile": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "acct:progress": [
+  "child",
+  "family",
+  "tutor",
+  "admin"
+ ],
+ "set:staff:about-you": [
+  "tutor",
+  "admin"
+ ],
+ "set:staff:your-rate-and-group-size": [
+  "tutor",
+  "admin"
+ ],
+ "set:staff:photos": [
+  "tutor",
+  "admin"
+ ],
+ "set:staff:qualifications": [
+  "tutor",
+  "admin"
+ ],
+ "set:staff:where-you-teach": [
+  "tutor",
+  "admin"
+ ],
+ "set:staff:when-i-can-teach": [
+  "tutor",
+  "admin"
+ ],
+ "staff:hub": [
+  "tutor",
+  "admin"
+ ],
+ "site:inbox": [
+  "admin"
+ ],
+ "site:digest": [
+  "admin"
+ ],
+ "site:digest-words": [
+  "admin"
+ ],
+ "site:template": [
+  "admin"
+ ],
+ "biz:settings": [
+  "admin"
+ ],
+ "find:all-people": [
+  "admin"
+ ],
+ "find:admin-tags": [
+  "admin"
+ ]
+}

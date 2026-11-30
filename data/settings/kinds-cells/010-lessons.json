@@ -1,0 +1,13 @@
+{
+ "store": {
+  "in": "person",
+  "whose": "self"
+ },
+ "fields": [
+  {
+   "f": "lessons",
+   "type": "text"
+  }
+ ],
+ "say": "A PERSON'S LESSONS AND PLACES CELL (owner, 28 Nov), written by the lesson actions (post-booking.gs lessonSave_) through the one store step itemPut_."
+}

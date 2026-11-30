@@ -1,0 +1,15 @@
+{
+ "sheet": {
+  "tab": "answers",
+  "id": [
+   "person_id",
+   "answer_key"
+  ],
+  "owner": [
+   "person_id"
+  ]
+ },
+ "see": {
+  "who": "self, family, staff, admin"
+ }
+}
