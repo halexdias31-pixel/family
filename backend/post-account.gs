@@ -376,7 +376,8 @@ function listItemTidy_(L, it, whole, n) {
     const v = it[F.f];
     if (!whole && v === undefined) return;
     let k = '';
-    if (F.type === 'text') k = cut(F, v);
+    /* `many`: one value or several (a one-rule line's pick and chose, one per group: js/shared.js dkRotAll_). */
+    if (F.type === 'text') k = F.many && Array.isArray(v) ? v.map(x => cut(F, x).trim()).filter(Boolean).slice(0, 50) : cut(F, v);
     else if (F.type === 'id') k = cut(F, v) || 'a' + Date.now().toString(36) + n;
     else if (F.type === 'word') k = assignWord_(cut(F, v));
     else if (F.type === 'date') k = /^\d{4}-\d{2}-\d{2}$/.test(S(v)) ? S(v) : '';

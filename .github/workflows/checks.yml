@@ -32,7 +32,7 @@ jobs:
         run: |
           git fetch -q origin main
           fail=0
-          for c in guest-all one-action-roles profile-roles archive-move one-role one-price lesson-book lesson-money docket-address docket-private answers-attached pin-hash one-fact; do
+          for c in guest-all one-action-roles profile-roles archive-move one-role one-price lesson-book lesson-money docket-address docket-onelist docket-private answers-attached pin-hash one-fact; do
             echo "::group::$c"
             node tools/$c.js || { echo "::error::$c failed"; fail=1; }
             echo "::endgroup::"
