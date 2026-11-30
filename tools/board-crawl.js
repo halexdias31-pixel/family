@@ -1,0 +1,155 @@
+#!/usr/bin/env node
+/* @family. — tools/board-crawl.js A BOARD'S PAPERS, FOUND WITHOUT A PERSON (L11, owner 30 Nov: "the design must not need a person to find
+   websites"). Nothing here names a board, a site or a file grammar:
+     1. BOARDS   the regulator's register (data/settings/curriculum/<country>/chain.json `qualifications`, from its public API): each
+                 board's site is the address its qualifications' links most often point at.
+     2. PAGES    the site's own sitemap (robots.txt `Sitemap:` lines, else /sitemap.xml; indexes followed), every page on it fetched.
+     3. LINKS    every PDF a page names (a link, or an address in the page's data), with the words beside it.
+     4. LEARNED  from known examples (papers we already hold, with their paper ids, and their files): which words mark a question paper
+                 or a mark scheme among a page's links, and how a paper's cover prints its code, paper and series. Only links carrying those
+                 words are opened; the cover says which paper it is.
+   Out: data/settings/curriculum/<country>/crawled.json [{ paper_id, role, url }], and how it compares with the papers already found.
+   Usage: node tools/board-crawl.js [country] [--board=OCR] [--pages=N] */
+'use strict';
+const fs = require('fs'), path = require('path'), https = require('https'), crypto = require('crypto'), { execFileSync } = require('child_process');
+const ROOT = path.join(__dirname, '..');
+const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
+const COUNTRY = process.argv.slice(2).find(a => !a.startsWith('--')) || 'england';
+const CACHE = path.join(ROOT, '.cache'), PAGES = path.join(CACHE, 'crawl'), PDFS = path.join(CACHE, 'papers');
+
+function get(url, binary, hops = 5) {
+  return new Promise((ok, no) => {
+    const r = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (family-papers)' }, timeout: 60000 }, res => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && hops) { res.resume(); return get(new URL(res.headers.location, url).href, binary, hops - 1).then(ok, no); }
+      if (res.statusCode !== 200) { res.resume(); return no(new Error(String(res.statusCode))); }
+      const b = []; res.on('data', d => b.push(d)); res.on('end', () => ok(binary ? Buffer.concat(b) : Buffer.concat(b).toString('utf8')));
+    });
+    r.on('timeout', () => r.destroy(new Error('timeout'))); r.on('error', no);
+  });
+}
+const hash = s => crypto.createHash('sha1').update(s).digest('hex');
+/* a page is kept a day; a PDF for good */
+async function page(url) {
+  const f = path.join(PAGES, hash(url) + '.html');
+  if (fs.existsSync(f) && Date.now() - fs.statSync(f).mtimeMs < 864e5) return fs.readFileSync(f, 'utf8');
+  const h = await get(url); fs.mkdirSync(PAGES, { recursive: true }); fs.writeFileSync(f, h); return h;
+}
+async function pdf(url, name) {
+  const f = path.join(PDFS, name || hash(url) + '.pdf');
+  if (!fs.existsSync(f)) { const b = await get(url, true); fs.mkdirSync(PDFS, { recursive: true }); fs.writeFileSync(f, b); }
+  return f;
+}
+const cover = f => { try { return execFileSync('pdftotext', ['-l', '3', '-layout', f, '-'], { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return ''; } };
+async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; try { await fn(items[k], k); } catch (e) { /* a page or file that does not answer is passed over */ } } })); }
+
+/* ---------- 1. BOARDS: their sites, from the register's links ---------- */
+function sites(chain) {
+  const by = {};
+  chain.qualifications.forEach(q => { try { const o = new URL(q.spec_page).origin.replace(/^http:/, 'https:'); (by[q.board] = by[q.board] || {})[o] = (by[q.board][o] || 0) + 1; } catch (e) { /* no link */ } });
+  return Object.entries(by).map(([board, o]) => ({ board, site: Object.entries(o).sort((a, b) => b[1] - a[1])[0][0] }));
+}
+
+/* ---------- 2. PAGES: the site's own sitemap ---------- */
+async function sitemap(site) {
+  let roots = [];
+  try { roots = [...(await get(site + '/robots.txt')).matchAll(/^sitemap:\s*(\S+)/gim)].map(m => m[1]); } catch (e) { /* none */ }
+  if (!roots.length) roots = [site + '/sitemap.xml'];
+  const seen = new Set(), pages = new Set(), todo = [...roots];
+  while (todo.length) {
+    const u = todo.shift(); if (seen.has(u) || seen.size > 200) continue; seen.add(u);
+    let x; try { x = await get(u); } catch (e) { continue; }
+    const locs = [...x.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => m[1].replace(/&amp;/g, '&'));
+    (/<sitemapindex/i.test(x) ? todo : null) ? locs.forEach(l => todo.push(l)) : locs.filter(l => !/\.pdf$/i.test(l)).forEach(l => pages.add(l));
+  }
+  return [...pages];
+}
+
+/* ---------- 3. LINKS: every PDF a page names, with the words beside it ---------- */
+function links(html, base) {
+  const s = html.replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/\\"/g, '"'), out = [];
+  for (const m of s.matchAll(/(?:href="|"url":"|"href":")([^"\s]+?\.pdf(?:\?[^"\s]*)?)"/gi)) {
+    let url; try { url = new URL(m[1].replace(/&amp;/g, '&'), base).href; } catch (e) { continue; }
+    const after = s.slice(m.index, m.index + 400).replace(/<[^>]+>/g, ' '), before = s.slice(Math.max(0, m.index - 300), m.index).replace(/<[^>]+>/g, ' ');
+    const named = /"originalFilename":"([^"]+)"[^{}]{0,300}$/.exec(s.slice(Math.max(0, m.index - 400), m.index));
+    out.push({ url, label: ((named ? named[1] : '') + ' ' + after.replace(/^[^>]*>/, '').slice(0, 160) + ' ' + url.split('/').pop()).replace(/\s+/g, ' '), before });
+  }
+  return out;
+}
+const tokens = s => new Set(String(s).toLowerCase().split(/[^a-z]+/).filter(t => t.length > 1));
+
+/* ---------- 4. LEARNED: the words that mark a role; how a cover prints a paper ---------- */
+function learnWords(examples, all) {
+  /* a word is a role's mark when most of that role's own links carry it and few other links do */
+  const share = (set, t) => set.filter(x => x.tok.has(t)).length / Math.max(1, set.length);
+  const marks = {};
+  ['qp', 'ms'].forEach(role => {
+    const mine = examples.filter(x => x.role === role), rest = all.filter(x => !examples.some(e => e.url === x.url && e.role === role));
+    const cand = new Set(); mine.forEach(x => x.tok.forEach(t => cand.add(t)));
+    marks[role] = [...cand].map(t => [t, share(mine, t), share(rest, t)]).filter(([, a, b]) => a >= 0.5 && a >= 3 * b).map(([t]) => t);
+  });
+  return marks;
+}
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+function learnCover(examples) {
+  /* how the code and paper sit together on a cover ("H556/01", "8463/1H"), and which series each printed month belongs to */
+  const seps = {}, series = {};
+  examples.forEach(e => {
+    const [, , code, yymm, paper] = e.paper_id.split('-'), t = e.text;
+    const m = new RegExp(code.replace(/[^A-Z0-9]/gi, '') + '([^A-Z0-9\\n]{1,3})' + paper + '\\b', 'i').exec(t); if (m) seps[m[1]] = (seps[m[1]] || 0) + 1;
+    const yy = yymm.slice(0, 2), d = new RegExp('\\b(' + MONTHS.join('|') + ')[a-z]*\\s+20' + yy + '\\b', 'i').exec(t);
+    if (d) { const k = d[1].toLowerCase(); (series[k] = series[k] || {})[yymm.slice(2)] = (series[k][yymm.slice(2)] || 0) + 1; }
+  });
+  const best = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  return { seps: best(seps), series: Object.fromEntries(Object.entries(series).map(([k, v]) => [k, best(v)[0]])) };
+}
+function readCover(text, board, codes, learned) {
+  for (const sep of learned.seps) {
+    const re = new RegExp('\\b([A-Z0-9]{3,6})' + sep.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '([0-9][0-9A-Z]{0,2}|[A-Z][0-9A-Z]{0,2})\\b', 'g');
+    for (const m of text.matchAll(re)) {
+      if (!codes.has(m[1])) continue;
+      const d = new RegExp('\\b(' + MONTHS.join('|') + ')[a-z]*\\s+(20\\d\\d)\\b', 'i').exec(text); if (!d) return null;
+      const mm = learned.series[d[1].toLowerCase()]; if (!mm) return null;
+      return 'P-' + board + '-' + m[1] + '-' + d[2].slice(2) + mm + '-' + m[2];
+    }
+  }
+  return null;
+}
+
+async function main() {
+  const dir = path.join(ROOT, 'data/settings/curriculum', COUNTRY), chain = JSON.parse(fs.readFileSync(path.join(dir, 'chain.json'), 'utf8'));
+  /* the id our paper ids already use for a board: the one its register name contains */
+  const segs = [...new Set(chain.papers.map(p => p.paper_id.split('-')[1]))], idOf = b => segs.find(s => b.toUpperCase().split(/\s+/).includes(s)) || b.toUpperCase().split(/\s+/).pop();
+  const known = new Map(chain.papers.map(p => [p.url, p]));
+  const cached = u => { const k = known.get(u); return k && k.paper_id + (k.role === 'ms' ? '.ms' : '') + '.pdf'; };
+  const out = [];
+  for (const { board, site } of sites(chain)) {
+    const bid = idOf(board); if (arg('board') && arg('board') !== bid) continue;
+    const pages = (await sitemap(site)).slice(0, Number(arg('pages')) || Infinity);
+    const found = new Map();
+    await pool(pages, 8, async u => { links(await page(u), u).forEach(l => { if (!found.has(l.url)) found.set(l.url, l); }); });
+    const all = [...found.values()].map(l => Object.assign(l, { tok: tokens(l.label) }));
+    const examples = all.filter(l => known.has(l.url) && known.get(l.url).paper_id.startsWith('P-' + bid + '-')).map(l => Object.assign({}, l, known.get(l.url)));
+    if (examples.length < 10) { console.log(bid + ' (' + site + '): ' + pages.length + ' pages, ' + all.length + ' PDFs, ' + examples.length + ' known examples: too few to learn from'); continue; }
+    const words = learnWords(examples, all);
+    /* the covers of known papers teach how a cover prints a paper */
+    const sample = examples.filter((_, i) => i % Math.max(1, Math.floor(examples.length / 200)) === 0);
+    await pool(sample, 6, async e => { e.text = cover(await pdf(e.url, cached(e.url))); });
+    const learned = learnCover(sample.filter(e => e.text));
+    const codes = new Set(chain.papers.filter(p => p.paper_id.startsWith('P-' + bid + '-')).map(p => p.paper_id.split('-')[2]));
+    const cand = all.filter(l => words.qp.some(t => l.tok.has(t)) || words.ms.some(t => l.tok.has(t)));
+    let read = 0;
+    await pool(cand, 6, async l => {
+      const role = words.qp.filter(t => l.tok.has(t)).length >= words.ms.filter(t => l.tok.has(t)).length ? 'qp' : 'ms';
+      const f = await pdf(l.url, cached(l.url)), id = readCover(cover(f), bid, codes, learned); read++;
+      if (!cached(l.url)) fs.unlinkSync(f); /* only its cover was wanted: a file not already kept is not kept */
+      if (id) out.push({ paper_id: id, role, url: l.url });
+    });
+    const mine = out.filter(x => x.paper_id.startsWith('P-' + bid + '-')), have = chain.papers.filter(p => p.paper_id.startsWith('P-' + bid + '-'));
+    const got = new Set(mine.map(x => x.paper_id + '|' + x.role)), same = have.filter(p => got.has(p.paper_id + '|' + p.role)).length;
+    console.log(bid + ' (' + site + '): ' + pages.length + ' pages, ' + all.length + ' PDFs; learned ' + JSON.stringify(words) + ', covers ' + JSON.stringify(learned) + '; ' + cand.length + ' opened, ' + mine.length + ' papers read; of ' + have.length + ' already found, ' + same + ' found again');
+  }
+  out.sort((a, b) => (a.paper_id + a.role < b.paper_id + b.role ? -1 : 1));
+  fs.writeFileSync(path.join(dir, 'crawled.json'), JSON.stringify({ say: 'Generated by tools/board-crawl.js — do not edit.', papers: out }, null, 1) + '\n');
+}
+if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
+module.exports = { sites, links, learnWords, learnCover, readCover };

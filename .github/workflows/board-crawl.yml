@@ -1,0 +1,34 @@
+# BOARDS' PAPERS FOUND BY A GENERIC CRAWL (L11, owner 30 Nov): register -> each board's site -> its sitemap -> every PDF it names ->
+# learned from the papers already known which are question papers and mark schemes, and read from each cover which paper it is.
+# Weekly; it reports how much of the already-found list it finds again (tools/board-crawl.js), and keeps its result as a run artifact.
+name: board-crawl
+on:
+  schedule:
+    - cron: '23 4 * * 0'
+  push:
+    branches: [main]
+    paths: ['tools/board-crawl.js']
+  workflow_dispatch:
+concurrency: { group: board-crawl, cancel-in-progress: true }
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: { board: [AQA, OCR] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get install -y poppler-utils
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/papers
+          key: papers-none
+          restore-keys: papers-
+      - run: node tools/board-crawl.js --board=${{ matrix.board }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crawled-${{ matrix.board }}
+          path: data/settings/curriculum/england/crawled.json
