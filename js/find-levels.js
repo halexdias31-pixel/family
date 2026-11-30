@@ -1,6 +1,19 @@
 /* A LEVEL CELL AS REAL LEVELS (O1): a comma is a list and `KS3–GCSE` is every rung from one to the other, so the item is
    under each. An unknown word passes through as itself. Self-contained: check/library-schema.js runs it. */
 /* THE LEVEL FACET'S ANSWER: one level as itself, several as a list (a value per level, like a key stage list). */
+/* ---------- THE LEVEL LADDER, DERIVED (owner, 30 Nov: "KS1, GCSE, KS3 and SATs mixed in one menu") ----------
+   From the one base fact, data/settings/isced.json `school.uk` (years 1-13, each one's key stage, the exam that ends a stage): the Level menu
+   is the key stages in school order, each exam named on its stage (KS4 (GCSE)), never a peer chip; a level on the ladder (a rung) answers its
+   key stages, SATs the key stage its row is (satsStagesOf_); a level off it (AS, 11+, Functional Skills, ESL, University…) answers itself, after. */
+function levelRungsOf_(x) {
+  const out = [], add = v => { if (v && out.indexOf(v) === -1) out.push(v); };
+  levelsOf_(x).forEach(l => {
+    const e = LEVEL_TABLE.find(t => t.level === l);
+    if (l === 'SATs') { const st = satsStagesOf_(x); (st.length ? st : (e ? e.stages : [])).forEach(add); return; }
+    if (e && e.ladder !== false && e.rung && e.stages.length) e.stages.forEach(add); else add(l);
+  });
+  return out;
+}
 function levelOf_(x) {
   const l = levelsOf_(x);
   return l.length > 1 ? l : (l[0] || '');
@@ -29,7 +42,7 @@ function keyStagesAt_(x) {
   const chosen = ((typeof STUFF !== 'undefined' && STUFF && STUFF.filters) || []).filter(f => f && f.field === 'level' && !f.any).map(f => spellKey_(f.value));
   const own = keyStagesOf_(x);
   if (!chosen.length) return own;
-  const st = [].concat(...LEVEL_TABLE.filter(l => chosen.indexOf(spellKey_(l.level)) !== -1).map(l => l.stages));
+  const st = [].concat(SCHOOL_STAGES.filter(k => chosen.indexOf(spellKey_(k)) !== -1), ...LEVEL_TABLE.filter(l => chosen.indexOf(spellKey_(l.level)) !== -1).map(l => l.stages));
   if (!st.length) return own;
   /* a row with its own key stages keeps those the level holds; one with none takes its level's, where the level has just one */
   return own.length ? own.filter(k => st.indexOf(k) !== -1) : st.length === 1 ? st : [];

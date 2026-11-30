@@ -394,7 +394,7 @@ on('card-share', el => { const k = el.getAttribute('data-key') || '', name = (ca
   if (!card) return toast(text_('there-is-nothing-to-share-on'));
   toast(text_('making-a-picture-of-this-profile'));
   rcShareStep_(card);
-  rcPng_(card).then(p => rcHand_(p.blob, String(name).replace(/[^\w-]+/g, '-').slice(0, 40) + '.png', card, name)).catch(rcShareFail_); });
+  rcPng_(card).then(p => rcHand_(p.blob, String(name).replace(/[^\w-]+/g, '-').slice(0, 40) + '.png', card, name, k && cardByKey_(k) ? cardUrl_(k) : '')).catch(rcShareFail_); });
 /* ARRIVING ON ONE, before any kept place; the link then leaves the address, so a reload keeps its own place. */
 function openSharedCard() { let x = null;
   try { x = cardByKey_(new URLSearchParams(location.search).get('card')); if (x) history.replaceState(null, '', location.pathname + location.hash); } catch (e) { oops_(e, 'find:openSharedCard'); }
@@ -435,7 +435,9 @@ const RETIRED_SHELVES = ['@family. textbooks', 'Icons'];
 /* AN ANSWER THAT WENT, by its facet: the textbooks shelf (347), and `Bundles`, which stopped being a kind to ask for (396). */
 const RETIRED_ANSWERS = { shelf: RETIRED_SHELVES, kindLabel: ['Bundles', 'Icons', 'Inserts', 'Content'], documentType: ['Insert'] };
 /* AN ANSWER THAT WAS RENAMED (504): the `Books` shelf is `Writings`; every old hand-made door is behind Find (owner, 28 Nov: two doors). */
-const MOVED_ANSWERS = { shelf: { Books: BIBLE_SHELF }, kindLabel: Object.fromEntries(['Practice', 'Library', 'Learn', 'Videos', 'Coming soon', 'Profiles', 'Booking', 'Tools'].map(d => [d, 'Find'])) };
+/* A LEVEL CHOSEN BEFORE THE LADDER (owner, 30 Nov) is its key stage now: GCSE is KS4, A-Level KS5 (one stage a level, from the levels table). */
+const MOVED_ANSWERS = { shelf: { Books: BIBLE_SHELF },
+  level: Object.fromEntries(LEVEL_TABLE.filter(e => e.ladder !== false && e.rung && e.stages.length === 1 && e.stages[0] !== e.level).map(e => [e.level, e.stages[0]])), kindLabel: Object.fromEntries(['Practice', 'Library', 'Learn', 'Videos', 'Coming soon', 'Profiles', 'Booking', 'Tools'].map(d => [d, 'Find'])) };
 /* A FACET WHOSE KEPT ANSWERS ARE READ AGAIN by a rule rather than a list: a translation (546). */
 const MOVED_BY_FACET = { wText: f => placeTextMoved_(f) };
 const placeChipMoved_ = f => (f && MOVED_ANSWERS[f.field] && MOVED_ANSWERS[f.field][f.value]

@@ -44,6 +44,10 @@ async function look(brk) {
   const bad = [];
   let r;
   try {
+    /* EVERY KIND LOADED FIRST (30 Nov: `ready` is the first items, and later loaders such as hist's land after, so the guest's list was
+       read half-loaded and the check failed by timing). Waits for the student's kinds, up to 20s; a kind truly missing still fails below. */
+    await pg.waitForFunction(s => { const m = [...new Set(stuffItemsBuild_().map(x => x.kind))]; return s.every(k => m.indexOf(k) !== -1); },
+      student, { timeout: 20000, polling: 250 }).catch(() => {});
     if (brk && brk.js) await pg.evaluate(brk.js);
     const before = posted.length;
     r = await pg.evaluate(([student, saves]) => {
