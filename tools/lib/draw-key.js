@@ -14,7 +14,9 @@ function form() {
   const a = src.indexOf('const DRAW_ONE'), b = src.indexOf('function drawMarker_');
   if (a < 0 || b < a) throw new Error('draw-key: js/find-pen.js has no DRAW_ONE form before drawMarker_');
   CTX = vm.createContext({});
-  vm.runInContext(src.slice(a, b) + '\nthis.drawOne_ = drawOne_; this.drawItemOf_ = drawItemOf_; this.DRAW_IS = DRAW_IS; this.DRAW_FRAMES = DRAW_FRAMES;', CTX);
+  /* THE TURN (js/shared.js), which the form's angles are written in. */
+  const shared = fs.readFileSync(path.join(ROOT, 'js/shared.js'), 'utf8'), turn = (/\nconst FULL_TURN = [^\n]*\n/.exec(shared) || [''])[0];
+  vm.runInContext(turn + src.slice(a, b) + '\nthis.drawOne_ = drawOne_; this.drawItemOf_ = drawItemOf_; this.DRAW_IS = DRAW_IS; this.DRAW_FRAMES = DRAW_FRAMES;', CTX);
   return CTX;
 }
 const isOne = v => { try { const d = typeof v === 'string' ? JSON.parse(v) : v; return !!d && d.one === 1 && Array.isArray(d.pieces); } catch (e) { return false; } };

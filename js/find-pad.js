@@ -86,7 +86,7 @@ function padRead1_(g, st) {
   if (rms > PAD_READ_ROUND * r) return st;
   let sweep = 0;
   for (let i = 1; i < n; i++) { let d = Math.atan2(P[i][1] - cy, P[i][0] - cx) - Math.atan2(P[i - 1][1] - cy, P[i - 1][0] - cx); d = (d + 3 * Math.PI) % (2 * Math.PI) - Math.PI; sweep += d; }
-  const deg = Math.abs(sweep) * 180 / Math.PI;
+  const deg = Math.abs(sweep) * HALF_TURN / Math.PI;
   if (deg < PAD_READ_SWEEP) return st;
   const a0 = Math.atan2(P[0][1] - cy, P[0][0] - cx), span = deg >= 330 ? 2 * Math.PI * Math.sign(sweep) : sweep, steps = Math.max(12, Math.round(Math.abs(span) / (Math.PI / 24)));
   const out = [];
@@ -248,8 +248,7 @@ function padTrack_(c, x, y, ts) {
   if (padDist_(c.pm, c.p) >= PAD_ALSO_PX) { c.pm = c.p.slice(); c.tm = ts; }
   /* AND WHEN, BY THE SAMPLE'S OWN CLOCK. § */
   if (ts > c.ts) c.ts = ts;
-  c.hist.push([ts, x, y]);
-  if (c.hist.length > 256) c.hist.splice(0, 128);
+  c.hist.push([ts, x, y]); /* the contact's whole path: it ends with the contact */
 }
 /* WHERE A CONTACT WAS AT A MOMENT: its last sample at or before it. */
 function padPos_(c, t) {
@@ -351,8 +350,7 @@ function padGrid_(svg) {
     const xs = run(V), ys = run(H);
     if (xs && ys) out = { vb, xs, ys };
   }
-  if (PAD_GRIDS.size > 400) PAD_GRIDS.clear();
-  PAD_GRIDS.set(s, out);
+  PAD_GRIDS.set(s, out); /* one per figure on the page: the set is the figures */
   return out;
 }
 /* AND THAT GRID ON THE SCREEN, for one pad at one box size: § */
@@ -463,9 +461,9 @@ function padPlace_(g, at, start) {
   if (g.lat && g.lat.pitch < PAD_FINE_PX) f = padGain_(g, f, start);
   let axis = '';
   if (g.tool === 'ruler' && !start && g.fp) {
-    const dx = f[0] - g.fp[0], dy = f[1] - g.fp[1], a = Math.abs(Math.atan2(dy, dx)) * 180 / Math.PI;
+    const dx = f[0] - g.fp[0], dy = f[1] - g.fp[1], a = Math.abs(Math.atan2(dy, dx)) * HALF_TURN / Math.PI;
     if (Math.hypot(dx, dy) >= PAD_MIN_PX) {
-      if (a <= PAD_LOCK_DEG || a >= 180 - PAD_LOCK_DEG) { f = [f[0], g.fp[1]]; axis = 'x'; }
+      if (a <= PAD_LOCK_DEG || a >= HALF_TURN - PAD_LOCK_DEG) { f = [f[0], g.fp[1]]; axis = 'x'; }
       else if (Math.abs(a - 90) <= PAD_LOCK_DEG) { f = [g.fp[0], f[1]]; axis = 'y'; }
     }
   }
@@ -535,7 +533,7 @@ function padShapeOf_(P, whole) {
     if (prev !== null) { let s = t - prev; if (s > Math.PI) s -= 2 * Math.PI; else if (s < -Math.PI) s += 2 * Math.PI; turn += s; }
     prev = t;
   });
-  const rms = Math.sqrt(sum / n), cover = Math.abs(turn) * 180 / Math.PI;
+  const rms = Math.sqrt(sum / n), cover = Math.abs(turn) * HALF_TURN / Math.PI;
   const a0 = Math.atan2(a[1] - fit.c[1], a[0] - fit.c[0]);
   if (cover >= 300 && rms <= 0.1 * fit.r && worst <= 0.25 * fit.r) return { kind: 'ring', c: fit.c, r: fit.r, a0: a0 };
   /* AN ARC IS HELD TO TIGHTER: § */
@@ -547,8 +545,8 @@ function padEndAt_(g, p, from, home) {
   g.hold = null;
   let f = p, axis = '';
   if (from) {
-    const dx = f[0] - from[0], dy = f[1] - from[1], ang = Math.abs(Math.atan2(dy, dx)) * 180 / Math.PI;
-    if (ang <= PAD_LOCK_DEG || ang >= 180 - PAD_LOCK_DEG) { f = [f[0], from[1]]; axis = 'x'; }
+    const dx = f[0] - from[0], dy = f[1] - from[1], ang = Math.abs(Math.atan2(dy, dx)) * HALF_TURN / Math.PI;
+    if (ang <= PAD_LOCK_DEG || ang >= HALF_TURN - PAD_LOCK_DEG) { f = [f[0], from[1]]; axis = 'x'; }
     else if (Math.abs(ang - 90) <= PAD_LOCK_DEG) { f = [from[0], f[1]]; axis = 'y'; }
   }
   if (home && Math.hypot(f[0] - home[0], f[1] - home[1]) <= PAD_SNAP_OWN) return home.slice();
