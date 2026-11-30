@@ -642,8 +642,8 @@ function drawBooker_() {
   /* A CHILD ASKS A PARENT, NOT THE BUSINESS (398): no price reaches her, so the parent books it. Share stays — it is how she shows them. */
   /* A GUEST BOOKS TOO (owner, 28 Nov: "let the booking go through... as uniform as possible"): the same form, no sign-in asked, only a name and a
      way to reply; it reaches the owner as a request (addLesson → lessonRequest, backend/post-booking.gs). No price is shown to a guest. */
-  const guest = !USER ? '<label>Your name ' + formInput_('id="book-guest-name" maxlength="80" autocomplete="name"') + '</label>'
-    + '<label>Phone or email ' + formInput_('id="book-guest-contact" maxlength="120" autocomplete="email"') + '</label>' : '';
+  const guest = !USER ? cardBlocks_([{ type: 'group', tag: 'label', text: 'Your name ', blocks: [{ type: 'control', attrs: { id: 'book-guest-name', maxlength: '80', autocomplete: 'name' } }] },
+    { type: 'group', tag: 'label', text: 'Phone or email ', blocks: [{ type: 'control', attrs: { id: 'book-guest-contact', maxlength: '120', autocomplete: 'email' } }] }]) : '';
   const foot = (USER && !may_('prices') ? cardBlock_({ type: 'paperNote', look: 'rc-kid', text: KID_ASK_PARENT }) : guest) + policyLinks_('family');
   const money_ = bookBreakdown(L, foot);
 

@@ -11052,7 +11052,8 @@ mic: '<rect x="6.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3.8 8a5.2
 speed: '<path d="M9 1.5v3.5"/><path d="M9 12v3.5"/><path d="M2 8.5h4.5"/><path d="M8 8.5h2"/><path d="M11.5 8.5h4.5"/>',
 };
 function searchPill_(attrs, cls) {
-return `<label class="search-pill${cls ? ' ' + cls : ''}">${tileIcon_('search')}<input type="search" autocomplete="off" enterkeyhint="search" ${attrs}></label>`;
+return cardBlock_({ type: 'group', tag: 'label', look: 'search-pill' + (cls ? ' ' + cls : ''), parts: [tileIcon_('search'),
+{ type: 'control', attrs: cardAttrsOf_('type="search" autocomplete="off" enterkeyhint="search" ' + (attrs || '')) }] });
 }
 function tileIcon_(name) {
 const d = TILE_ICONS[name];
@@ -11274,7 +11275,7 @@ const was = card.querySelector('.vid-frame.intro');
 if (was) { was.remove(); return; }
 const f = document.createElement('div');
 f.className = 'vid-frame intro';
-f.innerHTML = `<iframe src="${esc(introSrc_(el.dataset.file))}" title="Intro video" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+f.innerHTML = cardBlock_({ type: 'media', kind: 'frame', src: introSrc_(el.dataset.file), title: 'Intro video', allow: 'autoplay; fullscreen', full: true });
 const row = el.closest('.tile-row');
 if (row && row.parentNode) row.parentNode.insertBefore(f, row.nextSibling); else card.appendChild(f);
 });

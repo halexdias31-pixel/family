@@ -130,10 +130,13 @@ function measOpen_(el) {
   const tool = floatIs_('ruler', k) ? 'protractor' : 'ruler';
   if (tool === 'protractor') floatClose_('ruler');
   const S = measShape_(tool, k);
-  const html = `<div class="meas-float" role="group" aria-label="${tool === 'protractor' ? 'Protractor: drag it over an angle; turn it by the round handle' : 'Ruler: drag it; turn it by the round handle'}" style="width:${S.w.toFixed(1)}px;height:${S.h.toFixed(1)}px;transform-origin:${S.pin[0].toFixed(1)}px ${S.pin[1].toFixed(1)}px" data-rot="0">`
-    + `<svg class="meas" viewBox="0 0 ${S.w.toFixed(1)} ${S.h.toFixed(1)}" width="${S.w.toFixed(1)}" height="${S.h.toFixed(1)}" aria-hidden="true">${cardBlocks_({ type: 'drawing', node: { el: 'g', kids: S.body } })}</svg>`
-    + `<i class="float-pin" style="left:${S.pin[0].toFixed(1)}px;top:${S.pin[1].toFixed(1)}px" aria-hidden="true"></i>`
-    + tile_({ form: true, look: 'float-turn', aria: 'Turn the ' + tool, html: '<span aria-hidden="true">⟳</span>' }) + '</div>';
+  const w = S.w.toFixed(1), h = S.h.toFixed(1), px = S.pin[0].toFixed(1), py = S.pin[1].toFixed(1);
+  const html = cardBlock_({ type: 'group', look: 'meas-float', attrs: { role: 'group', 'data-rot': '0',
+    'aria-label': tool === 'protractor' ? 'Protractor: drag it over an angle; turn it by the round handle' : 'Ruler: drag it; turn it by the round handle',
+    style: `width:${w}px;height:${h}px;transform-origin:${px}px ${py}px` }, blocks: [
+    { type: 'drawing', node: { el: 'svg', a: { class: 'meas', viewBox: `0 0 ${w} ${h}`, width: w, height: h, 'aria-hidden': 'true' }, kids: [{ el: 'g', kids: S.body }] } },
+    { type: 'group', tag: 'i', look: 'float-pin', attrs: { style: `left:${px}px;top:${py}px`, 'aria-hidden': 'true' } }],
+    tiles: [{ form: true, look: 'float-turn', aria: 'Turn the ' + tool, html: cardBlock_({ type: 'group', tag: 'span', attrs: { 'aria-hidden': 'true' }, text: '⟳' }) }] });
   const f = floatToggle_(tool, k, html);
   if (!f) return;
   /* LANDING OVER THE FIGURE when it is on the screen, else the middle of the window */

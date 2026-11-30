@@ -20,19 +20,19 @@ const CALC_FACE = [
 /* THE DISPLAY: SHIFT and DEG/RAD in small type, the sum, the answer. */
 function calcScreen_(st) {
   const h = calcHtml(st);
-  return cardBlocks_([{ type: 'group', look: 'mc-stat', attrs: { 'aria-hidden': 'true' }, inner: (st.shift ? '<b>SHIFT</b>' : '') + (st.past.length ? '<b>▲</b>' : '') },
+  return cardBlocks_([{ type: 'group', look: 'mc-stat', attrs: { 'aria-hidden': 'true' }, text: [st.shift ? { b: 'SHIFT' } : '', st.past.length ? { b: '▲' } : ''] },
     { type: 'group', look: 'mc-in', inner: h.input }, { type: 'group', look: 'mc-out', inner: h.output || (st.root.length ? '' : '0') }]);
 }
 const calcKeyHtml_ = (k, row) => tile_({ form: true, look: 'mc-btn' + (row > 2 ? ' mc-n' : ' mc-f') + (/^[0-9.]$/.test(k[0]) ? ' mc-d' : '') + (k[0] === '=' ? ' mc-eq' : '') + (k[0] === 'shift' ? ' mc-sh' : '') + (k[0] === 'C' || k[0] === 'del' ? ' mc-clr' : ''),
   act: 'qcalc-key', data: Object.assign({ mc: k[0] }, k[2] ? { alt: k[2] } : {}), aria: k[4] || k[0],
-  html: '<span class="mc-lab">' + cardRuns_(k[1]) + '</span>' + (k[2] ? '<span class="mc-alt">' + cardRuns_(k[3]) + '</span>' : '') });
+  html: cardBlocks_([{ type: 'group', tag: 'span', look: 'mc-lab', text: k[1] }].concat(k[2] ? [{ type: 'group', tag: 'span', look: 'mc-alt', text: k[3] }] : [])) });
 function calcFaceHtml_(key) {
   const st = calcOf_(key);
-  return '<div class="calc' + (st.shift ? ' mc-shifted' : '') + '" data-key="' + esc(key) + '" role="group" aria-label="Calculator">'
-    + '<div class="calc-head"><span class="calc-grip" aria-hidden="true"></span>'
-    + tile_({ form: true, look: 'mc-drg', act: 'qcalc-key', data: { mc: 'drg' }, aria: 'Degrees or radians', label: st.rad ? 'RAD' : 'DEG' }) + '</div>'
-    + '<div class="mc-display" tabindex="0" aria-live="polite" aria-label="Calculator display">' + calcScreen_(st) + '</div>'
-    + CALC_FACE.map((r, i) => '<div class="calc-row' + (i === 2 ? ' calc-row-last' : '') + '">' + r.map(k => calcKeyHtml_(k, i)).join('') + '</div>').join('') + '</div>';
+  return cardBlock_({ type: 'group', look: 'calc' + (st.shift ? ' mc-shifted' : ''), attrs: { 'data-key': key, role: 'group', 'aria-label': 'Calculator' }, blocks: [
+    { type: 'group', look: 'calc-head', blocks: [{ type: 'group', tag: 'span', look: 'calc-grip', attrs: { 'aria-hidden': 'true' } }],
+      tiles: [{ form: true, look: 'mc-drg', act: 'qcalc-key', data: { mc: 'drg' }, aria: 'Degrees or radians', label: st.rad ? 'RAD' : 'DEG' }] },
+    { type: 'group', look: 'mc-display', attrs: { tabindex: '0', 'aria-live': 'polite', 'aria-label': 'Calculator display' }, inner: calcScreen_(st) },
+  ].concat(CALC_FACE.map((r, i) => ({ type: 'group', look: 'calc-row' + (i === 2 ? ' calc-row-last' : ''), inner: r.map(k => calcKeyHtml_(k, i)).join('') }))) });
 }
 /* THE LCD DRAWN AGAIN after a key; a long sum scrolls to where you are typing */
 function calcPaint_(box) {
