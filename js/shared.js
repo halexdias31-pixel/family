@@ -1,5 +1,5 @@
 /* @family. — js/shared.js THE CODE BOTH SIDES RUN (owner queue 29 Nov, unification 2: one codebase front and back): pure functions the site
-   and the backend share, kept once here. The site loads it after core.js; backend/files.json names it, so pullFromGitHub writes it into Apps
+   and the backend share, kept once here. The site loads it after core.js; backend/files.json names it, so the Apps Script workflow pushes it into Apps
    Script as it stands. Pure: nothing at the top level but definitions; no window, document or DOM. */
 /* ---------- from js/data.js ---------- */
 /* ---------- A NAME PRINTED ABOVE ITS OWN HANDLE DOES NOT SAY THE HANDLE TOO § */
