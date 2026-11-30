@@ -197,7 +197,9 @@ function facetTally_(items, facet) {
     if (values) return values;
     values = Object.keys(folded).map(k => ({ value: String(folded[k].best.value), n: folded[k].n, text: facetSay_(facet, String(folded[k].best.value)) }));
     const cmp = answerCmp_(values.map(v => v.text));
-    values.sort((a, b) => cmp(a.text, b.text) || cmpText(a.value, b.value));
+    const ordOf = v => (typeof TOPIC_ORD_ !== 'undefined' && TOPIC_ORD_[v] != null ? TOPIC_ORD_[v] : null);
+    const byNeeds = values.length && values.every(v => ordOf(v.value) != null);
+    values.sort((a, b) => (byNeeds ? ordOf(a.value) - ordOf(b.value) : 0) || cmp(a.text, b.text) || cmpText(a.value, b.value));
     /* A SPEC HEADING IS SAID WHOLE (`full`): "4.6 Inheritance, variation and evolution", never cut at its comma. */
     if (facet.full) values.forEach(v => { v.show = v.text || v.value; }); else shortLabels_(values);
     tellApart_(items, facet, values); if (!facet.full) showFit_(values);

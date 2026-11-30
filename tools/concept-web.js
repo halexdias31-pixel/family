@@ -112,7 +112,8 @@ function draft(d) {
   /* A premise is asked when a template it names is bound to some statement (so it makes questions). */
   const bound = new Set([].concat(...Object.values(M.T.templates || {})));
   concepts.forEach(c => { if (c.from === 'premise' && (c.patterns || []).some(t => bound.has(t))) asked.add(c.id); });
-  const TT = topicTags(concepts); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; });
+  const TT = topicTags(concepts); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; c.order = TT.order[c.id]; c.depth = TT.depth[c.id]; });
+  concepts.sort((x, y) => x.order - y.order);
   return { concepts, asked, ofLeaf, cover };
 }
 
@@ -129,13 +130,19 @@ function topicTags(concepts) {
     ((by[id] || {}).needs || []).forEach(n => { if (!by[n.concept]) return; s.add(n.concept); reach(n.concept).forEach(x => s.add(x)); });
     return s;
   };
+  /* THE NEEDS ORDER (owner 30 Nov): a concept after everything it needs (depth from the premises); among peers at one depth, the one more
+     concepts need (directly or through others) first; the id only for a true tie. Every list below is in this order, never A–Z or by count. */
+  const depth = {}, dOf = id => depth[id] != null ? depth[id] : (depth[id] = 0, depth[id] = 1 + Math.max(-1, ...((by[id] || {}).needs || []).filter(n => by[n.concept]).map(n => dOf(n.concept))));
+  const neededBy = {}; concepts.forEach(c => reach(c.id).forEach(x => { neededBy[x] = (neededBy[x] || 0) + 1; }));
+  const order = {}; concepts.map(c => c.id).sort((a, b) => dOf(a) - dOf(b) || (neededBy[b] || 0) - (neededBy[a] || 0) || (a < b ? -1 : 1)).forEach((id, i) => { order[id] = i; });
+  const inOrder = ids => [...new Set(ids.sort((a, b) => order[a] - order[b]).map(i => by[i].name))];
   const rests = {}, under = {};
   concepts.forEach(c => {
     const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise').concat(c.from === 'premise' ? [c.id] : []);
-    rests[c.id] = ps.length ? [...new Set(ps.map(i => by[i].name))].sort() : [UNLINKED];
-    under[c.id] = [...new Set(all.filter(i => by[i].from !== 'premise').map(i => by[i].name))].sort();
+    rests[c.id] = ps.length ? inOrder(ps) : [UNLINKED];
+    under[c.id] = inOrder(all.filter(i => by[i].from !== 'premise'));
   });
-  return { rests, under };
+  return { rests, under, order, depth };
 }
 
 /* THE GAP COUNTERS (docs/concept-web.md section 1): each may only fall; loops must be 0. */
