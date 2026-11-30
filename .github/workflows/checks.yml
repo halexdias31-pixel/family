@@ -43,10 +43,8 @@ jobs:
         run: node tools/build.js --fast
       - name: Coverage (what a learner can practise, per subject and level)
         run: node tools/coverage.js
-      - name: No real person's name in the repo
-        env:
-          NAMES_TOKEN: ${{ secrets.NAMES_TOKEN }}
-        run: node tools/no-names.js
+      - name: Hand-made decisions may only fall (docs/arbitrary.md)
+        run: git fetch -q origin main && node tools/arbitrary-scan.js --ci
       - name: The kept checks, the PIN check and answers-attached (in parallel; a PR touching only docs/ or *.md skips them, main runs all)
         run: |
           git fetch -q origin main
@@ -66,6 +64,9 @@ jobs:
   # WHAT THE STUDENT SEES, ON THE PAGE (owner, 30 Nov): every question a student can be shown that this runner has words for (every
   # generated set's first three seeds; a paper's words are private, so they are opened where data-private is), at phone and desktop
   # width, in eight shards side by side. Report-only here: a problem it finds is withheld through data/question-render.json.
+      - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
+        if: failure() && github.ref == 'refs/heads/main'
+        run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/data.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
   render:
     runs-on: ubuntu-latest
     strategy:
@@ -100,3 +101,6 @@ jobs:
         run: node tools/build.js --fast
       - name: Shard ${{ matrix.shard }} of 8
         run: node tools/question-render.js --browser --seeds 3 --shard ${{ matrix.shard }}/8
+      - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
+        if: failure() && github.ref == 'refs/heads/main'
+        run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/data.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true

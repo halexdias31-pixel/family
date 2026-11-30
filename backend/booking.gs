@@ -376,7 +376,7 @@ function lessonOccurPure_(it, untilDay) {
   const gap = r.FREQ === 'DAILY' ? 1440 * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0;
   if (!gap) keep(s);
   else {
-    const days = (r.BYDAY || '').split(',').map(d => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
+    const days = (r.BYDAY || '').split(',').map(d => SHARED_SETTINGS.days.map(([, day]) => day.slice(0, 2).toUpperCase()).indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
     const d0 = Math.floor(s / 1440), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * 1440, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
     const base = wk ? mon * 1440 + tod : s;
     let n = 0;
@@ -406,7 +406,7 @@ function lessonPlanPure_(it, endDay) {
 }
 /* THE TUTOR'S YES IN ADVANCE: every hour each occurrence touches is ticked in their availability (`availSet` codes, m09 to su20). Pure. */
 function lessonInAvailPure_(dates, minutes, avail) {
-  const pre = ['m', 'tu', 'w', 'th', 'f', 'sa', 'su'], mins = Math.max(1, N(minutes) || 60);
+  const pre = AVAIL_DAYS.map(([code]) => code), mins = Math.max(1, N(minutes) || 60);
   return (dates || []).length > 0 && dates.every(o => { const s = lsMin_(o); if (s == null) return false;
     for (let m = s; m < s + mins; m = (Math.floor(m / 60) + 1) * 60) { const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
       if (!avail[pre[(d + 3) % 7] + String(h).padStart(2, '0')]) return false; }
@@ -416,7 +416,7 @@ function lessonInAvailPure_(dates, minutes, avail) {
    AVAIL_HOURS) not touched, in the seven days from `nowIso`, by a timed Docket event (its `minutes`, else an hour; a bare day blocks the day)
    or a lesson they teach. `items` the Docket's items, `lessons` [{ dates, minutes }]. The codes, comma-separated (availSet reads them). Pure. */
 function availFromGapsPure_(items, lessons, nowIso) {
-  const pre = ['m', 'tu', 'w', 'th', 'f', 'sa', 'su'], d0 = S(nowIso).slice(0, 10), lo = lsMin_(d0 + 'T00:00');
+  const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, 10), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';
   const hi = lo + AVAIL_DAYS.length * 1440, to = lsIso_(hi).slice(0, 10), busy = {};
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
@@ -502,7 +502,7 @@ function lessonClashPure_(dates, minutes, others) {
    private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `meet` link (the Join button). Pure. */
 const LESSON_MONEY = ['totalPence', 'perLessonPence', 'seatPence', 'paid'];
 function lessonForViewerPure_(ls, as) {
-  if (!ls || ['payer', 'admin', 'tutor', 'learner', 'child'].indexOf(as) < 0) return null;
+  if (!ls || ITEM_CELL_KINDS.lessons.viewers.sees.indexOf(as) < 0) return null;
   const o = JSON.parse(JSON.stringify(ls));
   if (as === 'child' || as === 'tutor' || (as === 'learner' && S(ls.payerId) !== S(ls.learnerId))) LESSON_MONEY.forEach(k => { delete o[k]; });
   if (as !== 'admin') delete o.paid;

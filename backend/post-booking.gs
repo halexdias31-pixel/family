@@ -270,7 +270,7 @@ function moveTell_(j, act, me, text, target, others) {
    money counts only from that day (`from`) to the end date. A guest is asked to sign in (owner, 30 Nov).
    tools/lesson-book.js checks it. */
 const LESSON_DMY_ = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
-const LESSON_DAYS_ = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const LESSON_DAYS_ = SHARED_SETTINGS.days.map(([, day]) => day);
 /* A GOOGLE MEET LINK, or '' (nothing else is shown as a Join button). */
 const lessonMeet_ = v => { const m = /^https:\/\/meet\.google\.com\/[a-z]{3,4}-[a-z]{4}-[a-z]{3,4}$/.exec(S(v).trim()); return m ? m[0] : ''; };
 /* ITS PRICE BY THE RULES (serverPrice_, the site's own priceFrom): pence in all and per lesson, the tutor's pay; null when it cannot be priced. */
@@ -597,7 +597,7 @@ function postLessonCame_(body, action, began) {
     const t = read(TAB.people), row = t.rows.find(r => lessonsOfRow_(r).some(x => S(x.id) === S(body.lessonId)));
     if (!row) return refuse_('err-no-lesson', 'not-found');
     const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId)), as = lessonViewAs_(me, ls);
-    if (['payer', 'admin', 'tutor'].indexOf(as) < 0) return jsonOut({ error: 'Only the family who pays, the tutor or the owner can say who came.', why: 'not-yours' });
+    if (ITEM_CELL_KINDS.lessons.viewers.came.indexOf(as) < 0) return jsonOut({ error: 'Only the family who pays, the tutor or the owner can say who came.', why: 'not-yours' });
     if (!ls.varies) return jsonOut({ error: 'This lesson has the same learners every week.' });
     if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(lsIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, 16)).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' });
     const full = Math.round(N(ls.minutes) || 60), may = lessonAllWhoPure_(ls), rec = {};

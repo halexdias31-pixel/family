@@ -1107,8 +1107,8 @@ function teachesOf_(r) {
 }
 
 /* ---------- A QUALIFICATION AS ITS PARTS, AND THE SENTENCE OFF THE SAME PARTS § */
-const QUAL_CERTS = ['PGCE', 'QTS', 'DBS', 'First Aid', 'DofE Gold'];
-const QUAL_CERT_LEVELS = ['Basic', 'Standard', 'Enhanced'];
+const QUAL_CERTS = SHARED_SETTINGS.levels.quals.certs.subjects;
+const QUAL_CERT_LEVELS = SHARED_SETTINGS.levels.quals.certs.levels;
 function qualsParts_(r) {
   const isIn = (list, v) => list.some(x => key(x) === key(v));
   return qualsList_(r).filter(q => S(q.subject)).map(q => ({

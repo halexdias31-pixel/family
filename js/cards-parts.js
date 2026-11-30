@@ -432,6 +432,8 @@ const PERSON_PARTS_ = {
   /* WHERE: the venues they picked, then their town and how far they travel from it. */
   places: t => profPlaces_(profList_(t.venues).concat(profTravel_(t) ? [profTravel_(t)] : [])),
   hours: t => profAvail_(t),
+  /* THE LIMITS A BOOKING MUST FIT (ages, class size, lesson length), answering the form's how-many question (`asks` n). */
+  limits: t => profTagRow_('prof-facts', profFacts_(t).map(text => ({ pill: true, text }))),
   /* SAFETY: DBS checked and when, and the references their application named (tutorOut_ dbsOn, refs). */
   safety: t => profTagRow_('prof-facts', profSafety_(t).map(text => ({ pill: true, text }))),
   photos: t => (Array.isArray(t.photos) && t.photos.length ? { type: 'photos', srcs: t.photos.map(u => pic(u)), more: 4 } : null),

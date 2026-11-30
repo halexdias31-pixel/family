@@ -121,7 +121,7 @@ function openJobs_() {
 /* ---------- `weekGrid` AND `initWeek` STOOD HERE — `Your week`, FOLDED INTO THE TIMETABLE § */
 
 /* ---------- WHICH DAYS A SESSION RUNS ON, AND WHETHER IT IS RUNNING ON ONE § */
-const DAY3_ = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const DAY3_ = SHARED_SETTINGS.days.map(([, day]) => day.slice(0, 3).toLowerCase());
 
 /** The days a job runs on, Monday-first indices — every day of `Monday, Friday`, not the first. */
 function jobDays_(j) {
