@@ -953,7 +953,7 @@ const KEEP_BOOKED = [
   { id: 'sunday-email-hour', fn: () => digestKeepBooked_(), what: 'the Sunday email kept at weekly_digest_hour', when: {} },
   { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import kept booked', when: { libImportHourly: 'every hour' } },
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
-  { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: 'every day, about 4am', ledgerBackupNightly: 'every day, about 2am', quotaNightly: 'every day, about 11pm' } },
+  { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: "every day, in the owner's night", ledgerBackupNightly: "every day, in the owner's night", quotaNightly: "every day, in the owner's night", alarmFlush: 'every hour' } },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
   { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted 30 days after it finished and a re-run did nothing', when: {} },
   { id: 'docket-inbox', fn: () => withWriteLock_(() => docketInboxRun_(), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }
@@ -964,9 +964,8 @@ const SETUP_RUN_FN = 'setupRun';
 
 /* A BACKUP GOES 30 DAYS AFTER WHAT IT PROTECTS IS PROVEN (owner, 30 Nov: kept a month, nothing manual): its one-off job finished
    (MIGRATED_<id>) and a re-run of it then did nothing ("nothing ..."), recorded as VERIFIED_<id>; 30 days after that the job's `backups`
-   tabs delete themselves. A re-run that did something keeps them. The nightly Ledger copy (nightly.gs) covers the whole book besides.
+   tabs delete themselves (settings.json safety.keepDays). A re-run that did something keeps them. The nightly Ledger copy (nightly.gs) covers the whole book besides.
    The PIN backup is per person instead, dropped at each one's sign-in against the hash (booking.gs authPinBackupDrop_). */
-const BACKUP_KEEP_DAYS = 30;
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
   MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id]) && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
@@ -974,7 +973,7 @@ function backupsExpire_() {
     if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
     props.setProperty('VERIFIED_' + m.id, new Date().toISOString());
   });
-  const old = Date.now() - BACKUP_KEEP_DAYS * 864e5;
+  const old = Date.now() - SHARED_SETTINGS.safety.keepDays * DAY_MS_;
   let ss = null;
   MIGRATIONS.filter(m => (m.backups || []).length && all['VERIFIED_' + m.id] && Date.parse(all['VERIFIED_' + m.id]) < old).forEach(m => {
     ss = ss || read(TAB.people).sheet.getParent();
