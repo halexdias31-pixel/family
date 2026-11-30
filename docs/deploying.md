@@ -1,8 +1,13 @@
 # Deploying the backend — the whole story
 
-## After a change is merged: three steps
+## After a change is merged: it deploys itself (30 Nov)
 
-1. **Pull.** Open the Apps Script project and press the GitHub Assistant's **↓** (pull) arrow.
+The clasp workflow (`.github/workflows/apps-script.yml`) is live: its secrets are set, and on every push to `main` that changes
+`backend/`, the workflow, or a site file `backend/files.json` names as `../js/x.js` (the code both sides run, unification 2), it builds,
+copies those js files into `backend/js/` (deploy only, never committed), runs `clasp push --force` and updates the Active deployment.
+By hand, only if that run failed:
+
+1. **Pull.** Run `pullFromGitHub` in the Apps Script editor (it reads the same files.json, the `../js/` entries included).
 2. **Deploy.** Deploy → Manage deployments → edit the web app → Version: **New version** → Deploy.
 3. **Open the site once**, signed in as an admin.
 
@@ -41,21 +46,21 @@ Moved out of CLAUDE.md on 18 Oct 2026, verbatim; CLAUDE.md keeps the table and a
 | What changed | How it goes live |
 |---|---|
 | `index.html`, `js/`, `style.css` | `git push` → GitHub Pages. About a minute. |
-| `backend/*.gs` | push to `main`, then run **`pullFromGitHub`** in the Apps Script editor. |
+| `backend/*.gs`, and the js/ files backend/files.json names | merge to `main`: the clasp workflow pushes and deploys. |
 | Spreadsheet contents | Immediately — *if* the edit watch is installed. See below. |
 
-### Two routes, and the one that is actually used pulls
+### Two routes: the clasp workflow (in use), and pullFromGitHub (the fallback)
 
 There are two ways `backend/` reaches Apps Script and they run in opposite directions:
 
 - **`pullFromGitHub` in `backend/sync.gs`** — run from the function dropdown in the Apps Script
   editor. It downloads `backend/` from `main` over `raw.githubusercontent.com` and writes it into
-  the project through the Apps Script API. **This is the one in use.** No terminal, no token stored
+  the project through the Apps Script API. **The fallback** when a workflow run fails. No terminal, no token stored
   anywhere, nothing to configure beyond the API switch. `previewFromGitHub` does the same read and
   writes nothing — run it first, every time, because it is the only thing that shows a **deletion**
   before it happens.
-- **The clasp workflow is gone** (unify K, 21 Nov): `pullFromGitHub` is the one deploy route, and tools/one-import.js
-  fails the build if a second (clasp, a workflow, a tool that writes the project) appears. The history below is why.
+- **The clasp workflow** (`.github/workflows/apps-script.yml`): **the route in use** (its secrets are set; checked 30 Nov). It runs
+  on merge as above. The history below is from before its secrets were set.
 
 **The workflow failed nine times out of nine and every failure was the same line**: `SCRIPT_ID` and
 `CLASP_CREDENTIALS` are not set. They are not set because that route was never taken. It now
