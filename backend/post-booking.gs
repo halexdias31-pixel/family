@@ -305,7 +305,7 @@ function lessonSave_(t, row, list, places, routes) {
 }
 /* WHO, WHEN, WHERE AND WHAT IT COSTS, checked once for a new lesson and for an event made a lesson. `it` is the event (start, rrule, rdate,
    exdate, moved); the result is { error } or { ls, tutor, learner } — the lesson not yet saved. */
-function lessonShape_(me, body, it) {
+function lessonShape_(me, body, it, opts) {
   const admin = rankAtLeast_(me, 'admin');
   /* WHO IT IS FOR: an id, else a child of theirs by name (the booking form's), else themselves. */
   const byName = S(body.learner) ? acceptedChildren(S(me.person_id)).find(c => key(personDisplayName(c)) === key(body.learner) || key(c.first_name) === key(body.learner)) : null;
@@ -345,7 +345,9 @@ function lessonShape_(me, body, it) {
   if (!plan.term || !dates.length) return { error: 'No lesson falls between the start date and the end date.' };
   /* THE TUTOR'S YES IN ADVANCE, and nobody booked twice. */
   /* WHO CAN TAKE IT (canTakePure_): what they teach, nothing else on those actual dates (tutorBusy_), and time to get there (tutorLead_). */
-  const cant = canTakePure_(qualsList_(tutor), body.subject || it.subject, body.level || it.level, dates, minutes, tutorBusy_(tutor, dates[dates.length - 1]), tutorLead_(tutor, place, dates[0]));
+  /* A STANDING ARRANGEMENT (`opts.standing`, server-side only: the regular clients' sessions moved in, owner 29 Nov) is a fact already
+     agreed, not a request: who-can-take is not asked of it (the owner's Docket holds those same lessons as events, so it read as busy). */
+  const cant = opts && opts.standing ? '' : canTakePure_(qualsList_(tutor), body.subject || it.subject, body.level || it.level, dates, minutes, tutorBusy_(tutor, dates[dates.length - 1]), tutorLead_(tutor, place, dates[0]));
   if (cant === 'subject') return { error: personDisplayName(tutor) + ' does not teach that subject at that level.', why: 'not-theirs' };
   if (cant) return { error: personDisplayName(tutor) + ' is not free then (with time to get there): choose a time in a gap in their Docket.', why: 'not-free' };
   /* THE VENUE AND ROOM HELD TO THEIR DECLARATION (kinds.json booking fields), refused when too long, never cut. */

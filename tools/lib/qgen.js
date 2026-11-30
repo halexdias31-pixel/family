@@ -85,7 +85,7 @@ const CU = () => require('./curriculum.js');
 function cfg(e) {
   const g = (e && e.T && e.T.gen) || {}, CC = String(e.country).toUpperCase();
   return { set_prefix: g.set_prefix || SET_PREFIX + CC + '-', row_prefix: g.row_prefix || 'Q-GEN-' + CC + '-', strip: g.strip != null ? g.strip : stem(e.T),
-    key: g.key || 'node', levels: [].concat(g.level || []), tiers: g.tiers || {}, rows: g.rows || {}, subject: g.subject || '',
+    key: g.key || 'node', levels: [].concat(g.level || []), tiers: g.tiers || {}, rows: g.rows || {}, subject: g.subject || '', largest: g.largest || {},
     row: Object.assign({ key_stage: 'KS4', band_type: 'stage', band_value: 'GCSE', level: 'GCSE', tier: 'Foundation' }, g.row || {}) };
 }
 /* THE DOTTED STEM every node id of a tree shares ("xx.ma." for xx.ma, xx.ma.num, ...), cut from its set ids. */
@@ -98,6 +98,10 @@ function stem(T) {
 function bind(t, node, e) {
   const c = cfg(e), b = Object.assign({}, t);
   b[c.key] = node; b._node = node; b._key = c.key; b._cc = e.country; b._sub = e.subject;
+  /* THE LEVEL'S LARGEST NUMBER (owner, 30 Nov: a question's numbers come from its level, one fact a level, `gen.largest`, the national
+     curriculum's own wording): the first level the node is taught at; none (KS3, GCSE) is unbounded. */
+  const n = (e.T.nodes || []).find(x => x.id === node), l = c.levels.find(x => ((n && n.levels) || []).includes(x));
+  b._largest = l && c.largest[l] ? +c.largest[l] : Infinity;
   return b;
 }
 const liveTable = t => { const e = CU().entries().find(x => x.country === t._cc && x.subject === (t._sub || 'maths')); return e ? e.T : { nodes: [] }; };
@@ -127,14 +131,22 @@ function make(t, nums, D) {
   return q;
 }
 /* ONE QUESTION FROM A SEED: numbers drawn until the conditions hold (a template that cannot meet them in 5000 draws is broken). */
+const OVER_LEVEL = new Set();
 function generate(t, seed, D) {
   const r = rng(hash(tplId(t, D)) ^ seed);
+  let over = null;
   for (let i = 0; i < 5000; i++) {
     const nums = varNames(t).map(k => { const [lo, hi] = t.vars[k]; return lo + Math.floor(r() * (hi - lo + 1)); });
     if (!nums.every((n, j) => inRange(t, varNames(t)[j], n))) continue;
     const env = {}; varNames(t).forEach((k, j) => { env[k] = nums[j]; });
-    if (meets(t, env)) return make(t, nums, D);
+    if (!meets(t, env)) continue;
+    const q = make(t, nums, D);
+    /* every number the question shows or answers (its words and its key), within its level's largest */
+    if (t._largest !== Infinity && (String(q.text) + ' ' + String(q.key)).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g)?.some(v => +v > t._largest)) { over = over || q; continue; }
+    return q;
   }
+  /* A TEMPLATE THAT CANNOT FIT ITS LEVEL at all is bound to the wrong level: its own numbers, and named for the check (OVER_LEVEL). */
+  if (over) { OVER_LEVEL.add(t.id + ' @ ' + t._node); return over; }
   throw new Error('template ' + tplId(t, D) + ' found no numbers meeting its conditions');
 }
 
@@ -176,7 +188,9 @@ function setNode(pid, E) {
   for (const e of E || CU().entries()) { const node = nodeOfSet(pid, e); if (node) return { e, node }; }
   return null;
 }
-const rowId = (q, e) => cfg(e).row_prefix + q.template.replace('.', '-') + '-' + q.nums.map(n => (n < 0 ? 'm' + -n : String(n))).join('-');
+/* A QUESTION'S ID IS ITS PLACE, NOT ITS NUMBERS (owner, 30 Nov: children never lose progress): its set, its template and its place in the
+   template's fixed set, so a change of numbers keeps the id; a question an older id named stays, inactive (tools/gen-questions.js). */
+const rowId = (q, e, j) => cfg(e).row_prefix + setOf(q.node, e).slice(cfg(e).set_prefix.length) + '-' + q.template.split('.')[0] + '-' + j;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const html = s => esc(s).replace(/\^(-?\d+)/g, '<sup>$1</sup>');
 
@@ -208,8 +222,8 @@ function emit(T, E) {
       band_type: R.band_type, band_value: R.band_value, level: R.level, tier: R === c.row ? tierOf(n, c) : R.tier, company: COMPANY, document_type: 'Question set',
       trackable: 'True', printable: 'False', active: 'True' });
     let k = 0;
-    list.forEach(t => fixed(t, D).forEach(q => {
-      const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
+    list.forEach(t => fixed(t, D).forEach((q, j) => {
+      const id = rowId(q, e, j + 1), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
         active: 'True', lib_has: q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
       if (q.diagram) r.figure = q.diagram.kind;
       if (idea[node]) r.idea_id = idea[node];
@@ -252,5 +266,5 @@ function ideaOfNode(D) {
 /* A GENERATED SET'S IDEA ('' when none, null when the set is no country's generated set). */
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
-module.exports = { TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
+module.exports = { OVER_LEVEL, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
   setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem };
