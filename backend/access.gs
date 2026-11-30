@@ -378,7 +378,7 @@ function sessionsToLessons29NovRun_() {
         let c = null; try { c = JSON.parse(S(row && row.lessons)); } catch (e) { c = null; }
         const list = c && Array.isArray(c.places) ? c.places : [], was = placeFindPure_(list, '', name);
         const pc = (/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i.exec(S(d.address)) || [''])[0];
-        const p = { id: was ? S(was.id) : 'PL-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), name,
+        const p = { id: was ? S(was.id) : newId_('PL-'), name,
           address: online ? '' : S(d.address).slice(0, 160), postcode: pc.toUpperCase().slice(0, 10), meet };
         placeId = p.id;
         return lessonSave_(t, row, lessonsOfRow_(row), list.filter(x => x !== was).concat([p]));
