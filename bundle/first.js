@@ -7524,47 +7524,13 @@ if (whoseAtLeast_('staff')) return 'You teach here. Your hours, pricing and term
 if (rank_(whose_()) === 'student') return 'A parent links you to their account from theirs.';
 return '';
 }
-const rolesPickable_ = () => !!whose_() && rank_(whose_()) === 'client';
 function rolesCard_() {
-const name = brand('name', '@family.');
-const can = rolesPickable_() ? ROLE_PICKS.filter(([r]) => r !== 'tutor') : [];
-const picks = can.length ? [{ type: 'formRow', label: 'You are', control: { kind: 'select', look: 'role-pick-in', aria: 'Your role', value: 'client',
-options: can.map(([r, label]) => ({ value: r, text: label, data: { 'role-pick': r } })) } },
-{ type: 'tiles', tiles: [{ act: 'roles-save' }] }] : [];
+const w = whose_(), held = w ? heldRoles(w) : [];
+const rows = ROLE_IDS.filter(r => r !== 'client' && ROLES_.ids[r].signIn !== false && held.indexOf(r) !== -1).map(r => ({ type: 'text', look: 'role-line', text: ROLES_.ids[r].label }))
+.concat(kidsLinked_().length ? [{ type: 'text', look: 'role-line', text: ROLES_.ids.client.label + ': a child is linked to you' }] : []);
 const said = rolesSaid_();
-return setCard_({ card: 'acct:roles', title: 'Your roles', state: lensOn_() ? 'locked' : '', body: picks.concat(picks.length || said ? [{ type: 'paperNote', look: 'roles-said', live: true, text: said }] : []) });
+return setCard_({ card: 'acct:roles', title: 'Your roles', state: lensOn_() ? 'locked' : '', body: rows.concat(said ? [{ type: 'paperNote', look: 'roles-said', live: true, text: said }] : []) });
 }
-const rolesPicked_ = card => {
-const b = card.querySelector('[data-role-pick]:checked');
-if (!b) return [];
-return [b.dataset.rolePick].concat(USER && USER.tutorPending && tutorHeld_() ? ['tutor'] : []);
-};
-on('roles-save', el => {
-const card = el.closest('.card');
-if (!USER || !card) return;
-const said = card.querySelector('.roles-said');
-const roles = rolesPicked_(card);
-if (!roles.length) return;
-send_({ action: 'setMyRoles', name: USER.name, personId: USER.personId || '', roles },
-{ button: el, where: said || undefined, saying: 'Saving…', lock: card })
-.then(d => {
-USER.role = d.role || USER.role;
-USER.roles = Array.isArray(d.roles) ? d.roles : USER.roles;
-USER.tutorPending = !!d.tutorPending;
-if (d.rank) USER.rank = String(d.rank);
-if (d.notify) USER.profile = Object.assign({}, USER.profile || {}, { notify: d.notify });
-saveUser_();
-toast(d.changed ? 'Role saved' : text_('nothing-changed'));
-if (d.changed) { try { repaint(true); } catch (e) { oops_(e, 'me:rolesCard_') } try { load(); } catch (e) { oops_(e, 'me:rolesCard_') } }
-const now = document.querySelector('.roles-card .roles-said');
-if (now) now.textContent = d.changed && rolesPickable_() && !USER.tutorPending ? text_('saved') : rolesSaid_();
-})
-.catch(err => {
-if (!err || !err.refused) return;
-const live = document.querySelector('#s-stuff .roles-card') || card;
-[].forEach.call(live.querySelectorAll('[data-role-pick]'), b => { b.selected = b.dataset.rolePick === 'client'; });
-});
-});
 let NOTIFY_SAID = { pid: '', text: '' };
 const notifyList_ = () => {
 const n = whose_() && whose_().profile && whose_().profile.notify;
@@ -10984,8 +10950,8 @@ return progRow_('Q' + (q.qNumber != null && q.qNumber !== '' ? q.qNumber + (q.qP
 });
 return progressOpen_('paper:' + pp.id, progRow_(progressPaperName_(pp.x), sums), [{ type: 'group', look: 'prog-qs', blocks: qs }]);
 });
-const untouched = sr.untouched ? [progRow_('Not started', sr.untouched + (sr.untouched === 1 ? ' paper' : ' papers'))] : [];
 const name = sr.name.charAt(0).toUpperCase() + sr.name.slice(1);
+const untouched = sr.untouched ? [progRow_(name + ': not started', sr.untouched + (sr.untouched === 1 ? ' paper' : ' papers'))] : [];
 const sums = (of ? progressPct_(got, of) + '% marks · ' : '') + (left ? left + ' left' : 'all done');
 return progressOpen_('src:' + sr.name, progRow_(name, sums), [{ type: 'group', look: 'prog-qs', blocks: lines.concat(untouched) }], 'prog-src');
 }

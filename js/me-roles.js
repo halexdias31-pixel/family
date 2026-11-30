@@ -325,62 +325,14 @@ function rolesSaid_() {
   if (rank_(whose_()) === 'student') return 'A parent links you to their account from theirs.';
   return '';
 }
-/* THE CHOICE THE CARD OFFERS: only a Client has one. A waiting Tutor keeps the old row's tutor alongside it (`rolesPicked_`). */
-const rolesPickable_ = () => !!whose_() && rank_(whose_()) === 'client';
+/* YOUR ROLES (owner, 30 Nov): the stored roles (admin, tutor, student), each a line; client is never stored here but derived, a line while a child is linked to you. */
 function rolesCard_() {
-  const name = brand('name', '@family.');
-  /* ONE ROW, THE PHONE'S OWN PICKER, and no notes under it (469: the owner, "so much filler space"). */
-  const can = rolesPickable_() ? ROLE_PICKS.filter(([r]) => r !== 'tutor') : [];
-  const picks = can.length ? [{ type: 'formRow', label: 'You are', control: { kind: 'select', look: 'role-pick-in', aria: 'Your role', value: 'client',
-      options: can.map(([r, label]) => ({ value: r, text: label, data: { 'role-pick': r } })) } },
-    { type: 'tiles', tiles: [{ act: 'roles-save' }] }] : [];
+  const w = whose_(), held = w ? heldRoles(w) : [];
+  const rows = ROLE_IDS.filter(r => r !== 'client' && ROLES_.ids[r].signIn !== false && held.indexOf(r) !== -1).map(r => ({ type: 'text', look: 'role-line', text: ROLES_.ids[r].label }))
+    .concat(kidsLinked_().length ? [{ type: 'text', look: 'role-line', text: ROLES_.ids.client.label + ': a child is linked to you' }] : []);
   const said = rolesSaid_();
-  return setCard_({ card: 'acct:roles', title: 'Your roles', state: lensOn_() ? 'locked' : '', body: picks.concat(picks.length || said ? [{ type: 'paperNote', look: 'roles-said', live: true, text: said }] : []) });
+  return setCard_({ card: 'acct:roles', title: 'Your roles', state: lensOn_() ? 'locked' : '', body: rows.concat(said ? [{ type: 'paperNote', look: 'roles-said', live: true, text: said }] : []) });
 }
-/* WHAT A SAVE POSTS: the one choice, and a waiting Tutor's `tutor`, which is kept, not added (the server refuses adding it). */
-const rolesPicked_ = card => {
-  const b = card.querySelector('[data-role-pick]:checked');
-  if (!b) return [];
-  return [b.dataset.rolePick].concat(USER && USER.tutorPending && tutorHeld_() ? ['tutor'] : []);
-};
-
-on('roles-save', el => {
-  const card = el.closest('.card');
-  if (!USER || !card) return;
-  const said = card.querySelector('.roles-said');
-  const roles = rolesPicked_(card);
-  if (!roles.length) return;
-  send_({ action: 'setMyRoles', name: USER.name, personId: USER.personId || '', roles },
-        { button: el, where: said || undefined, saying: 'Saving…', lock: card })
-    .then(d => {
-      /* THE SERVER'S ANSWER IS WHAT YOU ARE NOW, not the ticks: it may have kept an admin's
-         `admin`, and only it knows whether the Tutor tick is waiting. Kept like every other field
-         of `USER`, so a reload does not undo it. */
-      USER.role = d.role || USER.role;
-      USER.roles = Array.isArray(d.roles) ? d.roles : USER.roles;
-      USER.tutorPending = !!d.tutorPending;
-      if (d.rank) USER.rank = String(d.rank);
-      /* AND WHICH EMAILS REACH YOU NOW — they follow the roles (`notifyOf_`), so the Notifications card
-         is redrawn from the server's list with them. An older backend sends none and the card keeps its own. */
-      if (d.notify) USER.profile = Object.assign({}, USER.profile || {}, { notify: d.notify });
-      saveUser_();
-      toast(d.changed ? 'Role saved' : text_('nothing-changed'));
-      /* THE COLUMN IS DRAWN FROM THE ROLE — which pages of fields, the agreement card — so it is
-         drawn again; then the payload, because who is a tutor is in it. */
-      if (d.changed) { try { repaint(true); } catch (e) { oops_(e, 'me:rolesCard_') } try { load(); } catch (e) { oops_(e, 'me:rolesCard_') } }
-      const now = document.querySelector('.roles-card .roles-said');
-      if (now) now.textContent = d.changed && rolesPickable_() && !USER.tutorPending ? text_('saved') : rolesSaid_();
-    })
-    /* A REFUSAL PUTS THE CHOICE BACK TO WHAT YOU HOLD — Client, the only rank the card is drawn with a choice for. */
-    .catch(err => {
-      if (!err || !err.refused) return;
-      /* THE CARD ON THE PAGE NOW, as the success path asks: the payload arriving mid-request
-         repaints the column, and the card held from the press would then be a detached copy. */
-      const live = document.querySelector('#s-stuff .roles-card') || card;
-      [].forEach.call(live.querySelectorAll('[data-role-pick]'), b => { b.selected = b.dataset.rolePick === 'client'; });
-    });
-});
-
 /* ---------- NOTIFICATIONS: WHAT @family. EMAILS YOU, AND WHAT YOU CAN TURN OFF § */
 /* WHAT THE LINE UNDER THE TICKS SAYS AFTER ONE IS SAVED, kept as state for `HANDLE_SAID`'s reason: § */
 let NOTIFY_SAID = { pid: '', text: '' };

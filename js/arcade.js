@@ -632,8 +632,9 @@ function progressSourceRow_(sr) {
     });
     return progressOpen_('paper:' + pp.id, progRow_(progressPaperName_(pp.x), sums), [{ type: 'group', look: 'prog-qs', blocks: qs }]);
   });
-  const untouched = sr.untouched ? [progRow_('Not started', sr.untouched + (sr.untouched === 1 ? ' paper' : ' papers'))] : [];
   const name = sr.name.charAt(0).toUpperCase() + sr.name.slice(1);
+  /* THE LINE SAYS ITS SUBJECT (owner, 30 Nov): "Not started" alone, read in a list of sources, said nothing of what. */
+  const untouched = sr.untouched ? [progRow_(name + ': not started', sr.untouched + (sr.untouched === 1 ? ' paper' : ' papers'))] : [];
   const sums = (of ? progressPct_(got, of) + '% marks · ' : '') + (left ? left + ' left' : 'all done');
   return progressOpen_('src:' + sr.name, progRow_(name, sums), [{ type: 'group', look: 'prog-qs', blocks: lines.concat(untouched) }], 'prog-src');
 }
