@@ -75,17 +75,17 @@
     fresh();
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') fresh(); });
   })();
-  /* A STALE BUNDLE UNDER THE NEW STAMP (tools/build-stamp.js seal_): reload, up to five times a few seconds apart, with `stale=N` in the
+  /* A STALE_N_ BUNDLE UNDER THE NEW STAMP (tools/build-stamp.js seal_): reload, up to five times a few seconds apart, with `stale=N` in the
      address so every file is asked for at an address the edge has not cached (`?t=<stamp>-N`). */
-  var STALE = Number((/(?:^|[?&])stale=(\d+)/.exec(location.search) || [])[1] || 0);
+  var STALE_N_ = Number((/(?:^|[?&])stale=(\d+)/.exec(location.search) || [])[1] || 0);
   window.staleBundle_ = function () {
-    if (STALE >= 5) return;
+    if (STALE_N_ >= 5) return;
     var q = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^stale=/.test(p); });
-    setTimeout(function () { location.replace(location.pathname + '?' + q.concat('stale=' + (STALE + 1)).join('&') + location.hash); }, 2000 * (STALE + 1));
+    setTimeout(function () { location.replace(location.pathname + '?' + q.concat('stale=' + (STALE_N_ + 1)).join('&') + location.hash); }, 2000 * (STALE_N_ + 1));
   };
   LOAD = /(?:^|[?&])dev(?:[=&]|$)/.test(location.search)
     ? String(Date.now())                        /* the publisher: nothing may be held */
-    : (BUILD_STAMP || String(Math.floor(LOAD_AT / 300000))) + (STALE ? '-' + STALE : '');     /* everybody else: the hash; the old rounded build time only if the line was emptied */
+    : (BUILD_STAMP || String(Math.floor(LOAD_AT / 300000))) + (STALE_N_ ? '-' + STALE_N_ : '');     /* everybody else: the hash; the old rounded build time only if the line was emptied */
 
   /* WHAT THE FOOTER SHOWS, from the same instant — so the version on screen is a MEASUREMENT of what is running rather than a second thing to remember to type. § */
   /* LOCAL TIME, NOT UTC. § */
