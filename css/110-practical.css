@@ -1,0 +1,108 @@
+/* ---------- A PRACTICAL § */
+/* ---------- IT WRAPS NOW, BECAUSE THERE ARE TWO FLAGS § */
+/* ---------- THE WHOLE PRACTICAL IS ON THIS CARD, AND NOTHING HERE HAD TO CHANGE FOR IT § */
+
+/* ---------- AND NOW THE FLAGS SIT ABOVE THE TITLE, ALWAYS § */
+.fc-head { display: flex; flex-direction: column-reverse; align-items: flex-start;
+           gap: var(--fc-in); }
+/* ---------- `min-width: 0`, AND WITHOUT IT FOUR CARDS RAN PAST THE COLUMN § */
+.fc-head h3 { margin: 0; min-width: 0; overflow-wrap: break-word; }
+/* ONE TITLE SIZE FOR A CARD THAT OWNS A PAGE, and a part page's title is one too — "Steps" under its kicker is the page's name exactly as § */
+.fc .fc-head h3, .fc.prac-part > h3 { font-size: var(--fs-title); font-weight: var(--fw-title); line-height: var(--lh-close);
+                                      letter-spacing: -.01em; }
+/* THE LINE UNDER THE TITLE SITS UNDER IT. § */
+.fc .fc-head + .note { margin: var(--fc-in) 0 0; }
+
+/* HOW LONG, HOW MANY, WHERE, AND WHETHER IT CAN HAPPEN AT ALL — the four facts that decide whether
+   you run this today, on one line, in the mono face the rest of the app uses for measurements. */
+
+.fc-say { margin: var(--fc-line) 0 0; font-size: var(--fs-small); line-height: var(--lh-body); color: var(--ink); }
+.prac-kit, .prac-steps, .fc-sec { margin: var(--fc-group) 0 0; }
+.prac-kit h4, .prac-steps h4, .fc-sec h4 { margin: 0 0 var(--fc-in); font: 600 var(--fs-small)/1 var(--mono);
+                               letter-spacing: var(--ls-3); color: var(--ink); }
+/* `.prac-kit` IS BACK ON THESE THREE GROUPS, because it holds a list again. § */
+
+/* ---------- A NUMBER IS WIDER THAN A BULLET, AND `10.` IS WIDER STILL § */
+
+.prac-kit li, .prac-steps li, .fc-sec li { font-size: var(--fs-small); line-height: var(--lh-loose); color: var(--ink); }
+.prac-kit li, .fc-sec li { margin: 0; }
+.prac-steps li { margin: 0 0 var(--s1); }
+.fc-note { margin: var(--fc-line) 0 0; font-size: var(--fs-small); line-height: var(--lh-body); color: var(--ink); }
+
+/* THE HOME EXPERIMENTS. § */
+
+/* ---------- THE TWO HALVES OF THE CANDIDATE TABLE § */
+.prac-tab { display: grid; grid-template-columns: 1fr; gap: var(--s2); margin: var(--s3) 0 0; }
+/* ONE COLUMN ON EVERY SCREEN SIZE (owner 59a, 9 Nov): the two halves stack, wide or narrow. */
+/* A COLUMN LABEL, NOT A SECTION HEAD, AND IT WAS DRAWN AS BOTH. § */
+.fc-sec .prac-tab .qtags { margin: var(--s1) 0 0; justify-content: center; }
+.prac-tab li { font-size: var(--fs-small); line-height: var(--lh-loose); color: var(--ink); }
+
+/* ---------- ONE SENTENCE THAT BELONGED TO THE VENUE, NOT TO ANY ROW § */
+.prac-cost { margin: var(--s2) 0 0; font-size: var(--fs-small); line-height: var(--lh-body); color: var(--ink); }
+
+/* ---------- A PRACTICAL'S OTHER THREE PAGES — WHOSE PAGE IT IS, THEN WHAT IT IS § */
+.fc-kick { margin: 0 0 var(--fc-in); font: 600 var(--fs-small)/1.3 var(--mono); letter-spacing: var(--ls-3); color: var(--ink); overflow-wrap: anywhere; }
+.prac-part > h3 { margin: 0 0 var(--fc-line); }
+/* `.prac-safety b` AND `.prac-maths b` WERE IN THIS SELECTOR and went with their two rules above.
+   `.fc-say` is the card's own "You end up with", which is untouched. */
+.fc-say b { color: var(--gold); font-weight: var(--fw-title); }
+
+/* A CONTENT CARD'S TAG ROW, UNDER ITS TITLE (347, part 2). § */
+.ct > .qtags { margin: var(--s2) 0 var(--s2); }
+
+/* ---------- THE @family. TEXTBOOK — WHAT A BOOK HAS THAT A PROJECT DOES NOT (each chapter is a content card now) § */
+
+.tb-words b { color: var(--ink); font-weight: var(--fw-title); }
+/* A FORMULA'S NAME ABOVE IT, THE FORMULA IN THE CARD'S OWN INK AND A SIZE UP — it is the thing on the page somebody came for, and a stacked fraction at .8rem is § */
+/* NO BULLET ON A FORMULA. Its name is the label, so a dot in front is a third marker for one line,
+   and the indent it costs is width a stacked fraction under a root needs on a 320px phone. */
+.tb-math ul { padding-left: 0; list-style: none; }
+.tb-math li { margin: 0 0 var(--s2); }
+
+.tb-points li { margin: 0 0 var(--s1); }
+
+/* ---------- THE BIBLE — A COVER, AND A CARD A VERSE § */
+.bb-miss { color: var(--warn); }
+
+/* ---------- THE VERSE § */
+.bb-v { margin: var(--fc-line) 0 0; font-size: var(--fs-title); line-height: var(--lh-loose); color: var(--ink); }
+/* `.bb-v.is-wait` WAS HERE — a faint ellipsis where the verse would be while its book was on its way.
+   The verse waits under the one loader now, as every card does (`loading_`, shell.js). */
+/* THE 1611 PILCROW, where a paragraph starts — printed in front of the verse, quietly, as the
+   printers set it, because one verse to a card leaves no paragraph to space. */
+.bb-para { color: var(--ink); }
+/* THE WORDS THE TRANSLATORS SUPPLIED, as the King James prints them: italic, and nothing else — not
+   dimmer, which would say they matter less, and not coloured, which would say they are a link. */
+.bb-v i { font-style: italic; }
+
+/* THE GUIDE. FIVE THINGS: § */
+
+/* THE SHEET SUPPLIES THE FIRST GAP, so the first line of the guide does not sit a section's margin
+   below the title it is under. Every block inside states its own top margin already. */
+.gd > :first-child { margin-top: 0; }
+
+/* ---------- THE QUESTION, AND THE LINE THAT SAYS WHY IT IS BEING ASKED § */
+.gd-ask { display: block; font-size: var(--fs-small); line-height: var(--lh-body); font-weight: var(--fw-title); color: var(--ink); }
+.gd-hint { display: block; margin: var(--s0) 0 var(--s1); font-size: var(--fs-small); line-height: var(--lh-body);
+           color: var(--ink); }
+
+/* ---------- A BOX PER SECTION, AND THE FLOOR IS A FINGERTIP § */
+.gd-box { margin: var(--s1) 0 0; }
+
+
+
+
+/* ---------- AND A SEND BESIDE EACH BOX, SIGNED IN § */
+/* `gap` WHOLE, not `column-gap`: § */
+.qp-mark.gd-mark {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s2); align-items: end;
+  min-height: 0; margin: var(--s1) 0 0;
+}
+.qp-mark.gd-mark > .gd-box { display: contents; }
+.gd-mark > .gd-box > .gd-ask, .gd-mark > .gd-box > .gd-hint { grid-column: 1 / -1; }
+
+.gd-mark > .tile { grid-column: 2; flex: none; }
+.gd-mark > .qp-verdict { grid-column: 1 / -1; min-height: 1.3em; margin-top: var(--s1); }
+.gd-mark > .qp-saved { grid-column: 1 / -1; }
+

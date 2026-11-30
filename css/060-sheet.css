@@ -1,0 +1,180 @@
+/* ---------- SMALL THINGS ------------------------------------------------------------------------ */
+.note  { color: var(--ink); font-size: var(--fs-body); }
+.person-pin { margin: var(--s2) 0 0; }
+.gold  { color: var(--gold); }
+/* Two that were used in the markup and never defined here — a value that has gone wrong, and a price that is nothing. § */
+.bad   { color: var(--bad); }
+.green { color: var(--green); }
+.mono  { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.link  { color: var(--gold); text-decoration: none; }
+/* ---------- GOLD ON AMBER IS NOT A COLOUR, IT IS AN ABSENCE § */
+#banner .link { color: inherit; text-decoration: underline;
+                text-underline-offset: var(--s0); font-weight: 700; }
+.empty { padding: var(--s6) var(--s4); text-align: center; color: var(--ink); font-size: var(--fs-body); }
+code   { font-family: var(--mono); font-size: var(--fs-body); color: var(--ink); }
+
+/* ---------- THE SHEET OPENS IN PLACE (453) ------------------------------------------------------ */
+/* Inside the card that was pressed, under its tile row; an editor (`.sheet-swap`) replaces the card's own content. */
+/* CLOSING (537): drawn while its fade plays, already shut, so nothing in it can be pressed. */
+#sheet.is-leaving { pointer-events: none; }
+#sheet { position: static; width: 100%; display: flex; flex-direction: column;
+  margin: var(--s2) 0 0; border-top: 1px solid var(--line-soft); background: transparent; }
+.sheet-swap > :not(#sheet) { display: none; }
+.sheet-swap > #sheet { margin-top: 0; border-top: 0; }
+#sheet-head {
+  display: flex; align-items: center; gap: var(--s2);
+  padding: var(--s1) var(--pad) var(--s2);
+  font-size: var(--fs-body); font-weight: 620;
+  border-bottom: 1px solid var(--line-soft); flex: none;
+}
+#sheet-close { color: var(--gold); font: 500 var(--fs-body)/1 var(--font); min-height: var(--tap); min-width: var(--tap); flex: none;
+  display: inline-flex; align-items: center; padding: 0 var(--s2) 0 0; background: none; border: 0; cursor: pointer; }
+#sheet-body { flex: 1 1 auto; padding: var(--s2) 0 var(--s2); }
+
+/* ONE FEEDBACK PATH (foundation 3): a line `tell_` wrote says its state in one colour each, wherever it is. */
+[data-tell][data-tell="error"] { color: var(--bad); }
+[data-tell][data-tell="saved"] { color: var(--good); }
+
+/* ---------- THE TOAST § */
+/* A STACK, NEWEST AT THE FOOT (537): each message keeps its own time; an older one is lifted by `translate` (shell.js `toastStack_`), so nothing is laid out again. */
+#toasts {
+  pointer-events: none;
+  bottom: calc(var(--bar) + var(--safe-bottom) + var(--um1)); z-index: var(--z-bar);
+  height: 0;
+}
+.toast {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: var(--s2) var(--s4); border-radius: var(--r-ui);
+  background: var(--toast-bg); color: var(--bg);
+  font-size: var(--fs-body); font-weight: 550; text-align: center;
+  box-shadow: 0 var(--um8) var(--u2) color-mix(in srgb, var(--black) 45%, transparent);
+}
+
+/* ---------- THE LINE WHILE THE APP ASKS AGAIN § */
+#reconnect {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: var(--z-float);
+  top: calc(var(--top) + var(--safe-top) + var(--s2));
+  margin: 0; max-width: calc(100% - var(--s6));
+  padding: var(--s1) var(--s3); border: 1px solid var(--line); border-radius: var(--r-ui);
+  background: var(--raised); color: var(--ink);
+  font-size: var(--fs-small); line-height: var(--lh-snug); text-align: center;
+  pointer-events: none;
+}
+#reconnect:empty { padding: 0; border: 0; }
+
+/* LESS MOTION is the tokens' answer (`--dur-*` are 0 under it, top of this file) and each loop's own rule, not a blanket .01 ms: that took the "here it is" ring with it (537, D14). */
+
+/* THE SCREENS. Only what the seven need — every rule here belongs to something you can point at. § */
+
+/* ---------- LINK TILES, AND THEN LINK CARDS, AND NOW NEITHER § */
+/* KEPT: a friend's avatar, a wearable's drawing and your own figure all sit in `.thing-pic.art`,
+   and anything layered over them is placed against this box rather than against the card. */
+.thing-pic.art { position: relative; }
+
+/* ---------- ANCHORS § */
+a { color: inherit; text-decoration: none; }
+/* Except in running prose, where a link that looks like text is a link nobody finds. */
+.note a { color: var(--gold); text-decoration: underline; }
+
+/* ---------- THE FEED ---------------------------------------------------------------------------- */
+
+/* ---------- CALENDAR § */
+
+/* ---------- 44px, IN px, AND IT WAS 31x36 § */
+
+/* ---------- TIMES TABLES AND FLAPPY --------------------------------------------------------------- */
+#tt-answer { text-align: center; font-size: var(--fs-title); }
+
+/* ---------- WHAT THE LAWS PAINT § */
+.w-green     { color: var(--green); }                 /* a subject */
+.w-blue      { color: var(--hue-1); }                      /* #tag */
+.w-blue-soft { color: color-mix(in srgb, var(--hue-1) 85%, var(--bg)); }        /* @name — the same idea, said quieter */
+.w-purple    { color: var(--purple); }                 /* a venue */
+/* A TUTOR. Deliberately NOT `--bad` — that red means something is wrong, and a person's name in the identical colour to an error message is the one collision § */
+.w-red       { color: var(--coral); }                 /* a tutor */
+.w-pink      { color: var(--pink); }                  /* something you wear */
+.w-amber     { color: var(--gold); }
+.w-dim       { color: var(--ink); }
+
+/* ---------- GREEN MEANS A SUBJECT § */
+.subject { color: var(--green); }
+h2 .subject, h3 .subject { color: var(--green); }
+.card.is-subject > h3 { color: var(--green); }
+
+/* ---------- PURPLE IS A VENUE, RED IS A TUTOR § */
+h2 .venue, h3 .venue { color: var(--purple); }
+.card.is-tutor > h3 { color: var(--coral); }
+h2 .tutor, h3 .tutor { color: var(--coral); }
+
+/* A prompt before a heading, because this is a terminal. Two characters, and they do more for the
+   look than any amount of styling on the text itself. */
+.screen h2::before { content: '> '; color: var(--ink); }
+
+/* ---------- A THING WITH A PICTURE § */
+.thing { display: flex; gap: var(--s3); align-items: flex-start; }
+.thing-pic {
+  flex: none; width: var(--u9); height: var(--u9);
+  border: 1px solid var(--line); background: var(--sunk);
+  object-fit: cover; display: block;
+}
+/* No picture: a square with the initials, so the row keeps its rhythm. A list where some rows have
+   a picture and some do not is a list that looks broken. */
+.thing-pic.none {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink); font-size: var(--fs-small);
+}
+.thing-body { min-width: 0; flex: 1; }
+.thing-body h3 { margin: 0 0 var(--s0); font-size: var(--fs-body); }
+.thing-body .note { margin: 0 0 var(--s1); }
+
+/* The price. Always shown, even when it is nothing — "0 credits" tells somebody it is free, and a
+   blank space tells them the app forgot. */
+.qtags:has(> .price) { display: inline-flex; }
+.qtag.price.free { --tag: var(--green); }
+.qtag.price.can  { --tag: var(--gold); }
+/* NOBODY HAS PRICED IT. § */
+
+/* Something an admin has switched off — a tutor, a resource. § */
+/* RECEDED IN COLOUR, NOT OPACITY (541): ink falls to --dim and the accent with it, so every word stays ≥4.5:1. `:where` lets a part's own colour win. */
+:where(.card.is-off),
+:where(.is-locked > :not(.card-lock, h3, .card-say)),
+:where(.prac.is-off > :not(h3)) { --ink: var(--dim); --gold: var(--dim); color: var(--ink); }
+
+:where(.card.is-off, .is-locked > :not(.card-lock, h3, .card-say)) :is(img, video, canvas) { opacity: .6; }
+
+/* ---------- WAITING: ONE LOADER, AND THIS IS THE ONLY BLOCK THAT DRAWS ONE § */
+.loading {
+  display: flex; align-items: center; justify-content: center; gap: var(--s2);
+  width: 100%; min-height: var(--tap); margin: 0; padding: 0;
+}
+.loading > span, .btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before {
+  flex: none; display: block; width: var(--s5); height: var(--s5); box-sizing: border-box;
+  border: var(--s0) solid var(--ink); border-top-color: transparent; border-radius: var(--r-round);
+  animation: loading var(--t16) linear infinite;
+}
+/* ON A CONTROL the ring takes the control's size and colour. */
+.btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before { width: 1em; height: 1em; border-color: currentColor; border-top-color: transparent; }
+/* ONE SPINNING RING (owner, 12 Nov): a ring with a gap turning forever, ink on screen; the content landing is what ends it. */
+@keyframes loading { to { transform: rotate(1turn); } }
+/* SLOWER, NOT GONE, for somebody who asked for less movement: a slow turn still says something is on its way. */
+@media (prefers-reduced-motion: reduce) {
+  .loading > span, .btn.is-busy::before, .tile:is(.is-busy, [aria-busy="true"])::before { animation-duration: var(--t27); }
+}
+/* A WHOLE PAGE WAITING: § */
+.pane:not([data-keep]):has(> .loading:only-child) {
+  min-height: var(--u13);
+  background: none; border-color: transparent; box-shadow: none;
+}
+/* ITS SIZE KNOWN (700, `shapeHold_`): the pane's own quiet surface at the height it landed at last visit, so nothing moves when it fills. */
+.pane[data-keep]:has(> .loading:only-child) { min-height: var(--keep-h); }
+.pane > .loading:only-child { flex: 1 1 auto; }
+/* OVER WHAT IS ALREADY DRAWN: § */
+[aria-busy="true"]:has(> .loading) { position: relative; min-height: var(--tap); }
+[aria-busy="true"]:has(> .loading) > :not(.loading) { visibility: hidden; }
+[aria-busy="true"] > .loading { position: absolute; inset: 0; min-height: 0; }
+
+/* WHAT ARRIVES WHERE THE DOTS WERE IS SIMPLY THERE (466): its fade-in (428) went with the splash — "I don't want any animations loading". */
+
+/* ON WHITE (466) the faint word inside a chosen button reads as the button does. */
+.btn-row .btn.on * { color: inherit; }
+

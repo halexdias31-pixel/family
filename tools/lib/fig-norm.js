@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, '..', '..');
 let BASE = null;
 function base() {
   if (BASE) return BASE;
-  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  const css = require('./css-src.js').cssSrc();
   const num = k => { const m = css.match(new RegExp('--' + k + ':\\s*([\\d.]+)')); if (!m) throw new Error('style.css has no --' + k); return +m[1]; };
   const ref = (css.match(/--pic-w:\s*var\(--u(m?\d+)\)/) || [])[1];
   const step = ref ? (ref[0] === 'm' ? -+ref.slice(1) : +ref) : NaN;

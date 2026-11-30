@@ -1,0 +1,295 @@
+/* ---------- THE PAPER --------------------------------------------------------------------------- */
+/* ---------- THE PRINT SHEET IS A SHEET OF PAPER, AND PAPER DOES NOT REFLOW § */
+/* HIDDEN, FOR THE REASON SET OUT ON `.fm-out`. § */
+
+/* ---------- THE PAPER'S NINE GREYS, NAMED § */
+:root {
+  --pa-ink:       var(--line-soft);   /* what the sheet is printed in                    */
+  --pa-head:      var(--paper-ink);   /* block headings                                  */
+  --pa-label:     var(--paper-faint);   /* the label half of a label/value row             */
+  --pa-mid:       var(--paper-faint);   /* secondary text                                  */
+  --pa-mark:      var(--faint);   /* drawn marks: ticks, arrows, outlines            */
+  --pa-faint:     var(--dim);   /* the faintest text on the page                   */
+  --pa-line:      var(--dim);   /* drawn lines inside a figure                     */
+  --pa-rule:      var(--paper-rule);   /* the rule above a block, and between columns     */
+  --pa-rule-soft: var(--paper-strip);   /* the rule under a row                            */
+}
+
+/* THE RULER AT THE EDGE, because that is where a ruler is used — you lay the paper against the
+   thing you are measuring, and one in the middle of a sheet cannot reach anything. */
+/* NO LINE DOWN THE EDGE. § */
+
+/* ---------- A LINE ON PAPER IS A BORDER, NEVER A BACKGROUND § */
+/* THE TICKS ARE A SCALE, NOT A PATTERN. § */
+
+/* THE CALIBRATION NOTE, along the foot of the ruler strip. § */
+
+/* ---------- THE GAP IS WHAT WAS BREAKING THE COLUMN RULES § */
+
+/* A SLOT IS ITS AREA AND NOT A MILLIMETRE MORE. § */
+
+/* ---------- THE PAGE IS A GRID OF FIXED SLOTS § */
+
+/* ---------- WHERE THE HAIRLINE ABOVE A BLOCK BELONGS, NOW THAT BLOCKS STACK § */
+
+/* WHERE ONE COMPONENT ENDS AND THE NEXT BEGINS — a hairline ABOVE the block, not under its heading. § */
+/* ---------- A HEADING IS ALREADY A DIVISION § */
+/* ---------- RESTORED: THE HAIRLINE ABOVE EVERY BLOCK § */
+
+/* THE TOP ROW OF THE GRID, which `matPaint` marks — asked of the laid-out page, because a narrow
+   block packed up beside a wide one is in the top row without being first in the list. */
+
+/* DARKER THAN IT WAS. At var(--pa-mid) the heading was lighter than the values under it, so scanning for 'where does probability start' meant reading the block § */
+
+/* ---------- PRACTICE PAPER: THE NAME ROW AND THE RULINGS § */
+
+/* THE WORDS TO TRACE: pale letters with a fine dotted edge — the pale fill is what a pencil goes over, the dots are what a child follows when the pale is too § */
+
+/* ---------- THE COMPONENTS § */
+/* ---------- `1fr` IS NOT "A THIRTEENTH OF THE WIDTH" § */
+/* ---------- 269 RECTANGLES § */
+
+/* BIGGER, asked for by name: § */
+
+/* AND THE TIMES TABLE WITH IT: cells of 9.3mm rather than 6.8, digits 3.2mm rather than 2.2. `144`
+   is the widest value and is the one this was sized against. */
+
+/* THE ONLY TWO LINES LEFT, and they are the two that mean something: § */
+
+/* THE SQUARE NUMBERS DOWN THE DIAGONAL, boxed rather than filled. An outline is drawn on top of the
+   cell instead of inside its border, so it marks the square without moving anything. */
+
+/* ---------- THE PERIODIC TABLE § */
+/* ---------- THE pH SCALE (see `matPh`) — fifteen filled cells, the words under them, the indicators -- */
+
+/* THE NUMBER SMALL AND ABOVE, THE SYMBOL LARGE AND BOLD — the order a student reads a cell in. */
+
+/* FRACTIONS ABOVE AND DECIMALS BELOW ON ONE LINE, because they are the same thing and showing them
+   apart is most of why they stay separate ideas. */
+/* INSET BY HALF A LABEL EACH SIDE. § */
+
+/* ---------- THE NUMBER LINE WITH NEGATIVES (M52) — the numbers UNDER the line, as a textbook prints it -- § */
+
+/* BOLD AND NOTHING ELSE, BECAUSE A BIGGER ZERO SAT LOWER THAN ITS NEIGHBOURS. § */
+/* ---------- ONE LINE, WHERE THE POINT IS § */
+
+/* THE POINT COLUMN IS RULED ON BOTH SIDES, which is where a decimal point actually sits — between
+   two places — and says it without a colour. */
+
+/* THE ENGLISH WORD BANK IS THIS BLOCK WITH A THIRD COLUMN — said, good, bad — so it borrows the
+   measures block's type and spacing rather than starting another kind of list. */
+
+/* ---------- THE ALPHABET, PRINT OVER JOINED § */
+
+/* THE NOTE UNDER THE NAME, NOT UNDER THE ICON. Three children in a two-column grid put the note in
+   the next row's first cell — a 7mm column — so "less than 90" came out one letter wide. */
+
+/* THE PRINTED FIGURES' INKS, as classes so a colour is a paper token and not a literal in mat.js. */
+
+/* ---------- A PIECE THAT IS ALREADY A FINISHED THING § */
+
+/* A piece with no drawing behind it says so rather than printing a gap. */
+
+/* ---------- THE PAIR BLOCKS, WHICH ARE MOST OF THE SHEET § */
+/* A FRACTION. Two spans stacked by a one-column grid, with the bar as the top border of the lower — so the bar is exactly as wide as the wider half and never § */
+/* TIGHTER, AND SITTING HIGHER. § */
+
+/* HALF THE WIDTH, HALF THE COLUMNS. § */
+/* 40% AND A NARROWER GUTTER, because the cell is 60mm now rather than 99mm. § */
+
+/* AND THE HALF-GAP GOES WITH IT. § */
+
+/* ---------- OPTIONAL, AND ARGUABLE § */
+/* ---------- WHY THE ROW RULE HAD TO CHANGE TWICE § */
+
+/* IN THE WIDE GRID THE LAST ROW IS THE LAST TWO ITEMS, not the last one. § */
+
+/* ---------- SET NOTATION ------------------------------------------------------------------------- */
+
+/* THE SYMBOL IS THE HEADING OF ITS OWN FIGURE, so it is set at the size of a value rather than of a
+   caption, and the words under it at the size of a note. */
+
+/* THE SHADED REGION, AND THE SAME CIRCLE UNSHADED OVER THE TOP OF IT — `vs-out` is only there to put
+   the outline back after a fill has covered it. */
+
+/* TWO LINES' WORTH, ALWAYS. § */
+
+/* UPRIGHT. `matPairs` wraps each row in `<i>` as its grid handle, and `<i>` is italics — so every label on every block has been italic since the day it was § */
+
+/* A LITTLE AIR BETWEEN THE TWO HALVES, put on the first value column rather than as a gap, because one gap value would have to space the label from its value too § */
+
+/* AN SVG WITH NO WIDTH IS NOT A SMALL PICTURE, it is as large as you let it be — these filled the
+   column and the block came out 744mm, nearly three sheets from one component. */
+
+/* THE ROOT IS DRAWN, NOT TYPED. § */
+
+/* ---------- PRINTING FROM INSIDE THE APP § */
+/* THE PAPER IS A COPY AT THE END OF THE BODY, not the sheet inside the card. § */
+@media print {
+
+  @page { size: A4 portrait; margin: 0; }
+}
+
+/* BREATHING, RAIN ON GLASS AND A PENDULUM WAVE WERE HERE — "four that teach nothing", the calm
+   loading splashes, gone on 10 Oct with every rule and keyframe of theirs (docs/history/322). */
+
+/* ---------- "OR THE 212 PAPERS THESE ARE IN" § */
+/* `.stuff-coll` WAS HERE — the "or the 227 papers these are in" line above the funnel's answers.
+   The collection went; a paper is an answer to an ordinary question now. */
+
+/* QUESTIONS IN THE FUNNEL. § */
+/* `.qcard`, `.qcard-top`, `.qcard-sub`, `.qcard-peek` and `.qcard:active` were the
+   per-question card. It is gone — see the note in find.js where the `question` kind was. */
+
+/* ---------- THE OPENED QUESTION § */
+/* ---------- THE ANSWER: THE RESULT, ON ITS OWN PAGE, AND NOTHING UNDER IT § */
+/* THE ANSWER IS THE QUESTION'S OWN BOX, READ-ONLY (owner, 23 Nov): drawn as the child's answer, never greyed as a disabled field. */
+.qp-key-in:disabled, .qp-key .qp-ans { opacity: 1; cursor: default; }
+.qans-note { font: var(--fs-body)/1.4 var(--font); color: var(--dim); margin: var(--s2) 0 0; }
+
+/* QUESTIONS IN THE FUNNEL. § */
+/* ---------- ONE RHYTHM DOWN THE CARD, WHERE THERE WERE FOUR GAPS AND NO REASON BETWEEN THEM § */
+/* THE BUNDLE CARD'S HEAD -- `Bundle` and its noun. It was every question page's head too, the gold
+   `Q4a` with `2 marks` hard right; those pages say all of that as tags now (`.qcard-tags` below). */
+/* ---------- HOW YOUR LAST ANSWER WENT, BESIDE THE STAR § */
+
+/* ---------- ONE QUESTION NUMBER, NO BOX ROUND IT (1030): its parts are cards one under another, none indented (owner, 8 Nov, 1160). */
+.qwhole { background: none; border: 0; border-radius: var(--r-round); padding: var(--s3) 0; margin: 0; }
+.qwhole [data-shape="Card"]:not(.card) { background: none; border: 0; border-radius: var(--r-round); padding: 0; margin: 0; }
+.qwhole .qb-stem { color: var(--ink); border-bottom: 0; margin: var(--s2) 0 0; }
+.qwhole > [data-shape="Card"] + [data-shape="Card"] { margin-top: var(--card-gap); }
+.qwhole [data-shape="Card"] .qsheet { margin-top: var(--s2); }
+/* ---------- A QUESTION IS A CARD LIKE ANY OTHER (owner, 10-11 Nov): picture, tags, words, answer, round buttons, all on one centre line. */
+:is(.qwhole > [data-shape="Card"], [data-shape="Card"]) { text-align: center; }
+:is(.qwhole > [data-shape="Card"], [data-shape="Card"]) :is(.qtags, .tile-row, .qp-choices, .qsheet-part) { justify-content: center; }
+:is(.qwhole > [data-shape="Card"], [data-shape="Card"]) :is(.qsheet, .qb-stem) { margin-left: auto; margin-right: auto; }
+.qwhole .qb-stem:empty { display: none; }
+:is(.qwhole > [data-shape="Card"], [data-shape="Card"]) .qtext :is(table, figure, p) { margin-left: auto; margin-right: auto; }
+/* TYPING READS FROM THE LEFT: the box is centred, the words inside it are not. */
+:is(.qwhole > [data-shape="Card"], [data-shape="Card"]) :is(.qp-ans, .qp-sheet, .gd-box, input, textarea, ul, ol, .qans-note) { text-align: left; }
+:is(.qwhole > [data-shape="Card"], [data-shape="Card"]) .qtext :is(ul, ol) { display: inline-block; max-width: 100%; margin-left: auto; margin-right: auto; }
+/* ---------- THE CARD'S TAGS § */
+.qtags { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s1); }
+.qcard-tags { margin: 0; }
+/* THE CHIP'S OWN CORNER (--r-round): a tag is a pill like its menu chip, and check-look allows no third radius. */
+.qtag {
+  display: inline-flex; align-items: center; max-width: 100%; min-height: var(--tp-h); padding: var(--tp-pad); border-radius: var(--r-tag);
+  border: 1px solid var(--tag, var(--chip-line)); color: var(--tag, var(--dim)); background: color-mix(in srgb, var(--tag, var(--chip-line)) 10%, transparent);
+  font-size: var(--tp-fs); line-height: var(--tp-lh);
+}
+/* NO TAG IS DRAWN DIFFERENTLY FROM ANOTHER. § */
+/* A tag whose value is missing is no tag, not an empty pill. */
+.qtag:empty { display: none; }
+
+/* `.qcard-peek` AND `.qcard:active` WERE HERE — the clipped first line, and the press animation for
+   a card that was a button. Neither has anything to do: the card is not tappable, because there is
+   nothing left to open. */
+[data-shape="Card"] .qsheet { margin-top: var(--s3); }
+
+/* ---------- THE TYPESETTING, AND IT HAS MOVED TWICE § */
+.qsheet { font-family: var(--font); line-height: var(--lh-loose); overflow-wrap: break-word; }
+/* ---------- A PREAMBLE THAT IS STANDING IN FOR THE REAL ONE § */
+.qsheet-stem.is-standin { border: 1px solid var(--line); border-radius: var(--r-ui);
+  padding: var(--s3) var(--s3); }
+.qsheet-stem.is-standin h4 { margin: 0 0 var(--s2); font-size: var(--fs-body); letter-spacing: var(--ls-2); color: var(--ink); }
+/* ---------- A BLANK THE PAPER FILLS IN § */
+.qsheet .gap {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding: 0 var(--s0);
+}
+
+.qsheet ol.levels { margin: var(--s1) 0 var(--s2); padding-left: var(--s5); }
+.qsheet ol.levels li { margin: var(--s0) 0; }
+
+.qsheet-stem { color: var(--ink); border-bottom: 1px solid var(--line);
+               padding-bottom: var(--s3); margin-bottom: var(--s4); }
+/* ---------- A STEM CARRIED ONTO THE CARD OF THE PART THAT DRAWS ON ITS FIGURE (381) reads as the paper prints it: its words, the figure, the part */
+.qsheet-stem.is-over { color: var(--ink); border-bottom: 0; padding-bottom: 0; margin-bottom: var(--s4); }
+/* WHICH SPAN OF THE SOURCE A PART COVERS — "Lines 10–19". § */
+.qsheet-lines { margin: 0 0 var(--s1); font-size: var(--fs-small); letter-spacing: var(--ls-3); color: color-mix(in srgb, var(--gold) 90%, var(--bg)); }
+.qsheet-lead { color: var(--ink); margin-bottom: var(--s2); }
+
+/* THE PART LETTER SITS OUTSIDE THE TEXT, in the margin, the way it is printed — indented body text under a hanging (a) is what makes a multi-part question § */
+.qsheet-part { display: flex; gap: var(--s2); }
+/* ---------- A LINE TO WRITE ON IS ONE LONG WORD § */
+.qsheet-pb { flex: 1; min-width: 0; overflow-wrap: break-word; }
+/* ---------- AND THE LAST PARAGRAPH'S BOTTOM MARGIN, WHICH NOTHING NEEDED § */
+.qsheet p:first-child { margin-top: 0; }
+.qsheet-pb > :last-child, .qsheet-stem > :last-child { margin-bottom: 0; }
+.qsheet ol.parts, .qsheet ol.roman { padding-left: var(--s6); }
+.qsheet ol.roman { list-style: lower-roman; }
+.qsheet ul { padding-left: var(--s4); }
+
+/* ---------- A WIDE TABLE SCROLLS IN ITS OWN BOX, AND NOTHING ELSE DOES § */
+/* ONE RULE FOR EVERY TABLE IN A QUESTION'S WORDS: `.qtext` is on each box question html is drawn into (js/check-tables.js). */
+.qtext table { border-collapse: collapse; margin: var(--s4) auto; }
+/* THE SCROLLER IS A BOX ROUND THE TABLE, never the table made a block: Safari then built the grid a row out of line (13 Nov). */
+.qtext .q-tscroll {
+  display: block; width: max-content; max-width: 100%; margin: var(--s4) auto;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  /* `pan-x`, BECAUSE A SCROLLER STARTS ITS OWN `touch-action`. § */
+  touch-action: pan-x;
+}
+.qtext .q-tscroll > table { margin: 0; }
+.qtext th, .qtext td { border: 1px solid var(--line); padding: var(--s1) var(--s3); min-width: 1.5em; text-align: center; }
+/* THE BOX A PAPER LEAVES FOR AN ANSWER. § */
+.qsheet span.box {
+  display: inline-block; min-width: 2.4em; height: 1.25em; vertical-align: middle;
+  border: var(--um17) solid currentColor; border-radius: var(--r-ui); opacity: .8;
+}
+/* THE FIGURES COME THROUGH AS SVG using `currentColor`, so a diagram drawn for white paper reads on this black screen without a second copy of it. § */
+.qsheet figure, .gd figure { margin: var(--s4) 0; text-align: center; }
+
+/* A PHOTOGRAPH OR A SCAN, WHERE `figure svg` IS A DRAWING. § */
+.qsheet .qpic { margin: var(--s4) 0; }
+.qsheet .qpic img { display: block; width: 100%; max-width: 100%; height: auto;
+  border-radius: var(--r-ui); background: var(--sunk); filter: var(--fig-scan); }
+.qsheet figure svg, .gd figure svg { width: min(100%, var(--pic-w)); height: auto; }
+
+/* ---------- A DRAWING'S LABELS ARE SERIF, AND THAT IS MEASURED RATHER THAN PREFERRED § */
+/* `.qp-area` TOO: WHATEVER THE PEN IS ON INKS ITSELF ON THE CARD. § */
+
+.qsheet .num, .qb-stem .num, .gd .num, .qp-area .num, .pad-loupe .num { font: 600 var(--fs-small) var(--fig-font); fill: currentColor; text-anchor: middle; }
+.qsheet .ax, .qb-stem .ax, .gd .ax, .qp-area .ax, .pad-loupe .ax { font: italic 600 var(--fs-small) var(--fig-font); fill: currentColor; }
+.qsheet .axis, .qb-stem .axis, .gd .axis, .qp-area .axis, .pad-loupe .axis { stroke: currentColor; }
+.qsheet .grid, .qb-stem .grid, .gd .grid, .qp-area .grid, .pad-loupe .grid { stroke: currentColor; opacity: .33; }
+.qsheet .pt, .qb-stem .pt, .gd .pt, .qp-area .pt, .pad-loupe .pt { stroke: currentColor; fill: none; }
+
+/* ---------- BOLD FIGURES: EVERY LINE IN A DIAGRAM IS SO MANY SCREEN PIXELS, WHATEVER ITS viewBox */
+/* Thin lines vanished on an iPad in sunlight. Display only: a drawing's own width picks a tier, the tier is screen px. */
+:is(.qsheet figure, .qb-stem figure, .gd figure, .qp-area .qpad-art, .pad-loupe .qpad-art) > svg:not(.qpad-ink) :is(line, path, polyline, polygon, rect, circle, ellipse):not([stroke-width="0"], [stroke-width="0.01"], [stroke-width^="3"], [stroke-width^="4"], [stroke-width^="6"]) {
+  vector-effect: non-scaling-stroke; stroke-width: var(--fig-line); }
+:is(.qsheet figure, .qb-stem figure, .gd figure, .qp-area .qpad-art, .pad-loupe .qpad-art) > svg:not(.qpad-ink) :is([stroke-width^="0."], [stroke-width^="."]) :is(line, path, polyline, polygon, rect, circle, ellipse):not([stroke-width]),
+:is(.qsheet figure, .qb-stem figure, .gd figure, .qp-area .qpad-art, .pad-loupe .qpad-art) > svg:not(.qpad-ink) :is(line, path, polyline, polygon, rect, circle, ellipse):is([stroke-width^="0."], [stroke-width^="."]):not([stroke-width="0.01"]) { stroke-width: var(--fig-thin); }
+:is(.qsheet figure, .qb-stem figure, .gd figure, .qp-area .qpad-art, .pad-loupe .qpad-art) > svg:not(.qpad-ink) :is(line, path, polyline, polygon, rect, circle, ellipse):is([stroke-width^="0.7"], [stroke-width^="0.8"], [stroke-width^="0.9"], [stroke-width^=".7"], [stroke-width^=".8"], [stroke-width^=".9"], [stroke-width="1"], [stroke-width^="1.0"], [stroke-width^="1.1"]):not([stroke-width="0.01"]) { stroke-width: var(--fig-mid); }
+:is(.qsheet figure, .qb-stem figure, .gd figure, .qp-area .qpad-art, .pad-loupe .qpad-art) > svg:not(.qpad-ink) :is(line, path, polyline, polygon, rect, circle, ellipse)[stroke-width^="2"]:not([stroke-width="0.01"]) { stroke-width: var(--fig-bold); }
+:is(.qsheet figure, .qb-stem figure, .gd figure, .qp-area .qpad-art, .pad-loupe .qpad-art) > svg:not(.qpad-ink) :is(line, path, polyline, polygon, rect, circle, ellipse).grid:not([stroke-width="0.01"]) { stroke-width: var(--fig-grid); }
+/* A SUM WRITTEN AS A LINE OF TEXT (`<p class="num">30 ÷ 3 + 2 − 4 = 2</p>`) reads at the text's own size; the small serif is a drawing's label. */
+:is(.qsheet, .qb-stem, .gd, .qp-area, .card) :not(text, tspan).num { font: inherit; font-size: var(--fs-body); }
+/* THE OPTIONS' LETTER IS DRAWN ONCE, in bold beside each: the list's own A. B. markers would say it twice. */
+.qp-optlist { list-style: none; padding-left: 0; }
+
+/* ---------- COINS, PRICE TAGS, AND SAYING WHO DREW THEM § */
+.qsheet .coin, .qp-area .coin, .pad-loupe .coin { fill: none; stroke: currentColor; }
+.qsheet .tag, .qp-area .tag, .pad-loupe .tag { fill: none; stroke: currentColor; }
+.sa .cap, .qsheet .cap, .qb-stem .cap, .gd .cap, .qp-area .cap, .pad-loupe .cap { font: 600 var(--fs-small) var(--fig-font); fill: currentColor; text-anchor: middle; opacity: .85; }
+
+/* BOXING — THE FIGHTER AND THE FIGHT `boxer-nick` AND `boxer-rec` WERE NEVER STYLED. § */
+/* ---------- A FRACTION WRITTEN THE WAY THE PAPER PRINTS ONE § */
+/* ---------- AND IT IS EVERY FRACTION NOW, NOT ONLY THE LONG ONES § */
+.frac { position: relative; display: inline-block; vertical-align: middle; text-align: center; margin: 0 var(--s0); }
+.frac-n, .frac-d { display: block; padding: 0 var(--s1); line-height: 1.25; }
+.frac-n { border-bottom: 1px solid currentColor; }
+.frac-mixed { white-space: nowrap; }
+/* A FRACTIONAL INDEX (owner, 16 Nov: "x to the power of a half looks goofy"): a small top over a small bottom, the top on the index line, the bottom just under it. */
+.frac-ix { position: relative; display: inline-flex; flex-direction: column; align-items: center; vertical-align: baseline; font-size: .85em; line-height: 1.05; margin: 0 .08em; white-space: nowrap; }
+.frac-ix-n, .frac-ix-d { display: block; padding: 0 .12em; }
+.frac-ix-n { border-bottom: 1px solid currentColor; }
+.frac-mixed .frac { white-space: normal; }
+.frac-s { position: absolute; left: 0; top: 0; clip: rect(0 0 0 0); clip-path: inset(50%);
+          white-space: nowrap; pointer-events: none; }
+
+/* THE FIND CARD — FIVE PARTS, ONE SCALE, EVERY KIND THAT IS NOT A QUESTION § */
+.fc { --fc-in: var(--um10); --fc-line: var(--um6); --fc-group: var(--um2); }
+

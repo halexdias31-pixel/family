@@ -16,7 +16,7 @@ const TAKE = [
 const DIGEST_INK_TOKENS = { page: 'bg', pane: 'email-pane', paneLine: 'email-pane-line', card: 'raised', line: 'line', ink: 'ink', dim: 'dim',
   faint: 'faint', chip: 'email-chip', gold: 'email-gold', right: 'good', wrong: 'bad', box: 'email-box' };
 function cssTokens() {
-  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  const css = require('./lib/css-src.js').cssSrc();
   const root = (/:root\s*\{([\s\S]*?)\n\}/.exec(css) || [])[1] || '';
   const t = {}, re = /--([\w-]+):\s*(#[0-9a-fA-F]{3,8})\s*;/g; let m;
   while ((m = re.exec(root))) if (!(m[1] in t)) t[m[1]] = m[2].toLowerCase();
@@ -48,7 +48,7 @@ function tagParts() {
   const rows = SD.facets();
   const fields = rows.filter(r => r && r.field && r.active !== false && isFinite(Number(r.sort_order)) && String(r.sort_order) !== '')
     .map((r, i) => ({ f: r.field, at: Number(r.sort_order), i })).sort((x, y) => x.at - y.at || x.i - y.i).map(o => o.f);
-  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8'), ink = {};
+  const css = require('./lib/css-src.js').cssSrc(), ink = {};
   let m;
   const re = /--hue-(\d+):\s*(#[0-9a-fA-F]{3,8})/g;
   while ((m = re.exec(css))) if (!(('h' + m[1]) in ink)) ink['h' + m[1]] = m[2];
@@ -191,4 +191,4 @@ function run() {
 module.exports = { cardTags, run, build, formsBlock, FORMS_RE, inkOf, cssTokens, DIGEST_INK_TOKENS };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/**", "style.css", "js/core.js#words", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/find-parts.js", "js/library.js", "js/predicates-fig.js"], "writes": ["js/qtypes.js#qengine", "js/form.js#forms", "js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};
+module.exports.io = {"reads": ["data/settings/**", "css/**", "js/core.js#words", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/find-parts.js", "js/library.js", "js/predicates-fig.js"], "writes": ["js/qtypes.js#qengine", "js/form.js#forms", "js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};
