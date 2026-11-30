@@ -1288,24 +1288,6 @@ h2 .tutor, h3 .tutor { color: var(--coral); }
 .dot { display: inline-block; width: var(--s1); height: var(--s1); border-radius: var(--r-circle); }
 .row .dot { margin-right: var(--s1); vertical-align: middle; }
 
-/* ---------- A REEL CARD § */
-.feed-art { position: absolute; inset: 0; display: flex; flex-direction: column;
-            justify-content: flex-end; padding: var(--s4);
-            background: linear-gradient(160deg, var(--a), var(--b));
-            background-size: cover; background-position: center; }
-/* The subject's initial, enormous and barely there. § */
-
-/* A FACT ABOUT THE LONGEST WORD IN THE DICTIONARY CONTAINS IT, which is the one thing a slide's own text can do that its box cannot survive: § */
-
-/* WHOSE PICTURE IT IS. Small, top-left, and only there when there is one — Commons images carry
-   a licence that expects the photographer to be named, and a credit that appears before the
-   photograph does is a credit for nothing. */
-.feed-credit { position: absolute; top: var(--um4); left: var(--um1); right: var(--um1); z-index: var(--z-1);
-               font-size: var(--fs-small); color: var(--white);
-               overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* A REEL IS ALL PICTURE, so the wash under it cannot show: it sinks as a post's picture does. */
-.feed:is(:active, .is-pressed) .feed-art { transform: scale(var(--press-card)); }
-
 /* ---------- TIMES TABLES § */
 .tt input { text-align: center; font-size: var(--fs-title); letter-spacing: .1em; }
 
@@ -1823,12 +1805,6 @@ label.bk-k { cursor: pointer; }
 
 /* A notepad that is not the height of the screen is a notepad you scroll while writing. */
 .widget-full #notepad { flex: 1 1 auto; min-height: 0; resize: none; }
-
-/* A month with room in it. `1fr` rows spread the weeks down the card instead of leaving a fortnight
-   of empty space under a squashed grid. */
-
-/* THE REEL STATES ITS OWN SIZE, like the board and the game either side of it. § */
-.widget-full .feed { flex: 0 0 auto; max-height: 60dvh; }
 
 /* Inside the sheet, the docket's list scrolls and its add-a-line box stays put — a control that
    scrolls away is a control you have to go and find. */
@@ -3145,17 +3121,6 @@ html.padlocked, html.padlocked * { touch-action: none !important; overscroll-beh
 /* BOOKING'S STEPS ON FIND (owner, 13 Nov): the question over its tags, and a chosen or ticked tag held lit. */
 .book-ask { margin: 0 0 var(--s2); text-align: center; color: var(--ink); font-size: var(--tp-fs); }
 .answers > .row.tap.counted.is-on { background: var(--press-wash); border-color: var(--gold); }
-
-/* ---------- A CLIP § */
-/* TRANSPARENT, NOT BLACK, AND A SCREENSHOT IS WHAT SETTLED IT. § */
-.feed-vid {
-  position: absolute; inset: 0; z-index: var(--z-0);
-  width: 100%; height: 100%; object-fit: cover;
-  border: 0; background: transparent;
-}
-/* AND NOTHING PAINTS THE CLIP'S SLIDE BLACK ANY MORE. § */
-.feed-art.is-clip::before { z-index: var(--z-1); }
-.feed-art.is-clip .feed-credit { z-index: var(--z-2); }
 
 /* A SOUND TILE ON A SHORT THAT CANNOT PLAY would be a control for nothing. */
 

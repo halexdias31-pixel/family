@@ -11,11 +11,11 @@
 
 ## Every typed value
 
-- 5049 significant typed values
+- 5047 significant typed values
 - given by a person (`given_by: "person"` fields, the scale inputs): 317
 - style.css lengths on the scale: 10
 - style.css lengths off the scale: 61
-- unexplained: 4661
+- unexplained: 4659
 
 Most common unexplained keys: `action` 344, `to` 292, `why` 236, `say` 180, `shows` 174, `label` 162, `note` 132, `sort_order` 117, `of` 110, `notes` 94, `handler` 93, `also` 78, `max` 76, `document_type` 63, `reason` 60, `words` 47, `id` 47, `from` 44, `qualification` 43, `source` 38, `description` 38, `word` 34, `people` 28, `f` 26, `evidence` 26
 
@@ -26,55 +26,55 @@ Most common unexplained keys: `action` 344, `to` 292, `why` 236, `say` 180, `sho
 - `.2em` at style.css:701
 - `.05em` at style.css:705
 - `.8em` at style.css:919
-- `4.5em` at style.css:1524
-- `4.4em` at style.css:1524
-- `.3em` at style.css:1579
-- `.3em` at style.css:1619
-- `1.05em` at style.css:1666
-- `1.05em` at style.css:1666
-- `-.02em` at style.css:1730
-- `-.02em` at style.css:1735
-- `1.55em` at style.css:1743
-- `-.02em` at style.css:1752
-- `.42em` at style.css:2103
-- `-.6em` at style.css:2111
-- `-.6em` at style.css:2111
-- `-.005em` at style.css:2135
-- `.07em` at style.css:2329
-- `1.25em` at style.css:2646
-- `.85em` at style.css:2694
-- `.08em` at style.css:2694
-- `.12em` at style.css:2695
-- `-.01em` at style.css:2715
-- `1.3em` at style.css:2809
-- `.01em` at style.css:3192
-- `1.3em` at style.css:3308
-- `1.3em` at style.css:3377
-- `.6em` at style.css:3417
-- `.75em` at style.css:3547
-- `-.3em` at style.css:3548
-- `.8em` at style.css:3554
-- `.8em` at style.css:3555
-- `.65em` at style.css:3556
-- `.95em` at style.css:3556
-- `.95em` at style.css:3557
-- `.9em` at style.css:3558
-- `.65em` at style.css:3587
-- `.55em` at style.css:3587
-- `1.2em` at style.css:3603
-- `1.2em` at style.css:3605
-- `1.3em` at style.css:3836
-- `.05em` at style.css:4054
-- `.7em` at style.css:4159
-- `.7em` at style.css:4159
-- `.7em` at style.css:4162
-- `.7em` at style.css:4162
-- `.7em` at style.css:4167
-- `.7em` at style.css:4167
-- `0.3em` at style.css:4368
-- `0.4em` at style.css:4368
-- `0.4em` at style.css:4368
-- `0.35em` at style.css:4370
+- `4.5em` at style.css:1506
+- `4.4em` at style.css:1506
+- `.3em` at style.css:1561
+- `.3em` at style.css:1601
+- `1.05em` at style.css:1648
+- `1.05em` at style.css:1648
+- `-.02em` at style.css:1712
+- `-.02em` at style.css:1717
+- `1.55em` at style.css:1725
+- `-.02em` at style.css:1734
+- `.42em` at style.css:2079
+- `-.6em` at style.css:2087
+- `-.6em` at style.css:2087
+- `-.005em` at style.css:2111
+- `.07em` at style.css:2305
+- `1.25em` at style.css:2622
+- `.85em` at style.css:2670
+- `.08em` at style.css:2670
+- `.12em` at style.css:2671
+- `-.01em` at style.css:2691
+- `1.3em` at style.css:2785
+- `.01em` at style.css:3157
+- `1.3em` at style.css:3273
+- `1.3em` at style.css:3342
+- `.6em` at style.css:3382
+- `.75em` at style.css:3512
+- `-.3em` at style.css:3513
+- `.8em` at style.css:3519
+- `.8em` at style.css:3520
+- `.65em` at style.css:3521
+- `.95em` at style.css:3521
+- `.95em` at style.css:3522
+- `.9em` at style.css:3523
+- `.65em` at style.css:3552
+- `.55em` at style.css:3552
+- `1.2em` at style.css:3568
+- `1.2em` at style.css:3570
+- `1.3em` at style.css:3801
+- `.05em` at style.css:4019
+- `.7em` at style.css:4124
+- `.7em` at style.css:4124
+- `.7em` at style.css:4127
+- `.7em` at style.css:4127
+- `.7em` at style.css:4132
+- `.7em` at style.css:4132
+- `0.3em` at style.css:4333
+- `0.4em` at style.css:4333
+- `0.4em` at style.css:4333
+- `0.35em` at style.css:4335
 - `11px` at style.css :root --legible
 - `.75px` at style.css :root --fig-grid
 - `.02em` at style.css :root --ls-1

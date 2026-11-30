@@ -4727,7 +4727,7 @@ get: () => (MOTION_MOVES_.indexOf(k) !== -1 && !motionOK_() ? 0 : motionRead_()[
 try { matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { MOTION_READ_ = null; }); } catch (e) { }
 const PRESS_AGAIN_MS = 350;
 const PRESS_REPEAT_ = new Set(['cal-back', 'cal-fwd', 'tal-size',
-'pad-undo', 'sp-ctl', 'feed-tap', 'rw-next', 'rw-back', 'speed-back']);
+'pad-undo', 'sp-ctl', 'rw-next', 'rw-back', 'speed-back']);
 const PRESS_LAST_ = new Map();
 const PRESS_OUT_ = new Map();
 let PRESS_ACTING_ = null;
@@ -11107,76 +11107,6 @@ const progressComing_ = () => typeof USER !== 'undefined' && !!USER && ((typeof 
 on('prog-sessions', () => { go('booking'); });
 ;
 /* js/overworld.js */
-const FEED_PICS = {};
-function feedPicture(query) {
-const q = String(query || '').trim();
-if (!q) return Promise.resolve(null);
-if (FEED_PICS[q] !== undefined) return Promise.resolve(FEED_PICS[q]);
-const key = ((DATA.constants || {}).vars || {}).giphy_key;
-const url = key
-? 'https://api.giphy.com/v1/gifs/search?api_key=' + encodeURIComponent(key)
-+ '&q=' + encodeURIComponent(q)
-+ '&limit=1&rating=g&lang=en'
-: 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*'
-+ '&generator=search&gsrnamespace=6&gsrlimit=1'
-+ '&gsrsearch=' + encodeURIComponent('filetype:bitmap ' + q)
-+ '&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900';
-return dataFile_(url, { fail: true })
-.then(d => {
-let out = null;
-if (key) {
-const g = (d.data || [])[0];
-if (g) out = { src: (g.images && g.images.downsized_medium || {}).url || '',
-by: 'GIPHY' };
-} else {
-const pages = ((d.query || {}).pages) || {};
-const first = Object.keys(pages).map(k => pages[k])[0];
-const info = first && (first.imageinfo || [])[0];
-if (info) {
-const meta = info.extmetadata || {};
-out = {
-src: info.thumburl || info.url,
-by: String((meta.Artist || {}).value || '').replace(/<[^>]*>/g, '').trim().slice(0, 60)
-|| 'Wikimedia Commons',
-};
-}
-}
-FEED_PICS[q] = out && out.src ? out : null;
-return FEED_PICS[q];
-})
-.catch(() => null);
-}
-function drawFeed() {
-const host = $('feed-screen');
-if (!host) return;
-FEED_AT = Math.max(0, FEED_AT);
-const it = feedItem(FEED_AT);
-if (!it) return;
-host.innerHTML = (window.feedSlide || (() => ''))(it);
-const vid = host.querySelector('video.feed-vid');
-if (vid && typeof window.reelPlay_ === 'function') window.reelPlay_(vid);
-const at = FEED_AT;
-if (it.pic) feedPicture(it.pic).then(found => {
-if (!found || at !== FEED_AT) return;
-const art = host.querySelector('.feed-art');
-if (!art) return;
-const img = new Image();
-img.onload = () => {
-if (at !== FEED_AT) return;
-art.style.backgroundImage = `url("${found.src}")`;
-art.classList.add('has-photo');
-const cred = host.querySelector('.feed-credit');
-if (cred && found.by) cred.textContent = found.by;
-};
-img.src = found.src;
-});
-}
-on('feed-tap', (el, e) => {
-const box = el.getBoundingClientRect();
-const x = (e && e.clientX !== undefined ? e.clientX : box.right) - box.left;
-FEED_AT += (x < box.width * 0.3 && FEED_AT > 0) ? -1 : 1;
-drawFeed();
-});
 function noSwipe_(t) {
 const n = t && t.closest ? t.closest('[data-noswipe]') : null;
 return !!n && !(n.classList && n.classList.contains('qpad-ink') && !n.closest('.qpad.is-drawing'));

@@ -886,11 +886,6 @@ function sureBack_(el) {
   if (w.label != null) el.setAttribute('aria-label', w.label);
 }
 
-let FEED_AT = null;
-let FEED_DECK = [];
-let FEED_SEEN = [];
-let FEED_PASS = 0;
-const FEED_BUILT = {};
 
 /* THE POLICIES A FAMILY OR TUTOR SIGNS UP TO (docs/policies), linked where they commit. Brand key `policies_url` is the switch: empty hides them. */
 const POLICIES_URL = 'https://halexdias31-pixel.github.io/family/docs/policies/';
