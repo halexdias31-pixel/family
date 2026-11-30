@@ -6620,7 +6620,7 @@
   }
  },
  "doc_url": "^https://www\\.gov\\.uk/",
- "gen": {
+ "gen": {"largest": {"KS1": 100, "KS2": 10000000},
   "set_prefix": "P-FAM-GEN-",
   "row_prefix": "Q-GEN-",
   "strip": "dfe.ma.",

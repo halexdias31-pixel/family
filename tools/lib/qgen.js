@@ -85,7 +85,7 @@ const CU = () => require('./curriculum.js');
 function cfg(e) {
   const g = (e && e.T && e.T.gen) || {}, CC = String(e.country).toUpperCase();
   return { set_prefix: g.set_prefix || SET_PREFIX + CC + '-', row_prefix: g.row_prefix || 'Q-GEN-' + CC + '-', strip: g.strip != null ? g.strip : stem(e.T),
-    key: g.key || 'node', levels: [].concat(g.level || []), tiers: g.tiers || {}, rows: g.rows || {}, subject: g.subject || '',
+    key: g.key || 'node', levels: [].concat(g.level || []), tiers: g.tiers || {}, rows: g.rows || {}, subject: g.subject || '', largest: g.largest || {},
     row: Object.assign({ key_stage: 'KS4', band_type: 'stage', band_value: 'GCSE', level: 'GCSE', tier: 'Foundation' }, g.row || {}) };
 }
 /* THE DOTTED STEM every node id of a tree shares ("xx.ma." for xx.ma, xx.ma.num, ...), cut from its set ids. */
@@ -98,6 +98,10 @@ function stem(T) {
 function bind(t, node, e) {
   const c = cfg(e), b = Object.assign({}, t);
   b[c.key] = node; b._node = node; b._key = c.key; b._cc = e.country; b._sub = e.subject;
+  /* THE LEVEL'S LARGEST NUMBER (owner, 30 Nov: a question's numbers come from its level, one fact a level, `gen.largest`, the national
+     curriculum's own wording): the first level the node is taught at; none (KS3, GCSE) is unbounded. Not part of the version: ids stay. */
+  const n = (e.T.nodes || []).find(x => x.id === node), l = c.levels.find(x => ((n && n.levels) || []).includes(x));
+  Object.defineProperty(b, '_largest', { value: l && c.largest[l] ? +c.largest[l] : Infinity });
   return b;
 }
 const liveTable = t => { const e = CU().entries().find(x => x.country === t._cc && x.subject === (t._sub || 'maths')); return e ? e.T : { nodes: [] }; };
@@ -127,14 +131,22 @@ function make(t, nums, D) {
   return q;
 }
 /* ONE QUESTION FROM A SEED: numbers drawn until the conditions hold (a template that cannot meet them in 5000 draws is broken). */
+const OVER_LEVEL = new Set();
 function generate(t, seed, D) {
   const r = rng(hash(tplId(t, D)) ^ seed);
+  let over = null;
   for (let i = 0; i < 5000; i++) {
     const nums = varNames(t).map(k => { const [lo, hi] = t.vars[k]; return lo + Math.floor(r() * (hi - lo + 1)); });
     if (!nums.every((n, j) => inRange(t, varNames(t)[j], n))) continue;
     const env = {}; varNames(t).forEach((k, j) => { env[k] = nums[j]; });
-    if (meets(t, env)) return make(t, nums, D);
+    if (!meets(t, env)) continue;
+    const q = make(t, nums, D);
+    /* every number the question shows or answers (its words and its key), within its level's largest */
+    if (t._largest !== Infinity && ((String(q.text) + ' ' + String(q.key)).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || []).some(v => +v > t._largest)) { over = over || q; continue; }
+    return q;
   }
+  /* A TEMPLATE THAT CANNOT FIT ITS LEVEL at all is bound to the wrong level: its own numbers, and named (OVER_LEVEL). */
+  if (over) { OVER_LEVEL.add(t.id + ' @ ' + t._node); return over; }
   throw new Error('template ' + tplId(t, D) + ' found no numbers meeting its conditions');
 }
 
