@@ -235,7 +235,7 @@ function markNorm_(s) {
     .replace(/[.\s]+$/, '')
     .replace(/\s+/g, ' ')
     .trim()
-    /* A TICK IS A TICK HOWEVER IT IS TYPED (owner, 18 Nov: Finley's √ in a tick-or-cross table was marked wrong): the
+    /* A TICK IS A TICK HOWEVER IT IS TYPED (owner, 18 Nov: a student's √ in a tick-or-cross table was marked wrong): the
        keypad's √ alone, ✔ or ☑ is ✓; ✘ or × alone is ✗. Only a whole answer or cell, so √9 stays a root. */
     .replace(/^[√✔☑]$/, '✓').replace(/^[✘×]$/, '✗');
 }

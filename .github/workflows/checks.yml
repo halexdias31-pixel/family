@@ -45,6 +45,10 @@ jobs:
         run: node tools/question-render.js --browser --seeds 1
       - name: Coverage (what a learner can practise, per subject and level)
         run: node tools/coverage.js
+      - name: No real person's name in the repo
+        env:
+          NAMES_TOKEN: ${{ secrets.NAMES_TOKEN }}
+        run: node tools/no-names.js
       - name: The kept checks, the PIN check and answers-attached (in parallel; a PR touching only docs/ or *.md skips them, main runs all)
         run: |
           git fetch -q origin main
