@@ -5206,7 +5206,7 @@
    {"name": "dk-fclose", "client": true, "say": "a tile only: a Docket line's Close, while it is edited (the same toggle as Edit)"},
    {"name": "dk-fedit", "client": true, "say": "a tile only: a Docket line's Edit"},
    {"name": "dk-fdel", "client": true, "say": "a tile only: a Docket line's Delete"},
-   {"name": "dk-mk", "client": true, "say": "a tile only: an event on the Docket made a lesson", "word": "close", "icon": "close"},
+   {"name": "dk-mk", "client": true, "say": "a tile only: an event on the Docket made a lesson", "word": "close"},
    {"name": "qt-pen", "client": true, "say": "a tile only: ONE PEN (owner, 24 Nov): Point, Line, Curve, Shade and Compass are one tile; the stroke is read on lift"},
    {"name": "qt-inst", "client": true, "say": "a tile only: ONE MEASURE (owner, 24 Nov): a ruler; tapped again, a protractor; again, put away"},
    {"name": "read-aloud", "client": true, "say": "a tile only: the question read out"},
