@@ -24,7 +24,7 @@ function levelOf_(x) {
 const LIB_SOURCES = ['1st Class Maths', 'Corbettmaths', 'Access Tuition', 'GL Assessment', 'Physics & Maths Tutor', '@family'];
 /* A BOARD'S OWN PAPER IS MADE BY THAT BOARD (owner, 29 Nov: past paper or @family generated is a fact a child chooses by): its company is its board, read from the row. */
 const sourceOf_ = x => LIB_SOURCES.find(s => spellKey_(s) === spellKey_(x && x.company))
-  || (x && x.company && spellKey_(x.company) === spellKey_(x.examBoard) ? String(x.company) : '');
+  || (x && x.examBoard ? String(x.examBoard) : ''); /* the board, whatever the company is spelt (STA's papers are the Standards & Testing Agency's) */
 /* A SOURCE WHOSE SETS ARE ONE BOARD'S OWN QUESTIONS BY TOPIC keeps that board (owner, 24 Nov: Physics & Maths Tutor's AQA topic sets are AQA). */
 const LIB_BOARD_SOURCES = ['Physics & Maths Tutor', '@family'];
 const boardOf_ = x => (sourceOf_(x) && LIB_BOARD_SOURCES.indexOf(sourceOf_(x)) === -1 && sourceOf_(x) !== (x && x.examBoard) ? '' : (x && x.examBoard) || '');

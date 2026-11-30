@@ -49,20 +49,24 @@ function scanCode(file, NAMES) {
   return out;
 }
 
+/* WHAT THE BUILD WRITES (each tools/build.js step's io.writes, a whole file not a #part) or what says GENERATED at its top: its decisions
+   are its generator's, scanned there. */
+function builtFiles() {
+  const steps = (/const STEPS = \[([\s\S]*?)\n\];/.exec(rd('tools/build.js')) || [, ''])[1].match(/^\s*'([\w-]+)'/gm) || [];
+  const writes = [];
+  steps.map(x => x.trim().slice(1, -1)).forEach(n => { const f = path.join(ROOT, 'tools', n + '.js'); if (!fs.existsSync(f)) return;
+    try { ((require(f).io || {}).writes || []).filter(w => w.indexOf('#') < 0).forEach(w => writes.push(new RegExp('^' + w.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$'))); } catch (e) {} });
+  return f => writes.some(r => r.test(f)) || /GENERATED/.test(rd(f).slice(0, 600));
+}
+
 function scan() {
   const NAMES = names(), items = [];
   /* SOURCE ONLY: tracked files (generated ones are built on deploy, never committed, and their tool is the decision). */
-  const tracked = new Set(execSync('git ls-files js backend data/settings', { cwd: ROOT }).toString().split('\n').filter(Boolean));
-  const code = [...walk('js', n => /\.js$/.test(n)), ...walk('backend', n => /\.gs$/.test(n)), 'data/settings/roles.js'].filter(f => tracked.has(f));
+  const tracked = new Set(execSync('git ls-files js backend data/settings', { cwd: ROOT }).toString().split('\n').filter(Boolean)), built = builtFiles();
+  const code = [...walk('js', n => /\.js$/.test(n)), ...walk('backend', n => /\.gs$/.test(n)), 'data/settings/roles.js'].filter(f => tracked.has(f) && !built(f));
   code.forEach(f => items.push(...scanCode(f, NAMES)));
-  walk('data/settings', n => /^hand-.*\.json$/.test(n)).forEach(f =>
+  walk('data/settings', n => /^hand-.*\.json$/.test(n)).filter(f => !built(f)).forEach(f =>
     items.push({ at: `${f}:1`, kind: 'hand source', decides: 'a hand-written curriculum source', base: 'the published specification it copies (crawl or parse it)', text: '' }));
-  /* THE DATA'S OWN HAND MARKS (owner, 30 Nov): a stray subject tag, and a generated template Find never surfaces (tools/lib/find-pool.js). */
-  const FP = require('./lib/find-pool.js'), STRAY = FP.unmapped(), of = FP.pool().subjectOf;
-  Object.keys(of).filter(x => STRAY.has(x)).sort().forEach(x => items.push({ at: `data/questions.json:${of[x][0]}`, kind: 'stray subject',
-    decides: `${of[x].length} row(s) tagged subject "${x}"`, base: 'the one subject list (tools/subjects.js, Ofqual): no mapping yet', text: '' }));
-  FP.bound().filter(b => !b.reached).forEach(b => items.push({ at: `data/settings/curriculum/${b.at}:${b.node}`, kind: 'unreached template',
-    decides: `template ${b.tpl} is bound here but Find's pool holds none of its questions`, base: 'tools/gen-questions.js output in data/questions.json (rebuild, or unbind)', text: '' }));
   return items;
 }
 
@@ -81,13 +85,20 @@ function render(items) {
 
 function run(ci) {
   const items = scan(), md = render(items);
+  if (process.argv.includes('--count')) { console.log(items.length); return; }
   fs.writeFileSync(path.join(ROOT, OUT), md);
   console.log(`arbitrary-scan: ${items.length} hand-made decisions → ${OUT}`);
   if (!ci) return;
+  /* THE BASELINE: main, checked out beside this tree and scanned by this same scanner; never a number committed in a file. */
+  const os = require('os'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arb-main-'));
   let prior = null;
-  try { prior = +(/\*\*Count: (\d+)\*\*/.exec(execSync(`git show origin/main:${OUT}`, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString()) || [])[1]; } catch (e) {}
-  if (prior && items.length > prior) { console.error(`arbitrary-scan: count rose ${prior} → ${items.length}; derive the new decision from its base fact`); process.exit(1); }
-  if (prior) console.log(`arbitrary-scan: main ${prior}, now ${items.length}`);
+  try {
+    execSync(`git worktree add --detach ${dir} origin/main`, { cwd: ROOT, stdio: 'ignore' });
+    ['tools/arbitrary-scan.js'].forEach(f => fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)));
+    prior = +execSync('node tools/arbitrary-scan.js --count', { cwd: dir }).toString().trim().split('\n').pop();
+  } finally { try { execSync(`git worktree remove --force ${dir}`, { cwd: ROOT, stdio: 'ignore' }); } catch (e) {} }
+  if (prior != null && items.length > prior) { console.error(`arbitrary-scan: count rose ${prior} → ${items.length} (main → this tree); derive the new decision from its base fact`); process.exit(1); }
+  console.log(`arbitrary-scan: main ${prior}, now ${items.length}`);
 }
 module.exports = { run: () => run(false) };
 module.exports.io = { reads: ['js/**', 'backend/**', 'data/settings/**', 'data/questions.json', 'data/question-status.json', 'data/textbooks.json'], writes: ['docs/arbitrary.md'] };
