@@ -154,7 +154,8 @@ const TILE_ICONS = {
 
 /* ONE SEARCH BAR (487): the pill Reels draws -- a magnifier inside a round box -- for every search; `attrs` is the input's own markup. */
 function searchPill_(attrs, cls) {
-  return `<label class="search-pill${cls ? ' ' + cls : ''}">${tileIcon_('search')}<input type="search" autocomplete="off" enterkeyhint="search" ${attrs}></label>`;
+  return cardBlock_({ type: 'group', tag: 'label', look: 'search-pill' + (cls ? ' ' + cls : ''), parts: [tileIcon_('search'),
+    { type: 'control', attrs: cardAttrsOf_('type="search" autocomplete="off" enterkeyhint="search" ' + (attrs || '')) }] });
 }
 function tileIcon_(name) {
   const d = TILE_ICONS[name];
@@ -471,7 +472,7 @@ on('intro-play', el => {
   if (was) { was.remove(); return; }
   const f = document.createElement('div');
   f.className = 'vid-frame intro';
-  f.innerHTML = `<iframe src="${esc(introSrc_(el.dataset.file))}" title="Intro video" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  f.innerHTML = cardBlock_({ type: 'media', kind: 'frame', src: introSrc_(el.dataset.file), title: 'Intro video', allow: 'autoplay; fullscreen', full: true });
   const row = el.closest('.tile-row');
   if (row && row.parentNode) row.parentNode.insertBefore(f, row.nextSibling); else card.appendChild(f);
 });

@@ -10470,10 +10470,13 @@ if (floatIs_('protractor', k)) { floatClose_('protractor'); return; }
 const tool = floatIs_('ruler', k) ? 'protractor' : 'ruler';
 if (tool === 'protractor') floatClose_('ruler');
 const S = measShape_(tool, k);
-const html = `<div class="meas-float" role="group" aria-label="${tool === 'protractor' ? 'Protractor: drag it over an angle; turn it by the round handle' : 'Ruler: drag it; turn it by the round handle'}" style="width:${S.w.toFixed(1)}px;height:${S.h.toFixed(1)}px;transform-origin:${S.pin[0].toFixed(1)}px ${S.pin[1].toFixed(1)}px" data-rot="0">`
-+ `<svg class="meas" viewBox="0 0 ${S.w.toFixed(1)} ${S.h.toFixed(1)}" width="${S.w.toFixed(1)}" height="${S.h.toFixed(1)}" aria-hidden="true">${cardBlocks_({ type: 'drawing', node: { el: 'g', kids: S.body } })}</svg>`
-+ `<i class="float-pin" style="left:${S.pin[0].toFixed(1)}px;top:${S.pin[1].toFixed(1)}px" aria-hidden="true"></i>`
-+ tile_({ form: true, look: 'float-turn', aria: 'Turn the ' + tool, html: '<span aria-hidden="true">⟳</span>' }) + '</div>';
+const w = S.w.toFixed(1), h = S.h.toFixed(1), px = S.pin[0].toFixed(1), py = S.pin[1].toFixed(1);
+const html = cardBlock_({ type: 'group', look: 'meas-float', attrs: { role: 'group', 'data-rot': '0',
+'aria-label': tool === 'protractor' ? 'Protractor: drag it over an angle; turn it by the round handle' : 'Ruler: drag it; turn it by the round handle',
+style: `width:${w}px;height:${h}px;transform-origin:${px}px ${py}px` }, blocks: [
+{ type: 'drawing', node: { el: 'svg', a: { class: 'meas', viewBox: `0 0 ${w} ${h}`, width: w, height: h, 'aria-hidden': 'true' }, kids: [{ el: 'g', kids: S.body }] } },
+{ type: 'group', tag: 'i', look: 'float-pin', attrs: { style: `left:${px}px;top:${py}px`, 'aria-hidden': 'true' } }],
+tiles: [{ form: true, look: 'float-turn', aria: 'Turn the ' + tool, html: cardBlock_({ type: 'group', tag: 'span', attrs: { 'aria-hidden': 'true' }, text: '⟳' }) }] });
 const f = floatToggle_(tool, k, html);
 if (!f) return;
 const fig = measFig_(k), r = fig && fig.getBoundingClientRect(), seen = r && r.bottom > 40 && r.top < innerHeight - 40;
@@ -12596,19 +12599,19 @@ const CALC_FACE = [
 ];
 function calcScreen_(st) {
 const h = calcHtml(st);
-return cardBlocks_([{ type: 'group', look: 'mc-stat', attrs: { 'aria-hidden': 'true' }, inner: (st.shift ? '<b>SHIFT</b>' : '') + (st.past.length ? '<b>▲</b>' : '') },
+return cardBlocks_([{ type: 'group', look: 'mc-stat', attrs: { 'aria-hidden': 'true' }, text: [st.shift ? { b: 'SHIFT' } : '', st.past.length ? { b: '▲' } : ''] },
 { type: 'group', look: 'mc-in', inner: h.input }, { type: 'group', look: 'mc-out', inner: h.output || (st.root.length ? '' : '0') }]);
 }
 const calcKeyHtml_ = (k, row) => tile_({ form: true, look: 'mc-btn' + (row > 2 ? ' mc-n' : ' mc-f') + (/^[0-9.]$/.test(k[0]) ? ' mc-d' : '') + (k[0] === '=' ? ' mc-eq' : '') + (k[0] === 'shift' ? ' mc-sh' : '') + (k[0] === 'C' || k[0] === 'del' ? ' mc-clr' : ''),
 act: 'qcalc-key', data: Object.assign({ mc: k[0] }, k[2] ? { alt: k[2] } : {}), aria: k[4] || k[0],
-html: '<span class="mc-lab">' + cardRuns_(k[1]) + '</span>' + (k[2] ? '<span class="mc-alt">' + cardRuns_(k[3]) + '</span>' : '') });
+html: cardBlocks_([{ type: 'group', tag: 'span', look: 'mc-lab', text: k[1] }].concat(k[2] ? [{ type: 'group', tag: 'span', look: 'mc-alt', text: k[3] }] : [])) });
 function calcFaceHtml_(key) {
 const st = calcOf_(key);
-return '<div class="calc' + (st.shift ? ' mc-shifted' : '') + '" data-key="' + esc(key) + '" role="group" aria-label="Calculator">'
-+ '<div class="calc-head"><span class="calc-grip" aria-hidden="true"></span>'
-+ tile_({ form: true, look: 'mc-drg', act: 'qcalc-key', data: { mc: 'drg' }, aria: 'Degrees or radians', label: st.rad ? 'RAD' : 'DEG' }) + '</div>'
-+ '<div class="mc-display" tabindex="0" aria-live="polite" aria-label="Calculator display">' + calcScreen_(st) + '</div>'
-+ CALC_FACE.map((r, i) => '<div class="calc-row' + (i === 2 ? ' calc-row-last' : '') + '">' + r.map(k => calcKeyHtml_(k, i)).join('') + '</div>').join('') + '</div>';
+return cardBlock_({ type: 'group', look: 'calc' + (st.shift ? ' mc-shifted' : ''), attrs: { 'data-key': key, role: 'group', 'aria-label': 'Calculator' }, blocks: [
+{ type: 'group', look: 'calc-head', blocks: [{ type: 'group', tag: 'span', look: 'calc-grip', attrs: { 'aria-hidden': 'true' } }],
+tiles: [{ form: true, look: 'mc-drg', act: 'qcalc-key', data: { mc: 'drg' }, aria: 'Degrees or radians', label: st.rad ? 'RAD' : 'DEG' }] },
+{ type: 'group', look: 'mc-display', attrs: { tabindex: '0', 'aria-live': 'polite', 'aria-label': 'Calculator display' }, inner: calcScreen_(st) },
+].concat(CALC_FACE.map((r, i) => ({ type: 'group', look: 'calc-row' + (i === 2 ? ' calc-row-last' : ''), inner: r.map(k => calcKeyHtml_(k, i)).join('') }))) });
 }
 function calcPaint_(box) {
 const disp = box && box.querySelector('.mc-display');
@@ -14881,8 +14884,8 @@ const kidsNote = noKids
 + ', so we cannot ask which of them this is for — the seats will just say ', { b: 'Child' }, '. '
 + (mine ? text_('ask-us-to-add-them-and') : text_('add-them-to-that-account-and'))] })
 : '';
-const guest = !USER ? '<label>Your name ' + formInput_('id="book-guest-name" maxlength="80" autocomplete="name"') + '</label>'
-+ '<label>Phone or email ' + formInput_('id="book-guest-contact" maxlength="120" autocomplete="email"') + '</label>' : '';
+const guest = !USER ? cardBlocks_([{ type: 'group', tag: 'label', text: 'Your name ', blocks: [{ type: 'control', attrs: { id: 'book-guest-name', maxlength: '80', autocomplete: 'name' } }] },
+{ type: 'group', tag: 'label', text: 'Phone or email ', blocks: [{ type: 'control', attrs: { id: 'book-guest-contact', maxlength: '120', autocomplete: 'email' } }] }]) : '';
 const foot = (USER && !may_('prices') ? cardBlock_({ type: 'paperNote', look: 'rc-kid', text: KID_ASK_PARENT }) : guest) + policyLinks_('family');
 const money_ = bookBreakdown(L, foot);
 const head = `${kidsNote}${money_ || ''}`;
