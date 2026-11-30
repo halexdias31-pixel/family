@@ -3,7 +3,7 @@
 Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from the principles, ships, tells the owner after: CLAUDE.md, 29 Nov), **OWNER** (needs a new fact or taste: the question is on the line), **PAUSED** (learning content, concept web, library, questions, taxonomy: owner paused it). Done items are struck through with a note; items a later owner decision replaced are gone (photo marking, e-ink, rulebook, "ask first", the term-payment design, the per-tutor availability grid, the Find "narrows most" rule, hand checks as gates).
 
 ## OPEN, in order (children's experience first)
-1. **OPEN** Essays and long answers say "marked by your tutor" (js/qtools-row.js, js/find-cells.js): an essay is marked mechanically; the label goes.
+1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
 2. **OPEN** Drawing pad friction at phone size (line tool, magnifier hit area, snapping): find the real cause in the one pad engine.
 3. **OPEN** One history card on a student's profile: History, Recent activity, stats, Work on next, per-source progress and Grade estimate as one card (progress by source, the day view inside).
 4. **OPEN** One form engine: the profile editor's own boxes join the form maker.
@@ -12,11 +12,11 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 7. **OPEN** One loading / nothing here / something broke; one date and time format (UNIFY AFTER 8, 9).
 8. **OPEN** One way to open: every tap that opens something pushes one step, same back gesture, look and code.
 9. **OPEN** 29 Nov master queue 1: single back-end handler, one generic save/delete/read from schema + relationships.
-10. **OPEN** Master queue 2: one renderer; delete every other HTML-drawing path; hand-placed buttons become actions.
-11. **OPEN** Master queue 3: validation from the schema at save time.
-12. **OPEN** Master queue 4 leftover: the SHARED block (settings + roles.js) written once, not into both js/core.js and backend/constants.gs.
-13. **OPEN** Master queue 5: build on deploy (generated files not committed); then finder-tags hanging in work areas.
-14. **OPEN** Master queue 7: one time model (Docket items, lessons, events, deadlines one kind); the .ics link for phone calendars; the "Add" kind question; the Docket's own fixed-time items as events.
+10. ~~One renderer~~ DONE PRs 806–810.
+11. ~~Validation from the schema at save time~~ DONE PRs 811–812.
+12. **OPEN** Master queue 4 leftover: the SHARED block (settings + roles.js) written once, not into both js/core.js and backend/constants.gs. Depends on 13 (build on deploy).
+13. ~~finder-tags hanging~~ DONE PR 817. Build on deploy is OWNER (below).
+14. **HELD** (until the owner opens the site as admin) Master queue 7: one time model (Docket items, lessons, events, deadlines one kind); the .ics link for phone calendars; the "Add" kind question; the Docket's own fixed-time items as events.
 15. **OPEN** Master queue 8 leftovers: kinds from data shape.
 16. **OPEN** Master queue 9, remaining derivations not under PAUSED: Docket item place from kind; Docket groups from what items share; meal/exercise lines from the lists; food portions from daily targets; exercise progression from the last set; places' opening hours; picture sizes from screen + finger scale; reading minutes from word count.
 17. **OPEN** 29 Nov first-principles leftovers: who-sees-what from relationships (parent, child, tutor), not a hand table; every setting's default from the role; school year from date of birth + the country's cut-off; "Make it a lesson" learner and payer from family links; dates/times/money in the person's country's format; siblings from shared parents; invoice name/address from the parent's record; tutor subjects from qualifications; currency/timezone/language per place and person.
@@ -30,6 +30,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 ## OWNER (one question each)
 - Bible plan: by reading time, or chapters as now?
 - One name per idea: session, lesson, job, booking — which one word?
+- Build on deploy: change the GitHub Pages setting to deploy from a workflow (generated files no longer committed)?
 - Form-field labels from field names would add captions where none show today: look and say yes or no?
 - The owner's facts place: is the Ledger config tab the one private place you type facts?
 - Venues: do clients see only an area (not the town)?
@@ -38,7 +39,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 - Every old tool back as admin-only cards: still wanted after the 29 Nov cuts?
 - Drive tidy: the two denied moves, "family console saves", the old personal folder's trash, keep bible&theology shared? (structure proposed before any move)
 - Private repo: still not for now?
-- Owner-only facts: ICO number and insurer; business socials; a regular lesson's subject (for pricing); essay page numbers (4 Dec).
+- Owner-only facts: ICO number and insurer; business socials; essay page numbers (4 Dec).
 - English extracts withheld for copyright (Nov 2023 P1 Byatt, Nov 2022 P1 Hemingway): a printed copy available?
 - Docket signals (iPhone Shortcuts: alarm, charger, NFC, car) and Siri phrases: which first, and is the Shortcut set up on the phone?
 - Ideas at the end of the old queue: things that cycle with meals (water, tidy zone, walk): which, if any, become Docket lines?
