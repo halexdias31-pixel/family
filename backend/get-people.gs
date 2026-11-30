@@ -53,6 +53,8 @@ function peopleClient_(r, viewerIsAdmin, payload) {
        Names only — the same rule as the list itself, and for the same reason. */
     payload.clients.push({
       name: nameFor_(r),
+      /* ITS ID, so the booking names the payer and the server finds the learner among their children (owner, 30 Nov: admin books a client in). Admin only. */
+      id: S(r.person_id),
       /* BY FIRST NAME — the owner, 10 Oct: *"dont show children's last name"* (`nameFor_`, people.gs).
          The ticklist these fill is what goes into `for_children`, so the booking keeps the name
          the admin saw. */

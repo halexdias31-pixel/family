@@ -308,7 +308,11 @@ function lessonSave_(t, row, list, places, routes) {
 function lessonShape_(me, body, it, opts) {
   const admin = rankAtLeast_(me, 'admin');
   /* WHO IT IS FOR: an id, else a child of theirs by name (the booking form's), else themselves. */
-  const byName = S(body.learner) ? acceptedChildren(S(me.person_id)).find(c => key(personDisplayName(c)) === key(body.learner) || key(c.first_name) === key(body.learner)) : null;
+  /* AN ADMIN BOOKING A CLIENT IN (owner, 30 Nov): the name is looked for among the named payer and their children, not the admin's own. */
+  const fam = admin && S(body.payerId) ? findPerson('', S(body.payerId)) : null;
+  const pool = fam ? [fam].concat(acceptedChildren(S(fam.person_id))) : acceptedChildren(S(me.person_id));
+  const byName = S(body.learner) ? pool.find(c => key(personDisplayName(c)) === key(body.learner) || key(c.first_name) === key(body.learner) || key(nameFor_(c)) === key(body.learner)) : null;
+  if (fam && !byName && !S(body.learnerId)) return { error: 'Who is the lesson for?' };
   const learner = S(body.learnerId) ? findPerson('', S(body.learnerId)) : (byName || me);
   if (!learner) return { error: 'Who is the lesson for?' };
   const yours = p => S(p.person_id) === S(me.person_id) || acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === S(p.person_id));

@@ -164,6 +164,72 @@ async function role(browser, name, user, report) {
   return n;
 }
 
+/* THE OWNER'S TWO FLOWS, WALKED EVERY RUN (owner, 30 Nov): a shared profile link opens for a guest not signed in, nothing private on it;
+   an admin books a client's child in, and the lesson the site sends names the client, the learner, the subject, the level, the tutor and a time. */
+async function flows(browser, report) {
+  const P = REAL ? Object.assign({}, REAL, { features: PAYLOAD.features }) : PAYLOAD;
+  const ctxOf = async (user, payload, posts) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    await ctx.addInitScript(u => { try { localStorage.clear(); if (u) localStorage.setItem('familyUser', JSON.stringify(u)); } catch (e) { /* none */ } }, user);
+    await ctx.route(/script\.google(usercontent)?\.com/, rt => { const rq = rt.request();
+      if (rq.method() === 'POST') { try { posts.push(JSON.parse(rq.postData() || '{}')); } catch (e) { posts.push({ raw: rq.postData() }); }
+        return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, items: {}, missing: [], lesson: {} }) }); }
+      return rt.fulfill({ contentType: 'application/json', body: JSON.stringify(payload) }); });
+    if (LOCAL) await ctx.route(u => u.href.startsWith(BASE), rt => { const f = path.join(ROOT, decodeURIComponent(new URL(rt.request().url()).pathname).replace(/\/$/, '/index.html'));
+      return fs.existsSync(f) && fs.statSync(f).isFile() ? rt.fulfill({ path: f }) : rt.continue(); });
+    const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push('page error: ' + String(e.message || e).slice(0, 160)));
+    return { ctx, page, errs };
+  };
+  /* 1. A PROFILE LINK, opened by a stranger: the card is on screen, the sign-in tags are not, and no email or phone number shows. */
+  { const { ctx, page, errs } = await ctxOf(null, P, []);
+    await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(2500);
+    const keys = await page.evaluate(() => (typeof stuffItemsAll_ === 'function' ? stuffItemsAll_() : []).filter(i => i && /^(person|people|tutor)$/.test(i.kind)).slice(0, 3).map(i => [i.key, i.name])).catch(() => []);
+    if (!keys.length) report.push({ role: 'guest', where: 'shared profile link', bad: ['no profile card to share'] });
+    for (const [k, name] of keys) {
+      await page.goto(BASE + '?card=' + encodeURIComponent(k), { waitUntil: 'load' }); await page.waitForTimeout(12000); /* past the late words' repaint, which once threw it back to the first card */
+      const got = await page.evaluate(n => ({ text: document.body.innerText, sign: !!document.querySelector('.find-menu [data-do="sign-guest"]:not([hidden])') && !!document.querySelector('[data-do="sign-guest"]').offsetParent,
+        card: [...document.querySelectorAll('.card, .qcard')].some(c => { const r = c.getBoundingClientRect(); return c.offsetParent && r.top < innerHeight && r.bottom > 0 && (!n || c.innerText.includes(String(n).split(' ')[0])); }) }), name);
+      const bad = errs.splice(0);
+      if (got.sign) bad.push('stopped at the sign-in tags');
+      if (!got.card) bad.push('the card "' + name + '" is not on screen');
+      if (/[\w.+-]+@[\w-]+\.[\w.]+|(?:\+44|\b0)\d[\d ]{8,}\d/.test(got.text)) bad.push('an email or phone number shows');
+      console.log('flow [guest] ?card=' + k + ': ' + (bad.length ? bad.join('; ') : 'opens, nothing private'));
+      if (bad.length) report.push({ role: 'guest', where: 'shared profile link ' + k, bad });
+    }
+    await ctx.close(); }
+  /* 2. AN ADMIN BOOKS A CLIENT IN: client and learner, subject and level, the tutor and a free hour, sent; the POST is read, nothing written. */
+  { const fam = { name: ROLES.parent.name, id: ROLES.parent.personId, children: ['Walk'] };
+    const posts = [], { ctx, page, errs } = await ctxOf(ROLES.admin, Object.assign({}, P, { clients: [fam].concat(P.clients || []) }), posts);
+    await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(3000);
+    const set = await page.evaluate(f => { try {
+      const t = (DATA.tutors || [])[0]; if (!t) return 'no tutor';
+      const subj = (subjectRows() || [])[0], lv = ((DATA.dropdowns || {}).levels || [])[0];
+      Object.assign(BOOKING, { client: f.name, kids: [f.children[0]], subjects: [subj && (subj.name || subj.title || subj) || 'Maths'], level: lv || 'GCSE', tutor: t.title, minutes: '60' });
+      const g = slotGrid(), code = (g.rows || []).flatMap(r => (r.cells || r.slots || []).filter(c => c && !c.shut && !c.why).map(c => c.code || c)).find(c => typeof c === 'string');
+      BOOKING.slots = [code || (SLOT_DAYS[0][0] + '16')];
+      const w = bookWeeks_(1, new Date()); BOOKING.startDate = w[1] || w[0]; BOOKING.endDate = bookWeeks_(0, parseDMY(BOOKING.startDate))[4] || '';
+      go('booking'); return '';
+    } catch (e) { return 'could not fill: ' + e.message; } }, fam).catch(e => 'could not fill: ' + e.message);
+    await page.waitForTimeout(1500);
+    if (!set) await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-do', 'book-send'); b.style.display = 'none'; document.body.appendChild(b); b.click(); });
+    await page.waitForTimeout(1500);
+    const sent = posts.find(x => x.action === 'addLesson'), bad = errs.splice(0).concat(set ? [set] : []);
+    if (!sent) bad.push('no lesson sent' + (await page.evaluate(() => { const s = document.getElementById('book-said'); return s ? ': ' + s.innerText : ''; }).catch(() => '')));
+    else ['payerId', 'learner', 'tutor', 'subject', 'level', 'start'].forEach(k => { if (!sent[k]) bad.push('the lesson sent has no ' + k); });
+    if (sent && sent.payerId !== fam.id) bad.push('the lesson is not for the client chosen');
+    console.log('flow [admin] book a client in: ' + (bad.length ? bad.join('; ') : 'sent ' + JSON.stringify({ payerId: sent.payerId, learner: sent.learner, tutor: sent.tutor, subject: sent.subject, level: sent.level, start: sent.start })));
+    if (bad.length) report.push({ role: 'admin', where: 'book a client in', bad });
+    await ctx.close(); }
+  /* 3. A CHILD NEVER SEES A PRICE: the booking screen and their lessons, no £. */
+  { const { ctx, page, errs } = await ctxOf(ROLES.child, P, []);
+    await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(2500);
+    await page.evaluate(() => { try { go('booking'); } catch (e) { /* said below */ } }).catch(() => {}); await page.waitForTimeout(1500);
+    const bad = errs.splice(0); if (/£\s?\d/.test(await page.evaluate(() => document.body.innerText).catch(() => ''))) bad.push('a price shows to a child');
+    console.log('flow [child] no prices: ' + (bad.length ? bad.join('; ') : 'none shown'));
+    if (bad.length) report.push({ role: 'child', where: 'booking', bad });
+    await ctx.close(); }
+}
+
 module.exports = { look };
 let REAL = null;
 /* THE LIVE PUBLIC PAYLOAD, read once as a guest's phone reads it (the site's own GET to the backend), or null (the fixture then). */
@@ -181,6 +247,8 @@ if (require.main === module) (async () => {
   REAL = await realPayload();
   console.log('site-walk: data ' + (REAL ? 'the live public payload' : 'the fixture'));
   const report = [], count = {};
+  await flows(browser, report);
+  if (process.argv.includes('--flows')) { await browser.close(); report.forEach(x => console.log('- [' + x.role + '] ' + x.where + '\n    ' + x.bad.join('\n    '))); if (process.argv.includes('--fail') && report.length) process.exitCode = 1; return; }
   for (const r of process.argv.includes('--role') ? [arg('--role')] : Object.keys(ROLES)) count[r] = await role(browser, r, ROLES[r], report);
   await browser.close();
   console.log('site-walk: ' + BASE + ' depth ' + DEPTH + '; screens ' + Object.keys(count).map(k => k + ' ' + count[k]).join(', ') + '; ' + report.length + ' with failures');
