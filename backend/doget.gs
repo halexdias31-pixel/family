@@ -21,6 +21,8 @@ function doGet(e) {
     if (p.docket != null || p.do != null) return docketAddress_(p);
     /* `?alarm=ci&run=<id>`: a red workflow on main, checked against GitHub itself (nightly.gs alarmFromCi_). */
     if (p.alarm != null) return jsonRaw_(JSON.stringify(alarmFromCi_(p)));
+    /* `?quota=1`: last night's percentages of the daily limits, numbers only (nightly.gs quotaNightly; tools/quota.js warns in CI). */
+    if (p.quota != null) return jsonRaw_(PropertiesService.getScriptProperties().getProperty('QUOTA_REPORT') || '{}');
 
     /* WHO IS LOOKING, AND IT IS THE SESSION TOKEN THAT SAYS SO THIS FUNCTION DECIDED WHO YOU ARE FROM `?name=`. § */
     let ASKED_BY = undefined;
