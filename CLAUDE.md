@@ -19,7 +19,7 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 
 ## Reference
 - `docs/map-detail.md` (screens, data, deploying, CI; grep it); the past is in git log.
-- `docs/owner-queue.md` is the to-do list.
+- `docs/owner-queue.md` is the to-do list. Every owner request is logged in owner-queue's Owner-asked section the moment it's said.
 
 ## How Claude works (owner, 29 Nov)
 - One job at a time on the main branch copy; no parallel side branches (merges cost more than they save).
