@@ -168,41 +168,5 @@ const sheetFacts_ = () => ((typeof DATA !== 'undefined' && DATA.facts) || []);
 /* THE COMPUTED GENERATORS lived here — times tables, factors, squares, percentages. § */
 
 
-function feedShuffle() {
-  const facts = factsNow_();
-  const deck = facts.map((_, i) => i);
-  /* ---------- IT WAS SEEDED BY THE DAY, AND THE REASON IT GAVE WAS NOT TRUE § */
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  FEED_PASS++;
-  /* Never open on the card that just closed. Reshuffling can otherwise deal the same one twice in
-     a row across the join, which is the one repeat anybody actually notices. */
-  if (FEED_SEEN.length && facts[deck[0]] &&
-      facts[deck[0]].heading === FEED_SEEN[FEED_SEEN.length - 1]) {
-    deck.push(deck.shift());
-  }
-  FEED_DECK = deck;
-}
 
 
-function feedItem(n) {
-  if (FEED_BUILT[n]) return FEED_BUILT[n];       // going back shows what you already saw
-
-  if (!FEED_DECK.length) feedShuffle();
-  /* THROUGH `factsNow_` LIKE EVERYTHING ELSE, so a filled `facts` tab reaches the widget as well as
-     the column. It read `FEED_FACTS` directly, which is how the two surfaces came to disagree about
-     where a fact comes from. */
-  const { subject, heading, body, pic } = factsNow_()[FEED_DECK.shift()] || {};
-
-  FEED_SEEN.push(heading);
-  if (FEED_SEEN.length > 4) FEED_SEEN.shift();
-
-  FEED_BUILT[n] = { id: 'g' + n, subject, heading, body, pic };
-  return FEED_BUILT[n];
-}
-
-
-/* `feedToday` WAS HERE — the day number, and the only two things that read it were the deck seed
-   and the position restore that went with it. See the note in `feedShuffle`. */

@@ -154,29 +154,6 @@ const said = sheetFacts_().filter(f => f && (f.heading || f.clip));
 return said.length ? said : factsBuilt_();
 }
 const sheetFacts_ = () => ((typeof DATA !== 'undefined' && DATA.facts) || []);
-function feedShuffle() {
-const facts = factsNow_();
-const deck = facts.map((_, i) => i);
-for (let i = deck.length - 1; i > 0; i--) {
-const j = Math.floor(Math.random() * (i + 1));
-[deck[i], deck[j]] = [deck[j], deck[i]];
-}
-FEED_PASS++;
-if (FEED_SEEN.length && facts[deck[0]] &&
-facts[deck[0]].heading === FEED_SEEN[FEED_SEEN.length - 1]) {
-deck.push(deck.shift());
-}
-FEED_DECK = deck;
-}
-function feedItem(n) {
-if (FEED_BUILT[n]) return FEED_BUILT[n];
-if (!FEED_DECK.length) feedShuffle();
-const { subject, heading, body, pic } = factsNow_()[FEED_DECK.shift()] || {};
-FEED_SEEN.push(heading);
-if (FEED_SEEN.length > 4) FEED_SEEN.shift();
-FEED_BUILT[n] = { id: 'g' + n, subject, heading, body, pic };
-return FEED_BUILT[n];
-}
 ;
 /* js/find-finder.js */
 let STUFF = { filters: [], whose: '' };
@@ -14555,11 +14532,6 @@ if (!w) return;
 el.innerHTML = w.html;
 if (w.label != null) el.setAttribute('aria-label', w.label);
 }
-let FEED_AT = null;
-let FEED_DECK = [];
-let FEED_SEEN = [];
-let FEED_PASS = 0;
-const FEED_BUILT = {};
 const POLICIES_URL = 'https://halexdias31-pixel.github.io/family/docs/policies/';
 const POLICY_DOCS = {
 family: [['family-terms', 'Terms'], ['cancellation-refunds', text_('cancellation-and-refunds')], ['privacy-notice', 'Privacy'], ['complaints', 'Complaints'], ['safeguarding-policy', 'Safeguarding']],
