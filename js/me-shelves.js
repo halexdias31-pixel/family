@@ -17,17 +17,8 @@ const FIELD_LISTS_ = {
                      'Brown', 'Black', 'White', 'Grey', 'Gold', 'Silver'],
 };
 /* ---------- WHAT A QUALIFICATION CAN BE IN, AS A LIST THAT IS SPELT RIGHT § */
-const QUAL_SUBJECTS = [
-  'Accounting', 'Ancient History', 'Arabic', 'Archaeology', 'Art and Design', 'Biology',
-  'Business Studies', 'Chemistry', 'Chinese', 'Citizenship', 'Classical Civilisation', 'Combined Science',
-  'Computer Science', 'Dance', 'Design and Technology', 'Drama', 'Economics', 'Education',
-  'Electronics', 'Engineering', 'English Language', 'English Literature', 'Film Studies',
-  'Food Preparation and Nutrition', 'French', 'Further Maths', 'Geography', 'Geology', 'German',
-  'Greek', 'History', 'Italian', 'Latin', 'Law', 'Maths', 'Media Studies', 'Medicine', 'Music',
-  'Philosophy', 'Physical Education', 'Physics', 'Politics', 'Portuguese', 'Psychology',
-  'Religious Studies', 'Russian', 'Sociology', 'Spanish', 'Statistics', 'Theology',
-  ...SHARED_SETTINGS.levels.quals.certs.subjects,
-];
+/* THE ONE SUBJECT LIST (Ofqual, tools/subjects.js SUBJECTS), then the certificates (settings.json levels.quals.certs). */
+const QUAL_SUBJECTS = SUBJECTS.list.concat(SHARED_SETTINGS.levels.quals.certs.subjects);
 /* ---------- AND THE LEVELS, WHICH STOPPED AT A-LEVEL § */
 /* FROM settings.json `levels.quals` (owner, 18 Nov): the one list a qualification's level is chosen from. */
 const QUAL_LEVELS = SHARED_SETTINGS.levels.quals.list;

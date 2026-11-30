@@ -597,7 +597,7 @@ function postLessonCame_(body, action, began) {
     const t = read(TAB.people), row = t.rows.find(r => lessonsOfRow_(r).some(x => S(x.id) === S(body.lessonId)));
     if (!row) return refuse_('err-no-lesson', 'not-found');
     const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId)), as = lessonViewAs_(me, ls);
-    if (['payer', 'admin', 'tutor'].indexOf(as) < 0) return jsonOut({ error: 'Only the family who pays, the tutor or the owner can say who came.', why: 'not-yours' });
+    if (ITEM_CELL_KINDS.lessons.viewers.came.indexOf(as) < 0) return jsonOut({ error: 'Only the family who pays, the tutor or the owner can say who came.', why: 'not-yours' });
     if (!ls.varies) return jsonOut({ error: 'This lesson has the same learners every week.' });
     if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(lsIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, 16)).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' });
     const full = Math.round(N(ls.minutes) || 60), may = lessonAllWhoPure_(ls), rec = {};
