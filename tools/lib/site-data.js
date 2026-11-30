@@ -106,5 +106,7 @@ function textOf() {
 }
 const questions = () => json('data/questions.json') || [];
 const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'questions.json'));
-const privateQuestions = () => json('data-private/questions.json');
-module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, kindsBare, facets, actionCards, labels, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions };
+/* A GENERATED QUESTION'S WORDS (S2, 30 Nov): made from its template, in data/gen/<set>.json (tools/gen-questions.js), never in data-private. */
+const genWords = () => { const d = path.join(ROOT, 'data', 'gen'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => Object.assign(o, json('data/gen/' + f) || {})); return o; };
+const privateQuestions = () => { const p = json('data-private/questions.json'); return p ? Object.assign(genWords(), p) : p; };
+module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, kindsBare, facets, actionCards, labels, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };

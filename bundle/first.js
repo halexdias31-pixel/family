@@ -3138,6 +3138,8 @@ LIB.timer = setTimeout(libPump_, 0);
 function libPump_() {
 LIB.timer = 0;
 if (!libMayAsk_() || !LIB.pending.size) return;
+libGenWords_();
+if (!LIB.pending.size) return;
 if (!LIB.disk) {
 if (!LIB.diskP) LIB.diskP = libDiskLoad_().then(() => { if (!LIB.timer) LIB.timer = setTimeout(libPump_, 0); });
 return;
@@ -3148,6 +3150,31 @@ while (LIB.pending.size) {
 const all = [...LIB.pending], pre = String(all[0]).split(':')[0] + ':';
 libSend_(all.filter(t => String(t).indexOf(pre) === 0).slice(0, LIB_PER_ASK));
 }
+}
+const LIB_GEN_SET = /^P-FAM-GEN-/, LIB_GEN_NO = new Set();
+function libGenWords_() {
+const rows = libIndexOf_(LIBRARY_ROWS, o => libS(o.row_id));
+const sets = new Map();
+[...LIB.pending].forEach(t => {
+const m = /^q:(.+)$/.exec(t), r = m && rows.get(m[1]);
+if (!r || LIB_GEN_NO.has(t) || !LIB_GEN_SET.test(libS(r.paper_id)) || !libOn(r.active)) return;
+const pid = libS(r.paper_id);
+if (!sets.has(pid)) sets.set(pid, []);
+sets.get(pid).push(t);
+LIB.pending.delete(t); LIB.flying.add(t);
+});
+sets.forEach((ids, pid) => {
+dataFile_('data/gen/' + pid + '.json', { memo: true, what: 'the questions of ' + pid })
+.then(w => {
+const got = {}, ask = [];
+ids.forEach(t => { const c = w && w[t.slice(2)]; if (c) got[t] = c; else { ask.push(t); LIB_GEN_NO.add(t); } });
+libMerge_(got);
+ids.forEach(t => LIB.flying.delete(t));
+ask.forEach(t => LIB.pending.add(t));
+libLanded_();
+if (LIB.pending.size && !LIB.timer && !LIB.failed) LIB.timer = setTimeout(libPump_, 0);
+});
+});
 }
 const LIB_KIND_ = { q: 'question', ct: 'content', pr: 'practical', pj: 'project', in: 'insert' };
 function libSend_(ids) {

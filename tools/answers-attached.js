@@ -19,11 +19,13 @@ const gone = main.filter(r => r.kind === 'question' && !have.has(r.row_id)).map(
 if (gone.length) bad.push(gone.length + ' question id(s) on main are gone here: ' + gone.slice(0, 8).join(', ') + (gone.length > 8 ? ' …' : ''));
 const priv = path.join(ROOT, 'data-private/questions.json');
 if (fs.existsSync(priv)) {
-  const words = JSON.parse(fs.readFileSync(priv, 'utf8'));
+  const words = Object.assign(require('./lib/site-data.js').genWords(), JSON.parse(fs.readFileSync(priv, 'utf8')));   /* a generated question's words are made from its template (S2) */
   const bare = now.filter(r => r.kind === 'question' && !old.has(r.row_id) && !/^false$/i.test(String(r.active)) && !words[r.row_id]).map(r => r.row_id);
   if (bare.length) bad.push(bare.length + ' active question(s) with no words (Coming soon): ' + bare.slice(0, 8).join(', ') + (bare.length > 8 ? ' …' : ''));
 }
-const fresh = now.filter(r => r.kind === 'question' && !/^false$/i.test(String(r.active)) && !old.has(r.row_id));
+/* a generated question's words are made, never imported (S2): new ones need only their set file */
+const genHas = require('./lib/site-data.js').genWords();
+const fresh = now.filter(r => r.kind === 'question' && !/^false$/i.test(String(r.active)) && !old.has(r.row_id) && !genHas[r.row_id]);
 if (fresh.length && main.length && !process.argv.includes('--imported')) bad.push(fresh.length + ' active question(s) new here: ship them once their words are in the Ledger (--imported)');
 console.log('answers-attached: ' + main.length + ' rows on main, ' + now.length + ' here; ' + (bad.length ? bad.join('; ') : 'every id kept, every new question has its words'));
 process.exit(bad.length ? 1 : 0);

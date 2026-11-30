@@ -170,6 +170,8 @@ function text(name) {
   if (waiting) {
     let map = readPrivate(name);
     if (!map && seedFromGit(name)) map = readPrivate(name);
+    /* A GENERATED QUESTION'S WORDS ARE MADE, not stored (S2): data/gen/<set>.json under the stored ones */
+    if (map && name === 'questions') map = Object.assign(require('./site-data.js').genWords(), map);
     if (!map) {
       throw new Error(def.file + ' holds card metadata only and there is no data-private/' + name + '.json to put the words back from. '
         + 'Run `node tools/content.js library seed` (from git history) or `node tools/content.js library pull` (from the Ledger).');
