@@ -19,11 +19,12 @@ const TABLE = 'data/settings/qgen.json';
 /* THE TEMPLATES SERVED (27 Nov): qgen.json's hand ones, less those data/settings/qgen-derived.json retires (a derived template asks the
    same thing: least dynamic wins), then the derived ones (tools/spec-formulas.js, from the government documents' own equations). */
 const DERIVED = 'data/settings/qgen-derived.json', ENGLISH = 'data/settings/qgen-english.json';
+const FACTS = 'data/settings/qgen-facts.json';   /* the facts tables' forms (tools/spec-facts.js) */
 function table() {
   const T = SD.json(TABLE), D = SD.json(DERIVED) || {}, gone = D.retired || {};
   /* and the English ones (tools/english-words.js, words read from the government's Appendix 1, each template's words in it) */
-  const EN = SD.json(ENGLISH) || {};
-  return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).concat(D.templates || [], EN.templates || []) };
+  const EN = SD.json(ENGLISH) || {}, F = SD.json(FACTS) || {};
+  return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).concat(D.templates || [], EN.templates || [], F.templates || []) };
 }
 const SET_SIZE = 10, COMPANY = '@family';
 
@@ -35,7 +36,8 @@ const HELP = {
   co: n => (n === 1 ? '' : n === -1 ? '-' : String(n)), /* a coefficient: 1x is x */
   fix: n => String(+n.toFixed(10)),
   sqrt: Math.sqrt, abs: Math.abs,
-  pow: (a, b) => Math.pow(a, b),                       /* a power, for an equation rearranged (tools/spec-formulas.js) */
+  pow: (a, b) => Math.pow(a, b),
+  nth: (i, ...xs) => xs[i],                           /* the i-th of its arguments: a facts table's row (tools/spec-facts.js) */                       /* a power, for an equation rearranged (tools/spec-formulas.js) */
   tight: s => String(s).replace(/ /g, ''),
   /* WORDS (English, tools/english-words.js): pick(i, 'a|b|c') is the i-th of a template's own list; gap(w) is w with its vowels after the
      first letter shown as _ (a word with none, its y) */

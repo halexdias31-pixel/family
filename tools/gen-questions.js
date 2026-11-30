@@ -66,4 +66,4 @@ function run() {
 main(module, run);
 module.exports = { run, merged, mine };
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/qgen.json", "data/settings/qgen-derived.json", "data/settings/qgen-english.json", "data/settings/curriculum/*/*.json", "!data/settings/curriculum/*/headings.json"], "writes": ["data/questions.json", "data/gen/*.json", "data-private/questions.json"]};
+module.exports.io = {"reads": ["data/settings/qgen.json", "data/settings/qgen-derived.json", "data/settings/qgen-english.json", "data/settings/qgen-facts.json", "data/settings/curriculum/*/*.json", "!data/settings/curriculum/*/headings.json"], "writes": ["data/questions.json", "data/gen/*.json", "data-private/questions.json"]};
