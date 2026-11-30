@@ -78,7 +78,7 @@ const ACCOUNT = { open: false };
    by rung; a level off the ladder (rung 0) stands just below the rung that shares its key stage (AS before A-Level, 11+ before SATs), else after the ladder. */
 /* NOW THE SCHOOL YEARS' ORDER (owner, 30 Nov): find-levels.js LEVEL_LADDER_, from data/settings/isced.json `school`; said as the menu says them too. */
 const LADDER_ORDER = [].concat(...LEVEL_LADDER_().map(v => (stageSay_(v) === v ? [v] : [v, stageSay_(v)])));
-const ANSWER_ORDERS = [FRONT_ORDER, LADDER_ORDER, ['Student', 'Parent', 'Staff', 'Apprentice', 'Admin', 'Business', 'Site'], ['Parent', 'Over 18', 'Under 18', 'Student', 'Tutor', 'Apprentice', 'Admin']];
+const ANSWER_ORDERS = [FRONT_ORDER, LADDER_ORDER];
 function answerCmp_(texts) {
   const every = test => texts.length > 0 && texts.every(test);
   if (every(t => yearKey_(t) !== null)) return (a, b) => yearKey_(b) - yearKey_(a);
@@ -92,6 +92,8 @@ function answerCmp_(texts) {
   for (const list of ANSWER_ORDERS) {
     if (list.length && every(t => list.indexOf(t) !== -1)) return (a, b) => list.indexOf(a) - list.indexOf(b);
   }
+  /* ROLE AND AGE WORDS IN THE ROLES TABLE'S ORDER (find-doors.js roleDoorRank_), the alphabet within a role. */
+  if (every(t => roleDoorRank_(t) !== -1)) return (a, b) => roleDoorRank_(a) - roleDoorRank_(b) || String(a).localeCompare(String(b));
   /* A SPEC'S NUMBERED HEADINGS IN THE SPEC'S ORDER (16 Nov): 4.2 before 4.10. */
   if (every(t => /^\d+(?:\.\d+)+ /.test(t))) return (a, b) => specNumCmp_(a, b);
   const k = kindRank_();

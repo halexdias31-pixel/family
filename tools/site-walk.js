@@ -3,8 +3,8 @@
    A headless Chromium (playwright) opens the LIVE site (or `--base http://localhost:PORT/` against a local build) as each role (guest,
    child, parent, tutor, admin: a made-up user in localStorage as tools/lib/jsdom-app.js does, the backend answered with
    tools/lib/payload.json; never real learner data) and walks paths it is not given: every old screen name in
-   data/settings/screens-moved.json (Docket, account, settings…), then Find's own tree, pressing every chip of the menu card, to a
-   depth of one more than the longest moved path (the deepest the site itself names). At each screen it records only failures:
+   data/settings/screens-moved.json (Docket, account, settings…), then Find's own tree, pressing every chip of the menu card down to
+   its leaves (owner, 30 Nov: a path ends where the tree does, a screen with no chip not already on the path; no depth is given). At each screen it records only failures:
    page errors and unhandled rejections, failed requests, a visible "Coming soon", an empty block drawn (a box with padding, border or
    background and no content), text overflowing its box or the viewport, text whose painted line starts or ends outside the viewport or a clipping box (rounded corners included), dashed or dotted borders, a chip whose word is cut.
    `--local` answers the site's own files from this working copy. Out: one short report on stdout; a screenshot of each failing screen (deviceScaleFactor 1) in --shots <dir> (default: none). */
@@ -20,10 +20,10 @@ const PAYLOAD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lib/payload.js
 /* the fixture answers as a backend that can do what the site asks (shell-load.js NEEDS), so no banner is drawn for the walk's own stand-in */
 PAYLOAD.features = [...new Set((PAYLOAD.features || []).concat(['profile:save', 'todo:save']))];
 const MOVED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/screens-moved.json'), 'utf8'));
-const DEPTH = 1 + Math.max(...MOVED.map(m => String(m.to).split(':').length - 1));
-/* THE CAP IS FIND'S TREE (owner, 30 Nov): every answer js/finder-tags.js counts above DEPTH, in its largest view, plus the named screens and home; --cap overrides. */
+let DEEPEST = 0; /* the deepest leaf the walk reached, said in the report */
+/* THE CAP IS FIND'S TREE (owner, 30 Nov): every answer js/finder-tags.js counts, in its largest view, plus the named screens and home; --cap overrides. */
 const TREE = (() => { try { const F = new Function(fs.readFileSync(path.join(ROOT, 'js/finder-tags.js'), 'utf8') + ';return FINDER_TAGS')();
-  return Math.max(0, ...Object.values(F.views || {}).map(v => Object.keys(v).filter(k => (k ? k.split('&').length : 0) < DEPTH)
+  return Math.max(0, ...Object.values(F.views || {}).map(v => Object.keys(v)
     .reduce((n, k) => n + ((v[k] && v[k][1]) || []).length, 0))); } catch (e) { return 80; } })();
 const CAP = +arg('--cap', TREE + MOVED.length + 1);
 const ROLES = {
@@ -163,7 +163,7 @@ async function role(browser, name, user, report) {
     await page.evaluate(s => { try { go(s); } catch (e) { /* named in the report by the check */ } }, m.screen).catch(() => {});
     await check(m.screen + ' → ' + m.to, true); /* an old screen's name is no chip Find offered */
   }
-  /* FIND'S OWN TREE: each chip of the menu card, path replayed from home, to DEPTH */
+  /* FIND'S OWN TREE: each chip of the menu card, path replayed from home, down to its leaves */
   const chips = () => page.evaluate(() => [...document.querySelectorAll('.find-menu [data-do]')].filter(e => e.offsetParent && !/^sign|drop|remove|change|signout/.test(e.getAttribute('data-do')) && !/^(Remove|Change) /.test(e.getAttribute('aria-label') || '')).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim()).filter(Boolean));
   /* only a chip on screen, the exact name before a name containing it (a hidden or longer chip took the click and timed out, 30 Nov) */
   const press = async t => { const all = page.locator('.find-menu [data-do]:not([data-do^="sign"]):visible'), ex = all.filter({ hasText: new RegExp('^\\s*' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$') });
@@ -180,14 +180,15 @@ async function role(browser, name, user, report) {
     await ctx.close(); return n;
   }
   const walk = async (trail) => {
-    if (trail.length >= DEPTH || n >= CAP) return;
-    const list = await chips().catch(() => []);
+    if (n >= CAP) return;
+    const list = (await chips().catch(() => [])).filter(t => trail.indexOf(t) === -1);
+    if (!list.length) { DEEPEST = Math.max(DEEPEST, trail.length); return; } /* a leaf */
     for (const t of list.slice(0, 12)) {
       if (n >= CAP) return;
       await home();
       try { for (const s of trail) await press(s); await press(t); } catch (e) { report.push({ role: name, where: trail.concat(t).join(' › '), bad: ['could not press: ' + e.message.split('\n')[0]] }); continue; }
       await check(trail.concat(t).join(' › '));
-      await walk(trail.concat(t));
+      await walk(trail.concat(t)); /* from the screen this press drew: its chips are the next rung */
     }
   };
   await home(); await walk([]);
@@ -282,7 +283,7 @@ if (require.main === module) (async () => {
   if (process.argv.includes('--flows')) { await browser.close(); report.forEach(x => console.log('- [' + x.role + '] ' + x.where + '\n    ' + x.bad.join('\n    '))); if (process.argv.includes('--fail') && report.length) process.exitCode = 1; return; }
   for (const r of process.argv.includes('--role') ? [arg('--role')] : Object.keys(ROLES)) count[r] = await role(browser, r, ROLES[r], report);
   await browser.close();
-  console.log('site-walk: ' + BASE + ' depth ' + DEPTH + '; screens ' + Object.keys(count).map(k => k + ' ' + count[k]).join(', ') + '; ' + report.length + ' with failures');
+  console.log('site-walk: ' + BASE + ' deepest leaf ' + DEEPEST + '; screens ' + Object.keys(count).map(k => k + ' ' + count[k]).join(', ') + '; ' + report.length + ' with failures');
   report.forEach(x => console.log('- [' + x.role + '] ' + x.where + '\n    ' + [...new Set(x.bad)].slice(0, 12).join('\n    ')));
   /* `--fail` (the Site walk workflow, owner 30 Nov: no check by hand): any failure fails the run, which files an issue. */
   if (process.argv.includes('--fail') && report.length) process.exitCode = 1;
