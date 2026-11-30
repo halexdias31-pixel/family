@@ -6,6 +6,12 @@ const SD = require('./lib/site-data.js');
 const fs = require('fs'), path = require('path');
 const { main } = require('./lib/gen.js');
 const ROOT = path.resolve(__dirname, '..');
+/* EACH KIND'S CARD FIELDS: its own `cardFields` (a kind) or a top `cardFields` row (a name with no kind); `own` is the four own* parts, a missing part ''. */
+function cardFields(j) {
+  const row = (kind, r) => Object.assign({ kind, cls: '', pic: '', title: '', tags: '', lines: '', tiles: '', notes: '', facts: false, icon: '' },
+    r.own ? { pic: 'ownPic', title: 'ownHead', tags: 'ownTags', lines: 'ownLines' } : {}, Object.fromEntries(Object.entries(r).filter(([f]) => f !== 'own' && f !== 'kind')));
+  return Object.keys(j.kinds).filter(k => j.kinds[k].cardFields).map(k => row(k, j.kinds[k].cardFields)).concat(j.cardFields.map(r => row(r.kind, r)));
+}
 function run() {
   const j = SD.json('data/settings/kinds.json');
   /* TWO DOORS, NOTHING PLACED BY HAND (owner, 28 Nov): the front doors are exactly Docket and Find, each named once; exactly one door claims nothing
@@ -45,7 +51,7 @@ function run() {
       .filter(a => a.word != null || a.icon != null).map(a => [a.name, Object.assign({}, a.word != null ? { word: a.word } : {}, a.icon != null ? { icon: a.icon } : {})]))) + ';\n'
     + 'const CARD_TAGS = ' + JSON.stringify((t => ({ max: t.max, kinds: t.kinds }))(j.tagSet)) + ';\n'
     /* EACH KIND'S CARD FIELDS (owner, 8 Nov): kinds.json `cardFields`, read by setCardFields_ (settings-read.js). */
-    + 'const CARD_FIELDS = ' + JSON.stringify(j.cardFields) + ';\n';
+    + 'const CARD_FIELDS = ' + JSON.stringify(cardFields(j)) + ';\n';
   const file = path.join(ROOT, 'js/kinds.js');
   let have = '';
   try { have = fs.readFileSync(file, 'utf8'); } catch (e) { /* not written yet */ }

@@ -271,6 +271,7 @@
    }
   },
   "tutor": {
+   "cardFields": {"cls": "is-widget is-prof", "tiles": "book-with:book:Book", "notes": "the compact one-screen tutor card (547): rate on the name line, subject pills, the map, day pills"},
    "shape": "Card", "bodyAs": "person",
    "source": "Ledger people tab (role tutor)",
    "loader": "payload -> find-aloud.js",
@@ -460,6 +461,7 @@
    }
   },
   "venue": {
+   "cardFields": {"cls": "venue-door", "notes": "drawn from its spec (cardKind_, master template)", "icon": "home"},
    "facets": [
     {"field": "venueArea", "label": "area", "read": {"by": "row", "col": "venueArea"}, "sort_order": 20.696, "note": "a venue (Find › Venues): its borough, else its city", "active": true},
     {"field": "venueFor", "label": "good-for", "read": {"by": "row", "col": "venueFor"}, "sort_order": 20.697, "note": "a venue: its focus list off the venues tab", "active": true},
@@ -523,6 +525,7 @@
    }
   },
   "subject": {
+   "cardFields": {"cls": "is-subject", "tiles": "book-with:book:Book", "notes": "drawn from its spec (cardKind_, master template)", "icon": "book"},
    "source": "payload (Ledger people/pricing)",
    "loader": "subjectRows() -> find-aloud.js",
    "find": {
@@ -550,6 +553,8 @@
    "audience": ["anyone"]
   },
   "level": {
+   "tier": "core",
+   "cardFields": {"cls": "is-level", "tiles": "book-with:book:Book", "notes": "drawn from its spec (cardKind_, master template)", "icon": "ruler"},
    "source": "payload (Ledger people/pricing)",
    "loader": "find-aloud.js",
    "find": {
@@ -699,6 +704,8 @@
    }
   },
   "question": {
+   "tier": "core",
+   "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: a question: its tag line, then its sheet and answer box (.qcard kept for its handlers)", "own": true},
    "actions": [
     {"name":"pad-undo","icon":"undo","label":"Undo","note":"the last stroke","cls":"qpad-undo","audience":["anyone"],"offIf":"qKeyOff_","offNote":"not on an answer"},
     {"name":"qt-pen","cls":"qt-t","icon":"pen","label":"Pen","note":"tap to draw; again to stop","audience":["anyone"]},
@@ -895,6 +902,8 @@
    "audience": ["anyone"]
   },
   "practical": {
+   "tier": "core",
+   "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "tools"},
    "facets": [
     {"field": "required", "sort_order": 39, "note": "Required practical, Extra or Not for now; practicals only, so the coverage rule keeps it off the first screen", "active": true}
    ],
@@ -974,6 +983,8 @@
    "audience": ["anyone"]
   },
   "project": {
+   "tier": "core",
+   "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "spark"},
    "source": "data/projects.json + data-private + Ledger lib_projects",
    "loader": "js/library.js libProject_",
    "sheet": {
@@ -1038,6 +1049,8 @@
    "audience": ["anyone"]
   },
   "content": {
+   "tier": "core",
+   "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts", "facts": true, "icon": "doc", "own": true},
    "facets": [
     {"field": "wWork", "label": "work", "read": {"by": "writing", "col": "work"}, "sort_order": 24.05, "note": "every writing (520): the Bible, the Quran, the Talmud, the Hadith, a hymnal, a play, any work", "active": true},
     {"field": "specTopic", "label": "exam-topic", "sort_order": 111, "note": "a content card written to one board's spec (16 Nov): the spec's own numbered topic, read from data/spec/<board>-<code>.json by its spec_ref; such a card answers no Topic, so its board is asked first", "active": true},
@@ -1142,6 +1155,8 @@
    "audience": ["anyone"]
   },
   "insert": {
+   "tier": "core",
+   "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts", "facts": true, "icon": "doc", "own": true},
    "source": "data/inserts.json + Ledger lib_inserts",
    "loader": "js/library.js -> find-history.js",
    "sheet": {
@@ -1207,6 +1222,7 @@
    "audience": ["anyone"]
   },
   "spec": {
+   "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: the section tree, folded, each point its lessons and questions as tiles", "icon": "doc", "own": true},
    "source": "data/specs.json",
    "loader": "js/library.js -> find-history.js",
    "find": {
@@ -1239,6 +1255,7 @@
    "audience": ["anyone"]
   },
   "manuscript": {
+   "cardFields": {"cls": "hdb hdb-msc lib-c", "tiles": "file-view:ext:Source", "notes": "drawn from its spec (cardKind_, master template)", "icon": "doc"},
    "facets": [
     {"field": "wLanguage", "label": "language", "sort_order": 24.08, "note": "every writing (546): the language a text is written in (Greek, Hebrew, English), its own question, never merged with whose translation", "active": true},
     {"field": "histMaterial", "label": "material", "read": {"by": "hist", "col": "material"}, "sort_order": 37.4, "note": "manuscripts only: papyrus, parchment, paper", "active": true},
@@ -1364,6 +1381,7 @@
    "audience": ["anyone"]
   },
   "writing": {
+   "cardFields": {"cls": "hdb lib-c", "notes": "drawn from its spec (cardKind_, master template)", "icon": "pen"},
    "facets": [
     {"field": "wReligion", "label": "religion", "read": {"by": "writing", "col": "religion"}, "sort_order": 24.03, "note": "every religious writing (546): the religion it belongs to, its registry topic (Christianity, Judaism, Islam, Ancient Egyptian religion); asked first in Religious Studies", "active": true},
     {"field": "wCollection", "label": "collection", "read": {"by": "writing", "col": "collection"}, "sort_order": 24.045, "note": "every writing (520, 600): a group of works, asked before Work: Rabbinic, Second Temple, Kabbalah, Hadith, the testament, an anthology, Hymns, Deuterocanon / Apocrypha / Anagignoskomena", "active": true},
@@ -1398,6 +1416,7 @@
    "audience": ["anyone"]
   },
   "event": {
+   "cardFields": {"cls": "hdb lib-c", "tiles": "file-view:ext:Source", "notes": "drawn from its spec (cardKind_, master template)", "icon": "flag"},
    "facets": [
     {"field": "histTheatre", "label": "theatre", "read": {"by": "hist", "col": "theatre"}, "sort_order": 37.95, "note": "events and timelines only (461): Europe, Pacific, Africa, Atlantic, Home front, Diplomacy", "active": true}
    ],
@@ -1437,6 +1456,7 @@
    "audience": ["anyone"]
   },
   "fight": {
+   "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: a bout", "facts": true, "icon": "hand", "own": true},
    "facets": [
     {"field": "boutRound", "label": "round", "sort_order": 36.1, "note": "the round a bout ended in (445)", "active": true},
     {"field": "boutMethod", "label": "result", "read": {"by": "fight", "col": "method"}, "sort_order": 36.2, "note": "how a bout ended: KO, TKO, decision (445)", "active": true},
@@ -1508,6 +1528,7 @@
    "audience": ["anyone"]
   },
   "mech": {
+   "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "compass"},
    "facets": [
     {"field": "mMake", "label": "brand", "read": {"by": "mech", "col": "mMake"}, "sort_order": 24.582, "note": "ONE BRAND (UNIFY AFTER 3, 23 Nov): a car's brand (a part answers the brands it fits); was mMake and shopBrand", "active": true},
     {"field": "mModel", "label": "model", "read": {"by": "mech", "col": "mModel"}, "sort_order": 24.583, "note": "mechanics (batch E): a car's model", "active": true},
@@ -1579,6 +1600,7 @@
    "audience": ["anyone"]
   },
   "chem": {
+   "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "spark"},
    "facets": [
     {"field": "cCategory", "label": "chemical-type", "read": {"by": "row", "col": "cCategory"}, "sort_order": 24.65, "note": "a chemistry card (550): an element's category, a substance's or a reaction's type", "active": true},
     {"field": "cGroup", "label": "group", "read": {"by": "row", "col": "cGroup"}, "sort_order": 24.66, "note": "a chemistry element (550): its group in the periodic table", "active": true},
@@ -1635,6 +1657,7 @@
    "audience": ["anyone"]
   },
   "hist": {
+   "cardFields": {"notes": "a history topic's card (js/history-topics.js), drawn from its item map", "icon": "line"},
    "facets": [
     {"field": "histPart", "label": "which-part", "sort_order": 24.045, "note": "a history topic's card (16 Nov, js/history-topics.js): its timeline, a person, a source or an item", "active": true}
    ],
@@ -2071,6 +2094,7 @@
    }
   },
   "soon": {
+   "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "facts": true, "icon": "spark"},
    "source": "tiers.json: a switched-off widget",
    "find": {
     "group": "Coming soon",
@@ -2079,6 +2103,7 @@
    "audience": ["anyone"]
   },
   "person": {
+   "cardFields": {"cls": "is-prof prof-door", "notes": "a spec (cardKind_ person, find-doors.js): an admin's profile door"},
    "actions": [
     {"name":"business-edit","icon":"edit","label":"Edit","note":"the business details","tone":"admin","audience":["admin"],"data":{}},
     {"name":"person-edit","icon":"edit","label":"Edit","note":"their details","tone":"admin","audience":["admin"],"data":{"id":"personId","name":"title"}},
@@ -2845,6 +2870,7 @@
    }
   },
   "setting": {
+   "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: a settings door", "facts": true, "icon": "tools", "own": true},
    "source": "js/me-settings.js",
    "find": {
     "group": "Settings",
@@ -2923,6 +2949,7 @@
    ]
   },
   "health": {
+   "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: an Optimiser card", "facts": true, "icon": "tick", "own": true},
    "source": "site health (js/health*.js)",
    "find": {
     "group": "Settings",
@@ -4654,34 +4681,6 @@
      "videos": "secondary",
      "termdates": "secondary"
    },
-   "kinds": {
-     "question": "core",
-     "content": "core",
-     "insert": "core",
-     "spec": "secondary",
-     "practical": "core",
-     "project": "core",
-     "level": "core",
-     "tutor": "secondary",
-     "venue": "secondary",
-     "tool": "secondary",
-     "people": "secondary",
-     "fight": "secondary",
-     "manuscript": "secondary",
-     "event": "secondary",
-     "timeline": "secondary",
-     "bible": "secondary",
-     "talmud": "secondary",
-     "quran": "secondary",
-     "hadith": "secondary",
-     "worktext": "secondary",
-     "writ": "secondary",
-     "pdtext": "secondary",
-     "orthotext": "secondary",
-     "hymn": "secondary",
-     "mech": "secondary",
-     "chem": "secondary"
-   },
    "kindDefault": "secondary",
    "files": {
      "core": "core",
@@ -5063,40 +5062,19 @@
    }
  },
  "cardFields": [
- {"kind": "tutor", "cls": "is-widget is-prof", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "book-with:book:Book", "notes": "the compact one-screen tutor card (547): rate on the name line, subject pills, the map, day pills", "facts": false, "icon": ""},
- {"kind": "venue", "cls": "venue-door", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": "home"},
- {"kind": "level", "cls": "is-level", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "book-with:book:Book", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": "ruler"},
- {"kind": "subject", "cls": "is-subject", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "book-with:book:Book", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": "book"},
- {"kind": "manuscript", "cls": "hdb hdb-msc lib-c", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "file-view:ext:Source", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": "doc"},
- {"kind": "writing", "cls": "hdb lib-c", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": "pen"},
- {"kind": "event", "cls": "hdb lib-c", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "file-view:ext:Source", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": "flag"},
- {"kind": "people", "cls": "person lib-c", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": ""},
- {"kind": "receipt", "cls": "", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "job-pay:pound:Pay", "notes": "its item map (ITEM_MAPS.booking): tags say what, who, when, rate, paid; a line says who and how much in all; then the receipt paper (bookingDoc_, a tool) laid out whole", "facts": true, "icon": "pound"},
- {"kind": "question", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a question: its tag line, then its sheet and answer box (.qcard kept for its handlers)", "facts": false, "icon": ""},
- {"kind": "answer", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: as a question", "facts": false, "icon": ""},
- {"kind": "practical", "cls": "", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": "tools"},
- {"kind": "project", "cls": "", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": "spark"},
- {"kind": "content", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts", "facts": true, "icon": "doc"},
- {"kind": "insert", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts", "facts": true, "icon": "doc"},
- {"kind": "spec", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: the section tree, folded, each point its lessons and questions as tiles", "facts": false, "icon": "doc"},
- {"kind": "timeline", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: an era's events, a tile each", "facts": true, "icon": "line"},
- {"kind": "fight", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a bout", "facts": true, "icon": "hand"},
- {"kind": "bible", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a verse (readingCard_)", "facts": true, "icon": "doc"},
- {"kind": "talmud", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a daf (readingCard_)", "facts": true, "icon": "doc"},
- {"kind": "quran", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a verse (readingCard_)", "facts": true, "icon": "doc"},
- {"kind": "worktext", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a chapter (readingCard_)", "facts": true, "icon": "doc"},
- {"kind": "hadith", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a hadith (readingCard_)", "facts": true, "icon": "doc"},
- {"kind": "writ", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a section (readingCard_)", "facts": true, "icon": "doc"},
- {"kind": "pdtext", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a place in a text (readingCard_)", "facts": true, "icon": "doc"},
- {"kind": "orthotext", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a canon or chapter (readingCard_)", "facts": true, "icon": "doc"},
- {"kind": "hymn", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a hymn (readingCard_)", "facts": true, "icon": "sound"},
- {"kind": "mech", "cls": "", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": "compass"},
- {"kind": "chem", "cls": "", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "drawn from its spec (cardKind_, master template)", "facts": false, "icon": "spark"},
- {"kind": "hist", "cls": "", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "a history topic's card (js/history-topics.js), drawn from its item map", "facts": false, "icon": "line"},
- {"kind": "soon", "cls": "", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "drawn from its spec (cardKind_, master template)", "facts": true, "icon": "spark"},
- {"kind": "person", "cls": "is-prof prof-door", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "a spec (cardKind_ person, find-doors.js): an admin's profile door", "facts": false, "icon": ""},
- {"kind": "setting", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: a settings door", "facts": true, "icon": "tools"},
- {"kind": "health", "cls": "", "pic": "ownPic", "title": "ownHead", "tags": "ownTags", "lines": "ownLines", "tiles": "", "notes": "its own file writes it; findCard cuts it into the parts: an Optimiser card", "facts": true, "icon": "tick"},
- {"kind": "offBooking", "cls": "", "pic": "", "title": "", "tags": "", "lines": "", "tiles": "", "notes": "drawn from its spec (cardKind_, master template)", "facts": true, "icon": "book"}
+  {"kind": "people", "cls": "person lib-c", "notes": "drawn from its spec (cardKind_, master template)"},
+  {"kind": "receipt", "tiles": "job-pay:pound:Pay", "notes": "its item map (ITEM_MAPS.booking): tags say what, who, when, rate, paid; a line says who and how much in all; then the receipt paper (bookingDoc_, a tool) laid out whole", "facts": true, "icon": "pound"},
+  {"kind": "answer", "notes": "its own file writes it; findCard cuts it into the parts: as a question", "own": true},
+  {"kind": "timeline", "notes": "its own file writes it; findCard cuts it into the parts: an era's events, a tile each", "facts": true, "icon": "line", "own": true},
+  {"kind": "bible", "notes": "its own file writes it; findCard cuts it into the parts: a verse (readingCard_)", "facts": true, "icon": "doc", "own": true},
+  {"kind": "talmud", "notes": "its own file writes it; findCard cuts it into the parts: a daf (readingCard_)", "facts": true, "icon": "doc", "own": true},
+  {"kind": "quran", "notes": "its own file writes it; findCard cuts it into the parts: a verse (readingCard_)", "facts": true, "icon": "doc", "own": true},
+  {"kind": "worktext", "notes": "its own file writes it; findCard cuts it into the parts: a chapter (readingCard_)", "facts": true, "icon": "doc", "own": true},
+  {"kind": "hadith", "notes": "its own file writes it; findCard cuts it into the parts: a hadith (readingCard_)", "facts": true, "icon": "doc", "own": true},
+  {"kind": "writ", "notes": "its own file writes it; findCard cuts it into the parts: a section (readingCard_)", "facts": true, "icon": "doc", "own": true},
+  {"kind": "pdtext", "notes": "its own file writes it; findCard cuts it into the parts: a place in a text (readingCard_)", "facts": true, "icon": "doc", "own": true},
+  {"kind": "orthotext", "notes": "its own file writes it; findCard cuts it into the parts: a canon or chapter (readingCard_)", "facts": true, "icon": "doc", "own": true},
+  {"kind": "hymn", "notes": "its own file writes it; findCard cuts it into the parts: a hymn (readingCard_)", "facts": true, "icon": "sound", "own": true},
+  {"kind": "offBooking", "notes": "drawn from its spec (cardKind_, master template)", "facts": true, "icon": "book"}
  ]
 }

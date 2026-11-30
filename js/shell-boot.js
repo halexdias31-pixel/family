@@ -78,7 +78,7 @@ function oopsTry_(where, fn, host) {
 const TIER_CORE_WIDGETS = [];
 const TIER_LAZY_WIDGETS = [];
 const TIER_OFF_WIDGETS = [];
-const TIER_CORE_KINDS = ['question', 'content', 'insert', 'practical', 'project', 'level'];
+const TIER_CORE_KINDS = ['level', 'question', 'practical', 'project', 'content', 'insert'];
 const tierCore_ = (what, id) => (what === 'kind' ? TIER_CORE_KINDS : TIER_CORE_WIDGETS).indexOf(String(id)) !== -1;
 const TIER_RUN = { depth: 0 };
 /* A GUARDED CALL: a throw is oops_'s and gives `fallback`; a timer or frame asked for while it runs is guarded the same way, never rethrown. */
