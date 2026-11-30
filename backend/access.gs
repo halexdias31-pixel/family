@@ -728,16 +728,16 @@ function proofPinsHashed_() {
   return n ? n + ' PIN(s) still plain' : '';
 }
 /* A LESSON IS ITS BOOKING, NEVER A TYPED COPY (owner, 30 Nov: "an automated week"): a timed Docket event every one of whose occurrences in the
-   next two weeks is the start of a lesson the owner teaches (same moment) is that lesson typed by hand, so it goes; and a note's "was: …" paragraphs
+   next two weeks, from now, is the start of a lesson the owner teaches (same moment; 1 Dec: past ones today count for nothing) is that lesson typed by hand, so it goes; and a note's "was: …" paragraphs
    (old wordings kept as copies) go. Nothing else touched. Backup tab first (the old cell), read back; the size cap; the cell read back; none to
    change is "nothing to do", so a re-run is a no-op. Pure part: docketCopiesPure_. */
 const DK_COPIES_BACKUP = 'backup_docket_copies_30nov';
-function docketCopiesPure_(items, lessonStarts, today) {
-  const at = {}, until = lsIso_(lsMin_(today + 'T00:00') + 14 * 1440).slice(0, 10), gone = [];
+function docketCopiesPure_(items, lessonStarts, now) {
+  const at = {}, until = lsIso_(lsMin_(S(now).slice(0, 10) + 'T00:00') + 14 * 1440).slice(0, 10), gone = [];
   (lessonStarts || []).forEach(d => { at[S(d).slice(0, 16)] = true; });
   const kept = (items || []).filter(it => {
     if (!it || !S(it.start) || !/T\d\d:\d\d/.test(S(it.start))) return true;
-    const occ = lessonOccurPure_(it, until).filter(o => S(o).slice(0, 10) >= today);
+    const occ = lessonOccurPure_(it, until).filter(o => S(o).slice(0, 16) > now);
     if (occ.length && occ.every(o => at[S(o).slice(0, 16)])) { gone.push(S(it.title)); return false; }
     return true; });
   let notes = 0;
@@ -753,9 +753,9 @@ function docketCopiesPlan_() {
   if (!got || !Array.isArray(got.lists)) return { t, me, cell: null };
   const id = S(me.person_id), starts = [].concat(...allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => {
     const off = [].concat(x.ls.exdate || [], x.ls.cancelled || []); return (x.ls.dates || []).filter(d => off.indexOf(d) < 0); }));
-  const today = lsIso_(Math.floor(Date.now() / 6e4)).slice(0, 10);
+  const now = lsIso_(Math.floor(Date.now() / 6e4)).slice(0, 16);
   let gone = [], notes = 0;
-  got.lists.forEach(L => { if (!L || !Array.isArray(L.items)) return; const p = docketCopiesPure_(L.items, starts, today); L.items = p.items; gone = gone.concat(p.gone); notes += p.notes; });
+  got.lists.forEach(L => { if (!L || !Array.isArray(L.items)) return; const p = docketCopiesPure_(L.items, starts, now); L.items = p.items; gone = gone.concat(p.gone); notes += p.notes; });
   return { t, me, cell: gone.length || notes ? JSON.stringify(got) : null, gone, notes };
 }
 function proofDocketCopies_() { const p = docketCopiesPlan_(); return p.cell ? p.gone.length + ' typed lesson copy(ies), ' + p.notes + ' note(s) with old wordings' : ''; }
@@ -891,7 +891,7 @@ const MIGRATIONS = [
     what: "the owner's reading plans moved out of the site's code onto his own private record (backup tab first)",
     run: () => readingPlans30NovRun_() },
   /* A LESSON IS ITS BOOKING (owner, 30 Nov): the Docket's typed copies of lessons, and notes' old "was:" wordings, gone (backup tab first; a re-run a no-op). */
-  { id: 'docket-copies-30nov',
+  { id: 'docket-copies-1dec',
     proof: () => proofDocketCopies_(),
     backups: [DK_COPIES_BACKUP],
     retry: true,
