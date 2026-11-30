@@ -9,19 +9,19 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [x] 30 Nov: the circle top-right goes; settings are reached through your own account. (PR 862)
 - [x] 30 Nov: "@family." goes; the logo sits above Find. (PR 862)
 - [x] 30 Nov: the Docket lives inside your account. (PR 862)
-- [ ] 30 Nov: SONGS (queued after T4, not before): his record of songs; base facts title, artist, his lists (many per song), downloaded tick; album, year, length, featured artists, cover from the iTunes Search API at view time by a track id stored on add; kind `song`, owner-only, in his account; add = type "title artist", pick the match, pick lists. Seed: Closer, The Chainsmokers ft. Halsey (white girl party songs).
+- [x] 30 Nov: SONGS (PR 882; the seed by job songs-seed-30nov) (queued after T4, not before): his record of songs; base facts title, artist, his lists (many per song), downloaded tick; album, year, length, featured artists, cover from the iTunes Search API at view time by a track id stored on add; kind `song`, owner-only, in his account; add = type "title artist", pick the match, pick lists. Seed: Closer, The Chainsmokers ft. Halsey (white girl party songs).
 - [x] 30 Nov: every Find chip is name + ×: tapping your @handle opens your account, its × signs you out. (PR 864)
 - [x] 30 Nov: Claude may improve tools/site-walk.js (detectors, roles, paths, speed) whenever it helps a job, without asking; it stays report-only.
 - [ ] 30 Nov: settings purge: a card stays only if it is a fact about you you can change, or a derived fact you act on.
 - [ ] 30 Nov: Your roles shows the stored roles; client is derived.
 - [ ] 30 Nov: the Reading aloud card goes.
-- [ ] 30 Nov: the availability grid and its column go (availability from Docket gaps).
+- [x] 30 Nov: the availability grid and its column go (availability from Docket gaps). (PR 874; column backed up and removed by job people-availability-30nov)
 - [ ] 30 Nov: New partner goes.
-- [ ] 30 Nov: one Notes card (library cards, notepad).
+- [x] 30 Nov: one Notes card (library cards, notepad). (PR 871)
 - [x] 30 Nov: Prayer is now Spirit (Ledger title; no code keys on the word).
 - [x] 30 Nov: Docket lines static, everything shown, no folds (Docket: PR this; elsewhere as met).
 - [x] 30 Nov: a glass of water in the meal group (Ledger).
-- [ ] 30 Nov: no "Name" field repeating a list row's title.
+- [x] 30 Nov: no "Name" field repeating a list row's title. (PR 874)
 - [ ] 30 Nov: no duplicate cards.
 - [ ] 30 Nov: no empty or Coming-soon cards.
 - [ ] 30 Nov: Progress lines say their subject.
@@ -37,6 +37,8 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [ ] 30 Nov: exercise shows no sets.
 - [ ] 30 Nov: one line style on the whole site (the solid thin rule); no dotted or dashed lines (maths figures keep theirs).
 - [ ] 30 Nov: a question whose words are not in the Ledger is not listed (no "Coming soon" question).
+- [ ] 30 Nov: the Ledger `option` rows (subjects, boroughs, grades, levels, exam boards, day/time slots) derived from their real sources, the typed rows deleted (backup first, every reader checked); venues stop hot-linking photos and derive what can be derived.
+- [x] 30 Nov: Find never offers a chip that leads to nothing ("none has a page" was two functions with one name; PR 882); site-walk fails on it, on the live public payload.
 - [ ] 30 Nov: past papers as machinery (country → specs → boards → paper and mark-scheme discovery → repeatable parser → questions with the existing ids); England is its test; no hand-typed or hand-fixed question content (L11).
 - [ ] 30 Nov: kill everything hand-built, after L5 (L12): question→topic (question-ideas.json) from what each question tests; curriculum files from the DfE/Ofqual sources; mark keys from official mark schemes by machine; marker special cases as general rules; diagrams from the question where possible; concept-web premises derived; reading tracks ordered from the books' chapters.
 

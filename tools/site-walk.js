@@ -112,10 +112,10 @@ async function role(browser, name, user, report) {
   page.on('requestfailed', r => { if (!/script\.google/.test(r.url())) errs.push('request failed: ' + r.url().replace(BASE, '/').slice(0, 120) + ' (' + ((r.failure() || {}).errorText || '') + ')'); });
   page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(BASE)) errs.push('HTTP ' + r.status() + ': ' + r.url().replace(BASE, '/').slice(0, 120)); });
   let n = 0;
-  const check = async (where) => {
+  const check = async (where, named) => {
     await page.waitForTimeout(900);
     const bad = (await page.evaluate(look).catch(e => [{ what: 'could not look: ' + e.message, where: '' }])).map(b => b.what + ' at ' + b.where + (b.text ? ' "' + b.text + '"' : ''));
-    const all = errs.concat(bad); errs = [];
+    const all = errs.concat(named ? bad.filter(b => !/leads to nothing/.test(b)) : bad); errs = [];
     if (all.length) {
       report.push({ role: name, where, bad: all });
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, (name + '-' + where).replace(/[^a-z0-9]+/gi, '_').slice(0, 90) + '.png'), fullPage: true }).catch(() => {}); }
@@ -130,7 +130,7 @@ async function role(browser, name, user, report) {
   for (const m of MOVED) {
     if (n >= CAP) break;
     await page.evaluate(s => { try { go(s); } catch (e) { /* named in the report by the check */ } }, m.screen).catch(() => {});
-    await check(m.screen + ' → ' + m.to);
+    await check(m.screen + ' → ' + m.to, true); /* an old screen's name is no chip Find offered */
   }
   /* FIND'S OWN TREE: each chip of the menu card, path replayed from home, to DEPTH */
   const chips = () => page.evaluate(() => [...document.querySelectorAll('.find-menu [data-do]')].filter(e => e.offsetParent && !/^sign|drop|remove|change|signout/.test(e.getAttribute('data-do')) && !/^(Remove|Change) /.test(e.getAttribute('aria-label') || '')).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim()).filter(Boolean));
