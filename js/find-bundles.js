@@ -411,6 +411,10 @@ function paintStuff(keepPage) {
   const was = PAGE[FINDER.id] || 0;
   /* AND WHICH CARD THAT IS, off the page itself before it is replaced — see `stuffHeld_`. */
   const held = keepPage ? stuffHeld_() : '';
+  /* AND WHERE ON THE GLASS IT SAT (owner, 30 Nov: a shared card's link fell back to the first card when late words came): the pages
+     come out and go back in, the document is short for a moment and the browser scrolls to the top; the page is put back where it was. */
+  const pageAt_ = () => host.querySelectorAll(':scope > .page')[domIndex_(FINDER.id, PAGE[FINDER.id] || 0)];
+  const topWas = keepPage && pageAt_() ? pageAt_().getBoundingClientRect().top : null;
   /* ---------- WHAT MOVED IS THE FIRST RESULT, NOT THE QUESTION § */
   const oldRes = host.querySelector(':scope > .page.is-res');
   const wasFirst = oldRes
@@ -453,6 +457,7 @@ function paintStuff(keepPage) {
      and an iPad shows four or five results under it (`stuffBandFill_`). */
   if (stuffOnGlass_(FINDER.id) && stuffBandFill_()) settle_(true);
   paintPager(FINDER.id, true);
+  if (topWas != null && pageAt_()) window.scrollBy(0, pageAt_().getBoundingClientRect().top - topWas);
   /* A NEW QUESTION IS A NEW WINDOW TO FILL — the builder is asked to look (`ahead_`, shell.js; 341). It runs
      nothing periodic, so whatever makes work says so. */
   if (typeof aheadKick_ === 'function') aheadKick_();

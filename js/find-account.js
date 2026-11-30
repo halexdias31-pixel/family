@@ -320,6 +320,8 @@ function accountPages_(col) {
 /* The digits live in `SIGN.pin` for the call and nowhere else: never a chip's value, the URL, history, storage or a log. */
 /* A wrong PIN says nothing and clears nothing, as a Find path that matches nothing: the person takes ● tags off themselves. */
 const SIGN = { step: '', who: '', pin: [], busy: false, wrong: false, known: null, card: '', dots: 0 };
+/* A SHARED LINK OPENS ITS CARD (owner, 30 Nov): arriving signed out on `?card=`/`?tutor=` is arriving as a guest, never stopped at the sign-in tags. */
+try { if (/[?&](card|tutor)=/.test(location.search)) SIGN.step = 'guest'; } catch (e) { /* no address: the sign-in tags as ever */ }
 /* ITS TWO FIELDS ARE kinds.json's person form `sign-in` (the name, then the PIN's digits), drawn by the one tag maker `askTags_` (form.js). */
 const signField_ = f => formAsk_('sign-in', f);
 const signAsking_ = () => !USER && SIGN.step !== 'guest';

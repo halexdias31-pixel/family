@@ -38,3 +38,4 @@ backend/js/
 /backend/cards-gen.gs
 /backend/ci-key.gs
 /data/settings/permissions.json
+data/settings/curriculum/*/crawled.json

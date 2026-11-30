@@ -242,6 +242,7 @@
     { "subject": "maths", "any": ["^draw given angles"], "skills": ["draw-angle"] },
     { "subject": "maths", "any": ["^draw 2-D shapes using given dimensions and angles"], "skills": ["draw-triangle"] },
     { "subject": "maths", "any": ["standard ruler and compass constructions"], "skills": ["draw-perp-bisector"] },
+    { "subject": "maths", "any": ["infinite nature of the sets"], "skills": ["rational-between"] },
     { "subject": "english", "any": ["common exception words", "words containing each of the 40\\+ phonemes", "segmenting spoken words into phonemes", "learning new ways of spelling phonemes"], "none": ["^read", "noting unusual"], "skills": ["en-spell-y12"] },
     { "subject": "english", "any": ["apply (simple )?spelling rules and guidance"], "skills": ["en-spell-y12", "en-affix-y12"] },
     { "subject": "english", "any": ["words that are often misspelt"], "skills": ["en-spell-y34", "en-spell-y56"] },
