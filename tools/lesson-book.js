@@ -80,7 +80,6 @@ function scene() {
   m.paidByAdm = w.call('postLessonPaid_', { personId: 'P-ADM', lessonId: id, term, paid: '1' });
   m.seenPaid = seenBy(w, ['P-PAR', 'P-KID', 'P-TUT', 'P-ADM']);
   /* (3) NO PAYMENT PATH: a lesson's checkout is refused. */
-  m.checkout = w.call('postCreateCheckout_', { personId: 'P-PAR', lessonId: id });
   /* (4) MAKE IT A LESSON: the parent's own Docket event (weekly from 21 Oct) made her child's lesson on 20 Nov. */
   const v = world(null, TODO);
   m.make = v.call('postMakeLesson_', { personId: 'P-PAR', itemId: EVENT.id, learnerId: 'P-KID', tutorId: 'P-TUT', meet: MEET, subject: 'Maths', end: '2026-12-16' });
@@ -97,6 +96,7 @@ function scene() {
   /* NO END DATE (owner, 29 Nov): weekly from 23 Nov, runs until stopped (its own sheet). */
   m.noEnd = world().call('postAddLesson_', { personId: 'P-PAR', learnerId: 'P-KID', tutorId: 'P-T2', start: '2026-11-23T17:00', minutes: 60, rrule: 'FREQ=WEEKLY' });
   /* (6) A GUEST: refused, asked to sign in (owner, 30 Nov); nothing written, nothing mailed. */
+  m.hasCheckout = typeof w.ctx.postCreateCheckout_ === 'function' || typeof w.ctx.postFinalizePayment_ === 'function';
   const g = world(), before = JSON.stringify(g.B.tabs.items.v);
   m.guest = g.call('postAddLesson_', { guestName: 'Gil Madeup', guestContact: 'gil@example.test', subject: 'Maths', tutor: 'Tam Madeup', start: '2026-11-25T17:00', rrule: 'FREQ=WEEKLY' });
   m.guestMail = g.told.filter(t => t.mail && t.to === 'owner@example.test');
@@ -140,7 +140,7 @@ const RULES = [
     && m.noEnd && m.noEnd.success === true && m.noEnd.lesson.end === '' && m.noEnd.lesson.dates.slice(-1)[0] >= '2027-11-15' && m.kidCell[0].dates.length === 4],
   ['the paid tick is the admin\'s alone: only they may tick it and only their copy shows it', m => err(m.paidByPar) && m.paidByAdm && m.paidByAdm.success && onlyAdminPaid(m.seenPaid)
     && Object.keys(m.seenPaid['P-ADM'][0].paid).length === 1 && /Paid/.test(m.drawn['P-ADM'].tiles) && !/Paid|Not paid/.test(m.drawn['P-PAR'].tiles + m.drawn['P-KID'].tiles + m.drawn['P-TUT'].tiles)],
-  ['there is no payment path for a lesson: its checkout is refused', m => err(m.checkout) && m.checkout.why === 'no-lesson-payment'],
+  ['there is no payment path: no checkout handler', m => !m.hasCheckout],
   ['the Join button shows the Meet link on every copy', m => ['P-PAR', 'P-KID', 'P-TUT', 'P-ADM'].every(k => m.drawn[k].tiles.includes('href="' + MEET + '"') && /target="_blank"/.test(m.drawn[k].tiles))
     && m.kidCell[0].meet === MEET],
   ['inside the tutor\'s free time a lesson is booked at once, the tutor told, nobody asked', m => m.add && m.add.success === true && m.kidCell.length === 1 && m.kidCell[0].payerId === 'P-PAR'
@@ -157,7 +157,7 @@ function prove(m) {
     x => { x.made[0].dates.unshift('2026-11-18T17:00'); }, x => { x.madeSeen['P-KID'] = []; }, x => { x.madeSeen['P-PAR'][0].id = 'copy'; },
     x => { x.seen['P-KID'][0].perLessonPence = 1; }, x => { x.drawn['P-KID'].text += ' £25.00'; }, x => { x.guestMail = [{}]; }, x => { x.guestWrote = true; }, x => { x.guest = { success: true }; },
     x => { x.bank.dates.splice(x.bank.dates.indexOf('2027-05-03T17:00'), 1); }, x => { x.bankShared = false; }, x => { x.bankBooked.lesson.exdate.push('2027-05-03T17:00'); }, x => { x.bank.dates.splice(x.bank.dates.indexOf('2027-05-31T17:00'), 1); }, x => { x.noEnd = { error: 'When is the last lesson?' }; }, x => { x.noEnd.lesson.dates = x.noEnd.lesson.dates.slice(0, 4); }, x => { x.made[0].dates.push('2026-12-23T17:00'); },
-    x => { x.paidByPar = { success: true }; }, x => { x.seenPaid['P-PAR'][0].paid = {}; }, x => { x.drawn['P-KID'].tiles += 'Paid'; }, x => { x.checkout = { url: 'https://x' }; },
+    x => { x.paidByPar = { success: true }; }, x => { x.seenPaid['P-PAR'][0].paid = {}; }, x => { x.drawn['P-KID'].tiles += 'Paid'; }, x => { x.hasCheckout = true; },
     x => { x.drawn['P-KID'].tiles = ''; }, x => { x.kidCell[0].meet = ''; }, x => { x.outside = { success: true }; }, x => { x.toldTutor = [{ m: 'please accept' }]; },
     x => { x.movedKid[0].paid = {}; }, x => { x.movedKidAgain.push({}); }];
   return breaks.map((b, i) => { const x = cp(m); x.backup = m.backup; b(x);

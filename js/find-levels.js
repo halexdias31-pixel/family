@@ -476,13 +476,11 @@ function jobPage_(j) {
   const yes = typeof jobAccepted_ === 'function' ? jobAccepted_(j) : false;
   const admin = typeof may_ === 'function' && may_('admin');
   const own = typeof jobOpts_ === 'function' ? tile_(jobOpts_({ row: j })) : '';
-  /* ONE CART TILE (owner, 7 Nov): an admin on their own booking already has Pay and confirm, so no Mark as paid beside it. */
-  const pays = own.indexOf('job-pay') !== -1;
   const tiles = own
     /* ---------- AND SHARE, WHICH THE FORM HAD AND THE BOOKING ITSELF DID NOT § */
     + tile_({ act: 'book-share' })
     + (typeof suggestOpts_ === 'function' && j && j.id ? tile_(suggestOpts_('session', String(j.id), 'Booking')) : '')
-    + (admin && typeof jobAdminOpts_ === 'function' ? tile_(jobAdminOpts_(j, stage, yes && !pays)) : '');
+    + (admin && typeof jobAdminOpts_ === 'function' ? tile_(jobAdminOpts_(j, stage, yes)) : '');
   /* THE REQUEST'S STANDING, one paragraph under the row (488). */
   const said = typeof requestSaid_ === 'function' ? requestSaid_(j) : '';
   const roomOk = j && j.id && (admin || (USER && norm(j.tutor || '') === norm(USER.name)));

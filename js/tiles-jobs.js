@@ -10,10 +10,7 @@ function jobOpts_(x) {
   if (!mine) return [!may_('prices') ? null : joinOpts_(j, id)];
   const paid = (j.slots || []).some(sl =>
     norm(sl.client) === norm(USER.name) && /^(paying|booked)$/i.test(String(sl.status || '')));
-  const owed = typeof jobAccepted_ === 'function' && jobAccepted_(j) && !paid;
   return [
-    owed && !!may_('prices') ? { tone: 'buy',
-      note: typeof fmtMoney_ === 'function' ? fmtMoney_(j.price || 0) : '', act: 'job-pay', data: { id: id } } : null,
     { act: 'job-leave', data: { id: id, paid: paid ? '1' : '' } }];
 }
 

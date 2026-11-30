@@ -755,7 +755,7 @@ on('book-send', el => {
 /* THE WHOLE RECEIPT, on tap. § */
 /* ---------- A SESSION OPENS ON ITS OWN PAGE, NOT OVER THE TOP OF THE APP § */
 /* NO `job` HANDLER: nothing draws a Job door; a push opens one by `openJob_` (push.js), and the journeys call it the same way. */
-/* `quiet`: the way back from Stripe opens the receipt it paid for and says nothing of its own when the list has not caught up (`paidFromLink_`, me.js). */
+/* `quiet`: a link opens the receipt it paid for and says nothing of its own when the list has not caught up. */
 function openJob_(id, quiet) {
   const jobs = DATA.liveJobs || DATA.jobs || [];
   const want = String(id || '');
@@ -771,23 +771,6 @@ function openJob_(id, quiet) {
   if (at >= 0 && typeof goPage === 'function') goPage('stuff', at, true);
   return true;
 }
-
-/* PAYING. `createCheckout` builds a Stripe session and hands back a URL; nothing about the booking is recorded by it, because a client who opens the payment page § */
-on('job-pay', el => {
-  el.disabled = true;
-  api({ action: 'createCheckout', jobId: el.dataset.id,
-        name: USER.name, personId: USER.personId || '',
-        requestId: 'pay-' + el.dataset.id + '-' + Date.now() })
-    .then(d => {
-      el.disabled = false;
-      if (d && d.error) { toast(d.error); return; }
-      if (!d || !d.url) { toast(text_('stripe-did-not-give-us-a')); return; }
-      /* THE SAME TAB. A payment opened in a new one is a payment somebody loses track of, and the
-         return leg comes back to this site anyway. */
-      location.href = d.url;
-    })
-    .catch(err => { el.disabled = false; toast(why_(err)); });
-});
 
 /* ---------- THE FAMILY LEAVING § */
 on('job-leave', el => {

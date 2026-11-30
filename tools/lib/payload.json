@@ -35,9 +35,7 @@
   "folderFiles",
   "confirmDetails",
   "editPost",
-  "deletePost",
-  "createCheckout",
-  "finalizePayment"
+  "deletePost"
  ],
  "constants": {
   "vars": {

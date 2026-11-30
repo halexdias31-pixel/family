@@ -531,11 +531,6 @@ function dataProblems(deep) {
 
   /* MONEY OWED BACK. A client who paid and then withdrew is kept on the roster marked `Withdrawn` precisely so this can find them — the seat is gone and the § */
   dpRefunds_(add, deep);
-  /* --- Stripe --- */
-  if (!PropertiesService.getScriptProperties().getProperty('STRIPE_TEST_KEY')) {
-    add('no money can move', 'Stripe key is not set',
-        'Add STRIPE_TEST_KEY in Project Settings → Script Properties.');
-  }
 
   return out;
 }
