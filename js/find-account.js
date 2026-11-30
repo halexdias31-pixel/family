@@ -152,7 +152,7 @@ FORM_ASK_.booking = {
 };
 /* SET THE ROOM, A FORM ON THE RECEIPT from the start (no sheet, owner 7 Nov). */
 const jobRoomForm_ = j => cardBlock_({ type: 'group', look: 'rc-form room-form', blocks: [
-  { type: 'field', cap: 'the room in the venue — the family sees it', blocks: [{ type: 'control', attrs: { class: 'room-name', value: j.room || '', autocomplete: 'off' } }] },
+  { type: 'field', cap: 'the room in the venue — the family sees it', blocks: [{ type: 'control', attrs: { class: 'room-name', value: j.room || '', autocomplete: 'off', maxlength: ((ITEM_KINDS.kinds.booking.fields || []).find(F => F.f === 'room') || {}).max } }] },
   { type: 'group', look: 'btn-row', tiles: [{ form: true, act: 'job-room', data: { id: String(j.id) } }] },
   { type: 'group', tag: 'p', look: 'note room-said', attrs: { 'aria-live': 'polite' } }] });
 on('job-room', el => {

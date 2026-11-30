@@ -472,6 +472,10 @@ function lessonShape_(me, body, it) {
   const cant = canTakePure_(qualsList_(tutor), body.subject || it.subject, body.level || it.level, dates, minutes, tutorBusy_(tutor, dates[dates.length - 1]), tutorLead_(tutor, place, dates[0]));
   if (cant === 'subject') return { error: personDisplayName(tutor) + ' does not teach that subject at that level.', why: 'not-theirs' };
   if (cant) return { error: personDisplayName(tutor) + ' is not free then (with time to get there): choose a time in a gap in their Docket.', why: 'not-free' };
+  /* THE VENUE AND ROOM HELD TO THEIR DECLARATION (kinds.json booking fields), refused when too long, never cut. */
+  const lsVenue = place ? S(place.name) : S(body.venue).trim(), lsRoom = S(body.room).trim();
+  const lsBad = itemKind_('booking').fields.filter(F => F.f === 'venue' || F.f === 'room').map(F => itemField_(F, F.f === 'venue' ? lsVenue : lsRoom).bad).filter(Boolean);
+  if (lsBad.length) return { error: lsBad.join(' '), why: 'fields' };
   const price = ours ? lessonPrice_(Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), meet }), tutor, dates, minutes) : {};
   if (!price) return { error: 'That lesson could not be priced.' };
   const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);
@@ -479,7 +483,7 @@ function lessonShape_(me, body, it) {
     exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], dates, term: S(plan.term.name), from, end,
     tutorId: S(tutor.person_id), learnerId: S(learner.person_id), learners: group.map(x => S(x.person_id)), payerId: S(payer.person_id), through, placeId: place ? S(place.id) : '',
     subject: S(body.subject || it.subject).slice(0, 60), level: S(body.level || it.level).slice(0, 40),
-    venue: (place ? S(place.name) : S(body.venue)).slice(0, 80), room: S(body.room).slice(0, 60), meet,
+    venue: lsVenue, room: lsRoom, meet,
     paid: {}, bookedAt: now }, ours ? { totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence } : {});
   if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, 120);
   return { ls, tutor, learner };
@@ -744,7 +748,7 @@ function postOpenWaitlist_(body, action, began) {
   if (!price) {
     return refuse_('err-venue-no-price', 'no-price');
   }
-  const jobId = 'W-' + Date.now();
+  const jobId = newId_('W-');
   const wlNo = itemPut_('booking', null, {
     job_id: jobId,
     status: 'unconfirmed',
@@ -807,7 +811,7 @@ function postJoinWaitlist_(body, action, began) {
     /* THE FIRST FAMILY, so the session comes into existence around them, for the dates they picked. */
     const span = waitSpan_(body);
     if (!span) return jsonOut({ error: 'Pick the start and end dates. Nothing was booked.' });
-    const jobId = 'W-' + Date.now();
+    const jobId = newId_('W-');
     addRow(t, {
       job_id: jobId,
       status: 'unconfirmed',
