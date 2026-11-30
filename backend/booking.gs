@@ -1075,7 +1075,11 @@ function authPinLost_(r, given) {
 function authCheckPin_(t, r, pin) {
   const given = S(pin), cell = r ? r.pin : '', have = S(cell);
   if (!given || !have) return false;
-  if (authPinHashed_(cell)) return authPinMatch_(cell, given) || (/^\d{5,8}$/.test(given) && authPinMatch_(cell, given.slice(0, 4)));
+  if (authPinHashed_(cell)) {
+    const ok = authPinMatch_(cell, given) || (/^\d{5,8}$/.test(given) && authPinMatch_(cell, given.slice(0, 4)));
+    if (ok) authPinBackupDrop_(r);
+    return ok;
+  }
   /* A ROW NOT YET HASHED (`hashPins` not run, or a number cell it could not read for sure): the old compare, and the PIN that matched is
      hashed in its place. THE SAME SECRET, NOT A CHANGE: the throttle and the sessions do not move. */
   const ok = authSame_(have, given)
@@ -1111,7 +1115,26 @@ function hashPins_() {
   return { hashed: hashed, backup: tag, leftForSignIn: left };
 }
 
-/* THE BACKUP DROPPED (`?run=forgetPinBackup`), once the owner has seen sign-in work. */
+/* ONE PERSON'S BACKED-UP PIN DROPPED at their first sign-in against the hash (owner, 30 Nov: the proof it works for them; nothing manual);
+   a backup left empty is deleted whole. */
+function authPinBackupDrop_(r) {
+  try {
+    const p = authProps_(), all = p.getProperties(), tags = {};
+    Object.keys(all).filter(k => k.indexOf('PIN_BACKUP_') === 0).forEach(k => { const m = /^(PIN_BACKUP_\d+)_(\d+)$/.exec(k); if (m) (tags[m[1]] = tags[m[1]] || [])[+m[2]] = all[k]; });
+    const pid = S(r && r.person_id);
+    Object.keys(tags).forEach(tag => {
+      const parts = tags[tag], list = JSON.parse(parts.join('')), keep = list.filter(x => x[0] !== pid);
+      if (keep.length === list.length) return;
+      parts.forEach((_, n) => p.deleteProperty(tag + '_' + n));
+      if (!keep.length) return;
+      const text = JSON.stringify(keep), put = {};
+      for (let i = 0, n = 0; i < text.length; i += 8000, n++) put[tag + '_' + n] = text.slice(i, i + 8000);
+      p.setProperties(put);
+    });
+  } catch (err) { /* the backup is a safety copy; the sign-in stands */ }
+}
+
+/* THE WHOLE BACKUP DROPPED (`?run=forgetPinBackup`), kept for an admin who wants it gone sooner. */
 function forgetPinBackup_() {
   const p = authProps_(), gone = Object.keys(p.getProperties()).filter(k => k.indexOf('PIN_BACKUP_') === 0);
   gone.forEach(k => p.deleteProperty(k));
@@ -1200,7 +1223,7 @@ function authResetKey_(r) { return 'AUTH_RESET_' + S(r.person_id || personDispla
 function authResetGet_(r) {
   let held = null;
   try { held = JSON.parse(authProps_().getProperty(authResetKey_(r)) || 'null'); } catch (err) { /* a malformed stored value counts as absent */ }
-  if (!held || !S(held.pin) || N(held.until) < Date.now()) return null;
+  if (!held || !authHeldHash_(held) || N(held.until) < Date.now()) return null;
   return held;
 }
 
@@ -1225,16 +1248,23 @@ function authResetFind_(key) {
       return { owner: k.slice('AUTH_RESET_'.length), held: held };
     /* `e`, NOT `x`: `check-columns` reads `x.<word>` as a sheet row's column, and `held` is not one. */
     }).find(e => e.held && S(e.held.key) && authSame_(S(e.held.key), want));
-    if (!hit || !S(hit.held.pin) || N(hit.held.until) < Date.now()) return null;
+    if (!hit || !authHeldHash_(hit.held) || N(hit.held.until) < Date.now()) return null;
     return hit;
   } catch (err) { return null; }
+}
+
+/* THE EMAILED PIN IS HELD ONLY AS ITS HASH (owner, 30 Nov); one held before that, as digits, is read as its hash. */
+function authHeldHash_(held) {
+  if (!held) return '';
+  if (S(held.hash)) return S(held.hash);
+  return S(held.pin) ? (held.hash = authPinHash_(authPinNorm_(held.pin))) : '';
 }
 
 /* DOES `given` MATCH THE EMAILED PIN — and if it does, it becomes the PIN (`authResetTake_`). § */
 function authResetUse_(t, r, given, locked) {
   const held = authResetGet_(r);
   if (!held || held.dead) return false;
-  if (S(given) && authSame_(S(held.pin).slice(0, SIGN_PIN_LEN), S(given).slice(0, SIGN_PIN_LEN))) return authResetTake_(t, r, held);
+  if (S(given) && authPinMatch_(authHeldHash_(held), authPinNorm_(given))) return authResetTake_(t, r, held);
   if (locked) {
     held.misses = N(held.misses) + 1;
     /* RETIRED, NOT THROWN AWAY, WHEN THERE IS A LINK BESIDE IT — see the note over `authResetKey_`. */
@@ -1249,7 +1279,7 @@ function authResetUse_(t, r, given, locked) {
    cannot drift: the link is the same proof, only one nobody can guess. Answers `{ childrenHeld }`. */
 function authResetTake_(t, r, held) {
   /* A PIN EMAILED BEFORE PINs WERE FOUR DIGITS becomes its first four, the PIN the keypad can type. */
-  authSetPin_(t, r, S(held.pin).slice(0, SIGN_PIN_LEN));
+  setCell(t, r, 'pin', authHeldHash_(held));
   /* THE OLD PIN'S GUESSES SAY NOTHING ABOUT THIS ONE — `authClearThrottle_`'s own argument. */
   authClearThrottle_(t, r);
   authResetDrop_(r);
