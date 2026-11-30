@@ -89,19 +89,7 @@ function profileSent_(fields, allowed, sent, HOUR) {
 }
 
 /* THE ROW AND WHO IS EDITING IT, or `fail` in words. */
-function profileWho_(body, target) {
-  const t = read(TAB.people);
-  const r = findPerson(target);
-  if (!r) return { fail: 'Profile not found.' };
-  /* ---------- WHO IS EDITING WHOM IS A QUESTION ABOUT TWO ROWS, ANSWERED BY THEIR IDS § */
-  const me = findPerson('', S(body.personId));
-  const iAmAdmin = !!me && rankAtLeast_(me, 'admin');
-  const adminEditing = !me || S(r.person_id) !== S(me.person_id);
-  if (adminEditing && !iAmAdmin) {
-    return { fail: 'Not authorised to edit that profile.' };
-  }
-  return { t: t, r: r, me: me, iAmAdmin: iAmAdmin, adminEditing: adminEditing };
-}
+/* `profileWho_` WAS HERE: whose profile is items.gs itemCellWhose_ (`whose: target`). */
 
 /* A PACKED COLUMN OR AN OWN TAB THE SENT FIELDS NEED AND THE SHEET LACKS, in words, or "". */
 function profileColumnsNo_(has, venueTab, availSent, phoneSent, dobSent, photosSent, jobsSent, qualsSent, libSent) {
@@ -210,87 +198,61 @@ function profileBeside_(r, fields, wrote, venueTab, qualsSent, libSent) {
   return rowsMoved;
 }
 
-function postUpdateProfile_(body, action, began) {
-  const asker = S(body.name);
-  /* The target must be stated. § */
-  const target = S(body.targetId) || S(body.target);
-  if (!target) return jsonOut({ error: 'No profile named for that change.' });
-  // If a NAME was used and more than one row answers to it, refuse rather than guess.
-  if (!S(body.targetId) && peopleNamed(target).length > 1) {
-    return jsonOut({ error: 'More than one account answers to "' + target +
-      '". Nothing was changed — give them different names, or reload so the site can use ids.' });
-  }
-  const who = profileWho_(body, target);
-  if (who.fail) return jsonOut({ error: who.fail });
-  const t = who.t, r = who.r, iAmAdmin = who.iAmAdmin, adminEditing = who.adminEditing;
+/* `postUpdateProfile_` WAS HERE: a profile is the one generic save (items.gs itemSave_, kinds.json cells.profile: whose row, the write, the
+   admin's lens log); what a profile save does beyond storing is these three declared steps (ITEM_HOOKS_.profile). Its fields are declared
+   once, in kinds.json (the person form groups, PROFILE_EDITABLE, and each field's `chars`, askProps_). */
+/* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED; what step 2 needs is kept on `P`. '' or the refusal. */
+function profilePre_(P, body, r, v) {
+  const t = read(TAB.people), iAmAdmin = !!v.admin, adminEditing = S(r.person_id) !== v.id;
   const fields = body.fields || {};
-  // An admin may additionally set the admin-only flags — that's what makes them admin-only
-  // rather than merely hidden.
   const allowed = adminEditing ? PROFILE_EDITABLE.concat(PROFILE_READONLY) : PROFILE_EDITABLE;
   const has = f => t.headers.indexOf(f) !== -1;
   const sent = re => Object.keys(fields).some(f => re.test(f));
   const HOUR = /^(m|tu|w|th|f|sa|su)\d\d$/;
-
-  /* 1. EVERY REFUSAL, BEFORE A SINGLE CELL IS TOUCHED. § */
-  /* THE FORM NAMES ARE NOT THE CELLS. § */
-  const { availSent, libSent, qualsSent, phoneSent, dobSent, photosSent, jobsSent, venuesSent } = profileSent_(fields, allowed, sent, HOUR);
-  const venueTab = venuesSent ? read(TAB.venues) : null;
-  const columnsNo = profileColumnsNo_(has, venueTab, availSent, phoneSent, dobSent, photosSent, jobsSent, qualsSent, libSent);
-  if (columnsNo) return jsonOut({ error: columnsNo });
-  const valueNo = profileValueRefusal_(fields, allowed, dobSent, photosSent);
-  if (valueNo) return jsonOut({ error: valueNo });
-  /* A TEXT FIELD'S LONGEST (`chars`, kinds.json `fields`, the same number the box stops at): refused, not cut, so nobody's words change unseen. */
+  const S_ = profileSent_(fields, allowed, sent, HOUR);
+  const venueTab = S_.venuesSent ? read(TAB.venues) : null;
+  const columnsNo = profileColumnsNo_(has, venueTab, S_.availSent, S_.phoneSent, S_.dobSent, S_.photosSent, S_.jobsSent, S_.qualsSent, S_.libSent);
+  if (columnsNo) return columnsNo;
+  const valueNo = profileValueRefusal_(fields, allowed, S_.dobSent, S_.photosSent);
+  if (valueNo) return valueNo;
+  /* A TEXT FIELD'S LONGEST (`chars`, kinds.json `fields`, the same number the box stops at): refused, not cut. */
   const tooLong = Object.keys(fields).find(f => askProps_(f).chars && S(fields[f]).length > askProps_(f).chars);
-  if (tooLong) return jsonOut({ error: nothingSaved_('That is too long: at most ' + askProps_(tooLong).chars + ' characters (' + tooLong.replace(/_/g, ' ') + ').') });
+  if (tooLong) return nothingSaved_('That is too long: at most ' + askProps_(tooLong).chars + ' characters (' + tooLong.replace(/_/g, ' ') + ').');
   const wanted = Object.keys(fields)
     .filter(f => !HOUR.test(f) && !LIBRARY_FIELD.test(f) && !QUAL_FIELD.test(f)
               && !PHONE_FIELD.test(f) && !DOB_FIELD.test(f) && !PHOTO_FIELD.test(f) && !JOB_FIELD.test(f)
               && f !== 'venues_ok' && allowed.indexOf(f) !== -1);
-  /* A field with no column vanishes silently: § */
   const noColumn = wanted.filter(f => !has(f));
-  if (noColumn.length) {
-    return refuse_('err-no-column-admin', 'no-column', { cols: noColumn.join(', ') });
-  }
-  /* ---------- WHAT A TUTOR CHARGES MOVES ONCE A MONTH, ALL FOUR FIELDS TOGETHER § */
+  if (noColumn.length) return { error: text_('err-no-column-admin', { cols: noColumn.join(', ') }), why: 'no-column' };
   const asked = profileRefused_(r, wanted, fields, iAmAdmin);
-  const priceAsked = asked.priceAsked, refused = asked.refused;
-  const elseSent = availSent || photosSent || jobsSent || phoneSent || dobSent || qualsSent || libSent || !!venueTab;
-  if (refused.length && !wanted.length && !elseSent) {
-    return jsonOut({ error: nothingSaved_(refused.map(p => p[1]).join(' ')) });
-  }
-  const rowNo = profileRowNo_(r, has, wanted, fields, priceAsked);
-  if (rowNo) return jsonOut({ error: rowNo });
-  /* ---------- AND A NEW ADDRESS IS PROVED BEFORE IT IS TRUSTED § */
+  const elseSent = S_.availSent || S_.photosSent || S_.jobsSent || S_.phoneSent || S_.dobSent || S_.qualsSent || S_.libSent || !!venueTab;
+  if (asked.refused.length && !wanted.length && !elseSent) return nothingSaved_(asked.refused.map(p => p[1]).join(' '));
+  const rowNo = profileRowNo_(r, has, wanted, fields, asked.priceAsked);
+  if (rowNo) return rowNo;
   const mail = profileMailPlan_(r, wanted, fields);
   if (mail.fail) return mail.fail;
-  const mailPlan = mail.plan, mailKey = mail.key;
-
-  /* 2. EVERY WRITE, COLLECTED INTO ONE OBJECT, THEN ONE CALL. § */
-  const cells = profilePut_(r, t, fields, wanted, priceAsked, mailPlan, mailKey, availSent, photosSent, jobsSent, phoneSent, dobSent);
-  const put = cells.put, renamed = cells.renamed, full = cells.full;
-
-  /* 3. ONE WRITE. `setCells` is `setCell` for a whole row: § */
-  const wrote = setCells(t, r, put);
-  if (adminEditing) lensLog_(who.me, r, 'updateProfile', Object.keys(fields));
-  /* AND WHAT WAITS BESIDE THE ROW. § */
-  profileMailAfter_(r, mail);
-  const rowsMoved = profileBeside_(r, fields, wrote, venueTab, qualsSent, libSent);
-  /* ---------- AND THE FORM'S OWN VALUES COME BACK WITH THE ANSWER § */
-  /* `changed` IS HOW MANY CELLS MOVED, so the phone can skip fetching a payload nothing altered. */
-  const out = { success: true, changed: wrote.length + rowsMoved, profile: adminEditing ? null : profileOf_(r) };
-  /* WHAT HAPPENED TO THE ADDRESS, IN WORDS — "Saved" over an address that has not changed yet would be
-     read as the change being done. `pendingEmail` for the phone's held cards, as the sign-in reply. */
-  profileMailSaid_(out, mail, r, adminEditing);
-  // Only the person themselves needs their session renamed; an admin must not inherit it.
-  /* AS `nameFor_` SAYS IT, of the row as it now stands — a child renaming herself is still her first
-     name on her own screen (the owner, 10 Oct: *"dont show children's last name"*). */
-  if (renamed) out.name = adminEditing ? '' : (nameFor_(r) || full);
-  /* WHAT WAS LEFT OUT, IN WORDS, beside what was saved (620). */
+  Object.assign(P, { t, fields, wanted, asked, mail, venueTab, S_, adminEditing });
+  return '';
+}
+/* 2. EVERY CELL THE ROW TAKES, one object (profilePut_). */
+function profileCells_(P, r) {
+  const c = profilePut_(r, P.t, P.fields, P.wanted, P.asked.priceAsked, P.mail.plan, P.mail.key, P.S_.availSent, P.S_.photosSent, P.S_.jobsSent, P.S_.phoneSent, P.S_.dobSent);
+  P.renamed = c.renamed; P.full = c.full;
+  return c.put;
+}
+/* 3. WHAT WAITS BESIDE THE ROW, and the answer: the form's own values, what happened to the address, what was left out. */
+function profileAfter_(P, r, wrote) {
+  profileMailAfter_(r, P.mail);
+  const rowsMoved = profileBeside_(r, P.fields, wrote, P.venueTab, P.S_.qualsSent, P.S_.libSent);
+  const out = { success: true, changed: wrote.length + rowsMoved, profile: P.adminEditing ? null : profileOf_(r) };
+  profileMailSaid_(out, P.mail, r, P.adminEditing);
+  if (P.renamed) out.name = P.adminEditing ? '' : (nameFor_(r) || P.full);
+  const refused = P.asked.refused;
   if (refused.length) {
     out.refused = refused.map(p => ({ fields: p[0], said: p[1] }));
     out.said = (out.said || text_('saved')) + ' — the rest. Not saved: ' + refused.map(p => p[1]).join(' ');
   }
-  return jsonOut(out);
+  return out;
 }
 
 /* THE VALUES THAT CAN BE WRONG IN THEMSELVES: a birthday, photographs, a face, exam dates. The words, or "". */

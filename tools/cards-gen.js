@@ -122,7 +122,9 @@ function kindParts() {
   return '/* from data/settings/kinds.json kinds/stored/ledger: each kind\'s sheet, see and edit */\nconst ITEM_STORE_KINDS = '
     + JSON.stringify({ moved: L.moved || [], never: L.never, items: L.items, events: L.events, kinds }) + ';\n'
     /* THE KINDS KEPT IN CELLS (kinds.json `cells`): a column of a person's row, or config rows; saved by items.gs itemCellSave_. */
-    + 'const ITEM_CELL_KINDS = ' + JSON.stringify(Object.fromEntries(Object.entries(j.cells || {}).filter(([k]) => k !== 'say'))) + ';';
+    + 'const ITEM_CELL_KINDS = ' + JSON.stringify(Object.fromEntries(Object.entries(j.cells || {}).filter(([k]) => k !== 'say'))) + ';\n'
+    /* THE BUSINESS PROFILE'S CONFIG KEYS, the one list: cells.business.fields. */
+    + 'const POLICY_KEYS = ' + JSON.stringify(((j.cells || {}).business || { fields: [] }).fields.map(F => F.f)) + ';';
 }
 /* THE OWNER'S LISTS AS ONE LIST KIND (UNIFY NEXT 6): each kind's `list` (its name, storage, fields and rules), read by post-account.gs listTidy_, the one tidy. */
 function listParts() {

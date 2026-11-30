@@ -1492,7 +1492,7 @@ function itemMay_(kind, verb, role) {
 /* WHAT THE ITEM DOOR ANSWERS kind:verb WITH: `self` your own, `other` an admin asking after somebody else (`logged` leaves a lens_log row, `blank` may name nobody). */
 function itemDoors_() {
   return {
-    'profile:save': { self: postUpdateProfile_ },
+    'profile:save': { self: itemSave_ },
     'todo:save': { self: itemSave_ },
     'spotlight:save': { self: itemSave_ },
     'favourite:save': { self: itemSave_ },
