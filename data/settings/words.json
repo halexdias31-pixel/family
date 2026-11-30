@@ -663,7 +663,15 @@
   "who-with": "Who with",
   "area": "Area",
   "good-for": "Good for",
-  "holds": "Holds"
+  "holds": "Holds",
+  "lesson-comment-both": "Today we worked on {topics}; strong on {strong}, next step {next}.",
+  "lesson-comment-strong": "Today we worked on {topics}; strong on {strong}.",
+  "lesson-comment-next": "Today we worked on {topics}; next step {next}.",
+  "lesson-comment-plain": "Today we worked on {topics}.",
+  "lesson-comment": "Lesson comment",
+  "lesson-comment-save": "Save comment",
+  "lesson-comment-saved": "Comment saved",
+  "and": "and"
  },
  "aliases": {
   "_about": "OLD KEY → THE ONE KEY it merged into (UNIFY NEXT 4): tools/words.js writes each alias into WORDS_FILE with its key’s text, so a name read from data or a sheet still works. tools/one-word.js fails a value written under two keys.",

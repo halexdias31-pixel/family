@@ -1422,7 +1422,18 @@ function postHistory_(body) {
   const sum = digestSummary_(items, L.days, lib, week);
   const says = {};
   digestHowSay_().forEach(w => { says[w.id] = w; });
-  return jsonOut({ success: true, of: of, day: day, summary: sum.lines,
+  /* THE DAY BY TOPIC (owner, 30 Nov: the lesson comment's draft is derived from it): each topic's right / part / wrong, the commonest first */
+  const byTopic = {};
+  items.forEach(q => {
+    const how = digestHow_(q.verdict), T = digestTopicOf_(q, digestLibRow_(lib && lib.rows ? lib : null, q && q.key));
+    T.list.forEach(t => { const o = byTopic[t] || (byTopic[t] = { topic: t, right: 0, part: 0, wrong: 0, n: 0 }); o.n++;
+      if (how === 'right') o.right++; else if (how === 'wrong') o.wrong++; else if (how !== 'open') o.part++; });
+  });
+  /* THE COMMENT SAVED FOR THIS DAY (people.lesson_comments, {day: words}), shown back to whoever may see the day */
+  let comment = '';
+  try { const who = findPerson('', of); comment = S((JSON.parse(S(who && who.lesson_comments) || '{}') || {})[day]); } catch (err) { comment = ''; }
+  return jsonOut({ success: true, of: of, day: day, summary: sum.lines, comment: comment,
+    topics: Object.keys(byTopic).map(k => byTopic[k]).sort((a, b) => b.n - a.n || a.topic.localeCompare(b.topic)),
     items: items.map(q => ({ label: q.hidden ? 'A question' : q.label, words: q.words, answer: q.answer, tries: q.tries || 1,
                              how: digestHow_(q.verdict), mark: (/(\d+\/\d+)$/.exec(q.verdict) || [])[1] || '', again: L.again.indexOf(q) !== -1 })) });
 }
