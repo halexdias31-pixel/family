@@ -500,8 +500,10 @@ function storeItems_() {
 /* A ROW'S CARD: its form's fields as lines, a choice said in its own words; the `new` card is the form itself, asked a field a step. */
 function itemLines_(r, k) {
   const fields = (FORM_SPECS.forms[storeFormOf_(k)] || {}).fields || [];
+  /* NO LINE REPEATING THE CARD'S TITLE (owner, 30 Nov): the "Name" a row is called by is its title already. */
+  const nf = (ITEM_KINDS.kinds[k].card || {}).name || ((fields.find(x => x.given_by === 'person') || {}).f), title = nf ? String(r[nf] == null ? '' : r[nf]).trim() : '';
   return [{ type: 'list', items: fields.map(x => { const v = String(r[x.f] == null ? '' : r[x.f]), c = (x.options || []).find(o => String(o.v) === v);
-    return { label: x.label || x.f, value: c ? c.t : v }; }).filter(l => l.value.trim()) }];
+    return { label: x.label || x.f, value: c ? c.t : v }; }).filter(l => l.value.trim() && l.value.trim() !== title) }];
 }
 /* A ROW BEING EDITED (its Edit tile): the kind's own form under `form@id`, every field answered from the row, so Save is there at once */
 /* and a chip's tap asks that field again; it saves under the same id. */
