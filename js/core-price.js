@@ -288,8 +288,7 @@ function priceDates_(spec, q) {
   /* The ACTUAL sessions that will run, across EVERY run in the booking. § */
   const runList = spec.runs && spec.runs.length ? spec.runs
     : String(q.day || '').split(',').map(x => x.trim()).filter(Boolean).map(d => ({ dayName: d }));
-  const DAY_FROM_PREFIX = { m:'Monday', tu:'Tuesday', w:'Wednesday', th:'Thursday',
-                            f:'Friday', sa:'Saturday', su:'Sunday' };
+  const DAY_FROM_PREFIX = Object.fromEntries(SHARED_SETTINGS.days);
   /* One date per DAY, not per run. § */
   const bookedDays = [...new Set(runList
     .map(r => r.dayName || DAY_FROM_PREFIX[r.day] || '')

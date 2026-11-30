@@ -309,11 +309,8 @@ on('stab-all', () => { STAB.all = !STAB.all; lensRedraw_(); });
 
 /* ---------- YOUR ROLE: ONE RANK (400), SO ONE CHOICE, CLIENT OR STUDENT, FOR A CLIENT ONLY (432) ----------
    Tutor comes by "Apply to teach", Admin is given, and dopost.gs refuses a student becoming a client. */
-const ROLE_PICKS = [
-  ['tutor', 'Tutor', 'You teach here. Teaching starts with "Apply to teach" on Tutor settings.'],
-  ['client', 'Client', 'A parent or payer. You book and pay for sessions.'],
-  ['student', 'Student', 'You are the one learning. Only @family. can change a student account back.'],
-];
+/* THE ROLES A PERSON MAY CHOOSE THEMSELVES: settings.json roles.ids with `self`, each its label and `say`. */
+const ROLE_PICKS = ROLE_IDS.filter(r => ROLES_.ids[r].self).map(r => [r, ROLES_.ids[r].label, ROLES_.ids[r].say || '']);
 /* WHAT THE LINE UNDER THE CARD SAYS WHEN NOTHING HAS JUST HAPPENED, by rank. */
 function rolesSaid_() {
   if (!whose_()) return '';

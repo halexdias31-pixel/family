@@ -78,7 +78,7 @@ function ledgerBackup_() {
 function nightlyJob_(id, fn) {
   const props = PropertiesService.getScriptProperties();
   try { const out = fn(); props.deleteProperty('FAILED_' + id); props.setProperty('RAN_' + id, new Date().toISOString()); return out; }
-  catch (err) { props.setProperty('FAILED_' + id, String((err && err.message) || err).slice(0, 300)); alarm_('nightly job ' + id + ' failed: ' + err); throw err; }
+  catch (err) { props.setProperty('FAILED_' + id, String((err && err.message) || err).slice(0, 300)); alarm_('nightly job ' + id + ' failed: ' + err); throw err; } // base: the FAILED_<id> length the setup card shows (setup.gs)
 }
 
 /* ---------- ALARMS (owner, 30 Nov): a backend exception, a failed time-trigger job, or a red workflow on main emails the owner only,
@@ -88,7 +88,7 @@ function alarm_(what) {
   try {
     const props = PropertiesService.getScriptProperties();
     const q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]').slice(-49);
-    q.push(Utilities.formatDate(new Date(), 'Europe/London', 'd MMM HH:mm') + '  ' + S(what).slice(0, 300));
+    q.push(Utilities.formatDate(new Date(), 'Europe/London', 'd MMM HH:mm') + '  ' + S(what).slice(0, 300)); // base: the FAILED_<id> length (setup.gs)
     props.setProperty('ALARM_QUEUE', JSON.stringify(q));
     const wait = Number(props.getProperty('ALARM_SENT_AT') || 0) + ALARM_HOUR - Date.now();
     if (wait <= 0) return alarmFlush();
