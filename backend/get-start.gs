@@ -99,13 +99,6 @@ function getPayloadHead_(behind, migrated, cfg) {
     // What this deploy can do. The frontend compares this against what it needs and warns if a
     // redeploy hasn't landed — a stale deploy is the worst kind of bug, because the action
     // succeeds and only the newer half silently doesn't happen.
-    /* EVERY FILE'S STAMP, so a stale one can be named. § */
-    fileVersions: {
-      constants: BACKEND_VERSION,
-      doPost:  typeof DOPOST_VERSION  !== 'undefined' ? DOPOST_VERSION  : 'not deployed',
-      doGet:   typeof DOGET_VERSION   !== 'undefined' ? DOGET_VERSION   : 'not deployed',
-      booking: typeof BOOKING_VERSION !== 'undefined' ? BOOKING_VERSION : 'not deployed',
-    },
     features: payloadFeatures_(),
   };
   return payload;

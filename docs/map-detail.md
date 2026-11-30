@@ -517,8 +517,7 @@ not green). `npm run check:changed` runs only what a change touches. `live.yml` 
 - **A wait is `loading_()`, and nothing else** — three gold dots from shell.js (`aria-busy="true"` over drawn
   markup, removed by `loaded_`). No waiting sentence, skeleton or own spinner; an error or empty result
   keeps its words. **Whether the payload is still coming is `awaiting_()`, never `!LOADED`.** `check-loading.js`. See 306.
-- **Version stamps** `BACKEND_VERSION`, `DOGET_VERSION`, `DOPOST_VERSION`, `BOOKING_VERSION` are compared
-  whole: bump all four together or the You screen reports the others "Not deployed".
+- **Version stamp** `BACKEND_VERSION` is derived: tools/cards-gen.js hashes every file Apps Script runs into cards-gen.gs (30 Nov); nothing is bumped by hand.
 - **Public repo:** no real names, emails or learner data in any file (`check-secrets`, `check-surnames`
   enforce part of it), and no Claude model ids anywhere.
 

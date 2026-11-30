@@ -1,7 +1,5 @@
 /* @family. — 30_booking.gs (4 of 8) THE BOOKING MACHINE, and everything that decides who is in a session. § */
 
-/* ---------- THIS FILE'S OWN STAMP § */
-const BOOKING_VERSION = "2026-11-27-docket-plan";
 
 
 /* WRITE A RECEIPT, and never fail the thing it is recording. § */
