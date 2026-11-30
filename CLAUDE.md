@@ -23,4 +23,6 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 
 ## How Claude works (owner, 29 Nov)
 - Parallel jobs, one area each (owner, 30 Nov): each in its own worktree, merged to main when ready; generated files are built on deploy, not committed, so jobs only clash on real source files.
+- Faster by design (owner, 30 Nov): Claude makes itself faster without asking: more parallel jobs on smaller areas, shared files split per area (the build finds them, no hand lists), small changes shipped as soon as CI is green, mistakes made impossible at the source rather than found later.
+- One fact, one place (owner, 30 Nov): a record holds another's fact only as its id; the write path refuses copies. Checks run in CI, never by hand.
 - A change that follows from the principles ships without asking first; tell the owner after. Ask only for a new fact or taste.
