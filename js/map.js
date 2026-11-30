@@ -63,12 +63,12 @@ const dkGone_ = i => (dkEv_(i) ? !dkSlot_(i, dkDay_()) : !dkRep_(i) && !!i.done 
 /* AN EVENT'S OCCURRENCES from `from` to `to` (dkMin_ minutes), sorted, each once: the rule's from `start` (COUNT counted from it, UNTIL a day or a moment),
    then RDATE's; an EXDATE gone, a `moved` one at its new time. Pure. */
 /* THE PLAN. PRINCIPLE 1 (owner, 28 Nov): the order minimises the TOTAL TIME to finish everything; a deadline or a time window matters only if it would
-   otherwise be missed. Every rule below follows from it (a far deadline never jumps the queue; unknown minutes are DK_UNKNOWN_MIN, 15, not 0; `place`
+   otherwise be missed. Every rule below follows from it (a far deadline never jumps the queue; unknown minutes are the median of their kind, not 0; `place`
    is information only, owner 28 Nov: "ignore place and order only by efficiency").
    (owner, 27 Nov: "run from the top down without it giving me a bad order"; every rule a number, none a feeling). Pure and deterministic:
    the items, London's now ('YYYY-MM-DD HH:MM') and the owner's leave times (dkLeaves_: their events away from home; none known, none assumed).
    An event (`start`, dkOccur_) is pinned: open, above the rest, once its occurrence in hand has begun. Its next occurrence today that has not begun is
-   open too (owner, 28 Nov: it rises as its time nears), with a latest start = its start - `lead` (minutes to get ready and there; unknown DK_UNKNOWN_MIN):
+   open too (owner, 28 Nov: it rises as its time nears), with a latest start = its start - `lead` (minutes to get ready and there; worked out by the server):
    walking the plan's order from now, adding each item's minutes, it goes just before the first item that would pass that latest start (at the top when
    no slack is left; several, soonest latest start first); `when[i]` its start, so its line says it. Another day's occurrence: later until then.
    An item may say `minutes` (hands-on), `runs` (unattended after), `place` (home/out/desk/phone/anywhere), `stay` (must be at `place` WHEN `runs` ends: owner 28 Nov, the machine beeps; out during the run is fine),
@@ -289,14 +289,14 @@ const DK_SECTIONS = {
   lessons: (g, now) => dkLessonBlocks_(now),
   /* ONE LINE STYLE (owner, 30 Nov): a missed one-off and a ticked line are plain lines too (their when says "due"), no fold of their own. */
   missed: g => g.missed.map(i => dkLine_(i)),
-  /* FREE TIME IS THE GAPS (owner, 30 Nov: "an automated week"): between now and the end of today's last commitment (its events and lessons), never typed. */
+  /* FREE TIME IS THE GAPS (owner, 30 Nov: "an automated week"): between now and the end of his day, around today's events and lessons, never typed. */
   free: (g, now) => dkFree_(dkLoad_(), DK.lessons || [], now).map(([a, b]) => dkRow_('dkfree:' + a, { type: 'text', look: 'dk-stand', text: 'Free ' + dkHm_(a) + '–' + dkHm_(b) })),
   done: g => g.done.map(i => dkLine_(i)),
   /* ADD ASKS THE KIND (owner, 27 Nov): a task (undated), an event (its first moment, a calendar entry), or a lesson (booked to the term's end; no payment on the site). */
   add: () => [{ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] },
     { type: 'field', look: 'dk-qadd-f', cap: 'When (an event)', blocks: [{ type: 'control', attrs: { class: 'dk-qwhen', type: 'datetime-local', 'aria-label': 'When the event starts' } }] }]
 };
-/* TODAY'S GAPS: busy spans today (minutes from 00:00) from each event's occurrences (its minutes) and each lesson's dates (its minutes, less cancelled), merged; the gaps between now and the last end. Pure. */
+/* TODAY'S GAPS, TO THE END OF HIS DAY (owner, 30 Nov): the day ends at the latest `until` his own repeating items keep (his facts), else midnight. Busy spans today (minutes from 00:00) from each event's occurrences (its minutes) and each lesson's dates (its minutes, less cancelled), merged; the gaps between now and the last end. Pure. */
 const dkHm_ = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 function dkFree_(items, lessons, now) {
   const t0 = dkMin_(String(now || '').slice(0, 10)), t = (dkMin_(String(now || '').replace(' ', 'T')) || t0) - t0, busy = [];
@@ -305,9 +305,11 @@ function dkFree_(items, lessons, now) {
     if (dkEv_(it) && n && /T/.test(String(it.start))) dkOccur_(it, t0 - n, t0 + 1440).forEach(m => busy.push([m - t0, m - t0 + n])); });
   (lessons || []).forEach(l => { const off = [].concat(l.exdate || [], l.cancelled || []), n = +l.minutes || 0;
     (l.dates || []).forEach(d => { const m = dkMin_(String(d).slice(0, 16)); if (n && m != null && off.indexOf(d) < 0 && m - t0 >= 0 && m - t0 < 1440) busy.push([m - t0, m - t0 + n]); }); });
+  const hm = v => { const m = /^(\d\d):(\d\d)$/.exec(String(v || '')); return m ? +m[1] * 60 + +m[2] : null; };
+  const ends = (items || []).filter(dkRep_).map(it => hm(it.until)).filter(x => x != null), end = ends.length ? Math.max(...ends) : 1440;
   busy.sort((a, b) => a[0] - b[0]);
   const out = []; let c = t;
-  busy.forEach(([a, b]) => { if (b <= c) return; if (a > c) out.push([c, Math.min(a, 1440)]); c = Math.max(c, b); });
+  busy.concat([[end, end]]).forEach(([a, b]) => { if (b <= c) return; if (a > c) out.push([c, Math.min(a, end)]); c = Math.max(c, b); });
   return out.filter(([a, b]) => b > a);
 }
 /* LESSONS ON THE DOCKET (owner, 28 Nov: booking without payments): each lesson is ONE record (backend lessons cell), and every Docket it is shared
