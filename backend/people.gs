@@ -1348,7 +1348,7 @@ function adminParentsSet_(child, want) {
     if (had && norm(had.state) === 'accepted') return;
     if (had) { setCells(fam, had, { state: 'accepted', answered_on: new Date() }); return; }
     addRow(fam, { link_id: 'F' + Date.now() + '-' + i, parent_id: pid, child_id: cid,
-      child_typed: personDisplayName(child), state: 'accepted', asked_on: new Date(), answered_on: new Date() });
+      child_typed: '', state: 'accepted', asked_on: new Date(), answered_on: new Date() });
   });
   return true;
 }

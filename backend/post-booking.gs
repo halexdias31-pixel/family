@@ -200,7 +200,7 @@ function moveAdminSettle_(before, act, asAdmin, me, body, jobId) {
   if (asAdmin && act === ACT.ACCEPT) {
     before.forEach(pp => logEvent({
       jobId, actor: pp.name, role: pp.role, action: ACT.ACCEPT,
-      message: 'accepted by ' + me,
+      message: 'accepted by the business',
       requestId: S(body.requestId) ? S(body.requestId) + '-' + key(pp.name) : '',
     }));
   }
@@ -209,7 +209,7 @@ function moveAdminSettle_(before, act, asAdmin, me, body, jobId) {
   if (asAdmin && act === ACT.DECLINE) {
     before.forEach(pp => logEvent({
       jobId, actor: me, role: 'admin', action: ACT.DECLINE, target: pp.name,
-      message: 'declined by ' + me,
+      message: 'declined by the business',
       requestId: S(body.requestId) ? S(body.requestId) + '-d-' + key(pp.name) : '',
     }));
   }
@@ -733,7 +733,7 @@ function postJoinWaitlist_(body, action, began) {
   /* THEIR OWN RECEIPT, at their own seat price, written now for the same reason every other one is: § */
   const receipt = writeReceipt_({
     kind: 'waitlist', jobId: jobId,
-    personId: S(me.person_id), personName: personDisplayName(me),
+    personId: S(me.person_id), personName: '',
     total: price.perSeatSession, currency: 'GBP',
     lines: [
       { k: 'Venue', v: venue },
@@ -777,7 +777,7 @@ function postDeleteJob_(body, action, began) {
      did something unnamed to the roster. `message` is what makes it readable a year later. */
   before.forEach(pp => logEvent({
     jobId, actor: pp.name, role: pp.role, action: ACT.WITHDRAW,
-    message: 'session ended by ' + by,
+    message: 'session ended' + (by ? ' by the business' : ''),
     requestId: S(body.requestId) ? S(body.requestId) + '-' + key(pp.name) : '',
   }));
   clearCache();
