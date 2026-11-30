@@ -5,6 +5,12 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 30 Nov (MAIN, autopilot): Find pathways and titles derived, not hand-made; told when layout and pathways are all good (site-walk green on leaf paths).
+- [ ] 30 Nov (MAIN): hand-made past papers gone; all papers from the machine.
+- [ ] 30 Nov (MAIN): teach Maths, English and Science at GCSE and below with any learner, fully derived.
+- [ ] 30 Nov (MAIN): the Docket more derived and simpler; an automated week, so the owner doesn't have to think.
+- [ ] 30 Nov (MAIN): Library good, including diagrams.
+- [ ] 30 Nov (MAIN): share a tutor's profile (and others'), and book clients in, end to end.
 - [ ] 30 Nov: a name lives in one place; the code must make copies impossible, found automatically, never by hand.
 - [ ] 30 Nov: no check or site test is manual; all run by code automatically (CI on every change, site-walk after deploy and nightly).
 - [ ] 30 Nov: past papers board-agnostic: once Pearson and AQA work, OCR and WJEC come with no new code.
