@@ -4,7 +4,7 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 
 **Purpose:** children learn.
 **Bedrock:** lawful, pays for itself, the owner without worry.
-**Method:** the fewest base facts; everything else derived. Nothing hand-made (owner, 30 Nov): content, lists and mappings come mechanically from their source; hand entry only for facts a person alone can give.
+**Method:** the fewest base facts; everything else derived. Nothing hand-made (owner, 30 Nov): content, lists and mappings come mechanically from their source; hand entry only for facts a person alone can give. No manual steps (owner, 30 Nov): nothing waits on the owner or on Claude to run, press, delete or tidy; jobs, migrations, cleanups and backups run and expire by themselves in code.
 
 ## Before any work
 - Read the Ledger `claude_notes` rows whose column is `Handover` (16 Nov), then the `Principles` rows N-20261116-ss1…ss9: the plan in order.
