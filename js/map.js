@@ -234,10 +234,15 @@ function dkTrackFile_(f) {
   return undefined;
 }
 /* A STANDING LINE: its words alone, no tick box, a tap folds out its steps or note if any. */
+/* EVERY LINE IN FULL (owner, 30 Nov: "least dynamic wins"): a Docket line is its head (the tick, or the empty slot) and everything under it,
+   always shown: no fold, no open state, nothing that depends on position, time or a tap. The one row shape (style.css .kc-fold). */
+const dkRow_ = (key, head, blocks, look) => { const kids = [].concat(blocks || []).filter(Boolean);
+  return { type: 'group', look: 'kc-fold kc-full' + (look ? ' ' + look : ''), attrs: { 'data-row-key': key },
+    blocks: [{ type: 'group', look: 'kc-fold-sum', blocks: [head] }].concat(kids.length ? [{ type: 'group', look: 'kc-fold-in', blocks: kids }] : []) }; };
 function dkStandLine_(i) {
   const it = dkLoad_()[i], kids = dkSteps_(it, i);
   /* EVERY LINE ONE SHAPE (owner, 30 Nov): a standing line is a fold too, its slot empty, so its words start where every line's do. */
-  return cardFold_('dk:' + i, { type: 'text', look: 'dk-stand', text: String(it.title || ''), attrs: kids.length ? {} : { 'data-dkstand': String(i) } }, kids, 'dk-standing');
+  return dkRow_('dk:' + i, { type: 'text', look: 'dk-stand', text: String(it.title || ''), attrs: kids.length ? {} : { 'data-dkstand': String(i) } }, kids, 'dk-standing');
 }
 function dkLine_(i, when) {
   const it = dkLoad_()[i], editing = DKF.edit === i, now = dkNow_(), words = dkTitle_(it, now, dkLoad_()) + (when ? ' · ' + when : '');
@@ -247,7 +252,7 @@ function dkLine_(i, when) {
   const pool = it.buys && DK_POOLS[it.buys] ? DK_POOLS[it.buys].rows || [] : [], got = (Array.isArray(it.bought) ? it.bought : []).map(b => String(b).toLowerCase());
   const opts = Array.isArray(it.options) ? it.options.filter(Boolean) : [];
   const track = (((ITEM_KINDS.kinds.docket || {}).list || {}).trackOnly || []).find(t => it[t.field] === true), facts = dkFacts_(it, now);
-  return cardFold_('dk:' + i, { type: 'tick', text: words, attrs: { 'data-dkf': String(i), checked: dkDone_(it), 'aria-label': 'Done: ' + words } }, [
+  return dkRow_('dk:' + i, { type: 'tick', text: words, attrs: { 'data-dkf': String(i), checked: dkDone_(it), 'aria-label': 'Done: ' + words } }, [
     facts ? { type: 'text', look: 'note', text: facts } : null,
     ...dkSteps_(it, i),
     track ? { type: 'text', look: 'note', text: track.say } : null,
@@ -275,11 +280,11 @@ const DK_SECTIONS = {
   open: (g, now) => g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : '')),
   later: (g, now) => g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now))),
   lessons: (g, now) => dkLessonBlocks_(now),
-  missed: g => (g.missed.length ? cardFold_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : []),
+  missed: g => (g.missed.length ? dkRow_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : []),
   /* TERM DATES ARE EVENTS ON THE ONE LIST (js/arcade.js tdEvents_: the one rule, your account's shift): the next four, folded, never ticked. */
-  terms: () => (typeof tdEvents_ === 'function' ? cardFold_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
+  terms: () => (typeof tdEvents_ === 'function' ? dkRow_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
     text: e.title + ' · ' + e.start + (e.end && e.end !== e.start ? ' – ' + e.end : '') })), 'dk-terms') : []),
-  done: g => (g.done.length ? cardFold_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : []),
+  done: g => (g.done.length ? dkRow_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : []),
   /* ADD ASKS THE KIND (owner, 27 Nov): a task (undated), an event (its first moment, a calendar entry), or a lesson (booked to the term's end; no payment on the site). */
   add: () => [{ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] },
     { type: 'field', look: 'dk-qadd-f', cap: 'When (an event)', blocks: [{ type: 'control', attrs: { class: 'dk-qwhen', type: 'datetime-local', 'aria-label': 'When the event starts' } }] }]
@@ -314,7 +319,7 @@ function dkLessonLine_(ls, now) {
     /* THE ONE-DATE SWAP (owner, 29 Nov): a learner's brothers and sisters, as the server sends them (`swaps`, siblingsOf), offered for the next lesson only. */
     .concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ label: c.name + ' instead, that day',
       act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []);
-  return cardFold_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
+  return dkRow_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
     [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
       tiles.length ? { type: 'tiles', tiles } : null], 'dk-lessons');
 }
@@ -331,8 +336,8 @@ function dkMoneyLines_() {
 }
 function dkLessonBlocks_(now) {
   const L = DK.lessons || [], M = dkMoneyLines_();
-  return (L.length ? [cardFold_('dk:lessons', { type: 'text', text: 'Lessons (' + L.length + ')' }, L.map(ls => dkLessonLine_(ls, now)), 'dk-lessons-all')] : [])
-    .concat(M.length ? [cardFold_('dk:money', { type: 'text', text: 'Money (' + M.length + ')' }, M, 'dk-money-all')] : []);
+  return (L.length ? [dkRow_('dk:lessons', { type: 'text', text: 'Lessons (' + L.length + ')' }, L.map(ls => dkLessonLine_(ls, now)), 'dk-lessons-all')] : [])
+    .concat(M.length ? [dkRow_('dk:money', { type: 'text', text: 'Money (' + M.length + ')' }, M, 'dk-money-all')] : []);
 }
 /* THE OWNER'S PAID TICK, per term (lessonPaid; admin only on the server too). */
 on('dk-lpaid', el => { el.disabled = true;
@@ -350,7 +355,7 @@ function dkMakeLessonForm_(i) {
   return [{ type: 'group', look: 'dk-form', blocks: DK_MK_FIELDS.map(([k, cap]) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', attrs: { 'data-dkml': k, maxlength: 200, 'aria-label': cap } }] })) },
     { type: 'tiles', tiles: [{ act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { act: 'dk-mk', data: { at: i } }] }];
 }
-on('dk-mk', el => { const i = +el.getAttribute('data-at'); DK.mk = DK.mk === i ? -1 : i; CARD_OPEN.add('dk:' + i); dkRedraw_(); });
+on('dk-mk', el => { const i = +el.getAttribute('data-at'); DK.mk = DK.mk === i ? -1 : i; dkRedraw_(); });
 on('dk-mksend', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i], card = el.closest('.card');
   if (!it || !dkEv_(it)) { toast('Only an event (one with a time) can be made a lesson.'); return; }
   const body = { action: 'makeLesson', personId: (USER && USER.personId) || '', itemId: it.id || '', title: it.title || '', start: it.start || '' };
@@ -372,7 +377,7 @@ function dkCard_() {
 const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 const dkRedraw_ = () => { dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 on('dk-fedit', el => { const i = +el.getAttribute('data-at'); if (DKF.edit === i) { DKF.edit = -1; stepDone_(DKF.step, false); dkRedraw_(); return; }
-  DKF.step = openStep_({ el, draw: () => { DKF.edit = i; CARD_OPEN.add('dk:' + i); dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
+  DKF.step = openStep_({ el, draw: () => { DKF.edit = i; dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
 on('dk-fsave', el => { const it = dkLoad_()[+el.getAttribute('data-at')], card = el.closest('.card'), b = card && card.querySelector('[data-dke="title"]'), v = String((b && b.value) || '').trim();
   if (!it) return;
   if (v) it.title = v.slice(0, 300);

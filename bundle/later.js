@@ -12572,9 +12572,12 @@ DK_TRK[f] = undefined;
 dataFile_('data/' + f, { memo: true }).then(v => { DK_TRK[f] = v || false; dkPaint_(); });
 return undefined;
 }
+const dkRow_ = (key, head, blocks, look) => { const kids = [].concat(blocks || []).filter(Boolean);
+return { type: 'group', look: 'kc-fold kc-full' + (look ? ' ' + look : ''), attrs: { 'data-row-key': key },
+blocks: [{ type: 'group', look: 'kc-fold-sum', blocks: [head] }].concat(kids.length ? [{ type: 'group', look: 'kc-fold-in', blocks: kids }] : []) }; };
 function dkStandLine_(i) {
 const it = dkLoad_()[i], kids = dkSteps_(it, i);
-return cardFold_('dk:' + i, { type: 'text', look: 'dk-stand', text: String(it.title || ''), attrs: kids.length ? {} : { 'data-dkstand': String(i) } }, kids, 'dk-standing');
+return dkRow_('dk:' + i, { type: 'text', look: 'dk-stand', text: String(it.title || ''), attrs: kids.length ? {} : { 'data-dkstand': String(i) } }, kids, 'dk-standing');
 }
 function dkLine_(i, when) {
 const it = dkLoad_()[i], editing = DKF.edit === i, now = dkNow_(), words = dkTitle_(it, now, dkLoad_()) + (when ? ' · ' + when : '');
@@ -12582,7 +12585,7 @@ const rot = it.rotate && !dkDone_(it) ? dkRot_(dkLoad_(), i, now) : null, swaps 
 const pool = it.buys && DK_POOLS[it.buys] ? DK_POOLS[it.buys].rows || [] : [], got = (Array.isArray(it.bought) ? it.bought : []).map(b => String(b).toLowerCase());
 const opts = Array.isArray(it.options) ? it.options.filter(Boolean) : [];
 const track = (((ITEM_KINDS.kinds.docket || {}).list || {}).trackOnly || []).find(t => it[t.field] === true), facts = dkFacts_(it, now);
-return cardFold_('dk:' + i, { type: 'tick', text: words, attrs: { 'data-dkf': String(i), checked: dkDone_(it), 'aria-label': 'Done: ' + words } }, [
+return dkRow_('dk:' + i, { type: 'tick', text: words, attrs: { 'data-dkf': String(i), checked: dkDone_(it), 'aria-label': 'Done: ' + words } }, [
 facts ? { type: 'text', look: 'note', text: facts } : null,
 ...dkSteps_(it, i),
 track ? { type: 'text', look: 'note', text: track.say } : null,
@@ -12607,10 +12610,10 @@ standing: g => g.standing.map(i => dkStandLine_(i)),
 open: (g, now) => g.open.map(i => dkLine_(i, g.when[i] != null ? dkWhen_(g.when[i], now) : '')),
 later: (g, now) => g.later.map(i => dkLine_(i, dkWhen_(g.when[i], now))),
 lessons: (g, now) => dkLessonBlocks_(now),
-missed: g => (g.missed.length ? cardFold_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : []),
-terms: () => (typeof tdEvents_ === 'function' ? cardFold_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
+missed: g => (g.missed.length ? dkRow_('dk:missed', { type: 'text', text: text_('dk-missed') + ' (' + g.missed.length + ')' }, g.missed.map(i => dkLine_(i)), 'dk-missed') : []),
+terms: () => (typeof tdEvents_ === 'function' ? dkRow_('dk:terms', { type: 'text', text: text_('term-dates') }, tdEvents_().map(e => ({ type: 'text', look: 'note',
 text: e.title + ' · ' + e.start + (e.end && e.end !== e.start ? ' – ' + e.end : '') })), 'dk-terms') : []),
-done: g => (g.done.length ? cardFold_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : []),
+done: g => (g.done.length ? dkRow_('dk:done', { type: 'text', text: 'Done (' + g.done.length + ')' }, g.done.map(i => dkLine_(i)), 'dk-done') : []),
 add: () => [{ type: 'field', look: 'dk-qadd-f', blocks: [{ type: 'control', attrs: { class: 'dk-qadd', placeholder: 'Add an item, then Enter', 'aria-label': 'Add to the Docket', maxlength: 300, enterkeyhint: 'done' } }] },
 { type: 'field', look: 'dk-qadd-f', cap: 'When (an event)', blocks: [{ type: 'control', attrs: { class: 'dk-qwhen', type: 'datetime-local', 'aria-label': 'When the event starts' } }] }]
 };
@@ -12637,7 +12640,7 @@ ls.paid && typeof ls.paid === 'object' && ls.term ? { label: (ls.paid[ls.term] ?
 data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean)
 .concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ label: c.name + ' instead, that day',
 act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []);
-return cardFold_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
+return dkRow_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
 [facts ? { type: 'text', look: 'note', text: facts } : null, price ? { type: 'text', look: 'note dk-lprice', text: price } : null,
 tiles.length ? { type: 'tiles', tiles } : null], 'dk-lessons');
 }
@@ -12651,8 +12654,8 @@ return [].concat(...(DK.lessons || []).map(ls => (Array.isArray(ls.money) ? ls.m
 }
 function dkLessonBlocks_(now) {
 const L = DK.lessons || [], M = dkMoneyLines_();
-return (L.length ? [cardFold_('dk:lessons', { type: 'text', text: 'Lessons (' + L.length + ')' }, L.map(ls => dkLessonLine_(ls, now)), 'dk-lessons-all')] : [])
-.concat(M.length ? [cardFold_('dk:money', { type: 'text', text: 'Money (' + M.length + ')' }, M, 'dk-money-all')] : []);
+return (L.length ? [dkRow_('dk:lessons', { type: 'text', text: 'Lessons (' + L.length + ')' }, L.map(ls => dkLessonLine_(ls, now)), 'dk-lessons-all')] : [])
+.concat(M.length ? [dkRow_('dk:money', { type: 'text', text: 'Money (' + M.length + ')' }, M, 'dk-money-all')] : []);
 }
 on('dk-lpaid', el => { el.disabled = true;
 Promise.resolve(api({ action: 'lessonPaid', personId: (USER && USER.personId) || '', lessonId: el.getAttribute('data-id'), term: el.getAttribute('data-term'), paid: el.getAttribute('data-paid') }))
@@ -12667,7 +12670,7 @@ function dkMakeLessonForm_(i) {
 return [{ type: 'group', look: 'dk-form', blocks: DK_MK_FIELDS.map(([k, cap]) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', attrs: { 'data-dkml': k, maxlength: 200, 'aria-label': cap } }] })) },
 { type: 'tiles', tiles: [{ act: 'dk-mksend', cls: 'is-submit', data: { at: i } }, { act: 'dk-mk', data: { at: i } }] }];
 }
-on('dk-mk', el => { const i = +el.getAttribute('data-at'); DK.mk = DK.mk === i ? -1 : i; CARD_OPEN.add('dk:' + i); dkRedraw_(); });
+on('dk-mk', el => { const i = +el.getAttribute('data-at'); DK.mk = DK.mk === i ? -1 : i; dkRedraw_(); });
 on('dk-mksend', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i], card = el.closest('.card');
 if (!it || !dkEv_(it)) { toast('Only an event (one with a time) can be made a lesson.'); return; }
 const body = { action: 'makeLesson', personId: (USER && USER.personId) || '', itemId: it.id || '', title: it.title || '', start: it.start || '' };
@@ -12686,7 +12689,7 @@ return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [
 const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 const dkRedraw_ = () => { dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };
 on('dk-fedit', el => { const i = +el.getAttribute('data-at'); if (DKF.edit === i) { DKF.edit = -1; stepDone_(DKF.step, false); dkRedraw_(); return; }
-DKF.step = openStep_({ el, draw: () => { DKF.edit = i; CARD_OPEN.add('dk:' + i); dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
+DKF.step = openStep_({ el, draw: () => { DKF.edit = i; dkRedraw_(); }, undo: () => { if (DKF.edit === i) { DKF.edit = -1; dkRedraw_(); } } }); });
 on('dk-fsave', el => { const it = dkLoad_()[+el.getAttribute('data-at')], card = el.closest('.card'), b = card && card.querySelector('[data-dke="title"]'), v = String((b && b.value) || '').trim();
 if (!it) return;
 if (v) it.title = v.slice(0, 300);

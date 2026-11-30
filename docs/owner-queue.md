@@ -2,6 +2,33 @@
 
 Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from the principles, ships, tells the owner after: CLAUDE.md, 29 Nov), **OWNER** (needs a new fact or taste: the question is on the line). Done items are struck through with a note; items a later owner decision replaced are gone (photo marking, e-ink, rulebook, "ask first", the term-payment design, the per-tutor availability grid, the Find "narrows most" rule, hand checks as gates).
 
+
+## Owner asked (log)
+One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 30 Nov: the circle top-right goes; settings are reached through your own account.
+- [ ] 30 Nov: "@family." goes; the logo sits above Find.
+- [ ] 30 Nov: the Docket lives inside your account.
+- [ ] 30 Nov: settings purge: a card stays only if it is a fact about you you can change, or a derived fact you act on.
+- [ ] 30 Nov: Your roles shows the stored roles; client is derived.
+- [ ] 30 Nov: the Reading aloud card goes.
+- [ ] 30 Nov: the availability grid and its column go (availability from Docket gaps).
+- [ ] 30 Nov: New partner goes.
+- [ ] 30 Nov: one Notes card (library cards, notepad).
+- [x] 30 Nov: Prayer is now Spirit (Ledger title; no code keys on the word).
+- [x] 30 Nov: Docket lines static, everything shown, no folds (Docket: PR this; elsewhere as met).
+- [x] 30 Nov: a glass of water in the meal group (Ledger).
+- [ ] 30 Nov: no "Name" field repeating a list row's title.
+- [ ] 30 Nov: no duplicate cards.
+- [ ] 30 Nov: no empty or Coming-soon cards.
+- [ ] 30 Nov: Progress lines say their subject.
+- [ ] 30 Nov: PINs stored hashed.
+- [ ] 30 Nov: question ids immutable, generated words computed, a tenth kept check (check: PR 852).
+- [ ] 30 Nov: a site-wide sweep of ids and facts stored twice.
+- [x] 30 Nov: diagrams, pictures, timings and the pad derived from base facts (PRs 844, 845, 849).
+- [ ] 30 Nov: country to papers, mechanical (L11); the hand-collected papers deleted once reproduced.
+- [ ] 30 Nov: portions from my own hand (awaiting his yes).
+- [ ] 30 Nov: exercise shows no sets.
+
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
 2. **OPEN** Drawing pad friction at phone size (line tool, magnifier hit area, snapping): find the real cause in the one pad engine.
@@ -51,6 +78,7 @@ T1. **OPEN** Delete the top-right avatar circle; settings are reached through yo
 T2. **OPEN** Delete the "@family." wordmark top-left; the site's existing logo sits above Find, sized from the scale. The "Reconnecting…" pill keeps a place where nothing else is drawn.
 T3. **OPEN** (owner, 30 Nov) The Docket is the person's: it lives inside your own account (your @handle in Find), not a front door; Find is one door. Every viewer's account shows their own Docket (children and parents: their lessons). Food and exercise lists sit under the Docket, not as settings cards.
 T4. **OPEN** (owner, 30 Nov) Settings purge by rule: a card stays only if it is a stored fact about the person they can change, or a derived fact about them they act on (empty, Coming-soon, duplicate, undecided and Docket-owned cards go; Y1-Y8 fold in). Report a before->after list; run the ten kept checks.
+   T4 owner decisions (30 Nov): Your roles shows the stored roles (admin, tutor/staff, student); "client" derived from family links/payer, not stored; Reading aloud card deleted (default voice stays); the availability grid and the stored `availability` column deleted (availability is Docket gaps), migrated safely once nothing reads it; "New partner" found, reported, deleted; one Notes card in your account (library-card rows and Notepad items are its notes).
 
 ## NEXT (owner's admin You screen, 30 Nov), after S1-S4
 Y1. **OPEN** A list-row card (foods, exercises) shows no field equal to its title (site-wide rule).
