@@ -18,7 +18,7 @@ const SAVES = [
   { action: 'workFileSave', name: 'zz.txt' },
   { action: 'item', door: 'save', item: 'todo', todo: { title: 'zz' } },
   { action: 'item', door: 'save', item: 'favourite' },
-  /* NOT A BOOKING (owner, 28 Nov): a guest's booking goes through as a request to the owner (addLesson → lessonRequest, rule 1.39; tools/lesson-book.js). */
+  { action: 'addLesson', subject: 'Maths' },
 ];
 const SAVE_NAMES = SAVES.map(b => b.action === 'item' ? b.item + ':' + b.door : b.action);
 const nameOf = b => b && (b.action === 'item' ? (b.item || b.kind) + ':' + (b.door || '') : b.action);

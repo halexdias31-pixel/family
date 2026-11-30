@@ -5,7 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
 2. **OPEN** Drawing pad friction at phone size (line tool, magnifier hit area, snapping): find the real cause in the one pad engine.
-3. **OPEN** One history card on a student's profile: History, Recent activity, stats, Work on next, per-source progress and Grade estimate as one card (progress by source, the day view inside).
+3. ~~One history card~~ already done (4g: kinds.json `acct:progress`, one Progress card).
 3a. **OPEN** "Lesson" is the one name everywhere (owner, 30 Nov): session/job/booking become lesson in words, code names and kinds; data moves with a backup and a no-op re-run; the four families' live lessons keep working.
 4. **OPEN** One form engine: the profile editor's own boxes join the form maker.
 5. **OPEN** Find and people: the name at the top of Find is the login handle; booking asks no questions ("Who is this for?" is a Find step); Staff (Tutor / Coach / Head of Boxing inside) not Tutor; "Add a person" placed where it belongs.
@@ -28,10 +28,9 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 22. **OPEN** A tutor emails qualifications → Apps Script reads and OCRs them, matches against fixed lists, fills the profile; owner approves.
 23. **OPEN** Racer roads: one map source and one road massager, any location.
 
-Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the Ledger config tab is the one place for the owner's facts; one name is "lesson".
+Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the Ledger config tab is the one place for the owner's facts; one name is "lesson"; the Bible plan stays by chapters; the signed-out booking request box goes (a guest signs in to book).
 
 ## OWNER (one question each)
-- Bible plan: by reading time, or chapters as now?
 - Build on deploy: change the GitHub Pages setting to deploy from a workflow (generated files no longer committed)?
 - Venues: do clients see only an area (not the town)?
 - Lecture transcript summariser: who uses it, where are transcripts kept, and is AI allowed for it?
