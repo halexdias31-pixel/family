@@ -64,6 +64,10 @@ async function run() {
   const t0 = Date.now();
   ev('inFinder_(FINDERS.stuff, () => stuffItems())');
   while (!ev('LOADED && finderSettled_() && (LIBRARY_ROWS || []).length > 0')) {
+    /* A LIBRARY THAT REFUSED TO LOAD NEVER SETTLES (30 Nov: the "hang" in work areas, whose data-private/ is seeded from the pinned
+       commit and lacks the words added since): say why at once, not after 240s. */
+    const failed = ev('typeof LIBRARY_FAILED !== "undefined" && LIBRARY_FAILED ? String(LIBRARY_FAILED) : ""');
+    if (failed) throw new Error('finder-tags: the library did not load, so nothing can be counted: ' + failed);
     if (Date.now() - t0 > 240000) { throw new Error('finder-tags: the app never settled in 240s'); }
     await tick(250);
     ev('inFinder_(FINDERS.stuff, () => stuffItems())');
