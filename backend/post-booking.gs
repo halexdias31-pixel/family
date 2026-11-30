@@ -144,9 +144,9 @@ function postSetRoom_(body, action, began) {
   /* A PERSON ROW HAS NO `name` CELL: who they are is `personDisplayName`, as the roster spells the tutor. */
   const teaches = participantsOf(S(j.job_id)).some(p2 => p2.role === 'tutor' && key(p2.name) === key(personDisplayName(me)));
   if (!rankAtLeast_(me, 'admin') && !teaches) return jsonOut({ error: 'Only an admin or the tutor can set the room.' });
-  const roomNo = itemPut_('booking', j, { room: S(body.room).slice(0, 80) });
+  const roomNo = itemPut_('booking', j, { room: S(body.room).trim() });
   if (roomNo) return jsonOut({ error: roomNo });
-  logEvent({ jobId: S(j.job_id), actor: personDisplayName(me), action: 'room', message: S(body.room).slice(0, 80) });
+  logEvent({ jobId: S(j.job_id), actor: personDisplayName(me), action: 'room', message: S(body.room).trim() });
   clearCache();
   return jsonOut({ success: true });
 }
@@ -512,7 +512,7 @@ function postAddLesson_(body, action, began) {
   if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
   /* NO PREFERENCE (owner, 28 Nov): no tutor named goes to the owner as an unpriced request, priced when a tutor takes it; a named tutor is still checked. */
   if (lessonOpenAsk_(body)) return postLessonRequest_(Object.assign({}, body, { guestName: personDisplayName(me), guestContact: S(me.email) || S(me.phone), member: true }), action, began);
-  const it = { id: 'L-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), start: S(body.start).slice(0, 16), rrule: S(body.rrule).slice(0, 120),
+  const it = { id: newId_('L-'), start: S(body.start).slice(0, 16), rrule: S(body.rrule).slice(0, 120),
     rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_).slice(0, 20) };
   const got = lessonShape_(me, body, it);
   if (got.error) return jsonOut(got);
@@ -531,7 +531,7 @@ function postMakeLesson_(body, action, began) {
   const it = at >= 0 ? items[at] : null;
   if (!it || lsMin_(it.start) == null) return jsonOut({ error: 'Only an event on your Docket (one with a time) can be made a lesson.', why: 'not-an-event' });
   const ev = JSON.parse(JSON.stringify(it));
-  if (!S(ev.id)) ev.id = 'L-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  if (!S(ev.id)) ev.id = newId_('L-');
   delete ev.done; delete ev.doneOn;
   const got = lessonShape_(me, body, ev);
   if (got.error) return jsonOut(got);
@@ -648,7 +648,7 @@ function postPlaceSave_(body, action, began) {
     const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === S(me.person_id));
     let c = null; try { c = JSON.parse(S(row && row.lessons)); } catch (e) { c = null; }
     const list = c && Array.isArray(c.places) ? c.places : [], was = placeFindPure_(list, S(body.id), name);
-    const p = { id: was ? S(was.id) : 'PL-' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), name, address: S(body.address).slice(0, 160),
+    const p = { id: was ? S(was.id) : newId_('PL-'), name, address: S(body.address).slice(0, 160),
       postcode: S(body.postcode).toUpperCase().slice(0, 10), meet: lessonMeet_(body.meet) };
     const why = lessonSave_(t, row, lessonsOfRow_(row), list.filter(x => x !== was).concat([p]));
     if (why) return jsonOut({ error: why });

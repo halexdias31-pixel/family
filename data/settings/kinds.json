@@ -581,6 +581,10 @@
    "audience": ["anyone"]
   },
   "booking": {
+   "fields": [
+    {"f": "room", "type": "text", "max": 80},
+    {"f": "level", "type": "text", "max": 80}
+   ],
    "source": "Ledger events + receipts tabs",
    "loader": "backend booking.gs -> book-*.js (myJobs_ -> findMineItems_)",
    "sample": "check/fixture.json liveJobs",

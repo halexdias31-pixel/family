@@ -30,6 +30,10 @@ function mayWord_(what, tier, rank, isOwner) {
 /* BOTH OF THESE IDS POINTED AT AN .xlsx AND `SpreadsheetApp` CANNOT OPEN ONE. § */
 /* THE LEDGER'S ID LIVES IN THE SCRIPT PROPERTY LEDGER_ID, not in this public repo (seeded 17 Nov by the
    interim release). Order: the property, then the bound spreadsheet, else an error naming the property. */
+/* A NEW RECORD'S ID (a lesson, a place): its prefix, the time, a count within this run and a random tail, so two made in one
+   millisecond (one request making several, or a stopped clock) are never the same id. */
+let NEW_ID_N_ = 0;
+function newId_(prefix) { return prefix + Date.now().toString(36) + (NEW_ID_N_++).toString(36) + Math.floor(Math.random() * 1679616).toString(36); }
 let LEDGER_ID_CACHE_ = '';
 function ledgerId_() {
   if (LEDGER_ID_CACHE_) return LEDGER_ID_CACHE_;
