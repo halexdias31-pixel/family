@@ -428,7 +428,14 @@ on('dk-fsave', el => { const it = dkLoad_()[+el.getAttribute('data-at')], card =
 /* A SLOT'S OPTION TAPPED: the item ticked with that option (dkTick_ records it). */
 on('dk-pick', el => { if (dkTick_(dkLoad_(), +el.getAttribute('data-at'), true, dkNow_(), el.getAttribute('data-pick') || '')) dkKeep_(); });
 /* A SWAP: the row held for this cycle on that line (dkRot_ keeps it while it fits). */
-on('dk-swap', el => { const it = dkLoad_()[+el.getAttribute('data-at')]; if (!it || !it.rotate) return; it.chose = String(el.getAttribute('data-row') || '').slice(0, 300); it.choseOn = dkOn_(dkNow_()); dkKeep_(); });
+on('dk-swap', el => { const it = dkLoad_()[+el.getAttribute('data-at')]; if (!it || !it.rotate) return;
+  const got = String(el.getAttribute('data-row') || '').slice(0, 300), c = dkOn_(dkNow_());
+  /* ONE RULE FOR THE LIST (of "*"): the swap replaces only that row's group in this cycle's choices. */
+  if (String(it.of).trim() === '*') { const P = DK_POOLS[it.rotate] || {}, by = (P.spec || {}).by || 'group', lc = v => String(v).trim().toLowerCase(),
+      g = r => ((P.rows || []).find(x => x && lc(x.name) === lc(r)) || {})[by], was = it.choseOn === c && Array.isArray(it.chose) ? it.chose : [];
+    it.chose = was.filter(x => lc(g(x)) !== lc(g(got))).concat(got); }
+  else it.chose = got;
+  it.choseOn = c; dkKeep_(); });
 /* BOUGHT (owner, 28 Nov): a row marked on the Shopping line rises in its group until eaten (dkTick_ takes it off); tapped again, unmarked. */
 on('dk-buy', el => { const it = dkLoad_()[+el.getAttribute('data-at')], r = String(el.getAttribute('data-row') || '').slice(0, 300); if (!it || !it.buys || !r) return;
   const b = Array.isArray(it.bought) ? it.bought : [], has = b.some(x => String(x).toLowerCase() === r.toLowerCase());

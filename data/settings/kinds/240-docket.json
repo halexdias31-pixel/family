@@ -205,6 +205,7 @@
    {
     "f": "pick",
     "type": "text",
+    "many": true,
     "max": 100,
     "say": "the option this tick did"
    },
@@ -308,11 +309,12 @@
     "f": "of",
     "type": "text",
     "max": 40,
-    "say": "the rotating line's group of that list (Protein, Carbs, Veg, Fruit, Dairy, Fats; push, pull, legs, core)"
+    "say": "the rotating line's group of that list (one group), or '*' for every group of the list at once (one rule per list, owner 30 Nov)"
    },
    {
     "f": "chose",
     "type": "text",
+    "many": true,
     "max": 300,
     "say": "a row swapped to by a tap, for the cycle `choseOn` only, kept only while it still fits (js/map.js dkRot_)"
    },
