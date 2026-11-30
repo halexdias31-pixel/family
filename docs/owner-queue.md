@@ -25,12 +25,12 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 19. ~~Gemini guide~~ done: docs/gemini-docket.md.
 20. ~~Reading tracks~~ done: data/tracks.json, read on the Prayer line (dkReading_); by chapters (owner, 30 Nov).
 21. ~~One language; JSON Schema for kinds~~ done 30 Nov: Python tools removed (PR 838); data/settings/kinds.schema.json generated from kinds.json by tools/kinds-schema.js (kinds.json stays the one source; itemField_ checks saves against the same declarations).
-22. **OPEN** A tutor emails qualifications → Apps Script reads and OCRs them, matches against fixed lists, fills the profile; owner approves.
-23. **OPEN** Racer roads: one map source and one road massager, any location.
 
 Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the Ledger config tab is the one place for the owner's facts; one name is "lesson"; the Bible plan stays by chapters; the signed-out booking request box goes (a guest signs in to book).
 
 ## OWNER (one question each)
+- Qualification emails read by Apps Script (Gmail + Drive OCR, owner approves): a new feature needing Gmail/Drive permissions; still wanted?
+- Racer roads: the racer is no longer on the site, so this would be a new feature; still wanted?
 - Build on deploy: change the GitHub Pages setting to deploy from a workflow (generated files no longer committed)?
 - Venues: do clients see only an area (not the town)?
 - Lecture transcript summariser: who uses it, where are transcripts kept, and is AI allowed for it?
