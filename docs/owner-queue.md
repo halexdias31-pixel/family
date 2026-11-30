@@ -46,6 +46,23 @@ S2. **OPEN** A generated question's words computed from its template when shown,
 S3. **OPEN** Tenth kept check `answers-attached`: every saved answer still points at an existing question; run whenever questions change.
 S4. **OPEN** Sweep: (a) every id/key (questions, library, answers, lessons, places, Docket items, people, files) and what it is derived from; one that depends on a mutable fact is re-derived from immutable ones, existing ids kept (old maps to same); (b) every fact stored twice, one source each (tools/derive.js's report first). Inventory first, then small PRs.
 
+## THEN (owner, 30 Nov, raised before)
+T1. **OPEN** Delete the top-right avatar circle; settings are reached through your own account in Find (the @handle answer), inside it. Check nothing else was only reachable through the circle.
+T2. **OPEN** Delete the "@family." wordmark top-left; the site's existing logo sits above Find, sized from the scale. The "Reconnecting…" pill keeps a place where nothing else is drawn.
+T3. **OPEN** (owner, 30 Nov) The Docket is the person's: it lives inside your own account (your @handle in Find), not a front door; Find is one door. Every viewer's account shows their own Docket (children and parents: their lessons). Food and exercise lists sit under the Docket, not as settings cards.
+T4. **OPEN** (owner, 30 Nov) Settings purge by rule: a card stays only if it is a stored fact about the person they can change, or a derived fact about them they act on (empty, Coming-soon, duplicate, undecided and Docket-owned cards go; Y1-Y8 fold in). Report a before->after list; run the ten kept checks.
+
+## NEXT (owner's admin You screen, 30 Nov), after S1-S4
+Y1. **OPEN** A list-row card (foods, exercises) shows no field equal to its title (site-wide rule).
+Y2. **OPEN** One card per idea on a screen: two Notifications, two Where you teach, Signed in + Signing in.
+Y3. **OPEN** An empty card is not drawn; Your roles reads the person's role field (one source); Sessions is the lesson rename.
+Y4. **OPEN** "Coming soon" placeholder cards (Roadmap, Work experience): remove or derive.
+Y5. **OPEN** Progress: every "Not started N papers" line labelled from its data (subject).
+Y6. **OPEN** The undecided "Rename every username" admin tool removed until decided.
+Y7. **OPEN** "Picture: Your photo is your picture." cut.
+Y8. **OPEN** "Your manager" options are the admin roster derived from roles, not a hand list (check).
+Y9. **OPEN** SECURITY: sign-in PINs stored as a salted hash, not digits (booking.gs PIN compare); a migration hashes the existing ones (re-run a no-op, nobody locked out); PIN and kept checks run.
+
 ## OPEN, learning content (owner unpaused 30 Nov: "Unpause anything"), children first
 What Ernie (practice questions) and Finley (maths, English, sciences, past papers, library) meet this week comes first; the larger web/taxonomy work after.
 L1. ~~Science library → questions walk~~ 30 Nov: the 22 required-practical chapters had no board/spec/spec_ref, so their cards led nowhere; now tagged to their AQA points (each opens 1–45 parts); "Infrared radiation" topic was "Electromagnetic Waves", a name no AQA section has: now "Waves". GCSE theory chapters already walk (298/311); KS2/KS3/A-level have no tagged questions yet (L7–L9).
