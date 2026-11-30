@@ -9,7 +9,7 @@ function dailyKeepBooked_(fn, hour) {
   ScriptApp.newTrigger(fn).timeBased().everyDays(1).atHour(hour).create();
   return { installed: fn, at: hour };
 }
-const NIGHTLY = [{ fn: 'ledgerBackupNightly', hour: 2 }, { fn: 'namesScanNightly', hour: 4 }];
+const NIGHTLY = [{ fn: 'ledgerBackupNightly', hour: 2 }, { fn: 'namesScanNightly', hour: 4 }, { fn: 'quotaNightly', hour: 23 }];
 function nightlyKeepBooked_() { return NIGHTLY.map(j => dailyKeepBooked_(j.fn, j.hour)).filter(Boolean); }
 
 /* WHERE A NIGHTLY JOB'S MESSAGE GOES: only the owner, the account the script runs as. */
@@ -46,6 +46,7 @@ function namesScan_() {
       }));
     });
   }
+  quotaUse_('fetches', files.length + 1);
   const bad = hits.filter(h => count[h[0]] < NAMES_COMMON).map(h => h[1]);
   if (bad.length) {
     const to = safetyOwner_();
@@ -77,7 +78,8 @@ function ledgerBackup_() {
 /* ONE NIGHTLY JOB, RUN: its failure kept in FAILED_<id> (the setup card shows it), cleared when it works. */
 function nightlyJob_(id, fn) {
   const props = PropertiesService.getScriptProperties();
-  try { const out = fn(); props.deleteProperty('FAILED_' + id); props.setProperty('RAN_' + id, new Date().toISOString()); return out; }
+  const t0 = Date.now();
+  try { const out = fn(); quotaUse_('runMs', Date.now() - t0); props.deleteProperty('FAILED_' + id); props.setProperty('RAN_' + id, new Date().toISOString()); return out; }
   catch (err) { props.setProperty('FAILED_' + id, String((err && err.message) || err).slice(0, 300)); alarm_('nightly job ' + id + ' failed: ' + err); throw err; }
 }
 
@@ -116,6 +118,7 @@ function alarmFromCi_(p) {
   if (seen.indexOf(run) !== -1) return { ok: true, already: true };
   const get = path => JSON.parse(UrlFetchApp.fetch('https://api.github.com/repos/' + NAMES_REPO + '/actions/runs/' + run + path,
     { headers: { Accept: 'application/vnd.github+json' }, muteHttpExceptions: true }).getContentText() || '{}');
+  quotaUse_('fetches', 2);
   const r = get(''), jobs = get('/jobs').jobs || [];
   const red = jobs.some(j => j.conclusion === 'failure' || (j.steps || []).some(s => s.conclusion === 'failure'));
   if (S(r.head_branch) !== 'main' || !red) return { ok: false };
@@ -123,4 +126,38 @@ function alarmFromCi_(p) {
   props.setProperty('ALARM_RUNS', JSON.stringify(seen.slice(-30)));
   alarm_('GitHub: ' + S(r.name) + ' failed on main - ' + S(r.html_url));
   return { ok: true };
+}
+
+/* ---------- HOW CLOSE TO GOOGLE'S DAILY LIMITS (owner, 30 Nov) ----------
+   Emails are Google's own count (MailApp's remaining quota). Trigger runtime and URL fetches are what this code counts itself
+   (quotaUse_: the setup run, the nightly jobs, keep-warm pings, the names scan, the CI check), per London day, so the true use is a little
+   higher. Cells are every cell of every Ledger tab against the 10 million cap. Limits: a free account 100 emails, 90 min, 20,000 fetches;
+   Workspace 1,500, 6 h, 100,000 (told apart by the email quota). Written to QUOTA_REPORT late each day; `?quota=1` serves it. */
+function quotaDay_() { return Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd'); }
+function quotaUse_(kind, n) {
+  try {
+    const props = PropertiesService.getScriptProperties(), day = quotaDay_();
+    let u = {}; try { u = JSON.parse(props.getProperty('QUOTA_USE') || '{}'); } catch (err) { u = {}; }
+    if (u.day !== day) u = { day: day };
+    u[kind] = (u[kind] || 0) + (Number(n) || 0);
+    props.setProperty('QUOTA_USE', JSON.stringify(u));
+  } catch (err) { /* counting must never break the job it counts */ }
+}
+function quotaNightly() { return nightlyJob_('quota', quotaReport_); }
+function quotaReport_() {
+  const props = PropertiesService.getScriptProperties();
+  let u = {}; try { u = JSON.parse(props.getProperty('QUOTA_USE') || '{}'); } catch (err) { u = {}; }
+  if (u.day !== quotaDay_()) u = {};
+  const left = MailApp.getRemainingDailyQuota(), work = left > 100;
+  const lim = work ? { emails: 1500, runMin: 360, fetches: 100000 } : { emails: 100, runMin: 90, fetches: 20000 };
+  let cells = 0;
+  SpreadsheetApp.openById(ledgerId_()).getSheets().forEach(sh => { cells += sh.getMaxRows() * sh.getMaxColumns(); });
+  const pc = (a, b) => Math.round(1000 * a / b) / 10;
+  const out = { day: quotaDay_(), workspace: work,
+    emailsPct: pc(Math.max(0, lim.emails - left), lim.emails), runtimePct: pc((u.runMs || 0) / 60000, lim.runMin),
+    fetchPct: pc(u.fetches || 0, lim.fetches), cellsPct: pc(cells, 1e7) };
+  props.setProperty('QUOTA_REPORT', JSON.stringify(out));
+  const high = ['emailsPct', 'runtimePct', 'fetchPct', 'cellsPct'].filter(k => out[k] >= 80);
+  if (high.length) alarm_('near a Google limit: ' + high.map(k => k.replace('Pct', '') + ' ' + out[k] + '%').join(', '));
+  return out;
 }
