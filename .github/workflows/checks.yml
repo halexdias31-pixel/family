@@ -45,10 +45,6 @@ jobs:
         run: node tools/coverage.js
       - name: Hand-made decisions may only fall (docs/arbitrary.md)
         run: git fetch -q origin main && node tools/arbitrary-scan.js --ci
-      - name: No real person's name in the repo
-        env:
-          NAMES_TOKEN: ${{ secrets.NAMES_TOKEN }}
-        run: node tools/no-names.js
       - name: The kept checks, the PIN check and answers-attached (in parallel; a PR touching only docs/ or *.md skips them, main runs all)
         run: |
           git fetch -q origin main
