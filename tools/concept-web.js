@@ -148,7 +148,7 @@ function topicTags(concepts, M) {
   const WD = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(ROOT, 'data/settings/wikidata.json'), 'utf8')).links; } catch (e) { return {}; } })();
   const cap = x => String(x).replace(/^./, y => y.toUpperCase());
   const own = {}, label = {}, genus = {};
-  concepts.forEach(c => { if (WD[c.id]) { c.wikidata = WD[c.id].q; own[c.id] = cap(WD[c.id].label); } else delete c.wikidata; });
+  concepts.forEach(c => { delete c.wikidata; delete c.wikipedia; if (WD[c.id]) { c.wikipedia = WD[c.id].title; if (WD[c.id].q) c.wikidata = WD[c.id].q; own[c.id] = cap(WD[c.id].label); } });
   const nearest = id => {
     let front = [id], seen = new Set([id]);
     while (front.length) {
@@ -160,6 +160,7 @@ function topicTags(concepts, M) {
     }
     return '';
   };
+  const content_ = x => String(x).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(Boolean);
   const STOPW = new Set('a an the of and or in to for with on by as at from into its their e g i'.split(' '));
   const termsOf = c => { const n = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; return [...new Set(String(n).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(w => w && !STOPW.has(w)))]; };
   concepts.forEach(c => { if (own[c.id]) { label[c.id] = own[c.id]; return; } const g = nearest(c.id); if (g) genus[c.id] = g; });
@@ -173,9 +174,29 @@ function topicTags(concepts, M) {
       for (let k = 1; k <= t.length && !pick; k++) { const go = (st, acc) => { if (pick) return; if (acc.length === k) { if (!O.some(o => acc.every(w => o.has(w)))) pick = acc.slice(); return; } for (let i = st; i < t.length; i++) go(i + 1, acc.concat(t[i])); }; go(0, []); }
       label[id] = own[g] + ' (' + (pick || t).join(', ') + ')';
     });
+    /* identical siblings: each adds the next distinguishing term of its statement */
+    const same = {}; sibs[g].forEach(id => { (same[label[id]] = same[label[id]] || []).push(id); });
+    Object.values(same).forEach(ids => { if (ids.length < 2) return; const taken = new Set(); ids.forEach(id => { const x = CN.nextNoun(by[id], label[id], taken, K); if (x) { taken.add(x); label[id] = label[id].replace(/\)$/, ', ' + x + ')'); } }); });
   });
   concepts.forEach(c => { if (label[c.id] == null) label[c.id] = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; });
   const inOrder = ids => [...new Set(ids.sort((a, b) => order[a] - order[b]).map(i => label[i]))];
+  /* SIBLINGS UNDER ONE UMBRELLA SET WITH ONE NAME (two concepts given the same title, say): each adds the fewest of its own terms no other has,
+     then its statement's next distinguishing noun; what is left the same is reported (the same idea twice: merge them in the web). */
+  const umb = c => { const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise'); return ps.filter(p => !ps.some(q => q !== p && reach(q).has(p))).sort().join('|'); };
+  for (let round = 0; round < 2; round++) {
+    const grp = {}; concepts.forEach(c => { const k = umb(c) + '#' + label[c.id]; (grp[k] = grp[k] || []).push(c.id); });
+    Object.values(grp).forEach(ids => {
+      if (ids.length < 2) return;
+      const base = new Set(content_(label[ids[0]])), T = {}; ids.forEach(id => { T[id] = [...new Set(termsOf(by[id]).concat(String(by[id].name).toLowerCase().replace(/(\d) (?=\d{3})/g, '$1').split(/[^a-z0-9-]+/).filter(w => w && !STOPW.has(w) && !K.has(w))))].filter(w => !base.has(w)); });
+      const taken = new Set();
+      ids.forEach(id => {
+        const O = ids.filter(x => x !== id).map(x => new Set(T[x])); let pick = null; const t = T[id];
+        for (let k = 1; k <= Math.min(3, t.length) && !pick; k++) { const go = (st, acc) => { if (pick) return; if (acc.length === k) { if (!O.some(o => acc.every(w => o.has(w))) && !taken.has(acc.join(', '))) pick = acc.slice(); return; } for (let i = st; i < t.length; i++) go(i + 1, acc.concat(t[i])); }; go(0, []); }
+        const x = pick ? pick.join(', ') : CN.nextNoun(by[id], label[id], taken, K);
+        if (x) { taken.add(x); label[id] = /\)$/.test(label[id]) ? label[id].replace(/\)$/, ', ' + x + ')') : label[id] + ' (' + x + ')'; }
+      });
+    });
+  }
   /* UMBRELLAS (owner 30 Nov): every HIGHEST premise a concept reaches (one no other reached premise needs), the graph's own fact. */
   const rests = {}, under = {};
   concepts.forEach(c => {
