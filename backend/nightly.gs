@@ -78,5 +78,5 @@ function ledgerBackup_() {
 function nightlyJob_(id, fn) {
   const props = PropertiesService.getScriptProperties();
   try { const out = fn(); props.deleteProperty('FAILED_' + id); props.setProperty('RAN_' + id, new Date().toISOString()); return out; }
-  catch (err) { props.setProperty('FAILED_' + id, String((err && err.message) || err).slice(0, 300)); throw err; }
+  catch (err) { props.setProperty('FAILED_' + id, String((err && err.message) || err).slice(0, 300)); throw err; } // base: the FAILED_<id> length the setup card shows (setup.gs)
 }
