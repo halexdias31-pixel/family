@@ -43,8 +43,11 @@ on:
     branches: [main]
     # NOTHING ELSE TRIGGERS IT. A change to style.css has no business redeploying a backend, and a
     # run that does nothing still costs a minute and still reports a status somebody has to read.
+    # backend/ and the site files the backend runs too (backend/files.json `../js/x.js`, unification 2). GitHub's filter cannot read
+    # files.json, so it takes all of js/ and the first step below skips a push whose changed js/ files are none of those.
     paths:
       - 'backend/**'
+      - 'js/**'
       - '.github/workflows/apps-script.yml'
   # AND BY HAND, for the case where a deploy failed and the fix is a secret rather than a commit.
   workflow_dispatch:
@@ -66,6 +69,20 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - name: Is this push the backend's (backend/, the workflow, or a js/ file backend/files.json names)
+        id: ours
+        run: |
+          if [ "${{ github.event_name }}" != "push" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          changed=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null || git diff --name-only HEAD~1 HEAD)
+          go=$(CHANGED="$changed" node -e '
+            const shared = require("./backend/files.json").filter(f => f.startsWith("../")).map(f => f.slice(3));
+            const c = process.env.CHANGED.split("\n").filter(Boolean);
+            console.log(c.some(f => f.startsWith("backend/") || f === ".github/workflows/apps-script.yml" || shared.includes(f)) ? "true" : "false")')
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+          [ "$go" = "true" ] || echo "::notice::Skipped: no backend file and none of backend/files.json's shared js/ files changed."
 
       # v4 AND NODE 20 BOTH WARNED AND WERE ABOUT TO STOP. The runner deprecated Node 20 and
       # was already forcing these two actions onto Node 24 — a warning on every run, and a
@@ -97,6 +114,7 @@ jobs:
       # A SECRET THAT IS PRESENT AND WRONG STILL FAILS, loudly, below. Absent and broken are
       # different answers and only one of them is yours to act on.
       - name: Check the secrets exist before touching anything
+        if: steps.ours.outputs.go == 'true'
         id: secrets
         env:
           SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
@@ -128,7 +146,7 @@ jobs:
              process.exit(1)}})'
 
       - name: Write the credentials and point clasp at the project
-        if: steps.secrets.outputs.configured == 'true'
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         env:
           SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
           CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
@@ -145,16 +163,24 @@ jobs:
       # THE GENERATED BACKEND IS REBUILT FROM ITS SOURCES FIRST, so a stale copy (cards-gen.gs, the
       # ACTIONS and SHARED blocks) never reaches live. It only writes; it never blocks the push (rule 1.75).
       - name: Build (node tools/build.js)
-        if: steps.secrets.outputs.configured == 'true'
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         # A runner has no data-private/, so the app walks may fail there; the backend generators run first either way.
         continue-on-error: true
         run: |
           npm ci --no-audit --no-fund
           node tools/build.js
 
-      - name: Push backend/ to Apps Script
-        if: steps.secrets.outputs.configured == 'true'
-        run: clasp push --force
+      # THE SITE FILES THE BACKEND RUNS (backend/files.json `../js/x.js`) go in as `js/x`, copied at deploy only, never committed:
+      # clasp pushes rootDir's subfolders by path, the same names pullFromGitHub writes and tools/lib/backend-vm.js loads.
+      - name: Push backend/ (and the shared js/ files) to Apps Script
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
+        run: |
+          node -e '
+            const fs = require("fs");
+            fs.mkdirSync("backend/js", { recursive: true });
+            require("./backend/files.json").filter(f => f.startsWith("../js/")).forEach(f => fs.copyFileSync(f.slice(3), "backend/" + f.slice(3)));'
+          ls backend/js
+          clasp push --force
 
       # ---------- AND THE PART THAT ACTUALLY PUTS IT LIVE -----------------------------------------
       # A PUSH IS NOT A DEPLOY. clasp push updates the project's SOURCE; the web app at /exec goes on
@@ -169,7 +195,7 @@ jobs:
       # SO IT IS SKIPPED RATHER THAN GUESSED. No DEPLOYMENT_ID means the source is updated and the
       # live URL is not, and the log says so plainly instead of quietly creating a second deployment.
       - name: Update the Active deployment
-        if: steps.secrets.outputs.configured == 'true'
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         env:
           DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
         run: |
