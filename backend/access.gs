@@ -565,7 +565,7 @@ function proofNamesToIds_() { const n = namesToIdsTodo_().length; return n ? n +
 /* THE LEFTOVER COPIES (owner, 30 Nov): a lesson with a place keeps no `venue` (the place's name is worked out when shown); an online place
    named "Online (<learner>)" becomes "Online" with that learner's id; a receipt line whose value is exactly one person's name holds their id
    (`ref: 'people'`); an events-log actor or target that is no one's (or more than one person's) is emptied and noted as unmatched in its
-   message, never guessed. Backup first; proof after; the backup goes once proven and a re-run does nothing. */
+   message, never guessed. Backup first; proof after; the backup goes 30 days after it is proven (backupsExpire_) and a re-run does nothing. */
 const REFS_BACKUP = 'backup_refs_30nov';
 function refsTodo_() {
   const todo = [], people = read(TAB.people).rows, isId = v => people.some(p => key(p.person_id) === key(v));

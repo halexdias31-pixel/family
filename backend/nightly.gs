@@ -9,7 +9,7 @@ function dailyKeepBooked_(fn, hour) {
   ScriptApp.newTrigger(fn).timeBased().everyDays(1).atHour(hour).create();
   return { installed: fn, at: hour };
 }
-const NIGHTLY = [{ fn: 'namesScanNightly', hour: 4 }];
+const NIGHTLY = [{ fn: 'ledgerBackupNightly', hour: 2 }, { fn: 'namesScanNightly', hour: 4 }];
 function nightlyKeepBooked_() { return NIGHTLY.map(j => dailyKeepBooked_(j.fn, j.hour)).filter(Boolean); }
 
 /* WHERE A NIGHTLY JOB'S MESSAGE GOES: only the owner, the account the script runs as. */
@@ -53,6 +53,25 @@ function namesScan_() {
       + '\n\nThe names are not shown here. Take each out at the source.');
   }
   return { files: files.length, hits: bad.length };
+}
+
+/* ---------- THE WHOLE LEDGER, COPIED EVERY NIGHT (owner, 30 Nov) ----------
+   Into one Drive folder the script makes itself (BACKUP_FOLDER_ID), named by date; the last 30 kept, older copies binned by this job. */
+const LEDGER_COPIES_KEPT = 30;
+function ledgerBackupNightly() { return nightlyJob_('ledger-backup', ledgerBackup_); }
+function ledgerBackup_() {
+  const props = PropertiesService.getScriptProperties();
+  let folder = null;
+  try { folder = DriveApp.getFolderById(S(props.getProperty('BACKUP_FOLDER_ID'))); if (folder.isTrashed()) folder = null; } catch (err) { folder = null; }
+  if (!folder) { folder = DriveApp.createFolder('@family. Ledger backups'); props.setProperty('BACKUP_FOLDER_ID', folder.getId()); }
+  const day = Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd'), name = 'Ledger ' + day;
+  if (!folder.getFilesByName(name).hasNext()) DriveApp.getFileById(ledgerId_()).makeCopy(name, folder);
+  const all = [], it = folder.getFiles();
+  while (it.hasNext()) { const f = it.next(); if (/^Ledger \d{4}-\d{2}-\d{2}$/.test(f.getName())) all.push(f); }
+  all.sort((a, b) => b.getName() < a.getName() ? -1 : 1);
+  const binned = all.slice(LEDGER_COPIES_KEPT);
+  binned.forEach(f => f.setTrashed(true));
+  return { copy: name, kept: Math.min(all.length, LEDGER_COPIES_KEPT), binned: binned.length };
 }
 
 /* ONE NIGHTLY JOB, RUN: its failure kept in FAILED_<id> (the setup card shows it), cleared when it works. */
