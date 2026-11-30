@@ -1,0 +1,53 @@
+# WHAT THE STUDENT SEES, EVERY QUESTION, NIGHTLY (owner, 30 Nov: all ~50k checked once, then only what changed). Sixteen shards open the
+# questions on the page through the site's own code (tools/question-render.js --browser); a question whose words, figure and page code hash
+# as when last opened is skipped (data/question-render-page.json). A paper's words are private: read from the backend as the site reads
+# them, with an admin's token (secrets FAMILY_TOKEN, FAMILY_PERSON; without them only the generated questions are opened). The last job
+# folds the shards together, withholds what was found (data/question-status.json) and commits to main. Nothing waits on a person.
+name: render-nightly
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+concurrency: { group: render-nightly, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    env:
+      LIB_PRIVATE: absent
+      FAMILY_TOKEN: ${{ secrets.FAMILY_TOKEN }}
+      FAMILY_PERSON: ${{ secrets.FAMILY_PERSON }}
+      QR_PAGES: '4'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22', cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/build.js --fast
+      - run: mkdir -p ../pages && node tools/question-render.js --browser --shard ${{ matrix.shard }}/16 --page-out ../pages/page-${{ matrix.shard }}.json || true
+      - uses: actions/upload-artifact@v4
+        with: { name: 'page-${{ matrix.shard }}', path: '../pages/page-${{ matrix.shard }}.json', if-no-files-found: ignore }
+  fold:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      LIB_PRIVATE: absent
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { path: ../shards, merge-multiple: true }
+      - run: node tools/question-render.js --merge ../shards --status
+      - run: |
+          git add data/question-render-page.json data/question-render.json data/question-status.json
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "What the student sees: nightly page check (tools/question-render.js)"
+          git pull --rebase -q && git push
