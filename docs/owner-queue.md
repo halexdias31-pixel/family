@@ -5,28 +5,41 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 30 Nov (MAIN, autopilot): Find pathways and titles derived, not hand-made; told when layout and pathways are all good (site-walk green on leaf paths).
+- [ ] 30 Nov (MAIN): hand-made past papers gone; all papers from the machine.
+- [ ] 30 Nov (MAIN): teach Maths, English and Science at GCSE and below with any learner, fully derived.
+- [ ] 30 Nov (MAIN): the Docket more derived and simpler; an automated week, so the owner doesn't have to think.
+- [ ] 30 Nov (MAIN): Library good, including diagrams.
+- [ ] 30 Nov (MAIN): share a tutor's profile (and others'), and book clients in, end to end.
+- [ ] 30 Nov: a name lives in one place; the code must make copies impossible, found automatically, never by hand.
+- [ ] 30 Nov: no check or site test is manual; all run by code automatically (CI on every change, site-walk after deploy and nightly).
+- [ ] 30 Nov: past papers board-agnostic: once Pearson and AQA work, OCR and WJEC come with no new code.
+- [ ] 30 Nov: split kinds.json/style.css per area and run more parallel jobs; do whatever makes Claude faster (running rule).
 - [x] 30 Nov: Claude may look at the site: tools/site-walk.js walks it headless as each role after a deploy and reports failures (report-only).
 - [x] 30 Nov: the circle top-right goes; settings are reached through your own account. (PR 862)
 - [x] 30 Nov: "@family." goes; the logo sits above Find. (PR 862)
 - [x] 30 Nov: the Docket lives inside your account. (PR 862)
-- [ ] 30 Nov: SONGS (queued after T4, not before): his record of songs; base facts title, artist, his lists (many per song), downloaded tick; album, year, length, featured artists, cover from the iTunes Search API at view time by a track id stored on add; kind `song`, owner-only, in his account; add = type "title artist", pick the match, pick lists. Seed: Closer, The Chainsmokers ft. Halsey (white girl party songs).
+- [x] 30 Nov: SONGS (PR 882; the seed by job songs-seed-30nov) (queued after T4, not before): his record of songs; base facts title, artist, his lists (many per song), downloaded tick; album, year, length, featured artists, cover from the iTunes Search API at view time by a track id stored on add; kind `song`, owner-only, in his account; add = type "title artist", pick the match, pick lists. Seed: Closer, The Chainsmokers ft. Halsey (white girl party songs).
 - [x] 30 Nov: every Find chip is name + ×: tapping your @handle opens your account, its × signs you out. (PR 864)
 - [x] 30 Nov: Claude may improve tools/site-walk.js (detectors, roles, paths, speed) whenever it helps a job, without asking; it stays report-only.
 - [ ] 30 Nov: settings purge: a card stays only if it is a fact about you you can change, or a derived fact you act on.
 - [ ] 30 Nov: Your roles shows the stored roles; client is derived.
 - [ ] 30 Nov: the Reading aloud card goes.
-- [ ] 30 Nov: the availability grid and its column go (availability from Docket gaps).
+- [x] 30 Nov: the availability grid and its column go (availability from Docket gaps). (PR 874; column backed up and removed by job people-availability-30nov)
 - [ ] 30 Nov: New partner goes.
-- [ ] 30 Nov: one Notes card (library cards, notepad).
+- [x] 30 Nov: one Notes card (library cards, notepad). (PR 871)
 - [x] 30 Nov: Prayer is now Spirit (Ledger title; no code keys on the word).
 - [x] 30 Nov: Docket lines static, everything shown, no folds (Docket: PR this; elsewhere as met).
 - [x] 30 Nov: a glass of water in the meal group (Ledger).
-- [ ] 30 Nov: no "Name" field repeating a list row's title.
+- [x] 30 Nov: no "Name" field repeating a list row's title. (PR 874)
 - [ ] 30 Nov: no duplicate cards.
 - [ ] 30 Nov: no empty or Coming-soon cards.
 - [ ] 30 Nov: Progress lines say their subject.
 - [x] 30 Nov: PINs stored hashed. (PR 869)
-- [x] 30 Nov: nothing manual: the PIN backup drops itself at each person's sign-in; the reset PIN held hashed, fresh each time; one-off jobs run after each deploy and every 5 minutes, never waiting for an admin; backups expire after 30 days. (backend PR)
+- [x] 30 Nov: one fact, one cell by design: kinds.json types reference fields (ledger.refs) and the one write path refuses a non-id there or a copy of a person's name anywhere but typed text. (backend PR; the backstop scan is the safety-and-CI job's)
+- [x] 30 Nov: a person's name lives in one place: links, receipts, the events log and session rows keep the id; the name is worked out when read. (backend PR)
+- [x] 30 Nov: the 30 Nov Monday lesson the tutor cancelled stays on the paid invoice, is not taught (no tutor pay), and the family's 2h40 credit is recorded on the lesson. (backend PR)
+- [x] 30 Nov: nothing manual: the PIN backup drops itself at each person's sign-in; the reset PIN held hashed, fresh each time; one-off jobs run after each deploy and every 5 minutes, never waiting for an admin; a backup goes once its job finished and a re-run did nothing. (backend PR)
 - [ ] 30 Nov: question ids immutable, generated words computed, a tenth kept check (check: PR 852).
 - [ ] 30 Nov: a site-wide sweep of ids and facts stored twice.
 - [x] 30 Nov: diagrams, pictures, timings and the pad derived from base facts (PRs 844, 845, 849).
@@ -35,6 +48,8 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [ ] 30 Nov: exercise shows no sets.
 - [ ] 30 Nov: one line style on the whole site (the solid thin rule); no dotted or dashed lines (maths figures keep theirs).
 - [ ] 30 Nov: a question whose words are not in the Ledger is not listed (no "Coming soon" question).
+- [ ] 30 Nov: the Ledger `option` rows (subjects, boroughs, grades, levels, exam boards, day/time slots) derived from their real sources, the typed rows deleted (backup first, every reader checked); venues stop hot-linking photos and derive what can be derived.
+- [x] 30 Nov: Find never offers a chip that leads to nothing ("none has a page" was two functions with one name; PR 882); site-walk fails on it, on the live public payload.
 - [ ] 30 Nov: past papers as machinery (country → specs → boards → paper and mark-scheme discovery → repeatable parser → questions with the existing ids); England is its test; no hand-typed or hand-fixed question content (L11).
 - [ ] 30 Nov: kill everything hand-built, after L5 (L12): question→topic (question-ideas.json) from what each question tests; curriculum files from the DfE/Ofqual sources; mark keys from official mark schemes by machine; marker special cases as general rules; diagrams from the question where possible; concept-web premises derived; reading tracks ordered from the books' chapters.
 
@@ -99,7 +114,7 @@ Y5. **OPEN** Progress: every "Not started N papers" line labelled from its data 
 Y6. **OPEN** The undecided "Rename every username" admin tool removed until decided.
 Y7. **OPEN** "Picture: Your photo is your picture." cut.
 Y8. **OPEN** "Your manager" options are the admin roster derived from roles, not a hand list (check).
-Y9. **DONE (backend PR; migration pins-hashed-30nov runs itself; the plain backup drops itself per person at sign-in, the rest after 30 days)** SECURITY: sign-in PINs stored as a salted hash, not digits (booking.gs PIN compare); a migration hashes the existing ones (re-run a no-op, nobody locked out); PIN and kept checks run.
+Y9. **DONE (backend PR; migration pins-hashed-30nov runs itself; the plain backup drops itself per person at sign-in, the backup whole once empty)** SECURITY: sign-in PINs stored as a salted hash, not digits (booking.gs PIN compare); a migration hashes the existing ones (re-run a no-op, nobody locked out); PIN and kept checks run.
 
 ## OPEN, learning content (owner unpaused 30 Nov: "Unpause anything"), children first
 What Ernie (practice questions) and Finley (maths, English, sciences, past papers, library) meet this week comes first; the larger web/taxonomy work after.
@@ -122,7 +137,7 @@ L8. **OPEN** A-level maths, science, English (owner list 29 Nov).
 L9. **OPEN** Taxonomy and level ladders: one level ladder, paper types; level names from age (ISCED views); one library shape by taxonomy; DfE spec trees → cards by board → generated questions; BNCC/ENEM/ACARA/VCE/NSW HSC topics.
 L10. **OPEN** Concept web (docs/concept-web.md) and everything built on it: subject boundaries and names from its clusters; subject colours from the web; topic names; Find's tags generated from the sources; past-paper questions linked to concepts; any-language curriculum matching; any country's spec in → everything out (UK reader, ACARA, BNCC); THE ROOT (ISCED → governments → boards → worksheets as tags).
 L12. **OPEN** (owner, 30 Nov, after L5) Nothing hand-built: question→topic mapping (question-ideas.json) derived from what each question tests; curriculum files fetched/derived from DfE/Ofqual sources, not typed; mark keys from official mark schemes by machine; marker special cases replaced by general rules; diagrams generated from the question where possible; concept-web starting premises derived; reading tracks ordered from the books' chapters.
-L11. **OPEN** (owner, 30 Nov; stages 1–3 built 30 Nov: tools/country-papers.js from data/settings/countries.json → data/settings/curriculum/england/chain.json: 80 DfE subject documents by the gov.uk API, 374 Ofqual qualifications offered in England from 4 boards, AQA's papers and mark schemes from its own pages by file-name grammar: of the 1,237 hand-listed AQA files 1,233 found at the same address, 4 at a second upload of the same paper, 0 missing. Next: Pearson, OCR, WJEC layouts; then the parser.) Country → papers, mechanical: adding a country is the one base fact; everything else derives: its government's specs (England: DfE subject content / Ofqual), the boards whose accredited specs satisfy them (Ofqual register), each board's published past papers and mark schemes (found from the boards' own listing pages, not a hand-kept link list), and questions made from each paper by a repeatable parser, never hand-typed. data-private/paper-sources.json becomes that pipeline's output, not a source. L5 is built as L11's first case (England), not a one-off. When it runs, the hand-collected past-paper data is deleted (owner, 30 Nov), but only once (1) the pipeline reproduces every current paper and question (count and diff) and (2) every question keeps its current ID, derived by the same rule the current IDs follow, so saved answers keyed by question ID stay attached.
+L11. **OPEN** (owner, 30 Nov; stages 1–3 built 30 Nov: tools/country-papers.js from data/settings/countries.json → data/settings/curriculum/england/chain.json: 80 DfE subject documents by the gov.uk API, 374 Ofqual qualifications offered in England from 4 boards, AQA's papers and mark schemes from its own pages by file-name grammar: of the 1,237 hand-listed AQA files 1,233 found at the same address, 4 at a second upload of the same paper, 0 missing. OCR as data only (one shared listing grammar: named groups, a series heading), 4,549 files; all 166 OCR papers that have questions found on its own pages. Pearson: its listing is served only through its site-search service, which this machine may not call (refused 30 Nov), so Pearson waits on the owner allowing that or on another public page. WJEC/Eduqas: listing is script-built, not yet read. Then the parser.) Country → papers, mechanical: adding a country is the one base fact; everything else derives: its government's specs (England: DfE subject content / Ofqual), the boards whose accredited specs satisfy them (Ofqual register), each board's published past papers and mark schemes (found from the boards' own listing pages, not a hand-kept link list), and questions made from each paper by a repeatable parser, never hand-typed. data-private/paper-sources.json becomes that pipeline's output, not a source. L5 is built as L11's first case (England), not a one-off. When it runs, the hand-collected past-paper data is deleted (owner, 30 Nov), but only once (1) the pipeline reproduces every current paper and question (count and diff) and (2) every question keeps its current ID, derived by the same rule the current IDs follow, so saved answers keyed by question ID stay attached.
 
 ## Done (struck through)
 - ~~Pen button, no Flag~~ PR 726. ~~Question buttons 21 → 7, the one pen~~ 2021ef57. ~~Pen/finger rule~~ (hold = magnifier, move = ink).

@@ -87,7 +87,7 @@ function registerInviter_(t, body) {
   let inviter = '';
   if (arrivedWith) {
     const owner = t.rows.find(x => S(x.referral_code).toUpperCase() === arrivedWith);
-    if (owner) inviter = S(owner.person_id) || personDisplayName(owner);
+    if (owner) inviter = S(owner.person_id);
   }
   return { arrivedWith, inviter };
 }
@@ -195,7 +195,7 @@ function postVerifyEmail_(body, action, began) {
         ok = setCell(fam, was, 'state', 'accepted'); setCell(fam, was, 'answered_on', new Date());
       } else if (!was) {
         ok = !!addRow(fam, { link_id: 'F' + Date.now(), parent_id: S(par.person_id), child_id: S(r.person_id),
-                             child_typed: personDisplayName(r), state: 'accepted',
+                             child_typed: '', state: 'accepted',
                              asked_on: new Date(), answered_on: new Date() });
       }
       if (ok) linked = nameFor_(par);

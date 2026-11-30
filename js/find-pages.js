@@ -537,7 +537,8 @@ function stuffQuestionBlocks_() {
   if (bookFindOn_()) return bookFindQuestion_();
   const pre = finderTagsAt_() || finderTagsLook_();
   if (pre) return [facetAnswersSpec_(pre.facet, pre.values)];
-  const items = stuffFiltered();
+  /* ONE LIST FOR THE CHIPS AND THE PAGES (owner, 30 Nov): what a chip counts is what is drawn under it, questions held back (stuffKept_) left out of both. */
+  const items = stuffKept_(stuffFiltered());
   /* ---------- AN EMPTY FUNNEL SAID NOTHING AT ALL, WHICH IS THE WORST OF THE THREE ANSWERS § */
   /* AND WHEN THE WORDS ARE IN THE OTHER FINDER, SAYS SO — `stuffNoneHtml_`, one copy for both. */
   if (!items.length) return stuffNoneBlocks_();
@@ -578,10 +579,15 @@ function facetAnswersSpec_(facet, values, then) {
   /* ---------- A NUMBERED RUN IS A GRID — any facet whose answers are all bare numbers (396) § */
   /* THE FIRST SCREEN IS EXACTLY THE FRONT DOORS (owner, 28 Nov: Docket and Find), whoever looks: a door off the front (Settings, your own profile)
      is never a chip here, and a front door holding nothing for this viewer yet is greyed, never missing. */
+  /* AN ACCOUNT DOOR WHOSE KINDS THE VIEWER IS NEVER LISTED (Songs: the owner's alone) is not drawn for them, greyed or otherwise. */
+  const accountDoorSeen_ = d => { const o = ITEM_KINDS.doors.find(x => x.name === d) || {};
+    return !o.kinds || typeof kindSees_ !== 'function' || o.kinds.some(k => kindSees_({ kind: k })); };
   const inAccount = facet.field === 'kindLabel' && ACCOUNT.open && !((STUFF && STUFF.filters) || []).length;
-  if (facet.field === 'kindLabel') values = (inAccount ? ACCOUNT_ORDER : FRONT_ORDER).map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
+  if (facet.field === 'kindLabel') values = (inAccount ? ACCOUNT_ORDER.filter(accountDoorSeen_) : FRONT_ORDER).map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
   const grid = numberedRun_(values);
-  const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true, act: 'facet-pick',
+  const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true,
+    /* A DOOR HOLDING NOTHING FOR YOU YET (no Docket items, no lessons) is greyed and does nothing: never a tap into "Nothing matches". */
+    act: facet.field === 'kindLabel' && v.none ? '' : 'facet-pick',
     data: Object.assign({ tag: tagOf_(facet.field), field: facet.field, value: v.value }, v.also && v.also.length ? { also: JSON.stringify(v.also) } : {}),
     label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
   /* AT THE DOORS IT IS NO FILTER (owner, 28 Nov): the first screen is exactly the two choices; deeper it stays, a real filter. */

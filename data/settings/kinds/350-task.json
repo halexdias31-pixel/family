@@ -1,0 +1,204 @@
+{
+ "facets": [
+  {"field": "taskList", "label": "list", "sort_order": 20.74, "note": "a task (owner, 17 Nov): its list", "active": true},
+  {"field": "taskRepeat", "label": "repeats", "sort_order": 20.75, "note": "a task: never, daily, weekly, monthly, yearly", "active": true},
+  {"field": "taskDone", "label": "done", "sort_order": 20.76, "note": "a task: yes or no", "active": true}
+ ],
+ "shape": "Card", "bodyAs": "item",
+ "list": {
+  "name": "Tasks",
+  "say": "ONE LIST KIND (UNIFY NEXT 6): kept as rows of the items tab (`tasks`), each write tidied by listTidy_ as it is sent (`save: as-is`, only the fields sent).",
+  "store": {
+   "tab": "tasks"
+  },
+  "save": "as-is",
+  "fields": [
+   {
+    "f": "title", "given_by": "person",
+    "type": "text",
+    "max": 300
+   },
+   {
+    "f": "notes",
+    "type": "text",
+    "max": 8000
+   },
+   {
+    "f": "due",
+    "type": "date"
+   },
+   {
+    "f": "repeat",
+    "type": "choice",
+    "options": [
+     "never",
+     "daily",
+     "weekly",
+     "monthly",
+     "yearly"
+    ],
+    "def": ""
+   },
+   {
+    "f": "list",
+    "type": "text",
+    "max": 80
+   },
+   {
+    "f": "done",
+    "type": "choice",
+    "options": [
+     "no",
+     "yes"
+    ],
+    "def": ""
+   }
+  ]
+ },
+ "source": "the owner's tasks (owner, 17 Nov); rows in the items tab",
+ "sheet": {
+  "tab": "tasks",
+  "id": "task_id",
+  "columns": [
+   "task_id",
+   "title",
+   "notes",
+   "due",
+   "repeat",
+   "list",
+   "done",
+   "person_id",
+   "booking_id",
+   "item_id"
+  ]
+ },
+ "find": {
+  "group": "Life",
+  "label": "tasks",
+  "from": "store",
+  "new": "New task",
+  "facets": [
+   "forLabel",
+   "kindLabel",
+   "taskList",
+   "taskRepeat",
+   "taskDone"
+  ],
+  "facetCols": {
+   "taskList": "list",
+   "taskRepeat": "repeat",
+   "taskDone": "done"
+  }
+ },
+ "card": {
+  "look": "kc-facts",
+  "lines": true,
+  "name": "title",
+  "tags": [
+   "list",
+   "due"
+  ],
+  "links": [
+   "person_id",
+   "booking_id",
+   "item_id"
+  ],
+  "tick": {
+   "f": "done",
+   "on": "yes",
+   "off": "no",
+   "label": "done"
+  }
+ },
+ "audience": [],
+ "forms": {
+  "task-new": {
+   "ask": "find",
+   "store": true,
+   "skip": true,
+   "send": {
+    "t": "Save"
+   },
+   "say": "the \"New task\" card in Find (form.js storeSend_): one field a step, any left empty, sent as the one action `item` (mode write).",
+   "fields": [
+    {
+     "f": "title", "given_by": "person",
+     "type": "text",
+     "label": "title-2"
+    },
+    {
+     "f": "notes",
+     "type": "long",
+     "label": "notes"
+    },
+    {
+     "f": "due",
+     "type": "date",
+     "label": "due"
+    },
+    {
+     "f": "repeat",
+     "type": "choice",
+     "label": "repeat",
+     "options": [
+      {
+       "v": "never",
+       "t": "Never"
+      },
+      {
+       "v": "daily",
+       "t": "Daily"
+      },
+      {
+       "v": "weekly",
+       "t": "Weekly"
+      },
+      {
+       "v": "monthly",
+       "t": "Monthly"
+      },
+      {
+       "v": "yearly",
+       "t": "Yearly"
+      }
+     ]
+    },
+    {
+     "f": "list",
+     "type": "text",
+     "label": "list"
+    },
+    {
+     "f": "done",
+     "type": "choice",
+     "label": "done",
+     "options": [
+      {
+       "v": "no",
+       "t": "No"
+      },
+      {
+       "v": "yes",
+       "t": "Yes"
+      }
+     ]
+    },
+    {
+     "f": "person_id",
+     "type": "text",
+     "label": "person-id"
+    },
+    {
+     "f": "booking_id",
+     "type": "text",
+     "label": "booking-id"
+    },
+    {
+     "f": "item_id",
+     "type": "text",
+     "label": "item-id"
+    }
+   ]
+  }
+ }
+}

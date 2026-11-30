@@ -490,7 +490,7 @@ function storeItems_() {
     const f = ITEM_KINDS.kinds[k].find, cols = f.facetCols || {};
     storePull_(k);
     const entry = (row, id) => { const shape = item_(row, k);
-      return Object.assign({ kind: k, name: shape.name, key: k + ':' + id, sub: '', image: '', row, shape, text: Object.values(row).join(' ') },
+      return Object.assign({ kind: k, name: shape.name, key: k + ':' + id, sub: '', image: songCover_(k, row), row, shape, text: Object.values(row).join(' ') },
         ...Object.keys(cols).map(c => ({ [c]: String(row[cols[c]] == null ? '' : row[cols[c]]) }))); };
     const fresh = Object.assign(entry({}, 'new'), { name: f.new, storeNew: true });
     fresh.shape = Object.assign({}, fresh.shape, { name: f.new });
@@ -503,7 +503,43 @@ function itemLines_(r, k) {
   /* NO LINE REPEATING THE CARD'S TITLE (owner, 30 Nov): the "Name" a row is called by is its title already. */
   const nf = (ITEM_KINDS.kinds[k].card || {}).name || ((fields.find(x => x.given_by === 'person') || {}).f), title = nf ? String(r[nf] == null ? '' : r[nf]).trim() : '';
   return [{ type: 'list', items: fields.map(x => { const v = String(r[x.f] == null ? '' : r[x.f]), c = (x.options || []).find(o => String(o.v) === v);
-    return { label: x.label || x.f, value: c ? c.t : v }; }).filter(l => l.value.trim() && l.value.trim() !== title) }];
+    return { label: x.label || x.f, value: c ? c.t : v }; }).filter(l => l.value.trim() && l.value.trim() !== title).concat(songLines_(k, r)) }];
+}
+/* ---------- SONGS (owner, 30 Nov): what iTunes says of a stored track id, derived at view time and never stored ---------- */
+/* A kind whose `card.itunes` names its id column: featured artists, album, year, length and cover from the iTunes Lookup API (no key); */
+/* a row with no id yet is offered the iTunes Search matches for its title and artist, the pick storing the id once (song-pick). */
+const SONG_IT_ = {};
+function songItunes_(q) {
+  if (SONG_IT_[q] !== undefined) return SONG_IT_[q];
+  SONG_IT_[q] = null;
+  fetch('https://itunes.apple.com/' + q).then(r => r.json()).then(d => { SONG_IT_[q] = (d && d.results || []).filter(x => x && x.kind === 'song');
+    if (typeof lateCame_ === 'function') lateCame_(); }).catch(() => { SONG_IT_[q] = []; });
+  return null;
+}
+const songIdCol_ = k => ((ITEM_KINDS.kinds[k] || {}).card || {}).itunes || '';
+function songTrack_(k, r) {
+  const c = songIdCol_(k), id = c && String((r || {})[c] || '').trim();
+  return id && /^\d+$/.test(id) ? (songItunes_('lookup?id=' + id) || [])[0] || null : null;
+}
+const songFeat_ = t => { const m = /[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]/i.exec(String(t || '')); return m ? m[1].trim() : ''; };
+const songBare_ = t => String(t || '').replace(/\s*[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+[^)\]]+[)\]]/ig, '').trim();
+const songLen_ = ms => { const s = Math.round((Number(ms) || 0) / 1000); return s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : ''; };
+function songCover_(k, r) {
+  const t = songIdCol_(k) && songTrack_(k, r);
+  return t && t.artworkUrl100 ? String(t.artworkUrl100).replace(/100x100bb/, '300x300bb') : '';
+}
+function songLines_(k, r) {
+  const t = songIdCol_(k) && songTrack_(k, r);
+  if (!t) return [];
+  return [['Featuring', songFeat_(t.trackName)], ['Album', songBare_(t.collectionName)], ['Year', String(t.releaseDate || '').slice(0, 4)], ['Length', songLen_(t.trackTimeMillis)]]
+    .filter(x => x[1]).map(([label, value]) => ({ label, value }));
+}
+/* THE MATCHES FOR A ROW WITH NO ID: its title (as typed, "title artist") and artist, five at most. */
+function songMatches_(k, r) {
+  const c = songIdCol_(k);
+  if (!c || String((r || {})[c] || '').trim()) return [];
+  const term = [r.title, r.artist].filter(Boolean).join(' ').trim();
+  return term ? (songItunes_('search?entity=song&limit=5&term=' + encodeURIComponent(term)) || []) : [];
 }
 /* A ROW BEING EDITED (its Edit tile): the kind's own form under `form@id`, every field answered from the row, so Save is there at once */
 /* and a chip's tap asks that field again; it saves under the same id. */
@@ -532,7 +568,9 @@ function storeSheet_(it, x) {
 function storeTiles_(it, x) {
   if (!x || x.storeNew) return [];
   const k = it.kind, id = String(x.key).slice(k.length + 1), t = (ITEM_KINDS.kinds[k].card || {}).tick, on = t && String((it.raw || {})[t.f]) === String(t.on);
-  return [{ label: STORE_EDIT_[k + ':' + id] ? 'Close' : 'Edit', act: 'store-edit', data: { kind: k, id } }]
+  const pick = songMatches_(k, it.raw || {}).map(m => ({ label: songBare_(m.trackName) + ' · ' + m.artistName, note: [songBare_(m.collectionName), String(m.releaseDate || '').slice(0, 4)].filter(Boolean).join(' · '),
+    act: 'song-pick', data: { kind: k, id, track: String(m.trackId) } }));
+  return pick.concat([{ label: STORE_EDIT_[k + ':' + id] ? 'Close' : 'Edit', act: 'store-edit', data: { kind: k, id } }])
     .concat(t ? [{ label: (on ? '✓ ' : '') + t.label, act: 'store-tick', pressed: on, data: { kind: k, id } }] : []);
 }
 const storeRow_ = (k, id) => (((STORE_ROWS_[k] || {}).rows || []).find(r => String(r.id) === String(id)) || {}).data || {};
@@ -563,6 +601,12 @@ on('store-edit', el => { const key = el.dataset.kind + ':' + el.dataset.id;
   if (STORE_EDIT_[key]) delete STORE_EDIT_[key]; else STORE_EDIT_[key] = true;
   delete ASK[storeFormOf_(el.dataset.kind) + '@' + el.dataset.id];
   if (typeof lateCame_ === 'function') lateCame_(); });
+/* THE MATCH PICKED: its track id stored once, the title and artist as iTunes spells them (featured artists stay derived). */
+on('song-pick', el => { const k = el.dataset.kind, id = el.dataset.id, key = [].concat(ITEM_KINDS.kinds[k].sheet.id)[0], c = songIdCol_(k);
+  const r = ITEM_KINDS.kinds[k] && storeRow_(k, id), q = 'search?entity=song&limit=5&term=' + encodeURIComponent([r.title, r.artist].filter(Boolean).join(' ').trim());
+  const m = (SONG_IT_[q] || []).find(x => String(x.trackId) === el.dataset.track);
+  if (!m || !c) return;
+  storeWrite_(k, { [key]: id, [c]: String(m.trackId), title: songBare_(m.trackName), artist: String(m.artistName || '').split(/\s*(?:&|,| feat\.? | ft\.? )\s*/i)[0] }); });
 /* ONE TAP: the tick's field flipped, the rest of the row untouched (itemWrite_ writes only the fields sent). */
 on('store-tick', el => { const k = el.dataset.kind, id = el.dataset.id, t = ITEM_KINDS.kinds[k].card.tick, key = [].concat(ITEM_KINDS.kinds[k].sheet.id)[0];
   storeWrite_(k, { [key]: id, [t.f]: String(storeRow_(k, id)[t.f]) === String(t.on) ? t.off : t.on }); });

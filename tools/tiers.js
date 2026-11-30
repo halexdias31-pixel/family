@@ -3,9 +3,9 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, writeIfChanged } = require('./lib/gen.js');
-const T = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).tiers;
+const T = require('./lib/kinds-src.js').kindsJson().tiers;
 /* A KIND IS CORE by its own `tier` in kinds.json; every other kind is `kindDefault`. */
-const KINDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).kinds;
+const KINDS = require('./lib/kinds-src.js').kindsJson().kinds;
 const of = (sec, t) => Object.keys(T[sec] || {}).filter(k => T[sec][k] === t);
 /* A FILE IS OFF when every widget it serves is off (`widgetFiles`); its code stays in the repo and in FILES, and is never fetched. */
 const offFiles = Object.keys(T.widgetFiles || {}).filter(f => [].concat(T.widgetFiles[f]).every(w => (T.widgets || {})[w] === 'off'));
@@ -48,4 +48,4 @@ function run() {
 module.exports = { run };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/kinds.json", "js/map.js"], "writes": ["js/find-finder.js#tiers", "index.html#files"]};
+module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds/**", "js/map.js"], "writes": ["js/find-finder.js#tiers", "index.html#files"]};

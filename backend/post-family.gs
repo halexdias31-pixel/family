@@ -199,7 +199,7 @@ function postLinkChild_(body, action, began) {
     link_id: 'F' + Date.now(),
     parent_id: S(parent.person_id),
     child_id: S(child.person_id),
-    child_typed: personDisplayName(child),
+    child_typed: '',
     state: 'accepted',
     asked_on: new Date(),
     answered_on: new Date(),

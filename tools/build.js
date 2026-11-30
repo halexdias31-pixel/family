@@ -33,6 +33,7 @@ const STEPS = [
   'lesson-book', // booking without payments (rule 1.39, 1.75, owner 27-28 Nov): make-it-a-lesson keeps one item, payer and learner see it, a child no price, a guest's request reaches the owner, bank and school holidays skipped, the paid tick admin-only, no payment path for a lesson, the Join button shows the Meet link, a weekly lesson with no end date runs until stopped (owner 29 Nov); booked at once inside the tutor's free time, live bookings moved (backup first, re-run a no-op); --prove; fails the build
   'lesson-money', // through, places, siblings and money from lessons (rule 1.39, 1.75, owner 28 Nov): another company's lesson shows no price and makes no invoice or pay; a place is one private record (address and leave-by to those it is shared with); Online's Meet link the Join button; siblings share one lesson, one date swaps a learner; the invoice on the booking's first day, the tutor's pay from lessons taught, a cancelled lesson on the next invoice, an open-ended @family lesson (no end date, owner 29 Nov) asks for an end date instead of an invoice, nothing stored; --prove breaks each; fails the build
   'one-action-roles', // the no-widening check (rule 1.75, owner 22 Nov: queue step 6): every old action name, alias of a kind:verb item or not, may be called by no tier it could not before (tools/data/action-roles-before.json); fails the build
+  'one-name',     // one top-level name, one thing (owner, 30 Nov): js/ and backend/ each one global scope; a name declared twice fails the build
   'one-price',    // the one-price check (rule 1.75, owner 21 Nov): one price formula in js/core-price.js, No preference by openTutors_ (no open_tutor_rate); a hand rate or second sum fails the build
   'one-role',    // the one-role check (rule 1.75, owner 21 Nov): role words, ranks and may_ rules only in settings.json `roles` and data/settings/roles.js; a twin fails the build
   'permissions',  // -> permissions.json and backend/*.gs blocks
@@ -71,7 +72,7 @@ const ORDER = order_(STEPS);
 if (process.argv.includes('--order')) { console.log(ORDER.join('\n')); process.exit(0); }
 /* THE FAST SET (owner, 28 Nov: "switch to that now"): a change ships once its own checks pass with these — every step that writes what is served
    (generators, bundles, the stamp) and the few that prove the whole site still starts. `--fast a,b` runs FAST plus the named checks, in ORDER. */
-const FAST = ['kinds-schema', 'file-map', 'kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'bundle',
+const FAST = ['kinds-schema', 'file-map', 'kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'one-name', 'bundle',
   'one-action-roles', 'build-stamp'];
 /* NO PRIVATE WORDS (the deploy runner, LIB_PRIVATE=absent): a step that reads data-private/ is skipped and its committed output served as is. */
 const NO_PRIVATE = process.env.LIB_PRIVATE === 'absent' || !fs.existsSync(path.join(__dirname, '..', 'data-private'));

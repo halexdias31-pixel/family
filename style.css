@@ -2026,6 +2026,8 @@ span[data-do]:is(:active, .is-pressed) { text-decoration-color: var(--gold); }
 .prof-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* THE ONE TAG/CHIP BLOCK: a profile's pills, a question's `Teach`, Sentence Scramble's words (a button). */
 .prof-tag {
+  /* A LONG TAG WRAPS INSIDE THE CARD (owner, 30 Nov: a job line ran off the edge), never wider than its row. */
+  max-width: 100%; overflow-wrap: anywhere;
   display: inline-block; font-family: var(--mono); font-size: var(--tp-fs); letter-spacing: var(--ls-4);
   padding: var(--tp-pad); border-radius: var(--r-tag); background: transparent;
   border: 1px solid var(--line); color: var(--ink);
@@ -2148,9 +2150,7 @@ button.prof-tag.is-sm { padding: 0 var(--s2); line-height: 1; font-weight: 500; 
 :is(.kc-embed, .kc-set) .ce-fold > summary::-webkit-details-marker { display: none; }
 :is(.kc-embed, .kc-set) .ce-v { flex: 1 1 auto; min-width: 0; display: block; text-align: right;
   font-size: var(--fs-body); line-height: var(--lh-mid); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:is(.kc-embed, .kc-set) .ce-line::after { content: ''; flex: none; width: var(--um7); height: var(--um7); margin-left: var(--s0);
-  border-right: var(--um17) solid var(--dim); border-bottom: var(--um17) solid var(--dim); transform: rotate(45deg) translateY(calc(-1 * var(--s0))); }
-:is(.kc-embed, .kc-set) .ce-fold > .ce-line::after { content: none; }   /* always open (487): no chevron to promise a fold */
+/* NO CHEVRON ON A CARD LINE (owner, 30 Nov): no `ce-line` opens anything (folds are always open, 487), and the rotated mark stuck out of the card. */
 :is(.kc-embed, .kc-set) .ce-fold[open] > .ce-line { border-bottom-color: transparent; }
 :is(.kc-embed, .kc-set) .ce-body, :is(.kc-embed, .kc-set) details.pfp > :not(summary) { padding: var(--s1) 0 var(--s2); }
 :is(.kc-embed, .kc-set) .ce-fold[open] { border-bottom: 1px solid var(--line-soft); }

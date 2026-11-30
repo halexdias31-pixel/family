@@ -70,6 +70,23 @@ function bmApply(role, mine, theirs, action) {
 
 
 /* ---------- EVENTS § */
+/* A PERSON'S NAME LIVES ON THEIR RECORD ONLY (owner, 30 Nov): a log row, a receipt or a link keeps their id, and the name is worked out when
+   read. `personIdOf_`: the id of a row, an id, or a name that is exactly one person's; '' otherwise (a name nobody or two people have stays
+   as it was written). `personNameOf_`: the name for an id, or the value as it is. */
+function personIdOf_(v) {
+  if (v && typeof v === 'object') return S(v.person_id);
+  const want = key(v);
+  if (!want) return '';
+  const rows = read(TAB.people).rows, byId = rows.find(r => key(r.person_id) === want);
+  if (byId) return S(byId.person_id);
+  const hits = rows.filter(r => key(personDisplayName(r)) === want || key(S(r.first_name) + ' ' + S(r.last_name)) === want);
+  return hits.length === 1 ? S(hits[0].person_id) : '';
+}
+function personNameOf_(v) {
+  const k = key(v), r = k ? read(TAB.people).rows.find(x => key(x.person_id) === k) : null;
+  return r ? personDisplayName(r) : S(v);
+}
+
 function logEvent(ev) {
   try {
     // Self-heal a sheet that predates a column. Without `target`, an Accept loses WHO it was
@@ -79,8 +96,8 @@ function logEvent(ev) {
     if (read(TAB.events).headers.indexOf('target') < 0) { ensureSchema_(); clearCache(); }
     addRow(read(TAB.events), {
       event_id: 'e-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-      at: new Date(), job_id: S(ev.jobId), actor: S(ev.actor), role: S(ev.role),
-      action: S(ev.action), target: S(ev.target), message: S(ev.message),
+      at: new Date(), job_id: S(ev.jobId), actor: personIdOf_(ev.actor), role: S(ev.role),
+      action: S(ev.action), target: personIdOf_(ev.target), message: S(ev.message),
       request_id: S(ev.requestId)
     });
     return true;
@@ -98,8 +115,8 @@ function seenRequest(requestId) {
 function eventsForJob(jobId) {
   return read(TAB.events).rows
     .filter(r => S(r.job_id) === S(jobId))
-    .map(r => ({ at: fmtDate(r.at), actor: S(r.actor), role: S(r.role),
-                 action: S(r.action), target: S(r.target), message: S(r.message) }));
+    .map(r => ({ at: fmtDate(r.at), actor: personNameOf_(r.actor), role: S(r.role),
+                 action: S(r.action), target: personNameOf_(r.target), message: S(r.message) }));
 }
 
 /* ---------- WHO IS IN A JOB § */
@@ -315,7 +332,7 @@ function refundOwedPure_(dates, startTime, leftAt) {
 function refundsOwedFor_(j, jobId) {
   const left = {};
   read(TAB.events).rows.forEach(r => {
-    if (S(r.job_id) === S(jobId) && S(r.action) === ACT.WITHDRAW) left[S(r.actor)] = r.at;
+    if (S(r.job_id) === S(jobId) && S(r.action) === ACT.WITHDRAW) left[personNameOf_(r.actor)] = r.at;
   });
   return participantsOf(jobId)
     .filter(p => p.refundDue && refundOwedPure_(sessionDatesOf(j), fmtTime(j.start_time), left[p.name]))
@@ -1090,7 +1107,7 @@ function authCheckPin_(t, r, pin) {
 }
 
 /* ---------- THE MIGRATION (`?run=hashPins`): every plain PIN on the people tab becomes its hash. A backup of the plain cells goes first
-   into script properties (never the sheet); each person's line goes at their first hashed sign-in, the rest after BACKUP_DAYS (setup.gs). A re-run finds nothing plain and does
+   into script properties (never the sheet); each person's line goes at their first hashed sign-in. A re-run finds nothing plain and does
    nothing. A number cell of four or more digits may have lost a leading zero, so it is left to hash itself at its owner's next sign-in. */
 function hashPins_() {
   const t = read(TAB.people);

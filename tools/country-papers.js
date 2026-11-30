@@ -86,15 +86,18 @@ async function papers(boards, q) {
   const BP = require('./lib/board-papers.js'), seen = new Map();
   for (const b of Object.values(boards)) {
     const subjects = new Set(q.filter(x => x.board === b.regulator && x.spec_page).map(x => x.spec_page));
-    if (b.index) { try { const h = await get(b.index); [...h.matchAll(new RegExp(b.subject, 'g'))].forEach(m => subjects.add(new URL(m[1], b.index).href)); } catch (e) { console.log('  ' + b.id + ': ' + e.message); } }
     const specs = new Map();
+    /* A BOARD'S SUBJECT INDEX (one page or several): the subject pages it links (`subject`), and any spec pages it links straight to */
+    for (const ix of [].concat(b.index || [])) { try { const h = await get(ix);
+      if (b.subject) [...h.matchAll(new RegExp(b.subject, 'g'))].forEach(m => subjects.add(new URL(m[1], ix).href));
+      BP.specPages(b, h, ix).forEach(s => specs.set(s.code, s.url)); } catch (e) { console.log('  ' + b.id + ': ' + e.message); } }
     let stale = 0;
     for (const u of [...subjects].sort()) { try { BP.specPages(b, await get(u), u).forEach(s => specs.set(s.code, s.url)); } catch (e) { stale++; } }
     if (stale) console.log('  ' + b.id + ': ' + stale + ' of the register\'s links no longer answer (its subject index covers them)');
     for (const [code, url] of [...specs].sort()) {
       let html; try { html = await get(url + b.resources); } catch (e) { console.log('  ' + b.id + ' ' + code + ': no resources page (' + e.message.split(' ')[0] + ')'); continue; }
       /* A FILE ON SEVERAL PAGES: the copy on its own spec's page (the paper code begins with the page's code) is the one */
-      BP.files(b, html).forEach(f => { const k = f.paper_id + '|' + f.role, own = f.paper_id.split('-')[2].startsWith(code);
+      BP.files(b, html, url + b.resources).forEach(f => { const k = f.paper_id + '|' + f.role, own = f.paper_id.split('-')[2].startsWith(code);
         if (!seen.has(k) || (own && !seen.get(k).own)) seen.set(k, { own, row: { paper_id: f.paper_id, role: f.role, url: f.url } }); });
     }
   }

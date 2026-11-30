@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/site-walk.js THE SITE, LOOKED AT (owner, 30 Nov: "Claude may look at the site"). Report-only, never a gate.
+/* @family. — tools/site-walk.js THE SITE, LOOKED AT (owner, 30 Nov: "Claude may look at the site"). Report-only by hand; with --fail (CI) a failure fails the run.
    A headless Chromium (playwright) opens the LIVE site (or `--base http://localhost:PORT/` against a local build) as each role (guest,
    child, parent, tutor, admin: a made-up user in localStorage as tools/lib/jsdom-app.js does, the backend answered with
    tools/lib/payload.json; never real learner data) and walks paths it is not given: every old screen name in
@@ -13,7 +13,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
-const BASE = arg('--base', 'https://atfamily.co.uk/'), SHOTS = arg('--shots', ''), CAP = +arg('--cap', 80);
+const BASE = arg('--base', 'https://atfamily.co.uk/'), SHOTS = arg('--shots', '');
 const LOCAL = process.argv.includes('--local');
 const PATHS = process.argv.map((a, i) => a === '--path' ? process.argv[i + 1] : null).filter(Boolean);
 const PAYLOAD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lib/payload.json'), 'utf8'));
@@ -21,12 +21,17 @@ const PAYLOAD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lib/payload.js
 PAYLOAD.features = [...new Set((PAYLOAD.features || []).concat(['profile:save', 'todo:save']))];
 const MOVED = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/screens-moved.json'), 'utf8'));
 const DEPTH = 1 + Math.max(...MOVED.map(m => String(m.to).split(':').length - 1));
+/* THE CAP IS FIND'S TREE (owner, 30 Nov): every answer js/finder-tags.js counts above DEPTH, in its largest view, plus the named screens and home; --cap overrides. */
+const TREE = (() => { try { const F = new Function(fs.readFileSync(path.join(ROOT, 'js/finder-tags.js'), 'utf8') + ';return FINDER_TAGS')();
+  return Math.max(0, ...Object.values(F.views || {}).map(v => Object.keys(v).filter(k => (k ? k.split('&').length : 0) < DEPTH)
+    .reduce((n, k) => n + ((v[k] && v[k][1]) || []).length, 0))); } catch (e) { return 80; } })();
+const CAP = +arg('--cap', TREE + MOVED.length + 1);
 const ROLES = {
   guest: null,
-  child: { name: 'Walk Child', personId: 'P-WALK-C', role: 'Student', roles: ['student'], token: 'walk' },
-  parent: { name: 'Walk Parent', personId: 'P-WALK-P', role: 'Client', roles: ['client'], token: 'walk' },
-  tutor: { name: 'Walk Tutor', personId: 'P-WALK-T', role: 'Tutor', roles: ['tutor'], token: 'walk' },
-  admin: { name: 'Walk Admin', personId: 'P-WALK-A', role: 'Admin', roles: ['admin'], token: 'walk' },
+  child: { name: 'Walk Child', personId: 'P-WALK-C', role: 'Student', roles: ['student'], token: 'walk', profile: { first_name: 'Walk', last_name: 'Child', handle: 'walkchild', dob_y: '2014', dob_m: '1', dob_d: '1' } },
+  parent: { name: 'Walk Parent', personId: 'P-WALK-P', role: 'Client', roles: ['client'], token: 'walk', profile: { first_name: 'Walk', last_name: 'Parent', handle: 'walkparent', dob_y: '1985', dob_m: '1', dob_d: '1' } },
+  tutor: { name: 'Walk Tutor', personId: 'P-WALK-T', role: 'Tutor', roles: ['tutor'], token: 'walk', profile: { first_name: 'Walk', last_name: 'Tutor', handle: 'walktutor', dob_y: '1990', dob_m: '1', dob_d: '1' } },
+  admin: { name: 'Walk Admin', personId: 'P-WALK-A', role: 'Admin', roles: ['admin'], owner: true, token: 'walk', profile: { first_name: 'Walk', last_name: 'Admin', handle: 'walkadmin', dob_y: '1980', dob_m: '1', dob_d: '1' } },
 };
 
 /* WHAT IS WRONG ON THE SCREEN NOW, in the page: [{ what, where }] */
@@ -39,10 +44,12 @@ function look() {
   all.forEach(el => {
     const s = getComputedStyle(el), r = el.getBoundingClientRect();
     if (el.children.length === 0 && /coming soon/i.test(el.textContent || '')) say('"Coming soon" shown', el);
+    /* A PATH FIND OFFERED THAT LEADS NOWHERE (owner, 30 Nov): an empty result under chips Find itself drew is a failure, never a message. */
+    if (el.children.length === 0 && /none has a page under these chips|^\s*Nothing matches/i.test(el.textContent || '')) say('Find offered a chip that leads to nothing', el);
     if (/dashed|dotted/.test(s.borderTopStyle + s.borderBottomStyle + s.borderLeftStyle + s.borderRightStyle)) say('dashed/dotted border', el);
     if (/^(DIV|SECTION|LI|P|SPAN)$/.test(el.tagName) && !(el.textContent || '').trim() && !el.querySelector('img,svg,canvas,input,textarea,select,video,iframe,button')
-      && r.height >= 6 && (parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) > 0 || parseFloat(s.borderTopWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)') && !s.backgroundImage.includes('url'))
-      say('empty block drawn (' + Math.round(r.height) + 'px)', el);
+      && r.height >= 6 && !el.closest('.loading') && (parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) > 0 || parseFloat(s.borderTopWidth) > 0 || s.backgroundColor !== 'rgba(0, 0, 0, 0)') && !s.backgroundImage.includes('url'))
+      say('empty block drawn (' + Math.round(r.height) + 'px, in ' + (el.parentElement ? el.parentElement.tagName.toLowerCase() + '.' + String(el.parentElement.className).trim().split(/\s+/).slice(0, 2).join('.') : '') + ')', el);
     const scrolls = /auto|scroll/.test(s.overflowX);
     if (!scrolls && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && (el.textContent || '').trim() && s.display !== 'inline') say('text overflows its box', el);
     if ((r.left < -1 || r.right > vw + 1) && (el.textContent || '').trim() && !el.closest('[style*="overflow"],.scroller') && !scrolls) {
@@ -92,7 +99,8 @@ async function role(browser, name, user, report) {
   await ctx.route(/script\.google(usercontent)?\.com/, (rt) => {
     const rq = rt.request();
     if (rq.method() === 'POST') return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, items: {}, missing: [] }) });
-    return rt.fulfill({ contentType: 'application/json', body: JSON.stringify(PAYLOAD) });
+    /* THE LIVE PUBLIC PAYLOAD (owner, 30 Nov: real data, not the fixture), the made-up user laid over it; --fixture for the old stand-in. */
+    return rt.fulfill({ contentType: 'application/json', body: JSON.stringify(REAL ? Object.assign({}, REAL, { features: PAYLOAD.features }) : PAYLOAD) });
   });
   /* --local: the live site's address, every file of it answered from this working copy (a change looked at before it ships, no server) */
   if (LOCAL) await ctx.route(u => u.href.startsWith(BASE), (rt) => { const f = path.join(ROOT, decodeURIComponent(new URL(rt.request().url()).pathname).replace(/\/$/, '/index.html'));
@@ -104,10 +112,10 @@ async function role(browser, name, user, report) {
   page.on('requestfailed', r => { if (!/script\.google/.test(r.url())) errs.push('request failed: ' + r.url().replace(BASE, '/').slice(0, 120) + ' (' + ((r.failure() || {}).errorText || '') + ')'); });
   page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(BASE)) errs.push('HTTP ' + r.status() + ': ' + r.url().replace(BASE, '/').slice(0, 120)); });
   let n = 0;
-  const check = async (where) => {
+  const check = async (where, named) => {
     await page.waitForTimeout(900);
     const bad = (await page.evaluate(look).catch(e => [{ what: 'could not look: ' + e.message, where: '' }])).map(b => b.what + ' at ' + b.where + (b.text ? ' "' + b.text + '"' : ''));
-    const all = errs.concat(bad); errs = [];
+    const all = errs.concat(named ? bad.filter(b => !/leads to nothing/.test(b)) : bad); errs = [];
     if (all.length) {
       report.push({ role: name, where, bad: all });
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, (name + '-' + where).replace(/[^a-z0-9]+/gi, '_').slice(0, 90) + '.png'), fullPage: true }).catch(() => {}); }
@@ -122,7 +130,7 @@ async function role(browser, name, user, report) {
   for (const m of MOVED) {
     if (n >= CAP) break;
     await page.evaluate(s => { try { go(s); } catch (e) { /* named in the report by the check */ } }, m.screen).catch(() => {});
-    await check(m.screen + ' → ' + m.to);
+    await check(m.screen + ' → ' + m.to, true); /* an old screen's name is no chip Find offered */
   }
   /* FIND'S OWN TREE: each chip of the menu card, path replayed from home, to DEPTH */
   const chips = () => page.evaluate(() => [...document.querySelectorAll('.find-menu [data-do]')].filter(e => e.offsetParent && !/^sign|drop|remove|change|signout/.test(e.getAttribute('data-do')) && !/^(Remove|Change) /.test(e.getAttribute('aria-label') || '')).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim()).filter(Boolean));
@@ -157,11 +165,26 @@ async function role(browser, name, user, report) {
 }
 
 module.exports = { look };
+let REAL = null;
+/* THE LIVE PUBLIC PAYLOAD, read once as a guest's phone reads it (the site's own GET to the backend), or null (the fixture then). */
+async function realPayload() {
+  if (process.argv.includes('--fixture')) return null;
+  try {
+    const src = fs.readdirSync(path.join(ROOT, 'js')).map(f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')).join('\n');
+    const api = (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(src) || [])[0];
+    const d = api && await (await fetch(api)).json();
+    return d && d.kinds ? d : null;
+  } catch (e) { return null; }
+}
 if (require.main === module) (async () => {
   const browser = await chromium.launch();
+  REAL = await realPayload();
+  console.log('site-walk: data ' + (REAL ? 'the live public payload' : 'the fixture'));
   const report = [], count = {};
   for (const r of process.argv.includes('--role') ? [arg('--role')] : Object.keys(ROLES)) count[r] = await role(browser, r, ROLES[r], report);
   await browser.close();
   console.log('site-walk: ' + BASE + ' depth ' + DEPTH + '; screens ' + Object.keys(count).map(k => k + ' ' + count[k]).join(', ') + '; ' + report.length + ' with failures');
   report.forEach(x => console.log('- [' + x.role + '] ' + x.where + '\n    ' + [...new Set(x.bad)].slice(0, 12).join('\n    ')));
+  /* `--fail` (the Site walk workflow, owner 30 Nov: no check by hand): any failure fails the run, which files an issue. */
+  if (process.argv.includes('--fail') && report.length) process.exitCode = 1;
 })();
