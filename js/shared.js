@@ -422,13 +422,10 @@ function tutorCardOf_(r, max) {
       .filter(o => o.role || o.where).slice(0, m.jobs || Infinity),
     /* THE OTHER PHOTOGRAPHS, links only, without the face. */
     photos: photos.map(S).filter((v, i, all) => /^https?:\/\//i.test(v) && v !== face && all.indexOf(v) === i).slice(0, m.photos || Infinity),
-    tags: [r.adjective_1, r.adjective_2, r.adjective_3].map(S).filter(Boolean),
-    /* THE HEADLINE IN QUOTATION MARKS (owner, 17 Nov), added once here, never doubled. */
-    description: S(r.headline) ? '“' + S(r.headline).replace(/^["“”']+|["“”']+$/g, '') + '”' : '',
-    /* THE ONE PLACE A CARD SAYS (owner, 18 Nov): their town, not the venues they picked. */
-    town: S(r.town),
+    /* NO ADJECTIVES, HEADLINE OR TYPED YEARS (owner, 30 Nov): no family's booking decision uses them; experience is derived (tutorOut_ `since`). */
+    /* WHERE THEY TEACH: their town and how far they travel, beside the venues they picked (tutorOut_ `venues`). */
+    town: S(r.town), travelKm: N(r.travel_km),
     rate: N(r.rate_per_hour),
-    yrsExp: S(r.years_experience),
     /* 0 means "no limit set"; blank means "no view", and the smallest real booking is one student for one hour. */
     minStudents: N(r.min_students) || 1, maxStudents: N(r.max_students),
     minHours: N(r.min_hours) || 1, maxHours: N(r.max_hours),
