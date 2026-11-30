@@ -25,6 +25,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
       - name: Build (generators, bundles, stamp)
         run: node tools/build.js --fast
       - name: The kept checks, the PIN check and answers-attached
