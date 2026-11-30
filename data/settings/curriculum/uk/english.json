@@ -4816,7 +4816,9 @@
    "KS1",
    "KS2",
    "KS3",
-   "KS4"
+   "KS4",
+   "GCSE Language",
+   "GCSE Literature"
   ],
   "rows": {
    "KS1": {
@@ -4846,6 +4848,30 @@
   }
  },
  "templates": {
+  "dfe.en.x.critical-reading-and-comprehensi.s3": [
+   "en-term"
+  ],
+  "dfe.en.x.detailed-study.s2": [
+   "en-read-novel"
+  ],
+  "dfe.en.x.grammar-and-vocabulary.s10": [
+   "en-term"
+  ],
+  "dfe.en.x.grammar-and-vocabulary.s7": [
+   "en-term"
+  ],
+  "dfe.en.x.reading-comprehension-and-readin.s3": [
+   "en-term"
+  ],
+  "dfe.en.x.reading.s21": [
+   "en-read-novel"
+  ],
+  "dfe.en.x.reading.s23": [
+   "en-read-novel"
+  ],
+  "dfe.en.x.reading.s3": [
+   "en-read-novel"
+  ],
   "dfe.en.x.writing-transcription.s10": [
    "en-affix-y12"
   ],
@@ -4900,8 +4926,32 @@
   "dfe.en.x.writing-transcription.s42": [
    "en-spell-y56"
   ],
+  "dfe.en.x.writing-transcription.s44": [
+   "en-affix-y34"
+  ],
   "dfe.en.x.writing-transcription.s9": [
    "en-affix-y12"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s16": [
+   "en-term"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s22": [
+   "en-term"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s27": [
+   "en-term"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s34": [
+   "en-term"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s41": [
+   "en-term"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s6": [
+   "en-term"
+  ],
+  "dfe.en.x.writing-vocabulary-grammar-and-p.s7": [
+   "en-term"
   ],
   "dfe.en.x.writing-vocabulary-grammar-and-p.s8": [
    "en-contract"
