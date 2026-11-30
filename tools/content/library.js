@@ -251,7 +251,8 @@ function drivePack() {
   const rel = path.relative(L.ROOT, out);
   if (!rel.startsWith('..') && !path.isAbsolute(rel) && !rel.split(path.sep)[0].startsWith('data-private')) throw new Error(out + ' is inside the repository, which is public — write it outside (or under data-private/)');
   const dir = opt('private') ? path.resolve(opt('private')) : L.PRIVATE_DIR;
-  const ids = opt('ids') ? opt('ids').split(',').map(s => s.trim()).filter(Boolean) : null;
+  const idsArg = opt('ids') && opt('ids')[0] === '@' ? fs.readFileSync(opt('ids').slice(1), 'utf8') : opt('ids'); /* @file: a list too long for one argument */
+  const ids = idsArg ? idsArg.split(/[,\s]+/).map(s => s.trim()).filter(Boolean) : null;
   const parts = {}, found = {};
   for (const name of L.NAMES()) {
     const p = path.join(dir, name + '.json');
