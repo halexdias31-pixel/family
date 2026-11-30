@@ -236,8 +236,8 @@ function dkTrackFile_(f) {
 /* A STANDING LINE: its words alone, no tick box, a tap folds out its steps or note if any. */
 function dkStandLine_(i) {
   const it = dkLoad_()[i], kids = dkSteps_(it, i);
-  return kids.length ? cardFold_('dk:' + i, { type: 'text', look: 'dk-stand', text: String(it.title || '') }, kids, 'dk-standing')
-    : { type: 'text', look: 'dk-stand', text: String(it.title || ''), attrs: { 'data-dkstand': String(i) } };
+  /* EVERY LINE ONE SHAPE (owner, 30 Nov): a standing line is a fold too, its slot empty, so its words start where every line's do. */
+  return cardFold_('dk:' + i, { type: 'text', look: 'dk-stand', text: String(it.title || ''), attrs: kids.length ? {} : { 'data-dkstand': String(i) } }, kids, 'dk-standing');
 }
 function dkLine_(i, when) {
   const it = dkLoad_()[i], editing = DKF.edit === i, now = dkNow_(), words = dkTitle_(it, now, dkLoad_()) + (when ? ' · ' + when : '');

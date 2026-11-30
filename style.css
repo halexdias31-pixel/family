@@ -3862,9 +3862,14 @@ table.qp-cells :is(td, th) { border: 1px solid var(--line); padding: var(--s1) v
 .card.kc > .kc-lines:has(> .kc-fold) { align-self: stretch; min-width: 0; }
 .kc-fold, .kc-fold > .kc-fold-sum, .kc-fold > .kc-fold-sum > .check, .kc-fold > .kc-fold-sum > .check > span:last-child { min-width: 0; max-width: 100%; }
 .kc-fold :is(.kc-fold-sum, .kc-fold-in) { overflow-wrap: anywhere; }
-.kc-fold > .kc-fold-sum { list-style: none; cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
+/* EVERY LINE ONE SHAPE (owner, 30 Nov: nothing shifts or clips): one leading slot, the tick's width, on every line (the tick, a ring, or
+   empty), then the words from one left edge. A tick's label lays its box and words straight into the two columns. */
+.kc-fold > .kc-fold-sum { list-style: none; cursor: pointer; min-height: var(--tap); display: grid; align-items: center;
+  grid-template-columns: var(--s5) minmax(0, 1fr); column-gap: var(--s3); text-align: left; }
+.kc-fold > .kc-fold-sum > .check { display: contents; }
+.kc-fold > .kc-fold-sum > .check > .box { grid-column: 1; }
+.kc-fold > .kc-fold-sum > :not(.check), .kc-fold > .kc-fold-sum > .check > :not(.box):not(input) { grid-column: 2; min-width: 0; padding: var(--s2) 0; }
 .kc-fold > .kc-fold-sum::-webkit-details-marker { display: none; }
-.kc-fold > .kc-fold-sum > .check { flex: 1; padding: var(--s2) 0; }
 .kc-fold > .kc-fold-sum > p { margin: 0; color: var(--dim); }
 .kc-fold > .kc-fold-in { padding: 0 0 var(--s3) calc(var(--s3) + var(--s5)); color: var(--dim); }
 .kc-fold > .kc-fold-in :is(.tile-row, .tiles) { justify-content: flex-start; }

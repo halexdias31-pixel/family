@@ -981,7 +981,24 @@ const KEEP_BOOKED = [
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
   { id: 'docket-inbox', fn: () => withWriteLock_(() => docketInboxRun_(), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }
 ];
+/* A PAGE LOAD ONLY READS (owner, 30 Nov: "Reconnecting…" after every deploy): an admin's load books the setup to run on its own a moment
+   later (`setupRun`, a one-shot time trigger), never inside the request. Booked at most once a minute (SETUP_BOOKED_AT). */
+const SETUP_RUN_FN = 'setupRun';
 function setupOnAdminLoad_() {
+  try {
+    const props = PropertiesService.getScriptProperties(), at = Number(props.getProperty('SETUP_BOOKED_AT') || 0);
+    if (Date.now() - at < 60000) return;
+    props.setProperty('SETUP_BOOKED_AT', String(Date.now()));
+    ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t));
+    ScriptApp.newTrigger(SETUP_RUN_FN).timeBased().after(1000).create();
+  } catch (err) { Logger.log('setup booking: ' + err); }
+}
+/* THE SETUP ITSELF, off any request: the schema and the one-off jobs (autoMigrate_), then the keep-booked jobs; its own trigger removed. */
+function setupRun() {
+  try { ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t)); } catch (err) { /* a spent one-shot */ }
+  setupWork_();
+}
+function setupWork_() {
   try { autoMigrate_(); } catch (err) { Logger.log('setup: ' + err); }
   try {
     const props = PropertiesService.getScriptProperties();

@@ -389,7 +389,7 @@ function sessionsToLessons29NovRun_() {
     const body = { learnerId: S(learner.person_id), learnerIds: more, payerId: S(payer.person_id), tutorId: S(me.person_id), minutes, end,
       through: S(d.through), placeId, room: S(d.room), subject: S(d.subject), level: S(d.level) };
     clearCache();
-    const got = lessonShape_(me, body, it);
+    const got = lessonShape_(me, body, it, { standing: true });
     if (got.error) return no(got.error);
     /* THE BOOKING'S PAID TICK (the invoice's, lessonMoneyPure_). */
     if (TRUE_(d.paid)) got.ls.paid = { invoice: lsDay_(new Date()) };
