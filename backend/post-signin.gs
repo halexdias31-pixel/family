@@ -100,7 +100,7 @@ function registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, 
     first_name: first, last_name: last,
     /* THE HANDLE IS THE TEMPLATE (364) — see `handleMake_`. */
     handle: regHandle || '',
-    email, pin, credits: 0, xp: 0,
+    email, pin: authPinHash_(pin), credits: 0, xp: 0,
     /* A FLYER'S TAG WHEN NO FRIEND'S CODE CAME: `flyer-<layout>-<id>` from the QR (flyer.js), kept to its own letters. */
     came_from: arrivedWith || S(body.from).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60),
     invited_by: inviter,

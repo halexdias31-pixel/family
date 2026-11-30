@@ -5183,6 +5183,8 @@
    {"name": "renameHandles", "run": true, "handler": "renameHandles_", "roles": ["admin"]},
    {"name": "seedHolidays", "run": true, "handler": "seedHolidays", "roles": ["admin"], "arg": true},
    {"name": "rerun", "run": true, "handler": "runRerun_", "roles": ["admin"], "arg": true},
+   {"name": "hashPins", "run": true, "handler": "hashPins_", "roles": ["admin"]},
+   {"name": "forgetPinBackup", "run": true, "handler": "forgetPinBackup_", "roles": ["admin"]},
    {"name": "pad-undo", "client": true, "say": "a tile only (UI derive, owner 29 Nov): drawn on the kinds' cards by kcActRow_, posts nothing", "word": "undo"},
    {"name": "dk-qadd", "client": true, "say": "a tile only: the Docket's Add task (js/map.js)"},
    {"name": "dk-qevent", "client": true, "say": "a tile only: the Docket's Add event"},
