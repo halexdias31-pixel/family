@@ -259,7 +259,7 @@ function postPersonSave_(body, action, began) {
     if (norm(email) !== norm(r.email)) { put.verified = 'TRUE'; put.verify_token = ''; authMoveDrop_(r); }
     setCells(t, r, put);
   } else {
-    const id = 'P' + Date.now() + '-a';
+    const id = newId_('P');
     const draft = Object.assign({ person_id: id, joined_on: new Date() }, put);
     const handle = handleMake_(draft);
     if (!handle) return refuse_('err-no-free-handle', 'no-handle');

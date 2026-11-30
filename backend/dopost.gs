@@ -49,7 +49,7 @@ function signInRow_(t0, r, body, by, was) {
   /* ---------- AN UNCONFIRMED ADDRESS NO LONGER KEEPS ANYBODY OUT § */
   /* ---------- A ROW WITH NO ID IS GIVEN ONE BEFORE A SESSION IS MADE FOR IT § */
   if (!S(r.person_id)) {
-    const id = 'P' + Date.now() + '-' + r._row;
+    const id = newId_('P');
     if (!setCell(t0, r, 'person_id', id)) {
       return jsonOut({ success: false, why: 'server',
         error: 'Your details are right, but this account has no id and one could not be written — ask us.' });

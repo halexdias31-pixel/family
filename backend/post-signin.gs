@@ -32,7 +32,7 @@ function postRegister_(body, action, began) {
   const { arrivedWith, inviter } = registerInviter_(t, body);
 
   /* BEFORE THE ROW EXISTS: a draft with the id it will have, so the template (364) can use it. */
-  const regId = 'P' + Date.now();
+  const regId = newId_('P');   /* one id a person, never two in one millisecond (S4, 30 Nov) */
   const regHandle = handleMake_({ person_id: regId, first_name: first, last_name: last });
   /* WITH NO ADDRESS THE HANDLE IS THE ONLY WAY IN, so an account the generator could not name
      would be an account nobody can sign in to. Said now, with nothing written. */
@@ -478,7 +478,7 @@ function postPinLink_(body, action, began) {
   /* TAKEN BEFORE A ROW WITH NO ID IS GIVEN ONE — `signInRow_`'s rule for a session — because the record it drops is keyed by what the row is called NOW, and after § */
   const took = authResetTake_(t, r, hit.held);
   if (!S(r.person_id)) {
-    const id = 'P' + Date.now() + '-' + r._row;
+    const id = newId_('P');
     if (!setCell(t, r, 'person_id', id)) return jsonOut({ success: false, why: 'server',
       error: 'Your PIN is the one in that email now, but this account has no id and one could not be written — ask us.' });
   }
