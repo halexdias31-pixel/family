@@ -116,7 +116,7 @@ function draft(d) {
   concepts.sort((x, y) => x.order - y.order);
   /* THE NAME CHECK (owner 30 Nov): every name a noun phrase of dictionary words; siblings never share one. */
   { const CN = require('./lib/concept-name.js'), bad = concepts.filter(c => !c.wikidata && !/\(/.test(c.label) && !CN.ok(c.label, c.from !== 'statement')).map(c => c.id + ' "' + c.label + '"');
-    const seen = {}; concepts.forEach(c => { const k = c.rests.join('|') + '#' + c.label.toLowerCase(); if (seen[k]) bad.push(c.id + ' "' + c.label + '" shares its name with sibling ' + seen[k]); seen[k] = c.id; });
+    const seen = {}; concepts.forEach(c => { const k = c.label.toLowerCase(); if (seen[k]) bad.push(c.id + ' "' + c.label + '" shares its name with sibling ' + seen[k]); seen[k] = c.id; });
     if (bad.length) throw new Error('concept-web: ' + bad.length + ' name(s) refused (not a noun phrase of dictionary words, or a sibling\'s):\n  ' + bad.slice(0, 20).join('\n  ')); }
   return { concepts, asked, ofLeaf, cover };
 }
@@ -150,10 +150,10 @@ function topicTags(concepts, M) {
   const own = {}, label = {}, genus = {};
   concepts.forEach(c => { delete c.wikidata; delete c.wikipedia; if (WD[c.id]) { c.wikipedia = WD[c.id].title; if (WD[c.id].q) c.wikidata = WD[c.id].q; own[c.id] = cap(WD[c.id].label); } });
   /* a bracket word must be a noun, or a number of two or more digits (the range a statement is about) */
-  const nounish = x => /^\d+$/.test(x) ? x.length > 1 : !/\d/.test(x) && require('compromise')('the ' + x).terms().last().has('#Noun');
+  const nounish = x => /^[<>≤≥] \d+$/.test(x) ? true : /^\d+$/.test(x) ? x.length > 1 : !/\d/.test(x) && require('compromise')('the ' + x).terms().last().has('#Noun');
   const content_ = x => String(x).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(Boolean);
   const STOPW = new Set('a an the of and or in to for with on by as at from into its their e g i'.split(' '));
-  const DROPW = new Set(['including', 'numbers', 'number', 'problems', 'facts']);
+  const DROPW = new Set(['including', 'numbers', 'number', 'problems', 'facts', 'same', 'other', 'example', 'different', 'given', 'taking', 'using', 'up']);
   const termsOf = c => { const n = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; return [...new Set(String(n).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && !/^\d+$/.test(w)))]; };
   /* IS-A (owner 30 Nov): a concept is a kind of another linked concept when its Wikidata item is an instance or subclass of that one's
      (tools/wikidata-link.js `isa`, the nearest step), and only so (a heading says where a statement sits, not what kind it is). Genus follows
@@ -195,21 +195,21 @@ function topicTags(concepts, M) {
     const ws = m[2].split(/,\s*/).map(x => x.trim()).filter(x => x && !STOPW.has(x) && !DROPW.has(x) && !head.has(x) && !head.has(lem(x)) && nounish(x) && !seen.has(x) && seen.add(x));
     label[c.id] = ws.length ? m[1] + ' (' + ws.join(', ') + ')' : m[1];
   });
-  /* SIBLINGS UNDER ONE UMBRELLA SET WITH ONE NAME (two concepts given the same title, say): each adds the fewest of its own terms no other has,
+  /* TWO CONCEPTS ANYWHERE IN THE WEB WITH ONE NAME (distinct across the whole web) (two concepts given the same title, say): each adds the fewest of its own terms no other has,
      then its statement's next distinguishing noun; what is left the same is reported (the same idea twice: merge them in the web). */
   const umb = c => { const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise'); return ps.filter(p => !ps.some(q => q !== p && reach(q).has(p))).sort().join('|'); };
   for (let round = 0; round < 2; round++) {
-    const grp = {}; concepts.forEach(c => { const k = umb(c) + '#' + label[c.id]; (grp[k] = grp[k] || []).push(c.id); });
+    const grp = {}; concepts.forEach(c => { const k = label[c.id].toLowerCase(); (grp[k] = grp[k] || []).push(c.id); });
     Object.values(grp).forEach(ids => {
       if (ids.length < 2) return;
-      const base = new Set(content_(label[ids[0]])), T = {}; ids.forEach(id => { T[id] = [...new Set(termsOf(by[id]).concat(String(by[id].name).toLowerCase().replace(/(\d) (?=\d{3})/g, '$1').split(/[^a-z0-9-]+/).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && !K.has(w))))].filter(w => !base.has(w) && !base.has(lem(w)) && ![...base].some(b => lem(b) === lem(w)) && nounish(w)); });
+      const base = new Set(content_(label[ids[0]])), T = {}; ids.forEach(id => { T[id] = [...new Set(termsOf(by[id]).concat(String(by[id].name).toLowerCase().replace(/(\d) (?=\d{3})/g, '$1').match(/[<>≤≥]\s*\d+|[a-z0-9-]+/g) || []).map(w => w.replace(/\s+/, ' ')).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && !K.has(w)))].filter(w => !base.has(w) && !base.has(lem(w)) && ![...base].some(b => lem(b) === lem(w)) && nounish(w)); });
       const taken = new Set();
       ids.forEach(id => {
         const O = ids.filter(x => x !== id).map(x => new Set(T[x])); let pick = null; const t = T[id];
         for (let k = 1; k <= Math.min(3, t.length) && !pick; k++) { const go = (st, acc) => { if (pick) return; if (acc.length === k) { if (!O.some(o => acc.every(w => o.has(w))) && !taken.has(acc.join(', '))) pick = acc.slice(); return; } for (let i = st; i < t.length; i++) go(i + 1, acc.concat(t[i])); }; go(0, []); }
-        const raw = x => String(by[x].name).toLowerCase().split(/[^a-z0-9-]+/).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && w !== 'including');
+        const raw = x => (String(by[x].name).toLowerCase().match(/[<>≤≥]\s*\d+|[a-z0-9-]+/g) || []).map(w => w.replace(/\s+/, ' ')).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && w !== 'including');
         /* last: the first word of its statement no sibling's statement has (its own verb: "read" against "solve") */
-        const verb = () => { const O2 = ids.filter(x => x !== id).map(x => new Set(raw(x))); return raw(id).find(w => !O2.some(o => o.has(w)) && !taken.has(w)) || ''; };
+        const verb = () => { const O2 = ids.filter(x => x !== id).map(x => new Set(raw(x))); return raw(id).find(w => !O2.some(o => o.has(w)) && !taken.has(w) && !base.has(w) && ![...base].some(b => lem(b) === lem(w))) || ''; };
         let x = pick ? pick.join(', ') : CN.nextNoun(by[id], label[id], taken, K) || '';
         if (!x || x.split(/[\s,]+/).every(w => base.has(w) || [...base].some(b => lem(b) === lem(w)))) x = verb();
         if (x) { taken.add(x); label[id] = /\)$/.test(label[id]) ? label[id].replace(/\)$/, ', ' + x + ')') : label[id] + ' (' + x + ')'; }
