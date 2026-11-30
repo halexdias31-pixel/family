@@ -1,0 +1,26 @@
+# THE ONE SUBJECT LIST, FROM THE REGULATOR (owner, 30 Nov): weekly, Ofqual's register -> data/settings/subjects-register.json and the
+# SUBJECTS block in js/shared.js (tools/subjects.js --fetch); committed to main when it changed. Nothing waits on a person.
+name: subjects
+on:
+  schedule:
+    - cron: '41 3 * * 1'
+  push:
+    branches: [main]
+    paths: ['tools/subjects.js']
+  workflow_dispatch:
+concurrency: { group: subjects, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/subjects.js --fetch
+      - run: |
+          git add data/settings/subjects-register.json js/shared.js
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Subjects: Ofqual's register, weekly (tools/subjects.js)"
+          git push

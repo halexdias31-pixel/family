@@ -502,7 +502,7 @@ function lessonClashPure_(dates, minutes, others) {
    private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `meet` link (the Join button). Pure. */
 const LESSON_MONEY = ['totalPence', 'perLessonPence', 'seatPence', 'paid'];
 function lessonForViewerPure_(ls, as) {
-  if (!ls || ['payer', 'admin', 'tutor', 'learner', 'child'].indexOf(as) < 0) return null;
+  if (!ls || ITEM_CELL_KINDS.lessons.viewers.sees.indexOf(as) < 0) return null;
   const o = JSON.parse(JSON.stringify(ls));
   if (as === 'child' || as === 'tutor' || (as === 'learner' && S(ls.payerId) !== S(ls.learnerId))) LESSON_MONEY.forEach(k => { delete o[k]; });
   if (as !== 'admin') delete o.paid;

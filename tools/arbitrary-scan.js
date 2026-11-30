@@ -58,9 +58,9 @@ function scan() {
   walk('data/settings', n => /^hand-.*\.json$/.test(n)).forEach(f =>
     items.push({ at: `${f}:1`, kind: 'hand source', decides: 'a hand-written curriculum source', base: 'the published specification it copies (crawl or parse it)', text: '' }));
   /* THE DATA'S OWN HAND MARKS (owner, 30 Nov): a stray subject tag, and a generated template Find never surfaces (tools/lib/find-pool.js). */
-  const FP = require('./lib/find-pool.js'), SUBJ = FP.subjects(), of = FP.pool().subjectOf;
-  Object.keys(of).filter(x => !SUBJ.has(x)).sort().forEach(x => items.push({ at: `data/questions.json:${of[x][0]}`, kind: 'stray subject',
-    decides: `${of[x].length} row(s) tagged subject "${x}"`, base: 'a subject in taxonomy.json / expected-papers.json / textbooks.json (the topic belongs in a topic field)', text: '' }));
+  const FP = require('./lib/find-pool.js'), STRAY = FP.unmapped(), of = FP.pool().subjectOf;
+  Object.keys(of).filter(x => STRAY.has(x)).sort().forEach(x => items.push({ at: `data/questions.json:${of[x][0]}`, kind: 'stray subject',
+    decides: `${of[x].length} row(s) tagged subject "${x}"`, base: 'the one subject list (tools/subjects.js, Ofqual): no mapping yet', text: '' }));
   FP.bound().filter(b => !b.reached).forEach(b => items.push({ at: `data/settings/curriculum/${b.at}:${b.node}`, kind: 'unreached template',
     decides: `template ${b.tpl} is bound here but Find's pool holds none of its questions`, base: 'tools/gen-questions.js output in data/questions.json (rebuild, or unbind)', text: '' }));
   return items;
