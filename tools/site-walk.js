@@ -14,6 +14,7 @@ const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const BASE = arg('--base', 'https://atfamily.co.uk/'), SHOTS = arg('--shots', ''), CAP = +arg('--cap', 80);
+const PATHS = process.argv.map((a, i) => a === '--path' ? process.argv[i + 1] : null).filter(Boolean);
 const PAYLOAD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lib/payload.json'), 'utf8'));
 /* the fixture answers as a backend that can do what the site asks (shell-load.js NEEDS), so no banner is drawn for the walk's own stand-in */
 PAYLOAD.features = [...new Set((PAYLOAD.features || []).concat(['profile:save', 'todo:save']))];
@@ -100,6 +101,17 @@ async function role(browser, name, user, report) {
   /* FIND'S OWN TREE: each chip of the menu card, path replayed from home, to DEPTH */
   const chips = () => page.evaluate(() => [...document.querySelectorAll('.find-menu [data-do]')].filter(e => e.offsetParent && !/^sign|drop|remove|change|signout/.test(e.getAttribute('data-do')) && !/^(Remove|Change) /.test(e.getAttribute('aria-label') || '')).map(e => (e.innerText || e.getAttribute('aria-label') || '').trim()).filter(Boolean));
   const press = async t => { const el = page.locator('.find-menu [data-do]:not([data-do^="sign"])', { hasText: t }).first(); await el.click({ timeout: 3000 }); };
+  /* GIVEN PATHS (--path "A › B › C", repeatable): pressed in order from home, each step checked and its card count said */
+  if (PATHS.length) {
+    for (const p of PATHS) { await home(); const trail = [];
+      for (const t of p.split('›').map(x => x.trim()).filter(Boolean)) { trail.push(t);
+        try { await press(t); } catch (e) { report.push({ role: name, where: trail.join(' › '), bad: ['could not press: ' + e.message.split('\n')[0], 'chips here: ' + (await chips().catch(() => [])).join(' | ')] }); break; }
+        await check(trail.join(' › ')); }
+      const cards = await page.evaluate(() => document.querySelectorAll('.find-card, .card, [data-card]').length).catch(() => -1);
+      console.log('path [' + name + '] ' + p + ': ' + cards + ' cards; chips now: ' + (await chips().catch(() => [])).slice(0, 15).join(' | '));
+    }
+    await ctx.close(); return n;
+  }
   const walk = async (trail) => {
     if (trail.length >= DEPTH || n >= CAP) return;
     const list = await chips().catch(() => []);

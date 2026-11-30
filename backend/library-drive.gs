@@ -260,7 +260,7 @@ function libImportDrive_(by, auto) {
   let any = false, busy = false;
   for (let i = 0; i < files.length; i++) {
     const f = files[i].f, name = files[i].name;
-    if (Date.now() - t0 > LIB_DRIVE_MS) { report.left = files.length - i; break; }
+    if (Date.now() - t0 > (auto ? LIB_DRIVE_AUTO_MS : LIB_DRIVE_MS)) { report.left = files.length - i; break; }
     let parsed;
     try { parsed = libPackCheck_(libDriveText_(f)); } catch (err) { parsed = { error: S(err && err.message || err).slice(0, 200) }; }
     if (parsed.error) { report.failed++; report.files.push({ name: name, error: parsed.error + ' — nothing was written' }); continue; }
@@ -291,7 +291,19 @@ function libImportDrive_(by, auto) {
 function libImportHourly() {
   const res = libImportDrive_({ handle: 'hourly' }, true);
   if (res && res.error && res.why !== 'busy') Logger.log('libImportHourly: ' + res.error);
+  libImportMoreBook_(res);
   return res;
+}
+/* SMALL CHUNKS IN THE BACKGROUND (owner, 30 Nov, S5): an automatic run works at most LIB_DRIVE_AUTO_MS, a file under the lock at a time;
+   while files are left (or the lock was busy) it books itself once more a minute later, so the folder drains without a person waiting. */
+const LIB_DRIVE_AUTO_MS = 60 * 1000;
+const LIB_DRIVE_MORE = 'libImportMore';
+function libImportMore() { return libImportHourly(); }
+function libImportMoreBook_(res) {
+  try {
+    ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === LIB_DRIVE_MORE) ScriptApp.deleteTrigger(t); });
+    if (res && (Number(res.left) > 0 || res.why === 'busy' || res.capped)) ScriptApp.newTrigger(LIB_DRIVE_MORE).timeBased().after(60 * 1000).create();
+  } catch (err) { /* the hourly run picks the rest up */ }
 }
 /* KEPT BOOKED BY THE ADMIN-LOAD SETUP (361): exactly one hourly trigger; null when it already is. */
 function libImportKeepBooked_() {

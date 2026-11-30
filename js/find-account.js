@@ -361,7 +361,7 @@ function signChips_() {
     const h = String(USER.handle || '').replace(/^@/, '').trim();
     const who = h ? '@' + h : (SIGN.who || String(USER.name || '').trim());
     const n = USER.pinDots == null ? SIGN_PIN_LEN : USER.pinDots;
-    return [chip(who, 'me-open', 'Your account')].concat(Array.from({ length: n }, (_, i) => dot(i)));
+    return [Object.assign(chip(who, 'me-open', 'Your account'), { x: null })].concat(Array.from({ length: n }, (_, i) => dot(i)));
   }
   if (SIGN.step === 'guest') return [chip('Guest', 'sign-restart', 'Sign in instead')];
   if (SIGN.step === 'join') return [chip(text_('make-an-account'), 'sign-restart', 'Back to sign in')].concat(askChips_('sign-join'));

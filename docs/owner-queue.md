@@ -9,6 +9,7 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [x] 30 Nov: the circle top-right goes; settings are reached through your own account. (PR 862)
 - [x] 30 Nov: "@family." goes; the logo sits above Find. (PR 862)
 - [x] 30 Nov: the Docket lives inside your account. (PR 862)
+- [x] 30 Nov: Claude may improve tools/site-walk.js (detectors, roles, paths, speed) whenever it helps a job, without asking; it stays report-only.
 - [ ] 30 Nov: settings purge: a card stays only if it is a fact about you you can change, or a derived fact you act on.
 - [ ] 30 Nov: Your roles shows the stored roles; client is derived.
 - [ ] 30 Nov: the Reading aloud card goes.
