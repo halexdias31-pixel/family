@@ -28,7 +28,7 @@ const outHash = t => require('crypto').createHash('sha256').update(t).digest('he
 /* FRESH WITHOUT A WALK: what health.js --changed asks before it warns that this file wants re-running. */
 const fresh = () => { try { return fs.readFileSync(STAMP, 'utf8').trim() === inputsHash() + ' ' + outHash(fs.readFileSync(OUT, 'utf8')); } catch (e) { return false; } };
 module.exports = { fresh };
-/* HOW MANY ANSWERS DEEP (owner, 30 Nov: one tap away from what is on screen): the first screen and its answers' questions. Past that the phone
+/* HOW MANY ANSWERS DEEP (owner, 30 Nov: one tap away from what is on screen): the first screen and every screen one tap from it (`walk` records depth 0 and 1). Past that the phone
    narrows the current question's answers itself as each step lands (js/find-quick.js frontWarm_). The whole tree was measured (30 Nov):
    depth 3 is 64 KB (15 KB gzip), 4 is 113 KB (24 KB), the full walk did not finish in 15 minutes: too big to ship once. */
 const DEPTH = 1;
