@@ -6,9 +6,9 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
 2. **OPEN** Drawing pad friction at phone size (line tool, magnifier hit area, snapping): find the real cause in the one pad engine.
 3. ~~One history card~~ already done (4g: kinds.json `acct:progress`, one Progress card).
-3a. **OPEN** "Lesson" is the one name everywhere (owner, 30 Nov): session/job/booking become lesson in words, code names and kinds; data moves with a backup and a no-op re-run; the four families' live lessons keep working.
-4. **OPEN** One form engine: the profile editor's own boxes join the form maker.
-5. **OPEN** Find and people: the name at the top of Find is the login handle; booking asks no questions ("Who is this for?" is a Find step); Staff (Tutor / Coach / Head of Boxing inside) not Tutor; "Add a person" placed where it belongs.
+3a. **OPEN** "Lesson" is the one name everywhere (owner, 30 Nov): session/job/booking become lesson in words, code names and kinds; data moves with a backup and a no-op re-run; the four families' live lessons keep working. 30 Nov: user words done (PR 831); site payment removed (PR 833). The `booking` kind (jobs tab) still holds live waiting-list seats, so it is renamed or folded with the one time model (14, HELD), not before; `session` after the sessions→lessons job runs.
+4. **OPEN** One form engine: settings already draw through formOf_ (formGroupsOf_); left: the repeating shelves (qualifications, jobs, photos) in js/me-shelves.js.
+5. ~~Find and people~~ done: Find greets by handle; booking asks no "Who is this for?" (word deleted 30 Nov); Staff with roles inside; Add a person is an Admin setting.
 6. **OPEN** Marker fixes at the one marker, each a marker case: order-aware named values and ordered phrases; "No, because X" negates only its clause; the 21 Nov traps (up/down words, one word one point, comma lists, typo rule passing different words, [2] mid-point, spaced ~ lists); standard form required.
 7. **OPEN** One loading / nothing here / something broke; one date and time format (UNIFY AFTER 8, 9).
 8. **OPEN** One way to open: every tap that opens something pushes one step, same back gesture, look and code.
