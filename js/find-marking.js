@@ -1,16 +1,20 @@
 /* AN ANSWER CAME BACK (or did not): the card in front, if it was waiting, is drawn again; every other waiting card says
    where things stand without being rebuilt. */
 function libLanded_() {
+  let gone = false;
   try { insLanded_(); } catch (e) { oops_(e, 'find:libLanded_') }
   try {
     document.querySelectorAll('.lib-wait').forEach(el => {
       const x = libItemByKey_(el.getAttribute('data-lib') || '');
+      /* A QUESTION THE LEDGER HAS NO WORDS FOR IS NOT DRAWN (owner, 30 Nov): no "Coming soon" question card; it returns once its words are imported. */
+      if (x && isQ_(x) && libIdsFor_(x).some(t => LIB.gone.has(t))) { el.remove(); gone = true; return; }
       const say = el.querySelector('.lib-say');
       if (say && x && libSlim_(x)) say.innerHTML = libSay_(x);
     });
   } catch (e) { /* a card redrawn mid-change keeps its old note */ }
   if (typeof AT === 'undefined') return;
   const F = finderOf_(AT);
+  if (F && gone) { libRepaintFinder_(F); return; }
   if (F) {
     /* AND THE CARDS AHEAD THAT ARE WHOLE NOW are counted again while they are off the glass, so none changes in front (447). */
     inFinder_(F, () => {

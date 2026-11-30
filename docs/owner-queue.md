@@ -28,6 +28,8 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [ ] 30 Nov: country to papers, mechanical (L11); the hand-collected papers deleted once reproduced.
 - [ ] 30 Nov: portions from my own hand (awaiting his yes).
 - [ ] 30 Nov: exercise shows no sets.
+- [ ] 30 Nov: one line style on the whole site (the solid thin rule); no dotted or dashed lines (maths figures keep theirs).
+- [ ] 30 Nov: a question whose words are not in the Ledger is not listed (no "Coming soon" question).
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.

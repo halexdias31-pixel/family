@@ -22,7 +22,7 @@ function merged(rows, made) {
 }
 
 function run() {
-  const q = IM.cards('questions'), e = QG.emit();
+  const q = IM.cards('questions'), e = QG.emit(undefined, undefined, q.rows);
   const rows = merged(q.rows, e.rows);
   const before = JSON.stringify(q.rows), after = JSON.stringify(rows);
   if (before !== after) IM.writeCards('questions', rows, q.style);
