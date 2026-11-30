@@ -77,7 +77,7 @@ function identsOf(acorn, src) {
 
 /* ---------- THE ROWS A STUDENT CAN REACH: active questions, public joined with private, each with its paper's card */
 function rowsOf() {
-  const pub = read('data/questions.json') || [], priv = read('data-private/questions.json') || {};
+  const pub = read('data/questions.json') || [], priv = Object.assign(require('./lib/site-data.js').genWords(), read('data-private/questions.json') || {});
   const rows = pub.map(r => Object.assign({}, r, priv[r.same_as || r.row_id] || {}));
   const join = ((((require('./lib/site-data.js').json('data/settings/kinds.json') || {}).kinds || {}).question || {}).sheet || {}).lib;
   const j = join && join.joined;
@@ -322,4 +322,4 @@ function run(opts) {
 module.exports = { run, appCode, rowsOf, verdictNames };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["js/**", "!js/shared.js#tag_of", "!js/finder-tags.js", "index.html#files", "data/questions.json", "data-private/questions.json", "data/settings/**", "data/word-freq.json"], "writes": ["data/question-status.json", ".cache/validate-questions.json"]};
+module.exports.io = {"reads": ["js/**", "!js/shared.js#tag_of", "!js/finder-tags.js", "index.html#files", "data/questions.json", "data-private/questions.json", "data/gen/*.json", "data/settings/**", "data/word-freq.json"], "writes": ["data/question-status.json", ".cache/validate-questions.json"]};
