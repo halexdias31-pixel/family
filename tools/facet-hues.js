@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 /* THE PIECE OF FIND THAT HOLDS TAG_OF (1040); none is a stop below, never a silent skip. */
-const FIND = (require('./find-src.js').findFiles().map(f => path.join(ROOT, f)).find(f => /^const TAG_OF = /m.test(fs.readFileSync(f, 'utf8')))) || path.join(ROOT, 'js', 'find-bundles.js'), GRAPH = path.join(ROOT, 'data', 'facet-graph.json');
+const FIND = (require('./find-src.js').findFiles().concat(['js/shared.js']).map(f => path.join(ROOT, f)).find(f => /^const TAG_OF = /m.test(fs.readFileSync(f, 'utf8')))) || path.join(ROOT, 'js', 'find-bundles.js'), GRAPH = path.join(ROOT, 'data', 'facet-graph.json');
 const MAX_NODES = Number(process.env.FH_NODES) || 700, MAX_DEPTH = 8, MAX_CHILDREN = 12;
 
 /* GREEDY, MOST-CONNECTED FIRST; among the colours a facet may take, the one fewest facets wear yet, so menus spread over the palette. */
@@ -83,3 +83,5 @@ async function run() {
 }
 module.exports = { run };
 if (require.main === module) run().then(() => process.exit(0), e => { console.error('facet-hues: ' + (e && e.stack || e)); process.exit(2); });
+/* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
+module.exports.io = {"reads": ["js/**", "!js/finder-tags.js", "data/**", "data-private/**", "index.html#files", "style.css", "tools/lib/payload.json"], "writes": ["js/shared.js#tag_of", "data/facet-graph.json"]};

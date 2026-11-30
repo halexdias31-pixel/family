@@ -69,3 +69,5 @@ function run() {
 }
 module.exports = { make, run };
 main(module, run);
+/* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
+module.exports.io = {"reads": ["data/settings/kinds.json", "data/bible/**", "data/orthodox/**"], "writes": ["data/tracks.json"]};

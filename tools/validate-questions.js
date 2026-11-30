@@ -321,3 +321,5 @@ function run(opts) {
 }
 module.exports = { run, appCode, rowsOf, verdictNames };
 if (require.main === module) run();
+/* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
+module.exports.io = {"reads": ["js/**", "!js/shared.js#tag_of", "!js/finder-tags.js", "index.html#files", "data/questions.json", "data-private/questions.json", "data/settings/**", "data/word-freq.json"], "writes": ["data/question-status.json", ".cache/validate-questions.json"]};

@@ -8,10 +8,9 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'backend/cards-gen.gs');
 /* THE CODE IS NOT COPIED (owner queue 29 Nov, unification 2: one codebase front and back): the pure functions both sides run live once, in
    js/shared.js and the whole pure site files backend/files.json names (`../js/...`), which pullFromGitHub writes into Apps Script as they stand.
-   What is left here is DATA: two generated tables the site keeps in its own files (the words, each facet's hue), and the json-made tables below. */
+   What is left here is DATA: the words table the site keeps in js/core.js, and the json-made tables below. */
 const TAKE = [
   ['js/core.js', ['WORDS_FILE']],
-  ['js/find-bundles.js', ['TAG_OF']],
 ];
 /* THE EMAIL'S COLOURS, FROM style.css `:root` (20 Nov): DIGEST_INK, each email name as the token it draws; `--email-*` where the email needs its own. */
 const DIGEST_INK_TOKENS = { page: 'bg', pane: 'email-pane', paneLine: 'email-pane-line', card: 'raised', line: 'line', ink: 'ink', dim: 'dim',
@@ -181,3 +180,5 @@ function run() {
 }
 module.exports = { cardTags, run, build, formsBlock, FORMS_RE, inkOf, cssTokens, DIGEST_INK_TOKENS };
 if (require.main === module) run();
+/* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
+module.exports.io = {"reads": ["data/settings/**", "style.css", "js/core.js#words", "tools/lib/lib-files.js"], "writes": ["js/qtypes.js#qengine", "js/form.js#forms", "js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};

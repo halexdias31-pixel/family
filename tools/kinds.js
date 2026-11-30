@@ -52,3 +52,5 @@ function run() {
 }
 module.exports = { run };
 main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the front doors are Docket and Find, no kind placed by hand; the settings registry is whole'));
+/* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
+module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/actions.json", "data/settings/tags.json"], "writes": ["js/kinds.js"]};
