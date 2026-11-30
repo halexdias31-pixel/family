@@ -104,39 +104,52 @@ function rows() {
 }
 
 /* ---------- ON THE PAGE ---------- */
-async function onPage(ids, widths) {
+async function onPage(ids, widths, W) {
   const { chromium } = require(path.join(ROOT, 'node_modules/playwright'));
   const BASE = 'https://atfamily.co.uk/', found = {};
   const b = await chromium.launch();
   for (const w of widths) {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 }, colorScheme: 'dark' });
     await ctx.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('familyUser', JSON.stringify({ name: 'Render Check', personId: 'P-RENDER', role: 'Student', roles: ['student'], token: 'render' })); } catch (e) { /* none */ } });
-    await ctx.route(/script\.google/, rt => rt.fulfill({ contentType: 'application/json', body: '{"success":true,"items":{},"missing":[]}' }));
+    /* THE WORDS AS THE BACKEND SERVES THEM (`item` get): from this copy's own words, so a paper's question is seen whole */
+    await ctx.route(/script\.google/, rt => { let b = {}; try { b = JSON.parse(rt.request().postData() || '{}'); } catch (e) { b = {}; }
+      const items = {}; if (b.action === 'item' && b.door === 'get') (b.ids || []).forEach(t => { const w = W[String(t).replace(/^q:/, '')]; if (w) items[t] = w; });
+      return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, items, missing: [] }) }); });
     await ctx.route(u => u.href.startsWith(BASE), rt => { const f = path.join(ROOT, decodeURIComponent(new URL(rt.request().url()).pathname).replace(/\/$/, '/index.html'));
       return fs.existsSync(f) && fs.statSync(f).isFile() ? rt.fulfill({ path: f }) : rt.continue(); });
+    /* PAGES SIDE BY SIDE (--pages, default 4): the ids dealt round them */
+    const P = Math.max(1, +(process.env.QR_PAGES || 4));
+    await Promise.all([...Array(P).keys()].map(async pi => {
     const page = await ctx.newPage();
     await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(4000);
-    for (const id of ids) {
+    const per = Math.ceil(ids.length / P);
+    for (const id of ids.slice(pi * per, (pi + 1) * per)) {
+      const t0 = Date.now();
       const bad = await page.evaluate(async key => {
-        const x = stuffItemsAll_().find(i => i && i.key === key); if (!x) return ['not reachable in Find'];
-        finderOpen_(x, null, null); await new Promise(r => setTimeout(r, 1200));
+        if (!window.__qrMap) { window.__qrMap = new Map(); stuffItemsAll_().forEach(i => { if (i && i.key) window.__qrMap.set(i.key, i); }); }
+        const x = window.__qrMap.get(key); if (!x) return ['not reachable in Find'];
+        const T0 = performance.now(); finderOpen_(x, null, null); window.__qrT = [performance.now() - T0];
+        /* OPEN WHEN DRAWN: its sheet or its stem on the page (at most 1.5 s), then one frame more for the figure */
+        for (let i = 0; i < 30 && !document.querySelector('.qcard, .kc-question, .qp-sheet'); i++) await new Promise(r => setTimeout(r, 50));
+        window.__qrT.push(performance.now() - T0); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); window.__qrT.push(performance.now() - T0);
         const out = [], seen = new Set();
+        const card = document.querySelector('.qcard');
+        if (card && /words are missing/i.test(card.textContent)) out.push('its words did not come');
         const held = [...document.querySelectorAll('.qp-ans, .qsurf.is-lines, .qp-sheet input, .qp-sheet textarea, figure svg, .qb-stem svg')].filter(e => e.offsetParent);
         /* A FRAME WHOSE ROUND CORNER CUTS WHAT IT HOLDS: the corner's arc, where the frame is drawn (a background, a border or a shadow) */
-        document.querySelectorAll('.page *').forEach(el => {
+        /* only the frames that hold something: each held part's own ancestors up to the page (cheap: no whole-page style walk) */
+        held.forEach(h => { for (let el = h.parentElement; el && !el.classList.contains('page'); el = el.parentElement) {
           const cs = getComputedStyle(el), r = el.getBoundingClientRect();
           const drawn = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || (cs.borderTopStyle !== 'none' && parseFloat(cs.borderTopWidth) > 0) || cs.boxShadow !== 'none';
           const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.width / 2, r.height / 2);
-          if (!drawn || rad < 30 || r.height < 60) return;
-          held.filter(h => el.contains(h) && h !== el).forEach(h => {
-            const q = h.getBoundingClientRect();
-            const corners = [[q.left, q.top], [q.right, q.top], [q.left, q.bottom], [q.right, q.bottom]];
-            const cut = corners.some(([x, y]) => { const cx = x < r.left + rad ? r.left + rad : x > r.right - rad ? r.right - rad : x, cy = y < r.top + rad ? r.top + rad : y > r.bottom - rad ? r.bottom - rad : y;
-              return Math.hypot(x - cx, y - cy) > rad + 1; });
-            const k = 'a round frame (' + (el.className || el.tagName) + ') runs over ' + (h.className.baseVal || h.className || h.tagName);
-            if (cut && !seen.has(k)) { seen.add(k); out.push(k); }
-          });
-        });
+          if (!drawn || rad < 30 || r.height < 60) continue;
+          const q = h.getBoundingClientRect();
+          const cut = [[q.left, q.top], [q.right, q.top], [q.left, q.bottom], [q.right, q.bottom]].some(([x, y]) => {
+            const cx = x < r.left + rad ? r.left + rad : x > r.right - rad ? r.right - rad : x, cy = y < r.top + rad ? r.top + rad : y > r.bottom - rad ? r.bottom - rad : y;
+            return Math.hypot(x - cx, y - cy) > rad + 1; });
+          const k = 'a round frame (' + (el.className || el.tagName) + ') runs over ' + (h.className.baseVal || h.className || h.tagName);
+          if (cut && !seen.has(k)) { seen.add(k); out.push(k); }
+        } });
         /* ANYTHING ELSE DRAWN OVER THE ANSWER BOX OR THE LINES */
         held.filter(h => /qp-ans|is-lines/.test(h.className.baseVal || h.className)).forEach(h => {
           const q = h.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, top = document.elementFromPoint(x, y);
@@ -144,8 +157,11 @@ async function onPage(ids, widths) {
         });
         return out;
       }, 'q:' + id).catch(e => ['could not open: ' + e.message]);
+      if (process.env.QR_TIME) console.log('  ' + id + ' ' + (Date.now() - t0) + 'ms ' + JSON.stringify(await page.evaluate(() => (window.__qrT || []).map(Math.round))));
       if (bad.length) (found[id] = found[id] || []).push(...bad.map(s => s + ' at ' + w + 'px'));
     }
+    await page.close();
+    }));
     await ctx.close();
   }
   await b.close();
@@ -164,10 +180,13 @@ async function run(opts) {
     if (p.length) problems[id] = p;
   });
   if (opts.browser) {
-    /* each generated set with a figure, its first seeds (--seeds, default 3; --all takes papers' figures too) */
-    const bySet = {}; Object.keys(R).filter(id => W[id] && (/^Q-GEN-/.test(id) || opts.all) && (S(W[id].diagram) || S(R[id].figure)) && (!only || only.test(S(R[id].idea_id) + ' ' + S(R[id].dfe)))).forEach(id => { const k = R[id].paper_id; (bySet[k] = bySet[k] || []).push(id); });
-    const pick = [].concat(...Object.values(bySet).map(a => a.slice(0, opts.seeds || 3)));
-    const pg = await onPage(opts.ids || pick, [390, 1280]);
+    
+    const bySet = {}; Object.keys(R).filter(id => W[id] && (!only || only.test(S(R[id].idea_id) + ' ' + S(R[id].dfe)))).forEach(id => { const k = R[id].paper_id; (bySet[k] = bySet[k] || []).push(id); });
+    /* EVERY QUESTION a student can be shown (a generated set: its first --seeds; a paper: every part), split into --shard k/n by place */
+    let pick = [].concat(...Object.keys(bySet).sort().map(k => /^P-FAM-GEN-/.test(k) ? bySet[k].slice(0, opts.seeds || 3) : bySet[k]));
+    if (opts.shard) { const [k, n] = opts.shard.split('/').map(Number), per = Math.ceil(pick.length / n); pick = pick.slice((k - 1) * per, k * per); } /* whole papers together: a paper opened once */
+    console.log('question-render: on the page, ' + pick.length + ' question(s)' + (opts.shard ? ' (shard ' + opts.shard + ')' : ''));
+    const pg = await onPage(opts.ids || pick, [390, 1280], W);
     Object.keys(pg).forEach(id => { problems[id] = (problems[id] || []).concat(pg[id]); });
   }
   const file = { say: 'Generated by tools/question-render.js — do not edit. Each id a student would be shown wrong, with what is wrong; tools/validate-questions.js withholds them.', problems };
@@ -180,7 +199,7 @@ async function run(opts) {
 }
 if (require.main === module) {
   const a = process.argv, val = k => { const i = a.indexOf(k); return i < 0 ? '' : a[i + 1]; };
-  run({ browser: a.includes('--browser'), subject: val('--subject'), seeds: +val('--seeds') || 0, ids: val('--ids') ? val('--ids').split(',') : null, dry: a.includes('--dry') })
+  run({ browser: a.includes('--browser'), subject: val('--subject'), seeds: +val('--seeds') || 0, ids: val('--ids') ? val('--ids').split(',') : null, shard: val('--shard'), dry: a.includes('--dry') })
     .then(p => { if (val('--ids')) val('--ids').split(',').forEach(id => console.log(id + ': ' + (p[id] ? p[id].join('; ') : 'clean'))); })
     .catch(e => { console.error(e); process.exit(1); });
 }
