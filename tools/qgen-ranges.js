@@ -74,4 +74,6 @@ function run() {
 }
 if (require.main === module) run();
 module.exports = { run };
-module.exports.io = { reads: ['data/settings/qgen.json', 'data/settings/curriculum/uk/maths.json', 'data/questions.json', 'data-private/questions.json'], writes: ['data/settings/qgen-ranges.json'] };
+/* ONE WAY ONLY: it reads the board questions' rows and words, never a generated one (Q-GEN rows are skipped), so what gen-questions writes
+   into the same files is not read here (the not-reads), and the ranges come before the generator, never after it. */
+module.exports.io = { reads: ['data/settings/qgen.json', 'data/settings/curriculum/uk/maths.json', 'data/questions.json', 'data-private/questions.json', '!data/questions.json', '!data-private/questions.json'], writes: ['data/settings/qgen-ranges.json'] };
