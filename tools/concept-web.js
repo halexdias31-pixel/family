@@ -115,7 +115,7 @@ function draft(d) {
   const TT = topicTags(concepts, M); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; c.label = TT.label[c.id]; c.order = TT.order[c.id]; c.depth = TT.depth[c.id]; });
   concepts.sort((x, y) => x.order - y.order);
   /* THE NAME CHECK (owner 30 Nov): every name a noun phrase of dictionary words; siblings never share one. */
-  { const CN = require('./lib/concept-name.js'), bad = concepts.filter(c => !CN.ok(c.label, c.from !== 'statement')).map(c => c.id + ' "' + c.label + '"');
+  { const CN = require('./lib/concept-name.js'), bad = concepts.filter(c => !c.wikidata && !CN.ok(c.label, c.from !== 'statement')).map(c => c.id + ' "' + c.label + '"');
     const seen = {}; concepts.forEach(c => { const k = c.rests.join('|') + '#' + c.label.toLowerCase(); if (seen[k]) bad.push(c.id + ' "' + c.label + '" shares its name with sibling ' + seen[k]); seen[k] = c.id; });
     if (bad.length) throw new Error('concept-web: ' + bad.length + ' name(s) refused (not a noun phrase of dictionary words, or a sibling\'s):\n  ' + bad.slice(0, 20).join('\n  ')); }
   return { concepts, asked, ofLeaf, cover };
@@ -140,7 +140,9 @@ function topicTags(concepts, M) {
      position: only siblings (the same umbrellas) with the same name get their next distinguishing noun. */
   const CN = require('./lib/concept-name.js'), K = CN.commands(concepts.filter(c => c.from === 'statement').map(c => c.name));
   const label = {};
-  concepts.forEach(c => { label[c.id] = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: (headingOf && headingOf(c)) || '' }, K) || ''; });
+  /* the world's own name first (owner 30 Nov): the concept's Wikidata item's English label (data/settings/wikidata.json, tools/wikidata-link.js) */
+  const WD = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(ROOT, 'data/settings/wikidata.json'), 'utf8')).links; } catch (e) { return {}; } })();
+  concepts.forEach(c => { if (WD[c.id]) { c.wikidata = WD[c.id].q; label[c.id] = WD[c.id].label.replace(/^./, x => x.toUpperCase()); return; } delete c.wikidata; label[c.id] = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: (headingOf && headingOf(c)) || '' }, K) || ''; });
   /* ORDER: the needs order; a concept after all it needs, ties by depth from the premises, then id. */
   const depth = {}, dOf = id => depth[id] != null ? depth[id] : (depth[id] = 0, depth[id] = 1 + Math.max(-1, ...((by[id] || {}).needs || []).filter(n => by[n.concept]).map(n => dOf(n.concept))));
   const order = {}; concepts.map(c => c.id).sort((a, b) => dOf(a) - dOf(b) || (a < b ? -1 : 1)).forEach((id, i) => { order[id] = i; });
@@ -149,11 +151,11 @@ function topicTags(concepts, M) {
   concepts.forEach(c => {
     const all = [...reach(c.id)], ps = all.filter(i => by[i].from === 'premise').concat(c.from === 'premise' ? [c.id] : []);
     const top = ps.filter(p => !ps.some(q => q !== p && reach(q).has(p)));
-    rests[c.id] = top.length ? [...new Set(top.map(i => label[i]))].sort() : [UNLINKED];
+    rests[c.id] = top.length ? [...new Set(top.sort((a, b) => order[a] - order[b]).map(i => label[i]))] : [UNLINKED];
   });
   /* siblings: the same umbrellas; a shared name takes each one's next distinguishing noun */
   const groups = {}; concepts.forEach(c => { const k = rests[c.id].join('|') + '#' + label[c.id].toLowerCase(); (groups[k] = groups[k] || []).push(c); });
-  Object.values(groups).forEach(g => { if (g.length < 2) return; const taken = new Set(); g.forEach(c => { const x = CN.nextNoun(c, label[c.id], taken, K) || (!taken.has(headingOf(c).toLowerCase()) && headingOf(c).toLowerCase()); if (x) { taken.add(x); label[c.id] += ' (' + x + ')'; } }); });
+  Object.values(groups).forEach(g => { if (g.length < 2) return; const taken = new Set(); g.forEach(c => { const pn = (CN.nameOf(c, K) || '').toLowerCase(); const x = CN.nextNoun(c, label[c.id], taken, K) || (!taken.has(headingOf(c).toLowerCase()) && headingOf(c).toLowerCase()) || (pn && pn !== label[c.id].toLowerCase() && !taken.has(pn) && pn) || String(c.name).replace(/[\[(].*$/, '').trim().toLowerCase(); if (x) { taken.add(x); label[c.id] += ' (' + x + ')'; } }); });
   concepts.forEach(c => { under[c.id] = [...new Set([...reach(c.id)].filter(i => by[i].from !== 'premise').map(i => label[i]))].sort(); });
   return { rests, under, label, order, depth };
 }
@@ -248,4 +250,4 @@ function run() {
 module.exports = { topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
+module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/wikidata.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};

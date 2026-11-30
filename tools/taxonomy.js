@@ -31,7 +31,10 @@ function derivedTopics() {
   const strand = id => { let r = R[id]; while (r && r.heading && R[r.heading]) r = R[r.heading]; return r ? r.name : ''; };
   const tally = {}; C.forEach(c => (c.statements || []).forEach(s => (c.rests || []).forEach(top => { const st = strand(s.replace(/^uk:/, '')); if (top && st) { const m = tally[top] = tally[top] || {}; m[st] = (m[st] || 0) + 1; } })));
   const uk = {}; Object.keys(tally).sort().forEach(top => { uk[top] = Object.keys(tally[top]).sort((a, b) => tally[top][b] - tally[top][a] || (a < b ? -1 : 1))[0]; });
-  return { p, n, uk };
+  /* THE NEEDS ORDER (owner 30 Nov): every name Find shows at a topic level, in the web's order (tools/concept-web.js `order`), never by count */
+  const ord = {}; C.forEach(c => { if (c.label != null && c.order != null && ord[c.label] == null) ord[c.label] = c.order; });
+  ord['Not yet linked'] = C.length;
+  return { p, n, uk, ord };
 }
 /* THE ENGINE GETS THE LEVELS, NOT A SUBJECT'S IDEA REPORT (Maths.ideas, tools/lib/ideas.js): that is build-time data, checked by tools/one-idea.js. */
 function write(t) {

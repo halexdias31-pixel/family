@@ -48,6 +48,7 @@ const STEPS = [
   'taxonomy',     // the one-taxonomy check (rule 1.75, owner 21 Nov): data/settings/taxonomy.json -> js/find-finder.js TAXONOMY; a History paper or topic part outside it, or a subject case in the engine, fails the build
   'tiers',        // kinds.json `tiers` -> shell piece, js/find-finder.js, index.html's LATER/LAZY/OFF
   'validate-questions', // the questions marked by the site's own marker -> data/question-status.json (ok / tutor / broken), marking again only questions whose row or marker code changed
+  'wikidata-link', // each concept's Wikidata item (owner 30 Nov: the world's own name for each idea) -> data/settings/wikidata.json; re-queried only when the concepts' names change, offline the stored links stand
   'word-freq',    // data/pdtexts -> data/word-freq.json
   'words',        // words.json -> js/core.js (cards-gen copies it on)
 ];
