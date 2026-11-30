@@ -1,0 +1,13 @@
+{
+ "sheet": {
+  "tab": "events",
+  "to": "events",
+  "at": "at",
+  "who": "actor",
+  "what": "action",
+  "item": "job_id"
+ },
+ "see": {
+  "who": "admin"
+ }
+}

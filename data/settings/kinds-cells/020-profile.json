@@ -1,0 +1,8 @@
+{
+ "store": {
+  "in": "person",
+  "whose": "target"
+ },
+ "fields": [],
+ "say": "A PERSON'S OWN FIELDS (owner, 29 Nov): declared once as the person form groups (PROFILE_EDITABLE, admins also PROFILE_READONLY) and each field's `chars`; a profile save's refusals, cells and after-steps are ITEM_HOOKS_.profile (post-account.gs profilePre_/profileCells_/profileAfter_)."
+}

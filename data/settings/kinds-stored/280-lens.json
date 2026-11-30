@@ -1,0 +1,13 @@
+{
+ "sheet": {
+  "tab": "lens_log",
+  "to": "events",
+  "at": "at",
+  "who": "by_id",
+  "what": "action",
+  "item": "for_id"
+ },
+ "see": {
+  "who": "admin"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "sheet": {
+  "tab": "health_log",
+  "to": "events",
+  "at": "at",
+  "who": "device",
+  "what": "version",
+  "item": ""
+ },
+ "see": {
+  "who": "admin"
+ }
+}
