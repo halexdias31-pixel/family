@@ -26,7 +26,7 @@ const letter = n => String.fromCharCode(96 + n);
 /* THE PAPER'S OWN NUMBERING, read from the paper, never per board: a label at a line's start in any of the forms papers print it --
    "0 1 . 1" (AQA science), "1 (a)" / "1 (a) (i)" (maths, OCR, Pearson), "1" alone -- and its id is the label as printed with the spaces
    and brackets taken out ("0 1 . 1" → 011, "1 (a)" → 1a), the one rule every imported paper's ids already follow */
-const LABEL = /^\s{0,3}(\d\s?\d?(?:\s\.\s\d(?:\s\.\s\d)?)?)((?:\s*\([a-z]{1,4}\))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
+const LABEL = /^\s{0,3}(\d\s?\d?(?:\s?\.\s?\d(?:\s?\.\s?\d)?)?)\*?((?:\s*\([a-z]{1,4}\))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
 function parts(text, paperId) {
   const base = 'Q-' + paperId.replace(/^P-/, '') + '-', out = [];
   let cur = null, last = 0;
@@ -60,7 +60,78 @@ function parts(text, paperId) {
     .filter((x, i, a) => a.findIndex(y => y.id === x.id) === i);
 }
 
+/* ---------- WORDS, MARKS AND ANSWERS (owner, 30 Nov: the machine's words win over the hand-written ones) ---------- */
+/* A PART'S PLACE, the same however an id spells it: question number, AQA-style sub-part, letters ("0 1 . 2", "1-2", "012" → 1.2; "16ai") */
+function placeOf(q, part) { const m = /^\.?(\d*)([a-z]*)$/.exec(part || ''); return m ? +q + (m[1] ? '.' + +m[1] : '') + m[2] : null; }
+function placeOfId(suffix) {
+  let m = /^S?-?0*(\d+)-(\d+)([a-z]*)$/.exec(suffix); if (m) return +m[1] + '.' + +m[2] + m[3];
+  m = /^0(\d)(\d)([a-z]*)$/.exec(suffix); if (m) return +m[1] + '.' + +m[2] + m[3];
+  m = /^0*(\d+)([a-z]*)$/.exec(suffix); return m ? +m[1] + m[2] : null;
+}
+/* what a page prints that is not the question: answer lines, margins, page furniture, the marks themselves */
+const FURNITURE = /^(?:©.*|turn over.*|do not write .*|blank page|\d{1,3}|\*?[A-Z0-9]{6,}\*?|.*(?:ib\/m|jun|nov)\d{2}\/.*|answer all questions.*|end of questions.*|extra space.*)$/i;
+function words(text) {
+  return text.split('\n').map(l => l.replace(/[[(]\d{1,2}(?: marks?)?[\])]\s*$/, '').replace(/\.{4,}|_{4,}/g, '…').trim())
+    .filter(l => l && !FURNITURE.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
+    .join('\n').replace(/\n{2,}/g, '\n').trim();
+}
+const marksOf = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const html = s => s.split('\n').map(l => '<p>' + esc(l) + '</p>').join('');
+const pdfText = file => execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+
+/* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
+   its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
+async function read(chain, pid) {
+  const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp'), ms = chain.papers.find(x => x.paper_id === pid && x.role === 'ms');
+  if (!qp) return null;
+  const q = parts(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))), pid);
+  /* a mark scheme opens with numbered guidance before its answers: the answers are the run, from a line numbered 1, that reads most parts */
+  let a = [];
+  if (ms) {
+    const lines = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^[ \t]{1,8}(?=\d)/gm, '').split('\n');
+    lines.forEach((l, i) => { if (/^\s{0,3}0?\s?1(?![\d.])/.test(l) || /^\s{0,3}0\s?1\s?\.\s?1/.test(l)) { const r = parts(lines.slice(i).join('\n'), pid); if (r.length > a.length) a = r; } });
+  }
+  const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
+  return q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
+}
+
+/* A PAPER THE MACHINE NOW MAKES: every question we hold on it is read, at its place, with the same marks, with words and an answer.
+   Then the machine's words and answers stand under our ids (ids never change) and the hand-made ones are gone. */
+function judge(heldRows, got) {
+  const byPlace = new Map(got.map(x => [x.place, x]));
+  const pre = heldRows[0].row_id.slice(0, heldRows[0].row_id.lastIndexOf('-', heldRows[0].row_id.length - 1) + 1);
+  const prefix = heldRows.reduce((p, r) => { while (!r.row_id.startsWith(p)) p = p.slice(0, -1); return p; }, heldRows[0].row_id);
+  const base = heldRows.length > 1 ? prefix.slice(0, prefix.lastIndexOf('-') + 1) : pre;
+  const map = [], miss = [];
+  heldRows.forEach(r => {
+    const g = byPlace.get(placeOfId(r.row_id.slice(base.length)));
+    if (!g || !g.words || !g.answer || (Number(r.marks) && g.marks && Number(r.marks) !== g.marks)) miss.push(r.row_id); else map.push([r.row_id, g]);
+  });
+  return { map, miss };
+}
+
+async function words_main(args) {
+  const chain = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/england/chain.json'), 'utf8'));
+  const held = new Map();
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')).forEach(r => { if (r.kind === 'question' && r.paper_id && r.active !== 'False') (held.get(r.paper_id) || held.set(r.paper_id, []).get(r.paper_id)).push(r); });
+  const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
+  const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'));
+  let made = 0, rows = 0, left = 0;
+  for (const pid of pids) {
+    let got; try { got = await read(chain, pid); } catch (e) { left++; continue; }
+    if (!got || !held.has(pid)) { left++; continue; }
+    const { map, miss } = judge(held.get(pid), got);
+    if (miss.length) { left++; if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
+    made++; rows += map.length;
+    if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], { html: html(g.words), answer: html(g.answer), source: 'machine' }); });
+  }
+  if (W) fs.writeFileSync(priv, JSON.stringify(W) + '\n');
+  console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
+}
+
 async function main() {
+  if (process.argv[2] === '--words') return words_main(process.argv.slice(3));
   const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8'));
   const chain = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/england/chain.json'), 'utf8'));
   const known = {};
@@ -80,4 +151,4 @@ async function main() {
   console.log('paper-parse: ' + all[0] + ' ids reproduced, ' + all[1] + ' new, ' + all[2] + ' not read');
 }
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { parts };
+module.exports = { parts, read, judge, placeOf, placeOfId, words };
