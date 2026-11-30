@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/site-walk.js THE SITE, LOOKED AT (owner, 30 Nov: "Claude may look at the site"). Report-only, never a gate.
+/* @family. — tools/site-walk.js THE SITE, LOOKED AT (owner, 30 Nov: "Claude may look at the site"). Report-only by hand; with --fail (CI) a failure fails the run.
    A headless Chromium (playwright) opens the LIVE site (or `--base http://localhost:PORT/` against a local build) as each role (guest,
    child, parent, tutor, admin: a made-up user in localStorage as tools/lib/jsdom-app.js does, the backend answered with
    tools/lib/payload.json; never real learner data) and walks paths it is not given: every old screen name in
@@ -185,4 +185,6 @@ if (require.main === module) (async () => {
   await browser.close();
   console.log('site-walk: ' + BASE + ' depth ' + DEPTH + '; screens ' + Object.keys(count).map(k => k + ' ' + count[k]).join(', ') + '; ' + report.length + ' with failures');
   report.forEach(x => console.log('- [' + x.role + '] ' + x.where + '\n    ' + [...new Set(x.bad)].slice(0, 12).join('\n    ')));
+  /* `--fail` (the Site walk workflow, owner 30 Nov: no check by hand): any failure fails the run, which files an issue. */
+  if (process.argv.includes('--fail') && report.length) process.exitCode = 1;
 })();
