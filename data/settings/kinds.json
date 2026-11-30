@@ -4350,6 +4350,22 @@
    "trips": ["trip_id", "name", "focus", "description", "photo", "link", "provider", "price_per_child", "hours", "min_children", "max_children", "venue", "address", "date", "notice_days", "active", "notes", "trip_id", "place", "ticket_child", "ticket_adult", "travel_per_child", "ratio"],
    "promo_codes": ["code", "type", "value", "absorbed_by", "max_uses", "used", "expires", "active", "notes"]
   },
+  "refsSay": "ONE FACT, ONE CELL (owner, 30 Nov): each field here holds only the id of a record in the named tab, and the one write path (core.gs writeGuard_) refuses anything else; the name, label or price is looked up from that record when read. `typed` names the fields that keep what a person typed (free text), the only fields a person's name may be written into; anywhere else a value equal to a person's full name is refused as a copy.",
+  "refs": {
+   "family": {"parent_id": "people", "child_id": "people"},
+   "receipts": {"person_id": "people"},
+   "events": {"actor": "people", "target": "people"},
+   "people": {"invited_by": "people", "manager": "people"},
+   "post_reactions": {"person_id": "people"}, "post_votes": {"person_id": "people"}, "post_comments": {"person_id": "people"},
+   "push_tokens": {"person_id": "people"}, "favourites": {"person_id": "people"}, "reports": {"person_id": "people"},
+   "applications": {"person_id": "people"}, "exams": {"person_id": "people"},
+   "digest_log": {"learner_id": "people", "parent_id": "people"}
+  },
+  "typed": {
+   "family": ["child_typed"], "jobs": ["for_children"], "events": ["message"], "people": ["name_was", "handle_was"],
+   "applications": ["full_name", "email", "phone", "address", "postcode", "dob", "ref1_name", "ref1_contact", "ref1_email", "ref1_phone", "ref2_name", "ref2_contact", "ref2_email", "ref2_phone"],
+   "digest_log": ["to"]
+  },
   "columnsSay": {
    "people": "---------- THE PEOPLE TAB, REDESIGNED",
    "people.person_id": "who they are",
