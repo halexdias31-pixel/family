@@ -35,4 +35,4 @@ function run() { const w = writeIfChanged(path.join(ROOT, OUT), build()); consol
 module.exports = { run, build };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these). */
-module.exports.io = {"reads": ["data/settings/kinds.json"], "writes": ["data/settings/kinds.schema.json"]};
+module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds/**"], "writes": ["data/settings/kinds.schema.json"]};

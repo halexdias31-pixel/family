@@ -1,0 +1,199 @@
+{
+ "verbs": {"read": {"roles": "tiers", "library": true}, "save": {"roles": ["admin"]}, "delete": {"roles": []}},
+ "tier": "core",
+ "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: a question: its tag line, then its sheet and answer box (.qcard kept for its handlers)", "own": true},
+ "actions": [
+  {"name":"pad-undo","icon":"undo","label":"Undo","note":"the last stroke","cls":"qpad-undo","audience":["anyone"],"offIf":"qKeyOff_","offNote":"not on an answer"},
+  {"name":"qt-pen","cls":"qt-t","icon":"pen","label":"Pen","note":"tap to draw; again to stop","audience":["anyone"]},
+  {"name":"qt-inst","cls":"qt-t","icon":"ruler","label":"Measure","note":"a ruler, then a protractor","audience":["anyone"]},
+  {"name":"read-aloud","cls":"qt-t","icon":"speak","label":"Read aloud","note":"reads the question out","audience":["anyone"]},
+  {"name":"qt-calc","cls":"qt-t","icon":"calc","label":"Calculator","note":"scientific","audience":["anyone"]}
+ ],
+ "facets": [
+  {"field": "bandValue", "label": "grade", "sort_order": 80, "note": "band_type grade", "active": true},
+  {"field": "verified", "label": "answer-checked", "read": {"by": "fn", "col": "verifyTags_.verified"}, "sort_order": 136, "note": "Verified only when the answer was checked against the official scheme AND the question type is complete and machine-marked (388); one tag, not two (owner, 10 Nov); asked before Paper, Question and Part (owner, 29 Oct); OFF 24 Nov (owner, UNIFY item 4: answer checked is the library's bookkeeping, kept out of what a child sees)", "active": false},
+  {"field": "paperSection", "sort_order": 141, "note": "a paper sat in sections (9MA0 Paper 3: A Statistics, B Mechanics); an ordinary facet, asked whenever it splits (owner, 15 Nov)", "active": true},
+  {"field": "qNumber", "label": "question", "sort_order": 142, "note": "Q1, Q2 …; the coverage and 40-answer rules hold it back until a paper or a day is chosen", "active": true},
+  {"field": "qPart", "label": "part", "read": {"by": "fn", "col": "qSplitOf_.part"}, "sort_order": 144, "note": "the part's letter, as the paper prints it", "active": true},
+  {"field": "qSub", "label": "sub-part", "read": {"by": "fn", "col": "qSplitOf_.sub"}, "sort_order": 145, "note": "the roman numeral, as the paper prints it", "active": true},
+  {"field": "marks", "sort_order": 148, "note": "what a question is worth", "active": true},
+  {"field": "needCalc", "label": "calculator", "sort_order": 149, "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart", "active": true},
+  {"field": "source", "read": {"by": "fn", "col": "sourceOf_"}, "sort_order": 160, "note": "who made it, read from the row's company: a worksheet maker (Corbettmaths, @family), or a board for its own past paper (owner, 29 Nov: past paper or @family generated); a maker's sheet has no exam board (O3)", "active": true}
+ ],
+ "source": "data/questions.json + data-private + Ledger lib_questions",
+ "loader": "js/data.js, js/library.js",
+ "sheet": {
+  "tab": "lib_questions",
+  "columns": [
+   "row_id",
+   "id",
+   "paper_id",
+   "question",
+   "part",
+   "year"
+  ],
+  "id": "id",
+  "blob": true,
+  "lib": {
+   "name": "questions",
+   "order": 1,
+   "file": "data/questions.json",
+   "prefix": "q",
+   "key": [
+    "row_id"
+   ],
+   "joined": {
+    "say": "THE PAPER'S CARD, NOT COPIED (owner, 17 Nov): these fields are stored once, on the paper's own row (kind document, same paper_id), and joined onto each of its questions as the file is read (js/library.js libJoinPaper_, the backend's copy in cards-gen.gs). A question keeps one only where it differs (an override); null is none though the paper has one. source_id is read as source_id || paper_id, and dropped where it equals paper_id (21 Nov).",
+    "from": "document",
+    "by": "paper_id",
+    "fields": [
+     "name",
+     "subject",
+     "key_stage",
+     "band_type",
+     "band_value",
+     "company",
+     "exam_board",
+     "level",
+     "document_type",
+     "trackable",
+     "printable",
+     "source_url",
+     "year",
+     "paper",
+     "month",
+     "exam_wave",
+     "tier",
+     "spec_code",
+     "source_id",
+     "exam_date",
+     "pages",
+     "print_required"
+    ]
+   },
+   "private": [
+    "html",
+    "lead",
+    "diagram",
+    "answer",
+    "accept",
+    "choices",
+    "choice_right",
+    "order_ends",
+    "cells",
+    "mark_words",
+    "draw_answer",
+    "examiner_note",
+    "examiner_report",
+    "guide"
+   ]
+  }
+ },
+ "find": {
+  "group": "Learning",
+  "label": "questions",
+  "entries": {
+   "question": {},
+   "answer": {
+    "label": "answers"
+   }
+  },
+  "facets": [
+   "forLabel",
+   "kindLabel",
+   "kindOwn",
+   "subject",
+   "documentType",
+   "level",
+   "keystage",
+   "yearGroup",
+   "bandValue",
+   "examBoard",
+   "tier",
+   "examYear",
+   "examMonth",
+   "examDay",
+   "verified",
+   "paperId",
+   "paperSection",
+   "qNumber",
+   "qPart",
+   "qSub",
+   "marks",
+   "needCalc",
+   "needs",
+   "myAttempt",
+   "source"
+  ]
+ },
+ "shape": "Card", "bodyAs": "question",
+ "card": {
+  "look": "qCardLook_(entry)",
+  "lookElse": "qb",
+  "id": [
+   "row_id",
+   "id"
+  ],
+  "nameTag": false,
+  "tagLook": "qcard-tags",
+  "name": "qCardName_(row)",
+  "tags": [
+   "subject",
+   "exam_board",
+   "level",
+   "key_stage",
+   "year"
+  ],
+  "links": [
+   "paper_id"
+  ],
+  "keep": "qCardKeep_(entry)",
+  "data": "kcQData_(item, entry)",
+  "question": {"stem": "qCardPic_(entry)", "box": {"embed": "qsheet", "look": "qsheet-embed"}, "actions": "qCardTiles_(entry)",
+   "parts": {
+    "say": "THE ONE QUESTION CARD'S PARTS, IN ORDER (owner, 22 Nov: the Sunday email draws what the site draws, nothing of its own): the picture, the tags, the stem's words, the part's words, the options of a pick question, what they answered, the verdict, then the answer. The email's card (digest.gs digestCardMaker_) is made in this order and no other; `site` is the element each part is on the site's card, which tools/one-question-card.js holds both to. No name line: the site's card has none (its number and marks are tags).",
+    "order": ["pic", "tags", "stem", "words", "choices", "theirs", "verdict", "answer"],
+    "site": {"pic": ".kc-pic > *", "tags": ".kc-tags .qtag", "stem": ".qsheet-stem", "words": ".qsheet.qtext", "choices": ".qp-optlist", "theirs": ".qp-ans", "verdict": ".qp-verdict", "answer": ".qans-card"}
+   }},
+  "toolRow": true,
+  "letter": {
+   "say": "THE QUESTION CARD AS THE SUNDAY EMAIL DRAWS IT (57a-62a): renderCard with an inline ink fills these styles, {token} from the email ink and the sizes here; mail clients read inline styles only.",
+   "labels": {
+    "theirs": "Their answer",
+    "right": "Answer"
+   },
+   "sizes": {
+    "radius": 0,
+    "round": 999,
+    "gap": 14,
+    "rule": "#171717",
+    "small": 12,
+    "body": 16
+   },
+   "cut": 2,
+   "perLine": 60,
+   "cls": {
+    "tag": "gi",
+    "verdict": "gi"
+   },
+   "styles": {
+    "card": "border-bottom:1px solid {rule};border-radius:{radius}",
+    "cell": "padding:{gap}px 0;font-size:{body}px",
+    "pic": "margin:0 0 {gap}px",
+    "tags": "font-size:{small}px;line-height:24px;margin:0 0 {gap}px",
+    "tag": "color:{hue};border:1px solid{edge};border-radius:{round}px;padding:0 6px",
+    "label": "margin-gap-px-0-4px",
+    "box": "border:1px solid {paneLine};border-radius:{round}px;padding:4px 14px;color:{ink}",
+    "value": "margin:0;color:{ink}",
+    "line": "margin:0",
+    "stem": "margin:0 0 10px;color:{dim}",
+    "words": "margin:0",
+    "choices": "margin:{gap}px 0 0",
+    "choice": "margin:0 0 4px;color:{ink}",
+    "pick": "font-size:{small}px;font-weight:bold;color:{tone}",
+    "verdict": "margin:{gap}px 0 0;font-weight:bold;color:{tone}"
+   }
+  }
+ },
+ "audience": ["anyone"]
+}

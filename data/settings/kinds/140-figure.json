@@ -1,0 +1,39 @@
+{
+ "shape": "Card", "bodyAs": "person",
+ "source": "data/figures.json (+ portraits.json)",
+ "loader": "js/library.js HIST_DB -> histItem_ as kind people",
+ "find": {
+  "group": "Learning",
+  "label": "library",
+  "facets": [
+   "forLabel",
+   "kindLabel",
+   "subject",
+   "shelf",
+   "histKind",
+   "documentType",
+   "fighter",
+   "decade",
+   "division",
+   "histEra",
+   "histRole",
+   "personName",
+   "personYears",
+   "personFrom"
+  ]
+ },
+ "card": {
+  "look": "person lib-c",
+  "card": "people",
+  "when": "hdb",
+  "tags": [
+   "roles",
+   "eras"
+  ],
+  "links": [
+   "writings",
+   "events"
+  ]
+ },
+ "audience": ["anyone"]
+}

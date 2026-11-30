@@ -82,7 +82,7 @@ function run() {
   checks.push(['its form keeps no draft (a login is never kept on the phone)', () => Object.values(A.forms || {}).every(f => !f.draft)]);
   checks.push(['the move logs nothing', () => !!job && !/Logger\.|console\./.test(bare(job, { comments: true }))]);
   checks.push(['the move ran and was cut: MIGRATIONS keeps its id spent (owner, 29 Nov)', () => /Every job before 29 Nov ran and was cut[^*]*\barchive-28nov\b/.test(acc) && !/id: 'archive-28nov'/.test(acc)]);
-  checks.push(['the Library cards tool and the notepad action are gone', () => !/id: 'libcards'/.test(map) && !/notepad:save/.test(actions) && !/libcards/.test(JSON.stringify(JSON.parse(text('data/settings/kinds.json')).tiers))]);
+  checks.push(['the Library cards tool and the notepad action are gone', () => !/id: 'libcards'/.test(map) && !/notepad:save/.test(actions) && !/libcards/.test(JSON.stringify(require('./lib/kinds-src.js').kindsJson().tiers))]);
   checks.forEach(([name, f]) => { let ok = false; try { ok = f(); } catch (x) { ok = false; } if (!ok) bad.push(name); });
   console.log('archive-move: ' + checks.length + ' rules' + (m ? ' (' + m.said + ')' : '') + '; ' + bad.length + ' broken' + (bad.length ? ': ' + bad.join(' | ') : ''));
   report('archive-move', bad, 'archive rule(s) broken');

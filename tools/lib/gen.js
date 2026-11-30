@@ -3,8 +3,9 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
+const KS = require('./kinds-src.js');
 /* A JSON file under ROOT, or null when it is missing or broken. */
-const read = f => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')); } catch (e) { return null; } };
+const read = f => { try { return f === KS.KINDS ? KS.kindsJson() : JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')); } catch (e) { return null; } };
 /* A value as trimmed text; null and undefined are ''. */
 const S = v => String(v == null ? '' : v).trim();
 /* A MARKED BLOCK: the line holding `begin` is kept, everything after it up to `end` becomes `body`.
