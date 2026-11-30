@@ -26,7 +26,7 @@ const letter = n => String.fromCharCode(96 + n);
 /* THE PAPER'S OWN NUMBERING, read from the paper, never per board: a label at a line's start in any of the forms papers print it --
    "0 1 . 1" (AQA science), "1 (a)" / "1 (a) (i)" (maths, OCR, Pearson), "1" alone -- and its id is the label as printed with the spaces
    and brackets taken out ("0 1 . 1" → 011, "1 (a)" → 1a), the one rule every imported paper's ids already follow */
-const LABEL = /^\s{0,3}(\d\s?\d?(?:\s?\.\s?\d(?:\s?\.\s?\d)?)?)\*?((?:\s*\([a-z]{1,4}\))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
+const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\([a-z]{1,4}\))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
 function parts(text, paperId) {
   const base = 'Q-' + paperId.replace(/^P-/, '') + '-', out = [];
   let cur = null, last = 0;
@@ -90,7 +90,7 @@ async function read(chain, pid) {
   let a = [];
   if (ms) {
     const lines = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^[ \t]{1,8}(?=\d)/gm, '').split('\n');
-    lines.forEach((l, i) => { if (/^\s{0,3}0?\s?1(?![\d.])/.test(l) || /^\s{0,3}0\s?1\s?\.\s?1/.test(l)) { const r = parts(lines.slice(i).join('\n'), pid); if (r.length > a.length) a = r; } });
+    lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?![\d.])/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { const r = parts(lines.slice(i).join('\n'), pid); if (r.length > a.length) a = r; } });
   }
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
   return q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
