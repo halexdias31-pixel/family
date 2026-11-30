@@ -24,6 +24,7 @@ const STEPS = [
   'docket-address', // the private address check (rule 1.75, owner 21 Nov; one list 25 Nov night): the plain-text ?docket= address refuses a wrong or missing token, says the card's order, ticks "done shower" and adds "add milk" to the one list; fails the build
   'docket-onelist', // the one-list Docket (rule 1.75, 1.82, owner 25 Nov night): an 8h item back each third (dkOn_, dkTick_), and docketOneList25NovRun_ in the backend vm merges the two lists into one, names only (a slot item its options' names), backup first, a re-run a no-op; proved by mutation; fails the build
   'facet-hues',   // walks the app over every js/ write above -> TAG_OF, data/facet-graph.json
+  'file-map',     // each file's first `@family. —` line -> docs/file-map.md (the file map, owner 29 Nov)
   'finder-tags',  // walks it again, TAG_OF included -> js/finder-tags.js
   'gen-questions', // data/settings/qgen.json + every data/settings/curriculum/<country>/<subject>.json -> data/questions.json: each mapped template's fixed ten as @family questions, one set per country sub-topic (owner 25 Nov), words in data-private; first, so every later step sees them
   'guest-all',    // the guest check (rule 1.84 by 1.75, owner 28 Nov): signed out, Find holds what a student's does (never anybody's own), a generated maths answer is marked, no save is posted, no price, no admin; --prove breaks each; fails the build
@@ -69,7 +70,7 @@ const ORDER = order_(STEPS);
 if (process.argv.includes('--order')) { console.log(ORDER.join('\n')); process.exit(0); }
 /* THE FAST SET (owner, 28 Nov: "switch to that now"): a change ships once its own checks pass with these — every step that writes what is served
    (generators, bundles, the stamp) and the few that prove the whole site still starts. `--fast a,b` runs FAST plus the named checks, in ORDER. */
-const FAST = ['kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'bundle',
+const FAST = ['file-map', 'kinds', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'bundle',
   'one-action-roles', 'build-stamp'];
 const fastAt = process.argv.indexOf('--fast');
 const PICK = fastAt < 0 ? null : new Set(FAST.concat(String(process.argv[fastAt + 1] || '').split(',').filter(Boolean)));
