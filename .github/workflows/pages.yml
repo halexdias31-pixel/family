@@ -56,7 +56,7 @@ jobs:
         run: |
           { git ls-files; git ls-files --others --ignored --exclude-standard -- bundle style.css style.min.css stamp.txt js/kinds.js data/settings/kinds.schema.json data/settings/permissions.json; echo commit.txt; } \
             | grep -vE '^(\.github/|\.claude/|css/|tools/|backend/|attic/|shots/|node_modules/|data-private/|package(-lock)?\.json$|CLAUDE\.md$|sync\.js$|heavy\.lock$|\.gitignore$|\.ignore$)' \
-            | awk '!/^docs\// || /^docs\/policies\//' > ../served.txt
+            | grep -vE '(^|/)\.gitignore$' | awk '!/^docs\// || /^docs\/policies\//' > ../served.txt
           mkdir -p _site && tar -c -T ../served.txt | tar -x -C _site
           echo "$(wc -l < ../served.txt) files"; ls _site _site/bundle
       - uses: actions/configure-pages@v5

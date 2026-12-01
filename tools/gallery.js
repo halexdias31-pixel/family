@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/gallery.js ONE OF EVERY CARD AND SCREEN, PHOTOGRAPHED, AND COMPARED WITH THE LAST APPROVED SET. § */
+/* @family. — tools/gallery.js ONE OF EVERY CARD AND SCREEN, PHOTOGRAPHED, AND COMPARED WITH THE LAST APPROVED SET. § because: derived */
 'use strict';
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');

@@ -1,48 +1,17 @@
 /* @family. — book.js ONE FILE, SPLIT. § */
 
-
 /* ---------- BOOK § */
 /** Everything on the Book screen, in order. */
 /* `openClassCard` WAS HERE — the coupon card, a torn ticket with a Take one button. Nothing draws
    one: the open classes are a dropdown on the booking form, not a kind in Find. */
 
-
 /* ---------- YOUR SESSIONS CAME BACK TO THIS COLUMN, AND THE NOTE ABOVE IS WHY IT HAD TO § */
 /* ---------- THE ORDER IS ONE FUNCTION, BECAUSE TWO THINGS NEED TO AGREE ABOUT IT § */
-let OPEN_JOB = '';
-
-function myJobsOrdered_() {
-  if (!USER || typeof myJobs_ !== 'function') return [];
-  const mine = myJobs_().slice();
-  /* THE ONE BEING LOOKED AT, IF IT IS NOT ALREADY YOURS. § */
-  const all = (DATA.liveJobs || DATA.jobs || []);
-  const idOf = j => String((j && (j.id || j.jobId)) || '');
-  const open = OPEN_JOB && !mine.some(j => idOf(j) === String(OPEN_JOB))
-    ? all.find(j => idOf(j) === String(OPEN_JOB)) : null;
-  return (open ? [open] : []).concat(mine
-    .sort((a, b) => String((b && b.startDate) || '').localeCompare(String((a && a.startDate) || ''))))
-    /* NOT THE ONE ALREADY UNDER THE FORM. § */
-    .filter(j => !(ASKED_JOB && idOf(j) === String(ASKED_JOB)));
-}
-
-function myJobPages_() {
-  if (typeof jobPage_ !== 'function') return [];
-  return myJobsOrdered_().map(j => jobPage_(j)).filter(Boolean);
-}
 
 /* WHICH PAGE OF THE BOOKING COLUMN A SESSION IS ON, or -1. Page 0 is the form, so the receipts
    start at 1 — read off the same list that builds them rather than counted a second time. */
 
 /* THE RECEIPT FOR THE BOOKING JUST SENT — see `ASKED_JOB` above for why it is one and not a list. § */
-function askedBlock_() {
-  if (!ASKED_JOB) return '';
-  const jobs = (DATA && (DATA.liveJobs || DATA.jobs)) || [];
-  const j = jobs.find(x => String((x && (x.id || x.jobId)) || '') === String(ASKED_JOB));
-  if (!j) return '';
-  /* WITH ITS TILES: the bare receipt left the booking just sent with no Accept, Apply or pick (owner, 8 Nov). */
-  if (typeof jobPage_ === 'function') return jobPage_(j);
-  return typeof jobReceipt === 'function' ? jobReceipt(j) : '';
-}
 
 /* ---------- WHEN A SESSION IS OVER § */
 function jobIsPast_(j) {
@@ -59,7 +28,6 @@ function jobIsPast_(j) {
 /* ---------- A LIVE CLASS IS ONE THAT IS ACTUALLY RUNNING § */
 const liveJobs_ = () => myJobs_()
   .filter(j => !jobIsPast_(j) && jobStage_(j) === 'receipt');
-
 
 /* ---------- ONE WIDGET PER SESSION, NOT ONE WIDGET OF SESSIONS § */
 function liveWidgets_() {
@@ -136,15 +104,6 @@ function jobDates_(j) {
 }
 
 /** Does this job meet on this date? See the note above for the answers and their order. */
-function jobOn_(j, date) {
-  const d = new Date(date); d.setHours(0, 0, 0, 0);
-  if (jobDays_(j).indexOf((d.getDay() + 6) % 7) === -1) return false;
-  const list = jobDates_(j);
-  if (list.length) return list.some(x => x.getTime() === d.getTime());
-  const from = parseDMY(j.startDate), to = parseDMY(j.endDate);
-  return (!from || d >= from) && (!to || d <= to);
-}
-
 
 /* ---------- REPAINTING BOOK WITHOUT LOSING THE PLACE § */
 /* ---------- REPAINTING THE BOOKER, WHEREVER IT IS § */
@@ -191,7 +150,6 @@ const BOOK_FIND = { done: {}, days: [], started: false, more: '', day: '', pin: 
 
 /* ---------- THE ONE YOU JUST ASKED FOR § */
 let ASKED_JOB = '';
-
 
 /* The day codes the availability grids are written in. `m16` is Monday at four. */
 const SLOT_DAYS = SHARED_SETTINGS.days;

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+/* @step fast — a css rule must win by its selector, not its place: ties over main's count fail (owner, 30 Nov) */
 /* @family. — tools/css-order.js A RULE WINS BY ITS SELECTOR, NOT ITS PLACE (owner, 30 Nov): the stylesheet's pieces (css/*.css) still join in their
    number order, and that order still decides some ties. This finds each one: two rules in the same @media/@supports context, whose
    selectors have the same subject (the rightmost compound, the element they style) and the same specificity, setting the same property to
    different values: whichever comes later wins, by position alone. Each is written to docs/css-order.md (git-ignored). The build fails only
    when a change adds a tie over main's count (main's css/ read from git), so the ties retire as they are touched and none is added; when
-   none is left, the numbers can go. Usage: node tools/css-order.js [--count] */
+   none is left, the numbers can go. Usage: node tools/css-order.js [--count] because: purpose */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { ROOT, report, main } = require('./lib/gen.js');

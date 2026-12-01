@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the questions marked by the site's own marker -> data/question-status.json (ok / tutor / broken), marking again only questions whose row or marker code changed */
 /* @family. — tools/validate-questions.js: EVERY QUESTION A STUDENT CAN REACH, MARKED BY THE SITE'S OWN MARKER AGAINST ITS OWN KEY (owner, 17 Nov).
    Pure node, no network. Reads data/questions.json joined with data-private/questions.json (and each paper's card, as libJoinPaper_ does),
    loads the app's own functions (library.js libQuestion_, find-marking.js mark_, find-pen.js DRAW_MARK ...) out of js/ into a vm, and gives each
@@ -8,7 +9,7 @@
      tutor   UNMARKED BY DESIGN: a level-marked essay or long answer (6+ marks, or a levels mark scheme) with a model answer; marked by the tutor.
      broken  no key, the key fails its own model answer (or passes a wrong one), a figure it needs is missing, or no question text.
    Writes data/question-status.json (public: ids and verdicts only, never content) — the site reads it (js/library.js libStatus_) and
-   never offers a broken question to a student. Prints the counts by subject and paper. tools/build.js runs it. */
+   never offers a broken question to a student. Prints the counts by subject and paper. tools/build.js runs it. because: purpose */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { ROOT, read, S } = require('./lib/gen.js');

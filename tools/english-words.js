@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — English Appendix 1 (the stored KS1–2 English programme of study) -> data/settings/english-words.json (the spelling lists, affixed words, contractions) and data/settings/qgen-english.json (one template per list, its words in it) */
 /* @family. — tools/english-words.js THE ENGLISH WORD LISTS, READ FROM THE GOVERNMENT'S OWN APPENDIX 1 (owner, 30 Nov: "words come from templates;
    nothing is written by hand or by AI"). Input: the stored text of the KS1–2 English programme of study (data/settings/curriculum/uk/sources/
    english-nc-ks12.tsv, tools/spec-read.js; Crown copyright, Open Government Licence v3.0), whose English Appendix 1: Spelling is a table per
@@ -23,7 +24,7 @@
                                       those novels (KS1 30–60 words … KS4 180–280), "title¦passage": the tutor-marked tasks' material
      contract                         every example word with an apostrophe of a row about contractions, as "word|full" (n't is not, 'll will,
                                       's is, 're are, 've have, 'd would, 'm am; the full form's first word must be one of the 2,000 commonest words)
-   Run by tools/build.js (generators). */
+   Run by tools/build.js (generators). because: derived */
 'use strict';
 const fs = require('fs');
 const path = require('path');

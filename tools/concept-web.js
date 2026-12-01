@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the concept web, drafted (docs/concept-web.md, owner 28 Nov: philosophy first), and the UK country view data/settings/views/uk.json (a row per heading or statement: src as printed, ISCED:stage, concepts): maths ideas (taxonomy.json Maths.ideaNames) and the UK maths statements no idea covers -> data/settings/concepts.json, each concept its statements and its needs (rule (a), level order under one heading, stages and ISCED from data/settings/isced.json), each need its rule and reason, each concept its patterns (the templates its statements are bound to), a statement's concepts permanent; nothing the site loads reads it yet */
 /* @family. — tools/concept-web.js THE CONCEPT WEB, DRAFTED (docs/concept-web.md, owner 28 Nov: philosophy first, the web of needs is the top,
    no hand-picked roots; maths first). Writes data/settings/concepts.json mechanically from what exists, never by hand:
    - a concept per maths idea (data/settings/taxonomy.json Maths.ideaNames, the idea_id groups of tools/lib/ideas.js), holding the UK
@@ -10,7 +11,7 @@
    Science statements are not drafted yet: they are counted (gap counter 2). Rules (b) pattern inputs and (c) the document's words are later.
    A concept no country view shows (no statements: a premise below KS1, or beyond A-level) is allowed and is no error (owner 28 Nov: the web
    reaches down to first principles; a root is only a concept that needs nothing).
-   Nothing the site loads reads the file yet (the country tree stays live). Also writes the UK country view, data/settings/views/uk.json (migration step 2). Checked by tools/one-web.js. Run by tools/build.js. */
+   Nothing the site loads reads the file yet (the country tree stays live). Also writes the UK country view, data/settings/views/uk.json (migration step 2). Checked by tools/one-web.js. Run by tools/build.js. because: derived */
 'use strict';
 const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');

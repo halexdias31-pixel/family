@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the science and English webs, drafted (owner 30 Nov): statements -> concepts, needs by level order and the documents' words -> data/settings/concepts-<subject>.json, docs/concept-web-premises.md */
 /* @family. — tools/concept-web-subjects.js THE SCIENCE AND ENGLISH WEBS, DRAFTED (owner 30 Nov: the same way as maths, docs/concept-web.md).
    For each subject with a UK country file and no web of its own yet:
    - CONCEPTS: one per statement (country-file leaf), id `st.<node id>`, named by tools/lib/concept-name.js (its head noun phrase);
@@ -9,7 +10,7 @@
    - IS-A: none yet (it comes from Wikidata through tools/wikidata-link.js once the subject's concepts are linked; counted here);
    - PREMISES: none (hand-written, the one part nothing drafts). The lowest concepts — those that need nothing — are the places premises must
      go under; they are listed, grouped by their government heading, as the owner's question.
-   Writes data/settings/concepts-<subject>.json and docs/concept-web-premises.md. Nothing the site loads reads them yet. */
+   Writes data/settings/concepts-<subject>.json and docs/concept-web-premises.md. Nothing the site loads reads them yet. because: derived */
 'use strict';
 const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');

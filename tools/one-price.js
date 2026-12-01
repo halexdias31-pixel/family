@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+/* @step — the one-price check (rule 1.75, owner 21 Nov): one price formula in js/core-price.js, No preference by openTutors_ (no open_tutor_rate); a hand rate or second sum fails the build */
 /* @family. — tools/one-price.js THE ONE-PRICE CHECK (rule 1.75, owner 21 Nov: one open tutor rate).
    A parent would notice a waitlist seat priced on one rate and a No preference booking on another, so every price sum lives once,
    in js/core-price.js (`priceFrom`, copied whole into backend/cards-gen.gs as `priceCore_`), and No preference is the cheapest tutor who could take it (`openTutors_`, owner 28 Nov).
    Outside core-price.js, js/ or backend/ reading a price row by hand (cfg.open_tutor_rate, cfg.waitlist_extra_seat), typing an
    open-rate constant, or adding a room to a tutor's rate fails the build; inside it, a hand rate constant or literal fallback fails too.
-   tools/build.js runs it. */
+   tools/build.js runs it. because: once */
 'use strict';
 const { text, srcFiles, report, main, bare } = require('./lib/gen.js');
 const HOME = 'js/core-price.js';

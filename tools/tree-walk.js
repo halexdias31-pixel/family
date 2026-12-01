@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — Find's whole tree as code (owner, 30 Nov: no browser walk): every path by nextFacet/facetValues, each chip non-empty, each question a real split, each leaf's first card drawn; ~2 min */
 /* @family. — tools/tree-walk.js FIND'S TREE, CHECKED AS CODE (owner, 30 Nov: "the site-walk shouldn't be a robot clicking a browser").
    Find's whole tree is computed by the app's own functions from data, so it is walked here, in node: the real app in jsdom
    (tools/lib/jsdom-app.js, as tools/finder-tags.js loads it), every path from the root, each node's question asked by `nextFacet` and its
@@ -8,7 +9,7 @@
      a question that splits nothing  every card left has the same answer (the rule: one value never shows)
      a card that will not draw    the first card of each leaf through `stuffCard`, an error or "undefined"/"NaN" in its words
    Not yet: the child (no £) and guest (nothing private) passes, which need the app loaded per role. Out: each failure on its own line, then `tree-walk: N nodes, M leaves, F failures`; --fail exits 1 on any. The browser walk
-   (tools/site-walk.js) stays a small visual sample after deploy: layout and overflow only. */
+   (tools/site-walk.js) stays a small visual sample after deploy: layout and overflow only. because: purpose */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

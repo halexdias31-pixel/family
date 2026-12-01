@@ -1,0 +1,7 @@
+# THIS FOLDER'S OWN IGNORES (owner, 1 Dec: one .gitignore per folder, so parallel jobs never edit the same list). Built on deploy: tools/build.js --fast.
+/file-map.md
+/derive-queue.md
+/co-change.md
+/css-order.md
+/arbitrary.md
+/coverage.md

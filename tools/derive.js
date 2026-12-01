@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — the arbitrariness finder (owner, 29 Nov; mechanical, no AI): data/settings/*.json, style.css, js/, backend/ -> docs/derive-queue.md (duplicated facts, hand orders, hand groupings, typed arithmetic, each typed value classed as given (kinds.json `given_by: "person"`), on/off the style.css scale, or unexplained); report-only: edits no source, never fails the build */
 /* @family. — tools/derive.js THE ARBITRARINESS SCANNER (owner, 29 Nov): mechanical, no AI, REPORT-ONLY. It reads data/settings/*.json, style.css, js/*.js
    and backend/*.gs and lists typed values that could be derived:
      1 duplicated facts  — one significant literal written in two places for one meaning (would be JSON {"$ref":"file#path"}, CSS var(--token))
@@ -7,7 +8,7 @@
      4 typed arithmetic  — a number equal to a+b, a*b or a/b of two other named numbers in its file (would be CSS calc(), JSON {"$calc":"a*b"})
    Every typed value is then classed with no stored list: given (its key is a field declared `given_by: "person"` in data/settings/kinds.json, or
    one of the scale's own inputs --base/--ratio/--finger), on or off the scale (a style.css length, tested against those inputs read from style.css),
-   or unexplained. Writes docs/derive-queue.md only; it never edits a source and never fails the build. No checks (rule 1.75). */
+   or unexplained. Writes docs/derive-queue.md only; it never edits a source and never fails the build. No checks (rule 1.75). because: derived */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, read, text, srcFiles, writeIfChanged } = require('./lib/gen.js');

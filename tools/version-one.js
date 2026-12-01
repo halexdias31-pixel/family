@@ -2,7 +2,7 @@
 /* @family. — tools/version-one.js ONE VERSION, ONE CLEAN LOAD, NEVER A LOOP (owner, 1 Dec). Runs index.html's versionCheck_ block
    in a sandbox through every mismatch (page behind, bundle from an old edge copy, both, the new page not yet served, stamp.txt
    unreachable, a bfcache return) and fails if any ends in more than one navigation, a navigation loop, or silence where a screen
-   would otherwise spin. Also holds tools/build-stamp.js's seal to stopping a mismatched bundle before its code runs. */
+   would otherwise spin. Also holds tools/build-stamp.js's seal to stopping a mismatched bundle before its code runs. because: once */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');

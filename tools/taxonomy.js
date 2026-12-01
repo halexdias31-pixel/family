@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+/* @step fast — the one-taxonomy check (rule 1.75, owner 21 Nov): data/settings/taxonomy.json -> js/find-finder.js TAXONOMY; a History paper or topic part outside it, or a subject case in the engine, fails the build */
 /* @family. — tools/taxonomy.js THE ONE-TAXONOMY CHECK (rule 1.75, owner 21 Nov: ONE LIBRARY SHAPE BY TAXONOMY; unify batch 3 job L).
    Each subject's levels live in data/settings/taxonomy.json; this writes them into js/find-finder.js (TAXONOMY), whose one engine
    `taxonomyRead_` reads them. A child would notice a paper or card no menu reaches, so this fails the build if a History past paper
    (data/questions.json) names a board, level, spec or component outside the taxonomy, a History topic holds a part outside it, the
    boards leave the order AQA, Edexcel, OCR, or a subject case (a quoted subject name, HTOP_PARTS, a hand histKind/histPart reader)
-   comes back in the Find/library code. tools/build.js runs it before the bundle. */
+   comes back in the Find/library code. tools/build.js runs it before the bundle. because: derived */
 'use strict';
 const SD = require('./lib/site-data.js');
 const fs = require('fs'), path = require('path');

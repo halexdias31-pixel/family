@@ -1,4 +1,4 @@
-/* @family. — tools/find-src.js FIND IS SEVERAL FILES (1040): the checks read them as one text, in index.html's order, so a cut never loses a check its subject. */
+/* @family. — tools/find-src.js FIND IS SEVERAL FILES (1040): the checks read them as one text, in index.html's order, so a cut never loses a check its subject. because: small */
 const fs = require('fs'), path = require('path');
 const ROOT_ = path.join(__dirname, '..');
 /* The pieces are FILES entries named find-…; none found is a throw, never an empty pass. */

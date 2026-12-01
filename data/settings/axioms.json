@@ -1,0 +1,15 @@
+{
+  "_about": "THE AXIOMS (owner, 1 Dec): every rule and check names one of these in a `because: <id>` tag (tools/because.js lists those that do not). Said once here; CLAUDE.md is their source.",
+  "purpose": { "says": "Children learn.", "source": "CLAUDE.md Purpose" },
+  "lawful": { "says": "The business is lawful.", "source": "CLAUDE.md Bedrock" },
+  "pays": { "says": "The business pays for itself.", "source": "CLAUDE.md Bedrock" },
+  "owner-worry": { "says": "The owner is without worry.", "source": "CLAUDE.md Bedrock" },
+  "once": { "says": "Say each fact once, at its source; a record holds another's fact only as its id.", "source": "CLAUDE.md Method" },
+  "derived": { "says": "Code works out everything else, by itself; nothing hand-made, no manual step.", "source": "CLAUDE.md Method" },
+  "small": { "says": "Keep every part small and separate.", "source": "CLAUDE.md Method" },
+  "world:isced": { "says": "School levels and ages.", "source": "data/settings/isced.json (UNESCO ISCED)" },
+  "world:dfe": { "says": "Curriculum, specifications and exams.", "source": "DfE / Ofqual / exam board documents" },
+  "world:wikidata": { "says": "Facts about the world.", "source": "Wikidata" },
+  "world:geometry": { "says": "Geometry and arithmetic.", "source": "mathematics" },
+  "world:standards": { "says": "Web, accessibility and data standards.", "source": "W3C / WCAG / ISO / RFC" }
+}

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — what the student sees (owner, 30 Nov): every question's words and figure checked (slots, float noise, -0, raw LaTeX, 1x, choices, impossible values, a figure against its words) -> data/question-render.json, withheld by validate-questions; --browser in CI checks the page */
 /* @family. — tools/question-render.js WHAT THE STUDENT SEES, CHECKED (owner, 30 Nov: "the checker should already know"). validate-questions
    proves a key marks its own answer; this proves the question a student is shown is whole and true. Two passes:
      WORDS AND FIGURE (every question with words in data/gen/*.json or data-private/questions.json; fast, in build --fast):
@@ -11,7 +12,7 @@
        and desktop width; a frame whose rounded corner cuts across what it holds (the answer box, the working lines, the figure), or any
        element drawn over the answer box or the lines, is a failure.
    Out: data/question-render.json {id: [problem, …]} (public: ids and the problem's name only); tools/validate-questions.js withholds every
-   id in it (broken, "what the student sees: …"). --prove shows the sector question of 30 Nov flagged by the old figure and page. */
+   id in it (broken, "what the student sees: …"). --prove shows the sector question of 30 Nov flagged by the old figure and page. because: purpose */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

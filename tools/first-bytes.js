@@ -4,7 +4,7 @@
    boot, and every slice a Find path can fetch (data/q/index.json `slices`), boot and slices each a group of peers. Each is weighed as it travels (gzip); one beyond Tukey's fence on its
    peers' log sizes fails, naming it. The rule is relative so it never needs re-picking as the site grows: a file grows with its peers
    or it is split (tools/split-library.js is the pattern). Code is weighed apart: bundle/first.js may not exceed bundle/later.js, since the
-   first screen calls less than everything after it. Run by CI after the build. */
+   first screen calls less than everything after it. Run by CI after the build. because: derived */
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 /* TUKEY'S FENCE ON LOG SIZES (sizes multiply, so their logs are the scale): a fetch beyond Q3 + 1.5·IQR of its peers' log sizes fails.

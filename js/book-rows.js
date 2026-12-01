@@ -93,7 +93,6 @@ function bookJoin_(raw) {
   });
 }
 
-
 /* Ticking an hour. Adjacent ticks become one session; the grid is redrawn so the summary under it
    keeps up. */
 on('book-slot', el => {
@@ -115,8 +114,6 @@ on('book-block', el => {
   drawBooker();
 });
 
-
-
 /* Answering one. A multi toggles, everything else replaces and moves on. */
 /* ---------- A DROPDOWN ANSWERED § */
 /* ---------- TICKING ONE ANSWER OF SEVERAL § */
@@ -128,22 +125,6 @@ function bookKidsFor_() {
   BOOKING.kids = (BOOKING.kids || []).filter(k => offered.indexOf(norm(k)) !== -1);
 }
 
-function bookToggle_(step, v) {
-  if (v) {
-    const list = BOOKING[step.id] || [];
-    const at = list.findIndex(x => norm(x) === norm(v));
-    if (at === -1) list.push(v); else list.splice(at, 1);
-    /* ---------- KEPT IN THE ORDER THE QUESTION OFFERS THEM, NOT THE ORDER THEY WERE TICKED § */
-    try {
-      const offered = (step.options() || []).map(norm);
-      const at_ = x => { const i = offered.indexOf(norm(x)); return i === -1 ? offered.length : i; };
-      list.sort((a, b) => at_(a) - at_(b));
-    } catch (err) { /* no option list means any value is accepted */ }
-    BOOKING[step.id] = list;
-    if (step.set) step.set(list);
-  }
-}
-
 /* ---------- CHOOSING A CLASS ANSWERS FOUR OTHER QUESTIONS (the `joining` step's `set`) § */
 function joiningSet_() {
   const j = joinedJob_();
@@ -152,8 +133,6 @@ function joiningSet_() {
   BOOKING.loc      = (j && (j.location || j.venue)) || '';
   BOOKING.n        = j ? '1' : '';
 }
-
-
 
 /* NO REDRAW. Every other control on the paper changes what the receipt says, so it repaints; this
    one changes nothing but itself, and repainting would take the cursor out of the box the moment
@@ -170,8 +149,6 @@ document.addEventListener('input', e => {
   BOOKING.note = el.value || '';
   bookKeep_();
 });
-
-
 
 /* THE CARD. Photographs, then every priced row, then the dates, then where it stands. § */
 /* THE ROWS OF THE RECEIPT, AS DATA. § */
