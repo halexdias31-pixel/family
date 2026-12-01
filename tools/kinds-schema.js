@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/kinds-schema.js JSON SCHEMA FOR THE KINDS (owner meta, 29 Nov: standard formats): each kind's declared fields (kinds.json `fields`, `list.fields`) -> data/settings/kinds.schema.json, generated, never typed. */
+/* @family. — tools/kinds-schema.js JSON SCHEMA FOR THE KINDS (owner meta, 29 Nov: standard formats): each kind's declared fields (kinds.json `fields`, `list.fields`) -> data/settings/kinds.schema.json, generated, never typed. because: derived */
 /* kinds.json stays the one source; the save-time check (backend/items.gs itemField_) reads the same declarations; this is their standard (draft 2020-12) form for any outside tool. */
 'use strict';
 const path = require('path');

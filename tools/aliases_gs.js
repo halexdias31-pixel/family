@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* WRITES data/settings/question-aliases.json into js/qaliases.js; tools/cards-gen.js copies it and qAliasMine_ to the backend. tools/build.js runs it. */
+/* WRITES data/settings/question-aliases.json into js/qaliases.js; tools/cards-gen.js copies it and qAliasMine_ to the backend. tools/build.js runs it. because: once */
 const fs = require('fs'), path = require('path');
 const { ROOT, blockInto, writeIfChanged } = require('./lib/gen.js');
 const JS = path.join(ROOT, 'js', 'qaliases.js');

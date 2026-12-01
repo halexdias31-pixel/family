@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/finder-tags.js THE FINDER'S FIRST ANSWERS, COUNTED AT BUILD TIME (546). tools/build.js runs it. */
+/* @family. — tools/finder-tags.js THE FINDER'S FIRST ANSWERS, COUNTED AT BUILD TIME (546). tools/build.js runs it. because: derived */
 /* Runs the real app (check/jsdom-app.js) over every file the finder reads and writes js/finder-tags.js: per view of the library (the */
 /* Bible or not, each age line), the question at the start and after each first answer. The phone paints these while its files arrive. */
 'use strict';

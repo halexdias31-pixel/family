@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/one-action-roles.js THE NO-WIDENING CHECK (rule 1.75, owner 22 Nov: queue step 6). The old action names were folded into */
+/* @family. — tools/one-action-roles.js THE NO-WIDENING CHECK (rule 1.75, owner 22 Nov: queue step 6). The old action names were folded into because: once */
 /* kind:verb items, the old names kept as aliases (kinds.json `posts` `item`). Frozen in tools/data/action-roles-before.json is who might call each */
 /* name before; this reads who may now, from the generated backend tables themselves (PERMISSIONS, ITEM_PERMISSIONS, postActions_, RUNNABLE), */
 /* and fails the build on a name now open to a tier it was not, a name no longer answered, or an item door wider than any old name it stands for. */

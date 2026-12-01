@@ -8,7 +8,7 @@
      a question that splits nothing  every card left has the same answer (the rule: one value never shows)
      a card that will not draw    the first card of each leaf through `stuffCard`, an error or "undefined"/"NaN" in its words
    Not yet: the child (no £) and guest (nothing private) passes, which need the app loaded per role. Out: each failure on its own line, then `tree-walk: N nodes, M leaves, F failures`; --fail exits 1 on any. The browser walk
-   (tools/site-walk.js) stays a small visual sample after deploy: layout and overflow only. */
+   (tools/site-walk.js) stays a small visual sample after deploy: layout and overflow only. because: purpose */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

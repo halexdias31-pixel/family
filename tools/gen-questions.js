@@ -4,7 +4,7 @@
    template's fixed set (tools/lib/qgen.js emit) as ordinary rows, one @family question set per country sub-topic (P-FAM-GEN-*), the words in data-private/questions.json where this machine has it.
    A pure function of the two tables: run twice, nothing changes; edit a template or its node and its questions get new ids; revert and the
    old ids come back. A question no longer made stays, inactive (and its words stay), so an answer saved under it keeps what the child saw.
-   Run first by tools/build.js; held by tools/one-gen.js. */
+   Run first by tools/build.js; held by tools/one-gen.js. because: derived */
 'use strict';
 const fs = require('fs');
 const { main } = require('./lib/gen.js');

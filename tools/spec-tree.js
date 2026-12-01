@@ -13,7 +13,7 @@
        (with every map of the hand file kept where its node keeps its id); otherwise the report says exactly why not;
      - docs/curriculum-gaps.md: every statement data/settings/curriculum/rules.json matches to no generator, per country, subject and level.
    Checks (rule 1.75): each stored text is the one its manifest hashes; the reader and the tree are the same bytes twice in one process and in
-   a fresh one; every rule's skills are templates; every statement is matched or listed; `--prove` breaks each and fails unless caught. */
+   a fresh one; every rule's skills are templates; every statement is matched or listed; `--prove` breaks each and fails unless caught. because: world:dfe */
 'use strict';
 const fs = require('fs');
 const path = require('path');

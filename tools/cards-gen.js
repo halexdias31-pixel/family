@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/cards-gen.js ONE CARD RULE, TWO PLACES (owner, 16 Nov): the Sunday email drifted from the site's cards. */
+/* @family. — tools/cards-gen.js ONE CARD RULE, TWO PLACES (owner, 16 Nov): the Sunday email drifted from the site's cards. because: derived */
 /* run() writes the tables both sides read (kinds, forms, words, hues, inks) into backend/cards-gen.gs; the code itself is shared, not copied. */
 'use strict';
 const SD = require('./lib/site-data.js');

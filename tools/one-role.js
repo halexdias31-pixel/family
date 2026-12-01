@@ -4,7 +4,7 @@
    read them in data/settings/roles.js — and both sides carry the same copy in their generated SHARED block (cards-gen). A parent or child would
    notice a twin drifting as a button the server refuses or a card shown to the wrong person. Counted site-wide over js/*.js and backend/*.gs
    outside the SHARED block: a shared role name defined again, a literal list of role words, or a may rule answered by a hand-written tier
-   comparison fails the build. tools/build.js runs it after cards-gen. */
+   comparison fails the build. tools/build.js runs it after cards-gen. because: once */
 'use strict';
 const vm = require('vm');
 const { text, srcFiles, report, main, bare, SHARED_RE } = require('./lib/gen.js');

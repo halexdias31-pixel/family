@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/words.js THE ONE WORDS FILE (foundation 3): data/settings/words.json, read through text_(key, vars) (core.js). */
+/* @family. — tools/words.js THE ONE WORDS FILE (foundation 3): data/settings/words.json, read through text_(key, vars) (core.js). because: derived */
 /* run() copies it into core.js between the WORDS markers; tools/build.js runs it. */
 'use strict';
 const fs = require('fs'), path = require('path');

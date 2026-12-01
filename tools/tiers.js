@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/tiers.js writes data/settings/kinds.json `tiers` into the code (860): shell.js's TIER_* lists and index.html's LATER and OFF. Turning a widget on is its line in kinds.json `tiers`, then this. tools/build.js runs it. */
+/* @family. — tools/tiers.js writes data/settings/kinds.json `tiers` into the code (860): shell.js's TIER_* lists and index.html's LATER and OFF. Turning a widget on is its line in kinds.json `tiers`, then this. tools/build.js runs it. because: pays */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, writeIfChanged } = require('./lib/gen.js');

@@ -14,7 +14,7 @@
      document's title names; a generated set tagged with a ladder subject the register splits (English at GCSE) → the one subject its
      statements' documents name (`papers`).
    `short`: the curriculum's own short name where it abbreviates a listed subject (taxonomy.json and the spec trees: Maths), for the KS views.
-   No mapping → `unmapped` (docs/arbitrary.md counts it), never guessed. -> js/shared.js SUBJECTS block (both sides). */
+   No mapping → `unmapped` (docs/arbitrary.md counts it), never guessed. -> js/shared.js SUBJECTS block (both sides). because: derived */
 'use strict';
 const fs = require('fs'), path = require('path'), https = require('https');
 const { ROOT, blockInto, writeIfChanged } = require('./lib/gen.js');

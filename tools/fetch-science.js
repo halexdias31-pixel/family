@@ -10,7 +10,7 @@
      - CODATA recommended values (NIST, public domain as a work of the US government, https://physics.nist.gov/cuu/Constants/): the
        physical constants, value and unit.
    Run by hand or by CI when the tables should be refreshed (`node tools/fetch-science.js`); the build only reads the stored tables, so a
-   build never waits on the network. */
+   build never waits on the network. because: world:wikidata */
 'use strict';
 const fs = require('fs');
 const path = require('path');

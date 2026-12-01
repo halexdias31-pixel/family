@@ -3,7 +3,7 @@
    Each kind's sheet (data/settings/kinds.json `sheet`: tab, columns, also, show, and the kind's own fields) says which tab owns which fact.
    A column in one tab that holds another record's fact fails: a person fact (name, email, phone, date of birth) outside `people`, or a column
    spelled <record><fact> (tutorName, venueCity, clientEmail) where <record> lives in another tab and <fact> is one of its columns. Ids are links, not copies.
-   CI runs it (the Checks workflow). */
+   CI runs it (the Checks workflow). because: once */
 'use strict';
 const { read, report, main } = require('./lib/gen.js');
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');

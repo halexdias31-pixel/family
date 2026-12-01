@@ -5,7 +5,7 @@
    dkNowNextOf_/dkSay_. Counted: reads with no, an empty, a wrong and a short token, the read at three clock times, "done shower", "done zebra",
    "add milk" (into the one list, `list` ignored), several in one `what` (26 Nov, Siri: "water, protein and floss" — commas, and, &, plus,
    new lines; each its best match; one already done this cycle said so, not re-ticked; one sentence back), each multi rule proved by mutating the served
-   docketAnswer_; one wrong fails the build. */
+   docketAnswer_; one wrong fails the build. because: lawful */
 'use strict';
 const SD = require('./lib/site-data.js');
 const { text, report, main } = require('./lib/gen.js');

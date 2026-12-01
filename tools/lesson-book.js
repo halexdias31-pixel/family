@@ -9,7 +9,7 @@
    start date to the end date, a bank holiday and a half-term not skipped (owner, 28 Nov), and a weekly lesson with no end date runs until stopped (owner, 29 Nov: its dates go on a year ahead, no end kept); the paid tick is the admin's alone; there is no payment code path for a lesson; the Join button shows the
    Meet link on every copy. And kept from before: booked at once inside the tutor's free time, refused outside it or on a clash, a child or a
    stranger cannot book, live bookings moved (backup first, re-run a no-op). Each rule proved by breaking the result (--prove prints it).
-   No real names or text, by design. Run by tools/build.js. */
+   No real names or text, by design. Run by tools/build.js. because: derived */
 'use strict';
 const vm = require('vm');
 const { report, main, text, COMMENT_RE } = require('./lib/gen.js');

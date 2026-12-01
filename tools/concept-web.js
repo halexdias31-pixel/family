@@ -10,7 +10,7 @@
    Science statements are not drafted yet: they are counted (gap counter 2). Rules (b) pattern inputs and (c) the document's words are later.
    A concept no country view shows (no statements: a premise below KS1, or beyond A-level) is allowed and is no error (owner 28 Nov: the web
    reaches down to first principles; a root is only a concept that needs nothing).
-   Nothing the site loads reads the file yet (the country tree stays live). Also writes the UK country view, data/settings/views/uk.json (migration step 2). Checked by tools/one-web.js. Run by tools/build.js. */
+   Nothing the site loads reads the file yet (the country tree stays live). Also writes the UK country view, data/settings/views/uk.json (migration step 2). Checked by tools/one-web.js. Run by tools/build.js. because: derived */
 'use strict';
 const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');

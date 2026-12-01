@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/docket-private.js A PERSON'S OWN PLAN STAYS THEIRS (owner, 30 Nov: reading plans and prayer texts are his own facts, not code).
    The Docket's code and settings hold no faith content and no person's reading plan: plans live in each person's own todo cell (`plans`).
-   Fails if a Docket file names one, or if the old generated tracks file or its generator comes back. Run in CI (checks.yml). */
+   Fails if a Docket file names one, or if the old generated tracks file or its generator comes back. Run in CI (checks.yml). because: lawful */
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');

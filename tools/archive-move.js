@@ -7,7 +7,7 @@
    notepad cells emptied; a re-run a no-op; the reply names no login. And as a person would see it: an entry is seen by its person (and an admin)
    and no other; a new one is its writer's; another person cannot change it; the form keeps no draft; the kind is declared once, in kinds.json.
    MIGRATIONS runs the job; the Library cards tool and the notepad action are gone. Each rule of the move proved by breaking the result (--prove
-   prints it). No real names, cards or logins here, by design. Run by tools/build.js. */
+   prints it). No real names, cards or logins here, by design. Run by tools/build.js. because: lawful */
 'use strict';
 const { report, main, text, bare } = require('./lib/gen.js');
 const SD = require('./lib/site-data.js');

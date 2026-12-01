@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json (every kind, the front doors in order, and every facet's label and order: SD.facets()). */
+/* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json (every kind, the front doors in order, and every facet's label and order: SD.facets()). because: derived */
 /* Edit the JSON, never js/kinds.js. tools/build.js runs it. */
 'use strict';
 const SD = require('./lib/site-data.js');

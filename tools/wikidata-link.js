@@ -8,7 +8,7 @@
    - the accepted title's Wikidata item (pageprops wikibase_item) is stored beside it as the cross-check.
    A concept no title passes is listed (genus and differentia name it: tools/concept-web.js). Writes data/settings/wikidata.json { links:
    {conceptId: {title, label, q}}, unmatched, key } — never typed; `key` hashes the concepts' names, so it re-queries only when they change.
-   Network: en.wikipedia.org (offline the stored file stands). */
+   Network: en.wikipedia.org (offline the stored file stands). because: world:wikidata */
 'use strict';
 const fs = require('fs');
 const path = require('path');
