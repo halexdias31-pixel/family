@@ -116,7 +116,7 @@ function num(raw) {
 function parseDMY(s) { return dateOf_(s); }
 /* ---------- AND THE WEEKS THEY FALL IN STILL COUNT AS WEEKS § */
 function computeSessionDates(dayName, endDateStr, startDateStr) {
-  const DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+  const DAYS = WEEKDAYS_.map(d => d.toLowerCase());
   const target = DAYS.indexOf(String(dayName||'').toLowerCase().replace(/s$/,''));
   const end = parseDMY(endDateStr);
   if (target < 0 || !end) return [];
@@ -329,8 +329,11 @@ function fmtMoney_(n, style, c) {
   const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency }).format(Math.abs(v));
   return style === 'hour' ? m + '/h' : m;
 }
+/* THE DAYS OF THE WEEK, Sunday first, as the calendar names them (Intl, en-GB): 4 Jan 1970 was a Sunday, day 3 after the epoch. because: world:standards */
+const WEEKDAYS_ = Array.from({ length: 7 }, (_, i) => new Date((i + 3) * 864e5).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }));
+const MON_FIRST_ = WEEKDAYS_.slice(1).concat(WEEKDAYS_.slice(0, 1));
 /* Days of the week, short, Monday first: Mon Tue Wed Thu Fri Sat Sun. */
-const DAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DAYS_SHORT = MON_FIRST_.map(d => d.slice(0, 3));
 const fmtDay_ = v => {
   if (v instanceof Date) return isNaN(v) ? '' : DAYS_SHORT[(v.getDay() + 6) % 7];
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? '').trim());
@@ -485,7 +488,7 @@ function formGaps_(gaps, body) {
 /* ONE CLASH RULE (owner, 26 Nov: the timetable as a tool, no double-booking): a kind's kinds.json `clash` names its id, name, days, start, end */
 /* and term fields; an item sharing a day with another row whose times cross (17:00–18:00 then 18:00–19:00 is fine), the same term or either */
 /* without one, is refused with the clash named. The phone asks it (storeWrite_), the backend again (items.gs itemWrite_; this same code). */
-const CLASH_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const CLASH_DAYS = MON_FIRST_.map(d => d.toLowerCase());
 function clashDays_(v) {
   const s = String(v == null ? '' : v).toLowerCase(), out = [];
   if (/\b(daily|every ?day)\b/.test(s)) return [0, 1, 2, 3, 4, 5, 6];

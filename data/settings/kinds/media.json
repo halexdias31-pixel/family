@@ -1,0 +1,97 @@
+{
+ "shape": "Card",
+ "bodyAs": "item",
+ "source": "SAVED MEDIA (owner, 1 Dec): a person saves any link (a video, a podcast, a song) under a subject; it plays in its own site's official player, opened from the card. Base facts only: the link, what they call it, its subject, their lists. Nothing is downloaded or extracted (lawful).",
+ "list": {
+  "name": "Media",
+  "store": {
+   "tab": "media"
+  },
+  "save": "as-is",
+  "fields": [
+   {
+    "f": "url",
+    "given_by": "person",
+    "type": "text",
+    "max": 2000
+   },
+   {
+    "f": "title",
+    "type": "text",
+    "max": 300
+   },
+   {
+    "f": "subject",
+    "type": "text",
+    "max": 100
+   },
+   {
+    "f": "lists",
+    "type": "text",
+    "max": 1000
+   }
+  ]
+ },
+ "sheet": {
+  "tab": "media",
+  "id": "media_id",
+  "columns": [
+   "media_id",
+   "url",
+   "title",
+   "subject",
+   "lists"
+  ]
+ },
+ "find": {
+  "label": "media",
+  "from": "store",
+  "new": "Save a link",
+  "facets": [
+   "forLabel",
+   "kindLabel"
+  ]
+ },
+ "card": {
+  "look": "kc-facts",
+  "lines": true,
+  "name": "title",
+  "link": "url"
+ },
+ "audience": [
+  "self"
+ ],
+ "forms": {
+  "media-new": {
+   "ask": "find",
+   "store": true,
+   "skip": true,
+   "send": {
+    "t": "Save"
+   },
+   "fields": [
+    {
+     "f": "url",
+     "given_by": "person",
+     "type": "text",
+     "label": "media-url"
+    },
+    {
+     "f": "title",
+     "type": "text",
+     "label": "media-title"
+    },
+    {
+     "f": "subject",
+     "type": "text",
+     "label": "media-subject"
+    },
+    {
+     "f": "lists",
+     "type": "text",
+     "label": "song-lists"
+    }
+   ]
+  }
+ }
+}

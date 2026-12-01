@@ -431,12 +431,12 @@ function findPlaceBack_(F) {
 }
 /* ---------- A KEPT CHIP NOTHING WILL EVER ANSWER § */
 const RETIRED_SHELVES = ['@family. textbooks', 'Icons'];
-/* AN ANSWER THAT WENT, by its facet: the textbooks shelf (347), and `Bundles`, which stopped being a kind to ask for (396). */
-const RETIRED_ANSWERS = { shelf: RETIRED_SHELVES, kindLabel: ['Bundles', 'Icons', 'Inserts', 'Content'], documentType: ['Insert'] };
+/* AN ANSWER THAT WENT, by its facet: the textbooks shelf (347). A what-kind answer no kind holds is dropped by finderSet_ (find-finder.js), never listed here. */
+const RETIRED_ANSWERS = { shelf: RETIRED_SHELVES, documentType: ['Insert'] };
 /* AN ANSWER THAT WAS RENAMED (504): the `Books` shelf is `Writings`; every old hand-made door is behind Find (owner, 28 Nov: two doors). */
 /* A LEVEL CHOSEN BEFORE THE LADDER (owner, 30 Nov) is its key stage now: GCSE is KS4, A-Level KS5 (one stage a level, from the levels table). */
 const MOVED_ANSWERS = { shelf: { Books: BIBLE_SHELF },
-  level: Object.fromEntries(LEVEL_TABLE.filter(e => e.ladder !== false && e.rung && e.stages.length === 1 && e.stages[0] !== e.level).map(e => [e.level, e.stages[0]])), kindLabel: Object.fromEntries(['Practice', 'Library', 'Learn', 'Videos', 'Coming soon', 'Profiles', 'Booking', 'Tools'].map(d => [d, 'Find'])) };
+  level: Object.fromEntries(LEVEL_TABLE.filter(e => e.ladder !== false && e.rung && e.stages.length === 1 && e.stages[0] !== e.level).map(e => [e.level, e.stages[0]])) };
 /* A FACET WHOSE KEPT ANSWERS ARE READ AGAIN by a rule rather than a list: a translation (546). */
 const MOVED_BY_FACET = { wText: f => placeTextMoved_(f) };
 const placeChipMoved_ = f => (f && MOVED_ANSWERS[f.field] && MOVED_ANSWERS[f.field][f.value]
