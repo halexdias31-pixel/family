@@ -81,20 +81,22 @@ function build() {
     F.push(form('fx-unit-' + slug, qs, 'What is the SI unit of {w0}?', r => [r.k], () => keys, () => near, qs.map(r => '^(?=.*(?:\\bunits?\\b|measur|calculat|equation|quantit|relationship|\\bsi\\b))(?=.*\\b' + esc(r.k) + '\\b)')));
   });
   /* THE LIVING THINGS AND THE CONSTANTS (data/science/*.json, fetched from Wikidata and CODATA by tools/fetch-science.js) */
+  const latin = n => /^[A-Z][a-z]+ [a-z]+$/.test(n) || /^[A-Z][a-z]+$/.test(n) && /(idae|inae|us|um)$/.test(n);   /* a scientific name, not a child's word */
   const T = f => { try { return J('data/science/' + f + '.json').rows; } catch (e) { return []; } };
-  const AN = T('animals').filter(r => !/[|'’]/.test(r.name) && /^[A-Za-z][A-Za-z -]+$/.test(r.name)).slice(0, 300), CL = [...new Set(AN.map(r => r.class))].sort();
+  const AN = T('animals').filter(r => !/[|'’]/.test(r.name) && /^[A-Za-z][A-Za-z -]+$/.test(r.name) && !latin(r.name)).slice(0, 300), CL = [...new Set(AN.map(r => r.class))].sort();
   const an = s => (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s;
   F.push(form('fx-an-class', AN, 'Which group of animals is {w0} in: ' + CL.map(c => c + 's').join(', ') + '?', r => [r.name.toLowerCase()], r => r.class + ' | ' + r.class + 's | ' + an(r.class),
     r => CL[(CL.indexOf(r.class) + 1) % CL.length], ['fish, amphibians, reptiles, birds', 'vertebrates?', 'invertebrates?', '\\binsects?\\b', 'classif', 'group(s|ing)? (of )?(living things|animals|organisms)', 'common animals']));
   /* A DIET BY RULE: every main food a plant, herbivore; every one an animal, carnivore; both, omnivore */
-  const by = {}; T('diet').forEach(r => { if (r.kingdom) (by[r.name] = by[r.name] || new Set()).add(r.kingdom); });
-  const DI = Object.keys(by).sort().filter(n => /^[A-Za-z][A-Za-z -]+$/.test(n)).map(n => ({ name: n, diet: by[n].size === 2 ? 'omnivore' : by[n].has('plant') ? 'herbivore' : 'carnivore' }));
+  const by = {}, unknown = new Set(); T('diet').forEach(r => { if (!r.kingdom) unknown.add(r.name); else (by[r.name] = by[r.name] || new Set()).add(r.kingdom); });
+  unknown.forEach(n => { delete by[n]; });   /* a food of no known kingdom (carrion, fruit): the diet is not decided by rule */
+  const DI = Object.keys(by).sort().filter(n => /^[A-Za-z][A-Za-z -]+$/.test(n) && !latin(n)).map(n => ({ name: n, diet: by[n].size === 2 ? 'omnivore' : by[n].has('plant') ? 'herbivore' : 'carnivore' }));
   F.push(form('fx-an-diet', DI, 'Is {w0} a herbivore, a carnivore or an omnivore?', r => [an(r.name.toLowerCase())], r => r.diet + ' | ' + r.diet + 's | ' + an(r.diet), r => (r.diet === 'carnivore' ? 'herbivore' : 'carnivore'),
     ['carnivores?', 'herbivores?', 'omnivores?', 'food chains?', 'food webs?', 'producers?', 'consumers?', 'predators?', '\\bprey\\b']));
-  const FC = T('diet').filter(r => /^[A-Za-z][A-Za-z -]+$/.test(r.name + r.food));
+  const FC = T('diet').filter(r => /^[A-Za-z][A-Za-z -]+$/.test(r.name + r.food) && !latin(r.name) && !latin(r.food) && r.kingdom);
   F.push(form('fx-an-eats', FC, 'In a food chain, {w0} → {w1}. Which is the consumer that eats the other: {w0} or {w1}?', r => [r.food.toLowerCase(), r.name.toLowerCase()], r => r.name.toLowerCase(), r => r.food.toLowerCase(),
     ['food chains?', 'food webs?', 'consumers?', 'predators?', '\\bprey\\b', 'feeding relationships', 'trophic']));
-  const OR = T('organs').filter(r => /^[A-Za-z][A-Za-z -]+$/.test(r.name + r.system));
+  const OR = T('organs').filter(r => /^[A-Za-z][A-Za-z -]+$/.test(r.name + r.system)).map(r => ({ name: r.name.replace(/^human /, ''), system: r.system.replace(/^human /, '') })).filter((r, i, a) => a.findIndex(x => x.name === r.name) === i);
   const sys = [...new Set(OR.map(r => r.system))].sort();
   F.push(form('fx-organ-system', OR, 'Which organ system is the {w0} part of?', r => [r.name.toLowerCase()], r => r.system.toLowerCase() + ' | the ' + r.system.toLowerCase(), r => sys[(sys.indexOf(r.system) + 1) % sys.length].toLowerCase(),
     ['\\borgans?\\b', 'organ systems?', 'digestive system', 'circulatory', 'respiratory system', 'nervous system', 'skeleton', 'body systems?']));

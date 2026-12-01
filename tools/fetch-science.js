@@ -3,7 +3,7 @@
    open structured data, never typed). Writes data/science/<table>.json, each with its `source` (the query or file it came from), `licence`
    and the rows, exactly as the source gives them; tools/spec-facts.js makes the questions from them. Sources:
      - Wikidata (CC0 1.0, https://www.wikidata.org/wiki/Wikidata:Licensing), by SPARQL: the sixty animals most written about (species, by
-       sitelinks) in each class a primary curriculum names, their class; the human organs and the body system each is part of; what
+       sitelinks) in each class a primary curriculum names, their class; the parts of each human body system (a part of the human body whose name ends "system") and the system each is part of; what
        those animals eat (P1034 main food source) and whether each food is an animal or a plant (its taxon tree);
      - CODATA recommended values (NIST, public domain as a work of the US government, https://physics.nist.gov/cuu/Constants/): the
        physical constants, value and unit.
@@ -38,7 +38,8 @@ const Q = {
   ?a rdfs:label ?aLabel FILTER(lang(?aLabel) = "en") ?f rdfs:label ?fLabel FILTER(lang(?fLabel) = "en") }`,
   kingdom: ids => `SELECT ?f ?k WHERE { VALUES ?f { ${ids.map(i => 'wd:' + i).join(' ')} } VALUES ?k { wd:Q729 wd:Q756 } ?f wdt:P171* ?k. }`,
   organs: `SELECT ?o ?oLabel ?s ?sLabel WHERE {
-  ?s wdt:P31 wd:Q712604. ?o wdt:P361 ?s; wikibase:sitelinks ?n. FILTER(?n >= 30)
+  ?s wdt:P361* wd:Q23852; rdfs:label ?sl. FILTER(lang(?sl) = "en" && STRENDS(?sl, " system"))
+  ?o wdt:P361 ?s; wikibase:sitelinks ?n. FILTER(?n >= 15)
   ?o rdfs:label ?oLabel FILTER(lang(?oLabel) = "en") ?s rdfs:label ?sLabel FILTER(lang(?sLabel) = "en") }`,
 };
 
