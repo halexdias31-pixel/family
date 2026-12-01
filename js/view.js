@@ -57,7 +57,7 @@ function kindAsks_() {
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, mine = a => (a.mine ? askPath_(USER, a.mine) : []);
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
     api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && d.success ? askPath_(d, a.path) : mine(a))).catch(() => mine(a))))
-    .then(ls => { DATA[k + 's'] = [].concat(...ls).filter(r => r && typeof r === 'object'); }))).then(() => paint());
+    .then(ls => { DATA[k + 's'] = [].concat(...ls).filter(r => r && typeof r === 'object'); }))).then(() => { kindMake_(); paint(); });
 }
 /* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: events */
 function timeOf_(x) {
@@ -94,3 +94,10 @@ document.addEventListener('submit', e => {
   out.textContent = '…';
   api(body).then(d => { out.textContent = d && d.success ? '✓' : String((d && d.error) || '✗'); if (d && d.success) kindAsks_(); }).catch(() => { out.textContent = '✗'; });
 });
+/* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` field becomes this kind's row, its fields
+   copied by `map` (this field: that one) and `set`; nothing is stored twice. because: once */
+function kindMake_() {
+  const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, rows = k => DATA[k + 's'] || DATA[(K[k].sheet || {}).tab] || [];
+  Object.keys(K).filter(k => K[k].make).forEach(k => { DATA[k + 's'] = [].concat(...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
+    .filter(r => r && r[m.when]).map(r => Object.assign({}, m.set || {}, ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {})))))); });
+}
