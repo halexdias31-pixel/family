@@ -21,6 +21,15 @@ function fetchTo(url, file) {
     go(url, 0);
   });
 }
+/* THE PAPERS TO READ: the country's chain, plus what tools/board-crawl.js found (crawled.json, the crawl run's artifact, when present).
+   A crawled file only adds a paper_id/role the chain lacks; a chain entry is never replaced, so every id stays as it is. */
+function chainOf(country) {
+  const dir = path.join(ROOT, 'data/settings/curriculum', country), chain = JSON.parse(fs.readFileSync(path.join(dir, 'chain.json'), 'utf8'));
+  const f = path.join(dir, 'crawled.json'); if (!fs.existsSync(f)) return chain;
+  const have = new Set(chain.papers.map(x => x.paper_id + '|' + x.role)), add = [];
+  (JSON.parse(fs.readFileSync(f, 'utf8')).papers || []).forEach(x => { const k = x.paper_id + '|' + x.role; if (!have.has(k)) { have.add(k); add.push({ paper_id: x.paper_id, role: x.role, url: x.url, crawled: true }); } });
+  return Object.assign({}, chain, { papers: chain.papers.concat(add) });
+}
 const letter = n => String.fromCharCode(96 + n);
 
 /* THE PAPER'S OWN NUMBERING, read from the paper, never per board: a label at a line's start in any of the forms papers print it --
@@ -170,7 +179,7 @@ function judge(heldRows, got) {
 async function words_main(argv) {
   const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => at < 0 || (i !== at && i !== at + 1));
   const made_rows = [];
-  const chain = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/england/chain.json'), 'utf8'));
+  const chain = chainOf('england');
   const held = new Map();
   JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')).forEach(r => { if (r.kind === 'question' && r.paper_id && r.active !== 'False') (held.get(r.paper_id) || held.set(r.paper_id, []).get(r.paper_id)).push(r); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
@@ -209,7 +218,7 @@ async function words_main(argv) {
 /* --shape <paper_id>...: how a paper and its mark scheme print their numbers, marks and alternatives -- structure only (a line's first
    24 and last 10 characters, for lines that open with a label, a part or OR), so a parser fix can be aimed from CI without the words */
 async function shape(pids) {
-  const chain = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/england/chain.json'), 'utf8'));
+  const chain = chainOf('england');
   for (const pid of pids) for (const role of ['qp', 'ms']) {
     const e = chain.papers.find(x => x.paper_id === pid && x.role === role); if (!e) { console.log(pid + ' ' + role + ': none'); continue; }
     let t; try { t = pdfText(await fetchTo(e.url, path.join(CACHE, pid + (role === 'ms' ? '.ms' : '') + '.pdf'))); } catch (err) { console.log(pid + ' ' + role + ': ' + err.message); continue; }
@@ -223,7 +232,7 @@ async function main() {
   if (process.argv[2] === '--words') return words_main(process.argv.slice(3));
   if (process.argv[2] === '--shape') return shape(process.argv.slice(3));
   const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8'));
-  const chain = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/england/chain.json'), 'utf8'));
+  const chain = chainOf('england');
   const known = {};
   /* our answerable parts per paper (a stem holds no answer: where a transcriber put a stem's words varies, so stems are counted apart) */
   for (const l of fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8').split('\n')) { const m = /"row_id":"((?:S-)?Q-[^"]*)","paper_id":"(P-[^"]*)"/.exec(l); if (m && !/"kind":"preamble"/.test(l)) (known[m[2]] = known[m[2]] || new Set()).add(m[1]); }
