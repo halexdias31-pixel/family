@@ -46,6 +46,7 @@
  "find-figures": "core",
  "find-aloud": "core",
  "access": "core",
+ "view": "core",
  "find-levels": "core",
  "find-account": "core",
  "find-bundles": "core",
