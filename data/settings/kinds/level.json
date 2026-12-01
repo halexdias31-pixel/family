@@ -1,6 +1,6 @@
 {
  "tier": "core",
- "cardFields": {"cls": "is-level", "tiles": "book-with:book:Book", "notes": "drawn from its spec (cardKind_, master template)", "icon": "ruler"},
+ "cardFields": {"tiles": "book-with:book:Book", "notes": "drawn from its spec (cardKind_, master template)", "icon": "ruler"},
  "source": "payload (Ledger people/pricing)",
  "loader": "find-aloud.js",
  "find": {

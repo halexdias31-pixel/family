@@ -1,5 +1,5 @@
 {
- "cardFields": {"cls": "is-widget is-prof", "tiles": "book-with:book:Book", "notes": "the compact one-screen tutor card (547): rate on the name line, subject pills, the map, day pills"},
+ "cardFields": {"tiles": "book-with:book:Book", "notes": "the compact one-screen tutor card (547): rate on the name line, subject pills, the map, day pills"},
  "shape": "Card", "bodyAs": "person",
  "source": "Ledger people tab (role tutor)",
  "loader": "payload -> find-aloud.js",

@@ -1,5 +1,5 @@
 {
- "cardFields": {"cls": "hdb hdb-msc lib-c", "tiles": "file-view:ext:Source", "notes": "drawn from its spec (cardKind_, master template)", "icon": "doc"},
+ "cardFields": {"tiles": "file-view:ext:Source", "notes": "drawn from its spec (cardKind_, master template)", "icon": "doc"},
  "facets": [
   {"field": "wLanguage", "label": "language", "sort_order": 24.08, "note": "every writing (546): the language a text is written in (Greek, Hebrew, English), its own question, never merged with whose translation", "active": true},
   {"field": "histMaterial", "label": "material", "read": {"by": "hist", "col": "material"}, "sort_order": 37.4, "note": "manuscripts only: papyrus, parchment, paper", "active": true},
