@@ -805,7 +805,6 @@ const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cel
 const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (DK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + DK_CYCLE.length; };
 const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
 const dkMarks_ = it => { const o = {}; (Array.isArray(it && it.marks) ? it.marks : []).forEach(s => { const m = /^(.+)=(\d+)$/.exec(String(s)); if (m) o[m[1]] = +m[2]; }); return o; };
-const dkIsDone_ = (i, now) => (dkRep_(i) ? i.doneOn === dkOn_(now) : dkEv_(i) ? !!i.doneOn && i.doneOn === dkSlot_(i, now) : !!(i && i.done));
 function dkOccur_(it, from, to) {
   const s = dkMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
   if (s == null) return [];
@@ -858,7 +857,7 @@ function dkSort_(items, now, leaves) {
   const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
   const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? unknownMin(it) : num(it.minutes));
-  const g = { standing: [], open: [], later: [], missed: [], done: [], when: {} }, ev = {};
+  const g = { standing: [], open: [], later: [], when: {} }, ev = {};
   /* THE FIRST MINUTE (from today's 00:00, at or after `at`) IT MAY START AND STILL FINISH: in its days, its window, and, a `stay` one, with no leave
      over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
   const startAt = (it, at) => {
@@ -881,14 +880,15 @@ function dkSort_(items, now, leaves) {
     if (!it) return;
     /* A STANDING LINE (owner, 28 Nov): never ticked, never gone, above everything, not open work. */
     if (it.standing === true) return g.standing.push(i);
-    if (dkIsDone_(it, now)) return g.done.push(i);
-    /* AN EVENT IS PINNED AT ITS TIME: open (on top) once its occurrence in hand has begun, else later from then; none left, done. */
+    /* NO DONE STATE (owner, 1 Dec: no tick anywhere): an event is pinned at its time, open once its occurrence in hand has begun, else later
+       from then; with none left it has passed and drops out by itself (nothing written). */
     if (dkEv_(it)) { const k = dkSlot_(it, now), m = dkMin_(k) - dkMin_(day);
-      if (!k) return g.done.push(i);
+      if (!k) return;
       if (m <= t) return g.open.push(i);
       if (m < DK_DAY_MIN) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? 0 : num(it.lead)); return; }
       g.later.push(i); g.when[i] = m < 7 * DK_DAY_MIN ? m : null; return; }
-    if (!dkRep_(it) && it.date && String(it.date) < day) return g.missed.push(i);
+    /* A DATED ONE-OFF WHOSE DAY HAS PASSED DROPS OUT BY ITSELF (owner, 1 Dec); an undated one stays until removed. */
+    if (!dkRep_(it) && it.date && String(it.date) < day) return;
     const at = startAt(it, t);
     if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
   });
@@ -977,7 +977,7 @@ function dkRot_(items, i, now) {
     return rows.map((r, k) => { const n = nm(r.name), q = p.lastIndexOf(n); return [r, bought.indexOf(n) >= 0 ? 0 : q < 0 ? 1 : 2, q, k]; })
       .sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(a => a[0]); };
   const cur = (x, rows) => { const has = v => rows.find(r => nm(r.name) === nm(v));
-    return (dkIsDone_(x, now) && x.pick && has(x.pick)) || (x.choseOn === cyc && x.chose && has(x.chose)) || order(x, rows)[0] || null; };
+    return (x.choseOn === cyc && x.chose && has(x.chose)) || order(x, rows)[0] || null; };
   const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
   let style = '';
   if (S.share && S.lead) {
@@ -998,7 +998,7 @@ function dkOption_(it) {
 function dkTitle_(it, now, items) {
   const r = it && it.rotate && Array.isArray(items) ? dkRot_(items, items.indexOf(it), now) : null;
   if (r && r.row) return String(r.row.name);
-  const o = dkIsDone_(it, now) ? String(it.pick || '') : dkOption_(it);
+  const o = dkOption_(it);
   return (String(it.title || '') || 'Untitled') + (o ? ' · ' + o : '');
 }
 /* WHEN A LATER ONE CAN START: "from 09:00" today, "from Sat 09:00" another day, "not this week" never. */
@@ -1009,59 +1009,16 @@ function dkWhen_(at, now) {
   return text_('dk-from', { at: (d ? SHARED_SETTINGS.days[wd][1].slice(0, 3) + ' ' : '') + hhmm });
 }
 function dkNowNextOf_(items, now, leaves) {
-  const g = dkSort_(items, now, leaves), row = (i, tags, missed) => ({ at: String(i), title: dkTitle_(items[i], now, items), missed: !!missed, tags });
-  return { name: text_('docket'), head: text_('docket'), done: text_('dk-all-done'),
-    rows: g.open.map(i => row(i, g.when[i] != null ? [dkWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)])), g.missed.map(i => row(i, [text_('dk-missed')], true))) };
+  const g = dkSort_(items, now, leaves), row = (i, tags) => ({ at: String(i), title: dkTitle_(items[i], now, items), tags });
+  return { name: text_('docket'), head: text_('docket'),
+    rows: g.open.map(i => row(i, g.when[i] != null ? [dkWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)]))) };
 }
 function dkSay_(m) {
   return m.rows.length ? text_('dk-say-now', { name: m.name, first: m.rows[0].title, left: m.rows.length }) : text_('dk-say-over', { name: m.name });
 }
-/* "DONE SHOWER": the open item whose title holds the most of the words said (case ignored, whole words); the first in order on a tie; -1 for none. */
-function dkMatch_(titles, what) {
-  const ws = s => String(s || '').toLowerCase().match(/[a-z0-9]+/g) || [], said = ws(what);
-  let best = -1, most = 0;
-  titles.forEach((t, k) => { const has = new Set(ws(t)), n = said.filter(w => has.has(w)).length; if (n > most) { most = n; best = k; } });
-  return best;
-}
-/* THE ONE TICK: every done path (the card, the private address) ticks through this. Pure: the items, which one, ticked or not, London's now. */
-function dkTick_(items, i, on, now, pick) {
-  const it = items[i];
-  if (!it || it.standing === true) return false;
-  /* A SLOT RECORDS WHICH OPTION (owner, 27 Nov): `pick` (else the least recent, dkOption_) is this tick's and goes to the end of `picks`; an untick takes it off. */
-  /* A ROTATING LINE RECORDS WHAT WAS DONE (owner, 28 Nov: "ticking records what was eaten"): its row (`pick`, else dkRot_'s) goes to the end of `picks`;
-     ticked, it leaves every `bought` list (eaten); an untick takes it off `picks`. */
-  if (it.rotate && String(it.of).trim() === '*') {
-    const r = on ? dkRot_(items, i, now) : null, got = on && r ? r.rows.map(x => String(x.name)) : [], lc = v => String(v).trim().toLowerCase();
-    const off = (on ? got : (Array.isArray(it.pick) ? it.pick : [])).map(lc);
-    it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => off.indexOf(lc(x)) < 0).concat(got);
-    it.pick = got;
-    items.forEach(x => { if (x && x.buys === it.rotate && Array.isArray(x.bought)) x.bought = x.bought.filter(b => got.map(lc).indexOf(lc(b)) < 0); });
-  } else if (it.rotate) {
-    const r = on ? dkRot_(items, i, now) : null, got = on ? String(pick || (r && r.row && r.row.name) || '') : '', was = String(it.pick || ''), lc = v => String(v).trim().toLowerCase();
-    it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => lc(x) !== lc(on ? got : was)).concat(on && got ? [got] : []);
-    it.pick = got;
-    if (got) items.forEach(x => { if (x && x.buys === it.rotate && Array.isArray(x.bought)) x.bought = x.bought.filter(b => lc(b) !== lc(got)); });
-  } else if (Array.isArray(it.options) && it.options.length) {
-    const got = on ? (pick && it.options.indexOf(pick) >= 0 ? pick : dkOption_(it)) : '', was = String(it.pick || '');
-    it.picks = (Array.isArray(it.picks) ? it.picks : []).filter(x => x !== (on ? got : was)).concat(on ? [got] : []);
-    it.pick = got;
-  }
-  /* A TRACK'S BOOKMARK MOVES ONLY ON A TICK (owner, 28 Nov): ticked, each track this cycle reads moves one on, once (`markOn` the cycle and tracks);
-     unticked in that cycle, they move back; never ticked, the same passage next time. */
-  if (dkRep_(it) && Array.isArray(it.tracks) && it.tracks.length) {
-    const c = dkOn_(now), mk = dkMarks_(it), was = String(it.markOn || ''), hit = was.split('=')[0] === c;
-    if (on && !hit) { const ids = [...new Set(dkTrackOf_(it, c).map(x => x.id))]; ids.forEach(t => { mk[t] = (mk[t] || 0) + 1; }); it.markOn = c + '=' + ids.join(','); }
-    else if (!on && hit) { was.slice(c.length + 1).split(',').filter(Boolean).forEach(t => { mk[t] = Math.max(0, (mk[t] || 0) - 1); }); it.markOn = ''; }
-    it.marks = Object.keys(mk).map(t => t + '=' + mk[t]);
-  }
-  if (dkEv_(it)) it.doneOn = on ? dkSlot_(it, now) : '';
-  else if (dkRep_(it)) it.doneOn = on ? dkOn_(now) : '';
-  else { it.done = !!on; it.doneOn = on ? String(now).slice(0, ISO_DAY_LEN) : ''; }
-  return true;
-}
 /* ---------- from js/find-bundles.js ---------- */
 /* EACH FACET'S HUE (tools/facet-hues.js writes this line): a card's tag is `h` + TAG_OF[field], on the site and in the email alike. */
-const TAG_OF = {forLabel: 1, kindLabel: 0, toolName: 3, kindOwn: 2, profileType: 2, settingFor: 1, venueArea: 8, venueFor: 9, venueSize: 10, partnerStatus: 11, foodMeal: 3, foodShop: 4, taskList: 2, taskRepeat: 3, taskDone: 1, subject: 3, shelf: 9, wReligion: 3, histKind: 9, wCollection: 0, histPart: 11, wWork: 9, wSection: 4, wSource: 5, wLanguage: 5, wForm: 1, wAuthor: 11, wText: 6, wBook: 11, wChapter: 7, wUnit: 8, wPrimacy: 2, mScope: 1, mMake: 8, mModel: 10, mGen: 7, mEngine: 4, mSystem: 3, pcType: 3, pcSocket: 2, pcIface: 0, pcLinks: 1, mPhase: 11, mMarket: 9, mYears: 5, mSize: 2, mValves: 4, mBadge: 5, mFuel: 6, mPart: 5, mPrice: 0, cCategory: 7, cGroup: 8, cPeriod: 9, cState: 10, fighter: 11, decade: 11, division: 0, boutRound: 2, boutMethod: 1, boutWinner: 3, boutEvent: 0, histEra: 6, histMaterial: 10, histFormat: 7, histRole: 1, personName: 5, personYears: 6, personFrom: 4, histRepository: 0, histSide: 2, histFound: 8, histDated: 5, histTheatre: 3, required: 7, level: 5, documentType: 6, keystage: 4, yearGroup: 8, bandValue: 0, topic: 4, subTopic: 0, topicPart: 6, topicDetail: 5, topicPoint: 7, examBoard: 9, specTopic: 11, specPoint: 6, tier: 4, examYear: 10, examMonth: 2, examDay: 1, paperId: 6, paperSection: 10, qNumber: 10, qPart: 7, qSub: 8, marks: 4, needCalc: 8, needs: 9, myTried: 7, myResult: 6, source: 10};
+const TAG_OF = {forLabel: 1, kindLabel: 0, toolName: 3, kindOwn: 2, profileType: 2, settingFor: 1, venueArea: 8, venueFor: 9, venueSize: 10, partnerStatus: 11, foodMeal: 3, foodShop: 4, taskList: 2, taskRepeat: 3, subject: 3, shelf: 9, wReligion: 3, histKind: 9, wCollection: 0, histPart: 11, wWork: 9, wSection: 4, wSource: 5, wLanguage: 5, wForm: 1, wAuthor: 11, wText: 6, wBook: 11, wChapter: 7, wUnit: 8, wPrimacy: 2, mScope: 1, mMake: 8, mModel: 10, mGen: 7, mEngine: 4, mSystem: 3, pcType: 3, pcSocket: 2, pcIface: 0, pcLinks: 1, mPhase: 11, mMarket: 9, mYears: 5, mSize: 2, mValves: 4, mBadge: 5, mFuel: 6, mPart: 5, mPrice: 0, cCategory: 7, cGroup: 8, cPeriod: 9, cState: 10, fighter: 11, decade: 11, division: 0, boutRound: 2, boutMethod: 1, boutWinner: 3, boutEvent: 0, histEra: 6, histMaterial: 10, histFormat: 7, histRole: 1, personName: 5, personYears: 6, personFrom: 4, histRepository: 0, histSide: 2, histFound: 8, histDated: 5, histTheatre: 3, required: 7, level: 5, documentType: 6, keystage: 4, yearGroup: 8, bandValue: 0, topic: 4, subTopic: 0, topicPart: 6, topicDetail: 5, topicPoint: 7, examBoard: 9, specTopic: 11, specPoint: 6, tier: 4, examYear: 10, examMonth: 2, examDay: 1, paperId: 6, paperSection: 10, qNumber: 10, qPart: 7, qSub: 8, marks: 4, needCalc: 8, needs: 9, myTried: 7, myResult: 6, source: 10}; // because: small
 
 /* SUBJECTS:start *//* GENERATED by tools/subjects.js from data/settings/subjects-register.json (Ofqual; off-ladder from their own regulator): the one subject list,
 /* GENERATED by tools/subjects.js from data/settings/subjects-register.json (DfE KS1–KS3, Ofqual KS4 up, off-ladder from their own sources):
