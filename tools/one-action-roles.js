@@ -12,8 +12,8 @@ function run() {
   const table = re => { const m = gs.match(re); if (!m) { bad.push('backend/: no ' + re); return {}; } return new Function('return ' + m[1])(); };
   const P = table(/const PERMISSIONS = (\{[\s\S]*?\n\});/), IP = table(/const ITEM_PERMISSIONS = (\{[\s\S]*?\n\});/);
   const names = src => new Set([...((src || '').matchAll(/^\s*'?([\w:]+)'?:/mg))].map(m => m[1]));
-  const posted = names((text('backend/dopost.gs').match(/function postActions_\(\) \{\s*return \{([\s\S]*?)\};/) || [])[1]);
-  const runs = names((text('backend/access.gs').match(/const RUNNABLE = \{([\s\S]*?)\};/) || [])[1]);
+  const posted = names((require('./lib/gs-src.js').gsSrc('dopost').match(/function postActions_\(\) \{\s*return \{([\s\S]*?)\};/) || [])[1]);
+  const runs = names((require('./lib/gs-src.js').gsSrc('access').match(/const RUNNABLE = \{([\s\S]*?)\};/) || [])[1]);
   const wider = (now, was) => (now || []).filter(r => was.indexOf(r) === -1);
   let names_ = 0;
   Object.keys(before.actions).forEach(n => {

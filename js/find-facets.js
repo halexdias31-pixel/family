@@ -17,6 +17,8 @@ const sayCase_ = v => {
 function facetSay_(facet, v) {
   let s = v;
   if (facet && typeof facet.showOf === 'function') { try { s = facet.showOf(v) || v; } catch (e) { s = v; } }
+  /* A SUBJECT IS SAID BY ITS SHORT NAME (SUBJECTS.short, js/shared.js: Mathematics is Maths), the register's name kept as the value. */
+  if (facet && facet.field === 'subject' && typeof SUBJECTS !== 'undefined' && SUBJECTS.short && SUBJECTS.short[s]) s = SUBJECTS.short[s];
   s = sayCase_(s);
   let own = '';
   try { own = facet ? labelOf_('facet-show:' + facet.field, s, '') : ''; } catch (e) { own = ''; }
@@ -317,12 +319,38 @@ function echoInside_(F, G) {
 /* THE NEXT QUESTION, or nothing — ONE PRINCIPLE (owner, 24 Nov): GENERAL BEFORE SPECIFIC. The first facet in the door's one fixed order (facetOrder_) that splits the list. */
 function nextFacet(items) {
   const asked = STUFF.filters.map(f => f.field);
-  /* THE DOORS ARE ALWAYS THE FIRST QUESTION (owner, 28 Nov); what is below them is generated. */
-  if (!asked.length) { const K = facetBy('kindLabel'); if (K) return K; }
-  for (const facet of facetOrder_()) {
-    /* AND ONLY IF ONE OF ITS ANSWERS CHANGES THE LIST (rule 4): every card carrying all of them is no question. */
-    if (asked.indexOf(facet.field) === -1 && !facetWhy_(items, facet) && facetValues(items, facet).length) return facet;
-  }
+  /* NO FIXED DOOR STEP (owner, 30 Nov): the doors are a question like any other, asked when the rule picks them. */
+  /* ONE NEXT QUESTION, THE ONE THAT SPLITS WHAT IS LEFT MOST (owner, 30 Nov): the entropy of its answers over the remaining cards, per answer
+     the eye must read (bits / chips: seventy question numbers carry more bits than practice-or-paper, but each chip says far less).
+     A question must apply to every card left (year, month, day, sub-part wait until past papers are chosen) and have two answers or more;
+     only when none applies to all is the best-covered one asked, its entropy weighted by how many cards it covers. facetOrder_ breaks a tie. */
+  /* A FINER QUESTION WAITS FOR THE ONE IT NESTS IN (rule 2, counted on what is left): B nests in A when each B answer sits inside one A answer
+     and A has fewer answers, so Learning is asked before Questions and a strand before its sub-topics; entropy chooses among the rest. */
+  const live = [], probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean);
+  const scan = full => facetOrder_().forEach((facet, rank) => {
+    if (asked.indexOf(facet.field) !== -1 || live.some(c => c.facet === facet)) return;
+    /* a facet that must answer every card is tried on three first: most fail there, and the long count is spared (a phone's main thread) */
+    if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
+    const n = new Map(), per = []; let covered = 0;
+    for (const x of items) { const l = [...new Set(facetOwn_(facet, x).map(spellKey_))]; per.push(l); if (!l.length) continue; covered++; l.forEach(v => n.set(v, (n.get(v) || 0) + 1)); }
+    if (n.size < 2 || !covered || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
+    let h = 0; n.forEach(c => { const p = c / covered; h -= p * Math.log2(p); });
+    if (!full && covered !== items.length) return;
+    live.push({ facet, rank, per, size: n.size, covered, h });
+  });
+  scan(false);
+  if (!live.length) scan(true);
+  const nests = (B, A) => { if (A.size >= B.size) return false; const up = new Map();
+    for (let i = 0; i < items.length; i++) { if (!B.per[i].length) continue; if (A.per[i].length !== 1) return false;
+      for (const v of B.per[i]) { if (up.has(v) && up.get(v) !== A.per[i][0]) return false; up.set(v, A.per[i][0]); } }
+    return up.size > 0; };
+  const best = { all: null, some: null };
+  live.filter(B => !live.some(A => A !== B && nests(B, A))).forEach(c => {
+    const all = c.covered === items.length, score = (all ? c.h : c.h * c.covered / items.length) / c.size, slot = all ? 'all' : 'some';
+    if (!best[slot] || score > best[slot].score + 1e-9) best[slot] = { facet: c.facet, score };
+  });
+  if (best.all) return best.all.facet;
+  if (best.some) return best.some.facet;
   return null;
 }
 

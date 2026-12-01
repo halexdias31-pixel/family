@@ -196,7 +196,7 @@ function dkItems_() {
 /* THE OWNER'S LEAVE TIMES ON THE PHONE: their own events' (dkLeaves_). */
 /* HIS LESSONS ARE HIS TIME AWAY TOO (owner, 30 Nov: lessons come from bookings, never typed): each lesson he can see, as the event it is
    (its start, rule, cancelled dates and minutes; online at his desk), joins his own events for the plan's leave times. */
-const dkLessonEvents_ = () => (DK.lessons || []).filter(l => l && l.start).map(l => ({ title: String(l.learner || l.title || 'Lesson'), start: String(l.start).slice(0, 16),
+const dkLessonEvents_ = () => (DK.lessons || []).filter(l => l && l.start).map(l => ({ title: String(l.learner || l.title || 'Lesson'), start: String(l.start).slice(0, ISO_MIN_LEN),
   rrule: String(l.rrule || '') + (l.end && !/UNTIL=/i.test(String(l.rrule || '')) ? ';UNTIL=' + String(l.end).replace(/-/g, '') : ''),
   exdate: [].concat(l.exdate || [], l.cancelled || []), minutes: +l.minutes || 0, place: l.meet ? 'desk' : 'out' }));
 const dkLeavesNow_ = () => dkLeaves_(dkLoad_().concat(dkLessonEvents_()), dkNow_());
@@ -317,12 +317,12 @@ const DK_SECTIONS = {
 /* TODAY'S GAPS, TO THE END OF HIS DAY (owner, 30 Nov): the day ends at the latest `until` his own repeating items keep (his facts), else midnight. Busy spans today (minutes from 00:00) from each event's occurrences (its minutes) and each lesson's dates (its minutes, less cancelled), merged; the gaps between now and the last end. Pure. */
 const dkHm_ = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 function dkFree_(items, lessons, now) {
-  const t0 = dkMin_(String(now || '').slice(0, 10)), t = (dkMin_(String(now || '').replace(' ', 'T')) || t0) - t0, busy = [];
+  const t0 = dkMin_(String(now || '').slice(0, ISO_DAY_LEN)), t = (dkMin_(String(now || '').replace(' ', 'T')) || t0) - t0, busy = [];
   if (t0 == null) return [];
   (items || []).forEach(it => { const n = +(it && it.minutes) || 0;
     if (dkEv_(it) && n && /T/.test(String(it.start))) dkOccur_(it, t0 - n, t0 + 1440).forEach(m => busy.push([m - t0, m - t0 + n])); });
   (lessons || []).forEach(l => { const off = [].concat(l.exdate || [], l.cancelled || []), n = +l.minutes || 0;
-    (l.dates || []).forEach(d => { const m = dkMin_(String(d).slice(0, 16)); if (n && m != null && off.indexOf(d) < 0 && m - t0 >= 0 && m - t0 < 1440) busy.push([m - t0, m - t0 + n]); }); });
+    (l.dates || []).forEach(d => { const m = dkMin_(String(d).slice(0, ISO_MIN_LEN)); if (n && m != null && off.indexOf(d) < 0 && m - t0 >= 0 && m - t0 < 1440) busy.push([m - t0, m - t0 + n]); }); });
   const hm = v => { const m = /^(\d\d):(\d\d)$/.exec(String(v || '')); return m ? +m[1] * 60 + +m[2] : null; };
   const ends = (items || []).filter(dkRep_).map(it => hm(it.until)).filter(x => x != null), end = ends.length ? Math.max(...ends) : 1440;
   busy.sort((a, b) => a[0] - b[0]);
@@ -347,7 +347,7 @@ function dkLessonLine_(ls, now) {
   const who = [ls.learner && ls.as !== 'child' ? 'for ' + ls.learner : '', ls.tutor ? 'with ' + ls.tutor : ''].filter(Boolean).join(' ');
   /* ITS PLACE (owner, 28 Nov: one private record) and when to leave for it (`lead` minutes before); WHO IT IS THROUGH when not @family. */
   /* `lead` is worked out by the server (owner, 29 Nov: the route's minutes from the place before it that day, else home; online 0; unknown 15). */
-  const pl = ls.place || null, mins = pl ? (pl.leads && next.slice(0, 16) in pl.leads ? pl.leads[next.slice(0, 16)] : pl.lead) : 0;
+  const pl = ls.place || null, mins = pl ? (pl.leads && next.slice(0, ISO_MIN_LEN) in pl.leads ? pl.leads[next.slice(0, ISO_MIN_LEN)] : pl.lead) : 0;
   const lead = pl && mins > 0 && next ? dkLeave_(next, mins) : '';
   const where = ls.meet ? 'online' : (pl ? [pl.name, pl.address, pl.postcode].filter(Boolean).join(', ') : (ls.venue || ''));
   const theirs = ls.through && !/^@family\.?$/i.test(String(ls.through).trim()) ? 'through ' + ls.through : '';
@@ -359,7 +359,7 @@ function dkLessonLine_(ls, now) {
       data: { id: ls.id, term: ls.term, paid: ls.paid[ls.term] ? '' : '1' } } : null].filter(Boolean)
     /* THE ONE-DATE SWAP (owner, 29 Nov): a learner's brothers and sisters, as the server sends them (`swaps`, siblingsOf), offered for the next lesson only. */
     .concat(next ? [].concat(...Object.keys(ls.swaps || {}).map(out => (ls.swaps[out] || []).map(c => ({ label: c.name + ' instead, that day',
-      act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, 16), out, in: c.id } })))) : []
+      act: 'dk-lswap', cls: 'dk-lswap', data: { id: ls.id, date: next.slice(0, ISO_MIN_LEN), out, in: c.id } })))) : []
     /* WHO CAME (owner, 30 Nov: learners that vary each week): the latest session begun, else the next; everyone by default, changed after. */
     ).concat(dkCameTiles_(ls, now));
   return dkRow_('dkl:' + ls.id, { type: 'text', look: 'dk-lesson', text: (ls.learner && ls.as !== 'child' ? ls.learner + ' · ' : '') + String(ls.title || 'Lesson') + (next ? ' · ' + next.slice(5).replace('T', ' ') : '') },
@@ -368,7 +368,7 @@ function dkLessonLine_(ls, now) {
 }
 function dkCameTiles_(ls, now) {
   if (!ls.varies || !Array.isArray(ls.who) || ls.who.length < 2 || ls.as === 'child' || ls.as === 'learner') return [];
-  const t = String(now || '').replace(' ', 'T'), ds = (Array.isArray(ls.dates) ? ls.dates : []).map(d => String(d).slice(0, 16));
+  const t = String(now || '').replace(' ', 'T'), ds = (Array.isArray(ls.dates) ? ls.dates : []).map(d => String(d).slice(0, ISO_MIN_LEN));
   const at = ds.filter(d => d <= t).pop() || ds.find(d => d > t) || ''; if (!at) return [];
   const full = Math.round(Number(ls.minutes) || 60), half = Math.floor(full / ls.who.length), rec = ls.came && ls.came[at];
   const opts = [['All', ls.who.map(w => w.id + ':' + full).join(',')]].concat(ls.who.map(w => [w.name + ' only', ls.who.map(x => x.id + ':' + (x.id === w.id ? full : 0)).join(',')]),
@@ -469,7 +469,7 @@ on('dk-qadd', el => { const card = el.closest('.card'), inp = card && card.query
   dkLoad_().push({ id: dkNewId_(), title: t.slice(0, SHARED_SETTINGS.limits.docketTextMax) }); dkKeep_(); }); /* NO FOCUS JUMP AFTER (static-2): the add box is where it was, a tap away. */
 /* AN EVENT: its title and first moment (.ics DTSTART); pinned at its time in the plan. A LESSON is booked where its tutor's free time is (the booking form), or an event made one (Make it a lesson). */
 on('dk-qevent', el => { const card = el.closest('.card'), inp = card && card.querySelector('.dk-qadd'), w = card && card.querySelector('.dk-qwhen'),
-    t = String((inp && inp.value) || '').trim(), at = String((w && w.value) || '').slice(0, 16);
+    t = String((inp && inp.value) || '').trim(), at = String((w && w.value) || '').slice(0, ISO_MIN_LEN);
   if (!t || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)) { toast('An event needs a name and a time.'); return; }
   dkLoad_().push({ id: dkNewId_(), title: t.slice(0, SHARED_SETTINGS.limits.docketTextMax), start: at }); dkKeep_(); });
 on('dk-qlesson', () => go('booking'));

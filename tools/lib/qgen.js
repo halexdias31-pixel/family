@@ -104,10 +104,12 @@ const canon = x => Array.isArray(x) ? '[' + x.map(canon).join(',') + ']'
 /* A TEMPLATE BOUND TO ONE COUNTRY'S NODE: the template, its node under the country's key (`gen.key`: the UK's is `dfe`, so its fingerprints and
    ids are the ones it always had), and `_node`, `_key`, `_cc`, `_sub` (outside the fingerprint, kept through a JSON copy). */
 const CU = () => require('./curriculum.js');
+/* A KEY STAGE'S ROW (KS1–KS3: its own key stage, band and level), derived from its name; `gen.rows` may say otherwise */
+const ksRows = L => [].concat(L || []).filter(l => /^KS[1-3]$/.test(l)).reduce((o, l) => { o[l] = { key_stage: l, band_type: 'stage', band_value: l, level: l }; return o; }, {});
 function cfg(e) {
   const g = (e && e.T && e.T.gen) || {}, CC = String(e.country).toUpperCase();
   return { set_prefix: g.set_prefix || SET_PREFIX + CC + '-', row_prefix: g.row_prefix || 'Q-GEN-' + CC + '-', strip: g.strip != null ? g.strip : stem(e.T),
-    key: g.key || 'node', levels: [].concat(g.level || []), tiers: g.tiers || {}, rows: g.rows || {}, subject: g.subject || '', largest: g.largest || {},
+    key: g.key || 'node', levels: [].concat(g.level || []), tiers: g.tiers || {}, rows: Object.assign(ksRows(g.level), g.rows || {}), subject: g.subject || '', largest: g.largest || {},
     row: Object.assign({ key_stage: 'KS4', band_type: 'stage', band_value: 'GCSE', level: 'GCSE', tier: 'Foundation' }, g.row || {}) };
 }
 /* THE DOTTED STEM every node id of a tree shares ("xx.ma." for xx.ma, xx.ma.num, ...), cut from its set ids. */
