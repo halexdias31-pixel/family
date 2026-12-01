@@ -12,12 +12,12 @@ function emailOf_(e) {
   const btn = e.button && S(e.button.href) ? e.button : null;
   const text = [].concat(e.heading ? [S(e.heading)] : [], cards.map(c => S(c.text)).filter(Boolean), lines,
     btn ? [S(btn.label) + ': ' + S(btn.href)] : [], e.footer ? [S(e.footer)] : []).join('\n\n');
-  const html = (e.heading ? emailP_(esc(S(e.heading)), 'font-size:16px;font-weight:bold;color:' + ink.gold) : '')
+  const html = (e.heading ? emailP_(esc(S(e.heading)), 'font-size:' + ink.size.title + ';font-weight:bold;color:' + ink.gold) : '')
     + cards.map(c => S(c.html)).join('')
     + lines.map(l => emailP_(emailLinked_(l, ink))).join('')
-    + (btn ? '<p style="margin:16px 0"><a href="' + esc(S(btn.href)) + '" style="display:inline-block;padding:8px 14px;border:1px solid ' + ink.gold
+    + (btn ? '<p style="margin:' + ink.size.pad + ' 0"><a href="' + esc(S(btn.href)) + '" style="display:inline-block;padding:' + ink.size.gap + ' ' + ink.size.pad + ';border:1px solid ' + ink.gold // base: world:standards (a 1px hairline, the least a screen draws)
       + ';color:' + ink.gold + ';text-decoration:none">' + esc(S(btn.label)) + '</a></p>' : '')
-    + (e.footer ? emailP_(esc(S(e.footer)), 'margin:24px 0 0;color:' + ink.dim + ';font-size:12px') : '');
+    + (e.footer ? emailP_(esc(S(e.footer)), 'margin:' + ink.size.pad + ' 0 0;color:' + ink.dim + ';font-size:' + ink.size.small) : '');
   return { subject: S(e.subject), body: text, htmlBody: emailFrame_(html) };
 }
 
@@ -25,7 +25,7 @@ function emailOf_(e) {
 function emailLines_(body) { return S(body) ? S(body).split('\n\n') : []; }
 
 /* ONE PARAGRAPH, as every email says one. */
-function emailP_(t, st) { return '<p style="margin:0 0 12px;' + (st || '') + '">' + t + '</p>'; }
+function emailP_(t, st) { return '<p style="margin:0 0 ' + DIGEST_INK.size.gap + ';' + (st || '') + '">' + t + '</p>'; }
 
 /* A LINE OF PLAIN TEXT AS HTML: escaped, its line breaks kept, and each web address the link it already was in the text. */
 function emailLinked_(line, ink) {
@@ -40,9 +40,9 @@ function emailLinked_(line, ink) {
 function emailFrame_(inner) {
   const ink = digestInk_();
   return digestSlim_(emailDarkDoc_(ink, '<table role="presentation" class="kb" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + ink.page + '" style="background:' + ink.page + '">'
-    + '<tr><td align="center" class="kb" bgcolor="' + ink.page + '" style="padding:12px 8px;background:' + ink.page + '">'
-    + '<table role="presentation" class="kb" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="' + ink.page + '" style="width:100%;max-width:600px">'
-    + '<tr><td class="kb" bgcolor="' + ink.page + '" style="font-family:' + ink.mono + ';font-size:14px;line-height:1.5;color:' + ink.ink + ';text-align:left">'
+    + '<tr><td align="center" class="kb" bgcolor="' + ink.page + '" style="padding:' + ink.size.gap + ';background:' + ink.page + '">'
+    + '<table role="presentation" class="kb" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="' + ink.page + '" style="width:100%;max-width:600px">' // base: world:standards (600px, the width mail clients lay out)
+    + '<tr><td class="kb" bgcolor="' + ink.page + '" style="font-family:' + ink.mono + ';font-size:' + ink.size.body + ';line-height:1.5;color:' + ink.ink + ';text-align:left">'
     + '<div class="gs"><div class="gd">' + inner + '</div></div></td></tr></table></td></tr></table>'));
 }
 

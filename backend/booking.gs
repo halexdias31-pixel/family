@@ -372,7 +372,7 @@ function lessonOccurPure_(it, untilDay) {
 /* WHAT A BOOKING PAYS FOR (owner, 28 Nov: every week from the start date to the end date, no holiday skipped): every occurrence from the
    first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
 function lessonPlanPure_(it, endDay) {
-  const to = S(endDay).slice(0, 10), dmy = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
+  const to = S(endDay).slice(0, ISO_DAY_LEN), dmy = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   if (!/^\d{4}-\d\d-\d\d$/.test(to) || lsMin_(it && it.start) == null) return { term: null, dates: [], skipped: [] };
   const dates = lessonOccurPure_(it, to);
   return { term: dates.length ? { name: dmy(dates[0]) + ' \u2013 ' + dmy(to), from: dates[0].slice(0, ISO_DAY_LEN), to } : null, dates, skipped: [] };
@@ -391,7 +391,7 @@ function lessonInAvailPure_(dates, minutes, avail) {
 function availFromGapsPure_(items, lessons, nowIso) {
   const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, ISO_DAY_LEN), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';
-  const hi = lo + AVAIL_DAYS.length * 1440, to = lsIso_(hi).slice(0, 10), busy = {};
+  const hi = lo + AVAIL_DAYS.length * 1440, to = lsIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
     const d = Math.floor(m / 1440); busy[pre[(d + 3) % 7] + String(Math.floor((m % 1440) / 60)).padStart(2, '0')] = true; } };
   (items || []).forEach(it => { if (!it || !S(it.start)) return;
@@ -439,10 +439,10 @@ function lessonForViewerPure_(ls, as) {
   return o;
 }
 /* HOW FAR AHEAD AN OPEN-ENDED LESSON'S DATES ARE DRAWN (owner, 29 Nov: no end date runs until stopped): a year from `nowIso`. Pure. */
-const lessonHorizonPure_ = nowIso => new Date(Date.parse(S(nowIso).slice(0, 10) + 'T00:00Z') + 365 * 864e5).toISOString().slice(0, 10);
+const lessonHorizonPure_ = nowIso => new Date(Date.parse(S(nowIso).slice(0, ISO_DAY_LEN) + 'T00:00Z') + 365 * 864e5).toISOString().slice(0, ISO_DAY_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
 /* THE FIRST OCCURRENCE FROM `nowIso` ON (an event made a lesson counts forward only, owner 28 Nov), or ''. Pure. */
 function lessonFirstFromPure_(it, nowIso) {
-  const d = new Date(Date.parse(S(nowIso).slice(0, 10) + 'T00:00Z') + 400 * 864e5).toISOString().slice(0, 10);
+  const d = new Date(Date.parse(S(nowIso).slice(0, ISO_DAY_LEN) + 'T00:00Z') + 400 * 864e5).toISOString().slice(0, ISO_DAY_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   return lessonOccurPure_(it, d).find(o => o >= S(nowIso).slice(0, ISO_MIN_LEN)) || '';
 }
 /* THROUGH WHOM IT IS BOOKED (owner, 28 Nov): `through` is '@family' or another company's name; only an @family lesson carries a price, an
@@ -466,7 +466,7 @@ const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls 
    `learners`; each session's record is `came['<occ yyyy-mm-ddThh:mm>'] = { <id>: minutes }`, none kept meaning everyone due (lessonWhoPure_)
    for the whole lesson. Pure. */
 function lessonCamePure_(ls, occ) {
-  const at = S(occ).slice(0, 16), full = Math.round(N(ls && ls.minutes) || 60), rec = ls && ls.came && typeof ls.came === 'object' ? ls.came[at] : null, o = {};
+  const at = S(occ).slice(0, ISO_MIN_LEN), full = Math.round(N(ls && ls.minutes) || 60), rec = ls && ls.came && typeof ls.came === 'object' ? ls.came[at] : null, o = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   if (rec && typeof rec === 'object') Object.keys(rec).forEach(id => { const m = Math.round(N(rec[id])); if (m > 0) o[id] = Math.min(m, full); });
   else lessonWhoPure_(ls, at).forEach(id => { o[id] = full; });
   return o;
@@ -783,19 +783,16 @@ function authPinLost_(r, given) {
 
 /* ---------- ONE RULE FOR A PIN NOBODY SHOULD HAVE § */
 function pinWeak_(pin) {
-  const p = S(pin);
-  const obvious = ['1234', '12345', '123456', '1234567', '12345678', '123123', '4321', '654321'];
-  return /^(\d)\1+$/.test(p) || obvious.indexOf(p) !== -1;
+  /* GUESSED FIRST, BY ITS SHAPE (no hand list): one block said again (0000, 123123, 1212), or a run up or down one at a time (1234, 654321). */
+  const p = S(pin), d = p.split('').map(Number), step = d[1] - d[0];
+  return /^(\d+)\1+$/.test(p) || (Math.abs(step) === 1 && d.every((x, i) => !i || x - d[i - 1] === step));
 }
 
 /* ---------- A PIN THIS BACKEND MAKES UP § */
 function authFreshPin_() {
-  let made = '';
-  for (let tries = 0; tries < 20; tries++) {
-    const low = Math.pow(10, SIGN_PIN_LEN - 1);
-    made = String(low + Math.floor(Math.random() * 9 * low));
-    if (!pinWeak_(made)) break;
-  }
+  const low = Math.pow(10, SIGN_PIN_LEN - 1); // because: world:geometry (a PIN of SIGN_PIN_LEN decimal digits, its first not 0)
+  let made;
+  do { made = String(low + Math.floor(Math.random() * 9 * low)); } while (pinWeak_(made)); // because: world:geometry (a PIN of SIGN_PIN_LEN decimal digits, its first not 0)
   return made;
 }
 

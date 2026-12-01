@@ -30,12 +30,32 @@ function cssTokens() {
   }
   return t;
 }
+/* THE EMAIL'S SIZES, FROM THE SAME :root (the one scale): each email size as the token it draws, in px since a mail client reads no var();
+   a rem is the browser's 16px (CSS Values: the initial font-size is medium, 16px). because: world:standards */
+const DIGEST_SIZE_TOKENS = { title: 'fs-title', body: 'fs-body', small: 'fs-small', gap: 'gap', pad: 'pad' };
+function sizeOf() {
+  const css = require('./lib/css-src.js').cssSrc(), root = (/:root\s*\{([\s\S]*?)\n\}/.exec(css) || [])[1] || '';
+  const raw = {}, re = /--([\w-]+):\s*([^;]+);/g; let m;
+  while ((m = re.exec(root))) if (!(m[1] in raw)) raw[m[1]] = m[2].trim();
+  const px = v => { v = String(v).trim();
+    let f = /^var\(--([\w-]+)\)$/.exec(v); if (f) return px(raw[f[1]]);
+    f = /^max\((.*)\)$/.exec(v); if (f) return Math.max(...f[1].split(',').map(px));
+    f = /^(-?\d*\.?\d+)(rem|px)$/.exec(v); if (f) return +f[1] * (f[2] === 'rem' ? 16 : 1);
+    throw new Error('tools/cards-gen.js: cannot read `' + v + '` as a size'); };
+  const out = {};
+  for (const [k, tok] of Object.entries(DIGEST_SIZE_TOKENS)) {
+    if (!raw[tok]) throw new Error('tools/cards-gen.js: style.css :root has no `--' + tok + '` for the email\'s ' + k);
+    out[k] = Math.round(px(raw[tok])) + 'px';
+  }
+  return out;
+}
 function inkOf() {
   const t = cssTokens(), ink = {};
   for (const [k, tok] of Object.entries(DIGEST_INK_TOKENS)) {
     if (!t[tok]) throw new Error('tools/cards-gen.js: style.css :root has no `--' + tok + ': #…` for the email\'s ' + k);
     ink[k] = t[tok];
   }
+  ink.size = sizeOf();
   return ink;
 }
 function inkParts() {
