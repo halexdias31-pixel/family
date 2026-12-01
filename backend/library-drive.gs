@@ -316,8 +316,8 @@ function libImportDrive_(by, auto) {
   if (any) libRowsLocked_(() => libGenBump_());
   if (report.failed) report.success = report.imported > 0;
   if (report.failed && !report.imported) report.error = report.files.filter(x => x.error).map(x => x.name + ': ' + x.error).join('; ');
-  try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_LAST, JSON.stringify(report).slice(0, 8000)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
-  if (auto) try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_AUTO, JSON.stringify(report).slice(0, 8000)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+  try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_LAST, JSON.stringify(report).slice(0, PROP_CHARS)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+  if (auto) try { PropertiesService.getScriptProperties().setProperty(LIB_DRIVE_AUTO, JSON.stringify(report).slice(0, PROP_CHARS)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
   return report;
 }
 /* THE HOURLY TRIGGER'S HANDLER (443): no person, so the log's handle says `hourly`. Public — a trigger cannot call a name ending _. */

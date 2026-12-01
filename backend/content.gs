@@ -184,11 +184,6 @@ function driveKeep_(folder, raw, name) {
 const POST_FILE_MAX  = 20 * 1048576;
 
 /* ---------- ONE REPORT RULE (486): a row's kind, item, state and weight, old rows included ---------- */
-/* OLD SHAPES ARE FILLED HERE ONLY UNTIL `migrateOldRows_` HAS WRITTEN THEM (`reportTidy_`). */
-function reportRow_(r) {
-  const x = oldRowsTidied_() ? r : Object.assign({}, r, reportTidy_(r));
-  return { kind: norm(x.kind), item_id: S(x.item_id), status: norm(x.status) };
-}
 /* WHAT IS MARKED (494): every item with an open note for Claude, as `kind|id` — sent to everybody as `reportedItems`, no names in it. */
 function reportedItems_() {
   const out = [];

@@ -319,20 +319,3 @@ function digestStemRows_(q, pre) {
     .forEach(one => { if (S(one.html) || S(one.diagram)) out.push(one); }));
   return out;
 }
-/* THE LIBRARY'S MARKUP AS TEXT — `aiPlain_` (js/keypad.js) without a DOMParser, which Apps Script has not got: § */
-function digestPlain_(html) {
-  return S(html)
-    .replace(/<sup>([^<]*)<\/sup>\s*(?:&frasl;|\u2044)\s*<sub>([^<]*)<\/sub>/g, '($1)/($2)')
-    .replace(/<sup>([^<]*)<\/sup>/g, '^($1)')
-    .replace(/<(br|\/p|\/li|\/div|\/tr)\b[^>]*>/gi, '\n')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<\/?[a-z][^<>]*>/gi, '')
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi, (m, e) => {
-      if (e.charAt(0) === '#') {
-        const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-        return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m;
-      }
-      return Object.prototype.hasOwnProperty.call(DIGEST_ENTITIES, e) ? DIGEST_ENTITIES[e] : m;
-    })
-    .replace(/[ \t\u00a0]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
-}

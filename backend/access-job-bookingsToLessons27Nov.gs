@@ -19,7 +19,7 @@ function bookingsToLessons27NovRun_() {
     const tm = /(\d{1,2}):(\d{2})/.exec(fmtTime(j.start_time)), at = tm ? ('0' + tm[1]).slice(-2) + ':' + tm[2] : '00:00';
     const all = sessionDatesOf(j).map(sheetDate).filter(Boolean).map(d => lsDay_(d) + 'T' + at).sort();
     /* FORWARD ONLY (owner, 28 Nov): the lesson holds the dates from today; its money is their share. */
-    const dates = all.filter(d => d.slice(0, 10) >= today);
+    const dates = all.filter(d => d.slice(0, ISO_DAY_LEN) >= today);
     if (!dates.length) return;
     const tp = tutorsIn(jobId), tName = (tp.find(p => p.status === BM.AGREED || p.status === BM.BOOKED) || tp[0] || {}).name;
     const tutor = tName ? findPerson(tName) : null, client = clientsIn(jobId)[0], payer = client ? findPerson(client.name) : null;

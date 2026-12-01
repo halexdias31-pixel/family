@@ -21,14 +21,14 @@ const routeKeyPure_ = (mode, from, to) => [mode, from, to].map(x => S(x).trim().
 /* `events` [{ key, at ('yyyy-mm-ddThh:mm'), place }], `home` an address, `routes` the cache, `ask(from, to, mode)` minutes or null.
    { leads: { key: minutes }, routes (a copy, with what was asked), asked (how many pairs were asked) }. Pure but for `ask`. */
 function placeLeadsPure_(events, home, mode, routes, ask, today) {
-  const day0 = S(today || new Date().toISOString()).slice(0, 10);
+  const day0 = S(today || new Date().toISOString()).slice(0, ISO_DAY_LEN);
   const R = Object.assign({}, routes && typeof routes === 'object' ? routes : {}), leads = {}, m = travelModePure_(mode);
   const L = (Array.isArray(events) ? events : []).filter(e => e && e.place && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(S(e.at))).slice()
     .sort((a, b) => (S(a.at) < S(b.at) ? -1 : S(a.at) > S(b.at) ? 1 : 0));
   let asked = 0;
   L.forEach((e, i) => {
     if (placeOnlinePure_(e.place)) { leads[e.key] = 0; return; }
-    const day = S(e.at).slice(0, 10), prev = L.slice(0, i).filter(x => S(x.at).slice(0, 10) === day && S(x.at) < S(e.at)).pop();
+    const day = S(e.at).slice(0, ISO_DAY_LEN), prev = L.slice(0, i).filter(x => S(x.at).slice(0, ISO_DAY_LEN) === day && S(x.at) < S(e.at)).pop();
     const from = prev && !placeOnlinePure_(prev.place) ? placeWherePure_(prev.place) : S(home).trim(), to = placeWherePure_(e.place);
     if (!from || !to) { leads[e.key] = ROUTE_UNKNOWN_MIN; return; }
     const k = routeKeyPure_(m, from, to), p = k.split('|');
@@ -72,7 +72,7 @@ function placeLeads_(events) {
 function placeEventsOn_(days, docketItems) {
   const places = allPlaces_(), out = [], last = days.slice().sort().pop();
   if (!last) return out;
-  const add = (pre, it, pl) => lessonOccurPure_(it, last).map(a => S(a).slice(0, 16)).filter(a => days.indexOf(a.slice(0, 10)) >= 0)
+  const add = (pre, it, pl) => lessonOccurPure_(it, last).map(a => S(a).slice(0, ISO_MIN_LEN)).filter(a => days.indexOf(a.slice(0, ISO_DAY_LEN)) >= 0)
     .forEach(a => out.push({ key: pre + '@' + a, at: a, place: pl }));
   allLessons_().forEach(x => { const pl = placeFindPure_(places, S(x.ls.placeId), ''); if (pl) add('L:' + S(x.ls.id), x.ls, pl); });
   (docketItems || []).forEach((it, n) => { const pl = it && S(it.placeId) && it.start ? placeFindPure_(places, S(it.placeId), '') : null; if (pl) add('D:' + n, it, pl); });

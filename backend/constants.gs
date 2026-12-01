@@ -210,12 +210,6 @@ const CONFIG_DEFAULTS = [
   ['card_fee_fixed', '', 'card fee in pounds per booking, on top of card_fee_pct: 0.2 means 20p. Blank = 0'],
   ['materials_markup', '', 'a practical\'s kit is charged at cost x this: 1.25 = +25%. Blank = 1, at cost'],
 
-  /* ---------- THE WEEKLY PARENT EMAIL — see backend/digest.gs § */
-  ['weekly_digest', 'off', 'the Sunday email to parents: off (nothing), preview (written to the digest_log tab, nothing sent) or send. Anything else = off'],
-  ['weekly_digest_hour', 21, 'the hour on Sunday, London time, the weekly parent email goes. 0-23, blank = 21 (9pm). A change re-books itself the next time an admin opens the site'],
-  ['weekly_digest_reserve', 10, 'emails a day kept back from the weekly parent email for PIN resets and notices. Blank = 10'],
-  /* `weekly_digest_marking` WAS HERE, 12–18 Oct: § */
-
   /* WHO HEARS ABOUT A CHILD'S FORGOTTEN PIN AND A NEW STAFF APPLICATION (400). Blank = the first admin with a proved address. Never sent to a phone (`CONFIG_PRIVATE`). */
   ['owner_email', '', "the business owner's address: a child's forgotten-PIN link and new tutor applications go here. Blank = the first admin's own email"],
   /* ---------- THE SCHOOL CALENDAR'S OVERRIDES: each blank is settings.json's `calendar` (SHARED_SETTINGS), named in the row's own words. */
@@ -229,8 +223,6 @@ const CONFIG_DEFAULTS = [
 
 /* ---------- A SEED THAT MOVED: `[key, the old value, the old note]` § */
 const CONFIG_RESEEDED = [
-  /* 6PM ON 25 OCT 2026 (457): the sheet's row still said the old seed's 18, so the hour was kept at 18 every admin load. */
-  ['weekly_digest_hour', '18', 'the hour on Sunday, London time, the weekly parent email goes. 0-23, blank = 18. Run installWeeklyDigest again after changing it'],
 ];
 
 /* ---------- THE CONFIG KEYS NO PHONE IS SENT § */
@@ -246,10 +238,6 @@ const RULES_KEY = 'rules';
 const RULE_IDS = SHARED_SETTINGS.siteRules.ids;
 const RULES_LOCKED = SHARED_SETTINGS.siteRules.locked;
 const RULES_HIST_MAX = 20;
-/* THE WEEKLY PARENT EMAIL'S WORDS (491): config rows an admin edits on the Site column's preview; blank is this default. {child} {parent} {count} {span} are filled in. */
-/* THE FOUR LINES' DEFAULTS ARE data/settings/words.json `digest_*`; a config row of the same key overrides one. */
-const DIGEST_WORD_KEYS = ['digest_subject', 'digest_greeting', 'digest_intro', 'digest_footer'];
-const DIGEST_WORD_MAX = SHARED_SETTINGS.limits.digestWordMax;
 /* The rules row's longest (it once shared the layout's cap). */
 const RULES_MAX = 8000;
 /* THE SITE'S OWN WORDS (497): one config row of {key: text} an admin types in place over the code's; a piece's longest, and the whole row's. */
@@ -262,6 +250,8 @@ const CLAUDE_NOTES_FILE = 'Notes for Claude';
 const CLAUDE_NOTES_DONE_FILE ='data/notes-done.json';
 /* VIRTUALLY UNLIMITED (562, owner note 119): a sheet cell holds 50,000 characters, so the note stops just short of it. */
 const CLAUDE_NOTE_MAX = 40000;
+/* THE MOST CHARACTERS ONE SCRIPT PROPERTY SURELY HOLDS: its byte cap over the most UTF-8 bytes a UTF-16 unit takes (RFC 3629). because: world:standards */
+const PROP_CHARS = Math.floor(SHARED_SETTINGS.safety.google.propertyValueBytes / 3);
 
 
 /* The option lists the CODE owns. § */
@@ -275,55 +265,6 @@ const OPTION_DEFAULTS = {
 };
 
 /* ---------- THE CHEAT SHEET COMPONENTS, AS ROWS § */
-const CHEATSHEET_DEFAULTS = [
-  ['M02', 'Number square',          'SATs, 11+, Y1 Mocks, Y2 Mocks',      '',      94,  true],
-  ['M03', 'Times tables',           'SATs, 11+, Y1 Mocks, Y2 Mocks',      '',      100, true],
-  ['M04', 'Number line',            'SATs, 11+, Y1 Mocks, Y2 Mocks',      '',      20,  false],
-  ['M05', 'Place value',            'SATs, 11+, Y1 Mocks, Y2 Mocks',      '',      15,  true],
-  ['M06', 'Measures',               'SATs, 11+, Y9 Mocks, GCSE, B-TEC',   '',      39,  true],
-  ['M07', 'Angles named',           'SATs, 11+, Y9 Mocks, GCSE',          '',      28,  true],
-  ['M08', 'Protractor',             'SATs, 11+, Y9 Mocks, GCSE',          '',      54,  true],
-  ['M09', '2D shapes',              'SATs, 11+, Y2 Mocks',                '',      35,  false],
-  ['M10', 'Roman numerals',         'SATs, 11+',                          '',      13,  true],
-  ['M11', 'Fraction = decimal',     'SATs, 11+, Y9 Mocks, GCSE, B-TEC',   '',      15,  true],
-  ['M12', 'Formulae not given',     'Y9 Mocks, GCSE, B-TEC',              '',      49,  true],
-  ['M13', 'Exact trig values',      'GCSE, AS, Alevel',                   'Higher',33,  true],
-  ['M14', 'The trig trick',         'GCSE, AS, Alevel',                   'Higher',33,  true],
-  ['M15', 'Index laws',             'Y9 Mocks, GCSE, AS, Alevel, B-TEC',  '',      21,  true],
-  ['M16', 'Graph shapes',           'Y9 Mocks, GCSE, AS, Alevel',         '',      40,  false],
-  ['M17', 'Straight line',          'Y9 Mocks, GCSE, AS, Alevel, B-TEC',  '',      29,  true],
-  ['M18', 'Averages',               'SATs, 11+, Y9 Mocks, GCSE, B-TEC',   '',      24,  true],
-  ['M19', 'Pythagoras & trig',      'Y9 Mocks, GCSE, B-TEC',              '',      28,  true],
-  ['M20', 'Angle rules',            'SATs, 11+, Y9 Mocks, GCSE',          '',      35,  true],
-  ['M21', 'Area & perimeter',       'SATs, 11+, Y9 Mocks, GCSE, B-TEC',   '',      23,  true],
-  ['M22', 'Percentages',            '11+, Y9 Mocks, GCSE, B-TEC',         '',      23,  true],
-  ['M23', 'Rounding & bounds',      'SATs, 11+, Y9 Mocks, GCSE, B-TEC',   '',      35,  true],
-  ['M24', 'Standard form',          'Y9 Mocks, GCSE, AS, Alevel, B-TEC',  '',      35,  true],
-  ['M25', 'Sequences',              '11+, Y9 Mocks, GCSE',                '',      41,  true],
-  ['M26', 'Quadratics',             'Y9 Mocks, GCSE, AS, Alevel',         '',      23,  false],
-  ['M27', 'Probability',            'Y9 Mocks, GCSE, B-TEC',              '',      28,  true],
-  ['M28', 'Primes, HCF & LCM',      'SATs, 11+, Y9 Mocks, GCSE',          '',      23,  false],
-  ['M29', 'Sine & cosine rule',     'GCSE, AS, Alevel',                   'Higher',18,  false],
-  ['M30', 'Circle theorems',        'GCSE',                               'Higher',28,  false],
-  ['M31', 'Fractions',              'SATs, 11+, Y9 Mocks, GCSE, B-TEC',   '',      35,  true],
-  ['M32', 'Differentiation',        'AS, Alevel',                         '',      40,  true],
-  ['M33', 'Differentiation rules',  'Alevel',                             '',      29,  true],
-  ['M34', 'Integration',            'AS, Alevel',                         '',      40,  true],
-  ['M35', 'Integration methods',    'Alevel',                             '',      35,  true],
-  ['M36', 'Logs & exponentials',    'AS, Alevel',                         '',      23,  true],
-  ['M37', 'Binomial expansion',     'AS, Alevel',                         '',      17,  true],
-  ['M38', 'Trig identities',        'AS, Alevel',                         '',      23,  true],
-  ['M39', 'Double & addition',      'Alevel',                             '',      23,  false],
-  ['M40', 'Radians',                'Alevel',                             '',      23,  true],
-  ['M41', 'Series',                 'Alevel',                             '',      23,  false],
-  ['M42', 'Circles & points',       'AS, Alevel',                         '',      23,  false],
-  ['M43', 'Vectors',                'AS, Alevel',                         '',      29,  true],
-  ['M44', 'SUVAT & forces',         'AS, Alevel',                         '',      29,  true],
-  ['M45', 'Binomial distribution',  'AS, Alevel',                         '',      35,  true],
-  ['M46', 'Normal distribution',    'Alevel',                             '',      29,  true],
-  ['M47', 'Hypothesis testing',     'AS, Alevel',                         '',      23,  true],
-  ['M48', 'Numerical methods',      'Alevel',                             '',      23,  false],
-];
 
 /* RENAME A VALUE EVERYWHERE IT IS USED. § */
 const RENAMEABLE = [
@@ -366,11 +307,6 @@ const ON_ = v => S(v) === '' || TRUE_(v);
 const AVAIL_DAYS  = SHARED_SETTINGS.days.map(([code, day]) => [code, day.slice(0, 3)]);
 /* ---------- THREE LIBRARY CARDS, AS NINE FORM FIELDS OVER ONE CELL § */
 const LIBRARY_CARDS = SHARED_SETTINGS.limits.libraryCards;
-const LIBRARY_FIELDS = (() => {
-  const out = [];
-  for (let i = 1; i <= LIBRARY_CARDS; i++) out.push('lib' + i + '_name', 'lib' + i + '_no', 'lib' + i + '_pin');
-  return out;
-})();
 /* ONE TEST, EVERY READER. § */
 const LIBRARY_FIELD = /^lib\d+_(name|no|pin)$/;
 
@@ -458,14 +394,6 @@ const LISTED_PENDING = 'PENDING';
 
 /* ---------- THE MAP, FROM OPENSTREETMAP § */
 
-/* What each world covers. A box round the borough, generous enough to hold the commons that sit on
-   its edge — the map is drawn to about three miles, so the data has to reach at least that far. */
-const MAP_BOXES = {
-  Merton:     [51.3880, -0.2560, 51.4480, -0.1420],
-  Wandsworth: [51.4380, -0.2320, 51.4900, -0.1300],
-  Richmond:   [51.4200, -0.3480, 51.4920, -0.2600],
-  Sutton:     [51.3300, -0.2500, 51.3960, -0.1300],
-};
 
 /* The folder, written in. § */
 const POSTS_FOLDER = '1piJQHYQ2h3I_f3ullEmDcNn_RGti4VVw';
@@ -495,23 +423,6 @@ const ATTEMPT_LABEL_MAX = 120;
 const ATTEMPT_WORDS_MAX = 1200;
 
 /* ---------- A REPORTED QUESTION (395): the reasons a child can choose, by the id the phone sends; the sheet keeps the words. */
-const REPORT_REASONS = {
-  'answer-wrong': 'The answer is wrong',
-  'marked-wrong': 'It marked me wrong but I was right',
-  'unreadable': "Can't read it / picture missing",
-  'broken': "Doesn't work",
-  'other': 'Something else',
-  /* 486: a card or widget, and a post (413's reasons). */
-  'wrong': 'Something in it is wrong',
-  'unkind': 'Unkind or bullying',
-  'unsafe': 'It makes me feel unsafe',
-  'rude': 'Rude, or a picture that should not be there',
-  'stranger': "Spam, or I don't know them",
-  /* 489: suggesting a change and reporting are one tile. */
-  'suggest': 'Suggest a change',
-};
-/* AND WHAT AN ADMIN MAY CALL ONE (486); `not a problem` is kept as dismissed for an old phone. */
-const REPORT_STATUSES = ['open', 'confirmed', 'dismissed', 'fixed', 'not a problem'];
 /* WHAT CAN BE REPORTED: any card kind or widget — a lower-case word, as the phone's `x.kind`. */
 const REPORT_KIND_RE = /^[a-z]{2,20}$/;
 const REPORT_FIELD_MAX = 120;
@@ -534,30 +445,12 @@ const ANSWER_PAD_MAX = 40000;
 const ANSWERS_PER_POST = 25;
 
 
-/* ---------- THE WEEKLY PARENT EMAIL — see backend/digest.gs § */
-const DIGEST_MODES = ['off', 'preview', 'send'];
-const DIGEST_TZ = 'Europe/London';
+const DIGEST_TZ = SHARED_SETTINGS.tz;
 const DIGEST_RUN = 'weeklyDigestRun';
-/* THE HANDLERS OF TRIGGERS NOTHING RUNS ANY MORE, BY NAME — the one place each old name is still written, because a trigger is found by that string and nothing § */
-const DIGEST_RETIRED_RUNS = ['sessionRecapRun', 'digestMarkRun'];
-const DIGEST_RETIRED_PROPS = ['DIGEST_MARKING', 'DIGEST_MARK_TRIED', 'DIGEST_MARK_AGAIN'];
 /* `DIGEST_BOOKED`: the hour `installWeeklyDigest` booked the email at, kept in Script Properties. § */
 const DIGEST_BOOKED = 'DIGEST_BOOKED_HOUR';
 /* ---------- WHERE THE EMAIL FINDS EACH QUESTION: THE SITE'S OWN COPY OF THE LIBRARY § */
 const DIGEST_LIBRARY_PATH = 'data/questions.json';
-/* THE ENTITIES THE LIBRARY'S MARKUP USES, AS CHARACTERS — every named one in data/questions.json on 12 Oct, counted. § */
-const DIGEST_ENTITIES = {
-  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', thinsp: ' ', emsp: ' ', ensp: ' ',
-  mdash: '—', ndash: '–', minus: '−', times: '×', divide: '÷', frasl: '/', deg: '°', pound: '£',
-  radic: '√', hellip: '…', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', middot: '·', bull: '•',
-  sup2: '²', sup3: '³', frac12: '½', frac14: '¼', frac34: '¾', frac13: '⅓', le: '≤', ge: '≥', ne: '≠',
-  asymp: '≈', equiv: '≡', prop: '∝', infin: '∞', int: '∫', plusmn: '±', rarr: '→', cap: '∩', cup: '∪',
-  prime: '′', pi: 'π', theta: 'θ', alpha: 'α', beta: 'β', gamma: 'γ', lambda: 'λ', mu: 'μ', micro: 'µ',
-  nu: 'ν', rho: 'ρ', sigma: 'σ', epsilon: 'ε', omega: 'ω', Omega: 'Ω', Delta: 'Δ', Sigma: 'Σ',
-  Lambda: 'Λ', eacute: 'é',
-};
-/* HOW MANY QUESTIONS THE WEEKLY EMAIL LISTS, each with its own words (`digestQuestions_`), before "…and N more." § */
-const DIGEST_WEEK_LIST_MAX = 80;
 /* THE SHAPE OF A LIBRARY KEY: § */
 const DIGEST_KEY_SHAPE = /^[a-z]{1,4}:[A-Za-z0-9][A-Za-z0-9()_-]{0,100}$/;
 
@@ -574,19 +467,8 @@ const DIGEST_WORDS_REFUSE = [
   /\b\d\d-\d\d-\d\d\b/,
 ];
 
-/* THE MOST ONE SUNDAY EMAIL'S HTML WEIGHS, IN UTF-8 BYTES: Gmail clips past about 102 KB (hides the rest behind "View entire message", footer and all); 90 000 leaves room for the headers and the encoding. */
-const DIGEST_CLIP_BYTES = 90000;
-/* AND WHAT IT DOES BEFORE SPLITTING A WEEK INTO PARTS: each question's words to their first sentence, or this many characters, ending "…" (`digestFirst_`). */
-const DIGEST_TRIM_CHARS = 160;
 /* THE MOST THE SHARED <style> BLOCK MAY GROW BY (`digestSlim_`): Gmail drops a <style> past 16 KB whole, and every colour with it. */
 const DIGEST_STYLE_MAX = 9000;
-/* HOW MUCH OF A QUESTION'S WORDS THE WEEKLY EMAIL PRINTS — its own ask, and the stem it shares with its other parts, printed once above them (`digestQuestions_`). § */
-const DIGEST_WORDS_SHOWN = 400;
-const DIGEST_STEM_SHOWN = 300;
-/* ---------- EACH QUESTION AS IT IS ON THE SITE, AND ITS PICTURE (18 Oct, docs/history/351) § */
-const DIGEST_PNG_DIR = 'data/diagrams/';
-const DIGEST_PNG_HEX = 12;
-const DIGEST_PNG_WIDTH = 340;
 
 /* ---------- WHAT THE BUSINESS IS CALLED, ON THE SERVER § */
 const BRAND_NAME = '@family.';
@@ -786,26 +668,6 @@ const HANDLE_ALLOWED = {
   passage:    'and passenger, compass, embassy',
   titan:      'and titanium, titanic — the moon, the metal and the ship',
 };
-/* What an admin may change on a trip. Same one-list-drives-both rule as everywhere else. */
-const TRIP_GROUPS = {
-  'What it is':  ['name', 'focus', 'description', 'photo', 'link', 'provider'],
-  /* THE FOUR A BOOKING PRICES FROM, beside the old per-child price (docs/history/353). */
-  'Cost & size': ['price_per_child', 'hours', 'min_children', 'max_children',
-                  'ticket_child', 'ticket_adult', 'travel_per_child', 'ratio'],
-  'Where & when': ['place', 'venue', 'address', 'date', 'notice_days'],
-  'Admin':       ['trip_id', 'active', 'notes'],
-};
-const TRIP_EDITABLE = flat(TRIP_GROUPS);
-
-/* WHAT AN ADMIN MAY CHANGE ON A POST. § */
-const POST_GROUPS = {
-  'What it says': ['caption', 'body', 'location'],
-  'Where it came from': ['author', 'image'],
-  'When':         ['posted_on', 'creation_date', 'uploaded_date'],
-  'Poll':         ['poll'],
-  'Admin':        ['pinned', 'active'],
-};
-const POST_EDITABLE = flat(POST_GROUPS);
 
 const ROOM_GROUPS = {
   'Room':     ['venue', 'name'],
@@ -837,11 +699,3 @@ const BM_EFFECT = {
 /* ---------- COLUMNS (generated) ---------- */
 /* ---------- END COLUMNS ---------- */
 
-/* THE START OF AN EXAM SEASON IN A YEAR, from its rule: the first `weekday` (0 Sun..6 Sat) on or after `onOrAfter` (MM-DD). Returns YYYY-MM-DD. */
-const examStart_ = (id, year) => {
-  const e = SHARED_SETTINGS.calendar.exams.find(x => x.id === id);
-  if (!e) return '';
-  const [m, d] = e.onOrAfter.split('-').map(Number), t = new Date(Date.UTC(year, m - 1, d));
-  t.setUTCDate(t.getUTCDate() + (e.weekday - t.getUTCDay() + 7) % 7);
-  return t.toISOString().slice(0, 10);
-};
