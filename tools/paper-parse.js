@@ -26,14 +26,14 @@ const letter = n => String.fromCharCode(96 + n);
 /* THE PAPER'S OWN NUMBERING, read from the paper, never per board: a label at a line's start in any of the forms papers print it --
    "0 1 . 1" (AQA science), "1 (a)" / "1 (a) (i)" (maths, OCR, Pearson), "1" alone -- and its id is the label as printed with the spaces
    and brackets taken out ("0 1 . 1" → 011, "1 (a)" → 1a), the one rule every imported paper's ids already follow */
-const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\([a-z]{1,4}\))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
+const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?[a-z]{1,4}\*?\s?\)|\s{1,6}[a-h](?=\s{2,})|\s{1,6}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
 function parts(text, paperId) {
   const base = 'Q-' + paperId.replace(/^P-/, '') + '-', out = [];
   let cur = null, last = 0;
   text.split('\n').forEach(line => {
     const m = LABEL.exec(line);
     if (m) {
-      const num = m[1].replace(/\s/g, ''), q = +num.split('.')[0], sub = m[2].replace(/[\s()]/g, '');
+      const num = m[1].replace(/\s/g, ''), q = +num.split('.')[0], sub = m[2].replace(/[\s()*]/g, '');
       /* a number counts when it is the next question or a part of the current one (page numbers and totals are not) */
       if (q >= 1 && (q === last || q === last + 1) && (sub || /\./.test(num) || q === last + 1)) {
         last = q;
@@ -42,7 +42,7 @@ function parts(text, paperId) {
       }
     }
     /* a part printed on its own, "(b)" or "(ii)", belongs to the question above: a letter is its next part, a roman numeral a part of that */
-    const k = cur && /^\s{0,14}((?:\([a-z]{1,4}\)\s*)+)(?=\s*\S|\s*$)/.exec(line);
+    const k = cur && /^\s{0,14}((?:\*?\(\s?[a-z]{1,4}\*?\s?\)\s*)+)(?=\s*\S|\s*$)/.exec(line);
     if (k) {
       const toks = k[1].match(/[a-z]+/g), roman = t => /^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(t);
       const num = cur.id.slice(base.length).replace(/[a-z]+$/, '').replace(/^S-/, ''), lettr = (cur.id.slice(base.length).match(/\d([a-z]?)/g) || []).length ? (/\d([a-h])(?:[ivx]*)$/.exec(cur.id) || [])[1] || '' : '';
