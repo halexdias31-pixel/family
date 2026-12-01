@@ -60,10 +60,11 @@ function stemOf(T) { const ids = T.nodes.map(n => n.id), p = ids[0].split('.'); 
 function ids(G, T) {
   const srcH = T.nodes.map(h => new Set(h.src.map(s => key(s.doc, s.ref)))), srcG = G.map(g => new Set(g.src.map(s => key(s.doc, s.ref))));
   const jac = (a, b) => { let i = 0; a.forEach(x => { if (b.has(x)) i++; }); return i ? i / (a.size + b.size - i) : 0; };
-  const J = G.map((g, gi) => T.nodes.map((h, hi) => jac(srcG[gi], srcH[hi])));
+  /* a node named as printed the same, under the same sources, is the same node (1 Dec: statements sharing one ref swapped ids by the lower-id tie) */
+  const J = G.map((g, gi) => T.nodes.map((h, hi) => { const x = jac(srcG[gi], srcH[hi]); return x && g.name === h.name ? x + 1 : x; }));
   const bestH = J.map(row => { let b = -1, v = 0; row.forEach((x, hi) => { if (x > v || (x === v && x > 0 && T.nodes[hi].id < T.nodes[b].id)) { v = x; b = hi; } }); return b; });
   const bestG = T.nodes.map((h, hi) => { let b = -1, v = 0; G.forEach((g, gi) => { const x = J[gi][hi]; if (x > v) { v = x; b = gi; } }); return b; });
-  const stem = stemOf(T), byKey = {}, used = new Set();
+  const stem = stemOf(T), byKey = {}, used = new Set(Object.keys(T.alias || {})); /* an id once given is never given again */
   G.forEach((g, gi) => { const hi = bestH[gi]; if (hi >= 0 && bestG[hi] === gi) { g.id = T.nodes[hi].id; g.hand = T.nodes[hi]; used.add(g.id); } byKey[g.key] = g; });
   const ord = {};
   G.forEach(g => {
@@ -143,7 +144,7 @@ function liveFile(T, G, RU, sub, budget) {
     if (k === 'nodes') { C.nodes = asNodes(G); return; }
     if (k === 'topic') return; /* the hand topic map is retired (owner 30 Nov): a source topic is read through the question table's ideas */
     if (['ideas', 'set', 'spec'].includes(k)) { C[k] = {}; Object.keys(T[k]).forEach(x => { const v = target(T[k][x]); if (v) C[k][x] = v; }); return; }
-    if (k === 'gen_ideas' || k === 'templates' || k === 'budget') return;
+    if (k === 'gen_ideas' || k === 'templates' || k === 'budget' || k === 'alias') return;
     C[k] = T[k];
   });
   const lv = [].concat((T.gen || {}).level || []), rules = RU.rules.filter(r => r.subject === sub), tpl = {};
@@ -171,6 +172,12 @@ function liveFile(T, G, RU, sub, budget) {
     C.gen = Object.assign({}, C.gen, { level: lv.concat((T.levels || []).filter(l => at.has(l) && !lv.includes(l))) });
   }
   C.templates = Object.keys(tpl).sort().reduce((o, k) => { o[k] = tpl[k]; return o; }, {});
+  /* IDS NEVER CHANGE (1 Dec): a node id that leaves the tree stays an alias of the node that now holds its sources (an alias whose node
+     leaves follows it the same way); curriculum.js index() reads an alias as its node. */
+  const al = {}, live = id => (ids.has(id) ? id : '');
+  T.nodes.forEach(h => { if (!ids.has(h.id)) { const v = target(h.id); if (v) al[h.id] = v; } });
+  Object.keys(T.alias || {}).forEach(a => { if (ids.has(a)) return; const v = live(T.alias[a]) || al[T.alias[a]] || target(T.alias[a]); if (v) al[a] = v; });
+  if (Object.keys(al).length) C.alias = Object.keys(al).sort().reduce((o, k) => { o[k] = al[k]; return o; }, {});
   if (budget != null) C.budget = budget;
   return C;
 }

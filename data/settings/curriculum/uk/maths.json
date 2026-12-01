@@ -1819,7 +1819,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.calc.addsub.s2",
+   "id": "dfe.ma.n.calc.bonds",
    "name": "read, write and interpret mathematical statements involving addition (+), subtraction (–) and equals (=) signs",
    "parent": "dfe.ma.n.calc.addsub",
    "levels": [
@@ -1833,7 +1833,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.calc.addsub.s2-2",
+   "id": "dfe.ma.n.calc.addsub.s2",
    "name": "represent and use number bonds and related subtraction facts within 20",
    "parent": "dfe.ma.n.calc.addsub",
    "levels": [
@@ -2304,7 +2304,7 @@
    ]
   },
   {
-   "id": "dfe.ma.x.number-number-and-place-value.s10",
+   "id": "dfe.ma.x.number-number-and-place-value.s6",
    "name": "count in steps of 2, 3, and 5 from 0, and in tens from any number, forward and backward",
    "parent": "dfe.ma.x.number-number-and-place-value",
    "levels": [
@@ -2360,7 +2360,7 @@
    ]
   },
   {
-   "id": "dfe.ma.x.number-number-and-place-value.s10-2",
+   "id": "dfe.ma.x.number-number-and-place-value.s10",
    "name": "read and write numbers to at least 100 in numerals and in words",
    "parent": "dfe.ma.x.number-number-and-place-value",
    "levels": [
@@ -2388,7 +2388,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.calc.addsub.s10",
+   "id": "dfe.ma.n.calc.addsub.s5",
    "name": "solve problems with addition and subtraction:",
    "parent": "dfe.ma.n.calc.addsub",
    "levels": [
@@ -2458,7 +2458,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.calc.addsub.s10-2",
+   "id": "dfe.ma.n.calc.addsub.s10",
    "name": "a two-digit number and ones",
    "parent": "dfe.ma.n.calc.addsub",
    "levels": [
@@ -3092,7 +3092,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.frac.parts.s10",
+   "id": "dfe.ma.n.frac.parts.s5",
    "name": "count up and down in tenths; recognise that tenths arise from dividing an object into 10 equal parts and in dividing one-digit numbers or quantities by 10",
    "parent": "dfe.ma.n.frac.parts",
    "levels": [
@@ -3162,7 +3162,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.frac.parts.s10-2",
+   "id": "dfe.ma.n.frac.parts.s10",
    "name": "compare and order unit fractions, and fractions with the same denominators",
    "parent": "dfe.ma.n.frac.parts",
    "levels": [
@@ -3288,7 +3288,7 @@
    ]
   },
   {
-   "id": "dfe.ma.g.shape.2d.s10",
+   "id": "dfe.ma.g.shape.2d.s8",
    "name": "draw 2-D shapes and make 3-D shapes using modelling materials; recognise 3-D shapes in different orientations and describe them",
    "parent": "dfe.ma.g.shape.2d",
    "levels": [
@@ -3316,7 +3316,7 @@
    ]
   },
   {
-   "id": "dfe.ma.g.shape.2d.s10-2",
+   "id": "dfe.ma.g.shape.2d.s10",
    "name": "identify right angles, recognise that two right angles make a half-turn, three make three quarters of a turn and four a complete turn; identify whether angles are greater than or less than a right angle",
    "parent": "dfe.ma.g.shape.2d",
    "levels": [
@@ -3526,7 +3526,7 @@
    ]
   },
   {
-   "id": "dfe.ma.x.number-multiplication-and-divisi.s10",
+   "id": "dfe.ma.x.number-multiplication-and-divisi.s9",
    "name": "recall multiplication and division facts for multiplication tables up to 12 × 12",
    "parent": "dfe.ma.x.number-multiplication-and-divisi",
    "levels": [
@@ -3540,7 +3540,7 @@
    ]
   },
   {
-   "id": "dfe.ma.x.number-multiplication-and-divisi.s10-2",
+   "id": "dfe.ma.x.number-multiplication-and-divisi.s10",
    "name": "use place value, known and derived facts to multiply and divide mentally, including: multiplying by 0 and 1; dividing by 1; multiplying together three numbers",
    "parent": "dfe.ma.x.number-multiplication-and-divisi",
    "levels": [
@@ -5632,7 +5632,7 @@
    ]
   },
   {
-   "id": "dfe.ma.a.s10",
+   "id": "dfe.ma.a.s6",
    "name": "use and interpret algebraic notation, including:",
    "parent": "dfe.ma.a",
    "levels": [
@@ -5688,7 +5688,7 @@
    ]
   },
   {
-   "id": "dfe.ma.a.s10-2",
+   "id": "dfe.ma.a.s10",
    "name": "in place of a÷b",
    "parent": "dfe.ma.a",
    "levels": [
@@ -6643,7 +6643,6 @@
   "dfe.ma.a.graph.a10": "ma.alg.equation-of-a-line",
   "dfe.ma.a.s1": "ma.alg.formulae",
   "dfe.ma.a.s10": "ma.alg.function-machines",
-  "dfe.ma.a.s10-2": "ma.alg.function-machines",
   "dfe.ma.a.s11": "ma.alg.function-machines",
   "dfe.ma.a.s12": "ma.alg.function-machines",
   "dfe.ma.a.s13": "ma.alg.function-machines",
@@ -6669,6 +6668,7 @@
   "dfe.ma.a.s31": "ma.alg.function-machines",
   "dfe.ma.a.s4": "ma.alg.formulae",
   "dfe.ma.a.s5": "ma.alg.formulae",
+  "dfe.ma.a.s6": "ma.alg.function-machines",
   "dfe.ma.a.s7": "ma.alg.function-machines",
   "dfe.ma.a.s8": "ma.alg.function-machines",
   "dfe.ma.a.s9": "ma.alg.function-machines",
@@ -6738,8 +6738,7 @@
   "dfe.ma.g.s8": "ma.geo.pythagoras-theorem",
   "dfe.ma.g.s9": "ma.geo.pythagoras-theorem",
   "dfe.ma.g.shape.2d.s1": "ma.geo.2-d-shapes",
-  "dfe.ma.g.shape.2d.s10": "ma.geo.types-of-angle",
-  "dfe.ma.g.shape.2d.s10-2": "ma.geo.2-d-shapes",
+  "dfe.ma.g.shape.2d.s10": "ma.geo.2-d-shapes",
   "dfe.ma.g.shape.2d.s11": "ma.geo.types-of-angle",
   "dfe.ma.g.shape.2d.s12": "ma.geo.2-d-shapes",
   "dfe.ma.g.shape.2d.s13": "ma.geo.2-d-shapes",
@@ -6765,12 +6764,12 @@
   "dfe.ma.g.shape.2d.s5": "ma.geo.2-d-shapes",
   "dfe.ma.g.shape.2d.s6": "ma.geo.2-d-shapes",
   "dfe.ma.g.shape.2d.s7": "ma.geo.2-d-shapes",
+  "dfe.ma.g.shape.2d.s8": "ma.geo.types-of-angle",
   "dfe.ma.g.shape.2d.s9": "ma.geo.types-of-angle",
   "dfe.ma.g.shape.reason": "ma.geo.similar-shapes",
   "dfe.ma.g.vec.g25": "ma.geo.translations-vector-translation",
   "dfe.ma.n.acc.n16": "ma.num.bounds-and-error-intervals",
-  "dfe.ma.n.calc.addsub.s10": "ma.num.addition",
-  "dfe.ma.n.calc.addsub.s10-2": "ma.num.addition-adding",
+  "dfe.ma.n.calc.addsub.s10": "ma.num.addition-adding",
   "dfe.ma.n.calc.addsub.s11": "ma.num.addition",
   "dfe.ma.n.calc.addsub.s12": "ma.num.addition",
   "dfe.ma.n.calc.addsub.s13": "ma.num.addition",
@@ -6780,7 +6779,7 @@
   "dfe.ma.n.calc.addsub.s17": "ma.num.addition-adding",
   "dfe.ma.n.calc.addsub.s18": "ma.num.addition-adding",
   "dfe.ma.n.calc.addsub.s19": "ma.num.addition-adding",
-  "dfe.ma.n.calc.addsub.s2-2": "ma.num.addition-adding",
+  "dfe.ma.n.calc.addsub.s2": "ma.num.addition-adding",
   "dfe.ma.n.calc.addsub.s20": "ma.num.addition-adding",
   "dfe.ma.n.calc.addsub.s21": "ma.num.addition-adding",
   "dfe.ma.n.calc.addsub.s22": "ma.num.addition-adding",
@@ -6793,6 +6792,7 @@
   "dfe.ma.n.calc.addsub.s29": "ma.num.addition-adding",
   "dfe.ma.n.calc.addsub.s3": "ma.num.addition",
   "dfe.ma.n.calc.addsub.s4": "ma.num.addition",
+  "dfe.ma.n.calc.addsub.s5": "ma.num.addition",
   "dfe.ma.n.calc.addsub.s6": "ma.num.addition",
   "dfe.ma.n.calc.addsub.s7": "ma.num.addition",
   "dfe.ma.n.calc.addsub.s8": "ma.num.addition",
@@ -6822,11 +6822,11 @@
   "dfe.ma.n.calc.decimals.s9": "ma.num.calculating-with-decimals",
   "dfe.ma.n.frac.parts.s1": "ma.num.fractions-of-an-amount",
   "dfe.ma.n.frac.parts.s10": "ma.num.fractions-of-an-amount",
-  "dfe.ma.n.frac.parts.s10-2": "ma.num.fractions-of-an-amount",
   "dfe.ma.n.frac.parts.s11": "ma.num.fractions-of-an-amount",
   "dfe.ma.n.frac.parts.s2": "ma.num.fractions-of-an-amount",
   "dfe.ma.n.frac.parts.s3": "ma.num.fractions-of-an-amount",
   "dfe.ma.n.frac.parts.s4": "ma.num.fractions-of-an-amount",
+  "dfe.ma.n.frac.parts.s5": "ma.num.fractions-of-an-amount",
   "dfe.ma.n.frac.parts.s6": "ma.num.fractions-of-an-amount",
   "dfe.ma.n.frac.parts.s7": "ma.num.fractions-of-an-amount",
   "dfe.ma.n.frac.parts.s8": "ma.num.fractions-of-an-amount",
@@ -6917,8 +6917,7 @@
   "dfe.ma.x.number-fractions-including-decim.s8": "ma.num.adding-and-subtracting-fractions",
   "dfe.ma.x.number-fractions-including-decim.s9": "ma.num.adding-and-subtracting-fractions",
   "dfe.ma.x.number-multiplication-and-divisi.s1": "ma.num.division",
-  "dfe.ma.x.number-multiplication-and-divisi.s10": "ma.num.multiplication",
-  "dfe.ma.x.number-multiplication-and-divisi.s10-2": "ma.num.division",
+  "dfe.ma.x.number-multiplication-and-divisi.s10": "ma.num.division",
   "dfe.ma.x.number-multiplication-and-divisi.s11": "ma.num.multiplication",
   "dfe.ma.x.number-multiplication-and-divisi.s12": "ma.num.multiplication",
   "dfe.ma.x.number-multiplication-and-divisi.s13": "ma.num.multiplication",
@@ -6939,8 +6938,8 @@
   "dfe.ma.x.number-multiplication-and-divisi.s6": "ma.num.division",
   "dfe.ma.x.number-multiplication-and-divisi.s7": "ma.num.division",
   "dfe.ma.x.number-multiplication-and-divisi.s8": "ma.num.division",
-  "dfe.ma.x.number-number-and-place-value.s10": "ma.num.reading-and-writing-numbers",
-  "dfe.ma.x.number-number-and-place-value.s10-2": "ma.num.negative-numbers",
+  "dfe.ma.x.number-multiplication-and-divisi.s9": "ma.num.multiplication",
+  "dfe.ma.x.number-number-and-place-value.s10": "ma.num.negative-numbers",
   "dfe.ma.x.number-number-and-place-value.s11": "ma.num.reading-and-writing-numbers",
   "dfe.ma.x.number-number-and-place-value.s12": "ma.num.place-value-and-ordering",
   "dfe.ma.x.number-number-and-place-value.s13": "ma.num.place-value-and-ordering",
@@ -6969,6 +6968,7 @@
   "dfe.ma.x.number-number-and-place-value.s35": "ma.num.rounding",
   "dfe.ma.x.number-number-and-place-value.s4": "ma.num.reading-and-writing-numbers",
   "dfe.ma.x.number-number-and-place-value.s5": "ma.num.reading-and-writing-numbers",
+  "dfe.ma.x.number-number-and-place-value.s6": "ma.num.reading-and-writing-numbers",
   "dfe.ma.x.number-number-and-place-value.s7": "ma.num.reading-and-writing-numbers",
   "dfe.ma.x.number-number-and-place-value.s8": "ma.num.reading-and-writing-numbers",
   "dfe.ma.x.number-number-and-place-value.s9": "ma.num.reading-and-writing-numbers"
@@ -7010,9 +7010,6 @@
    "formula"
   ],
   "dfe.ma.a.s10": [
-   "collect"
-  ],
-  "dfe.ma.a.s10-2": [
    "alg-divide"
   ],
   "dfe.ma.a.s11": [
@@ -7094,6 +7091,9 @@
   ],
   "dfe.ma.a.s5": [
    "outcomes"
+  ],
+  "dfe.ma.a.s6": [
+   "collect"
   ],
   "dfe.ma.a.s7": [
    "alg-notation"
@@ -7381,9 +7381,6 @@
    "shape-sides"
   ],
   "dfe.ma.g.shape.2d.s10": [
-   "solid-faces"
-  ],
-  "dfe.ma.g.shape.2d.s10-2": [
    "right-angles"
   ],
   "dfe.ma.g.shape.2d.s11": [
@@ -7463,6 +7460,9 @@
   "dfe.ma.g.shape.2d.s7": [
    "sort-count"
   ],
+  "dfe.ma.g.shape.2d.s8": [
+   "solid-faces"
+  ],
   "dfe.ma.g.shape.2d.s9": [
    "right-angles"
   ],
@@ -7502,9 +7502,6 @@
    "bounds"
   ],
   "dfe.ma.n.calc.addsub.s10": [
-   "add-story"
-  ],
-  "dfe.ma.n.calc.addsub.s10-2": [
    "add-2d-ones"
   ],
   "dfe.ma.n.calc.addsub.s11": [
@@ -7534,7 +7531,7 @@
   "dfe.ma.n.calc.addsub.s19": [
    "add-3d-mental"
   ],
-  "dfe.ma.n.calc.addsub.s2-2": [
+  "dfe.ma.n.calc.addsub.s2": [
    "missing-equal"
   ],
   "dfe.ma.n.calc.addsub.s20": [
@@ -7576,6 +7573,9 @@
    "missing-equal",
    "add-within",
    "sub-within"
+  ],
+  "dfe.ma.n.calc.addsub.s5": [
+   "add-story"
   ],
   "dfe.ma.n.calc.addsub.s6": [
    "add-story"
@@ -7688,9 +7688,6 @@
    "half-of"
   ],
   "dfe.ma.n.frac.parts.s10": [
-   "count-tenths"
-  ],
-  "dfe.ma.n.frac.parts.s10-2": [
    "frac-add"
   ],
   "dfe.ma.n.frac.parts.s11": [
@@ -7704,6 +7701,9 @@
   ],
   "dfe.ma.n.frac.parts.s4": [
    "frac-small"
+  ],
+  "dfe.ma.n.frac.parts.s5": [
+   "count-tenths"
   ],
   "dfe.ma.n.frac.parts.s6": [
    "frac-amount"
@@ -8097,9 +8097,6 @@
    "share"
   ],
   "dfe.ma.x.number-multiplication-and-divisi.s10": [
-   "times-12"
-  ],
-  "dfe.ma.x.number-multiplication-and-divisi.s10-2": [
    "digit-value"
   ],
   "dfe.ma.x.number-multiplication-and-divisi.s11": [
@@ -8164,10 +8161,10 @@
   "dfe.ma.x.number-multiplication-and-divisi.s8": [
    "mul-missing"
   ],
-  "dfe.ma.x.number-number-and-place-value.s10": [
-   "count-steps"
+  "dfe.ma.x.number-multiplication-and-divisi.s9": [
+   "times-12"
   ],
-  "dfe.ma.x.number-number-and-place-value.s10-2": [
+  "dfe.ma.x.number-number-and-place-value.s10": [
    "num-words"
   ],
   "dfe.ma.x.number-number-and-place-value.s11": [
@@ -8270,6 +8267,9 @@
   "dfe.ma.x.number-number-and-place-value.s5": [
    "num-words"
   ],
+  "dfe.ma.x.number-number-and-place-value.s6": [
+   "count-steps"
+  ],
   "dfe.ma.x.number-number-and-place-value.s7": [
    "digit-value"
   ],
@@ -8281,6 +8281,15 @@
    "true-false",
    "compare"
   ]
+ },
+ "alias": {
+  "dfe.ma.a.s10-2": "dfe.ma.a.s10",
+  "dfe.ma.g.shape.2d.s10-2": "dfe.ma.g.shape.2d.s10",
+  "dfe.ma.n.calc.addsub.s10-2": "dfe.ma.n.calc.addsub.s10",
+  "dfe.ma.n.calc.addsub.s2-2": "dfe.ma.n.calc.addsub.s2",
+  "dfe.ma.n.frac.parts.s10-2": "dfe.ma.n.frac.parts.s10",
+  "dfe.ma.x.number-multiplication-and-divisi.s10-2": "dfe.ma.x.number-multiplication-and-divisi.s10",
+  "dfe.ma.x.number-number-and-place-value.s10-2": "dfe.ma.x.number-number-and-place-value.s10"
  },
  "budget": 2712
 }

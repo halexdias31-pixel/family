@@ -1,7 +1,7 @@
 {
  "source": "the booking form (js/book-*.js)",
  "find": {
-  "group": "Booking",
+  "group": "Profiles",
   "label": "booking-form",
   "draw": "none"
  },

@@ -1,0 +1,301 @@
+{
+ "about": "FETCHED by tools/fetch-science.js — never edit by hand.",
+ "source": "SELECT ?a ?aLabel ?h ?hLabel WHERE { VALUES ?a { wd:<animal> } ?a wdt:P2974 ?h.\n  ?a rdfs:label ?aLabel FILTER(lang(?aLabel) = \"en\") ?h rdfs:label ?hLabel FILTER(lang(?hLabel) = \"en\") }",
+ "licence": "CC0 1.0 (Wikidata: https://www.wikidata.org/wiki/Wikidata:Licensing)",
+ "rows": [
+  {
+   "id": "Q8332",
+   "name": "red fox",
+   "habitat": "shrubland",
+   "habitat_id": "Q879641"
+  },
+  {
+   "id": "Q8332",
+   "name": "red fox",
+   "habitat": "grassland",
+   "habitat_id": "Q1006733"
+  },
+  {
+   "id": "Q19939",
+   "name": "tiger",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q8332",
+   "name": "red fox",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q8332",
+   "name": "red fox",
+   "habitat": "wetland",
+   "habitat_id": "Q170321"
+  },
+  {
+   "id": "Q8332",
+   "name": "red fox",
+   "habitat": "desert",
+   "habitat_id": "Q8514"
+  },
+  {
+   "id": "Q29995",
+   "name": "Eurasian otter",
+   "habitat": "river",
+   "habitat_id": "Q4022"
+  },
+  {
+   "id": "Q25345",
+   "name": "Mustela erminea",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q25345",
+   "name": "Mustela erminea",
+   "habitat": "shrubland",
+   "habitat_id": "Q879641"
+  },
+  {
+   "id": "Q29995",
+   "name": "Eurasian otter",
+   "habitat": "coast",
+   "habitat_id": "Q93352"
+  },
+  {
+   "id": "Q33602",
+   "name": "Giant panda",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q43576",
+   "name": "European wildcat",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q29995",
+   "name": "Eurasian otter",
+   "habitat": "wetland",
+   "habitat_id": "Q170321"
+  },
+  {
+   "id": "Q8332",
+   "name": "red fox",
+   "habitat": "urban area",
+   "habitat_id": "Q702492"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "habitat": "shrubland",
+   "habitat_id": "Q879641"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "habitat": "World Ocean",
+   "habitat_id": "Q715269"
+  },
+  {
+   "id": "Q29995",
+   "name": "Eurasian otter",
+   "habitat": "intertidal zone",
+   "habitat_id": "Q421069"
+  },
+  {
+   "id": "Q29995",
+   "name": "Eurasian otter",
+   "habitat": "river mouth",
+   "habitat_id": "Q1233637"
+  },
+  {
+   "id": "Q43576",
+   "name": "European wildcat",
+   "habitat": "savanna",
+   "habitat_id": "Q42320"
+  },
+  {
+   "id": "Q29995",
+   "name": "Eurasian otter",
+   "habitat": "riparian forest",
+   "habitat_id": "Q11177275"
+  },
+  {
+   "id": "Q41960",
+   "name": "Red Panda",
+   "habitat": "shrubland",
+   "habitat_id": "Q879641"
+  },
+  {
+   "id": "Q128098",
+   "name": "golden jackal",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q128098",
+   "name": "golden jackal",
+   "habitat": "savanna",
+   "habitat_id": "Q42320"
+  },
+  {
+   "id": "Q35517",
+   "name": "moose",
+   "habitat": "shrubland",
+   "habitat_id": "Q879641"
+  },
+  {
+   "id": "Q19939",
+   "name": "tiger",
+   "habitat": "wetland",
+   "habitat_id": "Q170321"
+  },
+  {
+   "id": "Q19939",
+   "name": "tiger",
+   "habitat": "savanna",
+   "habitat_id": "Q42320"
+  },
+  {
+   "id": "Q641642",
+   "name": "thornback ray",
+   "habitat": "World Ocean",
+   "habitat_id": "Q715269"
+  },
+  {
+   "id": "Q19939",
+   "name": "tiger",
+   "habitat": "shrubland",
+   "habitat_id": "Q879641"
+  },
+  {
+   "id": "Q19939",
+   "name": "tiger",
+   "habitat": "grassland",
+   "habitat_id": "Q1006733"
+  },
+  {
+   "id": "Q25311",
+   "name": "Mustela nivalis",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q19939",
+   "name": "tiger",
+   "habitat": "coastal wetland",
+   "habitat_id": "Q75304241"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "habitat": "desert",
+   "habitat_id": "Q8514"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "habitat": "taiga",
+   "habitat_id": "Q69564"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "habitat": "mountain",
+   "habitat_id": "Q8502"
+  },
+  {
+   "id": "Q29995",
+   "name": "Eurasian otter",
+   "habitat": "fresh water",
+   "habitat_id": "Q102192"
+  },
+  {
+   "id": "Q83310",
+   "name": "house mouse",
+   "habitat": "grassland",
+   "habitat_id": "Q1006733"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "habitat": "wetland",
+   "habitat_id": "Q170321"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "habitat": "shrubland",
+   "habitat_id": "Q879641"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "habitat": "grassland",
+   "habitat_id": "Q1006733"
+  },
+  {
+   "id": "Q121439",
+   "name": "raccoon",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q121439",
+   "name": "raccoon",
+   "habitat": "urban habitat",
+   "habitat_id": "Q116004123"
+  },
+  {
+   "id": "Q79803",
+   "name": "guinea pig",
+   "habitat": "Peru",
+   "habitat_id": "Q419"
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q41960",
+   "name": "Red Panda",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "habitat": "forest",
+   "habitat_id": "Q4421"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "habitat": "shrubland",
+   "habitat_id": "Q879641"
+  }
+ ]
+}
