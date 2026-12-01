@@ -71,6 +71,7 @@ const ACCOUNT = { open: false };
    by rung; a level off the ladder (rung 0) stands just below the rung that shares its key stage (AS before A-Level, 11+ before SATs), else after the ladder. */
 /* NOW THE SCHOOL YEARS' ORDER (owner, 30 Nov): find-levels.js LEVEL_LADDER_, from data/settings/isced.json `school`; said as the menu says them too. */
 const LADDER_ORDER = LEVEL_LADDER_();
+/* because: world:isced */
 const ANSWER_ORDERS = [LADDER_ORDER, EXAM_ORDER_];
 function answerCmp_(texts) {
   const every = test => texts.length > 0 && texts.every(test);
@@ -324,6 +325,7 @@ function nextFacet(items) {
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* COUNTED IN THINGS, NOT CARDS (517, owner 1 Dec): a writing's verses weigh one writing between them (writingWeights_), so the Bible's verses do not pick the first question. */
     const n = new Map(), per = []; let covered = 0, k = 0;
+    /* because: derived */
     for (const x of items) { const l = [...new Set(facetOwn_(facet, x).map(spellKey_))], w = wt[k++]; per.push(l); if (!l.length) continue; covered += w; l.forEach(v => n.set(v, (n.get(v) || 0) + w)); }
     if (n.size < 2 || !covered || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
     let h = 0; n.forEach(c => { const p = c / covered; h -= p * Math.log2(p); });

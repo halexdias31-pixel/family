@@ -292,6 +292,7 @@ function venueShape_(v) {
 function findSettings_(type) {
   try {
     inFinder_(FINDER, () => {
+      /* because: derived */
       STUFF.filters = [{ field: 'kindLabel', value: (kindMap_().setting || {}).label }].concat(USER && type ? [{ field: 'settingFor', value: type }] : []);
       findShow_();
     });
@@ -311,6 +312,7 @@ function oldBranch_(id) {
   if (!to[1] && !pick) return false;
   /* AN OLD HAND-MADE DOOR (Profiles, Booking, Learn…) is behind Find now; one that is a What-for group's name keeps that tag. */
   /* NO DOORS (owner, 1 Dec): an old door's name opens Find; its tag, when it names one, stays chosen. */
+  /* because: derived */
   const filters = pick ? [{ field: pick[1], value: pick[2] }] : [];
   finderSet_(FINDERS.stuff, { filters, show: true }); go('stuff'); return true;
 }
