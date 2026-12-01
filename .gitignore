@@ -28,3 +28,11 @@ data-private/
 /style.css
 /style.min.css
 /stamp.txt
+
+# the tab and home-screen icons, made by tools/app-icons.js on every build from icon.png
+/favicon.png
+/icon-180.png
+/icon-192.png
+/icon-512.png
+/icon-192-maskable.png
+/icon-512-maskable.png
