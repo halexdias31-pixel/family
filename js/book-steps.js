@@ -1,11 +1,9 @@
 /* @family. — book.js ONE FILE, SPLIT. § */
 
-
 /* ---------- BOOK § */
 /** Everything on the Book screen, in order. */
 /* `openClassCard` WAS HERE — the coupon card, a torn ticket with a Take one button. Nothing draws
    one: the open classes are a dropdown on the booking form, not a kind in Find. */
-
 
 /* ---------- YOUR SESSIONS CAME BACK TO THIS COLUMN, AND THE NOTE ABOVE IS WHY IT HAD TO § */
 /* ---------- THE ORDER IS ONE FUNCTION, BECAUSE TWO THINGS NEED TO AGREE ABOUT IT § */
@@ -59,7 +57,6 @@ function jobIsPast_(j) {
 /* ---------- A LIVE CLASS IS ONE THAT IS ACTUALLY RUNNING § */
 const liveJobs_ = () => myJobs_()
   .filter(j => !jobIsPast_(j) && jobStage_(j) === 'receipt');
-
 
 /* ---------- ONE WIDGET PER SESSION, NOT ONE WIDGET OF SESSIONS § */
 function liveWidgets_() {
@@ -136,15 +133,6 @@ function jobDates_(j) {
 }
 
 /** Does this job meet on this date? See the note above for the answers and their order. */
-function jobOn_(j, date) {
-  const d = new Date(date); d.setHours(0, 0, 0, 0);
-  if (jobDays_(j).indexOf((d.getDay() + 6) % 7) === -1) return false;
-  const list = jobDates_(j);
-  if (list.length) return list.some(x => x.getTime() === d.getTime());
-  const from = parseDMY(j.startDate), to = parseDMY(j.endDate);
-  return (!from || d >= from) && (!to || d <= to);
-}
-
 
 /* ---------- REPAINTING BOOK WITHOUT LOSING THE PLACE § */
 /* ---------- REPAINTING THE BOOKER, WHEREVER IT IS § */
@@ -191,7 +179,6 @@ const BOOK_FIND = { done: {}, days: [], started: false, more: '', day: '', pin: 
 
 /* ---------- THE ONE YOU JUST ASKED FOR § */
 let ASKED_JOB = '';
-
 
 /* The day codes the availability grids are written in. `m16` is Monday at four. */
 const SLOT_DAYS = SHARED_SETTINGS.days;

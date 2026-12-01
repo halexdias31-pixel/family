@@ -635,7 +635,8 @@ const infoPoints_ = c => (c.points || []).filter(p => !sciNotInfo_(p))
 /* ONE ANIMATION FORMAT: an `sa` SVG (s1..s8 steps, mv-* motion; style.css). A still diagram plays as one (`sa-auto`). § */
 const saSvg_ = svg => String(svg || '').replace(/^(\s*<svg)\b(?![^>]*class="sa)/, '$1 class="sa sa-auto"');
 function animPage_(c) {
-  const list = (c.anims || []).map(a => ({ type: 'figure', svg: a.svg, caption: [{ b: a.title }] }));
+  if (typeof libAnimsWant_ === 'function') libAnimsWant_(c);   /* the animations' SVG comes with the chapter, not at boot */
+  const list = (c.anims || []).filter(a => a.svg).map(a => ({ type: 'figure', svg: a.svg, caption: [{ b: a.title }] }));
   if (!list.length && c.diagram) list.push({ type: 'figure', svg: saSvg_(c.diagram) });
   return list;
 }

@@ -386,6 +386,8 @@ function stuffIndexesAsk_() {
 function paintStuff(keepPage) {
   /* EVERY LIBRARY INDEX IS ASKED FOR WHEN A FINDER IS PAINTED (473, 490), never by a widget drawing ahead; signed out only the library's, as Find answers Settings, Booking and the library (C+, 503; owner 15 Nov). */
   stuffIndexesAsk_();
+  /* AND THE PATH'S OWN SLICE OF THE QUESTIONS (library.js `libSliceWant_`): a subject picked fetches that subject's slices, nothing else. */
+  if (typeof libSliceWant_ === 'function') libSliceWant_(STUFF.filters);
   /* WORDS THAT CAME SINCE THE PAGES WERE COUNTED change how many pages a card is (397) — counted again as the pages are rebuilt. */
   libPagesFresh_();
   /* THE BIN, in its own slot above the chips — see `filterClear_`. */
