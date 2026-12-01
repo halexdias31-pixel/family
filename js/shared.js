@@ -804,7 +804,18 @@ const DK_CYCLE = ['00:00'];
 const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); DK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => DK_CYCLE.push(x)); };
 const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (DK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + DK_CYCLE.length; };
 const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
-const dkMarks_ = it => { const o = {}; (Array.isArray(it && it.marks) ? it.marks : []).forEach(s => { const m = /^(.+)=(\d+)$/.exec(String(s)); if (m) o[m[1]] = +m[2]; }); return o; };
+/* POSITION BY TIME (task, 1 Dec; because: world, least-noticing): no tick moves anything, so a rotation's row and a reading's passage are worked out
+   from time alone: the count of the item's occurrences since its own `start` (its rrule, dkOccur_), else of whole cycles (8h) or days since then;
+   with no start, since 1970-01-01. Nothing stored; it changes only when time does. */
+const dkCount_ = (it, now) => { const t = dkMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')), s = dkMin_(it && it.start);
+  if (t == null) return 0;
+  if (s != null && it.rrule) return Math.max(0, dkOccur_(it, s, t).length - 1);
+  const t0 = s == null ? 0 : s, d = Math.floor(t / DK_DAY_MIN) - Math.floor(t0 / DK_DAY_MIN);
+  if (!dkRep_(it)) return Math.max(0, d);
+  const c = +String(dkOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : Math.max(1, DK_CYCLE.filter(x => x <= String(it.start).slice(11, 16)).length);
+  return Math.max(0, d * DK_CYCLE.length + c - cs); };
+/* Each track's bookmark, { <track id>: passages read }: one passage per occurrence since the item's start (dkCount_). */
+const dkMarks_ = (it, now) => { const o = {}, n = dkCount_(it, now); (Array.isArray(it && it.tracks) ? it.tracks : []).forEach(s => { const m = /=(.+)$/.exec(String(s)); if (m) o[m[1]] = n; }); return o; };
 function dkOccur_(it, from, to) {
   const s = dkMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
   if (s == null) return [];
@@ -951,14 +962,13 @@ function dkLeaves_(items, now) {
 const DK_POOLS = {};
 /* ONE RULE PER LIST (owner, 30 Nov: "repeating things come from one rule, not copies"): a line with `of: "*"` is every group of its list at
    once, each group's row chosen exactly as a line of that group would be (the same lead and style), named together ("Eggs · Oats · …"); its
-   `picks` hold every group's, its `pick` and `chose` one name per group. Out if any row is out. Pure. */
+   each group's row by time (dkCount_). Out if any row is out. Pure. */
 function dkRotAll_(items, i, now) {
   const it = items[i], P = typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
   if (!P || !Array.isArray(P.rows)) return null;
-  const by = (P.spec || {}).by || 'group', lc = v => String(v == null ? '' : v).trim().toLowerCase(), list = v => (Array.isArray(v) ? v : v ? [v] : []);
+  const by = (P.spec || {}).by || 'group';
   const groups = [...new Set(P.rows.filter(r => r && r.name && r[by]).map(r => String(r[by])))];
-  const inG = (g, v) => list(v).find(n => P.rows.some(r => r && lc(r.name) === lc(n) && lc(r[by]) === lc(g))) || '';
-  const virt = groups.map(g => Object.assign({}, it, { of: g, pick: inG(g, it.pick), chose: inG(g, it.chose) }));
+  const virt = groups.map(g => Object.assign({}, it, { of: g }));
   const its = items.slice(0, i).concat(virt, items.slice(i + 1));
   const per = virt.map((v, k) => dkRot_(its, i + k, now)).filter(x => x && x.row), rows = per.map(x => x.row);
   return { row: rows.length ? { name: rows.map(x => x.name).join(' · '), place: (rows.find(x => x.place === 'out') || rows[0]).place } : null,
@@ -973,11 +983,10 @@ function dkRot_(items, i, now) {
   const first = /\/1$/.test(cyc), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
   const bought = [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
   const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
-  const order = (x, rows) => { const p = (Array.isArray(x.picks) ? x.picks : []).map(nm);
-    return rows.map((r, k) => { const n = nm(r.name), q = p.lastIndexOf(n); return [r, bought.indexOf(n) >= 0 ? 0 : q < 0 ? 1 : 2, q, k]; })
-      .sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(a => a[0]); };
-  const cur = (x, rows) => { const has = v => rows.find(r => nm(r.name) === nm(v));
-    return (x.choseOn === cyc && x.chose && has(x.chose)) || order(x, rows)[0] || null; };
+  /* THE ROW BY TIME (because: world, least-noticing): the group's rows turned by the count since the item's start (dkCount_), a bought row first. */
+  const order = (x, rows) => { const k = rows.length ? dkCount_(x, now) % rows.length : 0, turned = rows.slice(k).concat(rows.slice(0, k));
+    return turned.filter(r => bought.indexOf(nm(r.name)) >= 0).concat(turned.filter(r => bought.indexOf(nm(r.name)) < 0)); };
+  const cur = (x, rows) => order(x, rows)[0] || null;
   const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
   let style = '';
   if (S.share && S.lead) {
@@ -990,15 +999,15 @@ function dkRot_(items, i, now) {
   const all = inG(it.of), f = style ? fit(all, style) : all, rows = f.length ? f : all;
   return { row: cur(it, rows), fits: order(it, rows), style };
 }
-/* A SLOT'S OPTION (owner, 27 Nov): the one least recently ticked (`picks`, oldest first; never ticked first, in the list's order). */
-function dkOption_(it) {
-  const o = Array.isArray(it && it.options) ? it.options.filter(Boolean) : [], p = Array.isArray(it && it.picks) ? it.picks : [];
-  return o.length ? (o.find(x => p.indexOf(x) < 0) || p.find(x => o.indexOf(x) >= 0) || o[0]) : '';
+/* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world, least-noticing): its options in turn, one per occurrence since its start (dkCount_). */
+function dkOption_(it, now) {
+  const o = Array.isArray(it && it.options) ? it.options.filter(Boolean) : [];
+  return o.length ? o[dkCount_(it, now) % o.length] : '';
 }
 function dkTitle_(it, now, items) {
   const r = it && it.rotate && Array.isArray(items) ? dkRot_(items, items.indexOf(it), now) : null;
   if (r && r.row) return String(r.row.name);
-  const o = dkOption_(it);
+  const o = dkOption_(it, now);
   return (String(it.title || '') || 'Untitled') + (o ? ' · ' + o : '');
 }
 /* WHEN A LATER ONE CAN START: "from 09:00" today, "from Sat 09:00" another day, "not this week" never. */
