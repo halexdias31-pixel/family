@@ -28,6 +28,7 @@
    "title"
   ],
   "save": "as-is",
+  "kept": { "fields": ["picks", "pick", "marks", "markOn", "chose", "choseOn"], "say": "POSITION BY TIME (task, 1 Dec; because: world, least-noticing): a rotation's row and a reading's bookmark are worked out from time (js/shared.js dkCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)." },
   "trackOnly": [
    {
     "field": "noAI",
@@ -65,10 +66,10 @@
    ]
   },
   "plans": {
-   "say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark (`marks`) moves only on a tick. js/map.js dkPlans_."
+   "say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world, least-noticing): one passage per occurrence since the item's start (js/shared.js dkMarks_), nothing stored."
   },
   "rotate": {
-   "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group least recently ticked (its `picks`); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the first cycle); a row in a `buys` item's `bought` comes first until ticked; a row's `place` is the line's (out counts as time away). js/map.js dkRot_; the rows reach the plan as DK_POOLS (backend docketPools_).",
+   "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js dkCount_; task 1 Dec, because: world, least-noticing: nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the first cycle); a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js dkRot_; the rows reach the plan as DK_POOLS (backend docketPools_).",
    "food": {
     "list": "food",
     "by": "group",
@@ -158,7 +159,7 @@
     "f": "options",
     "type": "titles",
     "max": 100,
-    "say": "a slot's choices; the line shows the one least recently ticked (dkOption_)"
+    "say": "a slot's choices; the line shows one per occurrence since the item's start, in turn (dkOption_, by time)"
    },
    {
     "f": "steps",
@@ -176,19 +177,6 @@
     "type": "titles",
     "max": 300,
     "say": "goes before these (owner, 28 Nov: brush teeth before breakfast): each an item's title, a `group` name (`meal` for every item of the meal group), or a reserved name: `*` for every other open item, `one-offs` for every open item with no `repeat` and no `start` (the owner's cycle items carry it: owner 28 Nov, the old cycle tier as data); the plan puts it ahead of each open one (js/map.js dkSort_)"
-   },
-   {
-    "f": "picks",
-    "type": "titles",
-    "max": 100,
-    "say": "a slot's options in the order last ticked, oldest first (dkTick_)"
-   },
-   {
-    "f": "pick",
-    "type": "text",
-    "many": true,
-    "max": 100,
-    "say": "the option this tick did"
    },
    {
     "f": "start", "rule": true,
@@ -269,18 +257,6 @@
     "say": "READING TRACKS (owner, 28 Nov): which step reads which track in which cycle, each '<step number>@<cycle start>=<track id>' (e.g. '9@06:00=<plan id>'); the step shows that track's passage at the bookmark, its reference and its full text (js/map.js dkReading_; the plans are the person's own, `plans` above)"
    },
    {
-    "f": "marks",
-    "type": "titles",
-    "max": 60,
-    "say": "each track's bookmark, '<track id>=<passages read>' (private, in the owner's cell); it moves one on only when the item is ticked (dkTick_), so not ticked is the same passage next time"
-   },
-   {
-    "f": "markOn",
-    "type": "text",
-    "max": 80,
-    "say": "the tick that moved a bookmark, '<cycle>=<track id>' (dkOn_), so an untick in that cycle moves it back and a re-tick does not move it twice"
-   },
-   {
     "f": "rotate",
     "type": "text",
     "max": 40,
@@ -291,19 +267,6 @@
     "type": "text",
     "max": 40,
     "say": "the rotating line's group of that list (one group), or '*' for every group of the list at once (one rule per list, owner 30 Nov)"
-   },
-   {
-    "f": "chose",
-    "type": "text",
-    "many": true,
-    "max": 300,
-    "say": "a row swapped to by a tap, for the cycle `choseOn` only, kept only while it still fits (js/map.js dkRot_)"
-   },
-   {
-    "f": "choseOn",
-    "type": "text",
-    "max": 16,
-    "say": "the cycle of `chose` (dkOn_)"
    },
    {
     "f": "buys",
