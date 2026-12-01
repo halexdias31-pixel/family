@@ -142,11 +142,7 @@ let CARD_DRAW_N = 0;
 function cardDrawn_(base) {
   const n = String(++CARD_DRAW_N);
   CARD_DRAWN.set(n, base);
-  /* A DRAW IS UP TO TWELVE FORMS NOT YET IN THE PAGE (468), so the newest 32 are never dropped. */
-  if (CARD_DRAWN.size > 64) {
-    const live = new Set([...document.querySelectorAll('.card-ed .me-form[data-draw]')].map(f => f.dataset.draw));
-    [...CARD_DRAWN.keys()].forEach(k => { if (Number(k) <= CARD_DRAW_N - 32 && !live.has(k)) CARD_DRAWN.delete(k); });
-  }
+  /* EVERY DRAW IS KEPT (owner, 30 Nov: a cache holds its whole set): the forms of one visit's card edits. */
   return n;
 }
 function cardKeep_(form) {

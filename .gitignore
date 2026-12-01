@@ -41,3 +41,5 @@ backend/js/
 data/settings/curriculum/*/crawled.json
 data/settings/kinds.schema.json
 /docs/co-change.md
+/backend/*-gen-*.gs
+/docs/css-order.md

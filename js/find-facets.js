@@ -17,6 +17,8 @@ const sayCase_ = v => {
 function facetSay_(facet, v) {
   let s = v;
   if (facet && typeof facet.showOf === 'function') { try { s = facet.showOf(v) || v; } catch (e) { s = v; } }
+  /* A SUBJECT IS SAID BY ITS SHORT NAME (SUBJECTS.short, js/shared.js: Mathematics is Maths), the register's name kept as the value. */
+  if (facet && facet.field === 'subject' && typeof SUBJECTS !== 'undefined' && SUBJECTS.short && SUBJECTS.short[s]) s = SUBJECTS.short[s];
   s = sayCase_(s);
   let own = '';
   try { own = facet ? labelOf_('facet-show:' + facet.field, s, '') : ''; } catch (e) { own = ''; }
@@ -60,13 +62,6 @@ const dateKey_ = v => {
   const i = SERIES_AT[m[1]] !== undefined ? SERIES_AT[m[1]] - 1 : MONTH_NAMES.indexOf(m[1]);
   return i === -1 ? null : Number(m[2]) * 12 + i;
 };
-/* THE KINDS TAB'S ORDER, for answers that are all kinds (What kind) or all groups of them (What for). */
-function kindRank_() {
-  const m = kindMap_(), labels = new Map();
-  Object.keys(m).sort((a, b) => m[a].at - m[b].at).forEach(k => { if (!labels.has(m[k].label)) labels.set(m[k].label, labels.size); });
-  const groups = new Map(groupOrder_().map((g, i) => [g, i]));
-  return { labels, groups };
-}
 /* LISTS WHOSE OWN ORDER IS THE ORDER (473): § */
 /* FIND'S FIRST SCREEN (owner, 28 Nov): exactly the doors on the front, Docket and Find — kinds.json `doors` not `front: false`. */
 const FRONT_ORDER = ITEM_KINDS.doors.filter(d => d.front !== false).map(d => d.name);
@@ -96,10 +91,7 @@ function answerCmp_(texts) {
   if (every(t => roleDoorRank_(t) !== -1)) return (a, b) => roleDoorRank_(a) - roleDoorRank_(b) || String(a).localeCompare(String(b));
   /* A SPEC'S NUMBERED HEADINGS IN THE SPEC'S ORDER (16 Nov): 4.2 before 4.10. */
   if (every(t => /^\d+(?:\.\d+)+ /.test(t))) return (a, b) => specNumCmp_(a, b);
-  const k = kindRank_();
-  for (const by of [k.labels, k.groups]) {
-    if (every(t => by.has(t))) return (a, b) => by.get(a) - by.get(b);
-  }
+  /* WHAT KIND AND WHAT FOR (owner, 30 Nov): by their names, as every other answer; kinds.json's order is no order. */
   return cmpText;
 }
 
@@ -317,8 +309,7 @@ function echoInside_(F, G) {
 /* THE NEXT QUESTION, or nothing — ONE PRINCIPLE (owner, 24 Nov): GENERAL BEFORE SPECIFIC. The first facet in the door's one fixed order (facetOrder_) that splits the list. */
 function nextFacet(items) {
   const asked = STUFF.filters.map(f => f.field);
-  /* THE DOORS ARE ALWAYS THE FIRST QUESTION (owner, 28 Nov); what is below them is generated. */
-  if (!asked.length) { const K = facetBy('kindLabel'); if (K) return K; }
+  /* NO FIXED DOOR STEP (owner, 30 Nov): the doors are a question like any other, asked when the rule picks them. */
   /* ONE NEXT QUESTION, THE ONE THAT SPLITS WHAT IS LEFT MOST (owner, 30 Nov): the entropy of its answers over the remaining cards, per answer
      the eye must read (bits / chips: seventy question numbers carry more bits than practice-or-paper, but each chip says far less).
      A question must apply to every card left (year, month, day, sub-part wait until past papers are chosen) and have two answers or more;

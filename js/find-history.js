@@ -247,7 +247,7 @@ on('ins-print', el => {
     window.removeEventListener('afterprint', done);
   };
   window.addEventListener('afterprint', done);
-  setTimeout(done, 4000);
+  setTimeout(done, tokMs_(27));
   window.print();
 });
 

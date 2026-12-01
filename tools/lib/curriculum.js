@@ -61,6 +61,7 @@ const codeRe = T => (stmt(T) ? new RegExp(stmt(T).pattern) : null);
 function index(T) {
   const by = {}, kids = {}, code = {}, st = stmt(T), re = codeRe(T);
   T.nodes.forEach(n => { by[n.id] = n; (kids[n.parent] = kids[n.parent] || []).push(n.id); });
+  Object.keys(T.alias || {}).forEach(a => { if (!by[a] && by[T.alias[a]]) by[a] = by[T.alias[a]]; }); /* an old id is its node (ids never change) */
   if (st) T.nodes.forEach(n => { if (!kids[n.id]) n.src.forEach(s => { if (s.doc === st.doc && re.test(s.ref) && !code[s.ref]) code[s.ref] = n.id; }); });
   return { by, kids, code };
 }
@@ -87,6 +88,47 @@ function specNode(ref, T, X) {
   return '';
 }
 
+/* A SOURCE TOPIC'S NODE, DERIVED (owner 30 Nov: no hand topic map): the node whose name says the topic — every content word of the topic
+   (lemmatised, or sharing its first six letters: trigonometry / trigonometric; '&' is 'and') stands in the node's name, and of those the node with the fewest other words, then the broadest, then the
+   earliest. A topic no node name holds maps to none. Cached per tree. */
+const TSTOP = new Set('a an the of and or in to for with on by as at from into its their'.split(' '));
+const tlem = w => w.replace(/ies$/, 'y').replace(/(ch|sh|x|ss|s)es$/, '$1').replace(/([^su])s$/, '$1');
+const twords = x => String(x).toLowerCase().replace(/&/g, ' and ').replace(/[’']/g, '').split(/[^a-z0-9]+/).filter(w => w && !TSTOP.has(w)).map(tlem);
+const TOPIC_CACHE = new WeakMap();
+/* how many of a topic's words a node's name says (a 6-letter stem counts): the papers' node yields to the name rule's when that says more of
+   the topic ("Area of 2-D Shapes": the papers' "area of triangles ...; volume of cuboids" says one word, "perimeters of 2-D shapes ... areas" all) */
+const twMatch = (w, x) => x === w || (w.length >= 6 && x.length >= 6 && x.slice(0, 6) === w.slice(0, 6));
+const shared = (t, name) => { const nw = twords(name); return twords(t).filter(w => nw.some(x => twMatch(w, x))).length; };
+/* A SOURCE TOPIC'S NODE FROM THE PAPERS (owner 30 Nov): the questions that carry the topic AND a parsed spec reference say where it sits —
+   the topic's node is the deepest node that is (or is above) the spec node of at least half of them and shares a word with its name. Set per tree by idsIn. */
+const TOPIC_OF = new WeakMap();
+function topicsFromPapers(rows, qs, T, X) {
+  const seen = {};
+  rows.forEach(r => {
+    if (!qs.has(r)) return;
+    const ns = S(r.spec_ref).split(/[\s,]+/).filter(Boolean).map(ref => specNode(ref, T, X)).filter(Boolean);
+    if (!ns.length) return;
+    QI.atoms(r.topics).forEach(t => { (seen[t] = seen[t] || []).push(ns); });
+  });
+  const out = {};
+  Object.keys(seen).forEach(t => {
+    const qn = seen[t], n = qn.length, count = {};
+    qn.forEach(ns => { const up = new Set(); ns.forEach(id => path_(id, X).forEach(a => up.add(a))); up.forEach(a => { count[a] = (count[a] || 0) + 1; }); });
+    const ok = Object.keys(count).filter(a => count[a] * 2 >= n).sort((a, b) => path_(b, X).length - path_(a, X).length || count[b] - count[a] || (a < b ? -1 : 1));
+    const tw = twords(t), pick = ok.find(a => { const nw = twords(X.by[a].name); return tw.some(w => nw.some(x => x === w || (w.length >= 6 && x.length >= 6 && x.slice(0, 6) === w.slice(0, 6)))); });
+    if (ok.length) out[t] = { pick: pick || '', keep: ok[0] }; /* the node must share a word with the topic's name (1 Dec: "Area of 2-D Shapes" fell under volume); else the name rule; where that finds nothing, the papers' node all the same (no tag lost) */
+  });
+  return out;
+}
+function topicNode(t, T, X) {
+  let c = TOPIC_CACHE.get(T); if (!c) { c = { memo: {}, nodes: T.nodes.map((n, i) => ({ id: n.id, w: new Set(twords(n.name)), depth: path_(n.id, X).length, i })) }; TOPIC_CACHE.set(T, c); }
+  if (c.memo[t] !== undefined) return c.memo[t];
+  const tw = twords(t); if (!tw.length) return (c.memo[t] = '');
+  const has = (set, w) => set.has(w) || (w.length >= 6 && [...set].some(x => x.length >= 6 && x.slice(0, 6) === w.slice(0, 6)));
+  const fit = c.nodes.filter(n => tw.every(w => has(n.w, w))).sort((a, b) => (a.w.size - tw.length) - (b.w.size - tw.length) || a.depth - b.depth || a.i - b.i);
+  return (c.memo[t] = fit.length ? fit[0].id : '');
+}
+
 /* ONE QUESTION'S NODES IN ONE COUNTRY'S TREE (ids), most specific kept: a node whose descendant is also listed goes. */
 function nodesOf(r, e, X, D, QT, others) {
   const T = e.T;
@@ -99,7 +141,7 @@ function nodesOf(r, e, X, D, QT, others) {
   if ((T.set || {})[r.paper_id]) want.push(T.set[r.paper_id]);
   if ((T.ideas || {})[S(r.idea_id)]) want.push(T.ideas[S(r.idea_id)]);
   S(r.spec_ref).split(/[\s,]+/).filter(Boolean).forEach(ref => { const v = specNode(ref, T, X); if (v) want.push(v); });
-  QI.atoms(r.topics).forEach(t => { const v = (T.topic || {})[t] || (T.ideas || {})[(QT.topic || {})[t]]; if (v) want.push(v); });
+  QI.atoms(r.topics).forEach(t => { const P = (TOPIC_OF.get(T) || {})[t] || {}, nm = topicNode(t, T, X), pp = P.pick && !(nm && shared(t, X.by[nm].name) > shared(t, X.by[P.pick].name)) ? P.pick : '', v = (T.topic || {})[t] || pp || nm || P.keep || (T.ideas || {})[(QT.topic || {})[t]]; if (v) want.push(v); });
   if (!want.length && T.by_words) byWords(r, T, X, D[r.paper_id]).forEach(v => want.push(v));
   const u = [...new Set(want)];
   return u.filter(id => !u.some(o => o !== id && path_(o, X).includes(id)));
@@ -134,6 +176,7 @@ function byWords(r, T, X, doc) {
    same nodes, both sets' read together. */
 function idsIn(rows, qs, e, QT, D, others) {
   const X = index(e.T), ids = new Map(), byId = {};
+  if (!TOPIC_OF.has(e.T)) TOPIC_OF.set(e.T, topicsFromPapers(rows, qs, e.T, X));
   rows.forEach(r => { if (qs.has(r)) { ids.set(r, nodesOf(r, e, X, D, QT, others)); byId[r.row_id] = r; } });
   const root = r => { const seenR = new Set(); while (r && byId[S(r.same_as)] && !seenR.has(r)) { seenR.add(r); r = byId[S(r.same_as)]; } return r; };
   const groups = new Map();
@@ -178,4 +221,4 @@ function assign(rows, E) {
 /* A SUBJECT'S TREES AS FIND READS THEM (taxonomy.json <Subject>.dfe): id -> [name, parent], every country's, countries in order. */
 function forFind(k, E) { const o = {}; ofSubject(E, k || 'maths').forEach(e => e.T.nodes.forEach(n => { o[n.id] = [n.name, n.parent]; })); return o; }
 
-module.exports = { DIR, HEADINGS, headings, FIELD, SUBJECTS, entries, ofSubject, table, index, path: path_, levelsOf, levelsList, LEVELS, nodesOf, specNode, assign, forFind, aLevel, docs, stmt, codeRe };
+module.exports = { topicNode, topicsFromPapers, idsIn, DIR, HEADINGS, headings, FIELD, SUBJECTS, entries, ofSubject, table, index, path: path_, levelsOf, levelsList, LEVELS, nodesOf, specNode, assign, forFind, aLevel, docs, stmt, codeRe };

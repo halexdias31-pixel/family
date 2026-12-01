@@ -1,0 +1,5243 @@
+{
+ "about": "FETCHED by tools/fetch-science.js — never edit by hand.",
+ "source": "SELECT ?a ?aLabel ?f ?fLabel WHERE { VALUES ?a { wd:<animal> } ?a wdt:P1034 ?f.\n  ?a rdfs:label ?aLabel FILTER(lang(?aLabel) = \"en\") ?f rdfs:label ?fLabel FILTER(lang(?fLabel) = \"en\") }\nSELECT ?f ?k WHERE { VALUES ?f { wd:<food> } VALUES ?k { wd:Q729 wd:Q756 } ?f wdt:P171* ?k. }",
+ "licence": "CC0 1.0 (Wikidata: https://www.wikidata.org/wiki/Wikidata:Licensing)",
+ "rows": [
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Tibetan fox",
+   "food_id": "Q319070",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Moschidae",
+   "food_id": "Q229084",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q8332",
+   "name": "red fox",
+   "food": "fruit",
+   "food_id": "Q3314483",
+   "kingdom": ""
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Lepus capensis",
+   "food_id": "Q748185",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Sylvicapra grimmia",
+   "food_id": "Q756208",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Eudorcas thomsonii",
+   "food_id": "Q271705",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Egyptian Goose",
+   "food_id": "Q274179",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Gazella subgutturosa",
+   "food_id": "Q460977",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Oryx",
+   "food_id": "Q658179",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "dama gazelle",
+   "food_id": "Q725736",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q8332",
+   "name": "red fox",
+   "food": "Oryctolagus",
+   "food_id": "Q10803279",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Tragelaphus imberbis",
+   "food_id": "Q622882",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "cattle",
+   "food_id": "Q830",
+   "kingdom": ""
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Pedetes capensis",
+   "food_id": "Q732890",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Himalayan tahr",
+   "food_id": "Q728636",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Common Warthog",
+   "food_id": "Q183255",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Chinese goral",
+   "food_id": "Q1074195",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "vole",
+   "food_id": "Q10952397",
+   "kingdom": ""
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Eurasian Red Squirrel",
+   "food_id": "Q4388",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Otocyon megalotis",
+   "food_id": "Q200400",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "goat",
+   "food_id": "Q2934",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Antilope cervicapra",
+   "food_id": "Q183339",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q4504",
+   "name": "Komodo dragon",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Bos grunniens",
+   "food_id": "Q13408062",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "oribi",
+   "food_id": "Q275615",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Ochotona",
+   "food_id": "Q184067",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "mandrill",
+   "food_id": "Q189868",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Muntiacus",
+   "food_id": "Q234121",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Harnessed bushbuck",
+   "food_id": "Q328803",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "bezoar ibex",
+   "food_id": "Q897514",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Neotragus",
+   "food_id": "Q2365071",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Southern Red-billed Hornbill",
+   "food_id": "Q2933618",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "grape",
+   "food_id": "Q10978",
+   "kingdom": ""
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "sheep",
+   "food_id": "Q7368",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Siberian musk deer",
+   "food_id": "Q190508",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "sika deer",
+   "food_id": "Q190516",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "wild boar",
+   "food_id": "Q58697",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Arctic fox",
+   "food_id": "Q82738",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q140",
+   "name": "lion",
+   "food": "ungulate",
+   "food_id": "Q1231177",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Urial",
+   "food_id": "Q839513",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "apple",
+   "food_id": "Q89",
+   "kingdom": ""
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "red deer",
+   "food_id": "Q79794",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "goat",
+   "food_id": "Q2934",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Gazella",
+   "food_id": "Q190858",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "bharal",
+   "food_id": "Q465019",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "masked palm civet",
+   "food_id": "Q626049",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Sturnus",
+   "food_id": "Q333842",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Dorcas gazelle",
+   "food_id": "Q387240",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Yellow-footed tortoise",
+   "food_id": "Q18867",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Vulturine Guineafowl",
+   "food_id": "Q390270",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "chinkara",
+   "food_id": "Q430619",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Gazella subgutturosa",
+   "food_id": "Q460977",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "egg",
+   "food_id": "Q17147",
+   "kingdom": ""
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "egg",
+   "food_id": "Q17147",
+   "kingdom": ""
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "red fox",
+   "food_id": "Q8332",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Thorold's deer",
+   "food_id": "Q728643",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Lepus capensis",
+   "food_id": "Q748185",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Tamias",
+   "food_id": "Q22364",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "ocelot",
+   "food_id": "Q33261",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Chital",
+   "food_id": "Q232054",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Bison",
+   "food_id": "Q18099",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Tinamidae",
+   "food_id": "Q19172",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "food waste",
+   "food_id": "Q18919",
+   "kingdom": ""
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "American mink",
+   "food_id": "Q27179",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Mountain Hare",
+   "food_id": "Q180035",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Vaccinium vitis-idaea",
+   "food_id": "Q93235",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Helmeted Guineafowl",
+   "food_id": "Q251842",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Guenon",
+   "food_id": "Q255571",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "African civet",
+   "food_id": "Q241256",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "donkey",
+   "food_id": "Q19707",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Raphicerus sharpei",
+   "food_id": "Q541610",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Lepus capensis",
+   "food_id": "Q748185",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "roe deer",
+   "food_id": "Q122069",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "capybara",
+   "food_id": "Q131538",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Harnessed bushbuck",
+   "food_id": "Q328803",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Sturnus",
+   "food_id": "Q333842",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "nyala",
+   "food_id": "Q239032",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Ocellated Turkey",
+   "food_id": "Q94601",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Siberian ibex",
+   "food_id": "Q754947",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Himalayan marmot",
+   "food_id": "Q922076",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Rattus rattus",
+   "food_id": "Q106133",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "hartebeest",
+   "food_id": "Q622880",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Mustela erminea",
+   "food_id": "Q25345",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "weasel",
+   "food_id": "Q28521",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Cervus canadensis",
+   "food_id": "Q180404",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Marmota",
+   "food_id": "Q131567",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Poponejo",
+   "food_id": "Q25851",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "European pine marten",
+   "food_id": "Q26046",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Odocoileus virginianus",
+   "food_id": "Q215887",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Egyptian Goose",
+   "food_id": "Q274179",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "oribi",
+   "food_id": "Q275615",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Eudorcas thomsonii",
+   "food_id": "Q271705",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "moose",
+   "food_id": "Q35517",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "collared peccary",
+   "food_id": "Q741516",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Spix's Guan",
+   "food_id": "Q948701",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Bush vlei rat",
+   "food_id": "Q1765959",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "hen",
+   "food_id": "Q2201314",
+   "kingdom": ""
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Soricidae",
+   "food_id": "Q41631",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "lowland paca",
+   "food_id": "Q33936",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Siluriformes",
+   "food_id": "Q59576",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "root",
+   "food_id": "Q41500",
+   "kingdom": ""
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Sylvicapra grimmia",
+   "food_id": "Q756208",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Barbary striped grass mouse",
+   "food_id": "Q818737",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Old World porcupine",
+   "food_id": "Q302006",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "European Mole",
+   "food_id": "Q209067",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q25345",
+   "name": "Mustela erminea",
+   "food": "European hamster",
+   "food_id": "Q208077",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "goat",
+   "food_id": "Q2934",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "seed",
+   "food_id": "Q40763",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Potamochoerus",
+   "food_id": "Q632928",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Scolytinae",
+   "food_id": "Q720458",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Anaconda",
+   "food_id": "Q188622",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "impala",
+   "food_id": "Q132576",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Great Egret",
+   "food_id": "Q130730",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Odocoileus virginianus",
+   "food_id": "Q215887",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Raphicerus campestris",
+   "food_id": "Q368033",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Vulturine Guineafowl",
+   "food_id": "Q390270",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Red forest duiker",
+   "food_id": "Q541521",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Common tsessebe",
+   "food_id": "Q545071",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Lepus europaeus",
+   "food_id": "Q26838",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Pedetes",
+   "food_id": "Q3027980",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "African wildcat",
+   "food_id": "Q47482585",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "wood mouse",
+   "food_id": "Q212185",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "musk ox",
+   "food_id": "Q184004",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Mountain reedbuck",
+   "food_id": "Q820184",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "black and rufous elephant shrew",
+   "food_id": "Q1422628",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "European turtle dove",
+   "food_id": "Q168514",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Common agouti",
+   "food_id": "Q193966",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Rangifer tarandus",
+   "food_id": "Q39624",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Nasua",
+   "food_id": "Q148628",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "piranha",
+   "food_id": "Q185215",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "giant anteater",
+   "food_id": "Q203033",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Iguana",
+   "food_id": "Q205531",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Coke's hartebeest",
+   "food_id": "Q309094",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Nubian ibex",
+   "food_id": "Q328516",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q25345",
+   "name": "Mustela erminea",
+   "food": "Poponejo",
+   "food_id": "Q25851",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q25345",
+   "name": "Mustela erminea",
+   "food": "Arvicola amphibius",
+   "food_id": "Q27016",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Chelonia mydas",
+   "food_id": "Q199458",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "gerenuk",
+   "food_id": "Q208112",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "beaver",
+   "food_id": "Q47542",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "South American tapir",
+   "food_id": "Q220271",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q25345",
+   "name": "Mustela erminea",
+   "food": "Ochotona",
+   "food_id": "Q184067",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "sheep",
+   "food_id": "Q7368",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Alouatta",
+   "food_id": "Q504247",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "cat",
+   "food_id": "Q146",
+   "kingdom": ""
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "goat",
+   "food_id": "Q2934",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Norway lemming",
+   "food_id": "Q819985",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "North American porcupine",
+   "food_id": "Q10758828",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "tufted deer",
+   "food_id": "Q723575",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Eudorcas thomsonii",
+   "food_id": "Q271705",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Wattled Curassow",
+   "food_id": "Q1043312",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Black agouti",
+   "food_id": "Q1767371",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "southern tamandua",
+   "food_id": "Q267514",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Pacarana",
+   "food_id": "Q284417",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Helmeted Guineafowl",
+   "food_id": "Q251842",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Marsh deer",
+   "food_id": "Q504501",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "nine-banded armadillo",
+   "food_id": "Q649549",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "goat",
+   "food_id": "Q2934",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "rufescent tiger heron",
+   "food_id": "Q333239",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "acouchi",
+   "food_id": "Q342190",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Toco Toucan",
+   "food_id": "Q376038",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "cattle",
+   "food_id": "Q830",
+   "kingdom": ""
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "pear",
+   "food_id": "Q13099586",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "Caimaninae",
+   "food_id": "Q478759",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Semnopithecus",
+   "food_id": "Q721407",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Madoqua",
+   "food_id": "Q216263",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "African Penguin",
+   "food_id": "Q244813",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "chicken",
+   "food_id": "Q780",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "sloth",
+   "food_id": "Q2274076",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Lepus capensis",
+   "food_id": "Q748185",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Sylvicapra grimmia",
+   "food_id": "Q756208",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "wild boar",
+   "food_id": "Q58697",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "wildebeest",
+   "food_id": "Q7609",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Common Pheasant",
+   "food_id": "Q25432",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "wildebeest",
+   "food_id": "Q7609",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "mule deer",
+   "food_id": "Q338831",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q14334",
+   "name": "wolverine",
+   "food": "Geomyidae",
+   "food_id": "Q756901",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "banded mongoose",
+   "food_id": "Q23121",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Hyracoidea",
+   "food_id": "Q53099",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Common ostrich",
+   "food_id": "Q17592",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Dorcas gazelle",
+   "food_id": "Q387240",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "Vulturine Guineafowl",
+   "food_id": "Q390270",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "food waste",
+   "food_id": "Q18919",
+   "kingdom": ""
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Red Panda",
+   "food_id": "Q41960",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "chicken",
+   "food_id": "Q780",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "dog",
+   "food_id": "Q144",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "banded mongoose",
+   "food_id": "Q23121",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Barbary striped grass mouse",
+   "food_id": "Q818737",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Günther's dik-dik",
+   "food_id": "Q922114",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "goat",
+   "food_id": "Q2934",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Common ostrich",
+   "food_id": "Q17592",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "impala",
+   "food_id": "Q132576",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "black and rufous elephant shrew",
+   "food_id": "Q1422628",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Chinese bamboo rat",
+   "food_id": "Q2583168",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Southern Red-billed Hornbill",
+   "food_id": "Q2933618",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "roe deer",
+   "food_id": "Q122069",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Ochotona",
+   "food_id": "Q184067",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "Phoca vitulina",
+   "food_id": "Q26913",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "algae",
+   "food_id": "Q37868",
+   "kingdom": ""
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "zebra",
+   "food_id": "Q32789",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Manis",
+   "food_id": "Q25397",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "springbok",
+   "food_id": "Q213084",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Wild Goat",
+   "food_id": "Q178228",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "Grey Seal",
+   "food_id": "Q27370",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "Rangifer tarandus",
+   "food_id": "Q39624",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q82738",
+   "name": "Arctic fox",
+   "food": "lemming",
+   "food_id": "Q234150",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q82738",
+   "name": "Arctic fox",
+   "food": "Microtus",
+   "food_id": "Q683647",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Madoqua",
+   "food_id": "Q216263",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42196",
+   "name": "Balaenoptera musculus",
+   "food": "Euphausiacea",
+   "food_id": "Q29498",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Ovis ammon",
+   "food_id": "Q186267",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Pedetes",
+   "food_id": "Q3027980",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "vervet monkey",
+   "food_id": "Q8985570",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "sheep",
+   "food_id": "Q7368",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "White stork",
+   "food_id": "Q25352",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Greater cane rat",
+   "food_id": "Q932685",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Cercocebus",
+   "food_id": "Q1070855",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "egg",
+   "food_id": "Q17147",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "African wildcat",
+   "food_id": "Q47482585",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "dolphin",
+   "food_id": "Q7369",
+   "kingdom": ""
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Common Warthog",
+   "food_id": "Q183255",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "nyala",
+   "food_id": "Q239032",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Helmeted Guineafowl",
+   "food_id": "Q251842",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Sooty Shearwater",
+   "food_id": "Q27074603",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Delphinus coeruleoalbus",
+   "food_id": "Q45894126",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30847",
+   "name": "caracal",
+   "food": "meerkat",
+   "food_id": "Q134015",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Chukar Partridge",
+   "food_id": "Q194043",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "beetle",
+   "food_id": "Q22671",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "walrus",
+   "food_id": "Q40994",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Lepus europaeus",
+   "food_id": "Q26838",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "beluga whale",
+   "food_id": "Q132072",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Brown Skua",
+   "food_id": "Q18987",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "Ringed Seal",
+   "food_id": "Q203208",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "zebra",
+   "food_id": "Q32789",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "chicken",
+   "food_id": "Q780",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Atlantic mackerel",
+   "food_id": "Q30153",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Prionace glauca",
+   "food_id": "Q26337",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Phoca vitulina",
+   "food_id": "Q26913",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Rattus",
+   "food_id": "Q36396",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Phocoena phocoena",
+   "food_id": "Q27027",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "Markhor",
+   "food_id": "Q187927",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "European pilchard",
+   "food_id": "Q208600",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "Harp Seal",
+   "food_id": "Q209324",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Grey Seal",
+   "food_id": "Q27370",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "egg",
+   "food_id": "Q17147",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35694",
+   "name": "jaguar",
+   "food": "cattle",
+   "food_id": "Q830",
+   "kingdom": ""
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Lingcod",
+   "food_id": "Q81964",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Cabezon",
+   "food_id": "Q138228",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "swordfish",
+   "food_id": "Q164327",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Common Pheasant",
+   "food_id": "Q25432",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Bullet tuna",
+   "food_id": "Q2451879",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Myliobatoidei",
+   "food_id": "Q5328202",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "rabbit",
+   "food_id": "Q9394",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Black Stork",
+   "food_id": "Q25398",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Gorilla",
+   "food_id": "Q36611",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "food": "mushroom",
+   "food_id": "Q83093",
+   "kingdom": ""
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Gazella",
+   "food_id": "Q190858",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33602",
+   "name": "Giant panda",
+   "food": "Bambuseae",
+   "food_id": "Q35922",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Pinnipedia",
+   "food_id": "Q30263",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30197",
+   "name": "snow leopard",
+   "food": "onager",
+   "food_id": "Q180960",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "Hyracoidea",
+   "food_id": "Q53099",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "food": "lichen",
+   "food_id": "Q43142",
+   "kingdom": ""
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Teuthida",
+   "food_id": "Q81900",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "narwhal",
+   "food_id": "Q159426",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "seabird",
+   "food_id": "Q55808",
+   "kingdom": ""
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "common bottlenose dolphin",
+   "food_id": "Q174199",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "loggerhead sea turtle",
+   "food_id": "Q192095",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Hyracoidea",
+   "food_id": "Q53099",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q23907",
+   "name": "cheetah",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "Great Egret",
+   "food_id": "Q130730",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Eurasian badger",
+   "food_id": "Q27066",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "Ulex",
+   "food_id": "Q393278",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "Hyracoidea",
+   "food_id": "Q53099",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Senegal bushbaby",
+   "food_id": "Q77332",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Pan",
+   "food_id": "Q80174",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Risso's Dolphin",
+   "food_id": "Q203897",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Indian Peafowl",
+   "food_id": "Q61865",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "Spotted Seal",
+   "food_id": "Q494968",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "True lemming",
+   "food_id": "Q525589",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Octopoda",
+   "food_id": "Q40152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "aardvark",
+   "food_id": "Q46212",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "food": "Carex",
+   "food_id": "Q158501",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "food": "Rodent",
+   "food_id": "Q10850",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "Eurasian Spoonbill",
+   "food_id": "Q171360",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "Festuca",
+   "food_id": "Q157337",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "caracal",
+   "food_id": "Q30847",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "serval",
+   "food_id": "Q42699",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "genet",
+   "food_id": "Q43221",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "food": "lemming",
+   "food_id": "Q234150",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "rabbit",
+   "food_id": "Q9394",
+   "kingdom": ""
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "Thick-billed Murre",
+   "food_id": "Q728682",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "cetacean stranding",
+   "food_id": "Q1366544",
+   "kingdom": ""
+  },
+  {
+   "id": "Q33609",
+   "name": "Ursus maritimus",
+   "food": "gull",
+   "food_id": "Q3112866",
+   "kingdom": ""
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "root vegetable",
+   "food_id": "Q20136",
+   "kingdom": ""
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "Gryllidae",
+   "food_id": "Q47328",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "snail",
+   "food_id": "Q308841",
+   "kingdom": ""
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "shortfin mako shark",
+   "food_id": "Q192158",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Chelonia mydas",
+   "food_id": "Q199458",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "shrimp",
+   "food_id": "Q1517781",
+   "kingdom": ""
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "food": "Salix",
+   "food_id": "Q36050",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "sea turtle",
+   "food_id": "Q219329",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "wild boar",
+   "food_id": "Q58697",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "Formicidae",
+   "food_id": "Q7386",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "algae",
+   "food_id": "Q37868",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Okapia johnstoni",
+   "food_id": "Q82037",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "Tipulidae",
+   "food_id": "Q474636",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "Palinuridae",
+   "food_id": "Q916760",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Cervus canadensis",
+   "food_id": "Q180404",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "herb",
+   "food_id": "Q207123",
+   "kingdom": ""
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "grass",
+   "food_id": "Q643352",
+   "kingdom": ""
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "African Spoonbill",
+   "food_id": "Q512348",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "Lepus capensis",
+   "food_id": "Q748185",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Mugil cephalus",
+   "food_id": "Q234014",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Sparidae",
+   "food_id": "Q239590",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "caddisfly",
+   "food_id": "Q184616",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "bark",
+   "food_id": "Q184453",
+   "kingdom": ""
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "acorn",
+   "food_id": "Q3914781",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Odocoileus virginianus",
+   "food_id": "Q215887",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "pig",
+   "food_id": "Q787",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "Old World porcupine",
+   "food_id": "Q302006",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "African Pygmy Mouse",
+   "food_id": "Q386974",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "duiker",
+   "food_id": "Q273997",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35517",
+   "name": "moose",
+   "food": "Salix",
+   "food_id": "Q36050",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "cecotropes",
+   "food_id": "Q66615332",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "apple",
+   "food_id": "Q89",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Marsh deer",
+   "food_id": "Q504501",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "South American gray fox",
+   "food_id": "Q601913",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q159404",
+   "name": "Rana catesbeiana",
+   "food": "Rodent",
+   "food_id": "Q10850",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "Phoenicopterus",
+   "food_id": "Q41994",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "winter wheat",
+   "food_id": "Q6977574",
+   "kingdom": ""
+  },
+  {
+   "id": "Q25851",
+   "name": "Poponejo",
+   "food": "blackberry",
+   "food_id": "Q19842373",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "South American tapir",
+   "food_id": "Q220271",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "mongoose",
+   "food_id": "Q80479",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "Rattus",
+   "food_id": "Q36396",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "Madoqua",
+   "food_id": "Q216263",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "cherry",
+   "food_id": "Q196",
+   "kingdom": ""
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "Eastern rock elephant shrew",
+   "food_id": "Q1768481",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "nine-banded armadillo",
+   "food_id": "Q649549",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "collared peccary",
+   "food_id": "Q741516",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q42699",
+   "name": "serval",
+   "food": "Gazella",
+   "food_id": "Q190858",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "mule deer",
+   "food_id": "Q338831",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34505",
+   "name": "Nile hippopotamus",
+   "food": "grass",
+   "food_id": "Q643352",
+   "kingdom": ""
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "Teuthida",
+   "food_id": "Q81900",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "roe deer",
+   "food_id": "Q122069",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "African Penguin",
+   "food_id": "Q244813",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Red-rumped agouti",
+   "food_id": "Q775170",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "New World porcupine",
+   "food_id": "Q811633",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q187986",
+   "name": "rainbow trout",
+   "food": "grasshopper",
+   "food_id": "Q18398431",
+   "kingdom": ""
+  },
+  {
+   "id": "Q159404",
+   "name": "Rana catesbeiana",
+   "food": "insect",
+   "food_id": "Q1390",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "spiny dogfish shark",
+   "food_id": "Q212694",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Atlantic bluefin tuna",
+   "food_id": "Q214415",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "bighorn sheep",
+   "food_id": "Q189466",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Myocastor coypus",
+   "food_id": "Q187704",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q159404",
+   "name": "Rana catesbeiana",
+   "food": "Chiroptera",
+   "food_id": "Q28425",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Humboldt Penguin",
+   "food_id": "Q224151",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "American badger",
+   "food_id": "Q232129",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Short-beaked Common Dolphin",
+   "food_id": "Q207114",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Oreamnos americanus",
+   "food_id": "Q242602",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Phalacrocorax lucidus",
+   "food_id": "Q548024",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "horse",
+   "food_id": "Q726",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "goat",
+   "food_id": "Q2934",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "sheep",
+   "food_id": "Q7368",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "cattle",
+   "food_id": "Q830",
+   "kingdom": ""
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "California sea lion",
+   "food_id": "Q379732",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Brown Fur Seal",
+   "food_id": "Q466597",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35517",
+   "name": "moose",
+   "food": "Potamogeton distinctus",
+   "food_id": "Q5791343",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "dog",
+   "food_id": "Q144",
+   "kingdom": ""
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Decapterus maruadsi",
+   "food_id": "Q1042063",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Kelp Gull",
+   "food_id": "Q1127687",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Pudú",
+   "food_id": "Q848656",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "sloth",
+   "food_id": "Q2274076",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Chinese white dolphin",
+   "food_id": "Q713853",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Australian sea lion",
+   "food_id": "Q744392",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "cattle",
+   "food_id": "Q830",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35517",
+   "name": "moose",
+   "food": "Taraxacum",
+   "food_id": "Q30024",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "goat",
+   "food_id": "Q2934",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Eurasian Red Squirrel",
+   "food_id": "Q4388",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "viscacha",
+   "food_id": "Q3561017",
+   "kingdom": ""
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Galeorhinus galeus",
+   "food_id": "Q586662",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "northern elephant seal",
+   "food_id": "Q626023",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "insect",
+   "food_id": "Q1390",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q159404",
+   "name": "Rana catesbeiana",
+   "food": "Theraphosidae",
+   "food_id": "Q213383",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q159404",
+   "name": "Rana catesbeiana",
+   "food": "snail",
+   "food_id": "Q308841",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Eurasian Red Squirrel",
+   "food_id": "Q4388",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q159404",
+   "name": "Rana catesbeiana",
+   "food": "worm",
+   "food_id": "Q47253",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "rabbit",
+   "food_id": "Q9394",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35517",
+   "name": "moose",
+   "food": "Polypodiopsida",
+   "food_id": "Q373615",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q35517",
+   "name": "moose",
+   "food": "Populus tremuloides",
+   "food_id": "Q469576",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q35517",
+   "name": "moose",
+   "food": "forb",
+   "food_id": "Q5467207",
+   "kingdom": ""
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Cape Gannet",
+   "food_id": "Q923985",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Cape Cormorant",
+   "food_id": "Q1002574",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Hippoglossus hippoglossus",
+   "food_id": "Q1143520",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "white seabass",
+   "food_id": "Q1188144",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Rhea",
+   "food_id": "Q19171",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q159404",
+   "name": "Rana catesbeiana",
+   "food": "Anura",
+   "food_id": "Q53636",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q159404",
+   "name": "Rana catesbeiana",
+   "food": "Amphibia",
+   "food_id": "Q10908",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Arctocephalus forsteri",
+   "food_id": "Q832379",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Dusky shark",
+   "food_id": "Q833586",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Patagonian mara",
+   "food_id": "Q194313",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Tamias",
+   "food_id": "Q22364",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "mallard",
+   "food_id": "Q25348",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "cat",
+   "food_id": "Q146",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "grape",
+   "food_id": "Q10978",
+   "kingdom": ""
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Thunnus",
+   "food_id": "Q2346039",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Rajidae",
+   "food_id": "Q837104",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Atlantic bonito",
+   "food_id": "Q910363",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "chicken",
+   "food_id": "Q780",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "Pleuronectes platessa",
+   "food_id": "Q27098",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "donkey",
+   "food_id": "Q19707",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "Atlantic mackerel",
+   "food_id": "Q30153",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q269781",
+   "name": "yellowfin tuna",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q121439",
+   "name": "raccoon",
+   "food": "Vertebrata",
+   "food_id": "Q25241",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q159404",
+   "name": "Rana catesbeiana",
+   "food": "Palinuridae",
+   "food_id": "Q916760",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q159404",
+   "name": "Rana catesbeiana",
+   "food": "toad",
+   "food_id": "Q6453151",
+   "kingdom": ""
+  },
+  {
+   "id": "Q269781",
+   "name": "yellowfin tuna",
+   "food": "Atlantic mackerel",
+   "food_id": "Q30153",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "leopard shark",
+   "food_id": "Q1478899",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "bat ray",
+   "food_id": "Q1722247",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q129026",
+   "name": "great white shark",
+   "food": "Mustelus",
+   "food_id": "Q2061110",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "red fox",
+   "food_id": "Q8332",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "Holothuroidea",
+   "food_id": "Q127470",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q121439",
+   "name": "raccoon",
+   "food": "invertebrate",
+   "food_id": "Q43806",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "goat",
+   "food_id": "Q2934",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "Tunicata",
+   "food_id": "Q165118",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "Polychaeta",
+   "food_id": "Q18952",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "maize",
+   "food_id": "Q11575",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Eurasian Red Squirrel",
+   "food_id": "Q4388",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q269781",
+   "name": "yellowfin tuna",
+   "food": "European pilchard",
+   "food_id": "Q208600",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "food waste",
+   "food_id": "Q18919",
+   "kingdom": ""
+  },
+  {
+   "id": "Q269781",
+   "name": "yellowfin tuna",
+   "food": "frigate tuna",
+   "food_id": "Q1145632",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q269781",
+   "name": "yellowfin tuna",
+   "food": "Scomberesocidae",
+   "food_id": "Q1342872",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q269781",
+   "name": "yellowfin tuna",
+   "food": "skipjack tuna",
+   "food_id": "Q633957",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Ovis",
+   "food_id": "Q22724",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "sea otter",
+   "food_id": "Q41407",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "Clupea harengus",
+   "food_id": "Q2396858",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "herring",
+   "food_id": "Q3127419",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "European hedgehog",
+   "food_id": "Q6145",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "sheep",
+   "food_id": "Q7368",
+   "kingdom": ""
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "Teuthida",
+   "food_id": "Q81900",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "berry",
+   "food_id": "Q13184",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "honey",
+   "food_id": "Q10987",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "beaver",
+   "food_id": "Q47542",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Lepus europaeus",
+   "food_id": "Q26838",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Common Blackbird",
+   "food_id": "Q25234",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "moose",
+   "food_id": "Q35517",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q269781",
+   "name": "yellowfin tuna",
+   "food": "Exocoetidae",
+   "food_id": "Q183686",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q269781",
+   "name": "yellowfin tuna",
+   "food": "Teuthida",
+   "food_id": "Q81900",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "coyote",
+   "food_id": "Q44299",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "common sole",
+   "food_id": "Q27773",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Mephitidae",
+   "food_id": "Q83244",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Wild Turkey",
+   "food_id": "Q26844",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q269781",
+   "name": "yellowfin tuna",
+   "food": "Engraulidae",
+   "food_id": "Q192662",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Bison",
+   "food_id": "Q18099",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q121439",
+   "name": "raccoon",
+   "food": "plant material",
+   "food_id": "Q28969364",
+   "kingdom": ""
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "haddock",
+   "food_id": "Q202406",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Cucumis sativus",
+   "food_id": "Q23425",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "Clypeasteroida",
+   "food_id": "Q1071960",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "clam",
+   "food_id": "Q1192868",
+   "kingdom": ""
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "capelin",
+   "food_id": "Q143359",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "cattle",
+   "food_id": "Q830",
+   "kingdom": ""
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "apple",
+   "food_id": "Q89",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Grey Heron",
+   "food_id": "Q25273",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q208600",
+   "name": "European pilchard",
+   "food": "zooplankton",
+   "food_id": "Q842627",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Rangifer tarandus",
+   "food_id": "Q39624",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q208600",
+   "name": "European pilchard",
+   "food": "copepod",
+   "food_id": "Q189973",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "watermelon",
+   "food_id": "Q38645",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "beaver",
+   "food_id": "Q47542",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "guanaco",
+   "food_id": "Q172886",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "mussel",
+   "food_id": "Q13042834",
+   "kingdom": ""
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "sand eel",
+   "food_id": "Q15817131",
+   "kingdom": ""
+  },
+  {
+   "id": "Q208600",
+   "name": "European pilchard",
+   "food": "plankton",
+   "food_id": "Q25367",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Poponejo",
+   "food_id": "Q25851",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Lepus europaeus",
+   "food_id": "Q26838",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q4126704",
+   "name": "chimpanzee",
+   "food": "bird egg",
+   "food_id": "Q659503",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "capybara",
+   "food_id": "Q131538",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q269781",
+   "name": "yellowfin tuna",
+   "food": "Myctophidae",
+   "food_id": "Q1975704",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q633957",
+   "name": "skipjack tuna",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "wild boar",
+   "food_id": "Q58697",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "moose",
+   "food_id": "Q35517",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Common Pheasant",
+   "food_id": "Q25432",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "bobcat",
+   "food_id": "Q131907",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q4126704",
+   "name": "chimpanzee",
+   "food": "bird",
+   "food_id": "Q5113",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q199788",
+   "name": "Gadus morhua",
+   "food": "whiting",
+   "food_id": "Q273083",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "European pine marten",
+   "food_id": "Q26046",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q633957",
+   "name": "skipjack tuna",
+   "food": "Cephalopod",
+   "food_id": "Q128257",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q2142057",
+   "name": "Hyla arborea",
+   "food": "arthropod",
+   "food_id": "Q1360",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "raccoon",
+   "food_id": "Q121439",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "house mouse",
+   "food_id": "Q83310",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q4126704",
+   "name": "chimpanzee",
+   "food": "insect",
+   "food_id": "Q1390",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Didelphis virginiana",
+   "food_id": "Q147267",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "cat",
+   "food_id": "Q146",
+   "kingdom": ""
+  },
+  {
+   "id": "Q4126704",
+   "name": "chimpanzee",
+   "food": "honey",
+   "food_id": "Q10987",
+   "kingdom": ""
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "Canada Goose",
+   "food_id": "Q26733",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "worm",
+   "food_id": "Q47253",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "red deer",
+   "food_id": "Q79794",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Poponejo",
+   "food_id": "Q25851",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Greylag Goose",
+   "food_id": "Q25882",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Lactuca sativa",
+   "food_id": "Q83193",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "dog",
+   "food_id": "Q144",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "moose",
+   "food_id": "Q35517",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Rangifer tarandus",
+   "food_id": "Q39624",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "muskrat",
+   "food_id": "Q26283",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q4126704",
+   "name": "chimpanzee",
+   "food": "fruit",
+   "food_id": "Q3314483",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "roe deer",
+   "food_id": "Q122069",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "beaver",
+   "food_id": "Q47542",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "cattle",
+   "food_id": "Q830",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "mallard",
+   "food_id": "Q25348",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Gliridae",
+   "food_id": "Q108235",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "sheep",
+   "food_id": "Q7368",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "mushroom",
+   "food_id": "Q83093",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "wild boar",
+   "food_id": "Q58697",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Lepus europaeus",
+   "food_id": "Q26838",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "bird",
+   "food_id": "Q5113",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Bison",
+   "food_id": "Q18099",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q35255",
+   "name": "cougar",
+   "food": "vicuña",
+   "food_id": "Q167797",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Marmota",
+   "food_id": "Q131567",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "grape",
+   "food_id": "Q10978",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "house mouse",
+   "food_id": "Q83310",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "roe deer",
+   "food_id": "Q122069",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "food waste",
+   "food_id": "Q18919",
+   "kingdom": ""
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Cervidae",
+   "food_id": "Q23390",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "red deer",
+   "food_id": "Q79794",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "raccoon",
+   "food_id": "Q121439",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Common Quail",
+   "food_id": "Q28358",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Siberian musk deer",
+   "food_id": "Q190508",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Marmota",
+   "food_id": "Q131567",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "roe deer",
+   "food_id": "Q122069",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "chamois",
+   "food_id": "Q131340",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "herb",
+   "food_id": "Q207123",
+   "kingdom": ""
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Myocastor coypus",
+   "food_id": "Q187704",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "honeycomb",
+   "food_id": "Q123339",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "larva",
+   "food_id": "Q129270",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Mountain Hare",
+   "food_id": "Q180035",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Nyctereutes procyonoides",
+   "food_id": "Q133189",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Lepus europaeus",
+   "food_id": "Q26838",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "moose",
+   "food_id": "Q35517",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "berry",
+   "food_id": "Q13184",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "golden jackal",
+   "food_id": "Q128098",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "plum",
+   "food_id": "Q12372598",
+   "kingdom": ""
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "mule deer",
+   "food_id": "Q338831",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Poponejo",
+   "food_id": "Q25851",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "egg as food",
+   "food_id": "Q93189",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Vaccinium vitis-idaea",
+   "food_id": "Q93235",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "trout",
+   "food_id": "Q2258881",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "salmon",
+   "food_id": "Q2796766",
+   "kingdom": ""
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Rupicapra",
+   "food_id": "Q912026",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Cervus canadensis",
+   "food_id": "Q180404",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "musk ox",
+   "food_id": "Q184004",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "salmon",
+   "food_id": "Q2796766",
+   "kingdom": ""
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "pear",
+   "food_id": "Q13099586",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Odocoileus virginianus",
+   "food_id": "Q215887",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "wild boar",
+   "food_id": "Q58697",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "shellfish",
+   "food_id": "Q6501235",
+   "kingdom": ""
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "red fox",
+   "food_id": "Q8332",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "common vole",
+   "food_id": "Q243727",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Lepus oiostolus",
+   "food_id": "Q578083",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "lemming",
+   "food_id": "Q234150",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Nyctereutes procyonoides",
+   "food_id": "Q133189",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "sika deer",
+   "food_id": "Q190516",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Cervus canadensis",
+   "food_id": "Q180404",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "lemming",
+   "food_id": "Q234150",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Rangifer tarandus",
+   "food_id": "Q39624",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Western capercaillie",
+   "food_id": "Q129059",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "chamois",
+   "food_id": "Q131340",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30153",
+   "name": "Atlantic mackerel",
+   "food": "copepod",
+   "food_id": "Q189973",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Castoridae",
+   "food_id": "Q261363",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "tuber",
+   "food_id": "Q183319",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "musk ox",
+   "food_id": "Q184004",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Ochotona",
+   "food_id": "Q184067",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Siberian musk deer",
+   "food_id": "Q190508",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "European Mole",
+   "food_id": "Q209067",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "wood mouse",
+   "food_id": "Q212185",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q27465",
+   "name": "Common frog",
+   "food": "larva",
+   "food_id": "Q129270",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "pear",
+   "food_id": "Q13099586",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "cat",
+   "food_id": "Q146",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "lemming",
+   "food_id": "Q234150",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Ovis orientalis",
+   "food_id": "Q378080",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "grass",
+   "food_id": "Q643352",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "European mouflon",
+   "food_id": "Q993274",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "cetacean stranding",
+   "food_id": "Q1366544",
+   "kingdom": ""
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "mule deer",
+   "food_id": "Q338831",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Dall sheep",
+   "food_id": "Q576112",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Willow Grouse",
+   "food_id": "Q178702",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "red deer",
+   "food_id": "Q79794",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q19939",
+   "name": "tiger",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Mustela nivalis nivalis",
+   "food_id": "Q9047344",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "vole",
+   "food_id": "Q10952397",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "chicken",
+   "food_id": "Q780",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "ibex",
+   "food_id": "Q951220",
+   "kingdom": ""
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "European mouflon",
+   "food_id": "Q993274",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "insect",
+   "food_id": "Q1390",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q27465",
+   "name": "Common frog",
+   "food": "Tipuloidea",
+   "food_id": "Q1228564",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q30153",
+   "name": "Atlantic mackerel",
+   "food": "plankton",
+   "food_id": "Q25367",
+   "kingdom": ""
+  },
+  {
+   "id": "Q18498",
+   "name": "grey wolf",
+   "food": "Arvicolinae",
+   "food_id": "Q840750",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Pteromys volans",
+   "food_id": "Q243339",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Eurasian otter",
+   "food_id": "Q29995",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q41960",
+   "name": "Red Panda",
+   "food": "bird",
+   "food_id": "Q5113",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "European eel",
+   "food_id": "Q26387",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "sheep",
+   "food_id": "Q7368",
+   "kingdom": ""
+  },
+  {
+   "id": "Q19939",
+   "name": "tiger",
+   "food": "rabbits and hares",
+   "food_id": "Q25900",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "walrus",
+   "food_id": "Q40994",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q41960",
+   "name": "Red Panda",
+   "food": "moss",
+   "food_id": "Q25347",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "sea otter",
+   "food_id": "Q41407",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Phalacrocorax",
+   "food_id": "Q19401",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q19939",
+   "name": "tiger",
+   "food": "monkey",
+   "food_id": "Q1367",
+   "kingdom": ""
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Black-headed Gull",
+   "food_id": "Q25634",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "dolphin",
+   "food_id": "Q7369",
+   "kingdom": ""
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Dama dama",
+   "food_id": "Q159857",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Capra ibex",
+   "food_id": "Q168327",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "food waste",
+   "food_id": "Q18919",
+   "kingdom": ""
+  },
+  {
+   "id": "Q41960",
+   "name": "Red Panda",
+   "food": "fruit",
+   "food_id": "Q3314483",
+   "kingdom": ""
+  },
+  {
+   "id": "Q19939",
+   "name": "tiger",
+   "food": "ungulate",
+   "food_id": "Q1231177",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "strawberry",
+   "food_id": "Q14458220",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "goat",
+   "food_id": "Q2934",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Prionace glauca",
+   "food_id": "Q26337",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "porpoise",
+   "food_id": "Q10867",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "albatross",
+   "food_id": "Q55805",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Poponejo",
+   "food_id": "Q25851",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Grey Partridge",
+   "food_id": "Q26106",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Red-legged Partridge",
+   "food_id": "Q754863",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q43375",
+   "name": "Eurasian lynx",
+   "food": "Himalayan marmot",
+   "food_id": "Q922076",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Balaenoptera musculus",
+   "food_id": "Q42196",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Gadus morhua",
+   "food_id": "Q199788",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "whale shark",
+   "food_id": "Q80378",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Wild Turkey",
+   "food_id": "Q26844",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36341",
+   "name": "brown bear",
+   "food": "Richardson's ground squirrel",
+   "food_id": "Q21730517",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q36101",
+   "name": "koala",
+   "food": "leaf",
+   "food_id": "Q33971",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "mallard",
+   "food_id": "Q25348",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "beluga whale",
+   "food_id": "Q132072",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Grey Seal",
+   "food_id": "Q27370",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Euphausiacea",
+   "food_id": "Q29498",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "humpback whale",
+   "food_id": "Q132905",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "narwhal",
+   "food_id": "Q159426",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Didelphis virginiana",
+   "food_id": "Q147267",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "pronghorn",
+   "food_id": "Q187943",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q41960",
+   "name": "Red Panda",
+   "food": "insect",
+   "food_id": "Q1390",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q41960",
+   "name": "Red Panda",
+   "food": "acorn",
+   "food_id": "Q3914781",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Cynomys",
+   "food_id": "Q30359",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Rattus",
+   "food_id": "Q36396",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Eurasian Red Squirrel",
+   "food_id": "Q4388",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "basking shark",
+   "food_id": "Q185260",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Mephitidae",
+   "food_id": "Q83244",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q41960",
+   "name": "Red Panda",
+   "food": "egg as food",
+   "food_id": "Q93189",
+   "kingdom": ""
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "food": "bird egg",
+   "food_id": "Q659503",
+   "kingdom": ""
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Teuthida",
+   "food_id": "Q81900",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "egg as food",
+   "food_id": "Q93189",
+   "kingdom": ""
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "California sea lion",
+   "food_id": "Q379732",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Southern Rockhopper Penguin",
+   "food_id": "Q688641",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Northern Gannet",
+   "food_id": "Q26675",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "hammerhead sharks",
+   "food_id": "Q208490",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "European pilchard",
+   "food_id": "Q208600",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "dugong",
+   "food_id": "Q129544",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q41960",
+   "name": "Red Panda",
+   "food": "Bambuseae",
+   "food_id": "Q35922",
+   "kingdom": "plant"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Canada Goose",
+   "food_id": "Q26733",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Atlantic bluefin tuna",
+   "food_id": "Q214415",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "bighorn sheep",
+   "food_id": "Q189466",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "raccoon",
+   "food_id": "Q121439",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "great white shark",
+   "food_id": "Q129026",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Carcharhinus leucas",
+   "food_id": "Q190469",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Atlantic wolffish",
+   "food_id": "Q934761",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Galápagos sea lion",
+   "food_id": "Q998769",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "European Mole",
+   "food_id": "Q209067",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "salmon",
+   "food_id": "Q2796766",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Soricidae",
+   "food_id": "Q41631",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Emperor Penguin",
+   "food_id": "Q161829",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "zebra shark",
+   "food_id": "Q169468",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "common bottlenose dolphin",
+   "food_id": "Q174199",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Chelonia mydas",
+   "food_id": "Q199458",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Commerson's dolphin",
+   "food_id": "Q724354",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "food": "Cladonia rangiferina",
+   "food_id": "Q248744",
+   "kingdom": ""
+  },
+  {
+   "id": "Q39624",
+   "name": "Rangifer tarandus",
+   "food": "Arctic char",
+   "food_id": "Q421047",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "African Penguin",
+   "food_id": "Q244813",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Atlantic spotted dolphin",
+   "food_id": "Q247990",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "beaver",
+   "food_id": "Q47542",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "leopard seal",
+   "food_id": "Q186663",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "elephant seal",
+   "food_id": "Q185231",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "sea turtle",
+   "food_id": "Q219329",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "impala",
+   "food_id": "Q132576",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "gopher tortoise",
+   "food_id": "Q914338",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Olympic marmot",
+   "food_id": "Q1242811",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Great Egret",
+   "food_id": "Q130730",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "chamois",
+   "food_id": "Q131340",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Manta raya",
+   "food_id": "Q3286590",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "jackal",
+   "food_id": "Q125525",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "antelope jackrabbit",
+   "food_id": "Q577630",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Greater Roadrunner",
+   "food_id": "Q634804",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Mountain Hare",
+   "food_id": "Q180035",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "mushroom",
+   "food_id": "Q83093",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Crotalus",
+   "food_id": "Q463637",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "frog",
+   "food_id": "Q3116510",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "meerkat",
+   "food_id": "Q134015",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "fruit",
+   "food_id": "Q3314483",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Lepus californicus",
+   "food_id": "Q640645",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Geomyidae",
+   "food_id": "Q756901",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "North American porcupine",
+   "food_id": "Q10758828",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "fish",
+   "food_id": "Q152",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "South American sea lion",
+   "food_id": "Q333649",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Greenland shark",
+   "food_id": "Q370444",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Octopodidae",
+   "food_id": "Q1202874",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q26843",
+   "name": "Orcinus orca",
+   "food": "Clupea harengus",
+   "food_id": "Q2396858",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "dried fruit",
+   "food_id": "Q234901",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "mule deer",
+   "food_id": "Q338831",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "Anura",
+   "food_id": "Q53636",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "nut",
+   "food_id": "Q11009",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Tamias minimus",
+   "food_id": "Q1765515",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "salmon",
+   "food_id": "Q2796766",
+   "kingdom": ""
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "Lumbricus terrestris",
+   "food_id": "Q30092",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q81110",
+   "name": "Cyprinus carpio",
+   "food": "zooplankton",
+   "food_id": "Q842627",
+   "kingdom": ""
+  },
+  {
+   "id": "Q81110",
+   "name": "Cyprinus carpio",
+   "food": "Palinuridae",
+   "food_id": "Q916760",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "insect",
+   "food_id": "Q1390",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Arvicolinae",
+   "food_id": "Q840750",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "Rodent",
+   "food_id": "Q10850",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "seed",
+   "food_id": "Q40763",
+   "kingdom": ""
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "bulb",
+   "food_id": "Q188748",
+   "kingdom": ""
+  },
+  {
+   "id": "Q81214",
+   "name": "sperm whale",
+   "food": "Teuthida",
+   "food_id": "Q81900",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "waste",
+   "food_id": "Q45701",
+   "kingdom": ""
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "bark",
+   "food_id": "Q184453",
+   "kingdom": ""
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Greater kudu",
+   "food_id": "Q139487",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Papio",
+   "food_id": "Q159429",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q34706",
+   "name": "leopard",
+   "food": "Wild Goat",
+   "food_id": "Q178228",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "leaf",
+   "food_id": "Q33971",
+   "kingdom": ""
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "bird egg",
+   "food_id": "Q659503",
+   "kingdom": ""
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "tuber",
+   "food_id": "Q183319",
+   "kingdom": ""
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "carrion",
+   "food_id": "Q202994",
+   "kingdom": ""
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "shoot",
+   "food_id": "Q220869",
+   "kingdom": ""
+  },
+  {
+   "id": "Q44299",
+   "name": "coyote",
+   "food": "Odocoileus virginianus",
+   "food_id": "Q215887",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q81110",
+   "name": "Cyprinus carpio",
+   "food": "worm",
+   "food_id": "Q47253",
+   "kingdom": ""
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "twig",
+   "food_id": "Q11162356",
+   "kingdom": ""
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "berry",
+   "food_id": "Q16128920",
+   "kingdom": ""
+  },
+  {
+   "id": "Q81110",
+   "name": "Cyprinus carpio",
+   "food": "insect",
+   "food_id": "Q1390",
+   "kingdom": "animal"
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "rhizome",
+   "food_id": "Q184208",
+   "kingdom": ""
+  },
+  {
+   "id": "Q58697",
+   "name": "wild boar",
+   "food": "root",
+   "food_id": "Q41500",
+   "kingdom": ""
+  }
+ ]
+}
