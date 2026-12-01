@@ -90,8 +90,9 @@ const DO_ = {
   filter: el => { STUFF.at = 0; STUFF.list = false; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
   unfilter: el => { STUFF.at = 0; STUFF.list = false; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: learn */
-  answer: el => { const box = document.querySelector('.ans-box[data-k="' + CSS.escape(el.dataset.k) + '"]'), x = stuffItemsBuild_().find(r => learnWire_(r) === el.dataset.k);
-    if (!box || !x || !String(box.value).trim()) return; LEARN.tried[el.dataset.k] = { given: box.value, ok: learnCheck_(x, box.value) }; learnKeep_(el.dataset.k, x); paint(); },
+  answer: el => { const x = stuffItemsBuild_().find(r => learnWire_(r) === el.dataset.k), g = x && learnGiven_(el, x);
+    if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
+  'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) DO_[el.dataset.do](el); });
 document.addEventListener('DOMContentLoaded', () => { paint(); load().then(kindAsks_); });
