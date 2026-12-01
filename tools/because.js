@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @family. — tools/because.js EVERY RULE TRACES TO AN AXIOM (owner, 1 Dec). The axioms are said once, in data/settings/axioms.json.
-   Lists each rule or check with no valid `because: <axiom id>` tag: every tools/*.js (its header comment), and every rule-bearing
+   Lists each rule or check with no valid `because: <axiom id>` tag: every tools/*.js (its header comment, within its first 40 lines), and every rule-bearing
    function in js/ and backend/ (its name says order, sort, rank, label, visible, show or hide, or its body sorts), tagged on its own
    line or in the comment just above. With --ci it fails when the count is above the one at the merge-base with origin/main.
    because: derived */
@@ -14,7 +14,7 @@ function scan(list, read, ids) {
   const out = [], ok = l => { const m = l.match(/because:\s*([\w:-]+)/); return m && ids.has(m[1]); };
   for (const f of list) {
     const src = read(f); if (src == null) continue;
-    if (f.startsWith('tools/')) { if (!ok(src.slice(0, src.indexOf('*/') + 2 || 4000))) out.push(`${f}: header`); continue; }
+    if (f.startsWith('tools/')) { if (!src.split('\n').slice(0, 40).some(ok)) out.push(`${f}: header`); continue; }
     const L = src.split('\n'), defs = [];
     L.forEach((l, i) => { const m = l.match(DEF); if (m) defs.push([i, m[1] || m[2]]); });
     defs.forEach(([i, name], k) => {
