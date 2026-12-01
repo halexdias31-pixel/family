@@ -154,9 +154,9 @@ document.addEventListener('submit', e => {
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
    the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: least-noticing */
-const CARD_HEAD_ = ['name', 'title', 'full_name', 'id']; /* because: proper-names */
-const CARD_RULE_ = ['repeat', 'rrule', 'rdate', 'exdate', 'moved', 'days', 'until', 'through', 'start']; /* because: events */
-const cardHead_ = x => CARD_HEAD_.find(p => x[p] != null && x[p] !== '');
+/* the heading is the kind's first needed field (`list.need`), else the record's proper name; a field is part of the rule by its schema (`rule`). */
+const cardHead_ = x => { const n = (((KINDS_()[x.kind] || {}).list || {}).need || [])[0]; return n && x[n] ? n : x.name ? 'name' : x.title ? 'title' : x.full_name ? 'full_name' : 'id'; }; /* because: proper-names */
+const cardRule_ = k => ((((KINDS_()[k] || {}).list || {}).fields) || []).filter(d => d.rule).map(d => d.f); /* because: events */
 const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: events */
   return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
 /* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js dkOccur_), a daily HH:MM its next today or
@@ -174,5 +174,5 @@ const cardWhen_ = o => new Intl.DateTimeFormat(locale_(), Object.assign({ hour: 
   o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' })).format(new Date(o.m * 6e4)); /* because: world:standards */
 /* THE FACE: the heading and its times (`· 14:00`); THE REST: every other field, as `fieldPart_` draws it, the heading's and the rule's never. */
 const cardFace_ = x => { const t = cardTimes_(x.kind).length ? cardNext_(x) : []; return { head: x[cardHead_(x)] || x.kind, when: t.map(cardWhen_) }; };
-const cardRest_ = (x, hide) => { const timed = cardTimes_(x.kind), off = [].concat(hide, CARD_HEAD_, timed.length ? timed.concat(CARD_RULE_) : []);
+const cardRest_ = (x, hide) => { const timed = cardTimes_(x.kind), off = [].concat(hide, cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean); };
