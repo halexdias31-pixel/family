@@ -485,40 +485,55 @@ function dkbWho_() {
 }
 /* THE TUTOR'S SUBJECTS: their `teaches` ("Maths (GCSE)"), each its subject and level. */
 const dkbSubjects_ = t => ((t && t.teaches) || []).map(x => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(String(x)); return { value: String(x), subject: m ? m[1] : String(x), level: m ? m[2] : '' }; });
-/* THE TUTOR'S FREE HOURS in the coming week, from now: each day's code (settings `days`) and hour (settings `hours`) their `avail` holds and
-   `busy` does not. Pure but for the tutor row. */
-function dkbTimes_(t, now) {
+/* AN HOUR'S MINUTES, from the day's. */
+const DK_HOUR_MIN = DK_DAY_MIN / 24;
+/* THE LENGTHS ON OFFER (owner, 1 Dec): the tutor's own range (minHours to maxHours) in half hours; the first offered is the family's usual
+   (the median of their lessons' minutes, when inside the range), else the tutor's least. */
+function dkbLengths_(t, lessons) {
+  const lo = Math.max(1, Math.round((+(t && t.minHours) || 1) * DK_HOUR_MIN)), hi = Math.max(lo, Math.round((+(t && t.maxHours) || (+(t && t.minHours) || 1)) * DK_HOUR_MIN)), half = DK_HOUR_MIN / 2;
+  const out = []; for (let m = lo; m <= hi; m += half) out.push(m);
+  const v = (lessons || []).map(l => +l.minutes).filter(m => m >= lo && m <= hi).sort((a, b) => a - b), med = v.length ? v[(v.length - 1) >> 1] : null;
+  return med != null && out.indexOf(med) >= 0 ? [med].concat(out.filter(m => m !== med)) : out;
+}
+/* ONE CYCLE OF THE REPEAT (owner, 1 Dec): a weekly booking's free times are a week's (the days list), a daily one's a day. */
+const dkbSpan_ = rrule => (/FREQ=DAILY/i.test(String(rrule || '')) ? 1 : SHARED_SETTINGS.days.length);
+/* THE TUTOR'S FREE STARTS in one cycle of the repeat, from now: each day (settings `days`) and hour (settings `hours`) where every hour the
+   lesson's `mins` touch is in their `avail` and not in `busy`. Pure but for the tutor row. */
+function dkbTimes_(t, now, mins, rrule) {
   const av = (t && t.avail) || {}, busy = (t && t.busy) || {}, t0 = dkMin_(String(now || '').slice(0, ISO_DAY_LEN)), at = dkMin_(String(now || '').replace(' ', 'T'));
   if (t0 == null) return [];
-  const out = [];
-  SHARED_SETTINGS.days.forEach((_, d) => { const day = dkIso_(t0 + d * DK_DAY_MIN).slice(0, ISO_DAY_LEN), w = (new Date(day + 'T00:00Z').getUTCDay() + SHARED_SETTINGS.days.length - 1) % SHARED_SETTINGS.days.length;
-    SHARED_SETTINGS.hours.forEach(h => { const code = SHARED_SETTINGS.days[w][0] + String(h).padStart(2, '0'), iso = day + 'T' + String(h).padStart(2, '0') + ':00';
-      if (av[code] && !busy[code] && dkMin_(iso) > at) out.push({ value: iso, text: SHARED_SETTINGS.days[w][1] + ' ' + iso.slice(5, 10) + ' ' + iso.slice(11) }); }); });
+  const D = SHARED_SETTINGS.days, need = Math.max(1, Math.ceil((+mins || DK_HOUR_MIN) / DK_HOUR_MIN)), out = [];
+  for (let d = 0; d < dkbSpan_(rrule); d++) { const day = dkIso_(t0 + d * DK_DAY_MIN).slice(0, ISO_DAY_LEN), w = (new Date(day + 'T00:00Z').getUTCDay() + D.length - 1) % D.length;
+    const free = h => { const c = D[w][0] + String(h).padStart(2, '0'); return !!av[c] && !busy[c]; };
+    SHARED_SETTINGS.hours.forEach(h => { const iso = day + 'T' + String(h).padStart(2, '0') + ':00';
+      if (Array.from({ length: need }, (_, k) => h + k).every(free) && dkMin_(iso) > at) out.push({ value: iso, text: D[w][1] + ' ' + iso.slice(5, 10) + ' ' + iso.slice(11) }); }); }
   return out;
 }
 function dkBookBlocks_(now) {
   if (!DKB.open || !(typeof may_ === 'function' && may_('grownUp'))) return [];
-  const T = dkbTutors_(), t = T.find(x => x.title === DKB.tutor) || null, subs = dkbSubjects_(t), times = dkbTimes_(t, now), who = dkbWho_();
+  const T = dkbTutors_(), t = T.find(x => x.title === DKB.tutor) || null, subs = dkbSubjects_(t), lens = dkbLengths_(t, DK.lessons), who = dkbWho_();
+  const mins = lens.indexOf(+DKB.mins) >= 0 ? +DKB.mins : lens[0], times = dkbTimes_(t, now, mins, DKB.weekly ? '' : 'FREQ=WEEKLY');
   const sel = (k, cap, opts, v, whole) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', tag: 'select', attrs: { 'data-dkb': k, 'aria-label': cap },
     options: (whole ? [] : [{ value: '', text: '—' }]).concat(opts.map(o => Object.assign({}, o, { on: o.value === v }))) }] });
   return [dkRow_('dk:book', { type: 'text', text: 'Book a lesson' }, [
     sel('tutor', 'Tutor', T.map(x => ({ value: x.title, text: x.title })), DKB.tutor),
     sel('who', 'For', who, DKB.who || (who.length === 1 ? who[0].value : '')),
     sel('subj', 'Subject and level', subs.map(x => ({ value: x.value, text: x.value })), DKB.subj),
-    sel('at', t ? (times.length ? 'When (the tutor is free)' : 'The tutor has no free hour this week') : 'When (choose a tutor first)', times, DKB.at),
+    sel('mins', 'How long', lens.map(m => ({ value: String(m), text: (m / DK_HOUR_MIN) + ' h' })), String(mins), true),
+    sel('at', t ? (times.length ? 'When (the tutor is free)' : 'The tutor has no free time that long') : 'When (choose a tutor first)', times, DKB.at),
     sel('weekly', 'Repeats', [{ value: '', text: 'Every week until stopped' }, { value: 'once', text: 'Just once' }], DKB.weekly, true),
     { type: 'tiles', tiles: [{ label: 'Book', act: 'dk-book', cls: 'is-submit' }] }], 'dk-book')];
 }
 DK_SECTIONS.book = (g, now) => dkBookBlocks_(now);
 if (typeof document !== 'undefined') document.addEventListener('change', e => { const k = e.target && e.target.getAttribute && e.target.getAttribute('data-dkb');
-  if (!k) return; DKB[k] = String(e.target.value || ''); if (k === 'tutor') { DKB.subj = ''; DKB.at = ''; dkRedraw_(); } });
+  if (!k) return; DKB[k] = String(e.target.value || ''); if (k === 'tutor') { DKB.subj = ''; DKB.mins = ''; } if (k === 'tutor' || k === 'mins' || k === 'weekly') { DKB.at = ''; dkRedraw_(); } });
 on('dk-book', el => { const card = el.closest('.card');
   if (card) card.querySelectorAll('[data-dkb]').forEach(f => { DKB[f.getAttribute('data-dkb')] = String(f.value || ''); });
   const t = dkbTutors_().find(x => x.title === DKB.tutor), s = dkbSubjects_(t).find(x => x.value === DKB.subj), w = String(DKB.who || '').split('|');
   if (!t || !DKB.who || !DKB.at) { toast('Choose a tutor, who it is for and a time.'); return; }
   el.disabled = true;
   Promise.resolve(api({ action: 'addLesson', personId: (USER && USER.personId) || '', tutor: t.title, tutorId: t.personId || '', payerId: w[0] || '', learner: w.slice(1).join('|'),
-    subject: s ? s.subject : '', level: s ? s.level : '', start: DKB.at, minutes: '60', rrule: DKB.weekly ? '' : 'FREQ=WEEKLY' }))
+    subject: s ? s.subject : '', level: s ? s.level : '', start: DKB.at, minutes: String(+DKB.mins || dkbLengths_(t, DK.lessons)[0]), rrule: DKB.weekly ? '' : 'FREQ=WEEKLY' }))
     .then(d => { el.disabled = false; if (d && d.error) { toast(d.error); return; }
       toast('Booked'); Object.assign(DKB, { open: false, at: '' }); DK.lessons = null; dkLessonsFetch_(); })
     .catch(err => { el.disabled = false; toast(why_(err)); }); });
