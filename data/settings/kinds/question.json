@@ -42,7 +42,9 @@
    "key": [
     "row_id"
    ],
+   "slices": "data/q/index.json", "because": "small",
    "joined": {
+    "kind": "paper",
     "say": "THE PAPER'S CARD, NOT COPIED (owner, 17 Nov): these fields are stored once, on the paper's own row (kind document, same paper_id), and joined onto each of its questions as the file is read (js/library.js libJoinPaper_, the backend's copy in cards-gen.gs). A question keeps one only where it differs (an override); null is none though the paper has one. source_id is read as source_id || paper_id, and dropped where it equals paper_id (21 Nov).",
     "from": "document",
     "by": "paper_id",
@@ -125,6 +127,7 @@
    "source"
   ]
  },
+ "answer": {"because": "learn", "key": "answer", "accept": "accept", "or": "|", "say": "ANSWERING (owner, 1 Dec: the site fosters learning): a record carrying `key` among its words is asked: the child fills a field and the card checks it against `key` (its words, tags dropped) or any of `accept` split at `or`."},
  "shape": "Card", "bodyAs": "question",
  "card": {
   "look": "qCardLook_(entry)",

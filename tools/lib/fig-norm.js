@@ -17,7 +17,8 @@ function base() {
   const num = k => { const m = css.match(new RegExp('--' + k + ':\\s*([\\d.]+)')); if (!m) throw new Error('style.css has no --' + k); return +m[1]; };
   const ref = (css.match(/--pic-w:\s*var\(--u(m?\d+)\)/) || [])[1];
   const step = ref ? (ref[0] === 'm' ? -+ref.slice(1) : +ref) : NaN;
-  const pane = +((fs.readFileSync(path.join(ROOT, 'js', 'find-figures.js'), 'utf8').match(/const FIG_PANE_W = (\d+)/) || [])[1]);
+  /* THE NARROWEST PANE (288px: a 320px phone less its two 16px gutters), held here since the figure code that named it went (1 Dec). because: learn */
+  const pane = 320 - 2 * 16;
   BASE = { picW: 16 * Math.pow(num('ratio'), step), legible: num('legible'), pane };
   if (!(BASE.picW > 0 && BASE.pane > 0)) throw new Error('fig-norm: cannot read --pic-w or FIG_PANE_W');
   return BASE;

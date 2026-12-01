@@ -1,30 +1,51 @@
 /* @family. — check/library-schema.js THE LIBRARY'S ONE SCHEMA (R4, R5): each card file's columns and closed vocabularies, and
    `validate(row, file)`. Read by every tool that writes a row. */
 'use strict';
-const vm = require('vm'), cp = require('child_process');
+const cp = require('child_process');
 const { ROOT, read, S } = require('./gen');
 const L = require('./lib-full.js');
 const SETS = require('./sets.js');
 
-/* ---------- THE LEVEL TABLE (settings.json `levels`) AND, OUT OF js/find.js, levelsIn_ and the sources — one copy each ---------- */
+/* ---------- THE LEVEL TABLE (settings.json `levels`), levelsIn_ and the makers' names, held here since the old front end that had them went (1 Dec) ---------- */
 let APP = null;
 function app() {
   if (APP) return APP;
-  const src = require('../find-src.js').findSrc();
-  const grab = (re, what) => {
-    const m = re.exec(src);
-    if (!m) throw new Error('js/find.js has no ' + what + ' — tools/lib/library-schema.js reads it from there');
-    return m[0];
-  };
-  const ctx = vm.createContext({});
-  vm.runInContext([
-    /* THE LEVELS ARE data/settings/settings.json `levels` (owner, 17 Nov), as the app reads them (LEVEL_TABLE) */
-    'const LEVEL_TABLE = ' + JSON.stringify(read('data/settings/settings.json').levels.list) + ';',
-    grab(/^function levelsIn_\([\s\S]*?\n}\n/m, '`function levelsIn_(cell) { … }`'),
-    grab(/^const LIB_SOURCES = \[[^\]]*\];\n/m, '`const LIB_SOURCES = [ … ];`'),
-    'this.__A = { LEVEL_TABLE: LEVEL_TABLE, levelsIn: levelsIn_, LIB_SOURCES: LIB_SOURCES };',
-  ].join('\n'), ctx, { filename: 'find.js (extract)' });
-  APP = ctx.__A;
+  const LEVEL_TABLE = read('data/settings/settings.json').levels.list;
+  function levelsIn_(cell) {
+    const key = v => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9+]/g, '');
+    const find = v => LEVEL_TABLE.find(l => key(l.level) === key(v) || l.says.some(s => key(s) === key(v)));
+    const out = [];
+    const add = v => { if (v && out.indexOf(v) === -1) out.push(v); };
+    /* TWO KNOWN LEVELS JOINED: by a dash, `to` or a slash (a list), or a bare hyphen at any point where both sides are levels. */
+    const pair = t => {
+      const e = t.split(/\s*[–—/]\s*|\s+-\s+|\s+to\s+/i);
+      if (e.length === 2 && find(e[0]) && find(e[1])) return [find(e[0]), find(e[1]), t.indexOf('/') !== -1];
+      for (let i = t.indexOf('-'); i > 0; i = t.indexOf('-', i + 1)) {
+        const a = find(t.slice(0, i)), b = find(t.slice(i + 1));
+        if (a && b) return [a, b, false];
+      }
+      return null;
+    };
+    String(Array.isArray(cell) ? cell.join(',') : cell == null ? '' : cell).split(',').forEach(atom => {
+      const t = atom.trim();
+      if (!t) return;
+      const l = find(t);
+      if (l) { add(l.level); return; }
+      const p = pair(t);
+      if (!p) { add(t); return; }
+      const [a, b, list] = p;
+      /* Only two rungs of the ladder span the levels between; a slash, or an end off the ladder (AS, 11+), is just the two. */
+      if (list || !a.rung || !b.rung) { add(a.level); add(b.level); return; }
+      const lo = Math.min(a.rung, b.rung), hi = Math.max(a.rung, b.rung);
+      LEVEL_TABLE.filter(e => e.rung >= lo && e.rung <= hi).forEach(e => add(e.level));
+    });
+    return out;
+  }
+  
+  /* THE MAKERS: every company a paper card names that is no board (the cards are the source, never a hand list). */
+  const cards = (read('data/questions.json') || []).filter(r => r && r.kind === 'document');
+  const LIB_SOURCES = [...new Set(cards.map(r => S(r.company)).filter(c => c && !cards.some(d => S(d.exam_board) === c)))].concat('@family');
+  APP = { LEVEL_TABLE, levelsIn: levelsIn_, LIB_SOURCES: [...new Set(LIB_SOURCES)] };
   return APP;
 }
 const LEVEL_TABLE = () => app().LEVEL_TABLE;
