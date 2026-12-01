@@ -8,7 +8,7 @@ const order = () => {
 };
 const tick = ms => new Promise(o => setTimeout(o, ms));
 /* `payload` is what doGet sends; `rows(name, json)` may rewrite a data/*.json reply. */
-async function app(payload, rows) {
+async function app(payload, rows, user) {
   const html = text('index.html').replace(/<script[\s\S]*?<\/script>/g, '');
   const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://example.org/', virtualConsole: new VirtualConsole() });
   const w = dom.window;
@@ -18,7 +18,9 @@ async function app(payload, rows) {
   let closed = false;
   /* NODE'S OWN TIMER, so it outlives w.close(): a closed app never paints again (build.js walks two apps in one process). */
   w.requestAnimationFrame = cb => setTimeout(() => { if (!closed) cb(Date.now()); }, 0); w.cancelAnimationFrame = id => clearTimeout(id);
-  w.localStorage.setItem('familyUser', JSON.stringify({ name: 'T', personId: 'P-A', role: 'Admin', roles: ['admin'] }));
+  /* AS WHOM (tools/tree-walk.js walks each role): an admin unless told; null is a guest, nobody signed in. */
+  const who = user === undefined ? { name: 'T', personId: 'P-A', role: 'Admin', roles: ['admin'] } : user;
+  if (who) w.localStorage.setItem('familyUser', JSON.stringify(who));
   const reply = t => ({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(t)), json: () => Promise.resolve(t) });
   const posts = [];
   w.fetch = (u, o) => {

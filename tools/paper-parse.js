@@ -26,14 +26,14 @@ const letter = n => String.fromCharCode(96 + n);
 /* THE PAPER'S OWN NUMBERING, read from the paper, never per board: a label at a line's start in any of the forms papers print it --
    "0 1 . 1" (AQA science), "1 (a)" / "1 (a) (i)" (maths, OCR, Pearson), "1" alone -- and its id is the label as printed with the spaces
    and brackets taken out ("0 1 . 1" → 011, "1 (a)" → 1a), the one rule every imported paper's ids already follow */
-const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\([a-z]{1,4}\))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
+const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?[a-z]{1,4}\*?\s?\)|\s{1,6}[a-h](?=\s{2,})|\s{1,6}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
 function parts(text, paperId) {
   const base = 'Q-' + paperId.replace(/^P-/, '') + '-', out = [];
   let cur = null, last = 0;
   text.split('\n').forEach(line => {
     const m = LABEL.exec(line);
     if (m) {
-      const num = m[1].replace(/\s/g, ''), q = +num.split('.')[0], sub = m[2].replace(/[\s()]/g, '');
+      const num = m[1].replace(/\s/g, ''), q = +num.split('.')[0], sub = m[2].replace(/[\s()*]/g, '');
       /* a number counts when it is the next question or a part of the current one (page numbers and totals are not) */
       if (q >= 1 && (q === last || q === last + 1) && (sub || /\./.test(num) || q === last + 1)) {
         last = q;
@@ -42,7 +42,7 @@ function parts(text, paperId) {
       }
     }
     /* a part printed on its own, "(b)" or "(ii)", belongs to the question above: a letter is its next part, a roman numeral a part of that */
-    const k = cur && /^\s{0,14}((?:\([a-z]{1,4}\)\s*)+)(?=\s*\S|\s*$)/.exec(line);
+    const k = cur && /^\s{0,14}((?:\*?\(\s?[a-z]{1,4}\*?\s?\)\s*)+)(?=\s*\S|\s*$)/.exec(line);
     if (k) {
       const toks = k[1].match(/[a-z]+/g), roman = t => /^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(t);
       const num = cur.id.slice(base.length).replace(/[a-z]+$/, '').replace(/^S-/, ''), lettr = (cur.id.slice(base.length).match(/\d([a-z]?)/g) || []).length ? (/\d([a-h])(?:[ivx]*)$/.exec(cur.id) || [])[1] || '' : '';
@@ -65,7 +65,7 @@ function parts(text, paperId) {
 function placeOf(q, part) { const m = /^\.?(\d*)([a-z]*)$/.exec(part || ''); return m ? +q + (m[1] ? '.' + +m[1] : '') + m[2] : null; }
 function placeOfId(suffix) {
   let m = /^S?-?0*(\d+)-(\d+)([a-z]*)$/.exec(suffix); if (m) return +m[1] + '.' + +m[2] + m[3];
-  m = /^0(\d)(\d)([a-z]*)$/.exec(suffix); if (m) return +m[1] + '.' + +m[2] + m[3];
+  m = /^(\d\d)(\d)([a-z]*)$/.exec(suffix); /* AQA's boxed two-digit question, then its part: 011 → 1.1, 101 → 10.1 */ if (m) return +m[1] + '.' + +m[2] + m[3];
   m = /^0*(\d+)([a-z]*)$/.exec(suffix); return m ? +m[1] + m[2] : null;
 }
 /* what a page prints that is not the question: answer lines, margins, page furniture, the marks themselves */
@@ -75,10 +75,24 @@ function words(text) {
     .filter(l => l && !FURNITURE.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
-const marksOf = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
+/* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
+const marksOf = text => Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum));
+const marksSum = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const html = s => s.split('\n').map(l => '<p>' + esc(l) + '</p>').join('');
-const pdfText = file => execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+/* A PAPER WITH NO TEXT LAYER (a scan) is read by OCR, page by page, and parsed like the rest; its text is cached beside the PDF */
+const pdfText = file => {
+  const t = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (t.replace(/\s/g, '').length > 500) return t;
+  const ocr = file + '.ocr.txt'; if (fs.existsSync(ocr)) return fs.readFileSync(ocr, 'utf8');
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ocr-'));
+  try {
+    execFileSync('pdftoppm', ['-r', '300', '-gray', '-png', file, path.join(tmp, 'p')]);
+    const pages = fs.readdirSync(tmp).filter(f => f.endsWith('.png')).sort();
+    const out = pages.map(f => execFileSync('tesseract', [path.join(tmp, f), '-', '--psm', '6', '-c', 'preserve_interword_spaces=1'], { encoding: 'utf8', maxBuffer: 1 << 26 })).join('\f');
+    fs.writeFileSync(ocr, out); return out;
+  } catch (e) { return t; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+};
 
 /* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
    its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
@@ -93,7 +107,13 @@ async function read(chain, pid) {
     lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?![\d.])/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { const r = parts(lines.slice(i).join('\n'), pid); if (r.length > a.length) a = r; } });
   }
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
-  return q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
+  const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
+  /* "(a) (i)" printed on one line is read as (a); where (a)(ii) follows and no (a)(i) was read, that part is (a)(i), and so is its answer */
+  const at = new Set(got.map(x => x.place)), ans = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
+  const first = p => at.has(p + 'ii') && !at.has(p + 'i') ? p + 'i' : p;
+  got.forEach(x => { const p = first(x.place); if (p !== x.place) { x.place = p; x.answer = x.answer || ans.get(p) || ''; } });
+  [...ans.keys()].forEach(p => { const f = p + 'i'; if (at.has(p + 'ii') && !ans.has(f)) { const g = got.find(x => x.place === f); if (g && !g.answer) g.answer = ans.get(p); } });
+  return got;
 }
 
 /* A PAPER THE MACHINE NOW MAKES: every question we hold on it is read, at its place, with the same marks, with words and an answer.
@@ -114,7 +134,7 @@ function judge(heldRows, got) {
     if (retire.includes(r.row_id)) return;
     const g = byPlace.get(place(r)), want = (Number(r.marks) || 0) + (g ? extra.get(g.place) || 0 : 0);
     const why = !g ? 'place not read' : !g.words ? 'no words' : !g.answer ? 'no answer' : (want && g.marks && want !== g.marks) ? 'marks differ' : '';
-    if (why) { miss.push(r.row_id); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
+    if (why) { miss.push(r.row_id); (judge.last = judge.last || []).push(r.row_id.split('-').pop() + ':' + why.split(' ')[0] + (g ? '(' + g.marks + 'v' + want + ')' : '')); (judge.why = judge.why || {})[why] = (judge.why[why] || 0) + 1; } else map.push([r.row_id, g]);
   });
   return { map, miss, retire };
 }
@@ -131,11 +151,18 @@ async function words_main(argv) {
   for (const pid of pids) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
-    const { map, miss, retire } = judge(held.get(pid), got);
-    if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
+    judge.last = []; const { map, miss, retire } = judge(held.get(pid), got);
+    if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
       /* how this paper prints its numbers: the first 20 characters of the lines that open with a digit, shown as structure only */
       const t = pdfText(path.join(CACHE, pid + '.pdf')).split('\n').filter(l => /^\s{0,12}\d/.test(l)).slice(0, 14).map(l => JSON.stringify(l.slice(0, 20)));
       console.log('  lines of ' + pid + ': ' + t.join(' '));
+    }
+    const noAns = judge.last.find(x => /:no\(/.test(x));
+    if (!args.length && noAns && (show['m' + pid.split('-')[1]] = (show['m' + pid.split('-')[1]] || 0) + 1) <= 4 && fs.existsSync(path.join(CACHE, pid + '.ms.pdf'))) {
+      /* where the mark scheme prints the part whose answer was not read: structure only, 24 characters a line */
+      const qn = String(+placeOfId(noAns.split(':')[0]).split(/[.a-z]/)[0]), L = pdfText(path.join(CACHE, pid + '.ms.pdf')).split('\n');
+      const i = L.findIndex((l, k) => k > 40 && new RegExp('^\\s{0,12}0?\\s{0,4}' + qn.split('').join('\\s{0,4}') + '\\b').test(l));
+      console.log('  ms of ' + pid + ' at ' + noAns + ': ' + L.slice(Math.max(0, i), i + 10).map(l => JSON.stringify(l.slice(0, 24))).join(' '));
     }
     tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
     made++; rows += map.length; retired += retire.length;
@@ -163,7 +190,7 @@ async function main() {
     const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp');
     if (!qp) { console.log(pid + ': not among the public papers'); continue; }
     const file = await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'));
-    const text = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+    const text = pdfText(file);
     const got = parts(text, pid).filter(x => !x.id.startsWith('S-')), ids = new Set(got.map(x => x.id)), have = known[pid] || new Set();
     const same = [...ids].filter(x => have.has(x)), fresh = [...ids].filter(x => !have.has(x)), miss = [...have].filter(x => !ids.has(x));
     all[0] += same.length; all[1] += fresh.length; all[2] += miss.length;

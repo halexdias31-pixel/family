@@ -145,7 +145,7 @@ async function main() {
       const role = roles.map(r => [r, words[r].filter(t => l.tok.has(t)).length]).sort((a, b) => b[1] - a[1])[0][0];
       const f = await pdf(l.url, cached(l.url)), head = cover(f), id = readCover(head, bid, codes, learned); read++;
       if (!cached(l.url)) fs.unlinkSync(f); /* only its cover was wanted: a file not already kept is not kept */
-      if (id) out.push({ paper_id: id, role, url: l.url }); else if (known.has(l.url)) missed.push({ url: l.url, why: 'cover not read', head: head.slice(0, 300) });
+      if (id) out.push({ paper_id: id, role, url: l.url }); else if (known.has(l.url)) missed.push({ url: l.url, why: 'cover not read', code: (head.match(new RegExp('.{0,20}' + known.get(l.url).paper_id.split('-')[2].replace(/[A-Z]$/, '') + '.{0,20}')) || [''])[0], date: (head.match(new RegExp('.{0,20}\\b(' + MONTHS.join('|') + ')[a-z]*\\s+20\\d\\d.{0,10}', 'i')) || [''])[0] });
     });
     /* BOTH FACTS KEPT (ids never change): where a known file's cover prints another id (its printed series, "June 2020", for the
        November 2020 sitting the board lists; the board's own paper code, "LH", for our "1H"), the printed id is stored as an alias

@@ -40,3 +40,5 @@ backend/js/
 /data/settings/permissions.json
 data/settings/curriculum/*/crawled.json
 data/settings/kinds.schema.json
+/backend/*-gen-*.gs
+/docs/css-order.md

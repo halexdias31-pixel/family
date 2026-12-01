@@ -251,7 +251,7 @@ const isDob_ = list => (list || []).some(isDobBox_);
 function dobReal_(value) {
   const n = f => Number(String((typeof value === 'function' ? value(f) : (value || {})[f]) || '').replace(/\D/g, ''));
   const d = n('dob_d'), m = n('dob_m'), y = n('dob_y');
-  if (!d || !m || y < 1900) return false;
+  if (!d || !m || y < BIRTH_YEAR_MIN) return false;
   const when = new Date(y, m - 1, d);
   if (when.getMonth() !== m - 1 || when.getDate() !== d || when.getTime() > Date.now()) return false;
   return !(d === 1 && m === 1 && y === 2000);
