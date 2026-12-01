@@ -46,7 +46,9 @@ function finderSet_(F, o) {
   F = F || FINDERS.stuff;
   o = o || {};
   return inFinder_(F, () => {
-    STUFF.filters = Array.isArray(o.filters) ? o.filters.map(c => Object.assign({}, c)) : [];
+    /* A WHAT-KIND ANSWER NO KIND OR DOOR HOLDS (an old front door's "Find", kept in a link or a saved step) is dropped, never a dead end. */
+    const known = new Set(Object.values(kindMap_()).map(m => m.label).concat(ITEM_KINDS.doors.map(d => d.name)));
+    STUFF.filters = Array.isArray(o.filters) ? o.filters.filter(c => c.field !== DOOR_FIELD || c.any || known.has(c.value)).map(c => Object.assign({}, c)) : [];
     if (o.show) findShow_();
     /* WITHOUT `keepPage`, paintStuff puts the column back on its question page. */
     if (o.paint !== false) paintStuff();

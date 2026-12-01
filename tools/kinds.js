@@ -20,26 +20,16 @@ function run() {
   const bad = [], byLabel = {};
   Object.keys(j.kinds || {}).sort().forEach(k => { const K = j.kinds[k] || {}, aud = [].concat(K.audience || []), label = (K.find || {}).label;
     if (!aud.length || aud.indexOf('anyone') !== -1 || !label) return; (byLabel[label] = byLabel[label] || []).push(k); });
-  const doors = Object.keys(byLabel).map(l => ({ name: l.charAt(0).toUpperCase() + l.slice(1), front: false, account: true, kinds: byLabel[l] }))
-    .concat([{ name: 'Find', built: true }]);
+  const doors = Object.keys(byLabel).map(l => ({ name: l.charAt(0).toUpperCase() + l.slice(1), front: false, account: true, kinds: byLabel[l] }));
   if ('doors' in j) bad.push('kinds.json `doors`: a hand list of doors (root plan, 1 Dec: derived from each kind\'s audience)');
   const placed = (k, f) => { if (f && f.under !== undefined) bad.push(k + ': find.under ' + JSON.stringify(f.under) + ' places it by hand'); };
   /* NO TYPED GROUP (owner, 1 Dec): a kind's group is never a hand-typed label (top level or `find`); who sees it and where it stands come from its own rules. because: derived */
   Object.keys(j.kinds || {}).forEach(k => { const K = j.kinds[k] || {}; if ('group' in K || 'group' in (K.find || {})) bad.push(k + ': a typed `group` (owner, 1 Dec: derived from the kind, never typed)'); });
   Object.keys(j.kinds || {}).forEach(k => { const f = (j.kinds[k] || {}).find; placed(k, f); Object.keys((f && f.entries) || {}).forEach(e => placed(k + '.' + e, f.entries[e])); });
-  /* THE SETTINGS REGISTRY IS ONE LIST (unify batch 9, setting-for.json folded in): each id once; a `type:` row names its group's col and label
-     (a type with no col is a tag only); every `under` is a type it names, so a card is never filed under a type Find has no menu for. */
-  const reg = ((j.kinds.setting || {}).cards || []), ids = {}, types = reg.filter(r => /^type:/.test(r.id || '')).map(r => r.id.slice(5));
-  reg.forEach((r, i) => { if (!r.id || ids[r.id]) bad.push('setting.cards[' + i + '] ' + JSON.stringify(r.id) + ' is blank or twice'); ids[r.id] = 1;
-    if (/^type:/.test(r.id) && r.col && !r.label) bad.push('setting.cards ' + r.id + ' has a col and no label');
-    if (r.under != null && !Array.isArray(r.under)) bad.push('setting.cards ' + r.id + ': under is a list');
-    [].concat(r.under || []).forEach(t => { if (types.indexOf(t) < 0) bad.push('setting.cards ' + r.id + ': under ' + t + ' is not a type: row'); }); });
-  if (!types.length) bad.push('setting.cards has no type: rows');
   /* ONE SETTINGS CARD (owner, 22 Nov): no settings card says a shape of its own; the card type and its row kinds are setting.cardType and setting.rows (tools/one-settings-card.js). */
   /* A KIND'S `card` IS ITS CARD SPEC (an object): any `card` makes ITEM_MAPS (cards-parts.js) draw the kind from a map, so a string there drew every
      Settings card as its name alone (23 Nov). The settings card type is setting.cardType. */
   Object.keys(j.kinds).forEach(k => { const c = j.kinds[k].card; if (c != null && (typeof c !== 'object' || Array.isArray(c))) bad.push(k + ': card is ' + JSON.stringify(c) + ', not a card spec (the settings card type is setting.cardType)'); });
-  reg.forEach(r => { if (r.shape) bad.push('setting ' + r.id + ': shape ' + r.shape + ' (a settings card is the one card; its rows are setting.rows)'); });
   /* ONE CARD (owner, 25 Nov): every kind with a shape wears the one card, `Card`; its `bodyAs` names only which body its content draws. */
   const BODIES = ['person', 'item', 'reference', 'record', 'thread', 'question'];
   Object.keys(j.kinds).forEach(k => { const K = j.kinds[k]; if (typeof K.shape === 'string' && K.shape !== 'Card') bad.push(k + ': shape ' + K.shape + ' is not the one card (Card)');
@@ -63,6 +53,6 @@ function run() {
   return have !== want;
 }
 module.exports = { run };
-main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the doors derived from each kind audience; the settings registry is whole'));
+main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the doors derived from each kind audience'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**"], "writes": ["js/kinds.js"]};

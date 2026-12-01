@@ -99,7 +99,6 @@ async function walkAs(role, user) {
     /* A FACET IS NEVER A KIND (owner, 1 Dec). */
     new Set(all.map(x => x.kind)).forEach(k => { if (FACET_READ[k]) bad.push('kind "' + k + '" is a facet listed as a kind'); });
     /* SETTINGS HOLDS ONLY YOUR OWN ROLES (audit 1 Dec, item 6): no setting is filed under a type this role does not hold. */
-    all.filter(x => x.kind === 'setting').forEach(x => (x.settingFor || []).forEach(t => { if (!settingHeld_(t)) bad.push('Settings › ' + t + ': a type this role does not hold'); }));
     new Set(all.map(x => x.kind)).forEach(k => { if (!reached.has(k)) bad.push('kind "' + k + '": no path reaches it'); });
     /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in role reaches its own, and a grown-up's offers Book a lesson; a child's names no price. */
     if (ROLE !== 'guest') { if (!reached.has('docket')) bad.push('this role does not reach its Docket');

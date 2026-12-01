@@ -157,14 +157,6 @@ const TABS = [
   /* ONE SCREEN (owner, 16 Nov: Find is the only way around): every other column is a Find branch (screens-moved.json). */
   { id: 'stuff',   icon: '🔎', label: 'Find',    title: 'Find' },
 ];
-/* SETTINGS ARE FIND › SETTINGS › <type>: each a card group Find draws (CARD_BUILD, find-doors.js), its cards keyed by id. */
-/* THE GROUPS ARE the registry's `type:` rows (kinds.json setting.cards: col, label, admin), never a list here. */
-const settingGroupList_ = () => { let t = {}; try { t = (DATA && DATA.settingFor) || {}; } catch (e) { t = {}; }
-  return Object.keys(t).filter(k => /^type:/.test(k) && t[k].col).map(k => ({ id: t[k].col, label: t[k].label || '', admin: !!t[k].admin, cards: true, group: true })); };
-
-/* A SETTINGS GROUP BY ID: its label and whether it is an admin's (me-roles.js, find-doors.js). */
-const settingGroupOf_ = id => settingGroupList_().find(g => g.id === id) || null;
-
 /* ---------- WHERE AN UNKNOWN ROUTE LANDS, NAMED RATHER THAN COUNTED § */
 /* THE FIRST THING ANYBODY SEES IS FIND (1070): the core and the one front door; the other columns stand below it. */
 const TAB_HOME = 'stuff';
