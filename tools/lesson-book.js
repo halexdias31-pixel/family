@@ -174,7 +174,7 @@ function run() {
       return !missed.length; }]);
   }
   /* NO PAYMENT CODE PATH FOR LESSONS, in the source: no lesson checkout, return, refund or early-start tick anywhere; the booking form sends no checkout. */
-  const pb = text('backend/post-booking.gs'), rec = text('js/receipt.js'), map = text('js/map.js'), acc = require('./lib/gs-src.js').gsSrc('access');
+  const pb = require('./lib/gs-src.js').gsSrc('post-booking'), rec = text('js/receipt.js'), map = text('js/map.js'), acc = require('./lib/gs-src.js').gsSrc('access');
   const sec = pb.slice(pb.indexOf('/* --- A LESSON (owner'), pb.indexOf("/* THE PAYER'S RECEIPT")).replace(COMMENT_RE, '');
   const gs = require('./lib/gen.js').srcFiles('backend', /\.gs$/).map(f => text(f)).join('\n'), words = JSON.parse(text('data/settings/words.json')).words;
   checks.push(['no payment code for lessons: no lesson checkout, Stripe call, refund, payment link or early-start tick', () => sec.length > 1000 && !/stripe|checkout|refund|payIntent|earlyStart|UrlFetchApp/i.test(sec)
