@@ -812,7 +812,7 @@ const dkCount_ = (it, now) => { const t = dkMin_(String(now || '').slice(0, ISO_
   if (s != null && it.rrule) return Math.max(0, dkOccur_(it, s, t).length - 1);
   const t0 = s == null ? 0 : s, d = Math.floor(t / DK_DAY_MIN) - Math.floor(t0 / DK_DAY_MIN);
   if (!dkRep_(it)) return Math.max(0, d);
-  const c = +String(dkOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : Math.max(1, DK_CYCLE.filter(x => x <= String(it.start).slice(11, 16)).length);
+  const c = +String(dkOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : +String(dkOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
   return Math.max(0, d * DK_CYCLE.length + c - cs); };
 /* Each track's bookmark, { <track id>: passages read }: one passage per occurrence since the item's start (dkCount_). */
 const dkMarks_ = (it, now) => { const o = {}, n = dkCount_(it, now); (Array.isArray(it && it.tracks) ? it.tracks : []).forEach(s => { const m = /=(.+)$/.exec(String(s)); if (m) o[m[1]] = n; }); return o; };
