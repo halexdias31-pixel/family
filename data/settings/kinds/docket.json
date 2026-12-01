@@ -97,7 +97,7 @@
     "type": "date"
    },
    {
-    "f": "repeat",
+    "f": "repeat", "rule": true,
     "type": "choice",
     "options": [
      "8h"
@@ -157,12 +157,12 @@
     "say": "starts at or after (HH:MM, daily)"
    },
    {
-    "f": "until",
+    "f": "until", "rule": true,
     "type": "time",
     "say": "minutes + runs finish by (HH:MM, daily)"
    },
    {
-    "f": "days",
+    "f": "days", "rule": true,
     "type": "text",
     "max": 40,
     "say": "which days (mon-sat; js/form.js clashDays_); none is every day"
@@ -210,36 +210,36 @@
     "say": "the option this tick did"
    },
    {
-    "f": "start",
+    "f": "start", "rule": true,
     "type": "moment",
     "say": "ONE TIME LIST (owner, 27 Nov: the calendar standard, .ics): an event's first moment, 'YYYY-MM-DDTHH:MM' (London's), or a bare day for all day (DTSTART); none is a to-do. js/map.js dkOccur_"
    },
    {
-    "f": "rrule",
+    "f": "rrule", "rule": true,
     "type": "text",
     "max": 200,
     "say": "how it repeats, as .ics RRULE: FREQ=HOURLY|DAILY|WEEKLY, INTERVAL, BYDAY (MO,WE), UNTIL (YYYYMMDD[THHMM]) or COUNT; none is once"
    },
    {
-    "f": "rdate",
+    "f": "rdate", "rule": true,
     "type": "titles",
     "max": 16,
     "say": "extra occurrences (RDATE), e.g. a different first one: Sat 14:30 once, then the rule's Wed 18:00"
    },
    {
-    "f": "exdate",
+    "f": "exdate", "rule": true,
     "type": "titles",
     "max": 16,
     "say": "single occurrences cancelled (EXDATE), each its start"
    },
    {
-    "f": "moved",
+    "f": "moved", "rule": true,
     "type": "titles",
     "max": 33,
     "say": "single occurrences moved (RECURRENCE-ID), each '<its start>=<its new start>'; a lesson's learner swapped for that date only adds '=<out id>><in id>' (owner, 28 Nov: a sibling instead; backend/booking.gs lessonWhoPure_)"
    },
    {
-    "f": "through",
+    "f": "through", "rule": true,
     "type": "text",
     "max": 60,
     "def": "@family",
