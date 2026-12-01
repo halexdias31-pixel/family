@@ -1,11 +1,12 @@
 #!/usr/bin/env node
+/* @step — the guest check (rule 1.84 by 1.75, owner 28 Nov): signed out, Find holds what a student's does (never anybody's own), a generated maths answer is marked, no save is posted, no price, no admin; --prove breaks each; fails the build */
 /* @family. — tools/guest-all.js THE GUEST CHECK (rule 1.84 by 1.75, owner 28 Nov: "make sure guest has access to everything ... The only thing that
    doesn't happen is none of their work gets saved"). On an iPhone 13, signed out, against a student's phone:
    (1) Find holds every kind a student's does that kinds.json opens to `anyone`, and nothing of a kind it keeps from `anyone` (Settings' Make an account aside);
    (2) a generated maths question, answered, is marked (right and wrong) as a student's is;
    (3) that answer, and every other save a student makes (submissions, a saved answer, working, a work file, a docket item), is never posted (a booking is a request to the owner, rule 1.39);
    (4) no price (`may_('prices')`, settings.json roles.may.prices); (5) no admin and nobody's own data (person, profile, answers read refused to `anyone`).
-   Counted: kinds compared, saves tried, rules held. `--prove` breaks each in the page and fails unless every break is caught. Run by tools/build.js. */
+   Counted: kinds compared, saves tried, rules held. `--prove` breaks each in the page and fails unless every break is caught. Run by tools/build.js. because: lawful */
 'use strict';
 const { main } = require('./lib/gen.js');
 const SB = require('./lib/site-browser.js');

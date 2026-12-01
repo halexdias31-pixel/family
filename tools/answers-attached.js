@@ -7,7 +7,7 @@
         to the Ledger with it: a row the library has no words for is "Coming soon" on the site.
      3. no active question is new here unless its words are already in the Ledger (`--imported`, said once the library import landed):
         the site reads the words from the Ledger, so a new id goes live as "Coming soon" until then (PR 850).
-   Run whenever questions change. Exit 1 names what would detach. */
+   Run whenever questions change. Exit 1 names what would detach. because: purpose */
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');

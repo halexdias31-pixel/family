@@ -154,7 +154,7 @@ function dkSave_() {
 /* THE PLAIN-TEXT ADDRESS'S ANSWER (owner, 21 Nov): dkNowNextOf_ said in one line, for Siri or any assistant to read aloud.
    The backend says it by this same code (js/shared.js), so the address and the card cannot differ. tools/docket-address.js checks it. */
 /* EACH APP LOAD, SIGNED IN AS THE OWNER: the Docket is asked fresh at once, so Find's docket card draws the server's list too. */
-setTimeout(() => { try { if (typeof may_ === 'function' && may_('owner') && typeof api === 'function') dkFetch_(); } catch (e) { if (typeof oops_ === 'function') oops_(e, 'map:dk-fetch'); } }, 0);
+setTimeout(() => { try { if (typeof may_ === 'function' && may_('signedIn') && typeof api === 'function') dkFetch_(); } catch (e) { if (typeof oops_ === 'function') oops_(e, 'map:dk-fetch'); } }, 0);
 /* THE WIDGET: what it has to say and the private address; the list itself is Find's one Docket card beside it (dkCard_). */
 function dkPaint_() {
   const box = $('dk-box');
@@ -180,14 +180,11 @@ on('dk-addr-new', () => { if (confirm(text_('dk-addr-new') + '? The old address 
 /* THE DOCKET IN FIND (owner, 20 Nov; one list, 25 Nov night): Tools › Docket is its one card (kinds.json kind `docket`, drawn by `dkCard_` through the one maker). */
 function dkItems_() {
   /* NOT YET READ FRESH: no card (the cached cell is never drawn); dkFetch_'s answer makes Find draw it. */
-  /* A LESSON IS SHARED (owner, 28 Nov): a learner's or payer's Docket shows theirs, the one record, even with no Docket of their own. */
-  if (typeof may_ === 'function' && !may_('owner')) {
-    if (typeof USER !== 'undefined' && USER && DK.lessons == null) dkLessonsFetch_();
-    if (!(typeof USER !== 'undefined' && USER && (DK.lessons || []).length)) return [];
-  /* THE OWNER ALWAYS HAS HIS CARD (owner, 30 Nov: "I open Docket and see nothing"): before the fresh read lands it says it is loading, or why it could not be read. */
-  } else if (typeof may_ !== 'function' || !may_('owner')) return [];
-  else if (!DK.fresh && !DK.asking && !DK.say) dkFetch_();
-  return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(may_('owner') && DK.fresh ? dkLoad_().map(it => it.title) : []).concat((DK.lessons || []).map(l => l.title)).filter(Boolean).join(' ') }];
+  /* EVERYONE HAS A DOCKET (owner, 1 Dec): every signed-in person's own items, plus the lessons they are part of (one record, never copied). */
+  if (typeof may_ !== 'function' || !may_('signedIn')) return [];
+  if (!DK.fresh && !DK.asking && !DK.say) dkFetch_();
+  if (DK.lessons == null) dkLessonsFetch_();
+  return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(DK.fresh ? dkLoad_().map(it => it.title) : []).concat((DK.lessons || []).map(l => l.title)).filter(Boolean).join(' ') }];
 }
 /* THE OWNER'S LEAVE TIMES ON THE PHONE: their own events' (dkLeaves_). */
 /* HIS LESSONS ARE HIS TIME AWAY TOO (owner, 30 Nov: lessons come from bookings, never typed): each lesson he can see, as the event it is
@@ -318,7 +315,7 @@ function dkFree_(items, lessons, now) {
   (items || []).forEach(it => { const n = +(it && it.minutes) || 0;
     if (dkEv_(it) && n && /T/.test(String(it.start))) dkOccur_(it, t0 - n, t0 + 1440).forEach(m => busy.push([m - t0, m - t0 + n])); });
   (lessons || []).forEach(l => { const off = [].concat(l.exdate || [], l.cancelled || []), n = +l.minutes || 0;
-    (l.dates || []).forEach(d => { const m = dkMin_(String(d).slice(0, ISO_MIN_LEN)); if (n && m != null && off.indexOf(d) < 0 && m - t0 >= 0 && m - t0 < 1440) busy.push([m - t0, m - t0 + n]); }); });
+    (l.dates || []).forEach(d => { const m = dkMin_(String(d).slice(0, ISO_MIN_LEN)); if (n && m != null && off.indexOf(d) < 0 && m - t0 >= 0 && m - t0 < DK_DAY_MIN) busy.push([m - t0, m - t0 + n]); }); });
   const hm = v => { const m = /^(\d\d):(\d\d)$/.exec(String(v || '')); return m ? +m[1] * 60 + +m[2] : null; };
   const ends = (items || []).filter(dkRep_).map(it => hm(it.until)).filter(x => x != null), end = ends.length ? Math.max(...ends) : 1440;
   busy.sort((a, b) => a[0] - b[0]);
@@ -425,9 +422,8 @@ on('dk-mksend', el => { const i = +el.getAttribute('data-at'), it = dkLoad_()[i]
 function dkCard_() {
   const now = dkNow_();
   if (DK.lessons == null && typeof USER !== 'undefined' && USER) dkLessonsFetch_();
-  /* NOT THE OWNER: their Docket is the lessons shared with them, nothing else. */
   /* UI DERIVE (owner, 29 Nov): the sections in kinds.json `docket.list.order`, the Add tiles the docket kind's actions (kinds.json `actions`, owner only). */
-  const owner = may_('owner'), card = body => renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body }));
+  const owner = may_('signedIn'), card = body => renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body }));
   /* NOT YET READ FRESH: the card says so (or why), never the cached cell and never nothing. */
   if (owner && !DK.fresh) return card([{ type: 'text', text: DK.say || 'Loading your Docket…' }]);
   /* A LINE THAT CANNOT BE DRAWN NEVER BLANKS THE CARD: the sections that draw are shown, the failure said and reported. */
@@ -447,7 +443,7 @@ on('dk-fsave', el => { const it = dkLoad_()[+el.getAttribute('data-at')], card =
   if (v) it.title = v.slice(0, SHARED_SETTINGS.limits.docketTextMax);
   /* BEFORE: names, comma-separated (an item, a slot, or `meal`); none clears it. */
   const bf = card && card.querySelector('[data-dke="before"]');
-  if (bf) { const a = String(bf.value || '').split(',').map(x => x.trim().slice(0, SHARED_SETTINGS.limits.docketTextMax)).filter(Boolean).slice(0, 20); if (a.length) it.before = a; else delete it.before; }
+  if (bf) { const a = String(bf.value || '').split(',').map(x => x.trim().slice(0, SHARED_SETTINGS.limits.docketTextMax)).filter(Boolean); if (a.length) it.before = a; else delete it.before; }
   DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 /* A SLOT'S OPTION TAPPED: the item ticked with that option (dkTick_ records it). */
 on('dk-pick', el => { if (dkTick_(dkLoad_(), +el.getAttribute('data-at'), true, dkNow_(), el.getAttribute('data-pick') || '')) dkKeep_(); });
@@ -474,7 +470,83 @@ on('dk-qevent', el => { const card = el.closest('.card'), inp = card && card.que
     t = String((inp && inp.value) || '').trim(), at = String((w && w.value) || '').slice(0, ISO_MIN_LEN);
   if (!t || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(at)) { toast('An event needs a name and a time.'); return; }
   dkLoad_().push({ id: dkNewId_(), title: t.slice(0, SHARED_SETTINGS.limits.docketTextMax), start: at }); dkKeep_(); });
-on('dk-qlesson', () => go('booking'));
+on('dk-qlesson', () => { DKB.open = !DKB.open; dkRedraw_(); });
+/* BOOK A LESSON FROM YOUR DOCKET (owner, 1 Dec): a tutor, who it is for (yourself or one of your children; the owner, any family's), the subject
+   and level the tutor teaches, and a time in the tutor's free gaps (their `avail`, worked out by the server from their own Docket and lessons:
+   booking-tutors.gs tutorAvail_). It is made by addLesson, the one booking path and its price rules; it then shows on both Dockets, one record. */
+const DKB = { open: false };
+const dkbName_ = c => String((c && typeof c === 'object' ? c.name : c) || '').trim();
+const dkbTutors_ = () => ((typeof DATA !== 'undefined' && DATA.tutors) || []).filter(t => t && t.listed !== false && !t.pending && t.title);
+/* WHO IT CAN BE FOR: value "payerId|name"; your own name and children's, or (the owner) every family's. */
+function dkbWho_() {
+  if (may_('owner')) return [].concat(...((DATA.clients || []).map(c => [c.name].concat(c.children || []).map(dkbName_).filter(Boolean)
+    .map(k => ({ value: (c.id || '') + '|' + k, text: k === c.name ? k : k + ' (' + c.name + ')' })))));
+  return [USER.name].concat(USER.children || []).map(dkbName_).filter(Boolean).map(k => ({ value: '|' + k, text: k }));
+}
+/* THE TUTOR'S SUBJECTS: their `teaches` ("Maths (GCSE)"), each its subject and level. */
+const dkbSubjects_ = t => ((t && t.teaches) || []).map(x => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(String(x)); return { value: String(x), subject: m ? m[1] : String(x), level: m ? m[2] : '' }; });
+/* AN HOUR'S MINUTES, from the day's. */
+const DK_HOUR_MIN = DK_DAY_MIN / 24;
+/* THE LENGTHS ON OFFER (owner, 1 Dec): the tutor's own range (minHours to maxHours) in half hours; the first offered is the family's usual
+   (the median of their lessons' minutes, when inside the range), else the tutor's least. */
+function dkbLengths_(t, lessons) {
+  const lo = Math.max(1, Math.round((+(t && t.minHours) || 1) * DK_HOUR_MIN)), hi = Math.max(lo, Math.round((+(t && t.maxHours) || (+(t && t.minHours) || 1)) * DK_HOUR_MIN)), half = DK_HOUR_MIN / 2;
+  const out = []; for (let m = lo; m <= hi; m += half) out.push(m);
+  const v = (lessons || []).map(l => +l.minutes).filter(m => m >= lo && m <= hi).sort((a, b) => a - b), med = v.length ? v[(v.length - 1) >> 1] : null;
+  return med != null && out.indexOf(med) >= 0 ? [med].concat(out.filter(m => m !== med)) : out;
+}
+/* ONE CYCLE OF THE REPEAT (owner, 1 Dec): a weekly booking's free times are a week's (the days list), a daily one's a day. */
+const dkbSpan_ = rrule => (/FREQ=DAILY/i.test(String(rrule || '')) ? 1 : SHARED_SETTINGS.days.length);
+/* THE TUTOR'S FREE STARTS in one cycle of the repeat, from now: each day (settings `days`) and hour (settings `hours`) where every hour the
+   lesson's `mins` touch is in their `avail` and not in `busy`. Pure but for the tutor row. */
+function dkbTimes_(t, now, mins, rrule) {
+  const av = (t && t.avail) || {}, busy = (t && t.busy) || {}, t0 = dkMin_(String(now || '').slice(0, ISO_DAY_LEN)), at = dkMin_(String(now || '').replace(' ', 'T'));
+  if (t0 == null) return [];
+  const D = SHARED_SETTINGS.days, need = Math.max(1, Math.ceil((+mins || DK_HOUR_MIN) / DK_HOUR_MIN)), out = [];
+  for (let d = 0; d < dkbSpan_(rrule); d++) { const day = dkIso_(t0 + d * DK_DAY_MIN).slice(0, ISO_DAY_LEN), w = (new Date(day + 'T00:00Z').getUTCDay() + D.length - 1) % D.length;
+    const free = h => { const c = D[w][0] + String(h).padStart(2, '0'); return !!av[c] && !busy[c]; };
+    SHARED_SETTINGS.hours.forEach(h => { const iso = day + 'T' + String(h).padStart(2, '0') + ':00';
+      if (Array.from({ length: need }, (_, k) => h + k).every(free) && dkMin_(iso) > at) out.push({ value: iso, text: D[w][1] + ' ' + iso.slice(5, 10) + ' ' + iso.slice(11) }); }); }
+  return out;
+}
+function dkBookBlocks_(now) {
+  if (!DKB.open || !(typeof may_ === 'function' && may_('grownUp'))) return [];
+  const T = dkbTutors_(), t = T.find(x => x.title === DKB.tutor) || null, subs = dkbSubjects_(t), lens = dkbLengths_(t, DK.lessons), who = dkbWho_();
+  const mins = lens.indexOf(+DKB.mins) >= 0 ? +DKB.mins : lens[0], times = dkbTimes_(t, now, mins, DKB.weekly ? '' : 'FREQ=WEEKLY');
+  const sel = (k, cap, opts, v, whole) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', tag: 'select', attrs: { 'data-dkb': k, 'aria-label': cap },
+    options: (whole ? [] : [{ value: '', text: '—' }]).concat(opts.map(o => Object.assign({}, o, { on: o.value === v }))) }] });
+  return [dkRow_('dk:book', { type: 'text', text: 'Book a lesson' }, [
+    sel('tutor', 'Tutor', T.map(x => ({ value: x.title, text: x.title })), DKB.tutor),
+    sel('who', 'For', who, DKB.who || (who.length === 1 ? who[0].value : '')),
+    sel('subj', 'Subject and level', subs.map(x => ({ value: x.value, text: x.value })), DKB.subj),
+    sel('mins', 'How long', lens.map(m => ({ value: String(m), text: (m / DK_HOUR_MIN) + ' h' })), String(mins), true),
+    sel('at', t ? (times.length ? 'When (the tutor is free)' : 'The tutor has no free time that long') : 'When (choose a tutor first)', times, DKB.at),
+    sel('weekly', 'Repeats', [{ value: '', text: 'Every week until stopped' }, { value: 'once', text: 'Just once' }], DKB.weekly, true),
+    { type: 'tiles', tiles: [{ label: 'Book', act: 'dk-book', cls: 'is-submit' }] }], 'dk-book')];
+}
+DK_SECTIONS.book = (g, now) => dkBookBlocks_(now);
+if (typeof document !== 'undefined') document.addEventListener('change', e => { const k = e.target && e.target.getAttribute && e.target.getAttribute('data-dkb');
+  if (!k) return; DKB[k] = String(e.target.value || ''); if (k === 'tutor') { DKB.subj = ''; DKB.mins = ''; } if (k === 'tutor' || k === 'mins' || k === 'weekly') { DKB.at = ''; dkRedraw_(); } });
+on('dk-book', el => { const card = el.closest('.card');
+  if (card) card.querySelectorAll('[data-dkb]').forEach(f => { DKB[f.getAttribute('data-dkb')] = String(f.value || ''); });
+  const t = dkbTutors_().find(x => x.title === DKB.tutor), s = dkbSubjects_(t).find(x => x.value === DKB.subj), w = String(DKB.who || '').split('|');
+  if (!t || !DKB.who || !DKB.at) { toast('Choose a tutor, who it is for and a time.'); return; }
+  el.disabled = true;
+  Promise.resolve(api({ action: 'addLesson', personId: (USER && USER.personId) || '', tutor: t.title, tutorId: t.personId || '', payerId: w[0] || '', learner: w.slice(1).join('|'),
+    subject: s ? s.subject : '', level: s ? s.level : '', start: DKB.at, minutes: String(+DKB.mins || dkbLengths_(t, DK.lessons)[0]), rrule: DKB.weekly ? '' : 'FREQ=WEEKLY' }))
+    .then(d => { el.disabled = false; if (d && d.error) { toast(d.error); return; }
+      toast('Booked'); Object.assign(DKB, { open: false, at: '' }); DK.lessons = null; dkLessonsFetch_(); })
+    .catch(err => { el.disabled = false; toast(why_(err)); }); });
+/* A CARD'S "BOOK" (a tutor's, a subject's, a level's): your Docket's booking, that tutor (or subject) filled in. Signed out: sign in first. */
+function dkBookWith_(d) {
+  d = d || {};
+  if (!(typeof USER !== 'undefined' && USER)) { toast('Sign in to book: lessons are booked from your Docket.'); go('account'); return; }
+  const t = d.tutor ? dkbTutors_().find(x => x.title === d.tutor) : null;
+  Object.assign(DKB, { open: true, tutor: t ? t.title : DKB.tutor, at: '' });
+  const want = [d.subject, d.level].filter(Boolean).join(' ').toLowerCase(), s = want && t ? dkbSubjects_(t).find(x => x.value.toLowerCase().indexOf(want) >= 0) : null;
+  DKB.subj = s ? s.value : '';
+  finderSet_(FINDERS.stuff, { filters: [{ field: DOOR_FIELD, value: 'Docket' }], show: true }); go('stuff');
+}
 document.addEventListener('change', e => {
   const el = e.target, at = el && el.getAttribute && el.getAttribute('data-dkf');
   if (at == null) return;

@@ -789,14 +789,16 @@ function rulesSane_(v) {
 }
 /* ---------- from js/map.js ---------- */
 const dkMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim()); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
-const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, 16);
+/* A DAY'S MINUTES and THE WEEK'S DAYS, from the one days list (settings `days`): .ics BYDAY codes are each name's first two letters. */
+const DK_DAY_MIN = 24 * 60, DK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.slice(0, 2).toUpperCase());
+const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
 const dkEv_ = i => !!i && dkMin_(i.start) != null;
 const dkRep_ = i => !!i && i.repeat === '8h';
 /* HIS DAY'S DIVISIONS ARE HIS OWN FACT (owner, 30 Nov: "06:00, 12:00 and 18:00"), kept in his todo cell as `cycle` (backend job
    docket-cycle-1dec), never in code: dkCycleSet_ reads them from the cell wherever it is read. None given: one cycle a day, from midnight. */
 const DK_CYCLE = ['00:00'];
 const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); DK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => DK_CYCLE.push(x)); };
-const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, 10) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - 864e5); return (isNaN(d) ? now.slice(0, 10) : d.toISOString().slice(0, 10)) + '/' + DK_CYCLE.length; };
+const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (DK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + DK_CYCLE.length; };
 const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
 const dkMarks_ = it => { const o = {}; (Array.isArray(it && it.marks) ? it.marks : []).forEach(s => { const m = /^(.+)=(\d+)$/.exec(String(s)); if (m) o[m[1]] = +m[2]; }); return o; };
 const dkIsDone_ = (i, now) => (dkRep_(i) ? i.doneOn === dkOn_(now) : dkEv_(i) ? !!i.doneOn && i.doneOn === dkSlot_(i, now) : !!(i && i.done));
@@ -809,18 +811,18 @@ function dkOccur_(it, from, to) {
   const ex = list(it.exdate).map(dkMin_), moved = {}, got = [];
   list(it.moved).forEach(x => { const p = String(x).split('='), a = dkMin_(p[0]), b = dkMin_(p[1]); if (a != null && b != null) moved[a] = b; });
   const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (n >= from && n <= to && got.indexOf(n) < 0) got.push(n); };
-  const days = (r.BYDAY || '').split(',').map(d => ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
-  const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? 1440 * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * 1440;
+  const days = (r.BYDAY || '').split(',').map(d => DK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
+  const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? DK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * DK_DAY_MIN;
   if (!gap) keep(s);
   else {
-    const d0 = Math.floor(s / 1440), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * 1440, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
-    const base = wk ? mon * 1440 + tod : s, skip = count ? 0 : Math.max(0, Math.floor((from - 31 * 1440 - base) / gap));
+    const d0 = Math.floor(s / DK_DAY_MIN), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * DK_DAY_MIN, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
+    const base = wk ? mon * DK_DAY_MIN + tod : s, skip = count ? 0 : Math.max(0, Math.floor((from - 31 * DK_DAY_MIN - base) / gap));
     for (let k = skip, n = 0; k < skip + 20000; k++) {
       const b = base + k * gap;
       if (b > far || (until != null && b > until + 10080)) break;
       let stop = false;
       for (const d of ds) {
-        const m = b + d * 1440;
+        const m = b + d * DK_DAY_MIN;
         if (m < s) continue;
         if ((until != null && m > until) || (count && n >= count) || m > far) { stop = true; break; }
         n++; keep(m);
@@ -833,9 +835,9 @@ function dkOccur_(it, from, to) {
 }
 /* WHICH OCCURRENCE IS IN HAND at `now`: the last today that has begun, else the next (within a year and a bit); '' when none is left. Pure. */
 function dkSlot_(it, now) {
-  const t = dkMin_(now), d0 = t == null ? null : Math.floor(t / 1440) * 1440;
+  const t = dkMin_(now), d0 = t == null ? null : Math.floor(t / DK_DAY_MIN) * DK_DAY_MIN;
   if (t == null) return '';
-  const o = dkOccur_(it, d0, t + 400 * 1440), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
+  const o = dkOccur_(it, d0, t + 400 * DK_DAY_MIN), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
   return cur != null ? dkIso_(cur) : next != null ? dkIso_(next) : '';
 }
 function dkSort_(items, now, leaves) {
@@ -846,9 +848,9 @@ function dkSort_(items, now, leaves) {
   const dkKind_ = it => (dkEv_(it) ? 'e' : dkRep_(it) ? 'r' : 'o'), known = it => it && it.minutes !== '' && it.minutes != null && isFinite(+it.minutes);
   const med = a => { const v = a.map(Number).sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
   const medAll = med(items.filter(known).map(it => it.minutes)) || 0, medOf = {};
-  ['e', 'r', 'o'].forEach(k => { const m = med(items.filter(it => known(it) && dkKind_(it) === k).map(it => it.minutes)); medOf[k] = m == null ? medAll : m; });
+  [...new Set(items.map(dkKind_))].forEach(k => { const m = med(items.filter(it => known(it) && dkKind_(it) === k).map(it => it.minutes)); medOf[k] = m == null ? medAll : m; });
   const unknownMin = it => medOf[dkKind_(it)];
-  const day = now.slice(0, 10), hm = v => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(v == null ? '' : v).trim()); return m ? +m[1] * 60 + +m[2] : null; };
+  const day = now.slice(0, ISO_DAY_LEN), hm = v => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(v == null ? '' : v).trim()); return m ? +m[1] * 60 + +m[2] : null; };
   const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
   const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? unknownMin(it) : num(it.minutes));
@@ -857,16 +859,16 @@ function dkSort_(items, now, leaves) {
      over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
   const startAt = (it, at) => {
     const need = mins(it) + num(it.runs), f = hm(it.from), u = hm(it.until), days = it.days && typeof clashDays_ === 'function' ? clashDays_(it.days) : [];
-    const end = !dkRep_(it) && it.date ? Math.round((ut(String(it.date)) - ut(day)) / 864e5) : 7;
+    const end = !dkRep_(it) && it.date ? Math.round((ut(String(it.date)) - ut(day)) / (DK_DAY_MIN * 6e4)) : 7;
     for (let d = 0; d <= Math.min(7, end); d++) {
       const w = (wd + d) % 7;
       if (days.length && days.indexOf(w) < 0) continue;
-      let s = Math.max(at - d * 1440, f == null ? 0 : f);
-      for (let k = 0; k < 50 && s < 1440; k++) {
+      let s = Math.max(at - d * DK_DAY_MIN, f == null ? 0 : f);
+      for (let k = 0; k < DK_DAY_MIN && s < DK_DAY_MIN; k++) {
         if (u != null && s + need > u) break;
-        const E = d * 1440 + s + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null;
-        if (!hit) return d * 1440 + s;
-        s = Math.max(hit.e - d * 1440 - need, s + 1);
+        const E = d * DK_DAY_MIN + s + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null;
+        if (!hit) return d * DK_DAY_MIN + s;
+        s = Math.max(hit.e - d * DK_DAY_MIN - need, s + 1);
       }
     }
     return null;
@@ -880,14 +882,14 @@ function dkSort_(items, now, leaves) {
     if (dkEv_(it)) { const k = dkSlot_(it, now), m = dkMin_(k) - dkMin_(day);
       if (!k) return g.done.push(i);
       if (m <= t) return g.open.push(i);
-      if (m < 1440) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? 0 : num(it.lead)); return; }
-      g.later.push(i); g.when[i] = m < 7 * 1440 ? m : null; return; }
+      if (m < DK_DAY_MIN) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? 0 : num(it.lead)); return; }
+      g.later.push(i); g.when[i] = m < 7 * DK_DAY_MIN ? m : null; return; }
     if (!dkRep_(it) && it.date && String(it.date) < day) return g.missed.push(i);
     const at = startAt(it, t);
     if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
   });
   const free = t + g.open.reduce((n, i) => n + mins(items[i]), 0);
-  const last = it => (dkRep_(it) || !it.date ? null : Math.round((ut(String(it.date)) - ut(day)) / 864e5) * 1440 + (hm(it.until) == null ? 1440 : hm(it.until)) - mins(it) - num(it.runs));
+  const last = it => (dkRep_(it) || !it.date ? null : Math.round((ut(String(it.date)) - ut(day)) / (DK_DAY_MIN * 6e4)) * DK_DAY_MIN + (hm(it.until) == null ? DK_DAY_MIN : hm(it.until)) - mins(it) - num(it.runs));
   const tier = it => { const ls = last(it); return dkEv_(it) ? -1 : ls != null && ls < free - mins(it) ? 2 : 3; };
   const key = i => { const it = items[i], k = tier(it), r = num(it.runs);
     return [k, k === 2 ? last(it) : r > 0 ? 0 : 1, k === 2 ? 0 : r > 0 ? -r : mins(it), i]; };
@@ -936,10 +938,10 @@ function dkSort_(items, now, leaves) {
   return g;
 }
 function dkLeaves_(items, now) {
-  const t0 = dkMin_(String(now || '').slice(0, 10)), out = [];
+  const t0 = dkMin_(String(now || '').slice(0, ISO_DAY_LEN)), out = [];
   if (t0 == null) return out;
   (Array.isArray(items) ? items : []).forEach(it => { const n = Math.max(0, +(it && it.minutes) || 0);
-    if (dkEv_(it) && n && it.place !== 'home') dkOccur_(it, t0 - n, t0 + 8 * 1440).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
+    if (dkEv_(it) && n && it.place !== 'home') dkOccur_(it, t0 - n, t0 + 8 * DK_DAY_MIN).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
   return out;
 }
 const DK_POOLS = {};
@@ -998,9 +1000,9 @@ function dkTitle_(it, now, items) {
 /* WHEN A LATER ONE CAN START: "from 09:00" today, "from Sat 09:00" another day, "not this week" never. */
 function dkWhen_(at, now) {
   if (at == null) return text_('dk-not-week');
-  const d = Math.floor(at / 1440), m = at % 1440, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
+  const d = Math.floor(at / DK_DAY_MIN), m = at % DK_DAY_MIN, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
   const hhmm = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-  return text_('dk-from', { at: (d ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][wd] + ' ' : '') + hhmm });
+  return text_('dk-from', { at: (d ? SHARED_SETTINGS.days[wd][1].slice(0, 3) + ' ' : '') + hhmm });
 }
 function dkNowNextOf_(items, now, leaves) {
   const g = dkSort_(items, now, leaves), row = (i, tags, missed) => ({ at: String(i), title: dkTitle_(items[i], now, items), missed: !!missed, tags });
@@ -1050,7 +1052,7 @@ function dkTick_(items, i, on, now, pick) {
   }
   if (dkEv_(it)) it.doneOn = on ? dkSlot_(it, now) : '';
   else if (dkRep_(it)) it.doneOn = on ? dkOn_(now) : '';
-  else { it.done = !!on; it.doneOn = on ? String(now).slice(0, 10) : ''; }
+  else { it.done = !!on; it.doneOn = on ? String(now).slice(0, ISO_DAY_LEN) : ''; }
   return true;
 }
 /* ---------- from js/find-bundles.js ---------- */

@@ -10,7 +10,7 @@
                 countries.json `boards`, never a link list) — stage 3 onwards in tools/lib/board-papers.js as each board is taught;
      4. QUESTIONS by the repeatable parser, ids reproduced exactly (tools/papers-reproduce.js compares with data/questions.json).
    Out: data/settings/curriculum/<country>/chain.json (public: titles, codes and links only; no outside text). Network answers are kept
-   in .cache/country-papers/ (git-ignored) so a re-run is the same bytes; --fresh fetches again. Usage: node tools/country-papers.js england */
+   in .cache/country-papers/ (git-ignored) so a re-run is the same bytes; --fresh fetches again. Usage: node tools/country-papers.js england because: world:dfe */
 'use strict';
 const fs = require('fs'), path = require('path'), https = require('https'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');

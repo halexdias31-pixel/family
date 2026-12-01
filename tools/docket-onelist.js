@@ -1,11 +1,12 @@
 #!/usr/bin/env node
+/* @step — the one-list Docket (rule 1.75, 1.82, owner 25 Nov night): an 8h item back each third (dkOn_, dkTick_), and docketOneList25NovRun_ in the backend vm merges the two lists into one, names only (a slot item its options' names), backup first, a re-run a no-op; proved by mutation; fails the build */
 /* @family. — tools/docket-onelist.js THE DOCKET IS ONE LIST, NAMES ONLY (rule 1.75, 1.82; owner 25 Nov night: "simplest, most stable").
    (1) THE CYCLES (06:00, 12:00, 18:00; owner 28 Nov): js/map.js dkOn_/dkIsDone_/dkTick_, as served on a made-up list: an 8h item ticked in one cycle is back in the next, a one-off
    keeps its tick and day; each rule proved by mutating the served source. (The order itself is the plan's, owner 27 Nov: tools/docket-plan.js.)
    (2) THE ONE-OFF JOB: backend/access.gs docketOneList25NovRun_ in the backend vm on a made-up two-list docket: one list "Docket", cycle items first,
    each item only title, repeat ('8h'), date and done state ("10-minute tidy" renamed "Tidy room"; a slot item its options' names only, 27 Nov; the cell's `slots` gone); the backup
    tab holds the whole old cell, first; a re-run is a no-op; a cell that is not the two lists is refused unchanged; over the size cap nothing is saved;
-   each rule proved by mutation. No real item text here, by design. Run by tools/build.js. */
+   each rule proved by mutation. No real item text here, by design. Run by tools/build.js. because: lawful */
 'use strict';
 const { report, main, text } = require('./lib/gen.js');
 const { load, book } = require('./lib/backend-vm.js');

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — data/settings/kinds.json (its facets and card actions) -> js/kinds.js because: derived */
 /* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json (every kind, the front doors in order, and every facet's label and order: SD.facets()). */
 /* Edit the JSON, never js/kinds.js. tools/build.js runs it. */
 'use strict';

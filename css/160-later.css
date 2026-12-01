@@ -313,7 +313,7 @@
 .card.kc .empty { padding: 0; margin: 0; text-align: center; }
 /* ONE TAG, ONE LINE, ON EVERY CARD: a tag wraps inside the card, never clips; every line is body size, upright. */
 .card.kc :is(.qtag, .prof-tag) { max-width: 100%; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-align: center; }
-.card.kc > .kc-lines :is(.prof-say, .prof-words, .prof-busy, .prof-key, .prof-nohours, .kc-credit) { font-size: var(--fs-body); font-style: normal; line-height: var(--lh-body); }
+.card.kc > .kc-lines :is(.prof-say, .prof-words, .prof-busy, .prof-key, .kc-credit) { font-size: var(--fs-body); font-style: normal; line-height: var(--lh-body); }
 .card.kc .prof-hours .prof-hour-line { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1); font-size: var(--tp-fs); }
 .card.kc .prof-hours .prof-hour-line .prof-day { display: inline-flex; align-items: center; min-height: var(--tp-h); padding: var(--tp-pad); border: 1px solid var(--line); border-radius: var(--r-round); font-size: var(--tp-fs); letter-spacing: var(--ls-1); }
 .card.kc .prof-photos { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1); }

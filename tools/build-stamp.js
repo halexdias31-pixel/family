@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — everything served -> index.html's BUILD_STAMP; last because: small */
 /* @family. — tools/build-stamp.js THE DEPLOY'S STAMP IS WHAT THE FILES SAY (750). tools/build.js runs it last. */
 /* Hashes every file the site asks for with `?t=` (js/, style.css, fonts/, data/) and writes the first 12 hex */
 /* into index.html's `BUILD_STAMP`, so `LOAD` moves when a deploy changes a file and at no other time. The bundles are written before it (build.js), so it hashes what is served. */
@@ -9,7 +10,7 @@ const HTML = path.join(ROOT, 'index.html');
 /* WHAT `?t=` IS PUT ON: index.html's scripts and stylesheet, and every `deployStamp_()` fetch (check-cache holds those to data/, tools/, js/). */
 const SERVED = ['js/', 'bundle/', 'style.css', 'style.min.css', 'fonts/', 'data/'];
 /* THE CHECKS ARE NEVER SERVED TO A PHONE, so editing one must not make every phone download the app again. */
-const NOT = f => /^js\/check[-.]/.test(f);
+const NOT = f => /^js\/check[-.]/.test(f) || /(^|\/)\.gitignore$/.test(f);
 /* BUILT ON DEPLOY, NOT IN GIT (.gitignore): hashed all the same, since they are what is served. */
 const BUILT = ['bundle/', 'style.css', 'style.min.css', 'js/kinds.js', 'data/settings/kinds.schema.json'];
 
@@ -45,6 +46,10 @@ const RE = /var BUILD_STAMP = '([0-9a-f]*)';/;
 function run() {
   const html = fs.readFileSync(HTML, 'utf8');
   const m = RE.exec(html);
+  /* GIT HOLDS NO STAMP (owner, 1 Dec: a generated value committed is where parallel jobs clash): the committed index.html says '' and the
+     build fills it in; in CI a committed stamp fails, so `git restore index.html` before committing. */
+  if (process.env.GITHUB_ACTIONS) { let head = ''; try { head = execFileSync('git', ['show', 'HEAD:index.html'], { cwd: ROOT }).toString(); } catch (e) {}
+    const c = RE.exec(head); if (c && c[1]) throw new Error("build-stamp: index.html is committed with BUILD_STAMP '" + c[1] + "'; commit it as '' (git restore index.html after a build)"); }
   if (!m) throw new Error("build-stamp: index.html has no `var BUILD_STAMP = '…';` line — nothing to stamp");
   const { stamp: now, n } = stamp();
   fs.writeFileSync(path.join(path.dirname(HTML), 'stamp.txt'), now + '\n');

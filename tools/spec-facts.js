@@ -1,11 +1,12 @@
 #!/usr/bin/env node
+/* @step — the facts tables (data/chemistry/*.json) -> data/settings/qgen-facts.json: one template per question form, its row picked from the table, and the rules binding each to the statements naming what it asks */
 /* @family. — tools/spec-facts.js QUESTIONS FROM THE FACTS TABLES (owner, 30 Nov: "nothing hand-made"; Science job). The science facts the
    site already holds as data (data/chemistry/elements.json, substances.json, reactions.json) -> data/settings/qgen-facts.json, never edited
    by hand: one template per question form, in data/settings/qgen.json's format (tools/lib/qgen.js serves them with that file's), the row
    chosen by a number `i` and its words picked from the table (helper `nth`), so ten questions a set come from ten rows; and one rule per
    template (statement patterns, as data/settings/curriculum/rules.json's; tools/spec-tree.js reads both) binding it to every statement that
    names what it asks. The words of each form are its one sentence frame below; the facts are the tables'. Which rows a form uses is a rule on
-   the table's own fields (the first four periods; a main-group element for its group), never a hand list. */
+   the table's own fields (the first four periods; a main-group element for its group), never a hand list. because: world:dfe */
 'use strict';
 const fs = require('fs');
 const path = require('path');

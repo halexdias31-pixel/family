@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* THE UI-DERIVE AUDIT (owner, 29 Nov): every place in js/ that hand-builds layout, by file:function, and the axiom it breaks.
-   Writes docs/ui-derive.md. `node tools/ui-derive.js`. Heuristic: a line is counted against the function it sits in. */
+   Writes docs/ui-derive.md. `node tools/ui-derive.js`. Heuristic: a line is counted against the function it sits in. because: derived */
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), dir = path.join(root, 'js');
 const ONE = new Set(['cards-render.js', 'cards-make.js', 'cards-parts.js', 'kinds.js', 'tiles.js']); // the one card renderer itself

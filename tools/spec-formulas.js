@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the government documents' own equations (data/settings/curriculum/<country>/sources, Appendix 1 and 2 of the GCSE science documents) -> data/settings/qgen-derived.json: one template per quantity of each equation, units solved from the equations, one sentence frame, one list of near-miss rules; a hand template asking the same thing retired; first, so gen-questions serves them */
 /* @family. — tools/spec-formulas.js QUESTIONS FROM THE DOCUMENTS' OWN EQUATIONS (owner, 27 Nov: "question generation more mechanical — no
    hand-written template where the government document itself supplies the content"). Reads the stored government sources (tools/spec-read.js,
    data/settings/curriculum/<country>/sources/*.tsv) and writes data/settings/qgen-derived.json, never edited by hand:
@@ -20,7 +21,7 @@
      - RETIRED: a hand template of qgen.json asking the same thing (the same answer unit from the same given units) is replaced by the
        derived one — least dynamic wins: tools/lib/qgen.js no longer serves it, tools/spec-tree.js maps it to its replacement, and its old
        questions stay in data/questions.json inactive (tools/gen-questions.js).
-   Run first by tools/build.js; checked by tools/one-formula.js. */
+   Run first by tools/build.js; checked by tools/one-formula.js. because: world:dfe */
 'use strict';
 const fs = require('fs');
 const path = require('path');

@@ -2,7 +2,7 @@
 /* @family. — tools/pin-hash.js THE PIN CHECK (Y9, owner 30 Nov: PINs stored hashed): backend/booking.gs in the backend vm, on made-up people.
    A PIN set, registered or reset reaches the sheet only as `h1$salt$hash`; the right PIN signs in and a wrong one does not; `hashPins` backs
    the plain cells up (script properties, not the sheet) then hashes them, a re-run does nothing, and everyone signs in after it with the
-   PIN they had (four digits, a longer old one, a number cell); a forgotten-PIN reset still lands; Show PIN shows no hash. Run when PIN code changes. */
+   PIN they had (four digits, a longer old one, a number cell); a forgotten-PIN reset still lands; Show PIN shows no hash. Run when PIN code changes. because: once */
 'use strict';
 const crypto = require('crypto');
 const { load, book } = require('./lib/backend-vm.js');

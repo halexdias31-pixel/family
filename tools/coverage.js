@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — what a learner can practise (owner, 30 Nov): country → subject → level → spec topic, each cell by generator or questions -> docs/coverage.md; always reporting */
 /* @family. — tools/coverage.js WHAT A LEARNER CAN PRACTISE, ALWAYS REPORTING (owner, 30 Nov: "every topic reachable and every question
    practisable, all derived"). The grid is derived, never typed: country → subject → level → spec topic, from every tree the spec reader writes
    (data/settings/curriculum/<country>/<subject>.json `nodes`, each leaf with its `levels`), and the school subjects the library teaches at
@@ -8,7 +9,7 @@
      a paper      questions of data/questions.json tagged with the leaf itself (`dfe`; strict: a sub-topic tag covers no statement) that are not broken (data/question-status.json).
    Out: docs/coverage.md (generated: the summary per country, subject and level, then each gap); the summary also on stdout, and in CI's run
    summary. THE GENERATOR QUEUE: a gap whose statement a rule matches is wired by spec-tree on the next build; the rest are listed here, by
-   subject, for a generator family to be written. Nothing here is filled by hand. */
+   subject, for a generator family to be written. Nothing here is filled by hand. because: purpose */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

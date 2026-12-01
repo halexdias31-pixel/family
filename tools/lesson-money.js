@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — through, places, siblings and money from lessons (rule 1.39, 1.75, owner 28 Nov): another company's lesson shows no price and makes no invoice or pay; a place is one private record (address and leave-by to those it is shared with); Online's Meet link the Join button; siblings share one lesson, one date swaps a learner; the invoice on the booking's first day, the tutor's pay from lessons taught, a cancelled lesson on the next invoice, an open-ended @family lesson (no end date, owner 29 Nov) asks for an end date instead of an invoice, nothing stored; --prove breaks each; fails the build */
 /* @family. — tools/lesson-money.js THROUGH, PLACES, SIBLINGS AND MONEY FROM LESSONS (rule 1.39, 1.75; owner 28 Nov). backend/post-booking.gs
    addLesson / lessons / lessonPaid / lessonSwap / placeSave and backend/booking.gs lessonMoneyPure_ in the backend vm, on made-up people (a
    parent with two children, a tutor, a stranger, the owner), at three clocks; js/map.js dkLessonLine_ / dkLessonBlocks_ for what a Docket
@@ -10,7 +11,7 @@
    lessons from start to end; "Pay <tutor> — £Y (N lessons)" counts only lessons actually taught, and its tick marks them paid; a lesson
    cancelled after the invoice lands on the family's next invoice; a weekly lesson with no end date (owner, 29 Nov: open-ended) makes no
    invoice but "<family>: set an end date to invoice" on the owner's Docket, and another company's open-ended lesson none; the money is never stored (no invoice or pay record anywhere); only the
-   owner sees it. Each rule proved by breaking the result (--prove prints it). No real names or text, by design. Run by tools/build.js. */
+   owner sees it. Each rule proved by breaking the result (--prove prints it). No real names or text, by design. Run by tools/build.js. because: pays */
 'use strict';
 const vm = require('vm');
 const { report, main, text } = require('./lib/gen.js');

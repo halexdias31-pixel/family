@@ -1,150 +1,21 @@
 /* @family. — book.js ONE FILE, SPLIT. § */
 
-
 /* ---------- BOOK § */
 /** Everything on the Book screen, in order. */
 /* `openClassCard` WAS HERE — the coupon card, a torn ticket with a Take one button. Nothing draws
    one: the open classes are a dropdown on the booking form, not a kind in Find. */
 
-
 /* ---------- YOUR SESSIONS CAME BACK TO THIS COLUMN, AND THE NOTE ABOVE IS WHY IT HAD TO § */
 /* ---------- THE ORDER IS ONE FUNCTION, BECAUSE TWO THINGS NEED TO AGREE ABOUT IT § */
-let OPEN_JOB = '';
-
-function myJobsOrdered_() {
-  if (!USER || typeof myJobs_ !== 'function') return [];
-  const mine = myJobs_().slice();
-  /* THE ONE BEING LOOKED AT, IF IT IS NOT ALREADY YOURS. § */
-  const all = (DATA.liveJobs || DATA.jobs || []);
-  const idOf = j => String((j && (j.id || j.jobId)) || '');
-  const open = OPEN_JOB && !mine.some(j => idOf(j) === String(OPEN_JOB))
-    ? all.find(j => idOf(j) === String(OPEN_JOB)) : null;
-  return (open ? [open] : []).concat(mine
-    .sort((a, b) => String((b && b.startDate) || '').localeCompare(String((a && a.startDate) || ''))))
-    /* NOT THE ONE ALREADY UNDER THE FORM. § */
-    .filter(j => !(ASKED_JOB && idOf(j) === String(ASKED_JOB)));
-}
-
-function myJobPages_() {
-  if (typeof jobPage_ !== 'function') return [];
-  return myJobsOrdered_().map(j => jobPage_(j)).filter(Boolean);
-}
 
 /* WHICH PAGE OF THE BOOKING COLUMN A SESSION IS ON, or -1. Page 0 is the form, so the receipts
    start at 1 — read off the same list that builds them rather than counted a second time. */
 
 /* THE RECEIPT FOR THE BOOKING JUST SENT — see `ASKED_JOB` above for why it is one and not a list. § */
-function askedBlock_() {
-  if (!ASKED_JOB) return '';
-  const jobs = (DATA && (DATA.liveJobs || DATA.jobs)) || [];
-  const j = jobs.find(x => String((x && (x.id || x.jobId)) || '') === String(ASKED_JOB));
-  if (!j) return '';
-  /* WITH ITS TILES: the bare receipt left the booking just sent with no Accept, Apply or pick (owner, 8 Nov). */
-  if (typeof jobPage_ === 'function') return jobPage_(j);
-  return typeof jobReceipt === 'function' ? jobReceipt(j) : '';
-}
 
 /* ---------- WHEN A SESSION IS OVER § */
-function jobIsPast_(j) {
-  const end = String((j && j.endDate) || '').trim();
-  if (!end) return false;
-  const d = typeof parseDMY === 'function' ? parseDMY(end) : new Date(end);
-  if (!d || isNaN(+d)) return false;
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  return d < today;
-}
-
-/* `pastJobs_` WENT WITH `pastCard_`. `stuffItems` sorts the three kinds itself, off `jobIsPast_` and
-   `isWaitJob_` directly, because it needs all three in one pass rather than one list at a time. */
-/* ---------- A LIVE CLASS IS ONE THAT IS ACTUALLY RUNNING § */
-const liveJobs_ = () => myJobs_()
-  .filter(j => !jobIsPast_(j) && jobStage_(j) === 'receipt');
-
-
-/* ---------- ONE WIDGET PER SESSION, NOT ONE WIDGET OF SESSIONS § */
-function liveWidgets_() {
-  if (!USER || typeof liveJobs_ !== 'function') return [];
-  return liveJobs_().slice()
-    .sort((x, y) => String(x.startDate || '').localeCompare(String(y.startDate || '')))
-    .map(j => {
-      const id = String(j.id || j.jobId || '');
-      const when = [j.weekday, j.time].filter(Boolean).join(' ');
-      const name = [[j.subject, j.level].filter(Boolean).join(' · ') || 'Session', when]
-        .filter(Boolean).join(' · ');
-      return {
-        id: 'live:' + id,
-        kind: 'tool',
-        /* UNDER TOOLS ON FIND (790): it was filed under Booking, which the funnel does not offer, and shown on the Tools column, which went into Find. */
-        label: text_('your-sessions'),
-        name: name,
-        what: text_('who-is-in-it'),
-        into: 'live-body-' + id,
-        start: () => fillRoster_(id),
-        html: renderCard({ kind: 'panel', look: 'live-roster', name: name, tags: [{ text: name }], body: [{ type: 'paperBox', id: 'live-body-' + id }] }),
-      };
-    });
-}
-
-/** The seats for one session. Redrawn on open, so a seat taken since the last load shows. */
-function fillRoster_(jobId) {
-  const el = $('live-body-' + jobId);
-  if (!el) return;
-  const j = (typeof myJobs_ === 'function' ? myJobs_() : [])
-    .find(x => String(x.id || x.jobId || '') === String(jobId));
-  if (!j) {
-    /* IT WENT WHILE THE WIDGET WAS OPEN — withdrawn, or cancelled by us. Said rather than left
-       blank, because an empty roster reads as a class nobody has joined. */
-    el.innerHTML = empty_(text_('this-session-is-no-longer-yours'));
-    return;
-  }
-  el.innerHTML = rosterHtml({
-    tutor: j.tutor || '',
-    seats: seatsOf_(j),
-    names: (j.slots || []).map(sl => sl.client).filter(Boolean),
-  });
-}
-
-/* WHOSE SESSIONS ARE WHOSE. Asked in one place because `Receipts` and `Coupons` are the two halves
-   of one split, and two functions doing halves of a split is how a job ends up in both or neither. */
-function myJobs_() {
-  const jobs = DATA.liveJobs || DATA.jobs || [];
-  return USER ? jobs.filter(j => norm(j.client) === norm(USER.name)
-                              || norm(j.tutor) === norm(USER.name)) : [];
-}
-
-function openJobs_() {
-  const mine = myJobs_();
-  return (DATA.liveJobs || DATA.jobs || []).filter(j => !mine.includes(j));
-}
-
-/* ONE SESSION, ONE PANE. § */
-/* ---------- `weekGrid` AND `initWeek` STOOD HERE — `Your week`, FOLDED INTO THE TIMETABLE § */
-
-/* ---------- WHICH DAYS A SESSION RUNS ON, AND WHETHER IT IS RUNNING ON ONE § */
-const DAY3_ = SHARED_SETTINGS.days.map(([, day]) => day.slice(0, 3).toLowerCase());
-
-/** The days a job runs on, Monday-first indices — every day of `Monday, Friday`, not the first. */
-function jobDays_(j) {
-  return String((j && (j.weekday || j.day)) || '').split(',')
-    .map(x => DAY3_.indexOf(norm(x).slice(0, 3))).filter(i => i !== -1)
-    .filter((i, k, a) => a.indexOf(i) === k);
-}
-
-/** Its session dates as midnight Dates, off the comma list the job row carries. */
-function jobDates_(j) {
-  return String((j && j.dates) || '').split(',').map(x => parseDMY(x.trim())).filter(Boolean);
-}
 
 /** Does this job meet on this date? See the note above for the answers and their order. */
-function jobOn_(j, date) {
-  const d = new Date(date); d.setHours(0, 0, 0, 0);
-  if (jobDays_(j).indexOf((d.getDay() + 6) % 7) === -1) return false;
-  const list = jobDates_(j);
-  if (list.length) return list.some(x => x.getTime() === d.getTime());
-  const from = parseDMY(j.startDate), to = parseDMY(j.endDate);
-  return (!from || d >= from) && (!to || d <= to);
-}
-
 
 /* ---------- REPAINTING BOOK WITHOUT LOSING THE PLACE § */
 /* ---------- REPAINTING THE BOOKER, WHEREVER IT IS § */
@@ -189,120 +60,6 @@ const BOOKING = {
 /* WHERE FIND'S BOOKING STEPS ARE (find-account.js): which steps were answered, and the Days step's pick, which only Times reads. */
 const BOOK_FIND = { done: {}, days: [], started: false, more: '', day: '', pin: [], get v() { return BOOKING; } };
 
-/* ---------- THE ONE YOU JUST ASKED FOR § */
-let ASKED_JOB = '';
-
-
-/* The day codes the availability grids are written in. `m16` is Monday at four. */
-const SLOT_DAYS = SHARED_SETTINGS.days;
-
-/* ---------- NINE TILL NINE, WRITTEN ONCE (owner, 11 Nov: every grid, one span; the last cell is 20:00–21:00) § */
-const SLOT_HOURS = SHARED_SETTINGS.hours;
-
-/* ---------- MORNING, AFTERNOON, EVENING — THE WAITING LIST'S OWN COLUMNS § */
-/* ---------- `head` IS THE COLUMN LABEL AND `name` IS THE WORD THAT GETS STORED § */
-const SLOT_BLOCKS = [
-  { key: 'morning',   name: 'Morning',   head: 'Morn', from: 0 },
-  { key: 'afternoon', name: 'Afternoon', head: 'Aft',  from: 12 },
-  { key: 'evening',   name: 'Evening',   head: 'Eve',  from: 17 },
-];
-
-/* ---------- WHAT THE ROW SAYS, WHICH IS NOT WHAT IS STORED § */
-function blockSay_(list) {
-  const on = list || [];
-  const out = [];
-  SLOT_BLOCKS.forEach(b => {
-    /* IN THE WEEK'S OWN ORDER, off `SLOT_DAYS`, so Sunday cannot sort to the front. */
-    const days = [];
-    SLOT_DAYS.forEach(([, label], i) => {
-      if (on.indexOf(blockPhrase_(label, b)) !== -1) days.push(i);
-    });
-    if (!days.length) return;
-    const runs = [];
-    days.forEach(i => {
-      const last = runs[runs.length - 1];
-      if (last && last.to === i - 1) last.to = i; else runs.push({ from: i, to: i });
-    });
-    const short = i => String(SLOT_DAYS[i][1]).slice(0, 3);
-    out.push(runs.map(r => r.to - r.from >= 2 ? short(r.from) + '\u2013' + short(r.to)
-                         : r.to === r.from ? short(r.from)
-                         : short(r.from) + ' \u00b7 ' + short(r.to)).join(' \u00b7 ')
-             + ' ' + b.name.toLowerCase() + 's');
-  });
-  return out.join(', ');
-}
-
-/* ---------- WHAT IS STORED IS THE SENTENCE, NOT A CODE § */
-const blockPhrase_ = (dayName, b) => dayName + ' ' + b.name.toLowerCase();
-
-/* ---------- WHEN, AS ONE QUESTION § */
-
-/** An availability grid as a set of `m16` codes, from whatever shape the payload uses. */
-function availSet_(a) {
-  const out = {};
-  if (!a) return out;
-  if (Array.isArray(a)) { a.forEach(k => { out[norm(k)] = true; }); return out; }
-  Object.keys(a).forEach(k => {
-    const v = a[k];
-    if (v === false || v === '' || v === 0) return;
-    /* Either `{ m16: true }` or `{ m: [16,17] }` — both shapes exist in the sheet's history. */
-    if (Array.isArray(v)) v.forEach(h => { out[norm(k) + String(h).padStart(2, '0')] = true; });
-    else out[norm(k)] = true;
-  });
-  return out;
-}
-
-/** Which hours can be booked, and why not when there are none. */
-function slotGrid() {
-  const t = tutorRow_();
-  const sp = spaceFor(BOOKING.loc);
-  const venue = (DATA.venues || []).find(x => norm(x.title) === norm(BOOKING.loc));
-  const tAvail = availSet_(t && t.avail);
-  /* A CLIENT'S HOUSE KEEPS NO HOURS (445): a stray cell on its row emptied the grid; it is open whenever the tutor is. */
-  const vAvail = takesAllSeats_(BOOKING.loc) ? {} : availSet_((sp && sp.avail) || (venue && venue.avail));
-  const haveT = Object.keys(tAvail).length, haveV = Object.keys(vAvail).length;
-
-  /* NOTHING SET WAS READ AS EVERYTHING FREE, and for a TUTOR that is over. § */
-  /* ---------- AND WHAT THE TUTOR IS ALREADY TEACHING § */
-  const tBusy = (t && t.busy) || {};
-  /* AND WHAT THE ROOM ALREADY HOLDS (434): the server refuses a clash, so the grid says so first. */
-  const sBusy = (sp && sp.busy) || {};
-  /* A TUTOR'S WEEK IS A GUIDE, NEVER A LOCK (488): any hour may be asked and the tutor accepts or declines. Only the room shuts a cell. */
-  /* A VENUE'S HOURS ARE A GUIDE TOO (owner, 11 Nov): a client's house missing `takes_all_seats` left one stray cell open and the whole week untappable. */
-  const open = code => !sBusy[code];
-  /* WHY it is not free, so the grid can say. A tutor who does not work Tuesdays and a tutor who is
-     already teaching that Tuesday look identical greyed out, and only one of them is worth asking
-     about a different week. */
-  /* `whyShut` rather than `why` — there is already a `why` below for the grid as a WHOLE ("nobody
-     has set any hours yet"), and this is per cell. Two different questions and they were one word
-     apart from being the same variable. */
-  const whyShut = code => sBusy[code] ? 'room booked'
-    : (haveV && !vAvail[code]) ? 'venue usually closed — we check'
-    : tBusy[code] ? 'tutor usually teaching then — they decide'
-    : (haveT && !tAvail[code]) ? 'outside their usual hours — they decide' : '';
-
-  /* EVERY DAY AND EVERY HOUR, ALWAYS — the ones nobody is free for greyed rather than removed. § */
-  /* ---------- `rows` IS STILL ALL SEVEN; `days` IS WHAT THE WEEK DRAWS § */
-  /* THE SPAN IS `SLOT_HOURS` AND THE ARGUMENT FOR ITS TWO ENDS IS WRITTEN THERE — including why the
-     late end cannot be pushed past `AVAIL_HOURS` without moving that first. */
-  const hours = SLOT_HOURS;
-  const rows = SLOT_DAYS.map(([prefix, label]) => ({
-    prefix, label,
-    hours: hours.map(h => {
-      const code = prefix + String(h).padStart(2, '0');
-      /* AND WHY NOT, carried on the cell so the grid can say it rather than just greying out. § */
-      return { h, code, open: open(code), why: whyShut(code) };
-    }),
-  }));
-  const anyOpen = rows.some(r => r.hours.some(h => h.open));
-
-  /* ---------- THE DAYS THE WEEK DRAWS § */
-  const days = rows;
-
-  const why = anyOpen ? '' : text_('that-room-is-booked-every-hour');
-  return { rows, days, why, anyOpen };
-}
-
 /* THE TICKED HOURS, GROUPED INTO SESSIONS. § */
 function bookRuns() {
   /* A LIST, WHATEVER HAPPENED. Anything that writes a string here is a bug elsewhere, and it
@@ -336,30 +93,8 @@ const UNNAMED = text_('someone-else');
    string. */
 const NOBODY = text_('nobody-yet-just-open-it');
 
-const isWaiting_ = () => /wait/i.test(String(BOOKING.how || ''));
-
 /* ---------- THE CLASSES ON OFFER, NAMED FOR A DROPDOWN § */
 const NEW_LIST = text_('start-a-new-one');
-
-function openClassLabel_(j) {
-  const left = Math.max(0, (Number(j.maxKids) || 0) - (Number(j.currentKids) || 0));
-  /* WHEN IT RUNS, FOR ONE THAT ALREADY DOES. § */
-  const when = isWaitJob_(j) ? '' : [j.weekday, j.time].filter(Boolean).join(' ');
-  return [j.subject || 'Class', j.location || j.venue, when,
-          left ? left + ' seats left' : 'full']
-    .filter(Boolean).join(' · ');
-}
-
-/* ---------- A LIST AND A CLASS ARE JOINED DIFFERENTLY § */
-const isWaitJob_ = j => norm(j && j.kind) === 'waitlist';
-
-/* The job behind the chosen label, or null for "start a new one" and for a class that has gone
-   since the page loaded. */
-function joinedJob_() {
-  const v = BOOKING.joining;
-  if (!v || v === NEW_LIST) return null;
-  return (openJobs_() || []).find(j => openClassLabel_(j) === v) || null;
-}
 
 /* THE BOOKING QUESTIONS ARE DATA (kinds.json bookform › booking: each field's `step`, in `rows` order), read by `formSteps_` (form.js).
    What is left here is what cannot be data: the named sources, tests and refusals the steps name. */
@@ -458,109 +193,9 @@ function bookHomeSeats_() {
 
 const tutorRow_ = () => (DATA.tutors || []).find(t => norm(t.title) === norm(BOOKING.tutor)) || null;
 
-/* What the chosen place costs an hour — the ROOM's own rate where there is one, because a small
-   room and a large one at the same venue are different prices and the building's single figure
-   could only ever be right for one of them. */
-function venueRate_() {
-  if (!BOOKING.loc) return 0;
-  const sp = spaceFor(BOOKING.loc);
-  if (sp) return Number(sp.rate) || 0;
-  const v = (DATA.venues || []).find(x => norm(x.title) === norm(BOOKING.loc));
-  return v ? Number(v.bestRate) || 0 : 0;
-}
-
 /* SEVERAL ANSWERS OR ONE is the booking form's (kinds.json `many`), never written on the step. */
 BOOK_STEPS.forEach(st => { st.multi = !!formAsk_('booking', st.id).many; });
 const bookStep_ = id => BOOK_STEPS.find(s => s.id === id);
-
-/** What the pricing chain wants, out of what has been answered so far. */
-/* A YEAR OF WEEKS FROM `from`'s: Mondays (`day` 1) to start on, Sundays (0) to end on, as dd/mm/yyyy. */
-function bookWeeks_(day, from) {
-  const d = new Date(from); d.setHours(0, 0, 0, 0);
-  while (d.getDay() !== day) d.setDate(d.getDate() + (day === 1 ? -1 : 1));
-  return Array.from({ length: 53 }, (_, k) => fmtDate_(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 * k)));
-}
-/* HOW MANY WEEKS THE SPAN COVERS, holidays included (the sessions count is the dates'). */
-function bookSpanWeeks_(from, to) {
-  const a = parseDMY(from || BOOKING.startDate), b = parseDMY(to || BOOKING.endDate);
-  return a && b && b >= a ? Math.round((b - a) / (7 * 864e5)) + 1 : 0;
-}
-function bookSpec() {
-  const runs = bookRuns();
-  /* The session length IS the length of a run — not a separate answer that has to be reconciled with the hours ticked. § */
-  const hours = runs.length ? runs[0].hours : 0;
-  const perWeek = runs.reduce((n, r) => n + r.hours, 0);
-  const days = [...new Set(runs.map(r => r.dayName))];
-  const firstHour = runs.length ? fmtDate_(runs[0].hour + ':00', 'time') : '';
-  return Object.assign({
-    subjects: BOOKING.subjects, level: BOOKING.level, n: Number(BOOKING.n) || 1,
-    loc: (spaceFor(BOOKING.loc) || {}).label || BOOKING.loc,
-    /* The answer, or the rule when it has not been given: a venue that charges nothing is hosted
-       whether or not anybody said so. */
-    hosting: takesAllSeats_(BOOKING.loc) ? true : BOOKING.hosting ? BOOKING.hosting === 'Yes'
-                             : isHome(BOOKING.loc),
-    /* NO SPLIT (owner, 12 Nov): one family pays for its booking; the chain's share count stays 1. */
-    splitOthers: 0,
-    day: days.join(', '), time: firstHour,
-    hours: hours,
-    /* EVERY TICKED HOUR, added up. § */
-    hoursPerWeek: perWeek,
-    /* The runs themselves, so the chain can work out the real session dates across every day. */
-    runs: runs.map(r => ({ dayName: r.dayName, day: r.day, hours: r.hours })),
-    /* EVERY TICKED HOUR'S CODE, so No preference is priced by a tutor free at them (`openTutors_`). */
-    slotCodes: (Array.isArray(BOOKING.slots) ? BOOKING.slots : []).slice(),
-    /* ---------- THE SPAN: ONE START DATE, ONE END DATE (owner, 28 Nov), the record saying both. */
-    interval: BOOKING.startDate && BOOKING.endDate ? BOOKING.startDate + ' – ' + BOOKING.endDate : '',
-    weeks: bookSpanWeeks_(),
-    startDate: BOOKING.startDate || '', endDate: BOOKING.endDate || '',
-    lastSun: BOOKING.endDate || '',
-    tutor: BOOKING.tutor === text_('no-preference') ? '' : BOOKING.tutor,
-    /* AN ADMIN'S ALONE, and asked here as well as hidden on the form: a draft carried from an admin's
-       session to a family's on one device must not price their booking with the admin's discount. */
-    discount: (typeof may_ === 'function' && may_('admin') && !isWaiting_() && Number(BOOKING.discValue) > 0)
-      ? { type: '%', value: BOOKING.discValue, by: text_('shared-with-tutor') }
-      : null,
-  });
-}
-
-/* The price so far, or nothing. Shown from the moment it can be worked out rather than at the end
-   — the whole point of asking in this order is that somebody can stop when it gets too dear. */
-/* ---------- A WAITING LIST IS PRICED A DIFFERENT WAY, AND WAS NOT PRICED AT ALL § */
-function waitPrice_() {
-  /* ---------- THE ANSWER, NOT THE INGREDIENTS § */
-  const w = (DATA.waitlistSeat || {})[BOOKING.loc];
-  if (!w || !(w.perHour > 0)) return null;
-  return {
-    chargePerHour: w.perHour,
-    perSeatSession: w.perSession,
-    seats: w.seats, hours: w.hours,
-  };
-}
-
-/* ONE MONEY OBJECT PER FORM STATE (owner, 12 Nov): a draw asks ~6 times; the memo lives one tick, so fresh data is never priced stale. */
-let BOOK_PRICE_MEMO = null;
-function bookPrice() {
-  let key = '';
-  try { key = JSON.stringify(BOOKING); } catch (e) { return bookPriceNow_(); }
-  if (BOOK_PRICE_MEMO && BOOK_PRICE_MEMO.key === key) return BOOK_PRICE_MEMO.L;
-  const L = bookPriceNow_();
-  BOOK_PRICE_MEMO = { key, L };
-  Promise.resolve().then(() => { BOOK_PRICE_MEMO = null; });
-  return L;
-}
-
-function bookPriceNow_() {
-  if (isWaiting_()) {
-    /* THE VENUE IS THE ONLY ANSWER IT NEEDS. Level does not change what a seat costs, and the day
-       is not settled until the list fills — so a list can be priced the moment somebody says where. */
-    if (!BOOKING.loc) return null;
-    const w = waitPrice_();
-    return (w && w.chargePerHour > 0) ? w : null;
-  }
-  if (!BOOKING.subjects.length) return null;
-  const L = priceFrom(bookSpec());
-  return (L && L.chargePerHour > 0) ? L : null;
-}
 
 /* ---------- BACK TO NOTHING, FROM THE STEP LIST ITSELF § */
 function resetBooking_(keepDraft) {

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the personal-archive check (rule 1.75, owner 27 Nov: PERSONAL ARCHIVE): access.gs archive28NovRun_ in the backend vm makes each made-up library card and notepad an Archive entry of its person (title, free fields, text), none dropped or doubled, backup first, old rows gone, a re-run a no-op, no login in the reply; seen by its person and an admin only, a new one its writer's, no draft, declared once in kinds.json; the Library cards tool and the notepad action gone; --prove; fails the build */
 /* @family. — tools/archive-move.js THE PERSONAL ARCHIVE (rule 1.75; owner 27 Nov: "Tools › Library cards, the notepad field and any notes / sticky
    notes become ONE kind, Archive: an entry is a title, free fields (e.g. card number, login) and text. Migrate existing library cards, then remove
    the Library cards tool"). backend/access.gs archive28NovRun_ in the backend vm on made-up library cards and notepads of two made-up people:
@@ -7,7 +8,7 @@
    notepad cells emptied; a re-run a no-op; the reply names no login. And as a person would see it: an entry is seen by its person (and an admin)
    and no other; a new one is its writer's; another person cannot change it; the form keeps no draft; the kind is declared once, in kinds.json.
    MIGRATIONS runs the job; the Library cards tool and the notepad action are gone. Each rule of the move proved by breaking the result (--prove
-   prints it). No real names, cards or logins here, by design. Run by tools/build.js. */
+   prints it). No real names, cards or logins here, by design. Run by tools/build.js. because: lawful */
 'use strict';
 const { report, main, text, bare } = require('./lib/gen.js');
 const SD = require('./lib/site-data.js');

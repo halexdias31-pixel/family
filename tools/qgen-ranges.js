@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — a generator's numbers from the real papers (owner, 30 Nov): each quantity slot's range read from the board questions of its topics -> data/settings/qgen-ranges.json, laid over qgen.json */
 /* @family. — tools/qgen-ranges.js A GENERATOR'S NUMBERS FROM THE REAL PAPERS (owner, 30 Nov: "generator ranges stay the templates' own picks.
    Derive them"). For each maths template, the topics it teaches (the curriculum tree's `templates`, data/settings/curriculum/<country>/maths.json)
    and the board questions tagged with those topics (data/questions.json `dfe`, words in data-private/questions.json). A slot that is a
@@ -6,7 +7,7 @@
    and the same unit after it; units are the government documents' own, qgen-derived.json); with at least MIN such values, the slot's range is the papers' own: their least to their greatest
    (whole numbers only; a slot whose values are not whole keeps its range). The spec states no ranges for these topics, so the papers are the
    source. Out: data/settings/qgen-ranges.json {template: {var: [lo, hi], from: n}}; tools/lib/qgen.js lays it over the template's own.
-   A template whose `where` the new range cannot meet keeps its own range (said in the file). */
+   A template whose `where` the new range cannot meet keeps its own range (said in the file). because: derived */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

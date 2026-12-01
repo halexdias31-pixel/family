@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @family. — tools/content.js THE ONE CONTENT PIPELINE (owner, 17 Nov): every past paper, scheme, figure and card comes in here.
-   source → spec → parts → figures → keys → card → import. docs/notes/tools/content.md says how to add a paper. */
+   source → spec → parts → figures → keys → card → import. docs/notes/tools/content.md says how to add a paper. because: derived */
 const USAGE = `
   node tools/content.js <what> [--stage <name>[,<name>…]] [--out <dir>] [--ledger <dir>]
 

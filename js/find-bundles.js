@@ -217,7 +217,7 @@ function filterChipTags_() {
     /* TAP THE CHIP ANYWHERE TO TAKE IT OFF (owner, 9 Nov): the whole chip is the button, the ✕ only shows it; a skip is a chip like any other. */
     return { base: 'chip', look: 'sm', text: show, act: 'filter-drop', data: { i: i }, label: 'Remove ' + show, x: { label: 'Remove ' + show },
       colour: f.any ? false : tagOf_(f.field) };
-  }).filter(Boolean), bookChips_());
+  }).filter(Boolean));
 }
 
 /* NO CLEAR-ALL BIN (owner, 16 Nov: it broke the card template): each tag's × clears it; `filter-clear` stays for code that starts again. */
@@ -386,6 +386,8 @@ function stuffIndexesAsk_() {
 function paintStuff(keepPage) {
   /* EVERY LIBRARY INDEX IS ASKED FOR WHEN A FINDER IS PAINTED (473, 490), never by a widget drawing ahead; signed out only the library's, as Find answers Settings, Booking and the library (C+, 503; owner 15 Nov). */
   stuffIndexesAsk_();
+  /* AND THE PATH'S OWN SLICE OF THE QUESTIONS (library.js `libSliceWant_`): a subject picked fetches that subject's slices, nothing else. */
+  if (typeof libSliceWant_ === 'function') libSliceWant_(STUFF.filters);
   /* WORDS THAT CAME SINCE THE PAGES WERE COUNTED change how many pages a card is (397) — counted again as the pages are rebuilt. */
   libPagesFresh_();
   /* THE BIN, in its own slot above the chips — see `filterClear_`. */

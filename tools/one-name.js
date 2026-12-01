@@ -1,6 +1,7 @@
 #!/usr/bin/env node
+/* @step fast — one top-level name, one thing (owner, 30 Nov): js/ and backend/ each one global scope; a name declared twice fails the build */
 /* @family. — tools/one-name.js ONE NAME, ONE THING (owner, 30 Nov): the site's js/ files share one global scope, as do backend/*.gs, so two
-   top-level declarations of one name are one silently replacing the other (30 Nov: two `stuffHeld_`, every Find list empty). Fails the build on any. */
+   top-level declarations of one name are one silently replacing the other (30 Nov: two `stuffHeld_`, every Find list empty). Fails the build on any. because: once */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, report, main } = require('./lib/gen.js');

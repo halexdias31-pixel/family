@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — Find's whole tree as code (owner, 30 Nov: no browser walk): every path by nextFacet/facetValues, each chip non-empty, each question a real split, each leaf's first card drawn; ~2 min */
 /* @family. — tools/tree-walk.js FIND'S TREE, CHECKED AS CODE (owner, 30 Nov: "the site-walk shouldn't be a robot clicking a browser").
    Find's whole tree is computed by the app's own functions from data, so it is walked here, in node: the real app in jsdom
    (tools/lib/jsdom-app.js, as tools/finder-tags.js loads it), every path from the root, each node's question asked by `nextFacet` and its
@@ -8,12 +9,12 @@
      a question that splits nothing  every card left has the same answer (the rule: one value never shows)
      a card that will not draw    the first card of each leaf through `stuffCard`, an error or "undefined"/"NaN" in its words
    Not yet: the child (no £) and guest (nothing private) passes, which need the app loaded per role. Out: each failure on its own line, then `tree-walk: N nodes, M leaves, F failures`; --fail exits 1 on any. The browser walk
-   (tools/site-walk.js) stays a small visual sample after deploy: layout and overflow only. */
+   (tools/site-walk.js) stays a small visual sample after deploy: layout and overflow only. because: purpose */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
-/* EACH ROLE, ITS OWN WALK (owner, 30 Nov: the Docket is the owner's alone, so a walk as admin cannot see a parent cut off from booking).
+/* EACH ROLE, ITS OWN WALK (owner, 30 Nov: a walk as admin cannot see a parent cut off from booking; 1 Dec: everyone reaches their own Docket and its booking).
    A kind a role's list holds that no path of that role reaches is a failure; a child's card that names a price (£) is one; a guest's
    list holding a kind whose audience is not `anyone` is one. Made-up users, as tools/lib/jsdom-app.js's admin is; never real data. */
 const ROLES = {
@@ -51,7 +52,9 @@ async function walkAs(role, user) {
     const ROLE = ${JSON.stringify(role)};
     const bad = [], said = p => p.map(f => f.any ? 'Doesn\\'t matter' : f.value).join(' › ') || 'Find';
     let nodes = 0, leaves = 0;
-    const draw = (x, p) => { try { const h = String(stuffCard(x) || ''); const t = h.replace(/<[^>]*>/g, ' '); if (/\\bundefined\\b|\\bNaN\\b/.test(t)) bad.push(said(p) + ': card "' + (x.name || x.key) + '" says undefined or NaN'); if (ROLE === 'child' && /£\\s?\\d/.test(t)) bad.push(said(p) + ': a child sees a price on "' + (x.name || x.key) + '"'); }
+    /* A CARD'S OTHER PAGES TOO (a practical's kit page names its cost): each page pageParts_ gives it, drawn as Find draws them. */
+    const parts = x => { try { return pageParts_(x).filter(Boolean).map(k => String(stuffPart_(x, k) || '')).join(' ').replace(/<[^>]*>/g, ' '); } catch (e) { return ''; } };
+    const draw = (x, p) => { try { const h = String(stuffCard(x) || ''); const t = h.replace(/<[^>]*>/g, ' '); if (/\\bundefined\\b|\\bNaN\\b/.test(t)) bad.push(said(p) + ': card "' + (x.name || x.key) + '" says undefined or NaN'); if (!may_('prices') && /£\\s?\\d/.test(t + ' ' + parts(x))) bad.push(said(p) + ': ' + ROLE + ', who may not see prices, sees one on "' + (x.name || x.key) + '"'); }
       catch (e) { bad.push(said(p) + ': card "' + (x.name || x.key) + '" would not draw: ' + String(e && e.message || e).slice(0, 120)); } };
     /* A SUBTREE IS ITS CARDS AND THE QUESTIONS ALREADY ASKED (nextFacet reads nothing else): one seen before is not walked again. The card
        set is hashed by two random 32-bit words per card, summed, so the order the cards came in does not matter. */
@@ -95,7 +98,14 @@ async function walkAs(role, user) {
     if (ROLE === 'guest') new Set(all.map(x => x.kind)).forEach(k => { const a = ((ITEM_KINDS.kinds[k] || {}).audience) || ['anyone']; if (a.indexOf('anyone') < 0) bad.push('a guest is shown kind "' + k + '" (audience ' + a.join(', ') + ')'); });
     /* A FACET IS NEVER A KIND (owner, 1 Dec). */
     new Set(all.map(x => x.kind)).forEach(k => { if (FACET_READ[k]) bad.push('kind "' + k + '" is a facet listed as a kind'); });
+    /* SETTINGS HOLDS ONLY YOUR OWN ROLES (audit 1 Dec, item 6): no setting is filed under a type this role does not hold. */
+    all.filter(x => x.kind === 'setting').forEach(x => (x.settingFor || []).forEach(t => { if (!settingHeld_(t)) bad.push('Settings › ' + t + ': a type this role does not hold'); }));
     new Set(all.map(x => x.kind)).forEach(k => { if (!reached.has(k)) bad.push('kind "' + k + '": no path reaches it'); });
+    /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in role reaches its own, and a grown-up's offers Book a lesson; a child's names no price. */
+    if (ROLE !== 'guest') { if (!reached.has('docket')) bad.push('this role does not reach its Docket');
+      const dk = (() => { try { return String(dkCard_() || ''); } catch (e) { return 'threw ' + e.message; } })();
+      if (ROLE !== 'child' && dk.indexOf('dk-qlesson') < 0) bad.push('the Docket offers no Book a lesson');
+      if (ROLE === 'child' && /£/.test(dk.replace(/<[^>]*>/g, ' '))) bad.push("a child's Docket names a price"); }
     STUFF.filters = []; const f0 = nextFacet(all), top = f0 ? f0.field + ': ' + facetValues(all, f0).map(v => v.value).join(' | ') : 'none';
     let top2 = '';
     if (f0) facetValues(all, f0).forEach(v => { const sub = all.filter(x => facetOwn_(f0, x).some(u => spellKey_(u) === spellKey_(v.value))); STUFF.filters = [{ field: f0.field, value: v.value }];

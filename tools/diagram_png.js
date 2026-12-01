@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/diagram_png.js THE PNG TWIN OF EVERY DRAWING IN THE LIBRARY, FOR THE SUNDAY EMAIL § */
+/* @family. — tools/diagram_png.js THE PNG TWIN OF EVERY DRAWING IN THE LIBRARY, FOR THE SUNDAY EMAIL § because: derived */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 

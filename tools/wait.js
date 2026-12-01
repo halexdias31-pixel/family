@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/wait.js WHAT A SLOW BACKEND FEELS LIKE: every screen under an artificial Apps Script delay, measured for layout shift and time to first content. */
+/* @family. — tools/wait.js WHAT A SLOW BACKEND FEELS LIKE: every screen under an artificial Apps Script delay, measured for layout shift and time to first content. because: purpose */
 /* `--latency=ms` (default 2000) is the knob; `--json=file` writes the numbers; `--shots=dir` photographs each screen mid-wait. Health reads it as kind `wait`. */
 'use strict';
 const { chromium } = require('playwright');
