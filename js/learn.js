@@ -134,21 +134,30 @@ function learnPad_(x, t, done) {
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: learn */
 function learnAnswerPart_(x) {
   const A = learnAsk_(x), t = learnWire_(x);
-  if (!A || !t || !learnMarkable_(x)) return '';
+  if (!A || !t) return '';
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: true-now */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"';
   if (!tr) return '<div class="ans"><p><input type="text" class="ans-box" aria-label="Answer"' + k + '></p>' + learnPad_(x, t)
     + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* because: learn */
-  return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (tr.ok ? '✓' : '✗') + '</p></div>'
+  const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
+  return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (ok == null ? esc(text_('cant-mark-yet')) : ok ? '✓' : '✗') + '</p></div>'
     + (x[A.key] == null ? '' : '<div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'); /* because: learn */
 }
 /* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: learn */
 function learnGiven_(el, x) {
   const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
   if (!typed && !ink) return null;
-  const ok = learnDrawKey_(x) ? !!ink && learnDrawOk_(x, ink) : !!typed && learnCheck_(x, typed);
-  return { typed, ink, given: [typed, ink].filter(Boolean).join('\n'), ok }; /* because: learn */
+  const given = [typed, ink].filter(Boolean).join('\n');
+  return { typed, ink, given, ok: learnMarkOf_(x, given, 'sent') }; /* because: learn */
+}
+/* A GIVEN ANSWER MARKED BY CODE, never by a person: a stored verdict stands, but one kept unmarked (`sent`) is marked on read once a marker
+   for its key exists; null while none does — no verdict is made up. The answer is `typed\nink`, as learnGiven_ sends it. because: true-now, learn */
+function learnMarkOf_(x, given, verdict) {
+  if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';
+  if (!learnMarkable_(x)) return null;
+  const g = String(given || ''), ink = g.split('\n').pop();
+  return learnDrawKey_(x) ? /^\d+,\d+/.test(ink) && learnDrawOk_(x, ink) : !!g.trim() && learnCheck_(x, g.split('\n')[0]);
 }
 /* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: persons */
 let learnPen_ = null;
@@ -168,5 +177,5 @@ function learnKeep_(t, x) {
   if (!USER || !USER.personId || !tr) return;
   const id = Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0'); /* the backend's SUBMISSION_ID shape. because: once */
   api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
-    items: [{ id, key: t, answer: tr.given, verdict: tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons */
+    items: [{ id, key: t, answer: tr.given, verdict: tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons */
 }
