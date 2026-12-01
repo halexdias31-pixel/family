@@ -4,12 +4,12 @@
    change is "nothing to do", so a re-run is a no-op. Pure part: docketCopiesPure_. */
 const DK_COPIES_BACKUP = 'backup_docket_copies_30nov';
 function docketCopiesPure_(items, lessonStarts, now) {
-  const at = {}, until = lsIso_(lsMin_(S(now).slice(0, 10) + 'T00:00') + 14 * 1440).slice(0, 10), gone = [];
-  (lessonStarts || []).forEach(d => { at[S(d).slice(0, 16)] = true; });
+  const at = {}, until = lsIso_(lsMin_(S(now).slice(0, ISO_DAY_LEN) + 'T00:00') + 14 * 1440).slice(0, ISO_DAY_LEN), gone = [];
+  (lessonStarts || []).forEach(d => { at[S(d).slice(0, ISO_MIN_LEN)] = true; });
   const kept = (items || []).filter(it => {
     if (!it || !S(it.start) || !/T\d\d:\d\d/.test(S(it.start))) return true;
-    const occ = lessonOccurPure_(it, until).filter(o => S(o).slice(0, 16) > now);
-    if (occ.length && occ.every(o => at[S(o).slice(0, 16)])) { gone.push(S(it.title)); return false; }
+    const occ = lessonOccurPure_(it, until).filter(o => S(o).slice(0, ISO_MIN_LEN) > now);
+    if (occ.length && occ.every(o => at[S(o).slice(0, ISO_MIN_LEN)])) { gone.push(S(it.title)); return false; }
     return true; });
   let notes = 0;
   kept.forEach(it => { if (!it || !S(it.note)) return;
@@ -24,7 +24,7 @@ function docketCopiesPlan_() {
   if (!got || !Array.isArray(got.lists)) return { t, me, cell: null };
   const id = S(me.person_id), starts = [].concat(...allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => {
     const off = [].concat(x.ls.exdate || [], x.ls.cancelled || []); return (x.ls.dates || []).filter(d => off.indexOf(d) < 0); }));
-  const now = lsIso_(Math.floor(Date.now() / 6e4)).slice(0, 16);
+  const now = lsIso_(Math.floor(Date.now() / 6e4)).slice(0, ISO_MIN_LEN);
   let gone = [], notes = 0;
   got.lists.forEach(L => { if (!L || !Array.isArray(L.items)) return; const p = docketCopiesPure_(L.items, starts, now); L.items = p.items; gone = gone.concat(p.gone); notes += p.notes; });
   return { t, me, cell: gone.length || notes ? JSON.stringify(got) : null, gone, notes };

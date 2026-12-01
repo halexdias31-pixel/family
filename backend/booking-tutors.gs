@@ -14,7 +14,7 @@ function tutorHoursSaid_(r) {
 function tutorBusyPure_(items, lessons, untilDay) {
   const out = [];
   (items || []).forEach(it => { if (!it || !S(it.start)) return;
-    const allDay = !/T\d\d:\d\d/.test(S(it.start)), x = allDay ? Object.assign({}, it, { start: S(it.start).slice(0, 10) + 'T00:00' }) : it;
+    const allDay = !/T\d\d:\d\d/.test(S(it.start)), x = allDay ? Object.assign({}, it, { start: S(it.start).slice(0, ISO_DAY_LEN) + 'T00:00' }) : it;
     lessonOccurPure_(x, untilDay).forEach(o => { const m = lsMin_(o); if (m != null) out.push([m, m + (allDay ? 1440 : Math.max(1, N(it.minutes) || 60))]); }); });
   (lessons || []).forEach(l => { const off = [].concat((l && l.exdate) || [], (l && l.cancelled) || []);
     ((l && l.dates) || []).forEach(o => { const m = lsMin_(o); if (m != null && off.indexOf(o) < 0) out.push([m, m + Math.max(1, N(l.minutes) || 60)]); }); });
@@ -45,6 +45,6 @@ function tutorBusy_(r, untilDay) {
 /* THIS TUTOR'S MINUTES TO GET TO `place` for its first occurrence: from their own home by their own travel_mode, the owner's cached routes. */
 function tutorLead_(tutor, place, at) {
   if (!place) return 0;
-  const o = routeOwner_(), r = placeLeadsPure_([{ key: 'x', at: S(at).slice(0, 16), place }], placeWherePure_(tutor), tutor && tutor.travel_mode, o ? o.routes : {}, mapsMinutes_);
+  const o = routeOwner_(), r = placeLeadsPure_([{ key: 'x', at: S(at).slice(0, ISO_MIN_LEN), place }], placeWherePure_(tutor), tutor && tutor.travel_mode, o ? o.routes : {}, mapsMinutes_);
   return 'x' in r.leads ? r.leads.x : 0;
 }

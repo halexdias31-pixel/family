@@ -358,14 +358,14 @@ function sessionDatesOf(j) {
    its end date, no holiday skipped (owner, 28 Nov: no terms); a single lesson can be moved; money is counted from the day it became a lesson to the end date; nobody cancels and nothing is paid or refunded through the site (owner, 28 Nov). Pure parts first (tools/lesson-book.js runs them in the backend vm). */
 const LESSONS_CELL_MAX = 45000, LESSON_MINUTES_MAX = 240;
 const lsMin_ = s => { const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/.exec(S(s)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 6e4 : null; };
-const lsIso_ = m => new Date(m * 6e4).toISOString().slice(0, 16);
-const lsDay_ = d => (d instanceof Date ? new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10) : S(d).slice(0, 10));
+const lsIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
+const lsDay_ = d => (d instanceof Date ? new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, ISO_DAY_LEN) : S(d).slice(0, ISO_DAY_LEN));
 /* EVERY OCCURRENCE from `start` to the day `untilDay` (yyyy-mm-dd), as .ics reads it: DTSTART, a weekly/daily RRULE (INTERVAL, BYDAY, COUNT, UNTIL),
    RDATE (a different first one: Sat 14:30 once, then Wed 18:00 weekly), EXDATE, and `moved` ('old=new', one occurrence moved). Pure. */
 function lessonOccurPure_(it, untilDay) {
   const s = lsMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : S(v) ? S(v).split(',') : []);
   if (s == null) return [];
-  const end = untilDay ? lsMin_(S(untilDay).slice(0, 10) + 'T23:59') : null;
+  const end = untilDay ? lsMin_(S(untilDay).slice(0, ISO_DAY_LEN) + 'T23:59') : null;
   S(it.rrule).toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
   const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
   const um = /^(\d{4})(\d\d)(\d\d)/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], 23, 59) / 6e4 : null;
@@ -399,10 +399,10 @@ function lessonOccurPure_(it, untilDay) {
 /* WHAT A BOOKING PAYS FOR (owner, 28 Nov: every week from the start date to the end date, no holiday skipped): every occurrence from the
    first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
 function lessonPlanPure_(it, endDay) {
-  const to = S(endDay).slice(0, 10), dmy = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
+  const to = S(endDay).slice(0, ISO_DAY_LEN), dmy = d => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
   if (!/^\d{4}-\d\d-\d\d$/.test(to) || lsMin_(it && it.start) == null) return { term: null, dates: [], skipped: [] };
   const dates = lessonOccurPure_(it, to);
-  return { term: dates.length ? { name: dmy(dates[0]) + ' \u2013 ' + dmy(to), from: dates[0].slice(0, 10), to } : null, dates, skipped: [] };
+  return { term: dates.length ? { name: dmy(dates[0]) + ' \u2013 ' + dmy(to), from: dates[0].slice(0, ISO_DAY_LEN), to } : null, dates, skipped: [] };
 }
 /* THE TUTOR'S YES IN ADVANCE: every hour each occurrence touches is ticked in their availability (`availSet` codes, m09 to su20). Pure. */
 function lessonInAvailPure_(dates, minutes, avail) {
@@ -416,13 +416,13 @@ function lessonInAvailPure_(dates, minutes, avail) {
    AVAIL_HOURS) not touched, in the seven days from `nowIso`, by a timed Docket event (its `minutes`, else an hour; a bare day blocks the day)
    or a lesson they teach. `items` the Docket's items, `lessons` [{ dates, minutes }]. The codes, comma-separated (availSet reads them). Pure. */
 function availFromGapsPure_(items, lessons, nowIso) {
-  const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, 10), lo = lsMin_(d0 + 'T00:00');
+  const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, ISO_DAY_LEN), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';
-  const hi = lo + AVAIL_DAYS.length * 1440, to = lsIso_(hi).slice(0, 10), busy = {};
+  const hi = lo + AVAIL_DAYS.length * 1440, to = lsIso_(hi).slice(0, ISO_DAY_LEN), busy = {};
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
     const d = Math.floor(m / 1440); busy[pre[(d + 3) % 7] + String(Math.floor((m % 1440) / 60)).padStart(2, '0')] = true; } };
   (items || []).forEach(it => { if (!it || !S(it.start)) return;
-    const allDay = !/T\d\d:\d\d/.test(S(it.start)), x = allDay ? Object.assign({}, it, { start: S(it.start).slice(0, 10) + 'T00:00' }) : it;
+    const allDay = !/T\d\d:\d\d/.test(S(it.start)), x = allDay ? Object.assign({}, it, { start: S(it.start).slice(0, ISO_DAY_LEN) + 'T00:00' }) : it;
     lessonOccurPure_(x, to).forEach(o => block(lsMin_(o), allDay ? 1440 : Math.max(1, N(it.minutes) || 60))); });
   (lessons || []).forEach(l => ((l && l.dates) || []).forEach(o => { const m = lsMin_(o); if (m != null) block(m, Math.max(1, N(l.minutes) || 60)); }));
   const out = [];
@@ -466,11 +466,11 @@ function lessonForViewerPure_(ls, as) {
   return o;
 }
 /* HOW FAR AHEAD AN OPEN-ENDED LESSON'S DATES ARE DRAWN (owner, 29 Nov: no end date runs until stopped): a year from `nowIso`. Pure. */
-const lessonHorizonPure_ = nowIso => new Date(Date.parse(S(nowIso).slice(0, 10) + 'T00:00Z') + 365 * 864e5).toISOString().slice(0, 10);
+const lessonHorizonPure_ = nowIso => new Date(Date.parse(S(nowIso).slice(0, ISO_DAY_LEN) + 'T00:00Z') + 365 * 864e5).toISOString().slice(0, ISO_DAY_LEN);
 /* THE FIRST OCCURRENCE FROM `nowIso` ON (an event made a lesson counts forward only, owner 28 Nov), or ''. Pure. */
 function lessonFirstFromPure_(it, nowIso) {
-  const d = new Date(Date.parse(S(nowIso).slice(0, 10) + 'T00:00Z') + 400 * 864e5).toISOString().slice(0, 10);
-  return lessonOccurPure_(it, d).find(o => o >= S(nowIso).slice(0, 16)) || '';
+  const d = new Date(Date.parse(S(nowIso).slice(0, ISO_DAY_LEN) + 'T00:00Z') + 400 * 864e5).toISOString().slice(0, ISO_DAY_LEN);
+  return lessonOccurPure_(it, d).find(o => o >= S(nowIso).slice(0, ISO_MIN_LEN)) || '';
 }
 /* THROUGH WHOM IT IS BOOKED (owner, 28 Nov): `through` is '@family' or another company's name; only an @family lesson carries a price, an
    invoice or tutor pay. None given is @family. Pure. */
@@ -482,7 +482,7 @@ const lessonOursPure_ = ls => { const t = S(ls && ls.through).trim().toLowerCase
 function lessonWhoPure_(ls, occ) {
   let who = (Array.isArray(ls && ls.learners) && ls.learners.length ? ls.learners : [S(ls && ls.learnerId)]).map(S).filter(Boolean);
   (Array.isArray(ls && ls.moved) ? ls.moved : []).forEach(x => { const p = S(x).split('='), sw = /^([^>]+)>(.+)$/.exec(S(p[2]).trim());
-    if (!sw || (S(p[1]) || S(p[0])).slice(0, 16) !== S(occ).slice(0, 16)) return;
+    if (!sw || (S(p[1]) || S(p[0])).slice(0, ISO_MIN_LEN) !== S(occ).slice(0, ISO_MIN_LEN)) return;
     who = who.map(id => (id === sw[1] ? sw[2] : id)); });
   return who.filter((x, i, a) => a.indexOf(x) === i);
 }
@@ -493,7 +493,7 @@ const lessonAllWhoPure_ = ls => lessonWhoPure_(ls, '').concat((Array.isArray(ls 
    `learners`; each session's record is `came['<occ yyyy-mm-ddThh:mm>'] = { <id>: minutes }`, none kept meaning everyone due (lessonWhoPure_)
    for the whole lesson. Pure. */
 function lessonCamePure_(ls, occ) {
-  const at = S(occ).slice(0, 16), full = Math.round(N(ls && ls.minutes) || 60), rec = ls && ls.came && typeof ls.came === 'object' ? ls.came[at] : null, o = {};
+  const at = S(occ).slice(0, ISO_MIN_LEN), full = Math.round(N(ls && ls.minutes) || 60), rec = ls && ls.came && typeof ls.came === 'object' ? ls.came[at] : null, o = {};
   if (rec && typeof rec === 'object') Object.keys(rec).forEach(id => { const m = Math.round(N(rec[id])); if (m > 0) o[id] = Math.min(m, full); });
   else lessonWhoPure_(ls, at).forEach(id => { o[id] = full; });
   return o;
@@ -517,19 +517,19 @@ const lessonVariesPure_ = ls => !!(ls && ls.varies && Array.isArray(ls.seatPence
    null. A weekly lesson with no end date (open-ended, owner 29 Nov) makes no invoice but "<family>: set an end date to invoice". Pure. */
 function lessonMoneyPure_(ls, nowIso, names, prior) {
   if (!ls || !lessonOursPure_(ls) || !(N(ls.perLessonPence) > 0)) return [];
-  const now = S(nowIso).slice(0, 16).replace(' ', 'T'), nm = names || {}, paid = ls.paid && typeof ls.paid === 'object' ? ls.paid : {};
+  const now = S(nowIso).slice(0, ISO_MIN_LEN).replace(' ', 'T'), nm = names || {}, paid = ls.paid && typeof ls.paid === 'object' ? ls.paid : {};
   const open = !S(ls.end) && !!S(ls.rrule);
-  const booked = Array.isArray(ls.dates) ? ls.dates : [], held = l => lessonOccurPure_(l, S(l.end) || now.slice(0, 10)).filter(d => d >= S(l.from || '').slice(0, 10));
+  const booked = Array.isArray(ls.dates) ? ls.dates : [], held = l => lessonOccurPure_(l, S(l.end) || now.slice(0, ISO_DAY_LEN)).filter(d => d >= S(l.from || '').slice(0, ISO_DAY_LEN));
   const real = held(ls), first = booked[0] || real[0] || '';
   const per = N(ls.perLessonPence), tper = booked.length ? Math.round(N(ls.tutorPayPence) / booked.length) : 0;
   const carry = prior && lessonOursPure_(prior) && Array.isArray(prior.dates) ? held(prior).length - prior.dates.length : 0;
   const out = [], pounds = p => '\u00a3' + (Math.round(p) / 100).toFixed(2), ls_ = n => n + (Math.abs(n) === 1 ? ' lesson' : ' lessons');
   /* NO END DATE (owner, 29 Nov): no whole-booking invoice; a request for one on the owner's Docket instead. */
   if (open) out.push({ id: 'END-' + S(ls.id), kind: 'end-date', lessonId: S(ls.id), title: S(nm.family || 'family') + ': set an end date to invoice', done: false });
-  else if (first && now.slice(0, 10) >= first.slice(0, 10)) {
+  else if (first && now.slice(0, ISO_DAY_LEN) >= first.slice(0, ISO_DAY_LEN)) {
     const n = booked.length + carry;
     /* DUE BEFORE THE FIRST LESSON (rule 1.39, owner 29 Nov): the payment's due date is the booking's first lesson date, never typed. */
-    const due = first.slice(0, 10);
+    const due = first.slice(0, ISO_DAY_LEN);
     /* A VARYING LESSON: each session at its own price (lessonSessionPure_; a session not yet recorded counts everyone due). */
     const sum = lessonVariesPure_(ls) ? booked.reduce((a, d) => a + lessonSessionPure_(ls, d).pence, 0) + carry * per : n * per;
     out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: due, due, n, pence: sum,
