@@ -186,8 +186,8 @@ const cardGrid_ = b => `<div class="kc-grid-wrap"><div class="kc-grid" role="tab
 function cardChoice_(o) {
   /* A BOX'S `type` (text, date, number), its bounds, and `lines` for a text area of several lines (Ctrl+Enter answers it). */
   if (o.box) { const b = o.box;
-    const at = `${b.id ? ` id="${esc(b.id)}"` : ''} class="${esc(b.cls || '')}" inputmode="${esc(b.inputmode || 'text')}" autocomplete="off"
-  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${esc(b.enterkeyhint || 'next')}" data-1p-ignore data-lpignore="true" aria-label="${esc(b.label || '')}"${b.placeholder ? ` placeholder="${esc(b.placeholder)}"` : ''}`
+    const at = `${b.id ? ` id="${esc(b.id)}"` : ''} class="${esc(b.cls || '')}" inputmode="${esc(b.inputmode || 'text')}" autocomplete="${esc(b.autocomplete || 'off')}"
+  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${esc(b.enterkeyhint || 'next')}"${!b.autocomplete || b.autocomplete === 'off' ? ' data-1p-ignore data-lpignore="true"' : ''} aria-label="${esc(b.label || '')}"${b.placeholder ? ` placeholder="${esc(b.placeholder)}"` : ''}`
       + ['min', 'max', 'step'].map(k => (b[k] != null && b[k] !== '' ? ` ${k}="${esc(String(b[k]))}"` : '')).join('');
     if (b.lines) return `<label class="counted row${o.look ? ' ' + esc(o.look) : ''}"><textarea${at} rows="${esc(String(b.lines))}">${esc(b.value || '')}</textarea></label>`;
     return answerBox_(`${at} type="${esc(b.type || 'text')}" value="${esc(b.value || '')}"`, o.look || ''); }

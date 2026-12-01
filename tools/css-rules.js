@@ -64,6 +64,14 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
       const h = ['height', 'max-height'].map(has).find(Boolean);
       if (!h || !/var\(/.test(h.v)) say(r, 'round, unbounded', rad);
     }
+    /* WORDS CLEAR OF A ROUND EDGE (owner, 1 Dec): a rule that rounds its corners and pads its sides pads at least as much as it rounds. */
+    const pad = has('padding') || has('padding-inline') || has('padding-left');
+    if (rad && pad && !rad.ok && !pad.ok && /(^|[\s,>])(input|textarea|select)\b|-in\b|-box\b|sign-type|many-sum/.test(r.sel)) {
+      const parts = pad.v.replace(/\/\*[\s\S]*?\*\//g, '').trim().split(/\s+(?![^(]*\))/);
+      const side = pad.p === 'padding' ? (parts[1] != null ? parts[1] : parts[0]) : pad.p === 'padding-inline' ? parts[0] : parts[0];
+      const rr = remOf(rad.v.split(/\s+/)[0]), x = side === '0' ? 0 : remOf(side);
+      if (rr > 0 && x >= 0 && x < rr - 1e-6) say(r, 'words on the curve', pad);
+    }
     const disp = has('display');
     if (disp && !disp.ok && /^(inline-)?(grid|flex)$/.test(disp.v)) {
       const base = r.sel.split(',').map(x => x.trim());

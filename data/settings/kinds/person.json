@@ -396,33 +396,33 @@
      "label": "full-name"
     },
     {
-     "f": "phone", "given_by": "person",
+     "f": "phone", "means": "tel", "given_by": "person",
      "type": "text",
      "input": "tel",
      "label": "phone",
      "row": "r1"
     },
     {
-     "f": "email", "given_by": "person",
+     "f": "email", "means": "email", "given_by": "person",
      "type": "text",
      "input": "email",
      "label": "email",
      "row": "r1"
     },
     {
-     "f": "address", "given_by": "person",
+     "f": "address", "means": "street-address", "given_by": "person",
      "type": "long",
      "label": "home-address"
     },
     {
-     "f": "postcode", "given_by": "person",
+     "f": "postcode", "means": "postal-code", "given_by": "person",
      "type": "text",
      "label": "postcode",
      "caps": true,
      "row": "r2"
     },
     {
-     "f": "dob",
+     "f": "dob", "means": "bday",
      "type": "date",
      "label": "date-of-birth",
      "row": "r2"
@@ -624,7 +624,7 @@
    },
    "fields": [
     {
-     "f": "who",
+     "f": "who", "means": "username",
      "type": "choice",
      "label": "who-is-the-account-for",
      "note": "Both are free; teaching starts with \"Apply to teach\" once you are in.",
@@ -668,13 +668,13 @@
      "ph": "Last name"
     },
     {
-     "f": "email", "given_by": "person",
+     "f": "email", "means": "email", "given_by": "person",
      "type": "text",
      "input": "email",
      "ph": "Email"
     },
     {
-     "f": "pin",
+     "f": "pin", "means": "new-password",
      "type": "pin",
      "label": "pin-4-digits"
     }
@@ -688,11 +688,12 @@
     {
      "f": "who",
      "type": "text",
+     "means": "username",
      "ph": "Username or email",
      "label": "your-username-or-email"
     },
     {
-     "f": "pin",
+     "f": "pin", "means": "current-password",
      "type": "pin"
     }
    ]

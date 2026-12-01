@@ -342,14 +342,27 @@ function signMenu_() {
     const more = [SIGN.pin.length ? null : { text: 'Forgot PIN', act: 'sign-forgot' },
       SIGN.known === false ? { text: text_('make-an-account'), act: 'sign-join-card' } : null].filter(Boolean);
     return [{ type: 'choices', rows: [
-      askTags_('sign-in', signField_('pin'), { act: 'sign-digit' })]
+      askTags_('sign-in', signField_('pin'), { act: 'sign-digit' }), { look: 'sign-pin-row', options: [signPinBox_()] }]
       .concat(more.length ? [{ look: 'sign-more', options: more }] : []) }];
   }
   /* ONE BOX ON ONE FINDER: Find's carries the id the checks read. */
   /* THE BLANK TAG YOU TYPE YOUR NAME ON, AND ONE TAG BESIDE IT, Guest (owner, 16 Nov): one way in, no Google row. */
   const box = signBoxOpt_(FINDER === FINDERS.stuff);
-  return [{ type: 'choices', rows: [{ look: 'sign-who', options: [{ text: 'Guest', act: 'sign-guest' }, box] }] }];
+  return [{ type: 'choices', rows: [{ look: 'sign-who', options: [{ text: 'Guest', act: 'sign-guest' }, box, signPinBox_()] }] }];
 }
+/* THE PIN AS A REAL PASSWORD BOX BEHIND THE DIGIT TAGS (owner, 1 Dec: Keychain fills it): its meaning is the schema's (`means`, acOf_), the tags
+   write into it, and a fill (Keychain, or typing) is read as those taps would be. Unseen and untappable; it is there for the phone to find. */
+const signPinBox_ = () => ({ look: 'sign-type sign-pin-type', box: { id: 'in-pin', cls: 'sign-pin-box', type: 'password', inputmode: 'numeric',
+  autocomplete: acOf_(signField_('pin')), label: 'PIN', value: (SIGN.pin || []).join('') } });
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!t || !t.classList || !t.classList.contains('sign-pin-box') || USER) return;
+  const digits = String(t.value || '').replace(/\D/g, '').slice(0, SIGN_PIN_LEN);
+  if (SIGN.step !== 'pin') { const name = document.querySelector('.sign-box'); if (!name || !String(name.value || '').trim()) return; signWho_(name); }
+  if (digits.length < SIGN_PIN_LEN) return;
+  SIGN.pin = []; SIGN.wrong = false;
+  digits.split('').forEach(signDigit_);
+});
 /* THE BLANK TAG AS DATA (the checks draw it alone through `signBox_`); a text box, so the site's keypad opens on its letters. */
 const signBoxOpt_ = mine => askTags_('sign-in', signField_('who'), { id: mine ? 'in-name' : '', cls: 'sign-box', value: SIGN.who });
 /* THE STEP'S CHIPS, first in the row: the name, then a ● per digit, each with its own ×; they stay once signed in (owner, 15 Nov). */
@@ -424,8 +437,8 @@ document.addEventListener('keydown', e => {
   signWho_(t);
 });
 /* THE FOURTH DIGIT SENDS: the same `verifyLogin`, so the server's attempt limits are the ones it always had. */
-on('sign-digit', el => {
-  const d = String((el && el.dataset && el.dataset.d) || '');
+on('sign-digit', el => signDigit_(String((el && el.dataset && el.dataset.d) || '')));
+function signDigit_(d) {
   if (USER || SIGN.step !== 'pin' || SIGN.busy || SIGN.wrong || !SIGN.who || !/^\d$/.test(d) || SIGN.pin.length >= SIGN_PIN_LEN) return;
   SIGN.pin.push(d);
   if (SIGN.pin.length < SIGN_PIN_LEN) { signPaint_(); return; }
@@ -449,4 +462,4 @@ on('sign-digit', el => {
       if (USER) { USER.pinDots = dots; saveUser_(); }
     })
     .catch(() => miss(''));
-});
+}
