@@ -8,7 +8,7 @@ function docketCopiesPure_(items, lessonStarts, now) {
   (lessonStarts || []).forEach(d => { at[S(d).slice(0, 16)] = true; });
   const kept = (items || []).filter(it => {
     if (!it || !S(it.start) || !/T\d\d:\d\d/.test(S(it.start))) return true;
-    const occ = lessonOccurPure_(it, until).filter(o => S(o).slice(0, 16) > now);
+    const occ = lessonOccurPure_(it, until).filter(o => S(o).slice(0, ISO_MIN_LEN) > now);
     if (occ.length && occ.every(o => at[S(o).slice(0, 16)])) { gone.push(S(it.title)); return false; }
     return true; });
   let notes = 0;
@@ -24,7 +24,7 @@ function docketCopiesPlan_() {
   if (!got || !Array.isArray(got.lists)) return { t, me, cell: null };
   const id = S(me.person_id), starts = [].concat(...allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => {
     const off = [].concat(x.ls.exdate || [], x.ls.cancelled || []); return (x.ls.dates || []).filter(d => off.indexOf(d) < 0); }));
-  const now = lsIso_(Math.floor(Date.now() / 6e4)).slice(0, 16);
+  const now = lsIso_(Math.floor(Date.now() / 6e4)).slice(0, ISO_MIN_LEN);
   let gone = [], notes = 0;
   got.lists.forEach(L => { if (!L || !Array.isArray(L.items)) return; const p = docketCopiesPure_(L.items, starts, now); L.items = p.items; gone = gone.concat(p.gone); notes += p.notes; });
   return { t, me, cell: gone.length || notes ? JSON.stringify(got) : null, gone, notes };

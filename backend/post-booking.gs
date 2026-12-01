@@ -270,7 +270,7 @@ function lessonEnd_(body, it) {
   const asked = S(body.end || body.endDate).slice(0, 10), u = /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(S(it.rrule));
   if (/^\d{4}-\d\d-\d\d$/.test(asked)) return asked;
   if (u) return u[1] + '-' + u[2] + '-' + u[3];
-  return S(it.rrule) ? '' : S(it.start).slice(0, 10);
+  return S(it.rrule) ? '' : S(it.start).slice(0, ISO_DAY_LEN);
 }
 function lessonSave_(t, row, list, places, routes) {
   let had = null; try { had = JSON.parse(S(row && row.lessons)); } catch (e) { had = null; }
@@ -379,7 +379,7 @@ function postLessons_(body, action, began) {
   const nextOf = ls => lessonOccurPure_(ls, S(ls.end) || lsIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, 10)).map(a => S(a).slice(0, 16)).find(a => a >= now) || '';
   const days = [];
   for (let d = 0; d < 15; d++) days.push(lsIso_(Math.floor(Date.now() / 6e4) + d * 1440).slice(0, 10));
-  allLessons_().forEach(x => { const n = x.ls.placeId ? nextOf(x.ls) : ''; if (n && days.indexOf(n.slice(0, 10)) < 0) days.push(n.slice(0, 10)); });
+  allLessons_().forEach(x => { const n = x.ls.placeId ? nextOf(x.ls) : ''; if (n && days.indexOf(n.slice(0, ISO_DAY_LEN)) < 0) days.push(n.slice(0, ISO_DAY_LEN)); });
   const leads = placeLeads_(placeEventsOn_(days, []));
   allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;
     if (!o) return;
@@ -400,12 +400,12 @@ function postLessons_(body, action, began) {
       o.place = { name: placeNameOf_(pl), address: S(pl.address), postcode: S(pl.postcode), leads: mine, lead: n in mine ? mine[n] : (placeOnlinePure_(pl) ? 0 : ROUTE_UNKNOWN_MIN) }; }
     /* THE MONEY ITEMS, derived (the owner's Docket alone): the invoice on the first day, the tutor's pay from lessons taught. */
     if (as === 'admin') {
-      const prior = allLessons_().map(y => y.ls).filter(y => S(y.id) !== S(x.ls.id) && lessonOursPure_(y) && S(y.payerId) === S(x.ls.payerId) && S(y.tutorId) === S(x.ls.tutorId) && S(y.end) && S(y.end) < S((x.ls.dates || [])[0] || x.ls.start).slice(0, 10))
+      const prior = allLessons_().map(y => y.ls).filter(y => S(y.id) !== S(x.ls.id) && lessonOursPure_(y) && S(y.payerId) === S(x.ls.payerId) && S(y.tutorId) === S(x.ls.tutorId) && S(y.end) && S(y.end) < S((x.ls.dates || [])[0] || x.ls.start).slice(0, ISO_DAY_LEN))
         .sort((a, b) => (S(a.end) < S(b.end) ? 1 : -1))[0] || null;
       o.money = lessonMoneyPure_(x.ls, now, { family: named(x.ls.payerId), address: placeWherePure_(findPerson('', S(x.ls.payerId))), tutor: o.tutor }, prior);
     }
     /* AN OPEN-ENDED LESSON (no end date) keeps going: its dates drawn afresh a year ahead of today. */
-    if (!S(x.ls.end) && S(x.ls.rrule)) o.dates = lessonOccurPure_(x.ls, lessonHorizonPure_(now)).filter(d => d >= S(x.ls.from || '').slice(0, 10));
+    if (!S(x.ls.end) && S(x.ls.rrule)) o.dates = lessonOccurPure_(x.ls, lessonHorizonPure_(now)).filter(d => d >= S(x.ls.from || '').slice(0, ISO_DAY_LEN));
     out.push(o); });
   return jsonOut({ success: true, lessons: out });
 }
@@ -462,7 +462,7 @@ function postPlaceSave_(body, action, began) {
 function postLessonSwap_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
-  const at = S(body.date).slice(0, 16), out_ = S(body.out), in_ = S(body.in);
+  const at = S(body.date).slice(0, ISO_MIN_LEN), out_ = S(body.out), in_ = S(body.in);
   let res = null;
   const early = withWriteLock_(() => {
     clearCache();
@@ -490,7 +490,7 @@ function postLessonSwap_(body, action, began) {
 function postLessonCame_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
-  const at = S(body.date).slice(0, 16);
+  const at = S(body.date).slice(0, ISO_MIN_LEN);
   let res = null;
   const early = withWriteLock_(() => {
     clearCache();
