@@ -86,3 +86,12 @@ function learnAnswerPart_(x) {
   if (!tr) return '<p class="ans"><input type="text" class="ans-box" aria-label="Answer" data-k="' + esc(t) + '"> <button type="button" data-do="answer" data-k="' + esc(t) + '">Check</button></p>'; /* because: learn */
   return '<p class="ans">' + esc(tr.given) + ' ' + (tr.ok ? '✓' : '✗') + '</p><div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'; /* because: learn */
 }
+/* A TYPED ANSWER KEPT ON THE PERSON'S OWN RECORD (`persons`: what is known about a person belongs to them): signed in, one press is one row of
+   their submissions (the backend's `submitAnswer`, read back by them and the admins alone); a guest's answer stays in the page. because: persons */
+function learnKeep_(t, x) {
+  const tr = LEARN.tried[t];
+  if (!USER || !USER.personId || !tr) return;
+  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0'); /* the backend's SUBMISSION_ID shape. because: once */
+  api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
+    items: [{ id, key: t, answer: tr.given, verdict: tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons */
+}
