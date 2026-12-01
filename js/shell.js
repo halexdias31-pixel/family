@@ -14,7 +14,7 @@ function stuffItemsBuild_() {
   });
   return out;
 }
-/* THE QUESTIONS Find may ask, in kinds.json's facet order; a record answers by its field (the kind's own label for `kindLabel`). */
+/* THE QUESTIONS Find may ask, in kinds.json's facet order (because: derived); a record answers by its field (the kind's own label for `kindLabel`). */
 const facetOrder_ = () => (ITEM_KINDS.facets || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
 const facetOwn_ = (f, x) => { const v = f.field === 'kindLabel' ? kindOf_(x).label : x[f.field];
   return (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String); };
@@ -33,6 +33,7 @@ function paint() {
   s.innerHTML = signRow_()
     + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(x.value) + ' ×</button>').join(' ') + '</p>' : '')
     + (f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + facetValues(items, f).map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join(' ') + '</p>' : '')
+    /* the first screenful only, so a phone draws at once. because: small */
     + items.slice(0, 50).map(card_).join('');
 }
 const go = () => paint();

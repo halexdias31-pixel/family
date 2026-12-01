@@ -11,12 +11,13 @@ const roleFor_ = (u = USER) => (!u ? ROLES_.guest.tier : rankTier_(rank_(u)));
 const may_ = (what, u = USER) => { const r = roleFor_(u), fixed = mayWord_(what, r, u ? rank_(u) : '', !!(u && u.owner));
   return fixed !== undefined ? fixed : can_(r, 'action', what); };
 /* A GUEST'S WORK IS NOT KEPT (owner, 28 Nov): signed out, a request the guest's tier is refused but a member or the one a guest stands in for may make is never sent. */
+/* because: lawful */
 function guestUnkept_(b) {
   if (USER || !b || !DATA.permissions) return false;
   const G = ROLES_.guest || {}, as = G.as || 'child', me = G.tier || 'anyone';
   if (G.keeps !== false) return false;
-  const it = b.action === 'item' && (b.item || b.kind) ? [['item', (b.item || b.kind) + ':' + (b.door === 'get' ? 'read' : b.door || 'save')]] : [];
-  const r = it.concat([['action', b.action]]).find(([kind, a]) => (DATA.permissions[kind] || {})[a]);
+  const it = b.action === 'item' && (b.item || b.kind) ? [['item', (b.item || b.kind) + ':' + (b.door === 'get' ? 'read' : b.door || 'save')]] : []; /* because: lawful */
+  const r = it.concat([['action', b.action]]).find(([kind, a]) => (DATA.permissions[kind] || {})[a]); /* because: lawful */
   return !!r && !can_(me, r[0], r[1]) && (can_(as, r[0], r[1]) || can_('member', r[0], r[1]));
 }
 function api(body) {
@@ -31,6 +32,7 @@ function load() {
   const got = (window.BOOT_GET || fetch(API + q + '_=' + Date.now(), { cache: 'no-store' })).then(r => (r && r.json ? r.json() : null)).catch(() => null);
   window.BOOT_GET = null;
   const perms = fetch('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : '')).then(r => r.json()).catch(() => []);
+  /* both answers in. because: small */
   return Promise.all([got, perms]).then(([d, p]) => {
     const permissions = (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
     DATA = Object.assign({}, d || {}, { permissions });
