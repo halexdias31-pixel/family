@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the guest check (rule 1.84 by 1.75, owner 28 Nov): signed out, Find holds what a student's does (never anybody's own), a generated maths answer is marked, no save is posted, no price, no admin; --prove breaks each; fails the build */
 /* @family. — tools/guest-all.js THE GUEST CHECK (rule 1.84 by 1.75, owner 28 Nov: "make sure guest has access to everything ... The only thing that
    doesn't happen is none of their work gets saved"). On an iPhone 13, signed out, against a student's phone:
    (1) Find holds every kind a student's does that kinds.json opens to `anyone`, and nothing of a kind it keeps from `anyone` (Settings' Make an account aside);

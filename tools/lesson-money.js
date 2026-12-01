@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — through, places, siblings and money from lessons (rule 1.39, 1.75, owner 28 Nov): another company's lesson shows no price and makes no invoice or pay; a place is one private record (address and leave-by to those it is shared with); Online's Meet link the Join button; siblings share one lesson, one date swaps a learner; the invoice on the booking's first day, the tutor's pay from lessons taught, a cancelled lesson on the next invoice, an open-ended @family lesson (no end date, owner 29 Nov) asks for an end date instead of an invoice, nothing stored; --prove breaks each; fails the build */
 /* @family. — tools/lesson-money.js THROUGH, PLACES, SIBLINGS AND MONEY FROM LESSONS (rule 1.39, 1.75; owner 28 Nov). backend/post-booking.gs
    addLesson / lessons / lessonPaid / lessonSwap / placeSave and backend/booking.gs lessonMoneyPure_ in the backend vm, on made-up people (a
    parent with two children, a tutor, a stranger, the owner), at three clocks; js/map.js dkLessonLine_ / dkLessonBlocks_ for what a Docket

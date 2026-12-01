@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — the backend loads (22 Nov: the site was down): every .gs file run in Apps Script's A–Z order with Google's services stubbed; a top-level line reading a later file's name fails the build */
 /* @family. — tools/backend-loads.js THE BACKEND LOADS (22 Nov: the whole site was down — "Could not sign in"): Apps Script runs every
    .gs file top to bottom in A–Z order before any request, so a top-level line that reads a name a LATER file defines kills every
    request. This loads backend/*.gs in that order with Google's services stubbed, and fails on any error. Run by tools/build.js. */

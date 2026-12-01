@@ -1,45 +1,30 @@
 # The UI check needs playwright; it is a tool, not part of the site.
 node_modules
 
-# Screenshots check/ui.js --shots writes for a human to look at. Regenerated on demand.
-check/shots/
-
 .DS_Store
 Thumbs.db
 *.swp
+__pycache__/
 
 # Generated deliverables — TSV for pasting into the sheet. Not code, not shipped.
 out/
 
 # A payload built by check/live.js is the REAL database — PINs, e-mail addresses, dates of
-# birth. This repository is public. check/live.js refuses to write one in here; this is the belt.
+# birth. This repository is public. check/live.js refuses to write one in here; this is the belt. Screenshots of check/ui.js --shots too.
 check/payload*.json
 check/sheets*.json
-__pycache__/
+check/shots/
 
 # THE LIBRARY'S PRIVATE HALF (397): the words, answers and figures, pulled from the Ledger for the tools and checks.
 # The repository is public and this is exactly what it must never hold. tools/content.js library writes it.
 data-private/
 
-# tools/validate-questions.js keeps each question's verdict by a hash here (hashes and verdicts only). Missing means a full run.
+# Caches tools keep between runs (validate-questions' verdicts by hash, finder-tags' input stamp). Missing means a full run.
 .cache/
-backend/js/
 
 # BUILT ON DEPLOY (owner, 30 Nov): .github/workflows/pages.yml runs `node tools/build.js --fast` and serves these; git holds only their sources.
-# Still committed, though generated: blocks inside hand-edited files; js/finder-tags.js, tools/finder-tags.stamp, data/facet-graph.json and data/gen/ (their generators need data-private/).
+# Each folder's own built files are in that folder's .gitignore (owner, 1 Dec), so parallel jobs never edit one list.
 /bundle/
 /style.css
 /style.min.css
 /stamp.txt
-/js/kinds.js
-/data/settings/kinds.schema.json
-/docs/file-map.md
-/docs/derive-queue.md
-/backend/cards-gen.gs
-/backend/ci-key.gs
-/data/settings/permissions.json
-data/settings/curriculum/*/crawled.json
-data/settings/kinds.schema.json
-/docs/co-change.md
-/backend/*-gen-*.gs
-/docs/css-order.md

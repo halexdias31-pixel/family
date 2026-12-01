@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the spec reader (owner 26 Nov: a country's spec in, the tree out mechanically): data/settings/curriculum/<country>/sources (the gov.uk PDFs' stored text, layouts as data) -> <country>/headings.json, the generated tree sources/tree-<subject>.json, docs/curriculum-diff-<country>.md (switched live only if tagging and generated questions do not fall) and docs/curriculum-gaps.md (statements rules.json matches to no generator); the stored text its manifest's, the same bytes twice and in a fresh process, every statement matched or listed; --prove breaks each; fails the build */
 /* @family. — tools/spec-tree.js THE TREE BY FORMULA (26 Nov, step 1 of "a country's spec goes in, the tree comes out MECHANICALLY"). From the
    readings of tools/spec-read.js (every source of data/settings/curriculum/<country>/sources/), for each country and subject:
      - <country>/headings.json, written (the documents' headings as printed; one-curriculum holds every `ref` to it);

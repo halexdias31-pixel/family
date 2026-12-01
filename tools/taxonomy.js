@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the one-taxonomy check (rule 1.75, owner 21 Nov): data/settings/taxonomy.json -> js/find-finder.js TAXONOMY; a History paper or topic part outside it, or a subject case in the engine, fails the build */
 /* @family. — tools/taxonomy.js THE ONE-TAXONOMY CHECK (rule 1.75, owner 21 Nov: ONE LIBRARY SHAPE BY TAXONOMY; unify batch 3 job L).
    Each subject's levels live in data/settings/taxonomy.json; this writes them into js/find-finder.js (TAXONOMY), whose one engine
    `taxonomyRead_` reads them. A child would notice a paper or card no menu reaches, so this fails the build if a History past paper

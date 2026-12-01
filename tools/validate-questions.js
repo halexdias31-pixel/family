@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the questions marked by the site's own marker -> data/question-status.json (ok / tutor / broken), marking again only questions whose row or marker code changed */
 /* @family. — tools/validate-questions.js: EVERY QUESTION A STUDENT CAN REACH, MARKED BY THE SITE'S OWN MARKER AGAINST ITS OWN KEY (owner, 17 Nov).
    Pure node, no network. Reads data/questions.json joined with data-private/questions.json (and each paper's card, as libJoinPaper_ does),
    loads the app's own functions (library.js libQuestion_, find-marking.js mark_, find-pen.js DRAW_MARK ...) out of js/ into a vm, and gives each

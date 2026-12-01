@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the one-role check (rule 1.75, owner 21 Nov): role words, ranks and may_ rules only in settings.json `roles` and data/settings/roles.js; a twin fails the build */
 /* @family. — tools/one-role.js THE ONE-ROLE CHECK (rule 1.75, owner 21 Nov: unify batch 2, job F): who a person is and what they may do is written
    once — the role list, ranks, tiers, see roles and the fixed `may` words in data/settings/settings.json `roles`, the helpers that
    read them in data/settings/roles.js — and both sides carry the same copy in their generated SHARED block (cards-gen). A parent or child would

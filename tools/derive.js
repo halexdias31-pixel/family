@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — the arbitrariness finder (owner, 29 Nov; mechanical, no AI): data/settings/*.json, style.css, js/, backend/ -> docs/derive-queue.md (duplicated facts, hand orders, hand groupings, typed arithmetic, each typed value classed as given (kinds.json `given_by: "person"`), on/off the style.css scale, or unexplained); report-only: edits no source, never fails the build */
 /* @family. — tools/derive.js THE ARBITRARINESS SCANNER (owner, 29 Nov): mechanical, no AI, REPORT-ONLY. It reads data/settings/*.json, style.css, js/*.js
    and backend/*.gs and lists typed values that could be derived:
      1 duplicated facts  — one significant literal written in two places for one meaning (would be JSON {"$ref":"file#path"}, CSS var(--token))

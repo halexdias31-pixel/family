@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the facts tables (data/chemistry/*.json) -> data/settings/qgen-facts.json: one template per question form, its row picked from the table, and the rules binding each to the statements naming what it asks */
 /* @family. — tools/spec-facts.js QUESTIONS FROM THE FACTS TABLES (owner, 30 Nov: "nothing hand-made"; Science job). The science facts the
    site already holds as data (data/chemistry/elements.json, substances.json, reactions.json) -> data/settings/qgen-facts.json, never edited
    by hand: one template per question form, in data/settings/qgen.json's format (tools/lib/qgen.js serves them with that file's), the row
