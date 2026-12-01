@@ -133,7 +133,7 @@ const LEARN_PIECE = {
   'curve/centred': (it, S) => { const arcs = [];
     S.forEach(s => { if (s.length < 4) return; it.c.forEach((c, i) => { const d = s.map(p => Math.hypot(p[0] - c[0], p[1] - c[1])), r = d.reduce((x, y) => x + y, 0) / d.length;
       if (r >= 1 && d.every(x => Math.abs(x - r) <= 0.5)) arcs.push({ i, r }); }); });
-    const fits = r => it.c.every((c, i) => arcs.some(a => a.i === i && Math.abs(a.r - r) <= 0.5));
+    const fits = r => it.c.every((c, i) => arcs.some(a => a.i === i && Math.abs(a.r - r) <= 0.5)); /* because: learn */
     return it.r != null ? fits(it.r) : it.same ? arcs.some(a => fits(a.r)) : it.c.every((c, i) => arcs.some(a => a.i === i)); }, /* because: learn */
   /* A TRIANGLE (`n` 3) WITH TWO SIDES AND THE ANGLE BETWEEN (`sas` [l1, l2, deg]): three runs, each end meeting another's, one corner of `deg`
      whose sides are l1 and l2 to half a square. because: learn */
