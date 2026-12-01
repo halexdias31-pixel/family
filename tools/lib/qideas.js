@@ -59,7 +59,9 @@ function assign(rows, T) {
    point (an A-Level or OCR paper, a whole-chapter topic) stays unmapped, held at science.budget, which may only fall. */
 const SX = () => require('./sci-ideas.js');
 function scienceQuestions(rows) {
-  const subs = SX().SUBJECTS, sci = new Set(rows.filter(r => r.kind === 'document' && subs[r.subject]).map(r => r.paper_id));
+  /* a paper of Biology, Chemistry or Physics, or a generated set of a science tree (its name a section's: "Forces", "Subject content – Physics") */
+  const subs = SX().SUBJECTS, QG = require('./qgen.js'), E = require('./curriculum.js').entries().filter(e => e.subject === 'science');
+  const sci = new Set(rows.filter(r => r.kind === 'document' && (subs[r.subject] || (String(r.paper_id).startsWith(QG.SET_PREFIX) && E.some(e => QG.nodeOfSet(r.paper_id, e))))).map(r => r.paper_id));
   return rows.filter(r => r.kind === 'question' && sci.has(r.paper_id));
 }
 /* THE POINTS' IDEAS (from the cards) and THE SPEC FILES' q: LINKS (question -> its points, spec order). */
