@@ -15,7 +15,7 @@ function emailOf_(e) {
   const html = (e.heading ? emailP_(esc(S(e.heading)), 'font-size:' + ink.size.title + ';font-weight:bold;color:' + ink.gold) : '')
     + cards.map(c => S(c.html)).join('')
     + lines.map(l => emailP_(emailLinked_(l, ink))).join('')
-    + (btn ? '<p style="margin:' + ink.size.pad + ' 0"><a href="' + esc(S(btn.href)) + '" style="display:inline-block;padding:' + ink.size.gap + ' ' + ink.size.pad + ';border:1px solid ' + ink.gold // base: world:standards (a 1px hairline, the least a screen draws)
+    + (btn ? '<p style="margin:' + ink.size.pad + ' 0"><a href="' + esc(S(btn.href)) + '" style="display:inline-block;padding:' + ink.size.gap + ' ' + ink.size.pad + ';border:' + ink.size.hair + ' solid ' + ink.gold
       + ';color:' + ink.gold + ';text-decoration:none">' + esc(S(btn.label)) + '</a></p>' : '')
     + (e.footer ? emailP_(esc(S(e.footer)), 'margin:' + ink.size.pad + ' 0 0;color:' + ink.dim + ';font-size:' + ink.size.small) : '');
   return { subject: S(e.subject), body: text, htmlBody: emailFrame_(html) };
@@ -41,7 +41,7 @@ function emailFrame_(inner) {
   const ink = digestInk_();
   return digestSlim_(emailDarkDoc_(ink, '<table role="presentation" class="kb" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + ink.page + '" style="background:' + ink.page + '">'
     + '<tr><td align="center" class="kb" bgcolor="' + ink.page + '" style="padding:' + ink.size.gap + ';background:' + ink.page + '">'
-    + '<table role="presentation" class="kb" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="' + ink.page + '" style="width:100%;max-width:600px">' // base: world:standards (600px, the width mail clients lay out)
+    + '<table role="presentation" class="kb" width="' + parseFloat(ink.size.frame) + '" cellpadding="0" cellspacing="0" border="0" bgcolor="' + ink.page + '" style="width:100%;max-width:' + ink.size.frame + '">'
     + '<tr><td class="kb" bgcolor="' + ink.page + '" style="font-family:' + ink.mono + ';font-size:' + ink.size.body + ';line-height:1.5;color:' + ink.ink + ';text-align:left">'
     + '<div class="gs"><div class="gd">' + inner + '</div></div></td></tr></table></td></tr></table>'));
 }

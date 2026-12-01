@@ -619,9 +619,8 @@ function busyHours(tutorName, from, to) {
 }
 
 /* ---------- THE HOURS A BOOKING ASKS FOR, AS THE GRID'S OWN CODES § */
-const DAY_CODE_ = { monday: 'm', mon: 'm', tuesday: 'tu', tue: 'tu', wednesday: 'w', wed: 'w',
-                    thursday: 'th', thu: 'th', friday: 'f', fri: 'f',
-                    saturday: 'sa', sat: 'sa', sunday: 'su', sun: 'su' };
+/* Each day's name and its first three letters, from settings.json `days` (the one list of days and their codes). */
+const DAY_CODE_ = SHARED_SETTINGS.days.reduce((o, [c, n]) => { const w = n.toLowerCase(); o[w] = o[w.slice(0, 'mon'.length)] = c; return o; }, {});
 
 /* ---------- THE CODES A REQUEST SENDS, READ STRICTLY § */
 function slotCodes_(v) {

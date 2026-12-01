@@ -578,8 +578,9 @@ const CLIENT_GROUPS = {
 };
 const STUDENT_GROUPS = {
   /* ---------- THE TWO EXAMS ARE ON THE FIRST PAGE NOW § */
-  'About you': ['first_name','last_name','date_of_birth','photo','exam_small_date','exam_big_date'],
-  'Contact & address': ['email','phone','city','town','borough','postcode','address'],
+  /* A child is a person, said once: the client's own fields, with their date of birth and their two exams. because: persons */
+  'About you': CLIENT_GROUPS['About you'].concat('date_of_birth', 'exam_small_date', 'exam_big_date'),
+  'Contact & address': CLIENT_GROUPS['Contact & address'],
 };
 /* `RESOURCE_GROUPS` WAS HERE — the seven sections of the admin form that relabelled a paper, and `RESOURCE_EDITABLE` was its flattened allow-list. § */
 

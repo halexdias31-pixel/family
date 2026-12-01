@@ -32,7 +32,7 @@ function cssTokens() {
 }
 /* THE EMAIL'S SIZES, FROM THE SAME :root (the one scale): each email size as the token it draws, in px since a mail client reads no var();
    a rem is the browser's 16px (CSS Values: the initial font-size is medium, 16px). because: world:standards */
-const DIGEST_SIZE_TOKENS = { title: 'fs-title', body: 'fs-body', small: 'fs-small', gap: 'gap', pad: 'pad' };
+const DIGEST_SIZE_TOKENS = { title: 'fs-title', body: 'fs-body', small: 'fs-small', gap: 'gap', pad: 'pad', hair: 'hair', frame: 'email-width' };
 function sizeOf() {
   const css = require('./lib/css-src.js').cssSrc(), root = (/:root\s*\{([\s\S]*?)\n\}/.exec(css) || [])[1] || '';
   const raw = {}, re = /--([\w-]+):\s*([^;]+);/g; let m;
