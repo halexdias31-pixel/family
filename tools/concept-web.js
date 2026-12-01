@@ -18,7 +18,7 @@ const { ROOT, main, writeIfChanged } = require('./lib/gen.js');
 const SD = require('./lib/site-data.js');
 const CU = require('./lib/curriculum.js');
 const { usesOf } = require('./lib/premise-uses.js');
-const MD = require('./lib/maths-defs.js');
+const MD = require('./lib/defs.js');
 
 const OUT = 'data/settings/concepts.json';
 const PREMISES = 'data/settings/premises.json';
@@ -146,7 +146,7 @@ function topicTags(concepts, M) {
   const neededBy = {}; concepts.forEach(c => reach(c.id).forEach(x => { neededBy[x] = (neededBy[x] || 0) + 1; }));
   const order = {}; concepts.map(c => c.id).sort((a, b) => dOf(a) - dOf(b) || (neededBy[b] || 0) - (neededBy[a] || 0) || (a < b ? -1 : 1)).forEach((id, i) => { order[id] = i; });
   /* NAME (owner, 1 Dec): a defined concept (data/settings/definitions-maths.json) keeps its own name; any other keeps the parser's name
-     (tools/lib/concept-name.js). Groups and their names are the definitions' (tools/maths-web.js), never Wikidata's. */
+     (tools/lib/concept-name.js). Groups and their names are the definitions' (tools/web-defs.js), never Wikidata's. */
   const CN = require('./lib/concept-name.js'), K = CN.commands(concepts.filter(c => c.from === 'statement').map(c => c.name));
   /* NO WORLD NAMES (owner, 1 Dec): a defined concept keeps its own name (a premise's, before any colon); none come from Wikidata. */
   const defined = new Set(concepts.filter(c => c.needs.some(n => n.rule === 'defined') || c.from === 'premise').map(c => c.id));
