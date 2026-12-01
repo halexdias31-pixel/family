@@ -84,7 +84,7 @@ function tdYear_(y) {
     const d = D(yy, mo + 1, 0); return add(d, -((d.getDay() - wd + 7) % 7));
   };
   const fri = d => add(d, -((d.getDay() - 5 + 7) % 7)), mon = d => add(d, (8 - d.getDay()) % 7);
-  const octMon = nth(y, 9, 1, -1), octHalf = octMon.getDate() + 4 > D(y, 10, 0).getDate() ? add(octMon, -7) : octMon;
+  const octMon = nth(y, 9, 1, -1), octHalf = octMon.getDate() + 4 > D(y, 10, 0).getDate() ? add(octMon, -7) : octMon; /* because: derived */
   let xmas = fri(D(y, 11, 21)); if (xmas.getDate() < 16) xmas = D(y, 11, 20);
   let jan = mon(D(y + 1, 0, 2)); if (jan.getDate() <= 3 && D(y + 1, 0, 1).getDay() % 6 === 0) jan = add(jan, 1);
   const feb = mon(D(y + 1, 1, 12)), eas = tdEaster_(y + 1), gf = add(eas, -2), em = add(eas, 1);
