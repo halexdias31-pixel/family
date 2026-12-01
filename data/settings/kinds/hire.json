@@ -1,0 +1,17 @@
+{
+ "source": "HIRING (task, 1 Dec; because: persons — each person chooses their own way, a person does things for an end): a person agrees to work for another in exchange for something agreed. Nothing is typed twice: each hire is worked out from records already kept (`make`) — a teacher's agreement with the business (the tutor's signed terms), and each lesson, where a family has a teacher work for them through the business. A chain of any depth is the same rule: the business that a family hires has hired the teacher. Drawn by the one view rule; what is given in exchange is a price, hidden from those who may not see prices (never a child).",
+ "audience": ["signedIn"],
+ "find": { "label": "hiring", "facets": ["forLabel", "kindLabel"] },
+ "make": [
+  { "kind": "tutor", "when": "termsAt", "map": { "personId": "personId", "name": "name", "worker": "name", "agreed": "termsAt", "terms": "termsVersion" }, "set": { "for": "@family." } },
+  { "kind": "docket", "when": "tutorId", "map": { "personId": "tutorId", "name": "title", "worker": "tutor", "for": "learner", "through": "through", "agreed": "start", "exchange": "totalPence" } }
+ ],
+ "list": { "fields": [ { "f": "personId", "type": "text" }, { "f": "worker", "type": "text" }, { "f": "for", "type": "text" }, { "f": "through", "type": "text" }, { "f": "agreed", "type": "text" }, { "f": "terms", "type": "text" }, { "f": "exchange", "type": "number" } ] },
+ "card": { "because": "small", "hide": ["personId"] },
+ "see": {
+  "hide": {
+   "because": "persons",
+   "prices": ["exchange"]
+  }
+ }
+}
