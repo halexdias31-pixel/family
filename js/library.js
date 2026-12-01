@@ -104,12 +104,7 @@ function libIntern_(rows) {
   });
   return rows;
 }
-/* WHAT THE SITE CAN MARK (owner, 17 Nov): data/question-status.json, written by tools/validate-questions.js — each question's
-   `ok` (marked here), `tutor` (level-marked: the tutor marks it) or `broken` (not offered to a student; an admin sees it "not ready").
-   Stamped on each row as `q_status`; a file that did not come hides nothing. */
-async function libStatus_() {
-  try { const f = await dataFile_('data/question-status.json', { wait: LIB_ANSWER, what: 'the question status file' }); return (f && f.status) || {}; } catch (e) { return {}; }
-}
+/* WHAT THE SITE CAN MARK (owner, 17 Nov): each slice carries its rows' status (tools/split-library.js), set on the row as `q_status`. */
 const qStatus_ = x => libS((x && x.row && x.row.q_status) || (x && x.q_status));
 /* WHAT FIND SHOWS (owner, 26 Nov): settings.json `library.show` — a list of what is listed: "generated", the @family generated sets (P-FAM-GEN-*);
    "past-papers" (owner, 26 Nov, for now), an exam board's own sitting: the paper's row names an exam_board AND a year (AQA, Edexcel, OCR, the STA's SATs),
@@ -139,23 +134,71 @@ function libShown_(x) {
 }
 /* ONE TEST, read wherever questions are listed for a person: a broken question is an admin's alone */
 const qOffered_ = x => qStatus_(x) !== 'broken' || (typeof myRole_ === 'function' && myRole_() === 'admin');
+/* A SCREEN DOWNLOADS ONLY WHAT IT SHOWS (1 Dec: 27 MB on the owner's iPhone): data/q/index.json (tools/split-library.js) holds every paper's
+   card, the papers that hold questions and one entry per slice (subject, level, source — Find's own first facets); the rows come a slice at a
+   time, the slice a Find path names first, the rest only when the phone is idle. Each slice is merged off the screen's back, one at a time. */
+const LIBQ = { index: null, got: new Set(), flying: new Map(), held: null, idle: 0 };
 async function libraryRowsAsk_() {
-  let rows = null;
-  const status = libStatus_();
-  /* ---------- A FILE THAT DID NOT ARRIVE IS NOT AN EMPTY LIBRARY § */
+  let idx = null;
   try {
-    const early = window.BOOT_LIB || null;
     window.BOOT_LIB = null;
-    rows = await libFile_(early, 'data/questions.json', 'the question file');
+    idx = await libFile_(null, 'data/q/index.json', 'the question index');
   } catch (e) {
     LIBRARY_FAILED = why_(e);
   }
-  /* AN EMPTY ARRAY IS A REAL ANSWER and is left alone — the file legitimately parses to `[]` on a
-     fresh clone. Only a throw or a refusal sets the flag, so "empty" and "absent" stay different. */
-  if (Array.isArray(rows)) { const st = await status; rows.forEach(r => { const v = r && st[r.row_id]; if (v) r.q_status = v; }); }
-  LIBRARY_ROWS = Array.isArray(rows) ? libIntern_(libJoinPaper_(rows, LIB_JOIN())) : [];
-  if (Array.isArray(rows)) LIBRARY_FAILED = '';
+  if (idx && Array.isArray(idx.cards)) {
+    LIBQ.index = idx; LIBQ.held = new Set(idx.held || []);
+    LIBRARY_ROWS = libIntern_(idx.cards);
+    LIBRARY_FAILED = '';
+    libIdleFill_();
+  } else LIBRARY_ROWS = [];
   return LIBRARY_ROWS;
+}
+/* THE SLICES A PATH NAMES: every slice whose subject (and level, when one is picked) matches the chips; none picked, none fetched. */
+function libSlicesFor_(filters) {
+  const idx = LIBQ.index; if (!idx) return [];
+  const on = (field) => (filters || []).filter(f => f && !f.any && f.field === field).map(f => norm(String(f.value)));
+  const subj = on('subject'), lvl = on('level');
+  if (!subj.length) return [];
+  return idx.slices.filter(s => subj.some(v => norm(s.subject).indexOf(v) >= 0 || v.indexOf(norm(s.subject)) >= 0)
+    && (!lvl.length || !s.level || lvl.some(v => norm(s.level).indexOf(v) >= 0)));
+}
+/* ONE SLICE IN: its rows joined to their papers, its status on each row, appended; then Find is drawn again once. */
+function libSlice_(s) {
+  if (LIBQ.got.has(s.file)) return Promise.resolve(false);
+  if (LIBQ.flying.has(s.file)) return LIBQ.flying.get(s.file);
+  const p = dataFile_(s.file, { wait: LIB_ANSWER + LIB_BODY, what: 'the ' + s.subject + ' questions' }).then(f => {
+    LIBQ.flying.delete(s.file);
+    if (!f || !Array.isArray(f.rows) || !LIBRARY_ROWS) return false;
+    LIBQ.got.add(s.file);
+    const st = f.status || {};
+    f.rows.forEach(r => { const v = r && st[r.row_id]; if (v) r.q_status = v; });
+    const ids = new Set(f.rows.map(q => q && q.paper_id));
+    const cards = LIBRARY_ROWS.filter(r => r && r.kind === 'document' && ids.has(r.paper_id));
+    const rows = libIntern_(libJoinPaper_(cards.concat(f.rows), LIB_JOIN())).slice(cards.length);
+    for (const r of rows) LIBRARY_ROWS.push(r);
+    return true;
+  });
+  LIBQ.flying.set(s.file, p);
+  return p;
+}
+/* A PATH'S SLICES, then one repaint of the library into the payload (shell-load.js `libraryGrew_`). */
+function libSliceWant_(filters) {
+  const want = libSlicesFor_(filters).filter(s => !LIBQ.got.has(s.file));
+  if (!want.length) return Promise.resolve(false);
+  return Promise.all(want.map(libSlice_)).then(any => { if (any.some(Boolean) && typeof libraryGrew_ === 'function') libraryGrew_(); return any.some(Boolean); });
+}
+/* THE REST WHEN NOTHING ELSE WANTS THE WIRE: smallest first, one at a time, each after the phone has been idle; one repaint per few slices. */
+function libIdleFill_() {
+  if (LIBQ.idle || typeof setTimeout !== 'function') return;
+  const later = f => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 8000 }) : setTimeout(f, 1500));
+  let since = 0;
+  const step = () => {
+    const s = LIBQ.index && LIBQ.index.slices.filter(x => !LIBQ.got.has(x.file)).sort((a, b) => a.bytes - b.bytes)[0];
+    if (!s) { LIBQ.idle = 0; if (since && typeof libraryGrew_ === 'function') libraryGrew_(); return; }
+    libSlice_(s).then(ok => { if (ok && ++since >= 8) { since = 0; if (typeof libraryGrew_ === 'function') libraryGrew_(); } LIBQ.idle = setTimeout(() => later(step), 400); });
+  };
+  LIBQ.idle = setTimeout(() => later(step), 10000);
 }
 
 /* THE OTHER THREE TABS OF `Library`, AND BOTH STEPS ARE TAKEN. § */
@@ -549,6 +592,7 @@ function libraryInto_(d, rows) {
   /* A PAPER'S COVER WITH NO QUESTION UNDER IT IS HIDDEN UNTIL ITS QUESTIONS ARE IMPORTED (O6): one rule here, not a flag per row. */
   const held = new Set();
   rows.forEach(r => { if (r && norm(r.kind) === 'question' && libOn(r.active)) held.add(libS(r.paper_id)); });
+  if (typeof LIBQ !== 'undefined' && LIBQ.held) LIBQ.held.forEach(id => held.add(id));   /* a paper whose slice is not here yet still shows */
   rows.forEach(r => {
     if (!libS(r.row_id) || !libOn(r.active)) return;
     if (norm(r.kind) === 'document' && !held.has(libS(r.paper_id))) return;
