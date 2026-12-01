@@ -174,8 +174,8 @@ const PAGE_HOME = {
 /* THE HREFS ARE index.html's OWN, each with its file's hash (tools/app-icons.js); a later change to them is put back from what the page loaded with. */
 const BRAND_ICON_HREF_ = {};
 function applyBrandIcon_() {
-  ['favicon', 'favicon-ios'].forEach(id => {
-    const el = document.getElementById(id); if (!el) return;
+  document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(el => {
+    const id = el.getAttribute('rel');
     if (!BRAND_ICON_HREF_[id]) BRAND_ICON_HREF_[id] = el.getAttribute('href');
     if (el.getAttribute('href') !== BRAND_ICON_HREF_[id]) el.setAttribute('href', BRAND_ICON_HREF_[id]);
   });
