@@ -1,7 +1,7 @@
 /* @family. — js/learn.js THE LIBRARY AND THE QUESTIONS AS KINDS (owner, 1 Dec: the one axiom, `learn`). The papers, the textbooks and the
    questions are records like any other, drawn by the one view rule (view.js) and the one access rule (access.js); nothing here draws a screen.
    Where they come from is each kind's own fact (kinds.json `sheet.lib`): the index (question `slices`, built by tools/split-library.js) when
-   the viewer is first shown anything, a slice of questions once the cards left in view fit in one slice's bytes, and a record's words
+   the viewer is first shown anything, a slice of questions once the cards left in view fit in the bytes of one slice, and the words of a record
    (`lib_has`) only when its card is on the screen. because: learn */
 const LEARN = { asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {} };
 const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
