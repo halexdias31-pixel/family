@@ -84,16 +84,20 @@ const marksEach = text => text.split('\n').map(l => !/total for/i.test(l) && /[[
 const marksSum = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const html = s => s.split('\n').map(l => '<p>' + esc(l) + '</p>').join('');
-/* A PAPER WITH NO TEXT LAYER (a scan) is read by OCR, page by page, and parsed like the rest; its text is cached beside the PDF */
+/* A PAGE WITH NO TEXT OF ITS OWN (a scan, or words drawn as shapes) is read by OCR and parsed like the rest: a page is OCR'd when its
+   text layer holds nothing but furniture -- page numbers, barcodes, marks, and lines every other page repeats. Cached beside the PDF. */
 const pdfText = file => {
-  const t = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
-  if (t.replace(/\s/g, '').length > 3000) return t; /* a real paper prints tens of thousands; a scan only its cover's few lines */
-  const ocr = file + '.ocr.txt'; if (fs.existsSync(ocr)) return fs.readFileSync(ocr, 'utf8');
+  const t = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 }), pages = t.split('\f');
+  const seen = new Map(); pages.forEach(p => new Set(p.split('\n').map(l => l.trim()).filter(Boolean)).forEach(l => seen.set(l, (seen.get(l) || 0) + 1)));
+  const own = p => words(p).split('\n').filter(l => l && (seen.get(l) || 0) < Math.max(3, pages.length / 2) && !/^[\[(]?\d{0,3}\s*marks?\]?$|^(?:either|or)$/i.test(l));
+  const bare = pages.map((p, i) => i < pages.length - 1 && !own(p).length);
+  if (!bare.some(Boolean)) return t;
+  const ocr = file + '.ocr2.txt'; if (fs.existsSync(ocr)) return fs.readFileSync(ocr, 'utf8');
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ocr-'));
   try {
-    execFileSync('pdftoppm', ['-r', '300', '-gray', '-png', file, path.join(tmp, 'p')]);
-    const pages = fs.readdirSync(tmp).filter(f => f.endsWith('.png')).sort();
-    const out = pages.map(f => execFileSync('tesseract', [path.join(tmp, f), '-', '--psm', '6', '-c', 'preserve_interword_spaces=1'], { encoding: 'utf8', maxBuffer: 1 << 26 })).join('\f');
+    const out = pages.map((p, i) => { if (!bare[i]) return p;
+      execFileSync('pdftoppm', ['-r', '300', '-gray', '-png', '-f', String(i + 1), '-l', String(i + 1), '-singlefile', file, path.join(tmp, 'p')]);
+      return execFileSync('tesseract', [path.join(tmp, 'p.png'), '-', '--psm', '6', '-c', 'preserve_interword_spaces=1'], { encoding: 'utf8', maxBuffer: 1 << 26 }); }).join('\f');
     fs.writeFileSync(ocr, out); return out;
   } catch (e) { return t; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
