@@ -7,7 +7,7 @@ function findFiles(root) {
   const m = /window\.FILES\s*=\s*\[([\s\S]*?)\]/.exec(html);
   const names = m ? [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]).filter(n => /^find(-|$)/.test(n)) : [];
   if (!names.length) throw new Error('tools/find-src.js: no find pieces in index.html window.FILES');
-  return names.map(n => 'js/' + n + '.js');
+  return names.map(n => 'js/' + n + '.js').filter(f => fs.existsSync(path.join(root || ROOT_, f)));   /* a piece just deleted waits for files-order, never a crash */
 }
 /* Joined with nothing between: each piece already ends in a newline. AND js/shared.js after them (unification 2): what Find shares with the
    backend (levelsIn_, statusOf_ and the rest) lives there once, still part of Find's text. */

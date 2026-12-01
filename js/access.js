@@ -1,0 +1,31 @@
+/* @family. — js/access.js THE ONE ACCESS RULE (owner, 1 Dec: "make it all derived"; docs/root-plan.md). What a viewer may see is decided here
+   and nowhere else: their role from their own record (`roleFor_`, data-who.js), the permissions rows (`can_`), each kind's `see` (kinds.json).
+   The backend's gate is the real guard (it never sends a child's data to anyone but the child, parents, tutors, admins); this only decides
+   what is drawn of what was sent. because: lawful */
+
+/* THE AGE OF MAJORITY IN UK LAW. because: lawful */
+const ADULT_AGE_ = 18;
+const kindSee_ = k => ((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[k] || {}).see || {});
+/* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */
+const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[m ? m.kind : (x || {}).kind]);
+  if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
+/* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's
+   one row — it is a library card (its Find label is the `libcard` kind's own); a question's answer never by the library row. */
+const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guestMay_(x.kind, role)
+  || (guestMay_('library', role) && x.kind !== 'answer' && x.kind !== 'question' && typeof kindOf_ === 'function'
+    && kindOf_(x).label === (((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).libcard || {}).find || {}).label || null)));
+/* MAY A GUEST READ THIS (a kind, or the library): its one permissions row, `item` <what>:read for `anyone`. */
+const guestMay_ = (what, role = 'anyone') => typeof can_ === 'function' && can_(role, 'item', what + ':read');
+/* THE FIELDS A VIEWER'S ROLE CANNOT SEE (kinds.json `see.hide`: `prices` unless may_('prices') — never a child — and `admin` unless an admin). */
+const roleHides_ = (prices, admin, u = USER) => (typeof may_ === 'function' && !may_('prices', u) ? prices || [] : []).concat(typeof may_ === 'function' && may_('admin', u) ? [] : admin || []);
+const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.prices, h.admin, u); };
+/* A ROW AS THE VIEWER MAY SEE IT: a copy without those fields, so no drawer can print one. */
+const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };
+/* MAY THIS VIEWER SEE IT: a record, or (with `field`) one of its fields. Signed in, every record the backend sent is theirs to see; signed out,
+   only what a row opens to `anyone` — a guest is never handed anybody's own data. */
+function sees_(x, field, u = USER) {
+  if (!x) return false;
+  if (field) return kindHides_(x.kind, u).indexOf(field) === -1;
+  if (u) return true;
+  return readable_('anyone', x);
+}
