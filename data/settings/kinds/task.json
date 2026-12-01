@@ -1,8 +1,7 @@
 {
  "facets": [
   {"field": "taskList", "label": "list", "sort_order": 20.74, "note": "a task (owner, 17 Nov): its list", "active": true},
-  {"field": "taskRepeat", "label": "repeats", "sort_order": 20.75, "note": "a task: never, daily, weekly, monthly, yearly", "active": true},
-  {"field": "taskDone", "label": "done", "sort_order": 20.76, "note": "a task: yes or no", "active": true}
+  {"field": "taskRepeat", "label": "repeats", "sort_order": 20.75, "note": "a task: never, daily, weekly, monthly, yearly", "active": true}
  ],
  "shape": "Card", "bodyAs": "item",
  "list": {
@@ -43,15 +42,6 @@
     "f": "list",
     "type": "text",
     "max": 80
-   },
-   {
-    "f": "done",
-    "type": "choice",
-    "options": [
-     "no",
-     "yes"
-    ],
-    "def": ""
    }
   ]
  },
@@ -66,7 +56,6 @@
    "due",
    "repeat",
    "list",
-   "done",
    "person_id",
    "booking_id",
    "item_id"
@@ -80,13 +69,11 @@
    "forLabel",
    "kindLabel",
    "taskList",
-   "taskRepeat",
-   "taskDone"
+   "taskRepeat"
   ],
   "facetCols": {
    "taskList": "list",
-   "taskRepeat": "repeat",
-   "taskDone": "done"
+   "taskRepeat": "repeat"
   }
  },
  "card": {
@@ -101,13 +88,7 @@
    "person_id",
    "booking_id",
    "item_id"
-  ],
-  "tick": {
-   "f": "done",
-   "on": "yes",
-   "off": "no",
-   "label": "done"
-  }
+  ]
  },
  "audience": [],
  "forms": {
@@ -166,21 +147,6 @@
      "f": "list",
      "type": "text",
      "label": "list"
-    },
-    {
-     "f": "done",
-     "type": "choice",
-     "label": "done",
-     "options": [
-      {
-       "v": "no",
-       "t": "No"
-      },
-      {
-       "v": "yes",
-       "t": "Yes"
-      }
-     ]
     },
     {
      "f": "person_id",

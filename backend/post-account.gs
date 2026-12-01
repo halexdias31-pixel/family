@@ -355,17 +355,16 @@ function todoBase_(cell) {
    declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each field's type and size, what an item needs.
    `whole` makes every item whole, each field in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
    already has and only puts right what is out of shape (the docket's save, a task or food row as sent), so a save never changes good data.
-   The list's own save (`L.save`) also drops what has gone (`gone`: a one-off ticked before today, London's; a daily item keeps its `doneOn`). */
+   No done state (owner, 1 Dec): a past one-off drops out of the Docket when read (dkSort_), never by a write. */
 function listTidy_(kind, items, how) {
   const L = LIST_KINDS[kind];
   if (!L) throw new Error('listTidy_: ' + kind + ' is not a list kind (kinds.json `list`)');
   how = how || L.save;
-  const whole = how === 'whole', G = L.gone;
+  const whole = how === 'whole';
   let rows = Array.isArray(items) ? items : [];
   if (whole && L.most) rows = rows.slice(0, L.most);
   rows = rows.map((it, n) => listItemTidy_(L, it, whole, n));
   if (whole && L.need) rows = rows.filter(it => L.need.some(f => it[f]));
-  if (G && how === L.save) { const today = todayIso_(); rows = rows.filter(it => !it || !!it[G.daily] || !it[G.done] || !it[G.on] || String(it[G.on]) >= today); }
   return rows;
 }
 function listItemTidy_(L, it, whole, n) {
@@ -658,8 +657,8 @@ function postDocketImport_(body, action, began) {
 }
 
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
-   Siri Shortcuts, ChatGPT or Gemini; `&do=done&what=<words>` ticks the best match, `&do=add&what=<words>` adds an undated one-off. The order is the
-   site's (dkSort_, dkNowNextOf_, dkSay_, dkMatch_, dkTick_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
+   Siri Shortcuts, ChatGPT or Gemini; `&do=add&what=<words>` adds an undated one-off (no tick: owner, 1 Dec). The order is the
+   site's (dkSort_, dkNowNextOf_, dkSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
    repo or a log; the owner sees it, or makes a new one, on the Docket (action docketAddress). tools/docket-address.js checks it. */
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
 /* THE ROTATING LINES' ROWS (owner, 28 Nov; kinds.json docket.list.rotate): each key's spec and its list's rows ({ name, group, styles, place }), read from
@@ -678,25 +677,9 @@ const docketPoolsSet_ = () => { const p = docketPools_(); Object.keys(DK_POOLS).
 function docketAnswer_(items, now, q, leaves) {
   const act = S(q && q.do).toLowerCase(), what = S(q && q.what).slice(0, SHARED_SETTINGS.limits.docketTextMax);
   let said = '', changed = false;
-  if (act === 'done' || act === 'add') {
+  if (act === 'add') {
     if (!what) said = text_('dk-say-what');
-    else if (act === 'done') {
-      /* Several in one `what` ("water, protein and floss"); one alone is a list of one. Each part ticks its best unticked match (dkMatch_);
-         one already done this third is said so, not re-ticked; the answer is one sentence for Siri to read. */
-      const parts = what.split(/\s*(?:,|&|\+|\n|\band\b|\bplus\b)\s*/i).map(w => w.trim()).filter(Boolean), ticked = [], already = [], missed = [];
-      const list = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' ' + text_('dk-say-and') + ' ' + a[a.length - 1] : a[0]);
-      parts.forEach(w => {
-        const g = dkSort_(items, now, leaves), open = g.open.concat(g.later, g.missed), k = dkMatch_(open.map(i => items[i].title), w);
-        if (k >= 0) { dkTick_(items, open[k], true, now); changed = true; ticked.push(items[open[k]].title); return; }
-        const done = items.map((it, i) => i).filter(i => items[i] && dkIsDone_(items[i], now)), d = dkMatch_(done.map(i => items[i].title), w);
-        if (d < 0) missed.push(w);
-        else if (ticked.indexOf(items[done[d]].title) < 0 && already.indexOf(items[done[d]].title) < 0) already.push(items[done[d]].title);
-      });
-      said = [ticked.length ? text_('dk-say-ticked', { title: list(ticked) }) : '', already.length ? text_('dk-say-already', { title: list(already) }) : '',
-        missed.length ? text_('dk-say-no-match', { what: list(missed) }) : ''].filter(Boolean).join(' ');
-      if (!parts.length) said = text_('dk-say-what');
-      return { say: said, items: items, changed: changed };
-    } else { items.push({ title: what }); changed = true; said = text_('dk-say-added', { title: what, name: 'Docket' }); }
+    else { items.push({ title: what }); changed = true; said = text_('dk-say-added', { title: what, name: 'Docket' }); }
   }
   return { say: (said ? said + ' ' : '') + dkSay_(dkNowNextOf_(items, now, leaves)), items: items, changed: changed };
 }
@@ -710,7 +693,7 @@ function docketSame_(a, b) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-/* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; a tick or add saved as saveTodo saves (todoTidy_, postSavePerson_). */
+/* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (todoTidy_, postSavePerson_). */
 function docketAddress_(p) {
   const say = s => ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
   if (!docketSame_(p.docket, PropertiesService.getScriptProperties().getProperty(DOCKET_TOKEN_KEY))) return say(text_('err-docket-token'));
