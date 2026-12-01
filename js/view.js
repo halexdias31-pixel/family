@@ -66,7 +66,7 @@ const fieldSay_ = (k, p, v) => {
   const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)));
   return new Intl.DateTimeFormat(locale_(), Object.assign({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }, m[4] ? { hour: '2-digit', minute: '2-digit' } : {})).format(d); }; /* because: world:standards */
 const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || typeof v === 'boolean' || fieldInner_(p) || fieldMachine_(p, v, r) || fieldDef_(k, p).type === 'flag'
-  || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v)) || !sees_({ kind: k }, p) ? null
+  || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v)) || !sees_(Object.assign({}, r, { kind: k }), p) ? null
   : { type: 'text', text: fieldWords_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
 
 /* A KIND'S OWN ROWS, ASKED (kinds.json `ask.from`): each ask's answer followed down its `path` (a string on the way is read as JSON, a list is

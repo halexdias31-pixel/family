@@ -6,12 +6,20 @@
  "hours": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
  "roles": {
   "_about": "THE ROLES (owner, 17 Nov), one place: `ids` in order of precedence (the first a person holds is their main role) — each its label, the old words that mean it (`aliases`), what the app calls it (`app`), its rank (people.gs rankOf; a `pending` tutor keeps their other rank), the permission tier its rank maps to (actions.json `roles`), whether a person may tick it for themselves (`self`), and `signIn: false` for a role that never signs in (a contact, owner 17 Nov: a person with no account, never listed, who may have facts; authWhoIs_ gives such a row no token). `default` is a blank role cell; `guest` is nobody signed in: they see and use what `as` (a student) does, but `keeps: false`, nothing they do is sent to be saved (owner, 28 Nov; js/shell-click.js `guestUnkept_`), and as a child may be behind the screen, no prices (`may.prices`). `titles` decide nothing. `tiers` and `ranks` are each in order, lowest first. `notify`: the roles an email reaches somebody by (constants.gs NOTIFY_ALL_ROLES). `form`: the roles the admin's people form ticks, in the order it draws them (people.gs PEOPLE_ROLES_).",
+  "_serves": "WHAT EACH PART LOOKS AFTER (consequence pass, 1 Dec; because: persons, lawful): `serves` (by role id, `guest` signed out) names the ends (tools/kinds.js ENDS, and exchange for money) whose fields a role is sent on rows it is no party to: a teacher what serves the teaching, a carer what looking after needs; a role with none (admin, the keeper) is sent all.",
   "ids": {
    "admin": {"label": "Admin", "aliases": ["administrator"], "rank": "admin", "tier": "admin", "self": false},
    "tutor": {"label": "Tutor", "aliases": ["teacher"], "rank": "staff", "tier": "member", "self": true, "pending": true, "say": "You teach here. Teaching starts with \"Apply to teach\" on Tutor settings."},
    "client": {"label": "Client", "aliases": ["parent", "guardian"], "app": "parent", "rank": "client", "tier": "member", "self": true, "say": "A parent or payer. You book and pay for sessions."},
    "student": {"label": "Student", "aliases": ["kid", "child", "pupil"], "app": "kid", "rank": "student", "tier": "child", "self": true, "say": "You are the one learning. Only @family. can change a student account back."},
    "contact": {"label": "Contact", "aliases": [], "rank": "contact", "tier": "anyone", "self": false, "signIn": false}
+  },
+  "serves": {
+   "tutor": ["knowing", "again", "teaching", "site"],
+   "client": ["knowing", "again", "teaching", "own", "site", "exchange"],
+   "because": "persons",
+   "student": ["knowing", "again", "teaching", "own", "site"],
+   "guest": ["knowing", "teaching", "site"]
   },
   "default": "client",
   "guest": {"rank": "out", "tier": "anyone", "as": "child", "keeps": false},
