@@ -18,7 +18,7 @@ function signDigit_(d) {
     SIGN.busy = false; SIGN.pin = [];
     if (!d || d.error || !d.success) { SIGN.said = (d && d.error) || ''; paint(); return; }
     USER = Object.assign({}, d); if (!USER.name) USER.name = d.handle || who;
-    SIGN.step = ''; saveUser_(); load();
+    SIGN.step = ''; saveUser_(); load().then(kindAsks_);
   }).catch(() => { SIGN.busy = false; SIGN.pin = []; paint(); });
 }
 function signOut_() { USER = null; SIGN.step = ''; SIGN.pin = []; saveUser_(); STUFF.filters = []; load(); }

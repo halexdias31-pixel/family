@@ -17,7 +17,7 @@ function stuffItemsBuild_() {
   /* WHAT SERVES THE SAME END BELONGS TOGETHER: the records grouped by their kind's end (tools/kinds.js `endsOf`, derived), so the kinds'
      chips and the cards come end by end; within an end, as they came. because: persons */
   const at = x => (ITEM_KINDS.ends || []).indexOf((ITEM_KINDS.endOf || {})[x.kind]);
-  return out.map((x, i) => [at(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(e => e[2]);
+  return out.map((x, i) => [at(x), i, x]).sort((a, b) => a[0] - b[0] || byTime_(a[2], b[2]) || a[1] - b[1]).map(e => e[2]);
 }
 /* THE QUESTIONS Find may ask, in kinds.json's facet order (because: derived); a record answers by its field (the kind's own label for `kindLabel`). */
 const facetOrder_ = () => (ITEM_KINDS.facets || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
@@ -38,7 +38,7 @@ const writingWeights_ = items => items.map(() => 1);
 const kept_ = items => items.filter(x => STUFF.filters.every(f => facetOwn_({ field: f.field }, x).indexOf(f.value) !== -1));
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: learn */
-const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(A && !LEARN.tried[learnWire_(x)] ? [A.key, A.accept] : []); };
+const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS_()[x.kind] || {}).card || {}).hide || []).concat(A && !LEARN.tried[learnWire_(x)] ? [A.key, A.accept] : []); };
 /* PLAY (kinds.json `card.link`, media): the record's link opened in its own site's official player, in its own tab; nothing is downloaded. because: lawful */
 const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u = f && String(x[f] || '');
   return u && /^https?:\/\//i.test(u) ? '<p><a class="play" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(text_('play')) + '</a></p>' : ''; }; /* because: lawful */
@@ -77,4 +77,4 @@ const DO_ = {
     if (!box || !x || !String(box.value).trim()) return; LEARN.tried[el.dataset.k] = { given: box.value, ok: learnCheck_(x, box.value) }; paint(); },
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) DO_[el.dataset.do](el); });
-document.addEventListener('DOMContentLoaded', () => { paint(); load(); });
+document.addEventListener('DOMContentLoaded', () => { paint(); load().then(kindAsks_); });

@@ -380,5 +380,21 @@
     }
    ]
   }
+ },
+ "ask": {
+  "say": "EACH PERSON'S DOCKET (task, 1 Dec; because: persons): their own items, read fresh from their own todo cell (docketImport `read`; else the copy on their own record from sign-in), and the lessons they are part of, each one record sent as its viewer may see it (postLessons_: a child no price). Read by js/view.js kindAsks_; nothing is proposed by the site.",
+  "from": [
+   { "action": "docketImport", "body": { "read": true }, "path": ["todo", "lists", "items"], "mine": ["todo", "lists", "items"] },
+   { "action": "lessons", "path": ["lessons"] }
+  ]
+ },
+ "order": ["dates", "start", "date", "from"],
+ "see": {
+  "hide": {
+   "prices": ["totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid"]
+  }
+ },
+ "card": {
+  "hide": ["id", "dates", "rdate", "exdate", "moved", "learnerId", "learners", "payerId", "tutorId", "placeId", "as", "swaps", "who", "doneOn", "picks", "pick", "marks", "markOn", "tracks", "rotate", "of", "chose", "choseOn", "weight", "standing", "runs", "kind"]
  }
 }
