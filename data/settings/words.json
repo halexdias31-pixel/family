@@ -1,11 +1,9 @@
 {
  "_about": "ALL USER-FACING WORDING (foundation 3): one key, one text; read through text_(key, vars) in core.js, whose copy tools/words.js --write keeps. {name} is filled from vars. Owner-edited text that lives in sheets stays there.",
  "words": {
-  "tutor-summary": "Teaches {subjects} at {levels}, in {place}.",
-  "tutor-summary-noplace": "Teaches {subjects} at {levels}.",
-  "tutor-summary-nolevel": "Teaches {subjects}, in {place}.",
-  "tutor-summary-subjects": "Teaches {subjects}.",
   "teaching-since": "Teaching since {year}",
+  "qualified-since": "Qualified since {year}",
+  "teaches-to": "{subject} to {level}",
   "travels-km-from": "Travels {km} km from {town}",
   "dbs-checked-on": "DBS checked {date}",
   "dbs-checked": "DBS checked",

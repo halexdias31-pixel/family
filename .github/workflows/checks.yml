@@ -55,7 +55,7 @@ jobs:
           if [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only "$(git merge-base HEAD origin/main)" HEAD | grep -qvE '^docs/|\.md$'; then
             echo "only docs changed: checks skipped"; exit 0; fi
           mkdir -p ../logs; pids=""
-          for c in guest-all one-action-roles profile-roles archive-move one-role one-price lesson-book lesson-money docket-address docket-onelist docket-private docket-render answers-attached pin-hash one-fact ids-kept; do
+          for c in version-one guest-all one-action-roles profile-roles archive-move one-role one-price lesson-book lesson-money docket-address docket-onelist docket-private docket-render answers-attached pin-hash one-fact ids-kept; do
             ( s=$SECONDS; node tools/$c.js > ../logs/$c.log 2>&1; r=$?; echo "$r $((SECONDS-s))s" > ../logs/$c.rc ) & pids="$pids $!"
           done
           wait $pids

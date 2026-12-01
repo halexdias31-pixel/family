@@ -3,6 +3,8 @@ const QUIET_FIELD = { autocomplete: 'off', autocorrect: 'off', autocapitalize: '
   'data-lpignore': 'true', 'data-1p-ignore': 'true', 'data-form-type': 'other', 'data-bwignore': 'true' };
 function quietField_(el) {
   if (!el || !el.setAttribute || !/^(INPUT|TEXTAREA)$/.test(el.tagName)) return;
+  /* A FIELD WHOSE MEANING THE STANDARD NAMES (acOf_, form.js: username, email, tel…) keeps it, so the phone's own fill (Keychain) offers the right thing. */
+  if (typeof AC_TOKENS !== 'undefined' && AC_TOKENS.indexOf(String(el.getAttribute('autocomplete') || '')) >= 0) return;
   Object.keys(QUIET_FIELD).forEach(k => { if (el.getAttribute(k) !== QUIET_FIELD[k]) el.setAttribute(k, QUIET_FIELD[k]); });
   /* A PIN BOX: browsers ignore "off" on a password, so it is a one-time code to them. */
   if (String(el.type).toLowerCase() === 'password' || /pin/i.test(el.id || '')) el.setAttribute('autocomplete', 'one-time-code');

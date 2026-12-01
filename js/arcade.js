@@ -417,21 +417,6 @@ const progressDaysSaid_ = n => (n === 0 ? 'today' : n + (n === 1 ? ' day' : ' da
    the `term` beside the lists in your own `todo` cell ({ s, e }), so every phone you sign in on shows your dates; signed out, the usual dates. */
 function tdShift_() { let o = null; try { o = JSON.parse(String((typeof USER !== 'undefined' && USER && USER.todo) || 'null')); } catch (e) { o = null; }
   const t = (o && o.term) || {}; return { s: Math.max(-5, Math.min(5, +t.s || 0)), e: Math.max(-5, Math.min(5, +t.e || 0)) }; }
-/* SAVED AS THE DOCKET SAVES (the todo cell, against the base it was read from): the owner's through dkSave_; anybody else's straight, once again on a stale base. */
-function tdShiftSave_(o) {
-  if (typeof USER === 'undefined' || !USER || !USER.personId) return;
-  if (typeof DK !== 'undefined' && DK.fresh) { DK.rest = Object.assign({}, DK.rest || {}, { term: o }); dkSave_(); return; }
-  const put = (was, base, again) => {
-    let t = null; try { t = JSON.parse(was); } catch (e) { t = null; }
-    if (!t || typeof t !== 'object' || !Array.isArray(t.lists)) t = { v: 1, lists: String(was).trim() ? [{ name: 'Docket', items: String(was).split('\n').map(x => x.trim()).filter(Boolean).map(title => ({ title })) }] : [] };
-    const todo = JSON.stringify(Object.assign(t, { term: o }));
-    USER.todo = todo; if (typeof saveUser_ === 'function') saveUser_();
-    return Promise.resolve(api({ action: 'item', door: 'save', item: 'todo', personId: USER.personId, todo, base }))
-      .then(d => { if (d && d.stale && again) return put(String(d.todo || ''), d.base, false); if (!(d && d.success)) toast((d && d.error) || text_('not-saved-try-again')); })
-      .catch(() => toast('Not saved — you look offline.'));
-  };
-  put(String(USER.todo || ''), todoBase_(String(USER.todo || '')), true);
-}
 /* N SCHOOL DAYS ON from a weekday, weekends skipped, so a shift never lands a first day on a Saturday. */
 function tdSchoolDays_(d, n) { let x = new Date(d.getTime()); const st = n < 0 ? -1 : 1; for (let k = Math.abs(n); k > 0;) { x.setDate(x.getDate() + st); if (x.getDay() % 6) k--; } return x; }
 function termDatesRows_(today, n) {
@@ -443,45 +428,15 @@ function termDatesRows_(today, n) {
     if (sh.e) { x.to = tdSchoolDays_(x.to, sh.e); if (all[i + 1]) all[i + 1].from = new Date(x.to.getFullYear(), x.to.getMonth(), x.to.getDate() + 1); }
   });
   const i = all.findIndex(x => x.from <= t && t <= x.to);
-  return all.slice(Math.max(0, i), Math.max(0, i) + (n || (TD_MORE ? 10 : 4))).map((x, k) => Object.assign(x, { now: k === 0 && i >= 0 }));
+  return all.slice(Math.max(0, i), Math.max(0, i) + (n || 4)).map((x, k) => Object.assign(x, { now: k === 0 && i >= 0 }));
 }
 /* TERM DATES ARE EVENTS ON THE ONE TIME LIST (owner, 27 Nov): made by the one rule (tdYear_), shifted by your account's `term`, each an all-day event
    as the Docket holds one ({ title, start, end: 'YYYY-MM-DD', kind }); the Docket card lists the next ones (dkCard_). tools/term-events.js checks it. */
 const tdIso_ = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const tdEvents_ = (today, n) => termDatesRows_(today, n || 4).map(x => ({ title: x.name, start: tdIso_(x.from), end: tdIso_(x.to), kind: x.kind }));
-const tdDay_ = d => fmtDate_(d, 'day') + ' ' + fmtDate_(d);
-/* A TERM SAYS ITS FIRST AND LAST DAY OF TERM; A BREAK SAYS WHEN IT STARTS AND THE FIRST DAY BACK — never "ends" on a Sunday. */
-function tdLine_(x) {
-  const back = new Date(x.to.getFullYear(), x.to.getMonth(), x.to.getDate() + 1);
-  while (back.getDay() % 6 === 0) back.setDate(back.getDate() + 1);
-  const v = x.kind === 'term' ? `${tdDay_(x.from)} – last day of term ${tdDay_(x.to)}` : `from ${tdDay_(x.from)} · first day back ${tdDay_(back)}`;
-  return progRow_((x.now ? 'Now: ' : '') + x.name, v, '', `td-${x.kind}${x.now ? ' td-now' : ''}`);
-}
 /* ONE LABEL–VALUE ROW (the one `.row` look) as a block: `v` a text, or a block (a control) in the value's place. */
 const progRow_ = (k, v, vLook, rowLook) => ({ type: 'group', look: 'row' + (rowLook ? ' ' + rowLook : ''), blocks: [{ type: 'group', tag: 'span', look: 'k', text: String(k) },
   Object.assign({ type: 'group', tag: 'span', look: 'v' + (vLook ? ' ' + vLook : '') }, v && typeof v === 'object' && v.type ? { blocks: [v] } : { text: String(v) })] });
-/* THE NEXT FOUR BY DEFAULT; one tile shows the rest of the year ahead too (owner, 12 Nov: a safe press on every tool). */
-let TD_MORE = false;
-function paintTermDates_() {
-  const rows = termDatesRows_(), sh = tdShift_();
-  const adj = (id, v, label) => progRow_(label, { type: 'control', tag: 'select', attrs: { class: 'td-adj', 'data-td': id, 'aria-label': label },
-    options: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map(n => ({ value: String(n), on: n === v, text: n ? (n > 0 ? n + ' later' : -n + ' earlier') : 'as usual' })) });
-  const signed = typeof USER !== 'undefined' && USER && USER.personId;
-  const blocks = rows.map(tdLine_).concat(signed ? [adj('s', sh.s, 'My school starts'), adj('e', sh.e, 'My school ends')] : [],
-    { type: 'tiles', tiles: [{ icon: TD_MORE ? 'up' : 'down', label: TD_MORE ? 'Fewer' : 'Later', note: TD_MORE ? 'the next four' : 'the year ahead', act: 'td-more' }] });
-  document.querySelectorAll('.td-box').forEach(box => {
-    box.removeAttribute('aria-busy');
-    box.innerHTML = cardBlocks_(blocks);
-  });
-}
-on('td-more', () => { TD_MORE = !TD_MORE; paintTermDates_(); });
-document.addEventListener('change', e => {
-  const el = e.target && e.target.closest && e.target.closest('.td-adj');
-  if (!el) return;
-  const o = tdShift_(); o[el.dataset.td] = Number(el.value) || 0;
-  tdShiftSave_(o);
-  paintTermDates_();
-});
 
 /* ---------- WHAT WAS ANSWERED ---------- */
 /* THE LATEST PRESS PER QUESTION: the account's (`DATA.submissions`, this person's only) and this device's (`subAll_`), the later winning, as `subAdopt_` decides. */

@@ -53,8 +53,6 @@ function teachGroups_(list) {
   });
   return out;
 }
-/* ONE CHIP (a tag spec): the subject, its levels raised and each held whole so a long list breaks between levels. */
-const teachChip_ = (g, main) => ({ pill: true, look: main ? 'is-main' : '', text: [{ marked: g.subject }, g.levels.length ? { levels: g.levels } : ''] });
 
 /* ---------- A QUALIFICATION, WRITTEN LIKE AN ISOTOPE § */
 const profQualV_ = v => String(v == null ? '' : v).trim();
@@ -143,24 +141,13 @@ function profFacts_(t) {
 }
 
 /* EXPERIENCE, DERIVED (owner, 30 Nov): the year of their first lesson here or of a teaching certificate (tutorOut_ `since`), never typed. */
-const profSince_ = t => (/^\d{4}$/.test(String(t.since || '')) ? text_('teaching-since', { year: t.since }) : '');
+const profSince_ = t => (/^\d{4}$/.test(String(t.since || '')) ? text_(t.sinceFrom === 'lesson' ? 'teaching-since' : 'qualified-since', { year: t.since }) : '');
 /* HOW FAR THEY GO: "Travels 5 km from Hackney" off their town and travel_km. */
 const profTravel_ = t => (Number(t.travelKm) > 0 && String(t.town || '').trim() ? text_('travels-km-from', { km: Number(t.travelKm), town: String(t.town).trim() })
   : String(t.town || '').trim());
 /* SAFETY AS FACTS: "DBS checked Mar 2026" (or just "DBS checked"), and "2 references". */
 const profSafety_ = t => [profSince_(t), t.dbs ? (t.dbsOn ? text_('dbs-checked-on', { date: t.dbsOn }) : text_('dbs-checked')) : '',
   Number(t.refs) > 0 ? (Number(t.refs) === 1 ? text_('one-reference') : text_('n-references', { n: Number(t.refs) })) : ''].filter(Boolean);
-/* THE ONE-LINE SUMMARY (owner, 30 Nov): words.json `tutor-summary` over the derived facts: what they teach (from qualifications), at which
-   levels, and where. Nothing typed goes in. */
-function profSummary_(t) {
-  const groups = teachGroups_(profList_(t.teachesSpec || t.teachesMain).length ? (t.teachesSpec || t.teachesMain) : t.teaches);
-  if (!groups.length) return '';
-  const levels = [].concat(...groups.map(g => g.levels)).filter((l, i, all) => all.indexOf(l) === i);
-  const place = String(t.town || '').trim() || profList_(t.venues)[0] || '';
-  const and = list => (list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0] || '');
-  return text_(levels.length ? (place ? 'tutor-summary' : 'tutor-summary-noplace') : (place ? 'tutor-summary-nolevel' : 'tutor-summary-subjects'),
-    { subjects: and(groups.map(g => g.subject).slice(0, 3)), levels: and(levels.slice(0, 3)), place });
-}
 
 /* ---------- WHERE THEY TUTOR: every place by name, as tags. */
 function profPlaces_(names) {
@@ -212,8 +199,8 @@ function profAvail_(t) {
     const d = days.find(x => x.label === label);
     const hs = d ? d.hours.filter(which).map(c => c.h) : [], spans = [];
     hs.forEach(h => { const l = spans[spans.length - 1]; if (l && l[1] === h) l[1] = h + 1; else spans.push([h, h + 1]); });
-    /* ONE SPAN A DAY AND "+N": a choppy week stays one pill a day; `say` reads every hour. */
-    return { day: fmtDate_(label, 'day'), hours: spans.length ? profSpan_(spans[0]) + (spans.length > 1 ? ' +' + (spans.length - 1) : '') : '' };
+    /* EVERY SPAN SAID (owner, 1 Dec: "+1" was unclear): "Wed 17:00–18:00, 19:00–20:00". */
+    return { day: fmtDate_(label, 'day'), hours: spans.map(profSpan_).join(', ') };
   }));
   return { type: 'hours', count: ticked.length, free: line(c => c.lit), busy: line(c => c.busy),
     say: (said ? 'Available ' + said : text_('no-free-hours-this-week')) + (taught ? '. Already teaching ' + taught : '') };
@@ -277,13 +264,23 @@ const profNote_ = t => (t.listed === false ? (t.pending ? text_('they-ticked-tut
 /* THE NAME LINE'S PILLS: their name, role and titles, the rate where `it.live` still has it, what they are doing, and why they are off. */
 /* WHAT THEY ARE CALLED: their titles (a coach, the head of boxing) when they have one, else their role; staff either way (owner, 17 Nov). */
 /* PLAIN "Tutor" IS NEVER SAID (owner, 17 Nov): it wastes the line; only a real title is. One rule, every role pill. */
-const profRoleWords_ = t => (profList_(t.titles).length ? profList_(t.titles) : [t.role || '']).filter(v => v && !/^tutor$/i.test(String(v).trim()));
+/* TITLES ONLY (owner, 1 Dec): a title from the roles table's `titles` (Coach, Head of Boxing) tells a family who they book; an account's rank (Admin) does not. */
+const profRoleWords_ = t => profList_(t.titles);
 const profPills_ = (it, t) => [profPill_(fmtName_(t), 0, 'prof-tag-name')].concat(profRoleWords_(t).map(v => profPill_(v, 1)),
   'rate' in ((it.live || {}).money || {}) ? [profPill_(it.live.money.rate, 4, 'prof-tag-rate')] : [], t.activity ? [profPill_(t.activity, 3, 'prof-act')] : [],
   t.listed === false ? [profPill_(t.pending ? 'asked to tutor' : 'not listed', 9, 'prof-off')] : []);
-/* SUBJECTS (main, then also) AND FACTS, a row each. */
+/* WHAT THEY TEACH, ONE TAG A SUBJECT (owner, 1 Dec): the subject and the highest level they teach it to, named on the school ladder
+   ("Maths to A-Level"; a stage with no exam by its name, "Spanish to KS3": isced.json school.uk exams; key stage and exam never fused); every lower rung follows from the ladder (settings levels.quals.teachBelow), so it is never listed. The
+   specialism (teachesSpec) is marked, not a second row. */
+const profTopLevel_ = levels => levels.map(l => { const e = LEVEL_TABLE.find(x => norm(x.level) === norm(l) || x.says.some(s => norm(s) === norm(l)));
+    const st = e && e.ladder !== false && e.stages.length ? e.stages[e.stages.length - 1] : '', at = SCHOOL_STAGES.indexOf(st || l);
+    return { say: at >= 0 ? (SCHOOL_.exams[SCHOOL_STAGES[at]] || SCHOOL_STAGES[at]) : (e ? e.level : l), rank: at >= 0 ? at : SCHOOL_STAGES.length + (e ? e.rung : 0) }; })
+  .sort((a, b) => b.rank - a.rank)[0];
 function profTagRows_(t) {
-  const main = profList_(t.teachesSpec || t.teachesMain), also = profList_(t.teaches).filter(v => !main.includes(v));
-  return [main.length ? { look: 'prof-tags prof-teach', tags: teachGroups_(main).map(g => teachChip_(g, true)) } : null,
-    also.length ? { look: 'prof-tags prof-teach', tags: teachGroups_(also).map(g => teachChip_(g, false)) } : null].filter(Boolean);
+  const main = profList_(t.teachesSpec || t.teachesMain).map(v => norm(subjectIn_(v)));
+  const tags = teachGroups_(profList_(t.teaches).concat(profList_(t.teachesSpec || t.teachesMain))).map(g => {
+    const top = profTopLevel_(g.levels);
+    return { pill: true, look: main.indexOf(norm(g.subject)) !== -1 ? 'is-main' : '', text: top ? text_('teaches-to', { subject: g.subject, level: top.say }) : g.subject };
+  });
+  return tags.length ? [{ look: 'prof-tags prof-teach', tags }] : [];
 }
