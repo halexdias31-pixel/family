@@ -19,9 +19,11 @@ function postLibImportMachine_(body) {
     const cardsOk = (!pack.cards || (Object.keys(pack.cards).join() === 'questions' && Array.isArray(vouch))) &&
       (vouch || []).every(c => c && Object.keys(c).join() === 'id' && have[String(c.id)]);
     if (!cardsOk) return { error: 'cards may only vouch for ids this pack carries (cards.questions: [{id}])' };
+    /* a pack at most 300 rows, as the parser writes them (one request within Apps Script's limits). because: small */
     const only = Object.keys(files).join() === 'questions' && rows.length > 0 && rows.length <= 300 &&
       rows.every(r => r && /^Q-/.test(String(r.id)) && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer') && typeof r.html === 'string' && r.html && typeof r.answer === 'string' && r.answer);
     if (!only) return { error: 'this door takes question words only (id, html, answer), at most 300' };
+    /* the note kept short in the log. because: small */
     return libImport_({ version: 1, note: 'machine papers: ' + String(pack.note || '').slice(0, 200), files: { questions: rows }, cards: { questions: vouch || [] } }, null);
   });
 }
