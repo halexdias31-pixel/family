@@ -54,6 +54,7 @@ const STEPS = [
   'spec-links',   // questions' spec_ref -> data/spec/aqa-846x.json q: links, data/specs.json; fails on a tag that opens no card
   'spec-tree',    // the spec reader (owner 26 Nov: a country's spec in, the tree out mechanically): data/settings/curriculum/<country>/sources (the gov.uk PDFs' stored text, layouts as data) -> <country>/headings.json, the generated tree sources/tree-<subject>.json, docs/curriculum-diff-<country>.md (switched live only if tagging and generated questions do not fall) and docs/curriculum-gaps.md (statements rules.json matches to no generator); the stored text its manifest's, the same bytes twice and in a fresh process, every statement matched or listed; --prove breaks each; fails the build
   'taxonomy',     // the one-taxonomy check (rule 1.75, owner 21 Nov): data/settings/taxonomy.json -> js/find-finder.js TAXONOMY; a History paper or topic part outside it, or a subject case in the engine, fails the build
+  'files-order',  // every js/*.js into index.html's FILES in dependency order (owner, 30 Nov: no hand list)
   'css-order',    // a css rule must win by its selector, not its place: ties over main's count fail (owner, 30 Nov)
   'tiers',        // kinds.json `tiers` -> shell piece, js/find-finder.js, index.html's LATER/LAZY/OFF
   'validate-questions', // the questions marked by the site's own marker -> data/question-status.json (ok / tutor / broken), marking again only questions whose row or marker code changed
@@ -85,7 +86,7 @@ const ORDER = order_(STEPS);
 if (process.argv.includes('--order')) { console.log(ORDER.join('\n')); process.exit(0); }
 /* THE FAST SET (owner, 28 Nov: "switch to that now"): a change ships once its own checks pass with these — every step that writes what is served
    (generators, bundles, the stamp) and the few that prove the whole site still starts. `--fast a,b` runs FAST plus the named checks, in ORDER. */
-const FAST = ['oldest-living', 'subjects', 'arbitrary-scan', 'kinds-schema', 'file-map', 'kinds', 'css-order', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'one-name', 'bundle', 'one-action-roles', 'build-stamp', 'coverage', 'question-render', 'css-rules', 'docket-render'];
+const FAST = ['oldest-living', 'subjects', 'arbitrary-scan', 'kinds-schema', 'file-map', 'kinds', 'files-order', 'css-order', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'one-name', 'bundle', 'one-action-roles', 'build-stamp', 'coverage', 'question-render', 'css-rules', 'docket-render'];
 /* NO PRIVATE WORDS (the deploy runner, LIB_PRIVATE=absent): a step that reads data-private/ is skipped and its committed output served as is. */
 const NO_PRIVATE = process.env.LIB_PRIVATE === 'absent' || !fs.existsSync(path.join(__dirname, '..', 'data-private'));
 const fastAt = process.argv.indexOf('--fast');
