@@ -4,7 +4,7 @@
   "label": "what-for",
   "sort_order": 10,
   "note": "what the thing is for (the kinds list's own groups: Booking, Learning, Venues, Tools, Profiles…); ASKED AGAIN (owner, 28 Nov: two doors, the rest generated) wherever facetOrder_ puts it",
-  "active": true
+  "active": false
  },
  {
   "field": "kindLabel",
@@ -18,7 +18,7 @@
   "label": "which",
   "sort_order": 20.5,
   "note": "the kind under a kind (610); under Learn (26 Nov) it tells Questions, Answers, Inserts, Practicals, Projects, Specification, Library and the rest apart; asked again (owner, 24 Nov: the main menu holds Practice, not Questions, Answers and Inserts): Questions, Answers and Inserts under Practice",
-  "active": true
+  "active": false
  },
  {
   "field": "profileType",

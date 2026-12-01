@@ -583,9 +583,7 @@ function facetAnswersSpec_(facet, values, then) {
   const accountDoorSeen_ = d => { const o = ITEM_KINDS.doors.find(x => x.name === d) || {};
     return !o.kinds || typeof kindSees_ !== 'function' || o.kinds.some(k => kindSees_({ kind: k })); };
   const inAccount = facet.field === 'kindLabel' && ACCOUNT.open && !((STUFF && STUFF.filters) || []).length;
-  /* ONLY THE FIRST SCREEN IS THE FRONT DOORS (owner, 1 Dec): deeper, What kind is asked like any question, its counted answers (Docket, Notes ...), never cut to Find alone. */
-  const front = facet.field === 'kindLabel' && !((STUFF && STUFF.filters) || []).length;
-  if (inAccount || front) values = (inAccount ? ACCOUNT_ORDER.filter(accountDoorSeen_) : FRONT_ORDER).map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
+  if (inAccount) values = ACCOUNT_ORDER.filter(accountDoorSeen_).map(d => values.find(v => v.value === d) || { value: d, n: 0, text: d, show: d, none: true });
   const grid = numberedRun_(values);
   const opts = values.map(v => ({ text: v.show != null ? v.show : v.say != null ? v.say : answerSay_(facet, v.value), marked: true,
     /* A DOOR HOLDING NOTHING FOR YOU YET (no Docket items, no lessons) is greyed and does nothing: never a tap into "Nothing matches". */
@@ -593,7 +591,7 @@ function facetAnswersSpec_(facet, values, then) {
     data: Object.assign({ tag: tagOf_(facet.field), field: facet.field, value: v.value }, v.also && v.also.length ? { also: JSON.stringify(v.also) } : {}),
     label: grid ? facet.label + ' ' + runNumber_(v)[2] : '', look: facet.field === 'kindLabel' && (v.none || frontSoonOnly_(v.value)) ? 'is-off' : '' }));
   /* AT THE DOORS IT IS NO FILTER (owner, 28 Nov): the first screen is exactly the two choices; deeper it stays, a real filter. */
-  const out = inAccount ? opts.concat([{ text: text_('sign-out'), act: 'signout' }]) : front ? opts : opts.concat([skip]);
+  const out = inAccount ? opts.concat([{ text: text_('sign-out'), act: 'signout' }]) : opts.concat([skip]);
   return { type: 'choices', rows: [{ look: grid ? 'is-grid' : '', options: out }], then: then || [] };
 }
 

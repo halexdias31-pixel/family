@@ -17,9 +17,9 @@ function bookingPages_() {
 /* ---------- BOOKING IS A FIND BRANCH (owner, 13 Nov): after Booking, one menu of tags a step, in dependency order ---------- */
 /* ITS STEPS ARE kinds.json's bookform form `booking` (formAsks_, form.js): the order, which the site answers, which take several and how many. */
 /* Booking IS ASKED AS THE DOOR OR AS WHAT IT IS FOR (`forLabel`, the signed-out front); any other chip narrows to cards instead. */
-const BOOK_FIND_DOORS = [DOOR_FIELD, 'forLabel'];
+const BOOK_FIND_DOORS = [DOOR_FIELD];
 const bookFindOn_ = () => { const fs = STUFF.filters || [];
-  return fs.some(f => BOOK_FIND_DOORS.indexOf(f.field) !== -1 && norm(f.value) === 'booking') && fs.every(f => BOOK_FIND_DOORS.indexOf(f.field) !== -1); };
+  return fs.some(f => BOOK_FIND_DOORS.indexOf(f.field) !== -1 && (norm(f.value) === 'booking' || f.value === (kindMap_().bookform || {}).label)) && fs.every(f => BOOK_FIND_DOORS.indexOf(f.field) !== -1); };
 function bookFindStart_() {
   if (typeof bookPrefill_ === 'function') bookPrefill_();
   /* ONCE A FORM: a chip's × on either asks it, and the next draw must not answer it again. */

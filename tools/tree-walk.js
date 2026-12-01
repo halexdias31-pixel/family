@@ -74,6 +74,8 @@ async function walkAs(role, user) {
       /* THE CHIPS AS DRAWN (facetAnswersSpec_, find-pages.js), not only as counted: a question showing one tappable answer is a failure (owner, 1 Dec: one answer is taken, never asked). */
       const cnt = facetValues(items, f), drawn = facetAnswersSpec_(f, cnt).rows[0].options.filter(o => o.act === 'facet-pick').map(o => o.data.value);
       const vs = cnt.filter(v => drawn.indexOf(v.value) !== -1);
+      /* ORDER BY SHARE (owner, 1 Dec): answers with no order of their own (answerCmp_ null) stand largest first; never the alphabet. */
+      if (!answerCmp_(cnt.map(v => v.text)) && !(typeof TOPIC_ORD_ !== 'undefined' && cnt.every(v => TOPIC_ORD_[v.value] != null)) && cnt.some((v, i) => i && v.w > cnt[i - 1].w + 1e-9)) bad.push(said(p) + ': ' + f.field + ' answers not by share');
       if (vs.length < 2) bad.push(said(p) + ': ' + f.field + ' asked with ' + vs.length + ' answer' + (vs.length ? ' (' + vs.map(v => v.value).join(', ') + ')' : ''));
       const by = new Map(); vs.forEach(v => by.set(spellKey_(v.value), []));
       items.forEach(x => facetOwn_(f, x).forEach(v => { const l = by.get(spellKey_(v)); if (l && l[l.length - 1] !== x) l.push(x); }));
@@ -91,6 +93,8 @@ async function walkAs(role, user) {
     walk([], all);
     STUFF.filters = [];
     if (ROLE === 'guest') new Set(all.map(x => x.kind)).forEach(k => { const a = ((ITEM_KINDS.kinds[k] || {}).audience) || ['anyone']; if (a.indexOf('anyone') < 0) bad.push('a guest is shown kind "' + k + '" (audience ' + a.join(', ') + ')'); });
+    /* A FACET IS NEVER A KIND (owner, 1 Dec). */
+    new Set(all.map(x => x.kind)).forEach(k => { if (FACET_READ[k]) bad.push('kind "' + k + '" is a facet listed as a kind'); });
     new Set(all.map(x => x.kind)).forEach(k => { if (!reached.has(k)) bad.push('kind "' + k + '": no path reaches it'); });
     STUFF.filters = []; const f0 = nextFacet(all), top = f0 ? f0.field + ': ' + facetValues(all, f0).map(v => v.value).join(' | ') : 'none';
     let top2 = '';

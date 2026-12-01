@@ -63,8 +63,6 @@ const dateKey_ = v => {
   return i === -1 ? null : Number(m[2]) * 12 + i;
 };
 /* LISTS WHOSE OWN ORDER IS THE ORDER (473): § */
-/* FIND'S FIRST SCREEN (owner, 28 Nov): exactly the doors on the front, Docket and Find — kinds.json `doors` not `front: false`. */
-const FRONT_ORDER = ITEM_KINDS.doors.filter(d => d.front !== false).map(d => d.name);
 /* YOUR ACCOUNT (owner, 30 Nov, T1/T3): your @handle chip opens it; its doors are kinds.json `doors` marked `account` (the Docket, Settings), then Sign out. */
 const ACCOUNT_ORDER = ITEM_KINDS.doors.filter(d => d.account).map(d => d.name);
 const ACCOUNT = { open: false };
@@ -73,7 +71,7 @@ const ACCOUNT = { open: false };
    by rung; a level off the ladder (rung 0) stands just below the rung that shares its key stage (AS before A-Level, 11+ before SATs), else after the ladder. */
 /* NOW THE SCHOOL YEARS' ORDER (owner, 30 Nov): find-levels.js LEVEL_LADDER_, from data/settings/isced.json `school`; said as the menu says them too. */
 const LADDER_ORDER = LEVEL_LADDER_();
-const ANSWER_ORDERS = [FRONT_ORDER, LADDER_ORDER, EXAM_ORDER_];
+const ANSWER_ORDERS = [LADDER_ORDER, EXAM_ORDER_];
 function answerCmp_(texts) {
   const every = test => texts.length > 0 && texts.every(test);
   if (every(t => yearKey_(t) !== null)) return (a, b) => yearKey_(b) - yearKey_(a);
@@ -193,7 +191,6 @@ function facetTally_(items, facet) {
     const ordOf = v => (typeof TOPIC_ORD_ !== 'undefined' && TOPIC_ORD_[v] != null ? TOPIC_ORD_[v] : null);
     const byNeeds = values.length && values.every(v => ordOf(v.value) != null);
     values.sort((a, b) => (byNeeds ? ordOf(a.value) - ordOf(b.value) : share(a, b)) || cmp(a.text, b.text) || cmpText(a.text, b.text) || cmpText(a.value, b.value));
-    values.forEach(v => { delete v.w; });
     /* A SPEC HEADING IS SAID WHOLE (`full`): "4.6 Inheritance, variation and evolution", never cut at its comma. */
     if (facet.full) values.forEach(v => { v.show = v.text || v.value; }); else shortLabels_(values);
     tellApart_(items, facet, values); if (!facet.full) showFit_(values);
@@ -232,9 +229,6 @@ function facetValues(items, facet) {
      The doors are the exception: the first screen is always both. */
   const tally = facetTally_(items, facet).values, every = facet.field === 'kindLabel' ? null : everyCarries_(items, facet);
   const all = !every || !every.size ? tally : tally.filter(v => ![v.value].concat(v.also || []).some(u => every.has(spellKey_(u))));
-  /* THE FIRST SCREEN OFFERS ONLY THE FRONT DOORS (kinds.json `front`): with one front door (Find) the doors are no question there, so it is
-     never asked with a single answer (owner, 1 Dec) and the next question is asked instead; the other doors stay reachable deeper. */
-  if (facet.field === 'kindLabel' && !((STUFF && STUFF.filters) || []).length) return all.filter(v => FRONT_ORDER.indexOf(v.value) !== -1);
   const chips = ((STUFF && STUFF.filters) || []).filter(c => c && !c.any && c.field !== facet.field).map(c => spellKey_(c.value));
   if (!chips.length) return all;
   const said = v => chips.includes(spellKey_(v.value)) || chips.includes(spellKey_(v.show || v.text || v.value));
@@ -252,7 +246,8 @@ const kindUnder_ = k => { const m = kindMap_()[k]; if (!m) return '';
   const D = ITEM_KINDS.doors, own = asList_(m.group);
   const d = D.find(d => asList_(d.kinds).indexOf(m.kind) !== -1 || asList_(d.groups).some(g => own.indexOf(g) !== -1)) || D.find(d => !d.kinds && !d.groups);
   return d ? d.name : ''; };
-function kindTop_(x) { return (x && x.top) || (x && kindUnder_(x.kind)) || ''; }
+/* NO DOORS IN FIND (owner, 1 Dec): nothing stands above a kind; the account menu's doors (kinds.json `doors`, `account`) are the @handle's alone. */
+function kindTop_() { return ''; }
 /* 680: a kind spelt like the kind above it is never offered twice (What kind, then Which). */
 function notTop_(x, v) { const top = asList_(kindTop_(x)).map(spellKey_); const l = [].concat(v || []).filter(k => k && top.indexOf(spellKey_(k)) === -1); return l.length > 1 ? l : (l[0] || ''); }
 
@@ -321,16 +316,18 @@ function nextFacet(items) {
      only when none applies to all is the best-covered one asked, its entropy weighted by how many cards it covers. facetOrder_ breaks a tie. */
   /* A FINER QUESTION WAITS FOR THE ONE IT NESTS IN (rule 2, counted on what is left): B nests in A when each B answer sits inside one A answer
      and A has fewer answers, so Learning is asked before Questions and a strand before its sub-topics; entropy chooses among the rest. */
+  const wt = writingWeights_(items), whole = wt.reduce((a, b) => a + b, 0);
   const live = [], probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean);
   const scan = full => facetOrder_().forEach((facet, rank) => {
     if (asked.indexOf(facet.field) !== -1 || live.some(c => c.facet === facet)) return;
     /* a facet that must answer every card is tried on three first: most fail there, and the long count is spared (a phone's main thread) */
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
-    const n = new Map(), per = []; let covered = 0;
-    for (const x of items) { const l = [...new Set(facetOwn_(facet, x).map(spellKey_))]; per.push(l); if (!l.length) continue; covered++; l.forEach(v => n.set(v, (n.get(v) || 0) + 1)); }
+    /* COUNTED IN THINGS, NOT CARDS (517, owner 1 Dec): a writing's verses weigh one writing between them (writingWeights_), so the Bible's verses do not pick the first question. */
+    const n = new Map(), per = []; let covered = 0, k = 0;
+    for (const x of items) { const l = [...new Set(facetOwn_(facet, x).map(spellKey_))], w = wt[k++]; per.push(l); if (!l.length) continue; covered += w; l.forEach(v => n.set(v, (n.get(v) || 0) + w)); }
     if (n.size < 2 || !covered || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
     let h = 0; n.forEach(c => { const p = c / covered; h -= p * Math.log2(p); });
-    if (!full && covered !== items.length) return;
+    if (!full && Math.abs(covered - whole) > 1e-6) return;
     live.push({ facet, rank, per, size: n.size, covered, h });
   });
   scan(false);
@@ -341,7 +338,7 @@ function nextFacet(items) {
     return up.size > 0; };
   const best = { all: null, some: null };
   live.filter(B => !live.some(A => A !== B && nests(B, A))).forEach(c => {
-    const all = c.covered === items.length, score = (all ? c.h : c.h * c.covered / items.length) / c.size, slot = all ? 'all' : 'some';
+    const all = Math.abs(c.covered - whole) < 1e-6, score = (all ? c.h : c.h * c.covered / whole) / c.size, slot = all ? 'all' : 'some';
     if (!best[slot] || score > best[slot].score + 1e-9) best[slot] = { facet: c.facet, score };
   });
   if (best.all) return best.all.facet;

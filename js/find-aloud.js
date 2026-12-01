@@ -462,7 +462,8 @@ let FUNNEL_MEMO = { key: null, from: null, items: null };
 function stuffItems() {
   const key = itemMemoKey_();
   if (!(FUNNEL_MEMO.from === DATA && FUNNEL_MEMO.key === key)) {
-    FUNNEL_MEMO = { key: key, from: DATA, items: stuffItemsBuild_().filter(kindSees_) };
+    FUNNEL_MEMO = { key: key, from: DATA, items: stuffItemsBuild_().filter(x => kindSees_(x) && !FACET_READ[x.kind]) };
+    /* A FACET IS NEVER AN ITEM (owner, 1 Dec): a level or a subject is a question Find asks, not a thing beside the things. */
   }
   /* THE WRITINGS THIS FUNNEL STARTED WITH (520): an index that comes after an answer joins at the next fresh start. */
   const admit = writingAdmit_();
