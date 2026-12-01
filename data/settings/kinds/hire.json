@@ -6,7 +6,7 @@
   { "kind": "tutor", "when": "termsAt", "map": { "personId": "personId", "name": "name", "worker": "name", "agreed": "termsAt", "terms": "termsVersion" }, "set": { "for": "@family." } },
   { "kind": "docket", "when": "tutorId", "map": { "personId": "tutorId", "name": "title", "worker": "tutor", "for": "learner", "through": "through", "agreed": "start", "exchange": "totalPence" } }
  ],
- "list": { "fields": [ { "f": "personId", "type": "text" }, { "f": "worker", "type": "text" }, { "f": "for", "type": "text" }, { "f": "through", "type": "text" }, { "f": "agreed", "type": "text" }, { "f": "terms", "type": "text" }, { "f": "exchange", "type": "number" } ] },
+ "list": { "fields": [ { "f": "personId", "type": "text" }, { "f": "worker", "type": "text" }, { "f": "for", "type": "text" }, { "f": "through", "type": "text" }, { "f": "agreed", "type": "text" }, { "f": "terms", "type": "text" }, { "f": "exchange", "type": "number", "unit": "pence" } ] },
  "card": { "because": "small", "hide": ["personId"] },
  "see": {
   "hide": {
