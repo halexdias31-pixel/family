@@ -18,6 +18,7 @@ const { ROOT, main, writeIfChanged } = require('./lib/gen.js');
 const SD = require('./lib/site-data.js');
 const CU = require('./lib/curriculum.js');
 const { usesOf } = require('./lib/premise-uses.js');
+const MD = require('./lib/maths-defs.js');
 
 const OUT = 'data/settings/concepts.json';
 const PREMISES = 'data/settings/premises.json';
@@ -41,7 +42,7 @@ function stageRank(isced) {
 /* THE DRAFT: { concepts, questionsOf } from the stored files (pure, so the check can rebuild it on broken copies). */
 function draft(d) {
   const C = d.country, M = C.maths, tax = d.tax.Maths, R = stageRank(d.isced);
-  const concepts = [], by = {};
+  const concepts = [], by = {}, W = d.web || { defs: {} }, defs = W.defs;
   Object.keys(tax.ideaNames).sort().forEach(id => { by[id] = { id, name: tax.ideaNames[id], from: 'idea', statements: [], needs: [] }; concepts.push(by[id]); });
   /* node id -> idea concepts covering it */
   const cover = {};
@@ -78,7 +79,7 @@ function draft(d) {
       const below = list.filter(b => rank[b].i < rank[a].i); if (!below.length) return;
       const top = Math.max(...below.map(b => rank[b].i));
       below.filter(b => rank[b].i === top).forEach(b => {
-        if (by[a].needs.some(x => x.concept === b)) return;
+        if (defs[a] || by[a].needs.some(x => x.concept === b)) return;
         const A = rank[a], B = rank[b];
         by[a].needs.push({ concept: b, rule: 'level-order',
           reason: 'the government heading "' + (head ? head.name : p) + '" (' + p + ') has it at ' + B.stage + ' (ISCED ' + B.isced + ') before this at ' + A.stage + ' (ISCED ' + A.isced + ')' });
@@ -91,9 +92,12 @@ function draft(d) {
      draft): each premise is a concept with its needs among the premises (rule `premise`). A concept with needs reaches its premises through
      them; a lowest concept (one level order gives no need) needs the premises its own question templates use (rule `derived`, owner 29 Nov:
      the link follows the maths the template really does, not the concept's name). */
+  /* DEFINED (owner, 1 Dec): a concept with a definition (data/settings/definitions-maths.json) needs exactly its parts, and nothing else. */
   const P = d.premises || { premises: [] };
+  const why = id => 'it is defined in terms of ' + (W.names[id] || id);
+  concepts.forEach(c => { if (defs[c.id]) c.needs = defs[c.id].map(x => ({ concept: x, rule: 'defined', reason: why(x) })); });
   const lowest = concepts.filter(c => !c.needs.length);
-  P.premises.forEach(p => { by[p.id] = { id: p.id, name: p.name, from: 'premise', statement: p.statement, statements: [], needs: p.needs.map(n => ({ concept: n.concept, rule: 'premise', reason: n.reason })) }; if (p.patterns && p.patterns.length) by[p.id].patterns = p.patterns.slice().sort(); concepts.push(by[p.id]); });
+  [Object.assign({}, W.root || {}, { patterns: [] })].filter(p => p.id).concat(P.premises).forEach(p => { by[p.id] = { id: p.id, name: p.name, from: 'premise', statement: p.statement, statements: [], needs: (defs[p.id] || []).map(x => ({ concept: x, rule: 'defined', reason: why(x) })) }; if (p.patterns && p.patterns.length) by[p.id].patterns = p.patterns.slice().sort(); concepts.push(by[p.id]); });
   const tpl = {}; ((d.qgen || {}).templates || []).forEach(t => { tpl[t.id] = t; });
   lowest.forEach(c => (c.patterns || []).forEach(id => {
     const t = tpl[id]; if (!t) return;
@@ -116,7 +120,7 @@ function draft(d) {
   const TT = topicTags(concepts, M); concepts.forEach(c => { c.rests = TT.rests[c.id]; c.under = TT.under[c.id]; c.label = TT.label[c.id]; c.order = TT.order[c.id]; c.depth = TT.depth[c.id]; });
   concepts.sort((x, y) => x.order - y.order);
   /* THE NAME CHECK (owner 30 Nov): every name a noun phrase of dictionary words; siblings never share one. */
-  { const CN = require('./lib/concept-name.js'), bad = concepts.filter(c => !c.wikidata && !/\(/.test(c.label) && !CN.ok(c.label, c.from !== 'statement')).map(c => c.id + ' "' + c.label + '"');
+  { const CN = require('./lib/concept-name.js'), bad = concepts.filter(c => c.from !== 'premise' && !c.needs.some(n => n.rule === 'defined') && !/\(/.test(c.label) && !CN.ok(c.label, c.from !== 'statement')).map(c => c.id + ' "' + c.label + '"');
     const seen = {}; concepts.forEach(c => { const k = c.label.toLowerCase(); if (seen[k]) bad.push(c.id + ' "' + c.label + '" shares its name with sibling ' + seen[k]); seen[k] = c.id; });
     if (bad.length) throw new Error('concept-web: ' + bad.length + ' name(s) refused (not a noun phrase of dictionary words, or a sibling\'s):\n  ' + bad.slice(0, 20).join('\n  ')); }
   return { concepts, asked, ofLeaf, cover };
@@ -141,35 +145,26 @@ function topicTags(concepts, M) {
   const depth = {}, dOf = id => depth[id] != null ? depth[id] : (depth[id] = 0, depth[id] = 1 + Math.max(-1, ...((by[id] || {}).needs || []).filter(n => by[n.concept]).map(n => dOf(n.concept))));
   const neededBy = {}; concepts.forEach(c => reach(c.id).forEach(x => { neededBy[x] = (neededBy[x] || 0) + 1; }));
   const order = {}; concepts.map(c => c.id).sort((a, b) => dOf(a) - dOf(b) || (neededBy[b] || 0) - (neededBy[a] || 0) || (a < b ? -1 : 1)).forEach((id, i) => { order[id] = i; });
-  /* NAME (owner 30 Nov), by genus and differentia: a concept with its own Wikidata item (data/settings/wikidata.json, tools/wikidata-link.js)
-     takes its English label; any other is its GENUS — the label of its nearest needed concept that has an item (fewest steps of needs; ties:
-     the deeper, then the needs order) — and its DIFFERENTIA — the fewest of its own terms (the parser's name, tools/lib/concept-name.js) that
-     no sibling under that genus also has. A concept with no such ancestor keeps the parser's name. */
+  /* NAME (owner, 1 Dec): a defined concept (data/settings/definitions-maths.json) keeps its own name; any other keeps the parser's name
+     (tools/lib/concept-name.js). Groups and their names are the definitions' (tools/maths-web.js), never Wikidata's. */
   const CN = require('./lib/concept-name.js'), K = CN.commands(concepts.filter(c => c.from === 'statement').map(c => c.name));
-  const WD = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(ROOT, 'data/settings/wikidata.json'), 'utf8')).links; } catch (e) { return {}; } })();
+  /* NO WORLD NAMES (owner, 1 Dec): a defined concept keeps its own name (a premise's, before any colon); none come from Wikidata. */
+  const defined = new Set(concepts.filter(c => c.needs.some(n => n.rule === 'defined') || c.from === 'premise').map(c => c.id));
   const cap = x => String(x).replace(/^./, y => y.toUpperCase());
   const own = {}, label = {}, genus = {};
-  concepts.forEach(c => { delete c.wikidata; delete c.wikipedia; if (WD[c.id]) { c.wikipedia = WD[c.id].title; if (WD[c.id].q) c.wikidata = WD[c.id].q; own[c.id] = cap(WD[c.id].label); } });
+  concepts.forEach(c => { delete c.wikidata; delete c.wikipedia; delete c.isa; if (defined.has(c.id)) own[c.id] = cap(String(c.name).split(':')[0].trim()); });
   /* a bracket word must be a noun, or a number of two or more digits (the range a statement is about) */
   const nounish = x => /^[<>≤≥] \d+$/.test(x) ? true : /^\d+$/.test(x) ? x.length > 1 : !/\d/.test(x) && require('compromise')('the ' + x).terms().last().has('#Noun');
   const content_ = x => String(x).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(Boolean);
   const STOPW = new Set('a an the of and or in to for with on by as at from into its their e g i'.split(' '));
   const DROPW = new Set(['including', 'numbers', 'number', 'problems', 'facts', 'same', 'other', 'example', 'different', 'given', 'taking', 'using', 'up']);
   const termsOf = c => { const n = CN.nameOf(c, K) || CN.nameOf({ from: 'statement', name: headingOf(c) }, K) || c.name; return [...new Set(String(n).toLowerCase().replace(/[()]/g, ' ').split(/[\s,]+/).filter(w => w && !STOPW.has(w) && !DROPW.has(w) && !/^\d+$/.test(w)))]; };
-  /* IS-A (owner 30 Nov): a concept is a kind of another linked concept when its Wikidata item is an instance or subclass of that one's
-     (tools/wikidata-link.js `isa`, the nearest step), and only so (a heading says where a statement sits, not what kind it is). Genus follows
-     is-a only; a concept with none keeps its own noun phrase and is counted (concepts_with_no_isa). */
-  const byQ = {}; concepts.forEach(c => { if (c.wikidata) (byQ[c.wikidata] = byQ[c.wikidata] || []).push(c.id); });
+  /* no is-a from the world (owner, 1 Dec): genus is the definitions' alone */
   const lem = w => w.replace(/ies$/, 'y').replace(/(ch|sh|x|ss|s)es$/, '$1').replace(/([^su])s$/, '$1');
   const wordsOf = x => String(x).toLowerCase().replace(/[^a-z0-9 -]+/g, ' ').split(/[\s-]+/).filter(w => w && !STOPW.has(w)).map(lem);
   const linked = concepts.filter(c => own[c.id]).map(c => ({ id: c.id, w: wordsOf(own[c.id]) }));
   void 0; const headsOf = c => (c.statements || []).map(x => { const n = M && M.X.by[String(x).replace(/^[a-z]+:/, '')]; const p = n && M.X.by[n.parent]; return p ? String(p.name) : ''; }).filter(Boolean);
   const isa = {};
-  concepts.forEach(c => {
-    const l = WD[c.id];
-    let up = l && l.isa ? [].concat(...l.isa.map(q => byQ[q] || [])).filter(x => x !== c.id) : [];
-    if (up.length) { isa[c.id] = [...new Set(up)].sort((a, b) => order[a] - order[b]); c.isa = isa[c.id]; } else delete c.isa;
-  });
   concepts.forEach(c => { if (own[c.id]) { label[c.id] = own[c.id]; return; } if (isa[c.id]) genus[c.id] = isa[c.id][0]; });
   const sibs = {}; Object.keys(genus).forEach(id => { (sibs[genus[id]] = sibs[genus[id]] || []).push(id); });
   Object.keys(sibs).forEach(g => {
@@ -274,12 +269,12 @@ function counters(d, concepts, asked) {
     needs_with_no_reason: noReason,
     needs_in_a_loop: loops(concepts).length,
     concepts_reaching_no_premise: unfounded(concepts).length,
-    concepts_with_no_isa: concepts.filter(c => !c.isa).length,
+    concepts_with_no_definition: concepts.filter(c => !c.needs.some(n => n.rule === 'defined') && c.id !== (d.web || {}).premise).length,
   };
 }
 
 function data() {
-  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: SD.json(PREMISES), qgen: SD.json('data/settings/qgen.json') };
+  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: SD.json(PREMISES), web: Object.assign(MD.derive(), { root: MD.load().premise }), qgen: SD.json('data/settings/qgen.json') };
 }
 
 function render(d) {
@@ -333,4 +328,4 @@ function run() {
 module.exports = { topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/wikidata.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
+module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/definitions-maths.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};

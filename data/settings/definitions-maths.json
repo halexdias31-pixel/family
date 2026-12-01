@@ -1,6 +1,6 @@
 {
   "about": "THE MATHS WEB'S ONE HAND-WRITTEN INPUT (owner, 1 Dec: the web is derived by code from premises, never from world sources). `premise`: the one premise, counting as Peano put it. `defs`: each concept (by id) defined only by its parts (`of`), the ids of the concepts its definition is made of. Nothing else is said per concept but `because` (the axiom: a child learns a thing's parts before the thing): tools/maths-web.js derives needs (the parts), order (after every part), groups (concepts sharing their deepest part) and group names (the shared part's name), and fails on a part that is no concept, a circular definition, or a concept the premise does not reach. Names are the ideas' own (data/settings/taxonomy.json Maths.ideaNames, the premises' in data/settings/premises.json).",
-  "premise": { "because": "learn", "id": "pr.peano", "name": "Counting", "statement": "There is a first number, and every number has a next one (Peano)." },
+  "premise": { "because": "learn", "id": "pr.peano", "name": "Natural numbers", "statement": "There is a first number, and every number has a next one (Peano)." },
   "defs": {
     "pr.successor": { "of": ["pr.peano"], "because": "learn" },
     "pr.equality": { "of": ["pr.peano"], "because": "learn" },

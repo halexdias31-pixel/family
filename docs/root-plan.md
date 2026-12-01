@@ -47,8 +47,10 @@ use; plain facts such as dates may stay as cited world facts).
   input is `data/settings/definitions-maths.json`: each concept defined by its parts (ids). `tools/maths-web.js` (fast step, lib
   `tools/lib/maths-defs.js`) derives needs (the parts), order (after every part), groups (concepts sharing their deepest part) and group names
   (that part's name) into `data/maths-web.json`, and fails the build on a part that is no concept, a circular definition, or a concept the
-  premise does not reach. Defined: the 13 old premises (now derived from `pr.peano`) and all 144 maths ideas. Next: the UK statement
-  concepts (`st.*`) take their needs from the idea or definition they sit in, and `tools/concept-web.js` stops reading Wikidata for maths.
+  premise does not reach. Defined: the 13 old premises (now derived from `pr.peano`) and all 144 maths ideas. `tools/concept-web.js` gives a
+  defined concept exactly its parts as needs (rule `defined`), names it by its own name, and reads no Wikidata for maths
+  (data/settings/wikidata.json is gone; tools/wikidata-link.js serves only the science and English drafts). Next: the 328 UK statement
+  concepts (`st.*`, counter `concepts_with_no_definition`) get definitions too.
 - Science and English: their drafts (concepts-science.json, concepts-english.json, wikidata-science.json, wikidata-english.json,
   tools/concept-web-subjects.js, tools/fetch-science.js) stay in place but AWAIT PREMISES: no structure from them is to be trusted until each
   subject has its own premise and definitions file, built the same way as maths.

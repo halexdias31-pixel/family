@@ -23,6 +23,8 @@ function review(base) {
   const out = [];
   for (const f of files) {
     if (!fs.existsSync(path.join(ROOT, f))) continue;
+    /* a GENERATED file's decisions are its generator's, reviewed there (as tools/arbitrary-scan.js) */
+    if (/GENERATED/.test(fs.readFileSync(path.join(ROOT, f), 'utf8').slice(0, 600))) continue;
     const L = fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n'), added = new Set();
     let n = 0;
     sh(`git diff -U0 ${base} HEAD -- "${f}"`).split('\n').forEach(d => {
