@@ -90,7 +90,7 @@ const DO_ = {
   filter: el => { STUFF.at = 0; STUFF.list = false; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
   unfilter: el => { STUFF.at = 0; STUFF.list = false; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: learn */
-  answer: el => { const x = stuffItemsBuild_().find(r => learnWire_(r) === el.dataset.k), g = x && learnGiven_(el, x);
+  answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
 };

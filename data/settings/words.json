@@ -642,6 +642,7 @@
   "source": "Made by",
   "answer-checked": "Answer checked",
   "cant-mark-yet": "Can't be marked yet",
+  "did-you": "Did you {what}?",
   "status-untried": "Unattempted",
   "status-right": "Correct",
   "status-part": "Part correct",

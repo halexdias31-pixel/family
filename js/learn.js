@@ -115,7 +115,8 @@ const LEARN_PIECE = {
 const learnPieceKnown_ = it => it && LEARN_PIECE[it.is] && (it.is !== 'line' || !it.as || it.as === 'direction' || it.as === 'through');
 /* CAN THE CODE MARK IT: a drawn key on a grid figure whose every piece the marker knows, or else a typed key. because: learn */
 function learnMarkable_(x) {
-  const A = learnAsk_(x), K = learnDrawKey_(x);
+  const A = learnAsk_(x), K = A && learnDrawKey_(x);
+  if (!A) return false;
   if (K || x[learnForm_(x).drawn]) return !!K && (K.frame || {}).is === 'grid' && !!learnGrid_(x[learnForm_(x).figure]) && (K.pieces || []).length > 0 && K.pieces.every(learnPieceKnown_);
   return x[A.key] != null;
 }
@@ -131,10 +132,32 @@ function learnPad_(x, t, done) {
   return '<div class="ans-draw' + (fig ? ' on-fig' : '') + '">' + fig + '<svg class="ans-pad" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="Drawing space"' /* because: learn */
     + (done != null ? '' : ' data-k="' + esc(t) + '"') + '>' + lines + '</svg></div>';
 }
+/* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating item's occurrence in hand (an rrule's last begun,
+   an 8h repeat's cycle, a daily/weekly/monthly/yearly repeat's day, week, month or year) is the question "Did you …?", answered in the same
+   area as a question and kept by learnKeep_ as the person's own fact; the site stores nothing of its own. Its key is the record and the occurrence. because: persons, once */
+function learnHabit_(x) {
+  const K = KINDS_()[x.kind] || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title, r = String(x.repeat || '').toLowerCase();
+  if (!id || learnAsk_(x)) return null;
+  const now = new Date().toISOString().slice(0, ISO_MIN_LEN), m = dkMin_(now), s = dkMin_(x.start);
+  let occ = null;
+  if (s != null && x.rrule) { const o = dkOccur_(x, s, m); occ = o.length ? dkIso_(o[o.length - 1]) : null; } /* because: events */
+  else if (dkRep_(x)) occ = dkOn_(now.replace('T', ' ')); /* because: events */
+  else if (r === 'daily') occ = now.slice(0, ISO_DAY_LEN);
+  else if (r === 'weekly') { const d = new Date(now.slice(0, ISO_DAY_LEN)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); occ = 'w' + d.toISOString().slice(0, ISO_DAY_LEN); }
+  else if (r === 'monthly') occ = now.slice(0, 7);
+  else if (r === 'yearly') occ = now.slice(0, 4);
+  return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: text_('did-you', { what: String(x.title || x.name || '') }) } : null; /* because: persons */
+}
+/* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: once */
+const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: learn */
 function learnAnswerPart_(x) {
-  const A = learnAsk_(x), t = learnWire_(x);
-  if (!A || !t) return '';
+  const A = learnAsk_(x), H = !A && learnHabit_(x), t = H ? H.t : learnWire_(x);
+  if ((!A && !H) || !t) return '';
+  if (H) { const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"'; /* because: persons */
+    return '<div class="ans"><p>' + esc(H.q) + '</p>' + (!tr ? '<p><input type="text" class="ans-box" aria-label="Answer"' + k + '></p>' + learnPad_(x, t)
+      + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p>'
+      : (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '')) + '</div>'; }
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: true-now */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"';
