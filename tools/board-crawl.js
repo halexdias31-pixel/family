@@ -8,7 +8,11 @@
      4. LEARNED  from known examples (papers we already hold, with their paper ids, and their files): which words mark a question paper
                  or a mark scheme among a page's links, and how a paper's cover prints its code, paper and series. Only links carrying those
                  words are opened; the cover says which paper it is.
-   Out: data/settings/curriculum/<country>/crawled.json [{ paper_id, role, url }], and how it compares with the papers already found.
+     5. ANY BOARD (owner, 1 Dec): a board with too few known papers learns from every board's examples pooled, and reads any code its
+                 covers print, so a new board needs no code. Pages its robots.txt disallows are not fetched; a page that lists its files
+                 through a search service (its key in the page) is not read but logged as unreachable, with the reason.
+   Out: data/settings/curriculum/<country>/crawled.json [{ paper_id, role, url }], `report` per board (reachable, found, converted,
+   unreachable with the reason), and how it compares with the papers already found.
    Usage: node tools/board-crawl.js [country] [--board=OCR] [--pages=N] because: world:dfe */
 'use strict';
 const fs = require('fs'), path = require('path'), https = require('https'), crypto = require('crypto'), { execFileSync } = require('child_process');
@@ -49,10 +53,30 @@ function sites(chain) {
   return Object.entries(by).map(([board, o]) => ({ board, site: Object.entries(o).sort((a, b) => b[1] - a[1])[0][0] }));
 }
 
-/* ---------- 2. PAGES: the site's own sitemap ---------- */
+/* ---------- 2. PAGES: the site's own sitemap, less what its robots.txt disallows ---------- */
+/* the Disallow lines of the `User-agent: *` group: a path starting with one is not fetched */
+function disallowed(robots) {
+  const out = []; let star = false, inGroup = false;
+  String(robots).split(/\r?\n/).forEach(l => {
+    const m = /^\s*([a-z-]+)\s*:\s*(.*?)\s*(?:#.*)?$/i.exec(l); if (!m) return; const k = m[1].toLowerCase();
+    if (k === 'user-agent') { if (!inGroup) star = false; inGroup = true; if (m[2] === '*') star = true; return; }
+    inGroup = false; if (k === 'disallow' && star && m[2]) out.push(m[2]);
+  });
+  return out;
+}
+const allowedBy = rules => u => { let p; try { const x = new URL(u); p = x.pathname + x.search; } catch (e) { return false; }
+  return !rules.some(r => { const re = new RegExp('^' + r.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$')); return re.test(p); }); };
+const robotsOf = new Map();
+async function robots(origin) {
+  if (!robotsOf.has(origin)) { let t = ''; try { t = await get(origin + '/robots.txt'); } catch (e) { /* none: all allowed */ } robotsOf.set(origin, { text: t, ok: allowedBy(disallowed(t)) }); }
+  return robotsOf.get(origin);
+}
+/* a page that fills its file list from a search service, its key in the page, is not read (that service is not ours to call) */
+const SEARCH = [['Algolia', /algolia/i], ['Coveo', /coveo/i], ['Elastic App Search', /search-elastic|elastic-app-search|swiftype/i], ['Bloomreach', /bloomreach|brxm/i]];
+const searchService = html => (SEARCH.find(([, re]) => re.test(html)) || [])[0];
 async function sitemap(site) {
-  let roots = [];
-  try { roots = [...(await get(site + '/robots.txt')).matchAll(/^sitemap:\s*(\S+)/gim)].map(m => m[1]); } catch (e) { /* none */ }
+  const r = await robots(site);
+  let roots = [...r.text.matchAll(/^sitemap:\s*(\S+)/gim)].map(m => m[1]);
   if (!roots.length) roots = [site + '/sitemap.xml'];
   const seen = new Set(), pages = new Set(), todo = [...roots];
   while (todo.length) {
@@ -61,7 +85,7 @@ async function sitemap(site) {
     const locs = [...x.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => m[1].replace(/&amp;/g, '&'));
     (/<sitemapindex/i.test(x) ? todo : null) ? locs.forEach(l => todo.push(l)) : locs.filter(l => !/\.pdf$/i.test(l)).forEach(l => pages.add(l));
   }
-  return [...pages];
+  return [...pages].filter(r.ok);
 }
 
 /* ---------- 3. LINKS: every PDF a page names, with the words beside it ---------- */
@@ -141,26 +165,48 @@ async function main() {
   const segs = [...new Set(chain.papers.map(p => p.paper_id.split('-')[1]))], idOf = b => segs.find(s => b.toUpperCase().split(/\s+/).includes(s)) || b.toUpperCase().split(/\s+/).pop();
   const known = new Map(chain.papers.map(p => [p.url, p]));
   const cached = u => { const k = known.get(u); return k && k.paper_id + (k.role === 'ms' ? '.ms' : '') + '.pdf'; };
-  const out = [], missed = [];
+  const out = [], missed = [], report = {};
+  /* every board's pages first, so that one with few examples learns from all of them */
+  const boards = [];
   for (const { board, site } of sites(chain)) {
     const bid = idOf(board); if (arg('board') && arg('board') !== bid) continue;
-    const pages = (await sitemap(site)).slice(0, Number(arg('pages')) || Infinity);
+    const rep = report[bid] = { site, pages: 0, reachable: 0, pdfs: 0, found: 0, converted: 0, unreachable: {} };
+    const away = (why, n = 1) => { rep.unreachable[why] = (rep.unreachable[why] || 0) + n; };
+    let pages = [];
+    try { pages = (await sitemap(site)).slice(0, Number(arg('pages')) || Infinity); } catch (e) { away('sitemap: ' + e.message); }
+    if (!pages.length) away('no pages in its sitemap that robots.txt allows');
+    rep.pages = pages.length;
     const found = new Map();
-    await pool(pages, 8, async u => { links(await page(u), u).forEach(l => { if (!found.has(l.url)) found.set(l.url, l); }); });
+    await pool(pages, 8, async u => {
+      let h; try { h = await page(u); } catch (e) { away('page: HTTP ' + e.message); return; }
+      rep.reachable++; const ls = links(h, u), svc = !ls.length && searchService(h);
+      if (svc) away('file list served by ' + svc + ' (a search service, not called)');
+      ls.forEach(l => { if (!found.has(l.url)) found.set(l.url, l); });
+    });
     const all = [...found.values()].map(l => Object.assign(l, { tok: tokens(l.label) }));
-    const examples = all.filter(l => known.has(l.url) && known.get(l.url).paper_id.startsWith('P-' + bid + '-')).map(l => Object.assign({}, l, known.get(l.url)));
-    if (examples.length < 10) { console.log(bid + ' (' + site + '): ' + pages.length + ' pages, ' + all.length + ' PDFs, ' + examples.length + ' known examples: too few to learn from'); continue; }
-    const words = learnWords(examples, all);
+    rep.pdfs = all.length;
+    boards.push({ bid, site, pages, found, all, rep, examples: all.filter(l => known.has(l.url) && known.get(l.url).paper_id.startsWith('P-' + bid + '-')).map(l => Object.assign({}, l, known.get(l.url))) });
+  }
+  const pooled = boards.flatMap(b => b.examples);
+  for (const { bid, site, pages, found, all, rep, examples: own } of boards) {
+    /* too few of its own: every board's examples teach it (a paper/mark-scheme word and a cover's print are much alike across boards) */
+    const examples = own.length >= 10 ? own : pooled;
+    if (examples.length < 10) { console.log(bid + ' (' + site + '): ' + pages.length + ' pages, ' + all.length + ' PDFs: too few examples anywhere to learn from'); rep.unreachable['too few examples to learn from'] = 1; continue; }
+    const words = learnWords(examples, own.length >= 10 ? all : boards.flatMap(b => b.all));
     /* the covers of known papers teach how a cover prints a paper */
     const sample = examples.filter((_, i) => i % Math.max(1, Math.floor(examples.length / 200)) === 0);
-    await pool(sample, 6, async e => { e.text = cover(await pdf(e.url, cached(e.url))); });
+    await pool(sample, 6, async e => { if (!e.text) e.text = cover(await pdf(e.url, cached(e.url))); });
     const learned = learnCover(sample.filter(e => e.text));
-    const codes = new Set(chain.papers.filter(p => p.paper_id.startsWith('P-' + bid + '-')).map(p => p.paper_id.split('-')[2]));
+    /* its known codes; none known (a new board): any code its covers print */
+    const kc = chain.papers.filter(p => p.paper_id.startsWith('P-' + bid + '-')).map(p => p.paper_id.split('-')[2]);
+    const codes = kc.length ? new Set(kc) : { has: c => /\d/.test(c) };
     const roles = Object.keys(words).filter(r => words[r].length), cand = all.filter(l => roles.some(r => words[r].some(t => l.tok.has(t))));
     let read = 0;
     await pool(cand, 6, async l => {
       const role = roles.map(r => [r, words[r].filter(t => l.tok.has(t)).length]).sort((a, b) => b[1] - a[1])[0][0];
-      const f = await pdf(l.url, cached(l.url)), head = cover(f), id = readCover(head, bid, codes, learned); read++;
+      if (!(await robots(new URL(l.url).origin)).ok(l.url)) { rep.unreachable['PDF disallowed by its robots.txt'] = (rep.unreachable['PDF disallowed by its robots.txt'] || 0) + 1; return; }
+      let f; try { f = await pdf(l.url, cached(l.url)); } catch (e) { (rep.unreachable['PDF: HTTP ' + e.message] = (rep.unreachable['PDF: HTTP ' + e.message] || 0) + 1); return; }
+      const head = cover(f), id = readCover(head, bid, codes, learned); read++;
       if (!cached(l.url)) fs.unlinkSync(f); /* only its cover was wanted: a file not already kept is not kept */
       if (id) out.push({ paper_id: id, role, url: l.url }); else if (known.has(l.url)) missed.push({ url: l.url, why: 'cover not read', code: (head.match(new RegExp('.{0,20}' + known.get(l.url).paper_id.split('-')[2].replace(/[A-Z]$/, '') + '.{0,20}')) || [''])[0], date: (head.match(new RegExp('.{0,20}\\b(' + MONTHS.join('|') + ')[a-z]*\\s+20\\d\\d.{0,10}', 'i')) || [''])[0] });
     });
@@ -178,10 +224,16 @@ async function main() {
     const opened = new Set(cand.map(l => l.url));
     have.forEach(p => { if (!found.has(p.url)) missed.push({ url: p.url, paper_id: p.paper_id, why: 'not linked from any sitemap page' }); else if (!opened.has(p.url)) missed.push({ url: p.url, paper_id: p.paper_id, why: 'label has no marker word', label: found.get(p.url).label }); });
     const got = new Set(mine.flatMap(x => [x.paper_id, x.printed_id].filter(Boolean).map(i => i + '|' + x.role))), same = have.filter(p => got.has(p.paper_id + '|' + p.role)).length;
+    rep.found = new Set(mine.map(x => x.paper_id + '|' + x.role)).size;
+    /* converted: found papers the parser reads (tools/paper-parse.js, papers.yml): those with both a question paper and a mark scheme */
+    const roles2 = new Map(); mine.forEach(x => roles2.set(x.paper_id, (roles2.get(x.paper_id) || new Set()).add(x.role)));
+    rep.converted = [...roles2.values()].filter(r => r.has('qp') && r.has('ms')).length;
     console.log(bid + ' (' + site + '): ' + pages.length + ' pages, ' + all.length + ' PDFs; learned ' + JSON.stringify(words) + ', covers ' + JSON.stringify(learned) + '; ' + cand.length + ' opened, ' + mine.length + ' papers read; of ' + have.length + ' already found, ' + same + ' found again');
   }
+  console.log('\nboard | pages reachable/listed | PDFs | found | converted | unreachable');
+  Object.entries(report).forEach(([b, r]) => console.log([b, r.reachable + '/' + r.pages, r.pdfs, r.found, r.converted, Object.entries(r.unreachable).map(([k, v]) => k + ' x' + v).join('; ') || '-'].join(' | ')));
   out.sort((a, b) => (a.paper_id + a.role < b.paper_id + b.role ? -1 : 1));
-  fs.writeFileSync(path.join(dir, 'crawled.json'), JSON.stringify({ say: 'Generated by tools/board-crawl.js — do not edit.', papers: out, missed }, null, 1) + '\n');
+  fs.writeFileSync(path.join(dir, 'crawled.json'), JSON.stringify({ say: 'Generated by tools/board-crawl.js — do not edit.', report, papers: out, missed }, null, 1) + '\n');
 }
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { sites, links, learnWords, learnCover, readCover };
+module.exports = { disallowed, allowedBy, searchService, sites, links, learnWords, learnCover, readCover };
