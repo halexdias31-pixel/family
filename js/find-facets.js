@@ -477,7 +477,7 @@ function practicalBody_(p) {
   const off = p.excluded;
   /* THE STRIP SAID "lab · needs a lab" AND A SCREENSHOT IS WHAT CAUGHT IT. § */
   const kit = /with kit/i.test(p.feasible) ? 'needs kit' : '';
-  /* A PRICE ONLY FOR WHO MAY SEE PRICES: the row comes without it (kinds.json practical `see.hide.prices`, seenRow_). */
+  /* A PRICE ONLY FOR WHO MAY SEE PRICES: the row comes without it (kinds.json practical `see.hide.prices`, seenRow_). because: lawful */
   const money = p.costPerRun == null ? '' : p.costPerRun === 0 ? 'free to run' : fmtMoney_(p.costPerRun) + ' a run';
   const strip = [p.minutes ? p.minutes + ' min' : '', p.ageMin ? p.ageMin + '+' : '', p.groupSize > 1 ? p.groupSize + ' students' : '',
     p.venue, kit, money].filter(Boolean).join(' · ');

@@ -319,7 +319,7 @@ function kcTutorSay_(r) { return { note: typeof profNote_ === 'function' ? profN
 /* A BOOKING'S MONEY (kinds.json `live.money`): worked out here, only read by its Record pills and sum; a child is told neither (kinds.json `see.hide.prices`). */
 function kcBookingMoney_(r) { const rate = Number(r.rate) || (/hour/i.test(String(r.unit || '')) ? Number(r.price) : 0) || 0;
   return { rate: rate > 0 ? fmtMoney_(rate, 'hour') : '', total: r.price !== '' && r.price != null && isFinite(Number(r.price)) ? fmtMoney_(Number(r.price)) + ' in all' : '' }; }
-/* THE FIELDS A VIEWER'S ROLE CANNOT SEE (kinds.json `see.hide`: `prices` unless may_('prices'), `admin` unless an admin; audit 1 Dec, item 5). */
+/* THE FIELDS A VIEWER'S ROLE CANNOT SEE (kinds.json `see.hide`: `prices` unless may_('prices'), `admin` unless an admin; audit 1 Dec, item 5). because: lawful */
 const roleHides_ = (prices, admin) => (typeof may_ === 'function' && !may_('prices') ? prices || [] : []).concat(typeof may_ === 'function' && may_('admin') ? [] : admin || []);
 /* A ROW AS THE VIEWER MAY SEE IT: a copy without those fields, so no drawer can print one. */
 const seenRow_ = (r, k) => { const h = ((((ITEM_KINDS.kinds[k] || {}).see) || {}).hide) || {}, hide = roleHides_(h.prices, h.admin);

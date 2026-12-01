@@ -79,5 +79,5 @@
   "parts": ["practical"]
  },
  "audience": ["anyone"],
- "see": {"hide": {"prices": ["costPerRun", "setupCost"]}}
+ "see": {"hide": {"prices": ["costPerRun", "setupCost"]}, "because": "lawful"}
 }
