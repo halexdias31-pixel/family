@@ -24,9 +24,9 @@ const facetOrder_ = () => (ITEM_KINDS.facets || []).slice().sort((a, b) => (a.so
 /* A FACET'S FIELD ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: derived */
 const facetCol_ = (f, x) => { const s = String(f.field).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
   return [f.field, s, s + 's', f.read && f.read.by === 'row' ? f.read.col : null].find(c => c && x[c] != null && x[c] !== ''); };
-/* a plural column (topics) holds a list, comma-separated. because: derived */
+/* a word means one thing: a comma-joined value ("Maths, English") is that many values, in every facet. because: proper-names */
 const facetOwn_ = (f, x) => { const c = facetCol_(f, x), w = f.field === 'kindLabel' ? kindOf_(x).label || x.kind : x[c];
-  const v = c && c !== f.field && c.slice(-1) === 's' && typeof w === 'string' ? w.split(',').map(t => t.trim()) : w;
+  const v = typeof w === 'string' && f.field !== 'kindLabel' ? w.split(',').map(t => t.trim()) : w;
   return (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String); };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: learn */
@@ -42,10 +42,11 @@ const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS
 /* PLAY (kinds.json `card.link`, media): the record's link opened in its own site's official player, in its own tab; nothing is downloaded. because: lawful */
 const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u = f && String(x[f] || '');
   return u && /^https?:\/\//i.test(u) ? '<p><a class="play" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(text_('play')) + '</a></p>' : ''; }; /* because: lawful */
-const card_ = x => '<article class="card"><h3>' + esc(x.name || x.title || x.full_name || x.id || x.kind) + '</h3>'
-  + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: learn */
-  + Object.keys(x).filter(p => cardHides_(x).indexOf(p) === -1).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => '<p>' + esc(b.text) + '</p>').join('')
-  + learnAnswerPart_(x) + playPart_(x) + actsPart_(x) + '</article>';
+/* A CARD (view.js cardFace_): its heading and next times; a tap opens the rest. because: least-noticing */
+const card_ = x => { const f = cardFace_(x), rest = cardRest_(x, cardHides_(x)), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
+  return '<article class="card">' + (rest.length ? '<details><summary><h3>' + h + '</h3></summary>' + rest.map(b => '<p>' + esc(b.text) + '</p>').join('') + '</details>' : '<h3>' + h + '</h3>')
+    + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: learn */
+    + learnAnswerPart_(x) + playPart_(x) + actsPart_(x) + '</article>'; };
 /* A CHIP THAT IS A RECORD'S ID SAYS THAT RECORD'S NAME: the record whose kind's one facet is this one (kinds.json `find.facets`: a paper is its paperId). because: once */
 const chipName_ = (items, f, v) => { const r = items.find(x => String(kindOf_(x).facets) === f.field && facetOwn_(f, x).indexOf(v) !== -1 && (x.name || x.title));
   return r ? r.name || r.title : v; };

@@ -28,7 +28,7 @@
     "type": "date"
    },
    {
-    "f": "repeat",
+    "f": "repeat", "rule": true,
     "type": "choice",
     "options": [
      "never",
