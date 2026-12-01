@@ -142,7 +142,7 @@ function novels() {
   fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
     const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
     if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
-    const ss = [].concat(...t.cards.map(c => String(c[0]).replace(/\s+/g, ' ').match(/[A-Z][^.!?]*[.!?](?=\s|$)/g) || []))
+    const ss = [].concat(...t.cards.map(c => sentences(String(c[0]))))
       .map(x => x.replace(/'/g, '’')).filter(x => { if (/["“”]/.test(x)) return false; const n = x.split(' ').length; return n >= 12 && n <= 30 && !/[{}|\\_]/.test(x); });
     const k = Math.max(1, Math.floor(ss.length / 8));
     for (let i = 0; i < ss.length && out.filter(x => x.startsWith(t.title + '|')).length < 8; i += k) out.push(t.title.replace(/'/g, '’') + '|' + ss[i]);
@@ -170,7 +170,7 @@ function novelSentences() {
   fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
     const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
     if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
-    [].concat(...t.cards.map(c => String(c[0]).replace(/\s+/g, ' ').match(/[A-Z][^.!?]*[.!?](?=\s|$)/g) || [])).forEach(x => {
+    [].concat(...t.cards.map(c => sentences(String(c[0])))).forEach(x => {
       x = x.replace(/'/g, '’'); if (/["“”{}|\\_—;:()]/.test(x) || /^[A-Z]{2}/.test(x)) return; out.push(x);
     });
   });
@@ -199,19 +199,36 @@ function objectives() {
   Object.keys(out).forEach(k => { out[k] = norm(out[k]).replace(/\s*[\uf000-\uf8ff]\s*/g, '; ').replace(/^; /, '').replace(/\s*requirement must constitute.*$/, '').replace(/'/g, '’'); });
   return out;
 }
-/* PASSAGES BY STAGE from the same novels (the run of a card's sentences, from its start): KS1 30–60 words, KS2 60–110, KS3 110–180, KS4 180–280;
-   10 a stage, spread through the novels */
+/* SENTENCES AS WRITTEN: a text cut after . ! or ? (and any closing quotation mark) before a capital or an opening quotation mark, never after a
+   title (Mr. Mrs. Dr. St.) or a single capital (an initial); quotation marks kept */
+const TITLE = /(?:\b(?:Mr|Mrs|Messrs|Dr|St|Mme|Mlle)|\b[A-Z])\.$/;
+function sentences(text) {
+  const t = String(text).replace(/\s+/g, ' ').trim(), out = [];
+  let cur = '';
+  t.split(/(?<=[.!?][”’"]?)\s+(?=[“"‘A-Z])/).forEach(x => { cur = cur ? cur + ' ' + x : x; if (!TITLE.test(x)) { out.push(cur); cur = ''; } });
+  if (cur) out.push(cur);
+  return out;
+}
+/* PASSAGES BY STAGE, as long as real papers' texts (sources/english-extract-lengths.json, tools/english-lengths.py: the median words of a text of
+   the KS1 and KS2 reading booklets and of the GCSE Language source extracts; KS3 between), within 15% of it, cut at sentence ends, quotation
+   marks kept; from the same novels, 10 a stage spread through them */
+/* a passage whose quotation marks each open before they close, and all close inside it */
+const bal = p => { let d = 0; for (const ch of p) { if (ch === '“') d++; else if (ch === '”' && --d < 0) return false; } return d === 0 && (p.match(/"/g) || []).length % 2 === 0; };
+/* a sentence that does not close a quotation it did not open (a passage starts at one) */
+const opensFirst = x => { const c = x.indexOf('”'), o = x.indexOf('“'); return c < 0 || (o >= 0 && o < c); };
+const LENGTHS = 'data/settings/curriculum/uk/sources/english-extract-lengths.json';
 function passages() {
-  const dir = path.join(ROOT, 'data/pdtexts'), runs = [], band = { 1: [30, 60], 2: [60, 110], 3: [110, 180], 4: [180, 280] }, out = { 1: [], 2: [], 3: [], 4: [] };
+  const dir = path.join(ROOT, 'data/pdtexts'), runs = [], out = { 1: [], 2: [], 3: [], 4: [] };
+  const M = JSON.parse(fs.readFileSync(path.join(ROOT, LENGTHS), 'utf8')).median, med = { 1: M.KS1, 2: M.KS2, 3: M.KS3, 4: M.GCSE };
   fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
     const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
     if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
-    t.cards.forEach(c => { const ss = String(c[0]).replace(/\s+/g, ' ').replace(/'/g, '’').replace(/"/g, '').match(/[A-Z][^.!?]*[.!?](?=\s|$)/g) || [];
-      for (let i = 0; i < ss.length; i += 25) runs.push({ title: t.title.replace(/'/g, '’'), ss: ss.slice(i) }); });
+    const ss = [].concat(...t.cards.map(c => sentences(String(c[0]).replace(/'/g, '’'))));
+    for (let i = 0; i < ss.length; i += 20) if (/^[“"A-Z]/.test(ss[i]) && opensFirst(ss[i])) runs.push({ title: t.title.replace(/'/g, '’'), ss: ss.slice(i, i + 200) });
   });
   [1, 2, 3, 4].forEach(k => {
-    const [lo, hi] = band[k], ok = [];
-    runs.forEach(r => { let p = '', n = 0; for (const x of r.ss) { const m = x.split(' ').length; if (n + m > hi) break; p += (p ? ' ' : '') + x; n += m; if (n >= lo) { if (!/[|{}\\]/.test(p)) ok.push(r.title + '¦' + p); break; } } });
+    const lo = Math.round(med[k] * 0.85), hi = Math.round(med[k] * 1.15), ok = [];
+    runs.forEach(r => { let p = '', n = 0; for (const x of r.ss) { const m = x.split(' ').length; if (n + m > hi) break; p += (p ? ' ' : '') + x; n += m; if (n >= lo) { if (!/[|{}\\¦]/.test(p) && bal(p)) ok.push(r.title + '¦' + p); break; } } });
     const step = Math.max(1, Math.floor(ok.length / 10));
     for (let i = 0; i < ok.length && out[k].length < 10; i += step) out[k].push(ok[i]);
   });
@@ -261,7 +278,7 @@ function templates(o) {
     task('en-task-speak', 'Spoken task (say it aloud to your tutor, or record it): {stmt}. Starting point, a passage from {title}: “{p}”', ['AO7', 'AO8', 'AO9']);
   }
   const hw = o.endmark.map(x => x.split('|')).filter(x => x[0].split(' ').length <= 10).slice(0, 10);
-  if (hw.length) T.push({ id: 'en-copy-draw', answer_type: 'essay', marks: 2, stmt: true, scheme: true, vars: { i: [0, hw.length - 1] },
+  if (hw.length) T.push({ id: 'en-copy-draw', answer_type: 'drawing', marks: 2, stmt: true, scheme: true, vars: { i: [0, hw.length - 1] },
     let: { s: "pick(i, '" + hw.map(x => x[0] + x[1]).join('|') + "')" },
     text: 'Handwriting: copy this sentence on the pad, in your best handwriting. “{s}”', key: 'Marked by the tutor against the statement this task practises: {stmt}.' });
   const g = o.terms.map(x => x.split('|'));
@@ -311,4 +328,4 @@ function run() {
 }
 module.exports = { run, build, rows };
 main(module, run);
-module.exports.io = { reads: [SRC, GLOSS, UNDER, AOSRC, 'data/word-freq.json', 'data/pdtexts/*.json'], writes: [OUT, QOUT] };
+module.exports.io = { reads: [SRC, GLOSS, UNDER, AOSRC, LENGTHS, 'data/word-freq.json', 'data/pdtexts/*.json'], writes: [OUT, QOUT] };

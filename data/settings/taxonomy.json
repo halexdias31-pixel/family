@@ -1266,11 +1266,11 @@
     "Number – addition and subtraction",
     ""
    ],
-   "dfe.ma.n.calc.bonds": [
+   "dfe.ma.n.calc.addsub.s2": [
     "read, write and interpret mathematical statements involving addition (+), subtraction (–) and equals (=) signs",
     "dfe.ma.n.calc.addsub"
    ],
-   "dfe.ma.n.calc.addsub.s2": [
+   "dfe.ma.n.calc.addsub.s2-2": [
     "represent and use number bonds and related subtraction facts within 20",
     "dfe.ma.n.calc.addsub"
    ],
@@ -1386,7 +1386,7 @@
     "describe position, direction and movement, including whole, half, quarter and three- quarter turns.",
     "dfe.ma.x.geometry-position-and-direction"
    ],
-   "dfe.ma.x.number-number-and-place-value.s6": [
+   "dfe.ma.x.number-number-and-place-value.s10": [
     "count in steps of 2, 3, and 5 from 0, and in tens from any number, forward and backward",
     "dfe.ma.x.number-number-and-place-value"
    ],
@@ -1402,7 +1402,7 @@
     "compare and order numbers from 0 up to 100; use <, > and = signs",
     "dfe.ma.x.number-number-and-place-value"
    ],
-   "dfe.ma.x.number-number-and-place-value.s10": [
+   "dfe.ma.x.number-number-and-place-value.s10-2": [
     "read and write numbers to at least 100 in numerals and in words",
     "dfe.ma.x.number-number-and-place-value"
    ],
@@ -1410,7 +1410,7 @@
     "use place value and number facts to solve problems.",
     "dfe.ma.x.number-number-and-place-value"
    ],
-   "dfe.ma.n.calc.addsub.s5": [
+   "dfe.ma.n.calc.addsub.s10": [
     "solve problems with addition and subtraction:",
     "dfe.ma.n.calc.addsub"
    ],
@@ -1430,7 +1430,7 @@
     "add and subtract numbers using concrete objects, pictorial representations, and mentally, including:",
     "dfe.ma.n.calc.addsub"
    ],
-   "dfe.ma.n.calc.addsub.s10": [
+   "dfe.ma.n.calc.addsub.s10-2": [
     "a two-digit number and ones",
     "dfe.ma.n.calc.addsub"
    ],
@@ -1610,7 +1610,7 @@
     "solve problems, including missing number problems, involving multiplication and division, including positive integer scaling problems and correspondence problems in which n objects are connected to m objects.",
     "dfe.ma.x.number-multiplication-and-divisi"
    ],
-   "dfe.ma.n.frac.parts.s5": [
+   "dfe.ma.n.frac.parts.s10": [
     "count up and down in tenths; recognise that tenths arise from dividing an object into 10 equal parts and in dividing one-digit numbers or quantities by 10",
     "dfe.ma.n.frac.parts"
    ],
@@ -1630,7 +1630,7 @@
     "add and subtract fractions with the same denominator within one whole [for example, + = ]",
     "dfe.ma.n.frac.parts"
    ],
-   "dfe.ma.n.frac.parts.s10": [
+   "dfe.ma.n.frac.parts.s10-2": [
     "compare and order unit fractions, and fractions with the same denominators",
     "dfe.ma.n.frac.parts"
    ],
@@ -1666,7 +1666,7 @@
     "compare durations of events [for example to calculate the time taken by particular events or tasks].",
     "dfe.ma.g.mens.perimarea"
    ],
-   "dfe.ma.g.shape.2d.s8": [
+   "dfe.ma.g.shape.2d.s10": [
     "draw 2-D shapes and make 3-D shapes using modelling materials; recognise 3-D shapes in different orientations and describe them",
     "dfe.ma.g.shape.2d"
    ],
@@ -1674,7 +1674,7 @@
     "recognise angles as a property of shape or a description of a turn",
     "dfe.ma.g.shape.2d"
    ],
-   "dfe.ma.g.shape.2d.s10": [
+   "dfe.ma.g.shape.2d.s10-2": [
     "identify right angles, recognise that two right angles make a half-turn, three make three quarters of a turn and four a complete turn; identify whether angles are greater than or less than a right angle",
     "dfe.ma.g.shape.2d"
    ],
@@ -1734,11 +1734,11 @@
     "solve addition and subtraction two-step problems in contexts, deciding which operations and methods to use and why.",
     "dfe.ma.n.calc.addsub"
    ],
-   "dfe.ma.x.number-multiplication-and-divisi.s9": [
+   "dfe.ma.x.number-multiplication-and-divisi.s10": [
     "recall multiplication and division facts for multiplication tables up to 12 × 12",
     "dfe.ma.x.number-multiplication-and-divisi"
    ],
-   "dfe.ma.x.number-multiplication-and-divisi.s10": [
+   "dfe.ma.x.number-multiplication-and-divisi.s10-2": [
     "use place value, known and derived facts to multiply and divide mentally, including: multiplying by 0 and 1; dividing by 1; multiplying together three numbers",
     "dfe.ma.x.number-multiplication-and-divisi"
    ],
@@ -2338,7 +2338,7 @@
     "appreciate the infinite nature of the sets of integers, real and rational numbers.",
     "dfe.ma.n"
    ],
-   "dfe.ma.a.s6": [
+   "dfe.ma.a.s10": [
     "use and interpret algebraic notation, including:",
     "dfe.ma.a"
    ],
@@ -2354,7 +2354,7 @@
     "a in place of a × a, a in place of a × a × a; ab in place of a × a × b",
     "dfe.ma.a"
    ],
-   "dfe.ma.a.s10": [
+   "dfe.ma.a.s10-2": [
     "in place of a÷b",
     "dfe.ma.a"
    ],
@@ -3280,7 +3280,7 @@
     "explain how communicable diseases (caused by viruses, bacteria, protists and fungi) are spread in animals and plants",
     "dfe.sc.b.health.communicable"
    ],
-   "dfe.sc.b.health.plants": [
+   "dfe.sc.b.health.communicable.s5": [
     "describe a minimum of one common human infection, one plant disease and sexually transmitted infections in humans including HIV/AIDS",
     "dfe.sc.b.health.communicable"
    ],
@@ -3292,7 +3292,7 @@
     "explain the role of the immune system of the human body in defence against disease",
     "dfe.sc.b.health.communicable"
    ],
-   "dfe.sc.b.health.communicable.s5": [
+   "dfe.sc.b.health.communicable.s5-2": [
     "describe how monoclonal antibodies are produced",
     "dfe.sc.b.health.communicable"
    ],
@@ -3600,7 +3600,7 @@
     "describe the genome as the entire genetic material of an organism",
     "dfe.sc.b.inherit.genome"
    ],
-   "dfe.sc.b.inherit.genome.s3": [
+   "dfe.sc.b.inherit.genome.s10": [
     "explain the following terms: gamete, chromosome, gene, allele/ variant, dominant, recessive, homozygous, heterozygous, genotype and phenotype",
     "dfe.sc.b.inherit.genome"
    ],
@@ -3628,7 +3628,7 @@
     "describe how genetic variants may influence phenotype; in coding DNA by altering the activity of a protein",
     "dfe.sc.b.inherit.genome"
    ],
-   "dfe.sc.b.inherit.genome.s10": [
+   "dfe.sc.b.inherit.genome.s10-2": [
     "describe how genetic variants may influence phenotype in non-coding DNA by altering how genes are expressed.",
     "dfe.sc.b.inherit.genome"
    ],
