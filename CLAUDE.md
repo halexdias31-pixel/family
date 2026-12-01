@@ -2,7 +2,11 @@
 
 A tutoring business's site: static front end on GitHub Pages, Google Apps Script backend (`backend/`), spreadsheets as the database.
 
-**The one axiom** (owner, 1 Dec): each child taught learns as much as possible (depth over breadth). Two layers only: this axiom, and base facts (from people, only what a person alone can give; from the world, a named source). Everything else, style included, is derived with a cited source; owner taste only where evidence ties. Lawful, pays for itself, the owner without worry and least work follow from it (`data/settings/axioms.json`).
+**Root** (owner, 1 Dec; said once in `data/settings/axioms.json`, every `because:` tag traces to it):
+- *should:* the site fosters as much growth as possible in the whole person of each person who uses it.
+- *world:* there is matter in space and time, and it changes.
+- *number:* there is a first number, and every number has a next.
+- *persons:* there are persons who see, hear, tap and mean; a person can be a child, care for a child, or teach.
 **Method: least work** (derived). Say each fact once, at its source; code works out everything else, by itself; keep every part small and separate. Everything below is this applied:
 - *Once, at its source:* fewest base facts; a record holds another's fact only as its id, and the write path refuses copies. Nothing hand-made: content, lists and mappings come mechanically from their source; hand entry only for facts a person alone can give.
 - *Code, by itself:* no manual steps; nothing waits on the owner or Claude to run, press, delete or tidy. Jobs, migrations, cleanups, backups and checks run and expire by themselves (checks in CI). Mistakes are made impossible at the source, not found later.
