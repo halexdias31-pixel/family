@@ -56,6 +56,8 @@
   --email-chip: #3d3d3d;
   --email-box: #1a1a1a;
   /* end generated:scale */
+  --hair: 1px;        /* the least line a screen draws */
+  --email-width: 600px; /* the width mail clients lay out an email to (one table; Outlook reads no max-width) */
   --measure: 70ch;   /* the reading measure: ~70 characters a line, the one width text and cards are held to */
   /* WHICH STYLESHEET THIS IS. § */
   --css-version: "2026-11-04-900";
