@@ -67,7 +67,7 @@
 /* THE ONE ANSWER LINE (owner, 29 Nov): a native text box on the sheet's first line (it alone takes a touch; the rest is the pen's), and
    under it what it says drawn in calculator notation (a/b stacked, ^n raised) when it has any */
 .ans-line { display: block; position: relative; }
-.ans-in { display: block; width: 100%; margin: 0; padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-round);
+.ans-in { display: block; width: 100%; margin: 0; padding: 0 var(--r-round); border: 1px solid var(--line); border-radius: var(--r-round);
   background: transparent; color: var(--ink); font: 400 var(--fs-body)/var(--sheet-line, var(--tap)) var(--font); min-height: var(--tap);
   resize: none; overflow: hidden; field-sizing: content; white-space: pre-wrap; overflow-wrap: anywhere; }
 .qp-sheet-type .ans-in { pointer-events: auto; }

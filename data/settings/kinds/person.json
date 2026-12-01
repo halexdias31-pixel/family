@@ -688,6 +688,7 @@
     {
      "f": "who",
      "type": "text",
+     "means": "username",
      "ph": "Username or email",
      "label": "your-username-or-email"
     },
