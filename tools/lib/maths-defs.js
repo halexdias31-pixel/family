@@ -23,7 +23,9 @@ function names(D) {
 /* A part first: each concept after its parts. because: learn */
 function derive(D, N) {
   D = D || load(); N = N || names(D);
-  const P = D.premise.id, defs = Object.assign({ [P]: [] }, D.defs), ids = Object.keys(defs), errors = [];
+  const P = D.premise.id, defs = { [P]: [] };
+  Object.keys(D.defs).forEach(id => { defs[id] = D.defs[id].of || []; });
+  const ids = Object.keys(defs), errors = [];
   ids.forEach(id => (defs[id] || []).forEach(p => { if (!(p in defs)) errors.push(id + ': its part ' + p + ' is no concept'); }));
   ids.forEach(id => { if (id !== P && !(defs[id] || []).length) errors.push(id + ': defined by nothing'); });
   /* depth by walking parts; a part met again on the same walk is a circle */
