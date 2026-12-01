@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step — each concept's Wikidata item (owner 30 Nov: the world's own name for each idea) -> data/settings/wikidata.json; re-queried only when the concepts' names change, offline the stored links stand */
+/* @step — each concept's Wikidata item (owner 30 Nov: the world's own name for each idea) -> data/settings/wikidata-<subject>.json for the drafted science and English webs (never maths, owner 1 Dec); re-queried only when the concepts' names change, offline the stored links stand */
 /* @family. — tools/wikidata-link.js EACH CONCEPT'S WORLD NAME, DERIVED (owner 30 Nov: the world's human names for ideas are Wikipedia's article
    titles; Wikidata only cross-checks, through the article's own item). For every concept of data/settings/concepts.json:
    - the QUERIES: a premise's formal idea first (the words its name puts in brackets, then its name before the colon); any other concept its
@@ -55,8 +55,8 @@ function queriesOf(c, CN, K) {
   return q;
 }
 
-/* EVERY WEB: maths (data/settings/concepts.json -> wikidata.json) and each drafted subject web (concepts-<subject>.json -> wikidata-<subject>.json) */
-const WEBS = () => [{ sub: 'maths', concepts: CONCEPTS, out: OUT }].concat(['science', 'english'].filter(s => fs.existsSync(path.join(ROOT, 'data/settings/concepts-' + s + '.json'))).map(s => ({ sub: s, concepts: 'data/settings/concepts-' + s + '.json', out: 'data/settings/wikidata-' + s + '.json' })));
+/* EVERY DRAFTED WEB BUT MATHS (owner, 1 Dec: the maths web is derived from its premise, data/settings/definitions-maths.json, never named by Wikidata): each drafted subject web (concepts-<subject>.json -> wikidata-<subject>.json) */
+const WEBS = () => [].concat(['science', 'english'].filter(s => fs.existsSync(path.join(ROOT, 'data/settings/concepts-' + s + '.json'))).map(s => ({ sub: s, concepts: 'data/settings/concepts-' + s + '.json', out: 'data/settings/wikidata-' + s + '.json' })));
 async function run() { for (const w of WEBS()) await runOne(w); }
 async function runOne(W) {
   const CN = require('./lib/concept-name.js');
@@ -132,4 +132,4 @@ async function runOne(W) {
 module.exports = { run, queriesOf };
 main(module, run);
 /* the concepts' names come from the ideas and the country files; it reads the last concepts.json for their ids (one build behind at most) */
-module.exports.io = { reads: ['data/settings/premises.json', 'data/settings/taxonomy.json', 'data/settings/curriculum/**'], writes: ['data/settings/wikidata.json', 'data/settings/wikidata-science.json', 'data/settings/wikidata-english.json'] };
+module.exports.io = { reads: ['data/settings/premises.json', 'data/settings/taxonomy.json', 'data/settings/curriculum/**'], writes: ['data/settings/wikidata-science.json', 'data/settings/wikidata-english.json'] };
