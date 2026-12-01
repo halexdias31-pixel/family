@@ -19,7 +19,8 @@ const roleHides_ = (prices, admin, u = USER) => (typeof may_ === 'function' && !
 const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.prices, h.admin, u); };
 /* A ROW AS THE VIEWER MAY SEE IT: a copy without those fields, so no drawer can print one. */
 const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };
-/* AND ONLY A FIELD THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd. */
+/* AND ONLY A FIELD THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd;
+   a party (the viewer's own id named in the row) sees it whole. because: persons */
 const viewerPart_ = (u = USER) => typeof may_ !== 'function' || !u ? '' : may_('admin', u) ? 'admin' : may_('staff', u) ? 'tutor' : !may_('grownUp', u) ? 'student' : 'client';
 const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, k = (x || {}).kind;
   const spec = { end: (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {} }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
