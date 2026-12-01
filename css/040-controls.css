@@ -31,7 +31,7 @@
    a field, so it is drawn by the field's own rule rather than by a copy of it that could drift. */
 input, select, textarea, .many-sum {
   width: 100%;
-  min-height: var(--pill-h); padding: var(--s3) var(--s3);
+  min-height: var(--pill-h); padding: var(--s3) var(--r-round); /* words clear of the pill's curve (owner, 1 Dec) */
   background-color: var(--paper);
   border: 1px solid var(--paper); border-radius: var(--r-round);
   color: var(--paper-ink);

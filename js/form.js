@@ -159,7 +159,7 @@ function formFieldOf_(spec, x, v, o, id) {
   const kind = x.input || (x.type === 'money' || x.type === 'number' ? 'number' : '');
   const bounds = (x.min ? ` min="${x.min}"` : '') + (x.step ? ` step="${x.step}"` : '') + (x.type === 'money' ? ' inputmode="decimal"' : '')
     + (x.caps ? ' autocapitalize="characters"' : '');
-  return formLine_(x.label || (ph ? '' : fieldLabel(f)), formInput_(`${a}="${f}"${ph ? ` placeholder="${esc(ph)}"` : ''} autocomplete="off"${kind ? ` type="${kind}"` : ''}${bounds} value="${esc(shown)}"${ro}${da}`));
+  return formLine_(x.label || (ph ? '' : fieldLabel(f)), formInput_(`${a}="${f}"${ph ? ` placeholder="${esc(ph)}"` : ''} autocomplete="${acOf_(Object.assign({ f: f }, x))}"${kind ? ` type="${kind}"` : ''}${bounds} value="${esc(shown)}"${ro}${da}`));
 }
 /* SEVERAL TICKS, ONE A CHOICE: `o.options[f]` as [value, words, on]; a "form" draft keeps each tick's yes or no. */
 function formTicksOf_(spec, x, f, o, id) {
@@ -314,6 +314,12 @@ function askPaint_(id) {
 const askAreaInner_ = id => renderTags(askChips_(id), 'chips', true) + cardBlocks_(askMenu_(id) || []);
 const askArea_ = id => cardBlock_({ type: 'group', look: 'ask-set', attrs: { 'data-ask': id }, inner: askAreaInner_(id) });
 const askLook_ = id => (FORM_SPECS.forms[id] || {}).look || 'ask-pick';
+/* WHAT A FIELD MEANS, IN THE HTML STANDARD'S OWN WORDS (WHATWG autofill field names; owner, 1 Dec: Keychain fills the sign-in): the schema field's
+   own `means`, one fact at its source (data/settings/kinds/*.json); a field without one is "off" (owner, 383: no box remembers by default). */
+const AC_TOKENS = ['name', 'honorific-prefix', 'given-name', 'additional-name', 'family-name', 'nickname', 'username', 'new-password', 'current-password',
+  'one-time-code', 'organization', 'street-address', 'address-line1', 'address-line2', 'address-level1', 'address-level2', 'country', 'country-name',
+  'postal-code', 'bday', 'sex', 'url', 'photo', 'tel', 'email'];
+const acOf_ = x => { const m = String((x && x.means) || ''); return AC_TOKENS.indexOf(m) >= 0 ? m : 'off'; };
 /* ONE FIELD'S TAGS, the one tag maker for every asked form; `o.act`, `o.id`, `o.cls` and `o.value` let a form keep its own handler, box and answer (sign-in's). */
 function askTags_(id, x, o) {
   o = o || {};
@@ -321,7 +327,7 @@ function askTags_(id, x, o) {
   if (x.type === 'pin') return { look: 'is-grid sign-pin', options: '0123456789'.split('').map(d => ({ text: d, act: o.act || 'ask-digit', data: { form: id, f: x.f, d: d, repeat: true } })) };
   /* TYPED: one line, a date (the calendar), or several lines (`long`); a field with bounds is a number box with them. */
   if (x.type === 'text' || x.type === 'date' || x.type === 'time' || x.type === 'long') return { look: 'sign-type', box: { id: o.id != null ? o.id : 'ask-' + id + '-' + x.f, cls: o.cls || 'ask-box',
-    value: val || '', label: x.label || x.ph || '', placeholder: x.ph || '', inputmode: x.pad || (x.input === 'email' ? 'email' : 'text'),
+    value: val || '', label: x.label || x.ph || '', placeholder: x.ph || '', inputmode: x.pad || (x.input === 'email' ? 'email' : 'text'), autocomplete: acOf_(x),
     type: x.type === 'date' || x.type === 'time' ? x.type : x.min != null || x.max != null ? 'number' : 'text', min: x.min, max: x.max, step: x.step, lines: x.type === 'long' ? 3 : 0 } };
   const list = h.options ? h.options(x) : (x.options || []).map(c => ({ v: c.v, text: askSay_(c), on: String(val) === String(c.v) }));
   /* SEVERAL ANSWERS ARE CHOSEN ONE WAY ONLY, "and" / "." (owner, 17 Nov): no ticks — a chosen answer is a tag at the top and leaves the menu.

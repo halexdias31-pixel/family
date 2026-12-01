@@ -41,8 +41,8 @@ jobs:
         run: npx playwright install-deps chromium webkit
       - name: Build (generators, bundles, stamp)
         run: node tools/build.js --fast
-      - name: Co-change (report only; a file whose parts change apart is the next split)
-        run: node tools/co-change.js --since="$(date -d '-30 days' +%F)" && cat docs/co-change.md >> "$GITHUB_STEP_SUMMARY"
+      - name: The first screen's bytes (tools/first-bytes.js; a fetch far above its peers fails)
+        run: node tools/first-bytes.js
       - name: Coverage (what a learner can practise, per subject and level)
         run: node tools/coverage.js
       - name: How close to Google's daily limits (warns at 80%)

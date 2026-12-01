@@ -43,3 +43,5 @@ data/settings/kinds.schema.json
 /docs/co-change.md
 /backend/*-gen-*.gs
 /docs/css-order.md
+/data/q/
+/data/taxonomy-bulk.json

@@ -221,9 +221,11 @@
 .answers.is-grid > .row.tap.counted:not(.is-skip) .k { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .answers.is-grid > .row.tap.counted.is-skip { grid-column: 1 / -1; justify-self: start; }
 /* SIGNED OUT, THE NAME IS A BLANK TAG (owner, 13 Nov): a tag's height and type, drawn as an underline to type on. */
-.answers > .row.counted.sign-type { display: inline-flex; align-items: center; flex: 1 1 100%; max-width: var(--u22); min-height: var(--tp-h); padding: 0 var(--s1); margin: 0; border: 0; border-bottom: var(--s0) solid var(--chip-line); border-radius: var(--r-round); }
+.answers > .row.counted.sign-type { display: inline-flex; align-items: center; flex: 1 1 100%; max-width: var(--u22); min-height: var(--tp-h); padding: 0 var(--r-round); /* the pill's own curve is kept clear of the words (owner, 1 Dec: "Username" lost its U) */ margin: 0; border: 0; border-bottom: var(--s0) solid var(--chip-line); border-radius: var(--r-round); }
 .sign-type .sign-box { width: 100%; min-height: var(--tap); border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--tp-fs); text-align: center; outline: none; padding: 0; }
 .sign-type:focus-within, .sign-type:has(.sign-box[aria-invalid]) { border-bottom-color: var(--gold); }
+/* THE PIN'S PASSWORD BOX (signPinBox_): in the page for the phone's Keychain, unseen and untappable; the digit tags write into it. */
+.answers > .row.counted.sign-type.sign-pin-type { opacity: 0; pointer-events: none; max-height: 0; min-height: 0; overflow: hidden; margin: 0; padding: 0; border: 0; }
 .answers.sign-more { margin-top: var(--s2); }
 /* BOOKING'S STEPS ON FIND (owner, 13 Nov): the question over its tags, and a chosen or ticked tag held lit. */
 .book-ask { margin: 0 0 var(--s2); text-align: center; color: var(--ink); font-size: var(--tp-fs); }

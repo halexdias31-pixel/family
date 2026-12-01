@@ -13,7 +13,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
-/* EACH ROLE, ITS OWN WALK (owner, 30 Nov: the Docket is the owner's alone, so a walk as admin cannot see a parent cut off from booking).
+/* EACH ROLE, ITS OWN WALK (owner, 30 Nov: a walk as admin cannot see a parent cut off from booking; 1 Dec: everyone reaches their own Docket and its booking).
    A kind a role's list holds that no path of that role reaches is a failure; a child's card that names a price (£) is one; a guest's
    list holding a kind whose audience is not `anyone` is one. Made-up users, as tools/lib/jsdom-app.js's admin is; never real data. */
 const ROLES = {
@@ -22,13 +22,16 @@ const ROLES = {
   parent: { name: 'Walk Parent', personId: 'P-WALK-P', role: 'Client', roles: ['client'] },
   tutor: { name: 'Walk Tutor', personId: 'P-WALK-T', role: 'Tutor', roles: ['tutor'] },
   admin: undefined,
+  /* THE OWNER is the admin the backend marks `owner` (data-who.js may_): only he holds the Docket, so only his walk can see it cut off. */
+  owner: { name: 'Walk Owner', personId: 'P-WALK-O', role: 'Admin', roles: ['admin'], owner: true },
 };
 async function run() {
   const only = process.argv.indexOf('--role') >= 0 ? process.argv[process.argv.indexOf('--role') + 1] : null;
   let total = 0;
   for (const r of Object.keys(ROLES)) if (!only || r === only) total += await walkAs(r, ROLES[r]);
   console.log('tree-walk: ' + total + ' failures over ' + (only || Object.keys(ROLES).join(', ')));
-  if (total && !require.main) throw new Error('tree-walk: ' + total + ' failures (see above)');
+  /* RED IN CI (owner, 1 Dec): run by build.js (in checks.yml) any failure of any role throws, so a merge cannot add one; `require.main` is build.js there, never empty. */
+  if (total && require.main !== module) throw new Error('tree-walk: ' + total + ' failures (see above)');
   return total;
 }
 async function walkAs(role, user) {
@@ -68,8 +71,10 @@ async function walkAs(role, user) {
         if (items[0]) draw(items[0], p);
         return;
       }
-      const vs = facetValues(items, f);
-      if (vs.length < 2) bad.push(said(p) + ': ' + f.field + ' asked with ' + vs.length + ' answer');
+      /* THE CHIPS AS DRAWN (facetAnswersSpec_, find-pages.js), not only as counted: a question showing one tappable answer is a failure (owner, 1 Dec: one answer is taken, never asked). */
+      const cnt = facetValues(items, f), drawn = facetAnswersSpec_(f, cnt).rows[0].options.filter(o => o.act === 'facet-pick').map(o => o.data.value);
+      const vs = cnt.filter(v => drawn.indexOf(v.value) !== -1);
+      if (vs.length < 2) bad.push(said(p) + ': ' + f.field + ' asked with ' + vs.length + ' answer' + (vs.length ? ' (' + vs.map(v => v.value).join(', ') + ')' : ''));
       const by = new Map(); vs.forEach(v => by.set(spellKey_(v.value), []));
       items.forEach(x => facetOwn_(f, x).forEach(v => { const l = by.get(spellKey_(v)); if (l && l[l.length - 1] !== x) l.push(x); }));
       vs.forEach(v => { const l = by.get(spellKey_(v.value));
@@ -87,6 +92,11 @@ async function walkAs(role, user) {
     STUFF.filters = [];
     if (ROLE === 'guest') new Set(all.map(x => x.kind)).forEach(k => { const a = ((ITEM_KINDS.kinds[k] || {}).audience) || ['anyone']; if (a.indexOf('anyone') < 0) bad.push('a guest is shown kind "' + k + '" (audience ' + a.join(', ') + ')'); });
     new Set(all.map(x => x.kind)).forEach(k => { if (!reached.has(k)) bad.push('kind "' + k + '": no path reaches it'); });
+    /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in role reaches its own, and a grown-up's offers Book a lesson; a child's names no price. */
+    if (ROLE !== 'guest') { if (!reached.has('docket')) bad.push('this role does not reach its Docket');
+      const dk = (() => { try { return String(dkCard_() || ''); } catch (e) { return 'threw ' + e.message; } })();
+      if (ROLE !== 'child' && dk.indexOf('dk-qlesson') < 0) bad.push('the Docket offers no Book a lesson');
+      if (ROLE === 'child' && /£/.test(dk.replace(/<[^>]*>/g, ' '))) bad.push("a child's Docket names a price"); }
     STUFF.filters = []; const f0 = nextFacet(all), top = f0 ? f0.field + ': ' + facetValues(all, f0).map(v => v.value).join(' | ') : 'none';
     let top2 = '';
     if (f0) facetValues(all, f0).forEach(v => { const sub = all.filter(x => facetOwn_(f0, x).some(u => spellKey_(u) === spellKey_(v.value))); STUFF.filters = [{ field: f0.field, value: v.value }];

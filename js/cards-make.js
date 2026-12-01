@@ -229,16 +229,8 @@ function bookPrefill_() {
 }
 
 /* ---------- BOOKING FROM A CARD § */
-on('book-with', el => {
-  closeStep_();
-  /* WHAT THE CARD WAS ABOUT ANSWERS ITS ROW ON THE FORM (1040 friction): a tutor, a subject, a level. */
-  const d = (el && el.dataset) || {};
-  if (d.tutor) BOOKING.tutor = d.tutor;
-  if (d.subject && !(BOOKING.subjects || []).length) { BOOKING.subjects = [d.subject]; BOOKING.done = uniq((BOOKING.done || []).concat(['subjects'])); }
-  if (d.level && !BOOKING.level) BOOKING.level = d.level;
-  finderSet_(FINDERS.stuff, { filters: bookingFilters_(), show: true });
-  go('stuff');
-});
+/* BOOKING IS ON YOUR DOCKET (owner, 1 Dec): the card's tutor, subject or level fill in its booking (js/map.js dkBookWith_). */
+on('book-with', el => dkBookWith_((el && el.dataset) || {}));
 
 
 /* `on('prof-shot')` WAS HERE — a tutor's extra photograph opened across its row on a tap. Taken out
