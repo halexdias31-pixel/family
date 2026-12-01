@@ -3,6 +3,7 @@
 /* @family. — tools/app-icons.js THE HOME-SCREEN ICONS, MADE FROM THE ONE LOGO (owner, 1 Dec: a black circle with white corners on the iPhone).
    iOS and Android round an icon themselves, so each is a full-bleed square with no transparency: the logo (icon.png, the owner's file) laid
    on the site's own background token (css/010-tokens.css `--bg`), then scaled:
+     favicon.png             the tab's icon, 128 x 128
      icon-180.png            Apple's touch icon, 180 x 180, the logo edge to edge
      icon-192.png, icon-512.png            the manifest's `any` icons
      icon-192-maskable.png, icon-512-maskable.png  the manifest's `maskable` icons: the logo inside the spec's safe zone, a circle of 40% of
@@ -74,7 +75,7 @@ function icon(L, bg, size, scale) {
   }
   return writePng(size, size, out);
 }
-const MADE = [['icon-180.png', 180, 1, ''], ['icon-192.png', 192, 1, 'any'], ['icon-512.png', 512, 1, 'any'],
+const MADE = [['favicon.png', 128, 1, ''], ['icon-180.png', 180, 1, ''], ['icon-192.png', 192, 1, 'any'], ['icon-512.png', 512, 1, 'any'],
   ['icon-192-maskable.png', 192, 0.8, 'maskable'], ['icon-512-maskable.png', 512, 0.8, 'maskable']];
 function run() {
   const L = readPng(fs.readFileSync(SRC)), bg = bgToken();
@@ -83,7 +84,14 @@ function run() {
   m.background_color = bg.hex;
   m.icons = MADE.filter(x => x[3]).map(([f, s, , p]) => ({ src: f, sizes: s + 'x' + s, type: 'image/png', purpose: p }));
   fs.writeFileSync(mf, JSON.stringify(m, null, 2) + '\n');
+  /* EACH LINK CARRIES ITS FILE'S OWN HASH (owner, 1 Dec: no picked version), so a phone or tab fetches a new icon exactly when it changed. */
+  const hash = f => require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 10);
+  const ix = path.join(ROOT, 'index.html');
+  let html = fs.readFileSync(ix, 'utf8');
+  [['favicon', 'favicon.png'], ['favicon-ios', 'icon-180.png']].forEach(([id, f]) => {
+    html = html.replace(new RegExp('(<link[^>]*id="' + id + '"[^>]*href=")[^"]*(")'), '$1' + f + '?v=' + hash(f) + '$2'); });
+  fs.writeFileSync(ix, html);
   console.log('app-icons: ' + MADE.map(x => x[0]).join(', ') + ' from icon.png on ' + bg.hex);
 }
 if (require.main === module) run();
-module.exports = { run, io: { reads: ['icon.png', 'css/010-tokens.css', 'manifest.webmanifest'], writes: ['icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-192-maskable.png', 'icon-512-maskable.png', 'manifest.webmanifest'] } };
+module.exports = { run, io: { reads: ['icon.png', 'css/010-tokens.css', 'manifest.webmanifest'], writes: ['favicon.png', 'index.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-192-maskable.png', 'icon-512-maskable.png', 'manifest.webmanifest'] } };

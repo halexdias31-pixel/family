@@ -171,11 +171,13 @@ function pagerNames(id) {
 const PAGE_HOME = {
 };
 /* ---------- THE TAB AND HOME-SCREEN ICON ARE THE REPO'S FILES (owner's logo, 6 Nov): a sheet `logo_square` still drives posts and avatars, never these. */
+/* THE HREFS ARE index.html's OWN, each with its file's hash (tools/app-icons.js); a later change to them is put back from what the page loaded with. */
+const BRAND_ICON_HREF_ = {};
 function applyBrandIcon_() {
-  /* `?v=` BECAUSE CHROME KEEPS A TAB ICON BY ITS URL: bump it when the logo changes. */
-  [['favicon', 'favicon.png?v=1106'], ['favicon-ios', 'icon-180.png?v=1201']].forEach(([id, file]) => {
-    const el = document.getElementById(id);
-    if (el && el.getAttribute('href') !== file) el.setAttribute('href', file);
+  ['favicon', 'favicon-ios'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    if (!BRAND_ICON_HREF_[id]) BRAND_ICON_HREF_[id] = el.getAttribute('href');
+    if (el.getAttribute('href') !== BRAND_ICON_HREF_[id]) el.setAttribute('href', BRAND_ICON_HREF_[id]);
   });
 }
 
