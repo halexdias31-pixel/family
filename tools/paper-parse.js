@@ -75,10 +75,24 @@ function words(text) {
     .filter(l => l && !FURNITURE.test(l) && !/^…[\s…]*$/.test(l) && !/^\(?total for/i.test(l))
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
-const marksOf = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
+/* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
+const marksOf = text => Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum));
+const marksSum = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const html = s => s.split('\n').map(l => '<p>' + esc(l) + '</p>').join('');
-const pdfText = file => execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+/* A PAPER WITH NO TEXT LAYER (a scan) is read by OCR, page by page, and parsed like the rest; its text is cached beside the PDF */
+const pdfText = file => {
+  const t = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (t.replace(/\s/g, '').length > 500) return t;
+  const ocr = file + '.ocr.txt'; if (fs.existsSync(ocr)) return fs.readFileSync(ocr, 'utf8');
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ocr-'));
+  try {
+    execFileSync('pdftoppm', ['-r', '300', '-gray', '-png', file, path.join(tmp, 'p')]);
+    const pages = fs.readdirSync(tmp).filter(f => f.endsWith('.png')).sort();
+    const out = pages.map(f => execFileSync('tesseract', [path.join(tmp, f), '-', '--psm', '6', '-c', 'preserve_interword_spaces=1'], { encoding: 'utf8', maxBuffer: 1 << 26 })).join('\f');
+    fs.writeFileSync(ocr, out); return out;
+  } catch (e) { return t; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+};
 
 /* A PAPER, READ WHOLE: each answerable part with its place, marks, words (question paper) and answer (its mark scheme). A mark scheme sets
    its parts deeper in a table than a paper does, so its part labels are brought to the margin first; nothing else differs. */
@@ -143,6 +157,13 @@ async function words_main(argv) {
       const t = pdfText(path.join(CACHE, pid + '.pdf')).split('\n').filter(l => /^\s{0,12}\d/.test(l)).slice(0, 14).map(l => JSON.stringify(l.slice(0, 20)));
       console.log('  lines of ' + pid + ': ' + t.join(' '));
     }
+    const noAns = judge.last.find(x => /:no\(/.test(x));
+    if (!args.length && noAns && (show['m' + pid.split('-')[1]] = (show['m' + pid.split('-')[1]] || 0) + 1) <= 4 && fs.existsSync(path.join(CACHE, pid + '.ms.pdf'))) {
+      /* where the mark scheme prints the part whose answer was not read: structure only, 24 characters a line */
+      const qn = String(+placeOfId(noAns.split(':')[0]).split(/[.a-z]/)[0]), L = pdfText(path.join(CACHE, pid + '.ms.pdf')).split('\n');
+      const i = L.findIndex((l, k) => k > 40 && new RegExp('^\\s{0,12}0?\\s{0,4}' + qn.split('').join('\\s{0,4}') + '\\b').test(l));
+      console.log('  ms of ' + pid + ' at ' + noAns + ': ' + L.slice(Math.max(0, i), i + 10).map(l => JSON.stringify(l.slice(0, 24))).join(' '));
+    }
     tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
     made++; rows += map.length; retired += retire.length;
     map.forEach(([id, g]) => made_rows.push({ id, html: html(g.words), answer: html(g.answer) }));
@@ -169,7 +190,7 @@ async function main() {
     const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp');
     if (!qp) { console.log(pid + ': not among the public papers'); continue; }
     const file = await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'));
-    const text = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
+    const text = pdfText(file);
     const got = parts(text, pid).filter(x => !x.id.startsWith('S-')), ids = new Set(got.map(x => x.id)), have = known[pid] || new Set();
     const same = [...ids].filter(x => have.has(x)), fresh = [...ids].filter(x => !have.has(x)), miss = [...have].filter(x => !ids.has(x));
     all[0] += same.length; all[1] += fresh.length; all[2] += miss.length;
