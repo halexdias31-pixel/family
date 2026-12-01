@@ -68,12 +68,13 @@ const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null 
    opened), else — refused — the same `mine` path on the viewer's own record; the rows land as DATA[<kind>s], drawn like any kind's. Signed in only. because: persons */
 const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map(x => { if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { return []; } }
   const y = x && typeof x === 'object' ? x[p] : null; return y == null ? [] : Array.isArray(y) ? y : [y]; })), [v]);
+const KIND_ASKED_ = {};
 function kindAsks_() {
   if (!USER) return Promise.resolve();
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, mine = a => (a.mine ? askPath_(USER, a.mine) : []);
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
-    api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && d.success ? askPath_(d, a.path) : mine(a))).catch(() => mine(a))))
-    .then(ls => { DATA[k + 's'] = [].concat(...ls).filter(r => r && typeof r === 'object'); }))).then(() => { kindMake_(); paint(); });
+    api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && (d.success || d.ok) ? askPath_(d, a.path) : mine(a))).catch(() => mine(a))))
+    .then(ls => { DATA[k + 's'] = KIND_ASKED_[k] = [].concat(...ls).filter(r => r && typeof r === 'object'); }))).then(() => { kindMake_(); paint(); });
 }
 /* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: events */
 function timeOf_(x) {
@@ -112,9 +113,28 @@ document.addEventListener('submit', e => {
   api(body).then(d => { out.textContent = d && d.success ? '✓' : String((d && d.error) || '✗'); if (d && d.success) kindAsks_(); }).catch(() => { out.textContent = '✗'; });
 });
 /* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` field becomes this kind's row, its fields
-   copied by `map` (this field: that one) and `set`; nothing is stored twice. because: once */
+   copied by `map` (this field: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: once */
 function kindMake_() {
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, rows = k => DATA[k + 's'] || DATA[(K[k].sheet || {}).tab] || [];
-  Object.keys(K).filter(k => K[k].make).forEach(k => { DATA[k + 's'] = [].concat(...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
+  Object.keys(K).filter(k => K[k].make).forEach(k => { DATA[k + 's'] = [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
     .filter(r => r && r[m.when]).map(r => Object.assign({}, m.set || {}, ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {})))))); });
 }
+/* A NEW RECORD TYPED IN (kinds.json `new`, task 1 Dec): a kind kept in the items store (its `sheet`) offers, to a viewer who `may_` its `who`,
+   a fold of its `ask` inputs, sent as the one action \`item\` (mode write) with a fresh id; a `unit: pence` input is typed in the currency's
+   whole units. The writer is its person (items.gs itemWrite_). because: persons */
+function newPart_(k) {
+  const K = KINDS_()[k] || {}, a = K.new;
+  if (!USER || !a || !K.sheet || (a.who && !may_(a.who))) return '';
+  return '<details class="act"><summary>' + esc(a.label) + '</summary><form data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
+    + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"' + (q.unit === 'pence' ? ' step="any"' : '') + '></label>').join(' ')
+    + ' <button type="submit">' + esc(a.label) + '</button><output></output></form></details>';
+}
+document.addEventListener('submit', e => {
+  const form = e.target, k = form && form.dataset && form.dataset.new, K = k && KINDS_()[k];
+  if (!K) return;
+  e.preventDefault();
+  const item = { [[].concat(K.sheet.id)[0]]: (K.new.idPrefix || '') + Date.now().toString(36) }, out = form.querySelector('output');
+  (K.new.ask || []).forEach(q => { const v = String(form.elements[q.f].value).trim(); if (v) item[q.f] = q.unit === 'pence' ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v; });
+  out.textContent = '…';
+  api({ action: 'item', mode: 'write', kind: k, item }).then(d => { out.textContent = d && d.ok ? '✓' : String((d && d.error) || '✗'); if (d && d.ok) { form.reset(); kindAsks_(); } }).catch(() => { out.textContent = '✗'; });
+});

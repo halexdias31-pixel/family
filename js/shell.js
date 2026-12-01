@@ -62,6 +62,8 @@ function paint() {
     + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(x.value) + ' ×</button>').join(' ') + '</p>' : '')
     + (f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + facetValues(items, f).map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(items, f, v)) + '</button>').join(' ') + '</p>' : '')
     /* the first screenful only, so a phone draws at once. because: small */
+    /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
+    + [...new Set(shown.map(x => x.kind))].map(newPart_).join('')
     + shown.map(card_).join('');
 }
 const go = () => paint();
