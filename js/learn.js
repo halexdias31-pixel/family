@@ -148,7 +148,7 @@ function learnAnswerPart_(x) {
 function learnGiven_(el, x) {
   const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
   if (!typed && !ink) return null;
-  const given = [typed, ink].filter(Boolean).join('\n');
+  const given = [typed, ink].filter(Boolean).join('\n'); /* because: learn */
   return { typed, ink, given, ok: learnMarkOf_(x, given, 'sent') }; /* because: learn */
 }
 /* A GIVEN ANSWER MARKED BY CODE, never by a person: a stored verdict stands, but one kept unmarked (`sent`) is marked on read once a marker
