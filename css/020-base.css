@@ -1,5 +1,5 @@
 /* @family. — css/020-base.css THE WHOLE LOOK, FROM THE ROOT (owner, 1 Dec): every kind is drawn by js/view.js and js/shell.js as the same few
-   things (a row of chips, cards, a fold), so these rules name elements, never a kind. Each number is a token of css/010-tokens.css, which
+   things (a row of chips, cards, a fold), so these rules name elements, never a kind. Each number is a token of the tokens piece, which
    says its source. because: least-noticing */
 
 /* ---------- THE TYPEFACE, SELF-HOSTED § */
@@ -31,7 +31,7 @@ body {
 *, *::before, *::after { transition: none; animation: none; }
 
 .hidden { display: none !important; }
-img { max-width: 100%; height: auto; }
+img { max-width: 100%; height: auto; } /* a picture never wider than the column. because: least-noticing */
 #topbar .logo { height: var(--target); width: auto; }
 #reconnect:empty { display: none; }
 
