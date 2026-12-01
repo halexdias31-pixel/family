@@ -217,7 +217,7 @@ function filterChipTags_() {
     /* TAP THE CHIP ANYWHERE TO TAKE IT OFF (owner, 9 Nov): the whole chip is the button, the ✕ only shows it; a skip is a chip like any other. */
     return { base: 'chip', look: 'sm', text: show, act: 'filter-drop', data: { i: i }, label: 'Remove ' + show, x: { label: 'Remove ' + show },
       colour: f.any ? false : tagOf_(f.field) };
-  }).filter(Boolean), bookChips_());
+  }).filter(Boolean));
 }
 
 /* NO CLEAR-ALL BIN (owner, 16 Nov: it broke the card template): each tag's × clears it; `filter-clear` stays for code that starts again. */

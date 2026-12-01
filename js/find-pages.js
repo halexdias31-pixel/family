@@ -533,8 +533,6 @@ function stuffQuestionBlocks_() {
   /* SIGNED OUT, THE FIRST MENU IS WHO YOU ARE (`signMenu_`, find-account.js); Guest or a name lets the ordinary menus follow. */
   const sign = signMenu_();
   if (sign) return sign;
-  /* UNDER Booking ALONE, THE MENU IS THE BOOKING STEP BEING ASKED (`bookMenu_`, find-account.js), and nothing once the summary card is the answer. */
-  if (bookFindOn_()) return bookFindQuestion_();
   const pre = finderTagsAt_() || finderTagsLook_();
   if (pre) return [facetAnswersSpec_(pre.facet, pre.values)];
   /* ONE LIST FOR THE CHIPS AND THE PAGES (owner, 30 Nov): what a chip counts is what is drawn under it, questions held back (stuffKept_) left out of both. */
