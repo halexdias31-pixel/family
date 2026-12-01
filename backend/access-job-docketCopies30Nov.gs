@@ -4,12 +4,12 @@
    change is "nothing to do", so a re-run is a no-op. Pure part: docketCopiesPure_. */
 const DK_COPIES_BACKUP = 'backup_docket_copies_30nov';
 function docketCopiesPure_(items, lessonStarts, now) {
-  const at = {}, until = lsIso_(lsMin_(S(now).slice(0, ISO_DAY_LEN) + 'T00:00') + 14 * 1440).slice(0, ISO_DAY_LEN), gone = [];
-  (lessonStarts || []).forEach(d => { at[S(d).slice(0, ISO_MIN_LEN)] = true; });
+  const at = {}, until = lsIso_(lsMin_(S(now).slice(0, ISO_DAY_LEN) + 'T00:00') + 14 * 1440).slice(0, ISO_DAY_LEN), gone = []; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  (lessonStarts || []).forEach(d => { at[S(d).slice(0, ISO_MIN_LEN)] = true; }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const kept = (items || []).filter(it => {
     if (!it || !S(it.start) || !/T\d\d:\d\d/.test(S(it.start))) return true;
     const occ = lessonOccurPure_(it, until).filter(o => S(o).slice(0, ISO_MIN_LEN) > now);
-    if (occ.length && occ.every(o => at[S(o).slice(0, ISO_MIN_LEN)])) { gone.push(S(it.title)); return false; }
+    if (occ.length && occ.every(o => at[S(o).slice(0, ISO_MIN_LEN)])) { gone.push(S(it.title)); return false; } // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
     return true; });
   let notes = 0;
   kept.forEach(it => { if (!it || !S(it.note)) return;

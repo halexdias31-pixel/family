@@ -182,7 +182,7 @@ const HANDLE_ADJ = ['kind', 'brave', 'honest', 'patient', 'gentle', 'loyal', 'hu
 const HANDLE_FIRST_MAX = 9;
 const HANDLE_FALLBACK = 'friend';
 const HANDLE_TAIL_MIN = 10, HANDLE_TAIL_MAX = 99;
-/* EVERY ORDER OF THE THREE PARTS THAT STARTS WITH A LETTER (a handle never starts with its number), worked out, never listed. */
+/* EVERY ORDER OF THE THREE PARTS THAT STARTS WITH A LETTER (a handle never starts with its number), worked out, never listed. because: derived */
 const HANDLE_PARTS = ['first', 'virtue', 'nn'];
 const HANDLE_ORDERS = HANDLE_PARTS.flatMap(a => HANDLE_PARTS.filter(b => b !== a).map(b => [a, b, HANDLE_PARTS.find(c => c !== a && c !== b)]))
   .filter(o => o[0] !== 'nn');

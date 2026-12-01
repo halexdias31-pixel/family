@@ -32,7 +32,7 @@ function sessionsToLessons29NovRun_() {
     const minutes = (+b.slice(0, 2) * 60 + +b.slice(3)) - (+a.slice(0, 2) * 60 + +a.slice(3));
     const order = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], base = Date.parse(SESS_LESSONS_FROM + 'T00:00Z');
     let first = '';
-    for (let i = 0; i < 7 && !first; i++) { const day = new Date(base + i * 864e5); if (days.indexOf(order[day.getUTCDay()]) >= 0) first = day.toISOString().slice(0, ISO_DAY_LEN); }
+    for (let i = 0; i < 7 && !first; i++) { const day = new Date(base + i * 864e5); if (days.indexOf(order[day.getUTCDay()]) >= 0) first = day.toISOString().slice(0, ISO_DAY_LEN); } // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
     const end = d.last_date ? lsDay_(d.last_date) : '';
     /* ITS PLACE, a private record in the owner's lessons cell (as postPlaceSave_ keeps one); an Online one named with its learner, each its own Meet link. */
     const online = /online/i.test(S(d.place)), meet = online ? sessMeet_(d.notes) : '';

@@ -45,6 +45,6 @@ function tutorBusy_(r, untilDay) {
 /* THIS TUTOR'S MINUTES TO GET TO `place` for its first occurrence: from their own home by their own travel_mode, the owner's cached routes. */
 function tutorLead_(tutor, place, at) {
   if (!place) return 0;
-  const o = routeOwner_(), r = placeLeadsPure_([{ key: 'x', at: S(at).slice(0, ISO_MIN_LEN), place }], placeWherePure_(tutor), tutor && tutor.travel_mode, o ? o.routes : {}, mapsMinutes_);
+  const o = routeOwner_(), r = placeLeadsPure_([{ key: 'x', at: S(at).slice(0, ISO_MIN_LEN), place }], placeWherePure_(tutor), tutor && tutor.travel_mode, o ? o.routes : {}, mapsMinutes_); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   return 'x' in r.leads ? r.leads.x : 0;
 }
