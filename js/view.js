@@ -151,3 +151,28 @@ document.addEventListener('submit', e => {
   out.textContent = '…';
   api({ action: 'item', mode: 'write', kind: k, item }).then(d => { out.textContent = d && d.ok ? '✓' : String((d && d.error) || '✗'); if (d && d.ok) { form.reset(); kindAsks_(); } }).catch(() => { out.textContent = '✗'; });
 });
+/* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
+   the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
+   the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: least-noticing */
+const CARD_HEAD_ = ['name', 'title', 'full_name', 'id']; /* because: proper-names */
+const CARD_RULE_ = ['repeat', 'rrule', 'rdate', 'exdate', 'moved', 'days', 'until', 'through', 'start']; /* because: events */
+const cardHead_ = x => CARD_HEAD_.find(p => x[p] != null && x[p] !== '');
+const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: events */
+  return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
+const cardMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v)); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
+/* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js dkOccur_), a daily HH:MM its next today or
+   tomorrow, a date or list of dates its next ones; else its last. because: events */
+function cardNext_(x) {
+  const now = cardMin_(new Date().toISOString().slice(0, 'YYYY-MM-DDTHH:MM'.length)), day = 24 * 60, got = [];
+  if (x.start != null && typeof dkOccur_ === 'function') dkOccur_(x, now, now + 400 * day).forEach(m => got.push(m));
+  else cardTimes_(x.kind).forEach(f => [].concat(x[f] == null ? [] : x[f]).forEach(v => { const hm = /^(\d\d):(\d\d)$/.exec(String(v)), d0 = Math.floor(now / day) * day;
+    const m = hm ? d0 + +hm[1] * 60 + +hm[2] : cardMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); }));
+  const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now);
+  return (next.length ? next : s.slice(-1)).slice(0, 2).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));
+}
+const cardWhen_ = o => new Intl.DateTimeFormat(locale_(), Object.assign({ hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
+  o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' })).format(new Date(o.m * 6e4)); /* because: world:standards */
+/* THE FACE: the heading and its times (`· 14:00`); THE REST: every other field, as `fieldPart_` draws it, the heading's and the rule's never. */
+const cardFace_ = x => { const t = cardTimes_(x.kind).length ? cardNext_(x) : []; return { head: x[cardHead_(x)] || x.kind, when: t.map(cardWhen_) }; };
+const cardRest_ = (x, hide) => { const timed = cardTimes_(x.kind), off = [].concat(hide, CARD_HEAD_, timed.length ? timed.concat(CARD_RULE_) : []);
+  return Object.keys(x).filter(p => off.indexOf(p) === -1).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean); };
