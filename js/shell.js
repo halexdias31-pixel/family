@@ -12,27 +12,44 @@ function stuffItemsBuild_() {
     const K = KINDS_()[k], rows = DATA[k + 's'] || DATA[(K.sheet || {}).tab];
     if (Array.isArray(rows)) rows.forEach(r => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); if (sees_(x)) out.push(x); });
   });
+  /* the library and the questions (learn.js), as any kind's records. because: learn */
+  learnRows_().forEach(r => { const x = Object.assign({}, seenRow_(r, r.kind), { kind: r.kind }); if (sees_(x)) out.push(x); });
   return out;
 }
 /* THE QUESTIONS Find may ask, in kinds.json's facet order (because: derived); a record answers by its field (the kind's own label for `kindLabel`). */
 const facetOrder_ = () => (ITEM_KINDS.facets || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-const facetOwn_ = (f, x) => { const v = f.field === 'kindLabel' ? kindOf_(x).label : x[f.field];
+/* A FACET'S FIELD ON A ROW: its own name, else that name as the rows spell columns (examBoard is exam_board, topic is topics), else the column it reads (`read.col`). because: derived */
+const facetCol_ = (f, x) => { const s = String(f.field).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
+  return [f.field, s, s + 's', f.read && f.read.by === 'row' ? f.read.col : null].find(c => c && x[c] != null && x[c] !== ''); };
+/* a plural column (topics) holds a list, comma-separated. because: derived */
+const facetOwn_ = (f, x) => { const c = facetCol_(f, x), w = f.field === 'kindLabel' ? kindOf_(x).label || x.kind : x[c];
+  const v = c && c !== f.field && c.slice(-1) === 's' && typeof w === 'string' ? w.split(',').map(t => t.trim()) : w;
   return (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String); };
 const facetValues = (items, f) => [...new Set([].concat(...items.map(x => facetOwn_(f, x))))];
 const facetWhy_ = () => '';
 const writingWeights_ = items => items.map(() => 1);
 const kept_ = items => items.filter(x => STUFF.filters.every(f => facetOwn_({ field: f.field }, x).indexOf(f.value) !== -1));
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
-const card_ = x => '<article class="card"><h3>' + esc(x.name || x.full_name || x.id || x.kind) + '</h3>'
-  + Object.keys(x).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => '<p>' + esc(b.text) + '</p>').join('') + '</article>';
+/* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: learn */
+const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(A && !LEARN.tried[learnWire_(x)] ? [A.key, A.accept] : []); };
+const card_ = x => '<article class="card"><h3>' + esc(x.name || x.title || x.full_name || x.id || x.kind) + '</h3>'
+  + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: learn */
+  + Object.keys(x).filter(p => cardHides_(x).indexOf(p) === -1).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => '<p>' + esc(b.text) + '</p>').join('')
+  + learnAnswerPart_(x) + '</article>';
+/* A CHIP THAT IS A RECORD'S ID SAYS THAT RECORD'S NAME: the record whose kind's one facet is this one (kinds.json `find.facets`: a paper is its paperId). because: once */
+const chipName_ = (items, f, v) => { const r = items.find(x => String(kindOf_(x).facets) === f.field && facetOwn_(f, x).indexOf(v) !== -1 && (x.name || x.title));
+  return r ? r.name || r.title : v; };
 function paint() {
   const s = document.getElementById('s-stuff');
   if (!s) return;
   const asking = !USER && SIGN.step !== 'guest';
+  if (!asking) learnLoad_();
   const items = asking ? [] : kept_(stuffItemsBuild_()), f = items.length > 1 ? nextFacet(items) : null;
+  learnWant_(items);
+  learnWords_(items.slice(0, 50)); /* because: small */
   s.innerHTML = signRow_()
     + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(x.value) + ' ×</button>').join(' ') + '</p>' : '')
-    + (f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + facetValues(items, f).map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(v) + '</button>').join(' ') + '</p>' : '')
+    + (f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + facetValues(items, f).map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(items, f, v)) + '</button>').join(' ') + '</p>' : '')
     /* the first screenful only, so a phone draws at once. because: small */
     + items.slice(0, 50).map(card_).join('');
 }
@@ -44,6 +61,9 @@ const DO_ = {
   signout: () => signOut_(),
   filter: el => { STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
   unfilter: el => { STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
+  /* the child's answer, checked against the card's own key (learn.js); kept only for this visit. because: learn */
+  answer: el => { const box = document.querySelector('.ans-box[data-k="' + CSS.escape(el.dataset.k) + '"]'), x = stuffItemsBuild_().find(r => learnWire_(r) === el.dataset.k);
+    if (!box || !x || !String(box.value).trim()) return; LEARN.tried[el.dataset.k] = { given: box.value, ok: learnCheck_(x, box.value) }; paint(); },
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) DO_[el.dataset.do](el); });
 document.addEventListener('DOMContentLoaded', () => { paint(); load(); });
