@@ -63,3 +63,16 @@ use; plain facts such as dates may stay as cited world facts).
 - *Topic order from the webs* (`learn`): question topics (data/topics.json labels) are not linked to web concept ids (data/web-<subject>.json), so the topic facet cannot yet take web order; needs a mechanical topic → concept link (as tools/concept-web-subjects.js links UK statements).
 - *Typed answers to the person's record* (`should`: what they do again and again; `persons`): not yet built; guests' answers stay in the page.
 - *Level from paper facts* (`should`: fewest steps): questions with no `level` to take it from their exam via isced.json school.uk; not yet built.
+
+## Consequence pass (owner, 1 Dec: no fact may lie dormant)
+Cursor: **noticing-time** next (done: `should`, `persons`). Each consequence: met, or not met + where.
+- `should` — one word, one sense: 9 keys held a text another key already held (Open ×3, Remove ×5, Close, Share, Delete). **Met** now: moved to `aliases`; tools/words.js refuses one text under two keys (the `_about`'s tools/one-word.js never existed). Synonyms (two texts, one sense) are not checked by code: not met.
+- `should` — four viewers: the backend gate sends a child's data only to child, parents, tutors, admins (met). Field limits are only `see.hide` prices/admin (js/access.js): **not met** for "teachers only what serves teaching" and "keeper only what keeping needs" — kinds.json has no per-field end (teaching / looking after / keeping), so tutors and admins see every field sent.
+- `should` — know, do, notice, habit, character: marking only knowledge; no record of what a person does again and again (typed answers stay in the page, see above): not met.
+- `persons` — languages: words.json is English only, `<html lang="en">`; no per-language words file nor fallback. **Not met**: needs `words.<lang>.json` read by the person's language, falling back to English per key.
+- `persons` — child by law where they are: age of majority typed twice (js/access.js `ADULT_AGE_`, backend/people.gs `>= 18`), not from laws.json by country. **Not met.**
+- `persons` — child chooses within what carers allow: no carer-set allowance on a child's choices found in js/ or backend/. **Not met.**
+- `persons` — a thing belongs with its end: kinds carry no end (see "Grouping by end"). Not met.
+- `persons` — notice few things at once / large enough / fingertip: tools/css-rules.js checks layout in the build (met as far as its rules go).
+- `persons` — marks that mean: essays marked by code against criteria — no criteria marking exists (grep criteria/rubric: none). Not met.
+- `persons` — agree in return for something: shop/prices (data/settings/shop.json, `prices` hidden from children) met.
