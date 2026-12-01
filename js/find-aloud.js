@@ -436,6 +436,7 @@ const RETIRED_ANSWERS = { shelf: RETIRED_SHELVES, documentType: ['Insert'] };
 /* AN ANSWER THAT WAS RENAMED (504): the `Books` shelf is `Writings`; every old hand-made door is behind Find (owner, 28 Nov: two doors). */
 /* A LEVEL CHOSEN BEFORE THE LADDER (owner, 30 Nov) is its key stage now: GCSE is KS4, A-Level KS5 (one stage a level, from the levels table). */
 const MOVED_ANSWERS = { shelf: { Books: BIBLE_SHELF },
+  /* a level's one key stage, read off the levels table. because: world:isced */
   level: Object.fromEntries(LEVEL_TABLE.filter(e => e.ladder !== false && e.rung && e.stages.length === 1 && e.stages[0] !== e.level).map(e => [e.level, e.stages[0]])) };
 /* A FACET WHOSE KEPT ANSWERS ARE READ AGAIN by a rule rather than a list: a translation (546). */
 const MOVED_BY_FACET = { wText: f => placeTextMoved_(f) };

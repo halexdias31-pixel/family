@@ -332,7 +332,7 @@ function fmtMoney_(n, style, c) {
 /* THE DAYS OF THE WEEK, Sunday first, as the calendar names them (Intl, en-GB): 4 Jan 1970 was a Sunday, day 3 after the epoch. because: world:standards */
 const WEEKDAYS_ = Array.from({ length: 7 }, (_, i) => new Date((i + 3) * 864e5).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }));
 const MON_FIRST_ = WEEKDAYS_.slice(1).concat(WEEKDAYS_.slice(0, 1));
-/* Days of the week, short, Monday first: Mon Tue Wed Thu Fri Sat Sun. */
+/* Days of the week, short, Monday first: Mon Tue Wed Thu Fri Sat Sun (the calendar's three-letter abbreviation). because: world:standards */
 const DAYS_SHORT = MON_FIRST_.map(d => d.slice(0, 3));
 const fmtDay_ = v => {
   if (v instanceof Date) return isNaN(v) ? '' : DAYS_SHORT[(v.getDay() + 6) % 7];

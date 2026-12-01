@@ -12,23 +12,19 @@
    {
     "f": "url",
     "given_by": "person",
-    "type": "text",
-    "max": 2000
+    "type": "text"
    },
    {
     "f": "title",
-    "type": "text",
-    "max": 300
+    "type": "text"
    },
    {
     "f": "subject",
-    "type": "text",
-    "max": 100
+    "type": "text"
    },
    {
     "f": "lists",
-    "type": "text",
-    "max": 1000
+    "type": "text"
    }
   ]
  },
@@ -46,6 +42,7 @@
  "find": {
   "label": "media",
   "from": "store",
+  "because": "purpose",
   "new": "Save a link",
   "facets": [
    "forLabel",
