@@ -2,6 +2,7 @@
  "source": "EACH CHILD'S ANSWERS, TO THOSE WHO LOOK AFTER OR TEACH THEM (task, 1 Dec; because: persons): the backend's payload `submissions.kids` (submissionsFor_: the latest answer to each question of each child the viewer looks after or teaches), opened into one record per child and question (`rows`), each wearing its question's own name, subject and level while that question is in hand (`of`, never stored). Drawn by the one view rule; no screen of its own.",
  "audience": ["signedIn"],
  "rows": {
+  "because": "persons",
   "from": ["submissions", "kids"],
   "open": ["learnerId", "wire"],
   "of": { "field": "wire", "take": ["name", "subject", "level", "key_stage"] }

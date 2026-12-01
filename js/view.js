@@ -80,7 +80,7 @@ function kindAsks_() {
    `open`; each row wears the fields `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —
    worked out on each draw, never stored. because: once */
 function kindRows_(R) {
-  let at = [[askPath_(DATA, R.from)[0], {}]];
+  let at = [[askPath_(DATA, R.from)[0], {}]]; /* because: once */
   (R.open || []).forEach(f => { at = [].concat(...at.map(([v, o]) => (v && typeof v === 'object' ? Object.keys(v).map(n => [v[n], Object.assign({}, o, { [f]: n })]) : []))); });
   const of = R.of || {}, by = of.field ? new Map(learnRows_().map(x => [learnWire_(x), x])) : new Map();
   return at.filter(([v]) => v && typeof v === 'object').map(([v, o]) => { const r = Object.assign({}, v, o), x = by.get(r[of.field]);
