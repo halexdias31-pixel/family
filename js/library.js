@@ -191,7 +191,7 @@ function libSliceWant_(filters) {
 /* THE REST WHEN NOTHING ELSE WANTS THE WIRE: smallest first, one at a time, each after the phone has been idle; one repaint per few slices. */
 function libIdleFill_() {
   if (LIBQ.idle || typeof setTimeout !== 'function') return;
-  const later = f => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 8000 }) : setTimeout(f, 1500));
+  const later = f => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 8000 }) : setTimeout(f, 0));
   let since = 0;
   const step = () => {
     const s = LIBQ.index && LIBQ.index.slices.filter(x => !LIBQ.got.has(x.file)).sort((a, b) => a.bytes - b.bytes)[0];
