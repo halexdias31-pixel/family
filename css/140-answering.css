@@ -61,7 +61,7 @@
 .qp-sheet svg :is([fill="#fff" i], [fill="#ffffff" i], [fill="white" i]) { fill: var(--raised); }
 .qp-sheet .qsurf .grid, .qp-sheet .qsurf .axis { stroke: currentColor; opacity: .33; }
 .qp-sheet-type {
-  position: absolute; inset: 0; margin: 0; padding: 0; pointer-events: none; overflow: hidden;
+  position: absolute /* css-ok: the typed answer is this layer itself, on its own sheet, taking no taps */; inset: 0; margin: 0; padding: 0; pointer-events: none; overflow: hidden;
   --sheet-line: calc(100cqw * 28 / 340);
 }
 /* THE ONE ANSWER LINE (owner, 29 Nov): a native text box on the sheet's first line (it alone takes a touch; the rest is the pen's), and
@@ -241,7 +241,7 @@
 .qp-work-pics { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .qp-work-pic { position: relative; display: block; width: var(--u13); height: var(--u14); border: 1px solid var(--line); border-radius: var(--r-ui); overflow: hidden; }
 .qp-work-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.qp-work-x { position: absolute; top: var(--s0); right: var(--s0); width: var(--u6); height: var(--u6); border-radius: var(--r-circle); border: 1px solid var(--line);
+.qp-work-x { position: absolute /* css-ok: a thumbnail's own remove, on the picture, not the answer */; top: var(--s0); right: var(--s0); width: var(--u6); height: var(--u6); border-radius: var(--r-circle); border: 1px solid var(--line);
   background: var(--bg); color: var(--ink); font: 400 var(--fs-title)/1 var(--font); padding: 0; cursor: pointer; }
 .work-seen { margin: var(--s2) var(--s3); font: 400 var(--fs-small)/1.45 var(--font); color: var(--ink); }
 .work-seen-row + .work-seen-row { margin-top: var(--s2); }

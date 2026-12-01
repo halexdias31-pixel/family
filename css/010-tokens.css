@@ -54,7 +54,6 @@
   --u26: 33.6488rem;
   --u27: 38.5212rem;
   --u29: 50.4846rem;
-  --u31: 66.1635rem;
   --u48: 659.207rem;
   --fm4: 25.6173px;
   --f1: 50.3712px;
@@ -270,7 +269,7 @@
   --pic-w: var(--u26);
   /* ONE GAP BETWEEN CARDS (owner 62a, 9 Nov): a bare card's padding either side of its rule, a boxed card's margin. */
   --card-gap: var(--s3);
-  --r-round: var(--u31);
+  --r-round: calc(var(--tap) / 2); /* A PILL'S END, BOUNDED (owner, 30 Nov, the grey disc): half a tap, so a one-line pill stays round and a box that grows with its words keeps corners, never a disc */
   /* A TAG'S CORNER: a pill on one line, a rounded box when its words wrap (owner, 18 Nov: a 3-line degree tag was a giant oval). */
   --r-tag: var(--r-round);
   /* ONE NAME PER REPEATED VALUE (unify batch 2, job I): a circle, a calculator key, the focus rings, letter-spacing and line-height steps. */

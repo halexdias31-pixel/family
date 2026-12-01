@@ -1,0 +1,35 @@
+{
+ "about": "FETCHED by tools/fetch-science.js — never edit by hand.",
+ "source": "https://assets.publishing.service.gov.uk/media/5d35b71aed915d0d083f29b7/gcse-subject-level-conditions-and-requirements-for-combined-science.pdf",
+ "licence": "Open Government Licence v3.0 (Ofqual)",
+ "rows": [
+  {
+   "ao": "AO1",
+   "stem": "Demonstrate knowledge and understanding of:",
+   "weight": "40%",
+   "points": [
+    "scientific ideas",
+    "scientific techniques and procedures"
+   ]
+  },
+  {
+   "ao": "AO2",
+   "stem": "Apply knowledge and understanding of:",
+   "weight": "40%",
+   "points": [
+    "scientific ideas",
+    "scientific enquiry, techniques and procedures"
+   ]
+  },
+  {
+   "ao": "AO3",
+   "stem": "Analyse information and ideas to:",
+   "weight": "20%",
+   "points": [
+    "interpret and evaluate",
+    "make judgements and draw conclusions",
+    "develop and improve experimental procedures"
+   ]
+  }
+ ]
+}

@@ -72,12 +72,12 @@ function measShape_(tool, k) {
     const R = Math.max(90, Math.min(150, room / 2)), cx = R + M, cy = R + M;
     w = 2 * R + 2 * M; h = R + 2 * M; pin = [cx, cy];
     P('meas-body', `M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy} Z`);
-    for (let a = 0; a <= 180; a += 5) {
-      const t = a * Math.PI / 180, c = Math.cos(t), s = -Math.sin(t), L = a % 10 ? 0.05 : a % 30 ? 0.08 : 0.12;
+    for (let a = 0; a <= HALF_TURN; a += 5) {
+      const t = a * Math.PI / HALF_TURN, c = Math.cos(t), s = -Math.sin(t), L = a % 10 ? 0.05 : a % 30 ? 0.08 : 0.12;
       P('meas-tick', `M ${(cx + R * c).toFixed(1)} ${(cy + R * s).toFixed(1)} L ${(cx + R * (1 - L) * c).toFixed(1)} ${(cy + R * (1 - L) * s).toFixed(1)}`);
       if (!(a % 30)) {
         N('meas-num', cx + R * 0.8 * c, cy + R * 0.8 * s, 10, a);
-        N('meas-num meas-in', cx + R * 0.64 * c, cy + R * 0.64 * s, 9, 180 - a);
+        N('meas-num meas-in', cx + R * 0.64 * c, cy + R * 0.64 * s, 9, HALF_TURN - a);
       }
     }
     P('meas-tick', `M ${cx - R} ${cy} L ${cx + R} ${cy} M ${cx} ${cy - 10} L ${cx} ${cy}`);
@@ -147,7 +147,7 @@ function measOpen_(el) {
 /* THE SNAP when let go: the pin (zero or centre) onto a corner of the figure when near it; then its edge along an arm from that corner when near its direction */
 const MEAS_GRID_DEG = 15, MEAS_GRID_NEAR = 3;   // turning settles on 0, 15, 30, 45, 90 ... within 3°
 const measGridSnap_ = a => { const n = Math.round(a / MEAS_GRID_DEG) * MEAS_GRID_DEG; return Math.abs(a - n) <= MEAS_GRID_NEAR ? n : a; };
-const measRot_ = (el, a) => { a = ((a % 360) + 360) % 360; el.setAttribute('data-rot', a.toFixed(1)); el.style.transform = 'rotate(' + a.toFixed(2) + 'deg)'; };
+const measRot_ = (el, a) => { a = ((a % FULL_TURN) + FULL_TURN) % FULL_TURN; el.setAttribute('data-rot', a.toFixed(1)); el.style.transform = 'rotate(' + a.toFixed(2) + 'deg)'; };
 function measSnap_(el) {
   const kind = el.getAttribute('data-float'), fig = measFig_(el.getAttribute('data-key') || ''), pinEl = el.querySelector('.float-pin');
   const svg = fig && [...fig.children].find(c => c.tagName.toLowerCase() === 'svg'), m = svg && svg.getScreenCTM && svg.getScreenCTM();
@@ -160,13 +160,13 @@ function measSnap_(el) {
   const dirs = [];
   G.segs.forEach(s => {
     const a = toScr(s[0], s[1]), b = toScr(s[2], s[3]);
-    if (Math.hypot(a[0] - near.s[0], a[1] - near.s[1]) < 2) dirs.push(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI);
-    if (Math.hypot(b[0] - near.s[0], b[1] - near.s[1]) < 2) dirs.push(Math.atan2(a[1] - b[1], a[0] - b[0]) * 180 / Math.PI);
+    if (Math.hypot(a[0] - near.s[0], a[1] - near.s[1]) < 2) dirs.push(Math.atan2(b[1] - a[1], b[0] - a[0]) * HALF_TURN / Math.PI);
+    if (Math.hypot(b[0] - near.s[0], b[1] - near.s[1]) < 2) dirs.push(Math.atan2(a[1] - b[1], a[0] - b[0]) * HALF_TURN / Math.PI);
   });
-  const rot = +el.getAttribute('data-rot') || 0, diff = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+  const rot = +el.getAttribute('data-rot') || 0, diff = (a, b) => Math.abs(((a - b) % FULL_TURN + 540) % FULL_TURN - HALF_TURN);
   /* A PROTRACTOR'S BASELINE IS A LINE BOTH WAYS from its centre; a ruler's edge runs one way from its zero */
   let best = null;
-  dirs.forEach(a => [0, 180].forEach(f => {
+  dirs.forEach(a => [0, HALF_TURN].forEach(f => {
     if (kind === 'ruler' && f) return;
     const d = diff(rot, a + f);
     if (d <= MEAS_TURN_DEG && (!best || d < best.d)) best = { d, a: a + f };
@@ -186,7 +186,7 @@ inputDrag_(e => {
   /* THE ROUND HANDLE TURNS IT about its pin (the ruler's zero, the protractor's centre) */
   if (e.target.closest('.float-turn')) {
     const p = el.querySelector('.float-pin').getBoundingClientRect();
-    const a0 = Math.atan2(e.clientY - p.top, e.clientX - p.left) * 180 / Math.PI;
+    const a0 = Math.atan2(e.clientY - p.top, e.clientX - p.left) * HALF_TURN / Math.PI;
     el.classList.add('held');
     return { el, turn: true, c: [p.left, p.top], from: (+el.getAttribute('data-rot') || 0) - a0 };
   }
@@ -195,7 +195,7 @@ inputDrag_(e => {
   el.classList.add('held');
   return { el, dx: e.clientX - el.offsetLeft, dy: e.clientY - el.offsetTop };
 }, (g, e) => {
-  if (g.turn) measRot_(g.el, measGridSnap_(g.from + Math.atan2(e.clientY - g.c[1], e.clientX - g.c[0]) * 180 / Math.PI));
+  if (g.turn) measRot_(g.el, measGridSnap_(g.from + Math.atan2(e.clientY - g.c[1], e.clientX - g.c[0]) * HALF_TURN / Math.PI));
   else floatPlace_(g.el, e.clientX - g.dx, e.clientY - g.dy);
 }, g => { g.el.classList.remove('held'); if (g.el.querySelector('.float-pin')) measSnap_(g.el); }, { capture: true, early: true });
 /* A MOUSE WHEEL TURNS A RULER OR PROTRACTOR 1° (Shift 0.2°) */
