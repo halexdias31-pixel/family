@@ -177,28 +177,52 @@ function judge(heldRows, got) {
 }
 
 /* NEW PAPERS (a crawled paper no row holds yet): its cards are minted by the one id scheme -- the paper's document row D-<paper_id>, each
-   part Q-<paper_id less P->-<label> as parts() reads it -- only if every part came with marks and an answer, no id is already used, and a
-   paper of the same board and code is held (its card gives subject, stage and level: said once, at its source). Existing ids are never
-   touched: a paper with any row is not new. */
+   part Q-<paper_id less P->-<label> as parts() reads it -- only if every part came with marks and an answer and no id is already used.
+   Its card's subject, stage and level come from a held paper of the same board and code when there is one; otherwise from the paper's own
+   cover (its first page) read against the register (the country chain's qualifications: board, type, subject) and the school ladder
+   (isced.json school: each stage's exam), and its board's name from a held paper of that board or the register -- so a paper of any board
+   or code mints. Existing ids are never touched: a paper with any row is not new. because: derived */
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-function mintFrom(all) {
-  const papers = new Set(all.map(r => r.paper_id)), ids = new Set(all.map(r => r.row_id)), kin = new Map();
-  all.forEach(r => { const m = /^P-([A-Z]+)-([0-9A-Z]+)-/.exec(r.kind === 'document' && r.paper_id || ''); if (m && !kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); });
-  function mint(pid, got) {
+const flat = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+function mintFrom(all, chain, school) {
+  const papers = new Set(all.map(r => r.paper_id)), ids = new Set(all.map(r => r.row_id)), kin = new Map(), board = new Map(), subjects = new Set();
+  all.forEach(r => { const m = /^P-([A-Z]+)-([0-9A-Z]+)-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return;
+    if (!kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); if (!board.has(m[1])) board.set(m[1], r); if (r.subject) subjects.add(r.subject); });
+  const quals = (chain && chain.qualifications) || [], exams = (school && school.exams) || {};
+  /* the cover read: the register's subjects and the held subjects found on it (longest first), the stage whose exam it names, its tier */
+  function cover(bid, text) {
+    const t = ' ' + String(text || '').slice(0, 4000).toLowerCase().replace(/\s+/g, ' ') + ' ', f = flat(t), out = {};
+    const mine = quals.filter(q => flat(q.board).includes(flat(bid)) || String(q.board).toUpperCase().split(/\s+/).includes(bid));
+    const names = [...subjects].concat(mine.map(q => q.subject), quals.map(q => q.subject)).filter(Boolean).sort((a, b) => b.length - a.length);
+    const sub = names.find(n => t.includes(' ' + n.toLowerCase() + ' '));
+    /* the held name when the register's is it written out (Maths for mathematics: its letters in order, same first and last) */
+    const short = (h, n) => { const a = flat(h), b = flat(n); let i = 0; for (const ch of b) if (ch === a[i]) i++; return a === b || (i === a.length && a[0] === b[0] && a.slice(-1) === b.slice(-1) && !/\s/.test(n.trim())); };
+    if (sub) out.subject = [...subjects].find(h => short(h, sub)) || sub.replace(/\b[a-z]/g, c => c.toUpperCase());
+    const stage = Object.keys(exams).filter(k => f.includes(flat(exams[k])) || mine.some(q => flat(q.type).includes(flat(exams[k])) && t.includes(String(q.subject).toLowerCase()) && f.includes(flat(q.type))));
+    if (stage.length === 1) Object.assign(out, { key_stage: stage[0], level: exams[stage[0]], band_type: 'stage', band_value: exams[stage[0]] });
+    const tier = /\b(higher|foundation) tier\b/.exec(t); if (tier) out.tier = tier[1][0].toUpperCase() + tier[1].slice(1);
+    const b = board.get(bid), reg = mine[0];
+    out.exam_board = b && b.exam_board || bid; out.company = b && b.company || (reg ? reg.board : bid);
+    return out;
+  }
+  const common = all.filter(r => r.kind === 'document' && r.document_type).map(r => r.document_type).sort((a, b, n = x => all.filter(r => r.document_type === x).length) => n(b) - n(a))[0];
+  function mint(pid, got, coverText) {
     const m = /^P-([A-Z]+)-([0-9A-Z]+)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(pid);
     if (!m) return { why: 'id not of the scheme' };
-    const k = kin.get(m[1] + '-' + m[2]); if (!k) return { why: 'no held paper of its code' };
     if (!got.length) return { why: 'no parts' };
     if (got.some(g => !g.marks || !g.answer || !g.words)) return { why: 'some part lacks marks or answer' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
+    const k = kin.get(m[1] + '-' + m[2]), from = k || cover(m[1], coverText);
+    if (!from.subject || !from.level) return { why: 'cover names no subject and level of the register' };
     const doc = { row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True', name: 'Paper ' + m[5] + ' — ' + MONTH[+m[4] - 1] + ' 20' + m[3] };
-    ['subject', 'key_stage', 'band_type', 'band_value', 'company', 'exam_board', 'level', 'document_type'].forEach(f => { if (k[f] != null) doc[f] = k[f]; });
+    ['subject', 'key_stage', 'band_type', 'band_value', 'company', 'exam_board', 'level', 'document_type', 'tier'].forEach(f => { if (from[f] != null) doc[f] = from[f]; });
+    if (doc.document_type == null && common) doc.document_type = common;
     Object.assign(doc, { year: '20' + m[3], month: String(+m[4]), paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) });
     const rows = [doc].concat(got.map(g => { const p = /^(\d+)\.?(.*)$/.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: String(g.marks), active: 'True', lib_has: 'html answer' }); }));
     rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
     return { rows };
   }
-  return { papers, mint };
+  return { papers, mint, cover };
 }
 
 async function words_main(argv) {
@@ -207,7 +231,7 @@ async function words_main(argv) {
   const made_rows = [];
   const chain = chainOf('england');
   const held = new Map();
-  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all);
+  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all, chain, (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school || {}).uk);
   all.forEach(r => { if (r.kind === 'question' && r.paper_id && r.active !== 'False') (held.get(r.paper_id) || held.set(r.paper_id, []).get(r.paper_id)).push(r); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
   const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'))
@@ -215,7 +239,7 @@ async function words_main(argv) {
   let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, show = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
   for (const pid of pids) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
-    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
+    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf'))); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += got.length; minted++; const word = new Map(got.map(g => [g.id, g]));
       /* each new card rides with its words to the Ledger, its source (backend/library-machine.gs); the document card alone */
       c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id); made_rows.push(Object.assign({ id: r.row_id }, g ? { html: html(g.words), answer: html(g.answer) } : {}, { card: JSON.stringify(r) })); }); continue; }
