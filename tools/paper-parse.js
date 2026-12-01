@@ -176,17 +176,47 @@ function judge(heldRows, got) {
   return { map, miss, retire };
 }
 
+/* NEW PAPERS (a crawled paper no row holds yet): its cards are minted by the one id scheme -- the paper's document row D-<paper_id>, each
+   part Q-<paper_id less P->-<label> as parts() reads it -- only if every part came with marks and an answer, no id is already used, and a
+   paper of the same board and code is held (its card gives subject, stage and level: said once, at its source). Existing ids are never
+   touched: a paper with any row is not new. */
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function mintFrom(all) {
+  const papers = new Set(all.map(r => r.paper_id)), ids = new Set(all.map(r => r.row_id)), kin = new Map();
+  all.forEach(r => { const m = /^P-([A-Z]+)-([0-9A-Z]+)-/.exec(r.kind === 'document' && r.paper_id || ''); if (m && !kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); });
+  function mint(pid, got) {
+    const m = /^P-([A-Z]+)-([0-9A-Z]+)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(pid);
+    if (!m) return { why: 'id not of the scheme' };
+    const k = kin.get(m[1] + '-' + m[2]); if (!k) return { why: 'no held paper of its code' };
+    if (!got.length) return { why: 'no parts' };
+    if (got.some(g => !g.marks || !g.answer || !g.words)) return { why: 'some part lacks marks or answer' };
+    if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
+    const doc = { row_id: 'D-' + pid, paper_id: pid, kind: 'document', active: 'True', name: 'Paper ' + m[5] + ' — ' + MONTH[+m[4] - 1] + ' 20' + m[3] };
+    ['subject', 'key_stage', 'band_type', 'band_value', 'company', 'exam_board', 'level', 'document_type'].forEach(f => { if (k[f] != null) doc[f] = k[f]; });
+    Object.assign(doc, { year: '20' + m[3], month: String(+m[4]), paper: m[5], paper_code: m[2] + '/' + m[5], total_marks: String(got.reduce((t, g) => t + +g.marks, 0)) });
+    const rows = [doc].concat(got.map(g => { const p = /^(\d+)\.?(.*)$/.exec(g.place) || [, g.place, '']; return Object.assign({ row_id: g.id, paper_id: pid, question: p[1] }, p[2] ? { part: p[2].replace(/\./g, '') } : {}, { kind: 'question', marks: String(g.marks), active: 'True', lib_has: 'html answer' }); }));
+    rows.forEach(r => ids.add(r.row_id)); papers.add(pid);
+    return { rows };
+  }
+  return { papers, mint };
+}
+
 async function words_main(argv) {
   const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => at < 0 || (i !== at && i !== at + 1));
+  const cards = [], cardIds = new Set();
   const made_rows = [];
   const chain = chainOf('england');
   const held = new Map();
-  JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')).forEach(r => { if (r.kind === 'question' && r.paper_id && r.active !== 'False') (held.get(r.paper_id) || held.set(r.paper_id, []).get(r.paper_id)).push(r); });
+  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8')), M = mintFrom(all);
+  all.forEach(r => { if (r.kind === 'question' && r.paper_id && r.active !== 'False') (held.get(r.paper_id) || held.set(r.paper_id, []).get(r.paper_id)).push(r); });
   const priv = path.join(ROOT, 'data-private/questions.json'), W = fs.existsSync(priv) ? JSON.parse(fs.readFileSync(priv, 'utf8')) : null;
-  const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'));
+  const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'))
+    .concat([...new Set(chain.papers.filter(x => x.role === 'qp' && !M.papers.has(x.paper_id) && chain.papers.some(y => y.paper_id === x.paper_id && y.role === 'ms')).map(x => x.paper_id))]);
   let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, show = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
   for (const pid of pids) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
+    if (got && !M.papers.has(pid)) { const c = M.mint(pid, got); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
+      made++; rows += got.length; c.rows.forEach(r => { cards.push(r); if (r.kind === 'question') cardIds.add(r.row_id); }); got.forEach(g => made_rows.push({ id: g.id, html: html(g.words), answer: html(g.answer) })); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     judge.last = []; const { map, miss, retire } = judge(held.get(pid), got);
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
@@ -211,7 +241,11 @@ async function words_main(argv) {
   console.log('  unmatched parts by cause: ' + JSON.stringify(judge.why || {}));
   if (W) fs.writeFileSync(priv, JSON.stringify(W) + '\n');
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
-  if (packDir) { fs.mkdirSync(packDir, { recursive: true }); for (let i = 0; i * 300 < made_rows.length; i++) fs.writeFileSync(path.join(packDir, 'machine-' + String(i).padStart(3, '0') + '.json'), JSON.stringify({ version: 1, note: made + ' papers', files: { questions: made_rows.slice(i * 300, i * 300 + 300) } })); }
+  if (packDir) { fs.mkdirSync(packDir, { recursive: true }); for (let i = 0; i * 300 < made_rows.length; i++) { const part = made_rows.slice(i * 300, i * 300 + 300), vouch = part.filter(r => cardIds.has(r.id)).map(r => ({ id: r.id })); fs.writeFileSync(path.join(packDir, 'machine-' + String(i).padStart(3, '0') + '.json'), JSON.stringify(Object.assign({ version: 1, note: made + ' papers', files: { questions: part } }, vouch.length ? { cards: { questions: vouch } } : {}))); }
+    /* THE NEW PAPERS' CARDS (public: ids, numbers, marks, the paper's card -- never words), for the deploy's build (tools/machine-cards.js) */
+    /* the cards minted on earlier runs (data/machine/cards.json, put in data/questions.json first by tools/machine-cards.js) are kept with them */
+    const before = path.join(ROOT, 'data/machine/cards.json'), kept = fs.existsSync(before) ? JSON.parse(fs.readFileSync(before, 'utf8')) : [];
+    fs.writeFileSync(path.join(packDir, '..', 'cards.json'), JSON.stringify(kept.concat(cards)) + '\n'); }
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
 }
 
@@ -250,4 +284,4 @@ async function main() {
   console.log('paper-parse: ' + all[0] + ' ids reproduced, ' + all[1] + ' new, ' + all[2] + ' not read');
 }
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { parts, read, judge, placeOf, placeOfId, words };
+module.exports = { parts, read, judge, placeOf, placeOfId, words, mintFrom };
