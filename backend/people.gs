@@ -1173,7 +1173,6 @@ function notifyOf_(r) {
     const out = { kind: k, label: K.label, note: notes.join(' · ') };
     if (K.always) out.essential = true;
     else out.on = wants_(r, k);
-    if (k === 'weekly') out.idle = 'Not sent';
     kinds.push(out);
   });
   return { to: S(r && r.email), held: addressPending_(r), kinds: kinds };
