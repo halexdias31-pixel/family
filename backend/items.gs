@@ -173,6 +173,16 @@ function itemWrite_(body, v) {
   const id = itemIdOf_(home, given);
   if (!id) return { error: 'The item needs its ' + [].concat(home.id).join(' and ') + '.', why: 'id' };
   const have = itemRows_(kind).find(it => it.id === id);
+  /* FIELDS THE WORLD GIVES (kinds `world`, owner 1 Dec): fetched afresh when the title is new or changed; anything sent for them is dropped. */
+  if (spec.world) {
+    const wf = (spec.world.fields || []);
+    given = Object.assign({}, given); wf.forEach(f => { if (f !== 'year' || have) delete given[f]; });
+    if (S(given.title) && (!have || S(have.data.title) !== S(given.title))) {
+      const got = itemWorld_(spec.world, given);
+      if (got.bad) return { error: got.bad, why: 'world' };
+      wf.forEach(f => { given[f] = got[f] === undefined ? '' : got[f]; });
+    }
+  }
   /* A NEW ITEM OF A KIND WITH AN OWNER, NONE NAMED, IS ITS WRITER'S (the archive, owner 27 Nov): the store form never asks whose it is. */
   const own = (spec.sheet.owner || [])[0];
   if (own && !have && v.id && !S(given[own])) given = Object.assign({}, given, { [own]: v.id });
@@ -244,6 +254,30 @@ function itemFromRequest_(spec, body, v) {
     if (r.bad) bad.push(r.bad); else out[F.f] = r.v;
   });
   return { item: out, bad };
+}
+/* FIELDS GIVEN BY THE WORLD (owner, 1 Dec; because: world:wikidata): fetched at save time from a public source, never typed. */
+/* `world.from` names the source; wikidata finds a film by its English title (and the year, when sent as a hint). */
+function itemWorld_(world, out) {
+  if (world.from !== 'wikidata') return { bad: 'unknown source ' + world.from + '.' };
+  const title = S(out.title).trim(), year = Number(S(out.year)) || 0;
+  if (!title) return {};
+  const q = 'SELECT ?f (MIN(YEAR(?d)) AS ?year) (SAMPLE(?rt) AS ?runtime)'
+    + ' (GROUP_CONCAT(DISTINCT ?dl; separator=", ") AS ?director) (GROUP_CONCAT(DISTINCT ?cl; separator=", ") AS ?cast) WHERE {'
+    + ' ?f rdfs:label|skos:altLabel ' + JSON.stringify(title) + '@en; wdt:P31/wdt:P279* wd:Q11424.'
+    + ' OPTIONAL { ?f wdt:P577 ?d. } OPTIONAL { ?f wdt:P2047 ?rt. }'
+    + ' OPTIONAL { ?f wdt:P57 ?di. ?di rdfs:label ?dl. FILTER(LANG(?dl) = "en") }'
+    + ' OPTIONAL { ?f wdt:P161 ?ca. ?ca rdfs:label ?cl. FILTER(LANG(?cl) = "en") }'
+    + ' } GROUP BY ?f';
+  let rows;
+  try {
+    const res = UrlFetchApp.fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q),
+      { muteHttpExceptions: true, headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'family-site/1 (items save)' } });
+    rows = JSON.parse(res.getContentText()).results.bindings;
+  } catch (err) { return { bad: 'Wikidata could not be reached; try again.' }; }
+  const v = (r, k) => r[k] ? r[k].value : ''; /* a SPARQL binding's value (because: world:standards) */
+  rows = rows.map(r => ({ year: Number(v(r, 'year')) || '', runtime: Math.round(Number(v(r, 'runtime'))) || '', director: v(r, 'director'), cast: v(r, 'cast') }));
+  const hit = (year && rows.find(r => r.year === year)) || rows.sort((a, b) => (b.cast.length - a.cast.length))[0];
+  return hit || { bad: 'No film called ' + title + ' is on Wikidata.' };
 }
 /* THE STORED ITEM a request names: by its id when sent, else by the kind's `match` columns. */
 function itemFind_(kind, spec, item, body) {
