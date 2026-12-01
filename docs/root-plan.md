@@ -57,3 +57,9 @@ use; plain facts such as dates may stay as cited world facts).
   concepts its words name (rule `names`). Wikidata is gone from both (tools/wikidata-link.js and wikidata-*.json deleted). Counter
   `concepts_reaching_no_premise` (science 177, English 107 at start) lists the statements whose words name no core concept: more
   definitions bring it down. tools/fetch-science.js stays: its tables are cited world facts (animals and their classes), not the web's structure.
+
+## Following from the sharpened root (1 Dec)
+- *Grouping by end* (`persons`: what serves the same end belongs together): kinds.json states no end a kind serves, so view/shell keep grouping by kind until each kind carries that fact (one field per kind, from the owner).
+- *Topic order from the webs* (`learn`): question topics (data/topics.json labels) are not linked to web concept ids (data/web-<subject>.json), so the topic facet cannot yet take web order; needs a mechanical topic → concept link (as tools/concept-web-subjects.js links UK statements).
+- *Typed answers to the person's record* (`should`: what they do again and again; `persons`): not yet built; guests' answers stay in the page.
+- *Level from paper facts* (`should`: fewest steps): questions with no `level` to take it from their exam via isced.json school.uk; not yet built.
