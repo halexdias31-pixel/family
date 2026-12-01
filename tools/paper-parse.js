@@ -3,7 +3,7 @@
    (pdftotext -layout) and split at its own question numbers, whatever the board (owner, 30 Nov: a board is data only; the structure is
    read from the paper). Each part's id is its printed label without spaces or brackets (see LABEL). The words stay in data-private (never in git: they are the board's); this tool keeps nothing outside the cache.
    node tools/paper-parse.js <paper_id> [...]  → each paper's ids, and how they compare with data/questions.json (same / new / missing).
-   PDFs are kept in .cache/papers/ (git-ignored). */
+   PDFs are kept in .cache/papers/ (git-ignored). because: world:dfe */
 'use strict';
 const fs = require('fs'), path = require('path'), https = require('https'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');

@@ -3,7 +3,7 @@
    A part is a top-level key (a .json), a top-level declaration (.js/.gs) or a `/* ----------` block (.css). For every commit since --since
    that touched the file, the parts whose text differs from the parent's are one change set. Two parts of one file that change together in
    under a third of the commits that touch either are two reasons: the report suggests the split, the part groups being the connected
-   parts that do change together. REPORT-ONLY (docs/co-change.md, git-ignored; CI prints it). Usage: node tools/co-change.js [--since=2026-11-01] [file ...] */
+   parts that do change together. REPORT-ONLY (docs/co-change.md, git-ignored; CI prints it). Usage: node tools/co-change.js [--since=2026-11-01] [file ...] because: small */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');

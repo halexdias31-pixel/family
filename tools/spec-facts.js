@@ -6,7 +6,7 @@
    chosen by a number `i` and its words picked from the table (helper `nth`), so ten questions a set come from ten rows; and one rule per
    template (statement patterns, as data/settings/curriculum/rules.json's; tools/spec-tree.js reads both) binding it to every statement that
    names what it asks. The words of each form are its one sentence frame below; the facts are the tables'. Which rows a form uses is a rule on
-   the table's own fields (the first four periods; a main-group element for its group), never a hand list. */
+   the table's own fields (the first four periods; a main-group element for its group), never a hand list. because: world:dfe */
 'use strict';
 const fs = require('fs');
 const path = require('path');

@@ -4,7 +4,7 @@
    teach, the availability grid, rate, qualifications, photos, staff hub). For each role, the served app (bundles, tools/lib/payload.json as the
    backend's answer, an iPhone 13) is signed in as that role and its Find › Settings cards listed (`settingDoorItems_`); every card is held against
    the master: its own `see` row in data/settings/permissions.json, else its account type's (`type:<T>`, its `col` in kinds.json setting.cards). A card the role
-   may not see, a child shown Apply to teach, or a role shown no cards at all fails the build. Run by tools/build.js after the bundles. */
+   may not see, a child shown Apply to teach, or a role shown no cards at all fails the build. Run by tools/build.js after the bundles. because: lawful */
 'use strict';
 const SB = require('./lib/site-browser.js'), SD = require('./lib/site-data.js');
 /* EACH SEE ROLE AND THE ACCOUNT THAT HOLDS IT. */

@@ -3,7 +3,7 @@
 /* @family. — tools/one-input.js EVERY BOX FROM THE ONE PLACE (owner, 1 Dec): a text box is drawn by js/cards-render.js, where its autocomplete
    comes from the schema field's `means` (acOf_, js/form.js), and js/shell-hold.js quietens the rest. A box built anywhere else (`<input`,
    `<textarea`, createElement('input')) can carry a meaning nobody derived, so each is named here; a file picker (type file) has no meaning
-   to fill and is let be. The count may only fall: the baseline is a scan of main's js/, never a stored number; a rise fails the build. */
+   to fill and is let be. The count may only fall: the baseline is a scan of main's js/, never a stored number; a rise fails the build. because: once */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

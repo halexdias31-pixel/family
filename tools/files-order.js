@@ -4,7 +4,7 @@
    by the glob, in dependency order. A file comes after every file that defines a name its LOAD-TIME code reads: its top-level statements
    (not the bodies of the functions and callbacks it only declares), an IIFE's body. The bodies of the functions that load-time
    code calls (those make loops, so they only rank: of the files ready, the one whose load reaches fewest files goes first, so the file
-   that starts the app goes last). Ties fall A–Z. A loop is a throw naming the files and names. The bundles and the ?dev loader both take FILES in this order. */
+   that starts the app goes last). Ties fall A–Z. A loop is a throw naming the files and names. The bundles and the ?dev loader both take FILES in this order. because: small */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, writeIfChanged, main } = require('./lib/gen.js');

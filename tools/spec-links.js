@@ -5,7 +5,7 @@
    worksheet parts (q:Q-W-AT-*) are written from it, in the worksheets' own order, so none is hand-kept. Past-paper `q:` links stay as they are
    until their parts carry `spec_ref` too.
    THE CHECK (rule 1.75): every tagged part opens a card — its spec point exists and has a point-by-point card (`ct:`). A part that would open
-   nothing fails the build. Run by tools/build.js. */
+   nothing fails the build. Run by tools/build.js. because: world:dfe */
 'use strict';
 const SD = require('./lib/site-data.js');
 const fs = require('fs'), path = require('path');

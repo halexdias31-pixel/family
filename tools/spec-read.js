@@ -8,7 +8,7 @@
    { headings, statements } with every heading's ref exactly as printed, every statement under its heading, each with its levels; tree() turns
    a subject's readings into a topic tree by formula (tools/spec-tree.js). Run by tools/build.js before one-curriculum: it writes the country's
    headings.json, the generated tree, docs/curriculum-diff-<country>.md and docs/curriculum-gaps.md (tools/spec-tree.js), and checks
-   determinism (same source, same bytes), that every statement is matched to a generator or listed, and `--prove` breaks each. */
+   determinism (same source, same bytes), that every statement is matched to a generator or listed, and `--prove` breaks each. because: world:dfe */
 'use strict';
 const fs = require('fs');
 const path = require('path');

@@ -3,7 +3,7 @@
 /* @family. — tools/docket-render.js THE DOCKET DRAWS (owner, 30 Nov: "I open Docket and see nothing"). The real app, as index.html's FILES load it,
    in jsdom, signed in as the owner, the backend answered with a made-up owner's Docket shaped like the real one (repeating lines with steps and a
    reading plan, one rule per rotating list, a timed weekly event, one-offs with and without dates, the day's divisions, a lesson he teaches).
-   Fails if Find offers no Docket card, if the card draws nothing, or if a line or the lesson is missing from it. Run by tools/build.js. */
+   Fails if Find offers no Docket card, if the card draws nothing, or if a line or the lesson is missing from it. Run by tools/build.js. because: lawful */
 'use strict';
 const { JSDOM, VirtualConsole } = require('jsdom');
 const { text, report, main } = require('./lib/gen.js');

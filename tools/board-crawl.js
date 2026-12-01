@@ -9,7 +9,7 @@
                  or a mark scheme among a page's links, and how a paper's cover prints its code, paper and series. Only links carrying those
                  words are opened; the cover says which paper it is.
    Out: data/settings/curriculum/<country>/crawled.json [{ paper_id, role, url }], and how it compares with the papers already found.
-   Usage: node tools/board-crawl.js [country] [--board=OCR] [--pages=N] */
+   Usage: node tools/board-crawl.js [country] [--board=OCR] [--pages=N] because: world:dfe */
 'use strict';
 const fs = require('fs'), path = require('path'), https = require('https'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');

@@ -6,7 +6,7 @@
    (2) a generated maths question, answered, is marked (right and wrong) as a student's is;
    (3) that answer, and every other save a student makes (submissions, a saved answer, working, a work file, a docket item), is never posted (a booking is a request to the owner, rule 1.39);
    (4) no price (`may_('prices')`, settings.json roles.may.prices); (5) no admin and nobody's own data (person, profile, answers read refused to `anyone`).
-   Counted: kinds compared, saves tried, rules held. `--prove` breaks each in the page and fails unless every break is caught. Run by tools/build.js. */
+   Counted: kinds compared, saves tried, rules held. `--prove` breaks each in the page and fails unless every break is caught. Run by tools/build.js. because: lawful */
 'use strict';
 const { main } = require('./lib/gen.js');
 const SB = require('./lib/site-browser.js');

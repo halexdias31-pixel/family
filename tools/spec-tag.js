@@ -13,7 +13,7 @@
    (data/spec/aqa-846x.json) — exact, so 8 to 25 candidate points; 2. the sheet's title scored against each leaf point's text, its parent's,
    its `keys[]` and its point-by-point card's title and words; 3. a part an old hand-kept `q:` link named keeps that point, and the other
    parts of its question inherit it (they share a stem); the rest of the sheet takes the sheet's best point.
-   The check list: sheets whose best point scored low, or barely beat the next. */
+   The check list: sheets whose best point scored low, or barely beat the next. because: world:dfe */
 'use strict';
 const SD = require('./lib/site-data.js');
 const IM = require('./lib/import.js');

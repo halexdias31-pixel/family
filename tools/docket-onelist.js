@@ -6,7 +6,7 @@
    (2) THE ONE-OFF JOB: backend/access.gs docketOneList25NovRun_ in the backend vm on a made-up two-list docket: one list "Docket", cycle items first,
    each item only title, repeat ('8h'), date and done state ("10-minute tidy" renamed "Tidy room"; a slot item its options' names only, 27 Nov; the cell's `slots` gone); the backup
    tab holds the whole old cell, first; a re-run is a no-op; a cell that is not the two lists is refused unchanged; over the size cap nothing is saved;
-   each rule proved by mutation. No real item text here, by design. Run by tools/build.js. */
+   each rule proved by mutation. No real item text here, by design. Run by tools/build.js. because: lawful */
 'use strict';
 const { report, main, text } = require('./lib/gen.js');
 const { load, book } = require('./lib/backend-vm.js');

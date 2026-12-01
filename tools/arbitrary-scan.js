@@ -5,7 +5,7 @@
    maps, per-name branches, hand-*.json sources — with what it decides and the base fact it should come from, and writes
    docs/arbitrary.md. The count may only fall: with --ci it fails when the count is above the one on origin/main.
    Names it looks for (subjects, boards, levels) are read from the data, never typed here. A line may opt out only by
-   naming its base fact in a trailing comment `// base: <file or fact>`. */
+   naming its base fact in a trailing comment `// base: <file or fact>`. because: derived */
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), OUT = 'docs/arbitrary.md';

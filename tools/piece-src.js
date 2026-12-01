@@ -1,6 +1,6 @@
 const fs = require('fs'), path = require('path');
 const ROOT_ = path.join(__dirname, '..');
-/* A file cut into pieces (js/me.js into me-*.js, js/shell.js into shell-*.js) is read back here by its old name; none found is a throw. */
+/* A file cut into pieces (js/me.js into me-*.js, js/shell.js into shell-*.js) is read back here by its old name; none found is a throw. because: small */
 function pieceFiles(base, root) {
   const html = fs.readFileSync(path.join(root || ROOT_, 'index.html'), 'utf8');
   const m = /window\.FILES\s*=\s*\[([\s\S]*?)\]/.exec(html);

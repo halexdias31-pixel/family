@@ -10,7 +10,7 @@
    - IS-A: none yet (it comes from Wikidata through tools/wikidata-link.js once the subject's concepts are linked; counted here);
    - PREMISES: none (hand-written, the one part nothing drafts). The lowest concepts — those that need nothing — are the places premises must
      go under; they are listed, grouped by their government heading, as the owner's question.
-   Writes data/settings/concepts-<subject>.json and docs/concept-web-premises.md. Nothing the site loads reads them yet. */
+   Writes data/settings/concepts-<subject>.json and docs/concept-web-premises.md. Nothing the site loads reads them yet. because: derived */
 'use strict';
 const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');

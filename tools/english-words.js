@@ -24,7 +24,7 @@
                                       those novels (KS1 30–60 words … KS4 180–280), "title¦passage": the tutor-marked tasks' material
      contract                         every example word with an apostrophe of a row about contractions, as "word|full" (n't is not, 'll will,
                                       's is, 're are, 've have, 'd would, 'm am; the full form's first word must be one of the 2,000 commonest words)
-   Run by tools/build.js (generators). */
+   Run by tools/build.js (generators). because: derived */
 'use strict';
 const fs = require('fs');
 const path = require('path');

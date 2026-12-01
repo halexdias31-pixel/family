@@ -11,7 +11,7 @@
    lessons from start to end; "Pay <tutor> — £Y (N lessons)" counts only lessons actually taught, and its tick marks them paid; a lesson
    cancelled after the invoice lands on the family's next invoice; a weekly lesson with no end date (owner, 29 Nov: open-ended) makes no
    invoice but "<family>: set an end date to invoice" on the owner's Docket, and another company's open-ended lesson none; the money is never stored (no invoice or pay record anywhere); only the
-   owner sees it. Each rule proved by breaking the result (--prove prints it). No real names or text, by design. Run by tools/build.js. */
+   owner sees it. Each rule proved by breaking the result (--prove prints it). No real names or text, by design. Run by tools/build.js. because: pays */
 'use strict';
 const vm = require('vm');
 const { report, main, text } = require('./lib/gen.js');

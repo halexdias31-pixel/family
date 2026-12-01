@@ -12,7 +12,7 @@
      over the answer   position: absolute or fixed under a question, answer or card selector: nothing may sit on the answer area.
      no wrap in a track  display: grid or flex with no min-width: 0 and no overflow-wrap anywhere in the rule's children rule.
    A declaration that is meant may say so on its own line: a `css-ok: <reason>` comment after it. Out: one line per finding, then
-   `css-rules: N findings` per rule; --fail exits 1 on any. Read by tools/build.js. */
+   `css-rules: N findings` per rule; --fail exits 1 on any. Read by tools/build.js. because: purpose */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

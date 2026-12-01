@@ -3,7 +3,7 @@
 /* @family. — tools/split-library.js A SCREEN DOWNLOADS ONLY WHAT IT SHOWS (1 Dec, the 27 MB file on the owner's iPhone): data/questions.json and
    data/question-status.json -> data/q/index.json (every paper's card, the papers that hold questions, and one entry per slice) and one file per
    slice, data/q/<subject>/<level>/<source>.json, with that slice's question rows and their status. A slice is Find's own first facets read off the
-   row's paper card (subject, level, source = exam board, else company, else @family); never a hand list. Built on deploy, not committed. */
+   row's paper card (subject, level, source = exam board, else company, else @family); never a hand list. Built on deploy, not committed. because: derived */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/q');

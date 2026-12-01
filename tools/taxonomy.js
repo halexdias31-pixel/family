@@ -5,7 +5,7 @@
    `taxonomyRead_` reads them. A child would notice a paper or card no menu reaches, so this fails the build if a History past paper
    (data/questions.json) names a board, level, spec or component outside the taxonomy, a History topic holds a part outside it, the
    boards leave the order AQA, Edexcel, OCR, or a subject case (a quoted subject name, HTOP_PARTS, a hand histKind/histPart reader)
-   comes back in the Find/library code. tools/build.js runs it before the bundle. */
+   comes back in the Find/library code. tools/build.js runs it before the bundle. because: derived */
 'use strict';
 const SD = require('./lib/site-data.js');
 const fs = require('fs'), path = require('path');

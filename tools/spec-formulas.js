@@ -21,7 +21,7 @@
      - RETIRED: a hand template of qgen.json asking the same thing (the same answer unit from the same given units) is replaced by the
        derived one — least dynamic wins: tools/lib/qgen.js no longer serves it, tools/spec-tree.js maps it to its replacement, and its old
        questions stay in data/questions.json inactive (tools/gen-questions.js).
-   Run first by tools/build.js; checked by tools/one-formula.js. */
+   Run first by tools/build.js; checked by tools/one-formula.js. because: world:dfe */
 'use strict';
 const fs = require('fs');
 const path = require('path');
