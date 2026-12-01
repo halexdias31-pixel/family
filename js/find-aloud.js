@@ -482,7 +482,7 @@ const FUNNEL_NOT_FOR = [];
 function stuffItemsBuild_() {
   return stuffItemsAll_().filter(x => {
     /* SIGNED OUT, ONE ANSWER (C+): Settings, which holds Sign in and Join — the same Find, never a second front door. */
-    if (!USER && (typeof ruleOn_ !== 'function' || ruleOn_('finder-members')) && typeof findSignedOut_ === 'function' && !findSignedOut_(x)) return false;
+    if (!sees_(x)) return false;
     /* AND THEN THE SAME FUNNEL AS A STUDENT'S (owner, 28 Nov): a guest is handed what a student is, never more, never anybody's own. */
     /* READ EXACTLY AS THE `forLabel` FACET READS IT — `x.groups || kindOf_(x).group`, through `asList_` — so what leaves the funnel is what would have answered § */
     const g = asList_(x.groups || kindOf_(x).group);
@@ -502,7 +502,6 @@ function findPeopleItems_() {
     ...(DATA.tutors || []).filter(t => t.title).map(t => ({
       kind: 'tutor', name: t.title, key: t.title, sub: t.subtitle || '', image: t.image,
       cost: priced_(t.rate), off: t.listed === false, row: t,
-      profileType: typeof profileTypes_ === 'function' ? profileTypes_(t, true) : ['Staff'],
     })),
     ...(DATA.venues || []).filter(v => v.title).map(v => ({
       kind: 'venue', name: v.title, key: v.title, sub: v.subtitle || '', image: v.image,
@@ -519,8 +518,6 @@ function findPeopleItems_() {
     /* THE OWNER'S DOCKET (kinds.json kind `docket`): an item a card, behind the Docket door › its list. */
     ...(typeof dkItems_ === 'function' ? dkItems_() : []),
     ...soonItems_(),
-    /* POSTS, PROFILES, SETTINGS AND VIDEOS (batch C): their items and menus are find-doors.js's. */
-    ...(typeof doorItems_ === 'function' ? doorItems_() : []),
     ...(typeof subjectRows === 'function' ? subjectRows() : []).map(x => ({
       kind: 'subject', name: x.name, key: x.name, sub: '', image: '',
       subject: x.name, row: x,

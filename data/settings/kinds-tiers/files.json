@@ -52,7 +52,7 @@
  "find-loupe": "core",
  "find-figures": "core",
  "find-aloud": "core",
- "find-doors": "core",
+ "access": "core",
  "find-levels": "core",
  "find-account": "core",
  "find-bundles": "core",

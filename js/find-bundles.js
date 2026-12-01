@@ -369,7 +369,7 @@ function stuffKeepPlace_(host, d) {
 
 /* EVERY LIBRARY INDEX `paintStuff` asks for, one call each. */
 function stuffIndexesAsk_() {
-  if (USER || !ruleOn_('finder-members') || guestLibrary_()) {
+  if (USER || !ruleOn_('finder-members') || guestMay_('library')) {
   if (typeof window.talmudIndex_ === 'function') window.talmudIndex_();
   if (typeof window.quranIndex_ === 'function') window.quranIndex_();
   if (typeof window.hadithIndex_ === 'function') window.hadithIndex_();

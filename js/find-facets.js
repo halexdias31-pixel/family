@@ -86,8 +86,6 @@ function answerCmp_(texts) {
   for (const list of ANSWER_ORDERS) {
     if (list.length && every(t => list.indexOf(t) !== -1)) return (a, b) => list.indexOf(a) - list.indexOf(b);
   }
-  /* ROLE AND AGE WORDS IN THE ROLES TABLE'S ORDER (find-doors.js roleDoorRank_), the alphabet within a role. */
-  if (every(t => roleDoorRank_(t) !== -1)) return (a, b) => roleDoorRank_(a) - roleDoorRank_(b) || String(a).localeCompare(String(b));
   /* A SPEC'S NUMBERED HEADINGS IN THE SPEC'S ORDER (16 Nov): 4.2 before 4.10. */
   if (every(t => /^\d+(?:\.\d+)+ /.test(t))) return (a, b) => specNumCmp_(a, b);
   /* NO ORDER OF ITS OWN (owner, 1 Dec): the answers stand by the share of what is left each holds, largest first (the same count that picks the question); null says so. */
@@ -349,7 +347,9 @@ function nextFacet(items) {
 }
 
 /* THE DOOR a list is under: its first chip (Docket, Find), or '' before one is chosen. */
-const facetDoor_ = () => ((STUFF && STUFF.filters) || []).filter(f => f.field === 'kindLabel' && !f.any).map(f => f.value).join('|');
+/* THE FRONT MENU'S FIELD: Booking, Practice… are answers to it; `forIs_`, `book-with` and the receipts set and read this, never a literal. */
+const DOOR_FIELD = 'kindLabel';
+const facetDoor_ = () => ((STUFF && STUFF.filters) || []).filter(f => f.field === DOOR_FIELD && !f.any).map(f => f.value).join('|');
 
 /* ONE FIXED ORDER PER DOOR, GENERATED (owner, 24 and 28 Nov), counted ONCE from every item of the door — never the narrowed list — so it is the same whatever was tapped.
    RULE 2, NESTING BY IMPLICATION: B NESTS IN A when every card with a B answer has exactly one A answer and each B answer sits inside exactly one A answer,

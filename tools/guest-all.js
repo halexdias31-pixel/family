@@ -28,7 +28,7 @@ const BREAKS = [
   { name: 'none' },
   { name: 'a guest sees prices', js: () => { ROLES_.may.prices.notTiers = ['child']; } },
   { name: 'a guest\'s answer is posted', js: () => { guestUnkept_ = () => false; } },
-  { name: 'Learn shut to guests', js: () => { findSignedOut_ = x => kindTop_(x) === 'Settings'; } },
+  { name: 'Learn shut to guests', js: () => { const was = sees_; sees_ = (x, f, u = USER) => (f || u ? was(x, f, u) : false); } },
   { name: 'a guest is an admin', js: () => { ROLES_.may.admin.tiers.push('anyone'); } },
   { name: 'marking needs a sign-in', js: () => { const m = mark_; mark_ = (x, a, s) => (USER ? m(x, a, s) : markResult_(0, 1, '', { state: 'empty' })); } },
 ];
