@@ -25,7 +25,11 @@ const facetCol_ = (f, x) => { const s = String(f.field).replace(/[A-Z]/g, c => '
 const facetOwn_ = (f, x) => { const c = facetCol_(f, x), w = f.field === 'kindLabel' ? kindOf_(x).label || x.kind : x[c];
   const v = c && c !== f.field && c.slice(-1) === 's' && typeof w === 'string' ? w.split(',').map(t => t.trim()) : w;
   return (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String); };
-const facetValues = (items, f) => [...new Set([].concat(...items.map(x => facetOwn_(f, x))))];
+/* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
+   the unlinked, which keep their share order. because: learn */
+const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
+const byTopic_ = (a, b) => { const x = topicAt_(a), y = topicAt_(b); return !x || !y ? (x ? -1 : y ? 1 : 0) : x[0] - y[0] || x[1] - y[1]; };
+const facetValues = (items, f) => [...new Set([].concat(...items.map(x => facetOwn_(f, x))))].sort(byTopic_);
 const facetWhy_ = () => '';
 const writingWeights_ = items => items.map(() => 1);
 const kept_ = items => items.filter(x => STUFF.filters.every(f => facetOwn_({ field: f.field }, x).indexOf(f.value) !== -1));
