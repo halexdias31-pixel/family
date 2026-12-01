@@ -22,6 +22,8 @@ const ROLES = {
   parent: { name: 'Walk Parent', personId: 'P-WALK-P', role: 'Client', roles: ['client'] },
   tutor: { name: 'Walk Tutor', personId: 'P-WALK-T', role: 'Tutor', roles: ['tutor'] },
   admin: undefined,
+  /* THE OWNER is the admin the backend marks `owner` (data-who.js may_): only he holds the Docket, so only his walk can see it cut off. */
+  owner: { name: 'Walk Owner', personId: 'P-WALK-O', role: 'Admin', roles: ['admin'], owner: true },
 };
 async function run() {
   const only = process.argv.indexOf('--role') >= 0 ? process.argv[process.argv.indexOf('--role') + 1] : null;
@@ -68,8 +70,10 @@ async function walkAs(role, user) {
         if (items[0]) draw(items[0], p);
         return;
       }
-      const vs = facetValues(items, f);
-      if (vs.length < 2) bad.push(said(p) + ': ' + f.field + ' asked with ' + vs.length + ' answer');
+      /* THE CHIPS AS DRAWN (facetAnswersSpec_, find-pages.js), not only as counted: a question showing one tappable answer is a failure (owner, 1 Dec: one answer is taken, never asked). */
+      const cnt = facetValues(items, f), drawn = facetAnswersSpec_(f, cnt).rows[0].options.filter(o => o.act === 'facet-pick').map(o => o.data.value);
+      const vs = cnt.filter(v => drawn.indexOf(v.value) !== -1);
+      if (vs.length < 2) bad.push(said(p) + ': ' + f.field + ' asked with ' + vs.length + ' answer' + (vs.length ? ' (' + vs.map(v => v.value).join(', ') + ')' : ''));
       const by = new Map(); vs.forEach(v => by.set(spellKey_(v.value), []));
       items.forEach(x => facetOwn_(f, x).forEach(v => { const l = by.get(spellKey_(v)); if (l && l[l.length - 1] !== x) l.push(x); }));
       vs.forEach(v => { const l = by.get(spellKey_(v.value));

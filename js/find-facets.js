@@ -91,8 +91,8 @@ function answerCmp_(texts) {
   if (every(t => roleDoorRank_(t) !== -1)) return (a, b) => roleDoorRank_(a) - roleDoorRank_(b) || String(a).localeCompare(String(b));
   /* A SPEC'S NUMBERED HEADINGS IN THE SPEC'S ORDER (16 Nov): 4.2 before 4.10. */
   if (every(t => /^\d+(?:\.\d+)+ /.test(t))) return (a, b) => specNumCmp_(a, b);
-  /* WHAT KIND AND WHAT FOR (owner, 30 Nov): by their names, as every other answer; kinds.json's order is no order. */
-  return cmpText;
+  /* NO ORDER OF ITS OWN (owner, 1 Dec): the answers stand by the share of what is left each holds, largest first (the same count that picks the question); null says so. */
+  return null;
 }
 
 /* TWO ANSWERS DRAWN THE SAME ARE ONE ANSWER (owner, 12 Nov): what another facet tells apart is that facet's own question, never glued on as ` · 2017`. § */
@@ -187,11 +187,13 @@ function facetTally_(items, facet) {
   let values = null;
   const named = () => {
     if (values) return values;
-    values = Object.keys(folded).map(k => ({ value: String(folded[k].best.value), n: folded[k].n, text: facetSay_(facet, String(folded[k].best.value)) }));
-    const cmp = answerCmp_(values.map(v => v.text));
+    values = Object.keys(folded).map(k => ({ value: String(folded[k].best.value), n: folded[k].n, w: wBy[k] || 0, text: facetSay_(facet, String(folded[k].best.value)) }));
+    const own = answerCmp_(values.map(v => v.text)), cmp = own || ((a, b) => 0);
+    const share = own ? () => 0 : (a, b) => b.w - a.w || b.n - a.n;
     const ordOf = v => (typeof TOPIC_ORD_ !== 'undefined' && TOPIC_ORD_[v] != null ? TOPIC_ORD_[v] : null);
     const byNeeds = values.length && values.every(v => ordOf(v.value) != null);
-    values.sort((a, b) => (byNeeds ? ordOf(a.value) - ordOf(b.value) : 0) || cmp(a.text, b.text) || cmpText(a.value, b.value));
+    values.sort((a, b) => (byNeeds ? ordOf(a.value) - ordOf(b.value) : share(a, b)) || cmp(a.text, b.text) || cmpText(a.text, b.text) || cmpText(a.value, b.value));
+    values.forEach(v => { delete v.w; });
     /* A SPEC HEADING IS SAID WHOLE (`full`): "4.6 Inheritance, variation and evolution", never cut at its comma. */
     if (facet.full) values.forEach(v => { v.show = v.text || v.value; }); else shortLabels_(values);
     tellApart_(items, facet, values); if (!facet.full) showFit_(values);
@@ -230,6 +232,9 @@ function facetValues(items, facet) {
      The doors are the exception: the first screen is always both. */
   const tally = facetTally_(items, facet).values, every = facet.field === 'kindLabel' ? null : everyCarries_(items, facet);
   const all = !every || !every.size ? tally : tally.filter(v => ![v.value].concat(v.also || []).some(u => every.has(spellKey_(u))));
+  /* THE FIRST SCREEN OFFERS ONLY THE FRONT DOORS (kinds.json `front`): with one front door (Find) the doors are no question there, so it is
+     never asked with a single answer (owner, 1 Dec) and the next question is asked instead; the other doors stay reachable deeper. */
+  if (facet.field === 'kindLabel' && !((STUFF && STUFF.filters) || []).length) return all.filter(v => FRONT_ORDER.indexOf(v.value) !== -1);
   const chips = ((STUFF && STUFF.filters) || []).filter(c => c && !c.any && c.field !== facet.field).map(c => spellKey_(c.value));
   if (!chips.length) return all;
   const said = v => chips.includes(spellKey_(v.value)) || chips.includes(spellKey_(v.show || v.text || v.value));
