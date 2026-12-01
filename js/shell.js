@@ -32,10 +32,13 @@ const kept_ = items => items.filter(x => STUFF.filters.every(f => facetOwn_({ fi
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: learn */
 const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(A && !LEARN.tried[learnWire_(x)] ? [A.key, A.accept] : []); };
+/* PLAY (kinds.json `card.link`, media): the record's link opened in its own site's official player, in its own tab; nothing is downloaded. because: lawful */
+const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u = f && String(x[f] || '');
+  return u && /^https?:\/\//i.test(u) ? '<p><a class="play" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(text_('play')) + '</a></p>' : ''; }; /* because: lawful */
 const card_ = x => '<article class="card"><h3>' + esc(x.name || x.title || x.full_name || x.id || x.kind) + '</h3>'
   + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: learn */
   + Object.keys(x).filter(p => cardHides_(x).indexOf(p) === -1).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => '<p>' + esc(b.text) + '</p>').join('')
-  + learnAnswerPart_(x) + '</article>';
+  + learnAnswerPart_(x) + playPart_(x) + '</article>';
 /* A CHIP THAT IS A RECORD'S ID SAYS THAT RECORD'S NAME: the record whose kind's one facet is this one (kinds.json `find.facets`: a paper is its paperId). because: once */
 const chipName_ = (items, f, v) => { const r = items.find(x => String(kindOf_(x).facets) === f.field && facetOwn_(f, x).indexOf(v) !== -1 && (x.name || x.title));
   return r ? r.name || r.title : v; };
@@ -46,12 +49,13 @@ function paint() {
   if (!asking) learnLoad_();
   const items = asking ? [] : kept_(stuffItemsBuild_()), f = items.length > 1 ? nextFacet(items) : null;
   learnWant_(items);
-  learnWords_(items.slice(0, 50)); /* because: small */
+  const shown = items.slice(0, 50); /* because: small */
+  learnWords_(shown);
   s.innerHTML = signRow_()
     + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(x.value) + ' ×</button>').join(' ') + '</p>' : '')
     + (f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + facetValues(items, f).map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(items, f, v)) + '</button>').join(' ') + '</p>' : '')
     /* the first screenful only, so a phone draws at once. because: small */
-    + items.slice(0, 50).map(card_).join('');
+    + shown.map(card_).join('');
 }
 const go = () => paint();
 const DO_ = {
