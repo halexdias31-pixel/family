@@ -11,6 +11,8 @@ on:
     branches: [main]
     paths: ['tools/paper-parse.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs']
   workflow_dispatch:
+    inputs:
+      shape: { description: 'paper ids: print their structure only (nothing read into the Ledger)', required: false, default: '' }
 concurrency: { group: papers, cancel-in-progress: false }
 jobs:
   papers:
@@ -26,9 +28,14 @@ jobs:
           path: .cache/papers
           key: papers-${{ github.run_id }}
           restore-keys: papers-
+      - name: Show the shape of some papers
+        if: inputs.shape != ''
+        run: node tools/paper-parse.js --shape ${{ inputs.shape }}
       - name: Read the papers
+        if: inputs.shape == ''
         run: node tools/paper-parse.js --words --pack "$RUNNER_TEMP/packs"
       - name: Put them in the Ledger
+        if: inputs.shape == ''
         env:
           CLASP_CREDENTIALS: ${{ secrets.CLASP_CREDENTIALS }}
         run: |

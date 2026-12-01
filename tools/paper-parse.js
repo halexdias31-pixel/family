@@ -178,8 +178,22 @@ async function words_main(argv) {
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
 }
 
+/* --shape <paper_id>...: how a paper and its mark scheme print their numbers, marks and alternatives -- structure only (a line's first
+   24 and last 10 characters, for lines that open with a label, a part or OR), so a parser fix can be aimed from CI without the words */
+async function shape(pids) {
+  const chain = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/england/chain.json'), 'utf8'));
+  for (const pid of pids) for (const role of ['qp', 'ms']) {
+    const e = chain.papers.find(x => x.paper_id === pid && x.role === role); if (!e) { console.log(pid + ' ' + role + ': none'); continue; }
+    let t; try { t = pdfText(await fetchTo(e.url, path.join(CACHE, pid + (role === 'ms' ? '.ms' : '') + '.pdf'))); } catch (err) { console.log(pid + ' ' + role + ': ' + err.message); continue; }
+    const L = t.split('\n').filter(l => /^\s{0,40}(?:\d|\(|or\b|either\b)/i.test(l) || /[[(]\d{1,2}(?: marks?)?[\])]\s*$/.test(l));
+    console.log('== ' + pid + ' ' + role + ' (' + t.length + ' chars, ' + L.length + ' lines)');
+    L.slice(0, 140).forEach(l => console.log('  ' + JSON.stringify(l.slice(0, 24)) + (l.length > 24 ? ' … ' + JSON.stringify(l.trimEnd().slice(-10)) : '')));
+  }
+}
+
 async function main() {
   if (process.argv[2] === '--words') return words_main(process.argv.slice(3));
+  if (process.argv[2] === '--shape') return shape(process.argv.slice(3));
   const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8'));
   const chain = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/england/chain.json'), 'utf8'));
   const known = {};
