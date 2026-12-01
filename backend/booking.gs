@@ -783,19 +783,16 @@ function authPinLost_(r, given) {
 
 /* ---------- ONE RULE FOR A PIN NOBODY SHOULD HAVE § */
 function pinWeak_(pin) {
-  const p = S(pin);
-  const obvious = ['1234', '12345', '123456', '1234567', '12345678', '123123', '4321', '654321'];
-  return /^(\d)\1+$/.test(p) || obvious.indexOf(p) !== -1;
+  /* GUESSED FIRST, BY ITS SHAPE (no hand list): one block said again (0000, 123123, 1212), or a run up or down one at a time (1234, 654321). */
+  const p = S(pin), d = p.split('').map(Number), step = d[1] - d[0];
+  return /^(\d+)\1+$/.test(p) || (Math.abs(step) === 1 && d.every((x, i) => !i || x - d[i - 1] === step));
 }
 
 /* ---------- A PIN THIS BACKEND MAKES UP § */
 function authFreshPin_() {
-  let made = '';
-  for (let tries = 0; tries < 20; tries++) {
-    const low = Math.pow(10, SIGN_PIN_LEN - 1);
-    made = String(low + Math.floor(Math.random() * 9 * low));
-    if (!pinWeak_(made)) break;
-  }
+  const low = Math.pow(10, SIGN_PIN_LEN - 1);
+  let made;
+  do { made = String(low + Math.floor(Math.random() * 9 * low)); } while (pinWeak_(made));
   return made;
 }
 
