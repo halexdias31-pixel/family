@@ -427,8 +427,6 @@ function factAged_(f, how, now) {
 /* they are, then the record; the note only if `live` kept it. A person: their handle and Edit form, then the owner's facts to those `facts.see` names. */
 const PERSON_PARTS_ = {
   note: (t, L) => (((L || {}).say || {}).note ? { type: 'text', look: 'prof-say prof-hid', text: L.say.note } : null),
-  /* THE ONE-LINE SUMMARY, generated from the derived facts by words.json `tutor-summary` (profSummary_). */
-  summary: t => { const s = profSummary_(t); return s ? { type: 'text', look: 'prof-say', text: s } : null; },
   /* WHERE: the venues they picked, then their town and how far they travel from it. */
   places: t => profPlaces_(profList_(t.venues).concat(profTravel_(t) ? [profTravel_(t)] : [])),
   hours: t => profAvail_(t),
