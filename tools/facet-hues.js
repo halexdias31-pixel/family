@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* @family. — tools/facet-hues.js ONE COLOUR PER MENU (1030). Walks Find's funnel in the real app, keeps every pair of facets asked on one path because: derived */
+/* @step fast — walks the app over every js/ write above -> TAG_OF, data/facet-graph.json because: derived */
+/* @family. — tools/facet-hues.js ONE COLOUR PER MENU (1030). Walks Find's funnel in the real app, keeps every pair of facets asked on one path */
 /* (data/facet-graph.json) and colours the graph greedily from the --hue-N palette, so two menus one path can ask never share a colour. */
 /* It writes the `const TAG_OF = …;` line in js/find.js. tools/build.js runs it. */
 'use strict';

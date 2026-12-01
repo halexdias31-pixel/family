@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the one-list Docket (rule 1.75, 1.82, owner 25 Nov night): an 8h item back each third (dkOn_, dkTick_), and docketOneList25NovRun_ in the backend vm merges the two lists into one, names only (a slot item its options' names), backup first, a re-run a no-op; proved by mutation; fails the build */
 /* @family. — tools/docket-onelist.js THE DOCKET IS ONE LIST, NAMES ONLY (rule 1.75, 1.82; owner 25 Nov night: "simplest, most stable").
    (1) THE CYCLES (06:00, 12:00, 18:00; owner 28 Nov): js/map.js dkOn_/dkIsDone_/dkTick_, as served on a made-up list: an 8h item ticked in one cycle is back in the next, a one-off
    keeps its tick and day; each rule proved by mutating the served source. (The order itself is the plan's, owner 27 Nov: tools/docket-plan.js.)

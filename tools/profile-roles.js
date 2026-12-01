@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the profile-roles check (rule 1.75, queue 4h): each role's Settings cards held against permissions.json's see rows; a card out of place fails the build */
 /* @family. — tools/profile-roles.js THE PROFILE-ROLES CHECK (rule 1.75, queue 4h, owner 20 Nov): a child's own profile showed staff cards (Apply to
    teach, the availability grid, rate, qualifications, photos, staff hub). For each role, the served app (bundles, tools/lib/payload.json as the
    backend's answer, an iPhone 13) is signed in as that role and its Find › Settings cards listed (`settingDoorItems_`); every card is held against

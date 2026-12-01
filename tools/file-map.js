@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* @family. — tools/file-map.js THE FILE MAP (owner, 29 Nov, approved): each file's one job, read from its own first line (`@family. — name JOB`), never typed twice. because: small */
+/* @step fast — each file's first `@family. —` line -> docs/file-map.md (the file map, owner 29 Nov) because: small */
+/* @family. — tools/file-map.js THE FILE MAP (owner, 29 Nov, approved): each file's one job, read from its own first line (`@family. — name JOB`), never typed twice. */
 /* -> docs/file-map.md, one line a file, grouped by folder. A file with no such line is listed as saying nothing, so the gap shows. tools/build.js runs it. */
 'use strict';
 const fs = require('fs'), path = require('path');

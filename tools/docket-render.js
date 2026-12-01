@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — the owner's Docket drawn in jsdom from a made-up owner shaped like the real one (owner, 30 Nov: "I open Docket and see nothing"); empty fails the build */
 /* @family. — tools/docket-render.js THE DOCKET DRAWS (owner, 30 Nov: "I open Docket and see nothing"). The real app, as index.html's FILES load it,
    in jsdom, signed in as the owner, the backend answered with a made-up owner's Docket shaped like the real one (repeating lines with steps and a
    reading plan, one rule per rotating list, a timed weekly event, one-offs with and without dates, the day's divisions, a lesson he teaches).

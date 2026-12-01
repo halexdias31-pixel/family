@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the government documents' own equations (data/settings/curriculum/<country>/sources, Appendix 1 and 2 of the GCSE science documents) -> data/settings/qgen-derived.json: one template per quantity of each equation, units solved from the equations, one sentence frame, one list of near-miss rules; a hand template asking the same thing retired; first, so gen-questions serves them */
 /* @family. — tools/spec-formulas.js QUESTIONS FROM THE DOCUMENTS' OWN EQUATIONS (owner, 27 Nov: "question generation more mechanical — no
    hand-written template where the government document itself supplies the content"). Reads the stored government sources (tools/spec-read.js,
    data/settings/curriculum/<country>/sources/*.tsv) and writes data/settings/qgen-derived.json, never edited by hand:

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — layout bugs impossible by design (owner, 30 Nov: no browser check): css/*.css read for fixed sizes, literal sizes, clipped text, unbounded pills, covers over the answer, tracks that do not wrap; reports */
 /* @family. — tools/css-rules.js LAYOUT BUGS MADE IMPOSSIBLE BY DESIGN, CHECKED AS CODE (owner, 30 Nov: "no browser check at all, including for
    looks"). Every rule of css/*.css is read, and each declaration that can cut, spill or cover text is named:
      fixed size        width / height / max-width / max-height a literal length (px, rem, em, ch, vw) where a token or the content

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — what a learner can practise (owner, 30 Nov): country → subject → level → spec topic, each cell by generator or questions -> docs/coverage.md; always reporting */
 /* @family. — tools/coverage.js WHAT A LEARNER CAN PRACTISE, ALWAYS REPORTING (owner, 30 Nov: "every topic reachable and every question
    practisable, all derived"). The grid is derived, never typed: country → subject → level → spec topic, from every tree the spec reader writes
    (data/settings/curriculum/<country>/<subject>.json `nodes`, each leaf with its `levels`), and the school subjects the library teaches at

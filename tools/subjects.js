@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — the one subject list (owner, 30 Nov): data/settings/subjects-register.json (Ofqual, fetched weekly) + every subject the data names mapped onto it -> js/shared.js SUBJECTS */
 /* @family. — tools/subjects.js THE ONE SUBJECT LIST (owner, 30 Nov): from the regulators, never typed. The ladder has two sources:
      KS1–KS3  the DfE national curriculum: its programmes of study (gov.uk's "national-curriculum" collection, "National curriculum in
               England: <subject> programmes of study"), the subject read from each document's address;

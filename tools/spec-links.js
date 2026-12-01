@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — questions' spec_ref -> data/spec/aqa-846x.json q: links, data/specs.json; fails on a tag that opens no card */
 /* @family. — tools/spec-links.js A SPEC POINT'S QUESTIONS ARE GENERATED (docs/library-structure.md §1, 18 Nov): a question part's `spec_ref`
    (data/questions.json, `aqa-8461:4.1.1.2`, several space-separated) is the one truth; each AQA science point's `q:` links to Access Tuition
    worksheet parts (q:Q-W-AT-*) are written from it, in the worksheets' own order, so none is hand-kept. Past-paper `q:` links stay as they are

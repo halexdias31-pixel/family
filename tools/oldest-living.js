@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — the earliest birth year of anyone alive (owner, 30 Nov): data/settings/oldest-living.json (fetched weekly) -> js/shared.js BIRTH_YEAR_MIN */
 /* @family. — tools/oldest-living.js THE EARLIEST BIRTH YEAR A LIVING PERSON CAN HAVE (owner, 30 Nov): a world fact, never picked.
    --fetch: the oldest living person's birth date, from Wikipedia's "List of oldest living people" (each row reliably sourced, kept
    current by its editors; Wikidata's query service times out on "every living human ordered by birth") -> data/settings/oldest-living.json

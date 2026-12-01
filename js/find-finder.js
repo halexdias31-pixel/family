@@ -20,7 +20,7 @@ const finder_ = o => Object.assign({
 const FINDER_EMPTY = 'Nothing in the library yet.';
 const FINDERS = {
   stuff: finder_({ id: 'stuff', st: STUFF, place: 'find', widgets: true,
-                   front: () => [].concat(typeof window.offlinePages_ === 'function' ? window.offlinePages_() : [], bookingPages_()),
+                   front: () => [].concat(typeof window.offlinePages_ === 'function' ? window.offlinePages_() : []),
                    lead: () => (typeof missingLead_ === 'function' ? missingLead_() : []),
                    leadN: () => (typeof missingLeadN_ === 'function' ? missingLeadN_() : 0),
                    empty: FINDER_EMPTY }),

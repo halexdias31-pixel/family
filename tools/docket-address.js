@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the private address check (rule 1.75, owner 21 Nov; one list 25 Nov night): the plain-text ?docket= address refuses a wrong or missing token, says the card's order, ticks "done shower" and adds "add milk" to the one list; fails the build */
 /* @family. — tools/docket-address.js THE PRIVATE ADDRESS CHECK (rule 1.75; owner 21 Nov; one list, 25 Nov night): the plain-text address Siri, ChatGPT or
    Gemini read must say the order the site shows, tick and add what is asked, and answer nobody without the token. backend/post-account.gs docketAddress_
    is run as served, over the one order both sides run (js/shared.js dkSort_ and the rest), on a made-up one-list day, against the site's

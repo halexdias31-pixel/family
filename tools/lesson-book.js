@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — booking without payments (rule 1.39, 1.75, owner 27-28 Nov): make-it-a-lesson keeps one item, payer and learner see it, a child no price, a guest's request reaches the owner, bank and school holidays skipped, the paid tick admin-only, no payment path for a lesson, the Join button shows the Meet link, a weekly lesson with no end date runs until stopped (owner 29 Nov); booked at once inside the tutor's free time, live bookings moved (backup first, re-run a no-op); --prove; fails the build */
 /* @family. — tools/lesson-book.js BOOKING WITHOUT PAYMENTS (rule 1.39, 1.75; owner 27 Nov: BOOKING IS ADDING TO THE ONE LIST, NO ACCEPT/DECLINE;
    28 Nov: booking without payments, regular clients and bank holidays, guests). backend/post-booking.gs addLesson / makeLesson / lessons /
    lessonPaid and backend/access.gs bookingsToLessons27NovRun_ in the backend vm, on made-up people (a parent, her child, a tutor free Monday and

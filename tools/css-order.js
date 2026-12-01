@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — a css rule must win by its selector, not its place: ties over main's count fail (owner, 30 Nov) */
 /* @family. — tools/css-order.js A RULE WINS BY ITS SELECTOR, NOT ITS PLACE (owner, 30 Nov): the stylesheet's pieces (css/*.css) still join in their
    number order, and that order still decides some ties. This finds each one: two rules in the same @media/@supports context, whose
    selectors have the same subject (the rightmost compound, the element they style) and the same specificity, setting the same property to

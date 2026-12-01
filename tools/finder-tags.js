@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* @family. — tools/finder-tags.js THE FINDER'S FIRST ANSWERS, COUNTED AT BUILD TIME (546). tools/build.js runs it. because: derived */
+/* @step fast — walks it again, TAG_OF included -> js/finder-tags.js because: derived */
+/* @family. — tools/finder-tags.js THE FINDER'S FIRST ANSWERS, COUNTED AT BUILD TIME (546). tools/build.js runs it. */
 /* Runs the real app (check/jsdom-app.js) over every file the finder reads and writes js/finder-tags.js: per view of the library (the */
 /* Bible or not, each age line), the question at the start and after each first answer. The phone paints these while its files arrive. */
 'use strict';
@@ -8,7 +9,7 @@ const { ROOT, srcFiles } = require('./lib/gen.js');
 const OUT = path.join(ROOT, 'js', 'finder-tags.js');
 const FULL = process.argv.includes('--full');
 /* THE INPUTS' FINGERPRINT (CI after be32d73): the walk takes minutes, so run() skips it on a stamp of every file the app reads, made by the last full run. */
-const STAMP = path.join(ROOT, 'tools', 'finder-tags.stamp');
+const STAMP = path.join(ROOT, '.cache', 'finder-tags.stamp');  /* a local cache (git-ignored, owner 1 Dec): a fresh clone walks once */
 /* NOT INPUTS: the checks, the health and stability reports and index.html's BUILD_STAMP are written after this tool and never steer the finder. */
 const SKIP = f => f === 'js/finder-tags.js' || /^js\/check[-.]/.test(f) || /^data\/(health|health-trend|stability|[\w-]+-health)\.json$/.test(f);
 const inputsHash = () => {
@@ -132,10 +133,10 @@ async function run() {
   A.close();
   const text = render({ views: views, facets: facets });
   fs.writeFileSync(OUT, text);
-  fs.writeFileSync(STAMP, IN + ' ' + outHash(text) + '\n');
+  fs.mkdirSync(path.dirname(STAMP), { recursive: true }); fs.writeFileSync(STAMP, IN + ' ' + outHash(text) + '\n');
   console.log('finder-tags: wrote js/finder-tags.js — ' + Object.keys(views).length + ' views, ' + Object.values(views).reduce((n, o) => n + Object.keys(o).length, 0) + ' questions');
 }
 module.exports.run = run;
 if (require.main === module) run().then(() => process.exit(0), e => { console.error('finder-tags: ' + (e && e.stack || e)); process.exit(2); });
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["js/**", "data/**", "data-private/**", "index.html#files", "tools/lib/payload.json"], "writes": ["js/finder-tags.js", "tools/finder-tags.stamp"]};
+module.exports.io = {"reads": ["js/**", "data/**", "data-private/**", "index.html#files", "tools/lib/payload.json"], "writes": ["js/finder-tags.js", ".cache/finder-tags.stamp"]};
