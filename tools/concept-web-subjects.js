@@ -2,7 +2,8 @@
 /* @family. — tools/concept-web-subjects.js THE SCIENCE AND ENGLISH WEBS, DRAFTED (owner 30 Nov: the same way as maths, docs/concept-web.md).
    For each subject with a UK country file and no web of its own yet:
    - CONCEPTS: one per statement (country-file leaf), id `st.<node id>`, named by tools/lib/concept-name.js (its head noun phrase);
-   - NEEDS, rule (a) level order: under one government heading, a concept met at a later stage needs the ones at the stage just before;
+   - NEEDS, rule (a) level order: under one government heading, a concept met at a later stage needs the ones at the stage just before that
+     share a term of its name phrase (a heading such as "Writing – transcription" holds many topics, so not all of them);
    - NEEDS, rule (c) the document's words: a statement "using X" / "including X" / "based on X" needs the concept, in the same subject, whose
      name phrase is X's head (the earliest stage first);
    - IS-A: none yet (it comes from Wikidata through tools/wikidata-link.js once the subject's concepts are linked; counted here);
@@ -33,14 +34,20 @@ function draft(sub) {
     if (ls.length) c.stage = { stage: ls[0], isced: R[ls[0]].isced, i: R[ls[0]].i };
     by[id] = c; concepts.push(c); c._parent = n.parent;
   });
-  /* rule (a): level order under one heading */
+  /* rule (a): level order under one heading, between statements that share a term */
+  const STOP = new Set('a an the of and or in to for with on by as at from into its their this that these those'.split(' '));
+  const lem = w => w.replace(/ies$/, 'y').replace(/(ch|sh|x|ss|s)es$/, '$1').replace(/([^su])s$/, '$1');
+  const termsOf = c => new Set(String(c.label).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !STOP.has(w)).map(lem));
+  const TM = new Map(); const shares = (a, b) => { if (!TM.has(a)) TM.set(a, termsOf(a)); if (!TM.has(b)) TM.set(b, termsOf(b)); const A = TM.get(a); return [...TM.get(b)].some(w => A.has(w)); };
   const under = {}; concepts.forEach(c => { (under[c._parent] = under[c._parent] || []).push(c); });
   Object.keys(under).forEach(p => {
     const list = under[p].filter(c => c.stage);
     list.forEach(a => {
       const below = list.filter(b => b.stage.i < a.stage.i); if (!below.length) return;
       const top = Math.max(...below.map(b => b.stage.i));
-      below.filter(b => b.stage.i === top).forEach(b => a.needs.push({ concept: b.id, rule: 'level-order', reason: 'the government heading "' + a.heading + '" has it at ' + b.stage.stage + ' before this at ' + a.stage.stage }));
+      /* only the earlier statements about the same thing: they share a term of their name phrases (a heading holds many topics) */
+      const near = below.filter(b => b.stage.i === top && shares(a, b));
+      near.forEach(b => a.needs.push({ concept: b.id, rule: 'level-order', reason: 'the government heading "' + a.heading + '" has it at ' + b.stage.stage + ' before this at ' + a.stage.stage }));
     });
   });
   /* rule (c): "using X", "including X", "based on X" */
@@ -56,9 +63,14 @@ function draft(sub) {
       a.needs.push({ concept: b.id, rule: 'document-words', reason: 'its statement says "' + hit.trim() + '"' });
     });
   });
+  /* IS-A AND THE WORLD'S NAME (tools/wikidata-link.js on this web, one build behind): a linked concept takes its Wikipedia title; is-a is its
+     Wikidata item's instance/subclass link to another linked concept of this web */
+  const WD = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(ROOT, 'data/settings/wikidata-' + sub + '.json'), 'utf8')).links; } catch (e) { return {}; } })();
+  const byQ = {}; concepts.forEach(c => { const l = WD[c.id]; if (l) { c.wikipedia = l.title; c.label = l.label.replace(/^./, x => x.toUpperCase()); if (l.q) { c.wikidata = l.q; (byQ[l.q] = byQ[l.q] || []).push(c.id); } } });
+  concepts.forEach(c => { const l = WD[c.id]; const up = l && l.isa ? [].concat(...l.isa.map(q => byQ[q] || [])).filter(x => x !== c.id) : []; if (up.length) c.isa = [...new Set(up)].sort(); });
   concepts.forEach(c => { delete c._parent; if (c.stage) c.stage = c.stage.stage; c.needs.sort((x, y) => (x.concept < y.concept ? -1 : 1)); });
   const lowest = concepts.filter(c => !c.needs.length);
-  const counters = { concepts: concepts.length, needs: concepts.reduce((a, c) => a + c.needs.length, 0), concepts_needing_nothing: lowest.length, concepts_with_no_isa: concepts.length, premises: 0 };
+  const counters = { concepts: concepts.length, needs: concepts.reduce((a, c) => a + c.needs.length, 0), concepts_needing_nothing: lowest.length, concepts_with_no_isa: concepts.filter(c => !c.isa).length, concepts_with_a_world_name: concepts.filter(c => c.wikipedia).length, premises: 0 };
   return { concepts, lowest, counters };
 }
 
@@ -80,4 +92,4 @@ function run() {
 
 module.exports = { run, draft };
 main(module, run);
-module.exports.io = { reads: ['data/settings/curriculum/**', 'data/settings/isced.json'], writes: ['data/settings/concepts-science.json', 'data/settings/concepts-english.json', 'docs/concept-web-premises.md'] };
+module.exports.io = { reads: ['data/settings/curriculum/**', 'data/settings/isced.json', 'data/settings/wikidata-science.json', 'data/settings/wikidata-english.json'], writes: ['data/settings/concepts-science.json', 'data/settings/concepts-english.json', 'docs/concept-web-premises.md'] };
