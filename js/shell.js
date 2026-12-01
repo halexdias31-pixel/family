@@ -9,7 +9,7 @@ const kindOf_ = x => (KINDS_()[x && x.kind] || {}).find || {};
 function stuffItemsBuild_() {
   const out = [];
   Object.keys(KINDS_()).forEach(k => {
-    const K = KINDS_()[k], rows = DATA[k + 's'] || DATA[(K.sheet || {}).tab];
+    const K = KINDS_()[k], rows = K.rows ? kindRows_(K.rows) : DATA[k + 's'] || DATA[(K.sheet || {}).tab];
     if (Array.isArray(rows)) rows.forEach(r => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); if (sees_(x)) out.push(x); });
   });
   /* the library and the questions (learn.js), as any kind's records. because: learn */
