@@ -25,6 +25,9 @@ function main() {
   const f = scan();
   f.forEach(x => console.log(x));
   let base = null;
+  /* NO main TO COMPARE WITH IS SAID, never read as "main has 0" (audit 1 Dec, item 3: the Pages runner had no origin/main, so its build failed where a local one passed). */
+  try { require('child_process').execSync('git rev-parse --verify -q origin/main', { cwd: ROOT, stdio: 'ignore' }); }
+  catch (e) { return 'one-input: no origin/main to compare with; fetch it first (git fetch origin main)'; }
   try { const { execSync } = require('child_process');
     /* NO MAIN HERE (the Pages runner's one-commit checkout has no origin/main): no baseline, not a baseline of nothing. */
     execSync('git rev-parse --verify -q origin/main', { cwd: ROOT, stdio: 'ignore' });

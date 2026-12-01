@@ -52,7 +52,9 @@ async function walkAs(role, user) {
     const ROLE = ${JSON.stringify(role)};
     const bad = [], said = p => p.map(f => f.any ? 'Doesn\\'t matter' : f.value).join(' › ') || 'Find';
     let nodes = 0, leaves = 0;
-    const draw = (x, p) => { try { const h = String(stuffCard(x) || ''); const t = h.replace(/<[^>]*>/g, ' '); if (/\\bundefined\\b|\\bNaN\\b/.test(t)) bad.push(said(p) + ': card "' + (x.name || x.key) + '" says undefined or NaN'); if (ROLE === 'child' && /£\\s?\\d/.test(t)) bad.push(said(p) + ': a child sees a price on "' + (x.name || x.key) + '"'); }
+    /* A CARD'S OTHER PAGES TOO (a practical's kit page names its cost): each page pageParts_ gives it, drawn as Find draws them. */
+    const parts = x => { try { return pageParts_(x).filter(Boolean).map(k => String(stuffPart_(x, k) || '')).join(' ').replace(/<[^>]*>/g, ' '); } catch (e) { return ''; } };
+    const draw = (x, p) => { try { const h = String(stuffCard(x) || ''); const t = h.replace(/<[^>]*>/g, ' '); if (/\\bundefined\\b|\\bNaN\\b/.test(t)) bad.push(said(p) + ': card "' + (x.name || x.key) + '" says undefined or NaN'); if (!may_('prices') && /£\\s?\\d/.test(t + ' ' + parts(x))) bad.push(said(p) + ': ' + ROLE + ', who may not see prices, sees one on "' + (x.name || x.key) + '"'); }
       catch (e) { bad.push(said(p) + ': card "' + (x.name || x.key) + '" would not draw: ' + String(e && e.message || e).slice(0, 120)); } };
     /* A SUBTREE IS ITS CARDS AND THE QUESTIONS ALREADY ASKED (nextFacet reads nothing else): one seen before is not walked again. The card
        set is hashed by two random 32-bit words per card, summed, so the order the cards came in does not matter. */
@@ -92,6 +94,8 @@ async function walkAs(role, user) {
     walk([], all);
     STUFF.filters = [];
     if (ROLE === 'guest') new Set(all.map(x => x.kind)).forEach(k => { const a = ((ITEM_KINDS.kinds[k] || {}).audience) || ['anyone']; if (a.indexOf('anyone') < 0) bad.push('a guest is shown kind "' + k + '" (audience ' + a.join(', ') + ')'); });
+    /* SETTINGS HOLDS ONLY YOUR OWN ROLES (audit 1 Dec, item 6): no setting is filed under a type this role does not hold. */
+    all.filter(x => x.kind === 'setting').forEach(x => (x.settingFor || []).forEach(t => { if (!settingHeld_(t)) bad.push('Settings › ' + t + ': a type this role does not hold'); }));
     new Set(all.map(x => x.kind)).forEach(k => { if (!reached.has(k)) bad.push('kind "' + k + '": no path reaches it'); });
     /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in role reaches its own, and a grown-up's offers Book a lesson; a child's names no price. */
     if (ROLE !== 'guest') { if (!reached.has('docket')) bad.push('this role does not reach its Docket');

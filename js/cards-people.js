@@ -161,11 +161,8 @@ function profAvail_(t) {
   if (t.avail === undefined) return null;
   const on = availSet_(t.avail);
   const ticked = Object.keys(on);
-  /* ---------- NO HOURS IS SAID, NOT LEFT BLANK § */
-  if (!ticked.length) {
-    return { type: 'text', look: 'prof-say prof-nohours', text: 'Hasn\u2019t set usual hours yet \u2014 ask for any hour; they accept or decline.'
-      + (typeof may_ === 'function' && may_('admin') ? text_('they-tick-them-in-settings-under') : '') };
-  }
+  /* NO STORED HOURS, NO HOURS LINE (audit 1 Dec, item 10): hours come only from the tutor's own Docket (backend tutorHoursSaid_); booking asks the tutor. */
+  if (!ticked.length) return null;
   /* `busy` IS `{ m16: 'Ada' }` OFF `busyHours`, but the fixture once said `[]` and an older backend may say nothing; a list of § */
   const busy = {};
   const b = t.busy;

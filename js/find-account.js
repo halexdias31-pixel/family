@@ -60,7 +60,7 @@ function myCardRow_(u = USER) {
 /* ---------- SIGNING IN IS FIND'S FIRST STEP (owner, 13 Nov; 15 Nov) ---------- */
 /* Signed out, the first menu is only the blank tag, typed on the site's keypad; then the digits, each picked one a * tag; tapping it takes it off. */
 /* The digits live in `SIGN.pin` for the call and nowhere else: never a chip's value, the URL, history, storage or a log. */
-/* A wrong PIN says nothing and clears nothing, as a Find path that matches nothing: the person takes ● tags off themselves. */
+/* A wrong PIN clears the dots, keeps the keypad and says "Wrong PIN" (words.json `wrong-pin`). */
 const SIGN = { step: '', who: '', pin: [], busy: false, wrong: false, known: null, card: '', dots: 0 };
 /* A SHARED LINK OPENS ITS CARD (owner, 30 Nov): arriving signed out on `?card=`/`?tutor=` is arriving as a guest, never stopped at the sign-in tags. */
 try { if (/[?&](card|tutor)=/.test(location.search)) SIGN.step = 'guest'; } catch (e) { /* no address: the sign-in tags as ever */ }
@@ -77,10 +77,8 @@ function signMenu_() {
   if (SIGN.step === 'pin') {
     if (SIGN.card === 'forgot' && typeof signForgotSpec_ === 'function') return [{ type: 'card', spec: signForgotSpec_() }];
     if (SIGN.card === 'join') return join();
-    /* FOUR PICKED AND NOT IN: nothing at all, as a path that matches nothing. */
-    /* A NAME NO ACCOUNT ANSWERS TO keeps Make an account on offer, and nothing else. */
-    if (SIGN.wrong || SIGN.pin.length >= SIGN_PIN_LEN) return SIGN.known === false && !SIGN.busy
-      ? [{ type: 'choices', rows: [{ look: 'sign-more', options: [{ text: text_('make-an-account'), act: 'sign-join-card' }] }] }] : [];
+    /* A NAME NO ACCOUNT ANSWERS TO keeps Make an account on offer, and nothing else; a wrong PIN keeps the keypad, dots cleared (audit 1 Dec, item 7). */
+    if (SIGN.known === false) return [{ type: 'choices', rows: [{ look: 'sign-more', options: [{ text: text_('make-an-account'), act: 'sign-join-card' }] }] }];
     const more = [SIGN.pin.length ? null : { text: 'Forgot PIN', act: 'sign-forgot' },
       SIGN.known === false ? { text: text_('make-an-account'), act: 'sign-join-card' } : null].filter(Boolean);
     return [{ type: 'choices', rows: [
@@ -198,7 +196,7 @@ function signDigit_(d) {
   const miss = (why, said) => {
     SIGN.busy = false; SIGN.pin = []; SIGN.wrong = false;
     if (why === 'not-an-email' || why === 'no-such-email') SIGN.known = false;
-    toast(said || 'Could not sign in — check your connection and try again.');
+    toast(why === 'wrong-pin' ? text_('wrong-pin') : said || 'Could not sign in — check your connection and try again.');
     signPaint_();
   };
   api({ action: 'verifyLogin', email: who, name: who, pin: pin })
