@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — words.json -> js/core.js (cards-gen copies it on) */
 /* @family. — tools/words.js THE ONE WORDS FILE (foundation 3): data/settings/words.json, read through text_(key, vars) (core.js). */
 /* run() copies it into core.js between the WORDS markers; tools/build.js runs it. */
 'use strict';

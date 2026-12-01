@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — each concept's Wikidata item (owner 30 Nov: the world's own name for each idea) -> data/settings/wikidata.json; re-queried only when the concepts' names change, offline the stored links stand */
 /* @family. — tools/wikidata-link.js EACH CONCEPT'S WORLD NAME, DERIVED (owner 30 Nov: the world's human names for ideas are Wikipedia's article
    titles; Wikidata only cross-checks, through the article's own item). For every concept of data/settings/concepts.json:
    - the QUERIES: a premise's formal idea first (the words its name puts in brackets, then its name before the colon); any other concept its

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — the hand-made decisions (owner, 30 Nov): word lists, magic numbers, label maps, per-name branches, hand-*.json in js/, backend/, data/settings/ -> docs/arbitrary.md; CI (--ci) fails if the count rises */
 /* THE ARBITRARY SCAN (owner, 30 Nov): every problem the owner finds comes from something hand-made or arbitrary.
    This lists each hand-made decision in js/, backend/ and data/settings/ — literal word lists, magic numbers, hand label
    maps, per-name branches, hand-*.json sources — with what it decides and the base fact it should come from, and writes
@@ -52,9 +53,11 @@ function scanCode(file, NAMES) {
 /* WHAT THE BUILD WRITES (each tools/build.js step's io.writes, a whole file not a #part) or what says GENERATED at its top: its decisions
    are its generator's, scanned there. */
 function builtFiles() {
-  const steps = (/const STEPS = \[([\s\S]*?)\n\];/.exec(rd('tools/build.js')) || [, ''])[1].match(/^\s*'([\w-]+)'/gm) || [];
+  /* THE STEPS: each tools/*.js whose header says `@step` (tools/build.js finds them the same way); an older tree's typed STEPS list otherwise. */
+  let steps = fs.readdirSync(path.join(ROOT, 'tools')).filter(f => f.endsWith('.js') && /^\/\* @step\b/m.test(rd('tools/' + f).split('\n').slice(0, 4).join('\n'))).map(f => f.slice(0, -3));
+  if (!steps.length) steps = ((/const STEPS = \[([\s\S]*?)\n\];/.exec(rd('tools/build.js')) || [, ''])[1].match(/^\s*'([\w-]+)'/gm) || []).map(x => x.trim().slice(1, -1));
   const writes = [];
-  steps.map(x => x.trim().slice(1, -1)).forEach(n => { const f = path.join(ROOT, 'tools', n + '.js'); if (!fs.existsSync(f)) return;
+  steps.forEach(n => { const f = path.join(ROOT, 'tools', n + '.js'); if (!fs.existsSync(f)) return;
     try { ((require(f).io || {}).writes || []).filter(w => w.indexOf('#') < 0).forEach(w => writes.push(new RegExp('^' + w.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$'))); } catch (e) {} });
   return f => writes.some(r => r.test(f)) || /GENERATED/.test(rd(f).slice(0, 600));
 }

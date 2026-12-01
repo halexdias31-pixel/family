@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — what the student sees (owner, 30 Nov): every question's words and figure checked (slots, float noise, -0, raw LaTeX, 1x, choices, impossible values, a figure against its words) -> data/question-render.json, withheld by validate-questions; --browser in CI checks the page */
 /* @family. — tools/question-render.js WHAT THE STUDENT SEES, CHECKED (owner, 30 Nov: "the checker should already know"). validate-questions
    proves a key marks its own answer; this proves the question a student is shown is whole and true. Two passes:
      WORDS AND FIGURE (every question with words in data/gen/*.json or data-private/questions.json; fast, in build --fast):

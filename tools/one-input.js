@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — every text box drawn by js/cards-render.js, its autocomplete from the schema's `means` (owner, 1 Dec); a box built elsewhere fails on a rise over main */
 /* @family. — tools/one-input.js EVERY BOX FROM THE ONE PLACE (owner, 1 Dec): a text box is drawn by js/cards-render.js, where its autocomplete
    comes from the schema field's `means` (acOf_, js/form.js), and js/shell-hold.js quietens the rest. A box built anywhere else (`<input`,
    `<textarea`, createElement('input')) can carry a meaning nobody derived, so each is named here; a file picker (type file) has no meaning

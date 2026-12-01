@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — every js/*.js into index.html's FILES in dependency order (owner, 30 Nov: no hand list) */
 /* @family. — tools/files-order.js THE SCRIPTS' ORDER, DERIVED (owner, 30 Nov: no hand list): index.html's window.FILES is every js/*.js, found
    by the glob, in dependency order. A file comes after every file that defines a name its LOAD-TIME code reads: its top-level statements
    (not the bodies of the functions and callbacks it only declares), an IIFE's body. The bodies of the functions that load-time

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — the science and English webs, drafted (owner 30 Nov): statements -> concepts, needs by level order and the documents' words -> data/settings/concepts-<subject>.json, docs/concept-web-premises.md */
 /* @family. — tools/concept-web-subjects.js THE SCIENCE AND ENGLISH WEBS, DRAFTED (owner 30 Nov: the same way as maths, docs/concept-web.md).
    For each subject with a UK country file and no web of its own yet:
    - CONCEPTS: one per statement (country-file leaf), id `st.<node id>`, named by tools/lib/concept-name.js (its head noun phrase);

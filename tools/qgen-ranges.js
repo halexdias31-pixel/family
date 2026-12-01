@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step — a generator's numbers from the real papers (owner, 30 Nov): each quantity slot's range read from the board questions of its topics -> data/settings/qgen-ranges.json, laid over qgen.json */
 /* @family. — tools/qgen-ranges.js A GENERATOR'S NUMBERS FROM THE REAL PAPERS (owner, 30 Nov: "generator ranges stay the templates' own picks.
    Derive them"). For each maths template, the topics it teaches (the curriculum tree's `templates`, data/settings/curriculum/<country>/maths.json)
    and the board questions tagged with those topics (data/questions.json `dfe`, words in data-private/questions.json). A slot that is a

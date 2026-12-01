@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* @step fast — -> permissions.json and backend/*.gs blocks */
 /* EVERY ACTION FROM ONE FILE (owner, 17 Nov): kinds.json `posts` → permissions.json and the generated blocks Apps Script reads (it cannot read the repo): */
 /* RUNNABLE (access.gs), postActions_ (dopost.gs), payloadFeatures_ (get-start.gs), PERMISSIONS and ITEM_PERMISSIONS (booking.gs). */
 'use strict';
