@@ -270,11 +270,11 @@ const profPills_ = (it, t) => [profPill_(fmtName_(t), 0, 'prof-tag-name')].conca
   'rate' in ((it.live || {}).money || {}) ? [profPill_(it.live.money.rate, 4, 'prof-tag-rate')] : [], t.activity ? [profPill_(t.activity, 3, 'prof-act')] : [],
   t.listed === false ? [profPill_(t.pending ? 'asked to tutor' : 'not listed', 9, 'prof-off')] : []);
 /* WHAT THEY TEACH, ONE TAG A SUBJECT (owner, 1 Dec): the subject and the highest level they teach it to, named on the school ladder
-   ("Maths to KS5 (A-Level)"); every lower rung follows from the ladder (settings levels.quals.teachBelow), so it is never listed. The
+   ("Maths to A-Level"; a stage with no exam by its name, "Spanish to KS3": isced.json school.uk exams; key stage and exam never fused); every lower rung follows from the ladder (settings levels.quals.teachBelow), so it is never listed. The
    specialism (teachesSpec) is marked, not a second row. */
 const profTopLevel_ = levels => levels.map(l => { const e = LEVEL_TABLE.find(x => norm(x.level) === norm(l) || x.says.some(s => norm(s) === norm(l)));
     const st = e && e.ladder !== false && e.stages.length ? e.stages[e.stages.length - 1] : '', at = SCHOOL_STAGES.indexOf(st || l);
-    return { say: at >= 0 ? stageSay_(SCHOOL_STAGES[at]) : (e ? e.level : l), rank: at >= 0 ? at : SCHOOL_STAGES.length + (e ? e.rung : 0) }; })
+    return { say: at >= 0 ? (SCHOOL_.exams[SCHOOL_STAGES[at]] || SCHOOL_STAGES[at]) : (e ? e.level : l), rank: at >= 0 ? at : SCHOOL_STAGES.length + (e ? e.rung : 0) }; })
   .sort((a, b) => b.rank - a.rank)[0];
 function profTagRows_(t) {
   const main = profList_(t.teachesSpec || t.teachesMain).map(v => norm(subjectIn_(v)));

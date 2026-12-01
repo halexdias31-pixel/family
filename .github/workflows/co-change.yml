@@ -1,0 +1,20 @@
+# CO-CHANGE, REPORT ONLY, OFF THE DEPLOY PATH (1 Dec): inside Checks it took 1774 s of a 33-minute run (every commit's blobs fetched on
+# demand), and Pages waited on it. It guards nothing served, so it runs nightly by itself and prints docs/co-change.md to the run summary.
+name: Co-change
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  co-change:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: node tools/co-change.js --since="$(date -d '-30 days' +%F)" && cat docs/co-change.md >> "$GITHUB_STEP_SUMMARY"

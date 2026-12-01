@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step — the one-taxonomy check (rule 1.75, owner 21 Nov): data/settings/taxonomy.json -> js/find-finder.js TAXONOMY; a History paper or topic part outside it, or a subject case in the engine, fails the build */
+/* @step fast — the one-taxonomy check (rule 1.75, owner 21 Nov): data/settings/taxonomy.json -> js/find-finder.js TAXONOMY; a History paper or topic part outside it, or a subject case in the engine, fails the build */
 /* @family. — tools/taxonomy.js THE ONE-TAXONOMY CHECK (rule 1.75, owner 21 Nov: ONE LIBRARY SHAPE BY TAXONOMY; unify batch 3 job L).
    Each subject's levels live in data/settings/taxonomy.json; this writes them into js/find-finder.js (TAXONOMY), whose one engine
    `taxonomyRead_` reads them. A child would notice a paper or card no menu reaches, so this fails the build if a History past paper
@@ -48,6 +48,11 @@ function write(t) {
   /* FIND'S TOPICS ARE DERIVED (owner, 29 Nov): `topics` = { p: [rests, under] tag lists (tools/concept-web.js topicTags), n: view node id -> p
      indexes, uk: top topic -> the UK strand most of its statements sit in, a label beside the derived name, never the structure }. */
   Object.keys(t).forEach(k => { if (t[k] && t[k].dfe && k === 'Maths') t[k].topics = derivedTopics(); });
+  /* THE BULK IS DATA, NOT CODE (1 Dec: 300 KB of it rode in bundle/later.js): each subject's `dfe`, `ideaNames` and `topics` go to
+     data/taxonomy-bulk.json, fetched with the library index (library.js `taxonomyBulk_`); the engine keeps the shape. Built on deploy. */
+  const BULK = ['dfe', 'ideaNames', 'topics'], bulk = {};
+  Object.keys(t).forEach(k => BULK.forEach(f => { if (t[k] && t[k][f] !== undefined) { (bulk[k] = bulk[k] || {})[f] = t[k][f]; delete t[k][f]; } }));
+  fs.writeFileSync(path.join(ROOT, 'data/taxonomy-bulk.json'), JSON.stringify(bulk));
   const file = path.join(ROOT, ENGINE), src = fs.readFileSync(file, 'utf8');
   writeIfChanged(file, blockInto(src, '/* TAXONOMY:start', '/* TAXONOMY:end */', 'const TAXONOMY = ' + JSON.stringify(t) + ';\n',
     () => { throw new Error('taxonomy: no TAXONOMY block in ' + ENGINE); }));
@@ -109,4 +114,4 @@ function run() {
 module.exports = { run, paperProblems, topicProblems, codeProblems, taxonomy };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/views/*.json", "data/settings/concepts.json", "data/library/history/**"], "writes": ["js/find-finder.js#taxonomy"]};
+module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/views/*.json", "data/settings/concepts.json", "data/library/history/**"], "writes": ["js/find-finder.js#taxonomy", "data/taxonomy-bulk.json"]};

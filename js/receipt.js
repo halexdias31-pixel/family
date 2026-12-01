@@ -807,12 +807,8 @@ on('job-take-seat', el => {
   BOOKING.joining  = openClassLabel_(j);
   /* THE SAME RULE AS CHOOSING IT ON THE FORM: the class answers subject, level, place and seats (`joiningSet_`). */
   joiningSet_();
-  closeStep_();
-  finderSet_(FINDERS.stuff, { filters: bookingFilters_(), show: true });
-  go('stuff');
-  /* ONE PAGE ON FROM THE QUESTION, which is the form. */
-  PAGE.stuff = stuffQuestionPage_() + 1;
-  paintPager('stuff', true);
+  /* BOOKING IS ON YOUR DOCKET (owner, 1 Dec): the class's tutor and subject fill in its booking. */
+  dkBookWith_({ tutor: j.tutor || j.requestedTutor || '', subject: j.subject || '', level: j.level || '' });
 });
 
 
@@ -825,11 +821,8 @@ on('job-join', el => {
   BOOKING.joining  = openClassLabel_(j);
   /* THE SAME RULE AS CHOOSING IT ON THE FORM: the class answers subject, level, place and seats (`joiningSet_`). */
   joiningSet_();
-  closeStep_();
-  finderSet_(FINDERS.stuff, { filters: bookingFilters_(), show: true });
-  go('stuff');
-  PAGE.stuff = stuffQuestionPage_() + 1;
-  paintPager('stuff', true);
+  /* BOOKING IS ON YOUR DOCKET (owner, 1 Dec): the class's tutor and subject fill in its booking. */
+  dkBookWith_({ tutor: j.tutor || j.requestedTutor || '', subject: j.subject || '', level: j.level || '' });
 });
 
 /* ---------- AN ADMIN ENDS A SESSION § */

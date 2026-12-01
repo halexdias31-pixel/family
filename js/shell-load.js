@@ -47,6 +47,17 @@ async function libraryLate_(d) {
   catch (e) { oops_(e, 'load:library-paint'); }
   setTimeout(shapeSave_, 4000);
 }
+/* A SLICE OF THE LIBRARY ARRIVED (library.js `libSliceWant_`, `libIdleFill_`): merged into the payload's rows and Find drawn again, on the next frame. */
+let LIBRARY_GREW = 0;
+function libraryGrew_() {
+  if (LIBRARY_GREW || !LIBRARY_FOR) return;
+  LIBRARY_GREW = setTimeout(() => {
+    LIBRARY_GREW = 0;
+    const d = LIBRARY_FOR;
+    try { libraryInto_(d, LIBRARY_ROWS); loadRowsClean_(d); DATA = dataProxy_(d); if (typeof finderForgetFound_ === 'function') finderForgetFound_(); landRepaint_(); }
+    catch (e) { oops_(e, 'load:library-grew'); }
+  }, 50);
+}
 /* WHETHER A GOOD PAYLOAD HAS EVER BEEN PAINTED — see the end of `load()`. */
 let FIRST_PAINT_DONE = false;
 async function loadOnce_(again, n, kept) {

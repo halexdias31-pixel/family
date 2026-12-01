@@ -30,8 +30,7 @@ const LESSONS = [{ id: 'L-made-up', title: 'Lesson', learner: 'Made-up Learner',
     learners: ['P-A', 'P-B'], payerId: 'P-P', through: '@family', placeId: '', venue: '', room: '', meet: '', paid: {}, totalPence: 1000, perLessonPence: 100, came: {}, seatPence: [70, 100],
     who: [{ id: 'P-A', name: 'Made-up Sibling A' }, { id: 'P-B', name: 'Made-up Sibling B' }], swaps: { 'P-A': [], 'P-B': [] } }];
 const tick = ms => new Promise(o => setTimeout(o, ms));
-async function run() {
-  const bad = [];
+async function one(who, bad) {
   const html = text('index.html').replace(/<script[\s\S]*?<\/script>/g, '');
   const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://example.org/', virtualConsole: new VirtualConsole() });
   const w = dom.window;
@@ -39,14 +38,14 @@ async function run() {
   w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   w.scrollTo = () => {}; w.scrollBy = () => {}; w.HTMLElement.prototype.scrollIntoView = () => {};
   w.requestAnimationFrame = cb => w.setTimeout(() => cb(Date.now()), 0);
-  w.localStorage.setItem('familyUser', JSON.stringify({ name: 'Made-up Owner', personId: 'P-OWNER', role: 'Admin', roles: ['admin', 'tutor'], owner: true, token: 'made-up', todo: TODO }));
+  w.localStorage.setItem('familyUser', JSON.stringify(who.user));
   const reply = t => ({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(t)), json: () => Promise.resolve(t) });
   const payload = JSON.parse(text('tools/lib/payload.json'));
   payload.features = [...new Set((payload.features || []).concat(['profile:save', 'todo:save']))];
   w.fetch = (u, o) => {
     if (o && o.body) { let b = {}; try { b = JSON.parse(o.body); } catch (e) { b = {}; }
-      if (b.action === 'docketImport') return Promise.resolve(reply({ success: true, todo: TODO, base: 'made-up', pools: POOLS, leads: {} }));
-      if (b.action === 'lessons') return Promise.resolve(reply({ success: true, lessons: LESSONS }));
+      if (b.action === 'docketImport') return Promise.resolve(reply({ success: true, todo: who.todo, base: 'made-up', pools: POOLS, leads: {} }));
+      if (b.action === 'lessons') return Promise.resolve(reply({ success: true, lessons: who.lessons }));
       return Promise.resolve(reply({ success: true })); }
     const f = /(data\/[a-z0-9_\-\/]+\.json)/.exec(String(u));
     if (f) { let j = null; try { j = JSON.parse(text(f[1])); } catch (e) { j = null; } return Promise.resolve(reply(j)); }
@@ -59,18 +58,35 @@ async function run() {
   try { w.eval(src + '\n;window.__ev=function(s){return eval(s);};'); } catch (e) { bad.push('the app does not load: ' + e.message); }
   await tick(1500);
   const ev = s => { try { return w.__ev(s); } catch (e) { return { threw: e.message }; } };
-  if (ev("may_('owner')") !== true) bad.push('the made-up owner is not the owner');
-  if (ev('DK.fresh') !== true) bad.push('the Docket was never read fresh (' + JSON.stringify(ev('DK.say')) + ')');
+  const say = m => bad.push(who.name + ': ' + m);
+  if (ev("may_('owner')") !== who.owner) say('may_(owner) is not ' + who.owner);
+  if (ev('DK.fresh') !== true) say('the Docket was never read fresh (' + JSON.stringify(ev('DK.say')) + ')');
   const items = ev('dkItems_().map(x => x.kind)');
-  if (!Array.isArray(items) || items.indexOf('docket') < 0) bad.push('Find offers the owner no Docket card: ' + JSON.stringify(items));
+  if (!Array.isArray(items) || items.indexOf('docket') < 0) say('Find offers no Docket card: ' + JSON.stringify(items));
   ev('dkLessonsFetch_()'); await tick(500);
+  /* BOOK A LESSON (owner, 1 Dec): a grown-up's Docket opens its booking form, a tutor's free hours offered. */
+  if (who.books) { ev("DKB.open = true; DKB.tutor = dkbTutors_()[0] && dkbTutors_()[0].title"); }
   const card = ev('dkCard_()'), words = typeof card === 'string' ? card.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') : '';
-  if (!words.trim()) bad.push('the Docket card draws nothing: ' + JSON.stringify(card).slice(0, 200));
-  else ['Made-up morning', 'Step one', 'Glass of water', 'Eggs', 'Push-ups', 'Laundry', 'Made-up essay', 'Made-up call', 'Made-up weekly', 'Made-up Learner', 'Made-up Sibling A']
-    .forEach(t => { if (words.indexOf(t) < 0) bad.push('the Docket card does not show "' + t + '"'); });
+  if (!words.trim()) say('the Docket card draws nothing: ' + JSON.stringify(card).slice(0, 200));
+  else who.sees.forEach(t => { if (words.indexOf(t) < 0) say('the Docket card does not show "' + t + '"'); });
+  (who.never || []).forEach(t => { if (words.indexOf(t) >= 0) say('the Docket card shows "' + t + '"'); });
+  if (who.books && !/data-dkb="at"[^>]*>[\s\S]*?<option value="\d{4}-/.test(String(card))) say('Book a lesson offers no free time of the tutor');
   await tick(2000); w.close();
+  return words;
+}
+const PARENT_TODO = JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ title: 'Made-up parent task' }] }] });
+const PARENT_LESSON = [{ id: 'L-made-up-p', title: 'Lesson', learner: 'Made-up Child', tutor: 'Made-up Tutor', as: 'payer', start: '2026-12-02T16:00', rrule: 'FREQ=WEEKLY;BYDAY=WE',
+  minutes: 60, dates: ['2026-12-02T16:00'], perLessonPence: 3000, totalPence: 3000, term: 'from 02/12/2026' }];
+const VIEWERS = [
+  { name: 'owner', owner: true, todo: TODO, lessons: LESSONS, user: { name: 'Made-up Owner', personId: 'P-OWNER', role: 'Admin', roles: ['admin', 'tutor'], owner: true, token: 'made-up', todo: TODO },
+    sees: ['Made-up morning', 'Step one', 'Glass of water', 'Eggs', 'Push-ups', 'Laundry', 'Made-up essay', 'Made-up call', 'Made-up weekly', 'Made-up Learner', 'Made-up Sibling A'] },
+  { name: 'parent', owner: false, books: true, todo: PARENT_TODO, lessons: PARENT_LESSON, user: { name: 'Made-up Parent', personId: 'P-PARENT', role: 'Parent', roles: ['client'], token: 'made-up', todo: PARENT_TODO, children: ['Made-up Child'] },
+    sees: ['Made-up parent task', 'Made-up Child', 'Book a lesson'], never: ['Made-up morning'] }];
+async function run() {
+  const bad = [], said = [];
+  for (const v of VIEWERS) said.push(v.name + ' ' + (await one(v, bad)).trim().split(' ').length);
   report('docket-render', bad, 'Docket drawing failure(s)');
-  console.log('docket-render: the owner\'s Docket draws (' + words.trim().split(' ').length + ' words)');
+  console.log('docket-render: every Docket draws (' + said.join(', ') + ' words)');
 }
 module.exports = { run };
 main(module, run);

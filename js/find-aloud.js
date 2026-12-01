@@ -534,8 +534,7 @@ function findMineItems_() {
        Everything on it is already on this device because it is yours — see the note on the `me`
        kind above for why nobody else joins it. */
     /* ---------- WHAT YOU ARE IN, WHAT YOU ARE WAITING FOR, AND WHAT IS DONE § */
-    /* ON EVERY FRONT, A GUEST'S TOO (owner, 13 Nov): it is what puts Booking on the menu; its steps are Find's (find-account.js). */
-    { kind: 'bookform', name: text_('booking-form'), key: 'bookform', sub: '', image: '' },
+    /* THE BOOKING FORM DOOR WENT (owner, 1 Dec): a lesson is booked from your Docket (js/map.js dkBookBlocks_). */
     ...(typeof myJobs_ === 'function' ? myJobs_() : []).map(j => ({
       /* ONE KIND FOR ALL OF THEM — see the note on `receipt` above. `jobIsPast_` and `isWaitJob_`
          still decide how a card DRAWS and how the widgets split their lists; they no longer decide
@@ -696,12 +695,11 @@ const topicAtoms_ = v => String(v == null ? '' : v).split(',').map(s => s.trim()
 /* ONE TOPIC TREE (queue item 7, 24 Nov): a maths question answers the idea it tests (its `idea_id`, named by taxonomy.json Maths.ideaNames,
    tools/lib/qideas.js), never its source's own topic name, so one idea from two sources is one topic. */
 /* Every subject's names, one map (ids are subject-prefixed: ma., sc.). */
-const IDEA_NAMES_ = Object.assign({}, ...Object.keys(TAXONOMY).map(k => (TAXONOMY[k] || {}).ideaNames || {}));
+const IDEA_NAMES_ = {};   /* filled by `taxonomyBulk_` (library.js) when data/taxonomy-bulk.json arrives with the library index */
 const ideaNameOf_ = x => { const id = x && x.row && x.row.idea_id; return (id && IDEA_NAMES_[id]) || ''; };
 /* THE DfE TREE (owner 24–25 Nov): a maths question answers the government's topics it tests, broad → narrow (its `dfe` nodes and every
    node above them, taxonomy.json Maths.dfe, tools/lib/curriculum.js), so Corbettmaths and AQA on one thing sit under one topic; never a worksheet's name. */
-const DFE_ = Object.assign({}, ...Object.keys(TAXONOMY).map(k => (TAXONOMY[k] || {}).dfe || {}));
-const DFE_SUBJECTS_ = Object.keys(TAXONOMY).filter(k => (TAXONOMY[k] || {}).dfe).reduce((a, k) => a.concat(TAXONOMY[k].subjects || [TAXONOMY[k].subject]), []);
+const DFE_ = {}, DFE_SUBJECTS_ = [];   /* filled by `taxonomyBulk_` */
 function dfeNamesOf_(x) {
   const out = [];
   String((x && x.row && x.row.dfe) || '').split(/\s+/).filter(Boolean).forEach(id => {
@@ -714,10 +712,19 @@ function dfeNamesOf_(x) {
    question (subTopic …, js/find-finder.js TOPIC_LEVELS_), so a finer answer nests by implication inside the one above it, never beside it in one flat list. */
 /* THE LEVELS ARE THE DERIVED TREE'S (owner, 29 Nov): a subject with `topics` (tools/concept-web.js topicTree, via tools/taxonomy.js) answers its
    concepts' tags: Topic = every premise it rests on, Sub-topic = every concept it needs (Find nests them by implication), finer levels none; the view's own strand name only labels a topic (topicViewLabel_), never the structure. */
-const TOPICS_ = Object.keys(TAXONOMY).map(k => (TAXONOMY[k] || {}).topics).filter(Boolean);
-const TOPIC_UK_ = TOPICS_.reduce((a, t) => Object.assign(a, t.uk || {}), {});
+const TOPICS_ = [], TOPIC_UK_ = {};   /* filled by `taxonomyBulk_` */
 /* THE NEEDS ORDER of the derived topic names (owner 30 Nov): a level lists its names in the web's order, never by count or A–Z. */
-const TOPIC_ORD_ = TOPICS_.reduce((a, t) => Object.assign(a, t.ord || {}), {});
+const TOPIC_ORD_ = {};
+/* THE TAXONOMY'S BULK, IN PLACE (tools/taxonomy.js writes it apart from the code): each subject's fields back onto TAXONOMY and into the maps above. */
+function taxonomyBulk_(bulk) {
+  Object.keys(bulk || {}).forEach(k => {
+    const B = bulk[k], T = TAXONOMY[k] = TAXONOMY[k] || {};
+    Object.assign(T, B);
+    Object.assign(IDEA_NAMES_, B.ideaNames || {});
+    if (B.dfe) { Object.assign(DFE_, B.dfe); (T.subjects || [T.subject]).forEach(s => { if (!DFE_SUBJECTS_.includes(s)) DFE_SUBJECTS_.push(s); }); }
+    if (B.topics) { TOPICS_.push(B.topics); Object.assign(TOPIC_UK_, B.topics.uk || {}); Object.assign(TOPIC_ORD_, B.topics.ord || {}); }
+  });
+}
 const topicViewLabel_ = v => (TOPIC_UK_[v] ? v + ' (UK: ' + TOPIC_UK_[v] + ')' : v);
 function dfeLevelOf_(x, k) {
   const out = [], ids = String((x && x.row && x.row.dfe) || '').split(/\s+/).filter(Boolean), T = TOPICS_.find(t => ids.some(id => t.n[id]));
