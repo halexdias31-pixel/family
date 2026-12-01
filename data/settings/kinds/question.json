@@ -87,7 +87,8 @@
     "draw_answer",
     "examiner_note",
     "examiner_report",
-    "guide"
+    "guide",
+    "card"
    ]
   }
  },

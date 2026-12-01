@@ -203,7 +203,7 @@ function mintFrom(all) {
 
 async function words_main(argv) {
   const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => at < 0 || (i !== at && i !== at + 1));
-  const cards = [], cardIds = new Set();
+  let minted = 0; const paperOf = new Map();
   const made_rows = [];
   const chain = chainOf('england');
   const held = new Map();
@@ -216,7 +216,9 @@ async function words_main(argv) {
   for (const pid of pids) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
-      made++; rows += got.length; c.rows.forEach(r => { cards.push(r); if (r.kind === 'question') cardIds.add(r.row_id); }); got.forEach(g => made_rows.push({ id: g.id, html: html(g.words), answer: html(g.answer) })); continue; }
+      made++; rows += got.length; minted++; const word = new Map(got.map(g => [g.id, g]));
+      /* each new card rides with its words to the Ledger, its source (backend/library-machine.gs); the document card alone */
+      c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id); made_rows.push(Object.assign({ id: r.row_id }, g ? { html: html(g.words), answer: html(g.answer) } : {}, { card: JSON.stringify(r) })); }); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
     judge.last = []; const { map, miss, retire } = judge(held.get(pid), got);
     if (miss.length) { left++; if (!args.length && (show[pid.split('-')[1]] = (show[pid.split('-')[1]] || 0) + 1) <= 6) console.log('  e.g. ' + pid + ': held ' + held.get(pid).map(r => r.row_id.split('-').pop() + '/' + r.marks).slice(0, 12).join(' ') + ' | failing ' + judge.last.slice(0, 10).join(' ') + ' | read ' + got.map(x => x.place + '/' + x.marks + (x.answer ? '' : '!a')).slice(0, 16).join(' ')); if (!args.length && miss.length === held.get(pid).length && (show['t' + pid.split('-')[2]] = (show['t' + pid.split('-')[2]] || 0) + 1) === 1 && Object.keys(show).filter(k => k[0] === 't').length <= 8) {
@@ -233,7 +235,7 @@ async function words_main(argv) {
     }
     tally(miss.length === held.get(pid).length ? 'no part matched' : miss.length > held.get(pid).length / 2 ? 'most parts unmatched' : 'some parts unmatched', pid); if (args.length) console.log(pid + ': ' + miss.length + ' of ' + held.get(pid).length + ' not yet made (' + miss.slice(0, 5).join(' ') + ')'); continue; }
     made++; rows += map.length; retired += retire.length;
-    map.forEach(([id, g]) => made_rows.push({ id, html: html(g.words), answer: html(g.answer) }));
+    map.forEach(([id, g]) => { paperOf.set(id, pid); made_rows.push({ id, html: html(g.words), answer: html(g.answer) }); });
     if (W) map.forEach(([id, g]) => { W[id] = Object.assign({}, W[id], { html: html(g.words), answer: html(g.answer) }); });
   }
   /* why each paper still waits, so the next fix aims at the biggest group */
@@ -241,11 +243,13 @@ async function words_main(argv) {
   console.log('  unmatched parts by cause: ' + JSON.stringify(judge.why || {}));
   if (W) fs.writeFileSync(priv, JSON.stringify(W) + '\n');
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
-  if (packDir) { fs.mkdirSync(packDir, { recursive: true }); for (let i = 0; i * 300 < made_rows.length; i++) { const part = made_rows.slice(i * 300, i * 300 + 300), vouch = part.filter(r => cardIds.has(r.id)).map(r => ({ id: r.id })); fs.writeFileSync(path.join(packDir, 'machine-' + String(i).padStart(3, '0') + '.json'), JSON.stringify(Object.assign({ version: 1, note: made + ' papers', files: { questions: part } }, vouch.length ? { cards: { questions: vouch } } : {}))); }
-    /* THE NEW PAPERS' CARDS (public: ids, numbers, marks, the paper's card -- never words), for the deploy's build (tools/machine-cards.js) */
-    /* the cards minted on earlier runs (data/machine/cards.json, put in data/questions.json first by tools/machine-cards.js) are kept with them */
-    const before = path.join(ROOT, 'data/machine/cards.json'), kept = fs.existsSync(before) ? JSON.parse(fs.readFileSync(before, 'utf8')) : [];
-    fs.writeFileSync(path.join(packDir, '..', 'cards.json'), JSON.stringify(kept.concat(cards)) + '\n'); }
+  if (packDir) { fs.mkdirSync(packDir, { recursive: true }); /* a paper is never split between packs, so a refused pack leaves no paper half in */
+    const packs = []; let cur = [], seen = '';
+    made_rows.forEach(r => { const pid = paperOf.get(r.id); if (pid !== seen && cur.length && cur.length + made_rows.filter(x => paperOf.get(x.id) === pid).length > 300) { packs.push(cur); cur = []; } seen = pid; cur.push(r); });
+    if (cur.length) packs.push(cur);
+    for (let i = 0; i < packs.length; i++) { const part = packs[i], vouch = part.filter(r => r.card).map(r => ({ id: r.id })); fs.writeFileSync(path.join(packDir, 'machine-' + String(i).padStart(3, '0') + '.json'), JSON.stringify(Object.assign({ version: 1, note: made + ' papers', files: { questions: part } }, vouch.length ? { cards: { questions: vouch } } : {}))); }
+    /* how many new papers' cards went with them, so the run deploys once they are in the Ledger */
+    fs.writeFileSync(path.join(packDir, '..', 'minted.txt'), String(minted) + '\n'); }
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
 }
 
