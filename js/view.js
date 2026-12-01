@@ -55,11 +55,11 @@ const fieldWords_ = (k, p) => { const w = typeof WORDS_FILE === 'object' && WORD
   const s = String(p).replace(fieldUnit_(k, p) === 'pence' ? /Pence$/ : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
   return s.charAt(0).toUpperCase() + s.slice(1); };
 const fieldSay_ = (k, p, v) => {
-  if (fieldUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return fmtMoney_(Number(v) / Math.pow(10, minorUnit_()));
+  if (fieldUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return fmtMoney_(Number(v) / Math.pow(10, minorUnit_())); /* because: world:standards */
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(String(v));
   if (!m) return String(v);
   const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)));
-  return new Intl.DateTimeFormat(locale_(), Object.assign({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }, m[4] ? { hour: '2-digit', minute: '2-digit' } : {})).format(d); };
+  return new Intl.DateTimeFormat(locale_(), Object.assign({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }, m[4] ? { hour: '2-digit', minute: '2-digit' } : {})).format(d); }; /* because: world:standards */
 const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || typeof v === 'boolean' || fieldInner_(p) || fieldDef_(k, p).type === 'flag'
   || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v)) || !sees_({ kind: k }, p) ? null
   : { type: 'text', text: fieldWords_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
@@ -86,7 +86,7 @@ function timeOf_(x) {
 /* IN TIME: a timed record before an untimed one, the timed by their time. because: events */
 const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0; };
 /* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` field and not its `unless`, for a viewer who `may_` its `who`, a fold whose
-   inputs are its `ask` (a `from` kind's records as choices), sent as its `action` with the record's `send` fields; the kind's rows asked again. because: persons */
+   inputs are its `ask` (a `from` kind's records as choices), sent as its `action` with the record's `send` fields and its fixed `set`; the kind's rows asked again. because: persons */
 const ACT_ROWS_ = {};
 function actsPart_(x) {
   const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
@@ -105,6 +105,7 @@ document.addEventListener('submit', e => {
   if (!x) return;
   e.preventDefault();
   const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(form.dataset.i)], body = { action: a.action, personId: USER.personId || '' }, out = form.querySelector('output');
+  Object.assign(body, a.set || {});
   Object.keys(a.send || {}).forEach(k => { body[k] = x[a.send[k]]; });
   (a.ask || []).forEach(q => { const v = form.elements[q.f] && String(form.elements[q.f].value).trim(); if (v) body[q.f] = v; });
   out.textContent = '…';
