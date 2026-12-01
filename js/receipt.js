@@ -1,6 +1,5 @@
 /* @family. — receipt.js ONE FILE, SPLIT. § */
 
-
 /* ---------- SHARING IS A PICTURE OF WHAT IS ON THE SCREEN § */
 
 /* TWO DEVICE PIXELS TO A CSS PIXEL. A 1x picture of a 330px card is soft on every phone sold this
@@ -758,23 +757,7 @@ on('book-send', el => {
 const bookPayerId_ = () => { const c = BOOKING.client && USER && norm(BOOKING.client) !== norm(USER.name) ? (DATA.clients || []).find(x => norm(x.name) === norm(BOOKING.client)) : null; return (c && c.id) || ''; };
 /* THE WHOLE RECEIPT, on tap. § */
 /* ---------- A SESSION OPENS ON ITS OWN PAGE, NOT OVER THE TOP OF THE APP § */
-/* NO `job` HANDLER: nothing draws a Job door; a push opens one by `openJob_` (push.js), and the journeys call it the same way. */
 /* `quiet`: a link opens the receipt it paid for and says nothing of its own when the list has not caught up. */
-function openJob_(id, quiet) {
-  const jobs = DATA.liveJobs || DATA.jobs || [];
-  const want = String(id || '');
-  const j = jobs.find(x => String(x.id || x.jobId || '') === want);
-  if (!j) { if (!quiet) toast(text_('that-session-is-not-in-this')); return false; }
-  if (!USER) { if (!quiet) { toast(text_('sign-in-to-open-a-session')); go('account'); } return false; }
-
-  OPEN_JOB = want;
-  /* FIND › BOOKING (the column moved, 16 Nov): OPEN_JOB puts it first among the sessions; Find turns to its page. */
-  go('booking');
-  const host = $('s-stuff'), ref = new RegExp('\\b' + want.replace(/[^\w-]/g, '') + '\\b');
-  const at = host ? [...host.querySelectorAll(':scope > .page')].findIndex(p => ref.test((p.querySelector('.rc-ref') || {}).textContent || '')) : -1;
-  if (at >= 0 && typeof goPage === 'function') goPage('stuff', at, true);
-  return true;
-}
 
 /* ---------- THE FAMILY LEAVING § */
 on('job-leave', el => {
@@ -811,7 +794,6 @@ on('job-take-seat', el => {
   dkBookWith_({ tutor: j.tutor || j.requestedTutor || '', subject: j.subject || '', level: j.level || '' });
 });
 
-
 /* ---------- ASKING TO JOIN GOES TO THE FORM, LIKE TAKING A SEAT § */
 on('job-join', el => {
   const j = (DATA.liveJobs || DATA.jobs || []).find(x =>
@@ -839,8 +821,6 @@ on('job-delete', el => {
     })
     .catch(err => { el.disabled = false; toast(why_(err)); });
 });
-
-
 
 /* The state the games keep between frames — the board, the clock, the deck, which month the calendar is showing. § */
 /* ---------- ARE YOU SURE, WITHOUT A DIALOG § */
@@ -882,7 +862,6 @@ function sureBack_(el) {
   el.innerHTML = w.html;
   if (w.label != null) el.setAttribute('aria-label', w.label);
 }
-
 
 /* THE POLICIES A FAMILY OR TUTOR SIGNS UP TO (docs/policies), linked where they commit. Brand key `policies_url` is the switch: empty hides them. */
 const POLICIES_URL = 'https://halexdias31-pixel.github.io/family/docs/policies/';
