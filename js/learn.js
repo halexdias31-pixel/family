@@ -99,10 +99,20 @@ function learnGrid_(svg) {
 /* THE ONE DRAWING MARKER, on the grid in squares, half a square the tolerance: each piece of the key must be found in the strokes. because: learn */
 const learnNear_ = (p, S) => Math.min(...S.map(s => Math.min(...s.map((a, i) => { const b = s[i + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy,
   u = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0; return Math.hypot(a[0] + u * dx - p[0], a[1] + u * dy - p[1]); }))));
-const LEARN_PIECE = {
-  point: (it, S) => (it.at || []).every(p => learnNear_(p, S) <= 0.5), /* because: learn */
-  /* a path of segments (`at`, no `as`): each one inked along its length */
-  line: (it, S) => !it.as ? (it.at || []).every(g => [0, 0.25, 0.5, 0.75, 1].every(u => learnNear_([g[0][0] + u * (g[1][0] - g[0][0]), g[0][1] + u * (g[1][1] - g[0][1])], S) <= 0.5)) /* because: learn */
+/* THE STRAIGHT RUNS OF THE STROKES: each stroke cut where it leaves the chord between its ends by over half a square, runs shorter than `min` dropped. because: learn */
+function learnRuns_(S, min) {
+  const cut = s => { if (s.length < 3) return [[s[0], s[s.length - 1]]];
+    let at = 0, far = 0.5; s.forEach((p, i) => { const d = learnNear_(p, [[s[0], s[s.length - 1]]]); if (i && i < s.length - 1 && d > far) { far = d; at = i; } });
+    return at ? cut(s.slice(0, at + 1)).concat(cut(s.slice(at))) : [[s[0], s[s.length - 1]]]; };
+  return [].concat(...S.map(cut)).filter(r => Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) >= min);
+}
+/* THE ANGLE AT v BETWEEN a AND b in degrees, and its tolerance: the turn that moves the shorter arm's end half a square. because: learn */
+const learnDeg_ = (v, a, b) => Math.acos(Math.max(-1, Math.min(1, ((a[0] - v[0]) * (b[0] - v[0]) + (a[1] - v[1]) * (b[1] - v[1])) / (Math.hypot(a[0] - v[0], a[1] - v[1]) * Math.hypot(b[0] - v[0], b[1] - v[1]))))) * 180 / Math.PI;
+const learnDegTol_ = (v, a, b) => Math.atan(0.5 / Math.min(Math.hypot(a[0] - v[0], a[1] - v[1]), Math.hypot(b[0] - v[0], b[1] - v[1]))) * 180 / Math.PI;
+/* TWO RUNS MEETING: each way an end of one lies within half a square of an end of the other — the corner, and the far ends. because: learn */
+const learnMeet_ = (r, q) => [[0, 0], [0, 1], [1, 0], [1, 1]].filter(e => learnNear_(r[e[0]], [[q[e[1]], q[e[1]]]]) <= 0.5)
+  .map(e => ({ v: [(r[e[0]][0] + q[e[1]][0]) / 2, (r[e[0]][1] + q[e[1]][1]) / 2], a: r[1 - e[0]], b: q[1 - e[1]] }));
+const learnLineOk_ = (it, S) => !it.as ? (it.at || []).every(g => [0, 0.25, 0.5, 0.75, 1].every(u => learnNear_([g[0][0] + u * (g[1][0] - g[0][0]), g[0][1] + u * (g[1][1] - g[0][1])], S) <= 0.5)) /* because: learn */
     : S.some(s => { const a = s[0], b = s[s.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (L < (it.min || 1)) return false;
     const off = p => Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / L;
@@ -110,9 +120,30 @@ const LEARN_PIECE = {
     if (it.as === 'direction') { const d = [it.to[2] - it.to[0], it.to[3] - it.to[1]], D = it.rel === 'perp' ? [-d[1], d[0]] : d; /* because: learn */
       const sin = Math.abs(D[0] * (b[1] - a[1]) - D[1] * (b[0] - a[0])) / (Math.hypot(D[0], D[1]) * L);
       return sin * L <= 0.5 && off(it.thru) <= 0.5; } /* because: learn */
-    return (it.at || []).every(p => off(p) <= 0.5); }), /* because: learn */
+    return (it.at || []).every(p => off(p) <= 0.5); });
+const LEARN_PIECE = {
+  point: (it, S) => (it.at || []).every(p => learnNear_(p, S) <= 0.5), /* because: learn */
+  /* a path of segments (`at`, no `as`): each one inked along its length; `through` its points, `direction` along or across `to` */
+  line: learnLineOk_, 'line/through': learnLineOk_, 'line/direction': learnLineOk_, /* because: learn */
+  /* AN ANGLE OF `deg`: two straight runs (each `min` long, a square and a half by default) meeting at a corner, the angle between them right. because: learn */
+  'line/angle': (it, S) => { const R = learnRuns_(S, it.min || 1.5);
+    return R.some((r, i) => R.slice(i + 1).some(q => learnMeet_(r, q).some(m => Math.abs(learnDeg_(m.v, m.a, m.b) - it.deg) <= learnDegTol_(m.v, m.a, m.b)))); },
+  /* COMPASS ARCS centred on each point of `c`: a stroke every point of which is one radius (a square or more) from it, half a square either way;
+     `same`, one radius for all; `r`, that radius in squares. because: learn */
+  'curve/centred': (it, S) => { const arcs = [];
+    S.forEach(s => { if (s.length < 4) return; it.c.forEach((c, i) => { const d = s.map(p => Math.hypot(p[0] - c[0], p[1] - c[1])), r = d.reduce((x, y) => x + y, 0) / d.length;
+      if (r >= 1 && d.every(x => Math.abs(x - r) <= 0.5)) arcs.push({ i, r }); }); });
+    const fits = r => it.c.every((c, i) => arcs.some(a => a.i === i && Math.abs(a.r - r) <= 0.5));
+    return it.r != null ? fits(it.r) : it.same ? arcs.some(a => fits(a.r)) : it.c.every((c, i) => arcs.some(a => a.i === i)); }, /* because: learn */
+  /* A TRIANGLE (`n` 3) WITH TWO SIDES AND THE ANGLE BETWEEN (`sas` [l1, l2, deg]): three runs, each end meeting another's, one corner of `deg`
+     whose sides are l1 and l2 to half a square. because: learn */
+  'region/shape': (it, S) => { if (it.n !== 3 || !it.sas) return false; const R = learnRuns_(S, 1), [l1, l2, g] = it.sas, len = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    return R.some((r, i) => R.slice(i + 1).some(q => learnMeet_(r, q).some(m => { const A = len(m.v, m.a), B = len(m.v, m.b);
+      return Math.abs(learnDeg_(m.v, m.a, m.b) - g) <= learnDegTol_(m.v, m.a, m.b) && (Math.abs(A - l1) <= 0.5 && Math.abs(B - l2) <= 0.5 || Math.abs(A - l2) <= 0.5 && Math.abs(B - l1) <= 0.5)
+        && R.some(t => t !== r && t !== q && learnMeet_(t, [m.a, m.b]).length === 2); }))); }, /* because: learn */
 };
-const learnPieceKnown_ = it => it && LEARN_PIECE[it.is] && (it.is !== 'line' || !it.as || it.as === 'direction' || it.as === 'through');
+const learnPieceOf_ = it => it && LEARN_PIECE[it.as ? it.is + '/' + it.as : it.is];
+const learnPieceKnown_ = it => !!learnPieceOf_(it);
 /* CAN THE CODE MARK IT: a drawn key on a grid figure whose every piece the marker knows, or else a typed key. because: learn */
 function learnMarkable_(x) {
   const A = learnAsk_(x), K = learnDrawKey_(x);
@@ -122,7 +153,7 @@ function learnMarkable_(x) {
 function learnDrawOk_(x, ink) {
   const K = learnDrawKey_(x), G = learnGrid_(x[learnForm_(x).figure]);
   const S = String(ink).split(';').filter(Boolean).map(s => s.split(' ').map(p => G.at(p.split(',').map(Number))));
-  return S.length > 0 && K.pieces.every(it => LEARN_PIECE[it.is](it, S));
+  return S.length > 0 && K.pieces.every(it => learnPieceOf_(it)(it, S));
 }
 function learnPad_(x, t, done) {
   const F = learnForm_(x), fig = F.figure && x[F.figure] ? '<div class="ans-fig">' + learnHtml_(x[F.figure]) + '</div>' : '';
