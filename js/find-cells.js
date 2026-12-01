@@ -396,17 +396,6 @@ function sheet_(x, typed, print) {
 }
 /* A TOUCH ON THE SHEET IS THE INK'S, NEVER TYPING (owner 28 Nov, static-1: "least dynamic wins"): the keyboard opens only from the
    answer's own line (answer-line.js `ansLine_`), so a touch on the lines below it only ever draws. */
-/* A TABLE'S CELLS IN READING ORDER: <- at a cell's start goes to the one before, -> at its end (or done) to the next */
-function sheetHop_(inp, cmd) {
-  const sheet = inp && inp.classList && inp.classList.contains('qp-cell') && inp.closest('.qp-sheet');
-  if (!sheet) return false;
-  const cells = [].slice.call(sheet.querySelectorAll('.qp-cell')), i = cells.indexOf(inp);
-  const a = inp.selectionStart, b = inp.selectionEnd, n = String(inp.value || '').length;
-  const to = cmd === '!left' ? (a === 0 && b === 0 ? cells[i - 1] : null) : cmd === '!done' || (a === n && b === n) ? cells[i + 1] : null;
-  if (!to) return false;
-  to.focus();
-  return true;
-}
 /* WHAT A BOX'S VERDICT LINE SAYS AS IT IS DRAWN: the latest submission's verdict, if the box holds it. */
 function subBoxSay_(k, val) {
   const latest = typeof subLatest_ === 'function' ? subLatest_(k) : null;

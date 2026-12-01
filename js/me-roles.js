@@ -513,13 +513,6 @@ const homeCol_ = () => may_('staff') ? 'tutors' : may_('grownUp') ? 'parents' : 
 /* DO YOU BELONG IN THIS PEOPLE COLUMN — by rank, or by a family link (a parent is a parent whatever their rank). */
 /* THE FAMILY LINK THAT PUTS YOU IN A PEOPLE COLUMN: a parent has a child; anyone else in a column has a parent. */
 const PEOPLE_COL_LINK = { parents: 'child' };
-function peopleBelong_(col, family) {
-  if (!USER) return false;
-  const rel = r => (family || []).some(f => f && f.relation === r);
-  if (col === homeCol_()) return true;
-  if (isTutorsCol_(col)) return !!(typeof cardMine_ === 'function' && cardMine_());
-  return rel(Object.prototype.hasOwnProperty.call(PEOPLE_COL_LINK, col) ? PEOPLE_COL_LINK[col] : 'parent');
-}
 /* ---------- YOUR CARD ON YOUR ROLE'S SETTINGS COLUMN: ONLY ITS EDITING, A CARD PER THING (468) — never a preview; the person is drawn on the profile columns. */
 function ownCardSetPage_(setCol) {
   const face = FACE_OF_SET_[setCol];

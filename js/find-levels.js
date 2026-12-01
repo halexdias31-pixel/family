@@ -528,17 +528,6 @@ function rcpPaid_(j) {
   return slots.some(sl => /^booked$/i.test(String(sl.status || ''))) ? 'Paid' : slots.some(sl => /^paying$/i.test(String(sl.status || ''))) ? 'Paying' : 'Unpaid';
 }
 
-/* ---------- HOW A LEARNER IS GETTING ON, IN ONE LINE UNDER THEIR NAME § */
-function subsLine_(pid) {
-  try {
-    const a = DATA && DATA.submissions;
-    if (!pid || !a || !a.people || !USER || String(a.for || '') !== String(USER.personId || '')) return '';
-    const p = a.people[String(pid)];
-    if (!p || !(Number(p.n) > 0)) return '';
-    const last = subDayText_(p.last);
-    return Number(p.n) + (Number(p.n) === 1 ? ' question' : ' questions') + (last ? ' · last ' + last : '');
-  } catch (e) { return ''; }
-}
 /* A submission's day, DD/MM/YY like every date (owner, 8 Nov). */
 function subDayText_(iso) {
   return /^\d{4}-\d{2}-\d{2}$/.test(String(iso || '')) ? fmtDate_(iso) : '';
