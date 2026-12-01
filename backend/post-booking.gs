@@ -267,7 +267,7 @@ function lessonPrice_(b, tutor, dates, minutes, n) {
 }
 /* THE LAST LESSON'S DAY (yyyy-mm-dd): the end date asked, else the repeat's UNTIL, else (no repeat) the first lesson's day; '' when a repeat has no end (open-ended, owner 29 Nov). */
 function lessonEnd_(body, it) {
-  const asked = S(body.end || body.endDate).slice(0, ISO_DAY_LEN), u = /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(S(it.rrule));
+  const asked = S(body.end || body.endDate).slice(0, 10), u = /UNTIL=(\d{4})(\d\d)(\d\d)/i.exec(S(it.rrule));
   if (/^\d{4}-\d\d-\d\d$/.test(asked)) return asked;
   if (u) return u[1] + '-' + u[2] + '-' + u[3];
   return S(it.rrule) ? '' : S(it.start).slice(0, ISO_DAY_LEN);
@@ -300,8 +300,8 @@ function lessonKeep_(got, also) {
 }
 function lessonTell_(saved, me, tutor) {
   /* THE TUTOR IS TOLD, NOT ASKED; the payer gets the receipt (the site's booking card; a child's carries no price). */
-  lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: saved.dates[0].slice(0, ISO_DAY_LEN), time: saved.dates[0].slice(11, 16), location: saved.meet ? 'Online' : (placeNameOf_(placeFindPure_(allPlaces_(), S(saved.placeId), '')) || saved.venue),
-    dates: saved.dates.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: saved.totalPence / 100, requestedTutor: personDisplayName(tutor) }),
+  lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: saved.dates[0].slice(0, 10), time: saved.dates[0].slice(11, 16), location: saved.meet ? 'Online' : (placeNameOf_(placeFindPure_(allPlaces_(), S(saved.placeId), '')) || saved.venue),
+    dates: saved.dates.map(d => fmtDate_(d.slice(0, 10), 'short')).join(', '), price: saved.totalPence / 100, requestedTutor: personDisplayName(tutor) }),
     personDisplayName(me), saved.id, true);
 }
 function postAddLesson_(body, action, began) {
@@ -310,7 +310,7 @@ function postAddLesson_(body, action, began) {
   if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
   /* NO PREFERENCE (owner, 28 Nov): no tutor named goes to the owner as an unpriced request, priced when a tutor takes it; a named tutor is still checked. */
   if (lessonOpenAsk_(body)) return postLessonRequest_(Object.assign({}, body, { guestName: personDisplayName(me), guestContact: S(me.email) || S(me.phone) }), action, began);
-  const it = { id: newId_('L-'), start: S(body.start).slice(0, ISO_MIN_LEN), rrule: S(body.rrule).slice(0, 120),
+  const it = { id: newId_('L-'), start: S(body.start).slice(0, 16), rrule: S(body.rrule).slice(0, 120),
     rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_).slice(0, 20) };
   const got = lessonShape_(me, body, it);
   if (got.error) return jsonOut(got);
@@ -376,9 +376,9 @@ function postLessons_(body, action, began) {
   const out = [], places = allPlaces_(), now = lsIso_(Math.floor(Date.now() / 6e4));
   /* HOW LONG TO GET THERE (owner, 29 Nov: worked out, never typed): each lesson's occurrences in the next fortnight and its next one, each from
      the place before it that day, else home (placeLeads_). */
-  const nextOf = ls => lessonOccurPure_(ls, S(ls.end) || lsIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN)).map(a => S(a).slice(0, ISO_MIN_LEN)).find(a => a >= now) || '';
+  const nextOf = ls => lessonOccurPure_(ls, S(ls.end) || lsIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, 10)).map(a => S(a).slice(0, 16)).find(a => a >= now) || '';
   const days = [];
-  for (let d = 0; d < 15; d++) days.push(lsIso_(Math.floor(Date.now() / 6e4) + d * 1440).slice(0, ISO_DAY_LEN));
+  for (let d = 0; d < 15; d++) days.push(lsIso_(Math.floor(Date.now() / 6e4) + d * 1440).slice(0, 10));
   allLessons_().forEach(x => { const n = x.ls.placeId ? nextOf(x.ls) : ''; if (n && days.indexOf(n.slice(0, ISO_DAY_LEN)) < 0) days.push(n.slice(0, ISO_DAY_LEN)); });
   const leads = placeLeads_(placeEventsOn_(days, []));
   allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;
@@ -476,7 +476,7 @@ function postLessonSwap_(body, action, began) {
     const kid = findPerson('', in_);
     if (!kid || !siblingsOf(out_).some(c => S(c.person_id) === in_) || (as !== 'admin' && !acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === in_)))
       return jsonOut({ error: 'Swap in only a brother or sister of theirs.', why: 'not-yours' });
-    const same = x => { const p = S(x).split('='); return !!p[2] && (S(p[1]) || S(p[0])).slice(0, ISO_MIN_LEN) === at && p[2].split('>')[0] === out_; };
+    const same = x => { const p = S(x).split('='); return !!p[2] && (S(p[1]) || S(p[0])).slice(0, 16) === at && p[2].split('>')[0] === out_; };
     ls.moved = (Array.isArray(ls.moved) ? ls.moved : []).filter(x => !same(x)).concat([at + '=' + at + '=' + out_ + '>' + in_]);
     const why = lessonSave_(t, row, list);
     if (why) return jsonOut({ error: why });
@@ -499,7 +499,7 @@ function postLessonCame_(body, action, began) {
     const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId)), as = lessonViewAs_(me, ls);
     if (ITEM_CELL_KINDS.lessons.viewers.came.indexOf(as) < 0) return jsonOut({ error: 'Only the family who pays, the tutor or the owner can say who came.', why: 'not-yours' });
     if (!ls.varies) return jsonOut({ error: 'This lesson has the same learners every week.' });
-    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(lsIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, ISO_MIN_LEN)).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' });
+    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(lsIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, 16)).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' });
     const full = Math.round(N(ls.minutes) || 60), may = lessonAllWhoPure_(ls), rec = {};
     const parts = S(body.came).split(',').map(x => x.trim()).filter(Boolean);
     for (const p of parts) { const m = /^([^:]+):(\d+)$/.exec(p);
