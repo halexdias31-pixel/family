@@ -359,7 +359,7 @@ function cardOfItem_(it, x) {
 /* THE PERSON AND ITEM SHAPES (owner, 22 Nov, CARD SHAPES): which one a kind wears is kinds.json `shape`, never code. A Person is its picture, name,
    role tags, fact lines and links (tutor, person, figure, boxer); an Item its title, tags, lines, tiles and sheet (docket, task, food, partner,
    session, drive_area, assignment, product); a Reference its tags, fact lines, picture and links (spec, insert, content, practical, project,
-   hist, manuscript, writing, event, chem, fooddb, venue, subject, level, mech); an Activity: Record its who/when tags, money or fact pills and status
+   hist, manuscript, writing, event, chem, venue, subject, level, mech); an Activity: Record its who/when tags, money or fact pills and status
    (post, booking and its receipt); a Learning: Question its tags, stem, answer box and actions (question). Each keeps only its own slots and is marked `data-shape` (and `data-item-kind`, read by tools/one-card.js). */
 const kindShape_ = k => { const h = ((typeof ITEM_KINDS !== 'undefined' && ITEM_KINDS.kinds[k]) || {}).shape; return typeof h === 'string' ? h : ''; };
 /* ONE CARD (owner, 25 Nov): every kind fills the question card's slots -- tags at the top, picture, body, sheet, tiles at the foot; a slot a kind

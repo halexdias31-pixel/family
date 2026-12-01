@@ -753,10 +753,6 @@
   "say": "a tile only: the calculator, where the paper allows one"
  },
  {
-  "name": "td-more",
-  "client": true
- },
- {
   "name": "book-note",
   "client": true
  },

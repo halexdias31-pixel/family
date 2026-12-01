@@ -1,5 +1,12 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* NO FOODS OR TERM DATES KINDS (owner, 1 Dec): their stored rows backed up, read back, then deleted (no tab deleted; a re-run a no-op). */
+  { id: 'drop-foods-terms-1dec',
+    proof: () => proofDropFoodsTerms_(),
+    backups: [DROP_FT_BACKUP],
+    retry: true,
+    what: "the old Term dates and Foods rows removed from the items tab: the Docket holds both (kept in backup_terms_foods_1dec first)",
+    run: () => dropFoodsTerms1DecRun_() },
   /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-slot-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
   /* HIS DAY'S DIVISIONS ARE HIS FACT (owner, 30 Nov): 06:00, 12:00, 18:00 onto his own record, out of the code (backup tab first; a re-run a no-op). */
   { id: 'docket-cycle-1dec',

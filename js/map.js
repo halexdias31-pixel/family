@@ -17,12 +17,6 @@ const WIDGETS = [
 
   /* ---------- THE BASKET, WHICH HAS NOW LIVED IN FOUR PLACES § */
 
-  /* ---------- TERM DATES AND COUNTDOWNS (466): the owner — "a widget in the Tools column telling the user the end dates of the next 3 academic intervals"; countdowns "available for everyone under Tools". */
-  { id: 'termdates', kind: 'tool', name: 'Term dates', pure: true, start: () => paintTermDates_?.(),
-    draw: () => paintTermDates_?.(),
-    into: 'td-box', what: 'The term dates',
-    get html() { return mapHtml_('Term dates', mapBox_('td-box', 'td-box')); } },
-
   /* ---------- FAVOURITE LINKS (509): ten a person keeps on their account; for everybody, so signing in moves no page (339) — favlinks.js ---------- */
   /* ---------- DOCKET (owner, 18 Nov): named lists like Google Tasks, kept on your own account (the `todo` cell) — the code is below. */
   /* WHO SEES IT is kinds.json's alone (`tool.entries.docket.who: "owner"`, asked by widgetFor_). */
