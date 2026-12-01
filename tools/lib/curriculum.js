@@ -112,7 +112,7 @@ function topicsFromPapers(rows, qs, T, X) {
     qn.forEach(ns => { const up = new Set(); ns.forEach(id => path_(id, X).forEach(a => up.add(a))); up.forEach(a => { count[a] = (count[a] || 0) + 1; }); });
     const ok = Object.keys(count).filter(a => count[a] * 2 >= n).sort((a, b) => path_(b, X).length - path_(a, X).length || count[b] - count[a] || (a < b ? -1 : 1));
     const tw = twords(t), pick = ok.find(a => { const nw = twords(X.by[a].name); return tw.some(w => nw.some(x => x === w || (w.length >= 6 && x.length >= 6 && x.slice(0, 6) === w.slice(0, 6)))); });
-    if (pick) out[t] = pick; /* the node must share a word with the topic's name (1 Dec: "Area of 2-D Shapes" fell under volume); else the name rule */
+    if (ok.length) out[t] = { pick: pick || '', keep: ok[0] }; /* the node must share a word with the topic's name (1 Dec: "Area of 2-D Shapes" fell under volume); else the name rule; where that finds nothing, the papers' node all the same (no tag lost) */
   });
   return out;
 }
@@ -137,7 +137,7 @@ function nodesOf(r, e, X, D, QT, others) {
   if ((T.set || {})[r.paper_id]) want.push(T.set[r.paper_id]);
   if ((T.ideas || {})[S(r.idea_id)]) want.push(T.ideas[S(r.idea_id)]);
   S(r.spec_ref).split(/[\s,]+/).filter(Boolean).forEach(ref => { const v = specNode(ref, T, X); if (v) want.push(v); });
-  QI.atoms(r.topics).forEach(t => { const v = (T.topic || {})[t] || (TOPIC_OF.get(T) || {})[t] || topicNode(t, T, X) || (T.ideas || {})[(QT.topic || {})[t]]; if (v) want.push(v); });
+  QI.atoms(r.topics).forEach(t => { const P = (TOPIC_OF.get(T) || {})[t] || {}, v = (T.topic || {})[t] || P.pick || topicNode(t, T, X) || P.keep || (T.ideas || {})[(QT.topic || {})[t]]; if (v) want.push(v); });
   if (!want.length && T.by_words) byWords(r, T, X, D[r.paper_id]).forEach(v => want.push(v));
   const u = [...new Set(want)];
   return u.filter(id => !u.some(o => o !== id && path_(o, X).includes(id)));
