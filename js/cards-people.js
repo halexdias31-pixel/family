@@ -97,11 +97,6 @@ function profQuals_(t, kind) {
 
 /* ---------- JOBS, CURRENT AND PAST (8 Nov): one pill a job — "Role · Where · 2019–now" — in the jobs colour. */
 const profJobSay_ = j => [j.role, j.where, [j.from, j.to].filter(Boolean).join('–')].map(v => String(v || '').trim()).filter(Boolean).join(' · ');
-function profJobs_(t) {
-  /* ONLY THE CURRENT JOB (owner, 18 Nov): one with no end date `to`; none current, no job tag. Past jobs stay stored and editable. */
-  const says = (Array.isArray(t.jobs) ? t.jobs : []).filter(j => j && !String(j.to || '').trim()).map(profJobSay_).filter(Boolean);
-  return profTagRow_('prof-jobs', says.map(text => ({ pill: true, text })));
-}
 
 /* ---------- "1 to 4 students", NOT `minStudents` AND `maxStudents` § */
 function profRange_(lo, hi, one, many) {

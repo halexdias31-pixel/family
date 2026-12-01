@@ -3,19 +3,6 @@ const pplG_ = (look, inner, more) => cardBlock_(Object.assign({ type: 'group', l
 const pplP_ = (look, text, more) => cardBlock_(Object.assign({ type: 'group', tag: 'p', look, text }, more || {}));
 /* A HEADED PEOPLE CARD: its heading the name and one tag, its look and data on the card, its parts the `kc-set` group (unify batch 10). */
 const pplCard_ = (hook, title, body, data) => setCard_({ hook, title, data, body: [].concat(body) });
-function peopleAddPage_(col) {
-  if (!peopleMay_()) return '';
-  col = PEOPLE_ADD_[col] ? col : 'students';
-  const F = PEOPLE_FORM_, plus = addCard_({ act: 'person-add', label: PEOPLE_ADD_[col].say, data: { col } });
-  if (F && !F.id && (F.col || 'students') !== col) return plus;
-  if (F && !F.id && F.made) {
-    return pplCard_('person-made', F.made.first + ' is on the people tab', [pinSlip_(F.made.first, F.made.handle, F.made.pin),
-      pplP_('note', 'Write it down or read it to them — the PIN is not shown again.'),
-      tile_({ form: true, act: 'person-cancel', kind: 'quiet' })]);
-  }
-  if (F && !F.id) return personFormHtml_(F);
-  return plus;
-}
 /* ---------- FIND BY HANDLE, THE FIRST THING ON EVERY PEOPLE COLUMN (442, 770) ---------- */
 /* One search state per column (770: "add this search widget to the column to the right of it"), so typing on one card never
    repaints another's results. `q` typed; `child` the card `findChild` answered for `asked` (Students only). */
@@ -56,14 +43,6 @@ function psResults_(col) {
   }
   if (!out.length) out.push(pplP_('note ps-none', exact ? 'Nobody has that handle.' : 'Nobody’s handle starts with that.'));
   return out.join('');
-}
-/* ONE SEARCH BAR AND NOTHING ELSE (469, 770): the owner, "remove find button" — Return asks, on Students, for a child's exact handle. */
-function peopleSearchPage_(col) {
-  if (!USER) return '';
-  const c = col || 'students', S = psState_(c);
-  return pplCard_('ps-card', '', [
-    pplG_('ps-bar', searchPill_(`data-psearch aria-label="Find someone by handle" placeholder="@handle" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(S.q)}"`)),
-    pplG_('ps-out', psResults_(c), { attrs: { 'aria-live': 'polite' } })], { 'ps-col': c });
 }
 const psColOf_ = el => { const card = el && el.closest ? el.closest('.ps-card') : null; return (card && card.getAttribute('data-ps-col')) || 'students'; };
 /* ITS OWN CARD'S RESULTS, AND ONE RELAYOUT WHEN THE TYPING STOPS (770): re-placing every column on each key was the jump the owner saw. */
@@ -111,11 +90,6 @@ on('ps-add-child', el => {
     .catch(heldBy_);
 });
 
-/* THE FORM IN THE CARD'S PLACE while it is open on this person. */
-function personFormFor_(p, col) {
-  const F = PEOPLE_FORM_;
-  return F && F.id && p && p.personId && String(p.personId) === F.id && (!col || !F.col || F.col === col) && peopleMay_() ? personFormHtml_(F) : '';
-}
 
 function personFormHtml_(F) {
   const head = F.id ? 'Edit ' + ((F.data && F.data.person && F.data.person.firstName) || 'them') : 'A new person', pid = { pid: F.id };
