@@ -82,9 +82,12 @@ function kindAsks_() {
 function kindRows_(R) {
   let at = [[askPath_(DATA, R.from)[0], {}]]; /* because: once */
   (R.open || []).forEach(f => { at = [].concat(...at.map(([v, o]) => (v && typeof v === 'object' ? Object.keys(v).map(n => [v[n], Object.assign({}, o, { [f]: n })]) : []))); });
+  const nm = R.named ? Object.assign({}, R.named, { map: askPath_(DATA, R.named.from)[0] }) : null;
   const of = R.of || {}, by = of.field ? new Map(learnRows_().map(x => [learnWire_(x), x])) : new Map();
   return at.filter(([v]) => v && typeof v === 'object').map(([v, o]) => { const r = Object.assign({}, v, o), x = by.get(r[of.field]);
-    (of.take || []).forEach(f => { if (x && x[f] != null && r[f] == null) r[f] = x[f]; }); return r; });
+    (of.take || []).forEach(f => { if (x && x[f] != null && r[f] == null) r[f] = x[f]; });
+    /* `named`: the field `as` read from the map at `from` by this row's `field` (whose answer it is, as the backend names them to this viewer). because: persons */
+    if (nm && r[nm.as] == null && nm.map && nm.map[r[nm.field]] != null) r[nm.as] = nm.map[r[nm.field]]; return r; });
 }
 /* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: events */
 function timeOf_(x) {

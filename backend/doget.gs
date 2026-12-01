@@ -375,6 +375,9 @@ function submissionsFor_(me, isAdmin) {
   }
   out.mine = mine || {};
   if (kids.length) out.kids = of;
+  /* WHOSE EACH CHILD'S ANSWERS ARE, in the one form this viewer is shown that child (nameFor_ to NET_VIEWER_; the safe first-name form when unset);
+     never cached, since parent and tutor may be shown different forms. because: persons */
+  if (kids.length) { out.kidNames = {}; kids.forEach(c => { let n = ''; try { n = nameFor_(findPerson(c)); } catch (err) { n = ''; } out.kidNames[c] = n; }); }
   if (isAdmin) out.people = people || {};
   return out;
 }
