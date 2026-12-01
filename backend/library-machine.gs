@@ -47,7 +47,7 @@ function libMachineRowOk_(r) {
 function libMachineCards_() {
   const def = LIB_FILES.questions, sh = SpreadsheetApp.openById(ledgerId_()).getSheetByName(def.tab);
   const last = sh ? sh.getLastRow() : 0, out = [];
-  if (last > 1) sh.getRange(2, 1, last - 1, 3 + LIB_PARTS).getValues().forEach(cells => {
+  if (last > 1) sh.getRange(2, 1, last - 1, 3 + LIB_PARTS).getValues().forEach(cells => { /* below the header, the row as libRowOut_ writes it. because: derived */
     const row = libRowIn_(cells);
     if (!row.id || row.json.indexOf('"card"') === -1) return;
     try { const c = JSON.parse(JSON.parse(row.json).card); if (c && c.row_id === row.id) out.push(c); } catch (err) { /* an unreadable card is left out */ }
