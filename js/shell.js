@@ -69,9 +69,9 @@ const DO_ = {
   signout: () => signOut_(),
   filter: el => { STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
   unfilter: el => { STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
-  /* the child's answer, checked against the card's own key (learn.js); kept only for this visit. because: learn */
+  /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: learn */
   answer: el => { const box = document.querySelector('.ans-box[data-k="' + CSS.escape(el.dataset.k) + '"]'), x = stuffItemsBuild_().find(r => learnWire_(r) === el.dataset.k);
-    if (!box || !x || !String(box.value).trim()) return; LEARN.tried[el.dataset.k] = { given: box.value, ok: learnCheck_(x, box.value) }; paint(); },
+    if (!box || !x || !String(box.value).trim()) return; LEARN.tried[el.dataset.k] = { given: box.value, ok: learnCheck_(x, box.value) }; learnKeep_(el.dataset.k, x); paint(); },
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) DO_[el.dataset.do](el); });
 document.addEventListener('DOMContentLoaded', () => { paint(); load(); });
