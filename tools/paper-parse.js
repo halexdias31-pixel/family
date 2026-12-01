@@ -29,13 +29,17 @@ const letter = n => String.fromCharCode(96 + n);
 const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|[1-9]\s{2,6}\d(?=\s{2,}[A-Z‘'“\"(])|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)|\s{1,6}[a-h](?=\s{2,})|\s{1,6}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
 function parts(text, paperId, loose) {
   const base = 'Q-' + paperId.replace(/^P-/, '') + '-', out = [];
-  let cur = null, last = 0;
+  let cur = null, last = 0, boxed;
   text.split('\n').forEach(line => {
-    const m = LABEL.exec(line);
+    let m = LABEL.exec(line);
+    /* "1     8   B1": a spaced pair that is not the next question is question 1, then its answer 8 */
+    if (m && /^[1-9]\s+\d$/.test(m[1]) && ![last, last + 1].includes(+m[1].replace(/\s/g, ''))) { const f = /^\s*\d/.exec(line)[0]; m = [f, f.trim(), '']; }
     if (m) {
       const num = m[1].replace(/\s/g, ''), q = +num.split('.')[0], sub = m[2].replace(/[\s()*]/g, '');
       /* a number counts when it is the next question or a part of the current one (page numbers and totals are not) */
-      if (q >= 1 && (q === last || q === last + 1) && (sub || /\./.test(num) || q === last + 1)) {
+      /* a paper that boxes its numbers ("0 1") boxes every one under 10: a bare "3" there is a table's row, not question 3 */
+      if (q >= 1 && !(!loose && boxed && q < 10 && num[0] !== '0') && (q === last || q === last + 1) && (sub || /\./.test(num) || q === last + 1)) {
+        if (boxed === undefined) boxed = num[0] === '0';
         last = q;
         cur = { q: String(q), part: num.replace(/^\d+/, '') + sub, id: base + num.replace(/\./g, '') + sub, text: line.slice(m[0].length) };
         out.push(cur); return;
