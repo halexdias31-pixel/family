@@ -241,11 +241,11 @@ function facetValues(items, facet) {
 
 /* KINDS UNDER KINDS (546, 610): § */
 /* What kind offers the one above (`kindLabel`); the kind itself is asked after it (`kindOwn`). */
-/* EACH KIND'S DOOR, GENERATED (owner, 28 Nov: two doors): the first kinds.json door that claims it by name (`kinds`) or by its What-for group (`groups`),
+/* EACH KIND'S DOOR, GENERATED (owner, 28 Nov: two doors): the first kinds.json door that claims it by name (`kinds`),
    else the door that claims nothing (Find). No kind says where it stands. */
 const kindUnder_ = k => { const m = kindMap_()[k]; if (!m) return '';
-  const D = ITEM_KINDS.doors, own = asList_(m.group);
-  const d = D.find(d => asList_(d.kinds).indexOf(m.kind) !== -1 || asList_(d.groups).some(g => own.indexOf(g) !== -1)) || D.find(d => !d.kinds && !d.groups);
+  const D = ITEM_KINDS.doors;
+  const d = D.find(d => asList_(d.kinds).indexOf(m.kind) !== -1) || D.find(d => !d.kinds && !d.groups);
   return d ? d.name : ''; };
 /* NO DOORS IN FIND (owner, 1 Dec): nothing stands above a kind; the account menu's doors (kinds.json `doors`, `account`) are the @handle's alone. */
 function kindTop_() { return ''; }

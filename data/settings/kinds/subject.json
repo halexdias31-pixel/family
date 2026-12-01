@@ -3,7 +3,6 @@
  "source": "payload (Ledger people/pricing)",
  "loader": "subjectRows() -> find-aloud.js",
  "find": {
-  "group": "Learning",
   "label": "subjects",
   "facets": []
  },

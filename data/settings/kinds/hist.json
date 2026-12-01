@@ -6,7 +6,6 @@
  "source": "one file a topic, data/library/history/<id>.json: its timeline, people, sources and items, a card each",
  "loader": "js/history-topics.js",
  "find": {
-  "group": "Learning",
   "label": "library",
   "facets": [
    "forLabel",

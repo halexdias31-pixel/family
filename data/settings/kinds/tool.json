@@ -1,7 +1,6 @@
 {
  "source": "js/map.js WIDGETS (kind tool)",
  "find": {
-  "group": "Tools",
   "label": "tools"
  },
  "audience": ["anyone"],

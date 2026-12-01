@@ -1,7 +1,6 @@
 {
  "source": "a library card: one passage of a text collection (js/bible.js, talmud.js, quran.js, works.js, hadith.js, texts.js, pdtexts.js, orthodox.js, hymns.js)",
  "find": {
-  "group": "Learning",
   "label": "library",
   "entries": {
    "bible": {},

@@ -67,7 +67,6 @@
   ]
  },
  "find": {
-  "group": "Profiles",
   "label": "profiles",
   "facets": [
    "forLabel",

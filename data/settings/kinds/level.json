@@ -4,7 +4,6 @@
  "source": "payload (Ledger people/pricing)",
  "loader": "find-aloud.js",
  "find": {
-  "group": "Learning",
   "label": "levels",
   "facets": [
    "forLabel",
