@@ -25,6 +25,8 @@ function main() {
   f.forEach(x => console.log(x));
   let base = null;
   try { const { execSync } = require('child_process');
+    /* NO MAIN HERE (the Pages runner's one-commit checkout has no origin/main): no baseline, not a baseline of nothing. */
+    execSync('git rev-parse --verify -q origin/main', { cwd: ROOT, stdio: 'ignore' });
     base = scan(n => execSync('git show origin/main:js/' + n, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).length; } catch (e) { base = null; }
   console.log('one-input: ' + f.length + ' box(es) built outside ' + HOME + (base == null ? '' : ' (main has ' + base + ')'));
   return base != null && f.length > base ? 'one-input: a box was built outside ' + HOME + '; draw it there, so its autocomplete is derived' : '';
