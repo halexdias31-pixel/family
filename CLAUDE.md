@@ -3,10 +3,10 @@
 A tutoring business's site: static front end on GitHub Pages, Google Apps Script backend (`backend/`), spreadsheets as the database.
 
 **Root** (owner, 1 Dec; said once in `data/settings/axioms.json`, every `because:` tag traces to it):
-- *should:* the site fosters as much growth as possible in the whole person of each person who uses it.
-- *world:* there is matter in space and time, and it changes.
-- *number:* there is a first number, and every number has a next.
-- *persons:* there are persons who see, hear, tap and mean; a person can be a child, care for a child, or teach.
+- *should:* each person who uses the site becomes, by using it, more able to know, do and be what is good; it shows only what they need now, in the fewest steps, nothing that moves, never chooses for them, and calls each thing by its proper name.
+- *world:* there are things, made of matter, each in a place at a time; things change, and change takes time.
+- *number:* there is a first number; every number has one next, and none comes next after itself or after any number after it.
+- *persons:* persons see, hear, touch, notice, know, want and choose, and mean things by sounds and marks; each chooses their own way; a child cannot yet look after themselves, some persons look after a child, a teacher helps another know what the teacher knows.
 **Method: least work** (derived). Say each fact once, at its source; code works out everything else, by itself; keep every part small and separate. Everything below is this applied:
 - *Once, at its source:* fewest base facts; a record holds another's fact only as its id, and the write path refuses copies. Nothing hand-made: content, lists and mappings come mechanically from their source; hand entry only for facts a person alone can give.
 - *Code, by itself:* no manual steps; nothing waits on the owner or Claude to run, press, delete or tidy. Jobs, migrations, cleanups, backups and checks run and expire by themselves (checks in CI). Mistakes are made impossible at the source, not found later.
