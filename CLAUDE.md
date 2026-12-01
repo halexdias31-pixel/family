@@ -2,9 +2,8 @@
 
 A tutoring business's site: static front end on GitHub Pages, Google Apps Script backend (`backend/`), spreadsheets as the database.
 
-**Purpose:** children learn.
-**Bedrock:** lawful, pays for itself, the owner without worry.
-**Method: least work** (owner, 30 Nov). Say each fact once, at its source; code works out everything else, by itself; keep every part small and separate. Everything below is this applied:
+**The one axiom** (owner, 1 Dec): each child taught learns as much as possible (depth over breadth). Two layers only: this axiom, and base facts (from people, only what a person alone can give; from the world, a named source). Everything else, style included, is derived with a cited source; owner taste only where evidence ties. Lawful, pays for itself, the owner without worry and least work follow from it (`data/settings/axioms.json`).
+**Method: least work** (derived). Say each fact once, at its source; code works out everything else, by itself; keep every part small and separate. Everything below is this applied:
 - *Once, at its source:* fewest base facts; a record holds another's fact only as its id, and the write path refuses copies. Nothing hand-made: content, lists and mappings come mechanically from their source; hand entry only for facts a person alone can give.
 - *Code, by itself:* no manual steps; nothing waits on the owner or Claude to run, press, delete or tidy. Jobs, migrations, cleanups, backups and checks run and expire by themselves (checks in CI). Mistakes are made impossible at the source, not found later.
 - *Small and separate:* parallel jobs on small areas; shared files split per area (the build finds them, no hand lists); small changes shipped as soon as CI is green. Claude makes itself faster this way without asking.

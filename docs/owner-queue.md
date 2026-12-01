@@ -5,6 +5,8 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [x] 1 Dec: only two layers: ONE axiom, "each child taught learns as much as possible" (depth over breadth), and base facts (people's own; the world's, named sources). Lawful, pays, without worry and least work derive from it; style too (colours, layout, type size) from the axiom + cited world facts, taste only where evidence ties; may differ from today's black theme. (data/settings/axioms.json, CLAUDE.md; root-4)
+- [ ] 1 Dec: tear the front end down and make it all derived; fix at the root, not the ends of branches (docs/root-plan.md; root-1..).
 - [ ] 30 Nov: the tutor profile from first principles: only the facts a family books by (subject, level, place, time, price, safety), in the booking form's order, each derived (quals, first lesson, venues and travel, Docket gaps, price rules, DBS date and references) with a words.json summary; adjectives, headline and typed years dropped (job profile-fields-30nov, backup first); children see no price (PR 941).
 - [ ] 30 Nov (MAIN, autopilot): Find pathways and titles derived, not hand-made; told when layout and pathways are all good (site-walk green on leaf paths).
 - [ ] 30 Nov (MAIN): hand-made past papers gone; all papers from the machine.

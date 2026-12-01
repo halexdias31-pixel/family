@@ -52,7 +52,6 @@
    "where": {
     "js/cards-make.js": 1,
     "js/cards-parts.js": 1,
-    "js/cards-people.js": 1,
     "js/cards-render.js": 10,
     "js/find-cells.js": 2,
     "js/find-finder.js": 2,
