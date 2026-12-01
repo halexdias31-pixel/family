@@ -375,7 +375,7 @@ function listItemTidy_(L, it, whole, n) {
     const v = it[F.f];
     if (!whole && v === undefined) return;
     let k = '';
-    /* `many`: one value or several (a one-rule line's pick and chose, one per group: js/shared.js dkRotAll_). */
+    /* `many`: one value or several. */
     if (F.type === 'text') k = F.many && Array.isArray(v) ? v.map(x => cut(F, x).trim()).filter(Boolean).slice(0, 50) : cut(F, v);
     else if (F.type === 'id') k = cut(F, v) || 'a' + Date.now().toString(36) + n;
     else if (F.type === 'word') k = assignWord_(cut(F, v));
@@ -397,6 +397,9 @@ function listItemTidy_(L, it, whole, n) {
     } else if (F.type === 'titles') { if (k === '') delete out[F.f]; else out[F.f] = k; }
     else if (k !== v && v !== '') { if (k === '' || k === F.def) delete out[F.f]; else out[F.f] = k; }
   });
+  /* KEPT, NEVER WRITTEN ANEW (task, 1 Dec; because: world, least-noticing): old stored positions (kinds.json docket.list.kept) are now worked out
+     from time (js/shared.js dkCount_); a whole save carries the item's values through as they came, no code sets them. */
+  if (whole) ((L.kept && L.kept.fields) || []).forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
   return out;
 }
 /* THE DOCKET'S STORAGE (its `todo` cell, { v, lists }): each list's items through the one tidy, as the docket saves (`as-is`). */
