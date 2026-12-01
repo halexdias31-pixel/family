@@ -82,6 +82,7 @@ function main() {
   /* THE COUNT MAY ONLY FALL (owner, 30 Nov): the baseline is a scan of main's css/, never a stored number; any rise fails the build. */
   try {
     const { execSync } = require('child_process');
+    execSync('git rev-parse --verify -q origin/main', { cwd: ROOT, stdio: 'ignore' }); // a shallow deploy checkout has no origin/main: a missing file must not read as a baseline of 0
     const base = check(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).length;
     if (f.length > base) { console.log('css-rules: count rose ' + base + ' → ' + f.length + '; fix the new finding at its source'); process.exitCode = 1; }
     else console.log('css-rules: main has ' + base + '; this has ' + f.length);
