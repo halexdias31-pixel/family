@@ -265,15 +265,15 @@ function itemWorld_(world, out) {
   let hit = null;
   try { hit = pick(itemWorldSparql_(title)); } catch (err) { hit = null; }
   if (!hit) { try { hit = pick(itemWorldEntities_(title, year)); } catch (err) { return { bad: 'Wikidata could not be reached; try again.' }; } }
-  return hit || { bad: 'No film called ' + title + ' is on Wikidata.' };
+  return hit || { bad: 'No film called ' + title + ' is on Wikidata.' }; /* because: world:wikidata */
 }
 /* ONE WIKIDATA FETCH, tried again once when the service answers 5xx or not at all (because: world:standards). */
 function itemWorldGet_(url) {
   for (let n = 0; ; n++) {
     let res = null;
     try { res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { Accept: 'application/json', 'User-Agent': 'family-site/1 (items save)' } }); } catch (err) { if (n) throw err; }
-    if (res && Math.floor(res.getResponseCode() / 100) !== 5) return JSON.parse(res.getContentText());
-    if (n) throw new Error('Wikidata ' + (res ? res.getResponseCode() : 'timeout'));
+    if (res && Math.floor(res.getResponseCode() / 100) !== 5) return JSON.parse(res.getContentText()); /* because: world:wikidata */
+    if (n) throw new Error('Wikidata ' + (res ? res.getResponseCode() : 'timeout')); /* because: world:wikidata */
   }
 }
 /* THE FILM BY ITS ENGLISH TITLE OR ALIAS, from the query service. */
@@ -294,7 +294,7 @@ function itemWorldSparql_(title) {
 function itemWorldEntities_(title, year) {
   const API = 'https://www.wikidata.org/w/api.php?format=json&', enc = encodeURIComponent;
   const found = (itemWorldGet_(API + 'action=wbsearchentities&type=item&language=en&limit=10&search=' + enc(title)).search || []).map(h => h.id);
-  const pages = [title, title + ' (film)'].concat(year ? [title + ' (' + year + ' film)'] : []).join('|');
+  const pages = [title, title + ' (film)'].concat(year ? [title + ' (' + year + ' film)'] : []).join('|'); /* because: world:wikidata */
   const byPage = Object.keys(itemWorldGet_(API + 'action=wbgetentities&props=info&sites=enwiki&titles=' + enc(pages)).entities || {}).filter(id => /^Q/.test(id));
   const ids = byPage.concat(found).filter((id, i, a) => a.indexOf(id) === i);
   if (!ids.length) return [];
@@ -303,13 +303,13 @@ function itemWorldEntities_(title, year) {
   const films = ids.map(id => E[id]).filter(e => e && vals(e, 'P31').some(x => x.id === 'Q11424'));
   const people = films.reduce((a, e) => a.concat(vals(e, 'P57'), vals(e, 'P161')).map(x => x.id || x), []).filter((id, i, a) => a.indexOf(id) === i);
   const L = {};
-  for (let i = 0; i < people.length; i += 50) {
-    const P = itemWorldGet_(API + 'action=wbgetentities&props=labels|sitelinks&languages=en&sitefilter=enwiki&ids=' + people.slice(i, i + 50).join('|')).entities || {};
+  for (let i = 0; i < people.length; i += 50) { /* because: world:wikidata */
+    const P = itemWorldGet_(API + 'action=wbgetentities&props=labels|sitelinks&languages=en&sitefilter=enwiki&ids=' + people.slice(i, i + 50).join('|')).entities || {}; /* because: world:wikidata */
     Object.keys(P).forEach(id => { const p = P[id]; L[id] = ((p.labels || {}).en || {}).value || ((p.sitelinks || {}).enwiki || {}).title || ''; });
   }
   const names = (e, p) => vals(e, p).map(x => L[x.id]).filter(Boolean).join(', ');
   return films.map(e => ({
-    year: Math.min.apply(null, vals(e, 'P577').map(t => Number(S(t.time).slice(1, 5))).filter(Boolean).concat([Infinity])),
+    year: Math.min.apply(null, vals(e, 'P577').map(t => Number(S(t.time).slice(1, 5))).filter(Boolean).concat([Infinity])), /* because: world:wikidata */
     runtime: Math.round(Number((vals(e, 'P2047')[0] || {}).amount)) || '',
     director: names(e, 'P57'), cast: names(e, 'P161') })).map(r => Object.assign(r, { year: isFinite(r.year) ? r.year : '' }));
 }
