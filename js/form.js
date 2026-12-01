@@ -314,15 +314,12 @@ function askPaint_(id) {
 const askAreaInner_ = id => renderTags(askChips_(id), 'chips', true) + cardBlocks_(askMenu_(id) || []);
 const askArea_ = id => cardBlock_({ type: 'group', look: 'ask-set', attrs: { 'data-ask': id }, inner: askAreaInner_(id) });
 const askLook_ = id => (FORM_SPECS.forms[id] || {}).look || 'ask-pick';
-/* WHAT A FIELD MEANS, IN THE HTML STANDARD'S OWN WORDS (WHATWG autofill field names; owner, 1 Dec: Keychain fills the sign-in): a schema field's
-   `means`, else its own name when the standard has it (email, tel, name, postal-code…), else its usual spelling there; anything else is "off". */
+/* WHAT A FIELD MEANS, IN THE HTML STANDARD'S OWN WORDS (WHATWG autofill field names; owner, 1 Dec: Keychain fills the sign-in): the schema field's
+   own `means`, one fact at its source (data/settings/kinds/*.json); a field without one is "off" (owner, 383: no box remembers by default). */
 const AC_TOKENS = ['name', 'honorific-prefix', 'given-name', 'additional-name', 'family-name', 'nickname', 'username', 'new-password', 'current-password',
   'one-time-code', 'organization', 'street-address', 'address-line1', 'address-line2', 'address-level1', 'address-level2', 'country', 'country-name',
   'postal-code', 'bday', 'sex', 'url', 'photo', 'tel', 'email'];
-const AC_SPELT = { phone: 'tel', mobile: 'tel', postcode: 'postal-code', zip: 'postal-code', first_name: 'given-name', last_name: 'family-name',
-  surname: 'family-name', address: 'street-address', town: 'address-level2', dob: 'bday' };
-const acOf_ = x => { const m = String((x && (x.means || x.f)) || '').toLowerCase(); const t = AC_TOKENS.indexOf(m) >= 0 ? m : AC_SPELT[m.replace(/-/g, '_')] || '';
-  return t || (x && x.input === 'email' ? 'email' : 'off'); };
+const acOf_ = x => { const m = String((x && x.means) || ''); return AC_TOKENS.indexOf(m) >= 0 ? m : 'off'; };
 /* ONE FIELD'S TAGS, the one tag maker for every asked form; `o.act`, `o.id`, `o.cls` and `o.value` let a form keep its own handler, box and answer (sign-in's). */
 function askTags_(id, x, o) {
   o = o || {};
