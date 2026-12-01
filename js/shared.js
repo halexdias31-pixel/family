@@ -580,6 +580,8 @@ const SCHOOL_ = SHARED_SETTINGS.school.uk;
 const SCHOOL_STAGES = [...new Set(SCHOOL_.years.map(y => y.stage))];
 const stageSay_ = v => (SCHOOL_STAGES.indexOf(v) === -1 ? v : v + (SCHOOL_.exams[v] ? ' (' + SCHOOL_.exams[v] + ')' : ''));
 /* THE MENU'S ORDER: the key stages as the school years run, then every level off the ladder in the levels table's order. */
+/* THE EXAMS IN SCHOOL ORDER, each first at the stage it ends (SATs, GCSE, A-Level). */
+const EXAM_ORDER_ = [...new Set(SCHOOL_STAGES.map(st => SCHOOL_.exams[st]).filter(Boolean))];
 const LEVEL_LADDER_ = () => SCHOOL_STAGES.concat(LEVEL_TABLE.filter(e => !(e.ladder !== false && e.rung && e.stages.length) && e.level !== 'SATs').map(e => e.level));
 /* ---------- from js/find-finder.js ---------- */
 /* ---------- THE SAME FIFTY WORDS, FIVE THOUSAND TIMES EACH § */

@@ -4,7 +4,7 @@
   "label": "what-for",
   "sort_order": 10,
   "note": "what the thing is for (the kinds list's own groups: Booking, Learning, Venues, Tools, Profiles…); ASKED AGAIN (owner, 28 Nov: two doors, the rest generated) wherever facetOrder_ puts it",
-  "active": true
+  "active": false
  },
  {
   "field": "kindLabel",
@@ -18,7 +18,7 @@
   "label": "which",
   "sort_order": 20.5,
   "note": "the kind under a kind (610); under Learn (26 Nov) it tells Questions, Answers, Inserts, Practicals, Projects, Specification, Library and the rest apart; asked again (owner, 24 Nov: the main menu holds Practice, not Questions, Answers and Inserts): Questions, Answers and Inserts under Practice",
-  "active": true
+  "active": false
  },
  {
   "field": "profileType",
@@ -161,7 +161,15 @@
  {
   "field": "level",
   "sort_order": 50,
-  "note": "THE LEVEL LADDER (owner, 30 Nov): the key stages in school order, each exam named on its stage (js/find-levels.js levelRungsOf_, from data/settings/isced.json school.uk); levels off the ladder after",
+  "note": "THE LEVEL LADDER (owner, 30 Nov): the key stages in school order (js/find-levels.js levelRungsOf_, from data/settings/isced.json school.uk); levels off the ladder after. The exam is its own facet, `exam` (owner, 1 Dec)",
+  "active": true
+ },
+ {
+  "field": "exam",
+  "label": "exam",
+  "sort_order": 50.5,
+  "because": "world:isced",
+  "note": "THE EXAM A CARD IS FOR (owner, 1 Dec: key stage and exam are two facts): one of data/settings/isced.json school.uk `exams` (SATs, GCSE, A-Level), js/find-levels.js examsOf_; asked only when it splits what is left",
   "active": true
  },
  {

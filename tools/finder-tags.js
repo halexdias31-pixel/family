@@ -35,7 +35,7 @@ module.exports = { fresh };
 const DEPTH = 1;
 /* (THE DEEPER WALK UNDER PRACTICE'S DOORS went with the hand-made doors, 28 Nov: no door had been marked `practice` since 26 Nov, so it walked nothing.) */
 /* AND THE PLACES A CHECK HOLDS THE FUNNEL TO (check-writings: Religion is asked first in Find › Learning › Religious Studies). */
-const NAMED = [[{ field: 'kindLabel', value: 'Find' }, { field: 'forLabel', value: 'Learning' }, { field: 'subject', value: 'Religious Studies' }]];
+const NAMED = [[{ field: 'subject', value: 'Religious Studies' }]];
 
 const HEAD = '/* @family. — js/finder-tags.js WRITTEN BY tools/finder-tags.js, NEVER BY HAND (546): the finder\'s first questions and answers, counted at build time. */\n';
 /* ONE QUESTION A LINE, so a change to the library shows in a diff as the questions it changed. */

@@ -258,7 +258,7 @@ function doorItems_() {
 const guestGroups_ = () => typeof can_ !== 'function' ? [] : groupOrder_().filter(g => can_('anyone', 'item', String(g).toLowerCase() + ':read'));
 /* AND EVERY KIND kinds.json opens to `anyone` (`see.who`; owner, 28 Nov: "normal access to everything"): the tutor directory, venues, levels, their prices hidden (roles.may.prices). */
 const guestKind_ = x => !!x && String((((ITEM_KINDS.kinds || {})[x.kind] || {}).see || {}).who || '').split(',').map(w => w.trim()).indexOf('anyone') !== -1;
-function findSignedOut_(x) { const gs = guestGroups_(); return guestKind_(x) || kindTop_(x) === 'Settings' || asList_(x.groups || kindOf_(x).group).some(g => gs.indexOf(g) !== -1) || x.kind === 'bookform' || (guestLibrary_() && libraryCard_(x)) || (guestPractice_() && practiceCard_(x)); }
+function findSignedOut_(x) { const gs = guestGroups_(); return guestKind_(x) || x.kind === 'setting' || asList_(x.groups || kindOf_(x).group).some(g => gs.indexOf(g) !== -1) || x.kind === 'bookform' || (guestLibrary_() && libraryCard_(x)) || (guestPractice_() && practiceCard_(x)); }
 const guestPractice_ = () => typeof can_ === 'function' && can_('anyone', 'item', 'question:read');
 const practiceCard_ = x => !!x && x.kind === 'question';
 const guestLibrary_ = () => typeof can_ === 'function' && can_('anyone', 'item', 'library:read');
@@ -292,7 +292,8 @@ function venueShape_(v) {
 function findSettings_(type) {
   try {
     inFinder_(FINDER, () => {
-      STUFF.filters = [{ field: 'kindLabel', value: 'Settings' }].concat(USER && type ? [{ field: 'settingFor', value: type }] : []);
+      /* because: derived */
+      STUFF.filters = [{ field: 'kindLabel', value: (kindMap_().setting || {}).label }].concat(USER && type ? [{ field: 'settingFor', value: type }] : []);
       findShow_();
     });
     go(FINDER.id);
@@ -310,8 +311,9 @@ function oldBranch_(id) {
   const pick = /^(\w+)=(.+)$/.exec(to.slice(2).join(':'));
   if (!to[1] && !pick) return false;
   /* AN OLD HAND-MADE DOOR (Profiles, Booking, Learn…) is behind Find now; one that is a What-for group's name keeps that tag. */
-  const door = to[1] && ((MOVED_ANSWERS.kindLabel || {})[to[1]] || to[1]), group = door !== to[1] && groupOrder_().indexOf(to[1]) !== -1;
-  const filters = (door ? [{ field: DOOR_FIELD, value: door }] : []).concat(group ? [{ field: 'forLabel', value: to[1] }] : [], pick ? [{ field: pick[1], value: pick[2] }] : []);
+  /* NO DOORS (owner, 1 Dec): an old door's name opens Find; its tag, when it names one, stays chosen. */
+  /* because: derived */
+  const filters = pick ? [{ field: pick[1], value: pick[2] }] : [];
   finderSet_(FINDERS.stuff, { filters, show: true }); go('stuff'); return true;
 }
 
