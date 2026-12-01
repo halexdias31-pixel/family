@@ -100,7 +100,7 @@ function digestPlan_(week, subRows, peopleRows, parentsOf, look) {
 function digestComments_(person, week) {
   let all = {}; try { all = JSON.parse(S(person && person.lesson_comments) || '{}') || {}; } catch (e) { all = {}; }
   return Object.keys(all).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= week.start && d <= week.end && S(all[d]).trim()).sort()
-    .map(d => ({ day: d, words: S(all[d]).trim().slice(0, 1000) }));
+    .map(d => ({ day: d, words: S(all[d]).trim() })); /* their length held where they are saved (items.gs ITEM_HOOKS_.lesson_comments) */
 }
 
 /* EACH LEARNER'S QUESTIONS IN A SPAN, ONE LINE EACH — the week's email and the History card's one day (`postHistory_`) fold the same way. */
@@ -292,8 +292,8 @@ function digestRender_(L, P, week, look) {
 /* THE LESSON COMMENTS AS THE EMAIL SAYS THEM: "From the lessons:" then each day's words. */
 function digestCommentsOut_(cs) {
   if (!Array.isArray(cs) || !cs.length) return { html: '', lines: [] };
-  const NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const day = d => NAMES[new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay()];
+  /* THE DAY'S NAME FROM THE CALENDAR ITSELF, not a hand list. */
+  const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
   return { html: emailP_('<b>From the lessons:</b>') + cs.map(c => emailP_('<b>' + esc(day(c.day)) + ':</b> ' + esc(c.words))).join(''),
            lines: ['', 'From the lessons:'].concat(cs.map(c => day(c.day) + ': ' + c.words)) };
 }
