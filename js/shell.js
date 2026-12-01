@@ -43,9 +43,14 @@ const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS
 const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u = f && String(x[f] || '');
   return u && /^https?:\/\//i.test(u) ? '<p><a class="play" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(text_('play')) + '</a></p>' : ''; }; /* because: lawful */
 /* A CARD (view.js cardFace_): its heading and next times; a tap opens the rest. because: least-noticing */
-const card_ = x => { const f = cardFace_(x), rest = cardRest_(x, cardHides_(x)), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
+/* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
+   a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons, true-now */
+const cardMarkup_ = v => typeof v === 'string' && /^\s*<(svg|[a-z][a-z0-9]*[\s>])/i.test(v);
+const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p]) && cardHides_(x).indexOf(p) === -1 && sees_({ kind: x.kind }, p));
+const card_ = x => { const pics = cardPics_(x), f = cardFace_(x), rest = cardRest_(x, cardHides_(x).concat(pics)), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
   return '<article class="card">' + (rest.length ? '<details><summary><h3>' + h + '</h3></summary>' + rest.map(b => '<p>' + esc(b.text) + '</p>').join('') + '</details>' : '<h3>' + h + '</h3>')
     + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: learn */
+    + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons, true-now */
     + learnAnswerPart_(x) + playPart_(x) + actsPart_(x) + '</article>'; };
 /* A CHIP THAT IS A RECORD'S ID SAYS THAT RECORD'S NAME: the record whose kind's one facet is this one (kinds.json `find.facets`: a paper is its paperId). because: once */
 const chipName_ = (items, f, v) => { const r = items.find(x => String(kindOf_(x).facets) === f.field && facetOwn_(f, x).indexOf(v) !== -1 && (x.name || x.title));

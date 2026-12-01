@@ -42,6 +42,9 @@ p { margin: 0 0 var(--near); }
 /* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: least-noticing */
 .card { margin: 0 0 var(--far); }
 .card > :last-child { margin-bottom: 0; }
+/* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons, true-now */
+.fig { margin: var(--near) 0; }
+.fig svg { max-width: 100%; height: auto; }
 
 /* THE MENU ROW: chips side by side, wrapping, a fingertip apart so no tap lands on the neighbour. because: persons */
 .chips, .sign-row, .sign-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--apart); }
