@@ -45,5 +45,27 @@ function nextFacet(items) {
 }
 
 /* ANY OTHER PART IS A FIELD (the one card rule, docs/root-plan.md): its value as a line, if the viewer may see it (`sees_`, access.js). */
-const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || (Array.isArray(v) && !v.length) || !sees_({ kind: k }, p) ? null
-  : { type: 'text', text: String(p).replace(/_/g, ' ') + ': ' + (Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? '' : String(v)) }; };
+const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v)) || !sees_({ kind: k }, p) ? null
+  : { type: 'text', text: String(p).replace(/_/g, ' ') + ': ' + (Array.isArray(v) ? v.join(', ') : String(v)) }; };
+
+/* A KIND'S OWN ROWS, ASKED (kinds.json `ask.from`): each ask's answer followed down its `path` (a string on the way is read as JSON, a list is
+   opened), else — refused — the same `mine` path on the viewer's own record; the rows land as DATA[<kind>s], drawn like any kind's. Signed in only. because: persons */
+const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map(x => { if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { return []; } }
+  const y = x && typeof x === 'object' ? x[p] : null; return y == null ? [] : Array.isArray(y) ? y : [y]; })), [v]);
+function kindAsks_() {
+  if (!USER) return Promise.resolve();
+  const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, mine = a => (a.mine ? askPath_(USER, a.mine) : []);
+  return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
+    api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && d.success ? askPath_(d, a.path) : mine(a))).catch(() => mine(a))))
+    .then(ls => { DATA[k + 's'] = [].concat(...ls).filter(r => r && typeof r === 'object'); }))).then(() => paint());
+}
+/* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: events */
+function timeOf_(x) {
+  const now = new Date().toISOString().slice(0, 'YYYY-MM-DDTHH:MM'.length), K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x && x.kind] || {};
+  for (const f of [].concat(K.order || [])) { const v = x[f];
+    if (Array.isArray(v) && v.length) { const s = v.map(String).sort(); return s.find(t => t >= now) || s[s.length - 1]; }
+    if (v != null && v !== '' && typeof v !== 'object') return String(v); }
+  return '';
+}
+/* IN TIME: a timed record before an untimed one, the timed by their time. because: events */
+const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0; };
