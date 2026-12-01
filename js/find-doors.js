@@ -3,8 +3,6 @@
 
 /* THE FRONT DOOR'S FIELD (batch C): Booking, Practice… are answers to it; `forIs_`, `book-with` and the receipts set and read this, never a literal. */
 const DOOR_FIELD = 'kindLabel';
-/* THE BOOKING FORM'S PLACE IN FIND, read off its kind (its door, then its What-for group): Find › Booking. */
-const bookingFilters_ = () => { const m = kindMap_().bookform || {}; return [{ field: DOOR_FIELD, value: kindUnder_('bookform') }, { field: 'forLabel', value: m.group }]; };
 
 
 /* THE AGE RULE IS ONE FACT (owner, 30 Nov: no hand lists): adulthood at 18 in UK law; the Over/Under words are said from it. */
