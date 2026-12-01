@@ -102,7 +102,24 @@ function learnCover(examples) {
   const best = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   return { seps: best(seps), series: Object.fromEntries(Object.entries(series).map(([k, v]) => [k, best(v)[0]])) };
 }
+/* A COVER'S BARCODE, where its words do not say the paper (AQA): "*206G8145/1B/A*" (year 20, month 6, code 8145, paper 1B, variant A)
+   or "*JUN217408101*" (June 21, code 7408, paper 1, then the page 01). The month is read as the learned series reads a printed month. */
+function readBarcode(text, board, codes, learned) {
+  for (const m of text.matchAll(/[*G](\d\d)(\d{1,2})G([0-9A-Z]{3,6})\/([0-9][0-9A-Z]{0,2})(?:\/([A-Z]))?\*/gi)) {
+    const code = m[3].toUpperCase(), mm = learned.series[MONTHS[+m[2] - 1]] || String(m[2]).padStart(2, '0');
+    if (codes.has(code)) return 'P-' + board + '-' + code + '-' + m[1] + mm + '-' + (m[4] + (m[5] || '')).toUpperCase();
+  }
+  for (const m of text.matchAll(/\*([A-Z]{3})(\d\d)([0-9A-Z]{6,12})\*/gi)) {
+    const mm = learned.series[m[1].toLowerCase()], rest = m[3].toUpperCase(); if (!mm || !/01$/.test(rest)) continue;
+    const code = [...codes].filter(c => rest.startsWith(c) && rest.length > c.length + 2).sort((a, b) => b.length - a.length)[0];
+    if (code) return 'P-' + board + '-' + code + '-' + m[2] + mm + '-' + rest.slice(code.length, -2);
+  }
+  return null;
+}
 function readCover(text, board, codes, learned) {
+  return readWords(text, board, codes, learned) || readBarcode(text, board, codes, learned);
+}
+function readWords(text, board, codes, learned) {
   for (const sep of learned.seps) {
     const q = sep.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
     /* a code with a variant letter between ("8464/C/1H" for our 8464C) is read first, then the plain "code/paper" */
