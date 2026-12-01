@@ -72,8 +72,8 @@ const ACCOUNT = { open: false };
 /* ONE LEVEL LADDER (owner, 17 Nov: KS3 and GCSE side by side in the alphabet felt wrong): a Level menu steps up settings.json `levels.list`
    by rung; a level off the ladder (rung 0) stands just below the rung that shares its key stage (AS before A-Level, 11+ before SATs), else after the ladder. */
 /* NOW THE SCHOOL YEARS' ORDER (owner, 30 Nov): find-levels.js LEVEL_LADDER_, from data/settings/isced.json `school`; said as the menu says them too. */
-const LADDER_ORDER = [].concat(...LEVEL_LADDER_().map(v => (stageSay_(v) === v ? [v] : [v, stageSay_(v)])));
-const ANSWER_ORDERS = [FRONT_ORDER, LADDER_ORDER];
+const LADDER_ORDER = LEVEL_LADDER_();
+const ANSWER_ORDERS = [FRONT_ORDER, LADDER_ORDER, EXAM_ORDER_];
 function answerCmp_(texts) {
   const every = test => texts.length > 0 && texts.every(test);
   if (every(t => yearKey_(t) !== null)) return (a, b) => yearKey_(b) - yearKey_(a);

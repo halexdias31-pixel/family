@@ -14,6 +14,8 @@ function levelRungsOf_(x) {
   });
   return out;
 }
+/* THE EXAMS A CARD IS FOR: its levels that are an exam ending a stage (data/settings/isced.json school.uk `exams`: SATs, GCSE, A-Level), nothing else. */
+const examsOf_ = x => levelsOf_(x).filter(l => EXAM_ORDER_.indexOf(l) !== -1);
 function levelOf_(x) {
   const l = levelsOf_(x);
   return l.length > 1 ? l : (l[0] || '');

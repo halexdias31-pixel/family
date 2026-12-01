@@ -161,7 +161,14 @@
  {
   "field": "level",
   "sort_order": 50,
-  "note": "THE LEVEL LADDER (owner, 30 Nov): the key stages in school order, each exam named on its stage (js/find-levels.js levelRungsOf_, from data/settings/isced.json school.uk); levels off the ladder after",
+  "note": "THE LEVEL LADDER (owner, 30 Nov): the key stages in school order (js/find-levels.js levelRungsOf_, from data/settings/isced.json school.uk); levels off the ladder after. The exam is its own facet, `exam` (owner, 1 Dec)",
+  "active": true
+ },
+ {
+  "field": "exam",
+  "label": "exam",
+  "sort_order": 50.5,
+  "note": "THE EXAM A CARD IS FOR (owner, 1 Dec: key stage and exam are two facts): one of data/settings/isced.json school.uk `exams` (SATs, GCSE, A-Level), js/find-levels.js examsOf_; asked only when it splits what is left",
   "active": true
  },
  {
