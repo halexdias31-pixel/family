@@ -45,7 +45,7 @@ const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u
 const card_ = x => '<article class="card"><h3>' + esc(x.name || x.title || x.full_name || x.id || x.kind) + '</h3>'
   + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: learn */
   + Object.keys(x).filter(p => cardHides_(x).indexOf(p) === -1).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => '<p>' + esc(b.text) + '</p>').join('')
-  + learnAnswerPart_(x) + playPart_(x) + '</article>';
+  + learnAnswerPart_(x) + playPart_(x) + actsPart_(x) + '</article>';
 /* A CHIP THAT IS A RECORD'S ID SAYS THAT RECORD'S NAME: the record whose kind's one facet is this one (kinds.json `find.facets`: a paper is its paperId). because: once */
 const chipName_ = (items, f, v) => { const r = items.find(x => String(kindOf_(x).facets) === f.field && facetOwn_(f, x).indexOf(v) !== -1 && (x.name || x.title));
   return r ? r.name || r.title : v; };

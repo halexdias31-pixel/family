@@ -69,3 +69,28 @@ function timeOf_(x) {
 }
 /* IN TIME: a timed record before an untimed one, the timed by their time. because: events */
 const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0; };
+/* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` field and not its `unless`, for a viewer who `may_` its `who`, a fold whose
+   inputs are its `ask` (a `from` kind's records as choices), sent as its `action` with the record's `send` fields; the kind's rows asked again. because: persons */
+const ACT_ROWS_ = {};
+function actsPart_(x) {
+  const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
+  return [].concat(K.do || []).map((a, i) => {
+    if (!USER || !x[a.when] || (a.unless && x[a.unless]) || (a.who && !may_(a.who))) return '';
+    const key = x.kind + ':' + i + ':' + (x.id || x.title); ACT_ROWS_[key] = x;
+    const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value]) : [];
+      return '<label>' + esc(q.label || q.f) + ' ' + (pool.length ? '<select name="' + esc(q.f) + '">' + pool.map(r => '<option value="' + esc(r[q.value]) + '">' + esc(r.name || r[q.value]) + '</option>').join('') + '</select>'
+        : '<input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '">') + '</label>'; };
+    return '<details class="act"><summary>' + esc(a.label || a.action) + '</summary><form data-act="' + esc(key) + '" data-i="' + i + '">'
+      + (a.ask || []).map(field).join(' ') + ' <button type="submit">' + esc(a.label || a.action) + '</button><output></output></form></details>';
+  }).join('');
+}
+document.addEventListener('submit', e => {
+  const form = e.target, x = form && form.dataset && ACT_ROWS_[form.dataset.act];
+  if (!x) return;
+  e.preventDefault();
+  const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(form.dataset.i)], body = { action: a.action, personId: USER.personId || '' }, out = form.querySelector('output');
+  Object.keys(a.send || {}).forEach(k => { body[k] = x[a.send[k]]; });
+  (a.ask || []).forEach(q => { const v = form.elements[q.f] && String(form.elements[q.f].value).trim(); if (v) body[q.f] = v; });
+  out.textContent = '…';
+  api(body).then(d => { out.textContent = d && d.success ? '✓' : String((d && d.error) || '✗'); if (d && d.success) kindAsks_(); }).catch(() => { out.textContent = '✗'; });
+});
