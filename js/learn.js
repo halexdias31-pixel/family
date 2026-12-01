@@ -143,9 +143,9 @@ function learnHabit_(x) {
   if (s != null && x.rrule) { const o = dkOccur_(x, s, m); occ = o.length ? dkIso_(o[o.length - 1]) : null; } /* because: events */
   else if (dkRep_(x)) occ = dkOn_(now.replace('T', ' ')); /* because: events */
   else if (r === 'daily') occ = now.slice(0, ISO_DAY_LEN);
-  else if (r === 'weekly') { const d = new Date(now.slice(0, ISO_DAY_LEN)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); occ = 'w' + d.toISOString().slice(0, ISO_DAY_LEN); }
-  else if (r === 'monthly') occ = now.slice(0, 7);
-  else if (r === 'yearly') occ = now.slice(0, 4);
+  else if (r === 'weekly') { const d = new Date(now.slice(0, ISO_DAY_LEN)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); occ = 'w' + d.toISOString().slice(0, ISO_DAY_LEN); } /* because: world:standards */
+  else if (r === 'monthly') occ = now.slice(0, 'YYYY-MM'.length); /* because: world:standards */
+  else if (r === 'yearly') occ = now.slice(0, 'YYYY'.length); /* because: world:standards */
   return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: text_('did-you', { what: String(x.title || x.name || '') }) } : null; /* because: persons */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: once */
