@@ -620,7 +620,7 @@ function busyHours(tutorName, from, to) {
 
 /* ---------- THE HOURS A BOOKING ASKS FOR, AS THE GRID'S OWN CODES § */
 /* Each day's name and its first three letters, from settings.json `days` (the one list of days and their codes). */
-const DAY_CODE_ = SHARED_SETTINGS.days.reduce((o, [c, n]) => { const w = n.toLowerCase(); o[w] = o[w.slice(0, 'mon'.length)] = c; return o; }, {});
+const dayCode_ = x => (SHARED_SETTINGS.days.find(([c, n]) => { const w = n.toLowerCase(); return x === w || x === w.slice(0, 'mon'.length); }) || [])[0];
 
 /* ---------- THE CODES A REQUEST SENDS, READ STRICTLY § */
 function slotCodes_(v) {
@@ -637,7 +637,7 @@ function slotCodes_(v) {
 function jobCodes_(j) {
   const kept = slotCodes_(j && j.slot_codes);
   if (kept.length) return kept;
-  const days = String(S(j && j.weekday)).split(',').map(x => DAY_CODE_[norm(x)]).filter(Boolean);
+  const days = String(S(j && j.weekday)).split(',').map(x => dayCode_(norm(x))).filter(Boolean);
   const raw = S(j && j.start_time);
   const from = Number(String(fmtTime(j && j.start_time)).split(':')[0]);
   if (!days.length || !raw || !isFinite(from)) return [];

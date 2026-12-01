@@ -15,7 +15,7 @@ function emailOf_(e) {
   const html = (e.heading ? emailP_(esc(S(e.heading)), 'font-size:' + ink.size.title + ';font-weight:bold;color:' + ink.gold) : '')
     + cards.map(c => S(c.html)).join('')
     + lines.map(l => emailP_(emailLinked_(l, ink))).join('')
-    + (btn ? '<p style="margin:' + ink.size.pad + ' 0"><a href="' + esc(S(btn.href)) + '" style="display:inline-block;padding:' + ink.size.gap + ' ' + ink.size.pad + ';border:' + ink.size.hair + ' solid ' + ink.gold
+    + (btn ? '<p style="margin:' + ink.size.pad + ' 0"><a href="' + esc(S(btn.href)) + '" style="display:inline-block;padding:' + ink.size.gap + ' ' + ink.size.pad + ';border:' + ink.size.hair + ' solid ' + ink.gold // because: world:standards (CSS border shorthand)
       + ';color:' + ink.gold + ';text-decoration:none">' + esc(S(btn.label)) + '</a></p>' : '')
     + (e.footer ? emailP_(esc(S(e.footer)), 'margin:' + ink.size.pad + ' 0 0;color:' + ink.dim + ';font-size:' + ink.size.small) : '');
   return { subject: S(e.subject), body: text, htmlBody: emailFrame_(html) };
