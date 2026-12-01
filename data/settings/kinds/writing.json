@@ -1,5 +1,5 @@
 {
- "cardFields": {"cls": "hdb lib-c", "notes": "drawn from its spec (cardKind_, master template)", "icon": "pen"},
+ "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "pen"},
  "facets": [
   {"field": "wReligion", "label": "religion", "read": {"by": "writing", "col": "religion"}, "sort_order": 24.03, "note": "every religious writing (546): the religion it belongs to, its registry topic (Christianity, Judaism, Islam, Ancient Egyptian religion); asked first in Religious Studies", "active": true},
   {"field": "wCollection", "label": "collection", "read": {"by": "writing", "col": "collection"}, "sort_order": 24.045, "note": "every writing (520, 600): a group of works, asked before Work: Rabbinic, Second Temple, Kabbalah, Hadith, the testament, an anthology, Hymns, Deuterocanon / Apocrypha / Anagignoskomena", "active": true},

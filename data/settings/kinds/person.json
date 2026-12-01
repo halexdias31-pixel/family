@@ -1,6 +1,6 @@
 {
  "verbs": {"read": {"roles": ["admin"], "other": "postPersonGet_", "blank": true}, "save": {"roles": ["admin"], "handler": "postPersonSave_"}, "delete": {"roles": ["admin"], "handler": "postPersonDelete_"}},
- "cardFields": {"cls": "is-prof prof-door", "notes": "a spec (cardKind_ person, find-doors.js): an admin's profile door"},
+ "cardFields": {"notes": "a spec (cardKind_ person, find-doors.js): an admin's profile door"},
  "actions": [
   {"name":"business-edit","icon":"edit","label":"Edit","note":"the business details","tone":"admin","audience":["admin"],"data":{}},
   {"name":"person-edit","icon":"edit","label":"Edit","note":"their details","tone":"admin","audience":["admin"],"data":{"id":"personId","name":"title"}},

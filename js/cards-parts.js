@@ -476,9 +476,6 @@ function cardPartsOrder_(k) {
   const first = c.parts.findIndex(p => at(p) >= 0);
   return c.parts.slice(0, first).concat(asked, c.parts.slice(first).filter(p => at(p) < 0));
 }
-/* ANY OTHER PART IS A FIELD (the one card rule, docs/root-plan.md): its value as a line, if the viewer may see it (`sees_`, access.js). */
-const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || (Array.isArray(v) && !v.length) || !sees_({ kind: k }, p) ? null
-  : { type: 'text', text: String(p).replace(/_/g, ' ') + ': ' + (Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? '' : String(v)) }; };
 const personBody_ = (r, live, k) => cardPartsOrder_(k).flatMap(p => [].concat((PERSON_PARTS_[p] || fieldPart_(p))(r, live, k))).filter(Boolean);
 /* ONE QUESTION BODY (CARD SHAPES, Learning: Question): its kind's `card.question` says it as data. `stem` names the hook that draws its stem's */
 /* figure (the card's picture); `box` the embed that draws its words and the one answer box (its look and tool); `actions` the hook for Check, */
