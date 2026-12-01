@@ -19,11 +19,16 @@ const roleHides_ = (prices, admin, u = USER) => (typeof may_ === 'function' && !
 const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.prices, h.admin, u); };
 /* A ROW AS THE VIEWER MAY SEE IT: a copy without those fields, so no drawer can print one. */
 const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };
+/* AND ONLY A FIELD THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd. */
+const viewerPart_ = (u = USER) => typeof may_ !== 'function' || !u ? 'anyone' : may_('admin', u) ? 'admin' : may_('staff', u) ? 'staff' : !may_('grownUp', u) ? 'child' : 'member';
+const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, k = (x || {}).kind;
+  const spec = { end: (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {} }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
+  return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
 /* MAY THIS VIEWER SEE IT: a record, or (with `field`) one of its fields. Signed in, every record the backend sent is theirs to see; signed out,
    only what a row opens to `anyone` — a guest is never handed anybody's own data. */
 function sees_(x, field, u = USER) {
   if (!x) return false;
-  if (field) return kindHides_(x.kind, u).indexOf(field) === -1;
+  if (field) return kindHides_(x.kind, u).indexOf(field) === -1 && fieldServes_(x, field, u);
   if (u) return true;
   return readable_('anyone', x);
 }

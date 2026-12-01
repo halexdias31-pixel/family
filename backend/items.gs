@@ -98,9 +98,12 @@ function itemHidden_(spec, v) {
     return false;
   };
 }
+/* AND ONLY THE FIELDS THEIR PART SERVES (js/shared.js partSees_): a non-party is not sent a field whose derived end is not theirs. */
+const itemPart_ = v => !v.row ? 'anyone' : v.admin ? 'admin' : v.staff ? 'staff' : v.child ? 'child' : 'member';
 function itemShape_(spec, data, v) {
-  const hidden = itemHidden_(spec, v), out = {};
-  Object.keys(data).forEach(f => { if (f.charAt(0) !== '_' && !hidden(f)) out[f] = data[f]; });
+  const hidden = itemHidden_(spec, v), out = {}, part = itemPart_(v);
+  const party = v.admin || partyTo_(data, [v.id].concat(v.family || []));
+  Object.keys(data).forEach(f => { if (f.charAt(0) !== '_' && !hidden(f) && (party || partSees_(part, fieldEnd_(spec, f)))) out[f] = data[f]; });
   return out;
 }
 

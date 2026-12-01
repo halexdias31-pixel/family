@@ -46,7 +46,7 @@ const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u
 /* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
    a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons, true-now */
 const cardMarkup_ = v => typeof v === 'string' && /^\s*<(svg|[a-z][a-z0-9]*[\s>])/i.test(v);
-const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p]) && cardHides_(x).indexOf(p) === -1 && sees_({ kind: x.kind }, p));
+const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p]) && cardHides_(x).indexOf(p) === -1 && sees_(x, p));
 const card_ = (x, same) => { const pics = cardPics_(x), f = cardFace_(x, same, cardHides_(x).concat(pics)), rest = cardRest_(x, cardHides_(x).concat(pics), same).filter(b => b.text !== f.head), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
   return '<article class="card">' + (rest.length ? '<details><summary><h3>' + h + '</h3></summary>' + rest.map(b => '<p>' + esc(b.text) + '</p>').join('') + '</details>' : '<h3>' + h + '</h3>')
     + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: learn */

@@ -24,6 +24,28 @@ function cardFields(j) {
    - site: it has no rows but the site's own code (its source a js/ file or tiers.json): the site itself, used in the fewest steps (`should`);
    - business: its rows are for no one but the admins (`audience` empty): the business that pays for itself (`pays`). because: persons */
 const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
+/* EACH FIELD'S END, DERIVED (consequence pass, 1 Dec: a viewer sees only the fields that serve their part). No field types its end; by the
+   first rule that holds:
+   - '' (who it is, every viewer): the row's id or owner columns, a `*_id`, or a column another kind of the same tab shows to anyone (the
+     people tab's public face, the tutor card: name, handle, photo);
+   - exchange: a money field (the kind's `see.hide.prices`): what pays for itself (`pays`);
+   - a link: a field named for a kind (`tutor`, `venue`, `subject`, `level`) or its `_id` serves that kind's end;
+   - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons, pays, lawful */
+function fieldEndsOf(K, end) {
+  const fieldsOf = v => { const sh = v.sheet || {}; return [...new Set([].concat(sh.columns || [], sh.show || [], sh.id || [], sh.owner || [],
+    Array.isArray(v.fields) ? v.fields.map(f => f.f) : Object.keys(v.fields || {}), ((v.see || {}).hide || {}).prices || [], ((v.see || {}).hide || {}).admin || []))]; };
+  const open = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, t = (v.sheet || {}).tab; if (t && [].concat(v.audience || []).indexOf('anyone') !== -1)
+    ((v.sheet || {}).show || []).forEach(f => { (open[t] = open[t] || new Set()).add(f); }); });
+  const out = {};
+  Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {}, money = ((v.see || {}).hide || {}).prices || [], own = {};
+    fieldsOf(v).forEach(f => {
+      const link = String(f).replace(/_ids?$/, '');
+      const e = [].concat(sh.id || [], sh.owner || []).indexOf(f) !== -1 || /_id$/.test(f) && !K[link] || (open[sh.tab] && open[sh.tab].has(f)) ? ''
+        : money.indexOf(f) !== -1 ? 'exchange' : K[link] && end[link] ? end[link] : end[k];
+      if (e !== end[k]) own[f] = e; });
+    if (Object.keys(own).length) out[k] = own; });
+  return out;
+}
 function endsOf(K) {
   const F = k => { const v = K[k] || {}, sh = v.sheet || {};
     return new Set([].concat(sh.columns || sh.cols || [], sh.owner || [], ((v.list || {}).fields || []).map(f => f.f), Object.keys(v.fields || {}), (v.find || {}).facets || [], (v.facets || []).map(f => f.field))); };
@@ -74,7 +96,7 @@ function run() {
   const E = endsOf(j.kinds || {}); E.none.forEach(k => bad.push(k + ': no end derived from its fields or links (persons: a person does things for an end)'));
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: ENDS, endOf: E.end }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: ENDS, endOf: E.end, fieldEnd: fieldEndsOf(j.kinds || {}, E.end) }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* THE CARDS' ACTIONS (UI derive, owner 29 Nov, axiom 4): each kind's kinds.json `actions` {name, icon, label, audience, tone}, drawn by kcActRow_. */
     + 'const ACTION_CARDS = ' + JSON.stringify(SD.actionCards()) + ';\n'
@@ -90,7 +112,7 @@ function run() {
   if (have !== want) fs.writeFileSync(file, want);
   return have !== want;
 }
-module.exports = { run, endsOf, ENDS };
+module.exports = { run, endsOf, fieldEndsOf, ENDS };
 main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the doors derived from each kind audience'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**"], "writes": ["js/kinds.js"]};

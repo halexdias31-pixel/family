@@ -93,6 +93,9 @@ function kindParts() {
     ...['fields', 'match', 'toggle', 'idPrefix', 'append', 'world'].filter(w => v[w] !== undefined).map(w => ({ [w]: v[w] }))); };
   Object.entries(j.kinds).forEach(([k, v]) => take(k, v));
   Object.entries(j.stored || {}).forEach(([k, v]) => take(k, v));
+  /* EACH KIND'S END AND ITS FIELDS' ENDS (tools/kinds.js endsOf, fieldEndsOf): items.gs sends a viewer only the fields their part serves. */
+  const KD = require('./kinds.js'), E = KD.endsOf(j.kinds), FE = KD.fieldEndsOf(j.kinds, E.end);
+  Object.keys(kinds).forEach(k => { if (E.end[k]) kinds[k].end = E.end[k]; if (FE[k]) kinds[k].fieldEnd = FE[k]; });
   const L = j.ledger;
   return '/* from data/settings/kinds.json kinds/stored/ledger: each kind\'s sheet, see and edit */\nconst ITEM_STORE_KINDS = '
     + JSON.stringify({ moved: L.moved || [], never: L.never, items: L.items, events: L.events, kinds }) + ';\n'
