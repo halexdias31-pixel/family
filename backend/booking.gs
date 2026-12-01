@@ -191,33 +191,6 @@ function jobAgreed_(jobId) {
   const ok = [BM.AGREED, BM.PAYING, BM.BOOKED];
   return ps.some(p => p.role === 'client') && ps.every(p => ok.indexOf(p.status) !== -1);
 }
-/* ---------- A DISCOUNT IS AN ADMIN'S, AND A CODE IS ITS OWN ROW'S § */
-function discountRefusal_(body, isAdmin, codeRow, today) {
-  const f = ['discountType', 'discountValue', 'discountCode', 'discountAbsorbedBy'];
-  if (!f.some(k => S((body || {})[k]) !== '')) return '';
-  if (!isAdmin) return 'Only @family. gives a discount. Nothing was sent.';
-  const type = S(body.discountType);
-  if (type !== '%' && type !== '£') return 'A discount is a % or £. Nothing was sent.';
-  const value = N(body.discountValue);
-  if (!(value > 0) || (type === '%' && value > 100)) return 'That discount is not a number this can take. Nothing was sent.';
-  const by = S(body.discountAbsorbedBy);
-  if (by && by !== 'Business' && by !== 'Shared with tutor') return 'A discount is absorbed by the business or shared with the tutor. Nothing was sent.';
-  const code = S(body.discountCode);
-  if (!code || !codeRow) return '';
-  if (!ON_(codeRow.active)) return 'The code ' + code + ' is switched off. Nothing was sent.';
-  const ends = S(codeRow.expires) ? sheetDate(codeRow.expires) : null;
-  if (ends && today && ends.getTime() < new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) {
-    return 'The code ' + code + ' has expired. Nothing was sent.';
-  }
-  if (N(codeRow.max_uses) > 0 && N(codeRow.used) >= N(codeRow.max_uses)) {
-    return 'The code ' + code + ' has been used all ' + N(codeRow.max_uses) + ' times. Nothing was sent.';
-  }
-  if (S(codeRow.type) && (S(codeRow.type) !== type || N(codeRow.value) !== value)) {
-    return 'The code ' + code + ' is ' + (S(codeRow.type) === '%' ? N(codeRow.value) + '%' : fmtMoney_(N(codeRow.value)))
-         + ', not what was sent. Nothing was sent.';
-  }
-  return '';
-}
 
 /** Derived. A tutor is Confirmed once a client has accepted them. */
 function tutorStatusOf(jobId) {
@@ -609,16 +582,6 @@ function gateDenied_(need, body) {
   return '';
 }
 
-/* ---------- FINDING ONE ROW BY ITS OWN NAME § */
-function rowById_(t, idColumn, id, fallbackRow) {
-  const want = S(id);
-  if (want && t.headers.indexOf(idColumn) >= 0) {
-    const hit = t.rows.find(r => S(r[idColumn]) === want);
-    if (hit) return hit;
-  }
-  if (fallbackRow) return t.rows.find(r => r._row === Number(fallbackRow)) || null;
-  return null;
-}
 
 /* ---------- INVITATIONS § */
 
@@ -659,18 +622,6 @@ function busyHours(tutorName, from, to) {
 const DAY_CODE_ = { monday: 'm', mon: 'm', tuesday: 'tu', tue: 'tu', wednesday: 'w', wed: 'w',
                     thursday: 'th', thu: 'th', friday: 'f', fri: 'f',
                     saturday: 'sa', sat: 'sa', sunday: 'su', sun: 'su' };
-function bookingCodes_(body) {
-  const sent = slotCodes_(body.slots);
-  if (sent.length) return sent;
-  const from = Number(String(fmtTime(body.time)).split(':')[0]);
-  if (!S(body.time) || !isFinite(from)) return [];
-  const hours = Math.max(1, N(body.hours) || 1);
-  const out = [];
-  S(body.day).split(',').map(x => DAY_CODE_[norm(x)]).filter(Boolean).forEach(d => {
-    for (let h = from; h < from + hours; h++) out.push(d + String(h).padStart(2, '0'));
-  });
-  return out;
-}
 
 /* ---------- THE CODES A REQUEST SENDS, READ STRICTLY § */
 function slotCodes_(v) {
@@ -716,25 +667,9 @@ function spaceBusy(label, from, to) {
   return out;
 }
 
-/* A BOOKING MUST NOT LAND ON A ROOM ALREADY TAKEN (434): two families were both accepted for one room at one hour. */
-function roomClashRefusal_(body) {
-  const label = S(body.location);
-  const dates = S(body.dates).split(',').map(sheetDate).filter(Boolean).sort((a, b) => a - b);
-  const busy = spaceBusy(label, dates[0], dates[dates.length - 1]);
-  const taken = bookingCodes_(body).filter(c => busy[c]);
-  if (!taken.length) return '';
-  return label + ' is already booked at ' + taken.slice(0, 3).map(codeSaid_).join(', ')
-    + (taken.length > 3 ? ' and ' + (taken.length - 3) + ' more' : '') + ' in those weeks. Pick other hours, or another room.';
-}
 
 /* ---------- THE BACKFILL: EVERY OLD JOB GETS ITS slot_codes (434) ---------- */
 
-/* A CODE AS A PERSON SAYS IT — `m16` is `Monday 16:00`. */
-function codeSaid_(c) {
-  const p = String(c).replace(/\d+$/, ''), h = String(c).slice(p.length);
-  const day = Object.keys(DAY_CODE_).find(k => DAY_CODE_[k] === p && k.length > 3) || p;
-  return day.charAt(0).toUpperCase() + day.slice(1) + ' ' + h + ':00';
-}
 
 /* THE LIFE OF A WAITLIST THE NUMBERS ARE HERE AND NOWHERE ELSE. § */
 const WAIT = {

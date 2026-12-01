@@ -617,14 +617,6 @@ function typedKids_(personRow) {
 /* `for_children` AS IT MAY BE KEPT: each name the phone sent that is one of the booker's typed-only
    children (`typedKids_`) becomes what `childNamesOf` offers for her; the rest as sent. Empty stays
    empty — a booking for yourself. */
-function kidsForJob_(kids, booker) {
-  const list = S(kids).split(/[,\n]/).map(x => x.trim()).filter(Boolean);
-  if (!list.length || !booker) return S(kids);
-  const typed = {};
-  typedKids_(booker).forEach(k => { typed[key(k.typed)] = k.shown; });
-  if (!Object.keys(typed).length) return S(kids);
-  return list.map(x => (typed[key(x)] !== undefined ? typed[key(x)] : x)).join(', ');
-}
 
 /** The children who accepted this parent. */
 function acceptedChildren(personId) {
@@ -1089,13 +1081,6 @@ function kidNamesBare_(idx) {
   return Object.assign({}, idx, { said: off(idx.said), whole: whole, wholeAny: Object.keys(whole).length > 0 });
 }
 
-/* WHOEVER IS ACTUALLY REACHABLE as an admin. § */
-function adminName_() {
-  const named = findPerson(ADMIN_NAME);
-  if (named && S(named.email) && whoMay_(named, 'admin')) return personDisplayName(named);
-  const other = read(TAB.people).rows.find(r => whoMay_(r, 'admin') && S(r.email));
-  return other ? personDisplayName(other) : ADMIN_NAME;
-}
 
 /* ---------- AN ADDRESS NOBODY HAS PROVED REACHES THIS PERSON § */
 function addressPending_(r) { return S(r && r.verified).toUpperCase() === 'PENDING'; }
