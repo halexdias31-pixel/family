@@ -272,7 +272,7 @@ function itemWorldGet_(url) {
   for (let n = 0; ; n++) {
     let res = null;
     try { res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { Accept: 'application/json', 'User-Agent': 'family-site/1 (items save)' } }); } catch (err) { if (n) throw err; }
-    if (res && res.getResponseCode() < 500) return JSON.parse(res.getContentText());
+    if (res && Math.floor(res.getResponseCode() / 100) !== 5) return JSON.parse(res.getContentText());
     if (n) throw new Error('Wikidata ' + (res ? res.getResponseCode() : 'timeout'));
   }
 }
@@ -296,7 +296,7 @@ function itemWorldEntities_(title, year) {
   const found = (itemWorldGet_(API + 'action=wbsearchentities&type=item&language=en&limit=10&search=' + enc(title)).search || []).map(h => h.id);
   const pages = [title, title + ' (film)'].concat(year ? [title + ' (' + year + ' film)'] : []).join('|');
   const byPage = Object.keys(itemWorldGet_(API + 'action=wbgetentities&props=info&sites=enwiki&titles=' + enc(pages)).entities || {}).filter(id => /^Q/.test(id));
-  const ids = byPage.concat(found).filter((id, i, a) => a.indexOf(id) === i).slice(0, 50);
+  const ids = byPage.concat(found).filter((id, i, a) => a.indexOf(id) === i);
   if (!ids.length) return [];
   const E = itemWorldGet_(API + 'action=wbgetentities&props=claims&ids=' + ids.join('|')).entities || {};
   const vals = (e, p) => ((e.claims || {})[p] || []).map(c => (c.mainsnak.datavalue || {}).value).filter(x => x !== undefined);
