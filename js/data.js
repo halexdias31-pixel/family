@@ -208,7 +208,7 @@ const KEEP = {
   favs: { scope: 'user', clearOnSignOut: true },
   surfaceFace: { scope: 'user', clearOnSignOut: true },
   familyCardEdit: { scope: 'user', clearOnSignOut: true },
-  'payload:kept': { scope: 'user', clearOnSignOut: true },
+  'payload:kept': { scope: 'user', clearOnSignOut: true, build: true },
   'kept:': { scope: 'user', clearOnSignOut: true },
   /* THE OLD ASSISTANT'S THREAD (Messages went 25 Nov): still cleared on sign-out from devices that kept one. */
   'asst:': { scope: 'user', clearOnSignOut: true },
@@ -220,13 +220,14 @@ const KEEP = {
   'draft:': { scope: 'user', ttl: 30 * 24 * 60 * 60 * 1000 },
   familyGone: { scope: 'device', ttl: 60 * 60 * 1000 }, familyGoneKeys: { scope: 'device' }, familySwitched: { scope: 'device' },
   familyDevice: { scope: 'device' }, familyField: { scope: 'device' }, came_from: { scope: 'device' },
-  familyTab: { scope: 'device' }, familyTabAt: { scope: 'device' }, 'arrival:shape': { scope: 'device' }, familyAheadSlow: { scope: 'device' },
+  familyTab: { scope: 'device', build: true }, familyTabAt: { scope: 'device', build: true }, 'arrival:shape': { scope: 'device', build: true }, familyAheadSlow: { scope: 'device', build: true },
+  familyBuild: { scope: 'device' },
   familyCart: { scope: 'device' }, familyHelpHand: { scope: 'device' }, familyLayout: { scope: 'device' }, familyRules: { scope: 'device' },
   familyWords: { scope: 'device' }, speedWpm: { scope: 'device' }, speedDraft: { scope: 'device' },
   /* gone: old keys only ever removed */
   'mark-sound': { scope: 'device' }, 'voice:name': { scope: 'device' },
   splashAnims: { scope: 'device' }, splashOff: { scope: 'device' }, 'splashAnim:': { scope: 'device' },
-  familyVerify: { scope: 'session' }, familyPaid: { scope: 'session' },
+  familyVerify: { scope: 'session' }, familyPaid: { scope: 'session' }, familyVersionTo: { scope: 'session' },
 };
 const KEEP_ODD = new Set();
 function keepSpec_(k) {
@@ -265,6 +266,14 @@ const keep_ = {
     });
   },
 };
+/* ---------- STORED STATE CARRIES ITS VERSION (owner, 1 Dec): a key marked `build: true` is what one build worked out (a screen's
+   shape, a kept reply), never a person's own work; when the build stamp differs from the one it was kept under, they all go, once. */
+(function keepBuild_() {
+  const now = String(window.BUILD_STAMP || '');
+  if (!now || keep_.get('familyBuild') === now) return;
+  Object.keys(KEEP).filter(n => KEEP[n].build).forEach(n => (n.slice(-1) === ':' ? keep_.keys(n) : [n]).forEach(k => keep_.del(k)));
+  keep_.put('familyBuild', now);
+})();
 /* THE SIGN-IN KEPT ON THIS PHONE, never its PIN; false when storage is blocked, and the sign-in still holds for this visit. */
 function saveUser_() {
   try { return keep_.put('familyUser', JSON.stringify(USER, (n, v) => (n && draftNever_(n) ? undefined : v))); } catch (e) { return false; }
