@@ -53,7 +53,6 @@ function answerSay_(facet, v) {
 }
 
 /* ONE ORDER FOR EVERY FACET'S ANSWERS, BY WHAT THEY ARE (396): § */
-const ROMAN_SAY = /^(x{0,3})(ix|iv|v?i{0,3})$/i;
 const yearKey_ = v => (/^(?:19|20)\d{2}$/.test(v) ? Number(v) : null);
 const dateKey_ = v => {
   const m = /^([A-Za-z]+)\s+((?:19|20)\d{2})$/.exec(String(v));
@@ -66,29 +65,15 @@ const dateKey_ = v => {
 /* YOUR ACCOUNT (owner, 30 Nov, T1/T3): your @handle chip opens it; its doors are kinds.json `doors` marked `account` (the Docket, Settings), then Sign out. */
 const ACCOUNT_ORDER = ITEM_KINDS.doors.filter(d => d.account).map(d => d.name);
 const ACCOUNT = { open: false };
-/* THE DOORS' OWN MENUS IN THE OWNER'S ORDER (batch C): account types, who. */
-/* ONE LEVEL LADDER (owner, 17 Nov: KS3 and GCSE side by side in the alphabet felt wrong): a Level menu steps up settings.json `levels.list`
-   by rung; a level off the ladder (rung 0) stands just below the rung that shares its key stage (AS before A-Level, 11+ before SATs), else after the ladder. */
-/* NOW THE SCHOOL YEARS' ORDER (owner, 30 Nov): find-levels.js LEVEL_LADDER_, from data/settings/isced.json `school`; said as the menu says them too. */
-const LADDER_ORDER = LEVEL_LADDER_();
-/* because: world:isced */
-const ANSWER_ORDERS = [LADDER_ORDER, EXAM_ORDER_];
 function answerCmp_(texts) {
   const every = test => texts.length > 0 && texts.every(test);
   if (every(t => yearKey_(t) !== null)) return (a, b) => yearKey_(b) - yearKey_(a);
   if (every(t => dateKey_(t) !== null)) return (a, b) => dateKey_(b) - dateKey_(a);
   if (every(t => /^-?\d+(?:\.\d+)?$/.test(t))) return (a, b) => Number(a) - Number(b);
   if (every(t => MONTH_NAMES.indexOf(t) !== -1)) return (a, b) => MONTH_NAMES.indexOf(a) - MONTH_NAMES.indexOf(b);
-  if (every(t => !!t && ROMAN_SAY.test(t))) return (a, b) => romanVal_(a.toLowerCase()) - romanVal_(b.toLowerCase());
-  /* ERAS IN TIME ORDER (459), not the alphabet's. */
-  const era = t => HIST_ERAS.findIndex(e => e.name === t);
-  if (every(t => era(t) !== -1)) return (a, b) => era(a) - era(b);
-  for (const list of ANSWER_ORDERS) {
-    if (list.length && every(t => list.indexOf(t) !== -1)) return (a, b) => list.indexOf(a) - list.indexOf(b);
-  }
   /* A SPEC'S NUMBERED HEADINGS IN THE SPEC'S ORDER (16 Nov): 4.2 before 4.10. */
   if (every(t => /^\d+(?:\.\d+)+ /.test(t))) return (a, b) => specNumCmp_(a, b);
-  /* NO ORDER OF ITS OWN (owner, 1 Dec): the answers stand by the share of what is left each holds, largest first (the same count that picks the question); null says so. */
+  /* NO HAND-KEPT LISTS (root plan, 1 Dec): a value's own order (a number, a date, a month, a numbered heading) or else, with NO ORDER OF ITS OWN (owner, 1 Dec): the answers stand by the share of what is left each holds, largest first (the same count that picks the question); null says so. */
   return null;
 }
 
