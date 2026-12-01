@@ -99,7 +99,7 @@ function itemHidden_(spec, v) {
   };
 }
 /* AND ONLY THE FIELDS THEIR PART SERVES (js/shared.js partSees_): a non-party is not sent a field whose derived end is not theirs. */
-const itemPart_ = v => !v.row ? 'anyone' : v.admin ? 'admin' : v.staff ? 'staff' : v.child ? 'child' : 'member';
+const itemPart_ = v => !v.row ? '' : v.admin ? 'admin' : v.staff ? 'tutor' : v.child ? 'student' : 'client';
 function itemShape_(spec, data, v) {
   const hidden = itemHidden_(spec, v), out = {}, part = itemPart_(v);
   const party = v.admin || partyTo_(data, [v.id].concat(v.family || []));

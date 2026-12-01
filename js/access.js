@@ -20,7 +20,7 @@ const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return r
 /* A ROW AS THE VIEWER MAY SEE IT: a copy without those fields, so no drawer can print one. */
 const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };
 /* AND ONLY A FIELD THEIR PART SERVES (js/shared.js partSees_; the backend's itemShape_ is the guard): its end from ITEM_KINDS.fieldEnd. */
-const viewerPart_ = (u = USER) => typeof may_ !== 'function' || !u ? 'anyone' : may_('admin', u) ? 'admin' : may_('staff', u) ? 'staff' : !may_('grownUp', u) ? 'child' : 'member';
+const viewerPart_ = (u = USER) => typeof may_ !== 'function' || !u ? '' : may_('admin', u) ? 'admin' : may_('staff', u) ? 'tutor' : !may_('grownUp', u) ? 'student' : 'client';
 const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, k = (x || {}).kind;
   const spec = { end: (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {} }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
