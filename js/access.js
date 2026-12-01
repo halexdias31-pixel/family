@@ -3,8 +3,6 @@
    The backend's gate is the real guard (it never sends a child's data to anyone but the child, parents, tutors, admins); this only decides
    what is drawn of what was sent. because: persons (what is known about a person is theirs), lawful */
 
-/* THE AGE OF MAJORITY IN UK LAW. because: lawful */
-const ADULT_AGE_ = 18;
 const kindSee_ = k => ((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[k] || {}).see || {});
 /* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */
 const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[m ? m.kind : (x || {}).kind]);
