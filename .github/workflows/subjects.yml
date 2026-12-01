@@ -6,7 +6,7 @@ on:
     - cron: '41 3 * * 1'
   push:
     branches: [main]
-    paths: ['tools/subjects.js']
+    paths: ['tools/subjects.js', 'tools/oldest-living.js']
   workflow_dispatch:
 concurrency: { group: subjects, cancel-in-progress: true }
 permissions: { contents: write }
@@ -19,8 +19,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/subjects.js --fetch
+      - run: node tools/oldest-living.js --fetch
       - run: |
-          git add data/settings/subjects-register.json js/shared.js
+          git add data/settings/subjects-register.json data/settings/oldest-living.json js/shared.js
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Subjects: Ofqual's register, weekly (tools/subjects.js)"
           git push

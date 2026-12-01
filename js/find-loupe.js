@@ -530,16 +530,16 @@ const PROT_FS = 7.5, PROT_FS_IN = 6.5;
 let PROT_SVG = '';
 function padProtSvg_() {
   if (PROT_SVG) return PROT_SVG;
-  const R = 100, cx = 100, cy = 100, P = (r, d) => { const t = (180 - d) * Math.PI / 180; return [(cx + r * Math.cos(t)).toFixed(2), (cy - r * Math.sin(t)).toFixed(2)]; };
+  const R = 100, cx = 100, cy = 100, P = (r, d) => { const t = (HALF_TURN - d) * Math.PI / HALF_TURN; return [(cx + r * Math.cos(t)).toFixed(2), (cy - r * Math.sin(t)).toFixed(2)]; };
   let ticks = '';
   const nums = [];
-  for (let d = 0; d <= 180; d++) {
+  for (let d = 0; d <= HALF_TURN; d++) {
     const len = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = P(R, d), b = P(R - len, d);
     ticks += `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
     if (d % 10 === 0) {
       const o = P(R - 19, d), i = P(R - 31, d);
       /* IN THE DRAWING'S OWN UNITS (owner, 16 Nov: "Protractor's broken"): a page-sized font in a 216-unit box made every number run into the next */
-      nums.push({ el: 'text', a: { x: o[0], y: o[1], 'font-size': PROT_FS }, text: d }, { el: 'text', a: { class: 'qprot-in', x: i[0], y: i[1], 'font-size': PROT_FS_IN }, text: 180 - d });
+      nums.push({ el: 'text', a: { x: o[0], y: o[1], 'font-size': PROT_FS }, text: d }, { el: 'text', a: { class: 'qprot-in', x: i[0], y: i[1], 'font-size': PROT_FS_IN }, text: HALF_TURN - d });
     }
   }
   PROT_SVG = cardBlock_({ type: 'drawing', node: { el: 'svg', a: { viewBox: '-8 -26 216 134', 'aria-hidden': 'true' }, kids: [
@@ -589,8 +589,8 @@ document.addEventListener('pointermove', e => {
   const st = padProtOf_(g.k);
   if (g.turn) {
     const cx = g.r.left + st.x / 100 * g.r.width, cy = g.r.top + st.y / 100 * g.r.height;
-    let a = Math.round(Math.atan2(e.clientX - cx, cy - e.clientY) * 180 / Math.PI);
-    [-180, -90, 0, 90, 180].forEach(s => { if (Math.abs(a - s) <= PROT_SNAP_DEG) a = s; });
+    let a = Math.round(Math.atan2(e.clientX - cx, cy - e.clientY) * HALF_TURN / Math.PI);
+    [-HALF_TURN, -90, 0, 90, HALF_TURN].forEach(s => { if (Math.abs(a - s) <= PROT_SNAP_DEG) a = s; });
     st.a = a;
   } else {
     st.x = Math.max(0, Math.min(100, g.sx + (e.clientX - g.x0) / g.r.width * 100));
