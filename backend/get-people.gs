@@ -34,7 +34,7 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     focus: S(r.focus).split(/[,\n]/).map(x => x.trim()).filter(Boolean),
     xp: N(r.xp), credits: N(r.credits),
     /* THE GAPS IN THEIR DOCKET (owner, 29 Nov: booking.gs tutorAvail_), and the lesson lengths those free blocks allow. */
-    avail: availGridOut(tutorAvail_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)),
+    avail: availGridOut(tutorHoursSaid_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)),
     /* WHAT THEY ARE ALREADY TEACHING, as the same `m16` codes — so the booking grid can show an hour as taken WITHOUT the tutor's own availability having been edited. § */
     busy: busyHours(personDisplayName(r)),
     /* ---------- THE SAME SUBJECT TWICE IS ONE SUBJECT § */

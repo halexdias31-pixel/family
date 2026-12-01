@@ -3,6 +3,11 @@ function tutorAvail_(r) {
   const id = S(r && r.person_id), now = lsIso_(Math.floor(Date.now() / 6e4));
   return availFromGapsPure_(docketItemsOf_(r), id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], now);
 }
+/* THE HOURS A PROFILE SAYS (audit 1 Dec, item 10): only gaps in a Docket the tutor has filled; an empty Docket is no stored hours, so none are said. */
+function tutorHoursSaid_(r) {
+  const id = S(r && r.person_id), has = docketItemsOf_(r).length || (id && allLessons_().some(x => S(x.ls.tutorId) === id));
+  return has ? tutorAvail_(r) : '';
+}
 /* WHAT A TUTOR IS DOING ON THE ACTUAL DATES (owner, 29 Nov: per date, never a weekly pattern): every occurrence, up to `untilDay`, of each
    timed Docket event (its own start, rrule UNTIL/COUNT, exdates and moves: lessonOccurPure_; its `minutes`, else an hour; a bare day the whole
    day) and of each lesson they teach (its own `dates`, less its cancelled ones). [[from, to]] in minutes. Pure. */
