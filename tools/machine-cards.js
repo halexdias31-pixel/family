@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-/* @step fast — data/machine/cards.json (the papers workflow's minted cards, downloaded by the deploy) -> data/questions.json: each new paper's rows appended */
+/* @step fast — data/machine/cards.json (the minted cards, read from the Ledger by the deploy) -> data/questions.json: each new paper's rows appended */
 /* @family. — tools/machine-cards.js NEW PAPERS REACH THE SITE BY THEMSELVES (L11). tools/paper-parse.js --words mints the cards of a crawled
-   paper no row holds yet (its document row and one row a part, by the one id scheme); .github/workflows/papers.yml keeps them as the
-   `machine-cards` artifact and .github/workflows/pages.yml downloads it to data/machine/cards.json (git-ignored) before this step. A row is
-   added only when its id is new and its paper holds no row: no existing id or row ever changes. No file, nothing done. because: derived */
+   paper no row holds yet (its document row and one row a part, by the one id scheme) and sends them with their words to the Ledger, their
+   source (backend/library-machine.gs). The deploy and the papers run (.github/workflows/pages.yml, papers.yml) read them back from it
+   (`?cards=machine`) to data/machine/cards.json (git-ignored) before this step. A row is added only when its id is new and its paper holds
+   no row: no existing id or row ever changes. No file, nothing done. because: derived */
 'use strict';
 const fs = require('fs'), path = require('path');
 const IM = require('./lib/import.js');

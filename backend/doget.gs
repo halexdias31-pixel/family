@@ -22,6 +22,8 @@ function doGet(e) {
     /* `?alarm=ci&run=<id>`: a red workflow on main, checked against GitHub itself (nightly.gs alarmFromCi_). */
     if (p.alarm != null) return jsonRaw_(JSON.stringify(alarmFromCi_(p)));
     /* `?quota=1`: last night's percentages of the daily limits, numbers only (nightly.gs quotaNightly; tools/quota.js warns in CI). */
+    /* `?cards=machine`: the minted cards, from the Ledger (library-machine.gs libMachineCards_), for the deploy's build; public cards only. */
+    if (S(p.cards) === 'machine') return jsonRaw_(JSON.stringify(libMachineCards_()));
     if (p.quota != null) return jsonRaw_(PropertiesService.getScriptProperties().getProperty('QUOTA_REPORT') || '{}');
 
     /* WHO IS LOOKING, AND IT IS THE SESSION TOKEN THAT SAYS SO THIS FUNCTION DECIDED WHO YOU ARE FROM `?name=`. § */

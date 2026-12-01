@@ -43,13 +43,13 @@ jobs:
       - name: Install the build tools
         if: steps.tip.outputs.go == '1'
         run: npm ci --no-audit --no-fund
-      # NEW PAPERS' CARDS (tools/machine-cards.js): the last papers run's minted cards, if any; the build adds the new rows.
-      - name: The papers workflow's new cards
+      # NEW PAPERS' CARDS (tools/machine-cards.js): read from the Ledger, their source (backend/library-machine.gs); the build adds the new rows.
+      - name: The minted cards, from the Ledger
         if: steps.tip.outputs.go == '1'
-        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          id=$(gh api "repos/${{ github.repository }}/actions/workflows/papers.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
-          [ -n "$id" ] && gh run download "$id" -n machine-cards -D data/machine || echo "::notice::no minted cards"
+          api=$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1); mkdir -p data/machine
+          curl -sSfL "$api?cards=machine" -o data/machine/cards.json && node -e 'if(!Array.isArray(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))))process.exit(1)' data/machine/cards.json \
+            || { rm -f data/machine/cards.json; echo "::warning::the Ledger's minted cards could not be read"; }
       - name: Build (generators, bundles, stamp)
         if: steps.tip.outputs.go == '1'
         env:

@@ -1,11 +1,12 @@
 /* @family. — backend/library-machine.gs THE MACHINE'S PAST PAPERS INTO THE LEDGER (L11, owner 30 Nov: nothing waits on a person).
    The papers workflow (.github/workflows/papers.yml) reads each public paper and its mark scheme (tools/paper-parse.js --words) and posts
    the words of every paper that came through whole here. This door takes only that: question words (html, answer) under ids the Ledger
-   already holds, or under a new paper's ids the pack vouches for in `cards.questions` (minted by the parser; their public cards reach the
-   site through the deploy, tools/machine-cards.js), nothing else, from a caller holding the CI key. The key is never stored: the deploy writes only its hash (CI_KEY_HASH,
-   backend/ci-key.gs, made from the deploy's own credentials and never committed), so it changes whenever those do. The words then go in
-   through the one importer (libImport_: checked, written, read back, all or nothing), which replaces the hand-made words; `accept` and every
-   field not sent are kept. */
+   already holds, and a new paper's cards (`card`: the public card as JSON text, minted by the parser) under ids the pack vouches for in
+   `cards.questions`. THE LEDGER IS THE MINTED CARDS' SOURCE (said once, here): `?cards=machine` (libMachineCards_) serves them, and the
+   deploy and the papers run read them from it into the build (tools/machine-cards.js). Nothing else, and only from a caller holding the CI
+   key. The key is never stored: the deploy writes only its hash (CI_KEY_HASH, backend/ci-key.gs, made from the deploy's own credentials and
+   never committed), so it changes whenever those do. The rows then go in through the one importer (libImport_: checked, written, read
+   back, all or nothing), which replaces the hand-made words; `accept` and every field not sent are kept. */
 function postLibImportMachine_(body) {
   return jsonTry_(() => {
     const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';
@@ -14,16 +15,42 @@ function postLibImportMachine_(body) {
       .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
     if (got !== want) return { error: 'refused' };
     const pack = body.pack || {}, files = pack.files || {}, rows = files.questions || [];
-    const vouch = pack.cards ? pack.cards.questions : [], have = {};
-    rows.forEach(r => { if (r) have[String(r.id)] = 1; });
+    const vouch = pack.cards ? pack.cards.questions : [], carded = {};
+    rows.forEach(r => { if (r && r.card != null) carded[String(r.id)] = 1; });
     const cardsOk = (!pack.cards || (Object.keys(pack.cards).join() === 'questions' && Array.isArray(vouch))) &&
-      (vouch || []).every(c => c && Object.keys(c).join() === 'id' && have[String(c.id)]);
-    if (!cardsOk) return { error: 'cards may only vouch for ids this pack carries (cards.questions: [{id}])' };
+      (vouch || []).every(c => c && Object.keys(c).join() === 'id' && carded[String(c.id)]) &&
+      Object.keys(carded).every(id => (vouch || []).some(c => String(c.id) === id));
+    if (!cardsOk) return { error: 'cards vouch for exactly the ids this pack carries a card for (cards.questions: [{id}])' };
     /* a pack at most 300 rows, as the parser writes them (one request within Apps Script's limits). because: small */
     const only = Object.keys(files).join() === 'questions' && rows.length > 0 && rows.length <= 300 &&
-      rows.every(r => r && /^Q-/.test(String(r.id)) && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer') && typeof r.html === 'string' && r.html && typeof r.answer === 'string' && r.answer);
-    if (!only) return { error: 'this door takes question words only (id, html, answer), at most 300' };
+      rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'card') && libMachineRowOk_(r));
+    if (!only) return { error: 'this door takes question words (id, html, answer) and new cards (card) only, at most 300' };
     /* the note kept short in the log. because: small */
     return libImport_({ version: 1, note: 'machine papers: ' + String(pack.note || '').slice(0, 200), files: { questions: rows }, cards: { questions: vouch || [] } }, null);
   });
+}
+
+/* ONE ROW THE DOOR TAKES: a question's words (and its card, when new), or a new paper's document card alone. A card is the public card
+   only: its own id, a P- paper, values text or numbers, no private field (no words ride in on a card). */
+function libMachineRowOk_(r) {
+  const id = String(r.id), words = typeof r.html === 'string' && r.html && typeof r.answer === 'string' && r.answer;
+  if (r.card == null) return /^Q-/.test(id) && !!words;
+  let c = null;
+  try { c = JSON.parse(String(r.card)); } catch (err) { return false; }
+  if (!c || typeof c !== 'object' || Array.isArray(c) || c.row_id !== id || !/^P-/.test(String(c.paper_id))) return false;
+  const priv = LIB_FILES.questions.private;
+  if (Object.keys(c).some(k => priv.indexOf(k) !== -1 || (c[k] !== null && typeof c[k] === 'object'))) return false;
+  return /^Q-/.test(id) ? !!words : (id === 'D-' + c.paper_id && r.html == null && r.answer == null);
+}
+
+/* THE MINTED CARDS, from their source: every Ledger question row carrying a `card`, as the public rows (no words). Public by nature. */
+function libMachineCards_() {
+  const def = LIB_FILES.questions, sh = SpreadsheetApp.openById(ledgerId_()).getSheetByName(def.tab);
+  const last = sh ? sh.getLastRow() : 0, out = [];
+  if (last > 1) sh.getRange(2, 1, last - 1, 3 + LIB_PARTS).getValues().forEach(cells => {
+    const row = libRowIn_(cells);
+    if (!row.id || row.json.indexOf('"card"') === -1) return;
+    try { const c = JSON.parse(JSON.parse(row.json).card); if (c && c.row_id === row.id) out.push(c); } catch (err) { /* an unreadable card is left out */ }
+  });
+  return out;
 }

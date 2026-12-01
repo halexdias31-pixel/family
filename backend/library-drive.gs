@@ -220,7 +220,9 @@ function libPackApply_(parsed, memo, step) {
   const unreleased = Object.keys(parsed.cards).reduce((t, key) => t + Object.keys(parsed.cards[key]).length, 0);
   keys.forEach(key => {
     const def = LIB_FILES[key], pub = libPublicIds_(def, memo) || {}, at = index[key];
-    const gone = Object.keys(at).filter(id => !pub[id]);
+    let gone = Object.keys(at).filter(id => !pub[id]);
+    /* a minted card's row is its card's source (library-machine.gs), never emptied for the site not having it yet */
+    if (gone.length && key === 'questions') { const own = {}; libMachineCards_().forEach(c => { own[c.row_id] = 1; }); gone = gone.filter(id => !own[id]); }
     if (!gone.length) return;
     const why = libMayEmpty_(Object.keys(pub).length, parsed.declared[key], unreleased, gone.length);
     if (why) { flagged.push(def.tab + ': ' + gone.length + ' rows not in ' + def.file + ' left — ' + why); return; }
