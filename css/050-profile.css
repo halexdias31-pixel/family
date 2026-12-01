@@ -97,7 +97,8 @@
 .many-sum.is-unset { color: var(--ink); }
 /* THE TICKS SIT UNDER THE BOX, inset by the box's own padding so the words line up with the summary's,
    and a hair apart: twelve rows that touch read as one block, twelve with air read as twelve. */
-.many-list { display: grid; padding: var(--s1) var(--s0) 0 var(--s3); }
+.many-list { display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--s1) var(--s0) 0 var(--s3); }
+.many-list > * { min-width: 0; overflow-wrap: anywhere; } /* a long choice wraps in its column (site-walk, Settings › Staff, 30 Nov) */
 .check.many-opt { gap: var(--s2); padding: var(--s2) 0; }
 /* THE BUILD STAMPS UNDER AN ADMIN'S SIGNING-IN CARD. Small and faint: a line for the one person who
    asks which build is running, printed where nobody else ever sees it. */

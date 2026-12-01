@@ -187,25 +187,12 @@ const toolNameOf_ = x => { const g = ((ITEM_KINDS.kinds.tool || {}).find || {}).
 const kindSees_ = x => { const m = x && kindMap_()[x.kind];
   return !!m && String(m.see).split(',').map(w => w.trim()).some(w => w === 'anyone' || may_(/^(self|family)$/.test(w) ? 'signedIn' : w)); };
 
-/* THE GROUPS IN THE ORDER THEY ARE OFFERED, lowest `sort_order` of any kind in the group first —
-   so a group moves by moving any one of its kinds, and there is no second list to keep in step. */
-/* HELD AGAINST THE KIND MAP IT WAS READ FROM, because `facetTally_`'s comparator asks for it on every comparison while it sorts a question's answers — an § */
+/* EVERY WHAT-FOR GROUP, by name (owner, 30 Nov: kinds.json's order is no order); held against the kind map it was read from. */
 let GROUP_ORDER = null, GROUP_ORDER_FOR = null;
 function groupOrder_() {
   const m0 = kindMap_();
-  if (GROUP_ORDER_FOR !== m0 || !GROUP_ORDER) { GROUP_ORDER = groupOrderFresh_(m0); GROUP_ORDER_FOR = m0; }
+  if (GROUP_ORDER_FOR !== m0 || !GROUP_ORDER) { GROUP_ORDER = [...new Set(Object.keys(m0).flatMap(k => asList_(m0[k].group)))].sort(cmpText); GROUP_ORDER_FOR = m0; }
   return GROUP_ORDER.slice();
-}
-function groupOrderFresh_(m) {
-  const seen = {};
-  Object.keys(m).forEach(k => {
-    /* EVERY GROUP THE KIND IS IN, so a kind belonging to two puts its number against both — and a
-       group still moves by moving any one of its kinds. */
-    asList_(m[k].group).forEach(g => {
-      if (seen[g] === undefined || m[k].at < seen[g]) seen[g] = m[k].at;
-    });
-  });
-  return Object.keys(seen).sort((a, b) => seen[a] - seen[b] || cmpText(a, b));
 }
 
 /* A CARD'S TAGS ON ONE FACET. */

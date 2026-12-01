@@ -1158,7 +1158,7 @@ function dobRefusal_(fields) {
   if (dd < 1 || dd > last) return 'There is no ' + dd + '/' + ('0' + mm).slice(-2) + ' in ' + yy + '.';
   const when = new Date(yy, mm - 1, dd);
   if (when.getTime() > Date.now()) return 'That is in the future.';
-  if (yy < 1900) return 'Check the year.';
+  if (yy < BIRTH_YEAR_MIN) return 'Check the year.';
   return '';
 }
 

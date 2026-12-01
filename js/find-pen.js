@@ -26,7 +26,7 @@ function drawFig_(svg) {
    on a picture shown at most --pic-w (style.css, 34rem = 544 CSS px) wide, 96 CSS px to the inch. */
 const PEN_TOOLS = { protractorDeg: 1, snapSq: 0.22, fingerCm: 1, picCssPx: 544, cssPxPerCm: 96 / 2.54 };
 function drawGeom_() {
-  const H = Math.hypot, R = Math.PI / 180;
+  const H = Math.hypot, R = Math.PI / HALF_TURN;
   const near = (a, b) => H(a[0] - b[0], a[1] - b[1]);
   function dSeg(p, a, b) {
     const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
@@ -56,9 +56,9 @@ function drawGeom_() {
   }
   const area = poly => Math.abs(poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
   /* clockwise from straight up, in degrees, as a clock and a protractor on screen read it */
-  const bearing = (c, p) => ((Math.atan2(p[0] - c[0], c[1] - p[1]) / R) + 360) % 360;
-  const dirOf = (a, b) => ((Math.atan2(b[1] - a[1], b[0] - a[0]) / R) + 180) % 180;
-  const dDir = (a, b) => { const d = Math.abs(a - b) % 180; return Math.min(d, 180 - d); };
+  const bearing = (c, p) => ((Math.atan2(p[0] - c[0], c[1] - p[1]) / R) + FULL_TURN) % FULL_TURN;
+  const dirOf = (a, b) => ((Math.atan2(b[1] - a[1], b[0] - a[0]) / R) + HALF_TURN) % HALF_TURN;
+  const dDir = (a, b) => { const d = Math.abs(a - b) % HALF_TURN; return Math.min(d, HALF_TURN - d); };
   /* a dotted grid as two steps from one dot, so the row does not list every dot */
   function latSnap(q, L) {
     const d = L[2] * L[5] - L[3] * L[4], x = q[0] - L[0], y = q[1] - L[1];
@@ -165,7 +165,7 @@ function drawInk_(g) { const { H, R, near, dSeg, dPoly, len, rdp, bearing } = g;
       for (let i = kept.length - 2; i > 0; i--) {
         const a = kept[i - 1], b = kept[i], c = kept[i + 1];
         const t = Math.abs(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])) / R;
-        if (Math.min(t, 360 - t) < 12 && dSeg(b, a, c) <= F.sq * 0.3) kept.splice(i, 1);
+        if (Math.min(t, FULL_TURN - t) < 12 && dSeg(b, a, c) <= F.sq * 0.3) kept.splice(i, 1);
       }
       const segs = kept.map(p => {
         if (!G) return p;
@@ -358,7 +358,7 @@ function drawKinds2_(g) { const { atol, near, dSeg, dLine, inside, area, dirOf, 
     },
     dir(it, ink, F, tol) {
       const to = it.to ? [F.v([it.to[0], it.to[1]]), F.v([it.to[2], it.to[3]])] : null;
-      const want = to ? (dirOf(to[0], to[1]) + (it.rel === 'perp' ? 90 : 0)) % 180 : it.ang;
+      const want = to ? (dirOf(to[0], to[1]) + (it.rel === 'perp' ? 90 : 0)) % HALF_TURN : it.ang;
       const S = straights(ink, F.sq * (it.min || 1.5));
       const ok = S.filter(s => (want == null || dDir(dirOf(s[0], s[1]), want) <= atol(near(s[0], s[1]), F))
         && (!it.len || Math.abs(near(F.f(s[0]), F.f(s[1])) - it.len) <= tol / Math.abs(F.u[0]))
@@ -422,9 +422,9 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
     clock(it, ink, F) {
       const c = F.v(it.c), r = Math.abs(it.r * F.u[0]);
       const hands = [];
-      rays(ink, c, r, 0.3, 0.2).sort((a, b) => b.L - a.L).forEach(h => { if (!hands.some(o => Math.abs(((o.g - h.g + 540) % 360) - 180) < 5)) hands.push(h); });
-      const off = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
-      const mi = (it.min % 60) * 6, hr = ((it.h % 12) * 30 + it.min * 0.5) % 360;
+      rays(ink, c, r, 0.3, 0.2).sort((a, b) => b.L - a.L).forEach(h => { if (!hands.some(o => Math.abs(((o.g - h.g + 540) % FULL_TURN) - HALF_TURN) < 5)) hands.push(h); });
+      const off = (a, b) => Math.abs(((a - b + 540) % FULL_TURN) - HALF_TURN);
+      const mi = (it.min % 60) * 6, hr = ((it.h % 12) * 30 + it.min * 0.5) % FULL_TURN;
       const ok = hands.length === 2 && off(hands[0].g, mi) <= (it.mtol || 6) && off(hands[1].g, hr) <= (it.htol || 9) && hands[0].L > hands[1].L * 1.05;
       return { ok: ok, ex: q => near(q, c) <= r * 1.05 };
     },
@@ -439,7 +439,7 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
         pts.forEach(p => { const d = near(p, c); x += (p[0] - c[0]) / d; y += (p[1] - c[1]) / d; });
         P = { g: bearing(c, [c[0] + x, c[1] + y]) };
       }
-      const g = (P.g - it.a[0] + 360) % 360, span = (it.a[1] - it.a[0] + 360) % 360 || 360;
+      const g = (P.g - it.a[0] + FULL_TURN) % FULL_TURN, span = (it.a[1] - it.a[0] + FULL_TURN) % FULL_TURN || FULL_TURN;
       const v = it.v[0] + g / span * (it.v[1] - it.v[0]);
       return { ok: Math.abs(v - it.want) <= it.vtol, ex: q => near(q, c) <= r * 1.6 };
     },
@@ -457,9 +457,9 @@ function drawKinds3_(g) { const { atol, near, dSeg, dPoly, area, bearing, onDots
     pie(it, ink, F) {
       const c = F.v(it.c), r = Math.abs(it.r * F.u[0]);
       const g = (it.given || []).slice();
-      rays(ink, c, r, 0.18, 0.5).forEach(h => { const b = h.g; if (!g.some(x => Math.abs(((x - b + 540) % 360) - 180) < 3)) g.push(b); });
+      rays(ink, c, r, 0.18, 0.5).forEach(h => { const b = h.g; if (!g.some(x => Math.abs(((x - b + 540) % FULL_TURN) - HALF_TURN) < 3)) g.push(b); });
       g.sort((a, b) => a - b);
-      const gaps = g.map((x, i) => ((g[(i + 1) % g.length] - x + 360) % 360) || 360);
+      const gaps = g.map((x, i) => ((g[(i + 1) % g.length] - x + FULL_TURN) % FULL_TURN) || FULL_TURN);
       const want = it.sect.slice(), at = atol(r, F);
       let hit = 0;
       gaps.forEach(d => { const k = want.findIndex(w => Math.abs(w - d) <= at); if (k >= 0) { want.splice(k, 1); hit++; } });
@@ -686,7 +686,7 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
         const d = Math.sign(b[0] - a[0]);
         put([[a[0] + d * r, y], [b[0] - (one ? 0 : d * r), y]]);
         if (one) put([[b[0] - d * q * 0.6, y - q * 0.45], [b[0], y], [b[0] - d * q * 0.6, y + q * 0.45]]);
-        (one ? [[a, it.ca]] : [[a, it.ca], [b, it.cb]]).forEach(e => { const c = [e[0][0], y], ring = []; for (let g = 0; g <= 360; g += 30) ring.push(at(c, g, r)); put(ring); if (e[1]) { put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.5, c[1] + (p[1] - c[1]) * 0.5])); put([at(c, 0, r * 0.8), at(c, 180, r * 0.8)]); put([at(c, 90, r * 0.8), at(c, 270, r * 0.8)]); put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.75, c[1] + (p[1] - c[1]) * 0.75])); } });
+        (one ? [[a, it.ca]] : [[a, it.ca], [b, it.cb]]).forEach(e => { const c = [e[0][0], y], ring = []; for (let g = 0; g <= FULL_TURN; g += 30) ring.push(at(c, g, r)); put(ring); if (e[1]) { put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.5, c[1] + (p[1] - c[1]) * 0.5])); put([at(c, 0, r * 0.8), at(c, HALF_TURN, r * 0.8)]); put([at(c, 90, r * 0.8), at(c, 270, r * 0.8)]); put(ring.map(p => [c[0] + (p[0] - c[0]) * 0.75, c[1] + (p[1] - c[1]) * 0.75])); } });
       }
       if (it.k === 'fit') {
         const y = lsq(it.at, it.deg || 1), X = it.at.map(p => p[0]), x0 = Math.min.apply(null, X), x1 = Math.max.apply(null, X), pl = [];
@@ -707,9 +707,9 @@ function drawExample_(g) { const { H, R, near, inside, frameOf, lsq } = g;
         const o = it.rel === 'perp' ? [0, 0] : [-d[1] / L * q * 3, d[0] / L * q * 3], h = q * 2.5;
         put([[m[0] + o[0] - u[0] * h, m[1] + o[1] - u[1] * h], [m[0] + o[0] + u[0] * h, m[1] + o[1] + u[1] * h]]);
       }
-      if (it.k === 'clock') { const c = F.v(it.c), r = Math.abs(it.r * F.u[0]); put([c, at(c, (it.min % 60) * 6, r * 0.8)]); put([c, at(c, ((it.h % 12) * 30 + it.min * 0.5) % 360, r * 0.5)]); }
+      if (it.k === 'clock') { const c = F.v(it.c), r = Math.abs(it.r * F.u[0]); put([c, at(c, (it.min % 60) * 6, r * 0.8)]); put([c, at(c, ((it.h % 12) * 30 + it.min * 0.5) % FULL_TURN, r * 0.5)]); }
       if (it.k === 'dial') {
-        const c = F.v(it.c), r = Math.abs(it.r * F.u[0]), span = (it.a[1] - it.a[0] + 360) % 360 || 360;
+        const c = F.v(it.c), r = Math.abs(it.r * F.u[0]), span = (it.a[1] - it.a[0] + FULL_TURN) % FULL_TURN || FULL_TURN;
         const g = it.a[0] + (it.want - it.v[0]) / (it.v[1] - it.v[0]) * span;
         put(it.out ? [at(c, g, r * 1.12), at(c, g, r)] : [c, at(c, g, r * 0.9)]);
       }

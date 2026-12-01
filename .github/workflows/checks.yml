@@ -53,7 +53,7 @@ jobs:
           if [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only "$(git merge-base HEAD origin/main)" HEAD | grep -qvE '^docs/|\.md$'; then
             echo "only docs changed: checks skipped"; exit 0; fi
           mkdir -p ../logs; pids=""
-          for c in guest-all one-action-roles profile-roles archive-move one-role one-price lesson-book lesson-money docket-address docket-onelist docket-private answers-attached pin-hash one-fact; do
+          for c in guest-all one-action-roles profile-roles archive-move one-role one-price lesson-book lesson-money docket-address docket-onelist docket-private docket-render answers-attached pin-hash one-fact ids-kept; do
             ( s=$SECONDS; node tools/$c.js > ../logs/$c.log 2>&1; r=$?; echo "$r $((SECONDS-s))s" > ../logs/$c.rc ) & pids="$pids $!"
           done
           wait $pids
@@ -63,46 +63,8 @@ jobs:
             [ "$r" = 0 ] || { echo "::error::$c failed"; fail=1; }
           done
           exit $fail
-  # WHAT THE STUDENT SEES, ON THE PAGE (owner, 30 Nov): every question a student can be shown that this runner has words for (every
-  # generated set's first three seeds; a paper's words are private, so they are opened where data-private is), at phone and desktop
-  # width, in eight shards side by side. Report-only here: a problem it finds is withheld through data/question-render.json.
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/data.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
-  render:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
-    env:
-      LIB_PRIVATE: absent
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-          filter: blob:none   # history for merge-base, blobs on demand: 17s -> a few
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      # CHROMIUM CACHED by the playwright version; its system libraries still come from apt.
-      - id: pw
-        run: echo "v=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        id: pwcache
-        with:
-          path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-${{ steps.pw.outputs.v }}
-      - if: steps.pwcache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-      - if: steps.pwcache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
-      - name: Build (generators, bundles, stamp)
-        run: node tools/build.js --fast
-      - name: Shard ${{ matrix.shard }} of 8
-        run: node tools/question-render.js --browser --seeds 3 --shard ${{ matrix.shard }}/8
-      - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
-        if: failure() && github.ref == 'refs/heads/main'
-        run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/data.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
+  # NO BROWSER RENDER SHARDS (owner, 30 Nov: no browser check at all): question-render's non-browser checks run in the build; layout is
+  # tools/css-rules.js, Find's tree tools/tree-walk.js.
