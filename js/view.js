@@ -159,16 +159,16 @@ const CARD_RULE_ = ['repeat', 'rrule', 'rdate', 'exdate', 'moved', 'days', 'unti
 const cardHead_ = x => CARD_HEAD_.find(p => x[p] != null && x[p] !== '');
 const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: events */
   return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
-const cardMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v)); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
 /* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js dkOccur_), a daily HH:MM its next today or
-   tomorrow, a date or list of dates its next ones; else its last. because: events */
+   tomorrow, a date or list of dates its next ones; else its last. The two next are shown (now, and what follows). because: events */
+const CARD_NEXT_ = 2; /* because: events */
 function cardNext_(x) {
-  const now = cardMin_(new Date().toISOString().slice(0, 'YYYY-MM-DDTHH:MM'.length)), day = 24 * 60, got = [];
-  if (x.start != null && typeof dkOccur_ === 'function') dkOccur_(x, now, now + 400 * day).forEach(m => got.push(m));
-  else cardTimes_(x.kind).forEach(f => [].concat(x[f] == null ? [] : x[f]).forEach(v => { const hm = /^(\d\d):(\d\d)$/.exec(String(v)), d0 = Math.floor(now / day) * day;
-    const m = hm ? d0 + +hm[1] * 60 + +hm[2] : cardMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); }));
-  const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now);
-  return (next.length ? next : s.slice(-1)).slice(0, 2).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));
+  const now = dkMin_(new Date().toISOString().slice(0, ISO_MIN_LEN)), day = DK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
+  if (x.start != null) dkOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: events */
+  else cardTimes_(x.kind).forEach(f => [].concat(x[f] == null ? [] : x[f]).forEach(v => { const hm = /^(\d\d):(\d\d)$/.exec(String(v)); /* because: world:standards */
+    const m = hm ? d0 + +hm[1] * 60 + +hm[2] : dkMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); /* because: world:standards */
+  const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: events */
+  return (next.length ? next : s.slice(-1)).slice(0, CARD_NEXT_).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));
 }
 const cardWhen_ = o => new Intl.DateTimeFormat(locale_(), Object.assign({ hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
   o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' })).format(new Date(o.m * 6e4)); /* because: world:standards */
