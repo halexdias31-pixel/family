@@ -17,7 +17,7 @@
  "list": {
   "name": "Docket",
   "order": {"say": "THE DOCKET'S SECTIONS IN ORDER (UI derive, owner 29 Nov, axiom 3): least time first within each (js/map.js dkSort_); dkCard_ draws these and no order of its own. Every signed-in person has their own (owner, 1 Dec); BY TIME (owner, 1 Dec): what is past has dropped out by itself (owner, 1 Dec: no done state, no tick), so now (standing, open), today's free gaps, then what is ahead (later, lessons); the two forms (add, book) have no time and come last.",
-   "sections": ["standing", "open", "free", "later", "lessons", "add", "book"]},
+   "because": "true-now", "sections": ["standing", "open", "free", "later", "lessons", "add", "book"]},
   "say": "ONE LIST KIND (owner, 22 Nov, UNIFY NEXT 6; one list, names only, owner 25 Nov night): the owner's own lists are one kind of list, each item tidied by the one tidy (post-account.gs listTidy_). The Docket keeps its storage, the owner's `todo` cell as { v, lists: [{ name: \"Docket\", items }] } (one list); an item is its title, an 8h repeat or none, a date or none; no done state (owner, 1 Dec): a one-off with a time shows until its time has passed, then drops out when read (dkSort_, no write); one without a time stays until removed; a save keeps what the cell had (`save: as-is`), the import makes each item whole.",
   "store": {
    "cell": "todo",
