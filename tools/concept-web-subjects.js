@@ -7,9 +7,8 @@
      share a term of its name phrase (a heading such as "Writing – transcription" holds many topics, so not all of them);
    - NEEDS, rule (c) the document's words: a statement "using X" / "including X" / "based on X" needs the concept, in the same subject, whose
      name phrase is X's head (the earliest stage first);
-   - IS-A: none yet (it comes from Wikidata through tools/wikidata-link.js once the subject's concepts are linked; counted here);
-   - PREMISES: none (hand-written, the one part nothing drafts). The lowest concepts — those that need nothing — are the places premises must
-     go under; they are listed, grouped by their government heading, as the owner's question.
+   - PREMISE AND DEFINITIONS (owner, 1 Dec): data/settings/definitions-<subject>.json, the one hand input; a statement needs the core
+     concepts its words name (rule `names`). No Wikidata. The concepts that still need nothing are listed, by heading.
    Writes data/settings/concepts-<subject>.json and docs/concept-web-premises.md. Nothing the site loads reads them yet. because: derived */
 'use strict';
 const path = require('path');
@@ -64,14 +63,16 @@ function draft(sub) {
       a.needs.push({ concept: b.id, rule: 'document-words', reason: 'its statement says "' + hit.trim() + '"' });
     });
   });
-  /* IS-A AND THE WORLD'S NAME (tools/wikidata-link.js on this web, one build behind): a linked concept takes its Wikipedia title; is-a is its
-     Wikidata item's instance/subclass link to another linked concept of this web */
-  const WD = (() => { try { return JSON.parse(require('fs').readFileSync(path.join(ROOT, 'data/settings/wikidata-' + sub + '.json'), 'utf8')).links; } catch (e) { return {}; } })();
-  const byQ = {}; concepts.forEach(c => { const l = WD[c.id]; if (l) { c.wikipedia = l.title; c.label = l.label.replace(/^./, x => x.toUpperCase()); if (l.q) { c.wikidata = l.q; (byQ[l.q] = byQ[l.q] || []).push(c.id); } } });
-  concepts.forEach(c => { const l = WD[c.id]; const up = l && l.isa ? [].concat(...l.isa.map(q => byQ[q] || [])).filter(x => x !== c.id) : []; if (up.length) c.isa = [...new Set(up)].sort(); });
+  /* THE PREMISE AND ITS DEFINITIONS (owner, 1 Dec; data/settings/definitions-<subject>.json): each core concept needs its parts (rule
+     `defined`); a statement needs every core concept its own words name (rule `names`, whole words, a plural too). No Wikidata. */
+  const DF = require('./lib/defs.js'), W = DF.derive(null, null, sub), wordRe = n => new RegExp('\\b' + low(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)?\\b');
+  W.order.forEach(id => { const c = { id, name: W.names[id], label: W.names[id].replace(/^./, x => x.toUpperCase()), from: id === W.premise ? 'premise' : 'defined', statements: [], needs: W.defs[id].map(x => ({ concept: x, rule: 'defined', reason: 'it is defined in terms of ' + W.names[x] })) }; if (id === W.premise) c.statement = DF.load(sub).premise.statement; by[id] = c; concepts.push(c); });
+  const named = W.order.filter(id => id !== W.premise).map(id => [id, wordRe(W.names[id])]);
+  concepts.filter(c => c.from === 'statement').forEach(c => named.forEach(([id, re]) => { if (re.test(low(c.name))) c.needs.push({ concept: id, rule: 'names', reason: 'its statement names ' + W.names[id] }); }));
+  const reach = {}, ok = id => reach[id] != null ? reach[id] : (reach[id] = false, reach[id] = id === W.premise || by[id].needs.some(n => by[n.concept] && ok(n.concept)));
   concepts.forEach(c => { delete c._parent; if (c.stage) c.stage = c.stage.stage; c.needs.sort((x, y) => (x.concept < y.concept ? -1 : 1)); });
   const lowest = concepts.filter(c => !c.needs.length);
-  const counters = { concepts: concepts.length, needs: concepts.reduce((a, c) => a + c.needs.length, 0), concepts_needing_nothing: lowest.length, concepts_with_no_isa: concepts.filter(c => !c.isa).length, concepts_with_a_world_name: concepts.filter(c => c.wikipedia).length, premises: 0 };
+  const counters = { concepts: concepts.length, needs: concepts.reduce((a, c) => a + c.needs.length, 0), concepts_needing_nothing: lowest.length, concepts_reaching_no_premise: concepts.filter(c => !ok(c.id)).length, premises: 1 };
   return { concepts, lowest, counters };
 }
 
@@ -93,4 +94,4 @@ function run() {
 
 module.exports = { run, draft };
 main(module, run);
-module.exports.io = { reads: ['data/settings/curriculum/**', 'data/settings/isced.json', 'data/settings/wikidata-science.json', 'data/settings/wikidata-english.json'], writes: ['data/settings/concepts-science.json', 'data/settings/concepts-english.json', 'docs/concept-web-premises.md'] };
+module.exports.io = { reads: ['data/settings/curriculum/**', 'data/settings/isced.json', 'data/settings/definitions-*.json'], writes: ['data/settings/concepts-science.json', 'data/settings/concepts-english.json', 'docs/concept-web-premises.md'] };

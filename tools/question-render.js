@@ -183,7 +183,7 @@ async function onPage(ids, widths, W) {
 /* THE PRIVATE WORDS FROM THE BACKEND ITSELF (the nightly run, where data-private is not: .github/workflows/render-nightly.yml): an admin's
    token in FAMILY_TOKEN and their id in FAMILY_PERSON, the words asked as the site asks them (`item` get, 50 a call) */
 async function backendWords(ids) {
-  const API = /const API = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'js/data.js'), 'utf8'))[1], out = {};
+  const API = /const API = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8'))[1], out = {};
   for (let i = 0; i < ids.length; i += 50) {
     const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'item', door: 'get', kind: 'question', personId: process.env.FAMILY_PERSON, token: process.env.FAMILY_TOKEN, ids: ids.slice(i, i + 50).map(x => 'q:' + x) }) });
     const d = await r.json().catch(() => ({}));

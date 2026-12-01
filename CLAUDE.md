@@ -13,7 +13,7 @@ A tutoring business's site: static front end on GitHub Pages, Google Apps Script
 
 ## Reading cheaply
 - Grep first, then Read a line range. Never Read a big file whole (`style.css`, `check/states.js`, `data/*.json` — use a `node -e` one-liner).
-- Cut files are read as one: Find by `tools/find-src.js`; `me-*`, `shell-*`, `book-*` by `tools/piece-src.js`.
+- The front end is js/ (store, sign, shell, access, view, core; the rest of js/ is what backend/files.json runs).
 - A comment ending `§` was shortened (its old story is gone). A pathless Grep skips `docs/`, `data/`, `attic/`.
 
 ## Commands

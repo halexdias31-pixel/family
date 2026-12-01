@@ -4,7 +4,7 @@
    `cancelledBy` tutor, and the family's credit the owner stated as a fact on the lesson (`credit`: minutes, why, on). Owner's facts, not derived. */
 const CANCEL_30NOV = { day: '2026-11-30', minutes: 160, why: 'tutor cancelled the 30 Nov lesson (wrong place): 2h, plus about 40 min of past lateness' };
 function cancel30NovPick_(ls) {
-  const at = lessonOccurPure_(Object.assign({}, ls, { exdate: [] }), CANCEL_30NOV.day).find(d => d.slice(0, 10) === CANCEL_30NOV.day);
+  const at = lessonOccurPure_(Object.assign({}, ls, { exdate: [] }), CANCEL_30NOV.day).find(d => d.slice(0, ISO_DAY_LEN) === CANCEL_30NOV.day);
   return S(ls.fromSession) && ls.paid && S(ls.paid.invoice) && S(ls.end) && at ? at : '';
 }
 function cancel30NovWrong_() {

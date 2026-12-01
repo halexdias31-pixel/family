@@ -1,4 +1,4 @@
-/* @family. — tools/lib/maths-defs.js THE MATHS WEB, DERIVED FROM DEFINITIONS (owner, 1 Dec). Reads data/settings/definitions-maths.json (the
+/* @family. — tools/lib/defs.js EACH SUBJECT'S WEB, DERIVED FROM DEFINITIONS (owner, 1 Dec). Reads data/settings/definitions-<subject>.json (maths: the
    Peano premise and each concept's parts, the one hand input) and works out, by code alone:
    - needs: a concept needs its parts (you cannot learn a thing before what it is made of);
    - depth and order: a concept after all its parts (depth = 1 + its deepest part); among one depth, the one more concepts are built on first;
@@ -9,20 +9,24 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const FILE = 'data/settings/definitions-maths.json';
-
-function load() { return JSON.parse(fs.readFileSync(path.join(ROOT, FILE), 'utf8')); }
+/* EVERY SUBJECT WITH DEFINITIONS (found by file, no hand list): data/settings/definitions-<subject>.json */
+const fileOf = sub => 'data/settings/definitions-' + (sub || 'maths') + '.json';
+const subjects = () => fs.readdirSync(path.join(ROOT, 'data/settings')).map(f => (/^definitions-([a-z]+)\.json$/.exec(f) || [])[1]).filter(Boolean).sort();
+function load(sub) { return JSON.parse(fs.readFileSync(path.join(ROOT, fileOf(sub)), 'utf8')); }
 
 /* names: id -> name for every concept (the premise's own, the premises', the ideas'). */
-function names(D) {
+function names(D, sub) {
   const out = { [D.premise.id]: D.premise.name }, rd = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+  Object.keys(D.defs).forEach(id => { if (D.defs[id].name) out[id] = D.defs[id].name; });
+  if (sub && sub !== 'maths') return out;
   rd('data/settings/premises.json').premises.forEach(p => { out[p.id] = p.name; });
   Object.assign(out, rd('data/settings/taxonomy.json').Maths.ideaNames);
   return out;
 }
 
 /* A part first: each concept after its parts. because: learn */
-function derive(D, N) {
-  D = D || load(); N = N || names(D);
+function derive(D, N, sub) {
+  D = D || load(sub); N = N || names(D, sub);
   const P = D.premise.id, defs = { [P]: [] };
   Object.keys(D.defs).forEach(id => { defs[id] = D.defs[id].of || []; });
   const ids = Object.keys(defs), errors = [];
@@ -53,4 +57,4 @@ function derive(D, N) {
   return { premise: P, defs, names: N, depth, order, genus, groups, errors };
 }
 
-module.exports = { FILE, load, names, derive };
+module.exports = { FILE, fileOf, subjects, load, names, derive };

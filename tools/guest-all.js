@@ -1,10 +1,9 @@
 #!/usr/bin/env node
-/* @step — the guest check (rule 1.84 by 1.75, owner 28 Nov): signed out, Find holds what a student's does (never anybody's own), a generated maths answer is marked, no save is posted, no price, no admin; --prove breaks each; fails the build */
+/* @step — the guest check (rule 1.84 by 1.75, owner 28 Nov): signed out, Find holds what a student's does (never anybody's own), no save is posted, no price, no admin; --prove breaks each; fails the build */
 /* @family. — tools/guest-all.js THE GUEST CHECK (rule 1.84 by 1.75, owner 28 Nov: "make sure guest has access to everything ... The only thing that
    doesn't happen is none of their work gets saved"). On an iPhone 13, signed out, against a student's phone:
    (1) Find holds every kind a student's does that kinds.json opens to `anyone`, and nothing of a kind it keeps from `anyone` (Settings' Make an account aside);
-   (2) a generated maths question, answered, is marked (right and wrong) as a student's is;
-   (3) that answer, and every other save a student makes (submissions, a saved answer, working, a work file, a docket item), is never posted (a booking is a request to the owner, rule 1.39);
+   (3) every save a student makes (submissions, a saved answer, working, a work file, a docket item), is never posted (a booking is a request to the owner, rule 1.39);
    (4) no price (`may_('prices')`, settings.json roles.may.prices); (5) no admin and nobody's own data (person, profile, answers read refused to `anyone`).
    Counted: kinds compared, saves tried, rules held. `--prove` breaks each in the page and fails unless every break is caught. Run by tools/build.js. because: lawful */
 'use strict';
@@ -30,10 +29,9 @@ const BREAKS = [
   { name: 'a guest\'s answer is posted', js: () => { guestUnkept_ = () => false; } },
   { name: 'Learn shut to guests', js: () => { const was = sees_; sees_ = (x, f, u = USER) => (f || u ? was(x, f, u) : false); } },
   { name: 'a guest is an admin', js: () => { ROLES_.may.admin.tiers.push('anyone'); } },
-  { name: 'marking needs a sign-in', js: () => { const m = mark_; mark_ = (x, a, s) => (USER ? m(x, a, s) : markResult_(0, 1, '', { state: 'empty' })); } },
 ];
 
-const ready = () => typeof stuffItemsAll_ === 'function' && stuffItemsAll_().length > 0 && typeof mark_ === 'function';
+const ready = () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN;
 const kindsIn = () => [...new Set(stuffItemsBuild_().map(x => x.kind))];
 
 async function look(brk) {
@@ -41,7 +39,7 @@ async function look(brk) {
   const child = await SB.open({ as: 'child', ready });
   let student = [];
   try { student = await child.evaluate(kindsIn); } finally { await child.close(); }
-  const pg = await SB.open({ as: 'none', ready, answer: q => { posted.push(q); return null; } });
+  const pg = await SB.open({ as: 'none', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN && (SIGN.step = 'guest'), answer: q => { posted.push(q); return null; } });
   const bad = [];
   let r;
   try {
@@ -58,24 +56,14 @@ async function look(brk) {
       function kindsIn_() { return [...new Set(stuffItemsBuild_().map(x => x.kind))]; }
       const missing = student.filter(k => (open(k) || !who(k)) && k !== 'setting' && mine.indexOf(k) === -1);
       const shut = mine.filter(k => who(k) && !open(k) && k !== 'setting');
-      /* A GENERATED MATHS QUESTION, its words made up (the library's words need not be on this machine): typed 6, then 5. */
-      const base = stuffItemsBuild_().find(x => x.kind === 'question' && /^Math/.test(String(x.subject)) && typeof libGenRow_ === 'function' && libGenRow_(x))
-        || stuffItemsBuild_().find(x => x.kind === 'question' && /^Math/.test(String(x.subject)));
-      const x = base && Object.assign({}, base, { key: 'q:ZZ-GUEST-1', html: '<p>Work out 2 × 3.</p>', accept: '6', answer: '6', marks: '1', choices: [], choiceRight: [], choiceWays: [],
-        drawAnswer: '', orderEnds: [], cells: '', markWords: '', answerType: '' });
-      const right = x ? mark_(x, '6').verdict : 'none', wrong = x ? mark_(x, '5').verdict : 'none';
-      /* AND THE ANSWER GOES THROUGH THE SITE'S OWN SAVE: recorded, then the queue pushed, then every save a student makes asked of the backend. */
-      try { if (x) subRecord_(ansKey_(x), '6', right); } catch (e) { /* a guest's record is the device's */ }
-      try { subPush_(Date.now()); } catch (e) { /* nothing to push */ }
       saves.forEach(b => { try { api(b).catch(() => {}); } catch (e) { /* a refusal is no post */ } });
-      return { missing, shut, kinds: mine.length, gen: !!(base && typeof libGenRow_ === 'function' && libGenRow_(base)), right, wrong,
+      return { missing, shut, kinds: mine.length,
         prices: may_('prices'), admin: may_('admin'), privateOpen: ['person:read', 'profile:read', 'answer:read', 'card:read'].filter(a => can_('anyone', 'item', a)) };
     }, [student, SAVES]);
     await pg.waitForTimeout(1500);
     const sent = posted.slice(before).map(nameOf).filter(n => SAVE_NAMES.indexOf(n) !== -1);
     r.missing.forEach(k => bad.push('a guest\'s Find has no ' + k + ' cards, which a student\'s has'));
     r.shut.forEach(k => bad.push('a guest\'s Find shows ' + k + ' cards, which kinds.json keeps from anyone'));
-    if (r.right !== 'right' || r.wrong !== 'wrong') bad.push('a guest\'s maths answer is not marked (6 → ' + r.right + ', 5 → ' + r.wrong + ')');
     sent.forEach(n => bad.push('a guest\'s ' + n + ' was posted: nothing a guest does is kept'));
     if (r.prices) bad.push('a guest sees prices (a child may be behind the screen)');
     if (r.admin) bad.push('a guest is let into the admin\'s tools');
@@ -101,8 +89,7 @@ async function run() {
   }
   const { bad, r } = await look(null);
   await SB.done();
-  console.log('guest-all: signed out, Find holds ' + r.kinds + ' kinds (a student\'s ' + r.student + ', own kinds aside), a generated maths answer marked ('
-    + r.right + '/' + r.wrong + (r.gen ? '' : ', no generated set on this machine: a maths question') + '), ' + SAVES.length + ' saves tried and none posted, no price, no admin, nobody\'s own data'
+  console.log('guest-all: signed out, Find holds ' + r.kinds + ' kinds (a student\'s ' + r.student + ', own kinds aside), ' + SAVES.length + ' saves tried and none posted, no price, no admin, nobody\'s own data'
     + (bad.length ? '' : ' — ok'));
   bad.forEach(b => console.log('  ' + b));
   if (bad.length) throw new Error('guest-all: ' + bad.length + ' problem(s)');

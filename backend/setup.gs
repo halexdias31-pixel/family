@@ -928,7 +928,7 @@ function autoMigrate_() {
         props.deleteProperty('FAILED_' + m.id);
       } catch (err) {
         /* THE WORDS OF THE ERROR, for the Setup card on You (361) — "it failed" gives the owner nothing to tell anyone. */
-        props.setProperty('FAILED_' + m.id, String((err && err.message) || err).slice(0, 300));
+        props.setProperty('FAILED_' + m.id, String((err && err.message) || err).slice(0, PROP_CHARS));
         /* WHEN IT LAST FAILED, so the next request does not immediately try again. Cleared on
            success below, so a job that starts working stops being paced. */
         props.setProperty('TRIED_' + m.id, String(Date.now()));

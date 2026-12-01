@@ -210,7 +210,7 @@ jobs:
           clasp deploy --deploymentId "$DEPLOYMENT_ID" \
             --description "${GITHUB_SHA:0:7} $(date -u +%Y-%m-%dT%H:%MZ)"
           # NOTHING MANUAL (owner, 30 Nov): the new version books its own setup and pending one-off jobs (`?ping=setup`, doget.gs).
-          url=$(grep -o "https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec" js/data.js | head -1)
+          url=$(grep -o "https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec" js/store.js | head -1)
           for i in 1 2 3; do curl -sL --max-time 120 "$url?ping=setup" && break; sleep 20; done
           echo
 
@@ -222,4 +222,4 @@ jobs:
         run: rm -f "$HOME/.clasprc.json" .clasp.json
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
-        run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/data.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
+        run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true

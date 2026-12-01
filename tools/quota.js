@@ -4,7 +4,7 @@
    per-spreadsheet cap; settings.json safety.google), prints it, and warns on any share past its limit (the day's use past it). Never fails. because: pays */
 'use strict';
 const fs = require('fs'), path = require('path');
-const URL_ = (/https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.exec(fs.readFileSync(path.join(__dirname, '..', 'js/data.js'), 'utf8')) || [])[0];
+const URL_ = (/https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.exec(fs.readFileSync(path.join(__dirname, '..', 'js/store.js'), 'utf8')) || [])[0];
 (async () => {
   const j = JSON.parse(await (await fetch(URL_ + '?quota=1', { redirect: 'follow' })).text());
   if (!j.day) { console.log('quota: no report yet (the backend writes one each night)'); return; }
