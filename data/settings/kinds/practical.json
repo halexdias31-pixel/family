@@ -78,5 +78,6 @@
   "off": "excluded",
   "parts": ["practical"]
  },
- "audience": ["anyone"]
+ "audience": ["anyone"],
+ "see": {"hide": {"prices": ["costPerRun", "setupCost"]}}
 }

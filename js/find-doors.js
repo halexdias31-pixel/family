@@ -117,6 +117,8 @@ function settingTypes_() {
 }
 /* WHO MAY SEE A SETTING, A DOOR OR A TYPE IS DATA (86a): one question, `seeMay_` (data.js); absent a row, an admin's only. */
 const settingMay_ = key => typeof seeMay_ === 'function' && seeMay_(key);
+/* ONLY THE TYPES YOU HOLD (audit 1 Dec, item 6): a type is yours when its see-role (settings.json roles.see) is one your record holds (`seeRoles_`). */
+const settingHeld_ = type => typeof seeRoles_ === 'function' && typeof roleThree_ === 'function' && seeRoles_().indexOf(roleThree_(type)) !== -1;
 /* AN ITEM'S ACCOUNT-TYPE TAGS (owner, 15 Nov): always its home column's type, so every card registered to Site is under Find › Settings › Site; */
 /* the registry's `under` (menu grouping, not who sees it) adds more places, never takes the home away. */
 function settingTagsOf_(id, home) {
@@ -165,11 +167,11 @@ function settingDoorItems_() {
   /* THE LENS LEADS (`first`): drawn open, above every type, and sorted ahead by `sortKey_`. */
   if (may_('admin')) Object.assign(add(lensOn_() ? 'Viewing ' + (whose_().name || 'somebody') : 'View as', 'lens', { lens: true }, 'Student', true),
     { rank: -1, open: true, first: true, settingFor: settingTypes_().map(t => t.type) });
-  settingTypes_().forEach(({ type, col, peek }) => {
+  settingTypes_().forEach(({ type, col }) => {
     /* IN THE LENS, ONLY THE PERSON'S OWN COLUMNS: Business and Site are the business's, not theirs. */
     if (!col || (lensOn_() && LENS_COLS_.indexOf(col) === -1)) return;
     const ok = settingMay_('type:' + type);
-    if (!ok && !peek) return;
+    if (!ok || !settingHeld_(type)) return;
     settingGroups_(col).forEach((g, i) => {
       const html = g.pages.join('');
       if (settingNone_(html) || (g.id && seen[g.id])) return;
@@ -185,6 +187,7 @@ function settingDoorItems_() {
   /* ORDER IS DATA (the registry's rows, types too); an untagged card keeps its column's place after them. */
   out.sort((a, b) => a.rank - b.rank);
   const order = settingTypes_().map(t => t.type);
+  out.forEach(x => { x.settingFor = x.settingFor.filter(settingHeld_); });
   out.forEach(x => { x.settingFor.sort((a, b) => order.indexOf(a) - order.indexOf(b)); x.text = x.name + ' ' + x.settingFor.join(' ') + ' settings'; });
   return out;
 }
