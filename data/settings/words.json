@@ -682,7 +682,9 @@
   "and": "and",
   "media-url": "the link (a video, a podcast, a song)",
   "media-title": "what you call it",
-  "media-subject": "its subject"
+  "media-subject": "its subject",
+  "film-title": "the film's title (its year, length, director and cast are looked up)",
+  "film-concepts": "the concepts it is about"
  },
  "aliases": {
   "_about": "OLD KEY → THE ONE KEY it merged into (UNIFY NEXT 4): tools/words.js writes each alias into WORDS_FILE with its key’s text, so a name read from data or a sheet still works. tools/one-word.js fails a value written under two keys.",
