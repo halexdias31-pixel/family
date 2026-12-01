@@ -645,8 +645,8 @@ function docketTidy_(lists) {
 function postDocketImport_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id)) return refuse_('err-not-signed-in', 'not-signed-in');
-  /* THE OWNER'S ALONE (owner, 18 Nov): an admin whose address is the owner's (`ownerEmail_`), never another admin, tutor, parent or student. */
-  if (!isOwner_(me)) return refuse_('err-docket-owner', 'not-owner');
+  /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in person's own `todo` cell, read and written by them alone; the lessons they are part of
+     come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = S(me.person_id);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its todoBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
   if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: todoBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()) });

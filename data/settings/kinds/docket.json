@@ -1,13 +1,13 @@
 {
  "actions": [
-  {"name":"dk-qadd","icon":"plus","label":"Add task","cls":"is-submit","audience":["owner"]},
-  {"name":"dk-qevent","icon":"flag","label":"Add event","audience":["owner"]},
-  {"name":"dk-qlesson","icon":"join","label":"Add lesson","audience":["owner"]},
-  {"name":"dk-fsave","kinds":["docket-line"],"icon":"save","label":"Save","cls":"is-submit","audience":["owner"],"data":{"at":"at"}},
-  {"name":"dk-fclose","kinds":["docket-line"],"act":"dk-fedit","icon":"close","label":"Close","audience":["owner"],"data":{"at":"at"}},
-  {"name":"dk-fedit","kinds":["docket-line"],"icon":"edit","label":"Edit","audience":["owner"],"data":{"at":"at"}},
-  {"name":"dk-fdel","kinds":["docket-line"],"icon":"bin","label":"Delete","tone":"danger","audience":["owner"],"data":{"at":"at"}},
-  {"name":"dk-mk","kinds":["docket-line"],"icon":"join","label":"Make it a lesson","cls":"dk-mklesson","audience":["owner"],"data":{"at":"at"}}
+  {"name":"dk-qadd","icon":"plus","label":"Add task","cls":"is-submit","audience":["signedIn"]},
+  {"name":"dk-qevent","icon":"flag","label":"Add event","audience":["signedIn"]},
+  {"name":"dk-qlesson","icon":"join","label":"Book a lesson","audience":["grownUp"]},
+  {"name":"dk-fsave","kinds":["docket-line"],"icon":"save","label":"Save","cls":"is-submit","audience":["signedIn"],"data":{"at":"at"}},
+  {"name":"dk-fclose","kinds":["docket-line"],"act":"dk-fedit","icon":"close","label":"Close","audience":["signedIn"],"data":{"at":"at"}},
+  {"name":"dk-fedit","kinds":["docket-line"],"icon":"edit","label":"Edit","audience":["signedIn"],"data":{"at":"at"}},
+  {"name":"dk-fdel","kinds":["docket-line"],"icon":"bin","label":"Delete","tone":"danger","audience":["signedIn"],"data":{"at":"at"}},
+  {"name":"dk-mk","kinds":["docket-line"],"icon":"join","label":"Make it a lesson","cls":"dk-mklesson","audience":["grownUp"],"data":{"at":"at"}}
  ],
  "facets": [
   {"field": "toolName", "label": "which-tool", "read": {"by": "fn", "col": "toolNameOf_", "choose": true}, "sort_order": 20.4, "note": "under Tools (owner, 20 Nov): each tool its own tag — a widget by its name, any other kind there by its label (Docket, Foods); asked however lopsided", "active": true}
@@ -16,8 +16,8 @@
  "bodyAs": "item",
  "list": {
   "name": "Docket",
-  "order": {"say": "THE DOCKET'S SECTIONS IN ORDER (UI derive, owner 29 Nov, axiom 3): least time first within each (js/map.js dkSort_); dkCard_ draws these and no order of its own. A viewer who is not the owner sees `lessons` only.",
-   "sections": ["standing", "open", "missed", "free", "later", "lessons", "done", "add"]},
+  "order": {"say": "THE DOCKET'S SECTIONS IN ORDER (UI derive, owner 29 Nov, axiom 3): least time first within each (js/map.js dkSort_); dkCard_ draws these and no order of its own. Every signed-in person has their own (owner, 1 Dec); `book` is the Book a lesson form, open after Add lesson or a card's Book.",
+   "sections": ["book", "standing", "open", "missed", "free", "later", "lessons", "done", "add"]},
   "say": "ONE LIST KIND (owner, 22 Nov, UNIFY NEXT 6; one list, names only, owner 25 Nov night): the owner's own lists are one kind of list, each item tidied by the one tidy (post-account.gs listTidy_). The Docket keeps its storage, the owner's `todo` cell as { v, lists: [{ name: \"Docket\", items }] } (one list); an item is its title, an 8h repeat or none, a date or none, and its done state; a save keeps what the cell had (`save: as-is`), the import makes each item whole; a one-off ticked before today leaves (`gone`).",
   "store": {
    "cell": "todo",
