@@ -498,6 +498,21 @@
   },
   {
    "subject": "science",
+   "form": "fx-an-habitat",
+   "any": [
+    "habitats?",
+    "live in",
+    "adapt(ed|ation)s? to",
+    "environments?",
+    "micro-?habitats?"
+   ],
+   "none": [],
+   "skills": [
+    "fx-an-habitat"
+   ]
+  },
+  {
+   "subject": "science",
    "form": "fx-organ-system",
    "any": [
     "\\borgans?\\b",
@@ -1396,6 +1411,30 @@
     "near": "nth(i, 'egyptian goose', 'oryx', 'dama gazelle', 'common warthog', 'eurasian red squirrel', 'goat', 'oribi', 'ochotona', 'mandrill', 'bezoar ibex', 'southern red-billed hornbill', 'siberian musk deer', 'sika deer', 'wild boar', 'ungulate', 'urial', 'red deer', 'goat', 'gazella', 'bharal', 'masked palm civet', 'yellow-footed tortoise', 'vulturine guineafowl', 'chinkara', 'red fox', 'tamias', 'ocelot', 'chital', 'bison', 'mountain hare', 'vaccinium vitis-idaea', 'helmeted guineafowl', 'guenon', 'donkey', 'roe deer', 'capybara', 'nyala', 'ocellated turkey', 'hartebeest', 'weasel', 'marmota', 'poponejo', 'european pine marten', 'egyptian goose', 'oribi', 'moose', 'collared peccary', 'bush vlei rat', 'lowland paca', 'siluriformes', 'barbary striped grass mouse', 'old world porcupine', 'european mole', 'goat', 'anaconda', 'impala', 'great egret', 'vulturine guineafowl', 'red forest duiker', 'pedetes', 'wood mouse', 'musk ox', 'black and rufous elephant shrew', 'european turtle dove', 'nasua', 'giant anteater', 'iguana', 'gerenuk', 'beaver', 'south american tapir', 'alouatta', 'goat', 'north american porcupine', 'tufted deer', 'wattled curassow', 'southern tamandua', 'pacarana', 'helmeted guineafowl', 'nine-banded armadillo', 'goat', 'rufescent tiger heron', 'acouchi', 'toco toucan', 'madoqua', 'african penguin', 'chicken', 'sloth', 'wild boar', 'wildebeest', 'common pheasant', 'wildebeest', 'mule deer', 'banded mongoose', 'hyracoidea', 'vulturine guineafowl', 'red panda', 'chicken', 'banded mongoose', 'barbary striped grass mouse', 'goat', 'impala', 'black and rufous elephant shrew', 'chinese bamboo rat', 'southern red-billed hornbill', 'roe deer', 'ochotona', 'zebra', 'fish', 'manis', 'springbok', 'wild goat', 'madoqua', 'pedetes', 'vervet monkey', 'greater cane rat', 'common warthog', 'fish', 'nyala', 'helmeted guineafowl', 'sooty shearwater', 'meerkat', 'chukar partridge', 'beetle', 'fish', 'brown skua', 'zebra', 'chicken', 'markhor', 'grey seal', 'lingcod', 'cabezon', 'swordfish', 'common pheasant', 'myliobatoidei', 'black stork', 'gorilla', 'gazella', 'pinnipedia', 'onager', 'hyracoidea', 'teuthida', 'common bottlenose dolphin', 'loggerhead sea turtle', 'hyracoidea', 'great egret', 'ulex', 'hyracoidea', 'pan', 'indian peafowl', 'octopoda', 'aardvark', 'eurasian spoonbill', 'festuca', 'caracal', 'serval', 'genet', 'shortfin mako shark', 'sea turtle', 'wild boar', 'african spoonbill', 'fish', 'caddisfly', 'pig', 'old world porcupine', 'african pygmy mouse', 'duiker', 'salix', 'south american gray fox', 'south american tapir', 'mongoose', 'madoqua', 'eastern rock elephant shrew', 'nine-banded armadillo', 'collared peccary', 'gazella', 'mule deer', 'teuthida', 'roe deer', 'african penguin', 'red-rumped agouti', 'new world porcupine', 'spiny dogfish shark', 'atlantic bluefin tuna', 'bighorn sheep', 'humboldt penguin', 'short-beaked common dolphin', 'goat', 'california sea lion', 'brown fur seal', 'kelp gull', 'sloth', 'chinese white dolphin', 'australian sea lion', 'goat', 'eurasian red squirrel', 'northern elephant seal', 'insect', 'eurasian red squirrel', 'polypodiopsida', 'cape gannet', 'cape cormorant', 'white seabass', 'rhea', 'tamias', 'mallard', 'donkey', 'fish', 'vertebrata', 'leopard shark', 'bat ray', 'invertebrate', 'maize', 'frigate tuna', 'skipjack tuna', 'sea otter', 'beaver', 'moose', 'teuthida', 'coyote', 'wild turkey', 'bison', 'beaver', 'fish', 'guanaco', 'poponejo', 'capybara', 'fish', 'wild boar', 'moose', 'bobcat', 'bird', 'cephalopod', 'raccoon', 'house mouse', 'insect', 'canada goose', 'red deer', 'roe deer', 'bird', 'bison', 'siberian musk deer', 'marmota', 'roe deer', 'chamois', 'moose', 'mule deer', 'poponejo', 'vaccinium vitis-idaea', 'rupicapra', 'musk ox', 'wild boar', 'red fox', 'lemming', 'lemming', 'musk ox', 'mule deer', 'red deer', 'fish', 'fish', 'chicken', 'insect', 'bird', 'rabbits and hares', 'moss', 'ungulate', 'goat', 'poponejo', 'grey partridge', 'wild turkey', 'mallard', 'pronghorn', 'insect', 'cynomys', 'eurasian red squirrel', 'bambuseae', 'canada goose', 'bighorn sheep', 'raccoon', 'european mole', 'beaver', 'impala', 'gopher tortoise', 'great egret', 'chamois', 'jackal', 'antelope jackrabbit', 'greater roadrunner', 'mountain hare', 'meerkat', 'north american porcupine', 'fish', 'mule deer', 'anura', 'insect', 'rodent', 'teuthida', 'papio', 'wild goat')"
    },
    "text": "In a food chain, {w0} → {w1}. Which is the consumer that eats the other: {w0} or {w1}?",
+   "key": "{ans}",
+   "typed": [
+    "{ans}"
+   ],
+   "wrong": "{near}"
+  },
+  {
+   "id": "fx-an-habitat",
+   "answer_type": "short",
+   "marks": 1,
+   "vars": {
+    "i": [
+     0,
+     29
+    ]
+   },
+   "let": {
+    "w0": "nth(i, 'red fox', 'red fox', 'tiger', 'red fox', 'red fox', 'red fox', 'red fox', 'leopard', 'leopard', 'red panda', 'golden jackal', 'snow leopard', 'golden jackal', 'moose', 'tiger', 'tiger', 'tiger', 'tiger', 'tiger', 'brown bear', 'brown bear', 'brown bear', 'snow leopard', 'house mouse', 'brown bear', 'brown bear', 'brown bear', 'raccoon', 'raccoon', 'red panda')",
+    "w1": "nth(i, 'shrubland', 'grassland', 'forest', 'forest', 'wetland', 'desert', 'urban area', 'forest', 'shrubland', 'shrubland', 'forest', 'grassland', 'savanna', 'shrubland', 'wetland', 'savanna', 'shrubland', 'grassland', 'coastal wetland', 'mountain', 'mountain', 'urban area', 'savanna', 'grassland', 'coastal wetland', 'urban area', 'mountain', 'forest', 'urban habitat', 'forest')",
+    "w2": "nth(i, 'taiga', 'mountain', 'mountain', 'mountain', 'coastal wetland', 'mountain', 'urban habitat', 'grassland', 'taiga', 'taiga', 'grassland', 'forest', 'shrubland', 'taiga', 'desert', 'taiga', 'taiga', 'mountain', 'desert', 'forest', 'desert', 'taiga', 'mountain', 'mountain', 'wetland', 'shrubland', 'grassland', 'grassland', 'wetland', 'grassland')",
+    "ans": "nth(i, 'shrubland', 'grassland', 'forest', 'forest', 'wetland', 'desert', 'urban area', 'forest', 'shrubland', 'shrubland', 'forest', 'forest', 'savanna', 'shrubland', 'wetland', 'savanna', 'shrubland', 'grassland', 'coastal wetland', 'forest', 'desert', 'taiga', 'mountain', 'grassland', 'wetland', 'shrubland', 'grassland', 'forest', 'urban habitat', 'forest')",
+    "near": "nth(i, 'taiga', 'mountain', 'mountain', 'mountain', 'coastal wetland', 'mountain', 'urban habitat', 'grassland', 'taiga', 'taiga', 'grassland', 'grassland', 'shrubland', 'taiga', 'desert', 'taiga', 'taiga', 'mountain', 'desert', 'mountain', 'mountain', 'urban area', 'savanna', 'mountain', 'coastal wetland', 'urban area', 'mountain', 'grassland', 'wetland', 'grassland')"
+   },
+   "text": "Which is a habitat of the {w0}: {w1} or {w2}?",
    "key": "{ans}",
    "typed": [
     "{ans}"

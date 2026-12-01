@@ -80,7 +80,7 @@ function build() {
     const qs = byUnit[u].map(k => ({ k })), esc = k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     F.push(form('fx-unit-' + slug, qs, 'What is the SI unit of {w0}?', r => [r.k], () => keys, () => near, qs.map(r => '^(?=.*(?:\\bunits?\\b|measur|calculat|equation|quantit|relationship|\\bsi\\b))(?=.*\\b' + esc(r.k) + '\\b)')));
   });
-  /* THE LIVING THINGS AND THE CONSTANTS (data/science/*.json, fetched from Wikidata and CODATA by tools/fetch-science.js) */
+  /* THE LIVING THINGS (classes, diets, habitats, organs) AND THE CONSTANTS (data/science/*.json, fetched from Wikidata and CODATA by tools/fetch-science.js) */
   const latin = n => /^[A-Z][a-z]+ [a-z]+$/.test(n) || /^[A-Z][a-z]+$/.test(n) && /(idae|inae|us|um)$/.test(n);   /* a scientific name, not a child's word */
   const T = f => { try { return J('data/science/' + f + '.json').rows; } catch (e) { return []; } };
   const AN = T('animals').filter(r => !/[|'’]/.test(r.name) && /^[A-Za-z][A-Za-z -]+$/.test(r.name) && !latin(r.name)).slice(0, 300), CL = [...new Set(AN.map(r => r.class))].sort();
@@ -96,6 +96,11 @@ function build() {
   const FC = T('diet').filter(r => /^[A-Za-z][A-Za-z -]+$/.test(r.name + r.food) && !latin(r.name) && !latin(r.food) && r.kingdom);
   F.push(form('fx-an-eats', FC, 'In a food chain, {w0} → {w1}. Which is the consumer that eats the other: {w0} or {w1}?', r => [r.food.toLowerCase(), r.name.toLowerCase()], r => r.name.toLowerCase(), r => r.food.toLowerCase(),
     ['food chains?', 'food webs?', 'consumers?', 'predators?', '\\bprey\\b', 'feeding relationships', 'trophic']));
+  /* WHERE AN ANIMAL LIVES (Wikidata P2974): its habitat against one it is not given (a habitat named in lower case: a place name is not a habitat) */
+  const HB = T('habitats').filter(r => /^[a-z][a-z -]+$/.test(r.habitat) && /^[A-Za-z][A-Za-z -]+$/.test(r.name) && !latin(r.name)), HN = [...new Set(HB.map(r => r.habitat))].sort();
+  const notIn = r => HN.find((h, j) => j >= (HN.indexOf(r.habitat) + 1) % HN.length && !HB.some(x => x.name === r.name && x.habitat === h)) || HN.find(h => !HB.some(x => x.name === r.name && x.habitat === h)) || '';
+  F.push(form('fx-an-habitat', HB.map(r => Object.assign({}, r, { other: notIn(r) })).filter(r => r.other), 'Which is a habitat of the {w0}: {w1} or {w2}?', r => [r.name.toLowerCase()].concat(r.name.length % 2 ? [r.habitat, r.other] : [r.other, r.habitat]), r => r.habitat, r => r.other,
+    ['habitats?', 'live in', 'adapt(ed|ation)s? to', 'environments?', 'micro-?habitats?']));
   const OR = T('organs').filter(r => /^[A-Za-z][A-Za-z -]+$/.test(r.name + r.system)).map(r => ({ name: r.name.replace(/^human /, ''), system: r.system.replace(/^human /, '') })).filter((r, i, a) => a.findIndex(x => x.name === r.name) === i);
   const sys = [...new Set(OR.map(r => r.system))].sort();
   F.push(form('fx-organ-system', OR, 'Which organ system is the {w0} part of?', r => [r.name.toLowerCase()], r => r.system.toLowerCase() + ' | the ' + r.system.toLowerCase(), r => sys[(sys.indexOf(r.system) + 1) % sys.length].toLowerCase(),
