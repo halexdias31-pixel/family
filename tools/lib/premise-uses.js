@@ -27,7 +27,7 @@ function usesOf(t, premises) {
 /* HOW DEEP A TEMPLATE SITS IN THE WEB: how many premises its working stands on, its uses and all they need, each counted once. */
 function depth(t, premises) {
   const by = {}; premises.forEach(p => { by[p.id] = p; });
-  const seen = new Set(), walk = id => { if (seen.has(id) || !by[id]) return; seen.add(id); (defs[id] || []).forEach(walk); }, defs = require('./maths-defs.js').load().defs;
+  const seen = new Set(), walk = id => { if (seen.has(id) || !by[id]) return; seen.add(id); (defs[id] || []).forEach(walk); }, defs = require('./defs.js').load().defs;
   usesOf(t, premises).forEach(u => walk(u.id));
   return seen.size;
 }

@@ -44,13 +44,16 @@ use; plain facts such as dates may stay as cited world facts).
 
 ## The web from premises (owner, 1 Dec: derived by code from hand-written premises, never from world sources)
 - Maths: the one premise is counting as Peano put it (`pr.peano`: there is a first number; every number has a next). The only per-concept
-  input is `data/settings/definitions-maths.json`: each concept defined by its parts (ids). `tools/maths-web.js` (fast step, lib
-  `tools/lib/maths-defs.js`) derives needs (the parts), order (after every part), groups (concepts sharing their deepest part) and group names
-  (that part's name) into `data/maths-web.json`, and fails the build on a part that is no concept, a circular definition, or a concept the
+  input is `data/settings/definitions-maths.json`: each concept defined by its parts (ids). `tools/web-defs.js` (fast step, lib
+  `tools/lib/defs.js`) derives needs (the parts), order (after every part), groups (concepts sharing their deepest part) and group names
+  (that part's name) into `data/web-maths.json`, and fails the build on a part that is no concept, a circular definition, or a concept the
   premise does not reach. Defined: the 13 old premises (now derived from `pr.peano`) and all 144 maths ideas. `tools/concept-web.js` gives a
   defined concept exactly its parts as needs (rule `defined`), names it by its own name, and reads no Wikidata for maths
-  (data/settings/wikidata.json is gone; tools/wikidata-link.js serves only the science and English drafts). Next: the 328 UK statement
+  (data/settings/wikidata.json is gone). Next: the 328 UK statement
   concepts (`st.*`, counter `concepts_with_no_definition`) get definitions too.
-- Science and English: their drafts (concepts-science.json, concepts-english.json, wikidata-science.json, wikidata-english.json,
-  tools/concept-web-subjects.js, tools/fetch-science.js) stay in place but AWAIT PREMISES: no structure from them is to be trusted until each
-  subject has its own premise and definitions file, built the same way as maths.
+- Science (owner, 1 Dec: "there is matter, and it changes", `sc.matter`) and English ("sounds stand for meaning, and marks stand for
+  sounds", `en.sign`): `data/settings/definitions-science.json` and `-english.json` define the core concepts by their parts, derived the
+  same way into `data/web-<subject>.json`. `tools/concept-web-subjects.js` adds them to the drafts and links each UK statement to the core
+  concepts its words name (rule `names`). Wikidata is gone from both (tools/wikidata-link.js and wikidata-*.json deleted). Counter
+  `concepts_reaching_no_premise` (science 177, English 107 at start) lists the statements whose words name no core concept: more
+  definitions bring it down. tools/fetch-science.js stays: its tables are cited world facts (animals and their classes), not the web's structure.

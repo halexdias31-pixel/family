@@ -478,7 +478,6 @@
   "i-need-a-dbs-check": "I need a DBS check",
   "when-and-where": "When and where",
   "when-you-can-teach": "when you can teach",
-  "song-title-artist": "title and artist (e.g. Closer Chainsmokers)",
   "song-lists": "its lists, comma-separated",
   "area-and-venues-you-can": "area and venues you can reach",
   "experience": "experience",
@@ -680,7 +679,10 @@
   "lesson-comment": "Lesson comment",
   "lesson-comment-save": "Save comment",
   "lesson-comment-saved": "Comment saved",
-  "and": "and"
+  "and": "and",
+  "media-url": "the link (a video, a podcast, a song)",
+  "media-title": "what you call it",
+  "media-subject": "its subject"
  },
  "aliases": {
   "_about": "OLD KEY → THE ONE KEY it merged into (UNIFY NEXT 4): tools/words.js writes each alias into WORDS_FILE with its key’s text, so a name read from data or a sheet still works. tools/one-word.js fails a value written under two keys.",
