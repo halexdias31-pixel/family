@@ -44,7 +44,6 @@
   }
  },
  "find": {
-  "group": "Learning",
   "label": "practicals",
   "facets": [
    "forLabel",

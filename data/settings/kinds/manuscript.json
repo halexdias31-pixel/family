@@ -12,7 +12,6 @@
  "source": "data/manuscripts.json",
  "loader": "js/library.js HIST_DB -> find-history.js histItem_",
  "find": {
-  "group": "Learning",
   "label": "library",
   "facets": [
    "forLabel",

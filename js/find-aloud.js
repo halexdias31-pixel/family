@@ -484,8 +484,8 @@ function stuffItemsBuild_() {
     /* SIGNED OUT, ONE ANSWER (C+): Settings, which holds Sign in and Join — the same Find, never a second front door. */
     if (!sees_(x)) return false;
     /* AND THEN THE SAME FUNNEL AS A STUDENT'S (owner, 28 Nov): a guest is handed what a student is, never more, never anybody's own. */
-    /* READ EXACTLY AS THE `forLabel` FACET READS IT — `x.groups || kindOf_(x).group`, through `asList_` — so what leaves the funnel is what would have answered § */
-    const g = asList_(x.groups || kindOf_(x).group);
+    /* READ EXACTLY AS THE `forLabel` FACET READS IT — `x.groups`, through `asList_` — so what leaves the funnel is what would have answered § */
+    const g = asList_(x.groups);
     if (g.length && g.every(k => FUNNEL_NOT_FOR.indexOf(k) >= 0)) return false;
     /* ONLY WHAT THE LIBRARY SHOWS (owner, 26 Nov: settings.json `library.show`, `libShown_`, library.js): a question or insert not of a generated set
        leaves the funnel, so its doors, menus and counts with it; stuffItemsAll_ keeps it, so a saved answer, history or progress still finds it. */

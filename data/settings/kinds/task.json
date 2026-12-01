@@ -73,7 +73,6 @@
   ]
  },
  "find": {
-  "group": "Life",
   "label": "tasks",
   "from": "store",
   "new": "New task",

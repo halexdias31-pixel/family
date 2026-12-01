@@ -3,7 +3,6 @@
  "source": "data/specs.json",
  "loader": "js/library.js -> find-history.js",
  "find": {
-  "group": "Learning",
   "label": "specification",
   "facets": [
    "forLabel",

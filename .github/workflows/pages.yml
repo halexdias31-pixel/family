@@ -54,7 +54,7 @@ jobs:
       - name: The site's files
         if: steps.tip.outputs.go == '1'
         run: |
-          { git ls-files; git ls-files --others --ignored --exclude-standard -- bundle style.css style.min.css stamp.txt js/kinds.js data/settings/kinds.schema.json data/settings/permissions.json; echo commit.txt; } \
+          { git ls-files; git ls-files --others --ignored --exclude-standard; echo commit.txt; } \
             | grep -vE '^(\.github/|\.claude/|css/|tools/|backend/|attic/|shots/|node_modules/|data-private/|\.cache/|out/|check/|__pycache__/|package(-lock)?\.json$|CLAUDE\.md$|sync\.js$|heavy\.lock$|\.gitignore$|\.ignore$)' \
             | grep -vE '(^|/)\.gitignore$' | awk '!/^docs\// || /^docs\/policies\//' > ../served.txt
           mkdir -p _site && tar -c -T ../served.txt | tar -x -C _site

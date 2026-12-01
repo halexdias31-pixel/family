@@ -12,7 +12,6 @@
   ]
  },
  "find": {
-  "group": "Life",
   "label": "drive",
   "from": "store",
   "new": "New Drive area",

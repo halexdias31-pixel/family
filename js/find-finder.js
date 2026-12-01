@@ -164,36 +164,28 @@ function thingCard_(x, credits) {
 }
 
 /* THE FUNNEL'S ANSWERS, AS THE SHEET WANTS THEM. § */
-/* WHAT CAN BE FOUND (rule 1.80): each Find entry kind of each kind in kinds.json, in that file's order, with its group, label, door (`under`), card and `see`. */
+/* WHAT CAN BE FOUND (rule 1.80): each Find entry kind of each kind in kinds.json that has a Find label, in that file's order, with its label, door (`under`), card and `see`. */
 let KIND_LIVE = null;
 function kindMap_() {
   if (KIND_LIVE) return KIND_LIVE;
   const out = {};
   Object.keys(ITEM_KINDS.kinds).forEach(k => {
     const K = ITEM_KINDS.kinds[k], f = K.find || {};
-    if (!f.group) return;
+    if (!f.label) return;
     Object.keys(f.entries || { [(K.card || {}).card || k]: 1 }).forEach(e => {
       if (out[e]) return;
-      const o = Object.assign({ kind: k, group: f.group, label: f.label, draw: f.draw || '', see: (K.see || {}).who || 'anyone' }, (f.entries || {})[e]);
+      const o = Object.assign({ kind: k, label: f.label, draw: f.draw || '', see: (K.see || {}).who || 'anyone' }, (f.entries || {})[e]);
       out[e] = Object.assign(o, { at: (Object.keys(out).length + 1) * 10, card: (x, c) => { if (o.draw === 'none') return ''; const d = o.draw && kindGlobal_(o.draw); return d ? d(x, c) : findCard(x, c); } });
     });
   });
   return (KIND_LIVE = out);
 }
-/* EACH TOOL ITS OWN TAG: anything whose What-for is the tool kind's own group (Tools). */
-const toolNameOf_ = x => { const g = ((ITEM_KINDS.kinds.tool || {}).find || {}).group;
-  return g && asList_(x.groups || kindOf_(x).group).indexOf(g) !== -1 ? String((x.widget && (x.widget.name || x.widget.id)) || kindOf_(x).label || '') : ''; };
+/* EACH TOOL ITS OWN TAG: anything the tool kind lists (kinds.json `tool` and its entries). */
+const toolNameOf_ = x => kindOf_(x).kind === 'tool' ? String((x.widget && (x.widget.name || x.widget.id)) || kindOf_(x).label || '') : '';
 /* WHO IS LISTED AN ENTRY (kinds.json `see.who`): a kind named nowhere never; `self` and `family` rows reach only their own, as the backend sends no one else's. */
 const kindSees_ = x => { const m = x && kindMap_()[x.kind];
   return !!m && String(m.see).split(',').map(w => w.trim()).some(w => w === 'anyone' || may_(/^(self|family)$/.test(w) ? 'signedIn' : w)); };
 
-/* EVERY WHAT-FOR GROUP, by name (owner, 30 Nov: kinds.json's order is no order); held against the kind map it was read from. */
-let GROUP_ORDER = null, GROUP_ORDER_FOR = null;
-function groupOrder_() {
-  const m0 = kindMap_();
-  if (GROUP_ORDER_FOR !== m0 || !GROUP_ORDER) { GROUP_ORDER = [...new Set(Object.keys(m0).flatMap(k => asList_(m0[k].group)))].sort(cmpText); GROUP_ORDER_FOR = m0; }
-  return GROUP_ORDER.slice();
-}
 
 /* A CARD'S TAGS ON ONE FACET. */
 const facetTags_ = (G, x, page) => asList_(G.tagOf ? G.tagOf(x, page) : facetOwn_(G, x));
@@ -209,7 +201,7 @@ const asList_ = v => {
 };
 
 function kindOf_(x) {
-  return (x && kindMap_()[x.kind]) || { group: '', label: '' };
+  return (x && kindMap_()[x.kind]) || { label: '' };
 }
 
 /* EVERY VALUE ONE FACET GIVES THIS ITEM — the one reader the funnel, the filter and the card all ask. No facet hides
@@ -284,7 +276,7 @@ const facetReadData_ = () => Object.fromEntries(ITEM_KINDS.facets.filter(f => f.
   return [f.field, Object.assign(r, f.read.tag === false ? { tagOf: () => '' } : {}, f.read.choose ? { choose: true } : {})]; }));
 const FACET_READ = {
   ...facetReadData_(),
-  forLabel: { of: x => x.groups || kindOf_(x).group },
+  forLabel: { of: x => x.groups },
   /* KEY STAGE AND EXAM, TWO FACTS, TWO QUESTIONS (owner, 1 Dec: "KS4 (GCSE)" fused them): Level is the key stages in school order
      (find-levels.js levelRungsOf_); Exam is the exam a card is for, one of isced.json school `exams` (examsOf_). Each is asked only when it splits what is left. */
   level: { full: true, of: x => levelRungsOf_(x) },

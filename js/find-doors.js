@@ -252,20 +252,20 @@ function doorItems_() {
 /* SETTINGS AND BOOKING (owner, 13 Nov: a guest books through Find's steps and signs in to Send); no Venues on the signed-out front. */
 /* LEARN (owner, 26 Nov: Practice and Library one door) answers by card, below. AND THE LIBRARY (owner, 15 Nov), by ONE permissions row (`item` library:read for `anyone`): never a question, its answer or Practice. */
 /* AND QUESTIONS AND PRACTICE (owner, 18 Nov: guests do questions too), by the one row `item` question:read for `anyone`. */
-/* AND EVERY WHAT-FOR GROUP THAT HOLDS NOBODY'S PERSONAL DATA (owner, 18 Nov: "guests see everything"): Tools.
-   Profiles stay signed in — they hold children's names and words (rule: a child's data only to the child, parents, tutors, admins). */
-/* Each by its own permissions row, `item` <group>:read for `anyone` (kinds.json `posts`); Library and Practice answer by card below, not by group. */
-const guestGroups_ = () => typeof can_ !== 'function' ? [] : groupOrder_().filter(g => can_('anyone', 'item', String(g).toLowerCase() + ':read'));
-/* AND EVERY KIND kinds.json opens to `anyone` (`see.who`; owner, 28 Nov: "normal access to everything"): the tutor directory, venues, levels, their prices hidden (roles.may.prices). */
-const guestKind_ = x => !!x && String((((ITEM_KINDS.kinds || {})[x.kind] || {}).see || {}).who || '').split(',').map(w => w.trim()).indexOf('anyone') !== -1;
-function findSignedOut_(x) { const gs = guestGroups_(); return guestKind_(x) || x.kind === 'setting' || asList_(x.groups || kindOf_(x).group).some(g => gs.indexOf(g) !== -1) || x.kind === 'bookform' || (guestLibrary_() && libraryCard_(x)) || (guestPractice_() && practiceCard_(x)); }
+/* NO TYPED GROUPS (owner, 1 Dec): what a guest sees is the kind's own who-may-see rule, never a label; Profiles stay signed in by theirs
+   (rule: a child's data only to the child, parents, tutors, admins). */
+/* AND EVERY KIND kinds.json opens to `anyone` (`see.who`, else `audience`; owner, 28 Nov: "normal access to everything"): the tutor directory, venues, levels, their prices hidden (roles.may.prices). */
+const guestKind_ = x => { const m = x && kindMap_()[x.kind], K = (ITEM_KINDS.kinds || {})[m ? m.kind : (x || {}).kind]; if (!K) return false;
+  const who = (m && m.who) || (K.see || {}).who;
+  return asList_(who ? String(who).split(',') : K.audience).indexOf('anyone') !== -1; };
+function findSignedOut_(x) { return guestKind_(x) || x.kind === 'setting' || x.kind === 'bookform' || (guestLibrary_() && libraryCard_(x)) || (guestPractice_() && practiceCard_(x)); }
 const guestPractice_ = () => typeof can_ === 'function' && can_('anyone', 'item', 'question:read');
 const practiceCard_ = x => !!x && x.kind === 'question';
 const guestLibrary_ = () => typeof can_ === 'function' && can_('anyone', 'item', 'library:read');
-/* A LIBRARY CARD: a Learning thing that is not practice — questions, their answers and the Practice widgets are signed in. */
+/* A LIBRARY CARD: a kind whose Find label is the library kind's own (kinds.json `libcard` find.label), not practice — questions and their answers are signed in. */
 function libraryCard_(x) {
   if (!x || x.kind === 'question' || x.kind === 'answer') return false;
-  return asList_(x.groups || kindOf_(x).group).indexOf('Learning') !== -1;
+  return kindOf_(x).label === (((ITEM_KINDS.kinds.libcard || {}).find || {}).label || null);
 }
 
 /* ---------- VENUES: every building the booking form offers (items: stuffItemsRaw_), the facts as tags on top, as on a person card, then the picture ---------- */

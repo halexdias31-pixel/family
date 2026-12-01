@@ -2,7 +2,6 @@
  "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: a settings door", "facts": true, "icon": "tools", "own": true},
  "source": "js/me-settings.js",
  "find": {
-  "group": "Settings",
   "label": "settings",
   "entries": {
    "setting": {},

@@ -17,7 +17,6 @@
   ]
  },
  "find": {
-  "group": "Life",
   "label": "partners",
   "from": "store",
   "new": "New partner",

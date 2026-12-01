@@ -9,7 +9,6 @@
  "source": "data/fights.json",
  "loader": "js/library.js libExtrasBoxing_ -> find-aloud.js",
  "find": {
-  "group": "Learning",
   "label": "library",
   "facets": [
    "forLabel",
