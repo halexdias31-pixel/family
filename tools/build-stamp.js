@@ -22,14 +22,17 @@ function files() {
   return [...new Set(out.split('\0').filter(Boolean))].filter(f => !NOT(f) && fs.existsSync(path.join(ROOT, f))).sort();
 }
 
-/* EACH BUNDLE SAYS WHICH STAMP IT IS (owner, 30 Nov: a deploy sat stale for ten minutes): GitHub Pages can serve the new index.html while
-   its edge still has the old bundle, and caches that old body under the new `?t=` for max-age. The bundle's last line names its stamp;
-   index.html's staleBundle_ reloads with a fresh `?t=` when they differ. The line is left out of the hash, so the stamp is still the files'. */
-const SEAL = /\n;window\.BUNDLE_STAMP='[0-9a-f]*';[^\n]*\n?$/;
-const unseal_ = (buf, f) => (/^bundle\/.*\.js$/.test(f) ? Buffer.from(buf.toString('utf8').replace(SEAL, '')) : buf);
+/* EACH BUNDLE SAYS WHICH STAMP IT IS, ON ITS FIRST LINE (owner, 30 Nov and 1 Dec): GitHub Pages can serve a new index.html beside an old bundle,
+   or a phone can keep an old index.html and fetch a new bundle. A bundle under a page of another stamp hands the question to
+   index.html's versionCheck_ and stops before any of its code runs, so two versions never run mixed. Left out of the hash. */
+const SEAL_HEAD = /^;if \(window\.BUILD_STAMP !== '[0-9a-f]*'\)[^\n]*\n/;
+const SEAL_TAIL = /\n;window\.BUNDLE_STAMP='[0-9a-f]*';[^\n]*\n?$/;
+const bare_ = s => s.replace(SEAL_HEAD, '').replace(SEAL_TAIL, '');
+const unseal_ = (buf, f) => (/^bundle\/.*\.js$/.test(f) ? Buffer.from(bare_(buf.toString('utf8'))) : buf);
+const sealLine_ = now => ";if (window.BUILD_STAMP !== '" + now + "') { window.BUNDLE_STAMP = '" + now + "'; if (window.versionCheck_) versionCheck_('" + now + "'); throw new Error('bundle " + now + " under page ' + window.BUILD_STAMP); }\n";
 function seal_(now) {
-  files().filter(f => /^bundle\/.*\.js$/.test(f)).forEach(f => { const p = path.join(ROOT, f), s = fs.readFileSync(p, 'utf8').replace(SEAL, '');
-    fs.writeFileSync(p, s + "\n;window.BUNDLE_STAMP='" + now + "';if (window.BUILD_STAMP && window.BUILD_STAMP !== '" + now + "' && window.staleBundle_) staleBundle_();\n"); });
+  files().filter(f => /^bundle\/.*\.js$/.test(f)).forEach(f => { const p = path.join(ROOT, f);
+    fs.writeFileSync(p, sealLine_(now) + bare_(fs.readFileSync(p, 'utf8')) + "\n;window.BUNDLE_STAMP='" + now + "';\n"); });
 }
 function stamp() {
   const h = crypto.createHash('sha256');
@@ -49,7 +52,7 @@ function run() {
   if (m[1] === now) console.log(`build-stamp: ${now} already (${n} files)`);
   else { fs.writeFileSync(HTML, html.replace(RE, `var BUILD_STAMP = '${now}';`)); console.log(`build-stamp: ${m[1] || '(empty)'} -> ${now} (${n} files)`); }
 }
-module.exports = { run };
+module.exports = { run, sealLine_ };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["**"], "writes": ["index.html#stamp", "stamp.txt"]};
