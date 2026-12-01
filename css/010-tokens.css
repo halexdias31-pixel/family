@@ -334,3 +334,28 @@
   :root { --dur-quick: 0s; --dur-enter: 0s; --dur-exit: 0s; --dur-move: 0s; }
 }
 
+
+/* ---------- THE LOOK, DERIVED (owner, 1 Dec): every presentation number below follows from a root fact and a named standard; css/020-base.css uses only these.
+   COLOUR: one background, one text, one action. Text and action each stand out from the background by at least 4.5:1 (WCAG 2.2 1.4.3; 1.4.11 for the
+   action's edges); tools/css-rules.js `low contrast` computes it from the hex, in both schemes. because: persons, world:standards */
+:root {
+  --act: var(--hue-1);          /* 9.8:1 on --bg (#000) */
+  /* SIZE: the body text is the person's own browser size (1rem) and nothing is smaller; a title is one step up the scale to WCAG's
+     large text (24px at the default). because: persons */
+  --fs-text: var(--u0);
+  --fs-head: var(--u3);
+  /* THE FINGERTIP: a target is at least --finger (44 CSS px, Apple HIG / WCAG 2.5.5; 2.5.8's floor is 24) on both sides; tools/css-rules.js `small target`.
+     because: persons */
+  --target: var(--finger);
+  /* PROXIMITY: related things close, unrelated apart, so space alone shows the groups (no boxes, no lines). Three steps of the one scale:
+     within a thing, between things, between groups; each at least twice the last. because: least-noticing */
+  --near: var(--um5);
+  --apart: var(--u3);
+  --far: var(--u5);
+  /* the focus ring is 2 CSS px, as WCAG 2.4.13 asks. because: world:standards */
+  --ring: 2px;
+}
+/* LIGHT OR DARK AS THE PERSON SET THEIR OWN DEVICE: each person chooses their own way. because: persons */
+@media (prefers-color-scheme: light) {
+  :root { --bg: var(--white); --ink: var(--paper-ink); --act: var(--pfp-blue); }
+}

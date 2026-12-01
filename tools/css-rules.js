@@ -81,6 +81,21 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
       if (!kid && !own) say(r, 'no wrap in a track', disp);
     }
   });
+  /* SEEN AND TOUCHED (owner, 1 Dec): text and action stand out from the background by 4.5:1 in each scheme the person may set (WCAG 2.2 1.4.3),
+     and the target is a fingertip, 44 CSS px (WCAG 2.5.5). because: persons */
+  const all_ = files.map(f => { try { return read(f); } catch (e) { return ''; } }).join('\n');
+  const light = {}; const lm = /prefers-color-scheme:\s*light\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(all_);
+  if (lm) { const re = /(--[\w-]+)\s*:\s*([^;]+);/g; let m; while ((m = re.exec(lm[1]))) light[m[1]] = m[2].trim(); }
+  const hex = (v, over, d = 0) => { if (d > 20 || v == null) return null; v = String(v).trim(); const h = /^#([0-9a-f]{6})$/i.exec(v); if (h) return h[1];
+    const w = /^var\((--[\w-]+)\)$/.exec(v); return w ? hex(over[w[1]] != null ? over[w[1]] : tokens()[w[1]], over, d + 1) : null; };
+  const lum = h => { const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const at = { file: 'css/010-tokens.css', line: 0, sel: ':root' };
+  if (tokens()['--act'] != null) [{}, light].forEach((over, i) => ['--ink', '--act'].forEach(k => {
+    const a = hex('var(' + k + ')', over), b = hex('var(--bg)', over);
+    if (!a || !b || ratio(a, b) < 4.5) say(at, 'low contrast', { p: k + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' });
+  }));
+  if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
   return found;
 }
 function main() {

@@ -1,3 +1,7 @@
+/* @family. — css/020-base.css THE WHOLE LOOK, FROM THE ROOT (owner, 1 Dec): every kind is drawn by js/view.js and js/shell.js as the same few
+   things (a row of chips, cards, a fold), so these rules name elements, never a kind. Each number is a token of css/010-tokens.css, which
+   says its source. because: least-noticing */
+
 /* ---------- THE TYPEFACE, SELF-HOSTED § */
 @font-face {
   font-family: 'Family Code';
@@ -8,64 +12,67 @@
   font-display: swap;
 }
 
-*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+*, *::before, *::after { box-sizing: border-box; }
 
-/* ---------- THE PRESS: ONE LOOK, AT ONCE, ON EVERY CONTROL (536, U9) ---------- */
-/* A WASH LAID OVER THE CONTROL'S OWN COLOUR, not in place of it, so gold stays gold. `:is` twice is (0,2,0): it beats a component's `background: none` reset and loses to its own press rule. */
-:where([data-do]:not(input, select, textarea), .tab, button, summary, a[href], label:has(input[type="checkbox"], input[type="radio"]), [role="button"]):not(:where([class^="kp-"], [class*=" kp-"])):is(:active, .is-pressed):is(:active, .is-pressed) {
-  background-image: linear-gradient(var(--press-wash), var(--press-wash));
-}
-/* PRESS-IN IS FRAME ONE: whatever a component eases, the pressed state arrives at once and only the release eases (its own duration). Important, because no component may slow a finger down. */
-:where([data-do], .tab, button, summary, a[href], label, [role="button"]):not(:where([class^="kp-"], [class*=" kp-"])):is(:active, .is-pressed),
-:where([data-do], .tab, button, summary, a[href], label, [role="button"]):not(:where([class^="kp-"], [class*=" kp-"])):is(:active, .is-pressed) * {
-  transition-duration: var(--dur-press) !important;
-}
-/* HOLDING A CONTROL SELECTS NOTHING AND PREVIEWS NOTHING (D12); a field, and anything `.is-held` (later, so it wins), stays selectable. */
-:where([data-do], .tab, button, summary, a[href], label, [role="button"]) {
-  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-}
-:where(input, textarea, [contenteditable]:not([contenteditable="false"])) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
-/* ONE DISABLED LOOK for a control that says "not yet". It still takes the tap, so a tap on it never lands on what is under it; a taken board square is not this and keeps its own look. */
-:where(.btn, .tile, .chip):is([disabled], [aria-disabled="true"]) {
-  opacity: var(--disabled); cursor: default;
-}
-/* PAPER IS LIGHT: a white wash would not show on it, so the wash on paper is dark. */
-.paper, .pin-slip { --press-wash: var(--press-wash-paper); }
+/* THE PERSON'S OWN TEXT SIZE: the root is never set, so 1rem is their browser's. Nothing moves unless chosen. because: persons */
+html { background: var(--bg); -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
 
-/* THE ONE LINE. 4.1vw between 15 and 17px — so a small phone is legible and a large one uses the
-   room, and every rem in the file follows without being told. */
-html {
-  /* ---------- THE ROOT SIZE IS THE ONE LEVER THAT MOVES EVERYTHING § */
-  /* THE PERSON'S OWN TEXT SIZE (owner, 29 Nov): the root is never set, so 1rem is their browser's setting. */
-  /* On a screen wider than a phone the app is a fixed-width column, so the root stops growing and
-     the layout is exactly what a phone gets. */
-  -webkit-text-size-adjust: 100%;
-  /* ---------- NO BOUNCE, AND IT HAS TO BE DECLARED HERE RATHER THAN ON `body` § */
-  overscroll-behavior-y: none;
-  /* NO DOUBLE-TAP ZOOM (466): iPad Safari ignores user-scalable=no, and a double tap zoomed and shifted the widget list up. Pinch stays. */
-  touch-action: manipulation;
-}
-
+/* ONE COLUMN, ONE MEASURE: a phone's width, a wider window the same column centred; the page colour runs edge to edge. because: least-noticing */
 body {
   margin: 0 auto;
-  max-width: var(--app);
-  /* NOTHING SCROLLS SIDEWAYS — but with `clip`, not `hidden`. § */
-  overflow-x: clip;
-  min-height: 100dvh;                 /* dvh, not vh — vh ignores the browser chrome on a phone */
+  max-width: var(--measure);
+  padding: var(--apart) calc(var(--apart) + var(--safe-right)) var(--far) calc(var(--apart) + var(--safe-left));
   background: var(--bg);
   color: var(--ink);
-  font: var(--fs-body)/1.55 var(--font);
-  letter-spacing: -.01em;
-  padding: calc(var(--top) + var(--safe-top)) 0 calc(var(--bar) + var(--safe-bottom));
-  -webkit-font-smoothing: antialiased;
-  touch-action: manipulation;
-  /* `overscroll-behavior-y: none` WAS HERE and did nothing on the one platform that needed it — the
-     viewport reads it off `html`, where it is now. One declaration, not two. */
-  position: relative;
+  font: var(--fs-text)/var(--lh-body) var(--font);
+  overflow-wrap: anywhere;
 }
-
-/* ONE FIELD AT EVERY WIDTH (owner, 8 Nov): the page colour runs edge to edge, so a wide window shows a centred column, never a side panel. */
-html { background: var(--bg); }
+/* NOTHING MOVES UNLESS CHOSEN. because: least-noticing */
+*, *::before, *::after { transition: none; animation: none; }
 
 .hidden { display: none !important; }
+img { max-width: 100%; height: auto; }
+#topbar .logo { height: var(--target); width: auto; }
+#reconnect:empty { display: none; }
 
+/* TWO SIZES ONLY: text, and a title one step up. because: persons */
+h1, h2, h3 { font-size: var(--fs-head); line-height: var(--lh-tight); font-weight: var(--fw-title); margin: 0 0 var(--near); }
+p { margin: 0 0 var(--near); }
+
+/* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: least-noticing */
+.card { margin: 0 0 var(--far); }
+.card > :last-child { margin-bottom: 0; }
+
+/* THE MENU ROW: chips side by side, wrapping, a fingertip apart so no tap lands on the neighbour. because: persons */
+.chips, .sign-row, .sign-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--apart); }
+.chips > *, .sign-row > *, .sign-keys > * { min-width: 0; }
+
+/* EVERY THING TO PRESS IS A FINGERTIP ON EACH SIDE and stands out by the action colour alone. because: persons */
+button, summary, a, select, input, label { font: inherit; }
+button, summary, a[href], select, input:not([type="checkbox"], [type="radio"]) {
+  min-height: var(--target);
+  min-width: var(--target);
+}
+button, summary, a[href] {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 var(--near);
+  border: 0; background: none; color: var(--act);
+  cursor: pointer; text-decoration: none;
+}
+/* a field shows where to type by one edge of the text colour. because: persons */
+input, select, textarea { background: var(--bg); color: var(--ink); border: var(--hair) solid var(--ink); padding: 0 var(--near); }
+
+/* STATE: a chosen chip is the action colour filled; a thing that may not be pressed yet is the text colour, not the action's. because: persons */
+[data-do="unfilter"], [aria-pressed="true"] { background: var(--act); color: var(--bg); }
+button:disabled, [aria-disabled="true"] { color: var(--ink); cursor: default; }
+
+/* FOCUS: a ring of the action colour, only for the keyboard. because: world:standards */
+:focus-visible { outline: var(--ring) solid var(--act); outline-offset: var(--ring); }
+
+/* A FOLD (an act, a new record): its opener a chip; its fields one under another. because: least-noticing */
+details.act { margin: 0 0 var(--apart); }
+details.act > summary { list-style: none; }
+details.act > form { display: grid; gap: var(--near); margin: var(--near) 0 0; }
+details.act > form > * { min-width: 0; }
+label { display: grid; gap: var(--near); }
+button > *, label > * { min-width: 0; }
