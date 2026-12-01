@@ -1368,7 +1368,12 @@ function ownerEmail_() {
 /* ---------- AN ADULT MAY APPLY TO TEACH (400): no date of birth is underage (450), so it must be given first ---------- */
 function adultOk_(r) {
   const age = personAge_(r);
-  return age !== null && age >= 18;
+  return age !== null && age >= adultAge_(r.country);
+}
+/* A PERSON'S AGE TODAY in whole years from their date of birth; null when none is given. */
+function personAge_(r) {
+  const d = dateOf_((r || {}).date_of_birth);
+  return d ? ageOf_(d, new Date()) : null;
 }
 
 /* ---------- THEIR LATEST APPLICATION, AS THE APPLICANT MAY SEE IT — the status and the day, nothing an admin wrote ---------- */

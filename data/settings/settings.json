@@ -75,6 +75,11 @@
    {"id": "alevel", "name": "A-level exams", "onOrAfter": "05-07", "weekday": 4, "_rule": "JCQ summer series: the Thursday on/after 7 May", "say": "checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"}
   ]
  },
+ "majority": {
+  "_about": "A CHILD IS A CHILD BY THE LAW WHERE THEY ARE (because: lawful, world:standards): the age of majority per country (ISO 3166-1 alpha-2, as schoolYear.country), read by adultAge_ (js/shared.js); a person with no country takes schoolYear.country.",
+  "age": {"GB": 18},
+  "source": "GB: Family Law Reform Act 1969 s.1 (England and Wales), Age of Majority (Scotland) Act 1969 s.1, Age of Majority Act (Northern Ireland) 1969 s.1, legislation.gov.uk"
+ },
  "schoolYear": {
   "_about": "A CHILD'S SCHOOL YEAR IS DERIVED, NEVER TYPED (owner queue 29 Nov): from date of birth and the country's cut-off. Year N in the school year starting on the cut-off in year Y holds children born from the cut-off in Y-N-5 to the day before it in Y-N-4 (England: 1 Sep; Reception is 0). `isced` names the stage each year group is in (UNESCO ISCED 2011 levels), so level words come from age, not from a typed year.",
   "cutoff": {"GB": "09-01"},
