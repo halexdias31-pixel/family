@@ -263,7 +263,7 @@ function itemWorld_(world, out) {
   if (!title) return {};
   const q = 'SELECT ?f (MIN(YEAR(?d)) AS ?year) (SAMPLE(?rt) AS ?runtime)'
     + ' (GROUP_CONCAT(DISTINCT ?dl; separator=", ") AS ?director) (GROUP_CONCAT(DISTINCT ?cl; separator=", ") AS ?cast) WHERE {'
-    + ' ?f rdfs:label|skos:altLabel ' + JSON.stringify(title) + '@en; wdt:P31/wdt:P279* wd:Q11424.'
+    + ' ?f rdfs:label|skos:altLabel ' + JSON.stringify(title) + '@en; wdt:P31/wdt:P279* wd:Q11424.' /* Wikidata's own vocabulary (because: world:standards) */
     + ' OPTIONAL { ?f wdt:P577 ?d. } OPTIONAL { ?f wdt:P2047 ?rt. }'
     + ' OPTIONAL { ?f wdt:P57 ?di. ?di rdfs:label ?dl. FILTER(LANG(?dl) = "en") }'
     + ' OPTIONAL { ?f wdt:P161 ?ca. ?ca rdfs:label ?cl. FILTER(LANG(?cl) = "en") }'

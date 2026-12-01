@@ -13,8 +13,7 @@
     "f": "title",
     "given_by": "person",
     "type": "text",
-    "need": true,
-    "max": 200
+    "need": true
    },
    {
     "f": "year",
