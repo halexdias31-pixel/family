@@ -89,6 +89,7 @@ document.addEventListener('change', e => {
   const said = slot.querySelector('.apply-doc-said'), say = m => { if (said) tell_(said, 'info', m); };
   if (!/^image\//.test(file.type || '')) { say(text_('that-is-not-a-picture-take')); return; }
   say(text_('getting-the-photo-ready'));
+  if (typeof photoShrink_ !== 'function') return;
   photoShrink_(file).then(data => {
     if (!data || !/^data:image\//.test(data)) { say(text_('the-phone-could-not-read-that')); return; }
     APPLY_DOCS[slot.dataset.doc] = data;

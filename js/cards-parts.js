@@ -314,7 +314,7 @@ function qCardName_(r) { return r.question != null && String(r.question) !== '' 
 /* ITS `fav` STATE: the star's wrap (find-bundles.js), styled as the shape's state, never as the card's own `favwrap` class. */
 function kcQData_(it, x) { return { part: x.key || '', of: it.id || x.key || '', state: 'fav' }; }
 function kcUnlisted_(r) { return r.listed === false; }
-function kcTutorMoney_(r) { return r.rate ? { rate: typeof rateRange_ === 'function' ? rateRange_(r) : '' } : {}; }
+function kcTutorMoney_(r) { return r.rate && sees_({ kind: 'tutor' }, 'rate') ? { rate: fmtMoney_(Number(r.rate), 'hour') } : {}; }
 function kcTutorSay_(r) { return { note: typeof profNote_ === 'function' ? profNote_(r) : '' }; }
 /* A BOOKING'S MONEY (kinds.json `live.money`): worked out here, only read by its Record pills and sum; a child is told neither (kinds.json `see.hide.prices`). */
 function kcBookingMoney_(r) { const rate = Number(r.rate) || (/hour/i.test(String(r.unit || '')) ? Number(r.price) : 0) || 0;
@@ -427,16 +427,7 @@ function factAged_(f, how, now) {
 /* they are, then the record; the note only if `live` kept it. A person: their handle and Edit form, then the owner's facts to those `facts.see` names. */
 const PERSON_PARTS_ = {
   note: (t, L) => (((L || {}).say || {}).note ? { type: 'text', look: 'prof-say prof-hid', text: L.say.note } : null),
-  /* WHERE: the venues they picked, then their town and how far they travel from it. */
-  places: t => profPlaces_(profList_(t.venues).concat(profTravel_(t) ? [profTravel_(t)] : [])),
-  hours: t => profAvail_(t),
-  /* THE LIMITS A BOOKING MUST FIT (ages, class size, lesson length), answering the form's how-many question (`asks` n). */
-  limits: t => profTagRow_('prof-facts', profFacts_(t).map(text => ({ pill: true, text }))),
-  /* SAFETY: DBS checked and when, and the references their application named (tutorOut_ dbsOn, refs). */
-  safety: t => profTagRow_('prof-facts', profSafety_(t).map(text => ({ pill: true, text }))),
   photos: t => (Array.isArray(t.photos) && t.photos.length ? { type: 'photos', srcs: t.photos.map(u => pic(u)), more: 4 } : null),
-  quals: (t, L, k) => profQuals_(t, k),
-  door: t => (typeof personDoorBody_ === 'function' ? personDoorBody_(t) : []),
   facts: (t, L, k) => { const F = ITEM_KINDS.kinds[k].facts, facts = typeof may_ === 'function' && F.see.some(w => may_(w)) ? personFacts_(t.personId || t.id) : [];
     return facts.length ? { type: 'list', items: facts.map(f => ({ label: f.what.replace(/_/g, ' '), value: f.value })) } : null; }
 };
@@ -485,7 +476,10 @@ function cardPartsOrder_(k) {
   const first = c.parts.findIndex(p => at(p) >= 0);
   return c.parts.slice(0, first).concat(asked, c.parts.slice(first).filter(p => at(p) < 0));
 }
-const personBody_ = (r, live, k) => cardPartsOrder_(k).flatMap(p => [].concat(PERSON_PARTS_[p](r, live, k))).filter(Boolean);
+/* ANY OTHER PART IS A FIELD (the one card rule, docs/root-plan.md): its value as a line, if the viewer may see it (`sees_`, access.js). */
+const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || (Array.isArray(v) && !v.length) || !sees_({ kind: k }, p) ? null
+  : { type: 'text', text: String(p).replace(/_/g, ' ') + ': ' + (Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? '' : String(v)) }; };
+const personBody_ = (r, live, k) => cardPartsOrder_(k).flatMap(p => [].concat((PERSON_PARTS_[p] || fieldPart_(p))(r, live, k))).filter(Boolean);
 /* ONE QUESTION BODY (CARD SHAPES, Learning: Question): its kind's `card.question` says it as data. `stem` names the hook that draws its stem's */
 /* figure (the card's picture); `box` the embed that draws its words and the one answer box (its look and tool); `actions` the hook for Check, */
 /* the answer's reveal and the rest of its tiles. The marker is not here: the box and the tiles call it exactly as before. */

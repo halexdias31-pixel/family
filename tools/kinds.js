@@ -15,13 +15,14 @@ function cardFields(j) {
 }
 function run() {
   const j = SD.json('data/settings/kinds.json');
-  /* TWO DOORS, NOTHING PLACED BY HAND (owner, 28 Nov): the front doors are exactly Docket and Find, each named once; exactly one door claims nothing
-     (the rest stand behind it); and no kind or entry says where it stands (`find.under` is gone: kindUnder_ generates it). */
-  const doors = (j.doors || []).map(d => d && d.name), bad = [];
-  doors.forEach((d, i) => { if (!d || doors.indexOf(d) !== i) bad.push('doors[' + i + '] ' + JSON.stringify(d) + ' is blank or twice'); });
-  const front = (j.doors || []).filter(d => d && d.front !== false).map(d => d.name);
-  if (front.join(',') !== 'Find') bad.push('the front doors are ' + front.join(', ') + ', not exactly Find (owner, 30 Nov: Find is one door; the Docket is in your account)');
-  if ((j.doors || []).filter(d => d && !d.kinds && !d.groups).length !== 1) bad.push('kinds.json doors: not exactly one door that claims nothing (where every other kind stands)');
+  /* THE DOORS, DERIVED (root plan, 1 Dec): a kind whose records are somebody's own (its `audience` names people but never `anyone`) stands
+     in your account, behind a door named by its Find label; every other kind stands in Find. Nothing in kinds.json lists a door. because: once */
+  const bad = [], byLabel = {};
+  Object.keys(j.kinds || {}).sort().forEach(k => { const K = j.kinds[k] || {}, aud = [].concat(K.audience || []), label = (K.find || {}).label;
+    if (!aud.length || aud.indexOf('anyone') !== -1 || !label) return; (byLabel[label] = byLabel[label] || []).push(k); });
+  const doors = Object.keys(byLabel).map(l => ({ name: l.charAt(0).toUpperCase() + l.slice(1), front: false, account: true, kinds: byLabel[l] }))
+    .concat([{ name: 'Find', built: true }]);
+  if ('doors' in j) bad.push('kinds.json `doors`: a hand list of doors (root plan, 1 Dec: derived from each kind\'s audience)');
   const placed = (k, f) => { if (f && f.under !== undefined) bad.push(k + ': find.under ' + JSON.stringify(f.under) + ' places it by hand'); };
   /* NO TYPED GROUP (owner, 1 Dec): a kind's group is never a hand-typed label (top level or `find`); who sees it and where it stands come from its own rules. because: derived */
   Object.keys(j.kinds || {}).forEach(k => { const K = j.kinds[k] || {}; if ('group' in K || 'group' in (K.find || {})) bad.push(k + ': a typed `group` (owner, 1 Dec: derived from the kind, never typed)'); });
@@ -45,7 +46,7 @@ function run() {
     if (K.shape && BODIES.indexOf(K.bodyAs) < 0) bad.push(k + ': bodyAs ' + K.bodyAs + ' is not one of ' + BODIES.join(', ')); });
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors: j.doors, facets: SD.facets() }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets() }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* THE CARDS' ACTIONS (UI derive, owner 29 Nov, axiom 4): each kind's kinds.json `actions` {name, icon, label, audience, tone}, drawn by kcActRow_. */
     + 'const ACTION_CARDS = ' + JSON.stringify(SD.actionCards()) + ';\n'
@@ -62,6 +63,6 @@ function run() {
   return have !== want;
 }
 module.exports = { run };
-main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the front doors are Docket and Find, no kind placed by hand; the settings registry is whole'));
+main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the doors derived from each kind audience; the settings registry is whole'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**"], "writes": ["js/kinds.js"]};
