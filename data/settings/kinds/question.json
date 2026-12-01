@@ -90,7 +90,6 @@
   }
  },
  "find": {
-  "group": "Learning",
   "label": "questions",
   "entries": {
    "question": {},

@@ -21,7 +21,6 @@
   "columns": ["archive_id", "person_id", "title", "fields", "text"]
  },
  "find": {
-  "group": "Life",
   "label": "notes",
   "from": "store",
   "new": "New note",

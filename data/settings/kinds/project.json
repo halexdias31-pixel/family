@@ -32,7 +32,6 @@
   }
  },
  "find": {
-  "group": "Learning",
   "label": "projects",
   "facets": [
    "forLabel",

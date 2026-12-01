@@ -6,7 +6,6 @@
  "source": "data/timeline.json",
  "loader": "js/library.js HIST_DB -> find-history.js histItem_",
  "find": {
-  "group": "Learning",
   "label": "library",
   "entries": {
    "event": {},

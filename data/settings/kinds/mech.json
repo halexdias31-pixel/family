@@ -23,7 +23,6 @@
  "source": "data/mechanics/*.json",
  "loader": "js/mechanics.js",
  "find": {
-  "group": "Learning",
   "label": "library",
   "facets": [
    "forLabel",

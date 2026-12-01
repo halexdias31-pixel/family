@@ -23,6 +23,8 @@ function run() {
   if (front.join(',') !== 'Find') bad.push('the front doors are ' + front.join(', ') + ', not exactly Find (owner, 30 Nov: Find is one door; the Docket is in your account)');
   if ((j.doors || []).filter(d => d && !d.kinds && !d.groups).length !== 1) bad.push('kinds.json doors: not exactly one door that claims nothing (where every other kind stands)');
   const placed = (k, f) => { if (f && f.under !== undefined) bad.push(k + ': find.under ' + JSON.stringify(f.under) + ' places it by hand'); };
+  /* NO TYPED GROUP (owner, 1 Dec): a kind's group is never a hand-typed label (top level or `find`); who sees it and where it stands come from its own rules. because: derived */
+  Object.keys(j.kinds || {}).forEach(k => { const K = j.kinds[k] || {}; if ('group' in K || 'group' in (K.find || {})) bad.push(k + ': a typed `group` (owner, 1 Dec: derived from the kind, never typed)'); });
   Object.keys(j.kinds || {}).forEach(k => { const f = (j.kinds[k] || {}).find; placed(k, f); Object.keys((f && f.entries) || {}).forEach(e => placed(k + '.' + e, f.entries[e])); });
   /* THE SETTINGS REGISTRY IS ONE LIST (unify batch 9, setting-for.json folded in): each id once; a `type:` row names its group's col and label
      (a type with no col is a tag only); every `under` is a type it names, so a card is never filed under a type Find has no menu for. */

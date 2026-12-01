@@ -42,7 +42,6 @@
   }
  },
  "find": {
-  "group": "Learning",
   "label": "library",
   "facets": [
    "forLabel",

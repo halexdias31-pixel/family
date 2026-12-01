@@ -54,7 +54,6 @@
   ]
  },
  "find": {
-  "group": "Life",
   "label": "exercise",
   "from": "store",
   "new": "New exercise",
