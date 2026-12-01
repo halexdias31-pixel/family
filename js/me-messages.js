@@ -121,6 +121,6 @@ function mayAddChild_() {
 function kidAddSec_() {
   return cardBlock_({ type: 'msgBox', look: 'kid-sec kid-add', parts: [cardBlock_({ type: 'msgHead', h: 4, look: 'kid-h', text: 'Add your child' }),
     cardBlock_({ type: 'msgText', look: 'note', text: 'Your child makes their own account (Make an account). Then search their handle at the top of '
-      + (typeof tabLabel_ === 'function' ? tabLabel_('students', 'Student profile') : '') + ' and tap Add as my child on their card. They say yes before anything is linked.' })] });
+      + tabLabel_('students', 'Student profile') + ' and tap Add as my child on their card. They say yes before anything is linked.' })] });
 }
 
