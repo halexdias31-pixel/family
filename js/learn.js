@@ -92,25 +92,25 @@ function learnGrid_(svg) {
   const xs = [], ys = [];
   (String(svg).match(/<line [^>]*stroke-opacity[^>]*>/g) || []).forEach(l => { const n = k => Number((l.match(new RegExp(k + '="([^"]+)"')) || [])[1]);
     if (n('x1') === n('x2')) xs.push(n('x1')); else if (n('y1') === n('y2')) ys.push(n('y1')); });
-  if (!V || xs.length < 2 || ys.length < 2) return null;
+  if (!V || xs.length < 2 || ys.length < 2) return null; /* because: learn */
   const x0 = Math.min(...xs), sq = (Math.max(...xs) - x0) / (xs.length - 1), yb = Math.max(...ys);
-  return { V, at: p => [(p[0] / 1000 * V[2] + V[0] - x0) / sq, (yb - (p[1] / 1000 * V[3] + V[1])) / sq] };
+  return { V, at: p => [(p[0] / 1000 * V[2] + V[0] - x0) / sq, (yb - (p[1] / 1000 * V[3] + V[1])) / sq] }; /* because: learn */
 }
 /* THE ONE DRAWING MARKER, on the grid in squares, half a square the tolerance: each piece of the key must be found in the strokes. because: learn */
 const learnNear_ = (p, S) => Math.min(...S.map(s => Math.min(...s.map((a, i) => { const b = s[i + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy,
   u = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0; return Math.hypot(a[0] + u * dx - p[0], a[1] + u * dy - p[1]); }))));
 const LEARN_PIECE = {
-  point: (it, S) => (it.at || []).every(p => learnNear_(p, S) <= 0.5),
+  point: (it, S) => (it.at || []).every(p => learnNear_(p, S) <= 0.5), /* because: learn */
   /* a path of segments (`at`, no `as`): each one inked along its length */
-  line: (it, S) => !it.as ? (it.at || []).every(g => [0, 0.25, 0.5, 0.75, 1].every(u => learnNear_([g[0][0] + u * (g[1][0] - g[0][0]), g[0][1] + u * (g[1][1] - g[0][1])], S) <= 0.5))
+  line: (it, S) => !it.as ? (it.at || []).every(g => [0, 0.25, 0.5, 0.75, 1].every(u => learnNear_([g[0][0] + u * (g[1][0] - g[0][0]), g[0][1] + u * (g[1][1] - g[0][1])], S) <= 0.5)) /* because: learn */
     : S.some(s => { const a = s[0], b = s[s.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (L < (it.min || 1)) return false;
     const off = p => Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / L;
-    if (s.some(p => off(p) > 0.5)) return false; /* straight, not a scribble */
-    if (it.as === 'direction') { const d = [it.to[2] - it.to[0], it.to[3] - it.to[1]], D = it.rel === 'perp' ? [-d[1], d[0]] : d;
+    if (s.some(p => off(p) > 0.5)) return false; /* straight, not a scribble */ /* because: learn */
+    if (it.as === 'direction') { const d = [it.to[2] - it.to[0], it.to[3] - it.to[1]], D = it.rel === 'perp' ? [-d[1], d[0]] : d; /* because: learn */
       const sin = Math.abs(D[0] * (b[1] - a[1]) - D[1] * (b[0] - a[0])) / (Math.hypot(D[0], D[1]) * L);
-      return sin * L <= 0.5 && off(it.thru) <= 0.5; }
-    return (it.at || []).every(p => off(p) <= 0.5); }),
+      return sin * L <= 0.5 && off(it.thru) <= 0.5; } /* because: learn */
+    return (it.at || []).every(p => off(p) <= 0.5); }), /* because: learn */
 };
 const learnPieceKnown_ = it => it && LEARN_PIECE[it.is] && (it.is !== 'line' || !it.as || it.as === 'direction' || it.as === 'through');
 /* CAN THE CODE MARK IT: a drawn key on a grid figure whose every piece the marker knows, or else a typed key. because: learn */
@@ -128,7 +128,7 @@ function learnPad_(x, t, done) {
   const F = learnForm_(x), fig = F.figure && x[F.figure] ? '<div class="ans-fig">' + learnHtml_(x[F.figure]) + '</div>' : '';
   const lines = (done != null ? String(done).split(';').filter(Boolean).map(s => s.split(' ').map(p => p.split(',').map(Number))) : LEARN.strokes[t] || [])
     .map(s => '<polyline points="' + esc(learnLine_(s)) + '"/>').join('');
-  return '<div class="ans-draw' + (fig ? ' on-fig' : '') + '">' + fig + '<svg class="ans-pad" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="Drawing space"'
+  return '<div class="ans-draw' + (fig ? ' on-fig' : '') + '">' + fig + '<svg class="ans-pad" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="Drawing space"' /* because: learn */
     + (done != null ? '' : ' data-k="' + esc(t) + '"') + '>' + lines + '</svg></div>';
 }
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: learn */
@@ -148,7 +148,7 @@ function learnGiven_(el, x) {
   const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
   if (!typed && !ink) return null;
   const ok = learnDrawKey_(x) ? !!ink && learnDrawOk_(x, ink) : !!typed && learnCheck_(x, typed);
-  return { typed, ink, given: [typed, ink].filter(Boolean).join('\n'), ok };
+  return { typed, ink, given: [typed, ink].filter(Boolean).join('\n'), ok }; /* because: learn */
 }
 /* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: persons */
 let learnPen_ = null;
@@ -157,10 +157,10 @@ document.addEventListener('pointerdown', e => { const pad = e.target.closest && 
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pad.appendChild(line);
   learnPen_ = { pad, s, line, id: e.pointerId }; try { pad.setPointerCapture(e.pointerId); } catch (_) { /* none */ } learnPenAt_(e); });
 const learnPenAt_ = e => { const P = learnPen_; if (!P || e.pointerId !== P.id) return; const r = P.pad.getBoundingClientRect(); if (!r.width || !r.height) return;
-  P.s.push([Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 1000), Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * 1000)]);
+  P.s.push([Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 1000), Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * 1000)]); /* because: learn */
   P.line.setAttribute('points', learnLine_(P.s)); };
 document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefault(); learnPenAt_(e); } }, { passive: false });
-['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) learnPen_ = null; }));
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) learnPen_ = null; })); /* because: learn */
 /* AN ANSWER KEPT ON THE PERSON'S OWN RECORD (`persons`: what is known about a person belongs to them): signed in, one press is one row of
    their submissions (the backend's `submitAnswer`, read back by them, those who look after them, those who teach them, and the admins); a guest's answer stays in the page. because: persons */
 function learnKeep_(t, x) {

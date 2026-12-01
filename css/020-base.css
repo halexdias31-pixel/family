@@ -85,5 +85,5 @@ button > *, label > * { min-width: 0; }
 .ans-draw { display: grid; min-width: 0; border: 1px solid var(--line); background: var(--paper); }
 .ans-draw > * { grid-area: 1 / 1; min-width: 0; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--sunk); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; }
-.ans-fig img, .ans-fig svg { max-width: 100%; height: auto; }
+.ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: learn */
+.ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: learn */
