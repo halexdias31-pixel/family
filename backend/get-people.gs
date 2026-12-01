@@ -19,8 +19,8 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     avatar: faceFig_(r).avatar,
     dbs: TRUE_(r.dbs_checked),
     /* SAFETY, AS THE FACTS (owner, 30 Nov: the profile from first principles): when the DBS was checked (the date, never the number), and how
-       many references their application named. EXPERIENCE, NEVER TYPED: the year of their first lesson here, or of a teaching certificate. */
-    dbsOn: fmtDate(r.dbs_checked_on), refs: tutorRefs_(r), since: tutorSince_(r, qp),
+       many references their application named. EXPERIENCE, NEVER TYPED: the earliest year stored, a qualification's or their first lesson here (owner, 1 Dec), and which it is. */
+    dbsOn: fmtDate(r.dbs_checked_on), refs: tutorRefs_(r), since: tutorSince_(r, qp).year, sinceFrom: tutorSince_(r, qp).from,
     travelKm: N(r.travel_km),
     /* When they last confirmed their details are current. § */
     detailsConfirmed: fmtDate(r.details_confirmed),
@@ -51,8 +51,8 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
   };
 }
 
-/* THE YEAR THEY BEGAN TEACHING, derived: their first lesson on the site (the earliest date of a job they were confirmed on), else the year of
-   their earliest teaching certificate (a `cert` qualification, QUAL_CERTS); '' when neither is known. The jobs are read once a request. */
+/* THE EARLIEST YEAR STORED: any qualification's year received or their first lesson on the site (the earliest date of a job they were
+   confirmed on), the earlier winning; '' when neither is known. The jobs are read once a request. */
 let FIRST_LESSONS_ = null;
 function tutorSince_(r, qp) {
   if (!FIRST_LESSONS_) {
@@ -63,10 +63,10 @@ function tutorSince_(r, qp) {
       sessionDatesOf(j).map(sheetDate).filter(Boolean).forEach(d => { if (!FIRST_LESSONS_[who] || d < FIRST_LESSONS_[who]) FIRST_LESSONS_[who] = d; });
     });
   }
-  const first = FIRST_LESSONS_[key(personDisplayName(r))], years = (qp || []).filter(q => q.kind === 'cert')
-    .map(q => Number((/\b(19|20)\d\d\b/.exec(q.received) || [])[0])).filter(Boolean);
-  if (first) years.push(first.getFullYear());
-  return years.length ? String(Math.min.apply(null, years)) : '';
+  const first = FIRST_LESSONS_[key(personDisplayName(r))], q = (qp || []).map(x => Number((/\b(19|20)\d\d\b/.exec(x.received) || [])[0])).filter(Boolean);
+  const qy = q.length ? Math.min.apply(null, q) : 0, ly = first ? first.getFullYear() : 0;
+  if (!qy && !ly) return { year: '', from: '' };
+  return qy && (!ly || qy <= ly) ? { year: String(qy), from: 'qualification' } : { year: String(ly), from: 'lesson' };
 }
 /* HOW MANY REFERENCES THEIR APPLICATION NAMED (the latest application with any), a count only: names and contacts stay private. */
 function tutorRefs_(r) {

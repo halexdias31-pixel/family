@@ -258,6 +258,8 @@
 .card.kc > .kc-tags { margin-top: var(--s2); }
 .card.kc > .kc-tags :is(.qtags, .prof-tags, .prof-who-tags) { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s1); }
 .card.kc > .kc-lines { margin-top: var(--s2); }
+/* NOTHING IN THE LINES, NO BAND (owner, 1 Dec: an empty strip under Find's chips): lines with no content, or only an empty box waiting to be filled, take no space. */
+.card.kc > .kc-lines:is(:empty, :has(> div:only-child:empty)) { display: none; }
 /* ONE TEXT SIZE IN A CARD'S CONTENT, THE TAG'S (rule tpl-text-size): body and small both read --fs-tag inside it, so every block follows the one token. */
 .card.kc > :is(.kc-lines, .kc-form) figure > :is(svg:not(.pp), img) { width: min(100%, var(--pic-w)); height: auto; }
 .card.kc > :is(.kc-lines, .kc-form) { --fs-body: var(--fs-tag); --fs-small: var(--fs-tag); font-size: var(--fs-tag); }

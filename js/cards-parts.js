@@ -359,7 +359,7 @@ function cardOfItem_(it, x) {
 /* THE PERSON AND ITEM SHAPES (owner, 22 Nov, CARD SHAPES): which one a kind wears is kinds.json `shape`, never code. A Person is its picture, name,
    role tags, fact lines and links (tutor, person, figure, boxer); an Item its title, tags, lines, tiles and sheet (docket, task, food, partner,
    session, drive_area, assignment, product); a Reference its tags, fact lines, picture and links (spec, insert, content, practical, project,
-   hist, manuscript, writing, event, chem, fooddb, venue, subject, level, mech); an Activity: Record its who/when tags, money or fact pills and status
+   hist, manuscript, writing, event, chem, venue, subject, level, mech); an Activity: Record its who/when tags, money or fact pills and status
    (post, booking and its receipt); a Learning: Question its tags, stem, answer box and actions (question). Each keeps only its own slots and is marked `data-shape` (and `data-item-kind`, read by tools/one-card.js). */
 const kindShape_ = k => { const h = ((typeof ITEM_KINDS !== 'undefined' && ITEM_KINDS.kinds[k]) || {}).shape; return typeof h === 'string' ? h : ''; };
 /* ONE CARD (owner, 25 Nov): every kind fills the question card's slots -- tags at the top, picture, body, sheet, tiles at the foot; a slot a kind
@@ -427,8 +427,6 @@ function factAged_(f, how, now) {
 /* they are, then the record; the note only if `live` kept it. A person: their handle and Edit form, then the owner's facts to those `facts.see` names. */
 const PERSON_PARTS_ = {
   note: (t, L) => (((L || {}).say || {}).note ? { type: 'text', look: 'prof-say prof-hid', text: L.say.note } : null),
-  /* THE ONE-LINE SUMMARY, generated from the derived facts by words.json `tutor-summary` (profSummary_). */
-  summary: t => { const s = profSummary_(t); return s ? { type: 'text', look: 'prof-say', text: s } : null; },
   /* WHERE: the venues they picked, then their town and how far they travel from it. */
   places: t => profPlaces_(profList_(t.venues).concat(profTravel_(t) ? [profTravel_(t)] : [])),
   hours: t => profAvail_(t),
