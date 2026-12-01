@@ -37,10 +37,23 @@ function run() {
     index.slices.push({ file: s.file, subject: s.subject, level: s.level, source: s.source, n: s.rows.length, bytes: body.length });
   });
   index.slices.sort((a, b) => a.file < b.file ? -1 : 1);
+  /* THE TEXTBOOKS' ANIMATIONS (1.8 MB of SVG, 1 Dec) go to one file per book, data/q/tb/<book>.json, fetched when a chapter is opened;
+     the rows the boot reads keep everything else (data/q/textbooks.json, named in index.slim so the client reads it there). */
+  const tb = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/textbooks.json'), 'utf8')), svg = {};
+  const slim = tb.map(r => {
+    if (!r || !r.anim || !r.html) return r;
+    const b = String(r.book_id).trim(), f = 'data/q/tb/' + slug(b) + '.json';
+    (svg[f] = svg[f] || {})[String(r.anim).trim()] = r.html;
+    return Object.assign({}, r, { html: '', svg_in: f, svg_is: /^\s*<svg class="sa[ "]/.test(r.html) });
+  });
+  fs.mkdirSync(path.join(OUT, 'tb'), { recursive: true });
+  Object.entries(svg).forEach(([f, m]) => fs.writeFileSync(path.join(ROOT, f), JSON.stringify(m)));
+  fs.writeFileSync(path.join(OUT, 'textbooks.json'), JSON.stringify(slim));
+  index.slim = { textbooks: 'data/q/textbooks.json' };
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index));
   const big = index.slices.reduce((m, s) => Math.max(m, s.bytes), 0);
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(OUT, 'index.json')).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 module.exports = { run, split, FACETS, slug };
-module.exports.io = { reads: ['data/questions.json', 'data/question-status.json'], writes: ['data/q/**'] };
+module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json'], writes: ['data/q/**'] };
 if (require.main === module) run();

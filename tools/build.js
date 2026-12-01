@@ -88,7 +88,7 @@ const ORDER = order_(STEPS);
 if (process.argv.includes('--order')) { console.log(ORDER.join('\n')); process.exit(0); }
 /* THE FAST SET (owner, 28 Nov: "switch to that now"): a change ships once its own checks pass with these — every step that writes what is served
    (generators, bundles, the stamp) and the few that prove the whole site still starts. `--fast a,b` runs FAST plus the named checks, in ORDER. */
-const FAST = ['split-library', 'oldest-living', 'subjects', 'arbitrary-scan', 'kinds-schema', 'file-map', 'kinds', 'files-order', 'css-order', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'one-name', 'bundle', 'one-action-roles', 'build-stamp', 'coverage', 'question-render', 'css-rules', 'one-input', 'docket-render'];
+const FAST = ['split-library', 'taxonomy', 'oldest-living', 'subjects', 'arbitrary-scan', 'kinds-schema', 'file-map', 'kinds', 'files-order', 'css-order', 'tiers', 'aliases_gs', 'words', 'cards-gen', 'permissions', 'facet-hues', 'finder-tags', 'derive', 'backend-loads', 'one-name', 'bundle', 'one-action-roles', 'build-stamp', 'coverage', 'question-render', 'css-rules', 'one-input', 'docket-render'];
 /* NO PRIVATE WORDS (the deploy runner, LIB_PRIVATE=absent): a step that reads data-private/ is skipped and its committed output served as is. */
 const NO_PRIVATE = process.env.LIB_PRIVATE === 'absent' || !fs.existsSync(path.join(__dirname, '..', 'data-private'));
 const fastAt = process.argv.indexOf('--fast');

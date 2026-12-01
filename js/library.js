@@ -142,12 +142,15 @@ async function libraryRowsAsk_() {
   let idx = null;
   try {
     window.BOOT_LIB = null;
+    const bulk = dataFile_('data/taxonomy-bulk.json', { wait: LIB_ANSWER + LIB_BODY, what: 'the topic names' });
     idx = await libFile_(null, 'data/q/index.json', 'the question index');
+    LIBQ.bulk = await bulk;
   } catch (e) {
     LIBRARY_FAILED = why_(e);
   }
   if (idx && Array.isArray(idx.cards)) {
     LIBQ.index = idx; LIBQ.held = new Set(idx.held || []);
+    if (LIBQ.bulk && typeof taxonomyBulk_ === 'function') { taxonomyBulk_(LIBQ.bulk); LIBQ.bulk = null; }
     LIBRARY_ROWS = libIntern_(idx.cards);
     LIBRARY_FAILED = '';
     libIdleFill_();
@@ -188,17 +191,31 @@ function libSliceWant_(filters) {
   if (!want.length) return Promise.resolve(false);
   return Promise.all(want.map(libSlice_)).then(any => { if (any.some(Boolean) && typeof libraryGrew_ === 'function') libraryGrew_(); return any.some(Boolean); });
 }
-/* THE REST WHEN NOTHING ELSE WANTS THE WIRE: smallest first, one at a time, each after the phone has been idle; one repaint per few slices. */
+/* THE REST WHEN NOTHING ELSE WANTS THE WIRE: smallest first, one per idle moment the browser itself reports (requestIdleCallback), never a
+   timer; a browser with no idle signal (Safari) fetches only what a path names. One repaint when a run of idle slices ends. */
 function libIdleFill_() {
-  if (LIBQ.idle || typeof setTimeout !== 'function') return;
-  const later = f => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 8000 }) : setTimeout(f, 0));
-  let since = 0;
-  const step = () => {
+  if (LIBQ.idle || typeof requestIdleCallback !== 'function') return;
+  let grew = false;
+  const step = dl => {
     const s = LIBQ.index && LIBQ.index.slices.filter(x => !LIBQ.got.has(x.file)).sort((a, b) => a.bytes - b.bytes)[0];
-    if (!s) { LIBQ.idle = 0; if (since && typeof libraryGrew_ === 'function') libraryGrew_(); return; }
-    libSlice_(s).then(ok => { if (ok && ++since >= 8) { since = 0; if (typeof libraryGrew_ === 'function') libraryGrew_(); } LIBQ.idle = setTimeout(() => later(step), 400); });
+    if (!s) { LIBQ.idle = 0; if (grew && typeof libraryGrew_ === 'function') libraryGrew_(); return; }
+    libSlice_(s).then(ok => { grew = grew || ok; if (grew && dl.timeRemaining() < 1 && typeof libraryGrew_ === 'function') { grew = false; libraryGrew_(); } LIBQ.idle = requestIdleCallback(step); });
   };
-  LIBQ.idle = setTimeout(() => later(step), 10000);
+  LIBQ.idle = requestIdleCallback(step);
+}
+
+/* A CHAPTER'S ANIMATIONS, ASKED FOR WHEN IT IS DRAWN (data/q/tb/<book>.json): each `anims` entry gets its svg, then one repaint. */
+const LIB_TB = new Map();
+function libAnimsWant_(c) {
+  const want = (c && c.anims || []).filter(a => !a.svg && a.svgIn);
+  if (!want.length) return false;
+  const f = want[0].svgIn;
+  if (!LIB_TB.has(f)) LIB_TB.set(f, dataFile_(f, { what: 'the chapter\'s animations' }).then(m => {
+    if (!m) { LIB_TB.delete(f); return; }
+    ((typeof DATA !== 'undefined' && DATA && DATA.textbooks) || []).forEach(b => (b.chapters || []).forEach(ch => (ch.anims || []).forEach(a => { if (a.svgIn === f && m[a.id]) a.svg = m[a.id]; })));
+    if (typeof libraryGrew_ === 'function') libraryGrew_();
+  }));
+  return true;
 }
 
 /* THE OTHER THREE TABS OF `Library`, AND BOTH STEPS ARE TAKEN. § */
@@ -247,7 +264,10 @@ async function libraryExtraAsk_(names) {
       const early = (window.BOOT_LIB_EXTRA || {})[name] || null;
       if (window.BOOT_LIB_EXTRA) window.BOOT_LIB_EXTRA[name] = null;
       /* ---------- WITH THE DEPLOY'S STAMP, AS THE BOXERS ALREADY WERE § */
-      rows = await libFile_(early, 'data/' + name + '.json', name);
+      /* A SLIMMED FILE (tools/split-library.js `index.slim`): the library index names where the boot reads it. */
+      const idx = names === LIB_EXTRA ? (LIBQ.index || (await libraryRows_().catch(() => null), LIBQ.index)) : null;
+      const at = (idx && idx.slim && idx.slim[name]) || ('data/' + name + '.json');
+      rows = await libFile_(early, at, name);
     } catch (e) { rows = null; }
     out[name] = Array.isArray(rows) ? rows : [];
   }));
@@ -393,7 +413,7 @@ function libExtrasBooks_(d, extra) {
       if (!id || !libOn(r.active)) return;
       /* AN ANIMATION ROW STAYS IN THE FILE, HIDDEN (88a): its engine is in attic until it returns as a card. */
       /* ONE STANDARD ANIMATION (the science library, 16 Nov): an `sa` row is a step-animated SVG the shared CSS plays; it rides on its chapter. */
-      if (libS(r.anim).trim()) { if (/^\s*<svg class="sa[ "]/.test(libS(r.html))) (sa[id + '#' + libN(r.chapter)] = sa[id + '#' + libN(r.chapter)] || []).push({ id: libS(r.anim).trim(), title: libS(r.title), about: libS(r.about), svg: libS(r.html) }); return; }
+      if (libS(r.anim).trim()) { if (r.svg_is || /^\s*<svg class="sa[ "]/.test(libS(r.html))) (sa[id + '#' + libN(r.chapter)] = sa[id + '#' + libN(r.chapter)] || []).push({ id: libS(r.anim).trim(), title: libS(r.title), about: libS(r.about), svg: libS(r.html), svgIn: libS(r.svg_in) }); return; }
       if (!books[id]) { books[id] = { id: id, chapters: [] }; order.push(id); }
       const b = books[id], n = libN(r.chapter);
       /* ---------- THE COVER IS THE CHAPTERS' DEFAULTS, AND NOT A CARD ANY MORE § */
