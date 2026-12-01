@@ -84,7 +84,7 @@ function tdYear_(y) {
     const d = D(yy, mo + 1, 0); return add(d, -((d.getDay() - wd + 7) % 7));
   };
   const fri = d => add(d, -((d.getDay() - 5 + 7) % 7)), mon = d => add(d, (8 - d.getDay()) % 7);
-  const octMon = nth(y, 9, 1, -1), octHalf = octMon.getDate() + 4 > 31 ? add(octMon, -7) : octMon;
+  const octMon = nth(y, 9, 1, -1), octHalf = octMon.getDate() + 4 > D(y, 10, 0).getDate() ? add(octMon, -7) : octMon;
   let xmas = fri(D(y, 11, 21)); if (xmas.getDate() < 16) xmas = D(y, 11, 20);
   let jan = mon(D(y + 1, 0, 2)); if (jan.getDate() <= 3 && D(y + 1, 0, 1).getDay() % 6 === 0) jan = add(jan, 1);
   const feb = mon(D(y + 1, 1, 12)), eas = tdEaster_(y + 1), gf = add(eas, -2), em = add(eas, 1);
@@ -160,20 +160,21 @@ function spaceFor(label) {
   return all.find(x => norm(x.label) === want) || null;
 }
 /* ---------- from js/find-marking.js ---------- */
-const STATUS_IDS = ['untried', 'attempted', 'right', 'part', 'wrong'];
+/* THE STATUSES ARE THE ONES words.json names (`status-<id>`). because: derived */
+const statusIds_ = () => Object.keys(WORDS_FILE).filter(k => /^status-/.test(k)).map(k => k.slice('status-'.length));
 /* THE ONE MARK RESULT: marks of outOf, the verdict they make, one line why. A `state` (empty | wait | unmarked) means nothing was marked. */
 function markResult_(marks, outOf, why, more) {
   const m = Math.max(0, Number(marks) || 0), of = Math.max(0, Number(outOf) || 0);
   const verdict = more && more.state === 'unmarked' ? 'attempted' : (more && more.state) || !of ? 'untried' : m >= of ? 'right' : m > 0 ? 'part' : 'wrong';
   return Object.assign({ marks: m, outOf: of, verdict, why: String(why || '').split('\n')[0] }, more || {});
 }
-/* ANY STORED VERDICT (`right`, `wrong`, `rule:n/m`, an old `ai:n/m`, `sent`, nothing) or a mark result -> its STATUS_IDS id */
+/* ANY STORED VERDICT (`right`, `wrong`, `rule:n/m`, an old `ai:n/m`, `sent`, nothing) or a mark result -> its statusIds_ id */
 function statusOf_(v) {
-  if (v && typeof v === 'object') return STATUS_IDS.includes(v.verdict) ? v.verdict : 'untried';
+  if (v && typeof v === 'object') return statusIds_().includes(v.verdict) ? v.verdict : 'untried';
   const r = verdictOf_(v);
   return r ? r.verdict : 'untried';
 }
-const statusWord_ = v => text_('status-' + (STATUS_IDS.includes(v) ? v : statusOf_(v)));
+const statusWord_ = v => text_('status-' + (statusIds_().includes(v) ? v : statusOf_(v)));
 /* AND READ BACK: a stored verdict as the one shape; `ai:` is an old AI mark, read only, never made again */
 function verdictOf_(v) {
   const t = String(v == null ? '' : v);
@@ -698,7 +699,7 @@ function seriesOf_(m) {
      had a third until somebody deleted it with a note saying why. One list, one place. */
   const MONTH = MONTH_NAMES;
   const n = Number(m);
-  if (!isFinite(n) || n < 1 || n > 12) return '';
+  if (!isFinite(n) || n < 1 || n > MONTH.length) return '';
   if (n >= 5 && n <= 7) return SERIES_SUMMER;
   if (n >= 10 && n <= 12) return SERIES_AUTUMN;
   return MONTH[n - 1];

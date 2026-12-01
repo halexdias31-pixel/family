@@ -28,13 +28,15 @@ function promoApplies(p, ctx) {
   }
 }
 
-const RATE_KEYS_ = ['base', 'subject', 'complexity', 'level', 'daytime', 'students'];
+/* EACH LINE'S MULTIPLIER, IN THE ORDER THE LINES APPLY; the line keys are this map's own, after the base. because: derived */
+const rateSteps_ = L => ({ subject: L.avgSubject, complexity: L.fSubjectCount,
+                           level: L.L, daytime: (Number(L.D) || 1) * (Number(L.T) || 1), students: L.fChildrenAll });
+const RATE_KEYS_ = ['base'].concat(Object.keys(rateSteps_({})));
 
 /* THE RUNNING TOTAL after a given row has applied. § */
 function runningAfter(key, L) {
   let p = L.chargeRate || 0;
-  const step = { subject: L.avgSubject, complexity: L.fSubjectCount,
-                 level: L.L, daytime: (Number(L.D) || 1) * (Number(L.T) || 1), students: L.fChildrenAll };
+  const step = rateSteps_(L);
   /* ROUNDED TO THE PENNY AT EVERY LINE (owner, 8 Nov), so each line's figure is the product of what the row shows. */
   for (const k of RATE_KEYS_) {
     if (k !== 'base') p = money_(p * (Number(step[k]) || 1));
