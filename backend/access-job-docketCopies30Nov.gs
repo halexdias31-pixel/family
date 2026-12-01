@@ -4,12 +4,12 @@
    change is "nothing to do", so a re-run is a no-op. Pure part: docketCopiesPure_. */
 const DK_COPIES_BACKUP = 'backup_docket_copies_30nov';
 function docketCopiesPure_(items, lessonStarts, now) {
-  const at = {}, until = lsIso_(lsMin_(S(now).slice(0, 10) + 'T00:00') + 14 * 1440).slice(0, 10), gone = [];
-  (lessonStarts || []).forEach(d => { at[S(d).slice(0, 16)] = true; });
+  const at = {}, until = lsIso_(lsMin_(S(now).slice(0, ISO_DAY_LEN) + 'T00:00') + 14 * 1440).slice(0, ISO_DAY_LEN), gone = [];
+  (lessonStarts || []).forEach(d => { at[S(d).slice(0, ISO_MIN_LEN)] = true; });
   const kept = (items || []).filter(it => {
     if (!it || !S(it.start) || !/T\d\d:\d\d/.test(S(it.start))) return true;
     const occ = lessonOccurPure_(it, until).filter(o => S(o).slice(0, ISO_MIN_LEN) > now);
-    if (occ.length && occ.every(o => at[S(o).slice(0, 16)])) { gone.push(S(it.title)); return false; }
+    if (occ.length && occ.every(o => at[S(o).slice(0, ISO_MIN_LEN)])) { gone.push(S(it.title)); return false; }
     return true; });
   let notes = 0;
   kept.forEach(it => { if (!it || !S(it.note)) return;

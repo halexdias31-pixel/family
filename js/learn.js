@@ -87,7 +87,7 @@ function learnAnswerPart_(x) {
   return '<p class="ans">' + esc(tr.given) + ' ' + (tr.ok ? '✓' : '✗') + '</p><div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'; /* because: learn */
 }
 /* A TYPED ANSWER KEPT ON THE PERSON'S OWN RECORD (`persons`: what is known about a person belongs to them): signed in, one press is one row of
-   their submissions (the backend's `submitAnswer`, read back by them and the admins alone); a guest's answer stays in the page. because: persons */
+   their submissions (the backend's `submitAnswer`, read back by them, those who look after them, those who teach them, and the admins); a guest's answer stays in the page. because: persons */
 function learnKeep_(t, x) {
   const tr = LEARN.tried[t];
   if (!USER || !USER.personId || !tr) return;

@@ -306,8 +306,9 @@ function submissionsTouched_(pid) {
   } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
 /* ONE READ OF THE TAB, SHAPED BOTH WAYS — this person's latest per key, and everybody's summary. § */
-function submissionsBuild_(pid, people) {
-  const mine = {}, sum = {};
+function submissionsBuild_(pid, people, kids) {
+  const mine = {}, sum = {}, of = {}, want = {};
+  (kids || []).forEach(c => { want[key(c)] = of[S(c)] = {}; });
   readCols_(TAB.submissions, ['person_id', 'key', 'answer', 'verdict', 'submitted_at', 'event_id', 'pressed_at', 'feedback']).rows.forEach(r => {
     const who = S(r.person_id), k = submissionKey_(S(r.key));
     if (!who || !k) return;
@@ -319,17 +320,18 @@ function submissionsBuild_(pid, people) {
       const when = SUBMISSION_CARRIED.test(S(r.event_id)) ? (answerAtMs_(r.pressed_at) || came) : came;
       if (when >= p.at) p.at = when;
     }
-    if (key(who) !== key(pid)) return;
+    const into = key(who) === key(pid) ? mine : want[key(who)];
+    if (!into) return;
     const at = answerAtMs_(r.pressed_at) || came;
-    const was = mine[k];
+    const was = into[k];
     if (was && was.at > at) return;
-    mine[k] = { answer: S(r.answer), verdict: S(r.verdict), at: at, id: S(r.event_id) };
-    if (S(r.feedback)) mine[k].feedback = S(r.feedback);
+    into[k] = { answer: S(r.answer), verdict: S(r.verdict), at: at, id: S(r.event_id) };
+    if (S(r.feedback)) into[k].feedback = S(r.feedback);
   });
   /* A KEY ON A PART ID THAT IS GONE LANDS ON THE PART IT BECAME (answer-ids): never Unattempted for work that was done. */
-  let landed = mine;
-  try { landed = qAliasMine_(mine, QALIAS); } catch (err) { landed = mine; }
-  const out = { mine: landed };
+  const land = m => { try { return qAliasMine_(m, QALIAS); } catch (err) { return m; } };
+  const out = { mine: land(mine), of: {} };
+  Object.keys(of).forEach(c => { out.of[c] = land(of[c]); });
   if (people) {
     out.people = {};
     Object.keys(sum).forEach(who => {
@@ -338,6 +340,15 @@ function submissionsBuild_(pid, people) {
     });
   }
   return out;
+}
+/* WHOSE WORK ELSE THIS VIEWER MAY READ (persons: what is known about a person belongs to them; only the person, those who look after
+   them, and those who teach them, for the teaching, may know it): the children they look after and the students they teach. because: persons */
+function submissionsKidsOf_(me) {
+  if (!me || isChild_(me)) return [];
+  const meId = S(me.person_id), ids = {};
+  try { acceptedChildren(meId).forEach(r => { ids[S(r.person_id)] = 1; }); } catch (err) { /* no family read is the safe answer */ }
+  try { bookedCircles_().forEach(c => { if (c.teach.some(t => key(t.person_id) === key(meId))) c.learn.forEach(x => { ids[S(x.person_id)] = 1; }); }); } catch (err) { /* no circle read is the safe answer */ }
+  return Object.keys(ids).filter(id => id && key(id) !== key(meId));
 }
 function submissionsFor_(me, isAdmin) {
   const out = { for: '', mine: {} };
@@ -348,8 +359,13 @@ function submissionsFor_(me, isAdmin) {
   const keyMine = submissionsCacheKey_(pid), keyPeople = isAdmin ? submissionsCacheKey_('*people') : '';
   const kept = k => { try { const t = cacheGet_(k); return t ? JSON.parse(t) : null; } catch (err) { return null; } };
   let mine = kept(keyMine), people = isAdmin ? kept(keyPeople) : null;
-  if (!mine || (isAdmin && !people)) {
-    const built = submissionsBuild_(pid, isAdmin);
+  /* EACH CHILD'S COPY IS KEPT UNDER THEIR OWN STAMP, so a child's new press refreshes what their parent and tutor read. */
+  const kids = submissionsKidsOf_(me), of = {}, kidKey = {};
+  kids.forEach(c => { kidKey[c] = submissionsCacheKey_(c); const k = kept(kidKey[c]); if (k) of[c] = k; });
+  const missing = kids.filter(c => !of[c]);
+  if (!mine || (isAdmin && !people) || missing.length) {
+    const built = submissionsBuild_(pid, isAdmin, missing);
+    Object.keys(built.of).forEach(c => { of[c] = built.of[c]; try { cachePut_(kidKey[c], JSON.stringify(of[c])); } catch (err) { /* a miss just rebuilds */ } });
     mine = built.mine;
     try { cachePut_(keyMine, JSON.stringify(mine)); } catch (err) { /* the cache is an optimisation; a miss just rebuilds */ }
     if (isAdmin) {
@@ -358,6 +374,7 @@ function submissionsFor_(me, isAdmin) {
     }
   }
   out.mine = mine || {};
+  if (kids.length) out.kids = of;
   if (isAdmin) out.people = people || {};
   return out;
 }
