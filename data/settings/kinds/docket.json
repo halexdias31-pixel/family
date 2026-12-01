@@ -388,13 +388,16 @@
    { "action": "lessons", "path": ["lessons"] }
   ]
  },
+ "because": "events",
  "order": ["dates", "start", "date", "from"],
  "see": {
   "hide": {
+   "because": "persons",
    "prices": ["totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid"]
   }
  },
  "card": {
+  "because": "small",
   "hide": ["id", "dates", "rdate", "exdate", "moved", "learnerId", "learners", "payerId", "tutorId", "placeId", "as", "swaps", "who", "doneOn", "picks", "pick", "marks", "markOn", "tracks", "rotate", "of", "chose", "choseOn", "weight", "standing", "runs", "kind"]
  }
 }
