@@ -250,6 +250,8 @@ const CLAUDE_NOTES_FILE = 'Notes for Claude';
 const CLAUDE_NOTES_DONE_FILE ='data/notes-done.json';
 /* VIRTUALLY UNLIMITED (562, owner note 119): a sheet cell holds 50,000 characters, so the note stops just short of it. */
 const CLAUDE_NOTE_MAX = 40000;
+/* THE MOST CHARACTERS ONE SCRIPT PROPERTY SURELY HOLDS: its byte cap over the most UTF-8 bytes a UTF-16 unit takes (RFC 3629). because: world:standards */
+const PROP_CHARS = Math.floor(SHARED_SETTINGS.safety.google.propertyValueBytes / 3);
 
 
 /* The option lists the CODE owns. § */

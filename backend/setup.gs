@@ -874,7 +874,7 @@ function autoMigrate_() {
   MIGRATIONS.filter(m => m.proof && seen['MIGRATED_' + m.id] && !seen['PROVEN_' + m.id]).forEach(m => {
     let why = '';
     try { clearCache(); why = S(m.proof()); } catch (err) { why = 'its proof could not be read: ' + String((err && err.message) || err); }
-    if (why) { props.deleteProperty('MIGRATED_' + m.id); delete seen['MIGRATED_' + m.id]; props.setProperty('FAILED_' + m.id, 'not proven: ' + why.slice(0, 280)); }
+    if (why) { props.deleteProperty('MIGRATED_' + m.id); delete seen['MIGRATED_' + m.id]; props.setProperty('FAILED_' + m.id, 'not proven: ' + why.slice(0, PROP_CHARS)); }
     else { props.setProperty('PROVEN_' + m.id, new Date().toISOString()); seen['PROVEN_' + m.id] = '1'; }
   });
   const pending = MIGRATIONS.filter(m => {
@@ -928,7 +928,7 @@ function autoMigrate_() {
         props.deleteProperty('FAILED_' + m.id);
       } catch (err) {
         /* THE WORDS OF THE ERROR, for the Setup card on You (361) — "it failed" gives the owner nothing to tell anyone. */
-        props.setProperty('FAILED_' + m.id, String((err && err.message) || err).slice(0, 300));
+        props.setProperty('FAILED_' + m.id, String((err && err.message) || err).slice(0, PROP_CHARS));
         /* WHEN IT LAST FAILED, so the next request does not immediately try again. Cleared on
            success below, so a job that starts working stops being paced. */
         props.setProperty('TRIED_' + m.id, String(Date.now()));
@@ -1005,7 +1005,7 @@ function setupWork_() {
     if (due) props.setProperty('SETUP_CHECKED_AT', String(Date.now()));
     KEEP_BOOKED.filter(job => job.everyLoad || due).forEach(job => {
       try { job.fn(); props.deleteProperty('FAILED_' + job.id); }
-      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, 300)); alarm_('setup job ' + job.id + ' failed: ' + err); }
+      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, PROP_CHARS)); alarm_('setup job ' + job.id + ' failed: ' + err); }
       /* THE NOTES A SESSION ADDRESSED (498), marked done from data/notes-done.json, after the Sunday hour as before. */
       if (job.id === 'sunday-email-hour') { try { claudeNotesDoneSync_(); } catch (err) { Logger.log('notes done: ' + err); } }
     });
