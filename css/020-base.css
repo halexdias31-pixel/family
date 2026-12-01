@@ -13,6 +13,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* CODE ALONE IS FIXED-WIDTH. because: persons, world:standards */
+code, pre, kbd, samp { font-family: var(--mono); }
 
 /* THE PERSON'S OWN TEXT SIZE: the root is never set, so 1rem is their browser's. Nothing moves unless chosen. because: persons */
 html { background: var(--bg); -webkit-text-size-adjust: 100%; scroll-behavior: auto; }

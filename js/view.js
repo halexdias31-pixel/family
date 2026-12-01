@@ -50,6 +50,11 @@ function nextFacet(items) {
    money in the settings' currency (fmtMoney_); a date or moment is said in the place's locale (Intl, locale_). because: world:standards */
 const fieldDef_ = (k, p) => ((((KINDS_()[k] || {}).list || {}).fields) || []).find(d => d.f === p) || {};
 const fieldInner_ = p => /^_|(^id|Ids?)$/.test(p);
+/* A MACHINE'S VALUE IS NEVER A LINE (least-noticing): an id-like name (…_id, kind), a yes/no spelled as words, a hash, a width×height, a dotted
+   code (dfe.ma.g…), or a list of the record's own field names — known by the name's and the value's shape, never a field list. because: least-noticing */
+const fieldMachine_ = (p, v, r) => { const s = String(v).trim();
+  return /(^|_)ids?$|^kind$/i.test(p) || /^(true|false)$/i.test(s) || /^[0-9a-f]{8,}$/i.test(s) || /^\d+x\d+$/.test(s)
+    || /^[a-z]+(\.[a-z0-9-]+){2,}(\s+[a-z]+(\.[a-z0-9-]+){2,})*$/.test(s) || (!!r && s.split(/\s+/).every(w => w in r)); };
 const fieldUnit_ = (k, p) => fieldDef_(k, p).unit || (/Pence$/.test(p) ? 'pence' : '');
 const fieldWords_ = (k, p) => { const w = typeof WORDS_FILE === 'object' && WORDS_FILE['field-' + p]; if (typeof w === 'string') return w;
   const s = String(p).replace(fieldUnit_(k, p) === 'pence' ? /Pence$/ : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
@@ -60,7 +65,7 @@ const fieldSay_ = (k, p, v) => {
   if (!m) return String(v);
   const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)));
   return new Intl.DateTimeFormat(locale_(), Object.assign({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }, m[4] ? { hour: '2-digit', minute: '2-digit' } : {})).format(d); }; /* because: world:standards */
-const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || typeof v === 'boolean' || fieldInner_(p) || fieldDef_(k, p).type === 'flag'
+const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || typeof v === 'boolean' || fieldInner_(p) || fieldMachine_(p, v, r) || fieldDef_(k, p).type === 'flag'
   || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v)) || !sees_({ kind: k }, p) ? null
   : { type: 'text', text: fieldWords_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
 
@@ -173,6 +178,14 @@ function cardNext_(x) {
 const cardWhen_ = o => new Intl.DateTimeFormat(locale_(), Object.assign({ hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
   o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' })).format(new Date(o.m * 6e4)); /* because: world:standards */
 /* THE FACE: the heading and its times (`· 14:00`); THE REST: every other field, as `fieldPart_` draws it, the heading's and the rule's never. */
-const cardFace_ = x => { const t = cardTimes_(x.kind).length ? cardNext_(x) : []; return { head: x[cardHead_(x)] || x.kind, when: t.map(cardWhen_) }; };
-const cardRest_ = (x, hide) => { const timed = cardTimes_(x.kind), off = [].concat(hide, cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
+/* WHAT IS THE SAME ON EVERY CARD IN VIEW CARRIES NOTHING (least-noticing): those fields are dropped from each card (the chips already say them),
+   and a card whose heading is one of them is titled by the shortest field that differs, as `fieldPart_` says it (Question: 3). because: least-noticing */
+const cardSame_ = xs => { if (xs.length < 2) return [];
+  return Object.keys(xs[0]).filter(p => xs[0][p] != null && typeof xs[0][p] !== 'object' && xs.every(x => String(x[p]) === String(xs[0][p]))); };
+const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? cardNext_(x) : [], h = cardHead_(x);
+  let head = x[h] || x.kind;
+  if (same && (same.indexOf(h) !== -1 || !x[h])) { const d = Object.keys(x).filter(p => same.indexOf(p) === -1 && [].concat(hide || []).indexOf(p) === -1)
+    .map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).sort((a, b) => a.text.length - b.text.length)[0]; if (d) head = d.text; } /* because: least-noticing */
+  return { head, when: t.map(cardWhen_) }; };
+const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean); };
