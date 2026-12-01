@@ -224,6 +224,20 @@ function topicTags(concepts, M) {
     rests[c.id] = top.length ? inOrder(top) : [UNLINKED];
     under[c.id] = inOrder(all.filter(i => by[i].from !== 'premise'));
   });
+  /* A CONCEPT WITH NO LINK OF ITS OWN (a paper's idea, owner 30 Nov: one topic set for papers and generated questions) rests where the concepts on
+     the same statements, or on the statements under them, rest: the curriculum tree's own nesting, so a paper tagged at a statement and a generated
+     question at its sub-statement answer the same topics. */
+  const stOf = c => (c.statements || []).map(x => String(x).replace(/^[a-z]+:/, ''));
+  concepts.filter(c => rests[c.id][0] === UNLINKED).map(c => c).forEach(c => {
+    const got = new Set(), und = new Set();
+    /* its own statements and those under them first; else, one step up the tree at a time, the statements beside it under one heading */
+    for (let mine = stOf(c); mine.length && !got.size; mine = [...new Set(mine.map(m => m.split('.').slice(0, -1).join('.')).filter(m => m.split('.').length > 3))]) {
+      concepts.forEach(d => { if (d === c || rests[d.id][0] === UNLINKED) return;
+        if (stOf(d).some(t => mine.some(m => t === m || t.startsWith(m + '.')))) { rests[d.id].forEach(x => got.add(x)); under[d.id].forEach(x => und.add(x)); } });
+    }
+    const on = {}; Object.keys(label).forEach(id => { on[label[id]] = order[id]; });
+    if (got.size) { rests[c.id] = [...got].sort((a, b) => (on[a] || 0) - (on[b] || 0) || (a < b ? -1 : 1)); under[c.id] = [...und]; }
+  });
   return { rests, under, label, order, depth, noIsa: concepts.filter(c => !isa[c.id]).length };
 }
 

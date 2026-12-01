@@ -190,8 +190,10 @@ function dkItems_() {
   if (typeof may_ === 'function' && !may_('owner')) {
     if (typeof USER !== 'undefined' && USER && DK.lessons == null) dkLessonsFetch_();
     if (!(typeof USER !== 'undefined' && USER && (DK.lessons || []).length)) return [];
-  } else if (typeof may_ !== 'function' || !may_('owner') || !DK.fresh) return [];
-  return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(may_('owner') ? dkLoad_().map(it => it.title) : []).concat((DK.lessons || []).map(l => l.title)).filter(Boolean).join(' ') }];
+  /* THE OWNER ALWAYS HAS HIS CARD (owner, 30 Nov: "I open Docket and see nothing"): before the fresh read lands it says it is loading, or why it could not be read. */
+  } else if (typeof may_ !== 'function' || !may_('owner')) return [];
+  else if (!DK.fresh && !DK.asking && !DK.say) dkFetch_();
+  return [{ kind: 'docket', name: 'Docket', key: 'dk', seq: 0, sub: '', image: '', row: {}, text: ['Docket'].concat(may_('owner') && DK.fresh ? dkLoad_().map(it => it.title) : []).concat((DK.lessons || []).map(l => l.title)).filter(Boolean).join(' ') }];
 }
 /* THE OWNER'S LEAVE TIMES ON THE PHONE: their own events' (dkLeaves_). */
 /* HIS LESSONS ARE HIS TIME AWAY TOO (owner, 30 Nov: lessons come from bookings, never typed): each lesson he can see, as the event it is
@@ -431,9 +433,15 @@ function dkCard_() {
   if (DK.lessons == null && typeof USER !== 'undefined' && USER) dkLessonsFetch_();
   /* NOT THE OWNER: their Docket is the lessons shared with them, nothing else. */
   /* UI DERIVE (owner, 29 Nov): the sections in kinds.json `docket.list.order`, the Add tiles the docket kind's actions (kinds.json `actions`, owner only). */
-  const owner = may_('owner'), g = owner ? dkSort_(dkLoad_(), now, dkLeavesNow_()) : null;
+  const owner = may_('owner'), card = body => renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body }));
+  /* NOT YET READ FRESH: the card says so (or why), never the cached cell and never nothing. */
+  if (owner && !DK.fresh) return card([{ type: 'text', text: DK.say || 'Loading your Docket…' }]);
+  /* A LINE THAT CANNOT BE DRAWN NEVER BLANKS THE CARD: the sections that draw are shown, the failure said and reported. */
+  const g = owner ? dkSort_(dkLoad_(), now, dkLeavesNow_()) : null, failed = [];
   const sections = (((ITEM_KINDS.kinds.docket || {}).list || {}).order || {}).sections || [];
-  return renderCard(shapeCard_('docket', { kind: 'docket', name: 'Docket', tags: [], body: [].concat(...sections.filter(s => owner || s === 'lessons').map(s => DK_SECTIONS[s](g, now))) }));
+  const body = [].concat(...sections.filter(s => owner || s === 'lessons').map(s => { try { return DK_SECTIONS[s](g, now); }
+    catch (e) { failed.push(s); if (typeof oops_ === 'function') oops_(e, 'map:dk-' + s); return []; } }));
+  return card(body.concat(failed.length ? [{ type: 'text', look: 'note', text: 'Part of your Docket could not be drawn (' + failed.join(', ') + '); it has been reported.' }] : []));
 }
 /* A CHANGE IS SAVED (dkSave_, the backend's todoTidy_) and every place that draws the Docket draws it again in the new order. */
 const dkKeep_ = () => { DK.say = ''; dkSave_(); dkPaint_(); if (typeof lateCame_ === 'function') lateCame_(); };

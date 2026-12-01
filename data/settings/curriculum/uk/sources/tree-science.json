@@ -651,7 +651,7 @@
    ]
   },
   {
-   "id": "dfe.sc.b.health.plants",
+   "id": "dfe.sc.b.health.communicable.s5",
    "name": "describe a minimum of one common human infection, one plant disease and sexually transmitted infections in humans including HIV/AIDS",
    "parent": "dfe.sc.b.health.communicable",
    "levels": [
@@ -703,7 +703,7 @@
    ]
   },
   {
-   "id": "dfe.sc.b.health.communicable.s5",
+   "id": "dfe.sc.b.health.communicable.s5-2",
    "name": "describe how monoclonal antibodies are produced",
    "parent": "dfe.sc.b.health.communicable",
    "levels": [
@@ -1918,7 +1918,7 @@
    ]
   },
   {
-   "id": "dfe.sc.b.inherit.genome.s3",
+   "id": "dfe.sc.b.inherit.genome.s10",
    "name": "explain the following terms: gamete, chromosome, gene, allele/ variant, dominant, recessive, homozygous, heterozygous, genotype and phenotype",
    "parent": "dfe.sc.b.inherit.genome",
    "levels": [
@@ -2026,7 +2026,7 @@
    ]
   },
   {
-   "id": "dfe.sc.b.inherit.genome.s10",
+   "id": "dfe.sc.b.inherit.genome.s10-2",
    "name": "describe how genetic variants may influence phenotype in non-coding DNA by altering how genes are expressed.",
    "parent": "dfe.sc.b.inherit.genome",
    "levels": [
