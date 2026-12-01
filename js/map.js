@@ -318,7 +318,7 @@ function dkFree_(items, lessons, now) {
   (items || []).forEach(it => { const n = +(it && it.minutes) || 0;
     if (dkEv_(it) && n && /T/.test(String(it.start))) dkOccur_(it, t0 - n, t0 + 1440).forEach(m => busy.push([m - t0, m - t0 + n])); });
   (lessons || []).forEach(l => { const off = [].concat(l.exdate || [], l.cancelled || []), n = +l.minutes || 0;
-    (l.dates || []).forEach(d => { const m = dkMin_(String(d).slice(0, ISO_MIN_LEN)); if (n && m != null && off.indexOf(d) < 0 && m - t0 >= 0 && m - t0 < 1440) busy.push([m - t0, m - t0 + n]); }); });
+    (l.dates || []).forEach(d => { const m = dkMin_(String(d).slice(0, ISO_MIN_LEN)); if (n && m != null && off.indexOf(d) < 0 && m - t0 >= 0 && m - t0 < DK_DAY_MIN) busy.push([m - t0, m - t0 + n]); }); });
   const hm = v => { const m = /^(\d\d):(\d\d)$/.exec(String(v || '')); return m ? +m[1] * 60 + +m[2] : null; };
   const ends = (items || []).filter(dkRep_).map(it => hm(it.until)).filter(x => x != null), end = ends.length ? Math.max(...ends) : 1440;
   busy.sort((a, b) => a[0] - b[0]);
@@ -447,7 +447,7 @@ on('dk-fsave', el => { const it = dkLoad_()[+el.getAttribute('data-at')], card =
   if (v) it.title = v.slice(0, SHARED_SETTINGS.limits.docketTextMax);
   /* BEFORE: names, comma-separated (an item, a slot, or `meal`); none clears it. */
   const bf = card && card.querySelector('[data-dke="before"]');
-  if (bf) { const a = String(bf.value || '').split(',').map(x => x.trim().slice(0, SHARED_SETTINGS.limits.docketTextMax)).filter(Boolean).slice(0, 20); if (a.length) it.before = a; else delete it.before; }
+  if (bf) { const a = String(bf.value || '').split(',').map(x => x.trim().slice(0, SHARED_SETTINGS.limits.docketTextMax)).filter(Boolean); if (a.length) it.before = a; else delete it.before; }
   DKF.edit = -1; stepDone_(DKF.step, false); dkKeep_(); });
 /* A SLOT'S OPTION TAPPED: the item ticked with that option (dkTick_ records it). */
 on('dk-pick', el => { if (dkTick_(dkLoad_(), +el.getAttribute('data-at'), true, dkNow_(), el.getAttribute('data-pick') || '')) dkKeep_(); });
