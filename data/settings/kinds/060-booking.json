@@ -32,7 +32,7 @@
   ]
  },
  "find": {
-  "group": "Docket",
+  "group": "Lessons",
   "label": "receipts",
   "entries": {
    "receipt": {},
