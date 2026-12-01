@@ -393,7 +393,7 @@
  "see": {
   "hide": {
    "because": "persons",
-   "prices": ["totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid"]
+   "prices": ["totalPence", "perLessonPence", "seatPence", "tutorPayPence", "seatPayPence", "money", "paid", "owesPence"]
   }
  },
  "card": {
@@ -401,6 +401,15 @@
   "hide": ["id", "dates", "rdate", "exdate", "moved", "learnerId", "learners", "payerId", "tutorId", "placeId", "as", "swaps", "who", "doneOn", "picks", "pick", "marks", "markOn", "tracks", "rotate", "of", "chose", "choseOn", "weight", "standing", "runs", "kind"]
  },
  "do": [
+  {
+   "say": "CHARGING (task, 1 Dec; because: lawful): a lesson that owes (`owesPence`, worked out by backend postLessons_ from lessonMoneyPure_; none through another business) is ticked paid by the owner (postLessonPaid_, term invoice); the payer sees what they owe on the card, a child never.",
+   "action": "lessonPaid",
+   "label": "Paid",
+   "who": "admin",
+   "when": "owesPence",
+   "send": { "lessonId": "id" },
+   "set": { "term": "invoice", "paid": true }
+  },
   {
    "say": "BOOK A LESSON FROM ONE'S OWN DOCKET (owner, 28 Nov; task, 1 Dec; because: events): an event of theirs (one with a time, not yet a lesson) becomes a lesson, one record linking learner, teacher, time and place or Meet link (postMakeLesson_; priced by the backend, a child never sent a price). Drawn and sent by js/view.js actsPart_.",
    "action": "makeLesson",
