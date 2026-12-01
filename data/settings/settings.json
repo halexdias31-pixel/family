@@ -15,9 +15,9 @@
    "contact": {"label": "Contact", "aliases": [], "rank": "contact", "tier": "anyone", "self": false, "signIn": false}
   },
   "serves": {
-   "because": "persons",
    "tutor": ["knowing", "again", "teaching", "site"],
    "client": ["knowing", "again", "teaching", "own", "site", "exchange"],
+   "because": "persons",
    "student": ["knowing", "again", "teaching", "own", "site"],
    "guest": ["knowing", "teaching", "site"]
   },
