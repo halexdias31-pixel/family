@@ -197,19 +197,9 @@ function postDecideApplication_(body, action, began) {
   return jsonOut(out);
 }
 
-/* ---------- WHAT THE WEEKLY PARENT EMAIL WOULD SAY THIS WEEK § */
-function postDigestPreview_(body) {
-  return jsonTry_(() => digestPreviewOut_(new Date(), body.words && typeof body.words === 'object' ? body.words : null),
-    'The preview could not be built: ');
-}
-
-/* ---------- "SEND LAST WEEK" ON A PARENT'S CARD (378): admin only (`PERMISSIONS`), sent whatever weekly_digest says. */
-function postDigestSendNow_(body) {
-  return jsonTry_(() => {
-    const got = digestSendNow_([S(body.targetId)], new Date())[0] || { error: 'No parent was named — nothing was sent.' };
-    return got.error ? { error: got.error } : { success: true, said: got.said, sent: got.sent, questions: got.questions || 0 };
-  }, 'Nothing was sent: ');
-}
+/* ---------- THE SUNDAY PARENT EMAIL RETIRED (owner, 1 Dec): its two buttons say so. because: learn */
+function postDigestPreview_() { return jsonOut({ success: false, message: 'The Sunday parent email is retired.' }); }
+function postDigestSendNow_() { return jsonOut({ success: false, message: 'The Sunday parent email is retired.' }); }
 
 /* ---------- "SHOW PIN" ON A PERSON'S CARD (452): the gate already wanted an admin; asked again of the token's row by rank. */
 function postPinShow_(body, action, began) {
