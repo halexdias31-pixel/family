@@ -90,7 +90,6 @@ const SPINE = (() => {
   return out.concat(tail);
 })();
 
-
 /* One row name to the one document that can fill it, read off the two lists that declare rows so there is no third one to keep in step. § */
 /* WHICH DOCUMENTS A FLAG NAMES, READ THE SAME WAY BY BOTH READERS. § */
 function onlyHas_(only, on) {
@@ -263,9 +262,6 @@ const bookBreakdown = (L, foot) => bookingDoc_(null, foot, L);
 /* THE TWO FACES: the room and the person. § */
 /* `facesOf_` WENT TOO — it looked up the venue and tutor photographs, and the last thing wanting
    them was the pair of grey squares at the top of the shared picture, removed earlier tonight. */
-
-
-
 
 function rosterHtml(o) {
   const tutor = o.tutor || '';
@@ -474,20 +470,6 @@ function jobMoney_(j) {
 /* AND THE FORM, WHILE IT IS BEING PRICED — for an admin only, and only once `priceFrom` has said what the tutor and the business would take. § */
 /* ---------- AND THE MONEY BLOCK, WHICH IS THOSE TWO ROWS GROWN UP (docs/history/353) § */
 /* ---------- WHAT THE JOB ROW KEEPS OF THE MONEY BLOCK § */
-function bookMoneySend_(L) {
-  const e = L && L.earn;
-  if (!e) return {};
-  const p2 = x => String(money_(x));
-  const out = {
-    gross: p2(e.charged), tutorPayout: p2(e.tutorPayout), venueCost: p2(e.venue),
-    cardFees: p2(e.cardFees), netProfit: p2(e.net),
-  };
-  if (e.discount > 0) {
-    Object.assign(out, { discountType: e.discountType, discountValue: String(e.discountValue),
-      discountCode: e.discountCode, discountAbsorbedBy: e.absorbedBy });
-  }
-  return out;
-}
 
 /* ---------- AN ADMIN'S DISCOUNT IS ONE LINE, A PERCENTAGE § */
 function discountRow_(L) {
@@ -542,7 +524,6 @@ function discountSaid_(j) {
   return receiptRow({ n: '', k: 'Discount', v: '', mul: '', rate: '', cls: 'rc-disc', total: dash_(),
     sel: cardBlock_({ type: 'paperInput', kind: 'number', value: pc > 0 ? String(pc) : '', placeholder: '% off', off: true, aria: 'Discount, per cent off' }) });
 }
-
 
 const jobReceipt = (j, foot) => bookingDoc_(j, foot);
 

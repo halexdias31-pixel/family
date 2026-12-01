@@ -1,7 +1,6 @@
 /* @family. — js/find-account.js BOOKINGS, THE FEED AND YOUR ACCOUNT AS PAGES (cut from find-levels.js; Find is read as one by tools/find-src.js). */
 /* THE FRONT MENU'S ANSWER, read through `DOOR_FIELD` (find-finder.js) — the one name every writer and reader of it uses (1040 friction). */
-const forIs_ = want => (STUFF.filters || [])
-  .some(f => f.field === DOOR_FIELD && norm(f.value) === want);
+
 const jobRoomForm_ = j => cardBlock_({ type: 'group', look: 'rc-form room-form', blocks: [
   { type: 'field', cap: 'the room in the venue — the family sees it', blocks: [{ type: 'control', attrs: { class: 'room-name', value: j.room || '', autocomplete: 'off', maxlength: ((ITEM_KINDS.kinds.booking.fields || []).find(F => F.f === 'room') || {}).max } }] },
   { type: 'group', look: 'btn-row', tiles: [{ form: true, act: 'job-room', data: { id: String(j.id) } }] },
@@ -49,122 +48,14 @@ function myCardRow_(u = USER) {
   };
 }
 /* YOUR FAMILY AS `doGet` SENT IT, less you; `famMine` only when it was sent for you. */
-function accountFamily_() {
-  /* ---------- YOUR FAMILY ---------- */
-  /* `sibling` ON *"students should be able to see their parents and siblings likewise"*. § */
-  const famLabel_ = { parent: 'Your parent', child: 'Your child', sibling: 'Your brother or sister' };
-  const famMine = !!(USER.personId && DATA.familyFor && String(DATA.familyFor) === String(USER.personId));
-  const family = (famMine && Array.isArray(DATA.family) ? DATA.family : [])
-    .filter(f => f && f.personId && f.title && famLabel_[f.relation]
-      && !(USER.personId && String(f.personId) === String(USER.personId)));
-  return { famLabel_, famMine, family };
-}
+
 /* ONE FAMILY MEMBER'S CARD, their tutor row under it when they teach. */
-function accountFamCard_(f, famLabel_, personForm_, tcard_) {
-  const asTutor = (DATA.tutors || []).find(t => t && t.personId && String(t.personId) === String(f.personId));
-  const row = Object.assign({}, asTutor || {}, {
-    title: f.title, handle: f.handle || (asTutor || {}).handle, personId: f.personId,
-    image: f.image || (asTutor || {}).image || '',
-    /* AND THE FIGURE THAT CAME WITH THE FACE — `doGet` sends `avatar` on a family card only when the face is `pfp:avatar` (`faceFig_`). */
-    avatar: f.image ? f.avatar : (asTutor || {}).avatar,
-    role: famLabel_[f.relation] + (asTutor ? ' · ' + (asTutor.role || 'Tutor') : ''),
-  });
-  /* A CHILD'S PHOTOGRAPHED WORKING (501), to the parent they accepted; staff see it on the admin's list below. */
-  const more = tile_(f.relation === 'child' ? [typeof workSeeOpts_ === 'function' ? workSeeOpts_(f.personId, true) : null,
-      typeof workFileOpts_ === 'function' ? workFileOpts_(f.personId) : null, typeof histOpts_ === 'function' ? histOpts_(f.personId) : null] : null)
-    + (typeof peopleOpts_ === 'function' ? tile_(peopleOpts_(row)) : '');
-  return personMark_(f.personId, personForm_(row) || tcard_(row) + (more ? tileRow_(more, 'person-tiles') : ''));
-}
+
 /* FOR AN ADMIN, EVERYBODY ELSE IN THIS COLUMN, each with New PIN. */
-function accountEveryone_(col, famIds, personForm_, tcard_) {
-  /* ---------- AND FOR AN ADMIN, EVERYBODY ELSE AS WELL, by their main role (`doGet` sends no tutor or admin here) ---------- */
-  return (typeof may_ === 'function' && may_('admin') && Array.isArray(DATA.everyone) ? DATA.everyone : [])
-    .filter(p => p && p.title && !mineIs_(p) && !(p.personId && famIds.indexOf(String(p.personId)) !== -1))
-    .filter(p => (/student/i.test(String(p.role || '')) ? 'students' : 'parents') === col)
-    /* A BLANK HANDLE IS SAID, NOT FILLED WITH THE FIRST NAME. § */
-    .map(p => Object.assign({}, p, { activity: subsLine_(p.personId),
-                                     role: (p.role || 'Client') + (p.handle ? '' : ' · no handle yet') }))
-    /* AND "NEW PIN" — the admin is who a child with no email and no linked parent goes to. § */
-    /* THROUGH `tileRow_`, which puts six tiles on even lines rather than leaving one alone (453: Parents is narrower company). */
-    /* A PERSON'S ROW STANDS ALONE (498): the list's layout row was joined onto the last person's, so one client "has loads of tile options". */
-    .map(p => personMark_(p.personId, personForm_(p) || tcard_(p)
-      + (typeof tile_ === 'function' ? tileRow_((p.personId ? tile_({ note: 'to sign in with', act: 'kid-pin',
-          data: { id: p.personId, name: String(p.title || '').split(' ')[0] } }) : '')
-          + tile_(isStudentsCol_(col) ? [typeof workSeeOpts_ === 'function' ? workSeeOpts_(p.personId) : null,
-            typeof workFileOpts_ === 'function' ? workFileOpts_(p.personId) : null, typeof histOpts_ === 'function' ? histOpts_(p.personId) : null] : null)
-          + (typeof peopleOpts_ === 'function' ? tile_(peopleOpts_(p)) : ''), 'person-tiles') : '')));
-}
+
 /* YOUR OWN CARD, IN A LIST OF ONE OR NONE. */
-function accountMine_(col, family, myRow, tcard_) {
-  /* ---------- YOUR OWN CARD, FIRST IN EVERY COLUMN YOU BELONG TO, ITS EDIT THAT FACE'S (`ownCardSections_(col)`) ---------- */
-  const mine = [];
-  if (typeof peopleBelong_ === 'function' && peopleBelong_(col, family)) {
-    const row = myRow;
-    /* NEVER AN EDITOR HERE (464): your own card is edited on your role's settings column (`ownCardSetPage_`, me.js). */
-    const face = typeof meCard === 'function' ? meCard(row) : tcard_(row);
-    /* REPORT (486): everything has one, your own card too. Share my profile is on your tutor card in Find (`tutorOpts_`). */
-    const tiles = (typeof suggestOpts_ === 'function' ? tile_(suggestOpts_('person', String(USER.personId), row.title || '')) : '');
-    mine.push(personMark_(USER.personId, face + (tiles ? tileRow_(tiles, 'own-tiles', true) : '')));
-  }
-  return mine;
-}
+
 /* `col` IS THE PEOPLE COLUMN (453): 'students' or 'parents' — a card per person you may already see, by category. */
-function accountPages_(col) {
-  if (!col) return ['students', 'parents'].reduce((a, c) => a.concat(accountPages_(c)), []);
-  /* TUTORS ARE FIND › PROFILES › TUTOR (find-only, 16 Nov): their cards are Find's tutor items, never a second directory here. */
-  if (!USER || isTutorsCol_(col)) return [];
-  const myRow = myCardRow_();
-
-  /* ---------- AN ITEM, NOT A ROW, AND THAT IS WHY THE MESSAGE TILE WAS MISSING § */
-  /* `account: true` IS WHERE A CARD CAN BE EDITED, and `col` which column: a people column, and nowhere else the same person is drawn. */
-  const asItem_ = (t, kind) => ({
-    kind: kind || 'tutor', name: t.title, key: t.title, sub: t.subtitle || '', image: t.image,
-    cost: priced_(t.rate), off: t.listed === false, row: t, account: true, col: col,
-    more: typeof peopleOpts_ === 'function' ? tile_(peopleOpts_(t)) : '',
-  });
-
-  /* ---------- A CARD OPEN FOR EDITING IS ITS OWN FORM, IN ITS OWN PLACE § */
-  const editing_ = t => typeof cardEditing_ === 'function' && cardEditing_(t, col);
-  /* AN ADMIN'S PERSON FORM (373, me.js) TAKES THE CARD'S PLACE the same way, in the column it was opened on. */
-  const personForm_ = t => typeof personFormFor_ === 'function' ? personFormFor_(t, col) : '';
-  const tcard_ = t => typeof findCard === 'function' ? findCard({ kind: 'tutor', row: t }) : '';
-  const withTiles_ = t => personForm_(t) || (editing_(t) ? cardEditHtml_(t)
-    : tcard_(t) + (typeof cardRow_ === 'function' ? cardRow_(asItem_(t)) : ''));
-
-  const { famLabel_, famMine, family } = accountFamily_();
-  const famCard_ = f => accountFamCard_(f, famLabel_, personForm_, tcard_);
-  /* A CHILD OR A BROTHER OR SISTER IS A STUDENT; A PARENT IS A PARENT. A family member who teaches is on Tutors as well. */
-  const famIn = c => family.filter(f => (f.relation === 'parent' ? 'parents' : 'students') === c);
-  const famIds = family.map(f => String(f.personId));
-
-  const everyone = accountEveryone_(col, famIds, personForm_, tcard_);
-
-  const mine = accountMine_(col, family, myRow, tcard_);
-
-  const coming = typeof awaiting_ === 'function' && awaiting_() ? [loading_()] : [];
-  /* "+ ADD A …", the very first card for an admin (373, 440), the new person's role ticked for this column. */
-  const add = typeof peopleAddPage_ === 'function' ? [peopleAddPage_(col)].filter(Boolean) : [];
-  const fam = famIn(col).map(famCard_);
-  /* THE SEARCH CARD (442): Students only; the other columns move into Find (770). */
-  const search = typeof peopleSearchPage_ === 'function' ? [peopleSearchPage_(col)].filter(Boolean) : [];
-  let out;
-  if (isStudentsCol_(col)) {
-    /* FIND BY HANDLE ON TOP (442), then you, your brothers, sisters and children, then MANAGE YOUR CHILD (339) — the owner:
-       "each user can edit their student people in student column". */
-    const manage = typeof mayAddChild_ === 'function' && mayAddChild_() && typeof childManageCard_ === 'function' ? [childManageCard_()] : [];
-    /* NEEDS HELP (455) ABOVE ALL, for Staff — help.js `HELP_COL` names this column. */
-    const help = typeof helpListCard_ === 'function' ? [helpListCard_()].filter(Boolean) : [];
-    out = cardMark_('ppl:students:help', help).concat(cardMark_('ppl:students:add', add), cardMark_('ppl:students:search', search),
-      cardMark_('ppl:students:family', mine.concat(fam)), cardMark_('ppl:students:manage', manage), cardMark_('ppl:students:all', everyone));
-  } else {
-    /* A PARENT'S CLAIM ("X says they are your parent") is answered here, by the child. */
-    const claims = (famMine && Array.isArray(DATA.claims) && typeof claimCard_ === 'function')
-      ? DATA.claims.filter(c => c && c.rowIndex && c.from).map(claimCard_) : [];
-    out = cardMark_('ppl:parents:add', add).concat(cardMark_('ppl:parents:you', mine), cardMark_('ppl:parents:claims', claims),
-      cardMark_('ppl:parents:family', fam), cardMark_('ppl:parents:all', everyone));
-  }
-  return out.concat(coming);
-}
 
 /* ---------- SIGNING IN IS FIND'S FIRST STEP (owner, 13 Nov; 15 Nov) ---------- */
 /* Signed out, the first menu is only the blank tag, typed on the site's keypad; then the digits, each picked one a * tag; tapping it takes it off. */

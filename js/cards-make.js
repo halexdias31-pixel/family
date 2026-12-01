@@ -202,36 +202,10 @@ document.addEventListener('change', e => {
 /* ---------- WHAT THE SITE ALREADY KNOWS IS NOT ASKED AGAIN (1040 friction) ---------- */
 /* Once per form: only an EMPTY answer is filled, each still a dropdown to change; nothing here is a price, a payment or a send. */
 let BOOK_PREFILLED = false;
-function bookPrefill_() {
-  if (BOOK_PREFILLED || !USER) return;
-  BOOK_PREFILLED = true;
-  const done = id => { BOOKING.done = uniq((BOOKING.done || []).concat([id])); };
-  const only = st => { try { return (st.options() || []).filter(Boolean); } catch (e) { return []; } };
-  /* THE USUAL CASE FIRST: an instant session, a new one, at home, no extra seats. */
-  if (!BOOKING.how) BOOKING.how = text_('instant-class');
-  if (!BOOKING.joining) BOOKING.joining = NEW_LIST;
-  /* AT HOME IS THE VENUE ROW MARKED `takes_all_seats` (48a), by its own label; none marked, the question stays open. */
-  if (!BOOKING.loc) BOOKING.loc = ((bookableSpaces().find(x => x.takesAllSeats) || {}).label) || '';
-  const seats = only(bookStep_('n'));
-  if (!BOOKING.n && seats.length) BOOKING.n = seats[0];
-  /* FIND'S CHIPS: a subject or level already picked there is the answer here. */
-  const chip = f => ((typeof STUFF !== 'undefined' && STUFF.filters) || []).filter(x => x && x.field === f && !x.any).map(x => String(x.value))[0] || '';
-  if (!(BOOKING.subjects || []).length && chip('subject')) { BOOKING.subjects = [chip('subject')]; done('subjects'); }
-  if (!BOOKING.level && chip('level')) BOOKING.level = chip('level');
-  if (!BOOKING.tutor && only(bookStep_('tutor'))[0] === text_('no-preference')) BOOKING.tutor = text_('no-preference');
-  /* THIS WEEK TO START (the soonest), the end left to ask, and the child when there is only one seat-holder to name. */
-  const weeks = only(bookStep_('startDate'));
-  if (!BOOKING.startDate && weeks.length) { BOOKING.startDate = weeks[0]; done('startDate'); }
-  /* NEVER THE UNNAMED SEAT: it is no child the site knows, and an admin with no client yet kept it ticked beside the real child. */
-  const named = only(bookStep_('kids')).filter(k => k !== UNNAMED);
-  const kid = named.length === 1 ? named[0] : '';
-  if (!(BOOKING.kids || []).length && kid) { BOOKING.kids = [kid]; done('kids'); }
-}
 
 /* ---------- BOOKING FROM A CARD § */
 /* BOOKING IS ON YOUR DOCKET (owner, 1 Dec): the card's tutor, subject or level fill in its booking (js/map.js dkBookWith_). */
 on('book-with', el => dkBookWith_((el && el.dataset) || {}));
-
 
 /* `on('prof-shot')` WAS HERE — a tutor's extra photograph opened across its row on a tap. Taken out
    on request (10 Oct, `findCard`): the squares are pictures, not controls. */
