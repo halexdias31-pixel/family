@@ -25,7 +25,7 @@ async function served() {
 async function home() {
   const errors = [], vc = new VirtualConsole();
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
-  const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc });
+  const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse: w => { w.fetch = (u, o) => fetch(new URL(u, w.location.href), o); } });
   const w = dom.window;
   w.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
   for (let i = 0; i < 40 && !(w.document.getElementById('s-stuff') || {}).innerHTML; i++) await wait(500);
