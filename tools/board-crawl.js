@@ -17,7 +17,7 @@
    unreachable with the reason), and how it compares with the papers already found.
    Usage: node tools/board-crawl.js [country] [--board=OCR] [--pages=N] because: world:dfe */
 'use strict';
-const fs = require('fs'), path = require('path'), https = require('https'), crypto = require('crypto'), { execFileSync } = require('child_process');
+const fs = require('fs'), path = require('path'), https = require('https'), http = require('http'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const COUNTRY = process.argv.slice(2).find(a => !a.startsWith('--')) || 'england';
@@ -25,7 +25,7 @@ const CACHE = path.join(ROOT, '.cache'), PAGES = path.join(CACHE, 'crawl'), PDFS
 
 function get(url, binary, hops = 5) {
   return new Promise((ok, no) => {
-    const r = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (family-papers)' }, timeout: 60000 }, res => {
+    const r = (/^http:/i.test(url) ? http : https).get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (family-papers)' }, timeout: 60000 }, res => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && hops) { res.resume(); return get(new URL(res.headers.location, url).href, binary, hops - 1).then(ok, no); }
       if (res.statusCode !== 200) { res.resume(); return no(new Error(String(res.statusCode))); }
       const b = []; res.on('data', d => b.push(d)); res.on('end', () => ok(binary ? Buffer.concat(b) : Buffer.concat(b).toString('utf8')));
@@ -241,6 +241,8 @@ async function main() {
     const opened = new Set(cand.map(l => l.url));
     have.forEach(p => { if (!found.has(p.url)) missed.push({ url: p.url, paper_id: p.paper_id, why: 'not linked from any sitemap page' }); else if (!opened.has(p.url)) missed.push({ url: p.url, paper_id: p.paper_id, why: 'label has no marker word', label: found.get(p.url).label }); });
     const got = new Set(mine.flatMap(x => [x.paper_id, x.printed_id].filter(Boolean).map(i => i + '|' + x.role))), same = have.filter(p => got.has(p.paper_id + '|' + p.role)).length;
+    /* a board with nothing found says at which step it was lost */
+    if (!mine.length) rep.unreachable[!cand.length ? 'no PDF label carries a learned paper/mark-scheme word' : 'no opened cover (' + cand.length + ') read as a paper'] = 1;
     rep.found = new Set(mine.map(x => x.paper_id + '|' + x.role)).size;
     /* converted: found papers the parser reads (tools/paper-parse.js, papers.yml): those with both a question paper and a mark scheme */
     const roles2 = new Map(); mine.forEach(x => roles2.set(x.paper_id, (roles2.get(x.paper_id) || new Set()).add(x.role)));
