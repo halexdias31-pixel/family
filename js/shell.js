@@ -1,6 +1,6 @@
 /* @family. — js/shell.js THE SHELL (owner, 1 Dec: chop the trunk): every kind's records from the payload (its own name or its sheet's tab,
    kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: small */
-const STUFF = { filters: [] };
+const STUFF = { filters: [], at: 0, list: false };
 let AT = 'stuff';
 const KINDS_ = () => ITEM_KINDS.kinds || {};
 const kindMap_ = () => ({});
@@ -47,30 +47,37 @@ const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u
    a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons, true-now */
 const cardMarkup_ = v => typeof v === 'string' && /^\s*<(svg|[a-z][a-z0-9]*[\s>])/i.test(v);
 const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p]) && cardHides_(x).indexOf(p) === -1 && sees_({ kind: x.kind }, p));
-const card_ = x => { const pics = cardPics_(x), f = cardFace_(x), rest = cardRest_(x, cardHides_(x).concat(pics)), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
+const card_ = (x, same) => { const pics = cardPics_(x), f = cardFace_(x, same, cardHides_(x).concat(pics)), rest = cardRest_(x, cardHides_(x).concat(pics), same).filter(b => b.text !== f.head), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
   return '<article class="card">' + (rest.length ? '<details><summary><h3>' + h + '</h3></summary>' + rest.map(b => '<p>' + esc(b.text) + '</p>').join('') + '</details>' : '<h3>' + h + '</h3>')
     + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: learn */
     + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons, true-now */
     + learnAnswerPart_(x) + playPart_(x) + actsPart_(x) + '</article>'; };
-/* A CHIP THAT IS A RECORD'S ID SAYS THAT RECORD'S NAME: the record whose kind's one facet is this one (kinds.json `find.facets`: a paper is its paperId). because: once */
-const chipName_ = (items, f, v) => { const r = items.find(x => String(kindOf_(x).facets) === f.field && facetOwn_(f, x).indexOf(v) !== -1 && (x.name || x.title));
-  return r ? r.name || r.title : v; };
+/* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
+   share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: proper-names */
+const chipName_ = (all, f, v) => { const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(f, x).indexOf(v) !== -1).map(x => x.name || x.title))];
+  return ns.length === 1 ? ns[0] : v; };
 function paint() {
   const s = document.getElementById('s-stuff');
   if (!s) return;
   const asking = !USER && SIGN.step !== 'guest';
   if (!asking) learnLoad_();
-  const items = asking ? [] : kept_(stuffItemsBuild_()), f = items.length > 1 ? nextFacet(items) : null;
+  const all = asking ? [] : stuffItemsBuild_(), items = kept_(all), f = items.length > 1 ? nextFacet(items) : null;
   learnWant_(items);
   const shown = items.slice(0, 50); /* because: small */
   learnWords_(shown);
+  const same = cardSame_(shown); /* because: least-noticing */
+  /* ONE QUESTION AT A TIME (least-noticing; persons: a person does one thing now, for its end): once every card in view asks an answer, the
+     current one alone with its box, and Next to the one after; the list a tap away. because: least-noticing, persons */
+  const one = !STUFF.list && items.length > 1 && items.every(x => learnAsk_(x)) ? items[STUFF.at % items.length] : null;
+  if (one) learnWords_([one]);
   s.innerHTML = signRow_()
-    + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(x.value) + ' ×</button>').join(' ') + '</p>' : '')
-    + (f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + facetValues(items, f).map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(items, f, v)) + '</button>').join(' ') + '</p>' : '')
+    + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(chipName_(all, { field: x.field }, x.value)) + ' ×</button>').join(' ') + '</p>' : '')
+    + (f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + facetValues(items, f).map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ') + '</p>' : '')
     /* the first screenful only, so a phone draws at once. because: small */
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     + [...new Set(shown.map(x => x.kind))].map(newPart_).join('')
-    + shown.map(card_).join('');
+    + (one ? '<p class="chips">' + (STUFF.at + 1) + ' / ' + items.length + ' <button type="button" data-do="next">' + esc(text_('next')) + ' ›</button> <button type="button" data-do="list">' + esc(text_('list')) + '</button></p>' + card_(one, same)
+      : shown.map(x => card_(x, same)).join(''));
 }
 const go = () => paint();
 const DO_ = {
@@ -78,8 +85,10 @@ const DO_ = {
   'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
   signout: () => signOut_(),
-  filter: el => { STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
-  unfilter: el => { STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
+  next: () => { STUFF.at++; paint(); },
+  list: () => { STUFF.list = true; paint(); },
+  filter: el => { STUFF.at = 0; STUFF.list = false; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
+  unfilter: el => { STUFF.at = 0; STUFF.list = false; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: learn */
   answer: el => { const box = document.querySelector('.ans-box[data-k="' + CSS.escape(el.dataset.k) + '"]'), x = stuffItemsBuild_().find(r => learnWire_(r) === el.dataset.k);
     if (!box || !x || !String(box.value).trim()) return; LEARN.tried[el.dataset.k] = { given: box.value, ok: learnCheck_(x, box.value) }; learnKeep_(el.dataset.k, x); paint(); },

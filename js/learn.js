@@ -82,6 +82,8 @@ function learnHtml_(h) {
 function learnAnswerPart_(x) {
   const A = learnAsk_(x), t = learnWire_(x);
   if (!A || x[A.key] == null || !t) return '';
+  /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: true-now */
+  if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t];
   if (!tr) return '<p class="ans"><input type="text" class="ans-box" aria-label="Answer" data-k="' + esc(t) + '"> <button type="button" data-do="answer" data-k="' + esc(t) + '">Check</button></p>'; /* because: learn */
   return '<p class="ans">' + esc(tr.given) + ' ' + (tr.ok ? '✓' : '✗') + '</p><div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'; /* because: learn */
