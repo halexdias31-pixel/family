@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* @family. — tools/derive-review.js THE PRE-MERGE DERIVATION REVIEW (owner, 1 Dec): mechanical, no AI. Every line a PR adds to js/, backend/,
    css/ or data/settings/ is read, and each new literal that decides something is listed: a string shown to users (has a space or a capital
-   word), a number other than 0, 1, -1 or 2, an array literal of two or more items, and a sort comparator. Each passes only when it is
+   word), a number other than an identity of its operation (0 additive, 1 multiplicative, -1 a sort direction), an array literal of two or more items, and a sort comparator. Each passes only when it is
      a token        css var(--…) or a line of css/010-tokens.css;
      a words key    the string is a key of data/settings/words.json, or the line reads text_(…);
      a setting      the line reads SETTINGS / settings / facts / brand, or is in a data/settings file next to a "because" key;
-     a reference    the line, or one of the three above it, carries `because: <axiom id>` (data/settings/axioms.json) or `// base: <source>`.
+     a reference    the line, or one of the three above it, carries `because: <axiom id>` (data/settings/axioms.json). Nothing else escapes (no `// base:`).
    Fails listing the rest. Runs on pull requests (checks.yml), against the merge-base with origin/main.
    because: derived */
 'use strict';
@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..');
 const sh = c => execSync(c, { cwd: ROOT, maxBuffer: 1 << 28 }).toString();
 const words = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8')).words || {}));
 const axioms = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'))).filter(k => k[0] !== '_'));
-const tagged = l => { const m = l.match(/because:\s*([\w:-]+)/); return (m && axioms.has(m[1])) || /\/\/\s*base:/.test(l); };
+const tagged = l => { const m = l.match(/because:\s*([\w:-]+)/); return !!(m && axioms.has(m[1])); };
 const SETTING = /\b(SETTINGS|settings|facts|brand|SHARED_SETTINGS|text_)\b|var\(--/;
 
 function review(base) {
@@ -43,7 +43,7 @@ function review(base) {
           .forEach(s => hit.push(`string "${s.slice(0, 40)}"`));
         const bare = code.replace(/(['"`])(?:\\.|(?!\1).)*\1/g, '""');
         (bare.match(/(?<![\w.#-])-?\d+(?:\.\d+)?(?:px|rem|em|ch|vw|vh|%|ms|s)?(?![\w.])/g) || [])
-          .filter(x => !/^-?(0|1|2)$/.test(x)).forEach(x => hit.push(`number ${x}`));
+          .filter(x => !/^(0|1|-1)$/.test(x)).forEach(x => hit.push(`number ${x}`));
         if (!css && /\[\s*[^\]\s,][^\]]*,[^\]]*\]/.test(bare) && !/\[\s*\w+\s*,\s*\w+\s*\]\s*=/.test(bare)) hit.push('array literal');
       }
       if (/\.sort\(\s*\(?\s*\w*\s*,/.test(code)) hit.push('sort comparator');
