@@ -1,0 +1,42 @@
+/* @family. — js/store.js THE STORE (owner, 1 Dec: one fresh front end): the backend's one address, the payload in DATA, the viewer in USER, the
+   permissions rows (data/settings/permissions.json) and the one ask, `api`. A guest's saves are never sent (settings.json `roles.guest.keeps`). because: once */
+const API = 'https://script.google.com/macros/s/AKfycbyDr5ZsF63_zfgx3tlhqPF3H7U8zSY8TjB8EKY30ZWxBfDIR0QztN4B64V9c-mud7Go/exec';
+let DATA = {};
+let USER = null;
+try { USER = JSON.parse(localStorage.getItem('familyUser') || 'null'); } catch (e) { USER = null; }
+const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else localStorage.removeItem('familyUser'); } catch (e) { /* no storage: this visit only */ } };
+/* MAY THIS ROLE DO IT: its permissions row, else admin only. because: lawful */
+const can_ = (role, kind, action) => { const row = (((DATA.permissions || {})[kind] || {})[action]); return row && typeof row[role] === 'boolean' ? row[role] : role === 'admin'; };
+const roleFor_ = (u = USER) => (!u ? ROLES_.guest.tier : rankTier_(rank_(u)));
+const may_ = (what, u = USER) => { const r = roleFor_(u), fixed = mayWord_(what, r, u ? rank_(u) : '', !!(u && u.owner));
+  return fixed !== undefined ? fixed : can_(r, 'action', what); };
+/* A GUEST'S WORK IS NOT KEPT (owner, 28 Nov): signed out, a request the guest's tier is refused but a member or the one a guest stands in for may make is never sent. */
+/* because: lawful */
+function guestUnkept_(b) {
+  if (USER || !b || !DATA.permissions) return false;
+  const G = ROLES_.guest || {}, as = G.as || 'child', me = G.tier || 'anyone';
+  if (G.keeps !== false) return false;
+  const it = b.action === 'item' && (b.item || b.kind) ? [['item', (b.item || b.kind) + ':' + (b.door === 'get' ? 'read' : b.door || 'save')]] : []; /* because: lawful */
+  const r = it.concat([['action', b.action]]).find(([kind, a]) => (DATA.permissions[kind] || {})[a]); /* because: lawful */
+  return !!r && !can_(me, r[0], r[1]) && (can_(as, r[0], r[1]) || can_('member', r[0], r[1]));
+}
+function api(body) {
+  if (guestUnkept_(body)) return Promise.resolve({ ok: true, kept: false });
+  const b = Object.assign({}, body);
+  if (!b.token && USER && USER.token) b.token = USER.token;
+  return fetch(API, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(r => r.json()).then(d => d || {});
+}
+/* THE PAYLOAD (index.html asked for it already as BOOT_GET) and the permissions rows, then the screen is drawn again. */
+function load() {
+  const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&' : '?';
+  const got = (window.BOOT_GET || fetch(API + q + '_=' + Date.now(), { cache: 'no-store' })).then(r => (r && r.json ? r.json() : null)).catch(() => null);
+  window.BOOT_GET = null;
+  const perms = fetch('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : '')).then(r => r.json()).catch(() => []);
+  /* both answers in. because: small */
+  return Promise.all([got, perms]).then(([d, p]) => {
+    const permissions = (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
+    DATA = Object.assign({}, d || {}, { permissions });
+    window.PAYLOAD_IN = true;
+    paint();
+  });
+}

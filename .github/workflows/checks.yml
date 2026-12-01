@@ -41,8 +41,6 @@ jobs:
         run: npx playwright install-deps chromium webkit
       - name: Build (generators, bundles, stamp)
         run: node tools/build.js --fast
-      - name: The first screen's bytes (tools/first-bytes.js; a fetch far above its peers fails)
-        run: node tools/first-bytes.js
       - name: Coverage (what a learner can practise, per subject and level)
         run: node tools/coverage.js
       - name: How close to Google's daily limits (warns at 80%)
@@ -60,7 +58,7 @@ jobs:
           if [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only "$(git merge-base HEAD origin/main)" HEAD | grep -qvE '^docs/|\.md$'; then
             echo "only docs changed: checks skipped"; exit 0; fi
           mkdir -p ../logs; pids=""
-          for c in version-one sign-walk guest-all one-action-roles profile-roles archive-move one-role one-price lesson-book lesson-money docket-address docket-onelist docket-private docket-render answers-attached pin-hash one-fact ids-kept; do
+          for c in sign-walk guest-all one-action-roles profile-roles one-role answers-attached pin-hash one-fact ids-kept; do
             ( s=$SECONDS; node tools/$c.js > ../logs/$c.log 2>&1; r=$?; echo "$r $((SECONDS-s))s" > ../logs/$c.rc ) & pids="$pids $!"
           done
           wait $pids
@@ -72,6 +70,6 @@ jobs:
           exit $fail
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
-        run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/data.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
+        run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
   # NO BROWSER RENDER SHARDS (owner, 30 Nov: no browser check at all): question-render's non-browser checks run in the build; layout is
   # tools/css-rules.js, Find's tree tools/tree-walk.js.

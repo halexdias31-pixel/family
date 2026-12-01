@@ -43,7 +43,7 @@ jobs:
           node -e '
             const fs=require("fs"),path=require("path"),c=require("crypto");
             const key=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
-            const api=/const API\s*=\s*\x27([^\x27]+)\x27/.exec(fs.readFileSync("js/data.js","utf8"))[1], dir=process.argv[1];
+            const api=/const API\s*=\s*\x27([^\x27]+)\x27/.exec(fs.readFileSync("js/store.js","utf8"))[1], dir=process.argv[1];
             (async()=>{ let bad=0;
               for (const f of fs.existsSync(dir)?fs.readdirSync(dir).sort():[]) {
                 const pack=JSON.parse(fs.readFileSync(path.join(dir,f),"utf8"));

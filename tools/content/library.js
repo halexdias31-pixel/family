@@ -15,7 +15,7 @@ const USAGE = `   The repository keeps card metadata; the words, answers and fig
    and also: \`seed\` (data-private/ from git history, the pinned commit), \`pull\` (data-private/ from the Ledger) and
    \`status\`. \`split\` and \`join\` take file names (questions textbooks practicals projects inserts); none means all of them.
    \`pull\`/\`push\` need FAMILY_ADMIN_TOKEN (an admin's sign-in token: localStorage \`familyUser\` on the site) and use the
-   API address in js/data.js unless FAMILY_API says otherwise. Nothing here ever writes a word of the library into git.
+   API address in js/store.js unless FAMILY_API says otherwise. Nothing here ever writes a word of the library into git.
 `;
 'use strict';
 const SD = require('../lib/site-data.js');
@@ -130,7 +130,7 @@ function seed(name) {
 function api() {
   if (process.env.FAMILY_API) return process.env.FAMILY_API;
   const m = /const API\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(L.ROOT, 'js', 'data.js'), 'utf8'));
-  if (!m) throw new Error('no API address in js/data.js — set FAMILY_API');
+  if (!m) throw new Error('no API address in js/store.js — set FAMILY_API');
   return m[1];
 }
 async function post(body) {
