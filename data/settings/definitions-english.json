@@ -1,6 +1,6 @@
 {
   "about": "THE ENGLISH WEB'S ONE HAND-WRITTEN INPUT (owner, 1 Dec: the web is derived by code from premises, never from world sources). `premise`: the subject's one premise, in the owner's words. `defs`: each core concept (by id) with its name (the word statements use for it) and its parts (`of`, ids); `because` is the axiom (a child learns a thing's parts before the thing). tools/web-defs.js derives needs, order, groups and group names, and fails on a part that is no concept, a circle, or a concept the premise does not reach; tools/concept-web-subjects.js links each UK statement to the core concepts its words name (rule `names`).",
-  "premise": { "because": "learn", "id": "en.sign", "name": "Signs", "statement": "Sounds stand for meaning, and marks stand for sounds." },
+  "premise": { "because": "persons", "id": "en.sign", "name": "Signs", "statement": "Sounds stand for meaning, and marks stand for sounds." },
   "defs": {
     "en.phoneme": { "name": "phoneme", "of": ["en.sign"], "because": "learn" },
     "en.letter": { "name": "letter", "of": ["en.sign"], "because": "learn" },
