@@ -474,7 +474,7 @@ on('dk-qlesson', () => { DKB.open = !DKB.open; dkRedraw_(); });
 /* BOOK A LESSON FROM YOUR DOCKET (owner, 1 Dec): a tutor, who it is for (yourself or one of your children; the owner, any family's), the subject
    and level the tutor teaches, and a time in the tutor's free gaps (their `avail`, worked out by the server from their own Docket and lessons:
    booking-tutors.gs tutorAvail_). It is made by addLesson, the one booking path and its price rules; it then shows on both Dockets, one record. */
-const DKB = { open: false, tutor: '', who: '', subj: '', at: '', weekly: '1' };
+const DKB = { open: false };
 const dkbName_ = c => String((c && typeof c === 'object' ? c.name : c) || '').trim();
 const dkbTutors_ = () => ((typeof DATA !== 'undefined' && DATA.tutors) || []).filter(t => t && t.listed !== false && !t.pending && t.title);
 /* WHO IT CAN BE FOR: value "payerId|name"; your own name and children's, or (the owner) every family's. */
@@ -499,26 +499,26 @@ function dkbTimes_(t, now) {
 function dkBookBlocks_(now) {
   if (!DKB.open || !(typeof may_ === 'function' && may_('grownUp'))) return [];
   const T = dkbTutors_(), t = T.find(x => x.title === DKB.tutor) || null, subs = dkbSubjects_(t), times = dkbTimes_(t, now), who = dkbWho_();
-  const sel = (k, cap, opts, v) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', tag: 'select', attrs: { 'data-dkb': k, 'aria-label': cap },
-    options: [{ value: '', text: '—' }].concat(opts.map(o => Object.assign({}, o, { on: o.value === v }))) }] });
+  const sel = (k, cap, opts, v, whole) => ({ type: 'field', look: 'dk-qadd-f', cap, blocks: [{ type: 'control', tag: 'select', attrs: { 'data-dkb': k, 'aria-label': cap },
+    options: (whole ? [] : [{ value: '', text: '—' }]).concat(opts.map(o => Object.assign({}, o, { on: o.value === v }))) }] });
   return [dkRow_('dk:book', { type: 'text', text: 'Book a lesson' }, [
     sel('tutor', 'Tutor', T.map(x => ({ value: x.title, text: x.title })), DKB.tutor),
     sel('who', 'For', who, DKB.who || (who.length === 1 ? who[0].value : '')),
     sel('subj', 'Subject and level', subs.map(x => ({ value: x.value, text: x.value })), DKB.subj),
     sel('at', t ? (times.length ? 'When (the tutor is free)' : 'The tutor has no free hour this week') : 'When (choose a tutor first)', times, DKB.at),
-    sel('weekly', 'Repeats', [{ value: '1', text: 'Every week until stopped' }, { value: '0', text: 'Just once' }], DKB.weekly),
+    sel('weekly', 'Repeats', [{ value: '', text: 'Every week until stopped' }, { value: 'once', text: 'Just once' }], DKB.weekly, true),
     { type: 'tiles', tiles: [{ label: 'Book', act: 'dk-book', cls: 'is-submit' }] }], 'dk-book')];
 }
 DK_SECTIONS.book = (g, now) => dkBookBlocks_(now);
 if (typeof document !== 'undefined') document.addEventListener('change', e => { const k = e.target && e.target.getAttribute && e.target.getAttribute('data-dkb');
   if (!k) return; DKB[k] = String(e.target.value || ''); if (k === 'tutor') { DKB.subj = ''; DKB.at = ''; dkRedraw_(); } });
-on('dk-book', el => { const card = el.closest('.card'), v = k => { const f = card && card.querySelector('[data-dkb="' + k + '"]'); return String((f && f.value) || ''); };
-  ['tutor', 'who', 'subj', 'at', 'weekly'].forEach(k => { DKB[k] = v(k); });
-  const t = dkbTutors_().find(x => x.title === DKB.tutor), s = dkbSubjects_(t).find(x => x.value === DKB.subj), w = DKB.who.split('|');
+on('dk-book', el => { const card = el.closest('.card');
+  if (card) card.querySelectorAll('[data-dkb]').forEach(f => { DKB[f.getAttribute('data-dkb')] = String(f.value || ''); });
+  const t = dkbTutors_().find(x => x.title === DKB.tutor), s = dkbSubjects_(t).find(x => x.value === DKB.subj), w = String(DKB.who || '').split('|');
   if (!t || !DKB.who || !DKB.at) { toast('Choose a tutor, who it is for and a time.'); return; }
   el.disabled = true;
   Promise.resolve(api({ action: 'addLesson', personId: (USER && USER.personId) || '', tutor: t.title, tutorId: t.personId || '', payerId: w[0] || '', learner: w.slice(1).join('|'),
-    subject: s ? s.subject : '', level: s ? s.level : '', start: DKB.at, minutes: '60', rrule: DKB.weekly === '1' ? 'FREQ=WEEKLY' : '' }))
+    subject: s ? s.subject : '', level: s ? s.level : '', start: DKB.at, minutes: '60', rrule: DKB.weekly ? '' : 'FREQ=WEEKLY' }))
     .then(d => { el.disabled = false; if (d && d.error) { toast(d.error); return; }
       toast('Booked'); Object.assign(DKB, { open: false, at: '' }); DK.lessons = null; dkLessonsFetch_(); })
     .catch(err => { el.disabled = false; toast(why_(err)); }); });
