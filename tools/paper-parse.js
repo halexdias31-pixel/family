@@ -26,8 +26,8 @@ const letter = n => String.fromCharCode(96 + n);
 /* THE PAPER'S OWN NUMBERING, read from the paper, never per board: a label at a line's start in any of the forms papers print it --
    "0 1 . 1" (AQA science), "1 (a)" / "1 (a) (i)" (maths, OCR, Pearson), "1" alone -- and its id is the label as printed with the spaces
    and brackets taken out ("0 1 . 1" → 011, "1 (a)" → 1a), the one rule every imported paper's ids already follow */
-const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?[a-z]{1,4}\*?\s?\)|\s{1,6}[a-h](?=\s{2,})|\s{1,6}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
-function parts(text, paperId) {
+const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)|\s{1,6}[a-h](?=\s{2,})|\s{1,6}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
+function parts(text, paperId, loose) {
   const base = 'Q-' + paperId.replace(/^P-/, '') + '-', out = [];
   let cur = null, last = 0;
   text.split('\n').forEach(line => {
@@ -42,7 +42,9 @@ function parts(text, paperId) {
       }
     }
     /* a part printed on its own, "(b)" or "(ii)", belongs to the question above: a letter is its next part, a roman numeral a part of that */
-    const k = cur && /^\s{0,14}((?:\*?\(\s?[a-z]{1,4}\*?\s?\)\s*)+)(?=\s*\S|\s*$)/.exec(line);
+    const k = cur && (/^\s{0,14}((?:\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)\s*)+)(?=\s*\S|\s*$)/.exec(line) ||
+      /* a mark scheme's table may print a part bare, "    b    ..." or "          ii   ..." */
+      (loose && /^\s{1,14}((?:[a-h]|[ivx]{1,4})(?:\s{1,6}[ivx]{1,4})?)(?=\s{2,}\S)/.exec(line)));
     if (k) {
       const toks = k[1].match(/[a-z]+/g), roman = t => /^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(t);
       const num = cur.id.slice(base.length).replace(/[a-z]+$/, '').replace(/^S-/, ''), lettr = (cur.id.slice(base.length).match(/\d([a-z]?)/g) || []).length ? (/\d([a-h])(?:[ivx]*)$/.exec(cur.id) || [])[1] || '' : '';
@@ -76,14 +78,16 @@ function words(text) {
     .join('\n').replace(/\n{2,}/g, '\n').trim();
 }
 /* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
-const marksOf = text => Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum));
+const marksOf = text => { const each = marksEach(text); if (each.length > 1 && each[0] >= 10 && each.every(m => m === each[0])) return each[0]; /* the same essay mark twice: alternatives */
+  return Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum)); };
+const marksEach = text => text.split('\n').map(l => !/total for/i.test(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l)).filter(Boolean).map(m => +m[1]);
 const marksSum = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const html = s => s.split('\n').map(l => '<p>' + esc(l) + '</p>').join('');
 /* A PAPER WITH NO TEXT LAYER (a scan) is read by OCR, page by page, and parsed like the rest; its text is cached beside the PDF */
 const pdfText = file => {
   const t = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 });
-  if (t.replace(/\s/g, '').length > 500) return t;
+  if (t.replace(/\s/g, '').length > 3000) return t; /* a real paper prints tens of thousands; a scan only its cover's few lines */
   const ocr = file + '.ocr.txt'; if (fs.existsSync(ocr)) return fs.readFileSync(ocr, 'utf8');
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ocr-'));
   try {
@@ -100,11 +104,17 @@ async function read(chain, pid) {
   const qp = chain.papers.find(x => x.paper_id === pid && x.role === 'qp'), ms = chain.papers.find(x => x.paper_id === pid && x.role === 'ms');
   if (!qp) return null;
   const q = parts(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))), pid);
+  const qText = new Map(q.map(x => [x.id, x.text]));
   /* a mark scheme opens with numbered guidance before its answers: the answers are the run, from a line numbered 1, that reads most parts */
-  let a = [];
+  let a = [], runs = [], msLines = [];
   if (ms) {
     const lines = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^[ \t]{1,8}(?=\d)/gm, '').split('\n');
-    lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?![\d.])/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { const r = parts(lines.slice(i).join('\n'), pid); if (r.length > a.length) a = r; } });
+    lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?![\d.])/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { const r = parts(lines.slice(i).join('\n'), pid, true); runs.push(r); if (r.length > a.length) a = r; } });
+    /* a mark scheme that starts its numbers again (OCR's "1 a" ... "6 a", then "1 b" ... "6 b") reads its other parts in a later run:
+       a part with a letter or a dot that the longest run lacks is taken from the run that reads it */
+    const have = new Set(a.map(x => placeOf(x.q, x.part)));
+    runs.forEach(r => { if (r === a) return; r.forEach(x => { const p = placeOf(x.q, x.part); if (/[a-z.]/.test(p) && !have.has(p)) { have.add(p); a.push(x); } }); });
+    msLines = lines;
   }
   const answers = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
   const got = q.filter(x => !x.id.startsWith('S-')).map(x => ({ place: placeOf(x.q, x.part), id: x.id, marks: marksOf(x.text), words: words(x.text), answer: answers.get(placeOf(x.q, x.part)) || '' }));
@@ -112,6 +122,16 @@ async function read(chain, pid) {
   const at = new Set(got.map(x => x.place)), ans = new Map(a.map(x => [placeOf(x.q, x.part), words(x.text)]));
   const first = p => at.has(p + 'ii') && !at.has(p + 'i') ? p + 'i' : p;
   got.forEach(x => { const p = first(x.place); if (p !== x.place) { x.place = p; x.answer = x.answer || ans.get(p) || ''; } });
+  /* a question printed whole in the paper whose mark scheme answers it by part ("1 a", "1 b": either/or) takes all of them */
+  got.forEach(x => { if (x.answer) return; const kids = [...ans.keys()].filter(p => p.startsWith(x.place) && /^[a-z]/.test(p.slice(x.place.length)) && !got.some(y => y !== x && y.place.startsWith(x.place))); if (kids.length) x.answer = kids.map(p => ans.get(p)).join('\n'); });
+  /* A MARK SCHEME THAT DOES NOT PRINT THE NUMBERS (AQA English: each question restated, then its marking) is placed by the question's own
+     words: a part's answer runs from the last of its lines the mark scheme repeats to the first repeated line of the next part */
+  if (msLines.length && got.length && got.every(x => !x.answer)) {
+    const norm = l => l.replace(/\s+/g, ' ').trim(), ml = msLines.map(norm), at = new Map(); ml.forEach((l, i) => { if (l.length >= 25 && !at.has(l)) at.set(l, i); });
+    const hits = got.map(x => (qText.get(x.id) || '').split('\n').map(norm).filter(l => l.length >= 25).map(l => at.get(l)).filter(i => i !== undefined));
+    got.forEach((x, k) => { if (!hits[k].length) return; const from = Math.max(...hits[k]) + 1, next = hits.slice(k + 1).find(h => h.length), to = next ? Math.min(...next) : ml.length;
+      if (to > from) x.answer = words(msLines.slice(from, to).join('\n')); });
+  }
   [...ans.keys()].forEach(p => { const f = p + 'i'; if (at.has(p + 'ii') && !ans.has(f)) { const g = got.find(x => x.place === f); if (g && !g.answer) g.answer = ans.get(p); } });
   return got;
 }
@@ -178,8 +198,22 @@ async function words_main(argv) {
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');
 }
 
+/* --shape <paper_id>...: how a paper and its mark scheme print their numbers, marks and alternatives -- structure only (a line's first
+   24 and last 10 characters, for lines that open with a label, a part or OR), so a parser fix can be aimed from CI without the words */
+async function shape(pids) {
+  const chain = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/england/chain.json'), 'utf8'));
+  for (const pid of pids) for (const role of ['qp', 'ms']) {
+    const e = chain.papers.find(x => x.paper_id === pid && x.role === role); if (!e) { console.log(pid + ' ' + role + ': none'); continue; }
+    let t; try { t = pdfText(await fetchTo(e.url, path.join(CACHE, pid + (role === 'ms' ? '.ms' : '') + '.pdf'))); } catch (err) { console.log(pid + ' ' + role + ': ' + err.message); continue; }
+    const L = t.split('\n').filter(l => /^\s{0,40}(?:\d|\(|or\b|either\b)/i.test(l) || /[[(]\d{1,2}(?: marks?)?[\])]\s*$/.test(l));
+    console.log('== ' + pid + ' ' + role + ' (' + t.length + ' chars, ' + L.length + ' lines)');
+    L.slice(0, 140).forEach(l => console.log('  ' + JSON.stringify(l.slice(0, 24)) + (l.length > 24 ? ' … ' + JSON.stringify(l.trimEnd().slice(-10)) : '')));
+  }
+}
+
 async function main() {
   if (process.argv[2] === '--words') return words_main(process.argv.slice(3));
+  if (process.argv[2] === '--shape') return shape(process.argv.slice(3));
   const countries = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/countries.json'), 'utf8'));
   const chain = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/curriculum/england/chain.json'), 'utf8'));
   const known = {};
