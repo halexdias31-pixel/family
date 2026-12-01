@@ -5,6 +5,8 @@
      - Wikidata (CC0 1.0, https://www.wikidata.org/wiki/Wikidata:Licensing), by SPARQL: the sixty animals most written about (species, by
        sitelinks) in each class a primary curriculum names, their class; the human organs and the body system each is part of; what
        those animals eat (P1034 main food source) and whether each food is an animal or a plant (its taxon tree);
+     - the GCSE science assessment objectives (Ofqual, GCSE subject level conditions and requirements for combined science, its
+       "Assessment objectives" page; Open Government Licence v3.0): each objective's stem and the points it lists, the tutor-marked tasks' scheme;
      - CODATA recommended values (NIST, public domain as a work of the US government, https://physics.nist.gov/cuu/Constants/): the
        physical constants, value and unit.
    Run by hand or by CI when the tables should be refreshed (`node tools/fetch-science.js`); the build only reads the stored tables, so a
@@ -51,6 +53,23 @@ function codata() {
   return { source: url, licence: 'Public domain (NIST, a work of the US government)', rows };
 }
 
+/* THE ASSESSMENT OBJECTIVES, read from the Ofqual PDF's text (pdftotext -layout): "AO1  Demonstrate ... of:  40%" then its points, each
+   ending a line of its own, up to the next objective or the end of the table */
+const AOPDF = 'https://assets.publishing.service.gov.uk/media/5d35b71aed915d0d083f29b7/gcse-subject-level-conditions-and-requirements-for-combined-science.pdf';
+function objectives() {
+  const tmp = path.join(require('os').tmpdir(), 'family-aos-' + process.pid + '.pdf');
+  cp.execFileSync('curl', ['-sS', '-m', '120', '-f', '-o', tmp, AOPDF]);
+  const txt = cp.execFileSync('pdftotext', ['-layout', tmp, '-']).toString(); fs.unlinkSync(tmp);
+  const rows = []; let cur = null;
+  txt.split('\n').forEach(l => {
+    const m = /^\s*(AO\d)\s{2,}(.*?:)\s{2,}(\d+%)\s*$/.exec(l);
+    if (m) { cur = { ao: m[1], stem: m[2], weight: m[3], points: [] }; if (!rows.some(r => r.ao === cur.ao)) rows.push(cur); else cur = null; return; }
+    if (!cur) return;
+    if (/^\S/.test(l)) { cur = null; return; }
+    const t = l.replace(/^[^A-Za-z]+/, '').trim().replace(/[.,]$/, ''); if (t) cur.points.push(t);
+  });
+  return { source: AOPDF, licence: 'Open Government Licence v3.0 (Ofqual)', rows };
+}
 /* A TABLE ALREADY FETCHED is kept unless --refresh: the query service is slow, and each table is written as soon as it is read */
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);
 const have = f => (only && only !== f) || (!process.argv.includes('--refresh') && fs.existsSync(path.join(DIR, f + '.json')));
@@ -72,6 +91,7 @@ function run() {
   for (let i = 0; i < fids.length; i += 200) sparql(Q.kingdom(fids.slice(i, i + 200))).forEach(r => { (kingdom[qid(r.f)] = kingdom[qid(r.f)] || new Set()).add(qid(r.k) === 'Q729' ? 'animal' : 'plant'); });
   write('diet', Q.diet(['<animal>']) + '\n' + Q.kingdom(['<food>']), diet.filter(r => label(r.fLabel)).map(r => { const k = kingdom[qid(r.f)]; return { id: qid(r.a), name: r.aLabel, food: r.fLabel, food_id: qid(r.f), kingdom: k && k.size === 1 ? [...k][0] : '' }; })); }
   if (!have('organs')) write('organs', Q.organs, sparql(Q.organs).filter(r => label(r.oLabel) && label(r.sLabel)).map(r => ({ id: qid(r.o), name: r.oLabel, system: r.sLabel })));
+  if (!have('objectives')) fs.writeFileSync(path.join(DIR, 'objectives.json'), JSON.stringify(Object.assign({ about: 'FETCHED by tools/fetch-science.js — never edit by hand.' }, objectives()), null, 1) + '\n');
   if (!have('constants')) { const C = codata(); fs.writeFileSync(path.join(DIR, 'constants.json'), JSON.stringify(Object.assign({ about: 'FETCHED by tools/fetch-science.js — never edit by hand.' }, C), null, 1) + '\n'); }
   fs.readdirSync(DIR).forEach(f => console.log('fetch-science: ' + f + ' ' + JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')).rows.length + ' rows'));
 }
