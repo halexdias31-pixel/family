@@ -1,7 +1,7 @@
 /* @family. — js/access.js THE ONE ACCESS RULE (owner, 1 Dec: "make it all derived"; docs/root-plan.md). What a viewer may see is decided here
    and nowhere else: their role from their own record (`roleFor_`, data-who.js), the permissions rows (`can_`), each kind's `see` (kinds.json).
    The backend's gate is the real guard (it never sends a child's data to anyone but the child, parents, tutors, admins); this only decides
-   what is drawn of what was sent. because: lawful */
+   what is drawn of what was sent. because: persons (what is known about a person is theirs), lawful */
 
 /* THE AGE OF MAJORITY IN UK LAW. because: lawful */
 const ADULT_AGE_ = 18;
