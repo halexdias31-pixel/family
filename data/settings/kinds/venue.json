@@ -1,5 +1,5 @@
 {
- "cardFields": {"cls": "venue-door", "notes": "drawn from its spec (cardKind_, master template)", "icon": "home"},
+ "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "home"},
  "facets": [
   {"field": "venueArea", "label": "area", "read": {"by": "row", "col": "venueArea"}, "sort_order": 20.696, "note": "a venue (Find › Venues): its borough, else its city", "active": true},
   {"field": "venueFor", "label": "good-for", "read": {"by": "row", "col": "venueFor"}, "sort_order": 20.697, "note": "a venue: its focus list off the venues tab", "active": true},
