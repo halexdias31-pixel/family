@@ -477,7 +477,8 @@ function practicalBody_(p) {
   const off = p.excluded;
   /* THE STRIP SAID "lab · needs a lab" AND A SCREENSHOT IS WHAT CAUGHT IT. § */
   const kit = /with kit/i.test(p.feasible) ? 'needs kit' : '';
-  const money = p.costPerRun == null ? '' : p.costPerRun === 0 ? 'free to run' : fmtMoney_(p.costPerRun) + ' a run';
+  /* A PRICE ONLY FOR WHO MAY SEE PRICES (data-who.js may_): a child's card never names one (tree-walk, child). */
+  const money = p.costPerRun == null || (typeof may_ === 'function' && !may_('prices')) ? '' : p.costPerRun === 0 ? 'free to run' : fmtMoney_(p.costPerRun) + ' a run';
   const strip = [p.minutes ? p.minutes + ' min' : '', p.ageMin ? p.ageMin + '+' : '', p.groupSize > 1 ? p.groupSize + ' students' : '',
     p.venue, kit, money].filter(Boolean).join(' · ');
   const lines = [off ? 'Why not ' + off + (p.reconsiderAt ? ' Worth another look at ' + p.reconsiderAt + ', in a lab.' : '') : '', p.aim,

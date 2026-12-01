@@ -30,7 +30,8 @@ async function run() {
   let total = 0;
   for (const r of Object.keys(ROLES)) if (!only || r === only) total += await walkAs(r, ROLES[r]);
   console.log('tree-walk: ' + total + ' failures over ' + (only || Object.keys(ROLES).join(', ')));
-  if (total && !require.main) throw new Error('tree-walk: ' + total + ' failures (see above)');
+  /* RED IN CI (owner, 1 Dec): run by build.js (in checks.yml) any failure of any role throws, so a merge cannot add one; `require.main` is build.js there, never empty. */
+  if (total && require.main !== module) throw new Error('tree-walk: ' + total + ' failures (see above)');
   return total;
 }
 async function walkAs(role, user) {
