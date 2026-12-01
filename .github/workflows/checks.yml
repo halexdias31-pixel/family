@@ -27,18 +27,18 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      # CHROMIUM CACHED by the playwright version; its system libraries still come from apt.
+      # CHROMIUM AND WEBKIT (the iPhone's engine, for sign-walk) CACHED by the playwright version; its system libraries still come from apt.
       - id: pw
         run: echo "v=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         id: pwcache
         with:
           path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-${{ steps.pw.outputs.v }}
+          key: pw-wk-${{ runner.os }}-${{ steps.pw.outputs.v }}
       - if: steps.pwcache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
       - if: steps.pwcache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps chromium webkit
       - name: Build (generators, bundles, stamp)
         run: node tools/build.js --fast
       - name: Co-change (report only; a file whose parts change apart is the next split)
@@ -55,7 +55,7 @@ jobs:
           if [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only "$(git merge-base HEAD origin/main)" HEAD | grep -qvE '^docs/|\.md$'; then
             echo "only docs changed: checks skipped"; exit 0; fi
           mkdir -p ../logs; pids=""
-          for c in version-one guest-all one-action-roles profile-roles archive-move one-role one-price lesson-book lesson-money docket-address docket-onelist docket-private docket-render answers-attached pin-hash one-fact ids-kept; do
+          for c in version-one sign-walk guest-all one-action-roles profile-roles archive-move one-role one-price lesson-book lesson-money docket-address docket-onelist docket-private docket-render answers-attached pin-hash one-fact ids-kept; do
             ( s=$SECONDS; node tools/$c.js > ../logs/$c.log 2>&1; r=$?; echo "$r $((SECONDS-s))s" > ../logs/$c.rc ) & pids="$pids $!"
           done
           wait $pids

@@ -423,6 +423,13 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   signWho_(t);
 });
+/* AND LEAVING THE BOX WITH A NAME IN IT PICKS IT TOO (owner, 1 Dec: an iPhone closed by its Done, or filled by its autofill, sends no Enter, so the
+   name sat there and no PIN keys ever came). `change` fires once per edit on blur; on the name step only, so Enter's own repaint never doubles it. */
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (!t || !t.classList || !t.classList.contains('sign-box') || USER || SIGN.step || !String(t.value || '').trim()) return;
+  signWho_(t);
+});
 /* THE FOURTH DIGIT SENDS: the same `verifyLogin`, so the server's attempt limits are the ones it always had. */
 on('sign-digit', el => {
   const d = String((el && el.dataset && el.dataset.d) || '');
