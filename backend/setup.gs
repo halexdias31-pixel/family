@@ -950,7 +950,7 @@ function autoMigrate_() {
 const SETUP_CHECK_MS = 10 * 60 * 1000;
 /* THE KEEP-BOOKED JOBS, one table: run on admin load (FAILED_<id> on error), shown on the setup card, and named in setupTriggerWhen_. */
 const KEEP_BOOKED = [
-  { id: 'sunday-email-hour', fn: () => digestKeepBooked_(), what: 'the Sunday email kept at weekly_digest_hour', when: {} },
+  { id: 'sunday-email-hour', fn: () => removeWeeklyDigest(), what: 'the retired Sunday email\'s triggers removed (owner, 1 Dec)', when: {} },
   { id: 'library-import-hourly', fn: () => libImportKeepBooked_(), what: 'the hourly library import kept booked', when: { libImportHourly: 'every hour' } },
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
   { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: "every day, in the owner's night", ledgerBackupNightly: "every day, in the owner's night", quotaNightly: "every day, in the owner's night", alarmFlush: 'every hour' } },
@@ -1013,12 +1013,12 @@ function setupWork_() {
 }
 
 /* WHEN A TRIGGER RUNS, in words — Apps Script will not read a trigger's schedule back, so this is what the installers book. */
-function setupTriggerWhen_(fn, hour) {
+function setupTriggerWhen_(fn) {
   const said = { closeFinishedJobs: 'every day, about 3am', geocodeVenues: 'every day, about 3am',
     refreshPageCounts: 'every day, about 3am', onSheetChange: 'whenever a spreadsheet is edited',
     warmAfterEdit: 'once, a minute after an edit', warmPayload: 'every 5 minutes', };
   KEEP_BOOKED.forEach(job => Object.assign(said, job.when));
-  return digestTriggerWhen_(fn, hour) || said[fn] || 'booked';
+  return said[fn] || 'booked';
 }
 
 /* ---------- WHAT THE SETUP CARD ON YOU SAYS (361), for an admin only — doGet sends it to nobody else. ---------- */
@@ -1049,14 +1049,10 @@ function setupStatus_() {
   KEEP_BOOKED.forEach(job => {
     if (seen['FAILED_' + job.id]) out.jobs.push({ id: job.id, what: job.what, ran: '', error: S(seen['FAILED_' + job.id]) });
   });
-  let cfg = {};
-  try { cfg = config(); } catch (err) { cfg = {}; }
-  const hour = digestBookedHour_(cfg);
   try {
     const n = {};
     ScriptApp.getProjectTriggers().forEach(t => { const fn = t.getHandlerFunction(); n[fn] = (n[fn] || 0) + 1; });
-    out.triggers = Object.keys(n).sort().map(fn => ({ fn: fn, times: n[fn], when: setupTriggerWhen_(fn, hour) }));
+    out.triggers = Object.keys(n).sort().map(fn => ({ fn: fn, times: n[fn], when: setupTriggerWhen_(fn) }));
   } catch (err) { out.triggersError = String((err && err.message) || err); }
-  out.sunday = digestSetupSays_(cfg, new Date());
   return out;
 }

@@ -1161,8 +1161,6 @@ function notifyHow_(r, K, parent) {
 /* ---------- WHAT THE NOTIFICATIONS CARD DRAWS FOR THIS PERSON § */
 function notifyOf_(r) {
   const parent = notifyParent_(r);
-  let mode = 'off';
-  try { mode = digestMode_(config()); } catch (err) { mode = 'off'; }
   const kinds = [];
   Object.keys(NOTIFY_KINDS).forEach(k => {
     const K = NOTIFY_KINDS[k];
@@ -1175,7 +1173,7 @@ function notifyOf_(r) {
     const out = { kind: k, label: K.label, note: notes.join(' · ') };
     if (K.always) out.essential = true;
     else out.on = wants_(r, k);
-    if (k === 'weekly' && mode !== 'send') out.idle = 'Not being sent yet';
+    if (k === 'weekly') out.idle = 'Not sent';
     kinds.push(out);
   });
   return { to: S(r && r.email), held: addressPending_(r), kinds: kinds };
