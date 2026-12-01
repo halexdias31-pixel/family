@@ -91,7 +91,7 @@ function learnAnswerPart_(x) {
 function learnKeep_(t, x) {
   const tr = LEARN.tried[t];
   if (!USER || !USER.personId || !tr) return;
-  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0');
+  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0'); /* the backend's SUBMISSION_ID shape. because: once */
   api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
-    items: [{ id, key: t, answer: tr.given, verdict: tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null);
+    items: [{ id, key: t, answer: tr.given, verdict: tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons */
 }
