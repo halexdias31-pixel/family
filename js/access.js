@@ -6,15 +6,16 @@
 /* THE AGE OF MAJORITY IN UK LAW. because: lawful */
 const ADULT_AGE_ = 18;
 const kindSee_ = k => ((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[k] || {}).see || {});
-const groupsOf_ = x => (typeof asList_ === 'function' && typeof kindOf_ === 'function' ? asList_(x.groups || kindOf_(x).group) : []);
-/* A ROLE MAY READ A RECORD when a permissions row opens its kind, or its group, to that role (`item` <kind|group>:read), or its kind's `see.who` names the role. */
-const readable_ = (role, x) => !!x && typeof can_ === 'function' && (can_(role, 'item', x.kind + ':read')
-  || groupsOf_(x).some(g => can_(role, 'item', String(g).toLowerCase() + ':read'))
-  || String(kindSee_(x.kind).who || '').split(',').map(w => w.trim()).indexOf(role) !== -1
-  /* the Library's one row opens the Learning group's records, never a question's answer (a question answers by its own row) */
-  || (can_(role, 'item', 'library:read') && x.kind !== 'answer' && x.kind !== 'question' && groupsOf_(x).indexOf('Learning') !== -1));
+/* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */
+const kindWho_ = x => { const m = x && typeof kindMap_ === 'function' && kindMap_()[x.kind], K = (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[m ? m.kind : (x || {}).kind]);
+  if (!K) return []; const who = (m && m.who) || (K.see || {}).who; return who ? String(who).split(',').map(w => w.trim()) : [].concat(K.audience || []); };
+/* A ROLE MAY READ A RECORD when its kind opens to that role, or a permissions row opens the kind (`item` <kind>:read), or — the Library's
+   one row — it is a library card (its Find label is the `libcard` kind's own); a question's answer never by the library row. */
+const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guestMay_(x.kind, role)
+  || (guestMay_('library', role) && x.kind !== 'answer' && x.kind !== 'question' && typeof kindOf_ === 'function'
+    && kindOf_(x).label === (((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).libcard || {}).find || {}).label || null)));
 /* MAY A GUEST READ THIS (a kind, or the library): its one permissions row, `item` <what>:read for `anyone`. */
-const guestMay_ = what => typeof can_ === 'function' && can_('anyone', 'item', what + ':read');
+const guestMay_ = (what, role = 'anyone') => typeof can_ === 'function' && can_(role, 'item', what + ':read');
 /* THE FIELDS A VIEWER'S ROLE CANNOT SEE (kinds.json `see.hide`: `prices` unless may_('prices') — never a child — and `admin` unless an admin). */
 const roleHides_ = (prices, admin, u = USER) => (typeof may_ === 'function' && !may_('prices', u) ? prices || [] : []).concat(typeof may_ === 'function' && may_('admin', u) ? [] : admin || []);
 const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.prices, h.admin, u); };
