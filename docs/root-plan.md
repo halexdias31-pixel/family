@@ -34,3 +34,10 @@ guard and is not touched; this function only decides what is drawn.
 Kept for their intent (security, privacy, one fact): sign-walk, guest-all (no price, no save, nobody's data for a guest), one-action-roles,
 one-role, one-price, docket-private, pin-hash, one-fact, ids-kept, version-one. `profile-roles` reads `settingDoorItems_` (a hand door): it
 is rewritten to hold `access.sees` against permissions.json when step 3 lands, not before.
+
+## Structure from the things themselves (owner, 1 Dec)
+Menu order, grouping, membership, names and the concept web are derived by code from the records' own properties (kinds group by the
+fields and links they share; a group is named by what its members share; order and splits by information gain over what is left). Only
+style comes from world evidence, with sources cited. To be replaced (they draw structure from Wikidata/Wikipedia): data/settings/wikidata*.json,
+concepts*.json, tools/concept-web.js, tools/concept-web-subjects.js, tools/wikidata-link.js, tools/fetch-science.js (their grouping and naming
+use; plain facts such as dates may stay as cited world facts).
