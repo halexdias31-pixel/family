@@ -76,19 +76,19 @@ function endsOf(K) {
    viewers: the person (all their own), those who look after them, those who teach them, the keeper. Each site role is the viewer its
    see role is (settings.json roles.see.words: child the person, family looks after, tutor teaches, admin the keeper); a role with no see
    role (the guest) is none of them. A viewer's ends are those of the kinds open to anyone, signed in, or to it by name (a kind's
-   `audience` word, after the role aliases; `self` is the person); `own` is the person's alone (all their own); `exchange` follows
-   roles.may.prices on the role's tier; the keeper is sent all (no list). No list is typed. */
+   `audience` word, after the role aliases; `self` is the person); `own` is the person's alone (all their own); `exchange` (money) is
+   no viewer's on a row it is no party to: only the parties to the agreement (named in the row, partyTo_) and the keeper (`persons`:
+   agree in return for something; `should`). The keeper is sent all (no list). No list is typed. */
 function servesOf(K, end, roles) {
   const ali = {}; Object.keys(roles.ids).forEach(r => { ali[r] = r; (roles.ids[r].aliases || []).forEach(a => { ali[a] = r; }); });
   const seeOf = w => w === 'self' ? 'child' : roles.see.words[ali[w] || w];
   const keeper = roles.see.roles[roles.see.roles.length - 1], person = roles.see.words[Object.keys(roles.see.words)[0]];
-  const pr = (roles.may || {}).prices || {}, prices = t => pr.tiers ? pr.tiers.indexOf(t) !== -1 : (pr.notTiers || []).indexOf(t) === -1;
   const endsFor = (see, signed) => { const s = new Set(); Object.keys(K).forEach(k => { const a = [].concat(K[k].audience || []);
     if (end[k] && a.some(w => w === 'anyone' || signed && w === 'signedIn' || see && seeOf(w) === see)) s.add(end[k]); });
     if (see !== person) s.delete('own'); return s; };
   const out = {};
   Object.keys(roles.ids).concat('guest').forEach(r => { const R = r === 'guest' ? roles.guest : roles.ids[r], see = r === 'guest' ? '' : roles.see.words[r];
-    if (see === keeper || R.signIn === false) return; const s = endsFor(see, r !== 'guest'); if (prices(R.tier)) s.add('exchange');
+    if (see === keeper || R.signIn === false) return; const s = endsFor(see, r !== 'guest');
     out[r] = ENDS.concat('exchange').filter(e => s.has(e)); });
   return out;
 }
