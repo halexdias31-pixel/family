@@ -234,6 +234,8 @@ function mintFrom(all, chain, school) {
   function mint(pid, got, coverText) {
     const m = /^P-([A-Z]+)-([0-9A-Z]+)-(\d\d)(\d\d)-([0-9A-Z]+)$/.exec(pid);
     if (!m) return { why: 'id not of the scheme' };
+    /* a part printed over its own parts ("(a)" above "(a)(i)", "(a)(ii)"), with no marks and no answer of its own, is their stem */
+    got = got.filter(g => g.marks || g.answer || !got.some(y => y.place.length > g.place.length && y.place.startsWith(g.place) && /^[a-z]/.test(y.place.slice(g.place.length))));
     if (!got.length) return { why: 'no parts' };
     if (got.some(g => !g.marks || !g.answer || !g.words)) return { why: 'some part lacks marks or answer' };
     if (got.some(g => ids.has(g.id)) || ids.has('D-' + pid)) return { why: 'an id already used' };
@@ -265,7 +267,7 @@ async function words_main(argv) {
   for (const pid of pids) {
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf'))); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
-      made++; rows += got.length; minted++; const word = new Map(got.map(g => [g.id, g]));
+      made++; rows += c.rows.length - 1; minted++; const word = new Map(got.map(g => [g.id, g]));
       /* each new card rides with its words to the Ledger, its source (backend/library-machine.gs); the document card alone */
       c.rows.forEach(r => { paperOf.set(r.row_id, pid); const g = word.get(r.row_id); made_rows.push(Object.assign({ id: r.row_id }, g ? { html: html(g.words), answer: html(g.answer) } : {}, { card: JSON.stringify(r) })); }); continue; }
     if (!got || !held.has(pid)) { left++; tally(got ? 'not held' : 'no text', pid); continue; }
@@ -337,4 +339,4 @@ async function main() {
   console.log('paper-parse: ' + all[0] + ' ids reproduced, ' + all[1] + ' new, ' + all[2] + ' not read');
 }
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { parts, read, judge, placeOf, placeOfId, words, mintFrom };
+module.exports = { parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText };
