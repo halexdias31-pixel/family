@@ -38,8 +38,37 @@ async function walk(leave, brk) {
   return sent.length === 1 && sent[0].email === WHO && /^\d{4}$/.test(String(sent[0].pin)) ? '' : 'leaving the box by ' + leave + ' posted ' + sent.length + ' verifyLogin with a PIN, not one';
 }
 
-async function look(brk) {
+/* SIGNED IN, THE HOME PAINTS (owner, 2 Dec: signed in he saw only "Sign out", and a right PIN never left the keypad: paint threw).
+   As admin, paint() must run without throwing and show the first question; then, signed out, a right PIN must leave the keypad. */
+async function home(brk) {
   const bad = [];
+  let pg = await SB.open({ as: 'admin', engine: ENGINE });
+  try {
+    if (brk) await pg.evaluate(brk);
+    const r = await pg.evaluate(() => { try { paint(); } catch (e) { return 'paint threw: ' + e.message; }
+      return document.querySelector('#s-stuff .chips b') ? '' : 'no first question on the signed-in home'; });
+    if (r) bad.push('signed in as admin: ' + r);
+  } finally { await pg.close(); }
+  const U = SB.USERS.admin;
+  pg = await SB.open({ as: 'none', ready, engine: ENGINE, answer: q => (q && q.action === 'verifyLogin' ? (q.probe ? { success: false, probe: true, known: true } : Object.assign({ success: true }, U, { user: U })) : null) });
+  try {
+    if (brk) await pg.evaluate(brk);
+    await pg.evaluate(() => { const b = document.getElementById('banner'); if (b) b.classList.add('hidden'); });
+    const box = pg.locator('.sign-box').first();
+    await box.tap({ timeout: 8000 }).catch(() => box.focus({ timeout: 8000 }));
+    await pg.keyboard.type(U.handle); await pg.keyboard.press('Enter');
+    await pg.waitForFunction(() => !!document.querySelector('[data-do="sign-digit"]'), null, { timeout: 5000 }).catch(() => {});
+    await pg.waitForTimeout(500);
+    for (const d of ['1', '2', '3', '4']) { const k = pg.locator('[data-do="sign-digit"][data-d="' + d + '"]').first(); if (!(await k.count())) break; await k.tap({ force: true, timeout: 8000 }); await pg.waitForTimeout(120); }
+    await pg.waitForTimeout(1500);
+    const r = await pg.evaluate(() => (document.querySelector('[data-do="sign-digit"]') ? 'a right PIN left the keypad on screen' : document.querySelector('#s-stuff .chips b') ? '' : 'a right PIN reached no first question'));
+    if (r) bad.push('signing in: ' + r);
+  } catch (e) { bad.push('signing in: ' + String(e.message || e).split('\n')[0]); } finally { await pg.close(); }
+  return bad;
+}
+
+async function look(brk) {
+  const bad = await home(brk);
   for (const how of ['enter', 'done', 'bfcache']) { const b = await walk(how, brk); if (b) bad.push(b); }
   return bad;
 }
@@ -47,6 +76,8 @@ async function look(brk) {
 async function run() {
   if (process.argv.indexOf('--prove') > 0) {
     const bad = await look(() => { signWho_ = () => {}; });
+    const hb = await home(() => { const p = paint; paint = () => { p(); throw new Error('broken paint'); }; });
+    if (!hb.length) throw new Error('sign-walk --prove: a throwing home paint was not caught');
     await SB.done();
     if (!bad.length) throw new Error('sign-walk --prove: a dead name box was not caught');
     console.log('sign-walk --prove: a dead name box caught — ' + bad[0]); return;
