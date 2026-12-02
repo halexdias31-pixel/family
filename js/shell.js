@@ -1,7 +1,7 @@
 /* @family. — js/shell.js THE SHELL (owner, 1 Dec: chop the trunk): every kind's records from the payload (its own name or its sheet's tab,
    kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 const STUFF = { filters: [], at: 0, list: false, more: 0 };
-/* A PERSON NOTICES ONLY A FEW THINGS AT ONCE (persons; settings.json `notice.few`, Cowan 2001): no view shows more chips or cards than that; More shows the next few. because: persons, least-noticing */
+/* A PERSON NOTICES ONLY A FEW THINGS AT ONCE (persons; settings.json `notice.few`, Cowan 2001): no view shows more chips or cards than that; More shows the next few. because: persons */
 const FEW_ = () => (SHARED_SETTINGS.notice || {}).few || 1;
 const fewOf_ = l => { const n = FEW_(), at = l.length > n ? (STUFF.more * n) % l.length : 0; return { some: l.slice(at, at + n), more: l.length > n }; };
 const morePart_ = () => ' <button type="button" data-do="more">' + esc(text_('more')) + ' ›</button>';
@@ -68,7 +68,7 @@ const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u
   return u && /^https?:\/\//i.test(u) ? '<p><a class="play" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(text_('play')) + '</a></p>' : ''; }; /* because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
 /* A CARD (view.js cardFace_): its heading and next times; a tap opens the rest. because: persons (a person can notice only a few things at once) */
 /* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
-   a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons, true-now */
+   a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons+should */
 const cardMarkup_ = v => typeof v === 'string' && /^\s*<(svg|[a-z][a-z0-9]*[\s>])/i.test(v);
 const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p]) && cardHides_(x).indexOf(p) === -1 && sees_(x, p));
 /* A RECORD'S OWN WORDS ARE ITS FACE (a Library chapter's text): the fields its \`lib_has\` names, once arrived, drawn as words, never a line
@@ -78,7 +78,7 @@ const card_ = (x, same) => { const pics = cardPics_(x).filter(p => cardWords_(x)
   return '<article class="card">' + (rest.length ? '<details><summary><h3>' + h + '</h3></summary>' + rest.map(b => '<p>' + esc(b.text) + '</p>').join('') + '</details>' : '<h3>' + h + '</h3>')
     + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: should+persons (should asks that a child taught grows as much as possible) */
     + cardWords_(x).map(p => '<div class="words">' + (cardMarkup_(x[p]) ? learnHtml_(x[p]) : String(x[p]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('')) + '</div>').join('') /* because: should+persons (should asks that a child taught grows as much as possible) */
-    + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons, true-now */
+    + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons+should */
     + learnAnswerPart_(x) + playPart_(x) + actsPart_(x) + '</article>'; };
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: should (the site uses each word in one sense only) */

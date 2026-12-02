@@ -28,7 +28,7 @@
    "title"
   ],
   "save": "as-is",
-  "kept": { "fields": ["picks", "pick", "marks", "markOn", "chose", "choseOn"], "say": "POSITION BY TIME (task, 1 Dec; because: world, least-noticing): a rotation's row and a reading's bookmark are worked out from time (js/shared.js dkCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)." },
+  "kept": { "fields": ["picks", "pick", "marks", "markOn", "chose", "choseOn"], "say": "POSITION BY TIME (task, 1 Dec; because: world+persons): a rotation's row and a reading's bookmark are worked out from time (js/shared.js dkCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)." },
   "trackOnly": [
    {
     "field": "noAI",
@@ -66,10 +66,10 @@
    ]
   },
   "plans": {
-   "say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world, least-noticing): one passage per occurrence since the item's start (js/shared.js dkMarks_), nothing stored."
+   "say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world+persons): one passage per occurrence since the item's start (js/shared.js dkMarks_), nothing stored."
   },
   "rotate": {
-   "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js dkCount_; task 1 Dec, because: world, least-noticing: nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the first cycle); a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js dkRot_; the rows reach the plan as DK_POOLS (backend docketPools_).",
+   "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js dkCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the first cycle); a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js dkRot_; the rows reach the plan as DK_POOLS (backend docketPools_).",
    "food": {
     "list": "food",
     "by": "group",
@@ -346,7 +346,7 @@
  },
  "do": [
   {
-   "say": "CHARGING (task, 1 Dec; because: lawful): a lesson that owes (`owesPence`, worked out by backend postLessons_ from lessonMoneyPure_; none through another business) is ticked paid by the owner (postLessonPaid_, term invoice); the payer sees what they owe on the card, a child never.",
+   "say": "CHARGING (task, 1 Dec; because: should+persons): a lesson that owes (`owesPence`, worked out by backend postLessons_ from lessonMoneyPure_; none through another business) is ticked paid by the owner (postLessonPaid_, term invoice); the payer sees what they owe on the card, a child never.",
    "action": "lessonPaid",
    "label": "Paid",
    "who": "admin",
@@ -355,7 +355,7 @@
    "set": { "term": "invoice", "paid": true }
   },
   {
-   "say": "BOOK A LESSON FROM ONE'S OWN DOCKET (owner, 28 Nov; task, 1 Dec; because: events): an event of theirs (one with a time, not yet a lesson) becomes a lesson, one record linking learner, teacher, time and place or Meet link (postMakeLesson_; priced by the backend, a child never sent a price). Drawn and sent by js/view.js actsPart_.",
+   "say": "BOOK A LESSON FROM ONE'S OWN DOCKET (owner, 28 Nov; task, 1 Dec; because: world): an event of theirs (one with a time, not yet a lesson) becomes a lesson, one record linking learner, teacher, time and place or Meet link (postMakeLesson_; priced by the backend, a child never sent a price). Drawn and sent by js/view.js actsPart_.",
    "action": "makeLesson",
    "label": "Make it a lesson",
    "who": "grownUp",

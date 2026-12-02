@@ -174,7 +174,7 @@ function learnPad_(x, t, done) {
 }
 /* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating item occurrence in hand (an last begun of its rrule,
    the cycle of an 8h repeat, the day, week, month or year of a daily, weekly, monthly or yearly repeat) is the question did-you (words.json), answered in the same
-   area as a question and kept by learnKeep_ as the own fact of the person; the site stores nothing of its own. Its key is the record and the occurrence. because: persons, once */
+   area as a question and kept by learnKeep_ as the own fact of the person; the site stores nothing of its own. Its key is the record and the occurrence. because: persons+should */
 function learnHabit_(x) {
   const K = KINDS_()[x.kind] || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title, r = String(x.repeat || '').toLowerCase();
   if (!id || learnAsk_(x)) return null;

@@ -397,7 +397,7 @@ function listItemTidy_(L, it, whole, n) {
     } else if (F.type === 'titles') { if (k === '') delete out[F.f]; else out[F.f] = k; }
     else if (k !== v && v !== '') { if (k === '' || k === F.def) delete out[F.f]; else out[F.f] = k; }
   });
-  /* KEPT, NEVER WRITTEN ANEW (task, 1 Dec; because: world, least-noticing): old stored positions (kinds.json docket.list.kept) are now worked out
+  /* KEPT, NEVER WRITTEN ANEW (task, 1 Dec; because: world+persons): old stored positions (kinds.json docket.list.kept) are now worked out
      from time (js/shared.js dkCount_); a whole save carries the item's values through as they came, no code sets them. */
   if (whole) ((L.kept && L.kept.fields) || []).forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
   return out;

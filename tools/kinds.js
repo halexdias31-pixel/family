@@ -33,7 +33,7 @@ const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
    - exchange: a money field of a kind whose rows name their parties (the kind's `see.hide.prices`): an agreement, its parties' and the
      keeper's (`pays`). Which it is comes from the row's shape, never a list of kinds;
    - a link: a field named for a kind (`tutor`, `venue`, `subject`, `level`) or its `_id` serves that kind's end;
-   - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons, pays, lawful */
+   - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons+world+should */
 function fieldEndsOf(K, end) {
   const fieldsOf = v => { const sh = v.sheet || {}; return [...new Set([].concat(sh.columns || [], sh.show || [], sh.id || [], sh.owner || [],
     Array.isArray(v.fields) ? v.fields.map(f => f.f) : Object.keys(v.fields || {}), ((v.see || {}).hide || {}).prices || [], ((v.see || {}).hide || {}).admin || []))]; };
@@ -76,7 +76,7 @@ function endsOf(K) {
   const none = Object.keys(K).filter(k => !end[k]).sort();
   return { end, why, none };
 }
-/* WHAT EACH ROLE IS SENT ON ROWS IT IS NO PARTY TO, DERIVED (consequence pass, 2 Dec; because: should, persons, lawful). `should` names four
+/* WHAT EACH ROLE IS SENT ON ROWS IT IS NO PARTY TO, DERIVED (consequence pass, 2 Dec; because: should+persons). `should` names four
    viewers: the person (all their own), those who look after them, those who teach them, the keeper. Each site role is the viewer its
    see role is (settings.json roles.see.words: child the person, family looks after, tutor teaches, admin the keeper); a role with no see
    role (the guest) is none of them. A viewer's ends are those of the kinds open to anyone, signed in, or to it by name (a kind's
