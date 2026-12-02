@@ -4,7 +4,7 @@
    word), a number other than an identity of its operation (0 additive, 1 multiplicative, -1 a sort direction), an array literal of two or more items, and a sort comparator. Each passes only when it is
      a token        css var(--…) or a line of css/010-tokens.css;
      a words key    the string is a key of data/settings/words.json, or the line reads text_(…);
-     a setting      the line reads SETTINGS / settings / facts / brand, or is in a data/settings file next to a "because" key;
+     a setting      the line reads SETTINGS / settings / facts / brand, or is in a data/settings file next to a "because" key, or its key is in its block's `sources` (a world:* id) or `needs` (owner);
      a reference    the line, or one of the three above it, carries `because: <axiom id>` (data/settings/axioms.json). Nothing else escapes (no `// base:`).
    Fails listing the rest. Runs on pull requests (checks.yml), against the merge-base with origin/main.
    because: derived */
@@ -38,6 +38,9 @@ function review(base) {
       const t = raw.trim(); if (!t || /^(\/\/|\/?\*)/.test(t)) continue;
       if ([raw, L[i - 1] || '', L[i - 2] || '', L[i - 3] || ''].some(tagged)) continue;
       if (json && L.slice(Math.max(0, i - 3), i + 4).some(l => /"because"\s*:/.test(l))) continue;
+      /* a key its block's `sources` names with a world:* id, or its `needs` gives to the owner (tools/arbitrary-scan.js still counts a need) */
+      const jk = json && /^\s*"([^"]+)"\s*:\s*-?\d/.exec(raw);
+      if (jk && new RegExp('"' + jk[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"\\s*:\\s*"(world:[\\w-]+|owner)\\b').test(L.join('\n'))) continue;
       const code = raw.replace(/\/\/.*$/, ''), at = `${f}:${ln}`, hit = [];
       if (!SETTING.test(code)) {
         const strs = (code.match(/(['"`])((?:\\.|(?!\1).)*)\1/g) || []).map(s => s.slice(1, -1));

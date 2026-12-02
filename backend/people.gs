@@ -431,7 +431,7 @@ function pricingRefusal_(me, fields, isAdmin) {
   const got = f => Object.prototype.hasOwnProperty.call(fields, f) ? fields[f] : me[f];
   /* A RATE THAT IS NOT A PRICE (405): a word, a minus, or £1000 or more (the cap is the owner's to set: money; owner-queue). Blank stays allowed — it is the open rate. */
   const rate = S(got('rate_per_hour'));
-  if (rate !== '' && !(/^\d*\.?\d+$/.test(rate) && Number(rate) < 1000)) {
+  if (rate !== '' && !(/^\d*\.?\d+$/.test(rate) && Number(rate) < 1000)) { // because: pays (under £1000, the old check, until the owner sets the cap)
     return 'The rate is pounds an hour, under 1000 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: small
   }
   const seat = S(got('extra_seat_rate'));
