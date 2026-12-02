@@ -35,7 +35,7 @@
   "form": ["student", "client", "tutor", "admin", "contact"]
  },
  "notice": {
-  "_about": "HOW MANY THINGS A PERSON NOTICES AT ONCE (because: persons+world:standards): the most chips and the most cards one view shows; the rest a tap on More away. js/shell.js reads SHARED_SETTINGS.notice.few.",
+  "_about": "HOW MANY THINGS A PERSON NOTICES AT ONCE (because: persons+world:standards): noticing takes time, so a person looks over a larger set in turns; the site never hides a choice to fit this count (owner, 2 Dec). Only the email digest reads it, for how many numbers one sentence says.",
   "few": 4,
   "source": "Cowan N. (2001), The magical number 4 in short-term memory, Behavioral and Brain Sciences 24(1):87-114: adults hold about four chunks at once (three to five)."
  },

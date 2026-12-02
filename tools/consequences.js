@@ -28,9 +28,11 @@ const C = {
   'no-select': () => { const bad = JS().concat([['index.html', rd('index.html')]]).filter(([, s]) => /<select\b|<details\b|createElement\(['"](select|details)['"]\)/.test(noComments(s))).map(([p]) => p);
     const w = JSON.parse(rd('data/settings/words.json')); const more = Object.keys(w).filter(k => /^(more|show-more|see-more)$/.test(k));
     return bad.length ? 'a drop-down or details in ' + bad.join(', ') : more.length ? 'a More word: ' + more.join(', ') : ''; },
-  /* persons: a few things at once; notice.few is a positive whole number and Find's rows and cards read it. */
-  'few': () => { const n = (SETTINGS().notice || {}).few, s = rd('js/shell.js');
-    return !(Number.isInteger(n) && n > 0) ? 'settings.json notice.few is not a positive whole number' : !/notice\b[^\n]*\.few/.test(s) || !/rowOf_/.test(s) ? 'js/shell.js no longer caps rows by notice.few' : ''; },
+  /* persons (refined 2 Dec: a person looks over a set in turns): no list of choices is cut by a count; no front-end file reads notice.few,
+     the row is all its values in order, the tags every kind, and no button list is sliced before it is drawn. */
+  'no-cap': () => { const bad = JS().filter(([, s]) => /notice\b[^\n]*\.few|FEW_\(|\.slice\(0,[^)]*\)\s*\.map\([^)]*=>\s*'<button/.test(noComments(s))).map(([p]) => p);
+    const s = rd('js/shell.js');
+    return bad.length ? 'choices cut by a count in ' + bad.join(', ') : !/const rowOf_ = [^\n]*\{ some: orderOf_\(l,/.test(s) ? 'js/shell.js rowOf_ no longer shows every value' : /data-do="span"|text_\('more'\)/.test(s) ? 'js/shell.js hides choices behind a group or More' : ''; },
   /* should / noticing-time: nothing moves unless chosen: no interval, autoplay or scroll in js/, every transition and animation off. */
   'no-motion': () => { const bad = JS().filter(([, s]) => /setInterval\(|\bautoplay\b|scrollIntoView\(/.test(noComments(s))).map(([p]) => p);
     const css = ls('css', /\.css$/).map(rd).join('\n'), moving = (css.match(/(?:transition|animation)\s*:(?!\s*none\b)[^;}]+/g) || []);
