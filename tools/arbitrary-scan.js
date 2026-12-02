@@ -118,11 +118,12 @@ function run(ci) {
   fs.writeFileSync(path.join(ROOT, OUT), md);
   console.log(`arbitrary-scan: ${items.length} hand-made decisions → ${OUT}`);
   if (!ci) return;
-  /* THE BASELINE: main, checked out beside this tree and scanned by this same scanner; never a number committed in a file. */
+  /* THE BASELINE: the merge-base with main, scanned by this tree's own scanner (copied in), so a stricter scanner never reads as a rise; checked out beside this tree and scanned by this same scanner; never a number committed in a file. */
   const os = require('os'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arb-main-'));
   let prior = null;
   try {
-    execSync(`git worktree add --detach ${dir} origin/main`, { cwd: ROOT, stdio: 'ignore' });
+    const base = execSync('git merge-base HEAD origin/main', { cwd: ROOT }).toString().trim();
+    execSync(`git worktree add --detach ${dir} ${base}`, { cwd: ROOT, stdio: 'ignore' });
     ['tools/arbitrary-scan.js'].forEach(f => fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)));
     prior = +execSync('node tools/arbitrary-scan.js --count', { cwd: dir }).toString().trim().split('\n').pop();
   } finally { try { execSync(`git worktree remove --force ${dir}`, { cwd: ROOT, stdio: 'ignore' }); } catch (e) {} }
