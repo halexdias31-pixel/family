@@ -84,10 +84,10 @@
    "holiday": {"say": "holiday", "words": ["holiday", "christmas", "easter", "summer break", "break"]}
   },
   "exams": [
-   {"id": "sats", "name": "SATs", "onOrAfter": "05-08", "weekday": 1, "_rule": "KS2 SATs week: the second Monday of May (STA)", "say": "checked 29 Nov 2026: STA KS2 test weeks 13 May 2024, 12 May 2025, 11 May 2026, each the second Monday"},
+   {"id": "sats", "source": "STA KS2 test weeks 2024-2026, each the second Monday of May (Monday = 1, as JS getDay)", "name": "SATs", "onOrAfter": "05-08", "weekday": 1, "_rule": "KS2 SATs week: the second Monday of May (STA)", "say": "checked 29 Nov 2026: STA KS2 test weeks 13 May 2024, 12 May 2025, 11 May 2026, each the second Monday"},
    {"id": "elevenplus", "name": "11+", "onOrAfter": "09-06", "weekday": 6, "_rule": "grammar tests: the first Saturday on/after 6 Sep", "say": "not verified 29 Nov 2026: each 11+ consortium (Kent, Bucks, CSSE, GL areas) sets its own September date; no one published rule to check against"},
-   {"id": "gcse", "name": "GCSE exams", "onOrAfter": "05-07", "weekday": 4, "_rule": "JCQ summer series: the Thursday on/after 7 May", "say": "checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"},
-   {"id": "alevel", "name": "A-level exams", "onOrAfter": "05-07", "weekday": 4, "_rule": "JCQ summer series: the Thursday on/after 7 May", "say": "checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"}
+   {"id": "gcse", "source": "JCQ Key_Dates_June2026_FINAL.pdf: series opens on the Thursday on/after 7 May (Thursday = 4, as JS getDay)", "name": "GCSE exams", "onOrAfter": "05-07", "weekday": 4, "_rule": "JCQ summer series: the Thursday on/after 7 May", "say": "checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"},
+   {"id": "alevel", "source": "JCQ Key_Dates_June2026_FINAL.pdf: series opens on the Thursday on/after 7 May (Thursday = 4, as JS getDay)", "name": "A-level exams", "onOrAfter": "05-07", "weekday": 4, "_rule": "JCQ summer series: the Thursday on/after 7 May", "say": "checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"}
   ]
  },
  "majority": {
@@ -99,7 +99,8 @@
   "_about": "A CHILD'S SCHOOL YEAR IS DERIVED, NEVER TYPED (owner queue 29 Nov): from date of birth and the country's cut-off. Year N in the school year starting on the cut-off in year Y holds children born from the cut-off in Y-N-5 to the day before it in Y-N-4 (England: 1 Sep; Reception is 0). `isced` names the stage each year group is in (UNESCO ISCED 2011 levels), so level words come from age, not from a typed year.",
   "cutoff": {"GB": "09-01"},
   "country": "GB",
-  "isced": [{"upTo": 0, "level": 0, "name": "Early years"}, {"upTo": 6, "level": 1, "name": "Primary"}, {"upTo": 9, "level": 2, "name": "Lower secondary"}, {"upTo": 13, "level": 3, "name": "Upper secondary"}, {"upTo": 99, "level": 4, "name": "Post-secondary"}]
+  "isced": [{"upTo": 0, "level": 0, "name": "Early years"}, {"upTo": 6, "level": 1, "name": "Primary"}, {"upTo": 9, "level": 2, "name": "Lower secondary"}, {"upTo": 13, "level": 3, "name": "Upper secondary"}, {"upTo": 99, "level": 4, "name": "Post-secondary"}],
+  "sources": {"isced": "derived from data/settings/isced.json school.uk.years: each upTo is the last year group at that ISCED level there (level 1 ends Year 6, level 2 Year 9, level 3 Year 13); Reception is Year 0 and ISCED 0 (UNESCO ISCED 2011, early childhood education); level 4 holds every year after 13 (99: no school year beyond)."}
  },
  "levels": {
   "_about": "THE LIBRARY'S LEVELS, ONE TABLE (R4; owner, 17 Nov): each level, its rung on the ladder a range is read along (0: never in a range), its key stages, its tiers and its other spellings. A key stage follows from its level, so Find never asks one a level already answers. KS1 SATs and KS2 SATs are two facts and the level is one of them; ESL is off the school ladder, its CEFR bands its tiers. Every level stands on the ladder, by its rung or a key stage (Functional Skills L2 is KS4, so it sorts beside GCSE and a KS4 filter holds it), unless it says `ladder: false` (a level outside England's school years); tools/one-list.js fails one that does neither. LEVEL_TABLE (js/find-aloud.js), the backend's digest and tools/lib/library-schema.js all read this.",
@@ -116,6 +117,7 @@
    {"level": "ESL", "rung": 0, "ladder": false, "stages": [], "tiers": ["A1", "A2", "B1", "B2", "C1", "C2"], "says": ["EFL", "ESOL", "CEFR"]},
    {"level": "University", "rung": 5, "stages": [], "tiers": ["FHEQ 4", "FHEQ 5", "FHEQ 6", "FHEQ 7"], "says": ["Degree", "Undergraduate", "FHEQ", "MSOR"]}
   ],
+  "sources": {"list": "derived from data/settings/isced.json school.uk: a rung is the place of a level's key stages in the school years' order, stages sharing an exam (KS1, KS2: SATs) on one rung — SATs 1, KS3 2, GCSE (KS4) 3, A-Level (KS5) 4 — and University 5, the first level after Year 13 (ISCED 6). Rung 0 is a level beside the ladder (11+, Functional Skills L2, Level 2 Certificate, AS share a stage with a rung-holder; Theory test and ESL are off it, `ladder: false`).", "quals": "teachBelow, derived from each qualification's national level (gov.uk/what-different-qualification-levels-mean: RQF/FHEQ) set on the ladder's rungs above: level 2 (GCSE, IGCSE) = GCSE's rung 3; level 3 (A-Level, AS, IB, T Level, BTEC Nationals) = A-Level's rung 4; levels 4-6 (HNC, HND, Foundation Degree, Bachelor's, PGCE as the Professional Graduate Certificate at level 6) = University's rung 5; levels 7-8 (Master's, Doctorate) = 6, above undergraduate University teaching. A qualification teaches every rung below its own."},
   "quals": {
    "certs": {"_about": "THE CERTIFICATES (not a subject taught): a qualification whose subject is one of `subjects` or whose level is one of `levels` (the DBS check levels) is a certificate, both sides (js/me-shelves.js, backend/core.gs).", "subjects": ["PGCE", "QTS", "DBS", "First Aid", "DofE Gold"], "levels": ["Basic", "Standard", "Enhanced"]},
    "teachBelow": {"_about": "WHAT A TUTOR TEACHES IS DERIVED FROM THEIR QUALIFICATIONS (owner queue 29 Nov): a qualification at this rung in a subject teaches that subject at every ladder level whose rung is below it. Rungs are the levels list's (GCSE 3, A-Level 4, University 5).", "Doctorate": 6, "Master's degree": 6, "PGCE": 5, "Bachelor's degree": 5, "Foundation Degree": 5, "HND": 5, "HNC": 5, "International Baccalaureate": 4, "A-Level": 4, "T Level": 4, "BTEC": 4, "AS": 4, "IGCSE": 3, "GCSE": 3},
@@ -131,6 +133,7 @@
  "safety": {
   "_about": "THE SAFETY JOBS' FACTS (backend/nightly.gs, tools/quota.js), each from its source. keepDays: the owner, 30 Nov (the last 30 daily Ledger copies kept; migration backups stay 30 days). google: Google's published limits as printed at `source` (Apps Script quotas per day, consumer vs Workspace account; the Properties value cap) and `sheetsSource` (cells per spreadsheet).",
   "keepDays": 30,
+  "sources": {"keepDays": "owner, 30 Nov: the last 30 daily Ledger copies kept; migration backups and logs stay 30 days (his fact; no world measure sets it)."},
   "google": {
    "source": "https://developers.google.com/apps-script/guides/services/quotas",
    "sheetsSource": "https://support.google.com/drive/answer/37603",
