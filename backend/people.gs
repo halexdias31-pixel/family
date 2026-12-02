@@ -429,10 +429,10 @@ function pricingRefusal_(me, fields, isAdmin) {
   if (!pricingMoved_(me, fields).length) return '';   // nothing moved: not a change at all
   /* TWO SHAPES THE PRICE CANNOT USE, refused for an admin too. § */
   const got = f => Object.prototype.hasOwnProperty.call(fields, f) ? fields[f] : me[f];
-  /* A RATE THAT IS NOT A PRICE (405): a word, a minus, or settings limits.rateMax or more (the cap is the owner's to set: money; owner-queue). Blank stays allowed — it is the open rate. */
+  /* A RATE THAT IS NOT A PRICE (405): a word or a minus; no upper cap (because: no-rate-cap). Blank stays allowed — it is the open rate. */
   const rate = S(got('rate_per_hour'));
-  if (rate !== '' && !(/^\d*\.?\d+$/.test(rate) && Number(rate) < SHARED_SETTINGS.limits.rateMax)) {
-    return 'The rate is pounds an hour, under ' + SHARED_SETTINGS.limits.rateMax + ' — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: small
+  if (rate !== '' && !(/^\d*\.?\d+$/.test(rate) && Number(rate) > 0)) {
+    return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: small
   }
   const seat = S(got('extra_seat_rate'));
   if (seat !== '' && !(N(seat) >= 0 && N(seat) <= SEAT_RATE_MAX && !isNaN(Number(seat)))) {

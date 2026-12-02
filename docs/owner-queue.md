@@ -5,6 +5,9 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 2 Dec: term dates are the mainstream, most typical ones for each country a person is in; for England the date most local authorities publish per term boundary (axiom `term-dates`; replaces js/shared-terms.js's octHalf/tdYear_ approximations).
+- [ ] 2 Dec: the owner's night starts at 21:00 and ends at his first day division, 06:00 (axiom `owner-night`, settings.json ownerNight.starts; backend/nightly.gs ownerNight_).
+- [ ] 2 Dec: no tutor rate cap; a rate is any positive amount of money (axiom `no-rate-cap`; limits.rateMax removed).
 - [ ] 2 Dec: the site never uses AI; all marking is mechanical code, including long essays (accuracy can be refined later). Axiom `no-ai`; CI `tools/no-ai.js` fails on any AI/LLM API call; long answers marked by their mark scheme's levels and indicative points (js/mark-levels.js).
 - [ ] 1 Dec: root texts replaced (approved): should holds one-sense words, who may be shown what about a person, and the keeper (answers for the site); world "These change"; persons defines adult, "in return for something else"; primitives drop adult, keeper, hold→keep; proper-names now from should. Habits as answers: each repeating Docket item asks "Did you …?" in the question answer area, saved as the person's own fact.
 - [ ] 1 Dec: root facts reworded (approved): good "as the keeper of the site holds it"; world "Some things are made of matter"; persons drop "can know numbers"; noticing-time derived (world+persons); "The site uses each word in one sense only"; adult chooses, child within what carers allow; a thing belongs with the end it was made for; child age by the law where they are; languages, read best in own; keeper answers for the site; what a person makes is theirs, carers know only what looking after needs (data/settings/axioms.json, CLAUDE.md).
@@ -99,7 +102,7 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 - Owner-only facts: ICO number and insurer; business socials; essay page numbers (4 Dec).
 - Docket signals (iPhone Shortcuts: alarm, charger, NFC, car) and Siri phrases: which first, and is the Shortcut set up on the phone?
 - Ideas at the end of the old queue: things that cycle with meals (water, tidy zone, walk): which, if any, become Docket lines?
-- Tutor rate cap: the most an hour may be (now: under £1000, the old check, kept once as settings.json limits.rateMax, listed in its `needs`; 200 was a guess and is gone)?
+- ~~Tutor rate cap: the most an hour may be?~~ Answered 2 Dec: no cap; any positive amount (axiom `no-rate-cap`).
 - ~~New site version: swap in unasked, or an Update button?~~ Rule applied (2 Dec): which version runs is the site's, not the person's choice, so it swaps itself in, never while an answer box has unsent input (index.html versionCheck_ `unsent`; root-plan cycle 2).
 - Note length: how long a kept note or error may be (now 300 characters; settings.json limits.needs.noteMax)?
 - Ledger: delete backup_docket_inbox / backup_sessions_lessons_29nov once their jobs end?

@@ -52,7 +52,6 @@
   "lineMax": 254,
   "noteMax": 300,
   "postcodeMax": 8,
-  "rateMax": 1000,
   "sources": {
    "tagMax": "world:standards: a tag holds one id token; the longest standard one is a UUID's text form, 36 characters (RFC 9562 s.4, as crypto.randomUUID and Apps Script Utilities.getUuid write it).",
    "nameMax": "world:standards: a person's full name, 70 characters (UK Government Data Standards Catalogue, Person Full Name; given and family name 35 each).",
@@ -60,13 +59,14 @@
    "postcodeMax": "world:standards: a UK postcode is at most 8 characters with its space (BS 7666; ONS Postcode Directory, pcds).",
    "lineMax": "world:standards: one line must hold a contact, and the longest is an email address, 254 characters (RFC 5321 s.4.5.3.1.3 path of 256 octets less its two angle brackets; RFC 3696 erratum 1690)."
   },
-  "needs": {"rateMax": "owner: the most a tutor's rate may be, pounds an hour, is money and his call (owner-queue: tutor rate cap); until he sets it, under the old check's 1000.", "noteMax": "owner: how long a kept note or error may be is a taste (no world measure bounds it below a Sheets cell's 50,000 characters)."}
+  "needs": {"noteMax": "owner: how long a kept note or error may be is a taste (no world measure bounds it below a Sheets cell's 50,000 characters)."}
  },
  "siteRules": {
   "_about": "THE RULES' IDS (496; owner, 20 Nov): every id js/rules.js registers, and those `locked` (never universal, each with its `lock` reason in rules.js). The backend's RULE_IDS and RULES_LOCKED read this; tools/shared-lists.js holds js/rules.js to it.",
   "ids": ["mag-items", "speed-long", "hear-lang", "tap-44", "search-icon", "whole-widgets", "library-one-card", "tell-admin", "kjv-admin", "finder-members", "admin-cols", "people-no-merge", "items-no-move", "form-save-row"],
   "locked": ["hear-lang", "admin-cols", "people-no-merge", "items-no-move", "form-save-row"]
  },
+ "ownerNight": {"_about": "THE OWNER'S NIGHT (owner, 2 Dec; axiom owner-night): it starts at `starts` and ends at his first day division (his todo cycle). backend/nightly.gs ownerNight_ reads it.", "starts": "21:00"},
  "submissionsPerPost": 25,
  "answerTextMax": 20000,
  "calendar": {
