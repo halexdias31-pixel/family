@@ -31,9 +31,11 @@ function signRow_(answering) {
     : '<p class="sign-row"><button type="button" data-do="sign-me">' + me + '</button></p>';
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   if (SIGN.step === 'guest' || (answering && !SIGN.step && !SIGN.open)) return '<p class="sign-row"><button type="button" data-do="sign-restart">Sign in</button></p>';
-  if (SIGN.step === 'pin') return '<p class="sign-row"><button type="button" data-do="sign-restart">' + esc(SIGN.who) + '</button> '
-    + SIGN.pin.map(() => '*').join('') + (SIGN.said ? ' ' + esc(SIGN.said) : '') + '</p><p class="sign-keys">'
-    + '1234567890'.split('').map(d => '<button type="button" data-do="sign-digit" data-d="' + d + '">' + d + '</button>').join('') + '</p>';
+  /* THE ONE PATHWAY (owner, 2 Dec): the name typed is a pill on the path, each PIN digit a pill after it (a dot, never the digit); the keys
+     follow, and the menus after them, the same pills. Choosing the name pill starts again. because: should (one way through, each word one sense) */
+  if (SIGN.step === 'pin') return '<p class="chips sign-path"><button type="button" data-do="sign-restart" aria-pressed="true">' + esc(SIGN.who) + ' ×</button>'
+    + SIGN.pin.map(() => ' <button type="button" data-do="sign-undigit" aria-pressed="true">•</button>').join('') + (SIGN.said ? ' <span>' + esc(SIGN.said) + '</span>' : '') + '</p><p class="chips sign-keys">'
+    + '1234567890'.split('').map(d => '<button type="button" data-do="sign-digit" data-d="' + d + '">' + d + '</button>').join(' ') + '</p>';
   /* SIGNED OUT: one sentence, one choice: sign in with the named box, or look round as a guest. Every box says in words what it is for. because: word:clearly */
   return '<p class="sign-row"><label for="in-name">Sign in with your name</label> <input id="in-name" class="sign-box" type="text" autocomplete="username" value="' + esc(SIGN.who) + '"></p>'
     + '<p class="sign-row"><span>or</span> <button type="button" data-do="sign-guest">look round as a guest</button></p>';
