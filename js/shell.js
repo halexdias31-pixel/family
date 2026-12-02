@@ -29,12 +29,12 @@ const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
 /* AN END'S NAME: the root's own words for it (ITEM_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should */
 const endSay_ = (e, kinds) => (ITEM_KINDS.endSay || {})[e] || kinds.join(' · ');
 /* A TIMED CARD'S SHARE: its day (Today, Tomorrow, else its weekday and date), else its month, the grain that splits them into a few. because: should+persons */
-const dayOf_ = t => { const d = new Date(t.slice(0, 10) + 'T12:00'), n = Math.round((d - new Date(new Date().toISOString().slice(0, 10) + 'T12:00')) / 864e5); /* because: world:standards */
+const dayOf_ = t => { const d = new Date(t.slice(0, 'YYYY-MM-DD'.length) + 'T12:00'), n = Math.round((d - new Date(new Date().toISOString().slice(0, 'YYYY-MM-DD'.length) + 'T12:00')) / 864e5); /* because: world:standards */
   return n === 0 ? text_('today') : n === 1 ? text_('tomorrow') : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
 const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!/^\d{4}-\d\d-\d\d/.test(t)) return { k: '~', at: 9e15, say: text_('no-time') };
-  const k = t.slice(0, grain); return { k, at: Date.parse(t.slice(0, 10)), say: grain > 7 ? dayOf_(t) : new Date(k + '-01T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) }; }; /* because: world:standards */
+  const k = t.slice(0, grain); return { k, at: Date.parse(t.slice(0, 'YYYY-MM-DD'.length)), say: grain > 'YYYY-MM'.length ? dayOf_(t) : new Date(k + '-01T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) }; }; /* because: world:standards */
 /* A CARD'S SHARE: its kind's end, else its kind, else (timed) its day, then its month; never A–Z for timed things. */
-const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: endSay_(e, [kindSay_(x)]) } : null; }, x => ({ k: x.kind, say: kindSay_(x) }), timeShare_(10), timeShare_(7)];
+const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: endSay_(e, [kindSay_(x)]) } : null; }, x => ({ k: x.kind, say: kindSay_(x) }), timeShare_('YYYY-MM-DD'.length), timeShare_('YYYY-MM'.length)];
 let AT = 'stuff';
 const KINDS_ = () => ITEM_KINDS.kinds || {};
 const kindMap_ = () => ({});
