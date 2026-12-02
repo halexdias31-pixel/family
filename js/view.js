@@ -112,15 +112,29 @@ function timeOf_(x) {
 const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0; };
 /* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` field and not its `unless`, for a viewer who `may_` its `who`, a form whose
    inputs are its `ask`, shown on the record once it is chosen (shell.js card_), (a `from` kind's records as choices), sent as its `action` with the record's `send` fields and its fixed `set`; the kind's rows asked again. because: persons */
-const ACT_ROWS_ = {};
+const ACT_ROWS_ = {}, ACT_POOLS_ = {};
+/* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: should */
+const nameOf_ = r => r.name || r.title || r.handle || '';
+/* A CHOICE AMONG RECORDS: the same chip row as Find, each a word to tap; the chosen one alone, underlined, its × undoes it; the hidden box carries its value. because: should */
+function actChips_(key, q, v) {
+  const pool = ACT_POOLS_[key + ':' + q.f] || [], on = pool.find(r => String(r[q.value]) === String(v)), b = r => ' data-act-key="' + esc(key) + '" data-f="' + esc(q.f) + '" data-v="' + esc(r ? r[q.value] : '') + '"';
+  return '<p class="chips" data-chips="' + esc(q.f) + '"><b>' + esc(q.label || q.f) + '</b> <input type="hidden" name="' + esc(q.f) + '" value="' + esc(on ? on[q.value] : '') + '">'
+    + (on ? '<button type="button" data-choose aria-pressed="true"' + b(null) + '>' + esc(nameOf_(on)) + ' ×</button>'
+      : pool.map(r => '<button type="button" data-choose' + b(r) + '>' + esc(nameOf_(r)) + '</button>').join(' ')) + '</p>';
+}
+document.addEventListener('click', e => {
+  const t = e.target && e.target.closest && e.target.closest('[data-choose]'), row = t && t.closest('[data-chips]'), x = t && ACT_ROWS_[t.dataset.actKey];
+  if (!row || !x) return;
+  const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(row.closest('form').dataset.i)], q = (a.ask || []).find(q => q.f === t.dataset.f);
+  if (q) row.outerHTML = actChips_(t.dataset.actKey, q, t.dataset.v);
+});
 function actsPart_(x) {
   const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
   return [].concat(K.do || []).map((a, i) => {
-    if (!USER || !x[a.when] || (a.unless && x[a.unless]) || (a.who && !may_(a.who))) return '';
+    if (!USER || !x[a.when] || [].concat(a.unless || []).some(f => x[f]) || (a.who && !may_(a.who))) return '';
     const key = x.kind + ':' + i + ':' + (x.id || x.title); ACT_ROWS_[key] = x;
-    const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value]) : [];
-      return '<label>' + esc(q.label || q.f) + ' ' + (pool.length ? '<select name="' + esc(q.f) + '">' + pool.map(r => '<option value="' + esc(r[q.value]) + '">' + esc(r.name || r[q.value]) + '</option>').join('') + '</select>'
-        : '<input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '">') + '</label>'; };
+    const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value] && nameOf_(r)) : [];
+      return pool.length ? (ACT_POOLS_[key + ':' + q.f] = pool, actChips_(key, q, '')) : '<label>' + esc(q.label || q.f) + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"></label>'; };
     return '<form class="act" data-act="' + esc(key) + '" data-i="' + i + '">'
       + (a.ask || []).map(field).join(' ') + ' <button type="submit">' + esc(a.label || a.action) + '</button><output></output></form>';
   }).join('');
