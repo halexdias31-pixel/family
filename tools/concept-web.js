@@ -21,6 +21,7 @@ const { usesOf } = require('./lib/premise-uses.js');
 const MD = require('./lib/defs.js');
 
 const OUT = 'data/settings/concepts.json';
+const WEBS = ['data/settings/concepts-science.json', 'data/settings/concepts-english.json']; // tools/concept-web-subjects.js writes these
 const PREMISES = 'data/settings/premises.json';
 const COUNTRY = 'uk';
 const leafRef = (country, id) => country + ':' + id;
@@ -261,6 +262,7 @@ function unfounded(concepts) {
 }
 function counters(d, concepts, asked) {
   const mapped = new Set(); concepts.forEach(c => c.statements.forEach(s => mapped.add(s)));
+  (d.webs || []).forEach(w => (w.concepts || []).forEach(c => (c.statements || []).forEach(s => mapped.add(s)))); // the subject webs' mappings, read at their source, not copied. because: should
   let statements = 0; Object.keys(d.country).forEach(k => d.country[k].leaves.forEach(n => { if (!mapped.has(leafRef(COUNTRY, n.id))) statements++; }));
   let noReason = 0; concepts.forEach(c => c.needs.forEach(n => { if (!String(n.reason || '').trim()) noReason++; }));
   return {
@@ -274,7 +276,7 @@ function counters(d, concepts, asked) {
 }
 
 function data() {
-  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: SD.json(PREMISES), web: Object.assign(MD.derive(), { root: MD.load().premise }), qgen: SD.json('data/settings/qgen.json') };
+  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: SD.json(PREMISES), web: Object.assign(MD.derive(), { root: MD.load().premise }), qgen: SD.json('data/settings/qgen.json'), webs: WEBS.map(f => SD.json(f) || {}) };
 }
 
 function render(d) {
@@ -328,4 +330,4 @@ function run() {
 module.exports = { topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/definitions-maths.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
+module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/definitions-maths.json", "data/settings/concepts-science.json", "data/settings/concepts-english.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
