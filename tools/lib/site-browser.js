@@ -71,6 +71,8 @@ async function open(opts) {
        whose sample is a question kept but not listed (the old papers' drawing, marking and cards still work, for history and for the day it returns). */
     if (o.show) await pg.route(/\.js(\?|$)/, async r => { const res = await r.fetch(); const t = await res.text();
       return r.fulfill({ response: res, body: t.replace(/"library":\{"show":("[^"]*"|\[[^\]]*\])\}/g, '"library":{"show":' + JSON.stringify(o.show) + '}') }); });
+    /* `js(text)`: every script as this check rewrites it (tools/black-screen.js: the page built from no facts). */
+    if (o.js) await pg.route(/\.js(\?|$)/, async r => { const res = await r.fetch(); return r.fulfill({ response: res, body: o.js(await res.text()) }); });
     await pg.goto(base + (o.words === false ? '/plain/' : '/') + (o.at || ''));
     if (o.ready !== false) await pg.waitForFunction(o.ready || (() => typeof DATA !== 'undefined' && DATA && (DATA.tutors || []).length), null, { timeout: o.timeout || 90000 });
     /* AND THE LATE FILES IN (25 Nov): the texts, the Bible and the rest arrive after DATA, and each repaints the open column for half a second

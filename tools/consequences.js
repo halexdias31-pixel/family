@@ -29,7 +29,7 @@ const C = {
   'no-select': () => { const bad = JS().concat([['index.html', rd('index.html')]]).filter(([, s]) => /<select\b|<details\b|createElement\(['"](select|details)['"]\)/.test(noComments(s))).map(([p]) => p);
     const w = JSON.parse(rd('data/settings/words.json')); const more = Object.keys(w).filter(k => /^(more|show-more|see-more)$/.test(k));
     return bad.length ? 'a drop-down or details in ' + bad.join(', ') : more.length ? 'a More word: ' + more.join(', ') : ''; },
-  /* persons (refined 2 Dec: a person looks over a set in turns): no list of choices is cut by a count; no front-end file reads notice.few,
+  /* persons (refined 2 Dec: a person looks over a set in turns): no list of choices is cut by a count; no file reads a notice count (settings.json notice gone, 2 Dec),
      the row is all its values in order, the tags every kind, and no button list is sliced before it is drawn. */
   'no-cap': () => { const bad = JS().filter(([, s]) => /notice\b[^\n]*\.few|FEW_\(|\.slice\(0,[^)]*\)\s*\.map\([^)]*=>\s*'<button/.test(noComments(s))).map(([p]) => p);
     const s = rd('js/shell.js');

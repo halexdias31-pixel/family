@@ -119,7 +119,12 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should */ const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(x => x.name || x.title))];
   return ns.length === 1 ? ns[0] : v; };
+/* NO FACTS, NO SITE (owner, 2 Dec): with no brute fact (js/shared.js FACTS, from data/settings/axioms.json) the page is a black screen,
+   nothing in it and nothing loaded; tools/black-screen.js proves it. because: should */
+const factless_ = () => { if (typeof FACTS !== 'undefined' && FACTS.length) return false;
+  document.documentElement.style.background = document.body.style.background = '#000'; document.body.replaceChildren(); document.title = ''; return true; };
 function paint() {
+  if (factless_()) return;
   const s = document.getElementById('s-stuff');
   if (!s) return;
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
@@ -181,4 +186,4 @@ const DO_ = {
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) DO_[el.dataset.do](el); });
-document.addEventListener('DOMContentLoaded', () => { paint(); load().then(kindAsks_); });
+document.addEventListener('DOMContentLoaded', () => { if (factless_()) return; paint(); load().then(kindAsks_); });

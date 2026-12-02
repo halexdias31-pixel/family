@@ -152,13 +152,13 @@ function digestAnd_(list) {
 }
 
 /* ---------- THE SUMMARY ABOVE THE QUESTIONS (20 Oct, docs/history/380): how many, how they went, the topics, the days */
-/* because: persons (how many, how they went: at most notice.few numbers, Cowan 2001) */
+/* because: should (how many, how they went: every outcome said, no cap; owner 2 Dec, no limits) */
 function digestSummary_(items, days, lib, week) {
   const says = digestHowSay_();
   const count = {};
   (items || []).forEach(q => { const h = digestHow_(q && q.verdict); count[h] = (count[h] || 0) + 1; });
   const shown = says.filter(w => count[w.id]);
-  const sentence = shown.slice(0, SHARED_SETTINGS.notice.few).map(w => count[w.id] + ' ' + w.many);
+  const sentence = shown.map(w => count[w.id] + ' ' + w.many);
   const said = sentence.length ? sentence[0].charAt(0).toUpperCase() + digestAnd_(sentence).slice(1) + '.' : '';
   /* THE TOPICS (`digestTopicOf_`), in the order they were first met in the week (events); a paper's bare subject only when nothing in the week has a topic of its own. */
   const tally = {}, subj = {};
