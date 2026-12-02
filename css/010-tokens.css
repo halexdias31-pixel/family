@@ -354,7 +354,7 @@
      because: persons */
   --target: var(--finger);
   /* PROXIMITY: related things close, unrelated apart, so space alone shows the groups (no boxes, no lines). Three steps of the one scale:
-     within a thing, between things, between groups; each at least twice the last. because: least-noticing */
+     within a thing, between things, between groups; each at least twice the last. because: persons */
   --near: var(--um5);
   --apart: var(--u3);
   --far: var(--u5);
