@@ -784,7 +784,7 @@ function authoriseDrive() {
       out.push('Folder: ' + folder.getName());
       let n = 0;
       const it = folder.getFiles();
-      while (it.hasNext() && n < 500) { it.next(); n++; }
+      while (it.hasNext()) { it.next(); n++; }
       out.push('Can read: ' + n + ' file(s) in it.');
     } catch (err) { out.push('CANNOT READ the folder: ' + err); }
 
