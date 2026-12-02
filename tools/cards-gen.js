@@ -64,7 +64,7 @@ function inkParts() {
 /* THE EMAIL'S TAGS, FROM THE SITE'S ONE RULE (owner rule 1.1, 16 Nov): no hand table of facets or colours in the backend. */
 /* DIGEST_TAG_FIELDS: kinds.json's facets (site.facets and each kind's, SD.facets()) in its order (the site's one facet list, rule 1.80). */
 /* DIGEST_TAG_INK: each hue `hN` as style.css's `--hue-N`, the colour `[data-tag="hN"]` draws. */
-const cardTags = () => { const j = require('./lib/kinds-src.js').kindsJson().tagSet; return { max: j.max, kinds: j.kinds }; };
+const cardTags = () => { const j = require('./lib/kinds-src.js').kindsJson().tagSet; return { kinds: j.kinds }; };
 function tagParts() {
   const rows = SD.facets();
   const fields = rows.filter(r => r && r.field && r.active !== false && isFinite(Number(r.sort_order)) && String(r.sort_order) !== '')
