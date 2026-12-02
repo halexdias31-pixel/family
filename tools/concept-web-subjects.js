@@ -63,6 +63,17 @@ function draft(sub) {
       a.needs.push({ concept: b.id, rule: 'document-words', reason: 'its statement says "' + hit.trim() + '"' });
     });
   });
+  /* NEEDS, rule `list`, the document's layout: a statement ending ':' is a stem ("learn how to use:"); it needs the statements printed
+     after it that complete it (same heading and stage, up to the next stem). */
+  const stg = c => c.stage ? c.stage.stage : '', stem = c => /:\s*$/.test(c.name);
+  const St = concepts.filter(c => c.from === 'statement');
+  St.forEach((a, i) => {
+    if (!stem(a)) return;
+    for (let j = i + 1; j < St.length; j++) {
+      const b = St[j]; if (b._parent !== a._parent || stg(b) !== stg(a) || stem(b)) break;
+      if (!a.needs.some(n => n.concept === b.id)) a.needs.push({ concept: b.id, rule: 'list', reason: 'its statement is completed by "' + String(b.name).slice(0, 60) + '"' });
+    }
+  });
   /* THE PREMISE AND ITS DEFINITIONS (owner, 1 Dec; data/settings/definitions-<subject>.json): each core concept needs its parts (rule
      `defined`); a statement needs every core concept its own words name (rule `names`, whole words, a plural too). No Wikidata. */
   const DF = require('./lib/defs.js'), W = DF.derive(null, null, sub), esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
