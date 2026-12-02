@@ -15,7 +15,7 @@ function cancel30NovWrong_() {
     if (!ok) bad.push(S(ls.id)); }));
   return bad;
 }
-/* because: should (a one-off job that runs and stops by itself, writing the owner's stated facts) */
+/* because: should (a one-off job that runs and stops by itself, writing the keeper's stated facts) */
 function cancel30NovRun_() {
   clearCache();
   if (!cancel30NovWrong_().length) return 'nothing to do';

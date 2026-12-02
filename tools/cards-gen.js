@@ -205,6 +205,9 @@ function sharedInto(file) {
   { const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'); j.roles.serves = KD.servesOf(KJ, KD.endsOf(KJ).end, j.roles); }
   /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/term-dates.js. */
   { const f = path.join(ROOT, 'data/settings/term-dates.json'); if (fs.existsSync(f)) j.termDates = JSON.parse(fs.readFileSync(f, 'utf8')); }
+  /* AND THE KEEPER'S NIGHT (owner, 2 Dec; because: owner-night): its start is read from the fact's own words, "from HH:MM", never typed twice. */
+  { const says = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'))['owner-night'].says, m = /\bfrom (\d\d:\d\d)\b/.exec(says);
+    if (!m) throw new Error('axioms.json owner-night: no "from HH:MM" in its says'); j.ownerNight = { starts: m[1] }; }
   j.pictures = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/default-pictures.json'), 'utf8')).map(r => String(r.picture || '').trim()).filter(Boolean);
   const block = '/* SHARED:BEGIN — data/settings/settings.json (and default-pictures.json as `pictures`), written by `node tools/build.js`; edit the json, never this. */\n'
     + 'const SHARED_SETTINGS = ' + JSON.stringify(j, (k, v) => (k === '_about' ? undefined : v)) + ';\n'

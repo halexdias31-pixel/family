@@ -66,7 +66,6 @@
   "ids": ["mag-items", "speed-long", "hear-lang", "tap-44", "search-icon", "whole-widgets", "library-one-card", "tell-admin", "kjv-admin", "finder-members", "admin-cols", "people-no-merge", "items-no-move", "form-save-row"],
   "locked": ["hear-lang", "admin-cols", "people-no-merge", "items-no-move", "form-save-row"]
  },
- "ownerNight": {"_about": "THE OWNER'S NIGHT (owner, 2 Dec; axiom owner-night): it starts at `starts` and ends at his first day division (his todo cycle). backend/nightly.gs ownerNight_ reads it.", "starts": "21:00"},
  "submissionsPerPost": 25,
  "answerTextMax": 20000,
  "calendar": {
