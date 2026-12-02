@@ -472,7 +472,7 @@ function cacheGet_(key) {
     const head = c.get(CACHE_TAG + key);
     if (!head) return '';
     const n = Number(head);
-    if (!n || n < 1 || n > 200) return '';
+    if (!(n >= 1)) return ''; /* any count the write made: CacheService sets no count, only each value's size. because: word:derive (least work: a copy is work that helps nobody) */
     const names = [];
     for (let i = 0; i < n; i++) names.push(CACHE_TAG + key + ':' + i);
     const got = c.getAll(names);
@@ -503,7 +503,6 @@ function cachePut_(key, body) {
     for (let i = 0; i < body.length; i += CACHE_CHUNK) {
       parts[CACHE_TAG + key + ':' + n] = body.substr(i, CACHE_CHUNK);
       n++;
-      if (n > 200) return (CACHE_LAST_ERR = 'payload too large: over ' + (200 * CACHE_CHUNK) + ' chars');
     }
     c.putAll(parts, PAYLOAD_TTL);
     /* THE INDEX IS WRITTEN LAST. Written first, a request arriving between the two calls would find

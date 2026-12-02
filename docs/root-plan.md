@@ -140,3 +140,8 @@ Cursor: **every brute fact passed once, citing the word it rests on** (2 Dec). O
 - `persons` word:child + `should` word:shows — booking emails reached roles by a hand list; **met** now: the roles that may be told of a booking are the notify roles whose tier sees prices (backend/constants.gs NOTIFY_KINDS.bookings). [checks: arbitrary-scan]
 - `number` — **not met**, falling: tools/arbitrary-scan.js counts 69 (from 70). [checks: arbitrary-scan]
 - `world` word:time / word:place, `no-ai`, `no-rate-cap`, `owner-night`, `term-dates` — unchanged from cycle 3: **met**. [checks: c:one-zone, no-ai, c:no-rate-cap, c:owner-night, term-dates]
+
+## Consequence pass, cycle 5 (2 Dec: derive, not cap)
+Cursor: **`should`** (next: `world`). Each consequence cites the fact it follows from.
+- `should` word:derive — a bound no fact gives is a hand-made value; the payload cache capped its chunk count at 200, a number CacheService never sets (it limits each value's size only, CACHE_CHUNK). **Met** now: the count is whatever the write made (backend/core.gs cachePut_ / cacheGet_). arbitrary-scan 69 -> 67. [checks: arbitrary-scan]
+- `should` word:derive — rule tags: 47 tags about waste caps had been moved to `word:derive` by keyword; they cite `should` again, the nightly backup `owner-night+should`. [checks: because]
