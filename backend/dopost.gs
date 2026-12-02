@@ -219,6 +219,8 @@ function loginReplyFor_(r, token, extra) {
                 personId: S(r.person_id),
                 /* WHAT THEIR CARERS ALLOW THEM TO SEE (allowsOf_, post-family.gs); [] is no limit. because: persons */
                 allows: allowsOf_(r),
+                /* THE LANGUAGE THEY READ (js/shared-country.js lang_); blank is their browser's. because: persons */
+                language: S(r.language).toLowerCase(),
                 handle: S(r.handle),
                 /* BOTH of them. `saveTodo` has been writing the docket to this column since it was built and the login reply only ever sent the notepad back — so every line § */
                 notepad: S(r.notepad), todo: S(r.todo),
