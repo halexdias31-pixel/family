@@ -134,7 +134,9 @@ async function read(chain, pid) {
   /* a run's worth: the paper's own parts it reads (a numbered guidance list reads none of them), then its length */
   const qPlaces = new Set(q.map(x => placeOf(x.q, x.part))), score = r => new Set(r.map(x => placeOf(x.q, x.part)).filter(p => qPlaces.has(p))).size + r.length / 1e4;
   if (ms) {
-    const lines = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^[ \t]{1,8}(?=\d)/gm, '')
+    /* a scheme that heads each answer "Question 5" and prints no boxed numbers (AQA English Literature): the number alone */
+    const msRaw = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))), boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
+    const lines = (boxedMs ? msRaw : msRaw.replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^[ \t]{1,8}(?=\d)/gm, '')
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
       .replace(/^(0\d)[ \t]{2,8}(\d)(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2').split('\n');
     lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { [false].concat(whole ? [true] : []).forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
