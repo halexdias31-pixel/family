@@ -80,7 +80,8 @@ button:disabled, [aria-disabled="true"] { color: var(--ink); cursor: default; }
 
 /* A FOLD (an act, a new record): its opener a chip; its fields one under another. because: least-noticing */
 details.act { margin: 0 0 var(--apart); }
-details.act > summary { list-style: none; }
+details.act > summary, .sign-me > summary { list-style: none; }
+.sign-me { margin: 0 0 var(--apart); } /* because: persons */
 details.act > form { display: grid; gap: var(--near); margin: var(--near) 0 0; }
 details.act > form > * { min-width: 0; }
 label { display: grid; gap: var(--near); }
