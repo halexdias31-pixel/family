@@ -68,15 +68,20 @@ function builtFiles() {
 function scanSettings(f) {
   const out = [], add = (where, v) => out.push({ at: `${f}:${where}`, kind: 'unsourced number', decides: `${where} = ${String(v).slice(0, 40)}`, base: 'a `source` (a cited world measure) or `because` (a root id) beside it, or a derivation in code', text: '' });
   let j; try { j = JSON.parse(rd(f)); } catch (e) { return out; }
+  /* PER VALUE: a block's `needs` map names a path below it (e.g. `exams[1].weekday`) that still counts though a `sources` key above covers its list. */
+  const open = [];
+  const needed = at => open.some(([base, n]) => Object.keys(n).some(r => at === (base ? base + '.' : '') + r));
   (function walkJ(o, path, cov, set) {
-    if (Array.isArray(o)) { if (set && !cov && o.some(x => typeof x === 'number')) add(path, JSON.stringify(o)); o.forEach((x, i) => x && typeof x === 'object' && walkJ(x, path + '[' + i + ']', cov, set)); return; }
+    if (Array.isArray(o)) { if (set && (!cov || needed(path)) && o.some(x => typeof x === 'number')) add(path, JSON.stringify(o)); o.forEach((x, i) => x && typeof x === 'object' && walkJ(x, path + '[' + i + ']', cov, set)); return; }
     if (!o || typeof o !== 'object') return;
     const c = cov || 'source' in o || 'because' in o, s = set || '_about' in o, named = o.sources && typeof o.sources === 'object' ? o.sources : {};
+    const pushed = o.needs && typeof o.needs === 'object' ? open.push([path, o.needs]) : 0;
     Object.entries(o).forEach(([k, v]) => {
       const at = path ? path + '.' + k : k;
-      if (typeof v === 'number') { if (s && !c && !named[k]) add(at, v); }
-      else if (v && typeof v === 'object' && k !== 'sources') walkJ(v, at, c || !!named[k], s);
+      if (typeof v === 'number') { if (s && ((!c && !named[k]) || needed(at))) add(at, v); }
+      else if (v && typeof v === 'object' && k !== 'sources' && k !== 'needs') walkJ(v, at, c || !!named[k], s);
     });
+    if (pushed) open.pop();
   })(j, '', false, false);
   return out;
 }
@@ -113,11 +118,12 @@ function run(ci) {
   fs.writeFileSync(path.join(ROOT, OUT), md);
   console.log(`arbitrary-scan: ${items.length} hand-made decisions → ${OUT}`);
   if (!ci) return;
-  /* THE BASELINE: main, checked out beside this tree and scanned by this same scanner; never a number committed in a file. */
+  /* THE BASELINE: the merge-base with main, scanned by this tree's own scanner (copied in), so a stricter scanner never reads as a rise; checked out beside this tree and scanned by this same scanner; never a number committed in a file. */
   const os = require('os'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'arb-main-'));
   let prior = null;
   try {
-    execSync(`git worktree add --detach ${dir} origin/main`, { cwd: ROOT, stdio: 'ignore' });
+    const base = execSync('git merge-base HEAD origin/main', { cwd: ROOT }).toString().trim();
+    execSync(`git worktree add --detach ${dir} ${base}`, { cwd: ROOT, stdio: 'ignore' });
     ['tools/arbitrary-scan.js'].forEach(f => fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)));
     prior = +execSync('node tools/arbitrary-scan.js --count', { cwd: dir }).toString().trim().split('\n').pop();
   } finally { try { execSync(`git worktree remove --force ${dir}`, { cwd: ROOT, stdio: 'ignore' }); } catch (e) {} }
