@@ -39,8 +39,12 @@ function learnRows_() {
   const out = (ix.cards || []).filter(on).map(c => Object.assign({}, c, { kind: J.kind }));
   LEARN.books.filter(on).forEach(r => out.push(r));
   Object.values(LEARN.slices).forEach(s => (s.rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) out.push(learnJoin_(r, cards.get(r[J.by]))); }));
-  return out.map(x => Object.assign(x, LEARN.words[learnWire_(x)] || {}));
+  /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any field its `lib_has` names (a question without its
+     question) would be a card that says nothing true; it waits, unseen, until its words are in. because: should (a false thing shown makes a person know less) */
+  return out.map(x => Object.assign(x, LEARN.words[learnWire_(x)] || {})).filter(x => !learnShort_(x));
 }
+const learnShort_ = x => { const t = learnWire_(x);
+  return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnWant_(items) {
   const ix = LEARN.index;
