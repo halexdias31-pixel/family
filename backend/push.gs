@@ -60,7 +60,7 @@ function pushTo_(personOrName, kind, title, body, link) {
     rows.forEach(r => {
       /* DATA ONLY: sw.js draws the notification itself, the same on every browser. */
       const msg = { message: { token: S(r.token),
-        data: { title: S(title).slice(0, 80), body: S(body).slice(0, 180), url: open, tag: kind },
+        data: { title: S(title).slice(0, NAME_MAX), body: S(body).slice(0, NOTE_MAX), url: open, tag: kind },
         webpush: { headers: { Urgency: 'high', TTL: '86400' } } } };
       const res = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
         headers: { Authorization: 'Bearer ' + access }, payload: JSON.stringify(msg) });
@@ -102,7 +102,7 @@ function pushAction_(body, action) {
     const rows = mine();
     if (rows.length >= PUSH_MAX_DEVICES) delRow(t, rows[0]);
     addRow(t, { token_id: 'PT' + Date.now(), person_id: S(me.person_id), token: token,
-      device: S(body.device).slice(0, 120), off: pushOffOf_(rows).join(','), added_on: new Date() });
+      device: S(body.device).slice(0, LINE_MAX), off: pushOffOf_(rows).join(','), added_on: new Date() });
     return state();
   }
   if (action === 'push:delete') {

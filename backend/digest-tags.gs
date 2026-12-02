@@ -116,7 +116,7 @@ function digestTagMonth_(it, T) {
   }
   const k = digestSittingKey_(Object.assign({}, doc, q), digestTagYear_(it, T), own);
   const n = Math.max(own, (k && T.sittingLast[k]) || 0);
-  return n >= 1 && n <= 12 ? MONTH_NAMES[n - 1] : '';
+  return MONTH_NAMES[n - 1] || '';
 }
 function digestSittingKey_(r, year, m) {
   const ser = seriesOf_(m), lc = v => S(v).toLowerCase();
@@ -164,7 +164,7 @@ function digestTagDate_(q) {
   const named = /\s[\u2014\u2013]\s(\d{1,2})\s+([A-Za-z]{3,9})\s*$/.exec(S(q.name || ''));
   const mi = iso ? Number(iso[1]) : named ? MONTH_NAMES.findIndex(n => n.slice(0, 3).toLowerCase() === named[2].slice(0, 3).toLowerCase()) + 1 : 0;
   const day = iso ? Number(iso[2]) : named ? Number(named[1]) : 0;
-  return mi >= 1 && mi <= 12 && day >= 1 && day <= 31 ? { month: MONTH_NAMES[mi - 1], day: String(day) } : {};
+  return MONTH_NAMES[mi - 1] && day >= 1 && day <= new Date(Date.UTC(2000, mi, 0)).getUTCDate() ? { month: MONTH_NAMES[mi - 1], day: String(day) } : {};
 }
 /* `verifyTags_` (js/find-levels.js): checked against the scheme, machine-marked, and nothing it names undrawn (`figUndrawn_`, js/predicates-fig.js) */
 /* — beside its stems and the part it `uses`. */

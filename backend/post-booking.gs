@@ -310,7 +310,7 @@ function postAddLesson_(body, action, began) {
   if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
   /* NO PREFERENCE (owner, 28 Nov): no tutor named goes to the owner as an unpriced request, priced when a tutor takes it; a named tutor is still checked. */
   if (lessonOpenAsk_(body)) return postLessonRequest_(Object.assign({}, body, { guestName: personDisplayName(me), guestContact: S(me.email) || S(me.phone) }), action, began);
-  const it = { id: newId_('L-'), start: S(body.start).slice(0, ISO_MIN_LEN), rrule: S(body.rrule).slice(0, 120), // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  const it = { id: newId_('L-'), start: S(body.start).slice(0, ISO_MIN_LEN), rrule: S(body.rrule).slice(0, LINE_MAX), // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
     rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_).slice(0, 20) };
   const got = lessonShape_(me, body, it);
   if (got.error) return jsonOut(got);
@@ -358,13 +358,13 @@ function docketTake_(t, me, at, it) {
 const lessonOpenAsk_ = body => !S(body.tutorId) && (!S(body.tutor) || /^(no preference|any)$/i.test(S(body.tutor)));
 /* --- A REQUEST WITH NO TUTOR NAMED (owner, 28 Nov): a signed-in family's answers go to the owner with their name and contact; the owner makes it a lesson. */
 function postLessonRequest_(body, action, began) {
-  const name = S(body.guestName).slice(0, 80), contact = S(body.guestContact).slice(0, 120);
+  const name = S(body.guestName).slice(0, NAME_MAX), contact = S(body.guestContact).slice(0, LINE_MAX);
   if (!name || !contact) return jsonOut({ error: 'Your name and a phone number or email, so we can reply.', why: 'no-contact' });
   const owner = ownerEmail_();
   if (!owner) return jsonOut({ error: 'The request could not be sent: message us instead.' });
   const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
     ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Last lesson', S(body.end)], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
-    ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, 300));
+    ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX));
   notify(owner, 'Lesson request: ' + name, 'A family asked for a lesson with no preference of tutor: no tutor is named, so it is unpriced until one takes it.\n\n' + lines.join('\n') + '\n\nReply to them, then add it as a lesson.\n\n— @family.', 'bookings');
   return jsonOut({ success: true, requested: true });
 }
@@ -418,7 +418,7 @@ function postLessons_(body, action, began) {
 function postLessonPaid_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: 'Only the owner ticks a lesson paid.', why: 'admin-only' });
-  const term = S(body.term).slice(0, 60);
+  const term = S(body.term).slice(0, LINE_MAX);
   if (!term) return jsonOut({ error: 'Which term?' });
   let out = null;
   const early = withWriteLock_(() => {
@@ -445,7 +445,7 @@ function postLessonPaid_(body, action, began) {
 function postPlaceSave_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: 'Only the owner keeps places.', why: 'admin-only' });
-  const name = S(body.name).trim().slice(0, 80);
+  const name = S(body.name).trim().slice(0, NAME_MAX);
   if (!name) return jsonOut({ error: 'What is the place called?' });
   if (S(body.meet) && !lessonMeet_(body.meet)) return jsonOut({ error: 'An online place takes a Google Meet link (https://meet.google.com/...).' });
   let out = null;
@@ -454,7 +454,7 @@ function postPlaceSave_(body, action, began) {
     const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === S(me.person_id));
     let c = null; try { c = JSON.parse(S(row && row.lessons)); } catch (e) { c = null; }
     const list = c && Array.isArray(c.places) ? c.places : [], was = placeFindPure_(list, S(body.id), name);
-    const p = { id: was ? S(was.id) : newId_('PL-'), name, address: S(body.address).slice(0, 160),
+    const p = { id: was ? S(was.id) : newId_('PL-'), name, address: S(body.address).slice(0, NOTE_MAX),
       postcode: S(body.postcode).toUpperCase().slice(0, 10), meet: lessonMeet_(body.meet) };
     const why = lessonSave_(t, row, lessonsOfRow_(row), list.filter(x => x !== was).concat([p]));
     if (why) return jsonOut({ error: why });

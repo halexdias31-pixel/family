@@ -18,7 +18,7 @@ function lessonShape_(me, body, it, opts) {
   const mine = group.every(yours);
   if (!mine && !admin) return { error: 'You can book only for yourself or your own children.', why: 'not-yours' };
   /* THROUGH WHOM (owner, 28 Nov): @family, or another company's name; only an @family lesson is priced. */
-  const through = S(body.through || it.through).trim().slice(0, 60) || LESSON_US, ours = lessonOursPure_({ through });
+  const through = S(body.through || it.through).trim().slice(0, LINE_MAX) || LESSON_US, ours = lessonOursPure_({ through });
   /* ITS PLACE, one private record (placeId, else a place's name); Online carries the Meet link. */
   const place = placeFindPure_(allPlaces_(), S(body.placeId || it.placeId), S(body.place || body.venue));
   if (S(body.placeId) && !place) return { error: 'That place is not one of yours: add it first.' };
@@ -71,9 +71,9 @@ function lessonShape_(me, body, it, opts) {
   const ls = Object.assign({}, it, { kind: 'lesson', start: it.start, minutes, rrule: S(it.rrule), rdate: Array.isArray(it.rdate) ? it.rdate : [],
     exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], dates, term: S(plan.term.name), from, end,
     tutorId: S(tutor.person_id), learnerId: S(learner.person_id), learners: group.map(x => S(x.person_id)), payerId: S(payer.person_id), through, placeId: place ? S(place.id) : '',
-    subject: S(body.subject || it.subject).slice(0, 60), level: S(body.level || it.level).slice(0, 40),
+    subject: S(body.subject || it.subject).slice(0, LINE_MAX), level: S(body.level || it.level).slice(0, TAG_MAX),
     venue: lsVenue, room: lsRoom, meet,
     paid: {}, bookedAt: now }, ours ? { totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence } : {}, seat || {});
-  if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, 120);
+  if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, LINE_MAX);
   return { ls, tutor, learner };
 }
