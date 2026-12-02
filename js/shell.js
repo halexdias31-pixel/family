@@ -84,7 +84,7 @@ function paint() {
   const s = document.getElementById('s-stuff');
   if (!s) return;
   const asking = !USER && SIGN.step !== 'guest';
-  if (!asking) learnLoad_();
+  if (!asking) { learnLoad_(); learnSeed_(); }
   const all = asking ? [] : stuffItemsBuild_(), items = kept_(all), f = items.length > 1 ? nextFacet(items) : null;
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: least-noticing */
