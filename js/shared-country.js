@@ -1,8 +1,22 @@
 /* @family. — js/shared-country.js WHAT A COUNTRY DECIDES (money, place format, days, majority) AND THE TUTOR CARD; named to load before shared-forms (A–Z on the backend): a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/core.js ---------- */
 const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* THE LANGUAGE A PERSON READS (persons: each reads best in their own): their record's `language`, else the browser's, else English; only a
+   language the site has words in (WORDS_LANG, built by tools/words-lang.js). <html lang> follows it. because: persons */
+let langAt_ = null;
+function lang_() {
+  const have = typeof WORDS_LANG === 'object' ? WORDS_LANG : {};
+  let u = null; try { u = typeof USER === 'object' ? USER : null; } catch (e) { /* USER not yet declared */ }
+  const want = [u && u.language].concat(typeof navigator === 'object' ? (navigator.languages || [navigator.language]) : []);
+  let got = 'en';
+  for (const l of want) { const b = String(l || '').toLowerCase().split('-')[0]; if (b === 'en' || have[b]) { got = b; break; } }
+  if (got !== langAt_ && typeof document === 'object' && document.documentElement) document.documentElement.lang = got;
+  langAt_ = got;
+  return got;
+}
 function text_(key, vars) {
-  const w = WORDS_FILE[key];
+  const L = lang_() !== 'en' && WORDS_LANG[langAt_];
+  const w = (L && typeof L[key] === 'string') ? L[key] : WORDS_FILE[key];
   const s = typeof w === 'string' ? w : key;
   return vars ? s.replace(/\{(\w+)\}/g, (all, k) => (vars[k] == null ? all : String(vars[k]))) : s;
 }
