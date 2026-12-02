@@ -119,7 +119,9 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
    css/*.css, js/*.js and index.html are read; any finding fails, with no baseline. because: should */
 const REVEAL_JS = [[/<\/?(details|summary)\b/, '<details> or <summary>'], [/tag:\s*'(details|summary)'/, 'a details group'],
   [/addEventListener\(\s*'toggle'/, 'a toggle listener'], [/classList\.toggle\(/, 'a toggled class'], [/<\/?select\b|(tag|kind):\s*'select'/, 'a <select> drop-down (a chip row instead)'],
-  [/classList\.(add|remove)\(\s*'(open|closed|is-open|collapsed|expanded|shown|folded)'/, 'an open/closed class']];
+  [/classList\.(add|remove)\(\s*'(open|closed|is-open|collapsed|expanded|shown|folded)'/, 'an open/closed class'],
+  /* NO MORE, NO PAGES (should, 2 Dec: every choice the site offers is a choice about the things themselves): a long row is grouped into runs (shell.js runsOf_). */
+  [/data-do="(more|show-more|page|next-page|prev-page|load-more)"|text_\('(more|show-more|load-more|next-page|older|newer)'\)|\bSTUFF\.(more|page)\b/, 'a More or paging control (group the row instead)']];
 function reveals(read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')) {
   const out = [], files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f)).map(f => 'js/' + f).concat('index.html');
   files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
