@@ -47,10 +47,8 @@ on:
   # one has deployed the rest skip on the equal hash.
   schedule:
     - cron: '7,37 20,21,22 * * *'
-  # AND ANY backend change reaching main, so a fix never waits for the night (the hash skips an unchanged copy).
-  push:
-    branches: [main]
-    paths: ['backend/**', '.github/workflows/apps-script.yml']
+  # NOT ON PUSH (2 Dec): main takes many backend merges a day, each would mint a version and refill the 200 the
+  # owner had to clear by hand. One deploy a night; an urgent fix is dispatched by hand.
   # AND BY HAND, for an urgent fix, or a deploy whose fix was a secret rather than a commit.
   workflow_dispatch:
 
