@@ -94,8 +94,8 @@ const C = {
   'small-files': () => { const big = JS().filter(([, s]) => s.split('\n').length > 600).map(([p]) => p); return big.length ? 'over 600 lines: ' + big.join(', ') : ''; },
   /* least-noticing / true-now: a newer build swaps itself in, but never over an unsent answer. */
   'version-swap': () => { const s = rd('index.html'); return /window\.versionCheck_ =/.test(s) && /if \(!unsent\(\)\) return swap\(/.test(s) && /pageshow/.test(s) ? '' : 'index.html versionCheck_ no longer swaps in a newer build, waits on unsent answers, or listens for pageshow'; },
-  /* persons (few at once): answering a question, sign-in is the one word "Sign in". */
-  'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">Sign in<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than "Sign in" while a question is answered',
+  /* persons (few at once): answering a question, sign-in is the one word, the facts' own "name". */
+  'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">' \+ W_\('name'\) \+ '<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than the one word "name" while a question is answered',
   /* persons (choose within what carers allow): a carer sets the child's allowance — the one action, gated to a grown-up who is the child's
      accepted parent, kept in the child's own `allows` cell (the only place it is). */
   'carer-sets-allows': () => { const a = JSON.parse(rd('data/settings/kinds-posts/actions.json')).find(x => x.name === 'childAllows'), f = noComments(rd('backend/post-family.gs'));

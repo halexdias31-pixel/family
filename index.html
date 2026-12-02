@@ -226,7 +226,7 @@
     /* ONE LOADING STATE, BESIDE THE LOGO (owner, 17 Nov): the ring and a few words in the header's own line, never a card stacked over the screen; Try again only when the code itself is missing. */
     var admin = false;
     try { admin = typeof isAdmin === 'function' && isAdmin(); } catch (e) {}
-    b.innerHTML = '<span class="loading" role="status" aria-label="Loading"><span></span></span>'
+    b.innerHTML = '<span class="loading" role="status" aria-label="' + (typeof W_ === 'function' ? W_('change') : '') + '"><span></span></span>'
       + '<span>' + (codeHere ? 'Still loading' : 'Still loading \u00b7 <a href="">Try again</a>') + '</span>'
       + (admin ? '<span class="boot-why"> \u00b7 '
         + (codeHere ? 'Waiting for ' : 'Code missing' + (window.__gone && window.__gone.length ? ': ' + window.__gone.join(', ') : '') + '. ')
@@ -336,10 +336,5 @@
     setInterval(function () { if (up()) { clear(); } }, 500);
   })();
 </script>
-<noscript>
-  <p style="padding:2rem;text-align:center;color:#9a9a9a;font-family:monospace">
-    @family. needs JavaScript to run.
-  </p>
-</noscript>
 </body>
 </html>

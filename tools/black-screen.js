@@ -17,7 +17,7 @@ async function at(js) {
   const bad = [];
   const was = await at(null);
   if (!was.text) bad.push('the site as built shows no words (the check cannot tell a black screen from a broken page)');
-  const none = await at(t => t.replace(/const FACTS = \[[^\]]*\];/g, EMPTY));
+  const none = await at(t => t.replace(/const FACTS = \[[^\]]*\];/g, EMPTY).replace(/const FACT_WORDS = \[[^\]]*\];/g, 'const FACT_WORDS = [];'));
   if (none.text) bad.push('with no facts the page still says: ' + JSON.stringify(none.text.slice(0, 200)));
   if (none.choices) bad.push('with no facts the page still offers ' + none.choices + ' choice(s)');
   if (!/^rgb\(0, 0, 0\)$/.test(none.bg)) bad.push('with no facts the background is ' + none.bg + ', not black');
