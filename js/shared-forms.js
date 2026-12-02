@@ -11,7 +11,7 @@ const FORM_TESTS = {
   pics: v => [].concat(v || []).some(x => /^data:image\//i.test(String(x || ''))),
   yes: v => v === true || /^true$/i.test(String(v || '')),
   yesno: v => /^(yes|no)$/i.test(String(v || '').trim()),
-  rate: v => Number(v) > 0 && Number(v) < 1000,
+  rate: v => Number(v) > 0 && Number(v) < SHARED_SETTINGS.limits.rateMax,
 };
 function formGaps_(gaps, body) {
   const ok = t => { const [f, test] = t.split(':'); return FORM_TESTS[test](body[f]); };

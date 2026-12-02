@@ -99,7 +99,7 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 - Owner-only facts: ICO number and insurer; business socials; essay page numbers (4 Dec).
 - Docket signals (iPhone Shortcuts: alarm, charger, NFC, car) and Siri phrases: which first, and is the Shortcut set up on the phone?
 - Ideas at the end of the old queue: things that cycle with meals (water, tidy zone, walk): which, if any, become Docket lines?
-- Tutor rate cap: the most an hour may be (now: under £1000, the old check; 200 was a guess and is gone)?
+- Tutor rate cap: the most an hour may be (now: under £1000, the old check, kept once as settings.json limits.rateMax, listed in its `needs`; 200 was a guess and is gone)?
 - Note length: how long a kept note or error may be (now 300 characters; settings.json limits.needs.noteMax)?
 - Ledger: delete backup_docket_inbox / backup_sessions_lessons_29nov once their jobs end?
 
