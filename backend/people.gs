@@ -724,15 +724,9 @@ function netViewerSet_(row) {
 /* ---------- NO PRICE REACHES A CHILD (398) — the owner, 23 Oct: "Kids' profiles shouldn't be able to see tutors' prices." */
 /* Every reply meets it in `jsonOut`, and the kept doGet body before it is kept. A key here is emptied
    wherever it sits (an array to [], an object to {}, a figure deleted), so every `|| []` still holds. */
-const KID_PRICE_KEYS = ['rate', 'extraSeat', 'subjectMult', 'levelMult', 'subject_mult', 'level_mult', 'bestRate', 'concession', 'price', 'tutorPay',
-  'adminKeeps', 'pricePerChild', 'ticketChild', 'ticketAdult', 'travelPerChild', 'perHour', 'perSession',
-  'baseRate', 'perSeat', 'perSeatHour', 'perSeatSession', 'chargePerHour', 'hourlyWhole',
-  'multipliers', 'pricingRows', 'promoCodes', 'waitlistSeat',
-  'cost_per_hour', 'rate_per_hour', 'extra_seat_rate', 'price_per_child', 'ticket_child',
-  'ticket_adult', 'travel_per_child', 'price_total', 'tutor_pay', 'admin_profit', 'surcharge_per_hour'];
+const KID_PRICE_KEYS = KIND_PAGES.booking.groups.kidPriceKeys;
 /* THE CONFIG ROWS THAT PRICE A BOOKING — config.vars reaches every phone (`configPublic_`). */
-const KID_PRICE_VARS = ['M', 's', 'b', 'a', 'waitlist_extra_seat',
-  'travel_fee', 'card_fee_pct', 'card_fee_fixed', 'materials_markup'];
+const KID_PRICE_VARS = KIND_PAGES.booking.groups.kidPriceVars;
 /* WHAT A CHILD IS TOLD INSTEAD OF A PRICE, by a refused action and by the phone (`KID_ASK_PARENT`, core.js). */
 const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to book this one. Nothing was booked.';
 /* THE ACTIONS THAT SPEND MONEY are those whose kinds.json `posts` `roles` name member and not child (`permChildDenied_`). */

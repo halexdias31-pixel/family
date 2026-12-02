@@ -430,7 +430,6 @@ function lessonClashPure_(dates, minutes, others) {
 /* WHAT A VIEWER IS SENT (a child never sees a price; a child's data goes only to the child, their parents, the tutor and admins): `as` is
    'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's
    private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `meet` link (the Join button). Pure. */
-const LESSON_MONEY = ['totalPence', 'perLessonPence', 'seatPence', 'paid'];
 function lessonForViewerPure_(ls, as) {
   if (!ls || ITEM_CELL_KINDS.lessons.viewers.sees.indexOf(as) < 0) return null;
   const o = JSON.parse(JSON.stringify(ls));

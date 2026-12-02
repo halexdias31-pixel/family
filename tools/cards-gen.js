@@ -150,8 +150,10 @@ function letterParts() {
 /* EACH KIND'S PROFILE PAGES AND FIELD GROUPS (kinds/<kind>.json `pages`, `groups`): the backend's PROFILE_GROUPS, PRICING_FIELDS, ... come from here. */
 function pageParts() {
   const k = SD.kinds(), out = {}, noSay = o => Object.fromEntries(Object.entries(o || {}).filter(([n]) => n !== 'say' && n !== 'because'));
-  Object.keys(k).forEach(n => { if (k[n].pages || k[n].groups) out[n] = { pages: noSay(k[n].pages), groups: noSay(k[n].groups) }; });
-  return '/* from data/settings/kinds/<kind>.json pages, groups */\nconst KIND_PAGES = ' + JSON.stringify(out) + ';';
+  /* and the stored and cell kinds' (kinds-stored/, kinds-cells/), the same way: a list a kind keeps is said in its own file. */
+  const j = require('./lib/kinds-src.js').kindsJson(), all = Object.assign({}, j.stored || {}, j.cells || {}, k);
+  Object.keys(all).forEach(n => { if (all[n] && (all[n].pages || all[n].groups)) out[n] = { pages: noSay(all[n].pages), groups: noSay(all[n].groups) }; });
+  return '/* from data/settings/kinds/<kind>.json (and kinds-stored/, kinds-cells/) pages, groups */\nconst KIND_PAGES = ' + JSON.stringify(out) + ';';
 }
 function seatFieldParts() {
   const k = SD.kinds();

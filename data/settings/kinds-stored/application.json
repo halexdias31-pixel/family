@@ -19,5 +19,19 @@
  },
  "see": {
   "who": "self, admin"
+ },
+ "groups": {
+  "because": "once",
+  "say": "AN APPLICATION'S STATUSES IN ORDER, AND THE ONES STILL WAITING ON AN ADMIN (constants.gs APPLICATION_STATUSES, APPLICATION_OPEN).",
+  "statuses": [
+   "new",
+   "interview",
+   "approved",
+   "declined"
+  ],
+  "open": [
+   "new",
+   "interview"
+  ]
  }
 }
