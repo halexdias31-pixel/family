@@ -39,21 +39,12 @@
 name: Apps Script
 
 on:
-  push:
-    branches: [main]
-    # NOTHING ELSE TRIGGERS IT. A change to style.css has no business redeploying a backend, and a
-    # run that does nothing still costs a minute and still reports a status somebody has to read.
-    # backend/ and the site files the backend runs too (backend/files.json `../js/x.js`, unification 2). GitHub's filter cannot read
-    # files.json, so it takes all of js/ and the first step below skips a push whose changed js/ files are none of those.
-    paths:
-      - 'backend/**'
-      - 'js/**'
-      # and what cards-gen.gs and js/qaliases.js are built from, now they are not committed (owner, 30 Nov)
-      - 'data/settings/**'
-      - 'css/**'
-      - 'tools/**'
-      - '.github/workflows/apps-script.yml'
-  # AND BY HAND, for the case where a deploy failed and the fix is a secret rather than a commit.
+  # ONE DEPLOY A NIGHT, 21:00 LONDON (2 Dec): Apps Script keeps 200 versions and each deploy makes one, so
+  # per-push deploys hit the limit in days. Both UTC hours are listed and the first step keeps only the one that
+  # is 21:00 in London (GMT or BST). Unchanged files skip anyway (the hash check below).
+  schedule:
+    - cron: '0 20,21 * * *'
+  # AND BY HAND, for an urgent fix, or a deploy whose fix was a secret rather than a commit.
   workflow_dispatch:
 
 # ONE AT A TIME. Two pushes a minute apart would otherwise race, and the loser overwrites the winner
@@ -79,6 +70,10 @@ jobs:
       - name: Is this push the backend's (backend/, the workflow, or a js/ file backend/files.json names)
         id: ours
         run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "$(TZ=Europe/London date +%H)" = "21" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "::notice::Skipped: not 21:00 in London."; fi
+            exit 0
+          fi
           if [ "${{ github.event_name }}" != "push" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           go=$(CHANGED="$changed" node -e '
