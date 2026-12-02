@@ -9,7 +9,7 @@ const STUFF = { filters: [], at: 0, list: false, span: null, pick: '', make: '' 
 const FEW_ = () => (SHARED_SETTINGS.notice || {}).few || 1;
 const cutOf_ = l => { const n = FEW_(), size = Math.ceil(l.length / n), out = []; for (let i = 0; i < l.length; i += size) out.push(l.slice(i, i + size)); return out; };
 const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
-/* THE GROUPS: shared first (groups of groups, cut in their own order, said by their names when two or three, else first – last); else A–Z runs. */
+/* THE GROUPS: shared first (groups of groups, cut in their own order, said by their names when two or three, else first – last); else A–Z runs. because: should+persons */
 const groupsOf_ = (l, say, share) => { if (Array.isArray(share)) { for (const sh of share) { const r = groupsOf_(l, say, sh); if (r.shared) return r; } return groupsOf_(l, say, null); }
   const g = new Map(); if (share) l.forEach(v => { const h = share(v); if (!h) return; if (!g.has(h.k)) g.set(h.k, { say: h.say, at: h.at, vals: [] }); g.get(h.k).vals.push(v); });
   const all = [...g.values()], none = l.filter(v => !share || !share(v));
