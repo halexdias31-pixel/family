@@ -87,7 +87,7 @@ async function run() {
     });
     if (!Object.keys(kept).length) console.warn('::warning::term-dates: no academic year for ' + cc + ' had ' + MIN_ + ' councils agreeing (' + per.length + ' of ' + pages.length + ' pages read); the kept dates stand');
     const was = out.countries[cc] || { years: {} };
-    out.countries[cc] = Object.keys(kept).length ? { councils: per.length, of: pages.length, years: { ...was.years, ...kept } } : was;
+    out.countries[cc] = Object.keys(kept).length ? { years: { ...was.years, ...kept } } : was;
     console.log('term-dates: ' + cc + ' ' + per.length + '/' + pages.length + ' council pages read; years ' + Object.keys(kept).join(', '));
   }
   fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
