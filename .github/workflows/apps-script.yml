@@ -94,8 +94,15 @@ jobs:
       # PINNED. clasp 3 changed its authentication and its flags; an unpinned `@latest` would turn a
       # working deploy into a broken one on somebody else's release schedule, with no commit here to
       # explain it.
+      # A REGISTRY BLIP IS RETRIED, NOT A RED NIGHT (2 Dec: a 404 on one transitive tarball failed the run).
+      # A fresh cache each try, so a half-fetched or poisoned entry is never reused.
       - name: Install clasp
-        run: npm install -g @google/clasp@2.4.2
+        run: |
+          for i in 1 2 3 4; do
+            npm install -g @google/clasp@2.4.2 --no-audit --no-fund --prefer-online && exit 0
+            echo "::warning::clasp install failed (try $i), retrying"; npm cache clean --force; sleep $((i * 20))
+          done
+          exit 1
 
       # ---------- CLASP IS THE ONE DEPLOY ROUTE (owner, 30 Nov) -------------------------------------
       # The editor's pullFromGitHub fallback is retired: the generated files (backend/cards-gen.gs, and js/qaliases.js's QALIAS block) are built here

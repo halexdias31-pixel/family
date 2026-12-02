@@ -149,8 +149,8 @@ function profileOf_(r) {
   const out = { avatar: S(r.avatar), role: S(r.role) };
   PROFILE_EDITABLE.concat(PROFILE_READONLY).forEach(f => {
     out[f] = f.match(/^(m|tu|w|th|f|sa|su)\d\d$/) ? (avail[f] ? 'TRUE' : '')
-           : PHOTO_FIELD.test(f) ? S(photos[f])
-           : JOB_FIELD.test(f) ? S(jobs[f])
+           : PHOTO_FIELD.test(f) ? photos.photos
+           : JOB_FIELD.test(f) ? jobs.jobs
            : QUAL_FIELD.test(f) ? S(quals[f])
            : f === 'venues_ok' ? venuesFor_(r, read(TAB.venues).rows).join(', ')
            : f === 'date_of_birth' ? S(dobIn(dob))
