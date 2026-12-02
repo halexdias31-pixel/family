@@ -44,8 +44,7 @@ async function kaikki(lemma, lang) {
   return got.size === 1 ? [...got][0] : null;
 }
 
-async function one(lang) {
-  const words = WJ.words || {}, lemmas = [...new Set(Object.values(words).map(lemmaOf).filter(Boolean))];
+async function pickAll(lemmas, lang) {
   const senses = {}, found = {};
   for (let i = 0; i < lemmas.length; i += BATCH) for (const b of await ask(lemmas.slice(i, i + BATCH), LANG_ITEM[lang])) {
     const en = b.en.value; (senses[en] = senses[en] || new Set()).add(b.s.value);
@@ -56,30 +55,59 @@ async function one(lang) {
   for (const l of lemmas) if (senses[l] && senses[l].size === 1 && found[l] && found[l].size === 1) pick[l] = [...found[l]][0];
   const rest = lemmas.filter(l => !pick[l]);
   for (let i = 0; i < rest.length; i += 8) await Promise.all(rest.slice(i, i + 8).map(async l => { const t = await kaikki(l, lang); if (t) pick[l] = t; }));
+  return pick;
+}
+/* THE FACTS' OWN WORDS (FACT_WORDS, tools/facts-gate.js) in the language, by the same two sources and the same one-clear-translation rule. */
+const FG = require('./facts-gate.js');
+const factWords = () => { try { return FG.words(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'))); } catch (e) { return []; } };
+async function one(lang) {
+  const words = WJ.words || {}, fw = factWords();
+  const pick = await pickAll([...new Set(Object.values(words).concat(fw).map(lemmaOf).filter(Boolean))], lang);
+  const facts = {};
+  for (const w of fw) if (pick[w]) facts[w] = pick[w];
   const out = {};
   for (const [k, v] of Object.entries(words)) {
     const l = lemmaOf(v), t = l && pick[l];
     if (!t) continue;
     out[k] = /^\p{Lu}/u.test(v.trim()) ? t[0].toLocaleUpperCase(lang) + t.slice(1) : t;
   }
-  return out;
+  return { words: out, facts };
+}
+
+/* WHAT SHOWS ON SCREEN: each fact word the page says (a literal W_('…') in js/), and in each language W_ gives its word there or, with
+   none, the English one, never '' (a fact word with no translation falls back visibly; the build stops otherwise). because: persons */
+function onScreen(factsLang) {
+  const said = new Set();
+  for (const f of fs.readdirSync(path.join(ROOT, 'js'))) if (f.endsWith('.js'))
+    for (const m of fs.readFileSync(path.join(ROOT, 'js', f), 'utf8').matchAll(/\bW_\(\s*'([^']+)'\s*\)/g)) said.add(m[1]);
+  const fw = factWords(), shown = [...said].filter(w => fw.includes(w)).sort();
+  const vm = require('vm'), FB = FG.block([], fw);
+  for (const lang of Object.keys(factsLang)) {
+    const ctx = { WORDS_LANG: {}, FACT_WORDS_LANG: factsLang, lang_: () => lang }; ctx.WORDS_LANG[lang] = {};
+    vm.runInNewContext(FB + 'this.W_ = W_;', ctx);
+    const gone = shown.filter(w => !ctx.W_(w));
+    if (gone.length) throw new Error('words-lang: ' + lang + ' W_ shows nothing for ' + gone.join(', '));
+    const n = shown.filter(w => factsLang[lang][w]).length;
+    console.log('words-lang: ' + lang + ' on screen ' + n + '/' + shown.length + ' fact words (' + (shown.length ? 100 * n / shown.length : 100).toFixed(1) + '%), fact words ' + Object.keys(factsLang[lang]).length + '/' + fw.length + '; the rest show in English');
+  }
 }
 
 async function run() {
-  const all = {};
+  const all = {}, facts = {};
   for (const lang of WJ.languages || []) {
     if (!LANG_ITEM[lang]) throw new Error('words-lang: no Wikidata item for language ' + lang + ' (add it to LANG_ITEM)');
     const file = path.join(ROOT, 'data/settings/words.' + lang + '.json');
-    let words;
-    try { words = await one(lang); writeIfChanged(file, JSON.stringify({ _about: 'BUILT by tools/words-lang.js from Wikidata lexemes; never edit, never committed.', because: 'world:wikidata', words }, null, 1) + '\n'); }
-    catch (e) { words = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).words : {}; console.log('words-lang: ' + lang + ' not fetched (' + e.message + '); ' + (Object.keys(words).length ? 'kept the last copy' : 'English stays')); }
-    all[lang] = words;
+    let words, fl;
+    try { ({ words, facts: fl } = await one(lang)); writeIfChanged(file, JSON.stringify({ _about: 'BUILT by tools/words-lang.js from Wikidata lexemes; never edit, never committed.', because: 'world:wikidata', words, facts: fl }, null, 1) + '\n'); }
+    catch (e) { const o = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}; words = o.words || {}; fl = o.facts || {}; console.log('words-lang: ' + lang + ' not fetched (' + e.message + '); ' + (Object.keys(words).length ? 'kept the last copy' : 'English stays')); }
+    all[lang] = words; facts[lang] = fl;
     const n = Object.keys(WJ.words || {}).length;
     console.log('words-lang: ' + lang + ' ' + Object.keys(words).length + '/' + n + ' texts (' + (100 * Object.keys(words).length / n).toFixed(1) + '%)');
   }
-  writeIfChanged(path.join(ROOT, 'js/words-lang.js'), '/* BUILT by tools/words-lang.js (data/settings/words.<lang>.json); never edit, never committed. */\nconst WORDS_LANG = ' + JSON.stringify(all) + ';\n');
+  writeIfChanged(path.join(ROOT, 'js/words-lang.js'), '/* BUILT by tools/words-lang.js (data/settings/words.<lang>.json); never edit, never committed. */\nconst WORDS_LANG = ' + JSON.stringify(all) + ';\nconst FACT_WORDS_LANG = ' + JSON.stringify(facts) + ';\n');
+  onScreen(facts);
 }
 module.exports = { run };
 if (require.main === module) run().catch(e => { console.error(e); process.exit(1); });
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/words.json"], "writes": ["data/settings/words.*.json", "js/words-lang.js"]};
+module.exports.io = {"reads": ["data/settings/words.json", "data/settings/axioms.json"], "writes": ["data/settings/words.*.json", "js/words-lang.js"]};
