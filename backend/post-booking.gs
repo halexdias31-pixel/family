@@ -197,7 +197,7 @@ function moveJoinRefusal_(j, jobId, role, me, before, body) {
 /* THE NEW TERMS AN Edit OR Request CARRIES, written to the job's cells — never a price: only `serverPrice_` makes one (owner, 17 Nov). */
 function moveEdits_(t, j, act, body) {
   if ((act === ACT.EDIT || act === ACT.REQUEST) && body.edits) {
-    /* AN EDIT NAMES THE JOB'S OWN COLUMNS (the schema's words, no second name for them). */
+    /* AN EDIT NAMES THE JOB'S OWN COLUMNS (the schema's words, no second name for them). because: word:derive (a second name for a column is work that helps nobody) */
     const MAY = ['subject', 'level', 'weekday', 'start_time', 'venue', 'max_students'];
     Object.keys(body.edits).forEach(k => {
       const v = body.edits[k];

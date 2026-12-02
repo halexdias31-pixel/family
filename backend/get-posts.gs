@@ -32,7 +32,7 @@ function getCalendar_(meAskedId, viewerIsAdmin, vis, payload) {
     payload.exams.forEach(x => { examOn[S(x.personId) + '|' + S(x.date)] = true; });
     read(TAB.people).rows.forEach(r => {
       if (!maySee(r.person_id)) return;
-      /* THE COLUMN NAMES THE EXAM: exam_small_date is the Small exam. */
+      /* THE COLUMN NAMES THE EXAM: exam_small_date is the Small exam (person.json groups.dates). because: word:derive (the schema's words, read not retyped) */
       ['exam_small_date', 'exam_big_date'].forEach(col => {
         const size = col.split('_')[1], kind = 'exam', label = size[0].toUpperCase() + size.slice(1) + ' exam';
         const d = sheetDate(r[col]);
