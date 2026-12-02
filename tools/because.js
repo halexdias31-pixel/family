@@ -34,7 +34,7 @@ function brute(A, S = {}, bad = []) {
   const ok = new Set();
   /* word:<w> is a base word, or resolves to the fact that defines w inside its says (tools/base-words.js defines). */
   [].concat(A.base || [], Object.keys(require('./base-words.js').defines(A))).forEach(w => ok.add('word:' + w.replace(/ /g, '-')));
-  Object.keys(A).filter(k => k[0] !== '_' && k !== 'base').forEach(k => { if (A[k].from != null) bad.push(`derived entry in axioms.json: ${k}`); else ok.add(k); });
+  Object.keys(A).filter(k => k[0] !== '_' && k !== 'base' && k !== 'senses').forEach(k => { if (A[k].from != null) bad.push(`derived entry in axioms.json: ${k}`); else ok.add(k); });
   Object.keys(S).filter(k => k.startsWith('world:')).forEach(k => ok.add(k));
   return ok;
 }
