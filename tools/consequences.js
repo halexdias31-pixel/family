@@ -65,6 +65,25 @@ const C = {
   'stages-agree': () => libRule('agree'),
   /* events: a payment's due date is the first lesson's; no payment on the site. */
   'no-payment': () => { const hit = JS().filter(([, s]) => /stripe|paypal|checkout\.|payment_intent/i.test(noComments(s))).map(([p]) => p); return hit.length ? 'payment code in ' + hit.join(', ') : ''; },
+  /* should (know, do): a repeating record is asked as did-you and every answer, signed in, is kept on the person's own submissions. */
+  'learn-keep': () => { const s = rd('js/learn.js'); return !/function learnHabit_\(/.test(s) ? 'js/learn.js has no learnHabit_' : !/learnKeep_\s*=|function learnKeep_\(/.test(s) ? 'js/learn.js has no learnKeep_' : ''; },
+  /* persons (marks that mean): long answers marked by code against their scheme's criteria. */
+  'marks-mean': () => fs.existsSync(path.join(ROOT, 'js/mark-levels.js')) && /learnCriteria_\(/.test(rd('js/learn.js')) ? '' : 'js/mark-levels.js or learn.js learnCriteria_ is gone',
+  /* world (true-now on drawings): the key's points must lie on the line as drawn, sampled along it. */
+  'line-as-drawn': () => /const learnLineOk_ = [^\n]*\[0, 0\.25, 0\.5, 0\.75, 1\]/.test(rd('js/learn.js')) ? '' : 'js/learn.js learnLineOk_ no longer samples the line as drawn',
+  /* learn (across visits): the person's kept answers seed what is tried at load. */
+  'learn-seed': () => /function learnSeed_\(\)[\s\S]{0,400}submissions\s*\|\|\s*\{\}\)\.mine/.test(rd('js/learn.js')) ? '' : 'js/learn.js learnSeed_ no longer reads submissions.mine',
+  /* owner-worry: checks run in CI on every PR and push; Pages deploys only after Checks passed. */
+  'ci-gates': () => { const c = rd('.github/workflows/checks.yml'), p = rd('.github/workflows/pages.yml');
+    return !/^\s+pull_request:/m.test(c) || !/^\s+push:/m.test(c) ? 'checks.yml no longer runs on every PR and push' : !/workflow_run:[\s\S]*workflows: \[Checks\]/.test(p) || !/conclusion == 'success'/.test(p) ? 'pages.yml may deploy without green Checks' : ''; },
+  /* owner-worry: a trigger whose function is gone is deleted when triggers are installed, none named by hand. */
+  'triggers-tidy': () => /typeof globalThis\[fn\] !== 'function'\) ScriptApp\.deleteTrigger/.test(rd('backend/setup.gs')) ? '' : 'backend/setup.gs installTriggers_ no longer drops triggers whose function is gone',
+  /* small: no js file over 600 lines (the largest was 506, 2 Dec). */
+  'small-files': () => { const big = JS().filter(([, s]) => s.split('\n').length > 600).map(([p]) => p); return big.length ? 'over 600 lines: ' + big.join(', ') : ''; },
+  /* least-noticing / true-now: a newer build swaps itself in, but never over an unsent answer. */
+  'version-swap': () => { const s = rd('index.html'); return /window\.versionCheck_ =/.test(s) && /if \(!unsent\(\)\) return swap\(/.test(s) && /pageshow/.test(s) ? '' : 'index.html versionCheck_ no longer swaps in a newer build, waits on unsent answers, or listens for pageshow'; },
+  /* persons (few at once): answering a question, sign-in is the one word "Sign in". */
+  'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">Sign in<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than "Sign in" while a question is answered',
 };
 
 /* THE KEPT CHECKS CI RUNS: build steps of the fast set, named steps and the loop of checks.yml. */
