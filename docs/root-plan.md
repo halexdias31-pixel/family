@@ -65,14 +65,21 @@ use; plain facts such as dates may stay as cited world facts).
 - *Level from paper facts* (`should`: fewest steps): questions with no `level` to take it from their exam via isced.json school.uk; not yet built.
 
 ## Consequence pass (owner, 1 Dec: no fact may lie dormant)
-Cursor: **noticing-time** next (done: `should`, `persons`). Each consequence: met, or not met + where.
+Cursor: **derived entries** next, from `least-noticing` (done: `should`, `persons`, `noticing-time`, `world`, `number`). Each consequence: met, or not met + where.
 - `should` — one word, one sense: 9 keys held a text another key already held (Open ×3, Remove ×5, Close, Share, Delete). **Met** now: moved to `aliases`; tools/words.js refuses one text under two keys (the `_about`'s tools/one-word.js never existed). Synonyms (two texts, one sense) are not checked by code: not met.
-- `should` — four viewers: the backend gate sends a child's data only to child, parents, tutors, admins (met). Field limits are only `see.hide` prices/admin (js/access.js): **not met** for "teachers only what serves teaching" and "keeper only what keeping needs" — kinds.json has no per-field end (teaching / looking after / keeping), so tutors and admins see every field sent.
+- `should` — four viewers: **met** (2 Dec). Each kind's and field's end is derived (tools/kinds.js endsOf, fieldEndsOf); what each role is sent on rows it is no party to (`roles.serves`) is derived from the four viewers (the see roles) and the kinds open to each (tools/kinds.js servesOf; `own` the person's alone, `exchange` by `may.prices`); items.gs and js/access.js filter by it. The keeper is still sent all.
 - `should` — know, do, notice, habit, character: marking only knowledge; no record of what a person does again and again (typed answers stay in the page, see above): not met.
 - `persons` — languages: words.json is English only, `<html lang="en">`; no per-language words file nor fallback. **Not met**: needs `words.<lang>.json` read by the person's language, falling back to English per key.
-- `persons` — child by law where they are: age of majority typed twice (js/access.js `ADULT_AGE_`, backend/people.gs `>= 18`), not from laws.json by country. **Not met.**
+- `persons` — child by law where they are: **met** — one fact, settings.json `majority.age` by country with its statute, read by `adultAge_` (js/shared.js) both sides.
 - `persons` — child chooses within what carers allow: no carer-set allowance on a child's choices found in js/ or backend/. **Not met.**
 - `persons` — a thing belongs with its end: kinds carry no end (see "Grouping by end"). Not met.
 - `persons` — notice few things at once / large enough / fingertip: tools/css-rules.js checks layout in the build (met as far as its rules go).
 - `persons` — marks that mean: essays marked by code against criteria — no criteria marking exists (grep criteria/rubric: none). Not met.
 - `persons` — agree in return for something: shop/prices (data/settings/shop.json, `prices` hidden from children) met.
+- `noticing-time` — **met**: no motion (style.css sets every transition and animation to none), no message that hides itself on a timer, no time limit on a question; the only timers are the load watchdog (index.html) and Find's 700 ms prefetch, neither shown.
+- `world` — things in a place at a time: **met** for events (bookings and lessons carry a time and venue; one zone, settings.json `tz`). Change takes time: facts that change carry the date they were checked (settings.json calendar.exams `say`); **not met** for the 11+ date (no one published rule; marked "not verified").
+- `world` — true-now on drawings: the drawing marker accepted a stretched copy shifted along the key's line (line/through, line/direction checked the infinite line). **Met** now: the key's points must lie on the line as drawn (js/learn.js learnLineOk_); 316/316 generated examples pass, 316/316 stretched-and-shifted copies fail.
+- `number` — **met** for questions: numbers come from each level's largest (qgen `gen.largest`) and answers are worked out by code (tools/lib/qgen.js). **Not met** in the site's own settings: hand-typed numbers remain (docs/arbitrary.md, 169 by tools/arbitrary-scan.js, which may only fall).
+
+### Open owner decision
+- Essays (`persons`: marks that mean; owner 29 Nov: drawn answers marked mechanically, never by an AI) may need their text, with no names, sent to an AI service to be marked against criteria. **Not built; the owner decides** (lawful: a child's work leaving the site; pays: its cost).
