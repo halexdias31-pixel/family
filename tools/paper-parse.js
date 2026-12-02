@@ -214,6 +214,7 @@ function mintFrom(all, chain, school) {
   all.forEach(r => { const m = /^P-([A-Z]+)-([0-9A-Z]+)-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return;
     if (!kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); if (!board.has(m[1])) board.set(m[1], r); if (r.subject) subjects.add(r.subject); });
   const quals = (chain && chain.qualifications) || [], exams = (school && school.exams) || {};
+  const levels = (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).levels || {}).list || [];
   /* the cover read: the register's subjects and the held subjects found on it (longest first), the stage whose exam it names, its tier */
   function cover(bid, text) {
     const t = ' ' + String(text || '').slice(0, 4000).toLowerCase().replace(/\s+/g, ' ') + ' ', f = flat(t), out = {};
@@ -225,6 +226,10 @@ function mintFrom(all, chain, school) {
     if (sub) out.subject = [...subjects].find(h => short(h, sub)) || sub.replace(/\b[a-z]/g, c => c.toUpperCase());
     const stage = Object.keys(exams).filter(k => f.includes(flat(exams[k])) || mine.some(q => flat(q.type).includes(flat(exams[k])) && t.includes(String(q.subject).toLowerCase()) && f.includes(flat(q.type))));
     if (stage.length === 1) Object.assign(out, { key_stage: stage[0], level: exams[stage[0]], band_type: 'stage', band_value: exams[stage[0]] });
+    /* else a level of the settings ladder named on the cover, of one stage ("AS GEOGRAPHY": AS, KS5); a short name only in its own capitals */
+    else { const raw = String(text || '').slice(0, 4000), named = n => n.length <= 3 ? new RegExp('(?:^|[^A-Za-z])' + n.replace(/[^A-Za-z0-9]/g, '\\$&') + '(?![A-Za-z])').test(raw) : t.includes(' ' + n.toLowerCase() + ' ');
+      const lv = levels.filter(L => (L.stages || []).length === 1 && L.ladder !== false && [L.level].concat(L.says || []).some(named));
+      if (lv.length === 1) Object.assign(out, { key_stage: lv[0].stages[0], level: lv[0].level, band_type: 'stage', band_value: lv[0].level }); }
     const tier = /\b(higher|foundation) tier\b/.exec(t); if (tier) out.tier = tier[1][0].toUpperCase() + tier[1].slice(1);
     const b = board.get(bid), reg = mine[0];
     out.exam_board = b && b.exam_board || bid; out.company = b && b.company || (reg ? reg.board : bid);
