@@ -120,6 +120,7 @@ function paint() {
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = !!USER || !!one;
   s.innerHTML = signRow_(!!one)
     + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(chipName_(all, { field: x.field }, x.value)) + ' ×</button>').join(' ') + '</p>' : '')
+    + allowsPart_()
     /* THE CHOSEN RECORD IS A CHIP, underlined, ×: the view is that one record and what follows from it. because: should */
     + (picked ? '<p class="chips"><button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + ' ×</button></p>' + card_(picked, [], false, true) : '')
     + (!picked && f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + fewOf_(facetValues(items, f)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ') + (fewOf_(facetValues(items, f)).more ? morePart_() : '') + '</p>' : '')
@@ -129,6 +130,18 @@ function paint() {
     + (picked ? '' : one ? '<p class="chips"><span>' + (STUFF.at + 1) + ' / ' + items.length + '</span> <button type="button" data-do="next">' + esc(text_('next')) + ' ›</button> <button type="button" data-do="list">' + esc(text_('list')) + '</button></p>' + card_(one, same, true)
       : shown.map(x => card_(x, same)).join('') + (cards.more ? '<p class="chips">' + morePart_() + '</p>' : ''));
 }
+/* A CARER LETS A CHILD SEE ONLY WHAT IS CHOSEN (persons: a child chooses within what those who look after them allow): with Find's choices
+   made, each of their children (payload `family`, relation child) is a chip that keeps those choices as the child's limits; a child with
+   limits also has one that lifts them. The same choose-and-narrow as Find; no screen of its own. because: persons */
+const carerKids_ = () => (USER && Array.isArray(DATA.family) ? DATA.family : []).filter(c => c.relation === 'child');
+const allowsPart_ = () => { const kids = carerKids_(); if (!kids.length) return '';
+  const b = (c, how) => '<button type="button" data-do="allow" data-c="' + esc(c.personId) + '" data-how="' + how + '">' + esc(text_('allows-' + how, { name: c.title || c.handle || '' })) + '</button>';
+  const row = kids.map(c => (STUFF.filters.length ? b(c, 'only') : '') + ((c.allows || []).length ? ' ' + b(c, 'all') : '')).join(' ').trim();
+  return row ? '<p class="chips">' + row + '</p>' : ''; };
+const allowSet_ = el => { const c = carerKids_().find(k => k.personId === el.dataset.c); if (!c) return;
+  const allows = el.dataset.how === 'only' ? STUFF.filters.map(f => ({ field: f.field, value: f.value })) : [];
+  api({ action: 'childAllows', personId: USER.personId || '', childId: c.personId, allows: JSON.stringify(allows) })
+    .then(d => { if (d && d.success) { c.allows = d.allows || []; paint(); } }).catch(() => {}); };
 const go = () => paint();
 const DO_ = {
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
@@ -140,6 +153,7 @@ const DO_ = {
   make: el => { STUFF.make = el.dataset.k; paint(); },
   unmake: () => { STUFF.make = ''; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
+  allow: el => allowSet_(el),
   signout: () => signOut_(),
   /* DEPTH BEFORE BREADTH (learn): when Next comes round past the last question, those answered wrong are asked again. because: should+persons (should asks that a child taught grows as much as possible) */
   next: () => { STUFF.at++; const it = joinedOf_(kept_(stuffItemsBuild_()));

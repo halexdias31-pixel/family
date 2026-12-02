@@ -230,6 +230,8 @@ function familyOf_(me) {
     handle: S(r.handle), image: S(r.photo) || '',
     /* THE FIGURE, ONLY WHEN IT IS THE FACE (`faceFig_`). § */
     avatar: faceFig_(r).avatar,
+    /* A CHILD'S LIMITS, to the carers who set them (postChildAllows_). because: persons */
+    ...(rel === 'child' ? { allows: allowsOf_(r) } : {}),
   });
   /* Once each, and never yourself — a row linked to itself by a slip in the sheet would
      otherwise draw your own card a second time under "Your child". */

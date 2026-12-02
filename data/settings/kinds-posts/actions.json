@@ -147,6 +147,11 @@
   "feature": true
  },
  {
+  "name": "childAllows",
+  "handler": "postChildAllows_",
+  "roles": "grownUp"
+ },
+ {
   "name": "lessonPaid",
   "handler": "postLessonPaid_",
   "roles": "signedIn"
