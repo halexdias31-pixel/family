@@ -1,4 +1,4 @@
-/* @family. — js/library-words.js THE LIBRARY'S PRIVATE HALF, ASKED FOR AS IT IS OPENED: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/library-words.js THE LIBRARY'S PRIVATE HALF, ASKED FOR AS IT IS OPENED: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ================= THE LIBRARY'S PRIVATE HALF, ASKED FOR AS IT IS OPENED (397) =================
    `lib_has` names a row's fields the Ledger holds; they arrive onto the row, kept for the visit, gone at sign-out. */
 const LIB = { pending: new Set(), flying: new Set(), gone: new Set(), failed: '',
