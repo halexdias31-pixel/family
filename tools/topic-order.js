@@ -7,7 +7,7 @@
    a cited heading, for those of the statements under it).
    The concept with most votes in the topic's own web wins (a tie: the one met first). A topic with no vote links to the concept whose
    definition names it (its name is the topic's label or an alias, a plural as its singular). Otherwise unlinked: it keeps its share order
-   and is counted. Writes js/topic-order.js (built, not committed: js/.gitignore). because: should+persons (should asks that a child taught grows as much as possible) */
+   and is counted. Writes js/topic-order.js (built, not committed: js/.gitignore). because: word:child+word:become (should asks that a child taught grows as much as possible) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');

@@ -3,7 +3,7 @@
    iPhone 13, signed in as the admin, against each payload shape the backend may send (the one that says whose it is, `familyFor`, and one
    from a backend that does not): Find holds every kind the payload and the admin's asks hold rows of (Docket, Profiles, films, posts, ...),
    and the viewer is still signed in. And a payload the backend built for nobody (`familyFor` '', its token unknown) never shows a guest's
-   view under the admin's name: the PIN is asked again. `--prove` breaks each and fails unless caught. Run in CI (checks.yml). because: persons */
+   view under the admin's name: the PIN is asked again. `--prove` breaks each and fails unless caught. Run in CI (checks.yml). because: word:shows */
 'use strict';
 const { main } = require('./lib/gen.js');
 const SB = require('./lib/site-browser.js');

@@ -1,4 +1,4 @@
-/* @family. — digest.gs A LEARNER'S DAY FOLDED (the History card), the emails' inks; the Sunday parent email itself retired (owner, 1 Dec: it need not keep running). because: should+persons (should asks that a child taught grows as much as possible) § */
+/* @family. — digest.gs A LEARNER'S DAY FOLDED (the History card), the emails' inks; the Sunday parent email itself retired (owner, 1 Dec: it need not keep running). because: word:child+word:become (should asks that a child taught grows as much as possible) § */
 
 /* ---------- WHAT A WEEK IS: MONDAY 00:00 TO SUNDAY 23:59, LONDON § */
 function digestDay_(now) {
@@ -33,7 +33,7 @@ function digestLearners_(week, subRows) {
     (fresh ? L.fresh : L.again).push(item);
   });
 
-  /* because: world (questions in the order they were answered) */
+  /* because: word:time (questions in the order they were answered) */
   const order = (a, b) => (a.last < b.last ? -1 : a.last > b.last ? 1 : a.label < b.label ? -1 : a.label > b.label ? 1 : 0);
   Object.keys(per).forEach(pid => {
     const L = per[pid];
@@ -162,7 +162,7 @@ function digestSummary_(items, days, lib, week) {
   const said = sentence.length ? sentence[0].charAt(0).toUpperCase() + digestAnd_(sentence).slice(1) + '.' : '';
   /* THE TOPICS (`digestTopicOf_`), in the order they were first met in the week (events); a paper's bare subject only when nothing in the week has a topic of its own. */
   const tally = {}, subj = {};
-  /* because: world (topics in the order first met) */
+  /* because: word:time (topics in the order first met) */
   (items || []).slice().sort((a, b) => S(a && a.last) < S(b && b.last) ? -1 : S(a && a.last) > S(b && b.last) ? 1 : 0).forEach(q => {
     const T = digestTopicOf_(q, digestLibRow_(lib && lib.rows ? lib : null, q && q.key));
     T.list.forEach(t => { const into = T.own ? tally : subj; into[t] = (into[t] || 0) + 1; });
@@ -250,7 +250,7 @@ function removeWeeklyDigest() {
 }
 /* ---------- HISTORY (owner, 18 Nov): one learner's one day, by the Sunday email's own fold and summary over {start: d, end: d}.
    Seen by the learner, a parent they accepted, a tutor booked with them and the admin (`workFileMaySee_`). */
-/* because: world (one learner's one day) */
+/* because: word:day (one learner's one day) */
 function postHistory_(body) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id)) return jsonOut({ success: false, message: text_('err-sign-in-first') });
@@ -282,5 +282,5 @@ function postHistory_(body) {
                              how: digestHow_(q.verdict), mark: (/(\d+\/\d+)$/.exec(q.verdict) || [])[1] || '', again: L.again.indexOf(q) !== -1 })) });
 }
 
-/* A SUNDAY TRIGGER STILL BOOKED (the email retired, 1 Dec) removes itself when it fires. because: should (the keeper answers for the site and is a person it should help) */
+/* A SUNDAY TRIGGER STILL BOOKED (the email retired, 1 Dec) removes itself when it fires. because: word:keeper (the keeper answers for the site and is a person it should help) */
 function weeklyDigestRun() { removeWeeklyDigest(); }

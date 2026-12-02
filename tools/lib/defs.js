@@ -4,7 +4,7 @@
    - depth and order: a concept after all its parts (depth = 1 + its deepest part); among one depth, the one more concepts are built on first;
    - group: the concepts that share their deepest part (the genus they are made from), named by that part's name.
    Errors (returned, the step fails on them): a part that is no concept, a circular definition, a concept the premise does not reach.
-   because: should+persons (should asks that a child taught grows as much as possible) */
+   because: word:child+word:become (should asks that a child taught grows as much as possible) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
@@ -24,7 +24,7 @@ function names(D, sub) {
   return out;
 }
 
-/* A part first: each concept after its parts. because: should+persons (should asks that a child taught grows as much as possible) */
+/* A part first: each concept after its parts. because: word:child+word:become (should asks that a child taught grows as much as possible) */
 function derive(D, N, sub) {
   D = D || load(sub); N = N || names(D, sub);
   const P = D.premise.id, defs = { [P]: [] };

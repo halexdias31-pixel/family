@@ -42,7 +42,7 @@ function tutorPending_(row) {
 
 /* ---------- ONE RANK PER ACCOUNT (400): Student < Client < Staff < Admin, each holding everything below ----------
    Read from the `role` cell, so old rows keep working (docs/accounts.md). A pending tutor keeps their other rank. */
-/* because: should+persons (who may see and do what) */
+/* because: word:shows (who may see and do what) */
 function rankOf(row) {
   if (!row) return '';
   const held = rolesOf(row).map(roleWord_), pending = norm(row.listed) === norm(LISTED_PENDING);
@@ -50,7 +50,7 @@ function rankOf(row) {
   return ROLES_.ids[id].rank;
 }
 /* AT LEAST THIS RANK — the one comparison every gate asks. */
-/* because: should+persons (who may see and do what) */
+/* because: word:shows (who may see and do what) */
 function rankAtLeast_(row, want) { return RANKS.indexOf(rankOf(row)) >= RANKS.indexOf(want) && !!row; }
 
 /* ---------- WHAT A PERSON IS ALLOWED TO ACT AS, WHICH IS NOT ALWAYS WHAT THE CELL SAYS § */
@@ -276,7 +276,7 @@ function handleCandidates_(r, seen) {
   const stems = handleStems_(r);
   const year = String(handleJoined_(r, seen).when.getFullYear());
   const out = stems.map(st => st + year);
-  for (let i = 2; i <= HANDLE_TAIL_MAX; i++) out.push(stems[stems.length - 1] + year + i); // because: should (the site uses each word in one sense only)
+  for (let i = 2; i <= HANDLE_TAIL_MAX; i++) out.push(stems[stems.length - 1] + year + i); // because: word:word (the site uses each word in one sense only)
   return out;
 }
 
@@ -320,7 +320,7 @@ function handleLaw_(r, taken, seen, pick) {
   const draw = pick || (n => Math.floor(Math.random() * n));
   const F = HANDLE_FORMAT, stem = handleLawFirst_(r), initial = handleLawInitial_(r), year = String(handleJoined_(r, seen).when.getFullYear());
   const picks = F.pattern.indexOf('{Pick}') !== -1 && F.picks.length ? F.picks : [''];
-  for (let n = 1; n <= HANDLE_TAIL_MAX; n++) { // because: should (the site uses each word in one sense only)
+  for (let n = 1; n <= HANDLE_TAIL_MAX; n++) { // because: word:word (the site uses each word in one sense only)
     const free = picks.map(c => F.pattern.replace('{First}', stem).replace('{Pick}', c).replace('{Initial}', initial).replace('{Year}', year)
       + (n > 1 ? F.counter.replace('{n}', String(n)) : '')).filter(h => !taken(h));
     if (free.length) return free[Math.min(free.length - 1, draw(free.length))];
@@ -899,7 +899,7 @@ function kidNamesIndex_() {
   const pub = {};
   m.rows.forEach(r => { if (!namePrivate_(r)) pub[kidNameKey_(personDisplayName(r))] = true; });
   const grown = m.rows.filter(r => !isChild_(r) && namePrivate_(r) && !pub[kidNameKey_(personDisplayName(r))]);
-  /* because: should+persons (a private name is never shown to others) */
+  /* because: word:name (a private name is never shown to others) */
   const pidOf = r => key(r.person_id) || '?';
   kids.forEach(r => { if (S(r.last_name)) add(personDisplayName(r), nameToOthers_(r)); });
   grown.forEach(r => { if (S(r.last_name)) add(personDisplayName(r), nameToOthers_(r), pidOf(r)); });
@@ -1280,7 +1280,7 @@ function adminPersonOut_(r) {
            childIds: fam.filter(f => S(f.parent_id) === pid).map(f => S(f.child_id)) };
 }
 /* THE GROWN-UPS A CHILD CAN BE PUT ON, for the form's parent list — the people tab's parents, by whole name. */
-/* because: should (grown-ups by their whole name) */
+/* because: word:name (grown-ups by their whole name) */
 function adminParentChoices_() {
   return read(TAB.people).rows.filter(r => S(r.person_id) && hasRole(r, 'client'))
     .map(r => ({ personId: S(r.person_id), name: personDisplayName(r) }))

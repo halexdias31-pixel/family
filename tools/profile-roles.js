@@ -4,7 +4,7 @@
    gone (docs/root-plan.md); what it guards is now the one access rule. For each role (child, family, tutor, admin) the served app (bundles,
    tools/lib/payload.json as the backend's answer, an iPhone 13) is signed in and asked, for every record Find holds and every price field its
    kind keeps (kinds.json `see.hide.prices`), whether `sees_` shows it. A child shown a price, an admin denied one, or a role whose Find is
-   empty (the app did not start) fails the build. `--prove` breaks the rule and fails unless the break is caught. because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
+   empty (the app did not start) fails the build. `--prove` breaks the rule and fails unless the break is caught. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 'use strict';
 const SB = require('./lib/site-browser.js');
 /* EACH SEE ROLE AND THE ACCOUNT THAT HOLDS IT. */

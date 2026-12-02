@@ -10,7 +10,7 @@ const ROLE_ALIASES = Object.fromEntries([].concat(...ROLE_IDS.map(r => (ROLES_.i
 const SEE_ROLES = ROLES_.see.roles;
 const ROLE_THREE_ = ROLES_.see.words;
 /* THE PERMISSION TIER A RANK HOLDS (actions.json `roles`); no rank is a guest. */
-/* because: should+persons (who may see and do what) */
+/* because: word:shows (who may see and do what) */
 function rankTier_(rank) {
   const id = ROLE_IDS.find(r => ROLES_.ids[r].rank === rank);
   return id ? ROLES_.ids[id].tier : ROLES_.guest.tier;
@@ -34,7 +34,7 @@ const norm = s => String(s || '').toLowerCase().trim();
 const roleOf = r => ROLE_ALIASES[norm(r)] || norm(r);
 const heldRoles = (u = USER) => (u && (u.roles || [u.role]) || []).map(x => String(x).toLowerCase());
 const hasRole = (r, u = USER) => heldRoles(u).some(h => roleOf(h) === roleOf(r));
-/* because: should+persons (who may see and do what) */
+/* because: word:shows (who may see and do what) */
 const rank_ = (u = USER) => {
   if (!u) return '';
   if (RANKS.indexOf(String(u.rank || '')) !== -1) return u.rank;

@@ -1,7 +1,7 @@
 /* @family. — nightly.gs THE NIGHT'S SAFETY JOBS (owner, 30 Nov: nothing waits on the owner; they run and tidy by themselves).
    Each job is a daily time trigger kept booked by the admin-load setup (setup.gs KEEP_BOOKED `nightly`), so no one installs anything. */
 
-/* WHEN THE JOBS RUN (because: should (the keeper answers for the site and is a person it should help)): in the keeper's night, from his record (owner, 30 Nov). His day's divisions are his todo cell's `cycle` (06:00, 12:00,
+/* WHEN THE JOBS RUN (because: word:keeper (the keeper answers for the site and is a person it should help)): in the keeper's night, from his record (owner, 30 Nov). His day's divisions are his todo cell's `cycle` (06:00, 12:00,
    18:00, access.gs DK_CYCLE_GIVEN); they cut his day into parts,
    and his night runs from the start the axiom owner-night states (21:00; tools/cards-gen.js puts it in SHARED_SETTINGS.ownerNight.starts) to his first division. The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts.
    No record, no booking: the job fails aloud (FAILED_nightly on the setup card, and an alarm). */

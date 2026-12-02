@@ -5,7 +5,7 @@
 
 
 /* ---------- WHEN THE PEOPLE ON A WAITING LIST CAN COME § */
-/* because: world (things are in a place at a time, and change takes time), persons (a waiting-list person can come only when a lesson of that job happens: its events' times) */
+/* because: word:time (things are in a place at a time, and change takes time), persons (a waiting-list person can come only when a lesson of that job happens: its events' times) */
 function waitlistWhen(jobId) {
   const evs = eventsForJob(jobId) || [];
   const per = {};                       /* who said what, so nobody is counted twice */

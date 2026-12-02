@@ -128,7 +128,7 @@ function renameHandles_() {
   const moves = {};
   /* THE DATES BEFORE ANY WRITE, so a handle_changed_at written below never moves somebody's join year. */
   const seen = handleFirstSeen_(t.rows);
-  /* because: world (the year a person joined is a time) */
+  /* because: word:year (the year a person joined is a time) */
   const when = r => handleJoined_(r, seen).when.getTime();
   const order = t.rows.slice().sort((a, b) => (when(a) - when(b))
     || (S(a.person_id) < S(b.person_id) ? -1 : S(a.person_id) > S(b.person_id) ? 1 : a._row - b._row));
@@ -704,7 +704,7 @@ function checkEverything() {
 /* Install the background jobs. § */
 /* THE DAILY JOBS, said once: what installTriggers_ books and setupTriggerWhen_ says. 3am: after midnight so "today" is settled for the
    date comparisons, and long before anyone is using the site. `geocodeVenues` places a postcode typed on Tuesday on Tuesday night. */
-const DAILY_JOBS = ['closeFinishedJobs', 'geocodeVenues'], DAILY_AT = 3; // because: should (the keeper answers for the site and is a person it should help)
+const DAILY_JOBS = ['closeFinishedJobs', 'geocodeVenues'], DAILY_AT = 3; // because: word:keeper (the keeper answers for the site and is a person it should help)
 function installTriggers_() {
   /* A TRIGGER WHOSE FUNCTION IS GONE (as `refreshPageCounts`) is dropped with the ones booked again: none is named by hand. */
   ScriptApp.getProjectTriggers().forEach(tr => {
@@ -950,7 +950,7 @@ function autoMigrate_() {
    Schema and run-once jobs (cheap when nothing is pending), and the Sunday email's hour, checked at most
    every ten minutes. Never throws. */
 const SETUP_CHECK_MS = 10 * 60 * 1000;
-/* A SCHEMA OR JOB THAT FAILED IS TRIED AGAIN AFTER THIS LONG (a page load sooner waits): long enough that one bad run cannot slow every load. because: persons (a person can notice only a few things at once) */
+/* A SCHEMA OR JOB THAT FAILED IS TRIED AGAIN AFTER THIS LONG (a page load sooner waits): long enough that one bad run cannot slow every load. because: word:notice (a person can notice only a few things at once) */
 const SETUP_RETRY_MS = 2 * 60 * 1000;
 /* THE KEEP-BOOKED JOBS, one table: run on admin load (FAILED_<id> on error), shown on the setup card, and named in setupTriggerWhen_. */
 const KEEP_BOOKED = [
@@ -995,7 +995,7 @@ function backupsExpire_() {
 function setupOnAdminLoad_() {
   try {
     const props = PropertiesService.getScriptProperties(), at = Number(props.getProperty('SETUP_BOOKED_AT') || 0);
-    if (Date.now() - at < SETUP_RETRY_MS / 2) return; // because: persons (a person can notice only a few things at once)
+    if (Date.now() - at < SETUP_RETRY_MS / 2) return; // because: word:notice (a person can notice only a few things at once)
     props.setProperty('SETUP_BOOKED_AT', String(Date.now()));
     ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t));
     ScriptApp.newTrigger(SETUP_RUN_FN).timeBased().after(1000).create();
@@ -1025,7 +1025,7 @@ function setupWork_() {
 
 /* WHEN A TRIGGER RUNS, in words — Apps Script will not read a trigger's schedule back, so this is what the installers book. */
 function setupTriggerWhen_(fn) {
-  /* because: should (the keeper answers for the site and is a person it should help) */
+  /* because: word:keeper (the keeper answers for the site and is a person it should help) */
   const said = { onSheetChange: 'whenever a spreadsheet is edited',
     warmAfterEdit: 'once, a minute after an edit', warmPayload: 'every 5 minutes', };
   DAILY_JOBS.forEach(fn => { said[fn] = 'every day, about ' + DAILY_AT + 'am'; });

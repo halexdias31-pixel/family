@@ -11,7 +11,7 @@ function tdEaster_(yy) {
 function tdBankHolidays_(y) {
   const D = (m, d) => new Date(y, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const wk = d => d.getDay() !== 0 && d.getDay() !== 6, iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-  /* because: should+persons (bank holidays are set by law) */
+  /* because: word:law (bank holidays are set by law) */
   const firstMon = m => { const d = D(m, 1); return add(d, (8 - d.getDay()) % 7); }, lastMon = m => { const d = D(m + 1, 0); return add(d, -((d.getDay() + 6) % 7)); };
   let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);
   const eas = tdEaster_(y);

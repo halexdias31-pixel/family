@@ -346,7 +346,7 @@ function lessonOccurPure_(it, untilDay) {
   const last = until != null && end != null ? Math.min(until, end) : (until != null ? until : end);
   const ex = list(it.exdate).map(lsMin_), moved = {}, got = [];
   list(it.moved).forEach(x => { const p = S(x).split('='), a = lsMin_(p[0]), b = lsMin_(p[1]); if (a != null && b != null) moved[a] = b; });
-  /* because: world (a lesson's occurrences, in time order) */
+  /* because: word:time (a lesson's occurrences, in time order) */
   const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (got.indexOf(n) < 0) got.push(n); };
   const gap = r.FREQ === 'DAILY' ? 1440 * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0;
   if (!gap) keep(s);
@@ -594,7 +594,7 @@ function confirmedTutorOf_(jobId) {
 
 /* ---------- THE HOURS SOMEBODY IS ALREADY TEACHING § */
 /* ---------- AND ONLY WHILE THE SESSION IS RUNNING § */
-/* because: world (a tutor is taken by a lesson at a time) */
+/* because: word:time (a tutor is taken by a lesson at a time) */
 function busyHours(tutorName, from, to) {
   const out = {};
   if (!S(tutorName)) return out;
@@ -628,7 +628,7 @@ const dayCode_ = x => (SHARED_SETTINGS.days.find(([c, n]) => { const w = n.toLow
 function slotCodes_(v) {
   const seen = {};
   return S(v).split(',').map(x => norm(x)).filter(x => {
-    if (!/^(m|tu|w|th|f|sa|su)\d{2}$/.test(x) || Number(x.slice(-2)) >= DK_DAY_MIN / 60 || seen[x]) return false; // because: world
+    if (!/^(m|tu|w|th|f|sa|su)\d{2}$/.test(x) || Number(x.slice(-2)) >= DK_DAY_MIN / 60 || seen[x]) return false; // because: word:day
     seen[x] = 1;
     return true;
   });
@@ -651,7 +651,7 @@ function jobCodes_(j) {
 
 /* ---------- THE HOURS A ROOM IS ALREADY TAKEN (434) ---------- */
 /* Derived from `jobs`, never stored (time-design 1). Only a real room row counts: a bare venue, a home or Online is not one space. */
-/* because: world (a room is taken by a lesson at a time and place) */
+/* because: word:place+word:time (a room is taken by a lesson at a time and place) */
 function spaceBusy(label, from, to) {
   const out = {};
   const sp = spaceOf_(label);

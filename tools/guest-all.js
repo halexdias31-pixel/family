@@ -5,7 +5,7 @@
    (1) Find holds every kind a student's does that kinds.json opens to `anyone`, and nothing of a kind it keeps from `anyone` (Settings' Make an account aside);
    (3) every save a student makes (submissions, a saved answer, working, a work file, a docket item), is never posted (a booking is a request to the owner, rule 1.39);
    (4) no price (`may_('prices')`, settings.json roles.may.prices); (5) no admin and nobody's own data (person, profile, answers read refused to `anyone`).
-   Counted: kinds compared, saves tried, rules held. `--prove` breaks each in the page and fails unless every break is caught. Run by tools/build.js. because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
+   Counted: kinds compared, saves tried, rules held. `--prove` breaks each in the page and fails unless every break is caught. Run by tools/build.js. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 'use strict';
 const { main } = require('./lib/gen.js');
 const SB = require('./lib/site-browser.js');

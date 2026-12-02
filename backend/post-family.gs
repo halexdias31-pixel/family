@@ -93,7 +93,7 @@ function postFindChild_(body, action, began) {
 }
 
 /* ---------- A HAND UP (455): "help me" from a question, for the tutor in the room. Script properties, 30 minutes; no sheet tab. */
-/* because: should+persons (a child asks the tutor in the room for help) */
+/* because: word:child (a child asks the tutor in the room for help) */
 function postRaiseHand_(body, action, began) {
   const me = findPerson(S(body.name), S(body.personId));
   if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
@@ -302,7 +302,7 @@ function postPersonDelete_(body, action, began) {
 
 /* WHAT A CHILD MAY SEE (persons: a child chooses within what those who look after them allow) ---------------------------------
    A carer (an accepted parent of the child) sets, from Find's own choices, the facet values the child may see: a list of {field, value}
-   kept in the child's `allows` cell; [] (or blank) is no limit. Only a field Find asks about (kinds.json facets) is kept. because: persons */
+   kept in the child's `allows` cell; [] (or blank) is no limit. Only a field Find asks about (kinds.json facets) is kept. because: word:allow */
 function allowsOf_(r) {
   let v = []; try { v = JSON.parse(S(r && r.allows) || '[]'); } catch (e) { v = []; }
   return Array.isArray(v) ? v.filter(x => x && S(x.field) && S(x.value)).map(x => ({ field: S(x.field), value: S(x.value) })) : [];

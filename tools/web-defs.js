@@ -3,7 +3,7 @@
 /* @family. — tools/web-defs.js EACH WEB, BY CODE FROM ITS PREMISE (owner, 1 Dec: structure from the things themselves, never from
    Wikidata or Wikipedia). Maths: counting (Peano); science: there is matter, and it changes; English: sounds stand for meaning, and marks
    stand for sounds. The definitions are the only per-concept input; tools/lib/defs.js derives the rest. Writes data/web-<subject>.json
-   (built, not committed: data/.gitignore). because: should+persons (should asks that a child taught grows as much as possible) */
+   (built, not committed: data/.gitignore). because: word:child+word:become (should asks that a child taught grows as much as possible) */
 'use strict';
 const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');

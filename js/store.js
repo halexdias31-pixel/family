@@ -5,19 +5,19 @@ let DATA = {};
 let USER = null;
 try { USER = JSON.parse(localStorage.getItem('familyUser') || 'null'); } catch (e) { USER = null; }
 const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else localStorage.removeItem('familyUser'); } catch (e) { /* no storage: this visit only */ } };
-/* MAY THIS ROLE DO IT: its permissions row, else admin only. because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
+/* MAY THIS ROLE DO IT: its permissions row, else admin only. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const can_ = (role, kind, action) => { const row = (((DATA.permissions || {})[kind] || {})[action]); return row && typeof row[role] === 'boolean' ? row[role] : role === 'admin'; };
 const roleFor_ = (u = USER) => (!u ? ROLES_.guest.tier : rankTier_(rank_(u)));
 const may_ = (what, u = USER) => { const r = roleFor_(u), fixed = mayWord_(what, r, u ? rank_(u) : '', !!(u && u.owner));
   return fixed !== undefined ? fixed : can_(r, 'action', what); };
 /* A GUEST'S WORK IS NOT KEPT (owner, 28 Nov): signed out, a request the guest's tier is refused but a member or the one a guest stands in for may make is never sent. */
-/* because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
+/* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 function guestUnkept_(b) {
   if (USER || !b || !DATA.permissions) return false;
   const G = ROLES_.guest || {}, as = G.as || 'child', me = G.tier || 'anyone';
   if (G.keeps !== false) return false;
-  const it = b.action === 'item' && (b.item || b.kind) ? [['item', (b.item || b.kind) + ':' + (b.door === 'get' ? 'read' : b.door || 'save')]] : []; /* because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
-  const r = it.concat([['action', b.action]]).find(([kind, a]) => (DATA.permissions[kind] || {})[a]); /* because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
+  const it = b.action === 'item' && (b.item || b.kind) ? [['item', (b.item || b.kind) + ':' + (b.door === 'get' ? 'read' : b.door || 'save')]] : []; /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
+  const r = it.concat([['action', b.action]]).find(([kind, a]) => (DATA.permissions[kind] || {})[a]); /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
   return !!r && !can_(me, r[0], r[1]) && (can_(as, r[0], r[1]) || can_('member', r[0], r[1]));
 }
 function api(body) {
@@ -30,7 +30,7 @@ function api(body) {
 }
 /* A SESSION THE BACKEND HAS ENDED IS ENDED HERE TOO (owner's screen 2 Dec: signed in, his handle at the top, yet only a guest's kinds, because
    the backend no longer knew his token and answered as to a guest). The payload says whose it is (`familyFor`, doget.gs familyOf_: '' when
-   no token was known); a signed-in viewer it is not for is asked for their PIN again, never shown a guest's view under their name. because: persons */
+   no token was known); a signed-in viewer it is not for is asked for their PIN again, never shown a guest's view under their name. because: word:shows */
 const payloadNotMine_ = d => !!(USER && USER.token && d && typeof d === 'object' && Object.prototype.hasOwnProperty.call(d, 'familyFor')
   && String(d.familyFor || '') !== String(USER.personId || ''));
 function sessionEnded_() {

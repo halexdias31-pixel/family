@@ -206,7 +206,7 @@ function libExtrasData_(d, extra) {
 /* Boxers and bouts (`libLook` serves both): one block of libraryExtras_, reading only `d` and `extra`. */
 function libExtrasBoxing_(d, extra) {
   /* the boxers ------------------------------------------------------------------------------ ---------- THE RECORD IS `libNum`, NOT `libN`, AND FOURTEEN FIGHTERS § */
-  /* because: should (one name, whatever its case) */
+  /* because: word:name (one name, whatever its case) */
   const libLook = v => libS(v).trim().toLowerCase();
   if (extra.boxers && extra.boxers.length) {
     const out = [];
