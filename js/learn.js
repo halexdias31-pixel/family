@@ -119,8 +119,8 @@ const learnLineOk_ = (it, S) => !it.as ? (it.at || []).every(g => [0, 0.25, 0.5,
     if (s.some(p => off(p) > 0.5)) return false; /* straight, not a scribble */ /* because: learn */
     if (it.as === 'direction') { const d = [it.to[2] - it.to[0], it.to[3] - it.to[1]], D = it.rel === 'perp' ? [-d[1], d[0]] : d; /* because: learn */
       const sin = Math.abs(D[0] * (b[1] - a[1]) - D[1] * (b[0] - a[0])) / (Math.hypot(D[0], D[1]) * L);
-      return sin * L <= 0.5 && off(it.thru) <= 0.5; } /* because: learn */
-    return (it.at || []).every(p => off(p) <= 0.5); });
+      return sin * L <= 0.5 && learnNear_(it.thru, [s]) <= 0.5; } /* because: learn */
+    return (it.at || []).every(p => learnNear_(p, [s]) <= 0.5); }); /* the key's points on the line as drawn, not on its extension (true-now) */
 const LEARN_PIECE = {
   point: (it, S) => (it.at || []).every(p => learnNear_(p, S) <= 0.5), /* because: learn */
   /* a path of segments (`at`, no `as`): each one inked along its length; `through` its points, `direction` along or across `to` */
