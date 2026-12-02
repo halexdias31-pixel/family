@@ -149,7 +149,7 @@ function letterParts() {
 /* EVERY FIELD'S PROPERTIES (kinds.json \`fields\`: bounds, longest text): the server's \`askProps_\`, the same object form.js reads. */
 /* EACH KIND'S PROFILE PAGES AND FIELD GROUPS (kinds/<kind>.json `pages`, `groups`): the backend's PROFILE_GROUPS, PRICING_FIELDS, ... come from here. */
 function pageParts() {
-  const k = SD.kinds(), out = {}, noSay = o => Object.fromEntries(Object.entries(o || {}).filter(([n]) => n !== 'say'));
+  const k = SD.kinds(), out = {}, noSay = o => Object.fromEntries(Object.entries(o || {}).filter(([n]) => n !== 'say' && n !== 'because'));
   Object.keys(k).forEach(n => { if (k[n].pages || k[n].groups) out[n] = { pages: noSay(k[n].pages), groups: noSay(k[n].groups) }; });
   return '/* from data/settings/kinds/<kind>.json pages, groups */\nconst KIND_PAGES = ' + JSON.stringify(out) + ';';
 }

@@ -551,7 +551,7 @@ const PAGE_PARTS_ = () => ({ photos: PHOTO_FIELDS, quals: QUAL_FIELDS, jobs: JOB
 const pagesOf_ = (kind, who) => {
   const parts = PAGE_PARTS_(), G = KIND_PAGES[kind].groups || {}, P = KIND_PAGES[kind].pages[who];
   return Object.keys(P).reduce((o, page) => { o[page] = P[page].reduce((a, f) => a.concat(f[0] !== '@' ? [f]
-    : (G[f.slice(1)] || parts[f.slice(1)] || (() => { throw new Error('pages: no group ' + f); })())), []); return o; }, {});
+    : (G[f.slice(1)] || parts[f.slice(1)] || (() => { throw new Error('pages: no group ' + f); })())), []); return o; }, {}); // because: once
 };
 const PROFILE_GROUPS = pagesOf_('person', 'tutor');
 const CLIENT_GROUPS = pagesOf_('person', 'client');
