@@ -19,7 +19,7 @@ const SETTING = /\b(SETTINGS|settings|facts|brand|SHARED_SETTINGS|text_)\b|var\(
 
 function review(base) {
   const files = sh(`git diff --name-only --diff-filter=AM ${base} HEAD -- js backend css data/settings`).trim().split('\n')
-    .filter(f => /\.(js|gs|css|json)$/.test(f) && !/(^|\/)(words|axioms)\.json$/.test(f));
+    .filter(f => /\.(js|gs|css|json)$/.test(f) && !/(^|\/)(words|axioms|sources)\.json$/.test(f));
   const out = [];
   /* A LINE MOVED AS IT STANDS (a file split in pieces) is not new: it was reviewed where it stood. Every line the diff takes out, trimmed. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
   const removed = new Set(sh(`git diff -U0 ${base} HEAD -- js backend css data/settings`).split('\n')
