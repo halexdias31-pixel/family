@@ -48,6 +48,9 @@ p { margin: 0 0 var(--near); }
 .card p { color: var(--muted); }
 /* a card's heading that opens its rest starts on the column's edge like every other line; its height still a fingertip. because: persons */
 .card > details > summary, .sign-me > summary { padding: 0; }
+/* A CARD'S HEADING IS TEXT, NOT AN ACT: in the text colour; that a tap opens it is shown by the smallest sign, the disclosure triangle. because: persons (smallest difference a person still sees clearly) */
+.card > details > summary { display: list-item; color: var(--ink); }
+.card > details > summary > h3 { display: inline; }
 /* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should */
 .fig { margin: var(--near) 0; }
 .fig svg { max-width: 100%; height: auto; }

@@ -75,11 +75,13 @@ const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[
    of metadata; an asked record keeps its words to its answer box. because: should+persons (should asks that a child taught grows as much as possible), least-noticing */
 const cardWords_ = x => (learnAsk_(x) ? [] : String(x.lib_has || '').split(/\s+/).filter(p => p && p !== 'html' && typeof x[p] === 'string' && x[p].trim() && cardHides_(x).indexOf(p) === -1));
 const card_ = (x, same) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
-  return '<article class="card">' + (rest.length ? '<details><summary><h3>' + h + '</h3></summary>' + rest.map(b => '<p>' + esc(b.text) + '</p>').join('') + '</details>' : '<h3>' + h + '</h3>')
+  /* A CARD'S ACTS ARE BEHIND ITS TAP: its face shows what serves its kind's end; what can be done to it opens with the rest. because: persons (a person does things for an end; notices only a few things at once) */
+  const acts = actsPart_(x);
+  return '<article class="card">' + (rest.length || acts ? '<details><summary><h3>' + h + '</h3></summary>' + rest.map(b => '<p>' + esc(b.text) + '</p>').join('') + acts + '</details>' : '<h3>' + h + '</h3>')
     + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: should+persons (should asks that a child taught grows as much as possible) */
     + cardWords_(x).map(p => '<div class="words">' + (cardMarkup_(x[p]) ? learnHtml_(x[p]) : String(x[p]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('')) + '</div>').join('') /* because: should+persons (should asks that a child taught grows as much as possible) */
     + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons+should */
-    + learnAnswerPart_(x) + playPart_(x) + actsPart_(x) + '</article>'; };
+    + learnAnswerPart_(x) + playPart_(x) + '</article>'; };
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: should (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(x => x.name || x.title))];
@@ -90,7 +92,7 @@ function paint() {
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: should (the site helps each person who uses it) */
   const asking = !USER && SIGN.step === 'pin';
   if (!asking) { learnLoad_(); learnSeed_(); }
-  const all = asking ? [] : stuffItemsBuild_(), items = kept_(all), f = items.length > 1 ? nextFacet(items) : null;
+  const all = asking ? [] : stuffItemsBuild_(), items = kept_(all), f = items.length > FEW_() ? nextFacet(items) : null; /* NO QUESTION WHEN ALL FIT: what is in view, a few or fewer, is shown, never asked about; the question would cost notice and save none. because: persons (a person can notice only a few things at once) */
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: persons (a person can notice only a few things at once) */
   const cards = !STUFF.filters.length && f ? { some: [], more: false } : fewOf_(items), shown = cards.some || []; /* because: persons (a person can notice only a few things at once) */
