@@ -104,7 +104,8 @@ function libItemsReply_(body) {
 /* ONE WAY TO THE SERVER (step 2, slice 1): items of one kind by id, as the table allows. Beside libItems, not instead of it. */
 /* A library kind is read by libItems' own steps (signed in, the same reader), so it can never give more than libItems did. */
 /* AN INSERT (a reading extract) is read beside its questions (owner, 24 Nov: extracts said "Couldn't load this" — the kind was never served). */
-const READ_ITEMS_LIB = { question: 'q', content: 'ct', practical: 'pr', project: 'pj', insert: 'in' };
+/* A library kind's wire prefix is its LIB_FILES `prefix` (kinds.json sheet.lib), said once there. because: once */
+const readItemsLib_ = kind => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).find(f => f.kind === kind);
 /* THE TABLE'S ITEM KIND FOR EACH (owner, 15 Nov): a question is a question; everything else the library serves is ONE kind, `library`. */
 const READ_ITEMS_SHELF = { question: 'question', content: 'library', practical: 'library', project: 'library', insert: 'question' };
 function readItemsRole_(me) {
@@ -144,10 +145,10 @@ function postReadItems_(body, action, began, verb) {
   const kind = S(body.kind);
   const doors = itemDoors_();
   if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readItemsOwn_(kind, doors[kind + ':' + verb], body, began, verb);
-  if (verb === 'list' || !Object.prototype.hasOwnProperty.call(READ_ITEMS_LIB, kind)) return jsonOut({ error: 'That kind cannot be read here yet.', why: 'kind' });
+  if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: 'That kind cannot be read here yet.', why: 'kind' });
   const me = who;
   if (!itemMay_(READ_ITEMS_SHELF[kind], 'read', readItemsRole_(me))) return jsonOut({ error: me ? text_('err-not-authorised') : text_('err-sign-in-first'), why: me ? 'kind' : 'signed-out' });
-  const pre = READ_ITEMS_LIB[kind] + ':';
+  const pre = readItemsLib_(kind).prefix + ':';
   const asked = Array.isArray(body.ids) ? body.ids : [];
   if (asked.some(v => S(v).indexOf(pre) !== 0)) return jsonOut({ error: 'Every id must be a ' + kind + ' (' + pre + '…).' });
   const out = libItemsReply_({ personId: body.personId, ids: asked, guest: me ? '' : S(body.device) || 'unknown' });
