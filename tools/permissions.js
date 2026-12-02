@@ -11,7 +11,7 @@ const ACTIONS = require('./lib/site-data.js').posts();
 const ROLES = read('data/settings/settings.json').roles.tiers;
 /* A ROW'S `roles` BY NAME (UNIFY NEXT 2, 22 Nov): "tiers" is every tier, any other word a settings.json `roles.may` word (signedIn, grownUp…), */
 /* so kinds.json `posts` never writes a tier list out again; an array is still read as it is. */
-const MAY = read('data/settings/settings.json').roles.may;
+const MAY = require('./lib/site-data.js').settings().roles.may; // derived from the facts (tools/lib/roles-derive.js)
 function tiersOf(r, at) {
   if (Array.isArray(r)) return r;
   if (r === 'tiers') return ROLES.slice();

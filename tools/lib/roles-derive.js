@@ -1,4 +1,4 @@
-/* @family. — tools/lib/roles-derive.js EACH ROLE'S PERMISSION TIER, FROM THE FACT IT IS (owner, 2 Dec: everything is made from the facts).
+/* @family. — tools/lib/roles-derive.js EACH ROLE'S PERMISSION TIER AND EACH `may` WORD'S RULE, FROM THE FACT IT IS (owner, 2 Dec: everything is made from the facts).
    settings.json `roles.ids` names each role's `fact`, a word of the brute facts (axioms.json, through tools/facts-gate.js words, as W_ does);
    its `tier` is never typed: the keeper (should) holds the last tier; a child (persons: under laws.json's age of majority) the `child` tier;
    a person who never signs in the first; any other adult who signs in (one who looks after a child, a teacher: persons) the `member` tier.
@@ -19,6 +19,21 @@ function derive(roles, factWords, majority) {
     return T.find(t => t !== T[0] && t !== W('child') && t !== T[T.length - 1]);
   };
   Object.keys(roles.ids).forEach(id => { roles.ids[id].tier = tierOf(id, roles.ids[id]); });
+  /* EACH `may` WORD'S RULE FROM ITS FACT (should: who may see what; persons: a child, an adult, a teacher). because: should+persons */
+  const roleOf = f => roles.ids[Object.keys(roles.ids).find(id => roles.ids[id].fact === f)];
+  const mayBeChild = [W('child'), T[0]], adults = T.filter(t => !mayBeChild.includes(t));
+  const rule = {
+    [W('keeper')]: m => Object.assign({ tiers: [roleOf(W('keeper')).tier] }, m.one ? { owner: true } : {}),
+    [W('teacher')]: () => ({ rank: roleOf(W('teacher')).rank }),
+    [W('person')]: () => ({ notTiers: [T[0]] }),
+    [W('adult')]: () => ({ tiers: adults }),
+    [W('child')]: () => ({ notTiers: mayBeChild })
+  };
+  Object.keys(roles.may).filter(w => w !== '_about').forEach(w => {
+    const m = roles.may[w], f = typeof m.fact === 'string' && W(m.fact);
+    if (!f || !rule[f]) throw new Error('roles-derive: may word ' + w + ' fact "' + m.fact + '" gives no rule');
+    roles.may[w] = rule[f](m);
+  });
   return roles;
 }
 /* THE ROLES AS THE SITE USES THEM: settings.json's, each tier derived. */
