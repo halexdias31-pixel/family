@@ -255,7 +255,7 @@ function priceRates_(spec, q, knobs) {
   // job nobody has claimed can't be priced on the rate of a tutor who hasn't taken it yet.
   const chargeRate = Math.max(0, tutorRate);
   const usingTutorRate = tutorRate > 0;
-  const M = tutorRate || cv('M', 'minimum wage', 'min wage', 'μ', 'mu');   // tutor's £/hr
+  const M = tutorRate || cv('M');   // tutor's £/hr
   const wMul = cvD('w', 1, 'wage multiplier', 'W', 'λ', 'lambda');  // wage multiplier (default 1)
   const L = tutorRow ? levelMult(q.level, tutorRow) : sur('levels', q.level);   // level multiplier: 1.1 is "10% more", whoever teaches it
   /* With several days and times in one booking, the DEAREST applies. Averaging would let a cheap
@@ -276,9 +276,9 @@ function priceRates_(spec, q, knobs) {
   const avgSubject = subjAdds.length ? subjAdds.reduce((x, y) => x + y, 0) / k : 1;
 
   // --- Rates (0 switches the effect off) ---
-  const s = cv('s', 'subject count rate', 'subject_count_rate');  // 1 + s(k−1)
-  const b = cv('b', 'bulk discount rate', 'bulk_discount_rate');  // 1 − b(W−1)
-  const a = cv('a', 'advance booking rate', 'early booking rate');// 1 − a(A−1)
+  const s = cv('s');  // 1 + s(k−1)
+  const b = cv('b');  // 1 − b(W−1)
+  const a = cv('a');// 1 − a(A−1)
 
   /* No fallback. An unchosen length is 0, not the configured default — a default here put 'x 2 hrs' on the card beside a control still reading '———', which is the § */
   const h = num(spec.hours) > 0 ? num(spec.hours) : 0;

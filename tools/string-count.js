@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const FILES = ['store', 'sign', 'shell', 'access', 'view', 'core', 'core-price'].map(f => 'js/' + f + '.js').concat('index.html');
-const MAX = 7;
+const MAX = 1;
 const TEXT = s => s.replace(/<[^<>]*>/g, ' ').replace(/^[^<>]*>/, ' ').replace(/<[^<>]*$/, ' ').replace(/\s+/g, ' ').trim();
 const CODE = t => /^https?:|^\.?[\w.-]*\.(css|js|json)$|[=\[\]#{}]|^[A-Z]{2,}([-:][A-Z]{2,})*$|^[a-z]{2}-[A-Z]{2}$|^[\w-]+\/[\w./-]*$|^[\w.-]+,[\w.=,-]+$|^[a-z-]+(, [a-z-]+)+$|^[\w-]+=[\w.-]+(,[\w-]+=[\w.-]+)*$/.test(t);
 const WORDY = s => { const t = TEXT(s), tagged = t !== s.trim(); return !!t && !CODE(t) && /[A-Za-z]{2,}/.test(t)
