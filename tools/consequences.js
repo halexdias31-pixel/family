@@ -84,6 +84,20 @@ const C = {
   'version-swap': () => { const s = rd('index.html'); return /window\.versionCheck_ =/.test(s) && /if \(!unsent\(\)\) return swap\(/.test(s) && /pageshow/.test(s) ? '' : 'index.html versionCheck_ no longer swaps in a newer build, waits on unsent answers, or listens for pageshow'; },
   /* persons (few at once): answering a question, sign-in is the one word "Sign in". */
   'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">Sign in<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than "Sign in" while a question is answered',
+  /* persons (choose within what carers allow): a carer sets the child's allowance — the one action, gated to a grown-up who is the child's
+     accepted parent, kept in the child's own `allows` cell (the only place it is). */
+  'carer-sets-allows': () => { const a = JSON.parse(rd('data/settings/kinds-posts/actions.json')).find(x => x.name === 'childAllows'), f = noComments(rd('backend/post-family.gs'));
+    const cols = JSON.parse(rd('data/settings/kinds-ledger/columns.json')).people || [];
+    return !a || a.handler !== 'postChildAllows_' ? 'kinds-posts/actions.json has no childAllows → postChildAllows_'
+      : !/function postChildAllows_[\s\S]*?acceptedChildren\([\s\S]*?setCell\(t, row, 'allows'/.test(f) ? 'backend/post-family.gs postChildAllows_ writes allows without asking acceptedChildren'
+      : cols.indexOf('allows') === -1 ? 'the people tab has no allows column' : ''; },
+  /* persons (a child chooses within it): the allowance reaches the child at sign-in and every record they are shown passes allowedFor_. */
+  'child-within-allows': () => /allows: allowsOf_\(r\)/.test(noComments(rd('backend/dopost.gs'))) && /if \(u\) return allowedFor_\(x, u\)/.test(noComments(rd('js/access.js')))
+    ? '' : 'the child is not sent allowsOf_ (backend/dopost.gs) or sees_ does not ask allowedFor_ (js/access.js)',
+  /* should (those who look after them) + one mould: the carer sets it with Find's own choices, as pill buttons, each child named. */
+  'allows-pills': () => { const s = noComments(rd('js/shell.js'));
+    return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\+ allowsPart_\(\)/.test(s)
+      && /STUFF\.filters\.map\(f => \(\{ field: f\.field, value: f\.value \}\)\)/.test(s) ? '' : "js/shell.js no longer offers a carer Find's choices as pill buttons for a child's allowance"; },
 };
 
 /* THE KEPT CHECKS CI RUNS: build steps of the fast set, named steps and the loop of checks.yml. */
