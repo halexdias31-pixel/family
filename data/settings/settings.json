@@ -89,11 +89,6 @@
   ],
   "sources": {"exams": "each weekday is JS getDay (0 Sunday): SATs 1, the second Monday of May (STA KS2 test weeks 13 May 2024, 12 May 2025, 11 May 2026); GCSE and A-level 4, the Thursday on/after 7 May (JCQ Key_Dates_June2026_FINAL.pdf; 9 May 2024, 8 May 2025 Thursdays)."}
  },
- "majority": {
-  "_about": "A CHILD IS A CHILD BY THE LAW WHERE THEY ARE (because: should+persons+world:standards): the age of majority per country (ISO 3166-1 alpha-2, as schoolYear.country), read by adultAge_ (js/shared.js); a person with no country takes schoolYear.country.",
-  "age": {"GB": 18},
-  "source": "GB: Family Law Reform Act 1969 s.1 (England and Wales), Age of Majority (Scotland) Act 1969 s.1, Age of Majority Act (Northern Ireland) 1969 s.1, legislation.gov.uk"
- },
  "schoolYear": {
   "_about": "A CHILD'S SCHOOL YEAR IS DERIVED, NEVER TYPED (owner queue 29 Nov): from date of birth and the country's cut-off. Year N in the school year starting on the cut-off in year Y holds children born from the cut-off in Y-N-5 to the day before it in Y-N-4 (England: 1 Sep; Reception is 0). `isced` names the stage each year group is in (UNESCO ISCED 2011 levels), so level words come from age, not from a typed year.",
   "cutoff": {"GB": "09-01"},

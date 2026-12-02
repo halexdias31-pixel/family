@@ -1,2 +1,89 @@
-[
-]
+{
+  "_about": "THE LAWS THE SITE OBEYS (owner, 2 Dec: filled from public primary sources; because: persons+world:legislation). Each entry: `law` (its citation), `requires` (what it says, quoted or summarised from `url`, no advice added), `url` (the official page), `because` (the world:<source> in sources.json it is read from), `country` (ISO 3166-1 alpha-2 where it holds; GB-ENG/GB-EWS where narrower) and, where code must obey a number in it, that number (`age`, `days`). `code`: where the site obeys it, checked by tools/consequences.js (c:laws, c:majority, c:child-no-price, c:keep-days). `owner`: what only the keeper can do (not code). The age of majority is read from here into SHARED_SETTINGS.majority by tools/cards-gen.js, never typed twice.",
+  "laws": {
+    "majority": {
+      "law": "Family Law Reform Act 1969 s.1",
+      "requires": "\"a person shall attain full age on attaining the age of eighteen\" (England and Wales; Scotland: Age of Majority (Scotland) Act 1969 s.1; Northern Ireland: Age of Majority Act (Northern Ireland) 1969 s.1, both 18).",
+      "url": "https://www.legislation.gov.uk/ukpga/1969/46/section/1",
+      "because": "world:legislation",
+      "country": "GB",
+      "age": 18,
+      "code": "adultAge_ (js/shared-country.js, backend isChild_) reads SHARED_SETTINGS.majority, derived from this entry"
+    },
+    "parental-responsibility": {
+      "law": "Children Act 1989 ss.2-3",
+      "requires": "\"parental responsibility\" means all the rights, duties, powers, responsibilities and authority which by law a parent of a child has in relation to the child and his property (s.3(1)); s.2 says who has it (a child's mother; the father if married to the mother at the birth or as s.4 provides; others by court order).",
+      "url": "https://www.legislation.gov.uk/ukpga/1989/41/section/3",
+      "because": "world:legislation",
+      "country": "GB-EWS",
+      "code": "a child's record is shown to the child, those who look after them, their tutors and the keeper only (js/access.js, backend gate)"
+    },
+    "gdpr-principles": {
+      "law": "UK GDPR art. 5",
+      "requires": "Personal data shall be processed lawfully, fairly and transparently; collected for specified, explicit and legitimate purposes; adequate, relevant and limited to what is necessary (data minimisation); accurate; kept in a form which permits identification no longer than necessary (storage limitation); and kept secure.",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/5",
+      "because": "world:legislation",
+      "country": "GB",
+      "code": "backups and logs kept settings.json safety.keepDays, then deleted by the nightly job (backend/nightly.gs)"
+    },
+    "lawful-basis": {
+      "law": "UK GDPR art. 6",
+      "requires": "Processing is lawful only if and to the extent that at least one basis applies: consent, contract, legal obligation, vital interests, public task or legitimate interests (art. 6(1)(a)-(f)).",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/6",
+      "because": "world:legislation",
+      "country": "GB",
+      "owner": "name the basis for each kind of data in the privacy notice"
+    },
+    "child-consent-age": {
+      "law": "UK GDPR art. 8 (as amended by Data Protection Act 2018 s.9)",
+      "requires": "Where consent is the basis for offering an information society service directly to a child, processing is lawful where the child is at least 13 years old; below 13, only if consent is given or authorised by the holder of parental responsibility.",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/8",
+      "because": "world:legislation",
+      "country": "GB",
+      "age": 13,
+      "code": "a child's account is made by one who looks after them (people.gs), never by the child's own consent"
+    },
+    "privacy-notice": {
+      "law": "UK GDPR art. 13",
+      "requires": "Where personal data are collected from the data subject, the controller shall provide at that time its identity and contact details, the purposes and lawful basis, the recipients, the retention period and the data subject's rights.",
+      "url": "https://www.legislation.gov.uk/eur/2016/679/article/13",
+      "because": "world:legislation",
+      "country": "GB",
+      "owner": "approve and publish the privacy notice (draft: docs/policies/privacy-notice.md)"
+    },
+    "childrens-code": {
+      "law": "ICO Age appropriate design: a code of practice for online services (Data Protection Act 2018 s.123)",
+      "requires": "15 standards for online services likely to be accessed by children: best interests of the child, data protection impact assessments, age appropriate application, transparency, detrimental use of data, policies and community standards, default settings (high privacy), data minimisation, data sharing, geolocation, parental controls, profiling, nudge techniques, connected toys and devices, online tools.",
+      "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/",
+      "because": "world:ico",
+      "country": "GB",
+      "code": "no price shown to a child (js/cards-render.js); nothing moves unless chosen; no preset choices (c:no-preset)",
+      "owner": "a data protection impact assessment, and the code's statement on the site"
+    },
+    "data-protection-fee": {
+      "law": "Data Protection (Charges and Information) Regulations 2018",
+      "requires": "\"organisations (including sole traders) that use personal information need to pay a data protection fee, unless they are exempt.\"",
+      "url": "https://ico.org.uk/for-organisations/data-protection-fee/",
+      "because": "world:ico",
+      "country": "GB",
+      "owner": "check exemption and register with the ICO (https://www.gov.uk/data-protection-register-notify-ico-personal-data)"
+    },
+    "dbs-checks": {
+      "law": "Safeguarding Vulnerable Groups Act 2006; DBS eligibility guidance",
+      "requires": "The Disclosure and Barring Service's guidance sets whether a role working with children is eligible for a Basic, Standard, Enhanced or Enhanced with Barred List DBS check, including becoming a regulated activity provider and its responsibilities.",
+      "url": "https://www.gov.uk/government/publications/eligibility-for-roles-working-with-children",
+      "because": "world:gov-uk",
+      "country": "GB-EWS",
+      "owner": "hold a current DBS check for each tutor who teaches children"
+    },
+    "cancellation": {
+      "law": "Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013 regs. 30, 36",
+      "requires": "For a service contract the cancellation period ends at the end of 14 days after the day on which the contract is entered into (reg. 30(2)); the trader must not begin the service within it unless the consumer has made an express request (reg. 36(1)).",
+      "url": "https://www.legislation.gov.uk/uksi/2013/3134/regulation/30",
+      "because": "world:legislation",
+      "country": "GB",
+      "days": 14,
+      "owner": "terms that state the 14-day right and ask for the express request when a lesson is booked within 14 days"
+    }
+  }
+}

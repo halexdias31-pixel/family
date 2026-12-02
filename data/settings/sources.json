@@ -37,5 +37,17 @@
     "says": "Words in other languages: English Wiktionary translation tables, machine-readable via kaikki.org (wiktextract), read by tools/words-lang.js where Wikidata lexemes have none.",
     "source": "https://kaikki.org/dictionary/English/ (Wiktionary contributors; T. Ylonen, Wiktextract)",
     "licence": "CC BY-SA 4.0"
+  },
+  "world:legislation": {
+    "says": "The statutes and regulations in force in the United Kingdom, as revised.",
+    "source": "https://www.legislation.gov.uk (The National Archives), read into data/settings/laws.json"
+  },
+  "world:ico": {
+    "says": "The Information Commissioner's codes and guidance on data protection.",
+    "source": "https://ico.org.uk"
+  },
+  "world:gov-uk": {
+    "says": "UK government guidance (e.g. the Disclosure and Barring Service).",
+    "source": "https://www.gov.uk"
   }
 }

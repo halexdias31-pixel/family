@@ -13,6 +13,7 @@ const ROOT = path.join(__dirname, '..');
 const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const ls = (d, re) => fs.readdirSync(path.join(ROOT, d)).filter(f => re.test(f)).map(f => d + '/' + f);
 const JS = () => ls('js', /\.js$/).map(p => [p, rd(p)]);
+const LAWS = () => JSON.parse(rd('data/settings/laws.json')).laws || {};
 const SETTINGS = () => JSON.parse(rd('data/settings/settings.json'));
 const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
@@ -44,7 +45,16 @@ const C = {
   /* true-now: what is fetched is asked fresh. */
   'no-store': () => /cache: 'no-store'/.test(rd('js/store.js')) ? '' : 'js/store.js no longer asks no-store',
   /* persons: a child by the law where they are: an age per country with its statute. */
-  'majority': () => { const m = SETTINGS().majority || {}; return Object.keys(m.age || {}).length && /Act|Law|s\.\d/.test(m.source || '') ? '' : 'settings.json majority lacks an age or its statute'; },
+  'majority': () => { const L = LAWS().majority || {}, g = rd('tools/cards-gen.js'), a = rd('js/shared-country.js');
+    return !Number.isInteger(L.age) ? 'laws.json majority has no age' : SETTINGS().majority ? 'settings.json types majority again (it is laws.json\'s)' : !/laws\.json[\s\S]{0,200}j\.majority/.test(g) ? 'tools/cards-gen.js no longer derives majority from laws.json' : !/SHARED_SETTINGS\.majority/.test(a) ? 'adultAge_ no longer reads SHARED_SETTINGS.majority' : ''; },
+  /* lawful: every law has its citation, what it requires, an official URL and a world:<source> that sources.json names. */
+  'laws': () => { const L = LAWS(), src = JSON.parse(rd('data/settings/sources.json')), ids = Object.keys(L);
+    const bad = ids.filter(k => { const e = L[k]; return !e.law || !e.requires || !/^https:\/\/(www\.)?(legislation\.gov\.uk|gov\.uk|ico\.org\.uk)\//.test(e.url || '') || !src[e.because] || !(e.code || e.owner); });
+    return !ids.length ? 'laws.json is empty' : bad.length ? 'laws.json entries lack law/requires/official url/world source/code-or-owner: ' + bad.join(', ') : ''; },
+  /* lawful (childrens-code): a child is never shown a price: the card renderer drops money.* for a kid. */
+  'child-no-price': () => /\^money\\\.\/\.test\(p\) && \(kid\b/.test(rd('js/cards-render.js')) ? '' : 'js/cards-render.js no longer hides money.* from a child',
+  /* lawful (gdpr-principles, storage limitation): backups and logs kept a set number of days and the nightly job reads it. */
+  'keep-days': () => Number.isInteger((SETTINGS().safety || {}).keepDays) && /SHARED_SETTINGS\.safety\.keepDays/.test(rd('backend/nightly.gs')) ? '' : 'safety.keepDays is missing or backend/nightly.gs no longer reads it',
   /* world: things in a place at a time, one zone. */
   'one-zone': () => { const tz = SETTINGS().tz; try { new Intl.DateTimeFormat('en', { timeZone: tz }); return ''; } catch (e) { return 'settings.json tz is not a time zone: ' + tz; } },
   /* owner-night: its start is in the fact's own words, put into SHARED_SETTINGS by tools/cards-gen.js and read by the nightly job. */
