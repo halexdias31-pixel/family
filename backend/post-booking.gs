@@ -387,7 +387,7 @@ function postLessons_(body, action, began) {
     o.learner = (Array.isArray(x.ls.learners) && x.ls.learners.length > 1 ? x.ls.learners.map(named).filter(Boolean).join(', ') : '') || fmtName_(x.row);
     o.tutor = fmtName_(tutor || ''); o.as = as;
     /* ITS HEADING, worked out on each read, never stored: who learns, and what (an id is never what a card is called). because: persons (marks that mean things to other persons) */
-    if (!S(o.title)) o.title = [o.learner, S(x.ls.subject)].filter(Boolean).join(' — ');
+    if (!S(o.title)) o.title = lessonHeading_(o.learner, x.ls.subject); // js/shared-names.js
     /* A VARYING LESSON'S LEARNERS BY NAME, for "who came" (owner, 30 Nov). */
     if (x.ls.varies) o.who = lessonAllWhoPure_(x.ls).map(id => { const p = findPerson('', id); return { id, name: p ? S(p.first_name) || fmtName_(p) : id }; });
     /* WHO EACH LEARNER CAN BE SWAPPED FOR ON ONE DATE (owner, 29 Nov): their siblings from shared parents (siblingsOf), to the payer and the owner only. */
