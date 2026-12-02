@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/because.js EVERY RULE NAMES ITS BRUTE FACTS (owner, 2 Dec). A tag is `because: <id>[+<id>...]`; each id is valid only if it is a brute
-   fact in data/settings/axioms.json (the four roots and the owner's stated facts) or a world:<source> in data/settings/sources.json. No `from` chains:
-   axioms.json holds no derived entry, and an entry there with `from` fails.
+   fact in data/settings/axioms.json (the four roots and the owner's stated facts), a word there as word:<word> (base or derived; word:look-after for a
+   phrase), or a world:<source> in data/settings/sources.json. No `from` chains: a fact entry there with `from` fails.
    Lists each rule or check with no valid `because: <axiom id>` tag: every tools/*.js (its header comment, within its first 40 lines), and every rule-bearing
    function in js/ and backend/ (its name says order, sort, rank, label, visible, show or hide, or its body sorts), tagged on its own
    line or in the comment just above. With --ci it fails when the count is above the one at the merge-base with origin/main.
@@ -29,10 +29,11 @@ function scan(list, read, ids) {
   return out;
 }
 const files = ls => ls.filter(f => /^tools\/[^/]+\.js$|^js\/.*\.js$|^backend\/.*\.(gs|js)$/.test(f));
-// brute(A, S): the valid ids: A's brute facts and S's world sources; bad lists each entry of A that carries `from` (a derived entry).
+// brute(A, S): the valid ids: A's brute facts, its words as word:<w>, and S's world sources; bad lists each entry of A that carries `from` (a derived entry).
 function brute(A, S = {}, bad = []) {
   const ok = new Set();
-  Object.keys(A).filter(k => k[0] !== '_').forEach(k => { if (A[k].from != null) bad.push(`derived entry in axioms.json: ${k}`); else ok.add(k); });
+  [].concat(A.base || [], Object.keys(A.words || {})).forEach(w => ok.add('word:' + w.replace(/ /g, '-')));
+  Object.keys(A).filter(k => k[0] !== '_' && k !== 'base' && k !== 'words').forEach(k => { if (A[k].from != null) bad.push(`derived entry in axioms.json: ${k}`); else ok.add(k); });
   Object.keys(S).filter(k => k.startsWith('world:')).forEach(k => ok.add(k));
   return ok;
 }
