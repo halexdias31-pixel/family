@@ -1,4 +1,4 @@
-/* @family. — js/library-disk.js THE DEVICE'S COPY OF THE WORDS, WHAT ARRIVED, AND SIGNING OUT: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: small */
+/* @family. — js/library-disk.js THE DEVICE'S COPY OF THE WORDS, WHAT ARRIVED, AND SIGNING OUT: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- THE DEVICE'S COPY OF THE WORDS (447) ----------
    { id, gen, who, at, item } per wire id, read only for this person and the Ledger's `libGen`, so an import never shows old words. */
 function libLedgerGen_() {
@@ -54,7 +54,7 @@ function libFromDisk_() {
   if (typeof libLanded_ === 'function') libLanded_();
 }
 /* WHAT CAME BACK, KEPT. A reply from a newer generation is the Ledger's word: everything older leaves the device. */
-/* because: true-now (a newer generation replaces what the device held) */
+/* because: should (a newer generation replaces what the device held) */
 function libDiskPut_(items, gen) {
   try {
     const g = String(gen || libLedgerGen_() || '');

@@ -1,5 +1,5 @@
 /* @family. — js/sign.js SIGNING IN (owner, 13 Nov; fresh front end 1 Dec): the name in the box, then four digit keys; the fourth sends the one
-   `verifyLogin`. The digits live in SIGN.pin and nowhere else: never the URL, storage or a log. because: lawful */
+   `verifyLogin`. The digits live in SIGN.pin and nowhere else: never the URL, storage or a log. because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
 const SIGN = { step: '', who: '', pin: [], busy: false, known: null };
 function signWho_(box) {
   const who = String((box && box.value) || '').trim();
@@ -24,7 +24,8 @@ function signDigit_(d) {
 function signOut_() { USER = null; SIGN.step = ''; SIGN.pin = []; saveUser_(); STUFF.filters = []; load(); }
 /* THE SIGN-IN ROW AS HTML: Guest, the name box, or the PIN's keys. */
 function signRow_() {
-  if (USER) return '<p class="sign-row"><button type="button" data-do="signout">Sign out ' + esc(USER.handle ? '@' + USER.handle : USER.name) + '</button></p>';
+  /* SIGNED IN: the person's handle once, at the top; Sign out only when they open it. because: persons (notices only a few things at once) */
+  if (USER) return '<details class="sign-me"><summary>' + esc(USER.handle ? '@' + USER.handle : USER.name) + '</summary><button type="button" data-do="signout">Sign out</button></details>';
   if (SIGN.step === 'guest') return '<p class="sign-row"><button type="button" data-do="sign-restart">Sign in</button></p>';
   if (SIGN.step === 'pin') return '<p class="sign-row"><button type="button" data-do="sign-restart">' + esc(SIGN.who) + '</button> '
     + SIGN.pin.map(() => '*').join('') + (SIGN.said ? ' ' + esc(SIGN.said) : '') + '</p><p class="sign-keys">'

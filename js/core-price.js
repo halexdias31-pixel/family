@@ -28,7 +28,7 @@ function promoApplies(p, ctx) {
   }
 }
 
-/* EACH LINE'S MULTIPLIER, IN THE ORDER THE LINES APPLY; the line keys are this map's own, after the base. because: derived */
+/* EACH LINE'S MULTIPLIER, IN THE ORDER THE LINES APPLY; the line keys are this map's own, after the base. because: should (least work: code does it, not a person) */
 const rateSteps_ = L => ({ subject: L.avgSubject, complexity: L.fSubjectCount,
                            level: L.L, daytime: (Number(L.D) || 1) * (Number(L.T) || 1), students: L.fChildrenAll });
 const RATE_KEYS_ = ['base'].concat(Object.keys(rateSteps_({})));
@@ -286,7 +286,7 @@ function priceRates_(spec, q, knobs) {
 }
 
 /* The real session dates across every run and term window, and the counts billed from them. */
-/* because: pays (the sessions billed are the ones that happen) */
+/* because: persons+world (the sessions billed are the ones that happen) */
 function priceDates_(spec, q) {
   /* The ACTUAL sessions that will run, across EVERY run in the booking. § */
   const runList = spec.runs && spec.runs.length ? spec.runs

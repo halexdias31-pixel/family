@@ -301,7 +301,7 @@ function lessonKeep_(got, also) {
 function lessonTell_(saved, me, tutor) {
   /* THE TUTOR IS TOLD, NOT ASKED; the payer gets the receipt (the site's booking card; a child's carries no price). */
   lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: saved.dates[0].slice(0, ISO_DAY_LEN), time: saved.dates[0].slice(ISO_DAY_LEN + 1, ISO_MIN_LEN), location: saved.meet ? 'Online' : (placeNameOf_(placeFindPure_(allPlaces_(), S(saved.placeId), '')) || saved.venue),
-    dates: saved.dates.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: saved.totalPence / 100, requestedTutor: personDisplayName(tutor) }), // because: pays, persons (the payer is told the figure agreed)
+    dates: saved.dates.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: saved.totalPence / 100, requestedTutor: personDisplayName(tutor) }), // because: persons+world (persons agree to do things in return for something; time is limited), persons (the payer is told the figure agreed)
     personDisplayName(me), saved.id, true);
 }
 function postAddLesson_(body, action, began) {
@@ -364,7 +364,7 @@ function postLessonRequest_(body, action, began) {
   if (!owner) return jsonOut({ error: 'The request could not be sent: message us instead.' });
   const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
     ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Last lesson', S(body.end)], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
-    ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX)); // because: small
+    ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX)); // because: should (least work: time spent on work that helps nobody is taken from what should asks)
   notify(owner, 'Lesson request: ' + name, 'A family asked for a lesson with no preference of tutor: no tutor is named, so it is unpriced until one takes it.\n\n' + lines.join('\n') + '\n\nReply to them, then add it as a lesson.\n\n— @family.', 'bookings');
   return jsonOut({ success: true, requested: true });
 }
@@ -386,6 +386,8 @@ function postLessons_(body, action, began) {
     const tutor = findPerson('', S(x.ls.tutorId)), named = id => { const p = findPerson('', S(id)); return p ? fmtName_(p) : ''; };
     o.learner = (Array.isArray(x.ls.learners) && x.ls.learners.length > 1 ? x.ls.learners.map(named).filter(Boolean).join(', ') : '') || fmtName_(x.row);
     o.tutor = fmtName_(tutor || ''); o.as = as;
+    /* ITS HEADING, worked out on each read, never stored: who learns, and what (an id is never what a card is called). because: persons (marks that mean things to other persons) */
+    if (!S(o.title)) o.title = [o.learner, S(x.ls.subject)].filter(Boolean).join(' — ');
     /* A VARYING LESSON'S LEARNERS BY NAME, for "who came" (owner, 30 Nov). */
     if (x.ls.varies) o.who = lessonAllWhoPure_(x.ls).map(id => { const p = findPerson('', id); return { id, name: p ? S(p.first_name) || fmtName_(p) : id }; });
     /* WHO EACH LEARNER CAN BE SWAPPED FOR ON ONE DATE (owner, 29 Nov): their siblings from shared parents (siblingsOf), to the payer and the owner only. */
@@ -399,7 +401,7 @@ function postLessons_(body, action, began) {
       o.venue = placeNameOf_(pl);
       o.place = { name: placeNameOf_(pl), address: S(pl.address), postcode: S(pl.postcode), leads: mine, lead: n in mine ? mine[n] : (placeOnlinePure_(pl) ? 0 : ROUTE_UNKNOWN_MIN) }; }
     /* THE MONEY ITEMS, derived (the owner's Docket alone): the invoice on the first day, the tutor's pay from lessons taught. */
-    /* WHAT IS OWED (task, 1 Dec; because: lawful): the payer and the owner see the open invoice as `owesPence` and `dueOn`, from the one money rule;
+    /* WHAT IS OWED (task, 1 Dec; because: should+persons (the law where persons are sets who looks after a child and what may be agreed)): the payer and the owner see the open invoice as `owesPence` and `dueOn`, from the one money rule;
        a lesson through another business (Young Giants, Personal: lessonOursPure_) makes none, and a child is never the payer. */
     if (as === 'admin' || as === 'payer') {
       const prior = allLessons_().map(y => y.ls).filter(y => S(y.id) !== S(x.ls.id) && lessonOursPure_(y) && S(y.payerId) === S(x.ls.payerId) && S(y.tutorId) === S(x.ls.tutorId) && S(y.end) && S(y.end) < S((x.ls.dates || [])[0] || x.ls.start).slice(0, ISO_DAY_LEN))

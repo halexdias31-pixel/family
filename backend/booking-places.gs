@@ -13,7 +13,7 @@ function allPlaces_() {
    once a day per pair (owner, 29 Nov: a failed lookup is retried; a bare null from before is asked again).
    tools/place-lead.js checks it. */
 const ROUTE_UNKNOWN_MIN = 15;
-/* HOW A PERSON TRAVELS: kinds.json person.fields.travel_mode, its options and default said once there (read when asked, so file order never matters). because: once */
+/* HOW A PERSON TRAVELS: kinds.json person.fields.travel_mode, its options and default said once there (read when asked, so file order never matters). because: should (least work: a copy is work that helps nobody) */
 const travelModeField_ = () => ITEM_STORE_KINDS.kinds.person.fields.travel_mode;
 const travelModePure_ = v => { const m = S(v).trim().toLowerCase(), F = travelModeField_(); return F.options.indexOf(m) >= 0 ? m : F.def; };
 const placeWherePure_ = p => [S(p && p.address), S(p && p.postcode)].map(x => x.trim()).filter(Boolean).join(', ');
@@ -21,7 +21,7 @@ const placeOnlinePure_ = p => !!p && (!!S(p.meet) || /^online$/i.test(S(p.name).
 const routeKeyPure_ = (mode, from, to) => [mode, from, to].map(x => S(x).trim().toLowerCase().replace(/\s+/g, ' ')).join('|');
 /* `events` [{ key, at ('yyyy-mm-ddThh:mm'), place }], `home` an address, `routes` the cache, `ask(from, to, mode)` minutes or null.
    { leads: { key: minutes }, routes (a copy, with what was asked), asked (how many pairs were asked) }. Pure but for `ask`. */
-/* because: events (travel leads between events taken in time order) */
+/* because: world (travel leads between events taken in time order) */
 function placeLeadsPure_(events, home, mode, routes, ask, today) {
   const day0 = S(today || new Date().toISOString()).slice(0, ISO_DAY_LEN);
   const R = Object.assign({}, routes && typeof routes === 'object' ? routes : {}), leads = {}, m = travelModePure_(mode);
@@ -71,7 +71,7 @@ function placeLeads_(events) {
 }
 /* EVERY EVENT WITH A PLACE on these days (yyyy-mm-dd): each lesson's occurrences ('L:<id>@<at>') and the owner's Docket events with a placeId
    ('D:<n>@<at>', n its place in the list), each with its place record. */
-/* because: events (lessons and docket events happen at a time and a place) */
+/* because: world (lessons and docket events happen at a time and a place) */
 function placeEventsOn_(days, docketItems) {
   const places = allPlaces_(), out = [], last = days.slice().sort().pop();
   if (!last) return out;

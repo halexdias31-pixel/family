@@ -1,6 +1,6 @@
 /* @family. — css/020-base.css THE WHOLE LOOK, FROM THE ROOT (owner, 1 Dec): every kind is drawn by js/view.js and js/shell.js as the same few
    things (a row of chips, cards, a fold), so these rules name elements, never a kind. Each number is a token of the tokens piece, which
-   says its source. because: least-noticing */
+   says its source. because: persons */
 
 /* ---------- THE TYPEFACE, SELF-HOSTED § */
 @font-face {
@@ -19,7 +19,7 @@ code, pre, kbd, samp { font-family: var(--mono); }
 /* THE PERSON'S OWN TEXT SIZE: the root is never set, so 1rem is their browser's. Nothing moves unless chosen. because: persons */
 html { background: var(--bg); -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
 
-/* ONE COLUMN, ONE MEASURE: a phone's width, a wider window the same column centred; the page colour runs edge to edge. because: least-noticing */
+/* ONE COLUMN, ONE MEASURE: a phone's width, a wider window the same column centred; the page colour runs edge to edge. because: persons */
 body {
   margin: 0 auto;
   max-width: var(--measure);
@@ -29,61 +29,71 @@ body {
   font: var(--fs-text)/var(--lh-body) var(--font);
   overflow-wrap: anywhere;
 }
-/* NOTHING MOVES UNLESS CHOSEN. because: least-noticing */
+/* NOTHING MOVES UNLESS CHOSEN. because: persons */
 *, *::before, *::after { transition: none; animation: none; }
 
 .hidden { display: none !important; }
-img { max-width: 100%; height: auto; } /* a picture never wider than the column. because: least-noticing */
+img { max-width: 100%; height: auto; } /* a picture never wider than the column. because: persons */
 #topbar .logo { height: var(--target); width: auto; }
 #reconnect:empty { display: none; }
 
-/* TWO SIZES ONLY: text, and a title one step up. because: persons */
-h1, h2, h3 { font-size: var(--fs-head); line-height: var(--lh-tight); font-weight: var(--fw-title); margin: 0 0 var(--near); }
+/* ONE SIZE: a title is the text's size, first in its group; order shows importance. because: persons (smallest difference a person still sees clearly) */
+h1, h2, h3 { font-size: var(--fs-text); line-height: var(--lh-tight); font-weight: var(--fw-title); margin: 0 0 var(--near); }
 p { margin: 0 0 var(--near); }
 
-/* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: least-noticing */
+/* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: persons */
 .card { margin: 0 0 var(--far); }
 .card > :last-child { margin-bottom: 0; }
-/* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons, true-now */
+/* a card's title line first, its other lines (time, place, more) after in the muted colour. because: persons (smallest difference a person still sees clearly) */
+.card p { color: var(--muted); }
+/* a card's heading that opens its rest starts on the column's edge like every other line; its height still a fingertip. because: persons */
+.card > details > summary, .sign-me > summary { padding: 0; }
+/* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should */
 .fig { margin: var(--near) 0; }
 .fig svg { max-width: 100%; height: auto; }
 
 /* THE MENU ROW: chips side by side, wrapping, a fingertip apart so no tap lands on the neighbour. because: persons */
 .chips, .sign-row, .sign-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--apart); }
 .chips > *, .sign-row > *, .sign-keys > * { min-width: 0; }
+/* ONE LEFT EDGE: a word to press keeps its fingertip padding, but the row is pulled back by that padding so its words start where the column's text starts; the padding alone keeps neighbours a fingertip apart. because: persons */
+.chips { margin-left: calc(-1 * var(--near)); column-gap: 0; }
+.chips > b, .chips > :not(button):not(a) { padding-left: var(--near); }
+/* THE QUESTION ("What kind?") on its own line above its answers, in the muted colour. because: persons (smallest difference a person still sees clearly) */
+.chips > b { flex-basis: 100%; color: var(--muted); font-weight: inherit; }
 
-/* EVERY THING TO PRESS IS A FINGERTIP ON EACH SIDE and stands out by the action colour alone. because: persons */
+/* EVERY THING TO PRESS IS A WORD IN THE ACTION COLOUR, no box, fill or edge, a fingertip tall by padding alone. because: persons (smallest difference a person still sees clearly) */
 button, summary, a, select, input, label { font: inherit; }
 button, summary, a[href], select, input:not([type="checkbox"], [type="radio"]) {
   min-height: var(--target);
   min-width: var(--target);
 }
 button, summary, a[href] {
-  display: inline-flex; align-items: center; justify-content: center;
+  display: inline-flex; align-items: center; justify-content: flex-start; text-align: start; /* a wrapped label reads from its left edge. because: persons */
   padding: 0 var(--near);
   border: 0; background: none; color: var(--act);
   cursor: pointer; text-decoration: none;
 }
-/* a field shows where to type by one edge of the text colour. because: persons */
-input, select, textarea { background: var(--bg); color: var(--ink); border: var(--hair) solid var(--ink); padding: 0 var(--near); }
+/* a field shows where to type by the thinnest edge that stands out 3:1. because: persons (smallest difference a person still sees clearly) */
+input, select, textarea { background: var(--bg); color: var(--ink); border: var(--hair) solid var(--edge); padding: 0 var(--near); }
 
-/* STATE: a chosen chip is the action colour filled; a thing that may not be pressed yet is the text colour, not the action's. because: persons */
-[data-do="unfilter"], [aria-pressed="true"] { background: var(--act); color: var(--bg); }
+/* STATE: a chosen value is underlined in the action colour (its × undoes it); a thing that may not be pressed yet is the text colour. because: persons (smallest difference a person still sees clearly) */
+[data-do="unfilter"], [aria-pressed="true"] { text-decoration: underline; text-underline-offset: var(--under); }
 button:disabled, [aria-disabled="true"] { color: var(--ink); cursor: default; }
 
 /* FOCUS: a ring of the action colour, only for the keyboard. because: world:standards */
 :focus-visible { outline: var(--ring) solid var(--act); outline-offset: var(--ring); }
 
-/* A FOLD (an act, a new record): its opener a chip; its fields one under another. because: least-noticing */
+/* A FOLD (an act, a new record): its opener a chip; its fields one under another. because: persons */
 details.act { margin: 0 0 var(--apart); }
-details.act > summary { list-style: none; }
+details.act > summary, .sign-me > summary { list-style: none; }
+.sign-me { margin: 0 0 var(--apart); } /* because: persons */
 details.act > form { display: grid; gap: var(--near); margin: var(--near) 0 0; }
 details.act > form > * { min-width: 0; }
 label { display: grid; gap: var(--near); }
 button > *, label > * { min-width: 0; }
 /* THE DRAWING SURFACE (learn.js learnPad_): strokes over the question's figure, stacked in one grid cell, never beside it. */
-.ans-draw { display: grid; min-width: 0; border: 1px solid var(--line); background: var(--paper); }
+.ans-draw { display: grid; min-width: 0; border: var(--hair) solid var(--edge); background: var(--paper); } /* because: persons (smallest difference a person still sees clearly) */
 .ans-draw > * { grid-area: 1 / 1; min-width: 0; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--sunk); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: learn */
-.ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: learn */
+.ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should+persons */
+.ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: should+persons */

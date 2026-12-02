@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — data/settings/kinds.json (its facets and card actions) -> js/kinds.js because: derived */
+/* @step fast — data/settings/kinds.json (its facets and card actions) -> js/kinds.js because: should (least work: code does it, not a person) */
 /* @family. — tools/kinds.js: writes js/kinds.js, the browser's copy of data/settings/kinds.json (every kind, the front doors in order, and every facet's label and order: SD.facets()). */
 /* Edit the JSON, never js/kinds.js. tools/build.js runs it. */
 'use strict';
@@ -22,7 +22,7 @@ function cardFields(j) {
      of the kind its form makes (`forms`), or of the door it shares (`find.label`);
    - own: its rows hold a person's id (`person_id`, `personId`, `authorId`): what is known about a person belongs to them;
    - site: it has no rows but the site's own code (its source a js/ file or tiers.json): the site itself, used in the fewest steps (`should`);
-   - business: its rows are for no one but the admins (`audience` empty): the business that pays for itself (`pays`). because: persons */
+   - business: its rows are for no one but the admins (`audience` empty): the business that pays for itself (`pays`). because: should+world+persons (keep helping: the site must last, so it pays for itself and obeys the law) */
 const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
 /* EACH FIELD'S END, DERIVED (consequence pass, 1 Dec: a viewer sees only the fields that serve their part). No field types its end; by the
    first rule that holds:
@@ -33,7 +33,7 @@ const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
    - exchange: a money field of a kind whose rows name their parties (the kind's `see.hide.prices`): an agreement, its parties' and the
      keeper's (`pays`). Which it is comes from the row's shape, never a list of kinds;
    - a link: a field named for a kind (`tutor`, `venue`, `subject`, `level`) or its `_id` serves that kind's end;
-   - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons, pays, lawful */
+   - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons+world+should */
 function fieldEndsOf(K, end) {
   const fieldsOf = v => { const sh = v.sheet || {}; return [...new Set([].concat(sh.columns || [], sh.show || [], sh.id || [], sh.owner || [],
     Array.isArray(v.fields) ? v.fields.map(f => f.f) : Object.keys(v.fields || {}), ((v.see || {}).hide || {}).prices || [], ((v.see || {}).hide || {}).admin || []))]; };
@@ -76,7 +76,7 @@ function endsOf(K) {
   const none = Object.keys(K).filter(k => !end[k]).sort();
   return { end, why, none };
 }
-/* WHAT EACH ROLE IS SENT ON ROWS IT IS NO PARTY TO, DERIVED (consequence pass, 2 Dec; because: should, persons, lawful). `should` names four
+/* WHAT EACH ROLE IS SENT ON ROWS IT IS NO PARTY TO, DERIVED (consequence pass, 2 Dec; because: should+persons). `should` names four
    viewers: the person (all their own), those who look after them, those who teach them, the keeper. Each site role is the viewer its
    see role is (settings.json roles.see.words: child the person, family looks after, tutor teaches, admin the keeper); a role with no see
    role (the guest) is none of them. A viewer's ends are those of the kinds open to anyone, signed in, or to it by name (a kind's
@@ -100,14 +100,14 @@ function servesOf(K, end, roles) {
 function run() {
   const j = SD.json('data/settings/kinds.json');
   /* THE DOORS, DERIVED (root plan, 1 Dec): a kind whose records are somebody's own (its `audience` names people but never `anyone`) stands
-     in your account, behind a door named by its Find label; every other kind stands in Find. Nothing in kinds.json lists a door. because: once */
+     in your account, behind a door named by its Find label; every other kind stands in Find. Nothing in kinds.json lists a door. because: should (least work: a copy is work that helps nobody) */
   const bad = [], byLabel = {};
   Object.keys(j.kinds || {}).sort().forEach(k => { const K = j.kinds[k] || {}, aud = [].concat(K.audience || []), label = (K.find || {}).label;
     if (!aud.length || aud.indexOf('anyone') !== -1 || !label) return; (byLabel[label] = byLabel[label] || []).push(k); });
   const doors = Object.keys(byLabel).map(l => ({ name: l.charAt(0).toUpperCase() + l.slice(1), front: false, account: true, kinds: byLabel[l] }));
   if ('doors' in j) bad.push('kinds.json `doors`: a hand list of doors (root plan, 1 Dec: derived from each kind\'s audience)');
   const placed = (k, f) => { if (f && f.under !== undefined) bad.push(k + ': find.under ' + JSON.stringify(f.under) + ' places it by hand'); };
-  /* NO TYPED GROUP (owner, 1 Dec): a kind's group is never a hand-typed label (top level or `find`); who sees it and where it stands come from its own rules. because: derived */
+  /* NO TYPED GROUP (owner, 1 Dec): a kind's group is never a hand-typed label (top level or `find`); who sees it and where it stands come from its own rules. because: should (least work: code does it, not a person) */
   Object.keys(j.kinds || {}).forEach(k => { const K = j.kinds[k] || {}; if ('group' in K || 'group' in (K.find || {})) bad.push(k + ': a typed `group` (owner, 1 Dec: derived from the kind, never typed)'); });
   Object.keys(j.kinds || {}).forEach(k => { const f = (j.kinds[k] || {}).find; placed(k, f); Object.keys((f && f.entries) || {}).forEach(e => placed(k + '.' + e, f.entries[e])); });
   /* ONE SETTINGS CARD (owner, 22 Nov): no settings card says a shape of its own; the card type and its row kinds are setting.cardType and setting.rows (tools/one-settings-card.js). */

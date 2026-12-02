@@ -1,4 +1,4 @@
-/* @family. — js/shared-tags.js A CARD'S TAGS: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: small */
+/* @family. — js/shared-tags.js A CARD'S TAGS: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/find-figures.js ---------- */
 /* EVERY TAG ON A CARD IS AN ANSWER YOU CAN PICK IN THE FINDER: § */
 const TAG_NAME = /[A-Za-z]/;
@@ -13,7 +13,7 @@ function tagMadeOf_(text, said) {
 const tagKindOf_ = f => { const k = CARD_TAGS.kinds.find(k => k.fields.indexOf(f) >= 0); return k ? k.kind : ''; };
 /* THE ONE PICKER, the site's and the email's: `{ field, text }` tags in, the set's kinds out, one of each in its order, a `join` kind's */
 /* tags as one ("Q1" "a" "i" is Q1ai), never more than a person notices at once (settings.json `notice.few`, Cowan 2001). Anything else on the tag rides along on the one kept. */
-/* because: least-noticing (one tag of each kind, never more than notice.few) */
+/* because: persons (one tag of each kind, never more than notice.few) */
 function tagsKept_(tags) {
   const out = [];
   CARD_TAGS.kinds.forEach(k => {
@@ -28,7 +28,7 @@ function tagsKept_(tags) {
 /* A SHOW FITS A TAG (kcTidy_'s KC_TAG_MAX, 30), or the card moves it to an open-only line: § */
 /* facet-show:<field>, in facetSay_), else the first of its reference ("II-II.122.3"), its name before a § */
 const SHOW_MAX = 30;
-/* because: least-noticing (a show fits a tag, or moves to an open-only line) */
+/* because: persons (a show fits a tag, or moves to an open-only line) */
 function showForms_(s) {
   s = String(s == null ? '' : s).trim();
   if (s.length <= SHOW_MAX) return [s];

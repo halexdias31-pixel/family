@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* IDS NEVER CHANGE (owner, 1 Dec): every curriculum node id a question pointed at before this change (data/questions.json `dfe`, at the
    merge base with origin/main; on main, the commit before) is still a node or an `alias` of one in data/settings/curriculum/<country>/*.json.
-   Red fails CI (.github/workflows/checks.yml). because: once */
+   Red fails CI (.github/workflows/checks.yml). because: should (least work: a copy is work that helps nobody) */
 const { execFileSync } = require('child_process');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');

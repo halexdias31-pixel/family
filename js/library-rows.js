@@ -1,4 +1,4 @@
-/* @family. — js/library-rows.js EACH LIBRARY ROW AS THE APP READS IT: practicals, projects, chapters and questions: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: small */
+/* @family. — js/library-rows.js EACH LIBRARY ROW AS THE APP READS IT: practicals, projects, chapters and questions: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ONE PRACTICAL, AS THE CARD READS IT — a function so a row whose words arrive later (397) is mapped again in place. */
 function libPractical_(r) {
   const id = libS(r.practical_id).trim();
@@ -129,7 +129,7 @@ function libExtrasSheets_(d, extra) {
   }
 }
 /* The textbooks: one block of libraryExtras_, reading only `d` and `extra`. */
-/* because: least-noticing (one block of the textbooks) */
+/* because: persons (one block of the textbooks) */
 function libExtrasBooks_(d, extra) {
   /* the textbooks --------------------------------------------------------------------------- ONE ROW PER CHAPTER, GROUPED HERE INTO ONE OBJECT PER BOOK, because a § */
   if (extra.textbooks && extra.textbooks.length) {
@@ -206,7 +206,7 @@ function libExtrasData_(d, extra) {
 /* Boxers and bouts (`libLook` serves both): one block of libraryExtras_, reading only `d` and `extra`. */
 function libExtrasBoxing_(d, extra) {
   /* the boxers ------------------------------------------------------------------------------ ---------- THE RECORD IS `libNum`, NOT `libN`, AND FOURTEEN FIGHTERS § */
-  /* because: proper-names (one name, whatever its case) */
+  /* because: should (one name, whatever its case) */
   const libLook = v => libS(v).trim().toLowerCase();
   if (extra.boxers && extra.boxers.length) {
     const out = [];

@@ -341,15 +341,20 @@
    action's edges); tools/css-rules.js `low contrast` computes it from the hex, in both schemes. because: persons, world:standards */
 :root {
   --act: var(--hue-1);          /* 9.8:1 on --bg (#000) */
-  /* SIZE: the body text is the person's own browser size (1rem) and nothing is smaller; a title is one step up the scale to WCAG's
-     large text (24px at the default). because: persons */
+  /* ONE SIZE: every text is the person's own browser size (1rem); order, not size, shows what matters. tools/css-rules.js `not the base size`,
+     `more than one size`. because: persons (smallest difference a person still sees clearly) */
   --fs-text: var(--u0);
-  --fs-head: var(--u3);
+  /* MUTED: the one quieter text colour, still 4.5:1 on --bg (WCAG 1.4.3; css-rules `low contrast`). EDGE: the thinnest line (--hair) that still
+     stands out 3:1 from --bg (WCAG 1.4.11), for a field or a drawing surface. UNDER: a chosen value's underline, clear of its letters.
+     because: persons, world:standards (smallest difference a person still sees clearly) */
+  --muted: var(--dim);          /* 7.4:1 on #000 */
+  --edge: var(--muted);
+  --under: .2em;
   /* THE FINGERTIP: a target is at least --finger (44 CSS px, Apple HIG / WCAG 2.5.5; 2.5.8's floor is 24) on both sides; tools/css-rules.js `small target`.
      because: persons */
   --target: var(--finger);
   /* PROXIMITY: related things close, unrelated apart, so space alone shows the groups (no boxes, no lines). Three steps of the one scale:
-     within a thing, between things, between groups; each at least twice the last. because: least-noticing */
+     within a thing, between things, between groups; each at least twice the last. because: persons */
   --near: var(--um5);
   --apart: var(--u3);
   --far: var(--u5);
@@ -358,5 +363,5 @@
 }
 /* LIGHT OR DARK AS THE PERSON SET THEIR OWN DEVICE: each person chooses their own way. because: persons */
 @media (prefers-color-scheme: light) {
-  :root { --bg: var(--white); --ink: var(--paper-ink); --act: var(--pfp-blue); }
+  :root { --bg: var(--white); --ink: var(--paper-ink); --act: var(--pfp-blue); --muted: var(--paper-dim); }
 }

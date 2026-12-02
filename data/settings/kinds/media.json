@@ -42,7 +42,7 @@
  "find": {
   "label": "media",
   "from": "store",
-  "because": "purpose",
+  "because": "should+persons",
   "new": "Save a link",
   "facets": [
    "forLabel",

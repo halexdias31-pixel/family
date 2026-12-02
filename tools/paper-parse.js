@@ -185,7 +185,7 @@ function judge(heldRows, got) {
   /* A PART THE PAPER DOES NOT PRINT ("1.1ii" where the paper has only 1.1): a hand split of a printed part. It is retired (kept,
      inactive, so an answer saved under it stays attached) and its marks count to the printed part it came from. */
   /* A QUESTION HELD BY ITS NUMBER ALONE where the paper prints only its parts ("01" where AQA 7037 prints 01.1 ... 01.4): the row is its
-     first part, when no other row holds that part. The id stays; only where it is read changes. because: derived */
+     first part, when no other row holds that part. The id stays; only where it is read changes. because: should (least work: code does it, not a person) */
   const place0 = r => placeOfId(r.row_id.slice(base.length)), heldAt = new Set(heldRows.map(place0));
   const place = r => { const p = place0(r); return p && /^\d+$/.test(p) && !byPlace.has(p) && byPlace.has(p + '.1') && !heldAt.has(p + '.1') ? p + '.1' : p; };
   const printedAbove = p => got.filter(x => p !== x.place && p.startsWith(x.place) && !/^\d/.test(p.slice(x.place.length)) && !got.some(y => y.place !== x.place && y.place.startsWith(x.place)))
@@ -206,7 +206,7 @@ function judge(heldRows, got) {
    Its card's subject, stage and level come from a held paper of the same board and code when there is one; otherwise from the paper's own
    cover (its first page) read against the register (the country chain's qualifications: board, type, subject) and the school ladder
    (isced.json school: each stage's exam), and its board's name from a held paper of that board or the register -- so a paper of any board
-   or code mints. Existing ids are never touched: a paper with any row is not new. because: derived */
+   or code mints. Existing ids are never touched: a paper with any row is not new. because: should (least work: code does it, not a person) */
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const flat = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 function mintFrom(all, chain, school) {

@@ -9,7 +9,7 @@
   "named": { "from": ["submissions", "kidNames"], "field": "learnerId", "as": "who" }
  },
  "find": { "label": "answers", "facets": ["who", "subject", "level", "verdict"] },
- "card": { "because": "small", "hide": ["at", "wire", "learnerId"] },
+ "card": { "because": "should", "hide": ["at", "wire", "learnerId"] },
  "order": ["at"],
  "list": {
   "fields": [

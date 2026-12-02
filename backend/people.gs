@@ -42,7 +42,7 @@ function tutorPending_(row) {
 
 /* ---------- ONE RANK PER ACCOUNT (400): Student < Client < Staff < Admin, each holding everything below ----------
    Read from the `role` cell, so old rows keep working (docs/accounts.md). A pending tutor keeps their other rank. */
-/* because: lawful (who may see and do what) */
+/* because: should+persons (who may see and do what) */
 function rankOf(row) {
   if (!row) return '';
   const held = rolesOf(row).map(roleWord_), pending = norm(row.listed) === norm(LISTED_PENDING);
@@ -50,7 +50,7 @@ function rankOf(row) {
   return ROLES_.ids[id].rank;
 }
 /* AT LEAST THIS RANK — the one comparison every gate asks. */
-/* because: lawful (who may see and do what) */
+/* because: should+persons (who may see and do what) */
 function rankAtLeast_(row, want) { return RANKS.indexOf(rankOf(row)) >= RANKS.indexOf(want) && !!row; }
 
 /* ---------- WHAT A PERSON IS ALLOWED TO ACT AS, WHICH IS NOT ALWAYS WHAT THE CELL SAYS § */
@@ -61,7 +61,7 @@ function actingRole_(row) {
 }
 
 /* ---------- THE SESSIONS SOMEBODY IS STILL SITTING IN AS A TUTOR, OR AS A CLIENT § */
-/* because: true-now (only sessions still running) */
+/* because: should (only sessions still running) */
 function liveSeatsAs_(row, role) {
   const name = key(personDisplayName(row));
   if (!name) return [];
@@ -185,7 +185,7 @@ const HANDLE_ADJ = ['kind', 'brave', 'honest', 'patient', 'gentle', 'loyal', 'hu
 const HANDLE_FIRST_MAX = 9;
 const HANDLE_FALLBACK = 'friend';
 const HANDLE_TAIL_MIN = 10, HANDLE_TAIL_MAX = 99;
-/* EVERY ORDER OF THE THREE PARTS THAT STARTS WITH A LETTER (a handle never starts with its number), worked out, never listed. because: derived */
+/* EVERY ORDER OF THE THREE PARTS THAT STARTS WITH A LETTER (a handle never starts with its number), worked out, never listed. because: should (least work: code does it, not a person) */
 const HANDLE_PARTS = KIND_PAGES.person.groups.handleParts;
 const HANDLE_ORDERS = HANDLE_PARTS.flatMap(a => HANDLE_PARTS.filter(b => b !== a).map(b => [a, b, HANDLE_PARTS.find(c => c !== a && c !== b)]))
   .filter(o => o[0] !== 'nn');
@@ -276,7 +276,7 @@ function handleCandidates_(r, seen) {
   const stems = handleStems_(r);
   const year = String(handleJoined_(r, seen).when.getFullYear());
   const out = stems.map(st => st + year);
-  for (let i = 2; i <= HANDLE_TAIL_MAX; i++) out.push(stems[stems.length - 1] + year + i); // because: proper-names
+  for (let i = 2; i <= HANDLE_TAIL_MAX; i++) out.push(stems[stems.length - 1] + year + i); // because: should (the site uses each word in one sense only)
   return out;
 }
 
@@ -320,7 +320,7 @@ function handleLaw_(r, taken, seen, pick) {
   const draw = pick || (n => Math.floor(Math.random() * n));
   const F = HANDLE_FORMAT, stem = handleLawFirst_(r), initial = handleLawInitial_(r), year = String(handleJoined_(r, seen).when.getFullYear());
   const picks = F.pattern.indexOf('{Pick}') !== -1 && F.picks.length ? F.picks : [''];
-  for (let n = 1; n <= HANDLE_TAIL_MAX; n++) { // because: proper-names
+  for (let n = 1; n <= HANDLE_TAIL_MAX; n++) { // because: should (the site uses each word in one sense only)
     const free = picks.map(c => F.pattern.replace('{First}', stem).replace('{Pick}', c).replace('{Initial}', initial).replace('{Year}', year)
       + (n > 1 ? F.counter.replace('{n}', String(n)) : '')).filter(h => !taken(h));
     if (free.length) return free[Math.min(free.length - 1, draw(free.length))];
@@ -432,7 +432,7 @@ function pricingRefusal_(me, fields, isAdmin) {
   /* A RATE THAT IS NOT A PRICE (405): a word or a minus; no upper cap (because: no-rate-cap). Blank stays allowed — it is the open rate. */
   const rate = S(got('rate_per_hour'));
   if (rate !== '' && !(/^\d*\.?\d+$/.test(rate) && Number(rate) > 0)) {
-    return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: small
+    return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: should (least work: time spent on work that helps nobody is taken from what should asks)
   }
   const seat = S(got('extra_seat_rate'));
   if (seat !== '' && !(N(seat) >= 0 && N(seat) <= SEAT_RATE_MAX && !isNaN(Number(seat)))) {
@@ -899,7 +899,7 @@ function kidNamesIndex_() {
   const pub = {};
   m.rows.forEach(r => { if (!namePrivate_(r)) pub[kidNameKey_(personDisplayName(r))] = true; });
   const grown = m.rows.filter(r => !isChild_(r) && namePrivate_(r) && !pub[kidNameKey_(personDisplayName(r))]);
-  /* because: lawful (a private name is never shown to others) */
+  /* because: should+persons (a private name is never shown to others) */
   const pidOf = r => key(r.person_id) || '?';
   kids.forEach(r => { if (S(r.last_name)) add(personDisplayName(r), nameToOthers_(r)); });
   grown.forEach(r => { if (S(r.last_name)) add(personDisplayName(r), nameToOthers_(r), pidOf(r)); });
@@ -1110,7 +1110,7 @@ function notifyCellOn_(r, K) {
   return roleDefault_(K.col, notifyHow_(r, K)) !== false;
 }
 /* ONE TABLE OF DEFAULTS BY ROLE (owner queue 29 Nov, 12): a field's `def`, or its {role: value, "*": other} row for the lowest-ranked role held. */
-/* because: derived (defaults read from the one table by role) */
+/* because: should (defaults read from the one table by role) */
 function roleDefault_(field, roles) {
   const d = askProps_(field).def;
   if (!d || typeof d !== 'object') return d;
@@ -1280,7 +1280,7 @@ function adminPersonOut_(r) {
            childIds: fam.filter(f => S(f.parent_id) === pid).map(f => S(f.child_id)) };
 }
 /* THE GROWN-UPS A CHILD CAN BE PUT ON, for the form's parent list — the people tab's parents, by whole name. */
-/* because: proper-names (grown-ups by their whole name) */
+/* because: should (grown-ups by their whole name) */
 function adminParentChoices_() {
   return read(TAB.people).rows.filter(r => S(r.person_id) && hasRole(r, 'client'))
     .map(r => ({ personId: S(r.person_id), name: personDisplayName(r) }))
@@ -1322,7 +1322,7 @@ function adminPersonRefusal_(t, body, r) {
 }
 
 /* THE CHILD'S ACCEPTED PARENTS MADE EXACTLY `want`: links not wanted are removed, missing ones made or settled. */
-/* because: once (the child's parent links made exactly what is wanted, no duplicates) */
+/* because: should (the child's parent links made exactly what is wanted, no duplicates) */
 function adminParentsSet_(child, want) {
   const fam = read(TAB.family);
   if (!fam.sheet) return false;
@@ -1340,7 +1340,7 @@ function adminParentsSet_(child, want) {
 }
 
 /* REMOVED WHOLE: every family row naming them, their sessions, then the row. Bookings keep the name they had. */
-/* because: lawful (a person's data removed whole when asked) */
+/* because: should+persons (a person's data removed whole when asked) */
 function adminPersonDelete_(t, r) {
   const fam = read(TAB.family), pid = S(r.person_id);
   if (fam.sheet) {

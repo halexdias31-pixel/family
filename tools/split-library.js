@@ -3,7 +3,7 @@
 /* @family. — tools/split-library.js A SCREEN DOWNLOADS ONLY WHAT IT SHOWS (1 Dec, the 27 MB file on the owner's iPhone): data/questions.json and
    data/question-status.json -> data/q/index.json (every paper's card, the papers that hold questions, and one entry per slice) and one file per
    slice, data/q/<subject>/<level>/<source>.json, with that slice's question rows and their status. A slice is Find's own first facets read off the
-   row's paper card (subject, level, source = exam board, else company, else @family); never a hand list. Built on deploy, not committed. because: derived */
+   row's paper card (subject, level, source = exam board, else company, else @family); never a hand list. Built on deploy, not committed. because: should (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path');
 /* WHERE THE INDEX GOES: the question kind's own fact (kinds.json question `sheet.lib.slices`), which the page reads too; the slices sit beside it. */
@@ -15,7 +15,7 @@ const slug = s => String(s == null || s === '' ? 'any' : s).toLowerCase().normal
 const FACETS = { subject: c => c.subject || '', level: c => c.level || c.band_value || '', source: c => c.exam_board || c.company || '@family' };
 /* A MISSING LEVEL FROM THE PAPER'S OWN FACTS (root plan, 1 Dec): the one school stage its key stage, its band (a stage, an exam, a school
    year) names, through data/settings/isced.json school.uk; the stage's exam is the level when no other stage sits it (GCSE, A-Level), else
-   the stage (KS2: SATs end KS1 too). Two stages or none: no level. because: derived */
+   the stage (KS2: SATs end KS1 too). Two stages or none: no level. because: should (least work: code does it, not a person) */
 const SCHOOL = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school.uk;
 const STAGES = [...new Set(SCHOOL.years.map(y => y.stage))];
 const word = (t, w) => new RegExp('(^|[^a-z0-9])' + w.toLowerCase().replace(/[^a-z0-9]/g, m => '\\' + m) + '($|[^a-z0-9])').test(String(t || '').toLowerCase());

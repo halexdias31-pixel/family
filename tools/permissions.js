@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — -> permissions.json and backend/*.gs blocks because: lawful */
+/* @step fast — -> permissions.json and backend/*.gs blocks because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
 /* EVERY ACTION FROM ONE FILE (owner, 17 Nov): kinds.json `posts` → permissions.json and the generated blocks Apps Script reads (it cannot read the repo): */
 /* RUNNABLE (access.gs), postActions_ (dopost.gs), payloadFeatures_ (get-start.gs), PERMISSIONS and ITEM_PERMISSIONS (booking.gs). */
 'use strict';

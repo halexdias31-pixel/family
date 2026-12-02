@@ -78,7 +78,7 @@
  "find": {
   "label": "films",
   "from": "store",
-  "because": "purpose",
+  "because": "should+persons",
   "new": "Keep a film",
   "facets": [
    "forLabel",

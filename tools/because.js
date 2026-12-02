@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-/* @family. — tools/because.js EVERY RULE TRACES TO THE ROOT (owner, 1 Dec). The root facts are said once, in data/settings/axioms.json; every other id there
-   names the ids it follows from (`from`), and fails here unless its chain reaches a root fact (one with no `from`) without a cycle.
+/* @family. — tools/because.js EVERY RULE NAMES ITS BRUTE FACTS (owner, 2 Dec). A tag is `because: <id>[+<id>...]`; each id is valid only if it is a brute
+   fact in data/settings/axioms.json (the four roots and the owner's stated facts) or a world:<source> in data/settings/sources.json. No `from` chains:
+   axioms.json holds no derived entry, and an entry there with `from` fails.
    Lists each rule or check with no valid `because: <axiom id>` tag: every tools/*.js (its header comment, within its first 40 lines), and every rule-bearing
    function in js/ and backend/ (its name says order, sort, rank, label, visible, show or hide, or its body sorts), tagged on its own
    line or in the comment just above. With --ci it fails when the count is above the one at the merge-base with origin/main.
-   because: derived */
+   because: should (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -12,7 +13,7 @@ const RULE_NAME = /(order|sort|rank|label|visib|show|hide)/i;
 const DEF = /^\s*(?:async\s+)?function\s+(\w+)\s*\(|^\s*(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|\w+\s*=>)/;
 
 function scan(list, read, ids) {
-  const out = [], ok = l => { const m = l.match(/because:\s*([\w:-]+)/); return m && ids.has(m[1]); };
+  const out = [], ok = l => { const m = l.match(/because:\s*([\w:+-]+)/); return m && m[1].split('+').every(id => ids.has(id)); };
   for (const f of list) {
     const src = read(f); if (src == null) continue;
     if (f.startsWith('tools/')) { if (!src.split('\n').slice(0, 40).some(ok)) out.push(`${f}: header`); continue; }
@@ -28,36 +29,29 @@ function scan(list, read, ids) {
   return out;
 }
 const files = ls => ls.filter(f => /^tools\/[^/]+\.js$|^js\/.*\.js$|^backend\/.*\.(gs|js)$/.test(f));
-// rooted(A): the ids of A whose `from` chain reaches a root fact; bad lists each unknown, cyclic or unrooted id.
-function rooted(A, bad = []) {
-  const ids = Object.keys(A).filter(k => k[0] !== '_'), state = {}, ok = new Set();
-  const walk = (id, trail) => {
-    if (!(id in A) || id[0] === '_') { bad.push(`${trail.join(' <- ')}: unknown id ${id}`); return false; }
-    if (state[id] === 'busy') { bad.push(`cycle: ${trail.concat(id).join(' <- ')}`); return false; }
-    if (state[id]) return state[id] === 'ok';
-    state[id] = 'busy';
-    const from = A[id].from == null ? [] : [].concat(A[id].from);
-    const good = from.every(f => walk(f, trail.concat(id)));
-    state[id] = good ? 'ok' : 'bad'; if (good) ok.add(id); else bad.push(`unrooted: ${id}`);
-    return good;
-  };
-  ids.forEach(id => walk(id, []));
+// brute(A, S): the valid ids: A's brute facts and S's world sources; bad lists each entry of A that carries `from` (a derived entry).
+function brute(A, S = {}, bad = []) {
+  const ok = new Set();
+  Object.keys(A).filter(k => k[0] !== '_').forEach(k => { if (A[k].from != null) bad.push(`derived entry in axioms.json: ${k}`); else ok.add(k); });
+  Object.keys(S).filter(k => k.startsWith('world:')).forEach(k => ok.add(k));
   return ok;
 }
-const axioms = j => rooted(JSON.parse(j));
+const readJ = (f, read) => { try { return JSON.parse(read(f)); } catch (e) { return {}; } };
+const axioms = read => brute(readJ('data/settings/axioms.json', read), readJ('data/settings/sources.json', read));
+const disk = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 function here() {
   const list = files(execSync('git ls-files tools js backend', { cwd: ROOT }).toString().trim().split('\n'));
   return scan(list, f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return null; } },
-    axioms(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8')));
+    axioms(disk));
 }
 function at(rev) {
   const sh = c => execSync(c, { cwd: ROOT, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).toString();
   const list = files(sh(`git ls-tree -r --name-only ${rev} tools js backend`).trim().split('\n'));
-  let ax; try { ax = axioms(sh(`git show ${rev}:data/settings/axioms.json`)); } catch (e) { ax = new Set(); }
+  const ax = axioms(f => sh(`git show ${rev}:${f}`));
   return scan(list, f => { try { return sh(`git show ${rev}:${f}`); } catch (e) { return null; } }, ax);
 }
 if (require.main === module) {
-  const bad = []; rooted(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8')), bad);
+  const bad = []; brute(readJ('data/settings/axioms.json', disk), {}, bad);
   if (bad.length) { bad.forEach(l => console.error('because: ' + l)); process.exit(1); }
   const now = here();
   now.forEach(l => console.log(l));
@@ -65,7 +59,7 @@ if (require.main === module) {
   if (process.argv.includes('--ci')) {
     const base = execSync('git merge-base HEAD origin/main', { cwd: ROOT }).toString().trim(), was = at(base).length;
     console.log(`because: ${was} at the merge-base`);
-    if (now.length > was) { console.error(`because: rose from ${was} to ${now.length}; tag each new rule with because: <axiom id> (data/settings/axioms.json)`); process.exit(1); }
+    if (now.length > was) { console.error(`because: rose from ${was} to ${now.length}; tag each new rule with because: <brute fact id> (data/settings/axioms.json) or world:<source> (data/settings/sources.json)`); process.exit(1); }
   }
 }
-module.exports = { here, rooted };
+module.exports = { here, brute };

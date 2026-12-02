@@ -110,9 +110,9 @@ const qStatus_ = x => libS((x && x.row && x.row.q_status) || (x && x.q_status));
    "past-papers" (owner, 26 Nov, for now), an exam board's own sitting: the paper's row names an exam_board AND a year (AQA, Edexcel, OCR, the STA's SATs),
    which no worksheet site's row does, and an insert any such question comes with. "all" everything. ONE TEST, read wherever the library is listed;
    the rows stay (a saved answer still opens). tools/one-shown.js. */
-/* because: least-noticing (only the rows the setting shows) */
+/* because: persons (only the rows the setting shows) */
 const libShowList_ = () => { const L = (typeof SHARED_SETTINGS !== 'undefined' && SHARED_SETTINGS && SHARED_SETTINGS.library) || {}; return [].concat(L.show || 'all'); };
-/* because: least-noticing (only the rows the setting shows) */
+/* because: persons (only the rows the setting shows) */
 const libShowAll_ = () => libShowList_().indexOf('all') !== -1;
 const libGenRow_ = x => { const r = (x && x.row) || x || {}; return /^P-FAM-GEN-/.test(libS(r.paper_id || r.paper || r.paperId || (x && x.paper))); };
 const libPastRow_ = x => { const r = (x && x.row) || x || {}; return !libGenRow_(x) && !!libS(r.exam_board).trim() && !!libS(r.year).trim(); };
@@ -126,7 +126,7 @@ function libPastInserts_() {
   LIB_PAST_INS = { from: all, ids };
   return ids;
 }
-/* because: least-noticing (only the rows the setting shows) */
+/* because: persons (only the rows the setting shows) */
 function libShown_(x) {
   if (libShowAll_()) return true;
   const on = libShowList_();
@@ -200,7 +200,7 @@ function libSliceWant_(filters) {
 function libIdleFill_() {
   if (LIBQ.idle || typeof requestIdleCallback !== 'function') return;
   let grew = false;
-  /* because: least-noticing (the library fills while the person is idle, the fewest bytes waited on before each slice: smallest first) */
+  /* because: persons (the library fills while the person is idle, the fewest bytes waited on before each slice: smallest first) */
   const step = dl => {
     const s = LIBQ.index && LIBQ.index.slices.filter(x => !LIBQ.got.has(x.file)).sort((a, b) => a.bytes - b.bytes)[0];
     if (!s) { LIBQ.idle = 0; if (grew && typeof libraryGrew_ === 'function') libraryGrew_(); return; }
@@ -279,4 +279,4 @@ async function libraryExtraAsk_(names) {
   return out;
 }
 
-/* THE REST IS js/library-*.js, one reason to change each (rows, words, disk). because: small */
+/* THE REST IS js/library-*.js, one reason to change each (rows, words, disk). because: should (least work: time spent on work that helps nobody is taken from what should asks) */

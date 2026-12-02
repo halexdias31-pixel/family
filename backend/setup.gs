@@ -128,7 +128,7 @@ function renameHandles_() {
   const moves = {};
   /* THE DATES BEFORE ANY WRITE, so a handle_changed_at written below never moves somebody's join year. */
   const seen = handleFirstSeen_(t.rows);
-  /* because: events (the year a person joined is a time) */
+  /* because: world (the year a person joined is a time) */
   const when = r => handleJoined_(r, seen).when.getTime();
   const order = t.rows.slice().sort((a, b) => (when(a) - when(b))
     || (S(a.person_id) < S(b.person_id) ? -1 : S(a.person_id) > S(b.person_id) ? 1 : a._row - b._row));
@@ -183,7 +183,7 @@ function seedConfig_() {
   return added;
 }
 
-/* because: proper-names (a renamed value renamed everywhere) */
+/* because: should (a renamed value renamed everywhere) */
 function renameValue_(arg) {
   const bits = String(arg || '').split('>');
   if (bits.length !== 2 || !bits[0].trim() || !bits[1].trim()) {
@@ -704,7 +704,7 @@ function checkEverything() {
 /* Install the background jobs. § */
 /* THE DAILY JOBS, said once: what installTriggers_ books and setupTriggerWhen_ says. 3am: after midnight so "today" is settled for the
    date comparisons, and long before anyone is using the site. `geocodeVenues` places a postcode typed on Tuesday on Tuesday night. */
-const DAILY_JOBS = ['closeFinishedJobs', 'geocodeVenues'], DAILY_AT = 3; // because: owner-worry
+const DAILY_JOBS = ['closeFinishedJobs', 'geocodeVenues'], DAILY_AT = 3; // because: should (the keeper answers for the site and is a person it should help)
 function installTriggers_() {
   /* A TRIGGER WHOSE FUNCTION IS GONE (as `refreshPageCounts`) is dropped with the ones booked again: none is named by hand. */
   ScriptApp.getProjectTriggers().forEach(tr => {
@@ -721,7 +721,7 @@ function installTriggers_() {
 
   /* ---------- AND `installWarmTrigger` IS DELIBERATELY NOT CALLED HERE § */
 
-  /* because: owner-worry (the setup card says what is booked) */
+  /* because: should (the setup card says what is booked) */
   const out = { installed: DAILY_JOBS, when: 'daily, about ' + DAILY_AT + 'am', sheetWatch: watch,
                 warm: 'not installed on purpose — see the note in installTriggers_' };
   Logger.log(JSON.stringify(out));
@@ -876,7 +876,7 @@ function autoMigrate_() {
   MIGRATIONS.filter(m => m.proof && seen['MIGRATED_' + m.id] && !seen['PROVEN_' + m.id]).forEach(m => {
     let why = '';
     try { clearCache(); why = S(m.proof()); } catch (err) { why = 'its proof could not be read: ' + String((err && err.message) || err); }
-    if (why) { props.deleteProperty('MIGRATED_' + m.id); delete seen['MIGRATED_' + m.id]; props.setProperty('FAILED_' + m.id, 'not proven: ' + why.slice(0, NOTE_MAX)); } // because: small
+    if (why) { props.deleteProperty('MIGRATED_' + m.id); delete seen['MIGRATED_' + m.id]; props.setProperty('FAILED_' + m.id, 'not proven: ' + why.slice(0, NOTE_MAX)); } // because: should (least work: time spent on work that helps nobody is taken from what should asks)
     else { props.setProperty('PROVEN_' + m.id, new Date().toISOString()); seen['PROVEN_' + m.id] = '1'; }
   });
   const pending = MIGRATIONS.filter(m => {
@@ -950,7 +950,7 @@ function autoMigrate_() {
    Schema and run-once jobs (cheap when nothing is pending), and the Sunday email's hour, checked at most
    every ten minutes. Never throws. */
 const SETUP_CHECK_MS = 10 * 60 * 1000;
-/* A SCHEMA OR JOB THAT FAILED IS TRIED AGAIN AFTER THIS LONG (a page load sooner waits): long enough that one bad run cannot slow every load. because: least-noticing */
+/* A SCHEMA OR JOB THAT FAILED IS TRIED AGAIN AFTER THIS LONG (a page load sooner waits): long enough that one bad run cannot slow every load. because: persons (a person can notice only a few things at once) */
 const SETUP_RETRY_MS = 2 * 60 * 1000;
 /* THE KEEP-BOOKED JOBS, one table: run on admin load (FAILED_<id> on error), shown on the setup card, and named in setupTriggerWhen_. */
 const KEEP_BOOKED = [
@@ -971,7 +971,7 @@ const SETUP_RUN_FN = 'setupRun';
    tabs delete themselves (settings.json safety.keepDays). A re-run that did something keeps them. The nightly Ledger copy (nightly.gs) covers the whole book besides.
    The PIN backup is per person instead, dropped at each one's sign-in against the hash (booking.gs authPinBackupDrop_). */
 /* THE JOBS THAT ARE DONE (`?jobs=proven`, read by tools/jobs-proven.js at deploy, which strips them from MIGRATIONS): ran, its proof
-   held (or it has none), and every backup tab it kept is gone. because: derived */
+   held (or it has none), and every backup tab it kept is gone. because: should (least work: code does it, not a person) */
 function jobsProven_() {
   const all = PropertiesService.getScriptProperties().getProperties(), ss = read(TAB.people).sheet.getParent();
   return { proven: MIGRATIONS.filter(m => all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id])
@@ -995,7 +995,7 @@ function backupsExpire_() {
 function setupOnAdminLoad_() {
   try {
     const props = PropertiesService.getScriptProperties(), at = Number(props.getProperty('SETUP_BOOKED_AT') || 0);
-    if (Date.now() - at < SETUP_RETRY_MS / 2) return; // because: least-noticing
+    if (Date.now() - at < SETUP_RETRY_MS / 2) return; // because: persons (a person can notice only a few things at once)
     props.setProperty('SETUP_BOOKED_AT', String(Date.now()));
     ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t));
     ScriptApp.newTrigger(SETUP_RUN_FN).timeBased().after(1000).create();
@@ -1016,7 +1016,7 @@ function setupWork_() {
     if (due) props.setProperty('SETUP_CHECKED_AT', String(Date.now()));
     KEEP_BOOKED.filter(job => job.everyLoad || due).forEach(job => {
       try { job.fn(); props.deleteProperty('FAILED_' + job.id); }
-      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, NOTE_MAX)); alarm_('setup job ' + job.id + ' failed: ' + err); } // because: small
+      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, NOTE_MAX)); alarm_('setup job ' + job.id + ' failed: ' + err); } // because: should (least work: time spent on work that helps nobody is taken from what should asks)
       /* THE NOTES A SESSION ADDRESSED (498), marked done from data/notes-done.json, after the Sunday hour as before. */
       if (job.id === 'sunday-email-hour') { try { claudeNotesDoneSync_(); } catch (err) { Logger.log('notes done: ' + err); } }
     });
@@ -1025,7 +1025,7 @@ function setupWork_() {
 
 /* WHEN A TRIGGER RUNS, in words — Apps Script will not read a trigger's schedule back, so this is what the installers book. */
 function setupTriggerWhen_(fn) {
-  /* because: owner-worry */
+  /* because: should (the keeper answers for the site and is a person it should help) */
   const said = { onSheetChange: 'whenever a spreadsheet is edited',
     warmAfterEdit: 'once, a minute after an edit', warmPayload: 'every 5 minutes', };
   DAILY_JOBS.forEach(fn => { said[fn] = 'every day, about ' + DAILY_AT + 'am'; });
@@ -1034,7 +1034,7 @@ function setupTriggerWhen_(fn) {
 }
 
 /* ---------- WHAT THE SETUP CARD ON YOU SAYS (361), for an admin only — doGet sends it to nobody else. ---------- */
-/* because: owner-worry (the setup card tells the admin what is wrong) */
+/* because: should (the setup card tells the admin what is wrong) */
 function setupStatus_() {
   const out = { backend: BACKEND_VERSION, files: {}, jobs: [], triggers: [], sunday: {} };
   out.files = { constants: BACKEND_VERSION };

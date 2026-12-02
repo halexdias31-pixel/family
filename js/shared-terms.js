@@ -1,4 +1,4 @@
-/* @family. — js/shared-terms.js THE SCHOOL YEAR: EASTER, TERMS, HALF-TERMS AND HOLIDAYS: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: small */
+/* @family. — js/shared-terms.js THE SCHOOL YEAR: EASTER, TERMS, HALF-TERMS AND HOLIDAYS: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/core.js ---------- */
 /* EASTER SUNDAY (Meeus/Butcher), as a local date: the one rule the site and the backend (booking.gs, setup.gs, via js/shared.js) both date by. */
 function tdEaster_(yy) {
@@ -11,7 +11,7 @@ function tdEaster_(yy) {
 function tdBankHolidays_(y) {
   const D = (m, d) => new Date(y, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const wk = d => d.getDay() !== 0 && d.getDay() !== 6, iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-  /* because: lawful (bank holidays are set by law) */
+  /* because: should+persons (bank holidays are set by law) */
   const firstMon = m => { const d = D(m, 1); return add(d, (8 - d.getDay()) % 7); }, lastMon = m => { const d = D(m + 1, 0); return add(d, -((d.getDay() + 6) % 7)); };
   let ny = D(0, 1); while (!wk(ny)) ny = add(ny, 1);
   const eas = tdEaster_(y);
@@ -30,7 +30,7 @@ function tdBankHolidays_(y) {
 function tdYear_(y, country) {
   const C = ((SHARED_SETTINGS.termDates || {}).countries || {})[country || 'E'] || { years: {} }, cur = C.years[y], prev = C.years[y - 1];
   if (!cur || !prev) return null;
-  const at = s => { const [yy, mm, dd] = s.split('-').map(Number); return new Date(yy, mm - 1, dd); }, add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); /* because: world:standards (ISO 8601 YYYY-MM-DD) */
+  const at = s => { const [yy, mm, dd] = s.split('-').map(Number); return new Date(yy, mm - 1, dd); }, add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); /* because: term-dates (tools/term-dates.js writes ISO 8601 YYYY-MM-DD) */
   const hols = SHARED_SETTINGS.calendar.breaks, names = ['Autumn 1', 'Autumn 2', 'Spring 1', 'Spring 2', 'Summer 1', 'Summer 2'], out = []; /* because: term-dates (the six terms' names, in order) */
   let from = add(at(prev[prev.length - 1][1]), 1);
   cur.forEach((b, i) => {
