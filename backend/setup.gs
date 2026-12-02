@@ -868,7 +868,7 @@ function autoMigrate_() {
     const tried = String(seen.SCHEMA_TRIED || '');
     if (tried.indexOf(BACKEND_VERSION + '@') !== 0) return true;
     const at = Number(tried.split('@')[1]) || 0;
-    return Date.now() - at > 120000;
+    return Date.now() - at > SETUP_RETRY_MS;
   })();
   /* A JOB THAT KEEPS FAILING MUST NOT KEEP TRYING ON EVERY PAGE LOAD. § */
   /* A JOB IS DONE ONLY WHEN ITS OWN PROOF HOLDS (owner, 30 Nov: two jobs "ran" and did the wrong thing). One marked done whose proof was
@@ -876,13 +876,13 @@ function autoMigrate_() {
   MIGRATIONS.filter(m => m.proof && seen['MIGRATED_' + m.id] && !seen['PROVEN_' + m.id]).forEach(m => {
     let why = '';
     try { clearCache(); why = S(m.proof()); } catch (err) { why = 'its proof could not be read: ' + String((err && err.message) || err); }
-    if (why) { props.deleteProperty('MIGRATED_' + m.id); delete seen['MIGRATED_' + m.id]; props.setProperty('FAILED_' + m.id, 'not proven: ' + why.slice(0, 280)); }
+    if (why) { props.deleteProperty('MIGRATED_' + m.id); delete seen['MIGRATED_' + m.id]; props.setProperty('FAILED_' + m.id, 'not proven: ' + why.slice(0, NOTE_MAX)); } // because: small
     else { props.setProperty('PROVEN_' + m.id, new Date().toISOString()); seen['PROVEN_' + m.id] = '1'; }
   });
   const pending = MIGRATIONS.filter(m => {
     if (seen['MIGRATED_' + m.id]) return false;
     const tried = Number(seen['TRIED_' + m.id] || 0);
-    return !tried || (Date.now() - tried > 120000);
+    return !tried || (Date.now() - tried > SETUP_RETRY_MS);
   });
   if (!schemaStale && !pending.length) return null;
 
@@ -922,7 +922,7 @@ function autoMigrate_() {
         /* ITS PROOF, read from the Ledger after the run: a job whose result is not what it says stays pending, with the reason. */
         clearCache();
         const why = m.proof ? S(m.proof()) : '';
-        if (why) { if (!m.retry) props.deleteProperty('MIGRATED_' + m.id); throw new Error('ran (' + S(typeof result === 'string' ? result : JSON.stringify(result)).slice(0, 120) + ') but not proven: ' + why); }
+        if (why) { if (!m.retry) props.deleteProperty('MIGRATED_' + m.id); throw new Error('ran (' + S(typeof result === 'string' ? result : JSON.stringify(result)).slice(0, LINE_MAX) + ') but not proven: ' + why); }
         out.ran.push({ id: m.id, what: m.what, result: result });
         if (m.retry) props.setProperty('MIGRATED_' + m.id, new Date().toISOString());
         if (m.proof) props.setProperty('PROVEN_' + m.id, new Date().toISOString());
@@ -950,6 +950,8 @@ function autoMigrate_() {
    Schema and run-once jobs (cheap when nothing is pending), and the Sunday email's hour, checked at most
    every ten minutes. Never throws. */
 const SETUP_CHECK_MS = 10 * 60 * 1000;
+/* A SCHEMA OR JOB THAT FAILED IS TRIED AGAIN AFTER THIS LONG (a page load sooner waits): long enough that one bad run cannot slow every load. because: least-noticing */
+const SETUP_RETRY_MS = 2 * 60 * 1000;
 /* THE KEEP-BOOKED JOBS, one table: run on admin load (FAILED_<id> on error), shown on the setup card, and named in setupTriggerWhen_. */
 const KEEP_BOOKED = [
   { id: 'sunday-email-hour', fn: () => removeWeeklyDigest(), what: 'the retired Sunday email\'s triggers removed (owner, 1 Dec)', when: {} },
@@ -986,7 +988,7 @@ function backupsExpire_() {
 function setupOnAdminLoad_() {
   try {
     const props = PropertiesService.getScriptProperties(), at = Number(props.getProperty('SETUP_BOOKED_AT') || 0);
-    if (Date.now() - at < 60000) return;
+    if (Date.now() - at < SETUP_RETRY_MS / 2) return; // because: least-noticing
     props.setProperty('SETUP_BOOKED_AT', String(Date.now()));
     ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === SETUP_RUN_FN).forEach(t => ScriptApp.deleteTrigger(t));
     ScriptApp.newTrigger(SETUP_RUN_FN).timeBased().after(1000).create();
@@ -1007,7 +1009,7 @@ function setupWork_() {
     if (due) props.setProperty('SETUP_CHECKED_AT', String(Date.now()));
     KEEP_BOOKED.filter(job => job.everyLoad || due).forEach(job => {
       try { job.fn(); props.deleteProperty('FAILED_' + job.id); }
-      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, 300)); alarm_('setup job ' + job.id + ' failed: ' + err); }
+      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, NOTE_MAX)); alarm_('setup job ' + job.id + ' failed: ' + err); } // because: small
       /* THE NOTES A SESSION ADDRESSED (498), marked done from data/notes-done.json, after the Sunday hour as before. */
       if (job.id === 'sunday-email-hour') { try { claudeNotesDoneSync_(); } catch (err) { Logger.log('notes done: ' + err); } }
     });

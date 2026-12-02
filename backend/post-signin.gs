@@ -102,7 +102,7 @@ function registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, 
     handle: regHandle || '',
     email, pin: authPinHash_(pin), credits: 0, xp: 0,
     /* A FLYER'S TAG WHEN NO FRIEND'S CODE CAME: `flyer-<layout>-<id>` from the QR (flyer.js), kept to its own letters. */
-    came_from: arrivedWith || S(body.from).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60),
+    came_from: arrivedWith || S(body.from).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, LINE_MAX),
     invited_by: inviter,
     joined_on: new Date(),
     verified: 'PENDING', verify_token: token
@@ -503,7 +503,7 @@ function postSignAgreement_(body, action, began) {
   if (!me) return refuse_('err-no-account', 'not-found');
   if (!hasRole(me, 'tutor') && !whoMay_(me, 'admin'))
     return jsonOut({ error: 'The tutor agreement is for tutors.' });
-  const version = S(body.version).slice(0, 40);
+  const version = S(body.version).slice(0, TAG_MAX);
   if (!version) return jsonOut({ error: 'Which version of the agreement was this?' });
   /* ALREADY SIGNED IS AN ANSWER, NOT A FAILURE — for THIS version. New terms (405) are a new tick, the old record replaced. */
   if (S(me.agreement_signed_at) && S(me.agreement_version) === version)

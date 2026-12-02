@@ -65,7 +65,7 @@ function libDriveMove_(f, folder, to) {
 /* WHAT THE CARD ASKS: how many files wait, and what the last press did. Admin only, at the gate. */
 function libImportList_() {
   let folder;
-  try { folder = libDriveFolder_(); } catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, 160) + '. Run authoriseDrive once from the Apps Script editor.' }; }
+  try { folder = libDriveFolder_(); } catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, NOTE_MAX) + '. Run authoriseDrive once from the Apps Script editor.' }; } // because: small
   const wait = libDriveWaiting_(folder, libDriveFind_(folder.getFoldersByName(LIB_DRIVE_DONE)));
   const where = e => e.top ? {} : { folder: S(e.parent.getName()) };
   const pending = wait.files.map(e => Object.assign({ name: e.name, size: Number(e.f.getSize && e.f.getSize()) || 0 }, where(e)));
@@ -110,7 +110,7 @@ function libPackCheck_(pack) {
       const one = list[i];
       if (!one || typeof one !== 'object' || Array.isArray(one)) return { error: key + ' item ' + (i + 1) + ' is not an object' };
       const id = S(one.id);
-      if (!id || id.length > 160) return { error: key + ' item ' + (i + 1) + ' has no id' };
+      if (!id || id.length > NOTE_MAX) return { error: key + ' item ' + (i + 1) + ' has no id' }; // because: small
       if (seen[id]) return { error: key + ' has ' + id + ' twice' };
       seen[id] = 1;
       const fields = Object.keys(one).filter(f => f !== 'id');
@@ -135,7 +135,7 @@ function libPackCheck_(pack) {
   });
   const declared = {}, pd = d.public && typeof d.public === 'object' ? d.public : {};
   Object.keys(pd).forEach(key => { const v = Number(pd[key] && pd[key].n); if (LIB_FILES[key] && v > 0) declared[key] = v; });
-  return { plan: plan, cards: cards, declared: declared, n: n, note: S(d.note).slice(0, 300) };
+  return { plan: plan, cards: cards, declared: declared, n: n, note: S(d.note).slice(0, NOTE_MAX) };
 }
 
 /* THE GUARD ON EMPTYING (owner, 17 Nov; kept explicit, unify K). The importer empties a Ledger row whose id the LIVE public file has
@@ -208,7 +208,7 @@ function libPackApply_(parsed, memo, step) {
       else if (have.sum !== w.item.sum) bad = w.item.id + ' has the wrong checksum';
       else if (libSum_(have.json) !== w.item.sum) bad = w.item.id + ' does not read back as it was written';
     }
-  } catch (err) { bad = 'writing failed (' + S(err && err.message || err).slice(0, 160) + ')'; }
+  } catch (err) { bad = 'writing failed (' + S(err && err.message || err).slice(0, NOTE_MAX) + ')'; }
   if (bad) {
     const blank = new Array(3 + LIB_PARTS).fill('');
     let restored = true;
@@ -287,7 +287,7 @@ function libImportDrive_(by, auto) {
     if (auto && !files.length) return { success: true, auto: true, at: report.at, files: [], imported: 0, failed: 0, left: 0, nothing: true };
     done = libDriveDone_(folder);
   }
-  catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, 160) + '. Run authoriseDrive once from the Apps Script editor.' }; }
+  catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, NOTE_MAX) + '. Run authoriseDrive once from the Apps Script editor.' }; } // because: small
   const memo = {};
   let any = false;
   /* ONE IMPORT AT A TIME (`libImportHold_`); inside it, the write lock a few rows at a time (`libRowsLocked_`). */
@@ -300,12 +300,12 @@ function libImportDrive_(by, auto) {
     const f = files[i].f, name = files[i].name;
     if (Date.now() - t0 > (auto ? LIB_DRIVE_AUTO_MS : LIB_DRIVE_MS)) { report.left = files.length - i; break; }
     let parsed;
-    try { parsed = libPackCheck_(libDriveText_(f)); } catch (err) { parsed = { error: S(err && err.message || err).slice(0, 200) }; }
+    try { parsed = libPackCheck_(libDriveText_(f)); } catch (err) { parsed = { error: S(err && err.message || err).slice(0, NOTE_MAX) }; }
     if (parsed.error) { report.failed++; report.files.push({ name: name, error: parsed.error + ' — nothing was written' }); continue; }
     /* read and checked outside any lock; written a few rows under it at a time */
     let one;
     try { one = libPackApply_(parsed, memo, libRowsLocked_); if (!one.error) one.note = parsed.note; }
-    catch (err) { one = { error: S(err && err.message || err).slice(0, 200) }; }
+    catch (err) { one = { error: S(err && err.message || err).slice(0, NOTE_MAX) }; }
     if (one.error) { report.failed++; report.files.push({ name: name, error: one.error }); continue; }
     if (one.written) any = true;
     let moved = true;

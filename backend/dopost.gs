@@ -278,7 +278,7 @@ function submissionsAppend_(pid, items, sent) {
     const had = seen[id];
     if (had) { whole(had); saved[id] = { key: S(had.key), verdict: S(had.verdict), at: pressedMs(had) }; return; }
     const k = submissionKey_(S(it && it.key));
-    if (!k || k.length > 120) return;
+    if (!k || k.length > LINE_MAX) return;
     const verdict = S(it && it.verdict);
     if (!SUBMISSION_VERDICT.test(verdict)) return;
     const answer = it && it.answer !== undefined && it.answer !== null ? String(it.answer) : '';
@@ -341,7 +341,7 @@ function answersUpsert_(pid, items) {
   const saved = {};
   items.forEach(it => {
     const k = S(it && it.key);
-    if (!/^(ans|pad):/.test(k) || k.length > 120) return;
+    if (!/^(ans|pad):/.test(k) || k.length > LINE_MAX) return;
     const v = (it && it.v !== undefined && it.v !== null) ? String(it.v) : '';
     if (v.length > (/^pad:/.test(k) ? ANSWER_PAD_MAX : ANSWER_TEXT_MAX)) return;
     let at = Math.floor(Number(it && it.at));
@@ -492,7 +492,7 @@ function clientError_(body) {
   const message = clientErrorClean_(body.message), where = clientErrorClean_(body.where, 120);
   const version = clientErrorClean_(body.version, 60), screen = clientErrorClean_(body.screen, 40);
   if (!message) return { error: 'Nothing to report.' };
-  const device = S(body.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, 40) || 'unknown';
+  const device = S(body.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX) || 'unknown';
   const day = Utilities.formatDate(new Date(), 'Etc/UTC', 'yyyy-MM-dd');
   let cache = null;
   try { cache = CacheService.getScriptCache(); } catch (err) { cache = null; }
@@ -537,7 +537,7 @@ function clientError_(body) {
 function healthLog_(body) {
   const rows = (Array.isArray(body.rows) ? body.rows : []).slice(0, 5);
   if (!rows.length) return { error: 'Nothing to log.' };
-  const device = S(body.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, 40) || 'unknown';
+  const device = S(body.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX) || 'unknown';
   const day = Utilities.formatDate(new Date(), 'Etc/UTC', 'yyyy-MM-dd');
   let cache = null;
   try { cache = CacheService.getScriptCache(); } catch (err) { cache = null; }
@@ -549,8 +549,8 @@ function healthLog_(body) {
   if (!t.sheet) return { error: 'No health log yet — an admin opening the site sets it up.', why: 'no-tab' };
   rows.forEach(r => {
     const rank = S(r && r.rank).toLowerCase();
-    addRow(t, { at: new Date(), version: S(r && r.version).replace(/[^\w.-]/g, '').slice(0, 60), rank: ROLES_.ranks.indexOf(rank) !== -1 ? rank : ROLES_.guest.rank,
-      device: S(r && r.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, 40), load_ms: num(r && r.load_ms, 600000), find_ms: num(r && r.find_ms, 600000),
+    addRow(t, { at: new Date(), version: S(r && r.version).replace(/[^\w.-]/g, '').slice(0, TAG_MAX), rank: ROLES_.ranks.indexOf(rank) !== -1 ? rank : ROLES_.guest.rank,
+      device: S(r && r.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX), load_ms: num(r && r.load_ms, 600000), find_ms: num(r && r.find_ms, 600000), // because: small
       long_tasks: num(r && r.long_tasks, 100000), long_ms: num(r && r.long_ms, 6000000), heap_mb: num(r && r.heap_mb, 100000), errors: num(r && r.errors, 10000) });
   });
   return { success: true, logged: rows.length };

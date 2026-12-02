@@ -171,7 +171,7 @@ function digestSummary_(items, days, lib, week) {
   /* ALWAYS A TOPICS LINE when there was work, even one the week cannot name — its absence is what the owner noticed (20 Oct). */
   /* EVERY TOPIC, never "and N more" (owner, 16 Nov). */
   const topicSay = topics.length ? topics : ['not recorded'];
-  const NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const NAMES = WEEKDAYS_;
   const dayNames = (days || []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && (!week || (d >= week.start && d <= week.end)))
     .sort().map(d => NAMES[new Date(d + 'T12:00:00Z').getUTCDay()]);
   const lines = [];

@@ -18,7 +18,7 @@ function fetchSiteThenRaw_(path, take, site) {
       if (got !== null && got !== undefined) return { got: got, url: urls[i], said: said };
       said.push(urls[i] + ' answered 200 with something that is not ' + path);
     } catch (err) {
-      said.push(urls[i] + ' could not be reached (' + S(err && err.message || err).slice(0, 120) + ')');
+      said.push(urls[i] + ' could not be reached (' + S(err && err.message || err).slice(0, LINE_MAX) + ')');
     }
   }
   return { got: null, url: '', said: said };

@@ -13,7 +13,7 @@
    { "f": "text", "given_by": "person", "type": "text", "max": 40000 }
   ]
  },
- "source": "each person's own archive (owner, 27 Nov): rows in the items tab; the library cards and notepads moved there by archive28NovRun_",
+ "source": "each person's own archive (owner, 27 Nov): rows in the items tab; the library cards and notepads moved there by the one-off archive-28nov job (ran, then cut)",
  "sheet": {
   "tab": "archive",
   "id": "archive_id",

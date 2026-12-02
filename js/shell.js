@@ -88,7 +88,7 @@ function paint() {
   const s = document.getElementById('s-stuff');
   if (!s) return;
   const asking = !USER && SIGN.step !== 'guest';
-  if (!asking) learnLoad_();
+  if (!asking) { learnLoad_(); learnSeed_(); }
   const all = asking ? [] : stuffItemsBuild_(), items = kept_(all), f = items.length > 1 ? nextFacet(items) : null;
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: least-noticing */
@@ -114,7 +114,10 @@ const DO_ = {
   'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
   signout: () => signOut_(),
-  next: () => { STUFF.at++; paint(); },
+  /* DEPTH BEFORE BREADTH (learn): when Next comes round past the last question, those answered wrong are asked again. because: learn */
+  next: () => { STUFF.at++; const it = kept_(stuffItemsBuild_());
+    if (it.length && STUFF.at % it.length === 0) it.forEach(x => { const t = learnKeyOf_(x), tr = LEARN.tried[t]; if (tr && tr.ok === false) { delete LEARN.tried[t]; delete LEARN.strokes[t]; } });
+    paint(); },
   list: () => { STUFF.list = true; paint(); },
   more: () => { STUFF.more++; paint(); },
   filter: el => { STUFF.at = 0; STUFF.more = 0; STUFF.list = false; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
