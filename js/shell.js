@@ -106,7 +106,7 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.title || x.name || '');
    heading and next times; tapping it chooses it, as a chip is chosen, and the view becomes that one record (`whole`): every field the viewer
    may see and every act they may do, as ordinary lines. Nothing opens in place. because: word:notice, persons (a person can notice only a few things at once) */
 const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
-  /* ACTS ONLY ON THE CHOSEN RECORD: what can be done to it is shown once it is chosen. because: word:end, persons (a person does things for an end) */
+  /* ACTS ONLY ON THE CHOSEN RECORD: what can be done to it is shown once it is chosen. because: word:goal, persons (a person does things for a goal) */
   const acts = whole ? actsPart_(x) : '', deep = rest.length || actsPart_(x);
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   return '<article class="card">' + (bare ? '' : whole ? '<h3>' + h + '</h3>' + rest.map(b => '<p class="line">' + esc(b.text) + '</p>').join('') + acts
