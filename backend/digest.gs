@@ -131,7 +131,7 @@ function digestHowSay_() {
 const DIGEST_NOT_TOPIC = /\bpapers?\b|\bmock\b|\bspecimen\b|5-a-day|\b(?:19|20)\d\d\b|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b|\b(?:aqa|edexcel|ocr|wjec|eduqas|ccea)\b|testing agency/i;
 /* WHAT ONE QUESTION WAS ABOUT: the library's `topics`; else its topic worksheet's own name; else, for a paper, only its subject (`own: false`). */
 function digestTopicOf_(q, libRow) {
-  const ok = t => !!t && t.length <= 60 && digestSafe_(t);
+  const ok = t => !!t && t.length <= NAME_MAX && digestSafe_(t); // a topic is a name: one cap per meaning. because: world:standards
   const tags = S(libRow && libRow.topics).split(',').map(t => t.trim()).filter(ok);
   if (tags.length) return { own: true, list: tags };
   const sheet = t => S(t).replace(/\s*\((?:foundation|higher)\)$/i, '').trim();
