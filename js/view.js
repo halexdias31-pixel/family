@@ -51,10 +51,15 @@ function nextFacet(items) {
 const fieldDef_ = (k, p) => ((((KINDS_()[k] || {}).list || {}).fields) || []).find(d => d.f === p) || {};
 const fieldInner_ = p => /^_|(^id|Ids?)$/.test(p);
 /* A MACHINE'S VALUE IS NEVER A LINE (least-noticing): an id-like name (…_id, kind), a yes/no spelled as words, a hash, a width×height, a dotted
-   code (dfe.ma.g…), or a list of the record's own field names — known by the name's and the value's shape, never a field list. because: least-noticing */
+   code (dfe.ma.g…), a hyphen slug (phys-forces), a code:ref (aqa-8700:P1Q1), or a list of field names (the record's or any schema's) — known by the name's and the value's shape, never a field list. because: least-noticing */
 const fieldMachine_ = (p, v, r) => { const s = String(v).trim();
   return /(^|_)ids?$|^kind$/i.test(p) || /^(true|false)$/i.test(s) || /^[0-9a-f]{8,}$/i.test(s) || /^\d+x\d+$/.test(s)
-    || /^[a-z]+(\.[a-z0-9-]+){2,}(\s+[a-z]+(\.[a-z0-9-]+){2,})*$/.test(s) || (!!r && s.split(/\s+/).every(w => w in r)); };
+    || /^[a-z]+(\.[a-z0-9-]+){2,}(\s+[a-z]+(\.[a-z0-9-]+){2,})*$/.test(s) || (!!r && s.split(/\s+/).every(w => w in r))
+    || /^[a-z0-9]+(-[a-z0-9]+)+([,\s]+[a-z0-9]+(-[a-z0-9]+)+)*$/.test(s) || /^[a-z0-9-]+:[^\s:]+([,\s]+[a-z0-9-]+:[^\s:]+)*$/i.test(s)
+    || (/^[a-z_]+([,\s]+[a-z_]+)*$/.test(s) && s.split(/[,\s]+/).some(w => fieldNames_().has(w) || (!!r && w in r && w !== p))); };
+/* Every field name any kind's schema declares: a value that is only these names ("html lead answer") lists fields, a machine's note. */
+let fieldNames__ = null;
+const fieldNames_ = () => fieldNames__ || (fieldNames__ = new Set(Object.values(KINDS_()).flatMap(d => (((d || {}).list || {}).fields || []).map(f => f.f)).filter(Boolean)));
 const fieldUnit_ = (k, p) => fieldDef_(k, p).unit || (/Pence$/.test(p) ? 'pence' : '');
 const fieldWords_ = (k, p) => { const w = typeof WORDS_FILE === 'object' && WORDS_FILE['field-' + p]; if (typeof w === 'string') return w;
   const s = String(p).replace(fieldUnit_(k, p) === 'pence' ? /Pence$/ : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
