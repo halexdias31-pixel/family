@@ -105,17 +105,18 @@ function storeImg_(tab, kinds) {
       const o = { _row: need[a] + j };
       img.headers.forEach((h, c) => { if (h) o[h] = v[c]; });
       img.loaded[o._row] = o;
-      img.rows.push(o);
+      /* THE IMAGE IS THE SHEET: its rows kept in the sheet's own order, whichever kinds were loaded first (no order chosen here). */
+      const k = img.rows.length && img.rows[img.rows.length - 1]._row > o._row ? img.rows.findIndex(x => x._row > o._row) : -1;
+      if (k < 0) img.rows.push(o); else img.rows.splice(k, 0, o);
     });
     a = b + 1;
   }
   return img;
 }
-/* because: world (rows in the order they were written) */
 function storeRead_(name, kinds) {
   const ev = storeIsEvents_(kinds), col = ev ? 'data' : 'data_1';
   const it = storeImg_(ev ? TAB.events_log : TAB.items, kinds);
-  const all = it.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1).sort((a, b) => a._row - b._row);
+  const all = it.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1);
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
   /* so a kind whose last row was deleted stays here (never falls back to its stale old tab) and a new row gets every column. */
   const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark), mine = all.filter(r => !isMark(r));

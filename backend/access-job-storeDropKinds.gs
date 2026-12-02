@@ -4,9 +4,8 @@ function storeDropKinds_(kinds, backup, pick) {
   const img = storeImg_(TAB.items, kinds);
   if (!img.sheet) throw new Error('no items tab');
   const H = img.headers, cells = r => H.map(h => (r[h] === undefined || r[h] === null ? '' : r[h]));
-  /* because: owner-worry (a row's identity for the backup comparison) */
   const key = v => JSON.stringify(v.map(c => (c instanceof Date ? c.getTime() : String(c))));
-  const gone = img.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1 && (!pick || (S(r.id) !== STORE_MARK && pick(r)))).sort((a, b) => a._row - b._row);
+  const gone = img.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1 && (!pick || (S(r.id) !== STORE_MARK && pick(r))));
   if (!gone.length) return 'nothing left to move';
   const ss = img.sheet.getParent(), bk = ss.getSheetByName(backup) || ss.insertSheet(backup);
   /* because: owner-worry (nothing is deleted until the backup holds every row) */
@@ -16,7 +15,7 @@ function storeDropKinds_(kinds, backup, pick) {
   if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, H.length).setValues(add);
   const now = held();
   if (!gone.every(r => now.indexOf(key(cells(r))) !== -1)) throw new Error('the backup does not hold every row - nothing was deleted');
-  const at = gone.map(r => r._row).sort((a, b) => b - a);
+  const at = gone.map(r => r._row).reverse(); /* bottom row first, so the rows above keep their numbers */
   for (let i = 0; i < at.length;) {
     let j = i;
     while (j + 1 < at.length && at[j + 1] === at[j] - 1) j++;
