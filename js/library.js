@@ -90,14 +90,14 @@ function libStripPaper_(rows, join) {
   });
 }
 const LIB_JOIN = () => (((((typeof ITEM_KINDS !== 'undefined' && ITEM_KINDS.kinds.question) || {}).sheet || {}).lib || {}).joined || null);
-/* ONE COPY OF EACH SHORT CELL ("True", "GCSE", "AQA"): a parsed file holds a fresh string per row, a hundred thousand of each. */
+/* ONE COPY OF EACH CELL ("True", "GCSE", "AQA"): a parsed file holds a fresh string per row, a hundred thousand of each; a unique cell costs one map entry. */
 function libIntern_(rows) {
   const pool = new Map();
   rows.forEach(r => {
     if (!r || typeof r !== 'object') return;
     for (const k in r) {
       const v = r[k];
-      if (typeof v !== 'string' || v.length > 32) continue;
+      if (typeof v !== 'string') continue;
       const had = pool.get(v);
       if (had === undefined) pool.set(v, v); else r[k] = had;
     }

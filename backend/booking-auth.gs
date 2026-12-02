@@ -20,7 +20,7 @@ function authPepper_() {
 }
 function authPinHashed_(cell) { return typeof cell === 'string' && cell.indexOf(PIN_HASH_TAG) === 0; }
 function authPinHashWith_(salt, pin) { return PIN_HASH_TAG + salt + '$' + authDigest_(authPepper_() + '|' + salt + '|' + S(pin)); }
-function authPinHash_(pin) { return authPinHashWith_(Utilities.getUuid().replace(/-/g, '').slice(0, 16), pin); }
+function authPinHash_(pin) { return authPinHashWith_(Utilities.getUuid().replace(/-/g, ''), pin); }
 function authPinMatch_(cell, given) {
   const salt = String(cell).slice(PIN_HASH_TAG.length).split('$')[0];
   return !!salt && authSame_(cell, authPinHashWith_(salt, given));
