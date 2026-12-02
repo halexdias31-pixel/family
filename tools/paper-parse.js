@@ -44,6 +44,9 @@ function parts(text, paperId, loose, dotted) {
   let cur = null, last = 0, boxed;
   text.split('\n').forEach(line => {
     let m = (dotted ? LABEL_MS : LABEL).exec(line);
+    /* read with "3." numbers, only those are labels: a bare "4" there is a level of response ("4   A good demonstration"), where the
+       answer above ends */
+    if (m && dotted && !/\.$/.test(m[0])) { cur = null; return; }
     /* "1     8   B1": a spaced pair that is not the next question is question 1, then its answer 8 */
     if (m && /^[1-9]\s+\d$/.test(m[1]) && ![last, last + 1].includes(+m[1].replace(/\s/g, ''))) { const f = /^\s*\d/.exec(line)[0]; m = [f, f.trim(), '']; }
     if (m) {
@@ -137,14 +140,14 @@ async function read(chain, pid) {
   if (ms) {
     /* a scheme that heads each answer "Question 5" and prints no boxed numbers (AQA English Literature): the number alone */
     const msRaw = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))), boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
-    const lines = (boxedMs ? msRaw : msRaw.replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^[ \t]{1,8}(?=\d)/gm, '')
+    const lines = (boxedMs ? msRaw : msRaw.replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^\f?[ \t]{1,8}(?=\d)/gm, '')
       /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
       .replace(/^[ \t]{9,12}(?=\d\d[ \t]{2,}[A-Z‘'“])/gm, '')
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
       .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2').split('\n');
     lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}(?:0\s{0,6})?1\s{0,4}\.\s{0,4}1(?!\d)/.test(l)) { [false].concat(whole ? [true] : []).forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
-      /* a run read with "3." numbers stands only where each part restates its question (a guidance list "1. Refer to ..." does not) */
-      if (dot && !r.filter(x => qPlaces.has(placeOf(x.q, x.part))).every(x => { const f = norm(x.text.split('\n')[0]); return f.length >= 12 && norm(qWords.get(placeOf(x.q, x.part)) || '').includes(f.slice(0, 40)); })) return;
+      /* a run read with "3." numbers stands only where each part restates its question, most of its words (a guidance list "1. Refer to ..." does not) */
+      if (dot && !r.filter(x => qPlaces.has(placeOf(x.q, x.part))).every(x => { const f = norm(x.text.split('\n')[0]); const w = f.split(' ').filter(t => t.length > 2), qw = new Set(norm(qWords.get(placeOf(x.q, x.part)) || '').split(' ')); return w.length >= 3 && w.filter(t => qw.has(t)).length >= 0.6 * w.length; })) return;
       runs.push(r); if (score(r) > score(a)) a = r; }); } });
     /* a mark scheme that starts its numbers again (OCR's "1 a" ... "6 a", then "1 b" ... "6 b") reads its other parts in a later run:
        a part with a letter or a dot that the longest run lacks is taken from the run that reads it */
