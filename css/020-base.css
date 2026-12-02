@@ -46,6 +46,8 @@ p { margin: 0 0 var(--near); }
 .card > :last-child { margin-bottom: 0; }
 /* a card's title line first, its other lines (time, place, more) after in the muted colour. because: persons (smallest difference a person still sees clearly) */
 .card p { color: var(--muted); }
+/* a card's heading that opens its rest starts on the column's edge like every other line; its height still a fingertip. because: persons */
+.card > details > summary, .sign-me > summary { padding: 0; }
 /* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should */
 .fig { margin: var(--near) 0; }
 .fig svg { max-width: 100%; height: auto; }
@@ -53,6 +55,9 @@ p { margin: 0 0 var(--near); }
 /* THE MENU ROW: chips side by side, wrapping, a fingertip apart so no tap lands on the neighbour. because: persons */
 .chips, .sign-row, .sign-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--apart); }
 .chips > *, .sign-row > *, .sign-keys > * { min-width: 0; }
+/* ONE LEFT EDGE: a word to press keeps its fingertip padding, but the row is pulled back by that padding so its words start where the column's text starts; the padding alone keeps neighbours a fingertip apart. because: persons */
+.chips { margin-left: calc(-1 * var(--near)); column-gap: 0; }
+.chips > b, .chips > :not(button):not(a) { padding-left: var(--near); }
 /* THE QUESTION ("What kind?") on its own line above its answers, in the muted colour. because: persons (smallest difference a person still sees clearly) */
 .chips > b { flex-basis: 100%; color: var(--muted); font-weight: inherit; }
 
@@ -63,7 +68,7 @@ button, summary, a[href], select, input:not([type="checkbox"], [type="radio"]) {
   min-width: var(--target);
 }
 button, summary, a[href] {
-  display: inline-flex; align-items: center; justify-content: center;
+  display: inline-flex; align-items: center; justify-content: flex-start; text-align: start; /* a wrapped label reads from its left edge. because: persons */
   padding: 0 var(--near);
   border: 0; background: none; color: var(--act);
   cursor: pointer; text-decoration: none;

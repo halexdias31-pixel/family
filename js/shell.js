@@ -107,7 +107,7 @@ function paint() {
     /* the first screenful only, so a phone draws at once. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     + [...new Set(shown.map(x => x.kind))].map(newPart_).join('')
-    + (one ? '<p class="chips">' + (STUFF.at + 1) + ' / ' + items.length + ' <button type="button" data-do="next">' + esc(text_('next')) + ' ›</button> <button type="button" data-do="list">' + esc(text_('list')) + '</button></p>' + card_(one, same)
+    + (one ? '<p class="chips"><span>' + (STUFF.at + 1) + ' / ' + items.length + '</span> <button type="button" data-do="next">' + esc(text_('next')) + ' ›</button> <button type="button" data-do="list">' + esc(text_('list')) + '</button></p>' + card_(one, same)
       : shown.map(x => card_(x, same)).join('') + (cards.more ? '<p class="chips">' + morePart_() + '</p>' : ''));
 }
 const go = () => paint();
