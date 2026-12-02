@@ -65,6 +65,9 @@ use; plain facts such as dates may stay as cited world facts).
 - *Level from paper facts* (`should`: fewest steps): questions with no `level` to take it from their exam via isced.json school.uk; not yet built.
 
 ## Consequence pass (owner, 1 Dec: no fact may lie dormant)
+A record. Since 2 Dec (owner) axioms.json holds brute facts only; the consequence names below are no longer ids, and each is cited by the brute
+fact(s) it follows from: least-noticing, not-choose → `persons`; noticing-time → `world+persons`; true-now, proper-names, owner-worry, and the
+method (small, once, derived) → `should`; learn/purpose, lawful → `should+persons`; pays → `persons+world`; events → `world`.
 Cursor: **every entry passed once** (2 Dec: `should`, `persons`, `noticing-time`, `world`, `number`, `least-noticing`, `not-choose`, then every derived entry). What is left is below as not met or blocked, each with where or why. Each consequence: met, or not met + where.
 - `should` — one word, one sense: 9 keys held a text another key already held (Open ×3, Remove ×5, Close, Share, Delete). **Met** now: moved to `aliases`; tools/words.js refuses one text under two keys (the `_about`'s tools/one-word.js never existed). Synonyms (two texts, one sense) are not checked by code: not met.
 - `should` — four viewers: **met** (2 Dec). Each kind's and field's end is derived (tools/kinds.js endsOf, fieldEndsOf); what each role is sent on rows it is no party to (`roles.serves`) is derived from the four viewers (the see roles) and the kinds open to each (tools/kinds.js servesOf; `own` the person's alone, `exchange` only the parties to the row and the keeper); items.gs and js/access.js filter by it. The keeper is still sent all.

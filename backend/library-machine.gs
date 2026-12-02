@@ -21,11 +21,11 @@ function postLibImportMachine_(body) {
       (vouch || []).every(c => c && Object.keys(c).join() === 'id' && carded[String(c.id)]) &&
       Object.keys(carded).every(id => (vouch || []).some(c => String(c.id) === id));
     if (!cardsOk) return { error: 'cards vouch for exactly the ids this pack carries a card for (cards.questions: [{id}])' };
-    /* a pack at most 300 rows, as the parser writes them (one request within Apps Script's limits). because: small */
+    /* a pack at most 300 rows, as the parser writes them (one request within Apps Script's limits). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     const only = Object.keys(files).join() === 'questions' && rows.length > 0 && rows.length <= 300 &&
       rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'card') && libMachineRowOk_(r));
     if (!only) return { error: 'this door takes question words (id, html, answer) and new cards (card) only, at most 300' };
-    /* the note kept short in the log. because: small */
+    /* the note kept short in the log. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     return libImport_({ version: 1, note: 'machine papers: ' + String(pack.note || '').slice(0, NOTE_MAX), files: { questions: rows }, cards: { questions: vouch || [] } }, null);
   });
 }
@@ -47,7 +47,7 @@ function libMachineRowOk_(r) {
 function libMachineCards_() {
   const def = LIB_FILES.questions, sh = SpreadsheetApp.openById(ledgerId_()).getSheetByName(def.tab);
   const last = sh ? sh.getLastRow() : 0, out = [];
-  if (last > 1) sh.getRange(2, 1, last - 1, 3 + LIB_PARTS).getValues().forEach(cells => { /* below the header, the row as libRowOut_ writes it. because: derived */
+  if (last > 1) sh.getRange(2, 1, last - 1, 3 + LIB_PARTS).getValues().forEach(cells => { /* below the header, the row as libRowOut_ writes it. because: should (least work: code does it, not a person) */
     const row = libRowIn_(cells);
     if (!row.id || row.json.indexOf('"card"') === -1) return;
     try { const c = JSON.parse(JSON.parse(row.json).card); if (c && c.row_id === row.id) out.push(c); } catch (err) { /* an unreadable card is left out */ }

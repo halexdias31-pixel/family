@@ -204,7 +204,7 @@
   "field": "topic",
   "sort_order": 100,
   "primary": true,
-  "because": "true-now",
+  "because": "should",
   "note": "a question on the concept web answers its view's strand only (owner, 29 Nov), the finer levels being Sub-topic and below; other cards their own topics",
   "active": true
  },

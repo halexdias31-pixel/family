@@ -1,4 +1,4 @@
-/* @family. — js/shared-names.js NAMES AND LEVEL ORDER: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: small */
+/* @family. — js/shared-names.js NAMES AND LEVEL ORDER: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/data.js ---------- */
 /* ---------- A NAME PRINTED ABOVE ITS OWN HANDLE DOES NOT SAY THE HANDLE TOO § */
 function nameBesideHandle_(name, handle) {

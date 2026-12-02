@@ -385,7 +385,7 @@ function answersFor_(pid) {
 }
 
 /* A QUESTION'S NAME AS A PARENT WILL READ IT, FROM WHATEVER THE PHONE SENT. § */
-/* because: proper-names (a question's name as a parent reads it) */
+/* because: should (a question's name as a parent reads it) */
 function attemptLabel_(v) {
   return S(v).replace(/<[^>]*>?/g, ' ').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim()
     .slice(0, ATTEMPT_LABEL_MAX).trim();
@@ -437,11 +437,11 @@ function workingMaySee_(me, of) {
   try { return acceptedParents(of).some(p => key(p.person_id) === key(me.person_id)); } catch (err) { return false; }
 }
 /* THE ROWS WITH PHOTOS, in the order they were answered (the last WORKING_ROWS_MAX), the pictures inlined as data so no Drive link ever leaves the script. */
-/* because: events (answers with photos in the order they were answered) */
+/* because: world (answers with photos in the order they were answered) */
 function workingRowsOf_(of, onlyKey) {
   const t = readCols_(TAB.submissions, ['person_id', 'key', 'label', 'verdict', 'submitted_at', 'pressed_at', 'answer', 'photos']);
   const rows = t.rows.filter(r => key(r.person_id) === key(of) && S(r.photos) && (!onlyKey || S(r.key) === onlyKey))
-    .sort((a, b) => (answerAtMs_(a.pressed_at) || answerAtMs_(a.submitted_at)) - (answerAtMs_(b.pressed_at) || answerAtMs_(b.submitted_at))) // because: events
+    .sort((a, b) => (answerAtMs_(a.pressed_at) || answerAtMs_(a.submitted_at)) - (answerAtMs_(b.pressed_at) || answerAtMs_(b.submitted_at))) // because: world (things are in a place at a time, and change takes time)
     .slice(-WORKING_ROWS_MAX);
   return rows.map(r => ({
     key: S(r.key), label: S(r.label), verdict: S(r.verdict), answer: S(r.answer) === WORKING_ANSWER ? '' : S(r.answer),
@@ -550,7 +550,7 @@ function healthLog_(body) {
   rows.forEach(r => {
     const rank = S(r && r.rank).toLowerCase();
     addRow(t, { at: new Date(), version: S(r && r.version).replace(/[^\w.-]/g, '').slice(0, TAG_MAX), rank: ROLES_.ranks.indexOf(rank) !== -1 ? rank : ROLES_.guest.rank,
-      device: S(r && r.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX), load_ms: num(r && r.load_ms, 600000), find_ms: num(r && r.find_ms, 600000), // because: small
+      device: S(r && r.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX), load_ms: num(r && r.load_ms, 600000), find_ms: num(r && r.find_ms, 600000), // because: should (least work: time spent on work that helps nobody is taken from what should asks)
       long_tasks: num(r && r.long_tasks, 100000), long_ms: num(r && r.long_ms, 6000000), heap_mb: num(r && r.heap_mb, 100000), errors: num(r && r.errors, 10000) });
   });
   return { success: true, logged: rows.length };

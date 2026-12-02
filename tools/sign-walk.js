@@ -2,7 +2,7 @@
 /* @family. — tools/sign-walk.js THE SIGN-IN PATH REACHES verifyLogin (owner, 1 Dec: he could not sign in on his iPhone). On an iPhone 13, signed out:
    a made-up handle typed in the box, the box left three ways (Enter; the keyboard's Done, a blur with no Enter; a back-and-forth return then
    Enter), then four digit keys tapped; each way must post exactly one `verifyLogin` carrying that handle and a PIN. The answer is faked,
-   so no real account or PIN is ever used. `--prove` breaks the path and fails unless the break is caught. because: derived */
+   so no real account or PIN is ever used. `--prove` breaks the path and fails unless the break is caught. because: should (least work: code does it, not a person) */
 'use strict';
 const { main } = require('./lib/gen.js');
 const SB = require('./lib/site-browser.js');

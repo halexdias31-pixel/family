@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — the no-widening check (rule 1.75, owner 22 Nov: queue step 6): every old action name, alias of a kind:verb item or not, may be called by no tier it could not before (tools/data/action-roles-before.json); fails the build because: once */
+/* @step fast — the no-widening check (rule 1.75, owner 22 Nov: queue step 6): every old action name, alias of a kind:verb item or not, may be called by no tier it could not before (tools/data/action-roles-before.json); fails the build because: should (least work: a copy is work that helps nobody) */
 /* @family. — tools/one-action-roles.js THE NO-WIDENING CHECK (rule 1.75, owner 22 Nov: queue step 6). The old action names were folded into */
 /* kind:verb items, the old names kept as aliases (kinds.json `posts` `item`). Frozen in tools/data/action-roles-before.json is who might call each */
 /* name before; this reads who may now, from the generated backend tables themselves (PERMISSIONS, ITEM_PERMISSIONS, postActions_, RUNNABLE), */

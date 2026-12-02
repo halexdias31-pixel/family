@@ -2,13 +2,13 @@
    questions are records like any other, drawn by the one view rule (view.js) and the one access rule (access.js); nothing here draws a screen.
    Where they come from is each kind's own fact (kinds.json `sheet.lib`): the index (question `slices`, built by tools/split-library.js) when
    the viewer is first shown anything, a slice of questions once the cards left in view fit in the bytes of one slice, and the words of a record
-   (`lib_has`) only when its card is on the screen. because: learn */
+   (`lib_has`) only when its card is on the screen. because: should+persons (should asks that a child taught grows as much as possible) */
 const LEARN = { asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {} };
 const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
-/* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: derived */
+/* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: should (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name === name);
 const learnGet_ = f => fetch(f + (window.LOAD ? '?t=' + window.LOAD : '')).then(r => (r.ok ? r.json() : null)).catch(() => null);
-/* THE INDEX AND THE BOOKS, once a visit. because: small */
+/* THE INDEX AND THE BOOKS, once a visit. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (LEARN.asked || !f) return;
@@ -20,28 +20,28 @@ function learnLoad_() {
       if (k && Array.isArray(rows)) LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); })));
   }).then(() => paint());
 }
-/* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: once */
+/* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: should (least work: a copy is work that helps nobody) */
 const learnWire_ = x => { const L = libOf_(x.kind); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
-/* A QUESTION WITH ITS PAPER'S CARD (kinds.json question `joined`): each joined field the question does not hold itself; null is none. because: once */
+/* A QUESTION WITH ITS PAPER'S CARD (kinds.json question `joined`): each joined field the question does not hold itself; null is none. because: should (least work: a copy is work that helps nobody) */
 function learnJoin_(r, card) {
   const J = libOf_('question').joined || {}, o = Object.assign({}, r);
   if (card) (J.fields || []).forEach(f => { if (o[f] === undefined && card[f] != null) o[f] = card[f]; });
   Object.keys(o).forEach(f => { if (o[f] === null) delete o[f]; });
   return o;
 }
-/* EVERY LEARNING RECORD HELD SO FAR: the papers, the books, the questions of each slice in hand, each with its words if they came. because: derived */
+/* EVERY LEARNING RECORD HELD SO FAR: the papers, the books, the questions of each slice in hand, each with its words if they came. because: should (least work: code does it, not a person) */
 function learnRows_() {
   const ix = LEARN.index;
   if (!ix) return [];
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
-  const on = r => String(r.active) !== 'False'; /* because: learn */
+  const on = r => String(r.active) !== 'False'; /* because: should+persons (should asks that a child taught grows as much as possible) */
   const out = (ix.cards || []).filter(on).map(c => Object.assign({}, c, { kind: J.kind }));
   LEARN.books.filter(on).forEach(r => out.push(r));
   Object.values(LEARN.slices).forEach(s => (s.rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) out.push(learnJoin_(r, cards.get(r[J.by]))); }));
   return out.map(x => Object.assign(x, LEARN.words[learnWire_(x)] || {}));
 }
-/* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: small */
+/* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnWant_(items) {
   const ix = LEARN.index;
   if (!ix || !ix.at) return;
@@ -50,7 +50,7 @@ function learnWant_(items) {
   if (!want.length || sum > big) return;
   want.forEach(i => { LEARN.slices[i] = { rows: [] }; learnGet_(ix.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; paint(); }); });
 }
-/* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: small */
+/* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnWords_(shown) {
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
   const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); LEARN.words[t] = (items || {})[t] || {}; }); paint(); };
@@ -62,15 +62,15 @@ function learnWords_(shown) {
     api({ action: 'item', door: 'get', kind, ids }).then(d => got(ids, d && d.items)).catch(() => got(ids, {}));
   });
 }
-/* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: learn */
+/* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should+persons (should asks that a child taught grows as much as possible) */
 const learnAsk_ = x => (KINDS_()[x.kind] || {}).answer || null;
-const learnPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim(); /* because: learn */
+const learnPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim(); /* because: should+persons (should asks that a child taught grows as much as possible) */
 function learnCheck_(x, given) {
   const A = learnAsk_(x);
   const keys = [x[A.key]].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or)).map(learnPlain_).filter(Boolean);
   return keys.indexOf(learnPlain_(given)) !== -1;
 }
-/* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: lawful */
+/* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
 function learnHtml_(h) {
   const t = document.createElement('template');
   t.innerHTML = String(h || '');
@@ -79,7 +79,7 @@ function learnHtml_(h) {
   return t.innerHTML;
 }
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers (the payload's `submissions.mine`, by the same key) stand as
-   answered on their cards, each once a visit, so a wrong one is asked again when Next comes round and a right one is not asked as new. because: learn, true-now */
+   answered on their cards, each once a visit, so a wrong one is asked again when Next comes round and a right one is not asked as new. because: should+persons (should asks that a child taught grows as much as possible), true-now */
 LEARN.seeded = new Set();
 function learnSeed_() {
   const m = ((DATA || {}).submissions || {}).mine || {};
@@ -93,67 +93,67 @@ const learnLine_ = s => s.map(p => p.join(',')).join(' ');
 /* THE STROKES AS SENT: `x,y x,y;x,y …` in 0..1000, short enough for one answer (settings `answerTextMax`). because: persons */
 const learnInk_ = t => (LEARN.strokes[t] || []).map(learnLine_).join(';').slice(0, SHARED_SETTINGS.answerTextMax);
 const learnForm_ = x => (learnAsk_(x) || {}).form || {};
-/* THE DRAWN KEY (`drawn`, written by tools/lib/qgen-draw.js ofDraw), or null. because: learn */
+/* THE DRAWN KEY (`drawn`, written by tools/lib/qgen-draw.js ofDraw), or null. because: should+persons (should asks that a child taught grows as much as possible) */
 const learnDrawKey_ = x => { const f = learnForm_(x).drawn; try { return f && x[f] ? JSON.parse(x[f]) : null; } catch (_) { return null; } };
-/* THE GRID OF THE FIGURE, from its own faint lines: the first and last line each way and how many squares lie between. because: learn */
+/* THE GRID OF THE FIGURE, from its own faint lines: the first and last line each way and how many squares lie between. because: should+persons (should asks that a child taught grows as much as possible) */
 function learnGrid_(svg) {
   const vb = (String(svg).match(/viewBox="([^"]+)"/) || [])[1], V = vb ? vb.split(/\s+/).map(Number) : null;
   const xs = [], ys = [];
   (String(svg).match(/<line [^>]*stroke-opacity[^>]*>/g) || []).forEach(l => { const n = k => Number((l.match(new RegExp(k + '="([^"]+)"')) || [])[1]);
     if (n('x1') === n('x2')) xs.push(n('x1')); else if (n('y1') === n('y2')) ys.push(n('y1')); });
-  if (!V || xs.length < 2 || ys.length < 2) return null; /* because: learn */
+  if (!V || xs.length < 2 || ys.length < 2) return null; /* because: should+persons (should asks that a child taught grows as much as possible) */
   const x0 = Math.min(...xs), sq = (Math.max(...xs) - x0) / (xs.length - 1), yb = Math.max(...ys);
-  return { V, at: p => [(p[0] / 1000 * V[2] + V[0] - x0) / sq, (yb - (p[1] / 1000 * V[3] + V[1])) / sq] }; /* because: learn */
+  return { V, at: p => [(p[0] / 1000 * V[2] + V[0] - x0) / sq, (yb - (p[1] / 1000 * V[3] + V[1])) / sq] }; /* because: should+persons (should asks that a child taught grows as much as possible) */
 }
-/* THE ONE DRAWING MARKER, on the grid in squares, half a square the tolerance: each piece of the key must be found in the strokes. because: learn */
+/* THE ONE DRAWING MARKER, on the grid in squares, half a square the tolerance: each piece of the key must be found in the strokes. because: should+persons (should asks that a child taught grows as much as possible) */
 const learnNear_ = (p, S) => Math.min(...S.map(s => Math.min(...s.map((a, i) => { const b = s[i + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy,
   u = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0; return Math.hypot(a[0] + u * dx - p[0], a[1] + u * dy - p[1]); }))));
-/* THE STRAIGHT RUNS OF THE STROKES: each stroke cut where it leaves the chord between its ends by over half a square, runs shorter than `min` dropped. because: learn */
+/* THE STRAIGHT RUNS OF THE STROKES: each stroke cut where it leaves the chord between its ends by over half a square, runs shorter than `min` dropped. because: should+persons (should asks that a child taught grows as much as possible) */
 function learnRuns_(S, min) {
   const cut = s => { if (s.length < 3) return [[s[0], s[s.length - 1]]];
     let at = 0, far = 0.5; s.forEach((p, i) => { const d = learnNear_(p, [[s[0], s[s.length - 1]]]); if (i && i < s.length - 1 && d > far) { far = d; at = i; } });
     return at ? cut(s.slice(0, at + 1)).concat(cut(s.slice(at))) : [[s[0], s[s.length - 1]]]; };
   return [].concat(...S.map(cut)).filter(r => Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) >= min);
 }
-/* THE ANGLE AT v BETWEEN a AND b in degrees, and its tolerance: the turn that moves the shorter arm's end half a square. because: learn */
+/* THE ANGLE AT v BETWEEN a AND b in degrees, and its tolerance: the turn that moves the shorter arm's end half a square. because: should+persons (should asks that a child taught grows as much as possible) */
 const learnDeg_ = (v, a, b) => Math.acos(Math.max(-1, Math.min(1, ((a[0] - v[0]) * (b[0] - v[0]) + (a[1] - v[1]) * (b[1] - v[1])) / (Math.hypot(a[0] - v[0], a[1] - v[1]) * Math.hypot(b[0] - v[0], b[1] - v[1]))))) * 180 / Math.PI;
 const learnDegTol_ = (v, a, b) => Math.atan(0.5 / Math.min(Math.hypot(a[0] - v[0], a[1] - v[1]), Math.hypot(b[0] - v[0], b[1] - v[1]))) * 180 / Math.PI;
-/* TWO RUNS MEETING: each way an end of one lies within half a square of an end of the other — the corner, and the far ends. because: learn */
+/* TWO RUNS MEETING: each way an end of one lies within half a square of an end of the other — the corner, and the far ends. because: should+persons (should asks that a child taught grows as much as possible) */
 const learnMeet_ = (r, q) => [[0, 0], [0, 1], [1, 0], [1, 1]].filter(e => learnNear_(r[e[0]], [[q[e[1]], q[e[1]]]]) <= 0.5)
   .map(e => ({ v: [(r[e[0]][0] + q[e[1]][0]) / 2, (r[e[0]][1] + q[e[1]][1]) / 2], a: r[1 - e[0]], b: q[1 - e[1]] }));
-const learnLineOk_ = (it, S) => !it.as ? (it.at || []).every(g => [0, 0.25, 0.5, 0.75, 1].every(u => learnNear_([g[0][0] + u * (g[1][0] - g[0][0]), g[0][1] + u * (g[1][1] - g[0][1])], S) <= 0.5)) /* because: learn */
+const learnLineOk_ = (it, S) => !it.as ? (it.at || []).every(g => [0, 0.25, 0.5, 0.75, 1].every(u => learnNear_([g[0][0] + u * (g[1][0] - g[0][0]), g[0][1] + u * (g[1][1] - g[0][1])], S) <= 0.5)) /* because: should+persons (should asks that a child taught grows as much as possible) */
     : S.some(s => { const a = s[0], b = s[s.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (L < (it.min || 1)) return false;
     const off = p => Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / L;
-    if (s.some(p => off(p) > 0.5)) return false; /* straight, not a scribble */ /* because: learn */
-    if (it.as === 'direction') { const d = [it.to[2] - it.to[0], it.to[3] - it.to[1]], D = it.rel === 'perp' ? [-d[1], d[0]] : d; /* because: learn */
+    if (s.some(p => off(p) > 0.5)) return false; /* straight, not a scribble */ /* because: should+persons (should asks that a child taught grows as much as possible) */
+    if (it.as === 'direction') { const d = [it.to[2] - it.to[0], it.to[3] - it.to[1]], D = it.rel === 'perp' ? [-d[1], d[0]] : d; /* because: should+persons (should asks that a child taught grows as much as possible) */
       const sin = Math.abs(D[0] * (b[1] - a[1]) - D[1] * (b[0] - a[0])) / (Math.hypot(D[0], D[1]) * L);
-      return sin * L <= 0.5 && learnNear_(it.thru, [s]) <= 0.5; } /* because: learn */
+      return sin * L <= 0.5 && learnNear_(it.thru, [s]) <= 0.5; } /* because: should+persons (should asks that a child taught grows as much as possible) */
     return (it.at || []).every(p => learnNear_(p, [s]) <= 0.5); }); /* the key's points on the line as drawn, not on its extension (true-now) */
 const LEARN_PIECE = {
-  point: (it, S) => (it.at || []).every(p => learnNear_(p, S) <= 0.5), /* because: learn */
+  point: (it, S) => (it.at || []).every(p => learnNear_(p, S) <= 0.5), /* because: should+persons (should asks that a child taught grows as much as possible) */
   /* a path of segments (`at`, no `as`): each one inked along its length; `through` its points, `direction` along or across `to` */
-  line: learnLineOk_, 'line/through': learnLineOk_, 'line/direction': learnLineOk_, /* because: learn */
-  /* AN ANGLE OF `deg`: two straight runs (each `min` long, a square and a half by default) meeting at a corner, the angle between them right. because: learn */
+  line: learnLineOk_, 'line/through': learnLineOk_, 'line/direction': learnLineOk_, /* because: should+persons (should asks that a child taught grows as much as possible) */
+  /* AN ANGLE OF `deg`: two straight runs (each `min` long, a square and a half by default) meeting at a corner, the angle between them right. because: should+persons (should asks that a child taught grows as much as possible) */
   'line/angle': (it, S) => { const R = learnRuns_(S, it.min || 1.5);
     return R.some((r, i) => R.slice(i + 1).some(q => learnMeet_(r, q).some(m => Math.abs(learnDeg_(m.v, m.a, m.b) - it.deg) <= learnDegTol_(m.v, m.a, m.b)))); },
   /* COMPASS ARCS centred on each point of `c`: a stroke every point of which is one radius (a square or more) from it, half a square either way;
-     `same`, one radius for all; `r`, that radius in squares. because: learn */
+     `same`, one radius for all; `r`, that radius in squares. because: should+persons (should asks that a child taught grows as much as possible) */
   'curve/centred': (it, S) => { const arcs = [];
     S.forEach(s => { if (s.length < 4) return; it.c.forEach((c, i) => { const d = s.map(p => Math.hypot(p[0] - c[0], p[1] - c[1])), r = d.reduce((x, y) => x + y, 0) / d.length;
       if (r >= 1 && d.every(x => Math.abs(x - r) <= 0.5)) arcs.push({ i, r }); }); });
-    const fits = r => it.c.every((c, i) => arcs.some(a => a.i === i && Math.abs(a.r - r) <= 0.5)); /* because: learn */
-    return it.r != null ? fits(it.r) : it.same ? arcs.some(a => fits(a.r)) : it.c.every((c, i) => arcs.some(a => a.i === i)); }, /* because: learn */
+    const fits = r => it.c.every((c, i) => arcs.some(a => a.i === i && Math.abs(a.r - r) <= 0.5)); /* because: should+persons (should asks that a child taught grows as much as possible) */
+    return it.r != null ? fits(it.r) : it.same ? arcs.some(a => fits(a.r)) : it.c.every((c, i) => arcs.some(a => a.i === i)); }, /* because: should+persons (should asks that a child taught grows as much as possible) */
   /* A TRIANGLE (`n` 3) WITH TWO SIDES AND THE ANGLE BETWEEN (`sas` [l1, l2, deg]): three runs, each end meeting another's, one corner of `deg`
-     whose sides are l1 and l2 to half a square. because: learn */
+     whose sides are l1 and l2 to half a square. because: should+persons (should asks that a child taught grows as much as possible) */
   'region/shape': (it, S) => { if (it.n !== 3 || !it.sas) return false; const R = learnRuns_(S, 1), [l1, l2, g] = it.sas, len = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
     return R.some((r, i) => R.slice(i + 1).some(q => learnMeet_(r, q).some(m => { const A = len(m.v, m.a), B = len(m.v, m.b);
       return Math.abs(learnDeg_(m.v, m.a, m.b) - g) <= learnDegTol_(m.v, m.a, m.b) && (Math.abs(A - l1) <= 0.5 && Math.abs(B - l2) <= 0.5 || Math.abs(A - l2) <= 0.5 && Math.abs(B - l1) <= 0.5)
-        && R.some(t => t !== r && t !== q && learnMeet_(t, [m.a, m.b]).length === 2); }))); }, /* because: learn */
+        && R.some(t => t !== r && t !== q && learnMeet_(t, [m.a, m.b]).length === 2); }))); }, /* because: should+persons (should asks that a child taught grows as much as possible) */
 };
 const learnPieceOf_ = it => it && LEARN_PIECE[it.as ? it.is + '/' + it.as : it.is];
 const learnPieceKnown_ = it => !!learnPieceOf_(it);
-/* CAN THE CODE MARK IT: a drawn key on a grid figure whose every piece the marker knows, or else a typed key. because: learn */
+/* CAN THE CODE MARK IT: a drawn key on a grid figure whose every piece the marker knows, or else a typed key. because: should+persons (should asks that a child taught grows as much as possible) */
 function learnMarkable_(x) {
   const A = learnAsk_(x), K = A && learnDrawKey_(x);
   if (!A) return false;
@@ -169,7 +169,7 @@ function learnPad_(x, t, done) {
   const F = learnForm_(x), fig = F.figure && x[F.figure] ? '<div class="ans-fig">' + learnHtml_(x[F.figure]) + '</div>' : '';
   const lines = (done != null ? String(done).split(';').filter(Boolean).map(s => s.split(' ').map(p => p.split(',').map(Number))) : LEARN.strokes[t] || [])
     .map(s => '<polyline points="' + esc(learnLine_(s)) + '"/>').join('');
-  return '<div class="ans-draw' + (fig ? ' on-fig' : '') + '">' + fig + '<svg class="ans-pad" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="Drawing space"' /* because: learn */
+  return '<div class="ans-draw' + (fig ? ' on-fig' : '') + '">' + fig + '<svg class="ans-pad" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="Drawing space"' /* because: should+persons (should asks that a child taught grows as much as possible) */
     + (done != null ? '' : ' data-k="' + esc(t) + '"') + '>' + lines + '</svg></div>';
 }
 /* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating item occurrence in hand (an last begun of its rrule,
@@ -180,17 +180,17 @@ function learnHabit_(x) {
   if (!id || learnAsk_(x)) return null;
   const now = new Date().toISOString().slice(0, ISO_MIN_LEN), m = dkMin_(now), s = dkMin_(x.start);
   let occ = null;
-  if (s != null && x.rrule) { const o = dkOccur_(x, s, m); occ = o.length ? dkIso_(o[o.length - 1]) : null; } /* because: events */
-  else if (dkRep_(x)) occ = dkOn_(now.replace('T', ' ')); /* because: events */
+  if (s != null && x.rrule) { const o = dkOccur_(x, s, m); occ = o.length ? dkIso_(o[o.length - 1]) : null; } /* because: world (things are in a place at a time, and change takes time) */
+  else if (dkRep_(x)) occ = dkOn_(now.replace('T', ' ')); /* because: world (things are in a place at a time, and change takes time) */
   else if (r === 'daily') occ = now.slice(0, ISO_DAY_LEN);
   else if (r === 'weekly') { const d = new Date(now.slice(0, ISO_DAY_LEN)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); occ = 'w' + d.toISOString().slice(0, ISO_DAY_LEN); } /* because: world:standards */
   else if (r === 'monthly') occ = now.slice(0, 'YYYY-MM'.length); /* because: world:standards */
   else if (r === 'yearly') occ = now.slice(0, 'YYYY'.length); /* because: world:standards */
   return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: text_('did-you', { what: String(x.title || x.name || '') }) } : null; /* because: persons */
 }
-/* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: once */
+/* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: should (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
-/* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: learn */
+/* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: should+persons (should asks that a child taught grows as much as possible) */
 function learnAnswerPart_(x) {
   const A = learnAsk_(x), H = !A && learnHabit_(x), t = H ? H.t : learnWire_(x);
   if ((!A && !H) || !t) return '';
@@ -198,15 +198,15 @@ function learnAnswerPart_(x) {
     return '<div class="ans"><p>' + esc(H.q) + '</p>' + (!tr ? '<p><input type="text" class="ans-box" aria-label="Answer"' + k + '></p>' + learnPad_(x, t)
       + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p>'
       : (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '')) + '</div>'; }
-  /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: true-now */
+  /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: should (a false thing shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"';
   const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: no-ai */
   if (!tr) return '<div class="ans"><p>' + (long ? '<textarea class="ans-box" aria-label="Answer"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer"' + k + '>') + '</p>' + learnPad_(x, t)
-    + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* because: learn */
+    + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* because: should+persons (should asks that a child taught grows as much as possible) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
   return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (ok == null ? esc(text_('cant-mark-yet')) : ok ? '✓' : '✗') + '</p>' + learnCriteriaHtml_(x, tr) + '</div>'
-    + (x[A.key] == null ? '' : '<div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'); /* because: learn */
+    + (x[A.key] == null ? '' : '<div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'); /* because: should+persons (should asks that a child taught grows as much as possible) */
 }
 /* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: no-ai */
 function learnCriteriaHtml_(x, tr) {
@@ -214,15 +214,15 @@ function learnCriteriaHtml_(x, tr) {
   if (!C) return '';
   return '<p>' + esc(text_('marks-of', { got: C.marks, of: C.of })) + '</p>' + (C.met.length ? '<p>' + esc(text_('points-met')) + '</p><ul>' + C.met.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '');
 }
-/* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: learn */
+/* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: should+persons (should asks that a child taught grows as much as possible) */
 function learnGiven_(el, x) {
   const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
   if (!typed && !ink) return null;
-  const given = [typed, ink].filter(Boolean).join('\n'); /* because: learn */
-  return { typed, ink, given, ok: learnMarkOf_(x, given, 'sent') }; /* because: learn */
+  const given = [typed, ink].filter(Boolean).join('\n'); /* because: should+persons (should asks that a child taught grows as much as possible) */
+  return { typed, ink, given, ok: learnMarkOf_(x, given, 'sent') }; /* because: should+persons (should asks that a child taught grows as much as possible) */
 }
 /* A GIVEN ANSWER MARKED BY CODE, never by a person: a stored verdict stands, but one kept unmarked (`sent`) is marked on read once a marker
-   for its key exists; null while none does — no verdict is made up. The answer is `typed\nink`, as learnGiven_ sends it. because: true-now, learn */
+   for its key exists; null while none does — no verdict is made up. The answer is `typed\nink`, as learnGiven_ sends it. because: should (a false thing shown makes a person know less), learn */
 function learnMarkOf_(x, given, verdict) {
   if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';
   if (!learnMarkable_(x)) return null;
@@ -249,16 +249,16 @@ document.addEventListener('pointerdown', e => { const pad = e.target.closest && 
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pad.appendChild(line);
   learnPen_ = { pad, s, line, id: e.pointerId }; try { pad.setPointerCapture(e.pointerId); } catch (_) { /* none */ } learnPenAt_(e); });
 const learnPenAt_ = e => { const P = learnPen_; if (!P || e.pointerId !== P.id) return; const r = P.pad.getBoundingClientRect(); if (!r.width || !r.height) return;
-  P.s.push([Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 1000), Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * 1000)]); /* because: learn */
+  P.s.push([Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 1000), Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * 1000)]); /* because: should+persons (should asks that a child taught grows as much as possible) */
   P.line.setAttribute('points', learnLine_(P.s)); };
 document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefault(); learnPenAt_(e); } }, { passive: false });
-['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) learnPen_ = null; })); /* because: learn */
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) learnPen_ = null; })); /* because: should+persons (should asks that a child taught grows as much as possible) */
 /* AN ANSWER KEPT ON THE PERSON'S OWN RECORD (`persons`: what is known about a person belongs to them): signed in, one press is one row of
    their submissions (the backend's `submitAnswer`, read back by them, those who look after them, those who teach them, and the admins); a guest's answer stays in the page. because: persons */
 function learnKeep_(t, x) {
   const tr = LEARN.tried[t];
   if (!USER || !USER.personId || !tr) return;
-  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0'); /* the backend's SUBMISSION_ID shape. because: once */
+  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0'); /* the backend's SUBMISSION_ID shape. because: should (least work: a copy is work that helps nobody) */
   api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
     items: [{ id, key: t, answer: tr.given, verdict: tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons */
 }

@@ -93,7 +93,7 @@ function postFindChild_(body, action, began) {
 }
 
 /* ---------- A HAND UP (455): "help me" from a question, for the tutor in the room. Script properties, 30 minutes; no sheet tab. */
-/* because: learn (a child asks the tutor in the room for help) */
+/* because: should+persons (a child asks the tutor in the room for help) */
 function postRaiseHand_(body, action, began) {
   const me = findPerson(S(body.name), S(body.personId));
   if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
@@ -211,7 +211,7 @@ function postLinkChild_(body, action, began) {
 }
 
 /* A FAMILY LINK TAKEN OFF BY AN ADMIN (the Edit form on a card): every row between the two, whatever its state; `linkChild` makes one. */
-/* because: lawful (a family link removed by an admin) */
+/* because: should+persons (a family link removed by an admin) */
 function postAdminUnlinkFamily_(body, action, began) {
   const t = read(TAB.family);
   if (!t.sheet) return jsonOut({ error: 'The family tab could not be opened — nothing was changed.' });
