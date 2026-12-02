@@ -1,0 +1,103 @@
+{
+ "about": "THE PHONE CODES A FORM OFFERS (owner: one cell, a code and a number): the countries offered, in the order shown, the first the default (a person's choice); each code is Wikidata P474 (country calling code, ITU-T E.164), filled by tools/dialling-codes.js, never typed. The backend reads the codes as OPTION_SOURCES.phoneCodes (tools/cards-gen.js).",
+ "because": "world:wikidata",
+ "source": "https://www.wikidata.org/wiki/Property:P474",
+ "countries": [
+  {
+   "iso": "GB",
+   "code": "+44"
+  },
+  {
+   "iso": "US",
+   "code": "+1"
+  },
+  {
+   "iso": "IE",
+   "code": "+353"
+  },
+  {
+   "iso": "FR",
+   "code": "+33"
+  },
+  {
+   "iso": "DE",
+   "code": "+49"
+  },
+  {
+   "iso": "ES",
+   "code": "+34"
+  },
+  {
+   "iso": "IT",
+   "code": "+39"
+  },
+  {
+   "iso": "PT",
+   "code": "+351"
+  },
+  {
+   "iso": "PL",
+   "code": "+48"
+  },
+  {
+   "iso": "RO",
+   "code": "+40"
+  },
+  {
+   "iso": "IN",
+   "code": "+91"
+  },
+  {
+   "iso": "PK",
+   "code": "+92"
+  },
+  {
+   "iso": "NG",
+   "code": "+234"
+  },
+  {
+   "iso": "ZA",
+   "code": "+27"
+  },
+  {
+   "iso": "AU",
+   "code": "+61"
+  },
+  {
+   "iso": "AE",
+   "code": "+971"
+  },
+  {
+   "iso": "NL",
+   "code": "+31"
+  },
+  {
+   "iso": "BE",
+   "code": "+32"
+  },
+  {
+   "iso": "CH",
+   "code": "+41"
+  },
+  {
+   "iso": "SE",
+   "code": "+46"
+  },
+  {
+   "iso": "TR",
+   "code": "+90"
+  },
+  {
+   "iso": "BD",
+   "code": "+880"
+  },
+  {
+   "iso": "CN",
+   "code": "+86"
+  },
+  {
+   "iso": "PH",
+   "code": "+63"
+  }
+ ]
+}
