@@ -296,6 +296,9 @@ function validate(row, file) {
     const stages = [].concat(...lv.map(l => l.stages)), tiers = [].concat(...lv.map(l => l.tiers));
     const names = lv.map(l => l.level).join(', ');
     if (f.keystage) atoms(row[f.keystage]).forEach(k => { if (KEY_STAGES.indexOf(k) !== -1 && stages.indexOf(k) === -1) bad('agree', f.keystage, 'key stage ' + k + ' is not one of ' + names + "'s (" + (stages.join(', ') || 'none') + ')'); });
+    /* EACH LEVEL HAS ITS KEY STAGE: a key stage cell that names some of a row's levels' stages names them all, so `KS3, GCSE` is never
+       `KS3` alone (the stages are isced.json school.uk's, read through LEVEL_TABLE). */
+    if (f.keystage && atoms(row[f.keystage]).length) lv.forEach(l => { if (l.stages.length && !l.stages.some(k => atoms(row[f.keystage]).indexOf(k) !== -1)) bad('agree', f.keystage, 'level ' + l.level + ' has none of its key stages (' + l.stages.join(', ') + ') in ' + f.keystage); });
     if (f.tier) atoms(row[f.tier]).forEach(t => { if (TI.indexOf(t) !== -1 && tiers.indexOf(t) === -1) bad('agree', f.tier, 'tier ' + t + ' is not one of ' + names + "'s (" + (tiers.join(', ') || 'none') + ')'); });
     if (file === 'questions' && S(row.band_type) === 'stage' && S(row.band_value) && S(row.level)) {
       const a = levelsIn(row.band_value).join(', '), b = levelsIn(row.level).join(', ');
