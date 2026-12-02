@@ -246,7 +246,7 @@ function learnCriteria_(x, given) {
   const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
   return markByScheme_(S, typed, src);
 }
-/* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: word:fingertip */
+/* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: word:covers */
 let learnPen_ = null;
 document.addEventListener('pointerdown', e => { const pad = e.target.closest && e.target.closest('.ans-pad[data-k]'); if (!pad) return;
   e.preventDefault(); const t = pad.dataset.k, s = []; (LEARN.strokes[t] = LEARN.strokes[t] || []).push(s);

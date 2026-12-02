@@ -44,7 +44,7 @@
     "allow",
     "law",
     "age",
-    "end",
+    "goal",
     "follow",
     "day",
     "first"
@@ -78,11 +78,13 @@
     "food": "L4082-S1",
     "give": "L3230-S1",
     "given": "L3230-S1",
+    "goal": "L4097-S3",
     "good": "L3201-S1",
     "have": "L1885-S1",
     "hear": "L184-S1",
     "help": "L1244-S1",
     "hour": "L2508-S1",
+    "keeper": "L330377-S1",
     "know": "L3040-S1",
     "large": "L3415-S1",
     "last": "L4171-S1",
@@ -112,6 +114,7 @@
     "sense": "L18025-S2",
     "show": "L5199-S1",
     "shows": "L5199-S1",
+    "site": "L1127-S1",
     "speak": "L380-S2",
     "stops": "L3701-S6",
     "teach": "L3444-S1",
@@ -126,7 +129,7 @@
     "year": "L2505-S3"
   },
   "should": {
-    "says": "The site (that is, a thing a person makes of marks, which persons see, hear and touch) should always help each person who uses (that is, does something with a thing for an end) it become (that is, change to be) more able to know, do and be what is good, as the keeper (that is, the person who answers for the site) of the site knows it: in what they know, how they do things, what they notice, what they do again and again, and who they are. The site uses each word in one sense only. The site shows (that is, makes a person able to see) what is known about a person, and what they make, only to: the person; those who look after them, only what looking after them needs; those who teach (that is, help another person know a thing one knows) them, only what helps the teaching; and the keeper of the site, only what answering for it needs. A person chooses their own way (that is, the things a person does, each next after the one before, for an end) through to what they want; the site never chooses for them, it only shows what follows from what they chose. The site changes what it shows in one way only: a person chooses something, or a fact (that is, a thing that is known to be) changes, and the site shows what follows from that choice (that is, a thing a person can choose). Every choice the site offers (that is, shows as a choice) is a choice about the things themselves. The site has each fact in one place only, the place where it is first known, and derives (that is, makes by marks a person can see, not by a person doing it again and again) all that follows from the facts. The site makes only the things and steps (that is, things a person does, one after another, on their way) it needs; it stops (that is, does not allow) no person doing a thing that matter, place, time, number or a person's body allow.",
+    "says": "The site (that is, a thing a person makes of marks, which persons see, hear and touch) should always help each person who uses (that is, does something with a thing for a goal) it become (that is, change to be) more able to know, do and be what is good, as the keeper (that is, the person who answers for the site) of the site knows it: in what they know, how they do things, what they notice, what they do again and again, and who they are. The site uses each word in one sense only. The site shows (that is, makes a person able to see) what is known about a person, and what they make, only to: the person; those who look after them, only what looking after them needs; those who teach (that is, help another person know a thing one knows) them, only what helps the teaching; and the keeper of the site, only what answering for it needs. A person chooses their own way (that is, the things a person does, each next after the one before, for a goal) through to what they want; the site never chooses for them, it only shows what follows from what they chose. The site changes what it shows in one way only: a person chooses something, or a fact (that is, a thing that is known to be) changes, and the site shows what follows from that choice (that is, a thing a person can choose). Every choice the site offers (that is, shows as a choice) is a choice about the things themselves. The site has each fact in one place only, the place where it is first known, and derives (that is, makes by marks a person can see, not by a person doing it again and again) all that follows from the facts. The site makes only the things it needs, and has a person do only the things it needs; it stops (that is, does not allow) no person doing a thing that matter, place, time, number or a person's body allow.",
     "source": "owner, 1 Dec: root 0; owner, 2 Dec: a person picks their own way, the site never picks for them; owner, 2 Dec: least work, each fact once at its source, the rest derived; owner, 2 Dec: the way narrows and its end shows everything together; no limits except what the world forces"
   },
   "world": {
@@ -138,7 +141,7 @@
     "source": "owner, 1 Dec: root 2"
   },
   "persons": {
-    "says": "There are persons. A person has a body, which needs food, rest and movement. A person can see, hear, touch, notice, know, want and choose. A person can notice only a few things at once, so a person notices more things a few at a time, one after another, and knows the one thing they want by choosing, one after another, what it has with others, then sees at once all the things that have what they chose. A person sees a thing clearly (that is, so they know what it is) only if it is large enough and different (that is, not the same) from what is around it. A fingertip (that is, the part of the body a person touches with) covers (that is, touches all of) a certain area. Persons say (that is, make sounds or marks that mean things) things to other persons. Persons speak (that is, say with sounds) different languages, and each reads (that is, sees marks and knows what they mean) best (that is, most good) in their own. A person does things for an end, and a thing is for the end it was made for. A child (that is, a person under the age the law where they are says) chooses within what those who look after them allow. Each adult (that is, a person who is not a child) chooses their own way. A person has a name (that is, the word persons say for that person). Those whom the law where a child is says, and those whom they say, look after that child. A person can agree to do something for another for something else.",
+    "says": "There are persons. A person has a body, which needs food, rest and movement. A person can see, hear, touch, notice, know, want and choose. A person can notice only a few things at once, so a person notices more things a few at a time, one after another, and knows the one thing they want by choosing, one after another, what it has with others, then sees at once all the things that have what they chose. A person sees a thing clearly (that is, so they know what it is) only if it is large enough and not the same as what is around it. The part of the body a person touches with covers (that is, touches all of) a certain area. Persons say (that is, make sounds or marks that mean things) things to other persons. Persons speak (that is, say with sounds) languages, not all the same one, and each reads (that is, sees marks and knows what they mean) best (that is, most good) in their own. A person does things for a goal, and a thing is for the goal it was made for. A child (that is, a person under the age the law where they are says) chooses within what those who look after them allow. Each adult (that is, a person who is not a child) chooses their own way. A person has a name (that is, the word persons say for that person). Those whom the law where a child is says, and those whom they say, look after that child. A person can agree to do something for another for something else.",
     "source": "owner, 1 Dec: root 3"
   },
   "no-ai": {
@@ -158,7 +161,7 @@
     "source": "owner, 2 Dec: lessons any hour, 24/7"
   },
   "term-dates": {
-    "says": "For each place under one law, and each year (that is, a time of 365 or 366 days), the first and last (that is, with no next after it) day of each term (that is, a part of a year in which children are taught) are the days most places within it show to all persons.",
+    "says": "For each place under one law, and each year (that is, a time of 365 or 366 days), the first and last (that is, with no next after it) day of each part of a year in which children are taught are the days most places within it show to all persons.",
     "source": "owner, 2 Dec"
   }
 }
