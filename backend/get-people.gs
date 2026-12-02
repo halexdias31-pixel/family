@@ -306,7 +306,7 @@ function factsFor_(viewer) {
   Object.keys(born).forEach(w => {
     const y = schoolYearOf_(born[w], now);
     out.push({ who: w, what: 'age', value: String(ageOf_(born[w], now)), as_of: isoDate_(now) });
-    if (y <= 13) out.push({ who: w, what: 'school_year', value: (y > 0 ? String(y) : 'Reception') + ' (' + iscedOf_(y).name + ')', as_of: isoDate_(now) });
+    if (y <= SHARED_SETTINGS.school.uk.years.length) out.push({ who: w, what: 'school_year', value: (y > 0 ? String(y) : 'Reception') + ' (' + iscedOf_(y).name + ')', as_of: isoDate_(now) }); // because: world:isced
   });
   return out.concat(read(TAB.facts).rows
     .filter(r => PERSON_FACT_KEYS.indexOf(S(r.what).trim()) >= 0 && S(r.who).trim() && (!mine || mine[key(r.who)])

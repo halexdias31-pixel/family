@@ -276,7 +276,7 @@ function handleCandidates_(r, seen) {
   const stems = handleStems_(r);
   const year = String(handleJoined_(r, seen).when.getFullYear());
   const out = stems.map(st => st + year);
-  for (let i = 2; i <= 99; i++) out.push(stems[stems.length - 1] + year + i);
+  for (let i = 2; i <= HANDLE_TAIL_MAX; i++) out.push(stems[stems.length - 1] + year + i); // because: proper-names
   return out;
 }
 
@@ -320,7 +320,7 @@ function handleLaw_(r, taken, seen, pick) {
   const draw = pick || (n => Math.floor(Math.random() * n));
   const F = HANDLE_FORMAT, stem = handleLawFirst_(r), initial = handleLawInitial_(r), year = String(handleJoined_(r, seen).when.getFullYear());
   const picks = F.pattern.indexOf('{Pick}') !== -1 && F.picks.length ? F.picks : [''];
-  for (let n = 1; n <= 99; n++) {
+  for (let n = 1; n <= HANDLE_TAIL_MAX; n++) { // because: proper-names
     const free = picks.map(c => F.pattern.replace('{First}', stem).replace('{Pick}', c).replace('{Initial}', initial).replace('{Year}', year)
       + (n > 1 ? F.counter.replace('{n}', String(n)) : '')).filter(h => !taken(h));
     if (free.length) return free[Math.min(free.length - 1, draw(free.length))];

@@ -304,7 +304,7 @@ function writeGuard_(t, values) {
       if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, TAG_MAX) + '" is not one (nothing was written)'); // because: small
       return;
     }
-    if (tab === TAB.people || typed.indexOf(f) !== -1 || typeof v !== 'string' || v.length > 80) return;
+    if (tab === TAB.people || typed.indexOf(f) !== -1 || typeof v !== 'string' || v.length > NAME_MAX) return; // because: once (longer than a name cannot be a copy of one)
     if (!names) { names = {}; read(TAB.people).rows.forEach(r => { const n = key(S(r.first_name) + ' ' + S(r.last_name)); if (S(r.last_name) && n) names[n] = true; }); }
     if (names[key(v)]) throw new Error(tab + '.' + f + ' would hold a copy of a person\'s name; it keeps their id (nothing was written)');
   });

@@ -693,7 +693,8 @@ function keyStagesOf_(x) {
 /* because: world:dfe (a key stage names its levels) */
 function ksFallback_(x) {
   const yr = (x && x.bandType === 'year') ? Number(x.bandValue) : NaN;
-  if (yr >= 1 && yr <= 11) return yr <= 6 ? 'SATs' : yr <= 9 ? 'KS3' : 'GCSE';
+  const st = (SHARED_SETTINGS.school.uk.years.find(y => y.year === yr) || {}).stage; // because: world:dfe (a school year is in one key stage)
+  if (st) return ksLevel_(st);
   const ks = keyStagesOf_(x).filter(k => /^ks[1-5]$/i.test(k)).sort();
   return ks.length ? ksLevel_(ks[ks.length - 1]) : '';
 }
