@@ -28,8 +28,10 @@ const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
    first rule that holds:
    - '' (who it is, every viewer): the row's id or owner columns, a `*_id`, or a column another kind of the same tab shows to anyone (the
      people tab's public face, the tutor card: name, handle, photo);
-   - offer: a money field of a kind open to anyone: a price offered, which anyone who could agree to it may see (`persons`: agree in return);
-   - exchange: any other money field (the kind's `see.hide.prices`): an agreement, its parties' and the keeper's (`pays`);
+   - offer: a money field of a kind whose rows name no party (no `sheet.owner` column, not kept in a person's own cell, `store`): a price
+     offered, which anyone who could agree to it may see (`persons`: agree in return);
+   - exchange: a money field of a kind whose rows name their parties (the kind's `see.hide.prices`): an agreement, its parties' and the
+     keeper's (`pays`). Which it is comes from the row's shape, never a list of kinds;
    - a link: a field named for a kind (`tutor`, `venue`, `subject`, `level`) or its `_id` serves that kind's end;
    - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons, pays, lawful */
 function fieldEndsOf(K, end) {
@@ -38,11 +40,12 @@ function fieldEndsOf(K, end) {
   const open = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, t = (v.sheet || {}).tab; if (t && [].concat(v.audience || []).indexOf('anyone') !== -1)
     ((v.sheet || {}).show || []).forEach(f => { (open[t] = open[t] || new Set()).add(f); }); });
   const out = {};
-  Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {}, money = ((v.see || {}).hide || {}).prices || [], own = {};
+  Object.keys(K).forEach(k => { const v = K[k] || {}, sh = v.sheet || {}, money = ((v.see || {}).hide || {}).prices || [], own = {},
+    partied = [].concat(sh.owner || []).length > 0 || !!(v.store || (v.list || {}).store);
     fieldsOf(v).forEach(f => {
       const link = String(f).replace(/_ids?$/, '');
       const e = [].concat(sh.id || [], sh.owner || []).indexOf(f) !== -1 || /_id$/.test(f) && !K[link] || (open[sh.tab] && open[sh.tab].has(f)) ? ''
-        : money.indexOf(f) !== -1 ? ([].concat(v.audience || []).indexOf('anyone') !== -1 ? 'offer' : 'exchange') : K[link] && end[link] ? end[link] : end[k];
+        : money.indexOf(f) !== -1 ? (partied ? 'exchange' : 'offer') : K[link] && end[link] ? end[link] : end[k];
       if (e !== end[k]) own[f] = e; });
     if (Object.keys(own).length) out[k] = own; });
   return out;
