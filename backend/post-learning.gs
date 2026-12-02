@@ -145,7 +145,7 @@ function postReadItems_(body, action, began, verb) {
   const kind = S(body.kind);
   const doors = itemDoors_();
   if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readItemsOwn_(kind, doors[kind + ':' + verb], body, began, verb);
-  if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: 'That kind cannot be read here yet.', why: 'kind' });
+  if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: 'That kind cannot be read here yet.', why: 'kind' }); // because: once
   const me = who;
   if (!itemMay_(READ_ITEMS_SHELF[kind], 'read', readItemsRole_(me))) return jsonOut({ error: me ? text_('err-not-authorised') : text_('err-sign-in-first'), why: me ? 'kind' : 'signed-out' });
   const pre = readItemsLib_(kind).prefix + ':';
