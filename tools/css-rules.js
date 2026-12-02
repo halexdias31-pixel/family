@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — layout bugs impossible by design (owner, 30 Nov: no browser check): css/*.css read for fixed sizes, literal sizes, clipped text, unbounded pills, covers over the answer, tracks that do not wrap; reports */
+/* @step fast — layout bugs impossible by design (owner, 30 Nov: no browser check): css/*.css read for fixed sizes, literal sizes, clipped text, unbounded pills, covers over the answer, tracks that do not wrap, more than one text size, fills or borders on tappables; reports */
 /* @family. — tools/css-rules.js LAYOUT BUGS MADE IMPOSSIBLE BY DESIGN, CHECKED AS CODE (owner, 30 Nov: "no browser check at all, including for
    looks"). Every rule of css/*.css is read, and each declaration that can cut, spill or cover text is named:
      fixed size        width / height / max-width / max-height a literal length (px, rem, em, ch, vw) where a token or the content
@@ -81,6 +81,19 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
       if (!kid && !own) say(r, 'no wrap in a track', disp);
     }
   });
+  /* THE SMALLEST DIFFERENCE (owner, 2 Dec): one text size, the base (--fs-text); a tappable is a word in the action colour, with no fill and
+     no border. because: smallest-difference */
+  const BASE = /^(var\(--fs-text\)|inherit)$/, sizes = new Set();
+  const TAP = /(^|[\s>+~])(button|summary|a)(?=[\[:.#\s>+~]|$)|\[data-do|\[aria-pressed|\[role="button"\]/;
+  all.forEach(r => r.decls.forEach(d => {
+    if (d.ok) return;
+    const sz = d.p === 'font-size' ? d.v : d.p === 'font' && !/^(inherit|initial|unset)$/.test(d.v) ? d.v.split('/')[0].trim().split(/\s+/).pop() : null;
+    if (sz != null) { sizes.add(sz); if (!BASE.test(sz)) say(r, 'not the base size', d); }
+    if (!r.sel.split(',').some(x => TAP.test(x.trim()))) return;
+    if (/^background(-color|-image)?$/.test(d.p) && !/^(none|transparent|inherit)$/.test(d.v)) say(r, 'fill on a tappable', d);
+    if (/^border(-(top|right|bottom|left|width|style))?$/.test(d.p) && !/^(0|none)$/.test(d.v)) say(r, 'border on a tappable', d);
+  }));
+  if (sizes.size > 1) say({ file: 'css/', line: 0, sel: '*' }, 'more than one size', { p: 'font-size', v: [...sizes].join(', ') });
   /* SEEN AND TOUCHED (owner, 1 Dec): text and action stand out from the background by 4.5:1 in each scheme the person may set (WCAG 2.2 1.4.3),
      and the target is a fingertip, 44 CSS px (WCAG 2.5.5). because: persons */
   const all_ = files.map(f => { try { return read(f); } catch (e) { return ''; } }).join('\n');
@@ -91,10 +104,13 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   const lum = h => { const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const at = { file: 'css/010-tokens.css', line: 0, sel: ':root' };
-  if (tokens()['--act'] != null) [{}, light].forEach((over, i) => ['--ink', '--act'].forEach(k => {
+  if (tokens()['--act'] != null) [{}, light].forEach((over, i) => ['--ink', '--act', '--muted'].filter(k => tokens()[k] != null).forEach(k => {
     const a = hex('var(' + k + ')', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 4.5) say(at, 'low contrast', { p: k + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' });
   }));
+  /* AN EDGE (a field, a drawing surface) stands out 3:1 from the background (WCAG 2.2 1.4.11). because: smallest-difference */
+  if (tokens()['--edge'] != null) [{}, light].forEach((over, i) => { const a = hex('var(--edge)', over), b = hex('var(--bg)', over);
+    if (!a || !b || ratio(a, b) < 3) say(at, 'low contrast', { p: '--edge' + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); });
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
   return found;
 }
