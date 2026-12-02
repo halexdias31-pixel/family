@@ -505,7 +505,7 @@ function clientError_(body) {
   if (sent >= CLIENT_ERROR_DEVICE_DAY || all >= CLIENT_ERROR_ALL_DAY) return { success: true, throttled: true };
   if (cache) { try { cache.put(ck, String(sent + 1), 86400); cache.put(ak, String(all + 1), 86400); } catch (err) { /* a full cache only loosens the throttle */ } }
   /* KEYED ON message+where ONLY: a new deploy updates the row's version, it does not file the same error again. */
-  const key = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, message + '|' + where)).slice(0, 16);
+  const key = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, message + '|' + where));
   let fresh = false;
   const early = withWriteLock_(() => {
     clearCache();

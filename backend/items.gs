@@ -79,7 +79,8 @@ function itemMaySee_(spec, data, v) {
   const owners = itemOwners_(spec, data);
   if (words.indexOf('staff') !== -1 && v.staff) {
     const mine = itemStudents_(v);
-    if (owners.concat(['person_id', 'learner_id', 'payer_id'].map(c => S(data[c])).filter(Boolean)).some(o => mine[o])) return true;
+    // because: word:derive (the schema's id columns a row names its people by)
+    if (owners.concat(['person_id', 'learner_id'].map(c => S(data[c])).filter(Boolean)).some(o => mine[o])) return true;
   }
   if (words.indexOf('self') !== -1 && owners.indexOf(v.id) !== -1) return true;
   if (words.indexOf('family') !== -1 && owners.some(o => v.family.indexOf(o) !== -1)) return true;

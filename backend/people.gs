@@ -1067,7 +1067,8 @@ function mailSend_(o, bare, viewer) {
   try {
     netViewerSet_(viewer || mailViewer_(o && o.to));
     const idx = bare ? kidNamesBare_(kidNamesIndex_()) : kidNamesIndex_();
-    ['subject', 'body', 'htmlBody'].forEach(k => { if (typeof o[k] === 'string') o[k] = kidNamesOff_(o[k], idx); });
+    ['subject', 'body', 'htmlBody'].forEach(k => { // because: world:standards (an email's subject and its plain and HTML bodies, RFC 5322 / 2046)
+      if (typeof o[k] === 'string') o[k] = kidNamesOff_(o[k], idx); });
   } catch (err) { /* a broken people tab names no child, so there is nothing to take out */ }
   finally { NET_VIEWER_ = was; }
   return MailApp.sendEmail(o);

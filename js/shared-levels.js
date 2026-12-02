@@ -135,7 +135,7 @@ function seriesOf_(m) {
   const n = Number(m);
   if (!isFinite(n) || n < 1 || n > MONTH.length) return '';
   if (n >= 5 && n <= 7) return SERIES_SUMMER;
-  if (n >= 10 && n <= 12) return SERIES_AUTUMN;
+  if (n >= 10 && n <= 12) return SERIES_AUTUMN; // because: world:dfe (Ofqual's exam series: summer May-July, autumn October-December)
   return MONTH[n - 1];
 }
 /* THE TWO SEASON WORDS ARE CONSTANTS BECAUSE TWO OTHER PLACES HAVE TO AGREE WITH THEM, and a word spelled out in three files is the fault this whole file is § */
