@@ -3,7 +3,7 @@
 const STUFF = { filters: [], at: 0, list: false, span: null, pick: '', make: '' };
 /* A PERSON NOTICES ONLY A FEW THINGS AT ONCE (persons; settings.json `notice.few`, Cowan 2001): no view shows more chips or cards than that.
    EVERY CHOICE IS ABOUT THE THINGS THEMSELVES (should, 2 Dec): never a More or a page. A row of more than a few is grouped by what its values
-   share (`share`: a kind's end, a topic's concept in its web, a date's month), each group said by that; with no share, or one only, by an
+   share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), each group said by that; with no share, or one only, by an
    order that means something to a person (names A–Z, numbers, dates) into a few runs said first – last. A group, chosen, is the row again,
    smaller (`span`); never a run across things unlike. because: should+persons */
 const FEW_ = () => (SHARED_SETTINGS.notice || {}).few || 1;
@@ -13,8 +13,8 @@ const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), 
 const groupsOf_ = (l, say, share) => { if (Array.isArray(share)) { for (const sh of share) { const r = groupsOf_(l, say, sh); if (r.shared) return r; } return groupsOf_(l, say, null); }
   const g = new Map(); if (share) l.forEach(v => { const h = share(v); if (!h) return; if (!g.has(h.k)) g.set(h.k, { say: h.say, at: h.at, vals: [] }); g.get(h.k).vals.push(v); });
   const all = [...g.values()], none = l.filter(v => !share || !share(v));
-  if (all.length > 1 && !none.length) { all.sort((x, y) => (x.at || 0) - (y.at || 0) || String(x.say).localeCompare(String(y.say)));
-    return Object.assign(all.length <= FEW_() ? all : cutOf_(all).map(r => ({ say: r.length <= 3 ? r.map(x => x.say).join(' · ') : r[0].say + ' – ' + r[r.length - 1].say, vals: [].concat(...r.map(x => x.vals)) })), { shared: true }); }
+  if (all.length > 1 && !none.length) { all.sort((x, y) => (x.at || 0) - (y.at || 0) || String(x.say).localeCompare(String(y.say))); /* because: should+persons */
+    return Object.assign(all.length <= FEW_() ? all : cutOf_(all).map(r => ({ say: r.length <= 3 ? r.map(x => x.say).join(' · ') : r[0].say + ' – ' + r[r.length - 1].say, vals: [].concat(...r.map(x => x.vals)) })), { shared: true }); } /* because: should+persons */
   return cutOf_(l.slice().sort(byName_(say))).map(r => ({ say: r.length > 1 ? say(r[0]) + ' – ' + say(r[r.length - 1]) : say(r[0]), vals: r })); };
 /* THE ROW NOW: the chosen group of this row (`of`), else the whole; a few or fewer are themselves, else their groups. */
 const rowOf_ = (of, l, key, say, share) => { const s = STUFF.span && STUFF.span.of === of ? l.filter(v => STUFF.span.keys.indexOf(key(v)) !== -1) : l;
@@ -24,8 +24,8 @@ const runPart_ = (of, runs, key) => runs.map(r => '<button type="button" data-do
 const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
   if (f.field === 'kindLabel') { const end = {}; items.forEach(x => { end[kindSay_(x)] = (ITEM_KINDS.endOf || {})[x.kind]; });
     return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: text_('end-' + end[v]) } : null; }
-  return v => { const t = topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] };
-    const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: new Date(m[0] + '-01T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) } : null; }; };
+  return v => { const t = topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should+persons */
+    const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: new Date(m[0] + '-01T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) } : null; }; }; /* because: should+persons */
 /* A CARD'S SHARE: its kind's end, else (all of one end) its kind. */
 const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: text_('end-' + e) } : null; }, x => ({ k: x.kind, say: kindSay_(x) })];
 let AT = 'stuff';
