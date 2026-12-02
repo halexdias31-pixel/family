@@ -10,6 +10,7 @@
    only its given fields set (an empty cell leaves a field alone; with none given it is skipped); `delete` yes removes the titled item; a row with no
    title and a `replaces` only removes. The size cap is kept and the cell read back, then the rows applied are deleted (the header and refused rows
    stay). No tab or no rows: nothing happens. No item text is ever in the repo. tools/docket-inbox.js checks it. */
+const DK_ONE_LIST = 'Docket';
 const DOCKET_INBOX_TAB = 'docket_inbox', DOCKET_INBOX_BACKUP = 'backup_docket_inbox';
 const DOCKET_INBOX_YES = ['yes', 'y', 'true', '1', 'x'], DOCKET_INBOX_NO = ['no', 'n', 'false', '0'];
 /* ONE CELL AS ITS FIELD: { v } read, or { why } refused, or null for an empty cell. */
