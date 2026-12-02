@@ -10,11 +10,11 @@ const FEW_ = () => (SHARED_SETTINGS.notice || {}).few || 1;
 const cutOf_ = l => { const n = FEW_(), size = Math.ceil(l.length / n), out = []; for (let i = 0; i < l.length; i += size) out.push(l.slice(i, i + size)); return out; };
 const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
 /* THE GROUPS: shared first (groups of groups, cut in their own order, said by their names when two or three, else first – last); else A–Z runs. because: should+persons */
-const groupsOf_ = (l, say, share) => { if (Array.isArray(share)) { for (const sh of share) { const r = groupsOf_(l, say, sh); if (r.shared) return r; } return groupsOf_(l, say, null); }
+const groupsOf_ = (l, say, share) => { if (Array.isArray(share)) { let first = null; for (const sh of share) { const r = groupsOf_(l, say, sh); if (r.shared && !r.cut) return r; if (r.shared && !first) first = r; } if (first) return first; return groupsOf_(l, say, null); }
   const g = new Map(); if (share) l.forEach(v => { const h = share(v); if (!h) return; if (!g.has(h.k)) g.set(h.k, { say: h.say, at: h.at, vals: [] }); g.get(h.k).vals.push(v); });
   const all = [...g.values()], none = l.filter(v => !share || !share(v));
   if (all.length > 1 && !none.length) { all.sort((x, y) => (x.at || 0) - (y.at || 0) || String(x.say).localeCompare(String(y.say))); /* because: should+persons */
-    return Object.assign(all.length <= FEW_() ? all : cutOf_(all).map(r => ({ say: r.length <= 3 ? r.map(x => x.say).join(' · ') : r[0].say + ' – ' + r[r.length - 1].say, vals: [].concat(...r.map(x => x.vals)) })), { shared: true }); } /* because: should+persons */
+    return Object.assign(all.length <= FEW_() ? all : Object.assign(cutOf_(all).map(r => ({ say: r.length <= 3 ? r.map(x => x.say).join(' · ') : r[0].say + ' – ' + r[r.length - 1].say, vals: [].concat(...r.map(x => x.vals)) })), { cut: true }), { shared: true }); } /* because: should+persons */
   return cutOf_(l.slice().sort(byName_(say))).map(r => ({ say: r.length > 1 ? say(r[0]) + ' – ' + say(r[r.length - 1]) : say(r[0]), vals: r })); };
 /* THE ROW NOW: the chosen group of this row (`of`), else the whole; a few or fewer are themselves, else their groups. */
 const rowOf_ = (of, l, key, say, share) => { const s = STUFF.span && STUFF.span.of === of ? l.filter(v => STUFF.span.keys.indexOf(key(v)) !== -1) : l;
@@ -22,12 +22,19 @@ const rowOf_ = (of, l, key, say, share) => { const s = STUFF.span && STUFF.span.
 const runPart_ = (of, runs, key) => runs.map(r => '<button type="button" data-do="span" data-of="' + esc(of) + '" data-keys="' + esc(JSON.stringify(r.vals.map(key))) + '">' + esc(r.say) + '</button>').join(' ');
 /* WHAT A FACET'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
 const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
-  if (f.field === 'kindLabel') { const end = {}; items.forEach(x => { end[kindSay_(x)] = (ITEM_KINDS.endOf || {})[x.kind]; });
-    return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: text_('end-' + end[v]) } : null; }
+  if (f.field === 'kindLabel') { const end = {}, kinds = {}; items.forEach(x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; end[kindSay_(x)] = e; (kinds[e] = kinds[e] || new Set()).add(kindSay_(x)); });
+    return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: endSay_(end[v], [...kinds[end[v]]]) } : null; }
   return v => { const t = topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should+persons */
     const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: new Date(m[0] + '-01T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) } : null; }; }; /* because: should+persons */
-/* A CARD'S SHARE: its kind's end, else (all of one end) its kind. */
-const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: text_('end-' + e) } : null; }, x => ({ k: x.kind, say: kindSay_(x) })];
+/* AN END'S NAME: the root's own words for it (ITEM_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should */
+const endSay_ = (e, kinds) => (ITEM_KINDS.endSay || {})[e] || kinds.join(' · ');
+/* A TIMED CARD'S SHARE: its day (Today, Tomorrow, else its weekday and date), else its month, the grain that splits them into a few. because: should+persons */
+const dayOf_ = t => { const d = new Date(t.slice(0, 10) + 'T12:00'), n = Math.round((d - new Date(new Date().toISOString().slice(0, 10) + 'T12:00')) / 864e5); /* because: world:standards */
+  return n === 0 ? text_('today') : n === 1 ? text_('tomorrow') : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!/^\d{4}-\d\d-\d\d/.test(t)) return { k: '~', at: 9e15, say: text_('no-time') };
+  const k = t.slice(0, grain); return { k, at: Date.parse(t.slice(0, 10)), say: grain > 7 ? dayOf_(t) : new Date(k + '-01T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) }; }; /* because: world:standards */
+/* A CARD'S SHARE: its kind's end, else its kind, else (timed) its day, then its month; never A–Z for timed things. */
+const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: endSay_(e, [kindSay_(x)]) } : null; }, x => ({ k: x.kind, say: kindSay_(x) }), timeShare_(10), timeShare_(7)];
 let AT = 'stuff';
 const KINDS_ = () => ITEM_KINDS.kinds || {};
 const kindMap_ = () => ({});

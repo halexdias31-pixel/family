@@ -50,6 +50,15 @@ function fieldEndsOf(K, end) {
     if (Object.keys(own).length) out[k] = own; });
   return out;
 }
+/* AN END SAID IN THE ROOT'S OWN WORDS (should): the words of data/settings/axioms.json should.says that name it (knowing: "know", again:
+   "do again and again", teaching: "teach"), so it is said once; an end the root does not name has none, and shell.js says its kinds instead. because: should */
+function endSay() {
+  const says = String((JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/axioms.json'), 'utf8')).should || {}).says || ''), out = {};
+  /* as a doing: after to, who or they ("the site" is no end's name) */
+  ENDS.forEach(e => { const st = e.replace(/ing$/, ''), m = new RegExp('\\b(?:to |who |they )(do )?' + st + '(?: and ' + st + ')?\\b', 'i').exec(says);
+    if (m) out[e] = m[0].replace(/^\w+ /, '').replace(/^./, c => c.toUpperCase()); });
+  return out;
+}
 function endsOf(K) {
   const F = k => { const v = K[k] || {}, sh = v.sheet || {};
     return new Set([].concat(sh.columns || sh.cols || [], sh.owner || [], ((v.list || {}).fields || []).map(f => f.f), Object.keys(v.fields || {}), (v.find || {}).facets || [], (v.facets || []).map(f => f.field))); };
@@ -121,7 +130,7 @@ function run() {
   const E = endsOf(j.kinds || {}); E.none.forEach(k => bad.push(k + ': no end derived from its fields or links (persons: a person does things for an end)'));
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: ENDS, endOf: E.end, fieldEnd: fieldEndsOf(j.kinds || {}, E.end) }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: ENDS, endOf: E.end, endSay: endSay(), fieldEnd: fieldEndsOf(j.kinds || {}, E.end) }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* THE CARDS' ACTIONS (UI derive, owner 29 Nov, axiom 4): each kind's kinds.json `actions` {name, icon, label, audience, tone}, drawn by kcActRow_. */
     + 'const ACTION_CARDS = ' + JSON.stringify(SD.actionCards()) + ';\n'
