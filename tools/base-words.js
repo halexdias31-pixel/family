@@ -1,47 +1,60 @@
 #!/usr/bin/env node
-/* @family. — tools/base-words.js EVERY WORD IS BASE OR DERIVED (owner, 2 Dec), like SI base and derived units. In data/settings/axioms.json: `base` lists
-   the undefined words; `words` defines each derived word once, in base words and words defined above it only (so no cycles); every fact's `says` uses
-   base and derived words only. Function words (the, a, and, of …), numerals and code names (with a dot) are skipped; a word's simple forms
-   (-s, -es, -ed, -ing, -ies, -ly, a few irregulars) count as the word. Fails listing each unknown word, early use or repeat. because: should */
+/* @family. — tools/base-words.js EVERY WORD IS BASE OR DEFINED IN THE FACTS (owner, 2 Dec), like SI base and derived units, with no separate list of
+   definitions. In data/settings/axioms.json `base` lists the undefined words; every other word is defined inside a fact's `says`, at its first use, by
+   the one pattern `<word> (that is, <meaning>)` (no brackets inside the meaning). The facts are read in file order: each meaning may use only base
+   words and words defined before it; the defined word is known from there on; every other word must already be known; no word is defined twice
+   (nor a base word defined). Function words (the, a, and, of …) and numerals are skipped; a word's simple forms (-s, -es, -ed, -ing, -ies, -ly, a
+   few irregulars) count as the word. Fails listing each unknown word, early use or repeat. defines(A) maps each defined word to the fact id that
+   defines it, so a word:<w> tag resolves to that fact (tools/because.js). because: should */
 'use strict';
 const fs = require('fs'), path = require('path');
 const FN = new Set(('the a an and or of to in on at by for with from as it its itself they them their themselves he his him who whom what which that this these ' +
   'those each every some any no not none only one own all if than there here then so but never always more most can should must be is are was ' +
-  'about around under out else through within after before again once few enough certain how why when where well other another something ' +
-  'first last long soft into too').split(' '));
-const IRR = { made: 'make', known: 'know', chose: 'choose', taught: 'teach', paid: 'pay', seen: 'see', said: 'say', says: 'say', children: 'child', has: 'have', does: 'do', persons: 'person', asked: 'ask' };
+  'about around under out else through within after before again once few enough certain how why when where well other another something').split(' '));
+const IRR = { made: 'make', known: 'know', chose: 'choose', taught: 'teach', paid: 'pay', seen: 'see', said: 'say', says: 'say', children: 'child', has: 'have', does: 'do', persons: 'person', asked: 'ask', given: 'give' };
+const DEF = /\b([a-z][a-z']*) \(that is, ([^()]*)\)/gi;
 function lemmas(w) {
   const c = [w]; if (IRR[w]) c.push(IRR[w]);
   [[/ies$/, 'y'], [/ly$/, ''], [/es$/, ''], [/s$/, ''], [/ed$/, ''], [/ed$/, 'e'], [/d$/, ''], [/ing$/, ''], [/ing$/, 'e'], [/'s$/, '']].forEach(([r, s]) => { if (r.test(w)) c.push(w.replace(r, s)); });
   return c.map(x => IRR[x] || x);
 }
-// unknown(text, known): the words of text that are neither function words nor known (a Set of base/derived words, phrases included).
+const isKnown = (w, known) => lemmas(w.replace(/'s$/, '')).some(x => known.has(x) || FN.has(x));
+// unknown(text, known): the words of text that are neither function words nor known (a Set of base/defined words, phrases included).
 function unknown(text, known) {
   const toks = String(text).replace(/\S*\.\S*[a-z]\S*/gi, ' ').toLowerCase().match(/[a-z][a-z']*/g) || [], out = [];
   for (let i = 0; i < toks.length; i++) {
     const two = i + 1 < toks.length && lemmas(toks[i]).map(a => a + ' ' + toks[i + 1]).concat(lemmas(toks[i + 1]).map(b => toks[i] + ' ' + b)).find(p => known.has(p) || lemmas(p.split(' ')[1]).some(b => known.has(p.split(' ')[0] + ' ' + b)));
     if (two) { i++; continue; }
-    const w = toks[i].replace(/'s$/, '');
-    if (FN.has(w) || lemmas(w).some(x => known.has(x) || FN.has(x))) continue;
-    out.push(toks[i]);
+    if (!isKnown(toks[i], known)) out.push(toks[i]);
   }
   return out;
 }
+const facts = A => Object.keys(A).filter(k => k[0] !== '_' && k !== 'base');
+// check(A): walks the facts in order; returns { bad, known, defines } (defines: word -> fact id).
 function check(A) {
-  const bad = [], base = A.base || [], words = A.words || {}, known = new Set(base);
+  const bad = [], base = A.base || [], known = new Set(base), defines = {};
   base.forEach((w, i) => { if (base.indexOf(w) !== i) bad.push(`base word twice: ${w}`); });
-  Object.keys(words).forEach(w => {
-    if (known.has(w)) bad.push(`word defined twice (or base): ${w}`);
-    unknown(words[w], known).forEach(u => bad.push(`words.${w} uses "${u}", not base or defined above it`));
-    known.add(w);
+  if (A.words) bad.push('a separate `words` list: define each word inside the facts, at its first use');
+  facts(A).forEach(k => {
+    const says = String((A[k] || {}).says || ''); let at = 0, m; DEF.lastIndex = 0;
+    while ((m = DEF.exec(says))) {
+      unknown(says.slice(at, m.index), known).forEach(u => bad.push(`${k} uses "${u}", not base or defined earlier`));
+      const w = m[1].toLowerCase();
+      unknown(m[2], known).forEach(u => bad.push(`${k}: "${w}" is defined with "${u}", not base or defined earlier`));
+      if (isKnown(w, known)) bad.push(`${k}: "${w}" defined twice (or is base or a function word)`);
+      else { const l = lemmas(w).filter(x => x !== w && !/^.{0,2}$/.test(x)); [w].concat(l).forEach(x => known.add(x)); defines[w] = k; l.forEach(x => { defines[x] = k; }); }
+      at = DEF.lastIndex;
+    }
+    unknown(says.slice(at), known).forEach(u => bad.push(`${k} uses "${u}", not base or defined earlier`));
+    if (/\(that is,/i.test(says.replace(DEF, ''))) bad.push(`${k}: a "(that is, …)" not of the form <word> (that is, <meaning with no brackets>)`);
   });
-  Object.keys(A).filter(k => k[0] !== '_' && k !== 'base' && k !== 'words').forEach(k => unknown((A[k] || {}).says, known).forEach(u => bad.push(`${k} uses "${u}", not base or derived`)));
-  return { bad, known };
+  return { bad, known, defines };
 }
+const defines = A => check(A).defines;
 if (require.main === module) {
-  const { bad, known } = check(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/axioms.json'), 'utf8')));
+  const { bad, defines: d } = check(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/axioms.json'), 'utf8')));
   bad.forEach(l => console.error('words: ' + l));
-  console.log(`words: ${known.size} base and derived word(s), ${bad.length} problem(s)`);
+  console.log(`words: ${new Set(Object.values(d)).size} fact(s) define ${Object.keys(d).length} word form(s), ${bad.length} problem(s)`);
   if (bad.length) process.exit(1);
 }
-module.exports = { check, unknown };
+module.exports = { check, unknown, defines };

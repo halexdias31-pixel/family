@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @family. — tools/because.js EVERY RULE NAMES ITS BRUTE FACTS (owner, 2 Dec). A tag is `because: <id>[+<id>...]`; each id is valid only if it is a brute
-   fact in data/settings/axioms.json (the four roots and the owner's stated facts), a word there as word:<word> (base or derived; word:look-after for a
+   fact in data/settings/axioms.json (the four roots and the owner's stated facts), a word there as word:<word> (base, or defined inside a fact, which it then cites; word:look-after for a
    phrase), or a world:<source> in data/settings/sources.json. No `from` chains: a fact entry there with `from` fails.
    Lists each rule or check with no valid `because: <axiom id>` tag: every tools/*.js (its header comment, within its first 40 lines), and every rule-bearing
    function in js/ and backend/ (its name says order, sort, rank, label, visible, show or hide, or its body sorts), tagged on its own
@@ -32,8 +32,9 @@ const files = ls => ls.filter(f => /^tools\/[^/]+\.js$|^js\/.*\.js$|^backend\/.*
 // brute(A, S): the valid ids: A's brute facts, its words as word:<w>, and S's world sources; bad lists each entry of A that carries `from` (a derived entry).
 function brute(A, S = {}, bad = []) {
   const ok = new Set();
-  [].concat(A.base || [], Object.keys(A.words || {})).forEach(w => ok.add('word:' + w.replace(/ /g, '-')));
-  Object.keys(A).filter(k => k[0] !== '_' && k !== 'base' && k !== 'words').forEach(k => { if (A[k].from != null) bad.push(`derived entry in axioms.json: ${k}`); else ok.add(k); });
+  /* word:<w> is a base word, or resolves to the fact that defines w inside its says (tools/base-words.js defines). */
+  [].concat(A.base || [], Object.keys(require('./base-words.js').defines(A))).forEach(w => ok.add('word:' + w.replace(/ /g, '-')));
+  Object.keys(A).filter(k => k[0] !== '_' && k !== 'base').forEach(k => { if (A[k].from != null) bad.push(`derived entry in axioms.json: ${k}`); else ok.add(k); });
   Object.keys(S).filter(k => k.startsWith('world:')).forEach(k => ok.add(k));
   return ok;
 }

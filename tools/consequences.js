@@ -45,8 +45,8 @@ const C = {
   'majority': () => { const m = SETTINGS().majority || {}; return Object.keys(m.age || {}).length && /Act|Law|s\.\d/.test(m.source || '') ? '' : 'settings.json majority lacks an age or its statute'; },
   /* world: things in a place at a time, one zone. */
   'one-zone': () => { const tz = SETTINGS().tz; try { new Intl.DateTimeFormat('en', { timeZone: tz }); return ''; } catch (e) { return 'settings.json tz is not a time zone: ' + tz; } },
-  /* owner-night: read from settings by the nightly job. */
-  'owner-night': () => /^\d\d:\d\d$/.test((SETTINGS().ownerNight || {}).starts || '') && /ownerNight/.test(rd('backend/nightly.gs')) ? '' : 'ownerNight.starts unset or unread by backend/nightly.gs',
+  /* owner-night: its start is in the fact's own words, put into SHARED_SETTINGS by tools/cards-gen.js and read by the nightly job. */
+  'owner-night': () => /\bfrom \d\d:\d\d\b/.test(JSON.parse(rd('data/settings/axioms.json'))['owner-night'].says) && /'owner-night'/.test(rd('tools/cards-gen.js')) && /ownerNight/.test(rd('backend/nightly.gs')) ? '' : 'owner-night has no "from HH:MM", or cards-gen/nightly.gs do not read it',
   /* no-rate-cap: no rate cap in settings, backend or js. */
   'no-rate-cap': () => { const hit = ['data/settings/settings.json'].concat(ls('backend', /\.gs$/), ls('js', /\.js$/)).filter(p => /rateMax/.test(rd(p)));
     return hit.length ? 'a rate cap in ' + hit.join(', ') : ''; },
