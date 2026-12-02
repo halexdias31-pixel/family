@@ -5,7 +5,7 @@
    maps, per-name branches, hand-*.json sources — with what it decides and the base fact it should come from, and writes
    docs/arbitrary.md. The count may only fall: with --ci it fails when the count is above the one on origin/main.
    Names it looks for (subjects, boards, levels) are read from the data, never typed here. A line may opt out only by
-   No line opts out: each is derived or listed. because: should (least work: code does it, not a person) */
+   No line opts out: each is derived or listed. because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), OUT = 'docs/arbitrary.md';
@@ -64,7 +64,7 @@ function builtFiles() {
 
 /* NUMBERS IN SETTINGS (owner, 2 Dec: relocation must not hide a hand-made value): every number in a settings block
    (an object with `_about`, and what it holds) of data/settings/*.json counts unless that object, or one above it, carries
-   `source` or `because`, or its `sources` map names the key. A list of numbers counts once. because: should (least work: code does it, not a person) */
+   `source` or `because`, or its `sources` map names the key. A list of numbers counts once. because: word:derive (least work: code does it, not a person) */
 function scanSettings(f) {
   const out = [], add = (where, v) => out.push({ at: `${f}:${where}`, kind: 'unsourced number', decides: `${where} = ${String(v).slice(0, 40)}`, base: 'a `source` (a cited world measure) or `because` (a root id) beside it, or a derivation in code', text: '' });
   let j; try { j = JSON.parse(rd(f)); } catch (e) { return out; }

@@ -1,4 +1,4 @@
-/* @family. — js/library-disk.js THE DEVICE'S COPY OF THE WORDS, WHAT ARRIVED, AND SIGNING OUT: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/library-disk.js THE DEVICE'S COPY OF THE WORDS, WHAT ARRIVED, AND SIGNING OUT: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- THE DEVICE'S COPY OF THE WORDS (447) ----------
    { id, gen, who, at, item } per wire id, read only for this person and the Ledger's `libGen`, so an import never shows old words. */
 function libLedgerGen_() {

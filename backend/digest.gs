@@ -87,7 +87,7 @@ function digestSlim_(html) {
   if (end < 0) return html;
   const count = {};
   html.replace(/ style="([^"<>{}]*)"/g, (m, v) => { count[v] = (count[v] || 0) + 1; return m; });
-  /* because: should (repeated styles said once) */
+  /* because: word:derive (repeated styles said once) */
   const save = v => count[v] * (v.length + 9) - (v.length + 6) - count[v] * 6;
   const pick = Object.keys(count).filter(v => count[v] > 1 && save(v) > 0).sort((a, b) => save(b) - save(a) || (a < b ? -1 : 1));
   const name = {};

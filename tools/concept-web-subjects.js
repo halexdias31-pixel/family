@@ -9,7 +9,7 @@
      name phrase is X's head (the earliest stage first);
    - PREMISE AND DEFINITIONS (owner, 1 Dec): data/settings/definitions-<subject>.json, the one hand input; a statement needs the core
      concepts its words name (rule `names`). No Wikidata. The concepts that still need nothing are listed, by heading.
-   Writes data/settings/concepts-<subject>.json and docs/concept-web-premises.md. Nothing the site loads reads them yet. because: should (least work: code does it, not a person) */
+   Writes data/settings/concepts-<subject>.json and docs/concept-web-premises.md. Nothing the site loads reads them yet. because: word:derive (least work: code does it, not a person) */
 'use strict';
 const path = require('path');
 const { ROOT, main, writeIfChanged } = require('./lib/gen.js');

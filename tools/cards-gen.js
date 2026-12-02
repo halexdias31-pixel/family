@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — js/ (words, aliases) -> js/core.js and backend/constants.gs SHARED, backend/cards-gen.gs because: should (least work: code does it, not a person) */
+/* @step fast — js/ (words, aliases) -> js/core.js and backend/constants.gs SHARED, backend/cards-gen.gs because: word:derive (least work: code does it, not a person) */
 /* @family. — tools/cards-gen.js ONE CARD RULE, TWO PLACES (owner, 16 Nov): the Sunday email drifted from the site's cards. */
 /* run() writes the tables both sides read (kinds, forms, words, hues, inks) into backend/cards-gen.gs; the code itself is shared, not copied. */
 'use strict';

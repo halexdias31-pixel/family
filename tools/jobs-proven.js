@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/jobs-proven.js A ONE-OFF JOB EXPIRES BY ITSELF (owner, 30 Nov: no hand deletion). Reads the backend's `?jobs=proven`
    (backend/setup.gs jobsProven_: ran, its proof held, its backup tabs gone) and strips those entries from backend/access-jobs.gs MIGRATIONS
-   in the deploy's copy only (apps-script.yml, before clasp push; never committed). No answer, nothing stripped. Never fails. because: should (least work: code does it, not a person) */
+   in the deploy's copy only (apps-script.yml, before clasp push; never committed). No answer, nothing stripped. Never fails. because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), FILE = path.join(ROOT, 'backend/access-jobs.gs');

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — everything served -> index.html's BUILD_STAMP; last because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @step fast — everything served -> index.html's BUILD_STAMP; last because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
 /* @family. — tools/build-stamp.js THE DEPLOY'S STAMP IS WHAT THE FILES SAY (750). tools/build.js runs it last. */
 /* Hashes every file the site asks for with `?t=` (js/, style.css, fonts/, data/) and writes the first 12 hex */
 /* into index.html's `BUILD_STAMP`, so `LOAD` moves when a deploy changes a file and at no other time. The bundles are written before it (build.js), so it hashes what is served. */

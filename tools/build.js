@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/build.js THE ONE BUILD (owner, 17 Nov): every generator's run(), in the order each reads what the last wrote, then the bundles, then the stamp. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — tools/build.js THE ONE BUILD (owner, 17 Nov): every generator's run(), in the order each reads what the last wrote, then the bundles, then the stamp. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
 /* It writes, then its checks (rule 1.75, owner 17 Nov) fail it if a child or parent would notice something wrong. Run it last, after any change to a source. The backend deploys by the clasp workflow on merge (pullFromGitHub, backend/sync.gs, the fallback). */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');

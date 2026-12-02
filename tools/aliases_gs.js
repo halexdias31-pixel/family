@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — question-aliases.json -> js/qaliases.js (cards-gen copies it on) because: should (least work: a copy is work that helps nobody) */
+/* @step fast — question-aliases.json -> js/qaliases.js (cards-gen copies it on) because: word:derive (least work: a copy is work that helps nobody) */
 /* WRITES data/settings/question-aliases.json into js/qaliases.js; tools/cards-gen.js copies it and qAliasMine_ to the backend. tools/build.js runs it. */
 const fs = require('fs'), path = require('path');
 const { ROOT, blockInto, writeIfChanged } = require('./lib/gen.js');

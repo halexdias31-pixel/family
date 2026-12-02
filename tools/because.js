@@ -5,7 +5,7 @@
    Lists each rule or check with no valid `because: <axiom id>` tag: every tools/*.js (its header comment, within its first 40 lines), and every rule-bearing
    function in js/ and backend/ (its name says order, sort, rank, label, visible, show or hide, or its body sorts), tagged on its own
    line or in the comment just above. With --ci it fails when the count is above the one at the merge-base with origin/main.
-   because: should (least work: code does it, not a person) */
+   because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');

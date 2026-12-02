@@ -4,7 +4,7 @@
 function proofSessionLessons_() { const b = sessionWrong_(); return Object.keys(b).map(k => k + ': ' + b[k]).join('; '); }
 /* EACH SESSION ROW'S LESSON AS IT MUST BE: on its learner's record, the weekdays its `days` names, the learners it names (a parent paying for
    named children is not a learner), and an online one's Meet link from its notes. { sid: what is wrong }. */
-/* because: should (a check the code runs by itself) */
+/* because: word:derive (a check the code runs by itself) */
 function sessionWrong_() {
   const img = storeImg_(TAB.items, ['session']), people = read(TAB.people).rows, bad = {};
   img.rows.filter(r => S(r.kind) === 'session').forEach(r => {
