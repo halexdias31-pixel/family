@@ -59,12 +59,29 @@ async function pickAll(lemmas, lang) {
 }
 /* THE FACTS' OWN WORDS (FACT_WORDS, tools/facts-gate.js) in the language, by the same two sources and the same one-clear-translation rule. */
 const FG = require('./facts-gate.js');
+const AXIOMS = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'));
+/* A FACT WORD'S ONE SENSE (axioms.json `senses`, should: each word in one sense only): its Wikidata English sense L…-S… says it in the
+   language through that sense alone: the language's lexeme sense it names as a translation (P5972, either way round), else the language's
+   lexeme senses that name the same item (P5137); taken only when that gives exactly one word. because: world:wikidata */
+async function bySense(senses, lang) {
+  const ids = [...new Set(Object.values(senses).filter(v => /^L\d+-S\d+$/.test(v)))], got = {};
+  if (!ids.length) return {};
+  const L = 'dct:language wd:' + LANG_ITEM[lang] + '; wikibase:lemma ?t', q = 'SELECT ?s ?t ?k WHERE { VALUES ?s {' + ids.map(i => 'wd:' + i).join(' ') +
+    '} { { ?s wdt:P5972 ?ts } UNION { ?ts wdt:P5972 ?s } ?tl ontolex:sense ?ts; ' + L + '. BIND(1 AS ?k) } UNION { ?s wdt:P5137 ?it. ?ts wdt:P5137 ?it. ?tl ontolex:sense ?ts; ' + L +
+    '. BIND(2 AS ?k) } FILTER(lang(?t) = "' + lang + '") }';
+  const r = await fetch(ENDPOINT + '?query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'family-site-build/1.0 (static site build)' } });
+  if (!r.ok) throw new Error('wikidata ' + r.status);
+  for (const b of (await r.json()).results.bindings) { const id = b.s.value.split('/').pop(), k = b.k.value; ((got[id] = got[id] || {})[k] = got[id][k] || new Set()).add(b.t.value); }
+  const out = {};
+  for (const [w, id] of Object.entries(senses)) { const g = got[id] || {}, one = [g[1], g[2]].find(x => x && x.size === 1); if (one && !(g[1] && g[1].size > 1)) out[w] = [...one][0]; }
+  return out;
+}
 const factWords = () => { try { return FG.words(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'))); } catch (e) { return []; } };
 async function one(lang) {
   const words = WJ.words || {}, fw = factWords();
   const pick = await pickAll([...new Set(Object.values(words).concat(fw).map(lemmaOf).filter(Boolean))], lang);
-  const facts = {};
-  for (const w of fw) if (pick[w]) facts[w] = pick[w];
+  const senses = AXIOMS().senses || {}, sensed = await bySense(senses, lang), facts = {};
+  for (const w of fw) { const t = senses[w] ? sensed[w] : pick[w]; if (t) facts[w] = t; } // a pinned word goes only through its sense
   const out = {};
   for (const [k, v] of Object.entries(words)) {
     const l = lemmaOf(v), t = l && pick[l];
@@ -80,7 +97,9 @@ function onScreen(factsLang) {
   const said = new Set();
   for (const f of fs.readdirSync(path.join(ROOT, 'js'))) if (f.endsWith('.js'))
     for (const m of fs.readFileSync(path.join(ROOT, 'js', f), 'utf8').matchAll(/\bW_\(\s*'([^']+)'\s*\)/g)) said.add(m[1]);
-  const fw = factWords(), shown = [...said].filter(w => fw.includes(w)).sort();
+  const fw = factWords(), shown = [...said].filter(w => fw.includes(w)).sort(), senses = AXIOMS().senses || {};
+  const loose = shown.filter(w => !/^L\d+-S\d+$/.test(senses[w] || ''));
+  if (loose.length) throw new Error('words-lang: fact word(s) on screen with no one sense in axioms.json senses: ' + loose.join(', ') + ' (should: each word in one sense only)');
   const vm = require('vm'), FB = FG.block([], fw);
   for (const lang of Object.keys(factsLang)) {
     const ctx = { WORDS_LANG: {}, FACT_WORDS_LANG: factsLang, lang_: () => lang }; ctx.WORDS_LANG[lang] = {};
@@ -88,7 +107,7 @@ function onScreen(factsLang) {
     const gone = shown.filter(w => !ctx.W_(w));
     if (gone.length) throw new Error('words-lang: ' + lang + ' W_ shows nothing for ' + gone.join(', '));
     const n = shown.filter(w => factsLang[lang][w]).length;
-    console.log('words-lang: ' + lang + ' on screen ' + n + '/' + shown.length + ' fact words (' + (shown.length ? 100 * n / shown.length : 100).toFixed(1) + '%), fact words ' + Object.keys(factsLang[lang]).length + '/' + fw.length + '; the rest show in English');
+    console.log('words-lang: ' + lang + ' on screen ' + n + '/' + shown.length + ' fact words, each with its one sense (' + (shown.length ? 100 * n / shown.length : 100).toFixed(1) + '%), fact words ' + Object.keys(factsLang[lang]).length + '/' + fw.length + '; the rest show in English');
   }
 }
 

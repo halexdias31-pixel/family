@@ -29,7 +29,7 @@ function unknown(text, known) {
   }
   return out;
 }
-const facts = A => Object.keys(A).filter(k => k[0] !== '_' && k !== 'base');
+const facts = A => Object.keys(A).filter(k => k[0] !== '_' && k !== 'base' && k !== 'senses');
 // check(A): walks the facts in order; returns { bad, known, defines } (defines: word -> fact id).
 function check(A) {
   const bad = [], base = A.base || [], known = new Set(base), defines = {};
