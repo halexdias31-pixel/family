@@ -96,8 +96,8 @@ function words(text) {
 /* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
 const marksOf = text => { const each = marksEach(text); if (each.length > 1 && each[0] >= 10 && each.every(m => m === each[0])) return each[0]; /* the same essay mark twice: alternatives */
   return Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum)); };
-/* "(02)" alone at a line's start is AQA's page tag, never marks */
-const tag = l => /^\(\d\d\)\s*$/.test(l);
+/* "(02)" alone near a line's start is AQA's page tag, never marks (marks alone sit at the right margin) */
+const tag = l => /^\s{0,12}\(\d\d\)\s*$/.test(l);
 const marksEach = text => text.split('\n').map(l => !/total for/i.test(l) && !tag(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l)).filter(Boolean).map(m => +m[1]);
 const marksSum = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && !tag(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -137,6 +137,8 @@ async function read(chain, pid) {
     /* a scheme that heads each answer "Question 5" and prints no boxed numbers (AQA English Literature): the number alone */
     const msRaw = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))), boxedMs = /^\s{0,8}0\s?[1-9]\b/m.test(msRaw);
     const lines = (boxedMs ? msRaw : msRaw.replace(/^[ \t]*Question[ \t]+(\d{1,2}(?:\.\d)?)[ \t]*$/gm, '$1')).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^[ \t]{1,8}(?=\d)/gm, '')
+      /* a two-digit question set deeper than its fellows ("         10    Identify", AQA 8182) is brought to the margin too */
+      .replace(/^[ \t]{9,12}(?=\d\d[ \t]{2,}[A-Z‘'“])/gm, '')
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
       .replace(/^(0\d)[ \t]{2,8}(\d)(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2').split('\n');
     lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { [false].concat(whole ? [true] : []).forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
