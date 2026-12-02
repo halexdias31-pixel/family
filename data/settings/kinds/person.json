@@ -759,5 +759,7 @@
    "until": "events record",
    "say": "moved to the items tab (ledger.moved `fact`, 17 Nov): still read and written as core.gs read('facts')"
   }
- }
+ },
+ "groups": {"say":"THE PROFILE PAGES' FIELD GROUPS (owner, 30 Nov: once, at its source): the backend reads them as KIND_PAGES (tools/cards-gen.js); `@name` in pages is a group here, or one the code computes (photos, quals, jobs, availability, manager).","quote":["rate_per_hour","extra_seat_rate","max_students","min_students"],"ages":["age_min","age_max"],"session":["min_hours","max_hours"],"dates":["exam_small_date","exam_big_date"],"readonly":["dbs_checked","role"],"about":["first_name","last_name","photo"],"contact":["email","phone","city","town","borough","postcode","address"]},
+ "pages": {"tutor":{"About you":["first_name","last_name","@ages","favourite_colour"],"Contact & address":["email","phone","date_of_birth","city","town","borough","postcode","address","travel_km","travel_mode","venues_ok"],"Photos":["photo","@photos"],"Your rate and group size":["@quote","subject_mult","level_mult","@session","@manager"],"Qualifications":["@quals"],"Jobs":["@jobs"],"Availability":["@availability"]},"client":{"About you":["@about"],"Contact & address":["@contact"]},"student":{"About you":["@about","date_of_birth","@dates"],"Contact & address":["@contact"]}}
 }

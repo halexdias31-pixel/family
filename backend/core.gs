@@ -1089,7 +1089,7 @@ function qualsIn(fields) {
   }
   return list;
 }
-const QUAL_COLS = ['subject', 'level', 'grade', 'institution', 'completed', 'teach', 'can_teach'];
+const QUAL_COLS = SCHEMA.qualifications.filter(c => c !== 'person_id'); /* the tab's own columns, kinds.json ledger. because: once */
 /* WHAT A TUTOR TEACHES, AS THE CARD PRINTS IT — `Maths (GCSE)` — derived from the ticks rather than kept in a column of its own. § */
 const teachPhrase_ = q => S(q.subject) + (S(q.level) ? ' (' + S(q.level) + ')' : '');
 /* TEACHES, DERIVED (settings.json levels.quals.teachBelow): a qualification at rung R in S teaches S at every ladder level below R, highest first; */
