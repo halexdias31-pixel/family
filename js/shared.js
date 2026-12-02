@@ -282,8 +282,8 @@ function tagMadeOf_(text, said) {
 /* THE ONE TAG SET (owner, 23 Nov; kinds.json `tagSet` as CARD_TAGS): a facet's tag kind, '' when it is not one a card shows. */
 const tagKindOf_ = f => { const k = CARD_TAGS.kinds.find(k => k.fields.indexOf(f) >= 0); return k ? k.kind : ''; };
 /* THE ONE PICKER, the site's and the email's: `{ field, text }` tags in, the set's kinds out, one of each in its order, a `join` kind's */
-/* tags as one ("Q1" "a" "i" is Q1ai), never more than `max`. Anything else on the tag rides along on the one kept. */
-/* because: least-noticing (one tag of each kind, never more than the max) */
+/* tags as one ("Q1" "a" "i" is Q1ai), never more than a person notices at once (settings.json `notice.few`, Cowan 2001). Anything else on the tag rides along on the one kept. */
+/* because: least-noticing (one tag of each kind, never more than notice.few) */
 function tagsKept_(tags) {
   const out = [];
   CARD_TAGS.kinds.forEach(k => {
@@ -292,7 +292,7 @@ function tagsKept_(tags) {
     if (!mine.length) return;
     out.push(k.join ? Object.assign({}, mine[0], { text: mine.map(t => t.text).join('') }) : mine[0]);
   });
-  return out.slice(0, CARD_TAGS.max);
+  return out.slice(0, (SHARED_SETTINGS.notice || {}).few || 1);
 }
 /* ---------- from js/core.js ---------- */
 const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -784,13 +784,17 @@ function waveFromDoc_(x) {
 /* ---------- from js/find-cells.js ---------- */
 /* ---------- A GRID OR TABLE WITH BLANKS IS ANSWERED IN THE ONE BOX, ITS PARTS IN ORDER (359; owner, 22 Nov) */
 /* `cells` READ: one entry a blank, in reading order -- `{ label, ways }`, and `ways` empty for a blank not asked. */
-const CELL_ENT = { amp: '&', nbsp: ' ', rsquo: '\u2019', lsquo: '\u2018', rdquo: '\u201d', ldquo: '\u201c', apos: "'", quot: '"', deg: '\u00b0',
-  minus: '\u2212', times: '\u00d7', divide: '\u00f7', ndash: '\u2013', mdash: '\u2014', hellip: '\u2026', pound: '\u00a3', micro: '\u00b5', plusmn: '\u00b1', lt: '<', gt: '>' };
+/* THE NAMED CHARACTER REFERENCES THE SITE'S TEXT USES (WHATWG HTML), one table for cards, attributes and cells. because: world:standards */
+const HTML_ENT = { frasl: '\u2044', times: '\u00d7', pi: '\u03c0', minus: '\u2212', ne: '\u2260', nbsp: '\u00a0', plusmn: '\u00b1', radic: '\u221a',
+  rho: '\u03c1', theta: '\u03b8', lambda: '\u03bb', infin: '\u221e', lt: '<', gt: '>', amp: '&', hellip: '\u2026', rarr: '\u2192', prime: '\u2032',
+  int: '\u222b', asymp: '\u2248', cup: '\u222a', cap: '\u2229', mu: '\u03bc', sigma: '\u03c3', epsilon: '\u03b5', alpha: '\u03b1', phi: '\u03c6',
+  omega: '\u03c9', tau: '\u03c4', Delta: '\u0394', Phi: '\u03a6', rsquo: '\u2019', lsquo: '\u2018', delta: '\u03b4', Omega: '\u03a9', Sigma: '\u03a3', eta: '\u03b7', gamma: '\u03b3', beta: '\u03b2', nu: '\u03bd', psi: '\u03c8', ndash: '\u2013', le: '\u2264', ge: '\u2265', deg: '\u00b0', frac12: '\u00bd', divide: '\u00f7', quot: '"', apos: "'",
+  rdquo: '\u201d', ldquo: '\u201c', mdash: '\u2014', pound: '\u00a3', micro: '\u00b5' };
 function cellsOf_(x) {
   /* an HTML entity (`&rsquo;`) is its character first, so its `;` never splits a blank; a label is up to 60 characters (17 Nov) */
   const raw = String((x && x.cells) || '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === '#'
     ? String.fromCodePoint(parseInt(e.slice(e[1] === 'x' || e[1] === 'X' ? 2 : 1), e[1] === 'x' || e[1] === 'X' ? 16 : 10))
-    : (CELL_ENT[e.toLowerCase()] || m)).trim();
+    : (HTML_ENT[e] || HTML_ENT[e.toLowerCase()] || m)).replace(/\u00a0/g, ' ').trim();
   if (!raw) return [];
   return raw.split(';').map((c, i) => {
     const m = /^\s*([^=|]{1,60}?)\s*=\s*(.*)$/.exec(c);

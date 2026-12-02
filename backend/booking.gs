@@ -272,7 +272,7 @@ function payStatement_(tutor, ym) {
   const cfg = config();
   const r2 = money_;
   /* THE FIRST FIGURE WRITTEN WINS: the booking's own price, else the money frozen when it was agreed (353). */
-  /* because: pays (the price agreed is what is paid) */
+  /* because: persons, pays (a person agrees to do something in return for something else: the figure agreed is the one paid) */
   const cash = (j, a, b) => S(j[a]) !== '' ? N(j[a]) : N(j[b]);
   const rows = [];
   read(TAB.jobs).rows.forEach(j => {

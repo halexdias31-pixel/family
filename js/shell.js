@@ -92,7 +92,7 @@ function paint() {
   const all = asking ? [] : stuffItemsBuild_(), items = kept_(all), f = items.length > 1 ? nextFacet(items) : null;
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: least-noticing */
-  const cards = !STUFF.filters.length && f ? [] : fewOf_(items), shown = cards.some || []; /* because: least-noticing */
+  const cards = !STUFF.filters.length && f ? { some: [], more: false } : fewOf_(items), shown = cards.some || []; /* because: least-noticing */
   learnWords_(shown);
   const same = cardSame_(shown); /* because: least-noticing */
   /* ONE QUESTION AT A TIME (least-noticing; persons: a person does one thing now, for its end): once every card in view asks an answer, the

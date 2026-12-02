@@ -603,7 +603,7 @@ const FIELD_OPTIONS = {
 /* ---------- AND THE LISTS THE CODE OWNS, sent in the same `validations` shape § */
 const FIELD_FIXED = { age_min: AGE_OPTIONS, age_max: AGE_OPTIONS,
                       min_hours: SESSION_OPTIONS, max_hours: SESSION_OPTIONS,
-                      travel_mode: ['driving', 'walking', 'bicycling', 'transit'] };
+                      get travel_mode() { return travelModeField_().options; } }; // because: once
 /* `RESOURCE_OPTIONS` WAS AN ALIAS FOR `FIELD_OPTIONS`, kept because the resource form read it under that name. § */
 
 const VENUE_GROUPS = {
@@ -684,9 +684,8 @@ const ROOM_EDITABLE = flat(ROOM_GROUPS);
 
 /* BOOKING STATE MACHINE ==================================================== One machine, both sides. § */
 /* The four words a participant's row can say, written from THEIR point of view. § */
-const BM = { NONE:'', WAITING:'Waiting', AGREED:'Agreed', PAYING:'Paying', BOOKED:'Booked' };
-const ACT = { REQUEST:'Request', ACCEPT:'Accept', DECLINE:'Decline', WITHDRAW:'Withdraw',
-              PAY:'Pay', EDIT:'Edit', SAY:'Say' };
+/* Each named once, in OPTION_DEFAULTS.participant_status; NONE is no row. because: once */
+const BM = Object.assign({ NONE: '' }, Object.fromEntries(OPTION_DEFAULTS.participant_status.map(w => [w.toUpperCase(), w])));
 
 /* What each verb does to the mover, and who it removes. § */
 const BM_EFFECT = {
@@ -698,6 +697,8 @@ const BM_EFFECT = {
   Withdraw: { mine: BM.NONE,    theirs: BM.NONE,   clear: 'me'   },
   Pay:      { mine: BM.PAYING,  theirs: BM.AGREED, clear: ''     }
 };
+/* THE VERBS ARE BM_EFFECT'S KEYS, each said once there. because: once */
+const ACT = Object.fromEntries(Object.keys(BM_EFFECT).map(w => [w.toUpperCase(), w]));
 
 
 /* ---------- COLUMNS (generated) ---------- */

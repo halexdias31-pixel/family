@@ -744,12 +744,13 @@ function libGenWords_() {
       });
   });
 }
-/* THE KIND EACH WIRE ID IS, for `readItems`: READ_ITEMS_LIB the other way round; one it does not serve (an insert) is refused, as libItems refused it. */
-const LIB_KIND_ = { q: 'question', ct: 'content', pr: 'practical', pj: 'project', in: 'insert' };
+/* THE KIND EACH WIRE ID IS, for `readItems`: each library kind's own prefix; one it does not serve (an insert) is refused, as libItems refused it. */
+/* Each kind's wire prefix is its kinds.json `sheet.lib.prefix`, said once there. because: once */
+const libKindOf_ = pre => Object.keys(ITEM_KINDS.kinds).find(k => ((ITEM_KINDS.kinds[k].sheet || {}).lib || {}).prefix === pre);
 function libSend_(ids) {
   ids.forEach(t => { LIB.pending.delete(t); LIB.flying.add(t); });
   const who = libWho_();
-  send(Object.assign({ action: 'item', door: 'get', kind: LIB_KIND_[String(ids[0]).split(':')[0]], personId: (USER && USER.personId) || '', ids: ids },
+  send(Object.assign({ action: 'item', door: 'get', kind: libKindOf_(String(ids[0]).split(':')[0]), personId: (USER && USER.personId) || '', ids: ids },
     who ? {} : { device: typeof oopsDevice_ === 'function' ? oopsDevice_() : '' }))
     .then(d => {
       if (libWho_() !== who) return;

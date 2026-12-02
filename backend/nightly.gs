@@ -1,20 +1,20 @@
 /* @family. — nightly.gs THE NIGHT'S SAFETY JOBS (owner, 30 Nov: nothing waits on the owner; they run and tidy by themselves).
    Each job is a daily time trigger kept booked by the admin-load setup (setup.gs KEEP_BOOKED `nightly`), so no one installs anything. */
 
-/* WHEN THE JOBS RUN: in the owner's night, from his record (owner, 30 Nov). His day's divisions are his todo cell's `cycle` (06:00, 12:00,
-   18:00, access.gs DK_CYCLE_GIVEN); his day ends one division after the last start (the step between his first two), and his night runs
-   from there to his first start. The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts.
+/* WHEN THE JOBS RUN (because: owner-worry): in the owner's night, from his record (owner, 30 Nov). His day's divisions are his todo cell's `cycle` (06:00, 12:00,
+   18:00, access.gs DK_CYCLE_GIVEN); they cut his day into parts,
+   and the one part that runs through midnight, from his last division to his first, is his night. The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts.
    No record, no booking: the job fails aloud (FAILED_nightly on the setup card, and an alarm). */
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
 /* because: derived (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
-/* because: owner-worry (nightly jobs run while the owner rests, between his own day divisions) */
+/* because: owner-worry (nightly jobs run in the part of his day that runs through midnight, his last division to his first) */
 function ownerNight_() {
   const me = read(TAB.people).rows.find(r => isOwner_(r));
   let c = []; try { c = JSON.parse(S(me && me.todo)).cycle || []; } catch (err) { c = []; }
   const m = c.map(S).filter(x => /^\d\d:\d\d$/.test(x)).map(x => +x.slice(0, 2) * 60 + +x.slice(3)).sort((a, b) => a - b);
-  if (m.length < 2) throw new Error("the owner's day divisions are not on his record (his todo cell's cycle)");
-  const end = (m[m.length - 1] + (m[1] - m[0])) % DAY_MIN_, len = (m[0] - end + DAY_MIN_) % DAY_MIN_;
+  if (!m.length) throw new Error("the owner's day divisions are not on his record (his todo cell's cycle)");
+  const end = m[m.length - 1], len = (m[0] - end + DAY_MIN_) % DAY_MIN_;
   return { end: end, len: len, first: m[0] };
 }
 function nightlyKeepBooked_() {
@@ -83,7 +83,7 @@ function namesScan_() {
 /* ---------- THE WHOLE LEDGER, COPIED EVERY NIGHT (owner, 30 Nov) ----------
    Into one Drive folder the script makes itself (BACKUP_FOLDER_ID), named by date; the last safety.keepDays kept (settings.json), older copies binned by this job. */
 function ledgerBackupNightly() { return nightlyJob_('ledger-backup', ledgerBackup_); }
-/* because: owner-worry (the whole Ledger copied every night) */
+/* because: owner-worry (the whole Ledger copied once in each of his nights; the last safety.keepDays copies, his fact, kept) */
 function ledgerBackup_() {
   const props = PropertiesService.getScriptProperties();
   let folder = null;
