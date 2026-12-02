@@ -142,7 +142,8 @@ Cursor: **every brute fact passed once, citing the word it rests on** (2 Dec). O
 - `world` word:time / word:place, `no-ai`, `no-rate-cap`, `owner-night`, `term-dates` — unchanged from cycle 3: **met**. [checks: c:one-zone, no-ai, c:no-rate-cap, c:owner-night, term-dates]
 
 ## Consequence pass, cycle 5 (2 Dec: derive, not cap)
-Cursor: **`world`** (next: `number`). Each consequence cites the fact it follows from.
+Cursor: **`number`** (next: `persons`). Each consequence cites the fact it follows from.
 - `should` word:derive — a bound no fact gives is a hand-made value; the payload cache capped its chunk count at 200, a number CacheService never sets (it limits each value's size only, CACHE_CHUNK). **Met** now: the count is whatever the write made (backend/core.gs cachePut_ / cacheGet_). arbitrary-scan 69 -> 67. [checks: arbitrary-scan]
 - `should` word:derive — rule tags: 47 tags about waste caps had been moved to `word:derive` by keyword; they cite `should` again, the nightly backup `owner-night+should`. [checks: because]
 - `world` world:england — the six term names were a typed list ('Autumn 1'…'Summer 2'). **Met** now: England's three school terms are said once (settings.json calendar.terms, because world:england); each half's name is its term plus its count since the last holiday break (js/shared-terms.js tdYear_). arbitrary-scan 67 -> 66. Still **not met**: settings.json `hours` and `limits.*` cite no source; they wait on owner facts (docs/owner-queue.md). [checks: arbitrary-scan, because]
+- `number` — a count or an order is worked out from a first and each next one, never typed out; tools/english-words.js listed its stages as a typed 1..4 and a hand mapping (KS1→1…GCSE→4). **Met** now: each stage's number is the one its name gives, the unnumbered one (GCSE) the next after them; the stage list and the template's per-stage choice are built from that (generated files unchanged). [checks: build]
