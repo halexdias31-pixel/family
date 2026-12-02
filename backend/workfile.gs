@@ -28,11 +28,11 @@ function workFileFolder_(of) {
   return it.hasNext() ? it.next() : top.createFolder(S(of));
 }
 const workFileMs_ = v => { const d = v instanceof Date ? v : new Date(S(v)); return isNaN(d) ? 0 : d.getTime(); };
-/* because: events (work rows by when they were made) */
+/* because: persons, world (a person's own work, in the order it was made) */
 function workFileRows_(of) {
   const t = read(TAB.work_files);
   return t.rows.filter(r => key(r.person_id) === key(of) && !S(r.deleted_at) && S(r.work_id))
-    .sort((a, b) => workFileMs_(b.uploaded_at) - workFileMs_(a.uploaded_at));
+    .sort((a, b) => workFileMs_(a.uploaded_at) - workFileMs_(b.uploaded_at));
 }
 function workFileData_(id, thumb) {
   try {
@@ -83,7 +83,7 @@ function postWorkFile_(body, action) {
   const of = S(body.of) || S(me.person_id);
   if (!workFileMaySee_(me, of)) return jsonOut({ success: false, message: 'Not yours to see.' });
   if (verb === 'list') {
-    const rows = workFileRows_(of).slice(0, WORK_FILE_ROWS_MAX);
+    const rows = workFileRows_(of).slice(-WORK_FILE_ROWS_MAX);
     return jsonOut({ success: true, of: of, mayDelete: workFileMayDelete_(me, of),
       others: key(of) === key(me.person_id) ? workFileOthers_(me) : [], work: rows.map(r => {
       const ids = S(r.pages).split(' ').filter(Boolean);

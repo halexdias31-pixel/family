@@ -209,7 +209,7 @@ function suggestRow_(t, me, kind, item, label, note, status, at) {
   addRow(t, row);
   return row;
 }
-/* THE SUGGESTIONS WAITING FOR THE ADMIN, newest first, each with the handle and rank of who sent it. */
+/* THE SUGGESTIONS WAITING FOR THE ADMIN, in the order they were written (first first), each with the handle and rank of who sent it. */
 function claudeNotesPending_() {
   const t = read(TAB.claude_notes);
   if (!t.sheet) return [];
@@ -220,7 +220,7 @@ function claudeNotesPending_() {
     const o = { id: S(r.note_id), at: at(r.made_at), kind: kind, itemId: item.slice(kind.length + 1), label: S(r.item_label), note: S(r.note),
                 handle: p ? S(p.handle) : '', rank: p ? rankOf(p) : '' };
     return o;
-  }).sort((a, b) => b.at - a.at);
+  }).sort((a, b) => a.at - b.at);
 }
 
 /* A CHILD UPLOADS NO PICTURE (413): rank Student, refused at every door that would keep one. */
@@ -250,7 +250,7 @@ function folderIdFrom(raw) {
   return m ? m[1] : s;
 }
 
-/* ---------- NOTES FOR CLAUDE (484): every open row of `claude_notes`, newest first, and the plain-text file a session reads ---------- */
+/* ---------- NOTES FOR CLAUDE (484): every open row of `claude_notes`, in the order they were written, and the plain-text file a session reads ---------- */
 function claudeNotesOpen_() {
   const t = read(TAB.claude_notes);
   if (!t.sheet) return [];
@@ -260,7 +260,7 @@ function claudeNotesOpen_() {
   return t.rows.filter(r => S(r.note_id) && (!norm(r.status) || norm(r.status) === 'open'))
     .map((r, i) => ({ id: S(r.note_id), at: at(r.made_at), by: S(r.made_by), column: S(r.column), itemId: S(r.item_id),
                       itemLabel: S(r.item_label), note: S(r.note), _i: i }))
-    .sort((a, b) => (b.at - a.at) || (b._i - a._i)).map(r => { delete r._i; return r; });
+    .sort((a, b) => (a.at - b.at) || (a._i - b._i)).map(r => { delete r._i; return r; });
 }
 /* THE WORDS OF THE FILE: one block per open note, so a session reads them all at once. */
 function claudeNotesText_(notes) {

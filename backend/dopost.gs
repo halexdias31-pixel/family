@@ -436,13 +436,13 @@ function workingMaySee_(me, of) {
   if (rankAtLeast_(me, 'admin')) return true;   /* NOT TUTORS (owner, 28 Oct: "tutors dont need to be able to see working out"): the student, their parents, the admin. */
   try { return acceptedParents(of).some(p => key(p.person_id) === key(me.person_id)); } catch (err) { return false; }
 }
-/* THE ROWS WITH PHOTOS, NEWEST FIRST, the pictures inlined as data so no Drive link ever leaves the script. */
-/* because: events (answers with photos, newest first) */
+/* THE ROWS WITH PHOTOS, in the order they were answered (the last WORKING_ROWS_MAX), the pictures inlined as data so no Drive link ever leaves the script. */
+/* because: events (answers with photos in the order they were answered) */
 function workingRowsOf_(of, onlyKey) {
   const t = readCols_(TAB.submissions, ['person_id', 'key', 'label', 'verdict', 'submitted_at', 'pressed_at', 'answer', 'photos']);
   const rows = t.rows.filter(r => key(r.person_id) === key(of) && S(r.photos) && (!onlyKey || S(r.key) === onlyKey))
-    .sort((a, b) => (answerAtMs_(b.pressed_at) || answerAtMs_(b.submitted_at)) - (answerAtMs_(a.pressed_at) || answerAtMs_(a.submitted_at)))
-    .slice(0, WORKING_ROWS_MAX);
+    .sort((a, b) => (answerAtMs_(a.pressed_at) || answerAtMs_(a.submitted_at)) - (answerAtMs_(b.pressed_at) || answerAtMs_(b.submitted_at)))
+    .slice(-WORKING_ROWS_MAX);
   return rows.map(r => ({
     key: S(r.key), label: S(r.label), verdict: S(r.verdict), answer: S(r.answer) === WORKING_ANSWER ? '' : S(r.answer),
     at: answerAtMs_(r.pressed_at) || answerAtMs_(r.submitted_at),
