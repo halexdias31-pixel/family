@@ -61,7 +61,7 @@ function pushTo_(personOrName, kind, title, body, link) {
     rows.forEach(r => {
       /* DATA ONLY: sw.js draws the notification itself, the same on every browser. */
       const msg = { message: { token: S(r.token),
-        data: { title: S(title).slice(0, NAME_MAX), body: S(body).slice(0, NOTE_MAX), url: open, tag: kind },
+        data: { title: S(title).slice(0, NAME_MAX), body: S(body).slice(0, PUSH_MAX - NAME_MAX - LINE_MAX - TAG_MAX), url: open, tag: kind },
         webpush: { headers: { Urgency: 'high', TTL: '86400' } } } };
       const res = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
         headers: { Authorization: 'Bearer ' + access }, payload: JSON.stringify(msg) });
@@ -98,7 +98,7 @@ function pushAction_(body, action) {
   const token = S(body.fcmToken).trim();
   if (action === 'push:save') {
     if (!pushReady_()) return { error: 'Notifications are not switched on yet.' };
-    if (!token || token.length > 4096) return { error: 'No device token came with that.' };
+    if (!token || token.length > PUSH_MAX) return { error: 'No device token came with that.' };
     /* A TOKEN IS ONE DEVICE: if it was somebody else's (a shared tablet), it is this person's now. */
     t.rows.filter(r => S(r.token) === token).sort((a, b) => b._row - a._row).forEach(r => delRow(t, r));
     const rows = mine();
