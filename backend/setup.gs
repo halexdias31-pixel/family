@@ -1009,7 +1009,7 @@ function setupWork_() {
       try { job.fn(); props.deleteProperty('FAILED_' + job.id); }
       catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, NOTE_MAX)); alarm_('setup job ' + job.id + ' failed: ' + err); }
       /* THE NOTES A SESSION ADDRESSED (498), marked done from data/notes-done.json, after the Sunday hour as before. */
-      if (job.id === 'sunday-email-hour') { try { claudeNotesDoneSync_(); } catch (err) { Logger.log('notes done: ' + err); } }
+      if (job.id === 'sunday-email-hour') { try { claudeNotesDoneSync_(); } catch (err) { Logger.log('notes done: ' + err); } } // because: small
     });
   } catch (err) { Logger.log('setup: ' + err); }
 }
