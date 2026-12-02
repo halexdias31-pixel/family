@@ -39,8 +39,13 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
       - if: steps.pwcache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium webkit
+      # THE DEPLOY'S PATH (2 Dec: green checks hid a broken Pages build): as pages.yml builds, with no private words and a minted-cards file, so machine-cards runs before cards-gen.gs exists.
       - name: Build (generators, bundles, stamp)
-        run: node tools/build.js --fast
+        env:
+          LIB_PRIVATE: absent
+        run: |
+          mkdir -p data/machine && { [ -f data/machine/cards.json ] || echo '[]' > data/machine/cards.json; }
+          node tools/build.js --fast
       - name: Coverage (what a learner can practise, per subject and level)
         run: node tools/coverage.js
       - name: How close to Google's daily limits (warns at 80%)
