@@ -34,7 +34,9 @@ function signRow_(answering) {
   if (SIGN.step === 'pin') return '<p class="sign-row"><button type="button" data-do="sign-restart">' + esc(SIGN.who) + '</button> '
     + SIGN.pin.map(() => '*').join('') + (SIGN.said ? ' ' + esc(SIGN.said) : '') + '</p><p class="sign-keys">'
     + '1234567890'.split('').map(d => '<button type="button" data-do="sign-digit" data-d="' + d + '">' + d + '</button>').join('') + '</p>';
-  return '<p class="sign-row"><button type="button" data-do="sign-guest">Guest</button> <input id="in-name" class="sign-box" type="text" autocomplete="username" aria-label="Name" value="' + esc(SIGN.who) + '"></p>';
+  /* SIGNED OUT: one sentence, one choice: sign in with the named box, or look round as a guest. Every box says in words what it is for. because: word:clearly */
+  return '<p class="sign-row"><label for="in-name">Sign in with your name</label> <input id="in-name" class="sign-box" type="text" autocomplete="username" value="' + esc(SIGN.who) + '"></p>'
+    + '<p class="sign-row"><span>or</span> <button type="button" data-do="sign-guest">look round as a guest</button></p>';
 }
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && e.key === 'Enter') { e.preventDefault(); signWho_(t); } });
 document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && !USER && !SIGN.step && String(t.value || '').trim()) signWho_(t); });
