@@ -28,7 +28,8 @@ const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
    first rule that holds:
    - '' (who it is, every viewer): the row's id or owner columns, a `*_id`, or a column another kind of the same tab shows to anyone (the
      people tab's public face, the tutor card: name, handle, photo);
-   - exchange: a money field (the kind's `see.hide.prices`): what pays for itself (`pays`);
+   - offer: a money field of a kind open to anyone: a price offered, which anyone who could agree to it may see (`persons`: agree in return);
+   - exchange: any other money field (the kind's `see.hide.prices`): an agreement, its parties' and the keeper's (`pays`);
    - a link: a field named for a kind (`tutor`, `venue`, `subject`, `level`) or its `_id` serves that kind's end;
    - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons, pays, lawful */
 function fieldEndsOf(K, end) {
@@ -41,7 +42,7 @@ function fieldEndsOf(K, end) {
     fieldsOf(v).forEach(f => {
       const link = String(f).replace(/_ids?$/, '');
       const e = [].concat(sh.id || [], sh.owner || []).indexOf(f) !== -1 || /_id$/.test(f) && !K[link] || (open[sh.tab] && open[sh.tab].has(f)) ? ''
-        : money.indexOf(f) !== -1 ? 'exchange' : K[link] && end[link] ? end[link] : end[k];
+        : money.indexOf(f) !== -1 ? ([].concat(v.audience || []).indexOf('anyone') !== -1 ? 'offer' : 'exchange') : K[link] && end[link] ? end[link] : end[k];
       if (e !== end[k]) own[f] = e; });
     if (Object.keys(own).length) out[k] = own; });
   return out;
@@ -78,7 +79,8 @@ function endsOf(K) {
    role (the guest) is none of them. A viewer's ends are those of the kinds open to anyone, signed in, or to it by name (a kind's
    `audience` word, after the role aliases; `self` is the person); `own` is the person's alone (all their own); `exchange` (money) is
    no viewer's on a row it is no party to: only the parties to the agreement (named in the row, partyTo_) and the keeper (`persons`:
-   agree in return for something; `should`). The keeper is sent all (no list). No list is typed. */
+   agree in return for something; `should`); `offer` (a public price) is every adult's, a role that is not a child (`roles.guest.as`
+   names the child see role; a child cannot agree). The keeper is sent all (no list). No list is typed. */
 function servesOf(K, end, roles) {
   const ali = {}; Object.keys(roles.ids).forEach(r => { ali[r] = r; (roles.ids[r].aliases || []).forEach(a => { ali[a] = r; }); });
   const seeOf = w => w === 'self' ? 'child' : roles.see.words[ali[w] || w];
@@ -88,8 +90,8 @@ function servesOf(K, end, roles) {
     if (see !== person) s.delete('own'); return s; };
   const out = {};
   Object.keys(roles.ids).concat('guest').forEach(r => { const R = r === 'guest' ? roles.guest : roles.ids[r], see = r === 'guest' ? '' : roles.see.words[r];
-    if (see === keeper || R.signIn === false) return; const s = endsFor(see, r !== 'guest');
-    out[r] = ENDS.concat('exchange').filter(e => s.has(e)); });
+    if (see === keeper || R.signIn === false) return; const s = endsFor(see, r !== 'guest'); if (r !== 'guest' && see !== roles.guest.as) s.add('offer');
+    out[r] = ENDS.concat('offer', 'exchange').filter(e => s.has(e)); });
   return out;
 }
 function run() {
