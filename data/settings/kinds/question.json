@@ -16,7 +16,6 @@
   {"field": "qNumber", "label": "question", "sort_order": 142, "note": "Q1, Q2 …; the coverage and 40-answer rules hold it back until a paper or a day is chosen", "active": true},
   {"field": "qPart", "label": "part", "read": {"by": "fn", "col": "qSplitOf_.part"}, "sort_order": 144, "note": "the part's letter, as the paper prints it", "active": true},
   {"field": "qSub", "label": "sub-part", "read": {"by": "fn", "col": "qSplitOf_.sub"}, "sort_order": 145, "note": "the roman numeral, as the paper prints it", "active": true},
-  {"field": "marks", "sort_order": 148, "note": "what a question is worth", "active": true},
   {"field": "needCalc", "label": "calculator", "sort_order": 149, "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart", "active": true},
   {"field": "source", "read": {"by": "fn", "col": "sourceOf_"}, "sort_order": 160, "note": "who made it, read from the row's company: a worksheet maker (Corbettmaths, @family), or a board for its own past paper (owner, 29 Nov: past paper or @family generated); a maker's sheet has no exam board (O3)", "active": true}
  ],
