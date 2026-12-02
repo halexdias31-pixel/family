@@ -397,7 +397,7 @@ const ITEM_HOOKS_ = {
   lesson_comments: {
     pre: (it, body) => /^\d{4}-\d{2}-\d{2}$/.test(S(body.day)) ? '' : 'Pick a day.',
     tidy: (it, body, r) => { let all = {}; try { all = JSON.parse(S(r.lesson_comments) || '{}') || {}; } catch (e) { all = {}; }
-      const w = S(body.words).slice(0, 1000); if (w) all[S(body.day)] = w; else delete all[S(body.day)];
+      const w = S(body.words).slice(0, SHARED_SETTINGS.limits.cellMax); /* because: world:standards (a Sheets cell holds at most cellMax characters) */ if (w) all[S(body.day)] = w; else delete all[S(body.day)];
       return { lesson_comments: JSON.stringify(all) }; } },
   /* A TIMETABLE IS SEVEN DAYS OF LISTS. */
   timetable: { pre: (it) => { let t = null; try { t = JSON.parse(S(it.timetable)); } catch (e) { t = null; }

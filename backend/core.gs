@@ -853,7 +853,7 @@ function wordsClean_(v) {
   }
   if (!o || typeof o !== 'object' || Array.isArray(o)) return {};
   const out = {};
-  Object.keys(o).filter(k => /^[A-Za-z0-9_:.#-]{1,64}\|[a-z]{1,2}:[a-z0-9]{1,10}$/.test(k)).slice(0, 600).forEach(k => {
+  Object.keys(o).filter(k => /^[A-Za-z0-9_:.#-]{1,64}\|[a-z]{1,2}:[a-z0-9]{1,10}$/.test(k)).forEach(k => {
     const t = String(o[k] == null ? '' : o[k]).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, WORDS_PIECE_MAX);
     if (t) out[k] = t;
   });
