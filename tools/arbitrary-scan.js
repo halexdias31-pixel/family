@@ -68,15 +68,20 @@ function builtFiles() {
 function scanSettings(f) {
   const out = [], add = (where, v) => out.push({ at: `${f}:${where}`, kind: 'unsourced number', decides: `${where} = ${String(v).slice(0, 40)}`, base: 'a `source` (a cited world measure) or `because` (a root id) beside it, or a derivation in code', text: '' });
   let j; try { j = JSON.parse(rd(f)); } catch (e) { return out; }
+  /* PER VALUE: a block's `needs` map names a path below it (e.g. `exams[1].weekday`) that still counts though a `sources` key above covers its list. */
+  const open = [];
+  const needed = at => open.some(([base, n]) => Object.keys(n).some(r => at === (base ? base + '.' : '') + r));
   (function walkJ(o, path, cov, set) {
-    if (Array.isArray(o)) { if (set && !cov && o.some(x => typeof x === 'number')) add(path, JSON.stringify(o)); o.forEach((x, i) => x && typeof x === 'object' && walkJ(x, path + '[' + i + ']', cov, set)); return; }
+    if (Array.isArray(o)) { if (set && (!cov || needed(path)) && o.some(x => typeof x === 'number')) add(path, JSON.stringify(o)); o.forEach((x, i) => x && typeof x === 'object' && walkJ(x, path + '[' + i + ']', cov, set)); return; }
     if (!o || typeof o !== 'object') return;
     const c = cov || 'source' in o || 'because' in o, s = set || '_about' in o, named = o.sources && typeof o.sources === 'object' ? o.sources : {};
+    const pushed = o.needs && typeof o.needs === 'object' ? open.push([path, o.needs]) : 0;
     Object.entries(o).forEach(([k, v]) => {
       const at = path ? path + '.' + k : k;
-      if (typeof v === 'number') { if (s && !c && !named[k]) add(at, v); }
-      else if (v && typeof v === 'object' && k !== 'sources') walkJ(v, at, c || !!named[k], s);
+      if (typeof v === 'number') { if (s && ((!c && !named[k]) || needed(at))) add(at, v); }
+      else if (v && typeof v === 'object' && k !== 'sources' && k !== 'needs') walkJ(v, at, c || !!named[k], s);
     });
+    if (pushed) open.pop();
   })(j, '', false, false);
   return out;
 }
