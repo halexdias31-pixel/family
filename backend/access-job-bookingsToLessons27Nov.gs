@@ -6,6 +6,7 @@
    The backup tab first (time, job id, the whole row, the learners), read back; then each cell, read back. A booking already moved (a lesson
    `fromJob` it) is skipped, so a re-run is a no-op; one with no tutor or client found is left and named. tools/lesson-book.js checks it. */
 const JOBS_LESSONS_BACKUP = 'backup_bookings_lessons_27nov';
+/* because: once (a one-off job: a booking's facts move onto its lesson, said once) */
 function bookingsToLessons27NovRun_() {
   const jobs = read(TAB.jobs), people = read(TAB.people), today = lsDay_(new Date());
   const moved = {};

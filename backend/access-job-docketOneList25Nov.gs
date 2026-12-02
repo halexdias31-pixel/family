@@ -34,6 +34,7 @@ function docketOneList25NovRun_() {
   if (lists.length === 1 && S(lists[0].name) === DK_ONE_LIST) return 'nothing to do';
   if (!lists.some(L => key(L) === DK_ONE_FIRST[0]))
     throw new Error('the docket is not the two lists (Every 8 hours, @ Desk) - nothing changed');
+  /* because: once (two docket lists folded into one, in their old order) */
   const rank = L => { const k = DK_ONE_FIRST.indexOf(key(L)); return k < 0 ? DK_ONE_FIRST.length : k; };
   const order = lists.map((L, n) => [L, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
   /* EACH SLOT'S OPTION NAMES, by the slot's name (any case); no notes. */

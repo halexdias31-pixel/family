@@ -42,6 +42,7 @@ function tutorPending_(row) {
 
 /* ---------- ONE RANK PER ACCOUNT (400): Student < Client < Staff < Admin, each holding everything below ----------
    Read from the `role` cell, so old rows keep working (docs/accounts.md). A pending tutor keeps their other rank. */
+/* because: lawful (who may see and do what) */
 function rankOf(row) {
   if (!row) return '';
   const held = rolesOf(row).map(roleWord_), pending = norm(row.listed) === norm(LISTED_PENDING);
@@ -49,6 +50,7 @@ function rankOf(row) {
   return ROLES_.ids[id].rank;
 }
 /* AT LEAST THIS RANK — the one comparison every gate asks. */
+/* because: lawful (who may see and do what) */
 function rankAtLeast_(row, want) { return RANKS.indexOf(rankOf(row)) >= RANKS.indexOf(want) && !!row; }
 
 /* ---------- WHAT A PERSON IS ALLOWED TO ACT AS, WHICH IS NOT ALWAYS WHAT THE CELL SAYS § */
@@ -59,6 +61,7 @@ function actingRole_(row) {
 }
 
 /* ---------- THE SESSIONS SOMEBODY IS STILL SITTING IN AS A TUTOR, OR AS A CLIENT § */
+/* because: true-now (only sessions still running) */
 function liveSeatsAs_(row, role) {
   const name = key(personDisplayName(row));
   if (!name) return [];
@@ -491,6 +494,7 @@ function ageRefusal_(me, asked) {
 
 
 /* ---------- HOW LONG A SESSION IS — `ageRefusal_`'S RULE FOR THE OTHER RANGE ON THE CARD § */
+/* because: number (a session's hours are a number) */
 function hoursRank_(v) {
   const s = S(v);
   if (!s) return null;
@@ -901,6 +905,7 @@ function kidNamesIndex_() {
   const pub = {};
   m.rows.forEach(r => { if (!namePrivate_(r)) pub[kidNameKey_(personDisplayName(r))] = true; });
   const grown = m.rows.filter(r => !isChild_(r) && namePrivate_(r) && !pub[kidNameKey_(personDisplayName(r))]);
+  /* because: lawful (a private name is never shown to others) */
   const pidOf = r => key(r.person_id) || '?';
   kids.forEach(r => { if (S(r.last_name)) add(personDisplayName(r), nameToOthers_(r)); });
   grown.forEach(r => { if (S(r.last_name)) add(personDisplayName(r), nameToOthers_(r), pidOf(r)); });
@@ -1111,6 +1116,7 @@ function notifyCellOn_(r, K) {
   return roleDefault_(K.col, notifyHow_(r, K)) !== false;
 }
 /* ONE TABLE OF DEFAULTS BY ROLE (owner queue 29 Nov, 12): a field's `def`, or its {role: value, "*": other} row for the lowest-ranked role held. */
+/* because: derived (defaults read from the one table by role) */
 function roleDefault_(field, roles) {
   const d = askProps_(field).def;
   if (!d || typeof d !== 'object') return d;
@@ -1280,6 +1286,7 @@ function adminPersonOut_(r) {
            childIds: fam.filter(f => S(f.parent_id) === pid).map(f => S(f.child_id)) };
 }
 /* THE GROWN-UPS A CHILD CAN BE PUT ON, for the form's parent list — the people tab's parents, by whole name. */
+/* because: proper-names (grown-ups by their whole name) */
 function adminParentChoices_() {
   return read(TAB.people).rows.filter(r => S(r.person_id) && hasRole(r, 'client'))
     .map(r => ({ personId: S(r.person_id), name: personDisplayName(r) }))
@@ -1321,6 +1328,7 @@ function adminPersonRefusal_(t, body, r) {
 }
 
 /* THE CHILD'S ACCEPTED PARENTS MADE EXACTLY `want`: links not wanted are removed, missing ones made or settled. */
+/* because: once (the child's parent links made exactly what is wanted, no duplicates) */
 function adminParentsSet_(child, want) {
   const fam = read(TAB.family);
   if (!fam.sheet) return false;
@@ -1338,6 +1346,7 @@ function adminParentsSet_(child, want) {
 }
 
 /* REMOVED WHOLE: every family row naming them, their sessions, then the row. Bookings keep the name they had. */
+/* because: lawful (a person's data removed whole when asked) */
 function adminPersonDelete_(t, r) {
   const fam = read(TAB.family), pid = S(r.person_id);
   if (fam.sheet) {

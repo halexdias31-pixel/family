@@ -28,6 +28,7 @@ function workFileFolder_(of) {
   return it.hasNext() ? it.next() : top.createFolder(S(of));
 }
 const workFileMs_ = v => { const d = v instanceof Date ? v : new Date(S(v)); return isNaN(d) ? 0 : d.getTime(); };
+/* because: events (work rows by when they were made) */
 function workFileRows_(of) {
   const t = read(TAB.work_files);
   return t.rows.filter(r => key(r.person_id) === key(of) && !S(r.deleted_at) && S(r.work_id))
