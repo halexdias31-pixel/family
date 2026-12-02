@@ -820,7 +820,7 @@ const dkRep_ = i => !!i && i.repeat === '8h';
 /* HIS DAY'S DIVISIONS ARE HIS OWN FACT (owner, 30 Nov: "06:00, 12:00 and 18:00"), kept in his todo cell as `cycle` (backend job
    docket-cycle-1dec), never in code: dkCycleSet_ reads them from the cell wherever it is read. None given: one cycle a day, from midnight. */
 const DK_CYCLE = ['00:00'];
-/* because: owner-worry (his day's divisions are his own fact) */
+/* because: once (his day's divisions are read from his own record, said once there) */
 const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); DK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => DK_CYCLE.push(x)); };
 const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (DK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + DK_CYCLE.length; };
 const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
@@ -875,7 +875,7 @@ function dkSlot_(it, now) {
   const o = dkOccur_(it, d0, t + 400 * DK_DAY_MIN), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
   return cur != null ? dkIso_(cur) : next != null ? dkIso_(next) : '';
 }
-/* because: owner-worry (the docket's order) */
+/* because: least-noticing (what he needs now comes first) */
 function dkSort_(items, now, leaves) {
   now = String(now || '');
   items = items || [];
@@ -931,7 +931,7 @@ function dkSort_(items, now, leaves) {
   const tier = it => { const ls = last(it); return dkEv_(it) ? -1 : ls != null && ls < free - mins(it) ? 2 : 3; };
   const key = i => { const it = items[i], k = tier(it), r = num(it.runs);
     return [k, k === 2 ? last(it) : r > 0 ? 0 : 1, k === 2 ? 0 : r > 0 ? -r : mins(it), i]; };
-  /* because: owner-worry (the docket's order: events in hand first, then what is due) */
+  /* because: least-noticing (events in hand first, then what is due: what he needs now first) */
   const by = (a, b) => { const x = key(a), y = key(b); for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] - y[n]; return 0; };
   g.open.sort(by);
   /* BEFORE (owner, 28 Nov: "Brush teeth has to go before breakfast"): an open item whose `before` names another open one (its title or its `group`,
@@ -952,7 +952,7 @@ function dkSort_(items, now, leaves) {
      finishes everything (its runs too) sooner, the first on a tie; never above an event in hand. tools/docket-plan.js checks it. */
   /* A ROTATING LINE IS WHERE ITS ROW IS (owner, 28 Nov: pull-ups are out, time away like Shopping): dkRot_'s row's `place`, else its own. */
   const plc = i => { const it = items[i], r = it.rotate ? dkRot_(items, i, now) : null; return (r && r.row && r.row.place) || it.place; };
-  /* because: owner-worry (the docket's plan fits the owner's free time) */
+  /* because: events (he cannot be out while a thing at home is still running: one place at a time) */
   const span = o => { let c = t, fin = t; const ends = [], outs = [];
     o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && num(it.runs)) ends.push([i, c + m + num(it.runs)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
       c += m; fin = Math.max(fin, c + num(it.runs)); });
