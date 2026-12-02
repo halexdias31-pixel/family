@@ -16,14 +16,14 @@
 /* CODE ALONE IS FIXED-WIDTH. because: persons, world:standards */
 code, pre, kbd, samp { font-family: var(--mono); }
 
-/* THE PERSON'S OWN TEXT SIZE: the root is never set, so 1rem is their browser's. Nothing moves unless chosen. because: persons */
-html { background: var(--bg); -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+/* THE ROOT SIZE: the person's own, scaled so a letter subtends the same angle at the screen's distance (tokens --root-size). because: word:large, world:vision */
+html { font-size: var(--root-size); background: var(--bg); -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
 
 /* ONE COLUMN, ONE MEASURE: a phone's width, a wider window the same column centred; the page colour runs edge to edge. because: persons */
 body {
   margin: 0 auto;
   max-width: var(--measure);
-  padding: var(--apart) calc(var(--apart) + var(--safe-right)) var(--far) calc(var(--apart) + var(--safe-left));
+  padding: var(--far) calc(var(--apart) + var(--safe-right)) var(--far) calc(var(--apart) + var(--safe-left));
   background: var(--bg);
   color: var(--ink);
   font: var(--fs-text)/var(--lh-body) var(--font);
@@ -47,7 +47,7 @@ p { margin: 0 0 var(--near); }
 /* a card's title line first; on the chosen record its other lines (time, place, more) in the muted colour; its main content (the question, its words, the answer) in the text colour. because: persons (smallest difference a person still sees clearly) */
 .card > p.line { color: var(--muted); }
 /* A CARD'S HEADING IS TEXT: tapping it chooses the record (should); it starts on the column's edge in the text colour, a fingertip tall. because: persons (smallest difference a person still sees clearly) */
-.card > h3 > button { padding: 0; color: var(--ink); }
+.card > h3 > button { color: var(--ink); }
 /* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should */
 .fig { margin: var(--near) 0; }
 .fig svg { max-width: 100%; height: auto; }
@@ -56,8 +56,8 @@ p { margin: 0 0 var(--near); }
 .chips, .sign-row, .sign-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--apart); }
 .chips > *, .sign-row > *, .sign-keys > * { min-width: 0; }
 /* ONE LEFT EDGE: a word to press keeps its fingertip padding, but the row is pulled back by that padding so its words start where the column's text starts; the padding alone keeps neighbours a fingertip apart. because: persons */
-.chips { margin-left: calc(-1 * var(--near)); column-gap: 0; }
-.chips > b, .chips > :not(button):not(a) { padding-left: var(--near); }
+/* ROWS OF PILLS, a gap apart; the row's text starts on the column's edge. because: word:fingertip */
+.chips { row-gap: var(--near); }
 /* THE QUESTION ("What kind?") on its own line above its answers, in the muted colour. because: persons (smallest difference a person still sees clearly) */
 .chips > b { flex-basis: 100%; color: var(--muted); font-weight: inherit; }
 
@@ -69,15 +69,18 @@ button, a[href], input:not([type="checkbox"]) {
 }
 button, a[href] {
   display: inline-flex; align-items: center; justify-content: flex-start; text-align: start; /* a wrapped label reads from its left edge. because: persons */
-  padding: 0 var(--near);
-  border: 0; background: none; color: var(--act);
+  /* A CHOICE IS A PILL: seen as one thing by a thin edge at the edge contrast, the edge marking the area a fingertip covers, its ends fully
+     round as a fingertip's contact is (half the target's height); words clear of the curve. because: word:clearly, word:fingertip, world:touch */
+  padding: 0 var(--pill-side);
+  border: var(--hair) solid var(--edge); border-radius: var(--pill); background: none; color: var(--act);
   cursor: pointer; text-decoration: none;
 }
 /* a field shows where to type by the thinnest edge that stands out 3:1. because: persons (smallest difference a person still sees clearly) */
 input, textarea { background: var(--bg); color: var(--ink); border: var(--hair) solid var(--edge); padding: 0 var(--near); }
 
-/* STATE: a chosen value is underlined in the action colour (its × undoes it); a thing that may not be pressed yet is the text colour. because: persons (smallest difference a person still sees clearly) */
-[data-do="unfilter"], [aria-pressed="true"] { text-decoration: underline; text-underline-offset: var(--under); }
+/* STATE: a thing that may not be pressed yet is the text colour. because: persons (smallest difference a person still sees clearly) */
+/* CHOSEN: the pill filled (the smallest difference a shape shows clearly), its × undoes it. because: word:clearly */
+[data-do="unfilter"], [aria-pressed="true"] { background: var(--act); color: var(--bg); border-color: var(--act); }
 button:disabled, [aria-disabled="true"] { color: var(--ink); cursor: default; }
 
 /* FOCUS: a ring of the action colour, only for the keyboard. because: world:standards */
@@ -87,6 +90,8 @@ button:disabled, [aria-disabled="true"] { color: var(--ink); cursor: default; }
 form.act { display: grid; gap: var(--near); margin: 0 0 var(--apart); }
 form.act > * { min-width: 0; }
 label { display: grid; gap: var(--near); }
+/* A FIELD SAYS WHAT IT IS FOR in a word before it (a placeholder is not seen once typed in). because: word:clearly */
+.sign-row > label { display: inline; color: var(--ink); }
 button > *, label > * { min-width: 0; }
 /* THE DRAWING SURFACE (learn.js learnPad_): strokes over the question's figure, stacked in one grid cell, never beside it. */
 .ans-draw { display: grid; min-width: 0; border: var(--hair) solid var(--edge); background: var(--bg); } /* because: persons (smallest difference a person still sees clearly) */

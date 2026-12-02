@@ -51,12 +51,13 @@ function browser(name) {
    ready     a predicate run in the page until true (default: DATA has tutors); ready:false waits for nothing
    settle    ms to wait once ready (1500)
    words     false: the library without its words (the repository's files)
+   desk      true: a 1280x800 desk window, not a phone
    answer    q => object|null: the backend's answer to one call, by its body (else the payload) */
 async function open(opts) {
   const o = opts || {}, { devices } = require('playwright');
   await serve();
   const b = await browser(o.engine);
-  const c = await b.newContext({ ...devices['iPhone 13'], ...(o.dark ? { colorScheme: 'dark' } : {}) });
+  const c = await b.newContext({ ...(o.desk ? { viewport: { width: 1280, height: 800 } } : devices['iPhone 13']), ...(o.dark ? { colorScheme: 'dark' } : {}) });
   try {
     const pg = await c.newPage();
     /* `as: 'none'` is nobody signed in: the welcome screen */

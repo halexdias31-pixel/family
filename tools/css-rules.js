@@ -81,17 +81,21 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
       if (!kid && !own) say(r, 'no wrap in a track', disp);
     }
   });
-  /* THE SMALLEST DIFFERENCE (owner, 2 Dec): one text size, the base (--fs-text); a tappable is a word in the action colour, with no fill and
-     no border. because: word:clearly (smallest difference a person still sees clearly) */
+  /* THE SMALLEST DIFFERENCE (owner, 2 Dec): one text size, the base (--fs-text); a tappable is a pill: a thin edge, filled only when
+     chosen. because: word:clearly (smallest difference a person still sees clearly) */
   const BASE = /^(var\(--fs-text\)|inherit)$/, sizes = new Set();
   const TAP = /(^|[\s>+~])(button|summary|a)(?=[\[:.#\s>+~]|$)|\[data-do|\[aria-pressed|\[role="button"\]/;
   all.forEach(r => r.decls.forEach(d => {
     if (d.ok) return;
     const sz = d.p === 'font-size' ? d.v : d.p === 'font' && !/^(inherit|initial|unset)$/.test(d.v) ? d.v.split('/')[0].trim().split(/\s+/).pop() : null;
+    /* the root may scale the one size to the viewing distance (tokens --root-size): one size per screen. because: word:large */
+    if (sz != null && /^html$/.test(r.sel) && sz === 'var(--root-size)') return;
     if (sz != null) { sizes.add(sz); if (!BASE.test(sz)) say(r, 'not the base size', d); }
     if (!r.sel.split(',').some(x => TAP.test(x.trim()))) return;
-    if (/^background(-color|-image)?$/.test(d.p) && !/^(none|transparent|inherit)$/.test(d.v)) say(r, 'fill on a tappable', d);
-    if (/^border(-(top|right|bottom|left|width|style))?$/.test(d.p) && !/^(0|none)$/.test(d.v)) say(r, 'border on a tappable', d);
+    /* A CHOICE IS A PILL (owner, 2 Dec): its edge is the thin edge line (--hair, --edge); only the chosen pill is filled. because: word:clearly+word:fingertip */
+    const chosen = r.sel.split(',').every(x => /\[aria-pressed="true"\]|\[data-do="unfilter"\]/.test(x));
+    if (/^background(-color|-image)?$/.test(d.p) && !/^(none|transparent|inherit)$/.test(d.v) && !(chosen && d.v === 'var(--act)')) say(r, 'fill on a tappable', d);
+    if (/^border(-(top|right|bottom|left|width|style))?$/.test(d.p) && !/^(0|none|var\(--hair\) solid var\(--edge\))$/.test(d.v)) say(r, 'border on a tappable', d);
   }));
   if (sizes.size > 1) say({ file: 'css/', line: 0, sel: '*' }, 'more than one size', { p: 'font-size', v: [...sizes].join(', ') });
   /* SEEN AND TOUCHED (owner, 1 Dec): text and action stand out from the background by 4.5:1 in each scheme the person may set (WCAG 2.2 1.4.3),
