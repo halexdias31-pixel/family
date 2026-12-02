@@ -330,7 +330,7 @@ function sessionDatesOf(j) {
    save, so nobody edits their own price; the learner's, payer's and tutor's Dockets read it (lessons). The tutor's availability (settings, m09 to su20) is their yes
    in advance: a lesson inside it is confirmed at once and the tutor is told, never asked. A lesson runs every week from its start date to
    its end date, no holiday skipped (owner, 28 Nov: no terms); a single lesson can be moved; money is counted from the day it became a lesson to the end date; nobody cancels and nothing is paid or refunded through the site (owner, 28 Nov). Pure parts first (tools/lesson-book.js runs them in the backend vm). */
-const LESSONS_CELL_MAX = 45000, LESSON_MINUTES_MAX = 240;
+const LESSONS_CELL_MAX = 45000;
 const lsMin_ = s => { const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/.exec(S(s)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 6e4 : null; };
 const lsIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
 const lsDay_ = d => (d instanceof Date ? new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, ISO_DAY_LEN) : S(d).slice(0, ISO_DAY_LEN));
@@ -355,7 +355,8 @@ function lessonOccurPure_(it, untilDay) {
     const d0 = Math.floor(s / 1440), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * 1440, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
     const base = wk ? mon * 1440 + tod : s;
     let n = 0;
-    for (let k = 0; k < 600; k++) {
+    /* AS MANY AS THE BOUND ALLOWS (UNTIL, the day asked, or COUNT), none past it: no cap of our own. because: number+world (time runs on; a rule with no end has no last) */
+    for (let k = 0; last != null || count; k++) {
       const b = base + k * gap;
       if (last != null && b > last) break;
       let stop = false;
@@ -405,14 +406,14 @@ function availFromGapsPure_(items, lessons, nowIso) {
   return out.join(',');
 }
 /* THE LESSON LENGTHS ON OFFER (owner, 29 Nov): from the free blocks, every half hour from 30 minutes to the longest run of free hours in a
-   day (at most LESSON_MINUTES_MAX). `codes` as availFromGapsPure_ gives. Pure. */
+   day (no cap: owner, 2 Dec, because: any-hour). `codes` as availFromGapsPure_ gives. Pure. */
 function lessonLengthsPure_(codes) {
   const have = availSet(codes);
   let best = 0;
   AVAIL_DAYS.forEach(([p]) => { let run = 0; AVAIL_HOURS.forEach(h => { run = have[p + String(h).padStart(2, '0')] ? run + 1 : 0; best = Math.max(best, run); }); });
   const out = [];
   const half = Math.round(60 / 2); /* a half hour */
-  for (let m = half; m <= Math.min(best * 60, LESSON_MINUTES_MAX); m += half) out.push(m);
+  for (let m = half; m <= best * 60; m += half) out.push(m);
   return out;
 }
 /* A CLASH: an occurrence overlapping one of `others` ({ dates, minutes, cancelled }). The first clash, or ''. Pure. */

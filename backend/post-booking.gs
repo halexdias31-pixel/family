@@ -477,7 +477,7 @@ function postLessonSwap_(body, action, began) {
     if (!row) return refuse_('err-no-lesson', 'not-found');
     const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId)), as = lessonViewAs_(me, ls);
     if (as !== 'payer' && as !== 'admin') return jsonOut({ error: 'Only the family who pays, or the owner, can swap who comes.', why: 'not-yours' });
-    if (lessonOccurPure_(ls, S(ls.end)).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' });
+    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(lsIso_(Math.floor(Date.now() / 6e4)))).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' });
     if (lessonWhoPure_(ls, at).indexOf(out_) < 0) return jsonOut({ error: 'They are not coming to that lesson.' });
     /* A SIBLING, DERIVED (owner, 29 Nov): someone who shares a parent with the one swapped out (family_link, siblingsOf), never typed. */
     const kid = findPerson('', in_);
