@@ -23,40 +23,21 @@ function tdBankHolidays_(y) {
     [lastMon(4), 'Spring bank holiday'], [lastMon(7), 'Summer bank holiday'], [c, 'Christmas Day'], [b, 'Boxing Day']]
     .map(([d, n]) => [iso(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
 }
-/* THE LAST DAY OF SUMMER TERM: 22 July, or the Friday before when that is a weekend. */
-function tdJul_(y) { const d = new Date(y, 6, 22); return d.getDay() % 6 ? d : new Date(y, 6, d.getDay() ? 21 : 20); }
-/* THE FIRST DAY OF A YEAR'S AUTUMN TERM: the first Wednesday from 1 Sep, or past the 5th the first Mon-Thu. */
-function tdYear0_(y) {
-  let d = new Date(y, 8, 1 + ((3 - new Date(y, 8, 1).getDay() + 7) % 7));
-  if (d.getDate() > 5) { d = new Date(y, 8, 1); while (d.getDay() === 0 || d.getDay() > 4) d.setDate(d.getDate() + 1); }
-  return d;
-}
 /* ---------- TERM DATES (491): THE YEAR AS INTERVALS — terms, half-terms and holidays, each with its real first and last day ---------- */
-/* THE ONE SCHOOL-YEAR RULE (the Docket's term dates; the backend runs it too): a term runs Monday to Friday, a holiday Saturday to Sunday; `check-terms` holds the two together. */
-function tdYear_(y) {
-  const D = (yy, m, d) => new Date(yy, m, d), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const nth = (yy, mo, wd, n) => {
-    if (n > 0) { const d = D(yy, mo, 1); return add(d, ((wd - d.getDay() + 7) % 7) + 7 * (n - 1)); }
-    const d = D(yy, mo + 1, 0); return add(d, -((d.getDay() - wd + 7) % 7));
-  };
-  const fri = d => add(d, -((d.getDay() - 5 + 7) % 7)), mon = d => add(d, (8 - d.getDay()) % 7);
-  const octMon = nth(y, 9, 1, -1), octHalf = octMon.getDate() + 4 > D(y, 10, 0).getDate() ? add(octMon, -7) : octMon; /* because: should (least work: code does it, not a person) */
-  let xmas = fri(D(y, 11, 21)); if (xmas.getDate() < 16) xmas = D(y, 11, 20);
-  let jan = mon(D(y + 1, 0, 2)); if (jan.getDate() <= 3 && D(y + 1, 0, 1).getDay() % 6 === 0) jan = add(jan, 1);
-  const feb = mon(D(y + 1, 1, 12)), eas = tdEaster_(y + 1), gf = add(eas, -2), em = add(eas, 1);
-  const floor = mon(em < D(y + 1, 2, 29) ? em : D(y + 1, 2, 29)), early = add(gf, -11), easStart = early > floor ? early : floor;
-  const springEnd = gf < easStart ? add(gf, -1) : add(easStart, -3), summer = add(easStart, 14) > em ? add(easStart, 14) : add(em, 1);
-  const may = nth(y + 1, 4, 1, -1), jul = tdJul_(y + 1);
-  const terms = [['Autumn 1', tdYear0_(y), add(octHalf, -3)], ['Autumn 2', add(octHalf, 7), xmas], ['Spring 1', jan, add(feb, -3)],
-    ['Spring 2', add(feb, 7), springEnd], ['Summer 1', summer, add(may, -3)], ['Summer 2', add(may, 7), jul]];
-  /* THE BREAKS' NAMES AND KINDS, IN ORDER: settings.json's `calendar` (SHARED_SETTINGS), the summer last. */
-  const hols = SHARED_SETTINGS.calendar.breaks, summerHols = hols[hols.length - 1];
-  const out = [];
-  terms.forEach((t, i) => {
-    out.push({ name: t[0], kind: 'term', from: t[1], to: t[2] });
-    if (i < hols.length - 1) out.push({ name: hols[i].name, kind: hols[i].kind, from: add(t[2], 1), to: add(terms[i + 1][1], -1) });
+/* THE MAINSTREAM DATES (owner, 2 Dec): the date most councils of the country publish for each break, read in the build by tools/term-dates.js
+   (SHARED_SETTINGS.termDates, by GSS country letter; E England). A break runs from the day after the last school day to the day before the next;
+   a term fills the days between. A year the councils have not yet published (or its summer before) gives null: no guessed dates. because: term-dates */
+function tdYear_(y, country) {
+  const C = ((SHARED_SETTINGS.termDates || {}).countries || {})[country || 'E'] || { years: {} }, cur = C.years[y], prev = C.years[y - 1];
+  if (!cur || !prev) return null;
+  const at = s => { const [yy, mm, dd] = s.split('-').map(Number); return new Date(yy, mm - 1, dd); }, add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); /* because: term-dates (tools/term-dates.js writes ISO 8601 YYYY-MM-DD) */
+  const hols = SHARED_SETTINGS.calendar.breaks, names = ['Autumn 1', 'Autumn 2', 'Spring 1', 'Spring 2', 'Summer 1', 'Summer 2'], out = []; /* because: term-dates (the six terms' names, in order) */
+  let from = add(at(prev[prev.length - 1][1]), 1);
+  cur.forEach((b, i) => {
+    out.push({ name: names[i], kind: 'term', from: from, to: add(at(b[0]), -1) });
+    out.push({ name: hols[i].name, kind: hols[i].kind, from: at(b[0]), to: at(b[1]) });
+    from = add(at(b[1]), 1);
   });
-  out.push({ name: summerHols.name, kind: summerHols.kind, from: add(jul, 1), to: add(tdYear0_(y + 1), -1) });
   return out;
 }
 function num(raw) {
