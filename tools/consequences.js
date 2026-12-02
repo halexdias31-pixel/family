@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+/* @family. — tools/consequences.js EACH CONSEQUENCE IS A CHECK (owner, 2 Dec: no fact may lie dormant). One source: the consequence list in
+   docs/root-plan.md (the "Consequence pass" sections, cycles 1–3). Every bullet there ends with `[checks: a, b]` naming what proves it, or
+   `[checks: none]` when no code can (yet). A name is either
+     - a kept check: tools/<name>.js that CI runs (a build step of the fast set, a named step or the kept-checks loop of
+       .github/workflows/checks.yml) — asserted to still exist and still run, never re-run here (no duplicate work);
+     - `c:<id>`: an assertion derived here, below, from the code and settings the consequence names.
+   Fails on a bullet with no marker, a name that is neither, a kept check CI no longer runs, or an assertion that does not hold. Prints the
+   count covered and the uncovered bullets. Run in CI (checks.yml). because: should (least work: code does it, not a person) */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const ls = (d, re) => fs.readdirSync(path.join(ROOT, d)).filter(f => re.test(f)).map(f => d + '/' + f);
+const JS = () => ls('js', /\.js$/).map(p => [p, rd(p)]);
+const SETTINGS = () => JSON.parse(rd('data/settings/settings.json'));
+const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+/* A LIBRARY RULE HOLDS ON EVERY ROW of every card file (tools/lib/library-schema.js validate). */
+const libRule = rule => { const L = require('./lib/library-schema.js'), out = [];
+  ['questions', 'textbooks', 'practicals', 'projects', 'inserts'].forEach(f => { const p = 'data/' + f + '.json'; if (!fs.existsSync(path.join(ROOT, p))) return;
+    JSON.parse(rd(p)).forEach(r => L.validate(r, f).filter(x => x.rule === rule).forEach(x => out.push(f + ': ' + x.msg))); });
+  return out.length ? out.length + ' rows break `' + rule + '`, e.g. ' + out[0] : ''; };
+
+/* THE ASSERTIONS, each a consequence turned into code: returns '' when it holds, else what is wrong. */
+const C = {
+  /* should: one way to choose; no drop-down, nothing that opens in place, no More. */
+  'no-select': () => { const bad = JS().concat([['index.html', rd('index.html')]]).filter(([, s]) => /<select\b|<details\b|createElement\(['"](select|details)['"]\)/.test(noComments(s))).map(([p]) => p);
+    const w = JSON.parse(rd('data/settings/words.json')); const more = Object.keys(w).filter(k => /^(more|show-more|see-more)$/.test(k));
+    return bad.length ? 'a drop-down or details in ' + bad.join(', ') : more.length ? 'a More word: ' + more.join(', ') : ''; },
+  /* persons: a few things at once; notice.few is a positive whole number and Find's rows and cards read it. */
+  'few': () => { const n = (SETTINGS().notice || {}).few, s = rd('js/shell.js');
+    return !(Number.isInteger(n) && n > 0) ? 'settings.json notice.few is not a positive whole number' : !/notice\b[^\n]*\.few/.test(s) || !/rowOf_/.test(s) ? 'js/shell.js no longer caps rows by notice.few' : ''; },
+  /* should / noticing-time: nothing moves unless chosen: no interval, autoplay or scroll in js/, every transition and animation off. */
+  'no-motion': () => { const bad = JS().filter(([, s]) => /setInterval\(|\bautoplay\b|scrollIntoView\(/.test(noComments(s))).map(([p]) => p);
+    const css = ls('css', /\.css$/).map(rd).join('\n'), moving = (css.match(/(?:transition|animation)\s*:(?!\s*none\b)[^;}]+/g) || []);
+    return bad.length ? 'motion in ' + bad.join(', ') : moving.length ? 'css moves: ' + moving.slice(0, 3).join('; ') : !/transition: none; animation: none/.test(css) ? 'css no longer turns motion off' : ''; },
+  /* not-choose: no choice made for the person: no autofocus or preset `selected`; `checked` only from the record's own value. */
+  'no-preset': () => { const bad = JS().concat([['index.html', rd('index.html')]]).filter(([, s]) => { const t = noComments(s);
+    return /<[a-z][^<>]*\s(autofocus|selected)\b[^<>]*>|\.(autofocus|selected)\s*=\s*true|'\s(autofocus|selected)'/.test(t) || (t.match(/<input[^<>]*\schecked\b|'\schecked'|\.checked\s*=\s*true/g) || []).length > (t.match(/\.value \? ' checked'/g) || []).length; }).map(([p]) => p);
+    return bad.length ? 'a preset choice in ' + bad.join(', ') : ''; },
+  /* true-now: what is fetched is asked fresh. */
+  'no-store': () => /cache: 'no-store'/.test(rd('js/store.js')) ? '' : 'js/store.js no longer asks no-store',
+  /* persons: a child by the law where they are: an age per country with its statute. */
+  'majority': () => { const m = SETTINGS().majority || {}; return Object.keys(m.age || {}).length && /Act|Law|s\.\d/.test(m.source || '') ? '' : 'settings.json majority lacks an age or its statute'; },
+  /* world: things in a place at a time, one zone. */
+  'one-zone': () => { const tz = SETTINGS().tz; try { new Intl.DateTimeFormat('en', { timeZone: tz }); return ''; } catch (e) { return 'settings.json tz is not a time zone: ' + tz; } },
+  /* owner-night: read from settings by the nightly job. */
+  'owner-night': () => /^\d\d:\d\d$/.test((SETTINGS().ownerNight || {}).starts || '') && /ownerNight/.test(rd('backend/nightly.gs')) ? '' : 'ownerNight.starts unset or unread by backend/nightly.gs',
+  /* no-rate-cap: no rate cap in settings, backend or js. */
+  'no-rate-cap': () => { const hit = ['data/settings/settings.json'].concat(ls('backend', /\.gs$/), ls('js', /\.js$/)).filter(p => /rateMax/.test(rd(p)));
+    return hit.length ? 'a rate cap in ' + hit.join(', ') : ''; },
+  /* proper-names: a chip of words says itself, an id never; a card heading is never the id. */
+  'no-id-label': () => { const s = rd('js/shell.js'), v = rd('js/view.js');
+    return !/const chipName_ = \(all, f, v\) => \{ if \(f\.field === 'kindLabel' \|\| !fieldMachine_\(f\.field, v\)\) return v;/.test(s) ? 'js/shell.js chipName_ may show a record name for a value of words, or an id'
+      : !/h === 'id' \? ''/.test(v) ? 'js/view.js cardFace_ may head a card with its id' : ''; },
+  /* persons (few) + proper-names: a card's face is its heading and its times, nothing else. */
+  'card-face': () => /return \{ head, when: t\.map\(cardWhen_\) \}; \};/.test(rd('js/view.js')) ? '' : 'js/view.js cardFace_ returns more than heading and times',
+  /* persons (sees clearly only what stands out): muted only for a card's secondary lines. */
+  'muted-lines': () => { const uses = ls('css', /\.css$/).filter(p => !/tokens/.test(p)).flatMap(p => (rd(p).match(/[^{}]*\{[^}]*color:\s*var\(--muted\)[^}]*\}/g) || []).map(r => r.split('{')[0].trim().split('\n').pop()));
+    const bad = uses.filter(sel => !/\.card > (p\.line|details > p)/.test(sel) && /\.card\b|question|answer/.test(sel)); return bad.length ? 'main content muted: ' + bad.join(', ') : ''; },
+  /* should: one sense per word in the subject facet: every subject cell is on the one subject list (tools/lib/library-schema.js). */
+  'subjects-only': () => libRule('subject'),
+  /* least-noticing (one fact shown once): each level's key stage is named with it (tools/lib/library-schema.js `agree`). */
+  'stages-agree': () => libRule('agree'),
+  /* events: a payment's due date is the first lesson's; no payment on the site. */
+  'no-payment': () => { const hit = JS().filter(([, s]) => /stripe|paypal|checkout\.|payment_intent/i.test(noComments(s))).map(([p]) => p); return hit.length ? 'payment code in ' + hit.join(', ') : ''; },
+};
+
+/* THE KEPT CHECKS CI RUNS: build steps of the fast set, named steps and the loop of checks.yml. */
+function ciChecks() {
+  const y = rd('.github/workflows/checks.yml'), got = new Set();
+  (y.match(/node tools\/([\w-]+)\.js/g) || []).forEach(m => got.add(m.replace(/^node tools\/|\.js$/g, '')));
+  const loop = /for c in ([\w\s-]+); do/.exec(y); if (loop) loop[1].trim().split(/\s+/).forEach(c => got.add(c));
+  if (got.has('build')) ls('tools', /\.js$/).forEach(p => { if (/^\/\* @step fast\b/m.test(rd(p))) got.add(path.basename(p, '.js')); });
+  return got;
+}
+
+/* THE CONSEQUENCES: each bullet of the three pass sections, with its marker. */
+function consequences() {
+  const md = rd('docs/root-plan.md').split('\n'), out = []; let on = false;
+  md.forEach((l, i) => { if (/^## /.test(l)) on = /^## Consequence pass/.test(l); else if (on && /^- /.test(l)) {
+    const m = /\[checks: ([^\]]+)\]\s*$/.exec(l); out.push({ line: i + 1, text: l.slice(2, 90), checks: m ? m[1].split(',').map(s => s.trim()).filter(Boolean) : null }); } });
+  return out;
+}
+
+function run() {
+  const ci = ciChecks(), list = consequences(), bad = [], none = [], ran = {};
+  list.forEach(c => {
+    if (!c.checks) return bad.push('docs/root-plan.md:' + c.line + ' has no [checks: …] marker: ' + c.text);
+    if (c.checks.length === 1 && c.checks[0] === 'none') return none.push(c);
+    c.checks.forEach(n => {
+      if (/^c:/.test(n)) { const f = C[n.slice(2)]; if (!f) return bad.push('docs/root-plan.md:' + c.line + ' names no assertion ' + n);
+        if (!(n in ran)) ran[n] = f(); if (ran[n]) bad.push('docs/root-plan.md:' + c.line + ' ' + n + ': ' + ran[n]); }
+      else if (!fs.existsSync(path.join(ROOT, 'tools', n + '.js'))) bad.push('docs/root-plan.md:' + c.line + ' names tools/' + n + '.js, which is gone');
+      else if (!ci.has(n)) bad.push('docs/root-plan.md:' + c.line + ' names ' + n + ', which CI does not run');
+    });
+  });
+  Object.keys(C).filter(k => !list.some(c => (c.checks || []).includes('c:' + k))).forEach(k => bad.push('assertion c:' + k + ' is named by no consequence'));
+  console.log('consequences: ' + (list.length - none.length) + ' of ' + list.length + ' covered by a check; ' + Object.keys(ran).length + ' assertions held');
+  none.forEach(c => console.log('  uncovered (docs/root-plan.md:' + c.line + '): ' + c.text));
+  bad.forEach(b => console.error('FAIL ' + b));
+  if (bad.length) process.exit(1);
+}
+if (require.main === module) run();
+module.exports = { run, consequences, C };
