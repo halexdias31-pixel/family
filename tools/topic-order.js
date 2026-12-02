@@ -19,7 +19,7 @@ function link() {
   const webs = fs.readdirSync(path.join(ROOT, 'data')).filter(f => /^web-[a-z]+\.json$/.test(f)).sort()
     .map(f => ({ sub: f.slice(4, -5), W: JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8')) }));
   const at = {}, nameOf = {};
-  webs.forEach((w, wi) => (w.W.concepts || []).forEach((c, i) => { at[c.id] = { sub: w.sub, at: [wi, i] }; (nameOf[w.sub] = nameOf[w.sub] || {})[key(c.name)] = nameOf[w.sub][key(c.name)] || c.id; }));
+  webs.forEach((w, wi) => (w.W.concepts || []).forEach((c, i) => { at[c.id] = { sub: w.sub, at: [wi, i, c.name] }; (nameOf[w.sub] = nameOf[w.sub] || {})[key(c.name)] = nameOf[w.sub][key(c.name)] || c.id; }));
   /* a statement's concepts: itself when a web holds it, else the core concepts its words name */
   const ofSt = {};
   fs.readdirSync(path.join(ROOT, 'data/settings')).filter(f => /^concepts-[a-z]+\.json$/.test(f)).forEach(f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings', f), 'utf8')).concepts
@@ -57,7 +57,7 @@ function link() {
 }
 function run() {
   const L = link();
-  /* the facet's sort key: [web, place in its web]; a label absent sorts after, in share order (shell.js). */
+  /* the facet's sort key: [web, place in its web, the concept's name (shell.js groups a long row by it)]; a label absent sorts after, in share order (shell.js). */
   const keys = Object.fromEntries(Object.keys(L.order).sort().map(k => [k, L.order[k].at]));
   const out = '/* @family. — js/topic-order.js: WRITTEN BY tools/topic-order.js FROM data/topics.json AND data/web-*.json; never edit. */\n'
     + 'const TOPIC_ORDER = ' + JSON.stringify(keys) + ';\n';

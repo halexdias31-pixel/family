@@ -2,15 +2,32 @@
    kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 const STUFF = { filters: [], at: 0, list: false, span: null, pick: '', make: '' };
 /* A PERSON NOTICES ONLY A FEW THINGS AT ONCE (persons; settings.json `notice.few`, Cowan 2001): no view shows more chips or cards than that.
-   EVERY CHOICE IS ABOUT THE THINGS THEMSELVES (should, 2 Dec): never a More or a page; a row of more than a few is grouped by its own order
-   into a few contiguous runs, each said by its first and last ("Algebra – Ratio"), and a run, chosen, is the row again, smaller (`span`). because: should+persons */
+   EVERY CHOICE IS ABOUT THE THINGS THEMSELVES (should, 2 Dec): never a More or a page. A row of more than a few is grouped by what its values
+   share (`share`: a kind's end, a topic's concept in its web, a date's month), each group said by that; with no share, or one only, by an
+   order that means something to a person (names A–Z, numbers, dates) into a few runs said first – last. A group, chosen, is the row again,
+   smaller (`span`); never a run across things unlike. because: should+persons */
 const FEW_ = () => (SHARED_SETTINGS.notice || {}).few || 1;
-const runsOf_ = l => { const n = FEW_(), size = Math.ceil(l.length / n), out = []; for (let i = 0; i < l.length; i += size) out.push(l.slice(i, i + size)); return out; };
-/* THE ROW NOW: the chosen run of this row (`of`), else the whole; a few or fewer are themselves, else their runs. */
-const rowOf_ = (of, l, key) => { const s = STUFF.span && STUFF.span.of === of ? l.filter(v => STUFF.span.keys.indexOf(key(v)) !== -1) : l;
-  return s.length > FEW_() ? { runs: runsOf_(s) } : { some: s }; };
-const runPart_ = (of, runs, key, say) => runs.map(r => '<button type="button" data-do="span" data-of="' + esc(of) + '" data-keys="' + esc(JSON.stringify(r.map(key))) + '">'
-  + esc(r.length > 1 ? say(r[0]) + ' – ' + say(r[r.length - 1]) : say(r[0])) + '</button>').join(' ');
+const cutOf_ = l => { const n = FEW_(), size = Math.ceil(l.length / n), out = []; for (let i = 0; i < l.length; i += size) out.push(l.slice(i, i + size)); return out; };
+const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
+/* THE GROUPS: shared first (groups of groups, cut in their own order, said by their names when two or three, else first – last); else A–Z runs. */
+const groupsOf_ = (l, say, share) => { if (Array.isArray(share)) { for (const sh of share) { const r = groupsOf_(l, say, sh); if (r.shared) return r; } return groupsOf_(l, say, null); }
+  const g = new Map(); if (share) l.forEach(v => { const h = share(v); if (!h) return; if (!g.has(h.k)) g.set(h.k, { say: h.say, at: h.at, vals: [] }); g.get(h.k).vals.push(v); });
+  const all = [...g.values()], none = l.filter(v => !share || !share(v));
+  if (all.length > 1 && !none.length) { all.sort((x, y) => (x.at || 0) - (y.at || 0) || String(x.say).localeCompare(String(y.say)));
+    return Object.assign(all.length <= FEW_() ? all : cutOf_(all).map(r => ({ say: r.length <= 3 ? r.map(x => x.say).join(' · ') : r[0].say + ' – ' + r[r.length - 1].say, vals: [].concat(...r.map(x => x.vals)) })), { shared: true }); }
+  return cutOf_(l.slice().sort(byName_(say))).map(r => ({ say: r.length > 1 ? say(r[0]) + ' – ' + say(r[r.length - 1]) : say(r[0]), vals: r })); };
+/* THE ROW NOW: the chosen group of this row (`of`), else the whole; a few or fewer are themselves, else their groups. */
+const rowOf_ = (of, l, key, say, share) => { const s = STUFF.span && STUFF.span.of === of ? l.filter(v => STUFF.span.keys.indexOf(key(v)) !== -1) : l;
+  return s.length > FEW_() ? { runs: groupsOf_(s, say, share) } : { some: s }; };
+const runPart_ = (of, runs, key) => runs.map(r => '<button type="button" data-do="span" data-of="' + esc(of) + '" data-keys="' + esc(JSON.stringify(r.vals.map(key))) + '">' + esc(r.say) + '</button>').join(' ');
+/* WHAT A FACET'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
+const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
+  if (f.field === 'kindLabel') { const end = {}; items.forEach(x => { end[kindSay_(x)] = (ITEM_KINDS.endOf || {})[x.kind]; });
+    return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: text_('end-' + end[v]) } : null; }
+  return v => { const t = topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] };
+    const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: new Date(m[0] + '-01T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) } : null; }; };
+/* A CARD'S SHARE: its kind's end, else (all of one end) its kind. */
+const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: text_('end-' + e) } : null; }, x => ({ k: x.kind, say: kindSay_(x) })];
 let AT = 'stuff';
 const KINDS_ = () => ITEM_KINDS.kinds || {};
 const kindMap_ = () => ({});
@@ -103,7 +120,7 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
     + learnAnswerPart_(x) + playPart_(x) + '</article>'; };
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: should (the site uses each word in one sense only) */
-const chipName_ = (all, f, v) => { const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(x => x.name || x.title))];
+const chipName_ = (all, f, v) => { if (f.field === 'kindLabel') return v; /* the kind row says kinds only, never a record's name. because: should */ const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(x => x.name || x.title))];
   return ns.length === 1 ? ns[0] : v; };
 function paint() {
   const s = document.getElementById('s-stuff');
@@ -115,7 +132,7 @@ function paint() {
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: persons (a person can notice only a few things at once) */
   /* MORE CARDS THAN A FEW: the next question instead; with none left, their runs. because: should+persons */
-  const cards = f ? { some: items.length > FEW_() ? [] : items } : rowOf_('cards', items, pickKey_), shown = cards.some || []; /* because: persons (a person can notice only a few things at once) */
+  const cards = f ? { some: items.length > FEW_() ? [] : items } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* because: persons (a person can notice only a few things at once) */
   learnWords_(shown);
   const same = cardSame_(shown); /* because: persons (a person can notice only a few things at once) */
   /* ONE QUESTION AT A TIME (least-noticing; persons: a person does one thing now, for its end): once every card in view asks an answer, the
@@ -131,13 +148,13 @@ function paint() {
     /* THE CHOSEN RECORD IS A CHIP, underlined, ×: the view is that one record and what follows from it. because: should */
     + (picked ? '<p class="chips"><button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + ' ×</button></p>' + card_(picked, [], false, true) : '')
     + (STUFF.span ? '<p class="chips"><button type="button" data-do="unspan" aria-pressed="true">' + esc(STUFF.span.say) + ' ×</button></p>' : '')
-    + (!picked && f ? (r => '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + (r.runs ? runPart_(f.field, r.runs, spellKey_, v => chipName_(all, f, v))
-      : r.some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ')) + '</p>')(rowOf_(f.field, facetValues(items, f), spellKey_)) : '')
+    + (!picked && f ? (r => '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + (r.runs ? runPart_(f.field, r.runs, spellKey_)
+      : r.some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ')) + '</p>')(rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items))) : '')
     /* the first screenful only, so a phone draws at once. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     + (picked ? '' : [...new Set(shown.map(x => x.kind))].map(newPart_).join(''))
     + (picked ? '' : one ? '<p class="chips"><span>' + (STUFF.at + 1) + ' / ' + items.length + '</span> <button type="button" data-do="next">' + esc(text_('next')) + ' ›</button> <button type="button" data-do="list">' + esc(text_('list')) + '</button></p>' + card_(one, same, true)
-      : cards.runs ? '<p class="chips">' + runPart_('cards', cards.runs, pickKey_, x => cardFace_(x, [], cardHides_(x)).head) + '</p>' : shown.map(x => card_(x, same)).join(''));
+      : cards.runs ? '<p class="chips">' + runPart_('cards', cards.runs, pickKey_) + '</p>' : shown.map(x => card_(x, same)).join(''));
 }
 /* A CARER LETS A CHILD SEE ONLY WHAT IS CHOSEN (persons: a child chooses within what those who look after them allow): with Find's choices
    made, each of their children (payload `family`, relation child) is a chip that keeps those choices as the child's limits; a child with
