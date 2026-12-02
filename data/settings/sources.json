@@ -10,7 +10,8 @@
   },
   "world:wikidata": {
     "says": "Facts about the world.",
-    "source": "Wikidata"
+    "source": "Wikidata",
+    "licence": "CC0 1.0"
   },
   "world:geometry": {
     "says": "Geometry and arithmetic.",
@@ -31,5 +32,10 @@
   "world:touch": {
     "says": "A fingertip touching a screen makes a roughly elliptical contact area about 10-14mm across, longer along the finger (Wang & Ren 2009, CHI 'Empirical evaluation for finger input properties in multi-touch interaction'; Dandekar, Raju & Srinivasan 2003, J Biomech Eng 125:682).",
     "source": "human-computer interaction research"
+  },
+  "world:wiktionary": {
+    "says": "Words in other languages: English Wiktionary translation tables, machine-readable via kaikki.org (wiktextract), read by tools/words-lang.js where Wikidata lexemes have none.",
+    "source": "https://kaikki.org/dictionary/English/ (Wiktionary contributors; T. Ylonen, Wiktextract)",
+    "licence": "CC BY-SA 4.0"
   }
 }
