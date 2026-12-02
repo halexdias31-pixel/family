@@ -42,10 +42,10 @@ function postWorkingOf_(body, action, began) {
 
 /* ---------- AN ANSWER SENT, KEPT AS AN EVENT § */
 function postSubmitAnswer_(body, action, began) {
-  return answersLocked_(body, SUBMISSIONS_PER_POST, 'No answer to send.', pid => {
+  return answersLocked_(body, 'No answer to send.', pid => {
     /* FRESH ROWS UNDER THE LOCK. A copy read before the lock was taken is the copy the other
        request was about to change — and the ids already written are what this asks of it. */
-    const out = submissionsAppend_(pid, body.items.slice(0, SUBMISSIONS_PER_POST), body.sent);
+    const out = submissionsAppend_(pid, body.items, body.sent);
     /* WRITTEN, THEN FLUSHED, THEN SAID — the stamp `submissionsFor_` keys this child's copy by moves only once the rows are on the sheet for another request to read § */
     if (out.wrote) {
       try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ }
@@ -58,14 +58,14 @@ function postSubmitAnswer_(body, action, began) {
 /* ---------- WHAT THE CHILD WROTE, KEPT ON THEIR ACCOUNT § */
 function postSaveAnswers_(body, action, began) {
   /* FRESH ROWS UNDER THE LOCK, as `submitAnswer` reads them. */
-  return answersLocked_(body, ANSWERS_PER_POST, 'No answer to save.', pid => answersUpsert_(pid, body.items.slice(0, ANSWERS_PER_POST)));
+  return answersLocked_(body, 'No answer to save.', pid => answersUpsert_(pid, body.items));
 }
 
 /* BOTH OF THEM: signed in, some items, then `write(personId)` under the lock on fresh rows; the stored payload stands. */
-function answersLocked_(body, most, none, write) {
+function answersLocked_(body, none, write) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id)) return refuse_('err-sign-in-first', 'not-signed-in');
-  const items = (Array.isArray(body.items) ? body.items : []).slice(0, most);
+  const items = (Array.isArray(body.items) ? body.items : []);
   if (!items.length) return jsonOut({ error: none });
   let out = {};
   const busy = withWriteLock_(() => { clearCache(); out = write(S(me.person_id)); },

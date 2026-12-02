@@ -71,6 +71,8 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [x] 30 Nov: Find never offers a chip that leads to nothing ("none has a page" was two functions with one name; PR 882); site-walk fails on it, on the live public payload.
 - [ ] 30 Nov: past papers as machinery (country → specs → boards → paper and mark-scheme discovery → repeatable parser → questions with the existing ids); England is its test; no hand-typed or hand-fixed question content (L11).
 - [ ] 30 Nov: kill everything hand-built, after L5 (L12): question→topic (question-ideas.json) from what each question tests; curriculum files from the DfE/Ofqual sources; mark keys from official mark schemes by machine; marker special cases as general rules; diagrams from the question where possible; concept-web premises derived; reading tracks ordered from the books' chapters.
+- [ ] 2 Dec: lessons bookable any hour of the day (24 hours; the 09:00-20:00 window goes). Done: AVAIL_HOURS is the day's 24 hours (backend/constants.gs).
+- [ ] 2 Dec: no limits on photos, jobs, library cards, favourite links, submissions or answers per post, answer text; a bound only where the world forces one, cited (a Sheets cell's 50,000 characters, limits.cellMax). Done: library cards, favourite links, per-post counts, answer text (= cellMax). Open: photos and jobs (each held in numbered columns photos_1..8, job_1..6; need one-cell storage first).
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
@@ -111,7 +113,7 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 - ~~Tutor rate cap: the most an hour may be?~~ Answered 2 Dec: no cap; any positive amount (axiom `no-rate-cap`).
 - ~~New site version: swap in unasked, or an Update button?~~ Rule applied (2 Dec): which version runs is the site's, not the person's choice, so it swaps itself in, never while an answer box has unsent input (index.html versionCheck_ `unsent`; root-plan cycle 2).
 - Note length: how long a kept note or error may be (now 300 characters; settings.json limits.needs.noteMax)?
-- Booking hours (2 Dec): which hours may a lesson start (now 09:00-20:00; settings.json `hours`, no source)? And the per-person caps with no source: photos 8, jobs 6, library cards 5, favourite links 10, submissions per post 25, answer text 20000 characters: each your choice, or none?
+- ~~Booking hours (2 Dec): which hours may a lesson start (now 09:00-20:00; settings.json `hours`, no source)? And the per-person caps with no source: photos 8, jobs 6, library cards 5, favourite links 10, submissions per post 25, answer text 20000 characters: each your choice, or none?~~ Answered 2 Dec: any hour (24); no caps (photos and jobs still to move to one cell).
 - Ledger: delete backup_docket_inbox / backup_sessions_lessons_29nov once their jobs end?
 
 ## FIRST (owner, 30 Nov, after PR 850 broke Maths)
