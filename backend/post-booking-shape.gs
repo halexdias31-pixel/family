@@ -29,7 +29,8 @@ function lessonShape_(me, body, it, opts) {
   if (!tutor || !(hasRole(tutor, 'tutor') || rankAtLeast_(tutor, 'admin'))) return { error: 'Choose a tutor.' };
   if (S(tutor.person_id) === S(learner.person_id)) return { error: 'A tutor cannot book a lesson with themselves.' };
   const minutes = Math.round(N(body.minutes || it.minutes) || 60);
-  if (minutes < 15 || minutes > LESSON_MINUTES_MAX) return { error: 'A lesson is 15 minutes to ' + (LESSON_MINUTES_MAX / 60) + ' hours.' };
+  /* NO SHORTEST OR LONGEST LESSON (owner, 2 Dec: no limits but the world's): only that it takes some time. because: any-hour+world (change takes time) */
+  if (!(minutes > 0)) return { error: 'How long is the lesson?' };
   if (lsMin_(it.start) == null) return { error: 'When is the first lesson?' };
   if (it.rrule && !/^(RRULE:)?FREQ=(WEEKLY|DAILY)(;[A-Z]+=[A-Z0-9,]+)*$/i.test(it.rrule)) return { error: 'That repeat is not one the calendar reads.' };
   const meet = (place && lessonMeet_(place.meet)) || lessonMeet_(body.meet);
