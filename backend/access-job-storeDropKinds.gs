@@ -4,10 +4,12 @@ function storeDropKinds_(kinds, backup, pick) {
   const img = storeImg_(TAB.items, kinds);
   if (!img.sheet) throw new Error('no items tab');
   const H = img.headers, cells = r => H.map(h => (r[h] === undefined || r[h] === null ? '' : r[h]));
+  /* because: owner-worry (a row's identity for the backup comparison) */
   const key = v => JSON.stringify(v.map(c => (c instanceof Date ? c.getTime() : String(c))));
   const gone = img.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1 && (!pick || (S(r.id) !== STORE_MARK && pick(r)))).sort((a, b) => a._row - b._row);
   if (!gone.length) return 'nothing left to move';
   const ss = img.sheet.getParent(), bk = ss.getSheetByName(backup) || ss.insertSheet(backup);
+  /* because: owner-worry (nothing is deleted until the backup holds every row) */
   const held = () => { const n = bk.getLastRow(); return n > 1 ? bk.getRange(2, 1, n - 1, H.length).getValues().map(key) : []; };
   if (!bk.getLastRow()) bk.getRange(1, 1, 1, H.length).setValues([H]);
   const have = held(), add = gone.map(cells).filter(v => have.indexOf(key(v)) === -1);

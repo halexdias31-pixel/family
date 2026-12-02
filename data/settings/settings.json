@@ -35,6 +35,11 @@
   "notify": ["client", "student", "tutor", "admin"],
   "form": ["student", "client", "tutor", "admin", "contact"]
  },
+ "notice": {
+  "_about": "HOW MANY THINGS A PERSON NOTICES AT ONCE (because: persons, least-noticing, world:standards): the most chips and the most cards one view shows; the rest a tap on More away. js/shell.js reads SHARED_SETTINGS.notice.few.",
+  "few": 4,
+  "source": "Cowan N. (2001), The magical number 4 in short-term memory, Behavioral and Brain Sciences 24(1):87-114: adults hold about four chunks at once (three to five)."
+ },
  "limits": {
   "_about": "LIMITS BOTH SIDES KEEP (owner, 20 Nov): how many photos, jobs and library cards a profile holds, favourite links and their title and address lengths, and the weekly email's word cap. Typed text kept by its kind (owner, 30 Nov: one cap per meaning): a tag (a device, version or column token), a name or title, one line (a contact, label, key or error said back), a note. Backend constants read these; the site reads SHARED_SETTINGS.limits.",
   "docketTextMax": 300,

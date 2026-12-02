@@ -385,6 +385,7 @@ function answersFor_(pid) {
 }
 
 /* A QUESTION'S NAME AS A PARENT WILL READ IT, FROM WHATEVER THE PHONE SENT. § */
+/* because: proper-names (a question's name as a parent reads it) */
 function attemptLabel_(v) {
   return S(v).replace(/<[^>]*>?/g, ' ').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim()
     .slice(0, ATTEMPT_LABEL_MAX).trim();
@@ -436,6 +437,7 @@ function workingMaySee_(me, of) {
   try { return acceptedParents(of).some(p => key(p.person_id) === key(me.person_id)); } catch (err) { return false; }
 }
 /* THE ROWS WITH PHOTOS, NEWEST FIRST, the pictures inlined as data so no Drive link ever leaves the script. */
+/* because: events (answers with photos, newest first) */
 function workingRowsOf_(of, onlyKey) {
   const t = readCols_(TAB.submissions, ['person_id', 'key', 'label', 'verdict', 'submitted_at', 'pressed_at', 'answer', 'photos']);
   const rows = t.rows.filter(r => key(r.person_id) === key(of) && S(r.photos) && (!onlyKey || S(r.key) === onlyKey))

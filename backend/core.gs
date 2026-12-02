@@ -111,6 +111,7 @@ function storeImg_(tab, kinds) {
   }
   return img;
 }
+/* because: world (rows in the order they were written) */
 function storeRead_(name, kinds) {
   const ev = storeIsEvents_(kinds), col = ev ? 'data' : 'data_1';
   const it = storeImg_(ev ? TAB.events_log : TAB.items, kinds);
@@ -188,6 +189,7 @@ function storeTrim_(days) {
   const keep = Number(days) > 0 ? Number(days) : (Number(config().store_trim_days) > 0 ? Number(config().store_trim_days) : 90);
   const cut = Date.now() - keep * 864e5, img = storeImg_(TAB.events_log, STORE_TRIM_KINDS);
   if (!img.sheet || img.headers.indexOf('data') < 0) return { kept: keep, deleted: 0 };
+  /* because: small (old event rows trimmed after their keep days) */
   const at = r => { const v = storeCell_((() => { try { return JSON.parse(S(r.data) || '{}'); } catch (err) { return {}; } })()[STORE_TRIM_AT[S(r.kind)]]); return v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0); };
   const gone = img.rows.filter(r => STORE_TRIM_KINDS.indexOf(S(r.kind)) !== -1 && S(r.what) !== STORE_MARK && at(r) && at(r) < cut)
     .map(r => r._row).sort((a, b) => b - a);
@@ -307,6 +309,7 @@ function writeGuard_(t, values) {
   });
 }
 
+/* because: once (the docket cell is folded to its one list on every write) */
 function setCells(t, row, values) {
   if (!t.sheet || !row) return [];
   writeGuard_(t, values);
@@ -935,6 +938,7 @@ function ownRows_(tab, r) {
   return read(tab).rows.filter(x => S(x.person_id) === pid);
 }
 /* AND WRITTEN IN PLACE, NOT DELETED AND APPENDED. § */
+/* because: once (a person's rows written in place, never copied) */
 function writeOwnRows_(tab, pid, list, cols) {
   const t = read(tab);
   if (!t.sheet) return { changed: 0, missing: true };
@@ -1043,6 +1047,7 @@ function venuesWrites_(p, chosen, venueRows) {
 }
 
 /* ---------- QUALIFICATIONS: ROWS ON `qualifications`, FORTY BOXES ON THE FORM § */
+/* because: world:isced (qualification levels in their ladder order) */
 function qualsList_(r) {
   return ownRows_(TAB.qualifications, r).map(x => {
     const spec = TRUE_(x.teach);
@@ -1088,6 +1093,7 @@ const QUAL_COLS = ['subject', 'level', 'grade', 'institution', 'completed', 'tea
 const teachPhrase_ = q => S(q.subject) + (S(q.level) ? ' (' + S(q.level) + ')' : '');
 /* TEACHES, DERIVED (settings.json levels.quals.teachBelow): a qualification at rung R in S teaches S at every ladder level below R, highest first; */
 /* the top one per subject is `main`. The hand-ticked teach/can_teach columns are left unread. */
+/* because: derived (what a tutor teaches is worked out from their qualifications) */
 function teachesOf_(r) {
   const list = qualsList_(r), L = SHARED_SETTINGS.levels, T = L.quals.teachBelow;
   const ladder = L.list.filter(x => x.rung > 0 && x.ladder !== false).sort((a, b) => b.rung - a.rung);

@@ -128,6 +128,7 @@ function renameHandles_() {
   const moves = {};
   /* THE DATES BEFORE ANY WRITE, so a handle_changed_at written below never moves somebody's join year. */
   const seen = handleFirstSeen_(t.rows);
+  /* because: events (the year a person joined is a time) */
   const when = r => handleJoined_(r, seen).when.getTime();
   const order = t.rows.slice().sort((a, b) => (when(a) - when(b))
     || (S(a.person_id) < S(b.person_id) ? -1 : S(a.person_id) > S(b.person_id) ? 1 : a._row - b._row));
@@ -182,6 +183,7 @@ function seedConfig_() {
   return added;
 }
 
+/* because: proper-names (a renamed value renamed everywhere) */
 function renameValue_(arg) {
   const bits = String(arg || '').split('>');
   if (bits.length !== 2 || !bits[0].trim() || !bits[1].trim()) {
@@ -1024,6 +1026,7 @@ function setupTriggerWhen_(fn) {
 }
 
 /* ---------- WHAT THE SETUP CARD ON YOU SAYS (361), for an admin only — doGet sends it to nobody else. ---------- */
+/* because: owner-worry (the setup card tells the admin what is wrong) */
 function setupStatus_() {
   const out = { backend: BACKEND_VERSION, files: {}, jobs: [], triggers: [], sunday: {} };
   out.files = { constants: BACKEND_VERSION };

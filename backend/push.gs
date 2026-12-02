@@ -43,6 +43,7 @@ const pushRowsOf_ = (t, pid) => t.rows.filter(r => S(r.person_id) === S(pid) && 
 const pushOffOf_ = rows => (rows[0] ? S(rows[0].off).split(',').map(norm).filter(Boolean) : []);
 
 /* SEND ONE KIND TO ONE PERSON, every device of theirs. Never throws: a notification is never why an action fails. */
+/* because: least-noticing (only the kinds a person keeps on reach them) */
 function pushTo_(personOrName, kind, title, body, link) {
   try {
     if (!PUSH_KINDS[kind] || !pushReady_()) return 0;
@@ -83,6 +84,7 @@ function pushAction_(body, action) {
   if (!me) return errOf_('err-sign-in-first', 'not-signed-in');
   const t = read(TAB.push_tokens);
   const mine = () => pushRowsOf_(t, me.person_id);
+  /* because: least-noticing (a person chooses which notices reach them) */
   const state = () => {
     const rows = mine();
     const o = { success: true, ready: pushReady_(), devices: rows.length, off: pushOffOf_(rows),

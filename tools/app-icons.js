@@ -2,7 +2,7 @@
 /* @step fast — the tab and home-screen icons from icon.png on the --bg token: favicon, Apple's 180, the manifest's 192/512 any and maskable (owner, 1 Dec: no white corners) */
 /* @family. — tools/app-icons.js THE HOME-SCREEN ICONS, MADE FROM THE ONE LOGO (owner, 1 Dec: a black circle with white corners on the iPhone).
    iOS and Android round an icon themselves, so each is a full-bleed square with no transparency: the logo (icon.png, the owner's file) laid
-   on the site's own background token (css/010-tokens.css `--bg`), then scaled:
+   on the site's own background token (css/010-tokens.css `--bg`), then scaled (because: world:standards — the sizes Apple and the web manifest ask for):
      favicon.png             the tab's icon, 128 x 128
      icon-180.png            Apple's touch icon, 180 x 180, the logo edge to edge
      icon-192.png, icon-512.png            the manifest's `any` icons
