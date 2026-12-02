@@ -14,7 +14,7 @@ const NAMES = ['ROLES_', 'ROLE_IDS', 'RANKS', 'ROLE_ALIASES', 'SEE_ROLES', 'ROLE
 
 function find() {
   const bad = [];
-  const roles = JSON.parse(text('data/settings/settings.json')).roles, helpers = text('data/settings/roles.js').replace(/\n*$/, '\n');
+  const roles = require('./lib/roles-derive.js').derived(JSON.parse(text('data/settings/settings.json')).roles), helpers = text('data/settings/roles.js').replace(/\n*$/, '\n');
   /* EVERY ROLE WORD: ids, aliases, app words, ranks, tiers and see roles. */
   const words = new Set([].concat(Object.keys(roles.ids), ...Object.values(roles.ids).map(r => [r.rank, r.tier, r.app].concat(r.aliases || [])),
     roles.ranks, roles.tiers, roles.see.roles, Object.keys(roles.see.words)).filter(Boolean));
