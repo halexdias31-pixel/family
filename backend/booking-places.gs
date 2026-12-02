@@ -13,8 +13,9 @@ function allPlaces_() {
    once a day per pair (owner, 29 Nov: a failed lookup is retried; a bare null from before is asked again).
    tools/place-lead.js checks it. */
 const ROUTE_UNKNOWN_MIN = 15;
-const TRAVEL_MODES = ['driving', 'walking', 'bicycling', 'transit'];
-const travelModePure_ = v => { const m = S(v).trim().toLowerCase(); return TRAVEL_MODES.indexOf(m) >= 0 ? m : 'driving'; };
+/* HOW A PERSON TRAVELS: kinds.json person.fields.travel_mode, its options and default said once there (read when asked, so file order never matters). because: once */
+const travelModeField_ = () => ITEM_STORE_KINDS.kinds.person.fields.travel_mode;
+const travelModePure_ = v => { const m = S(v).trim().toLowerCase(), F = travelModeField_(); return F.options.indexOf(m) >= 0 ? m : F.def; };
 const placeWherePure_ = p => [S(p && p.address), S(p && p.postcode)].map(x => x.trim()).filter(Boolean).join(', ');
 const placeOnlinePure_ = p => !!p && (!!S(p.meet) || /^online$/i.test(S(p.name).trim()));
 const routeKeyPure_ = (mode, from, to) => [mode, from, to].map(x => S(x).trim().toLowerCase().replace(/\s+/g, ' ')).join('|');

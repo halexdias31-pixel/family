@@ -603,7 +603,7 @@ const FIELD_OPTIONS = {
 /* ---------- AND THE LISTS THE CODE OWNS, sent in the same `validations` shape § */
 const FIELD_FIXED = { age_min: AGE_OPTIONS, age_max: AGE_OPTIONS,
                       min_hours: SESSION_OPTIONS, max_hours: SESSION_OPTIONS,
-                      travel_mode: ['driving', 'walking', 'bicycling', 'transit'] };
+                      get travel_mode() { return travelModeField_().options; } }; // because: once
 /* `RESOURCE_OPTIONS` WAS AN ALIAS FOR `FIELD_OPTIONS`, kept because the resource form read it under that name. § */
 
 const VENUE_GROUPS = {
