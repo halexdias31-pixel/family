@@ -260,6 +260,7 @@ function libContent_(ids) {
   const gen = libGen_();
   const cache = CacheService.getScriptCache();
   const items = {}, missing = [];
+  /* because: derived (a cache key from the library generation) */
   const keyOf = t => 'lb' + gen + ':' + t;
   const hit = libCacheGet_(cache, ids.map(keyOf));
   const need = {};

@@ -272,6 +272,7 @@ function payStatement_(tutor, ym) {
   const cfg = config();
   const r2 = money_;
   /* THE FIRST FIGURE WRITTEN WINS: the booking's own price, else the money frozen when it was agreed (353). */
+  /* because: pays (the price agreed is what is paid) */
   const cash = (j, a, b) => S(j[a]) !== '' ? N(j[a]) : N(j[b]);
   const rows = [];
   read(TAB.jobs).rows.forEach(j => {
@@ -345,6 +346,7 @@ function lessonOccurPure_(it, untilDay) {
   const last = until != null && end != null ? Math.min(until, end) : (until != null ? until : end);
   const ex = list(it.exdate).map(lsMin_), moved = {}, got = [];
   list(it.moved).forEach(x => { const p = S(x).split('='), a = lsMin_(p[0]), b = lsMin_(p[1]); if (a != null && b != null) moved[a] = b; });
+  /* because: events (a lesson's occurrences, in time order) */
   const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (got.indexOf(n) < 0) got.push(n); };
   const gap = r.FREQ === 'DAILY' ? 1440 * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0;
   if (!gap) keep(s);
@@ -593,6 +595,7 @@ function confirmedTutorOf_(jobId) {
 
 /* ---------- THE HOURS SOMEBODY IS ALREADY TEACHING § */
 /* ---------- AND ONLY WHILE THE SESSION IS RUNNING § */
+/* because: events (a tutor is taken by a lesson at a time) */
 function busyHours(tutorName, from, to) {
   const out = {};
   if (!S(tutorName)) return out;
@@ -649,6 +652,7 @@ function jobCodes_(j) {
 
 /* ---------- THE HOURS A ROOM IS ALREADY TAKEN (434) ---------- */
 /* Derived from `jobs`, never stored (time-design 1). Only a real room row counts: a bare venue, a home or Online is not one space. */
+/* because: events (a room is taken by a lesson at a time and place) */
 function spaceBusy(label, from, to) {
   const out = {};
   const sp = spaceOf_(label);
@@ -728,6 +732,7 @@ function bankHolidays(y) {
 
 
 /* ---------- daily trigger § */
+/* because: true-now (a booking whose last session is past is shown finished) */
 function closeFinishedJobs() {
   const t = read(TAB.jobs);
   const today = new Date(); today.setHours(0, 0, 0, 0);

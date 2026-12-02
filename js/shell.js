@@ -1,6 +1,10 @@
 /* @family. — js/shell.js THE SHELL (owner, 1 Dec: chop the trunk): every kind's records from the payload (its own name or its sheet's tab,
    kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: small */
-const STUFF = { filters: [], at: 0, list: false };
+const STUFF = { filters: [], at: 0, list: false, more: 0 };
+/* A PERSON NOTICES ONLY A FEW THINGS AT ONCE (persons; settings.json `notice.few`, Cowan 2001): no view shows more chips or cards than that; More shows the next few. because: persons, least-noticing */
+const FEW_ = () => (SHARED_SETTINGS.notice || {}).few || 1;
+const fewOf_ = l => { const n = FEW_(), at = l.length > n ? (STUFF.more * n) % l.length : 0; return { some: l.slice(at, at + n), more: l.length > n }; };
+const morePart_ = () => ' <button type="button" data-do="more">' + esc(text_('more')) + ' ›</button>';
 let AT = 'stuff';
 const KINDS_ = () => ITEM_KINDS.kinds || {};
 const kindMap_ = () => ({});
@@ -88,7 +92,7 @@ function paint() {
   const all = asking ? [] : stuffItemsBuild_(), items = kept_(all), f = items.length > 1 ? nextFacet(items) : null;
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: least-noticing */
-  const shown = !STUFF.filters.length && f ? [] : items.slice(0, 50); /* because: small */
+  const cards = !STUFF.filters.length && f ? [] : fewOf_(items), shown = cards.some || []; /* because: least-noticing */
   learnWords_(shown);
   const same = cardSame_(shown); /* because: least-noticing */
   /* ONE QUESTION AT A TIME (least-noticing; persons: a person does one thing now, for its end): once every card in view asks an answer, the
@@ -97,12 +101,12 @@ function paint() {
   if (one) learnWords_([one]);
   s.innerHTML = signRow_()
     + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(chipName_(all, { field: x.field }, x.value)) + ' ×</button>').join(' ') + '</p>' : '')
-    + (f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + facetValues(items, f).map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ') + '</p>' : '')
+    + (f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + fewOf_(facetValues(items, f)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ') + (fewOf_(facetValues(items, f)).more ? morePart_() : '') + '</p>' : '')
     /* the first screenful only, so a phone draws at once. because: small */
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     + [...new Set(shown.map(x => x.kind))].map(newPart_).join('')
     + (one ? '<p class="chips">' + (STUFF.at + 1) + ' / ' + items.length + ' <button type="button" data-do="next">' + esc(text_('next')) + ' ›</button> <button type="button" data-do="list">' + esc(text_('list')) + '</button></p>' + card_(one, same)
-      : shown.map(x => card_(x, same)).join(''));
+      : shown.map(x => card_(x, same)).join('') + (cards.more ? '<p class="chips">' + morePart_() + '</p>' : ''));
 }
 const go = () => paint();
 const DO_ = {
@@ -115,8 +119,9 @@ const DO_ = {
     if (it.length && STUFF.at % it.length === 0) it.forEach(x => { const t = learnKeyOf_(x), tr = LEARN.tried[t]; if (tr && tr.ok === false) { delete LEARN.tried[t]; delete LEARN.strokes[t]; } });
     paint(); },
   list: () => { STUFF.list = true; paint(); },
-  filter: el => { STUFF.at = 0; STUFF.list = false; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
-  unfilter: el => { STUFF.at = 0; STUFF.list = false; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
+  more: () => { STUFF.more++; paint(); },
+  filter: el => { STUFF.at = 0; STUFF.more = 0; STUFF.list = false; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
+  unfilter: el => { STUFF.at = 0; STUFF.more = 0; STUFF.more = 0; STUFF.list = false; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: learn */
   answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
