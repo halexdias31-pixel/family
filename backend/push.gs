@@ -1,7 +1,7 @@
 /* @family. — push.gs — PHONE NOTIFICATIONS (492): Firebase Cloud Messaging, HTTP v1, free. docs/push-notifications.md */
 /* No keys in Script Properties → every function here returns quietly; the site says "not switched on yet". */
 
-const PUSH_PROPS = ['FCM_PROJECT_ID', 'FCM_CLIENT_EMAIL', 'FCM_PRIVATE_KEY'];
+const PUSH_PROPS = KIND_PAGES.push_token.groups.props;
 /* WHAT A PERSON CAN TURN OFF, one row each on the card. A kind not here is never sent. */
 const PUSH_KINDS = {
   bookings: 'Booking requests and answers',
