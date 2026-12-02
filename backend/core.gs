@@ -954,45 +954,29 @@ function writeOwnRows_(tab, pid, list, cols) {
   return { changed: changed, missing: false };
 }
 
-/* ---------- THE EXTRA PHOTOGRAPHS: EIGHT BOXES, ONE CELL § */
-function photosOut(cellValue) {
-  const items = S(cellValue).split('|').map(x => x.trim()).filter(Boolean);
-  const out = {};
-  for (let i = 1; i <= PHOTO_MAX; i++) out['photos_' + i] = S(items[i - 1]);
-  return out;
-}
-function photosIn(fields) {
-  const out = [];
-  for (let i = 1; i <= PHOTO_MAX; i++) {
-    const v = S(fields['photos_' + i]).replace(/\|/g, '%7C').trim();
-    if (v && out.indexOf(v) === -1) out.push(v);
-  }
-  return out.join(' | ');
-}
-/* ---------- THE JOBS: FOUR BOXES A JOB, ONE CELL OF JSON (8 Nov) ---------- */
+/* ---------- THE OTHER PHOTOGRAPHS AND THE JOBS: ONE FIELD EACH, THE CELL ITSELF, NO LIMIT (owner, 2 Dec) ---------- */
+const photosList_ = v => S(v).split('|').map(x => x.trim()).filter((x, i, all) => x && all.indexOf(x) === i);
+function photosOut(cellValue) { return { photos: photosList_(cellValue).join(' | ') }; }
+function photosIn(fields) { return photosList_(fields.photos).join(' | '); }
 function jobsOut(cellValue) {
-  const list = tutorCardOf_({ jobs: cellValue }, { jobs: JOB_MAX }).jobs, out = {};
-  for (let i = 1; i <= JOB_MAX; i++) JOB_PARTS.forEach(k => { out['job_' + i + '_' + k] = S((list[i - 1] || {})[k]); });
-  return out;
+  const list = tutorCardOf_({ jobs: cellValue }).jobs;
+  return { jobs: list.length ? JSON.stringify(list) : '' };
 }
+/* A sent list that is not JSON keeps nothing rather than guessing; each part is a name, at most NAME_MAX. */
 function jobsIn(fields) {
-  const out = [];
-  for (let i = 1; i <= JOB_MAX; i++) {
+  let list = [];
+  try { list = JSON.parse(S(fields.jobs) || '[]'); } catch (err) { list = []; }
+  const out = (Array.isArray(list) ? list : []).map(o => {
     const j = {};
-    JOB_PARTS.forEach(k => { j[k] = S(fields['job_' + i + '_' + k]).slice(0, NAME_MAX); });
-    if (j.role || j.where) out.push(j);
-  }
+    JOB_PARTS.forEach(k => { j[k] = S((o || {})[k]).slice(0, NAME_MAX); });
+    return j;
+  }).filter(j => j.role || j.where);
   return out.length ? JSON.stringify(out) : '';
 }
 /* A PHOTOGRAPH IS A LINK, AND ANYTHING ELSE IS REFUSED BY NAME rather than kept. § */
 function photosRefusal_(fields) {
-  for (let i = 1; i <= PHOTO_MAX; i++) {
-    const v = S(fields['photos_' + i]).trim();
-    if (v && !/^https?:\/\/\S+$/i.test(v)) {
-      return 'Photo ' + i + ' is not a link. Paste the address of the picture — it starts https://';
-    }
-  }
-  return '';
+  const bad = photosList_(fields.photos).findIndex(v => !/^https?:\/\/\S+$/i.test(v));
+  return bad === -1 ? '' : 'Photo ' + (bad + 1) + ' is not a link. Paste the address of the picture — it starts https://';
 }
 
 /* ---------- THE FACE CELL: A LINK, NOTHING, OR ONE OF ELEVEN TOKENS — AND THIS IS THE ONE PLACE IT IS ASKED § */

@@ -312,14 +312,9 @@ const AVAIL_DAYS  = SHARED_SETTINGS.days.map(([code, day]) => [code, day.slice(0
 /* ONE TEST, EVERY READER. § */
 const LIBRARY_FIELD = /^lib\d+_(name|no|pin)$/;
 
-/* ---------- EIGHT MORE PHOTOGRAPHS, AS EIGHT FORM FIELDS OVER ONE CELL § */
-const PHOTO_MAX = SHARED_SETTINGS.limits.photoMax;
-const PHOTO_FIELDS = (() => {
-  const out = [];
-  for (let i = 1; i <= PHOTO_MAX; i++) out.push('photos_' + i);
-  return out;
-})();
-const PHOTO_FIELD = /^photos_\d+$/;
+/* ---------- THE OTHER PHOTOGRAPHS: ONE FIELD, THE CELL ITSELF (owner, 2 Dec: no limits) — links joined by " | ", as many as they give. */
+const PHOTO_FIELDS = ['photos'];
+const PHOTO_FIELD = /^photos$/;
 
 /* ---------- YOUR PICTURE CAN BE ONE OF OURS, OR YOUR OWN FIGURE § */
 /* OURS ARE data/settings/default-pictures.json, as SHARED_SETTINGS.pictures (cards-gen); js/links.js PFP_ART draws each. */
@@ -335,15 +330,10 @@ const QUAL_FIELDS = (() => {
     'qual_' + i + '_grade', 'qual_' + i + '_received', 'qual_' + i + '_teach', 'qual_' + i + '_spec');
   return out;
 })();
-/* ---------- UP TO SIX JOBS, FOUR BOXES EACH OVER ONE CELL (8 Nov): role, where, from, to (or "now"). */
-const JOB_MAX = SHARED_SETTINGS.limits.jobMax;
+/* ---------- THE JOBS: ONE FIELD, THE CELL ITSELF (owner, 2 Dec: no limits) — a JSON list, each {role, where, from, to (or "now")}. */
 const JOB_PARTS = KIND_PAGES.person.groups.jobParts;
-const JOB_FIELDS = (() => {
-  const out = [];
-  for (let i = 1; i <= JOB_MAX; i++) JOB_PARTS.forEach(k => out.push('job_' + i + '_' + k));
-  return out;
-})();
-const JOB_FIELD = new RegExp('^job_\\d+_(' + JOB_PARTS.join('|') + ')$');
+const JOB_FIELDS = ['jobs'];
+const JOB_FIELD = /^jobs$/;
 /* THE INTRO VIDEO'S LIMITS, asked on the phone before sending and again here: about a minute, 100 MB. */
 const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
 /* THE SCRIPT PROPERTY HOLDING THE PRIVATE FOLDER'S ID — made on the first upload, never written in the repository. */

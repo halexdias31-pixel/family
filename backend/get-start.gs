@@ -164,7 +164,7 @@ function getPayloadSite_(cfg, opts, sur, venuesTab) {
 function getPayloadRest_(meAsked) {
   const payload = {
     /* Sent, but nothing displays them yet — the shape is settled and the presentation isn't. § */
-    exams: [], birthdays: [], laws: [],
+    exams: [], birthdays: [], highlights: [],
     /* AN ADMIN'S DISCOUNT CODES (docs/history/353) — filled below for an admin and nobody else. */
     promoCodes: [],
     facts: [],

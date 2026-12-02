@@ -35,10 +35,8 @@
   "form": ["student", "client", "tutor", "admin", "contact"]
  },
  "limits": {
-  "_about": "LIMITS BOTH SIDES KEEP (owner, 20 Nov): how many photos, jobs and library cards a profile holds, favourite links and their address length (a title is a name). Typed text kept by its kind (owner, 30 Nov: one cap per meaning): a tag (a device, version or column token), a name or title, one line (a contact, label, key or error said back), a note. Backend constants read these; the site reads SHARED_SETTINGS.limits.",
-  "photoMax": 8,
+  "_about": "LIMITS BOTH SIDES KEEP (owner, 20 Nov): how many library cards a profile holds (photos and jobs have no limit, owner 2 Dec), favourite links and their address length (a title is a name). Typed text kept by its kind (owner, 30 Nov: one cap per meaning): a tag (a device, version or column token), a name or title, one line (a contact, label, key or error said back), a note. Backend constants read these; the site reads SHARED_SETTINGS.limits.",
   "cellMax": 50000,
-  "jobMax": 6,
   "favUrlMax": 2048,
   "tagMax": 36,
   "nameMax": 70,

@@ -1,4 +1,4 @@
-/* @family. — doGet's payload: people, family, venues, campaigns and laws. Called from doGet in doget.gs (1140). */
+/* @family. — doGet's payload: people, family, venues, campaigns and highlights (the colour rules text is painted with). Called from doGet in doget.gs (1140). */
 
 /* People into tutors and students. */
 /* ONE TUTOR CARD, AS SENT. */
@@ -47,7 +47,7 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     qualsParts: qp,
     actionText: '▶ Watch Intro',
     /* THE ROW'S OWN FIELDS, by the one mapping the site also reads a saved row by (`tutorCardOf_`, js/shared.js). */
-    ...tutorCardOf_(r, { photos: PHOTO_MAX, jobs: JOB_MAX })
+    ...tutorCardOf_(r)
   };
 }
 
@@ -175,7 +175,7 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, venuesTab, payload) {
   });
 }
 
-/* Your family, the venues, the health report, the campaigns and the laws. */
+/* Your family, the venues, the health report, the campaigns and the highlights. */
 /* because: word:look-after (your own family and nobody else's) */
 function getFamilyVenues_(p, meAsked, viewerIsAdmin, venuesTab, payload) {
   /* ---------- YOUR OWN FAMILY, AND NOBODY ELSE'S § */
@@ -265,16 +265,16 @@ function getFamilyVenues_(p, meAsked, viewerIsAdmin, venuesTab, payload) {
   /* ---------- `campaigns` IS READ OFF THE REPOSITORY NOW § */
   }
 
-  /* THE LAWS. Sent to every phone, because every screen paints text with them — and they are
+  /* THE HIGHLIGHTS (colour rules). Sent to every phone, because every screen paints text with them — and they are
      a handful of rows, so the cost of sending them is nothing against the cost of asking. */
   /* ---------- THE REELS § */
   /* ---------- `facts` IS READ OFF THE REPOSITORY NOW § */
 
-  /* ---------- `laws` IS READ OFF THE REPOSITORY NOW § */
+  /* ---------- `highlights` IS READ OFF THE REPOSITORY NOW § */
 
-  /* If the tab is empty — a fresh sheet, or somebody cleared it — the four laws that were asked for stand in. § */
-  if (!payload.laws.length) {
-    payload.laws = [
+  /* If the tab is empty — a fresh sheet, or somebody cleared it — the highlights that were asked for stand in. § */
+  if (!payload.highlights.length) {
+    payload.highlights = [
       { kind: 'prefix', match: '#', colour: 'blue',      weight: 30 },
       { kind: 'prefix', match: '@', colour: 'blue-soft', weight: 30 },
       /* THREE COLOURS, THREE QUESTIONS, and that is the whole set: § */

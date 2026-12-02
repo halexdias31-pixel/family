@@ -42,9 +42,9 @@
    "print_marks_per_page": "20"
   }
  },
- "laws": [
+ "highlights": [
   {
-   "law_id": "L1",
+   "highlight_id": "L1",
    "kind": "prefix",
    "match": "#",
    "colour": "blue",
@@ -52,7 +52,7 @@
    "active": "yes"
   },
   {
-   "law_id": "L2",
+   "highlight_id": "L2",
    "kind": "prefix",
    "match": "@",
    "colour": "softblue",
@@ -602,14 +602,7 @@
   "Photos": [
    "photo",
    "video",
-   "photos_1",
-   "photos_2",
-   "photos_3",
-   "photos_4",
-   "photos_5",
-   "photos_6",
-   "photos_7",
-   "photos_8"
+   "photos"
   ],
   "Qualifications": [
    "qual_1",
@@ -684,30 +677,7 @@
    "qual_10_spec"
   ],
   "Jobs": [
-   "job_1_role",
-   "job_1_where",
-   "job_1_from",
-   "job_1_to",
-   "job_2_role",
-   "job_2_where",
-   "job_2_from",
-   "job_2_to",
-   "job_3_role",
-   "job_3_where",
-   "job_3_from",
-   "job_3_to",
-   "job_4_role",
-   "job_4_where",
-   "job_4_from",
-   "job_4_to",
-   "job_5_role",
-   "job_5_where",
-   "job_5_from",
-   "job_5_to",
-   "job_6_role",
-   "job_6_where",
-   "job_6_from",
-   "job_6_to"
+   "jobs"
   ],
   "Your rate and group size": [
    "rate_per_hour",

@@ -129,7 +129,7 @@ function todayIso_(at) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz_(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
 /* ---------- ONE PERSON ROW, ONE TUTOR CARD (owner, 17 Nov): the server's `tutorOut_` and the site's `cardPatchTutor_` both read a row by this. */
-/* Shared with the backend (js/shared.js). A row is the sheet's (`jobs` JSON, `photos` piped) or the form's (`job_N_*`, `photos_N`). */
+/* Shared with the backend (js/shared.js). A row (sheet or form) holds `jobs` as JSON and `photos` piped, as many as given (owner, 2 Dec: no limits). */
 /* because: world:isced (ages in their order) */
 function ageRank_(v) {
   const s = String(v ?? '').trim();
@@ -142,24 +142,20 @@ function ageOut_(v) {
   const n = ageRank_(v);
   return n === Infinity ? 'Adults' : (n == null || isNaN(n)) ? '' : n;
 }
-function tutorCardOf_(r, max) {
+function tutorCardOf_(r) {
   const S = v => String(v ?? '').trim();
   /* because: number (a money cell read as a number) */
   const N = v => { const x = parseFloat(String(v ?? '').replace(/[£$,\s]/g, '')); return isNaN(x) ? 0 : x; };
-  const m = max || {}, keys = Object.keys(r || {});
   let jobs = [];
-  if ('jobs' in r) { try { jobs = JSON.parse(S(r.jobs) || '[]'); } catch (err) { jobs = []; } }
-  else jobs = keys.map(k => (/^job_(\d+)_role$/.exec(k) || [])[1]).filter(Boolean).sort((a, b) => a - b)
-    .map(n => ({ role: r['job_' + n + '_role'], where: r['job_' + n + '_where'], from: r['job_' + n + '_from'], to: r['job_' + n + '_to'] }));
+  try { jobs = JSON.parse(S(r.jobs) || '[]'); } catch (err) { jobs = []; }
   const face = S(r.photo);
-  const photos = 'photos' in r ? S(r.photos).split('|')
-    : keys.filter(k => /^photos_\d+$/.test(k)).sort((a, b) => a.slice(7) - b.slice(7)).map(k => r[k]);
+  const photos = S(r.photos).split('|');
   return {
     image: S(r.photo), mediaUrl: S(r.video), videoFile: S(r.video_file),
     jobs: (Array.isArray(jobs) ? jobs : []).map(o => ({ role: S((o || {}).role), where: S((o || {}).where), from: S((o || {}).from), to: S((o || {}).to) }))
-      .filter(o => o.role || o.where).slice(0, m.jobs || Infinity),
+      .filter(o => o.role || o.where),
     /* THE OTHER PHOTOGRAPHS, links only, without the face. */
-    photos: photos.map(S).filter((v, i, all) => /^https?:\/\//i.test(v) && v !== face && all.indexOf(v) === i).slice(0, m.photos || Infinity),
+    photos: photos.map(S).filter((v, i, all) => /^https?:\/\//i.test(v) && v !== face && all.indexOf(v) === i),
     /* NO ADJECTIVES, HEADLINE OR TYPED YEARS (owner, 30 Nov): no family's booking decision uses them; experience is derived (tutorOut_ `since`). */
     /* WHERE THEY TEACH: their town and how far they travel, beside the venues they picked (tutorOut_ `venues`). */
     town: S(r.town), travelKm: N(r.travel_km),
