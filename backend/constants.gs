@@ -74,7 +74,7 @@ const NOTIFY_ALL_ROLES = SHARED_SETTINGS.roles.notify;
 const NOTIFY_KINDS = {
   weekly:    { col: 'weekly_email', roles: ['client'], parents: true,
                label: 'Weekly progress email', note: 'Sundays: what your child worked on' },
-  bookings:  { col: 'bookings_email', roles: ['client', 'tutor', 'admin'],
+  bookings:  { col: 'bookings_email', roles: NOTIFY_ALL_ROLES.filter(r => SHARED_SETTINGS.roles.ids[r].tier !== 'child'), /* a booking carries a price, which a child's tier never sees (roles.may.prices). because: word:child */
                label: 'Booking updates', note: 'Notes, new terms and payments on a session' },
   /* HIDDEN: NOTHING HANDS A CODE OUT ANY MORE. § */
   referrals: { col: 'referrals_email', roles: NOTIFY_ALL_ROLES, hidden: true,
