@@ -36,11 +36,14 @@ const letter = n => String.fromCharCode(96 + n);
    "0 1 . 1" (AQA science), "1   0" (AQA two-digit numbers set apart), "1 (a)" / "1 (a) (i)" (maths, OCR, Pearson), "1" alone -- and its id is the label as printed with the spaces
    and brackets taken out ("0 1 . 1" → 011, "1 (a)" → 1a), the one rule every imported paper's ids already follow */
 const LABEL = /^\s{0,3}((?:0\s{2,6}\d|\d\s{2,6}\d(?=\s{0,4}\.\s{0,4}\d)|[1-9]\s{2,6}\d(?=\s{2,}[A-Z‘'“\"(])|\d\s?\d?)(?:\s{0,4}\.\s{0,4}\d(?:\s{0,4}\.\s{0,4}\d)?)?)\*?((?:\s*\*?\(\s?(?:[a-z]|[ivx]{2,4})\*?\s?\)|\s{1,6}[a-h](?=\s{2,})|\s{1,6}[ivx]{1,4}(?=\s{2,}))*)(?=\s{2,}\S|\s+[A-Z(]|\s*$)/;
-function parts(text, paperId, loose) {
+/* A MARK SCHEME MAY END ITS NUMBER WITH A FULL STOP ("3. Evaluate ...", OCR's essay schemes): read so only for a paper of whole questions
+   (no parts), since a scheme for parts numbers its marking points "1." "2." (AQA 7402) */
+const LABEL_MS = new RegExp(LABEL.source.replace(')\\*?((?:', ')(?:\\.(?!\\s{0,4}\\d))?\\*?((?:').replace('(?=\\s{2,}\\S|', '(?=(?<=\\.)\\s+\\S|\\s{2,}\\S|'));
+function parts(text, paperId, loose, dotted) {
   const base = 'Q-' + paperId.replace(/^P-/, '') + '-', out = [];
   let cur = null, last = 0, boxed;
   text.split('\n').forEach(line => {
-    let m = LABEL.exec(line);
+    let m = (dotted ? LABEL_MS : LABEL).exec(line);
     /* "1     8   B1": a spaced pair that is not the next question is question 1, then its answer 8 */
     if (m && /^[1-9]\s+\d$/.test(m[1]) && ![last, last + 1].includes(+m[1].replace(/\s/g, ''))) { const f = /^\s*\d/.exec(line)[0]; m = [f, f.trim(), '']; }
     if (m) {
@@ -93,8 +96,10 @@ function words(text) {
 /* a question offered as alternatives ("... [20]  OR  ... [20]") is worth one alternative, not their sum */
 const marksOf = text => { const each = marksEach(text); if (each.length > 1 && each[0] >= 10 && each.every(m => m === each[0])) return each[0]; /* the same essay mark twice: alternatives */
   return Math.max(...text.split(/\n\s*(?:or|either)\s*\n/i).map(marksSum)); };
-const marksEach = text => text.split('\n').map(l => !/total for/i.test(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l)).filter(Boolean).map(m => +m[1]);
-const marksSum = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
+/* "(02)" alone at a line's start is AQA's page tag, never marks */
+const tag = l => /^\(\d\d\)\s*$/.test(l);
+const marksEach = text => text.split('\n').map(l => !/total for/i.test(l) && !tag(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l)).filter(Boolean).map(m => +m[1]);
+const marksSum = text => text.split('\n').reduce((a, l) => { const m = !/total for/i.test(l) && !tag(l) && /[[(](\d{1,2})(?: marks?)?[\])]\s*$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const html = s => s.split('\n').map(l => '<p>' + esc(l) + '</p>').join('');
 /* A PAGE WITH NO TEXT OF ITS OWN (a scan, or words drawn as shapes) is read by OCR and parsed like the rest: a page is OCR'd when its
@@ -122,11 +127,20 @@ async function read(chain, pid) {
   if (!qp) return null;
   const q = parts(pdfText(await fetchTo(qp.url, path.join(CACHE, pid + '.pdf'))), pid);
   const qText = new Map(q.map(x => [x.id, x.text]));
-  /* a mark scheme opens with numbered guidance before its answers: the answers are the run, from a line numbered 1, that reads most parts */
+  /* a mark scheme opens with numbered guidance before its answers: the answers are the run, from a line numbered 1 (or "1."), that reads most of the paper's parts */
   let a = [], runs = [], msLines = [];
+  const whole = q.length > 0 && q.every(x => !x.part);
+  const norm = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), qWords = new Map(q.map(x => [placeOf(x.q, x.part), x.text]));
+  /* a run's worth: the paper's own parts it reads (a numbered guidance list reads none of them), then its length */
+  const qPlaces = new Set(q.map(x => placeOf(x.q, x.part))), score = r => new Set(r.map(x => placeOf(x.q, x.part)).filter(p => qPlaces.has(p))).size + r.length / 1e4;
   if (ms) {
-    const lines = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^[ \t]{1,8}(?=\d)/gm, '').split('\n');
-    lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?![\d.])/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { const r = parts(lines.slice(i).join('\n'), pid, true); runs.push(r); if (r.length > a.length) a = r; } });
+    const lines = pdfText(await fetchTo(ms.url, path.join(CACHE, pid + '.ms.pdf'))).replace(/^[ \t]{15,60}(?=\([a-z]{1,4}\))/gm, '      ').replace(/^[ \t]{1,8}(?=\d)/gm, '')
+      /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
+      .replace(/^(0\d)[ \t]{2,8}(\d)(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2').split('\n');
+    lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { [false].concat(whole ? [true] : []).forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
+      /* a run read with "3." numbers stands only where each part restates its question (a guidance list "1. Refer to ..." does not) */
+      if (dot && !r.filter(x => qPlaces.has(placeOf(x.q, x.part))).every(x => { const f = norm(x.text.split('\n')[0]); return f.length >= 12 && norm(qWords.get(placeOf(x.q, x.part)) || '').includes(f.slice(0, 40)); })) return;
+      runs.push(r); if (score(r) > score(a)) a = r; }); } });
     /* a mark scheme that starts its numbers again (OCR's "1 a" ... "6 a", then "1 b" ... "6 b") reads its other parts in a later run:
        a part with a letter or a dot that the longest run lacks is taken from the run that reads it */
     const have = new Set(a.map(x => placeOf(x.q, x.part)));
@@ -162,7 +176,10 @@ function judge(heldRows, got) {
   const base = heldRows.length > 1 ? prefix.slice(0, prefix.lastIndexOf('-') + 1) : pre;
   /* A PART THE PAPER DOES NOT PRINT ("1.1ii" where the paper has only 1.1): a hand split of a printed part. It is retired (kept,
      inactive, so an answer saved under it stays attached) and its marks count to the printed part it came from. */
-  const place = r => placeOfId(r.row_id.slice(base.length));
+  /* A QUESTION HELD BY ITS NUMBER ALONE where the paper prints only its parts ("01" where AQA 7037 prints 01.1 ... 01.4): the row is its
+     first part, when no other row holds that part. The id stays; only where it is read changes. because: derived */
+  const place0 = r => placeOfId(r.row_id.slice(base.length)), heldAt = new Set(heldRows.map(place0));
+  const place = r => { const p = place0(r); return p && /^\d+$/.test(p) && !byPlace.has(p) && byPlace.has(p + '.1') && !heldAt.has(p + '.1') ? p + '.1' : p; };
   const printedAbove = p => got.filter(x => p !== x.place && p.startsWith(x.place) && !/^\d/.test(p.slice(x.place.length)) && !got.some(y => y.place !== x.place && y.place.startsWith(x.place)))
     .sort((a, b) => b.place.length - a.place.length)[0];
   const map = [], miss = [], retire = [], extra = new Map();
