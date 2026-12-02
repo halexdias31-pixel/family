@@ -301,7 +301,7 @@ function lessonKeep_(got, also) {
 function lessonTell_(saved, me, tutor) {
   /* THE TUTOR IS TOLD, NOT ASKED; the payer gets the receipt (the site's booking card; a child's carries no price). */
   lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: saved.dates[0].slice(0, ISO_DAY_LEN), time: saved.dates[0].slice(ISO_DAY_LEN + 1, ISO_MIN_LEN), location: saved.meet ? 'Online' : (placeNameOf_(placeFindPure_(allPlaces_(), S(saved.placeId), '')) || saved.venue),
-    dates: saved.dates.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: saved.totalPence / 100, requestedTutor: personDisplayName(tutor) }),
+    dates: saved.dates.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: saved.totalPence / 100, requestedTutor: personDisplayName(tutor) }), // because: pays
     personDisplayName(me), saved.id, true);
 }
 function postAddLesson_(body, action, began) {

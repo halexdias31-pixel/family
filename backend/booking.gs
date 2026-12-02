@@ -626,7 +626,7 @@ const dayCode_ = x => (SHARED_SETTINGS.days.find(([c, n]) => { const w = n.toLow
 function slotCodes_(v) {
   const seen = {};
   return S(v).split(',').map(x => norm(x)).filter(x => {
-    if (!/^(m|tu|w|th|f|sa|su)\d{2}$/.test(x) || Number(x.slice(-2)) >= DK_DAY_MIN / 60 || seen[x]) return false;
+    if (!/^(m|tu|w|th|f|sa|su)\d{2}$/.test(x) || Number(x.slice(-2)) >= DK_DAY_MIN / 60 || seen[x]) return false; // because: world
     seen[x] = 1;
     return true;
   });
@@ -643,7 +643,7 @@ function jobCodes_(j) {
   if (!days.length || !raw || !isFinite(from)) return [];
   const hours = Math.max(1, N(j.hours_per_session) || N(config().h) || 2);
   const out = [];
-  days.forEach(d => { for (let h = from; h < from + hours && h < DK_DAY_MIN / 60; h++) out.push(d + String(h).padStart(2, '0')); });
+  days.forEach(d => { for (let h = from; h < from + hours && h < DK_DAY_MIN / 60; h++) out.push(d + String(h).padStart(2, '0')); }); // because: world
   return out;
 }
 
