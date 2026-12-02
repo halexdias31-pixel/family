@@ -14,8 +14,14 @@ const AT = Date.UTC(2026, 10, 20, 10, 0, 0);
 
 /* EVERY FILE APPS SCRIPT RUNS: the .gs files, and the site files both sides share (files.json `../js/x.js`, written as `js/x`), A–Z by that name. */
 const gasName = f => f.replace(/^\.\.\//, '').replace(/\.(gs|js)$/, '');
+/* THE SITE FILES files.json NAMES, each `../js/x.js`, or a glob `../js/x*.js` that takes every piece of x the folder holds (no hand list). */
+const sharedJs = dir => [].concat(...JSON.parse(fs.readFileSync(path.join(dir, 'files.json'), 'utf8')).map(f => {
+  const m = /^\.\.\/js\/([\w-]+)\*\.js$/.exec(f);
+  if (!m) return /^\.\.\/js\/[\w-]+\.js$/.test(f) ? [f] : [];
+  return fs.readdirSync(path.join(dir, '..', 'js')).filter(n => n.startsWith(m[1]) && /^[\w-]+\.js$/.test(n)).sort().map(n => '../js/' + n);
+}));
 const files = dir => fs.readdirSync(dir).filter(f => f.endsWith('.gs'))
-  .concat(JSON.parse(fs.readFileSync(path.join(dir, 'files.json'), 'utf8')).filter(f => /^\.\.\/js\/[\w-]+\.js$/.test(f)))
+  .concat(sharedJs(dir))
   .sort((a, b) => (gasName(a) < gasName(b) ? -1 : gasName(a) > gasName(b) ? 1 : 0));
 
 /* load(opts): the backend's global scope.
@@ -65,4 +71,4 @@ function book() {
   return { tabs, ss, sheet };
 }
 
-module.exports = { load, book, files, GOOGLE, AT };
+module.exports = { load, book, files, sharedJs, GOOGLE, AT };

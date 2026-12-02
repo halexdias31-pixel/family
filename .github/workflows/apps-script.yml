@@ -82,7 +82,7 @@ jobs:
           if [ "${{ github.event_name }}" != "push" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           go=$(CHANGED="$changed" node -e '
-            const shared = require("./backend/files.json").filter(f => f.startsWith("../")).map(f => f.slice(3));
+            const shared = require("./tools/lib/backend-vm.js").sharedJs("backend").map(f => f.slice(3));
             const c = process.env.CHANGED.split("\n").filter(Boolean);
             console.log(c.some(f => f.startsWith("backend/") || f.startsWith("data/settings/") || f.startsWith("tools/") || f.startsWith("css/") || f === ".github/workflows/apps-script.yml" || shared.includes(f)) ? "true" : "false")')
           echo "go=$go" >> "$GITHUB_OUTPUT"
@@ -182,7 +182,7 @@ jobs:
           node -e '
             const fs = require("fs");
             fs.mkdirSync("backend/js", { recursive: true });
-            require("./backend/files.json").filter(f => f.startsWith("../js/")).forEach(f => fs.copyFileSync(f.slice(3), "backend/" + f.slice(3)));'
+            require("./tools/lib/backend-vm.js").sharedJs("backend").forEach(f => fs.copyFileSync(f.slice(3), "backend/" + f.slice(3)));'
           ls backend/js
           test -s backend/cards-gen.gs && test -s js/qaliases.js
           clasp push --force

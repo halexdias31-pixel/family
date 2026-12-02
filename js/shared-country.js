@@ -1,0 +1,161 @@
+/* @family. — js/shared-country.js WHAT A COUNTRY DECIDES (money, place format, days, majority) AND THE TUTOR CARD; named to load before shared-forms (A–Z on the backend): a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: small */
+/* ---------- from js/core.js ---------- */
+const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function text_(key, vars) {
+  const w = WORDS_FILE[key];
+  const s = typeof w === 'string' ? w : key;
+  return vars ? s.replace(/\{(\w+)\}/g, (all, k) => (vars[k] == null ? all : String(vars[k]))) : s;
+}
+/* FORMATS (owner, 8 Nov): one helper each, and check-format fails on a hand-formatted value. Times are 24-hour: 16:00. */
+const fmtTime_ = t => {
+  if (t instanceof Date || typeof t === 'number') { const d = new Date(t); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  const s = String(t ?? '').trim();
+  if (!s) return '';
+  /* A BARE HOUR ("9", a sheet's 16) IS THAT HOUR ON THE DOT. */
+  if (/^\d{1,2}$/.test(s)) return s.padStart(2, '0') + ':00';
+  let h, min;
+  const m = s.match(/(\d{1,2}):(\d{2})\s*([ap]m)?/i);
+  const a = m ? null : s.match(/^(\d{1,2})\s*([ap]m)$/i);
+  if (m) { h = +m[1]; min = +m[2]; if (m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); }
+  else if (a) { h = +a[1] % 12 + (/p/i.test(a[2]) ? 12 : 0); min = 0; }
+  else { const d = new Date(s); if (isNaN(d)) return s; h = d.getHours(); min = d.getMinutes(); }
+  return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+};
+/* A whole-hour span, 24-hour: 09:00–10:00. */
+const fmtHours_ = (a, b) => fmtTime_(a + ':00') + '–' + fmtTime_(b + ':00');
+/* ONE PLURAL (job R, 21 Nov): the word for n of a thing, `many` for an irregular (copy, copies); tools/one-plural.js keeps it the only one. */
+const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
+/* Money always with pence: £12.00, and a minus sign before the pound. */
+/* ONE FORMATTER FOR MONEY (foundation 3): `fmtMoney_(n)` £12.00; `fmtMoney_(n, 'hour')` £12.00/h. A price shown at all is the caller's may_('prices'). */
+/* THE PLACE'S OWN FORMAT (owner queue 29 Nov, 10): a person's or place's country (settings.json schoolYear.country when none) names the Intl locale every date, time, count and sum is said in. */
+/* WHAT EACH PART LOOKS AFTER (consequence pass, 1 Dec; because: persons, lawful): a teacher what serves the teaching, a carer (a family
+   member, a child) what looking after needs, the keeper (an admin) everything keeping needs: roles.serves, by role id, derived at build
+   from `should` and the kinds' ends (tools/kinds.js servesOf; none: all). A field's end is derived (tools/kinds.js fieldEndsOf); '' is who the row is, for everyone. A party to the row (its owner, their family, or named in it) sees it whole. */
+const fieldEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f] : (spec || {}).end || ''; };
+const partSees_ = (part, end) => { const sv = (SHARED_SETTINGS.roles.serves || {})[part || 'guest'];
+  return !end || !sv || sv.indexOf(end) !== -1; };
+const partyTo_ = (data, ids) => { const mine = [].concat(ids || []).filter(Boolean); return !!mine.length && Object.keys(data || {}).some(f =>
+  String((data || {})[f] ?? '').split(',').some(x => mine.indexOf(x.trim()) !== -1)); };
+/* THE AGE OF MAJORITY WHERE A PERSON IS (settings.json majority, by their country; none: schoolYear.country). because: lawful */
+const adultAge_ = c => { const M = SHARED_SETTINGS.majority || {}, a = (M.age || {})[String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase()]; return a == null ? (M.age || {})[SHARED_SETTINGS.schoolYear.country] : a; };
+const locale_ = c => 'en-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase();
+/* MONEY ROUNDS TO ITS CURRENCY'S SMALLEST COIN (settings.json `currency`): the minor unit is Intl's, never a written 100. */
+function minorUnit_(cur) {
+  try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur || SHARED_SETTINGS.currency }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }
+}
+function money_(x, cur) { const k = Math.pow(10, minorUnit_(cur)); return Math.round((Number(x) || 0) * k) / k; }
+function fmtMoney_(n, style, c) {
+  const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency }).format(Math.abs(v));
+  return style === 'hour' ? m + '/h' : m;
+}
+/* THE DAYS OF THE WEEK, Sunday first, as the calendar names them (Intl, en-GB): 4 Jan 1970 was a Sunday, day 3 after the epoch. because: world:standards */
+const WEEKDAYS_ = Array.from({ length: 7 }, (_, i) => new Date((i + 3) * 864e5).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }));
+const MON_FIRST_ = WEEKDAYS_.slice(1).concat(WEEKDAYS_.slice(0, 1));
+/* Days of the week, short, Monday first: Mon Tue Wed Thu Fri Sat Sun (the calendar's three-letter abbreviation). because: world:standards */
+const DAYS_SHORT = MON_FIRST_.map(d => d.slice(0, 3));
+const fmtDay_ = v => {
+  if (v instanceof Date) return isNaN(v) ? '' : DAYS_SHORT[(v.getDay() + 6) % 7];
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? '').trim());
+  if (iso) return fmtDay_(new Date(+iso[1], +iso[2] - 1, +iso[3]));
+  const s = String(v ?? '').trim().toLowerCase();
+  const pre = { m: 0, tu: 1, w: 2, th: 3, f: 4, sa: 5, su: 6 };
+  if (s in pre) return DAYS_SHORT[pre[s]];
+  const i = DAYS_SHORT.findIndex(d => s.slice(0, 3) === d.toLowerCase());
+  return i === -1 ? String(v ?? '') : DAYS_SHORT[i];
+};
+/* Dates always DD/MM/YY (08/11/26), from a Date, ms, ISO or an already-British string. */
+const fmtDmy_ = v => {
+  if (v instanceof Date || typeof v === 'number') { const d = new Date(v); return isNaN(d) ? '' : `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(-2)}`; }
+  const s = String(v ?? '').trim();
+  if (!s) return '';
+  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (iso) return `${iso[3].padStart(2,'0')}/${iso[2].padStart(2,'0')}/${iso[1].slice(-2)}`;
+  const m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);   // already DD/MM/YYYY
+  if (m) { const y = m[3].slice(-2); return `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${y}`; }
+  const d = new Date(s);
+  return isNaN(d) ? s : fmtDmy_(d);
+};
+function fmtDate_(v, style, b) {
+  if (style === 'time') return fmtTime_(v);
+  if (style === 'day') return fmtDay_(v);
+  if (style === 'hours') return fmtHours_(v, b);
+  return fmtDmy_(v);
+}
+function dateOf_(v, keepTime) {
+  if (v == null || v === '') return null;
+  let d = null;
+  if (v instanceof Date) d = new Date(v.getTime());
+  else if (typeof v === 'number') d = v > 0 ? new Date(v) : null;
+  else {
+    const t = String(v).trim();
+    const at = (y, mo, da, h, mi, se) => {
+      const x = new Date(y, mo - 1, da, +(h || 0), +(mi || 0), +(se || 0));
+      return x.getFullYear() === y && x.getMonth() === mo - 1 && x.getDate() === da ? x : null;
+    };
+    const iso = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[\sT]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/i);
+    const dmy = t.match(/^(?:[A-Za-z]+,?\s+)?(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})(?:[\s,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    /* A day written inside other words ("25/10/2026 (half term)"); never the tail of an ISO date, which once read 2026-10-25 as 26/10/25. */
+    const loose = !iso && !dmy && t.match(/(?:^|[^\d\/\-.])(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?![\d\/\-.])/);
+    if (iso && iso[7]) d = new Date(t);
+    else if (iso) d = at(+iso[1], +iso[2], +iso[3], iso[4], iso[5], iso[6]);
+    else if (dmy) d = at(dmy[3].length === 2 ? 2000 + (+dmy[3]) : +dmy[3], +dmy[2], +dmy[1], dmy[4], dmy[5], dmy[6]);
+    else if (loose) d = at(loose[3].length === 2 ? 2000 + (+loose[3]) : +loose[3], +loose[2], +loose[1]);
+    else if (!/[A-Za-z]/.test(t)) d = null;            // digits we cannot read day-first: never new Date()'s month-first guess
+    else d = new Date(t);                              // a sheet's Date as text ("Sun Oct 25 2026 …"), "25 Oct 2026"
+  }
+  if (!d || isNaN(d)) return null;
+  if (!keepTime) d.setHours(0, 0, 0, 0);
+  return d;
+}
+/* The site's one time zone, data/settings/settings.json `tz`; read when asked, so the backend's file order never matters. */
+const tz_ = () => SHARED_SETTINGS.tz;
+/* yyyy-mm-dd of that instant (now when none) in the one time zone: the day on a London wall, whatever the machine's clock says. */
+function todayIso_(at) {
+  const d = at == null ? new Date() : (at instanceof Date ? at : new Date(at));
+  return new Intl.DateTimeFormat('en-CA', { timeZone: tz_(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+/* ---------- ONE PERSON ROW, ONE TUTOR CARD (owner, 17 Nov): the server's `tutorOut_` and the site's `cardPatchTutor_` both read a row by this. */
+/* Shared with the backend (js/shared.js). A row is the sheet's (`jobs` JSON, `photos` piped) or the form's (`job_N_*`, `photos_N`). */
+/* because: world:isced (ages in their order) */
+function ageRank_(v) {
+  const s = String(v ?? '').trim();
+  if (!s) return null;
+  if (/^adults?$/i.test(s) || /^18\s*\+$/.test(s)) return Infinity;
+  if (!/^\d{1,3}$/.test(s)) return NaN;
+  return Number(s) || null;
+}
+function ageOut_(v) {
+  const n = ageRank_(v);
+  return n === Infinity ? 'Adults' : (n == null || isNaN(n)) ? '' : n;
+}
+function tutorCardOf_(r, max) {
+  const S = v => String(v ?? '').trim();
+  /* because: number (a money cell read as a number) */
+  const N = v => { const x = parseFloat(String(v ?? '').replace(/[£$,\s]/g, '')); return isNaN(x) ? 0 : x; };
+  const m = max || {}, keys = Object.keys(r || {});
+  let jobs = [];
+  if ('jobs' in r) { try { jobs = JSON.parse(S(r.jobs) || '[]'); } catch (err) { jobs = []; } }
+  else jobs = keys.map(k => (/^job_(\d+)_role$/.exec(k) || [])[1]).filter(Boolean).sort((a, b) => a - b)
+    .map(n => ({ role: r['job_' + n + '_role'], where: r['job_' + n + '_where'], from: r['job_' + n + '_from'], to: r['job_' + n + '_to'] }));
+  const face = S(r.photo);
+  const photos = 'photos' in r ? S(r.photos).split('|')
+    : keys.filter(k => /^photos_\d+$/.test(k)).sort((a, b) => a.slice(7) - b.slice(7)).map(k => r[k]);
+  return {
+    image: S(r.photo), mediaUrl: S(r.video), videoFile: S(r.video_file),
+    jobs: (Array.isArray(jobs) ? jobs : []).map(o => ({ role: S((o || {}).role), where: S((o || {}).where), from: S((o || {}).from), to: S((o || {}).to) }))
+      .filter(o => o.role || o.where).slice(0, m.jobs || Infinity),
+    /* THE OTHER PHOTOGRAPHS, links only, without the face. */
+    photos: photos.map(S).filter((v, i, all) => /^https?:\/\//i.test(v) && v !== face && all.indexOf(v) === i).slice(0, m.photos || Infinity),
+    /* NO ADJECTIVES, HEADLINE OR TYPED YEARS (owner, 30 Nov): no family's booking decision uses them; experience is derived (tutorOut_ `since`). */
+    /* WHERE THEY TEACH: their town and how far they travel, beside the venues they picked (tutorOut_ `venues`). */
+    town: S(r.town), travelKm: N(r.travel_km),
+    rate: N(r.rate_per_hour),
+    /* 0 means "no limit set"; blank means "no view", and the smallest real booking is one student for one hour. */
+    minStudents: N(r.min_students) || 1, maxStudents: N(r.max_students),
+    minHours: N(r.min_hours) || 1, maxHours: N(r.max_hours),
+    ageMin: ageOut_(r.age_min), ageMax: ageOut_(r.age_max),
+    extraSeat: N(r.extra_seat_rate),
+    /* THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov), read by core-price.js `tutorMult_`. */
+    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult)
+  };
+}
