@@ -197,11 +197,11 @@ function moveJoinRefusal_(j, jobId, role, me, before, body) {
 /* THE NEW TERMS AN Edit OR Request CARRIES, written to the job's cells — never a price: only `serverPrice_` makes one (owner, 17 Nov). */
 function moveEdits_(t, j, act, body) {
   if ((act === ACT.EDIT || act === ACT.REQUEST) && body.edits) {
-    const MAP = { subject:'subject', level:'level', day:'weekday', time:'start_time',
-                  venue:'venue', students:'max_students' };
+    /* AN EDIT NAMES THE JOB'S OWN COLUMNS (the schema's words, no second name for them). */
+    const MAY = ['subject', 'level', 'weekday', 'start_time', 'venue', 'max_students'];
     Object.keys(body.edits).forEach(k => {
-      const f = MAP[k], v = body.edits[k];
-      if (f && v !== '' && v != null) setCell(t, j, f, k === 'time' ? fmtTime(v) : v);
+      const v = body.edits[k];
+      if (MAY.indexOf(k) !== -1 && v !== '' && v != null) setCell(t, j, k, k === 'start_time' ? fmtTime(v) : v);
     });
   }
 }
@@ -378,7 +378,7 @@ function postLessons_(body, action, began) {
      the place before it that day, else home (placeLeads_). */
   const nextOf = ls => lessonOccurPure_(ls, S(ls.end) || lsIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN)).map(a => S(a).slice(0, ISO_MIN_LEN)).find(a => a >= now) || ''; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const days = [];
-  for (let d = 0; d < 15; d++) days.push(lsIso_(Math.floor(Date.now() / 6e4) + d * 1440).slice(0, ISO_DAY_LEN)); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  for (let d = 0; d < 15; d++) days.push(lsIso_(Math.floor(Date.now() / 6e4) + d * 1440).slice(0, ISO_DAY_LEN));
   allLessons_().forEach(x => { const n = x.ls.placeId ? nextOf(x.ls) : ''; if (n && days.indexOf(n.slice(0, ISO_DAY_LEN)) < 0) days.push(n.slice(0, ISO_DAY_LEN)); });
   const leads = placeLeads_(placeEventsOn_(days, []));
   allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;

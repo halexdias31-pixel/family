@@ -32,7 +32,9 @@ function getCalendar_(meAskedId, viewerIsAdmin, vis, payload) {
     payload.exams.forEach(x => { examOn[S(x.personId) + '|' + S(x.date)] = true; });
     read(TAB.people).rows.forEach(r => {
       if (!maySee(r.person_id)) return;
-      [['exam_small_date', 'mock', 'Small exam'], ['exam_big_date', 'exam', 'Big exam']].forEach(([col, kind, label]) => {
+      /* THE COLUMN NAMES THE EXAM: exam_small_date is the Small exam. */
+      ['exam_small_date', 'exam_big_date'].forEach(col => {
+        const size = col.split('_')[1], kind = 'exam', label = size[0].toUpperCase() + size.slice(1) + ' exam';
         const d = sheetDate(r[col]);
         if (!d) return;
         const k = S(r.person_id) + '|' + fmtDate(d);

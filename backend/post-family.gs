@@ -80,7 +80,8 @@ function postFindChild_(body, action, began) {
   try {
     const c = CacheService.getScriptCache(), ck = 'FINDCHILD:' + S(me.person_id);
     const n = Number(c.get(ck) || 0);
-    if (n >= 20) return jsonOut({ error: 'That is a lot of looking — try again in a few minutes.' });
+    if (n >= 20) return jsonOut( // because: should (a child is found by handle only by those who know it; guessing many handles is not knowing one)
+      { error: 'That is a lot of looking — try again in a few minutes.' });
     c.put(ck, String(n + 1), 600);
   } catch (e) { /* a broken counter lets the look through rather than block it */ }
   const want = S(body.handle).replace(/^@/, '').trim();

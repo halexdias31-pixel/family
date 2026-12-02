@@ -82,7 +82,7 @@ function markNorm_(s) {
 }
 /* A RAISED RUN IS A POWER, 10⁻¹⁴ as 10^-14 and 10²³ as 10^23, as the keypad stores it. */
 const MARK_SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
-/* The words a unit is spelt in, each to the one symbol markNorm_ keeps. */
+/* The words a unit is spelt in, each to the one symbol markNorm_ keeps (the SI Brochure's names and symbols). because: world:standards */
 const MARK_SYNONYMS = { degree: '°', degrees: '°', deg: '°', percent: '%' };
 /* ---------- OPTIONS ARE READ, AND THE ANSWER IS TYPED (owner, 9 Nov): one typed box for every part; the options are listed A, B, C to type. */
 const CHOICE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';

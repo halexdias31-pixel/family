@@ -160,7 +160,7 @@ function libExtrasBooks_(d, extra) {
     d.textbooks = order.map(id => books[id]).filter(b => b.name)
       .map(b => Object.assign(b, { chapters: b.chapters.sort((p, q) => p.n - q.n).map(c => {
         /* A CHAPTER'S OWN CELL WINS, a blank one takes the cover's. `own` goes once it is read. */
-        ['subject', 'level', 'keystage', 'board', 'spec'].forEach(k => { c[k] = c.own[k] || b[k] || ''; });
+        Object.keys(c.own).forEach(k => { c[k] = c.own[k] || b[k] || ''; });
         c.bookId = b.id;
         c.anims = sa[b.id + '#' + c.n] || [];
         delete c.own;

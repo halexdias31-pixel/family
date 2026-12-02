@@ -182,7 +182,8 @@ function cardChoice_(o) {
   if (o.box) { const b = o.box;
     const at = `${b.id ? ` id="${esc(b.id)}"` : ''} class="${esc(b.cls || '')}" inputmode="${esc(b.inputmode || 'text')}" autocomplete="${esc(b.autocomplete || 'off')}"
   autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${esc(b.enterkeyhint || 'next')}"${!b.autocomplete || b.autocomplete === 'off' ? ' data-1p-ignore data-lpignore="true"' : ''} aria-label="${esc(b.label || '')}"${b.placeholder ? ` placeholder="${esc(b.placeholder)}"` : ''}`
-      + ['min', 'max', 'step'].map(k => (b[k] != null && b[k] !== '' ? ` ${k}="${esc(String(b[k]))}"` : '')).join('');
+      + ['min', 'max', 'step'].map( // because: world:standards (HTML's number-input attributes)
+        k => (b[k] != null && b[k] !== '' ? ` ${k}="${esc(String(b[k]))}"` : '')).join('');
     if (b.lines) return `<label class="counted row${o.look ? ' ' + esc(o.look) : ''}"><textarea${at} rows="${esc(String(b.lines))}">${esc(b.value || '')}</textarea></label>`;
     return answerBox_(`${at} type="${esc(b.type || 'text')}" value="${esc(b.value || '')}"`, o.look || ''); }
   const d = o.data || {};
@@ -363,7 +364,7 @@ function cardLetter_(spec) {
   const parts = { pic: cut.pic ? mark(spec.marked && 'pic') + `<div style="${st('pic')}">${cut.pic}</div>` : '', head: spec.name ? mark(spec.marked && 'head') + p('head', cardRuns_(spec.name)) : '',
     tags: tags.length ? mark(spec.marked && 'tags') + `<div style="${st('tags')}">${tags.map(tag).join(' ')}</div>` : '', lines: (cut.lines || '') + (spec.body || []).map(block).join('') };
   return `<table role="presentation" class="kc" width="100%" cellpadding="0" cellspacing="0" border="0" style="${st('card')}"><tr><td style="${st('cell')}">`
-    + ['pic', 'head', 'tags', 'lines'].map(k => parts[k]).join('') + '</td></tr></table>';
+    + Object.values(parts).join('') + '</td></tr></table>';
 }
 /* EACH CARD KIND'S BUILDER: `cardKind_('kind', x => spec)`; findCard draws a registered kind from its spec (check-card-spec runs each one). */
 const CARD_KINDS = {};

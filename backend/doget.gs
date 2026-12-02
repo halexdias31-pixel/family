@@ -214,6 +214,7 @@ function getKeepAndSend_(payload, cacheKey) {
     /* AND NO PRICE TO A CHILD (398) — kept per viewer, so a child's kept body is a child's. */
     try { kidPricesOff_(payload); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
     const fresh = {};
+    /* what freshFor_ makes per viewer, never kept in a body a role shares. because: should */
     ['submissions', 'favLinks', 'setup', 'claudeNotes'].forEach(k => { fresh[k] = payload[k]; delete payload[k]; });
     const body = JSON.stringify(payload);
     cachePut_(cacheKey, body);
