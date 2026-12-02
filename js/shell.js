@@ -1,25 +1,15 @@
 /* @family. — js/shell.js THE SHELL (owner, 1 Dec: chop the trunk): every kind's records from the payload (its own name or its sheet's tab,
    kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
-const STUFF = { filters: [], at: 0, list: false, span: null, pick: '', make: '' };
-/* A PERSON NOTICES ONLY A FEW THINGS AT ONCE (persons; settings.json `notice.few`, Cowan 2001): no view shows more chips or cards than that.
-   EVERY CHOICE IS ABOUT THE THINGS THEMSELVES (should, 2 Dec): never a More or a page. A row of more than a few is grouped by what its values
-   share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), each group said by that; with no share, or one only, by an
-   order that means something to a person (names A–Z, numbers, dates) into a few runs said first – last. A group, chosen, is the row again,
-   smaller (`span`); never a run across things unlike. because: should+persons */
-const FEW_ = () => (SHARED_SETTINGS.notice || {}).few || 1;
-const cutOf_ = l => { const n = FEW_(), size = Math.ceil(l.length / n), out = []; for (let i = 0; i < l.length; i += size) out.push(l.slice(i, i + size)); return out; };
+const STUFF = { filters: [], pick: '', make: '' };
+/* A PERSON LOOKS OVER A SET IN TURNS (persons, refined 2 Dec: notices only a few things at once, and noticing takes time, so a person
+   looks over many in turns): the site never hides a choice to fit a count, never a More or a page. Every choice shows, ordered by what its
+   values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
+   a person (names A-Z, numbers, dates), so the eye finds the one it wants. because: should+persons */
 const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
-/* THE GROUPS: shared first (groups of groups, cut in their own order, said by their names when two or three, else first – last); else A–Z runs. because: should+persons */
-const groupsOf_ = (l, say, share) => { if (Array.isArray(share)) { let first = null; for (const sh of share) { const r = groupsOf_(l, say, sh); if (r.shared && !r.cut) return r; if (r.shared && !first) first = r; } if (first) return first; return groupsOf_(l, say, null); }
-  const g = new Map(); if (share) l.forEach(v => { const h = share(v); if (!h) return; if (!g.has(h.k)) g.set(h.k, { say: h.say, at: h.at, vals: [] }); g.get(h.k).vals.push(v); });
-  const all = [...g.values()], none = l.filter(v => !share || !share(v));
-  if (all.length > 1 && !none.length) { all.sort((x, y) => (x.at || 0) - (y.at || 0) || String(x.say).localeCompare(String(y.say))); /* because: should+persons */
-    return Object.assign(all.length <= FEW_() ? all : Object.assign(cutOf_(all).map(r => ({ say: r.length <= 3 ? r.map(x => x.say).join(' · ') : r[0].say + ' – ' + r[r.length - 1].say, vals: [].concat(...r.map(x => x.vals)) })), { cut: true }), { shared: true }); } /* because: should+persons */
-  return cutOf_(l.slice().sort(byName_(say))).map(r => ({ say: r.length > 1 ? say(r[0]) + ' – ' + say(r[r.length - 1]) : say(r[0]), vals: r })); };
-/* THE ROW NOW: the chosen group of this row (`of`), else the whole; a few or fewer are themselves, else their groups. */
-const rowOf_ = (of, l, key, say, share) => { const s = STUFF.span && STUFF.span.of === of ? l.filter(v => STUFF.span.keys.indexOf(key(v)) !== -1) : l;
-  return s.length > FEW_() ? { runs: groupsOf_(s, say, share) } : { some: s }; };
-const runPart_ = (of, runs, key) => runs.map(r => '<button type="button" data-do="span" data-of="' + esc(of) + '" data-keys="' + esc(JSON.stringify(r.vals.map(key))) + '">' + esc(r.say) + '</button>').join(' ');
+const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
+  return l.slice().sort((a, b) => (at(a) - at(b)) || byName_(say)(a, b) || 0); };
+/* THE ROW: all of it, in order. because: should+persons */
+const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
 /* WHAT A FACET'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
 const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
   if (f.field === 'kindLabel') { const end = {}, kinds = {}; items.forEach(x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; end[kindSay_(x)] = e; (kinds[e] = kinds[e] || new Set()).add(kindSay_(x)); });
@@ -135,33 +125,27 @@ function paint() {
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
   const asking = !USER && SIGN.step === 'pin';
   if (!asking) { learnLoad_(); learnSeed_(); }
-  const all = asking ? [] : stuffItemsBuild_(), items = joinedOf_(kept_(all)), f = items.length > FEW_() ? nextFacet(items) : null; /* NO QUESTION WHEN ALL FIT: what is in view, a few or fewer, is shown, never asked about; the question would cost notice and save none. because: word:notice (a person can notice only a few things at once) */
+  const all = asking ? [] : stuffItemsBuild_(), items = joinedOf_(kept_(all)), f = items.length > 1 ? nextFacet(items) : null; /* the next menu while it still splits what is in view. because: should */
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
-  /* MORE CARDS THAN A FEW: the next question instead; with none left, their runs. because: should+persons */
-  const cards = f ? { some: items.length > FEW_() ? [] : items } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || []; /* because: word:notice (a person can notice only a few things at once) */
+  /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
+     card there, together, in order. No one-at-a-time stepping, no list. because: should+persons */
+  const cards = f ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || [];
   learnWords_(shown);
   const same = cardSame_(shown); /* because: word:notice (a person can notice only a few things at once) */
-  /* ONE QUESTION AT A TIME (least-noticing; persons: a person does one thing now, for its end): once every card in view asks an answer, the
-     current one alone with its box, and Next to the one after; the list a tap away. because: word:notice (a person can notice only a few things at once), persons */
   const picked = STUFF.pick ? all.find(x => pickKey_(x) === STUFF.pick) : null; if (STUFF.pick && !picked) STUFF.pick = '';
-  const one = !picked && !STUFF.list && items.length > 1 && items.every(x => learnAsk_(x)) ? items[STUFF.at % items.length] : null;
-  if (one) learnWords_([one]);
   /* THE SITE'S NAME only where a person meets it, signed out and not answering; once signed in, or at work on a question, they know where they are. because: word:notice (notices only a few things at once; does one thing now) */
-  const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = !!USER || !!one;
-  s.innerHTML = signRow_(!!one)
+  const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = !!USER;
+  s.innerHTML = signRow_(false)
     + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(chipName_(all, { field: x.field }, x.value)) + ' ×</button>').join(' ') + '</p>' : '')
     + allowsPart_()
     /* THE CHOSEN RECORD IS A CHIP, underlined, ×: the view is that one record and what follows from it. because: word:choice */
     + (picked ? '<p class="chips"><button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + ' ×</button></p>' + card_(picked, [], false, true) : '')
-    + (STUFF.span ? '<p class="chips"><button type="button" data-do="unspan" aria-pressed="true">' + esc(STUFF.span.say) + ' ×</button></p>' : '')
-    + (!picked && f ? (r => '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + (r.runs ? runPart_(f.field, r.runs, spellKey_)
-      : r.some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ')) + '</p>')(rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items))) : '')
+    + (!picked && f ? (r => '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + r.some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ') + '</p>')(rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items))) : '')
     /* the first screenful only, so a phone draws at once. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     + (picked ? '' : [...new Set(shown.map(x => x.kind))].map(newPart_).join(''))
-    + (picked ? '' : one ? '<p class="chips"><span>' + (STUFF.at + 1) + ' / ' + items.length + '</span> <button type="button" data-do="next">' + esc(text_('next')) + ' ›</button> <button type="button" data-do="list">' + esc(text_('list')) + '</button></p>' + card_(one, same, true)
-      : cards.runs ? '<p class="chips">' + runPart_('cards', cards.runs, pickKey_) + '</p>' : shown.map(x => card_(x, same)).join(''));
+    + (picked ? '' : shown.map(x => card_(x, same)).join(''));
 }
 /* A CARER LETS A CHILD SEE ONLY WHAT IS CHOSEN (persons: a child chooses within what those who look after them allow): with Find's choices
    made, each of their children (payload `family`, relation child) is a chip that keeps those choices as the child's limits; a child with
@@ -186,15 +170,11 @@ const DO_ = {
   make: el => { STUFF.make = el.dataset.k; paint(); },
   unmake: () => { STUFF.make = ''; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
+  'sign-undigit': () => { if (!SIGN.busy) { SIGN.pin.pop(); paint(); } },
   allow: el => allowSet_(el),
   signout: () => signOut_(),
-  /* NEXT ONLY MOVES ON: the site never asks a wrong answer again by itself; the person's own past answers stay on their cards. because: should (a person chooses their own way) */
-  next: () => { STUFF.at++; paint(); },
-  list: () => { STUFF.list = true; paint(); },
-  span: el => { STUFF.span = { of: el.dataset.of, keys: JSON.parse(el.dataset.keys), say: el.textContent }; paint(); },
-  unspan: () => { STUFF.span = null; paint(); },
-  filter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.at = 0; STUFF.span = null; STUFF.list = false; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
-  unfilter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.at = 0; STUFF.span = null; STUFF.list = false; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
+  filter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
+  unfilter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: word:child+word:become (should asks that a child taught grows as much as possible) */
   answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },

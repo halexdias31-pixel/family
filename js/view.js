@@ -23,8 +23,8 @@ function nextFacet(items) {
     const n = new Map(), per = []; let covered = 0, k = 0;
     /* because: word:derive (least work: code does it, not a person) */
     for (const x of items) { const l = [...new Set(facetOwn_(facet, x).map(spellKey_))], w = wt[k++]; per.push(l); if (!l.length) continue; covered += w; l.forEach(v => n.set(v, (n.get(v) || 0) + w)); }
-    /* A QUESTION ONLY WHERE IT SAVES NOTICE: the cards it sorts must be more than a few; a few or fewer are shown as they are. because: word:notice (a person can notice only a few things at once) */
-    if (n.size < 2 || covered <= FEW_() || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
+    /* A QUESTION ONLY WHERE IT SPLITS: it sorts more than one card. because: should+persons */
+    if (n.size < 2 || covered < 2 || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
     let h = 0; n.forEach(c => { const p = c / covered; h -= p * Math.log2(p); });
     if (!full && Math.abs(covered - whole) > 1e-6) return;
     live.push({ facet, rank, per, size: n.size, covered, h });
