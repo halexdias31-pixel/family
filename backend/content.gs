@@ -313,7 +313,7 @@ function inboxPart_(b) {
   if (start < 0 || start + bytes.length > size) throw new Error('That part does not fit the file.');
   const mime = /^[\w.+-]+\/[\w.+-]+$/.test(S(b.mime)) ? S(b.mime) : 'application/octet-stream';
   const cache = CacheService.getScriptCache();
-  const key = 'inbox:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, batch + '|' + S(b.rel) + '|' + S(b.upload))).slice(0, 40);
+  const key = 'inbox:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, batch + '|' + S(b.rel) + '|' + S(b.upload)));
   const auth = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
   let url = start ? cache.get(key) : '';
   if (!start) {
