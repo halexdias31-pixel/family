@@ -371,7 +371,7 @@ const DOB_FIELDS = ['dob_d', 'dob_m', 'dob_y'];
 const DOB_FIELD = /^dob_[dmy]$/;
 
 /* ---------- AND THE COLUMNS THAT ARE EDITED AS A DATE PICKER RATHER THAN AS TEXT § */
-const DATE_COLS = ['exam_small_date', 'exam_big_date'];
+const DATE_COLS = KIND_PAGES.person.groups.dates;
 /* ---------- NINE TILL NINE, THE SAME SPAN AS THE BOOKING GRID (owner, 11 Nov; codes extended, never renumbered) § */
 const AVAIL_HOURS = SHARED_SETTINGS.hours;
 
@@ -526,7 +526,9 @@ const AVATAR_ITEMS = [
 ];
 
 /* ---------- THE FOUR FIELDS THAT ARE THE QUOTE § */
-const PRICING_FIELDS = ['rate_per_hour', 'extra_seat_rate', 'max_students', 'min_students'];
+/* THE PROFILE FIELD GROUPS ARE kinds/person.json `groups` (KIND_PAGES, cards-gen.gs); none is typed here. because: once */
+const PERSON_GROUPS = KIND_PAGES.person.groups;
+const PRICING_FIELDS = PERSON_GROUPS.quote;
 /* AN EXTRA SEAT COSTS AT MOST WHAT THE FIRST STUDENT DOES (620): the tutor's share of it, 0 to 1 of the rate. */
 const SEAT_RATE_MAX = 1;
 
@@ -535,54 +537,25 @@ const SEAT_RATE_MAX = 1;
 const MANAGER_FIELD = 'manager';
 
 /* ---------- THE AGES A TUTOR MAY SAY THEY TEACH, AS ONE LIST THE FORM AND THE RULE BOTH READ § */
-const AGE_FIELDS = ['age_min', 'age_max'];
+const AGE_FIELDS = PERSON_GROUPS.ages;
 const AGE_OPTIONS = ['4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18',
                      'Adults'];
 
 /* ---------- HOW LONG A SESSION WITH THEM IS, SHORTEST TO LONGEST — WRITABLE SINCE docs/history/330 § */
-const SESSION_FIELDS = ['min_hours', 'max_hours'];
+const SESSION_FIELDS = PERSON_GROUPS.session;
 const SESSION_OPTIONS = ['1', '2', '3', '4', '5', '6'];
 
-/* ---------- WHAT A TUTOR/CLIENT MAY EDIT § */
-const PROFILE_GROUPS = {
-  /* ---------- EIGHT PAGES, NOT TWELVE § */
-  /* THE AGE RANGE IS HERE, AFTER THE YEARS OF EXPERIENCE, and not on the rate page beside the group size it looks like: § */
-  /* NO HEADLINE, ADJECTIVES OR TYPED YEARS (owner, 30 Nov): the tutor card shows only the facts a booking decides by; experience is derived. */
-  'About you':   ['first_name','last_name'].concat(AGE_FIELDS, ['favourite_colour']),
-  /* ---------- CONTACT IS SECOND NOW, AND THE ORDER OF THIS OBJECT IS THE ORDER OF THE COLUMN § */
-  /* ---------- CONTACT SECOND, AND FOR A TUTOR IT IS ONE PAGE WITH WHERE NOW § */
-  'Contact & address': ['email','phone','date_of_birth','city','town','borough','postcode','address','travel_km','travel_mode',
-                        /* THE VENUES THEY ARE HAPPY AT — a form name over `venues.tutors_happy_here`,
-                           not a column here; see `venuesWrites_` in core.gs. */
-                        'venues_ok'],
-  /* ---------- THE PHOTOGRAPHS, ON A PAGE OF THEIR OWN § */
-  /* THE INTRO VIDEO IS UPLOADED, NOT LINKED (8 Nov): `videoPart`, so `video` is no box here. */
-  'Photos': ['photo'].concat(PHOTO_FIELDS),
-  /* THE QUOTE, THEN HOW LONG A SESSION IS — `SESSION_FIELDS`' note says why they share a page and not a clock. */
-  /* AND THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov). */
-  'Your rate and group size': PRICING_FIELDS.slice()
-                                .concat(['subject_mult', 'level_mult'], SESSION_FIELDS, [MANAGER_FIELD]),
-  /* WHAT YOU TEACH, WHAT YOU ARE STUDYING AND ANYTHING ELSE — one page, because they are the
-     three answers to "what do you know". `Qualifications` beside it is the graded list. */
-  /* ---------- WHAT YOU SPECIALISE IN, THEN WHAT ELSE YOU TEACH § */
-  /* ---------- AND THEN THE PAGE WENT § */
-  /* ---------- ONE PAGE FOR ALL THREE, NOT THREE PAGES WITH A SAVE EACH § */
-  'Qualifications': QUAL_FIELDS,
-  /* CURRENT AND PAST JOBS, added one line at a time like the qualifications (8 Nov). */
-  'Jobs': JOB_FIELDS,
-  'Availability': AVAIL_DAYS.reduce((a, [p]) => a.concat(AVAIL_HOURS.map(h => p + String(h).padStart(2,'0'))), []),
+/* ---------- WHAT A TUTOR/CLIENT MAY EDIT: kinds/person.json `pages` (tutor, client, student), each `@name` a group there or one computed here. because: once */
+const PAGE_PARTS_ = () => ({ photos: PHOTO_FIELDS, quals: QUAL_FIELDS, jobs: JOB_FIELDS, manager: [MANAGER_FIELD],
+  availability: AVAIL_DAYS.reduce((a, [p]) => a.concat(AVAIL_HOURS.map(h => p + String(h).padStart(2,'0'))), []) });
+const pagesOf_ = (kind, who) => {
+  const parts = PAGE_PARTS_(), G = KIND_PAGES[kind].groups || {}, P = KIND_PAGES[kind].pages[who];
+  return Object.keys(P).reduce((o, page) => { o[page] = P[page].reduce((a, f) => a.concat(f[0] !== '@' ? [f]
+    : (G[f.slice(1)] || parts[f.slice(1)] || (() => { throw new Error('pages: no group ' + f); })())), []); return o; }, {}); // because: once
 };
-const CLIENT_GROUPS = {
-  'About you': ['first_name','last_name','photo'],
-  /* The address, because a printed copy has to go somewhere. § */
-  'Contact & address': ['email','phone','city','town','borough','postcode','address'],
-};
-const STUDENT_GROUPS = {
-  /* ---------- THE TWO EXAMS ARE ON THE FIRST PAGE NOW § */
-  /* A child is a person, said once: the client's own fields, with their date of birth and their two exams. because: persons */
-  'About you': CLIENT_GROUPS['About you'].concat('date_of_birth', 'exam_small_date', 'exam_big_date'),
-  'Contact & address': CLIENT_GROUPS['Contact & address'],
-};
+const PROFILE_GROUPS = pagesOf_('person', 'tutor');
+const CLIENT_GROUPS = pagesOf_('person', 'client');
+const STUDENT_GROUPS = pagesOf_('person', 'student');
 /* `RESOURCE_GROUPS` WAS HERE — the seven sections of the admin form that relabelled a paper, and `RESOURCE_EDITABLE` was its flattened allow-list. § */
 
 /* ONE map: which list in `options` fills a field's dropdown. § */
@@ -604,22 +577,12 @@ const FIELD_FIXED = { age_min: AGE_OPTIONS, age_max: AGE_OPTIONS,
                       get travel_mode() { return travelModeField_().options; } }; // because: once
 /* `RESOURCE_OPTIONS` WAS AN ALIAS FOR `FIELD_OPTIONS`, kept because the resource form read it under that name. § */
 
-const VENUE_GROUPS = {
-  'Details':  ['name','description','photo','link'],
-  /* The coordinates are not here. They are derived from the postcode and overwritten by the
-     geocoder, so a hand-typed one would be silently replaced — which is worse than not offering
-     the field at all. */
-  'Where':    ['postcode','borough','city','town'],
-  'Capacity & booking': ['max_students','min_students','notice_days'],
-  /* The room, and the journey to it. Two costs of the same booking, edited together because
-     that is how somebody thinks about a venue: what does this place cost me. */
-  'Rate':     ['cost_per_hour'],
-};
+const VENUE_GROUPS = pagesOf_('venue', 'venue');
 const flat = g => Object.keys(g).reduce((a, k) => a.concat(g[k]), []);
 const PROFILE_EDITABLE = [...new Set([].concat(flat(PROFILE_GROUPS), flat(CLIENT_GROUPS), flat(STUDENT_GROUPS)))];
 // Admin-only. `role` decides what someone can see and do, so it can't be self-served — and it's a
 // comma list, because holding two roles is normal rather than an exception.
-const PROFILE_READONLY = ['dbs_checked', 'role'];
+const PROFILE_READONLY = PERSON_GROUPS.readonly;
 
 /* WHAT A PERSON MAY CALL THEMSELVES `handle` IS NOT IN `PROFILE_EDITABLE` AND MUST NOT BE. § */
 
