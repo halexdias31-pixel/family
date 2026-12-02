@@ -49,6 +49,11 @@ function app() {
   return APP;
 }
 const LEVEL_TABLE = () => app().LEVEL_TABLE;
+/* THE ONE SUBJECT LIST (tools/subjects.js: DfE KS1–KS3, Ofqual KS4 up, off-ladder from their own sources), read from its generated block
+   in js/shared.js with the curriculum's own short names (Maths): a subject cell holds one of these, never a paper's name, a heading
+   ("Subject content – Biology") or a topic. because: should (least work: code does it, not a person) */
+let SUBJ = null;
+const SUBJECT_LIST = () => SUBJ || (SUBJ = (S => new Set(S.list.concat(Object.values(S.short || {}))))(JSON.parse(/const SUBJECTS = (\{.*\});/.exec(require('fs').readFileSync(require('path').join(ROOT, 'js/shared.js'), 'utf8'))[1])));
 const levelsIn = cell => Array.from(app().levelsIn(cell));
 const LEVELS = () => LEVEL_TABLE().map(l => l.level);
 const levelEntry = name => LEVEL_TABLE().find(l => l.level === name) || null;
@@ -69,12 +74,6 @@ function VOCAB() {
   return {
     kind:          ['document', 'preamble', 'question'],
     active:        ['True', 'False'],
-    subject:       ['Biology', 'Chemistry', 'Combined Science', 'English Language', 'Greek', 'Maths',
-                    'Physics', 'Religious Studies', 'Driving Theory', 'Statistics',
-                    /* the boards' own past papers (fix-pastpapers), spelled as data/textbooks.json spells them */
-                    'Business', 'Citizenship', 'Computer Science', 'Design and Technology', 'Drama', 'Economics',
-                    'English Literature', 'Food Preparation and Nutrition', 'Further Maths', 'Geography', 'History',
-                    'Media Studies', 'Physical Education', 'Politics', 'Psychology', 'Sociology'],
     /* ONE QUESTION SET (owner, 23 Nov, UNIFY item 3): a paper, a worksheet, an exercise, a 5-a-day are one kind; the source is a tag (tools/lib/sets.js). */
     document_type: [SETS.SET_KIND],
     key_stage:     KEY_STAGES,
@@ -318,6 +317,9 @@ function validate(row, file) {
     if (bo && !co) bad('board', f.company, 'an exam set of ' + bo + ' names no company');
     else if (BOARDS.indexOf(co) !== -1 && co !== bo) bad('board', f.board, 'an exam set made by ' + co + ' is set by ' + (bo || 'no board'));
   }
+
+  /* SUBJECT: one of the one subject list's, in every file that has the column. */
+  ['subject', 'for_subjects'].forEach(col => { if (f.cols.indexOf(col) !== -1) atoms(row[col]).forEach(v => { if (!SUBJECT_LIST().has(v)) bad('subject', col, col + ' ' + JSON.stringify(v) + ' is not a subject on the one subject list (tools/subjects.js)'); }); });
 
   /* TOPICS: each spelled exactly as data/topics.json spells a label or an alias. */
   if (f.topics) atoms(row[f.topics]).forEach(t => { if (!topicWords().has(t)) bad('topic', f.topics, 'topic ' + JSON.stringify(t) + ' is not a label or alias in data/topics.json'); });
