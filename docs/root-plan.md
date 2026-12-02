@@ -113,3 +113,12 @@ Cursor: **every entry re-read once** (2 Dec). Each entry re-read against current
 - `not-choose` — still **met**: the only preset `checked`/`selected` in js/ are a control showing its record's own value (js/cards-render.js), not a choice made for the person.
 - `noticing-time` — still **met**: no setInterval, autoplay, scrollIntoView or CSS motion in js/; the `setTimeout`s are zero-delay work pumps (library-words.js), Find's prefetch and a fetch deadline (library.js), none shown.
 - `once` / `no-ai` / `pays` / `events` / `proper-names` / `should` (one word, four viewers) / `persons` (majority, ends, few, marks, agreement) / `world` — unchanged since cycle 1 (their checks and files stand: tools/one-fact.js, ids-kept.js, no-ai.js, quota.js, words.js in CI). Still **not met**: `persons` — a carer-set allowance on a child's choices (none in js/access.js or backend/); `should` — character and noticing have no record; `world` — the 11+ date unverified.
+
+## Consequence pass, cycle 3 (2 Dec: brute facts only)
+Cursor: **`persons` passed; next `should`, then `world`, `number`, the owner's facts** (2 Dec). Each consequence cites the brute fact(s) in data/settings/axioms.json it follows from, no derived name.
+- `persons` (sees clearly only what stands out) — a card's main content (the question, its words, the answer) was drawn muted, as its secondary lines are. **Met** now: muted only for the lines behind a card's tap (css/020-base.css `.card > details > p`); everything else on the card in the text colour.
+- `persons` (notices only a few things at once) — a guest answering one question at a time also saw the logo and the whole sign-in row. **Met** now: while one question is open the logo hides and sign-in is the one word "Sign in", its box opened by a tap (js/sign.js signRow_, js/shell.js paint).
+- `persons` (a few things at once) — chips and cards in view capped by settings.json `notice.few`: still **met**.
+- `persons` (languages; each reads best in their own) — still **not met**: words.json only, `lang="en"`.
+- `persons` (choose) + `should` (those who look after them) — a carer-set allowance on a child's choices: still **not met** (none in js/access.js or backend/).
+- `persons` (fingertip covers an area; large enough) — tools/css-rules.js in CI: **met** as far as its rules go.
