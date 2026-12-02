@@ -22,7 +22,7 @@ function cardFields(j) {
      of the kind its form makes (`forms`), or of the door it shares (`find.label`);
    - own: its rows hold a person's id (`person_id`, `personId`, `authorId`): what is known about a person belongs to them;
    - site: it has no rows but the site's own code (its source a js/ file or tiers.json): the site itself, used in the fewest steps (`should`);
-   - business: its rows are for no one but the admins (`audience` empty): the business that pays for itself (`pays`). because: persons */
+   - business: its rows are for no one but the admins (`audience` empty): the business that pays for itself (`pays`). because: should+world+persons (keep helping: the site must last, so it pays for itself and obeys the law) */
 const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
 /* EACH FIELD'S END, DERIVED (consequence pass, 1 Dec: a viewer sees only the fields that serve their part). No field types its end; by the
    first rule that holds:
