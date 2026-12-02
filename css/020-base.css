@@ -37,14 +37,14 @@ img { max-width: 100%; height: auto; } /* a picture never wider than the column.
 #topbar .logo { height: var(--target); width: auto; }
 #reconnect:empty { display: none; }
 
-/* ONE SIZE: a title is the text's size, first in its group; order shows importance. because: smallest-difference */
+/* ONE SIZE: a title is the text's size, first in its group; order shows importance. because: persons (smallest difference a person still sees clearly) */
 h1, h2, h3 { font-size: var(--fs-text); line-height: var(--lh-tight); font-weight: var(--fw-title); margin: 0 0 var(--near); }
 p { margin: 0 0 var(--near); }
 
 /* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: least-noticing */
 .card { margin: 0 0 var(--far); }
 .card > :last-child { margin-bottom: 0; }
-/* a card's title line first, its other lines (time, place, more) after in the muted colour. because: smallest-difference */
+/* a card's title line first, its other lines (time, place, more) after in the muted colour. because: persons (smallest difference a person still sees clearly) */
 .card p { color: var(--muted); }
 /* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons, true-now */
 .fig { margin: var(--near) 0; }
@@ -53,10 +53,10 @@ p { margin: 0 0 var(--near); }
 /* THE MENU ROW: chips side by side, wrapping, a fingertip apart so no tap lands on the neighbour. because: persons */
 .chips, .sign-row, .sign-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--apart); }
 .chips > *, .sign-row > *, .sign-keys > * { min-width: 0; }
-/* THE QUESTION ("What kind?") on its own line above its answers, in the muted colour. because: smallest-difference */
+/* THE QUESTION ("What kind?") on its own line above its answers, in the muted colour. because: persons (smallest difference a person still sees clearly) */
 .chips > b { flex-basis: 100%; color: var(--muted); font-weight: inherit; }
 
-/* EVERY THING TO PRESS IS A WORD IN THE ACTION COLOUR, no box, fill or edge, a fingertip tall by padding alone. because: persons, smallest-difference */
+/* EVERY THING TO PRESS IS A WORD IN THE ACTION COLOUR, no box, fill or edge, a fingertip tall by padding alone. because: persons (smallest difference a person still sees clearly) */
 button, summary, a, select, input, label { font: inherit; }
 button, summary, a[href], select, input:not([type="checkbox"], [type="radio"]) {
   min-height: var(--target);
@@ -68,10 +68,10 @@ button, summary, a[href] {
   border: 0; background: none; color: var(--act);
   cursor: pointer; text-decoration: none;
 }
-/* a field shows where to type by the thinnest edge that stands out 3:1. because: smallest-difference */
+/* a field shows where to type by the thinnest edge that stands out 3:1. because: persons (smallest difference a person still sees clearly) */
 input, select, textarea { background: var(--bg); color: var(--ink); border: var(--hair) solid var(--edge); padding: 0 var(--near); }
 
-/* STATE: a chosen value is underlined in the action colour (its × undoes it); a thing that may not be pressed yet is the text colour. because: smallest-difference */
+/* STATE: a chosen value is underlined in the action colour (its × undoes it); a thing that may not be pressed yet is the text colour. because: persons (smallest difference a person still sees clearly) */
 [data-do="unfilter"], [aria-pressed="true"] { text-decoration: underline; text-underline-offset: var(--under); }
 button:disabled, [aria-disabled="true"] { color: var(--ink); cursor: default; }
 
@@ -86,7 +86,7 @@ details.act > form > * { min-width: 0; }
 label { display: grid; gap: var(--near); }
 button > *, label > * { min-width: 0; }
 /* THE DRAWING SURFACE (learn.js learnPad_): strokes over the question's figure, stacked in one grid cell, never beside it. */
-.ans-draw { display: grid; min-width: 0; border: var(--hair) solid var(--edge); background: var(--paper); } /* because: smallest-difference */
+.ans-draw { display: grid; min-width: 0; border: var(--hair) solid var(--edge); background: var(--paper); } /* because: persons (smallest difference a person still sees clearly) */
 .ans-draw > * { grid-area: 1 / 1; min-width: 0; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--sunk); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: learn */

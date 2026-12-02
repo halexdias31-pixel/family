@@ -342,11 +342,11 @@
 :root {
   --act: var(--hue-1);          /* 9.8:1 on --bg (#000) */
   /* ONE SIZE: every text is the person's own browser size (1rem); order, not size, shows what matters. tools/css-rules.js `not the base size`,
-     `more than one size`. because: smallest-difference */
+     `more than one size`. because: persons (smallest difference a person still sees clearly) */
   --fs-text: var(--u0);
   /* MUTED: the one quieter text colour, still 4.5:1 on --bg (WCAG 1.4.3; css-rules `low contrast`). EDGE: the thinnest line (--hair) that still
      stands out 3:1 from --bg (WCAG 1.4.11), for a field or a drawing surface. UNDER: a chosen value's underline, clear of its letters.
-     because: smallest-difference, world:standards */
+     because: persons, world:standards (smallest difference a person still sees clearly) */
   --muted: var(--dim);          /* 7.4:1 on #000 */
   --edge: var(--muted);
   --under: .2em;

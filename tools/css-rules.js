@@ -82,7 +82,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     }
   });
   /* THE SMALLEST DIFFERENCE (owner, 2 Dec): one text size, the base (--fs-text); a tappable is a word in the action colour, with no fill and
-     no border. because: smallest-difference */
+     no border. because: persons (smallest difference a person still sees clearly) */
   const BASE = /^(var\(--fs-text\)|inherit)$/, sizes = new Set();
   const TAP = /(^|[\s>+~])(button|summary|a)(?=[\[:.#\s>+~]|$)|\[data-do|\[aria-pressed|\[role="button"\]/;
   all.forEach(r => r.decls.forEach(d => {
@@ -108,7 +108,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     const a = hex('var(' + k + ')', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 4.5) say(at, 'low contrast', { p: k + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' });
   }));
-  /* AN EDGE (a field, a drawing surface) stands out 3:1 from the background (WCAG 2.2 1.4.11). because: smallest-difference */
+  /* AN EDGE (a field, a drawing surface) stands out 3:1 from the background (WCAG 2.2 1.4.11). because: persons (smallest difference a person still sees clearly) */
   if (tokens()['--edge'] != null) [{}, light].forEach((over, i) => { const a = hex('var(--edge)', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 3) say(at, 'low contrast', { p: '--edge' + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); });
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
