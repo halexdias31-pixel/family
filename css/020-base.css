@@ -44,13 +44,10 @@ p { margin: 0 0 var(--near); }
 /* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: persons */
 .card { margin: 0 0 var(--far); }
 .card > :last-child { margin-bottom: 0; }
-/* a card's title line first, its other lines (time, place, more) behind its tap in the muted colour; its main content (the question, its words, the answer) in the text colour. because: persons (smallest difference a person still sees clearly) */
-.card > details > p { color: var(--muted); }
-/* a card's heading that opens its rest starts on the column's edge like every other line; its height still a fingertip. because: persons */
-.card > details > summary, .sign-me > summary { padding: 0; }
-/* A CARD'S HEADING IS TEXT, NOT AN ACT: in the text colour; that a tap opens it is shown by the smallest sign, the disclosure triangle. because: persons (smallest difference a person still sees clearly) */
-.card > details > summary { display: list-item; color: var(--ink); }
-.card > details > summary > h3 { display: inline; }
+/* a card's title line first; on the chosen record its other lines (time, place, more) in the muted colour; its main content (the question, its words, the answer) in the text colour. because: persons (smallest difference a person still sees clearly) */
+.card > p.line { color: var(--muted); }
+/* A CARD'S HEADING IS TEXT: tapping it chooses the record (should); it starts on the column's edge in the text colour, a fingertip tall. because: persons (smallest difference a person still sees clearly) */
+.card > h3 > button { padding: 0; color: var(--ink); }
 /* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should */
 .fig { margin: var(--near) 0; }
 .fig svg { max-width: 100%; height: auto; }
@@ -65,12 +62,12 @@ p { margin: 0 0 var(--near); }
 .chips > b { flex-basis: 100%; color: var(--muted); font-weight: inherit; }
 
 /* EVERY THING TO PRESS IS A WORD IN THE ACTION COLOUR, no box, fill or edge, a fingertip tall by padding alone. because: persons (smallest difference a person still sees clearly) */
-button, summary, a, select, input, label { font: inherit; }
-button, summary, a[href], select, input:not([type="checkbox"], [type="radio"]) {
+button, a, select, input, label { font: inherit; }
+button, a[href], select, input:not([type="checkbox"], [type="radio"]) {
   min-height: var(--target);
   min-width: var(--target);
 }
-button, summary, a[href] {
+button, a[href] {
   display: inline-flex; align-items: center; justify-content: flex-start; text-align: start; /* a wrapped label reads from its left edge. because: persons */
   padding: 0 var(--near);
   border: 0; background: none; color: var(--act);
@@ -86,12 +83,9 @@ button:disabled, [aria-disabled="true"] { color: var(--ink); cursor: default; }
 /* FOCUS: a ring of the action colour, only for the keyboard. because: world:standards */
 :focus-visible { outline: var(--ring) solid var(--act); outline-offset: var(--ring); }
 
-/* A FOLD (an act, a new record): its opener a chip; its fields one under another. because: persons */
-details.act { margin: 0 0 var(--apart); }
-details.act > summary, .sign-me > summary { list-style: none; }
-.sign-me { margin: 0 0 var(--apart); } /* because: persons */
-details.act > form { display: grid; gap: var(--near); margin: var(--near) 0 0; }
-details.act > form > * { min-width: 0; }
+/* AN ACT OR A NEW RECORD (shown once chosen): its fields one under another. because: persons */
+form.act { display: grid; gap: var(--near); margin: 0 0 var(--apart); }
+form.act > * { min-width: 0; }
 label { display: grid; gap: var(--near); }
 button > *, label > * { min-width: 0; }
 /* THE DRAWING SURFACE (learn.js learnPad_): strokes over the question's figure, stacked in one grid cell, never beside it. */

@@ -138,7 +138,7 @@
   /* The stylesheet is beside index.html, not in `js/` — so no folder here, deliberately. */
   /* ---------- THE SCRIPTS ARE TOLD ABOUT AT THE SAME MOMENT AS THE STYLESHEET § */
   /* ---------- ONE LIST, AND IT IS THIS ONE § */
-  window.FILES = ['access', 'cards-render', 'core-price', 'core', 'find-parts', 'kinds', 'learn', 'library', 'mark-levels', 'predicates-fig', 'qaliases', 'shared', 'shell', 'sign', 'store', 'topic-order', 'view'];
+  window.FILES = ['access', 'cards-render', 'core-price', 'core', 'find-parts-answer', 'find-parts-numerals', 'find-parts-search', 'find-parts-typeset', 'find-parts', 'kinds', 'learn', 'library-disk', 'library-rows', 'library-words', 'library', 'mark-levels', 'predicates-fig', 'qaliases', 'shared-country', 'shared-forms', 'shared-levels', 'shared-marking', 'shared-names', 'shared-tags', 'shared-terms', 'shared-text', 'shared-time', 'shared', 'shell', 'sign', 'store', 'topic-order', 'view'];
   /* NOT BEFORE THE FIRST SCREEN (670): these run after boot.js, asked for by `laterFiles_` (data.js) once the first column is drawn, in this order; `load()` waits for them before it paints the payload. */
   window.LATER = [];
   /* LAZY (1080): the LATER files only widgets use, fetched by `lazyFiles_` (data.js) when one of those widgets first starts, never at boot. Written by tools/tiers.js. */
@@ -228,9 +228,9 @@
     try { admin = typeof isAdmin === 'function' && isAdmin(); } catch (e) {}
     b.innerHTML = '<span class="loading" role="status" aria-label="Loading"><span></span></span>'
       + '<span>' + (codeHere ? 'Still loading' : 'Still loading \u00b7 <a href="">Try again</a>') + '</span>'
-      + (admin ? '<details class="boot-why"><summary>Details</summary>'
+      + (admin ? '<span class="boot-why"> \u00b7 '
         + (codeHere ? 'Waiting for ' : 'Code missing' + (window.__gone && window.__gone.length ? ': ' + window.__gone.join(', ') : '') + '. ')
-        + (url ? url.replace(/[<>&"]/g, '') : '') + '</details>' : '');
+        + (url ? url.replace(/[<>&"]/g, '') : '') + '</span>' : '');
   }, 30000);
 
 </script>
@@ -251,17 +251,6 @@
   <!-- ONE SECTION PER TAB. § -->
   <section class="screen card-grid" id="s-stuff"></section>
 </main>
-
-<!-- The sheet. One element, reused: a booking, a profile, a form. Not a pop-up (453): `openStep_` moves it
-     INTO the card that was pressed, and Back brings it back here, unseen. -->
-<template id="sheet-home"></template>
-<div id="sheet" class="hidden">
-  <div id="sheet-head">
-    <button type="button" id="sheet-close" aria-label="Back">&#8249; Back</button>
-    <span id="sheet-title"></span>
-  </div>
-  <div id="sheet-body"></div>
-</div>
 
 <!-- `#drop` AND `#drop-back` WERE HERE: § -->
 

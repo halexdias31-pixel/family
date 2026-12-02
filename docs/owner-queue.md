@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 2 Dec: no disclosure/drop-down parts (▸ details on cards, expand-in-place, pop-ups, toggles, hover reveals): dynamism must go. Root `should` gains "The site changes what it shows in one way only: a person chooses something, and the site shows what follows from that choice." Tapping a card chooses it (a chip, ×); its fields and acts show as ordinary lines; tools/css-rules.js fails on anything that opens in place.
 - [ ] 2 Dec: term dates are the mainstream, most typical ones for each country a person is in; for England the date most local authorities publish per term boundary (axiom `term-dates`; tools/term-dates.js reads every English council page GOV.UK lists for school term dates in the build and takes the most common date per boundary; tdYear_ reads it).
 - [ ] 2 Dec: the owner's night starts at 21:00 and ends at his first day division, 06:00 (axiom `owner-night`, settings.json ownerNight.starts; backend/nightly.gs ownerNight_).
 - [ ] 2 Dec: no tutor rate cap; a rate is any positive amount of money (axiom `no-rate-cap`; limits.rateMax removed).

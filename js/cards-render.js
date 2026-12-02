@@ -163,13 +163,13 @@ function cardEmbed_(b) {
   try { inner = make ? make(b.args || {}) : ''; } catch (e) { if (typeof oops_ === 'function') oops_(e, 'embed:' + b.tool); }
   return `<div class="kc-embed${b.look ? ' ' + esc(b.look) : ''}" data-embed="${esc(b.tool || '')}"${cardAttrs_(b.data)}>${inner || ''}</div>`;
 }
-/* A TREE: headed nodes, each with its words, its tiles (`tile_` specs) and its children; `fold` folds the top level. */
+/* A TREE: headed nodes, each with its words, its tiles (`tile_` specs) and its children; `fold` heads each top node as a section (never folded: should). */
 function cardTree_(nodes, fold, top) {
   const one = n => { const head = `<span class="kc-tree-k">${cardRuns_(n.label)}</span>`;
     const inner = (n.text != null && n.text !== '' ? `<span class="kc-tree-v">${cardRuns_(n.text)}</span>` : '')
       + ((n.tiles || []).length ? tileWrap_(tile_(n.tiles)) : '')
       + (n.more ? `<p class="kc-tree-more">${cardRuns_(n.more)}</p>` : '') + cardTree_(n.kids, false, false);
-    return fold && top ? `<details class="kc-tree-sec"><summary class="kc-h">${cardRuns_(n.label)}</summary>${inner}</details>`
+    return fold && top ? `<section class="kc-tree-sec"><h4 class="kc-h">${cardRuns_(n.label)}</h4>${inner}</section>`
       : `<li class="kc-tree-n">${head}${inner}</li>`; };
   const list = (nodes || []).map(one).join('');
   return !list ? '' : fold && top ? list : `<ul class="kc-tree">${list}</ul>`;
@@ -469,30 +469,20 @@ const kcfKids_ = b => (b.text != null ? cardRuns_(b.text) : '') + cardBlocks_(b.
 const kcfField_ = b => `<label class="field${b.look ? ' ' + esc(b.look) : ''}"${kcfAttrs_(b.attrs)}>${
   b.caps ? b.caps.map((c, i) => `<span class="${i ? 'q-cap-cert' : 'q-cap-std'}">${esc(c)}</span>`).join('') : b.cap != null && b.cap !== '' ? `<span>${esc(b.cap)}</span>` : ''}${kcfKids_(b)}</label>`;
 const kcfTickB_ = b => `<label class="check${b.look ? ' ' + esc(b.look) : ''}"${kcfAttrs_(b.labelAttrs)}><input${kcfAttrs_(Object.assign({ type: 'checkbox' }, b.attrs))}><span class="box"></span><span>${cardRuns_(b.text)}</span></label>`;
-const kcfMany_ = b => `<div class="field many"><span class="many-cap">${esc(b.label)}</span>${kcfControl_(b.hidden || {})}<details class="many-d" data-many="${esc(b.key)}"${b.open ? ' open' : ''}>`
-  + `<summary class="many-sum${b.said ? '' : ' is-unset'}" aria-label="${esc(b.label + ': ' + (b.said || 'nothing chosen'))}">${esc(b.said || text_('tap-to-choose'))}</summary>`
-  + `<div class="many-list" role="group" aria-label="${esc(b.label)}">${(b.ticks || []).map(kcfTickB_).join('')}</div></details></div>`;
-/* A GROUP: a div (or a span, a line, a label, a heading between cards, or a fold and its summary) with its class and attributes, holding text, blocks, tiles, or parts already drawn here. */
+const kcfMany_ = b => `<div class="field many"><span class="many-cap">${esc(b.label)}</span>${kcfControl_(b.hidden || {})}<div class="many-list" role="group" data-many="${esc(b.key)}" aria-label="${esc(b.label)}">${(b.ticks || []).map(kcfTickB_).join('')}</div></div>`;
+/* A GROUP: a div (or a span, a line, a label, a heading between cards, or a section) with its class and attributes, holding text, blocks, tiles, or parts already drawn here. */
 /* `img` is void (its attrs only); an `a` or `img` whose href or src is a script is not written at all. */
-const kcfGroup_ = b => { const tag = /^(span|p|details|summary|label|h2|h3|h4|section|b|i|small|sup|mark|ol|ul|li|a|img|table|tbody|tr|th|td)$/.test(b.tag) ? b.tag : 'div';
+const kcfGroup_ = b => { const tag = /^(span|p|label|h2|h3|h4|section|b|i|small|sup|mark|ol|ul|li|a|img|table|tbody|tr|th|td)$/.test(b.tag) ? b.tag : 'div';
   if (/^\s*(javascript|vbscript):/i.test(String((b.attrs || {}).href || (b.attrs || {}).src || ''))) return '';
   const open = `<${tag}${b.id ? ` id="${esc(b.id)}"` : ''}${b.look != null ? ` class="${esc(b.look)}"` : ''}${kcfAttrs_(b.attrs)}>`;
   if (tag === 'img') return open;
   return `${open}${kcfKids_(b)}${
     (b.tiles || []).length && typeof tile_ === 'function' ? tile_(b.tiles) : ''}</${tag}>`; };
 Object.assign(CARD_BLOCKS, { control: kcfControl_, field: kcfField_, tick: kcfTickB_, many: kcfMany_, group: kcfGroup_ });
-/* THE ONE FOLD (owner, 25 Nov): a line that opens in place to show what is under it -- a <details> whose summary is `head` (a block: a tick, a
-   text), any card's. Its open state is kept by `key` across a redraw (CARD_OPEN), so a card drawn again opens where it was. Plain row, thin line: .kc-fold. */
-const CARD_OPEN = new Set();
+/* THE ONE SECTION (was a fold; should, 2 Dec: nothing opens in place): a line `head` (a tick, a text) with what is under it always shown. */
 const cardFold_ = (key, head, blocks, look) => { const kids = [].concat(blocks || []).filter(Boolean);
-  return { type: 'group', tag: 'details', look: 'kc-fold' + (look ? ' ' + look : ''), attrs: { 'data-fold-key': key, open: CARD_OPEN.has(key) },
-    blocks: [{ type: 'group', tag: 'summary', look: 'kc-fold-sum', blocks: [head] }].concat(kids.length ? [{ type: 'group', look: 'kc-fold-in', blocks: kids }] : []) }; };
-if (typeof document !== 'undefined') document.addEventListener('toggle', e => { const el = e.target, k = el && el.getAttribute && el.getAttribute('data-fold-key');
-  if (k) { if (el.open) CARD_OPEN.add(k); else CARD_OPEN.delete(k); } }, true);
-/* A TICK ON THE LINE IS THE TICK, NOT THE FOLD: a label inside a summary would open the fold and leave the box as it was, so here it ticks (a `change`, as a tap makes). */
-if (typeof document !== 'undefined') document.addEventListener('click', e => { const lab = e.target && e.target.closest && e.target.closest('.kc-fold-sum label.check');
-  const inp = lab && lab.querySelector('input'); if (!inp || inp.disabled) return;
-  e.preventDefault(); inp.checked = !inp.checked; inp.dispatchEvent(new Event('change', { bubbles: true })); }, true);
+  return { type: 'group', look: 'kc-fold' + (look ? ' ' + look : ''), attrs: { 'data-fold-key': key },
+    blocks: [head].concat(kids.length ? [{ type: 'group', look: 'kc-fold-in', blocks: kids }] : []) }; }; /* because: should (nothing opens in place) */
 /* THE ONE TAG MAKER for a finder's menu (owner, 13 Nov): every answer, Doesn't matter, and the sign-in step's tags. `inner` is markup, escaped already. */
 const answerTag_ = (inner, attrs, cls) => `<div class="counted row tap${cls ? ' ' + cls : ''}" role="button" tabindex="0"${attrs || ''}><span class="k">${inner}</span></div>`;
 /* A MENU'S ROW OF TAGS, and the blank tag typed on (the sign-in name); `id` names a slot something else fills, Google's button. */
