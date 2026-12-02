@@ -219,15 +219,18 @@ const bal = p => { let d = 0; for (const ch of p) { if (ch === '“') d++; else 
 const opensFirst = x => { const c = x.indexOf('”'), o = x.indexOf('“'); return c < 0 || (o >= 0 && o < c); };
 const LENGTHS = 'data/settings/curriculum/uk/sources/english-extract-lengths.json';
 function passages() {
-  const dir = path.join(ROOT, 'data/pdtexts'), runs = [], out = { 1: [], 2: [], 3: [], 4: [] };
-  const M = JSON.parse(fs.readFileSync(path.join(ROOT, LENGTHS), 'utf8')).median, med = { 1: M.KS1, 2: M.KS2, 3: M.KS3, 4: M.GCSE };
+  /* a stage's number is the one its name gives (KS1…KS3); the stage named without one (GCSE) is the next after them, not a typed 1..4 (because number) */
+  const M = JSON.parse(fs.readFileSync(path.join(ROOT, LENGTHS), 'utf8')).median, med = {}, out = {}, num = s => +(/\d+/.exec(s) || [0])[0];
+  const top = Math.max(...Object.keys(M).map(num));
+  Object.keys(M).forEach(s => { const n = num(s) || top + 1; med[n] = M[s]; out[n] = []; });
+  const dir = path.join(ROOT, 'data/pdtexts'), runs = [];
   fs.readdirSync(dir).filter(f => /^TX-\d+\.json$/.test(f)).sort().forEach(f => {
     const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), y = /\((1[89]\d\d)\)/.exec((t.sources[0] || {}).text || '');
     if (!y || +y[1] < 1800 || +y[1] > 1899 || !/^First edition/.test(t.texts[0] || '')) return;
     const ss = [].concat(...t.cards.map(c => sentences(String(c[0]).replace(/'/g, '’'))));
     for (let i = 0; i < ss.length; i += 20) if (/^[“"A-Z]/.test(ss[i]) && opensFirst(ss[i])) runs.push({ title: t.title.replace(/'/g, '’'), ss: ss.slice(i, i + 200) });
   });
-  [1, 2, 3, 4].forEach(k => {
+  Object.keys(out).forEach(k => {
     const lo = Math.round(med[k] * 0.85), hi = Math.round(med[k] * 1.15), ok = [];
     runs.forEach(r => { let p = '', n = 0; for (const x of r.ss) { const m = x.split(' ').length; if (n + m > hi) break; p += (p ? ' ' : '') + x; n += m; if (n >= lo) { if (!/[|{}\\¦]/.test(p) && bal(p)) ok.push(r.title + '¦' + p); break; } } });
     const step = Math.max(1, Math.floor(ok.length / 10));
@@ -268,12 +271,13 @@ function templates(o) {
     text: 'One word in this sentence is missing its apostrophe. Write that word correctly. {s}', key: '{w}', typed: ['{w}'], wrong: '{tight(w)}' });
   /* TUTOR-MARKED TASKS (owner, 30 Nov: open answers marked by the tutor): the statement's own words are the task (`stmt`), a passage of its stage the
      material, the scheme the statement and, at KS4/GCSE, the GCSE objectives of its kind (reading AO1–AO4, writing AO5–AO6, spoken AO7–AO9) */
-  const P = o.passages, AO = o.objectives, sel = (k, f) => "pick(i, ks == 1 ? '" + P[1].map(x => x.split('¦')[f]).join('|') + "' : ks == 2 ? '" + P[2].map(x => x.split('¦')[f]).join('|') + "' : ks == 3 ? '" + P[3].map(x => x.split('¦')[f]).join('|') + "' : '" + P[4].map(x => x.split('¦')[f]).join('|') + "')";
+  const P = o.passages, AO = o.objectives, KS = Object.keys(P), list = (k, f) => "'" + P[k].map(x => x.split('¦')[f]).join('|') + "'",
+    sel = (k, f) => 'pick(i, ' + KS.slice(0, -1).map(n => 'ks == ' + n + ' ? ' + list(n, f) + ' : ').join('') + list(KS[KS.length - 1], f) + ')';
   const aos = ks => ks.map(k => k + ': ' + AO[k]).join(' ');
   const task = (id, text, kinds, type) => T.push({ id, answer_type: type || 'essay', marks: 6, stmt: true, scheme: true, vars: { i: [0, 9] },
     let: { title: sel(0, 0), p: sel(0, 1), ao: "ks == 4 ? ' Assessment objectives: " + aos(kinds) + "' : ''" },
     text, key: 'Marked by the tutor against the statement this task practises: {stmt}.{ao}' });
-  if ([1, 2, 3, 4].every(k => P[k].length === 10)) {
+  if (KS.every(k => P[k].length === 10)) {
     task('en-task-read', 'Read this passage from {title}: “{p}” Your task: {stmt}.', ['AO1', 'AO2', 'AO3', 'AO4']);
     task('en-task-write', 'Your writing task: {stmt}. Use this passage from {title} as your starting point: “{p}”', ['AO5', 'AO6']);
     task('en-task-speak', 'Spoken task (say it aloud to your tutor, or record it): {stmt}. Starting point, a passage from {title}: “{p}”', ['AO7', 'AO8', 'AO9']);
