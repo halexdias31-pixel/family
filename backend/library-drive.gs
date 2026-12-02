@@ -311,7 +311,7 @@ function libImportDrive_(by, auto) {
     let moved = true;
     try { libDriveMove_(f, files[i].parent, done); } catch (err) { moved = false; }
     report.imported++;
-    report.files.push({ name: name, counts: one.counts, written: one.written, note: one.note, moved: moved, flagged: (one.flagged || []).slice(0, 40) });
+    report.files.push({ name: name, counts: one.counts, written: one.written, note: one.note, moved: moved, flagged: one.flagged || [] });
     libRowsLocked_(() => libDriveLog_(by, name, one));
   }
   } finally { libImportLetGo_(); }
