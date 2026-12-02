@@ -441,7 +441,7 @@ function workingMaySee_(me, of) {
 function workingRowsOf_(of, onlyKey) {
   const t = readCols_(TAB.submissions, ['person_id', 'key', 'label', 'verdict', 'submitted_at', 'pressed_at', 'answer', 'photos']);
   const rows = t.rows.filter(r => key(r.person_id) === key(of) && S(r.photos) && (!onlyKey || S(r.key) === onlyKey))
-    .sort((a, b) => (answerAtMs_(a.pressed_at) || answerAtMs_(a.submitted_at)) - (answerAtMs_(b.pressed_at) || answerAtMs_(b.submitted_at)))
+    .sort((a, b) => (answerAtMs_(a.pressed_at) || answerAtMs_(a.submitted_at)) - (answerAtMs_(b.pressed_at) || answerAtMs_(b.submitted_at))) // because: events
     .slice(-WORKING_ROWS_MAX);
   return rows.map(r => ({
     key: S(r.key), label: S(r.label), verdict: S(r.verdict), answer: S(r.answer) === WORKING_ANSWER ? '' : S(r.answer),

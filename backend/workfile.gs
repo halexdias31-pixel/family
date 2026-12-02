@@ -32,7 +32,7 @@ const workFileMs_ = v => { const d = v instanceof Date ? v : new Date(S(v)); ret
 function workFileRows_(of) {
   const t = read(TAB.work_files);
   return t.rows.filter(r => key(r.person_id) === key(of) && !S(r.deleted_at) && S(r.work_id))
-    .sort((a, b) => workFileMs_(a.uploaded_at) - workFileMs_(b.uploaded_at));
+    .sort((a, b) => workFileMs_(a.uploaded_at) - workFileMs_(b.uploaded_at)); // because: persons
 }
 function workFileData_(id, thumb) {
   try {

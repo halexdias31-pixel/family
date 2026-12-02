@@ -220,7 +220,7 @@ function claudeNotesPending_() {
     const o = { id: S(r.note_id), at: at(r.made_at), kind: kind, itemId: item.slice(kind.length + 1), label: S(r.item_label), note: S(r.note),
                 handle: p ? S(p.handle) : '', rank: p ? rankOf(p) : '' };
     return o;
-  }).sort((a, b) => a.at - b.at);
+  }).sort((a, b) => a.at - b.at); // because: world (in the order written)
 }
 
 /* A CHILD UPLOADS NO PICTURE (413): rank Student, refused at every door that would keep one. */
@@ -260,7 +260,7 @@ function claudeNotesOpen_() {
   return t.rows.filter(r => S(r.note_id) && (!norm(r.status) || norm(r.status) === 'open'))
     .map((r, i) => ({ id: S(r.note_id), at: at(r.made_at), by: S(r.made_by), column: S(r.column), itemId: S(r.item_id),
                       itemLabel: S(r.item_label), note: S(r.note), _i: i }))
-    .sort((a, b) => (a.at - b.at) || (a._i - b._i)).map(r => { delete r._i; return r; });
+    .sort((a, b) => (a.at - b.at) || (a._i - b._i)).map(r => { delete r._i; return r; }); // because: world (in the order written)
 }
 /* THE WORDS OF THE FILE: one block per open note, so a session reads them all at once. */
 function claudeNotesText_(notes) {
