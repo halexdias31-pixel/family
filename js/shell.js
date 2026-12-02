@@ -59,6 +59,12 @@ const byTopic_ = (a, b) => { const x = topicAt_(a), y = topicAt_(b); return !x |
 const facetValues = (items, f) => { const m = new Map(); items.forEach(x => facetOwn_(f, x).forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); return [...m.values()].sort(byTopic_); };
 const facetWhy_ = () => '';
 const writingWeights_ = items => items.map(() => 1);
+/* A RECORD JOINED ONTO OTHERS IS NOT ONE OF THEM (kinds.json `lib.joined`: a paper's fields are joined onto its questions): while any record it
+   is joined onto is in view, its own row is their summary, said by the chips, never a card among them. because: should (the site uses each word in one sense only), persons */
+const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j = ((((KINDS_()[y.kind] || {}).sheet) || {}).lib || {}).joined;
+    if (j && y[j.by] != null) on.add(j.kind + '\u0000' + y[j.by]); });
+  return items.filter(x => !Object.keys(KINDS_()).some(k => { const j = ((((KINDS_()[k] || {}).sheet) || {}).lib || {}).joined;
+    return j && j.kind === x.kind && x[j.by] != null && on.has(x.kind + '\u0000' + x[j.by]); })); };
 const kept_ = items => items.filter(x => STUFF.filters.every(f => facetOwn_(facetDef_(f.field), x).some(v => spellKey_(v) === spellKey_(f.value))));
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: should+persons (should asks that a child taught grows as much as possible) */
@@ -74,10 +80,11 @@ const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[
 /* A RECORD'S OWN WORDS ARE ITS FACE (a Library chapter's text): the fields its \`lib_has\` names, once arrived, drawn as words, never a line
    of metadata; an asked record keeps its words to its answer box. because: should+persons (should asks that a child taught grows as much as possible), least-noticing */
 const cardWords_ = x => (learnAsk_(x) ? [] : String(x.lib_has || '').split(/\s+/).filter(p => p && p !== 'html' && typeof x[p] === 'string' && x[p].trim() && cardHides_(x).indexOf(p) === -1));
-const card_ = (x, same) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
+const card_ = (x, same, bare) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
   /* A CARD'S ACTS ARE BEHIND ITS TAP: its face shows what serves its kind's end; what can be done to it opens with the rest. because: persons (a person does things for an end; notices only a few things at once) */
   const acts = actsPart_(x);
-  return '<article class="card">' + (rest.length || acts ? '<details><summary><h3>' + h + '</h3></summary>' + rest.map(b => '<p>' + esc(b.text) + '</p>').join('') + acts + '</details>' : '<h3>' + h + '</h3>')
+  /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: persons (a person can notice only a few things at once) */
+  return '<article class="card">' + (bare ? acts : rest.length || acts ? '<details><summary><h3>' + h + '</h3></summary>' + rest.map(b => '<p>' + esc(b.text) + '</p>').join('') + acts + '</details>' : '<h3>' + h + '</h3>')
     + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: should+persons (should asks that a child taught grows as much as possible) */
     + cardWords_(x).map(p => '<div class="words">' + (cardMarkup_(x[p]) ? learnHtml_(x[p]) : String(x[p]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('')) + '</div>').join('') /* because: should+persons (should asks that a child taught grows as much as possible) */
     + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons+should */
@@ -92,7 +99,7 @@ function paint() {
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: should (the site helps each person who uses it) */
   const asking = !USER && SIGN.step === 'pin';
   if (!asking) { learnLoad_(); learnSeed_(); }
-  const all = asking ? [] : stuffItemsBuild_(), items = kept_(all), f = items.length > FEW_() ? nextFacet(items) : null; /* NO QUESTION WHEN ALL FIT: what is in view, a few or fewer, is shown, never asked about; the question would cost notice and save none. because: persons (a person can notice only a few things at once) */
+  const all = asking ? [] : stuffItemsBuild_(), items = joinedOf_(kept_(all)), f = items.length > FEW_() ? nextFacet(items) : null; /* NO QUESTION WHEN ALL FIT: what is in view, a few or fewer, is shown, never asked about; the question would cost notice and save none. because: persons (a person can notice only a few things at once) */
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: persons (a person can notice only a few things at once) */
   const cards = !STUFF.filters.length && f ? { some: [], more: false } : fewOf_(items), shown = cards.some || []; /* because: persons (a person can notice only a few things at once) */
@@ -110,7 +117,7 @@ function paint() {
     /* the first screenful only, so a phone draws at once. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     + [...new Set(shown.map(x => x.kind))].map(newPart_).join('')
-    + (one ? '<p class="chips"><span>' + (STUFF.at + 1) + ' / ' + items.length + '</span> <button type="button" data-do="next">' + esc(text_('next')) + ' ›</button> <button type="button" data-do="list">' + esc(text_('list')) + '</button></p>' + card_(one, same)
+    + (one ? '<p class="chips"><span>' + (STUFF.at + 1) + ' / ' + items.length + '</span> <button type="button" data-do="next">' + esc(text_('next')) + ' ›</button> <button type="button" data-do="list">' + esc(text_('list')) + '</button></p>' + card_(one, same, true)
       : shown.map(x => card_(x, same)).join('') + (cards.more ? '<p class="chips">' + morePart_() + '</p>' : ''));
 }
 const go = () => paint();
@@ -120,7 +127,7 @@ const DO_ = {
   'sign-digit': el => signDigit_(el.dataset.d),
   signout: () => signOut_(),
   /* DEPTH BEFORE BREADTH (learn): when Next comes round past the last question, those answered wrong are asked again. because: should+persons (should asks that a child taught grows as much as possible) */
-  next: () => { STUFF.at++; const it = kept_(stuffItemsBuild_());
+  next: () => { STUFF.at++; const it = joinedOf_(kept_(stuffItemsBuild_()));
     if (it.length && STUFF.at % it.length === 0) it.forEach(x => { const t = learnKeyOf_(x), tr = LEARN.tried[t]; if (tr && tr.ok === false) { delete LEARN.tried[t]; delete LEARN.strokes[t]; } });
     paint(); },
   list: () => { STUFF.list = true; paint(); },
