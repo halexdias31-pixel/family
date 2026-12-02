@@ -152,22 +152,23 @@ function digestAnd_(list) {
 }
 
 /* ---------- THE SUMMARY ABOVE THE QUESTIONS (20 Oct, docs/history/380): how many, how they went, the topics, the days */
-/* because: least-noticing (how many, how they went: a few numbers, not every row) */
+/* because: least-noticing (how many, how they went: at most notice.few numbers, Cowan 2001) */
 function digestSummary_(items, days, lib, week) {
   const says = digestHowSay_();
   const count = {};
   (items || []).forEach(q => { const h = digestHow_(q && q.verdict); count[h] = (count[h] || 0) + 1; });
   const shown = says.filter(w => count[w.id]);
-  const sentence = shown.map(w => count[w.id] + ' ' + w.many);
+  const sentence = shown.slice(0, SHARED_SETTINGS.notice.few).map(w => count[w.id] + ' ' + w.many);
   const said = sentence.length ? sentence[0].charAt(0).toUpperCase() + digestAnd_(sentence).slice(1) + '.' : '';
-  /* THE TOPICS (`digestTopicOf_`), the commonest first; a paper's bare subject only when nothing in the week has a topic of its own. */
+  /* THE TOPICS (`digestTopicOf_`), in the order they were first met in the week (events); a paper's bare subject only when nothing in the week has a topic of its own. */
   const tally = {}, subj = {};
-  (items || []).forEach(q => {
+  /* because: events (topics in the order first met) */
+  (items || []).slice().sort((a, b) => S(a && a.last) < S(b && b.last) ? -1 : S(a && a.last) > S(b && b.last) ? 1 : 0).forEach(q => {
     const T = digestTopicOf_(q, digestLibRow_(lib && lib.rows ? lib : null, q && q.key));
     T.list.forEach(t => { const into = T.own ? tally : subj; into[t] = (into[t] || 0) + 1; });
   });
   const from = Object.keys(tally).length ? tally : subj;
-  const topics = Object.keys(from).sort((a, b) => from[b] - from[a] || a.localeCompare(b));
+  const topics = Object.keys(from);
   /* ALWAYS A TOPICS LINE when there was work, even one the week cannot name — its absence is what the owner noticed (20 Oct). */
   /* EVERY TOPIC, never "and N more" (owner, 16 Nov). */
   const topicSay = topics.length ? topics : ['not recorded'];
