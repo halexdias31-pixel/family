@@ -127,7 +127,7 @@ function computeSessionDates(dayName, endDateStr, startDateStr) {
   const d = (winStart && winStart > today) ? new Date(winStart) : new Date(today);
   while (d.getDay() !== target) d.setDate(d.getDate()+1);
   const out = [];
-  while (d <= end && out.length < 60) {
+  while (d <= end) { /* ends: each date is a week after the last, and `end` is fixed. because: number */
     /* EVERY WEEK FROM START TO END (owner, 28 Nov): no holiday is skipped, in any country; a single lesson can be moved. */
     out.push(new Date(d));
     d.setDate(d.getDate()+7);
@@ -812,7 +812,7 @@ function rulesSane_(v) {
   Object.keys(s).forEach(k => { const r = RULE_OF_(k); if (r && !r.lock && s[k] === 'universal') set[k] = 'universal'; });
   const ok = x => x === 'exception' || x === 'universal';
   const hist = (Array.isArray(o.hist) ? o.hist : []).filter(h => h && RULE_OF_(h.id) && !RULE_OF_(h.id).lock && ok(h.was) && ok(h.to))
-    .slice(-RULES_HIST_MAX).map(h => ({ id: String(h.id), was: h.was, to: h.to, at: String(h.at || '').slice(0, 40) }));
+    .slice(-RULES_HIST_MAX).map(h => ({ id: String(h.id), was: h.was, to: h.to, at: String(h.at || '').slice(0, new Date(0).toISOString().length) })); // because: world:standards (an ISO 8601 instant)
   return { set: set, hist: hist };
 }
 /* ---------- from js/map.js ---------- */

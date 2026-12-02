@@ -679,7 +679,7 @@ const docketPoolsSet_ = () => { const p = docketPools_(); Object.keys(DK_POOLS).
 /* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (dkLeaves_);
    { say, items, changed }. The plan is the site's (dkSort_, owner 27 Nov). */
 function docketAnswer_(items, now, q, leaves) {
-  const act = S(q && q.do).toLowerCase(), what = S(q && q.what).slice(0, SHARED_SETTINGS.limits.docketTextMax);
+  const act = S(q && q.do).toLowerCase(), what = S(q && q.what).slice(0, NOTE_MAX);
   let said = '', changed = false;
   if (act === 'add') {
     if (!what) said = text_('dk-say-what');

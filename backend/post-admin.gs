@@ -28,10 +28,10 @@ function applyFields_(body) {
     right_to_work: norm(body.rightToWork) === 'yes' ? 'yes' : norm(body.rightToWork) === 'no' ? 'no' : '',
     experience: cut(body.experience, APPLICATION_TEXT_MAX), availability: cut(body.availability, APPLICATION_TEXT_MAX),
     area: cut(body.area), full_name: cut(body.fullName), phone: cut(body.phone, 40), email: cut(body.email),
-    address: cut(body.address, 300), postcode: cut(body.postcode, 12).toUpperCase(), dob: cut(body.dob, 20),
+    address: cut(body.address, 300), postcode: cut(body.postcode, SHARED_SETTINGS.limits.postcodeMax).toUpperCase(), dob: cut(body.dob, 20),
     ref1_name: cut(body.ref1Name), ref1_relationship: cut(body.ref1Relationship), ref1_email: cut(body.ref1Email), ref1_phone: cut(body.ref1Phone, 40),
     ref2_name: cut(body.ref2Name), ref2_relationship: cut(body.ref2Relationship), ref2_email: cut(body.ref2Email), ref2_phone: cut(body.ref2Phone, 40),
-    rate: Number(body.rate) > 0 && Number(body.rate) <= RATE_MAX ? String(money_(body.rate)) : '',
+    rate: Number(body.rate) > 0 && Number(body.rate) < 1000 ? /* under £1000 until the owner sets the cap (money: his call; owner-queue) */ String(money_(body.rate)) : '',
     statement: cut(body.statement, APPLICATION_TEXT_MAX), cv_link: cut(body.cvLink, 300),
     consent: TRUE_(body.consent) ? 'TRUE' : 'FALSE',
   };

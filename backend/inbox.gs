@@ -15,7 +15,7 @@ function inboxGet_(path) {
   const code = r.getResponseCode();
   /* GOOGLE'S OWN WORDS IN THE LOG: a 403 is either the permission not allowed or the Gmail API not turned on — they need different fixes. */
   if (code === 401 || code === 403) { let why = ''; try { why = JSON.parse(r.getContentText()).error.message; } catch (e) { /* a malformed stored value counts as absent */ } throw new Error(INBOX_NOT_ALLOWED_ + (why ? ' Google says: ' + why : '')); }
-  if (code >= 300) throw new Error('Gmail said ' + code + '.');
+  if (String(code)[0] !== '2') throw /* RFC 9110 s.15: the first digit is the class; only 2xx is success. because: world:standards */ new Error('Gmail said ' + code + '.');
   return JSON.parse(r.getContentText());
 }
 

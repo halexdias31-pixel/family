@@ -455,7 +455,7 @@ function postPlaceSave_(body, action, began) {
     let c = null; try { c = JSON.parse(S(row && row.lessons)); } catch (e) { c = null; }
     const list = c && Array.isArray(c.places) ? c.places : [], was = placeFindPure_(list, S(body.id), name);
     const p = { id: was ? S(was.id) : newId_('PL-'), name, address: S(body.address).slice(0, NOTE_MAX),
-      postcode: S(body.postcode).toUpperCase().slice(0, 10), meet: lessonMeet_(body.meet) };
+      postcode: S(body.postcode).toUpperCase().slice(0, SHARED_SETTINGS.limits.postcodeMax), meet: lessonMeet_(body.meet) };
     const why = lessonSave_(t, row, lessonsOfRow_(row), list.filter(x => x !== was).concat([p]));
     if (why) return jsonOut({ error: why });
     out = p;

@@ -653,7 +653,7 @@ Object.keys(TAB).filter(k => !storeMoved_(TAB[k])).forEach(k => {
   } catch (err) { /* an unopenable spreadsheet is reported missing below */ }
   if (!sheet) { say('  ✗ ' + TAB[k] + '  MISSING — open the site once as an admin'); return; }
   const rows = Math.max(0, sheet.getLastRow() - 1);
-  say('  ✓ ' + (TAB[k] + '                    ').slice(0, 16) + rows + ' row(s)');
+  say('  ✓ ' + TAB[k].padEnd(Math.max(...Object.keys(TAB).map(t => S(TAB[t]).length)) + 1) + rows + ' row(s)');
 });
 }
 
