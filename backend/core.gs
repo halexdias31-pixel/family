@@ -1186,7 +1186,9 @@ function isoRefusal_(v, what) {
   if (mm < 1 || mm > MONTH_NAMES.length) return 'There is no month ' + mm + '.'; // because: world
   const last = new Date(yy, mm, 0).getDate();
   if (dd < 1 || dd > last) return 'There is no ' + dd + '/' + m[2] + ' in ' + yy + '.';
-  if (yy < 2000 || yy > 2100) return 'Check the year.';
+  /* A YEAR SOMEONE ALIVE CAN MEET: not before the oldest living person's birth (BIRTH_YEAR_MIN), nor further ahead than that long life again. because: persons */
+  const now = new Date().getFullYear();
+  if (yy < BIRTH_YEAR_MIN || yy > now + (now - BIRTH_YEAR_MIN)) return 'Check the year.';
   return '';
 }
 

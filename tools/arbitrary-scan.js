@@ -62,12 +62,33 @@ function builtFiles() {
   return f => writes.some(r => r.test(f)) || /GENERATED/.test(rd(f).slice(0, 600));
 }
 
+/* NUMBERS IN SETTINGS (owner, 2 Dec: relocation must not hide a hand-made value): every number in a settings block
+   (an object with `_about`, and what it holds) of data/settings/*.json counts unless that object, or one above it, carries
+   `source` or `because`, or its `sources` map names the key. A list of numbers counts once. because: derived */
+function scanSettings(f) {
+  const out = [], add = (where, v) => out.push({ at: `${f}:${where}`, kind: 'unsourced number', decides: `${where} = ${String(v).slice(0, 40)}`, base: 'a `source` (a cited world measure) or `because` (a root id) beside it, or a derivation in code', text: '' });
+  let j; try { j = JSON.parse(rd(f)); } catch (e) { return out; }
+  (function walkJ(o, path, cov, set) {
+    if (Array.isArray(o)) { if (set && !cov && o.some(x => typeof x === 'number')) add(path, JSON.stringify(o)); o.forEach((x, i) => x && typeof x === 'object' && walkJ(x, path + '[' + i + ']', cov, set)); return; }
+    if (!o || typeof o !== 'object') return;
+    const c = cov || 'source' in o || 'because' in o, s = set || '_about' in o, named = o.sources && typeof o.sources === 'object' ? o.sources : {};
+    Object.entries(o).forEach(([k, v]) => {
+      const at = path ? path + '.' + k : k;
+      if (typeof v === 'number') { if (s && !c && !named[k]) add(at, v); }
+      else if (v && typeof v === 'object' && k !== 'sources') walkJ(v, at, c || !!named[k], s);
+    });
+  })(j, '', false, false);
+  return out;
+}
+
 function scan() {
   const NAMES = names(), items = [];
   /* SOURCE ONLY: tracked files (generated ones are built on deploy, never committed, and their tool is the decision). */
   const tracked = new Set(execSync('git ls-files js backend data/settings', { cwd: ROOT }).toString().split('\n').filter(Boolean)), built = builtFiles();
   const code = [...walk('js', n => /\.js$/.test(n)), ...walk('backend', n => /\.gs$/.test(n)), 'data/settings/roles.js'].filter(f => tracked.has(f) && !built(f));
   code.forEach(f => items.push(...scanCode(f, NAMES)));
+  fs.readdirSync(path.join(ROOT, 'data/settings')).filter(n => /\.json$/.test(n)).map(n => 'data/settings/' + n)
+    .filter(f => tracked.has(f) && !built(f)).forEach(f => items.push(...scanSettings(f)));
   walk('data/settings', n => /^hand-.*\.json$/.test(n)).filter(f => !built(f)).forEach(f =>
     items.push({ at: `${f}:1`, kind: 'hand source', decides: 'a hand-written curriculum source', base: 'the published specification it copies (crawl or parse it)', text: '' }));
   return items;
