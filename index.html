@@ -76,6 +76,20 @@
       return location.pathname + '?' + q.concat(extra).join('&') + location.hash;
     }
     function get(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }); }
+    /* WHICH VERSION RUNS IS THE SITE'S, NOT THE PERSON'S (owner-queue, 2 Dec): the new one swaps in by itself, but never over an answer
+       typed or drawn and not yet sent; the swap then waits for the person's next act that leaves no unsent answer. because: true-now, least-noticing */
+    function unsent() {
+      var b = document.querySelectorAll('.ans-box, .kc-answer textarea, .kc-answer input[type=text]');
+      for (var i = 0; i < b.length; i++) if (String(b[i].value || '').trim() || (b[i].dataset.k && typeof learnInk_ === 'function' && learnInk_(b[i].dataset.k))) return true;
+      return false;
+    }
+    var waiting = '';
+    function swap(u, t) { going = 1; if (t) try { sessionStorage.setItem(KEY, t); } catch (e) {} location.replace(u); }
+    function go(u, t) {
+      if (!unsent()) return swap(u, t);
+      if (!waiting) ['click', 'focusout', 'visibilitychange'].forEach(function (e) { document.addEventListener(e, function () { if (waiting && !going && !unsent()) swap(waiting[0], waiting[1]); }); });
+      waiting = [u, t];
+    }
     return function (bundle) {
       if (!window.fetch || location.protocol === 'file:' || /(?:^|[?&])dev(?:[=&]|$)/.test(location.search)) return;
       if (bundle && bundle !== BUILD_STAMP && !mixed) { mixed = true; say('Updating\u2026'); }
@@ -89,7 +103,7 @@
           if (!mixed) return;
           if (STALE_N_ >= 3) { say('The new version has not reached your network yet · try again in a minute'); return; }
           going = 1;
-          return setTimeout(function () { location.replace(addr(['stale=' + (STALE_N_ + 1)])); }, 1500 * (STALE_N_ + 1));
+          return setTimeout(function () { going = 0; go(addr(['stale=' + (STALE_N_ + 1)])); }, 1500 * (STALE_N_ + 1));
         }
         var done = ''; try { done = sessionStorage.getItem(KEY) || ''; } catch (e) {}
         if (done === t) { busy = 0; say('A new version is on its way · reopen in a minute'); return; }
@@ -101,9 +115,7 @@
             else if (mixed) say('The new version has not reached your network yet · try again in a minute');
             return;
           }
-          try { sessionStorage.setItem(KEY, t); } catch (e) {}
-          going = 1;
-          location.replace(to);
+          go(to, t);
         });
       }).catch(function () { busy = 0; if (mixed) say('Could not reach the site to update · pull down to try again'); });
     };
