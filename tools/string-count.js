@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const FILES = ['store', 'sign', 'shell', 'access', 'view', 'core', 'core-price'].map(f => 'js/' + f + '.js').concat('index.html');
-const MAX = 39;
+const MAX = 7;
 const TEXT = s => s.replace(/<[^<>]*>/g, ' ').replace(/^[^<>]*>/, ' ').replace(/<[^<>]*$/, ' ').replace(/\s+/g, ' ').trim();
 const CODE = t => /^https?:|^\.?[\w.-]*\.(css|js|json)$|[=\[\]#{}]|^[A-Z]{2,}([-:][A-Z]{2,})*$|^[a-z]{2}-[A-Z]{2}$|^[\w-]+\/[\w./-]*$|^[\w.-]+,[\w.=,-]+$|^[a-z-]+(, [a-z-]+)+$|^[\w-]+=[\w.-]+(,[\w-]+=[\w.-]+)*$/.test(t);
 const WORDY = s => { const t = TEXT(s), tagged = t !== s.trim(); return !!t && !CODE(t) && /[A-Za-z]{2,}/.test(t)
@@ -22,7 +22,7 @@ function jsStrings(src) {
     if (c === '/' && d === '*') { i = src.indexOf('*/', i + 2); if (i < 0) break; i += 2; continue; }
     if (c === '"' || c === "'" || c === '`') {
       let j = i + 1, s = '';
-      while (j < n && src[j] !== c) { if (src[j] === '\\') { s += src[j + 1]; j += 2; continue; }
+      while (j < n && src[j] !== c) { if (src[j] === '\\') { if (src[j + 1] === 'u') { s += ' '; j += 6; continue; } s += src[j + 1]; j += 2; continue; }
         if (c === '`' && src[j] === '$' && src[j + 1] === '{') { out.push(s); s = ''; let depth = 1; j += 2; while (j < n && depth) { if (src[j] === '{') depth++; else if (src[j] === '}') depth--; j++; } continue; }
         if (c !== '`' && src[j] === '\n') break; s += src[j++]; }
       out.push(s); i = j + 1; continue;

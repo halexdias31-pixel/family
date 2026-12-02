@@ -60,6 +60,8 @@
   /* ---------- AND THEN THE 230KB WAS A MEGABYTE § */
   /* THE FILES' OWN HASH (750), written by tools/build-stamp.js on deploy (git holds '', owner 1 Dec: no job commits it) and held to them by its --check: it moves when a served file changes and never by the clock. */
   var BUILD_STAMP = '';
+  /* THE PAGE'S OWN WORDS ARE THE FACTS' (owner, 2 Dec): W_ (js/shared.js, from data/settings/axioms.json) or nothing; file names are proper names. because: should */
+  var wordOf_ = function (w) { return typeof W_ === 'function' ? W_(w) : ''; };
   /* ---------- ONE VERSION, ONE CLEAN LOAD, NEVER A LOOP (owner, 1 Dec: the phone came back to an old page with new bundles and spun). <<version>>
      The build stamp alone decides. stamp.txt (never cached) names the live one. Any mismatch -- the page behind the live stamp, or a
      bundle whose seal differs from the page's (tools/build-stamp.js seal_: a mismatched bundle stops at its first line, so two versions
@@ -92,32 +94,31 @@
     }
     return function (bundle) {
       if (!window.fetch || location.protocol === 'file:' || /(?:^|[?&])dev(?:[=&]|$)/.test(location.search)) return;
-      if (bundle && bundle !== BUILD_STAMP && !mixed) { mixed = true; say('Updating\u2026'); }
-      if (0) say('Updating…');
+      if (bundle && bundle !== BUILD_STAMP && !mixed) { mixed = true; say(wordOf_('change') + '\u2026'); }
       if (busy || going) return; busy = 1;
       get('stamp.txt?_=' + Date.now()).then(function (t) {
         t = String(t || '').trim();
-        if (!/^[0-9a-f]{6,}$/.test(t)) { busy = 0; if (mixed) say('Could not reach the site to update · pull down to try again'); return; }
+        if (!/^[0-9a-f]{6,}$/.test(t)) { busy = 0; if (mixed) say(wordOf_('change') + ' \u00d7'); return; }
         if (t === BUILD_STAMP) {
           busy = 0;
           if (!mixed) return;
-          if (STALE_N_ >= 3) { say('The new version has not reached your network yet · try again in a minute'); return; }
+          if (STALE_N_ >= 3) { say(wordOf_('change') + ' \u00d7'); return; }
           going = 1;
           return setTimeout(function () { going = 0; go(addr(['stale=' + (STALE_N_ + 1)])); }, 1500 * (STALE_N_ + 1));
         }
         var done = ''; try { done = sessionStorage.getItem(KEY) || ''; } catch (e) {}
-        if (done === t) { busy = 0; say('A new version is on its way · reopen in a minute'); return; }
+        if (done === t) { busy = 0; say(wordOf_('change') + '\u2026'); return; }
         var to = addr(['v=' + t]);
         return get(to).then(function (html) {
           busy = 0;
           if (html.indexOf("var BUILD_STAMP = '" + t + "'") === -1) {
             if (++tries <= 8) setTimeout(function () { versionCheck_(''); }, 15000);
-            else if (mixed) say('The new version has not reached your network yet · try again in a minute');
+            else if (mixed) say(wordOf_('change') + ' \u00d7');
             return;
           }
           go(to, t);
         });
-      }).catch(function () { busy = 0; if (mixed) say('Could not reach the site to update · pull down to try again'); });
+      }).catch(function () { busy = 0; if (mixed) say(wordOf_('change') + ' \u00d7'); });
     };
   })();
   versionCheck_('');
@@ -227,9 +228,9 @@
     var admin = false;
     try { admin = typeof isAdmin === 'function' && isAdmin(); } catch (e) {}
     b.innerHTML = '<span class="loading" role="status" aria-label="' + (typeof W_ === 'function' ? W_('change') : '') + '"><span></span></span>'
-      + '<span>' + (codeHere ? 'Still loading' : 'Still loading \u00b7 <a href="">Try again</a>') + '</span>'
+      + (codeHere ? '' : '<span><a href="">\u21bb</a></span>')
       + (admin ? '<span class="boot-why"> \u00b7 '
-        + (codeHere ? 'Waiting for ' : 'Code missing' + (window.__gone && window.__gone.length ? ': ' + window.__gone.join(', ') : '') + '. ')
+        + (codeHere ? '' : (window.__gone && window.__gone.length ? window.__gone.join(', ') + ' \u00d7 ' : ''))
         + (url ? url.replace(/[<>&"]/g, '') : '') + '</span>' : '');
   }, 30000);
 
@@ -272,17 +273,11 @@
       var b = document.getElementById('banner');
       if (!b) return;
       b.className = '';
-      b.innerHTML = '<b>' + gone.length + ' file' + (gone.length === 1 ? '' : 's')
-        + ' did not load:</b> ' + gone.join(', ')
-        + '.<br>Anything they hold is missing, so parts of the app will fail with errors that '
-        + 'name something else. Check those names against the files in <code>js/</code>.';
+      b.textContent = gone.join(', ') + ' \u00d7';
     }
 
     function say(gone, waiting) {
       if (sheet) return;
-      /* THE COUNT IS READ OFF THE LIST, NOT TYPED INTO THE SENTENCE. § */
-      var n = (window.FILES || []).length;
-      var first = (window.FILES || ['shell'])[0];
       var here = location.href.replace(/[^/]*$/, '');
       sheet = document.createElement('div');
       sheet.id = 'boot-trouble';
@@ -290,26 +285,8 @@
         'position:fixed;inset:0;z-index:99999;overflow:auto;background:#0b0b0b;'
         + 'font:14px/1.6 ui-monospace,Menlo,monospace;color:#f4f1e8;padding:2rem');
       sheet.innerHTML =
-        '<div style="max-width:34rem;margin:0 auto">'
-        + '<p style="color:#f0a93c;font-weight:700;font-size:1.1rem">'
-        + (waiting ? 'The app is still loading.' : 'The app did not load.') + '</p>'
-        + (waiting
-          ? '<p>Its code has been asked for and has not arrived. The markup is here, which is why '
-            + 'this still looks like the app — nothing on it will do anything until the rest '
-            + 'turns up. If it does, this message goes away on its own.</p>'
-          : '<p>None of its code arrived, so nothing on this page does anything. The markup is '
-            + 'here, which is why it still looks like the app.</p>')
-        + '<p>It asked for:<br><code style="color:#7de6ff">' + here + 'js/' + first + '.js</code>'
-        + ' and ' + (n - 1) + ' more.</p>'
-        + (gone.length ? '<p>None of these arrived:<br><code style="color:#7de6ff">'
-          + gone.join(', ') + '</code></p>' : '')
-        + '<p>Almost always this is one of two things:</p>'
-        + '<p>1. The files are not in a <code>js/</code> folder beside this page. Either move them '
-        + 'there, or change the one line in index.html that says <code>"js/"</code>.<br>'
-        + '2. One of the ' + n + ' names in that list does not match a file. The list is in order '
-        + 'and the order matters — <code>boot</code> is last on purpose.</p>'
-        + '<p style="color:var(--faint, #848484)">Open the console and look for 404s: whichever addresses are '
-        + 'red are the ones to fix.</p></div>';
+        '<p style="color:#f0a93c">' + (waiting ? wordOf_('change') + '\u2026' : '\u00d7') + '</p>'
+        + '<p><code style="color:#7de6ff">' + (gone.length ? gone : (window.FILES || []).map(function (f) { return here + 'js/' + f + '.js'; })).join(', ') + '</code></p>';
       document.body.appendChild(sheet);
     }
 
