@@ -37,7 +37,6 @@
     "en.poem": { "name": "poem", "of": ["en.text", "en.syllable"], "because": "learn" },
     "en.audience": { "name": "audience", "of": ["en.text"], "because": "learn" },
     "en.inference": { "name": "inference", "of": ["en.reading"], "because": "learn" },
-
     "en.meaning": { "name": "meaning", "of": ["en.sign"], "because": "learn" },
     "en.idea": { "name": "idea", "of": ["en.meaning"], "because": "learn" },
     "en.language": { "name": "language", "of": ["en.word", "en.grammar"], "because": "learn" },
@@ -63,7 +62,6 @@
     "en.intonation": { "name": "intonation", "of": ["en.speaking"], "because": "learn" },
     "en.homophone": { "name": "homophone", "of": ["en.spelling"], "because": "learn" },
     "en.edit": { "name": "edit", "of": ["en.writing"], "because": "learn" },
-
     "en.adverbial": { "name": "adverbial", "of": ["en.adverb", "en.phrase"], "because": "learn" },
     "en.comma": { "name": "comma", "of": ["en.punctuation"], "because": "learn" },
     "en.speech": { "name": "speech", "of": ["en.speaking", "en.punctuation"], "because": "learn" },
@@ -73,7 +71,6 @@
     "en.opinion": { "name": "opinion", "of": ["en.idea"], "because": "learn" },
     "en.viewpoint": { "name": "viewpoint", "of": ["en.opinion"], "because": "learn" },
     "en.thesaurus": { "name": "thesaurus", "of": ["en.vocabulary", "en.book"], "because": "learn" },
-
     "en.colon": { "name": "colon", "of": ["en.punctuation"], "because": "learn" },
     "en.hyphen": { "name": "hyphen", "of": ["en.punctuation"], "because": "learn" },
     "en.plot": { "name": "plot", "of": ["en.story"], "because": "learn" },
@@ -81,6 +78,23 @@
     "en.evidence": { "name": "evidence", "of": ["en.text", "en.inference"], "because": "learn" },
     "en.bias": { "name": "bias", "of": ["en.opinion"], "because": "learn" },
     "en.draft": { "name": "draft", "of": ["en.writing"], "because": "learn" },
-    "en.passage": { "name": "passage", "of": ["en.text"], "because": "learn" }
+    "en.passage": { "name": "passage", "of": ["en.text"], "because": "learn" },
+    "en.listener": { "name": "listener", "of": ["en.listening"], "because": "learn" },
+    "en.day": { "name": "day", "of": ["en.word"], "because": "learn" },
+    "en.pencil": { "name": "pencil", "of": ["en.handwriting"], "because": "learn" },
+    "en.digit": { "name": "digit", "of": ["en.handwriting"], "because": "learn" },
+    "en.subordination": { "name": "subordination", "of": ["en.clause", "en.conjunction"], "because": "learn" },
+    "en.coordination": { "name": "co-ordination", "of": ["en.clause", "en.conjunction"], "because": "learn" },
+    "en.justification": { "name": "justification", "of": ["en.argument", "en.evidence"], "because": "learn" },
+    "en.bullet-point": { "name": "bullet point", "of": ["en.punctuation"], "because": "learn" },
+    "en.convention": { "name": "convention", "of": ["en.text"], "because": "learn" },
+    "en.work": { "name": "work", "of": ["en.literature"], "because": "learn" },
+    "en.determiner": { "name": "determiner", "of": ["en.noun"], "because": "learn" },
+    "en.main-clause": { "name": "main clause", "of": ["en.clause"], "because": "learn" },
+    "en.standard-english": { "name": "standard english", "of": ["en.english"], "because": "learn" },
+    "en.exclamation-mark": { "name": "exclamation mark", "of": ["en.punctuation"], "because": "learn" },
+    "en.synonym": { "name": "synonym", "of": ["en.vocabulary", "en.meaning"], "because": "learn" },
+    "en.antonym": { "name": "antonym", "of": ["en.vocabulary", "en.meaning"], "because": "learn" },
+    "en.spoken-language": { "name": "spoken language", "of": ["en.speaking", "en.language"], "because": "learn" }
   }
 }
