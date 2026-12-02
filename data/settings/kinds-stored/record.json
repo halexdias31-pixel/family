@@ -23,5 +23,16 @@
  },
  "see": {
   "who": "admin"
+ },
+ "groups": {
+  "because": "once",
+  "say": "THE FIELDS A RECORD'S CARD SHOWS ON ITS PAGE (records.gs RECORD_PAGE_FIELDS).",
+  "page": [
+   "category",
+   "title",
+   "provider",
+   "reference",
+   "due_on"
+  ]
  }
 }

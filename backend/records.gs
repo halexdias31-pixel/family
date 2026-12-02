@@ -1,6 +1,6 @@
 /* BUSINESS RECORDS — the business's own paperwork, for an admin and nobody else. § */
 const RECORD_SLUG = /^[a-z][a-z0-9_]{1,39}$/;
-const RECORD_PAGE_FIELDS = ['category', 'title', 'provider', 'reference', 'due_on'];
+const RECORD_PAGE_FIELDS = KIND_PAGES.record.groups.page;
 const RECORD_PAGE_MAX = 12;
 
 /* WHY A PAGE MAY NOT BE SAVED, as a sentence — every one asked before a cell is touched, so a

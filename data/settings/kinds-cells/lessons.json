@@ -24,5 +24,15 @@
    "admin",
    "tutor"
   ]
+ },
+ "groups": {
+  "because": "should",
+  "say": "THE MONEY ON A LESSON, taken off the copy a child, the tutor or a learner who does not pay is sent (booking.gs LESSON_MONEY).",
+  "money": [
+   "totalPence",
+   "perLessonPence",
+   "seatPence",
+   "paid"
+  ]
  }
 }

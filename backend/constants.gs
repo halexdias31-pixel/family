@@ -433,9 +433,11 @@ const REPORT_FIELD_MAX = 120;
 const REPORTS_LIST_MAX = 100;
 
 /* ---------- APPLYING TO TEACH (400) ---------- */
-const APPLICATION_STATUSES = ['new', 'interview', 'approved', 'declined'];
+const APPLICATION_STATUSES = KIND_PAGES.application.groups.statuses;
 /* THE ONES STILL WAITING ON THE ADMIN — what the Business column counts as "needs you". */
-const APPLICATION_OPEN = ['new', 'interview'];
+const APPLICATION_OPEN = KIND_PAGES.application.groups.open;
+/* THE MONEY ON A LESSON a viewer may be refused (booking.gs lessonForViewerPure_): kinds-cells/lessons.json groups.money. */
+const LESSON_MONEY = KIND_PAGES.lessons.groups.money;
 const APPLICATION_FIELD_MAX = 120;
 const APPLICATION_TEXT_MAX = 1500;
 /* AN APPLICATION'S DOCUMENT PHOTOS, each a data URL (8MB is far over a 1200px JPEG); at most three of qualifications. */
