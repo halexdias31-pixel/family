@@ -360,7 +360,8 @@
    "label": "Make it a lesson",
    "who": "grownUp",
    "when": "start",
-   "unless": "tutorId",
+   "because": "world",
+   "unless": ["tutorId", "tutor"],
    "send": { "itemId": "id", "title": "title", "start": "start" },
    "ask": [
     { "f": "tutorId", "label": "Teacher", "from": "tutor", "value": "personId" },
