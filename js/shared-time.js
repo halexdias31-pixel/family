@@ -1,0 +1,241 @@
+/* @family. — js/shared-time.js HIS DAY, ROTATIONS AND OCCURRENCES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: small */
+/* ---------- from js/map.js ---------- */
+const dkMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim()); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
+/* A DAY'S MINUTES and THE WEEK'S DAYS, from the one days list (settings `days`): .ics BYDAY codes are each name's first two letters. */
+const DK_DAY_MIN = 24 * 60, DK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.slice(0, 2).toUpperCase());
+const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
+const dkEv_ = i => !!i && dkMin_(i.start) != null;
+const dkRep_ = i => !!i && i.repeat === '8h';
+/* HIS DAY'S DIVISIONS ARE HIS OWN FACT (owner, 30 Nov: "06:00, 12:00 and 18:00"), kept in his todo cell as `cycle` (backend job
+   docket-cycle-1dec), never in code: dkCycleSet_ reads them from the cell wherever it is read. None given: one cycle a day, from midnight. */
+const DK_CYCLE = ['00:00'];
+/* because: once (his day's divisions are read from his own record, said once there) */
+const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); DK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => DK_CYCLE.push(x)); };
+const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (DK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + DK_CYCLE.length; };
+const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
+/* POSITION BY TIME (task, 1 Dec; because: world, least-noticing): no tick moves anything, so a rotation's row and a reading's passage are worked out
+   from time alone: the count of the item's occurrences since its own `start` (its rrule, dkOccur_), else of whole cycles (8h) or days since then;
+   with no start, since 1970-01-01. Nothing stored; it changes only when time does. */
+const dkCount_ = (it, now) => { const t = dkMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')), s = dkMin_(it && it.start);
+  if (t == null) return 0;
+  if (s != null && it.rrule) return Math.max(0, dkOccur_(it, s, t).length - 1);
+  const t0 = s == null ? 0 : s, d = Math.floor(t / DK_DAY_MIN) - Math.floor(t0 / DK_DAY_MIN);
+  if (!dkRep_(it)) return Math.max(0, d);
+  const c = +String(dkOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : +String(dkOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
+  return Math.max(0, d * DK_CYCLE.length + c - cs); };
+/* Each track's bookmark, { <track id>: passages read }: one passage per occurrence since the item's start (dkCount_). */
+const dkMarks_ = (it, now) => { const o = {}, n = dkCount_(it, now); (Array.isArray(it && it.tracks) ? it.tracks : []).forEach(s => { const m = /=(.+)$/.exec(String(s)); if (m) o[m[1]] = n; }); return o; };
+function dkOccur_(it, from, to) {
+  const s = dkMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
+  if (s == null) return [];
+  String(it.rrule || '').toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
+  const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
+  const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
+  const ex = list(it.exdate).map(dkMin_), moved = {}, got = [];
+  list(it.moved).forEach(x => { const p = String(x).split('='), a = dkMin_(p[0]), b = dkMin_(p[1]); if (a != null && b != null) moved[a] = b; });
+  /* because: events (a docket item's occurrences, in time order) */
+  const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (n >= from && n <= to && got.indexOf(n) < 0) got.push(n); };
+  const days = (r.BYDAY || '').split(',').map(d => DK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
+  const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? DK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * DK_DAY_MIN;
+  if (!gap) keep(s);
+  else {
+    const d0 = Math.floor(s / DK_DAY_MIN), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * DK_DAY_MIN, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
+    const base = wk ? mon * DK_DAY_MIN + tod : s, skip = count ? 0 : Math.max(0, Math.floor((from - 31 * DK_DAY_MIN - base) / gap));
+    for (let k = skip, n = 0; k < skip + 20000; k++) {
+      const b = base + k * gap;
+      if (b > far || (until != null && b > until + 10080)) break;
+      let stop = false;
+      for (const d of ds) {
+        const m = b + d * DK_DAY_MIN;
+        if (m < s) continue;
+        if ((until != null && m > until) || (count && n >= count) || m > far) { stop = true; break; }
+        n++; keep(m);
+      }
+      if (stop) break;
+    }
+  }
+  list(it.rdate).map(dkMin_).forEach(m => { if (m != null) keep(m); });
+  return got.sort((a, b) => a - b);
+}
+/* WHICH OCCURRENCE IS IN HAND at `now`: the last today that has begun, else the next (within a year and a bit); '' when none is left. Pure. */
+function dkSlot_(it, now) {
+  const t = dkMin_(now), d0 = t == null ? null : Math.floor(t / DK_DAY_MIN) * DK_DAY_MIN;
+  if (t == null) return '';
+  const o = dkOccur_(it, d0, t + 400 * DK_DAY_MIN), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
+  return cur != null ? dkIso_(cur) : next != null ? dkIso_(next) : '';
+}
+/* because: least-noticing (what he needs now comes first) */
+function dkSort_(items, now, leaves) {
+  now = String(now || '');
+  items = items || [];
+  /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov), NOR A PICKED NUMBER (owner, 30 Nov): the median of the known minutes of items of its own kind
+     (repeating, event, one-off), else of every item; none known at all, 0. */
+  const dkKind_ = it => (dkEv_(it) ? 'e' : dkRep_(it) ? 'r' : 'o'), known = it => it && it.minutes !== '' && it.minutes != null && isFinite(+it.minutes);
+  /* because: true-now (an unknown time is the median of known ones, never a made-up number) */
+  const med = a => { const v = a.map(Number).sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
+  const medAll = med(items.filter(known).map(it => it.minutes)) || 0, medOf = {};
+  [...new Set(items.map(dkKind_))].forEach(k => { const m = med(items.filter(it => known(it) && dkKind_(it) === k).map(it => it.minutes)); medOf[k] = m == null ? medAll : m; });
+  const unknownMin = it => medOf[dkKind_(it)];
+  const day = now.slice(0, ISO_DAY_LEN), hm = v => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(v == null ? '' : v).trim()); return m ? +m[1] * 60 + +m[2] : null; };
+  const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
+  const num = v => Math.max(0, +v || 0), mins = it => (it.minutes === '' || it.minutes == null || !isFinite(+it.minutes) ? unknownMin(it) : num(it.minutes));
+  const g = { standing: [], open: [], later: [], when: {} }, ev = {};
+  /* THE FIRST MINUTE (from today's 00:00, at or after `at`) IT MAY START AND STILL FINISH: in its days, its window, and, a `stay` one, with no leave
+     over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
+  const startAt = (it, at) => {
+    const need = mins(it) + num(it.runs), f = hm(it.from), u = hm(it.until), days = it.days && typeof clashDays_ === 'function' ? clashDays_(it.days) : [];
+    const end = !dkRep_(it) && it.date ? Math.round((ut(String(it.date)) - ut(day)) / (DK_DAY_MIN * 6e4)) : 7;
+    for (let d = 0; d <= Math.min(7, end); d++) {
+      const w = (wd + d) % 7;
+      if (days.length && days.indexOf(w) < 0) continue;
+      let s = Math.max(at - d * DK_DAY_MIN, f == null ? 0 : f);
+      for (let k = 0; k < DK_DAY_MIN && s < DK_DAY_MIN; k++) {
+        if (u != null && s + need > u) break;
+        const E = d * DK_DAY_MIN + s + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null;
+        if (!hit) return d * DK_DAY_MIN + s;
+        s = Math.max(hit.e - d * DK_DAY_MIN - need, s + 1);
+      }
+    }
+    return null;
+  };
+  items.forEach((it, i) => {
+    if (!it) return;
+    /* A STANDING LINE (owner, 28 Nov): never ticked, never gone, above everything, not open work. */
+    if (it.standing === true) return g.standing.push(i);
+    /* NO DONE STATE (owner, 1 Dec: no tick anywhere): an event is pinned at its time, open once its occurrence in hand has begun, else later
+       from then; with none left it has passed and drops out by itself (nothing written). */
+    if (dkEv_(it)) { const k = dkSlot_(it, now), m = dkMin_(k) - dkMin_(day);
+      if (!k) return;
+      if (m <= t) return g.open.push(i);
+      if (m < DK_DAY_MIN) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? 0 : num(it.lead)); return; }
+      g.later.push(i); g.when[i] = m < 7 * DK_DAY_MIN ? m : null; return; }
+    /* A DATED ONE-OFF WHOSE DAY HAS PASSED DROPS OUT BY ITSELF (owner, 1 Dec); an undated one stays until removed. */
+    if (!dkRep_(it) && it.date && String(it.date) < day) return;
+    const at = startAt(it, t);
+    if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
+  });
+  const free = t + g.open.reduce((n, i) => n + mins(items[i]), 0);
+  const last = it => (dkRep_(it) || !it.date ? null : Math.round((ut(String(it.date)) - ut(day)) / (DK_DAY_MIN * 6e4)) * DK_DAY_MIN + (hm(it.until) == null ? DK_DAY_MIN : hm(it.until)) - mins(it) - num(it.runs));
+  const tier = it => { const ls = last(it); return dkEv_(it) ? -1 : ls != null && ls < free - mins(it) ? 2 : 3; };
+  const key = i => { const it = items[i], k = tier(it), r = num(it.runs);
+    return [k, k === 2 ? last(it) : r > 0 ? 0 : 1, k === 2 ? 0 : r > 0 ? -r : mins(it), i]; };
+  /* because: least-noticing (events in hand first, then what is due: what he needs now first) */
+  const by = (a, b) => { const x = key(a), y = key(b); for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] - y[n]; return 0; };
+  g.open.sort(by);
+  /* BEFORE (owner, 28 Nov: "Brush teeth has to go before breakfast"): an open item whose `before` names another open one (its title or its `group`,
+     any case: `meal` for every item of the meal group; `one-offs` for every open item with no `repeat` and no `start`; `*` for every other open item: owner 28 Nov, "it should still be at the top", whenever the
+     cycle is begun, until ticked) is placed ahead of it, absolutely, over a deadline at risk too; two `*` items keep the list's order between them;
+     everything else keeps the order above. An event stays on top, never
+     jumped. A ticked one is not open, so it binds nothing. Each in turn, in that order, comes after whatever must go before it (pulled
+     up just ahead of it, theirs ahead of them); a cycle is broken where it closes on itself, so both stay listed, each once. tools/docket-before.js. */
+  const nm = v => String(v == null ? '' : v).trim().toLowerCase(), must = (a, b) => { const A = items[a], B = items[b];
+    const star = X => Array.isArray(X.before) && X.before.some(x => nm(x) === '*');
+    return a !== b && Array.isArray(A.before) && ((star(A) && (!star(B) || a < b)) || A.before.some(x => nm(x) === nm(B.title) || (!!nm(B.group) && nm(x) === nm(B.group)) || (nm(x) === 'one-offs' && !dkRep_(B) && !dkEv_(B)))); };
+  const top = g.open.filter(i => tier(items[i]) <= 0), rest = g.open.filter(i => tier(items[i]) > 0), out = top.slice();
+  const put = (b, path) => { if (out.indexOf(b) >= 0 || path.indexOf(b) >= 0) return; rest.forEach(a => { if (must(a, b)) put(a, path.concat(b)); }); if (out.indexOf(b) < 0) out.push(b); };
+  rest.forEach(b => put(b, []));
+  g.open = out;
+  /* OUT WHILE IT RUNS (owner, 28 Nov): an open `out` item is a leave from the moment the plan would start it for its minutes; no order may have
+     one away over a `stay` item's end. Where one does, the out item goes just before the stay item, or the stay item just after it, whichever
+     finishes everything (its runs too) sooner, the first on a tie; never above an event in hand. tools/docket-plan.js checks it. */
+  /* A ROTATING LINE IS WHERE ITS ROW IS (owner, 28 Nov: pull-ups are out, time away like Shopping): dkRot_'s row's `place`, else its own. */
+  const plc = i => { const it = items[i], r = it.rotate ? dkRot_(items, i, now) : null; return (r && r.row && r.row.place) || it.place; };
+  /* because: events (he cannot be out while a thing at home is still running: one place at a time) */
+  const span = o => { let c = t, fin = t; const ends = [], outs = [];
+    o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && num(it.runs)) ends.push([i, c + m + num(it.runs)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
+      c += m; fin = Math.max(fin, c + num(it.runs)); });
+    const bad = outs.map(([o2, s, e]) => { const w = ends.find(([, E]) => s <= E && E < e); return w ? [o2, w[0]] : null; }).find(Boolean);
+    return { fin, bad }; };
+  for (let k = 0, sp = span(g.open); sp.bad && k < g.open.length; k++, sp = span(g.open)) {
+    const [o2, w] = sp.bad, cut = (a, x) => a.filter(y => y !== x), at2 = (a, x, n) => a.slice(0, n).concat(x, a.slice(n));
+    const A = (z => at2(z, o2, Math.max(top.length, z.indexOf(w))))(cut(g.open, o2)), B = (z => at2(z, w, z.indexOf(o2) + 1))(cut(g.open, w));
+    const ok = [A, B].map(o => ({ o, s: span(o) })).filter(x => !x.s.bad).sort((x, y) => x.s.fin - y.s.fin);
+    if (!ok.length) break;
+    g.open = ok[0].o;
+  }
+  /* A COMMITMENT CLIMBS AS ITS TIME NEARS: before the first item that would make the running total (unknown minutes: the median of its kind) pass its latest
+     start. Placed last, after `before` and out-while-it-runs: its time wins; `before` never pushes it below an item. */
+  const up = g.open.filter(i => ev[i] != null).sort((a, b) => ev[a] - ev[b] || a - b);
+  let o = g.open.filter(i => ev[i] == null), lo = 0;
+  while (lo < o.length && dkEv_(items[o[lo]]) && ev[o[lo]] == null) lo++;
+  up.forEach(e => { let run = t, k = 0;
+    for (; k < o.length; k++) { if (k >= lo && run + mins(items[o[k]]) > ev[e]) break; run += mins(items[o[k]]); }
+    o.splice(k, 0, e); lo = k + 1; });
+  g.open = o;
+  g.later.sort((a, b) => (g.when[a] == null ? 1e9 : g.when[a]) - (g.when[b] == null ? 1e9 : g.when[b]) || a - b);
+  return g;
+}
+function dkLeaves_(items, now) {
+  const t0 = dkMin_(String(now || '').slice(0, ISO_DAY_LEN)), out = [];
+  if (t0 == null) return out;
+  (Array.isArray(items) ? items : []).forEach(it => { const n = Math.max(0, +(it && it.minutes) || 0);
+    if (dkEv_(it) && n && it.place !== 'home') dkOccur_(it, t0 - n, t0 + 8 * DK_DAY_MIN).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
+  return out;
+}
+const DK_POOLS = {};
+/* ONE RULE PER LIST (owner, 30 Nov: "repeating things come from one rule, not copies"): a line with `of: "*"` is every group of its list at
+   once, each group's row chosen exactly as a line of that group would be (the same lead and style), named together ("Eggs · Oats · …"); its
+   each group's row by time (dkCount_). Out if any row is out. Pure. */
+function dkRotAll_(items, i, now) {
+  const it = items[i], P = typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
+  if (!P || !Array.isArray(P.rows)) return null;
+  const by = (P.spec || {}).by || 'group';
+  const groups = [...new Set(P.rows.filter(r => r && r.name && r[by]).map(r => String(r[by])))];
+  const virt = groups.map(g => Object.assign({}, it, { of: g }));
+  const its = items.slice(0, i).concat(virt, items.slice(i + 1));
+  const per = virt.map((v, k) => dkRot_(its, i + k, now)).filter(x => x && x.row), rows = per.map(x => x.row);
+  return { row: rows.length ? { name: rows.map(x => x.name).join(' · '), place: (rows.find(x => x.place === 'out') || rows[0]).place } : null,
+    rows, fits: [].concat(...per.map(x => x.fits.filter(f => f !== x.row))), style: per.length ? per[0].style : '' };
+}
+function dkRot_(items, i, now) {
+  if (items && items[i] && items[i].rotate && String(items[i].of).trim() === '*') return dkRotAll_(items, i, now);
+  const it = items && items[i], P = it && it.rotate && typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
+  if (!P || !Array.isArray(P.rows)) return null;
+  const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = dkOn_(now), by = S.by || 'group';
+  /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the first cycle's; later cycles drop it, and a row left with no style is out. */
+  const first = /\/1$/.test(cyc), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
+  const bought = [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
+  const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
+  /* THE ROW BY TIME (because: world, least-noticing): the group's rows turned by the count since the item's start (dkCount_), a bought row first. */
+  const order = (x, rows) => { const k = rows.length ? dkCount_(x, now) % rows.length : 0, turned = rows.slice(k).concat(rows.slice(0, k));
+    return turned.filter(r => bought.indexOf(nm(r.name)) >= 0).concat(turned.filter(r => bought.indexOf(nm(r.name)) < 0)); };
+  const cur = (x, rows) => order(x, rows)[0] || null;
+  const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
+  let style = '';
+  if (S.share && S.lead) {
+    const li = items.findIndex(x => x && x.rotate === it.rotate && nm(x.of) === nm(S.lead)), lead = li >= 0 ? cur(items[li], inG(S.lead)) : null;
+    const others = items.filter(x => x && x.rotate === it.rotate && nm(x.of) !== nm(S.lead)).map(x => inG(x.of));
+    let most = -1;
+    sty(lead).filter(s => s !== nm(S.any)).forEach(s => { const n = others.filter(rows => fit(rows, s).length).length; if (n > most) { most = n; style = s; } });
+    if (nm(it.of) === nm(S.lead)) { const all = inG(S.lead); return { row: cur(it, all), fits: order(it, all), style }; }
+  }
+  const all = inG(it.of), f = style ? fit(all, style) : all, rows = f.length ? f : all;
+  return { row: cur(it, rows), fits: order(it, rows), style };
+}
+/* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world, least-noticing): its options in turn, one per occurrence since its start (dkCount_). */
+function dkOption_(it, now) {
+  const o = Array.isArray(it && it.options) ? it.options.filter(Boolean) : [];
+  return o.length ? o[dkCount_(it, now) % o.length] : '';
+}
+function dkTitle_(it, now, items) {
+  const r = it && it.rotate && Array.isArray(items) ? dkRot_(items, items.indexOf(it), now) : null;
+  if (r && r.row) return String(r.row.name);
+  const o = dkOption_(it, now);
+  return (String(it.title || '') || 'Untitled') + (o ? ' · ' + o : '');
+}
+/* WHEN A LATER ONE CAN START: "from 09:00" today, "from Sat 09:00" another day, "not this week" never. */
+function dkWhen_(at, now) {
+  if (at == null) return text_('dk-not-week');
+  const d = Math.floor(at / DK_DAY_MIN), m = at % DK_DAY_MIN, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
+  const hhmm = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  return text_('dk-from', { at: (d ? SHARED_SETTINGS.days[wd][1].slice(0, 3) + ' ' : '') + hhmm });
+}
+function dkNowNextOf_(items, now, leaves) {
+  const g = dkSort_(items, now, leaves), row = (i, tags) => ({ at: String(i), title: dkTitle_(items[i], now, items), tags });
+  return { name: text_('docket'), head: text_('docket'),
+    rows: g.open.map(i => row(i, g.when[i] != null ? [dkWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)]))) };
+}
+function dkSay_(m) {
+  return m.rows.length ? text_('dk-say-now', { name: m.name, first: m.rows[0].title, left: m.rows.length }) : text_('dk-say-over', { name: m.name });
+}

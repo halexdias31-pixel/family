@@ -21,6 +21,9 @@ function review(base) {
   const files = sh(`git diff --name-only --diff-filter=AM ${base} HEAD -- js backend css data/settings`).trim().split('\n')
     .filter(f => /\.(js|gs|css|json)$/.test(f) && !/(^|\/)(words|axioms)\.json$/.test(f));
   const out = [];
+  /* A LINE MOVED AS IT STANDS (a file split in pieces) is not new: it was reviewed where it stood. Every line the diff takes out, trimmed. because: small */
+  const removed = new Set(sh(`git diff -U0 ${base} HEAD -- js backend css data/settings`).split('\n')
+    .filter(d => d.startsWith('-') && !d.startsWith('---')).map(d => d.slice(1).trim()).filter(Boolean));
   for (const f of files) {
     if (!fs.existsSync(path.join(ROOT, f))) continue;
     /* a GENERATED file's decisions are its generator's, reviewed there (as tools/arbitrary-scan.js) */
@@ -35,7 +38,7 @@ function review(base) {
     if (/010-tokens\.css$/.test(f)) continue;
     for (const ln of added) {
       const raw = L[ln - 1] || '', i = ln - 1;
-      const t = raw.trim(); if (!t || /^(\/\/|\/?\*)/.test(t)) continue;
+      const t = raw.trim(); if (!t || /^(\/\/|\/?\*)/.test(t) || removed.has(t)) continue;
       if ([raw, L[i - 1] || '', L[i - 2] || '', L[i - 3] || ''].some(tagged)) continue;
       if (json && L.slice(Math.max(0, i - 3), i + 4).some(l => /"because"\s*:/.test(l))) continue;
       /* a key its block's `sources` names with a world:* id, or its `needs` gives to the owner (tools/arbitrary-scan.js still counts a need) */
