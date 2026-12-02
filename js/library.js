@@ -194,12 +194,13 @@ function libSliceWant_(filters) {
   if (!want.length) return Promise.resolve(false);
   return Promise.all(want.map(libSlice_)).then(any => { if (any.some(Boolean) && typeof libraryGrew_ === 'function') libraryGrew_(); return any.some(Boolean); });
 }
-/* THE REST WHEN NOTHING ELSE WANTS THE WIRE: smallest first, one per idle moment the browser itself reports (requestIdleCallback), never a
+/* THE REST WHEN NOTHING ELSE WANTS THE WIRE: smallest first (of every order, it brings the most questions in for the fewest bytes waited
+   on before each is ready, least-noticing), one per idle moment the browser itself reports (requestIdleCallback), never a
    timer; a browser with no idle signal (Safari) fetches only what a path names. One repaint when a run of idle slices ends. */
 function libIdleFill_() {
   if (LIBQ.idle || typeof requestIdleCallback !== 'function') return;
   let grew = false;
-  /* because: least-noticing (the library fills while the person is idle) */
+  /* because: least-noticing (the library fills while the person is idle, the fewest bytes waited on before each slice: smallest first) */
   const step = dl => {
     const s = LIBQ.index && LIBQ.index.slices.filter(x => !LIBQ.got.has(x.file)).sort((a, b) => a.bytes - b.bytes)[0];
     if (!s) { LIBQ.idle = 0; if (grew && typeof libraryGrew_ === 'function') libraryGrew_(); return; }
