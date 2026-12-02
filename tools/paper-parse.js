@@ -83,6 +83,7 @@ function parts(text, paperId, loose, dotted) {
 function placeOf(q, part) { const m = /^\.?(\d*)([a-z]*)$/.exec(part || ''); return m ? +q + (m[1] ? '.' + +m[1] : '') + m[2] : null; }
 function placeOfId(suffix) {
   let m = /^S?-?0*(\d+)-(\d+)([a-z]*)$/.exec(suffix); if (m) return +m[1] + '.' + +m[2] + m[3];
+  m = /^(0\d)(1\d)([a-z]*)$/.exec(suffix); /* a boxed question's tenth part on: 0110 → 1.10 */ if (m) return +m[1] + '.' + +m[2] + m[3];
   m = /^(\d\d)(\d)([a-z]*)$/.exec(suffix); /* AQA's boxed two-digit question, then its part: 011 → 1.1, 101 → 10.1 */ if (m) return +m[1] + '.' + +m[2] + m[3];
   m = /^0*(\d+)([a-z]*)$/.exec(suffix); return m ? +m[1] + m[2] : null;
 }
@@ -141,7 +142,7 @@ async function read(chain, pid) {
       .replace(/^[ \t]{9,12}(?=\d\d[ \t]{2,}[A-Z‘'“])/gm, '')
       /* a boxed number and its part set apart in a table ("01      1   Outline", AQA 7037): the part "01.1" */
       .replace(/^(0\d)[ \t]{2,8}(\d{1,2})(?=[ \t]{2,}[A-Za-z‘'“])/gm, '$1.$2').split('\n');
-    lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}0\s{0,6}1\s{0,4}\.\s{0,4}1/.test(l)) { [false].concat(whole ? [true] : []).forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
+    lines.forEach((l, i) => { if (/^\s{0,3}(?:0\s{0,6})?1(?!\d|\.\s{0,4}\d)/.test(l) || /^\s{0,3}(?:0\s{0,6})?1\s{0,4}\.\s{0,4}1(?!\d)/.test(l)) { [false].concat(whole ? [true] : []).forEach(dot => { const r = parts(lines.slice(i).join('\n'), pid, true, dot);
       /* a run read with "3." numbers stands only where each part restates its question (a guidance list "1. Refer to ..." does not) */
       if (dot && !r.filter(x => qPlaces.has(placeOf(x.q, x.part))).every(x => { const f = norm(x.text.split('\n')[0]); return f.length >= 12 && norm(qWords.get(placeOf(x.q, x.part)) || '').includes(f.slice(0, 40)); })) return;
       runs.push(r); if (score(r) > score(a)) a = r; }); } });
