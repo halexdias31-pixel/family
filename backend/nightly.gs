@@ -3,18 +3,18 @@
 
 /* WHEN THE JOBS RUN (because: owner-worry): in the owner's night, from his record (owner, 30 Nov). His day's divisions are his todo cell's `cycle` (06:00, 12:00,
    18:00, access.gs DK_CYCLE_GIVEN); they cut his day into parts,
-   and the one part that runs through midnight, from his last division to his first, is his night. The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts.
+   and his night runs from settings ownerNight.starts (owner, 2 Dec: 21:00) to his first division. The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts.
    No record, no booking: the job fails aloud (FAILED_nightly on the setup card, and an alarm). */
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
 /* because: derived (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
-/* because: owner-worry (nightly jobs run in the part of his day that runs through midnight, his last division to his first) */
+/* because: owner-night (his night runs from settings ownerNight.starts, 21:00, to his first day division) */
 function ownerNight_() {
   const me = read(TAB.people).rows.find(r => isOwner_(r));
   let c = []; try { c = JSON.parse(S(me && me.todo)).cycle || []; } catch (err) { c = []; }
   const m = c.map(S).filter(x => /^\d\d:\d\d$/.test(x)).map(x => +x.slice(0, 2) * 60 + +x.slice(3)).sort((a, b) => a - b);
   if (!m.length) throw new Error("the owner's day divisions are not on his record (his todo cell's cycle)");
-  const end = m[m.length - 1], len = (m[0] - end + DAY_MIN_) % DAY_MIN_;
+  const s = S(SHARED_SETTINGS.ownerNight.starts), end = +s.slice(0, 2) * 60 + +s.slice(3), len = (m[0] - end + DAY_MIN_) % DAY_MIN_;
   return { end: end, len: len, first: m[0] };
 }
 function nightlyKeepBooked_() {
