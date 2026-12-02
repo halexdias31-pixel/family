@@ -99,6 +99,8 @@ function paint() {
      current one alone with its box, and Next to the one after; the list a tap away. because: least-noticing, persons */
   const one = !STUFF.list && items.length > 1 && items.every(x => learnAsk_(x)) ? items[STUFF.at % items.length] : null;
   if (one) learnWords_([one]);
+  /* THE SITE'S NAME only where a person meets it, signed out; once signed in they know where they are. because: persons (notices only a few things at once) */
+  const logo = document.querySelector('#topbar .logo'); if (logo) logo.classList.toggle('hidden', !!USER);
   s.innerHTML = signRow_()
     + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(chipName_(all, { field: x.field }, x.value)) + ' ×</button>').join(' ') + '</p>' : '')
     + (f ? '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + fewOf_(facetValues(items, f)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ') + (fewOf_(facetValues(items, f)).more ? morePart_() : '') + '</p>' : '')
