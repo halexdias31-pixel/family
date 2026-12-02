@@ -204,7 +204,7 @@ function myFlags_(pid) {
 /* ---------- SUGGEST A CHANGE (494): one row in `claude_notes` — an admin's `open` at once, anybody else's `pending` until an admin confirms ---------- */
 function suggestRow_(t, me, kind, item, label, note, status, at) {
   const row = { note_id: 'N-' + Date.now() + '-' + Math.floor(Math.random() * 100000), made_at: at || new Date(), made_by: S(me),
-                column: S(kind).slice(0, 40), item_id: (S(kind) + '|' + S(item)).slice(0, 120), item_label: S(label).slice(0, 200),
+                column: S(kind).slice(0, TAG_MAX), item_id: (S(kind) + '|' + S(item)).slice(0, LINE_MAX), item_label: S(label).slice(0, NOTE_MAX),
                 note: S(note).slice(0, CLAUDE_NOTE_MAX + 600), status: status, done_at: '' };
   addRow(t, row);
   return row;
@@ -281,7 +281,7 @@ const CLAUDE_INBOX = 'Claude inbox';
 /* ONE REQUEST'S PART, as base64 characters (8 MiB of file), and the largest file; Drive's resumable upload joins the parts, so no blob is ever whole here. */
 const INBOX_PART_MAX = 11300000;
 const INBOX_FILE_MAX = 500 * 1048576;
-const inboxName_ = v => S(v).replace(/[\u0000-\u001f\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+const inboxName_ = v => S(v).replace(/[\u0000-\u001f\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LINE_MAX);
 function inboxRoot_() {
   const lib = libDriveFolder_();
   return libDriveFind_(lib.getFoldersByName(CLAUDE_INBOX)) || lib.createFolder(CLAUDE_INBOX);

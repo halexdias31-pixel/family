@@ -106,7 +106,7 @@ function postRaiseHand_(body, action, began) {
       if (who !== S(me.person_id) && !(staff && !body.on)) return jsonOut({ error: 'Only your own hand.' });
       if (body.on) {
         all[who] = { personId: who, name: (S(me.first_name) + ' ' + S(me.last_name).slice(0, 1)).trim(),
-          handle: S(me.handle), q: S(body.q).slice(0, 120), label: S(body.label).slice(0, 120), at: Date.now() };
+          handle: S(me.handle), q: S(body.q).slice(0, LINE_MAX), label: S(body.label).slice(0, LINE_MAX), at: Date.now() };
       } else delete all[who];
       handsWrite_(all);
     }

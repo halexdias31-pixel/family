@@ -540,7 +540,7 @@ function postVideoPart_(body, action, began) {
   const mime = S(body.mime) || 'video/mp4';
   if (!/^video\//i.test(mime)) return jsonOut({ error: 'That is not a video. Choose a video from your phone.' });
   if (!(size > 0) || size > VIDEO_MAX_BYTES) return jsonOut({ error: 'A video can be 100 MB at most — trim it to about a minute.' });
-  const cache = CacheService.getScriptCache(), ck = 'vid:' + S(r.person_id) + ':' + S(body.upload).slice(0, 40);
+  const cache = CacheService.getScriptCache(), ck = 'vid:' + S(r.person_id) + ':' + S(body.upload).slice(0, TAG_MAX);
   const token = ScriptApp.getOAuthToken();
   let st = null;
   try { st = JSON.parse(cache.get(ck) || 'null'); } catch (err) { st = null; }

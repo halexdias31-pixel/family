@@ -26,7 +26,7 @@ function postLibImportMachine_(body) {
       rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'card') && libMachineRowOk_(r));
     if (!only) return { error: 'this door takes question words (id, html, answer) and new cards (card) only, at most 300' };
     /* the note kept short in the log. because: small */
-    return libImport_({ version: 1, note: 'machine papers: ' + String(pack.note || '').slice(0, 200), files: { questions: rows }, cards: { questions: vouch || [] } }, null);
+    return libImport_({ version: 1, note: 'machine papers: ' + String(pack.note || '').slice(0, NOTE_MAX), files: { questions: rows }, cards: { questions: vouch || [] } }, null);
   });
 }
 

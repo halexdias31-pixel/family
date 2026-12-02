@@ -52,7 +52,7 @@ function postSuggest_(body, action, began) {
   const note = FLAG_NOTE;
   const admin = rankAtLeast_(me, 'admin');
   /* AND THE FUNNEL PATH ON FIND (498) and the screen it was seen on, so the owner can find the same thing. */
-  const path = S(body.path).replace(/\s+/g, ' ').trim().slice(0, 300);
+  const path = S(body.path).replace(/\s+/g, ' ').trim().slice(0, NOTE_MAX);
   const device = /^(phone|tablet|computer)$/.test(S(body.device)) ? S(body.device) : '';
   const noteAll = [note, path ? 'Path: ' + path : '', device ? 'Seen on: ' + device : ''].filter(Boolean).join('\n');
   let out = {}, made = null;
@@ -138,13 +138,13 @@ function postClaudeNoteAdd_(body, action, began) {
     const t = read(TAB.claude_notes);
     if (!t.sheet) out = { error: 'Notes are not set up yet — an admin opening the site sets them up.', why: 'no-tab' };
     else if (action === 'claudeNoteAdd') {
-      const note = S(body.note).trim().slice(0, CLAUDE_NOTE_MAX), item = S(body.itemId).trim().slice(0, 120);
+      const note = S(body.note).trim().slice(0, CLAUDE_NOTE_MAX), item = S(body.itemId).trim().slice(0, LINE_MAX);
       if (!note) out = { error: 'Write what should change first.' };
       else if (!item) out = { error: 'Which widget? Nothing was sent.' };
       else {
         const id = 'N-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
-        addRow(t, { note_id: id, made_at: new Date(), made_by: S(me.person_id), column: S(body.column).trim().slice(0, 40),
-                    item_id: item, item_label: S(body.itemLabel).trim().slice(0, 200), note: note, status: 'open', done_at: '' });
+        addRow(t, { note_id: id, made_at: new Date(), made_by: S(me.person_id), column: S(body.column).trim().slice(0, TAG_MAX),
+                    item_id: item, item_label: S(body.itemLabel).trim().slice(0, NOTE_MAX), note: note, status: 'open', done_at: '' });
         out = { success: true, id: id };
       }
     } else {

@@ -112,7 +112,7 @@ function libSource_(def, fetchText) {
       if (res.getResponseCode() !== 200) return { error: def.file + ' at ' + LIB_SOURCE_COMMIT.slice(0, 7) + ' answered ' + res.getResponseCode() };
       text = String(res.getContentText('UTF-8'));
     }
-  } catch (err) { return { error: def.file + ' could not be fetched (' + S(err && err.message || err).slice(0, 160) + ')' }; }
+  } catch (err) { return { error: def.file + ' could not be fetched (' + S(err && err.message || err).slice(0, NOTE_MAX) + ')' }; }
   let rows;
   try { rows = JSON.parse(text); } catch (err) { return { error: def.file + ' at ' + LIB_SOURCE_COMMIT.slice(0, 7) + ' is not whole JSON' }; }
   if (!Array.isArray(rows) || !rows.length) return { error: def.file + ' at ' + LIB_SOURCE_COMMIT.slice(0, 7) + ' has no rows' };

@@ -300,7 +300,7 @@ function writeGuard_(t, values) {
     if (refs[f]) {
       const to = read(refs[f]), idCol = (to.headers || [])[0];
       const bad = S(v).split(',').map(x => x.trim()).filter(Boolean).filter(id => !to.rows.some(r => key(r[idCol]) === key(id)));
-      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, 40) + '" is not one (nothing was written)');
+      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, TAG_MAX) + '" is not one (nothing was written)'); // because: small
       return;
     }
     if (tab === TAB.people || typed.indexOf(f) !== -1 || typeof v !== 'string' || v.length > 80) return;
@@ -979,7 +979,7 @@ function jobsIn(fields) {
   const out = [];
   for (let i = 1; i <= JOB_MAX; i++) {
     const j = {};
-    JOB_PARTS.forEach(k => { j[k] = S(fields['job_' + i + '_' + k]).slice(0, 80); });
+    JOB_PARTS.forEach(k => { j[k] = S(fields['job_' + i + '_' + k]).slice(0, NAME_MAX); });
     if (j.role || j.where) out.push(j);
   }
   return out.length ? JSON.stringify(out) : '';
@@ -1003,7 +1003,7 @@ function photoChoice_(v) {
 function photoRefusal_(v) {
   const s = S(v).trim();
   if (!s || /^https?:\/\/\S+$/i.test(s) || photoChoice_(s)) return '';
-  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, 40)
+  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, TAG_MAX) // because: small
     + '" is none of them, so nothing was saved.';
 }
 /* ---------- AND WHEN THE FACE IS YOUR FIGURE, THE FIGURE GOES WITH IT, AND NOT OTHERWISE § */
@@ -1158,7 +1158,7 @@ function dobRefusal_(fields) {
   if (!d || !m || !y) return 'A date of birth needs all three boxes — day, month and year.';
   if (y.length !== 4) return 'Write the year in full, like 1985.';
   const dd = Number(d), mm = Number(m), yy = Number(y);
-  if (mm < 1 || mm > 12) return 'There is no month ' + mm + '.';
+  if (mm < 1 || mm > MONTH_NAMES.length) return 'There is no month ' + mm + '.'; // because: world
   /* THE REAL LENGTH OF THAT MONTH IN THAT YEAR, which is what makes 29/02 right in 2024 and wrong in 2023. § */
   const last = new Date(yy, mm, 0).getDate();
   if (dd < 1 || dd > last) return 'There is no ' + dd + '/' + ('0' + mm).slice(-2) + ' in ' + yy + '.';
@@ -1182,7 +1182,7 @@ function isoRefusal_(v, what) {
   const m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return 'The ' + what + ' is not a date this form can read.';
   const yy = Number(m[1]), mm = Number(m[2]), dd = Number(m[3]);
-  if (mm < 1 || mm > 12) return 'There is no month ' + mm + '.';
+  if (mm < 1 || mm > MONTH_NAMES.length) return 'There is no month ' + mm + '.'; // because: world
   const last = new Date(yy, mm, 0).getDate();
   if (dd < 1 || dd > last) return 'There is no ' + dd + '/' + m[2] + ' in ' + yy + '.';
   if (yy < 2000 || yy > 2100) return 'Check the year.';

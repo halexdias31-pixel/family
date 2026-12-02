@@ -7,7 +7,7 @@ function postSaveWorking_(body, action, began) {
   if (!me || !S(me.person_id)) return jsonOut({ success: false, message: 'Sign in to send your working.' });
   const pid = S(me.person_id);
   const id = S(body.id), k = S(body.key);
-  if (!SUBMISSION_ID.test(id) || !k || k.length > 120) return jsonOut({ success: false, message: 'Which question? Nothing was sent.' });
+  if (!SUBMISSION_ID.test(id) || !k || k.length > LINE_MAX) return jsonOut({ success: false, message: 'Which question? Nothing was sent.' }); // because: small
   const pics = (Array.isArray(body.photos) ? body.photos : []).map(x => S(x).trim()).filter(Boolean);
   if (!pics.length) return jsonOut({ success: false, message: 'Add a photo of your working first.' });
   if (pics.length > WORKING_PHOTOS_MAX || pics.some(x => !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x) || x.length > WORKING_PHOTO_CHARS))
@@ -88,7 +88,7 @@ function postMyAnswers_(body, action, began) {
 /* THE LIBRARY READ ITSELF, as a reply object: libItems and readItems both answer through it, so their steps are one. */
 function libItemsReply_(body) {
   /* A GUEST (owner, 15 Nov) reads by the device she says she is — questions too (owner, 17 Nov: kinds.json `see.who: anyone`). */
-  const guest = S(body.guest).replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  const guest = S(body.guest).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX);
   const me = findPerson('', S(body.personId)) || (guest ? { person_id: 'guest:' + guest, roles: '' } : null);
   if (!me || !S(me.person_id)) return errOf_('err-sign-in-first', 'not-signed-in');
   const asked = Array.isArray(body.ids) ? body.ids : [];

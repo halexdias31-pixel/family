@@ -527,7 +527,7 @@ function libExtrasBoxing_(d, extra) {
         event: libS(r.event_name),
         aId: libS(r.boxer_a_id), a: a, bId: libS(r.boxer_b_id), b: b,
         /* CUT TO THE DAY HERE, ONCE. § */
-        date: libS(r.date).slice(0, 10),
+        date: libS(r.date).slice(0, ISO_DAY_LEN),
         venue: libS(r.venue), city: libS(r.city), country: libS(r.country),
         division: libS(r.division), titles: libS(r.titles), rounds: libN(r.scheduled_rounds),
         result: libS(r.result), winnerId: libS(r.winner_id), winner: libS(r.winner),
