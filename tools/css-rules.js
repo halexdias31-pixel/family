@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — layout bugs impossible by design (owner, 30 Nov: no browser check): css/*.css read for fixed sizes, literal sizes, clipped text, unbounded pills, covers over the answer, tracks that do not wrap, more than one text size, fills or borders on tappables; reports */
+/* @step fast — layout bugs impossible by design (owner, 30 Nov: no browser check): css/*.css read for fixed sizes, literal sizes, clipped text, unbounded pills, covers over the answer, tracks that do not wrap, more than one text size, fills or borders on tappables, anything that opens in place (details, toggles, hover reveals); reports */
 /* @family. — tools/css-rules.js LAYOUT BUGS MADE IMPOSSIBLE BY DESIGN, CHECKED AS CODE (owner, 30 Nov: "no browser check at all, including for
    looks"). Every rule of css/*.css is read, and each declaration that can cut, spill or cover text is named:
      fixed size        width / height / max-width / max-height a literal length (px, rem, em, ch, vw) where a token or the content
@@ -114,12 +114,29 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
   return found;
 }
+/* NOTHING OPENS IN PLACE (should, 2 Dec: the site changes what it shows only as what follows from a person's choice): every change on screen is a
+   choice that narrows the view, as a chip does, so no <details>/<summary>, no fold or toggle state, and no rule that shows a thing on hover.
+   css/*.css, js/*.js and index.html are read; any finding fails, with no baseline. because: should */
+const REVEAL_JS = [[/<\/?(details|summary)\b/, '<details> or <summary>'], [/tag:\s*'(details|summary)'/, 'a details group'],
+  [/addEventListener\(\s*'toggle'/, 'a toggle listener'], [/classList\.toggle\(/, 'a toggled class'],
+  [/classList\.(add|remove)\(\s*'(open|closed|is-open|collapsed|expanded|shown|folded)'/, 'an open/closed class']];
+function reveals(read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')) {
+  const out = [], files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f)).map(f => 'js/' + f).concat('index.html');
+  files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
+    src.split('\n').forEach((l, i) => REVEAL_JS.forEach(([re, what]) => { if (re.test(l)) out.push({ rule: 'opens in place', at: f + ':' + (i + 1), sel: what, d: '' }); })); });
+  fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read('css/' + f); } catch (e) { return; }
+    rules(src).forEach(r => { const at = 'css/' + f + ':' + r.line;
+      if (r.sel.split(',').some(x => /(^|[\s>+~(])(details|summary)\b|\[open\]|\.(is-open|open|closed|collapsed|expanded)\b/.test(x))) out.push({ rule: 'opens in place', at, sel: r.sel, d: '' });
+      if (/:hover/.test(r.sel) && r.decls.some(d => /^(display|visibility|opacity|max-height|height|content)$/.test(d.p))) out.push({ rule: 'shown on hover', at, sel: r.sel, d: '' }); }); });
+  return out;
+}
 function main() {
-  const f = check(), by = {};
+  const f = check().concat(reveals()), by = {};
   f.forEach(x => { by[x.rule] = (by[x.rule] || 0) + 1; if (!process.argv.includes('--quiet')) console.log(x.at + '  ' + x.rule + '  ' + x.sel + (x.d ? '  { ' + x.d + ' }' : '')); });
   console.log('css-rules: ' + f.length + ' findings' + (f.length ? ' (' + Object.keys(by).map(k => k + ' ' + by[k]).join(', ') + ')' : ''));
   if (process.argv.includes('--fail') && f.length) process.exitCode = 1;
   /* THE COUNT MAY ONLY FALL (owner, 30 Nov): the baseline is a scan of main's css/, never a stored number; any rise fails the build. */
+  if (reveals().length) { console.log('css-rules: something opens in place; make it a choice that narrows the view (should)'); process.exitCode = 1; }
   try {
     const { execSync } = require('child_process');
     execSync('git rev-parse --verify -q origin/main', { cwd: ROOT, stdio: 'ignore' }); // a shallow deploy checkout has no origin/main: a missing file must not read as a baseline of 0
@@ -130,4 +147,4 @@ function main() {
 }
 function run() { process.exitCode = 0; main(); if (process.exitCode) { process.exitCode = 0; throw new Error('css-rules: the count rose (see above)'); } }
 if (require.main === module) main();
-module.exports = { check, run };
+module.exports = { check, reveals, run };

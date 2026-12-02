@@ -110,8 +110,8 @@ function timeOf_(x) {
 }
 /* IN TIME: a timed record before an untimed one, the timed by their time. because: world (things are in a place at a time, and change takes time) */
 const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0; };
-/* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` field and not its `unless`, for a viewer who `may_` its `who`, a fold whose
-   inputs are its `ask` (a `from` kind's records as choices), sent as its `action` with the record's `send` fields and its fixed `set`; the kind's rows asked again. because: persons */
+/* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` field and not its `unless`, for a viewer who `may_` its `who`, a form whose
+   inputs are its `ask`, shown on the record once it is chosen (shell.js card_), (a `from` kind's records as choices), sent as its `action` with the record's `send` fields and its fixed `set`; the kind's rows asked again. because: persons */
 const ACT_ROWS_ = {};
 function actsPart_(x) {
   const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
@@ -121,8 +121,8 @@ function actsPart_(x) {
     const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value]) : [];
       return '<label>' + esc(q.label || q.f) + ' ' + (pool.length ? '<select name="' + esc(q.f) + '">' + pool.map(r => '<option value="' + esc(r[q.value]) + '">' + esc(r.name || r[q.value]) + '</option>').join('') + '</select>'
         : '<input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '">') + '</label>'; };
-    return '<details class="act"><summary>' + esc(a.label || a.action) + '</summary><form data-act="' + esc(key) + '" data-i="' + i + '">'
-      + (a.ask || []).map(field).join(' ') + ' <button type="submit">' + esc(a.label || a.action) + '</button><output></output></form></details>';
+    return '<form class="act" data-act="' + esc(key) + '" data-i="' + i + '">'
+      + (a.ask || []).map(field).join(' ') + ' <button type="submit">' + esc(a.label || a.action) + '</button><output></output></form>';
   }).join('');
 }
 document.addEventListener('submit', e => {
@@ -144,14 +144,16 @@ function kindMake_() {
     .filter(r => r && r[m.when]).map(r => Object.assign({}, m.set || {}, ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {})))))); });
 }
 /* A NEW RECORD TYPED IN (kinds.json `new`, task 1 Dec): a kind kept in the items store (its `sheet`) offers, to a viewer who `may_` its `who`,
-   a fold of its `ask` inputs, sent as the one action \`item\` (mode write) with a fresh id; a `unit: pence` input is typed in the currency's
+   a choice that shows its `ask` inputs, sent as the one action \`item\` (mode write) with a fresh id; a `unit: pence` input is typed in the currency's
    whole units. The writer is its person (items.gs itemWrite_). because: persons */
 function newPart_(k) {
   const K = KINDS_()[k] || {}, a = K.new;
   if (!USER || !a || !K.sheet || (a.who && !may_(a.who))) return '';
-  return '<details class="act"><summary>' + esc(a.label) + '</summary><form data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
+  /* CHOSEN, NOT OPENED: its label is a choice; chosen, it is a chip (underlined, ×) and its form follows. because: should */
+  if (STUFF.make !== k) return '<p class="chips"><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(a.label) + '</button></p>';
+  return '<p class="chips"><button type="button" data-do="unmake" aria-pressed="true">' + esc(a.label) + ' ×</button></p><form class="act" data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
     + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"' + (q.unit === 'pence' ? ' step="any"' : '') + '></label>').join(' ')
-    + ' <button type="submit">' + esc(a.label) + '</button><output></output></form></details>';
+    + ' <button type="submit">' + esc(a.label) + '</button><output></output></form>';
 }
 document.addEventListener('submit', e => {
   const form = e.target, k = form && form.dataset && form.dataset.new, K = k && KINDS_()[k];
