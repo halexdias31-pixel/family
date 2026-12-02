@@ -7,6 +7,9 @@ function nameBesideHandle_(name, handle) {
   const tail = ' (@' + h + ')';
   return n.slice(-tail.length).toLowerCase() === tail.toLowerCase() ? n.slice(0, -tail.length) : n;
 }
+/* A LESSON'S HEADING, worked out on each read, never stored: who learns, and what; an id is never what a card is called. The backend titles
+   each lesson it sends with it (post-booking.gs); the front end works the same out from a row that comes without one. because: persons */
+const lessonHeading_ = (learner, subject) => [learner, subject].map(s => String(s == null ? '' : s).trim()).filter(Boolean).join(' — ');
 /* NAMES (owner, 8 Nov): § */
 /* A NAME TYPED IN LOWER CASE ("fin") IS STILL SHOWN WITH ITS CAPITAL; a handle keeps its own case. */
 const capFirst_ = s => (/^@/.test(String(s || '')) ? String(s) : String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1));
