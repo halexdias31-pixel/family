@@ -180,8 +180,10 @@ function optionParts() {
   const specs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/specs.json'), 'utf8'));
   const uniq = f => [...new Set(specs.map(x => String(x[f] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const o = { subjects: uniq('subject'), boards: uniq('board'),
-    boroughs: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/london-boroughs.json'), 'utf8')).boroughs };
-  return '/* from data/specs.json and data/settings/london-boroughs.json: the lists forms offer */\nconst OPTION_SOURCES = ' + JSON.stringify(o) + ';\n';
+    boroughs: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/london-boroughs.json'), 'utf8')).boroughs,
+    /* the phone codes offered, from data/settings/dialling-codes.json (Wikidata P474, filled by tools/dialling-codes.js) */
+    phoneCodes: JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/dialling-codes.json'), 'utf8')).countries.map(c => c.code) };
+  return '/* from data/specs.json, data/settings/london-boroughs.json and dialling-codes.json: the lists forms offer */\nconst OPTION_SOURCES = ' + JSON.stringify(o) + ';\n';
 }
 function build() {
   const parts = TAKE.map(([file, names]) => {

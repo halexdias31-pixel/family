@@ -360,11 +360,10 @@ const QUAL_FIELD = /^qual_\d+(_level|_board|_grade|_received|_teach|_spec)?$/;
 
 /* ---------- A DATE OF BIRTH IS THREE NUMBERS SOMEBODY REMEMBERS, NOT A DATE THEY PICK § */
 /* THE PHONE AS A COUNTRY CODE AND A NUMBER, one cell (`phone`, "+44 7700 900123") — see
-   `phoneOut`/`phoneIn` in js/shared.js. The list is the codes offered; the first is the default. */
+   `phoneOut`/`phoneIn` in js/shared.js. The codes offered, the first the default, are data/settings/dialling-codes.json (OPTION_SOURCES). because: world:wikidata */
 const PHONE_FIELDS = KIND_PAGES.person.groups.phone;
 const PHONE_FIELD = /^phone_(cc|no)$/;
-const PHONE_CODES = ['+44', '+1', '+353', '+33', '+49', '+34', '+39', '+351', '+48', '+40',
-                     '+91', '+92', '+234', '+27', '+61', '+971', '+31', '+32', '+41', '+46', '+90', '+880', '+86', '+63'];
+const PHONE_CODES = OPTION_SOURCES.phoneCodes;
 const DOB_FIELDS = KIND_PAGES.person.groups.dob;
 /* ONE TEST, EVERY READER — the `LIBRARY_FIELD` argument, and for the same three jobs: keeping these
    three out of the column check, out of `wanted`, and out of what `profileOf_` reads as a column. */
