@@ -1,4 +1,4 @@
-/* @family. — js/shared-time.js HIS DAY, ROTATIONS AND OCCURRENCES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/shared-time.js HIS DAY, ROTATIONS AND OCCURRENCES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/map.js ---------- */
 const dkMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim()); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
 /* A DAY'S MINUTES and THE WEEK'S DAYS, from the one days list (settings `days`): .ics BYDAY codes are each name's first two letters. */

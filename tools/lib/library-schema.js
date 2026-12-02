@@ -51,7 +51,7 @@ function app() {
 const LEVEL_TABLE = () => app().LEVEL_TABLE;
 /* THE ONE SUBJECT LIST (tools/subjects.js: DfE KS1–KS3, Ofqual KS4 up, off-ladder from their own sources), read from its generated block
    in js/shared.js with the curriculum's own short names (Maths): a subject cell holds one of these, never a paper's name, a heading
-   ("Subject content – Biology") or a topic. because: should (least work: code does it, not a person) */
+   ("Subject content – Biology") or a topic. because: word:derive (least work: code does it, not a person) */
 let SUBJ = null;
 const SUBJECT_LIST = () => SUBJ || (SUBJ = (S => new Set(S.list.concat(Object.values(S.short || {}))))(JSON.parse(/const SUBJECTS = (\{.*\});/.exec(require('fs').readFileSync(require('path').join(ROOT, 'js/shared.js'), 'utf8'))[1])));
 const levelsIn = cell => Array.from(app().levelsIn(cell));

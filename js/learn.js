@@ -5,10 +5,10 @@
    (`lib_has`) only when its card is on the screen. because: word:child+word:become (should asks that a child taught grows as much as possible) */
 const LEARN = { asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {} };
 const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
-/* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: should (least work: code does it, not a person) */
+/* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name === name);
 const learnGet_ = f => fetch(f + (window.LOAD ? '?t=' + window.LOAD : '')).then(r => (r.ok ? r.json() : null)).catch(() => null);
-/* THE INDEX AND THE BOOKS, once a visit. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* THE INDEX AND THE BOOKS, once a visit. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (LEARN.asked || !f) return;
@@ -20,17 +20,17 @@ function learnLoad_() {
       if (k && Array.isArray(rows)) LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); })));
   }).then(() => paint());
 }
-/* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: should (least work: a copy is work that helps nobody) */
+/* A ROW'S ID ON THE WIRE: its kind's prefix and its key columns joined by `#` (the backend's libIdOf_), or the row it is the same as. because: word:derive (least work: a copy is work that helps nobody) */
 const learnWire_ = x => { const L = libOf_(x.kind); if (!L.prefix) return '';
   return L.prefix + ':' + (x.same_as || [].concat(L.key || []).map(c => String(x[c] == null ? '' : x[c])).join('#')); };
-/* A QUESTION WITH ITS PAPER'S CARD (kinds.json question `joined`): each joined field the question does not hold itself; null is none. because: should (least work: a copy is work that helps nobody) */
+/* A QUESTION WITH ITS PAPER'S CARD (kinds.json question `joined`): each joined field the question does not hold itself; null is none. because: word:derive (least work: a copy is work that helps nobody) */
 function learnJoin_(r, card) {
   const J = libOf_('question').joined || {}, o = Object.assign({}, r);
   if (card) (J.fields || []).forEach(f => { if (o[f] === undefined && card[f] != null) o[f] = card[f]; });
   Object.keys(o).forEach(f => { if (o[f] === null) delete o[f]; });
   return o;
 }
-/* EVERY LEARNING RECORD HELD SO FAR: the papers, the books, the questions of each slice in hand, each with its words if they came. because: should (least work: code does it, not a person) */
+/* EVERY LEARNING RECORD HELD SO FAR: the papers, the books, the questions of each slice in hand, each with its words if they came. because: word:derive (least work: code does it, not a person) */
 function learnRows_() {
   const ix = LEARN.index;
   if (!ix) return [];
@@ -45,7 +45,7 @@ function learnRows_() {
 }
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
-/* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnWant_(items) {
   const ix = LEARN.index;
   if (!ix || !ix.at) return;
@@ -54,7 +54,7 @@ function learnWant_(items) {
   if (!want.length || sum > big) return;
   want.forEach(i => { LEARN.slices[i] = { rows: [] }; learnGet_(ix.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; paint(); }); });
 }
-/* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnWords_(shown) {
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
   const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); LEARN.words[t] = (items || {})[t] || {}; }); paint(); };
@@ -192,7 +192,7 @@ function learnHabit_(x) {
   else if (r === 'yearly') occ = now.slice(0, 'YYYY'.length); /* because: world:standards */
   return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: text_('did-you', { what: String(x.title || x.name || '') }) } : null; /* because: persons */
 }
-/* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: should (least work: a copy is work that helps nobody) */
+/* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: word:child+word:become (should asks that a child taught grows as much as possible) */
 function learnAnswerPart_(x) {
@@ -262,7 +262,7 @@ document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefaul
 function learnKeep_(t, x) {
   const tr = LEARN.tried[t];
   if (!USER || !USER.personId || !tr) return;
-  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0'); /* the backend's SUBMISSION_ID shape. because: should (least work: a copy is work that helps nobody) */
+  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0'); /* the backend's SUBMISSION_ID shape. because: word:derive (least work: a copy is work that helps nobody) */
   api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
     items: [{ id, key: t, answer: tr.given, verdict: tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons */
 }

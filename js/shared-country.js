@@ -1,4 +1,4 @@
-/* @family. — js/shared-country.js WHAT A COUNTRY DECIDES (money, place format, days, majority) AND THE TUTOR CARD; named to load before shared-forms (A–Z on the backend): a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/shared-country.js WHAT A COUNTRY DECIDES (money, place format, days, majority) AND THE TUTOR CARD; named to load before shared-forms (A–Z on the backend): a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/core.js ---------- */
 const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* THE LANGUAGE A PERSON READS (persons: each reads best in their own): their record's `language`, else the browser's, else English; only a

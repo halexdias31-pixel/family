@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/gallery.js ONE OF EVERY CARD AND SCREEN, PHOTOGRAPHED, AND COMPARED WITH THE LAST APPROVED SET. § because: should (least work: code does it, not a person) */
+/* @family. — tools/gallery.js ONE OF EVERY CARD AND SCREEN, PHOTOGRAPHED, AND COMPARED WITH THE LAST APPROVED SET. § because: word:derive (least work: code does it, not a person) */
 'use strict';
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');

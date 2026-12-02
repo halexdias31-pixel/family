@@ -301,10 +301,10 @@ function writeGuard_(t, values) {
     if (refs[f]) {
       const to = read(refs[f]), idCol = (to.headers || [])[0];
       const bad = S(v).split(',').map(x => x.trim()).filter(Boolean).filter(id => !to.rows.some(r => key(r[idCol]) === key(id)));
-      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, TAG_MAX) + '" is not one (nothing was written)'); // because: should (least work: time spent on work that helps nobody is taken from what should asks)
+      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, TAG_MAX) + '" is not one (nothing was written)'); // because: word:derive (least work: time spent on work that helps nobody is taken from what should asks)
       return;
     }
-    if (tab === TAB.people || typed.indexOf(f) !== -1 || typeof v !== 'string' || v.length > NAME_MAX) return; // because: should (longer than a name cannot be a copy of one)
+    if (tab === TAB.people || typed.indexOf(f) !== -1 || typeof v !== 'string' || v.length > NAME_MAX) return; // because: word:derive (longer than a name cannot be a copy of one)
     if (!names) { names = {}; read(TAB.people).rows.forEach(r => { const n = key(S(r.first_name) + ' ' + S(r.last_name)); if (S(r.last_name) && n) names[n] = true; }); }
     if (names[key(v)]) throw new Error(tab + '.' + f + ' would hold a copy of a person\'s name; it keeps their id (nothing was written)');
   });
@@ -1004,7 +1004,7 @@ function photoChoice_(v) {
 function photoRefusal_(v) {
   const s = S(v).trim();
   if (!s || /^https?:\/\/\S+$/i.test(s) || photoChoice_(s)) return '';
-  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, TAG_MAX) // because: should (least work: time spent on work that helps nobody is taken from what should asks)
+  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, TAG_MAX) // because: word:derive (least work: time spent on work that helps nobody is taken from what should asks)
     + '" is none of them, so nothing was saved.';
 }
 /* ---------- AND WHEN THE FACE IS YOUR FIGURE, THE FIGURE GOES WITH IT, AND NOT OTHERWISE § */
@@ -1089,7 +1089,7 @@ function qualsIn(fields) {
   }
   return list;
 }
-const QUAL_COLS = SCHEMA.qualifications.filter(c => c !== 'person_id'); /* the tab's own columns, kinds.json ledger. because: should (least work: a copy is work that helps nobody) */
+const QUAL_COLS = SCHEMA.qualifications.filter(c => c !== 'person_id'); /* the tab's own columns, kinds.json ledger. because: word:derive (least work: a copy is work that helps nobody) */
 /* WHAT A TUTOR TEACHES, AS THE CARD PRINTS IT — `Maths (GCSE)` — derived from the ticks rather than kept in a column of its own. § */
 const teachPhrase_ = q => S(q.subject) + (S(q.level) ? ' (' + S(q.level) + ')' : '');
 /* TEACHES, DERIVED (settings.json levels.quals.teachBelow): a qualification at rung R in S teaches S at every ladder level below R, highest first; */

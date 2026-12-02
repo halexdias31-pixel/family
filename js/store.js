@@ -1,5 +1,5 @@
 /* @family. — js/store.js THE STORE (owner, 1 Dec: one fresh front end): the backend's one address, the payload in DATA, the viewer in USER, the
-   permissions rows (data/settings/permissions.json) and the one ask, `api`. A guest's saves are never sent (settings.json `roles.guest.keeps`). because: should (least work: a copy is work that helps nobody) */
+   permissions rows (data/settings/permissions.json) and the one ask, `api`. A guest's saves are never sent (settings.json `roles.guest.keeps`). because: word:derive (least work: a copy is work that helps nobody) */
 const API = 'https://script.google.com/macros/s/AKfycbyDr5ZsF63_zfgx3tlhqPF3H7U8zSY8TjB8EKY30ZWxBfDIR0QztN4B64V9c-mud7Go/exec';
 let DATA = {};
 let USER = null;
@@ -44,7 +44,7 @@ function load() {
   const got = (window.BOOT_GET || fetch(API + q + '_=' + Date.now(), { cache: 'no-store' })).then(r => (r && r.json ? r.json() : null)).catch(() => null);
   window.BOOT_GET = null;
   const perms = fetch('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : '')).then(r => r.json()).catch(() => []);
-  /* both answers in. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+  /* both answers in. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
   return Promise.all([got, perms]).then(([d, p]) => {
     const permissions = (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
     if (payloadNotMine_(d)) sessionEnded_();

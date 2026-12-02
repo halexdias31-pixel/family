@@ -28,7 +28,7 @@ function promoApplies(p, ctx) {
   }
 }
 
-/* EACH LINE'S MULTIPLIER, IN THE ORDER THE LINES APPLY; the line keys are this map's own, after the base. because: should (least work: code does it, not a person) */
+/* EACH LINE'S MULTIPLIER, IN THE ORDER THE LINES APPLY; the line keys are this map's own, after the base. because: word:derive (least work: code does it, not a person) */
 const rateSteps_ = L => ({ subject: L.avgSubject, complexity: L.fSubjectCount,
                            level: L.L, daytime: (Number(L.D) || 1) * (Number(L.T) || 1), students: L.fChildrenAll });
 const RATE_KEYS_ = ['base'].concat(Object.keys(rateSteps_({})));

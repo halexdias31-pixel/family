@@ -1,6 +1,6 @@
 /* @family. — js/view.js THE ONE VIEW RULE (root plan, 1 Dec): every menu is Find's one question, asked by `nextFacet` — the field that best
    splits what is left, its answers by share — and every record's card part not drawn by its kind is its field, shown as `sees_` allows
-   (access.js). Names come from the schema and words. because: should (least work: a copy is work that helps nobody) */
+   (access.js). Names come from the schema and words. because: word:derive (least work: a copy is work that helps nobody) */
 
 /* THE NEXT QUESTION, or nothing — ONE PRINCIPLE (owner, 24 Nov): GENERAL BEFORE SPECIFIC. The first facet in the door's one fixed order (facetOrder_) that splits the list. */
 function nextFacet(items) {
@@ -13,7 +13,7 @@ function nextFacet(items) {
   /* A FINER QUESTION WAITS FOR THE ONE IT NESTS IN (rule 2, counted on what is left): B nests in A when each B answer sits inside one A answer
      and A has fewer answers, so Learning is asked before Questions and a strand before its sub-topics; entropy chooses among the rest. */
   const wt = writingWeights_(items), whole = wt.reduce((a, b) => a + b, 0);
-  /* the first, middle and last card are tried before the whole list. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+  /* the first, middle and last card are tried before the whole list. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
   const live = [], probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean);
   const scan = full => facetOrder_().forEach((facet, rank) => {
     if (asked.indexOf(facet.field) !== -1 || live.some(c => c.facet === facet)) return;
@@ -21,7 +21,7 @@ function nextFacet(items) {
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* COUNTED IN THINGS, NOT CARDS (517, owner 1 Dec): a writing's verses weigh one writing between them (writingWeights_), so the Bible's verses do not pick the first question. */
     const n = new Map(), per = []; let covered = 0, k = 0;
-    /* because: should (least work: code does it, not a person) */
+    /* because: word:derive (least work: code does it, not a person) */
     for (const x of items) { const l = [...new Set(facetOwn_(facet, x).map(spellKey_))], w = wt[k++]; per.push(l); if (!l.length) continue; covered += w; l.forEach(v => n.set(v, (n.get(v) || 0) + w)); }
     /* A QUESTION ONLY WHERE IT SAVES NOTICE: the cards it sorts must be more than a few; a few or fewer are shown as they are. because: word:notice (a person can notice only a few things at once) */
     if (n.size < 2 || covered <= FEW_() || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
@@ -89,9 +89,9 @@ function kindAsks_() {
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named field of
    `open`; each row wears the fields `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —
-   worked out on each draw, never stored. because: should (least work: a copy is work that helps nobody) */
+   worked out on each draw, never stored. because: word:derive (least work: a copy is work that helps nobody) */
 function kindRows_(R) {
-  let at = [[askPath_(DATA, R.from)[0], {}]]; /* because: should (least work: a copy is work that helps nobody) */
+  let at = [[askPath_(DATA, R.from)[0], {}]]; /* because: word:derive (least work: a copy is work that helps nobody) */
   (R.open || []).forEach(f => { at = [].concat(...at.map(([v, o]) => (v && typeof v === 'object' ? Object.keys(v).map(n => [v[n], Object.assign({}, o, { [f]: n })]) : []))); });
   const nm = R.named ? Object.assign({}, R.named, { map: askPath_(DATA, R.named.from)[0] }) : null;
   const of = R.of || {}, by = of.field ? new Map(learnRows_().map(x => [learnWire_(x), x])) : new Map();
@@ -151,7 +151,7 @@ document.addEventListener('submit', e => {
   api(body).then(d => { out.textContent = d && d.success ? '✓' : String((d && d.error) || '✗'); if (d && d.success) kindAsks_(); }).catch(() => { out.textContent = '✗'; });
 });
 /* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` field becomes this kind's row, its fields
-   copied by `map` (this field: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: should (least work: a copy is work that helps nobody) */
+   copied by `map` (this field: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: word:derive (least work: a copy is work that helps nobody) */
 function kindMake_() {
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, rows = k => DATA[k + 's'] || DATA[(K[k].sheet || {}).tab] || [];
   Object.keys(K).filter(k => K[k].make).forEach(k => { DATA[k + 's'] = [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])

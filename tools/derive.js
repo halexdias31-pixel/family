@@ -8,7 +8,7 @@
      4 typed arithmetic  — a number equal to a+b, a*b or a/b of two other named numbers in its file (would be CSS calc(), JSON {"$calc":"a*b"})
    Every typed value is then classed with no stored list: given (its key is a field declared `given_by: "person"` in data/settings/kinds.json, or
    one of the scale's own inputs --base/--ratio/--finger), on or off the scale (a style.css length, tested against those inputs read from style.css),
-   or unexplained. Writes docs/derive-queue.md only; it never edits a source and never fails the build. No checks (rule 1.75). because: should (least work: code does it, not a person) */
+   or unexplained. Writes docs/derive-queue.md only; it never edits a source and never fails the build. No checks (rule 1.75). because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, read, text, srcFiles, writeIfChanged } = require('./lib/gen.js');

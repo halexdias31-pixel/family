@@ -7,7 +7,7 @@
    and the same unit after it; units are the government documents' own, qgen-derived.json); with at least MIN such values, the slot's range is the papers' own: their least to their greatest
    (whole numbers only; a slot whose values are not whole keeps its range). The spec states no ranges for these topics, so the papers are the
    source. Out: data/settings/qgen-ranges.json {template: {var: [lo, hi], from: n}}; tools/lib/qgen.js lays it over the template's own.
-   A template whose `where` the new range cannot meet keeps its own range (said in the file). because: should (least work: code does it, not a person) */
+   A template whose `where` the new range cannot meet keeps its own range (said in the file). because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

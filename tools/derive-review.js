@@ -7,7 +7,7 @@
      a setting      the line reads SETTINGS / settings / facts / brand, or is in a data/settings file next to a "because" key, or its key is in its block's `sources` (a world:* id) or `needs` (owner);
      a reference    the line, or one of the three above it, carries `because: <brute fact id>[+<id>]` (data/settings/axioms.json, or world:<source> in sources.json). Nothing else escapes (no `// base:`).
    Fails listing the rest. Runs on pull requests (checks.yml), against the merge-base with origin/main.
-   because: should (least work: code does it, not a person) */
+   because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -21,7 +21,7 @@ function review(base) {
   const files = sh(`git diff --name-only --diff-filter=AM ${base} HEAD -- js backend css data/settings`).trim().split('\n')
     .filter(f => /\.(js|gs|css|json)$/.test(f) && !/(^|\/)(words|axioms|sources)\.json$/.test(f));
   const out = [];
-  /* A LINE MOVED AS IT STANDS (a file split in pieces) is not new: it was reviewed where it stood. Every line the diff takes out, trimmed. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+  /* A LINE MOVED AS IT STANDS (a file split in pieces) is not new: it was reviewed where it stood. Every line the diff takes out, trimmed. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
   const removed = new Set(sh(`git diff -U0 ${base} HEAD -- js backend css data/settings`).split('\n')
     .filter(d => d.startsWith('-') && !d.startsWith('---')).map(d => d.slice(1).trim()).filter(Boolean));
   for (const f of files) {

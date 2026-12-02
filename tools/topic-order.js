@@ -24,7 +24,7 @@ function link() {
   const ofSt = {};
   fs.readdirSync(path.join(ROOT, 'data/settings')).filter(f => /^concepts-[a-z]+\.json$/.test(f)).forEach(f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings', f), 'utf8')).concepts
     .forEach(c => { ofSt[c.id] = c.needs.filter(n => n.rule === 'names' && at[n.concept]).map(n => n.concept); }));
-  /* a cited heading (st.sc.c.change) stands for the statements under it: their named concepts, each once. because: should (least work: code does it, not a person) */
+  /* a cited heading (st.sc.c.change) stands for the statements under it: their named concepts, each once. because: word:derive (least work: code does it, not a person) */
   const stIds = Object.keys(ofSt), heading = id => [...new Set([].concat(...stIds.filter(k => k.startsWith(id + '.')).map(k => ofSt[k])))];
   const stOf = d => { const id = 'st.' + d.replace(/^dfe\./, ''); return at[id] ? [id] : (ofSt[id] || heading(id)); };
   const votes = {};
@@ -36,7 +36,7 @@ function link() {
   });
   const topics = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/topics.json'), 'utf8'));
   /* A TOPIC'S WEB: its root's subject (only_subject) is the web's own name (its first word: English Language is english) or one of the
-     subjects taxonomy.json files under it (Science: Biology, Chemistry, Physics); a subject with no web links nothing. because: should (least work: code does it, not a person) */
+     subjects taxonomy.json files under it (Science: Biology, Chemistry, Physics); a subject with no web links nothing. because: word:derive (least work: code does it, not a person) */
   const tax = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/taxonomy.json'), 'utf8'));
   const webOf = subj => { const s = String(subj || '').toLowerCase(), first = s.split(/\s+/)[0];
     const w = webs.find(x => x.sub === s || x.sub === first || [].concat((Object.entries(tax).find(([k]) => k.toLowerCase() === x.sub) || [, {}])[1].subjects || []).some(y => String(y).toLowerCase() === s));

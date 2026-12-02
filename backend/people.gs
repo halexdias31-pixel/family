@@ -185,7 +185,7 @@ const HANDLE_ADJ = ['kind', 'brave', 'honest', 'patient', 'gentle', 'loyal', 'hu
 const HANDLE_FIRST_MAX = 9;
 const HANDLE_FALLBACK = 'friend';
 const HANDLE_TAIL_MIN = 10, HANDLE_TAIL_MAX = 99;
-/* EVERY ORDER OF THE THREE PARTS THAT STARTS WITH A LETTER (a handle never starts with its number), worked out, never listed. because: should (least work: code does it, not a person) */
+/* EVERY ORDER OF THE THREE PARTS THAT STARTS WITH A LETTER (a handle never starts with its number), worked out, never listed. because: word:derive (least work: code does it, not a person) */
 const HANDLE_PARTS = KIND_PAGES.person.groups.handleParts;
 const HANDLE_ORDERS = HANDLE_PARTS.flatMap(a => HANDLE_PARTS.filter(b => b !== a).map(b => [a, b, HANDLE_PARTS.find(c => c !== a && c !== b)]))
   .filter(o => o[0] !== 'nn');
@@ -432,7 +432,7 @@ function pricingRefusal_(me, fields, isAdmin) {
   /* A RATE THAT IS NOT A PRICE (405): a word or a minus; no upper cap (because: no-rate-cap). Blank stays allowed — it is the open rate. */
   const rate = S(got('rate_per_hour'));
   if (rate !== '' && !(/^\d*\.?\d+$/.test(rate) && Number(rate) > 0)) {
-    return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: should (least work: time spent on work that helps nobody is taken from what should asks)
+    return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: word:derive (least work: time spent on work that helps nobody is taken from what should asks)
   }
   const seat = S(got('extra_seat_rate'));
   if (seat !== '' && !(N(seat) >= 0 && N(seat) <= SEAT_RATE_MAX && !isNaN(Number(seat)))) {

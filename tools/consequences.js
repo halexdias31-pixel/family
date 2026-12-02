@@ -6,7 +6,7 @@
        .github/workflows/checks.yml) — asserted to still exist and still run, never re-run here (no duplicate work);
      - `c:<id>`: an assertion derived here, below, from the code and settings the consequence names.
    Fails on a bullet with no marker, a name that is neither, a kept check CI no longer runs, or an assertion that does not hold. Prints the
-   count covered and the uncovered bullets. Run in CI (checks.yml). because: should (least work: code does it, not a person) */
+   count covered and the uncovered bullets. Run in CI (checks.yml). because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

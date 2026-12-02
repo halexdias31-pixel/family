@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @family. — tools/diagram_png.js THE PNG TWIN OF EVERY DRAWING IN THE LIBRARY, FOR THE SUNDAY EMAIL § because: should (least work: code does it, not a person) */
+/* @family. — tools/diagram_png.js THE PNG TWIN OF EVERY DRAWING IN THE LIBRARY, FOR THE SUNDAY EMAIL § because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
