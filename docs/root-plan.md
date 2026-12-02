@@ -131,3 +131,12 @@ Cursor: **every brute fact passed once** (2 Dec: `persons`, `should`, `world`, `
 - `no-rate-cap` — **met**: no rate cap in settings or backend (only SEAT_RATE_MAX, an extra seat as a share of the rate). [checks: c:no-rate-cap]
 - `owner-night` — **met**: backend/nightly.gs ownerNight_ reads settings ownerNight.starts. [checks: c:owner-night]
 - `term-dates` — **met**: js/shared-terms.js tdYear_ dates terms from the councils' published dates (tools/term-dates.js); no year guessed. [checks: term-dates]
+
+## Consequence pass, cycle 4 (2 Dec: exact words)
+Cursor: **every brute fact passed once, citing the word it rests on** (2 Dec). Only what changed since cycle 3 is written; rules in code now cite `word:<w>` where one exists (tools/because.js), `should` kept only for least work.
+- `persons` word:choose + word:look-after + word:allow — a carer-set allowance on a child's choices: **met** now (backend/post-family.gs postChildAllows_ / allowsOf_, read by js/access.js; sent to the carers and to the child, backend/doget.gs, dopost.gs). [checks: none]
+- `persons` word:reads — still **not met**: words.json only, `lang="en"`. [checks: none]
+- `persons` word:clearly, word:fingertip — **met** as far as tools/css-rules.js rules go. [checks: css-rules]
+- `persons` word:child + `should` word:shows — booking emails reached roles by a hand list; **met** now: the roles that may be told of a booking are the notify roles whose tier sees prices (backend/constants.gs NOTIFY_KINDS.bookings). [checks: arbitrary-scan]
+- `number` — **not met**, falling: tools/arbitrary-scan.js counts 69 (from 70). [checks: arbitrary-scan]
+- `world` word:time / word:place, `no-ai`, `no-rate-cap`, `owner-night`, `term-dates` — unchanged from cycle 3: **met**. [checks: c:one-zone, no-ai, c:no-rate-cap, c:owner-night, term-dates]
