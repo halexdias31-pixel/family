@@ -71,7 +71,7 @@
  "calendar": {
   "_about": "THE SCHOOL CALENDAR (owner, 17 Nov): each break in its order through the year, the name the site says, the name the terms tab uses, its kind (`half` or `holiday`) and its usual London start (MM-DD); the exams with their config key and usual start. tdYear_ dates the breaks from the mainstream dates councils publish (tools/term-dates.js; owner, 2 Dec); config `holiday_starts` and `exam_*_start` override the starts.",
   "terms": ["Autumn", "Spring", "Summer"],
-  "termsSource": "world:england (its three school terms, each split in two halves by a half-term)",
+  "because": "world:england",
   "breaks": [
    {"name": "October half-term", "sheet": "October Half Term", "kind": "half", "starts": "10-26"},
    {"name": "Christmas holidays", "sheet": "Christmas Holiday", "kind": "holiday", "starts": "12-19"},
