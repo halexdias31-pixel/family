@@ -65,9 +65,10 @@ const isAbsent = e => !!(e && (e.code === 'LIB_ABSENT' || /^LIB_PRIVATE=absent:/
 let DEFS = null;
 function defs() {
   if (DEFS) return DEFS;
-  const ctx = vm.createContext({});
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'backend', 'constants.gs'), 'utf8')
-    + ';this.__L = { commit: LIB_SOURCE_COMMIT };', ctx, { filename: 'constants.gs' });
+  /* the pin is read as the literal it is, not by running constants.gs: that file uses tables only cards-gen.gs (built later) defines (2 Dec deploy). */
+  const m = /^const LIB_SOURCE_COMMIT = '([0-9a-f]{40})';$/m.exec(fs.readFileSync(path.join(ROOT, 'backend', 'constants.gs'), 'utf8'));
+  if (!m) throw new Error('lib-full: no LIB_SOURCE_COMMIT literal in backend/constants.gs');
+  const ctx = { __L: { commit: m[1] } };
   DEFS = { files: require('./lib-files.js').libFiles(), commit: ctx.__L.commit };
   return DEFS;
 }
