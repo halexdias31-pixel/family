@@ -1,4 +1,4 @@
-/* @family. — js/shared-terms.js THE SCHOOL YEAR: EASTER, TERMS, HALF-TERMS AND HOLIDAYS: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/shared-terms.js THE SCHOOL YEAR: EASTER, TERMS, HALF-TERMS AND HOLIDAYS: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/core.js ---------- */
 /* EASTER SUNDAY (Meeus/Butcher), as a local date: the one rule the site and the backend (booking.gs, setup.gs, via js/shared.js) both date by. */
 function tdEaster_(yy) {

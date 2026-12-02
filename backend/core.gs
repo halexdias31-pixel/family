@@ -301,7 +301,7 @@ function writeGuard_(t, values) {
     if (refs[f]) {
       const to = read(refs[f]), idCol = (to.headers || [])[0];
       const bad = S(v).split(',').map(x => x.trim()).filter(Boolean).filter(id => !to.rows.some(r => key(r[idCol]) === key(id)));
-      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, TAG_MAX) + '" is not one (nothing was written)'); // because: word:derive (least work: time spent on work that helps nobody is taken from what should asks)
+      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, TAG_MAX) + '" is not one (nothing was written)'); // because: should (least work: time spent on work that helps nobody is taken from what should asks)
       return;
     }
     if (tab === TAB.people || typed.indexOf(f) !== -1 || typeof v !== 'string' || v.length > NAME_MAX) return; // because: word:derive (longer than a name cannot be a copy of one)
@@ -1004,7 +1004,7 @@ function photoChoice_(v) {
 function photoRefusal_(v) {
   const s = S(v).trim();
   if (!s || /^https?:\/\/\S+$/i.test(s) || photoChoice_(s)) return '';
-  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, TAG_MAX) // because: word:derive (least work: time spent on work that helps nobody is taken from what should asks)
+  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, TAG_MAX) // because: should (least work: time spent on work that helps nobody is taken from what should asks)
     + '" is none of them, so nothing was saved.';
 }
 /* ---------- AND WHEN THE FACE IS YOUR FIGURE, THE FIGURE GOES WITH IT, AND NOT OTHERWISE § */

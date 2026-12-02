@@ -8,7 +8,7 @@ const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name === name);
 const learnGet_ = f => fetch(f + (window.LOAD ? '?t=' + window.LOAD : '')).then(r => (r.ok ? r.json() : null)).catch(() => null);
-/* THE INDEX AND THE BOOKS, once a visit. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+/* THE INDEX AND THE BOOKS, once a visit. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnLoad_() {
   const f = libOf_('question').slices;
   if (LEARN.asked || !f) return;
@@ -45,7 +45,7 @@ function learnRows_() {
 }
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
-/* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+/* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnWant_(items) {
   const ix = LEARN.index;
   if (!ix || !ix.at) return;
@@ -54,7 +54,7 @@ function learnWant_(items) {
   if (!want.length || sum > big) return;
   want.forEach(i => { LEARN.slices[i] = { rows: [] }; learnGet_(ix.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; paint(); }); });
 }
-/* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+/* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnWords_(shown) {
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
   const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); LEARN.words[t] = (items || {})[t] || {}; }); paint(); };

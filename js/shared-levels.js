@@ -1,4 +1,4 @@
-/* @family. — js/shared-levels.js LEVELS, KEY STAGES AND EXAM SERIES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/shared-levels.js LEVELS, KEY STAGES AND EXAM SERIES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/data-text.js ---------- */
 /* ---------- WHEN SOMETHING HAPPENED § */
 /* AN ISO DAY AND MINUTE'S LENGTH, from the format itself. */

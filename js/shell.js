@@ -1,5 +1,5 @@
 /* @family. — js/shell.js THE SHELL (owner, 1 Dec: chop the trunk): every kind's records from the payload (its own name or its sheet's tab,
-   kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+   kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 const STUFF = { filters: [], at: 0, list: false, span: null, pick: '', make: '' };
 /* A PERSON NOTICES ONLY A FEW THINGS AT ONCE (persons; settings.json `notice.few`, Cowan 2001): no view shows more chips or cards than that.
    EVERY CHOICE IS ABOUT THE THINGS THEMSELVES (should, 2 Dec): never a More or a page. A row of more than a few is grouped by what its values
@@ -157,7 +157,7 @@ function paint() {
     + (STUFF.span ? '<p class="chips"><button type="button" data-do="unspan" aria-pressed="true">' + esc(STUFF.span.say) + ' ×</button></p>' : '')
     + (!picked && f ? (r => '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + (r.runs ? runPart_(f.field, r.runs, spellKey_)
       : r.some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ')) + '</p>')(rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items))) : '')
-    /* the first screenful only, so a phone draws at once. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+    /* the first screenful only, so a phone draws at once. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     + (picked ? '' : [...new Set(shown.map(x => x.kind))].map(newPart_).join(''))
     + (picked ? '' : one ? '<p class="chips"><span>' + (STUFF.at + 1) + ' / ' + items.length + '</span> <button type="button" data-do="next">' + esc(text_('next')) + ' ›</button> <button type="button" data-do="list">' + esc(text_('list')) + '</button></p>' + card_(one, same, true)

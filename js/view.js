@@ -13,7 +13,7 @@ function nextFacet(items) {
   /* A FINER QUESTION WAITS FOR THE ONE IT NESTS IN (rule 2, counted on what is left): B nests in A when each B answer sits inside one A answer
      and A has fewer answers, so Learning is asked before Questions and a strand before its sub-topics; entropy chooses among the rest. */
   const wt = writingWeights_(items), whole = wt.reduce((a, b) => a + b, 0);
-  /* the first, middle and last card are tried before the whole list. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+  /* the first, middle and last card are tried before the whole list. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
   const live = [], probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean);
   const scan = full => facetOrder_().forEach((facet, rank) => {
     if (asked.indexOf(facet.field) !== -1 || live.some(c => c.facet === facet)) return;

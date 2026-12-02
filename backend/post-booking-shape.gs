@@ -74,6 +74,6 @@ function lessonShape_(me, body, it, opts) {
     subject: S(body.subject || it.subject).slice(0, LINE_MAX), level: S(body.level || it.level).slice(0, TAG_MAX),
     venue: lsVenue, room: lsRoom, meet,
     paid: {}, bookedAt: now }, ours ? { totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence } : {}, seat || {});
-  if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, LINE_MAX); // because: word:derive (least work: time spent on work that helps nobody is taken from what should asks)
+  if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, LINE_MAX); // because: should (least work: time spent on work that helps nobody is taken from what should asks)
   return { ls, tutor, learner };
 }

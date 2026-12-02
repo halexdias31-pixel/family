@@ -7,7 +7,7 @@ function postSaveWorking_(body, action, began) {
   if (!me || !S(me.person_id)) return jsonOut({ success: false, message: 'Sign in to send your working.' });
   const pid = S(me.person_id);
   const id = S(body.id), k = S(body.key);
-  if (!SUBMISSION_ID.test(id) || !k || k.length > LINE_MAX) return jsonOut({ success: false, message: 'Which question? Nothing was sent.' }); // because: word:derive (least work: time spent on work that helps nobody is taken from what should asks)
+  if (!SUBMISSION_ID.test(id) || !k || k.length > LINE_MAX) return jsonOut({ success: false, message: 'Which question? Nothing was sent.' }); // because: should (least work: time spent on work that helps nobody is taken from what should asks)
   const pics = (Array.isArray(body.photos) ? body.photos : []).map(x => S(x).trim()).filter(Boolean);
   if (!pics.length) return jsonOut({ success: false, message: 'Add a photo of your working first.' });
   if (pics.length > WORKING_PHOTOS_MAX || pics.some(x => !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x) || x.length > WORKING_PHOTO_CHARS))

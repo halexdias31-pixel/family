@@ -21,11 +21,11 @@ function postLibImportMachine_(body) {
       (vouch || []).every(c => c && Object.keys(c).join() === 'id' && carded[String(c.id)]) &&
       Object.keys(carded).every(id => (vouch || []).some(c => String(c.id) === id));
     if (!cardsOk) return { error: 'cards vouch for exactly the ids this pack carries a card for (cards.questions: [{id}])' };
-    /* a pack at most 300 rows, as the parser writes them (one request within Apps Script's limits). because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+    /* a pack at most 300 rows, as the parser writes them (one request within Apps Script's limits). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     const only = Object.keys(files).join() === 'questions' && rows.length > 0 && rows.length <= 300 &&
       rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'card') && libMachineRowOk_(r));
     if (!only) return { error: 'this door takes question words (id, html, answer) and new cards (card) only, at most 300' };
-    /* the note kept short in the log. because: word:derive (least work: time spent on work that helps nobody is taken from what should asks) */
+    /* the note kept short in the log. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     return libImport_({ version: 1, note: 'machine papers: ' + String(pack.note || '').slice(0, NOTE_MAX), files: { questions: rows }, cards: { questions: vouch || [] } }, null);
   });
 }
