@@ -99,10 +99,14 @@ Cursor: **every entry passed once** (2 Dec: `should`, `persons`, `noticing-time`
 - `no-ai` — **met**: tools/no-ai.js in CI; essays marked by their scheme's criteria in code (above). The open question of sending essays to an AI is closed by the owner's fact (2 Dec): never.
 
 ## Consequence pass, cycle 2 (2 Dec, against main after the day's changes)
-Cursor: **started**. Each entry re-read against current code; only what changed since cycle 1 is written.
+Cursor: **every entry re-read once** (2 Dec). Each entry re-read against current code; only what changed since cycle 1 is written, then the entries found unchanged.
 - `small` — **met** now: js/shared.js is 25 lines (split into js/shared-*.js), library.js 282, find-parts.js 208; the largest js file is cards-render.js (506).
 - `derived` / `number` — **not met**, falling: tools/arbitrary-scan.js counts 74 (2 Dec, from 168). Owner-taste values are named in their block's `needs` and docs/owner-queue.md (the tutor rate cap is one fact, settings.json limits.rateMax).
 - `owner-worry` — **met** further: a trigger whose function is gone is deleted when triggers are installed (backend/setup.gs installTriggers_), none named by hand.
-- `least-noticing` / `true-now` — **not met**, found this cycle: index.html asks for a new version on load, on `visibilitychange` and on a bfcache `pageshow`, and replaces the page with it unasked (with up to 8 retries 15 s apart); cycle 1 said the only timer is the load watchdog. The two roots pull apart here (true-now wants the new code; least-noticing wants nothing to move unchosen): left as is until an owner taste says which, owner-queue.
+- `least-noticing` / `true-now` — **met** now by a rule (2 Dec): which version runs is the site's, not the person's choice, so a newer build swaps itself in (on load, on return to the tab, bfcache `pageshow`; up to 8 retries 15 s apart while the edge catches up), but never over an answer typed or drawn and not yet sent: the swap waits for the person's next act that leaves none (index.html versionCheck_ `unsent`). Cycle 1 missed these timers; they serve true-now and move nothing the person chose.
 - `lawful` — still **blocked (owner: legal)**: data/settings/laws.json is empty.
 - `persons` — languages: still **not met** (words.json only, `lang="en"`).
+- `learn` — across visits: **met** now: the person's kept answers (`submissions.mine`) seed LEARN.tried at load (js/learn.js learnSeed_), so a wrong one is asked again and a right one not as new.
+- `not-choose` — still **met**: the only preset `checked`/`selected` in js/ are a control showing its record's own value (js/cards-render.js), not a choice made for the person.
+- `noticing-time` — still **met**: no setInterval, autoplay, scrollIntoView or CSS motion in js/; the `setTimeout`s are zero-delay work pumps (library-words.js), Find's prefetch and a fetch deadline (library.js), none shown.
+- `once` / `no-ai` / `pays` / `events` / `proper-names` / `should` (one word, four viewers) / `persons` (majority, ends, few, marks, agreement) / `world` — unchanged since cycle 1 (their checks and files stand: tools/one-fact.js, ids-kept.js, no-ai.js, quota.js, words.js in CI). Still **not met**: `persons` — a carer-set allowance on a child's choices (none in js/access.js or backend/); `should` — character and noticing have no record; `world` — the 11+ date unverified.

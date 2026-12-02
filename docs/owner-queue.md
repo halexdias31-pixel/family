@@ -100,7 +100,7 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 - Docket signals (iPhone Shortcuts: alarm, charger, NFC, car) and Siri phrases: which first, and is the Shortcut set up on the phone?
 - Ideas at the end of the old queue: things that cycle with meals (water, tidy zone, walk): which, if any, become Docket lines?
 - Tutor rate cap: the most an hour may be (now: under £1000, the old check, kept once as settings.json limits.rateMax, listed in its `needs`; 200 was a guess and is gone)?
-- New site version: when a newer build is out, should an open page swap itself in unasked (now: on load and on returning to the tab), or offer an Update the person taps?
+- ~~New site version: swap in unasked, or an Update button?~~ Rule applied (2 Dec): which version runs is the site's, not the person's choice, so it swaps itself in, never while an answer box has unsent input (index.html versionCheck_ `unsent`; root-plan cycle 2).
 - Note length: how long a kept note or error may be (now 300 characters; settings.json limits.needs.noteMax)?
 - Ledger: delete backup_docket_inbox / backup_sessions_lessons_29nov once their jobs end?
 
