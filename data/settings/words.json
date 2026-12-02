@@ -633,6 +633,8 @@
   "source": "Made by",
   "answer-checked": "Answer checked",
   "cant-mark-yet": "Can't be marked yet",
+  "marks-of": "{got} of {of} marks",
+  "points-met": "Points met:",
   "did-you": "Did you {what}?",
   "status-untried": "Unattempted",
   "status-right": "Correct",

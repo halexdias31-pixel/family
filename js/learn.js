@@ -192,11 +192,18 @@ function learnAnswerPart_(x) {
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: true-now */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"';
-  if (!tr) return '<div class="ans"><p><input type="text" class="ans-box" aria-label="Answer"' + k + '></p>' + learnPad_(x, t)
+  const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: no-ai */
+  if (!tr) return '<div class="ans"><p>' + (long ? '<textarea class="ans-box" aria-label="Answer"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer"' + k + '>') + '</p>' + learnPad_(x, t)
     + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* because: learn */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (ok == null ? esc(text_('cant-mark-yet')) : ok ? '✓' : '✗') + '</p></div>'
+  return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (ok == null ? esc(text_('cant-mark-yet')) : ok ? '✓' : '✗') + '</p>' + learnCriteriaHtml_(x, tr) + '</div>'
     + (x[A.key] == null ? '' : '<div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'); /* because: learn */
+}
+/* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: no-ai */
+function learnCriteriaHtml_(x, tr) {
+  const C = tr.given && learnCriteria_(x, tr.given);
+  if (!C) return '';
+  return '<p>' + esc(text_('marks-of', { got: C.marks, of: C.of })) + '</p>' + (C.met.length ? '<p>' + esc(text_('points-met')) + '</p><ul>' + C.met.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '');
 }
 /* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: learn */
 function learnGiven_(el, x) {
@@ -210,8 +217,21 @@ function learnGiven_(el, x) {
 function learnMarkOf_(x, given, verdict) {
   if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';
   if (!learnMarkable_(x)) return null;
-  const g = String(given || ''), ink = g.split('\n').pop();
+  const g = String(given || ''), ink = g.split('\n').pop(), C = learnCriteria_(x, g);
+  if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: no-ai */
   return learnDrawKey_(x) ? /^\d+,\d+/.test(ink) && learnDrawOk_(x, ink) : !!g.trim() && learnCheck_(x, g.split('\n')[0]);
+}
+/* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA (js/mark-levels.js): undefined for a key marked by matching; null for a levelled scheme
+   that gives nothing to mark by; else the marks and the points met. The typed words are all lines but a last line of strokes. because: no-ai */
+function learnCriteria_(x, given) {
+  const A = learnAsk_(x), key = A && x[A.key];
+  if (key == null || learnDrawKey_(x)) return undefined;
+  const S = markScheme_(key, x.marks);
+  MARK_LEVEL.lastIndex = 0;
+  if (!S) return MARK_LEVEL.test(markLines_(key)) ? null : undefined;
+  const L = String(given || '').split('\n'), typed = /^\d+,\d+/.test(L[L.length - 1]) ? L.slice(0, -1).join('\n') : L.join('\n');
+  const src = String(x.lib_has || '').split(/\s+/).filter(f => f && f !== A.key).map(f => markLines_(x[f])).join(' ');
+  return markByScheme_(S, typed, src);
 }
 /* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: persons */
 let learnPen_ = null;

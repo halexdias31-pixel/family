@@ -19,6 +19,7 @@
   "small": { "says": "Least work: keep every part small and separate.", "from": ["world", "should"], "source": "time is limited (world); time spent on work that fosters nobody is taken from growth (should)" },
   "once": { "says": "Say each fact once, at its source; a record holds another's fact only as its id.", "from": ["small"], "source": "least work: a copy is work that fosters nobody" },
   "derived": { "says": "Code works out everything else, by itself; nothing hand-made, no manual step.", "from": ["small"], "source": "least work" },
+  "no-ai": { "says": "The site never uses AI: all marking, long essays included, is mechanical code; its accuracy is refined later.", "from": ["should", "derived"], "source": "owner, 2 Dec (his stated fact): what the site does is code that can be read and checked, as the keeper holds it" },
   "world:isced": { "says": "School levels and ages.", "from": ["world", "persons"], "source": "data/settings/isced.json (UNESCO ISCED)" },
   "world:dfe": { "says": "Curriculum, specifications and exams.", "from": ["world", "persons"], "source": "DfE / Ofqual / exam board documents" },
   "world:wikidata": { "says": "Facts about the world.", "from": ["world"], "source": "Wikidata" },
