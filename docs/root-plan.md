@@ -97,3 +97,12 @@ Cursor: **every entry passed once** (2 Dec: `should`, `persons`, `noticing-time`
 - `once` — **met** by tools/one-fact.js and ids-kept in CI.
 - `derived` — **not met** while tools/arbitrary-scan.js counts hand-made decisions (168, 2 Dec; may only fall).
 - `no-ai` — **met**: tools/no-ai.js in CI; essays marked by their scheme's criteria in code (above). The open question of sending essays to an AI is closed by the owner's fact (2 Dec): never.
+
+## Consequence pass, cycle 2 (2 Dec, against main after the day's changes)
+Cursor: **started**. Each entry re-read against current code; only what changed since cycle 1 is written.
+- `small` — **met** now: js/shared.js is 25 lines (split into js/shared-*.js), library.js 282, find-parts.js 208; the largest js file is cards-render.js (506).
+- `derived` / `number` — **not met**, falling: tools/arbitrary-scan.js counts 74 (2 Dec, from 168). Owner-taste values are named in their block's `needs` and docs/owner-queue.md (the tutor rate cap is one fact, settings.json limits.rateMax).
+- `owner-worry` — **met** further: a trigger whose function is gone is deleted when triggers are installed (backend/setup.gs installTriggers_), none named by hand.
+- `least-noticing` / `true-now` — **not met**, found this cycle: index.html asks for a new version on load, on `visibilitychange` and on a bfcache `pageshow`, and replaces the page with it unasked (with up to 8 retries 15 s apart); cycle 1 said the only timer is the load watchdog. The two roots pull apart here (true-now wants the new code; least-noticing wants nothing to move unchosen): left as is until an owner taste says which, owner-queue.
+- `lawful` — still **blocked (owner: legal)**: data/settings/laws.json is empty.
+- `persons` — languages: still **not met** (words.json only, `lang="en"`).
