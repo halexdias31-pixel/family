@@ -5,8 +5,9 @@
    Each council page is fetched and read as text; every pair of dates written close together is a range; a range whose start falls in a
    break's window is that break (the longest such range per council: a bank-holiday pair is shorter than the holiday). Per academic year and
    break the most common start and end across councils win; a year is kept only when each break has a mode from at least MIN_ councils.
-   A page that does not answer, or refuses a robot, is skipped; too few councils read is a red build (true-now: no guessed dates).
-   Out: data/settings/term-dates.json (built on deploy, gitignored), which tools/cards-gen.js puts in SHARED_SETTINGS.termDates. */
+   A page that does not answer, or refuses a robot, is skipped. The last good dates are kept (committed): a year is replaced only when councils
+   agree anew; when the register or the councils do not answer, a warning and the kept file stand, so no unrelated build goes red.
+   Out: data/settings/term-dates.json (committed, the last good read), which tools/cards-gen.js puts in SHARED_SETTINGS.termDates. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/settings/term-dates.json');
 const REGISTER = 'https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv';
@@ -65,10 +66,11 @@ async function get_(url, ms) {
   catch (e) { return ''; } finally { clearTimeout(t); }
 }
 async function run() {
+  let old = { countries: {} }; try { old = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch (e) { /* none kept yet */ }
   const csv = await get_(REGISTER, 60000);
-  if (!csv) throw new Error('term-dates: the GOV.UK council register did not answer');
+  if (!csv) { console.warn('::warning::term-dates: the GOV.UK council register did not answer; the kept dates stand'); return; }
   const rows = csv.split('\n').map(l => l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '')));
-  const out = { source: REGISTER + ' (LGSL ' + LGSL + '), each council\'s own page; the most common date per boundary', countries: {} };
+  const out = { countries: {}, ...old, source: REGISTER + ' (LGSL ' + LGSL + '), each council\'s own page; the most common date per boundary', countries: {} };
   for (const cc of COUNTRIES) {
     const pages = rows.filter(r => r[3] === LGSL && String(r[1]).startsWith(cc) && /^https?:/.test(r[5])).map(r => r[5]);
     const per = []; let i = 0;
@@ -83,12 +85,13 @@ async function run() {
       const b = years[ay].map(s => [mode_(s.from), mode_(s.to)]);
       if (b.every(([f, t]) => f && t && f.n >= MIN_ && t.n >= MIN_)) kept[ay] = b.map(([f, t]) => [f.v, t.v]);
     });
-    if (!Object.keys(kept).length) throw new Error('term-dates: no academic year for ' + cc + ' had ' + MIN_ + ' councils agreeing (' + per.length + ' of ' + pages.length + ' pages read)');
-    out.countries[cc] = { councils: per.length, of: pages.length, years: kept };
+    if (!Object.keys(kept).length) console.warn('::warning::term-dates: no academic year for ' + cc + ' had ' + MIN_ + ' councils agreeing (' + per.length + ' of ' + pages.length + ' pages read); the kept dates stand');
+    const was = out.countries[cc] || { years: {} };
+    out.countries[cc] = Object.keys(kept).length ? { years: { ...was.years, ...kept } } : was;
     console.log('term-dates: ' + cc + ' ' + per.length + '/' + pages.length + ' council pages read; years ' + Object.keys(kept).join(', '));
   }
   fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
 }
 module.exports = { run, breaks_, text_ };
-module.exports.io = { reads: [], writes: ['data/settings/term-dates.json'] };
+module.exports.io = { reads: ['data/settings/term-dates.json'], writes: ['data/settings/term-dates.json'] };
 if (require.main === module) run().catch(e => { console.error(e.message || e); process.exit(1); });
