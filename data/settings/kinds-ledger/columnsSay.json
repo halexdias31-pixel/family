@@ -11,6 +11,7 @@
  "people.age_min": "THE AGES THEY TEACH: a whole number or the word `Adults`, out of `AGE_OPTIONS` — see `ageRefusal_` in people.gs. Not on the pricing page: the age range does not decide a price.",
  "people.dbs_checked_on": "THE TUTOR'S DBS (10 Nov): when the admin last ran the online check, and the certificate it checks; admin-only (listStaff).",
  "people.address": "where they are",
+ "people.allows": "WHAT A CHILD MAY SEE (persons: a child chooses within what those who look after them allow): a list of Find choices [{field, value}] a carer set (postChildAllows_); blank is no limit. A record answering a field in it, with no allowed value, is not drawn for that child (js/access.js allowedFor_).",
  "people.travel_mode": "HOW THEY GET ABOUT (owner, 29 Nov): driving, walking, bicycling or transit; a place's minutes to get there are worked out by it (placeLeadsPure_).",
  "people.rate_per_hour": "what they charge, and when they can teach",
  "people.subject_mult": "THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov): \"Maths=1.1, GCSE=1.2\", blank or unnamed = 1.",

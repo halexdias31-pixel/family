@@ -217,6 +217,8 @@ function loginReplyFor_(r, token, extra) {
                 token: token || '',
                 // The session's real identity from here on. Names are for logging in.
                 personId: S(r.person_id),
+                /* WHAT THEIR CARERS ALLOW THEM TO SEE (allowsOf_, post-family.gs); [] is no limit. because: persons */
+                allows: allowsOf_(r),
                 handle: S(r.handle),
                 /* BOTH of them. `saveTodo` has been writing the docket to this column since it was built and the login reply only ever sent the notepad back — so every line § */
                 notepad: S(r.notepad), todo: S(r.todo),

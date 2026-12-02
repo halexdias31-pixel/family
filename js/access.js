@@ -27,11 +27,18 @@ const viewerPart_ = (u = USER) => typeof may_ !== 'function' || !u ? '' : may_('
 const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS) || {}, k = (x || {}).kind;
   const spec = { end: (K.endOf || {})[k] || '', fieldEnd: (K.fieldEnd || {})[k] || {} }, ids = [(u || {}).id, (u || {}).person_id].filter(Boolean);
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
+/* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
+   choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that
+   does not answer it is. None is no limit. because: persons */
+const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? u.allows : [];
+  if (!a.length || typeof facetOwn_ !== 'function') return true;
+  const by = {}; a.forEach(c => { (by[c.field] = by[c.field] || []).push(spellKey_(c.value)); });
+  return Object.keys(by).every(f => { const own = facetOwn_(facetDef_(f), x); return !own.length || own.some(v => by[f].indexOf(spellKey_(v)) !== -1); }); };
 /* MAY THIS VIEWER SEE IT: a record, or (with `field`) one of its fields. Signed in, every record the backend sent is theirs to see; signed out,
    only what a row opens to `anyone` — a guest is never handed anybody's own data. */
 function sees_(x, field, u = USER) {
   if (!x) return false;
   if (field) return kindHides_(x.kind, u).indexOf(field) === -1 && fieldServes_(x, field, u);
-  if (u) return true;
+  if (u) return allowedFor_(x, u);
   return readable_('anyone', x);
 }
