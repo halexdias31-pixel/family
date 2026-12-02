@@ -171,6 +171,11 @@ jobs:
           node -e 'const c=require("crypto"),k=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
             require("fs").writeFileSync("backend/ci-key.gs","/* GENERATED at deploy (apps-script.yml): never committed. */\nconst CI_KEY_HASH = \x27"+c.createHash("sha256").update(k).digest("hex")+"\x27;\n")'
 
+      # A ONE-OFF JOB EXPIRES BY ITSELF: the jobs the live backend reports done (`?jobs=proven`) are stripped from this copy, never committed.
+      - name: Strip the proven one-off jobs
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
+        run: node tools/jobs-proven.js
+
       - name: Push backend/ (and the shared js/ files) to Apps Script
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         run: |

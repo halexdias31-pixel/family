@@ -970,6 +970,13 @@ const SETUP_RUN_FN = 'setupRun';
    (MIGRATED_<id>) and a re-run of it then did nothing ("nothing ..."), recorded as VERIFIED_<id>; 30 days after that the job's `backups`
    tabs delete themselves (settings.json safety.keepDays). A re-run that did something keeps them. The nightly Ledger copy (nightly.gs) covers the whole book besides.
    The PIN backup is per person instead, dropped at each one's sign-in against the hash (booking.gs authPinBackupDrop_). */
+/* THE JOBS THAT ARE DONE (`?jobs=proven`, read by tools/jobs-proven.js at deploy, which strips them from MIGRATIONS): ran, its proof
+   held (or it has none), and every backup tab it kept is gone. because: derived */
+function jobsProven_() {
+  const all = PropertiesService.getScriptProperties().getProperties(), ss = read(TAB.people).sheet.getParent();
+  return { proven: MIGRATIONS.filter(m => all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id])
+    && (m.backups || []).every(name => !ss.getSheetByName(name))).map(m => m.id) };
+}
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
   MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id]) && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
