@@ -87,7 +87,8 @@ const chipName_ = (all, f, v) => { const ns = [...new Set(all.filter(x => (x.nam
 function paint() {
   const s = document.getElementById('s-stuff');
   if (!s) return;
-  const asking = !USER && SIGN.step !== 'guest';
+  /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: should (the site helps each person who uses it) */
+  const asking = !USER && SIGN.step === 'pin';
   if (!asking) { learnLoad_(); learnSeed_(); }
   const all = asking ? [] : stuffItemsBuild_(), items = kept_(all), f = items.length > 1 ? nextFacet(items) : null;
   learnWant_(items);

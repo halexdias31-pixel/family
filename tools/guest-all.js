@@ -39,7 +39,7 @@ async function look(brk) {
   const child = await SB.open({ as: 'child', ready });
   let student = [];
   try { student = await child.evaluate(kindsIn); } finally { await child.close(); }
-  const pg = await SB.open({ as: 'none', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN && (SIGN.step = 'guest'), answer: q => { posted.push(q); return null; } });
+  const pg = await SB.open({ as: 'none', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN , answer: q => { posted.push(q); return null; } });
   const bad = [];
   let r;
   try {
@@ -57,11 +57,13 @@ async function look(brk) {
       const missing = student.filter(k => (open(k) || !who(k)) && k !== 'setting' && mine.indexOf(k) === -1);
       const shut = mine.filter(k => who(k) && !open(k) && k !== 'setting');
       saves.forEach(b => { try { api(b).catch(() => {}); } catch (e) { /* a refusal is no post */ } });
-      return { missing, shut, kinds: mine.length,
+      const painted = document.querySelectorAll('#s-stuff article, #s-stuff .chips b').length;
+      return { missing, shut, kinds: mine.length, painted,
         prices: may_('prices'), admin: may_('admin'), privateOpen: ['person:read', 'profile:read', 'answer:read', 'card:read'].filter(a => can_('anyone', 'item', a)) };
     }, [student, SAVES]);
     await pg.waitForTimeout(1500);
     const sent = posted.slice(before).map(nameOf).filter(n => SAVE_NAMES.indexOf(n) !== -1);
+    if (!r.painted) bad.push('a guest\'s home shows no question and no card on first load (nothing to answer or read)');
     r.missing.forEach(k => bad.push('a guest\'s Find has no ' + k + ' cards, which a student\'s has'));
     r.shut.forEach(k => bad.push('a guest\'s Find shows ' + k + ' cards, which kinds.json keeps from anyone'));
     sent.forEach(n => bad.push('a guest\'s ' + n + ' was posted: nothing a guest does is kept'));
