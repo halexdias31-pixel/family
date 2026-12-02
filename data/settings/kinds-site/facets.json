@@ -160,12 +160,14 @@
  },
  {
   "field": "level",
+  "school": "qualification",
   "sort_order": 50,
   "note": "THE LEVEL LADDER (owner, 30 Nov): the key stages in school order (js/find-levels.js levelRungsOf_, from data/settings/isced.json school.uk); levels off the ladder after. The exam is its own facet, `exam` (owner, 1 Dec)",
   "active": true
  },
  {
   "field": "exam",
+  "school": "exam",
   "label": "exam",
   "sort_order": 50.5,
   "because": "world:isced",
@@ -185,6 +187,7 @@
  },
  {
   "field": "keystage",
+  "school": "stage",
   "label": "key-stage",
   "sort_order": 60,
   "note": "a comma in the cell is a list: a sheet may be KS1 and KS2",
@@ -200,6 +203,8 @@
  {
   "field": "topic",
   "sort_order": 100,
+  "primary": true,
+  "because": "true-now",
   "note": "a question on the concept web answers its view's strand only (owner, 29 Nov), the finer levels being Sub-topic and below; other cards their own topics",
   "active": true
  },

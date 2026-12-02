@@ -25,17 +25,37 @@ const facetOrder_ = () => (ITEM_KINDS.facets || []).slice().sort((a, b) => (a.so
 const facetCol_ = (f, x) => { const s = String(f.field).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
   return [f.field, s, s + 's', f.read && f.read.by === 'row' ? f.read.col : null].find(c => c && x[c] != null && x[c] !== ''); };
 /* a word means one thing: a comma-joined value ("Maths, English") is that many values, in every facet. because: proper-names */
-const facetOwn_ = (f, x) => { const c = facetCol_(f, x), w = f.field === 'kindLabel' ? kindOf_(x).label || x.kind : x[c];
+/* ONE WORD, ONE SENSE (isced.json school.uk): a school word in a record's level, key stage or exam is a key stage when the school years
+   name it a stage, an exam when they name it an exam, else a qualification (the Level); so each is its own question, whatever cell it was
+   typed in (facets.json `school`). An exam says the stage it ends; once an exam is chosen, a record answers only the stages that exam ends. because: proper-names, true-now, world:isced */
+const schoolSense_ = v => (SCHOOL_STAGES.indexOf(v) !== -1 ? 'stage' : EXAM_ORDER_.indexOf(v) !== -1 ? 'exam' : 'qualification');
+const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
+/* a record's school words: every cell a facet with a `school` sense reads, split at commas. */
+const schoolWords_ = x => [...new Set([].concat(...(ITEM_KINDS.facets || []).filter(f => f.school).map(f => String(x[f.field] == null ? '' : x[f.field]).split(',').map(t => t.trim()))).filter(Boolean))];
+const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
+  if (f.school !== 'stage') return all.filter(v => schoolSense_(v) === f.school);
+  const chosen = STUFF.filters.map(c => c.value).filter(e => exams.indexOf(e) !== -1);
+  const st = [...new Set(all.filter(v => schoolSense_(v) === 'stage').concat(...exams.map(examStages_)))];
+  return chosen.length ? st.filter(v => chosen.some(e => examStages_(e).indexOf(v) !== -1)) : st; };
+/* A KIND'S NAME, ONE CASING: the kind's label (else its key) in sentence case, wherever it is said. because: proper-names */
+const kindSay_ = x => { const s = String(kindOf_(x).label || x.kind || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+/* A RECORD IS ABOUT ITS FIRST TOPIC: a facet marked `primary` (facets.json) is answered by the first value of its list only, the topic the
+   record is written for; the rest are mentions, never a chip that opens it. because: true-now */
+const facetOwn_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
+  const c = facetCol_(f, x), w = f.field === 'kindLabel' ? kindSay_(x) : x[c];
   const v = typeof w === 'string' && f.field !== 'kindLabel' ? w.split(',').map(t => t.trim()) : w;
-  return (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String); };
+  const l = (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String);
+  return f.primary ? l.slice(0, 1) : l; };
+const facetDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field) || { field };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: learn */
 const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
 const byTopic_ = (a, b) => { const x = topicAt_(a), y = topicAt_(b); return !x || !y ? (x ? -1 : y ? 1 : 0) : x[0] - y[0] || x[1] - y[1]; };
-const facetValues = (items, f) => [...new Set([].concat(...items.map(x => facetOwn_(f, x))))].sort(byTopic_);
+/* ONE NAME, ONE CHIP: values that spell the same name (spellKey_: case, spaces, marks) are one answer, said as first met. because: proper-names */
+const facetValues = (items, f) => { const m = new Map(); items.forEach(x => facetOwn_(f, x).forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); return [...m.values()].sort(byTopic_); };
 const facetWhy_ = () => '';
 const writingWeights_ = items => items.map(() => 1);
-const kept_ = items => items.filter(x => STUFF.filters.every(f => facetOwn_({ field: f.field }, x).indexOf(f.value) !== -1));
+const kept_ = items => items.filter(x => STUFF.filters.every(f => facetOwn_(facetDef_(f.field), x).some(v => spellKey_(v) === spellKey_(f.value))));
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: learn */
 const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS_()[x.kind] || {}).card || {}).hide || []).concat(A && !LEARN.tried[learnWire_(x)] ? [A.key, A.accept] : []); };
@@ -47,14 +67,18 @@ const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u
    a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons, true-now */
 const cardMarkup_ = v => typeof v === 'string' && /^\s*<(svg|[a-z][a-z0-9]*[\s>])/i.test(v);
 const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p]) && cardHides_(x).indexOf(p) === -1 && sees_(x, p));
-const card_ = (x, same) => { const pics = cardPics_(x), f = cardFace_(x, same, cardHides_(x).concat(pics)), rest = cardRest_(x, cardHides_(x).concat(pics), same).filter(b => b.text !== f.head), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
+/* A RECORD'S OWN WORDS ARE ITS FACE (a Library chapter's text): the fields its \`lib_has\` names, once arrived, drawn as words, never a line
+   of metadata; an asked record keeps its words to its answer box. because: learn, least-noticing */
+const cardWords_ = x => (learnAsk_(x) ? [] : String(x.lib_has || '').split(/\s+/).filter(p => p && p !== 'html' && typeof x[p] === 'string' && x[p].trim() && cardHides_(x).indexOf(p) === -1));
+const card_ = (x, same) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
   return '<article class="card">' + (rest.length ? '<details><summary><h3>' + h + '</h3></summary>' + rest.map(b => '<p>' + esc(b.text) + '</p>').join('') + '</details>' : '<h3>' + h + '</h3>')
     + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: learn */
+    + cardWords_(x).map(p => '<div class="words">' + (cardMarkup_(x[p]) ? learnHtml_(x[p]) : String(x[p]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('')) + '</div>').join('') /* because: learn */
     + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons, true-now */
     + learnAnswerPart_(x) + playPart_(x) + actsPart_(x) + '</article>'; };
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: proper-names */
-const chipName_ = (all, f, v) => { const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(f, x).indexOf(v) !== -1).map(x => x.name || x.title))];
+const chipName_ = (all, f, v) => { const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(x => x.name || x.title))];
   return ns.length === 1 ? ns[0] : v; };
 function paint() {
   const s = document.getElementById('s-stuff');
@@ -63,7 +87,8 @@ function paint() {
   if (!asking) learnLoad_();
   const all = asking ? [] : stuffItemsBuild_(), items = kept_(all), f = items.length > 1 ? nextFacet(items) : null;
   learnWant_(items);
-  const shown = items.slice(0, 50); /* because: small */
+  /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: least-noticing */
+  const shown = !STUFF.filters.length && f ? [] : items.slice(0, 50); /* because: small */
   learnWords_(shown);
   const same = cardSame_(shown); /* because: least-noticing */
   /* ONE QUESTION AT A TIME (least-noticing; persons: a person does one thing now, for its end): once every card in view asks an answer, the
