@@ -2,7 +2,7 @@
 /* @family. — tools/live-check.js THE ONE LIVE LOOK AFTER A DEPLOY (audit 1 Dec, items 3 and 4): plain fetch and jsdom, no browser.
    .github/workflows/pages.yml runs it last: `node tools/live-check.js <sha> <stamp>`. It fails loudly (exit 1) unless, within a few minutes
    (the Pages edge caches for ten), the served commit.txt names the deployed sha and stamp.txt the stamp this build wrote; then the guest
-   home screen paints in jsdom from the live files with no page error. The site's address is CNAME's. because: should (the keeper answers for the site and is a person it should help) */
+   home screen paints in jsdom from the live files with no page error. The site's address is CNAME's. because: word:keeper (the keeper answers for the site and is a person it should help) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');

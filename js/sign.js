@@ -1,5 +1,5 @@
 /* @family. — js/sign.js SIGNING IN (owner, 13 Nov; fresh front end 1 Dec): the name in the box, then four digit keys; the fourth sends the one
-   `verifyLogin`. The digits live in SIGN.pin and nowhere else: never the URL, storage or a log. because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
+   `verifyLogin`. The digits live in SIGN.pin and nowhere else: never the URL, storage or a log. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const SIGN = { step: '', who: '', pin: [], busy: false, known: null, open: false, me: false };
 function signWho_(box) {
   const who = String((box && box.value) || '').trim();
@@ -25,11 +25,11 @@ function signOut_() { USER = null; SIGN.me = false; SIGN.step = ''; SIGN.pin = [
 /* THE SIGN-IN ROW AS HTML: Guest, the name box, or the PIN's keys. */
 function signRow_(answering) {
   /* SIGNED IN: the person's handle once, at the top; choosing it makes it a chip (underlined, ×) and shows Sign out, what follows from
-     that choice. because: should (the site changes what it shows only as what follows from a choice), persons (notices only a few things at once) */
+     that choice. because: word:choice (the site changes what it shows only as what follows from a choice), persons (notices only a few things at once) */
   const me = USER && esc(USER.handle ? '@' + USER.handle : USER.name);
   if (USER) return SIGN.me ? '<p class="sign-row"><button type="button" data-do="sign-unme" aria-pressed="true">' + me + ' ×</button> <button type="button" data-do="signout">Sign out</button></p>'
     : '<p class="sign-row"><button type="button" data-do="sign-me">' + me + '</button></p>';
-  /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: persons (notices only a few things at once; does one thing now) */
+  /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   if (SIGN.step === 'guest' || (answering && !SIGN.step && !SIGN.open)) return '<p class="sign-row"><button type="button" data-do="sign-restart">Sign in</button></p>';
   if (SIGN.step === 'pin') return '<p class="sign-row"><button type="button" data-do="sign-restart">' + esc(SIGN.who) + '</button> '
     + SIGN.pin.map(() => '*').join('') + (SIGN.said ? ' ' + esc(SIGN.said) : '') + '</p><p class="sign-keys">'

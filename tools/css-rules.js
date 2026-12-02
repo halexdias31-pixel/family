@@ -12,7 +12,7 @@
      over the answer   position: absolute or fixed under a question, answer or card selector: nothing may sit on the answer area.
      no wrap in a track  display: grid or flex with no min-width: 0 and no overflow-wrap anywhere in the rule's children rule.
    A declaration that is meant may say so on its own line: a `css-ok: <reason>` comment after it. Out: one line per finding, then
-   `css-rules: N findings` per rule; --fail exits 1 on any. Read by tools/build.js. because: should+persons (should asks that a child taught grows as much as possible) */
+   `css-rules: N findings` per rule; --fail exits 1 on any. Read by tools/build.js. because: word:child+word:become (should asks that a child taught grows as much as possible) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -82,7 +82,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     }
   });
   /* THE SMALLEST DIFFERENCE (owner, 2 Dec): one text size, the base (--fs-text); a tappable is a word in the action colour, with no fill and
-     no border. because: persons (smallest difference a person still sees clearly) */
+     no border. because: word:clearly (smallest difference a person still sees clearly) */
   const BASE = /^(var\(--fs-text\)|inherit)$/, sizes = new Set();
   const TAP = /(^|[\s>+~])(button|summary|a)(?=[\[:.#\s>+~]|$)|\[data-do|\[aria-pressed|\[role="button"\]/;
   all.forEach(r => r.decls.forEach(d => {
@@ -95,7 +95,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   }));
   if (sizes.size > 1) say({ file: 'css/', line: 0, sel: '*' }, 'more than one size', { p: 'font-size', v: [...sizes].join(', ') });
   /* SEEN AND TOUCHED (owner, 1 Dec): text and action stand out from the background by 4.5:1 in each scheme the person may set (WCAG 2.2 1.4.3),
-     and the target is a fingertip, 44 CSS px (WCAG 2.5.5). because: persons */
+     and the target is a fingertip, 44 CSS px (WCAG 2.5.5). because: word:fingertip */
   const all_ = files.map(f => { try { return read(f); } catch (e) { return ''; } }).join('\n');
   const light = {}; const lm = /prefers-color-scheme:\s*light\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(all_);
   if (lm) { const re = /(--[\w-]+)\s*:\s*([^;]+);/g; let m; while ((m = re.exec(lm[1]))) light[m[1]] = m[2].trim(); }
@@ -108,7 +108,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     const a = hex('var(' + k + ')', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 4.5) say(at, 'low contrast', { p: k + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' });
   }));
-  /* AN EDGE (a field, a drawing surface) stands out 3:1 from the background (WCAG 2.2 1.4.11). because: persons (smallest difference a person still sees clearly) */
+  /* AN EDGE (a field, a drawing surface) stands out 3:1 from the background (WCAG 2.2 1.4.11). because: word:clearly (smallest difference a person still sees clearly) */
   if (tokens()['--edge'] != null) [{}, light].forEach((over, i) => { const a = hex('var(--edge)', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 3) say(at, 'low contrast', { p: '--edge' + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); });
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });

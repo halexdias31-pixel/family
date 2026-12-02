@@ -1094,7 +1094,7 @@ const QUAL_COLS = SCHEMA.qualifications.filter(c => c !== 'person_id'); /* the t
 const teachPhrase_ = q => S(q.subject) + (S(q.level) ? ' (' + S(q.level) + ')' : '');
 /* TEACHES, DERIVED (settings.json levels.quals.teachBelow): a qualification at rung R in S teaches S at every ladder level below R, highest first; */
 /* the top one per subject is `main`. The hand-ticked teach/can_teach columns are left unread. */
-/* because: should (what a tutor teaches is worked out from their qualifications) */
+/* because: word:teach (what a tutor teaches is worked out from their qualifications) */
 function teachesOf_(r) {
   const list = qualsList_(r), L = SHARED_SETTINGS.levels, T = L.quals.teachBelow;
   const ladder = L.list.filter(x => x.rung > 0 && x.ladder !== false).sort((a, b) => b.rung - a.rung);
@@ -1159,7 +1159,7 @@ function dobRefusal_(fields) {
   if (!d || !m || !y) return 'A date of birth needs all three boxes — day, month and year.';
   if (y.length !== 4) return 'Write the year in full, like 1985.';
   const dd = Number(d), mm = Number(m), yy = Number(y);
-  if (mm < 1 || mm > MONTH_NAMES.length) return 'There is no month ' + mm + '.'; // because: world
+  if (mm < 1 || mm > MONTH_NAMES.length) return 'There is no month ' + mm + '.'; // because: word:time
   /* THE REAL LENGTH OF THAT MONTH IN THAT YEAR, which is what makes 29/02 right in 2024 and wrong in 2023. § */
   const last = new Date(yy, mm, 0).getDate();
   if (dd < 1 || dd > last) return 'There is no ' + dd + '/' + ('0' + mm).slice(-2) + ' in ' + yy + '.';
@@ -1183,7 +1183,7 @@ function isoRefusal_(v, what) {
   const m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return 'The ' + what + ' is not a date this form can read.';
   const yy = Number(m[1]), mm = Number(m[2]), dd = Number(m[3]);
-  if (mm < 1 || mm > MONTH_NAMES.length) return 'There is no month ' + mm + '.'; // because: world
+  if (mm < 1 || mm > MONTH_NAMES.length) return 'There is no month ' + mm + '.'; // because: word:time
   const last = new Date(yy, mm, 0).getDate();
   if (dd < 1 || dd > last) return 'There is no ' + dd + '/' + m[2] + ' in ' + yy + '.';
   /* A YEAR SOMEONE ALIVE CAN MEET: not before the oldest living person's birth (BIRTH_YEAR_MIN), nor further ahead than that long life again. because: persons */

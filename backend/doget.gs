@@ -230,7 +230,7 @@ function familyOf_(me) {
     handle: S(r.handle), image: S(r.photo) || '',
     /* THE FIGURE, ONLY WHEN IT IS THE FACE (`faceFig_`). § */
     avatar: faceFig_(r).avatar,
-    /* A CHILD'S LIMITS, to the carers who set them (postChildAllows_). because: persons */
+    /* A CHILD'S LIMITS, to the carers who set them (postChildAllows_). because: word:child */
     ...(rel === 'child' ? { allows: allowsOf_(r) } : {}),
   });
   /* Once each, and never yourself — a row linked to itself by a slip in the sheet would
@@ -348,7 +348,7 @@ function submissionsBuild_(pid, people, kids) {
   return out;
 }
 /* WHOSE WORK ELSE THIS VIEWER MAY READ (persons: what is known about a person belongs to them; only the person, those who look after
-   them, and those who teach them, for the teaching, may know it): the children they look after and the students they teach. because: persons */
+   them, and those who teach them, for the teaching, may know it): the children they look after and the students they teach. because: word:look-after+word:teach */
 function submissionsKidsOf_(me) {
   if (!me || isChild_(me)) return [];
   const meId = S(me.person_id), ids = {};
@@ -382,7 +382,7 @@ function submissionsFor_(me, isAdmin) {
   out.mine = mine || {};
   if (kids.length) out.kids = of;
   /* WHOSE EACH CHILD'S ANSWERS ARE, in the one form this viewer is shown that child (nameFor_ to NET_VIEWER_; the safe first-name form when unset);
-     never cached, since parent and tutor may be shown different forms. because: persons */
+     never cached, since parent and tutor may be shown different forms. because: word:shows */
   if (kids.length) { out.kidNames = {}; kids.forEach(c => { let n = ''; try { n = nameFor_(findPerson(c)); } catch (err) { n = ''; } out.kidNames[c] = n; }); }
   if (isAdmin) out.people = people || {};
   return out;

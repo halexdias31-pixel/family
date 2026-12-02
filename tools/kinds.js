@@ -51,7 +51,7 @@ function fieldEndsOf(K, end) {
   return out;
 }
 /* AN END SAID IN THE ROOT'S OWN WORDS (should): the words of data/settings/axioms.json should.says that name it (knowing: "know", again:
-   "do again and again", teaching: "teach"), so it is said once; an end the root does not name has none, and shell.js says its kinds instead. because: should */
+   "do again and again", teaching: "teach"), so it is said once; an end the root does not name has none, and shell.js says its kinds instead. because: word:word */
 function endSay() {
   const says = String((JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/axioms.json'), 'utf8')).should || {}).says || ''), out = {};
   /* as a doing: after to, who or they ("the site" is no end's name) */

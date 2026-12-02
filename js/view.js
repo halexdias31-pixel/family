@@ -23,7 +23,7 @@ function nextFacet(items) {
     const n = new Map(), per = []; let covered = 0, k = 0;
     /* because: should (least work: code does it, not a person) */
     for (const x of items) { const l = [...new Set(facetOwn_(facet, x).map(spellKey_))], w = wt[k++]; per.push(l); if (!l.length) continue; covered += w; l.forEach(v => n.set(v, (n.get(v) || 0) + w)); }
-    /* A QUESTION ONLY WHERE IT SAVES NOTICE: the cards it sorts must be more than a few; a few or fewer are shown as they are. because: persons (a person can notice only a few things at once) */
+    /* A QUESTION ONLY WHERE IT SAVES NOTICE: the cards it sorts must be more than a few; a few or fewer are shown as they are. because: word:notice (a person can notice only a few things at once) */
     if (n.size < 2 || covered <= FEW_() || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
     let h = 0; n.forEach(c => { const p = c / covered; h -= p * Math.log2(p); });
     if (!full && Math.abs(covered - whole) > 1e-6) return;
@@ -52,7 +52,7 @@ function nextFacet(items) {
 const fieldDef_ = (k, p) => ((((KINDS_()[k] || {}).list || {}).fields) || []).find(d => d.f === p) || {};
 const fieldInner_ = p => /^_|(^id|Ids?)$/.test(p);
 /* A MACHINE'S VALUE IS NEVER A LINE (least-noticing): an id-like name (…_id, kind), a yes/no spelled as words, a hash, a width×height, a dotted
-   code (dfe.ma.g…), a hyphen slug (phys-forces), a code:ref (aqa-8700:P1Q1), or a list of field names (the record's or any schema's) — known by the name's and the value's shape, never a field list. because: persons (a person can notice only a few things at once) */
+   code (dfe.ma.g…), a hyphen slug (phys-forces), a code:ref (aqa-8700:P1Q1), or a list of field names (the record's or any schema's) — known by the name's and the value's shape, never a field list. because: word:notice (a person can notice only a few things at once) */
 const fieldMachine_ = (p, v, r) => { const s = String(v).trim();
   return /(^|_)ids?$|^kind$/i.test(p) || /^(true|false)$/i.test(s) || /^[0-9a-f]{8,}$/i.test(s) || /^\d+x\d+$/.test(s)
     || /^[a-z]+(\.[a-z0-9-]+){2,}(\s+[a-z]+(\.[a-z0-9-]+){2,})*$/.test(s) || (!!r && s.split(/\s+/).every(w => w in r))
@@ -100,7 +100,7 @@ function kindRows_(R) {
     /* `named`: the field `as` read from the map at `from` by this row's `field` (whose answer it is, as the backend names them to this viewer). because: persons */
     if (nm && r[nm.as] == null && nm.map && nm.map[r[nm.field]] != null) r[nm.as] = nm.map[r[nm.field]]; return r; });
 }
-/* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: world (things are in a place at a time, and change takes time) */
+/* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: word:time (things are in a place at a time, and change takes time) */
 function timeOf_(x) {
   const now = new Date().toISOString().slice(0, 'YYYY-MM-DDTHH:MM'.length), K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x && x.kind] || {};
   for (const f of [].concat(K.order || [])) { const v = x[f];
@@ -108,14 +108,14 @@ function timeOf_(x) {
     if (v != null && v !== '' && typeof v !== 'object') return String(v); }
   return '';
 }
-/* IN TIME: a timed record before an untimed one, the timed by their time. because: world (things are in a place at a time, and change takes time) */
+/* IN TIME: a timed record before an untimed one, the timed by their time. because: word:time (things are in a place at a time, and change takes time) */
 const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0; };
 /* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` field and not its `unless`, for a viewer who `may_` its `who`, a form whose
    inputs are its `ask`, shown on the record once it is chosen (shell.js card_), (a `from` kind's records as choices), sent as its `action` with the record's `send` fields and its fixed `set`; the kind's rows asked again. because: persons */
 const ACT_ROWS_ = {}, ACT_POOLS_ = {};
-/* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: should */
+/* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: word:name */
 const nameOf_ = r => r.name || r.title || r.handle || '';
-/* A CHOICE AMONG RECORDS: the same chip row as Find, each a word to tap; the chosen one alone, underlined, its × undoes it; the hidden box carries its value. because: should */
+/* A CHOICE AMONG RECORDS: the same chip row as Find, each a word to tap; the chosen one alone, underlined, its × undoes it; the hidden box carries its value. because: word:choice */
 function actChips_(key, q, v) {
   const pool = ACT_POOLS_[key + ':' + q.f] || [], on = pool.find(r => String(r[q.value]) === String(v)), b = r => ' data-act-key="' + esc(key) + '" data-f="' + esc(q.f) + '" data-v="' + esc(r ? r[q.value] : '') + '"';
   return '<p class="chips" data-chips="' + esc(q.f) + '"><b>' + esc(q.label || q.f) + '</b> <input type="hidden" name="' + esc(q.f) + '" value="' + esc(on ? on[q.value] : '') + '">'
@@ -163,7 +163,7 @@ function kindMake_() {
 function newPart_(k) {
   const K = KINDS_()[k] || {}, a = K.new;
   if (!USER || !a || !K.sheet || (a.who && !may_(a.who))) return '';
-  /* CHOSEN, NOT OPENED: its label is a choice; chosen, it is a chip (underlined, ×) and its form follows. because: should */
+  /* CHOSEN, NOT OPENED: its label is a choice; chosen, it is a chip (underlined, ×) and its form follows. because: word:choice */
   if (STUFF.make !== k) return '<p class="chips"><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(a.label) + '</button></p>';
   return '<p class="chips"><button type="button" data-do="unmake" aria-pressed="true">' + esc(a.label) + ' ×</button></p><form class="act" data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
     + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"' + (q.unit === 'pence' ? ' step="any"' : '') + '></label>').join(' ')
@@ -180,34 +180,34 @@ document.addEventListener('submit', e => {
 });
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
-   the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: persons (a person can notice only a few things at once) */
+   the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: word:notice (a person can notice only a few things at once) */
 /* the heading is the kind's first needed field (`list.need`), else the record's proper name; a field is part of the rule by its schema (`rule`). */
-const cardHead_ = x => { const n = (((KINDS_()[x.kind] || {}).list || {}).need || [])[0]; return n && x[n] ? n : x.name ? 'name' : x.title ? 'title' : x.full_name ? 'full_name' : 'id'; }; /* because: should (the site uses each word in one sense only) */
-const cardRule_ = k => ((((KINDS_()[k] || {}).list || {}).fields) || []).filter(d => d.rule).map(d => d.f); /* because: world (things are in a place at a time, and change takes time) */
-const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: world (things are in a place at a time, and change takes time) */
+const cardHead_ = x => { const n = (((KINDS_()[x.kind] || {}).list || {}).need || [])[0]; return n && x[n] ? n : x.name ? 'name' : x.title ? 'title' : x.full_name ? 'full_name' : 'id'; }; /* because: word:word (the site uses each word in one sense only) */
+const cardRule_ = k => ((((KINDS_()[k] || {}).list || {}).fields) || []).filter(d => d.rule).map(d => d.f); /* because: word:time (things are in a place at a time, and change takes time) */
+const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (things are in a place at a time, and change takes time) */
   return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
 /* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js dkOccur_), a daily HH:MM its next today or
-   tomorrow, a date or list of dates its next ones; else its last. The two next are shown (now, and what follows). because: world (things are in a place at a time, and change takes time) */
-const CARD_NEXT_ = 2; /* because: world (things are in a place at a time, and change takes time) */
+   tomorrow, a date or list of dates its next ones; else its last. The two next are shown (now, and what follows). because: word:time (things are in a place at a time, and change takes time) */
+const CARD_NEXT_ = 2; /* because: word:time (things are in a place at a time, and change takes time) */
 function cardNext_(x) {
   const now = dkMin_(new Date().toISOString().slice(0, ISO_MIN_LEN)), day = DK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
-  if (x.start != null) dkOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: world (things are in a place at a time, and change takes time) */
+  if (x.start != null) dkOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (things are in a place at a time, and change takes time) */
   else cardTimes_(x.kind).forEach(f => [].concat(x[f] == null ? [] : x[f]).forEach(v => { const hm = /^(\d\d):(\d\d)$/.exec(String(v)); /* because: world:standards */
     const m = hm ? d0 + +hm[1] * 60 + +hm[2] : dkMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); /* because: world:standards */
-  const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: world (things are in a place at a time, and change takes time) */
+  const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: word:time (things are in a place at a time, and change takes time) */
   return (next.length ? next : s.slice(-1)).slice(0, CARD_NEXT_).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));
 }
 const cardWhen_ = o => new Intl.DateTimeFormat(locale_(), Object.assign({ hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
   o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' })).format(new Date(o.m * 6e4)); /* because: world:standards */
 /* THE FACE: the heading and its times (`· 14:00`); THE REST: every other field, as `fieldPart_` draws it, the heading's and the rule's never. */
 /* WHAT IS THE SAME ON EVERY CARD IN VIEW CARRIES NOTHING (least-noticing): those fields are dropped from each card (the chips already say them),
-   and a card whose heading is one of them is titled by the shortest field that differs, as `fieldPart_` says it (Question: 3). because: persons (a person can notice only a few things at once) */
+   and a card whose heading is one of them is titled by the shortest field that differs, as `fieldPart_` says it (Question: 3). because: word:notice (a person can notice only a few things at once) */
 const cardSame_ = xs => { if (xs.length < 2) return [];
   return Object.keys(xs[0]).filter(p => xs[0][p] != null && typeof xs[0][p] !== 'object' && xs.every(x => String(x[p]) === String(xs[0][p]))); };
 const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? cardNext_(x) : [], h = cardHead_(x);
   let head = (h === 'id' ? '' : x[h]) || (x.learner ? lessonHeading_(x.learner, x.subject) : '') || kindSay_(x); /* a lesson sent without its heading is headed as the backend heads it (shared-names.js). because: persons */ /* an id is never a heading: it means nothing to a person. because: persons */
   if (same && (same.indexOf(h) !== -1 || !x[h])) { const d = Object.keys(x).filter(p => same.indexOf(p) === -1 && [].concat(hide || []).indexOf(p) === -1)
-    .map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).sort((a, b) => a.text.length - b.text.length)[0]; if (d) head = d.text; } /* because: persons (a person can notice only a few things at once) */
+    .map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).sort((a, b) => a.text.length - b.text.length)[0]; if (d) head = d.text; } /* because: word:notice (a person can notice only a few things at once) */
   return { head, when: t.map(cardWhen_) }; };
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean); };

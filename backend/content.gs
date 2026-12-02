@@ -213,14 +213,14 @@ function suggestRow_(t, me, kind, item, label, note, status, at) {
 function claudeNotesPending_() {
   const t = read(TAB.claude_notes);
   if (!t.sheet) return [];
-  /* because: world (notes in the order they were written) */
+  /* because: word:time (notes in the order they were written) */
   const at = v => v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0);
   return t.rows.filter(r => S(r.note_id) && norm(r.status) === 'pending').map(r => {
     const p = findPerson('', S(r.made_by)), item = S(r.item_id), kind = S(r.column) || item.split('|')[0];
     const o = { id: S(r.note_id), at: at(r.made_at), kind: kind, itemId: item.slice(kind.length + 1), label: S(r.item_label), note: S(r.note),
                 handle: p ? S(p.handle) : '', rank: p ? rankOf(p) : '' };
     return o;
-  }).sort((a, b) => a.at - b.at); // because: world (in the order written)
+  }).sort((a, b) => a.at - b.at); // because: word:time (in the order written)
 }
 
 /* A CHILD UPLOADS NO PICTURE (413): rank Student, refused at every door that would keep one. */
@@ -254,13 +254,13 @@ function folderIdFrom(raw) {
 function claudeNotesOpen_() {
   const t = read(TAB.claude_notes);
   if (!t.sheet) return [];
-  /* because: world (notes in the order they were written) */
+  /* because: word:time (notes in the order they were written) */
   const at = v => v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0);
   /* OPEN IS BLANK OR `open`: not done, dismissed or still waiting for the admin (`pending`, 494). */
   return t.rows.filter(r => S(r.note_id) && (!norm(r.status) || norm(r.status) === 'open'))
     .map((r, i) => ({ id: S(r.note_id), at: at(r.made_at), by: S(r.made_by), column: S(r.column), itemId: S(r.item_id),
                       itemLabel: S(r.item_label), note: S(r.note), _i: i }))
-    .sort((a, b) => (a.at - b.at) || (a._i - b._i)).map(r => { delete r._i; return r; }); // because: world (in the order written)
+    .sort((a, b) => (a.at - b.at) || (a._i - b._i)).map(r => { delete r._i; return r; }); // because: word:time (in the order written)
 }
 /* THE WORDS OF THE FILE: one block per open note, so a session reads them all at once. */
 function claudeNotesText_(notes) {

@@ -10,7 +10,7 @@ const ROLE_ALIASES = Object.fromEntries([].concat(...ROLE_IDS.map(r => (ROLES_.i
 const SEE_ROLES = ROLES_.see.roles;
 const ROLE_THREE_ = ROLES_.see.words;
 /* THE PERMISSION TIER A RANK HOLDS (actions.json `roles`); no rank is a guest. */
-/* because: should+persons (who may see and do what) */
+/* because: word:shows (who may see and do what) */
 function rankTier_(rank) {
   const id = ROLE_IDS.find(r => ROLES_.ids[r].rank === rank);
   return id ? ROLES_.ids[id].tier : ROLES_.guest.tier;
@@ -176,7 +176,7 @@ const LIB_PER_CALL = 50;
 
 /* Every tunable, with a plain-English note and a starting value. § */
 /* FAVOURITE LINKS (509): how many one person keeps, and how long a title and an address may be. */
-/* TYPED TEXT KEPT BY ITS KIND (settings.json limits, one cap per meaning): a tag, a name or title, one line, a note. because: persons (a person can notice only a few things at once) */
+/* TYPED TEXT KEPT BY ITS KIND (settings.json limits, one cap per meaning): a tag, a name or title, one line, a note. because: word:notice (a person can notice only a few things at once) */
 const TAG_MAX = SHARED_SETTINGS.limits.tagMax, NAME_MAX = SHARED_SETTINGS.limits.nameMax, LINE_MAX = SHARED_SETTINGS.limits.lineMax, NOTE_MAX = SHARED_SETTINGS.limits.noteMax;
 const FAV_LINKS_MAX = SHARED_SETTINGS.limits.favLinksMax, FAV_TITLE_MAX = NAME_MAX, FAV_URL_MAX = SHARED_SETTINGS.limits.favUrlMax;
 const CONFIG_DEFAULTS = [

@@ -110,9 +110,9 @@ const qStatus_ = x => libS((x && x.row && x.row.q_status) || (x && x.q_status));
    "past-papers" (owner, 26 Nov, for now), an exam board's own sitting: the paper's row names an exam_board AND a year (AQA, Edexcel, OCR, the STA's SATs),
    which no worksheet site's row does, and an insert any such question comes with. "all" everything. ONE TEST, read wherever the library is listed;
    the rows stay (a saved answer still opens). tools/one-shown.js. */
-/* because: persons (only the rows the setting shows) */
+/* because: word:shows (only the rows the setting shows) */
 const libShowList_ = () => { const L = (typeof SHARED_SETTINGS !== 'undefined' && SHARED_SETTINGS && SHARED_SETTINGS.library) || {}; return [].concat(L.show || 'all'); };
-/* because: persons (only the rows the setting shows) */
+/* because: word:shows (only the rows the setting shows) */
 const libShowAll_ = () => libShowList_().indexOf('all') !== -1;
 const libGenRow_ = x => { const r = (x && x.row) || x || {}; return /^P-FAM-GEN-/.test(libS(r.paper_id || r.paper || r.paperId || (x && x.paper))); };
 const libPastRow_ = x => { const r = (x && x.row) || x || {}; return !libGenRow_(x) && !!libS(r.exam_board).trim() && !!libS(r.year).trim(); };
@@ -126,7 +126,7 @@ function libPastInserts_() {
   LIB_PAST_INS = { from: all, ids };
   return ids;
 }
-/* because: persons (only the rows the setting shows) */
+/* because: word:shows (only the rows the setting shows) */
 function libShown_(x) {
   if (libShowAll_()) return true;
   const on = libShowList_();

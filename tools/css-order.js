@@ -5,7 +5,7 @@
    selectors have the same subject (the rightmost compound, the element they style) and the same specificity, setting the same property to
    different values: whichever comes later wins, by position alone. Each is written to docs/css-order.md (git-ignored). The build fails only
    when a change adds a tie over main's count (main's css/ read from git), so the ties retire as they are touched and none is added; when
-   none is left, the numbers can go. Usage: node tools/css-order.js [--count] because: should+persons (should asks that a child taught grows as much as possible) */
+   none is left, the numbers can go. Usage: node tools/css-order.js [--count] because: word:child+word:become (should asks that a child taught grows as much as possible) */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { ROOT, report, main } = require('./lib/gen.js');

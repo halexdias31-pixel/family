@@ -217,9 +217,9 @@ function loginReplyFor_(r, token, extra) {
                 token: token || '',
                 // The session's real identity from here on. Names are for logging in.
                 personId: S(r.person_id),
-                /* WHAT THEIR CARERS ALLOW THEM TO SEE (allowsOf_, post-family.gs); [] is no limit. because: persons */
+                /* WHAT THEIR CARERS ALLOW THEM TO SEE (allowsOf_, post-family.gs); [] is no limit. because: word:allow */
                 allows: allowsOf_(r),
-                /* THE LANGUAGE THEY READ (js/shared-country.js lang_); blank is their browser's. because: persons */
+                /* THE LANGUAGE THEY READ (js/shared-country.js lang_); blank is their browser's. because: word:reads */
                 language: S(r.language).toLowerCase(),
                 handle: S(r.handle),
                 /* BOTH of them. `saveTodo` has been writing the docket to this column since it was built and the login reply only ever sent the notepad back — so every line § */
@@ -324,7 +324,7 @@ function answerAtMs_(v) {
   /* A SLASHED DAY IS READ BY WHICH HALF CAN BE A MONTH, UK when either could: Date.parse reads US and NaNs "20/10/2026" (owner, 12 Nov). */
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(S(v).trim());
   if (m) {
-    const a = +m[1], b = +m[2], us = a <= MONTH_NAMES.length && b > MONTH_NAMES.length; // because: world
+    const a = +m[1], b = +m[2], us = a <= MONTH_NAMES.length && b > MONTH_NAMES.length; // because: word:time
     const d = new Date(+m[3], (us ? a : b) - 1, us ? b : a, +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
     return isNaN(d) ? 0 : d.getTime();
   }
@@ -441,11 +441,11 @@ function workingMaySee_(me, of) {
   try { return acceptedParents(of).some(p => key(p.person_id) === key(me.person_id)); } catch (err) { return false; }
 }
 /* THE ROWS WITH PHOTOS, in the order they were answered (the last WORKING_ROWS_MAX), the pictures inlined as data so no Drive link ever leaves the script. */
-/* because: world (answers with photos in the order they were answered) */
+/* because: word:time (answers with photos in the order they were answered) */
 function workingRowsOf_(of, onlyKey) {
   const t = readCols_(TAB.submissions, ['person_id', 'key', 'label', 'verdict', 'submitted_at', 'pressed_at', 'answer', 'photos']);
   const rows = t.rows.filter(r => key(r.person_id) === key(of) && S(r.photos) && (!onlyKey || S(r.key) === onlyKey))
-    .sort((a, b) => (answerAtMs_(a.pressed_at) || answerAtMs_(a.submitted_at)) - (answerAtMs_(b.pressed_at) || answerAtMs_(b.submitted_at))) // because: world (things are in a place at a time, and change takes time)
+    .sort((a, b) => (answerAtMs_(a.pressed_at) || answerAtMs_(a.submitted_at)) - (answerAtMs_(b.pressed_at) || answerAtMs_(b.submitted_at))) // because: word:time (things are in a place at a time, and change takes time)
     .slice(-WORKING_ROWS_MAX);
   return rows.map(r => ({
     key: S(r.key), label: S(r.label), verdict: S(r.verdict), answer: S(r.answer) === WORKING_ANSWER ? '' : S(r.answer),
