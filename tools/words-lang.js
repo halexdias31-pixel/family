@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — words.json -> data/settings/words.<lang>.json and js/words-lang.js, from Wikidata's human-made lexemes because: persons (each reads best in their own language) */
+/* @step fast — words.json -> data/settings/words.<lang>.json and js/words-lang.js, from Wikidata's human-made lexemes, then Wiktionary's translation tables, because: persons (each reads best in their own language) */
 /* @family. — tools/words-lang.js THE SITE'S WORDS IN OTHER LANGUAGES, NEVER GUESSED (owner fact no-ai; because: world:wikidata).
    For each language in words.json `languages`, each text is looked up as an English lexeme on Wikidata (query.wikidata.org). A text is
    translated only when every English lexeme with that lemma has, in all, exactly one sense, and that sense names exactly one word in the
@@ -12,6 +12,7 @@ const WJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'
 /* WIKIDATA'S ITEM FOR EACH LANGUAGE (because: world:wikidata — ISO 639-1 code -> its Wikidata item); English is the source. */
 const LANG_ITEM = { en: 'Q1860', pt: 'Q5146', es: 'Q1321', fr: 'Q150', de: 'Q188', it: 'Q652' };
 const ENDPOINT = 'https://query.wikidata.org/sparql';
+const KAIKKI = 'https://kaikki.org/dictionary/English/meaning/'; // because: world:wiktionary (kaikki.org's machine-readable English Wiktionary, CC BY-SA)
 const BATCH = 80; // because: world:wikidata (a query's VALUES list kept well under the service's 60 s limit)
 const lemmaOf = s => (typeof s === 'string' && !/[{}]/.test(s) && /^[\p{L}][\p{L} '’-]*$/u.test(s.trim()) && s.trim().split(/\s+/).length <= 3) ? s.trim().toLowerCase() : null;
 const lit = s => '"' + s.replace(/["\\]/g, '\\$&') + '"@en';
@@ -26,6 +27,23 @@ async function ask(lemmas, item) {
   return (await r.json()).results.bindings;
 }
 
+/* WIKTIONARY'S TRANSLATION TABLES (kaikki.org), for a text Wikidata left in English: taken only when every translation the English
+   entry lists into the language, across all its senses and parts of speech, is one and the same word, and no entry is another word's form (else it stays English). */
+async function kaikki(lemma, lang) {
+  const r = await fetch(KAIKKI + lemma[0] + '/' + lemma.slice(0, 2) + '/' + encodeURIComponent(lemma) + '.jsonl', { headers: { 'User-Agent': 'family-site-build/1.0 (static site build)' } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('kaikki ' + r.status);
+  const got = new Set();
+  for (const line of (await r.text()).split('\n')) {
+    if (!line.trim()) continue;
+    const e = JSON.parse(line);
+    if ((e.senses || []).some(s => s.form_of || s.alt_of || (s.tags || []).includes('form-of'))) return null; // another word's form (found = find's past): its sense is unknown
+    for (const t of [...(e.translations || []), ...(e.senses || []).flatMap(s => s.translations || [])])
+      if ((t.code === lang || t.lang_code === lang) && t.word) got.add(t.word.trim());
+  }
+  return got.size === 1 ? [...got][0] : null;
+}
+
 async function one(lang) {
   const words = WJ.words || {}, lemmas = [...new Set(Object.values(words).map(lemmaOf).filter(Boolean))];
   const senses = {}, found = {};
@@ -34,11 +52,14 @@ async function one(lang) {
     const t = b.t ? b.t.value : b.ti && /Q1084$/.test(b.cat.value) ? b.ti.value : null;
     if (t) (found[en] = found[en] || new Set()).add(t);
   }
+  const pick = {};
+  for (const l of lemmas) if (senses[l] && senses[l].size === 1 && found[l] && found[l].size === 1) pick[l] = [...found[l]][0];
+  const rest = lemmas.filter(l => !pick[l]);
+  for (let i = 0; i < rest.length; i += 8) await Promise.all(rest.slice(i, i + 8).map(async l => { const t = await kaikki(l, lang); if (t) pick[l] = t; }));
   const out = {};
   for (const [k, v] of Object.entries(words)) {
-    const l = lemmaOf(v);
-    if (!l || !senses[l] || senses[l].size !== 1 || !found[l] || found[l].size !== 1) continue;
-    const t = [...found[l]][0];
+    const l = lemmaOf(v), t = l && pick[l];
+    if (!t) continue;
     out[k] = /^\p{Lu}/u.test(v.trim()) ? t[0].toLocaleUpperCase(lang) + t.slice(1) : t;
   }
   return out;

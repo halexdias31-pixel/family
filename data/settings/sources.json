@@ -1,35 +1,7 @@
 {
-  "_about": "WORLD SOURCES (owner, 2 Dec): the named sources of world measurements, cited in tags as because: world:<source>. Not facts: where facts are read from.",
-  "world:isced": {
-    "says": "School levels and ages.",
-    "source": "data/settings/isced.json (UNESCO ISCED)"
-  },
-  "world:dfe": {
-    "says": "Curriculum, specifications and exams.",
-    "source": "DfE / Ofqual / exam board documents"
-  },
-  "world:wikidata": {
-    "says": "Facts about the world.",
-    "source": "Wikidata"
-  },
-  "world:geometry": {
-    "says": "Geometry and arithmetic.",
-    "source": "mathematics"
-  },
-  "world:standards": {
-    "says": "Web, accessibility and data standards.",
-    "source": "W3C / WCAG / ISO / RFC: how marks reach persons who see, hear and tap"
-  },
-  "world:england": {
-    "says": "England is a place with one law (a country), named, not defined. Its terms' first and last days are the dates most of its local authorities publish (axiom term-dates).",
-    "source": "owner, 2 Dec: a name is a world fact, not a definition; the dates are read by tools/term-dates.js into data/settings/term-dates.json"
-  },
-  "world:vision": {
-    "says": "Reading distance and letter size: phones are held ~32-36cm from the eye (Bababekova et al. 2011, Optom Vis Sci 88(7):795); desk screens sit 50-100cm away (ANSI/HFES 100-2007; OSHA computer workstations eTool); fluent reading needs an x-height above the critical print size of ~0.2deg of visual angle (Legge & Bigelow 2011, J Vision 11(5):8).",
-    "source": "vision science and ergonomics standards"
-  },
-  "world:touch": {
-    "says": "A fingertip touching a screen makes a roughly elliptical contact area about 10-14mm across, longer along the finger (Wang & Ren 2009, CHI 'Empirical evaluation for finger input properties in multi-touch interaction'; Dandekar, Raju & Srinivasan 2003, J Biomech Eng 125:682).",
-    "source": "human-computer interaction research"
-  }
+ "_about": "WHERE OUTSIDE DATA COMES FROM, and its licence: one row per source, named by the tool that reads it.",
+ "sources": {
+  "wikidata-lexemes": { "url": "https://query.wikidata.org/sparql", "licence": "CC0 1.0", "used_by": "tools/words-lang.js", "for": "the site's words in other languages (lexeme senses, P5972/P5137)" },
+  "kaikki-wiktionary": { "url": "https://kaikki.org/dictionary/English/", "licence": "CC BY-SA 4.0 (English Wiktionary, extracted by kaikki.org/wiktextract)", "attribution": "Wiktionary contributors; Tatu Ylonen, Wiktextract", "used_by": "tools/words-lang.js", "for": "the site's words in other languages, from Wiktionary translation tables, where Wikidata has none" }
+ }
 }
