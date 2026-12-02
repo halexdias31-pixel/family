@@ -30,7 +30,8 @@ function tdBankHolidays_(y) {
 function tdYear_(y, country) {
   const C = ((SHARED_SETTINGS.termDates || {}).countries || {})[country || 'E'] || { years: {} }, cur = C.years[y], prev = C.years[y - 1];
   if (!cur || !prev) return null;
-  const at = s => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)), add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const at = s => { const [yy, mm, dd] = s.split('-').map(Number); return new Date(yy, mm - 1, dd); }, add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  /* because: world:standards (an ISO 8601 date, YYYY-MM-DD, as tools/term-dates.js writes it) */
   const hols = SHARED_SETTINGS.calendar.breaks, names = ['Autumn 1', 'Autumn 2', 'Spring 1', 'Spring 2', 'Summer 1', 'Summer 2'], out = [];
   let from = add(at(prev[prev.length - 1][1]), 1);
   cur.forEach((b, i) => {
