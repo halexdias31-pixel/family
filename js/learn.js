@@ -78,6 +78,15 @@ function learnHtml_(h) {
   t.content.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
   return t.innerHTML;
 }
+/* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers (the payload's `submissions.mine`, by the same key) stand as
+   answered on their cards, each once a visit, so a wrong one is asked again when Next comes round and a right one is not asked as new. because: learn, true-now */
+LEARN.seeded = new Set();
+function learnSeed_() {
+  const m = ((DATA || {}).submissions || {}).mine || {};
+  Object.keys(m).forEach(t => { if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (LEARN.tried[t]) return;
+    const given = String((m[t] || {}).answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '', v = (m[t] || {}).verdict;
+    LEARN.tried[t] = { typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null }; });
+}
 /* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons */
 LEARN.strokes = {};
 const learnLine_ = s => s.map(p => p.join(',')).join(' ');
