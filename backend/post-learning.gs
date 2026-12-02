@@ -7,7 +7,7 @@ function postSaveWorking_(body, action, began) {
   if (!me || !S(me.person_id)) return jsonOut({ success: false, message: 'Sign in to send your working.' });
   const pid = S(me.person_id);
   const id = S(body.id), k = S(body.key);
-  if (!SUBMISSION_ID.test(id) || !k || k.length > LINE_MAX) return jsonOut({ success: false, message: 'Which question? Nothing was sent.' }); // because: small
+  if (!SUBMISSION_ID.test(id) || !k || k.length > LINE_MAX) return jsonOut({ success: false, message: 'Which question? Nothing was sent.' }); // because: should (least work: time spent on work that helps nobody is taken from what should asks)
   const pics = (Array.isArray(body.photos) ? body.photos : []).map(x => S(x).trim()).filter(Boolean);
   if (!pics.length) return jsonOut({ success: false, message: 'Add a photo of your working first.' });
   if (pics.length > WORKING_PHOTOS_MAX || pics.some(x => !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x) || x.length > WORKING_PHOTO_CHARS))
@@ -104,7 +104,7 @@ function libItemsReply_(body) {
 /* ONE WAY TO THE SERVER (step 2, slice 1): items of one kind by id, as the table allows. Beside libItems, not instead of it. */
 /* A library kind is read by libItems' own steps (signed in, the same reader), so it can never give more than libItems did. */
 /* AN INSERT (a reading extract) is read beside its questions (owner, 24 Nov: extracts said "Couldn't load this" — the kind was never served). */
-/* A library kind's wire prefix is its LIB_FILES `prefix` (kinds.json sheet.lib), said once there. because: once */
+/* A library kind's wire prefix is its LIB_FILES `prefix` (kinds.json sheet.lib), said once there. because: should (least work: a copy is work that helps nobody) */
 const readItemsLib_ = kind => Object.keys(LIB_FILES).map(k => LIB_FILES[k]).find(f => f.kind === kind);
 /* THE TABLE'S ITEM KIND FOR EACH (owner, 15 Nov): a question is a question; everything else the library serves is ONE kind, `library`. */
 const READ_ITEMS_SHELF = { question: 'question', content: 'library', practical: 'library', project: 'library', insert: 'question' };
@@ -145,7 +145,7 @@ function postReadItems_(body, action, began, verb) {
   const kind = S(body.kind);
   const doors = itemDoors_();
   if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readItemsOwn_(kind, doors[kind + ':' + verb], body, began, verb);
-  if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: 'That kind cannot be read here yet.', why: 'kind' }); // because: once
+  if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: 'That kind cannot be read here yet.', why: 'kind' }); // because: should (least work: a copy is work that helps nobody)
   const me = who;
   if (!itemMay_(READ_ITEMS_SHELF[kind], 'read', readItemsRole_(me))) return jsonOut({ error: me ? text_('err-not-authorised') : text_('err-sign-in-first'), why: me ? 'kind' : 'signed-out' });
   const pre = readItemsLib_(kind).prefix + ':';

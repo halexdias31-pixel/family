@@ -1,0 +1,23 @@
+{
+  "_about": "WORLD SOURCES (owner, 2 Dec): the named sources of world measurements, cited in tags as because: world:<source>. Not facts: where facts are read from.",
+  "world:isced": {
+    "says": "School levels and ages.",
+    "source": "data/settings/isced.json (UNESCO ISCED)"
+  },
+  "world:dfe": {
+    "says": "Curriculum, specifications and exams.",
+    "source": "DfE / Ofqual / exam board documents"
+  },
+  "world:wikidata": {
+    "says": "Facts about the world.",
+    "source": "Wikidata"
+  },
+  "world:geometry": {
+    "says": "Geometry and arithmetic.",
+    "source": "mathematics"
+  },
+  "world:standards": {
+    "says": "Web, accessibility and data standards.",
+    "source": "W3C / WCAG / ISO / RFC: how marks reach persons who see, hear and tap"
+  }
+}

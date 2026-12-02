@@ -1,4 +1,4 @@
-/* @family. — js/shared-text.js ANSWER CELLS, CHARACTER REFERENCES AND RULES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: small */
+/* @family. — js/shared-text.js ANSWER CELLS, CHARACTER REFERENCES AND RULES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/find-cells.js ---------- */
 /* ---------- A GRID OR TABLE WITH BLANKS IS ANSWERED IN THE ONE BOX, ITS PARTS IN ORDER (359; owner, 22 Nov) */
 /* `cells` READ: one entry a blank, in reading order -- `{ label, ways }`, and `ways` empty for a blank not asked. */

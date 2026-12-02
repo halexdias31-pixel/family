@@ -25,7 +25,7 @@
   { "kind": "docket", "when": "tutorId", "map": { "personId": "tutorId", "name": "title", "worker": "tutor", "for": "learner", "through": "through", "agreed": "start", "exchange": "totalPence" } }
  ],
  "list": { "fields": [ { "f": "personId", "type": "text" }, { "f": "worker", "type": "text" }, { "f": "for", "type": "text" }, { "f": "through", "type": "text" }, { "f": "agreed", "type": "text" }, { "f": "terms", "type": "text" }, { "f": "exchange", "type": "number", "unit": "pence" } ] },
- "card": { "because": "small", "hide": ["personId"] },
+ "card": { "because": "should", "hide": ["personId"] },
  "see": {
   "hide": {
    "because": "persons",

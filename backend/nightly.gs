@@ -1,12 +1,12 @@
 /* @family. — nightly.gs THE NIGHT'S SAFETY JOBS (owner, 30 Nov: nothing waits on the owner; they run and tidy by themselves).
    Each job is a daily time trigger kept booked by the admin-load setup (setup.gs KEEP_BOOKED `nightly`), so no one installs anything. */
 
-/* WHEN THE JOBS RUN (because: owner-worry): in the owner's night, from his record (owner, 30 Nov). His day's divisions are his todo cell's `cycle` (06:00, 12:00,
+/* WHEN THE JOBS RUN (because: should (the keeper answers for the site and is a person it should help)): in the owner's night, from his record (owner, 30 Nov). His day's divisions are his todo cell's `cycle` (06:00, 12:00,
    18:00, access.gs DK_CYCLE_GIVEN); they cut his day into parts,
    and his night runs from settings ownerNight.starts (owner, 2 Dec: 21:00) to his first division. The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts.
    No record, no booking: the job fails aloud (FAILED_nightly on the setup card, and an alarm). */
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
-/* because: derived (every nightly job found by name, no hand list) */
+/* because: should (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
 /* because: owner-night (his night runs from settings ownerNight.starts, 21:00, to his first day division) */
 function ownerNight_() {
@@ -83,7 +83,7 @@ function namesScan_() {
 /* ---------- THE WHOLE LEDGER, COPIED EVERY NIGHT (owner, 30 Nov) ----------
    Into one Drive folder the script makes itself (BACKUP_FOLDER_ID), named by date; the last safety.keepDays kept (settings.json), older copies binned by this job. */
 function ledgerBackupNightly() { return nightlyJob_('ledger-backup', ledgerBackup_); }
-/* because: owner-worry (the whole Ledger copied once in each of his nights; the last safety.keepDays copies, his fact, kept) */
+/* because: should (the whole Ledger copied once in each of his nights; the last safety.keepDays copies, his fact, kept) */
 function ledgerBackup_() {
   const props = PropertiesService.getScriptProperties();
   let folder = null;

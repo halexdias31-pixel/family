@@ -190,7 +190,7 @@ function storeTrim_(days) {
   const keep = Number(days) > 0 ? Number(days) : SHARED_SETTINGS.safety.keepDays;
   const cut = Date.now() - keep * 864e5, img = storeImg_(TAB.events_log, STORE_TRIM_KINDS);
   if (!img.sheet || img.headers.indexOf('data') < 0) return { kept: keep, deleted: 0 };
-  /* because: owner-worry (old event rows trimmed after the owner's keep days, settings.json safety.keepDays) */
+  /* because: should (old event rows trimmed after the owner's keep days, settings.json safety.keepDays) */
   const at = r => { const v = storeCell_((() => { try { return JSON.parse(S(r.data) || '{}'); } catch (err) { return {}; } })()[STORE_TRIM_AT[S(r.kind)]]); return v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0); };
   const gone = img.rows.filter(r => STORE_TRIM_KINDS.indexOf(S(r.kind)) !== -1 && S(r.what) !== STORE_MARK && at(r) && at(r) < cut)
     .map(r => r._row).sort((a, b) => b - a);
@@ -301,16 +301,16 @@ function writeGuard_(t, values) {
     if (refs[f]) {
       const to = read(refs[f]), idCol = (to.headers || [])[0];
       const bad = S(v).split(',').map(x => x.trim()).filter(Boolean).filter(id => !to.rows.some(r => key(r[idCol]) === key(id)));
-      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, TAG_MAX) + '" is not one (nothing was written)'); // because: small
+      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, TAG_MAX) + '" is not one (nothing was written)'); // because: should (least work: time spent on work that helps nobody is taken from what should asks)
       return;
     }
-    if (tab === TAB.people || typed.indexOf(f) !== -1 || typeof v !== 'string' || v.length > NAME_MAX) return; // because: once (longer than a name cannot be a copy of one)
+    if (tab === TAB.people || typed.indexOf(f) !== -1 || typeof v !== 'string' || v.length > NAME_MAX) return; // because: should (longer than a name cannot be a copy of one)
     if (!names) { names = {}; read(TAB.people).rows.forEach(r => { const n = key(S(r.first_name) + ' ' + S(r.last_name)); if (S(r.last_name) && n) names[n] = true; }); }
     if (names[key(v)]) throw new Error(tab + '.' + f + ' would hold a copy of a person\'s name; it keeps their id (nothing was written)');
   });
 }
 
-/* because: once (the docket cell is folded to its one list on every write) */
+/* because: should (the docket cell is folded to its one list on every write) */
 function setCells(t, row, values) {
   if (!t.sheet || !row) return [];
   writeGuard_(t, values);
@@ -939,7 +939,7 @@ function ownRows_(tab, r) {
   return read(tab).rows.filter(x => S(x.person_id) === pid);
 }
 /* AND WRITTEN IN PLACE, NOT DELETED AND APPENDED. § */
-/* because: once (a person's rows written in place, never copied) */
+/* because: should (a person's rows written in place, never copied) */
 function writeOwnRows_(tab, pid, list, cols) {
   const t = read(tab);
   if (!t.sheet) return { changed: 0, missing: true };
@@ -1004,7 +1004,7 @@ function photoChoice_(v) {
 function photoRefusal_(v) {
   const s = S(v).trim();
   if (!s || /^https?:\/\/\S+$/i.test(s) || photoChoice_(s)) return '';
-  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, TAG_MAX) // because: small
+  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, TAG_MAX) // because: should (least work: time spent on work that helps nobody is taken from what should asks)
     + '" is none of them, so nothing was saved.';
 }
 /* ---------- AND WHEN THE FACE IS YOUR FIGURE, THE FIGURE GOES WITH IT, AND NOT OTHERWISE § */
@@ -1089,12 +1089,12 @@ function qualsIn(fields) {
   }
   return list;
 }
-const QUAL_COLS = SCHEMA.qualifications.filter(c => c !== 'person_id'); /* the tab's own columns, kinds.json ledger. because: once */
+const QUAL_COLS = SCHEMA.qualifications.filter(c => c !== 'person_id'); /* the tab's own columns, kinds.json ledger. because: should (least work: a copy is work that helps nobody) */
 /* WHAT A TUTOR TEACHES, AS THE CARD PRINTS IT — `Maths (GCSE)` — derived from the ticks rather than kept in a column of its own. § */
 const teachPhrase_ = q => S(q.subject) + (S(q.level) ? ' (' + S(q.level) + ')' : '');
 /* TEACHES, DERIVED (settings.json levels.quals.teachBelow): a qualification at rung R in S teaches S at every ladder level below R, highest first; */
 /* the top one per subject is `main`. The hand-ticked teach/can_teach columns are left unread. */
-/* because: derived (what a tutor teaches is worked out from their qualifications) */
+/* because: should (what a tutor teaches is worked out from their qualifications) */
 function teachesOf_(r) {
   const list = qualsList_(r), L = SHARED_SETTINGS.levels, T = L.quals.teachBelow;
   const ladder = L.list.filter(x => x.rung > 0 && x.ladder !== false).sort((a, b) => b.rung - a.rung);

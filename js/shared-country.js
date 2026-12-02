@@ -1,4 +1,4 @@
-/* @family. — js/shared-country.js WHAT A COUNTRY DECIDES (money, place format, days, majority) AND THE TUTOR CARD; named to load before shared-forms (A–Z on the backend): a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: small */
+/* @family. — js/shared-country.js WHAT A COUNTRY DECIDES (money, place format, days, majority) AND THE TUTOR CARD; named to load before shared-forms (A–Z on the backend): a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/core.js ---------- */
 const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function text_(key, vars) {
@@ -28,7 +28,7 @@ const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
 /* Money always with pence: £12.00, and a minus sign before the pound. */
 /* ONE FORMATTER FOR MONEY (foundation 3): `fmtMoney_(n)` £12.00; `fmtMoney_(n, 'hour')` £12.00/h. A price shown at all is the caller's may_('prices'). */
 /* THE PLACE'S OWN FORMAT (owner queue 29 Nov, 10): a person's or place's country (settings.json schoolYear.country when none) names the Intl locale every date, time, count and sum is said in. */
-/* WHAT EACH PART LOOKS AFTER (consequence pass, 1 Dec; because: persons, lawful): a teacher what serves the teaching, a carer (a family
+/* WHAT EACH PART LOOKS AFTER (consequence pass, 1 Dec; because: persons+should): a teacher what serves the teaching, a carer (a family
    member, a child) what looking after needs, the keeper (an admin) everything keeping needs: roles.serves, by role id, derived at build
    from `should` and the kinds' ends (tools/kinds.js servesOf; none: all). A field's end is derived (tools/kinds.js fieldEndsOf); '' is who the row is, for everyone. A party to the row (its owner, their family, or named in it) sees it whole. */
 const fieldEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f] : (spec || {}).end || ''; };
@@ -36,7 +36,7 @@ const partSees_ = (part, end) => { const sv = (SHARED_SETTINGS.roles.serves || {
   return !end || !sv || sv.indexOf(end) !== -1; };
 const partyTo_ = (data, ids) => { const mine = [].concat(ids || []).filter(Boolean); return !!mine.length && Object.keys(data || {}).some(f =>
   String((data || {})[f] ?? '').split(',').some(x => mine.indexOf(x.trim()) !== -1)); };
-/* THE AGE OF MAJORITY WHERE A PERSON IS (settings.json majority, by their country; none: schoolYear.country). because: lawful */
+/* THE AGE OF MAJORITY WHERE A PERSON IS (settings.json majority, by their country; none: schoolYear.country). because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
 const adultAge_ = c => { const M = SHARED_SETTINGS.majority || {}, a = (M.age || {})[String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase()]; return a == null ? (M.age || {})[SHARED_SETTINGS.schoolYear.country] : a; };
 const locale_ = c => 'en-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase();
 /* MONEY ROUNDS TO ITS CURRENCY'S SMALLEST COIN (settings.json `currency`): the minor unit is Intl's, never a written 100. */

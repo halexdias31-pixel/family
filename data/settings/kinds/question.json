@@ -42,7 +42,7 @@
    "key": [
     "row_id"
    ],
-   "slices": "data/q/index.json", "because": "small",
+   "slices": "data/q/index.json", "because": "should",
    "joined": {
     "kind": "paper",
     "say": "THE PAPER'S CARD, NOT COPIED (owner, 17 Nov): these fields are stored once, on the paper's own row (kind document, same paper_id), and joined onto each of its questions as the file is read (js/library.js libJoinPaper_, the backend's copy in cards-gen.gs). A question keeps one only where it differs (an override); null is none though the paper has one. source_id is read as source_id || paper_id, and dropped where it equals paper_id (21 Nov).",
@@ -128,7 +128,7 @@
    "source"
   ]
  },
- "answer": {"because": "learn", "key": "answer", "accept": "accept", "or": "|", "say": "ANSWERING (owner, 1 Dec: the site fosters learning): a record carrying `key` among its words is asked: the child fills a field and the card checks it against `key` (its words, tags dropped) or any of `accept` split at `or`.", "form": {"because": "persons", "say": "ONE ANSWER AREA FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface over the record's `figure`, the same for all; marked only by code: the typed words against `key`/`accept`, the strokes against the record's `drawn` key (its grid read from the figure's own lines, half a square the tolerance). A record whose key the code cannot mark yet is asked all the same: Check keeps the answer unmarked (`sent`) and says so, and code marks it on read once a marker for that key exists (owner, 1 Dec).", "drawn": "draw_answer", "figure": "diagram"}},
+ "answer": {"because": "should+persons", "key": "answer", "accept": "accept", "or": "|", "say": "ANSWERING (owner, 1 Dec: the site fosters learning): a record carrying `key` among its words is asked: the child fills a field and the card checks it against `key` (its words, tags dropped) or any of `accept` split at `or`.", "form": {"because": "persons", "say": "ONE ANSWER AREA FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface over the record's `figure`, the same for all; marked only by code: the typed words against `key`/`accept`, the strokes against the record's `drawn` key (its grid read from the figure's own lines, half a square the tolerance). A record whose key the code cannot mark yet is asked all the same: Check keeps the answer unmarked (`sent`) and says so, and code marks it on read once a marker for that key exists (owner, 1 Dec).", "drawn": "draw_answer", "figure": "diagram"}},
  "shape": "Card", "bodyAs": "question",
  "card": {
   "look": "qCardLook_(entry)",
@@ -200,5 +200,5 @@
  },
  "audience": ["anyone"]
 ,
- "groups": {"because":"once","say":"THE WORKSHEET MAKERS (digest-tags.gs DIGEST_SOURCES): a maker is a Source and its sheet has no exam board, except boardMakers, whose sheets keep one (DIGEST_BOARD_SOURCES).","makers":["1st Class Maths","Corbettmaths","Access Tuition","GL Assessment","Physics & Maths Tutor","@family"],"boardMakers":["Physics & Maths Tutor","@family"]}
+ "groups": {"because":"should","say":"THE WORKSHEET MAKERS (digest-tags.gs DIGEST_SOURCES): a maker is a Source and its sheet has no exam board, except boardMakers, whose sheets keep one (DIGEST_BOARD_SOURCES).","makers":["1st Class Maths","Corbettmaths","Access Tuition","GL Assessment","Physics & Maths Tutor","@family"],"boardMakers":["Physics & Maths Tutor","@family"]}
 }

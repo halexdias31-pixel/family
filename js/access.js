@@ -15,9 +15,9 @@ const readable_ = (role, x) => !!x && (kindWho_(x).indexOf(role) !== -1 || guest
 /* MAY A GUEST READ THIS (a kind, or the library): its one permissions row, `item` <what>:read for `anyone`. */
 const guestMay_ = (what, role = 'anyone') => typeof can_ === 'function' && can_(role, 'item', what + ':read');
 /* THE FIELDS A VIEWER'S ROLE CANNOT SEE (kinds.json `see.hide`: `prices` unless may_('prices') — never a child — and `admin` unless an admin). */
-/* because: lawful (fields a viewer's role may not see) */
+/* because: should+persons (fields a viewer's role may not see) */
 const roleHides_ = (prices, admin, u = USER) => (typeof may_ === 'function' && !may_('prices', u) ? prices || [] : []).concat(typeof may_ === 'function' && may_('admin', u) ? [] : admin || []);
-/* because: lawful (fields a viewer's role may not see) */
+/* because: should+persons (fields a viewer's role may not see) */
 const kindHides_ = (k, u = USER) => { const h = kindSee_(k).hide || {}; return roleHides_(h.prices, h.admin, u); };
 /* A ROW AS THE VIEWER MAY SEE IT: a copy without those fields, so no drawer can print one. */
 const seenRow_ = (r, k) => { const hide = kindHides_(k); if (!r || !hide.length) return r; const o = Object.assign({}, r); hide.forEach(f => { delete o[f]; }); return o; };

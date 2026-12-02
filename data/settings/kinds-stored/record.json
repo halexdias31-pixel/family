@@ -25,7 +25,7 @@
   "who": "admin"
  },
  "groups": {
-  "because": "once",
+  "because": "should",
   "say": "THE FIELDS A RECORD'S CARD SHOWS ON ITS PAGE (records.gs RECORD_PAGE_FIELDS).",
   "page": [
    "category",

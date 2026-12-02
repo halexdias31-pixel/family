@@ -1,4 +1,4 @@
-/* @family. — js/library-words.js THE LIBRARY'S PRIVATE HALF, ASKED FOR AS IT IS OPENED: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: small */
+/* @family. — js/library-words.js THE LIBRARY'S PRIVATE HALF, ASKED FOR AS IT IS OPENED: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ================= THE LIBRARY'S PRIVATE HALF, ASKED FOR AS IT IS OPENED (397) =================
    `lib_has` names a row's fields the Ledger holds; they arrive onto the row, kept for the visit, gone at sign-out. */
 const LIB = { pending: new Set(), flying: new Set(), gone: new Set(), failed: '',
@@ -111,7 +111,7 @@ function libGenWords_() {
   });
 }
 /* THE KIND EACH WIRE ID IS, for `readItems`: each library kind's own prefix; one it does not serve (an insert) is refused, as libItems refused it. */
-/* Each kind's wire prefix is its kinds.json `sheet.lib.prefix`, said once there. because: once */
+/* Each kind's wire prefix is its kinds.json `sheet.lib.prefix`, said once there. because: should (least work: a copy is work that helps nobody) */
 const libKindOf_ = pre => Object.keys(ITEM_KINDS.kinds).find(k => ((ITEM_KINDS.kinds[k].sheet || {}).lib || {}).prefix === pre);
 function libSend_(ids) {
   ids.forEach(t => { LIB.pending.delete(t); LIB.flying.add(t); });

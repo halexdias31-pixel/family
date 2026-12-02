@@ -197,12 +197,12 @@ function postDecideApplication_(body, action, began) {
   return jsonOut(out);
 }
 
-/* ---------- THE SUNDAY PARENT EMAIL RETIRED (owner, 1 Dec): its two buttons say so. because: learn */
+/* ---------- THE SUNDAY PARENT EMAIL RETIRED (owner, 1 Dec): its two buttons say so. because: should+persons (should asks that a child taught grows as much as possible) */
 function postDigestPreview_() { return jsonOut({ success: false, message: 'The Sunday parent email is retired.' }); }
 function postDigestSendNow_() { return jsonOut({ success: false, message: 'The Sunday parent email is retired.' }); }
 
 /* ---------- "SHOW PIN" ON A PERSON'S CARD (452): the gate already wanted an admin; asked again of the token's row by rank. */
-/* because: lawful (a PIN shown only to an admin) */
+/* because: should+persons (a PIN shown only to an admin) */
 function postPinShow_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !rankAtLeast_(me, 'admin')) return refuse_('err-not-authorised', 'not-allowed');

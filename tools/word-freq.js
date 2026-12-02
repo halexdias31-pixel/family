@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step — data/pdtexts -> data/word-freq.json because: derived */
+/* @step — data/pdtexts -> data/word-freq.json because: should (least work: code does it, not a person) */
 /* tools/word-freq.js — writes data/word-freq.json, the Rewrite coach's word ranks, counted from the public-domain texts in data/pdtexts (554). tools/build.js runs it. */
 'use strict';
 const fs = require('fs'), path = require('path');

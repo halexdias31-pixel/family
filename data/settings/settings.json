@@ -36,7 +36,7 @@
   "form": ["student", "client", "tutor", "admin", "contact"]
  },
  "notice": {
-  "_about": "HOW MANY THINGS A PERSON NOTICES AT ONCE (because: persons, least-noticing, world:standards): the most chips and the most cards one view shows; the rest a tap on More away. js/shell.js reads SHARED_SETTINGS.notice.few.",
+  "_about": "HOW MANY THINGS A PERSON NOTICES AT ONCE (because: persons+world:standards): the most chips and the most cards one view shows; the rest a tap on More away. js/shell.js reads SHARED_SETTINGS.notice.few.",
   "few": 4,
   "source": "Cowan N. (2001), The magical number 4 in short-term memory, Behavioral and Brain Sciences 24(1):87-114: adults hold about four chunks at once (three to five)."
  },
@@ -92,7 +92,7 @@
   "sources": {"exams": "each weekday is JS getDay (0 Sunday): SATs 1, the second Monday of May (STA KS2 test weeks 13 May 2024, 12 May 2025, 11 May 2026); GCSE and A-level 4, the Thursday on/after 7 May (JCQ Key_Dates_June2026_FINAL.pdf; 9 May 2024, 8 May 2025 Thursdays)."}
  },
  "majority": {
-  "_about": "A CHILD IS A CHILD BY THE LAW WHERE THEY ARE (because: lawful, world:standards): the age of majority per country (ISO 3166-1 alpha-2, as schoolYear.country), read by adultAge_ (js/shared.js); a person with no country takes schoolYear.country.",
+  "_about": "A CHILD IS A CHILD BY THE LAW WHERE THEY ARE (because: should+persons+world:standards): the age of majority per country (ISO 3166-1 alpha-2, as schoolYear.country), read by adultAge_ (js/shared.js); a person with no country takes schoolYear.country.",
   "age": {"GB": 18},
   "source": "GB: Family Law Reform Act 1969 s.1 (England and Wales), Age of Majority (Scotland) Act 1969 s.1, Age of Majority Act (Northern Ireland) 1969 s.1, legislation.gov.uk"
  },

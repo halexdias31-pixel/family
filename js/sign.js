@@ -1,5 +1,5 @@
 /* @family. — js/sign.js SIGNING IN (owner, 13 Nov; fresh front end 1 Dec): the name in the box, then four digit keys; the fourth sends the one
-   `verifyLogin`. The digits live in SIGN.pin and nowhere else: never the URL, storage or a log. because: lawful */
+   `verifyLogin`. The digits live in SIGN.pin and nowhere else: never the URL, storage or a log. because: should+persons (the law where persons are sets who looks after a child and what may be agreed) */
 const SIGN = { step: '', who: '', pin: [], busy: false, known: null };
 function signWho_(box) {
   const who = String((box && box.value) || '').trim();

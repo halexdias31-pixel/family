@@ -60,5 +60,5 @@
    ]
   }
  },
- "pages": {"because":"once","say":"No coordinates on Where: the geocoder derives them from the postcode and would overwrite a typed one. The room and the journey are two costs of one booking, edited together.","venue":{"Details":["name","description","photo","link"],"Where":["postcode","borough","city","town"],"Capacity & booking":["max_students","min_students","notice_days"],"Rate":["cost_per_hour"]}}
+ "pages": {"because":"should","say":"No coordinates on Where: the geocoder derives them from the postcode and would overwrite a typed one. The room and the journey are two costs of one booking, edited together.","venue":{"Details":["name","description","photo","link"],"Where":["postcode","borough","city","town"],"Capacity & booking":["max_students","min_students","notice_days"],"Rate":["cost_per_hour"]}}
 }

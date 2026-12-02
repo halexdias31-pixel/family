@@ -7,7 +7,7 @@
   "who": "admin"
  },
  "groups": {
-  "because": "lawful",
+  "because": "should+persons",
   "say": "THE SCRIPT PROPERTIES THAT HOLD THE FIREBASE KEYS (push.gs PUSH_PROPS): set in Apps Script, never in the repository; none set means push is off.",
   "props": [
    "FCM_PROJECT_ID",

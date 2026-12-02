@@ -176,7 +176,7 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, venuesTab, payload) {
 }
 
 /* Your family, the venues, the health report, the campaigns and the laws. */
-/* because: lawful (your own family and nobody else's) */
+/* because: should+persons (your own family and nobody else's) */
 function getFamilyVenues_(p, meAsked, viewerIsAdmin, venuesTab, payload) {
   /* ---------- YOUR OWN FAMILY, AND NOBODY ELSE'S § */
   /* BUILT BY `familyOf_` BELOW, so the sign-in reply (`loginReplyFor_`) sends exactly this list in

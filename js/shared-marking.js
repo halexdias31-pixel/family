@@ -1,6 +1,6 @@
-/* @family. — js/shared-marking.js MARKING AN ANSWER: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: small */
+/* @family. — js/shared-marking.js MARKING AN ANSWER: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/find-marking.js ---------- */
-/* THE STATUSES ARE THE ONES words.json names (`status-<id>`). because: derived */
+/* THE STATUSES ARE THE ONES words.json names (`status-<id>`). because: should (least work: code does it, not a person) */
 const statusIds_ = () => Object.keys(WORDS_FILE).filter(k => /^status-/.test(k)).map(k => k.slice('status-'.length));
 /* THE ONE MARK RESULT: marks of outOf, the verdict they make, one line why. A `state` (empty | wait | unmarked) means nothing was marked. */
 function markResult_(marks, outOf, why, more) {
