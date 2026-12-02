@@ -188,10 +188,8 @@ const DO_ = {
   'sign-digit': el => signDigit_(el.dataset.d),
   allow: el => allowSet_(el),
   signout: () => signOut_(),
-  /* DEPTH BEFORE BREADTH (learn): when Next comes round past the last question, those answered wrong are asked again. because: should+persons (should asks that a child taught grows as much as possible) */
-  next: () => { STUFF.at++; const it = joinedOf_(kept_(stuffItemsBuild_()));
-    if (it.length && STUFF.at % it.length === 0) it.forEach(x => { const t = learnKeyOf_(x), tr = LEARN.tried[t]; if (tr && tr.ok === false) { delete LEARN.tried[t]; delete LEARN.strokes[t]; } });
-    paint(); },
+  /* NEXT ONLY MOVES ON: the site never asks a wrong answer again by itself; the person's own past answers stay on their cards. because: should (a person chooses their own way) */
+  next: () => { STUFF.at++; paint(); },
   list: () => { STUFF.list = true; paint(); },
   span: el => { STUFF.span = { of: el.dataset.of, keys: JSON.parse(el.dataset.keys), say: el.textContent }; paint(); },
   unspan: () => { STUFF.span = null; paint(); },

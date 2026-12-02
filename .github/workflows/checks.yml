@@ -49,6 +49,8 @@ jobs:
         run: git fetch -q origin main && node tools/arbitrary-scan.js --ci
       - name: Every rule traces to an axiom (data/settings/axioms.json; the count of untagged rules may only fall)
         run: git fetch -q origin main && node tools/because.js --ci | tail -3
+      - name: Every word of the brute facts is base or derived, each defined once (data/settings/axioms.json)
+        run: node tools/base-words.js
       - name: Derivation review (PRs; each new literal is a token, words key, setting or carries a because)
         if: github.event_name == 'pull_request'
         run: git fetch -q origin main && node tools/derive-review.js
