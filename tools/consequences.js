@@ -59,6 +59,14 @@ const C = {
   'one-zone': () => { const tz = SETTINGS().tz; try { new Intl.DateTimeFormat('en', { timeZone: tz }); return ''; } catch (e) { return 'settings.json tz is not a time zone: ' + tz; } },
   /* owner-night: its start is in the fact's own words, put into SHARED_SETTINGS by tools/cards-gen.js and read by the nightly job. */
   'owner-night': () => /\bfrom \d\d:\d\d\b/.test(JSON.parse(rd('data/settings/axioms.json'))['owner-night'].says) && /'owner-night'/.test(rd('tools/cards-gen.js')) && /ownerNight/.test(rd('backend/nightly.gs')) ? '' : 'owner-night has no "from HH:MM", or cards-gen/nightly.gs do not read it',
+  /* owner-night: only the nightly jobs read the night; no other code holds a person back by it. */
+  'night-blocks-none': () => { const gen = /^(backend\/constants\.gs|js\/core\.js)$/, hit = ls('backend', /\.gs$/).concat(ls('js', /\.js$/))
+      .filter(p => !gen.test(p) && p !== 'backend/nightly.gs' && /ownerNight/.test(noComments(rd(p))));
+    return hit.length ? 'the keeper\'s night is read outside backend/nightly.gs: ' + hit.join(', ') : ''; },
+  /* any-hour: the bookable week is every day the site names times the day's 24 hours. */
+  'any-hour': () => { const c = noComments(rd('backend/constants.gs'));
+    return /const AVAIL_HOURS = Array\.from\(\{ length: 24 \}, \(_, h\) => h\)/.test(c) && /const AVAIL_DAYS\s*=\s*SHARED_SETTINGS\.days\.map\(/.test(c) && SETTINGS().days.length === 7
+      ? '' : 'backend/constants.gs AVAIL_HOURS is not the 24 hours, or AVAIL_DAYS not every day of settings.json days'; },
   /* no-rate-cap: no rate cap in settings, backend or js. */
   'no-rate-cap': () => { const hit = ['data/settings/settings.json'].concat(ls('backend', /\.gs$/), ls('js', /\.js$/)).filter(p => /rateMax/.test(rd(p)));
     return hit.length ? 'a rate cap in ' + hit.join(', ') : ''; },
