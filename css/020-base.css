@@ -44,8 +44,8 @@ p { margin: 0 0 var(--near); }
 /* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: persons */
 .card { margin: 0 0 var(--far); }
 .card > :last-child { margin-bottom: 0; }
-/* a card's title line first, its other lines (time, place, more) after in the muted colour. because: persons (smallest difference a person still sees clearly) */
-.card p { color: var(--muted); }
+/* a card's title line first, its other lines (time, place, more) behind its tap in the muted colour; its main content (the question, its words, the answer) in the text colour. because: persons (smallest difference a person still sees clearly) */
+.card > details > p { color: var(--muted); }
 /* a card's heading that opens its rest starts on the column's edge like every other line; its height still a fingertip. because: persons */
 .card > details > summary, .sign-me > summary { padding: 0; }
 /* A CARD'S HEADING IS TEXT, NOT AN ACT: in the text colour; that a tap opens it is shown by the smallest sign, the disclosure triangle. because: persons (smallest difference a person still sees clearly) */
