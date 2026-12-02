@@ -62,8 +62,8 @@ p { margin: 0 0 var(--near); }
 .chips > b { flex-basis: 100%; color: var(--muted); font-weight: inherit; }
 
 /* EVERY THING TO PRESS IS A WORD IN THE ACTION COLOUR, no box, fill or edge, a fingertip tall by padding alone. because: persons (smallest difference a person still sees clearly) */
-button, a, select, input, label { font: inherit; }
-button, a[href], select, input:not([type="checkbox"], [type="radio"]) {
+button, a, input, textarea, label { font: inherit; }
+button, a[href], input:not([type="checkbox"]) {
   min-height: var(--target);
   min-width: var(--target);
 }
@@ -74,7 +74,7 @@ button, a[href] {
   cursor: pointer; text-decoration: none;
 }
 /* a field shows where to type by the thinnest edge that stands out 3:1. because: persons (smallest difference a person still sees clearly) */
-input, select, textarea { background: var(--bg); color: var(--ink); border: var(--hair) solid var(--edge); padding: 0 var(--near); }
+input, textarea { background: var(--bg); color: var(--ink); border: var(--hair) solid var(--edge); padding: 0 var(--near); }
 
 /* STATE: a chosen value is underlined in the action colour (its × undoes it); a thing that may not be pressed yet is the text colour. because: persons (smallest difference a person still sees clearly) */
 [data-do="unfilter"], [aria-pressed="true"] { text-decoration: underline; text-underline-offset: var(--under); }
