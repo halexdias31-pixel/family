@@ -69,13 +69,29 @@ jobs:
           echo "$(wc -l < ../served.txt) files"; ls _site _site/bundle
       - uses: actions/configure-pages@v5
         if: steps.tip.outputs.go == '1'
+      # THE ARTIFACT, ONE PER ATTEMPT (runs 46732961859, 46798865231, 1-2 Dec): deploy-pages asked for it under a second after a ~158 MB upload
+      # finalised and the run's artifact list did not show it yet ("none found"); the re-run then found attempt 1's too ("multiple found").
+      # So each attempt names its own, and deploy waits until GitHub lists it.
       - uses: actions/upload-pages-artifact@v3
         if: steps.tip.outputs.go == '1'
         with:
           path: _site
+          name: github-pages-${{ github.run_attempt }}
+      - name: Wait until the artifact is listed
+        if: steps.tip.outputs.go == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=$NAME" --jq .total_count || echo 0)
+            [ "$n" -ge 1 ] && exit 0; sleep 5
+          done; echo "::error::$NAME never listed"; exit 1
       - id: deployment
         if: steps.tip.outputs.go == '1'
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       # THE ONE LIVE LOOK (audit 1 Dec, items 3 and 4): live must name this commit and this stamp, and the guest home must paint with no page error; red otherwise.
       - name: Live is this deploy
         if: steps.tip.outputs.go == '1'
