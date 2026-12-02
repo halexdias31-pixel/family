@@ -35,13 +35,13 @@
   "form": ["student", "client", "tutor", "admin", "contact"]
  },
  "limits": {
-  "_about": "LIMITS BOTH SIDES KEEP (owner, 20 Nov): how many library cards a profile holds (photos and jobs have no limit, owner 2 Dec), favourite links and their address length (a title is a name). Typed text kept by its kind (owner, 30 Nov: one cap per meaning): a tag (a device, version or column token), a name or title, one line (a contact, label, key or error said back), a note. Backend constants read these; the site reads SHARED_SETTINGS.limits.",
+  "_about": "LIMITS BOTH SIDES KEEP (owner, 20 Nov): how many library cards a profile holds (photos and jobs have no limit, owner 2 Dec), favourite links and their address length (a title is a name). Typed text kept by its kind (owner, 30 Nov: one cap per meaning): a tag (a device, version or column token), a name or title, one line (a contact, label, key or error said back); a note is bounded only by its cell (owner, 2 Dec: no limits except world-forced), a push by its payload. Backend constants read these; the site reads SHARED_SETTINGS.limits.",
   "cellMax": 50000,
   "favUrlMax": 2048,
   "tagMax": 36,
   "nameMax": 70,
   "lineMax": 254,
-  "noteMax": 300,
+  "pushMax": 4096,
   "postcodeMax": 8,
   "sources": {
    "cellMax": "world:standards: a Google Sheets cell holds at most 50,000 characters (support.google.com/drive/answer/37603); a typed answer is kept in one cell.",
@@ -49,9 +49,9 @@
    "nameMax": "world:standards: a person's full name, 70 characters (UK Government Data Standards Catalogue, Person Full Name; given and family name 35 each).",
    "favUrlMax": "world:standards: the longest address the sitemaps protocol accepts, under 2,048 characters (sitemaps.org/protocol.html, <loc>); a favourite link's title is a name (nameMax).",
    "postcodeMax": "world:standards: a UK postcode is at most 8 characters with its space (BS 7666; ONS Postcode Directory, pcds).",
+   "pushMax": "world:standards: a push message carries at most 4,096 octets (RFC 8030 s.7.2; Firebase Cloud Messaging data payload 4 KB).",
    "lineMax": "world:standards: one line must hold a contact, and the longest is an email address, 254 characters (RFC 5321 s.4.5.3.1.3 path of 256 octets less its two angle brackets; RFC 3696 erratum 1690)."
-  },
-  "needs": {"noteMax": "owner: how long a kept note or error may be is a taste (no world measure bounds it below a Sheets cell's 50,000 characters)."}
+  }
  },
  "siteRules": {
   "_about": "THE RULES' IDS (496; owner, 20 Nov): every id js/rules.js registers, and those `locked` (never universal, each with its `lock` reason in rules.js). The backend's RULE_IDS and RULES_LOCKED read this; tools/shared-lists.js holds js/rules.js to it.",
