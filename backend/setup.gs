@@ -704,7 +704,7 @@ function checkEverything() {
 /* Install the background jobs. § */
 /* THE DAILY JOBS, said once: what installTriggers_ books and setupTriggerWhen_ says. 3am: after midnight so "today" is settled for the
    date comparisons, and long before anyone is using the site. `geocodeVenues` places a postcode typed on Tuesday on Tuesday night. */
-const DAILY_JOBS = ['closeFinishedJobs', 'geocodeVenues'], DAILY_AT = 3;
+const DAILY_JOBS = ['closeFinishedJobs', 'geocodeVenues'], DAILY_AT = 3; // because: owner-worry
 function installTriggers_() {
   /* A TRIGGER WHOSE FUNCTION IS GONE (as `refreshPageCounts`) is dropped with the ones booked again: none is named by hand. */
   ScriptApp.getProjectTriggers().forEach(tr => {
@@ -721,6 +721,7 @@ function installTriggers_() {
 
   /* ---------- AND `installWarmTrigger` IS DELIBERATELY NOT CALLED HERE § */
 
+  /* because: owner-worry (the setup card says what is booked) */
   const out = { installed: DAILY_JOBS, when: 'daily, about ' + DAILY_AT + 'am', sheetWatch: watch,
                 warm: 'not installed on purpose — see the note in installTriggers_' };
   Logger.log(JSON.stringify(out));
@@ -1024,6 +1025,7 @@ function setupWork_() {
 
 /* WHEN A TRIGGER RUNS, in words — Apps Script will not read a trigger's schedule back, so this is what the installers book. */
 function setupTriggerWhen_(fn) {
+  /* because: owner-worry */
   const said = { onSheetChange: 'whenever a spreadsheet is edited',
     warmAfterEdit: 'once, a minute after an edit', warmPayload: 'every 5 minutes', };
   DAILY_JOBS.forEach(fn => { said[fn] = 'every day, about ' + DAILY_AT + 'am'; });
