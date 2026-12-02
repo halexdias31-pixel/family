@@ -374,11 +374,10 @@ function postLessons_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
   const out = [], places = allPlaces_(), now = lsIso_(Math.floor(Date.now() / 6e4));
-  /* HOW LONG TO GET THERE (owner, 29 Nov: worked out, never typed): each lesson's occurrences in the next fortnight and its next one, each from
-     the place before it that day, else home (placeLeads_). */
+  /* HOW LONG TO GET THERE (owner, 29 Nov: worked out, never typed): on the day of each lesson's next one, from the place before it that day,
+     else home (placeLeads_). because: should (show only what they need now: a fortnight's window was a span no fact gives) */
   const nextOf = ls => lessonOccurPure_(ls, S(ls.end) || lsIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN)).map(a => S(a).slice(0, ISO_MIN_LEN)).find(a => a >= now) || ''; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const days = [];
-  for (let d = 0; d < 15; d++) days.push(lsIso_(Math.floor(Date.now() / 6e4) + d * 1440).slice(0, ISO_DAY_LEN));
   allLessons_().forEach(x => { const n = x.ls.placeId ? nextOf(x.ls) : ''; if (n && days.indexOf(n.slice(0, ISO_DAY_LEN)) < 0) days.push(n.slice(0, ISO_DAY_LEN)); });
   const leads = placeLeads_(placeEventsOn_(days, []));
   allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;
