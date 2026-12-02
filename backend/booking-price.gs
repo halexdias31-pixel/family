@@ -5,6 +5,7 @@
 
 
 /* ---------- WHEN THE PEOPLE ON A WAITING LIST CAN COME § */
+/* because: events (when waiting-list people can come is a time) */
 function waitlistWhen(jobId) {
   const evs = eventsForJob(jobId) || [];
   const per = {};                       /* who said what, so nobody is counted twice */

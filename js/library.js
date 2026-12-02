@@ -110,7 +110,9 @@ const qStatus_ = x => libS((x && x.row && x.row.q_status) || (x && x.q_status));
    "past-papers" (owner, 26 Nov, for now), an exam board's own sitting: the paper's row names an exam_board AND a year (AQA, Edexcel, OCR, the STA's SATs),
    which no worksheet site's row does, and an insert any such question comes with. "all" everything. ONE TEST, read wherever the library is listed;
    the rows stay (a saved answer still opens). tools/one-shown.js. */
+/* because: least-noticing (only the rows the setting shows) */
 const libShowList_ = () => { const L = (typeof SHARED_SETTINGS !== 'undefined' && SHARED_SETTINGS && SHARED_SETTINGS.library) || {}; return [].concat(L.show || 'all'); };
+/* because: least-noticing (only the rows the setting shows) */
 const libShowAll_ = () => libShowList_().indexOf('all') !== -1;
 const libGenRow_ = x => { const r = (x && x.row) || x || {}; return /^P-FAM-GEN-/.test(libS(r.paper_id || r.paper || r.paperId || (x && x.paper))); };
 const libPastRow_ = x => { const r = (x && x.row) || x || {}; return !libGenRow_(x) && !!libS(r.exam_board).trim() && !!libS(r.year).trim(); };
@@ -124,6 +126,7 @@ function libPastInserts_() {
   LIB_PAST_INS = { from: all, ids };
   return ids;
 }
+/* because: least-noticing (only the rows the setting shows) */
 function libShown_(x) {
   if (libShowAll_()) return true;
   const on = libShowList_();
@@ -196,6 +199,7 @@ function libSliceWant_(filters) {
 function libIdleFill_() {
   if (LIBQ.idle || typeof requestIdleCallback !== 'function') return;
   let grew = false;
+  /* because: least-noticing (the library fills while the person is idle) */
   const step = dl => {
     const s = LIBQ.index && LIBQ.index.slices.filter(x => !LIBQ.got.has(x.file)).sort((a, b) => a.bytes - b.bytes)[0];
     if (!s) { LIBQ.idle = 0; if (grew && typeof libraryGrew_ === 'function') libraryGrew_(); return; }
@@ -404,6 +408,7 @@ function libExtrasSheets_(d, extra) {
   }
 }
 /* The textbooks: one block of libraryExtras_, reading only `d` and `extra`. */
+/* because: least-noticing (one block of the textbooks) */
 function libExtrasBooks_(d, extra) {
   /* the textbooks --------------------------------------------------------------------------- ONE ROW PER CHAPTER, GROUPED HERE INTO ONE OBJECT PER BOOK, because a § */
   if (extra.textbooks && extra.textbooks.length) {
@@ -480,6 +485,7 @@ function libExtrasData_(d, extra) {
 /* Boxers and bouts (`libLook` serves both): one block of libraryExtras_, reading only `d` and `extra`. */
 function libExtrasBoxing_(d, extra) {
   /* the boxers ------------------------------------------------------------------------------ ---------- THE RECORD IS `libNum`, NOT `libN`, AND FOURTEEN FIGHTERS § */
+  /* because: proper-names (one name, whatever its case) */
   const libLook = v => libS(v).trim().toLowerCase();
   if (extra.boxers && extra.boxers.length) {
     const out = [];
@@ -817,6 +823,7 @@ function libFromDisk_() {
   if (typeof libLanded_ === 'function') libLanded_();
 }
 /* WHAT CAME BACK, KEPT. A reply from a newer generation is the Ledger's word: everything older leaves the device. */
+/* because: true-now (a newer generation replaces what the device held) */
 function libDiskPut_(items, gen) {
   try {
     const g = String(gen || libLedgerGen_() || '');

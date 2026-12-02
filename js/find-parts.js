@@ -514,6 +514,7 @@ function projectText_(p) {
 const stemLetter_ = p => { const s = partBare_(p && p.part); return /^[a-z]$/.test(s) ? s : ''; };
 function stemIndex_(all) {
   const at = { paper: {}, section: {}, question: {}, letter: {} };
+  /* because: world:dfe (papers, sections, questions and parts as exam boards number them) */
   const put = (bag, key, r) => { (bag[key] || (bag[key] = [])).push(r); };
   all.forEach(r => {
     if (!isPreamble_(r)) return;
