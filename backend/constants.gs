@@ -10,6 +10,7 @@ const ROLE_ALIASES = Object.fromEntries([].concat(...ROLE_IDS.map(r => (ROLES_.i
 const SEE_ROLES = ROLES_.see.roles;
 const ROLE_THREE_ = ROLES_.see.words;
 /* THE PERMISSION TIER A RANK HOLDS (actions.json `roles`); no rank is a guest. */
+/* because: lawful (who may see and do what) */
 function rankTier_(rank) {
   const id = ROLE_IDS.find(r => ROLES_.ids[r].rank === rank);
   return id ? ROLES_.ids[id].tier : ROLES_.guest.tier;

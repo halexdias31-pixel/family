@@ -29,6 +29,7 @@ function libDriveNames_(d) {
   return have;
 }
 /* WHAT WAITS, ONE OF EACH NAME, oldest name first: the folder's own before a subfolder's, and a subfolder's file already in `imported` is left where it is. */
+/* because: once (one of each name) */
 function libDrivePick_(entries, done) {
   const seen = {}, list = [];
   let skipped = 0;

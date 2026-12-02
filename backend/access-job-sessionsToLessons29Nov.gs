@@ -1,3 +1,4 @@
+/* because: once (session rows moved onto lessons, said once, oldest row first) */
 function sessionsToLessons29NovRun_() {
   clearCache();
   const img = storeImg_(TAB.items, ['session']);

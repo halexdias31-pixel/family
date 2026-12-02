@@ -15,6 +15,7 @@ function digestLibrary_(site) {
 /* The ORDER is the generated DIGEST_TAG_FIELDS (kinds.json's facets, sort_order); facets.json, once fetched for it, is folded into kinds.json (ONE SCHEMA, 29 Nov). */
 /* ONE `verified` TAG (owner 10 Nov): the email reads the ledger's `function_verified` (397), which qtypes.js worked out in the browser, beside `verified`. */
 /* THE EMAIL'S TAG FACETS IN THE FILE'S ORDER — one order, the card's: a facet the file switches off is not said; one it does not list keeps its place. */
+/* because: least-noticing (the facets in the card's one order, the switched-off ones not said) */
 function digestTagFacets_(rows) {
   if (!Array.isArray(rows)) return DIGEST_TAG_FIELDS.slice();
   const at = {}, off = {};
@@ -303,6 +304,7 @@ function digestStemRows_(q, pre) {
     return 'p';
   };
   /* A PART'S LETTER, READ AS `qRefBits_` READS IT: "d(ii)" and "dii" are (d); "ii" alone is a numeral. */
+  /* because: world:dfe (a question part's letter as exam papers write it) */
   const letterOf = part => {
     const s = bare(part);
     if (!s || /^(i{1,3}|iv|vi{0,3}|ix|xi{0,3})$/.test(s)) return '';

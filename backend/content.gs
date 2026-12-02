@@ -213,6 +213,7 @@ function suggestRow_(t, me, kind, item, label, note, status, at) {
 function claudeNotesPending_() {
   const t = read(TAB.claude_notes);
   if (!t.sheet) return [];
+  /* because: world (notes in the order they were written) */
   const at = v => v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0);
   return t.rows.filter(r => S(r.note_id) && norm(r.status) === 'pending').map(r => {
     const p = findPerson('', S(r.made_by)), item = S(r.item_id), kind = S(r.column) || item.split('|')[0];
@@ -253,6 +254,7 @@ function folderIdFrom(raw) {
 function claudeNotesOpen_() {
   const t = read(TAB.claude_notes);
   if (!t.sheet) return [];
+  /* because: world (notes in the order they were written) */
   const at = v => v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0);
   /* OPEN IS BLANK OR `open`: not done, dismissed or still waiting for the admin (`pending`, 494). */
   return t.rows.filter(r => S(r.note_id) && (!norm(r.status) || norm(r.status) === 'open'))

@@ -9,6 +9,7 @@ function digestDay_(now) {
 function digestLearners_(week, subRows) {
   /* ONE QUESTION, HOWEVER MANY BOXES IT HAS. § */
   /* AND NO "60 min" IN A NAME. § */
+  /* because: proper-names (a question called by its name, without the timer) */
   const tidy = v => attemptLabel_(v).split(' · ').filter(x => !/^\d+ min$/.test(x)).join(' · ');
   /* ---------- EVERY PRESS, FOLDED INTO ONE LINE PER QUESTION § */
   const joined = {};
@@ -32,6 +33,7 @@ function digestLearners_(week, subRows) {
     (fresh ? L.fresh : L.again).push(item);
   });
 
+  /* because: events (questions in the order they were answered) */
   const order = (a, b) => (a.last < b.last ? -1 : a.last > b.last ? 1 : a.label < b.label ? -1 : a.label > b.label ? 1 : 0);
   Object.keys(per).forEach(pid => {
     const L = per[pid];
@@ -85,6 +87,7 @@ function digestSlim_(html) {
   if (end < 0) return html;
   const count = {};
   html.replace(/ style="([^"<>{}]*)"/g, (m, v) => { count[v] = (count[v] || 0) + 1; return m; });
+  /* because: small (repeated styles said once) */
   const save = v => count[v] * (v.length + 9) - (v.length + 6) - count[v] * 6;
   const pick = Object.keys(count).filter(v => count[v] > 1 && save(v) > 0).sort((a, b) => save(b) - save(a) || (a < b ? -1 : 1));
   const name = {};
@@ -149,6 +152,7 @@ function digestAnd_(list) {
 }
 
 /* ---------- THE SUMMARY ABOVE THE QUESTIONS (20 Oct, docs/history/380): how many, how they went, the topics, the days */
+/* because: least-noticing (how many, how they went: a few numbers, not every row) */
 function digestSummary_(items, days, lib, week) {
   const says = digestHowSay_();
   const count = {};
@@ -245,6 +249,7 @@ function removeWeeklyDigest() {
 }
 /* ---------- HISTORY (owner, 18 Nov): one learner's one day, by the Sunday email's own fold and summary over {start: d, end: d}.
    Seen by the learner, a parent they accepted, a tutor booked with them and the admin (`workFileMaySee_`). */
+/* because: events (one learner's one day) */
 function postHistory_(body) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id)) return jsonOut({ success: false, message: text_('err-sign-in-first') });
