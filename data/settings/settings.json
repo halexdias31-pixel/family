@@ -46,6 +46,7 @@
   "favUrlMax": 2000,
   "digestWordMax": 300,
   "tagMax": 40,
+  "because": "small",
   "nameMax": 80,
   "lineMax": 120,
   "noteMax": 300

@@ -64,7 +64,7 @@ function libDriveMove_(f, folder, to) {
 /* WHAT THE CARD ASKS: how many files wait, and what the last press did. Admin only, at the gate. */
 function libImportList_() {
   let folder;
-  try { folder = libDriveFolder_(); } catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, NOTE_MAX) + '. Run authoriseDrive once from the Apps Script editor.' }; }
+  try { folder = libDriveFolder_(); } catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, NOTE_MAX) + '. Run authoriseDrive once from the Apps Script editor.' }; } // because: small
   const wait = libDriveWaiting_(folder, libDriveFind_(folder.getFoldersByName(LIB_DRIVE_DONE)));
   const where = e => e.top ? {} : { folder: S(e.parent.getName()) };
   const pending = wait.files.map(e => Object.assign({ name: e.name, size: Number(e.f.getSize && e.f.getSize()) || 0 }, where(e)));
@@ -109,7 +109,7 @@ function libPackCheck_(pack) {
       const one = list[i];
       if (!one || typeof one !== 'object' || Array.isArray(one)) return { error: key + ' item ' + (i + 1) + ' is not an object' };
       const id = S(one.id);
-      if (!id || id.length > NOTE_MAX) return { error: key + ' item ' + (i + 1) + ' has no id' };
+      if (!id || id.length > NOTE_MAX) return { error: key + ' item ' + (i + 1) + ' has no id' }; // because: small
       if (seen[id]) return { error: key + ' has ' + id + ' twice' };
       seen[id] = 1;
       const fields = Object.keys(one).filter(f => f !== 'id');
@@ -286,7 +286,7 @@ function libImportDrive_(by, auto) {
     if (auto && !files.length) return { success: true, auto: true, at: report.at, files: [], imported: 0, failed: 0, left: 0, nothing: true };
     done = libDriveDone_(folder);
   }
-  catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, NOTE_MAX) + '. Run authoriseDrive once from the Apps Script editor.' }; }
+  catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, NOTE_MAX) + '. Run authoriseDrive once from the Apps Script editor.' }; } // because: small
   const memo = {};
   let any = false;
   /* ONE IMPORT AT A TIME (`libImportHold_`); inside it, the write lock a few rows at a time (`libRowsLocked_`). */
