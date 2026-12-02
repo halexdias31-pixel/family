@@ -178,7 +178,7 @@ const LIB_PER_CALL = 50;
 /* FAVOURITE LINKS (509): how many one person keeps, and how long a title and an address may be. */
 /* TYPED TEXT KEPT BY ITS KIND (settings.json limits, one cap per meaning): a tag, a name or title, one line, a note. because: word:notice (a person can notice only a few things at once) */
 const TAG_MAX = SHARED_SETTINGS.limits.tagMax, NAME_MAX = SHARED_SETTINGS.limits.nameMax, LINE_MAX = SHARED_SETTINGS.limits.lineMax, NOTE_MAX = SHARED_SETTINGS.limits.noteMax;
-const FAV_LINKS_MAX = SHARED_SETTINGS.limits.favLinksMax, FAV_TITLE_MAX = NAME_MAX, FAV_URL_MAX = SHARED_SETTINGS.limits.favUrlMax;
+const FAV_TITLE_MAX = NAME_MAX, FAV_URL_MAX = SHARED_SETTINGS.limits.favUrlMax;
 const CONFIG_DEFAULTS = [
   // M, w and open_rate are gone: a tutor now sets one charge-out rate and the minimum wage is fixed
   // in the code. No preference is the cheapest tutor who could take it (owner, 28 Nov), which
@@ -309,7 +309,6 @@ const ON_ = v => S(v) === '' || TRUE_(v);
    One cell, "m13,m14,tu09", replacing 77 TRUE/FALSE columns. */
 const AVAIL_DAYS  = SHARED_SETTINGS.days.map(([code, day]) => [code, day.slice(0, 3)]);
 /* ---------- THREE LIBRARY CARDS, AS NINE FORM FIELDS OVER ONE CELL § */
-const LIBRARY_CARDS = SHARED_SETTINGS.limits.libraryCards;
 /* ONE TEST, EVERY READER. § */
 const LIBRARY_FIELD = /^lib\d+_(name|no|pin)$/;
 
@@ -372,7 +371,7 @@ const DOB_FIELD = /^dob_[dmy]$/;
 /* ---------- AND THE COLUMNS THAT ARE EDITED AS A DATE PICKER RATHER THAN AS TEXT § */
 const DATE_COLS = KIND_PAGES.person.groups.dates;
 /* ---------- NINE TILL NINE, THE SAME SPAN AS THE BOOKING GRID (owner, 11 Nov; codes extended, never renumbered) § */
-const AVAIL_HOURS = SHARED_SETTINGS.hours;
+const AVAIL_HOURS = Array.from({ length: 24 }, (_, h) => h); // because: world (owner, 2 Dec: any hour of the day is bookable; a day has 24 hours)
 
 /* ---------- PEOPLE --------------------------------------------------------------------------- */
 /* THE ROLES ARE settings.json `roles` (owner, 17 Nov): ids in order of precedence, each its label, aliases, app word, rank and tier. */
@@ -402,7 +401,6 @@ const POSTS_FOLDER = '1piJQHYQ2h3I_f3ullEmDcNn_RGti4VVw';
 
 
 /* ---------- HOW MANY SUBMISSIONS ONE `submitAnswer` MAY CARRY § */
-const SUBMISSIONS_PER_POST = SHARED_SETTINGS.submissionsPerPost;
 /* ---------- PHOTOS OF THE WORKING (501): three pages, each shrunk on the phone to about 500 KB (base64 is 4/3 of that, and some room) */
 const WORKING_PHOTOS_MAX = 3, WORKING_PHOTO_CHARS = 760000, WORKING_ROWS_MAX = 10;
 const WORKING_LINK = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{10,})\/view$/;
@@ -444,9 +442,8 @@ const APPLY_DOC_MAX = 8 * 1048576;
 const APPLY_QUAL_DOCS_MAX = 3;
 
 /* ---------- HOW MUCH OF AN ANSWER THE SHEET KEEPS — SCHEMA.answers AND SCHEMA.submissions § */
-const ANSWER_TEXT_MAX = SHARED_SETTINGS.answerTextMax;
+const ANSWER_TEXT_MAX = SHARED_SETTINGS.limits.cellMax;
 const ANSWER_PAD_MAX = 40000;
-const ANSWERS_PER_POST = 25;
 
 
 const DIGEST_TZ = SHARED_SETTINGS.tz;

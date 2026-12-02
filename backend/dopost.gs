@@ -475,7 +475,7 @@ function favLinksOf_(viewer) {
   if (!t.sheet) return [];
   return t.rows.filter(r => S(r.person_id) === S(viewer.person_id))
     .map(r => ({ title: S(r.title).slice(0, FAV_TITLE_MAX), url: favUrlOk_(r.url) }))
-    .filter(x => x.url).slice(0, FAV_LINKS_MAX);
+    .filter(x => x.url);
 }
 
 

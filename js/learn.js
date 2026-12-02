@@ -94,8 +94,8 @@ function learnSeed_() {
 /* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons */
 LEARN.strokes = {};
 const learnLine_ = s => s.map(p => p.join(',')).join(' ');
-/* THE STROKES AS SENT: `x,y x,y;x,y …` in 0..1000, short enough for one answer (settings `answerTextMax`). because: persons */
-const learnInk_ = t => (LEARN.strokes[t] || []).map(learnLine_).join(';').slice(0, SHARED_SETTINGS.answerTextMax);
+/* THE STROKES AS SENT: `x,y x,y;x,y …` in 0..1000, short enough for one answer (settings `limits.cellMax`). because: persons */
+const learnInk_ = t => (LEARN.strokes[t] || []).map(learnLine_).join(';').slice(0, SHARED_SETTINGS.limits.cellMax);
 const learnForm_ = x => (learnAsk_(x) || {}).form || {};
 /* THE DRAWN KEY (`drawn`, written by tools/lib/qgen-draw.js ofDraw), or null. because: word:child+word:become (should asks that a child taught grows as much as possible) */
 const learnDrawKey_ = x => { const f = learnForm_(x).drawn; try { return f && x[f] ? JSON.parse(x[f]) : null; } catch (_) { return null; } };

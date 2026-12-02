@@ -311,7 +311,7 @@ function postAddLesson_(body, action, began) {
   /* NO PREFERENCE (owner, 28 Nov): no tutor named goes to the owner as an unpriced request, priced when a tutor takes it; a named tutor is still checked. */
   if (lessonOpenAsk_(body)) return postLessonRequest_(Object.assign({}, body, { guestName: personDisplayName(me), guestContact: S(me.email) || S(me.phone) }), action, began);
   const it = { id: newId_('L-'), start: S(body.start).slice(0, ISO_MIN_LEN), rrule: S(body.rrule).slice(0, LINE_MAX), // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-    rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_).slice(0, 20) };
+    rdate: (Array.isArray(body.rdate) ? body.rdate : []).map(S).filter(lsMin_) };
   const got = lessonShape_(me, body, it);
   if (got.error) return jsonOut(got);
   const saved = lessonKeep_(got);

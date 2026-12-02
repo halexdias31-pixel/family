@@ -376,7 +376,7 @@ function listItemTidy_(L, it, whole, n) {
     if (!whole && v === undefined) return;
     let k = '';
     /* `many`: one value or several. */
-    if (F.type === 'text') k = F.many && Array.isArray(v) ? v.map(x => cut(F, x).trim()).filter(Boolean).slice(0, 50) : cut(F, v);
+    if (F.type === 'text') k = F.many && Array.isArray(v) ? v.map(x => cut(F, x).trim()).filter(Boolean) : cut(F, v);
     else if (F.type === 'id') k = cut(F, v) || 'a' + Date.now().toString(36) + n;
     else if (F.type === 'word') k = assignWord_(cut(F, v));
     else if (F.type === 'date') k = /^\d{4}-\d{2}-\d{2}$/.test(S(v)) ? S(v) : '';
@@ -388,7 +388,7 @@ function listItemTidy_(L, it, whole, n) {
     else if (F.type === 'choice') { const w = F.word ? assignWord_(v) : S(v); k = F.options.indexOf(w) !== -1 ? w : F.def; }
     else if (F.type === 'flag') k = !!v;
     /* A LIST OF TITLES (`covers`): each a trimmed, cut string, empties dropped; none at all is left out. */
-    else if (F.type === 'titles') { const a = (Array.isArray(v) ? v : []).map(x => cut(F, x).trim()).filter(Boolean).slice(0, 50); k = a.length ? a : ''; }
+    else if (F.type === 'titles') { const a = (Array.isArray(v) ? v : []).map(x => cut(F, x).trim()).filter(Boolean); k = a.length ? a : ''; }
     if (whole) {
       /* A FIELD THAT HANGS ON ANOTHER: a daily item is never `done` (its `doneOn` says it); a mark only once marked. */
       if (F.off && out[F.off.f] === F.off.is) k = false;
