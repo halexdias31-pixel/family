@@ -86,7 +86,7 @@
   "_about": "A CHILD'S SCHOOL YEAR IS DERIVED, NEVER TYPED (owner queue 29 Nov): from date of birth and the country's cut-off. Year N in the school year starting on the cut-off in year Y holds children born from the cut-off in Y-N-5 to the day before it in Y-N-4 (England: 1 Sep; Reception is 0). `isced` names the stage each year group is in (UNESCO ISCED 2011 levels), so level words come from age, not from a typed year.",
   "cutoff": {"GB": "09-01"},
   "country": "GB",
-  "sources": {"isced": "derived from data/settings/isced.json school.uk.years: each upTo is the last year group at that ISCED level there (level 1 ends Year 6, level 2 Year 9, level 3 Year 13); Reception is Year 0 and ISCED 0 (UNESCO ISCED 2011, early childhood education); level 4 holds every year after 13 (99: no school year beyond)."},
+  "sources": {"cutoff": "world:legislation: GB 09-01, the first day after July (Education Act 1996 s.579(1): the school year begins with the first term to begin after July; Education Act 2002 s.82: a pupil's key stage is set by the school year in which they attain an age).", "isced": "derived from data/settings/isced.json school.uk.years: each upTo is the last year group at that ISCED level there (level 1 ends Year 6, level 2 Year 9, level 3 Year 13); Reception is Year 0 and ISCED 0 (UNESCO ISCED 2011, early childhood education); level 4 holds every year after 13 (99: no school year beyond)."},
   "isced": [{"upTo": 0, "level": 0, "name": "Early years"}, {"upTo": 6, "level": 1, "name": "Primary"}, {"upTo": 9, "level": 2, "name": "Lower secondary"}, {"upTo": 13, "level": 3, "name": "Upper secondary"}, {"upTo": 99, "level": 4, "name": "Post-secondary"}]
  },
  "levels": {
