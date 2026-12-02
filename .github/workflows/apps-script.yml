@@ -42,16 +42,24 @@ on:
   # ONE DEPLOY A NIGHT, 21:00 LONDON (2 Dec): Apps Script keeps 200 versions and each deploy makes one, so
   # per-push deploys hit the limit in days. Both UTC hours are listed and the first step keeps only the one that
   # is 21:00 in London (GMT or BST). Unchanged files skip anyway (the hash check below).
+  # NO NIGHT IS LOST TO A DROPPED TICK (2 Dec): GitHub never created a run for '0 20,21' (top-of-hour crons are shed
+  # under load). So off-minute ticks, twice an hour over three UTC hours; every tick from 21:00 London on goes, and once
+  # one has deployed the rest skip on the equal hash.
   schedule:
-    - cron: '0 20,21 * * *'
+    - cron: '7,37 20,21,22 * * *'
+  # AND ANY backend change reaching main, so a fix never waits for the night (the hash skips an unchanged copy).
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/apps-script.yml']
   # AND BY HAND, for an urgent fix, or a deploy whose fix was a secret rather than a commit.
   workflow_dispatch:
 
 # ONE AT A TIME. Two pushes a minute apart would otherwise race, and the loser overwrites the winner
 # with older files. `cancel-in-progress` is deliberately false: a half-finished clasp push is a
 # project in an unknown state, so the right move is to let it finish and then supersede it.
+# The nightly ticks have their own group, so a run stuck elsewhere (a re-run left "queued", 2 Dec) never holds them.
 concurrency:
-  group: apps-script
+  group: apps-script-${{ github.event_name == 'schedule' && 'nightly' || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -71,7 +79,7 @@ jobs:
         id: ours
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "$(TZ=Europe/London date +%H)" = "21" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "::notice::Skipped: not 21:00 in London."; fi
+            h=$(TZ=Europe/London date +%H); if [ "$h" -ge 21 ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "::notice::Skipped: before 21:00 in London."; fi
             exit 0
           fi
           if [ "${{ github.event_name }}" != "push" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
