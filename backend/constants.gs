@@ -338,13 +338,13 @@ const QUAL_FIELDS = (() => {
 })();
 /* ---------- UP TO SIX JOBS, FOUR BOXES EACH OVER ONE CELL (8 Nov): role, where, from, to (or "now"). */
 const JOB_MAX = SHARED_SETTINGS.limits.jobMax;
-const JOB_PARTS = ['role', 'where', 'from', 'to'];
+const JOB_PARTS = KIND_PAGES.person.groups.jobParts;
 const JOB_FIELDS = (() => {
   const out = [];
   for (let i = 1; i <= JOB_MAX; i++) JOB_PARTS.forEach(k => out.push('job_' + i + '_' + k));
   return out;
 })();
-const JOB_FIELD = /^job_\d+_(role|where|from|to)$/;
+const JOB_FIELD = new RegExp('^job_\\d+_(' + JOB_PARTS.join('|') + ')$');
 /* THE INTRO VIDEO'S LIMITS, asked on the phone before sending and again here: about a minute, 100 MB. */
 const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
 /* THE SCRIPT PROPERTY HOLDING THE PRIVATE FOLDER'S ID — made on the first upload, never written in the repository. */
@@ -361,11 +361,11 @@ const QUAL_FIELD = /^qual_\d+(_level|_board|_grade|_received|_teach|_spec)?$/;
 /* ---------- A DATE OF BIRTH IS THREE NUMBERS SOMEBODY REMEMBERS, NOT A DATE THEY PICK § */
 /* THE PHONE AS A COUNTRY CODE AND A NUMBER, one cell (`phone`, "+44 7700 900123") — see
    `phoneOut`/`phoneIn` in js/shared.js. The list is the codes offered; the first is the default. */
-const PHONE_FIELDS = ['phone_cc', 'phone_no'];
+const PHONE_FIELDS = KIND_PAGES.person.groups.phone;
 const PHONE_FIELD = /^phone_(cc|no)$/;
 const PHONE_CODES = ['+44', '+1', '+353', '+33', '+49', '+34', '+39', '+351', '+48', '+40',
                      '+91', '+92', '+234', '+27', '+61', '+971', '+31', '+32', '+41', '+46', '+90', '+880', '+86', '+63'];
-const DOB_FIELDS = ['dob_d', 'dob_m', 'dob_y'];
+const DOB_FIELDS = KIND_PAGES.person.groups.dob;
 /* ONE TEST, EVERY READER — the `LIBRARY_FIELD` argument, and for the same three jobs: keeping these
    three out of the column check, out of `wanted`, and out of what `profileOf_` reads as a column. */
 const DOB_FIELD = /^dob_[dmy]$/;
@@ -538,12 +538,11 @@ const MANAGER_FIELD = 'manager';
 
 /* ---------- THE AGES A TUTOR MAY SAY THEY TEACH, AS ONE LIST THE FORM AND THE RULE BOTH READ § */
 const AGE_FIELDS = PERSON_GROUPS.ages;
-const AGE_OPTIONS = ['4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18',
-                     'Adults'];
+const AGE_OPTIONS = PERSON_GROUPS.ageOptions;
 
 /* ---------- HOW LONG A SESSION WITH THEM IS, SHORTEST TO LONGEST — WRITABLE SINCE docs/history/330 § */
 const SESSION_FIELDS = PERSON_GROUPS.session;
-const SESSION_OPTIONS = ['1', '2', '3', '4', '5', '6'];
+const SESSION_OPTIONS = PERSON_GROUPS.sessionOptions;
 
 /* ---------- WHAT A TUTOR/CLIENT MAY EDIT: kinds/person.json `pages` (tutor, client, student), each `@name` a group there or one computed here. because: once */
 const PAGE_PARTS_ = () => ({ photos: PHOTO_FIELDS, quals: QUAL_FIELDS, jobs: JOB_FIELDS, manager: [MANAGER_FIELD],
