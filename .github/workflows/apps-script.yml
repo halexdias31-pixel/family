@@ -176,7 +176,7 @@ jobs:
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         run: node tools/jobs-proven.js
 
-      - name: Push backend/ (and the shared js/ files) to Apps Script
+      - name: Copy the shared js/ files into backend/
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
         run: |
           node -e '
@@ -185,7 +185,44 @@ jobs:
             require("./tools/lib/backend-vm.js").sharedJs("backend").forEach(f => fs.copyFileSync(f.slice(3), "backend/" + f.slice(3)));'
           ls backend/js
           test -s backend/cards-gen.gs && test -s js/qaliases.js
-          clasp push --force
+
+      # ---------- A VERSION ONLY WHEN THE PUSHED FILES CHANGED --------------------------------------
+      # Apps Script keeps at most 200 versions and every `clasp deploy` makes one; at ~70 runs a day the
+      # limit came in three days (2 Dec). So the hash of exactly what clasp pushes (backend/ after the
+      # build, sorted by path) rides in the deployment's description as `h:<12 hex>`; an equal hash on the
+      # live deployment means nothing to push or deploy. Near the limit it stops BEFORE pushing, naming the fix.
+      - name: Compare with the live deployment, and check the version count
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
+        id: same
+        env:
+          DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+        run: |
+          hash=$(node -e '
+            const fs=require("fs"),p=require("path"),h=require("crypto").createHash("sha256");
+            const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(p.join(d,e.name)):[p.join(d,e.name)]);
+            walk("backend").sort().forEach(f=>{h.update(f+"\0");h.update(fs.readFileSync(f));h.update("\0")});
+            console.log(h.digest("hex").slice(0,12))')
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          if [ -n "$DEPLOYMENT_ID" ]; then
+            live=$(clasp deployments | grep -F "$DEPLOYMENT_ID" || true)
+            echo "live: $live"
+            if echo "$live" | grep -q "h:$hash"; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "::notice::Skipped: the live deployment already runs these exact files (h:$hash)."
+              exit 0
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          n=$(clasp versions | grep -oE '[0-9]+ Versions?' | grep -oE '[0-9]+' | head -1 || true)
+          echo "versions: ${n:-unknown} of 200"
+          if [ -n "$n" ] && [ "$n" -ge 195 ]; then
+            echo "::error::Apps Script project has $n of 200 versions. One manual fix: open the project, Project history (clock icon), delete old versions (keep the one the Active deployment uses), then re-run this workflow."
+            exit 1
+          fi
+
+      - name: Push backend/ (and the shared js/ files) to Apps Script
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true' && steps.same.outputs.skip != 'true'
+        run: clasp push --force
 
       # ---------- AND THE PART THAT ACTUALLY PUTS IT LIVE -----------------------------------------
       # A PUSH IS NOT A DEPLOY. clasp push updates the project's SOURCE; the web app at /exec goes on
@@ -200,7 +237,7 @@ jobs:
       # SO IT IS SKIPPED RATHER THAN GUESSED. No DEPLOYMENT_ID means the source is updated and the
       # live URL is not, and the log says so plainly instead of quietly creating a second deployment.
       - name: Update the Active deployment
-        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true'
+        if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true' && steps.same.outputs.skip != 'true'
         env:
           DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
         run: |
@@ -213,7 +250,7 @@ jobs:
             exit 0
           fi
           clasp deploy --deploymentId "$DEPLOYMENT_ID" \
-            --description "${GITHUB_SHA:0:7} $(date -u +%Y-%m-%dT%H:%MZ)"
+            --description "${GITHUB_SHA:0:7} h:${{ steps.same.outputs.hash }} $(date -u +%Y-%m-%dT%H:%MZ)"
           # NOTHING MANUAL (owner, 30 Nov): the new version books its own setup and pending one-off jobs (`?ping=setup`, doget.gs).
           url=$(grep -o "https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec" js/store.js | head -1)
           for i in 1 2 3; do curl -sL --max-time 120 "$url?ping=setup" && break; sleep 20; done
