@@ -24,7 +24,19 @@ function api(body) {
   if (guestUnkept_(body)) return Promise.resolve({ ok: true, kept: false });
   const b = Object.assign({}, body);
   if (!b.token && USER && USER.token) b.token = USER.token;
-  return fetch(API, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(r => r.json()).then(d => d || {});
+  return fetch(API, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(r => r.json()).then(d => {
+    if (d && d.why === 'signed-out' && USER && b.token && USER.token === b.token) sessionEnded_();
+    return d || {}; });
+}
+/* A SESSION THE BACKEND HAS ENDED IS ENDED HERE TOO (owner's screen 2 Dec: signed in, his handle at the top, yet only a guest's kinds, because
+   the backend no longer knew his token and answered as to a guest). The payload says whose it is (`familyFor`, doget.gs familyOf_: '' when
+   no token was known); a signed-in viewer it is not for is asked for their PIN again, never shown a guest's view under their name. because: persons */
+const payloadNotMine_ = d => !!(USER && USER.token && d && typeof d === 'object' && Object.prototype.hasOwnProperty.call(d, 'familyFor')
+  && String(d.familyFor || '') !== String(USER.personId || ''));
+function sessionEnded_() {
+  const who = (USER && (USER.email || USER.handle || USER.name)) || '';
+  USER = null; saveUser_();
+  if (typeof SIGN === 'object') { SIGN.step = 'pin'; SIGN.who = who; SIGN.pin = []; SIGN.said = typeof text_ === 'function' ? text_('signed-out-please-sign-in-again') : ''; }
 }
 /* THE PAYLOAD (index.html asked for it already as BOOT_GET) and the permissions rows, then the screen is drawn again. */
 function load() {
@@ -35,6 +47,7 @@ function load() {
   /* both answers in. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
   return Promise.all([got, perms]).then(([d, p]) => {
     const permissions = (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
+    if (payloadNotMine_(d)) sessionEnded_();
     DATA = Object.assign({}, d || {}, { permissions });
     window.PAYLOAD_IN = true;
     paint();
