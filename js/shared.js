@@ -282,8 +282,8 @@ function tagMadeOf_(text, said) {
 /* THE ONE TAG SET (owner, 23 Nov; kinds.json `tagSet` as CARD_TAGS): a facet's tag kind, '' when it is not one a card shows. */
 const tagKindOf_ = f => { const k = CARD_TAGS.kinds.find(k => k.fields.indexOf(f) >= 0); return k ? k.kind : ''; };
 /* THE ONE PICKER, the site's and the email's: `{ field, text }` tags in, the set's kinds out, one of each in its order, a `join` kind's */
-/* tags as one ("Q1" "a" "i" is Q1ai), never more than `max`. Anything else on the tag rides along on the one kept. */
-/* because: least-noticing (one tag of each kind, never more than the max) */
+/* tags as one ("Q1" "a" "i" is Q1ai), never more than a person notices at once (settings.json `notice.few`, Cowan 2001). Anything else on the tag rides along on the one kept. */
+/* because: least-noticing (one tag of each kind, never more than notice.few) */
 function tagsKept_(tags) {
   const out = [];
   CARD_TAGS.kinds.forEach(k => {
@@ -292,7 +292,7 @@ function tagsKept_(tags) {
     if (!mine.length) return;
     out.push(k.join ? Object.assign({}, mine[0], { text: mine.map(t => t.text).join('') }) : mine[0]);
   });
-  return out.slice(0, CARD_TAGS.max);
+  return out.slice(0, (SHARED_SETTINGS.notice || {}).few || 1);
 }
 /* ---------- from js/core.js ---------- */
 const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

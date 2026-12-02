@@ -167,7 +167,7 @@ function storeAdd_(t, obj) {
   return row;
 }
 
-/* ---------- THE LOGS KEEP THEIR LAST N DAYS (17 Nov): health and lens events older than config `store_trim_days` (90 if unset) */
+/* ---------- THE LOGS KEEP THEIR LAST N DAYS (17 Nov): health and lens events older than settings.json safety.keepDays (the owner's keep days, 30 Nov) */
 /* are deleted from the events tab, in runs, newest first so the row numbers below stay true. Run by tidyOldRows. */
 /* A MOVED TAB'S COLUMNS, as ensureSchema_ asks: SCHEMA's that its marker row lacks are added to the marker. */
 function storeSchema_(name, cols) {
@@ -187,10 +187,10 @@ function storeSchema_(name, cols) {
 }
 const STORE_TRIM_KINDS = ['health', 'lens'];
 function storeTrim_(days) {
-  const keep = Number(days) > 0 ? Number(days) : (Number(config().store_trim_days) > 0 ? Number(config().store_trim_days) : 90);
+  const keep = Number(days) > 0 ? Number(days) : SHARED_SETTINGS.safety.keepDays;
   const cut = Date.now() - keep * 864e5, img = storeImg_(TAB.events_log, STORE_TRIM_KINDS);
   if (!img.sheet || img.headers.indexOf('data') < 0) return { kept: keep, deleted: 0 };
-  /* because: small (old event rows trimmed after their keep days) */
+  /* because: owner-worry (old event rows trimmed after the owner's keep days, settings.json safety.keepDays) */
   const at = r => { const v = storeCell_((() => { try { return JSON.parse(S(r.data) || '{}'); } catch (err) { return {}; } })()[STORE_TRIM_AT[S(r.kind)]]); return v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0); };
   const gone = img.rows.filter(r => STORE_TRIM_KINDS.indexOf(S(r.kind)) !== -1 && S(r.what) !== STORE_MARK && at(r) && at(r) < cut)
     .map(r => r._row).sort((a, b) => b - a);
