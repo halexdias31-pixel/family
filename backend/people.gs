@@ -234,11 +234,12 @@ function handleLetters_(v) {
   }).join('');
 }
 
-/* WHERE A PERSON FIRST SHOWS UP when their row has no joined_on: [tab, id column, date column]. */
-const HANDLE_ACTIVITY = [['submissions', 'person_id', 'submitted_at'],
-  ['answers', 'person_id', 'saved_at'], ['receipts', 'person_id', 'issued_on'],
-  ['post_reactions', 'person_id', 'reacted_on'], ['favourites', 'person_id', 'at'],
-  ['family', 'parent_id', 'asked_on'], ['family', 'child_id', 'asked_on']];
+/* WHERE A PERSON FIRST SHOWS UP when their row has no joined_on: every tab whose columns (SCHEMA, kinds.json ledger) name a person and a
+   date, [tab, its person columns, its dated columns]; a row marks each person it names at each of its dates. Derived, not listed.
+   because: world (a thing on a row was there at the row's time) + should (least work: said once, in the schema) */
+const HANDLE_ACTIVITY = Object.keys(SCHEMA).filter(t => t !== 'people').map(t => [t,
+  SCHEMA[t].filter(c => /^(person|parent|child)_id$/.test(c)), SCHEMA[t].filter(c => /_(at|on)$|^at$/.test(c))])
+  .filter(x => x[1].length && x[2].length);
 
 /* EACH PERSON'S EARLIEST RECORDED ACTIVITY, `{ person_id: Date }` — their own dated cells and every tab above. A missing tab is skipped. */
 function handleFirstSeen_(rows) {
@@ -248,9 +249,9 @@ function handleFirstSeen_(rows) {
     if (d && (!out[S(id)] || d < out[S(id)])) out[S(id)] = d;
   };
   (rows || []).forEach(r => ['handle_changed_at', 'agreement_signed_at'].forEach(c => see(r.person_id, r[c])));
-  HANDLE_ACTIVITY.forEach(([tab, idCol, dateCol]) => {
+  HANDLE_ACTIVITY.forEach(([tab, idCols, dateCols]) => {
     if (!TAB[tab]) return;
-    try { (read(TAB[tab]).rows || []).forEach(x => see(x[idCol], x[dateCol])); } catch (err) { /* a missing tab adds no dates */ }
+    try { (read(TAB[tab]).rows || []).forEach(x => idCols.forEach(i => dateCols.forEach(c => see(x[i], x[c])))); } catch (err) { /* a missing tab adds no dates */ }
   });
   return out;
 }
