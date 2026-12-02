@@ -111,6 +111,7 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 - ~~Tutor rate cap: the most an hour may be?~~ Answered 2 Dec: no cap; any positive amount (axiom `no-rate-cap`).
 - ~~New site version: swap in unasked, or an Update button?~~ Rule applied (2 Dec): which version runs is the site's, not the person's choice, so it swaps itself in, never while an answer box has unsent input (index.html versionCheck_ `unsent`; root-plan cycle 2).
 - Note length: how long a kept note or error may be (now 300 characters; settings.json limits.needs.noteMax)?
+- Booking hours (2 Dec): which hours may a lesson start (now 09:00-20:00; settings.json `hours`, no source)? And the per-person caps with no source: photos 8, jobs 6, library cards 5, favourite links 10, submissions per post 25, answer text 20000 characters: each your choice, or none?
 - Ledger: delete backup_docket_inbox / backup_sessions_lessons_29nov once their jobs end?
 
 ## FIRST (owner, 30 Nov, after PR 850 broke Maths)
