@@ -7,37 +7,37 @@
      id      no pill or heading reads as an id or code                         because: should.word (each word in one sense only: a thing's own word)
      twin    no two pills in one row share a label                             because: should.word (each thing one name)
      fewest  no select, details, toggle, "More" or paging                      because: should.now (fewest things and steps)
-     lang    the language picker only in a signed-in person's settings (a guest reads the device's)  because: form+should.now (only what they need now)
+     lang    the language picker only in a signed-in person's settings (a guest reads the device's)  because: site.form+should.now (only what they need now)
      price   a child sees no price                                             because: should.private+persons
      still   once every request and repaint has settled, nothing changes untapped  because: should.still (nothing moves unless they chose it)
      dead    every pill tapped leads somewhere or does something               because: should.now (fewest things)
-     raw     no pill says "[object …", "undefined", "null" or JSON (a nested value is its own pills)  because: form+should.word
+     raw     no pill says "[object …", "undefined", "null" or JSON (a nested value is its own pills)  because: site.form+should.word
      form    (owner, 3 Dec) no heading or label over a pill or row (h1–h6, b, strong outside a reading's or question's words; any
              mark in a row that is not a pill); every pill one shape and one size of word; a pill filled exactly when chosen or said
-             (aria-pressed), an undo (×) always filled; pill-only rows of one end run on as one; nothing hidden that holds a pill   because: form
-     append  (owner, 3 Dec) a tap on a next choice adds its pill to the end of the path; every pill on the path before stays, in place  because: form
+             (aria-pressed), an undo (×) always filled; pill-only rows of one end run on as one; nothing hidden that holds a pill   because: site.form
+     append  (owner, 3 Dec) a tap on a next choice adds its pill to the end of the path; every pill on the path before stays, in place  because: site.form
      ends    (owner, 3 Dec, form refined) no row mixes pills made for different ends (who is here, what is read, looking after, what the
-             site is for)                                                                    because: form+persons (a thing belongs with its end)
+             site is for)                                                                    because: site.form+persons (a thing belongs with its end)
      path    (owner, 3 Dec) what is chosen (a pill that takes a choice back) is first, in a row of its own, with only the waiting pill last;
-             the next choices are below                                                      because: form
+             the next choices are below                                                      because: site.form
      wait    while a request a person asked for is pending: exactly one waiting pill, last in its path, and every other pill says what it
-             says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: form+world (every pill; each change takes time)
-     box     every typing box says inside it what to type (a placeholder), with no label or words beside it   because: form
-     again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: form+should.now (fewest)
-     icon    no bullet, tick, cross, arrow, dingbat or emoji in any words seen (a pill says what it is in words)   because: form
-     mark    the "@f." mark at the top is a pill like every other, never a picture                         because: form
+             says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: site.form+world (every pill; each change takes time)
+     box     every typing box says inside it what to type (a placeholder), with no label or words beside it   because: site.form
+     again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: site.form+should.now (fewest)
+     icon    no bullet, tick, cross, arrow, dingbat or emoji in any words seen (a pill says what it is in words)   because: site.form
+     mark    the "@f." mark at the top is a pill like every other, never a picture                         because: site.form
    AND TWO DIRECT ROUTES (owner, 3 Dec: the Docket and an opened question were where the screens broke, and no walk reached them):
      docket  as keeper, a fixture Docket (a plain task, one in the old nested form whose steps and reading read as tasks of their own, a repeating one, a no-end one, a one-off; neutral names):
              no facet pill with the list (facet); every task one pill in the one row, nothing else in it, none opened as a card (mould); no
              answer area (ans); every label a task's own name, then when it can start (label); one tap fills it at once (fill) and it stays
              filled where it stood, nothing changing places (stay); a tap on a filled one empties it (back); nothing moves after settle
-             (still)                                                                                 because: form+should.still+persons (every pill; nothing moves unless chosen)
+             (still)                                                                                 because: site.form+should.still+persons (every pill; nothing moves unless chosen)
      question  as a child, one question of every subject the library holds, opened by itself: its answer area, a typing box and a drawing
              surface (answer); no ids, no price, nothing moves after settle                         because: should.private+persons
      parts   as a child, one question of every kind (text, svg figure, image in its words and as its figure, shared words over parts, table,
-             choices, mark scheme): each image, svg and block of words once (twice); the parts in the paper's order (order)   because: form
+             choices, mark scheme): each image, svg and block of words once (twice); the parts in the paper's order (order)   because: site.form
    place     on every screen, no action (a submit, a new record) or toggle (dk-did, lang) pill in the path or next-choice rows; every
-             toggle tapped flips (flip)                                                             because: form
+             toggle tapped flips (flip)                                                             because: site.form
    `--prove` breaks the page each way and fails unless each break is caught. Run by checks.yml. */
 'use strict';
 const SB = require('./lib/site-browser.js');
@@ -208,7 +208,7 @@ async function walkRole(role, brk) {
 const day0 = () => new Date().toISOString().slice(0, 10);
 const DK = { simple: 'Water plants', steps: 'Morning block', rep: 'Tidy desk', again: 'Drink water', once: 'Post letter', lesson: 'Pat · Maths' };
 /* A LESSON THE KEEPER NEITHER LEARNS NOR TEACHES (owner, 3 Dec: every lesson is a task at its time on the Docket of each person it is for, the
-   keeper by answering for the site): the `lessons` answer as postLessons_ sends it to him, made of neutral fixture names. because: holds+should.private */
+   keeper by answering for the site): the `lessons` answer as postLessons_ sends it to him, made of neutral fixture names. because: site.holds+should.private */
 const dkLesson = () => ({ success: true, lessons: [{ id: 'L-w1', title: DK.lesson, start: new Date(Date.now() + 6 * 864e5).toISOString().slice(0, 10) + 'T18:00', minutes: 60, subject: 'Maths', learnerId: 'P-w1', tutorId: 'P-w2', as: 'admin' }] });
 const dkCell = () => ({ cycle: ['06:00', '12:00', '18:00'], plans: [{ id: 'pa', name: 'Plan A', files: [] }], lists: [{ name: 'Docket', items: [
   { id: 'd1', title: DK.simple }, { id: 'd2', title: DK.steps, steps: ['Stretch', 'Read'], tracks: ['2@06:00=pa', '2@12:00=pa', '2@18:00=pa'] },
@@ -281,7 +281,7 @@ async function docketRoute(brk) {
    every kind the library holds (text only, an svg figure, an image in its words and again as its figure, shared words over parts a/b/c, a
    table (as markup and as its blanks), choices, a mark scheme), its words given by the walk (neutral, no real text), opened by itself. Each must show every image, svg
    and block of words once (twice), and its parts in the paper's order: shared words, its words, its figure, its table, the answer place,
-   then the scheme, each after the one before it (order).  because: form */
+   then the scheme, each after the one before it (order).  because: site.form */
 const KINDS_SAMPLE = {
   text: { html: '<p>Say a word.</p>' },
   svg: { html: '<p>Say a word.</p>', diagram: '<svg viewBox="0 0 10 10"><line x1="1" y1="1" x2="9" y2="9"/></svg>' },
@@ -402,7 +402,7 @@ async function waitRoute(brk) {
 
 /* THE SIGN-IN PATH (owner, 3 Dec: signed out, the front page is all pills): as a guest, the name typed, then each of the four PIN digits,
    is one more filled pill on the path at the top, every pill before it kept in place (grow); the path is the page's first row (top). The
-   last digit's request hangs, so the four dots stay on the path. because: form (every thing the site shows is a pill) */
+   last digit's request hangs, so the four dots stay on the path. because: site.form (every thing the site shows is a pill) */
 async function signRoute(brk) {
   const out = [];
   const pg = await SB.open({ as: 'none', ready: () => typeof paint === 'function' && !!document.getElementById('in-name'),

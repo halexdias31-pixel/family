@@ -2,11 +2,11 @@
    splits what is left, one row per end — and every record's card part not drawn by its kind is its field, shown as `sees_` allows
    (access.js). Names come from the schema and words. because: word:derive (least work: a copy is work that helps nobody) */
 
-/* EVERY NEXT CHOICE AT ONCE (form: "after them are all the next things they can choose, at once, those for one end in one row ... a row for
+/* EVERY NEXT CHOICE AT ONCE (site.form: "after them are all the next things they can choose, at once, those for one end in one row ... a row for
    an end that should names before another end is before the row for that other end"; "only choices that make the site show not all"):
    each facet not yet chosen whose answers split what is in view, grouped by its end (the first, in should's order, of the ends of the kinds
    it answers: ITEM_KINDS.ends, tools/kinds.js), the groups in that order, the facets of a group in the fixed door order (facetOrder_).
-   No facet is picked for the person by any score: the site never chooses for them, it shows every choice. because: form+should.still */
+   No facet is picked for the person by any score: the site never chooses for them, it shows every choice. because: site.form+should.still */
 function nextFacets(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], endOf = ITEM_KINDS.endOf || {}, groups = new Map();
   facetOrder_().forEach(facet => {
@@ -56,7 +56,7 @@ const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null 
   : { type: 'text', text: fieldWords_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
 
 /* A NESTED VALUE IS ITS OWN PILLS (form: each named thing a pill saying itself): an object's fields, and each object in a list, drawn by the
-   same rule as the record's own (ids, machines and, to a child, prices never), so no pill says "[object Object]", "null" or JSON. because: form+should.still.word */
+   same rule as the record's own (ids, machines and, to a child, prices never), so no pill says "[object Object]", "null" or JSON. because: site.form+should.word */
 const fieldNested_ = v => v != null && typeof v === 'object' && (!Array.isArray(v) || v.some(x => x != null && typeof x === 'object'));
 const fieldParts_ = (p, r, k) => { const v = r && r[p];
   if (!fieldNested_(v) || fieldInner_(p) || !sees_(Object.assign({}, r, { kind: k }), p)) { const b = fieldPart_(p)(r, null, k); return b ? [b] : []; }
@@ -121,7 +121,7 @@ document.addEventListener('click', e => {
 });
 /* AN ACTION (form, owner 3 Dec: Book, Cancel, Check, Save, Did and a new record change the world once): its pill sits beside the thing it
    acts on, in a row of its own kept out of the path and next-choice rows (data-acts: shell.js oneRow_ never joins it to them); what the
-   site then says (…, Saved, or the error) is the one pill after it. because: form */
+   site then says (…, Saved, or the error) is the one pill after it. because: site.form */
 const actPill_ = label => '<p class="chips" data-acts><button type="submit">' + esc(label) + '</button> <output></output></p>';
 function actsPart_(x) {
   const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
