@@ -353,6 +353,7 @@ function submissionsBuild_(pid, people, kids) {
 function submissionsKidsOf_(me) {
   if (!me || isChild_(me)) return [];
   const meId = S(me.person_id), ids = {};
+  /* the keeper's settled way (data/settings/choices.json): choices:carer-answers. because: keeper */
   try { acceptedChildren(meId).forEach(r => { ids[S(r.person_id)] = 1; }); } catch (err) { /* no family read is the safe answer */ }
   try { bookedCircles_().forEach(c => { if (c.teach.some(t => key(t.person_id) === key(meId))) c.learn.forEach(x => { ids[S(x.person_id)] = 1; }); }); } catch (err) { /* no circle read is the safe answer */ }
   return Object.keys(ids).filter(id => id && key(id) !== key(meId));

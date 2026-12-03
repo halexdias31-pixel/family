@@ -198,6 +198,7 @@ function priceKnobs_() {
     return (isNaN(x) || x <= 0) ? 1 : x;
   };
   /* THE TRAVEL FEE (owner, 28 Nov): one config row, £ per whole in-person lesson (default 5). */
+  /* the keeper's settled way (data/settings/choices.json): choices:travel. because: keeper */
   const travelFee = () => cvD('travel_fee', 5);
   return { cv, cvD, sur, travelFee };
 }
@@ -500,4 +501,3 @@ function priceMoney_(spec, knobs, p) {
   return { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal, travel, lessons,
            cost, tutorHourly, belowMinWage, mo, total, wholeTotal, shareAmount: total };
 }
-/* the keeper's settled way (data/settings/choices.json): choices:travel. because: keeper */
