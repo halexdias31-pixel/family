@@ -146,9 +146,10 @@ document.addEventListener('click', e => {
   const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(row.closest('form').dataset.i)], q = (a.ask || []).find(q => q.f === t.dataset.f);
   if (q) row.outerHTML = actChips_(t.dataset.actKey, q, t.dataset.v);
 });
-/* J3 (owner, 3 Dec): Book, Cancel, Check, Save, Did are ordinary next-choice pills, a row of their own after what they ask; what the site
-   then says (…, ✓, or the error) is the one pill after it (form: what the site does for a choice is one more pill, last). because: form */
-const actPill_ = label => '<p class="chips"><button type="submit">' + esc(label) + '</button> <output></output></p>';
+/* AN ACTION (form, owner 3 Dec: Book, Cancel, Check, Save, Did and a new record change the world once): its pill sits beside the thing it
+   acts on, in a row of its own kept out of the path and next-choice rows (data-acts: shell.js oneRow_ never joins it to them); what the
+   site then says (…, ✓, or the error) is the one pill after it. because: form */
+const actPill_ = label => '<p class="chips" data-acts><button type="submit">' + esc(label) + '</button> <output></output></p>';
 function actsPart_(x) {
   const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
   return [].concat(K.do || []).map((a, i) => {
@@ -185,8 +186,8 @@ function newPart_(k) {
   const K = KINDS_()[k] || {}, a = K.new;
   if (!USER || !a || !K.sheet || (a.who && !may_(a.who))) return '';
   /* CHOSEN, NOT OPENED: its label is a choice; chosen, it is a filled pill (tapped again, not chosen) and its form follows. because: word:choice */
-  if (STUFF.make !== k) return '<p class="chips"><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(a.label) + '</button></p>';
-  return '<p class="chips"><button type="button" data-do="unmake" aria-pressed="true">' + esc(a.label) + '</button></p><form class="act" data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
+  if (STUFF.make !== k) return '<p class="chips" data-acts><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(a.label) + '</button></p>';
+  return '<p class="chips" data-acts><button type="button" data-do="unmake" aria-pressed="true">' + esc(a.label) + '</button></p><form class="act" data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
     + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"' + (q.unit === 'pence' ? ' step="any"' : '') + '></label>').join(' ')
     + actPill_(a.label) + '</form>';
 }

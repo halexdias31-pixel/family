@@ -171,7 +171,7 @@ function paint() {
   const picked = STUFF.pick ? all.find(x => pickKey_(x) === STUFF.pick) : null; if (STUFF.pick && !picked) STUFF.pick = '';
   /* THE SITE'S NAME only where a person meets it, signed out and not answering; once signed in, or at work on a question, they know where they are. because: word:notice (notices only a few things at once; does one thing now) */
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = !!USER;
-  const dk = !picked && listed ? /^(<p class="chips">[\s\S]*?<\/p>)([\s\S]*)$/.exec(dkListPart_(items)) || ['', '', ''] : ['', '', ''];
+  const dk = !picked && listed ? /^(<p class="chips" data-toggles>[\s\S]*?<\/p>)([\s\S]*)$/.exec(dkListPart_(items)) || ['', '', ''] : ['', '', ''];
   s.innerHTML = oneRow_([]
     .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + '</button>'))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form): the view is that one record and what follows from it. because: word:choice */
@@ -190,7 +190,8 @@ function paint() {
     .concat(picked || coming ? [] : shown.map(x => card_(x, same))));
 }
 /* ONE ROW PER END (form): the pills made for one end join one row that runs on, in order; ROW_END_ between parts made for different ends
-   starts a new row; a part with more than pills (a card's words, a typing box) ends the row and stands as itself. because: form */
+   starts a new row; a toggle row (data-toggles) or an action row (data-acts) is never joined to them (form: the path holds only choices
+   that narrow what is shown); a part with more than pills (a card's words, a typing box) ends the row and stands as itself. because: form */
 const ROW_END_ = '\u0000';
 const PILLS_ONLY_ = /^(?:\s|<p class="[^"]*\b(?:chips|sign-row)\b[^"]*">(?:(?!<\/?p\b|<input|<label)[\s\S])*<\/p>|<button\b(?:(?!<\/?button\b)[\s\S])*<\/button>|<span class="pill\b[^"]*">[^<]*<\/span>|<article class="card"><p class="chips">(?:(?!<\/?p\b)[\s\S])*<\/p><\/article>)*$/;
 const oneRow_ = parts => { let out = '', row = [];
@@ -204,7 +205,7 @@ const oneRow_ = parts => { let out = '', row = [];
 const langName_ = l => { try { return new Intl.DisplayNames([l], { type: 'language' }).of(l) || l; } catch (e) { return l; } };
 const langPart_ = () => { const ls = ['en'].concat(Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}).filter(l => l !== 'en')); if (ls.length < 2) return '';
   const now = lang_();
-  return '<p class="chips lang-pick">' + ls.map(l => '<button type="button" class="lang-pick" data-do="lang" data-l="' + esc(l) + '" lang="' + esc(l) + '" aria-pressed="' + (l === now) + '">' + esc(langName_(l)) + '</button>').join(' ') + '</p>'; };
+  return '<p class="chips lang-pick" data-toggles>' + ls.map(l => '<button type="button" class="lang-pick" data-do="lang" data-l="' + esc(l) + '" lang="' + esc(l) + '" aria-pressed="' + (l === now) + '">' + esc(langName_(l)) + '</button>').join(' ') + '</p>'; };
 const langSet_ = l => { langPick_ = l;
   if (USER) { USER.language = l.toLowerCase(); api({ action: 'setLanguage', personId: USER.personId || '', language: l }).catch(() => {}); }
   else try { localStorage.setItem('familyLang', l); } catch (e) { /* no storage: this visit only */ }
