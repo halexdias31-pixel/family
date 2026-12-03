@@ -5,9 +5,11 @@
    (setupOnAdminLoad_, everyLoad), like the docket inbox: each row is put through postAddLesson_ as the keeper (lessonShape_, the clash check and the
    one write under the lock in lessonKeep_, the price by the rules, with nothing sent: a booking the keeper enters here is told by the keeper himself, the owner said). A person is
    found by exact name or handle among everyone (the keeper sees all); none or two is refused. A refused row stays with its reason in `result`; done
-   rows are copied to backup_booking_inbox, then removed. tools/booking-inbox.js checks it. because: should (fewest steps; one write path) */
+   rows are copied to backup_booking_inbox, then marked done. tools/booking-inbox.js checks it. because: should (fewest steps; one write path) */
 const BOOKING_INBOX_TAB = 'booking_inbox', BOOKING_INBOX_BACKUP = 'backup_booking_inbox';
 const BOOKING_INBOX_COLS = ['learner', 'tutor', 'subject', 'level', 'place', 'start', 'minutes', 'repeat', 'end', 'delete', 'result'];
+/* EVERY RECORD KEPT: AN INBOX ROW DONE IS MARKED DONE (owner, 3 Dec). because: holds */
+const INBOX_DONE = 'done';
 /* ONE PERSON BY EXACT NAME OR HANDLE: { p } or { why }. */
 function bookingInboxWho_(rows, s, what) {
   const k = v => S(v).trim().toLowerCase(), w = k(s).replace(/^@/, '');
@@ -36,7 +38,7 @@ function bookingInboxRun_() {
   const done = [], said = [];
   rows.forEach((r, i) => {
     const txt = k => bookingInboxText_(cell(r, k), k === 'start');
-    if (!BOOKING_INBOX_COLS.slice(0, 9).some(k => txt(k))) return; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
+    if (!BOOKING_INBOX_COLS.slice(0, 9).some(k => txt(k)) || txt('result') === INBOX_DONE) return; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
     if (/^(yes|y|true|1|x)$/i.test(txt('delete'))) { done.push(i); return; }
     const why = [], L = bookingInboxWho_(t.rows, txt('learner'), 'learner'), T = txt('tutor') ? bookingInboxWho_(t.rows, txt('tutor'), 'tutor') : { p: me };
     if (L.why) why.push(L.why);
@@ -67,7 +69,7 @@ function bookingInboxRun_() {
     const bk = ss.getSheetByName(BOOKING_INBOX_BACKUP) || ss.insertSheet(BOOKING_INBOX_BACKUP);
     bk.appendRow([new Date()].concat(r.map(S)).concat([S(out.lesson && out.lesson.id)]));
   });
-  done.map(i => rows[i]).forEach(r => { const at = bookingInboxAt_(ib, H.length, r); if (at > 0) ib.deleteRows(at, 1); }); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
+  done.map(i => rows[i]).forEach(r => { const at = bookingInboxAt_(ib, H.length, r); if (at > 0) ib.getRange(at, col('result') + 1).setValue(INBOX_DONE); }); // every record kept: a done row is marked done. because: holds
   return done.length + ' row(s) done' + (said.length ? '; refused and left: ' + said.join(' / ') : ''); /* because: persons (the keeper reads what the inbox did) */
 }
 /* THE SHEET ROW THAT HOLDS `r`'s cells NOW (its first nine, the booking's), or 0: rows are found by what they hold, never by where they were. */
