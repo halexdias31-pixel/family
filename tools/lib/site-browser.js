@@ -117,11 +117,11 @@ async function open(opts) {
         t.dispatchEvent(new w.Event('change', { bubbles: true })); } }, true);
       w.fetch = (u, op) => { const url = new URL(String(u && u.url || u), w.location.href).href; net.n++;
         /* the answer as the page's own objects (its JSON.parse), so `instanceof` inside the page holds */
-        const fin = r => { net.n--; const t = r.text(); return { ok: r.ok, status: r.status, headers: r.headers, text: () => t, json: () => t.then(x => w.JSON.parse(x)) }; };
+        const fin = r => { const t = r.text(); t.then(() => net.n--, () => net.n--); return { ok: r.ok, status: r.status, headers: r.headers, text: () => t, json: () => t.then(x => w.JSON.parse(x)) }; };
         if (/script\.google\.com/.test(url)) { let a = null;
           if (o.answer) try { a = o.answer(JSON.parse((op && op.body) || '{}')); } catch (e) { a = null; }
           return Promise.resolve(fin(new Response(a ? JSON.stringify(a) : body, { status: 200, headers: { 'content-type': 'application/json' } }))); }
-        return fetch(url, op && { method: op.method, body: op.body }).then(fin, e => { fin(); throw e; }); };
+        return fetch(url, op && { method: op.method, body: op.body }).then(fin, e => { net.n--; throw e; }); };
     },
   });
   const pg = page(dom, net);

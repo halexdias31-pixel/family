@@ -3,7 +3,8 @@
    `// @check` line (`// @check --prove` runs it with --prove, so its injected faults must be caught); found by glob, so adding a check edits
    only its own file. All run at once, as the old checks.yml loop did (CI time does not grow); each one's output is printed in its own group
    with its time, and the run fails if any fails. Step 2 folds them in: each module in tools/checks/ is a rule run in this process over the
-   tracked files, each read once and shared; the runner first proves each rule catches its own breaks and passes its clean lines.
+   tracked files, each read once and shared; the runner first proves each rule catches its own breaks and passes its clean lines. A rule
+   that judges the site whole exports run(text, tracked, plant) instead of scan, and each break is a plant it must catch.
    because: should (each change shows, by marks a person can follow, that the site still does all that follows from the facts) */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawn, execSync } = require('child_process');
@@ -20,9 +21,11 @@ const rules = (root = ROOT) => fs.readdirSync(path.join(root, 'tools/checks')).f
 /* runRule(): one rule over the shared files; its breaks must each be caught and its clean lines pass, or it fails. because: should */
 function runRule(c, tracked, text) {
   const t = Date.now(), r = require(path.join(ROOT, 'tools/checks', c.name + '.js')), out = [];
-  const missed = r.breaks.filter(b => !r.scan(b[0], b[1]).length).map(b => b[1]), wrong = r.clean.filter(b => r.scan(b[0], b[1]).length).map(b => b[1]);
+  /* a whole-site rule (run(text, tracked, plant)) is proved by planting each break in the real site; a line rule by scanning each break. */
+  const whole = !!r.run, hit = b => whole ? r.run(text, tracked, b).length : r.scan(b[0], b[1]).length;
+  const missed = r.breaks.filter(b => !hit(b)).map(b => whole ? b.what : b[1]), wrong = (r.clean || []).filter(hit).map(b => b[1]);
   if (missed.length || wrong.length) out.push(c.name + ' --prove: missed ' + missed.join(' | ') + (wrong.length ? '; flagged clean ' + wrong.join(' | ') : ''));
-  const files = tracked.filter(r.files), bad = [].concat(...files.map(f => r.scan(f, text(f))));
+  const files = whole ? tracked : tracked.filter(r.files), bad = whole ? r.run(text, tracked, null) : [].concat(...files.map(f => r.scan(f, text(f))));
   if (bad.length) out.push(c.name + ': ' + r.fail + ':\n  ' + bad.join('\n  '));
   if (!out.length) out.push(c.name + ': ' + files.length + ' files, ' + r.pass + '; ' + r.breaks.length + ' breaks caught');
   return { ...c, code: out.length > 1 || missed.length || wrong.length || bad.length ? 1 : 0, out: out.join('\n') + '\n', s: Math.round((Date.now() - t) / 1000) };

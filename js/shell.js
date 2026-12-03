@@ -138,7 +138,7 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
     + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
     + cardWords_(x).map(p => '<div class="words">' + (cardMarkup_(x[p]) ? learnHtml_(x[p]) : String(x[p]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('')) + '</div>').join('') /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
     + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons+should */
-    + (whole && typeof dkReadPart_ === 'function' ? dkReadPart_(x) : '') + learnAnswerPart_(x) + (whole ? dkDidPill_(x) : '') + playPart_(x) + '</article>'; };
+    + learnAnswerPart_(x) + (whole ? dkDidPill_(x) : '') + playPart_(x) + '</article>'; };
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should */ const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(properName_))];
@@ -178,7 +178,7 @@ function paint() {
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form): the view is that one record and what follows from it. because: word:choice */
     .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + '</button>'] : [])
     /* THE PATH (form): what is chosen stands first, in the order chosen, then the waiting pill; the next choices are the row below. because: form */
-    .concat(!USER && SIGN.step === 'pin' ? [] : [waitPill_()], ROW_END_)
+    .concat(signPath_() || [waitPill_()], ROW_END_)
     .concat(picked ? [card_(picked, [], false, true), ROW_END_] : [])
     /* THE NEXT CHOICE'S PILLS, after the chosen ones in the same row; no marks over them say what they are (form). because: form */
     .concat(!picked && f && !coming ? rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>') : [])

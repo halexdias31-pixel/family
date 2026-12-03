@@ -24,6 +24,8 @@
              says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: form+world
      box     every typing box says inside it what to type (a placeholder), with no label or words beside it   because: form
      again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: form+should (fewest)
+     icon    no bullet, tick, cross, arrow, dingbat or emoji in any words seen (a pill says what it is in words)   because: form
+     mark    the "@f." mark at the top is a pill like every other, never a picture                         because: form
    AND TWO DIRECT ROUTES (owner, 3 Dec: the Docket and an opened question were where the screens broke, and no walk reached them):
      docket  as keeper, a fixture Docket (a plain task, one with steps and readings, a repeating one, a no-end one, a one-off; neutral names):
              no facet pill with the list (facet); every task one pill in the one row, nothing else in it, none opened as a card (mould); no
@@ -96,7 +98,13 @@ function look() {
     k.forEach((e, i) => { if (k[i + 1] && e.matches('p.chips') && k[i + 1].matches('p.chips')) { const kk = b => endOf(b) + (isPath(b) ? '/path' : ''), a = new Set([...e.querySelectorAll('button,[data-do]')].map(kk));
       if ([...k[i + 1].querySelectorAll('button,[data-do]')].some(b => a.has(kk(b)))) form.push('two rows of pills for one end where one runs on'); } }); });
   [...scr.querySelectorAll('*')].filter(e => !shown(e) && e.querySelector('button, a[href], .pill') && shown(e.parentElement)).forEach(e => form.push('a hidden part holds pills'));
-  return { pills, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
+  /* ICON: no bullet, tick, cross, arrow, dingbat or emoji anywhere seen; MARK: the "@f." mark a pill like every other, never a picture */
+  const ICON = /[\u2022\u2190-\u21FF\u2600-\u27BF\u25A0-\u25FF\u2B00-\u2BFF\uFE0F]|[\u{1F000}-\u{1FAFF}]/u;
+  const icons = [...document.body.querySelectorAll('*')].filter(e => shown(e) && !e.closest('svg, code, pre, .words, figure, .fig, [class^="ans"]')).flatMap(e => [...e.childNodes].filter(n => n.nodeType === 3 && ICON.test(n.textContent)).map(n => n.textContent.trim()));
+  const top = document.getElementById('topbar'), mark = [];
+  if (top && shown(top)) { [...top.querySelectorAll('img, svg')].filter(shown).forEach(() => mark.push('the mark is a picture'));
+    const lg = top.querySelector('.logo'); if (lg && shown(lg) && !(lg.matches('.pill') && lg.textContent.trim() === '@f.')) mark.push('the mark is not the "@f." pill'); }
+  return { icons, mark, pills, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
 }
 const key = s => JSON.stringify([s.text, s.pills.map(p => p.label + (p.pressed ? '*' : ''))]);
 
@@ -118,6 +126,7 @@ function judge(role, s, path, out) {
   (s.said || []).forEach(l => { if ([l, l.replace(/^[^:]*:\s*/, '')].some(t => RAW.test(t))) bad('raw', '"' + l + '"'); });
   s.fewest.forEach(t => bad('fewest', t));
   [...new Set(s.form)].forEach(m => bad('form', m));
+  [...new Set(s.icons || [])].forEach(m => bad('icon', '"' + m + '"')); (s.mark || []).forEach(m => bad('mark', m));
   s.pills.forEach(p => { if (MORE.test(p.label)) bad('fewest', '"' + p.label + '"'); });
   if (s.lang && !s.me) bad('lang', 'language picker outside settings');
   (s.ends || []).forEach(m => bad(m.split(':')[0], m.slice(m.indexOf(':') + 2))); (s.box || []).forEach(m => bad('box', m)); (s.again || []).forEach(m => bad('again', m));
@@ -125,8 +134,8 @@ function judge(role, s, path, out) {
   if (role === 'child' && PRICE.test(s.text)) bad('price', '"' + (s.text.match(PRICE) || [])[0] + '"');
 }
 
-/* the site's own loads still in hand (the library's queue, questions in flight): not yet settled */
-const busy = () => !!((typeof LIB === 'object' && LIB && ((LIB.pending && LIB.pending.size) || LIB.timer)) || (typeof LEARN === 'object' && LEARN && LEARN.flying && LEARN.flying.size));
+/* the site's own loads still in hand (the library's queue and slice loads, questions in flight): not yet settled */
+const busy = () => !!((typeof LIB === 'object' && LIB && ((LIB.pending && LIB.pending.size) || LIB.timer)) || (typeof LEARN === 'object' && LEARN && LEARN.flying && LEARN.flying.size) || (typeof LIBQ === 'object' && LIBQ && LIBQ.flying && LIBQ.flying.size));
 async function settle(pg, posts, quick) {
   /* every request answered and every repaint done (no DOM change for a breath), then a longer breath: a change after that moved untapped */
   const muts = () => pg.evaluate(() => window.__walkMuts || 0);
@@ -214,18 +223,19 @@ async function docketRoute(brk) {
       const b = document.querySelectorAll('#s-stuff p.chips button[data-do="filter"]')[i]; if (b) b.click(); }, i);
     let { s, moved } = await settle(pg, posts); let d = await dk();
     if (!d.list) { bad('docket', 'no pill opens the Docket'); return { role: 'docket', screens: 0, out }; }
-    /* FORM (owner, 3 Dec): every task the same pill, all in the one row, no facet; its own name, then when it can start; a tap fills it where it
-       stands and nothing moves after; a tap on a filled one empties it; a task with steps or readings is tapped the same way. */
-    const T = Object.values(DK), name = l => T.find(t => l === t || l.indexOf(t + ' · ') === 0) || '';
+    /* FORM (owner, 3 Dec): every task, each step and each reading its own pill, all in the one row, no facet, no heading; each pill's label is
+       its full text and nothing else (no words that change with the clock); one behaviour for all: a tap fills it where it stands and nothing
+       moves after; a tap on a filled one empties it. */
+    const T = Object.values(DK).concat(dkCell().lists[0].items[1].steps, await pg.evaluate(() => text_('dk-plan-read', { what: 'Plan A' }))), name = l => T.find(t => l === t) || '';
     const rules = (s, d, path) => { judge('keeper', s, ['Docket'].concat(path), out);
       if (d.facet) bad('facet', 'a facet pill stands with the list');
       if (d.ans) bad('ans', 'a task shows the learning answer area' + (path.length ? ' (' + path.join(' › ') + ')' : ''));
       d.other.forEach(o => bad('mould', '"' + o + '" in the Docket row is not a task pill'));
       if (d.card) bad('mould', 'a task opened as a card');
-      d.rows.forEach(r => { if (!name(r.label)) bad('label', '"' + r.label + '" is not a task\'s name'); }); };
+      d.rows.forEach(r => { if (!name(r.label)) bad('label', '"' + r.label + '" is not the full text of a task, step or reading'); }); };
     rules(s, d, []); if (moved) bad('still', 'the Docket changed with no tap');
-    if (d.rows.length !== T.length) bad('mould', d.rows.length + ' of ' + T.length + ' tasks are pills in the row');
-    const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-do="dk-did"]')].find(b => { const t = b.textContent.trim(); return t === l || t.indexOf(l + ' · ') === 0; }); if (b) b.click(); return !!b; }, l);
+    if (d.rows.length !== T.length) bad('mould', d.rows.length + ' pills in the row, not ' + T.length + ' (each task, step and reading its own)');
+    const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-do="dk-did"]')].find(b => { const t = b.textContent.trim(); return t === l; }); if (b) b.click(); return !!b; }, l);
     const row = (d, l) => d.rows.findIndex(r => name(r.label) === l);
     const order = d => d.rows.map(r => name(r.label)).join('|'), o0 = order(d);
     for (const l of T) {
@@ -236,7 +246,7 @@ async function docketRoute(brk) {
       if (moved) bad('still', 'the Docket changed after the tap on "' + l + '" settled'); rules(s, d, [l]);
     }
     if (order(d) !== o0) bad('stay', 'the tasks changed places');
-    for (const l of [DK.simple, DK.again]) { await tap(l); await pg.waitForTimeout(60); d = await dk();
+    for (const l of [DK.simple, DK.again, 'Stretch', T[T.length - 1]]) { await tap(l); await pg.waitForTimeout(60); d = await dk();
       if ((d.rows[row(d, l)] || {}).pressed) bad('back', 'a tap on the filled "' + l + '" does not empty it'); }
     return { role: 'docket', screens: 4, out: [...new Set(out)] };
   } catch (e) { out.push('walk: docket stopped: ' + String(e.message || e).split('\n')[0]); return { role: 'docket', screens: 0, out }; }
@@ -313,6 +323,32 @@ async function waitRoute(brk) {
   return { role: 'wait', screens: 2, out: [...new Set(out)] };
 }
 
+/* THE SIGN-IN PATH (owner, 3 Dec: signed out, the front page is all pills): as a guest, the name typed, then each of the four PIN digits,
+   is one more filled pill on the path at the top, every pill before it kept in place (grow); the path is the page's first row (top). The
+   last digit's request hangs, so the four dots stay on the path. because: form */
+async function signRoute(brk) {
+  const out = [];
+  const pg = await SB.open({ as: 'none', ready: () => typeof paint === 'function' && !!document.getElementById('in-name'),
+    answer: q => (q && q.action === 'verifyLogin' && q.probe ? { success: false, probe: true, known: true } : null) });
+  const path = () => pg.evaluate(() => { const s = document.getElementById('s-stuff'), first = s && [...s.children].find(e => !e.hidden && /\S/.test(e.textContent));
+    const on = s ? [...s.querySelectorAll('[aria-pressed="true"]')].filter(e => !e.closest('[hidden]')) : [];
+    return { on: on.map(e => e.textContent.trim()), top: on.every(e => first && first.contains(e)) }; });
+  try {
+    if (brk) await pg.evaluate(s => (0, eval)(s), brk);
+    await pg.evaluate(() => { const b = document.getElementById('banner'); if (b) b.classList.add('hidden'); });
+    let was = (await path()).on;
+    if (was.length) out.push('grow: the signed-out page starts with ' + was.length + ' chosen pills');
+    const step = async (name, act, arg) => { await pg.evaluate(act, arg); await pg.waitForTimeout(250); const p = await path();
+      if (p.on.length !== was.length + 1 || JSON.stringify(p.on.slice(0, was.length)) !== JSON.stringify(was)) out.push('grow: after ' + name + ' the path [' + was.join(' › ') + '] became [' + p.on.join(' › ') + ']');
+      if (!p.top) out.push('top: after ' + name + ' the path is not the first row'); was = p.on; };
+    await step('the name', () => { const b = document.getElementById('in-name'); b.value = 'zz-walk-nobody'; signWho_(b); });
+    await pg.evaluate(() => { const was = window.fetch; window.fetch = (u, o) => o && o.method === 'POST' && /verifyLogin/.test(String(o.body)) && !/probe/.test(String(o.body)) ? new Promise(() => {}) : was(u, o); });
+    for (const d of ['1', '2', '3', '4']) await step('digit ' + d, d => { const k = document.querySelector('[data-do="sign-digit"][data-d="' + d + '"]'); if (k) k.click(); }, d);
+  } catch (e) { out.push('walk: sign stopped: ' + String(e.message || e).split('\n')[0]); }
+  finally { await pg.close(); }
+  return { role: 'sign', screens: 6, out: [...new Set(out)] };
+}
+
 /* A BREAK AFTER EVERY PAINT (the routes' faults). */
 const after = f => 'const was = paint; paint = (...a) => { was(...a); (' + f + ')(); };';
 const ROUTE_BREAKS = [
@@ -322,11 +358,18 @@ const ROUTE_BREAKS = [
   { route: 'docket', kind: 'label', name: 'a broken label', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.textContent = 'dk-did-pill'; }) },
   { route: 'docket', kind: 'fill', name: 'a said task not filled', js: after(() => document.querySelectorAll('[data-do="dk-did"]').forEach(b => b.setAttribute('aria-pressed', 'false'))) },
   { route: 'docket', kind: 'stay', name: 'a said task moved first', js: after(() => { const D = [...document.querySelectorAll('[data-do="dk-did"]')]; if (D.length) [...D].filter(r => r.getAttribute('aria-pressed') === 'true').reverse().forEach(r => D[0].before(r)); }) },
+  { route: 'docket', kind: 'mould', name: 'steps folded into their task', js: after(() => [...document.querySelectorAll('[data-do="dk-did"]')].filter(b => /\/s\d+$/.test(b.dataset.k)).forEach(b => b.remove())) },
+  { route: 'docket', kind: 'label', name: 'a when on a pill', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.textContent += ' · from 18:00'; }) },
+  { route: 'docket', kind: 'label', name: 'a reading cut short', js: after(() => [...document.querySelectorAll('[data-do="dk-did"]')].filter(b => /\/r:/.test(b.dataset.k)).forEach(b => { b.textContent = b.textContent.slice(0, 6); })) },
+  { route: 'docket', kind: 'fill', name: 'a step tap that does nothing', js: 'const wasS = dkDid_; dkDid_ = t => { if (/\\/s\\d+$/.test(t)) return; wasS(t); };' },
   { route: 'docket', kind: 'back', name: 'no taking back', js: 'const wasDid = dkDid_; dkDid_ = t => { if (LEARN.tried[t]) return; wasDid(t); };' },
   { route: 'docket', kind: 'still', name: 'the Docket moving by itself', js: after(() => setTimeout(() => { const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>late</p>'); }, 400)) },
   { route: 'wait', kind: 'wait', name: 'a spinner of its own', js: after(() => { if (WAIT.n) { const b = document.querySelector('#s-stuff p.chips'); if (b) b.insertAdjacentHTML('beforeend', ' <span class="pill spin">…</span>'); } }) },
   { route: 'wait', kind: 'wait', name: 'a pill that changes while waiting', js: after(() => { if (WAIT.n) { const b = document.querySelector('#s-stuff [aria-pressed="true"]'); if (b) b.textContent = 'checking…'; } }) },
   { route: 'wait', kind: 'path', name: 'the waiting pill not last', js: after(() => { const w = document.querySelector('.wait'); if (w && w.parentElement) w.parentElement.prepend(w); }) },
+  { route: 'sign', kind: 'grow', name: 'a digit not on the path', js: 'const wasP = signPath_; signPath_ = () => { const r = wasP(); return r && r.filter(x => !/sign-undigit" data-i="2"/.test(x)); };' },
+  { route: 'sign', kind: 'grow', name: 'the name off the path', js: 'const wasP = signPath_; signPath_ = () => { const r = wasP(); return r && r.slice(1); };' },
+  { route: 'sign', kind: 'top', name: 'the path below the keys', js: after(() => { const k = document.querySelector('#s-stuff [data-do="sign-digit"]'), s = document.getElementById('s-stuff'); if (k && s) s.prepend(k.parentElement); }) },
   { route: 'questions', kind: 'answer', name: 'no drawing surface', js: after(() => document.querySelectorAll('svg.ans-pad').forEach(e => e.remove())) },
   { route: 'questions', kind: 'id', name: 'an id on a question', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('afterbegin', '<b>Q-AQA-7402-1806-2-011</b>'); }) },
   { route: 'questions', kind: 'price', name: 'a price to a child', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('beforeend', '<p>£30 a lesson</p>'); }) },
@@ -357,6 +400,8 @@ const BREAKS = [
   { name: 'a tap that replaces the path', kind: 'append', js: () => { const was = DO_.filter; DO_.filter = el => { STUFF.filters.length = 0; was(el); }; } },
   { name: 'one value of a kind only', kind: 'append', js: () => { const was = paint; paint = (...a) => { was(...a); const fs = STUFF.filters.map(f => f.field); document.querySelectorAll('#s-stuff [data-do="filter"]').forEach(b => { if (fs.includes(b.dataset.f) || (fs.length && b.dataset.f !== 'kindLabel' && STUFF.filters.some(f => f.field !== 'kindLabel'))) b.remove(); }); }; } },
   { name: 'a nested value said raw', kind: 'raw', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">Steps: [object Object]</span>'); }; } },
+  { name: 'an icon', kind: 'icon', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>\u2713 done</p>'); }; } },
+  { name: 'the mark a picture', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#topbar .logo'); if (t) t.outerHTML = '<img class="logo" src="icon.png" alt="@family.">'; }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
 ];
 
@@ -372,13 +417,13 @@ const BREAKS = [
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.name); if (!hit) fail = 1;
     }
     for (const b of ROUTE_BREAKS.filter(b => !pick || (b.route + ': ' + b.name).includes(pick))) {
-      const r = await (b.route === 'docket' ? docketRoute : b.route === 'wait' ? waitRoute : questionRoute)(b.js);
+      const r = await (b.route === 'docket' ? docketRoute : b.route === 'wait' ? waitRoute : b.route === 'sign' ? signRoute : questionRoute)(b.js);
       const hit = r.out.some(l => l.startsWith(b.kind + ':'));
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.route + ': ' + b.name + (hit ? '' : ' (' + r.out.join('; ') + ')')); if (!hit) fail = 1;
     }
   } else {
-    const jobs = Object.keys(ROLES).concat('docket', 'questions', 'wait').filter(r => !only || r === only);
-    const rs = await SB.pool(jobs, jobs.length, r => (r === 'docket' ? docketRoute() : r === 'questions' ? questionRoute() : r === 'wait' ? waitRoute() : walkRole(r)));
+    const jobs = Object.keys(ROLES).concat('docket', 'questions', 'wait', 'sign').filter(r => !only || r === only);
+    const rs = await SB.pool(jobs, jobs.length, r => (r === 'docket' ? docketRoute() : r === 'questions' ? questionRoute() : r === 'wait' ? waitRoute() : r === 'sign' ? signRoute() : walkRole(r)));
     for (const r of rs) { console.log(r.role + ': ' + r.screens + ' screens, ' + r.out.length + ' broken'); r.out.forEach(l => console.log('  ' + l)); if (r.out.length) fail = 1; }
   }
   console.log('screen-walk: ' + Math.round((Date.now() - t0) / 1000) + 's');

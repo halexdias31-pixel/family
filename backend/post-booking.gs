@@ -318,7 +318,7 @@ function lessonNotify_(body, me, jobId, named) {
   /* ITS PARTS ARE THE SITE CARD'S (kinds.json booking `card.record`, said by `card.letter.words`), their fields picked from the body by `cardLetterRow_`. */
   const card = cardLetterRow_('booking', body);
   const mine = findPerson(me);
-  notify(me, 'Booked 🎉',
+  notify(me, 'Booked',
     'Thanks for booking ' + S(body.subject) + ' with @family.\n\n' +
     renderCard({ kind: 'booking', inline: 'text', row: card, see: { kid: isChild_(mine) } }) + '\n\n— @family.', 'booked');
   /* ---------- AND THE NAMED TUTOR'S — `booked` TOO, WHICH THE SURVEY OF 9 OCT HAD AS OPTIONAL § */

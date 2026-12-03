@@ -1,4 +1,4 @@
-# OUTSIDE FACTS, FETCHED AGAIN BY THEMSELVES (owner, 3 Dec; tools/outside-facts.js): also the dialling codes and the science tables (Wikidata).
+# OUTSIDE FACTS, FETCHED AGAIN BY THEMSELVES (owner, 3 Dec; tools/checks/outside-facts.js): also the dialling codes and the science tables (Wikidata).
 # THE ONE SUBJECT LIST, FROM THE REGULATOR (owner, 30 Nov): weekly, Ofqual's register -> data/settings/subjects-register.json and the
 # SUBJECTS block in js/shared.js (tools/subjects.js --fetch); committed to main when it changed. Nothing waits on a person.
 name: subjects
