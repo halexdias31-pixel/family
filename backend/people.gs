@@ -11,7 +11,7 @@ function roleOldRead_() {
   return ROLE_OLD_READ_;
 }
 /* A FACT WORD A ROLE ONCE HAD (owner, 3 Dec: the client was "look after", which names no one; now "carer"): read until roles-carer-3dec is proven. */
-const ROLE_WORD_WAS_ = { 'look after': 'client' };
+const ROLE_WORD_WAS_ = { 'look after': 'client' }; // because: persons (the old cells still read until rewritten)
 let ROLE_WAS_READ_ = null;
 function roleWasRead_() {
   if (ROLE_WAS_READ_ === null) { try { ROLE_WAS_READ_ = !S(PropertiesService.getScriptProperties().getProperty('PROVEN_roles-carer-3dec')); } catch (e) { ROLE_WAS_READ_ = true; } }

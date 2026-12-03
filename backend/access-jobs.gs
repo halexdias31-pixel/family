@@ -12,6 +12,7 @@ const MIGRATIONS = [
     proof: () => { const n = rolesCarerTodo_().length; return n ? n + ' role cell(s) still read "look after"' : ''; },
     backups: ['backup_people_role_carer_3dec'],
     retry: true,
+    /* because: persons */
     what: 'every role cell reading "look after" written "carer", the old cells kept in backup_people_role_carer_3dec first',
     run: () => rolesWords3DecRun_(rolesCarerTodo_, ROLES_CARER_BACKUP) },
   /* A FOCUS IS SUBJECTS (owner, 3 Dec): the typed focus option rows (Academic, Sporty, Other) kept whole in a backup tab, read back, then deleted (a re-run a no-op). */
