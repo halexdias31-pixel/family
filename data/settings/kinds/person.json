@@ -745,6 +745,7 @@
    "ventures",
    "notes"
   ],
+  "notLearning": ["business", "ventures", "notes"],
   "ages": {
    "school_year": "september",
    "age": "year"

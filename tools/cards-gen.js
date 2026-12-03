@@ -83,7 +83,7 @@ function tagParts() {
 /* THE PERSON FACT KEYS (kinds.json person.facts.keys, rule 1.80): the backend drops any fact whose `what` is not one. */
 function factParts() {
   const keys = SD.kinds().person.facts.keys;
-  const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'), teach = KD.factsTeaching(KJ, KD.endsOf(KJ).end);
+  const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'), teach = KD.factsTeaching(KJ);
   return '/* from data/settings/kinds.json person.facts.keys */\nconst PERSON_FACT_KEYS = ' + JSON.stringify(keys).replace(/","/g, '", "') + ';\n'
     + '/* those that serve the teaching (tools/kinds.js factsTeaching): all a teacher is sent */\nconst PERSON_FACT_TEACHING = ' + JSON.stringify(teach).replace(/","/g, '", "') + ';';
 }

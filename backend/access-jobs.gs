@@ -5,8 +5,15 @@ const MIGRATIONS = [
     proof: () => { const n = rolesWordsTodo_().length; return n ? n + ' role cell(s) still hold an old word' : ''; },
     backups: ['backup_people_role_3dec'],
     retry: true,
-    what: "every role cell written in the facts' own words (keeper, teacher, look after, child, person), the old cells kept in backup_people_role_3dec first",
+    what: "every role cell written in the facts' own words (keeper, teacher, carer, child, person), the old cells kept in backup_people_role_3dec first",
     run: () => rolesWords3DecRun_() },
+  /* THE CARER'S WORD (owner, 3 Dec): role cells written "look after" become "carer" (backup tab first; a re-run a no-op). */
+  { id: 'roles-carer-3dec',
+    proof: () => { const n = rolesCarerTodo_().length; return n ? n + ' role cell(s) still read "look after"' : ''; },
+    backups: ['backup_people_role_carer_3dec'],
+    retry: true,
+    what: 'every role cell reading "look after" written "carer", the old cells kept in backup_people_role_carer_3dec first',
+    run: () => rolesWords3DecRun_(rolesCarerTodo_, ROLES_CARER_BACKUP) },
   /* A FOCUS IS SUBJECTS (owner, 3 Dec): the typed focus option rows (Academic, Sporty, Other) kept whole in a backup tab, read back, then deleted (a re-run a no-op). */
   { id: 'options-focus-3dec',
     proof: () => { const n = optionsFocusTodo_().length; return n ? n + ' typed focus option row(s) remain' : ''; },

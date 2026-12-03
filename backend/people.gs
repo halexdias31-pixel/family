@@ -2,7 +2,7 @@
 
 
 /* A person may hold SEVERAL roles — a parent who also tutors, an admin who teaches. § */
-/* THE ROLE CELL HOLDS EACH ROLE'S FACT WORD (owner, 3 Dec: keeper, teacher, look after, child, person; should: one word, one sense);
+/* THE ROLE CELL HOLDS EACH ROLE'S FACT WORD (owner, 3 Dec: keeper, teacher, carer, child, person; should: one word, one sense);
    the old id words are read only until the job roles-words-3dec is proven (setup.gs PROVEN_), then never. */
 const ROLE_BY_WORD_ = Object.fromEntries(ROLE_IDS.map(r => [norm(ROLES_.ids[r].fact), r]));
 let ROLE_OLD_READ_ = null;
@@ -10,7 +10,14 @@ function roleOldRead_() {
   if (ROLE_OLD_READ_ === null) { try { ROLE_OLD_READ_ = !S(PropertiesService.getScriptProperties().getProperty('PROVEN_roles-words-3dec')); } catch (e) { ROLE_OLD_READ_ = true; } }
   return ROLE_OLD_READ_;
 }
-const roleIdOf_ = w => ROLE_BY_WORD_[w] || (ROLE_IDS.indexOf(w) !== -1 && roleOldRead_() ? w : '');
+/* A FACT WORD A ROLE ONCE HAD (owner, 3 Dec: the client was "look after", which names no one; now "carer"): read until roles-carer-3dec is proven. */
+const ROLE_WORD_WAS_ = { 'look after': 'client' };
+let ROLE_WAS_READ_ = null;
+function roleWasRead_() {
+  if (ROLE_WAS_READ_ === null) { try { ROLE_WAS_READ_ = !S(PropertiesService.getScriptProperties().getProperty('PROVEN_roles-carer-3dec')); } catch (e) { ROLE_WAS_READ_ = true; } }
+  return ROLE_WAS_READ_;
+}
+const roleIdOf_ = w => ROLE_BY_WORD_[w] || (ROLE_IDS.indexOf(w) !== -1 && roleOldRead_() ? w : '') || (ROLE_WORD_WAS_[w] && !ROLE_BY_WORD_[w] && roleWasRead_() ? ROLE_WORD_WAS_[w] : '');
 function rolesOf(row) {
   const list = S(row && row.role).split(/[,\n]/).map(x => norm(x)).filter(Boolean).map(x => roleIdOf_(x) || (ROLE_IDS.indexOf(x) !== -1 ? '' : x)).filter(Boolean);
   return list.length ? list : [ROLES_.default];
