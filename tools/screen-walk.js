@@ -148,16 +148,17 @@ function dkLook() {
   return { list: !!L, facet: !!L && !!s.querySelector('[data-do="filter"]'),
     rows: L ? D.map(b => ({ label: lab(b), pressed: b.getAttribute('aria-pressed') === 'true' })) : [],
     other: L ? [...L.children].slice([...L.children].indexOf(D[0]), [...L.children].indexOf(D[D.length - 1]) + 1).filter(e => !e.matches('[data-do="dk-did"]')).map(e => lab(e) || e.tagName.toLowerCase()) : [],
-    ans: !!s.querySelector('.ans,.ans-box,.ans-pad'), card: !!s.querySelector('article.card'), notice: SHARED_SETTINGS.noticeMs };
+    ans: !!s.querySelector('.ans,.ans-box,.ans-pad'), card: !!s.querySelector('article.card') };
 }
 async function docketRoute(brk) {
   const out = [], posts = { n: 0 }, at = ' — keeper: Docket';
-  const pg = await SB.open({ as: 'admin', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN,
-    answer: q => { if (q && q.action === 'docketImport') return { success: true, todo: dkCell() }; if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
-  const bad = (k, m) => out.push(k + ': ' + m + at);
+  const bad = (k, m) => out.push(k + ': ' + m + at); let pg = null;
   try {
+    pg = await SB.open({ as: 'admin', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN,
+      answer: q => { if (q && q.action === 'docketImport') return { success: true, todo: dkCell() }; if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
     await pg.waitForFunction(() => stuffItemsBuild_().some(x => x.kind === 'docket'), null, { timeout: 15000, polling: 200 });
     await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
+    const notice = await pg.evaluate(() => SHARED_SETTINGS.noticeMs); /* the site's own fact (sources.json world:attention), read before any break */
     if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
     const dk = () => pg.evaluate(dkLook);
     for (let i = 0; i < 6 && !(await dk()).list; i++) await pg.evaluate(i => { STUFF.filters.length = 0; STUFF.pick = ''; paint();
@@ -181,7 +182,7 @@ async function docketRoute(brk) {
     for (const l of T) {
       const i0 = row(d, l); await tap(l); await pg.waitForTimeout(60); d = await dk();
       if (!(d.rows[row(d, l)] || {}).pressed) bad('fill', '"' + l + '" is not filled at once');
-      ({ s, moved } = await settle(pg, posts)); await pg.waitForTimeout(d.notice + 400); d = await dk();
+      ({ s, moved } = await settle(pg, posts)); await pg.waitForTimeout(notice + 400); d = await dk();
       if (row(d, l) !== i0 || !(d.rows[i0] || {}).pressed) bad('stay', '"' + l + '" did not stay filled where it stood');
       if (moved) bad('still', 'the Docket changed after the tap on "' + l + '" settled'); rules(s, d, [l]);
     }
@@ -196,10 +197,10 @@ async function docketRoute(brk) {
 /* THE QUESTION ROUTE: as a child, each subject's first slice fetched and a plain question in it chosen (a typed answer, the words the fixture answers: no real text). */
 async function questionRoute(brk) {
   const out = [], posts = { n: 0 };
-  const pg = await SB.open({ as: 'child', answer: q => { if (q && q.action === 'item' && q.door === 'get') { const items = {};
-    (q.ids || []).forEach(t => { items[t] = { html: '<p>What is two and two?</p>', lead: '<p>Count.</p>', answer: '4', accept: '4|four', choices: '3|4', choice_right: '4' }; }); return { success: true, items }; } return null; } });
-  let n = 0;
+  let n = 0, pg = null;
   try {
+    pg = await SB.open({ as: 'child', answer: q => { if (q && q.action === 'item' && q.door === 'get') { const items = {};
+    (q.ids || []).forEach(t => { items[t] = { html: '<p>What is two and two?</p>', lead: '<p>Count.</p>', answer: '4', accept: '4|four', choices: '3|4', choice_right: '4' }; }); return { success: true, items }; } return null; } });
     await pg.waitForFunction(() => LEARN.index && Array.isArray(LEARN.index.slices), null, { timeout: 20000, polling: 200 });
     await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== "data-walk").length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
     if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
@@ -270,7 +271,7 @@ const BREAKS = [
       const hit = r.out.some(l => l.startsWith(b.kind + ':'));
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.name); if (!hit) fail = 1;
     }
-    for (const b of ROUTE_BREAKS.filter(b => !pick || b.name.includes(pick))) {
+    for (const b of ROUTE_BREAKS.filter(b => !pick || (b.route + ': ' + b.name).includes(pick))) {
       const r = await (b.route === 'docket' ? docketRoute : questionRoute)(b.js);
       const hit = r.out.some(l => l.startsWith(b.kind + ':'));
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.route + ': ' + b.name + (hit ? '' : ' (' + r.out.join('; ') + ')')); if (!hit) fail = 1;

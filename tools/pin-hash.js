@@ -32,7 +32,7 @@ function world(people) {
 }
 
 const P = (id, pin) => ({ person_id: id, first_name: 'Test', last_name: id, role: 'student', pin });
-const HASH = /^h1\$[0-9a-f]{16}\$[A-Za-z0-9+/=]{44}$/;
+const HASH = /^h1\$[0-9a-f]{32}\$[A-Za-z0-9+/=]{44}$/;
 
 function find() {
   const m = {};
