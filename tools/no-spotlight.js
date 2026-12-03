@@ -1,4 +1,4 @@
-/* NO COMING-SOON, SPLASH OR SPOTLIGHT (because: site.form+should.still): the site shows a pill only if choosing it does a thing, shows only what is
+/* NO COMING-SOON, SPLASH OR SPOTLIGHT (because: site.form+should.true): the site shows a pill only if choosing it does a thing, shows only what is
    true now, and never chooses for a person what to look at. So no source the site serves holds a "coming soon" promise, a splash list,
    or a spotlight (a thing the business puts in front of everybody): not in js/, backend/, index.html, nor as a kind or a post. */
 const fs = require('fs'), path = require('path');

@@ -1,5 +1,12 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* A TASK HAS NO PARTS (owner, 3 Dec): every step on his Docket its own task, in order (backup tab first; a re-run a no-op). */
+  { id: 'docket-flat-3dec',
+    proof: () => proofDocketFlat_(),
+    backups: [DK_FLAT_BACKUP],
+    retry: true,
+    what: "every step on the owner's Docket made its own task, straight after its item, in order, with its repeat and readings (backup tab first)",
+    run: () => docketFlat3DecRun_() },
   /* RELATIONS, NOT ROLES (owner, 3 Dec): proves every row's relations give the rank its role cell gives; writes nothing. */
   { id: 'relations-same-3dec',
     proof: () => { const d = relationsDiffer_(); return d.length ? d.length + ' row(s) whose relations give another rank: ' + d.join(', ') : ''; },

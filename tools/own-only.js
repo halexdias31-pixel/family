@@ -1,4 +1,4 @@
-/* NOTHING SET BY HAND FOR A PERSON (because: site.form+should.auto+persons): (1) no hand layout editing: no post (data/settings/kinds-posts) saves a
+/* NOTHING SET BY HAND FOR A PERSON (because: site.form+should.still+persons): (1) no hand layout editing: no post (data/settings/kinds-posts) saves a
    layout, order, position, theme or screen, and no front end drags things into place; the layout is derived from form. (2) Meals appear
    only as tasks a person adds: the Docket cell (kinds-cells/todo.json) has no default, the food kind is never found or shown by itself
    (no `find`), and the Docket kind seeds no items. */
