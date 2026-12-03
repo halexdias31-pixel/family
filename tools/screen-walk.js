@@ -129,7 +129,7 @@ function dkLook() {
       return { ok: r.classList.contains('dk-row') && r.querySelectorAll('button,a,input,select,textarea,svg').length === 1 && !!r.querySelector(':scope > p.chips > button'),
         label: lab(b), pressed: !!b && b.getAttribute('aria-pressed') === 'true' }; }) : [],
     ans: !!s.querySelector('.ans,.ans-box,.ans-pad'), card: !!card, last: last ? { do: last.dataset.do || '', label: lab(last) } : null,
-    did: typeof text_ === 'function' ? text_('dk-did-pill') : 'Did', notice: SHARED_SETTINGS.noticeMs };
+    did: typeof text_ === 'function' ? text_('dk-did-pill') : 'Did' };
 }
 async function docketRoute(brk) {
   const out = [], posts = { n: 0 }, at = ' — keeper: Docket';
@@ -139,6 +139,7 @@ async function docketRoute(brk) {
       answer: q => { if (q && q.action === 'docketImport') return { success: true, todo: dkCell() }; if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
     await pg.waitForFunction(() => stuffItemsBuild_().some(x => x.kind === 'docket'), null, { timeout: 15000, polling: 200 });
     await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
+    const notice = await pg.evaluate(() => SHARED_SETTINGS.noticeMs); /* the site's own fact (sources.json world:attention), read before any break */
     if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
     const dk = () => pg.evaluate(dkLook);
     for (let i = 0; i < 6 && !(await dk()).list; i++) await pg.evaluate(i => { STUFF.filters.length = 0; STUFF.pick = ''; paint();
@@ -156,19 +157,20 @@ async function docketRoute(brk) {
     const row = (d, l) => d.rows.findIndex(r => name(r.label) === l);
     const afterOpen = (d, l) => { const i = row(d, l); return i >= 0 && d.rows[i].pressed && d.rows.every((r, j) => r.pressed || j < i); };
     /* ONE TAP SAYS IT: filled and ticked at once, held in place for the noticing time, then after the open ones; a tap there takes it back. */
-    const i0 = row(d, DK.simple); await tap(DK.simple); await pg.waitForTimeout(60); d = await dk();
+    const i0 = row(d, DK.simple), t0 = Date.now(); await tap(DK.simple); await pg.waitForTimeout(60); d = await dk();
     const r1 = d.rows[row(d, DK.simple)] || {};
     if (!r1.pressed || !/^✓ /.test(r1.label)) bad('fill', '"' + DK.simple + '" is not filled and ticked at once');
-    await pg.waitForTimeout(d.notice * 0.6); d = await dk();
-    if (row(d, DK.simple) !== i0 || !(d.rows[i0] || {}).pressed) bad('hold', '"' + DK.simple + '" did not hold in place for the noticing time');
-    await pg.waitForTimeout(d.notice * 0.4 + 400); ({ s, moved } = await settle(pg, posts)); d = await dk();
+    await pg.waitForTimeout(notice * 0.5); d = await dk();
+    /* held: still in place before the noticing time is up (a machine too busy to look in time proves nothing either way) */
+    if (Date.now() - t0 < notice * 0.9 && (row(d, DK.simple) !== i0 || !(d.rows[i0] || {}).pressed)) bad('hold', '"' + DK.simple + '" did not hold in place for the noticing time');
+    await pg.waitForTimeout(Math.max(0, notice - (Date.now() - t0)) + 400); ({ s, moved } = await settle(pg, posts)); d = await dk();
     if (!afterOpen(d, DK.simple)) bad('after', '"' + DK.simple + '" does not stand after the open ones once said');
     if (moved) bad('still', 'the Docket changed after the tap settled'); rules(s, d, [DK.simple]);
     await tap(DK.simple); await pg.waitForTimeout(60); d = await dk();
     const r2 = d.rows[row(d, DK.simple)] || {}; if (r2.pressed || /^✓ /.test(r2.label) || afterOpen(d, DK.simple)) bad('back', 'a tap on the faded "' + DK.simple + '" does not take it back');
     /* A REPEATING, A NO-END AND A ONE-OFF, said together: the no-end one is back open at once, the others after the open ones. */
     for (const l of [DK.rep, DK.again, DK.once]) await tap(l);
-    await pg.waitForTimeout(d.notice + 400); ({ s, moved } = await settle(pg, posts)); d = await dk();
+    await pg.waitForTimeout(notice + 400); ({ s, moved } = await settle(pg, posts)); d = await dk();
     [DK.rep, DK.once].forEach(l => { if (!afterOpen(d, l)) bad('after', '"' + l + '" does not stand after the open ones once said'); });
     const ra = d.rows[row(d, DK.again)] || {}; if (ra.pressed || row(d, DK.again) < 0) bad('after', 'the no-end "' + DK.again + '" is not back open once said');
     if (moved) bad('still', 'the Docket changed after the taps settled'); rules(s, d, ['said']);
@@ -254,7 +256,7 @@ const BREAKS = [
       const hit = r.out.some(l => l.startsWith(b.kind + ':'));
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.name); if (!hit) fail = 1;
     }
-    for (const b of ROUTE_BREAKS.filter(b => !pick || b.name.includes(pick))) {
+    for (const b of ROUTE_BREAKS.filter(b => !pick || (b.route + ': ' + b.name).includes(pick))) {
       const r = await (b.route === 'docket' ? docketRoute : questionRoute)(b.js);
       const hit = r.out.some(l => l.startsWith(b.kind + ':'));
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.route + ': ' + b.name + (hit ? '' : ' (' + r.out.join('; ') + ')')); if (!hit) fail = 1;
