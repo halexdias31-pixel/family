@@ -8,10 +8,10 @@ function keeperDay3DecRun_() {
   const t = read(TAB.people), me = t.rows.find(r => isOwner_(r));
   if (!me) throw new Error('no owner found');
   const was = S(me.todo); let got = null; try { got = JSON.parse(was); } catch (e) { got = null; }
-  if (!got || !Array.isArray(got.lists) || got.cycle === 'keeper') return 'nothing to do';
+  if (!got || !Array.isArray(got.lists) || got.cycle === 'keeper') return 'nothing to do'; /* the job's own report. because: should.auto */
   got.cycle = 'keeper';
   const cell = JSON.stringify(got), ss = t.sheet.getParent(), bk = ss.getSheetByName(KEEPER_DAY_BACKUP) || ss.insertSheet(KEEPER_DAY_BACKUP);
-  bk.appendRow([new Date(), was, 'cycle keeper']);
+  bk.appendRow([new Date(), was, 'cycle keeper']); /* the backup row: when, the old cell, what changed. because: should.safe */
   if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
   if (cell.length > DOCKET_CELL_MAX) throw new Error('the docket would be over the size cap - nothing was saved');
   if (!setCell(t, me, 'todo', cell)) throw new Error('the people tab has no todo column - nothing was saved');
