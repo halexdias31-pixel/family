@@ -882,16 +882,8 @@ function allOptions() {
   return Object.assign(out, OPTION_DERIVED_);
 }
 
-/* WHAT KIND OF THING each option is — academic, sporty, creative, and so on. § */
-function optionFocus() {
-  const out = {};
-  read(TAB.options).rows.forEach(r => {
-    const l = S(r.list_name), v = S(r.value), f = S(r.focus);
-    if (!l || !v || !f) return;
-    (out[l] = out[l] || {})[v] = f;
-  });
-  return out;
-}
+/* A FOCUS IS SUBJECTS (owner, 3 Dec): a tutor's or a venue's `focus` cell, several comma-separated, kept only where each is a subject the site holds; the typed kind words went. because: should */
+const focusOf_ = cell => S(cell).split(/[,\n]/).map(x => x.trim()).filter(x => OPTION_SOURCES.subjects.indexOf(x) !== -1);
 
 /** Per-hour surcharges, as { level: {GCSE: 1}, subject: {...}, day: {...}, time: {...} }. */
 function surcharges() {

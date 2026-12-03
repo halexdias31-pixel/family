@@ -7,6 +7,13 @@ const MIGRATIONS = [
     retry: true,
     what: "every role cell written in the facts' own words (keeper, teacher, look after, child, person), the old cells kept in backup_people_role_3dec first",
     run: () => rolesWords3DecRun_() },
+  /* A FOCUS IS SUBJECTS (owner, 3 Dec): the typed focus option rows (Academic, Sporty, Other) kept whole in a backup tab, read back, then deleted (a re-run a no-op). */
+  { id: 'options-focus-3dec',
+    proof: () => { const n = optionsFocusTodo_().length; return n ? n + ' typed focus option row(s) remain' : ''; },
+    backups: ['backup_options_focus_3dec'],
+    retry: true,
+    what: "the options' typed focus words (Academic, Sporty, Other) removed: a tutor's or venue's focus is the subjects themselves (kept in backup_options_focus_3dec first)",
+    run: () => optionsFocus3DecRun_() },
   /* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec): old booking moves become Book or Cancel, booked jobs active (backup tab first; a re-run a no-op). */
   { id: 'book-at-once-3dec',
     proof: () => proofBookAtOnce_(),
