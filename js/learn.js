@@ -325,7 +325,7 @@ function dkPills_(x, t, items, now) {
   return [dkPill_(t, dkTitle_(x, now, items))].concat(steps.concat(dkReadPills_(x)).map(p => dkPill_(t + '/' + p.k, p.text))); /* because: form+persons */
 }
 const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = DK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
-  return t ? '<p class="chips">' + dkPills_(x, t, [x], now).join(' ') + '</p>' : ''; };
+  return t ? '<p class="chips" data-toggles>' + dkPills_(x, t, [x], now).join(' ') + '</p>' : ''; };
 function dkListPart_(items) {
   dkCycleSet_(dkCellOf_());
   const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = dkOn_(now), g = dkSort_(items, now, []), pills = [];
@@ -333,7 +333,7 @@ function dkListPart_(items) {
     if (!t) return;
     if (!hold && tr && !(tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
     pills.push(...dkPills_(x, t, items, now)); });
-  return '<p class="chips">' + pills.join(' ') + '</p>';
+  return '<p class="chips" data-toggles>' + pills.join(' ') + '</p>'; /* TOGGLES (form): lasting choices on a record, in place, never in the path rows. because: form */
 }
 /* A SAYING PILL PRESSED: unsaid, the person says I did it (kept with its time) and it is filled at once; filled, taken back. because: persons */
 function dkDid_(t) {
