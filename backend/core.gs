@@ -1039,7 +1039,7 @@ function qualsList_(r) {
              received: S(x.completed), spec: spec, teach: spec || TRUE_(x.can_teach) };
   }).filter(q => q.subject || q.level || q.board || q.grade || q.received)
     /* HIGHEST LEVEL FIRST (owner, 18 Nov: settings.json levels.quals order), the sheet's order within a level. */
-    .map((q, i) => [q, i]).sort((a, b) => (qualRank_(a[0].level) - qualRank_(b[0].level)) || (a[1] - b[1])).map(a => a[0]);
+    .map((q, i) => [q, i]).sort((a, b) => (qualRank_(a[0].level) - qualRank_(b[0].level)) || (a[1] - b[1])).map(a => a[0]); // because: world:isced (the ladder order)
 }
 function qualsOut(r) {
   const list = qualsList_(r);
