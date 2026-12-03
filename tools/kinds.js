@@ -55,11 +55,12 @@ function fieldEndsOf(K, end, cols) {
   return out;
 }
 /* AN END SAID IN THE ROOT'S OWN WORDS (should): the words of data/settings/axioms.json should.says that name it (knowing: "know", again:
-   "do again and again", teaching: "teach"), so it is said once; an end the root does not name has none, and shell.js says its kinds instead. because: word:word */
+   "do again and again", teaching: "teach", own: "make", from "what they make": a person's own records are what they make), so it is said once; an end the root does not name has none, and shell.js says its kinds instead. because: word:word */
 function endSay() {
   const says = String((JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/axioms.json'), 'utf8')).should || {}).says || ''), out = {};
   /* as a doing: after to, who or they ("the site" is no end's name) */
-  ENDS.forEach(e => { const st = e.replace(/ing$/, ''), m = new RegExp('\\b(?:to |who |they )(do )?' + st + '(?: and ' + st + ')?\\b', 'i').exec(says);
+  const root = { own: 'make' }; /* the root's word for an end whose name is not its doing. because: should */
+  ENDS.forEach(e => { const st = root[e] || e.replace(/ing$/, ''), m = new RegExp('\\b(?:to |who |they )(do )?' + st + '(?: and ' + st + ')?\\b', 'i').exec(says);
     if (m) out[e] = m[0].replace(/^\w+ /, '').replace(/^./, c => c.toUpperCase()); });
   return out;
 }
