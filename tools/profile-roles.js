@@ -23,7 +23,14 @@ async function run() {
         items.forEach(x => prices(x.kind).forEach(f => (sees_(x, f) ? shown : hidden).push(x.kind + '.' + f)));
         /* and every kind's price fields on a stand-in record, so a role with no priced record in Find is still asked */
         Object.keys(ITEM_KINDS.kinds || {}).forEach(k => prices(k).forEach(f => (sees_({ kind: k }, f) ? shown : hidden).push(k + '.' + f)));
-        return { n: items.length, shown, hidden };
+        /* WITHIN WHAT CARERS ALLOW, run (persons): a record whose Find kind is not among the allowed is not drawn, one whose kind is, is,
+           and none allowed is no limit. because: persons */
+        const allow = [], x = items.find(i => facetOwn_(facetDef_('kindLabel'), i).length), was = USER && USER.allows;
+        if (USER && x) { const own = facetOwn_(facetDef_('kindLabel'), x)[0];
+          [[[{ field: 'kindLabel', value: 'zz-no-kind' }], false], [[{ field: 'kindLabel', value: own }], true], [[], true]].forEach(([a, want]) => {
+            USER.allows = a; if (sees_(x) !== want) allow.push((want ? 'hides' : 'shows') + ' ' + own + ' when allowed ' + JSON.stringify(a)); });
+          USER.allows = was; } else allow.push('no record with a Find kind to ask');
+        return { n: items.length, shown, hidden, allow };
       });
     } finally { await pg.close(); }
   };
@@ -34,6 +41,7 @@ async function run() {
         const g = got[i];
         if (!g.n) bad.push(role.see + ': Find holds nothing — the app did not start');
         if (role.see === 'child' && g.shown.length) bad.push('child shown a price: ' + [...new Set(g.shown)].slice(0, 5).join(', '));
+        if (g.allow.length) bad.push(role.see + ': not within what carers allow: ' + g.allow.join('; '));
         if (role.see === 'admin' && g.hidden.length) bad.push('admin denied a price: ' + [...new Set(g.hidden)].slice(0, 5).join(', '));
       });
       return bad;

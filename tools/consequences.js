@@ -15,6 +15,8 @@ const ls = (d, re) => fs.readdirSync(path.join(ROOT, d)).filter(f => re.test(f))
 const JS = () => ls('js', /\.js$/).map(p => [p, rd(p)]);
 const LAWS = () => JSON.parse(rd('data/settings/laws.json')).laws || {};
 const SETTINGS = () => JSON.parse(rd('data/settings/settings.json'));
+/* THE BACKEND IN ITS VM (tools/lib/backend-vm.js), quiet, at the checks' day. */
+const VM = () => require('./lib/backend-vm.js').load({ at: true, console: { log() {}, warn() {}, error() {} } });
 const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* A LIBRARY RULE HOLDS ON EVERY ROW of every card file (tools/lib/library-schema.js validate). */
@@ -51,8 +53,20 @@ const C = {
   'laws': () => { const L = LAWS(), src = JSON.parse(rd('data/settings/sources.json')), ids = Object.keys(L);
     const bad = ids.filter(k => { const e = L[k]; return !e.law || !e.requires || !/^https:\/\/(www\.)?(legislation\.gov\.uk|gov\.uk|ico\.org\.uk)\//.test(e.url || '') || !src[e.because] || !(e.code || e.owner); });
     return !ids.length ? 'laws.json is empty' : bad.length ? 'laws.json entries lack law/requires/official url/world source/code-or-owner: ' + bad.join(', ') : ''; },
-  /* lawful (childrens-code): a child is never shown a price: the card renderer drops money.* for a kid. */
-  'child-no-price': () => /\^money\\\.\/\.test\(p\) && \(kid\b/.test(rd('js/cards-render.js')) ? '' : 'js/cards-render.js no longer hides money.* from a child',
+  /* lawful (childrens-code): a child is never told a price, run (cycle 7): the booking receipt (backend/post-booking.gs lessonNotify_, through
+     the one card maker js/cards-render.js) sent to a student carries no price, to a grown-up it does; and every kind with a money part, said to a
+     reader seen as a child any way the see object names one, says no price. The site's own sees_ is run per role by profile-roles. because: persons */
+  'child-no-price': () => { const ctx = VM();
+    return ctx.$(`(() => { const sent = [], bad = []; notify = (to, subj, body) => sent.push(body); deliver_ = () => {};
+      const body = { subject: 'Zz', price: '4321', total: '4321', day: '2026-11-23', time: '10:00', venue: 'Online', weeks: '1', requestedTutor: 'P-T' };
+      const as = role => { sent.length = 0; findPerson = () => ({ person_id: 'P-1', role, first_name: 'Zz', last_name: 'Yy' }); lessonNotify_(body, 'P-1', 'J-1', true); return sent[0] || ''; };
+      if (/4[,.]?321/.test(as('student'))) bad.push('lessonNotify_ tells a child the price');
+      if (!/4[,.]?321/.test(as('client'))) bad.push('lessonNotify_ tells a grown-up no price either (the check sees nothing)');
+      Object.keys(ITEM_KINDS.kinds).forEach(k => { const L = cardLetterOf_(k), all = cardLetterParts_(k); if (!all.some(p => /^money\\./.test(p))) return;
+        const row = {}; all.forEach(p => (L.words[p].need || []).forEach(f => { row[f] = /^money\\./.test(p) ? '4321' : 'Zz'; }));
+        [{ kid: true }, { child: true }, { role: 'student' }, { roles: ['client', 'student'] }].forEach(see => {
+          if (/4[,.]?321/.test(renderCard({ kind: k, inline: 'text', row, see }))) bad.push(k + ' card tells ' + JSON.stringify(see) + ' the price'); }); });
+      return bad.join('; '); })()`); },
   /* lawful (gdpr-principles, storage limitation): backups and logs kept a set number of days and the nightly job reads it. */
   'keep-days': () => Number.isInteger((SETTINGS().safety || {}).keepDays) && /SHARED_SETTINGS\.safety\.keepDays/.test(rd('backend/nightly.gs')) ? '' : 'safety.keepDays is missing or backend/nightly.gs no longer reads it',
   /* world: things in a place at a time, one zone. */
@@ -64,9 +78,9 @@ const C = {
       .filter(p => !gen.test(p) && p !== 'backend/nightly.gs' && /ownerNight/.test(noComments(rd(p))));
     return hit.length ? 'the keeper\'s night is read outside backend/nightly.gs: ' + hit.join(', ') : ''; },
   /* any-hour: the bookable week is every day the site names times the day's 24 hours. */
-  'any-hour': () => { const c = noComments(rd('backend/constants.gs'));
-    return /const AVAIL_HOURS = Array\.from\(\{ length: 24 \}, \(_, h\) => h\)/.test(c) && /const AVAIL_DAYS\s*=\s*SHARED_SETTINGS\.days\.map\(/.test(c) && SETTINGS().days.length === 7
-      ? '' : 'backend/constants.gs AVAIL_HOURS is not the 24 hours, or AVAIL_DAYS not every day of settings.json days'; },
+  'any-hour': () => { const got = JSON.parse(VM().$('JSON.stringify([AVAIL_HOURS, AVAIL_DAYS.length])')), days = SETTINGS().days.length;
+    return got[0].length === 24 && got[0].every((h, i) => h === i) && got[1] === days && days === 7
+      ? '' : 'the backend (run) books hours ' + JSON.stringify(got[0]) + ' on ' + got[1] + ' days, not the day\'s 24 hours on every day of settings.json days'; },
   /* no-rate-cap: no rate cap in settings, backend or js. */
   'no-rate-cap': () => { const hit = ['data/settings/settings.json'].concat(ls('backend', /\.gs$/), ls('js', /\.js$/)).filter(p => /rateMax/.test(rd(p)));
     return hit.length ? 'a rate cap in ' + hit.join(', ') : ''; },
@@ -91,8 +105,24 @@ const C = {
   'marks-mean': () => fs.existsSync(path.join(ROOT, 'js/mark-levels.js')) && /learnCriteria_\(/.test(rd('js/learn.js')) ? '' : 'js/mark-levels.js or learn.js learnCriteria_ is gone',
   /* world (true-now on drawings): the key's points must lie on the line as drawn, sampled along it. */
   'line-as-drawn': () => /const learnLineOk_ = [^\n]*\[0, 0\.25, 0\.5, 0\.75, 1\]/.test(rd('js/learn.js')) ? '' : 'js/learn.js learnLineOk_ no longer samples the line as drawn',
-  /* learn (across visits): the person's kept answers seed what is tried at load. */
-  'learn-seed': () => /function learnSeed_\(\)[\s\S]{0,400}submissions\s*\|\|\s*\{\}\)\.mine/.test(rd('js/learn.js')) ? '' : 'js/learn.js learnSeed_ no longer reads submissions.mine',
+  /* learn / purpose (each person becomes more able across visits), run end to end (cycle 7): an answer pressed in the page (js/learn.js learnKeep_)
+     is written by the backend (submissionsAppend_ on an in-memory sheet), read back as that person's own (submissionsBuild_ `mine`, nobody
+     else's), and seeds the next visit (learnSeed_): the wrong one stands wrong, so it is asked again, the right one right. because: should+persons */
+  'learn-seed': () => { const vm = require('vm'), sentItems = [], fe = { document: { addEventListener() {} }, console: { log() {}, warn() {}, error() {} },
+      api: b => { sentItems.push(...JSON.parse(JSON.stringify(b.items || []))); return Promise.resolve({}); } };
+    vm.createContext(fe); const F = c => vm.runInContext(c, fe);
+    F("var DATA = { submissions: { mine: {} } }, USER = { personId: 'P-S' }, SHARED_SETTINGS = { limits: { cellMax: 5000 } };"); F(rd('js/learn.js'));
+    F("LEARN.tried.q1 = { typed: '7', ink: '', given: '7', ok: false }; LEARN.tried.q2 = { typed: '9', ink: '', given: '9', ok: true }; learnKeep_('q1', { name: 'Q1' }); learnKeep_('q2', { name: 'Q2' });");
+    if (sentItems.length !== 2) return 'js/learn.js learnKeep_ sent ' + sentItems.length + ' of 2 answers';
+    const B = require('./lib/backend-vm.js').book(), ctx = VM(), H = { events_log: ctx.$('ITEM_STORE_KINDS.events.columns'), items: ctx.$('ITEM_STORE_KINDS.items.columns') };
+    ctx.findSheet_ = at => { const n = at.names[0]; if (!B.tabs[n]) B.tabs[n] = Object.assign(B.sheet(n, H[n] ? [H[n].slice()] : []), { getParent: () => B.ss }); return B.tabs[n]; };
+    ctx.$(`submissionsAppend_('P-S', ${JSON.stringify(sentItems)}, Date.now()); submissionsAppend_('P-O', [{ id: Date.now() + '-zzzzzz', key: 'q3', answer: '1', verdict: 'wrong', at: Date.now() }], Date.now()); clearCache();`);
+    const mine = JSON.parse(ctx.$("JSON.stringify(submissionsBuild_('P-S', false, []).mine)"));
+    if (mine.q3) return 'submissionsBuild_ gives a person another\'s answer';
+    F('LEARN.tried = {}; LEARN.seeded = new Set(); DATA = { submissions: { mine: ' + JSON.stringify(mine) + ' } }; learnSeed_();');
+    const t = JSON.parse(F('JSON.stringify(LEARN.tried)'));
+    return !t.q1 || t.q1.ok !== false || t.q1.given !== '7' ? 'a wrong answer kept on one visit is not asked again on the next (got ' + JSON.stringify(t.q1) + ')'
+      : !t.q2 || t.q2.ok !== true ? 'a right answer kept on one visit is not known on the next (got ' + JSON.stringify(t.q2) + ')' : ''; },
   /* owner-worry: checks run in CI on every PR and push; Pages deploys only after Checks passed. */
   'ci-gates': () => { const c = rd('.github/workflows/checks.yml'), p = rd('.github/workflows/pages.yml');
     return !/^\s+pull_request:/m.test(c) || !/^\s+push:/m.test(c) ? 'checks.yml no longer runs on every PR and push' : !/workflow_run:[\s\S]*workflows: \[Checks\]/.test(p) || !/conclusion == 'success'/.test(p) ? 'pages.yml may deploy without green Checks' : ''; },
@@ -106,11 +136,21 @@ const C = {
   'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">' \+ W_\('name'\) \+ '<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than the one word "name" while a question is answered',
   /* persons (choose within what carers allow): a carer sets the child's allowance — the one action, gated to a grown-up who is the child's
      accepted parent, kept in the child's own `allows` cell (the only place it is). */
-  'carer-sets-allows': () => { const a = JSON.parse(rd('data/settings/kinds-posts/actions.json')).find(x => x.name === 'childAllows'), f = noComments(rd('backend/post-family.gs'));
+  'carer-sets-allows': () => { const a = JSON.parse(rd('data/settings/kinds-posts/actions.json')).find(x => x.name === 'childAllows');
     const cols = JSON.parse(rd('data/settings/kinds-ledger/columns.json')).people || [];
-    return !a || a.handler !== 'postChildAllows_' ? 'kinds-posts/actions.json has no childAllows → postChildAllows_'
-      : !/function postChildAllows_[\s\S]*?acceptedChildren\([\s\S]*?setCell\(t, row, 'allows'/.test(f) ? 'backend/post-family.gs postChildAllows_ writes allows without asking acceptedChildren'
-      : cols.indexOf('allows') === -1 ? 'the people tab has no allows column' : ''; },
+    if (!a || a.handler !== 'postChildAllows_') return 'kinds-posts/actions.json has no childAllows → postChildAllows_';
+    if (cols.indexOf('allows') === -1) return 'the people tab has no allows column';
+    /* run (cycle 7): a grown-up who does not look after the child is refused and the cell untouched; the carer's allowance is kept, a
+       question Find does not ask dropped, and allowsOf_ reads back exactly what was kept. */
+    return VM().$(`(() => { const bad = [], kid = { person_id: 'P-S', role: 'student', allows: '' }, ps = [kid, { person_id: 'P-C', role: 'client' }, { person_id: 'P-O', role: 'client' }];
+      jsonOut = x => x; clearCache = () => {}; findPerson = (e, id) => ps.find(p => p.person_id === id) || null;
+      acceptedChildren = id => id === 'P-C' ? [kid] : []; read = () => ({ rows: [kid] }); setCell = (t, r, c, v) => { r[c] = v; };
+      const f = DIGEST_TAG_FIELDS[0], want = JSON.stringify([{ field: f, value: 'Zz' }, { field: 'zz-no-such-question', value: 'Zz' }]);
+      postChildAllows_({ personId: 'P-O', childId: 'P-S', allows: want });
+      if (kid.allows) bad.push('postChildAllows_ lets a grown-up who does not look after the child set their allowance');
+      postChildAllows_({ personId: 'P-C', childId: 'P-S', allows: want });
+      const got = JSON.stringify(allowsOf_(kid)); if (got !== JSON.stringify([{ field: f, value: 'Zz' }])) bad.push('after their carer allowed ' + f + '=Zz the child keeps ' + got);
+      return bad.join('; '); })()`); },
   /* persons (a child chooses within it): the allowance reaches the child at sign-in and every record they are shown passes allowedFor_. */
   'child-within-allows': () => /allows: allowsOf_\(r\)/.test(noComments(rd('backend/dopost.gs'))) && /if \(u\) return allowedFor_\(x, u\)/.test(noComments(rd('js/access.js')))
     ? '' : 'the child is not sent allowsOf_ (backend/dopost.gs) or sees_ does not ask allowedFor_ (js/access.js)',
@@ -123,7 +163,8 @@ const C = {
   'lang-fallback': () => /typeof L\[key\] === 'string'\) \? L\[key\] : WORDS_FILE\[key\]/.test(rd('js/shared-country.js')) && /\(L && L\[w\]\) \|\| w/.test(rd('js/shared.js')) ? '' : 'a word missing in the chosen language no longer falls back to English',
   /* number (a first, and each next one): a count or order is worked out from a first and each next, never typed out; tools/english-words.js
      numbers each stage by its name, the unnumbered one the next after the highest. because: number */
-  'stage-from-name': () => /num = s => \+\(\/\\d\+\/\.exec\(s\)/.test(rd('tools/english-words.js')) && /num\(s\) \|\| top \+ 1/.test(rd('tools/english-words.js')) ? '' : 'tools/english-words.js no longer numbers a stage from its name and the next after the highest',
+  'stage-from-name': () => { const N = require('./english-words.js').stageNums(['KS3', 'GCSE', 'KS1', 'KS2']), want = { KS1: 1, KS2: 2, KS3: 3, GCSE: 4 };
+    return JSON.stringify(N) === JSON.stringify(Object.assign({}, ...Object.keys(N).map(k => ({ [k]: want[k] })))) ? '' : 'tools/english-words.js stageNums numbers KS3, GCSE, KS1, KS2 as ' + JSON.stringify(N) + ', not by name and the next after the highest'; },
   'allows-pills': () => { const s = noComments(rd('js/shell.js'));
     return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\+ allowsPart_\(\)/.test(s)
       && /STUFF\.filters\.map\(f => \(\{ field: f\.field, value: f\.value \}\)\)/.test(s) ? '' : "js/shell.js no longer offers a carer Find's choices as pill buttons for a child's allowance"; },
