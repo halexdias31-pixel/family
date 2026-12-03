@@ -20,7 +20,6 @@
   --sunk: #050505;
   --line: #242424;
   --line-soft: #171717;
-  /* the keeper's settled way (data/settings/choices.json): choices:colours. because: keeper */
   --ink: #e6e6e6;
   --dim: #999999;
   --faint: #858585;
@@ -46,6 +45,7 @@
   --fs-body:  var(--u0);
   --fs-title: var(--u1);
   --fs-small: max(var(--legible), var(--um2));
+  /* the keeper's settled way (data/settings/choices.json): choices:colours. because: keeper */
   --bg:        #000000;
   --green:     var(--good);   /* a subject. Reserved — nothing else uses it. */
   --coral:     var(--hue-0);
