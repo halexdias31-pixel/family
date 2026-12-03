@@ -168,6 +168,11 @@
     "say": "an item's steps in order (owner, 28 Nov): each its name, or its name, a new line and its note; listed under the item, the item ticked once as a whole"
    },
    {
+    "f": "again",
+    "type": "flag",
+    "say": "NO END (owner, 3 Dec; because: persons, a body needs things again and again with no end): an item done again and again; its Did you…? is answered and kept as a time (js/learn.js learnHabit_), the item never closed, asked again at once. The person makes an item so, or not, themselves (`do` docketAgain)"
+   },
+   {
     "f": "standing",
     "type": "flag",
     "say": "a standing line (owner, 28 Nov): never ticked, never gone, shown above everything, not open work (js/map.js dkSort_ `standing`)"
@@ -342,9 +347,19 @@
  },
  "card": {
   "because": "should",
-  "hide": ["id", "dates", "rdate", "exdate", "moved", "learnerId", "learners", "payerId", "tutorId", "placeId", "as", "swaps", "who", "picks", "pick", "marks", "markOn", "tracks", "rotate", "of", "chose", "choseOn", "weight", "standing", "runs", "kind"]
+  "hide": ["id", "again", "dates", "rdate", "exdate", "moved", "learnerId", "learners", "payerId", "tutorId", "placeId", "as", "swaps", "who", "picks", "pick", "marks", "markOn", "tracks", "rotate", "of", "chose", "choseOn", "weight", "standing", "runs", "kind"]
  },
  "do": [
+  {
+   "say": "NO END, CHOSEN BY THE PERSON (owner, 3 Dec; because: persons, each adult chooses their own way): their own item, one with no time and not a lesson, made one done again and again with no end, or made to end again (backend postDocketAgain_).",
+   "action": "docketAgain", "label": "No end", "who": "signedIn", "when": "id", "unless": ["again", "start", "learners", "tutorId"],
+   "send": { "itemId": "id" }, "set": { "again": true }
+  },
+  {
+   "say": "IT ENDS AGAIN: the same, undone by the person (owner, 3 Dec; because: persons).",
+   "action": "docketAgain", "label": "It ends", "who": "signedIn", "when": "again",
+   "send": { "itemId": "id" }, "set": { "again": false }
+  },
   {
    "say": "CHARGING (task, 1 Dec; because: should+persons): a lesson that owes (`owesPence`, worked out by backend postLessons_ from lessonMoneyPure_; none through another business) is ticked paid by the owner (postLessonPaid_, term invoice); the payer sees what they owe on the card, a child never.",
    "action": "lessonPaid",

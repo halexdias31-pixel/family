@@ -660,6 +660,25 @@ function postDocketImport_(body, action, began) {
   return postSavePerson_({ personId: target }, 'todo', cell);
 }
 
+/* NO END, CHOSEN BY THE PERSON (owner, 3 Dec; kinds.json docket `do` docketAgain): one of their own items, by its id, made one done again and
+   again with no end (`again`), or made to end again; nothing else in the cell changes. because: persons (a body needs things again and again, with no end; each adult chooses their own way) */
+function docketAgainPure_(raw, id, on) {
+  let t = null; try { t = JSON.parse(raw); } catch (e) { return null; }
+  if (!t || !Array.isArray(t.lists)) return null;
+  t = todoOneList_(t);
+  const it = [].concat(...t.lists.map(L => (Array.isArray(L.items) ? L.items : []))).find(x => x && S(x.id) === S(id));
+  if (!S(id) || !it) return null;
+  if (on) it.again = true; else delete it.again;
+  return JSON.stringify(t);
+}
+function postDocketAgain_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me || !S(me.person_id)) return refuse_('err-not-signed-in', 'not-signed-in');
+  const cell = docketAgainPure_(S(me.todo), body.itemId, TRUE_(body.again));
+  if (cell == null) return refuse_('err-not-found', 'not-found');
+  return postSavePerson_({ personId: S(me.person_id) }, 'todo', cell);
+}
+
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
    Siri Shortcuts, ChatGPT or Gemini; `&do=add&what=<words>` adds an undated one-off (no tick: owner, 1 Dec). The order is the
    site's (dkSort_, dkNowNextOf_, dkSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the

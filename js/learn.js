@@ -184,7 +184,10 @@ function learnHabit_(x) {
   if (!id || learnAsk_(x)) return null;
   const now = new Date().toISOString().slice(0, ISO_MIN_LEN), m = dkMin_(now), s = dkMin_(x.start);
   let occ = null;
-  if (s != null && x.rrule) { const o = dkOccur_(x, s, m); occ = o.length ? dkIso_(o[o.length - 1]) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
+  /* NO END (owner, 3 Dec; kinds.json docket `again`): the body needs it again and again with no end, so its answer never closes it: each answer is kept
+     (with its time, learnKeep_) as one more occurrence, and the next is the count of those kept, so the item is asked again at once. because: persons */
+  if (x.again) { const p = 'habit:' + x.kind + ':' + id + '@n'; occ = 'n' + Object.keys(LEARN.tried).filter(k => k.indexOf(p) === 0).length; }
+  else if (s != null && x.rrule) { const o = dkOccur_(x, s, m); occ = o.length ? dkIso_(o[o.length - 1]) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
   else if (dkRep_(x)) occ = dkOn_(now.replace('T', ' ')); /* because: word:time (things are in a place at a time, and change takes time) */
   else if (r === 'daily') occ = now.slice(0, ISO_DAY_LEN);
   else if (r === 'weekly') { const d = new Date(now.slice(0, ISO_DAY_LEN)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); occ = 'w' + d.toISOString().slice(0, ISO_DAY_LEN); } /* because: world:standards */
