@@ -94,7 +94,8 @@ function lessonTell_(saved, me, tutor) {
     dates: saved.dates.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: saved.totalPence / 100, requestedTutor: personDisplayName(tutor) }), // because: word:agree (persons agree to do things in return for something; time is limited), persons (the payer is told the figure agreed)
     personDisplayName(me), saved.id, true);
 }
-function postAddLesson_(body, action, began) {
+/* `quiet` (the booking inbox, owner 3 Dec): a booking the keeper enters through the inbox is told by the keeper himself, so nothing is sent. */
+function postAddLesson_(body, action, began, quiet) {
   const me = findPerson('', S(body.personId));
   if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
   if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
@@ -106,7 +107,7 @@ function postAddLesson_(body, action, began) {
   if (got.error) return jsonOut(got);
   const saved = lessonKeep_(got);
   if (!saved || !saved.id) return saved;
-  lessonTell_(saved, me, got.tutor);
+  if (!quiet) lessonTell_(saved, me, got.tutor);
   return jsonOut({ success: true, lesson: lessonForViewerPure_(saved, lessonViewAs_(me, saved) || 'payer') });
 }
 /* --- MAKE IT A LESSON (owner, 28 Nov): a Docket event of the asker's becomes a lesson, the same item (its id, title, times and repeats kept); it
