@@ -10,7 +10,7 @@ const ROLE_ALIASES = Object.fromEntries([].concat(...ROLE_IDS.map(r => (ROLES_.i
 const SEE_ROLES = ROLES_.see.roles;
 const ROLE_THREE_ = ROLES_.see.words;
 /* THE PERMISSION TIER A RANK HOLDS (actions.json `roles`); no rank is a guest. */
-/* because: should+persons (who may see and do what) */
+/* because: should.private+persons (who may see and do what) */
 function rankTier_(rank) {
   const id = ROLE_IDS.find(r => ROLES_.ids[r].rank === rank);
   return id ? ROLES_.ids[id].tier : ROLES_.guest.tier;
@@ -26,7 +26,7 @@ function mayWord_(what, tier, rank, isOwner) {
 }
 /* A PERSON'S RANK FROM THEIR RELATIONS, NEVER A LABEL (owner, 3 Dec: relations, not roles): one who answers for the site (`keeper`), else
    one who has agreed to teach (`teaches`), else one who looks after a child (`cares`), else one a carer looks after, a child (`cared`), else
-   one with no way to sign in (`signsIn` false), else an adult who signs in; each its role's rank, in `ids`' order of precedence. because: should+persons */
+   one with no way to sign in (`signsIn` false), else an adult who signs in; each its role's rank, in `ids`' order of precedence. because: should.private+persons */
 function relRank_(rel) {
   const by = f => ROLES_.ids[ROLE_IDS.find(r => ROLES_.ids[r].fact === f)].rank, x = rel || {};
   return x.keeper ? by('keeper') : x.teaches ? by('teacher') : x.cares ? by('carer') : x.cared ? by('child')
