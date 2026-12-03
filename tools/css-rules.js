@@ -13,7 +13,7 @@
      breaks mid-word   overflow-wrap: anywhere or word-break: break-all on any rule (a label read "Lesso n").
      no wrap in a track  display: grid or flex with no min-width: 0 and no overflow-wrap anywhere in the rule's children rule.
    A declaration that is meant may say so on its own line: a `css-ok: <reason>` comment after it. Out: one line per finding, then
-   `css-rules: N findings` per rule; --fail exits 1 on any. Read by tools/build.js. because: word:child+word:become (should asks that a child taught grows as much as possible) */
+   `css-rules: N findings` per rule; --fail exits 1 on any. Read by tools/build.js. because: should.grow (a person sees every page laid out the same) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -176,7 +176,7 @@ function offUnit(v) {
 }
 /* NOTHING OPENS IN PLACE (should, 2 Dec: the site changes what it shows only as what follows from a person's choice): every change on screen is a
    choice that narrows the view, as a chip does, so no <details>/<summary>, no fold or toggle state, and no rule that shows a thing on hover.
-   css/*.css, js/*.js and index.html are read; any finding fails, with no baseline. because: should (the site derives all that follows from the facts; a change after which it does not is not made) */
+   css/*.css, js/*.js and index.html are read; any finding fails, with no baseline. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made) */
 const REVEAL_JS = [[/<\/?(details|summary)\b/, '<details> or <summary>'], [/tag:\s*'(details|summary)'/, 'a details group'],
   [/addEventListener\(\s*'toggle'/, 'a toggle listener'], [/classList\.toggle\(/, 'a toggled class'], [/<\/?select\b|(tag|kind):\s*'select'/, 'a <select> drop-down (a chip row instead)'],
   [/classList\.(add|remove)\(\s*'(open|closed|is-open|collapsed|expanded|shown|folded)'/, 'an open/closed class'],

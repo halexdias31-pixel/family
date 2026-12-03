@@ -625,7 +625,7 @@ function bankHolidays(y) {
 
 
 /* ---------- daily trigger § */
-/* because: should (the site derives all that follows from the facts: a booking whose last time is past is finished) */
+/* because: should.true (the site derives all that follows from the facts: a booking whose last time is past is finished) */
 function closeFinishedJobs() {
   const t = read(TAB.jobs);
   const today = new Date(); today.setHours(0, 0, 0, 0);

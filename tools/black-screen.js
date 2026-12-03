@@ -2,7 +2,7 @@
 /* @family. — tools/black-screen.js DELETE THE FACTS, THE SITE DELETES ITSELF (owner, 2 Dec: "if I delete all the brute facts the whole site deletes
    itself — a black screen"). Opens the guest home twice on a phone: as built, it must show words; with data/settings/axioms.json emptied (FACTS as
    tools/facts-gate.js writes it from {}), it must show no words, no choice (button, link, field, picture) and a black background. Fails otherwise.
-   Run in CI with the kept checks. because: should (the site derives all that follows from the facts; a change after which it does not is not made) */
+   Run in CI with the kept checks. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made) */
 'use strict';
 const SB = require('./lib/site-browser.js');
 const gate = require('./facts-gate.js');

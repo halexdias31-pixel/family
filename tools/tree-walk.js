@@ -10,7 +10,7 @@
      - EVERY KIND REACHED: each kind the viewer holds is found by tapping chips from the first row (should: a person chooses their way
        through to what they want).
    `--prove` walks again with each break (an end said by a kind's name, the rows unsorted, a kind with no end) and fails unless caught.
-   because: should+persons */
+   because: should.still+persons */
 'use strict';
 const SB = require('./lib/site-browser.js');
 const DEPTH = 3, WIDE = 4;
@@ -36,7 +36,7 @@ async function walk(brk) {
         const chips = row ? [...row.querySelectorAll('button[data-do="filter"]')].map(b => ({ say: b.textContent.trim(), v: b.dataset.v, f: b.dataset.f })) : [];
         const heads = [...s.querySelectorAll('[data-do="pick"]')].map(h => h.textContent.trim());
         const ends = [...new Set(stuffItemsBuild_().map(x => endName_(x)).filter(Boolean))], words = typeof FACT_WORDS === 'object' ? FACT_WORDS : [];
-        /* each run of one facet's chips against rowOf_ (with the page's own sort, were it swapped). because: should+persons */
+        /* each run of one facet's chips against rowOf_ (with the page's own sort, were it swapped). because: should.now+persons */
         const runs = []; [...s.querySelectorAll('button[data-do="filter"]')].forEach(b => { const l = runs[runs.length - 1];
           if (l && l.f === b.dataset.f) l.v.push(b.dataset.v); else runs.push({ f: b.dataset.f, v: [b.dataset.v] }); });
         const all = stuffItemsBuild_(), fake = Array.prototype.sort; if (window.__sort) Array.prototype.sort = window.__sort;
@@ -55,7 +55,7 @@ async function walk(brk) {
       if (!path.length) {
         if (g.field !== 'kindEnd') bad.push('the first row asks ' + g.field + ', not what each thing is for (the ends)');
         else { const off = g.chips.map(c => c.say).filter(c => g.ends.indexOf(c) === -1); if (off.length) bad.push('first row: not an end: ' + off.join(', '));
-          /* every first-row label is a fact word (FACT_WORDS: its doing, "do" in Do again and again), never kind names. because: should */
+          /* every first-row label is a fact word (FACT_WORDS: its doing, "do" in Do again and again), never kind names. because: should.word */
           g.chips.forEach(c => { if (g.words.indexOf(c.say.toLowerCase().split(' ')[0]) === -1) bad.push('first row: not a fact word: ' + c.say); }); }
       }
       g.chips.filter(c => ID.test(c.say)).forEach(c => bad.push(at + ': chip shows an id: ' + c.say));

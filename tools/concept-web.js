@@ -262,7 +262,7 @@ function unfounded(concepts) {
 }
 function counters(d, concepts, asked) {
   const mapped = new Set(); concepts.forEach(c => c.statements.forEach(s => mapped.add(s)));
-  (d.webs || []).forEach(w => (w.concepts || []).forEach(c => (c.statements || []).forEach(s => mapped.add(s)))); // the subject webs' mappings, read at their source, not copied. because: should
+  (d.webs || []).forEach(w => (w.concepts || []).forEach(c => (c.statements || []).forEach(s => mapped.add(s)))); // the subject webs' mappings, read at their source, not copied. because: should.once
   let statements = 0; Object.keys(d.country).forEach(k => d.country[k].leaves.forEach(n => { if (!mapped.has(leafRef(COUNTRY, n.id))) statements++; }));
   let noReason = 0; concepts.forEach(c => c.needs.forEach(n => { if (!String(n.reason || '').trim()) noReason++; }));
   return {

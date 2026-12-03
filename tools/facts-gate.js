@@ -2,7 +2,7 @@
 /* @step fast — the brute facts the page stands on (owner, 2 Dec): data/settings/axioms.json's fact ids -> js/shared.js FACTS */
 /* @family. — tools/facts-gate.js THE SITE STANDS ON THE BRUTE FACTS (owner, 2 Dec: "if I delete all the brute facts the whole site deletes
    itself — a black screen"). Every build: the id of each fact in data/settings/axioms.json that says something -> js/shared.js FACTS; with none,
-   shell.js paints a black screen and loads nothing. tools/black-screen.js proves it. because: should (the site derives all that follows from the facts; a change after which it does not is not made) */
+   shell.js paints a black screen and loads nothing. tools/black-screen.js proves it. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT, blockInto, writeIfChanged } = require('./lib/gen.js');

@@ -7,13 +7,13 @@ const fs = require('fs'), path = require('path');
 const { ROOT, blockInto, writeIfChanged } = require('./lib/gen.js');
 const WF = path.join(ROOT, 'data/settings/words.json'), CORE = path.join(ROOT, 'js/core.js');
 const WJ = JSON.parse(fs.readFileSync(WF, 'utf8')), words = Object.assign({}, WJ.words || {});
-/* ONE TEXT, ONE KEY (because: should — the site uses each word in one sense only; said once): a text written under two keys is refused;
+/* ONE TEXT, ONE KEY (because: should.word — the site uses each word in one sense only; said once): a text written under two keys is refused;
    the second key goes in `aliases`, pointing at the first. */
 { const seen = {}, two = [];
   for (const [k, v] of Object.entries(WJ.words || {})) if (typeof v === 'string') { if (seen[v]) two.push(k + ' = ' + seen[v]); else seen[v] = k; }
   if (two.length) { console.error('words: one text under two keys (move the second to aliases): ' + two.join('; ')); process.exit(1); } }
 /* ONE SOURCE OF WORDS (owner, 3 Dec): a fact's own word is never typed here again; text_(key) gives it from the facts (W_).
-   because: should */
+   because: should.word */
 { const A = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'));
   const fact = new Set([].concat(A.base || [], Object.keys(require('./base-words.js').defines(A))));
   const dup = Object.entries(WJ.words || {}).filter(([k, v]) => typeof v === 'string' && fact.has(k) && v.toLowerCase() === k).map(([k]) => k);

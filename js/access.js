@@ -1,7 +1,7 @@
 /* @family. — js/access.js THE ONE ACCESS RULE (owner, 1 Dec: "make it all derived"; docs/root-plan.md). What a viewer may see is decided here
    and nowhere else: their role from their own record (`roleFor_`, data-who.js), the permissions rows (`can_`), each kind's `see` (kinds.json).
    The backend's gate is the real guard (it never sends a child's data to anyone but the child, parents, tutors, admins); this only decides
-   what is drawn of what was sent. because: should+world+persons (what is known about a person is theirs; keep helping: the site must last, so it pays for itself and obeys the law) */
+   what is drawn of what was sent. because: should.private+world+persons (what is known about a person is theirs; keep helping: the site must last, so it pays for itself and obeys the law) */
 
 const kindSee_ = k => ((((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[k] || {}).see || {});
 /* WHO A KIND OPENS TO: its `see.who` (or its find entry's), else its `audience` (kinds.json). No typed group says it (owner, 1 Dec). */

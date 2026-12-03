@@ -4,14 +4,14 @@
    On an iPhone 13 in jsdom (tools/lib/site-browser.js, the fixture payload: no real people), as each role (keeper, teacher, carer, child,
    guest): Find walked breadth-first, every pill on every row tapped to DEPTH taps, the @handle (settings) among them. On every screen
    reached, what is VISIBLE is held to the facts, each failure printed with the taps that reached it:
-     id      no pill or heading reads as an id or code                         because: should (each word in one sense only: a thing's own word)
-     twin    no two pills in one row share a label                             because: should (each thing one name)
-     fewest  no select, details, toggle, "More" or paging                      because: should (fewest things and steps)
-     lang    the language picker only in a signed-in person's settings (a guest reads the device's)  because: form+should (only what they need now)
-     price   a child sees no price                                             because: should+persons
-     still   once every request and repaint has settled, nothing changes untapped  because: should (nothing moves unless they chose it)
-     dead    every pill tapped leads somewhere or does something               because: should (fewest things)
-     raw     no pill says "[object …", "undefined", "null" or JSON (a nested value is its own pills)  because: form+should
+     id      no pill or heading reads as an id or code                         because: should.word (each word in one sense only: a thing's own word)
+     twin    no two pills in one row share a label                             because: should.word (each thing one name)
+     fewest  no select, details, toggle, "More" or paging                      because: should.now (fewest things and steps)
+     lang    the language picker only in a signed-in person's settings (a guest reads the device's)  because: form+should.now (only what they need now)
+     price   a child sees no price                                             because: should.private+persons
+     still   once every request and repaint has settled, nothing changes untapped  because: should.still (nothing moves unless they chose it)
+     dead    every pill tapped leads somewhere or does something               because: should.now (fewest things)
+     raw     no pill says "[object …", "undefined", "null" or JSON (a nested value is its own pills)  because: form+should.word
      form    (owner, 3 Dec) no heading or label over a pill or row (h1–h6, b, strong outside a reading's or question's words; any
              mark in a row that is not a pill); every pill one shape and one size of word; a pill filled exactly when chosen or said
              (aria-pressed), an undo (×) always filled; pill-only rows of one end run on as one; nothing hidden that holds a pill   because: form
@@ -23,7 +23,7 @@
      wait    while a request a person asked for is pending: exactly one waiting pill, last in its path, and every other pill says what it
              says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: form+world (every pill; each change takes time)
      box     every typing box says inside it what to type (a placeholder), with no label or words beside it   because: form
-     again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: form+should (fewest)
+     again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: form+should.now (fewest)
      icon    no bullet, tick, cross, arrow, dingbat or emoji in any words seen (a pill says what it is in words)   because: form
      mark    the "@f." mark at the top is a pill like every other, never a picture                         because: form
    AND TWO DIRECT ROUTES (owner, 3 Dec: the Docket and an opened question were where the screens broke, and no walk reached them):
@@ -31,9 +31,9 @@
              no facet pill with the list (facet); every task one pill in the one row, nothing else in it, none opened as a card (mould); no
              answer area (ans); every label a task's own name, then when it can start (label); one tap fills it at once (fill) and it stays
              filled where it stood, nothing changing places (stay); a tap on a filled one empties it (back); nothing moves after settle
-             (still)                                                                                 because: form+should+persons (every pill; nothing moves unless chosen)
+             (still)                                                                                 because: form+should.still+persons (every pill; nothing moves unless chosen)
      question  as a child, one question of every subject the library holds, opened by itself: its answer area, a typing box and a drawing
-             surface (answer); no ids, no price, nothing moves after settle                         because: should+persons
+             surface (answer); no ids, no price, nothing moves after settle                         because: should.private+persons
      parts   as a child, one question of every kind (text, svg figure, image in its words and as its figure, shared words over parts, table,
              choices, mark scheme): each image, svg and block of words once (twice); the parts in the paper's order (order)   because: form
    place     on every screen, no action (a submit, a new record) or toggle (dk-did, lang) pill in the path or next-choice rows; every
@@ -208,7 +208,7 @@ async function walkRole(role, brk) {
 const day0 = () => new Date().toISOString().slice(0, 10);
 const DK = { simple: 'Water plants', steps: 'Morning block', rep: 'Tidy desk', again: 'Drink water', once: 'Post letter', lesson: 'Pat · Maths' };
 /* A LESSON THE KEEPER NEITHER LEARNS NOR TEACHES (owner, 3 Dec: every lesson is a task at its time on the Docket of each person it is for, the
-   keeper by answering for the site): the `lessons` answer as postLessons_ sends it to him, made of neutral fixture names. because: holds+should */
+   keeper by answering for the site): the `lessons` answer as postLessons_ sends it to him, made of neutral fixture names. because: holds+should.private */
 const dkLesson = () => ({ success: true, lessons: [{ id: 'L-w1', title: DK.lesson, start: new Date(Date.now() + 6 * 864e5).toISOString().slice(0, 10) + 'T18:00', minutes: 60, subject: 'Maths', learnerId: 'P-w1', tutorId: 'P-w2', as: 'admin' }] });
 const dkCell = () => ({ cycle: ['06:00', '12:00', '18:00'], plans: [{ id: 'pa', name: 'Plan A', files: [] }], lists: [{ name: 'Docket', items: [
   { id: 'd1', title: DK.simple }, { id: 'd2', title: DK.steps, steps: ['Stretch', 'Read'], tracks: ['2@06:00=pa', '2@12:00=pa', '2@18:00=pa'] },
