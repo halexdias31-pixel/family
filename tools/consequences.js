@@ -124,8 +124,8 @@ const C = {
      is written by the backend (submissionsAppend_ on an in-memory sheet), read back as that person's own (submissionsBuild_ `mine`, nobody
      else's), and seeds the next visit (learnSeed_): the wrong one stands wrong, so it is asked again, the right one right. because: should+persons */
   /* persons (a body needs food, rest and movement again and again, with no end; owner, 3 Dec), run: the person makes their own Docket item one
-     with no end (backend docketAgainPure_, every other item left as it was); its Did you…? answered through the page's own answer path
-     (learnKeyOf_, learnGiven_, learnKeep_, as js/shell.js DO_.answer) is kept with its time, and the item is still there, asked again at once. */
+     with no end (backend docketAgainPure_, every other item left as it was); its circle (I did it, js/learn.js dkDid_) is kept with its
+     time, and the item is still there, ready again at once; a one-off said is taken back by a second tap. */
   'no-end': () => { const ctx = VM(), cell = JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ id: 'a1', title: 'Zz' }, { id: 'a2', title: 'Yy' }] }] });
     const out = JSON.parse(ctx.$('docketAgainPure_(' + JSON.stringify(cell) + ', "a1", true)') || 'null'), items = out && out.lists[0].items;
     if (!items || items.length !== 2 || items[0].again !== true || items[1].again) return 'backend docketAgainPure_ does not make only that item one with no end';
@@ -133,15 +133,30 @@ const C = {
     const vm = require('vm'), sent = [], fe = { console: { log() {}, warn() {}, error() {} }, CSS: { escape: x => x },
       document: { addEventListener() {}, querySelector: () => ({ value: 'yes' }) }, api: b => { sent.push(...JSON.parse(JSON.stringify(b.items || []))); return Promise.resolve({}); } };
     vm.createContext(fe); const F = c => vm.runInContext(c, fe);
-    F("var DATA = { submissions: { mine: {} } }, USER = { personId: 'P-S' }, SHARED_SETTINGS = { limits: { cellMax: 5000 } }, ISO_MIN_LEN = 16, ISO_DAY_LEN = 10;"
-      + "var KINDS_ = () => ({ docket: {} }), text_ = (k, o) => 'Did you ' + o.what + '?', esc = x => String(x), dkMin_ = () => null, dkRep_ = () => false;"); F(rd('js/learn.js'));
-    F('var X = Object.assign({ kind: "docket" }, ' + JSON.stringify(items[0]) + ');');
+    F("var DATA = { submissions: { mine: {} } }, USER = { personId: 'P-S' }, SHARED_SETTINGS = { limits: { cellMax: 5000 }, noticeMs: 1000, days: [[0,'Monday'],[1,'Tuesday'],[2,'Wednesday'],[3,'Thursday'],[4,'Friday'],[5,'Saturday'],[6,'Sunday']] }, ISO_MIN_LEN = 16, ISO_DAY_LEN = 10;"
+      + "var KINDS_ = () => ({ docket: { list: { order: {} } } }), text_ = (k, o) => k + (o && o.what ? ':' + o.what : ''), esc = x => String(x), pickKey_ = x => x.kind + ':' + x.id, painted = 0, paint = () => { painted++; }, timers = [], setTimeout = (f, ms) => timers.push([f, ms]);");
+    F(rd('js/shared-time.js')); F(rd('js/learn.js'));
+    F('var X = Object.assign({ kind: "docket" }, ' + JSON.stringify(items[0]) + '), Y = { kind: "docket", id: "a2", title: "Yy" }, stuffItemsBuild_ = () => [X, Y];');
+    /* the Docket is said, never answered: no typing box, no drawing surface, on the list or the chosen item; one circle per row. because: persons */
+    if (/ans-box|ans-pad/.test(F('learnAnswerPart_(X) + dkListPart_([X, Y])'))) return 'a Docket item shows the learning answer area';
+    if ((F('dkListPart_([X, Y])').match(/data-do="dk-did"/g) || []).length !== 2) return 'a Docket task with nothing inside is not said by one tap on its pill';
+    if (!/data-do="pick"/.test(F('dkListPart_([Object.assign({ steps: ["a"] }, Y)])')) || !/data-do="dk-did"/.test(F('dkDidPill_(Object.assign({ steps: ["a"] }, Y))'))) return 'a Docket task with steps is not chosen first, then said by its last pill';
     const k1 = F('learnKeyOf_(X)');
-    if (!/ans-box/.test(F('learnAnswerPart_(X)'))) return 'js/learn.js does not ask a no-end item Did you…?';
-    F('(() => { const el = { dataset: { k: learnKeyOf_(X) } }, g = learnGiven_(el, X); LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, X); })()');
-    if (sent.length !== 1 || sent[0].key !== k1 || !(sent[0].at > 0)) return 'the answer to a no-end item is not kept with its time (sent ' + JSON.stringify(sent) + ')';
-    const k2 = F('learnKeyOf_(X)');
-    return k2 === k1 || !/ans-box/.test(F('learnAnswerPart_(X)')) ? 'a no-end item answered is closed, not asked again at once' : ''; },
+    F('dkDid_(learnKeyOf_(X))');
+    if (sent.length !== 1 || sent[0].key !== k1 || !(sent[0].at > 0)) return 'the circle of a no-end item does not keep its answer with its time (sent ' + JSON.stringify(sent) + ')';
+    if (F('learnKeyOf_(X)') === k1) return 'a no-end item answered is closed, not ready again at once';
+    /* a one-off: said, its tick shows at once and the row holds, unchanged, for the cited noticing time, then leaves; nothing else moves;
+       a tap while it holds takes it back (`back`). because: persons (noticing takes time; world:attention) */
+    const ky = F('learnKeyOf_(Y)'); F('timers.length = 0; dkDid_(learnKeyOf_(Y))');
+    if (!/aria-pressed="true"[^>]*>✓/.test(F('dkListPart_([Y])'))) return 'a tapped Docket row does not show its tick at once';
+    if (F('timers.length') !== 1 || F('timers[0][1]') !== F('SHARED_SETTINGS.noticeMs')) return 'a tapped Docket row does not hold for the cited noticing time';
+    if (/transition|animation|@keyframes/.test(rd('css/020-base.css').split('A DOCKET TASK')[1] || '')) return 'a Docket row moves';
+    F('timers[0][0]()');
+    if (/data-do/.test(F('dkListPart_([Y])'))) return 'a tapped Docket row is not gone after its hold';
+    F('dkDid_(learnKeyOf_(Y)); dkDid_(learnKeyOf_(Y))');
+    return sent.length !== 4 || sent[3].key !== ky || sent[3].verdict !== 'back' || F('!!LEARN.tried[learnKeyOf_(Y)]') ? 'tapping a held row again does not take it back' : ''; },
+  /* should (every choice is about the things themselves): one person's own list (a kind with `list.order`) is never split by a facet (js/shell.js paint `listed`). */
+  'docket-no-facet': () => /listed = items\.length > 0 && items\.every\(dkListed_\), f = items\.length > 1 && !listed/.test(rd('js/shell.js')) ? '' : 'js/shell.js may ask a facet over the Docket',
   'learn-seed': () => { const vm = require('vm'), sentItems = [], fe = { document: { addEventListener() {} }, console: { log() {}, warn() {}, error() {} },
       api: b => { sentItems.push(...JSON.parse(JSON.stringify(b.items || []))); return Promise.resolve({}); } };
     vm.createContext(fe); const F = c => vm.runInContext(c, fe);

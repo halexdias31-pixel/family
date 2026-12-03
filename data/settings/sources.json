@@ -29,6 +29,7 @@
     "says": "Reading distance and letter size: phones are held ~32-36cm from the eye (Bababekova et al. 2011, Optom Vis Sci 88(7):795); desk screens sit 50-100cm away (ANSI/HFES 100-2007; OSHA computer workstations eTool); fluent reading needs an x-height above the critical print size of ~0.2deg of visual angle (Legge & Bigelow 2011, J Vision 11(5):8).",
     "source": "vision science and ergonomics standards"
   },
+  "world:attention": {"says": "How long a change on screen takes to be noticed: a change is noticed within 1 s (Nielsen 1993, Usability Engineering, ch. 5 response-time limits: 0.1 s feels instant, 1.0 s is the limit for the flow of thought to stay with what changed; Card, Moran & Newell 1983, The Psychology of Human-Computer Interaction: a perceptual cycle ~100 ms, an eye fixation ~230 ms).", "source": "human-computer interaction research"},
   "world:touch": {
     "says": "A fingertip touching a screen makes a roughly elliptical contact area about 10-14mm across, longer along the finger (Wang & Ren 2009, CHI 'Empirical evaluation for finger input properties in multi-touch interaction'; Dandekar, Raju & Srinivasan 2003, J Biomech Eng 125:682).",
     "source": "human-computer interaction research"

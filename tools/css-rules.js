@@ -10,6 +10,7 @@
      round, unbounded  a pill radius (--r-round or a literal over 99) on a rule that bounds no height with a token: a box that grows
                        with its words becomes a disc (the grey disc, 30 Nov).
      over the answer   position: absolute or fixed under a question, answer or card selector: nothing may sit on the answer area.
+     breaks mid-word   overflow-wrap: anywhere or word-break: break-all on any rule (a label read "Lesso n").
      no wrap in a track  display: grid or flex with no min-width: 0 and no overflow-wrap anywhere in the rule's children rule.
    A declaration that is meant may say so on its own line: a `css-ok: <reason>` comment after it. Out: one line per finding, then
    `css-rules: N findings` per rule; --fail exits 1 on any. Read by tools/build.js. because: word:child+word:become (should asks that a child taught grows as much as possible) */
@@ -58,6 +59,8 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
       if (/^(width|height|max-width|max-height)$/.test(d.p) && !tokenOnly(d.v)) say(r, 'fixed size', d);
       if (/^(padding|margin|gap|row-gap|column-gap|border-radius|font-size|line-height|top|right|bottom|left)(-|$)/.test(d.p) && !/^font$/.test(d.p) && !tokenOnly(d.v)) say(r, 'literal size', d);
       if ((d.p === 'white-space' && /nowrap/.test(d.v)) || (d.p === 'text-overflow' && /ellipsis/.test(d.v))) say(r, 'clipped text', d);
+      /* NEVER MID-WORD (owner, 3 Dec: a pill read "Lesso n"): a word breaks only when it alone is wider than the line. because: persons */
+      if ((d.p === 'overflow-wrap' || d.p === 'word-wrap') && /anywhere/.test(d.v) || d.p === 'word-break' && /break-all|break-word/.test(d.v)) say(r, 'breaks mid-word', d);
       if (d.p === 'position' && /absolute|fixed/.test(d.v) && /(\.qwhole|\.qp-|\.ans-|answer|question|\.mc-)/.test(r.sel)) say(r, 'over the answer', d);
     });
     const rad = has('border-radius');
