@@ -312,7 +312,7 @@ function dkPillText_(it, now, names) {
 /* choices:docket-order */
 function dkOrder_(items, shown, now) {
   const day = String(now || '').slice(0, ISO_DAY_LEN), t = dkMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T'));
-  const at = i => { const it = items[i]; if (dkEv_(it)) { const k = dkSlot_(it, String(now).replace('T', ' ')); return k ? dkMin_(k) : null; } /* each task at its time (word:time). because: site.holds+persons */
+  const at = i => { const it = items[i]; if (dkEv_(it)) { const k = dkSlot_(it, String(now).replace('T', ' ')); return k ? dkMin_(k) : null; } /* a thing at its time. because: site.holds+persons */
     return it && /^\d\d:\d\d$/.test(String(it.time || '')) ? dkMin_((it.date || day) + 'T' + it.time) : null; };
   const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's thing, its words and time) */
   return fixed.filter(i => at(i) <= t).concat(rest, fixed.filter(i => at(i) > t));
