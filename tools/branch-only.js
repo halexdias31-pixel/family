@@ -25,9 +25,12 @@ function count(ROOT) {
   ls('css').filter(f => /\.css$/.test(f)).forEach(f => rd(f).replace(/\/\* generated:scale[\s\S]*?\n\n/, '').split('\n').forEach((l, i) => {
     if (/^\s*--[\w-]+\s*:\s*[^;]*(#[0-9a-f]{3,8}\b|rgba?\(|\b\d*\.?\d+(px|rem|em|ms|vh|vw)\b)/i.test(l) && !/because/.test(l)) out.push('css: ' + f + ':' + (i + 1) + ' ' + l.trim().slice(0, 80));
   }));
+  const SRC = JSON.parse(rd('data/settings/sources.json') || '{}'), SOURCED = new Set();
+  [SRC, A].forEach(O => Object.keys(O).forEach(k => Object.keys((O[k] && O[k].data) || {}).forEach(g => SOURCED.add(g))));
   /* 4. HAND NUMBERS IN SETTINGS: a number with no `because`/`source` on it or above it, and no `sources` entry beside it */
   ['settings', 'laws', 'brand', 'shop', 'marking', 'one-place'].map(f => 'data/settings/' + f + '.json').concat(ls('data/settings/kinds').filter(f => /\.json$/.test(f))).forEach(f => {
     let J = null; try { J = JSON.parse(rd(f)); } catch (e) { return; }
+    if (SOURCED.has(f)) return; /* the whole file is one source's: a world source's `data`, or a fact's (the keeper's own) */
     (function walkJ(o, p, src) { const sv = o.sources || {}, own = src || !!(o.because || o.source || o._source);
       for (const k in o) { if (k === 'sources') continue; const v = o[k], ok = own || k in sv;
         if (v && typeof v === 'object') walkJ(v, p + '.' + k, ok); else if (typeof v === 'number' && !ok) out.push('setting: ' + f.replace('data/settings/', '') + p + '.' + k + ' = ' + v); } })(J, '', false);
