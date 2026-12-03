@@ -108,6 +108,25 @@ const C = {
   /* learn / purpose (each person becomes more able across visits), run end to end (cycle 7): an answer pressed in the page (js/learn.js learnKeep_)
      is written by the backend (submissionsAppend_ on an in-memory sheet), read back as that person's own (submissionsBuild_ `mine`, nobody
      else's), and seeds the next visit (learnSeed_): the wrong one stands wrong, so it is asked again, the right one right. because: should+persons */
+  /* persons (a body needs food, rest and movement again and again, with no end; owner, 3 Dec), run: the person makes their own Docket item one
+     with no end (backend docketAgainPure_, every other item left as it was); its Did you…? answered through the page's own answer path
+     (learnKeyOf_, learnGiven_, learnKeep_, as js/shell.js DO_.answer) is kept with its time, and the item is still there, asked again at once. */
+  'no-end': () => { const ctx = VM(), cell = JSON.stringify({ v: 1, lists: [{ name: 'Docket', items: [{ id: 'a1', title: 'Zz' }, { id: 'a2', title: 'Yy' }] }] });
+    const out = JSON.parse(ctx.$('docketAgainPure_(' + JSON.stringify(cell) + ', "a1", true)') || 'null'), items = out && out.lists[0].items;
+    if (!items || items.length !== 2 || items[0].again !== true || items[1].again) return 'backend docketAgainPure_ does not make only that item one with no end';
+    if (JSON.parse(ctx.$('docketAgainPure_(' + JSON.stringify(JSON.stringify(out)) + ', "a1", false)')).lists[0].items[0].again) return 'docketAgainPure_ does not let the item end again';
+    const vm = require('vm'), sent = [], fe = { console: { log() {}, warn() {}, error() {} }, CSS: { escape: x => x },
+      document: { addEventListener() {}, querySelector: () => ({ value: 'yes' }) }, api: b => { sent.push(...JSON.parse(JSON.stringify(b.items || []))); return Promise.resolve({}); } };
+    vm.createContext(fe); const F = c => vm.runInContext(c, fe);
+    F("var DATA = { submissions: { mine: {} } }, USER = { personId: 'P-S' }, SHARED_SETTINGS = { limits: { cellMax: 5000 } }, ISO_MIN_LEN = 16, ISO_DAY_LEN = 10;"
+      + "var KINDS_ = () => ({ docket: {} }), text_ = (k, o) => 'Did you ' + o.what + '?', esc = x => String(x), dkMin_ = () => null, dkRep_ = () => false;"); F(rd('js/learn.js'));
+    F('var X = Object.assign({ kind: "docket" }, ' + JSON.stringify(items[0]) + ');');
+    const k1 = F('learnKeyOf_(X)');
+    if (!/ans-box/.test(F('learnAnswerPart_(X)'))) return 'js/learn.js does not ask a no-end item Did you…?';
+    F('(() => { const el = { dataset: { k: learnKeyOf_(X) } }, g = learnGiven_(el, X); LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, X); })()');
+    if (sent.length !== 1 || sent[0].key !== k1 || !(sent[0].at > 0)) return 'the answer to a no-end item is not kept with its time (sent ' + JSON.stringify(sent) + ')';
+    const k2 = F('learnKeyOf_(X)');
+    return k2 === k1 || !/ans-box/.test(F('learnAnswerPart_(X)')) ? 'a no-end item answered is closed, not asked again at once' : ''; },
   'learn-seed': () => { const vm = require('vm'), sentItems = [], fe = { document: { addEventListener() {} }, console: { log() {}, warn() {}, error() {} },
       api: b => { sentItems.push(...JSON.parse(JSON.stringify(b.items || []))); return Promise.resolve({}); } };
     vm.createContext(fe); const F = c => vm.runInContext(c, fe);

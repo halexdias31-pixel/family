@@ -214,6 +214,11 @@
   "feature": true
  },
  {
+  "name": "docketAgain",
+  "handler": "postDocketAgain_",
+  "roles": "signedIn"
+ },
+ {
   "name": "docketAddress",
   "handler": "postDocketAddress_",
   "roles": [
