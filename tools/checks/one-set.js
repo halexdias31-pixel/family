@@ -2,7 +2,7 @@
    see a record is one set check, data/settings/roles.js inSet_ (its relations from reachOf_, a viewer's part from partOf_), on both sides.
    Fails when backend/ or js/ decides what a viewer sees by a branch per relation or rank of its own: a rank compared to a role word, a see
    word tested one at a time, or a part chosen by its own chain of relations. The generated copies of roles.js (backend/constants.gs,
-   js/core.js) hold the one rule and are skipped. Run in-process by tools/check.js, which also proves each break is caught. because: should */
+   js/core.js) hold the one rule and are skipped. Run in-process by tools/check.js, which also proves each break is caught. because: should.private */
 'use strict';
 const GEN = /^(backend\/constants\.gs|js\/core\.js|js\/kinds\.js)$/;
 const BRANCH = [

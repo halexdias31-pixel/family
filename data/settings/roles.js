@@ -30,19 +30,18 @@ function relRank_(rel) {
     : x.signsIn === false ? ROLES_.ids[ROLE_IDS.find(r => ROLES_.ids[r].signIn === false)].rank : ROLES_.ids[ROLES_.default].rank;
 }
 /* THE ONE SET RULE (owner, 3 Dec; fact `should`): a person sees a thing only if they are in its set. `about`: the ids the thing is about or
-   made by; `reach`: the viewer's relations as { id: [relation, ...] } (`self`, `carer` of a child, `teacher` of one they teach; reachOf_);
-   `via`: the relations the thing's set takes in (its kind's see words: self, family is carer, staff is teacher). The keeper is in every set
-   (answering for the site), said by the caller once. One check for every relation, both sides (tools/checks/one-set.js). because: should */
-const SET_WORDS_ = { self: 'self', family: 'carer', staff: 'teacher', carer: 'carer', teacher: 'teacher' };
+   made by; `reach`: the viewer's relations as { id: [relation, ...] } (reachOf_), each named by its kind's see word: `self`, `family` (a
+   carer of a child), `staff` (a teacher of one they teach); `via`: the see words the thing's set takes in. The keeper is in every set
+   (answering for the site), said by the caller once. One check for every relation, both sides (tools/checks/one-set.js). because: should.private */
 function reachOf_(self, cares, teaches) {
   const r = {}, put = (ids, how) => [].concat(ids || []).map(String).forEach(id => { if (id && (r[id] = r[id] || []).indexOf(how) === -1) r[id].push(how); });
-  put(self, 'self'); put(cares, 'carer'); put(teaches, 'teacher');
+  put(self, 'self'); put(cares, 'family'); put(teaches, 'staff');
   return r;
 }
 function inSet_(about, reach, via) {
-  const rel = [].concat(via || []).map(w => SET_WORDS_[String(w).trim().toLowerCase()]).filter(Boolean);
+  const rel = [].concat(via || []).map(w => String(w).trim().toLowerCase());
   return [].concat(about || []).map(String).some(id => ((reach || {})[id] || []).some(h => rel.indexOf(h) !== -1));
 }
 /* THE PART A VIEWER'S FIELDS SERVE (settings.json roles.serves), from their relations alone: the keeper, else one who teaches, else a child,
-   else an adult (a carer or one who looks after themself); signed out, none. because: should */
+   else an adult (a carer or one who looks after themself); signed out, none. because: should.private */
 const partOf_ = rel => !rel ? '' : rel.keeper ? 'admin' : rel.teaches ? 'tutor' : rel.child ? 'student' : 'client';

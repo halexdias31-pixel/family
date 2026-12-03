@@ -666,7 +666,7 @@ function siblingsOf(personId) {
 /* ---------- WHO A SIGNED-IN PERSON MAY SEE (386; one set rule, owner 3 Dec): a person's record is in the set of each person who shares a
    lesson's set with them, from relations alone, never a rank: themself; the children they look after; in each booked lesson, its teachers see
    its learners and their carers, and its learners and their carers see its teachers. null is "no rule": nobody signed in, or the keeper (in
-   every set). Otherwise a set of ids. because: should */
+   every set). Otherwise a set of ids. because: should.private */
 function seesWhom_(me) {
   if (!me || !S(me.person_id)) return null;
   if (whoMay_(me, 'admin')) return null;
