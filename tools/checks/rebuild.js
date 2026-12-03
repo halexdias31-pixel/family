@@ -26,7 +26,7 @@ function parts(tracked) {
 }
 /* (d) a data file is traced when a source names it (or a folder above it) as its `data`, or a tool names its path, a folder above it, or its file name. */
 function dataUntraced(tracked, extra) {
-  const tools = tracked.filter(f => /^tools\/.*\.(js|py)$/.test(f)).map(rd).join('\n'), S = new Set();
+  const tools = tracked.filter(f => /^tools\/.*\.(js|py)$/.test(f) && f !== 'tools/checks/rebuild.js').map(rd).join('\n'), S = new Set();
   ['data/settings/sources.json', 'data/settings/axioms.json'].forEach(f => { let O = {}; try { O = JSON.parse(rd(f)); } catch (e) {}
     Object.keys(O).forEach(k => Object.keys((O[k] && O[k].data) || {}).forEach(g => S.add(g))); });
   const named = p => S.has(p) || ["'", '"', '`'].some(q => tools.includes(q + p)) || tools.includes(p + '/') || tools.includes(p + "'");
@@ -41,6 +41,7 @@ module.exports = {
     const P = parts(tracked), pl = plant || {}, out = [];
     const n = { branch: P.branch + (pl.branch || 0), unchecked: P.unchecked.length + (pl.bullet ? 1 : 0), untraced: P.untraced + (pl.literal || 0),
       data: pl.data ? dataUntraced(tracked, [pl.data]) : P.data };
+    if (pl.data && n.data > P.data) out.push('data: ' + pl.data + ' is neither a source\'s nor made by a tool');
     Object.keys(CEIL).forEach(k => { if (n[k] > CEIL[k]) out.push(k + ': ' + n[k] + ' (may not exceed ' + CEIL[k] + ')'); });
     const left = Object.keys(CEIL).filter(k => n[k] > 0).map(k => k + ' ' + n[k]);
     if (!plant && left.length) console.log('rebuild: not yet whole: ' + left.join(', ') + (P.unchecked.length ? '; e.g. ' + P.unchecked[0] : ''));
