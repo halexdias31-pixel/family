@@ -1,5 +1,5 @@
 {
-  "_about": "WORLD SOURCES (owner, 2 Dec): the named sources of world measurements, cited in tags as because: world:<source>. Not facts: where facts are read from. `data` (owner, 3 Dec: one way for outside facts): each file or glob in data/ whose values come from this source, mapped to the job that fetches it again by itself (a tool a scheduled workflow or the nightly build runs), or to `fixed: <why>` when the source itself never changes it (a statute, a published edition); tools/outside-facts.js fails CI on an outside file no source names, or a job that never runs by itself.",
+  "_about": "WORLD SOURCES (owner, 2 Dec): the named sources of world measurements, cited in tags as because: world:<source>. Not facts: where facts are read from. `data` (owner, 3 Dec: one way for outside facts): each file or glob in data/ whose values come from this source, mapped to the job that fetches it again by itself (a tool a scheduled workflow or the nightly build runs), or to `fixed: <why>` when the source itself never changes it (a statute, a published edition); tools/checks/outside-facts.js fails CI on an outside file no source names, or a job that never runs by itself.",
   "world:isced": {
     "says": "School levels and ages.",
     "source": "data/settings/isced.json (UNESCO ISCED)",
