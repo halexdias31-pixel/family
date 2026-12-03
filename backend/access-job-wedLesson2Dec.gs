@@ -6,7 +6,7 @@ const WED_LESSON = { id: 'L-P012-WE', learnerId: 'P012', learnerIds: ['P013'], p
 function wedLessonWrong_() {
   const x = allLessons_().find(y => S(y.ls.id) === WED_LESSON.id);
   if (!x) return 'no lesson ' + WED_LESSON.id;
-  const ls = x.ls;
+  const ls = lessonFlatPure_(x.ls);
   return S(ls.learnerId) === WED_LESSON.learnerId && (ls.learners || []).join() === 'P012,P013' && ls.varies === true && S(ls.rrule) === WED_LESSON.rrule
     && S(ls.start) === WED_LESSON.start && N(ls.minutes) === WED_LESSON.minutes && S(ls.payerId) === WED_LESSON.payerId && lessonOursPure_(ls)
     && (ls.seatPence || []).length === 2 ? '' : 'lesson ' + WED_LESSON.id + ' not as stated';

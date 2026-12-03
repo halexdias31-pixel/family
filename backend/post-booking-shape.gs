@@ -61,11 +61,11 @@ function lessonShape_(me, body, it, opts) {
   /* LEARNERS THAT VARY EACH WEEK (owner, 30 Nov): every possible learner held; one lesson priced for 1, 2, … of them by the same rules, each
      session then priced by who came (lessonSessionPure_); the booking's own figures are for everyone, the default. */
   const varies = TRUE_(body.varies || it.varies) && group.length > 1;
-  let seat = null;
+  let seat = null, money = {};
   if (varies && ours) {
     const each = group.map((g, i) => (i ? lessonPrice_(pb, tutor, dates, minutes, i + 1) : price));
     if (each.some(x => !x)) return { error: 'That lesson could not be priced.' };
-    seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {}, seatPence: each.map(x => x.perLessonPence), seatPayPence: each.map(x => Math.round(x.tutorPayPence / dates.length)) };
+    seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {} }, money = { seatPence: each.map(x => x.perLessonPence), seatPayPence: each.map(x => Math.round(x.tutorPayPence / dates.length)) };
     price = each[each.length - 1];
   } else if (varies) seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {} };
   const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);
@@ -74,7 +74,9 @@ function lessonShape_(me, body, it, opts) {
     tutorId: S(tutor.person_id), learnerId: S(learner.person_id), learners: group.map(x => S(x.person_id)), payerId: S(payer.person_id), through, placeId: place ? S(place.id) : '',
     subject: S(body.subject || it.subject).slice(0, LINE_MAX), level: S(body.level || it.level).slice(0, TAG_MAX),
     venue: lsVenue, room: lsRoom, meet,
-    paid: {}, bookedAt: now }, ours ? { totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence } : {}, seat || {});
+    paid: {}, bookedAt: now }, seat || {});
+  /* ITS MONEY IS ITS AGREEMENT'S (booking.gs agreementMoney_): set to those who agreed, never a child. because: site.holds+keeper */
+  if (ours) ls.agreement = Object.assign({ set: agreementSet_(ls), totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence }, money);
   if (!S(ls.title)) ls.title = ('Lesson ' + S(ls.subject)).trim().slice(0, LINE_MAX); // because: should.now (a title only as long as a line needs)
   return { ls, tutor, learner };
 }
