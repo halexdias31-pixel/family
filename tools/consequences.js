@@ -115,6 +115,12 @@ const C = {
   'child-within-allows': () => /allows: allowsOf_\(r\)/.test(noComments(rd('backend/dopost.gs'))) && /if \(u\) return allowedFor_\(x, u\)/.test(noComments(rd('js/access.js')))
     ? '' : 'the child is not sent allowsOf_ (backend/dopost.gs) or sees_ does not ask allowedFor_ (js/access.js)',
   /* should (those who look after them) + one mould: the carer sets it with Find's own choices, as pill buttons, each child named. */
+  /* persons (each reads best in their own language): the page's lang and every word follow the person's choice, offered as pills by each
+     language's own name; a word missing in it stays English. because: persons */
+  'lang-choice': () => { const sh = noComments(rd('js/shell.js')), c = noComments(rd('js/shared-country.js'));
+    return /new Intl\.DisplayNames\(\[l\]/.test(sh) && /data-do="lang"/.test(sh) && /\+ langPart_\(\)/.test(sh) && /lang: el => \{ langPick_ = el\.dataset\.l/.test(sh)
+      && /const want = \[pick, u && u\.language\]/.test(c) && /document\.documentElement\.lang = got/.test(c) ? '' : 'the language is no longer chosen by pills named in their own language, or <html lang> no longer follows it'; },
+  'lang-fallback': () => /typeof L\[key\] === 'string'\) \? L\[key\] : WORDS_FILE\[key\]/.test(rd('js/shared-country.js')) && /\(L && L\[w\]\) \|\| w/.test(rd('js/shared.js')) ? '' : 'a word missing in the chosen language no longer falls back to English',
   'allows-pills': () => { const s = noComments(rd('js/shell.js'));
     return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\+ allowsPart_\(\)/.test(s)
       && /STUFF\.filters\.map\(f => \(\{ field: f\.field, value: f\.value \}\)\)/.test(s) ? '' : "js/shell.js no longer offers a carer Find's choices as pill buttons for a child's allowance"; },
