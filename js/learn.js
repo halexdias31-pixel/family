@@ -334,7 +334,7 @@ const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = DK_HOLD[pickKe
 function dkListPart_(items) {
   dkCycleSet_(dkCellOf_());
   const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = dkOn_(now), g = dkSort_(items, now, []), pills = [];
-  dkOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): js/shared-time.js dkOrder_. because: should+persons */ const x = items[i], hold = DK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
+  dkOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js dkOrder_). because: should+persons */ const x = items[i], hold = DK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
     if (!hold && tr && !(tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
     pills.push(...dkPills_(x, t, items, now)); });

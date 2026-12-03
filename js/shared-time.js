@@ -259,7 +259,7 @@ function dkRot_(items, i, now) {
 }
 /* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world+persons (each change is from one time to a time after it): its options in turn, one per occurrence since its start (dkCount_). */
 /* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, dkEvery_) it shows the next item. The old
-   `options` is read the same. because: should+persons */
+   `options` is read the same for each person. because: should+persons */
 function dkOption_(it, now) {
   const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = Math.floor(+(it && it.every)) >= 1 ? Math.floor(+it.every) : 1;
   return o.length ? o[Math.floor(dkCount_(it, now) / N) % o.length] : '';
@@ -290,7 +290,7 @@ function dkSay_(m) {
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the keeper sees every
    lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should+persons */
 const dkTypedOf_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).fields || [])
-  .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, read from docket.json (`typed`, `as`). because: should+persons */
+  .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, each person's task reads them from docket.json. because: should+persons */
 const DK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),
   date: v => /^\d{4}-\d\d-\d\d$/.test(String(v)), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)),
