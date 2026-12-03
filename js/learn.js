@@ -311,7 +311,7 @@ function dkReadPart_(x) {
 /* ONE PERSON'S OWN LIST (kinds.json `list.order`: the Docket) IS ONE PLAIN LIST IN THE ONE MOULD (owner, 3 Dec): never asked about by a facet;
    in the plan's order (js/shared-time.js dkSort_: standing, open, later; what is past has dropped out), each task a pill like every other, with
    a quiet line under it only when needed (when a later one can start). Fewest steps (should): a task with nothing inside it (no steps, notes or
-   readings) is said done by one tap on its pill, the person's own "I did it", kept with its time as any answer is (learnKeep_); one with
+   readings) is said done by one tap on its pill, the person's own statement that it is done, kept with its time as any answer is (learnKeep_); one with
    something inside is chosen like any record, and the last pill there says it (dkDidPill_). Said, the pill is filled at once with his tick
    (his own mark, never the site's), holds for the time a change takes to be noticed (SHARED_SETTINGS.noticeMs, from sources.json
    world:attention), then leaves; nothing else moves. Then, for the rest of its block (his day's divisions, dkOn_), it stays after the open ones as a quiet filled pill; a tap
