@@ -401,7 +401,7 @@ const submissionKey_ = k => String(k == null ? '' : k).trim().replace(/^ans:(?:u
 const SUBMISSION_VERDICT = /^(right|wrong|sent|back|(?:ai|rule):\d{1,3}\/[1-9]\d{0,2})$/;
 /* AND THE PHONE'S NAME FOR A PRESS — its clock in ms, a dash, a random tail (`subId_` in js/submit.js).
    Checked for its shape so a retried send is recognised and nothing else rides in the column. */
-const SUBMISSION_ID = /^(\d{10,16}-[a-z0-9]{3,16}|s[a-z0-9]{9,24})$/; /* the old form stays readable; new ones are newId_('s'). */
+const SUBMISSION_ID = /^(\d{10,16}-[a-z0-9]{3,16}|s[a-z0-9]{9,24})$/; /* what a person sent before keeps its id; new ones are newId_('s'). because: persons */
 /* ---------- AND THE NAME OF A PRESS NOBODY MADE THIS WEEK: WORK CARRIED OVER FROM BEFORE THE SWITCH § */
 const SUBMISSION_CARRIED = /^\d{10,16}-m[a-z0-9]{14}$/;
 /* AND HOW LONG A QUESTION'S NAME MAY BE. § */
