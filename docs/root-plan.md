@@ -160,3 +160,13 @@ Cursor: **every owner fact passed** (2 Dec: `any-hour`, `owner-night`, `no-ai`, 
 - `no-ai` — the site checks what a person says only by marks a person can read. **Met**: no tracked code calls an AI service (tools/no-ai.js); marking is the readable code of js/learn.js and js/mark-levels.js. [checks: no-ai, c:marks-mean]
 - `no-rate-cap` — a teacher's hourly pay has no most. **Met**: no rateMax in settings, backend or js. [checks: c:no-rate-cap]
 - `term-dates` — each year's term days are those most places publish. **Met**: tools/term-dates.js takes the most common date per boundary across England's councils (LGSL 36), kept in data/settings/term-dates.json, put in SHARED_SETTINGS.termDates. [checks: term-dates]
+
+## Consequence pass, cycle 6 (2 Dec: each root again, against the code as it now stands)
+Cursor: **`world`** (passed: `should`; next: number, persons, then the owner's facts). Each consequence cites the fact it follows from.
+- `should` (each word in one sense only) — **met**: every fact word is defined once, at its first use, and pinned to one Wikidata sense; every rule tag names a fact, a word or a world source (base-words 0, because 0). [checks: base-words, because]
+- `should` (shows what is known about a person only to them, those who look after them, those who teach them and the keeper) — **met** for signed-out and child views and for prices: a guest sees a student's Find and nothing of anyone's own, a child no price, no action is callable by a tier that could not before. [checks: guest-all, profile-roles, one-action-roles, c:child-no-price]
+- `should` (those who teach them see only what serves the teaching) — **not checked**: no check proves a tutor's view of a student holds only teaching fields (not a carer's contact or address beyond the lesson's place). [checks: none]
+- `should` (show only what they need now; fewest things and steps) — **met**: a card's face is its heading and times; no choice list is cut by a count or hidden behind More. [checks: c:card-face, c:no-cap]
+- `should` (nothing moves unless they chose to watch it) — **met**: no interval, autoplay or scroll in js/, every CSS transition and animation off. [checks: c:no-motion]
+- `should` (never choose for them; proper names) — **met**: nothing preset, no drop-down; a chip or heading is a name, never an id. [checks: c:no-preset, c:no-select, c:no-id-label]
+- `should` (all shown is true now) — **met**: every read asks no-store; a newer build swaps itself in, waiting on unsent answers. [checks: c:no-store, c:version-swap]
