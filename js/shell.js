@@ -189,7 +189,7 @@ function paint() {
     .concat(signPath_() || [waitPill_()], ROW_END_)
     .concat(picked ? [card_(picked, [], false, true), ROW_END_] : [])
     /* THE NEXT CHOICE'S PILLS, after the chosen ones in the same row; no marks over them say what they are (form). because: form */
-    .concat(!picked && f && !coming ? rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>') : [])
+    .concat(!picked && f && !coming ? nextFacets(items).flatMap(g => g.flatMap(f => rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>')).concat(ROW_END_)) : []) /* every next choice, one row per end (view.js nextFacets). because: form */
     .concat(!picked && !coming && !listed ? moreOf_(all, f ? facetValues(items, f) : []) : [])
     /* WHO IS HERE (signing in, their own settings) is another end, its own row after what the site is for. because: form */
     .concat([allowsPart_(), signRow_(false)].filter(Boolean).flatMap(x => [ROW_END_, x, ROW_END_]))
