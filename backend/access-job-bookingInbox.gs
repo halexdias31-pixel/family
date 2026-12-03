@@ -8,6 +8,8 @@
    rows are copied to backup_booking_inbox, then removed. tools/booking-inbox.js checks it. because: should (fewest steps; one write path) */
 const BOOKING_INBOX_TAB = 'booking_inbox', BOOKING_INBOX_BACKUP = 'backup_booking_inbox';
 const BOOKING_INBOX_COLS = ['learner', 'tutor', 'subject', 'level', 'place', 'start', 'minutes', 'repeat', 'end', 'delete', 'result'];
+/* AN INBOX ROW DONE IS MARKED, NEVER DELETED (owner, 3 Dec: nothing deleted). because: holds */
+const INBOX_DONE = 'done';
 /* ONE PERSON BY EXACT NAME OR HANDLE: { p } or { why }. */
 function bookingInboxWho_(rows, s, what) {
   const k = v => S(v).trim().toLowerCase(), w = k(s).replace(/^@/, '');
@@ -36,7 +38,7 @@ function bookingInboxRun_() {
   const done = [], said = [];
   rows.forEach((r, i) => {
     const txt = k => bookingInboxText_(cell(r, k), k === 'start');
-    if (!BOOKING_INBOX_COLS.slice(0, 9).some(k => txt(k))) return; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
+    if (!BOOKING_INBOX_COLS.slice(0, 9).some(k => txt(k)) || txt('result') === INBOX_DONE) return; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
     if (/^(yes|y|true|1|x)$/i.test(txt('delete'))) { done.push(i); return; }
     const why = [], L = bookingInboxWho_(t.rows, txt('learner'), 'learner'), T = txt('tutor') ? bookingInboxWho_(t.rows, txt('tutor'), 'tutor') : { p: me };
     if (L.why) why.push(L.why);
@@ -65,7 +67,7 @@ function bookingInboxRun_() {
     const bk = ss.getSheetByName(BOOKING_INBOX_BACKUP) || ss.insertSheet(BOOKING_INBOX_BACKUP);
     bk.appendRow([new Date()].concat(r.map(S)).concat([S(out.lesson && out.lesson.id)]));
   });
-  done.slice().reverse().forEach(i => ib.deleteRows(2 + i, 1)); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
+  done.forEach(i => ib.getRange(2 + i, col('result') + 1).setValue(INBOX_DONE)); // nothing deleted: a done row is marked done (holds). because: holds
   return done.length + ' row(s) done' + (said.length ? '; refused and left: ' + said.join(' / ') : ''); /* because: persons (the keeper reads what the inbox did) */
 }
 /* A PERSON'S OWN PLACES (their lessons cell), read; never throws. */

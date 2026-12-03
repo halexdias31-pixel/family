@@ -43,13 +43,13 @@ function run() {
   const got = ctx.lessonsOfRow_(ctx.findPerson('', 'P-L'));
   if (got.length !== 1) fail.push('a row did not book: ' + r1);
   else if (got[0].tutorId !== 'P-T') fail.push('the tutor column was not used');
-  if (ib.v.length !== 1) fail.push('the booked row was not removed');
+  if (ib.v.length !== 2 || S(ib.v[1][10]) !== 'done') fail.push('the booked row was not kept and marked done');
   if (!B.tabs.backup_booking_inbox || B.tabs.backup_booking_inbox.v.length !== 1) fail.push('no backup row');
   ib.v.push(row('Lea Rner', '2026-11-27 16:30'), row('Nobody Here', '2026-11-28 10:00'));
   const r2 = ctx.bookingInboxRun_();
   ctx.clearCache();
-  const res = ib.v.slice(1).map(r => S(r[10]));
-  if (ib.v.length !== 3 || !/clash|not free/i.test(res[0])) fail.push('a clash was not refused and left: ' + r2);
+  const res = ib.v.slice(2).map(r => S(r[10]));
+  if (ib.v.length !== 4 || !/clash|not free/i.test(res[0])) fail.push('a clash was not refused and left: ' + r2);
   if (!/no learner/.test(res[1] || '')) fail.push('an unknown learner was not refused: ' + r2);
   if (ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).length !== 1) fail.push('a refused row wrote');
   ib.v.push(['lea', 'Two Teach', '', '', 'Online', '2026-11-29 10:00', '60', '', '', '', '']);

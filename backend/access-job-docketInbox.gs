@@ -32,7 +32,8 @@ function docketInboxRun_() {
   if (!ib) return 'no inbox tab';
   const n = ib.getLastRow() - 1;
   if (n < 1) return 'nothing to do';
-  const H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
+  let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
+  if (H.indexOf('result') < 0) { ib.getRange(1, H.length + 1).setValue('result'); H = H.concat(['result']); }
   const col = k => H.indexOf(k), rows = ib.getRange(2, 1, n, H.length).getValues();
   const cell = (r, k) => (col(k) < 0 ? '' : S(r[col(k)]).trim());
   const LK = LIST_KINDS.docket, FIELDS = LK.fields.filter(F => F.f !== 'title' && col(F.f.toLowerCase()) >= 0);
@@ -48,6 +49,7 @@ function docketInboxRun_() {
   const added = [], uncutDone = [], skipped = [], removed = [], updated = [], refused = [], done = [];
   const lc = v => S(v).trim().toLowerCase();
   rows.forEach((r, i) => {
+    if (cell(r, 'result') === INBOX_DONE) return; // because: holds
     const title = cell(r, 'title'), del = DOCKET_INBOX_YES.indexOf(lc(cell(r, 'delete'))) >= 0;
     const rep = cell(r, 'replaces').split('|').map(x => x.trim().toLowerCase()).filter(x => x && x !== title.toLowerCase());
     /* EACH GIVEN FIELD THROUGH THE SITE'S OWN TIDY: what it would not keep as given refuses the row. */
@@ -98,7 +100,7 @@ function docketInboxRun_() {
     const back = read(TAB.people).rows.find(r => isOwner_(r));
     if (!back || S(back.todo) !== out) throw new Error('the docket did not read back - the inbox rows were kept');
   }
-  done.slice().reverse().forEach(i => ib.deleteRows(2 + i, 1));
-  return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + uncutDone.length + ' plan(s) one chapter a reading; ' + done.length + ' inbox row(s) cleared' /* because: persons (the owner reads what the inbox did) */
+  done.forEach(i => ib.getRange(2 + i, col('result') + 1).setValue(INBOX_DONE)); // nothing deleted: a done row is marked done. because: holds
+  return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + uncutDone.length + ' plan(s) one chapter a reading; ' + done.length + ' inbox row(s) marked done' /* because: persons (the owner reads what the inbox did) */
     + (refused.length ? '; ' + refused.length + ' refused and left in the tab: ' + refused.join(' / ') : ''); /* because: persons (the owner reads what the inbox did) */
 }
