@@ -56,7 +56,7 @@ function load() {
   const got = (window.BOOT_GET || fetch(API + q + '_=' + Date.now(), { cache: 'no-store' })).then(r => (r && r.json ? r.json() : null)).catch(() => null);
   window.BOOT_GET = null;
   const perms = fetch('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : '')).then(r => r.json()).catch(() => []);
-  /* both answers in. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+  /* both answers in. because: should.now */
   return Promise.all([got, perms]).then(([d, p]) => {
     const permissions = (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
     if (payloadNotMine_(d)) sessionEnded_();

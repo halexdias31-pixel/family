@@ -5,7 +5,7 @@
    words and words defined before it; the defined word is known from there on; every other word must already be known; no word is defined twice
    (nor a base word defined). Function words (the, a, and, of …) and numerals are skipped; a word's simple forms (-s, -es, -ed, -ing, -ies, -ly, a
    few irregulars) count as the word. Fails listing each unknown word, early use or repeat. defines(A) maps each defined word to the fact id that
-   defines it, so a word:<w> tag resolves to that fact (tools/because.js). because: should (each word in one sense only; least work) */
+   defines it, so a word:<w> tag resolves to that fact (tools/because.js). because: should.word (each word in one sense only; least work) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const FN = new Set(('the a an and or of to in on at by for with from as it its itself they them their themselves he his him who whom what which that this these ' +
@@ -49,7 +49,7 @@ function check(A) {
     unknown(says.slice(at), known).forEach(u => bad.push(`${k} uses "${u}", not base or defined earlier`));
     if (/\(that is,/i.test(says.replace(DEF, ''))) bad.push(`${k}: a "(that is, …)" not of the form <word> (that is, <meaning with no brackets>)`);
   });
-  /* NO IDLE BASE WORD (owner, 3 Dec): a base word no fact uses is dropped. because: should (each word in one sense only; least work) */
+  /* NO IDLE BASE WORD (owner, 3 Dec): a base word no fact uses is dropped. because: should.word (each word in one sense only; least work) */
   const all = facts(A).map(k => String((A[k] || {}).says || '').toLowerCase()).join(' '), toks = new Set((all.match(/[a-z][a-z']*/g) || []).flatMap(lemmas));
   base.forEach(w => { if (w.includes(' ') ? !new RegExp('\\b' + w.replace(' ', '(s|es|ed|ing)? ') + '\\b').test(all) : !toks.has(w)) bad.push(`base word "${w}" is used by no fact`); });
   return { bad, known, defines };

@@ -2,7 +2,7 @@
 /* @family. — tools/booking-inbox.js THE BOOKING INBOX CHECK (owner, 3 Dec: one way in): backend/access-job-bookingInbox.gs in the backend vm, on
    made-up people. The tab is made with its header when missing; a row books through postAddLesson_ (subject and level from the learner's facts; the learner's cell holds it, the row goes,
    a backup row is kept); a second row at the same time clashes, stays, and says why in `result`; an unknown learner is refused; nothing is sent to
-   anyone (tutor, learner, carer): the keeper tells them himself. because: should (one write path; shown only to those who need it) */
+   anyone (tutor, learner, carer): the keeper tells them himself. because: should.once (one write path; shown only to those who need it) */
 'use strict';
 const { load, book } = require('./lib/backend-vm.js');
 const { main } = require('./lib/gen.js');

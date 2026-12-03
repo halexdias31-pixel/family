@@ -155,7 +155,7 @@ function postLessonRequest_(body, action, began) {
   if (!owner) return jsonOut({ error: 'The request could not be sent: message us instead.' });
   const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
     ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Last lesson', S(body.end)], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
-    ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX)); // because: should (least work: time spent on work that helps nobody is taken from what should asks)
+    ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX)); // because: should.now (each line only as long as a person needs)
   notify(owner, 'Lesson request: ' + name, 'A family asked for a lesson with no preference of tutor: no tutor is named, so it is unpriced until one takes it.\n\n' + lines.join('\n') + '\n\nReply to them, then add it as a lesson.\n\n— @family.', 'bookings');
   return jsonOut({ success: true, requested: true });
 }
@@ -166,7 +166,7 @@ function postLessons_(body, action, began) {
   if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
   const out = [], places = allPlaces_(), now = lsIso_(Math.floor(Date.now() / 6e4));
   /* HOW LONG TO GET THERE (owner, 29 Nov: worked out, never typed): on the day of each lesson's next one, from the place before it that day,
-     else home (placeLeads_). because: should (show only what they need now: a fortnight's window was a span no fact gives) */
+     else home (placeLeads_). because: should.now (show only what they need now: a fortnight's window was a span no fact gives) */
   const nextOf = ls => lessonOccurPure_(ls, S(ls.end) || lsIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN)).map(a => S(a).slice(0, ISO_MIN_LEN)).find(a => a >= now) || ''; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const days = [];
   allLessons_().forEach(x => { const n = x.ls.placeId ? nextOf(x.ls) : ''; if (n && days.indexOf(n.slice(0, ISO_DAY_LEN)) < 0) days.push(n.slice(0, ISO_DAY_LEN)); });

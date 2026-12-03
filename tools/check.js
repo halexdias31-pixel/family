@@ -5,7 +5,7 @@
    with its time, and the run fails if any fails. Step 2 folds them in: each module in tools/checks/ is a rule run in this process over the
    tracked files, each read once and shared; the runner first proves each rule catches its own breaks and passes its clean lines. A rule
    that judges the site whole exports run(text, tracked, plant) instead of scan, and each break is a plant it must catch.
-   because: should (each change shows, by marks a person can follow, that the site still does all that follows from the facts) */
+   because: should.true (each change shows, by marks a person can follow, that the site still does all that follows from the facts) */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawn, execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -16,9 +16,9 @@ function checks(root = ROOT) {
     return m && { name: f.replace(/\.js$/, ''), args: m[1] ? ['--prove'] : [] };
   }).filter(Boolean).concat(rules(root).map(name => ({ name, rule: true })));
 }
-// rules(): the in-process checks, tools/checks/*.js. because: should (the site derives all that follows from the facts; a change after which it does not is not made)
+// rules(): the in-process checks, tools/checks/*.js. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made)
 const rules = (root = ROOT) => fs.readdirSync(path.join(root, 'tools/checks')).filter(f => /\.js$/.test(f)).sort().map(f => f.replace(/\.js$/, ''));
-/* runRule(): one rule over the shared files; its breaks must each be caught and its clean lines pass, or it fails. because: should (the site derives all that follows from the facts; a change after which it does not is not made) */
+/* runRule(): one rule over the shared files; its breaks must each be caught and its clean lines pass, or it fails. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made) */
 function runRule(c, tracked, text) {
   const t = Date.now(), r = require(path.join(ROOT, 'tools/checks', c.name + '.js')), out = [];
   /* a whole-site rule (run(text, tracked, plant)) is proved by planting each break in the real site; a line rule by scanning each break. */

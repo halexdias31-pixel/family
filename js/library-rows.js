@@ -1,4 +1,4 @@
-/* @family. — js/library-rows.js EACH LIBRARY ROW AS THE APP READS IT: practicals, projects, chapters and questions: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/library-rows.js EACH LIBRARY ROW AS THE APP READS IT: practicals, projects, chapters and questions: a piece of library.js (found by the glob; backend/files.json takes js/library*.js). because: should.auto (the glob finds each piece, not a person) */
 /* ONE PRACTICAL, AS THE CARD READS IT — a function so a row whose words arrive later (397) is mapped again in place. */
 function libPractical_(r) {
   const id = libS(r.practical_id).trim();

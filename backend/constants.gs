@@ -10,7 +10,7 @@ const ROLE_ALIASES = Object.fromEntries([].concat(...ROLE_IDS.map(r => (ROLES_.i
 const SEE_ROLES = ROLES_.see.roles;
 const ROLE_THREE_ = ROLES_.see.words;
 /* THE PERMISSION TIER A RANK HOLDS (actions.json `roles`); no rank is a guest. */
-/* because: should+persons (who may see and do what) */
+/* because: should.private+persons (who may see and do what) */
 function rankTier_(rank) {
   const id = ROLE_IDS.find(r => ROLES_.ids[r].rank === rank);
   return id ? ROLES_.ids[id].tier : ROLES_.guest.tier;
@@ -26,7 +26,7 @@ function mayWord_(what, tier, rank, isOwner) {
 }
 /* A PERSON'S RANK FROM THEIR RELATIONS, NEVER A LABEL (owner, 3 Dec: relations, not roles): one who answers for the site (`keeper`), else
    one who has agreed to teach (`teaches`), else one who looks after a child (`cares`), else one a carer looks after, a child (`cared`), else
-   one with no way to sign in (`signsIn` false), else an adult who signs in; each its role's rank, in `ids`' order of precedence. because: should+persons */
+   one with no way to sign in (`signsIn` false), else an adult who signs in; each its role's rank, in `ids`' order of precedence. because: should.private+persons */
 function relRank_(rel) {
   const by = f => ROLES_.ids[ROLE_IDS.find(r => ROLES_.ids[r].fact === f)].rank, x = rel || {};
   return x.keeper ? by('keeper') : x.teaches ? by('teacher') : x.cares ? by('carer') : x.cared ? by('child')
@@ -96,7 +96,7 @@ const NOTIFY_KINDS = {
   booked:    { always: true, roles: ['client', 'tutor'],
                label: 'Bookings confirmed or cancelled', note: 'Received, accepted, paid, a tutor leaving, cancelled',
                why: 'each decides whether a session happens, and the door is too late to find out' },
-  /* HIDDEN: THE KEEPER'S OWN ALARMS (nightly.gs): what keeping the site needs, to the keeper's address alone. because: should */
+  /* HIDDEN: THE KEEPER'S OWN ALARMS (nightly.gs): what keeping the site needs, to the keeper's address alone. because: should.private */
   keeper:    { always: true, roles: ['admin'], hidden: true,
                label: 'Site alarms', note: 'Something went wrong on the site', why: 'keeping the site needs it' },
   /* HIDDEN: A TUTOR'S APPLICATION — the owner's notice and the applicant's answer; nobody's card draws it. */
@@ -266,7 +266,7 @@ const PROP_CHARS = Math.floor(SHARED_SETTINGS.safety.google.propertyValueBytes /
 
 /* The option lists the CODE owns. § */
 const OPTION_DEFAULTS = {
-  /* `focus` (Academic, Sporty, Other) went (owner, 3 Dec): what a tutor teaches or a venue suits is a choice of the subjects themselves (core.gs OPTION_DERIVED_). because: should (every choice is about the things themselves) */
+  /* `focus` (Academic, Sporty, Other) went (owner, 3 Dec): what a tutor teaches or a venue suits is a choice of the subjects themselves (core.gs OPTION_DERIVED_). because: should.still (every choice is about the things themselves) */
   // First wave sits in May/June, second in November for resits and absentees.
   exam_wave: ['First wave', 'Second wave'],
 };

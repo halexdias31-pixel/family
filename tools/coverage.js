@@ -9,7 +9,7 @@
      a paper      questions of data/questions.json tagged with the leaf itself (`dfe`; strict: a sub-topic tag covers no statement) that are not broken (data/question-status.json).
    Out: docs/coverage.md (generated: the summary per country, subject and level, then each gap); the summary also on stdout, and in CI's run
    summary. THE GENERATOR QUEUE: a gap whose statement a rule matches is wired by spec-tree on the next build; the rest are listed here, by
-   subject, for a generator family to be written. Nothing here is filled by hand. because: word:child+word:become (should asks that a child taught grows as much as possible) */
+   subject, for a generator family to be written. Nothing here is filled by hand. because: should.grow (what a person can practise, made known) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
