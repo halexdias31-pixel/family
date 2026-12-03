@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/one-home.js ONE HOME PER RULE (owner, 3 Dec): a function whose body is in both js/ and backend/ fails; the rule lives
    once in js/shared*.js, which backend/files.json takes. Build-written SHARED:BEGIN…END copies are not counted. `--prove` plants a copy and
-   fails unless caught. Run in CI (checks.yml). because: should (least work: each fact said once) */
+   fails unless caught. Run in CI (checks.yml). because: one-home */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
