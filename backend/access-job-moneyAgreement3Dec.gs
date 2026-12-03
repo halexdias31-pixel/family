@@ -29,6 +29,6 @@ function moneyAgreement3DecRun_() {
     if (!setCell(t, r, 'lessons', now)) throw new Error('the people tab has no lessons column - nothing was saved');
   });
   clearCache();
-  if (moneyAgreementTodo_().length) throw new Error('a lessons cell did not read back');
+  if (moneyAgreementTodo_().length) throw new Error('a lessons cell did not read back'); // because: persons (the keeper reads what the job did)
   return n + ' lesson(s) with their money on their agreement (the old cells in ' + MONEY_AGREEMENT_BACKUP + ')';
 }
