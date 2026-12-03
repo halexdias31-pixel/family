@@ -129,12 +129,6 @@
   "feature": true
  },
  {
-  "name": "move",
-  "handler": "postMove_",
-  "roles": "signedIn",
-  "feature": true
- },
- {
   "name": "addLesson",
   "handler": "postAddLesson_",
   "roles": "signedIn",

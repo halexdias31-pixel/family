@@ -1,25 +1,4 @@
 
-/* AN ADMIN ANSWERS FOR THE WHOLE ROOM: everybody accepted, or everybody declined. */
-function moveAdminSettle_(before, act, asAdmin, me, body, jobId) {
-  /* AN ADMIN'S ACCEPT SETTLES THE WHOLE ROOM. § */
-  if (asAdmin && act === ACT.ACCEPT) {
-    before.forEach(pp => logEvent({
-      jobId, actor: pp.name, role: pp.role, action: ACT.ACCEPT,
-      message: 'accepted by the business',
-      requestId: S(body.requestId) ? S(body.requestId) + '-' + key(pp.name) : '',
-    }));
-  }
-  /* AND A DECLINE CLEARS IT. One Decline names one person; the business turning a booking down
-     is turning it down for everybody in it. */
-  if (asAdmin && act === ACT.DECLINE) {
-    before.forEach(pp => logEvent({
-      jobId, actor: me, role: 'admin', action: ACT.DECLINE, target: pp.name,
-      message: 'declined by the business',
-      requestId: S(body.requestId) ? S(body.requestId) + '-d-' + key(pp.name) : '',
-    }));
-  }
-}
-
 /* A WAITING LIST RUNS FROM A START DATE TO AN END DATE (owner, 28 Nov: no terms): "start – end" on the row, shutting three weeks before the start. */
 function waitSpan_(body) {
   const a = dateOf_(S(body.startDate)), b = dateOf_(S(body.endDate));
@@ -78,8 +57,8 @@ function postOpenWaitlist_(body, action, began) {
   /* AN EVENT SAYING IT WAS OPENED, and deliberately not a REQUEST — `participantsOf` folds
      REQUEST into a seat, so using it here would put the admin on the list, which is the whole
      thing this exists to avoid. */
-  /* `ACT.SAY`, NOT A NAME I MADE UP. § */
-  logEvent({ jobId, actor: personDisplayName(me), role: 'admin', action: ACT.SAY,
+  /* `EV_SAY`, NOT A NAME I MADE UP. § */
+  logEvent({ jobId, actor: personDisplayName(me), role: 'admin', action: EV_SAY,
              message: 'opened the waiting list', requestId: S(body.requestId) });
   clearCache();
   return jsonOut({ ok: true, jobId: jobId });
@@ -113,7 +92,7 @@ function postJoinWaitlist_(body, action, began) {
     /* ---------- FULL IS THE ROOM, AND SHUT IS THE CALENDAR § */
     const st = waitStage_(j);
     if (st.left <= 0) {
-      return jsonOut({ error: 'That list is full — it will run once three of them have paid.' });
+      return jsonOut({ error: 'That list is full.' });
     }
   } else {
     /* THE FIRST FAMILY, so the session comes into existence around them, for the dates they picked. */
@@ -156,7 +135,7 @@ function postJoinWaitlist_(body, action, began) {
   const jobId = S(j.job_id) || String(j._row);
   /* WHEN THEY COULD COME, ON THEIR OWN JOINING EVENT. § */
   const when = S(body.availability);
-  logEvent({ jobId, actor: personDisplayName(me), role: 'client', action: ACT.REQUEST,
+  logEvent({ jobId, actor: personDisplayName(me), role: 'client', action: EV_BOOK,
              message: 'joined the waitlist' + (when ? ' — can come: ' + when : ''),
              requestId: S(body.requestId) });
   clearCache();
@@ -207,7 +186,7 @@ function postDeleteJob_(body, action, began) {
   /* ONE WITHDRAW EACH, in their own name, so the log says who left rather than that an admin
      did something unnamed to the roster. `message` is what makes it readable a year later. */
   before.forEach(pp => logEvent({
-    jobId, actor: pp.name, role: pp.role, action: ACT.WITHDRAW,
+    jobId, actor: pp.name, role: pp.role, action: EV_CANCEL,
     message: 'session ended' + (by ? ' by the business' : ''),
     requestId: S(body.requestId) ? S(body.requestId) + '-' + key(pp.name) : '',
   }));
