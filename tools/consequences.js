@@ -366,7 +366,7 @@ function run() {
   const defs = require('./base-words.js').defines(A), lc = facts.map(k => [k, ' ' + String(A[k].says || '').toLowerCase().replace(/[^a-z ]/g, ' ') + ' ']);
   const factOf = id => facts.includes(id.split('.')[0]) ? id.split('.')[0] : /^world:/.test(id) ? 'world' : /^word:/.test(id) ? (w => defs[w] || (lc.find(([, t]) => t.includes(' ' + w + ' ')) || [])[0])(id.slice(5).replace(/-/g, ' ')) : null;
   const code = ls('tools', /\.js$/).concat(ls('tools/lib', /\.js$/), ls('js', /\.js$/), ls('backend', /\.(gs|js)$/)), tagged = {};
-  code.forEach(p => (rd(p).match(/because:\s*[\w:.+-]*[\w-]/g) || []).forEach(t => t.replace(/because:\s*/, '').split('+').forEach(id => { const f = factOf(id); if (f) (tagged[f] = tagged[f] || new Set()).add(p); })));
+  code.forEach(p => (rd(p).match(/because:\s*[\w:-]+(?:\.[\w-]+)?(?:\+[\w:-]+(?:\.[\w-]+)?)*/g) || []).forEach(t => t.replace(/because:\s*/, '').split('+').forEach(id => { const f = factOf(id); if (f) (tagged[f] = tagged[f] || new Set()).add(p); })));
   Object.keys(tagged).filter(f => !checked.has(f)).forEach(f => bad.push('rules tagged because: ' + f + ' (e.g. ' + [...tagged[f]][0] + ') follow from a fact no consequence checks'));
   Object.keys(C).filter(k => !list.some(c => (c.checks || []).includes('c:' + k))).forEach(k => bad.push('assertion c:' + k + ' is named by no consequence'));
   console.log('consequences: ' + (list.length - none.length) + ' of ' + list.length + ' covered by a check; ' + Object.keys(ran).length + ' assertions held; ' + none.length + ' not checkable; facts checked: ' + facts.filter(f => checked.has(f)).length + ' of ' + facts.length + ', tags on unchecked facts: ' + Object.keys(tagged).filter(f => !checked.has(f)).length);

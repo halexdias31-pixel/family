@@ -14,7 +14,7 @@ const RULE_NAME = /(order|sort|rank|label|visib|show|hide)/i;
 const DEF = /^\s*(?:async\s+)?function\s+(\w+)\s*\(|^\s*(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|\w+\s*=>)/;
 
 function scan(list, read, ids) {
-  const out = [], ok = l => { const m = l.match(/because:\s*([\w:.+-]*[\w-])/); return m && m[1].split('+').every(id => ids.has(id)); };
+  const out = [], ok = l => { const m = l.match(/because:\s*([\w:-]+(?:\.[\w-]+)?(?:\+[\w:-]+(?:\.[\w-]+)?)*)/); return m && m[1].split('+').every(id => ids.has(id)); };
   for (const f of list) {
     const src = read(f); if (src == null) continue;
     if (f.startsWith('tools/')) { if (!src.split('\n').slice(0, 40).some(ok)) out.push(`${f}: header`); continue; }
@@ -61,7 +61,7 @@ if (require.main === module) {
   /* A WHOLE FACT CITED WHERE IT HAS PARTS: every tag in tools/, js/, css/, backend/ naming it bare fails. because: should.word */
   const A = readJ('data/settings/axioms.json', disk), parted = Object.keys(A).filter(k => A[k] && A[k].parts);
   const whole = execSync('git ls-files tools js css backend', { cwd: ROOT }).toString().trim().split('\n').filter(f => /\.(js|gs|css|html)$/.test(f))
-    .flatMap(f => disk(f).split('\n').flatMap((l, i) => [...l.matchAll(/because:\s*([\w:.+-]*[\w-])/g)].filter(m => m[1].split('+').some(id => parted.includes(id))).map(m => `${f}:${i + 1} because: ${m[1]}`)));
+    .flatMap(f => disk(f).split('\n').flatMap((l, i) => [...l.matchAll(/because:\s*([\w:-]+(?:\.[\w-]+)?(?:\+[\w:-]+(?:\.[\w-]+)?)*)/g)].filter(m => m[1].split('+').some(id => parted.includes(id))).map(m => `${f}:${i + 1} because: ${m[1]}`)));
   if (whole.length) { whole.forEach(l => console.error('because: whole fact, name its part: ' + l)); process.exit(1); }
   const now = here();
   now.forEach(l => console.log(l));
