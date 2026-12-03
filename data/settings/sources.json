@@ -8,7 +8,7 @@
     "says": "Curriculum, specifications and exams.",
     "source": "DfE / Ofqual / exam board documents"
   },
-  "world:wikidata": {
+  "world:nts":{"says":"How long trips in England take: mean minutes per trip by mode.","source":"DfT National Travel Survey 2023 factsheet (assets.publishing.service.gov.uk/media/66c5c0b6cbe60889bddd278d/nts-2023-factsheet.pdf)"},"world:wikidata": {
     "says": "Facts about the world.",
     "source": "Wikidata",
     "licence": "CC0 1.0"
