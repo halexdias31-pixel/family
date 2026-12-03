@@ -141,8 +141,9 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
    figure the stem draws, the figure the drawing surface lies over) is not drawn again. because: site.form */
 const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.before || [], after = P.after || [], ans = learnAnswerPart_(x), shown = [];
   const rank = f => (B.indexOf(f) === -1 ? B.length : B.indexOf(f)), done = !!LEARN.tried[learnKeyOf_(x)];
-  const fields = (x.html ? ['html'] : []).concat(cardWords_(x), pics.filter(p => after.indexOf(p) === -1)).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
-  const draw = f => { const h = cardMarkup_(x[f]) ? learnHtml_(x[f]) : String(x[f]).split(/\n+/).map(t => '<p>' + esc(t) + '</p>').join('');
+  const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: form */
+  const fields = (x.html ? ['html'] : []).concat(cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics.filter(p => after.indexOf(p) === -1)).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+  const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? '<table>' + cellsOf_(x).map(c => '<tr><td>' + esc(c.label) + '</td><td></td></tr>').join('') + '</table>' : cardMarkup_(x[f]) ? learnHtml_(x[f]) : String(x[f]).split(/\n+/).map(t => '<p>' + esc(t) + '</p>').join('');
     if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
     shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? '<figure class="fig">' + h + '</figure>' : '<div class="words">' + h + '</div>'; };
   return fields.map(draw).join('') + ans + (done ? after.filter(f => x[f] != null && x[f] !== '' && sees_(x, f)).map(draw).join('') : ''); }; /* because: site.form */

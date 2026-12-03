@@ -273,7 +273,7 @@ async function docketRoute(brk) {
 
 /* THE PARTS ROUTE (owner, 3 Dec: one form for every kind of thing; a figure in the stem drawn again as a diagram): as a child, one question of
    every kind the library holds (text only, an svg figure, an image in its words and again as its figure, shared words over parts a/b/c, a
-   table, choices, a mark scheme), its words given by the walk (neutral, no real text), opened by itself. Each must show every image, svg
+   table (as markup and as its blanks), choices, a mark scheme), its words given by the walk (neutral, no real text), opened by itself. Each must show every image, svg
    and block of words once (twice), and its parts in the paper's order: shared words, its words, its figure, its table, the answer place,
    then the scheme, each after the one before it (order).  because: site.form */
 const KINDS_SAMPLE = {
@@ -282,6 +282,7 @@ const KINDS_SAMPLE = {
   image: { html: '<p>Say a word.</p><p><img src="icon.png" alt="figure"></p>', diagram: '<img src="icon.png" alt="figure">' },
   parts: { lead: '<p>Read this first.</p>', html: '<p>Say a word.</p>' },
   table: { html: '<p>Say a word.</p>', cells: '<table><tr><td>one</td><td>two</td></tr></table>' },
+  blanks: { html: '<p>Say a word.</p>', cells: 'one=1;two=2' },
   choices: { html: '<p>Say a word.</p>', choices: 'one|two', choice_right: 'one' },
   scheme: { html: '<p>Say a word.</p>', mark_words: '<p>One mark for a word.</p>' },
 };
@@ -312,6 +313,7 @@ async function partsRoute(brk) {
         const fig = at(c.querySelector('img, svg:not(.ans-pad)')), box = at(c.querySelector('.ans-box'));
         return { twice, pos: [has('Read this first.'), has('Say a word.'), fig, has('one'), box, has('One mark for a word.')] }; });
       if (!r) { out.push('answer: kind ' + kind + ' shows no card' + at); continue; }
+      if (KINDS_SAMPLE[kind].cells && r.pos[3] === -1) out.push('table: the table (its cells) not shown' + at);
       r.twice.forEach(k => out.push('twice: ' + k + ' shown twice' + at));
       const seq = r.pos.filter(i => i !== -1); if (seq.some((v, i) => i && v < seq[i - 1])) out.push('order: the parts out of the paper\'s order (' + r.pos.join(',') + ')' + at);
       if (r.pos[5] !== -1 && (r.pos[4] === -1 || r.pos[5] < r.pos[4])) out.push('order: the mark scheme before the answer' + at);
@@ -443,6 +445,7 @@ const ROUTE_BREAKS = [
   { route: 'sign', kind: 'top', name: 'the path below the keys', js: after(() => { const k = document.querySelector('#s-stuff [data-do="sign-digit"]'), s = document.getElementById('s-stuff'); if (k && s) s.prepend(k.parentElement); }) },
   { route: 'parts', kind: 'twice', name: 'a figure in the stem drawn again', js: after(() => { const c = document.querySelector('#s-stuff article.card'), i = c && c.querySelector('img'); if (i) c.insertAdjacentHTML('beforeend', '<figure class="fig"><img src="' + i.getAttribute('src') + '"></figure>'); }) },
   { route: 'parts', kind: 'twice', name: 'the words drawn again', js: after(() => { const c = document.querySelector('#s-stuff article.card .words'); if (c) c.insertAdjacentHTML('afterend', c.outerHTML); }) },
+  { route: 'parts', kind: 'table', name: 'a table not shown', js: after(() => document.querySelectorAll('#s-stuff article.card table').forEach(e => e.remove())) },
   { route: 'parts', kind: 'order', name: 'the answer place before the words', js: after(() => { const c = document.querySelector('#s-stuff article.card'), a = c && c.querySelector('.ans'), w = c && c.querySelector('.words'); if (a && w) w.before(a); }) },
   { route: 'questions', kind: 'answer', name: 'no drawing surface', js: after(() => document.querySelectorAll('svg.ans-pad').forEach(e => e.remove())) },
   { route: 'questions', kind: 'id', name: 'an id on a question', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('afterbegin', '<b>Q-AQA-7402-1806-2-011</b>'); }) },
