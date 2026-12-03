@@ -1,7 +1,7 @@
 /* @family. — js/shared-country.js WHAT A COUNTRY DECIDES (money, place format, days, majority) AND THE TUTOR CARD; named to load before shared-forms (A–Z on the backend): a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/core.js ---------- */
 const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* THE LANGUAGE A PERSON READS (persons: each reads best in their own): the one they chose on this device (js/shell.js langPart_), else their
+/* THE LANGUAGE A PERSON READS (persons: each reads best in their own): the one they chose on this device (js/shell.js langPart_; because: persons), else their
    record's `language`, else the browser's, else English; only a
    language the site has words in (WORDS_LANG, built by tools/words-lang.js). <html lang> follows it. because: word:reads */
 let langAt_ = null, langPick_ = '';
@@ -9,7 +9,7 @@ function lang_() {
   const have = typeof WORDS_LANG === 'object' ? WORDS_LANG : {};
   let u = null; try { u = typeof USER === 'object' ? USER : null; } catch (e) { /* USER not yet declared */ }
   let pick = langPick_; if (!pick) try { pick = localStorage.getItem('familyLang') || ''; } catch (e) { /* no storage (or the backend): no pick */ }
-  const want = [pick, u && u.language].concat(typeof navigator === 'object' ? (navigator.languages || [navigator.language]) : []);
+  const want = [pick, u && u.language].concat(typeof navigator === 'object' ? (navigator.languages || [navigator.language]) : []); /* because: persons */
   let got = 'en';
   for (const l of want) { const b = String(l || '').toLowerCase().split('-')[0]; if (b === 'en' || have[b]) { got = b; break; } }
   if (got !== langAt_ && typeof document === 'object' && document.documentElement) document.documentElement.lang = got;
