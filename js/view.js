@@ -9,15 +9,21 @@
    No facet is picked for the person by any score: the site never chooses for them, it shows every choice. because: site.form+should.still */
 function nextFacets(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], endOf = ITEM_KINDS.endOf || {}, groups = new Map();
-  facetOrder_().forEach(facet => {
+  /* A FACET EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
+     (a phone's main thread). Only when none answers all are the others counted. because: site.form */
+  const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean);
+  const scan = full => facetOrder_().forEach(facet => {
     if (asked.indexOf(facet.field) !== -1) return;
+    if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     const n = new Set(); let covered = 0, at = ends.length;
     for (const x of items) { const l = facetOwn_(facet, x); if (!l.length) continue; covered++; l.forEach(v => n.add(spellKey_(v)));
       const e = ends.indexOf(endOf[x.kind]); if (e !== -1 && e < at) at = e; }
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: form */
-    if (n.size < 2 || covered < 2 || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
+    if (n.size < 2 || covered < 2 || (!full && covered < items.length) || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
     (groups.get(at) || groups.set(at, []).get(at)).push(facet);
   });
+  scan(false);
+  if (!groups.size) scan(true);
   return [...groups.keys()].sort((a, b) => a - b).map(k => groups.get(k)); /* ends in should's order. because: site.form */
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
