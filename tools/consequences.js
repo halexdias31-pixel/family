@@ -142,9 +142,9 @@ const C = {
     /* the Docket is said, never answered: no typing box, no drawing surface, on the list or the chosen item; one circle per row. because: persons */
     if (/ans-box|ans-pad/.test(F('learnAnswerPart_(X) + dkListPart_([X, Y])'))) return 'a Docket item shows the learning answer area';
     if ((F('dkListPart_([X, Y])').match(/data-do="dk-did"/g) || []).length !== 2) return 'a Docket task is not said by one tap on its pill';
-    /* form (owner, 3 Dec): every task the same pill, in one row, with steps or without; no marks over it. because: form */
+    /* form (owner, 3 Dec): every task and each of its steps its own pill, in one row; no marks over it. because: form */
     const one = F('dkListPart_([Object.assign({ steps: ["a"] }, X), Y])');
-    if ((one.match(/data-do="dk-did"/g) || []).length !== 2 || /data-do="pick"|<b>|<h\d/.test(one) || (one.match(/<p\b/g) || []).length !== 1) return 'Docket tasks are not all the same pill in one row';
+    if ((one.match(/data-do="dk-did"/g) || []).length !== 3 || !/data-k="[^"]*\/s0"[^>]*>a</.test(one) || /data-do="pick"|<b>|<h\d/.test(one) || (one.match(/<p\b/g) || []).length !== 1) return 'Docket tasks are not all the same pill in one row';
     const k1 = F('learnKeyOf_(X)');
     F('dkDid_(learnKeyOf_(X))');
     if (sent.length !== 1 || sent[0].key !== k1 || !(sent[0].at > 0)) return 'the pill of a no-end item does not keep its answer with its time (sent ' + JSON.stringify(sent) + ')';
