@@ -1,6 +1,6 @@
 {
  "_about": "ALL USER-FACING WORDING (foundation 3): one key, one text; read through text_(key, vars) in core.js, whose copy tools/words.js --write keeps. {name} is filled from vars. Owner-edited text that lives in sheets stays there.",
- "languages": ["pt"],
+ "languages": ["pt-BR"],
  "_languages": "THE LANGUAGES THE SITE IS OFFERED IN BESIDE ENGLISH (owner: Brazil next); tools/words-lang.js takes each text from Wikidata, never guessed.",
  "words": {
   "teaching-since": "Teaching since {year}",
@@ -48,6 +48,9 @@
   "make-a-new-pin": "Make a new PIN",
   "apply": "Apply",
   "sign-out": "Sign out",
+  "sign-checking": "checking…",
+  "sign-not-matched": "That name and PIN do not match.",
+  "sign-unreached": "Could not reach the site. Try again.",
   "parts": "Parts",
   "speed-read": "Speed read",
   "back": "Back",

@@ -1,17 +1,20 @@
 /* @family. — js/shared-country.js WHAT A COUNTRY DECIDES (money, place format, days, majority) AND THE TUTOR CARD; named to load before shared-forms (A–Z on the backend): a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 /* ---------- from js/core.js ---------- */
 const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* THE LANGUAGE A PERSON READS (persons: each reads best in their own): the one they chose on this device (js/shell.js langPart_; because: persons), else their
-   record's `language`, else the browser's, else English; only a
+/* THE LANGUAGE A PERSON READS (persons: each reads best in their own): a signed-in person's record's `language` (chosen in their own
+   settings, js/shell.js langPart_), else what a guest chose on this device, else the browser's (navigator.languages), else English; only a
    language the site has words in (WORDS_LANG, built by tools/words-lang.js). <html lang> follows it. because: word:reads */
 let langAt_ = null, langPick_ = '';
 function lang_() {
   const have = typeof WORDS_LANG === 'object' ? WORDS_LANG : {};
   let u = null; try { u = typeof USER === 'object' ? USER : null; } catch (e) { /* USER not yet declared */ }
   let pick = langPick_; if (!pick) try { pick = localStorage.getItem('familyLang') || ''; } catch (e) { /* no storage (or the backend): no pick */ }
-  const want = [pick, u && u.language].concat(typeof navigator === 'object' ? (navigator.languages || [navigator.language]) : []); /* because: persons */
+  const want = [u && u.language, pick].concat(typeof navigator === 'object' ? (navigator.languages || [navigator.language]) : []); /* because: persons */
   let got = 'en';
-  for (const l of want) { const b = String(l || '').toLowerCase().split('-')[0]; if (b === 'en' || have[b]) { got = b; break; } }
+  /* a locale the site has (pt-BR) for that very locale, else for its base language (pt-PT, pt read in the one Portuguese it has). because: persons */
+  const keys = Object.keys(have), base = l => String(l || '').toLowerCase().split('-')[0];
+  for (const l of want) { const x = String(l || '').toLowerCase(); if (!x) continue; if (base(x) === 'en') break;
+    const k = keys.find(k => k.toLowerCase() === x) || keys.find(k => base(k) === base(x)); if (k) { got = k; break; } }
   if (got !== langAt_ && typeof document === 'object' && document.documentElement) document.documentElement.lang = got;
   langAt_ = got;
   return got;

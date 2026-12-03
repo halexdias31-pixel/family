@@ -164,6 +164,17 @@ const C = {
   'small-files': () => { const big = JS().filter(([, s]) => s.split('\n').length > 600).map(([p]) => p); return big.length ? 'over 600 lines: ' + big.join(', ') : ''; },
   /* least-noticing / true-now: a newer build swaps itself in, but never over an unsent answer. */
   'version-swap': () => { const s = rd('index.html'); return /window\.versionCheck_ =/.test(s) && /if \(!unsent\(\)\) return swap\(/.test(s) && /pageshow/.test(s) ? '' : 'index.html versionCheck_ no longer swaps in a newer build, waits on unsent answers, or listens for pageshow'; },
+  /* should (one mould) + world/persons (change takes time; a person notices it): every PIN digit on the path is a pill with ×; while the
+     request is in flight the last pill says so (aria-busy); a failed request says so in words. Run on js/sign.js itself. */
+  'sign-path-mould': () => { const vm = require('vm'); let fail = null, keep = null;
+    const c = { document: { addEventListener() {} }, USER: null, SIGN_PIN_LEN: 4, esc: x => String(x), W_: w => w, text_: k => k, paint() {}, saveUser_() {}, load: () => Promise.resolve(),
+      api: () => ({ then(ok) { keep = ok; return { catch(no) { fail = no; } }; } }) };
+    vm.createContext(c); vm.runInContext(rd('js/sign.js') + ';this.S=SIGN;this.row=signRow_;this.dig=signDigit_;', c);
+    c.S.step = 'pin'; c.S.who = 'a'; ['1', '2'].forEach(c.dig);
+    const pills = (c.row(false).match(/data-do="sign-undigit"[^>]*>[^<]*/g) || []);
+    if (pills.length !== 2 || !pills.every(x => /×$/.test(x))) return 'js/sign.js: a PIN digit pill has no ×';
+    ['3', '4'].forEach(c.dig); if (!/aria-busy="true">[^<]*sign-checking/.test(c.row(false))) return 'js/sign.js: nothing shows the PIN is being checked';
+    fail(new Error('x')); return /sign-unreached/.test(c.row(false)) ? '' : 'js/sign.js: a failed sign-in request is not said in words'; },
   /* persons (few at once): answering a question, sign-in is the one word, the facts' own "name". */
   'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">' \+ W_\('name'\) \+ '<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than the one word "name" while a question is answered',
   /* persons (choose within what carers allow): a carer sets the child's allowance — the one action, gated to a grown-up who is the child's
@@ -189,9 +200,21 @@ const C = {
   /* should (those who look after them) + one mould: the carer sets it with Find's own choices, as pill buttons, each child named. */
   /* persons (each reads best in their own language): the page's lang and every word follow the person's choice, offered as pills by each
      language's own name; a word missing in it stays English. because: persons */
-  'lang-choice': () => { const sh = noComments(rd('js/shell.js')), c = noComments(rd('js/shared-country.js'));
-    return /new Intl\.DisplayNames\(\[l\]/.test(sh) && /data-do="lang"/.test(sh) && /\+ langPart_\(\)/.test(sh) && /lang: el => \{ langPick_ = el\.dataset\.l/.test(sh)
-      && /const want = \[pick, u && u\.language\]/.test(c) && /document\.documentElement\.lang = got/.test(c) ? '' : 'the language is no longer chosen by pills named in their own language, or <html lang> no longer follows it'; },
+  /* persons (each reads best in their own language; a person's language is a fact about them, chosen once) + should (only what they need now):
+     pills named by CLDR in their own locale, offered in a person's own settings (signRow_ with the handle chosen) and to a guest on the
+     signed-out row only; a signed-in choice kept on their record (setLanguage), the browser's languages the default. because: persons+should */
+  'lang-choice': () => { const sh = noComments(rd('js/shell.js')), c = noComments(rd('js/shared-country.js')), sg = noComments(rd('js/sign.js'));
+    const acts = JSON.parse(rd('data/settings/kinds-posts/actions.json')), a = acts.find(x => x.name === 'setLanguage');
+    return /new Intl\.DisplayNames\(\[l\]/.test(sh) && /data-do="lang"/.test(sh) && /lang: el => langSet_\(el\.dataset\.l\)/.test(sh) && /action: 'setLanguage'/.test(sh)
+      && a && a.handler === 'postSetLanguage_' && /'language', l\)/.test(rd('backend/post-account.gs'))
+      && /const want = \[u && u\.language, pick\]\.concat\(typeof navigator === 'object' \? \(navigator\.languages/.test(c) && /document\.documentElement\.lang = got/.test(c)
+      && /data-do="signout">×<\/button><\/p>' \+ langPart_\(\)/.test(sg) ? '' : 'the language is no longer the browser\'s by default, chosen in a person\'s own settings by pills named in their own language and kept on their record, or <html lang> no longer follows it'; },
+  /* should (only what they need now): the picker is drawn by sign.js signRow_ alone (own settings; a guest's signed-out row), no other screen. because: should */
+  'lang-only-settings': () => { const fs = require('fs'), path = require('path'), bad = [];
+    for (const f of fs.readdirSync(path.join(__dirname, '..', 'js'))) if (f.endsWith('.js') && f !== 'core.js') {
+      const n = (noComments(rd('js/' + f)).match(/langPart_\(\)/g) || []).length, own = f === 'sign.js' ? 2 : 0;
+      if (n !== own) bad.push(f + ' draws the language picker ' + n + '×'); }
+    return bad.length ? 'the language picker is drawn outside a person\'s settings: ' + bad.join('; ') : ''; },
   'lang-fallback': () => /typeof L\[key\] === 'string'\) \? L\[key\] : WORDS_FILE\[key\]/.test(rd('js/shared-country.js')) && /\(L && L\[w\]\) \|\| w/.test(rd('js/shared.js')) ? '' : 'a word missing in the chosen language no longer falls back to English',
   /* number (a first, and each next one): a count or order is worked out from a first and each next, never typed out; tools/english-words.js
      numbers each stage by its name, the unnumbered one the next after the highest. because: number */

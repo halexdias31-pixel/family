@@ -115,6 +115,12 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   /* AN EDGE (a field, a drawing surface) stands out 3:1 from the background (WCAG 2.2 1.4.11). because: word:clearly (smallest difference a person still sees clearly) */
   if (tokens()['--edge'] != null) [{}, light].forEach((over, i) => { const a = hex('var(--edge)', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 3) say(at, 'low contrast', { p: '--edge' + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); });
+  /* UNDER THE STATUS BAR (owner, 3 Dec: his @handle at the top showed faded): with viewport-fit=cover the page runs under the phone's status bar,
+     where the browser fades what lies beneath, so the first thing shown must start below the safe area. because: persons (sees clearly only what stands out) */
+  let page = ''; try { page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); } catch (e) {}
+  if (/viewport-fit=cover/.test(page)) { const b = all.find(r => /^body$/.test(r.sel.trim()) && r.decls.some(d => d.p === 'padding'));
+    const pad = b && b.decls.find(d => d.p === 'padding').v;
+    if (!pad || !/--safe-top/.test(pad) || !/--safe-bottom/.test(pad)) found.push({ rule: 'under the status bar', at: b ? b.file + ':' + b.line : 'css/', sel: 'body', d: 'padding: ' + (pad || '') }); }
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
   return found;
 }
