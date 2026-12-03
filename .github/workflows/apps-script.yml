@@ -39,25 +39,21 @@
 name: Apps Script
 
 on:
-  # ONE DEPLOY A NIGHT, 21:00 LONDON (2 Dec): Apps Script keeps 200 versions and each deploy makes one, so
-  # per-push deploys hit the limit in days. Both UTC hours are listed and the first step keeps only the one that
-  # is 21:00 in London (GMT or BST). Unchanged files skip anyway (the hash check below).
-  # NO NIGHT IS LOST TO A DROPPED TICK (2 Dec): GitHub never created a run for '0 20,21' (top-of-hour crons are shed
-  # under load). So off-minute ticks, twice an hour over three UTC hours; every tick from 21:00 London on goes, and once
-  # one has deployed the rest skip on the equal hash.
-  schedule:
-    - cron: '7,37 20,21,22 * * *'
-  # NOT ON PUSH (2 Dec): main takes many backend merges a day, each would mint a version and refill the 200 the
-  # owner had to clear by hand. One deploy a night; an urgent fix is dispatched by hand.
-  # AND BY HAND, for an urgent fix, or a deploy whose fix was a secret rather than a commit.
+  # AS SOON AS GREEN (fact `update-rule`, owner 3 Dec): pages.yml calls this after Checks pass on main's tip, before the front end goes
+  # live, in the same run. Unchanged pushed files skip (the hash check below), so only a change mints a version.
+  # THE 200-VERSION CAP CANNOT BE AVOIDED BY CODE (3 Dec): the Apps Script API has versions create/get/list but no delete, and a web app
+  # deployment serves a numbered version (HEAD serves only the /dev test URL). So versions are minted only on a real change, pushes coalesce
+  # (pages.yml's concurrency), and the version count warns from 150 and stops at 195 (the step below).
+  workflow_call:
+    inputs:
+      sha:
+        type: string
+        required: true
   workflow_dispatch:
 
-# ONE AT A TIME. Two pushes a minute apart would otherwise race, and the loser overwrites the winner
-# with older files. `cancel-in-progress` is deliberately false: a half-finished clasp push is a
-# project in an unknown state, so the right move is to let it finish and then supersede it.
-# The nightly ticks have their own group, so a run stuck elsewhere (a re-run left "queued", 2 Dec) never holds them.
+# ONE AT A TIME: serialised by the caller's concurrency group (pages); a dispatch by hand joins the same queue.
 concurrency:
-  group: apps-script-${{ github.event_name == 'schedule' && 'nightly' || 'main' }}
+  group: apps-script
   cancel-in-progress: false
 
 jobs:
@@ -71,23 +67,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 2
+          ref: ${{ inputs.sha || github.sha }}
 
-      - name: Is this push the backend's (backend/, the workflow, or a js/ file backend/files.json names)
+      - name: Go (every green tip; the hash check below skips unchanged files)
         id: ours
-        run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            h=$(TZ=Europe/London date +%H); if [ "$h" -ge 21 ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "::notice::Skipped: before 21:00 in London."; fi
-            exit 0
-          fi
-          if [ "${{ github.event_name }}" != "push" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          changed=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null || git diff --name-only HEAD~1 HEAD)
-          go=$(CHANGED="$changed" node -e '
-            const shared = require("./tools/lib/backend-vm.js").sharedJs("backend").map(f => f.slice(3));
-            const c = process.env.CHANGED.split("\n").filter(Boolean);
-            console.log(c.some(f => f.startsWith("backend/") || f.startsWith("data/settings/") || f.startsWith("tools/") || f.startsWith("css/") || f === ".github/workflows/apps-script.yml" || shared.includes(f)) ? "true" : "false")')
-          echo "go=$go" >> "$GITHUB_OUTPUT"
-          [ "$go" = "true" ] || echo "::notice::Skipped: no backend file and none of backend/files.json's shared js/ files changed."
+        run: echo "go=true" >> "$GITHUB_OUTPUT"
 
       # v4 AND NODE 20 BOTH WARNED AND WERE ABOUT TO STOP. The runner deprecated Node 20 and
       # was already forcing these two actions onto Node 24 — a warning on every run, and a
@@ -223,6 +207,9 @@ jobs:
           echo "skip=false" >> "$GITHUB_OUTPUT"
           n=$(clasp versions | grep -oE '[0-9]+ Versions?' | grep -oE '[0-9]+' | head -1 || true)
           echo "versions: ${n:-unknown} of 200"
+          if [ -n "$n" ] && [ "$n" -ge 150 ] && [ "$n" -lt 195 ]; then
+            echo "::warning::Apps Script project has $n of 200 versions; at 195 deploys stop. Delete old versions in Project history (the API has no delete)."
+          fi
           if [ -n "$n" ] && [ "$n" -ge 195 ]; then
             echo "::error::Apps Script project has $n of 200 versions. One manual fix: open the project, Project history (clock icon), delete old versions (keep the one the Active deployment uses), then re-run this workflow."
             exit 1
