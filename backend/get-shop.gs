@@ -24,7 +24,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, venuesTab, jobsTab, payl
     // status cell can't keep a dead job on the page.
     if (!cs.length) return;
 
-    const confirmedTutor = ts.find(t => t.status === BM.AGREED || t.status === BM.BOOKED);
+    const confirmedTutor = ts[0];
     const caps = [capacityFor('person', confirmedTutor && confirmedTutor.name),
                   capacityFor('venue', j.venue), N(j.max_students)].filter(x => x > 0);
     const maxKids = caps.length ? Math.min.apply(null, caps) : 4;
@@ -133,10 +133,8 @@ function jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, venuesTab) {
     /* NO NAMES TO SOMEBODY WHO IS NOT IN IT. The seats are still there — the point is how many
        are going — but each is a seat rather than a person. */
     slots: cs.map((c, i) => ({ n: i + 1,
-                               client: iAmIn ? seatName(c.name) : '', status: c.status, chat: '' })),
-    tutorSlots: ts.map((t, i) => ({ key: 'abc'[i] || String(i), name: t.name,
-                                    status: t.status === BM.AGREED || t.status === BM.BOOKED
-                                      ? 'Confirmed' : 'Applied', chats: {} })),
+                               client: iAmIn ? seatName(c.name) : '', chat: '' })),
+    tutorSlots: ts.map((t, i) => ({ key: 'abc'[i] || String(i), name: t.name, chats: {} })),
     offerTurn: '',
     /* ---------- THE LOG, TO THE PEOPLE ON IT (342, the review) § */
     events: iAmIn ? eventsForJob(jobId).filter(e => !vis || iTeach || seesPerson_(vis, findPerson(e.actor)) || rankAtLeast_(findPerson(e.actor), 'staff')) : [],

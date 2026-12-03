@@ -53,6 +53,19 @@ const C = {
   'laws': () => { const L = LAWS(), src = JSON.parse(rd('data/settings/sources.json')), ids = Object.keys(L);
     const bad = ids.filter(k => { const e = L[k]; return !e.law || !e.requires || !/^https:\/\/(www\.)?(legislation\.gov\.uk|gov\.uk|ico\.org\.uk)\//.test(e.url || '') || !src[e.because] || !(e.code || e.owner); });
     return !ids.length ? 'laws.json is empty' : bad.length ? 'laws.json entries lack law/requires/official url/world source/code-or-owner: ' + bad.join(', ') : ''; },
+  /* book-at-once (owner, 3 Dec): one Book event makes a person booked at once (on the booking, the job active); a Cancel takes them off; the
+     old stage and move lists, their machine and the `move` action are gone. Run in the backend VM. because: book-at-once */
+  'book-at-once': () => { const ctx = VM(), A = JSON.parse(rd('data/settings/kinds-posts/actions.json'));
+    const got = JSON.parse(ctx.$(`(() => { let evs = []; eventsForJob = () => evs;
+      evs = [{ actor: 'Zz', role: 'client', action: EV_BOOK }]; const one = participantsOf('J-1'), st = jobStatusOf('J-1');
+      evs = evs.concat([{ actor: 'Zz', role: 'client', action: EV_CANCEL }]); const gone = participantsOf('J-1').length;
+      return JSON.stringify({ one, st, gone, lists: Object.keys(OPTION_DEFAULTS).filter(k => k === 'participant_status' || k === 'action'),
+        old: ['BM', 'ACT', 'BM_EFFECT', 'bmApply', 'bmActionsFor', 'postMove_'].filter(n => { try { return typeof eval(n) !== 'undefined'; } catch (e) { return false; } }) }); })()`));
+    return got.one.length !== 1 || got.one[0].name !== 'Zz' || got.st !== 'active' ? 'one Book does not make a booking booked at once (got ' + JSON.stringify(got.one) + ', ' + got.st + ')'
+      : got.gone ? 'a Cancel does not take a booking away'
+      : got.lists.length ? 'OPTION_DEFAULTS still lists ' + got.lists.join(', ')
+      : got.old.length ? 'the booking machine is still there: ' + got.old.join(', ')
+      : A.some(x => x.name === 'move') ? 'kinds-posts/actions.json still answers `move`' : ''; },
   /* lawful (childrens-code): a child is never told a price, run (cycle 7): the booking receipt (backend/post-booking.gs lessonNotify_, through
      the one card maker js/cards-render.js) sent to a student carries no price, to a grown-up it does; and every kind with a money part, said to a
      reader seen as a child any way the see object names one, says no price. The site's own sees_ is run per role by profile-roles. because: persons */

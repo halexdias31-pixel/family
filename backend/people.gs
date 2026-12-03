@@ -73,8 +73,7 @@ function liveSeatsAs_(row, role) {
     const dates = sessionDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (dates.length && dates[dates.length - 1] < today) return;
     if (jobStatusOf(id) === 'cancelled') return;
-    const seat = participantsOf(id).find(p => key(p.name) === name && p.role === role
-                                            && p.status !== 'Withdrawn');
+    const seat = participantsOf(id).find(p => key(p.name) === name && p.role === role);
     if (seat) out.push(id);
   });
   return out;
@@ -676,7 +675,7 @@ function bookedCircles_() {
   jobs.forEach(j => {
     const jobId = S(j.job_id) || String(j._row);
     let ps = [];
-    try { ps = participantsOf(jobId).filter(p => p.status !== 'Withdrawn'); } catch (err) { ps = []; }
+    try { ps = participantsOf(jobId); } catch (err) { ps = []; }
     const tutors = ps.filter(p => p.role === 'tutor').map(p => findPerson(p.name)).filter(Boolean);
     if (!tutors.length) return;
     const named = S(j.for_children).split(/[,\n]/).map(x => key(x.trim())).filter(Boolean);
@@ -731,7 +730,6 @@ const KID_PRICE_VARS = KIND_PAGES.booking.groups.kidPriceVars;
 /* WHAT A CHILD IS TOLD INSTEAD OF A PRICE, by a refused action and by the phone (`KID_ASK_PARENT`, core.js). */
 const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to book this one. Nothing was booked.';
 /* THE ACTIONS THAT SPEND MONEY are those whose kinds.json `posts` `roles` name member and not child (`permChildDenied_`). */
-const KID_MONEY_MOVES = ['request', 'pay'];
 
 function netViewerIsChild_() { return !!(NET_VIEWER_ && NET_VIEWER_.child); }
 

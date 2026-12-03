@@ -37,32 +37,6 @@ function writeReceipt_(o) {
 /* `weeksBetween` was here — whole weeks from today to an end date. § */
 
 
-/* A GAME LOBBY. Everyone in the session readies up; changing the settings un-readies everybody. § */
-function bmActionsFor(role, mine, theirs) {
-  mine = mine || ''; theirs = theirs || '';
-  // Leaving is ALWAYS available, at every stage, to everyone. Blocking it while a payment was in
-  // flight was meant to stop a withdrawal racing the charge and leaving an unrecorded refund — but
-  // the event log records both, in order, which is exactly the evidence a refund needs. Trapping
-  // someone in a session to protect a bookkeeping detail was the wrong trade.
-  if (mine === BM.PAYING || mine === BM.BOOKED) return [ACT.WITHDRAW];
-
-  const out = [ACT.REQUEST, ACT.WITHDRAW, ACT.SAY, ACT.EDIT];
-  /* NO ACCEPT/DECLINE (owner, 27 Nov): a tutor's availability is their yes in advance (addLesson), so nobody readies up or turns anyone down. */
-  // The lobby's start button: both sides ready, and only the client pays.
-  if (role === 'client' && mine === BM.AGREED && theirs === BM.AGREED) out.push(ACT.PAY);
-  return out;
-}
-
-function bmApply(role, mine, theirs, action) {
-  mine = mine || ''; theirs = theirs || '';
-  if (bmActionsFor(role, mine, theirs).indexOf(action) === -1) {
-    return { ok: false, mine, theirs, clear: '',
-             error: role + ' cannot ' + action + ' from (' + (mine || '–') + ', ' + (theirs || '–') + ')' };
-  }
-  const e = BM_EFFECT[action];
-  return { ok: true, mine: e.mine, theirs: e.theirs, clear: e.clear };
-}
-
 /* `bmConfirmPayment` was here. § */
 
 
@@ -127,46 +101,13 @@ function eventsForJob(jobId) {
 
 /* ---------- WHO IS IN A JOB § */
 function participantsOf(jobId) {
-  const state = {};        // name -> { name, role, status }
+  /* BOOKED AT ONCE (book-at-once): a Book puts its actor on, a Cancel takes its target (or its actor) off; nothing else changes who is on. */
+  const state = {};
   eventsForJob(jobId).forEach(e => {
-    const who = S(e.actor), target = S(e.target), act = S(e.action);
+    const who = S(e.actor), act = S(e.action);
     if (!who) return;
-    /* ---------- LEAVING, AND THE ONE CASE THAT MUST NOT VANISH § */
-    if (act === ACT.WITHDRAW) {
-      if (state[who] && state[who].status === BM.BOOKED) {
-        state[who].status = 'Withdrawn';
-        state[who].refundDue = true;
-      } else {
-        delete state[who];
-      }
-      return;
-    }
-    if (act === ACT.DECLINE)  { if (target && !(state[target] && state[target].refundDue)) delete state[target]; return; }  // a refund owed stays
-    const cur = state[who] || { name: who, role: norm(e.role) === 'tutor' ? 'tutor' : 'client' };
-
-    /* ---------- A REFUND OWED CANNOT BE ERASED BY A LATER EVENT § */
-    /* A LINE STOOD HERE returning early on an Edit for anybody owed a refund, and it never once ran to any effect: § */
-    if (act === ACT.REQUEST) cur.status = BM.WAITING;
-    if (act === ACT.ACCEPT)  cur.status = BM.AGREED;
-    if (act === ACT.PAY)     cur.status = BM.PAYING;
-    // Terms changed: everyone drops to un-ready, the person who changed them included. This is the
-    // whole point of the lobby — a change nobody re-approves cannot proceed to payment.
-    if (act === ACT.EDIT) {
-      /* NOT THE BOOKED, AND NOT THE WITHDRAWN EITHER. § */
-      Object.keys(state).forEach(k => {
-        if (state[k].status !== BM.BOOKED && state[k].status !== 'Withdrawn') {
-          state[k].status = BM.WAITING;
-        }
-      });
-      /* THE LINE ABOVE PROTECTS EVERY BOOKED PERSON AND THE MOVER WAS NOT ONE OF THEM. § */
-      if (cur.status !== BM.BOOKED) cur.status = BM.WAITING;
-    }
-    // A note is just a note.
-    if (act === ACT.SAY && !cur.status) cur.status = BM.WAITING;
-    if (act === 'Confirm')   cur.status = BM.BOOKED;   // written by the payment return leg only
-    state[who] = cur;
-    // Accepting someone puts THEM at Accepted too — the agreement is mutual by definition.
-    if (act === ACT.ACCEPT && target && state[target] && state[target].status !== 'Withdrawn') state[target].status = BM.AGREED;
+    if (act === EV_CANCEL) { delete state[S(e.target) || who]; return; }
+    if (act === EV_BOOK) state[who] = { name: who, role: norm(e.role) === 'tutor' ? 'tutor' : 'client' };
   });
   return Object.keys(state).map(k => state[k]);
 }
@@ -174,39 +115,15 @@ function participantsOf(jobId) {
 function clientsIn(jobId) { return participantsOf(jobId).filter(p => p.role === 'client'); }
 function tutorsIn(jobId)  { return participantsOf(jobId).filter(p => p.role === 'tutor'); }
 
-/* WHAT A BOOKING EARNS, FROZEN WHEN IT IS AGREED (docs/history/353) § */
-function jobMoneyFreeze_(row, cfg, now) {
-  if (!row || S(row.priced_at) !== '' || S(row.gross) === '') return null;
-  const r2 = money_;
-  const gross = N(row.gross);
-  const pct = Math.max(0, N((cfg || {}).card_fee_pct)), fixed = Math.max(0, N((cfg || {}).card_fee_fixed));
-  const fees = gross > 0 ? r2(gross * pct / 100 + fixed) : 0;
-  const net = r2(gross - N(row.tutor_payout) - N(row.venue_cost) - N(row.materials_cost)
-                 - N(row.tickets_cost) - fees);
-  return { card_fees: fees, net_profit: net, priced_at: now || new Date() };
-}
-/* AGREED IS EVERYBODY AT AGREED OR PAST IT, AND AT LEAST ONE FAMILY. § */
-function jobAgreed_(jobId) {
-  const ps = participantsOf(jobId);
-  const ok = [BM.AGREED, BM.PAYING, BM.BOOKED];
-  return ps.some(p => p.role === 'client') && ps.every(p => ok.indexOf(p.status) !== -1);
-}
-
 /** Derived. A tutor is Confirmed once a client has accepted them. */
 function tutorStatusOf(jobId) {
-  const ts = tutorsIn(jobId);
-  if (ts.some(t => t.status === BM.AGREED || t.status === BM.BOOKED)) return 'Confirmed';
-  return ts.length ? 'Applied' : 'Open';
+  return tutorsIn(jobId).length ? 'Confirmed' : 'Open';
 }
 
 /** The four words in the job_status list, and only those. */
 function jobStatusOf(jobId) {
   const cs = clientsIn(jobId);
-  if (!cs.length) return 'cancelled';                       // nobody left — it's over
-  if (cs.some(c => c.status === BM.BOOKED)) return 'active';
-  /* A WITHDRAWN SEAT IS A RECORD, NOT A PERSON COMING. § */
-  if (cs.every(c => c.status === 'Withdrawn')) return 'cancelled';
-  return 'unconfirmed';
+  return cs.length ? 'active' : 'cancelled';   // booked at once (book-at-once); nobody left, it is over
 }
 
 /* ---------- A ROOM'S BLANK CELL IS ITS VENUE'S § */
@@ -278,13 +195,13 @@ function payStatement_(tutor, ym) {
   read(TAB.jobs).rows.forEach(j => {
     const jobId = S(j.job_id) || String(j._row);
     if (norm(j.kind) === 'waitlist' || jobStatusOf(jobId) !== 'active') return;
-    const t = tutorsIn(jobId).find(p => p.status === BM.AGREED || p.status === BM.BOOKED);
+    const t = tutorsIn(jobId)[0];
     if (!t || key(t.name) !== me) return;
     const all = sessionDatesOf(j).map(sheetDate).filter(Boolean);
     const here = all.filter(d => d.getFullYear() === y && d.getMonth() === mo);
     if (!here.length) return;
     const kids = S(j.for_children).split(/[,\n]/).map(x => x.trim()).filter(Boolean).length;
-    const students = kids || clientsIn(jobId).filter(c => c.status !== 'Withdrawn').length || 1;
+    const students = kids || clientsIn(jobId).length || 1;
     const paid = cash(j, 'price_total', 'gross'), pay = cash(j, 'tutor_pay', 'tutor_payout'), kept = cash(j, 'admin_profit', 'net_profit');
     here.forEach(d => rows.push({
       date: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), job: jobId,
@@ -298,26 +215,7 @@ function payStatement_(tutor, ym) {
            totals: { sessions: rows.length, hours: sum('hours'), paid: sum('paid'), business: sum('business'), tutor: sum('tutor') } };
 }
 
-/* WHO IS OWED MONEY BACK (owner, 7 Nov): nobody who leaves a paid block of several lessons, whatever the notice; a single lesson is refunded only if left 24h or more before it starts. */
-function refundOwedPure_(dates, startTime, leftAt) {
-  if ((dates || []).length !== 1) return false;
-  const day = sheetDate(dates[0]), left = leftAt instanceof Date ? leftAt : sheetDate(leftAt);
-  if (!day || !left || isNaN(left)) return true;            // cannot tell: the admin decides
-  const m = String(startTime || '').match(/(\d{1,2}):(\d{2})/);
-  const starts = new Date(day.getFullYear(), day.getMonth(), day.getDate(), m ? +m[1] : 0, m ? +m[2] : 0);
-  return starts.getTime() - left.getTime() >= DAY_MS_;
-}
-
-/* The names on this job who paid, withdrew and are owed a refund by `refundOwedPure_`. */
-function refundsOwedFor_(j, jobId) {
-  const left = {};
-  read(TAB.events).rows.forEach(r => {
-    if (S(r.job_id) === S(jobId) && S(r.action) === ACT.WITHDRAW) left[personNameOf_(r.actor)] = r.at;
-  });
-  return participantsOf(jobId)
-    .filter(p => p.refundDue && refundOwedPure_(sessionDatesOf(j), fmtTime(j.start_time), left[p.name]))
-    .map(p => p.name);
-}
+/* REFUNDS WERE HERE: no money moves on the site (book-at-once), so the site owes nobody money back. */
 
 function sessionDatesOf(j) {
   return S(j.session_dates).split(',').map(x => x.trim()).filter(Boolean);
@@ -589,7 +487,7 @@ function gateDenied_(need, body) {
 
 /* WHO IS ACTUALLY TEACHING A SESSION, by name, or '' if nobody has been settled on yet. § */
 function confirmedTutorOf_(jobId) {
-  const t = tutorsIn(jobId).find(x => x.status === BM.AGREED || x.status === BM.BOOKED);
+  const t = tutorsIn(jobId)[0];
   return t ? t.name : '';
 }
 
@@ -676,8 +574,6 @@ function spaceBusy(label, from, to) {
 
 /* THE LIFE OF A WAITLIST THE NUMBERS ARE HERE AND NOWHERE ELSE. § */
 const WAIT = {
-  /* ENOUGH TO ASK. Below this nobody is prompted for money. */
-  ASK_AT: 3,
   /* ENOUGH TO RUN. Once this many have paid it is a session. */
   RUNS_AT: 3,
   /* HOW LONG BEFORE THE START IT SHUTS. Three weeks: a room has to be booked, a tutor found and
@@ -689,9 +585,7 @@ const WAIT = {
 /* WHERE A LIST HAS GOT TO, counted from the roster rather than stored. § */
 function waitStage_(job) {
   const cs = clientsIn(S(job.job_id) || String(job._row));
-  const paid   = cs.filter(c => c.status === BM.BOOKED).length;
-  const asked  = cs.filter(c => c.status === BM.PAYING).length;
-  const keen   = cs.length;                       // everybody on it, however far along
+  const keen   = cs.length, paid = keen;          // everybody on it is booked (book-at-once)
   const seats  = N(job.max_students) || 4;
 
   /* SHUT IS A DATE, NOT A DECISION. Read before anything else, because a list past its closing date
@@ -702,10 +596,9 @@ function waitStage_(job) {
 
   const stage = paid >= WAIT.RUNS_AT ? 'running'
               : shut                 ? 'shut'
-              : keen >= WAIT.ASK_AT  ? 'paying'
               :                        'interest';
 
-  return { stage: stage, keen: keen, asked: asked, paid: paid, seats: seats,
+  return { stage: stage, keen: keen, paid: paid, seats: seats,
            /* SEATS LEFT IS OFF THE ROOM, not off the three that make it run: once it is running the
               fourth seat is still for sale. */
            left: Math.max(0, seats - keen),
