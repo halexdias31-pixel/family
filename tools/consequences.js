@@ -118,6 +118,49 @@ const C = {
   'allows-pills': () => { const s = noComments(rd('js/shell.js'));
     return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\+ allowsPart_\(\)/.test(s)
       && /STUFF\.filters\.map\(f => \(\{ field: f\.field, value: f\.value \}\)\)/.test(s) ? '' : "js/shell.js no longer offers a carer Find's choices as pill buttons for a child's allowance"; },
+  /* should (those who teach a person see only what serves the teaching): the teacher's role, derived (tools/lib/roles-derive.js, fact `teacher`), is
+     run through the backend's own builders in the vm. items.gs: of every kind staff may see, a row naming their student, they are sent only fields
+     whose derived end is who the row is, knowing or teaching, never a price or a way to reach a person; get-people.gs: no student, carer contact or
+     birth date; factsFor_: their own students' facts only. because: should+persons */
+  'tutor-teaching': () => {
+    const R = require('./lib/roles-derive.js').derived(SETTINGS().roles), id = Object.keys(R.ids).find(k => R.ids[k].fact === 'teacher');
+    if (!id) return 'no role is the fact `teacher`';
+    const ctx = require('./lib/backend-vm.js').load({ at: true, console: { log() {}, warn() {}, error() {} } });
+    const bad = JSON.parse(ctx.$(`(() => { const bad = [], CONTACT = /(^|_)(emails?|phones?|address(es)?|postcode)$/, TEACH = ['', 'knowing', 'teaching'];
+      const me = { person_id: 'P-T', role: ${JSON.stringify(id)}, first_name: 'Tea', last_name: 'Cher', handle: 'tea', listed: 'TRUE' };
+      const kid = { person_id: 'P-S', role: 'student', first_name: 'Stu', last_name: 'Zzlast', handle: 'stu', email: 'zz-s@x.invalid', phone: '07000000001',
+        parent_email: 'zz-p@x.invalid', date_of_birth: '2015-03-04', address: 'Zz Road' };
+      if (!hasRole(me, 'tutor')) bad.push('the teacher role ${id} is not staff to the backend');
+      const v = { row: me, id: 'P-T', admin: false, owner: false, child: false, staff: true, family: [], students: { 'P-S': 1 } };
+      Object.keys(ITEM_STORE_KINDS.kinds).forEach(k => { const sp = ITEM_STORE_KINDS.kinds[k], sh = sp.sheet;
+        if (!/staff/.test(String((sp.see || {}).who))) return;
+        const fs = [...new Set([].concat(SCHEMA[sh.tab] || [], sh.columns || [], sh.show || [], [].concat(sh.id || []), sh.owner || [], Array.isArray(sp.fields) ? sp.fields.map(f => f.f) : Object.keys(sp.fields || {})))];
+        const data = {}; fs.forEach(f => { data[f] = 'x'; }); (sh.owner || []).concat(['person_id', 'learner_id']).forEach(c => { if (c in data) data[c] = 'P-S'; });
+        if (!itemMaySee_(sp, data, v)) return;
+        const money = [].concat(...Object.keys(ITEM_STORE_KINDS.kinds).map(x => ((ITEM_STORE_KINDS.kinds[x].see || {}).hide || {}).prices || []));
+        Object.keys(itemShape_(sp, data, v)).forEach(f => { const e = fieldEnd_(sp, f);
+          if (TEACH.indexOf(e) === -1 || money.indexOf(f) !== -1 || CONTACT.test(f)) bad.push(k + '.' + f + ' (end ' + (e || 'who') + ') reaches a teacher who is no party to it'); }); });
+      read = t => ({ rows: [], sheet: null, headers: [] });
+      const p = getPayloadLists_(); getPeople_(me, false, null, [me, kid], null, p);
+      const said = JSON.stringify(p); ['Zzlast', 'zz-s@', 'zz-p@', '07000000001', '2015-03-04', 'Zz Road'].forEach(x => { if (said.indexOf(x) !== -1) bad.push('get-people.gs sends a teacher ' + x); });
+      if (p.students.length) bad.push('get-people.gs sends a teacher the students list');
+      const other = Object.assign({}, kid, { person_id: 'P-O' });
+      bookedCircles_ = () => [{ teach: [{ person_id: 'P-T' }], learn: [{ person_id: 'P-S' }] }, { teach: [{ person_id: 'P-X' }], learn: [{ person_id: 'P-O' }] }];
+      read = t => ({ rows: t === TAB.people ? [kid, other] : t === TAB.facts ? [{ who: 'P-S', what: PERSON_FACT_KEYS[0], value: '1' }, { who: 'P-O', what: PERSON_FACT_KEYS[0], value: '1' }] : [] });
+      const f = factsFor_(me) || []; if (f.some(x => x.who !== 'P-S')) bad.push('factsFor_ sends a teacher facts of a person they do not teach');
+      if (!f.length) bad.push('factsFor_ sends a teacher none of their own student (the check sees nothing)');
+      return JSON.stringify(bad); })()`));
+    return bad.length ? bad.length + ' breach(es): ' + bad.slice(0, 4).join('; ') : ''; },
+  /* world (each thing in a place at a time; change takes time): run in the backend vm, getting from one lesson's place to the next takes
+     the route's minutes, an unknown route some minutes (never none), and a lesson whose getting-there overlaps the one before is refused. because: world */
+  'travel-time': () => { const ctx = require('./lib/backend-vm.js').load({ at: true, console: { log() {}, warn() {}, error() {} } });
+    return ctx.$(`(() => { const ev = [{ key: 'a', at: '2026-11-23T10:00', place: { address: '1 Alpha Road' } }, { key: 'b', at: '2026-11-23T11:00', place: { address: '9 Beta Street' } }];
+      const known = placeLeadsPure_(ev, '5 Home Lane', '', {}, () => 25, '2026-11-20').leads.b, none = placeLeadsPure_(ev, '5 Home Lane', '', {}, () => null, '2026-11-20').leads.b;
+      const busy = tutorBusyPure_([], [{ dates: ['2026-11-23T10:00'], minutes: 60 }], '2026-11-30'), at = ['2026-11-23T11:00'];
+      return known !== 25 ? 'placeLeadsPure_ gives ' + known + ' minutes for a 25-minute route'
+        : !(none > 0) ? 'placeLeadsPure_ gives an unknown route no time' : busy.some(([a, b]) => !(b > a)) ? 'tutorBusyPure_ holds a lesson that takes no time'
+        : canTakePure_([], '', '', at, 60, busy, known) !== 'not-free' ? 'canTakePure_ books a lesson its tutor cannot reach in time'
+        : canTakePure_([], '', '', at, 60, busy, 0) !== '' ? 'canTakePure_ refuses a lesson right after another in the same place' : ''; })()`); },
 };
 
 /* THE KEPT CHECKS CI RUNS: build steps of the fast set, named steps and the loop of checks.yml. */

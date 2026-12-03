@@ -34,8 +34,10 @@ const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
      keeper's (`pays`). Which it is comes from the row's shape, never a list of kinds;
    - a link: a field named for a kind (`tutor`, `venue`, `subject`, `level`) or its `_id` serves that kind's end;
    - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons+world+should */
-function fieldEndsOf(K, end) {
-  const fieldsOf = v => { const sh = v.sheet || {}; return [...new Set([].concat(sh.columns || [], sh.show || [], sh.id || [], sh.owner || [],
+const CONTACT = /(^|_)(emails?|phones?|address(es)?|postcode)$/;
+/* cols: the ledger's columns per tab (kinds.json ledger.columns), so a column no kind declares still has its end. */
+function fieldEndsOf(K, end, cols) {
+  const fieldsOf = v => { const sh = v.sheet || {}; return [...new Set([].concat(sh.columns || [], (cols || {})[sh.tab] || [], sh.show || [], sh.id || [], sh.owner || [],
     Array.isArray(v.fields) ? v.fields.map(f => f.f) : Object.keys(v.fields || {}), ((v.see || {}).hide || {}).prices || [], ((v.see || {}).hide || {}).admin || []))]; };
   const open = {}; Object.keys(K).forEach(k => { const v = K[k] || {}, t = (v.sheet || {}).tab; if (t && [].concat(v.audience || []).indexOf('anyone') !== -1)
     ((v.sheet || {}).show || []).forEach(f => { (open[t] = open[t] || new Set()).add(f); }); });
@@ -45,7 +47,9 @@ function fieldEndsOf(K, end) {
     fieldsOf(v).forEach(f => {
       const link = String(f).replace(/_ids?$/, '');
       const e = [].concat(sh.id || [], sh.owner || []).indexOf(f) !== -1 || /_id$/.test(f) && !K[link] || (open[sh.tab] && open[sh.tab].has(f)) ? ''
-        : money.indexOf(f) !== -1 ? (partied ? 'exchange' : 'offer') : K[link] && end[link] ? end[link] : end[k];
+        : money.indexOf(f) !== -1 ? (partied ? 'exchange' : 'offer')
+        /* A WAY TO REACH A PERSON (an email, a phone, an address) is theirs: what looking after them needs, not the teaching. because: should */
+        : CONTACT.test(f) ? 'own' : K[link] && end[link] ? end[link] : end[k];
       if (e !== end[k]) own[f] = e; });
     if (Object.keys(own).length) out[k] = own; });
   return out;
@@ -130,7 +134,7 @@ function run() {
   const E = endsOf(j.kinds || {}); E.none.forEach(k => bad.push(k + ': no end derived from its fields or links (persons: a person does things for an end)'));
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
-    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: ENDS, endOf: E.end, endSay: endSay(), fieldEnd: fieldEndsOf(j.kinds || {}, E.end) }) + ';\n'
+    + 'const ITEM_KINDS = ' + JSON.stringify({ kinds: SD.kindsBare(), doors, facets: SD.facets(), ends: ENDS, endOf: E.end, endSay: endSay(), fieldEnd: fieldEndsOf(j.kinds || {}, E.end, (j.ledger || {}).columns) }) + ';\n'
     /* THE ONE TAG SET (owner, 23 Nov): kinds.json `tagSet`, as the backend's CARD_TAGS (tools/cards-gen.js). */
     /* THE CARDS' ACTIONS (UI derive, owner 29 Nov, axiom 4): each kind's kinds.json `actions` {name, icon, label, audience, tone}, drawn by kcActRow_. */
     + 'const ACTION_CARDS = ' + JSON.stringify(SD.actionCards()) + ';\n'
