@@ -15,6 +15,7 @@ function run() {
   const people = [
     { person_id: 'P-K', first_name: 'Kee', last_name: 'Per', role: 'admin', email: 'keeper@example.test', lessons: JSON.stringify({ v: 1, lessons: [], places: [{ id: 'PL-1', name: 'Online' }] }) },
     { person_id: 'P-T', first_name: 'Tu', last_name: 'Tor', role: 'tutor', email: 'tutor@example.test', lessons: JSON.stringify({ v: 1, lessons: [], places: [{ id: 'PL-2', name: 'Online' }] }) },
+    { person_id: 'P-T2', first_name: 'Two', last_name: 'Teach', role: 'tutor', email: 'tutor2@example.test' },
     { person_id: 'P-C', first_name: 'Carer', last_name: 'One', role: 'client', email: 'carer@example.test' },
     { person_id: 'P-L', first_name: 'Lea', last_name: 'Rner', handle: 'lea', role: 'student', email: 'learner@example.test' },
   ];
@@ -51,6 +52,11 @@ function run() {
   if (ib.v.length !== 3 || !/clash|not free/i.test(res[0])) fail.push('a clash was not refused and left: ' + r2);
   if (!/no learner/.test(res[1] || '')) fail.push('an unknown learner was not refused: ' + r2);
   if (ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).length !== 1) fail.push('a refused row wrote');
+  ib.v.push(['lea', 'Two Teach', '', '', 'Online', '2026-11-29 10:00', '60', '', '', '', '']);
+  const r3 = ctx.bookingInboxRun_();
+  ctx.clearCache();
+  const got3 = ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).filter(x => x.tutorId === 'P-T2');
+  if (got3.length !== 1 || got3[0].placeId !== 'PL-1') fail.push('a tutor with no places did not book at the keeper\'s "Online": ' + r3);
   if (sent.length) fail.push('an inbox booking sent something (the keeper tells them himself): ' + sent.join(', '));
   return fail;
 }
