@@ -9,8 +9,8 @@
   },
   "save": "as-is",
   "fields": [
-   { "f": "title", "given_by": "site", "type": "text", "max": 300 },
-   { "f": "body", "given_by": "site", "type": "text", "max": 8000 }
+   { "f": "title", "given_by": "site", "type": "text", "max": 300, "because": "site.holds" },
+   { "f": "body", "given_by": "site", "type": "text", "max": 8000, "because": "site.holds" }
   ]
  },
  "source": "every alert the site makes known (owner, 3 Dec): rows in the items tab, written by people.gs alert_",
@@ -18,12 +18,14 @@
   "tab": "alerts",
   "id": "alert_id",
   "owner": ["person_id"],
-  "columns": ["alert_id", "person_id", "kind", "title", "body", "at"]
+  "columns": ["alert_id", "person_id", "kind", "title", "body", "at"],
+  "because": "site.holds"
  },
  "find": {
   "label": "alerts",
   "from": "store",
-  "facets": ["forLabel", "kindLabel"]
+  "facets": ["forLabel", "kindLabel"],
+  "because": "site.holds"
  },
  "card": {
   "look": "kc-facts",
