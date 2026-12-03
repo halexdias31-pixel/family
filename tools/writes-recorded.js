@@ -2,7 +2,8 @@
 /* @family. — tools/writes-recorded.js EVERY RECORD OF WHAT A PERSON CHOSE, SAID OR MADE (owner, 3 Dec, step b of one store): in the backend
    vm, a signed-in person's setCell, setCells, addRow and delRow each append one `write` row to events_log (who, what, which thing, the
    field names, never a value); a write with nobody signed in appends none. `--prove` breaks recordWrite_ and fails unless caught.
-   Run in CI (checks.yml). because: holds */
+   Run in CI (checks.yml).
+   because: holds */
 'use strict';
 const { load, book } = require('./lib/backend-vm.js');
 function run(broken) {
