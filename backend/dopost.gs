@@ -388,7 +388,7 @@ function answersFor_(pid) {
 }
 
 /* A QUESTION'S NAME AS A PARENT WILL READ IT, FROM WHATEVER THE PHONE SENT. § */
-/* because: should (proper names: a question by its name as the person who looks after the child reads it) */
+/* because: should.word (proper names: a question by its name as the person who looks after the child reads it) */
 function attemptLabel_(v) {
   return S(v).replace(/<[^>]*>?/g, ' ').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim()
     .slice(0, ATTEMPT_LABEL_MAX).trim();
@@ -553,7 +553,7 @@ function healthLog_(body) {
   rows.forEach(r => {
     const rank = S(r && r.rank).toLowerCase();
     addRow(t, { at: new Date(), version: S(r && r.version).replace(/[^\w.-]/g, '').slice(0, TAG_MAX), rank: ROLES_.ranks.indexOf(rank) !== -1 ? rank : ROLES_.guest.rank,
-      device: S(r && r.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX), load_ms: num(r && r.load_ms, 600000), find_ms: num(r && r.find_ms, 600000), // because: should (least work: time spent on work that helps nobody is taken from what should asks)
+      device: S(r && r.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX), load_ms: num(r && r.load_ms, 600000), find_ms: num(r && r.find_ms, 600000), // because: should.now (each field only as long as a person needs)
       long_tasks: num(r && r.long_tasks, 100000), long_ms: num(r && r.long_ms, 6000000), heap_mb: num(r && r.heap_mb, 100000), errors: num(r && r.errors, 10000) });
   });
   return { success: true, logged: rows.length };

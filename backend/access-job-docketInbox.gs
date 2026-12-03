@@ -4,7 +4,7 @@
    one source: a new field is a new column by itself); any other column (`note`, `list`) is ignored. A cell is read as its field's type: a `titles`
    field " | "-separated, a flag yes/no, a number, a date, time or moment as written (a sheet date read as one); every given field is put through
    listItemTidy_, the site's own save tidy, and a value it would cut, change or drop refuses the whole row (named in the answer, the row left in the
-   tab for the owner). On every admin page load (setupOnAdminLoad_), if it has rows: the owner's cell is backed up (backup_docket_inbox: time, old
+   tab for the owner); a `steps` cell is written as separate tasks, one item each after its row's (dkFlat_). On every admin page load (setupOnAdminLoad_), if it has rows: the owner's cell is backed up (backup_docket_inbox: time, old
    cell, what changed), then each good row in order: `replaces` (" | ", any case) removes those items, the new one taking the first one's place; a
    title not there is added at the end of the one list ("Docket"; made when missing) with its given fields; a title already there (any case) has
    only its given fields set (an empty cell leaves a field alone; with none given it is skipped); `delete` yes removes the titled item; a row with no
@@ -87,7 +87,9 @@ function docketInboxRun_() {
     L.items.splice(at < 0 ? L.items.length : at, 0, Object.assign({ title }, tidy));
     added.push(title);
   });
-  if (added.length || removed.length || updated.length || uncutDone.length) {
+  /* A TASK HAS NO PARTS (owner, 3 Dec): a `steps` cell becomes tasks of their own, each its own item straight after its row's (js/shared-time.js dkFlat_). because: should+persons */
+  const flat = dkFlat_(L.items), split = flat.length !== L.items.length; L.items = flat;
+  if (added.length || removed.length || updated.length || uncutDone.length || split) {
     const titles = 'added (' + added.length + '): ' + added.join(' | ') + (skipped.length ? '; skipped (' + skipped.length + '): ' + skipped.join(' | ') : '')
       + (removed.length ? '; replaced (' + removed.length + '): ' + removed.join(' | ') : '') + (updated.length ? '; updated (' + updated.length + '): ' + updated.join(' | ') : '') + (uncutDone.length ? '; one chapter a reading: ' + uncutDone.join(' | ') : '');
     const bk = ss.getSheetByName(DOCKET_INBOX_BACKUP) || ss.insertSheet(DOCKET_INBOX_BACKUP);

@@ -22,7 +22,7 @@ function cardFields(j) {
      of the kind its form makes (`forms`), or of the door it shares (`find.label`);
    - own: its rows hold a person's id (`person_id`, `personId`, `authorId`): what is known about a person belongs to them;
    - site: it has no rows but the site's own code (its source a js/ file or tiers.json): the site itself, used in the fewest steps (`should`);
-   - business: its rows are for no one but the admins (`audience` empty): the business that pays for itself (`pays`). because: should+world+persons (keep helping: the site must last, so it pays for itself and obeys the law) */
+   - business: its rows are for no one but the admins (`audience` empty): the business that pays for itself (`pays`). because: should.private+world+persons (keep helping: the site must last, so it pays for itself and obeys the law) */
 const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
 /* EACH FIELD'S END, DERIVED (consequence pass, 1 Dec: a viewer sees only the fields that serve their part). No field types its end; by the
    first rule that holds:
@@ -33,7 +33,7 @@ const ENDS = ['knowing', 'again', 'teaching', 'own', 'site', 'business'];
    - exchange: a money field of a kind whose rows name their parties (the kind's `see.hide.prices`): an agreement, its parties' and the
      keeper's (`pays`). Which it is comes from the row's shape, never a list of kinds;
    - a link: a field named for a kind (`tutor`, `venue`, `subject`, `level`) or its `_id` serves that kind's end;
-   - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons+world+should */
+   - else the field serves its own kind's end. Only fields whose end differs from their kind's are written. because: persons+world+should.private */
 const CONTACT = /(^|_)(emails?|phones?|address(es)?|postcode)$/;
 /* cols: the ledger's columns per tab (kinds.json ledger.columns), so a column no kind declares still has its end. */
 function fieldEndsOf(K, end, cols) {
@@ -48,7 +48,7 @@ function fieldEndsOf(K, end, cols) {
       const link = String(f).replace(/_ids?$/, '');
       const e = [].concat(sh.id || [], sh.owner || []).indexOf(f) !== -1 || /_id$/.test(f) && !K[link] || (open[sh.tab] && open[sh.tab].has(f)) ? ''
         : money.indexOf(f) !== -1 ? (partied ? 'exchange' : 'offer')
-        /* A WAY TO REACH A PERSON (an email, a phone, an address) is theirs: what looking after them needs, not the teaching. because: should */
+        /* A WAY TO REACH A PERSON (an email, a phone, an address) is theirs: what looking after them needs, not the teaching. because: should.private */
         : CONTACT.test(f) ? 'own' : K[link] && end[link] ? end[link] : end[k];
       if (e !== end[k]) own[f] = e; });
     if (Object.keys(own).length) out[k] = own; });
@@ -59,7 +59,7 @@ function fieldEndsOf(K, end, cols) {
 function endSay() {
   const says = String((JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/axioms.json'), 'utf8')).should || {}).says || ''), out = {};
   /* as a doing: after to, who or they ("the site" is no end's name) */
-  const root = { own: 'make' }; /* the root's word for an end whose name is not its doing. because: should */
+  const root = { own: 'make' }; /* the root's word for an end whose name is not its doing. because: should.grow */
   ENDS.forEach(e => { const st = root[e] || e.replace(/ing$/, ''), m = new RegExp('\\b(?:to |who |they )(do )?' + st + '(?: and ' + st + ')?\\b', 'i').exec(says);
     if (m) out[e] = m[0].replace(/^\w+ /, '').replace(/^./, c => c.toUpperCase()); });
   return out;
@@ -93,12 +93,12 @@ function endsOf(K) {
 /* THE PERSON FACTS THAT SERVE THE TEACHING (owner, 3 Dec; should: those who teach a person see only what serves the teaching): every fact
    about the learner's learning (what, at what stage, towards which exam or grade, with which texts, at which school, with what needs). The
    owner says once, in person.facts `notLearning`, which of his facts are about the person's other doings (a business, ventures, notes);
-   all the rest serve the teaching. Word overlap with kind fields hid age, course, school, set texts and target grade (3 Dec). because: should+persons */
+   all the rest serve the teaching. Word overlap with kind fields hid age, course, school, set texts and target grade (3 Dec). because: should.private+persons */
 function factsTeaching(K) {
   const F = (K.person || {}).facts || {}, out = new Set(F.notLearning || []);
   return (F.keys || []).filter(k => !out.has(k));
 }
-/* WHAT EACH ROLE IS SENT ON ROWS IT IS NO PARTY TO, DERIVED (consequence pass, 2 Dec; because: should+persons). `should` names four
+/* WHAT EACH ROLE IS SENT ON ROWS IT IS NO PARTY TO, DERIVED (consequence pass, 2 Dec; because: should.private+persons). `should` names four
    viewers: the person (all their own), those who look after them, those who teach them, the keeper. Each site role is the viewer its
    see role is (settings.json roles.see.words: child the person, family looks after, tutor teaches, admin the keeper); a role with no see
    role (the guest) is none of them. A viewer's ends are those of the kinds open to anyone, signed in, or to it by name (a kind's

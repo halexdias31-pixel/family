@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/roles-same.js THE DERIVED ROLES GRANT EXACTLY WHAT THE TYPED ONES DID (2 Dec): settings.json's role table as it stood at
    BEFORE (its tiers and `may` rules typed by hand), read from git, against the table tools/lib/roles-derive.js derives from the facts; every role's tier, rank and
-   alias, and every `may` word (data/settings/roles.js mayWord_, rankTier_) for every tier, rank and owner-ness, must answer the same. because: should */
+   alias, and every `may` word (data/settings/roles.js mayWord_, rankTier_) for every tier, rank and owner-ness, must answer the same. because: should.private */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -26,7 +26,7 @@ function answers(roles) {
 }
 /* RELATIONS, NOT ROLES (owner, 3 Dec): every set of role cells a person can hold, and the relations each cell stands for (keeper: answers for
    the site; teacher: has agreed to teach; carer: looks after a child; child: a carer looks after them; contact: no way to sign in), must
-   give the same rank by relRank_ as the cell gives by its order of precedence (people.gs rankOf). because: should+persons (those the law names look after a child; one rank) */
+   give the same rank by relRank_ as the cell gives by its order of precedence (people.gs rankOf). because: should.true+persons (those the law names look after a child; one rank) */
 function relationAnswers(roles) {
   const H = helpers(roles), ids = H.ROLE_IDS, out = {}, F = id => roles.ids[id].fact;
   for (let m = 0; m < 1 << ids.length; m++) {

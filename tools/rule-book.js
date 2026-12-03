@@ -45,7 +45,12 @@ function build() {
   const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/sources.json'), 'utf8'));
   const facts = Object.keys(A).filter(k => A[k] && typeof A[k] === 'object' && !Array.isArray(A[k]) && A[k].says);
   const defines = require('./base-words.js').defines(A);
-  const word = {}; Object.entries(defines).forEach(([w, f]) => { word[w.replace(/ /g, '-')] = f; });
+  /* A FACT IN PARTS (should): each part starts where its words are in the says; a word defined there belongs to the part it is defined in. because: should.word */
+  const partAt = f => Object.entries(A[f].parts || {}).map(([p, at]) => [f + '.' + p, A[f].says.indexOf(at)]).sort((a, b) => a[1] - b[1]);
+  const partOf = (f, w) => { const i = A[f].says.search(new RegExp('\\b' + w.replace(/-/g, ' ') + '\\w* \\(that is', 'i')), ps = partAt(f).filter(([, at]) => at <= i);
+    return A[f].parts && i >= 0 && ps.length ? ps[ps.length - 1][0] : f; };
+  const word = {}; Object.entries(defines).forEach(([w, f]) => { word[w.replace(/ /g, '-')] = partOf(f, w.replace(/ /g, '-')); });
+  const parts = {}; facts.forEach(f => { parts[f] = partAt(f).map(([id]) => id); });
   const base = new Set((A.base || []).map(w => w.replace(/ /g, '-')));
   const worlds = Object.keys(S).filter(k => k.startsWith('world:'));
   const by = {}, add = (k, r) => (by[k] = by[k] || []).push(r);
@@ -53,7 +58,7 @@ function build() {
   const file_ = (ids, r) => {
     const homes = new Set();
     ids.forEach(id => {
-      if (facts.includes(id)) homes.add(id);
+      if (facts.includes(id) || facts.some(f => parts[f].includes(id))) homes.add(id);
       else if (id.startsWith('world:') && worlds.includes(id)) homes.add(id);
       else if (id.startsWith('word:') && word[id.slice(5)]) homes.add(word[id.slice(5)]);
       else if (id.startsWith('word:') && base.has(id.slice(5))) homes.add('base');
@@ -64,7 +69,7 @@ function build() {
   ['js', 'css', 'backend'].flatMap(walk_).sort().forEach(f => {
     const lines = fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n');
     lines.forEach((L, i) => {
-      const re = /because:\s*([\w:+\-]+(?:\s*\+\s*[\w:\-]+)*)/g; let m;
+      const re = /because:\s*([\w:+\-]+(?:\.[\w-]+)?(?:\s*\+\s*[\w:.\-]*[\w-])*)/g; let m;
       while ((m = re.exec(L))) file_(m[1].split(/\s*\+\s*/).map(s => s.replace(/[,.;]+$/, '')), { text: lineOf_(lines, i, m.index), at: f + ':' + (i + 1) });
     });
   });
@@ -82,11 +87,14 @@ function build() {
   const list_ = rs => (rs || []).forEach(r => out.push('- ' + (r.text || '(no words beside the tag)') + ' — ' + r.at));
   out.push('## Counts', '');
   const sections = facts.map(f => [f, 'Fact: ' + f]).concat(worlds.map(w => [w, 'World source: ' + w.slice(6)]), [['base', 'Base words (not defined further)'], ['none', 'Citing nothing known']]);
-  sections.forEach(([k, t]) => { const n = (by[k] || []).length; counts.push([k, n]); });
+  const all_ = f => [f].concat(parts[f]).reduce((n, k) => n + (by[k] || []).length, 0);
+  sections.forEach(([k, t]) => { counts.push([k, facts.includes(k) ? all_(k) : (by[k] || []).length]); (parts[k] || []).forEach(p => counts.push([p, (by[p] || []).length])); });
   counts.forEach(([k, n]) => out.push('- ' + k + ': ' + n));
   out.push('');
   facts.forEach(f => {
-    out.push('## Fact: ' + f + ' (' + (by[f] || []).length + ' rules)', '', '> ' + A[f].says, '', '*Said by: ' + (A[f].source || '') + '*', '');
+    out.push('## Fact: ' + f + ' (' + all_(f) + ' rules)', '', '> ' + A[f].says, '', '*Said by: ' + (A[f].source || '') + '*', '');
+    parts[f].forEach(p => { out.push('### ' + p + ' (' + (by[p] || []).length + ' rules)', '', '> ' + A[f].parts[p.slice(f.length + 1)] + ' …', ''); list_(by[p]); out.push(''); });
+    if (parts[f].length && (by[f] || []).length) out.push('### ' + f + ', in no part (' + by[f].length + ')', '');
     list_(by[f]); out.push('');
   });
   out.push('## World sources', '');

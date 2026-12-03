@@ -1,4 +1,4 @@
-/* @family. — js/find-parts.js THE QUESTION ITEMS, BUILT ONCE PER PAYLOAD, AND THEIR PRIVATE HALF; the rest is js/find-parts-*.js, one reason to change each. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/find-parts.js THE QUESTION ITEMS, BUILT ONCE PER PAYLOAD, AND THEIR PRIVATE HALF; the rest is js/find-parts-*.js, one reason to change each. because: should.auto */
 /* ONE BUILD PER PAYLOAD, whoever is signed in (nothing below reads the viewer): a sign-in re-lists Find without re-making every question. */
 let Q_ITEMS = { from: null, rows: null, items: null };
 function questionItems() {
@@ -130,7 +130,7 @@ function libSay_(x) {
   if ((typeof USER === 'undefined' || !USER || !USER.token) && !guestMay) {
     return cardBlock_({ type: 'paperNote', look: 'lib-sign', text: 'Sign in to see this — your account is a few screens to the right.' });
   }
-  /* A CARD NEWER THAN ITS WORDS (`lib_pending`, docs/library.md): what is true now, never a promise (no coming-soon). because: should */
+  /* A CARD NEWER THAN ITS WORDS (`lib_pending`, docs/library.md): what is true now, never a promise (no coming-soon). because: should.true */
   if (libIdsFor_(x).some(t => LIB.gone.has(t))) return empty_('Not in the library yet.');
   if (LIB.failed) {
     /* THE REASON IS SAID (432): a deploy to do, or a Ledger still filling, is not the same wait as a dropped line. */

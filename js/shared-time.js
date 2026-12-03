@@ -1,4 +1,4 @@
-/* @family. — js/shared-time.js HIS DAY, ROTATIONS AND OCCURRENCES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/shared-time.js HIS DAY, ROTATIONS AND OCCURRENCES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.auto (the glob finds each piece, not a person) */
 /* ---------- from js/map.js ---------- */
 const dkMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim()); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
 /* A DAY'S MINUTES and THE WEEK'S DAYS, from the one days list (settings `days`): .ics BYDAY codes are each name's first two letters. */
@@ -14,6 +14,22 @@ const DK_CYCLE = ['00:00'];
 const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); DK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => DK_CYCLE.push(x)); };
 const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (DK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + DK_CYCLE.length; };
 const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
+/* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own item"): each thing a person does is its own task, so an item's `steps` are read as
+   tasks of their own straight after it, in the plan's order: each its full text as its title and every other field of the item (its repeat is its own property),
+   and the readings its tracks give at its number ('n@HH:MM=plan', from 1); tracks at no step stay with the item. Pure and lossless: the old
+   nested cell reads flat (js/view.js kindAsks_), and the backend writes it flat (access-job-docketFlat3Dec.gs, docket_inbox). because: should+persons */
+function dkFlat_(items) {
+  return [].concat(...(Array.isArray(items) ? items : []).map(x => {
+    if (!x || typeof x !== 'object' || !Array.isArray(x.steps)) return [x];
+    const S = x.steps.map(String).filter(s => s.trim()), T = Array.isArray(x.tracks) ? x.tracks.map(String) : [];
+    const n = t => { const m = /^(\d+)@/.exec(t); return m ? +m[1] : 0; }, head = Object.assign({}, x), when = {};
+    delete head.steps; delete head.tracks;
+    const own = T.filter(t => !(n(t) >= 1 && n(t) <= S.length)); if (own.length) head.tracks = own;
+    Object.keys(x).forEach(f => { if (!(f in head) || f === 'id' || f === 'title' || f === 'tracks') return; when[f] = x[f]; }); delete when.id; delete when.title;
+    return [head].concat(S.map((s, i) => { const y = Object.assign(x.id != null ? { id: String(x.id) + '-s' + (i + 1) } : {}, { title: s }, when), tr = T.filter(t => n(t) === i + 1);
+      if (tr.length) y.tracks = tr; return y; }));
+  }));
+}
 /* POSITION BY TIME (task, 1 Dec; because: world+persons (each change is from one time to a time after it): no tick moves anything, so a rotation's row and a reading's passage are worked out
    from time alone: the count of the item's occurrences since its own `start` (its rrule, dkOccur_), else of whole cycles (8h) or days since then;
    with no start, since 1970-01-01. Nothing stored; it changes only when time does. */
@@ -88,7 +104,7 @@ function dkSort_(items, now, leaves) {
   /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov), NOR A PICKED NUMBER (owner, 30 Nov): the median of the known minutes of items of its own kind
      (repeating, event, one-off), else of every item; none known at all, 0. */
   const dkKind_ = it => (dkEv_(it) ? 'e' : dkRep_(it) ? 'r' : 'o'), known = it => it && it.minutes !== '' && it.minutes != null && isFinite(+it.minutes);
-  /* because: should (an unknown time is the median of known ones, never a made-up number) */
+  /* because: should.true (an unknown time is the median of known ones, never a made-up number) */
   const med = a => { const v = a.map(Number).sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
   const medAll = med(items.filter(known).map(it => it.minutes)) || 0, medOf = {};
   [...new Set(items.map(dkKind_))].forEach(k => { const m = med(items.filter(it => known(it) && dkKind_(it) === k).map(it => it.minutes)); medOf[k] = m == null ? medAll : m; });

@@ -190,7 +190,7 @@ function storeTrim_(days) {
   const keep = Number(days) > 0 ? Number(days) : SHARED_SETTINGS.safety.keepDays;
   const cut = Date.now() - keep * 864e5, img = storeImg_(TAB.events_log, STORE_TRIM_KINDS);
   if (!img.sheet || img.headers.indexOf('data') < 0) return { kept: keep, deleted: 0 };
-  /* because: should (old event rows trimmed after the keeper's keep days, settings.json safety.keepDays) */
+  /* because: should.private (old event rows trimmed after the keeper's keep days, settings.json safety.keepDays) */
   const at = r => { const v = storeCell_((() => { try { return JSON.parse(S(r.data) || '{}'); } catch (err) { return {}; } })()[STORE_TRIM_AT[S(r.kind)]]); return v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0); };
   const gone = img.rows.filter(r => STORE_TRIM_KINDS.indexOf(S(r.kind)) !== -1 && S(r.what) !== STORE_MARK && at(r) && at(r) < cut)
     .map(r => r._row).sort((a, b) => b - a);
@@ -270,7 +270,7 @@ function recordWrite_(t, row, what, fields) {
   } catch (err) { /* the record is extra; the write itself has landed */ }
 }
 /* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the keeper, through the same write path a signed-in person uses, so each
-   write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should+holds */
+   write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should.private+holds */
 function asKeeper_(fn) {
   const was = NET_VIEWER_;
   try { const t = read(TAB.people), me = t.rows.find(r => isOwner_(r)); if (me) netViewerSet_(me); return fn(); }
@@ -329,7 +329,7 @@ function writeGuard_(t, values) {
     if (refs[f]) {
       const to = read(refs[f]), idCol = (to.headers || [])[0];
       const bad = S(v).split(',').map(x => x.trim()).filter(Boolean).filter(id => !to.rows.some(r => key(r[idCol]) === key(id)));
-      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, TAG_MAX) + '" is not one (nothing was written)'); // because: should (least work: time spent on work that helps nobody is taken from what should asks)
+      if (bad.length) throw new Error(tab + '.' + f + ' holds only ' + refs[f] + ' ids; "' + bad[0].slice(0, TAG_MAX) + '" is not one (nothing was written)'); // because: should.now (a refused value only as long as a person needs)
       return;
     }
     if (tab === TAB.people || typed.indexOf(f) !== -1 || typeof v !== 'string' || v.length > NAME_MAX) return; // because: word:derive (longer than a name cannot be a copy of one)
@@ -338,7 +338,7 @@ function writeGuard_(t, values) {
   });
 }
 
-/* because: should (the docket cell is folded to its one list on every write) */
+/* because: should.once (the docket cell is folded to its one list on every write) */
 function setCells(t, row, values) {
   if (!t.sheet || !row) return [];
   writeGuard_(t, values);
@@ -913,7 +913,7 @@ function allOptions() {
   return Object.assign(out, OPTION_DERIVED_);
 }
 
-/* A FOCUS IS SUBJECTS (owner, 3 Dec): a tutor's or a venue's `focus` cell, several comma-separated, kept only where each is a subject the site holds; the typed kind words went. because: should */
+/* A FOCUS IS SUBJECTS (owner, 3 Dec): a tutor's or a venue's `focus` cell, several comma-separated, kept only where each is a subject the site holds; the typed kind words went. because: should.still */
 const focusOf_ = cell => S(cell).split(/[,\n]/).map(x => x.trim()).filter(x => OPTION_SOURCES.subjects.indexOf(x) !== -1);
 
 /** Per-hour surcharges, as { level: {GCSE: 1}, subject: {...}, day: {...}, time: {...} }. */
@@ -961,7 +961,7 @@ function ownRows_(tab, r) {
   return read(tab).rows.filter(x => S(x.person_id) === pid);
 }
 /* AND WRITTEN IN PLACE, NOT DELETED AND APPENDED. § */
-/* because: should (a person's rows written in place, never copied) */
+/* because: should.once (a person's rows written in place, never copied) */
 function writeOwnRows_(tab, pid, list, cols) {
   const t = read(tab);
   if (!t.sheet) return { changed: 0, missing: true };
@@ -1010,7 +1010,7 @@ function photoChoice_(v) {
 function photoRefusal_(v) {
   const s = S(v).trim();
   if (!s || /^https?:\/\/\S+$/i.test(s) || photoChoice_(s)) return '';
-  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, TAG_MAX) // because: should (least work: time spent on work that helps nobody is taken from what should asks)
+  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, TAG_MAX) // because: should.now (a refused value only as long as a person needs)
     + '" is none of them, so nothing was saved.';
 }
 /* ---------- AND WHEN THE FACE IS YOUR FIGURE, THE FIGURE GOES WITH IT, AND NOT OTHERWISE § */

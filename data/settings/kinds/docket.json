@@ -166,7 +166,7 @@
     "f": "steps",
     "type": "titles",
     "max": 8000,
-    "say": "an item's steps in order (owner, 28 Nov): each its name, or its name, a new line and its note; listed under the item, the item ticked once as a whole"
+    "say": "OLD FORM (owner, 3 Dec: a task has no parts): read, never written; each step is its own task straight after the item (js/shared-time.js dkFlat_; the cell flattened by access-job-docketFlat3Dec.gs, docket_inbox writes each step its own row)"
    },
    {
     "f": "tracks",
@@ -339,7 +339,7 @@
  "ask": {
   "say": "EACH PERSON'S DOCKET (task, 1 Dec; because: persons): their own items, read fresh from their own todo cell (docketImport `read`; else the copy on their own record from sign-in), and the lessons they are part of, each one record sent as its viewer may see it (postLessons_: a child no price). Read by js/view.js kindAsks_; nothing is proposed by the site.",
   "from": [
-   { "action": "docketImport", "body": { "read": true }, "path": ["todo", "lists", "items"], "mine": ["todo", "lists", "items"] },
+   { "action": "docketImport", "body": { "read": true }, "path": ["todo", "lists", "items"], "mine": ["todo", "lists", "items"], "flat": true },
    { "action": "lessons", "path": ["lessons"] }
   ]
  },
@@ -367,7 +367,7 @@
    "send": { "itemId": "id" }, "set": { "again": false }
   },
   {
-   "say": "CHARGING (task, 1 Dec; because: should+persons): a lesson that owes (`owesPence`, worked out by backend postLessons_ from lessonMoneyPure_; none through another business) is ticked paid by the owner (postLessonPaid_, term invoice); the payer sees what they owe on the card, a child never.",
+   "say": "CHARGING (task, 1 Dec; because: should.true+persons): a lesson that owes (`owesPence`, worked out by backend postLessons_ from lessonMoneyPure_; none through another business) is ticked paid by the owner (postLessonPaid_, term invoice); the payer sees what they owe on the card, a child never.",
    "action": "lessonPaid",
    "label": "Paid",
    "who": "admin",

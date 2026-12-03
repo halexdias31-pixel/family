@@ -13,7 +13,7 @@ function nextFacet(items) {
   /* A FINER QUESTION WAITS FOR THE ONE IT NESTS IN (rule 2, counted on what is left): B nests in A when each B answer sits inside one A answer
      and A has fewer answers, so Learning is asked before Questions and a strand before its sub-topics; entropy chooses among the rest. */
   const wt = writingWeights_(items), whole = wt.reduce((a, b) => a + b, 0);
-  /* the first, middle and last card are tried before the whole list. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+  /* the first, middle and last card are tried before the whole list. because: should.now */
   const live = [], probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean);
   const scan = full => facetOrder_().forEach((facet, rank) => {
     if (asked.indexOf(facet.field) !== -1 || live.some(c => c.facet === facet)) return;
@@ -23,7 +23,7 @@ function nextFacet(items) {
     const n = new Map(), per = []; let covered = 0, k = 0;
     /* because: word:derive (least work: code does it, not a person) */
     for (const x of items) { const l = [...new Set(facetOwn_(facet, x).map(spellKey_))], w = wt[k++]; per.push(l); if (!l.length) continue; covered += w; l.forEach(v => n.set(v, (n.get(v) || 0) + w)); }
-    /* A QUESTION ONLY WHERE IT SPLITS: it sorts more than one card. because: should+persons */
+    /* A QUESTION ONLY WHERE IT SPLITS: it sorts more than one card. because: should.now+persons */
     if (n.size < 2 || covered < 2 || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
     let h = 0; n.forEach(c => { const p = c / covered; h -= p * Math.log2(p); });
     if (!full && Math.abs(covered - whole) > 1e-6) return;
@@ -83,7 +83,7 @@ const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null 
   : { type: 'text', text: fieldWords_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
 
 /* A NESTED VALUE IS ITS OWN PILLS (form: each named thing a pill saying itself): an object's fields, and each object in a list, drawn by the
-   same rule as the record's own (ids, machines and, to a child, prices never), so no pill says "[object Object]", "null" or JSON. because: form+should */
+   same rule as the record's own (ids, machines and, to a child, prices never), so no pill says "[object Object]", "null" or JSON. because: form+should.word */
 const fieldNested_ = v => v != null && typeof v === 'object' && (!Array.isArray(v) || v.some(x => x != null && typeof x === 'object'));
 const fieldParts_ = (p, r, k) => { const v = r && r[p];
   if (!fieldNested_(v) || fieldInner_(p) || !sees_(Object.assign({}, r, { kind: k }), p)) { const b = fieldPart_(p)(r, null, k); return b ? [b] : []; }
@@ -96,13 +96,13 @@ const fieldParts_ = (p, r, k) => { const v = r && r[p];
 const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map(x => { if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { return []; } }
   const y = x && typeof x === 'object' ? x[p] : null; return y == null ? [] : Array.isArray(y) ? y : [y]; })), [v]);
 const KIND_ASKED_ = {};
-/* EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
+/* `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js dkFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
 const KIND_ANSWER_ = {};
 function kindAsks_() {
   if (!USER) return Promise.resolve();
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, mine = a => (a.mine ? askPath_(USER, a.mine) : []);
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
-    api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, askPath_(d, a.path)) : mine(a))).catch(() => mine(a))))
+    api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, askPath_(d, a.path)) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? dkFlat_(r) : r))))
     .then(ls => { DATA[k + 's'] = KIND_ASKED_[k] = [].concat(...ls).filter(r => r && typeof r === 'object'); }))).then(() => { kindMake_(); paint(); });
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named field of
@@ -177,7 +177,7 @@ document.addEventListener('submit', e => {
 function kindMake_() {
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, rows = k => DATA[k + 's'] || DATA[(K[k].sheet || {}).tab] || [];
   Object.keys(K).filter(k => K[k].make).forEach(k => { DATA[k + 's'] = [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
-    .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {})))))); });
+    .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should.word */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {})))))); });
 }
 /* A NEW RECORD TYPED IN (kinds.json `new`, task 1 Dec): a kind kept in the items store (its `sheet`) offers, to a viewer who `may_` its `who`,
    a choice that shows its `ask` inputs, sent as the one action \`item\` (mode write) with a fresh id; a `unit: pence` input is typed in the currency's
@@ -228,24 +228,24 @@ const cardSame_ = xs => { if (xs.length < 2) return [];
   return Object.keys(xs[0]).filter(p => xs[0][p] != null && typeof xs[0][p] !== 'object' && xs.every(x => String(x[p]) === String(xs[0][p]))); };
 /* NO TWO SIBLINGS SAY ONE NAME (owner, 3 Dec: Hiring was a row of identical Lesson pills): cards in view whose headings are alike are each
    named further by what tells them apart, who, what and when, the fields that differ among them, as `fieldPart_` says them (never a price:
-   a price is no name). Set by paint for the cards it draws. because: should (each word in one sense only: a thing's own word) */
+   a price is no name). Set by paint for the cards it draws. because: should.word (each word in one sense only: a thing's own word) */
 let CARD_TWINS_ = new Map();
 const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
   xs.forEach(x => { const h = head(x); by.set(h, (by.get(h) || []).concat([x])); });
-  by.forEach((g, h) => { if (g.length < 2) return; /* one alone is its own name. because: should (each word in one sense only: a thing's own word) */
+  by.forEach((g, h) => { if (g.length < 2) return; /* one alone is its own name. because: should.word (each word in one sense only: a thing's own word) */
     const ps = [...new Set([].concat(...g.map(x => Object.keys(x))))].filter(p => fieldDef_(g[0].kind, p).unit !== 'pence' && !/pence$/i.test(p)
       && cardHides_(g[0]).indexOf(p) === -1 && g.some(x => String(x[p]) !== String(g[0][p])));
-    /* the fewest fields, in order, that make every name in the group its own. because: should (fewest things) */
+    /* the fewest fields, in order, that make every name in the group its own. because: should.now (fewest things) */
     const say = (x, n) => [h].concat(ps.slice(0, n).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => b.text)).join(' · ');
     let n = 1; while (n < ps.length && new Set(g.map(x => say(x, n))).size < g.length) n++;
     if (ps.length) g.forEach(x => out.set(x, say(x, n))); });
   return out; };
-/* THE FACE: its heading (a twin's named further), and its times. because: should (each word in one sense only: a thing's own word) */
+/* THE FACE: its heading (a twin's named further), and its times. because: should.word (each word in one sense only: a thing's own word) */
 const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? cardNext_(x) : [], h = cardHead_(x);
   let head = (h === 'id' ? '' : x[h]) || (x.learner ? lessonHeading_(x.learner, x.subject) : '') || kindSay_(x); /* a lesson sent without its heading is headed as the backend heads it (shared-names.js). because: persons */ /* an id is never a heading: it means nothing to a person. because: persons */
   if (same && (same.indexOf(h) !== -1 || !x[h])) { const d = Object.keys(x).filter(p => same.indexOf(p) === -1 && [].concat(hide || []).indexOf(p) === -1)
     .map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).sort((a, b) => a.text.length - b.text.length)[0]; if (d) head = d.text; } /* because: word:notice (a person can notice only a few things at once) */
-  if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should (each word in one sense only: a thing's own word) */
+  if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should.word (each word in one sense only: a thing's own word) */
   return { head, when: t.map(cardWhen_) }; };
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).flatMap(p => fieldParts_(p, x, x.kind)); };

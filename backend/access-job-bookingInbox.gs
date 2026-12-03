@@ -5,7 +5,7 @@
    (setupOnAdminLoad_, everyLoad), like the docket inbox: each row is put through postAddLesson_ as the keeper (lessonShape_, the clash check and the
    one write under the lock in lessonKeep_, the price by the rules, with nothing sent: a booking the keeper enters here is told by the keeper himself, the owner said). A person is
    found by exact name or handle among everyone (the keeper sees all); none or two is refused. A refused row stays with its reason in `result`; done
-   rows are copied to backup_booking_inbox, then marked done. tools/booking-inbox.js checks it. because: should (fewest steps: each thing is written in one place) */
+   rows are copied to backup_booking_inbox, then marked done. tools/booking-inbox.js checks it. because: should.once (fewest steps: each thing is written in one place) */
 const BOOKING_INBOX_TAB = 'booking_inbox', BOOKING_INBOX_BACKUP = 'backup_booking_inbox';
 const BOOKING_INBOX_COLS = ['learner', 'tutor', 'subject', 'level', 'place', 'start', 'minutes', 'repeat', 'end', 'delete', 'result'];
 /* EVERY RECORD KEPT: AN INBOX ROW DONE IS MARKED DONE (owner, 3 Dec). because: holds */
@@ -46,7 +46,7 @@ function bookingInboxRun_() {
     const start = txt('start').replace(' ', 'T');
     if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(start)) why.push('start is yyyy-mm-dd hh:mm'); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
     /* SUBJECT AND LEVEL FROM THE LEARNER'S OWN FACTS when the row leaves them empty (owner, 3 Dec: "you shouldn't need me to tell you the subject"):
-       their `subjects` fact, used when it names exactly one; their `course` fact as the level. because: should (once, at its source) */
+       their `subjects` fact, used when it names exactly one; their `course` fact as the level. because: should.once (once, at its source) */
     let subject = txt('subject'), level = txt('level');
     if (L.p && (!subject || !level)) { const F = bookingInboxFacts_(L.p);
       if (!subject) { if (F.subjects.length === 1) subject = F.subjects[0]; else why.push(F.subjects.length ? 'which subject? the learner has ' + F.subjects.join(', ') : 'which subject? the learner has none on record'); }
@@ -63,7 +63,7 @@ function bookingInboxRun_() {
       if (!out || !out.success) why.push(S(out && out.error) || 'not booked'); // because: persons (the keeper reads why a row was left)
     }
     /* A REFUSED ROW KEEPS ITS CELLS (3 Dec): the reason goes beside them, on the row that still holds them now (another run may have moved or
-       taken rows since this one read them); no such row, nothing is written. because: should (it can be fixed and tried again) */
+       taken rows since this one read them); no such row, nothing is written. because: should.safe (it can be fixed and tried again) */
     if (why.length) { said.push('row ' + (i + 2) + ': ' + why.join('; ')); const at = bookingInboxAt_(ib, H.length, r); if (at > 0 && col('result') >= 0) ib.getRange(at, col('result') + 1).setValue(why.join('; ')); return; }
     done.push(i);
     const bk = ss.getSheetByName(BOOKING_INBOX_BACKUP) || ss.insertSheet(BOOKING_INBOX_BACKUP);

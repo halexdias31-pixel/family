@@ -79,7 +79,7 @@ function actingRole_(row) {
 }
 
 /* ---------- THE SESSIONS SOMEBODY IS STILL SITTING IN AS A TUTOR, OR AS A CLIENT § */
-/* because: should (the site derives all that follows from the facts: only sessions still running) */
+/* because: should.true (the site derives all that follows from the facts: only sessions still running) */
 function liveSeatsAs_(row, role) {
   const name = key(personDisplayName(row));
   if (!name) return [];
@@ -450,7 +450,7 @@ function pricingRefusal_(me, fields, isAdmin) {
   /* A RATE THAT IS NOT A PRICE (405): a word or a minus; no upper cap (because: keeper). Blank stays allowed — it is the open rate. */
   const rate = S(got('rate_per_hour'));
   if (rate !== '' && !(/^\d*\.?\d+$/.test(rate) && Number(rate) > 0)) {
-    return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: should (least work: time spent on work that helps nobody is taken from what should asks)
+    return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: should.now (a refused value only as long as a person needs)
   }
   const seat = S(got('extra_seat_rate'));
   if (seat !== '' && !(N(seat) >= 0 && N(seat) <= SEAT_RATE_MAX && !isNaN(Number(seat)))) {
@@ -1128,7 +1128,7 @@ function notifyCellOn_(r, K) {
   return roleDefault_(K.col, notifyHow_(r, K)) !== false;
 }
 /* ONE TABLE OF DEFAULTS BY ROLE (owner queue 29 Nov, 12): a field's `def`, or its {role: value, "*": other} row for the lowest-ranked role held. */
-/* because: should (each thing said once: defaults read from one table by role) */
+/* because: should.once (each thing said once: defaults read from one table by role) */
 function roleDefault_(field, roles) {
   const d = askProps_(field).def;
   if (!d || typeof d !== 'object') return d;
@@ -1202,7 +1202,7 @@ function deliver_(person, kind, msg) {
   /* AN EMAIL IS DATA (`emailOf_`, email.gs): {subject, heading, cards, lines, button, footer}, made into its text and its card here. */
   if (msg.email) { const m = emailOf_(msg.email); msg = Object.assign({}, msg, { subject: m.subject, body: m.body, htmlBody: m.htmlBody }); delete msg.email; }
   /* ONE CHANNEL, THE PERSON'S OWN (owner, 3 Dec; `channel` on their record, blank: push once they have it, else email): a kind they
-     may turn off goes by that one channel only; an `always` kind (access, security, family, booked) still goes by email too. because: should+persons */
+     may turn off goes by that one channel only; an `always` kind (access, security, family, booked) still goes by email too. because: should.now+persons */
   const chose = S(p && p.channel);
   if (msg.push && chose !== 'email') out.push = pushTo_(p || S(person), S(kind), msg.push.title, msg.push.body, msg.push.link);
   if (!msg.subject) return out;
@@ -1344,7 +1344,7 @@ function adminPersonRefusal_(t, body, r) {
 }
 
 /* THE CHILD'S ACCEPTED PARENTS MADE EXACTLY `want`: links not wanted are removed, missing ones made or settled. */
-/* because: should (the site makes only the things it needs: the child's links exactly what is wanted) */
+/* because: should.now (the site makes only the things it needs: the child's links exactly what is wanted) */
 function adminParentsSet_(child, want) {
   const fam = read(TAB.family);
   if (!fam.sheet) return false;
@@ -1362,7 +1362,7 @@ function adminParentsSet_(child, want) {
 }
 
 /* REMOVED WHOLE: every family row naming them, their sessions, then the row. Bookings keep the name they had. */
-/* because: should+persons (a person's data removed whole when asked) */
+/* because: should.private+persons (a person's data removed whole when asked) */
 function adminPersonDelete_(t, r) {
   const fam = read(TAB.family), pid = S(r.person_id);
   if (fam.sheet) {

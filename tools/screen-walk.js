@@ -4,14 +4,14 @@
    On an iPhone 13 in jsdom (tools/lib/site-browser.js, the fixture payload: no real people), as each role (keeper, teacher, carer, child,
    guest): Find walked breadth-first, every pill on every row tapped to DEPTH taps, the @handle (settings) among them. On every screen
    reached, what is VISIBLE is held to the facts, each failure printed with the taps that reached it:
-     id      no pill or heading reads as an id or code                         because: should (each word in one sense only: a thing's own word)
-     twin    no two pills in one row share a label                             because: should (each thing one name)
-     fewest  no select, details, toggle, "More" or paging                      because: should (fewest things and steps)
-     lang    the language picker only in a signed-in person's settings (a guest reads the device's)  because: form+should (only what they need now)
-     price   a child sees no price                                             because: should+persons
-     still   once every request and repaint has settled, nothing changes untapped  because: should (nothing moves unless they chose it)
-     dead    every pill tapped leads somewhere or does something               because: should (fewest things)
-     raw     no pill says "[object …", "undefined", "null" or JSON (a nested value is its own pills)  because: form+should
+     id      no pill or heading reads as an id or code                         because: should.word (each word in one sense only: a thing's own word)
+     twin    no two pills in one row share a label                             because: should.word (each thing one name)
+     fewest  no select, details, toggle, "More" or paging                      because: should.now (fewest things and steps)
+     lang    the language picker only in a signed-in person's settings (a guest reads the device's)  because: form+should.now (only what they need now)
+     price   a child sees no price                                             because: should.private+persons
+     still   once every request and repaint has settled, nothing changes untapped  because: should.still (nothing moves unless they chose it)
+     dead    every pill tapped leads somewhere or does something               because: should.now (fewest things)
+     raw     no pill says "[object …", "undefined", "null" or JSON (a nested value is its own pills)  because: form+should.word
      form    (owner, 3 Dec) no heading or label over a pill or row (h1–h6, b, strong outside a reading's or question's words; any
              mark in a row that is not a pill); every pill one shape and one size of word; a pill filled exactly when chosen or said
              (aria-pressed), an undo (×) always filled; pill-only rows of one end run on as one; nothing hidden that holds a pill   because: form
@@ -23,17 +23,17 @@
      wait    while a request a person asked for is pending: exactly one waiting pill, last in its path, and every other pill says what it
              says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: form+world (every pill; each change takes time)
      box     every typing box says inside it what to type (a placeholder), with no label or words beside it   because: form
-     again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: form+should (fewest)
+     again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: form+should.now (fewest)
      icon    no bullet, tick, cross, arrow, dingbat or emoji in any words seen (a pill says what it is in words)   because: form
      mark    the "@f." mark at the top is a pill like every other, never a picture                         because: form
    AND TWO DIRECT ROUTES (owner, 3 Dec: the Docket and an opened question were where the screens broke, and no walk reached them):
-     docket  as keeper, a fixture Docket (a plain task, one with steps and readings, a repeating one, a no-end one, a one-off; neutral names):
+     docket  as keeper, a fixture Docket (a plain task, one in the old nested form whose steps and reading read as tasks of their own, a repeating one, a no-end one, a one-off; neutral names):
              no facet pill with the list (facet); every task one pill in the one row, nothing else in it, none opened as a card (mould); no
              answer area (ans); every label a task's own name, then when it can start (label); one tap fills it at once (fill) and it stays
              filled where it stood, nothing changing places (stay); a tap on a filled one empties it (back); nothing moves after settle
-             (still)                                                                                 because: form+should+persons (every pill; nothing moves unless chosen)
+             (still)                                                                                 because: form+should.still+persons (every pill; nothing moves unless chosen)
      question  as a child, one question of every subject the library holds, opened by itself: its answer area, a typing box and a drawing
-             surface (answer); no ids, no price, nothing moves after settle                         because: should+persons
+             surface (answer); no ids, no price, nothing moves after settle                         because: should.private+persons
      parts   as a child, one question of every kind (text, svg figure, image in its words and as its figure, shared words over parts, table,
              choices, mark scheme): each image, svg and block of words once (twice); the parts in the paper's order (order)   because: form
    place     on every screen, no action (a submit, a new record) or toggle (dk-did, lang) pill in the path or next-choice rows; every
@@ -208,7 +208,7 @@ async function walkRole(role, brk) {
 const day0 = () => new Date().toISOString().slice(0, 10);
 const DK = { simple: 'Water plants', steps: 'Morning block', rep: 'Tidy desk', again: 'Drink water', once: 'Post letter', lesson: 'Pat · Maths' };
 /* A LESSON THE KEEPER NEITHER LEARNS NOR TEACHES (owner, 3 Dec: every lesson is a task at its time on the Docket of each person it is for, the
-   keeper by answering for the site): the `lessons` answer as postLessons_ sends it to him, made of neutral fixture names. because: holds+should */
+   keeper by answering for the site): the `lessons` answer as postLessons_ sends it to him, made of neutral fixture names. because: holds+should.private */
 const dkLesson = () => ({ success: true, lessons: [{ id: 'L-w1', title: DK.lesson, start: new Date(Date.now() + 6 * 864e5).toISOString().slice(0, 10) + 'T18:00', minutes: 60, subject: 'Maths', learnerId: 'P-w1', tutorId: 'P-w2', as: 'admin' }] });
 const dkCell = () => ({ cycle: ['06:00', '12:00', '18:00'], plans: [{ id: 'pa', name: 'Plan A', files: [] }], lists: [{ name: 'Docket', items: [
   { id: 'd1', title: DK.simple }, { id: 'd2', title: DK.steps, steps: ['Stretch', 'Read'], tracks: ['2@06:00=pa', '2@12:00=pa', '2@18:00=pa'] },
@@ -218,6 +218,9 @@ function dkLook() {
   const lab = b => (b ? b.textContent : '').replace(/\s+/g, ' ').trim();
   return { list: !!L, facet: !!L && !!s.querySelector('[data-do="filter"]'),
     rows: L ? D.map(b => ({ label: lab(b), pressed: b.getAttribute('aria-pressed') === 'true' })) : [],
+    /* ONE MOULD (owner, 3 Dec): each pill's markup with its own text and key taken out, and whether all stand side by side in the one row. */
+    moulds: [...new Set(D.map(b => { const c = b.cloneNode(true); c.removeAttribute('data-k'); c.removeAttribute('data-walk'); c.setAttribute('aria-pressed', ''); c.textContent = ''; return c.outerHTML + '|' + b.children.length; }))],
+    apart: D.filter(b => b.parentElement !== L).length,
     other: L ? [...L.children].slice([...L.children].indexOf(D[0]), [...L.children].indexOf(D[D.length - 1]) + 1).filter(e => !e.matches('[data-do="dk-did"]')).map(e => lab(e) || e.tagName.toLowerCase()) : [],
     ans: !!s.querySelector('.ans,.ans-box,.ans-pad'), card: !!s.querySelector('article.card') };
 }
@@ -236,18 +239,21 @@ async function docketRoute(brk) {
       const b = document.querySelectorAll('#s-stuff p.chips button[data-do="filter"]')[i]; if (b) b.click(); }, i);
     let { s, moved } = await settle(pg, posts); let d = await dk();
     if (!d.list) { bad('docket', 'no pill opens the Docket'); return { role: 'docket', screens: 0, out }; }
-    /* FORM (owner, 3 Dec): every task, each step and each reading its own pill, all in the one row, no facet, no heading; each pill's label is
+    /* FORM (owner, 3 Dec: a task has no parts): every task one pill of one mould (the same markup, nothing inside), all side by side in the one
+       row, no nesting, no facet, no heading; a nested item's steps and reading read as tasks of their own; each pill's label is
        its full text and nothing else (no words that change with the clock); one behaviour for all: a tap fills it where it stands and nothing
        moves after; a tap on a filled one empties it. */
-    const T = Object.values(DK).concat(dkCell().lists[0].items[1].steps, await pg.evaluate(() => text_('dk-plan-read', { what: 'Plan A' }))), name = l => T.find(t => l === t) || '';
+    const T = Object.values(DK).concat(dkCell().lists[0].items[1].steps[0], await pg.evaluate(() => text_('dk-plan-read', { what: 'Plan A' }))), name = l => T.find(t => l === t) || '';
     const rules = (s, d, path) => { judge('keeper', s, ['Docket'].concat(path), out);
       if (d.facet) bad('facet', 'a facet pill stands with the list');
       if (d.ans) bad('ans', 'a task shows the learning answer area' + (path.length ? ' (' + path.join(' › ') + ')' : ''));
       d.other.forEach(o => bad('mould', '"' + o + '" in the Docket row is not a task pill'));
+      if (d.moulds.length > 1) bad('mould', 'the Docket pills are not one mould: ' + d.moulds.join(' / '));
+      if (d.apart) bad('mould', d.apart + ' Docket pill(s) nested or grouped apart from the one row');
       if (d.card) bad('mould', 'a task opened as a card');
       d.rows.forEach(r => { if (!name(r.label)) bad('label', '"' + r.label + '" is not the full text of a task, step or reading'); }); };
     rules(s, d, []); if (moved) bad('still', 'the Docket changed with no tap');
-    if (d.rows.length !== T.length) bad('mould', d.rows.length + ' pills in the row, not ' + T.length + ' (each task, step and reading its own)');
+    if (d.rows.length !== T.length) bad('mould', d.rows.length + ' pills in the row, not ' + T.length + ' (each task its own)');
     const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-do="dk-did"]')].find(b => { const t = b.textContent.trim(); return t === l; }); if (b) b.click(); return !!b; }, l);
     const row = (d, l) => d.rows.findIndex(r => name(r.label) === l);
     const order = d => d.rows.map(r => name(r.label)).join('|'), o0 = order(d);
@@ -264,7 +270,7 @@ async function docketRoute(brk) {
     for (const l of flips) { const p0 = await pressedOf(l); await tap(l); await pg.waitForTimeout(60); const p1 = await pressedOf(l); await tap(l); await pg.waitForTimeout(60); const p2 = await pressedOf(l);
       if (p1 === p0 || p2 !== p0) bad('flip', '"' + l + '" did not flip on tap'); }
     if (order(d) !== o0) bad('stay', 'the tasks changed places');
-    for (const l of [DK.simple, DK.again, 'Stretch', T[T.length - 1]]) { await tap(l); await pg.waitForTimeout(60); d = await dk();
+    for (const l of [DK.simple, DK.again, DK.rep, 'Stretch', T[T.length - 1]]) { await tap(l); await pg.waitForTimeout(60); d = await dk();
       if ((d.rows[row(d, l)] || {}).pressed) bad('back', 'a tap on the filled "' + l + '" does not empty it'); }
     return { role: 'docket', screens: 4, out: [...new Set(out)] };
   } catch (e) { out.push('walk: docket stopped: ' + String(e.message || e).split('\n')[0]); return { role: 'docket', screens: 0, out }; }
@@ -429,10 +435,12 @@ const ROUTE_BREAKS = [
   { route: 'docket', kind: 'label', name: 'a broken label', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.textContent = 'dk-did-pill'; }) },
   { route: 'docket', kind: 'fill', name: 'a said task not filled', js: after(() => document.querySelectorAll('[data-do="dk-did"]').forEach(b => b.setAttribute('aria-pressed', 'false'))) },
   { route: 'docket', kind: 'stay', name: 'a said task moved first', js: after(() => { const D = [...document.querySelectorAll('[data-do="dk-did"]')]; if (D.length) [...D].filter(r => r.getAttribute('aria-pressed') === 'true').reverse().forEach(r => D[0].before(r)); }) },
-  { route: 'docket', kind: 'mould', name: 'steps folded into their task', js: after(() => [...document.querySelectorAll('[data-do="dk-did"]')].filter(b => /\/s\d+$/.test(b.dataset.k)).forEach(b => b.remove())) },
+  { route: 'docket', kind: 'mould', name: 'steps folded into their task', js: after(() => [...document.querySelectorAll('[data-do="dk-did"]')].filter(b => b.textContent.trim() === 'Stretch').forEach(b => b.remove())) },
+  { route: 'docket', kind: 'mould', name: 'a step nested under its task', js: after(() => [...document.querySelectorAll('[data-do="dk-did"]')].filter(b => b.textContent.trim() === 'Stretch').forEach(b => { const g = document.createElement('span'); b.before(g); g.append(b); })) },
+  { route: 'docket', kind: 'mould', name: 'one pill drawn differently', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.classList.add('is-parent'); }) },
   { route: 'docket', kind: 'label', name: 'a when on a pill', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.textContent += ' · from 18:00'; }) },
-  { route: 'docket', kind: 'label', name: 'a reading cut short', js: after(() => [...document.querySelectorAll('[data-do="dk-did"]')].filter(b => /\/r:/.test(b.dataset.k)).forEach(b => { b.textContent = b.textContent.slice(0, 6); })) },
-  { route: 'docket', kind: 'fill', name: 'a step tap that does nothing', js: 'const wasS = dkDid_; dkDid_ = t => { if (/\\/s\\d+$/.test(t)) return; wasS(t); };' },
+  { route: 'docket', kind: 'label', name: 'a reading cut short', js: after(() => [...document.querySelectorAll('[data-do="dk-did"]')].filter(b => b.textContent.trim() === text_('dk-plan-read', { what: 'Plan A' })).forEach(b => { b.textContent = b.textContent.slice(0, 6); })) },
+  { route: 'docket', kind: 'fill', name: 'a step tap that does nothing', js: 'const wasS = dkDid_; dkDid_ = t => { if (/-s1@/.test(t)) return; wasS(t); };' },
   { route: 'docket', kind: 'back', name: 'no taking back', js: 'const wasDid = dkDid_; dkDid_ = t => { if (LEARN.tried[t]) return; wasDid(t); };' },
   { route: 'docket', kind: 'flip', name: 'a toggle that does not flip', js: 'const wasF = dkDid_; dkDid_ = t => { if (LEARN.tried[t]) return; wasF(t); };' },
   { route: 'docket', kind: 'place', name: 'the Docket in the next-choice row', js: after(() => { const r = document.querySelector('#s-stuff [data-toggles]'); if (r) r.removeAttribute('data-toggles'); }) },
