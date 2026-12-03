@@ -10,7 +10,7 @@ function moneyAgreementTodo_(rows) {
 function proofMoneyAgreement_() { const n = moneyAgreementTodo_().length; return n ? n + ' lessons cell(s) still hold money on a lesson, not its agreement' : ''; }
 function moneyAgreement3DecRun_() {
   const t = read(TAB.people), todo = moneyAgreementTodo_(t.rows);
-  if (!todo.length) return 'nothing to do'; /* the job's own report. because: should.auto */
+  if (!todo.length) return 'nothing to do'; /* the job's own report: nothing left to change. because: should.auto */
   const ss = t.sheet.getParent(), bk = ss.getSheetByName(MONEY_AGREEMENT_BACKUP) || ss.insertSheet(MONEY_AGREEMENT_BACKUP);
   let n = 0;
   todo.forEach(r => {
