@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..');
 const CACHE = path.join(ROOT, '.cache', 'papers');
 
 function fetchTo(url, file) {
-  if (fs.existsSync(file)) return Promise.resolve(file);
+  if (fs.existsSync(file) || fs.existsSync(file + '.txt')) return Promise.resolve(file);
   return new Promise((ok, bad) => {
     const go = (u, n) => https.get(u, { headers: { 'User-Agent': 'family-papers/1' } }, res => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && n < 5) { res.resume(); return go(new URL(res.headers.location, u).href, n + 1); }
@@ -108,19 +108,22 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&
 const html = s => s.split('\n').map(l => '<p>' + esc(l) + '</p>').join('');
 /* A PAGE WITH NO TEXT OF ITS OWN (a scan, or words drawn as shapes) is read by OCR and parsed like the rest: a page is OCR'd when its
    text layer holds nothing but furniture -- page numbers, barcodes, marks, and lines every other page repeats. Cached beside the PDF. */
+/* its text is kept beside it as <file>.txt, so the papers cache holds text only (the workflow drops the PDFs before saving) */
+const keep = (file, out) => { fs.writeFileSync(file + '.txt.part', out); fs.renameSync(file + '.txt.part', file + '.txt'); return out; };
 const pdfText = file => {
+  if (fs.existsSync(file + '.txt')) return fs.readFileSync(file + '.txt', 'utf8');
   const t = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8', maxBuffer: 1 << 26 }), pages = t.split('\f');
   const seen = new Map(); pages.forEach(p => new Set(p.split('\n').map(l => l.trim()).filter(Boolean)).forEach(l => seen.set(l, (seen.get(l) || 0) + 1)));
   const own = p => words(p).split('\n').filter(l => l && (seen.get(l) || 0) < Math.max(3, pages.length / 2) && !/^[\[(]?\d{0,3}\s*marks?\]?$|^(?:either|or)$/i.test(l));
   const bare = pages.map((p, i) => i < pages.length - 1 && !own(p).length);
-  if (!bare.some(Boolean)) return t;
-  const ocr = file + '.ocr2.txt'; if (fs.existsSync(ocr)) return fs.readFileSync(ocr, 'utf8');
+  if (!bare.some(Boolean)) return keep(file, t);
+  const ocr = file + '.ocr2.txt'; if (fs.existsSync(ocr)) return keep(file, fs.readFileSync(ocr, 'utf8'));
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ocr-'));
   try {
     const out = pages.map((p, i) => { if (!bare[i]) return p;
       execFileSync('pdftoppm', ['-r', '300', '-gray', '-png', '-f', String(i + 1), '-l', String(i + 1), '-singlefile', file, path.join(tmp, 'p')]);
       return execFileSync('tesseract', [path.join(tmp, 'p.png'), '-', '--psm', '6', '-c', 'preserve_interword_spaces=1'], { encoding: 'utf8', maxBuffer: 1 << 26 }); }).join('\f');
-    fs.writeFileSync(ocr + '.part', out); fs.renameSync(ocr + '.part', ocr); return out; /* whole or not at all: a run stopped mid-write leaves no half file */
+    return keep(file, out); /* whole or not at all: a run stopped mid-write leaves no half file */
   } catch (e) { return t; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
 
@@ -304,10 +307,19 @@ async function words_main(argv) {
   if (W) fs.writeFileSync(priv, JSON.stringify(W) + '\n');
   /* THE PACKS the papers workflow posts to the Ledger (backend/library-machine.gs): 300 rows each, never inside the repository */
   if (packDir) { fs.mkdirSync(packDir, { recursive: true }); /* a paper is never split between packs, so a refused pack leaves no paper half in */
-    const packs = []; let cur = [], seen = '';
-    made_rows.forEach(r => { const pid = paperOf.get(r.id); if (pid !== seen && cur.length && cur.length + made_rows.filter(x => paperOf.get(x.id) === pid).length > 300) { packs.push(cur); cur = []; } seen = pid; cur.push(r); });
-    if (cur.length) packs.push(cur);
-    for (let i = 0; i < packs.length; i++) { const part = packs[i], vouch = part.filter(r => r.card).map(r => ({ id: r.id })); fs.writeFileSync(path.join(packDir, 'machine-' + String(i).padStart(3, '0') + '.json'), JSON.stringify(Object.assign({ version: 1, note: made + ' papers', files: { questions: part } }, vouch.length ? { cards: { questions: vouch } } : {}))); }
+    /* what was sent is kept per paper (its id and the hash of its rows, in the cache's sent.json): a paper sent unchanged is not packed again */
+    const sentF = path.join(CACHE, 'sent.json'), sent = fs.existsSync(sentF) ? JSON.parse(fs.readFileSync(sentF, 'utf8')) : {};
+    const byPaper = new Map(); made_rows.forEach(r => { const pid = paperOf.get(r.id); (byPaper.get(pid) || byPaper.set(pid, []).get(pid)).push(r); });
+    const hashOf = rs => require('crypto').createHash('sha256').update(JSON.stringify(rs)).digest('hex');
+    const todo = [...byPaper].map(([pid, rs]) => [pid, rs, hashOf(rs)]).filter(([pid, , h]) => sent[pid] !== h);
+    minted = todo.filter(([, rs]) => rs.some(r => r.card)).length;
+    console.log('paper-parse --words: ' + (byPaper.size - todo.length) + ' papers sent before, unchanged; ' + todo.length + ' to send');
+    const packs = []; let cur = [], keys = {};
+    todo.forEach(([pid, rs, h]) => { if (cur.length && cur.length + rs.length > 300) { packs.push([cur, keys]); cur = []; keys = {}; } cur.push(...rs); keys[pid] = h; });
+    if (cur.length) packs.push([cur, keys]);
+    for (let i = 0; i < packs.length; i++) { const [part, k] = packs[i], vouch = part.filter(r => r.card).map(r => ({ id: r.id })), name = path.join(packDir, 'machine-' + String(i).padStart(3, '0'));
+      fs.writeFileSync(name + '.json', JSON.stringify(Object.assign({ version: 1, note: Object.keys(k).length + ' papers', files: { questions: part } }, vouch.length ? { cards: { questions: vouch } } : {})));
+      fs.writeFileSync(name + '.sent', JSON.stringify(k)); }
     /* how many new papers' cards went with them, so the run deploys once they are in the Ledger */
     fs.writeFileSync(path.join(packDir, '..', 'minted.txt'), String(minted) + '\n'); }
   console.log('paper-parse --words: ' + made + ' papers now made by the machine (' + rows + ' questions, ' + retired + ' hand parts the papers do not print retired' + (W ? ', their hand-made words replaced' : '; no data-private here, nothing written') + '); ' + left + ' hand-made papers left');

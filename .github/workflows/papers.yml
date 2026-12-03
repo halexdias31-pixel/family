@@ -63,14 +63,13 @@ jobs:
             const fs=require("fs"),path=require("path"),c=require("crypto");
             const key=c.createHash("sha256").update(process.env.CLASP_CREDENTIALS+":papers").digest("hex");
             const api=/const API\s*=\s*\x27([^\x27]+)\x27/.exec(fs.readFileSync("js/store.js","utf8"))[1], dir=process.argv[1];
-            /* a bounded batch per run: packs already taken (their hash is kept in the cache) are skipped; after 40 minutes the rest wait for the next run */
-            fs.mkdirSync(".cache/papers",{recursive:true}); const sentF=".cache/papers/sent.txt", sent=new Set(fs.existsSync(sentF)?fs.readFileSync(sentF,"utf8").split("\n").filter(Boolean):[]), end=Date.now()+40*60e3;
-            (async()=>{ let bad=0, skip=0, later=0;
-              for (const f of fs.existsSync(dir)?fs.readdirSync(dir).sort():[]) {
-                const raw=fs.readFileSync(path.join(dir,f),"utf8"), h=c.createHash("sha256").update(raw).digest("hex");
-                if (sent.has(h)) { skip++; continue; }
+            /* a bounded batch per run: the reader packed only papers not sent before (sent.json: paper id -> hash of its rows, in the cache);
+               a pack taken records its papers there; after 40 minutes the rest wait for the next run */
+            fs.mkdirSync(".cache/papers",{recursive:true}); const sentF=".cache/papers/sent.json", sent=fs.existsSync(sentF)?JSON.parse(fs.readFileSync(sentF,"utf8")):{}, end=Date.now()+40*60e3;
+            (async()=>{ let bad=0, later=0, took=0;
+              for (const f of fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>f.endsWith(".json")).sort():[]) {
                 if (Date.now()>end) { later++; continue; }
-                const pack=JSON.parse(raw);
+                const pack=JSON.parse(fs.readFileSync(path.join(dir,f),"utf8"));
                 let d;
                 for (let t=0;t<6;t++) { /* the import lock is held while a person saves: wait and try again */
                   const r=await fetch(api,{method:"POST",body:JSON.stringify({action:"libImportMachine",ciKey:key,pack}),redirect:"follow"}).catch(e=>({json:async()=>({error:"busy: "+e.message})}));
@@ -79,10 +78,17 @@ jobs:
                   await new Promise(ok=>setTimeout(ok,30000*(t+1)));
                 }
                 console.log(f+": "+(d.error?"refused: "+d.error:"imported "+JSON.stringify(d.counts||{})));
-                if (d.error) bad++; else fs.appendFileSync(sentF, h+"\n");
+                if (d.error) bad++; else { took++; Object.assign(sent, JSON.parse(fs.readFileSync(path.join(dir,f.replace(/json$/,"sent")),"utf8"))); fs.writeFileSync(sentF+".part", JSON.stringify(sent)); fs.renameSync(sentF+".part", sentF); }
               }
-              console.log(skip+" packs taken before; "+later+" left for the next run");
+              console.log(took+" packs sent; "+later+" left for the next run; "+Object.keys(sent).length+" papers sent in all");
               process.exit(bad?1:0); })();' "$RUNNER_TEMP/packs"
+      # only what a later run needs is kept: each paper's text (<pdf>.txt) and sent.json; PDFs, OCR intermediates and half files go
+      - name: Keep text only
+        if: always()
+        run: |
+          # a PDF (and its old OCR file) goes once its text is kept; one not yet read stays, so no read is lost
+          for t in .cache/papers/*.pdf.txt; do [ -e "$t" ] && rm -f "${t%.txt}" "${t%.txt}.ocr2.txt"; done
+          rm -f .cache/papers/*.part .cache/papers/sent.txt; find .cache/papers -mindepth 1 -type d -exec rm -rf {} + 2>/dev/null; du -sh .cache/papers || true
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -96,6 +102,9 @@ jobs:
           n=$(gh api "repos/${{ github.repository }}/actions/caches?key=papers-${{ github.run_id }}" --jq '[.actions_caches[]|select(.key=="papers-${{ github.run_id }}")]|length')
           du -sh .cache/papers || true
           [ "$n" = 1 ] || { echo "::error::the papers cache was not saved: this run's progress is lost"; exit 1; }
+          # the newest save holds everything: older papers-* caches are dropped, so the repository's 10 GB never evicts the one needed
+          gh api --paginate "repos/${{ github.repository }}/actions/caches?key=papers-" --jq '.actions_caches[]|select(.key|startswith("papers-"))|select(.key!="papers-${{ github.run_id }}")|.id' \
+            | while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/actions/caches/$id" >/dev/null && echo "dropped cache $id"; done
       - name: Deploy, so the new papers' cards go live
         if: inputs.shape == ''
         env: { GH_TOKEN: '${{ github.token }}' }
