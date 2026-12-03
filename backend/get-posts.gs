@@ -123,17 +123,7 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* AND THE VIEWER'S OWN FLAGS (owner, 16 Nov), so each flag tile is drawn on or off. */
   try { payload.myFlags = meAsked ? myFlags_(meAsked.person_id) : []; } catch (err) { payload.myFlags = []; }
 
-  /* ---------- AND THE SHOP WINDOW, WHICH IS THE SAME LIST FOR EVERYBODY § */
-  /* AND A TAB WITH NO ROWS SENDS NO KEY, because the filter below cannot tell "an admin switched the last one off" from "nobody has ever spotlit anything" — both § */
-  try {
-    const spotRows = read(TAB.spotlight).rows;
-    if (spotRows.length) {
-      payload.spotlight = spotRows
-        .filter(r => TRUE_(r.on))
-        .map(r => S(r.item_id))
-        .filter(Boolean);
-    } else delete payload.spotlight;
-  } catch (err) { delete payload.spotlight; }
+  /* NO SPOTLIGHT (form: a pill only if choosing it does a thing; should: the site never chooses for a person): nothing is put in front of everybody. */
 
   /* THE DAYS NOBODY IS TAUGHT — bank holidays and INSET days. § */
 
