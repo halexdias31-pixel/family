@@ -60,13 +60,22 @@ function bookingInboxRun_() {
       if (out && typeof out.getContent === 'function') { try { out = JSON.parse(out.getContent()); } catch (e) { out = { error: 'no answer' }; } } // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
       if (!out || !out.success) why.push(S(out && out.error) || 'not booked'); // because: persons (the keeper reads why a row was left)
     }
-    if (why.length) { said.push('row ' + (i + 2) + ': ' + why.join('; ')); if (col('result') >= 0) ib.getRange(i + 2, col('result') + 1).setValue(why.join('; ')); return; }
+    /* A REFUSED ROW KEEPS ITS CELLS (3 Dec): the reason goes beside them, on the row that still holds them now (another run may have moved or
+       taken rows since this one read them); no such row, nothing is written. because: should (it can be fixed and tried again) */
+    if (why.length) { said.push('row ' + (i + 2) + ': ' + why.join('; ')); const at = bookingInboxAt_(ib, H.length, r); if (at > 0 && col('result') >= 0) ib.getRange(at, col('result') + 1).setValue(why.join('; ')); return; }
     done.push(i);
     const bk = ss.getSheetByName(BOOKING_INBOX_BACKUP) || ss.insertSheet(BOOKING_INBOX_BACKUP);
     bk.appendRow([new Date()].concat(r.map(S)).concat([S(out.lesson && out.lesson.id)]));
   });
-  done.slice().reverse().forEach(i => ib.deleteRows(2 + i, 1)); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
+  done.map(i => rows[i]).forEach(r => { const at = bookingInboxAt_(ib, H.length, r); if (at > 0) ib.deleteRows(at, 1); }); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
   return done.length + ' row(s) done' + (said.length ? '; refused and left: ' + said.join(' / ') : ''); /* because: persons (the keeper reads what the inbox did) */
+}
+/* THE SHEET ROW THAT HOLDS `r`'s cells NOW (its first nine, the booking's), or 0: rows are found by what they hold, never by where they were. */
+function bookingInboxAt_(ib, w, r) {
+  const n = ib.getLastRow() - 1, k = x => BOOKING_INBOX_COLS.slice(0, 9).map((_, j) => S(x[j])).join('\u0001'); // because: persons (the keeper reads what the inbox did: a row is its booking cells)
+  if (n < 1) return 0; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
+  const now = ib.getRange(2, 1, n, w).getValues(), i = now.findIndex(x => k(x) === k(r));
+  return i < 0 ? 0 : i + 2; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
 }
 /* A PERSON'S OWN PLACES (their lessons cell), read; never throws. */
 function lessonsPlacesOf_(p) { let c = null; try { c = JSON.parse(S(p && p.lessons)); } catch (e) { c = null; } return c && Array.isArray(c.places) ? c.places : []; }
