@@ -217,14 +217,14 @@ function learnAnswerPart_(x) {
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (a false thing shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"';
-  const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: no-ai */
+  const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: keeper */
   if (!tr) return '<div class="ans"><p>' + (long ? '<textarea class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '>') + '</p>' + learnPad_(x, t)
     + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
   return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (ok == null ? esc(text_('cant-mark-yet')) : ok ? '✓' : '✗') + '</p>' + learnCriteriaHtml_(x, tr) + '</div>'
     + (x[A.key] == null ? '' : '<div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'); /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
 }
-/* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: no-ai */
+/* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: keeper */
 function learnCriteriaHtml_(x, tr) {
   const C = tr.given && learnCriteria_(x, tr.given);
   if (!C) return '';
@@ -243,11 +243,11 @@ function learnMarkOf_(x, given, verdict) {
   if (verdict === 'right' || verdict === 'wrong') return verdict === 'right';
   if (!learnMarkable_(x)) return null;
   const g = String(given || ''), ink = g.split('\n').pop(), C = learnCriteria_(x, g);
-  if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: no-ai */
+  if (C !== undefined) return C && C.marks * 2 >= C.of; /* half the marks or more is right. because: keeper */
   return learnDrawKey_(x) ? /^\d+,\d+/.test(ink) && learnDrawOk_(x, ink) : !!g.trim() && learnCheck_(x, g.split('\n')[0]);
 }
 /* A LONG ANSWER MARKED BY ITS SCHEME'S CRITERIA (js/mark-levels.js): undefined for a key marked by matching; null for a levelled scheme
-   that gives nothing to mark by; else the marks and the points met. The typed words are all lines but a last line of strokes. because: no-ai */
+   that gives nothing to mark by; else the marks and the points met. The typed words are all lines but a last line of strokes. because: keeper */
 function learnCriteria_(x, given) {
   const A = learnAsk_(x), key = A && x[A.key];
   if (key == null || learnDrawKey_(x)) return undefined;
