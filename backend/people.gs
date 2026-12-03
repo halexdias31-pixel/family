@@ -1362,10 +1362,10 @@ function adminPersonDelete_(t, r) {
   const fam = read(TAB.family), pid = S(r.person_id);
   if (fam.sheet) {
     fam.rows.filter(f => S(f.parent_id) === pid || S(f.child_id) === pid)
-      .sort((a, b) => b._row - a._row).forEach(f => delRow(fam, f));
+      .sort((a, b) => b._row - a._row).forEach(f => delRow(fam, f, true)); /* the law says it must not keep these records. because: site.holds */
   }
   authEndSession_(t, r);
-  return delRow(t, r);
+  return delRow(t, r, true); /* the law says it must not keep the record. because: site.holds */
 }
 
 /* THE OWNER (owner, 18 Nov): the admin whose address is `ownerEmail_`, never another admin. kinds.json `see.who: "owner"` (Docket, food) is
