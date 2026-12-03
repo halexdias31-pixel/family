@@ -314,7 +314,7 @@ function dkReadPart_(x) {
    one row that runs on, no marks over it; when a later one can start is part of its own pill's words. A tap on a task is the person saying they
    did it, kept with its time as any answer is (learnKeep_): the pill is filled, and stays where it is; a tap on a filled pill takes it back
    (`back`). Nothing moves untapped. Said in an earlier block of his day (dkOn_), a task is done and gone; a repeating one returns at its next
-   occurrence, a no-end (`again`) one's key moves on each answer, so it is ready again at once. The words of an open task's reading follow the
+   occurrence, and the key of a no-end (`again`) one moves on each answer, so it is ready again at once. The words of an open task's reading follow the
    row (form: the words a person reads are not pills). because: form+persons+should */
 const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 /* SOMETHING INSIDE: what its chosen view would show beyond its name (view.js cardRest_, as card_ decides), or a reading. */
