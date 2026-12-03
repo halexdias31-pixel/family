@@ -134,7 +134,7 @@ const C = {
       document: { addEventListener() {}, querySelector: () => ({ value: 'yes' }) }, api: b => { sent.push(...JSON.parse(JSON.stringify(b.items || []))); return Promise.resolve({}); } };
     vm.createContext(fe); const F = c => vm.runInContext(c, fe);
     F("var DATA = { submissions: { mine: {} } }, USER = { personId: 'P-S' }, SHARED_SETTINGS = { limits: { cellMax: 5000 }, noticeMs: 1000, days: [[0,'Monday'],[1,'Tuesday'],[2,'Wednesday'],[3,'Thursday'],[4,'Friday'],[5,'Saturday'],[6,'Sunday']] }, ISO_MIN_LEN = 16, ISO_DAY_LEN = 10;"
-      + "var KINDS_ = () => ({ docket: { list: { order: {} } } }), text_ = (k, o) => k + (o && o.what ? ':' + o.what : ''), esc = x => String(x), pickKey_ = x => x.kind + ':' + x.id, painted = 0, paint = () => { painted++; }, timers = [], setTimeout = (f, ms) => timers.push([f, ms]);");
+      + "var KINDS_ = () => ({ docket: { list: { order: {} } } }), text_ = (k, o) => k + (o && o.what ? ':' + o.what : ''), esc = x => String(x), pickKey_ = x => x.kind + ':' + x.id, cardRest_ = x => (x.steps ? [1] : []), cardHides_ = () => [], painted = 0, paint = () => { painted++; }, timers = [], setTimeout = (f, ms) => timers.push([f, ms]);");
     F(rd('js/shared-time.js')); F(rd('js/learn.js'));
     F('var X = Object.assign({ kind: "docket" }, ' + JSON.stringify(items[0]) + '), Y = { kind: "docket", id: "a2", title: "Yy" }, stuffItemsBuild_ = () => [X, Y];');
     /* the Docket is said, never answered: no typing box, no drawing surface, on the list or the chosen item; one circle per row. because: persons */
@@ -152,9 +152,9 @@ const C = {
     if (F('timers.length') !== 1 || F('timers[0][1]') !== F('SHARED_SETTINGS.noticeMs')) return 'a tapped Docket row does not hold for the cited noticing time';
     if (/transition|animation|@keyframes/.test(rd('css/020-base.css').split('A DOCKET TASK')[1] || '')) return 'a Docket row moves';
     F('timers[0][0]()');
-    if (/data-do/.test(F('dkListPart_([Y])'))) return 'a tapped Docket row is not gone after its hold';
-    F('dkDid_(learnKeyOf_(Y)); dkDid_(learnKeyOf_(Y))');
-    return sent.length !== 4 || sent[3].key !== ky || sent[3].verdict !== 'back' || F('!!LEARN.tried[learnKeyOf_(Y)]') ? 'tapping a held row again does not take it back' : ''; },
+    if (!/aria-pressed="true"/.test(F('dkListPart_([X, Y])').split('data-do="dk-did"').pop()) || F('dkListPart_([X, Y])').indexOf('Zz') > F('dkListPart_([X, Y])').indexOf('Yy')) return 'a said Docket task is not kept, filled, after the open ones for its block';
+    F('dkDid_(learnKeyOf_(Y))');
+    return sent.length !== 3 || sent[2].key !== ky || sent[2].verdict !== 'back' || F('!!LEARN.tried[learnKeyOf_(Y)]') ? 'tapping a said task in its block does not take it back' : ''; },
   /* should (every choice is about the things themselves): one person's own list (a kind with `list.order`) is never split by a facet (js/shell.js paint `listed`). */
   'docket-no-facet': () => /listed = items\.length > 0 && items\.every\(dkListed_\), f = items\.length > 1 && !listed/.test(rd('js/shell.js')) ? '' : 'js/shell.js may ask a facet over the Docket',
   'learn-seed': () => { const vm = require('vm'), sentItems = [], fe = { document: { addEventListener() {} }, console: { log() {}, warn() {}, error() {} },

@@ -314,28 +314,33 @@ function dkReadPart_(x) {
    readings) is said done by one tap on its pill, the person's own "I did it", kept with its time as any answer is (learnKeep_); one with
    something inside is chosen like any record, and the last pill there says it (dkDidPill_). Said, the pill is filled at once with his tick
    (his own mark, never the site's), holds for the time a change takes to be noticed (SHARED_SETTINGS.noticeMs, from sources.json
-   world:attention), then leaves; nothing else moves. A tap while it holds takes it back (`back`). A repeating one returns at its next
+   world:attention), then leaves; nothing else moves. Then, for the rest of its block (his day's divisions, dkOn_), it stays after the open ones as a quiet filled pill; a tap
+   on it, held or there, takes it back (`back`). A repeating one returns at its next
    occurrence; a no-end (`again`) one's key moves on each answer, so it returns at once. A later one cannot have been done yet: its pill
    chooses it, never says it. because: persons+should */
 const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
-const dkInner_ = x => ['steps', 'notes', 'tracks'].some(f => Array.isArray(x[f]) ? x[f].some(v => String(v).trim()) : String(x[f] == null ? '' : x[f]).trim());
+/* SOMETHING INSIDE: what its chosen view would show beyond its name (view.js cardRest_, as card_ decides), or a reading. */
+const dkInner_ = x => cardRest_(x, cardHides_(x), []).length > 0 || (Array.isArray(x.tracks) && x.tracks.length > 0);
 const DK_HOLD = {};
 /* THE PILL THAT SAYS IT: the item's answer key, filled and ticked while it holds. */
-const dkSayPill_ = (x, t, label) => { const hold = DK_HOLD[pickKey_(x)] === t;
+const dkSayPill_ = (x, t, label, done) => { const hold = done || DK_HOLD[pickKey_(x)] === t;
   return '<button type="button" data-do="dk-did" data-k="' + esc(t) + '" aria-pressed="' + hold + '">' + esc((hold ? '✓ ' : '') + label) + '</button>'; };
 const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const p = pickKey_(x), t = DK_HOLD[p] || learnKeyOf_(x);
   return t && (DK_HOLD[p] || !LEARN.tried[t]) ? '<p class="chips">' + dkSayPill_(x, t, text_('dk-did-pill')) + '</p>' : ''; };
 function dkListPart_(items) {
   dkCycleSet_(dkCellOf_());
-  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), g = dkSort_(items, now, []), rows = [];
+  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = dkOn_(now), g = dkSort_(items, now, []), rows = [], said = [];
   const row = (i, later) => { const x = items[i], p = pickKey_(x), hold = DK_HOLD[p], t = hold || learnKeyOf_(x), title = dkTitle_(x, now, items);
-    if (!hold && t && LEARN.tried[t]) return; /* said: gone until its next occurrence. because: persons */
+    /* SAID THIS BLOCK: after the open ones, a quiet filled pill, a tap takes it back; said before this block: gone. because: persons */
+    if (!hold && t && LEARN.tried[t]) { const tr = LEARN.tried[t];
+      if (tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block) said.push('<div class="dk-row"><p class="chips">' + dkSayPill_(x, t, title, true) + '</p></div>');
+      return; }
     const sub = g.when[i] !== undefined ? dkWhen_(g.when[i], now) : '';
     rows.push('<div class="dk-row"><p class="chips">' + (t && !later && (hold || !dkInner_(x)) ? dkSayPill_(x, t, title)
       : '<button type="button" data-do="pick" data-k="' + esc(p) + '">' + esc(title) + '</button>') + '</p>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>'); };
   g.standing.concat(g.open).forEach(i => row(i, false));
   g.later.forEach(i => row(i, true));
-  return '<div class="dk-list">' + rows.join('') + '</div>';
+  return '<div class="dk-list">' + rows.concat(said).join('') + '</div>';
 }
 /* A SAYING PILL PRESSED: unsaid, the person says I did it (kept with its time), filled and ticked at once, held for the noticing time, then gone
    (and, chosen, the path steps back off it); pressed while it holds, taken back. because: persons */
@@ -343,7 +348,7 @@ function dkDid_(t) {
   const x = stuffItemsBuild_().find(r => DK_HOLD[pickKey_(r)] === t || learnKeyOf_(r) === t);
   if (!x || !t) return;
   const p = pickKey_(x);
-  if (DK_HOLD[p] === t) { delete DK_HOLD[p]; delete LEARN.tried[t];
+  if (DK_HOLD[p] === t || LEARN.tried[t]) { delete DK_HOLD[p]; delete LEARN.tried[t];
     if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0'), key: t, answer: text_('dk-did'), verdict: 'back', at: Date.now(), label: x.title || t }] }).catch(() => null); }
   else { const said = text_('dk-did'); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); DK_HOLD[p] = t;
     setTimeout(() => { if (DK_HOLD[p] !== t) return; delete DK_HOLD[p]; if (typeof STUFF === 'object' && STUFF.pick === p) STUFF.pick = ''; paint(); }, SHARED_SETTINGS.noticeMs); }
