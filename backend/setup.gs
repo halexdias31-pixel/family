@@ -266,7 +266,7 @@ function makeBrandAccount(pin) {
        row that is fine. */
     const fixed = [];
     if (!whoMay_(existing, 'admin')) {
-      setCell(t, existing, 'role', S(existing.role) ? S(existing.role) + ', admin' : 'admin');
+      setCell(t, existing, 'role', roleCell_(rolesOf(existing).concat('admin')));
       fixed.push('role');
     }
     /* ---------- THROUGH `authSetPin_`, AND THIS LINE IS WHY THE OWNER COULD NOT SIGN IN § */

@@ -1,5 +1,12 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ROLE WORDS ARE THE FACTS' (owner, 3 Dec): each role cell's old id words rewritten as keeper, teacher, look after, child, person (backup tab first, read back; a re-run a no-op). */
+  { id: 'roles-words-3dec',
+    proof: () => { const n = rolesWordsTodo_().length; return n ? n + ' role cell(s) still hold an old word' : ''; },
+    backups: ['backup_people_role_3dec'],
+    retry: true,
+    what: "every role cell written in the facts' own words (keeper, teacher, look after, child, person), the old cells kept in backup_people_role_3dec first",
+    run: () => rolesWords3DecRun_() },
   /* NO FOODS OR TERM DATES KINDS (owner, 1 Dec): their stored rows backed up, read back, then deleted (no tab deleted; a re-run a no-op). */
   { id: 'drop-foods-terms-1dec',
     proof: () => proofDropFoodsTerms_(),

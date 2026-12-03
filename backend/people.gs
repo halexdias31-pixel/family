@@ -2,10 +2,21 @@
 
 
 /* A person may hold SEVERAL roles — a parent who also tutors, an admin who teaches. § */
+/* THE ROLE CELL HOLDS EACH ROLE'S FACT WORD (owner, 3 Dec: keeper, teacher, look after, child, person; should: one word, one sense);
+   the old id words are read only until the job roles-words-3dec is proven (setup.gs PROVEN_), then never. */
+const ROLE_BY_WORD_ = Object.fromEntries(ROLE_IDS.map(r => [norm(ROLES_.ids[r].fact), r]));
+let ROLE_OLD_READ_ = null;
+function roleOldRead_() {
+  if (ROLE_OLD_READ_ === null) { try { ROLE_OLD_READ_ = !PropertiesService.getScriptProperties().getProperty('PROVEN_roles-words-3dec'); } catch (e) { ROLE_OLD_READ_ = true; } }
+  return ROLE_OLD_READ_;
+}
+const roleIdOf_ = w => ROLE_BY_WORD_[w] || (ROLE_IDS.indexOf(w) !== -1 && roleOldRead_() ? w : '');
 function rolesOf(row) {
-  const list = S(row && row.role).split(/[,\n]/).map(x => norm(x)).filter(Boolean);
+  const list = S(row && row.role).split(/[,\n]/).map(x => norm(x)).filter(Boolean).map(x => roleIdOf_(x) || (ROLE_IDS.indexOf(x) !== -1 ? '' : x)).filter(Boolean);
   return list.length ? list : [ROLES_.default];
 }
+/* A ROLE CELL AS WRITTEN: each role id as its fact word; any other word (a title) as it is. */
+const roleCell_ = list => list.map(x => (ROLES_.ids[x] ? ROLES_.ids[x].fact : x)).join(', ');
 function hasRole(row, want) { return rolesOf(row).indexOf(norm(want)) !== -1; }
 /* WHO ARE YOU (who-1): one row, ONE QUESTION, as the site's `may_` (data-who.js). No row = a guest. */
 /* The fixed words are settings.json `roles.may` by the shared `mayWord_`; else PERMISSIONS (permissions.json). */
@@ -1291,7 +1302,7 @@ function adminParentChoices_() {
 /* THE CARD THE COLUMN DRAWS, in `everyone`'s shape (doget.gs), so a saved person is drawn without a reload. */
 function adminPersonCard_(r) {
   return Object.assign({ personId: S(r.person_id), title: nameFor_(r, true), handle: S(r.handle),
-    role: ROLE_LABEL[mainRole(r)] || 'Client', image: S(r.photo) }, faceFig_(r));
+    role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, image: S(r.photo) }, faceFig_(r));
 }
 
 /* EVERY REFUSAL BEFORE A CELL IS WRITTEN: '' or the sentence. `r` is the row being edited, or null for a new one. */
@@ -1401,5 +1412,5 @@ function applicationApprove_(t, r) {
   const roles = rolesOf(r);
   const want = roles.indexOf('tutor') === -1 ? roles.concat(['tutor']) : roles;
   const admin = want.filter(x => x === 'admin'), other = want.filter(x => x !== 'admin');
-  return setCells(t, r, { role: admin.concat(other).join(', '), listed: 'TRUE' });
+  return setCells(t, r, { role: roleCell_(admin.concat(other)), listed: 'TRUE' });
 }

@@ -96,7 +96,7 @@ function registerInviter_(t, body) {
 function registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, asParent, arrivedWith, inviter, token) {
   return Object.assign({
     /* THE ROLE THEY CHOSE — see the note over this action. § */
-    person_id: regId, role: asParent ? 'client' : 'student',
+    person_id: regId, role: roleCell_([asParent ? 'client' : 'student']),
     first_name: first, last_name: last,
     /* THE HANDLE IS THE TEMPLATE (364) — see `handleMake_`. */
     handle: regHandle || '',

@@ -19,6 +19,8 @@ function derive(roles, factWords, majority) {
     return T.find(t => t !== T[0] && t !== W('child') && t !== T[T.length - 1]);
   };
   Object.keys(roles.ids).forEach(id => { roles.ids[id].tier = tierOf(id, roles.ids[id]); });
+  /* EACH ROLE'S WORD IS ITS FACT'S OWN (owner, 3 Dec; should: each word in one sense): its label the fact word, never typed. because: should */
+  Object.keys(roles.ids).forEach(id => { const f = W(roles.ids[id].fact); roles.ids[id].label = f.charAt(0).toUpperCase() + f.slice(1); });
   /* EACH `may` WORD'S RULE FROM ITS FACT (should: who may see what; persons: a child, an adult, a teacher). because: should+persons */
   const roleOf = f => roles.ids[Object.keys(roles.ids).find(id => roles.ids[id].fact === f)];
   const mayBeChild = [W('child'), T[0]], adults = T.filter(t => !mayBeChild.includes(t));
