@@ -6,10 +6,11 @@ const DK_DAY_MIN = 24 * 60, DK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.sli
 const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
 const dkEv_ = i => !!i && dkMin_(i.start) != null;
 const dkRep_ = i => !!i && i.repeat === '8h';
-/* HIS DAY'S DIVISIONS ARE HIS OWN FACT (owner, 30 Nov: "06:00, 12:00 and 18:00"), kept in his todo cell as `cycle` (backend job
-   docket-cycle-1dec), never in code: dkCycleSet_ reads them from the cell wherever it is read. None given: one cycle a day, from midnight. */
+/* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the keeper's 06:00, 12:00 and
+   18:00 by backend job docket-cycle-1dec), never in code: dkCycleSet_ reads them from the cell wherever it is read, the same for every person.
+   None chosen: one part a day, from midnight. A thing done again and again (`8h`) is due once in each part. */
 const DK_CYCLE = ['00:00'];
-/* because: word:divides (his day's divisions are read from his own record, said once there) */
+/* because: persons (each person's day has the parts they choose, read from their own record, said once there) */
 const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); DK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => DK_CYCLE.push(x)); };
 const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (DK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + DK_CYCLE.length; };
 const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };

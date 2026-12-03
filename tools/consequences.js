@@ -294,6 +294,13 @@ const C = {
         : ['pa', 'pb', 'pc'].some(k => m1[k] !== m0[k] + 1) ? 'dkMarks_ does not move each plan on by one: ' + JSON.stringify([m0, m1]) : ''; })()`)
       || (JSON.stringify(ctx.$(`listItemTidy_({ fields: ${JSON.stringify(JSON.parse(rd('data/settings/kinds/docket.json')).list.fields)} }, { title: 'Zz', tracks: ['8@06:00=pa', '8@06:00=pb'] }, true, 0).tracks`)) === '["8@06:00=pa","8@06:00=pb"]' ? '' : 'the docket tidy drops tracks, so the inbox and the site cannot set them'); },
   /* THE BLOCK'S READINGS (owner, 3 Dec): a step tracking three plans gives three passages, each its own plan's next; a plan without cuts moves one chapter a time. because: persons */
+  /* persons (3 Dec: each person's day has the parts they choose; a thing done again and again is due once in each part): the same code counts any
+     person's parts from their own cell, the keeper's three as before, and one part a day for a person who chose none. */
+  'day-parts': () => VM().$(`(() => { const it = { id: 'd1', title: 'Zz', repeat: '8h', start: '2026-11-01T07:30' }, out = [];
+    [[['07:30', '19:00'], '2026-11-02 20:00', 3, '2026-11-02/2'], [['06:00', '12:00', '18:00'], '2026-11-02 20:00', 5, '2026-11-02/3'], [[], '2026-11-02 20:00', 1, '2026-11-02/1']].forEach(([c, now, n, on]) => {
+      dkCycleSet_({ cycle: c }); const got = dkCount_(it, now), o = dkOn_(now);
+      if (got !== n || o !== on) out.push(JSON.stringify(c) + ': ' + got + ' parts since start, part ' + o + '; want ' + n + ', ' + on); });
+    dkCycleSet_({}); return out.join('; '); })()`),
   'readings-per-block': () => VM().$(`(() => { dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });
     const cell = { plans: [{ id: 'pa', name: 'A', parts: [['x/a', 1, 3], ['x/b', 1, 2]] }, { id: 'pb', name: 'B', parts: [['x/c', 1, 9]], cuts: [0, 4] }, { id: 'pc', name: 'C', loop: true, parts: [['x/d', 0, 1]] }] };
     const it = { id: 'a1', title: 'Zz', repeat: '8h', start: '2026-11-01T06:00', tracks: ['8@06:00=pa', '8@06:00=pb', '8@06:00=pc'] };

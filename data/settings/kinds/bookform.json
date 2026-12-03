@@ -1,4 +1,5 @@
 {
+ "is": "booking",
  "source": "the booking form (js/book-*.js)",
  "find": {
   "label": "booking-form",

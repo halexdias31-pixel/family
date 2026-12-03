@@ -1,4 +1,5 @@
 {
+ "is": "site",
  "source": "js/map.js WIDGETS (kind tool)",
  "find": {
   "label": "tools"

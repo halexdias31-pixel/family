@@ -1,4 +1,5 @@
 {
+ "is": "agreement",
  "facets": [
   {"field": "partnerStatus", "label": "status", "sort_order": 20.71, "note": "a partner (owner, 17 Nov): idea, talking, agreed, running, ended", "active": true}
  ],

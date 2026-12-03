@@ -1,4 +1,5 @@
 {
+ "is": "record",
  "verbs": {"read": {"roles": ["admin"], "other": "postPersonGet_", "blank": true}, "save": {"roles": ["admin"], "handler": "postPersonSave_"}, "delete": {"roles": ["admin"], "handler": "postPersonDelete_"}},
  "cardFields": {"notes": "a spec (cardKind_ person, find-doors.js): an admin's profile door"},
  "actions": [

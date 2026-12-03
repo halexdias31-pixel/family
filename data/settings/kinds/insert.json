@@ -1,4 +1,5 @@
 {
+ "is": "material",
  "tier": "core",
  "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts", "facts": true, "icon": "doc", "own": true},
  "source": "data/inserts.json + Ledger lib_inserts",
