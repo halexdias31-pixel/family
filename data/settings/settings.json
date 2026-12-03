@@ -8,8 +8,8 @@
   "ids": {
    "admin": {"aliases": ["administrator"], "rank": "admin", "fact": "keeper", "self": false},
    "tutor": {"aliases": ["teacher"], "rank": "staff", "fact": "teacher", "self": true, "pending": true, "say": "You teach here. Teaching starts with \"Apply to teach\" on Tutor settings."},
-   "client": {"aliases": ["parent", "guardian"], "app": "parent", "rank": "client", "fact": "look after", "self": true, "say": "A parent or payer. You book and pay for sessions."},
-   "student": {"aliases": ["kid", "child", "pupil"], "app": "kid", "rank": "student", "fact": "child", "self": true, "say": "You are the one learning. Only @family. can change a student account back."},
+   "client": {"because": "should", "aliases": ["parent", "guardian"], "app": "parent", "rank": "client", "fact": "look after", "self": true, "say": "A parent or payer. You book and pay for sessions."},
+   "student": {"because": "should", "aliases": ["kid", "child", "pupil"], "app": "kid", "rank": "student", "fact": "child", "self": true, "say": "You are the one learning. Only @family. can change a student account back."},
    "contact": {"aliases": [], "rank": "contact", "fact": "person", "self": false, "signIn": false}
   },
   "default": "client",

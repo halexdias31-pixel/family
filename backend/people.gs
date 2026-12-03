@@ -7,7 +7,7 @@
 const ROLE_BY_WORD_ = Object.fromEntries(ROLE_IDS.map(r => [norm(ROLES_.ids[r].fact), r]));
 let ROLE_OLD_READ_ = null;
 function roleOldRead_() {
-  if (ROLE_OLD_READ_ === null) { try { ROLE_OLD_READ_ = !PropertiesService.getScriptProperties().getProperty('PROVEN_roles-words-3dec'); } catch (e) { ROLE_OLD_READ_ = true; } }
+  if (ROLE_OLD_READ_ === null) { try { ROLE_OLD_READ_ = !S(PropertiesService.getScriptProperties().getProperty('PROVEN_roles-words-3dec')); } catch (e) { ROLE_OLD_READ_ = true; } }
   return ROLE_OLD_READ_;
 }
 const roleIdOf_ = w => ROLE_BY_WORD_[w] || (ROLE_IDS.indexOf(w) !== -1 && roleOldRead_() ? w : '');
