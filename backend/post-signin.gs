@@ -17,7 +17,7 @@ function postRegister_(body, action, began) {
   /* ASKED BEFORE ANYTHING IS WRITTEN: an account whose grown-up's address had nowhere to go would
      be a child with nobody to confirm them and nobody to send a forgotten PIN to. */
   if (grownUp && t.headers.indexOf('parent_email') === -1) {
-    return refuse_('err-no-column-setup', 'no-column', { cols: 'parent_email' });
+    return refuse_('err-no-column-setup', 'no-column', { cols: 'parent_email', setup: '?setup=1' });
   }
   /* ---------- THE ADDRESS FIRST, AND A NAME CLASH THAT DOES NOT SAY IT IS ONE (342, the review) § */
   if (email && t.rows.some(r => S(r.email) && norm(r.email) === norm(email))) {
@@ -513,7 +513,7 @@ function postSignAgreement_(body, action, began) {
   /* BOTH COLUMNS BEFORE EITHER IS WRITTEN. § */
   const lacking = ['agreement_signed_at', 'agreement_version'].filter(c => t.headers.indexOf(c) === -1);
   if (lacking.length)
-    return refuse_('err-no-column-setup', 'no-column', { cols: lacking.join(', ') });
+    return refuse_('err-no-column-setup', 'no-column', { cols: lacking.join(', '), setup: '?setup=1' });
   const row = t.rows.find(x => x._row === me._row) || me;
   const at = fmtDateTime(new Date());
   setCells(t, row, { agreement_signed_at: at, agreement_version: version });
