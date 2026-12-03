@@ -1,5 +1,5 @@
 {
- "is": "task",
+ "is": "thing",
  "say": "FOODS ARE DELETED FROM THE SITE (owner, 1 Dec): no find, card, form or facet, so no menu lists them; only the storage stays, because the Docket rotating Food line reads its rows (docket.list.rotate.food, backend docketPools_) and no Ledger data is deleted.",
  "shape": "Card",
  "bodyAs": "item",

@@ -1,5 +1,5 @@
 {
- "is": "booking",
+ "is": "record",
  "fields": [
   {"f": "room", "type": "text", "max": 80},
   {"f": "venue", "type": "text", "max": 80},

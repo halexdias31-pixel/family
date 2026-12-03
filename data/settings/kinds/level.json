@@ -1,5 +1,5 @@
 {
- "is": "subject",
+ "is": "thing",
  "tier": "core",
  "cardFields": {"tiles": "book-with:book:Book", "notes": "drawn from its spec (cardKind_, master template)", "icon": "ruler"},
  "source": "payload (Ledger people/pricing)",

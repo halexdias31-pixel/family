@@ -1,5 +1,5 @@
 {
- "is": "material",
+ "is": "thing",
  "shape": "Card", "bodyAs": "person",
  "source": "data/boxers.json",
  "loader": "js/library.js libExtrasBoxing_ -> find-aloud.js",
