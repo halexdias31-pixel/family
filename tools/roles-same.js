@@ -26,7 +26,7 @@ function answers(roles) {
 }
 /* RELATIONS, NOT ROLES (owner, 3 Dec): every set of role cells a person can hold, and the relations each cell stands for (keeper: answers for
    the site; teacher: has agreed to teach; carer: looks after a child; child: a carer looks after them; contact: no way to sign in), must
-   give the same rank by relRank_ as the cell gives by its order of precedence (people.gs rankOf). because: should+persons */
+   give the same rank by relRank_ as the cell gives by its order of precedence (people.gs rankOf). because: should+persons (those the law names look after a child; one rank) */
 function relationAnswers(roles) {
   const H = helpers(roles), ids = H.ROLE_IDS, out = {}, F = id => roles.ids[id].fact;
   for (let m = 0; m < 1 << ids.length; m++) {

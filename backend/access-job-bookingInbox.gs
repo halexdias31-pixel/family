@@ -5,7 +5,7 @@
    (setupOnAdminLoad_, everyLoad), like the docket inbox: each row is put through postAddLesson_ as the keeper (lessonShape_, the clash check and the
    one write under the lock in lessonKeep_, the price by the rules, with nothing sent: a booking the keeper enters here is told by the keeper himself, the owner said). A person is
    found by exact name or handle among everyone (the keeper sees all); none or two is refused. A refused row stays with its reason in `result`; done
-   rows are copied to backup_booking_inbox, then marked done. tools/booking-inbox.js checks it. because: should (fewest steps; one write path) */
+   rows are copied to backup_booking_inbox, then marked done. tools/booking-inbox.js checks it. because: should (fewest steps: each thing is written in one place) */
 const BOOKING_INBOX_TAB = 'booking_inbox', BOOKING_INBOX_BACKUP = 'backup_booking_inbox';
 const BOOKING_INBOX_COLS = ['learner', 'tutor', 'subject', 'level', 'place', 'start', 'minutes', 'repeat', 'end', 'delete', 'result'];
 /* EVERY RECORD KEPT: AN INBOX ROW DONE IS MARKED DONE (owner, 3 Dec). because: holds */

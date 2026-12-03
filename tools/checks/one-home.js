@@ -1,6 +1,6 @@
 /* @family. — tools/checks/one-home.js ONE HOME PER RULE (owner, 3 Dec): a function whose body is in both js/ and backend/ fails; the rule
    lives once in js/shared*.js, which backend/files.json takes. Build-written SHARED:BEGIN…END copies are not counted. Run in-process by
-   tools/check.js, which first plants a copy in each side and fails unless caught. because: one-home */
+   tools/check.js, which first plants a copy in each side and fails unless caught. because: one-home (each rule is said in one place) */
 'use strict';
 /* EACH NAMED FUNCTION'S BODY, comments and spaces gone; short bodies (under 80 characters) are too small to call a rule. */
 function bodies(src) {

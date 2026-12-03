@@ -16,9 +16,9 @@ function checks(root = ROOT) {
     return m && { name: f.replace(/\.js$/, ''), args: m[1] ? ['--prove'] : [] };
   }).filter(Boolean).concat(rules(root).map(name => ({ name, rule: true })));
 }
-// rules(): the in-process checks, tools/checks/*.js. because: should
+// rules(): the in-process checks, tools/checks/*.js. because: should (the site derives all that follows from the facts; a change after which it does not is not made)
 const rules = (root = ROOT) => fs.readdirSync(path.join(root, 'tools/checks')).filter(f => /\.js$/.test(f)).sort().map(f => f.replace(/\.js$/, ''));
-/* runRule(): one rule over the shared files; its breaks must each be caught and its clean lines pass, or it fails. because: should */
+/* runRule(): one rule over the shared files; its breaks must each be caught and its clean lines pass, or it fails. because: should (the site derives all that follows from the facts; a change after which it does not is not made) */
 function runRule(c, tracked, text) {
   const t = Date.now(), r = require(path.join(ROOT, 'tools/checks', c.name + '.js')), out = [];
   /* a whole-site rule (run(text, tracked, plant)) is proved by planting each break in the real site; a line rule by scanning each break. */

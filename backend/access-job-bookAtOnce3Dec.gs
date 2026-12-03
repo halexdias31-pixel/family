@@ -22,22 +22,22 @@ function proofBookAtOnce_() {
 function bookAtOnce3DecRun_() {
   let moved = 0, jobs = 0;
   withWriteLock_(() => {
-    [bookNowTodo_, bookNowJobs_].forEach((todo, k) => { // because: keeper (a one-off job: old values backed up and read back before the one write; row 1 is the header)
+    [bookNowTodo_, bookNowJobs_].forEach((todo, k) => { // because: keeper (the site checks each old value is held before it changes)
       clearCache();
       const list = todo();
       if (!list.length) return;
-      const t = read(list[0].tab), ss = t.sheet.getParent(), bk = ss.getSheetByName(BOOK_NOW_BACKUP) || ss.insertSheet(BOOK_NOW_BACKUP), H = ['tab', 'id', 'field', 'old', 'now']; // because: keeper (a one-off job: old values backed up and read back before the one write; row 1 is the header)
+      const t = read(list[0].tab), ss = t.sheet.getParent(), bk = ss.getSheetByName(BOOK_NOW_BACKUP) || ss.insertSheet(BOOK_NOW_BACKUP), H = ['tab', 'id', 'field', 'old', 'now']; // because: keeper (the site checks each old value is held before it changes)
       if (!bk.getLastRow()) bk.getRange(1, 1, 1, H.length).setValues([H]);
-      const line = x => [x.tab, x.id, x.field, x.old, x.now], keyOf = v => v.map(String).join('\u0001'); // because: keeper (a one-off job: old values backed up and read back before the one write; row 1 is the header)
-      const held = () => { const n = bk.getLastRow(); return n > 1 ? bk.getRange(2, 1, n - 1, H.length).getValues().map(keyOf) : []; }; // because: keeper (a one-off job: old values backed up and read back before the one write; row 1 is the header)
+      const line = x => [x.tab, x.id, x.field, x.old, x.now], keyOf = v => v.map(String).join('\u0001'); // because: keeper (the site checks each old value is held before it changes)
+      const held = () => { const n = bk.getLastRow(); return n > 1 ? bk.getRange(2, 1, n - 1, H.length).getValues().map(keyOf) : []; }; // because: keeper (the site checks each old value is held before it changes)
       const have = held(), add = list.map(line).filter(v => have.indexOf(keyOf(v)) === -1);
       if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, H.length).setValues(add);
       const now = held();
-      if (!list.every(x => now.indexOf(keyOf(line(x))) !== -1)) throw new Error('the backup does not hold every old value - nothing was changed'); // because: keeper (a one-off job: old values backed up and read back before the one write; row 1 is the header)
+      if (!list.every(x => now.indexOf(keyOf(line(x))) !== -1)) throw new Error('the backup does not hold every old value - nothing was changed'); // because: keeper (the site checks each old value is held before it changes)
       list.forEach(x => setCell(t, x.row, x.field, x.now));
       if (k) jobs += list.length; else moved += list.length;
     });
-  }, { block: true, wait: 30000 }); // because: keeper (a one-off job: old values backed up and read back before the one write; row 1 is the header)
+  }, { block: true, wait: 30000 }); // because: keeper (the site checks each old value is held before it changes)
   POST_WROTE = true;
   clearCache();
   return moved + ' old booking move(s) now Book or Cancel, ' + jobs + ' job(s) now active (old values in ' + BOOK_NOW_BACKUP + ')';

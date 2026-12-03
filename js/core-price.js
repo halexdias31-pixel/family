@@ -286,7 +286,7 @@ function priceRates_(spec, q, knobs) {
 }
 
 /* The real session dates across every run and term window, and the counts billed from them. */
-/* because: persons+world (the sessions billed are the ones that happen) */
+/* because: persons+world (a person agrees to do a thing in return for money; only the times that happen) */
 function priceDates_(spec, q) {
   /* The ACTUAL sessions that will run, across EVERY run in the booking. § */
   const runList = spec.runs && spec.runs.length ? spec.runs

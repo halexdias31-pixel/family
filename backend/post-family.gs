@@ -212,7 +212,7 @@ function postLinkChild_(body, action, began) {
 }
 
 /* A FAMILY LINK TAKEN OFF BY AN ADMIN (the Edit form on a card): every row between the two, whatever its state; `linkChild` makes one. */
-/* because: should+persons (a family link removed by an admin) */
+/* because: should+persons (those who look after a child choose its links) */
 function postAdminUnlinkFamily_(body, action, began) {
   const t = read(TAB.family);
   if (!t.sheet) return jsonOut({ error: 'The family tab could not be opened — nothing was changed.' });

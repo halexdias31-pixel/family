@@ -54,7 +54,7 @@ function libFromDisk_() {
   if (typeof libLanded_ === 'function') libLanded_();
 }
 /* WHAT CAME BACK, KEPT. A reply from a newer generation is the Ledger's word: everything older leaves the device. */
-/* because: should (a newer generation replaces what the device held) */
+/* because: should (a fact from another place is had again from that place: a newer library replaces what the device held) */
 function libDiskPut_(items, gen) {
   try {
     const g = String(gen || libLedgerGen_() || '');

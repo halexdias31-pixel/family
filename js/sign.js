@@ -25,7 +25,7 @@ function signDigit_(d) {
 function signOut_() { USER = null; SIGN.me = false; SIGN.step = ''; SIGN.pin = []; saveUser_(); STUFF.filters = []; load(); }
 /* THE SIGN-IN PATH (owner, 3 Dec: signed out, the front page is all pills): the name typed, then each PIN digit (a dot, never the digit), are
    pills on the one path at the top (shell.js paint), each step one more; then the waiting pill, then what the site said. Choosing the name
-   pill starts again; a digit tapped is that digit gone. null when no name is on the path. because: form */
+   pill starts again; a digit tapped is that digit gone. null when no name is on the path. because: form (every thing the site shows is a pill) */
 function signPath_() {
   if (USER || SIGN.step !== 'pin') return null;
   return ['<button type="button" data-do="sign-restart" aria-pressed="true">' + esc(SIGN.who) + '</button>']
@@ -46,7 +46,7 @@ function signRow_(answering) {
     + '1234567890'.split('').map(d => '<button type="button" data-do="sign-digit" data-d="' + d + '">' + d + '</button>').join(' ') + '</p>';
   /* SIGNED OUT: the name box alone, saying inside it what to type; Enter (or Go) sends it, so no pill beside it does the same, and the guest
      looks round by the pills of the site already in front of them. The language is that of the device until a person signs in and chooses it in
-     their own settings. because: form */
+     their own settings. because: form (every thing the site shows is a pill) */
   return '<p class="sign-row"><input id="in-name" class="sign-box" type="text" autocomplete="username" enterkeyhint="go" placeholder="' + esc(W_('name')) + '" aria-label="' + esc(W_('name')) + '" value="' + esc(SIGN.who) + '"></p>';
 }
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && e.key === 'Enter') { e.preventDefault(); asked_(() => signWho_(t)); } });

@@ -41,7 +41,7 @@ function split(rows, status) {
     if (status[r.row_id]) s.status[r.row_id] = status[r.row_id];
     if (String(r.active) === 'True' && r.kind === 'question') held.add(r.paper_id);
     /* A PAPER IS ABOUT ITS QUESTIONS' TOPICS (owner, 3 Dec: topic before paper): each card lists, as places in index.topics, the topic each
-       of its questions is written for (its first), so Find can ask the topic before any slice is fetched. because: persons */
+       of its questions is written for (its first), so Find can ask the topic before any slice is fetched. because: persons (a person notices only a few things at once) */
     const t = String(r.active) === 'True' && String(r.topics || '').split(',')[0].trim();
     if (t && cards.has(r.paper_id)) (tops[r.paper_id] = tops[r.paper_id] || new Set()).add(t);
   });

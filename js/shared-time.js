@@ -14,7 +14,7 @@ const DK_CYCLE = ['00:00'];
 const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); DK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => DK_CYCLE.push(x)); };
 const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (DK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + DK_CYCLE.length; };
 const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
-/* POSITION BY TIME (task, 1 Dec; because: world+persons): no tick moves anything, so a rotation's row and a reading's passage are worked out
+/* POSITION BY TIME (task, 1 Dec; because: world+persons (each change is from one time to a time after it): no tick moves anything, so a rotation's row and a reading's passage are worked out
    from time alone: the count of the item's occurrences since its own `start` (its rrule, dkOccur_), else of whole cycles (8h) or days since then;
    with no start, since 1970-01-01. Nothing stored; it changes only when time does. */
 const dkCount_ = (it, now) => { const t = dkMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')), s = dkMin_(it && it.start);
@@ -34,7 +34,7 @@ const dkPassage_ = (p, n) => { const C = dkChapters_(p), cut = Array.isArray(p &
   const k = n % P; return { at: cut ? C.slice(cut[k], k + 1 < P ? cut[k + 1] : C.length) : [C[k]], done: false }; };
 /* THE BLOCK'S READINGS: each track set for the block now, its plan (the person's own `plans`, by id) and its passage at the bookmark (dkMarks_). */
 /* A PLAN'S BOOKMARK: the occurrences since the item's start that read it, less one; for an 8h repeat only the blocks its tracks name count,
-   so a plan read once a day moves on once a day. because: world+persons */
+   so a plan read once a day moves on once a day. because: world+persons (each change is from one time to a time after it) */
 const dkReadN_ = (it, now, id) => { const n = dkCount_(it, now); if (!dkRep_(it)) return n;
   const hms = (Array.isArray(it.tracks) ? it.tracks : []).map(x => /^\d+@(\d\d:\d\d)=(.+)$/.exec(String(x))).filter(m => m && m[2] === id).map(m => m[1]);
   const L = DK_CYCLE.length, cs = dkMin_(it.start) == null ? 1 : +String(dkOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
@@ -214,7 +214,7 @@ function dkRot_(items, i, now) {
   const first = /\/1$/.test(cyc), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
   const bought = [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
   const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
-  /* THE ROW BY TIME (because: world+persons): the group's rows turned by the count since the item's start (dkCount_), a bought row first. */
+  /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (dkCount_), a bought row first. */
   const order = (x, rows) => { const k = rows.length ? dkCount_(x, now) % rows.length : 0, turned = rows.slice(k).concat(rows.slice(0, k));
     return turned.filter(r => bought.indexOf(nm(r.name)) >= 0).concat(turned.filter(r => bought.indexOf(nm(r.name)) < 0)); };
   const cur = (x, rows) => order(x, rows)[0] || null;
@@ -230,7 +230,7 @@ function dkRot_(items, i, now) {
   const all = inG(it.of), f = style ? fit(all, style) : all, rows = f.length ? f : all;
   return { row: cur(it, rows), fits: order(it, rows), style };
 }
-/* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world+persons): its options in turn, one per occurrence since its start (dkCount_). */
+/* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world+persons (each change is from one time to a time after it): its options in turn, one per occurrence since its start (dkCount_). */
 function dkOption_(it, now) {
   const o = Array.isArray(it && it.options) ? it.options.filter(Boolean) : [];
   return o.length ? o[dkCount_(it, now) % o.length] : '';
@@ -245,7 +245,7 @@ function dkTitle_(it, now, items) {
 function dkWhen_(at, now) {
   if (at == null) return text_('dk-not-week');
   const d = Math.floor(at / DK_DAY_MIN), m = at % DK_DAY_MIN, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
-  const hhmm = fmtTime_(Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')); /* because: persons+world:cldr */
+  const hhmm = fmtTime_(Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')); /* because: persons+world:cldr (a person reads best in their own language) */
   return text_('dk-from', { at: (d ? fmtWhen_(Date.UTC(2024, 0, 1 + wd), { weekday: 'short', timeZone: 'UTC' }) + ' ' : '') + hhmm });
 }
 function dkNowNextOf_(items, now, leaves) {
