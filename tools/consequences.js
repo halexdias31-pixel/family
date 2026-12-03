@@ -301,6 +301,14 @@ const C = {
       dkCycleSet_({ cycle: c }); const got = dkCount_(it, now), o = dkOn_(now);
       if (got !== n || o !== on) out.push(JSON.stringify(c) + ': ' + got + ' parts since start, part ' + o + '; want ' + n + ', ' + on); });
     dkCycleSet_({}); return out.join('; '); })()`),
+  /* holds (3 Dec: each thing a person chooses, says they did, or no more wants is one more record; no record is taken away but when the law
+     says it must be): the places in backend/ that take a row away (delRow, deleteRow(s)), outside the self-expiring migration jobs, may only
+     fall against main, until each is a record kept with its time (the law's erasure, people.gs, the one that stays). */
+  'no-delete-grows': () => { const cp = require('child_process'), re = /\bdelRow\(|\.deleteRows?\(/g, n = s => (noComments(s).match(re) || []).length;
+    const here = ls('backend', /\.gs$/).filter(p => !/access-job-/.test(p)).reduce((t, p) => t + n(rd(p)), 0);
+    let main = here; try { main = cp.execSync('git ls-tree --name-only origin/main backend/', { cwd: ROOT }).toString().split('\n').filter(p => /\.gs$/.test(p) && !/access-job-/.test(p))
+      .reduce((t, p) => t + n(cp.execSync('git show origin/main:' + p, { cwd: ROOT }).toString()), 0); } catch (e) { /* no main here: no ratchet */ }
+    return here > main ? here + ' places take a row away, main has ' + main + ': keep it as a record with its time instead' : ''; },
   'readings-per-block': () => VM().$(`(() => { dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });
     const cell = { plans: [{ id: 'pa', name: 'A', parts: [['x/a', 1, 3], ['x/b', 1, 2]] }, { id: 'pb', name: 'B', parts: [['x/c', 1, 9]], cuts: [0, 4] }, { id: 'pc', name: 'C', loop: true, parts: [['x/d', 0, 1]] }] };
     const it = { id: 'a1', title: 'Zz', repeat: '8h', start: '2026-11-01T06:00', tracks: ['8@06:00=pa', '8@06:00=pb', '8@06:00=pc'] };
