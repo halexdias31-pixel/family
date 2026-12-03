@@ -56,7 +56,7 @@ const C = {
     const bad = ids.filter(k => { const e = L[k]; return !e.law || !e.requires || !/^https:\/\/(www\.)?(legislation\.gov\.uk|gov\.uk|ico\.org\.uk)\//.test(e.url || '') || !src[e.because] || !(e.code || e.owner); });
     return !ids.length ? 'laws.json is empty' : bad.length ? 'laws.json entries lack law/requires/official url/world source/code-or-owner: ' + bad.join(', ') : ''; },
   /* book-at-once (owner, 3 Dec): one Book event makes a person booked at once (on the booking, the job active); a Cancel takes them off; the
-     old stage and move lists, their machine and the `move` action are gone. Run in the backend VM. because: book-at-once */
+     old stage and move lists, their machine and the `move` action are gone. Run in the backend VM. because: keeper */
   'book-at-once': () => { const ctx = VM(), A = JSON.parse(rd('data/settings/kinds-posts/actions.json'));
     const got = JSON.parse(ctx.$(`(() => { let evs = []; eventsForJob = () => evs;
       evs = [{ actor: 'Zz', role: 'client', action: EV_BOOK }]; const one = participantsOf('J-1'), st = jobStatusOf('J-1');
@@ -70,7 +70,7 @@ const C = {
       : A.some(x => x.name === 'move') ? 'kinds-posts/actions.json still answers `move`' : ''; },
   /* lawful (childrens-code): a child is never told a price, run (cycle 7): the booking receipt (backend/post-booking.gs lessonNotify_, through
      the one card maker js/cards-render.js) sent to a student carries no price, to a grown-up it does; and every kind with a money part, said to a
-     reader seen as a child any way the see object names one, says no price. The site's own sees_ is run per role by profile-roles. because: persons */
+     reader seen as a child any way the see object names one, says no price. The site's own sees_ is run per role by profile-roles. because: keeper+should */
   'child-no-price': () => { const ctx = VM();
     return ctx.$(`(() => { const sent = [], bad = []; notify = (to, subj, body) => sent.push(body); deliver_ = () => {};
       const body = { subject: 'Zz', price: '4321', total: '4321', day: '2026-11-23', time: '10:00', venue: 'Online', weeks: '1', requestedTutor: 'P-T' };
@@ -87,7 +87,7 @@ const C = {
   /* world: things in a place at a time, one zone. */
   'one-zone': () => { const tz = SETTINGS().tz; try { new Intl.DateTimeFormat('en', { timeZone: tz }); return ''; } catch (e) { return 'settings.json tz is not a time zone: ' + tz; } },
   /* owner-night: its start is in the fact's own words, put into SHARED_SETTINGS by tools/cards-gen.js and read by the nightly job. */
-  'owner-night': () => /\bfrom \d\d:\d\d\b/.test(JSON.parse(rd('data/settings/axioms.json'))['owner-night'].says) && /'owner-night'/.test(rd('tools/cards-gen.js')) && /ownerNight/.test(rd('backend/nightly.gs')) ? '' : 'owner-night has no "from HH:MM", or cards-gen/nightly.gs do not read it',
+  'owner-night': () => /\bfrom \d\d:\d\d\b/.test(JSON.parse(rd('data/settings/axioms.json'))['keeper'].says) && /\['keeper'\]\.says/.test(rd('tools/cards-gen.js')) && /ownerNight/.test(rd('backend/nightly.gs')) ? '' : 'the keeper fact has no "from HH:MM", or cards-gen/nightly.gs do not read it',
   /* owner-night: only the nightly jobs read the night; no other code holds a person back by it. */
   'night-blocks-none': () => { const gen = /^(backend\/constants\.gs|js\/core\.js)$/, hit = ls('backend', /\.gs$/).concat(ls('js', /\.js$/))
       .filter(p => !gen.test(p) && p !== 'backend/nightly.gs' && /ownerNight/.test(noComments(rd(p))));

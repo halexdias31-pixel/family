@@ -616,7 +616,7 @@ const ROOM_EDITABLE = flat(ROOM_GROUPS);
 
 
 /* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec): no stages, no answers, no paying on the site; the events log says only who booked and who
-   took a booking away, and a person on a booking is booked. because: book-at-once+persons (each adult chooses their own way) */
+   took a booking away, and a person on a booking is booked. because: keeper+persons (each adult chooses their own way) */
 const EV_BOOK = 'Book';
 const EV_CANCEL = 'Cancel';
 /* A NOTE IN THE LOG, changing no booking. because: persons (persons mean things by marks) */
