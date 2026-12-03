@@ -1,4 +1,5 @@
 {
+ "is": "record",
  "shape": "Card", "bodyAs": "item",
  "list": {
   "name": "Notes",

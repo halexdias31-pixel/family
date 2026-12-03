@@ -1,4 +1,5 @@
 {
+ "is": "record",
  "shape": "Card",
  "bodyAs": "item",
  "source": "FILMS (owner, 1 Dec; because: persons): a person keeps films, above all about mathematics. Base facts only: the title they type or pick, and the concepts it is about (ids from data/web-<subject>.json). Year, runtime (minutes), director and cast are never typed: the save fetches them from Wikidata's public SPARQL endpoint (film by title, and year when sent) (because: world:wikidata, world:standards). Drawn by the one view rule; no screen of its own.",

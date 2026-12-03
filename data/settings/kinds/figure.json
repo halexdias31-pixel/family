@@ -1,4 +1,5 @@
 {
+ "is": "material",
  "shape": "Card", "bodyAs": "person",
  "source": "data/figures.json (+ portraits.json)",
  "loader": "js/library.js HIST_DB -> histItem_ as kind people",

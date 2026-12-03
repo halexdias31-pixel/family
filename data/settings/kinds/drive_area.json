@@ -1,4 +1,5 @@
 {
+ "is": "material",
  "shape": "Card", "bodyAs": "item",
  "source": "the owner's Google Drive areas (owner, 17 Nov); rows in the items tab",
  "sheet": {
