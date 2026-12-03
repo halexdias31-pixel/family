@@ -18,7 +18,7 @@ function nextFacets(items) {
     if (n.size < 2 || covered < 2 || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
     (groups.get(at) || groups.set(at, []).get(at)).push(facet);
   });
-  return [...groups.keys()].sort((a, b) => a - b).map(k => groups.get(k)); /* ends in should's order. because: form */
+  return [...groups.keys()].sort((a, b) => a - b).map(k => groups.get(k)); /* ends in should's order. because: site.form */
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
 const nextFacet = items => (nextFacets(items)[0] || [])[0] || null;
