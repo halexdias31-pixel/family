@@ -143,8 +143,30 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   all.forEach(r => r.decls.forEach(d => { if (!d.ok && /^(padding|margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && offUnit(d.v)) say(r, 'off the unit', d); }));
   SPACE.filter(t => t !== '--space' && !/^--safe-/.test(t) && tokens()[t] != null && !/^(var\(--space\)|calc\(var\(--space\) \* \d+\))$/.test(tokens()[t]))
     .forEach(t => say({ file: 'css/010-tokens.css', line: 0, sel: ':root' }, 'off the unit', { p: t, v: tokens()[t] }));
+  /* FORM, SEEN (owner, 3 Dec): two colours (the page, --bg, and the fill, --act: a filled pill and an unfilled one's edge and words), one face,
+     one width share (the whole column; the body alone holds the column to the measure), nothing wider than the column (no sideways scroll), no
+     icon or emoji (a pill says what it is in words), and the "@f." mark a pill like every other. because: form */
+  const COLOUR = /^(color|background(-color)?|border(-(top|right|bottom|left))?(-color)?|outline(-color)?|fill|stroke|text-decoration-color|caret-color|accent-color|box-shadow|text-shadow|column-rule(-color)?)$/;
+  const LITC = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|\b(red|blue|green|white|black|gr[ae]y|yellow|orange|purple|pink|silver|gold|navy|teal)\b/i;
+  const chain = (t, d = 0) => { if (t === '--bg' || t === '--act') return 'two'; const v = tokens()[t]; if (v == null || d > 20) return ''; const w = /^var\((--[\w-]+)\)$/.exec(String(v).trim()); return w ? chain(w[1], d + 1) : (LITC.test(v) ? 'other' : ''); };
+  all.forEach(r => r.decls.forEach(d => { if (d.ok || !COLOUR.test(d.p)) return;
+    const vars = [...d.v.matchAll(/var\((--[\w-]+)\)/g)].map(m => m[1]);
+    if (LITC.test(d.v.replace(/var\([^)]*\)/g, ' ')) || vars.some(t => chain(t) === 'other')) say(r, 'a third colour', d); }));
+  all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
+    if (d.p === 'font-family' || (d.p === 'font' && !/^(inherit|initial|unset)$/.test(d.v) && !/var\(--font\)/.test(d.v))) say(r, 'a second face', d);
+    if (/^(width|max-width|min-width|inline-size|max-inline-size|min-inline-size|flex-basis)$/.test(d.p) && !/^(auto|100%|0|none|var\(--target\))$/.test(d.v) && !(/^body$/.test(r.sel) && d.v === 'var(--measure)')) say(r, 'a second width share', d);
+    if ((/^overflow(-x|-inline)?$/.test(d.p) && /scroll|auto/.test(d.v)) || (d.p === 'white-space' && /^(pre|nowrap)$/.test(d.v)) || /\d(vw|svw|lvw|dvw)\b/.test(d.v) && /width|inline-size|^left|^right|margin/.test(d.p)) say(r, 'sideways scroll', d);
+    if (d.p === 'content' && !/^(none|normal|''|"")$/.test(d.v)) say(r, 'an icon', d); }));
+  if (all.some(r => /(^|,)\s*pre\b/.test(r.sel) && r.decls.some(d => d.p === 'white-space' && /pre-wrap/.test(d.v))) === false) say({ file: 'css/', line: 0, sel: 'pre' }, 'sideways scroll', { p: 'white-space', v: 'pre lines do not wrap' });
+  files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } if (/@font-face/.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) say({ file: 'css/' + f, line: 0, sel: '@font-face' }, 'a second face', null); });
+  let html = ''; try { html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); } catch (e) {}
+  if (html && !/class="pill logo">@f\.</.test(html)) say({ file: 'index.html', line: 0, sel: '#topbar' }, 'the mark not a pill', null);
+  let words = ''; try { words = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8')).words || {}); } catch (e) {}
+  [['index.html', html.replace(/<!--[\s\S]*?-->/g, '')], ['data/settings/words.json', words]].forEach(([f, t]) => (t.match(new RegExp(ICON.source, 'gu')) || []).forEach(c => say({ file: f, line: 0, sel: '' }, 'an icon', { p: 'mark', v: c })));
   return found;
 }
+/* AN ICON OR EMOJI: a bullet, a tick or cross, an arrow, a geometric or dingbat sign, a pictograph. because: form */
+const ICON = /[\u2022\u2190-\u21FF\u2600-\u27BF\u25A0-\u25FF\u2B00-\u2BFF\uFE0F]|[\u{1F000}-\u{1FAFF}]/u;
 const SPACE = ['--space', '--near', '--apart', '--far', '--pill-side', '--safe-top', '--safe-right', '--safe-bottom', '--safe-left'];
 /* OFF THE ONE UNIT: anything left once 0, auto, env(), the spacing tokens, whole numbers and calc() are taken out. */
 function offUnit(v) {
@@ -190,6 +212,12 @@ if (require.main === module) main();
 if (require.main === module && process.argv.includes('--prove')) {
   const missed = ['var(--um7)', '0 3px', 'calc(var(--near) * 1.5)'].filter(v => !offUnit(v)).concat(['0 auto', 'var(--far) calc(var(--apart) + var(--safe-right))'].filter(offUnit));
   if (missed.length) { console.error('css-rules --prove: wrong on ' + missed.join(', ')); process.exitCode = 1; } else console.log('css-rules --prove: every planted spacing judged right');
+  /* FORM, SEEN: each break planted in the base sheet must be named. */
+  const PLANT = { 'a third colour': '.x { color: #ff0000; }', 'a second face': '.x { font-family: serif; }', 'a second width share': '.x { width: 50%; }',
+    'sideways scroll': '.x { overflow-x: auto; }', 'an icon': '.x::before { content: "\\2713"; }' };
+  const base = f => fs.readFileSync(path.join(DIR, f), 'utf8');
+  Object.keys(PLANT).forEach(k => { const got = check(f => base(f) + (f === '020-base.css' ? '\n' + PLANT[k] + '\n' : '')).some(x => x.rule === k);
+    console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
 }
-module.exports = { check, reveals, run, offUnit };
+module.exports = { check, reveals, run, offUnit, ICON };
 // @check --prove (tools/check.js runs it in CI)
