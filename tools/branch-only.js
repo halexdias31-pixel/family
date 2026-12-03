@@ -2,7 +2,8 @@
 /* @family. — tools/branch-only.js BRANCH-ONLY (owner, 3 Dec): how much the code decides that no fact sentence says. The union of: the
    arbitrary scan's hand values (docs/arbitrary.md), because-tags whose fact never says a word of their rule, hand CSS values (a literal
    colour or length on a token, not derived), hand numbers in settings.json, and screen words that are no fact's word. Writes the count
-   and the list to docs/branch-only.md. --ci: fails if the count is above the merge-base's (it may only fall). because: one-home+should */
+   and the list to docs/branch-only.md. --ci: fails if the count is above the merge-base's (it may only fall).
+   because: one-home+should */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { execSync } = require('child_process');
 function count(ROOT) {
