@@ -142,6 +142,7 @@ Cursor: **every brute fact passed once, citing the word it rests on** (2 Dec). O
 - `number` — **not met**, falling: tools/arbitrary-scan.js counts 69 (from 70). [checks: arbitrary-scan]
 - `world` word:time / word:place, `keeper`, `keeper`, `keeper`, `keeper` — unchanged from cycle 3: **met**. [checks: c:one-zone, no-ai, c:no-rate-cap, c:owner-night, term-dates]
 - `one-home` — **met**: no function body in both js/ and backend/ (tools/one-home.js --prove). `update-rule` — **met**: Pages and apps-script.yml both go live from 21:00 London; a `[now]` PR title (Pages) or a dispatch goes at once. [checks: one-home]
+- `update-rule` + `one-home` (one job system) — **met**: every one-off job has its proof, what and run and only backup_ tabs; recurring jobs are *Nightly (tools/jobs-declared.js --prove). [checks: jobs-declared]
 
 ## Consequence pass, cycle 5 (2 Dec: derive, not cap)
 Cursor: **every owner fact passed** (2 Dec: `keeper`, `keeper`, `keeper`, `keeper`, `keeper`; next: cycle 6 at `should`). Each consequence cites the fact it follows from.

@@ -149,12 +149,14 @@ const MIGRATIONS = [
     run: () => peopleAvail30NovRun_() },
   /* SONGS (owner, 30 Nov): his first song, the seed he named; added only when the songs tab has no row of that track (a re-run a no-op). */
   { id: 'songs-seed-30nov',
+    proof: () => (read('songs').rows.some(r => S(r.itunes_id) === '1170699703') ? '' : 'the song is not there'),
     retry: true,
     what: "the owner's first song: Closer, The Chainsmokers (featuring Halsey is derived from iTunes), on his list white girl party songs",
     run: () => songsSeed30NovRun_() },
   /* THE TYPED OPTION ROWS GO (owner, 30 Nov): subjects, exam boards, boroughs, days and start times are derived (core.gs OPTION_DERIVED_);
      their typed rows kept whole in a backup tab first, read back, then deleted (a re-run a no-op). */
   { id: 'options-derived-30nov',
+    proof: () => { const n = optionsDerivedTodo_().length; return n ? n + ' typed option row(s) of a derived list remain' : ''; },
     retry: true,
     what: "the options tab's typed subject, exam board, borough, weekday and start time rows removed: each list comes from its source now (kept in backup_options_30nov first)",
     run: () => optionsDerived30NovRun_() },
