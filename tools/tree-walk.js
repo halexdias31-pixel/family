@@ -23,8 +23,8 @@ async function walk() {
         const field = row ? (row.querySelector('button[data-do="filter"]') || {}).dataset : null;
         const chips = row ? [...row.querySelectorAll('button[data-do="filter"]')].map(b => ({ say: b.textContent.trim(), v: b.dataset.v, f: b.dataset.f })) : [];
         const heads = [...s.querySelectorAll('article.card > h3')].map(h => h.textContent.trim());
-        const ends = [...new Set(stuffItemsBuild_().map(x => endName_(x)).filter(Boolean))];
-        return { field: field && field.f, chips, heads, ends }; }, path);
+        const ends = [...new Set(stuffItemsBuild_().map(x => endName_(x)).filter(Boolean))], words = typeof FACT_WORDS === 'object' ? FACT_WORDS : [];
+        return { field: field && field.f, chips, heads, ends, words }; }, path);
     };
     const ID = /^[A-Z]{1,4}\d*-[A-Z0-9][A-Z0-9-]*$|^[a-z]+:[A-Za-z0-9-]+$/;
     const bad = [], seen = { menus: 0, cards: 0 };
@@ -35,7 +35,9 @@ async function walk() {
       seen.menus += g.chips.length ? 1 : 0; seen.cards += g.heads.length;
       if (!path.length) {
         if (g.field !== 'kindEnd') bad.push('the first row asks ' + g.field + ', not what each thing is for (the ends)');
-        else { const off = g.chips.map(c => c.say).filter(c => g.ends.indexOf(c) === -1); if (off.length) bad.push('first row: not an end: ' + off.join(', ')); }
+        else { const off = g.chips.map(c => c.say).filter(c => g.ends.indexOf(c) === -1); if (off.length) bad.push('first row: not an end: ' + off.join(', '));
+          /* every first-row label is a fact word (FACT_WORDS: its doing, "do" in Do again and again), never kind names. because: should */
+          g.chips.forEach(c => { if (g.words.indexOf(c.say.toLowerCase().split(' ')[0]) === -1) bad.push('first row: not a fact word: ' + c.say); }); }
       }
       g.chips.filter(c => ID.test(c.say)).forEach(c => bad.push(at + ': chip shows an id: ' + c.say));
       g.heads.filter(h => ID.test(h)).forEach(h => bad.push(at + ': card heading is an id: ' + h));
