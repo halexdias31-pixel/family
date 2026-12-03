@@ -138,7 +138,19 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     const pad = b && b.decls.find(d => d.p === 'padding').v;
     if (!pad || !/--safe-top/.test(pad) || !/--safe-bottom/.test(pad)) found.push({ rule: 'under the status bar', at: b ? b.file + ':' + b.line : 'css/', sel: 'body', d: 'padding: ' + (pad || '') }); }
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
+  /* ONE SPACING UNIT (owner, 3 Dec): a gap, padding or margin is a whole number of --space (or 0, auto, the safe area); each spacing token
+     is --space or --space times a whole number. because: persons+one-home */
+  all.forEach(r => r.decls.forEach(d => { if (!d.ok && /^(padding|margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && offUnit(d.v)) say(r, 'off the unit', d); }));
+  SPACE.filter(t => t !== '--space' && !/^--safe-/.test(t) && tokens()[t] != null && !/^(var\(--space\)|calc\(var\(--space\) \* \d+\))$/.test(tokens()[t]))
+    .forEach(t => say({ file: 'css/010-tokens.css', line: 0, sel: ':root' }, 'off the unit', { p: t, v: tokens()[t] }));
   return found;
+}
+const SPACE = ['--space', '--near', '--apart', '--far', '--pill-side', '--safe-top', '--safe-right', '--safe-bottom', '--safe-left'];
+/* OFF THE ONE UNIT: anything left once 0, auto, env(), the spacing tokens, whole numbers and calc() are taken out. */
+function offUnit(v) {
+  let w = v.replace(/env\([^()]*(\([^()]*\))?[^()]*\)/g, ' ').replace(/var\((--[\w-]+)\)/g, (m, t) => (SPACE.indexOf(t) !== -1 ? ' ' : ' BAD '));
+  w = w.replace(/calc|auto|!important/g, ' ').replace(/[()+*\s-]/g, ' ').replace(/\b\d+\b/g, ' ');
+  return /\S/.test(w);
 }
 /* NOTHING OPENS IN PLACE (should, 2 Dec: the site changes what it shows only as what follows from a person's choice): every change on screen is a
    choice that narrows the view, as a chip does, so no <details>/<summary>, no fold or toggle state, and no rule that shows a thing on hover.
@@ -175,4 +187,8 @@ function main() {
 }
 function run() { process.exitCode = 0; main(); if (process.exitCode) { process.exitCode = 0; throw new Error('css-rules: the count rose (see above)'); } }
 if (require.main === module) main();
-module.exports = { check, reveals, run };
+if (require.main === module && process.argv.includes('--prove')) {
+  const missed = ['var(--um7)', '0 3px', 'calc(var(--near) * 1.5)'].filter(v => !offUnit(v)).concat(['0 auto', 'var(--far) calc(var(--apart) + var(--safe-right))'].filter(offUnit));
+  if (missed.length) { console.error('css-rules --prove: wrong on ' + missed.join(', ')); process.exitCode = 1; } else console.log('css-rules --prove: every planted spacing judged right');
+}
+module.exports = { check, reveals, run, offUnit };
