@@ -5,8 +5,8 @@
 /* EVERY NEXT CHOICE AT ONCE (form: "after them are all the next things they can choose, at once, those for one end in one row ... a row for
    an end that should names before another end is before the row for that other end"; "only choices that make the site show not all"):
    each facet not yet chosen whose answers split what is in view, grouped by its end (the first, in should's order, of the ends of the kinds
-   it answers: ITEM_KINDS.ends, tools/kinds.js), the groups in that order, the facets of a group in the fixed door order (facetOrder_). because: form
-   No facet is picked for the person by any score. because: form+should.still.still (the site never chooses for them) */
+   it answers: ITEM_KINDS.ends, tools/kinds.js), the groups in that order, the facets of a group in the fixed door order (facetOrder_).
+   No facet is picked for the person by any score: the site never chooses for them, it shows every choice. because: form+should.still */
 function nextFacets(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], endOf = ITEM_KINDS.endOf || {}, groups = new Map();
   facetOrder_().forEach(facet => {
