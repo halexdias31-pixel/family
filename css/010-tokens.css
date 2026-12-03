@@ -160,3 +160,4 @@
 @media (prefers-color-scheme: light) {
   :root { --bg: var(--white); --ink: var(--paper-ink); --act: var(--fill-light); --muted: var(--paper-dim); }
 }
+/* the keeper's settled way (data/settings/choices.json): choices:spacing, choices:type, choices:colours, choices:pill-shape. because: keeper */

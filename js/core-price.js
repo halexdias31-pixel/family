@@ -500,3 +500,4 @@ function priceMoney_(spec, knobs, p) {
   return { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal, travel, lessons,
            cost, tutorHourly, belowMinWage, mo, total, wholeTotal, shareAmount: total };
 }
+/* the keeper's settled way (data/settings/choices.json): choices:travel. because: keeper */

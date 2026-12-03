@@ -4,7 +4,7 @@
    with no clause per relation; (3) an alert is a shared thing: no kind is a channel's own (`is` never names a way of sending); (4) money is a
    part of an agreement and no child is in its set (settings.json roles.may.prices names the fact word child, withheld from any tier that may be a child); (5) one time model: a thing's time
    is a day and a part of it as the person has it, and the keeper's parts are derived (tools/keeper-day.js). --prove breaks each and fails
-   unless each break is caught. because: site.holds+should.private+keeper */
+   unless each break is caught, so the facts hold. because: site.holds+should.private+keeper */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));

@@ -360,3 +360,4 @@ function claudeNotesDoneSync_(ids) {
   if (n) { clearCache(); try { claudeNotesWrite_(); } catch (err) { Logger.log('notes file: ' + err); } }
   return n;
 }
+/* the keeper's settled way (data/settings/choices.json): choices:carer-answers. because: keeper */

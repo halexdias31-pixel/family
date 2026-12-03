@@ -65,3 +65,4 @@ function load() {
     paint();
   });
 }
+/* the keeper's settled way (data/settings/choices.json): choices:backend. because: keeper */
