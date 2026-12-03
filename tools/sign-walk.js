@@ -45,7 +45,7 @@ async function home(brk) {
   try {
     if (brk) await pg.evaluate(brk);
     const r = await pg.evaluate(() => { try { paint(); } catch (e) { return 'paint threw: ' + e.message; }
-      return document.querySelector('#s-stuff .chips b') ? '' : 'no first question on the signed-in home'; });
+      return document.querySelector('#s-stuff .chips [data-do="filter"]') ? '' : 'no first question on the signed-in home'; });
     if (r) bad.push('signed in as admin: ' + r);
   } finally { await pg.close(); }
   const U = SB.USERS.admin;
@@ -60,7 +60,7 @@ async function home(brk) {
     await pg.waitForTimeout(500);
     for (const d of ['1', '2', '3', '4']) { const k = pg.locator('[data-do="sign-digit"][data-d="' + d + '"]').first(); if (!(await k.count())) break; await k.tap({ force: true, timeout: 8000 }); await pg.waitForTimeout(120); }
     await pg.waitForTimeout(1500);
-    const r = await pg.evaluate(() => (document.querySelector('[data-do="sign-digit"]') ? 'a right PIN left the keypad on screen' : document.querySelector('#s-stuff .chips b') ? '' : 'a right PIN reached no first question'));
+    const r = await pg.evaluate(() => (document.querySelector('[data-do="sign-digit"]') ? 'a right PIN left the keypad on screen' : document.querySelector('#s-stuff .chips [data-do="filter"]') ? '' : 'a right PIN reached no first question'));
     if (r) bad.push('signing in: ' + r);
   } catch (e) { bad.push('signing in: ' + String(e.message || e).split('\n')[0]); } finally { await pg.close(); }
   return bad;

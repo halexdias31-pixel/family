@@ -101,6 +101,13 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     if (/^border(-(top|right|bottom|left|width|style))?$/.test(d.p) && !/^(0|none|var\(--hair\) solid var\(--edge\))$/.test(d.v)) say(r, 'border on a tappable', d);
   }));
   if (sizes.size > 1) say({ file: 'css/', line: 0, sel: '*' }, 'more than one size', { p: 'font-size', v: [...sizes].join(', ') });
+  /* FORM (owner, 3 Dec): every thing shown is one pill, the same shape and the same size of word, and no marks over a pill or row say what it is.
+     So one rule alone shapes a pill (the only border-radius, on button and .pill alike), no rule sets a weight, and no rule styles a heading or a
+     label element (h1–h6, b, strong, legend, caption, th). because: form */
+  const shaped = all.filter(r => r.decls.some(d => d.p === 'border-radius' && !d.ok));
+  if (shaped.length !== 1 || !/(^|,)\s*button\b/.test(shaped[0].sel) || !/\.pill\b/.test(shaped[0].sel)) shaped.slice(1).concat(shaped.length ? [] : [{ file: 'css/', line: 0, sel: '(none)' }]).forEach(r => say(r, 'a second pill shape', { p: 'border-radius', v: 'one rule, on button and .pill' }));
+  all.forEach(r => { r.decls.forEach(d => { if (d.p === 'font-weight' && !d.ok) say(r, 'a second weight of word', d); });
+    if (r.sel.split(',').some(x => /(^|[\s>+~])(h[1-6]|b|strong|legend|caption|th)(?=[\[:.#\s>+~]|$)/.test(x.trim()))) say(r, 'a heading or label', null); });
   /* SEEN AND TOUCHED (owner, 1 Dec): text and action stand out from the background by 4.5:1 in each scheme the person may set (WCAG 2.2 1.4.3),
      and the target is a fingertip, 44 CSS px (WCAG 2.5.5). because: word:covers */
   const all_ = files.map(f => { try { return read(f); } catch (e) { return ''; } }).join('\n');

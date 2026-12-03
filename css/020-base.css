@@ -37,17 +37,11 @@ img { max-width: 100%; height: auto; } /* a picture never wider than the column.
 #topbar .logo { height: var(--target); width: auto; }
 #reconnect:empty { display: none; }
 
-/* ONE SIZE: a title is the text's size, first in its group; order shows importance. because: persons (smallest difference a person still sees clearly) */
-h1, h2, h3 { font-size: var(--fs-text); line-height: var(--lh-tight); font-weight: var(--fw-title); margin: 0 0 var(--near); }
 p { margin: 0 0 var(--near); }
 
 /* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: persons */
 .card { margin: 0 0 var(--far); }
 .card > :last-child { margin-bottom: 0; }
-/* a card's title line first; on the chosen record its other lines (time, place, more) in the muted colour; its main content (the question, its words, the answer) in the text colour. because: persons (smallest difference a person still sees clearly) */
-.card > p.line { color: var(--muted); }
-/* A CARD'S HEADING IS TEXT: tapping it chooses the record (should); it starts on the column's edge in the text colour, a fingertip tall. because: persons (smallest difference a person still sees clearly) */
-.card > h3 > button { color: var(--ink); }
 /* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should */
 .fig { margin: var(--near) 0; }
 .fig svg { max-width: 100%; height: auto; }
@@ -58,29 +52,30 @@ p { margin: 0 0 var(--near); }
 /* ONE LEFT EDGE: a word to press keeps its fingertip padding, but the row is pulled back by that padding so its words start where the column's text starts; the padding alone keeps neighbours a fingertip apart. because: persons */
 /* ROWS OF PILLS, a gap apart; the row's text starts on the column's edge. because: word:fingertip */
 .chips { row-gap: var(--near); }
-/* THE QUESTION ("What kind?") on its own line above its answers, in the muted colour. because: persons (smallest difference a person still sees clearly) */
-.chips > b { flex-basis: 100%; color: var(--muted); font-weight: inherit; }
 
 /* EVERY THING TO PRESS IS A WORD IN THE ACTION COLOUR, no box, fill or edge, a fingertip tall by padding alone. because: persons (smallest difference a person still sees clearly) */
 button, a, input, textarea, label { font: inherit; }
-button, a[href], input:not([type="checkbox"]) {
+button, a[href], .pill, input:not([type="checkbox"]) {
   min-height: var(--target);
   min-width: var(--target);
 }
-button, a[href] {
+/* ONE PILL (form): every thing shown is this one pill, the same shape and the same size of word; a pill not chosen is its edge alone. because: form */
+button, a[href], .pill {
   display: inline-flex; align-items: center; justify-content: flex-start; text-align: start; /* a wrapped label reads from its left edge. because: persons */
   /* A CHOICE IS A PILL: seen as one thing by a thin edge at the edge contrast, the edge marking the area a fingertip covers, its ends fully
      round as a fingertip's contact is (half the target's height); words clear of the curve. because: word:clearly, word:fingertip, world:touch */
   padding: 0 var(--pill-side);
   border: var(--hair) solid var(--edge); border-radius: var(--pill); background: none; color: var(--act);
-  cursor: pointer; text-decoration: none;
+  text-decoration: none;
+}
+button, a[href] { cursor: pointer;
 }
 /* a field shows where to type by the thinnest edge that stands out 3:1. because: persons (smallest difference a person still sees clearly) */
 input, textarea { background: var(--bg); color: var(--ink); border: var(--hair) solid var(--edge); padding: 0 var(--near); }
 
 /* STATE: a thing that may not be pressed yet is the text colour. because: persons (smallest difference a person still sees clearly) */
-/* CHOSEN: the pill filled (the smallest difference a shape shows clearly), its × undoes it. because: word:clearly */
-[data-do="unfilter"], [aria-pressed="true"] { background: var(--act); color: var(--bg); border-color: var(--act); }
+/* CHOSEN, OR SAID DONE: the pill filled; every other pill is not (form). because: form */
+[aria-pressed="true"] { background: var(--act); color: var(--bg); border-color: var(--act); }
 button:disabled, [aria-disabled="true"] { color: var(--ink); cursor: default; }
 
 /* FOCUS: a ring of the action colour, only for the keyboard. because: world:standards */
@@ -99,8 +94,3 @@ button > *, label > * { min-width: 0; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should+persons */
 .ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: should+persons */
-
-/* A DOCKET TASK (owner, 3 Dec: the one mould): its pill, and under it, only when needed, a quiet line (when it can start). because: persons */
-.dk-row > .chips { margin: 0; }
-.dk-row { margin: 0 0 var(--near); }
-.dk-row > p:not(.chips) { margin: 0; color: var(--muted); }

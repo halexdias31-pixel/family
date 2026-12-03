@@ -57,7 +57,7 @@ async function look(brk) {
       const missing = student.filter(k => (open(k) || !who(k)) && k !== 'setting' && mine.indexOf(k) === -1);
       const shut = mine.filter(k => who(k) && !open(k) && k !== 'setting');
       saves.forEach(b => { try { api(b).catch(() => {}); } catch (e) { /* a refusal is no post */ } });
-      const painted = document.querySelectorAll('#s-stuff article, #s-stuff .chips b').length;
+      const painted = document.querySelectorAll('#s-stuff article, #s-stuff .chips [data-do="filter"]').length;
       return { missing, shut, kinds: mine.length, painted,
         prices: may_('prices'), admin: may_('admin'), privateOpen: ['person:read', 'profile:read', 'answer:read', 'card:read'].filter(a => can_('anyone', 'item', a)) };
     }, [student, SAVES]);

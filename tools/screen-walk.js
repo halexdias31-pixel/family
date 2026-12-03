@@ -11,6 +11,9 @@
      price   a child sees no price                                             because: should+persons
      still   once every request and repaint has settled, nothing changes untapped  because: should (nothing moves unless they chose it)
      dead    every pill tapped leads somewhere or does something               because: should (fewest things)
+     form    (owner, 3 Dec) no heading or label over a pill or row (h1–h6, b, strong outside a reading's or question's words; any
+             mark in a row that is not a pill); every pill one shape and one size of word; a pill filled exactly when chosen or said
+             (aria-pressed), an undo (×) always filled; pill-only rows run on as one; nothing hidden that holds a pill   because: form
    `--prove` breaks the page each way and fails unless each break is caught. Run by checks.yml. */
 'use strict';
 const SB = require('./lib/site-browser.js');
@@ -28,14 +31,32 @@ function look() {
     v = v && shown(e.parentElement); memo.set(e, v); return v; };
   const scr = document.getElementById('screen') || document.body;
   const label = e => (e.getAttribute('aria-label') || e.textContent || '').replace(/\s+/g, ' ').trim();
+  /* ONE KIND OF CHOICE: the pills of one row that do the same thing to the same field (one row runs on, form, so a row holds several kinds) */
+  const groups = new Map(), group = e => { const k = (e.dataset.do || '') + '\u0000' + (e.dataset.f || ''); if (!groups.has(e.parentElement)) groups.set(e.parentElement, new Map()); const g = groups.get(e.parentElement); if (!g.has(k)) g.set(k, {}); return g.get(k); };
   const rows = new Map();
   const pills = [...scr.querySelectorAll('button,[data-do],a[href]')].filter(shown).map((e, i) => { e.dataset.walk = i;
-    return { i, label: label(e), row: rows.has(e.parentElement) ? rows.get(e.parentElement) : (rows.set(e.parentElement, rows.size), rows.size - 1), do: e.dataset.do || '', pressed: e.getAttribute('aria-pressed') === 'true' }; });
+    return { i, label: label(e), row: (k => rows.has(k) ? rows.get(k) : (rows.set(k, rows.size), rows.size - 1))(group(e)), do: e.dataset.do || '', pressed: e.getAttribute('aria-pressed') === 'true' }; });
   const heads = [...scr.querySelectorAll('b,h1,h2,h3,strong')].filter(shown).map(label);
   const text = [...scr.querySelectorAll('*')].filter(e => shown(e) && !e.children.length).map(e => e.textContent.trim()).filter(Boolean).join(' | ');
   const fewest = [...scr.querySelectorAll('select,details,input[type=checkbox],input[type=radio],[role=switch]')].filter(shown).map(e => e.tagName.toLowerCase());
   const lang = [...scr.querySelectorAll('.lang-pick')].filter(shown).length;
-  return { pills, heads, text, fewest, lang, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
+  /* FORM: what is not a reading's or a question's words, nor a place a person makes marks in */
+  const own = e => !e.closest('.words, figure, form, [class^="ans"], .fig');
+  const form = [];
+  [...scr.querySelectorAll('h1,h2,h3,h4,h5,h6,b,strong,legend,caption,th')].filter(e => shown(e) && own(e)).forEach(e => form.push('a heading or label "' + label(e) + '"'));
+  [...scr.querySelectorAll('p.chips')].filter(shown).forEach(r => [...r.childNodes].forEach(n => { const t = n.nodeType === 3 ? n.textContent.trim() : '';
+    if (t || (n.nodeType === 1 && !n.matches('button, a[href], .pill, input[type=hidden]'))) form.push('a mark in a row that is not a pill "' + (t || label(n)) + '"'); }));
+  const pl = [...scr.querySelectorAll('button, a[href], .pill')].filter(e => shown(e) && own(e) && !e.closest('svg'));
+  const look1 = e => { const c = getComputedStyle(e); return [c.borderRadius, c.fontSize, c.fontWeight, c.borderStyle].join('/'); };
+  const shapes = new Set(pl.map(look1)); if (shapes.size > 1) form.push('pills of ' + shapes.size + ' looks: ' + [...shapes].join(' | '));
+  pl.forEach(e => { const bg = getComputedStyle(e).background || getComputedStyle(e).backgroundColor || '', filled = !!bg && !/^(none|transparent|rgba\(0, 0, 0, 0\))/.test(bg),
+    on = e.getAttribute('aria-pressed') === 'true', l = label(e);
+    if (filled !== on) form.push('"' + l + '" is ' + (filled ? 'filled, not chosen' : 'chosen, not filled'));
+    if (/ ×$/.test(l) && !on) form.push('"' + l + '" undoes a choice but is not filled'); });
+  [scr, ...scr.querySelectorAll('*')].filter(shown).forEach(p => { const k = [...p.children].filter(shown);
+    k.forEach((e, i) => { if (k[i + 1] && e.matches('p.chips') && k[i + 1].matches('p.chips')) form.push('two rows of pills where one runs on'); }); });
+  [...scr.querySelectorAll('*')].filter(e => !shown(e) && e.querySelector('button, a[href], .pill') && shown(e.parentElement)).forEach(e => form.push('a hidden part holds pills'));
+  return { pills, heads, text, fewest, lang, form, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
 }
 const key = s => JSON.stringify([s.text, s.pills.map(p => p.label + (p.pressed ? '*' : ''))]);
 
@@ -51,6 +72,7 @@ function judge(role, s, path, out) {
   const rows = {}; s.pills.forEach(p => (rows[p.row] = rows[p.row] || []).push(p.label));
   Object.values(rows).forEach(ls => { const seen = new Set(); ls.forEach(l => { if (l && seen.has(l)) bad('twin', '"' + l + '" twice in one row'); seen.add(l); }); });
   s.fewest.forEach(t => bad('fewest', t));
+  [...new Set(s.form)].forEach(m => bad('form', m));
   s.pills.forEach(p => { if (MORE.test(p.label)) bad('fewest', '"' + p.label + '"'); });
   if (s.lang && !s.me && s.user) bad('lang', 'language picker outside settings');
   if (role === 'child' && PRICE.test(s.text)) bad('price', '"' + (s.text.match(PRICE) || [])[0] + '"');
@@ -112,6 +134,14 @@ const BREAKS = [
   { name: 'the language picker everywhere', kind: 'lang', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s && USER) s.insertAdjacentHTML('beforeend', '<p class="chips lang-pick"><button type="button" data-do="lang" data-l="fr">français</button></p>'); }; } },
   { name: 'content that comes and goes', kind: 'still', js: () => { const was = paint; paint = (...a) => { was(...a); setTimeout(() => { const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>late</p>'); }, 400); }; } },
   { name: 'a select', kind: 'fewest', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<select><option>x</option></select>'); }; } },
+  { name: 'a label over a row', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('afterbegin', '<b>What kind</b> '); }; } },
+  { name: 'a heading', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<h3>Paper</h3>'); }; } },
+  { name: 'a second pill look', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff button'); if (b) b.style.borderRadius = '0'; }; } },
+  { name: 'a second word size', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff button'); if (b) b.style.fontSize = '80%'; }; } },
+  { name: 'an unchosen pill filled', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff button:not([aria-pressed="true"])'); if (b) b.style.background = 'red'; }; } },
+  { name: 'a chosen pill not filled', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" data-do="unpick" style="background:none">Chosen ×</button>'); }; } },
+  { name: 'a second row of pills', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff > .chips'); if (r) r.insertAdjacentHTML('afterend', '<p class="chips"><button type="button" data-do="unpick">Other</button></p>'); }; } },
+  { name: 'pills folded away', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<div hidden><button type="button">Folded</button></div>'); }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
 ];
 
