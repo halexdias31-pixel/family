@@ -2,7 +2,7 @@
 /* @family. — tools/one-time.js ONE UNIT OF TIME (owner, 3 Dec): times are kept and worked in one form (ISO dates and times; minutes from
    the day's start) and turned into words only where shown, by fmtWhen_ (js/shared-country.js). Fails when js/ writes a date or time for a
    person by its own Intl or toLocale call, or backend/ formats one in any pattern but ISO's. A fixed 'en'/'en-CA' call makes a key, not
-   words, and passes. `--prove` puts each stray writer in and fails unless caught. because: should+persons */
+   words, and passes. `--prove` puts each stray writer in and fails unless it notices each. because: should+persons */
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
