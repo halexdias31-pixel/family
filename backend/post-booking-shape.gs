@@ -44,12 +44,12 @@ function lessonShape_(me, body, it, opts) {
   const dates = plan.dates.filter(d => d > now);
   if (!plan.term || !dates.length) return { error: 'No lesson falls between the start date and the end date.' };
   /* THE TUTOR'S YES IN ADVANCE, and nobody booked twice. */
-  /* WHO CAN TAKE IT (canTakePure_): what they teach, nothing else on those actual dates (tutorBusy_), and time to get there (tutorLead_). */
+  /* WHO CAN TAKE IT (canTakePure_): what they teach, and no other lesson of theirs at the same time (tutorBusy_). because: keeper+should */
   /* A STANDING ARRANGEMENT (`opts.standing`, server-side only: the regular clients' sessions moved in, owner 29 Nov) is a fact already
      agreed, not a request: who-can-take is not asked of it (the owner's Docket holds those same lessons as events, so it read as busy). */
-  const cant = opts && opts.standing ? '' : canTakePure_(qualsList_(tutor), body.subject || it.subject, body.level || it.level, dates, minutes, tutorBusy_(tutor, dates[dates.length - 1]), tutorLead_(tutor, place, dates[0]));
+  const cant = opts && opts.standing ? '' : canTakePure_(qualsList_(tutor), body.subject || it.subject, body.level || it.level, dates, minutes, tutorBusy_(tutor, dates[dates.length - 1]));
   if (cant === 'subject') return { error: personDisplayName(tutor) + ' does not teach that subject at that level.', why: 'not-theirs' };
-  if (cant) return { error: personDisplayName(tutor) + ' is not free then (with time to get there): choose a time in a gap in their Docket.', why: 'not-free' };
+  if (cant) return { error: personDisplayName(tutor) + ' already teaches another lesson at that time: choose a time that does not overlap it.', why: 'clash' };
   /* THE VENUE AND ROOM HELD TO THEIR DECLARATION (kinds.json booking fields), refused when too long, never cut. */
   /* THE VENUE IS THE PLACE'S, by `placeId` (worked out when shown); typed only when there is no place. */
   const lsVenue = place ? '' : S(body.venue).trim(), lsRoom = S(body.room).trim();

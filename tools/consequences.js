@@ -322,8 +322,9 @@ const C = {
       const busy = tutorBusyPure_([], [{ dates: ['2026-11-23T10:00'], minutes: 60 }], '2026-11-30'), at = ['2026-11-23T11:00'];
       return known !== 25 ? 'placeLeadsPure_ gives ' + known + ' minutes for a 25-minute route'
         : !(none > 0) ? 'placeLeadsPure_ gives an unknown route no time' : far < 90 ? 'placeLeadsPure_ gives an unknown route less than the longest known one' : busy.some(([a, b]) => !(b > a)) ? 'tutorBusyPure_ holds a lesson that takes no time'
-        : canTakePure_([], '', '', at, 60, busy, known) !== 'not-free' ? 'canTakePure_ books a lesson its tutor cannot reach in time'
-        : canTakePure_([], '', '', at, 60, busy, 0) !== '' ? 'canTakePure_ refuses a lesson right after another in the same place' : ''; })()`); },
+        : canTakePure_([], '', '', ['2026-11-23T10:30'], 60, busy) !== 'clash' ? 'canTakePure_ books a tutor into two lessons at once'
+        : canTakePure_([], '', '', at, 60, busy) !== '' ? 'canTakePure_ refuses a lesson right after another (travel time is not a gate)'
+        : canTakePure_([], '', '', ['2026-11-29T03:00'], 60, []) !== '' ? 'canTakePure_ refuses a tutor with no timetable at an hour of their choosing' : ''; })()`); },
 };
 
 /* THE KEPT CHECKS CI RUNS: build steps of the fast set, named steps and the loop of checks.yml. */
