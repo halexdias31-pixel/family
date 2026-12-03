@@ -107,7 +107,7 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the Ledger config tab is the one place for the owner's facts; one name is "lesson"; the Bible plan stays by chapters; the signed-out booking request box goes (a guest signs in to book).
 
 ## OWNER (one question each)
-- 11+ exam date (3 Dec): no single public date exists for the site's area (London): each borough or consortium sets its own (Bexley council: 2–10 Sep 2026; Sutton SET: 15 Sep 2026; London 11+ Consortium, independent: 27 Nov–3 Dec 2026). Which boroughs or schools should the site follow? Until then settings.json calendar.exams holds no 11+ date (no guessed one).
+- ~~11+ exam date~~ Derived (3 Dec, from `persons`: the law and schools where a child is set it): each student's 11+ date from their own borough's official page (settings.json calendar.elevenPlus); no student has a borough on record, so none is shown (gap listed there).
 - Travel times: how many days ahead the travel-time lookup looks (now 15, an owner-chosen fortnight; backend/post-booking.gs)?
 - ANSWERED 3 Dec (axioms.json `book-at-once`: no stages, a booking is booked at once): Booking status words: were a place's four states Waiting, Agreed, Paying, Booked (backend/constants.gs OPTION_DEFAULTS.participant_status)?
 - ANSWERED 3 Dec (`book-at-once`: only make and cancel): Booking action words: were the choices Request, Accept, Decline, Withdraw, Pay (OPTION_DEFAULTS.action)?

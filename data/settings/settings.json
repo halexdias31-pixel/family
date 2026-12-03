@@ -75,6 +75,7 @@
    "half-term": {"say": "half term", "also": ["half term"], "words": ["half\\s*term"]},
    "holiday": {"say": "holiday", "words": ["holiday", "christmas", "easter", "summer break", "break"]}
   },
+  "elevenPlus": {"because": "persons", "say": "THE 11+ DATE IS A PLACE'S (owner, 3 Dec; persons: the law and schools where a child is set it): a student's date comes from their own borough on record, one entry per area a student has, each from that council's or test consortium's admissions page (cited world:<source>); an area with no reachable source has none, and no date is shown, never a guess.", "areas": {}, "gaps": "checked 3 Dec 2026: no student on record has a borough, so no area was fetched and no 11+ date is shown"},
   "exams": [
    {"id": "sats", "name": "SATs", "onOrAfter": "05-08", "weekday": 1, "_rule": "KS2 SATs week: the second Monday of May (STA)", "say": "checked 29 Nov 2026: STA KS2 test weeks 13 May 2024, 12 May 2025, 11 May 2026, each the second Monday"},
    {"id": "gcse", "name": "GCSE exams", "onOrAfter": "05-07", "weekday": 4, "_rule": "JCQ summer series: the Thursday on/after 7 May", "say": "checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"},
