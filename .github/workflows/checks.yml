@@ -61,3 +61,4 @@ jobs:
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
   # NO BROWSER RENDER SHARDS (owner, 30 Nov: no browser check at all): question-render's non-browser checks run in the build; layout is
   # tools/css-rules.js.
+# the keeper's settled way (data/settings/choices.json): choices:checks. because: seed

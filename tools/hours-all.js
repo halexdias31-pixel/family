@@ -24,3 +24,4 @@ if (require.main === module) {
 }
 module.exports = { faults };
 // @check --prove (tools/check.js runs it in CI)
+/* the keeper's settled way (data/settings/choices.json): choices:day-parts. because: seed */

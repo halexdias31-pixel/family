@@ -28,3 +28,4 @@ jobs:
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Subjects: Ofqual's register, weekly (tools/subjects.js)"
           git push
+# the keeper's settled way (data/settings/choices.json): choices:refetch. because: seed
