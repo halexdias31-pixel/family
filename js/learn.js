@@ -322,7 +322,7 @@ const dkPill_ = (t, label) => '<button type="button" data-do="dk-did" data-k="' 
 /* A TASK'S PILLS: itself, each step, each reading; a part's key is the task's key and the part. */
 function dkPills_(x, t, items, now) {
   const steps = (Array.isArray(x.steps) ? x.steps : []).map((s, i) => ({ k: 's' + i, text: String(s) }));
-  return [dkPill_(t, dkTitle_(x, now, items))].concat(steps.concat(dkReadPills_(x)).map(p => dkPill_(t + '/' + p.k, p.text)));
+  return [dkPill_(t, dkTitle_(x, now, items))].concat(steps.concat(dkReadPills_(x)).map(p => dkPill_(t + '/' + p.k, p.text))); /* because: form+persons */
 }
 const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = DK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
   return t ? '<p class="chips">' + dkPills_(x, t, [x], now).join(' ') + '</p>' : ''; };
