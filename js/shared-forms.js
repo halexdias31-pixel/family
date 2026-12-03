@@ -47,7 +47,7 @@ function clashOf_(rule, item, rows) {
   const days = clashDays_(item[rule.days]), s = clashMin_(item[rule.start]), e = clashMin_(item[rule.end]);
   if (!days.length || s == null || e == null) return '';
   const term = x => String(x == null ? '' : x).trim().toLowerCase(), t = term(item[rule.term]), id = String(item[rule.id] == null ? '' : item[rule.id]);
-  const hm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+  const hm = n => fmtTime_(Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')); /* because: persons+world:cldr */
   for (const r of rows || []) {
     if (id && String(r[rule.id]) === id) continue;
     const rs = clashMin_(r[rule.start]), re = clashMin_(r[rule.end]), rt = term(r[rule.term]);
@@ -55,7 +55,7 @@ function clashOf_(rule, item, rows) {
     const d = clashDays_(r[rule.days]).find(x => days.indexOf(x) !== -1);
     if (d == null) continue;
     const name = String(r[rule.name] == null ? '' : r[rule.name]).trim() || 'another session';
-    return 'Overlaps ' + CLASH_DAYS[d][0].toUpperCase() + CLASH_DAYS[d].slice(1) + ' ' + hm(rs) + '–' + hm(re) + ' with ' + name + '.';
+    return 'Overlaps ' + fmtWhen_(new Date(2024, 0, 1 + d), { weekday: 'long' }) + ' ' + hm(rs) + '–' + hm(re) + ' with ' + name + '.';
   }
   return '';
 }

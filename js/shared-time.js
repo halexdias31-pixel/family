@@ -244,8 +244,8 @@ function dkTitle_(it, now, items) {
 function dkWhen_(at, now) {
   if (at == null) return text_('dk-not-week');
   const d = Math.floor(at / DK_DAY_MIN), m = at % DK_DAY_MIN, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
-  const hhmm = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-  return text_('dk-from', { at: (d ? SHARED_SETTINGS.days[wd][1].slice(0, 3) + ' ' : '') + hhmm });
+  const hhmm = fmtTime_(Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')); /* because: persons+world:cldr */
+  return text_('dk-from', { at: (d ? fmtDay_(['m', 'tu', 'w', 'th', 'f', 'sa', 'su'][wd]) + ' ' : '') + hhmm });
 }
 function dkNowNextOf_(items, now, leaves) {
   const g = dkSort_(items, now, leaves), row = (i, tags) => ({ at: String(i), title: dkTitle_(items[i], now, items), tags });

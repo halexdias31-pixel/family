@@ -25,20 +25,21 @@ function text_(key, vars) {
   const s = typeof w === 'string' ? w : key;
   return vars ? s.replace(/\{(\w+)\}/g, (all, k) => (vars[k] == null ? all : String(vars[k]))) : s;
 }
-/* FORMATS (owner, 8 Nov): one helper each, and check-format fails on a hand-formatted value. Times are 24-hour: 16:00. */
+/* FORMATS (owner, 8 Nov; 3 Dec: one format, from the person's language): each written by Intl (CLDR) through fmtWhen_; times 24-hour (owner): 16:00. because: persons+world:cldr */
+const CLOCK_ = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
 const fmtTime_ = t => {
-  if (t instanceof Date || typeof t === 'number') { const d = new Date(t); return isNaN(d) ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  if (t instanceof Date || typeof t === 'number') { const d = new Date(t); return isNaN(d) ? '' : fmtWhen_(d, CLOCK_); }
   const s = String(t ?? '').trim();
   if (!s) return '';
   /* A BARE HOUR ("9", a sheet's 16) IS THAT HOUR ON THE DOT. */
-  if (/^\d{1,2}$/.test(s)) return s.padStart(2, '0') + ':00';
+  if (/^\d{1,2}$/.test(s)) return fmtWhen_(new Date(2000, 0, 1, +s, 0), CLOCK_);
   let h, min;
   const m = s.match(/(\d{1,2}):(\d{2})\s*([ap]m)?/i);
   const a = m ? null : s.match(/^(\d{1,2})\s*([ap]m)$/i);
   if (m) { h = +m[1]; min = +m[2]; if (m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); }
   else if (a) { h = +a[1] % 12 + (/p/i.test(a[2]) ? 12 : 0); min = 0; }
   else { const d = new Date(s); if (isNaN(d)) return s; h = d.getHours(); min = d.getMinutes(); }
-  return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+  return fmtWhen_(new Date(2000, 0, 1, h, min), CLOCK_);
 };
 /* A whole-hour span, 24-hour: 09:00–10:00. */
 const fmtHours_ = (a, b) => fmtTime_(a + ':00') + '–' + fmtTime_(b + ':00');
@@ -58,9 +59,9 @@ const partyTo_ = (data, ids) => { const mine = [].concat(ids || []).filter(Boole
 /* THE AGE OF MAJORITY WHERE A PERSON IS (settings.json majority, by their country; none: schoolYear.country). because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const adultAge_ = c => { const M = SHARED_SETTINGS.majority || {}, a = (M.age || {})[String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase()]; return a == null ? (M.age || {})[SHARED_SETTINGS.schoolYear.country] : a; };
 /* THE LOCALE EVERYTHING ON SCREEN IS WRITTEN IN (owner, 3 Dec: one format, from the person's language): their language (lang_), in their
-   country when the language names none (en → en-GB); Intl (CLDR) writes each date, time, number and amount from it. because: persons+world:standards */
+   country when the language names none (en → en-GB); Intl (CLDR) writes each date, time, number and amount from it. because: persons+world:cldr */
 const locale_ = c => { const l = lang_(); return /-/.test(l) && !c ? l : l.split('-')[0] + '-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase(); };
-/* THE ONE DATE AND TIME WRITER: every screen writes a date or time through this, never its own words or pattern. because: persons+world:standards */
+/* THE ONE DATE AND TIME WRITER: every screen writes a date or time through this, never its own words or pattern. because: persons+world:cldr */
 const fmtWhen_ = (d, opts) => new Intl.DateTimeFormat(locale_(), opts).format(d instanceof Date ? d : new Date(d));
 /* MONEY ROUNDS TO ITS CURRENCY'S SMALLEST COIN (settings.json `currency`): the minor unit is Intl's, never a written 100. */
 function minorUnit_(cur) {
@@ -71,30 +72,31 @@ function fmtMoney_(n, style, c) {
   const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency }).format(Math.abs(v));
   return style === 'hour' ? m + '/h' : m;
 }
-/* THE DAYS OF THE WEEK, Sunday first, as the calendar names them (Intl, en-GB): 4 Jan 1970 was a Sunday, day 3 after the epoch. because: world:standards */
-const WEEKDAYS_ = Array.from({ length: 7 }, (_, i) => new Date((i + 3) * 864e5).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }));
+/* THE DAYS OF THE WEEK AS THE RECORDS NAME THEM (Intl, en: keys, never on screen; fmtDay_ writes a day in the person's language): 4 Jan 1970 was a Sunday, day 3 after the epoch. because: world:standards */
+const WEEKDAYS_ = Array.from({ length: 7 }, (_, i) => new Date((i + 3) * 864e5).toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' }));
 const MON_FIRST_ = WEEKDAYS_.slice(1).concat(WEEKDAYS_.slice(0, 1));
 /* Days of the week, short, Monday first: Mon Tue Wed Thu Fri Sat Sun (the calendar's three-letter abbreviation). because: world:standards */
 const DAYS_SHORT = MON_FIRST_.map(d => d.slice(0, 3));
 const fmtDay_ = v => {
-  if (v instanceof Date) return isNaN(v) ? '' : DAYS_SHORT[(v.getDay() + 6) % 7];
+  if (v instanceof Date) return isNaN(v) ? '' : fmtWhen_(v, { weekday: 'short' });
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? '').trim());
   if (iso) return fmtDay_(new Date(+iso[1], +iso[2] - 1, +iso[3]));
   const s = String(v ?? '').trim().toLowerCase();
   const pre = { m: 0, tu: 1, w: 2, th: 3, f: 4, sa: 5, su: 6 };
-  if (s in pre) return DAYS_SHORT[pre[s]];
+  const on = i => fmtWhen_(new Date(2024, 0, 1 + i), { weekday: 'short' }); /* 1 Jan 2024 was a Monday */
+  if (s in pre) return on(pre[s]);
   const i = DAYS_SHORT.findIndex(d => s.slice(0, 3) === d.toLowerCase());
-  return i === -1 ? String(v ?? '') : DAYS_SHORT[i];
+  return i === -1 ? String(v ?? '') : on(i);
 };
-/* Dates always DD/MM/YY (08/11/26), from a Date, ms, ISO or an already-British string. */
+/* A SHORT DATE as the person's language writes it (en-GB 08/11/26), from a Date, ms, ISO or a day-first string. because: persons+world:cldr */
 const fmtDmy_ = v => {
-  if (v instanceof Date || typeof v === 'number') { const d = new Date(v); return isNaN(d) ? '' : `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(-2)}`; }
+  if (v instanceof Date || typeof v === 'number') { const d = new Date(v); return isNaN(d) ? '' : fmtWhen_(d, { day: '2-digit', month: '2-digit', year: '2-digit' }); }
   const s = String(v ?? '').trim();
   if (!s) return '';
   const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (iso) return `${iso[3].padStart(2,'0')}/${iso[2].padStart(2,'0')}/${iso[1].slice(-2)}`;
+  if (iso) return fmtDmy_(new Date(+iso[1], iso[2] - 1, +iso[3]));
   const m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);   // already DD/MM/YYYY
-  if (m) { const y = m[3].slice(-2); return `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${y}`; }
+  if (m) return fmtDmy_(new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], m[2] - 1, +m[1]));
   const d = new Date(s);
   return isNaN(d) ? s : fmtDmy_(d);
 };
