@@ -23,7 +23,7 @@ function guestUnkept_(b) {
 }
 /* WAITING, ONE WAY ON EVERY SCREEN (form, owner 3 Dec): while the site does a thing a person asked for (a request sent from a tap, Enter or
    change), one more pill, not filled, stands at the end of the path, in the facts' word for it; no other pill changes what it says or does;
-   it goes when the thing is done. WAIT.n counts those requests; WAIT.asked is set only while a person's own act runs. because: form+world (change takes time) */
+   it goes when the thing is done. WAIT.n counts those requests; WAIT.asked is set only while a person's own act runs. because: site.form+world (change takes time) */
 const WAIT = { n: 0, asked: false, due: false };
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };

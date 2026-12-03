@@ -544,8 +544,8 @@ function postVideoPart_(body, action, began) {
   }
   if (!(hasRole(r, 'tutor') || whoMay_(r, 'admin'))) return jsonOut({ error: 'Only a tutor has an intro video.' });
   const old = S(r.video_file);
-  const drop = () => { if (old) { try { DriveApp.getFileById(old).setTrashed(true); } catch (err) { /* already gone */ } } };
-  if (body.remove === true || norm(body.remove) === 'true') { drop(); setCell(t, r, 'video_file', ''); return jsonOut({ success: true, videoFile: '' }); }
+  /* THE OLD VIDEO IS KEPT, only no more linked (because: site.holds: what a person made is kept for all time). */
+  if (body.remove === true || norm(body.remove) === 'true') { setCell(t, r, 'video_file', ''); return jsonOut({ success: true, videoFile: '' }); }
   const size = Math.floor(N(body.size)), part = Math.floor(N(body.part)), parts = Math.floor(N(body.parts));
   const mime = S(body.mime) || 'video/mp4';
   if (!/^video\//i.test(mime)) return jsonOut({ error: 'That is not a video. Choose a video from your phone.' });
@@ -576,7 +576,6 @@ function postVideoPart_(body, action, began) {
     const id = S(JSON.parse(res.getContentText() || '{}').id);
     if (!id) return jsonOut({ error: 'Drive kept the video but sent no id back. Try again.' });
     DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    drop();
     setCell(t, r, 'video_file', id);
     return jsonOut({ success: true, done: true, videoFile: id });
   } catch (err) {

@@ -1,22 +1,17 @@
 /* @family. — nightly.gs THE NIGHT'S SAFETY JOBS (owner, 30 Nov: nothing waits on the owner; they run and tidy by themselves).
    Each job is a daily time trigger kept booked by the admin-load setup (setup.gs KEEP_BOOKED `nightly`), so no one installs anything. */
 
-/* WHEN THE JOBS RUN (because: word:keeper (the keeper answers for the site and is a person it should help)): in the keeper's night, from his record (owner, 30 Nov). His day's divisions are his todo cell's `cycle` (06:00, 12:00,
-   18:00, access.gs DK_CYCLE_GIVEN); they cut his day into parts,
-   and his night runs from the start the axiom owner-night states (21:00; tools/cards-gen.js puts it in SHARED_SETTINGS.ownerNight.starts) to his first division. The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts.
-   No record, no booking: the job fails aloud (FAILED_nightly on the setup card, and an alarm). */
+/* WHEN THE JOBS RUN (because: keeper+persons): in the keeper's night, the part of his day that holds rest (owner, 3 Dec: three equal parts from
+   05:00; the last, 21:00–05:00, his night). SHARED_SETTINGS.keeperDay holds the parts tools/keeper-day.js derives from settings.json keeperDay.
+   The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts. */
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
 /* because: should.auto (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
-/* because: keeper (the keeper's night runs from the fact's 21:00 to the first hour that divides his day) */
+/* because: keeper (his night is one of his day parts, derived, never typed) */
 /* the keeper's settled way (data/settings/choices.json): choices:copy-time. because: keeper */
 function ownerNight_() {
-  const me = read(TAB.people).rows.find(r => isOwner_(r));
-  let c = []; try { c = JSON.parse(S(me && me.todo)).cycle || []; } catch (err) { c = []; }
-  const m = c.map(S).filter(x => /^\d\d:\d\d$/.test(x)).map(x => +x.slice(0, 2) * 60 + +x.slice(3)).sort((a, b) => a - b);
-  if (!m.length) throw new Error("the owner's day divisions are not on his record (his todo cell's cycle)");
-  const s = S(SHARED_SETTINGS.ownerNight.starts), end = +s.slice(0, 2) * 60 + +s.slice(3), len = (m[0] - end + DAY_MIN_) % DAY_MIN_;
-  return { end: end, len: len, first: m[0] };
+  const N = SHARED_SETTINGS.keeperDay.night, m = x => +S(x).slice(0, 2) * 60 + +S(x).slice(3), end = m(N.starts), first = m(N.ends);
+  return { end: end, len: (first - end + DAY_MIN_) % DAY_MIN_ || DAY_MIN_, first: first };
 }
 function nightlyKeepBooked_() {
   const night = ownerNight_(), props = PropertiesService.getScriptProperties(), out = [];

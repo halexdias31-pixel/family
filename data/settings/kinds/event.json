@@ -1,5 +1,5 @@
 {
- "is": "material",
+ "is": "thing",
  "cardFields": {"tiles": "file-view:ext:Source", "notes": "drawn from its spec (cardKind_, master template)", "icon": "flag"},
  "facets": [
   {"field": "histTheatre", "label": "theatre", "read": {"by": "hist", "col": "theatre"}, "sort_order": 37.95, "note": "events and timelines only (461): Europe, Pacific, Africa, Atlantic, Home front, Diplomacy", "active": true}

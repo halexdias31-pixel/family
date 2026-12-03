@@ -103,7 +103,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   if (sizes.size > 1) say({ file: 'css/', line: 0, sel: '*' }, 'more than one size', { p: 'font-size', v: [...sizes].join(', ') });
   /* FORM (owner, 3 Dec): every thing shown is one pill, the same shape and the same size of word, and no marks over a pill or row say what it is.
      So one rule alone shapes a pill (the only border-radius, on button and .pill alike), no rule sets a weight, and no rule styles a heading or a
-     label element (h1–h6, b, strong, legend, caption, th). because: form (every thing the site shows is a pill) */
+     label element (h1–h6, b, strong, legend, caption, th). because: site.form (every thing the site shows is a pill) */
   const shaped = all.filter(r => r.decls.some(d => d.p === 'border-radius' && !d.ok));
   if (shaped.length !== 1 || !/(^|,)\s*button\b/.test(shaped[0].sel) || !/\.pill\b/.test(shaped[0].sel)) shaped.slice(1).concat(shaped.length ? [] : [{ file: 'css/', line: 0, sel: '(none)' }]).forEach(r => say(r, 'a second pill shape', { p: 'border-radius', v: 'one rule, on button and .pill' }));
   all.forEach(r => { r.decls.forEach(d => { if (d.p === 'font-weight' && !d.ok) say(r, 'a second weight of word', d); });
@@ -139,13 +139,13 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     if (!pad || !/--safe-top/.test(pad) || !/--safe-bottom/.test(pad)) found.push({ rule: 'under the status bar', at: b ? b.file + ':' + b.line : 'css/', sel: 'body', d: 'padding: ' + (pad || '') }); }
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
   /* ONE SPACING UNIT (owner, 3 Dec): a gap, padding or margin is a whole number of --space (or 0, auto, the safe area); each spacing token
-     is --space or --space times a whole number. because: persons+one-home (a person touches with a fingertip; each rule said in one place) */
+     is --space or --space times a whole number. because: persons+should.once (a person touches with a fingertip; each rule said in one place) */
   all.forEach(r => r.decls.forEach(d => { if (!d.ok && /^(padding|margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && offUnit(d.v)) say(r, 'off the unit', d); }));
   SPACE.filter(t => t !== '--space' && !/^--safe-/.test(t) && tokens()[t] != null && !/^(var\(--space\)|calc\(var\(--space\) \* \d+\))$/.test(tokens()[t]))
     .forEach(t => say({ file: 'css/010-tokens.css', line: 0, sel: ':root' }, 'off the unit', { p: t, v: tokens()[t] }));
   /* FORM, SEEN (owner, 3 Dec): two colours (the page, --bg, and the fill, --act: a filled pill and an unfilled one's edge and words), one face,
      one width share (the whole column; the body alone holds the column to the measure), nothing wider than the column (no sideways scroll), no
-     icon or emoji (a pill says what it is in words), and the "@f." mark a pill like every other. because: form */
+     icon or emoji (a pill says what it is in words), and the "@f." mark a pill like every other. because: site.form */
   const COLOUR = /^(color|background(-color)?|border(-(top|right|bottom|left))?(-color)?|outline(-color)?|fill|stroke|text-decoration-color|caret-color|accent-color|box-shadow|text-shadow|column-rule(-color)?)$/;
   const LITC = /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(|\b(red|blue|green|white|black|gr[ae]y|yellow|orange|purple|pink|silver|gold|navy|teal)\b/i;
   const chain = (t, d = 0) => { if (t === '--bg' || t === '--act') return 'two'; const v = tokens()[t]; if (v == null || d > 20) return ''; const w = /^var\((--[\w-]+)\)$/.exec(String(v).trim()); return w ? chain(w[1], d + 1) : (LITC.test(v) ? 'other' : ''); };
@@ -165,7 +165,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   [['index.html', html.replace(/<!--[\s\S]*?-->/g, '')], ['data/settings/words.json', words]].forEach(([f, t]) => (t.match(new RegExp(ICON.source, 'gu')) || []).forEach(c => say({ file: f, line: 0, sel: '' }, 'an icon', { p: 'mark', v: c })));
   return found;
 }
-/* AN ICON OR EMOJI: a bullet, a tick or cross, an arrow, a geometric or dingbat sign, a pictograph. because: form (every pill says what it is in words) */
+/* AN ICON OR EMOJI: a bullet, a tick or cross, an arrow, a geometric or dingbat sign, a pictograph. because: site.form (every pill says what it is in words) */
 const ICON = /[\u2022\u2190-\u21FF\u2600-\u27BF\u25A0-\u25FF\u2B00-\u2BFF\uFE0F]|[\u{1F000}-\u{1FAFF}]/u;
 const SPACE = ['--space', '--near', '--apart', '--far', '--pill-side', '--safe-top', '--safe-right', '--safe-bottom', '--safe-left'];
 /* OFF THE ONE UNIT: anything left once 0, auto, env(), the spacing tokens, whole numbers and calc() are taken out. */

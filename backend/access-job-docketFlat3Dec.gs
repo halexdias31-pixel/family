@@ -1,6 +1,6 @@
 /* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own item"): the owner's todo cell written flat, each step its own task straight after its
    item, in order, with its text, the item's repeat and when, and the readings at its number (js/shared-time.js dkFlat_). Backup tab first, read
-   back; the cell read back; nothing nested is "nothing to do". Done-state is never in the cell (owner, 1 Dec), so none is lost. because: should+persons */
+   back; the cell read back; nothing nested is "nothing to do". Done-state is never in the cell (owner, 1 Dec), so none is lost. because: should.safe+persons */
 const DK_FLAT_BACKUP = 'backup_docket_flat_3dec';
 const dkNested_ = g => !!(g && Array.isArray(g.lists) && g.lists.some(L => L && Array.isArray(L.items) && L.items.some(x => x && Array.isArray(x.steps))));
 function proofDocketFlat_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
