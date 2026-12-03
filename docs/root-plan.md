@@ -141,6 +141,7 @@ Cursor: **every brute fact passed once, citing the word it rests on** (2 Dec). O
 - `persons` word:child + `should` word:shows — booking emails reached roles by a hand list; **met** now: the roles that may be told of a booking are the notify roles whose tier sees prices (backend/constants.gs NOTIFY_KINDS.bookings). [checks: arbitrary-scan]
 - `number` — **not met**, falling: tools/arbitrary-scan.js counts 69 (from 70). [checks: arbitrary-scan]
 - `world` word:time / word:place, `no-ai`, `no-rate-cap`, `owner-night`, `term-dates` — unchanged from cycle 3: **met**. [checks: c:one-zone, no-ai, c:no-rate-cap, c:owner-night, term-dates]
+- `one-home` — **met**: no function body in both js/ and backend/ (tools/one-home.js --prove). `update-rule` — **not met**: Pages still deploys each green main. [checks: one-home]
 
 ## Consequence pass, cycle 5 (2 Dec: derive, not cap)
 Cursor: **every owner fact passed** (2 Dec: `any-hour`, `owner-night`, `no-ai`, `no-rate-cap`, `term-dates`; next: cycle 6 at `should`). Each consequence cites the fact it follows from.
