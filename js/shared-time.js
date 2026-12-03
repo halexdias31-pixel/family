@@ -309,9 +309,10 @@ function dkPillText_(it, now, names) {
 }
 /* ONE ORDER (owner, 3 Dec): tasks with a fixed time at their time; the rest in the person's own order (as stored). Those whose time has come
    first by time, then the rest, then those later, by time. `shown` the indices to order. because: should.once+persons (never choose for them) */
+/* choices:docket-order */
 function dkOrder_(items, shown, now) {
   const day = String(now || '').slice(0, ISO_DAY_LEN), t = dkMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T'));
-  const at = i => { const it = items[i]; if (dkEv_(it)) { const k = dkSlot_(it, String(now).replace('T', ' ')); return k ? dkMin_(k) : null; }
+  const at = i => { const it = items[i]; if (dkEv_(it)) { const k = dkSlot_(it, String(now).replace('T', ' ')); return k ? dkMin_(k) : null; } /* a thing at its time. because: site.holds+persons */
     return it && /^\d\d:\d\d$/.test(String(it.time || '')) ? dkMin_((it.date || day) + 'T' + it.time) : null; };
   const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's thing, its words and time) */
   return fixed.filter(i => at(i) <= t).concat(rest, fixed.filter(i => at(i) > t));
