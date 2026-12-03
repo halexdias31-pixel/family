@@ -122,3 +122,4 @@ function pushAction_(body, action) {
   }
   return { error: 'Unknown action.' };
 }
+/* the keeper's settled way (data/settings/choices.json): choices:notices. because: keeper */

@@ -249,3 +249,4 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
   return { head, when: t.map(cardWhen_) }; };
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).flatMap(p => fieldParts_(p, x, x.kind)); };
+/* the keeper's settled way (data/settings/choices.json): choices:order. because: keeper */
