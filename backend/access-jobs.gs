@@ -1,5 +1,12 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* A FOCUS IS SUBJECTS (owner, 3 Dec): the typed focus option rows (Academic, Sporty, Other) kept whole in a backup tab, read back, then deleted (a re-run a no-op). */
+  { id: 'options-focus-3dec',
+    proof: () => { const n = optionsFocusTodo_().length; return n ? n + ' typed focus option row(s) remain' : ''; },
+    backups: ['backup_options_focus_3dec'],
+    retry: true,
+    what: "the options' typed focus words (Academic, Sporty, Other) removed: a tutor's or venue's focus is the subjects themselves (kept in backup_options_focus_3dec first)",
+    run: () => optionsFocus3DecRun_() },
   /* NO FOODS OR TERM DATES KINDS (owner, 1 Dec): their stored rows backed up, read back, then deleted (no tab deleted; a re-run a no-op). */
   { id: 'drop-foods-terms-1dec',
     proof: () => proofDropFoodsTerms_(),
