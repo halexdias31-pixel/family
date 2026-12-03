@@ -22,7 +22,7 @@ function lang_() {
 function text_(key, vars) {
   const L = lang_() !== 'en' && WORDS_LANG[langAt_];
   const w = (L && typeof L[key] === 'string') ? L[key] : WORDS_FILE[key];
-  const s = typeof w === 'string' ? w : key;
+  const s = typeof w === 'string' ? w : ((typeof W_ === 'function' && W_(key)) || key); /* a fact's word comes from the facts (W_). because: should */
   return vars ? s.replace(/\{(\w+)\}/g, (all, k) => (vars[k] == null ? all : String(vars[k]))) : s;
 }
 /* FORMATS (owner, 8 Nov; 3 Dec: one format, from the person's language): each written by Intl (CLDR) through fmtWhen_; times 24-hour (owner): 16:00. because: persons+world:cldr */

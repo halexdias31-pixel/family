@@ -144,6 +144,7 @@ Cursor: **every brute fact passed once, citing the word it rests on** (2 Dec). O
 - `one-home` — **met**: no function body in both js/ and backend/ (tools/one-home.js --prove). `update-rule` — **met**: Pages and apps-script.yml both go live from 21:00 London; a `[now]` PR title (Pages) or a dispatch goes at once. [checks: one-home]
 - `update-rule` + `one-home` (one job system) — **met**: every one-off job has its proof, what and run and only backup_ tabs; recurring jobs are *Nightly (tools/jobs-declared.js --prove). [checks: jobs-declared]
 - `form` + `persons` (one spacing unit) — **met**: every gap, padding and margin is a whole number of --space (half the body text); css-rules `off the unit` (--prove). [checks: css-rules]
+- `should` (one source of words) — **met**: no fact word is typed again in words.json; text_ gives it from the facts (tools/words.js fails on one). [checks: words]
 
 ## Consequence pass, cycle 5 (2 Dec: derive, not cap)
 Cursor: **every owner fact passed** (2 Dec: `keeper`, `keeper`, `keeper`, `keeper`, `keeper`; next: cycle 6 at `should`). Each consequence cites the fact it follows from.
