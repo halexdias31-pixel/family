@@ -942,7 +942,7 @@ const KEEP_BOOKED = [
   { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: "every day, in the owner's night", ledgerBackupNightly: "every day, in the owner's night", quotaNightly: "every day, in the owner's night", alarmFlush: 'every hour' } },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
   { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted 30 days after it finished and a re-run did nothing', when: {} },
-  { id: 'docket-inbox', fn: () => withWriteLock_(() => docketInboxRun_(), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true },
+  { id: 'docket-inbox', fn: () => withWriteLock_(() => docketInboxRun_(), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }, // because: persons (the keeper reads what each job does)
   /* BOOKING INBOX (owner, 3 Dec): booking_inbox rows booked as the keeper through postAddLesson_, whose lessonKeep_ takes the write lock itself. */
   { id: 'booking-inbox', fn: () => bookingInboxRun_(), what: 'booking_inbox rows booked as the keeper (the site\'s own write path)', when: {}, everyLoad: true }
 ];
