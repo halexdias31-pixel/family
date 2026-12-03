@@ -26,7 +26,7 @@ function runRerun_(a) {
 
 
 /* HANDS UP (455): who wants the tutor, kept in one script property for the keeper's day part they were raised in (one time model,
-   js/shared-when.js; no window of its own), pruned on every read. because: site+keeper */
+   js/shared-when.js; no window of its own), pruned on every read. because: site.holds+keeper */
 const HANDS_KEY = 'HELP_HANDS';
 function handsRead_() {
   let all = {};

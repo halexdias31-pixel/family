@@ -2,7 +2,7 @@
    in its set has it; the keeper's three parts from 05:00, settings.json keeperDay): every time is read as { day, part } by js/shared-when.js
    whenOf_ / keeperWhen_. Fails when backend/ or js/ reads the machine's own hour (getHours() on now), keeps a window of minutes of its own
    (a *_TTL_MS or *_WINDOW constant), or types a time of day ('HH:MM' other than the day's 00:00 and 23:59 ends) outside the generated
-   settings and the expiring one-off jobs. Run in-process by tools/check.js, which also proves each break is caught. because: site+keeper */
+   settings and the expiring one-off jobs. Run in-process by tools/check.js, which also proves each break is caught. because: site.holds+keeper */
 'use strict';
 const GEN = /^(backend\/constants\.gs|js\/core\.js|backend\/access-job-[^/]+\.gs)$/;
 const HOUR = /new Date\(\)\.getHours\(\)/, WINDOW = /\bconst \w*_(?:TTL_MS|WINDOW\w*)\s*=/, TYPED = /['"](?!00:00|23:59)(?:[01]\d|2[0-3]):[0-5]\d['"]/;
