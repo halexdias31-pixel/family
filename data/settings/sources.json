@@ -1,12 +1,20 @@
 {
-  "_about": "WORLD SOURCES (owner, 2 Dec): the named sources of world measurements, cited in tags as because: world:<source>. Not facts: where facts are read from.",
+  "_about": "WORLD SOURCES (owner, 2 Dec): the named sources of world measurements, cited in tags as because: world:<source>. Not facts: where facts are read from. `data` (owner, 3 Dec: one way for outside facts): each file or glob in data/ whose values come from this source, mapped to the job that fetches it again by itself (a tool a scheduled workflow or the nightly build runs), or to `fixed: <why>` when the source itself never changes it (a statute, a published edition); tools/outside-facts.js fails CI on an outside file no source names, or a job that never runs by itself.",
   "world:isced": {
     "says": "School levels and ages.",
-    "source": "data/settings/isced.json (UNESCO ISCED)"
+    "source": "data/settings/isced.json (UNESCO ISCED)",
+    "data": {
+      "data/settings/isced.json": "fixed: ISCED 2011 is a fixed edition"
+    }
   },
   "world:dfe": {
     "says": "Curriculum, specifications and exams.",
-    "source": "DfE / Ofqual / exam board documents"
+    "source": "DfE / Ofqual / exam board documents",
+    "data": {
+      "data/settings/subjects-register.json": "tools/subjects.js",
+      "data/spec/*.json": "tools/spec-tree.js",
+      "data/settings/curriculum/uk/sources/manifest.json": "fixed: each published curriculum document is a fixed edition"
+    }
   },
   "world:nts": {
     "says": "How long trips in England take: mean minutes per trip by mode.",
@@ -15,7 +23,11 @@
   "world:wikidata": {
     "says": "Facts about the world.",
     "source": "Wikidata",
-    "licence": "CC0 1.0"
+    "licence": "CC0 1.0",
+    "data": {
+      "data/settings/dialling-codes.json": "tools/dialling-codes.js",
+      "data/science/*.json": "tools/fetch-science.js"
+    }
   },
   "world:geometry": {
     "says": "Geometry and arithmetic.",
@@ -27,7 +39,10 @@
   },
   "world:england": {
     "says": "England is a place with one law (a country), named, not defined. Its terms' first and last days are the dates most of its local authorities publish (axiom term-dates).",
-    "source": "owner, 2 Dec: a name is a world fact, not a definition; the dates are read by tools/term-dates.js into data/settings/term-dates.json"
+    "source": "owner, 2 Dec: a name is a world fact, not a definition; the dates are read by tools/term-dates.js into data/settings/term-dates.json",
+    "data": {
+      "data/settings/london-boroughs.json": "fixed: the London Government Act 1963 sets the boroughs"
+    }
   },
   "world:vision": {
     "says": "Reading distance and letter size: phones are held ~32-36cm from the eye (Bababekova et al. 2011, Optom Vis Sci 88(7):795); desk screens sit 50-100cm away (ANSI/HFES 100-2007; OSHA computer workstations eTool); fluent reading needs an x-height above the critical print size of ~0.2deg of visual angle (Legge & Bigelow 2011, J Vision 11(5):8).",
@@ -48,7 +63,10 @@
   },
   "world:legislation": {
     "says": "The statutes and regulations in force in the United Kingdom, as revised.",
-    "source": "https://www.legislation.gov.uk (The National Archives), read into data/settings/laws.json"
+    "source": "https://www.legislation.gov.uk (The National Archives), read into data/settings/laws.json",
+    "data": {
+      "data/settings/laws.json": "fixed: a statute changes only by a new Act"
+    }
   },
   "world:ico": {
     "says": "The Information Commissioner's codes and guidance on data protection.",
@@ -56,11 +74,47 @@
   },
   "world:gov-uk": {
     "says": "UK government guidance (e.g. the Disclosure and Barring Service).",
-    "source": "https://www.gov.uk"
+    "source": "https://www.gov.uk",
+    "data": {
+      "data/settings/term-dates.json": "tools/term-dates.js"
+    }
   },
   "world:cldr": {
     "says": "How each language writes dates, times, numbers and amounts.",
     "source": "Unicode CLDR (through Intl in every browser and Apps Script)",
     "licence": "Unicode License v3"
+  },
+  "world:wikipedia": {
+    "says": "Facts about the world as an encyclopedia lists them.",
+    "source": "Wikipedia",
+    "licence": "CC BY-SA 4.0",
+    "data": {
+      "data/settings/oldest-living.json": "tools/oldest-living.js"
+    }
+  },
+  "world:nist": {
+    "says": "The values of the physical constants.",
+    "source": "NIST CODATA (physics.nist.gov/cuu/Constants)"
+  },
+  "world:texts": {
+    "says": "Published texts whose copyright has ended, each from the edition it names.",
+    "source": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+    "data": {
+      "data/pdtexts/*.json": "fixed: a published edition never changes",
+      "data/orthodox/*.json": "fixed: a published edition never changes",
+      "data/works/*.json": "fixed: a published edition never changes",
+      "data/fathers/*.json": "fixed: a published edition never changes",
+      "data/bible/*.json": "fixed: a published edition never changes",
+      "data/library/history/*.json": "fixed: a published edition never changes",
+      "data/word-freq.json": "fixed: counted from the fixed editions above (tools/word-freq.js)",
+      "data/settings/content.json": "fixed: the importer's list of editions"
+    }
+  },
+  "world:mark-schemes": {
+    "says": "How each exam question is marked: its marks, levels and weights.",
+    "source": "the exam boards' published mark schemes (AQA, Edexcel, OCR), as each question cites",
+    "data": {
+      "data/settings/marking.json": "fixed: each mark scheme is a fixed published edition"
+    }
   }
 }

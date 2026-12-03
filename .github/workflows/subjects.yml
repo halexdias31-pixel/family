@@ -1,3 +1,4 @@
+# OUTSIDE FACTS, FETCHED AGAIN BY THEMSELVES (owner, 3 Dec; tools/outside-facts.js): also the dialling codes and the science tables (Wikidata).
 # THE ONE SUBJECT LIST, FROM THE REGULATOR (owner, 30 Nov): weekly, Ofqual's register -> data/settings/subjects-register.json and the
 # SUBJECTS block in js/shared.js (tools/subjects.js --fetch); committed to main when it changed. Nothing waits on a person.
 name: subjects
@@ -6,7 +7,7 @@ on:
     - cron: '41 3 * * 1'
   push:
     branches: [main]
-    paths: ['tools/subjects.js', 'tools/oldest-living.js']
+    paths: ['tools/subjects.js', 'tools/oldest-living.js', 'tools/dialling-codes.js', 'tools/fetch-science.js']
   workflow_dispatch:
 concurrency: { group: subjects, cancel-in-progress: true }
 permissions: { contents: write }
@@ -20,8 +21,10 @@ jobs:
         with: { node-version: 22 }
       - run: node tools/subjects.js --fetch
       - run: node tools/oldest-living.js --fetch
+      - run: node tools/dialling-codes.js || echo 'dialling codes kept, Wikidata did not answer'
+      - run: node tools/fetch-science.js --refresh || echo 'science tables kept, Wikidata did not answer'
       - run: |
-          git add data/settings/subjects-register.json data/settings/oldest-living.json js/shared.js
+          git add data/settings/subjects-register.json data/settings/oldest-living.json data/settings/dialling-codes.json data/science js/shared.js
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Subjects: Ofqual's register, weekly (tools/subjects.js)"
           git push

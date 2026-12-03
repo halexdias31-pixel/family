@@ -21,30 +21,21 @@ function tutorBusyPure_(items, lessons, untilDay) {
   return out;
 }
 /* WHO CAN TAKE A LESSON (owner, 29 Nov), derived, never ticked: the subject and level among what they teach (their qualifications, when they
-   have any; none says nothing against them), every occurrence inside the site's teaching hours (AVAIL_DAYS x AVAIL_HOURS) from `lead` minutes
-   before it (getting there, placeLeadsPure_) to its end, and overlapping nothing the tutor does ON THAT DATE (`busy`, tutorBusyPure_).
+   have any; none says nothing against them), and no occurrence overlapping another lesson they teach ON THAT DATE (`busy`, tutorBusyPure_):
+   one person cannot be in two lessons at once. Nothing else: no teaching hours, Docket gaps or travel time are asked, since the people agree
+   the time outside the site and the site stops no one doing what time allows (3 Dec). because: keeper+should+persons
    `quals` [{ subject, level, teach, spec }]. '' or why not. Pure. */
-function canTakePure_(quals, subject, level, dates, minutes, busy, lead) {
+function canTakePure_(quals, subject, level, dates, minutes, busy) {
   const k = v => S(v).trim().toLowerCase(), Q = (quals || []).filter(q => q && (q.teach || q.spec) && S(q.subject));
   /* A level held at or above the lesson's (settings levels.quals, highest first: qualRank_); a level either side does not know says nothing. */
   const none = qualRank_(''), atLeast = q => { const a = qualRank_(q.level), b = qualRank_(level); return a === none || b === none || a <= b; };
   if (Q.length && k(subject) && !Q.some(q => k(q.subject) === k(subject) && atLeast(q))) return 'subject';
-  const before = Math.max(0, Math.round(N(lead) || 0)), mins = (N(minutes) || 60) + before;
-  const open = {};
-  AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => { open[p + String(h).padStart(2, '0')] = true; }));
-  const starts = (dates || []).map(d => { const m = lsMin_(d); return m == null ? d : lsIso_(m - before); });
-  if (!lessonInAvailPure_(starts, mins, open)) return 'not-free';
-  if (starts.some(o => { const a = lsMin_(o); return (busy || []).some(([b, e]) => a < e && b < a + mins); })) return 'not-free';
+  const mins = N(minutes) || 60; // because: world (change takes time: a lesson takes its minutes, an hour when none is said)
+  if ((dates || []).some(o => { const a = lsMin_(o); return a != null && (busy || []).some(([b, e]) => a < e && b < a + mins); })) return 'clash'; // because: world+persons (each in a place at a time: a person cannot be in two lessons whose times overlap)
   return '';
 }
-/* THIS TUTOR'S BUSY TIMES up to `untilDay` (tutorBusyPure_ over their Docket and the lessons they teach). */
+/* THIS TUTOR'S OTHER LESSONS up to `untilDay` (tutorBusyPure_ over the lessons they teach only: their Docket is theirs, not a gate). because: keeper+should */
 function tutorBusy_(r, untilDay) {
   const id = S(r && r.person_id);
-  return tutorBusyPure_(docketItemsOf_(r), id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], untilDay);
-}
-/* THIS TUTOR'S MINUTES TO GET TO `place` for its first occurrence: from their own home by their own travel_mode, the owner's cached routes. */
-function tutorLead_(tutor, place, at) {
-  if (!place) return 0;
-  const o = routeOwner_(), r = placeLeadsPure_([{ key: 'x', at: S(at).slice(0, ISO_MIN_LEN), place }], placeWherePure_(tutor), tutor && tutor.travel_mode, o ? o.routes : {}, mapsMinutes_); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-  return 'x' in r.leads ? r.leads.x : 0;
+  return tutorBusyPure_([], id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], untilDay);
 }

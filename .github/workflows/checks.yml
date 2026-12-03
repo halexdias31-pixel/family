@@ -41,6 +41,8 @@ jobs:
         run: node tools/quota.js
       - name: Hand-made decisions may only fall (docs/arbitrary.md)
         run: git fetch -q origin main && node tools/arbitrary-scan.js --ci
+      - name: Branch-only (what the code decides that no fact says; docs/branch-only.md; the count may only fall)
+        run: git fetch -q origin main && node tools/branch-only.js --ci
       - name: Every rule traces to an axiom (data/settings/axioms.json; the count of untagged rules may only fall)
         run: git fetch -q origin main && node tools/because.js --ci | tail -3
       - name: Every word of the brute facts is base or derived, each defined once (data/settings/axioms.json)
@@ -56,8 +58,8 @@ jobs:
           mkdir -p ../logs; pids=""
           # under bash -e a failing node ended its subshell before its .rc was written, and wait gave only the last one's code: a failed check
           # passed silently unless it was the last. Each code is now kept, and a check with a log but no .rc fails.
-          for c in sign-walk guest-all admin-kinds one-action-roles profile-roles one-role answers-attached pin-hash one-fact ids-kept roles-same no-ai consequences black-screen tree-walk screen-walk one-home; do
-            ( s=$SECONDS; r=0; node tools/$c.js $([ $c = one-home ] && echo --prove) > ../logs/$c.log 2>&1 || r=$?; echo "$r $((SECONDS-s))s" > ../logs/$c.rc ) & pids="$pids $!"
+          for c in sign-walk guest-all admin-kinds one-action-roles profile-roles one-role answers-attached pin-hash one-fact ids-kept roles-same outside-facts booking-inbox no-ai consequences black-screen tree-walk screen-walk one-time one-channel one-home jobs-declared css-rules writes-recorded; do
+            ( s=$SECONDS; r=0; node tools/$c.js $(case $c in one-home|jobs-declared|css-rules|writes-recorded) true;; *) false;; esac && echo --prove) > ../logs/$c.log 2>&1 || r=$?; echo "$r $((SECONDS-s))s" > ../logs/$c.rc ) & pids="$pids $!"
           done
           wait $pids || true
           fail=0

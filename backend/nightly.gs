@@ -74,8 +74,8 @@ function namesScan_() {
   const bad = hits.filter(h => !freq[h[0]]).map(h => h[1]);
   if (bad.length) {
     const to = safetyOwner_();
-    if (to) MailApp.sendEmail(to, '@family. a real name is in the public repo', 'A person\'s name was found at:\n\n' + bad.join('\n')
-      + '\n\nThe names are not shown here. Take each out at the source.');
+    if (to) deliver_(null, 'keeper', { to: to, name: null, subject: '@family. a real name is in the public repo', body: 'A person\'s name was found at:\n\n' + bad.join('\n') // because: should (the keeper)
+      + '\n\nThe names are not shown here. Take each out at the source.' }); // the keeper's alarm, its words as before. because: should
   }
   return { files: files.length, hits: bad.length };
 }
@@ -119,7 +119,7 @@ function fitProperty_(list) {
 function alarm_(what) {
   try {
     const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]');
-    q.push(Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'd MMM HH:mm') + '  ' + S(what));
+    q.push(Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd HH:mm') + '  ' + S(what));
     props.setProperty('ALARM_QUEUE', fitProperty_(q));
   } catch (err) { Logger.log('alarm: ' + err + ' / ' + what); }
 }
@@ -127,7 +127,7 @@ function alarmFlush() {
   try { quotaToday_(); } catch (err) { /* the hourly look at today's pace must not stop the batch */ }
   const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
   if (!q.length || !to) return null;
-  MailApp.sendEmail(to, '@family. ' + q.length + ' thing' + (q.length === 1 ? '' : 's') + ' went wrong', q.join('\n') + '\n\nAt most one of these emails an hour.');
+  if (!deliver_(null, 'keeper', { to: to, name: null, subject: '@family. ' + q.length + ' thing' + (q.length === 1 ? '' : 's') + ' went wrong', body: q.join('\n') + '\n\nAt most one of these emails an hour.' }).email) return null; // the keeper's alarm, its words as before. because: should
   props.deleteProperty('ALARM_QUEUE');
   return q.length;
 }

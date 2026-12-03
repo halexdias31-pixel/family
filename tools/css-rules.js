@@ -122,6 +122,12 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     const a = hex('var(' + k + ')', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 4.5) say(at, 'low contrast', { p: k + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' });
   }));
+  /* THE FILL IS DERIVED, NOT CHOSEN (fact persons: sees clearly only what is not the same as what is around it; WCAG 2.2): in each scheme --act is
+     the generated fill (tools/bundle.js fills: the --fill-hue kept, its lightness the nearest that stands 4.5:1 from that scheme's page), never a
+     typed colour. because: persons+world:standards */
+  if (tokens()['--act'] != null) [['', {}, '--fill-dark'], [' (light)', light, '--fill-light']].forEach(([w, over, f]) => {
+    const v = over['--act'] != null ? over['--act'] : tokens()['--act'];
+    if (String(v).trim() !== 'var(' + f + ')' || tokens()['--fill-hue'] == null) say(at, 'fill not derived', { p: '--act' + w, v: String(v) }); });
   /* AN EDGE (a field, a drawing surface) stands out 3:1 from the background (WCAG 2.2 1.4.11). because: word:clearly (smallest difference a person still sees clearly) */
   if (tokens()['--edge'] != null) [{}, light].forEach((over, i) => { const a = hex('var(--edge)', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 3) say(at, 'low contrast', { p: '--edge' + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); });
@@ -132,7 +138,19 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     const pad = b && b.decls.find(d => d.p === 'padding').v;
     if (!pad || !/--safe-top/.test(pad) || !/--safe-bottom/.test(pad)) found.push({ rule: 'under the status bar', at: b ? b.file + ':' + b.line : 'css/', sel: 'body', d: 'padding: ' + (pad || '') }); }
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
+  /* ONE SPACING UNIT (owner, 3 Dec): a gap, padding or margin is a whole number of --space (or 0, auto, the safe area); each spacing token
+     is --space or --space times a whole number. because: persons+one-home */
+  all.forEach(r => r.decls.forEach(d => { if (!d.ok && /^(padding|margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && offUnit(d.v)) say(r, 'off the unit', d); }));
+  SPACE.filter(t => t !== '--space' && !/^--safe-/.test(t) && tokens()[t] != null && !/^(var\(--space\)|calc\(var\(--space\) \* \d+\))$/.test(tokens()[t]))
+    .forEach(t => say({ file: 'css/010-tokens.css', line: 0, sel: ':root' }, 'off the unit', { p: t, v: tokens()[t] }));
   return found;
+}
+const SPACE = ['--space', '--near', '--apart', '--far', '--pill-side', '--safe-top', '--safe-right', '--safe-bottom', '--safe-left'];
+/* OFF THE ONE UNIT: anything left once 0, auto, env(), the spacing tokens, whole numbers and calc() are taken out. */
+function offUnit(v) {
+  let w = v.replace(/env\([^()]*(\([^()]*\))?[^()]*\)/g, ' ').replace(/var\((--[\w-]+)\)/g, (m, t) => (SPACE.indexOf(t) !== -1 ? ' ' : ' BAD '));
+  w = w.replace(/calc|auto|!important/g, ' ').replace(/[()+*\s-]/g, ' ').replace(/\b\d+\b/g, ' ');
+  return /\S/.test(w);
 }
 /* NOTHING OPENS IN PLACE (should, 2 Dec: the site changes what it shows only as what follows from a person's choice): every change on screen is a
    choice that narrows the view, as a chip does, so no <details>/<summary>, no fold or toggle state, and no rule that shows a thing on hover.
@@ -169,4 +187,8 @@ function main() {
 }
 function run() { process.exitCode = 0; main(); if (process.exitCode) { process.exitCode = 0; throw new Error('css-rules: the count rose (see above)'); } }
 if (require.main === module) main();
-module.exports = { check, reveals, run };
+if (require.main === module && process.argv.includes('--prove')) {
+  const missed = ['var(--um7)', '0 3px', 'calc(var(--near) * 1.5)'].filter(v => !offUnit(v)).concat(['0 auto', 'var(--far) calc(var(--apart) + var(--safe-right))'].filter(offUnit));
+  if (missed.length) { console.error('css-rules --prove: wrong on ' + missed.join(', ')); process.exitCode = 1; } else console.log('css-rules --prove: every planted spacing judged right');
+}
+module.exports = { check, reveals, run, offUnit };

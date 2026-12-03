@@ -1,4 +1,5 @@
 {
+ "is": "place",
  "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "home"},
  "facets": [
   {"field": "venueArea", "label": "area", "read": {"by": "row", "col": "venueArea"}, "sort_order": 20.696, "note": "a venue (Find › Venues): its borough, else its city", "active": true},

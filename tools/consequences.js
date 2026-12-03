@@ -294,6 +294,21 @@ const C = {
         : ['pa', 'pb', 'pc'].some(k => m1[k] !== m0[k] + 1) ? 'dkMarks_ does not move each plan on by one: ' + JSON.stringify([m0, m1]) : ''; })()`)
       || (JSON.stringify(ctx.$(`listItemTidy_({ fields: ${JSON.stringify(JSON.parse(rd('data/settings/kinds/docket.json')).list.fields)} }, { title: 'Zz', tracks: ['8@06:00=pa', '8@06:00=pb'] }, true, 0).tracks`)) === '["8@06:00=pa","8@06:00=pb"]' ? '' : 'the docket tidy drops tracks, so the inbox and the site cannot set them'); },
   /* THE BLOCK'S READINGS (owner, 3 Dec): a step tracking three plans gives three passages, each its own plan's next; a plan without cuts moves one chapter a time. because: persons */
+  /* persons (3 Dec: each person's day has the parts they choose; a thing done again and again is due once in each part): the same code counts any
+     person's parts from their own cell, the keeper's three as before, and one part a day for a person who chose none. */
+  'day-parts': () => VM().$(`(() => { const it = { id: 'd1', title: 'Zz', repeat: '8h', start: '2026-11-01T07:30' }, out = [];
+    [[['07:30', '19:00'], '2026-11-02 20:00', 3, '2026-11-02/2'], [['06:00', '12:00', '18:00'], '2026-11-02 20:00', 5, '2026-11-02/3'], [[], '2026-11-02 20:00', 1, '2026-11-02/1']].forEach(([c, now, n, on]) => {
+      dkCycleSet_({ cycle: c }); const got = dkCount_(it, now), o = dkOn_(now);
+      if (got !== n || o !== on) out.push(JSON.stringify(c) + ': ' + got + ' parts since start, part ' + o + '; want ' + n + ', ' + on); });
+    dkCycleSet_({}); return out.join('; '); })()`),
+  /* holds (3 Dec: each thing a person chooses, says they did, or no more wants is one more record; no record is taken away but when the law
+     says it must be): the places in backend/ that take a row away (delRow, deleteRow(s)), outside the self-expiring migration jobs, may only
+     fall against main, until each is a record kept with its time (the law's erasure, people.gs, the one that stays). */
+  'no-delete-grows': () => { const cp = require('child_process'), re = /\bdelRow\(|\.deleteRows?\(/g, n = s => (noComments(s).match(re) || []).length;
+    const here = ls('backend', /\.gs$/).filter(p => !/access-job-/.test(p)).reduce((t, p) => t + n(rd(p)), 0);
+    let main = here; try { main = cp.execSync('git ls-tree --name-only origin/main backend/', { cwd: ROOT }).toString().split('\n').filter(p => /\.gs$/.test(p) && !/access-job-/.test(p))
+      .reduce((t, p) => t + n(cp.execSync('git show origin/main:' + p, { cwd: ROOT }).toString()), 0); } catch (e) { /* no main here: no ratchet */ }
+    return here > main ? here + ' places take a row away, main has ' + main + ': keep it as a record with its time instead' : ''; },
   'readings-per-block': () => VM().$(`(() => { dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });
     const cell = { plans: [{ id: 'pa', name: 'A', parts: [['x/a', 1, 3], ['x/b', 1, 2]] }, { id: 'pb', name: 'B', parts: [['x/c', 1, 9]], cuts: [0, 4] }, { id: 'pc', name: 'C', loop: true, parts: [['x/d', 0, 1]] }] };
     const it = { id: 'a1', title: 'Zz', repeat: '8h', start: '2026-11-01T06:00', tracks: ['8@06:00=pa', '8@06:00=pb', '8@06:00=pc'] };
@@ -307,8 +322,9 @@ const C = {
       const busy = tutorBusyPure_([], [{ dates: ['2026-11-23T10:00'], minutes: 60 }], '2026-11-30'), at = ['2026-11-23T11:00'];
       return known !== 25 ? 'placeLeadsPure_ gives ' + known + ' minutes for a 25-minute route'
         : !(none > 0) ? 'placeLeadsPure_ gives an unknown route no time' : far < 90 ? 'placeLeadsPure_ gives an unknown route less than the longest known one' : busy.some(([a, b]) => !(b > a)) ? 'tutorBusyPure_ holds a lesson that takes no time'
-        : canTakePure_([], '', '', at, 60, busy, known) !== 'not-free' ? 'canTakePure_ books a lesson its tutor cannot reach in time'
-        : canTakePure_([], '', '', at, 60, busy, 0) !== '' ? 'canTakePure_ refuses a lesson right after another in the same place' : ''; })()`); },
+        : canTakePure_([], '', '', ['2026-11-23T10:30'], 60, busy) !== 'clash' ? 'canTakePure_ books a tutor into two lessons at once'
+        : canTakePure_([], '', '', at, 60, busy) !== '' ? 'canTakePure_ refuses a lesson right after another (travel time is not a gate)'
+        : canTakePure_([], '', '', ['2026-11-29T03:00'], 60, []) !== '' ? 'canTakePure_ refuses a tutor with no timetable at an hour of their choosing' : ''; })()`); },
 };
 
 /* THE KEPT CHECKS CI RUNS: build steps of the fast set, named steps and the loop of checks.yml. */

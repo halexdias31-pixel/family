@@ -119,6 +119,11 @@ function servesOf(K, end, roles) {
     out[r] = ENDS.concat('offer', 'exchange').filter(e => s.has(e)); });
   return out;
 }
+/* THE KINDS THE FACT `holds` NAMES: in its first sentence, after its colon, each `;`-part's first word after a/an/the. because: holds */
+function holdsKinds() {
+  const says = String((JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8')).holds || {}).says || ''), i = says.indexOf(':');
+  return i < 0 ? [] : says.slice(i + 1).replace(/\([^()]*\)/g, '').split('. ')[0].replace(/\([^()]*\)/g, '').split(/;|, and |\.\s/).map(x => (/^\s*(?:and\s+)?(?:a|an|the)\s+([a-z]+)/i.exec(x) || [])[1]).filter(Boolean).map(w => w.toLowerCase());
+}
 function run() {
   const j = SD.json('data/settings/kinds.json');
   /* THE DOORS, DERIVED (root plan, 1 Dec): a kind whose records are somebody's own (its `audience` names people but never `anyone`) stands
@@ -140,6 +145,17 @@ function run() {
   const BODIES = ['person', 'item', 'reference', 'record', 'thread', 'question'];
   Object.keys(j.kinds).forEach(k => { const K = j.kinds[k]; if (typeof K.shape === 'string' && K.shape !== 'Card') bad.push(k + ': shape ' + K.shape + ' is not the one card (Card)');
     if (K.shape && BODIES.indexOf(K.bodyAs) < 0) bad.push(k + ': bodyAs ' + K.bodyAs + ' is not one of ' + BODIES.join(', ')); });
+  /* EACH KIND IS ONE THE FACTS NAME (fact `holds`, owner 3 Dec): the site holds only the kinds of thing that fact lists, each for its goal; a
+     kind says which in its `is`, and a kind whose `is` the fact does not list fails. because: holds */
+  const HOLDS = holdsKinds();
+  Object.keys(j.kinds).forEach(k => { const w = (j.kinds[k] || {}).is; if (HOLDS.indexOf(w) < 0) bad.push(k + ': is ' + JSON.stringify(w) + ', no kind the fact `holds` names (' + HOLDS.join(', ') + ')'); });
+  /* ONE RECORD SHAPE (fact `holds`: each thing has the same parts, its words, the goal it is for, those it is for, and a time if it has one): every
+     kind says its goal (`is`) and those it is for (`audience`), and no kind keeps two columns for one shared part (two names, or two times): the
+     shared one says it. because: holds */
+  const PART = { words: ['name', 'title', 'heading', 'label'], time: ['start', 'date', 'at', 'when', 'time', 'datetime', 'starts'] };
+  Object.keys(j.kinds).forEach(k => { const K = j.kinds[k] || {}, cols = [].concat((K.sheet || {}).columns || []);
+    if (!('audience' in K)) bad.push(k + ': says no one it is for (`audience`), a part every thing has (holds)');
+    Object.keys(PART).forEach(p => { const h = cols.filter(c => PART[p].indexOf(c) >= 0); if (h.length > 1) bad.push(k + ': ' + h.join(' and ') + ' both keep its ' + p + ', one shared part (holds)'); }); });
   const E = endsOf(j.kinds || {}); E.none.forEach(k => bad.push(k + ': no end derived from its fields or links (persons: a person does things for an end)'));
   if (bad.length) throw new Error('kinds: FAILED\n  ' + bad.join('\n  '));
   const want = '/* @family. — js/kinds.js: WRITTEN BY tools/kinds.js FROM data/settings/kinds.json; edit that. */\n'
@@ -159,7 +175,7 @@ function run() {
   if (have !== want) fs.writeFileSync(file, want);
   return have !== want;
 }
-module.exports = { run, endsOf, fieldEndsOf, servesOf, factsTeaching, ENDS };
+module.exports = { run, holdsKinds, endsOf, fieldEndsOf, servesOf, factsTeaching, ENDS };
 main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the doors derived from each kind audience'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**"], "writes": ["js/kinds.js"]};

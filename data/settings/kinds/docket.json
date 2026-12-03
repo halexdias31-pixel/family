@@ -1,4 +1,5 @@
 {
+ "is": "task",
  "actions": [
   {"name":"dk-qadd","icon":"plus","label":"Add task","cls":"is-submit","audience":["signedIn"]},
   {"name":"dk-qevent","icon":"flag","label":"Add event","audience":["signedIn"]},
