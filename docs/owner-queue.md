@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 3 Dec: booking on the site is instant: agreement and payment happen outside the site, and he usually books on the client's behalf. So no booking stages and no Request/Accept/Decline/Withdraw/Pay: making a booking books it at once, and a booking stops only when cancelled (axioms.json `book-at-once`).
 - [ ] 3 Dec: some Docket items never get completed (done again and again); answering "Did you…?" for one records the answer and leaves the item there, ready again at once ("it unticks itself"), from the brute facts. Refinement of `persons`: the body "needs food, rest and movement again and again, with no end (that is, after each time it has one of them, it needs it a next time), so a person does some things again and again for all the time they have a body." Derived: a Docket item marked `again` (the person taps No end / It ends on the item; backend docketAgain) is answered without being closed, each answer kept with its time (js/learn.js learnHabit_); checked by tools/consequences.js c:no-end. Wikidata senses for "end" and "again" not yet pinned (the lookup was rate-limited).
 - [ ] 2 Dec: unpack the brute facts' words like SI base and derived units: axioms.json gains `base` (undefined words) and `words` (each derived word defined once in base and earlier words); every fact uses only those (tools/base-words.js in CI); `because:` may cite word:<word> (tools/because.js).
 - [ ] 2 Dec: "A person picks their own way through to what they want; the site never picks for them, it only shows what follows from what they chose." Added to `should`; Next no longer re-asks wrong answers on wrap-around (js/shell.js); a person's own past answers stay on their cards.
@@ -109,8 +110,8 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 - 11+ exam date (3 Dec): no single public date exists for the site's area (London): each borough or consortium sets its own (Bexley council: 2–10 Sep 2026; Sutton SET: 15 Sep 2026; London 11+ Consortium, independent: 27 Nov–3 Dec 2026). Which boroughs or schools should the site follow? Until then settings.json calendar.exams holds no 11+ date (no guessed one).
 - ~~Role words: Admin, Tutor, Client, Student, Contact?~~ Derived (3 Dec, from `should`: each word in one sense): each role's word is its fact's (keeper, teacher, look after, child, person; tools/lib/roles-derive.js); stored role cells rewritten by access job roles-words-3dec; roles-same 0 differences.
 - Travel times: how many days ahead the travel-time lookup looks (now 15, an owner-chosen fortnight; backend/post-booking.gs)?
-- Booking status words: are a place's four states Waiting, Agreed, Paying, Booked (backend/constants.gs OPTION_DEFAULTS.participant_status)?
-- Booking action words: are the choices Request, Accept, Decline, Withdraw, Pay (OPTION_DEFAULTS.action)?
+- ANSWERED 3 Dec (axioms.json `book-at-once`: no stages, a booking is booked at once): Booking status words: were a place's four states Waiting, Agreed, Paying, Booked (backend/constants.gs OPTION_DEFAULTS.participant_status)?
+- ANSWERED 3 Dec (`book-at-once`: only make and cancel): Booking action words: were the choices Request, Accept, Decline, Withdraw, Pay (OPTION_DEFAULTS.action)?
 - Focus words: what a tutor teaches or a venue suits, now Academic, Sporty, Other (OPTION_DEFAULTS.focus)?
 - Qualification emails read by Apps Script (Gmail + Drive OCR, owner approves): a new feature needing Gmail/Drive permissions; still wanted?
 - Build on deploy: change the GitHub Pages setting to deploy from a workflow (generated files no longer committed)?
