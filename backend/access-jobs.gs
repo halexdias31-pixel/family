@@ -2,7 +2,7 @@
 const MIGRATIONS = [
   /* RELATIONS, NOT ROLES (owner, 3 Dec): proves every row's relations give the rank its role cell gives; writes nothing. */
   { id: 'relations-same-3dec',
-    proof: () => { const d = relationsDiffer_(); return d.length ? d.length + ' row(s) whose relations give another rank: ' + d.slice(0, 20).join(', ') : ''; },
+    proof: () => { const d = relationsDiffer_(); return d.length ? d.length + ' row(s) whose relations give another rank: ' + d.join(', ') : ''; },
     backups: [],
     retry: true,
     what: 'every person\'s rank, read from their relations (answers for the site, teaches, looks after, is looked after, signs in), matches their role cell; nothing written',
