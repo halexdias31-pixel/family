@@ -7,6 +7,13 @@ const MIGRATIONS = [
     retry: true,
     what: "every step on the owner's Docket made its own task, straight after its item, in order, with its repeat and readings (backup tab first)",
     run: () => docketFlat3DecRun_() },
+  /* ONE TASK KIND, TYPED FIELDS (owner, 3 Dec): his Docket in the typed fields, after the flatten (backup tab first; a re-run a no-op). */
+  { id: 'docket-typed-3dec',
+    proof: () => proofDocketTyped_(),
+    backups: [DK_TYPED_BACKUP],
+    retry: true,
+    what: "every task on the owner's Docket written in the typed fields (one repeat, one list, a time, a link); what does not parse kept as words and named (backup tab first)",
+    run: () => docketTyped3DecRun_() },
   /* RELATIONS, NOT ROLES (owner, 3 Dec): proves every row's relations give the rank its role cell gives; writes nothing. */
   { id: 'relations-same-3dec',
     proof: () => { const d = relationsDiffer_(); return d.length ? d.length + ' row(s) whose relations give another rank: ' + d.join(', ') : ''; },
