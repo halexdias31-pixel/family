@@ -73,9 +73,9 @@ function bookingInboxRun_() {
 /* THE SHEET ROW THAT HOLDS `r`'s cells NOW (its first nine, the booking's), or 0: rows are found by what they hold, never by where they were. */
 function bookingInboxAt_(ib, w, r) {
   const n = ib.getLastRow() - 1, k = x => BOOKING_INBOX_COLS.slice(0, 9).map((_, j) => S(x[j])).join('\u0001');
-  if (n < 1) return 0; // because: persons (sheet rows count from the header, 1)
+  if (n < 1) return 0; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
   const now = ib.getRange(2, 1, n, w).getValues(), i = now.findIndex(x => k(x) === k(r));
-  return i < 0 ? 0 : i + 2; // because: persons (sheet rows count from the header, 1)
+  return i < 0 ? 0 : i + 2; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
 }
 /* A PERSON'S OWN PLACES (their lessons cell), read; never throws. */
 function lessonsPlacesOf_(p) { let c = null; try { c = JSON.parse(S(p && p.lessons)); } catch (e) { c = null; } return c && Array.isArray(c.places) ? c.places : []; }
