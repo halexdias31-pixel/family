@@ -125,8 +125,8 @@ function judge(role, s, path, out) {
   if (role === 'child' && PRICE.test(s.text)) bad('price', '"' + (s.text.match(PRICE) || [])[0] + '"');
 }
 
-/* the site's own loads still in hand (the library's queue, questions in flight): not yet settled */
-const busy = () => !!((typeof LIB === 'object' && LIB && ((LIB.pending && LIB.pending.size) || LIB.timer)) || (typeof LEARN === 'object' && LEARN && LEARN.flying && LEARN.flying.size));
+/* the site's own loads still in hand (the library's queue and slice loads, questions in flight): not yet settled */
+const busy = () => !!((typeof LIB === 'object' && LIB && ((LIB.pending && LIB.pending.size) || LIB.timer)) || (typeof LEARN === 'object' && LEARN && LEARN.flying && LEARN.flying.size) || (typeof LIBQ === 'object' && LIBQ && LIBQ.flying && LIBQ.flying.size));
 async function settle(pg, posts, quick) {
   /* every request answered and every repaint done (no DOM change for a breath), then a longer breath: a change after that moved untapped */
   const muts = () => pg.evaluate(() => window.__walkMuts || 0);
