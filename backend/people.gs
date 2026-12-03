@@ -450,7 +450,7 @@ function pricingRefusal_(me, fields, isAdmin) {
   /* A RATE THAT IS NOT A PRICE (405): a word or a minus; no upper cap (because: keeper). Blank stays allowed — it is the open rate. */
   const rate = S(got('rate_per_hour'));
   if (rate !== '' && !(/^\d*\.?\d+$/.test(rate) && Number(rate) > 0)) {
-    return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: should.no (a refused value quoted only as long as a person needs)w (a refused value quoted short)
+    return 'The rate is pounds an hour, more than 0 — "' + rate.slice(0, TAG_MAX) + '" is not one.'; // because: should.now (a refused value only as long as a person needs)
   }
   const seat = S(got('extra_seat_rate'));
   if (seat !== '' && !(N(seat) >= 0 && N(seat) <= SEAT_RATE_MAX && !isNaN(Number(seat)))) {

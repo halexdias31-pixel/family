@@ -155,7 +155,7 @@ function postLessonRequest_(body, action, began) {
   if (!owner) return jsonOut({ error: 'The request could not be sent: message us instead.' });
   const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
     ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Last lesson', S(body.end)], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
-    ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX)); // because: should.no (each line only as long as a person needs)w (each line kept short)
+    ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX)); // because: should.now (each line only as long as a person needs)
   notify(owner, 'Lesson request: ' + name, 'A family asked for a lesson with no preference of tutor: no tutor is named, so it is unpriced until one takes it.\n\n' + lines.join('\n') + '\n\nReply to them, then add it as a lesson.\n\n— @family.', 'bookings');
   return jsonOut({ success: true, requested: true });
 }

@@ -553,7 +553,7 @@ function healthLog_(body) {
   rows.forEach(r => {
     const rank = S(r && r.rank).toLowerCase();
     addRow(t, { at: new Date(), version: S(r && r.version).replace(/[^\w.-]/g, '').slice(0, TAG_MAX), rank: ROLES_.ranks.indexOf(rank) !== -1 ? rank : ROLES_.guest.rank,
-      device: S(r && r.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX), load_ms: num(r && r.load_ms, 600000), find_ms: num(r && r.find_ms, 600000), // because: should.no (each field only as long as it needs)w (each field kept short)
+      device: S(r && r.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX), load_ms: num(r && r.load_ms, 600000), find_ms: num(r && r.find_ms, 600000), // because: should.now (each field only as long as a person needs)
       long_tasks: num(r && r.long_tasks, 100000), long_ms: num(r && r.long_ms, 6000000), heap_mb: num(r && r.heap_mb, 100000), errors: num(r && r.errors, 10000) });
   });
   return { success: true, logged: rows.length };
