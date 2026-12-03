@@ -125,8 +125,8 @@ function alarm_(what) {
 function alarmFlush() {
   try { quotaToday_(); } catch (err) { /* the hourly look at today's pace must not stop the batch */ }
   /* THE ADMIN-LOAD JOBS, EACH HOUR BY THEMSELVES (owner, 3 Dec: nothing waits on his page load): the one-off jobs (autoMigrate_, each
-     backup-first and self-expiring as on a load) and the keep-booked ones (the docket and booking inboxes) run here too. because: should */
-  try { setupWork_(); } catch (err) { Logger.log('hourly setup: ' + err); }
+     backup-first and self-expiring as on a load) and the keep-booked ones (the docket and booking inboxes) run here too. because: should.auto */
+  try { setupWork_(); } catch (err) { Logger.log('hourly setup: ' + err); } // because: should.auto (a failed run says why by itself)
   const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
   if (!q.length || !to) return null;
   if (!alert_(null, 'keeper', { to: to, name: null, subject: '@family. ' + q.length + ' thing' + (q.length === 1 ? '' : 's') + ' went wrong', body: q.join('\n') + '\n\nAt most one of these emails an hour.' }).email) return null; // the keeper's alarm, its words as before. because: should.private
