@@ -49,7 +49,7 @@ function run() {
   const r2 = ctx.bookingInboxRun_();
   ctx.clearCache();
   const res = ib.v.slice(2).map(r => S(r[10]));
-  if (ib.v.length !== 4 || !/clash|not free/i.test(res[0])) fail.push('a clash was not refused and left: ' + r2);
+  if (ib.v.length !== 4 || !/clash|already teaches/i.test(res[0]) || S(ib.v[2][0]) !== 'Lea Rner' || S(ib.v[2][5]) !== '2026-11-27 16:30') fail.push('a clash was not refused and left with its cells: ' + r2);
   if (!/no learner/.test(res[1] || '')) fail.push('an unknown learner was not refused: ' + r2);
   if (ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).length !== 1) fail.push('a refused row wrote');
   ib.v.push(['lea', 'Two Teach', '', '', 'Online', '2026-11-29 10:00', '60', '', '', '', '']);
@@ -57,6 +57,10 @@ function run() {
   ctx.clearCache();
   const got3 = ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).filter(x => x.tutorId === 'P-T2');
   if (got3.length !== 1 || got3[0].placeId !== 'PL-1') fail.push('a tutor with no places did not book at the keeper\'s "Online": ' + r3);
+  ib.v.push(['lea', 'Two Teach', '', '', 'Online', '2026-11-30 03:00', '60', '', '', '', '']);
+  const r4 = ctx.bookingInboxRun_();
+  ctx.clearCache();
+  if (ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).filter(x => x.tutorId === 'P-T2').length !== 2) fail.push('a tutor with no timetable was refused at a time agreed outside the site: ' + r4);
   if (sent.length) fail.push('an inbox booking sent something (the keeper tells them himself): ' + sent.join(', '));
   return fail;
 }
