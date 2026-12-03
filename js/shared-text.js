@@ -33,3 +33,9 @@ function rulesSane_(v) {
     .slice(-RULES_HIST_MAX).map(h => ({ id: String(h.id), was: h.was, to: h.to, at: String(h.at || '').slice(0, new Date(0).toISOString().length) })); // because: world:standards (an ISO 8601 instant)
   return { set: set, hist: hist };
 }
+
+/* ONE ID FORMAT (owner, 3 Dec): every new record's id comes from here, on both sides: its prefix, the time, a count within this run and a
+   random tail, so two made in one millisecond are never the same id. Ids already stored keep their old forms and are read as they are;
+   no stored id is renamed, and no id is shown. tools/one-id.js keeps every other id maker out. because: should */
+let NEW_ID_N_ = 0;
+function newId_(prefix) { return (prefix || '') + Date.now().toString(36) + (NEW_ID_N_++).toString(36) + Math.floor(Math.random() * 1679616).toString(36); }

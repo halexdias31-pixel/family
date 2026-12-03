@@ -1355,7 +1355,7 @@ function adminParentsSet_(child, want) {
     const had = fam.rows.find(f => S(f.child_id) === cid && S(f.parent_id) === pid);
     if (had && norm(had.state) === 'accepted') return;
     if (had) { setCells(fam, had, { state: 'accepted', answered_on: new Date() }); return; }
-    addRow(fam, { link_id: 'F' + Date.now() + '-' + i, parent_id: pid, child_id: cid,
+    addRow(fam, { link_id: newId_('F'), parent_id: pid, child_id: cid,
       child_typed: '', state: 'accepted', asked_on: new Date(), answered_on: new Date() });
   });
   return true;

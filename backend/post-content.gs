@@ -142,7 +142,7 @@ function postClaudeNoteAdd_(body, action, began) {
       if (!note) out = { error: 'Write what should change first.' };
       else if (!item) out = { error: 'Which widget? Nothing was sent.' };
       else {
-        const id = 'N-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+        const id = newId_('N-');
         addRow(t, { note_id: id, made_at: new Date(), made_by: S(me.person_id), column: S(body.column).trim().slice(0, TAG_MAX),
                     item_id: item, item_label: S(body.itemLabel).trim().slice(0, NOTE_MAX), note: note, status: 'open', done_at: '' });
         out = { success: true, id: id };

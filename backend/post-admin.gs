@@ -78,7 +78,7 @@ function postApplyTeach_(body, action, began) {
     else if (t.rows.some(x => S(x.person_id) === S(me.person_id) && APPLICATION_OPEN.indexOf(norm(x.status) || 'new') !== -1)) {
       out = { error: 'Your application is already with us — we will be in touch.', why: 'already' };
     } else {
-      addRow(t, Object.assign({ application_id: 'A-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      addRow(t, Object.assign({ application_id: newId_('A-'),
         at: new Date(), person_id: S(me.person_id), status: 'new', status_at: '' }, f));
       out = { success: true };
     }

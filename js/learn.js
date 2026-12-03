@@ -274,7 +274,7 @@ document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefaul
 function learnKeep_(t, x) {
   const tr = LEARN.tried[t];
   if (!USER || !USER.personId || !tr) return;
-  const id = Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0'); /* the backend's SUBMISSION_ID shape. because: word:derive (least work: a copy is work that helps nobody) */
+  const id = newId_('s'); /* newId_, as the backend's SUBMISSION_ID takes it. because: word:derive (least work: a copy is work that helps nobody) */
   api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
     items: [{ id, key: t, answer: tr.given, verdict: tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons */
 }
@@ -342,7 +342,7 @@ function dkDid_(t) {
   if (!x || !t) return;
   const p = pickKey_(x);
   if (LEARN.tried[t]) { delete DK_HOLD[p]; delete LEARN.tried[t];
-    if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: Date.now() + '-' + Math.random().toString(36).slice(2, 8).padEnd(3, '0'), key: t, answer: text_('dk-did'), verdict: 'back', at: Date.now(), label: x.title || t }] }).catch(() => null); }
+    if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: text_('dk-did'), verdict: 'back', at: Date.now(), label: x.title || t }] }).catch(() => null); }
   else { const said = text_('dk-did'); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); DK_HOLD[p] = t; }
   paint();
 }

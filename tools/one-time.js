@@ -20,4 +20,4 @@ if (process.argv.indexOf('--prove') !== -1) {
 const bad = [].concat(...files.map(f => scan(f, fs.readFileSync(path.join(ROOT, f), 'utf8'))));
 if (bad.length) { console.log('one-time: keep times ISO and write them for a person only through fmtWhen_:\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log('one-time: ' + files.length + ' files, one unit of time, words only by fmtWhen_');
-// @check (tools/check.js runs it in CI)
+// @check --prove (tools/check.js runs it in CI)
