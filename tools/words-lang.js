@@ -16,37 +16,52 @@ const KAIKKI = 'https://kaikki.org/dictionary/English/meaning/'; // because: wor
 const BATCH = 80; // because: world:wikidata (a query's VALUES list kept well under the service's 60 s limit)
 const lemmaOf = s => (typeof s === 'string' && !/[{}]/.test(s) && /^[\p{L}][\p{L} '’-]*$/u.test(s.trim()) && s.trim().split(/\s+/).length <= 3) ? s.trim().toLowerCase() : null;
 const lit = s => '"' + s.replace(/["\\]/g, '\\$&') + '"@en';
+/* A LANGUAGE AS SPOKEN IN ONE COUNTRY (a BCP 47 locale such as pt-BR; owner, 3 Dec: his Portuguese is Brazilian): its base language's
+   lexemes, preferring the lemma or label the source tags with the locale, and a Wiktionary translation tagged with its country (CLDR's
+   English name for the region, Intl.DisplayNames); one tagged with another country only is never taken. because: world:wikidata, world:wiktionary */
+const baseOf = l => String(l).split('-')[0].toLowerCase(), regionOf = l => String(l).split('-')[1] || '';
+const REGION_NAMES = (() => { const d = new Intl.DisplayNames(['en'], { type: 'region' }), o = new Set(), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for (const a of A) for (const b of A) { try { const n = d.of(a + b); if (n && n !== a + b) o.add(n); } catch (e) { /* not a region */ } } return o; })();
+const regionName = l => { const r = regionOf(l); return r ? new Intl.DisplayNames(['en'], { type: 'region' }).of(r.toUpperCase()) : ''; };
 
-async function ask(lemmas, item) {
-  const code = Object.keys(LANG_ITEM).find(k => LANG_ITEM[k] === item);
-  const q = 'SELECT ?en ?s ?cat ?t ?ti WHERE { VALUES ?en {' + lemmas.map(lit).join(' ') + '} ?l dct:language wd:' + LANG_ITEM.en +
+async function ask(lemmas, lang) {
+  const code = baseOf(lang), item = LANG_ITEM[code], loc = lang.toLowerCase(), tags = '"' + code + '"' + (loc !== code ? ', "' + loc + '"' : '');
+  const q = 'SELECT ?en ?s ?cat ?tl ?t ?ti WHERE { VALUES ?en {' + lemmas.map(lit).join(' ') + '} ?l dct:language wd:' + LANG_ITEM.en +
     '; wikibase:lemma ?en; wikibase:lexicalCategory ?cat; ontolex:sense ?s. OPTIONAL { ?s wdt:P5972 ?ts. ?tl ontolex:sense ?ts; dct:language wd:' + item +
-    '; wikibase:lemma ?t } OPTIONAL { ?s wdt:P5137 ?it. ?it rdfs:label ?ti FILTER(lang(?ti) = "' + code + '") } }';
+    '; wikibase:lemma ?t FILTER(lang(?t) IN (' + tags + ')) } OPTIONAL { ?s wdt:P5137 ?it. ?it rdfs:label ?ti FILTER(lang(?ti) IN (' + tags + ')) } }';
   const r = await fetch(ENDPOINT + '?query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'family-site-build/1.0 (static site build)' } });
   if (!r.ok) throw new Error('wikidata ' + r.status);
-  return (await r.json()).results.bindings;
+  /* one word per translation lexeme (or item): the locale's own lemma or label where the source has one, else the base language's */
+  const best = new Map(), rank = x => (x && x['xml:lang'] && x['xml:lang'].toLowerCase() === loc ? 2 : x ? 1 : 0);
+  for (const b of (await r.json()).results.bindings) { const k = [b.en.value, b.s.value, b.cat.value, b.tl ? b.tl.value : ''].join('|'), o = best.get(k);
+    if (!o) { best.set(k, b); continue; }
+    if (rank(b.t) > rank(o.t)) o.t = b.t; if (rank(b.ti) > rank(o.ti)) o.ti = b.ti; }
+  return [...best.values()];
 }
 
 /* WIKTIONARY'S TRANSLATION TABLES (kaikki.org), for a text Wikidata left in English: taken only when every translation the English
    entry lists into the language, across all its senses and parts of speech, is one and the same word, and no entry is another word's form (else it stays English). */
-async function kaikki(lemma, lang) {
+async function kaikki(lemma, locale) {
+  const lang = baseOf(locale), mine = regionName(locale);
   const r = await fetch(KAIKKI + lemma[0] + '/' + lemma.slice(0, 2) + '/' + encodeURIComponent(lemma) + '.jsonl', { headers: { 'User-Agent': 'family-site-build/1.0 (static site build)' } });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('kaikki ' + r.status);
-  const got = new Set();
+  const got = new Set(), local = new Set();
   for (const line of (await r.text()).split('\n')) {
     if (!line.trim()) continue;
     const e = JSON.parse(line);
     if ((e.senses || []).some(s => s.form_of || s.alt_of || (s.tags || []).includes('form-of'))) return null; // another word's form (found = find's past): its sense is unknown
     for (const t of [...(e.translations || []), ...(e.senses || []).flatMap(s => s.translations || [])])
-      if ((t.code === lang || t.lang_code === lang) && t.word) got.add(t.word.trim());
+      if ((t.code === lang || t.lang_code === lang) && t.word) { const where = (t.tags || []).filter(g => REGION_NAMES.has(g));
+        if (mine && where.includes(mine)) local.add(t.word.trim()); else if (!where.length || !mine) got.add(t.word.trim()); }
   }
+  for (const w of local) got.add(w);
   return got.size === 1 ? [...got][0] : null;
 }
 
 async function pickAll(lemmas, lang) {
   const senses = {}, found = {};
-  for (let i = 0; i < lemmas.length; i += BATCH) for (const b of await ask(lemmas.slice(i, i + BATCH), LANG_ITEM[lang])) {
+  for (let i = 0; i < lemmas.length; i += BATCH) for (const b of await ask(lemmas.slice(i, i + BATCH), lang)) {
     const en = b.en.value; (senses[en] = senses[en] || new Set()).add(b.s.value);
     const t = b.t ? b.t.value : b.ti && /Q1084$/.test(b.cat.value) ? b.ti.value : null;
     if (t) (found[en] = found[en] || new Set()).add(t);
@@ -66,12 +81,16 @@ const AXIOMS = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/a
 async function bySense(senses, lang) {
   const ids = [...new Set(Object.values(senses).filter(v => /^L\d+-S\d+$/.test(v)))], got = {};
   if (!ids.length) return {};
-  const L = 'dct:language wd:' + LANG_ITEM[lang] + '; wikibase:lemma ?t', q = 'SELECT ?s ?t ?k WHERE { VALUES ?s {' + ids.map(i => 'wd:' + i).join(' ') +
+  const code = baseOf(lang), loc = lang.toLowerCase();
+  const L = 'dct:language wd:' + LANG_ITEM[code] + '; wikibase:lemma ?t', q = 'SELECT ?s ?tl ?t ?k WHERE { VALUES ?s {' + ids.map(i => 'wd:' + i).join(' ') +
     '} { { ?s wdt:P5972 ?ts } UNION { ?ts wdt:P5972 ?s } ?tl ontolex:sense ?ts; ' + L + '. BIND(1 AS ?k) } UNION { ?s wdt:P5137 ?it. ?ts wdt:P5137 ?it. ?tl ontolex:sense ?ts; ' + L +
-    '. BIND(2 AS ?k) } FILTER(lang(?t) = "' + lang + '") }';
+    '. BIND(2 AS ?k) } FILTER(lang(?t) IN ("' + code + '", "' + loc + '")) }';
   const r = await fetch(ENDPOINT + '?query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'family-site-build/1.0 (static site build)' } });
   if (!r.ok) throw new Error('wikidata ' + r.status);
-  for (const b of (await r.json()).results.bindings) { const id = b.s.value.split('/').pop(), k = b.k.value; ((got[id] = got[id] || {})[k] = got[id][k] || new Set()).add(b.t.value); }
+  const best = new Map(); /* one lemma per lexeme: the locale's own where it has one */
+  for (const b of (await r.json()).results.bindings) { const key = b.s.value + '|' + b.k.value + '|' + b.tl.value, o = best.get(key);
+    if (!o || (b.t['xml:lang'] || '').toLowerCase() === loc) best.set(key, b); }
+  for (const b of best.values()) { const id = b.s.value.split('/').pop(), k = b.k.value; ((got[id] = got[id] || {})[k] = got[id][k] || new Set()).add(b.t.value); }
   const out = {};
   for (const [w, id] of Object.entries(senses)) { const g = got[id] || {}, one = [g[1], g[2]].find(x => x && x.size === 1); if (one && !(g[1] && g[1].size > 1)) out[w] = [...one][0]; }
   return out;
@@ -114,7 +133,7 @@ function onScreen(factsLang) {
 async function run() {
   const all = {}, facts = {};
   for (const lang of WJ.languages || []) {
-    if (!LANG_ITEM[lang]) throw new Error('words-lang: no Wikidata item for language ' + lang + ' (add it to LANG_ITEM)');
+    if (!LANG_ITEM[baseOf(lang)]) throw new Error('words-lang: no Wikidata item for language ' + lang + ' (add it to LANG_ITEM)');
     const file = path.join(ROOT, 'data/settings/words.' + lang + '.json');
     let words, fl;
     try { ({ words, facts: fl } = await one(lang)); writeIfChanged(file, JSON.stringify({ _about: 'BUILT by tools/words-lang.js from Wikidata lexemes; never edit, never committed.', because: 'world:wikidata', words, facts: fl }, null, 1) + '\n'); }

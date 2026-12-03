@@ -17,6 +17,16 @@ function postSavePerson_(body, field, value) {
   return jsonOut({ success: true });
 }
 
+/* THE LANGUAGE A PERSON READS, chosen in their own settings (js/shell.js langPart_) and kept on their own record's `language`, once:
+   only a BCP 47 tag (en, pt-BR), stored lower-case as the sign-in reply sends it. because: persons (each reads best in their own language) */
+function postSetLanguage_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
+  const l = S(body.language).trim().toLowerCase();
+  if (!/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/.test(l) || l.length > TAG_MAX) return jsonOut({ error: 'That is not a language.', why: 'bad-language' });
+  return postSavePerson_({ personId: S(me.person_id) }, 'language', l);
+}
+
 /* --- admin: read anyone's profile -------------------------------------------------------- */
 /* ---------- YOUR OWN SETTINGS, READ FRESH § */
 /* ---------- AND YOUR ROLES, WHICH WENT STALE THE SAME WAY § */
