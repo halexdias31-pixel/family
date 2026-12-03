@@ -334,7 +334,7 @@ function dkListPart_(items) {
     const sub = g.when[i] !== undefined ? dkWhen_(g.when[i], now) : '';
     pills.push(dkSayPill_(x, t, dkTitle_(x, now, items) + (sub ? ' · ' + sub : ''), !!tr));
     if (!tr) reads.push(dkReadPart_(x)); });
-  return '<p class="chips" data-dk>' + pills.join(' ') + '</p>' + reads.join('');
+  return '<p class="chips">' + pills.join(' ') + '</p>' + reads.join('');
 }
 /* A SAYING PILL PRESSED: unsaid, the person says I did it (kept with its time) and it is filled at once; filled, taken back. because: persons */
 function dkDid_(t) {

@@ -14,6 +14,14 @@
      form    (owner, 3 Dec) no heading or label over a pill or row (h1–h6, b, strong outside a reading's or question's words; any
              mark in a row that is not a pill); every pill one shape and one size of word; a pill filled exactly when chosen or said
              (aria-pressed), an undo (×) always filled; pill-only rows run on as one; nothing hidden that holds a pill   because: form
+   AND TWO DIRECT ROUTES (owner, 3 Dec: the Docket and an opened question were where the screens broke, and no walk reached them):
+     docket  as keeper, a fixture Docket (a plain task, one with steps and readings, a repeating one, a no-end one, a one-off; neutral names):
+             no facet pill with the list (facet); every task one pill in the one row, nothing else in it, none opened as a card (mould); no
+             answer area (ans); every label a task's own name, then when it can start (label); one tap fills it at once (fill) and it stays
+             filled where it stood, nothing changing places (stay); a tap on a filled one empties it (back); nothing moves after settle
+             (still)                                                                                 because: form+should+persons
+     question  as a child, one question of every subject the library holds, opened by itself: its answer area, a typing box and a drawing
+             surface (answer); no ids, no price, nothing moves after settle                         because: should+persons
    `--prove` breaks the page each way and fails unless each break is caught. Run by checks.yml. */
 'use strict';
 const SB = require('./lib/site-browser.js');
@@ -94,7 +102,7 @@ async function walkRole(role, brk) {
   let screens = 0;
   try {
     await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
-    if (brk) await pg.evaluate(brk);
+    if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
     await pg.evaluate(() => { const b = document.getElementById('banner'); if (b) b.classList.add('hidden'); });
     const restore = st => pg.evaluate(st => { STUFF.filters.splice(0, STUFF.filters.length, ...st.f); STUFF.pick = st.p; STUFF.make = st.m; SIGN.me = st.me; SIGN.step = st.step; paint(); }, st);
     const state = () => pg.evaluate(() => ({ f: STUFF.filters.map(x => Object.assign({}, x)), p: STUFF.pick, m: STUFF.make, me: !!SIGN.me, step: SIGN.step || '' }));
@@ -128,6 +136,112 @@ async function walkRole(role, brk) {
   return { role, screens, out: [...new Set(out)] };
 }
 
+/* THE DOCKET ROUTE: a fixture cell answered to the keeper's docketImport; the Docket opened by tapping the first row's pills until its list shows. */
+const day0 = () => new Date().toISOString().slice(0, 10);
+const DK = { simple: 'Water plants', steps: 'Morning block', rep: 'Tidy desk', again: 'Drink water', once: 'Post letter' };
+const dkCell = () => ({ cycle: ['06:00', '12:00', '18:00'], plans: [{ id: 'pa', name: 'Plan A', files: [] }], lists: [{ name: 'Docket', items: [
+  { id: 'd1', title: DK.simple }, { id: 'd2', title: DK.steps, steps: ['Stretch', 'Read'], tracks: ['2@06:00=pa', '2@12:00=pa', '2@18:00=pa'] },
+  { id: 'd3', title: DK.rep, repeat: '8h' }, { id: 'd4', title: DK.again, again: true }, { id: 'd5', title: DK.once, date: day0() + 'T23:59' }] }] });
+function dkLook() {
+  const s = document.getElementById('s-stuff'), D = [...s.querySelectorAll('[data-do="dk-did"]')], L = D.length ? D[0].parentElement : null;
+  const lab = b => (b ? b.textContent : '').replace(/\s+/g, ' ').trim();
+  return { list: !!L, facet: !!L && !!s.querySelector('[data-do="filter"]'),
+    rows: L ? D.map(b => ({ label: lab(b), pressed: b.getAttribute('aria-pressed') === 'true' })) : [],
+    other: L ? [...L.children].slice([...L.children].indexOf(D[0]), [...L.children].indexOf(D[D.length - 1]) + 1).filter(e => !e.matches('[data-do="dk-did"]')).map(e => lab(e) || e.tagName.toLowerCase()) : [],
+    ans: !!s.querySelector('.ans,.ans-box,.ans-pad'), card: !!s.querySelector('article.card'), notice: SHARED_SETTINGS.noticeMs };
+}
+async function docketRoute(brk) {
+  const out = [], posts = { n: 0 }, at = ' — keeper: Docket';
+  const pg = await SB.open({ as: 'admin', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN,
+    answer: q => { if (q && q.action === 'docketImport') return { success: true, todo: dkCell() }; if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
+  const bad = (k, m) => out.push(k + ': ' + m + at);
+  try {
+    await pg.waitForFunction(() => stuffItemsBuild_().some(x => x.kind === 'docket'), null, { timeout: 15000, polling: 200 });
+    await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
+    if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
+    const dk = () => pg.evaluate(dkLook);
+    for (let i = 0; i < 6 && !(await dk()).list; i++) await pg.evaluate(i => { STUFF.filters.length = 0; STUFF.pick = ''; paint();
+      const b = document.querySelectorAll('#s-stuff p.chips button[data-do="filter"]')[i]; if (b) b.click(); }, i);
+    let { s, moved } = await settle(pg, posts); let d = await dk();
+    if (!d.list) { bad('docket', 'no pill opens the Docket'); return { role: 'docket', screens: 0, out }; }
+    /* FORM (owner, 3 Dec): every task the same pill, all in the one row, no facet; its own name, then when it can start; a tap fills it where it
+       stands and nothing moves after; a tap on a filled one empties it; a task with steps or readings is tapped the same way. */
+    const T = Object.values(DK), name = l => T.find(t => l === t || l.indexOf(t + ' · ') === 0) || '';
+    const rules = (s, d, path) => { judge('keeper', s, ['Docket'].concat(path), out);
+      if (d.facet) bad('facet', 'a facet pill stands with the list');
+      if (d.ans) bad('ans', 'a task shows the learning answer area' + (path.length ? ' (' + path.join(' › ') + ')' : ''));
+      d.other.forEach(o => bad('mould', '"' + o + '" in the Docket row is not a task pill'));
+      if (d.card) bad('mould', 'a task opened as a card');
+      d.rows.forEach(r => { if (!name(r.label)) bad('label', '"' + r.label + '" is not a task\'s name'); }); };
+    rules(s, d, []); if (moved) bad('still', 'the Docket changed with no tap');
+    if (d.rows.length !== T.length) bad('mould', d.rows.length + ' of ' + T.length + ' tasks are pills in the row');
+    const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-do="dk-did"]')].find(b => { const t = b.textContent.trim(); return t === l || t.indexOf(l + ' · ') === 0; }); if (b) b.click(); return !!b; }, l);
+    const row = (d, l) => d.rows.findIndex(r => name(r.label) === l);
+    const order = d => d.rows.map(r => name(r.label)).join('|'), o0 = order(d);
+    for (const l of T) {
+      const i0 = row(d, l); await tap(l); await pg.waitForTimeout(60); d = await dk();
+      if (!(d.rows[row(d, l)] || {}).pressed) bad('fill', '"' + l + '" is not filled at once');
+      ({ s, moved } = await settle(pg, posts)); await pg.waitForTimeout(d.notice + 400); d = await dk();
+      if (row(d, l) !== i0 || !(d.rows[i0] || {}).pressed) bad('stay', '"' + l + '" did not stay filled where it stood');
+      if (moved) bad('still', 'the Docket changed after the tap on "' + l + '" settled'); rules(s, d, [l]);
+    }
+    if (order(d) !== o0) bad('stay', 'the tasks changed places');
+    for (const l of [DK.simple, DK.again]) { await tap(l); await pg.waitForTimeout(60); d = await dk();
+      if ((d.rows[row(d, l)] || {}).pressed) bad('back', 'a tap on the filled "' + l + '" does not empty it'); }
+    return { role: 'docket', screens: 4, out: [...new Set(out)] };
+  } catch (e) { out.push('walk: docket stopped: ' + String(e.message || e).split('\n')[0]); return { role: 'docket', screens: 0, out }; }
+  finally { await pg.close(); }
+}
+
+/* THE QUESTION ROUTE: as a child, each subject's first slice fetched and a plain question in it chosen (a typed answer, the words the fixture answers: no real text). */
+async function questionRoute(brk) {
+  const out = [], posts = { n: 0 };
+  const pg = await SB.open({ as: 'child', answer: q => { if (q && q.action === 'item' && q.door === 'get') { const items = {};
+    (q.ids || []).forEach(t => { items[t] = { html: '<p>What is two and two?</p>', lead: '<p>Count.</p>', answer: '4', accept: '4|four', choices: '3|4', choice_right: '4' }; }); return { success: true, items }; } return null; } });
+  let n = 0;
+  try {
+    await pg.waitForFunction(() => LEARN.index && Array.isArray(LEARN.index.slices), null, { timeout: 20000, polling: 200 });
+    await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== "data-walk").length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
+    if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
+    const subs = await pg.evaluate(() => [...new Set(LEARN.index.slices.map(x => x.subject))]);
+    for (const sub of subs) {
+      const at = ' — child: ' + sub + ' › a question';
+      await pg.evaluate(sub => { const i = LEARN.index.slices.findIndex(x => x.subject === sub); window.__slice = '';
+        if (LEARN.slices[i] && !LEARN.slices[i].coming) { window.__slice = sub; return; }
+        LEARN.slices[i] = { rows: [], coming: true }; learnGet_(LEARN.index.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; window.__slice = sub; }); }, sub);
+      await pg.waitForFunction(sub => window.__slice === sub, sub, { timeout: 20000, polling: 50 });
+      const ok = await pg.evaluate(sub => { const qs = stuffItemsBuild_().filter(x => learnAsk_(x) && x.subject === sub), q = qs.find(x => /^html( lead)?( answer)?( accept)?$/.test(x.lib_has)) || qs[0]; if (!q) return false;
+        STUFF.filters.length = 0; STUFF.pick = pickKey_(q); paint(); return true; }, sub);
+      if (!ok) { out.push('answer: no question of ' + sub + ' opens' + at); continue; }
+      await pg.waitForFunction(() => !!document.querySelector('#s-stuff .ans-box') || !LEARN.flying.size, null, { timeout: 5000, polling: 50 }).catch(() => {});
+      const { s, moved } = await settle(pg, posts); n++;
+      const a = await pg.evaluate(() => ({ box: !!document.querySelector('#s-stuff article.card .ans-box'), pad: !!document.querySelector('#s-stuff article.card svg.ans-pad') }));
+      if (!a.box || !a.pad) out.push('answer: the question has no ' + (!a.box ? 'typing box' : 'drawing surface') + at);
+      if (moved) out.push('still: the question changed with no tap' + at);
+      judge('child', s, [sub, 'a question'], out);
+    }
+  } catch (e) { out.push('walk: questions stopped: ' + String(e.message || e).split('\n')[0]); }
+  finally { await pg.close(); }
+  return { role: 'questions', screens: n, out: [...new Set(out)] };
+}
+
+/* A BREAK AFTER EVERY PAINT (the routes' faults). */
+const after = f => 'const was = paint; paint = (...a) => { was(...a); (' + f + ')(); };';
+const ROUTE_BREAKS = [
+  { route: 'docket', kind: 'facet', name: 'a facet pill with the Docket', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.insertAdjacentHTML('beforebegin', '<button type="button" data-do="filter">Maths</button> '); }) },
+  { route: 'docket', kind: 'mould', name: 'a task out of the mould', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.insertAdjacentHTML('afterend', ' <a href="#x">more</a>'); }) },
+  { route: 'docket', kind: 'ans', name: 'an answer area on a task', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.parentElement.insertAdjacentHTML('afterend', '<div class="ans"><input class="ans-box"></div>'); }) },
+  { route: 'docket', kind: 'label', name: 'a broken label', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.textContent = 'dk-did-pill'; }) },
+  { route: 'docket', kind: 'fill', name: 'a said task not filled', js: after(() => document.querySelectorAll('[data-do="dk-did"]').forEach(b => b.setAttribute('aria-pressed', 'false'))) },
+  { route: 'docket', kind: 'stay', name: 'a said task moved first', js: after(() => { const D = [...document.querySelectorAll('[data-do="dk-did"]')]; if (D.length) [...D].filter(r => r.getAttribute('aria-pressed') === 'true').reverse().forEach(r => D[0].before(r)); }) },
+  { route: 'docket', kind: 'back', name: 'no taking back', js: 'const wasDid = dkDid_; dkDid_ = t => { if (LEARN.tried[t]) return; wasDid(t); };' },
+  { route: 'docket', kind: 'still', name: 'the Docket moving by itself', js: after(() => setTimeout(() => { const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>late</p>'); }, 400)) },
+  { route: 'questions', kind: 'answer', name: 'no drawing surface', js: after(() => document.querySelectorAll('svg.ans-pad').forEach(e => e.remove())) },
+  { route: 'questions', kind: 'id', name: 'an id on a question', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('afterbegin', '<b>Q-AQA-7402-1806-2-011</b>'); }) },
+  { route: 'questions', kind: 'price', name: 'a price to a child', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('beforeend', '<p>£30 a lesson</p>'); }) },
+  { route: 'questions', kind: 'still', name: 'a question moving by itself', js: after(() => setTimeout(() => { const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>late</p>'); }, 400)) },
+];
+
 const BREAKS = [
   { name: 'a raw id as a pill', kind: 'id', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" data-do="unpick">P-1MA1-1705-1H</button>'); }; } },
   { name: 'two pills one name', kind: 'twin', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" data-do="unpick">Lesson</button> <button type="button" data-do="unpick">Lesson</button>'); }; } },
@@ -150,13 +264,20 @@ const BREAKS = [
   const t0 = Date.now(); let fail = 0;
   if (prove) {
     process.env.WALK_CAP = process.env.WALK_CAP || '3';
-    for (const b of BREAKS) {
+    const pick = process.env.WALK_BREAK || '';
+    for (const b of BREAKS.filter(b => !pick || b.name.includes(pick))) {
       const r = await walkRole(only || 'teacher', b.js);
       const hit = r.out.some(l => l.startsWith(b.kind + ':'));
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.name); if (!hit) fail = 1;
     }
+    for (const b of ROUTE_BREAKS.filter(b => !pick || b.name.includes(pick))) {
+      const r = await (b.route === 'docket' ? docketRoute : questionRoute)(b.js);
+      const hit = r.out.some(l => l.startsWith(b.kind + ':'));
+      console.log((hit ? 'caught   ' : 'MISSED   ') + b.route + ': ' + b.name + (hit ? '' : ' (' + r.out.join('; ') + ')')); if (!hit) fail = 1;
+    }
   } else {
-    const rs = await SB.pool(Object.keys(ROLES).filter(r => !only || r === only), 5, r => walkRole(r));
+    const jobs = Object.keys(ROLES).concat('docket', 'questions').filter(r => !only || r === only);
+    const rs = await SB.pool(jobs, jobs.length, r => (r === 'docket' ? docketRoute() : r === 'questions' ? questionRoute() : walkRole(r)));
     for (const r of rs) { console.log(r.role + ': ' + r.screens + ' screens, ' + r.out.length + ' broken'); r.out.forEach(l => console.log('  ' + l)); if (r.out.length) fail = 1; }
   }
   console.log('screen-walk: ' + Math.round((Date.now() - t0) / 1000) + 's');
