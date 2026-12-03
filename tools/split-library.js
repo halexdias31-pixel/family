@@ -28,7 +28,7 @@ function levelOf(c) {
   return ex && STAGES.filter(x => SCHOOL.exams[x] === ex).length === 1 ? ex : s;
 }
 function split(rows, status) {
-  const cards = new Map(), slices = {}, held = new Set();
+  const cards = new Map(), slices = {}, held = new Set(), tops = {};
   rows.forEach(r => { if (!r || r.kind !== 'document') return; const lv = r.level ? '' : levelOf(r);
     cards.set(r.paper_id, lv ? Object.assign({}, r, { level: lv }) : r); });
   rows.forEach(r => {
@@ -40,15 +40,21 @@ function split(rows, status) {
     s.rows.push(r);
     if (status[r.row_id]) s.status[r.row_id] = status[r.row_id];
     if (String(r.active) === 'True' && r.kind === 'question') held.add(r.paper_id);
+    /* A PAPER IS ABOUT ITS QUESTIONS' TOPICS (owner, 3 Dec: topic before paper): each card lists, as places in index.topics, the topic each
+       of its questions is written for (its first), so Find can ask the topic before any slice is fetched. because: persons */
+    const t = String(r.active) === 'True' && String(r.topics || '').split(',')[0].trim();
+    if (t && cards.has(r.paper_id)) (tops[r.paper_id] = tops[r.paper_id] || new Set()).add(t);
   });
-  return { cards: [...cards.values()], held: [...held].sort(), slices };
+  const topics = [...new Set([].concat(...Object.values(tops).map(x => [...x])))].sort();
+  cards.forEach((c, id) => { if (tops[id]) cards.set(id, Object.assign({}, c, { tops: [...tops[id]].map(t => topics.indexOf(t)) })); });
+  return { cards: [...cards.values()], held: [...held].sort(), slices, topics };
 }
 function run() {
   const rows = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/questions.json'), 'utf8'));
   let status = {}; try { status = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/question-status.json'), 'utf8')).status || {}; } catch (e) { /* none yet */ }
-  const { cards, held, slices } = split(rows, status);
+  const { cards, held, slices, topics } = split(rows, status);
   fs.rmSync(OUT, { recursive: true, force: true });
-  const index = { cards, held, slices: [] };
+  const index = { cards, held, slices: [], topics };
   Object.values(slices).forEach(s => {
     const body = JSON.stringify({ rows: s.rows, status: s.status });
     fs.mkdirSync(path.dirname(path.join(ROOT, s.file)), { recursive: true });

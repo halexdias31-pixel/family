@@ -7,6 +7,14 @@
   "active": false
  },
  {
+  "field": "kindEnd",
+  "label": "what-for",
+  "sort_order": 15,
+  "because": "persons+should",
+  "note": "THE FIRST ROW IS THE ENDS (owner, 3 Dec): what each kind is for (tools/kinds.js endsOf), said in should's words (Know, Do again and again, Teach); the kinds nest inside their end, so kindLabel is asked after it and only where an end holds more than one kind. because: persons+should",
+  "active": true
+ },
+ {
   "field": "kindLabel",
   "label": "what-kind",
   "sort_order": 20,

@@ -36,7 +36,8 @@ function learnRows_() {
   if (!ix) return [];
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
   const on = r => String(r.active) !== 'False'; /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
-  const out = (ix.cards || []).filter(on).map(c => Object.assign({}, c, { kind: J.kind }));
+  /* a paper's topics, from their places in index.topics (tools/split-library.js), a list it answers whole. because: persons */
+  const out = (ix.cards || []).filter(on).map(c => Object.assign({}, c, { kind: J.kind }, c.tops ? { topics: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {}));
   LEARN.books.filter(on).forEach(r => out.push(r));
   Object.values(LEARN.slices).forEach(s => (s.rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) out.push(learnJoin_(r, cards.get(r[J.by]))); }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any field its `lib_has` names (a question without its
@@ -52,8 +53,13 @@ function learnWant_(items) {
   const want = [...new Set(items.map(x => ix.at[x.paper_id]).filter(i => i != null))].filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = want.reduce((a, i) => a + ix.slices[i].bytes, 0);
   if (!want.length || sum > big) return;
-  want.forEach(i => { LEARN.slices[i] = { rows: [] }; learnGet_(ix.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; paint(); }); });
+  want.forEach(i => { LEARN.slices[i] = { rows: [], coming: true }; learnGet_(ix.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; paint(); }); });
 }
+/* NOTHING MOVES UNLESS THEY CHOSE IT (owner, 3 Dec: a past paper appeared, then went): while a slice the cards in view need, or the words of
+   the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should */
+const learnComing_ = (items, shown) => { const ix = LEARN.index || {};
+  return items.some(x => { const i = (ix.at || {})[x.paper_id]; return i != null && LEARN.slices[i] && LEARN.slices[i].coming; })
+    || (shown || []).some(x => LEARN.flying.has(learnWire_(x))); };
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnWords_(shown) {
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
