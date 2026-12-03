@@ -1,30 +1,29 @@
-/* NOTICES ARE OFF UNTIL THE PERSON TURNS EACH ON (because: should; nothing moves unless they chose to watch it): the weekly email's default
-   (data/settings/kinds/person.json weekly_email `def`) is false for every role it reaches (backend/constants.gs NOTIFY_KINDS.weekly.roles),
-   and a push goes only to a device the person added themselves (backend/push.gs: no device row, no push). */
+/* NOTICES ARE OFF UNTIL THE PERSON TURNS EACH ON (because: should; the site never chooses for them): every notice a person may turn off
+   (backend/constants.gs NOTIFY_KINDS with a `col`, not `always`) has a default (data/settings/kinds/person.json `def`) of false for every role,
+   and a push goes only to a device the person added themselves (backend/push.gs: no device row, no push). The `always` kinds are the
+   notices a person can not do without (sign-in, security, a booking's state), so they stay. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const defFor = (def, role) => (def && typeof def === 'object' ? (role in def ? def[role] : def['*']) : def);
-function faults(person, constants, push) {
-  const out = [], def = ((person || {}).weekly_email || {}).def;
-  const m = /weekly:\s*\{[^}]*roles:\s*\[([^\]]*)\]/.exec(constants || '');
-  const roles = m ? m[1].split(',').map(s => s.replace(/['"\s]/g, '')).filter(Boolean) : [];
-  if (!roles.length) out.push('NOTIFY_KINDS.weekly has no roles list to check');
-  roles.forEach(r => { if (defFor(def, r) !== false) out.push('weekly_email is on by default for ' + r); });
+const allOff = def => (def && typeof def === 'object' ? Object.values(def).every(v => v === false) : def === false);
+function faults(fields, constants, push) {
+  const out = [], cols = [...(constants || '').matchAll(/col:\s*'(\w+)'/g)].map(m => m[1]);
+  if (!cols.length) out.push('NOTIFY_KINDS has no optional notice to check');
+  cols.forEach(c => { if (!allOff(((fields || {})[c] || {}).def)) out.push(c + ' is on by default for some person'); });
   if (!/if \(!rows\.length \|\|/.test(push || '')) out.push('push.gs no longer refuses a person with no device of their own');
   return out;
 }
 function prove() {
-  const C = "weekly:    { col: 'weekly_email', roles: ['client'], parents: true,", P = 'if (!rows.length || x) return 0;';
-  if (faults({ weekly_email: { def: { client: false, '*': true } } }, C, P).length) throw new Error('notices-off --prove: a good setup was flagged');
-  if (!faults({ weekly_email: { def: true } }, C, P).length) throw new Error('notices-off --prove: weekly on by default was not caught');
-  if (!faults({ weekly_email: { def: false } }, C, 'return 1;').length) throw new Error('notices-off --prove: push without a device was not caught');
+  const C = "weekly: { col: 'weekly_email', roles: ['client'] }, bookings: { col: 'bookings_email', roles: R },", P = 'if (!rows.length || x) return 0;';
+  if (faults({ weekly_email: { def: false }, bookings_email: { def: { client: false } } }, C, P).length) throw new Error('notices-off --prove: a good setup was flagged');
+  if (!faults({ weekly_email: { def: false }, bookings_email: { def: { client: false, '*': true } } }, C, P).length) throw new Error('notices-off --prove: booking emails on for teachers was not caught');
+  if (!faults({ weekly_email: { def: false }, bookings_email: { def: false } }, C, 'return 1;').length) throw new Error('notices-off --prove: push without a device was not caught');
 }
 if (require.main === module) {
   if (process.argv.includes('--prove')) prove();
   const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const f = faults(JSON.parse(rd('data/settings/kinds/person.json')).fields, rd('backend/constants.gs'), rd('backend/push.gs'));
   if (f.length) { console.error(f.join('\n')); process.exit(1); }
-  console.log('notices-off: weekly email and push are off until turned on');
+  console.log('notices-off: every notice a person may turn off is off until turned on');
 }
 module.exports = { faults };
 // @check --prove (tools/check.js runs it in CI)
