@@ -354,7 +354,7 @@ function run() {
     c.checks.forEach(n => {
       if (/^c:/.test(n)) { const f = C[n.slice(2)]; if (!f) return bad.push('docs/root-plan.md:' + c.line + ' names no assertion ' + n);
         if (!(n in ran)) ran[n] = f(); if (ran[n]) bad.push('docs/root-plan.md:' + c.line + ' ' + n + ': ' + ran[n]); }
-      else if (!fs.existsSync(path.join(ROOT, 'tools', n + '.js'))) bad.push('docs/root-plan.md:' + c.line + ' names tools/' + n + '.js, which is gone');
+      else if (!fs.existsSync(path.join(ROOT, 'tools', n + '.js')) && !fs.existsSync(path.join(ROOT, 'tools/checks', n + '.js'))) bad.push('docs/root-plan.md:' + c.line + ' names tools/' + n + '.js, which is gone');
       else if (!ci.has(n)) bad.push('docs/root-plan.md:' + c.line + ' names ' + n + ', which CI does not run');
     });
   });
