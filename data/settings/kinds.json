@@ -136,7 +136,7 @@
   "rules": [
    {
     "kind": "list",
-    "match": "^(qual_\\d+|job_\\d+|lib\\d+_|photo_\\d+)|^video$|^venues_ok$"
+    "match": "^(quals$|lib\\d+_)|^video$|^venues_ok$"
    },
    {
     "kind": "picture",

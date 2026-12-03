@@ -42,7 +42,7 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     teaches: teachesOf_(r).all,
     teachesMain: teachesOf_(r).first,
     teachesSpec: teachesOf_(r).main,
-    /* UP TO TEN, OFF THEIR ROWS OF THE `qualifications` TAB — `qualsList_` in core.gs. § */
+    /* EVERY ONE, OFF THEIR ROWS OF THE `qualifications` TAB — `qualsList_` in core.gs. § */
     quals: qp.map(qualSentence_),
     qualsParts: qp,
     actionText: '▶ Watch Intro',
