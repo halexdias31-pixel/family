@@ -96,6 +96,9 @@ const NOTIFY_KINDS = {
   booked:    { always: true, roles: ['client', 'tutor'],
                label: 'Bookings confirmed or cancelled', note: 'Received, accepted, paid, a tutor leaving, cancelled',
                why: 'each decides whether a session happens, and the door is too late to find out' },
+  /* HIDDEN: THE KEEPER'S OWN ALARMS (nightly.gs): what keeping the site needs, to the keeper's address alone. because: should */
+  keeper:    { always: true, roles: ['admin'], hidden: true,
+               label: 'Site alarms', note: 'Something went wrong on the site', why: 'keeping the site needs it' },
   /* HIDDEN: A TUTOR'S APPLICATION — the owner's notice and the applicant's answer; nobody's card draws it. */
   applied:   { always: true, roles: NOTIFY_ALL_ROLES, hidden: true,
                label: 'Tutor applications', note: 'An application, and the answer to it',

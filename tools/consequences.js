@@ -13,6 +13,8 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+/* newId_, the one id maker (js/shared-text.js), as learn.js finds it on the page. because: should */
+const NEW_ID_JS_ = (rd('js/shared-text.js').match(/let NEW_ID_N_[\s\S]*?\nfunction newId_[^\n]*\n/) || [''])[0];
 const ls = (d, re) => fs.readdirSync(path.join(ROOT, d)).filter(f => re.test(f)).map(f => d + '/' + f);
 const JS = () => ls('js', /\.js$/).map(p => [p, rd(p)]);
 const LAWS = () => JSON.parse(rd('data/settings/laws.json')).laws || {};
@@ -135,7 +137,7 @@ const C = {
     vm.createContext(fe); const F = c => vm.runInContext(c, fe);
     F("var DATA = { submissions: { mine: {} } }, USER = { personId: 'P-S' }, SHARED_SETTINGS = { limits: { cellMax: 5000 }, noticeMs: 1000, days: [[0,'Monday'],[1,'Tuesday'],[2,'Wednesday'],[3,'Thursday'],[4,'Friday'],[5,'Saturday'],[6,'Sunday']] }, ISO_MIN_LEN = 16, ISO_DAY_LEN = 10;"
       + "var KINDS_ = () => ({ docket: { list: { order: {} } } }), text_ = (k, o) => k + (o && o.what ? ':' + o.what : ''), esc = x => String(x), pickKey_ = x => x.kind + ':' + x.id, cardRest_ = x => (x.steps ? [1] : []), cardHides_ = () => [], painted = 0, paint = () => { painted++; }, timers = [], setTimeout = (f, ms) => timers.push([f, ms]);");
-    F(rd('js/shared-time.js')); F(rd('js/learn.js'));
+    F(rd('js/shared-time.js')); F(NEW_ID_JS_); F(rd('js/learn.js'));
     F('var X = Object.assign({ kind: "docket" }, ' + JSON.stringify(items[0]) + '), Y = { kind: "docket", id: "a2", title: "Yy" }, stuffItemsBuild_ = () => [X, Y];');
     /* the Docket is said, never answered: no typing box, no drawing surface, on the list or the chosen item; one circle per row. because: persons */
     if (/ans-box|ans-pad/.test(F('learnAnswerPart_(X) + dkListPart_([X, Y])'))) return 'a Docket item shows the learning answer area';
@@ -160,7 +162,7 @@ const C = {
   'learn-seed': () => { const vm = require('vm'), sentItems = [], fe = { document: { addEventListener() {} }, console: { log() {}, warn() {}, error() {} },
       api: b => { sentItems.push(...JSON.parse(JSON.stringify(b.items || []))); return Promise.resolve({}); } };
     vm.createContext(fe); const F = c => vm.runInContext(c, fe);
-    F("var DATA = { submissions: { mine: {} } }, USER = { personId: 'P-S' }, SHARED_SETTINGS = { limits: { cellMax: 5000 } };"); F(rd('js/learn.js'));
+    F("var DATA = { submissions: { mine: {} } }, USER = { personId: 'P-S' }, SHARED_SETTINGS = { limits: { cellMax: 5000 } };"); F(NEW_ID_JS_); F(rd('js/learn.js'));
     F("LEARN.tried.q1 = { typed: '7', ink: '', given: '7', ok: false }; LEARN.tried.q2 = { typed: '9', ink: '', given: '9', ok: true }; learnKeep_('q1', { name: 'Q1' }); learnKeep_('q2', { name: 'Q2' });");
     if (sentItems.length !== 2) return 'js/learn.js learnKeep_ sent ' + sentItems.length + ' of 2 answers';
     const B = require('./lib/backend-vm.js').book(), ctx = VM(), H = { events_log: ctx.$('ITEM_STORE_KINDS.events.columns'), items: ctx.$('ITEM_STORE_KINDS.items.columns') };
