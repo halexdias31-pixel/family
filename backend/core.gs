@@ -1030,7 +1030,7 @@ function venuesWrites_(p, chosen, venueRows) {
   return out;
 }
 
-/* ---------- QUALIFICATIONS: ROWS ON `qualifications`, FORTY BOXES ON THE FORM § */
+/* ---------- QUALIFICATIONS: ROWS ON `qualifications`, ONE LIST ON THE FORM */
 /* because: world:isced (qualification levels in their ladder order) */
 function qualsList_(r) {
   return ownRows_(TAB.qualifications, r).map(x => {
@@ -1038,39 +1038,26 @@ function qualsList_(r) {
     return { subject: S(x.subject), level: qualLevel_(x.level), board: S(x.institution), grade: S(x.grade),
              received: S(x.completed), spec: spec, teach: spec || TRUE_(x.can_teach) };
   }).filter(q => q.subject || q.level || q.board || q.grade || q.received)
-    /* HIGHEST LEVEL FIRST (owner, 18 Nov: settings.json levels.quals order), the sheet's order within a level, so the cap never drops a degree. */
-    .map((q, i) => [q, i]).sort((a, b) => (qualRank_(a[0].level) - qualRank_(b[0].level)) || (a[1] - b[1])).map(a => a[0]).slice(0, QUAL_MAX);
+    /* HIGHEST LEVEL FIRST (owner, 18 Nov: settings.json levels.quals order), the sheet's order within a level. */
+    .map((q, i) => [q, i]).sort((a, b) => (qualRank_(a[0].level) - qualRank_(b[0].level)) || (a[1] - b[1])).map(a => a[0]); // because: world:isced (the ladder order)
 }
 function qualsOut(r) {
-  const list = qualsList_(r), out = {};
-  for (let i = 1; i <= QUAL_MAX; i++) {
-    const q = list[i - 1] || {};
-    out['qual_' + i] = S(q.subject);
-    out['qual_' + i + '_level'] = S(q.level);
-    out['qual_' + i + '_board'] = S(q.board);
-    out['qual_' + i + '_grade'] = S(q.grade);
-    out['qual_' + i + '_received'] = S(q.received);
-    out['qual_' + i + '_teach'] = q.teach ? 'TRUE' : '';
-    out['qual_' + i + '_spec'] = q.spec ? 'TRUE' : '';
-  }
-  return out;
+  const list = qualsList_(r);
+  return { quals: list.length ? JSON.stringify(list) : '' };
 }
-/* AND THE FORTY BOXES BACK INTO ROWS, EVERY EMPTY SLOT DROPPED — a qualification is a list rather
-   than a slot anybody remembers by position, and the shelf draws the filled ones plus one empty. */
+/* AND THE LIST BACK INTO ROWS, EVERY EMPTY ONE DROPPED; a sent list that is not JSON keeps nothing rather than guessing. */
 function qualsIn(fields) {
-  const yes = v => /^(true|yes|1|✓)$/i.test(S(v));
-  const list = [];
-  for (let i = 1; i <= QUAL_MAX; i++) {
-    const g = k => S(fields['qual_' + i + k]).trim();
-    const q = { subject: g(''), level: g('_level'), institution: g('_board'), grade: g('_grade'),
-                completed: g('_received') };
-    if (!(q.subject || q.level || q.institution || q.grade || q.completed)) continue;
-    const spec = yes(fields['qual_' + i + '_spec']);
+  const yes = v => v === true || /^(true|yes|1|✓)$/i.test(S(v));
+  let sent = [];
+  try { sent = JSON.parse(S(fields.quals) || '[]'); } catch (err) { sent = []; }
+  return (Array.isArray(sent) ? sent : []).map(o => {
+    const g = k => S((o || {})[k]).trim();
+    const q = { subject: g('subject'), level: g('level'), institution: g('board'), grade: g('grade'), completed: g('received') };
+    const spec = yes((o || {}).spec);
     q.teach = spec ? 'TRUE' : 'FALSE';
-    q.can_teach = (!spec && yes(fields['qual_' + i + '_teach'])) ? 'TRUE' : 'FALSE';
-    list.push(q);
-  }
-  return list;
+    q.can_teach = (!spec && yes((o || {}).teach)) ? 'TRUE' : 'FALSE';
+    return q;
+  }).filter(q => q.subject || q.level || q.institution || q.grade || q.completed);
 }
 const QUAL_COLS = SCHEMA.qualifications.filter(c => c !== 'person_id'); /* the tab's own columns, kinds.json ledger. because: word:derive (least work: a copy is work that helps nobody) */
 /* WHAT A TUTOR TEACHES, AS THE CARD PRINTS IT — `Maths (GCSE)` — derived from the ticks rather than kept in a column of its own. § */

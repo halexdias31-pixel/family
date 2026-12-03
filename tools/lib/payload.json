@@ -405,36 +405,6 @@
   {"personId": "P-E2", "title": "Carl Everyclient-Longername", "handle": "carl_kind32", "role": "Client", "image": "pfp:avatar", "avatar": "skin:4|hairColour:0|shirt:5|hair:crop|headwear:cap"}
  ],
  "validations": {
-  "qual_1_level": [
-   "GCSE",
-   "A-Level",
-   "Degree"
-  ],
-  "qual_2_level": [
-   "GCSE",
-   "A-Level",
-   "Degree"
-  ],
-  "qual_3_level": [
-   "GCSE",
-   "A-Level",
-   "Degree"
-  ],
-  "qual_1_board": [
-   "AQA",
-   "Edexcel",
-   "OCR"
-  ],
-  "qual_2_board": [
-   "AQA",
-   "Edexcel",
-   "OCR"
-  ],
-  "qual_3_board": [
-   "AQA",
-   "Edexcel",
-   "OCR"
-  ],
   "teaches_1": [
    "Maths",
    "English",
@@ -444,24 +414,6 @@
    "KS3",
    "GCSE",
    "A-Level"
-  ],
-  "qual_1": [
-   "Maths",
-   "English",
-   "Physics",
-   "Chemistry"
-  ],
-  "qual_2": [
-   "Maths",
-   "English",
-   "Physics",
-   "Chemistry"
-  ],
-  "qual_3": [
-   "Maths",
-   "English",
-   "Physics",
-   "Chemistry"
   ],
   "age_min": [
    "4",
@@ -605,76 +557,7 @@
    "photos"
   ],
   "Qualifications": [
-   "qual_1",
-   "qual_1_level",
-   "qual_1_board",
-   "qual_1_grade",
-   "qual_1_received",
-   "qual_1_teach",
-   "qual_1_spec",
-   "qual_2",
-   "qual_2_level",
-   "qual_2_board",
-   "qual_2_grade",
-   "qual_2_received",
-   "qual_2_teach",
-   "qual_2_spec",
-   "qual_3",
-   "qual_3_level",
-   "qual_3_board",
-   "qual_3_grade",
-   "qual_3_received",
-   "qual_3_teach",
-   "qual_3_spec",
-   "qual_4",
-   "qual_4_level",
-   "qual_4_board",
-   "qual_4_grade",
-   "qual_4_received",
-   "qual_4_teach",
-   "qual_4_spec",
-   "qual_5",
-   "qual_5_level",
-   "qual_5_board",
-   "qual_5_grade",
-   "qual_5_received",
-   "qual_5_teach",
-   "qual_5_spec",
-   "qual_6",
-   "qual_6_level",
-   "qual_6_board",
-   "qual_6_grade",
-   "qual_6_received",
-   "qual_6_teach",
-   "qual_6_spec",
-   "qual_7",
-   "qual_7_level",
-   "qual_7_board",
-   "qual_7_grade",
-   "qual_7_received",
-   "qual_7_teach",
-   "qual_7_spec",
-   "qual_8",
-   "qual_8_level",
-   "qual_8_board",
-   "qual_8_grade",
-   "qual_8_received",
-   "qual_8_teach",
-   "qual_8_spec",
-   "qual_9",
-   "qual_9_level",
-   "qual_9_board",
-   "qual_9_grade",
-   "qual_9_received",
-   "qual_9_teach",
-   "qual_9_spec",
-   "qual_10",
-   "qual_10_level",
-   "qual_10_board",
-   "qual_10_grade",
-   "qual_10_received",
-   "qual_10_teach",
-   "qual_10_spec"
+   "quals"
   ],
   "Jobs": [
    "jobs"

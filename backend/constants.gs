@@ -322,14 +322,9 @@ const PFP_PICTURES = SHARED_SETTINGS.pictures;
 const PFP_AVATAR = 'pfp:avatar';
 const PFP_CHOICES = [PFP_AVATAR].concat(PFP_PICTURES.map(p => 'pfp:' + p));
 
-/* ---------- UP TO TEN QUALIFICATIONS, AS FORTY FORM FIELDS OVER ONE CELL § */
-const QUAL_MAX = 20;
-const QUAL_FIELDS = (() => {
-  const out = [];
-  for (let i = 1; i <= QUAL_MAX; i++) out.push('qual_' + i, 'qual_' + i + '_level', 'qual_' + i + '_board',
-    'qual_' + i + '_grade', 'qual_' + i + '_received', 'qual_' + i + '_teach', 'qual_' + i + '_spec');
-  return out;
-})();
+/* ---------- THE QUALIFICATIONS: ONE FIELD, NO LIMIT (owner, 2 Dec: no limits) — a JSON list, each {subject, level, board, grade, received, teach, spec};
+   kept as rows of the `qualifications` tab (qualsIn/qualsOut in core.gs). */
+const QUAL_FIELDS = ['quals'];
 /* ---------- THE JOBS: ONE FIELD, THE CELL ITSELF (owner, 2 Dec: no limits) — a JSON list, each {role, where, from, to (or "now")}. */
 const JOB_PARTS = KIND_PAGES.person.groups.jobParts;
 const JOB_FIELDS = ['jobs'];
@@ -344,7 +339,7 @@ const PHOTO_FOLDER_PROP = 'TUTOR_PHOTOS_FOLDER';
 const PHOTO_FOLDER_NAME = 'Tutor photos';
 const PHOTO_FILE_MAX_BYTES = 5 * 1024 * 1024;
 /* `_received`, `_teach` AND `_spec` ARE THE THREE THE ITEM GREW, and they replace two pages. § */
-const QUAL_FIELD = /^qual_\d+(_level|_board|_grade|_received|_teach|_spec)?$/;
+const QUAL_FIELD = /^quals$/;
 
 
 /* ---------- A DATE OF BIRTH IS THREE NUMBERS SOMEBODY REMEMBERS, NOT A DATE THEY PICK § */
@@ -547,11 +542,6 @@ const STUDENT_GROUPS = pagesOf_('person', 'student');
 
 /* ONE map: which list in `options` fills a field's dropdown. § */
 const FIELD_OPTIONS = {
-  /* NOT ONE PER SHELF SLOT. § */
-  qual_1: 'subject', qual_2: 'subject', qual_3: 'subject',
-  qual_1_level: 'level', qual_2_level: 'level', qual_3_level: 'level',
-  qual_1_grade: 'grade', qual_2_grade: 'grade', qual_3_grade: 'grade',
-  /* `qual_N_board` HAS NO LIST NOW. § */
   borough: 'borough', city: 'city', town: 'town', focus: 'focus',
   // resources
   subject: 'subject', document_type: 'document_type', key_stage: 'key_stage',
