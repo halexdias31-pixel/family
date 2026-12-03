@@ -30,8 +30,8 @@ function canTakePure_(quals, subject, level, dates, minutes, busy) {
   /* A level held at or above the lesson's (settings levels.quals, highest first: qualRank_); a level either side does not know says nothing. */
   const none = qualRank_(''), atLeast = q => { const a = qualRank_(q.level), b = qualRank_(level); return a === none || b === none || a <= b; };
   if (Q.length && k(subject) && !Q.some(q => k(q.subject) === k(subject) && atLeast(q))) return 'subject';
-  const mins = N(minutes) || 60;
-  if ((dates || []).some(o => { const a = lsMin_(o); return a != null && (busy || []).some(([b, e]) => a < e && b < a + mins); })) return 'clash';
+  const mins = N(minutes) || 60; // because: world (change takes time: a lesson takes its minutes, an hour when none is said)
+  if ((dates || []).some(o => { const a = lsMin_(o); return a != null && (busy || []).some(([b, e]) => a < e && b < a + mins); })) return 'clash'; // because: world+persons (each in a place at a time: a person cannot be in two lessons whose times overlap)
   return '';
 }
 /* THIS TUTOR'S OTHER LESSONS up to `untilDay` (tutorBusyPure_ over the lessons they teach only: their Docket is theirs, not a gate). because: keeper+should */

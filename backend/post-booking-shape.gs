@@ -49,7 +49,7 @@ function lessonShape_(me, body, it, opts) {
      agreed, not a request: who-can-take is not asked of it (the owner's Docket holds those same lessons as events, so it read as busy). */
   const cant = opts && opts.standing ? '' : canTakePure_(qualsList_(tutor), body.subject || it.subject, body.level || it.level, dates, minutes, tutorBusy_(tutor, dates[dates.length - 1]));
   if (cant === 'subject') return { error: personDisplayName(tutor) + ' does not teach that subject at that level.', why: 'not-theirs' };
-  if (cant) return { error: personDisplayName(tutor) + ' already teaches another lesson at that time: choose a time that does not overlap it.', why: 'clash' };
+  if (cant) return { error: personDisplayName(tutor) + ' already teaches another lesson at that time: choose a time that does not overlap it.', why: 'clash' }; // because: keeper+should+persons (the only refusal the world makes: one person in two lessons at once)
   /* THE VENUE AND ROOM HELD TO THEIR DECLARATION (kinds.json booking fields), refused when too long, never cut. */
   /* THE VENUE IS THE PLACE'S, by `placeId` (worked out when shown); typed only when there is no place. */
   const lsVenue = place ? '' : S(body.venue).trim(), lsRoom = S(body.room).trim();
