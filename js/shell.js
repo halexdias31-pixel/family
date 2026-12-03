@@ -135,10 +135,17 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
      so the card itself starts with its fields, each a pill. because: form */
   return '<article class="card">' + (bare ? '' : whole ? (rest.length ? '<p class="chips">' + rest.map(b => '<span class="pill">' + esc(b.text) + '</span>').join(' ') + '</p>' : '') + acts
       : '<p class="chips"><button type="button" data-do="pick" data-k="' + esc(pickKey_(x)) + '">' + h + '</button></p>')
-    + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
-    + cardWords_(x).map(p => '<div class="words">' + (cardMarkup_(x[p]) ? learnHtml_(x[p]) : String(x[p]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('')) + '</div>').join('') /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
-    + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons+should (a person sees clearly only what is large enough) */
-    + learnAnswerPart_(x) + (whole ? dkDidPill_(x) : '') + playPart_(x) + '</article>'; };
+    + cardParts_(x, pics) + (whole ? dkDidPill_(x) : '') + playPart_(x) + '</article>'; };
+/* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
+   fields its `lib_has` names, its pictures, then the answer place; what marks it only once answered. A part an earlier one already shows (a
+   figure the stem draws, the figure the drawing surface lies over) is not drawn again. because: form */
+const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.before || [], after = P.after || [], ans = learnAnswerPart_(x), shown = [];
+  const rank = f => (B.indexOf(f) === -1 ? B.length : B.indexOf(f)), done = !!LEARN.tried[learnKeyOf_(x)];
+  const fields = (x.html ? ['html'] : []).concat(cardWords_(x), pics.filter(p => after.indexOf(p) === -1)).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
+  const draw = f => { const h = cardMarkup_(x[f]) ? learnHtml_(x[f]) : String(x[f]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('');
+    if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
+    shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? '<figure class="fig">' + h + '</figure>' : '<div class="words">' + h + '</div>'; };
+  return fields.map(draw).join('') + ans + (done ? after.filter(f => x[f] != null && x[f] !== '' && sees_(x, f)).map(draw).join('') : ''); }; /* because: form */
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should */ const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(properName_))];

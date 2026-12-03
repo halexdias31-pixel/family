@@ -176,8 +176,15 @@ function learnDrawOk_(x, ink) {
   const S = String(ink).split(';').filter(Boolean).map(s => s.split(' ').map(p => G.at(p.split(',').map(Number))));
   return S.length > 0 && K.pieces.every(it => learnPieceOf_(it)(it, S));
 }
+/* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
+   <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: form */
+const partMarks_ = h => { const s = String(h || ''), pics = (s.match(/<img\b[^>]*>|<svg\b[\s\S]*?<\/svg>/gi) || []).map(m => /^<img/i.test(m) ? ((m.match(/\bsrc\s*=\s*["']?([^"'\s>]*)/i) || [])[1] || m) : m.replace(/\s+/g, ' '));
+  const words = s.replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ').split(/<\/?(?:p|div|li|tr|td|th|h[1-6]|br)\b[^>]*>/i).map(b => b.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return { pics, words }; };
+const partSeen_ = (h, before) => { const a = partMarks_(h), b = partMarks_([].concat(before).join(' '));
+  return a.pics.length ? a.pics.every(p => b.pics.indexOf(p) !== -1) : a.words.every(w => b.words.indexOf(w) !== -1); };
 function learnPad_(x, t, done) {
-  const F = learnForm_(x), fig = F.figure && x[F.figure] ? '<div class="ans-fig">' + learnHtml_(x[F.figure]) + '</div>' : '';
+  const F = learnForm_(x), fig = F.figure && x[F.figure] && !partSeen_(x[F.figure], [x.lead, x.html]) ? '<div class="ans-fig">' + learnHtml_(x[F.figure]) + '</div>' : '';
   const lines = (done != null ? String(done).split(';').filter(Boolean).map(s => s.split(' ').map(p => p.split(',').map(Number))) : LEARN.strokes[t] || [])
     .map(s => '<polyline points="' + esc(learnLine_(s)) + '"/>').join('');
   return '<div class="ans-draw' + (fig ? ' on-fig' : '') + '">' + fig + '<svg class="ans-pad" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="Drawing space"' /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
@@ -218,7 +225,7 @@ function learnAnswerPart_(x) {
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"';
   const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: keeper (the site checks by marks a person can read) */
-  if (!tr) return '<div class="ans"><p>' + (long ? '<textarea class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '>') + '</p>' + learnPad_(x, t)
+  if (!tr) return '<div class="ans">' + learnPad_(x, t) + '<p>' + (long ? '<textarea class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '>') + '</p>' /* the figure drawn on first, as the paper has it (form) */
     + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
   return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (ok == null ? esc(text_('cant-mark-yet')) : esc(statusWord_(ok ? 'right' : 'wrong'))) + '</p>' + learnCriteriaHtml_(x, tr) + '</div>'
