@@ -7,11 +7,11 @@ const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
 const dkEv_ = i => !!i && dkMin_(i.start) != null;
 /* ONE REPEAT RULE (owner, 3 Dec): a task comes back every N parts of the person's day (their `cycle`, DK_CYCLE): N=1 every part, a day's
    parts daily, seven days' weekly; never-ending is N=1 with no end. It replaces 8h, daily, weekly and rrule, which are still read (the old form).
-   because: should+persons (a person does some things again and again; one rule, one sense) */
+   because: should.once+persons (a person does some things again and again; one rule, one sense) */
 const dkEvery_ = i => { if (!i) return null; const n = Math.floor(+i.every); if (n >= 1) return n;
-  const L = DK_CYCLE.length || 1, r = String(i.repeat || '').toLowerCase(); if (r === '8h' || i.again === true) return 1; if (r === 'daily') return L; if (r === 'weekly') return 7 * L;
+  const L = DK_CYCLE.length || 1, r = String(i.repeat || '').toLowerCase(); if (r === '8h' || i.again === true) return 1; if (r === 'daily') return L; if (r === 'weekly') return 7 * L; /* because: site.holds+persons (each person's thing, its words and time) */
   const R = String(i.rrule || '').toUpperCase(), f = /FREQ=(HOURLY|DAILY|WEEKLY)/.exec(R), k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
-  return f && !/BYDAY|UNTIL|COUNT/.test(R) && !i.learners && !i.tutorId ? ({ HOURLY: 1, DAILY: L, WEEKLY: 7 * L })[f[1]] * k : null; };
+  return f && !/BYDAY|UNTIL|COUNT/.test(R) && !i.learners && !i.tutorId ? ({ HOURLY: 1, DAILY: L, WEEKLY: 7 * L })[f[1]] * k : null; }; /* because: site.holds+persons (each person's thing, its words and time) */
 const dkRep_ = i => !!i && (i.repeat === '8h' || Math.floor(+i.every) >= 1);
 /* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the keeper's is the id 'keeper', his three equal parts from
    05:00 in SHARED_SETTINGS.keeperDay, derived by tools/keeper-day.js; backend job keeper-day-3dec), never in code: dkCycleSet_ reads them from the cell wherever it is read, the same for every person.
@@ -78,8 +78,8 @@ function dkOccur_(it, from, to) {
   const days = (r.BYDAY || '').split(',').map(d => DK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
   const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? DK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * DK_DAY_MIN;
   const N = Math.floor(+it.every);
-  if (!gap && N >= 1) { /* EVERY N PARTS (dkEvery_): each part's start from the start's own part, every Nth kept. */
-    const d0 = Math.floor(s / DK_DAY_MIN), P = DK_CYCLE.map(h => +h.slice(0, 2) * 60 + +h.slice(3, 5)), L = P.length, c0 = Math.max(0, P.filter(x => x <= s - d0 * DK_DAY_MIN).length - 1);
+  if (!gap && N >= 1) { /* EVERY N PARTS (dkEvery_): from the part it starts in, every Nth part kept. because: site.holds+persons */
+    const d0 = Math.floor(s / DK_DAY_MIN), P = DK_CYCLE.map(h => +h.slice(0, 2) * 60 + +h.slice(3, 5)), L = P.length, c0 = Math.max(0, P.filter(x => x <= s - d0 * DK_DAY_MIN).length - 1); /* because: site.holds+persons (each person's thing, its words and time) */
     for (let j = 0, m = s; m <= far; j += N) { m = (d0 + Math.floor((c0 + j) / L)) * DK_DAY_MIN + P[(c0 + j) % L]; if (m <= far) keep(m); } }
   else if (!gap) keep(s);
   else {
@@ -259,10 +259,10 @@ function dkRot_(items, i, now) {
 }
 /* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world+persons (each change is from one time to a time after it): its options in turn, one per occurrence since its start (dkCount_). */
 /* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, dkEvery_) it shows the next item. The old
-   `options` is read the same for each person. because: should+persons */
+   `options` is read the same for each person. because: should.once+persons */
 function dkOption_(it, now) {
   const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = Math.floor(+(it && it.every)) >= 1 ? Math.floor(+it.every) : 1;
-  return o.length ? o[Math.floor(dkCount_(it, now) / N) % o.length] : '';
+  return o.length ? o[Math.floor(dkCount_(it, now) / N) % o.length] : ''; /* because: site.holds+persons (each person's thing, its words and time) */
 }
 function dkTitle_(it, now, items) {
   const r = it && it.rotate && Array.isArray(items) ? dkRot_(items, items.indexOf(it), now) : null;
@@ -286,52 +286,52 @@ function dkSay_(m) {
   return m.rows.length ? text_('dk-say-now', { name: m.name, first: m.rows[0].title, left: m.rows.length }) : text_('dk-say-over', { name: m.name });
 }
 /* ONE TASK KIND, TYPED FIELDS (owner, 3 Dec): every task, private or shared (a lesson), has the same fields, each of one type, entered by
-   picking; `words` (stored as `title`) is the only free text. [name, stored field, type]. A task's set of persons is `people` (person ids);
+   picking; `words` (stored as `title`) is the only free text. [name, stored field, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's thing, its words and time)
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the keeper sees every
-   lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should+persons */
+   lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should.once+persons */
 const dkTypedOf_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).fields || [])
-  .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, each person's task reads them from docket.json. because: should+persons */
+  .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, each person's task reads them from docket.json. because: site.holds+persons */
 const DK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),
-  date: v => /^\d{4}-\d\d-\d\d$/.test(String(v)), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)),
+  date: v => /^\d{4}-\d\d-\d\d$/.test(String(v)), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
   minutes: v => Number.isInteger(+v) && +v >= 0 && +v <= DK_DAY_MIN && String(v).trim() !== '', every: v => Number.isInteger(+v) && +v >= 1,
-  people: v => Array.isArray(v) && v.length > 0 && v.every(x => /^[A-Za-z]+\d+$/.test(String(x))), place: v => /^[\w-]{1,40}$/.test(String(v)),
+  people: v => Array.isArray(v) && v.length > 0 && v.every(x => /^[A-Za-z]+\d+$/.test(String(x))), place: v => /^[\w-]{1,40}$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
   list: v => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && !!x.trim()), link: v => /^https?:\/\/\S+$/.test(String(v)),
-  pick: v => /^[\w-]{1,40}$/.test(String(v)) };
+  pick: v => /^[\w-]{1,40}$/.test(String(v)) }; /* because: site.holds+persons (each person's thing, its words and time) */
 /* A FIELD HOLDS ONLY ITS TYPE: the typed fields of `it` that do not ([name, why]). because: should (one sense only) */
 const dkTypeBad_ = it => dkTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !DK_TYPE_OK[ty](it[f])).map(([n]) => n);
 /* THE PILL SHOWS EVERY FILLED FIELD: its words, then each other field filled, in docket.json order (the list's item for now, the place's name). */
 function dkPillText_(it, now, names) {
   const nm = names || {}, o = dkOption_(it, now), out = [String(it.title || '') || 'Untitled'];
-  dkTypedOf_().forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return;
-    out.push(n === 'list' ? o : n === 'minutes' ? v + ' min' : n === 'repeat' ? 'every ' + v : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); });
+  dkTypedOf_().forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return; /* because: site.holds+persons (each person's thing, its words and time) */
+    out.push(n === 'list' ? o : n === 'minutes' ? v + ' min' : n === 'repeat' ? 'every ' + v : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
   return out.filter(Boolean).join(' · ');
 }
 /* ONE ORDER (owner, 3 Dec): tasks with a fixed time at their time; the rest in the person's own order (as stored). Those whose time has come
-   first by time, then the rest, then those later, by time. `shown` the indices to order. because: should+persons (never choose for them) */
+   first by time, then the rest, then those later, by time. `shown` the indices to order. because: should.once+persons (never choose for them) */
 function dkOrder_(items, shown, now) {
   const day = String(now || '').slice(0, ISO_DAY_LEN), t = dkMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T'));
   const at = i => { const it = items[i]; if (dkEv_(it)) { const k = dkSlot_(it, String(now).replace('T', ' ')); return k ? dkMin_(k) : null; }
     return it && /^\d\d:\d\d$/.test(String(it.time || '')) ? dkMin_((it.date || day) + 'T' + it.time) : null; };
-  const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b);
+  const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's thing, its words and time) */
   return fixed.filter(i => at(i) <= t).concat(rest, fixed.filter(i => at(i) > t));
 }
 /* THE OLD FORM INTO THE TYPED FIELDS (owner, 3 Dec), pure: { task, left } where `left` says each value that did not parse and was kept as words.
    repeat/again/simple rrule -> every; a date's time -> time; until/from (HH:MM) -> time when none; options -> list; learners -> people;
-   a URL in the words or note -> link; note, course, before and an unparsed until/from join the words. because: should+persons */
+   a URL in the words or note -> link; note, course, before and an unparsed until/from join the words. because: should.once+persons */
 function dkTyped_(it) {
   const x = Object.assign({}, it), left = [], words = [String(x.title || '').trim()], hm = v => /^\d\d:\d\d$/.test(String(v || '').trim());
   const url = /https?:\/\/\S+/; let m;
-  if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(x.date || '')))) { x.date = m[1]; if (!x.time) x.time = m[2]; }
+  if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(x.date || '')))) { x.date = m[1]; if (!x.time) x.time = m[2]; } /* because: site.holds+persons (each person's thing, its words and time) */
   const n = dkEvery_(x); if (n != null) { x.every = n; delete x.repeat; delete x.again; if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule; }
-  else if (x.repeat) left.push('repeat ' + x.repeat);
-  ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !x.time) x.time = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; });
+  else if (x.repeat) left.push('repeat ' + x.repeat); /* because: site.holds+persons (each person's thing, its words and time) */
+  ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !x.time) x.time = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
   if (Array.isArray(x.options) && x.options.length) { x.list = x.options.map(String); delete x.options; }
   if (Array.isArray(x.learners) && !x.people) x.people = x.learners.map(String).concat(x.tutorId ? [String(x.tutorId)] : []);
-  if (x.note != null && x.note !== '') { const u = url.exec(String(x.note)); if (u && !x.link) x.link = u[0]; const r = String(x.note).replace(url, '').trim(); if (r) { words.push(r); left.push('note "' + r + '"'); } delete x.note; }
-  ['course', 'before'].forEach(f => { if (x[f] == null || x[f] === '' || (Array.isArray(x[f]) && !x[f].length)) { delete x[f]; return; } const v = Array.isArray(x[f]) ? x[f].join(', ') : String(x[f]); words.push(f + ' ' + v); left.push(f + ' "' + v + '"'); delete x[f]; });
+  if (x.note != null && x.note !== '') { const u = url.exec(String(x.note)); if (u && !x.link) x.link = u[0]; const r = String(x.note).replace(url, '').trim(); if (r) { words.push(r); left.push('note "' + r + '"'); } delete x.note; } /* because: site.holds+persons (each person's thing, its words and time) */
+  ['course', 'before'].forEach(f => { if (x[f] == null || x[f] === '' || (Array.isArray(x[f]) && !x[f].length)) { delete x[f]; return; } const v = Array.isArray(x[f]) ? x[f].join(', ') : String(x[f]); words.push(f + ' ' + v); left.push(f + ' "' + v + '"'); delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
   let w = words.filter(Boolean).join(' — '); const u = url.exec(w); if (u) { if (!x.link) x.link = u[0]; w = w.replace(url, '').replace(/\s+/g, ' ').trim(); }
   x.title = w;
-  dkTypedOf_().forEach(([nm, f]) => { if (nm !== 'words' && x[f] != null && x[f] !== '' && !DK_TYPE_OK[dkTypedOf_().find(d => d[1] === f)[2]](x[f])) { left.push(nm + ' "' + x[f] + '" is not a ' + nm); delete x[f]; } });
+  dkTypedOf_().forEach(([nm, f]) => { if (nm !== 'words' && x[f] != null && x[f] !== '' && !DK_TYPE_OK[dkTypedOf_().find(d => d[1] === f)[2]](x[f])) { left.push(nm + ' "' + x[f] + '" is not a ' + nm); delete x[f]; } }); /* because: site.holds+persons (each person's thing, its words and time) */
   return { task: x, left };
 }

@@ -2,7 +2,7 @@
    (dkTypedOf_) is a field of docket.json and shows on the pill when filled; a field holds only its type (dkTypeBad_); the old form moves into
    the typed fields (dkTyped_) with what does not parse kept as words and named; one repeat rule (every N parts; 8h, daily, weekly read as
    1, 3, 21); one list rule (the next item each time it comes back); one order (fixed times at their time, the rest as stored); no done flag
-   (done is the person's tap records). Run in-process by tools/check.js, which first plants each break and fails unless caught. because: should+persons */
+   (done is the person's tap records). Run in-process by tools/check.js, which first plants each break and fails unless caught. because: should.once+persons */
 'use strict';
 const fs = require('fs'), path = require('path');
 let V;
