@@ -3,7 +3,8 @@
    record (booking.gs allLessons_), and the keeper is in every set (data/settings/roles.js inSet_), so it is planned on his Docket wherever it is
    read: the page (postLessons_, as `admin`) and his private address (post-account.gs docketAddress_, docketSharedOf_), never copied into his
    cell. Made-up people in the backend vm: the keeper's roles listed as relations (keeper first, also a carer and a child), the learner a child
-   with a tutor and a payer. `--prove` drops the shared lessons and fails unless caught. because: should.once+should.private */
+   with a tutor and a payer. `--prove` drops the shared lessons and fails unless caught.
+   because: should.once+should.private (shown only to those who look after or teach the person, and the keeper) */
 'use strict';
 const { load, book } = require('./lib/backend-vm.js');
 const { main } = require('./lib/gen.js');
