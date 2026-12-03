@@ -89,15 +89,13 @@ function endsOf(K) {
   const none = Object.keys(K).filter(k => !end[k]).sort();
   return { end, why, none };
 }
-/* THE PERSON FACTS THAT SERVE THE TEACHING, DERIVED (owner, 3 Dec; should: those who teach a person see only what serves the teaching):
-   a fact key serves it when one of its words (split at `_`, a plural's s dropped) is a word of a field or name of a kind whose derived end
-   is knowing or teaching (subjects, school year, board, needs); any other (a business, ventures, notes) reaches only the keeper. No list is typed. */
-function factsTeaching(K, end) {
-  const W = f => String(f).replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase().split(/[^a-z]+/).filter(Boolean).map(w => w.replace(/s$/, ''));
-  const fieldsOf = v => { const sh = v.sheet || {}; return [].concat(sh.columns || [], sh.show || [], ((v.list || {}).fields || []).map(f => f.f),
-    Array.isArray(v.fields) ? v.fields.map(f => f.f) : Object.keys(v.fields || {}), (v.facets || []).map(f => f.field)); };
-  const T = new Set(); Object.keys(K).filter(k => end[k] === 'knowing' || end[k] === 'teaching').forEach(k => [k].concat(fieldsOf(K[k])).forEach(f => W(f).forEach(w => T.add(w))));
-  return (((K.person || {}).facts || {}).keys || []).filter(k => W(k).some(w => T.has(w)));
+/* THE PERSON FACTS THAT SERVE THE TEACHING (owner, 3 Dec; should: those who teach a person see only what serves the teaching): every fact
+   about the learner's learning (what, at what stage, towards which exam or grade, with which texts, at which school, with what needs). The
+   owner says once, in person.facts `notLearning`, which of his facts are about the person's other doings (a business, ventures, notes);
+   all the rest serve the teaching. Word overlap with kind fields hid age, course, school, set texts and target grade (3 Dec). because: should+persons */
+function factsTeaching(K) {
+  const F = (K.person || {}).facts || {}, out = new Set(F.notLearning || []);
+  return (F.keys || []).filter(k => !out.has(k));
 }
 /* WHAT EACH ROLE IS SENT ON ROWS IT IS NO PARTY TO, DERIVED (consequence pass, 2 Dec; because: should+persons). `should` names four
    viewers: the person (all their own), those who look after them, those who teach them, the keeper. Each site role is the viewer its

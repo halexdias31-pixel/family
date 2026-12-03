@@ -232,6 +232,7 @@ const C = {
       const f = factsFor_(me) || []; if (f.some(x => x.who !== 'P-S')) bad.push('factsFor_ sends a teacher facts of a person they do not teach');
       /* each fact field a teacher is sent serves the teaching (tools/kinds.js factsTeaching); business, ventures and notes never. */
       f.filter(x => PERSON_FACT_TEACHING.indexOf(x.what) === -1 || ['business', 'ventures', 'notes'].indexOf(x.what) !== -1).forEach(x => bad.push('factsFor_ sends a teacher the fact ' + x.what + ', which does not serve the teaching'));
+      ['age', 'school_year', 'course', 'board', 'set_texts', 'school', 'subjects', 'target_grade', 'needs'].forEach(w => { if (!f.some(x => x.what === w)) bad.push('factsFor_ keeps the fact ' + w + ' from a teacher, though it serves the teaching'); });
       if (!f.length) bad.push('factsFor_ sends a teacher none of their own student (the check sees nothing)');
       return JSON.stringify(bad); })()`));
     return bad.length ? bad.length + ' breach(es): ' + bad.slice(0, 4).join('; ') : ''; },

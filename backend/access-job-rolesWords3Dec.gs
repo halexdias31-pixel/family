@@ -1,13 +1,14 @@
 /* THE ROLE CELLS IN THE FACTS' OWN WORDS (owner, 3 Dec): each people row's role cell, where it holds an old id word (admin, tutor, client,
-   student, contact), rewritten as roleCell_ gives it (keeper, teacher, look after, child, person); the old cell kept first, read back. */
+   student, contact), rewritten as roleCell_ gives it (keeper, teacher, carer, child, person); the old cell kept first, read back. */
 const ROLES_WORDS_BACKUP = 'backup_people_role_3dec';
 const rolesWordsTodo_ = () => read(TAB.people).rows.filter(r => S(r.role).split(/[,\n]/).map(x => norm(x)).some(x => ROLE_IDS.indexOf(x) !== -1 && !ROLE_BY_WORD_[x]));
 /* a backup tab of two columns (person_id, role), as profileDrop30NovRun_; nothing changed until it reads back. because: should */
-function rolesWords3DecRun_() {
+function rolesWords3DecRun_(todo, backup) {
+  todo = todo || rolesWordsTodo_; backup = backup || ROLES_WORDS_BACKUP;
   clearCache();
-  const t = read(TAB.people), has = rolesWordsTodo_(); // because: should
+  const t = read(TAB.people), has = todo(); // because: should
   if (!t.sheet || !has.length) return 'nothing to do';
-  const ss = t.sheet.getParent(), bk = ss.getSheetByName(ROLES_WORDS_BACKUP) || ss.insertSheet(ROLES_WORDS_BACKUP);
+  const ss = t.sheet.getParent(), bk = ss.getSheetByName(backup) || ss.insertSheet(backup);
   /* because: should (the old cell kept whole first) */
   const rows = has.map(r => [S(r.person_id), S(r.role)]);
   const n = bk.getLastRow(), J = v => v.map(S).join('\u0001'), old = n > 1 ? bk.getRange(2, 1, n - 1, 2).getValues().map(J) : [];
@@ -20,5 +21,8 @@ function rolesWords3DecRun_() {
   has.forEach(r => { setCell(t, r, 'role', roleCell_(rolesOf(r))); });
   POST_WROTE = true;
   clearCache();
-  return has.length + ' role cell(s) kept in ' + ROLES_WORDS_BACKUP + ' and written in the facts\' words';
+  return has.length + ' role cell(s) kept in ' + backup + ' and written in the facts\' words';
 }
+/* THE CARER'S WORD (owner, 3 Dec): a role cell the job above wrote as "look after" (no name) rewritten "carer", the old cell kept first. */
+const ROLES_CARER_BACKUP = 'backup_people_role_carer_3dec';
+const rolesCarerTodo_ = () => read(TAB.people).rows.filter(r => S(r.role).split(/[,\n]/).map(x => norm(x)).some(x => ROLE_WORD_WAS_[x] && !ROLE_BY_WORD_[x]));
