@@ -6,8 +6,8 @@ const DK_DAY_MIN = 24 * 60, DK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.sli
 const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
 const dkEv_ = i => !!i && dkMin_(i.start) != null;
 const dkRep_ = i => !!i && i.repeat === '8h';
-/* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the keeper's 06:00, 12:00 and
-   18:00 by backend job docket-cycle-1dec), never in code: dkCycleSet_ reads them from the cell wherever it is read, the same for every person.
+/* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the keeper's, his three hours,
+   by backend job docket-cycle-1dec), never in code: dkCycleSet_ reads them from the cell wherever it is read, the same for every person.
    None chosen: one part a day, from midnight. A thing done again and again (`8h`) is due once in each part. */
 const DK_CYCLE = ['00:00'];
 /* because: persons (each person's day has the parts they choose, read from their own record, said once there) */
