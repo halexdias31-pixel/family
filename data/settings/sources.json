@@ -89,7 +89,11 @@
     "source": "Wikipedia",
     "licence": "CC BY-SA 4.0",
     "data": {
-      "data/settings/oldest-living.json": "tools/oldest-living.js"
+      "data/settings/oldest-living.json": "tools/oldest-living.js",
+      "data/figures.json": "fixed: each figure as Wikipedia gave it on the day, its URLs on each row",
+      "data/manuscripts.json": "fixed: each manuscript as Wikipedia gave it on the day, its URLs on each row",
+      "data/timeline.json": "fixed: each event as Wikipedia gave it on the day, its URLs on each row",
+      "data/mechanics/models.json": "fixed: each model as Wikipedia gave it on the day, named on each row"
     }
   },
   "world:nist": {
@@ -107,7 +111,9 @@
       "data/bible/*.json": "fixed: a published edition never changes",
       "data/library/history/*.json": "fixed: a published edition never changes",
       "data/word-freq.json": "fixed: counted from the fixed editions above (tools/word-freq.js)",
-      "data/settings/content.json": "fixed: the importer's list of editions"
+      "data/settings/content.json": "fixed: the importer's list of editions",
+      "data/texts/*/*.json": "fixed: a published edition never changes",
+      "data/hymns/*.json": "fixed: hymnals printed before 1929, as Project Gutenberg transcribed them (data/hymns/LICENSE)"
     }
   },
   "world:mark-schemes": {
@@ -115,6 +121,57 @@
     "source": "the exam boards' published mark schemes (AQA, Edexcel, OCR), as each question cites",
     "data": {
       "data/settings/marking.json": "fixed: each mark scheme is a fixed published edition"
+    }
+  },
+  "world:ebible": {
+    "says": "Bible texts in their original languages and in English translations whose copyright has ended or was waived.",
+    "source": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
+    "licence": "Public Domain (as eBible.org marks each edition)",
+    "data": {
+      "data/bible/*/*.json": "fixed: a published edition never changes",
+      "data/archive/bible.json": "fixed: the KJV as eBible.org publishes it, the Library sheet's copy"
+    }
+  },
+  "world:hadith": {
+    "says": "The six books of hadith in the original Arabic.",
+    "source": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/hadith/LICENSE",
+    "licence": "The Unlicense (texts public domain by age)",
+    "data": {
+      "data/hadith/*/*.json": "fixed: a published edition never changes"
+    }
+  },
+  "world:tanzil": {
+    "says": "The Quran in Arabic, with Pickthall's English (1930).",
+    "source": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/quran/LICENSE",
+    "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
+    "data": {
+      "data/quran/*.json": "fixed: Tanzil allows only verbatim copies, so the text never changes here"
+    }
+  },
+  "world:sefaria": {
+    "says": "The Babylonian Talmud, Vilna edition: Gemara, Mishnah, Rashi and Tosafot.",
+    "source": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/talmud/LICENSE",
+    "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
+    "data": {
+      "data/talmud/*/*.json": "fixed: a published edition never changes"
+    }
+  },
+  "world:commons": {
+    "says": "Historic icons: public-domain artwork.",
+    "source": "Wikimedia Commons (https://commons.wikimedia.org), each file named in data/icons.json image_source and data/icons-LICENSE.md",
+    "licence": "Public domain (PD-Art)",
+    "data": {
+      "data/icons.json": "fixed: the Commons file each icon was taken from",
+      "data/icons/*/*": "fixed: reduced once from the Commons file named on its row",
+      "data/icons-LICENSE.md": "fixed: the record of those files"
+    }
+  },
+  "world:lego": {
+    "says": "LEGO sets: pieces, ages, building instructions.",
+    "source": "LEGO (https://www.lego.com/en-gb), each set's page named on its row",
+    "licence": "facts only; no LEGO text or image copied",
+    "data": {
+      "data/lego-sets.json": "fixed: a set's published specification never changes"
     }
   }
 }

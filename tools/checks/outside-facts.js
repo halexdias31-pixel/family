@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '../..'), rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isDirectory()
-  ? (/^(kinds|data-private)/.test(e.name) ? [] : walk(path.join(d, e.name))) : /\.json$/.test(e.name) ? [path.join(d, e.name)] : []);
+  ? (/^(kinds|data-private)/.test(e.name) ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]);
 const glob = g => new RegExp('^' + g.split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*') + '$');
 const OWN = j => !!j && !Array.isArray(j) && typeof j === 'object' && Object.keys(j).some(x => /^_?(source|sources|from|licence|license|url)$/i.test(x));
 let base;
@@ -17,7 +17,7 @@ function site() {
   const flows = fs.readdirSync(path.join(ROOT, '.github/workflows')).map(f => rd('.github/workflows/' + f)).filter(t => /\bcron:/.test(t));
   /* a job runs by itself: a scheduled workflow names it, or it is a fast build step (the nightly apps-script workflow runs build --fast). because: should.auto */
   const byItself = t => fs.existsSync(path.join(ROOT, t)) && (flows.some(w => w.includes(t)) || /@step fast\b/.test(rd(t).split('\n').slice(0, 3).join(' ')));
-  const own = f => { try { return OWN(JSON.parse(rd(f))); } catch (e) { return false; } };
+  const own = f => { if (!/\.json$/.test(f)) return false; try { return OWN(JSON.parse(rd(f))); } catch (e) { return false; } };
   const files = walk('data');
   return (base = { byItself, files: files.map(f => ({ f, own: () => own(f) })), S: JSON.parse(rd('data/settings/sources.json')) });
 }

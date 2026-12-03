@@ -34,6 +34,8 @@
              (still)                                                                                 because: form+should.still+persons (every pill; nothing moves unless chosen)
      question  as a child, one question of every subject the library holds, opened by itself: its answer area, a typing box and a drawing
              surface (answer); no ids, no price, nothing moves after settle                         because: should.private+persons
+     parts   as a child, one question of every kind (text, svg figure, image in its words and as its figure, shared words over parts, table,
+             choices, mark scheme): each image, svg and block of words once (twice); the parts in the paper's order (order)   because: form
    place     on every screen, no action (a submit, a new record) or toggle (dk-did, lang) pill in the path or next-choice rows; every
              toggle tapped flips (flip)                                                             because: form
    `--prove` breaks the page each way and fails unless each break is caught. Run by checks.yml. */
@@ -269,6 +271,57 @@ async function docketRoute(brk) {
   finally { await pg.close(); }
 }
 
+/* THE PARTS ROUTE (owner, 3 Dec: one form for every kind of thing; a figure in the stem drawn again as a diagram): as a child, one question of
+   every kind the library holds (text only, an svg figure, an image in its words and again as its figure, shared words over parts a/b/c, a
+   table, choices, a mark scheme), its words given by the walk (neutral, no real text), opened by itself. Each must show every image, svg
+   and block of words once (twice), and its parts in the paper's order: shared words, its words, its figure, its table, the answer place,
+   then the scheme, each after the one before it (order).  because: form */
+const KINDS_SAMPLE = {
+  text: { html: '<p>Say a word.</p>' },
+  svg: { html: '<p>Say a word.</p>', diagram: '<svg viewBox="0 0 10 10"><line x1="1" y1="1" x2="9" y2="9"/></svg>' },
+  image: { html: '<p>Say a word.</p><p><img src="icon.png" alt="figure"></p>', diagram: '<img src="icon.png" alt="figure">' },
+  parts: { lead: '<p>Read this first.</p>', html: '<p>Say a word.</p>' },
+  table: { html: '<p>Say a word.</p>', cells: '<table><tr><td>one</td><td>two</td></tr></table>' },
+  choices: { html: '<p>Say a word.</p>', choices: 'one|two', choice_right: 'one' },
+  scheme: { html: '<p>Say a word.</p>', mark_words: '<p>One mark for a word.</p>' },
+};
+const PART_ORDER = ['Read this first.', 'Say a word.', 'figure', 'one', 'answer'];
+async function partsRoute(brk) {
+  const out = [], posts = { n: 0 };
+  let n = 0, pg = null;
+  try {
+    pg = await SB.open({ as: 'child', answer: () => null });
+    await pg.waitForFunction(() => LEARN.index && Array.isArray(LEARN.index.slices), null, { timeout: 20000, polling: 200 });
+    await pg.evaluate(() => { window.__slice = ''; const i = 0; learnGet_(LEARN.index.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; window.__slice = 'got'; }); });
+    await pg.waitForFunction(() => window.__slice === 'got', null, { timeout: 20000, polling: 50 });
+    if (brk) await (typeof brk === 'string' ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
+    for (const kind of Object.keys(KINDS_SAMPLE)) {
+      const at = ' — child: a question (' + kind + ')';
+      const ok = await pg.evaluate(({ F, i }) => { const rows = (LEARN.slices[0].rows || []).filter(r => r.kind === 'question' && String(r.active) !== 'False'), r = rows[i]; if (!r) return false;
+        r.lib_has = Object.keys(F).concat('answer').join(' '); const q = stuffItemsBuild_().find(x => x.row_id === r.row_id); if (!q) return false;
+        LEARN.words[learnWire_(q)] = Object.assign({ answer: 'one' }, F); STUFF.filters.length = 0; STUFF.pick = pickKey_(q); paint(); return true; }, { F: KINDS_SAMPLE[kind], i: n });
+      if (!ok) { out.push('answer: no question of kind ' + kind + ' opens' + at); continue; }
+      const { s, moved } = await settle(pg, posts); n++;
+      const r = await pg.evaluate(() => { const c = document.querySelector('#s-stuff article.card'); if (!c) return null;
+        const seen = new Map(), twice = [], add = k => { if (seen.has(k)) twice.push(k); seen.set(k, 1); };
+        c.querySelectorAll('img').forEach(e => add('image ' + e.getAttribute('src')));
+        c.querySelectorAll('svg:not(.ans-pad)').forEach(e => add('svg ' + e.outerHTML.replace(/\s+/g, ' ')));
+        c.querySelectorAll('p, td, li').forEach(e => { if (!e.querySelector('p, td, li, input, textarea, button, svg, img') && e.textContent.trim()) add('words "' + e.textContent.trim() + '"'); });
+        const all = [...c.querySelectorAll('*')], at = el => (el ? all.indexOf(el) : -1);
+        const has = t => at([...c.querySelectorAll('p, td')].find(e => e.textContent.trim() === t));
+        const fig = at(c.querySelector('img, svg:not(.ans-pad)')), box = at(c.querySelector('.ans-box'));
+        return { twice, pos: [has('Read this first.'), has('Say a word.'), fig, has('one'), box, has('One mark for a word.')] }; });
+      if (!r) { out.push('answer: kind ' + kind + ' shows no card' + at); continue; }
+      r.twice.forEach(k => out.push('twice: ' + k + ' shown twice' + at));
+      const seq = r.pos.filter(i => i !== -1); if (seq.some((v, i) => i && v < seq[i - 1])) out.push('order: the parts out of the paper\'s order (' + r.pos.join(',') + ')' + at);
+      if (r.pos[5] !== -1 && (r.pos[4] === -1 || r.pos[5] < r.pos[4])) out.push('order: the mark scheme before the answer' + at);
+      if (moved) out.push('still: the question changed with no tap' + at);
+      judge('child', s, ['a question', kind], out);
+    }
+  } catch (e) { out.push('walk: parts stopped: ' + String(e.message || e).split('\n')[0]); }
+  finally { await pg.close(); }
+  return { role: 'parts', screens: n, out: [...new Set(out)] };
+}
 /* THE QUESTION ROUTE: as a child, each subject's first slice fetched and a plain question in it chosen (a typed answer, the words the fixture answers: no real text). */
 async function questionRoute(brk) {
   const out = [], posts = { n: 0 };
@@ -388,6 +441,9 @@ const ROUTE_BREAKS = [
   { route: 'sign', kind: 'grow', name: 'a digit not on the path', js: 'const wasP = signPath_; signPath_ = () => { const r = wasP(); return r && r.filter(x => !/sign-undigit" data-i="2"/.test(x)); };' },
   { route: 'sign', kind: 'grow', name: 'the name off the path', js: 'const wasP = signPath_; signPath_ = () => { const r = wasP(); return r && r.slice(1); };' },
   { route: 'sign', kind: 'top', name: 'the path below the keys', js: after(() => { const k = document.querySelector('#s-stuff [data-do="sign-digit"]'), s = document.getElementById('s-stuff'); if (k && s) s.prepend(k.parentElement); }) },
+  { route: 'parts', kind: 'twice', name: 'a figure in the stem drawn again', js: after(() => { const c = document.querySelector('#s-stuff article.card'), i = c && c.querySelector('img'); if (i) c.insertAdjacentHTML('beforeend', '<figure class="fig"><img src="' + i.getAttribute('src') + '"></figure>'); }) },
+  { route: 'parts', kind: 'twice', name: 'the words drawn again', js: after(() => { const c = document.querySelector('#s-stuff article.card .words'); if (c) c.insertAdjacentHTML('afterend', c.outerHTML); }) },
+  { route: 'parts', kind: 'order', name: 'the answer place before the words', js: after(() => { const c = document.querySelector('#s-stuff article.card'), a = c && c.querySelector('.ans'), w = c && c.querySelector('.words'); if (a && w) w.before(a); }) },
   { route: 'questions', kind: 'answer', name: 'no drawing surface', js: after(() => document.querySelectorAll('svg.ans-pad').forEach(e => e.remove())) },
   { route: 'questions', kind: 'id', name: 'an id on a question', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('afterbegin', '<b>Q-AQA-7402-1806-2-011</b>'); }) },
   { route: 'questions', kind: 'price', name: 'a price to a child', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('beforeend', '<p>£30 a lesson</p>'); }) },
@@ -437,13 +493,13 @@ const BREAKS = [
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.name); if (!hit) fail = 1;
     }
     for (const b of ROUTE_BREAKS.filter(b => !pick || (b.route + ': ' + b.name).includes(pick))) {
-      const r = await (b.route === 'docket' ? docketRoute : b.route === 'wait' ? waitRoute : b.route === 'sign' ? signRoute : questionRoute)(b.js);
+      const r = await (b.route === 'docket' ? docketRoute : b.route === 'wait' ? waitRoute : b.route === 'sign' ? signRoute : b.route === 'parts' ? partsRoute : questionRoute)(b.js);
       const hit = r.out.some(l => l.startsWith(b.kind + ':'));
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.route + ': ' + b.name + (hit ? '' : ' (' + r.out.join('; ') + ')')); if (!hit) fail = 1;
     }
   } else {
-    const jobs = Object.keys(ROLES).concat('docket', 'questions', 'wait', 'sign').filter(r => !only || r === only);
-    const rs = await SB.pool(jobs, jobs.length, r => (r === 'docket' ? docketRoute() : r === 'questions' ? questionRoute() : r === 'wait' ? waitRoute() : r === 'sign' ? signRoute() : walkRole(r)));
+    const jobs = Object.keys(ROLES).concat('docket', 'questions', 'parts', 'wait', 'sign').filter(r => !only || r === only);
+    const rs = await SB.pool(jobs, jobs.length, r => (r === 'docket' ? docketRoute() : r === 'questions' ? questionRoute() : r === 'parts' ? partsRoute() : r === 'wait' ? waitRoute() : r === 'sign' ? signRoute() : walkRole(r)));
     for (const r of rs) { console.log(r.role + ': ' + r.screens + ' screens, ' + r.out.length + ' broken'); r.out.forEach(l => console.log('  ' + l)); if (r.out.length) fail = 1; }
   }
   console.log('screen-walk: ' + Math.round((Date.now() - t0) / 1000) + 's');
