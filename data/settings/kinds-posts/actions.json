@@ -926,7 +926,7 @@
  {
   "name": "float-close",
   "client": true,
-  "word": "float-close"
+  "word": "close"
  },
  {
   "name": "facet-skip",
