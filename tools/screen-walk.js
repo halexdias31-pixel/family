@@ -176,7 +176,10 @@ async function walkRole(role, brk) {
 
 /* THE DOCKET ROUTE: a fixture cell answered to the keeper's docketImport; the Docket opened by tapping the first row's pills until its list shows. */
 const day0 = () => new Date().toISOString().slice(0, 10);
-const DK = { simple: 'Water plants', steps: 'Morning block', rep: 'Tidy desk', again: 'Drink water', once: 'Post letter' };
+const DK = { simple: 'Water plants', steps: 'Morning block', rep: 'Tidy desk', again: 'Drink water', once: 'Post letter', lesson: 'Pat · Maths' };
+/* A LESSON THE KEEPER NEITHER LEARNS NOR TEACHES (owner, 3 Dec: every lesson is a task at its time on the Docket of each person it is for, the
+   keeper by answering for the site): the `lessons` answer as postLessons_ sends it to him, made of neutral fixture names. because: holds+should */
+const dkLesson = () => ({ success: true, lessons: [{ id: 'L-w1', title: DK.lesson, start: new Date(Date.now() + 6 * 864e5).toISOString().slice(0, 10) + 'T18:00', minutes: 60, subject: 'Maths', learnerId: 'P-w1', tutorId: 'P-w2', as: 'admin' }] });
 const dkCell = () => ({ cycle: ['06:00', '12:00', '18:00'], plans: [{ id: 'pa', name: 'Plan A', files: [] }], lists: [{ name: 'Docket', items: [
   { id: 'd1', title: DK.simple }, { id: 'd2', title: DK.steps, steps: ['Stretch', 'Read'], tracks: ['2@06:00=pa', '2@12:00=pa', '2@18:00=pa'] },
   { id: 'd3', title: DK.rep, repeat: '8h' }, { id: 'd4', title: DK.again, again: true }, { id: 'd5', title: DK.once, date: day0() + 'T23:59' }] }] });
@@ -193,7 +196,7 @@ async function docketRoute(brk) {
   const bad = (k, m) => out.push(k + ': ' + m + at); let pg = null;
   try {
     pg = await SB.open({ as: 'admin', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN,
-      answer: q => { if (q && q.action === 'docketImport') return { success: true, todo: dkCell() }; if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
+      answer: q => { if (q && q.action === 'docketImport') return { success: true, todo: dkCell() }; if (q && q.action === 'lessons') return dkLesson(); if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
     await pg.waitForFunction(() => stuffItemsBuild_().some(x => x.kind === 'docket'), null, { timeout: 15000, polling: 200 });
     await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
     const notice = await pg.evaluate(() => SHARED_SETTINGS.noticeMs); /* the site's own fact (sources.json world:attention), read before any break */
