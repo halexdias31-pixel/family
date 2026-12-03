@@ -104,7 +104,7 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
 const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   return items.filter(x => [...by].every(([fd, vs]) => facetOwn_(facetDef_(fd), x).some(v => vs.has(spellKey_(v))))); };
 /* THE OTHER VALUES OF A KIND ALREADY CHOSEN stay offered, so more can be added. because: should+form */
-const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flatMap(fd => { const f = facetDef_(fd); if (!f) return [];
+const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flatMap(fd => { const f = facetDef_(fd); if (!f || fd === 'kindLabel') return []; /* the first row is the ends: one end at a time (form: rows by end). because: form */
   const had = new Set(STUFF.filters.map(x => spellKey_(x.value)).concat((but || []).map(spellKey_))); /* a value said once on the screen. because: should */
   return facetValues(kept_(all, fd), f).filter(v => !had.has(spellKey_(v))).map(v => '<button type="button" data-do="filter" data-f="' + esc(fd) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>'); });
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */

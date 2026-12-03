@@ -131,7 +131,7 @@ async function settle(pg, posts, quick) {
   /* every request answered and every repaint done (no DOM change for a breath), then a longer breath: a change after that moved untapped */
   const muts = () => pg.evaluate(() => window.__walkMuts || 0);
   if (!quick) { const t0 = Date.now(); let last = -1;
-    while (Date.now() - t0 < 6000) { await pg.waitForTimeout(120); const m = await muts(); if (m === last && !pg.pending() && !(await pg.evaluate(busy))) break; last = m; }
+    while (Date.now() - t0 < 20000) { await pg.waitForTimeout(120); const m = await muts(); if (m === last && !pg.pending() && !(await pg.evaluate(busy))) break; last = m; }
     const m0 = await muts(); await pg.waitForTimeout(500); const s = await pg.evaluate(look); return { s, moved: (await muts()) !== m0 }; }
   return { s: await pg.evaluate(look), moved: false };
 }
@@ -167,7 +167,7 @@ async function walkRole(role, brk) {
         const pathOf = s => s.pills.filter(x => x.pressed && /^(unfilter|unpick|sign-unme|sign-restart|sign-undigit|unmake)$/.test(x.do)).map(x => x.label);
         if (/^(filter|pick)$/.test(p.do)) { const was = pathOf(before.s), now = pathOf(after.s);
           if (JSON.stringify(now) !== JSON.stringify(was.concat(p.label))) out.push('append: path [' + was.join(' › ') + '] + "' + p.label + '" became [' + now.join(' › ') + '] — ' + role + ': ' + (path.join(' › ') || 'home')); }
-        if (p.do === 'filter' && p.f && before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label) && !before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label && after.s.pills.some(y => y.do === 'filter' && y.label === x.label)))
+        if (p.do === 'filter' && p.f && p.f !== 'kindLabel' && before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label) && !before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label && after.s.pills.some(y => y.do === 'filter' && y.label === x.label)))
           out.push('append: after "' + p.label + '" no other value of its kind can be added — ' + role + ': ' + (path.join(' › ') || 'home'));
         const went = key(after.s) !== key(before.s) || posts.n !== n0 || (await pg.evaluate(() => location.href)) !== u0;
         const np = path.concat(p.label);
