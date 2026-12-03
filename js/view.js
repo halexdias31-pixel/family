@@ -77,8 +77,17 @@ const fieldSay_ = (k, p, v) => {
   const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)));
   return new Intl.DateTimeFormat(locale_(), Object.assign({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }, m[4] ? { hour: '2-digit', minute: '2-digit' } : {})).format(d); }; /* because: world:standards */
 const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || typeof v === 'boolean' || fieldInner_(p) || fieldMachine_(p, v, r) || fieldDef_(k, p).type === 'flag'
-  || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v)) || !sees_(Object.assign({}, r, { kind: k }), p) ? null
+  || (Array.isArray(v) && !v.length) || fieldNested_(v) || !sees_(Object.assign({}, r, { kind: k }), p) ? null
   : { type: 'text', text: fieldWords_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
+
+/* A NESTED VALUE IS ITS OWN PILLS (form: each named thing a pill saying itself): an object's fields, and each object in a list, drawn by the
+   same rule as the record's own (ids, machines and, to a child, prices never), so no pill says "[object Object]", "null" or JSON. because: form+should */
+const fieldNested_ = v => v != null && typeof v === 'object' && (!Array.isArray(v) || v.some(x => x != null && typeof x === 'object'));
+const fieldParts_ = (p, r, k) => { const v = r && r[p];
+  if (!fieldNested_(v) || fieldInner_(p) || !sees_(Object.assign({}, r, { kind: k }), p)) { const b = fieldPart_(p)(r, null, k); return b ? [b] : []; }
+  return [].concat(v).filter(x => x != null && x !== '').flatMap(x => typeof x === 'object' && !Array.isArray(x)
+    ? Object.keys(x).flatMap(q => fieldParts_(q, Object.assign({}, x, { kind: k }), k))
+    : fieldParts_(p, Object.assign({}, r, { [p]: x }), k)); };
 
 /* A KIND'S OWN ROWS, ASKED (kinds.json `ask.from`): each ask's answer followed down its `path` (a string on the way is read as JSON, a list is
    opened), else — refused — the same `mine` path on the viewer's own record; the rows land as DATA[<kind>s], drawn like any kind's. Signed in only. because: persons */
@@ -233,4 +242,4 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
   if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should */
   return { head, when: t.map(cardWhen_) }; };
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
-  return Object.keys(x).filter(p => off.indexOf(p) === -1).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean); };
+  return Object.keys(x).filter(p => off.indexOf(p) === -1).flatMap(p => fieldParts_(p, x, x.kind)); };
