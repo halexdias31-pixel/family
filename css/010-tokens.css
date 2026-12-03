@@ -51,6 +51,8 @@
   --email-pane-line: #383838;
   --email-chip: #3d3d3d;
   --email-box: #1a1a1a;
+  --fill-dark: #6cb6ff;
+  --fill-light: #487aab;
   /* end generated:scale */
   --hair: 1px;        /* the least line a screen draws */
   --email-width: 600px; /* the width mail clients lay out an email to (one table; Outlook reads no max-width) */
@@ -328,7 +330,9 @@
    COLOUR: one background, one text, one action. Text and action each stand out from the background by at least 4.5:1 (WCAG 2.2 1.4.3; 1.4.11 for the
    action's edges); tools/css-rules.js `low contrast` computes it from the hex, in both schemes. because: persons, world:standards */
 :root {
-  --act: var(--hue-1);          /* 9.8:1 on --bg (#000) */
+  /* THE FILL'S HUE: the one taste no fact decides (owner's, kept as it was); its lightness is derived (tools/bundle.js fills). */
+  --fill-hue: 1;
+  --act: var(--fill-dark);
   /* ONE SIZE: every text is the root size (below: the person's own, scaled to the viewing distance); order, not size, shows what matters. tools/css-rules.js `not the base size`,
      `more than one size`. because: persons (smallest difference a person still sees clearly) */
   --fs-text: var(--u0);
@@ -361,5 +365,5 @@
 }
 /* LIGHT OR DARK AS THE PERSON SET THEIR OWN DEVICE: each person chooses their own way. because: persons */
 @media (prefers-color-scheme: light) {
-  :root { --bg: var(--white); --ink: var(--paper-ink); --act: var(--pfp-blue); --muted: var(--paper-dim); }
+  :root { --bg: var(--white); --ink: var(--paper-ink); --act: var(--fill-light); --muted: var(--paper-dim); }
 }

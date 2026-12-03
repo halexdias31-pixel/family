@@ -1,4 +1,5 @@
 {
+ "is": "material",
  "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: a bout", "facts": true, "icon": "hand", "own": true},
  "facets": [
   {"field": "boutRound", "label": "round", "sort_order": 36.1, "note": "the round a bout ended in (445)", "active": true},

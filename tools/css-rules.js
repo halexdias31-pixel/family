@@ -122,6 +122,12 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     const a = hex('var(' + k + ')', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 4.5) say(at, 'low contrast', { p: k + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' });
   }));
+  /* THE FILL IS DERIVED, NOT CHOSEN (fact persons: sees clearly only what is not the same as what is around it; WCAG 2.2): in each scheme --act is
+     the generated fill (tools/bundle.js fills: the --fill-hue kept, its lightness the nearest that stands 4.5:1 from that scheme's page), never a
+     typed colour. because: persons+world:standards */
+  if (tokens()['--act'] != null) [['', {}, '--fill-dark'], [' (light)', light, '--fill-light']].forEach(([w, over, f]) => {
+    const v = over['--act'] != null ? over['--act'] : tokens()['--act'];
+    if (String(v).trim() !== 'var(' + f + ')' || tokens()['--fill-hue'] == null) say(at, 'fill not derived', { p: '--act' + w, v: String(v) }); });
   /* AN EDGE (a field, a drawing surface) stands out 3:1 from the background (WCAG 2.2 1.4.11). because: word:clearly (smallest difference a person still sees clearly) */
   if (tokens()['--edge'] != null) [{}, light].forEach((over, i) => { const a = hex('var(--edge)', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 3) say(at, 'low contrast', { p: '--edge' + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); });
