@@ -43,7 +43,7 @@ function workFileData_(id, thumb) {
 }
 /* THE STUDENTS A TUTOR TEACHES (booked), so their own card can open each one's file; nobody else gets a list here. */
 function workFileOthers_(me) {
-  if (!me || rankOf(me) !== 'staff') return [];
+  if (!me) return []; /* one who teaches: the relation is the rings' own (one set rule). because: should */
   const seen = {}, out = [];
   try {
     bookedCircles_().filter(r => r.teach.some(t => key(t.person_id) === key(me.person_id))).forEach(r => r.learn.forEach(s => {
