@@ -133,10 +133,10 @@ function dkLook() {
 }
 async function docketRoute(brk) {
   const out = [], posts = { n: 0 }, at = ' — keeper: Docket';
-  const pg = await SB.open({ as: 'admin', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN,
-    answer: q => { if (q && q.action === 'docketImport') return { success: true, todo: dkCell() }; if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
-  const bad = (k, m) => out.push(k + ': ' + m + at);
+  const bad = (k, m) => out.push(k + ': ' + m + at); let pg = null;
   try {
+    pg = await SB.open({ as: 'admin', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN,
+      answer: q => { if (q && q.action === 'docketImport') return { success: true, todo: dkCell() }; if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
     await pg.waitForFunction(() => stuffItemsBuild_().some(x => x.kind === 'docket'), null, { timeout: 15000, polling: 200 });
     await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
     if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
@@ -186,10 +186,10 @@ async function docketRoute(brk) {
 /* THE QUESTION ROUTE: as a child, each subject's first slice fetched and a plain question in it chosen (a typed answer, the words the fixture answers: no real text). */
 async function questionRoute(brk) {
   const out = [], posts = { n: 0 };
-  const pg = await SB.open({ as: 'child', answer: q => { if (q && q.action === 'item' && q.door === 'get') { const items = {};
-    (q.ids || []).forEach(t => { items[t] = { html: '<p>What is two and two?</p>', lead: '<p>Count.</p>', answer: '4', accept: '4|four', choices: '3|4', choice_right: '4' }; }); return { success: true, items }; } return null; } });
-  let n = 0;
+  let n = 0, pg = null;
   try {
+    pg = await SB.open({ as: 'child', answer: q => { if (q && q.action === 'item' && q.door === 'get') { const items = {};
+    (q.ids || []).forEach(t => { items[t] = { html: '<p>What is two and two?</p>', lead: '<p>Count.</p>', answer: '4', accept: '4|four', choices: '3|4', choice_right: '4' }; }); return { success: true, items }; } return null; } });
     await pg.waitForFunction(() => LEARN.index && Array.isArray(LEARN.index.slices), null, { timeout: 20000, polling: 200 });
     await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== "data-walk").length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
     if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));

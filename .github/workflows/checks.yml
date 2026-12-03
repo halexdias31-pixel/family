@@ -57,7 +57,7 @@ jobs:
           for c in sign-walk guest-all admin-kinds one-action-roles profile-roles one-role answers-attached pin-hash one-fact ids-kept roles-same no-ai consequences black-screen tree-walk screen-walk; do
             ( s=$SECONDS; node tools/$c.js > ../logs/$c.log 2>&1; r=$?; echo "$r $((SECONDS-s))s" > ../logs/$c.rc ) & pids="$pids $!"
           done
-          wait $pids
+          wait $pids || true   # each one's own code is in its .rc; a failing last one must not end the step before the logs print
           fail=0
           for f in ../logs/*.rc; do c=$(basename $f .rc); read r t < $f
             echo "::group::$c ($t)"; cat ../logs/$c.log; echo "::endgroup::"
