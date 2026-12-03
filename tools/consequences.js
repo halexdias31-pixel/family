@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /* @family. — tools/consequences.js EACH CONSEQUENCE IS A CHECK (owner, 2 Dec: no fact may lie dormant). One source: the consequence list in
    docs/root-plan.md (the "Consequence pass" sections, cycles 1–3). Every bullet there ends with `[checks: a, b]` naming what proves it, or
-   `[checks: none]` when no code can (yet). A name is either
+   `[checks: not checkable: <reason>]` when no code can, with the reason (e.g. whether a person became more able). `[checks: none]` fails: should
+   (3 Dec) says each change shows, by marks a person can follow, that the site still does all that follows from the facts. A name is either
      - a kept check: tools/<name>.js that CI runs (a build step of the fast set, a named step or the kept-checks loop of
        .github/workflows/checks.yml) — asserted to still exist and still run, never re-run here (no duplicate work);
      - `c:<id>`: an assertion derived here, below, from the code and settings the consequence names.
-   Fails on a bullet with no marker, a name that is neither, a kept check CI no longer runs, or an assertion that does not hold. Prints the
+   Fails on a bullet with no marker or no check (none, or not checkable without a reason), on a `because:` tag anywhere in tools/, js/ or
+   backend/ whose fact has no checked consequence (word:<w> belongs to the fact that defines or first uses w, world:<source> to world), a name that is neither, a kept check CI no longer runs, or an assertion that does not hold. Prints the
    count covered and the uncovered bullets. Run in CI (checks.yml). because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -259,6 +261,11 @@ const C = {
       if (!f.length) bad.push('factsFor_ sends a teacher none of their own student (the check sees nothing)');
       return JSON.stringify(bad); })()`));
     return bad.length ? bad.length + ' breach(es): ' + bad.slice(0, 4).join('; ') : ''; },
+  /* persons (a teacher helps another know) + world: an 11+ date is a place's, never the country's: no settings or laws file holds one 11+ date for all. */
+  'eleven-plus-place': () => { const hit = ls('data/settings', /\.json$/).filter(p => { let bad = false; (function walk(o, k) {
+      if (o && typeof o === 'object') return Object.keys(o).forEach(x => walk(o[x], x));
+      if (/eleven|11-?plus/i.test(k || '') && /\d{4}-\d\d-\d\d/.test(String(o))) bad = true; })(JSON.parse(rd(p)), ''); return bad; });
+    return hit.length ? 'an 11+ date held for the whole country in ' + hit.join(', ') : ''; },
   /* world (each thing in a place at a time; change takes time): run in the backend vm, getting from one lesson's place to the next takes
      the route's minutes, an unknown route some minutes (never none), and a lesson whose getting-there overlaps the one before is refused. because: world */
   /* THREE READINGS IN ONE BLOCK (owner, 3 Dec): a block names every track set for it, each plan's bookmark moves on by itself next time, and the tidy keeps them. */
@@ -301,7 +308,7 @@ function ciChecks() {
 function consequences() {
   const md = rd('docs/root-plan.md').split('\n'), out = []; let on = false;
   md.forEach((l, i) => { if (/^## /.test(l)) on = /^## Consequence pass/.test(l); else if (on && /^- /.test(l)) {
-    const m = /\[checks: ([^\]]+)\]\s*$/.exec(l); out.push({ line: i + 1, text: l.slice(2, 90), checks: m ? m[1].split(',').map(s => s.trim()).filter(Boolean) : null }); } });
+    const m = /\[checks: ([^\]]+)\]\s*$/.exec(l); out.push({ line: i + 1, text: l.slice(2, 90), raw: m ? m[1] : '', facts: (l.match(/`([\w-]+)`/g) || []).map(x => x.slice(1, -1)), checks: m ? m[1].split(',').map(s => s.trim()).filter(Boolean) : null }); } });
   return out;
 }
 
@@ -309,7 +316,8 @@ function run() {
   const ci = ciChecks(), list = consequences(), bad = [], none = [], ran = {};
   list.forEach(c => {
     if (!c.checks) return bad.push('docs/root-plan.md:' + c.line + ' has no [checks: …] marker: ' + c.text);
-    if (c.checks.length === 1 && c.checks[0] === 'none') return none.push(c);
+    if (c.checks.length === 1 && c.checks[0] === 'none') return bad.push('docs/root-plan.md:' + c.line + ' has no check: add one, or mark it [checks: not checkable: <reason>]: ' + c.text);
+    if (/^not checkable\b/.test(c.checks[0])) return /^not checkable:\s*\S{3,}/.test(c.raw) ? none.push(c) : bad.push('docs/root-plan.md:' + c.line + ' is not checkable but gives no reason');
     c.checks.forEach(n => {
       if (/^c:/.test(n)) { const f = C[n.slice(2)]; if (!f) return bad.push('docs/root-plan.md:' + c.line + ' names no assertion ' + n);
         if (!(n in ran)) ran[n] = f(); if (ran[n]) bad.push('docs/root-plan.md:' + c.line + ' ' + n + ': ' + ran[n]); }
@@ -317,9 +325,17 @@ function run() {
       else if (!ci.has(n)) bad.push('docs/root-plan.md:' + c.line + ' names ' + n + ', which CI does not run');
     });
   });
+  /* EVERY TAG'S FACT HAS A CHECK: the facts named (in backticks) by a checked consequence, against each because: id in code. */
+  const A = JSON.parse(rd('data/settings/axioms.json')), facts = Object.keys(A).filter(k => k[0] !== '_' && k !== 'base' && k !== 'senses');
+  const checked = new Set(); list.filter(c => c.checks && !none.includes(c)).forEach(c => c.facts.forEach(f => checked.add(f)));
+  const defs = require('./base-words.js').defines(A), lc = facts.map(k => [k, ' ' + String(A[k].says || '').toLowerCase().replace(/[^a-z ]/g, ' ') + ' ']);
+  const factOf = id => facts.includes(id) ? id : /^world:/.test(id) ? 'world' : /^word:/.test(id) ? (w => defs[w] || (lc.find(([, t]) => t.includes(' ' + w + ' ')) || [])[0])(id.slice(5).replace(/-/g, ' ')) : null;
+  const code = ls('tools', /\.js$/).concat(ls('tools/lib', /\.js$/), ls('js', /\.js$/), ls('backend', /\.(gs|js)$/)), tagged = {};
+  code.forEach(p => (rd(p).match(/because:\s*[\w:+-]+/g) || []).forEach(t => t.replace(/because:\s*/, '').split('+').forEach(id => { const f = factOf(id); if (f) (tagged[f] = tagged[f] || new Set()).add(p); })));
+  Object.keys(tagged).filter(f => !checked.has(f)).forEach(f => bad.push('rules tagged because: ' + f + ' (e.g. ' + [...tagged[f]][0] + ') follow from a fact no consequence checks'));
   Object.keys(C).filter(k => !list.some(c => (c.checks || []).includes('c:' + k))).forEach(k => bad.push('assertion c:' + k + ' is named by no consequence'));
-  console.log('consequences: ' + (list.length - none.length) + ' of ' + list.length + ' covered by a check; ' + Object.keys(ran).length + ' assertions held');
-  none.forEach(c => console.log('  uncovered (docs/root-plan.md:' + c.line + '): ' + c.text));
+  console.log('consequences: ' + (list.length - none.length) + ' of ' + list.length + ' covered by a check; ' + Object.keys(ran).length + ' assertions held; ' + none.length + ' not checkable; facts checked: ' + facts.filter(f => checked.has(f)).length + ' of ' + facts.length + ', tags on unchecked facts: ' + Object.keys(tagged).filter(f => !checked.has(f)).length);
+  none.forEach(c => console.log('  not checkable (docs/root-plan.md:' + c.line + '): ' + c.text));
   bad.forEach(b => console.error('FAIL ' + b));
   if (bad.length) process.exit(1);
 }
