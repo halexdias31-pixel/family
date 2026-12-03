@@ -304,7 +304,7 @@ function availFromGapsPure_(items, lessons, nowIso) {
   return out.join(',');
 }
 /* THE LESSON LENGTHS ON OFFER (owner, 29 Nov): from the free blocks, every half hour from 30 minutes to the longest run of free hours in a
-   day (no cap: owner, 2 Dec, because: any-hour). `codes` as availFromGapsPure_ gives. Pure. */
+   day (no cap: owner, 2 Dec, because: keeper). `codes` as availFromGapsPure_ gives. Pure. */
 function lessonLengthsPure_(codes) {
   const have = availSet(codes);
   let best = 0;

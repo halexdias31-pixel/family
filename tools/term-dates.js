@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — the mainstream term dates per country, the date most councils publish for each term boundary (owner, 2 Dec). because: term-dates
+/* @step fast — the mainstream term dates per country, the date most councils publish for each term boundary (owner, 2 Dec). because: keeper
    In: GOV.UK Local Links Manager's register of every council's own page per service (local-links-manager.publishing.service.gov.uk, its CSV
    export; service LGSL 36 "School term and holiday dates"), the council's country read off its GSS code's first letter (ONS: E England).
    Each council page is fetched and read as text; every pair of dates written close together is a range; a range whose start falls in a
@@ -11,11 +11,11 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/settings/term-dates.json');
 const REGISTER = 'https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv';
-const LGSL = '36', COUNTRIES = ['E']; /* because: term-dates (England now; another GSS letter joins when a person is there) */
-const MIN_ = 3; /* because: term-dates (a "most common" date needs more than two councils to agree) */
+const LGSL = '36', COUNTRIES = ['E']; /* because: keeper (England now; another GSS letter joins when a person is there) */
+const MIN_ = 3; /* because: keeper (a "most common" date needs more than two councils to agree) */
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 /* THE BREAKS IN ORDER (settings calendar.breaks) and the window each one's first day falls in, MM-DD to MM-DD; the fewest and most days it spans. */
-const SLOTS = [['10-10', '11-05', 4, 21], ['12-10', '12-31', 9, 21], ['02-01', '02-28', 4, 21], ['03-15', '04-25', 9, 21], ['05-20', '06-10', 4, 21], ['07-10', '08-05', 28, 56]]; /* because: term-dates */
+const SLOTS = [['10-10', '11-05', 4, 21], ['12-10', '12-31', 9, 21], ['02-01', '02-28', 4, 21], ['03-15', '04-25', 9, 21], ['05-20', '06-10', 4, 21], ['07-10', '08-05', 28, 56]]; /* because: keeper */
 const iso = d => d.toISOString().slice(0, 10), md = d => iso(d).slice(5);
 const DATE_RE = /(?:(20\d\d)\s*(?:-|–|to|\/)\s*(?:20)?(\d\d)\b)|(?:\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:,?\s+(20\d\d))?)/gi;
 function text_(html) {

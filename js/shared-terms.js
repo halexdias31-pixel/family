@@ -26,11 +26,11 @@ function tdBankHolidays_(y) {
 /* ---------- TERM DATES (491): THE YEAR AS INTERVALS — terms, half-terms and holidays, each with its real first and last day ---------- */
 /* THE MAINSTREAM DATES (owner, 2 Dec): the date most councils of the country publish for each break, read in the build by tools/term-dates.js
    (SHARED_SETTINGS.termDates, by GSS country letter; E England). A break runs from the day after the last school day to the day before the next;
-   a term fills the days between. A year the councils have not yet published (or its summer before) gives null: no guessed dates. because: term-dates */
+   a term fills the days between. A year the councils have not yet published (or its summer before) gives null: no guessed dates. because: keeper */
 function tdYear_(y, country) {
   const C = ((SHARED_SETTINGS.termDates || {}).countries || {})[country || 'E'] || { years: {} }, cur = C.years[y], prev = C.years[y - 1];
   if (!cur || !prev) return null;
-  const at = s => { const [yy, mm, dd] = s.split('-').map(Number); return new Date(yy, mm - 1, dd); }, add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); /* because: term-dates (tools/term-dates.js writes ISO 8601 YYYY-MM-DD) */
+  const at = s => { const [yy, mm, dd] = s.split('-').map(Number); return new Date(yy, mm - 1, dd); }, add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); /* because: keeper (tools/term-dates.js writes ISO 8601 YYYY-MM-DD) */
   const hols = SHARED_SETTINGS.calendar.breaks, terms = SHARED_SETTINGS.calendar.terms, out = []; /* because: world:england (a term's name: its school term, then its half, counted from the last holiday) */
   let from = add(at(prev[prev.length - 1][1]), 1), t = 0, half = 1;
   cur.forEach((b, i) => {

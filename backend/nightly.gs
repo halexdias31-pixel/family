@@ -8,7 +8,7 @@
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
 /* because: should (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
-/* because: owner-night (the keeper's night runs from the fact's 21:00 to the first hour that divides his day) */
+/* because: keeper (the keeper's night runs from the fact's 21:00 to the first hour that divides his day) */
 function ownerNight_() {
   const me = read(TAB.people).rows.find(r => isOwner_(r));
   let c = []; try { c = JSON.parse(S(me && me.todo)).cycle || []; } catch (err) { c = []; }
@@ -83,7 +83,7 @@ function namesScan_() {
 /* ---------- THE WHOLE LEDGER, COPIED EVERY NIGHT (owner, 30 Nov) ----------
    Into one Drive folder the script makes itself (BACKUP_FOLDER_ID), named by date; the last safety.keepDays kept (settings.json), older copies binned by this job. */
 function ledgerBackupNightly() { return nightlyJob_('ledger-backup', ledgerBackup_); }
-/* because: owner-night+should (the whole Ledger copied once in each of his nights; the last safety.keepDays copies, his fact, kept) */
+/* because: keeper+should (the whole Ledger copied once in each of his nights; the last safety.keepDays copies, his fact, kept) */
 function ledgerBackup_() {
   const props = PropertiesService.getScriptProperties();
   let folder = null;

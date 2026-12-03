@@ -48,6 +48,9 @@ function check(A) {
     unknown(says.slice(at), known).forEach(u => bad.push(`${k} uses "${u}", not base or defined earlier`));
     if (/\(that is,/i.test(says.replace(DEF, ''))) bad.push(`${k}: a "(that is, …)" not of the form <word> (that is, <meaning with no brackets>)`);
   });
+  /* NO IDLE BASE WORD (owner, 3 Dec): a base word no fact uses is dropped. because: should (each fact once; least work) */
+  const all = facts(A).map(k => String((A[k] || {}).says || '').toLowerCase()).join(' '), toks = new Set((all.match(/[a-z][a-z']*/g) || []).flatMap(lemmas));
+  base.forEach(w => { if (w.includes(' ') ? !new RegExp('\\b' + w.replace(' ', '(s|es|ed|ing)? ') + '\\b').test(all) : !toks.has(w)) bad.push(`base word "${w}" is used by no fact`); });
   return { bad, known, defines };
 }
 const defines = A => check(A).defines;
