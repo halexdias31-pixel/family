@@ -26,3 +26,4 @@ async function at(js) {
   await SB.closeAll().catch(() => {});
   process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.error(e.stack || e); process.exit(1); });
+// @check (tools/check.js runs it in CI)

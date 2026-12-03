@@ -50,24 +50,12 @@ jobs:
       - name: Derivation review (PRs; each new literal is a token, words key, setting or carries a because)
         if: github.event_name == 'pull_request'
         run: git fetch -q origin main && node tools/derive-review.js
-      - name: The kept checks, the PIN check and answers-attached (in parallel; a PR touching only docs/ or *.md skips them, main runs all)
+      - name: The kept checks (tools/check.js runs each tool marked @check, in parallel; a PR touching only docs/ or *.md skips them, main runs all)
         run: |
           git fetch -q origin main
           if [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only "$(git merge-base HEAD origin/main)" HEAD | grep -qvE '^docs/|\.md$'; then
             echo "only docs changed: checks skipped"; exit 0; fi
-          mkdir -p ../logs; pids=""
-          # under bash -e a failing node ended its subshell before its .rc was written, and wait gave only the last one's code: a failed check
-          # passed silently unless it was the last. Each code is now kept, and a check with a log but no .rc fails.
-          for c in sign-walk guest-all admin-kinds one-action-roles profile-roles one-role answers-attached pin-hash one-fact ids-kept roles-same outside-facts booking-inbox no-ai consequences black-screen tree-walk screen-walk one-time one-channel one-id one-home jobs-declared css-rules writes-recorded; do
-            ( s=$SECONDS; r=0; node tools/$c.js $(case $c in one-home|jobs-declared|css-rules|writes-recorded) true;; *) false;; esac && echo --prove) > ../logs/$c.log 2>&1 || r=$?; echo "$r $((SECONDS-s))s" > ../logs/$c.rc ) & pids="$pids $!"
-          done
-          wait $pids || true
-          fail=0
-          for f in ../logs/*.log; do c=$(basename $f .log); r=1; t='no result'; [ -f ../logs/$c.rc ] && read r t < ../logs/$c.rc
-            echo "::group::$c ($t)"; cat ../logs/$c.log; echo "::endgroup::"
-            [ "$r" = 0 ] || { echo "::error::$c failed"; fail=1; }
-          done
-          exit $fail
+          node tools/check.js   # ONE CHECK RUNNER: every tool ending in a `// @check` line, at once
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true

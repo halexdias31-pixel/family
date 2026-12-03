@@ -18,3 +18,4 @@ if (process.argv.indexOf('--prove') !== -1) {
 const bad = [].concat(...files.map(f => scan(f, fs.readFileSync(path.join(ROOT, f), 'utf8'))));
 if (bad.length) { console.log('one-id: make each new id with newId_ (one format):\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log('one-id: ' + files.length + ' files, every new id from newId_');
+// @check --prove (tools/check.js runs it in CI)

@@ -17,3 +17,4 @@ if (process.argv.indexOf('--prove') !== -1) {
 const bad = [].concat(...files.map(f => scan(f, fs.readFileSync(path.join(ROOT, f), 'utf8'))));
 if (bad.length) { console.log('one-channel: send through deliver_ (the person\'s one channel):\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log('one-channel: ' + files.length + ' backend files, every message through deliver_');
+// @check --prove (tools/check.js runs it in CI)

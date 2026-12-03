@@ -49,3 +49,4 @@ function run() {
 }
 module.exports = { run };
 main(module, run);
+// @check (tools/check.js runs it in CI)

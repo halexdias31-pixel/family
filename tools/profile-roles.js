@@ -61,3 +61,4 @@ async function run() {
 }
 module.exports = { run };
 if (require.main === module) run().catch(e => { console.error(e.message || e); process.exit(1); });
+// @check (tools/check.js runs it in CI)
