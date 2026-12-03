@@ -155,10 +155,11 @@ const C = {
      the route's minutes, an unknown route some minutes (never none), and a lesson whose getting-there overlaps the one before is refused. because: world */
   'travel-time': () => { const ctx = require('./lib/backend-vm.js').load({ at: true, console: { log() {}, warn() {}, error() {} } });
     return ctx.$(`(() => { const ev = [{ key: 'a', at: '2026-11-23T10:00', place: { address: '1 Alpha Road' } }, { key: 'b', at: '2026-11-23T11:00', place: { address: '9 Beta Street' } }];
-      const known = placeLeadsPure_(ev, '5 Home Lane', '', {}, () => 25, '2026-11-20').leads.b, none = placeLeadsPure_(ev, '5 Home Lane', '', {}, () => null, '2026-11-20').leads.b;
+      const known = placeLeadsPure_(ev, '5 Home Lane', '', {}, () => 25, '2026-11-20').leads.b, none = placeLeadsPure_(ev, '5 Home Lane', '', {}, () => null, '2026-11-20').leads.b,
+        far = placeLeadsPure_(ev, '5 Home Lane', '', { 'driving|x|y': 90 }, () => null, '2026-11-20').leads.b;
       const busy = tutorBusyPure_([], [{ dates: ['2026-11-23T10:00'], minutes: 60 }], '2026-11-30'), at = ['2026-11-23T11:00'];
       return known !== 25 ? 'placeLeadsPure_ gives ' + known + ' minutes for a 25-minute route'
-        : !(none > 0) ? 'placeLeadsPure_ gives an unknown route no time' : busy.some(([a, b]) => !(b > a)) ? 'tutorBusyPure_ holds a lesson that takes no time'
+        : !(none > 0) ? 'placeLeadsPure_ gives an unknown route no time' : far < 90 ? 'placeLeadsPure_ gives an unknown route less than the longest known one' : busy.some(([a, b]) => !(b > a)) ? 'tutorBusyPure_ holds a lesson that takes no time'
         : canTakePure_([], '', '', at, 60, busy, known) !== 'not-free' ? 'canTakePure_ books a lesson its tutor cannot reach in time'
         : canTakePure_([], '', '', at, 60, busy, 0) !== '' ? 'canTakePure_ refuses a lesson right after another in the same place' : ''; })()`); },
 };

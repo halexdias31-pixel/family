@@ -7,12 +7,16 @@ function allPlaces_() {
 /* GETTING THERE IS WORKED OUT, NEVER TYPED (owner, 29 Nov): a place's lead (minutes to get there: "leave by" on the Docket, and when a
    commitment climbs, js/map.js dkSort_) is the route's minutes from the ORIGIN, the place of the event just before it that day (a lesson, or a
    Docket event with a placeId), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
-   Online is 0; no address, or no route found, is ROUTE_UNKNOWN_MIN (was the Docket's 15). Each origin>destination pair's minutes are kept
+   Online is 0; no address, or no route found, is routeUnknownPure_ (below). Each origin>destination pair's minutes are kept
    in the owner's lessons cell (`routes`), keyed by the two addresses as written, so the Maps service is asked only when an address changes
-   (fixed per pair, not live traffic); a pair with no route is kept as { none: '<day asked>' } (15) and asked again on a later day, at most
+   (fixed per pair, not live traffic); a pair with no route is kept as { none: '<day asked>' } (unknown) and asked again on a later day, at most
    once a day per pair (owner, 29 Nov: a failed lookup is retried; a bare null from before is asked again).
    tools/place-lead.js checks it. */
-const ROUTE_UNKNOWN_MIN = 15;
+/* AN UNKNOWN ROUTE takes the longest route already known (the owner's own routes, the best measure of how far his places lie), else
+   ROUTE_UNKNOWN_MIN: the longest mean trip time per mode in England's National Travel Survey 2023 (cycling 22, car driver 21, walking 18
+   minutes). because: world+world:nts */
+const ROUTE_UNKNOWN_MIN = 22;
+const routeUnknownPure_ = R => Object.keys(R || {}).reduce((n, k) => (typeof R[k] === 'number' && R[k] > n ? R[k] : n), ROUTE_UNKNOWN_MIN);
 /* HOW A PERSON TRAVELS: kinds.json person.fields.travel_mode, its options and default said once there (read when asked, so file order never matters). because: word:derive (least work: a copy is work that helps nobody) */
 const travelModeField_ = () => ITEM_STORE_KINDS.kinds.person.fields.travel_mode;
 const travelModePure_ = v => { const m = S(v).trim().toLowerCase(), F = travelModeField_(); return F.options.indexOf(m) >= 0 ? m : F.def; };
@@ -32,13 +36,13 @@ function placeLeadsPure_(events, home, mode, routes, ask, today) {
     if (placeOnlinePure_(e.place)) { leads[e.key] = 0; return; }
     const day = S(e.at).slice(0, ISO_DAY_LEN), prev = L.slice(0, i).filter(x => S(x.at).slice(0, ISO_DAY_LEN) === day && S(x.at) < S(e.at)).pop();
     const from = prev && !placeOnlinePure_(prev.place) ? placeWherePure_(prev.place) : S(home).trim(), to = placeWherePure_(e.place);
-    if (!from || !to) { leads[e.key] = ROUTE_UNKNOWN_MIN; return; }
+    if (!from || !to) { leads[e.key] = routeUnknownPure_(R); return; }
     const k = routeKeyPure_(m, from, to), p = k.split('|');
     if (p[1] === p[2]) { leads[e.key] = 0; return; }
     const was = R[k], retry = !(k in R) || was == null || (typeof was === 'object' && S(was.none) < day0);
     if (retry && ask) { asked++; let got = null; try { got = ask(from, to, m); } catch (x) { got = null; }
       R[k] = got != null && got !== '' && isFinite(+got) && +got >= 0 ? Math.round(+got) : { none: day0 }; }
-    leads[e.key] = typeof R[k] === 'number' ? R[k] : ROUTE_UNKNOWN_MIN;
+    leads[e.key] = typeof R[k] === 'number' ? R[k] : routeUnknownPure_(R);
   });
   return { leads, routes: R, asked };
 }
