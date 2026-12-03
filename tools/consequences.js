@@ -190,7 +190,7 @@ const C = {
   /* should (those who teach a person see only what serves the teaching): the teacher's role, derived (tools/lib/roles-derive.js, fact `teacher`), is
      run through the backend's own builders in the vm. items.gs: of every kind staff may see, a row naming their student, they are sent only fields
      whose derived end is who the row is, knowing or teaching, never a price or a way to reach a person; get-people.gs: no student, carer contact or
-     birth date; factsFor_: their own students' facts only. because: should+persons */
+     birth date; factsFor_: their own students' facts only, and of those only the ones that serve the teaching. because: should+persons */
   'tutor-teaching': () => {
     const R = require('./lib/roles-derive.js').derived(SETTINGS().roles), id = Object.keys(R.ids).find(k => R.ids[k].fact === 'teacher');
     if (!id) return 'no role is the fact `teacher`';
@@ -215,8 +215,10 @@ const C = {
       if (p.students.length) bad.push('get-people.gs sends a teacher the students list');
       const other = Object.assign({}, kid, { person_id: 'P-O' });
       bookedCircles_ = () => [{ teach: [{ person_id: 'P-T' }], learn: [{ person_id: 'P-S' }] }, { teach: [{ person_id: 'P-X' }], learn: [{ person_id: 'P-O' }] }];
-      read = t => ({ rows: t === TAB.people ? [kid, other] : t === TAB.facts ? [{ who: 'P-S', what: PERSON_FACT_KEYS[0], value: '1' }, { who: 'P-O', what: PERSON_FACT_KEYS[0], value: '1' }] : [] });
+      read = t => ({ rows: t === TAB.people ? [kid, other] : t === TAB.facts ? PERSON_FACT_KEYS.map(w => ({ who: 'P-S', what: w, value: '1' })).concat([{ who: 'P-O', what: PERSON_FACT_KEYS[0], value: '1' }]) : [] });
       const f = factsFor_(me) || []; if (f.some(x => x.who !== 'P-S')) bad.push('factsFor_ sends a teacher facts of a person they do not teach');
+      /* each fact field a teacher is sent serves the teaching (tools/kinds.js factsTeaching); business, ventures and notes never. */
+      f.filter(x => PERSON_FACT_TEACHING.indexOf(x.what) === -1 || ['business', 'ventures', 'notes'].indexOf(x.what) !== -1).forEach(x => bad.push('factsFor_ sends a teacher the fact ' + x.what + ', which does not serve the teaching'));
       if (!f.length) bad.push('factsFor_ sends a teacher none of their own student (the check sees nothing)');
       return JSON.stringify(bad); })()`));
     return bad.length ? bad.length + ' breach(es): ' + bad.slice(0, 4).join('; ') : ''; },

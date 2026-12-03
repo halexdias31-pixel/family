@@ -108,6 +108,7 @@ Owner answered 30 Nov: bare boxes stay bare (no captions from field names); the 
 
 ## OWNER (one question each)
 - 11+ exam date (3 Dec): no single public date exists for the site's area (London): each borough or consortium sets its own (Bexley council: 2–10 Sep 2026; Sutton SET: 15 Sep 2026; London 11+ Consortium, independent: 27 Nov–3 Dec 2026). Which boroughs or schools should the site follow? Until then settings.json calendar.exams holds no 11+ date (no guessed one).
+- ~~Tutor view: does a student's business, ventures and notes reach their tutors?~~ Derived (3 Dec, from `should`: those who teach see only what serves the teaching): a fact reaches a teacher only if it is about learning (tools/kinds.js factsTeaching: school year, board, subjects, needs); c:tutor-teaching proves it.
 - Travel times: how many days ahead the travel-time lookup looks (now 15, an owner-chosen fortnight; backend/post-booking.gs)?
 - ANSWERED 3 Dec (axioms.json `book-at-once`: no stages, a booking is booked at once): Booking status words: were a place's four states Waiting, Agreed, Paying, Booked (backend/constants.gs OPTION_DEFAULTS.participant_status)?
 - ANSWERED 3 Dec (`book-at-once`: only make and cancel): Booking action words: were the choices Request, Accept, Decline, Withdraw, Pay (OPTION_DEFAULTS.action)?

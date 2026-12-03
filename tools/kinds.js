@@ -89,6 +89,16 @@ function endsOf(K) {
   const none = Object.keys(K).filter(k => !end[k]).sort();
   return { end, why, none };
 }
+/* THE PERSON FACTS THAT SERVE THE TEACHING, DERIVED (owner, 3 Dec; should: those who teach a person see only what serves the teaching):
+   a fact key serves it when one of its words (split at `_`, a plural's s dropped) is a word of a field or name of a kind whose derived end
+   is knowing or teaching (subjects, school year, board, needs); any other (a business, ventures, notes) reaches only the keeper. No list is typed. */
+function factsTeaching(K, end) {
+  const W = f => String(f).replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase().split(/[^a-z]+/).filter(Boolean).map(w => w.replace(/s$/, ''));
+  const fieldsOf = v => { const sh = v.sheet || {}; return [].concat(sh.columns || [], sh.show || [], ((v.list || {}).fields || []).map(f => f.f),
+    Array.isArray(v.fields) ? v.fields.map(f => f.f) : Object.keys(v.fields || {}), (v.facets || []).map(f => f.field)); };
+  const T = new Set(); Object.keys(K).filter(k => end[k] === 'knowing' || end[k] === 'teaching').forEach(k => [k].concat(fieldsOf(K[k])).forEach(f => W(f).forEach(w => T.add(w))));
+  return (((K.person || {}).facts || {}).keys || []).filter(k => W(k).some(w => T.has(w)));
+}
 /* WHAT EACH ROLE IS SENT ON ROWS IT IS NO PARTY TO, DERIVED (consequence pass, 2 Dec; because: should+persons). `should` names four
    viewers: the person (all their own), those who look after them, those who teach them, the keeper. Each site role is the viewer its
    see role is (settings.json roles.see.words: child the person, family looks after, tutor teaches, admin the keeper); a role with no see
@@ -150,7 +160,7 @@ function run() {
   if (have !== want) fs.writeFileSync(file, want);
   return have !== want;
 }
-module.exports = { run, endsOf, fieldEndsOf, servesOf, ENDS };
+module.exports = { run, endsOf, fieldEndsOf, servesOf, factsTeaching, ENDS };
 main(module, () => console.log('kinds: ' + (run() ? 'wrote' : 'unchanged') + ' js/kinds.js; the doors derived from each kind audience'));
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/kinds.json", "data/settings/kinds*/**"], "writes": ["js/kinds.js"]};
