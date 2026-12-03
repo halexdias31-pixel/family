@@ -62,7 +62,7 @@ function docketInboxRun_() {
     /* ONE CHAPTER A READING (owner, 3 Dec): `uncut` names plans (id or name, " | ", any case) on the owner's own `plans` whose `cuts` go. */
     const uncut = cell(r, 'uncut').split('|').map(x => x.trim().toLowerCase()).filter(Boolean), plans = Array.isArray(got.plans) ? got.plans.filter(Boolean) : [];
     const cutOf = uncut.map(u => plans.find(p => lc(p.id) === u || lc(p.name) === u));
-    uncut.forEach((u, k) => { if (!cutOf[k]) why.push('no plan "' + u + '"'); });
+    uncut.forEach((u, k) => { if (!cutOf[k]) why.push('no plan "' + u + '"'); }); /* because: persons (the owner reads why a row was left) */
     if (why.length) { refused.push('row ' + (i + 2) + ': ' + why.join('; ')); return; }
     done.push(i);
     cutOf.forEach(p => { if (p && p.cuts) { delete p.cuts; uncutDone.push(S(p.name || p.id)); } });
@@ -99,6 +99,6 @@ function docketInboxRun_() {
     if (!back || S(back.todo) !== out) throw new Error('the docket did not read back - the inbox rows were kept');
   }
   done.slice().reverse().forEach(i => ib.deleteRows(2 + i, 1));
-  return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + uncutDone.length + ' plan(s) one chapter a reading; ' + done.length + ' inbox row(s) cleared'
-    + (refused.length ? '; ' + refused.length + ' refused and left in the tab: ' + refused.join(' / ') : '');
+  return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + uncutDone.length + ' plan(s) one chapter a reading; ' + done.length + ' inbox row(s) cleared' /* because: persons (the owner reads what the inbox did) */
+    + (refused.length ? '; ' + refused.length + ' refused and left in the tab: ' + refused.join(' / ') : ''); /* because: persons (the owner reads what the inbox did) */
 }

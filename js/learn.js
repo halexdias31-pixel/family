@@ -292,7 +292,7 @@ function dkReadPart_(x) {
     const head = '<p class="line"><b>' + esc((step ? step + ' · ' : '') + r.name) + '</b></p>';
     if (!r.known) return head + '<p class="line">' + esc(text_('dk-plan-none', { what: r.id })) + '</p>';
     if (r.done) return head + '<p class="line">' + esc(text_('dk-plan-read', { what: r.name })) + '</p>';
-    return head + r.at.map(([f, c]) => { const file = dkFileOf_(f);
+    return head + r.at.map(([f, c]) => { const file = dkFileOf_(f); /* because: persons */
       if (!(file in DK_TEXT)) { DK_TEXT[file] = undefined; learnGet_(file).then(d => { DK_TEXT[file] = d || null; paint(); }); }
       if (DK_TEXT[file] === undefined) return '';
       const ch = dkChapterOf_(file, c);
