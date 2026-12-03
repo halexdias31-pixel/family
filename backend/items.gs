@@ -337,7 +337,7 @@ function itemSaveOf_(kind, body, v) {
   if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
   const item = made.item, have = itemFind_(kind, spec, item, body), home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet;
   const idCol = [].concat(home.id)[0];
-  if ([].concat(home.id).length === 1 && !S(item[idCol])) item[idCol] = have ? have.id : (spec.idPrefix || '') + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  if ([].concat(home.id).length === 1 && !S(item[idCol])) item[idCol] = have ? have.id : newId_(spec.idPrefix);
   if (spec.append) { /* A HISTORY KIND (facts): every save is a new row, never an overwrite. */
     if (!itemMayWrite_(kind, spec, v)) return { error: text_('err-not-authorised'), why: 'kind' };
     addRow(read(home.tab), item);

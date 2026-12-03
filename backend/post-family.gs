@@ -52,7 +52,7 @@ function postClaimChild_(body, action, began) {
 
   /* `addRow` ANSWERS null WHEN THE TAB CANNOT BE OPENED, and this said success over nothing. */
   const linked = addRow(t, {
-    link_id: 'F' + Date.now(),
+    link_id: newId_('F'),
     parent_id: S(me.person_id),
     child_id: S(child.person_id),
     child_typed: typed,
@@ -198,7 +198,7 @@ function postLinkChild_(body, action, began) {
   }
 
   addRow(t, {
-    link_id: 'F' + Date.now(),
+    link_id: newId_('F'),
     parent_id: S(parent.person_id),
     child_id: S(child.person_id),
     child_typed: '',

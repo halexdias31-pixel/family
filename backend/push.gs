@@ -103,7 +103,7 @@ function pushAction_(body, action) {
     t.rows.filter(r => S(r.token) === token).sort((a, b) => b._row - a._row).forEach(r => delRow(t, r));
     const rows = mine();
     if (rows.length >= PUSH_MAX_DEVICES) delRow(t, rows[0]);
-    addRow(t, { token_id: 'PT' + Date.now(), person_id: S(me.person_id), token: token,
+    addRow(t, { token_id: newId_('PT'), person_id: S(me.person_id), token: token,
       device: S(body.device).slice(0, LINE_MAX), off: pushOffOf_(rows).join(','), added_on: new Date() });
     return state();
   }

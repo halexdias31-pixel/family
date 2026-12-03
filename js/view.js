@@ -191,7 +191,7 @@ document.addEventListener('submit', e => {
   const form = e.target, k = form && form.dataset && form.dataset.new, K = k && KINDS_()[k];
   if (!K) return;
   e.preventDefault();
-  const item = { [[].concat(K.sheet.id)[0]]: (K.new.idPrefix || '') + Date.now().toString(36) }, out = form.querySelector('output'); /* because: persons */
+  const item = { [[].concat(K.sheet.id)[0]]: newId_(K.new.idPrefix) }, out = form.querySelector('output'); /* because: persons */
   (K.new.ask || []).forEach(q => { const v = String(form.elements[q.f].value).trim(); if (v) item[q.f] = q.unit === 'pence' ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v; });
   out.textContent = '…';
   api({ action: 'item', mode: 'write', kind: k, item }).then(d => { out.textContent = d && d.ok ? '✓' : String((d && d.error) || '✗'); if (d && d.ok) { form.reset(); kindAsks_(); } }).catch(() => { out.textContent = '✗'; });
