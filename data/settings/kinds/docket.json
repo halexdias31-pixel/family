@@ -168,6 +168,12 @@
     "say": "an item's steps in order (owner, 28 Nov): each its name, or its name, a new line and its note; listed under the item, the item ticked once as a whole"
    },
    {
+    "f": "tracks",
+    "type": "titles",
+    "max": 80,
+    "say": "READINGS IN A BLOCK (owner, 3 Dec; because: persons): each 'step@HH:MM=planId', the plan (an id in the person's own `plans`) read at that step in the block that starts at HH:MM, one of his record's own `cycle` times (never typed here); several in one block are all read, each plan's passage worked out by time on its own (js/shared-time.js dkTrackOf_, dkMarks_). In the Ledger docket_inbox, separate them with |"
+   },
+   {
     "f": "again",
     "type": "flag",
     "say": "NO END (owner, 3 Dec; because: persons, a body needs things again and again with no end): an item done again and again; its Did you…? is answered and kept as a time (js/learn.js learnHabit_), the item never closed, asked again at once. The person makes an item so, or not, themselves (`do` docketAgain)"
