@@ -6,6 +6,7 @@ const STUFF = { filters: [], pick: '', make: '' };
    values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
    a person (names A-Z, numbers, dates), so the eye finds the one it wants. because: should+persons */
 const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
+/* choices:order (data/settings/choices.json). because: keeper */
 const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
   return l.slice().sort((a, b) => (at(a) - at(b)) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should+persons (a person notices only a few things at once) */
@@ -164,6 +165,7 @@ function paint() {
   const s = document.getElementById('s-stuff');
   if (!s) return;
   /* A PERSON'S OWN SETTINGS are the path [their handle]: nothing of Find stands beside it. because: form */
+  /* choices:panes (data/settings/choices.json). because: keeper */
   if (USER && SIGN.me) { s.innerHTML = oneRow_([signRow_(false)]); return; }
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
   const asking = !USER && SIGN.step === 'pin';
@@ -256,4 +258,3 @@ const DO_ = {
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) asked_(() => DO_[el.dataset.do](el)); });
 document.addEventListener('DOMContentLoaded', () => { if (factless_()) return; paint(); load().then(kindAsks_); });
-/* the keeper's settled way (data/settings/choices.json): choices:panes. because: keeper */

@@ -14,6 +14,7 @@ function signDigit_(d) {
   if (SIGN.pin.length < SIGN_PIN_LEN) { paint(); return; }
   const who = SIGN.who, pin = SIGN.pin.join('');
   SIGN.busy = true; paint();
+  /* choices:sign-in (data/settings/choices.json). because: keeper */
   api({ action: 'verifyLogin', email: who, name: who, pin }).then(d => {
     SIGN.busy = false; SIGN.pin = [];
     if (!d || d.error || !d.success) { SIGN.said = (d && d.error) || text_('sign-not-matched'); paint(); return; }
@@ -51,4 +52,3 @@ function signRow_(answering) {
 }
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && e.key === 'Enter') { e.preventDefault(); asked_(() => signWho_(t)); } });
 document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && !USER && !SIGN.step && String(t.value || '').trim()) asked_(() => signWho_(t)); });
-/* the keeper's settled way (data/settings/choices.json): choices:sign-in. because: keeper */
