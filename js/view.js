@@ -75,7 +75,7 @@ const fieldSay_ = (k, p, v) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(String(v));
   if (!m) return String(v);
   const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)));
-  return new Intl.DateTimeFormat(locale_(), Object.assign({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }, m[4] ? { hour: '2-digit', minute: '2-digit' } : {})).format(d); }; /* because: world:standards */
+  return fmtWhen_(d, Object.assign({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }, m[4] ? { hour: '2-digit', minute: '2-digit' } : {})); }; /* because: world:standards */
 const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || typeof v === 'boolean' || fieldInner_(p) || fieldMachine_(p, v, r) || fieldDef_(k, p).type === 'flag'
   || (Array.isArray(v) && !v.length) || fieldNested_(v) || !sees_(Object.assign({}, r, { kind: k }), p) ? null
   : { type: 'text', text: fieldWords_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
@@ -213,8 +213,8 @@ function cardNext_(x) {
   const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: word:time (things are in a place at a time, and change takes time) */
   return (next.length ? next : s.slice(-1)).slice(0, CARD_NEXT_).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));
 }
-const cardWhen_ = o => new Intl.DateTimeFormat(locale_(), Object.assign({ hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
-  o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' })).format(new Date(o.m * 6e4)); /* because: world:standards */
+const cardWhen_ = o => fmtWhen_(o.m * 6e4, Object.assign({ hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
+  o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' })); /* because: world:standards */
 /* THE FACE: the heading and its times (`· 14:00`); THE REST: every other field, as `fieldPart_` draws it, the heading's and the rule's never. */
 /* WHAT IS THE SAME ON EVERY CARD IN VIEW CARRIES NOTHING (least-noticing): those fields are dropped from each card (the chips already say them),
    and a card whose heading is one of them is titled by the shortest field that differs, as `fieldPart_` says it (Question: 3). because: word:notice (a person can notice only a few things at once) */
