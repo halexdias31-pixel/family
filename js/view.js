@@ -133,11 +133,11 @@ const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y 
 const ACT_ROWS_ = {}, ACT_POOLS_ = {};
 /* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: word:name */
 const nameOf_ = r => r.name || r.title || r.handle || '';
-/* A CHOICE AMONG RECORDS: the same chip row as Find, each a word to tap; the chosen one alone, underlined, its × undoes it; the hidden box carries its value. because: word:choice */
+/* A CHOICE AMONG RECORDS: the same chip row as Find, each a word to tap; the chosen one alone, filled; tapped again it is not chosen; the hidden box carries its value. because: word:choice */
 function actChips_(key, q, v) {
   const pool = ACT_POOLS_[key + ':' + q.f] || [], on = pool.find(r => String(r[q.value]) === String(v)), b = r => ' data-act-key="' + esc(key) + '" data-f="' + esc(q.f) + '" data-v="' + esc(r ? r[q.value] : '') + '"';
   return '<p class="chips" data-chips="' + esc(q.f) + '"><input type="hidden" name="' + esc(q.f) + '" value="' + esc(on ? on[q.value] : '') + '">'
-    + (on ? '<button type="button" data-choose aria-pressed="true"' + b(null) + '>' + esc(nameOf_(on)) + ' ×</button>'
+    + (on ? '<button type="button" data-choose aria-pressed="true"' + b(null) + '>' + esc(nameOf_(on)) + '</button>'
       : pool.map(r => '<button type="button" data-choose' + b(r) + '>' + esc(nameOf_(r)) + '</button>').join(' ')) + '</p>';
 }
 document.addEventListener('click', e => {
@@ -181,9 +181,9 @@ function kindMake_() {
 function newPart_(k) {
   const K = KINDS_()[k] || {}, a = K.new;
   if (!USER || !a || !K.sheet || (a.who && !may_(a.who))) return '';
-  /* CHOSEN, NOT OPENED: its label is a choice; chosen, it is a chip (underlined, ×) and its form follows. because: word:choice */
+  /* CHOSEN, NOT OPENED: its label is a choice; chosen, it is a filled pill (tapped again, not chosen) and its form follows. because: word:choice */
   if (STUFF.make !== k) return '<p class="chips"><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(a.label) + '</button></p>';
-  return '<p class="chips"><button type="button" data-do="unmake" aria-pressed="true">' + esc(a.label) + ' ×</button></p><form class="act" data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
+  return '<p class="chips"><button type="button" data-do="unmake" aria-pressed="true">' + esc(a.label) + '</button></p><form class="act" data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
     + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"' + (q.unit === 'pence' ? ' step="any"' : '') + '></label>').join(' ')
     + ' <button type="submit">' + esc(a.label) + '</button><output></output></form>';
 }
@@ -191,7 +191,7 @@ document.addEventListener('submit', e => {
   const form = e.target, k = form && form.dataset && form.dataset.new, K = k && KINDS_()[k];
   if (!K) return;
   e.preventDefault();
-  const item = { [[].concat(K.sheet.id)[0]]: (K.new.idPrefix || '') + Date.now().toString(36) }, out = form.querySelector('output'); /* because: persons */
+  const item = { [[].concat(K.sheet.id)[0]]: newId_(K.new.idPrefix) }, out = form.querySelector('output'); /* because: persons */
   (K.new.ask || []).forEach(q => { const v = String(form.elements[q.f].value).trim(); if (v) item[q.f] = q.unit === 'pence' ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v; });
   out.textContent = '…';
   api({ action: 'item', mode: 'write', kind: k, item }).then(d => { out.textContent = d && d.ok ? '✓' : String((d && d.error) || '✗'); if (d && d.ok) { form.reset(); kindAsks_(); } }).catch(() => { out.textContent = '✗'; });

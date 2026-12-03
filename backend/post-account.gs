@@ -301,7 +301,7 @@ function profileMailPlan_(r, wanted, fields) {
     const cannot = 'We could not email ' + mailWant + ' just now, so nothing was saved. Try again later.';
     try {
       if (mailPlan === 'correct') {
-        mailKey = 'V' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        mailKey = 'V' + Utilities.getUuid().replace(/-/g, '');
         linkMail_({ first_name: r.first_name, email: mailWant, handle: r.handle }, mailKey, hasRole(r, 'client'));
       } else {
         mailKey = 'M' + Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
@@ -387,7 +387,7 @@ function listItemTidy_(L, it, whole, n) {
     let k = '';
     /* `many`: one value or several. */
     if (F.type === 'text') k = F.many && Array.isArray(v) ? v.map(x => cut(F, x).trim()).filter(Boolean) : cut(F, v);
-    else if (F.type === 'id') k = cut(F, v) || 'a' + Date.now().toString(36) + n;
+    else if (F.type === 'id') k = cut(F, v) || newId_('a');
     else if (F.type === 'word') k = assignWord_(cut(F, v));
     else if (F.type === 'date') k = /^\d{4}-\d{2}-\d{2}$/.test(S(v)) ? S(v) : '';
     else if (F.type === 'time') k = /^\d{2}:\d{2}$/.test(S(v)) ? S(v) : '';

@@ -28,7 +28,7 @@ function postRegister_(body, action, began) {
   }
 
   /* PENDING until they click the link. § */
-  const token = 'V' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const token = 'V' + Utilities.getUuid().replace(/-/g, '');
   const { arrivedWith, inviter } = registerInviter_(t, body);
 
   /* BEFORE THE ROW EXISTS: a draft with the id it will have, so the template (364) can use it. */
@@ -194,7 +194,7 @@ function postVerifyEmail_(body, action, began) {
       else if (was && norm(was.state) !== 'accepted') {
         ok = setCell(fam, was, 'state', 'accepted'); setCell(fam, was, 'answered_on', new Date());
       } else if (!was) {
-        ok = !!addRow(fam, { link_id: 'F' + Date.now(), parent_id: S(par.person_id), child_id: S(r.person_id),
+        ok = !!addRow(fam, { link_id: newId_('F'), parent_id: S(par.person_id), child_id: S(r.person_id),
                              child_typed: '', state: 'accepted',
                              asked_on: new Date(), answered_on: new Date() });
       }
@@ -243,7 +243,7 @@ function postResendLink_(body, action, began) {
       message: 'A new link is on its way to ' + S(move.to) + '. Open it where you are signed in and your email '
              + 'changes — any link we sent before this one no longer works.' });
   }
-  const token = 'V' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const token = 'V' + Utilities.getUuid().replace(/-/g, '');
   try { linkMail_(me, token, hasRole(me, 'client')); } catch (err) { return jsonOut(cannot); }
   if (!setCell(t, me, 'verify_token', token)) {
     return jsonOut({ error: 'We sent a new link but could not save it, so it will not work. The first link we sent '

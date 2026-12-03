@@ -95,7 +95,7 @@ function postWorkFile_(body, action) {
   const pics = Array.isArray(body.pages) ? body.pages : [];
   if (!pics.length || pics.length > WORK_FILE_PAGES_MAX || pics.some(x => !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S(x)) || S(x).length > WORKING_PHOTO_CHARS))
     return jsonOut({ success: false, message: 'Those pages could not be saved — up to ' + WORK_FILE_PAGES_MAX + ' photos, each under half a megabyte.' });
-  const id = 'WF-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8).replace(/[^a-z0-9]/g, 'x').padEnd(4, 'x');
+  const id = newId_('WF-');
   let folder;
   try { folder = workFileFolder_(of); } catch (err) { return jsonOut({ success: false, message: 'Drive would not take the pages right now — try again later.' }); }
   const ids = [];

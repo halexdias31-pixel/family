@@ -203,7 +203,7 @@ function myFlags_(pid) {
 }
 /* ---------- SUGGEST A CHANGE (494): one row in `claude_notes` — an admin's `open` at once, anybody else's `pending` until an admin confirms ---------- */
 function suggestRow_(t, me, kind, item, label, note, status, at) {
-  const row = { note_id: 'N-' + Date.now() + '-' + Math.floor(Math.random() * 100000), made_at: at || new Date(), made_by: S(me),
+  const row = { note_id: newId_('N-'), made_at: at || new Date(), made_by: S(me),
                 column: S(kind).slice(0, TAG_MAX), item_id: (S(kind) + '|' + S(item)).slice(0, LINE_MAX), item_label: S(label).slice(0, NOTE_MAX),
                 note: S(note).slice(0, CLAUDE_NOTE_MAX + 600), status: status, done_at: '' };
   addRow(t, row);
