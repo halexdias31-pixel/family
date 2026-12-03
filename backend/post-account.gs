@@ -739,7 +739,10 @@ function docketAddress_(p) {
   /* HOW LONG TO GET THERE (owner, 29 Nov): each event's `lead` worked out from its place, for the plan only; never saved (the tidy drops it). */
   const leads = docketLeads_(items, docketNow_());
   Object.keys(leads).forEach(k => { const it = items.find(x => x && S(x.id) === k) || items[k]; if (it) it.lead = leads[k]; });
-  const r = docketAnswer_(items, docketNow_(), p, docketLeaves_(items));
+  /* THE LESSONS IN HIS SET (owner, 3 Dec: a lesson kept once, on the learner's record, is a shared task on the Docket of each in its set; the
+     keeper is in every set): planned with his own items, never saved into his cell. tools/docket-shared.js. because: should.once+should.private */
+  const shared = docketSharedOf_(me), r = docketAnswer_(items.concat(shared), docketNow_(), p, docketLeaves_(items));
+  r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;
     const cell = todoTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', items: r.items }] })));
@@ -748,6 +751,15 @@ function docketAddress_(p) {
     if (!out.success) return say(text_('err-docket-saved'));
   }
   return say(r.say);
+}
+/* EVERY LESSON `me` IS IN THE SET OF (booking.gs lessonViewAs_: learner, payer, carer, tutor, the keeper), as that viewer may see it, headed as postLessons_ heads it. */
+function docketSharedOf_(me) {
+  const out = [];
+  allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;
+    if (!o) return;
+    if (!S(o.title)) o.title = lessonHeading_(fmtName_(x.row), x.ls.subject);
+    out.push(o); });
+  return out;
 }
 /* THE OWNER ASKS FOR THEIR ADDRESS (`docketAddress`): the token, made on first ask; `renew` makes a new one, and the old stops working at once. */
 function postDocketAddress_(body, action, began) {

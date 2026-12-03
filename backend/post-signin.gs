@@ -434,7 +434,7 @@ function postForgotPin_(body, action, began) {
       message: 'A new PIN went to ' + where + ' a few minutes ago — look there, and in spam. You can '
              + 'ask again in ' + mins + (mins === 1 ? ' minute.' : ' minutes.') });
   }
-  /* NO QUOTA, NO CHANGE: `deliver_` holds it, and nothing is stored before it has gone. */
+  /* NO QUOTA, NO CHANGE: `channel_` holds it, and nothing is stored before it has gone. */
   const cannot = { why: 'no-mail', error: 'We could not send the email just now, so nothing has changed. '
                  + 'Try again later, or ask your tutor for a new PIN.' };
 
@@ -448,7 +448,7 @@ function postForgotPin_(body, action, began) {
   /* NOT `notify`, which looks the person up again by name — the row is already in hand, and a
      second lookup on a name is a second chance to send somebody's PIN to somebody else. */
   try {
-    deliverOrThrow_(null, 'access', forgotPinMail_(own, tos, r, byHandle, handleSaid, fresh, linkKey));
+    alertOrThrow_(null, 'access', forgotPinMail_(own, tos, r, byHandle, handleSaid, fresh, linkKey));
   } catch (err) { return jsonOut(cannot); }
 
   /* `to` IS THE ACCOUNT'S OWN ADDRESS WHEN THAT IS WHERE IT WENT — typing this PIN back is then proof of that inbox, and a PENDING row is confirmed by it § */

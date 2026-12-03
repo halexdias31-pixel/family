@@ -243,7 +243,7 @@ async function docketRoute(brk) {
        row, no nesting, no facet, no heading; a nested item's steps and reading read as tasks of their own; each pill's label is
        its full text and nothing else (no words that change with the clock); one behaviour for all: a tap fills it where it stands and nothing
        moves after; a tap on a filled one empties it. */
-    const T = Object.values(DK).concat(dkCell().lists[0].items[1].steps[0], await pg.evaluate(() => text_('dk-plan-read', { what: 'Plan A' }))), name = l => T.find(t => l === t) || '';
+    const T = Object.values(DK).concat(dkCell().lists[0].items[1].steps[0], await pg.evaluate(() => text_('dk-plan-read', { what: 'Plan A' }))), name = l => T.find(t => l === t || l.indexOf(t + ' · ') === 0) || ''; /* the pill's words, then each filled field (owner, 3 Dec: js/shared-time.js dkPillText_) */
     const rules = (s, d, path) => { judge('keeper', s, ['Docket'].concat(path), out);
       if (d.facet) bad('facet', 'a facet pill stands with the list');
       if (d.ans) bad('ans', 'a task shows the learning answer area' + (path.length ? ' (' + path.join(' › ') + ')' : ''));
@@ -254,7 +254,7 @@ async function docketRoute(brk) {
       d.rows.forEach(r => { if (!name(r.label)) bad('label', '"' + r.label + '" is not the full text of a task, step or reading'); }); };
     rules(s, d, []); if (moved) bad('still', 'the Docket changed with no tap');
     if (d.rows.length !== T.length) bad('mould', d.rows.length + ' pills in the row, not ' + T.length + ' (each task its own)');
-    const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-do="dk-did"]')].find(b => { const t = b.textContent.trim(); return t === l; }); if (b) b.click(); return !!b; }, l);
+    const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-do="dk-did"]')].find(b => { const t = b.textContent.trim(); return t === l || t.indexOf(l + ' · ') === 0; }); if (b) b.click(); return !!b; }, l);
     const row = (d, l) => d.rows.findIndex(r => name(r.label) === l);
     const order = d => d.rows.map(r => name(r.label)).join('|'), o0 = order(d);
     for (const l of T) {

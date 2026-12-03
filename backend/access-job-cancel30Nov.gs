@@ -11,7 +11,7 @@ function cancel30NovWrong_() {
   const bad = [];
   read(TAB.people).rows.forEach(r => lessonsOfRow_(r).forEach(ls => { const at = cancel30NovPick_(ls); if (!at) return;
     const ok = (ls.dates || []).indexOf(at) >= 0 && (ls.exdate || []).indexOf(at) >= 0 && (ls.cancelledBy || {})[at] === 'tutor'
-      && N(ls.tutorPayPence) === N(ls.perLessonPence) * (ls.dates || []).length && (ls.credit || []).some(c => S(c.on) === CANCEL_30NOV.day && N(c.minutes) === CANCEL_30NOV.minutes);
+      && N(lessonFlatPure_(ls).tutorPayPence) === N(lessonFlatPure_(ls).perLessonPence) * (ls.dates || []).length && (ls.credit || []).some(c => S(c.on) === CANCEL_30NOV.day && N(c.minutes) === CANCEL_30NOV.minutes);
     if (!ok) bad.push(S(ls.id)); }));
   return bad;
 }
@@ -29,7 +29,8 @@ function cancel30NovRun_() {
         ls.exdate = (ls.exdate || []).concat((ls.exdate || []).indexOf(at) >= 0 ? [] : [at]);
         ls.cancelledBy = Object.assign({}, ls.cancelledBy, { [at]: 'tutor' });
         /* the paid term's totals as invoiced: every booked date at the per-lesson price; the tutor's per-lesson pay likewise (pay counts taught dates only) */
-        ls.totalPence = N(ls.perLessonPence) * ls.dates.length; ls.tutorPayPence = N(ls.perLessonPence) * ls.dates.length;
+        const m = ls.agreement && typeof ls.agreement === 'object' ? ls.agreement : ls; /* the money is the agreement's (old form: the lesson's). because: site.holds */
+        m.totalPence = N(m.perLessonPence) * ls.dates.length; m.tutorPayPence = N(m.perLessonPence) * ls.dates.length;
         if (!(ls.credit || []).some(c => S(c.on) === CANCEL_30NOV.day)) ls.credit = (ls.credit || []).concat([{ minutes: CANCEL_30NOV.minutes, why: CANCEL_30NOV.why, on: CANCEL_30NOV.day }]);
         changed = true; n++; });
       if (changed) { const why = lessonSave_(t, r, list); if (why) throw new Error(why); } });

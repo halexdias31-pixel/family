@@ -663,26 +663,21 @@ function siblingsOf(personId) {
   return ids.map(id => findPerson(id)).filter(Boolean);
 }
 
-/* ---------- WHO A SIGNED-IN PERSON MAY SEE (386; the owner, 10 Nov) — a student themself and their tutors; a parent their children; a tutor their booked students and their parents. */
-/* null is "no rule": nobody signed in (public lists only) or an admin. Otherwise a set of ids. */
+/* ---------- WHO A SIGNED-IN PERSON MAY SEE (386; one set rule, owner 3 Dec): a person's record is in the set of each person who shares a
+   lesson's set with them, from relations alone, never a rank: themself; the children they look after; in each booked lesson, its teachers see
+   its learners and their carers, and its learners and their carers see its teachers. null is no rule: nobody signed in, or the keeper (in
+   every set). Otherwise a set of ids. because: should.private */
 function seesWhom_(me) {
   if (!me || !S(me.person_id)) return null;
-  if (rankOf(me) === 'admin') return null;
-  const meId = S(me.person_id), ids = {};
-  ids[meId] = true;
+  if (whoMay_(me, 'admin')) return null;
+  const meId = S(me.person_id), ids = {}, has = rows => rows.some(r => S(r.person_id) === meId);
   const put = rows => rows.forEach(r => { if (r && S(r.person_id)) ids[S(r.person_id)] = true; });
-  const rings = bookedCircles_();
-  if (rankOf(me) === 'client' || hasRole(me, 'client')) {
-    put(childrenOf(meId));
-    /* AND WHO TEACHES THEM, so a parent can still write to their child's tutor. */
-    rings.filter(ring => ring.kin.some(r => S(r.person_id) === meId)).forEach(ring => put(ring.teach));
-  }
-  if (rankOf(me) === 'student') {
-    rings.filter(ring => ring.learn.some(r => S(r.person_id) === meId)).forEach(ring => put(ring.teach));
-  }
-  if (rankOf(me) === 'staff') {
-    rings.filter(ring => ring.teach.some(r => S(r.person_id) === meId)).forEach(ring => { put(ring.learn); put(ring.kin); });
-  }
+  ids[meId] = true;
+  put(childrenOf(meId));
+  bookedCircles_().forEach(ring => {
+    if (has(ring.teach)) { put(ring.learn); put(ring.kin); }
+    if (has(ring.learn) || has(ring.kin)) put(ring.teach);
+  });
   return ids;
 }
 /* EVERY LIVE BOOKING AS PEOPLE: its tutors, the students it is for, and those students' parents. A parent's booking is for the children it names, or all of them. */
@@ -699,7 +694,7 @@ function bookedCircles_() {
     const named = S(j.for_children).split(/[,\n]/).map(x => key(x.trim())).filter(Boolean);
     const students = [], families = [];
     ps.filter(p => p.role === 'client').map(p => findPerson(p.name)).filter(Boolean).forEach(c => {
-      if (rankOf(c) === 'student') { students.push(c); return; }
+      if (isChild_(c)) { students.push(c); return; }
       families.push(c);
       const kids = childrenOf(S(c.person_id));
       const mine = kids.filter(k => named.some(n => n === key(kidFirst_(k)) || n === key(personDisplayName(k)) || n === key(k.handle)));
@@ -819,9 +814,9 @@ function mailViewer_(to) {
 
 /* ---------- A WHOLE NAME TYPED TO SEE WHETHER IT IS SOMEBODY'S ACCOUNT (342, the review) § */
 
+/* THE CHILD RELATION ITSELF (fact `persons`: one a carer looks after), as the role table ranks it: the one place a rank names it. because: persons */
 function isChild_(r) {
-  /* RANK STUDENT (400) — a student who is not also a client, a staff member or an admin; a pending tutor tick changes nothing. */
-  return !!r && rankOf(r) === 'student';
+  return !!r && rankOf(r) === relRank_({ cared: true });
 }
 
 /* THE FIRST NAME, or the handle when the row has none (a hand-typed row with only a surname must not
@@ -1183,7 +1178,28 @@ function notifyOf_(r) {
   return { to: S(r && r.email), held: addressPending_(r), kinds: kinds };
 }
 
-/* ---------- ONE DOOR FOR EVERY EMAIL AND PUSH: `deliver_(person, kind, msg)` (17 Nov) ----------
+/* ---------- AN ALERT IS A SHARED THING (owner, 3 Dec; fact `site`): `alert_(person, kind, msg)` first makes the alert one thing of the
+   `alert` kind (kinds/alert.json), its set the person (the keeper's own alerts, sent to no row, his), so it is in their list with all the
+   other things they see (items.gs itemMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
+   how the list reaches them, not a part of the alert. An `always` kind to an address nobody owns yet (a confirming link, a PIN) has no set
+   and goes by the channel alone, as the law needs those to reach the address. tools/checks/one-channel.js: only alert_ calls channel_.
+   because: site.holds+persons */
+function alert_(person, kind, msg) {
+  let p = null;
+  try { p = person && typeof person === 'object' ? person : (person ? findPerson(S(person)) : null); } catch (err) { p = null; }
+  if (!p && S(kind) === 'keeper') try { p = read(TAB.people).rows.find(r => isOwner_(r)) || null; } catch (err) { p = null; }
+  const m = msg && msg.email ? emailOf_(msg.email) : (msg || {});
+  if (p && S(p.person_id) && NOTIFY_KINDS[S(kind)]) {
+    try {
+      const cap = f => (((itemKind_('alert') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/alert.json) */
+      itemPut_('alert', null, { alert_id: Utilities.getUuid(), person_id: S(p.person_id), kind: S(kind),
+        title: S(m.subject || (msg && msg.push && msg.push.title)).slice(0, cap('title')), body: S(m.body || (msg && msg.push && msg.push.body)).slice(0, cap('body')), at: new Date() });
+    } catch (err) { /* the list is best-effort here; the channel still carries it */ }
+  }
+  return channel_( // what makes it known to them, not a part of it. because: site.holds
+    p && S(kind) === 'keeper' && !person ? null : (p || person), kind, msg);
+}
+/* ---------- THE CHANNEL: HOW AN ALERT REACHES A PERSON, EMAIL OR PUSH: `channel_` (person, kind, msg) (17 Nov), called by alert_ alone ----------
    1. the kind, from `NOTIFY_KINDS` — an `always` kind is sent whatever the prefs say (a PIN, a link, a warning);
    2. the person's prefs — `wants_` for email (a parent's blank is no), the push card's `off` for push (in `pushTo_`);
    3. the mail quota, read here and nowhere else (`mailQuota_`);
@@ -1192,7 +1208,7 @@ function notifyOf_(r) {
    `msg.to` overrides the person's address (only `always` kinds may name one); `msg.need` is how many
    emails of quota it takes (default one per address); `msg.reserve` is held back (the Sunday run's).
    Never throws. Returns { email: true|false, push: n, why } — why: kind, no-address, pending, prefs, quota, failed. */
-function deliver_(person, kind, msg) {
+function channel_(person, kind, msg) {
   const out = { email: false, push: 0, why: '' };
   const K = NOTIFY_KINDS[S(kind)];
   if (!K) { out.why = 'kind'; return out; }
@@ -1224,8 +1240,8 @@ function deliver_(person, kind, msg) {
   return out;
 }
 /* FOR A CALLER THAT WAS WRITTEN AROUND `MailApp` THROWING: the same door, and an error when nothing went. */
-function deliverOrThrow_(person, kind, msg) {
-  const d = deliver_(person, kind, msg);
+function alertOrThrow_(person, kind, msg) {
+  const d = alert_(person, kind, msg);
   if (!d.email) throw new Error(d.error || 'not sent: ' + d.why);
   return d;
 }
@@ -1234,9 +1250,9 @@ function mailQuota_(strict) {
   try { return Number(MailApp.getRemainingDailyQuota()) || 0; } catch (err) { return strict ? 0 : 1; }
 }
 
-/* ---------- `kind` IS WHICH OF `NOTIFY_KINDS` THIS IS, AND EVERY CALLER NAMES ONE — through `deliver_`. True when it went. */
+/* ---------- `kind` IS WHICH OF `NOTIFY_KINDS` THIS IS, AND EVERY CALLER NAMES ONE — through `alert_`. True when it went. */
 function notify(name, subject, body, kind) {
-  return deliver_(name, kind, { email: { subject: subject, lines: emailLines_(body) } }).email;
+  return alert_(name, kind, { email: { subject: subject, lines: emailLines_(body) } }).email;
 }
 
 /* The catalogue as the SHEET has it, falling back to the code list until the tab is seeded. § */

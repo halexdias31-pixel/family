@@ -89,7 +89,7 @@ function postApplyTeach_(body, action, began) {
   const owner = ownerEmail_();
   if (owner) {
     try {
-      deliverOrThrow_(null, 'applied', applyOwnerMail_(owner, personDisplayName(me) + (S(me.handle) ? ' (@' + S(me.handle) + ')' : ''), f.subjects));
+      alertOrThrow_(null, 'applied', applyOwnerMail_(owner, personDisplayName(me) + (S(me.handle) ? ' (@' + S(me.handle) + ')' : ''), f.subjects));
     } catch (err) { /* a failed courtesy note must not undo the work already done */ }
   }
   return jsonOut({ success: true, application: applicationOf_(me) });
@@ -191,7 +191,7 @@ function postDecideApplication_(body, action, began) {
   if (status === 'approved') clearCache();
   const said = APPLICATION_STATUSES.indexOf(status) < 1 ? undefined : text_('mail-apply-' + status, { brand: BRAND_NAME });
   if (who && S(who.email) && !addressPending_(who)) {
-    try { deliverOrThrow_(null, 'applied', applyDecidedMail_(S(who.email), S(who.first_name) || '', said)); out.emailed = true; } catch (err) { /* a failed courtesy note must not undo the work already done */ }
+    try { alertOrThrow_(null, 'applied', applyDecidedMail_(S(who.email), S(who.first_name) || '', said)); out.emailed = true; } catch (err) { /* a failed courtesy note must not undo the work already done */ }
   }
   out.rank = rankOf(who);
   return jsonOut(out);

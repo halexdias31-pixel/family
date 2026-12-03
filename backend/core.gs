@@ -45,6 +45,7 @@ function findSheet_(at) {
 /* ---------- THE ONE STORE (owner, 17 Nov): a tab whose kind kinds.json `ledger.moved` lists is read from, and written to, the items tab. */
 /* Every reader still asks `read(tab)` and gets { sheet, headers, rows } shaped as the tab was; setCell/setCells/addRow/delRow see `t.moved`. */
 /* A moved kind is the store's alone: its old tab is locked and never read or written again. */
+/* the keeper's settled way (data/settings/choices.json): choices:records. because: keeper */
 function storeMoved_(name) {
   const K = ITEM_STORE_KINDS, out = [];
   (K.moved || []).forEach(k => { const s = K.kinds[k] && K.kinds[k].sheet; if (s && s.tab === name && !s.blob) out.push(k); });
@@ -451,7 +452,7 @@ function siteLink_(param, value) { return SITE_URL + '?' + param + '=' + value; 
 /* THE ONE ACCESS EMAIL: words.json `<key>-subject` and `<key>-body` (brand filled in), then `tail`, then the sign-off. Throws as `MailApp` does. */
 function accessMail_(to, key, vars, tail) {
   const v = Object.assign({ brand: BRAND_NAME }, vars || {});
-  deliverOrThrow_(null, 'access', { to: to, email: { subject: text_(key + '-subject', v),
+  alertOrThrow_(null, 'access', { to: to, email: { subject: text_(key + '-subject', v),
     lines: emailLines_(text_(key + '-body', v) + (tail || '')), footer: text_('mail-sign-off', { brand: BRAND_NAME }) } });
 }
 
@@ -1203,4 +1204,3 @@ function fmtDateTime(v) {
   const d = sheetDate(v);
   return d ? fmtDmy_(d) + ' ' + fmtTime_(d) : '';
 }
-/* the keeper's settled way (data/settings/choices.json): choices:records. because: keeper */

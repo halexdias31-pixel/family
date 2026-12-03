@@ -75,6 +75,7 @@ function learnWords_(shown) {
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
 const learnAsk_ = x => (KINDS_()[x.kind] || {}).answer || null;
 const learnPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim(); /* an answer compared as plain words. because: should.grow */
+/* the keeper's settled way (data/settings/choices.json): choices:marking. because: keeper */
 function learnCheck_(x, given) {
   const A = learnAsk_(x);
   const keys = [x[A.key]].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or)).map(learnPlain_).filter(Boolean);
@@ -202,7 +203,7 @@ function learnHabit_(x) {
      (with its time, learnKeep_) as one more occurrence, and the next is the count of those kept, so the item is asked again at once. because: persons */
   if (x.again) { const p = 'habit:' + x.kind + ':' + id + '@n'; occ = 'n' + Object.keys(LEARN.tried).filter(k => k.indexOf(p) === 0).length; }
   else if (s != null && x.rrule) { const o = dkOccur_(x, s, m); occ = o.length ? dkIso_(o[o.length - 1]) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
-  else if (dkRep_(x)) occ = dkOn_(now.replace('T', ' ')); /* because: word:time (things are in a place at a time, and change takes time) */
+  else if (dkRep_(x)) occ = Math.floor(+x.every) > 1 ? 'e' + Math.floor(dkCount_(x, now.replace('T', ' ')) / Math.floor(+x.every)) : dkOn_(now.replace('T', ' ')); /* every N parts (dkEvery_): one occurrence each N. because: should.once+persons */ /* because: word:time (things are in a place at a time, and change takes time) */
   else if (r === 'daily') occ = now.slice(0, ISO_DAY_LEN);
   else if (r === 'weekly') { const d = new Date(now.slice(0, ISO_DAY_LEN)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); occ = 'w' + d.toISOString().slice(0, ISO_DAY_LEN); } /* because: world:standards */
   else if (r === 'monthly') occ = now.slice(0, 'YYYY-MM'.length); /* because: world:standards */
@@ -327,13 +328,14 @@ const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 const DK_HOLD = {};
 const dkPill_ = (t, label) => '<button type="button" data-do="dk-did" data-k="' + esc(t) + '" aria-pressed="' + !!LEARN.tried[t] + '">' + esc(label) + '</button>';
 /* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js dkFlat_): one, its full text. because: site.form+persons */
-const dkPills_ = (x, t, items, now) => [dkPill_(t, dkReadText_(x) || dkTitle_(x, now, items))];
+/* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js dkPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
+const dkPills_ = (x, t, items, now) => [dkPill_(t, dkReadText_(x) || (x.rotate ? dkTitle_(x, now, items) : dkPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {})))];
 const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = DK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
   return t ? '<p class="chips" data-toggles>' + dkPills_(x, t, [x], now).join(' ') + '</p>' : ''; };
 function dkListPart_(items) {
   dkCycleSet_(dkCellOf_());
   const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = dkOn_(now), g = dkSort_(items, now, []), pills = [];
-  g.standing.concat(g.open, g.later).forEach(i => { const x = items[i], hold = DK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
+  dkOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js dkOrder_). because: site.holds+persons */ const x = items[i], hold = DK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
     if (!hold && tr && !(tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
     pills.push(...dkPills_(x, t, items, now)); });

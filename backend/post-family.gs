@@ -107,7 +107,7 @@ function postRaiseHand_(body, action, began) {
       if (who !== S(me.person_id) && !(staff && !body.on)) return jsonOut({ error: 'Only your own hand.' });
       if (body.on) {
         all[who] = { personId: who, name: (S(me.first_name) + ' ' + S(me.last_name).slice(0, 1)).trim(),
-          handle: S(me.handle), q: S(body.q).slice(0, LINE_MAX), label: S(body.label).slice(0, LINE_MAX), at: Date.now() };
+          handle: S(me.handle), q: S(body.q).slice(0, LINE_MAX), label: S(body.label).slice(0, LINE_MAX), when: keeperWhen_(localIso_()) };
       } else delete all[who];
       handsWrite_(all);
     }
@@ -115,7 +115,7 @@ function postRaiseHand_(body, action, began) {
     const out = { success: true, mine: mine };
     /* A TUTOR SEES ONLY THEIR OWN STUDENTS' HANDS (10 Nov, `seesWhom_`); an admin every one. */
     const vis = staff ? seesWhom_(me) : null;
-    if (staff) out.hands = Object.keys(all).map(k => all[k]).filter(h => !vis || vis[S(h.personId)]).sort((a, b) => a.at - b.at);
+    if (staff) out.hands = Object.keys(all).map(k => all[k]).filter(h => !vis || vis[S(h.personId)]);
     return jsonOut(out);
   }, { block: true });
 }

@@ -1,5 +1,12 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec): each lesson's money moved into its agreement, a child never in its set (backup tab first; a re-run a no-op). */
+  { id: 'money-agreement-3dec',
+    proof: () => proofMoneyAgreement_(),
+    backups: [MONEY_AGREEMENT_BACKUP],
+    retry: true,
+    what: "every lesson's money moved into its agreement, whose set is the payer and the tutor, never a child (the old cells kept in backup_money_agreement_3dec first)",
+    run: () => moneyAgreement3DecRun_() },
   /* A TASK HAS NO PARTS (owner, 3 Dec): every step on his Docket its own task, in order (backup tab first; a re-run a no-op). */
   { id: 'docket-flat-3dec',
     proof: () => proofDocketFlat_(),
@@ -7,6 +14,13 @@ const MIGRATIONS = [
     retry: true,
     what: "every step on the owner's Docket made its own task, straight after its item, in order, with its repeat and readings (backup tab first)",
     run: () => docketFlat3DecRun_() },
+  /* ONE TASK KIND, TYPED FIELDS (owner, 3 Dec): his Docket in the typed fields, after the flatten (backup tab first; a re-run a no-op). */
+  { id: 'docket-typed-3dec',
+    proof: () => proofDocketTyped_(),
+    backups: [DK_TYPED_BACKUP],
+    retry: true,
+    what: "every task on the owner's Docket written in the typed fields (one repeat, one list, a time, a link); what does not parse kept as words and named (backup tab first)",
+    run: () => docketTyped3DecRun_() },
   /* RELATIONS, NOT ROLES (owner, 3 Dec): proves every row's relations give the rank its role cell gives; writes nothing. */
   { id: 'relations-same-3dec',
     proof: () => { const d = relationsDiffer_(); return d.length ? d.length + ' row(s) whose relations give another rank: ' + d.join(', ') : ''; },

@@ -8,10 +8,13 @@ const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
 /* because: should.auto (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
 /* because: keeper (his night is one of his day parts, derived, never typed) */
+/* the keeper's settled way (data/settings/choices.json): choices:copy-time. because: keeper */
 function ownerNight_() {
   const N = SHARED_SETTINGS.keeperDay.night, m = x => +S(x).slice(0, 2) * 60 + +S(x).slice(3), end = m(N.starts), first = m(N.ends);
   return { end: end, len: (first - end + DAY_MIN_) % DAY_MIN_ || DAY_MIN_, first: first };
 }
+/* NOW AS A LOCAL ISO MINUTE in the site's zone, the one form a time is read in, a day and a part of it as each person has it (js/shared-when.js whenOf_). because: site.holds */
+function localIso_() { return Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd') + 'T' + Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'HH:mm'); }
 function nightlyKeepBooked_() {
   const night = ownerNight_(), props = PropertiesService.getScriptProperties(), out = [];
   const jobs = nightlyJobs_();
@@ -69,7 +72,7 @@ function namesScan_() {
   const bad = hits.filter(h => !freq[h[0]]).map(h => h[1]);
   if (bad.length) {
     const to = safetyOwner_();
-    if (to) deliver_(null, 'keeper', { to: to, name: null, subject: '@family. a real name is in the public repo', body: 'A person\'s name was found at:\n\n' + bad.join('\n') // because: should.private (the keeper)
+    if (to) alert_(null, 'keeper', { to: to, name: null, subject: '@family. a real name is in the public repo', body: 'A person\'s name was found at:\n\n' + bad.join('\n') // because: should.private (the keeper)
       + '\n\nThe names are not shown here. Take each out at the source.' }); // the keeper's alarm, its words as before. because: should.private
   }
   return { files: files.length, hits: bad.length };
@@ -89,6 +92,7 @@ function ledgerBackup_() {
   const all = [], it = folder.getFiles();
   while (it.hasNext()) { const f = it.next(); if (/^Ledger \d{4}-\d{2}-\d{2}$/.test(f.getName())) all.push(f); }
   all.sort((a, b) => b.getName() < a.getName() ? -1 : 1);
+  /* the keeper's settled way (data/settings/choices.json): choices:copies. because: keeper */
   const binned = all.slice(SHARED_SETTINGS.safety.keepDays);
   binned.forEach(f => f.setTrashed(true));
   return { copy: name, kept: Math.min(all.length, SHARED_SETTINGS.safety.keepDays), binned: binned.length };
@@ -120,9 +124,12 @@ function alarm_(what) {
 }
 function alarmFlush() {
   try { quotaToday_(); } catch (err) { /* the hourly look at today's pace must not stop the batch */ }
+  /* THE ADMIN-LOAD JOBS, EACH HOUR BY THEMSELVES (owner, 3 Dec: nothing waits on his page load): the one-off jobs (autoMigrate_, each
+     backup-first and self-expiring as on a load) and the keep-booked ones (the docket and booking inboxes) run here too. because: should.auto */
+  try { setupWork_(); } catch (err) { Logger.log('hourly setup: ' + err); } // because: should.auto (a failed run says why by itself)
   const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
   if (!q.length || !to) return null;
-  if (!deliver_(null, 'keeper', { to: to, name: null, subject: '@family. ' + q.length + ' thing' + (q.length === 1 ? '' : 's') + ' went wrong', body: q.join('\n') + '\n\nAt most one of these emails an hour.' }).email) return null; // the keeper's alarm, its words as before. because: should.private
+  if (!alert_(null, 'keeper', { to: to, name: null, subject: '@family. ' + q.length + ' thing' + (q.length === 1 ? '' : 's') + ' went wrong', body: q.join('\n') + '\n\nAt most one of these emails an hour.' }).email) return null; // the keeper's alarm, its words as before. because: should.private
   props.deleteProperty('ALARM_QUEUE');
   return q.length;
 }
@@ -187,7 +194,8 @@ function quotaToday_() {
   quotaWarn_(quotaShares_(quotaDay_(), (now.getTime() - start) / DAY_MS_));
 }
 function quotaReport_() {
-  const day = new Date().getHours() * 60 < ownerNight_().first ? quotaDay_(1) : quotaDay_();
+  /* THE KEEPER'S DAY, not the machine's hour (one time model, js/shared-when.js): before his first part it is still his day before. because: keeper+site.holds */
+  const day = keeperWhen_(localIso_()).day !== localIso_().slice(0, ISO_DAY_LEN) ? quotaDay_(1) : quotaDay_();
   const out = quotaShares_(day, 1);
   let cells = 0;
   SpreadsheetApp.openById(ledgerId_()).getSheets().forEach(sh => { cells += sh.getMaxRows() * sh.getMaxColumns(); });
@@ -196,4 +204,3 @@ function quotaReport_() {
   quotaWarn_(out);
   return out;
 }
-/* the keeper's settled way (data/settings/choices.json): choices:copies, choices:copy-time. because: keeper */

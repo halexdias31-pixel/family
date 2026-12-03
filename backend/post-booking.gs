@@ -91,7 +91,7 @@ function lessonKeep_(got, also) {
 function lessonTell_(saved, me, tutor) {
   /* THE TUTOR IS TOLD, NOT ASKED; the payer gets the receipt (the site's booking card; a child's carries no price). */
   lessonNotify_(Object.assign({}, saved, { subject: S(saved.subject) || 'Lesson', day: saved.dates[0].slice(0, ISO_DAY_LEN), time: saved.dates[0].slice(ISO_DAY_LEN + 1, ISO_MIN_LEN), location: saved.meet ? 'Online' : (placeNameOf_(placeFindPure_(allPlaces_(), S(saved.placeId), '')) || saved.venue),
-    dates: saved.dates.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: saved.totalPence / 100, requestedTutor: personDisplayName(tutor) }), // because: word:agree (persons agree to do things in return for something; time is limited), persons (the payer is told the figure agreed)
+    dates: saved.dates.map(d => fmtDate_(d.slice(0, ISO_DAY_LEN), 'short')).join(', '), price: N(lessonFlatPure_(saved).totalPence) / 100, requestedTutor: personDisplayName(tutor) }), // because: word:agree (persons agree to do things in return for something; time is limited), persons (the payer is told the figure agreed)
     personDisplayName(me), saved.id, true);
 }
 /* `quiet` (the booking inbox, owner 3 Dec): a booking the keeper enters through the inbox is told by the keeper himself, so nothing is sent. */
@@ -325,7 +325,7 @@ function lessonNotify_(body, me, jobId, named) {
   if (named) {
     /* THE BOOKER BY `fmtName_`: a child's surname never leaves the server. The tutor's card has no price — the family's money is theirs. */
     const who = fmtName_(mine || me);
-    deliver_(S(body.requestedTutor), 'booked', { push: { title: 'New lesson: ' + S(body.subject), // one call, the person's one channel. because: persons
+    alert_(S(body.requestedTutor), 'booked', { push: { title: 'New lesson: ' + S(body.subject), // one call, the person's one channel. because: persons
       body: who + ' · ' + fmtDate_(body.day, 'day') + ' ' + fmtDate_(body.time, 'time'), link: 'lesson:' + jobId },
       email: { subject: 'New lesson: ' + S(body.subject) + ' — ' + who, lines: emailLines_( // because: persons (a person told once)
       who + ' has booked a lesson with you.\n\n' + renderCard({ kind: 'booking', inline: 'text', row: Object.assign({}, card, { dates: '' }), see: { prices: false } }) + '\n' +

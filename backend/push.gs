@@ -51,6 +51,7 @@ function pushTo_(personOrName, kind, title, body, link) {
     if (!p) return 0;
     const t = read(TAB.push_tokens);
     const rows = pushRowsOf_(t, p.person_id);
+    /* the keeper's settled way (data/settings/choices.json): choices:notices. because: keeper */
     if (!rows.length || pushOffOf_(rows).indexOf(kind) !== -1) return 0;
     const access = pushAccessToken_();
     if (!access) return 0;
@@ -122,4 +123,3 @@ function pushAction_(body, action) {
   }
   return { error: 'Unknown action.' };
 }
-/* the keeper's settled way (data/settings/choices.json): choices:notices. because: keeper */
