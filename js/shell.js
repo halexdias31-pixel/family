@@ -256,4 +256,4 @@ const DO_ = {
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) asked_(() => DO_[el.dataset.do](el)); });
 document.addEventListener('DOMContentLoaded', () => { if (factless_()) return; paint(); load().then(kindAsks_); });
-/* the keeper's settled way (data/settings/choices.json): choices:panes. because: seed */
+/* the keeper's settled way (data/settings/choices.json): choices:panes. because: keeper */

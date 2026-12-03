@@ -662,4 +662,4 @@ async function main(argv) {
 if (require.main === module) main(process.argv.slice(2)).catch(e => { console.error(String((e && e.message) || e)); process.exit(1); });
 
 module.exports = { STAGES, familyOf, parts, figures, keys, card, flow, main };
-/* the keeper's settled way (data/settings/choices.json): choices:texts. because: seed */
+/* the keeper's settled way (data/settings/choices.json): choices:texts. because: keeper */

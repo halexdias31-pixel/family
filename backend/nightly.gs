@@ -201,4 +201,4 @@ function quotaReport_() {
   quotaWarn_(out);
   return out;
 }
-/* the keeper's settled way (data/settings/choices.json): choices:copies, choices:copy-time. because: seed */
+/* the keeper's settled way (data/settings/choices.json): choices:copies, choices:copy-time. because: keeper */

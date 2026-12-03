@@ -4,4 +4,4 @@
    node tools/aqa-ms-answers.js <ids file> <pdf dir> [--overrides f.json] [--apply]  =  node tools/content.js markscheme … because: world:dfe */
 'use strict';
 require('./content.js').main(['markscheme', ...process.argv.slice(2)]).catch(e => { console.error(String((e && e.message) || e)); process.exit(1); });
-/* the keeper's settled way (data/settings/choices.json): choices:marking. because: seed */
+/* the keeper's settled way (data/settings/choices.json): choices:marking. because: keeper */

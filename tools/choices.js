@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/choices.js EVERY FREE CHOICE IS SAID ONCE (owner, 3 Dec). data/settings/choices.json holds each way the facts leave open:
    each entry has a `way`, a `because` naming a fact in axioms.json or a world:<source> in sources.json, and `at`, a file that cites it as
-   `choices:<id>`. Fails on a missing part, an unknown because, or an `at` that does not cite its id. because: seed */
+   `choices:<id>`. Fails on a missing part, an unknown because, or an `at` that does not cite its id. because: keeper (the keeper says each way the facts leave open) */
 'use strict';
 const fs = require('fs'), R = p => JSON.parse(fs.readFileSync(p, 'utf8'));
 const C = R('data/settings/choices.json'), A = R('data/settings/axioms.json'), S = R('data/settings/sources.json'), bad = [];
