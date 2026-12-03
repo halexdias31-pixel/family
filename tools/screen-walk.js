@@ -103,6 +103,9 @@ const key = s => JSON.stringify([s.text, s.pills.map(p => p.label + (p.pressed ?
 const ID = /^(P|PL|Q)-[A-Z0-9]+(-[A-Z0-9]+)+$|^L[A-Z0-9-]*-S\d+$|^P-?E?\d{1,4}$|^[0-9a-f]{12,}$|^[A-Z]{1,3}\d*-\d{3,}/;
 const RAW = /\[object |undefined|null|^\{|^\[/;
 const MORE = /^(more|show more|see more|next page|previous page|page \d+|load more)$/i;
+/* ONE FORMAT (owner, 3 Dec): a date or time on screen is written only by the shared Intl writers (js/shared-country.js fmtWhen_, fmtTime_,
+   fmtDmy_), never as stored (2026-12-03), a four-digit-year slash date or a 12-hour clock. because: persons+world:cldr */
+const FORMAT = /\b\d{4}-\d\d-\d\d\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b|\b\d{1,2}(?::\d\d)?\s?[ap]\.?m\.?(?![a-z])/i;
 const PRICE = /£\s?\d|\b\d+(\.\d\d)?\s?(GBP|per hour|\/hr)\b/i;
 
 function judge(role, s, path, out) {
@@ -117,6 +120,7 @@ function judge(role, s, path, out) {
   s.pills.forEach(p => { if (MORE.test(p.label)) bad('fewest', '"' + p.label + '"'); });
   if (s.lang && !s.me) bad('lang', 'language picker outside settings');
   (s.ends || []).forEach(m => bad(m.split(':')[0], m.slice(m.indexOf(':') + 2))); (s.box || []).forEach(m => bad('box', m)); (s.again || []).forEach(m => bad('again', m));
+  if (FORMAT.test(s.text)) bad('format', '"' + (s.text.match(FORMAT) || [])[0] + '"');
   if (role === 'child' && PRICE.test(s.text)) bad('price', '"' + (s.text.match(PRICE) || [])[0] + '"');
 }
 
