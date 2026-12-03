@@ -114,8 +114,7 @@ function doPost(e) {
       netViewerSet_(need === 'self' || need === 'admin' ? findPerson('', S(body.personId)) : authWhoIs_(body.token));
     }
     /* ---------- A CHILD DOES NOT SPEND MONEY (398): she is sent no price, so a parent books and pays. */
-    if (netViewerIsChild_() && (permChildDenied_(action)
-        || (action === 'move' && KID_MONEY_MOVES.indexOf(norm(body.move)) !== -1))) {
+    if (netViewerIsChild_() && permChildDenied_(action)) {
       return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
     }
 

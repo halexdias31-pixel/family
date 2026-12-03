@@ -259,8 +259,6 @@ const PROP_CHARS = Math.floor(SHARED_SETTINGS.safety.google.propertyValueBytes /
 
 /* The option lists the CODE owns. § */
 const OPTION_DEFAULTS = {
-  participant_status: ['Waiting', 'Agreed', 'Paying', 'Booked'],
-  action: ['Request', 'Accept', 'Decline', 'Withdraw', 'Pay'],
   // What a tutor teaches or a venue suits. Several may apply, stored comma-separated.
   focus: ['Academic', 'Sporty', 'Other'],
   // First wave sits in May/June, second in November for resits and absentees.
@@ -617,23 +615,12 @@ const ROOM_GROUPS = {
 const ROOM_EDITABLE = flat(ROOM_GROUPS);
 
 
-/* BOOKING STATE MACHINE ==================================================== One machine, both sides. § */
-/* The four words a participant's row can say, written from THEIR point of view. § */
-/* Each named once, in OPTION_DEFAULTS.participant_status; NONE is no row. because: word:derive (least work: a copy is work that helps nobody) */
-const BM = Object.assign({ NONE: '' }, Object.fromEntries(OPTION_DEFAULTS.participant_status.map(w => [w.toUpperCase(), w])));
-
-/* What each verb does to the mover, and who it removes. § */
-const BM_EFFECT = {
-  Request:  { mine: BM.WAITING, theirs: BM.NONE,   clear: ''     },
-  Edit:     { mine: BM.WAITING, theirs: BM.WAITING, clear: ''    },   // un-readies everyone
-  Say:      { mine: null,       theirs: null,      clear: ''     },   // a note changes no status
-  Accept:   { mine: BM.AGREED,  theirs: BM.AGREED, clear: ''     },   // agreement is mutual
-  Decline:  { mine: BM.NONE,    theirs: BM.NONE,   clear: 'them' },
-  Withdraw: { mine: BM.NONE,    theirs: BM.NONE,   clear: 'me'   },
-  Pay:      { mine: BM.PAYING,  theirs: BM.AGREED, clear: ''     }
-};
-/* THE VERBS ARE BM_EFFECT'S KEYS, each said once there. because: word:derive (least work: a copy is work that helps nobody) */
-const ACT = Object.fromEntries(Object.keys(BM_EFFECT).map(w => [w.toUpperCase(), w]));
+/* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec): no stages, no answers, no paying on the site; the events log says only who booked and who
+   took a booking away, and a person on a booking is booked. because: book-at-once+persons (each adult chooses their own way) */
+const EV_BOOK = 'Book';
+const EV_CANCEL = 'Cancel';
+/* A NOTE IN THE LOG, changing no booking. because: persons (persons mean things by marks) */
+const EV_SAY = 'Say';
 
 
 /* ---------- COLUMNS (generated) ---------- */
