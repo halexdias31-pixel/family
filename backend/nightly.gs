@@ -12,6 +12,8 @@ function ownerNight_() {
   const N = SHARED_SETTINGS.keeperDay.night, m = x => +S(x).slice(0, 2) * 60 + +S(x).slice(3), end = m(N.starts), first = m(N.ends);
   return { end: end, len: (first - end + DAY_MIN_) % DAY_MIN_ || DAY_MIN_, first: first };
 }
+/* NOW AS A LOCAL ISO MINUTE in the site's zone, the one form a time is read in (js/shared-when.js whenOf_). because: site */
+function localIso_() { return Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd') + 'T' + Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'HH:mm'); }
 function nightlyKeepBooked_() {
   const night = ownerNight_(), props = PropertiesService.getScriptProperties(), out = [];
   const jobs = nightlyJobs_();
@@ -187,7 +189,8 @@ function quotaToday_() {
   quotaWarn_(quotaShares_(quotaDay_(), (now.getTime() - start) / DAY_MS_));
 }
 function quotaReport_() {
-  const day = new Date().getHours() * 60 < ownerNight_().first ? quotaDay_(1) : quotaDay_();
+  /* THE KEEPER'S DAY, not the machine's hour (one time model, js/shared-when.js): before his first part it is still his day before. because: keeper+site */
+  const day = keeperWhen_(localIso_()).day !== localIso_().slice(0, 10) ? quotaDay_(1) : quotaDay_();
   const out = quotaShares_(day, 1);
   let cells = 0;
   SpreadsheetApp.openById(ledgerId_()).getSheets().forEach(sh => { cells += sh.getMaxRows() * sh.getMaxColumns(); });

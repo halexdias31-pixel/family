@@ -25,14 +25,14 @@ function runRerun_(a) {
 }
 
 
-/* HANDS UP (455): who wants the tutor, kept 30 minutes in one script property, pruned on every read. */
+/* HANDS UP (455): who wants the tutor, kept in one script property for the keeper's day part they were raised in (one time model,
+   js/shared-when.js; no window of its own), pruned on every read. because: site+keeper */
 const HANDS_KEY = 'HELP_HANDS';
-const HANDS_TTL_MS = 30 * 60 * 1000;
 function handsRead_() {
   let all = {};
   try { all = JSON.parse(PropertiesService.getScriptProperties().getProperty(HANDS_KEY) || '{}') || {}; } catch (e) { all = {}; }
-  const now = Date.now();
-  Object.keys(all).forEach(k => { if (!all[k] || !(now - Number(all[k].at) < HANDS_TTL_MS)) delete all[k]; });
+  const now = keeperWhen_(localIso_());
+  Object.keys(all).forEach(k => { if (!all[k] || !all[k].when || !samePart_(all[k].when, now)) delete all[k]; });
   return all;
 }
 function handsWrite_(all) {
