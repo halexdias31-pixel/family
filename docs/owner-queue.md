@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 3 Dec: eight uniformities (one store, one way in, one channel, one source of words, one home per rule, one job system, one unit of time, one settings source). Step 1: one home per rule — tools/one-home.js (CI, --prove) fails on a function body in both js/ and backend/; 0 today. Open: the other seven (one store needs migration jobs on the Ledger; staged).
 - [ ] 3 Dec: relations, not roles: permissions follow only from relations the facts define (answers for the site, teaches whom, looks after whom, is a child); nothing labels a person; tools/roles-same.js shows 0 differences. Open: the role table still stores labels; see OWNER below for what no relation gives.
 - [ ] 3 Dec: one format: every time, date, number and amount on screen is written one way, from the person's language via Intl (CLDR), one shared formatter. Step 1: `locale_` follows the person's language, `fmtWhen_` (js/shared-country.js) writes every Intl date; shell.js's fixed en-GB gone. Open: fmtDay_/fmtTime_ (dd/mm/yy, HH:MM by hand) and the screen-walk check.
 - [ ] 3 Dec: one way for outside facts: every outside value in data/ names its source (sources.json) and a job that refreshes it by itself (or is marked fixed by its source, e.g. a statute), else CI fails. Not started.
