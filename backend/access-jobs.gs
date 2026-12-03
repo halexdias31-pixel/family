@@ -1,5 +1,12 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ROLE WORDS ARE THE FACTS' (owner, 3 Dec): each role cell's old id words rewritten as keeper, teacher, look after, child, person (backup tab first, read back; a re-run a no-op). */
+  { id: 'roles-words-3dec',
+    proof: () => { const n = rolesWordsTodo_().length; return n ? n + ' role cell(s) still hold an old word' : ''; },
+    backups: ['backup_people_role_3dec'],
+    retry: true,
+    what: "every role cell written in the facts' own words (keeper, teacher, look after, child, person), the old cells kept in backup_people_role_3dec first",
+    run: () => rolesWords3DecRun_() },
   /* A FOCUS IS SUBJECTS (owner, 3 Dec): the typed focus option rows (Academic, Sporty, Other) kept whole in a backup tab, read back, then deleted (a re-run a no-op). */
   { id: 'options-focus-3dec',
     proof: () => { const n = optionsFocusTodo_().length; return n ? n + ' typed focus option row(s) remain' : ''; },

@@ -266,7 +266,7 @@ function makeBrandAccount(pin) {
        row that is fine. */
     const fixed = [];
     if (!whoMay_(existing, 'admin')) {
-      setCell(t, existing, 'role', S(existing.role) ? S(existing.role) + ', admin' : 'admin');
+      setCell(t, existing, 'role', roleCell_(rolesOf(existing).concat('admin')));
       fixed.push('role');
     }
     /* ---------- THROUGH `authSetPin_`, AND THIS LINE IS WHY THE OWNER COULD NOT SIGN IN § */
@@ -293,7 +293,7 @@ function makeBrandAccount(pin) {
 
   const row = addRow(t, {
     person_id: newId_('P'),
-    role: 'admin',
+    role: roleCell_(['admin']),
     first_name: name, last_name: '', handle: name,
     /* NO `pin` HERE. It used to be `pin: String(pin)` — the brand account's PIN sitting in a spreadsheet cell in plain sight, which is the whole thing `authSetPin_` § */
     email: email,

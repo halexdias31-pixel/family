@@ -4,7 +4,7 @@
 /* ONE TUTOR CARD, AS SENT. */
 function tutorOut_(r, i, name, listed, qp, venuesTab) {
   return {
-    id: i, type: 'tutor', role: ROLE_LABEL[mainRole(r)] || 'Tutor',
+    id: i, type: 'tutor', role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor,
     /* A TITLE IS A SEPARATE FIELD RATHER THAN A LONGER `role` STRING, because `role` is one word: § */
     titles: titlesOf(r),
     /* ---------- WHO THEY ARE, NOT WHAT THEY ARE CALLED § */
@@ -114,7 +114,7 @@ function peopleEveryone_(r, viewerIsAdmin, payload) {
       /* A CHILD BY FIRST NAME (`nameFor_`) — the admin included, who reads the surname in the sheet.
          The card prints the handle, so two children called Sam are told apart by it. */
       personId: S(r.person_id), title: nameFor_(r, true), handle: S(r.handle),
-      role: ROLE_LABEL[mainRole(r)] || 'Client', image: S(r.photo),
+      role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, image: S(r.photo),
       /* AND THE FIGURE WHEN IT IS THEIR PICTURE — an admin is already sent this person's face, so
          the face drawn as the figure tells them nothing they could not already see. `faceFig_`. */
       avatar: faceFig_(r).avatar,
