@@ -27,12 +27,19 @@
  },
  "groups": {
   "because": "should",
-  "say": "THE MONEY ON A LESSON, taken off the copy a child, the tutor or a learner who does not pay is sent (booking.gs LESSON_MONEY).",
+  "say": "THE MONEY ON A LESSON, taken off the copy a child, the tutor or a learner who does not pay is sent (booking.gs LESSON_MONEY); `agreement`, the money that is a part of the lesson's agreement, whose set is those who agreed, never a child (booking.gs agreementMoney_).",
   "money": [
    "totalPence",
    "perLessonPence",
    "seatPence",
    "paid"
+  ],
+  "agreement": [
+   "totalPence",
+   "perLessonPence",
+   "tutorPayPence",
+   "seatPence",
+   "seatPayPence"
   ]
  }
 }

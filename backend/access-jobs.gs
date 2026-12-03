@@ -1,5 +1,12 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec): each lesson's money moved into its agreement, a child never in its set (backup tab first; a re-run a no-op). */
+  { id: 'money-agreement-3dec',
+    proof: () => proofMoneyAgreement_(),
+    backups: [MONEY_AGREEMENT_BACKUP],
+    retry: true,
+    what: "every lesson's money moved into its agreement, whose set is the payer and the tutor, never a child (the old cells kept in backup_money_agreement_3dec first)",
+    run: () => moneyAgreement3DecRun_() },
   /* A TASK HAS NO PARTS (owner, 3 Dec): every step on his Docket its own task, in order (backup tab first; a re-run a no-op). */
   { id: 'docket-flat-3dec',
     proof: () => proofDocketFlat_(),

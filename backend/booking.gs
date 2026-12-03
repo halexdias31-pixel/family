@@ -326,12 +326,34 @@ function lessonClashPure_(dates, minutes, others) {
   }
   return '';
 }
+/* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec; fact `site`: an agreement is a thing with those who agreed to it as its set, and the money
+   agreed in it is one of its parts; fact `keeper`: no child is in the set of money). A lesson's money lives in its `agreement` { set, totalPence,
+   perLessonPence, tutorPayPence, seatPence, seatPayPence }, its set the payer and the tutor who agreed, never a child (agreementSet_). The old
+   form, money written on the lesson itself, still reads (lessonFlatPure_); job money-agreement-3dec moves it. because: site.holds+keeper */
+const agreementMoney_ = () => KIND_PAGES.lessons.groups.agreement; /* read when asked: cards-gen.gs loads after this file */
+/* THE AGREEMENT'S SET: those who agreed (the payer, the tutor), no child among them. `isKid` tells a child by id. Pure. */
+const agreementSetPure_ = (ls, isKid) => [S(ls && ls.payerId), S(ls && ls.tutorId)].filter((x, i, a) => x && a.indexOf(x) === i && !(isKid && isKid(x)));
+/* A LESSON'S AGREEMENT, from its own part, else from the old form's money on the lesson. Pure. */
+function lessonAgreementPure_(ls, isKid) {
+  if (ls && ls.agreement && typeof ls.agreement === 'object') return ls.agreement;
+  const a = {}; agreementMoney_().forEach(k => { if (ls && ls[k] !== undefined) a[k] = ls[k]; });
+  return Object.keys(a).length ? Object.assign({ set: agreementSetPure_(ls, isKid) }, a) : null;
+}
+/* THE LESSON AS THE SUMS READ IT: its agreement's money beside its own parts, the agreement itself not copied. Pure. */
+function lessonFlatPure_(ls) {
+  if (!ls || !ls.agreement || typeof ls.agreement !== 'object') return ls;
+  const o = Object.assign({}, ls); delete o.agreement;
+  agreementMoney_().forEach(k => { if (ls.agreement[k] !== undefined) o[k] = ls.agreement[k]; });
+  return o;
+}
+/* the agreement's set, a child never in it (isChild_ by id). because: keeper */
+const agreementSet_ = ls => agreementSetPure_(ls, id => { const p = findPerson('', id); return !!p && isChild_(p); });
 /* WHAT A VIEWER IS SENT (a child never sees a price; a child's data goes only to the child, their parents, the tutor and admins): `as` is
    'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's
    private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `meet` link (the Join button). Pure. */
 function lessonForViewerPure_(ls, as) {
   if (!ls || ITEM_CELL_KINDS.lessons.viewers.sees.indexOf(as) < 0) return null;
-  const o = JSON.parse(JSON.stringify(ls));
+  const o = JSON.parse(JSON.stringify(lessonFlatPure_(ls)));
   if (as === 'child' || as === 'tutor' || (as === 'learner' && S(ls.payerId) !== S(ls.learnerId))) LESSON_MONEY.forEach(k => { delete o[k]; });
   if (as !== 'admin') delete o.paid;
   if (as !== 'tutor' && as !== 'admin') { delete o.tutorPayPence; delete o.seatPayPence; }
@@ -375,13 +397,14 @@ function lessonCamePure_(ls, occ) {
    Seats = learner-minutes over the lesson's minutes (half the hour each is one seat; both all hour is two), never under one (the hour was
    booked), between whole seats in proportion. Pure. */
 function lessonSessionPure_(ls, occ) {
+  ls = lessonFlatPure_(ls);
   const came = lessonCamePure_(ls, occ), full = Math.round(N(ls && ls.minutes) || 60);
   const seats = Math.max(1, Object.keys(came).reduce((a, k) => a + came[k], 0) / full);
   const at = arr => { const a = (Array.isArray(arr) ? arr : []).map(N); if (!a.length) return 0;
     const k = Math.min(Math.floor(seats), a.length), lo = a[k - 1], hi = k < a.length ? a[k] : lo; return Math.round(lo + (seats - k) * (hi - lo)); };
   return { came, seats, pence: at(ls && ls.seatPence), payPence: at(ls && ls.seatPayPence) };
 }
-const lessonVariesPure_ = ls => !!(ls && ls.varies && Array.isArray(ls.seatPence) && ls.seatPence.length);
+const lessonVariesPure_ = l => { const ls = lessonFlatPure_(l); return !!(ls && ls.varies && Array.isArray(ls.seatPence) && ls.seatPence.length); };
 /* THE MONEY A LESSON MAKES, never stored (owner, 28 Nov): two Docket items derived from it. On the booking's first day (its due date, rule 1.39), "Invoice <family> —
    £X (N lessons)": one price formula (perLessonPence) times the lessons booked from start to end, plus what the family's previous booking with
    this tutor came out different by (lessons cancelled or added after it was invoiced land on this invoice). "Pay <tutor> — £Y (N lessons)":
@@ -389,6 +412,7 @@ const lessonVariesPure_ = ls => !!(ls && ls.varies && Array.isArray(ls.seatPence
    day) and `pay` (lessons paid so far). Another company's lesson makes neither. `names` { family, address, tutor }, the invoice's name and address the payer's own record's (owner, 29 Nov: never re-typed); `prior` the previous booking or
    null. A weekly lesson with no end date (open-ended, owner 29 Nov) makes no invoice but "<family>: set an end date to invoice". Pure. */
 function lessonMoneyPure_(ls, nowIso, names, prior) {
+  ls = lessonFlatPure_(ls); prior = lessonFlatPure_(prior);
   if (!ls || !lessonOursPure_(ls) || !(N(ls.perLessonPence) > 0)) return [];
   const now = S(nowIso).slice(0, ISO_MIN_LEN).replace(' ', 'T'), nm = names || {}, paid = ls.paid && typeof ls.paid === 'object' ? ls.paid : {};
   const open = !S(ls.end) && !!S(ls.rrule);
