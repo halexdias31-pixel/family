@@ -1,6 +1,6 @@
 /* BOOKING INBOX (owner, 3 Dec: "one way in": he books through Claude as on the site, by the same write path). A private Ledger tab `booking_inbox`
    whose rows are lessons booked by the keeper on someone's behalf. Columns (BOOKING_INBOX_COLS, the header written by the backend when the tab is
-   missing): learner, tutor (blank: the keeper), subject, level, place (a name among the tutor's places, else the keeper's: a place is the site's, not per tutor; an online one keeps its meet link), start (local yyyy-mm-dd hh:mm, Europe/London),
+   missing): learner, tutor (blank: the keeper), subject, level, place (a name among the places of the tutor, else of the keeper: a place is the site's, not per tutor; an online one keeps its meet link), start (local yyyy-mm-dd hh:mm, Europe/London),
    minutes, repeat (an RRULE); subject and level may be empty: then the learner's own facts give them, end (yyyy-mm-dd), delete (yes: the row is dropped unbooked), result (written by the backend). On every admin page load
    (setupOnAdminLoad_, everyLoad), like the docket inbox: each row is put through postAddLesson_ as the keeper (lessonShape_, the clash check and the
    one write under the lock in lessonKeep_, the price by the rules, with nothing sent: a booking the keeper enters here is told by the keeper himself, the owner said). A person is
