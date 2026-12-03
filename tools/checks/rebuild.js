@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '../..');
 /* THE RATCHET (3 Dec counts): each may only fall, and the target of each is 0. */
-const CEIL = { branch: 122, unchecked: 0, untraced: 0, data: 1494 };
+const CEIL = { branch: 0, unchecked: 0, untraced: 0, data: 1494 };
 const rd = f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return ''; } };
 let base = null;
 function parts(tracked) {
@@ -41,8 +41,9 @@ module.exports = {
     const P = parts(tracked), pl = plant || {}, out = [];
     const n = { branch: P.branch + (pl.branch || 0), unchecked: P.unchecked.length + (pl.bullet ? 1 : 0), untraced: P.untraced + (pl.literal || 0),
       data: pl.data ? dataUntraced(tracked, [pl.data]) : P.data };
-    if (pl.data && n.data > P.data) out.push('data: ' + pl.data + ' is neither a source\'s nor made by a tool');
-    Object.keys(CEIL).forEach(k => { if (n[k] > CEIL[k]) out.push(k + ': ' + n[k] + ' (may not exceed ' + CEIL[k] + ')'); });
+    /* a plant must raise its part above the real count; the real site must stay at or under each ceiling */
+    const real = { branch: P.branch, unchecked: P.unchecked.length, untraced: P.untraced, data: P.data };
+    Object.keys(CEIL).forEach(k => { if (n[k] > (plant ? real[k] : CEIL[k])) out.push(k + ': ' + n[k] + ' (may not exceed ' + CEIL[k] + ')'); });
     const left = Object.keys(CEIL).filter(k => n[k] > 0).map(k => k + ' ' + n[k]);
     if (!plant && left.length) console.log('rebuild: not yet whole: ' + left.join(', ') + (P.unchecked.length ? '; e.g. ' + P.unchecked[0] : ''));
     return out;
