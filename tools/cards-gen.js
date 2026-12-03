@@ -83,7 +83,9 @@ function tagParts() {
 /* THE PERSON FACT KEYS (kinds.json person.facts.keys, rule 1.80): the backend drops any fact whose `what` is not one. */
 function factParts() {
   const keys = SD.kinds().person.facts.keys;
-  return '/* from data/settings/kinds.json person.facts.keys */\nconst PERSON_FACT_KEYS = ' + JSON.stringify(keys).replace(/","/g, '", "') + ';';
+  const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'), teach = KD.factsTeaching(KJ, KD.endsOf(KJ).end);
+  return '/* from data/settings/kinds.json person.facts.keys */\nconst PERSON_FACT_KEYS = ' + JSON.stringify(keys).replace(/","/g, '", "') + ';\n'
+    + '/* those that serve the teaching (tools/kinds.js factsTeaching): all a teacher is sent */\nconst PERSON_FACT_TEACHING = ' + JSON.stringify(teach).replace(/","/g, '", "') + ';';
 }
 /* EVERY KIND'S STORE AND WHO SEES IT (kinds.json `kinds`, `stored`, `ledger`; owner, 16 Nov): the one general action `item` reads this. */
 function kindParts() {

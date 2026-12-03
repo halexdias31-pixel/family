@@ -303,13 +303,15 @@ function factsFor_(viewer) {
   /* A school year and an age are read from date of birth wherever one is known (schoolYearOf_); a typed one is then left unread. */
   const now = new Date(), born = {}, out = [];
   read(TAB.people).rows.forEach(r => { const d = sheetDate(r.date_of_birth), w = S(r.person_id).trim(); if (d && w && (!mine || mine[key(w)])) born[w] = d; });
+  /* A TEACHER IS SENT ONLY THE FACTS THAT SERVE THE TEACHING (owner, 3 Dec: PERSON_FACT_TEACHING, derived from the kinds' ends). because: should */
+  const may = k => !mine || PERSON_FACT_TEACHING.indexOf(k) !== -1;
   Object.keys(born).forEach(w => {
     const y = schoolYearOf_(born[w], now);
-    out.push({ who: w, what: 'age', value: String(ageOf_(born[w], now)), as_of: isoDate_(now) });
-    if (y <= SHARED_SETTINGS.school.uk.years.length) out.push({ who: w, what: 'school_year', value: (y > 0 ? String(y) : 'Reception') + ' (' + iscedOf_(y).name + ')', as_of: isoDate_(now) }); // because: world:isced
+    if (may('age')) out.push({ who: w, what: 'age', value: String(ageOf_(born[w], now)), as_of: isoDate_(now) });
+    if (may('school_year') && y <= SHARED_SETTINGS.school.uk.years.length) out.push({ who: w, what: 'school_year', value: (y > 0 ? String(y) : 'Reception') + ' (' + iscedOf_(y).name + ')', as_of: isoDate_(now) }); // because: world:isced
   });
   return out.concat(read(TAB.facts).rows
-    .filter(r => PERSON_FACT_KEYS.indexOf(S(r.what).trim()) >= 0 && S(r.who).trim() && (!mine || mine[key(r.who)])
+    .filter(r => PERSON_FACT_KEYS.indexOf(S(r.what).trim()) >= 0 && may(S(r.what).trim()) && S(r.who).trim() && (!mine || mine[key(r.who)])
       && !(born[S(r.who).trim()] && /^(school_year|age)$/.test(S(r.what).trim())))
     .map(r => ({ who: S(r.who).trim(), what: S(r.what).trim(), value: S(r.value), as_of: r.as_of instanceof Date ? isoDate_(r.as_of) : S(r.as_of) })));
 }
