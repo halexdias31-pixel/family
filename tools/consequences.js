@@ -13,7 +13,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
-/* newId_, the one id maker (js/shared-text.js), as learn.js finds it on the page. because: should */
+/* newId_, the one id maker (js/shared-text.js), as learn.js finds it on the page. because: should (each word in one sense only) */
 const NEW_ID_JS_ = (rd('js/shared-text.js').match(/let NEW_ID_N_[\s\S]*?\nfunction newId_[^\n]*\n/) || [''])[0];
 const ls = (d, re) => fs.readdirSync(path.join(ROOT, d)).filter(f => re.test(f)).map(f => d + '/' + f);
 const JS = () => ls('js', /\.js$/).map(p => [p, rd(p)]);
@@ -58,7 +58,7 @@ const C = {
     const bad = ids.filter(k => { const e = L[k]; return !e.law || !e.requires || !/^https:\/\/(www\.)?(legislation\.gov\.uk|gov\.uk|ico\.org\.uk)\//.test(e.url || '') || !src[e.because] || !(e.code || e.owner); });
     return !ids.length ? 'laws.json is empty' : bad.length ? 'laws.json entries lack law/requires/official url/world source/code-or-owner: ' + bad.join(', ') : ''; },
   /* book-at-once (owner, 3 Dec): one Book event makes a person booked at once (on the booking, the job active); a Cancel takes them off; the
-     old stage and move lists, their machine and the `move` action are gone. Run in the backend VM. because: keeper */
+     old stage and move lists, their machine and the `move` action are gone. Run in the backend VM. because: keeper (the keeper answers for the site) */
   'book-at-once': () => { const ctx = VM(), A = JSON.parse(rd('data/settings/kinds-posts/actions.json'));
     const got = JSON.parse(ctx.$(`(() => { let evs = []; eventsForJob = () => evs;
       evs = [{ actor: 'Zz', role: 'client', action: EV_BOOK }]; const one = participantsOf('J-1'), st = jobStatusOf('J-1');
@@ -285,7 +285,7 @@ const C = {
       if (/eleven|11-?plus/i.test(k || '') && /\d{4}-\d\d-\d\d/.test(String(o))) bad = true; })(JSON.parse(rd(p)), ''); return bad; });
     return hit.length ? 'an 11+ date held for the whole country in ' + hit.join(', ') : ''; },
   /* world (each thing in a place at a time; change takes time): run in the backend vm, getting from one lesson's place to the next takes
-     the route's minutes, an unknown route some minutes (never none), and a lesson whose getting-there overlaps the one before is refused. because: world */
+     the route's minutes, an unknown route some minutes (never none), and a lesson whose getting-there overlaps the one before is refused. because: world (each thing is in a place at a time; change takes time) */
   /* THREE READINGS IN ONE BLOCK (owner, 3 Dec): a block names every track set for it, each plan's bookmark moves on by itself next time, and the tidy keeps them. */
   'tracks-per-block': () => { const ctx = VM();
     return ctx.$(`(() => { dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });
@@ -295,7 +295,7 @@ const C = {
       return at6 !== 'pa,pb,pc' ? 'dkTrackOf_ gives ' + at6 + ' for a block with three tracks' : at12 !== 'pa' ? 'dkTrackOf_ gives ' + at12 + ' for the noon block'
         : ['pa', 'pb', 'pc'].some(k => m1[k] !== m0[k] + 1) ? 'dkMarks_ does not move each plan on by one: ' + JSON.stringify([m0, m1]) : ''; })()`)
       || (JSON.stringify(ctx.$(`listItemTidy_({ fields: ${JSON.stringify(JSON.parse(rd('data/settings/kinds/docket.json')).list.fields)} }, { title: 'Zz', tracks: ['8@06:00=pa', '8@06:00=pb'] }, true, 0).tracks`)) === '["8@06:00=pa","8@06:00=pb"]' ? '' : 'the docket tidy drops tracks, so the inbox and the site cannot set them'); },
-  /* THE BLOCK'S READINGS (owner, 3 Dec): a step tracking three plans gives three passages, each its own plan's next; a plan without cuts moves one chapter a time. because: persons */
+  /* THE BLOCK'S READINGS (owner, 3 Dec): a step tracking three plans gives three passages, each its own plan's next; a plan without cuts moves one chapter a time. because: persons (a person does some things again and again) */
   /* persons (3 Dec: each person's day has the parts they choose; a thing done again and again is due once in each part): the same code counts any
      person's parts from their own cell, the keeper's three as before, and one part a day for a person who chose none. */
   'day-parts': () => VM().$(`(() => { const it = { id: 'd1', title: 'Zz', repeat: '8h', start: '2026-11-01T07:30' }, out = [];

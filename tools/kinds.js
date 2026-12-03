@@ -151,7 +151,7 @@ function run() {
   Object.keys(j.kinds).forEach(k => { const w = (j.kinds[k] || {}).is; if (HOLDS.indexOf(w) < 0) bad.push(k + ': is ' + JSON.stringify(w) + ', no kind the fact `holds` names (' + HOLDS.join(', ') + ')'); });
   /* ONE RECORD SHAPE (fact `holds`: each thing has the same parts, its words, the goal it is for, those it is for, and a time if it has one): every
      kind says its goal (`is`) and those it is for (`audience`), and no kind keeps two columns for one shared part (two names, or two times): the
-     shared one says it. because: holds */
+     shared one says it. because: holds (the site holds things of these kinds only) */
   const PART = { words: ['name', 'title', 'heading', 'label'], time: ['start', 'date', 'at', 'when', 'time', 'datetime', 'starts'] };
   Object.keys(j.kinds).forEach(k => { const K = j.kinds[k] || {}, cols = [].concat((K.sheet || {}).columns || []);
     if (!('audience' in K)) bad.push(k + ': says no one it is for (`audience`), a part every thing has (holds)');

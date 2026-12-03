@@ -11,7 +11,7 @@ function relationsOf_(row) {
     signsIn: !!S(row && row.email)
   };
 }
-/* THE ROWS WHOSE RELATIONS AND ROLE CELL GIVE DIFFERENT RANKS, as `id: cell→relations`. because: should */
+/* THE ROWS WHOSE RELATIONS AND ROLE CELL GIVE DIFFERENT RANKS, as `id: cell→relations`. because: should (all shown is true now: one person, one rank) */
 const relationsDiffer_ = () => read(TAB.people).rows.filter(r => S(r.person_id))
   .map(r => ({ id: S(r.person_id), was: rankOf(r), now: relRank_(relationsOf_(r)) })).filter(x => x.was !== x.now)
   .map(x => x.id + ': ' + x.was + '→' + x.now);

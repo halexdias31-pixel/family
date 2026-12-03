@@ -4,7 +4,7 @@
    On an iPhone 13 in jsdom (tools/lib/site-browser.js, the fixture payload: no real people), as each role (keeper, teacher, carer, child,
    guest): Find walked breadth-first, every pill on every row tapped to DEPTH taps, the @handle (settings) among them. On every screen
    reached, what is VISIBLE is held to the facts, each failure printed with the taps that reached it:
-     id      no pill or heading reads as an id or code                         because: should (proper names)
+     id      no pill or heading reads as an id or code                         because: should (each word in one sense only: a thing's own word)
      twin    no two pills in one row share a label                             because: should (each thing one name)
      fewest  no select, details, toggle, "More" or paging                      because: should (fewest things and steps)
      lang    the language picker only in a signed-in person's settings (a guest reads the device's)  because: form+should (only what they need now)
@@ -21,7 +21,7 @@
      path    (owner, 3 Dec) what is chosen (a pill that takes a choice back) is first, in a row of its own, with only the waiting pill last;
              the next choices are below                                                      because: form
      wait    while a request a person asked for is pending: exactly one waiting pill, last in its path, and every other pill says what it
-             says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: form+world
+             says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: form+world (every pill; each change takes time)
      box     every typing box says inside it what to type (a placeholder), with no label or words beside it   because: form
      again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: form+should (fewest)
      icon    no bullet, tick, cross, arrow, dingbat or emoji in any words seen (a pill says what it is in words)   because: form
@@ -31,9 +31,11 @@
              no facet pill with the list (facet); every task one pill in the one row, nothing else in it, none opened as a card (mould); no
              answer area (ans); every label a task's own name, then when it can start (label); one tap fills it at once (fill) and it stays
              filled where it stood, nothing changing places (stay); a tap on a filled one empties it (back); nothing moves after settle
-             (still)                                                                                 because: form+should+persons
+             (still)                                                                                 because: form+should+persons (every pill; nothing moves unless chosen)
      question  as a child, one question of every subject the library holds, opened by itself: its answer area, a typing box and a drawing
              surface (answer); no ids, no price, nothing moves after settle                         because: should+persons
+   place     on every screen, no action (a submit, a new record) or toggle (dk-did, lang) pill in the path or next-choice rows; every
+             toggle tapped flips (flip)                                                             because: form
    `--prove` breaks the page each way and fails unless each break is caught. Run by checks.yml. */
 'use strict';
 const SB = require('./lib/site-browser.js');
@@ -98,13 +100,19 @@ function look() {
     k.forEach((e, i) => { if (k[i + 1] && e.matches('p.chips') && k[i + 1].matches('p.chips')) { const kk = b => endOf(b) + (isPath(b) ? '/path' : ''), a = new Set([...e.querySelectorAll('button,[data-do]')].map(kk));
       if ([...k[i + 1].querySelectorAll('button,[data-do]')].some(b => a.has(kk(b)))) form.push('two rows of pills for one end where one runs on'); } }); });
   [...scr.querySelectorAll('*')].filter(e => !shown(e) && e.querySelector('button, a[href], .pill') && shown(e.parentElement)).forEach(e => form.push('a hidden part holds pills'));
+  /* PLACE (form, owner 3 Dec): the path and its next-choice rows hold only choices that narrow what is shown; a toggle (a lasting choice on a
+     record) and an action (Book, Cancel, Save, Did, a new record) stand in their own row beside what they set or change. */
+  const ACT = '[type=submit],[data-do="make"],[data-do="unmake"]', TOG = '[data-do="dk-did"],[data-do="lang"]';
+  const place = [...scr.querySelectorAll('p.chips:not([data-toggles]):not([data-acts]), p.sign-row')].filter(shown).flatMap(r => [...r.querySelectorAll(ACT + ',' + TOG)].filter(shown)
+    .map(e => (e.matches(ACT) ? 'an action' : 'a toggle') + ' "' + label(e) + '" in the path rows'));
   /* ICON: no bullet, tick, cross, arrow, dingbat or emoji anywhere seen; MARK: the "@f." mark a pill like every other, never a picture */
   const ICON = /[\u2022\u2190-\u21FF\u2600-\u27BF\u25A0-\u25FF\u2B00-\u2BFF\uFE0F]|[\u{1F000}-\u{1FAFF}]/u;
   const icons = [...document.body.querySelectorAll('*')].filter(e => shown(e) && !e.closest('svg, code, pre, .words, figure, .fig, [class^="ans"]')).flatMap(e => [...e.childNodes].filter(n => n.nodeType === 3 && ICON.test(n.textContent)).map(n => n.textContent.trim()));
   const top = document.getElementById('topbar'), mark = [];
   if (top && shown(top)) { [...top.querySelectorAll('img, svg')].filter(shown).forEach(() => mark.push('the mark is a picture'));
     const lg = top.querySelector('.logo'); if (lg && shown(lg) && !(lg.matches('.pill') && lg.textContent.trim() === '@f.')) mark.push('the mark is not the "@f." pill'); }
-  return { icons, mark, pills, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
+  const pills2 = pills.map(p => Object.assign(p, { toggle: !!scr.querySelector('[data-walk="' + p.i + '"]').closest('[data-toggles]') }));
+  return { icons, mark, pills: pills2, place, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
 }
 const key = s => JSON.stringify([s.text, s.pills.map(p => p.label + (p.pressed ? '*' : ''))]);
 
@@ -128,6 +136,7 @@ function judge(role, s, path, out) {
   [...new Set(s.form)].forEach(m => bad('form', m));
   [...new Set(s.icons || [])].forEach(m => bad('icon', '"' + m + '"')); (s.mark || []).forEach(m => bad('mark', m));
   s.pills.forEach(p => { if (MORE.test(p.label)) bad('fewest', '"' + p.label + '"'); });
+  (s.place || []).forEach(m => bad('place', m));
   if (s.lang && !s.me) bad('lang', 'language picker outside settings');
   (s.ends || []).forEach(m => bad(m.split(':')[0], m.slice(m.indexOf(':') + 2))); (s.box || []).forEach(m => bad('box', m)); (s.again || []).forEach(m => bad('again', m));
   if (FORMAT.test(s.text)) bad('format', '"' + (s.text.match(FORMAT) || [])[0] + '"');
@@ -178,6 +187,8 @@ async function walkRole(role, brk) {
           if (JSON.stringify(now) !== JSON.stringify(was.concat(p.label))) out.push('append: path [' + was.join(' › ') + '] + "' + p.label + '" became [' + now.join(' › ') + '] — ' + role + ': ' + (path.join(' › ') || 'home')); }
         if (p.do === 'filter' && p.f && p.f !== 'kindLabel' && before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label) && !before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label && after.s.pills.some(y => y.do === 'filter' && y.label === x.label)))
           out.push('append: after "' + p.label + '" no other value of its kind can be added — ' + role + ': ' + (path.join(' › ') || 'home'));
+        /* FLIP (form): a toggle tapped is the other, in its place. */
+        if (p.toggle) { const t = after.s.pills.find(x => x.toggle && x.do === p.do && x.label === p.label); if (!t || t.pressed === p.pressed) out.push('flip: "' + p.label + '" did not flip on tap — ' + role + ': ' + (path.join(' › ') || 'home')); }
         const went = key(after.s) !== key(before.s) || posts.n !== n0 || (await pg.evaluate(() => location.href)) !== u0;
         const np = path.concat(p.label);
         if (after.moved) out.push('still: the screen changed after the tap settled — ' + role + ': ' + np.join(' › '));
@@ -245,6 +256,11 @@ async function docketRoute(brk) {
       if (row(d, l) !== i0 || !(d.rows[i0] || {}).pressed) bad('stay', '"' + l + '" did not stay filled where it stood');
       if (moved) bad('still', 'the Docket changed after the tap on "' + l + '" settled'); rules(s, d, [l]);
     }
+    /* FLIP: every toggle row's pill, tapped twice, is the other and then itself again. */
+    const flips = await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [data-toggles] button')].map(b => b.textContent.trim()));
+    const pressedOf = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-toggles] button')].find(b => b.textContent.trim() === l); return b ? b.getAttribute('aria-pressed') === 'true' : null; }, l);
+    for (const l of flips) { const p0 = await pressedOf(l); await tap(l); await pg.waitForTimeout(60); const p1 = await pressedOf(l); await tap(l); await pg.waitForTimeout(60); const p2 = await pressedOf(l);
+      if (p1 === p0 || p2 !== p0) bad('flip', '"' + l + '" did not flip on tap'); }
     if (order(d) !== o0) bad('stay', 'the tasks changed places');
     for (const l of [DK.simple, DK.again, 'Stretch', T[T.length - 1]]) { await tap(l); await pg.waitForTimeout(60); d = await dk();
       if ((d.rows[row(d, l)] || {}).pressed) bad('back', 'a tap on the filled "' + l + '" does not empty it'); }
@@ -325,7 +341,7 @@ async function waitRoute(brk) {
 
 /* THE SIGN-IN PATH (owner, 3 Dec: signed out, the front page is all pills): as a guest, the name typed, then each of the four PIN digits,
    is one more filled pill on the path at the top, every pill before it kept in place (grow); the path is the page's first row (top). The
-   last digit's request hangs, so the four dots stay on the path. because: form */
+   last digit's request hangs, so the four dots stay on the path. because: form (every thing the site shows is a pill) */
 async function signRoute(brk) {
   const out = [];
   const pg = await SB.open({ as: 'none', ready: () => typeof paint === 'function' && !!document.getElementById('in-name'),
@@ -363,6 +379,8 @@ const ROUTE_BREAKS = [
   { route: 'docket', kind: 'label', name: 'a reading cut short', js: after(() => [...document.querySelectorAll('[data-do="dk-did"]')].filter(b => /\/r:/.test(b.dataset.k)).forEach(b => { b.textContent = b.textContent.slice(0, 6); })) },
   { route: 'docket', kind: 'fill', name: 'a step tap that does nothing', js: 'const wasS = dkDid_; dkDid_ = t => { if (/\\/s\\d+$/.test(t)) return; wasS(t); };' },
   { route: 'docket', kind: 'back', name: 'no taking back', js: 'const wasDid = dkDid_; dkDid_ = t => { if (LEARN.tried[t]) return; wasDid(t); };' },
+  { route: 'docket', kind: 'flip', name: 'a toggle that does not flip', js: 'const wasF = dkDid_; dkDid_ = t => { if (LEARN.tried[t]) return; wasF(t); };' },
+  { route: 'docket', kind: 'place', name: 'the Docket in the next-choice row', js: after(() => { const r = document.querySelector('#s-stuff [data-toggles]'); if (r) r.removeAttribute('data-toggles'); }) },
   { route: 'docket', kind: 'still', name: 'the Docket moving by itself', js: after(() => setTimeout(() => { const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>late</p>'); }, 400)) },
   { route: 'wait', kind: 'wait', name: 'a spinner of its own', js: after(() => { if (WAIT.n) { const b = document.querySelector('#s-stuff p.chips'); if (b) b.insertAdjacentHTML('beforeend', ' <span class="pill spin">…</span>'); } }) },
   { route: 'wait', kind: 'wait', name: 'a pill that changes while waiting', js: after(() => { if (WAIT.n) { const b = document.querySelector('#s-stuff [aria-pressed="true"]'); if (b) b.textContent = 'checking…'; } }) },
@@ -400,6 +418,8 @@ const BREAKS = [
   { name: 'a tap that replaces the path', kind: 'append', js: () => { const was = DO_.filter; DO_.filter = el => { STUFF.filters.length = 0; was(el); }; } },
   { name: 'one value of a kind only', kind: 'append', js: () => { const was = paint; paint = (...a) => { was(...a); const fs = STUFF.filters.map(f => f.field); document.querySelectorAll('#s-stuff [data-do="filter"]').forEach(b => { if (fs.includes(b.dataset.f) || (fs.length && b.dataset.f !== 'kindLabel' && STUFF.filters.some(f => f.field !== 'kindLabel'))) b.remove(); }); }; } },
   { name: 'a nested value said raw', kind: 'raw', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">Steps: [object Object]</span>'); }; } },
+  { name: 'an action in the path rows', kind: 'place', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff p.chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="submit">Book</button>'); }; } },
+  { name: 'a toggle in the path rows', kind: 'place', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff p.chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" data-do="dk-did" aria-pressed="false">Water plants</button>'); }; } },
   { name: 'an icon', kind: 'icon', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>\u2713 done</p>'); }; } },
   { name: 'the mark a picture', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#topbar .logo'); if (t) t.outerHTML = '<img class="logo" src="icon.png" alt="@family.">'; }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },

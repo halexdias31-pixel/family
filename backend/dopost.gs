@@ -388,7 +388,7 @@ function answersFor_(pid) {
 }
 
 /* A QUESTION'S NAME AS A PARENT WILL READ IT, FROM WHATEVER THE PHONE SENT. § */
-/* because: should (a question's name as a parent reads it) */
+/* because: should (proper names: a question by its name as the person who looks after the child reads it) */
 function attemptLabel_(v) {
   return S(v).replace(/<[^>]*>?/g, ' ').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim()
     .slice(0, ATTEMPT_LABEL_MAX).trim();

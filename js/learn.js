@@ -98,7 +98,7 @@ function learnSeed_() {
     if (v === 'back') return; /* taken back by the person (a Docket item's I did it): nothing stands said. because: persons */
     LEARN.tried[t] = { typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, at: +(m[t] || {}).at || 0 }; });
 }
-/* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons */
+/* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons (a person makes marks with a fingertip) */
 LEARN.strokes = {};
 const learnLine_ = s => s.map(p => p.join(',')).join(' ');
 /* THE STROKES AS SENT: `x,y x,y;x,y …` in 0..1000, short enough for one answer (settings `limits.cellMax`). because: persons */
@@ -200,8 +200,8 @@ function learnHabit_(x) {
   else if (r === 'weekly') { const d = new Date(now.slice(0, ISO_DAY_LEN)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); occ = 'w' + d.toISOString().slice(0, ISO_DAY_LEN); } /* because: world:standards */
   else if (r === 'monthly') occ = now.slice(0, 'YYYY-MM'.length); /* because: world:standards */
   else if (r === 'yearly') occ = now.slice(0, 'YYYY'.length); /* because: world:standards */
-  else if (dkListed_(x)) occ = 'once'; /* a list's one-off (a Docket task) is said once. because: persons */
-  return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: text_('did-you', { what: String(x.title || x.name || '') }) } : null; /* because: persons */
+  else if (dkListed_(x)) occ = 'once'; /* a list's one-off (a Docket task) is said once. because: persons (a person does some things once, some again and again) */
+  return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: text_('did-you', { what: String(x.title || x.name || '') }) } : null; /* because: persons (a person does some things again and again) */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
@@ -210,14 +210,14 @@ function learnAnswerPart_(x) {
   if (dkListed_(x)) return ''; /* A LIST'S ITEM IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (dkListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
   const A = learnAsk_(x), H = !A && learnHabit_(x), t = H ? H.t : learnWire_(x);
   if ((!A && !H) || !t) return '';
-  if (H) { const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"'; /* because: persons */
+  if (H) { const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"'; /* because: persons (a person does some things again and again) */
     return '<div class="ans"><p>' + esc(H.q) + '</p>' + (!tr ? '<p><input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></p>' + learnPad_(x, t)
       + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p>'
       : (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '')) + '</div>'; }
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (a false thing shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"';
-  const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: keeper */
+  const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: keeper (the site checks by marks a person can read) */
   if (!tr) return '<div class="ans"><p>' + (long ? '<textarea class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '>') + '</p>' + learnPad_(x, t)
     + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
@@ -276,7 +276,7 @@ function learnKeep_(t, x) {
   if (!USER || !USER.personId || !tr) return;
   const id = newId_('s'); /* newId_, as the backend's SUBMISSION_ID takes it. because: word:derive (least work: a copy is work that helps nobody) */
   api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
-    items: [{ id, key: t, answer: tr.given, verdict: tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons */
+    items: [{ id, key: t, answer: tr.given, verdict: tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons (what a person makes is shown to those who teach them) */
 }
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a docket item once chosen shows, under each tracked step, each plan's passage for the block now
    (js/shared-time.js dkReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
@@ -285,7 +285,7 @@ const DK_TEXT = {};
 const dkCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
   try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
 const dkFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
-/* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons */
+/* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons (a person reads best in their own language) */
 const dkWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
 function dkChapterOf_(file, c) {
   const F = DK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
@@ -301,7 +301,7 @@ function dkReadPills_(x) {
   R.forEach(r => {
     if (!r.known) return out.push({ k: 'r:' + r.id, text: text_('dk-plan-none', { what: r.id }) });
     if (r.done) return out.push({ k: 'r:' + r.id, text: text_('dk-plan-read', { what: r.name }) });
-    r.at.forEach(([f, c]) => { const file = dkFileOf_(f); /* because: persons */
+    r.at.forEach(([f, c]) => { const file = dkFileOf_(f); /* because: persons (a person reads best in their own language) */
       if (!(file in DK_TEXT)) { DK_TEXT[file] = undefined; learnGet_(file).then(d => { DK_TEXT[file] = d || null; paint(); }); }
       if (DK_TEXT[file] === undefined) return;
       const ch = dkChapterOf_(file, c), w = ch.text || text_('dk-no-text', { what: ch.say });
@@ -322,10 +322,10 @@ const dkPill_ = (t, label) => '<button type="button" data-do="dk-did" data-k="' 
 /* A TASK'S PILLS: itself, each step, each reading; a part's key is the task's key and the part. */
 function dkPills_(x, t, items, now) {
   const steps = (Array.isArray(x.steps) ? x.steps : []).map((s, i) => ({ k: 's' + i, text: String(s) }));
-  return [dkPill_(t, dkTitle_(x, now, items))].concat(steps.concat(dkReadPills_(x)).map(p => dkPill_(t + '/' + p.k, p.text))); /* because: form+persons */
+  return [dkPill_(t, dkTitle_(x, now, items))].concat(steps.concat(dkReadPills_(x)).map(p => dkPill_(t + '/' + p.k, p.text))); /* because: form+persons (every thing the site shows is a pill) */
 }
 const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = DK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
-  return t ? '<p class="chips">' + dkPills_(x, t, [x], now).join(' ') + '</p>' : ''; };
+  return t ? '<p class="chips" data-toggles>' + dkPills_(x, t, [x], now).join(' ') + '</p>' : ''; };
 function dkListPart_(items) {
   dkCycleSet_(dkCellOf_());
   const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = dkOn_(now), g = dkSort_(items, now, []), pills = [];
@@ -333,7 +333,7 @@ function dkListPart_(items) {
     if (!t) return;
     if (!hold && tr && !(tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
     pills.push(...dkPills_(x, t, items, now)); });
-  return '<p class="chips">' + pills.join(' ') + '</p>';
+  return '<p class="chips" data-toggles>' + pills.join(' ') + '</p>'; /* TOGGLES (form): lasting choices on a record, in place, never in the path rows. because: form */
 }
 /* A SAYING PILL PRESSED: unsaid, the person says I did it (kept with its time) and it is filled at once; filled, taken back. because: persons */
 function dkDid_(t) {

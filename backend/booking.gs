@@ -253,7 +253,7 @@ function lessonOccurPure_(it, untilDay) {
     const d0 = Math.floor(s / 1440), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * 1440, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
     const base = wk ? mon * 1440 + tod : s;
     let n = 0;
-    /* AS MANY AS THE BOUND ALLOWS (UNTIL, the day asked, or COUNT), none past it: no cap of our own. because: number+world (time runs on; a rule with no end has no last) */
+    /* AS MANY AS THE BOUND ALLOWS (UNTIL, the day asked, or COUNT), none past it: no cap of our own. because: number+world (every number has a next one; a rule with no end has no last) */
     for (let k = 0; last != null || count; k++) {
       const b = base + k * gap;
       if (last != null && b > last) break;
@@ -304,7 +304,7 @@ function availFromGapsPure_(items, lessons, nowIso) {
   return out.join(',');
 }
 /* THE LESSON LENGTHS ON OFFER (owner, 29 Nov): from the free blocks, every half hour from 30 minutes to the longest run of free hours in a
-   day (no cap: owner, 2 Dec, because: keeper). `codes` as availFromGapsPure_ gives. Pure. */
+   day (no cap: owner, 2 Dec, because: keeper (a teacher can be given any money; no cap)). `codes` as availFromGapsPure_ gives. Pure. */
 function lessonLengthsPure_(codes) {
   const have = availSet(codes);
   let best = 0;
@@ -544,7 +544,7 @@ function jobCodes_(j) {
   if (!days.length || !raw || !isFinite(from)) return [];
   const hours = Math.max(1, N(j.hours_per_session) || N(config().h) || 2);
   const out = [];
-  days.forEach(d => { for (let h = from; h < from + hours && h < DK_DAY_MIN / 60; h++) out.push(d + String(h).padStart(2, '0')); }); // because: world
+  days.forEach(d => { for (let h = from; h < from + hours && h < DK_DAY_MIN / 60; h++) out.push(d + String(h).padStart(2, '0')); }); // because: world (each change is from one time to a time after it)
   return out;
 }
 
@@ -625,7 +625,7 @@ function bankHolidays(y) {
 
 
 /* ---------- daily trigger § */
-/* because: should (a booking whose last session is past is shown finished) */
+/* because: should (the site derives all that follows from the facts: a booking whose last time is past is finished) */
 function closeFinishedJobs() {
   const t = read(TAB.jobs);
   const today = new Date(); today.setHours(0, 0, 0, 0);

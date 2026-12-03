@@ -102,7 +102,7 @@ function greys(src) {
 /* THE FILL, DERIVED (fact `persons`: a person sees clearly only what is not the same as what is around it; world:standards, WCAG 2.2 1.4.3 and
    1.4.11): a filled pill's fill stands out from the page, and the page colour written on it stands out from the fill, by 4.5:1. Its hue is the one
    taste the owner gives (`--fill-hue: <n>`, the --hue-<n> kept); its lightness is moved, one step of a hundred at a time, away from the page until
-   the ratio holds, so the dark scheme's fill (page --bg) and the light scheme's (page --white) are each the nearest to that hue that meets it. because: persons+world:standards */
+   the ratio holds, so the dark scheme's fill (page --bg) and the light scheme's (page --white) are each the nearest to that hue that meets it. because: persons+world:standards (a person sees clearly only what stands out) */
 const lum_ = h => { const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio_ = (a, b) => { const x = lum_(a), y = lum_(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 function fillOf_(hue, page) {

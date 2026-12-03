@@ -79,7 +79,7 @@ function actingRole_(row) {
 }
 
 /* ---------- THE SESSIONS SOMEBODY IS STILL SITTING IN AS A TUTOR, OR AS A CLIENT § */
-/* because: should (only sessions still running) */
+/* because: should (the site derives all that follows from the facts: only sessions still running) */
 function liveSeatsAs_(row, role) {
   const name = key(personDisplayName(row));
   if (!name) return [];
@@ -1128,7 +1128,7 @@ function notifyCellOn_(r, K) {
   return roleDefault_(K.col, notifyHow_(r, K)) !== false;
 }
 /* ONE TABLE OF DEFAULTS BY ROLE (owner queue 29 Nov, 12): a field's `def`, or its {role: value, "*": other} row for the lowest-ranked role held. */
-/* because: should (defaults read from the one table by role) */
+/* because: should (each thing said once: defaults read from one table by role) */
 function roleDefault_(field, roles) {
   const d = askProps_(field).def;
   if (!d || typeof d !== 'object') return d;
@@ -1344,7 +1344,7 @@ function adminPersonRefusal_(t, body, r) {
 }
 
 /* THE CHILD'S ACCEPTED PARENTS MADE EXACTLY `want`: links not wanted are removed, missing ones made or settled. */
-/* because: should (the child's parent links made exactly what is wanted, no duplicates) */
+/* because: should (the site makes only the things it needs: the child's links exactly what is wanted) */
 function adminParentsSet_(child, want) {
   const fam = read(TAB.family);
   if (!fam.sheet) return false;
