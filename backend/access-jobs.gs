@@ -1,5 +1,12 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* RELATIONS, NOT ROLES (owner, 3 Dec): proves every row's relations give the rank its role cell gives; writes nothing. */
+  { id: 'relations-same-3dec',
+    proof: () => { const d = relationsDiffer_(); return d.length ? d.length + ' row(s) whose relations give another rank: ' + d.slice(0, 20).join(', ') : ''; },
+    backups: [],
+    retry: true,
+    what: 'every person\'s rank, read from their relations (answers for the site, teaches, looks after, is looked after, signs in), matches their role cell; nothing written',
+    run: () => relationsDiffer_().length + ' row(s) differ' },
   /* ROLE WORDS ARE THE FACTS' (owner, 3 Dec): each role cell's old id words rewritten as keeper, teacher, look after, child, person (backup tab first, read back; a re-run a no-op). */
   { id: 'roles-words-3dec',
     proof: () => { const n = rolesWordsTodo_().length; return n ? n + ' role cell(s) still hold an old word' : ''; },
