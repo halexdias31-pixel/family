@@ -313,7 +313,7 @@ function postGoogleLogin_(body, action, began) {
     authMoveDrop_(r);
   }
   logEvent({ jobId: '', actor: personDisplayName(r), role: toAppRole(mainRole(r)),
-             action: EV_SAY, message: 'signed in with Google' });
+             action: EV_SAY, message: 'signed in with Google' }); // because: persons (a note in the log, in words a person reads)
   return loginReplyFor_(r, authNewSession_(t, r), tookBack ? {
     pinCleared: true, childrenHeld: kidsHeld, moveDropped: moveDropped,
     message: 'Signed in with Google, and that has confirmed your email. The account was made with a PIN '
@@ -483,7 +483,7 @@ function postPinLink_(body, action, began) {
   }
   const said = authHeldSaid_(N(took.childrenHeld));
   logEvent({ jobId: '', actor: personDisplayName(r), role: toAppRole(mainRole(r)),
-             action: EV_SAY, message: 'signed in with the link in a forgotten-PIN email' });
+             action: EV_SAY, message: 'signed in with the link in a forgotten-PIN email' }); // because: persons (a note in the log, in words a person reads)
   try {
     return loginReplyFor_(r, authNewSession_(t, r), {
       pinLink: true, childrenHeld: N(took.childrenHeld), moveDropped: S(took.moveDropped),
