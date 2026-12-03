@@ -30,33 +30,31 @@ function itemKind_(kind) {
   return Object.prototype.hasOwnProperty.call(K, kind) ? K[kind] : null;
 }
 
-/* WHO IS ASKING, as the see-words need them: the token's row, and the ids of their family (accepted links, either way). */
+/* WHO IS ASKING, as the set rule needs them (data/settings/roles.js inSet_): the token's row, and their relations: the children they look after
+   (accepted links, carer to child only: a child is not in the set of a carer's own things), and, on first need, those they teach. */
 function itemViewer_(row) {
-  if (!row) return { row: null, id: '', admin: false, owner: false, child: false, staff: false, family: [] };
-  const id = S(row.person_id), fam = [];
+  if (!row) return { row: null, id: '', admin: false, owner: false, child: false, staff: false, family: [], reach: {} };
+  const id = S(row.person_id), cares = [];
   itemRows_('family_link').forEach(it => {
     const r = it.data;
-    if (norm(r.state) !== 'accepted') return;
-    if (S(r.parent_id) === id) fam.push(S(r.child_id));
-    if (S(r.child_id) === id) fam.push(S(r.parent_id));
+    if (norm(r.state) === 'accepted' && S(r.parent_id) === id) cares.push(S(r.child_id));
   });
-  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: fam, students: null };
+  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: cares, students: null, reach: null };
 }
-/* A TUTOR'S OWN STUDENTS (owner, 29 Nov): `tutor` means a tutor OF THIS subject — the learners (and their parents) of jobs */
-/* they teach (bookedCircles_, as factsFor_), derived once per request on first need; never any tutor. */
+/* THOSE A TEACHER TEACHES (owner, 29 Nov): the learners of jobs they teach (bookedCircles_), derived once per request on first need. */
 function itemStudents_(v) {
   if (v.students) return v.students;
   const mine = {};
-  if (v.staff) {
-    try {
-      bookedCircles_().forEach(c => {
-        if (!c.teach.some(t => S(t.person_id) === v.id)) return;
-        c.learn.concat(c.kin || []).forEach(p => { if (p && S(p.person_id)) mine[S(p.person_id)] = 1; });
-      });
-    } catch (err) { /* no circles is the safe answer: no students */ }
-  }
+  try {
+    bookedCircles_().forEach(c => {
+      if (!c.teach.some(t => S(t.person_id) === v.id)) return;
+      c.learn.forEach(p => { if (p && S(p.person_id)) mine[S(p.person_id)] = 1; });
+    });
+  } catch (err) { /* no circles is the safe answer: no students */ }
   return (v.students = mine);
 }
+/* THE VIEWER'S RELATIONS as the set rule reads them (reachOf_), built once per request. */
+const itemReach_ = v => v.reach || (v.reach = reachOf_(v.id, v.family, Object.keys(itemStudents_(v))));
 /* THE ROLE permissions.json names (anyone, member, child, admin). */
 function itemRole_(v) { return !v.row ? 'anyone' : v.admin ? 'admin' : v.child ? 'child' : 'member'; }
 
@@ -76,15 +74,9 @@ function itemMaySee_(spec, data, v) {
   if (words.indexOf('anyone') !== -1) return true;
   if (!v.row) return false;
   if (words.indexOf('signedin') !== -1) return true;
-  const owners = itemOwners_(spec, data);
-  if (words.indexOf('staff') !== -1 && v.staff) {
-    const mine = itemStudents_(v);
-    // because: word:derive (the schema's id columns a row names its people by)
-    if (owners.concat(['person_id', 'learner_id'].map(c => S(data[c])).filter(Boolean)).some(o => mine[o])) return true;
-  }
-  if (words.indexOf('self') !== -1 && owners.indexOf(v.id) !== -1) return true;
-  if (words.indexOf('family') !== -1 && owners.some(o => v.family.indexOf(o) !== -1)) return true;
-  return false;
+  /* ONE SET CHECK (should): the ids the item is about (its owner columns, and the person or learner it names) against the viewer's relations. */
+  // because: word:derive (the schema's id columns a row names its people by)
+  return inSet_(itemOwners_(spec, data).concat(['person_id', 'learner_id'].map(c => S(data[c])).filter(Boolean)), itemReach_(v), words);
 }
 
 /* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for all but an admin, */
@@ -101,7 +93,7 @@ function itemHidden_(spec, v) {
   };
 }
 /* AND ONLY THE FIELDS THEIR PART SERVES (js/shared.js partSees_): a non-party is not sent a field whose derived end is not theirs. */
-const itemPart_ = v => !v.row ? '' : v.admin ? 'admin' : v.staff ? 'tutor' : v.child ? 'student' : 'client';
+const itemPart_ = v => partOf_(v.row && { keeper: v.admin, teaches: v.staff, child: v.child });
 function itemShape_(spec, data, v) {
   const hidden = itemHidden_(spec, v), out = {}, part = itemPart_(v);
   const party = v.admin || partyTo_(data, [v.id].concat(v.family || []));
