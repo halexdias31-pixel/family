@@ -1203,3 +1203,4 @@ function fmtDateTime(v) {
   const d = sheetDate(v);
   return d ? fmtDmy_(d) + ' ' + fmtTime_(d) : '';
 }
+/* the keeper's settled way (data/settings/choices.json): choices:records. because: keeper */
