@@ -663,26 +663,21 @@ function siblingsOf(personId) {
   return ids.map(id => findPerson(id)).filter(Boolean);
 }
 
-/* ---------- WHO A SIGNED-IN PERSON MAY SEE (386; the owner, 10 Nov) — a student themself and their tutors; a parent their children; a tutor their booked students and their parents. */
-/* null is "no rule": nobody signed in (public lists only) or an admin. Otherwise a set of ids. */
+/* ---------- WHO A SIGNED-IN PERSON MAY SEE (386; one set rule, owner 3 Dec): a person's record is in the set of each person who shares a
+   lesson's set with them, from relations alone, never a rank: themself; the children they look after; in each booked lesson, its teachers see
+   its learners and their carers, and its learners and their carers see its teachers. null is no rule: nobody signed in, or the keeper (in
+   every set). Otherwise a set of ids. because: should.private */
 function seesWhom_(me) {
   if (!me || !S(me.person_id)) return null;
-  if (rankOf(me) === 'admin') return null;
-  const meId = S(me.person_id), ids = {};
-  ids[meId] = true;
+  if (whoMay_(me, 'admin')) return null;
+  const meId = S(me.person_id), ids = {}, has = rows => rows.some(r => S(r.person_id) === meId);
   const put = rows => rows.forEach(r => { if (r && S(r.person_id)) ids[S(r.person_id)] = true; });
-  const rings = bookedCircles_();
-  if (rankOf(me) === 'client' || hasRole(me, 'client')) {
-    put(childrenOf(meId));
-    /* AND WHO TEACHES THEM, so a parent can still write to their child's tutor. */
-    rings.filter(ring => ring.kin.some(r => S(r.person_id) === meId)).forEach(ring => put(ring.teach));
-  }
-  if (rankOf(me) === 'student') {
-    rings.filter(ring => ring.learn.some(r => S(r.person_id) === meId)).forEach(ring => put(ring.teach));
-  }
-  if (rankOf(me) === 'staff') {
-    rings.filter(ring => ring.teach.some(r => S(r.person_id) === meId)).forEach(ring => { put(ring.learn); put(ring.kin); });
-  }
+  ids[meId] = true;
+  put(childrenOf(meId));
+  bookedCircles_().forEach(ring => {
+    if (has(ring.teach)) { put(ring.learn); put(ring.kin); }
+    if (has(ring.learn) || has(ring.kin)) put(ring.teach);
+  });
   return ids;
 }
 /* EVERY LIVE BOOKING AS PEOPLE: its tutors, the students it is for, and those students' parents. A parent's booking is for the children it names, or all of them. */
@@ -699,7 +694,7 @@ function bookedCircles_() {
     const named = S(j.for_children).split(/[,\n]/).map(x => key(x.trim())).filter(Boolean);
     const students = [], families = [];
     ps.filter(p => p.role === 'client').map(p => findPerson(p.name)).filter(Boolean).forEach(c => {
-      if (rankOf(c) === 'student') { students.push(c); return; }
+      if (isChild_(c)) { students.push(c); return; }
       families.push(c);
       const kids = childrenOf(S(c.person_id));
       const mine = kids.filter(k => named.some(n => n === key(kidFirst_(k)) || n === key(personDisplayName(k)) || n === key(k.handle)));
@@ -819,9 +814,9 @@ function mailViewer_(to) {
 
 /* ---------- A WHOLE NAME TYPED TO SEE WHETHER IT IS SOMEBODY'S ACCOUNT (342, the review) § */
 
+/* THE CHILD RELATION ITSELF (fact `persons`: one a carer looks after), as the role table ranks it: the one place a rank names it. because: persons */
 function isChild_(r) {
-  /* RANK STUDENT (400) — a student who is not also a client, a staff member or an admin; a pending tutor tick changes nothing. */
-  return !!r && rankOf(r) === 'student';
+  return !!r && rankOf(r) === relRank_({ cared: true });
 }
 
 /* THE FIRST NAME, or the handle when the row has none (a hand-typed row with only a surname must not
