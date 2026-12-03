@@ -155,7 +155,7 @@ function ageOut_(v) {
 }
 function tutorCardOf_(r) {
   const S = v => String(v ?? '').trim();
-  /* because: number (a money cell read as a number) */
+  /* because: world (a money cell read as a number) */
   const N = v => { const x = parseFloat(String(v ?? '').replace(/[£$,\s]/g, '')); return isNaN(x) ? 0 : x; };
   let jobs = [];
   try { jobs = JSON.parse(S(r.jobs) || '[]'); } catch (err) { jobs = []; }

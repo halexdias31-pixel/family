@@ -149,7 +149,7 @@ const MIGRATIONS = [
     run: () => peopleAvail30NovRun_() },
   /* SONGS (owner, 30 Nov): his first song, the seed he named; added only when the songs tab has no row of that track (a re-run a no-op). */
   { id: 'songs-seed-30nov',
-    proof: () => (read('songs').rows.some(r => S(r.itunes_id) === '1170699703') ? '' : 'the song is not there'), /* because: one-home */
+    proof: () => (read('songs').rows.some(r => S(r.itunes_id) === '1170699703') ? '' : 'the song is not there'), /* because: should.once */
     retry: true,
     what: "the owner's first song: Closer, The Chainsmokers (featuring Halsey is derived from iTunes), on his list white girl party songs",
     run: () => songsSeed30NovRun_() },

@@ -131,5 +131,6 @@
    "sheetCells": 10000000,
    "propertyValueBytes": 9216
   }
- }
+ },
+ "ownerNight": {"starts": "21:00", "sources": {"starts": "owner, 2 Dec: his night starts at 21:00 and ends at the first part of his next day (his setting; keeper: his night is one of his day parts, its bounds his)."}}
 }

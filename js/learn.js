@@ -177,7 +177,7 @@ function learnDrawOk_(x, ink) {
   return S.length > 0 && K.pieces.every(it => learnPieceOf_(it)(it, S));
 }
 /* ONE PART SHOWN ONCE (form): markup `h` adds nothing to `before` (the parts already drawn) when it holds pictures (an <img>'s source, an
-   <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: form */
+   <svg> as written) and every one is there already, or holds only words and every block of them (a paragraph, a cell) is there already. because: site.form */
 const partMarks_ = h => { const s = String(h || ''), pics = (s.match(/<img\b[^>]*>|<svg\b[\s\S]*?<\/svg>/gi) || []).map(m => /^<img/i.test(m) ? ((m.match(/\bsrc\s*=\s*["']?([^"'\s>]*)/i) || [])[1] || m) : m.replace(/\s+/g, ' '));
   const words = s.replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ').split(/<\/?(?:p|div|li|tr|td|th|h[1-6]|br)\b[^>]*>/i).map(b => b.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
   return { pics, words }; };
@@ -321,7 +321,7 @@ function dkReadPills_(x) {
    row, no headings, no marks, no words that change with the clock. One behaviour for every pill: a tap says it is done (kept with its time,
    learnKeep_) and fills it where it stands; a tap on a filled pill takes it back (`back`). Nothing moves untapped. Said in an earlier block of
    his day (dkOn_), a task is gone; a repeating one returns at its next occurrence, and a no-end (`again`) one stays, its key moving on each
-   answer. because: form+persons+should.still */
+   answer. because: site.form+persons+should.still */
 const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 /* THE KEY A TAP SAID, per task, so a no-end task stays filled after its key moves on, until tapped again. */
 const DK_HOLD = {};
@@ -329,7 +329,7 @@ const dkPill_ = (t, label) => '<button type="button" data-do="dk-did" data-k="' 
 /* A TASK'S PILLS: itself, each step, each reading; a part's key is the task's key and the part. */
 function dkPills_(x, t, items, now) {
   const steps = (Array.isArray(x.steps) ? x.steps : []).map((s, i) => ({ k: 's' + i, text: String(s) }));
-  return [dkPill_(t, dkTitle_(x, now, items))].concat(steps.concat(dkReadPills_(x)).map(p => dkPill_(t + '/' + p.k, p.text))); /* because: form+persons (every thing the site shows is a pill) */
+  return [dkPill_(t, dkTitle_(x, now, items))].concat(steps.concat(dkReadPills_(x)).map(p => dkPill_(t + '/' + p.k, p.text))); /* because: site.form+persons (every thing the site shows is a pill) */
 }
 const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = DK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
   return t ? '<p class="chips" data-toggles>' + dkPills_(x, t, [x], now).join(' ') + '</p>' : ''; };
@@ -340,7 +340,7 @@ function dkListPart_(items) {
     if (!t) return;
     if (!hold && tr && !(tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
     pills.push(...dkPills_(x, t, items, now)); });
-  return '<p class="chips" data-toggles>' + pills.join(' ') + '</p>'; /* TOGGLES (form): lasting choices on a record, in place, never in the path rows. because: form */
+  return '<p class="chips" data-toggles>' + pills.join(' ') + '</p>'; /* TOGGLES (form): lasting choices on a record, in place, never in the path rows. because: site.form */
 }
 /* A SAYING PILL PRESSED: unsaid, the person says I did it (kept with its time) and it is filled at once; filled, taken back. because: persons */
 function dkDid_(t) {

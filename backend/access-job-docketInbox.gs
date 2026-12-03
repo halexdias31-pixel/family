@@ -49,7 +49,7 @@ function docketInboxRun_() {
   const added = [], uncutDone = [], skipped = [], removed = [], updated = [], refused = [], done = [];
   const lc = v => S(v).trim().toLowerCase();
   rows.forEach((r, i) => {
-    if (cell(r, 'result') === INBOX_DONE) return; // every record kept, a done one passed over. because: holds
+    if (cell(r, 'result') === INBOX_DONE) return; // every record kept, a done one passed over. because: site.holds
     const title = cell(r, 'title'), del = DOCKET_INBOX_YES.indexOf(lc(cell(r, 'delete'))) >= 0;
     const rep = cell(r, 'replaces').split('|').map(x => x.trim().toLowerCase()).filter(x => x && x !== title.toLowerCase());
     /* EACH GIVEN FIELD THROUGH THE SITE'S OWN TIDY: what it would not keep as given refuses the row. */
@@ -100,7 +100,7 @@ function docketInboxRun_() {
     const back = read(TAB.people).rows.find(r => isOwner_(r));
     if (!back || S(back.todo) !== out) throw new Error('the docket did not read back - the inbox rows were kept');
   }
-  done.forEach(i => ib.getRange(2 + i, col('result') + 1).setValue(INBOX_DONE)); // every record kept: a done row is marked done. because: holds
+  done.forEach(i => ib.getRange(2 + i, col('result') + 1).setValue(INBOX_DONE)); // every record kept: a done row is marked done. because: site.holds
   return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + uncutDone.length + ' plan(s) one chapter a reading; ' + done.length + ' inbox row(s) marked done' /* because: persons (the owner reads what the inbox did) */
     + (refused.length ? '; ' + refused.length + ' refused and left in the tab: ' + refused.join(' / ') : ''); /* because: persons (the owner reads what the inbox did) */
 }

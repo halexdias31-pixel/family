@@ -3,12 +3,12 @@
 
 /* WHEN THE JOBS RUN (because: word:keeper (the keeper answers for the site and is a person it should help)): in the keeper's night, from his record (owner, 30 Nov). His day's divisions are his todo cell's `cycle` (06:00, 12:00,
    18:00, access.gs DK_CYCLE_GIVEN); they cut his day into parts,
-   and his night runs from the start the axiom owner-night states (21:00; tools/cards-gen.js puts it in SHARED_SETTINGS.ownerNight.starts) to his first division. The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts.
+   and his night runs from the start he sets (data/settings/settings.json ownerNight.starts, in SHARED_SETTINGS) to his first division. The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts.
    No record, no booking: the job fails aloud (FAILED_nightly on the setup card, and an alarm). */
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
 /* because: should.auto (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
-/* because: keeper (the keeper's night runs from the fact's 21:00 to the first hour that divides his day) */
+/* because: keeper (the keeper's night is one of his day parts: from his set start to the first hour that divides his day) */
 function ownerNight_() {
   const me = read(TAB.people).rows.find(r => isOwner_(r));
   let c = []; try { c = JSON.parse(S(me && me.todo)).cycle || []; } catch (err) { c = []; }

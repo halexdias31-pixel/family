@@ -251,7 +251,7 @@ function readCols_(name, cols) {
 
 /* EVERY RECORD OF WHAT A PERSON CHOSE, SAID OR MADE (holds; owner, 3 Dec, step b): each write a signed-in person makes also appends one
    row to events_log: when, who, `write`, what (set, add, delete), which thing (tab:id) and the fields it touched (their names, never their
-   values: the value stays in its one cell). each record is one more, never in place of one. because: holds */
+   values: the value stays in its one cell). each record is one more, never in place of one. because: site.holds */
 function recordWrite_(t, row, what, fields) {
   if (!NET_VIEWER_ || !NET_VIEWER_.id || !t || !t.tab || t.tab === TAB.events_log) return;
   try {
@@ -263,7 +263,7 @@ function recordWrite_(t, row, what, fields) {
   } catch (err) { /* the record is extra; the write itself has landed */ }
 }
 /* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the keeper, through the same write path a signed-in person uses, so each
-   write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should.private+holds */
+   write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should.private+site.holds */
 function asKeeper_(fn) {
   const was = NET_VIEWER_;
   try { const t = read(TAB.people), me = t.rows.find(r => isOwner_(r)); if (me) netViewerSet_(me); return fn(); }
