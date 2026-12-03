@@ -1,0 +1,36 @@
+{
+ "is": "thing",
+ "shape": "Card", "bodyAs": "item",
+ "list": {
+  "name": "Alerts",
+  "say": "AN ALERT IS A SHARED THING (owner, 3 Dec; fact `site`: an alert is a thing made known to the persons in its set, shown to each of them with all the other things they see; what makes it known is not a part of it): one row of the items tab (`alerts`) per thing made known, its set the ids it is for (`person_id`, comma-separated), written by people.gs alert_ before any channel carries it (channel_). Each person sees it in their own list because they are in its set (items.gs itemMaySee_).",
+  "store": {
+   "tab": "alerts"
+  },
+  "save": "as-is",
+  "fields": [
+   { "f": "title", "given_by": "site", "type": "text", "max": 300, "because": "site.holds" },
+   { "f": "body", "given_by": "site", "type": "text", "max": 8000, "because": "site.holds" }
+  ]
+ },
+ "source": "every alert the site makes known (owner, 3 Dec): rows in the items tab, written by people.gs alert_",
+ "sheet": {
+  "tab": "alerts",
+  "id": "alert_id",
+  "owner": ["person_id"],
+  "columns": ["alert_id", "person_id", "kind", "title", "body", "at"],
+  "because": "site.holds"
+ },
+ "find": {
+  "label": "alerts",
+  "from": "store",
+  "facets": ["forLabel", "kindLabel"],
+  "because": "site.holds"
+ },
+ "card": {
+  "look": "kc-facts",
+  "lines": true,
+  "name": "title"
+ },
+ "audience": ["self"]
+}

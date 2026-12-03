@@ -1,6 +1,6 @@
 /* THE REGULAR CLIENTS AS LESSONS (owner, 29 Nov: his five regulars were only `session` rows in the items tab, so not on his Docket). Each
    session row becomes an official lesson through the site's own path (lessonShape_ then lessonKeep_, post-booking.gs; lessonTell_ is never
-   called, and neither reaches notify, deliver_ or mail, so nobody is told): learner its person_id (and its `learners` names matched among the
+   called, and neither reaches notify, alert_ or mail, so nobody is told): learner its person_id (and its `learners` names matched among the
    payer's children), payer the learner's parent (family_link) else the learner, tutor the owner, the first lesson the first `days` on/after
    SESS_LESSONS_FROM at `start`, weekly on `days`, minutes end - start, end date `last_date` else open-ended, `through` as the row's, a private
    place built from place/address/room (Online carries the Meet link found in `notes`), `paid` the booking's paid tick. The backup tab first

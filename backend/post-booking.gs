@@ -325,7 +325,7 @@ function lessonNotify_(body, me, jobId, named) {
   if (named) {
     /* THE BOOKER BY `fmtName_`: a child's surname never leaves the server. The tutor's card has no price — the family's money is theirs. */
     const who = fmtName_(mine || me);
-    deliver_(S(body.requestedTutor), 'booked', { push: { title: 'New lesson: ' + S(body.subject), // one call, the person's one channel. because: persons
+    alert_(S(body.requestedTutor), 'booked', { push: { title: 'New lesson: ' + S(body.subject), // one call, the person's one channel. because: persons
       body: who + ' · ' + fmtDate_(body.day, 'day') + ' ' + fmtDate_(body.time, 'time'), link: 'lesson:' + jobId },
       email: { subject: 'New lesson: ' + S(body.subject) + ' — ' + who, lines: emailLines_( // because: persons (a person told once)
       who + ' has booked a lesson with you.\n\n' + renderCard({ kind: 'booking', inline: 'text', row: Object.assign({}, card, { dates: '' }), see: { prices: false } }) + '\n' +
