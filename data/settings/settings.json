@@ -132,5 +132,5 @@
    "propertyValueBytes": 9216
   }
  },
- "ownerNight": {"starts": "21:00", "sources": {"starts": "owner, 2 Dec: his night starts at 21:00 and ends at the first part of his next day (his setting; keeper: his night is one of his day parts, its bounds his)."}}
+ "keeperDay": {"first": "05:00", "parts": 3, "sources": {"first": "owner, 3 Dec: the first of his day parts starts at 05:00 (keeper; bounds and night derived by tools/keeper-day.js).", "parts": "owner, 3 Dec: his day has three equal parts; the last is his night (keeper)."}}
 }

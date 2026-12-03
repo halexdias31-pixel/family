@@ -166,8 +166,8 @@
     "source": "holds: owner, 3 Dec: the few kinds the site holds, one record shape, nothing deleted (legal erasure the one exception); form: owner, 3 Dec: how things look and are used, one statement (consolidated 3 Dec; toggles and actions apart from the path, 3 Dec); owner, 3 Dec: one fact, site, in two parts"
   },
   "keeper": {
-    "says": "The site checks (that is, makes known if a thing is as it should be) what each person says to it only by marks a person can read, and never by a thing that does what a person does when they know and has no marks a person can read; how well it checks is made better (that is, more good) after. A teacher can be given any money that is agreed for each hour (that is, one of 24 same parts of a day) of teaching, with no most. The money for each lesson is what the keeper says it is; the site does not derive it. The keeper's night is one of the parts of his day, as each person's is, and its first and last hour are what he says; in it the site needs no thing of the keeper, and it stops no other person doing things. A lesson can be at any hour of any day. A booking is the site's at once when it is made: the site needs no other thing from any person first, and a booking stops only when a person who is allowed to make it says so. The money for the lessons of a child is for those who look after the child and those who teach them, never for the child. In each of the keeper's nights the site makes a copy (that is, a thing the same as another) of all it has of persons, which only the keeper can see, and has only the last copies, the number of them the keeper says. The site holds any thing the keeper chooses to add, if it helps a person.",
-    "source": "owner, 30 Nov–3 Dec: his own stated choices only (no AI marking; no rate cap; his prices; his night, a day part whose bounds are his setting, data/settings/settings.json ownerNight; lessons any hour; booking at once; children never see prices; copies kept, data/settings/settings.json safety.keepDays); owner, 3 Dec: the site holds whatever the keeper chooses to add, if it helps a person (libraries, past papers, games, concept data)",
+    "says": "The site checks (that is, makes known if a thing is as it should be) what each person says to it only by marks a person can read, and never by a thing that does what a person does when they know and has no marks a person can read; how well it checks is made better (that is, more good) after. A teacher can be given any money that is agreed for each hour (that is, one of 24 same parts of a day) of teaching, with no most. The money for each lesson is what the keeper says it is; the site does not derive it. In the keeper's night the site needs no thing of the keeper, and it stops no other person doing things. A lesson can be at any hour of any day. A booking is the site's at once when it is made: the site needs no other thing from any person first, and a booking stops only when a person who is allowed to make it says so. The money for the lessons of a child is for those who look after the child and those who teach them, never for the child. In each of the keeper's nights the site makes a copy (that is, a thing the same as another) of all it has of persons, which only the keeper can see, and has only the last copies, the number of them the keeper says. The site holds any thing the keeper chooses to add, if it helps a person.",
+    "source": "owner, 30 Nov–3 Dec: his own stated choices only (no AI marking; no rate cap; his prices; his day three equal parts from 05:00, the last his night, data/settings/settings.json keeperDay; lessons any hour; booking at once; children never see prices; copies kept, data/settings/settings.json safety.keepDays); owner, 3 Dec: the site holds whatever the keeper chooses to add, if it helps a person (libraries, past papers, games, concept data)",
     "data": {
       "data/settings/shop.json": "the keeper's own prices and limits (owner, 3 Dec)",
       "data/archive/*": "the keeper's Library spreadsheet, kept whole when the sheet went (data/archive/README.md)",
@@ -177,7 +177,6 @@
       "data/practicals.json": "the keeper's Library spreadsheet, practicals tab",
       "data/shop-additions.json": "the keeper's own shop rows for the Ledger shop tab",
       "data/notes-done.json": "the keeper's notes, each marked done",
-      "data/settings/settings.json ownerNight": "the keeper's night's start (owner, 2 Dec: 21:00)",
       "data/library": "the keeper's libraries, added because they help a person",
       "data/portraits.json": "the keeper's library of portraits",
       "data/writings.json": "the keeper's library of writings",
@@ -186,7 +185,8 @@
       "data/q": "the past papers the keeper added",
       "data/mechanics": "the keeper's games",
       "data/facet-graph.json": "the keeper's concept data",
-      "data/settings/concepts*.json": "the keeper's concept data"
+      "data/settings/concepts*.json": "the keeper's concept data",
+      "data/settings/settings.json keeperDay": "the keeper's day: three equal parts, the first from 05:00 (owner, 3 Dec)"
     }
   }
 }

@@ -88,11 +88,11 @@ const C = {
   'keep-days': () => Number.isInteger((SETTINGS().safety || {}).keepDays) && /SHARED_SETTINGS\.safety\.keepDays/.test(rd('backend/nightly.gs')) ? '' : 'safety.keepDays is missing or backend/nightly.gs no longer reads it',
   /* world: things in a place at a time, one zone. */
   'one-zone': () => { const tz = SETTINGS().tz; try { new Intl.DateTimeFormat('en', { timeZone: tz }); return ''; } catch (e) { return 'settings.json tz is not a time zone: ' + tz; } },
-  /* owner-night: his night is a day part whose start is his setting (settings.json ownerNight.starts, in SHARED_SETTINGS), read by the nightly job. */
-  'owner-night': () => /^\d\d:\d\d$/.test((SETTINGS().ownerNight || {}).starts || '') && /SHARED_SETTINGS\.ownerNight/.test(rd('backend/nightly.gs')) ? '' : 'settings.json ownerNight.starts is not HH:MM, or backend/nightly.gs does not read it',
+  /* owner-night: his night is his day part that holds rest, derived (tools/keeper-day.js) into SHARED_SETTINGS.keeperDay and read by the nightly job. */
+  'owner-night': () => !require('./keeper-day.js').faults(SETTINGS().keeperDay || {}, require('./keeper-day.js').derive(SETTINGS().keeperDay || {})).length && /SHARED_SETTINGS\.keeperDay\.night/.test(rd('backend/nightly.gs')) ? '' : 'settings.json keeperDay is not { first, parts }, or backend/nightly.gs does not read SHARED_SETTINGS.keeperDay.night',
   /* owner-night: only the nightly jobs read the night; no other code holds a person back by it. */
   'night-blocks-none': () => { const gen = /^(backend\/constants\.gs|js\/core\.js)$/, hit = ls('backend', /\.gs$/).concat(ls('js', /\.js$/))
-      .filter(p => !gen.test(p) && p !== 'backend/nightly.gs' && /ownerNight/.test(noComments(rd(p))));
+      .filter(p => !gen.test(p) && p !== 'backend/nightly.gs' && /keeperDay\.night/.test(noComments(rd(p))));
     return hit.length ? 'the keeper\'s night is read outside backend/nightly.gs: ' + hit.join(', ') : ''; },
   /* any-hour: the bookable week is every day the site names times the day's 24 hours. */
   'any-hour': () => { const got = JSON.parse(VM().$('JSON.stringify([AVAIL_HOURS, AVAIL_DAYS.length])')), days = SETTINGS().days.length;
