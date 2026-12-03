@@ -188,13 +188,13 @@ const C = {
   'sign-path-mould': () => { const vm = require('vm'); let fail = null, keep = null;
     const c = { document: { addEventListener() {} }, USER: null, SIGN_PIN_LEN: 4, esc: x => String(x), W_: w => w, WAIT: { n: 0 }, ROW_END_: '\u0000', waitPill_: () => c.WAIT.n ? '<span class="pill wait">do</span>' : '', text_: k => k, paint() {}, saveUser_() {}, load: () => Promise.resolve(),
       api: () => ({ then(ok) { keep = ok; return { catch(no) { fail = no; } }; } }) };
-    vm.createContext(c); vm.runInContext(rd('js/sign.js') + ';this.S=SIGN;this.row=signRow_;this.dig=signDigit_;', c);
+    vm.createContext(c); vm.runInContext(rd('js/sign.js') + ';this.S=SIGN;this.row=signPath_;this.dig=signDigit_;', c);
     c.S.step = 'pin'; c.S.who = 'a'; ['1', '2'].forEach(c.dig);
-    const pills = (c.row(false).match(/data-do="sign-undigit"[^>]*>[^<]*/g) || []);
+    const pills = (c.row().join(' ').match(/data-do="sign-undigit"[^>]*>[^<]*/g) || []);
     if (pills.length !== 2 || !pills.every(x => /aria-pressed="true">•$/.test(x))) return 'js/sign.js: a PIN digit is not a filled pill';
-    ['3', '4'].forEach(c.dig); c.WAIT.n = 1; const r = c.row(false); c.WAIT.n = 0;
+    ['3', '4'].forEach(c.dig); c.WAIT.n = 1; const r = c.row().join(' '); c.WAIT.n = 0;
     if (!/data-do="sign-undigit"[^>]*>•<\/button> <span class="pill wait">/.test(r) || /aria-busy/.test(r)) return 'js/sign.js: the PIN being checked is not one waiting pill last on the path';
-    fail(new Error('x')); return /sign-unreached/.test(c.row(false)) ? '' : 'js/sign.js: a failed sign-in request is not said in words'; },
+    fail(new Error('x')); return /sign-unreached/.test(c.row().join(' ')) ? '' : 'js/sign.js: a failed sign-in request is not said in words'; },
   /* persons (few at once): answering a question, sign-in is the one word, the facts' own "name". */
   'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">' \+ W_\('name'\) \+ '<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than the one word "name" while a question is answered',
   /* persons (choose within what carers allow): a carer sets the child's allowance — the one action, gated to a grown-up who is the child's
