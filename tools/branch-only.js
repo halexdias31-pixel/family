@@ -25,8 +25,13 @@ function count(ROOT) {
   ls('css').filter(f => /\.css$/.test(f)).forEach(f => rd(f).replace(/\/\* generated:scale[\s\S]*?\n\n/, '').split('\n').forEach((l, i) => {
     if (/^\s*--[\w-]+\s*:\s*[^;]*(#[0-9a-f]{3,8}\b|rgba?\(|\b\d*\.?\d+(px|rem|em|ms|vh|vw)\b)/i.test(l) && !/because/.test(l)) out.push('css: ' + f + ':' + (i + 1) + ' ' + l.trim().slice(0, 80));
   }));
-  /* 4. HAND NUMBERS IN SETTINGS */
-  (function walkJ(o, p) { for (const k in o) { const v = o[k]; if (v && typeof v === 'object') walkJ(v, p + '.' + k); else if (typeof v === 'number') out.push('setting: settings.json' + p + '.' + k + ' = ' + v); } })(JSON.parse(rd('data/settings/settings.json') || '{}'), '');
+  /* 4. HAND NUMBERS IN SETTINGS: a number with no `because`/`source` on it or above it, and no `sources` entry beside it */
+  ['settings', 'laws', 'brand', 'shop', 'marking', 'one-place'].map(f => 'data/settings/' + f + '.json').concat(ls('data/settings/kinds').filter(f => /\.json$/.test(f))).forEach(f => {
+    let J = null; try { J = JSON.parse(rd(f)); } catch (e) { return; }
+    (function walkJ(o, p, src) { const sv = o.sources || {}, own = src || !!(o.because || o.source || o._source);
+      for (const k in o) { if (k === 'sources') continue; const v = o[k], ok = own || k in sv;
+        if (v && typeof v === 'object') walkJ(v, p + '.' + k, ok); else if (typeof v === 'number' && !ok) out.push('setting: ' + f.replace('data/settings/', '') + p + '.' + k + ' = ' + v); } })(J, '', false);
+  });
   /* 5. SCREEN WORDS NO FACT SAYS */
   const W = (JSON.parse(rd('data/settings/words.json') || '{}').words) || {};
   Object.keys(W).filter(k => k[0] !== '_' && typeof W[k] === 'string').forEach(k => {
@@ -47,6 +52,9 @@ if (require.main === module) {
     try { execSync('node tools/arbitrary-scan.js', { cwd: tmp, stdio: 'ignore' }); } catch (e) {}
     const was = count(tmp).length;
     console.log('branch-only: ' + was + ' at the merge-base');
+    /* ONE SETTINGS SOURCE (owner, 3 Dec): settings.json, laws.json and kinds/ hold no number without its fact or source. */
+    const hard = list.filter(l => /^setting: (settings|laws|kinds\/)/.test(l));
+    if (hard.length) { console.error('branch-only: a hand setting with no fact or source:\n  ' + hard.join('\n  ')); process.exit(1); }
     if (list.length > was) { console.error('branch-only: rose from ' + was + ' to ' + list.length + '; say the new choice in a fact or derive it'); process.exit(1); }
   }
 }
