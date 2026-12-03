@@ -1183,7 +1183,28 @@ function notifyOf_(r) {
   return { to: S(r && r.email), held: addressPending_(r), kinds: kinds };
 }
 
-/* ---------- ONE DOOR FOR EVERY EMAIL AND PUSH: `deliver_(person, kind, msg)` (17 Nov) ----------
+/* ---------- AN ALERT IS A SHARED THING (owner, 3 Dec; fact `site`): `alert_(person, kind, msg)` first makes the alert one thing of the
+   `alert` kind (kinds/alert.json), its set the person (the keeper's own alerts, sent to no row, his), so it is in their list with all the
+   other things they see (items.gs itemMaySee_: they are in its set); only then does their channel carry it (`channel_`). The channel is
+   how the list reaches them, not a part of the alert. An `always` kind to an address nobody owns yet (a confirming link, a PIN) has no set
+   and goes by the channel alone, as the law needs those to reach the address. tools/checks/one-channel.js: only alert_ calls channel_.
+   because: site.holds+persons */
+function alert_(person, kind, msg) {
+  let p = null;
+  try { p = person && typeof person === 'object' ? person : (person ? findPerson(S(person)) : null); } catch (err) { p = null; }
+  if (!p && S(kind) === 'keeper') try { p = read(TAB.people).rows.find(r => isOwner_(r)) || null; } catch (err) { p = null; }
+  const m = msg && msg.email ? emailOf_(msg.email) : (msg || {});
+  if (p && S(p.person_id) && NOTIFY_KINDS[S(kind)]) {
+    try {
+      const cap = f => (((itemKind_('alert') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/alert.json) */
+      itemPut_('alert', null, { alert_id: Utilities.getUuid(), person_id: S(p.person_id), kind: S(kind),
+        title: S(m.subject || (msg && msg.push && msg.push.title)).slice(0, cap('title')), body: S(m.body || (msg && msg.push && msg.push.body)).slice(0, cap('body')), at: new Date() });
+    } catch (err) { /* the list is best-effort here; the channel still carries it */ }
+  }
+  return channel_( // what makes it known to them, not a part of it. because: site.holds
+    p && S(kind) === 'keeper' && !person ? null : (p || person), kind, msg);
+}
+/* ---------- THE CHANNEL: HOW AN ALERT REACHES A PERSON, EMAIL OR PUSH: `channel_` (person, kind, msg) (17 Nov), called by alert_ alone ----------
    1. the kind, from `NOTIFY_KINDS` — an `always` kind is sent whatever the prefs say (a PIN, a link, a warning);
    2. the person's prefs — `wants_` for email (a parent's blank is no), the push card's `off` for push (in `pushTo_`);
    3. the mail quota, read here and nowhere else (`mailQuota_`);
@@ -1192,7 +1213,7 @@ function notifyOf_(r) {
    `msg.to` overrides the person's address (only `always` kinds may name one); `msg.need` is how many
    emails of quota it takes (default one per address); `msg.reserve` is held back (the Sunday run's).
    Never throws. Returns { email: true|false, push: n, why } — why: kind, no-address, pending, prefs, quota, failed. */
-function deliver_(person, kind, msg) {
+function channel_(person, kind, msg) {
   const out = { email: false, push: 0, why: '' };
   const K = NOTIFY_KINDS[S(kind)];
   if (!K) { out.why = 'kind'; return out; }
@@ -1224,8 +1245,8 @@ function deliver_(person, kind, msg) {
   return out;
 }
 /* FOR A CALLER THAT WAS WRITTEN AROUND `MailApp` THROWING: the same door, and an error when nothing went. */
-function deliverOrThrow_(person, kind, msg) {
-  const d = deliver_(person, kind, msg);
+function alertOrThrow_(person, kind, msg) {
+  const d = alert_(person, kind, msg);
   if (!d.email) throw new Error(d.error || 'not sent: ' + d.why);
   return d;
 }
@@ -1234,9 +1255,9 @@ function mailQuota_(strict) {
   try { return Number(MailApp.getRemainingDailyQuota()) || 0; } catch (err) { return strict ? 0 : 1; }
 }
 
-/* ---------- `kind` IS WHICH OF `NOTIFY_KINDS` THIS IS, AND EVERY CALLER NAMES ONE — through `deliver_`. True when it went. */
+/* ---------- `kind` IS WHICH OF `NOTIFY_KINDS` THIS IS, AND EVERY CALLER NAMES ONE — through `alert_`. True when it went. */
 function notify(name, subject, body, kind) {
-  return deliver_(name, kind, { email: { subject: subject, lines: emailLines_(body) } }).email;
+  return alert_(name, kind, { email: { subject: subject, lines: emailLines_(body) } }).email;
 }
 
 /* The catalogue as the SHEET has it, falling back to the code list until the tab is seeded. § */
