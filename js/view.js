@@ -19,7 +19,7 @@ function nextFacets(items) {
     for (const x of items) { const l = facetOwn_(facet, x); if (!l.length) continue; covered++; l.forEach(v => n.add(spellKey_(v)));
       const e = ends.indexOf(endOf[x.kind]); if (e !== -1 && e < at) at = e; }
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: form */
-    if (n.size < 2 || covered < 2 || (!full && covered < items.length) || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
+    if (n.size < 2 || covered < 2 || (!full && covered < items.length) || facetWhy_(items, facet) || !facetValues(items, facet).length) return; /* two answers or more: a choice that narrows. because: site.form */
     (groups.get(at) || groups.set(at, []).get(at)).push(facet);
   });
   scan(false);
