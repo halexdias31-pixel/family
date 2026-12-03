@@ -15,10 +15,9 @@ const dkCycleSet_ = cell => { const c = (cell && Array.isArray(cell.cycle) ? cel
 const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (DK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + DK_CYCLE.length; };
 const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
 /* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own item"): each thing a person does is its own task, so an item's `steps` are read as
-   tasks of their own straight after it, in the plan's order: each its full text as its title, the item's when (its repeat is its own property),
+   tasks of their own straight after it, in the plan's order: each its full text as its title and every other field of the item (its repeat is its own property),
    and the readings its tracks give at its number ('n@HH:MM=plan', from 1); tracks at no step stay with the item. Pure and lossless: the old
    nested cell reads flat (js/view.js kindAsks_), and the backend writes it flat (access-job-docketFlat3Dec.gs, docket_inbox). because: should+persons */
-const DK_WHEN_F = ['date', 'repeat', 'runs', 'minutes', 'from', 'until', 'days', 'again', 'standing', 'start', 'rrule', 'rdate', 'exdate', 'moved', 'through', 'place', 'placeId', 'stay', 'noAI', 'learners'];
 function dkFlat_(items) {
   return [].concat(...(Array.isArray(items) ? items : []).map(x => {
     if (!x || typeof x !== 'object' || !Array.isArray(x.steps)) return [x];
@@ -26,7 +25,7 @@ function dkFlat_(items) {
     const n = t => { const m = /^(\d+)@/.exec(t); return m ? +m[1] : 0; }, head = Object.assign({}, x), when = {};
     delete head.steps; delete head.tracks;
     const own = T.filter(t => !(n(t) >= 1 && n(t) <= S.length)); if (own.length) head.tracks = own;
-    DK_WHEN_F.forEach(f => { if (x[f] != null) when[f] = x[f]; });
+    Object.keys(x).forEach(f => { if (!(f in head) || f === 'id' || f === 'title' || f === 'tracks') return; when[f] = x[f]; }); delete when.id; delete when.title;
     return [head].concat(S.map((s, i) => { const y = Object.assign(x.id != null ? { id: String(x.id) + '-s' + (i + 1) } : {}, { title: s }, when), tr = T.filter(t => n(t) === i + 1);
       if (tr.length) y.tracks = tr; return y; }));
   }));
