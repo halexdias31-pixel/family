@@ -12,7 +12,6 @@
   "claimChild",
   "answerClaim",
   "joinWaitlist",
-  "move",
   "events",
   "tabs",
   "getProfile",
