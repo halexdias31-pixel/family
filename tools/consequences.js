@@ -121,6 +121,9 @@ const C = {
     return /new Intl\.DisplayNames\(\[l\]/.test(sh) && /data-do="lang"/.test(sh) && /\+ langPart_\(\)/.test(sh) && /lang: el => \{ langPick_ = el\.dataset\.l/.test(sh)
       && /const want = \[pick, u && u\.language\]/.test(c) && /document\.documentElement\.lang = got/.test(c) ? '' : 'the language is no longer chosen by pills named in their own language, or <html lang> no longer follows it'; },
   'lang-fallback': () => /typeof L\[key\] === 'string'\) \? L\[key\] : WORDS_FILE\[key\]/.test(rd('js/shared-country.js')) && /\(L && L\[w\]\) \|\| w/.test(rd('js/shared.js')) ? '' : 'a word missing in the chosen language no longer falls back to English',
+  /* number (a first, and each next one): a count or order is worked out from a first and each next, never typed out; tools/english-words.js
+     numbers each stage by its name, the unnumbered one the next after the highest. because: number */
+  'stage-from-name': () => /num = s => \+\(\/\\d\+\/\.exec\(s\)/.test(rd('tools/english-words.js')) && /num\(s\) \|\| top \+ 1/.test(rd('tools/english-words.js')) ? '' : 'tools/english-words.js no longer numbers a stage from its name and the next after the highest',
   'allows-pills': () => { const s = noComments(rd('js/shell.js'));
     return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\+ allowsPart_\(\)/.test(s)
       && /STUFF\.filters\.map\(f => \(\{ field: f\.field, value: f\.value \}\)\)/.test(s) ? '' : "js/shell.js no longer offers a carer Find's choices as pill buttons for a child's allowance"; },
