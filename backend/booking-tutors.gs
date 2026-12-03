@@ -23,7 +23,7 @@ function tutorBusyPure_(items, lessons, untilDay) {
 /* WHO CAN TAKE A LESSON (owner, 29 Nov), derived, never ticked: the subject and level among what they teach (their qualifications, when they
    have any; none says nothing against them), and no occurrence overlapping another lesson they teach ON THAT DATE (`busy`, tutorBusyPure_):
    one person cannot be in two lessons at once. Nothing else: no teaching hours, Docket gaps or travel time are asked, since the people agree
-   the time outside the site and the site stops no one doing what time allows (3 Dec). because: keeper+should+persons
+   the time outside the site and the site stops no one doing what time allows (3 Dec). because: keeper+should.now+persons
    `quals` [{ subject, level, teach, spec }]. '' or why not. Pure. */
 function canTakePure_(quals, subject, level, dates, minutes, busy) {
   const k = v => S(v).trim().toLowerCase(), Q = (quals || []).filter(q => q && (q.teach || q.spec) && S(q.subject));
@@ -34,7 +34,7 @@ function canTakePure_(quals, subject, level, dates, minutes, busy) {
   if ((dates || []).some(o => { const a = lsMin_(o); return a != null && (busy || []).some(([b, e]) => a < e && b < a + mins); })) return 'clash'; // because: world+persons (each in a place at a time: a person cannot be in two lessons whose times overlap)
   return '';
 }
-/* THIS TUTOR'S OTHER LESSONS up to `untilDay` (tutorBusyPure_ over the lessons they teach only: their Docket is theirs, not a gate). because: keeper+should */
+/* THIS TUTOR'S OTHER LESSONS up to `untilDay` (tutorBusyPure_ over the lessons they teach only: their Docket is theirs, not a gate). because: keeper+should.now */
 function tutorBusy_(r, untilDay) {
   const id = S(r && r.person_id);
   return tutorBusyPure_([], id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], untilDay);

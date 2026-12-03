@@ -6,7 +6,7 @@
    and his night runs from the start the axiom owner-night states (21:00; tools/cards-gen.js puts it in SHARED_SETTINGS.ownerNight.starts) to his first division. The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts.
    No record, no booking: the job fails aloud (FAILED_nightly on the setup card, and an alarm). */
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
-/* because: should (every nightly job found by name, no hand list) */
+/* because: should.auto (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
 /* because: keeper (the keeper's night runs from the fact's 21:00 to the first hour that divides his day) */
 function ownerNight_() {
@@ -74,8 +74,8 @@ function namesScan_() {
   const bad = hits.filter(h => !freq[h[0]]).map(h => h[1]);
   if (bad.length) {
     const to = safetyOwner_();
-    if (to) deliver_(null, 'keeper', { to: to, name: null, subject: '@family. a real name is in the public repo', body: 'A person\'s name was found at:\n\n' + bad.join('\n') // because: should (the keeper)
-      + '\n\nThe names are not shown here. Take each out at the source.' }); // the keeper's alarm, its words as before. because: should
+    if (to) deliver_(null, 'keeper', { to: to, name: null, subject: '@family. a real name is in the public repo', body: 'A person\'s name was found at:\n\n' + bad.join('\n') // because: should.private (the keeper)
+      + '\n\nThe names are not shown here. Take each out at the source.' }); // the keeper's alarm, its words as before. because: should.private
   }
   return { files: files.length, hits: bad.length };
 }
@@ -127,7 +127,7 @@ function alarmFlush() {
   try { quotaToday_(); } catch (err) { /* the hourly look at today's pace must not stop the batch */ }
   const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
   if (!q.length || !to) return null;
-  if (!deliver_(null, 'keeper', { to: to, name: null, subject: '@family. ' + q.length + ' thing' + (q.length === 1 ? '' : 's') + ' went wrong', body: q.join('\n') + '\n\nAt most one of these emails an hour.' }).email) return null; // the keeper's alarm, its words as before. because: should
+  if (!deliver_(null, 'keeper', { to: to, name: null, subject: '@family. ' + q.length + ' thing' + (q.length === 1 ? '' : 's') + ' went wrong', body: q.join('\n') + '\n\nAt most one of these emails an hour.' }).email) return null; // the keeper's alarm, its words as before. because: should.private
   props.deleteProperty('ALARM_QUEUE');
   return q.length;
 }

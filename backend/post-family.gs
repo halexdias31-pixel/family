@@ -80,7 +80,7 @@ function postFindChild_(body, action, began) {
   try {
     const c = CacheService.getScriptCache(), ck = 'FINDCHILD:' + S(me.person_id);
     const n = Number(c.get(ck) || 0);
-    if (n >= 20) return jsonOut( // because: should (a child is found by handle only by those who know it; guessing many handles is not knowing one)
+    if (n >= 20) return jsonOut( // because: should.private (a child is found by handle only by those who know it; guessing many handles is not knowing one)
       { error: 'That is a lot of looking — try again in a few minutes.' });
     c.put(ck, String(n + 1), 600);
   } catch (e) { /* a broken counter lets the look through rather than block it */ }
@@ -212,7 +212,7 @@ function postLinkChild_(body, action, began) {
 }
 
 /* A FAMILY LINK TAKEN OFF BY AN ADMIN (the Edit form on a card): every row between the two, whatever its state; `linkChild` makes one. */
-/* because: should+persons (those who look after a child choose its links) */
+/* because: should.private+persons (those who look after a child choose its links) */
 function postAdminUnlinkFamily_(body, action, began) {
   const t = read(TAB.family);
   if (!t.sheet) return jsonOut({ error: 'The family tab could not be opened — nothing was changed.' });

@@ -1,4 +1,4 @@
-/* @family. — digest.gs A LEARNER'S DAY FOLDED (the History card), the emails' inks; the Sunday parent email itself retired (owner, 1 Dec: it need not keep running). because: word:child+word:become (should asks that a child taught grows as much as possible) § */
+/* @family. — digest.gs A LEARNER'S DAY FOLDED (the History card), the emails' inks; the Sunday parent email itself retired (owner, 1 Dec: it need not keep running). because: should.grow § */
 
 /* ---------- WHAT A WEEK IS: MONDAY 00:00 TO SUNDAY 23:59, LONDON § */
 function digestDay_(now) {
@@ -9,7 +9,7 @@ function digestDay_(now) {
 function digestLearners_(week, subRows) {
   /* ONE QUESTION, HOWEVER MANY BOXES IT HAS. § */
   /* AND NO "60 min" IN A NAME. § */
-  /* because: should (each word in one sense only: a question called by its own word, its name) */
+  /* because: should.word (each word in one sense only: a question called by its own word, its name) */
   const tidy = v => attemptLabel_(v).split(' · ').filter(x => !/^\d+ min$/.test(x)).join(' · ');
   /* ---------- EVERY PRESS, FOLDED INTO ONE LINE PER QUESTION § */
   const joined = {};
@@ -152,7 +152,7 @@ function digestAnd_(list) {
 }
 
 /* ---------- THE SUMMARY ABOVE THE QUESTIONS (20 Oct, docs/history/380): how many, how they went, the topics, the days */
-/* because: should (how many, how they went: every outcome said, no cap; owner 2 Dec, no limits) */
+/* because: should.now (how many, how they went: every outcome said, no cap; owner 2 Dec, no limits) */
 function digestSummary_(items, days, lib, week) {
   const says = digestHowSay_();
   const count = {};

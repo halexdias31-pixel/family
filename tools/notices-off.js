@@ -1,4 +1,4 @@
-/* NOTICES ARE OFF UNTIL THE PERSON TURNS EACH ON (because: should; the site never chooses for them): every notice a person may turn off
+/* NOTICES ARE OFF UNTIL THE PERSON TURNS EACH ON (because: should.still; the site never chooses for them): every notice a person may turn off
    (backend/constants.gs NOTIFY_KINDS with a `col`, not `always`) has a default (data/settings/kinds/person.json `def`) of false for every role,
    and a push goes only to a device the person added themselves (backend/push.gs: no device row, no push). The `always` kinds are the
    notices a person can not do without (sign-in, security, a booking's state), so they stay. */

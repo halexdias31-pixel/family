@@ -1,4 +1,4 @@
-/* FIND SHOWS EVERY NEXT CHOICE AT ONCE (because: form+should): js/view.js nextFacets returns every unchosen facet that splits what is in
+/* FIND SHOWS EVERY NEXT CHOICE AT ONCE (because: form+should.still): js/view.js nextFacets returns every unchosen facet that splits what is in
    view, grouped one group per end in should's order (ITEM_KINDS.ends), and no score picks one facet for the person; js/shell.js draws
    every group, a row each. The check runs nextFacets itself on a small made-up list. */
 const fs = require('fs'), path = require('path'), vm = require('vm');

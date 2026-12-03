@@ -1,4 +1,4 @@
-/* EVERY HOUR BOOKABLE (owner, 2 Dec; because: should+world): no fact blocks an hour of the day, so the site's teaching hours are all 24
+/* EVERY HOUR BOOKABLE (owner, 2 Dec; because: should.now+world): no fact blocks an hour of the day, so the site's teaching hours are all 24
    (backend/constants.gs AVAIL_HOURS) and data/settings/settings.json holds no `hours` list that could narrow them again. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

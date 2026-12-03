@@ -1,4 +1,4 @@
-/* @family. — js/shared-forms.js FORM GAPS, CLASHES, PHONE, HANDLE AND EMAIL: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/shared-forms.js FORM GAPS, CLASHES, PHONE, HANDLE AND EMAIL: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.auto (the glob finds each piece, not a person) */
 /* ---------- from js/form.js ---------- */
 /* WHAT A FORM STILL LACKS (job G: one form engine): its kind's form `gaps` in kinds.json, each a `say` and `all` (or `any` of lists) of "field:test". */
 /* The phone asks it before sending and the backend again on receipt (this same code, with FORM_GAPS). */
