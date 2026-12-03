@@ -3,6 +3,7 @@
 :root {
   /* THE ONE SCALE (owner, 29 Nov): every size and space is --base x --ratio^n (numbers written by tools/bundle.js, no runtime pow()). --base is the body text (1rem);
      --ratio 1.1448 is the least-squares fit to the tokens this file had before (spacing, type, radii, tap). --uN is step N, --umN step -N. */
+  /* the keeper's settled way (data/settings/choices.json): choices:spacing. because: keeper */
   --base: 1rem; --ratio: 1.1448; /* because: world:vision (the reader's own size) */
   /* A FINGERTIP (~9 mm = 44 CSS px) is a physical size, not a text size: the tap target and the tiles and pills built on it hang off this, on the same ratio (--fN = finger x ratio^N). */
   --finger: 44px; /* because: world:touch */
@@ -44,6 +45,7 @@
   --fs-body:  var(--u0);
   --fs-title: var(--u1);
   --fs-small: max(var(--legible), var(--um2));
+  /* the keeper's settled way (data/settings/choices.json): choices:colours. because: keeper */
   --bg:        #000000;
   --green:     var(--good);   /* a subject. Reserved — nothing else uses it. */
   --coral:     var(--hue-0);
@@ -64,6 +66,7 @@
   --safe-right:  env(safe-area-inset-right, 0px);
   /* ---------- READING TEXT IN THE PLATFORM'S OWN PROPORTIONAL FACE (CSS Fonts 4 `system-ui`): the face each person's device is tuned to show
      clearly; fixed-width letters read slower, so it is the one face (form: words of one look). because: persons, world:standards */
+  /* the keeper's settled way (data/settings/choices.json): choices:type. because: keeper */
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
   --dur-press: 0s;
   --lh-body:  1.45;
@@ -147,6 +150,7 @@
   /* THE FINGERTIP: a target is at least --finger (44 CSS px, Apple HIG / WCAG 2.5.5; 2.5.8's floor is 24) on both sides; tools/css-rules.js `small target`.
      because: persons */
   --target: var(--finger);
+  /* the keeper's settled way (data/settings/choices.json): choices:pill-shape. because: keeper */
   --pill: calc(var(--target) / 2); --pill-side: calc(var(--space) * 3);
   /* PROXIMITY: related things close, unrelated apart, so space alone shows the groups (no boxes, no lines). Three whole numbers of the one unit:
      within a thing, between things, between groups; each at least twice the last. because: persons */
@@ -160,4 +164,3 @@
 @media (prefers-color-scheme: light) {
   :root { --bg: var(--white); --ink: var(--paper-ink); --act: var(--fill-light); --muted: var(--paper-dim); }
 }
-/* the keeper's settled way (data/settings/choices.json): choices:spacing, choices:type, choices:colours, choices:pill-shape. because: keeper */

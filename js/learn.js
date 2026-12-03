@@ -75,6 +75,7 @@ function learnWords_(shown) {
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
 const learnAsk_ = x => (KINDS_()[x.kind] || {}).answer || null;
 const learnPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').toLowerCase().replace(/[\s.]+/g, ' ').trim(); /* an answer compared as plain words. because: should.grow */
+/* the keeper's settled way (data/settings/choices.json): choices:marking. because: keeper */
 function learnCheck_(x, given) {
   const A = learnAsk_(x);
   const keys = [x[A.key]].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or)).map(learnPlain_).filter(Boolean);

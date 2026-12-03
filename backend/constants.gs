@@ -360,6 +360,7 @@ const DOB_FIELD = /^dob_[dmy]$/;
 /* ---------- AND THE COLUMNS THAT ARE EDITED AS A DATE PICKER RATHER THAN AS TEXT § */
 const DATE_COLS = KIND_PAGES.person.groups.dates;
 /* ---------- NINE TILL NINE, THE SAME SPAN AS THE BOOKING GRID (owner, 11 Nov; codes extended, never renumbered) § */
+/* the keeper's settled way (data/settings/choices.json): choices:day-parts. because: keeper */
 const AVAIL_HOURS = Array.from({ length: 24 }, (_, h) => h); // because: world (owner, 2 Dec: any hour of the day is bookable; each thing is in a place at a time)
 
 /* ---------- PEOPLE --------------------------------------------------------------------------- */
