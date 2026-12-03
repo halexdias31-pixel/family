@@ -7,8 +7,10 @@
 # The words never touch the repository or the run's logs. The key is made from CLASP_CREDENTIALS, as the deploy makes its hash.
 name: papers
 on:
+  # EVERY FOUR HOURS (3 Dec): each run stops itself at its budget and the next picks up from the cache, so a backlog
+  # of packs clears in days, not weeks; the papers group queues runs, never overlaps them.
   schedule:
-    - cron: '41 3 * * *'
+    - cron: '41 3,7,11,15,19,23 * * *'
   push:
     branches: [main]
     paths: ['tools/paper-parse.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs']
