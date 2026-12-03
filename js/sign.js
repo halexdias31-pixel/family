@@ -25,20 +25,20 @@ function signDigit_(d) {
 function signOut_() { USER = null; SIGN.me = false; SIGN.step = ''; SIGN.pin = []; saveUser_(); STUFF.filters = []; load(); }
 /* THE SIGN-IN ROW AS HTML: Guest, the name box, or the PIN's keys. */
 function signRow_(answering) {
-  /* SIGNED IN: the person's handle once, at the top; choosing it makes it a chip (underlined, ×) and shows × (sign out), what follows from
-     that choice. because: word:choice (the site changes what it shows only as what follows from a choice), persons (notices only a few things at once) */
+  /* SIGNED IN: the person's own handle is one of the first row's choices (J4, owner 3 Dec: no special entrance); chosen, it is the path, and
+     what follows from it is their own settings (paint: sign out, then their language). Once anything else is chosen it is not a next choice. because: word:choice (the site changes what it shows only as what follows from a choice), persons (notices only a few things at once) */
   const me = USER && esc(USER.handle ? '@' + USER.handle : USER.name);
-  if (USER) return SIGN.me ? '<p class="sign-row"><button type="button" data-do="sign-unme" aria-pressed="true">' + me + ' ×</button></p>' + ROW_END_ + '<p class="sign-row"><button type="button" data-do="signout">×</button></p>' + ROW_END_ + langPart_()
-    : '<p class="sign-row"><button type="button" data-do="sign-me">' + me + '</button></p>';
+  if (USER) return SIGN.me ? '<p class="sign-row"><button type="button" data-do="sign-unme" aria-pressed="true">' + me + '</button> ' + waitPill_() + '</p>' + ROW_END_ + '<p class="sign-row"><button type="button" data-do="signout">' + esc(text_('sign-out')) + '</button></p>' + ROW_END_ + langPart_()
+    : STUFF.filters.length || STUFF.pick ? '' : '<p class="sign-row"><button type="button" data-do="sign-me">' + me + '</button></p>';
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   if (SIGN.step === 'guest' || (answering && !SIGN.step && !SIGN.open)) return '<p class="sign-row"><button type="button" data-do="sign-restart">' + W_('name') + '</button></p>';
   /* THE ONE PATHWAY (owner, 2 Dec): the name typed is a pill on the path, each PIN digit a pill after it (a dot, never the digit); the keys
      follow, and the menus after them, the same pills. Choosing the name pill starts again. because: should (one way through, each word one sense)
-     ONE MOULD (owner, 3 Dec): every chosen thing on the path is a pill with ×, a digit's × removing that digit. because: should
+     ONE MOULD (owner, 3 Dec): every chosen thing on the path is a filled pill; tapped again, it is not chosen (a digit tapped is that digit gone). because: should
      WHILE THE REQUEST IS IN FLIGHT the path's last pill says it is being checked (aria-busy), since change takes time and a person notices
      only change shown. because: world+persons */
-  if (SIGN.step === 'pin') return '<p class="chips sign-path"><button type="button" data-do="sign-restart" aria-pressed="true">' + esc(SIGN.who) + ' ×</button>'
-    + SIGN.pin.map((x, i) => ' <button type="button" data-do="sign-undigit" data-i="' + i + '" aria-pressed="true">• ×</button>').join('') + ' ' + waitPill_()
+  if (SIGN.step === 'pin') return '<p class="chips sign-path"><button type="button" data-do="sign-restart" aria-pressed="true">' + esc(SIGN.who) + '</button>'
+    + SIGN.pin.map((x, i) => ' <button type="button" data-do="sign-undigit" data-i="' + i + '" aria-pressed="true">•</button>').join('') + ' ' + waitPill_()
     + (SIGN.said ? ' <span class="pill">' + esc(SIGN.said) + '</span>' : '') + '</p>' + ROW_END_ + '<p class="chips sign-keys">'
     + '1234567890'.split('').map(d => '<button type="button" data-do="sign-digit" data-d="' + d + '">' + d + '</button>').join(' ') + '</p>';
   /* SIGNED OUT: the name box alone, saying inside it what to type; Enter (or Go) sends it, so no pill beside it does the same, and the guest

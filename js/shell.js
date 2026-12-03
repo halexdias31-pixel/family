@@ -99,7 +99,14 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
     if (j && y[j.by] != null) on.add(j.kind + '\u0000' + y[j.by]); });
   return items.filter(x => !Object.keys(KINDS_()).some(k => { const j = ((((KINDS_()[k] || {}).sheet) || {}).lib || {}).joined;
     return j && j.kind === x.kind && x[j.by] != null && on.has(x.kind + '\u0000' + x[j.by]); })); };
-const kept_ = items => items.filter(x => STUFF.filters.every(f => facetOwn_(facetDef_(f.field), x).some(v => spellKey_(v) === spellKey_(f.value))));
+/* EVERY CHOICE IS ADDED, NONE TAKEN BACK BUT BY THE PERSON (should+form): a person may choose more than one value of a kind, each its own pill
+   on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should+form */
+const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
+  return items.filter(x => [...by].every(([fd, vs]) => facetOwn_(facetDef_(fd), x).some(v => vs.has(spellKey_(v))))); };
+/* THE OTHER VALUES OF A KIND ALREADY CHOSEN stay offered, so more can be added. because: should+form */
+const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flatMap(fd => { const f = facetDef_(fd); if (!f) return [];
+  const had = new Set(STUFF.filters.map(x => spellKey_(x.value)).concat((but || []).map(spellKey_))); /* a value said once on the screen. because: should */
+  return facetValues(kept_(all, fd), f).filter(v => !had.has(spellKey_(v))).map(v => '<button type="button" data-do="filter" data-f="' + esc(fd) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>'); });
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: word:child+word:become (should asks that a child taught grows as much as possible) */
 const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS_()[x.kind] || {}).card || {}).hide || []).concat(A && !LEARN.tried[learnWire_(x)] ? [A.key, A.accept] : []); };
@@ -115,7 +122,7 @@ const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[
    of metadata; an asked record keeps its words to its answer box. because: word:child+word:become (should asks that a child taught grows as much as possible), least-noticing */
 const cardWords_ = x => (learnAsk_(x) ? [] : String(x.lib_has || '').split(/\s+/).filter(p => p && p !== 'html' && typeof x[p] === 'string' && x[p].trim() && cardHides_(x).indexOf(p) === -1));
 /* A RECORD'S KEY for choosing it: its kind and id (else its title). */
-const pickKey_ = x => x.kind + ':' + (x.id || (learnAsk_(x) && learnWire_(x)) || x.title || x.name || ''); /* a question has no id of its own and shares its paper's name: its wire id, so each opens itself. because: should */
+const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && learnWire_(x)) || x.title || x.name || x.full_name || ''); /* a question has no id of its own and shares its paper's name: its wire id, so each opens itself. because: should */
 /* ONE WAY TO CHANGE WHAT IS SHOWN (should: the site changes what it shows only as what follows from a person's choice): a card's face is its
    heading and next times; tapping it chooses it, as a chip is chosen, and the view becomes that one record (`whole`): every field the viewer
    may see and every act they may do, as ordinary lines. Nothing opens in place. because: word:notice, persons (a person can notice only a few things at once) */
@@ -147,6 +154,8 @@ function paint() {
   if (factless_()) return;
   const s = document.getElementById('s-stuff');
   if (!s) return;
+  /* A PERSON'S OWN SETTINGS are the path [their handle]: nothing of Find stands beside it. because: form */
+  if (USER && SIGN.me) { s.innerHTML = oneRow_([signRow_(false)]); return; }
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
   const asking = !USER && SIGN.step === 'pin';
   if (!asking) { learnLoad_(); learnSeed_(); }
@@ -164,16 +173,17 @@ function paint() {
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = !!USER;
   const dk = !picked && listed ? /^(<p class="chips">[\s\S]*?<\/p>)([\s\S]*)$/.exec(dkListPart_(items)) || ['', '', ''] : ['', '', ''];
   s.innerHTML = oneRow_([]
-    .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + ' ×</button>'))
-    /* THE CHOSEN RECORD IS A PILL, filled, ×: the view is that one record and what follows from it. because: word:choice */
-    .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + ' ×</button>'] : [])
+    .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + '</button>'))
+    /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form): the view is that one record and what follows from it. because: word:choice */
+    .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + '</button>'] : [])
     /* THE PATH (form): what is chosen stands first, in the order chosen, then the waiting pill; the next choices are the row below. because: form */
     .concat(!USER && SIGN.step === 'pin' ? [] : [waitPill_()], ROW_END_)
     .concat(picked ? [card_(picked, [], false, true), ROW_END_] : [])
     /* THE NEXT CHOICE'S PILLS, after the chosen ones in the same row; no marks over them say what they are (form). because: form */
     .concat(!picked && f && !coming ? rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>') : [])
+    .concat(!picked && !coming && !listed ? moreOf_(all, f ? facetValues(items, f) : []) : [])
     /* WHO IS HERE (signing in, their own settings) is another end, its own row after what the site is for. because: form */
-    .concat(ROW_END_, allowsPart_(), ROW_END_, signRow_(false), ROW_END_)
+    .concat([allowsPart_(), signRow_(false)].filter(Boolean).flatMap(x => [ROW_END_, x, ROW_END_]))
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     .concat(!picked && listed ? [dk[1]].concat([...new Set(items.map(x => x.kind))].map(newPart_), dk[2]) : [])
     .concat(picked || coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
@@ -222,7 +232,7 @@ const DO_ = {
   make: el => { STUFF.make = el.dataset.k; paint(); },
   unmake: () => { STUFF.make = ''; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
-  'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.splice(Number(el.dataset.i), 1); SIGN.said = ''; paint(); } }, /* that digit's ×: that digit gone. because: should (one mould) */
+  'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.splice(Number(el.dataset.i), 1); SIGN.said = ''; paint(); } }, /* that digit tapped again: that digit gone. because: should (one mould) */
   allow: el => allowSet_(el),
   lang: el => langSet_(el.dataset.l),
   signout: () => signOut_(),

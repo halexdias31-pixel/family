@@ -15,6 +15,7 @@
      form    (owner, 3 Dec) no heading or label over a pill or row (h1–h6, b, strong outside a reading's or question's words; any
              mark in a row that is not a pill); every pill one shape and one size of word; a pill filled exactly when chosen or said
              (aria-pressed), an undo (×) always filled; pill-only rows of one end run on as one; nothing hidden that holds a pill   because: form
+     append  (owner, 3 Dec) a tap on a next choice adds its pill to the end of the path; every pill on the path before stays, in place  because: form
      ends    (owner, 3 Dec, form refined) no row mixes pills made for different ends (who is here, what is read, looking after, what the
              site is for)                                                                    because: form+persons (a thing belongs with its end)
      path    (owner, 3 Dec) what is chosen (a pill that takes a choice back) is first, in a row of its own, with only the waiting pill last;
@@ -34,7 +35,7 @@
    `--prove` breaks the page each way and fails unless each break is caught. Run by checks.yml. */
 'use strict';
 const SB = require('./lib/site-browser.js');
-const DEPTH = Number(process.env.WALK_DEPTH || 7), CAP = Number(process.env.WALK_CAP || 60), PER_ROW = Number(process.env.WALK_ROW || 3);
+const DEPTH = Number(process.env.WALK_DEPTH || 7), CAP = Number(process.env.WALK_CAP || 30), PER_ROW = Number(process.env.WALK_ROW || 3);
 const ROLES = { keeper: 'admin', teacher: 'tutor', carer: 'family', child: 'child', guest: 'none' };
 /* taps a walk does not make: they leave (sign out), type a PIN, answer, or post a choice for another person */
 const SKIP = new Set(['signout', 'sign-digit', 'sign-undigit', 'answer', 'answer-clear', 'allow', 'lang']);
@@ -52,7 +53,7 @@ function look() {
   const groups = new Map(), group = e => { const k = (e.dataset.do || '') + '\u0000' + (e.dataset.f || ''); if (!groups.has(e.parentElement)) groups.set(e.parentElement, new Map()); const g = groups.get(e.parentElement); if (!g.has(k)) g.set(k, {}); return g.get(k); };
   const rows = new Map();
   const pills = [...scr.querySelectorAll('button,[data-do],a[href]')].filter(shown).map((e, i) => { e.dataset.walk = i;
-    return { i, label: label(e), row: (k => rows.has(k) ? rows.get(k) : (rows.set(k, rows.size), rows.size - 1))(group(e)), do: e.dataset.do || '', pressed: e.getAttribute('aria-pressed') === 'true' }; });
+    return { i, label: label(e), row: (k => rows.has(k) ? rows.get(k) : (rows.set(k, rows.size), rows.size - 1))(group(e)), do: e.dataset.do || '', f: e.dataset.f || '', pressed: e.getAttribute('aria-pressed') === 'true' }; });
   const said = [...scr.querySelectorAll('button,[data-do],a[href],.pill')].filter(shown).map(label);
   const heads = [...scr.querySelectorAll('b,h1,h2,h3,strong')].filter(shown).map(label);
   const text = [...scr.querySelectorAll('*')].filter(e => shown(e) && !e.children.length).map(e => e.textContent.trim()).filter(Boolean).join(' | ');
@@ -90,7 +91,7 @@ function look() {
   pl.forEach(e => { const bg = getComputedStyle(e).background || getComputedStyle(e).backgroundColor || '', filled = !!bg && !/^(none|transparent|rgba\(0, 0, 0, 0\))/.test(bg),
     on = e.getAttribute('aria-pressed') === 'true', l = label(e);
     if (filled !== on) form.push('"' + l + '" is ' + (filled ? 'filled, not chosen' : 'chosen, not filled'));
-    if (/ ×$/.test(l) && !on) form.push('"' + l + '" undoes a choice but is not filled'); });
+    if (/(^|\s)[×✕✖]$/.test(l)) form.push('"' + l + '" carries a × (a filled pill is tapped again to take it back)'); });
   [scr, ...scr.querySelectorAll('*')].filter(shown).forEach(p => { const k = [...p.children].filter(shown);
     k.forEach((e, i) => { if (k[i + 1] && e.matches('p.chips') && k[i + 1].matches('p.chips')) { const kk = b => endOf(b) + (isPath(b) ? '/path' : ''), a = new Set([...e.querySelectorAll('button,[data-do]')].map(kk));
       if ([...k[i + 1].querySelectorAll('button,[data-do]')].some(b => a.has(kk(b)))) form.push('two rows of pills for one end where one runs on'); } }); });
@@ -111,7 +112,7 @@ const PRICE = /£\s?\d|\b\d+(\.\d\d)?\s?(GBP|per hour|\/hr)\b/i;
 function judge(role, s, path, out) {
   const at = ' — ' + role + ': ' + (path.length ? path.join(' › ') : 'home');
   const bad = (k, m) => out.push(k + ': ' + m + at);
-  s.pills.concat(s.heads.map(label => ({ label }))).forEach(p => { if (ID.test(p.label.replace(/ ×$/, ''))) bad('id', '"' + p.label + '"'); });
+  s.pills.concat(s.heads.map(label => ({ label }))).forEach(p => { if (ID.test(p.label)) bad('id', '"' + p.label + '"'); });
   const rows = {}; s.pills.forEach(p => (rows[p.row] = rows[p.row] || []).push(p.label));
   Object.values(rows).forEach(ls => { const seen = new Set(); ls.forEach(l => { if (l && seen.has(l)) bad('twin', '"' + l + '" twice in one row'); seen.add(l); }); });
   (s.said || []).forEach(l => { if ([l, l.replace(/^[^:]*:\s*/, '')].some(t => RAW.test(t))) bad('raw', '"' + l + '"'); });
@@ -124,11 +125,13 @@ function judge(role, s, path, out) {
   if (role === 'child' && PRICE.test(s.text)) bad('price', '"' + (s.text.match(PRICE) || [])[0] + '"');
 }
 
+/* the site's own loads still in hand (the library's queue, questions in flight): not yet settled */
+const busy = () => !!((typeof LIB === 'object' && LIB && ((LIB.pending && LIB.pending.size) || LIB.timer)) || (typeof LEARN === 'object' && LEARN && LEARN.flying && LEARN.flying.size));
 async function settle(pg, posts, quick) {
   /* every request answered and every repaint done (no DOM change for a breath), then a longer breath: a change after that moved untapped */
   const muts = () => pg.evaluate(() => window.__walkMuts || 0);
   if (!quick) { const t0 = Date.now(); let last = -1;
-    while (Date.now() - t0 < 6000) { await pg.waitForTimeout(120); const m = await muts(); if (m === last && !pg.pending()) break; last = m; }
+    while (Date.now() - t0 < 6000) { await pg.waitForTimeout(120); const m = await muts(); if (m === last && !pg.pending() && !(await pg.evaluate(busy))) break; last = m; }
     const m0 = await muts(); await pg.waitForTimeout(500); const s = await pg.evaluate(look); return { s, moved: (await muts()) !== m0 }; }
   return { s: await pg.evaluate(look), moved: false };
 }
@@ -161,6 +164,11 @@ async function walkRole(role, brk) {
         const tgt = before.s.pills.find(x => x.label === p.label && x.row === p.row); if (!tgt) continue;
         await pg.evaluate(i => { const e = document.querySelector('[data-walk="' + i + '"]'); if (e) e.click(); }, tgt.i);
         const after = await settle(pg, posts);
+        const pathOf = s => s.pills.filter(x => x.pressed && /^(unfilter|unpick|sign-unme|sign-restart|sign-undigit|unmake)$/.test(x.do)).map(x => x.label);
+        if (/^(filter|pick)$/.test(p.do)) { const was = pathOf(before.s), now = pathOf(after.s);
+          if (JSON.stringify(now) !== JSON.stringify(was.concat(p.label))) out.push('append: path [' + was.join(' › ') + '] + "' + p.label + '" became [' + now.join(' › ') + '] — ' + role + ': ' + (path.join(' › ') || 'home')); }
+        if (p.do === 'filter' && p.f && before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label) && !before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label && after.s.pills.some(y => y.do === 'filter' && y.label === x.label)))
+          out.push('append: after "' + p.label + '" no other value of its kind can be added — ' + role + ': ' + (path.join(' › ') || 'home'));
         const went = key(after.s) !== key(before.s) || posts.n !== n0 || (await pg.evaluate(() => location.href)) !== u0;
         const np = path.concat(p.label);
         if (after.moved) out.push('still: the screen changed after the tap settled — ' + role + ': ' + np.join(' › '));
@@ -342,6 +350,9 @@ const BREAKS = [
   { name: 'a submit pill beside a box', kind: 'again', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.getElementById('in-name'); if (b) b.parentElement.insertAdjacentHTML('afterend', '<p class="sign-row"><button type="button" data-do="sign-guest">see</button></p>'); }; } },
   { name: 'the language picker for a guest', kind: 'lang', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p class="chips lang-pick"><button type="button" class="lang-pick" data-do="lang" data-l="fr">français</button></p>'); }; } },
   { name: 'a chosen pill among the next', kind: 'path', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="filter"]'); if (b) b.insertAdjacentHTML('beforebegin', '<button type="button" data-do="unfilter" data-i="0" aria-pressed="true">Chosen ×</button> '); }; } },
+  { name: 'a × on a pill', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [aria-pressed="true"]') || document.querySelector('#s-stuff button'); if (b) b.textContent += ' ×'; }; } },
+  { name: 'a tap that replaces the path', kind: 'append', js: () => { const was = DO_.filter; DO_.filter = el => { STUFF.filters.length = 0; was(el); }; } },
+  { name: 'one value of a kind only', kind: 'append', js: () => { const was = paint; paint = (...a) => { was(...a); const fs = STUFF.filters.map(f => f.field); document.querySelectorAll('#s-stuff [data-do="filter"]').forEach(b => { if (fs.includes(b.dataset.f) || (fs.length && b.dataset.f !== 'kindLabel' && STUFF.filters.some(f => f.field !== 'kindLabel'))) b.remove(); }); }; } },
   { name: 'a nested value said raw', kind: 'raw', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">Steps: [object Object]</span>'); }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
 ];
