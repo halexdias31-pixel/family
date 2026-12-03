@@ -474,7 +474,7 @@ Object.assign(CARD_BLOCKS, { control: kcfControl_, field: kcfField_, tick: kcfTi
 /* THE ONE SECTION (was a fold; should, 2 Dec: nothing opens in place): a line `head` (a tick, a text) with what is under it always shown. */
 const cardFold_ = (key, head, blocks, look) => { const kids = [].concat(blocks || []).filter(Boolean);
   return { type: 'group', look: 'kc-fold' + (look ? ' ' + look : ''), attrs: { 'data-fold-key': key },
-    blocks: [head].concat(kids.length ? [{ type: 'group', look: 'kc-fold-in', blocks: kids }] : []) }; }; /* because: should (nothing opens in place) */
+    blocks: [head].concat(kids.length ? [{ type: 'group', look: 'kc-fold-in', blocks: kids }] : []) }; }; /* because: should.still (nothing opens in place) */
 /* THE ONE TAG MAKER for a finder's menu (owner, 13 Nov): every answer, Doesn't matter, and the sign-in step's tags. `inner` is markup, escaped already. */
 const answerTag_ = (inner, attrs, cls) => `<div class="counted row tap${cls ? ' ' + cls : ''}" role="button" tabindex="0"${attrs || ''}><span class="k">${inner}</span></div>`;
 /* A MENU'S ROW OF TAGS, and the blank tag typed on (the sign-in name); `id` names a slot something else fills, Google's button. */

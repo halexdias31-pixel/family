@@ -419,7 +419,7 @@ function listItemTidy_(L, it, whole, n) {
    kept where it has none; an old-shape item naming a `slot` and holding no `options` gets that slot's option names. The rest of the cell (`slots`
    with their notes) is left as it was. Every docket write folds through this (todoTidy_, and core.gs setCell/setCells for the `todo` field), so the
    two-list shape, from an old cached page or any stale writer, is never stored again. tools/docket-before.js checks it. */
-/* because: should (fewest things: the docket as one list) */
+/* because: should.once (fewest things: the docket as one list) */
 function todoOneList_(t) {
   if (!t || typeof t !== 'object' || !Array.isArray(t.lists)) return t;
   const lists = t.lists.filter(L => L && typeof L === 'object');

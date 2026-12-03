@@ -1,4 +1,4 @@
-/* @family. — js/find-parts.js THE QUESTION ITEMS, BUILT ONCE PER PAYLOAD, AND THEIR PRIVATE HALF; the rest is js/find-parts-*.js, one reason to change each. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/find-parts.js THE QUESTION ITEMS, BUILT ONCE PER PAYLOAD, AND THEIR PRIVATE HALF; the rest is js/find-parts-*.js, one reason to change each. because: should.auto */
 /* ONE BUILD PER PAYLOAD, whoever is signed in (nothing below reads the viewer): a sign-in re-lists Find without re-making every question. */
 let Q_ITEMS = { from: null, rows: null, items: null };
 function questionItems() {

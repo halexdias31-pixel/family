@@ -12,7 +12,7 @@
        and desktop width; a frame whose rounded corner cuts across what it holds (the answer box, the working lines, the figure), or any
        element drawn over the answer box or the lines, is a failure.
    Out: data/question-render.json {id: [problem, …]} (public: ids and the problem's name only); tools/validate-questions.js withholds every
-   id in it (broken, "what the student sees: …"). --prove shows the sector question of 30 Nov flagged by the old figure and page. because: word:child+word:become (should asks that a child taught grows as much as possible) */
+   id in it (broken, "what the student sees: …"). --prove shows the sector question of 30 Nov flagged by the old figure and page. because: should.grow */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

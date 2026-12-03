@@ -13,7 +13,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
-/* newId_, the one id maker (js/shared-text.js), as learn.js finds it on the page. because: should (each word in one sense only) */
+/* newId_, the one id maker (js/shared-text.js), as learn.js finds it on the page. because: should.word (each word in one sense only) */
 const NEW_ID_JS_ = (rd('js/shared-text.js').match(/let NEW_ID_N_[\s\S]*?\nfunction newId_[^\n]*\n/) || [''])[0];
 const ls = (d, re) => fs.readdirSync(path.join(ROOT, d)).filter(f => re.test(f)).map(f => d + '/' + f);
 const JS = () => ls('js', /\.js$/).map(p => [p, rd(p)]);
@@ -72,7 +72,7 @@ const C = {
       : A.some(x => x.name === 'move') ? 'kinds-posts/actions.json still answers `move`' : ''; },
   /* lawful (childrens-code): a child is never told a price, run (cycle 7): the booking receipt (backend/post-booking.gs lessonNotify_, through
      the one card maker js/cards-render.js) sent to a student carries no price, to a grown-up it does; and every kind with a money part, said to a
-     reader seen as a child any way the see object names one, says no price. The site's own sees_ is run per role by profile-roles. because: keeper+should */
+     reader seen as a child any way the see object names one, says no price. The site's own sees_ is run per role by profile-roles. because: keeper+should.private */
   'child-no-price': () => { const ctx = VM();
     return ctx.$(`(() => { const sent = [], bad = []; notify = (to, subj, body) => sent.push(body); deliver_ = () => {};
       const body = { subject: 'Zz', price: '4321', total: '4321', day: '2026-11-23', time: '10:00', venue: 'Online', weeks: '1', requestedTutor: 'P-T' };
@@ -124,7 +124,7 @@ const C = {
   'line-as-drawn': () => /const learnLineOk_ = [^\n]*\[0, 0\.25, 0\.5, 0\.75, 1\]/.test(rd('js/learn.js')) ? '' : 'js/learn.js learnLineOk_ no longer samples the line as drawn',
   /* learn / purpose (each person becomes more able across visits), run end to end (cycle 7): an answer pressed in the page (js/learn.js learnKeep_)
      is written by the backend (submissionsAppend_ on an in-memory sheet), read back as that person's own (submissionsBuild_ `mine`, nobody
-     else's), and seeds the next visit (learnSeed_): the wrong one stands wrong, so it is asked again, the right one right. because: should+persons */
+     else's), and seeds the next visit (learnSeed_): the wrong one stands wrong, so it is asked again, the right one right. because: should.grow+persons */
   /* persons (a body needs food, rest and movement again and again, with no end; owner, 3 Dec), run: the person makes their own Docket item one
      with no end (backend docketAgainPure_, every other item left as it was); its circle (I did it, js/learn.js dkDid_) is kept with its
      time, and the item is still there, ready again at once; a one-off said is taken back by a second tap. */
@@ -222,14 +222,14 @@ const C = {
      language's own name; a word missing in it stays English. because: persons */
   /* persons (each reads best in their own language; a person's language is a fact about them, chosen once) + should (only what they need now):
      pills named by CLDR in their own locale, offered in a person's own settings (signRow_ with the handle chosen) and to a guest on the
-     signed-out row only; a signed-in choice kept on their record (setLanguage), the browser's languages the default. because: persons+should */
+     signed-out row only; a signed-in choice kept on their record (setLanguage), the browser's languages the default. because: persons+should.now */
   'lang-choice': () => { const sh = noComments(rd('js/shell.js')), c = noComments(rd('js/shared-country.js')), sg = noComments(rd('js/sign.js'));
     const acts = JSON.parse(rd('data/settings/kinds-posts/actions.json')), a = acts.find(x => x.name === 'setLanguage');
     return /new Intl\.DisplayNames\(\[l\]/.test(sh) && /data-do="lang"/.test(sh) && /lang: el => langSet_\(el\.dataset\.l\)/.test(sh) && /action: 'setLanguage'/.test(sh)
       && a && a.handler === 'postSetLanguage_' && /'language', l\)/.test(rd('backend/post-account.gs'))
       && /const want = \[u && u\.language, pick\]\.concat\(typeof navigator === 'object' \? \(navigator\.languages/.test(c) && /document\.documentElement\.lang = got/.test(c)
       && /data-do="signout">' \+ esc\(text_\('sign-out'\)\) \+ '<\/button><\/p>' \+ ROW_END_ \+ langPart_\(\)/.test(sg) ? '' : 'the language is no longer the browser\'s by default, chosen in a person\'s own settings by pills named in their own language and kept on their record, or <html lang> no longer follows it'; },
-  /* should (only what they need now): the picker is drawn by sign.js signRow_ alone (own settings only; a guest reads the device's language, form), no other screen. because: should */
+  /* should (only what they need now): the picker is drawn by sign.js signRow_ alone (own settings only; a guest reads the device's language, form), no other screen. because: should.now */
   'lang-only-settings': () => { const fs = require('fs'), path = require('path'), bad = [];
     for (const f of fs.readdirSync(path.join(__dirname, '..', 'js'))) if (f.endsWith('.js') && f !== 'core.js') {
       const n = (noComments(rd('js/' + f)).match(/langPart_\(\)/g) || []).length, own = f === 'sign.js' ? 1 : 0;
@@ -246,7 +246,7 @@ const C = {
   /* should (those who teach a person see only what serves the teaching): the teacher's role, derived (tools/lib/roles-derive.js, fact `teacher`), is
      run through the backend's own builders in the vm. items.gs: of every kind staff may see, a row naming their student, they are sent only fields
      whose derived end is who the row is, knowing or teaching, never a price or a way to reach a person; get-people.gs: no student, carer contact or
-     birth date; factsFor_: their own students' facts only, and of those only the ones that serve the teaching. because: should+persons */
+     birth date; factsFor_: their own students' facts only, and of those only the ones that serve the teaching. because: should.private+persons */
   'tutor-teaching': () => {
     const R = require('./lib/roles-derive.js').derived(SETTINGS().roles), id = Object.keys(R.ids).find(k => R.ids[k].fact === 'teacher');
     if (!id) return 'no role is the fact `teacher`';
@@ -364,9 +364,9 @@ function run() {
   const A = JSON.parse(rd('data/settings/axioms.json')), facts = Object.keys(A).filter(k => k[0] !== '_' && k !== 'base' && k !== 'senses');
   const checked = new Set(); list.filter(c => c.checks && !none.includes(c)).forEach(c => c.facts.forEach(f => checked.add(f)));
   const defs = require('./base-words.js').defines(A), lc = facts.map(k => [k, ' ' + String(A[k].says || '').toLowerCase().replace(/[^a-z ]/g, ' ') + ' ']);
-  const factOf = id => facts.includes(id) ? id : /^world:/.test(id) ? 'world' : /^word:/.test(id) ? (w => defs[w] || (lc.find(([, t]) => t.includes(' ' + w + ' ')) || [])[0])(id.slice(5).replace(/-/g, ' ')) : null;
+  const factOf = id => facts.includes(id.split('.')[0]) ? id.split('.')[0] : /^world:/.test(id) ? 'world' : /^word:/.test(id) ? (w => defs[w] || (lc.find(([, t]) => t.includes(' ' + w + ' ')) || [])[0])(id.slice(5).replace(/-/g, ' ')) : null;
   const code = ls('tools', /\.js$/).concat(ls('tools/lib', /\.js$/), ls('js', /\.js$/), ls('backend', /\.(gs|js)$/)), tagged = {};
-  code.forEach(p => (rd(p).match(/because:\s*[\w:+-]+/g) || []).forEach(t => t.replace(/because:\s*/, '').split('+').forEach(id => { const f = factOf(id); if (f) (tagged[f] = tagged[f] || new Set()).add(p); })));
+  code.forEach(p => (rd(p).match(/because:\s*[\w:.+-]*[\w-]/g) || []).forEach(t => t.replace(/because:\s*/, '').split('+').forEach(id => { const f = factOf(id); if (f) (tagged[f] = tagged[f] || new Set()).add(p); })));
   Object.keys(tagged).filter(f => !checked.has(f)).forEach(f => bad.push('rules tagged because: ' + f + ' (e.g. ' + [...tagged[f]][0] + ') follow from a fact no consequence checks'));
   Object.keys(C).filter(k => !list.some(c => (c.checks || []).includes('c:' + k))).forEach(k => bad.push('assertion c:' + k + ' is named by no consequence'));
   console.log('consequences: ' + (list.length - none.length) + ' of ' + list.length + ' covered by a check; ' + Object.keys(ran).length + ' assertions held; ' + none.length + ' not checkable; facts checked: ' + facts.filter(f => checked.has(f)).length + ' of ' + facts.length + ', tags on unchecked facts: ' + Object.keys(tagged).filter(f => !checked.has(f)).length);

@@ -23,20 +23,20 @@ function names() {
 }
 
 /* A TAG THE SCAN ACCEPTS (owner, 2 Dec): `because: <root or fact id>` (data/settings/axioms.json) or `because: world:<source>` (data/settings/sources.json),
-   on the line or the comment line just above it: the decision then follows from a brute fact or a world measure, said with its reason. because: should */
+   on the line or the comment line just above it: the decision then follows from a brute fact or a world measure, said with its reason. because: should.auto */
 function tagRe() {
   const ax = Object.keys(JSON.parse(rd('data/settings/axioms.json'))).filter(k => k[0] !== '_' && k !== 'base');
   const w = Object.keys(JSON.parse(rd('data/settings/sources.json'))).filter(k => /^world:/.test(k));
   return new RegExp('because:\\s*(' + ax.concat(w).map(x => x.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|') + ')(?![\\w:-])');
 }
-/* THE SCHEMA'S COLUMN NAMES (kinds-ledger/columns.json and each kind's sheet.columns): a list of only these selects columns the schema says, so it is read from the schema, not made by hand. because: should */
+/* THE SCHEMA'S COLUMN NAMES (kinds-ledger/columns.json and each kind's sheet.columns): a list of only these selects columns the schema says, so it is read from the schema, not made by hand. because: should.once */
 function schemaCols() {
   const s = new Set(Object.values(JSON.parse(rd('data/settings/kinds-ledger/columns.json'))).flat());
   fs.readdirSync(path.join(ROOT, 'data/settings/kinds')).filter(n => n.endsWith('.json')).forEach(n => {
     try { ((JSON.parse(rd('data/settings/kinds/' + n)).sheet || {}).columns || []).forEach(c => s.add(c)); } catch (e) {} });
   return s;
 }
-/* WHAT tools/jobs-proven.js OWNS: a one-off access job (backend/access-job-*.gs) runs once and expires by itself; its literals are that one run's facts. because: should */
+/* WHAT tools/jobs-proven.js OWNS: a one-off access job (backend/access-job-*.gs) runs once and expires by itself; its literals are that one run's facts. because: should.auto */
 const JOB_FILE = /^backend\/access-job-[\w-]+\.gs$/;
 const TOKEN_FILES = /(^|\/)(010-tokens\.css|constants\.gs|facts\.json|settings\.json|brand\.json)$/;
 function scanCode(file, NAMES, TAG, COLS) {

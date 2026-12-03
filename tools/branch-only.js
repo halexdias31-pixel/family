@@ -3,7 +3,7 @@
    arbitrary scan's hand values (docs/arbitrary.md), because-tags whose fact never says a word of their rule, hand CSS values (a literal
    colour or length on a token, not derived), hand numbers in settings.json, and screen words that are no fact's word. Writes the count
    and the list to docs/branch-only.md. --ci: fails if the count is above the merge-base's (it may only fall).
-   because: one-home+should */
+   because: one-home+should.once */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { execSync } = require('child_process');
 function count(ROOT) {
@@ -16,8 +16,8 @@ function count(ROOT) {
   (rd('docs/arbitrary.md').match(/^- .*$/gm) || []).forEach(l => out.push('hand value: ' + l.slice(2, 160)));
   /* 2. A TAG WHOSE FACT SAYS NO WORD OF ITS RULE: the words (5+ letters) of the comment around the tag, against the facts it names */
   ls('js backend tools css').filter(f => /\.(js|gs|css)$/.test(f)).forEach(f => rd(f).split('\n').forEach((l, i) => {
-    const m = /because:\s*([\w:+-]+)/.exec(l); if (!m) return;
-    const ids = m[1].split('+').filter(x => factText[x]); if (!ids.length) return;
+    const m = /because:\s*([\w:.+-]*[\w-])/.exec(l); if (!m) return;
+    const ids = m[1].split('+').map(x => x.split('.')[0]).filter(x => factText[x]); if (!ids.length) return;
     const words = (l.replace(m[0], '').toLowerCase().match(/[a-z]{5,}/g) || []);
     if (words.length && !words.some(w => ids.some(id => factText[id].indexOf(w.slice(0, 5)) !== -1))) out.push('tag: ' + f + ':' + (i + 1) + ' ' + m[1]);
   }));

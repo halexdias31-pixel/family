@@ -31,7 +31,7 @@ p { margin: 0 0 var(--near); }
 /* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: persons (a person notices only a few things at once) */
 .card { margin: 0 0 var(--far); }
 .card > :last-child { margin-bottom: 0; }
-/* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should (a person sees clearly only what is large enough) */
+/* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should.now (a person sees clearly only what is large enough) */
 .fig { margin: var(--near) 0; }
 .fig svg { max-width: 100%; height: auto; }
 
@@ -80,5 +80,5 @@ button > *, label > * { min-width: 0; }
 .ans-draw { display: grid; min-width: 0; border: var(--hair) solid var(--edge); background: var(--bg); } /* because: persons (smallest difference a person still sees clearly) */
 .ans-draw > * { grid-area: 1 / 1; min-width: 0; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--act); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should+persons (a person sees clearly only what is large enough) */
-.ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: should+persons (a person sees clearly only what is large enough) */
+.ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should.now+persons (a person sees clearly only what is large enough) */
+.ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: should.now+persons (a person sees clearly only what is large enough) */

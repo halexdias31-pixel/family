@@ -1,4 +1,4 @@
-/* @family. — js/shared-text.js ANSWER CELLS, CHARACTER REFERENCES AND RULES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/shared-text.js ANSWER CELLS, CHARACTER REFERENCES AND RULES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.auto */
 /* ---------- from js/find-cells.js ---------- */
 /* ---------- A GRID OR TABLE WITH BLANKS IS ANSWERED IN THE ONE BOX, ITS PARTS IN ORDER (359; owner, 22 Nov) */
 /* `cells` READ: one entry a blank, in reading order -- `{ label, ways }`, and `ways` empty for a blank not asked. */
@@ -36,6 +36,6 @@ function rulesSane_(v) {
 
 /* ONE ID FORMAT (owner, 3 Dec): every new record's id comes from here, on both sides: its prefix, the time, a count within this run and a
    random tail, so two made in one millisecond are never the same id. Ids already stored keep their old forms and are read as they are;
-   no stored id is renamed, and no id is shown. tools/one-id.js keeps every other id maker out. because: should */
+   no stored id is renamed, and no id is shown. tools/one-id.js keeps every other id maker out. because: should.once */
 let NEW_ID_N_ = 0;
 function newId_(prefix) { return (prefix || '') + Date.now().toString(36) + (NEW_ID_N_++).toString(36) + Math.floor(Math.random() * 1679616).toString(36); }

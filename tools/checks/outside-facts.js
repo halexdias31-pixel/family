@@ -3,7 +3,7 @@
    that names a source of its own (a top-level source, sources, url, licence or from) is in no source's `data`; when a glob matches nothing;
    or when a job is run by neither a scheduled workflow nor the nightly build (an `@step fast`). It walks data/ on disk, so built files count.
    Run in-process by tools/check.js, which first plants a stray source file and a job that never runs, and fails unless each is caught.
-   because: should+world:standards */
+   because: should.auto+world:standards */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '../..'), rd = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -15,7 +15,7 @@ let base;
 function site() {
   if (base) return base;
   const flows = fs.readdirSync(path.join(ROOT, '.github/workflows')).map(f => rd('.github/workflows/' + f)).filter(t => /\bcron:/.test(t));
-  /* a job runs by itself: a scheduled workflow names it, or it is a fast build step (the nightly apps-script workflow runs build --fast). because: should */
+  /* a job runs by itself: a scheduled workflow names it, or it is a fast build step (the nightly apps-script workflow runs build --fast). because: should.auto */
   const byItself = t => fs.existsSync(path.join(ROOT, t)) && (flows.some(w => w.includes(t)) || /@step fast\b/.test(rd(t).split('\n').slice(0, 3).join(' ')));
   const own = f => { try { return OWN(JSON.parse(rd(f))); } catch (e) { return false; } };
   const files = walk('data');

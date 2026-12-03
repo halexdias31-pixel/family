@@ -183,7 +183,7 @@ function seedConfig_() {
   return added;
 }
 
-/* because: should (a renamed value renamed everywhere) */
+/* because: should.true (a renamed value renamed everywhere) */
 function renameValue_(arg) {
   const bits = String(arg || '').split('>');
   if (bits.length !== 2 || !bits[0].trim() || !bits[1].trim()) {
@@ -703,7 +703,7 @@ function installTriggers_() {
 
   /* ---------- AND `installWarmTrigger` IS DELIBERATELY NOT CALLED HERE § */
 
-  /* because: should (the site derives all that follows from the facts: the setup card says what is so) */
+  /* because: should.true (the site derives all that follows from the facts: the setup card says what is so) */
   const out = { installed: DAILY_JOBS, when: 'daily, about ' + DAILY_AT + 'am', sheetWatch: watch,
                 warm: 'not installed on purpose — see the note in installTriggers_' };
   Logger.log(JSON.stringify(out));
@@ -858,7 +858,7 @@ function autoMigrate_() {
   MIGRATIONS.filter(m => m.proof && seen['MIGRATED_' + m.id] && !seen['PROVEN_' + m.id]).forEach(m => {
     let why = '';
     try { clearCache(); why = S(m.proof()); } catch (err) { why = 'its proof could not be read: ' + String((err && err.message) || err); }
-    if (why) { props.deleteProperty('MIGRATED_' + m.id); delete seen['MIGRATED_' + m.id]; props.setProperty('FAILED_' + m.id, 'not proven: ' + why.slice(0, NOTE_MAX)); } // because: should (least work: time spent on work that helps nobody is taken from what should asks)
+    if (why) { props.deleteProperty('MIGRATED_' + m.id); delete seen['MIGRATED_' + m.id]; props.setProperty('FAILED_' + m.id, 'not proven: ' + why.slice(0, NOTE_MAX)); } // because: should.auto (a job not proven is undone and marked failed by itself)
     else { props.setProperty('PROVEN_' + m.id, new Date().toISOString()); seen['PROVEN_' + m.id] = '1'; }
   });
   const pending = MIGRATIONS.filter(m => {
@@ -1000,7 +1000,7 @@ function setupWork_() {
     if (due) props.setProperty('SETUP_CHECKED_AT', String(Date.now()));
     KEEP_BOOKED.filter(job => job.everyLoad || due).forEach(job => {
       try { job.fn(); props.deleteProperty('FAILED_' + job.id); }
-      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, NOTE_MAX)); alarm_('setup job ' + job.id + ' failed: ' + err); } // because: should (least work: time spent on work that helps nobody is taken from what should asks)
+      catch (err) { props.setProperty('FAILED_' + job.id, String((err && err.message) || err).slice(0, NOTE_MAX)); alarm_('setup job ' + job.id + ' failed: ' + err); } // because: should.auto (a failed job says why by itself)
       /* THE NOTES A SESSION ADDRESSED (498), marked done from data/notes-done.json, after the Sunday hour as before. */
       if (job.id === 'sunday-email-hour') { try { claudeNotesDoneSync_(); } catch (err) { Logger.log('notes done: ' + err); } }
     });
@@ -1018,7 +1018,7 @@ function setupTriggerWhen_(fn) {
 }
 
 /* ---------- WHAT THE SETUP CARD ON YOU SAYS (361), for an admin only — doGet sends it to nobody else. ---------- */
-/* because: should (the site derives all that follows from the facts: the setup card says what is so) */
+/* because: should.true (the site derives all that follows from the facts: the setup card says what is so) */
 function setupStatus_() {
   const out = { backend: BACKEND_VERSION, files: {}, jobs: [], triggers: [], sunday: {} };
   out.files = { constants: BACKEND_VERSION };

@@ -96,7 +96,7 @@ const NOTIFY_KINDS = {
   booked:    { always: true, roles: ['client', 'tutor'],
                label: 'Bookings confirmed or cancelled', note: 'Received, accepted, paid, a tutor leaving, cancelled',
                why: 'each decides whether a session happens, and the door is too late to find out' },
-  /* HIDDEN: THE KEEPER'S OWN ALARMS (nightly.gs): what keeping the site needs, to the keeper's address alone. because: should */
+  /* HIDDEN: THE KEEPER'S OWN ALARMS (nightly.gs): what keeping the site needs, to the keeper's address alone. because: should.private */
   keeper:    { always: true, roles: ['admin'], hidden: true,
                label: 'Site alarms', note: 'Something went wrong on the site', why: 'keeping the site needs it' },
   /* HIDDEN: A TUTOR'S APPLICATION — the owner's notice and the applicant's answer; nobody's card draws it. */
@@ -266,7 +266,7 @@ const PROP_CHARS = Math.floor(SHARED_SETTINGS.safety.google.propertyValueBytes /
 
 /* The option lists the CODE owns. § */
 const OPTION_DEFAULTS = {
-  /* `focus` (Academic, Sporty, Other) went (owner, 3 Dec): what a tutor teaches or a venue suits is a choice of the subjects themselves (core.gs OPTION_DERIVED_). because: should (every choice is about the things themselves) */
+  /* `focus` (Academic, Sporty, Other) went (owner, 3 Dec): what a tutor teaches or a venue suits is a choice of the subjects themselves (core.gs OPTION_DERIVED_). because: should.still (every choice is about the things themselves) */
   // First wave sits in May/June, second in November for resits and absentees.
   exam_wave: ['First wave', 'Second wave'],
 };

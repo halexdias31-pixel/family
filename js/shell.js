@@ -1,26 +1,26 @@
 /* @family. — js/shell.js THE SHELL (owner, 1 Dec: chop the trunk): every kind's records from the payload (its own name or its sheet's tab,
-   kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+   kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: should.now */
 const STUFF = { filters: [], pick: '', make: '' };
 /* A PERSON LOOKS OVER A SET IN TURNS (persons, refined 2 Dec: notices only a few things at once, and noticing takes time, so a person
    looks over many in turns): the site never hides a choice to fit a count, never a More or a page. Every choice shows, ordered by what its
    values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
-   a person (names A-Z, numbers, dates), so the eye finds the one it wants. because: should+persons */
+   a person (names A-Z, numbers, dates), so the eye finds the one it wants. because: should.now+persons */
 const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
 const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
   return l.slice().sort((a, b) => (at(a) - at(b)) || byName_(say)(a, b) || 0); };
-/* THE ROW: all of it, in order. because: should+persons (a person notices only a few things at once) */
+/* THE ROW: all of it, in order. because: should.now+persons (a person notices only a few things at once) */
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
 /* WHAT A FACET'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
 const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
   if (f.field === 'kindLabel') { const end = {}, kinds = {}; items.forEach(x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; end[kindSay_(x)] = e; (kinds[e] = kinds[e] || new Set()).add(kindSay_(x)); });
     return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: endSay_(end[v], [...kinds[end[v]]]) } : null; }
-  /* the ends in should's order (tools/kinds.js ENDS), each its own share. because: should */
+  /* the ends in should's order (tools/kinds.js ENDS), each its own share. because: should.grow */
   if (f.field === 'kindEnd') { const at = {}; items.forEach(x => { at[endName_(x)] = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); }); return v => (v in at ? { k: v, at: at[v], say: '' } : null); }
-  return v => { const t = topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should+persons (a person notices only a few things at once) */
-    const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: fmtWhen_(m[0] + '-01T12:00', { month: 'long', year: 'numeric' }) } : null; }; }; /* because: should+persons */
-/* AN END'S NAME: the root's own words for it (ITEM_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should (show only what a person needs now; fewest things) */
+  return v => { const t = topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should.now+persons (a person notices only a few things at once) */
+    const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: fmtWhen_(m[0] + '-01T12:00', { month: 'long', year: 'numeric' }) } : null; }; }; /* because: should.now+persons */
+/* AN END'S NAME: the root's own words for it (ITEM_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should.now (show only what a person needs now; fewest things) */
 const endSay_ = (e, kinds) => (ITEM_KINDS.endSay || {})[e] || kinds.join(' · ');
-/* A TIMED CARD'S SHARE: its day (Today, Tomorrow, else its weekday and date), else its month, the grain that splits them into a few. because: should+persons (a person notices only a few things at once) */
+/* A TIMED CARD'S SHARE: its day (Today, Tomorrow, else its weekday and date), else its month, the grain that splits them into a few. because: should.now+persons (a person notices only a few things at once) */
 const dayOf_ = t => { const d = new Date(t.slice(0, 'YYYY-MM-DD'.length) + 'T12:00'), n = Math.round((d - new Date(new Date().toISOString().slice(0, 'YYYY-MM-DD'.length) + 'T12:00')) / 864e5); /* because: world:standards */
   return n === 0 ? text_('today') : n === 1 ? text_('tomorrow') : fmtWhen_(d, { weekday: 'short', day: 'numeric', month: 'short' }); };
 const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!/^\d{4}-\d\d-\d\d/.test(t)) return { k: '~', at: 9e15, say: text_('no-time') };
@@ -38,7 +38,7 @@ function stuffItemsBuild_() {
     const K = KINDS_()[k], rows = K.rows ? kindRows_(K.rows) : DATA[k + 's'] || DATA[(K.sheet || {}).tab];
     if (Array.isArray(rows)) rows.forEach(r => { const x = Object.assign({}, seenRow_(r, k), { kind: k }); if (sees_(x)) out.push(x); });
   });
-  /* the library and the questions (learn.js), as any kind's records. because: word:child+word:become (should asks that a child taught grows as much as possible) */
+  /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other thing) */
   learnRows_().forEach(r => { const x = Object.assign({}, seenRow_(r, r.kind), { kind: r.kind }); if (sees_(x)) out.push(x); });
   /* WHAT SERVES THE SAME END BELONGS TOGETHER: the records grouped by their kind's end (tools/kinds.js `endsOf`, derived), so the kinds'
      chips and the cards come end by end; within an end, as they came. because: persons */
@@ -72,7 +72,7 @@ const kindSay_ = x => { const s = String(kindOf_(x).label || x.kind || ''); retu
    row is those ends, each said in should's own words (tools/kinds.js endSay), and each kind is found inside its end: Library and Questions
    under Know, Staff and Venues under Teach. An end should does not name is said by its kinds' own names (endSay_). An end holding one kind
    asks nothing more, since a choice of one is no choice (view.js nextFacet: a question only where it splits; the kinds nest in their end).
-   because: persons+should */
+   because: persons+should.grow */
 const endName_ = x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; if (!e) return '';
   return endSay_(e, END_KINDS_[e] || [kindSay_(x)]); };
 /* the kinds of each end among the records the viewer holds, A–Z (stuffItemsBuild_). */
@@ -86,7 +86,7 @@ const facetOwn_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   return f.primary && !Array.isArray(w) ? l.slice(0, 1) : l; }; /* a list (a paper's topics) is each of them; a record's own words, its first. because: persons (a person notices only a few things at once) */
 const facetDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field) || { field };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
-   the unlinked, which keep their share order. because: word:child+word:become (should asks that a child taught grows as much as possible) */
+   the unlinked, which keep their share order. because: should.grow */
 const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
 const byTopic_ = (a, b) => { const x = topicAt_(a), y = topicAt_(b); return !x || !y ? (x ? -1 : y ? 1 : 0) : x[0] - y[0] || x[1] - y[1]; };
 /* ONE NAME, ONE CHIP: values that spell the same name (spellKey_: case, spaces, marks) are one answer, said as first met. because: word:word (the site uses each word in one sense only) */
@@ -100,30 +100,30 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
   return items.filter(x => !Object.keys(KINDS_()).some(k => { const j = ((((KINDS_()[k] || {}).sheet) || {}).lib || {}).joined;
     return j && j.kind === x.kind && x[j.by] != null && on.has(x.kind + '\u0000' + x[j.by]); })); };
 /* EVERY CHOICE IS ADDED, NONE TAKEN BACK BUT BY THE PERSON (should+form): a person may choose more than one value of a kind, each its own pill
-   on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should+form */
+   on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should.still+form */
 const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   return items.filter(x => [...by].every(([fd, vs]) => facetOwn_(facetDef_(fd), x).some(v => vs.has(spellKey_(v))))); };
-/* THE OTHER VALUES OF A KIND ALREADY CHOSEN stay offered, so more can be added. because: should+form */
+/* THE OTHER VALUES OF A KIND ALREADY CHOSEN stay offered, so more can be added. because: should.still+form */
 const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flatMap(fd => { const f = facetDef_(fd); if (!f || fd === 'kindLabel') return []; /* the first row is the ends: one end at a time (form: rows by end). because: form */
-  const had = new Set(STUFF.filters.map(x => spellKey_(x.value)).concat((but || []).map(spellKey_))); /* a value said once on the screen. because: should (show only what a person needs now; fewest things) */
-  const held = kept_(all, fd); /* ONE ORDER (rowOf_): the values still offered stand as any row does. because: should+persons */
+  const had = new Set(STUFF.filters.map(x => spellKey_(x.value)).concat((but || []).map(spellKey_))); /* a value said once on the screen. because: should.now (show only what a person needs now; fewest things) */
+  const held = kept_(all, fd); /* ONE ORDER (rowOf_): the values still offered stand as any row does. because: should.now+persons */
   return rowOf_(fd, facetValues(held, f).filter(v => !had.has(spellKey_(v))), spellKey_, v => chipName_(all, f, v), shareOf_(f, held)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(fd) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>'); });
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
-/* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: word:child+word:become (should asks that a child taught grows as much as possible) */
+/* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: should.grow */
 const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS_()[x.kind] || {}).card || {}).hide || []).concat(A && !LEARN.tried[learnWire_(x)] ? [A.key, A.accept] : []); };
 /* PLAY (kinds.json `card.link`, media): the record's link opened in its own site's official player, in its own tab; nothing is downloaded. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u = f && String(x[f] || '');
   return u && /^https?:\/\//i.test(u) ? '<p><a class="play" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(text_('play')) + '</a></p>' : ''; }; /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 /* A CARD (view.js cardFace_): its heading and next times; a tap chooses it (card_). because: word:notice (a person can notice only a few things at once) */
 /* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
-   a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons+should */
+   a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons+should.now */
 const cardMarkup_ = v => typeof v === 'string' && /^\s*<(svg|[a-z][a-z0-9]*[\s>])/i.test(v);
 const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[p]) && cardHides_(x).indexOf(p) === -1 && sees_(x, p));
 /* A RECORD'S OWN WORDS ARE ITS FACE (a Library chapter's text): the fields its \`lib_has\` names, once arrived, drawn as words, never a line
-   of metadata; an asked record keeps its words to its answer box. because: word:child+word:become (should asks that a child taught grows as much as possible), least-noticing */
+   of metadata; an asked record keeps its words to its answer box. because: should.grow, least-noticing */
 const cardWords_ = x => (learnAsk_(x) ? [] : String(x.lib_has || '').split(/\s+/).filter(p => p && p !== 'html' && typeof x[p] === 'string' && x[p].trim() && cardHides_(x).indexOf(p) === -1));
 /* A RECORD'S KEY for choosing it: its kind and id (else its title). */
-const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && learnWire_(x)) || x.title || x.name || x.full_name || ''); /* a question has no id of its own and shares its paper's name: its wire id, so each opens itself. because: should */
+const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && learnWire_(x)) || x.title || x.name || x.full_name || ''); /* a question has no id of its own and shares its paper's name: its wire id, so each opens itself. because: should.word */
 /* ONE WAY TO CHANGE WHAT IS SHOWN (should: the site changes what it shows only as what follows from a person's choice): a card's face is its
    heading and next times; tapping it chooses it, as a chip is chosen, and the view becomes that one record (`whole`): every field the viewer
    may see and every act they may do, as ordinary lines. Nothing opens in place. because: word:notice, persons (a person can notice only a few things at once) */
@@ -135,20 +135,20 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
      so the card itself starts with its fields, each a pill. because: form */
   return '<article class="card">' + (bare ? '' : whole ? (rest.length ? '<p class="chips">' + rest.map(b => '<span class="pill">' + esc(b.text) + '</span>').join(' ') + '</p>' : '') + acts
       : '<p class="chips"><button type="button" data-do="pick" data-k="' + esc(pickKey_(x)) + '">' + h + '</button></p>')
-    + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
-    + cardWords_(x).map(p => '<div class="words">' + (cardMarkup_(x[p]) ? learnHtml_(x[p]) : String(x[p]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('')) + '</div>').join('') /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
-    + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons+should (a person sees clearly only what is large enough) */
+    + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* a card's own words. because: should.grow (a person reads the card's own words) */
+    + cardWords_(x).map(p => '<div class="words">' + (cardMarkup_(x[p]) ? learnHtml_(x[p]) : String(x[p]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('')) + '</div>').join('') /* each words field as paragraphs, markup as it is. because: should.grow (a person reads the card's own words) */
+    + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons+should.now (a person sees clearly only what is large enough) */
     + learnAnswerPart_(x) + (whole ? dkDidPill_(x) : '') + playPart_(x) + '</article>'; };
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
-const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should */ const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(properName_))];
+const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(properName_))];
   return ns.length === 1 ? ns[0] : v; };
 /* A PAPER'S PROPER NAME (owner, 3 Dec: P-1MA1-1705-1H is no name): its own name (Paper 1 (Non-Calculator) — May 2017, which says its number,
-   series and year), after who set it, for which qualification and tier, from its own record, each once. because: should */
+   series and year), after who set it, for which qualification and tier, from its own record, each once. because: should.word */
 const properName_ = x => { const n = String(x.name || x.title), by = [x.exam_board || x.company, x.level, x.tier].filter(p => p && n.indexOf(p) === -1);
   return (by.length ? [...new Set(by)].join(' ') + ', ' : '') + n; };
 /* NO FACTS, NO SITE (owner, 2 Dec): with no brute fact (js/shared.js FACTS, from data/settings/axioms.json) the page is a black screen,
-   nothing in it and nothing loaded; tools/black-screen.js proves it. because: should (show only what a person needs now; fewest things) */
+   nothing in it and nothing loaded; tools/black-screen.js proves it. because: should.now (show only what a person needs now; fewest things) */
 const factless_ = () => { if (typeof FACTS !== 'undefined' && FACTS.length) return false;
   document.documentElement.style.background = document.body.style.background = '#000'; document.body.replaceChildren(); document.title = ''; return true; };
 function paint() {
@@ -160,14 +160,14 @@ function paint() {
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
   const asking = !USER && SIGN.step === 'pin';
   if (!asking) { learnLoad_(); learnSeed_(); }
-  const all = asking ? [] : stuffItemsBuild_(), items = joinedOf_(kept_(all)), listed = items.length > 0 && items.every(dkListed_), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js dkListPart_). because: should */ /* the next menu while it still splits what is in view. because: should */
+  const all = asking ? [] : stuffItemsBuild_(), items = joinedOf_(kept_(all)), listed = items.length > 0 && items.every(dkListed_), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js dkListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
-     card there, together, in order. No one-at-a-time stepping, no list. because: should+persons */
+     card there, together, in order. No one-at-a-time stepping, no list. because: should.now+persons */
   const cards = f || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || [];
-  learnWords_(STUFF.pick ? shown.concat(all.filter(x => pickKey_(x) === STUFF.pick)) : shown); /* a chosen question's words too, so it is asked whole. because: should */
-  const coming = learnComing_(items, shown); /* because: should (show only what a person needs now; fewest things) */
+  learnWords_(STUFF.pick ? shown.concat(all.filter(x => pickKey_(x) === STUFF.pick)) : shown); /* a chosen question's words too, so it is asked whole. because: should.now */
+  const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only a few things at once) */
   const picked = STUFF.pick ? all.find(x => pickKey_(x) === STUFF.pick) : null; if (STUFF.pick && !picked) STUFF.pick = '';
   /* THE SITE'S NAME only where a person meets it, signed out and not answering; once signed in, or at work on a question, they know where they are. because: word:notice (notices only a few things at once; does one thing now) */
@@ -202,7 +202,7 @@ const oneRow_ = parts => { let out = '', row = [];
    chosen once. It starts as the browser's (navigator.languages, js/shared-country.js lang_); the choice is offered only in a person's own
    settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`); a guest reads in the device's language, which
    already chose (form: no pill for what is already done). Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),
-   the one read now pressed. because: should (only what they need now), persons */
+   the one read now pressed. because: should.now (only what they need now), persons */
 const langName_ = l => { try { return new Intl.DisplayNames([l], { type: 'language' }).of(l) || l; } catch (e) { return l; } };
 const langPart_ = () => { const ls = ['en'].concat(Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}).filter(l => l !== 'en')); if (ls.length < 2) return '';
   const now = lang_();
@@ -234,13 +234,13 @@ const DO_ = {
   make: el => { STUFF.make = el.dataset.k; paint(); },
   unmake: () => { STUFF.make = ''; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
-  'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.splice(Number(el.dataset.i), 1); SIGN.said = ''; paint(); } }, /* that digit tapped again: that digit gone. because: should (one mould) */
+  'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.splice(Number(el.dataset.i), 1); SIGN.said = ''; paint(); } }, /* that digit tapped again: that digit gone. because: should.word (one mould) */
   allow: el => allowSet_(el),
   lang: el => langSet_(el.dataset.l),
   signout: () => signOut_(),
   filter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
   unfilter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
-  /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: word:child+word:become (should asks that a child taught grows as much as possible) */
+  /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: should.grow */
   answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
   'dk-did': el => dkDid_(el.dataset.k),

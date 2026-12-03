@@ -5,6 +5,7 @@
    Lists each rule or check with no valid `because: <axiom id>` tag: every tools/*.js (its header comment, within its first 40 lines), and every rule-bearing
    function in js/ and backend/ (its name says order, sort, rank, label, visible, show or hide, or its body sorts), tagged on its own
    line or in the comment just above. With --ci it fails when the count is above the one at the merge-base with origin/main.
+   A fact with `parts` (should) is cited only as <fact>.<part>; a bare `should` fails.
    because: word:derive (least work: code does it, not a person) */
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
@@ -13,7 +14,7 @@ const RULE_NAME = /(order|sort|rank|label|visib|show|hide)/i;
 const DEF = /^\s*(?:async\s+)?function\s+(\w+)\s*\(|^\s*(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|\w+\s*=>)/;
 
 function scan(list, read, ids) {
-  const out = [], ok = l => { const m = l.match(/because:\s*([\w:+-]+)/); return m && m[1].split('+').every(id => ids.has(id)); };
+  const out = [], ok = l => { const m = l.match(/because:\s*([\w:.+-]*[\w-])/); return m && m[1].split('+').every(id => ids.has(id)); };
   for (const f of list) {
     const src = read(f); if (src == null) continue;
     if (f.startsWith('tools/')) { if (!src.split('\n').slice(0, 40).some(ok)) out.push(`${f}: header`); continue; }
@@ -34,7 +35,9 @@ function brute(A, S = {}, bad = []) {
   const ok = new Set();
   /* word:<w> is a base word, or resolves to the fact that defines w inside its says (tools/base-words.js defines). */
   [].concat(A.base || [], Object.keys(require('./base-words.js').defines(A))).forEach(w => ok.add('word:' + w.replace(/ /g, '-')));
-  Object.keys(A).filter(k => k[0] !== '_' && k !== 'base' && k !== 'senses').forEach(k => { if (A[k].from != null) bad.push(`derived entry in axioms.json: ${k}`); else ok.add(k); });
+  /* a fact with `parts` is cited by its part (should.once), never whole; each part's words are found once in its says. because: should.word (one name, one sense) */
+  Object.keys(A).filter(k => k[0] !== '_' && k !== 'base' && k !== 'senses').forEach(k => { if (A[k].from != null) bad.push(`derived entry in axioms.json: ${k}`); else if (!A[k].parts) ok.add(k);
+    else Object.entries(A[k].parts).forEach(([p, at]) => { if (String(A[k].says).split(at).length !== 2) bad.push(`${k}.${p}: "${at}" is not found once in its says`); ok.add(k + '.' + p); }); });
   Object.keys(S).filter(k => k.startsWith('world:')).forEach(k => ok.add(k));
   return ok;
 }
@@ -55,6 +58,11 @@ function at(rev) {
 if (require.main === module) {
   const bad = []; brute(readJ('data/settings/axioms.json', disk), {}, bad);
   if (bad.length) { bad.forEach(l => console.error('because: ' + l)); process.exit(1); }
+  /* A WHOLE FACT CITED WHERE IT HAS PARTS: every tag in tools/, js/, css/, backend/ naming it bare fails. because: should.word */
+  const A = readJ('data/settings/axioms.json', disk), parted = Object.keys(A).filter(k => A[k] && A[k].parts);
+  const whole = execSync('git ls-files tools js css backend', { cwd: ROOT }).toString().trim().split('\n').filter(f => /\.(js|gs|css|html)$/.test(f))
+    .flatMap(f => disk(f).split('\n').flatMap((l, i) => [...l.matchAll(/because:\s*([\w:.+-]*[\w-])/g)].filter(m => m[1].split('+').some(id => parted.includes(id))).map(m => `${f}:${i + 1} because: ${m[1]}`)));
+  if (whole.length) { whole.forEach(l => console.error('because: whole fact, name its part: ' + l)); process.exit(1); }
   const now = here();
   now.forEach(l => console.log(l));
   console.log(`because: ${now.length} rule(s) or check(s) with no valid because`);

@@ -1,9 +1,9 @@
 /* @family. — tools/checks/one-id.js ONE ID FORMAT (owner, 3 Dec): every new record's id is made by newId_ (js/shared-text.js, run by both
    sides); fails when code in js/ or backend/ makes an id of its own from the clock or a random number. Stored ids keep their old forms (never
    renamed); this looks only at the code that makes new ones. Run in-process by tools/check.js, which also proves each break is caught.
-   because: should */
+   because: should.once */
 'use strict';
-/* AN ID MADE BY HAND: a name ending in id given a value built from Date.now() or Math.random(), outside newId_ itself. because: should */
+/* AN ID MADE BY HAND: a name ending in id given a value built from Date.now() or Math.random(), outside newId_ itself. because: should.once */
 const MAKER = /\b\w*(?:id|Id|ID)\b['"]?\s*[:=]\s*[^,;{}]*(?:Date\.now\(\)|Math\.random\(\))/;
 module.exports = {
   files: f => /^(js|backend)\/.*\.(js|gs)$/.test(f),

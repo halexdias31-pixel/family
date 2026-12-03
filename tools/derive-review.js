@@ -14,14 +14,14 @@ const ROOT = path.join(__dirname, '..');
 const sh = c => execSync(c, { cwd: ROOT, maxBuffer: 1 << 28 }).toString();
 const words = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8')).words || {}));
 const axioms = require('./because.js').brute(...['axioms', 'sources'].map(n => JSON.parse(fs.readFileSync(path.join(ROOT, `data/settings/${n}.json`), 'utf8'))));
-const tagged = l => { const m = l.match(/because:\s*([\w:+-]+)/); return !!(m && m[1].split('+').every(id => axioms.has(id))); };
+const tagged = l => { const m = l.match(/because:\s*([\w:.+-]*[\w-])/); return !!(m && m[1].split('+').every(id => axioms.has(id))); };
 const SETTING = /\b(SETTINGS|settings|facts|brand|SHARED_SETTINGS|text_)\b|var\(--/;
 
 function review(base) {
   const files = sh(`git diff --name-only --diff-filter=AM ${base} HEAD -- js backend css data/settings`).trim().split('\n')
     .filter(f => /\.(js|gs|css|json)$/.test(f) && !/(^|\/)(words|axioms|sources)\.json$/.test(f));
   const out = [];
-  /* A LINE MOVED AS IT STANDS (a file split in pieces) is not new: it was reviewed where it stood. Every line the diff takes out, trimmed. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+  /* A LINE MOVED AS IT STANDS (a file split in pieces) is not new: it was reviewed where it stood. Every line the diff takes out, trimmed. because: should.auto */
   const removed = new Set(sh(`git diff -U0 ${base} HEAD -- js backend css data/settings`).split('\n')
     .filter(d => d.startsWith('-') && !d.startsWith('---')).map(d => d.slice(1).trim()).filter(Boolean));
   for (const f of files) {

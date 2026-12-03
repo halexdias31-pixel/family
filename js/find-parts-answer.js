@@ -1,4 +1,4 @@
-/* @family. — js/find-parts-answer.js THE ANSWER AND ITS REASON, AS THE QUESTION CARD SAYS IT: a piece of find-parts.js (found by the glob; backend/files.json takes js/find-parts*.js). because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+/* @family. — js/find-parts-answer.js THE ANSWER AND ITS REASON, AS THE QUESTION CARD SAYS IT: a piece of find-parts.js (found by the glob; backend/files.json takes js/find-parts*.js). because: should.auto */
 /* ---------- THE ANSWER: SHOWN, THEN SPLIT BY WHO WAS READING, AND NOW ONE PAGE FOR EVERYBODY § */
 /* ---------- THE RESULT, AND THE REASON FOR IT, AS TWO THINGS § */
 function answerParts_(raw) {

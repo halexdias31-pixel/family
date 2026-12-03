@@ -17,7 +17,7 @@ function kindOut_(kind, r) {
 }
 function kindList_(kind, rows) {
   const sh = ITEM_STORE_KINDS.kinds[kind].sheet, L = sh.list, by = S(L.sort).replace(/^-/, ''), down = /^-/.test(S(L.sort));
-  /* because: should (the site has each fact in one place only: a kind's list rule read from kinds.json) */
+  /* because: should.once (the site has each fact in one place only: a kind's list rule read from kinds.json) */
   const keep = r => L.keep.every(k => { const [col, how] = k.split(' '); return col === '*' ? KIND_TIDY_[how](r) : how === 'true' ? TRUE_(r[col]) : !!S(r[col]); });
   const out = (rows || read(TAB[sh.tab]).rows).filter(keep).map(r => kindOut_(kind, r));
   if (by) out.sort((a, b) => (down ? b[by] - a[by] : a[by] - b[by]));

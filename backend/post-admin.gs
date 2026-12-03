@@ -197,7 +197,7 @@ function postDecideApplication_(body, action, began) {
   return jsonOut(out);
 }
 
-/* ---------- THE SUNDAY PARENT EMAIL RETIRED (owner, 1 Dec): its two buttons say so. because: word:child+word:become (should asks that a child taught grows as much as possible) */
+/* ---------- THE SUNDAY PARENT EMAIL RETIRED (owner, 1 Dec): its two buttons say so. because: should.grow (a retired email says so to the person who presses it) */
 function postDigestPreview_() { return jsonOut({ success: false, message: 'The Sunday parent email is retired.' }); }
 function postDigestSendNow_() { return jsonOut({ success: false, message: 'The Sunday parent email is retired.' }); }
 
