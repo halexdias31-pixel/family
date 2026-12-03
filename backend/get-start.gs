@@ -219,9 +219,6 @@ function payloadValidations_(opts) {
 function payloadDropdowns_(opts, venuesTab) {
   return {
       levels: opts.level || [], subjects: opts.subject || [], days: opts.weekday || [],
-      // What kind each option is, so a subject can be academic or sporty the way a tutor already
-      // can. Sent as a lookup rather than folded into the lists, which stay plain.
-      focus: optionFocus(),
       times: opts.start_time || [], boroughs: opts.borough || [],
       locations: venuesTab.map(v => S(v.name)).filter(Boolean),
       /* `linkCategories: []` went with the links: sent empty, and read by nothing in `js/`. */

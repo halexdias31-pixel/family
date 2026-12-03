@@ -31,7 +31,7 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     /* THE VENUES THEY ARE HAPPY AT, off `venues.tutors_happy_here` — `venuesFor_` is the one
        reader, and the Settings page is the one writer. Names, in the tab's order. */
     venues: venuesFor_(r, venuesTab),
-    focus: S(r.focus).split(/[,\n]/).map(x => x.trim()).filter(Boolean),
+    focus: focusOf_(r.focus),
     xp: N(r.xp), credits: N(r.credits),
     /* THE GAPS IN THEIR DOCKET (owner, 29 Nov: booking.gs tutorAvail_), and the lesson lengths those free blocks allow. */
     avail: availGridOut(tutorHoursSaid_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)),
@@ -197,7 +197,7 @@ function getFamilyVenues_(p, meAsked, viewerIsAdmin, venuesTab, payload) {
       borough: S(r.borough), city: S(r.city),
       /* WHERE IT IS, as two numbers. § */
       postcode: S(r.postcode), lat: N(r.lat) || 0, lng: N(r.lng) || 0,
-      focus: S(r.focus).split(/[,\n]/).map(x => x.trim()).filter(Boolean),
+      focus: focusOf_(r.focus),
       subtitle: S(r.borough) || S(r.city) || 'London',
       image: S(r.photo), link: S(r.link), description: S(r.description),
       bestRate: rate, actionText: 'Book Session',
