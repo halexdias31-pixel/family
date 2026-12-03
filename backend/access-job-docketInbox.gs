@@ -49,7 +49,7 @@ function docketInboxRun_() {
   const added = [], uncutDone = [], skipped = [], removed = [], updated = [], refused = [], done = [], doneTaps = [];
   const lc = v => S(v).trim().toLowerCase();
   rows.forEach((r, i) => {
-    if (cell(r, 'result') === INBOX_DONE) return; // every record kept, a done one passed over. because: holds
+    if (cell(r, 'result') === INBOX_DONE) return; // every record kept, a done one passed over. because: site.holds
     const title = cell(r, 'title'), del = DOCKET_INBOX_YES.indexOf(lc(cell(r, 'delete'))) >= 0;
     const rep = cell(r, 'replaces').split('|').map(x => x.trim().toLowerCase()).filter(x => x && x !== title.toLowerCase());
     /* EACH GIVEN FIELD THROUGH THE SITE'S OWN TIDY: what it would not keep as given refuses the row. */
@@ -90,7 +90,7 @@ function docketInboxRun_() {
     added.push(title);
     if (doneRow) doneTaps.push(made); /* DONE IS A TAP RECORD (owner, 3 Dec): a `done` yes row is said done as a tap would say it (submissions), never a flag on the task. because: should+persons */
   });
-  /* A TASK HAS NO PARTS (owner, 3 Dec): a `steps` cell becomes tasks of their own, each its own item straight after its row's (js/shared-time.js dkFlat_). because: should+persons */
+  /* A TASK HAS NO PARTS (owner, 3 Dec): a `steps` cell becomes tasks of their own, each its own item straight after its row's (js/shared-time.js dkFlat_). because: site.holds+persons */
   const flat = dkFlat_(L.items), split = flat.length !== L.items.length; L.items = flat;
   if (added.length || removed.length || updated.length || uncutDone.length || split) {
     const titles = 'added (' + added.length + '): ' + added.join(' | ') + (skipped.length ? '; skipped (' + skipped.length + '): ' + skipped.join(' | ') : '')
@@ -107,7 +107,7 @@ function docketInboxRun_() {
   }
   if (doneTaps.length) { const w = submissionsAppend_(S(me.person_id), doneTaps.map(x => ({ id: 's' + Utilities.getUuid().replace(/-/g, '').slice(0, 12), key: 'habit:docket:' + S(x.id || x.title) + '@once', answer: 'done', verdict: 'sent', at: Date.now(), label: S(x.title) })), Date.now());
     if (w && w.error) throw new Error(w.error + ' - the inbox rows were kept'); } /* because: persons (the owner reads what the inbox did) */
-  done.forEach(i => ib.getRange(2 + i, col('result') + 1).setValue(INBOX_DONE)); // every record kept: a done row is marked done. because: holds
+  done.forEach(i => ib.getRange(2 + i, col('result') + 1).setValue(INBOX_DONE)); // every record kept: a done row is marked done. because: site.holds
   return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + uncutDone.length + ' plan(s) one chapter a reading, ' + doneTaps.length + ' said done; ' + done.length + ' inbox row(s) marked done' /* because: persons (the owner reads what the inbox did) */
     + (refused.length ? '; ' + refused.length + ' refused and left in the tab: ' + refused.join(' / ') : ''); /* because: persons (the owner reads what the inbox did) */
 }

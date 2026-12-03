@@ -181,7 +181,7 @@ function libAhead_() {
     clearTimeout(T[F.id]);
     const first = libAheadCards_(pages, 0, LIB_AHEAD);
     if (first.some(libSlim_)) {
-      T[F.id] = setTimeout(() => inFinder_(F, () => { const p = stuffPages_(); if (p[0] && p[0].x === first[0]) libAheadAsk_(libAheadCards_(p, 0, LIB_AHEAD)); }), 0); /* at once: a late fetch would move the screen after the tap settled (form: nothing moves untapped). because: form */
+      T[F.id] = setTimeout(() => inFinder_(F, () => { const p = stuffPages_(); if (p[0] && p[0].x === first[0]) libAheadAsk_(libAheadCards_(p, 0, LIB_AHEAD)); }), 0); /* at once: a late fetch would move the screen after the tap settled (form: nothing moves untapped). because: site.form */
     }
     return;
   }

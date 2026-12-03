@@ -68,7 +68,7 @@
   --dur-press: 0s;
   --lh-body:  1.45;
   /* ONE SPACING UNIT (owner, 3 Dec): every gap, padding and margin is a whole number of --space, half the body text (persons: a person
-     sees clearly only what is large enough). tools/css-rules.js `off the unit`. because: persons+one-home */
+     sees clearly only what is large enough). tools/css-rules.js `off the unit`. because: persons+should.once */
   --space: calc(var(--base) / 2);
   --tap: var(--finger);
   --pic-w: var(--u26);

@@ -3,7 +3,7 @@
    says its source. because: persons (a person sees clearly only what is large enough) */
 
 *, *::before, *::after { box-sizing: border-box; }
-/* ONE FACE, AND NOTHING WIDER THAN THE COLUMN: code reads in the same face as all else, and its lines wrap (no sideways scroll). because: form */
+/* ONE FACE, AND NOTHING WIDER THAN THE COLUMN: code reads in the same face as all else, and its lines wrap (no sideways scroll). because: site.form */
 pre { white-space: pre-wrap; }
 
 /* THE ROOT SIZE: the person's own, scaled so a letter subtends the same angle at the screen's distance (tokens --root-size). because: word:large, world:vision */
@@ -48,7 +48,7 @@ button, a[href], .pill, input:not([type="checkbox"]) {
   min-height: var(--target);
   min-width: var(--target);
 }
-/* ONE PILL (form): every thing shown is this one pill, the same shape and the same size of word; a pill not chosen is its edge alone. because: form */
+/* ONE PILL (form): every thing shown is this one pill, the same shape and the same size of word; a pill not chosen is its edge alone. because: site.form */
 button, a[href], .pill {
   display: inline-flex; align-items: center; justify-content: flex-start; text-align: start; /* a wrapped label reads from its left edge. because: persons */
   /* A CHOICE IS A PILL: seen as one thing by a thin edge at the edge contrast, the edge marking the area a fingertip covers, its ends fully
@@ -63,7 +63,7 @@ button, a[href] { cursor: pointer;
 input, textarea { background: var(--bg); color: var(--act); border: var(--hair) solid var(--edge); padding: 0 var(--near); }
 
 /* STATE: a thing that may not be pressed yet is the text colour. because: persons (smallest difference a person still sees clearly) */
-/* CHOSEN, OR SAID DONE: the pill filled; every other pill is not (form). because: form */
+/* CHOSEN, OR SAID DONE: the pill filled; every other pill is not (form). because: site.form */
 [aria-pressed="true"] { background: var(--act); color: var(--bg); border-color: var(--act); }
 button:disabled, [aria-disabled="true"] { color: var(--act); cursor: default; }
 

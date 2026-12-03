@@ -8,7 +8,7 @@
    rows are copied to backup_booking_inbox, then marked done. tools/booking-inbox.js checks it. because: should.once (fewest steps: each thing is written in one place) */
 const BOOKING_INBOX_TAB = 'booking_inbox', BOOKING_INBOX_BACKUP = 'backup_booking_inbox';
 const BOOKING_INBOX_COLS = ['learner', 'tutor', 'subject', 'level', 'place', 'start', 'minutes', 'repeat', 'end', 'delete', 'result'];
-/* EVERY RECORD KEPT: AN INBOX ROW DONE IS MARKED DONE (owner, 3 Dec). because: holds */
+/* EVERY RECORD KEPT: AN INBOX ROW DONE IS MARKED DONE (owner, 3 Dec). because: site.holds */
 const INBOX_DONE = 'done';
 /* ONE PERSON BY EXACT NAME OR HANDLE: { p } or { why }. */
 function bookingInboxWho_(rows, s, what) {
@@ -69,7 +69,7 @@ function bookingInboxRun_() {
     const bk = ss.getSheetByName(BOOKING_INBOX_BACKUP) || ss.insertSheet(BOOKING_INBOX_BACKUP);
     bk.appendRow([new Date()].concat(r.map(S)).concat([S(out.lesson && out.lesson.id)]));
   });
-  done.map(i => rows[i]).forEach(r => { const at = bookingInboxAt_(ib, H.length, r); if (at > 0) ib.getRange(at, col('result') + 1).setValue(INBOX_DONE); }); // every record kept: a done row is marked done. because: holds
+  done.map(i => rows[i]).forEach(r => { const at = bookingInboxAt_(ib, H.length, r); if (at > 0) ib.getRange(at, col('result') + 1).setValue(INBOX_DONE); }); // every record kept: a done row is marked done. because: site.holds
   return done.length + ' row(s) done' + (said.length ? '; refused and left: ' + said.join(' / ') : ''); /* because: persons (the keeper reads what the inbox did) */
 }
 /* THE SHEET ROW THAT HOLDS `r`'s cells NOW (its first nine, the booking's), or 0: rows are found by what they hold, never by where they were. */

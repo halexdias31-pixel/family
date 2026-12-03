@@ -2,7 +2,7 @@
    Docket reads through and backend/access-job-docketFlat3Dec.gs writes the owner's cell with, is lossless on a neutral fixture: no item keeps
    steps; the texts come in the plan's order (each item, then its steps); every track lands once, on its step's task (else the item's); each step
    task carries its item's repeat and when; every other field stays on its item; a flat list is left as it is. Run in-process by tools/check.js,
-   which first plants each break and fails unless caught. because: should+persons */
+   which first plants each break and fails unless caught. because: site.holds+persons */
 'use strict';
 let F;
 const FIX = () => [

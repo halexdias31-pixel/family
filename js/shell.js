@@ -100,11 +100,11 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
   return items.filter(x => !Object.keys(KINDS_()).some(k => { const j = ((((KINDS_()[k] || {}).sheet) || {}).lib || {}).joined;
     return j && j.kind === x.kind && x[j.by] != null && on.has(x.kind + '\u0000' + x[j.by]); })); };
 /* EVERY CHOICE IS ADDED, NONE TAKEN BACK BUT BY THE PERSON (should+form): a person may choose more than one value of a kind, each its own pill
-   on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should.still+form */
+   on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should.still+site.form */
 const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   return items.filter(x => [...by].every(([fd, vs]) => facetOwn_(facetDef_(fd), x).some(v => vs.has(spellKey_(v))))); };
-/* THE OTHER VALUES OF A KIND ALREADY CHOSEN stay offered, so more can be added. because: should.still+form */
-const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flatMap(fd => { const f = facetDef_(fd); if (!f || fd === 'kindLabel') return []; /* the first row is the ends: one end at a time (form: rows by end). because: form */
+/* THE OTHER VALUES OF A KIND ALREADY CHOSEN stay offered, so more can be added. because: should.still+site.form */
+const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flatMap(fd => { const f = facetDef_(fd); if (!f || fd === 'kindLabel') return []; /* the first row is the ends: one end at a time (form: rows by end). because: site.form */
   const had = new Set(STUFF.filters.map(x => spellKey_(x.value)).concat((but || []).map(spellKey_))); /* a value said once on the screen. because: should.now (show only what a person needs now; fewest things) */
   const held = kept_(all, fd); /* ONE ORDER (rowOf_): the values still offered stand as any row does. because: should.now+persons */
   return rowOf_(fd, facetValues(held, f).filter(v => !had.has(spellKey_(v))), spellKey_, v => chipName_(all, f, v), shareOf_(f, held)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(fd) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>'); });
@@ -132,21 +132,21 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
   const acts = whole ? actsPart_(x) : '';
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* A CARD'S OWN PILL (form: no heading, each thing a pill saying itself): tapping it chooses the record; chosen, the pill above is its own,
-     so the card itself starts with its fields, each a pill. because: form */
+     so the card itself starts with its fields, each a pill. because: site.form */
   return '<article class="card">' + (bare ? '' : whole ? (rest.length ? '<p class="chips">' + rest.map(b => '<span class="pill">' + esc(b.text) + '</span>').join(' ') + '</p>' : '') + acts
       : '<p class="chips"><button type="button" data-do="pick" data-k="' + esc(pickKey_(x)) + '">' + h + '</button></p>')
     + cardParts_(x, pics) + (whole ? dkDidPill_(x) : '') + playPart_(x) + '</article>'; };
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
    fields its `lib_has` names, its pictures, then the answer place; what marks it only once answered. A part an earlier one already shows (a
-   figure the stem draws, the figure the drawing surface lies over) is not drawn again. because: form */
+   figure the stem draws, the figure the drawing surface lies over) is not drawn again. because: site.form */
 const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.before || [], after = P.after || [], ans = learnAnswerPart_(x), shown = [];
   const rank = f => (B.indexOf(f) === -1 ? B.length : B.indexOf(f)), done = !!LEARN.tried[learnKeyOf_(x)];
-  const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: form */
+  const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: site.form */
   const fields = (x.html ? ['html'] : []).concat(cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics.filter(p => after.indexOf(p) === -1)).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
   const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? '<table>' + cellsOf_(x).map(c => '<tr><td>' + esc(c.label) + '</td><td></td></tr>').join('') + '</table>' : cardMarkup_(x[f]) ? learnHtml_(x[f]) : String(x[f]).split(/\n+/).map(t => '<p>' + esc(t) + '</p>').join('');
     if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
     shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? '<figure class="fig">' + h + '</figure>' : '<div class="words">' + h + '</div>'; };
-  return fields.map(draw).join('') + ans + (done ? after.filter(f => x[f] != null && x[f] !== '' && sees_(x, f)).map(draw).join('') : ''); }; /* because: form */
+  return fields.map(draw).join('') + ans + (done ? after.filter(f => x[f] != null && x[f] !== '' && sees_(x, f)).map(draw).join('') : ''); }; /* because: site.form */
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(properName_))];
@@ -163,7 +163,7 @@ function paint() {
   if (factless_()) return;
   const s = document.getElementById('s-stuff');
   if (!s) return;
-  /* A PERSON'S OWN SETTINGS are the path [their handle]: nothing of Find stands beside it. because: form */
+  /* A PERSON'S OWN SETTINGS are the path [their handle]: nothing of Find stands beside it. because: site.form */
   if (USER && SIGN.me) { s.innerHTML = oneRow_([signRow_(false)]); return; }
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
   const asking = !USER && SIGN.step === 'pin';
@@ -185,13 +185,13 @@ function paint() {
     .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + '</button>'))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form): the view is that one record and what follows from it. because: word:choice */
     .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + '</button>'] : [])
-    /* THE PATH (form): what is chosen stands first, in the order chosen, then the waiting pill; the next choices are the row below. because: form */
+    /* THE PATH (form): what is chosen stands first, in the order chosen, then the waiting pill; the next choices are the row below. because: site.form */
     .concat(signPath_() || [waitPill_()], ROW_END_)
     .concat(picked ? [card_(picked, [], false, true), ROW_END_] : [])
-    /* THE NEXT CHOICE'S PILLS, after the chosen ones in the same row; no marks over them say what they are (form). because: form */
+    /* THE NEXT CHOICE'S PILLS, after the chosen ones in the same row; no marks over them say what they are (form). because: site.form */
     .concat(!picked && f && !coming ? rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>') : [])
     .concat(!picked && !coming && !listed ? moreOf_(all, f ? facetValues(items, f) : []) : [])
-    /* WHO IS HERE (signing in, their own settings) is another end, its own row after what the site is for. because: form */
+    /* WHO IS HERE (signing in, their own settings) is another end, its own row after what the site is for. because: site.form */
     .concat([allowsPart_(), signRow_(false)].filter(Boolean).flatMap(x => [ROW_END_, x, ROW_END_]))
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     .concat(!picked && listed ? [dk[1]].concat([...new Set(items.map(x => x.kind))].map(newPart_), dk[2]) : [])
@@ -200,7 +200,7 @@ function paint() {
 }
 /* ONE ROW PER END (form): the pills made for one end join one row that runs on, in order; ROW_END_ between parts made for different ends
    starts a new row; a toggle row (data-toggles) or an action row (data-acts) is never joined to them (form: the path holds only choices
-   that narrow what is shown); a part with more than pills (a card's words, a typing box) ends the row and stands as itself. because: form */
+   that narrow what is shown); a part with more than pills (a card's words, a typing box) ends the row and stands as itself. because: site.form */
 const ROW_END_ = '\u0000';
 const PILLS_ONLY_ = /^(?:\s|<p class="[^"]*\b(?:chips|sign-row)\b[^"]*">(?:(?!<\/?p\b|<input|<label)[\s\S])*<\/p>|<button\b(?:(?!<\/?button\b)[\s\S])*<\/button>|<span class="pill\b[^"]*">[^<]*<\/span>|<article class="card"><p class="chips">(?:(?!<\/?p\b)[\s\S])*<\/p><\/article>)*$/;
 const oneRow_ = parts => { let out = '', row = [];

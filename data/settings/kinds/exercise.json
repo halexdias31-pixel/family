@@ -1,5 +1,5 @@
 {
- "is": "task",
+ "is": "thing",
  "shape": "Card", "bodyAs": "item",
  "list": {
   "name": "Exercise",

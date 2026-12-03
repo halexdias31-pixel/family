@@ -2,7 +2,7 @@
 /* @step fast — tools/rule-book.js THE RULE BOOK (owner, 3 Dec): every rule in one readable page, docs/rules.md, built from where each rule is said.
    Under each brute fact (data/settings/axioms.json order): its words, then each rule whose `because:` tag cites it (js/, css/, backend/ comments and the
    consequences in docs/root-plan.md), one plain line each with file:line. Then the world sources, the base words, and tags that cite nothing known.
-   Nothing is copied by hand: the page is built on deploy, not committed (docs/.gitignore). because: one-home (each rule said in one place; this only reads them) */
+   Nothing is copied by hand: the page is built on deploy, not committed (docs/.gitignore). because: should.once (each rule said in one place; this only reads them) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
