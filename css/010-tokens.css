@@ -17,10 +17,6 @@
   --um14: 0.1506rem;
   --um13: 0.1724rem;
   --um12: 0.1974rem;
-  --um10: 0.2586rem;
-  --um7: 0.3881rem;
-  --um5: 0.5086rem;
-  --um4: 0.5822rem;
   --um3: 0.6665rem;
   --um2: 0.763rem;
   --u0: 1rem;
@@ -123,7 +119,7 @@
   /* ONE SHAPE (owner, 29 Nov): every corner fully round, half the shorter side; no square, no in-between. */
   --r:      var(--r-round);
   /* ONE TILE SPEC (467, 487, 508): a 36px plate, a 16px mark, 6px apart -- 487 halved it to 22px and kids missed taps (508). */
-  --tile: var(--tap); --tile-i: var(--u0); --tile-gap: var(--um7); --tile-send: var(--tap); --tile-r: var(--r-round); --btn-r: var(--r-round);
+  --tile: var(--tap); --tile-i: var(--u0); --tile-send: var(--tap); --tile-r: var(--r-round); --btn-r: var(--r-round);
   /* ONE PILL SIZE (owner, 1040 r12): a chosen chip, a menu answer and a card tag are drawn alike; a tappable one keeps 44px in an invisible ::before. */
   /* ONE DIAL FOR EVERY TAG'S SIZE (owner, 10 Nov): change this, not each tag. */
   --tag-scale: 1.25; /* was 1.75; smaller everywhere so a staff card fits one phone screen (owner, 18 Nov) */
@@ -141,8 +137,6 @@
   /* THE CREAM ANSWER PILL (1030): every typing box on the site is drawn as the question's answer box. */
   --pill-r: var(--fm4); --pill-h: var(--f1);
   --ans-w: var(--u13);   /* ONE ANSWER-BOX WIDTH (owner, 12 Nov): every box sharing a line is this wide, whatever its kind */
-  --pad:    var(--u0);
-  --gap:    var(--um4);
   /* WAS 3.25rem OF HEADER. § */
   --top:    0rem;
   /* WAS 3.6rem OF TAB BAR. § */
@@ -207,13 +201,9 @@
   --lh-body:  1.45;
   --fw-title: 600;
 
-  /* SPACING. `--pad` is `--s4`; `--gap` stays .62rem until package I moves it onto `--s2`. */
-  --s0: var(--um15);
-  --s1: var(--um10);
-  --s2: var(--um5);
-  --s3: var(--um2);
-  --s4: var(--u0);
-  --s5: var(--u3);
+  /* ONE SPACING UNIT (owner, 3 Dec): every gap, padding and margin is a whole number of --space, half the body text (persons: a person
+     sees clearly only what is large enough). tools/css-rules.js `off the unit`. because: persons+one-home */
+  --space: calc(var(--base) / 2);
   --s6: var(--u5);
 
   /* RADIUS, in px: a panel's corner does not grow with the type. `--r` and `--r-sm` above stay the controls'. */
@@ -234,8 +224,6 @@
   --pic-h: var(--u18);
   /* ONE FIGURE WIDTH (owner, 13 Nov: "all diagrams feel small"): a figure fills the content width up to this, aspect kept; a library SVG's own width="300" loses to it. */
   --pic-w: var(--u26);
-  /* ONE GAP BETWEEN CARDS (owner 62a, 9 Nov): a bare card's padding either side of its rule, a boxed card's margin. */
-  --card-gap: var(--s3);
   --r-round: calc(var(--tap) / 2); /* A PILL'S END, BOUNDED (owner, 30 Nov, the grey disc): half a tap, so a one-line pill stays round and a box that grows with its words keeps corners, never a disc */
   /* A TAG'S CORNER: a pill on one line, a rounded box when its words wrap (owner, 18 Nov: a 3-line degree tag was a giant oval). */
   --r-tag: var(--r-round);
@@ -362,12 +350,12 @@
   /* THE FINGERTIP: a target is at least --finger (44 CSS px, Apple HIG / WCAG 2.5.5; 2.5.8's floor is 24) on both sides; tools/css-rules.js `small target`.
      because: persons */
   --target: var(--finger);
-  --pill: calc(var(--target) / 2); --pill-side: var(--pill);
-  /* PROXIMITY: related things close, unrelated apart, so space alone shows the groups (no boxes, no lines). Three steps of the one scale:
+  --pill: calc(var(--target) / 2); --pill-side: calc(var(--space) * 3);
+  /* PROXIMITY: related things close, unrelated apart, so space alone shows the groups (no boxes, no lines). Three whole numbers of the one unit:
      within a thing, between things, between groups; each at least twice the last. because: persons */
-  --near: var(--um5);
-  --apart: var(--u3);
-  --far: var(--u5);
+  --near: var(--space);
+  --apart: calc(var(--space) * 2);
+  --far: calc(var(--space) * 4);
   /* the focus ring is 2 CSS px, as WCAG 2.4.13 asks. because: world:standards */
   --ring: 2px;
 }

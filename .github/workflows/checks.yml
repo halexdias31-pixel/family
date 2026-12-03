@@ -56,8 +56,8 @@ jobs:
           mkdir -p ../logs; pids=""
           # under bash -e a failing node ended its subshell before its .rc was written, and wait gave only the last one's code: a failed check
           # passed silently unless it was the last. Each code is now kept, and a check with a log but no .rc fails.
-          for c in sign-walk guest-all admin-kinds one-action-roles profile-roles one-role answers-attached pin-hash one-fact ids-kept roles-same booking-inbox no-ai consequences black-screen tree-walk screen-walk one-home jobs-declared; do
-            ( s=$SECONDS; r=0; node tools/$c.js $(case $c in one-home|jobs-declared) true;; *) false;; esac && echo --prove) > ../logs/$c.log 2>&1 || r=$?; echo "$r $((SECONDS-s))s" > ../logs/$c.rc ) & pids="$pids $!"
+          for c in sign-walk guest-all admin-kinds one-action-roles profile-roles one-role answers-attached pin-hash one-fact ids-kept roles-same booking-inbox no-ai consequences black-screen tree-walk screen-walk one-home jobs-declared css-rules; do
+            ( s=$SECONDS; r=0; node tools/$c.js $(case $c in one-home|jobs-declared|css-rules) true;; *) false;; esac && echo --prove) > ../logs/$c.log 2>&1 || r=$?; echo "$r $((SECONDS-s))s" > ../logs/$c.rc ) & pids="$pids $!"
           done
           wait $pids || true
           fail=0
