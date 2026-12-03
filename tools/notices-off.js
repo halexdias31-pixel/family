@@ -1,4 +1,4 @@
-/* NOTICES ARE OFF UNTIL THE PERSON TURNS EACH ON (because: should; nothing moves unless they chose to watch it): the weekly email's default
+/* NOTICES ARE OFF UNTIL THE PERSON TURNS EACH ON (because: should.still; nothing moves unless they chose to watch it): the weekly email's default
    (data/settings/kinds/person.json weekly_email `def`) is false for every role it reaches (backend/constants.gs NOTIFY_KINDS.weekly.roles),
    and a push goes only to a device the person added themselves (backend/push.gs: no device row, no push). */
 const fs = require('fs'), path = require('path');
