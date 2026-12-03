@@ -57,7 +57,11 @@ const partyTo_ = (data, ids) => { const mine = [].concat(ids || []).filter(Boole
   String((data || {})[f] ?? '').split(',').some(x => mine.indexOf(x.trim()) !== -1)); };
 /* THE AGE OF MAJORITY WHERE A PERSON IS (settings.json majority, by their country; none: schoolYear.country). because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const adultAge_ = c => { const M = SHARED_SETTINGS.majority || {}, a = (M.age || {})[String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase()]; return a == null ? (M.age || {})[SHARED_SETTINGS.schoolYear.country] : a; };
-const locale_ = c => 'en-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase();
+/* THE LOCALE EVERYTHING ON SCREEN IS WRITTEN IN (owner, 3 Dec: one format, from the person's language): their language (lang_), in their
+   country when the language names none (en → en-GB); Intl (CLDR) writes each date, time, number and amount from it. because: persons+world:standards */
+const locale_ = c => { const l = lang_(); return /-/.test(l) && !c ? l : l.split('-')[0] + '-' + String(c || SHARED_SETTINGS.schoolYear.country || 'GB').toUpperCase(); };
+/* THE ONE DATE AND TIME WRITER: every screen writes a date or time through this, never its own words or pattern. because: persons+world:standards */
+const fmtWhen_ = (d, opts) => new Intl.DateTimeFormat(locale_(), opts).format(d instanceof Date ? d : new Date(d));
 /* MONEY ROUNDS TO ITS CURRENCY'S SMALLEST COIN (settings.json `currency`): the minor unit is Intl's, never a written 100. */
 function minorUnit_(cur) {
   try { return new Intl.NumberFormat('en', { style: 'currency', currency: cur || SHARED_SETTINGS.currency }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }

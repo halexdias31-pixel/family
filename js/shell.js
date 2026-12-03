@@ -17,14 +17,14 @@ const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
   /* the ends in should's order (tools/kinds.js ENDS), each its own share. because: should */
   if (f.field === 'kindEnd') { const at = {}; items.forEach(x => { at[endName_(x)] = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); }); return v => (v in at ? { k: v, at: at[v], say: '' } : null); }
   return v => { const t = topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should+persons */
-    const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: new Date(m[0] + '-01T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) } : null; }; }; /* because: should+persons */
+    const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: fmtWhen_(m[0] + '-01T12:00', { month: 'long', year: 'numeric' }) } : null; }; }; /* because: should+persons */
 /* AN END'S NAME: the root's own words for it (ITEM_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should */
 const endSay_ = (e, kinds) => (ITEM_KINDS.endSay || {})[e] || kinds.join(' · ');
 /* A TIMED CARD'S SHARE: its day (Today, Tomorrow, else its weekday and date), else its month, the grain that splits them into a few. because: should+persons */
 const dayOf_ = t => { const d = new Date(t.slice(0, 'YYYY-MM-DD'.length) + 'T12:00'), n = Math.round((d - new Date(new Date().toISOString().slice(0, 'YYYY-MM-DD'.length) + 'T12:00')) / 864e5); /* because: world:standards */
-  return n === 0 ? text_('today') : n === 1 ? text_('tomorrow') : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+  return n === 0 ? text_('today') : n === 1 ? text_('tomorrow') : fmtWhen_(d, { weekday: 'short', day: 'numeric', month: 'short' }); };
 const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!/^\d{4}-\d\d-\d\d/.test(t)) return { k: '~', at: 9e15, say: text_('no-time') };
-  const k = t.slice(0, grain); return { k, at: Date.parse(t.slice(0, 'YYYY-MM-DD'.length)), say: grain > 'YYYY-MM'.length ? dayOf_(t) : new Date(k + '-01T12:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) }; }; /* because: world:standards */
+  const k = t.slice(0, grain); return { k, at: Date.parse(t.slice(0, 'YYYY-MM-DD'.length)), say: grain > 'YYYY-MM'.length ? dayOf_(t) : fmtWhen_(k + '-01T12:00', { month: 'long', year: 'numeric' }) }; }; /* because: world:standards */
 /* A CARD'S SHARE: its kind's end, else its kind, else (timed) its day, then its month; never A–Z for timed things. */
 const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: endSay_(e, [kindSay_(x)]) } : null; }, x => ({ k: x.kind, say: kindSay_(x) }), timeShare_('YYYY-MM-DD'.length), timeShare_('YYYY-MM'.length)];
 let AT = 'stuff';
