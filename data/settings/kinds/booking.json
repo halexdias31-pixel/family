@@ -90,6 +90,7 @@
   "hide": {
    "prices": [
     "rate",
+    "price",
     "total",
     "price_total",
     "tutor_pay",
