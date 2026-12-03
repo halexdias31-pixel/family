@@ -27,18 +27,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      # CHROMIUM AND WEBKIT (the iPhone's engine, for sign-walk) CACHED by the playwright version; its system libraries still come from apt.
-      - id: pw
-        run: echo "v=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        id: pwcache
-        with:
-          path: ~/.cache/ms-playwright
-          key: pw-wk-${{ runner.os }}-${{ steps.pw.outputs.v }}
-      - if: steps.pwcache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium webkit
-      - if: steps.pwcache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium webkit
+      # NO BROWSER INSTALLED (owner, 30 Nov: no browser checks): the site checks open the page in jsdom (tools/lib/site-browser.js).
       # THE DEPLOY'S PATH (2 Dec: green checks hid a broken Pages build): as pages.yml builds, with no private words and a minted-cards file, so machine-cards runs before cards-gen.gs exists.
       - name: Build (generators, bundles, stamp)
         env:
