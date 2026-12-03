@@ -76,6 +76,7 @@ function page(dom, net) {
       press: async k => { const el = d.activeElement; const go = key('keydown', k); if (go) key('keypress', k);
         if (go && k === 'Enter' && el && 'value' in el && el.value !== el._sbWas) { el._sbWas = el.value; ev(el, 'Event', 'change'); } key('keyup', k); },
     },
+    pending: () => net.n,
     close: async () => { try { w.close(); } catch (e) {} },
   };
 }
