@@ -83,7 +83,7 @@ function namesScan_() {
 /* ---------- THE WHOLE LEDGER, COPIED EVERY NIGHT (owner, 30 Nov) ----------
    Into one Drive folder the script makes itself (BACKUP_FOLDER_ID), named by date; the last safety.keepDays kept (settings.json), older copies binned by this job. */
 function ledgerBackupNightly() { return nightlyJob_('ledger-backup', ledgerBackup_); }
-/* because: keeper+should (the whole Ledger copied once in each of his nights; the last safety.keepDays copies, his fact, kept) */
+/* because: keeper (a copy of all it keeps of persons, made in each of his nights, where only the keeper can see it; the last copies kept, his fact safety.keepDays) */
 function ledgerBackup_() {
   const props = PropertiesService.getScriptProperties();
   let folder = null;
