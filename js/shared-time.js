@@ -305,7 +305,7 @@ function dkPillText_(it, now, names) {
   const nm = names || {}, o = dkOption_(it, now), out = [String(it.title || '') || 'Untitled'];
   dkTypedOf_().forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return; /* because: site.holds+persons (each person's thing, its words and time) */
     out.push(n === 'list' ? o : n === 'minutes' ? v + ' min' : n === 'repeat' ? 'every ' + v : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
-  return out.filter(Boolean).join(' · ');
+  return out.filter((v, k) => v && out.indexOf(v) === k && !(k && out[0].indexOf(v) >= 0)).join(' · '); /* a value the words already say is said once. because: should.once */
 }
 /* ONE ORDER (owner, 3 Dec): tasks with a fixed time at their time; the rest in the person's own order (as stored). Those whose time has come
    first by time, then the rest, then those later, by time. `shown` the indices to order. because: should.once+persons (never choose for them) */
