@@ -35,8 +35,12 @@ function nextFacet(items) {
     for (let i = 0; i < items.length; i++) { if (!B.per[i].length) continue; if (A.per[i].length !== 1) return false;
       for (const v of B.per[i]) { if (up.has(v) && up.get(v) !== A.per[i][0]) return false; up.set(v, A.per[i][0]); } }
     return up.size > 0; };
+  /* WHAT IT IS FOR BEFORE WHICH ONE (owner, 3 Dec: topic before paper): a facet answered by records (its field names an id: paperId) waits
+     while any facet of words (a topic, a level) still splits; a person chooses what to learn, and a paper is a thing made for that end,
+     so it is chosen after it. because: persons (a thing belongs with the end it was made for) */
+  const things = c => /[a-z]Ids?$/.test(c.facet.field), words = live.filter(c => !things(c)), pool = words.length ? words : live;
   const best = { all: null, some: null };
-  live.filter(B => !live.some(A => A !== B && nests(B, A))).forEach(c => {
+  pool.filter(B => !pool.some(A => A !== B && nests(B, A))).forEach(c => {
     const all = Math.abs(c.covered - whole) < 1e-6, score = (all ? c.h : c.h * c.covered / whole) / c.size, slot = all ? 'all' : 'some';
     if (!best[slot] || score > best[slot].score + 1e-9) best[slot] = { facet: c.facet, score };
   });
@@ -54,7 +58,7 @@ const fieldInner_ = p => /^_|(^id|Ids?)$/.test(p);
 /* A MACHINE'S VALUE IS NEVER A LINE (least-noticing): an id-like name (…_id, kind), a yes/no spelled as words, a hash, a width×height, a dotted
    code (dfe.ma.g…), a hyphen slug (phys-forces), a code:ref (aqa-8700:P1Q1), or a list of field names (the record's or any schema's) — known by the name's and the value's shape, never a field list. because: word:notice (a person can notice only a few things at once) */
 const fieldMachine_ = (p, v, r) => { const s = String(v).trim();
-  return /(^|_)ids?$|^kind$/i.test(p) || /^(true|false)$/i.test(s) || /^[0-9a-f]{8,}$/i.test(s) || /^\d+x\d+$/.test(s)
+  return /(^|_)ids?$|^kind$/i.test(p) || /[a-z]Ids?$/.test(p) || /^(true|false)$/i.test(s) || /^[0-9a-f]{8,}$/i.test(s) || /^\d+x\d+$/.test(s)
     || /^[a-z]+(\.[a-z0-9-]+){2,}(\s+[a-z]+(\.[a-z0-9-]+){2,})*$/.test(s) || (!!r && s.split(/\s+/).every(w => w in r))
     || /^[a-z0-9]+(-[a-z0-9]+)+([,\s]+[a-z0-9]+(-[a-z0-9]+)+)*$/.test(s) || /^[a-z0-9-]+:[^\s:]+([,\s]+[a-z0-9-]+:[^\s:]+)*$/i.test(s)
     || (/^[a-z_]+([,\s]+[a-z_]+)*$/.test(s) && s.split(/[,\s]+/).some(w => fieldNames_().has(w) || (!!r && w in r && w !== p))); };
@@ -157,7 +161,7 @@ document.addEventListener('submit', e => {
 function kindMake_() {
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, rows = k => DATA[k + 's'] || DATA[(K[k].sheet || {}).tab] || [];
   Object.keys(K).filter(k => K[k].make).forEach(k => { DATA[k + 's'] = [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
-    .filter(r => r && r[m.when]).map(r => Object.assign({}, m.set || {}, ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {})))))); });
+    .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {})))))); });
 }
 /* A NEW RECORD TYPED IN (kinds.json `new`, task 1 Dec): a kind kept in the items store (its `sheet`) offers, to a viewer who `may_` its `who`,
    a choice that shows its `ask` inputs, sent as the one action \`item\` (mode write) with a fresh id; a `unit: pence` input is typed in the currency's
@@ -206,10 +210,25 @@ const cardWhen_ = o => new Intl.DateTimeFormat(locale_(), Object.assign({ hour: 
    and a card whose heading is one of them is titled by the shortest field that differs, as `fieldPart_` says it (Question: 3). because: word:notice (a person can notice only a few things at once) */
 const cardSame_ = xs => { if (xs.length < 2) return [];
   return Object.keys(xs[0]).filter(p => xs[0][p] != null && typeof xs[0][p] !== 'object' && xs.every(x => String(x[p]) === String(xs[0][p]))); };
+/* NO TWO SIBLINGS SAY ONE NAME (owner, 3 Dec: Hiring was a row of identical Lesson pills): cards in view whose headings are alike are each
+   named further by what tells them apart, who, what and when, the fields that differ among them, as `fieldPart_` says them (never a price:
+   a price is no name). Set by paint for the cards it draws. because: should (proper names) */
+let CARD_TWINS_ = new Map();
+const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
+  xs.forEach(x => { const h = head(x); by.set(h, (by.get(h) || []).concat([x])); });
+  by.forEach((g, h) => { if (g.length < 2) return;
+    const ps = [...new Set([].concat(...g.map(x => Object.keys(x))))].filter(p => fieldDef_(g[0].kind, p).unit !== 'pence' && !/pence$/i.test(p)
+      && cardHides_(g[0]).indexOf(p) === -1 && g.some(x => String(x[p]) !== String(g[0][p])));
+    /* the fewest fields, in order, that make every name in the group its own. because: should (fewest things) */
+    const say = (x, n) => [h].concat(ps.slice(0, n).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => b.text)).join(' · ');
+    let n = 1; while (n < ps.length && new Set(g.map(x => say(x, n))).size < g.length) n++;
+    if (ps.length) g.forEach(x => out.set(x, say(x, n))); });
+  return out; };
 const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? cardNext_(x) : [], h = cardHead_(x);
   let head = (h === 'id' ? '' : x[h]) || (x.learner ? lessonHeading_(x.learner, x.subject) : '') || kindSay_(x); /* a lesson sent without its heading is headed as the backend heads it (shared-names.js). because: persons */ /* an id is never a heading: it means nothing to a person. because: persons */
   if (same && (same.indexOf(h) !== -1 || !x[h])) { const d = Object.keys(x).filter(p => same.indexOf(p) === -1 && [].concat(hide || []).indexOf(p) === -1)
     .map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).sort((a, b) => a.text.length - b.text.length)[0]; if (d) head = d.text; } /* because: word:notice (a person can notice only a few things at once) */
+  if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should */
   return { head, when: t.map(cardWhen_) }; };
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean); };

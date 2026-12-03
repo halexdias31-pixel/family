@@ -52,8 +52,13 @@ function learnWant_(items) {
   const want = [...new Set(items.map(x => ix.at[x.paper_id]).filter(i => i != null))].filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = want.reduce((a, i) => a + ix.slices[i].bytes, 0);
   if (!want.length || sum > big) return;
-  want.forEach(i => { LEARN.slices[i] = { rows: [] }; learnGet_(ix.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; paint(); }); });
+  want.forEach(i => { LEARN.slices[i] = { rows: [], coming: true }; learnGet_(ix.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; paint(); }); });
 }
+/* NOTHING MOVES UNLESS THEY CHOSE IT (owner, 3 Dec: a past paper appeared, then went): while a slice the cards in view need, or the words of
+   the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should */
+const learnComing_ = (items, shown) => { const ix = LEARN.index || {};
+  return items.some(x => { const i = (ix.at || {})[x.paper_id]; return i != null && LEARN.slices[i] && LEARN.slices[i].coming; })
+    || (shown || []).some(x => LEARN.flying.has(learnWire_(x))); };
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
 function learnWords_(shown) {
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
