@@ -42,7 +42,7 @@ function signRow_(answering) {
     + (SIGN.said ? ' <span class="pill">' + esc(SIGN.said) + '</span>' : '') + '</p>' + ROW_END_ + '<p class="chips sign-keys">'
     + '1234567890'.split('').map(d => '<button type="button" data-do="sign-digit" data-d="' + d + '">' + d + '</button>').join(' ') + '</p>';
   /* SIGNED OUT: the name box alone, saying inside it what to type; Enter (or Go) sends it, so no pill beside it does the same, and the guest
-     looks round by the site's own pills already in front of them. The language is the device's until a person signs in and chooses it in
+     looks round by the pills of the site already in front of them. The language is that of the device until a person signs in and chooses it in
      their own settings. because: form */
   return '<p class="sign-row"><input id="in-name" class="sign-box" type="text" autocomplete="username" enterkeyhint="go" placeholder="' + esc(W_('name')) + '" aria-label="' + esc(W_('name')) + '" value="' + esc(SIGN.who) + '"></p>';
 }
