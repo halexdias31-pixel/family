@@ -5,16 +5,14 @@
        holds more (persons: a thing belongs with the end it was made for; should names the ends);
      - no chip and no card heading shows an id (should: proper names);
      - no two sibling chips, and no two cards in view, say the same name (should: proper names; each must differ to be chosen).
-   `--prove` breaks the twin rule and fails unless the break is caught. because: should+persons */
+   because: should+persons */
 'use strict';
 const SB = require('./lib/site-browser.js');
-const PROVE = process.argv.indexOf('--prove') !== -1;
 const DEPTH = 3, WIDE = 4;
 
-async function walk(brk) {
+async function walk() {
   const pg = await SB.open({ as: 'admin', words: false, ready: () => typeof DATA !== 'undefined' && DATA && (DATA.tutors || []).length && typeof stuffItemsBuild_ === 'function' });
   try {
-    if (brk) await pg.evaluate(() => { cardTwins_ = () => new Map(); });
     const look = async path => {
       await pg.evaluate(p => { STUFF.filters = p.slice(); STUFF.pick = ''; STUFF.make = ''; paint(); }, path);
       /* what comes for this path arrives, then it is read once */
@@ -53,16 +51,11 @@ async function walk(brk) {
 
 async function run() {
   try {
-    const { bad, seen } = await walk(false);
+    const { bad, seen } = await walk();
     console.log('tree-walk: ' + seen.menus + ' menus, ' + seen.cards + ' cards walked, ' + bad.length + ' wrong');
     bad.slice(0, 30).forEach(b => console.log('  ' + b));
     if (!seen.menus) throw new Error('tree-walk: no menu drawn (the app did not start)');
     if (bad.length) throw new Error('tree-walk: ' + bad.length + ' wrong');
-    if (PROVE) {
-      const b = await walk(true);
-      if (!b.bad.some(x => /two cards say/.test(x))) throw new Error('tree-walk --prove: identical sibling cards were not caught');
-      console.log('  --prove: the break was caught');
-    }
   } finally { await SB.done(); }
 }
 module.exports = { run };

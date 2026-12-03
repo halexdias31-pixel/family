@@ -83,7 +83,7 @@ const facetOwn_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
   const c = facetCol_(f, x), w = f.field === 'kindLabel' ? kindSay_(x) : f.field === 'kindEnd' ? endName_(x) : x[c];
   const v = typeof w === 'string' && f.field !== 'kindLabel' ? w.split(',').map(t => t.trim()) : w;
   const l = (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String);
-  return f.primary ? l.slice(0, 1) : l; };
+  return f.primary && !Array.isArray(w) ? l.slice(0, 1) : l; }; /* a list (a paper's topics) is each of them; a record's own words, its first. because: persons */
 const facetDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field) || { field };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
    the unlinked, which keep their share order. because: word:child+word:become (should asks that a child taught grows as much as possible) */

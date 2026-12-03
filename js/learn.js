@@ -36,7 +36,8 @@ function learnRows_() {
   if (!ix) return [];
   const J = libOf_('question').joined || {}, cards = new Map((ix.cards || []).map(c => [c[J.by], c]));
   const on = r => String(r.active) !== 'False'; /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
-  const out = (ix.cards || []).filter(on).map(c => Object.assign({}, c, { kind: J.kind }));
+  /* a paper's topics, from their places in index.topics (tools/split-library.js), a list it answers whole. because: persons */
+  const out = (ix.cards || []).filter(on).map(c => Object.assign({}, c, { kind: J.kind }, c.tops ? { topics: c.tops.map(i => (ix.topics || [])[i]).filter(Boolean) } : {}));
   LEARN.books.filter(on).forEach(r => out.push(r));
   Object.values(LEARN.slices).forEach(s => (s.rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) out.push(learnJoin_(r, cards.get(r[J.by]))); }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any field its `lib_has` names (a question without its

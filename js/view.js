@@ -29,8 +29,9 @@ function nextFacet(items) {
     if (!full && Math.abs(covered - whole) > 1e-6) return;
     live.push({ facet, rank, per, size: n.size, covered, h });
   });
+  const things = c => /[a-z]Ids?$/.test(c.facet.field); /* see WHAT IT IS FOR BEFORE WHICH ONE, below. because: persons */
   scan(false);
-  if (!live.length) scan(true);
+  if (!live.some(c => !things(c))) scan(true);
   const nests = (B, A) => { if (A.size >= B.size) return false; const up = new Map();
     for (let i = 0; i < items.length; i++) { if (!B.per[i].length) continue; if (A.per[i].length !== 1) return false;
       for (const v of B.per[i]) { if (up.has(v) && up.get(v) !== A.per[i][0]) return false; up.set(v, A.per[i][0]); } }
@@ -38,7 +39,7 @@ function nextFacet(items) {
   /* WHAT IT IS FOR BEFORE WHICH ONE (owner, 3 Dec: topic before paper): a facet answered by records (its field names an id: paperId) waits
      while any facet of words (a topic, a level) still splits; a person chooses what to learn, and a paper is a thing made for that end,
      so it is chosen after it. because: persons (a thing belongs with the end it was made for) */
-  const things = c => /[a-z]Ids?$/.test(c.facet.field), words = live.filter(c => !things(c)), pool = words.length ? words : live;
+  const words = live.filter(c => !things(c)), pool = words.length ? words : live;
   const best = { all: null, some: null };
   pool.filter(B => !pool.some(A => A !== B && nests(B, A))).forEach(c => {
     const all = Math.abs(c.covered - whole) < 1e-6, score = (all ? c.h : c.h * c.covered / whole) / c.size, slot = all ? 'all' : 'some';
@@ -216,7 +217,7 @@ const cardSame_ = xs => { if (xs.length < 2) return [];
 let CARD_TWINS_ = new Map();
 const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
   xs.forEach(x => { const h = head(x); by.set(h, (by.get(h) || []).concat([x])); });
-  by.forEach((g, h) => { if (g.length < 2) return;
+  by.forEach((g, h) => { if (g.length < 2) return; /* one alone is its own name. because: should */
     const ps = [...new Set([].concat(...g.map(x => Object.keys(x))))].filter(p => fieldDef_(g[0].kind, p).unit !== 'pence' && !/pence$/i.test(p)
       && cardHides_(g[0]).indexOf(p) === -1 && g.some(x => String(x[p]) !== String(g[0][p])));
     /* the fewest fields, in order, that make every name in the group its own. because: should (fewest things) */
@@ -224,6 +225,7 @@ const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
     let n = 1; while (n < ps.length && new Set(g.map(x => say(x, n))).size < g.length) n++;
     if (ps.length) g.forEach(x => out.set(x, say(x, n))); });
   return out; };
+/* THE FACE: its heading (a twin's named further), and its times. because: should */
 const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? cardNext_(x) : [], h = cardHead_(x);
   let head = (h === 'id' ? '' : x[h]) || (x.learner ? lessonHeading_(x.learner, x.subject) : '') || kindSay_(x); /* a lesson sent without its heading is headed as the backend heads it (shared-names.js). because: persons */ /* an id is never a heading: it means nothing to a person. because: persons */
   if (same && (same.indexOf(h) !== -1 || !x[h])) { const d = Object.keys(x).filter(p => same.indexOf(p) === -1 && [].concat(hide || []).indexOf(p) === -1)
