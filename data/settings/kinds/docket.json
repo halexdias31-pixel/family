@@ -170,7 +170,6 @@
    {
     "f": "tracks",
     "type": "titles",
-    "max": 80,
     "say": "READINGS IN A BLOCK (owner, 3 Dec; because: persons): each 'step@HH:MM=planId', the plan (an id in the person's own `plans`) read at that step in the block that starts at HH:MM, one of his record's own `cycle` times (never typed here); several in one block are all read, each plan's passage worked out by time on its own (js/shared-time.js dkTrackOf_, dkMarks_). In the Ledger docket_inbox, separate them with |"
    },
    {
