@@ -182,7 +182,7 @@ const DO_ = {
   make: el => { STUFF.make = el.dataset.k; paint(); },
   unmake: () => { STUFF.make = ''; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
-  'sign-undigit': () => { if (!SIGN.busy) { SIGN.pin.pop(); paint(); } },
+  'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.splice(Number(el.dataset.i), 1); SIGN.said = ''; paint(); } }, /* that digit's ×: that digit gone. because: should (one mould) */
   allow: el => allowSet_(el),
   lang: el => { langPick_ = el.dataset.l; try { localStorage.setItem('familyLang', el.dataset.l); } catch (e) { /* no storage: this visit only */ } paint(); },
   signout: () => signOut_(),
