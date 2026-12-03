@@ -32,3 +32,4 @@ if (process.argv.includes('--prove') && !run(true).length) { console.error('writ
 const f = run(false);
 if (f.length) { console.error('writes-recorded: ' + f.join('; ')); process.exit(1); }
 console.log('writes-recorded: each signed-in write leaves one record (who, what, which thing, field names)' + (process.argv.includes('--prove') ? '; --prove caught a broken one' : ''));
+// @check --prove (tools/check.js runs it in CI)

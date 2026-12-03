@@ -332,6 +332,7 @@ function ciChecks() {
   const y = rd('.github/workflows/checks.yml'), got = new Set();
   (y.match(/node tools\/([\w-]+)\.js/g) || []).forEach(m => got.add(m.replace(/^node tools\/|\.js$/g, '')));
   const loop = /for c in ([\w\s-]+); do/.exec(y); if (loop) loop[1].trim().split(/\s+/).forEach(c => got.add(c));
+  if (got.has('check')) require('./check.js').checks(ROOT).forEach(c => got.add(c.name)); /* the runner's own list */
   if (got.has('build')) ls('tools', /\.js$/).forEach(p => { if (/^\/\* @step fast\b/m.test(rd(p))) got.add(path.basename(p, '.js')); });
   return got;
 }
@@ -373,3 +374,4 @@ function run() {
 }
 if (require.main === module) run();
 module.exports = { run, consequences, C };
+// @check (tools/check.js runs it in CI)

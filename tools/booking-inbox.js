@@ -69,3 +69,4 @@ main(module, () => {
   if (fail.length) { console.error('booking-inbox: FAIL\n  ' + fail.join('\n  ')); process.exit(1); }
   console.log('booking-inbox: ok (a row books, a clash and an unknown learner are refused and left, nothing sent)');
 });
+// @check (tools/check.js runs it in CI)

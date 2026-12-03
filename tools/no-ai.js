@@ -21,3 +21,4 @@ files.forEach(f => { const p = path.join(ROOT, f); if (!fs.existsSync(p)) return
   fs.readFileSync(p, 'utf8').split('\n').forEach((l, i) => { const m = l.match(AI); if (m) bad.push(f + ':' + (i + 1) + ' ' + m[0]); }); });
 if (bad.length) { console.log('no-ai: the site never uses AI (owner, 2 Dec); these call an AI service:\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log('no-ai: ' + files.length + ' files, no AI service called');
+// @check (tools/check.js runs it in CI)

@@ -26,3 +26,4 @@ if (process.argv.indexOf('--prove') !== -1) {
 const found = bad(M);
 if (found.length) { console.error('jobs-declared: ' + found.join('\n  ')); process.exit(1); }
 console.log('jobs-declared: ' + M.length + ' one-off job(s) and ' + ctx.$('nightlyJobs_()').length + ' nightly job(s), each with its trigger and proof');
+// @check --prove (tools/check.js runs it in CI)

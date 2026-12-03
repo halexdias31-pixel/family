@@ -192,3 +192,4 @@ if (require.main === module && process.argv.includes('--prove')) {
   if (missed.length) { console.error('css-rules --prove: wrong on ' + missed.join(', ')); process.exitCode = 1; } else console.log('css-rules --prove: every planted spacing judged right');
 }
 module.exports = { check, reveals, run, offUnit };
+// @check --prove (tools/check.js runs it in CI)

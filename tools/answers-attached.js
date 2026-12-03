@@ -31,3 +31,4 @@ const fresh = now.filter(r => r.kind === 'question' && !/^false$/i.test(String(r
 if (fresh.length && main.length && !process.argv.includes('--imported')) bad.push(fresh.length + ' active question(s) new here: ship them once their words are in the Ledger (--imported)');
 console.log('answers-attached: ' + main.length + ' rows on main, ' + now.length + ' here; ' + (bad.length ? bad.join('; ') : 'every id kept, every new question has its words'));
 process.exit(bad.length ? 1 : 0);
+// @check (tools/check.js runs it in CI)
