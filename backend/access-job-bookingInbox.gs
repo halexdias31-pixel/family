@@ -58,7 +58,7 @@ function bookingInboxRun_() {
       out = postAddLesson_({ personId: S(me.person_id), learnerId: S(L.p.person_id), tutorId: S(T.p.person_id), subject, level,
         placeId, start, minutes: txt('minutes'), rrule: rr.replace(/^RRULE:/i, ''), end: txt('end') }, 'addLesson', Date.now(), true);
       if (out && typeof out.getContent === 'function') { try { out = JSON.parse(out.getContent()); } catch (e) { out = { error: 'no answer' }; } }
-      if (!out || !out.success) why.push(S(out && out.error) || 'not booked');
+      if (!out || !out.success) why.push(S(out && out.error) || 'not booked'); // because: persons (the keeper reads why a row was left)
     }
     if (why.length) { said.push('row ' + (i + 2) + ': ' + why.join('; ')); if (col('result') >= 0) ib.getRange(i + 2, col('result') + 1).setValue(why.join('; ')); return; }
     done.push(i);
