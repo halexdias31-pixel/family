@@ -6,14 +6,13 @@
 'use strict';
 const { main } = require('./lib/gen.js');
 const SB = require('./lib/site-browser.js');
-const ENGINE = process.env.SIGN_ENGINE || 'webkit';   /* the iPhone's own engine; CI installs it beside chromium */
 const WHO = 'zz-walk-nobody';
 const ready = () => typeof signWho_ === 'function' && !!document.getElementById('in-name');
 
 async function walk(leave, brk) {
   const posted = [];
   let err = '';
-  const pg = await SB.open({ as: 'none', ready, engine: ENGINE, answer: q => { posted.push(q);
+  const pg = await SB.open({ as: 'none', ready, answer: q => { posted.push(q);
     return q && q.action === 'verifyLogin' ? (q.probe ? { success: false, probe: true, known: true } : { success: false, why: 'wrong', error: 'Wrong PIN' }) : null; } });
   try {
     if (brk) await pg.evaluate(brk);
@@ -42,7 +41,7 @@ async function walk(leave, brk) {
    As admin, paint() must run without throwing and show the first question; then, signed out, a right PIN must leave the keypad. */
 async function home(brk) {
   const bad = [];
-  let pg = await SB.open({ as: 'admin', engine: ENGINE });
+  let pg = await SB.open({ as: 'admin' });
   try {
     if (brk) await pg.evaluate(brk);
     const r = await pg.evaluate(() => { try { paint(); } catch (e) { return 'paint threw: ' + e.message; }
@@ -50,7 +49,7 @@ async function home(brk) {
     if (r) bad.push('signed in as admin: ' + r);
   } finally { await pg.close(); }
   const U = SB.USERS.admin;
-  pg = await SB.open({ as: 'none', ready, engine: ENGINE, answer: q => (q && q.action === 'verifyLogin' ? (q.probe ? { success: false, probe: true, known: true } : Object.assign({ success: true }, U, { user: U })) : null) });
+  pg = await SB.open({ as: 'none', ready, answer: q => (q && q.action === 'verifyLogin' ? (q.probe ? { success: false, probe: true, known: true } : Object.assign({ success: true }, U, { user: U })) : null) });
   try {
     if (brk) await pg.evaluate(brk);
     await pg.evaluate(() => { const b = document.getElementById('banner'); if (b) b.classList.add('hidden'); });

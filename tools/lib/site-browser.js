@@ -1,8 +1,8 @@
 /* @family. — tools/lib/site-browser.js THE SITE ON A PHONE (UNIFY NEXT 1, 22 Nov): the served site (index.html, the bundles, the library with its
    words where this machine has them, tools/lib/payload.json as the backend's answer) opened on an iPhone 13, signed in as a role, its doors tapped.
    Every check that looks at the site in a browser takes it from here (tools/one-helper.js fails a hand-rolled server or launch).
-   ONE SERVER AND ONE BROWSER PER ENGINE: tools/build.js calls share() first, and every browser check in the build reuses them (each page in its
-   own fresh context, so no check sees another's storage); closeAll() at the end. Run alone, a check's done() closes what it opened. */
+   ONE SERVER: tools/build.js calls share() first, and every check in the build reuses it (each page its own jsdom window, so no check sees
+   another's storage); closeAll() at the end. Run alone, a check's done() closes what it opened. */
 'use strict';
 const fs = require('fs'), http = require('http'), path = require('path');
 const { ROOT } = require('./gen.js');
@@ -19,7 +19,6 @@ const USERS = {
 };
 
 let shared = false, srv = null, base = '';
-const engines = {};
 
 /* THE STATIC SERVER, on a free port. */
 function serve() {
@@ -38,54 +37,103 @@ function serve() {
   return new Promise(ok => srv.listen(0, '127.0.0.1', () => { base = 'http://localhost:' + srv.address().port; ok(base); }));
 }
 
-/* ONE BROWSER PER ENGINE ('chromium', 'webkit'); a failed launch throws, and is tried again next time. */
-function browser(name) {
-  const n = name || 'chromium';
-  if (!engines[n]) engines[n] = require('playwright')[n].launch().catch(e => { delete engines[n]; throw e; });
-  return engines[n];
+/* NO BROWSER (owner, 30 Nov: no browser checks): the page is jsdom, the code the phone runs, with the few things a finger and a keyboard do
+   (tap, type, Enter, leaving a box) done as their DOM events; nothing to install. `engine` is kept for callers and ignored. */
+const browser = () => Promise.resolve(null);
+const wait = ms => new Promise(o => setTimeout(o, ms));
+async function poll(fn, timeout, every) {
+  const t0 = Date.now();
+  for (;;) { let v; try { v = await fn(); } catch (e) { v = false; } if (v) return v;
+    if (Date.now() - t0 > timeout) throw new Error('timed out after ' + timeout + 'ms'); await wait(every || 100); }
 }
 
-/* open(opts): a fresh iPhone 13 page on the site, signed in, the backend answering `payload`.
+/* THE PAGE: a Playwright-shaped handle on one jsdom window. */
+function page(dom, net) {
+  const w = dom.window, d = w.document;
+  const call = (fn, arg) => w.eval('(' + fn.toString() + ')(' + (arg === undefined ? '' : JSON.stringify(arg)) + ')');
+  const shown = el => { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { if (e.hidden || e.classList.contains('hidden')) return false;
+    try { if (w.getComputedStyle(e).display === 'none') return false; } catch (x) {} } return true; };
+  const ev = (el, T, type, o) => el.dispatchEvent(new w[T](type, Object.assign({ bubbles: true, cancelable: true, composed: true }, o || {})));
+  const tapEl = el => { ev(el, 'PointerEvent' in w ? 'PointerEvent' : 'MouseEvent', 'pointerdown'); ev(el, 'MouseEvent', 'mousedown');
+    if (typeof el.focus === 'function') el.focus(); ev(el, 'PointerEvent' in w ? 'PointerEvent' : 'MouseEvent', 'pointerup'); ev(el, 'MouseEvent', 'mouseup'); el.click(); };
+  const handle = find => ({ first: () => handle(() => find().slice(0, 1)), count: async () => find().length,
+    tap: async o => { const el = await poll(() => find()[0], (o && o.timeout) || 8000); tapEl(el); },
+    click: async o => { const el = await poll(() => find().filter(shown)[0], (o && o.timeout) || 8000); tapEl(el); },
+    focus: async o => { const el = await poll(() => find()[0], (o && o.timeout) || 8000); el.focus(); },
+    locator: () => handle(() => find().filter(shown)) });
+  const key = (type, k) => { const el = d.activeElement || d.body;
+    return ev(el, 'KeyboardEvent', type, { key: k, code: k.length === 1 ? 'Key' + k.toUpperCase() : k, keyCode: k === 'Enter' ? 13 : k.charCodeAt(0) }); };
+  return {
+    evaluate: async (fn, arg) => call(fn, arg),
+    waitForFunction: (fn, arg, o) => poll(() => call(fn, arg), (o && o.timeout) || 30000, (o && o.polling) || 100),
+    waitForTimeout: ms => wait(ms),
+    waitForLoadState: (s, o) => poll(async () => { if (net.n) return false; await wait(500); return !net.n; }, (o && o.timeout) || 30000),
+    locator: sel => handle(() => [...d.querySelectorAll(sel)]),
+    getByText: t => handle(() => [...d.body.querySelectorAll('*')].filter(e => (e.textContent || '').trim() === t && ![...e.children].some(c => (c.textContent || '').trim() === t))),
+    keyboard: {
+      type: async text => { for (const ch of text) { const el = d.activeElement; if (key('keydown', ch) && el && 'value' in el) { key('keypress', ch); el.value += ch;
+        ev(el, 'InputEvent', 'input', { data: ch, inputType: 'insertText' }); } key('keyup', ch); } },
+      press: async k => { const el = d.activeElement; const go = key('keydown', k); if (go) key('keypress', k);
+        if (go && k === 'Enter' && el && 'value' in el && el.value !== el._sbWas) { el._sbWas = el.value; ev(el, 'Event', 'change'); } key('keyup', k); },
+    },
+    close: async () => { try { w.close(); } catch (e) {} },
+  };
+}
+
+/* open(opts): a fresh phone-sized page on the site, signed in, the backend answering `payload`.
    as        a USERS role (admin), or user: an account of its own
    at        the address after the site root ('' or '?card=...')
    ready     a predicate run in the page until true (default: DATA has tutors); ready:false waits for nothing
    settle    ms to wait once ready (1500)
    words     false: the library without its words (the repository's files)
-   desk      true: a 1280x800 desk window, not a phone
-   answer    q => object|null: the backend's answer to one call, by its body (else the payload) */
+   answer    q => object|null: the backend's answer to one call, by its body (else the payload)
+   show      the library switch flipped in every script;  js  every script as this check rewrites it */
 async function open(opts) {
-  const o = opts || {}, { devices } = require('playwright');
+  const o = opts || {}, { JSDOM, ResourceLoader, VirtualConsole } = require('jsdom');
   await serve();
-  const b = await browser(o.engine);
-  const c = await b.newContext({ ...(o.desk ? { viewport: { width: 1280, height: 800 } } : devices['iPhone 13']), ...(o.dark ? { colorScheme: 'dark' } : {}) });
+  const body = o.payload || PAYLOAD();
+  const net = { n: 0 };
+  const rewrite = t => { if (o.show) t = t.replace(/"library":\{"show":("[^"]*"|\[[^\]]*\])\}/g, '"library":{"show":' + JSON.stringify(o.show) + '}'); return o.js ? o.js(t) : t; };
+  class Loader extends ResourceLoader {
+    fetch(url, op) { const p = super.fetch(url, op); if (!p || !/\.js(\?|$)/.test(url) || !(o.show || o.js)) return p;
+      const q = p.then(b => Buffer.from(rewrite(b.toString()))); q.abort = () => p.abort && p.abort(); return q; }
+  }
+  const vc = new VirtualConsole();
+  const user = o.as === 'none' ? null : (o.user || USERS[o.as || 'admin']);
+  const dom = await JSDOM.fromURL(base + (o.words === false ? '/plain/' : '/') + (o.at || ''), {
+    runScripts: 'dangerously', resources: new Loader(), pretendToBeVisual: true, virtualConsole: vc,
+    beforeParse: w => {
+      if (user) try { w.localStorage.setItem('familyUser', JSON.stringify(user)); } catch (e) {}
+      Object.defineProperty(w.HTMLElement.prototype, 'innerText', { configurable: true, get() { const c = this.cloneNode(true);
+        c.querySelectorAll('script,style').forEach(x => x.remove()); return c.textContent; }, set(v) { this.textContent = v; } });
+      w.matchMedia = w.matchMedia || (q => ({ matches: !!o.dark && /dark/.test(q), media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
+      w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = function () {};
+      ['IntersectionObserver', 'ResizeObserver'].forEach(n => { if (!w[n]) w[n] = class { observe() {} unobserve() {} disconnect() {} }; });
+      Object.defineProperty(w, 'innerWidth', { configurable: true, value: o.desk ? 1280 : 390 }); Object.defineProperty(w, 'innerHeight', { configurable: true, value: o.desk ? 800 : 844 });
+      /* LEAVING A BOX FIRES change, as a phone does when its value changed while it held the focus. */
+      w.document.addEventListener('focusin', e => { if (e.target && 'value' in e.target) e.target._sbWas = e.target.value; }, true);
+      w.document.addEventListener('focusout', e => { const t = e.target; if (t && 'value' in t && t.value !== t._sbWas) { t._sbWas = t.value;
+        t.dispatchEvent(new w.Event('change', { bubbles: true })); } }, true);
+      w.fetch = (u, op) => { const url = new URL(String(u && u.url || u), w.location.href).href; net.n++;
+        /* the answer as the page's own objects (its JSON.parse), so `instanceof` inside the page holds */
+        const fin = r => { net.n--; const t = r.text(); return { ok: r.ok, status: r.status, headers: r.headers, text: () => t, json: () => t.then(x => w.JSON.parse(x)) }; };
+        if (/script\.google\.com/.test(url)) { let a = null;
+          if (o.answer) try { a = o.answer(JSON.parse((op && op.body) || '{}')); } catch (e) { a = null; }
+          return Promise.resolve(fin(new Response(a ? JSON.stringify(a) : body, { status: 200, headers: { 'content-type': 'application/json' } }))); }
+        return fetch(url, op && { method: op.method, body: op.body }).then(fin, e => { fin(); throw e; }); };
+    },
+  });
+  const pg = page(dom, net);
   try {
-    const pg = await c.newPage();
-    /* `as: 'none'` is nobody signed in: the welcome screen */
-    if (o.as !== 'none') await pg.addInitScript(u => { try { localStorage.setItem('familyUser', JSON.stringify(u)); } catch (e) {} }, o.user || USERS[o.as || 'admin']);
-    const body = o.payload || PAYLOAD();
-    /* `answer(q)`: a check's own reply to one call (q the request's JSON body), else the payload. */
-    await pg.route(/script\.google\.com/, r => { let a = null;
-      if (o.answer) try { a = o.answer(JSON.parse(r.request().postData() || '{}')); } catch (e) { a = null; }
-      return r.fulfill({ status: 200, contentType: 'application/json', body: a ? JSON.stringify(a) : body }); });
-    /* `show: 'all'` (owner, 26 Nov): the library switch (settings.json `library.show`) flipped off in this page from its first script, for a check
-       whose sample is a question kept but not listed (the old papers' drawing, marking and cards still work, for history and for the day it returns). */
-    if (o.show) await pg.route(/\.js(\?|$)/, async r => { const res = await r.fetch(); const t = await res.text();
-      return r.fulfill({ response: res, body: t.replace(/"library":\{"show":("[^"]*"|\[[^\]]*\])\}/g, '"library":{"show":' + JSON.stringify(o.show) + '}') }); });
-    /* `js(text)`: every script as this check rewrites it (tools/black-screen.js: the page built from no facts). */
-    if (o.js) await pg.route(/\.js(\?|$)/, async r => { const res = await r.fetch(); return r.fulfill({ response: res, body: o.js(await res.text()) }); });
-    await pg.goto(base + (o.words === false ? '/plain/' : '/') + (o.at || ''));
     if (o.ready !== false) await pg.waitForFunction(o.ready || (() => typeof DATA !== 'undefined' && DATA && (DATA.tutors || []).length), null, { timeout: o.timeout || 90000 });
-    /* AND THE LATE FILES IN (25 Nov): the texts, the Bible and the rest arrive after DATA, and each repaints the open column for half a second
-       to a second -- a tap made meanwhile waited for a button that kept being drawn again, and missed (one-card's doors came back empty).
-       Opened is settled: no request left, and no repaint still due. */
+    /* AND THE LATE FILES IN (25 Nov): opened is settled: no request left, and no repaint still due. */
     if (o.ready !== false) {
       await pg.waitForLoadState('networkidle', { timeout: 60000 }).catch(() => {});
       await pg.waitForFunction(() => typeof WRITING_PAINT === 'undefined' || !WRITING_PAINT, null, { timeout: 30000 }).catch(() => {});
     }
     await pg.waitForTimeout(o.settle == null ? 1500 : o.settle);
-    pg.close = () => c.close();
     return pg;
-  } catch (e) { await c.close(); throw e; }
+  } catch (e) { await pg.close(); throw e; }
 }
 
 /* A TAP AS A FINGER MAKES IT: the visible words, then a breath; a door with no such step is no failure. */
@@ -109,12 +157,7 @@ async function pool(todo, n, fn) {
 }
 
 const share = () => { shared = true; };
-async function closeAll() {
-  const bs = await Promise.all(Object.keys(engines).map(n => engines[n].catch(() => null)));
-  Object.keys(engines).forEach(n => delete engines[n]);
-  await Promise.all(bs.filter(Boolean).map(b => b.close().catch(() => {})));
-  if (srv) { srv.close(); srv = null; }
-}
+async function closeAll() { if (srv) { srv.close(); srv = null; } }
 /* A CHECK'S LAST LINE: alone, it closes what it opened; in the build, the build does. */
 const done = () => (shared ? Promise.resolve() : closeAll());
 
