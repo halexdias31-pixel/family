@@ -119,9 +119,9 @@ function servesOf(K, end, roles) {
     out[r] = ENDS.concat('offer', 'exchange').filter(e => s.has(e)); });
   return out;
 }
-/* THE KINDS THE FACT `holds` NAMES: in its first sentence, after its colon, each `;`-part's first word after a/an/the. because: holds */
+/* THE KINDS THE FACT `site` NAMES IN ITS PART holds: in its first sentence, after its colon, each `;`-part's first word after a/an/the. because: site.holds */
 function holdsKinds() {
-  const says = String((JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8')).holds || {}).says || ''), i = says.indexOf(':');
+  const says = String((JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8')).site || {}).says || ''), i = says.indexOf(':');
   return i < 0 ? [] : says.slice(i + 1).replace(/\([^()]*\)/g, '').split('. ')[0].replace(/\([^()]*\)/g, '').split(/;|, and |\.\s/).map(x => (/^\s*(?:and\s+)?(?:a|an|the)\s+([a-z]+)/i.exec(x) || [])[1]).filter(Boolean).map(w => w.toLowerCase());
 }
 function run() {
@@ -146,12 +146,12 @@ function run() {
   Object.keys(j.kinds).forEach(k => { const K = j.kinds[k]; if (typeof K.shape === 'string' && K.shape !== 'Card') bad.push(k + ': shape ' + K.shape + ' is not the one card (Card)');
     if (K.shape && BODIES.indexOf(K.bodyAs) < 0) bad.push(k + ': bodyAs ' + K.bodyAs + ' is not one of ' + BODIES.join(', ')); });
   /* EACH KIND IS ONE THE FACTS NAME (fact `holds`, owner 3 Dec): the site holds only the kinds of thing that fact lists, each for its goal; a
-     kind says which in its `is`, and a kind whose `is` the fact does not list fails. because: holds */
+     kind says which in its `is`, and a kind whose `is` the fact does not list fails. because: site.holds */
   const HOLDS = holdsKinds();
   Object.keys(j.kinds).forEach(k => { const w = (j.kinds[k] || {}).is; if (HOLDS.indexOf(w) < 0) bad.push(k + ': is ' + JSON.stringify(w) + ', no kind the fact `holds` names (' + HOLDS.join(', ') + ')'); });
   /* ONE RECORD SHAPE (fact `holds`: each thing has the same parts, its words, the goal it is for, those it is for, and a time if it has one): every
      kind says its goal (`is`) and those it is for (`audience`), and no kind keeps two columns for one shared part (two names, or two times): the
-     shared one says it. because: holds (the site holds things of these kinds only) */
+     shared one says it. because: site.holds (the site holds things of these kinds only) */
   const PART = { words: ['name', 'title', 'heading', 'label'], time: ['start', 'date', 'at', 'when', 'time', 'datetime', 'starts'] };
   Object.keys(j.kinds).forEach(k => { const K = j.kinds[k] || {}, cols = [].concat((K.sheet || {}).columns || []);
     if (!('audience' in K)) bad.push(k + ': says no one it is for (`audience`), a part every thing has (holds)');

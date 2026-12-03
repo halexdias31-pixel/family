@@ -1,5 +1,5 @@
 {
- "is": "material",
+ "is": "thing",
  "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "compass"},
  "facets": [
   {"field": "mMake", "label": "brand", "read": {"by": "mech", "col": "mMake"}, "sort_order": 24.582, "note": "ONE BRAND (UNIFY AFTER 3, 23 Nov): a car's brand (a part answers the brands it fits); was mMake and shopBrand", "active": true},

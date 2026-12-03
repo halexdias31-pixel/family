@@ -512,7 +512,7 @@ function ageRefusal_(me, asked) {
 
 
 /* ---------- HOW LONG A SESSION IS — `ageRefusal_`'S RULE FOR THE OTHER RANGE ON THE CARD § */
-/* because: number (a session's hours are a number) */
+/* because: world (a session's hours are a number) */
 function hoursRank_(v) {
   const s = S(v);
   if (!s) return null;

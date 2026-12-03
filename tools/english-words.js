@@ -218,7 +218,7 @@ const bal = p => { let d = 0; for (const ch of p) { if (ch === '“') d++; else 
 /* a sentence that does not close a quotation it did not open (a passage starts at one) */
 const opensFirst = x => { const c = x.indexOf('”'), o = x.indexOf('“'); return c < 0 || (o >= 0 && o < c); };
 const LENGTHS = 'data/settings/curriculum/uk/sources/english-extract-lengths.json';
-/* a stage's number is the one its name gives (KS1…KS3); the stage named without one (GCSE) is the next after them, not a typed 1..4. because: number */
+/* a stage's number is the one its name gives (KS1…KS3); the stage named without one (GCSE) is the next after them, not a typed 1..4. because: world */
 const stageNums = names => { const num = s => +(/\d+/.exec(s) || [0])[0], top = Math.max(...names.map(num));
   return Object.fromEntries(names.map(s => [s, num(s) || top + 1])); };
 function passages() {

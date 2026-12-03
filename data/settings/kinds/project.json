@@ -1,5 +1,5 @@
 {
- "is": "material",
+ "is": "thing",
  "verbs": {"save": {"roles": ["admin"]}, "delete": {"roles": []}},
  "tier": "core",
  "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "spark"},
