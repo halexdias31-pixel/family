@@ -80,7 +80,7 @@ function dkOccur_(it, from, to) {
   const N = Math.floor(+it.every);
   if (!gap && N >= 1) { /* EVERY N PARTS (dkEvery_): each part's start from the start's own part, every Nth kept. */
     const d0 = Math.floor(s / DK_DAY_MIN), P = DK_CYCLE.map(h => +h.slice(0, 2) * 60 + +h.slice(3, 5)), L = P.length, c0 = Math.max(0, P.filter(x => x <= s - d0 * DK_DAY_MIN).length - 1);
-    for (let j = 0; j < 400 * L; j += N) { const m = (d0 + Math.floor((c0 + j) / L)) * DK_DAY_MIN + P[(c0 + j) % L]; if (m > far) break; keep(m); } }
+    for (let j = 0, m = s; m <= far; j += N) { m = (d0 + Math.floor((c0 + j) / L)) * DK_DAY_MIN + P[(c0 + j) % L]; if (m <= far) keep(m); } }
   else if (!gap) keep(s);
   else {
     const d0 = Math.floor(s / DK_DAY_MIN), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * DK_DAY_MIN, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
@@ -289,21 +289,21 @@ function dkSay_(m) {
    picking; `words` (stored as `title`) is the only free text. [name, stored field, type]. A task's set of persons is `people` (person ids);
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the keeper sees every
    lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should+persons */
-const DK_TYPED = [['words', 'title', 'words'], ['date', 'date', 'date'], ['time', 'time', 'time'], ['minutes', 'minutes', 'minutes'], ['repeat', 'every', 'every'],
-  ['people', 'people', 'people'], ['place', 'placeId', 'place'], ['list', 'list', 'list'], ['link', 'link', 'link'], ['subject', 'subject', 'pick'], ['level', 'level', 'pick']];
+const dkTypedOf_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).fields || [])
+  .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, read from docket.json (`typed`, `as`). because: should+persons */
 const DK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),
   date: v => /^\d{4}-\d\d-\d\d$/.test(String(v)), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)),
-  minutes: v => Number.isInteger(+v) && +v >= 0 && +v <= 1440 && String(v).trim() !== '', every: v => Number.isInteger(+v) && +v >= 1,
+  minutes: v => Number.isInteger(+v) && +v >= 0 && +v <= DK_DAY_MIN && String(v).trim() !== '', every: v => Number.isInteger(+v) && +v >= 1,
   people: v => Array.isArray(v) && v.length > 0 && v.every(x => /^[A-Za-z]+\d+$/.test(String(x))), place: v => /^[\w-]{1,40}$/.test(String(v)),
   list: v => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && !!x.trim()), link: v => /^https?:\/\/\S+$/.test(String(v)),
   pick: v => /^[\w-]{1,40}$/.test(String(v)) };
 /* A FIELD HOLDS ONLY ITS TYPE: the typed fields of `it` that do not ([name, why]). because: should (one sense only) */
-const dkTypeBad_ = it => DK_TYPED.filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !DK_TYPE_OK[ty](it[f])).map(([n]) => n);
-/* THE PILL SHOWS EVERY FILLED FIELD: its words, then each other field filled, in DK_TYPED order (the list's item for now, the place's name). */
+const dkTypeBad_ = it => dkTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !DK_TYPE_OK[ty](it[f])).map(([n]) => n);
+/* THE PILL SHOWS EVERY FILLED FIELD: its words, then each other field filled, in docket.json order (the list's item for now, the place's name). */
 function dkPillText_(it, now, names) {
   const nm = names || {}, o = dkOption_(it, now), out = [String(it.title || '') || 'Untitled'];
-  DK_TYPED.forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return;
+  dkTypedOf_().forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return;
     out.push(n === 'list' ? o : n === 'minutes' ? v + ' min' : n === 'repeat' ? 'every ' + v : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); });
   return out.filter(Boolean).join(' · ');
 }
@@ -332,6 +332,6 @@ function dkTyped_(it) {
   ['course', 'before'].forEach(f => { if (x[f] == null || x[f] === '' || (Array.isArray(x[f]) && !x[f].length)) { delete x[f]; return; } const v = Array.isArray(x[f]) ? x[f].join(', ') : String(x[f]); words.push(f + ' ' + v); left.push(f + ' "' + v + '"'); delete x[f]; });
   let w = words.filter(Boolean).join(' — '); const u = url.exec(w); if (u) { if (!x.link) x.link = u[0]; w = w.replace(url, '').replace(/\s+/g, ' ').trim(); }
   x.title = w;
-  DK_TYPED.forEach(([nm, f]) => { if (nm !== 'words' && x[f] != null && x[f] !== '' && !DK_TYPE_OK[DK_TYPED.find(d => d[1] === f)[2]](x[f])) { left.push(nm + ' "' + x[f] + '" is not a ' + nm); delete x[f]; } });
+  dkTypedOf_().forEach(([nm, f]) => { if (nm !== 'words' && x[f] != null && x[f] !== '' && !DK_TYPE_OK[dkTypedOf_().find(d => d[1] === f)[2]](x[f])) { left.push(nm + ' "' + x[f] + '" is not a ' + nm); delete x[f]; } });
   return { task: x, left };
 }

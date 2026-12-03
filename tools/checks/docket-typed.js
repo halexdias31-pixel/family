@@ -1,5 +1,5 @@
 /* @family. — tools/checks/docket-typed.js ONE TASK KIND (owner, 3 Dec), on a neutral fixture through js/shared-time.js: every typed field
-   (DK_TYPED) is a field of docket.json and shows on the pill when filled; a field holds only its type (dkTypeBad_); the old form moves into
+   (dkTypedOf_) is a field of docket.json and shows on the pill when filled; a field holds only its type (dkTypeBad_); the old form moves into
    the typed fields (dkTyped_) with what does not parse kept as words and named; one repeat rule (every N parts; 8h, daily, weekly read as
    1, 3, 21); one list rule (the next item each time it comes back); one order (fixed times at their time, the rest as stored); no done flag
    (done is the person's tap records). Run in-process by tools/check.js, which first plants each break and fails unless caught. because: should+persons */
@@ -10,7 +10,8 @@ const NOW = '2026-12-03 13:00';
 const FULL = { title: 'Essay', date: '2026-12-04', time: '23:59', minutes: 30, every: 3, people: ['P1', 'P2'], placeId: 'pl1', list: ['one', 'two'], link: 'https://example.org/a', subject: 'maths', level: 'gcse', start: '2026-12-01T06:00' };
 function judge(f) {
   const out = [], K = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/settings/kinds/docket.json'), 'utf8')), have = K.list.fields.map(x => x.f);
-  f.DK_TYPED.forEach(([n, fld]) => { if (have.indexOf(fld) < 0) out.push('typed field ' + n + ' is not a docket field'); });
+  f.dkTypedOf_().forEach(([n, fld]) => { if (have.indexOf(fld) < 0) out.push('typed field ' + n + ' is not a docket field'); });
+  if (f.dkTypedOf_().length !== 11) out.push('not eleven typed fields');
   if (have.indexOf('done') >= 0) out.push('a done flag is stored');
   f.dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });
   const pill = f.dkPillText_(FULL, NOW, { pl1: 'Hall' });
@@ -33,7 +34,7 @@ function judge(f) {
   if (f.dkOrder_(it, [0, 1, 2, 3], NOW).map(i => it[i].title).join() !== 'early,b,a,late') out.push('not one order: ' + f.dkOrder_(it, [0, 1, 2, 3], NOW).map(i => it[i].title).join());
   return out;
 }
-const NAMES = ['DK_TYPED', 'dkCycleSet_', 'dkPillText_', 'dkTypeBad_', 'dkTyped_', 'dkEvery_', 'dkOption_', 'dkOrder_'];
+const NAMES = ['dkTypedOf_', 'dkCycleSet_', 'dkPillText_', 'dkTypeBad_', 'dkTyped_', 'dkEvery_', 'dkOption_', 'dkOrder_'];
 module.exports = {
   run: (text, tracked, plant) => {
     if (!V) { const vm = require('../lib/backend-vm.js').load(); V = {}; NAMES.forEach(n => { V[n] = vm.$(n); }); }
@@ -41,6 +42,7 @@ module.exports = {
   },
   breaks: [
     { what: 'a field missing from the pill', fn: f => Object.assign({}, f, { dkPillText_: (it, now, n) => f.dkPillText_(Object.assign({}, it, { link: '' }), now, n) }) },
+    { what: 'a typed field dropped', fn: f => Object.assign({}, f, { dkTypedOf_: () => f.dkTypedOf_().slice(1) }) },
     { what: 'any type passes', fn: f => Object.assign({}, f, { dkTypeBad_: () => [] }) },
     { what: 'a note dropped', fn: f => Object.assign({}, f, { dkTyped_: x => { const y = Object.assign({}, x); delete y.note; return f.dkTyped_(y); } }) },
     { what: 'daily as every part', fn: f => Object.assign({}, f, { dkEvery_: x => (x && x.repeat === 'daily' ? 1 : f.dkEvery_(x)) }) },

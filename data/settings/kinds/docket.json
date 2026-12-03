@@ -85,21 +85,21 @@
   },
   "fields": [
    { "f": "id", "type": "text", "max": 40, "say": "the item's id (S4, 30 Nov): made once (js/map.js dkNewId_), never its place in the list" }, {
-    "f": "title", "given_by": "person",
+    "f": "title", "typed": "words", "as": "words", "given_by": "person",
     "type": "text",
     "max": 300
    },
    {
-    "f": "date",
+    "f": "date", "typed": "date", "as": "date",
     "type": "date"
    },
-   { "f": "time", "type": "time", "say": "TYPED FIELDS (owner, 3 Dec; because: should+persons): one task kind, the same fields on every task, each one type, entered by picking (js/shared-time.js DK_TYPED; `title` is its words, the only free text). time: its fixed time, HH:MM" },
-   { "f": "every", "type": "number", "min": 1, "max": 10000, "say": "ONE REPEAT RULE (owner, 3 Dec; because: should+persons): it comes back every N parts of the person's day (N=1 every part, 3 daily, 21 weekly; never-ending is N=1 with no end); replaces repeat, again and rrule (js/shared-time.js dkEvery_)" },
-   { "f": "people", "type": "titles", "max": 40, "say": "ITS SET OF PERSONS (owner, 3 Dec; because: should+persons): person ids; none is its owner alone" },
-   { "f": "list", "type": "titles", "max": 300, "say": "ONE LIST RULE (owner, 3 Dec; because: should+persons): each time it comes back it shows the next item (js/shared-time.js dkOption_); replaces options" },
-   { "f": "link", "type": "text", "max": 300, "say": "a URL (https://...)" },
-   { "f": "subject", "type": "text", "max": 40, "say": "a lesson's subject, picked from the subject records (its id)" },
-   { "f": "level", "type": "text", "max": 40, "say": "a lesson's level, picked from the subject's levels (its id)" },
+   { "f": "time", "typed": "time", "as": "time", "type": "time", "say": "TYPED FIELDS (owner, 3 Dec; because: should+persons): one task kind, the same fields on every task, each one type, entered by picking (js/shared-time.js DK_TYPED; `title` is its words, the only free text). time: its fixed time, HH:MM" },
+   { "f": "every", "typed": "every", "as": "repeat", "type": "number", "min": 1, "max": 10000, "say": "ONE REPEAT RULE (owner, 3 Dec; because: should+persons): it comes back every N parts of the person's day (N=1 every part, 3 daily, 21 weekly; never-ending is N=1 with no end); replaces repeat, again and rrule (js/shared-time.js dkEvery_)" },
+   { "f": "people", "typed": "people", "as": "people", "type": "titles", "max": 40, "say": "ITS SET OF PERSONS (owner, 3 Dec; because: should+persons): person ids; none is its owner alone" },
+   { "f": "list", "typed": "list", "as": "list", "type": "titles", "max": 300, "say": "ONE LIST RULE (owner, 3 Dec; because: should+persons): each time it comes back it shows the next item (js/shared-time.js dkOption_); replaces options" },
+   { "f": "link", "typed": "link", "as": "link", "type": "text", "max": 300, "say": "a URL (https://...)" },
+   { "f": "subject", "typed": "pick", "as": "subject", "type": "text", "max": 40, "say": "a lesson's subject, picked from the subject records (its id)" },
+   { "f": "level", "typed": "pick", "as": "level", "type": "text", "max": 40, "say": "a lesson's level, picked from the subject's levels (its id)" },
    {
     "f": "repeat", "rule": true,
     "type": "choice",
@@ -117,7 +117,7 @@
     "say": "minutes it runs by itself once started (owner, 25 Nov night: the one hidden number); the plan starts the longest first (js/map.js dkSort_)"
    },
    {
-    "f": "minutes",
+    "f": "minutes", "typed": "minutes", "as": "minutes",
     "type": "number",
     "min": 0,
     "max": 1440,
@@ -239,7 +239,7 @@
     "say": "a lesson's learners, person ids (owner, 28 Nov: siblings share one lesson)"
    },
    {
-    "f": "placeId",
+    "f": "placeId", "typed": "place", "as": "place",
     "type": "text",
     "max": 40,
     "say": "a lesson's place, one private record of the list's places"
