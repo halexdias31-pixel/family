@@ -163,28 +163,33 @@ function paint() {
   /* THE SITE'S NAME only where a person meets it, signed out and not answering; once signed in, or at work on a question, they know where they are. because: word:notice (notices only a few things at once; does one thing now) */
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = !!USER;
   const dk = !picked && listed ? /^(<p class="chips">[\s\S]*?<\/p>)([\s\S]*)$/.exec(dkListPart_(items)) || ['', '', ''] : ['', '', ''];
-  s.innerHTML = oneRow_([signRow_(false)]
+  s.innerHTML = oneRow_([]
     .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + ' ×</button>'))
-    .concat(allowsPart_())
     /* THE CHOSEN RECORD IS A PILL, filled, ×: the view is that one record and what follows from it. because: word:choice */
-    .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + ' ×</button>', card_(picked, [], false, true)] : [])
+    .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + ' ×</button>'] : [])
+    /* THE PATH (form): what is chosen stands first, in the order chosen, then the waiting pill; the next choices are the row below. because: form */
+    .concat(!USER && SIGN.step === 'pin' ? [] : [waitPill_()], ROW_END_)
+    .concat(picked ? [card_(picked, [], false, true), ROW_END_] : [])
     /* THE NEXT CHOICE'S PILLS, after the chosen ones in the same row; no marks over them say what they are (form). because: form */
     .concat(!picked && f && !coming ? rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>') : [])
+    /* WHO IS HERE (signing in, their own settings) is another end, its own row after what the site is for. because: form */
+    .concat(ROW_END_, allowsPart_(), ROW_END_, signRow_(false), ROW_END_)
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     .concat(!picked && listed ? [dk[1]].concat([...new Set(items.map(x => x.kind))].map(newPart_), dk[2]) : [])
     .concat(picked || coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
     .concat(picked || coming ? [] : shown.map(x => card_(x, same))));
 }
-/* ONE ROW THAT RUNS ON (form: all the things a person can choose in a place, at once, in one row): every part that is only pills joins the one
-   row, in order; a part with more than pills (a card's words, a typing box) ends the row and stands as itself, and a new row starts after it. because: form */
-const PILLS_ONLY_ = /^(?:\s|<p class="[^"]*\b(?:chips|sign-row)\b[^"]*">(?:(?!<\/?p\b|<input|<label)[\s\S])*<\/p>|<button\b(?:(?!<\/?button\b)[\s\S])*<\/button>|<article class="card"><p class="chips">(?:(?!<\/?p\b)[\s\S])*<\/p><\/article>)*$/;
+/* ONE ROW PER END (form): the pills made for one end join one row that runs on, in order; ROW_END_ between parts made for different ends
+   starts a new row; a part with more than pills (a card's words, a typing box) ends the row and stands as itself. because: form */
+const ROW_END_ = '\u0000';
+const PILLS_ONLY_ = /^(?:\s|<p class="[^"]*\b(?:chips|sign-row)\b[^"]*">(?:(?!<\/?p\b|<input|<label)[\s\S])*<\/p>|<button\b(?:(?!<\/?button\b)[\s\S])*<\/button>|<span class="pill\b[^"]*">[^<]*<\/span>|<article class="card"><p class="chips">(?:(?!<\/?p\b)[\s\S])*<\/p><\/article>)*$/;
 const oneRow_ = parts => { let out = '', row = [];
   const flush = () => { if (row.length) out += '<p class="chips">' + row.join(' ') + '</p>'; row = []; };
-  parts.filter(Boolean).flatMap(h => /^(?:\s*<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>)+\s*$/.test(h) ? h.match(/<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>/g) : [h]).forEach(h => { if (PILLS_ONLY_.test(h)) row.push(h.replace(/<\/?(?:p|article)\b[^>]*>/g, ' ').trim()); else { flush(); out += h; } });
+  parts.filter(Boolean).flatMap(h => h.split(/(\u0000)/)).filter(Boolean).flatMap(h => h === ROW_END_ ? [h] : /^(?:\s*<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>)+\s*$/.test(h) ? h.match(/<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>/g) : [h]).forEach(h => { if (h === ROW_END_) flush(); else if (PILLS_ONLY_.test(h)) row.push(h.replace(/<\/?(?:p|article)\b[^>]*>/g, ' ').trim()); else { flush(); out += h; } });
   flush(); return out; };/* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
    chosen once. It starts as the browser's (navigator.languages, js/shared-country.js lang_); the choice is offered only in a person's own
-   settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`), and for a guest only where they meet the site,
-   the signed-out row, kept on this device. Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),
+   settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`); a guest reads in the device's language, which
+   already chose (form: no pill for what is already done). Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),
    the one read now pressed. because: should (only what they need now), persons */
 const langName_ = l => { try { return new Intl.DisplayNames([l], { type: 'language' }).of(l) || l; } catch (e) { return l; } };
 const langPart_ = () => { const ls = ['en'].concat(Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}).filter(l => l !== 'en')); if (ls.length < 2) return '';
@@ -229,5 +234,5 @@ const DO_ = {
   'dk-did': el => dkDid_(el.dataset.k),
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
 };
-document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) DO_[el.dataset.do](el); });
+document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) asked_(() => DO_[el.dataset.do](el)); });
 document.addEventListener('DOMContentLoaded', () => { if (factless_()) return; paint(); load().then(kindAsks_); });

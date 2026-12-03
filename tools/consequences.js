@@ -182,15 +182,16 @@ const C = {
   /* least-noticing / true-now: a newer build swaps itself in, but never over an unsent answer. */
   'version-swap': () => { const s = rd('index.html'); return /window\.versionCheck_ =/.test(s) && /if \(!unsent\(\)\) return swap\(/.test(s) && /pageshow/.test(s) ? '' : 'index.html versionCheck_ no longer swaps in a newer build, waits on unsent answers, or listens for pageshow'; },
   /* should (one mould) + world/persons (change takes time; a person notices it): every PIN digit on the path is a pill with ×; while the
-     request is in flight the last pill says so (aria-busy); a failed request says so in words. Run on js/sign.js itself. */
+     request is in flight one more pill, not filled, is last on the path (store.js waitPill_, form) and no pill changes; a failed request says so in words. Run on js/sign.js itself. */
   'sign-path-mould': () => { const vm = require('vm'); let fail = null, keep = null;
-    const c = { document: { addEventListener() {} }, USER: null, SIGN_PIN_LEN: 4, esc: x => String(x), W_: w => w, text_: k => k, paint() {}, saveUser_() {}, load: () => Promise.resolve(),
+    const c = { document: { addEventListener() {} }, USER: null, SIGN_PIN_LEN: 4, esc: x => String(x), W_: w => w, WAIT: { n: 0 }, ROW_END_: '\u0000', waitPill_: () => c.WAIT.n ? '<span class="pill wait">do</span>' : '', text_: k => k, paint() {}, saveUser_() {}, load: () => Promise.resolve(),
       api: () => ({ then(ok) { keep = ok; return { catch(no) { fail = no; } }; } }) };
     vm.createContext(c); vm.runInContext(rd('js/sign.js') + ';this.S=SIGN;this.row=signRow_;this.dig=signDigit_;', c);
     c.S.step = 'pin'; c.S.who = 'a'; ['1', '2'].forEach(c.dig);
     const pills = (c.row(false).match(/data-do="sign-undigit"[^>]*>[^<]*/g) || []);
     if (pills.length !== 2 || !pills.every(x => /×$/.test(x))) return 'js/sign.js: a PIN digit pill has no ×';
-    ['3', '4'].forEach(c.dig); if (!/aria-busy="true">[^<]*sign-checking/.test(c.row(false))) return 'js/sign.js: nothing shows the PIN is being checked';
+    ['3', '4'].forEach(c.dig); c.WAIT.n = 1; const r = c.row(false); c.WAIT.n = 0;
+    if (!/data-do="sign-undigit"[^>]*>• ×<\/button> <span class="pill wait">/.test(r) || /aria-busy/.test(r)) return 'js/sign.js: the PIN being checked is not one waiting pill last on the path';
     fail(new Error('x')); return /sign-unreached/.test(c.row(false)) ? '' : 'js/sign.js: a failed sign-in request is not said in words'; },
   /* persons (few at once): answering a question, sign-in is the one word, the facts' own "name". */
   'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">' \+ W_\('name'\) \+ '<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than the one word "name" while a question is answered',
@@ -225,11 +226,11 @@ const C = {
     return /new Intl\.DisplayNames\(\[l\]/.test(sh) && /data-do="lang"/.test(sh) && /lang: el => langSet_\(el\.dataset\.l\)/.test(sh) && /action: 'setLanguage'/.test(sh)
       && a && a.handler === 'postSetLanguage_' && /'language', l\)/.test(rd('backend/post-account.gs'))
       && /const want = \[u && u\.language, pick\]\.concat\(typeof navigator === 'object' \? \(navigator\.languages/.test(c) && /document\.documentElement\.lang = got/.test(c)
-      && /data-do="signout">×<\/button><\/p>' \+ langPart_\(\)/.test(sg) ? '' : 'the language is no longer the browser\'s by default, chosen in a person\'s own settings by pills named in their own language and kept on their record, or <html lang> no longer follows it'; },
-  /* should (only what they need now): the picker is drawn by sign.js signRow_ alone (own settings; a guest's signed-out row), no other screen. because: should */
+      && /data-do="signout">×<\/button><\/p>' \+ ROW_END_ \+ langPart_\(\)/.test(sg) ? '' : 'the language is no longer the browser\'s by default, chosen in a person\'s own settings by pills named in their own language and kept on their record, or <html lang> no longer follows it'; },
+  /* should (only what they need now): the picker is drawn by sign.js signRow_ alone (own settings only; a guest reads the device's language, form), no other screen. because: should */
   'lang-only-settings': () => { const fs = require('fs'), path = require('path'), bad = [];
     for (const f of fs.readdirSync(path.join(__dirname, '..', 'js'))) if (f.endsWith('.js') && f !== 'core.js') {
-      const n = (noComments(rd('js/' + f)).match(/langPart_\(\)/g) || []).length, own = f === 'sign.js' ? 2 : 0;
+      const n = (noComments(rd('js/' + f)).match(/langPart_\(\)/g) || []).length, own = f === 'sign.js' ? 1 : 0;
       if (n !== own) bad.push(f + ' draws the language picker ' + n + '×'); }
     return bad.length ? 'the language picker is drawn outside a person\'s settings: ' + bad.join('; ') : ''; },
   'lang-fallback': () => /typeof L\[key\] === 'string'\) \? L\[key\] : WORDS_FILE\[key\]/.test(rd('js/shared-country.js')) && /\(L && L\[w\]\) \|\| w/.test(rd('js/shared.js')) ? '' : 'a word missing in the chosen language no longer falls back to English',
@@ -238,7 +239,7 @@ const C = {
   'stage-from-name': () => { const N = require('./english-words.js').stageNums(['KS3', 'GCSE', 'KS1', 'KS2']), want = { KS1: 1, KS2: 2, KS3: 3, GCSE: 4 };
     return JSON.stringify(N) === JSON.stringify(Object.assign({}, ...Object.keys(N).map(k => ({ [k]: want[k] })))) ? '' : 'tools/english-words.js stageNums numbers KS3, GCSE, KS1, KS2 as ' + JSON.stringify(N) + ', not by name and the next after the highest'; },
   'allows-pills': () => { const s = noComments(rd('js/shell.js'));
-    return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\.concat\(allowsPart_\(\)\)/.test(s)
+    return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\.concat\(ROW_END_, allowsPart_\(\), ROW_END_/.test(s)
       && /STUFF\.filters\.map\(f => \(\{ field: f\.field, value: f\.value \}\)\)/.test(s) ? '' : "js/shell.js no longer offers a carer Find's choices as pill buttons for a child's allowance"; },
   /* should (those who teach a person see only what serves the teaching): the teacher's role, derived (tools/lib/roles-derive.js, fact `teacher`), is
      run through the backend's own builders in the vm. items.gs: of every kind staff may see, a row naming their student, they are sent only fields

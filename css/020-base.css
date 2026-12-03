@@ -86,7 +86,6 @@ form.act { display: grid; gap: var(--near); margin: 0 0 var(--apart); }
 form.act > * { min-width: 0; }
 label { display: grid; gap: var(--near); }
 /* A FIELD SAYS WHAT IT IS FOR in a word before it (a placeholder is not seen once typed in). because: word:clearly */
-.sign-row > label { display: inline; color: var(--ink); }
 button > *, label > * { min-width: 0; }
 /* THE DRAWING SURFACE (learn.js learnPad_): strokes over the question's figure, stacked in one grid cell, never beside it. */
 .ans-draw { display: grid; min-width: 0; border: var(--hair) solid var(--edge); background: var(--bg); } /* because: persons (smallest difference a person still sees clearly) */

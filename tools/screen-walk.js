@@ -7,14 +7,22 @@
      id      no pill or heading reads as an id or code                         because: should (proper names)
      twin    no two pills in one row share a label                             because: should (each thing one name)
      fewest  no select, details, toggle, "More" or paging                      because: should (fewest things and steps)
-     lang    the language picker only in settings (a guest: the signed-out row, owner 3 Dec)  because: should (only what they need now)
+     lang    the language picker only in a signed-in person's settings (a guest reads the device's)  because: form+should (only what they need now)
      price   a child sees no price                                             because: should+persons
      still   once every request and repaint has settled, nothing changes untapped  because: should (nothing moves unless they chose it)
      dead    every pill tapped leads somewhere or does something               because: should (fewest things)
      raw     no pill says "[object …", "undefined", "null" or JSON (a nested value is its own pills)  because: form+should
      form    (owner, 3 Dec) no heading or label over a pill or row (h1–h6, b, strong outside a reading's or question's words; any
              mark in a row that is not a pill); every pill one shape and one size of word; a pill filled exactly when chosen or said
-             (aria-pressed), an undo (×) always filled; pill-only rows run on as one; nothing hidden that holds a pill   because: form
+             (aria-pressed), an undo (×) always filled; pill-only rows of one end run on as one; nothing hidden that holds a pill   because: form
+     ends    (owner, 3 Dec, form refined) no row mixes pills made for different ends (who is here, what is read, looking after, what the
+             site is for)                                                                    because: form+persons (a thing belongs with its end)
+     path    (owner, 3 Dec) what is chosen (a pill that takes a choice back) is first, in a row of its own, with only the waiting pill last;
+             the next choices are below                                                      because: form
+     wait    while a request a person asked for is pending: exactly one waiting pill, last in its path, and every other pill says what it
+             says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: form+world
+     box     every typing box says inside it what to type (a placeholder), with no label or words beside it   because: form
+     again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: form+should (fewest)
    AND TWO DIRECT ROUTES (owner, 3 Dec: the Docket and an opened question were where the screens broke, and no walk reached them):
      docket  as keeper, a fixture Docket (a plain task, one with steps and readings, a repeating one, a no-end one, a one-off; neutral names):
              no facet pill with the list (facet); every task one pill in the one row, nothing else in it, none opened as a card (mould); no
@@ -50,6 +58,26 @@ function look() {
   const text = [...scr.querySelectorAll('*')].filter(e => shown(e) && !e.children.length).map(e => e.textContent.trim()).filter(Boolean).join(' | ');
   const fewest = [...scr.querySelectorAll('select,details,input[type=checkbox],input[type=radio],[role=switch]')].filter(shown).map(e => e.tagName.toLowerCase());
   const lang = [...scr.querySelectorAll('.lang-pick')].filter(shown).length;
+  /* ENDS: the end a pill is made for, by what it does */
+  const endOf = e => { const d = e.dataset.do || ''; return /^sign|^signout$/.test(d) ? 'who' : d === 'lang' ? 'read' : d === 'allow' ? 'care' : 'find'; };
+  const ends = [], PATH = /^(unfilter|unpick|sign-restart|sign-undigit|sign-unme)$/, isPath = e => PATH.test(e.dataset.do || '') && e.getAttribute('aria-pressed') === 'true';
+  [...scr.querySelectorAll('p.chips, p.sign-row')].filter(shown).forEach(r => { const k = [...r.children].filter(e => shown(e) && e.matches('button,[data-do],.pill'));
+    if (k.some(isPath) && k.some(e => !isPath(e) && !e.matches('.wait'))) ends.push('path: a row mixes what is chosen with what is not: "' + label(r) + '"');
+    k.forEach((e, i) => { if (e.matches('.wait') && i !== k.length - 1) ends.push('path: the waiting pill is not last'); }); });
+  [...scr.querySelectorAll('p.chips, p.sign-row')].filter(shown).forEach(r => { const k = new Set([...r.querySelectorAll('button,[data-do]')].filter(shown).map(endOf));
+    if (k.size > 1) ends.push('ends: a row mixes ' + [...k].join(' + ') + ': "' + label(r) + '"'); });
+  /* BOX: a typing box says inside it what to type; nothing beside it says so, and no pill beside it does what its Enter does */
+  const box = [], again = [];
+  [...scr.querySelectorAll('input:not([type]), input[type=text], input[type=search], input[type=email], input[type=number], textarea')].filter(shown).forEach(e => {
+    const name = e.id || e.className || e.tagName.toLowerCase();
+    if (!(e.getAttribute('placeholder') || '').trim()) box.push('"' + name + '" says nothing inside it');
+    if ((e.id && scr.querySelector('label[for="' + e.id + '"]')) || e.closest('label')) box.push('"' + name + '" has a label');
+    [e.previousSibling, e.nextSibling].forEach(n => { if (n && n.nodeType === 3 && n.textContent.trim()) box.push('"' + name + '" has words beside it: "' + n.textContent.trim() + '"'); });
+    if (e.matches('.sign-box, [enterkeyhint="go"], [enterkeyhint="send"], [enterkeyhint="search"], [enterkeyhint="done"]')) {
+      const host = e.closest('p, div, form') || e.parentElement, next = host && host.nextElementSibling;
+      [...(host ? host.querySelectorAll('button,[data-do]') : []), ...(next && next.matches('p') ? next.querySelectorAll('button,[data-do]') : [])].filter(b => shown(b) && (endOf(b) === 'who' || b.type === 'submit' || /^(go|ok|see|enter|send|submit|sign in)$/i.test(label(b))))
+        .forEach(b => again.push('"' + label(b) + '" beside "' + name + '", whose Enter does it'));
+    } });
   /* FORM: what is not a reading's or a question's words, nor a place a person makes marks in */
   const own = e => !e.closest('.words, figure, form, [class^="ans"], .fig');
   const form = [];
@@ -64,9 +92,10 @@ function look() {
     if (filled !== on) form.push('"' + l + '" is ' + (filled ? 'filled, not chosen' : 'chosen, not filled'));
     if (/ ×$/.test(l) && !on) form.push('"' + l + '" undoes a choice but is not filled'); });
   [scr, ...scr.querySelectorAll('*')].filter(shown).forEach(p => { const k = [...p.children].filter(shown);
-    k.forEach((e, i) => { if (k[i + 1] && e.matches('p.chips') && k[i + 1].matches('p.chips')) form.push('two rows of pills where one runs on'); }); });
+    k.forEach((e, i) => { if (k[i + 1] && e.matches('p.chips') && k[i + 1].matches('p.chips')) { const kk = b => endOf(b) + (isPath(b) ? '/path' : ''), a = new Set([...e.querySelectorAll('button,[data-do]')].map(kk));
+      if ([...k[i + 1].querySelectorAll('button,[data-do]')].some(b => a.has(kk(b)))) form.push('two rows of pills for one end where one runs on'); } }); });
   [...scr.querySelectorAll('*')].filter(e => !shown(e) && e.querySelector('button, a[href], .pill') && shown(e.parentElement)).forEach(e => form.push('a hidden part holds pills'));
-  return { pills, said, heads, text, fewest, lang, form, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
+  return { pills, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
 }
 const key = s => JSON.stringify([s.text, s.pills.map(p => p.label + (p.pressed ? '*' : ''))]);
 
@@ -86,7 +115,8 @@ function judge(role, s, path, out) {
   s.fewest.forEach(t => bad('fewest', t));
   [...new Set(s.form)].forEach(m => bad('form', m));
   s.pills.forEach(p => { if (MORE.test(p.label)) bad('fewest', '"' + p.label + '"'); });
-  if (s.lang && !s.me && s.user) bad('lang', 'language picker outside settings');
+  if (s.lang && !s.me) bad('lang', 'language picker outside settings');
+  (s.ends || []).forEach(m => bad(m.split(':')[0], m.slice(m.indexOf(':') + 2))); (s.box || []).forEach(m => bad('box', m)); (s.again || []).forEach(m => bad('again', m));
   if (role === 'child' && PRICE.test(s.text)) bad('price', '"' + (s.text.match(PRICE) || [])[0] + '"');
 }
 
@@ -230,6 +260,44 @@ async function questionRoute(brk) {
   return { role: 'questions', screens: n, out: [...new Set(out)] };
 }
 
+/* THE WAIT ROUTE: every request a person asks for hangs; while it does, one waiting pill, last in its path, and every other pill as it is with
+   nothing pending (the same screen painted with WAIT.n = 0). Sign-in (a PIN's last digit) as a guest; a Docket task said, as keeper. */
+async function waitRoute(brk) {
+  const out = [], pgs = [];
+  const check = async (pg, who) => {
+    await pg.waitForTimeout(150);
+    const a = await pg.evaluate(() => { const scr = document.getElementById('screen') || document.body, L = e => (e.getAttribute('aria-label') || e.textContent || '').replace(/\s+/g, ' ').trim();
+      const all = () => [...scr.querySelectorAll('button,[data-do],.pill')].filter(e => !e.closest('[hidden]'));
+      const w = scr.querySelectorAll('.wait'), last = w.length === 1 && !w[0].nextElementSibling;
+      const busy = scr.querySelectorAll('[aria-busy]').length, n = WAIT.n, now = all().filter(e => !e.matches('.wait')).map(L);
+      const was = WAIT.n; WAIT.n = 0; paint(); const calm = all().map(L); WAIT.n = was; paint();
+      return { n, waits: w.length, last, busy, same: JSON.stringify(now) === JSON.stringify(calm), now, calm }; });
+    if (!a.n) out.push('wait: no request was pending — ' + who);
+    else { if (a.waits !== 1) out.push('wait: ' + a.waits + ' waiting pills — ' + who); else if (!a.last) out.push('path: the waiting pill is not last — ' + who);
+      if (a.busy || !a.same) out.push('wait: a pill changed while waiting — ' + who); }
+  };
+  const hang = () => { const was = window.fetch; window.fetch = (u, o) => o && o.method === 'POST' && WAIT.asked ? new Promise(() => {}) : was(u, o); };
+  try {
+    let pg = await SB.open({ as: 'none', ready: () => typeof paint === 'function' && !!document.getElementById('in-name') }); pgs.push(pg);
+    if (brk) await pg.evaluate(s => (0, eval)(s), brk);
+    await pg.evaluate(() => { SIGN.who = 'Someone'; SIGN.step = 'pin'; SIGN.pin = ['1', '2', '3']; paint(); });
+    await pg.evaluate(hang);
+    await pg.evaluate(() => document.querySelector('[data-do="sign-digit"]').click());
+    await check(pg, 'guest: sign-in');
+    pg = await SB.open({ as: 'admin', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN,
+      answer: q => (q && q.action === 'docketImport' ? { success: true, todo: dkCell() } : null) }); pgs.push(pg);
+    await pg.waitForFunction(() => stuffItemsBuild_().some(x => x.kind === 'docket'), null, { timeout: 15000, polling: 200 });
+    if (brk) await pg.evaluate(s => (0, eval)(s), brk);
+    for (let i = 0; i < 6 && !(await pg.evaluate(() => !!document.querySelector('[data-do="dk-did"]'))); i++) await pg.evaluate(i => { STUFF.filters.length = 0; STUFF.pick = ''; paint();
+      const b = document.querySelectorAll('#s-stuff p.chips button[data-do="filter"]')[i]; if (b) b.click(); }, i);
+    await pg.waitForTimeout(300); await pg.evaluate(hang);
+    await pg.evaluate(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.click(); });
+    await check(pg, 'keeper: Docket task said');
+  } catch (e) { out.push('walk: wait stopped: ' + String(e.message || e).split('\n')[0]); }
+  finally { for (const p of pgs) await p.close(); }
+  return { role: 'wait', screens: 2, out: [...new Set(out)] };
+}
+
 /* A BREAK AFTER EVERY PAINT (the routes' faults). */
 const after = f => 'const was = paint; paint = (...a) => { was(...a); (' + f + ')(); };';
 const ROUTE_BREAKS = [
@@ -241,6 +309,9 @@ const ROUTE_BREAKS = [
   { route: 'docket', kind: 'stay', name: 'a said task moved first', js: after(() => { const D = [...document.querySelectorAll('[data-do="dk-did"]')]; if (D.length) [...D].filter(r => r.getAttribute('aria-pressed') === 'true').reverse().forEach(r => D[0].before(r)); }) },
   { route: 'docket', kind: 'back', name: 'no taking back', js: 'const wasDid = dkDid_; dkDid_ = t => { if (LEARN.tried[t]) return; wasDid(t); };' },
   { route: 'docket', kind: 'still', name: 'the Docket moving by itself', js: after(() => setTimeout(() => { const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>late</p>'); }, 400)) },
+  { route: 'wait', kind: 'wait', name: 'a spinner of its own', js: after(() => { if (WAIT.n) { const b = document.querySelector('#s-stuff p.chips'); if (b) b.insertAdjacentHTML('beforeend', ' <span class="pill spin">…</span>'); } }) },
+  { route: 'wait', kind: 'wait', name: 'a pill that changes while waiting', js: after(() => { if (WAIT.n) { const b = document.querySelector('#s-stuff [aria-pressed="true"]'); if (b) b.textContent = 'checking…'; } }) },
+  { route: 'wait', kind: 'path', name: 'the waiting pill not last', js: after(() => { const w = document.querySelector('.wait'); if (w && w.parentElement) w.parentElement.prepend(w); }) },
   { route: 'questions', kind: 'answer', name: 'no drawing surface', js: after(() => document.querySelectorAll('svg.ans-pad').forEach(e => e.remove())) },
   { route: 'questions', kind: 'id', name: 'an id on a question', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('afterbegin', '<b>Q-AQA-7402-1806-2-011</b>'); }) },
   { route: 'questions', kind: 'price', name: 'a price to a child', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('beforeend', '<p>£30 a lesson</p>'); }) },
@@ -261,6 +332,12 @@ const BREAKS = [
   { name: 'a chosen pill not filled', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" data-do="unpick" style="background:none">Chosen ×</button>'); }; } },
   { name: 'a second row of pills', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff > .chips'); if (r) r.insertAdjacentHTML('afterend', '<p class="chips"><button type="button" data-do="unpick">Other</button></p>'); }; } },
   { name: 'pills folded away', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<div hidden><button type="button">Folded</button></div>'); }; } },
+  { name: 'a row of two ends', kind: 'ends', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" class="lang-pick" data-do="lang" data-l="en">English</button>'); }; } },
+  { name: 'a box with a label', kind: 'box', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.getElementById('in-name'); if (b) { b.insertAdjacentHTML('beforebegin', '<label for="in-name">name</label> '); } }; } },
+  { name: 'a box saying nothing inside', kind: 'box', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.getElementById('in-name'); if (b) b.removeAttribute('placeholder'); }; } },
+  { name: 'a submit pill beside a box', kind: 'again', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.getElementById('in-name'); if (b) b.parentElement.insertAdjacentHTML('afterend', '<p class="sign-row"><button type="button" data-do="sign-guest">see</button></p>'); }; } },
+  { name: 'the language picker for a guest', kind: 'lang', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p class="chips lang-pick"><button type="button" class="lang-pick" data-do="lang" data-l="fr">français</button></p>'); }; } },
+  { name: 'a chosen pill among the next', kind: 'path', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="filter"]'); if (b) b.insertAdjacentHTML('beforebegin', '<button type="button" data-do="unfilter" data-i="0" aria-pressed="true">Chosen ×</button> '); }; } },
   { name: 'a nested value said raw', kind: 'raw', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">Steps: [object Object]</span>'); }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
 ];
@@ -272,18 +349,18 @@ const BREAKS = [
     process.env.WALK_CAP = process.env.WALK_CAP || '3';
     const pick = process.env.WALK_BREAK || '';
     for (const b of BREAKS.filter(b => !pick || b.name.includes(pick))) {
-      const r = await walkRole(only || 'teacher', b.js);
+      const r = await walkRole(b.role || only || 'teacher', b.js);
       const hit = r.out.some(l => l.startsWith(b.kind + ':'));
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.name); if (!hit) fail = 1;
     }
     for (const b of ROUTE_BREAKS.filter(b => !pick || (b.route + ': ' + b.name).includes(pick))) {
-      const r = await (b.route === 'docket' ? docketRoute : questionRoute)(b.js);
+      const r = await (b.route === 'docket' ? docketRoute : b.route === 'wait' ? waitRoute : questionRoute)(b.js);
       const hit = r.out.some(l => l.startsWith(b.kind + ':'));
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.route + ': ' + b.name + (hit ? '' : ' (' + r.out.join('; ') + ')')); if (!hit) fail = 1;
     }
   } else {
-    const jobs = Object.keys(ROLES).concat('docket', 'questions').filter(r => !only || r === only);
-    const rs = await SB.pool(jobs, jobs.length, r => (r === 'docket' ? docketRoute() : r === 'questions' ? questionRoute() : walkRole(r)));
+    const jobs = Object.keys(ROLES).concat('docket', 'questions', 'wait').filter(r => !only || r === only);
+    const rs = await SB.pool(jobs, jobs.length, r => (r === 'docket' ? docketRoute() : r === 'questions' ? questionRoute() : r === 'wait' ? waitRoute() : walkRole(r)));
     for (const r of rs) { console.log(r.role + ': ' + r.screens + ' screens, ' + r.out.length + ' broken'); r.out.forEach(l => console.log('  ' + l)); if (r.out.length) fail = 1; }
   }
   console.log('screen-walk: ' + Math.round((Date.now() - t0) / 1000) + 's');
