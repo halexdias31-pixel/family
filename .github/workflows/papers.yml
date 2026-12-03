@@ -50,9 +50,8 @@ jobs:
         run: node tools/paper-parse.js --shape ${{ inputs.shape }}
       - name: Read the papers
         if: inputs.shape == ''
-        timeout-minutes: 60   # downloads and OCR are cached as they go: a read cut short resumes next run
-        continue-on-error: true
-        run: node tools/paper-parse.js --words --pack "$RUNNER_TEMP/packs"
+        timeout-minutes: 75   # a backstop only: the reader stops itself at 55 minutes and exits cleanly, so nothing writes while the cache is saved
+        run: node tools/paper-parse.js --words --budget 55 --pack "$RUNNER_TEMP/packs"
       - name: Put them in the Ledger
         if: inputs.shape == ''
         timeout-minutes: 50
@@ -89,6 +88,14 @@ jobs:
         with:
           path: .cache/papers
           key: papers-${{ github.run_id }}
+      # a save that failed only warns; a run whose progress was not kept must not look green
+      - name: The cache was kept
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/caches?key=papers-${{ github.run_id }}" --jq '[.actions_caches[]|select(.key=="papers-${{ github.run_id }}")]|length')
+          du -sh .cache/papers || true
+          [ "$n" = 1 ] || { echo "::error::the papers cache was not saved: this run's progress is lost"; exit 1; }
       - name: Deploy, so the new papers' cards go live
         if: inputs.shape == ''
         env: { GH_TOKEN: '${{ github.token }}' }

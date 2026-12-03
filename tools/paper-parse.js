@@ -120,7 +120,7 @@ const pdfText = file => {
     const out = pages.map((p, i) => { if (!bare[i]) return p;
       execFileSync('pdftoppm', ['-r', '300', '-gray', '-png', '-f', String(i + 1), '-l', String(i + 1), '-singlefile', file, path.join(tmp, 'p')]);
       return execFileSync('tesseract', [path.join(tmp, 'p.png'), '-', '--psm', '6', '-c', 'preserve_interword_spaces=1'], { encoding: 'utf8', maxBuffer: 1 << 26 }); }).join('\f');
-    fs.writeFileSync(ocr, out); return out;
+    fs.writeFileSync(ocr + '.part', out); fs.renameSync(ocr + '.part', ocr); return out; /* whole or not at all: a run stopped mid-write leaves no half file */
   } catch (e) { return t; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 };
 
@@ -258,6 +258,9 @@ function mintFrom(all, chain, school) {
 }
 
 async function words_main(argv) {
+  /* --budget M: the reader stops itself after M minutes and writes the packs of what it read, so a long read never dies mid-file (each
+     PDF and OCR is cached whole as it goes) and the next run starts where this one stopped */
+  const bAt = argv.indexOf('--budget'), end = bAt < 0 ? Infinity : Date.now() + +argv[bAt + 1] * 60e3; if (bAt >= 0) argv = argv.filter((a, i) => i !== bAt && i !== bAt + 1);
   const at = argv.indexOf('--pack'), packDir = at < 0 ? '' : argv[at + 1], args = argv.filter((a, i) => at < 0 || (i !== at && i !== at + 1));
   let minted = 0; const paperOf = new Map();
   const made_rows = [];
@@ -269,7 +272,8 @@ async function words_main(argv) {
   const pids = args.length ? args : [...held.keys()].filter(p => chain.papers.some(x => x.paper_id === p && x.role === 'qp'))
     .concat([...new Set(chain.papers.filter(x => x.role === 'qp' && !M.papers.has(x.paper_id) && chain.papers.some(y => y.paper_id === x.paper_id && y.role === 'ms')).map(x => x.paper_id))]);
   let made = 0, rows = 0, left = 0, retired = 0; const whyPaper = {}, show = {}, tally = (k, pid) => (whyPaper[k] = whyPaper[k] || []).push(pid);
-  for (const pid of pids) {
+  for (const [n, pid] of pids.entries()) {
+    if (Date.now() > end) { left += pids.length - n; console.log('paper-parse --words: budget spent; ' + (pids.length - n) + ' papers wait for the next run'); break; }
     let got; try { got = await read(chain, pid); } catch (e) { left++; tally('paper not read: ' + String(e.message).slice(0, 40), pid); continue; }
     if (got && !M.papers.has(pid)) { const c = M.mint(pid, got, pdfText(path.join(CACHE, pid + '.pdf'))); if (c.why) { left++; tally('new paper: ' + c.why, pid); continue; }
       made++; rows += c.rows.length - 1; minted++; const word = new Map(got.map(g => [g.id, g]));
