@@ -130,8 +130,8 @@ function libSay_(x) {
   if ((typeof USER === 'undefined' || !USER || !USER.token) && !guestMay) {
     return cardBlock_({ type: 'paperNote', look: 'lib-sign', text: 'Sign in to see this — your account is a few screens to the right.' });
   }
-  /* A CARD NEWER THAN ITS WORDS (`lib_pending`, docs/library.md): the Ledger has not had them imported yet. */
-  if (libIdsFor_(x).some(t => LIB.gone.has(t))) return empty_(x && x.row && (x.row.pending === true || libTrue(x.row.lib_pending)) ? 'Coming soon.' : 'Not in the library yet.');
+  /* A CARD NEWER THAN ITS WORDS (`lib_pending`, docs/library.md): what is true now, never a promise (no coming-soon). because: should */
+  if (libIdsFor_(x).some(t => LIB.gone.has(t))) return empty_('Not in the library yet.');
   if (LIB.failed) {
     /* THE REASON IS SAID (432): a deploy to do, or a Ledger still filling, is not the same wait as a dropped line. */
     return `${empty_('Couldn’t load this. ' + LIB.failed)}
