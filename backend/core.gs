@@ -185,7 +185,7 @@ function storeSchema_(name, cols) {
   clearCache();
   return 'in the store: added ' + missing.length + ' column(s): ' + missing.join(', ');
 }
-const STORE_TRIM_KINDS = ['health', 'lens'];
+const STORE_TRIM_KINDS = ['health']; /* the site's own check rows only; a lens row is what a person did, kept for all time. because: holds */
 function storeTrim_(days) {
   const keep = Number(days) > 0 ? Number(days) : SHARED_SETTINGS.safety.keepDays;
   const cut = Date.now() - keep * 864e5, img = storeImg_(TAB.events_log, STORE_TRIM_KINDS);
@@ -203,7 +203,7 @@ function storeTrim_(days) {
   if (gone.length) { POST_WROTE = true; clearCache(); }
   return { kept: keep, deleted: gone.length };
 }
-const STORE_TRIM_AT = { health: 'at', lens: 'at' };
+const STORE_TRIM_AT = { health: 'at' };
 
 function read(name) {
   const t = readTab_(name);
@@ -252,13 +252,20 @@ function readCols_(name, cols) {
 /* EVERY RECORD OF WHAT A PERSON CHOSE, SAID OR MADE (holds; owner, 3 Dec, step b): each write a signed-in person makes also appends one
    row to events_log: when, who, `write`, what (set, add, delete), which thing (tab:id) and the fields it touched (their names, never their
    values: the value stays in its one cell). each record is one more, never in place of one. because: holds */
+/* A ROW DELETED IS KEPT AS A RECORD, WHOLE (because: holds: the site has every record of what a person chose, said or made for all time, but
+   when the law says it must not): its cells, all but a secret's (a PIN, a token), go into the events_log row of the delete, whoever or
+   whatever deletes it. Only `erase` (a person's data removed whole when asked, the law's erasure) records that a row went, never what it held. */
+const RECORD_SECRET_ = /pin|token|secret|session|hash|password/i;
+const recordCells_ = r => { const o = {}; Object.keys(r || {}).forEach(k => { if (k.charAt(0) !== '_' && !RECORD_SECRET_.test(k) && r[k] !== '' && r[k] != null) o[k] = r[k] instanceof Date ? r[k].toISOString() : r[k]; }); return o; };
 function recordWrite_(t, row, what, fields) {
-  if (!NET_VIEWER_ || !NET_VIEWER_.id || !t || !t.tab || t.tab === TAB.events_log) return;
+  const kept = what === 'delete';
+  if ((!kept && what !== 'erase' && (!NET_VIEWER_ || !NET_VIEWER_.id)) || !t || !t.tab || t.tab === TAB.events_log) return;
   try {
     const ev = storeImg_(TAB.events_log, []);
     if (!ev.sheet || ev.headers.indexOf('data') < 0) return;
     const r = (row && row._item) || row || {}, id = S(r.id || r[(t.headers || [])[0]] || '');
-    const cells = { at: new Date(), who: NET_VIEWER_.id, kind: 'write', what: what, item: t.tab + ':' + id, data: JSON.stringify({ fields: fields || [] }) };
+    const cells = { at: new Date(), who: (NET_VIEWER_ && NET_VIEWER_.id) || 'site', kind: 'write', what: what, item: t.tab + ':' + id,
+      data: JSON.stringify(kept ? { fields: fields || [], row: recordCells_(r) } : { fields: fields || [] }) };
     ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
   } catch (err) { /* the record is extra; the write itself has landed */ }
 }
@@ -400,11 +407,11 @@ function addRow(t, obj) {
 }
 
 /* ---------- THE THIRD WAY TO CHANGE A SHEET, AND IT WAS NOT WRITTEN DOWN § */
-function delRow(t, row) {
+function delRow(t, row, erase) {
   if (!t || !t.sheet || !row || !row._row) return false;
-  recordWrite_(t, row, 'delete', []);
+  recordWrite_(t, row, erase ? 'erase' : 'delete', []);
   if (t.moved) {
-    const ok = delRow(t.moved.items, row._item);
+    const ok = delRow(t.moved.items, row._item, erase);
     kidMemoDrop_(t);
     clearCache();
     return ok;
