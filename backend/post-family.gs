@@ -244,7 +244,7 @@ function postPersonSave_(body, action, began) {
   if (want && !r) return jsonOut({ error: 'We could not find that person — nothing was saved.' });
   if (r && S(r.person_id) === S(body.personId)) return jsonOut({ error: 'Your own card is changed with Edit on it.' });
   const lacking = ['handle', 'pin', 'date_of_birth'].filter(c => t.headers.indexOf(c) === -1);
-  if (lacking.length) return refuse_('err-no-column-setup', 'no-column', { cols: lacking.join(', ') });
+  if (lacking.length) return refuse_('err-no-column-setup', 'no-column', { cols: lacking.join(', '), setup: '?setup=1' });
   const said = adminPersonRefusal_(t, body, r);
   if (said) return jsonOut({ error: nothingSaved_(said) });
   const first = S(body.firstName), last = S(body.lastName), email = S(body.email);
