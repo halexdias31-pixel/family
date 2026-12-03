@@ -221,7 +221,7 @@ function learnAnswerPart_(x) {
   if (!tr) return '<div class="ans"><p>' + (long ? '<textarea class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '>') + '</p>' + learnPad_(x, t)
     + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (ok == null ? esc(text_('cant-mark-yet')) : ok ? '✓' : '✗') + '</p>' + learnCriteriaHtml_(x, tr) + '</div>'
+  return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (ok == null ? esc(text_('cant-mark-yet')) : esc(statusWord_(ok ? 'right' : 'wrong'))) + '</p>' + learnCriteriaHtml_(x, tr) + '</div>'
     + (x[A.key] == null ? '' : '<div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'); /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
 }
 /* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: keeper */

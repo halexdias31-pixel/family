@@ -45,7 +45,7 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     /* EVERY ONE, OFF THEIR ROWS OF THE `qualifications` TAB — `qualsList_` in core.gs. § */
     quals: qp.map(qualSentence_),
     qualsParts: qp,
-    actionText: '▶ Watch Intro',
+    actionText: 'Watch Intro',
     /* THE ROW'S OWN FIELDS, by the one mapping the site also reads a saved row by (`tutorCardOf_`, js/shared.js). */
     ...tutorCardOf_(r)
   };

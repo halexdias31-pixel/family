@@ -24,6 +24,8 @@
              says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: form+world
      box     every typing box says inside it what to type (a placeholder), with no label or words beside it   because: form
      again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: form+should (fewest)
+     icon    no bullet, tick, cross, arrow, dingbat or emoji in any words seen (a pill says what it is in words)   because: form
+     mark    the "@f." mark at the top is a pill like every other, never a picture                         because: form
    AND TWO DIRECT ROUTES (owner, 3 Dec: the Docket and an opened question were where the screens broke, and no walk reached them):
      docket  as keeper, a fixture Docket (a plain task, one with steps and readings, a repeating one, a no-end one, a one-off; neutral names):
              no facet pill with the list (facet); every task one pill in the one row, nothing else in it, none opened as a card (mould); no
@@ -96,7 +98,13 @@ function look() {
     k.forEach((e, i) => { if (k[i + 1] && e.matches('p.chips') && k[i + 1].matches('p.chips')) { const kk = b => endOf(b) + (isPath(b) ? '/path' : ''), a = new Set([...e.querySelectorAll('button,[data-do]')].map(kk));
       if ([...k[i + 1].querySelectorAll('button,[data-do]')].some(b => a.has(kk(b)))) form.push('two rows of pills for one end where one runs on'); } }); });
   [...scr.querySelectorAll('*')].filter(e => !shown(e) && e.querySelector('button, a[href], .pill') && shown(e.parentElement)).forEach(e => form.push('a hidden part holds pills'));
-  return { pills, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
+  /* ICON: no bullet, tick, cross, arrow, dingbat or emoji anywhere seen; MARK: the "@f." mark a pill like every other, never a picture */
+  const ICON = /[\u2022\u2190-\u21FF\u2600-\u27BF\u25A0-\u25FF\u2B00-\u2BFF\uFE0F]|[\u{1F000}-\u{1FAFF}]/u;
+  const icons = [...document.body.querySelectorAll('*')].filter(e => shown(e) && !e.closest('svg, code, pre, .words, figure, .fig, [class^="ans"]')).flatMap(e => [...e.childNodes].filter(n => n.nodeType === 3 && ICON.test(n.textContent)).map(n => n.textContent.trim()));
+  const top = document.getElementById('topbar'), mark = [];
+  if (top && shown(top)) { [...top.querySelectorAll('img, svg')].filter(shown).forEach(() => mark.push('the mark is a picture'));
+    const lg = top.querySelector('.logo'); if (lg && shown(lg) && !(lg.matches('.pill') && lg.textContent.trim() === '@f.')) mark.push('the mark is not the "@f." pill'); }
+  return { icons, mark, pills, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
 }
 const key = s => JSON.stringify([s.text, s.pills.map(p => p.label + (p.pressed ? '*' : ''))]);
 
@@ -118,6 +126,7 @@ function judge(role, s, path, out) {
   (s.said || []).forEach(l => { if ([l, l.replace(/^[^:]*:\s*/, '')].some(t => RAW.test(t))) bad('raw', '"' + l + '"'); });
   s.fewest.forEach(t => bad('fewest', t));
   [...new Set(s.form)].forEach(m => bad('form', m));
+  [...new Set(s.icons || [])].forEach(m => bad('icon', '"' + m + '"')); (s.mark || []).forEach(m => bad('mark', m));
   s.pills.forEach(p => { if (MORE.test(p.label)) bad('fewest', '"' + p.label + '"'); });
   if (s.lang && !s.me) bad('lang', 'language picker outside settings');
   (s.ends || []).forEach(m => bad(m.split(':')[0], m.slice(m.indexOf(':') + 2))); (s.box || []).forEach(m => bad('box', m)); (s.again || []).forEach(m => bad('again', m));
@@ -357,6 +366,8 @@ const BREAKS = [
   { name: 'a tap that replaces the path', kind: 'append', js: () => { const was = DO_.filter; DO_.filter = el => { STUFF.filters.length = 0; was(el); }; } },
   { name: 'one value of a kind only', kind: 'append', js: () => { const was = paint; paint = (...a) => { was(...a); const fs = STUFF.filters.map(f => f.field); document.querySelectorAll('#s-stuff [data-do="filter"]').forEach(b => { if (fs.includes(b.dataset.f) || (fs.length && b.dataset.f !== 'kindLabel' && STUFF.filters.some(f => f.field !== 'kindLabel'))) b.remove(); }); }; } },
   { name: 'a nested value said raw', kind: 'raw', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">Steps: [object Object]</span>'); }; } },
+  { name: 'an icon', kind: 'icon', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>\u2713 done</p>'); }; } },
+  { name: 'the mark a picture', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#topbar .logo'); if (t) t.outerHTML = '<img class="logo" src="icon.png" alt="@family.">'; }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
 ];
 

@@ -385,7 +385,7 @@ function paperRow_(r) {
     r.strip ? 'bk-wk' : '', r.strip && r.shut ? 'is-shut' : '', r.strip && r.off ? 'is-off' : '', r.tally ? 'bk-tally' : '', r.cls || ''].filter(Boolean).join(' ');
   const has = v => v != null && String(v).trim() !== '';
   const value = r.tick !== undefined
-    ? `${has(r.v) ? `<span class="bk-when">${esc(r.v)}</span> ` : ''}<span class="bk-tick${r.tick ? ' on' : ''}" role="img" aria-label="${r.tick ? 'done' : 'not yet'}">✓</span>`
+    ? `${has(r.v) ? `<span class="bk-when">${esc(r.v)}</span> ` : ''}<span class="bk-tick${r.tick ? ' on' : ''}" >${esc(text_('done'))}</span>`
     : r.strip ? r.strip : r.sel ? r.sel : r.tally ? r.tally
     : r.hourCells ? `<span class="bk-hrs">${r.hourCells.map(h => `<span class="bk-hr${h.on ? ' on' : ''}">${esc(h.h)}</span>`).join('')}</span>`
     : r.dates ? `<span class="bk-dates">${esc(r.v)}</span>` : esc(r.v);

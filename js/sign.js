@@ -38,7 +38,7 @@ function signRow_(answering) {
      WHILE THE REQUEST IS IN FLIGHT the path's last pill says it is being checked (aria-busy), since change takes time and a person notices
      only change shown. because: world+persons */
   if (SIGN.step === 'pin') return '<p class="chips sign-path"><button type="button" data-do="sign-restart" aria-pressed="true">' + esc(SIGN.who) + '</button>'
-    + SIGN.pin.map((x, i) => ' <button type="button" data-do="sign-undigit" data-i="' + i + '" aria-pressed="true">•</button>').join('') + ' ' + waitPill_()
+    + SIGN.pin.map((x, i) => ' <button type="button" data-do="sign-undigit" data-i="' + i + '" aria-pressed="true">' + esc(String(x)) + '</button>').join('') + ' ' + waitPill_()
     + (SIGN.said ? ' <span class="pill">' + esc(SIGN.said) + '</span>' : '') + '</p>' + ROW_END_ + '<p class="chips sign-keys">'
     + '1234567890'.split('').map(d => '<button type="button" data-do="sign-digit" data-d="' + d + '">' + d + '</button>').join(' ') + '</p>';
   /* SIGNED OUT: the name box alone, saying inside it what to type; Enter (or Go) sends it, so no pill beside it does the same, and the guest
