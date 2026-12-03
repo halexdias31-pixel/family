@@ -150,8 +150,15 @@ function paint() {
     /* the first screenful only, so a phone draws at once. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     + (picked ? '' : [...new Set(shown.map(x => x.kind))].map(newPart_).join(''))
-    + (picked ? '' : shown.map(x => card_(x, same)).join(''));
+    + (picked ? '' : shown.map(x => card_(x, same)).join(''))
+    + langPart_();
 }
+/* EACH READS BEST IN THEIR OWN LANGUAGE: every language the site has words in, each a pill named in its own language (Intl.DisplayNames),
+   the one read now pressed; a word not yet in it stays English (js/shared-country.js text_). because: persons */
+const langName_ = l => { try { return new Intl.DisplayNames([l], { type: 'language' }).of(l) || l; } catch (e) { return l; } };
+const langPart_ = () => { const ls = ['en'].concat(Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}).filter(l => l !== 'en')); if (ls.length < 2) return '';
+  const now = lang_();
+  return '<p class="chips">' + ls.map(l => '<button type="button" data-do="lang" data-l="' + esc(l) + '" lang="' + esc(l) + '" aria-pressed="' + (l === now) + '">' + esc(langName_(l)) + '</button>').join(' ') + '</p>'; };
 /* A CARER LETS A CHILD SEE ONLY WHAT IS CHOSEN (persons: a child chooses within what those who look after them allow): with Find's choices
    made, each of their children (payload `family`, relation child) is a chip that keeps those choices as the child's limits; a child with
    limits also has one that lifts them. The same choose-and-narrow as Find; no screen of its own. because: word:choose */
@@ -177,6 +184,7 @@ const DO_ = {
   'sign-digit': el => signDigit_(el.dataset.d),
   'sign-undigit': () => { if (!SIGN.busy) { SIGN.pin.pop(); paint(); } },
   allow: el => allowSet_(el),
+  lang: el => { langPick_ = el.dataset.l; try { localStorage.setItem('familyLang', el.dataset.l); } catch (e) { /* no storage: this visit only */ } paint(); },
   signout: () => signOut_(),
   filter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
   unfilter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
