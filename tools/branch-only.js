@@ -35,12 +35,17 @@ function count(ROOT) {
       for (const k in o) { if (k === 'sources') continue; const v = o[k], ok = own || k in sv;
         if (v && typeof v === 'object') walkJ(v, p + '.' + k, ok); else if (typeof v === 'number' && !ok) out.push('setting: ' + f.replace('data/settings/', '') + p + '.' + k + ' = ' + v); } })(J, '', false);
   });
-  /* 5. SCREEN WORDS NO FACT SAYS and no thing says of itself (its kind's own words, data/settings/kinds*) */
-  const OWN = ls('data/settings').filter(f => /^data\/settings\/kinds/.test(f) && /\.json$/.test(f)).map(rd).join(' ').toLowerCase();
+  /* 5. SCREEN WORDS NO FACT SAYS and no thing says of itself (its kind's own words and name, data/settings/kinds*; the shop's own items; each policy's own title), read as
+     base-words reads the facts: function words skipped, a word's simple forms (-s, -ed, -ing …) counting as the word */
+  const BW = require(path.join(ROOT, 'tools/base-words.js')), known = new Set();
+  try { BW.check(A).known.forEach(w => known.add(w)); } catch (e) {}
+  const OWN = ls('data/settings').filter(f => (/^data\/settings\/kinds/.test(f) || f === 'data/settings/shop.json') && /\.json$/.test(f)).map(rd).join(' ').toLowerCase();
+  const NAMES = ls('data/settings').filter(f => /^data\/settings\/kinds/.test(f)).map(f => path.basename(f, '.json')).join(' ') + ' ' +
+    ls('docs/policies').map(f => (/^# (.*)$/m.exec(rd(f)) || [])[1] || '').join(' ');
+  ((all + ' ' + OWN + ' ' + NAMES.toLowerCase()).match(/[a-z][a-z']*/g) || []).forEach(w => known.add(w));
   const W = (JSON.parse(rd('data/settings/words.json') || '{}').words) || {};
   Object.keys(W).filter(k => k[0] !== '_' && typeof W[k] === 'string').forEach(k => {
-    const ws = W[k].replace(/\{\w+\}/g, '').toLowerCase().match(/[a-z]+/g) || [];
-    if (ws.length && ws.some(w => w.length > 2 && !new RegExp('\\b' + w + '\\b').test(all) && !new RegExp('\\b' + w + '\\b').test(OWN))) out.push('word: ' + k);
+    if (BW.unknown(W[k].replace(/\{\w+\}/g, ''), known).some(w => w.length > 2)) out.push('word: ' + k);
   });
   return out;
 }

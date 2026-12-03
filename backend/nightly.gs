@@ -119,7 +119,7 @@ function fitProperty_(list) {
 function alarm_(what) {
   try {
     const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]');
-    q.push(Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'd MMM HH:mm') + '  ' + S(what));
+    q.push(Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd HH:mm') + '  ' + S(what));
     props.setProperty('ALARM_QUEUE', fitProperty_(q));
   } catch (err) { Logger.log('alarm: ' + err + ' / ' + what); }
 }

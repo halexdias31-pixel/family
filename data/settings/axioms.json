@@ -68,6 +68,7 @@
     "choice": "L3926-S1",
     "choose": "L1243-S1",
     "clearly": "L3936-S1",
+    "confirm": "L941-S1",
     "covers": "L1169-S5",
     "day": "L1311-S1",
     "derives": "L1818-S3",
@@ -77,6 +78,7 @@
     "first": "L46028-S1",
     "follow": "L1354-S3",
     "food": "L4082-S1",
+    "forget": "L4083-S3",
     "give": "L3230-S1",
     "given": "L3230-S1",
     "goal": "L4097-S3",
@@ -91,10 +93,12 @@
     "last": "L4171-S1",
     "law": "L4173-S1",
     "lesson": "L6478-S1",
+    "licence": "L7158-S1",
     "look after": "L1353405-S1",
     "make": "L3036-S2",
     "matter": "L2895-S2",
     "mean": "L4197-S2",
+    "minute": "L2500-S1",
     "money": "L4211-S1",
     "movement": "L5721-S1",
     "name": "L1300-S1",
@@ -124,6 +128,7 @@
     "time": "L2510-S3",
     "touch": "L321-S1",
     "uses": "L3218-S1",
+    "visa": "L19171-S1",
     "want": "L3226-S1",
     "way": "L3221-S1",
     "word": "L3345-S1",
@@ -167,5 +172,9 @@
   "update-rule": {
     "says": "Every part of the site changes in the keeper's night, all at one time; a change that makes a thing a person uses each day as it should be is made at once.",
     "source": "owner, 3 Dec"
+  },
+  "plain": {
+    "says": "A person can confirm (that is, say that a thing is so) what they said to the site, and can forget (that is, no more know) a thing they know. The site shows times to the minute (that is, one of 60 same parts of an hour). The law where a person is can say they need a licence (that is, marks by which the law allows a person to do a thing) to do some things, and a visa (that is, marks by which the law allows a person to be in a place) to be in a place.",
+    "source": "owner, 3 Dec: one sense per word (the words a screen needs that the other facts do not say)"
   }
 }
