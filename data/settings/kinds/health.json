@@ -1,5 +1,5 @@
 {
- "is": "record",
+ "is": "site",
  "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: an Optimiser card", "facts": true, "icon": "tick", "own": true},
  "source": "site health (js/health*.js)",
  "find": {
