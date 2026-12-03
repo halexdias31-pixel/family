@@ -1,0 +1,24 @@
+/* THE ROLE CELLS IN THE FACTS' OWN WORDS (owner, 3 Dec): each people row's role cell, where it holds an old id word (admin, tutor, client,
+   student, contact), rewritten as roleCell_ gives it (keeper, teacher, look after, child, person); the old cell kept first, read back. */
+const ROLES_WORDS_BACKUP = 'backup_people_role_3dec';
+const rolesWordsTodo_ = () => read(TAB.people).rows.filter(r => S(r.role).split(/[,\n]/).map(x => norm(x)).some(x => ROLE_IDS.indexOf(x) !== -1 && !ROLE_BY_WORD_[x]));
+/* a backup tab of two columns (person_id, role), as profileDrop30NovRun_; nothing changed until it reads back. because: should */
+function rolesWords3DecRun_() {
+  clearCache();
+  const t = read(TAB.people), has = rolesWordsTodo_(); // because: should
+  if (!t.sheet || !has.length) return 'nothing to do';
+  const ss = t.sheet.getParent(), bk = ss.getSheetByName(ROLES_WORDS_BACKUP) || ss.insertSheet(ROLES_WORDS_BACKUP);
+  /* because: should (the old cell kept whole first) */
+  const rows = has.map(r => [S(r.person_id), S(r.role)]);
+  const n = bk.getLastRow(), J = v => v.map(S).join('\u0001'), old = n > 1 ? bk.getRange(2, 1, n - 1, 2).getValues().map(J) : [];
+  if (!n) bk.getRange(1, 1, 1, 2).setValues([['person_id', 'role']]);
+  const add = rows.filter(v => old.indexOf(J(v)) === -1);
+  /* because: should (nothing changed until the backup reads back) */
+  if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, 2).setValues(add);
+  const now = bk.getRange(2, 1, bk.getLastRow() - 1, 2).getValues().map(J);
+  if (!rows.every(v => now.indexOf(J(v)) !== -1)) throw new Error('the backup did not read back - nothing was changed');
+  has.forEach(r => { setCell(t, r, 'role', roleCell_(rolesOf(r))); });
+  POST_WROTE = true;
+  clearCache();
+  return has.length + ' role cell(s) kept in ' + ROLES_WORDS_BACKUP + ' and written in the facts\' words';
+}

@@ -209,7 +209,7 @@ const C = {
     if (!id) return 'no role is the fact `teacher`';
     const ctx = require('./lib/backend-vm.js').load({ at: true, console: { log() {}, warn() {}, error() {} } });
     const bad = JSON.parse(ctx.$(`(() => { const bad = [], CONTACT = /(^|_)(emails?|phones?|address(es)?|postcode)$/, TEACH = ['', 'knowing', 'teaching'];
-      const me = { person_id: 'P-T', role: ${JSON.stringify(id)}, first_name: 'Tea', last_name: 'Cher', handle: 'tea', listed: 'TRUE' };
+      const me = { person_id: 'P-T', role: ${JSON.stringify(R.ids[id].fact)}, first_name: 'Tea', last_name: 'Cher', handle: 'tea', listed: 'TRUE' };
       const kid = { person_id: 'P-S', role: 'student', first_name: 'Stu', last_name: 'Zzlast', handle: 'stu', email: 'zz-s@x.invalid', phone: '07000000001',
         parent_email: 'zz-p@x.invalid', date_of_birth: '2015-03-04', address: 'Zz Road' };
       if (!hasRole(me, 'tutor')) bad.push('the teacher role ${id} is not staff to the backend');
