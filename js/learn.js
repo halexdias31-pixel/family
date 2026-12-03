@@ -184,7 +184,7 @@ const partMarks_ = h => { const s = String(h || ''), pics = (s.match(/<img\b[^>]
 const partSeen_ = (h, before) => { const a = partMarks_(h), b = partMarks_([].concat(before).join(' '));
   return a.pics.length ? a.pics.every(p => b.pics.indexOf(p) !== -1) : a.words.every(w => b.words.indexOf(w) !== -1); };
 function learnPad_(x, t, done) {
-  const F = learnForm_(x), fig = F.figure && x[F.figure] && !partSeen_(x[F.figure], [x.lead, x.html]) ? '<div class="ans-fig">' + learnHtml_(x[F.figure]) + '</div>' : '';
+  const F = learnForm_(x), fig = F.figure && x[F.figure] && !partSeen_(x[F.figure], ((F.parts || {}).before || []).filter(f => f !== F.figure).map(f => x[f])) ? '<div class="ans-fig">' + learnHtml_(x[F.figure]) + '</div>' : '';
   const lines = (done != null ? String(done).split(';').filter(Boolean).map(s => s.split(' ').map(p => p.split(',').map(Number))) : LEARN.strokes[t] || [])
     .map(s => '<polyline points="' + esc(learnLine_(s)) + '"/>').join('');
   return '<div class="ans-draw' + (fig ? ' on-fig' : '') + '">' + fig + '<svg class="ans-pad" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="Drawing space"' /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
