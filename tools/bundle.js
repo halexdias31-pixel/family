@@ -99,6 +99,24 @@ function greys(src) {
   return g[1].split(',').map(x => x.trim().split(/\s+/)).map(([name, pct]) => '  --' + name + ': #'
     + [0, 2, 4].map(i => Math.round(ch(w, i) * pct / 100 + ch(k, i) * (1 - pct / 100)).toString(16).padStart(2, '0')).join('') + ';');
 }
+/* THE FILL, DERIVED (fact `persons`: a person sees clearly only what is not the same as what is around it; world:standards, WCAG 2.2 1.4.3 and
+   1.4.11): a filled pill's fill stands out from the page, and the page colour written on it stands out from the fill, by 4.5:1. Its hue is the one
+   taste the owner gives (`--fill-hue: <n>`, the --hue-<n> kept); its lightness is moved, one step of a hundred at a time, away from the page until
+   the ratio holds, so the dark scheme's fill (page --bg) and the light scheme's (page --white) are each the nearest to that hue that meets it. because: persons+world:standards */
+const lum_ = h => { const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const ratio_ = (a, b) => { const x = lum_(a), y = lum_(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+function fillOf_(hue, page) {
+  const rgb = [0, 2, 4].map(i => parseInt(hue.slice(i, i + 2), 16));
+  const toward = lum_(page) > 0.5 ? 0 : 255;
+  for (let t = 0; t <= 100; t++) { const h = rgb.map(v => Math.round(v + (toward - v) * t / 100).toString(16).padStart(2, '0')).join(''); if (ratio_(h, page) >= 4.5) return h; }
+  return toward ? 'ffffff' : '000000';
+}
+function fills(src) {
+  const n = (src.match(/--fill-hue:\s*(\d+)\s*;/) || [])[1]; if (n == null) return [];
+  const hex = k => { const m = src.match(new RegExp('--' + k + ':\\s*#([0-9a-fA-F]{6})\\s*;')); if (!m) throw new Error('style.css has no --' + k + ': #rrggbb'); return m[1].toLowerCase(); };
+  const hue = hex('hue-' + n);
+  return ['  --fill-dark: #' + fillOf_(hue, hex('bg')) + ';', '  --fill-light: #' + fillOf_(hue, hex('white')) + ';'];
+}
 function scale() {
   const src = CSS.cssSrc();
   const num = k => { const m = src.match(new RegExp('--' + k + ':\\s*([\\d.]+)')); if (!m) throw new Error('style.css has no --' + k); return +m[1]; };
@@ -114,6 +132,7 @@ function scale() {
     ...used('f').map(s => `  --f${s}: ${round(finger * Math.pow(ratio, step(s)))}px;`),
     ...used('t').map(s => `  --t${s}: ${Math.round(instant * Math.pow(ratio, step(s)))}ms;`),
     ...greys(rest),
+    ...fills(rest),
   ];
   const body = '\n' + lines.join('\n') + '\n  ';
   if (src.slice(head, z) === body) return false;

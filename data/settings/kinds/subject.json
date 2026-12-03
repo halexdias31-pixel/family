@@ -1,4 +1,5 @@
 {
+ "is": "subject",
  "cardFields": {"tiles": "book-with:book:Book", "notes": "drawn from its spec (cardKind_, master template)", "icon": "book"},
  "source": "payload (Ledger people/pricing)",
  "loader": "subjectRows() -> find-aloud.js",

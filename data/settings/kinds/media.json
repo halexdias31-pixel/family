@@ -1,4 +1,5 @@
 {
+ "is": "record",
  "shape": "Card",
  "bodyAs": "item",
  "source": "SAVED MEDIA (owner, 1 Dec): a person saves any link (a video, a podcast, a song) under a subject; it plays in its own site's official player, opened from the card. Base facts only: the link, what they call it, its subject, their lists. Nothing is downloaded or extracted (lawful).",

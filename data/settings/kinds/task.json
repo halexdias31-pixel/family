@@ -1,4 +1,5 @@
 {
+ "is": "task",
  "facets": [
   {"field": "taskList", "label": "list", "sort_order": 20.74, "note": "a task (owner, 17 Nov): its list", "active": true},
   {"field": "taskRepeat", "label": "repeats", "sort_order": 20.75, "note": "a task: never, daily, weekly, monthly, yearly", "active": true, "because": "persons"}

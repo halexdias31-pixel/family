@@ -1,4 +1,5 @@
 {
+ "is": "material",
  "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "spark"},
  "facets": [
   {"field": "cCategory", "label": "chemical-type", "read": {"by": "row", "col": "cCategory"}, "sort_order": 24.65, "note": "a chemistry card (550): an element's category, a substance's or a reaction's type", "active": true},
