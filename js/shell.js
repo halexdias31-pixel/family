@@ -115,7 +115,7 @@ const cardPics_ = x => Object.keys(x).filter(p => p !== 'html' && cardMarkup_(x[
    of metadata; an asked record keeps its words to its answer box. because: word:child+word:become (should asks that a child taught grows as much as possible), least-noticing */
 const cardWords_ = x => (learnAsk_(x) ? [] : String(x.lib_has || '').split(/\s+/).filter(p => p && p !== 'html' && typeof x[p] === 'string' && x[p].trim() && cardHides_(x).indexOf(p) === -1));
 /* A RECORD'S KEY for choosing it: its kind and id (else its title). */
-const pickKey_ = x => x.kind + ':' + (x.id || x.title || x.name || '');
+const pickKey_ = x => x.kind + ':' + (x.id || (learnAsk_(x) && learnWire_(x)) || x.title || x.name || ''); /* a question has no id of its own and shares its paper's name: its wire id, so each opens itself. because: should */
 /* ONE WAY TO CHANGE WHAT IS SHOWN (should: the site changes what it shows only as what follows from a person's choice): a card's face is its
    heading and next times; tapping it chooses it, as a chip is chosen, and the view becomes that one record (`whole`): every field the viewer
    may see and every act they may do, as ordinary lines. Nothing opens in place. because: word:notice, persons (a person can notice only a few things at once) */
@@ -154,7 +154,7 @@ function paint() {
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
      card there, together, in order. No one-at-a-time stepping, no list. because: should+persons */
   const cards = f || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || [];
-  learnWords_(shown);
+  learnWords_(STUFF.pick ? shown.concat(all.filter(x => pickKey_(x) === STUFF.pick)) : shown); /* a chosen question's words too, so it is asked whole. because: should */
   const coming = learnComing_(items, shown); /* because: should */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only a few things at once) */
   const picked = STUFF.pick ? all.find(x => pickKey_(x) === STUFF.pick) : null; if (STUFF.pick && !picked) STUFF.pick = '';
