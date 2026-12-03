@@ -89,3 +89,4 @@ main(module, () => {
   console.log('pin-hash: ' + bad.length + ' broken' + (bad.length ? ': ' + bad.join(' | ') : ''));
   report('pin-hash', bad, 'PIN rule(s) broken');
 });
+// @check (tools/check.js runs it in CI)

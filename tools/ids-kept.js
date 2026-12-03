@@ -39,3 +39,4 @@ if (require.main === module) {
   console.log('ids-kept: all ' + before.size + ' node ids questions pointed at (at ' + b.slice(0, 8) + ') are nodes or aliases');
 }
 module.exports = { known, pointed, lost };
+// @check (tools/check.js runs it in CI)

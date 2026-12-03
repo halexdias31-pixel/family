@@ -50,3 +50,4 @@ function main() {
 }
 module.exports = { answers };
 if (require.main === module) main();
+// @check (tools/check.js runs it in CI)

@@ -24,3 +24,4 @@ maps.filter(x => !x.hit).forEach(x => bad.push(x.k + ' ' + x.g + ': matches no f
 bad.forEach(b => console.error('  ' + b));
 console.log('outside-facts: ' + maps.length + ' outside file sets, ' + bad.length + ' problem(s)');
 if (bad.length) process.exit(1);
+// @check (tools/check.js runs it in CI)

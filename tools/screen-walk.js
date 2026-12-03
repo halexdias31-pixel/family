@@ -373,3 +373,4 @@ const BREAKS = [
   console.log('screen-walk: ' + Math.round((Date.now() - t0) / 1000) + 's');
   await SB.done(); process.exit(fail);
 })();
+// @check (tools/check.js runs it in CI)

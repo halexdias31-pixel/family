@@ -39,3 +39,4 @@ if (process.argv.indexOf('--prove') !== -1) {
 const found = twice(js, gs);
 if (found.length) { console.error('one-home: a rule in both js/ and backend/ (move it to js/shared*.js):\n  ' + found.join('\n  ')); process.exit(1); }
 console.log('one-home: no rule in both js/ and backend/');
+// @check --prove (tools/check.js runs it in CI)
