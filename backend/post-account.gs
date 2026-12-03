@@ -672,11 +672,11 @@ function docketAgainPure_(raw, id, on) {
   return JSON.stringify(t);
 }
 function postDocketAgain_(body, action, began) {
-  const me = findPerson("", S(body.personId));
-  if (!me || !S(me.person_id)) return refuse_("err-not-signed-in", "not-signed-in");
+  const me = findPerson('', S(body.personId));
+  if (!me || !S(me.person_id)) return refuse_('err-not-signed-in', 'not-signed-in');
   const cell = docketAgainPure_(S(me.todo), body.itemId, TRUE_(body.again));
-  if (cell == null) return jsonOut({ error: "That item is not on your Docket." });
-  return postSavePerson_({ personId: S(me.person_id) }, "todo", cell);
+  if (cell == null) return refuse_('err-not-found', 'not-found');
+  return postSavePerson_({ personId: S(me.person_id) }, 'todo', cell);
 }
 
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
