@@ -4,7 +4,7 @@ function optionsDerivedListOf_(r) { try { return S(JSON.parse(S(r.data_1) || '{}
 function optionsDerived30NovRun_() {
   return storeDropKinds_(['option'], 'backup_options_30nov', r => !!OPTION_DERIVED_[optionsDerivedListOf_(r)]);
 }
-/* ITS PROOF: no typed option row of a derived list is left (reads only). because: one-home */
+/* ITS PROOF: no typed option row of a derived list is left (reads only). because: should.once */
 function optionsDerivedTodo_() {
   return storeImg_(TAB.items, ['option']).rows.filter(r => S(r.kind) === 'option' && S(r.id) !== STORE_MARK && !!OPTION_DERIVED_[optionsDerivedListOf_(r)]);
 }

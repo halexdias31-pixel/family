@@ -51,13 +51,13 @@ const MIGRATIONS = [
     what: "the old Term dates and Foods rows removed from the items tab: the Docket holds both (kept in backup_terms_foods_1dec first)",
     run: () => dropFoodsTerms1DecRun_() },
   /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-slot-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
-  /* HIS DAY'S DIVISIONS ARE HIS FACT (owner, 30 Nov): 06:00, 12:00, 18:00 onto his own record, out of the code (backup tab first; a re-run a no-op). */
-  { id: 'docket-cycle-1dec',
-    proof: () => proofDocketCycle_(),
-    backups: [DK_CYCLE_BACKUP],
+  /* HIS DAY PARTS FROM THE KEEPER SETTING (owner, 3 Dec: three equal parts from 05:00; docket-cycle-1dec's 06:00, 12:00, 18:00 replaced). */
+  { id: 'keeper-day-3dec',
+    proof: () => proofKeeperDay_(),
+    backups: [KEEPER_DAY_BACKUP],
     retry: true,
-    what: "the owner's day divisions (06:00, 12:00, 18:00) kept on his own record, read by the Docket (backup tab first)",
-    run: () => docketCycle1DecRun_() },
+    what: "the owner's day parts read from the keeper setting (three equal parts from 05:00), his cell's cycle a pointer to it (backup tab first)",
+    run: () => keeperDay3DecRun_() },
   /* ONE RULE PER ROTATING LIST (owner, 30 Nov): the food lines and the exercise lines each one line (backup tab first; a re-run a no-op). */
   { id: 'docket-one-rule-30nov',
     proof: () => proofDocketOneRule_(),
@@ -156,7 +156,7 @@ const MIGRATIONS = [
     run: () => peopleAvail30NovRun_() },
   /* SONGS (owner, 30 Nov): his first song, the seed he named; added only when the songs tab has no row of that track (a re-run a no-op). */
   { id: 'songs-seed-30nov',
-    proof: () => (read('songs').rows.some(r => S(r.itunes_id) === '1170699703') ? '' : 'the song is not there'), /* because: one-home */
+    proof: () => (read('songs').rows.some(r => S(r.itunes_id) === '1170699703') ? '' : 'the song is not there'), /* because: should.once */
     retry: true,
     what: "the owner's first song: Closer, The Chainsmokers (featuring Halsey is derived from iTunes), on his list white girl party songs",
     run: () => songsSeed30NovRun_() },

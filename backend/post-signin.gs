@@ -529,7 +529,7 @@ function postResetPin_(body, action, began) {
   const kid = want ? t.rows.find(x => S(x.person_id) === want) : null;
   if (!kid) return refuse_('err-no-that-account', 'not-found');
   if (want === S(me.person_id)) {
-    /* words alone, no arrow. because: form */
+    /* words alone, no arrow. because: site.form */
     return jsonOut({ error: 'Your own PIN is under Settings, then Signing in.' });
   }
   const mine = acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === want);

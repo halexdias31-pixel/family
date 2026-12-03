@@ -185,7 +185,7 @@ function storeSchema_(name, cols) {
   clearCache();
   return 'in the store: added ' + missing.length + ' column(s): ' + missing.join(', ');
 }
-const STORE_TRIM_KINDS = ['health']; /* the site's own check rows only; a lens row is what a person did, kept for all time. because: holds */
+const STORE_TRIM_KINDS = ['health']; /* the site's own check rows only; a lens row is what a person did, kept for all time. because: site.holds */
 function storeTrim_(days) {
   const keep = Number(days) > 0 ? Number(days) : SHARED_SETTINGS.safety.keepDays;
   const cut = Date.now() - keep * 864e5, img = storeImg_(TAB.events_log, STORE_TRIM_KINDS);
@@ -251,8 +251,8 @@ function readCols_(name, cols) {
 
 /* EVERY RECORD OF WHAT A PERSON CHOSE, SAID OR MADE (holds; owner, 3 Dec, step b): each write a signed-in person makes also appends one
    row to events_log: when, who, `write`, what (set, add, delete), which thing (tab:id) and the fields it touched (their names, never their
-   values: the value stays in its one cell). each record is one more, never in place of one. because: holds */
-/* A ROW DELETED IS KEPT AS A RECORD, WHOLE (because: holds: the site has every record of what a person chose, said or made for all time, but
+   values: the value stays in its one cell). each record is one more, never in place of one. because: site.holds */
+/* A ROW DELETED IS KEPT AS A RECORD, WHOLE (because: site.holds: the site has every record of what a person chose, said or made for all time, but
    when the law says it must not): its cells, all but a secret's (a PIN, a token), go into the events_log row of the delete, whoever or
    whatever deletes it. Only `erase` (a person's data removed whole when asked, the law's erasure) records that a row went, never what it held. */
 const RECORD_SECRET_ = /pin|token|secret|session|hash|password/i;
@@ -270,7 +270,7 @@ function recordWrite_(t, row, what, fields) {
   } catch (err) { /* the record is extra; the write itself has landed */ }
 }
 /* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the keeper, through the same write path a signed-in person uses, so each
-   write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should.private+holds */
+   write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should.private+site.holds */
 function asKeeper_(fn) {
   const was = NET_VIEWER_;
   try { const t = read(TAB.people), me = t.rows.find(r => isOwner_(r)); if (me) netViewerSet_(me); return fn(); }

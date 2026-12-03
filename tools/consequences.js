@@ -88,11 +88,11 @@ const C = {
   'keep-days': () => Number.isInteger((SETTINGS().safety || {}).keepDays) && /SHARED_SETTINGS\.safety\.keepDays/.test(rd('backend/nightly.gs')) ? '' : 'safety.keepDays is missing or backend/nightly.gs no longer reads it',
   /* world: things in a place at a time, one zone. */
   'one-zone': () => { const tz = SETTINGS().tz; try { new Intl.DateTimeFormat('en', { timeZone: tz }); return ''; } catch (e) { return 'settings.json tz is not a time zone: ' + tz; } },
-  /* owner-night: its start is in the fact's own words, put into SHARED_SETTINGS by tools/cards-gen.js and read by the nightly job. */
-  'owner-night': () => /\bfrom \d\d:\d\d\b/.test(JSON.parse(rd('data/settings/axioms.json'))['keeper'].says) && /\['keeper'\]\.says/.test(rd('tools/cards-gen.js')) && /ownerNight/.test(rd('backend/nightly.gs')) ? '' : 'the keeper fact has no "from HH:MM", or cards-gen/nightly.gs do not read it',
+  /* owner-night: his night is his day part that holds rest, derived (tools/keeper-day.js) into SHARED_SETTINGS.keeperDay and read by the nightly job. */
+  'owner-night': () => !require('./keeper-day.js').faults(SETTINGS().keeperDay || {}, require('./keeper-day.js').derive(SETTINGS().keeperDay || {})).length && /SHARED_SETTINGS\.keeperDay\.night/.test(rd('backend/nightly.gs')) ? '' : 'settings.json keeperDay is not { first, parts }, or backend/nightly.gs does not read SHARED_SETTINGS.keeperDay.night',
   /* owner-night: only the nightly jobs read the night; no other code holds a person back by it. */
   'night-blocks-none': () => { const gen = /^(backend\/constants\.gs|js\/core\.js)$/, hit = ls('backend', /\.gs$/).concat(ls('js', /\.js$/))
-      .filter(p => !gen.test(p) && p !== 'backend/nightly.gs' && /ownerNight/.test(noComments(rd(p))));
+      .filter(p => !gen.test(p) && p !== 'backend/nightly.gs' && /keeperDay\.night/.test(noComments(rd(p))));
     return hit.length ? 'the keeper\'s night is read outside backend/nightly.gs: ' + hit.join(', ') : ''; },
   /* any-hour: the bookable week is every day the site names times the day's 24 hours. */
   'any-hour': () => { const got = JSON.parse(VM().$('JSON.stringify([AVAIL_HOURS, AVAIL_DAYS.length])')), days = SETTINGS().days.length;
@@ -142,14 +142,14 @@ const C = {
     /* the Docket is said, never answered: no typing box, no drawing surface, on the list or the chosen item; one circle per row. because: persons */
     if (/ans-box|ans-pad/.test(F('learnAnswerPart_(X) + dkListPart_([X, Y])'))) return 'a Docket item shows the learning answer area';
     if ((F('dkListPart_([X, Y])').match(/data-do="dk-did"/g) || []).length !== 2) return 'a Docket task is not said by one tap on its pill';
-    /* form (owner, 3 Dec: a task has no parts): every task one pill of one mould, in one row; a nested item's step its own task (dkFlat_); no marks over it. because: form */
+    /* form (owner, 3 Dec: a task has no parts): every task one pill of one mould, in one row; a nested item's step its own task (dkFlat_); no marks over it. because: site.form */
     const one = F('dkListPart_(dkFlat_([Object.assign({ steps: ["a"] }, X), Y]).map(x => Object.assign({ kind: "docket" }, x)))'), mould = (one.match(/<button[^>]*>/g) || []).map(b => b.replace(/ data-k="[^"]*"| aria-pressed="[^"]*"/g, ''));
     if (mould.length !== 3 || new Set(mould).size !== 1 || !/>a<\/button>/.test(one) || /\/s0"/.test(one) || /data-do="pick"|<b>|<h\d|<span/.test(one) || (one.match(/<p\b/g) || []).length !== 1) return 'Docket tasks are not all the same pill in one row';
     const k1 = F('learnKeyOf_(X)');
     F('dkDid_(learnKeyOf_(X))');
     if (sent.length !== 1 || sent[0].key !== k1 || !(sent[0].at > 0)) return 'the pill of a no-end item does not keep its answer with its time (sent ' + JSON.stringify(sent) + ')';
     if (F('learnKeyOf_(X)') === k1) return 'a no-end item answered is closed, not ready again at once';
-    /* a one-off: said, its pill is filled at once and stays where it is; no timer moves it; a second tap takes it back (`back`). because: form+persons */
+    /* a one-off: said, its pill is filled at once and stays where it is; no timer moves it; a second tap takes it back (`back`). because: site.form+persons */
     const ky = F('learnKeyOf_(Y)'); F('timers.length = 0; dkDid_(learnKeyOf_(Y))');
     const said = F('dkListPart_([X, Y])');
     if (!/aria-pressed="true"[^>]*>Yy/.test(said)) return 'a tapped Docket pill is not filled at once';
@@ -237,7 +237,7 @@ const C = {
     return bad.length ? 'the language picker is drawn outside a person\'s settings: ' + bad.join('; ') : ''; },
   'lang-fallback': () => /typeof L\[key\] === 'string'\) \? L\[key\] : WORDS_FILE\[key\]/.test(rd('js/shared-country.js')) && /\(L && L\[w\]\) \|\| w/.test(rd('js/shared.js')) ? '' : 'a word missing in the chosen language no longer falls back to English',
   /* number (a first, and each next one): a count or order is worked out from a first and each next, never typed out; tools/english-words.js
-     numbers each stage by its name, the unnumbered one the next after the highest. because: number */
+     numbers each stage by its name, the unnumbered one the next after the highest. because: world */
   'stage-from-name': () => { const N = require('./english-words.js').stageNums(['KS3', 'GCSE', 'KS1', 'KS2']), want = { KS1: 1, KS2: 2, KS3: 3, GCSE: 4 };
     return JSON.stringify(N) === JSON.stringify(Object.assign({}, ...Object.keys(N).map(k => ({ [k]: want[k] })))) ? '' : 'tools/english-words.js stageNums numbers KS3, GCSE, KS1, KS2 as ' + JSON.stringify(N) + ', not by name and the next after the highest'; },
   'allows-pills': () => { const s = noComments(rd('js/shell.js'));

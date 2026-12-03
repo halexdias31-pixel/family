@@ -15,7 +15,7 @@ function storeDropKinds_(kinds, backup, pick) {
   if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, H.length).setValues(add);
   const now = held();
   if (!gone.every(r => now.indexOf(key(cells(r))) !== -1)) throw new Error('the backup does not hold every row - nothing was deleted');
-  /* each row is kept as a record too, so the backup tab may expire (because: holds) */
+  /* each row is kept as a record too, so the backup tab may expire (because: site.holds) */
   gone.forEach(r => recordWrite_({ tab: TAB.items, headers: H }, r, 'delete', []));
   const at = gone.map(r => r._row).reverse(); /* bottom row first, so the rows above keep their numbers */
   for (let i = 0; i < at.length;) {

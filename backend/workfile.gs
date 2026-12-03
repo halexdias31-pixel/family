@@ -76,7 +76,7 @@ function postWorkFile_(body, action) {
     if (!workFileMayDelete_(me, S(row.person_id))) return jsonOut({ success: false, message: 'Only the student or the admin can delete this.' });
     const gone = itemPut_('work_file', row, { deleted_at: new Date() });
     if (gone) return jsonOut({ success: false, message: gone });
-    /* THE PAGES ARE KEPT (because: holds: what a person made is kept for all time): `deleted_at` records that they no more want it. */
+    /* THE PAGES ARE KEPT (because: site.holds: what a person made is kept for all time): `deleted_at` records that they no more want it. */
     return jsonOut({ success: true, id: S(row.work_id), lost: 0 });
   }
   const of = S(body.of) || S(me.person_id);

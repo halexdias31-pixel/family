@@ -1,5 +1,5 @@
 {
- "is": "material",
+ "is": "thing",
  "verbs": {"save": {"roles": ["admin"]}, "delete": {"roles": []}},
  "tier": "core",
  "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts", "facts": true, "icon": "doc", "own": true},

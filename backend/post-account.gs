@@ -544,7 +544,7 @@ function postVideoPart_(body, action, began) {
   }
   if (!(hasRole(r, 'tutor') || whoMay_(r, 'admin'))) return jsonOut({ error: 'Only a tutor has an intro video.' });
   const old = S(r.video_file);
-  /* THE OLD VIDEO IS KEPT, only no more linked (because: holds: what a person made is kept for all time). */
+  /* THE OLD VIDEO IS KEPT, only no more linked (because: site.holds: what a person made is kept for all time). */
   if (body.remove === true || norm(body.remove) === 'true') { setCell(t, r, 'video_file', ''); return jsonOut({ success: true, videoFile: '' }); }
   const size = Math.floor(N(body.size)), part = Math.floor(N(body.part)), parts = Math.floor(N(body.parts));
   const mime = S(body.mime) || 'video/mp4';

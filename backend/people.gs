@@ -512,7 +512,7 @@ function ageRefusal_(me, asked) {
 
 
 /* ---------- HOW LONG A SESSION IS — `ageRefusal_`'S RULE FOR THE OTHER RANGE ON THE CARD § */
-/* because: number (a session's hours are a number) */
+/* because: world (a session's hours are a number) */
 function hoursRank_(v) {
   const s = S(v);
   if (!s) return null;
@@ -1367,10 +1367,10 @@ function adminPersonDelete_(t, r) {
   const fam = read(TAB.family), pid = S(r.person_id);
   if (fam.sheet) {
     fam.rows.filter(f => S(f.parent_id) === pid || S(f.child_id) === pid)
-      .sort((a, b) => b._row - a._row).forEach(f => delRow(fam, f, true)); /* the law says it must not keep these records. because: holds */
+      .sort((a, b) => b._row - a._row).forEach(f => delRow(fam, f, true)); /* the law says it must not keep these records. because: site.holds */
   }
   authEndSession_(t, r);
-  return delRow(t, r, true); /* the law says it must not keep the record. because: holds */
+  return delRow(t, r, true); /* the law says it must not keep the record. because: site.holds */
 }
 
 /* THE OWNER (owner, 18 Nov): the admin whose address is `ownerEmail_`, never another admin. kinds.json `see.who: "owner"` (Docket, food) is
