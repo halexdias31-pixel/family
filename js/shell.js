@@ -150,15 +150,21 @@ function paint() {
     /* the first screenful only, so a phone draws at once. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     + (picked ? '' : [...new Set(shown.map(x => x.kind))].map(newPart_).join(''))
-    + (picked ? '' : shown.map(x => card_(x, same)).join(''))
-    + langPart_();
+    + (picked ? '' : shown.map(x => card_(x, same)).join(''));
 }
-/* EACH READS BEST IN THEIR OWN LANGUAGE: every language the site has words in, each a pill named in its own language (Intl.DisplayNames),
-   the one read now pressed; a word not yet in it stays English (js/shared-country.js text_). because: persons */
+/* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
+   chosen once. It starts as the browser's (navigator.languages, js/shared-country.js lang_); the choice is offered only in a person's own
+   settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`), and for a guest only where they meet the site,
+   the signed-out row, kept on this device. Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),
+   the one read now pressed. because: should (only what they need now), persons */
 const langName_ = l => { try { return new Intl.DisplayNames([l], { type: 'language' }).of(l) || l; } catch (e) { return l; } };
 const langPart_ = () => { const ls = ['en'].concat(Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}).filter(l => l !== 'en')); if (ls.length < 2) return '';
   const now = lang_();
-  return '<p class="chips">' + ls.map(l => '<button type="button" data-do="lang" data-l="' + esc(l) + '" lang="' + esc(l) + '" aria-pressed="' + (l === now) + '">' + esc(langName_(l)) + '</button>').join(' ') + '</p>'; };
+  return '<p class="chips lang-pick">' + ls.map(l => '<button type="button" data-do="lang" data-l="' + esc(l) + '" lang="' + esc(l) + '" aria-pressed="' + (l === now) + '">' + esc(langName_(l)) + '</button>').join(' ') + '</p>'; };
+const langSet_ = l => { langPick_ = l;
+  if (USER) { USER.language = l.toLowerCase(); api({ action: 'setLanguage', personId: USER.personId || '', language: l }).catch(() => {}); }
+  else try { localStorage.setItem('familyLang', l); } catch (e) { /* no storage: this visit only */ }
+  paint(); };
 /* A CARER LETS A CHILD SEE ONLY WHAT IS CHOSEN (persons: a child chooses within what those who look after them allow): with Find's choices
    made, each of their children (payload `family`, relation child) is a chip that keeps those choices as the child's limits; a child with
    limits also has one that lifts them. The same choose-and-narrow as Find; no screen of its own. because: word:choose */
@@ -184,7 +190,7 @@ const DO_ = {
   'sign-digit': el => signDigit_(el.dataset.d),
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.splice(Number(el.dataset.i), 1); SIGN.said = ''; paint(); } }, /* that digit's ×: that digit gone. because: should (one mould) */
   allow: el => allowSet_(el),
-  lang: el => { langPick_ = el.dataset.l; try { localStorage.setItem('familyLang', el.dataset.l); } catch (e) { /* no storage: this visit only */ } paint(); },
+  lang: el => langSet_(el.dataset.l),
   signout: () => signOut_(),
   filter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
   unfilter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
