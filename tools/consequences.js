@@ -164,6 +164,17 @@ const C = {
   'small-files': () => { const big = JS().filter(([, s]) => s.split('\n').length > 600).map(([p]) => p); return big.length ? 'over 600 lines: ' + big.join(', ') : ''; },
   /* least-noticing / true-now: a newer build swaps itself in, but never over an unsent answer. */
   'version-swap': () => { const s = rd('index.html'); return /window\.versionCheck_ =/.test(s) && /if \(!unsent\(\)\) return swap\(/.test(s) && /pageshow/.test(s) ? '' : 'index.html versionCheck_ no longer swaps in a newer build, waits on unsent answers, or listens for pageshow'; },
+  /* should (one mould) + world/persons (change takes time; a person notices it): every PIN digit on the path is a pill with ×; while the
+     request is in flight the last pill says so (aria-busy); a failed request says so in words. Run on js/sign.js itself. */
+  'sign-path-mould': () => { const vm = require('vm'); let fail = null, keep = null;
+    const c = { document: { addEventListener() {} }, USER: null, SIGN_PIN_LEN: 4, esc: x => String(x), W_: w => w, text_: k => k, paint() {}, saveUser_() {}, load: () => Promise.resolve(),
+      api: () => ({ then(ok) { keep = ok; return { catch(no) { fail = no; } }; } }) };
+    vm.createContext(c); vm.runInContext(rd('js/sign.js') + ';this.S=SIGN;this.row=signRow_;this.dig=signDigit_;', c);
+    c.S.step = 'pin'; c.S.who = 'a'; ['1', '2'].forEach(c.dig);
+    const pills = (c.row(false).match(/data-do="sign-undigit"[^>]*>[^<]*/g) || []);
+    if (pills.length !== 2 || !pills.every(x => /×$/.test(x))) return 'js/sign.js: a PIN digit pill has no ×';
+    ['3', '4'].forEach(c.dig); if (!/aria-busy="true">[^<]*sign-checking/.test(c.row(false))) return 'js/sign.js: nothing shows the PIN is being checked';
+    fail(new Error('x')); return /sign-unreached/.test(c.row(false)) ? '' : 'js/sign.js: a failed sign-in request is not said in words'; },
   /* persons (few at once): answering a question, sign-in is the one word, the facts' own "name". */
   'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">' \+ W_\('name'\) \+ '<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than the one word "name" while a question is answered',
   /* persons (choose within what carers allow): a carer sets the child's allowance — the one action, gated to a grown-up who is the child's

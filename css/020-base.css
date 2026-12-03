@@ -23,7 +23,7 @@ html { font-size: var(--root-size); background: var(--bg); -webkit-text-size-adj
 body {
   margin: 0 auto;
   max-width: var(--measure);
-  padding: var(--far) calc(var(--apart) + var(--safe-right)) var(--far) calc(var(--apart) + var(--safe-left));
+  padding: calc(var(--far) + var(--safe-top)) calc(var(--apart) + var(--safe-right)) calc(var(--far) + var(--safe-bottom)) calc(var(--apart) + var(--safe-left)); /* clear of the status bar's fade. because: persons */
   background: var(--bg);
   color: var(--ink);
   font: var(--fs-text)/var(--lh-body) var(--font);
