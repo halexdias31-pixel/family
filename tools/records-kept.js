@@ -1,4 +1,4 @@
-/* EVERY RECORD IS KEPT (because: holds: "the site has every record of what a person chose, said or made for all time, but when the law
+/* EVERY RECORD IS KEPT (because: holds; "the site has every record of what a person chose, said or made for all time, but when the law
    says it must not"). In backend/*.gs: a row leaves a sheet only through delRow, whose events_log row keeps the deleted row's cells
    (recordWrite_ 'delete'), or through the two jobs that keep it first (storeDropKinds_, its backup and record; storeTrim_, the site's own
    `health` rows only); only the law's erasure (adminPersonDelete_) passes `erase`; no file a person made is put in Drive's bin; no
