@@ -275,7 +275,7 @@ async function docketRoute(brk) {
    every kind the library holds (text only, an svg figure, an image in its words and again as its figure, shared words over parts a/b/c, a
    table, choices, a mark scheme), its words given by the walk (neutral, no real text), opened by itself. Each must show every image, svg
    and block of words once (twice), and its parts in the paper's order: shared words, its words, its figure, its table, the answer place,
-   then the scheme (order); each part one time only.  because: form */
+   then the scheme, each after the one before it (order).  because: form */
 const KINDS_SAMPLE = {
   text: { html: '<p>Say a word.</p>' },
   svg: { html: '<p>Say a word.</p>', diagram: '<svg viewBox="0 0 10 10"><line x1="1" y1="1" x2="9" y2="9"/></svg>' },
