@@ -322,6 +322,32 @@ async function waitRoute(brk) {
   return { role: 'wait', screens: 2, out: [...new Set(out)] };
 }
 
+/* THE SIGN-IN PATH (owner, 3 Dec: signed out, the front page is all pills): as a guest, the name typed, then each of the four PIN digits,
+   is one more filled pill on the path at the top, every pill before it kept in place (grow); the path is the page's first row (top). The
+   last digit's request hangs, so the four dots stay on the path. because: form */
+async function signRoute(brk) {
+  const out = [];
+  const pg = await SB.open({ as: 'none', ready: () => typeof paint === 'function' && !!document.getElementById('in-name'),
+    answer: q => (q && q.action === 'verifyLogin' && q.probe ? { success: false, probe: true, known: true } : null) });
+  const path = () => pg.evaluate(() => { const s = document.getElementById('s-stuff'), first = s && [...s.children].find(e => !e.hidden && /\S/.test(e.textContent));
+    const on = s ? [...s.querySelectorAll('[aria-pressed="true"]')].filter(e => !e.closest('[hidden]')) : [];
+    return { on: on.map(e => e.textContent.trim()), top: on.every(e => first && first.contains(e)) }; });
+  try {
+    if (brk) await pg.evaluate(s => (0, eval)(s), brk);
+    await pg.evaluate(() => { const b = document.getElementById('banner'); if (b) b.classList.add('hidden'); });
+    let was = (await path()).on;
+    if (was.length) out.push('grow: the signed-out page starts with ' + was.length + ' chosen pills');
+    const step = async (name, act, arg) => { await pg.evaluate(act, arg); await pg.waitForTimeout(250); const p = await path();
+      if (p.on.length !== was.length + 1 || JSON.stringify(p.on.slice(0, was.length)) !== JSON.stringify(was)) out.push('grow: after ' + name + ' the path [' + was.join(' › ') + '] became [' + p.on.join(' › ') + ']');
+      if (!p.top) out.push('top: after ' + name + ' the path is not the first row'); was = p.on; };
+    await step('the name', () => { const b = document.getElementById('in-name'); b.value = 'zz-walk-nobody'; signWho_(b); });
+    await pg.evaluate(() => { const was = window.fetch; window.fetch = (u, o) => o && o.method === 'POST' && /verifyLogin/.test(String(o.body)) && !/probe/.test(String(o.body)) ? new Promise(() => {}) : was(u, o); });
+    for (const d of ['1', '2', '3', '4']) await step('digit ' + d, d => { const k = document.querySelector('[data-do="sign-digit"][data-d="' + d + '"]'); if (k) k.click(); }, d);
+  } catch (e) { out.push('walk: sign stopped: ' + String(e.message || e).split('\n')[0]); }
+  finally { await pg.close(); }
+  return { role: 'sign', screens: 6, out: [...new Set(out)] };
+}
+
 /* A BREAK AFTER EVERY PAINT (the routes' faults). */
 const after = f => 'const was = paint; paint = (...a) => { was(...a); (' + f + ')(); };';
 const ROUTE_BREAKS = [
@@ -336,6 +362,9 @@ const ROUTE_BREAKS = [
   { route: 'wait', kind: 'wait', name: 'a spinner of its own', js: after(() => { if (WAIT.n) { const b = document.querySelector('#s-stuff p.chips'); if (b) b.insertAdjacentHTML('beforeend', ' <span class="pill spin">…</span>'); } }) },
   { route: 'wait', kind: 'wait', name: 'a pill that changes while waiting', js: after(() => { if (WAIT.n) { const b = document.querySelector('#s-stuff [aria-pressed="true"]'); if (b) b.textContent = 'checking…'; } }) },
   { route: 'wait', kind: 'path', name: 'the waiting pill not last', js: after(() => { const w = document.querySelector('.wait'); if (w && w.parentElement) w.parentElement.prepend(w); }) },
+  { route: 'sign', kind: 'grow', name: 'a digit not on the path', js: 'const wasP = signPath_; signPath_ = () => { const r = wasP(); return r && r.filter(x => !/sign-undigit" data-i="2"/.test(x)); };' },
+  { route: 'sign', kind: 'grow', name: 'the name off the path', js: 'const wasP = signPath_; signPath_ = () => { const r = wasP(); return r && r.slice(1); };' },
+  { route: 'sign', kind: 'top', name: 'the path below the keys', js: after(() => { const k = document.querySelector('#s-stuff [data-do="sign-digit"]'), s = document.getElementById('s-stuff'); if (k && s) s.prepend(k.parentElement); }) },
   { route: 'questions', kind: 'answer', name: 'no drawing surface', js: after(() => document.querySelectorAll('svg.ans-pad').forEach(e => e.remove())) },
   { route: 'questions', kind: 'id', name: 'an id on a question', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('afterbegin', '<b>Q-AQA-7402-1806-2-011</b>'); }) },
   { route: 'questions', kind: 'price', name: 'a price to a child', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('beforeend', '<p>£30 a lesson</p>'); }) },
@@ -383,13 +412,13 @@ const BREAKS = [
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.name); if (!hit) fail = 1;
     }
     for (const b of ROUTE_BREAKS.filter(b => !pick || (b.route + ': ' + b.name).includes(pick))) {
-      const r = await (b.route === 'docket' ? docketRoute : b.route === 'wait' ? waitRoute : questionRoute)(b.js);
+      const r = await (b.route === 'docket' ? docketRoute : b.route === 'wait' ? waitRoute : b.route === 'sign' ? signRoute : questionRoute)(b.js);
       const hit = r.out.some(l => l.startsWith(b.kind + ':'));
       console.log((hit ? 'caught   ' : 'MISSED   ') + b.route + ': ' + b.name + (hit ? '' : ' (' + r.out.join('; ') + ')')); if (!hit) fail = 1;
     }
   } else {
-    const jobs = Object.keys(ROLES).concat('docket', 'questions', 'wait').filter(r => !only || r === only);
-    const rs = await SB.pool(jobs, jobs.length, r => (r === 'docket' ? docketRoute() : r === 'questions' ? questionRoute() : r === 'wait' ? waitRoute() : walkRole(r)));
+    const jobs = Object.keys(ROLES).concat('docket', 'questions', 'wait', 'sign').filter(r => !only || r === only);
+    const rs = await SB.pool(jobs, jobs.length, r => (r === 'docket' ? docketRoute() : r === 'questions' ? questionRoute() : r === 'wait' ? waitRoute() : r === 'sign' ? signRoute() : walkRole(r)));
     for (const r of rs) { console.log(r.role + ': ' + r.screens + ' screens, ' + r.out.length + ' broken'); r.out.forEach(l => console.log('  ' + l)); if (r.out.length) fail = 1; }
   }
   console.log('screen-walk: ' + Math.round((Date.now() - t0) / 1000) + 's');

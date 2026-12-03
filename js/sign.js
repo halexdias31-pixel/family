@@ -23,6 +23,15 @@ function signDigit_(d) {
   }).catch(() => { SIGN.busy = false; SIGN.pin = []; SIGN.said = text_('sign-unreached'); paint(); });
 }
 function signOut_() { USER = null; SIGN.me = false; SIGN.step = ''; SIGN.pin = []; saveUser_(); STUFF.filters = []; load(); }
+/* THE SIGN-IN PATH (owner, 3 Dec: signed out, the front page is all pills): the name typed, then each PIN digit (a dot, never the digit), are
+   pills on the one path at the top (shell.js paint), each step one more; then the waiting pill, then what the site said. Choosing the name
+   pill starts again; a digit tapped is that digit gone. null when no name is on the path. because: form */
+function signPath_() {
+  if (USER || SIGN.step !== 'pin') return null;
+  return ['<button type="button" data-do="sign-restart" aria-pressed="true">' + esc(SIGN.who) + '</button>']
+    .concat(SIGN.pin.map((x, i) => '<button type="button" data-do="sign-undigit" data-i="' + i + '" aria-pressed="true">\u2022</button>'), [waitPill_()],
+      SIGN.said ? ['<span class="pill">' + esc(SIGN.said) + '</span>'] : []);
+}
 /* THE SIGN-IN ROW AS HTML: Guest, the name box, or the PIN's keys. */
 function signRow_(answering) {
   /* SIGNED IN: the person's own handle is one of the first row's choices (J4, owner 3 Dec: no special entrance); chosen, it is the path, and
@@ -32,14 +41,8 @@ function signRow_(answering) {
     : STUFF.filters.length || STUFF.pick ? '' : '<p class="sign-row"><button type="button" data-do="sign-me">' + me + '</button></p>';
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   if (SIGN.step === 'guest' || (answering && !SIGN.step && !SIGN.open)) return '<p class="sign-row"><button type="button" data-do="sign-restart">' + W_('name') + '</button></p>';
-  /* THE ONE PATHWAY (owner, 2 Dec): the name typed is a pill on the path, each PIN digit a pill after it (a dot, never the digit); the keys
-     follow, and the menus after them, the same pills. Choosing the name pill starts again. because: should (one way through, each word one sense)
-     ONE MOULD (owner, 3 Dec): every chosen thing on the path is a filled pill; tapped again, it is not chosen (a digit tapped is that digit gone). because: should
-     WHILE THE REQUEST IS IN FLIGHT the path's last pill says it is being checked (aria-busy), since change takes time and a person notices
-     only change shown. because: world+persons */
-  if (SIGN.step === 'pin') return '<p class="chips sign-path"><button type="button" data-do="sign-restart" aria-pressed="true">' + esc(SIGN.who) + '</button>'
-    + SIGN.pin.map((x, i) => ' <button type="button" data-do="sign-undigit" data-i="' + i + '" aria-pressed="true">' + esc(String(x)) + '</button>').join('') + ' ' + waitPill_()
-    + (SIGN.said ? ' <span class="pill">' + esc(SIGN.said) + '</span>' : '') + '</p>' + ROW_END_ + '<p class="chips sign-keys">'
+  /* THE PIN'S KEYS: the next choices, below the path that holds the name and the digits (signPath_). because: form */
+  if (SIGN.step === 'pin') return '<p class="chips sign-keys">'
     + '1234567890'.split('').map(d => '<button type="button" data-do="sign-digit" data-d="' + d + '">' + d + '</button>').join(' ') + '</p>';
   /* SIGNED OUT: the name box alone, saying inside it what to type; Enter (or Go) sends it, so no pill beside it does the same, and the guest
      looks round by the pills of the site already in front of them. The language is that of the device until a person signs in and chooses it in

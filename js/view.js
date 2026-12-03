@@ -146,6 +146,9 @@ document.addEventListener('click', e => {
   const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(row.closest('form').dataset.i)], q = (a.ask || []).find(q => q.f === t.dataset.f);
   if (q) row.outerHTML = actChips_(t.dataset.actKey, q, t.dataset.v);
 });
+/* J3 (owner, 3 Dec): Book, Cancel, Check, Save, Did are ordinary next-choice pills, a row of their own after what they ask; what the site
+   then says (…, Saved, or the error) is the one pill after it (form: what the site does for a choice is one more pill, last). because: form */
+const actPill_ = label => '<p class="chips"><button type="submit">' + esc(label) + '</button> <output></output></p>';
 function actsPart_(x) {
   const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
   return [].concat(K.do || []).map((a, i) => {
@@ -154,7 +157,7 @@ function actsPart_(x) {
     const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value] && nameOf_(r)) : [];
       return pool.length ? (ACT_POOLS_[key + ':' + q.f] = pool, actChips_(key, q, '')) : '<label>' + esc(q.label || q.f) + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"></label>'; };
     return '<form class="act" data-act="' + esc(key) + '" data-i="' + i + '">'
-      + (a.ask || []).map(field).join(' ') + ' <button type="submit">' + esc(a.label || a.action) + '</button><output></output></form>';
+      + (a.ask || []).map(field).join(' ') + actPill_(a.label || a.action) + '</form>';
   }).join('');
 }
 document.addEventListener('submit', e => {
@@ -165,7 +168,7 @@ document.addEventListener('submit', e => {
   Object.assign(body, a.set || {});
   Object.keys(a.send || {}).forEach(k => { body[k] = x[a.send[k]]; });
   (a.ask || []).forEach(q => { const v = form.elements[q.f] && String(form.elements[q.f].value).trim(); if (v) body[q.f] = v; });
-  out.textContent = '…';
+  out.className = 'pill'; out.textContent = '…';
   api(body).then(d => { out.textContent = d && d.success ? text_('saved') : String((d && d.error) || text_('not-saved')); if (d && d.success) kindAsks_(); }).catch(() => { out.textContent = text_('not-saved'); });
 });
 /* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` field becomes this kind's row, its fields
@@ -185,7 +188,7 @@ function newPart_(k) {
   if (STUFF.make !== k) return '<p class="chips"><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(a.label) + '</button></p>';
   return '<p class="chips"><button type="button" data-do="unmake" aria-pressed="true">' + esc(a.label) + '</button></p><form class="act" data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
     + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"' + (q.unit === 'pence' ? ' step="any"' : '') + '></label>').join(' ')
-    + ' <button type="submit">' + esc(a.label) + '</button><output></output></form>';
+    + actPill_(a.label) + '</form>';
 }
 document.addEventListener('submit', e => {
   const form = e.target, k = form && form.dataset && form.dataset.new, K = k && KINDS_()[k];
@@ -193,7 +196,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const item = { [[].concat(K.sheet.id)[0]]: newId_(K.new.idPrefix) }, out = form.querySelector('output'); /* because: persons */
   (K.new.ask || []).forEach(q => { const v = String(form.elements[q.f].value).trim(); if (v) item[q.f] = q.unit === 'pence' ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v; });
-  out.textContent = '…';
+  out.className = 'pill'; out.textContent = '…';
   api({ action: 'item', mode: 'write', kind: k, item }).then(d => { out.textContent = d && d.ok ? text_('saved') : String((d && d.error) || text_('not-saved')); if (d && d.ok) { form.reset(); kindAsks_(); } }).catch(() => { out.textContent = text_('not-saved'); });
 });
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
