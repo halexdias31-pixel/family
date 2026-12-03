@@ -286,63 +286,62 @@ const dkCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND
   try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
 const dkFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
 /* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons */
-const dkWordsHtml_ = t => '<p>' + esc(String(t)).replace(/\[([^\]]*)\]/g, '<i>$1</i>') + '</p>';
+const dkWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
 function dkChapterOf_(file, c) {
   const F = DK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
-  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.book || '') + ' ' + c, html: L[c - 1].map((v, i) => dkWordsHtml_((i + 1) + ' ' + v)).join('') };
+  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.book || '') + ' ' + c, text: L[c - 1].map((v, i) => dkWords_((i + 1) + ' ' + v)).join(' ') };
   const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
-  return { say: s ? String(s.say || s.title || c) : String(c), html: w ? String(w).split(/\n+/).filter(Boolean).map(dkWordsHtml_).join('') : '' };
+  return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(dkWords_).join(' ') : '' };
 }
-function dkReadPart_(x) {
-  if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return '';
+/* A READING'S PILLS: one per passage of the block now, its full text (its place, then its words); a plan unknown or read to the end says so in its own pill. */
+function dkReadPills_(x) {
+  if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return [];
   const cell = dkCellOf_(); dkCycleSet_(cell);
-  const R = dkReadings_(x, new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), cell);
-  /* A READING IS ITS WORDS (form: the words of what a person reads are not pills, and no marks over them say what they are): each chapter's place
-     is its first line, inside its words. because: form */
-  return R.map(r => {
-    if (!r.known) return '<div class="words"><p>' + esc(text_('dk-plan-none', { what: r.id })) + '</p></div>';
-    if (r.done) return '<div class="words"><p>' + esc(text_('dk-plan-read', { what: r.name })) + '</p></div>';
-    return r.at.map(([f, c]) => { const file = dkFileOf_(f); /* because: persons */
+  const R = dkReadings_(x, new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), cell), out = [];
+  R.forEach(r => {
+    if (!r.known) return out.push({ k: 'r:' + r.id, text: text_('dk-plan-none', { what: r.id }) });
+    if (r.done) return out.push({ k: 'r:' + r.id, text: text_('dk-plan-read', { what: r.name }) });
+    r.at.forEach(([f, c]) => { const file = dkFileOf_(f); /* because: persons */
       if (!(file in DK_TEXT)) { DK_TEXT[file] = undefined; learnGet_(file).then(d => { DK_TEXT[file] = d || null; paint(); }); }
-      if (DK_TEXT[file] === undefined) return '';
-      const ch = dkChapterOf_(file, c);
-      return '<div class="words"><p>' + esc(ch.say) + '</p>' + (ch.html || '<p>' + esc(text_('dk-no-text', { what: ch.say })) + '</p>') + '</div>'; }).join(''); }).join('');
+      if (DK_TEXT[file] === undefined) return;
+      const ch = dkChapterOf_(file, c), w = ch.text || text_('dk-no-text', { what: ch.say });
+      out.push({ k: 'r:' + file + '#' + c, text: ch.say + ' ' + w }); }); });
+  return out;
 }
 
 /* ONE PERSON'S OWN LIST (kinds.json `list.order`: the Docket) IS ONE ROW OF PILLS (owner, 3 Dec; form): never asked about by a facet; in the
-   plan's order (js/shared-time.js dkSort_: standing, open, later; what is past has dropped out), every task the same pill, all shown at once in
-   one row that runs on, no marks over it; when a later one can start is part of its own pill's words. A tap on a task is the person saying they
-   did it, kept with its time as any answer is (learnKeep_): the pill is filled, and stays where it is; a tap on a filled pill takes it back
-   (`back`). Nothing moves untapped. Said in an earlier block of his day (dkOn_), a task is done and gone; a repeating one returns at its next
-   occurrence, and the key of a no-end (`again`) one moves on each answer, so it is ready again at once. The words of an open task's reading follow the
-   row (form: the words a person reads are not pills). because: form+persons+should */
+   plan's order (js/shared-time.js dkSort_), every task, each of its steps and each of its readings its own pill showing its full text, all in one
+   row, no headings, no marks, no words that change with the clock. One behaviour for every pill: a tap says it is done (kept with its time,
+   learnKeep_) and fills it where it stands; a tap on a filled pill takes it back (`back`). Nothing moves untapped. Said in an earlier block of
+   his day (dkOn_), a task is gone; a repeating one returns at its next occurrence, and a no-end (`again`) one stays, its key moving on each
+   answer. because: form+persons+should */
 const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
-/* SOMETHING INSIDE: what its chosen view would show beyond its name (view.js cardRest_, as card_ decides), or a reading. */
-const dkInner_ = x => cardRest_(x, cardHides_(x), []).length > 0 || (Array.isArray(x.tracks) && x.tracks.length > 0);
 /* THE KEY A TAP SAID, per task, so a no-end task stays filled after its key moves on, until tapped again. */
 const DK_HOLD = {};
-/* THE PILL THAT SAYS IT: the item's answer key, filled once said. */
-const dkSayPill_ = (x, t, label, done) => '<button type="button" data-do="dk-did" data-k="' + esc(t) + '" aria-pressed="' + !!done + '">' + esc(label) + '</button>';
-const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const p = pickKey_(x), t = DK_HOLD[p] || learnKeyOf_(x);
-  return t ? '<p class="chips">' + dkSayPill_(x, t, text_('dk-did-pill'), !!LEARN.tried[t]) + '</p>' : ''; };
+const dkPill_ = (t, label) => '<button type="button" data-do="dk-did" data-k="' + esc(t) + '" aria-pressed="' + !!LEARN.tried[t] + '">' + esc(label) + '</button>';
+/* A TASK'S PILLS: itself, each step, each reading; a part's key is the task's key and the part. */
+function dkPills_(x, t, items, now) {
+  const steps = (Array.isArray(x.steps) ? x.steps : []).map((s, i) => ({ k: 's' + i, text: String(s) }));
+  return [dkPill_(t, dkTitle_(x, now, items))].concat(steps.concat(dkReadPills_(x)).map(p => dkPill_(t + '/' + p.k, p.text)));
+}
+const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = DK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
+  return t ? '<p class="chips">' + dkPills_(x, t, [x], now).join(' ') + '</p>' : ''; };
 function dkListPart_(items) {
   dkCycleSet_(dkCellOf_());
-  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = dkOn_(now), g = dkSort_(items, now, []), pills = [], reads = [];
-  g.standing.concat(g.open, g.later).forEach(i => { const x = items[i], p = pickKey_(x), hold = DK_HOLD[p], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
+  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = dkOn_(now), g = dkSort_(items, now, []), pills = [];
+  g.standing.concat(g.open, g.later).forEach(i => { const x = items[i], hold = DK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
     if (!hold && tr && !(tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
-    const sub = g.when[i] !== undefined ? dkWhen_(g.when[i], now) : '';
-    pills.push(dkSayPill_(x, t, dkTitle_(x, now, items) + (sub ? ' · ' + sub : ''), !!tr));
-    if (!tr) reads.push(dkReadPart_(x)); });
-  return '<p class="chips">' + pills.join(' ') + '</p>' + reads.join('');
+    pills.push(...dkPills_(x, t, items, now)); });
+  return '<p class="chips">' + pills.join(' ') + '</p>';
 }
 /* A SAYING PILL PRESSED: unsaid, the person says I did it (kept with its time) and it is filled at once; filled, taken back. because: persons */
 function dkDid_(t) {
-  const x = stuffItemsBuild_().find(r => DK_HOLD[pickKey_(r)] === t || learnKeyOf_(r) === t);
-  if (!x || !t) return;
-  const p = pickKey_(x);
-  if (LEARN.tried[t]) { delete DK_HOLD[p]; delete LEARN.tried[t];
+  const of = k => !!k && (t === k || t.indexOf(k + '/') === 0), x = t && stuffItemsBuild_().find(r => of(DK_HOLD[pickKey_(r)]) || of(learnKeyOf_(r)));
+  if (!x) return;
+  const p = pickKey_(x), whole = t === DK_HOLD[p] || t === learnKeyOf_(x);
+  if (LEARN.tried[t]) { if (whole) delete DK_HOLD[p]; delete LEARN.tried[t];
     if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: text_('dk-did'), verdict: 'back', at: Date.now(), label: x.title || t }] }).catch(() => null); }
-  else { const said = text_('dk-did'); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); DK_HOLD[p] = t; }
+  else { const said = text_('dk-did'); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); if (whole) DK_HOLD[p] = t; }
   paint();
 }

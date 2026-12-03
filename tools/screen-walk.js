@@ -214,18 +214,19 @@ async function docketRoute(brk) {
       const b = document.querySelectorAll('#s-stuff p.chips button[data-do="filter"]')[i]; if (b) b.click(); }, i);
     let { s, moved } = await settle(pg, posts); let d = await dk();
     if (!d.list) { bad('docket', 'no pill opens the Docket'); return { role: 'docket', screens: 0, out }; }
-    /* FORM (owner, 3 Dec): every task the same pill, all in the one row, no facet; its own name, then when it can start; a tap fills it where it
-       stands and nothing moves after; a tap on a filled one empties it; a task with steps or readings is tapped the same way. */
-    const T = Object.values(DK), name = l => T.find(t => l === t || l.indexOf(t + ' · ') === 0) || '';
+    /* FORM (owner, 3 Dec): every task, each step and each reading its own pill, all in the one row, no facet, no heading; each pill's label is
+       its full text and nothing else (no words that change with the clock); one behaviour for all: a tap fills it where it stands and nothing
+       moves after; a tap on a filled one empties it. */
+    const T = Object.values(DK).concat(dkCell().lists[0].items[1].steps, await pg.evaluate(() => text_('dk-plan-read', { what: 'Plan A' }))), name = l => T.find(t => l === t) || '';
     const rules = (s, d, path) => { judge('keeper', s, ['Docket'].concat(path), out);
       if (d.facet) bad('facet', 'a facet pill stands with the list');
       if (d.ans) bad('ans', 'a task shows the learning answer area' + (path.length ? ' (' + path.join(' › ') + ')' : ''));
       d.other.forEach(o => bad('mould', '"' + o + '" in the Docket row is not a task pill'));
       if (d.card) bad('mould', 'a task opened as a card');
-      d.rows.forEach(r => { if (!name(r.label)) bad('label', '"' + r.label + '" is not a task\'s name'); }); };
+      d.rows.forEach(r => { if (!name(r.label)) bad('label', '"' + r.label + '" is not the full text of a task, step or reading'); }); };
     rules(s, d, []); if (moved) bad('still', 'the Docket changed with no tap');
-    if (d.rows.length !== T.length) bad('mould', d.rows.length + ' of ' + T.length + ' tasks are pills in the row');
-    const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-do="dk-did"]')].find(b => { const t = b.textContent.trim(); return t === l || t.indexOf(l + ' · ') === 0; }); if (b) b.click(); return !!b; }, l);
+    if (d.rows.length !== T.length) bad('mould', d.rows.length + ' pills in the row, not ' + T.length + ' (each task, step and reading its own)');
+    const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-do="dk-did"]')].find(b => { const t = b.textContent.trim(); return t === l; }); if (b) b.click(); return !!b; }, l);
     const row = (d, l) => d.rows.findIndex(r => name(r.label) === l);
     const order = d => d.rows.map(r => name(r.label)).join('|'), o0 = order(d);
     for (const l of T) {
@@ -236,7 +237,7 @@ async function docketRoute(brk) {
       if (moved) bad('still', 'the Docket changed after the tap on "' + l + '" settled'); rules(s, d, [l]);
     }
     if (order(d) !== o0) bad('stay', 'the tasks changed places');
-    for (const l of [DK.simple, DK.again]) { await tap(l); await pg.waitForTimeout(60); d = await dk();
+    for (const l of [DK.simple, DK.again, 'Stretch', T[T.length - 1]]) { await tap(l); await pg.waitForTimeout(60); d = await dk();
       if ((d.rows[row(d, l)] || {}).pressed) bad('back', 'a tap on the filled "' + l + '" does not empty it'); }
     return { role: 'docket', screens: 4, out: [...new Set(out)] };
   } catch (e) { out.push('walk: docket stopped: ' + String(e.message || e).split('\n')[0]); return { role: 'docket', screens: 0, out }; }
@@ -322,6 +323,10 @@ const ROUTE_BREAKS = [
   { route: 'docket', kind: 'label', name: 'a broken label', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.textContent = 'dk-did-pill'; }) },
   { route: 'docket', kind: 'fill', name: 'a said task not filled', js: after(() => document.querySelectorAll('[data-do="dk-did"]').forEach(b => b.setAttribute('aria-pressed', 'false'))) },
   { route: 'docket', kind: 'stay', name: 'a said task moved first', js: after(() => { const D = [...document.querySelectorAll('[data-do="dk-did"]')]; if (D.length) [...D].filter(r => r.getAttribute('aria-pressed') === 'true').reverse().forEach(r => D[0].before(r)); }) },
+  { route: 'docket', kind: 'mould', name: 'steps folded into their task', js: after(() => [...document.querySelectorAll('[data-do="dk-did"]')].filter(b => /\/s\d+$/.test(b.dataset.k)).forEach(b => b.remove())) },
+  { route: 'docket', kind: 'label', name: 'a when on a pill', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.textContent += ' · from 18:00'; }) },
+  { route: 'docket', kind: 'label', name: 'a reading cut short', js: after(() => [...document.querySelectorAll('[data-do="dk-did"]')].filter(b => /\/r:/.test(b.dataset.k)).forEach(b => { b.textContent = b.textContent.slice(0, 6); })) },
+  { route: 'docket', kind: 'fill', name: 'a step tap that does nothing', js: 'const wasS = dkDid_; dkDid_ = t => { if (/\\/s\\d+$/.test(t)) return; wasS(t); };' },
   { route: 'docket', kind: 'back', name: 'no taking back', js: 'const wasDid = dkDid_; dkDid_ = t => { if (LEARN.tried[t]) return; wasDid(t); };' },
   { route: 'docket', kind: 'still', name: 'the Docket moving by itself', js: after(() => setTimeout(() => { const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>late</p>'); }, 400)) },
   { route: 'wait', kind: 'wait', name: 'a spinner of its own', js: after(() => { if (WAIT.n) { const b = document.querySelector('#s-stuff p.chips'); if (b) b.insertAdjacentHTML('beforeend', ' <span class="pill spin">…</span>'); } }) },
