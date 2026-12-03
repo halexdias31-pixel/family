@@ -10,7 +10,7 @@ function waitlistWhen(jobId) {
   const evs = eventsForJob(jobId) || [];
   const per = {};                       /* who said what, so nobody is counted twice */
   evs.forEach(e => {
-    if (norm(e.action) !== norm(ACT.REQUEST)) return;
+    if (norm(e.action) !== norm(EV_BOOK)) return;
     const m = /can come:\s*(.+)$/i.exec(S(e.message));
     if (!m) return;
     per[key(e.actor)] = m[1].split(',').map(x => S(x)).filter(Boolean);

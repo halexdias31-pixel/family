@@ -126,11 +126,6 @@
    "child",
    "admin"
   ],
-  "move": [
-   "member",
-   "child",
-   "admin"
-  ],
   "joinWaitlist": [
    "member",
    "admin"

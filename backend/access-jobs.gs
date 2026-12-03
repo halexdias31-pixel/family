@@ -7,6 +7,13 @@ const MIGRATIONS = [
     retry: true,
     what: "every role cell written in the facts' own words (keeper, teacher, look after, child, person), the old cells kept in backup_people_role_3dec first",
     run: () => rolesWords3DecRun_() },
+  /* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec): old booking moves become Book or Cancel, booked jobs active (backup tab first; a re-run a no-op). */
+  { id: 'book-at-once-3dec',
+    proof: () => proofBookAtOnce_(),
+    backups: [BOOK_NOW_BACKUP],
+    retry: true,
+    what: "every booking still at an old stage (waiting, agreed, paying) is booked, and every old move in the events log is now Book or Cancel; nothing deleted (old values kept in backup_booking_stages_3dec first)",
+    run: () => bookAtOnce3DecRun_() },
   /* NO FOODS OR TERM DATES KINDS (owner, 1 Dec): their stored rows backed up, read back, then deleted (no tab deleted; a re-run a no-op). */
   { id: 'drop-foods-terms-1dec',
     proof: () => proofDropFoodsTerms_(),

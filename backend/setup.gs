@@ -491,8 +491,6 @@ function dataProblems(deep) {
         'Every @family. post shows a letter in a circle instead of the mark.');
   }
 
-  /* MONEY OWED BACK. A client who paid and then withdrew is kept on the roster marked `Withdrawn` precisely so this can find them — the seat is gone and the § */
-  dpRefunds_(add, deep);
 
   return out;
 }
@@ -622,22 +620,6 @@ function dpAdmin_(add, deep) {
   if (!admins.length) {
     add('locked out', 'No account with the admin role has a PIN',
         'Nothing on the site can be edited by anybody. Fix a PIN on an admin row in the sheet.');
-  }
-}
-function dpRefunds_(add, deep) {
-  const owed = [];
-  read(TAB.jobs).rows.forEach(j => {
-    const id = S(j.job_id) || String(j._row);
-    if (!id) return;
-    refundsOwedFor_(j, id).forEach(name => {
-      owed.push(name + ' — ' + (S(j.subject) || 'a session')
-        + (S(j.weekday) ? ' on ' + S(j.weekday) : ''));
-    });
-  });
-  if (owed.length) {
-    add('money to give back', owed.length + ' paid, withdrew in time and are owed a refund: ' + owed.join('; '),
-        'Refund them in Stripe. They are kept on the session marked Withdrawn so this does not '
-        + 'disappear — nothing else anywhere says a refund is owed.');
   }
 }
 function checkTabs_(say) {
