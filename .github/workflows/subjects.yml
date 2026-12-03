@@ -21,8 +21,8 @@ jobs:
         with: { node-version: 22 }
       - run: node tools/subjects.js --fetch
       - run: node tools/oldest-living.js --fetch
-      - run: node tools/dialling-codes.js || echo 'dialling codes: Wikidata did not answer; kept'
-      - run: node tools/fetch-science.js --refresh || echo 'science tables: Wikidata did not answer; kept'
+      - run: node tools/dialling-codes.js || echo 'dialling codes kept, Wikidata did not answer'
+      - run: node tools/fetch-science.js --refresh || echo 'science tables kept, Wikidata did not answer'
       - run: |
           git add data/settings/subjects-register.json data/settings/oldest-living.json data/settings/dialling-codes.json data/science js/shared.js
           git diff --cached --quiet && { echo "no change"; exit 0; }
