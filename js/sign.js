@@ -28,7 +28,7 @@ function signRow_(answering) {
   /* SIGNED IN: the person's handle once, at the top; choosing it makes it a chip (underlined, ×) and shows × (sign out), what follows from
      that choice. because: word:choice (the site changes what it shows only as what follows from a choice), persons (notices only a few things at once) */
   const me = USER && esc(USER.handle ? '@' + USER.handle : USER.name);
-  if (USER) return SIGN.me ? '<p class="sign-row"><button type="button" data-do="sign-unme" aria-pressed="true">' + me + '</button> <button type="button" data-do="signout">×</button></p>' + langPart_()
+  if (USER) return SIGN.me ? '<p class="sign-row"><button type="button" data-do="sign-unme" aria-pressed="true">' + me + ' ×</button></p>' + ROW_END_ + '<p class="sign-row"><button type="button" data-do="signout">×</button></p>' + ROW_END_ + langPart_()
     : '<p class="sign-row"><button type="button" data-do="sign-me">' + me + '</button></p>';
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   if (SIGN.step === 'guest' || (answering && !SIGN.step && !SIGN.open)) return '<p class="sign-row"><button type="button" data-do="sign-restart">' + W_('name') + '</button></p>';
@@ -38,12 +38,13 @@ function signRow_(answering) {
      WHILE THE REQUEST IS IN FLIGHT the path's last pill says it is being checked (aria-busy), since change takes time and a person notices
      only change shown. because: world+persons */
   if (SIGN.step === 'pin') return '<p class="chips sign-path"><button type="button" data-do="sign-restart" aria-pressed="true">' + esc(SIGN.who) + ' ×</button>'
-    + SIGN.pin.map((x, i) => ' <button type="button" data-do="sign-undigit" data-i="' + i + '" aria-pressed="true"'
-      + (SIGN.busy && i === SIGN.pin.length - 1 ? ' aria-busy="true">• ' + esc(text_('sign-checking')) : '>• ×') + '</button>').join('') + (SIGN.said ? ' <span class="pill">' + esc(SIGN.said) + '</span>' : '') + '</p><p class="chips sign-keys">'
+    + SIGN.pin.map((x, i) => ' <button type="button" data-do="sign-undigit" data-i="' + i + '" aria-pressed="true">• ×</button>').join('') + ' ' + waitPill_()
+    + (SIGN.said ? ' <span class="pill">' + esc(SIGN.said) + '</span>' : '') + '</p>' + ROW_END_ + '<p class="chips sign-keys">'
     + '1234567890'.split('').map(d => '<button type="button" data-do="sign-digit" data-d="' + d + '">' + d + '</button>').join(' ') + '</p>';
-  /* SIGNED OUT: one sentence, one choice: sign in with the named box, or look round as a guest. Every box says in words what it is for. because: word:clearly */
-  return '<p class="sign-row"><label for="in-name">' + W_('name') + '</label> <input id="in-name" class="sign-box" type="text" autocomplete="username" value="' + esc(SIGN.who) + '"></p>'
-    + '<p class="sign-row"><button type="button" data-do="sign-guest">' + W_('see') + '</button></p>' + langPart_();
+  /* SIGNED OUT: the name box alone, saying inside it what to type; Enter (or Go) sends it, so no pill beside it does the same, and the guest
+     looks round by the pills of the site already in front of them. The language is that of the device until a person signs in and chooses it in
+     their own settings. because: form */
+  return '<p class="sign-row"><input id="in-name" class="sign-box" type="text" autocomplete="username" enterkeyhint="go" placeholder="' + esc(W_('name')) + '" aria-label="' + esc(W_('name')) + '" value="' + esc(SIGN.who) + '"></p>';
 }
-document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && e.key === 'Enter') { e.preventDefault(); signWho_(t); } });
-document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && !USER && !SIGN.step && String(t.value || '').trim()) signWho_(t); });
+document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && e.key === 'Enter') { e.preventDefault(); asked_(() => signWho_(t)); } });
+document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && !USER && !SIGN.step && String(t.value || '').trim()) asked_(() => signWho_(t)); });

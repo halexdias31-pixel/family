@@ -211,14 +211,14 @@ function learnAnswerPart_(x) {
   const A = learnAsk_(x), H = !A && learnHabit_(x), t = H ? H.t : learnWire_(x);
   if ((!A && !H) || !t) return '';
   if (H) { const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"'; /* because: persons */
-    return '<div class="ans"><p>' + esc(H.q) + '</p>' + (!tr ? '<p><input type="text" class="ans-box" aria-label="Answer"' + k + '></p>' + learnPad_(x, t)
+    return '<div class="ans"><p>' + esc(H.q) + '</p>' + (!tr ? '<p><input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></p>' + learnPad_(x, t)
       + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p>'
       : (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '')) + '</div>'; }
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (a false thing shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"';
   const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: no-ai */
-  if (!tr) return '<div class="ans"><p>' + (long ? '<textarea class="ans-box" aria-label="Answer"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer"' + k + '>') + '</p>' + learnPad_(x, t)
+  if (!tr) return '<div class="ans"><p>' + (long ? '<textarea class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '>') + '</p>' + learnPad_(x, t)
     + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
   return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (ok == null ? esc(text_('cant-mark-yet')) : ok ? '✓' : '✗') + '</p>' + learnCriteriaHtml_(x, tr) + '</div>'
