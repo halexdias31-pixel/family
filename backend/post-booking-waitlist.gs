@@ -92,7 +92,7 @@ function postJoinWaitlist_(body, action, began) {
     /* ---------- FULL IS THE ROOM, AND SHUT IS THE CALENDAR § */
     const st = waitStage_(j);
     if (st.left <= 0) {
-      return jsonOut({ error: 'That list is full.' }); // because: persons (a place holds only so many)
+      return jsonOut({ error: 'That list is full.' }); // because: persons (a person has a body, and a place has room for only so many)
     }
   } else {
     /* THE FIRST FAMILY, so the session comes into existence around them, for the dates they picked. */

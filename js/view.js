@@ -72,7 +72,7 @@ const fieldWords_ = (k, p) => { const w = typeof WORDS_FILE === 'object' && WORD
   return s.charAt(0).toUpperCase() + s.slice(1); };
 const fieldSay_ = (k, p, v) => {
   if (fieldUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return fmtMoney_(Number(v) / Math.pow(10, minorUnit_())); /* because: world:standards */
-  /* a date the records hold day-first (dd/mm/yyyy, the sheets' own) is the same date, written the one way. because: persons+world:cldr */
+  /* a date the records hold day-first (dd/mm/yyyy, the sheets' own) is the same date, written the one way. because: persons+world:cldr (a person reads best in their own language) */
   const dm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(v).trim());
   const m = dm ? [, dm[3], ('0' + dm[2]).slice(-2), ('0' + dm[1]).slice(-2)] : /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(String(v));
   if (!m) return String(v);
@@ -92,7 +92,7 @@ const fieldParts_ = (p, r, k) => { const v = r && r[p];
     : fieldParts_(p, Object.assign({}, r, { [p]: x }), k)); };
 
 /* A KIND'S OWN ROWS, ASKED (kinds.json `ask.from`): each ask's answer followed down its `path` (a string on the way is read as JSON, a list is
-   opened), else — refused — the same `mine` path on the viewer's own record; the rows land as DATA[<kind>s], drawn like any kind's. Signed in only. because: persons */
+   opened), else — refused — the same `mine` path on the viewer's own record; the rows land as DATA[<kind>s], drawn like any kind's. Signed in only. because: persons (what is known about a person is shown only to them and those who look after them) */
 const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map(x => { if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { return []; } }
   const y = x && typeof x === 'object' ? x[p] : null; return y == null ? [] : Array.isArray(y) ? y : [y]; })), [v]);
 const KIND_ASKED_ = {};
@@ -115,7 +115,7 @@ function kindRows_(R) {
   const of = R.of || {}, by = of.field ? new Map(learnRows_().map(x => [learnWire_(x), x])) : new Map();
   return at.filter(([v]) => v && typeof v === 'object').map(([v, o]) => { const r = Object.assign({}, v, o), x = by.get(r[of.field]);
     (of.take || []).forEach(f => { if (x && x[f] != null && r[f] == null) r[f] = x[f]; });
-    /* `named`: the field `as` read from the map at `from` by this row's `field` (whose answer it is, as the backend names them to this viewer). because: persons */
+    /* `named`: the field `as` read from the map at `from` by this row's `field` (whose answer it is, as the backend names them to this viewer). because: persons (what is known about a person is shown only to them and those who look after them) */
     if (nm && r[nm.as] == null && nm.map && nm.map[r[nm.field]] != null) r[nm.as] = nm.map[r[nm.field]]; return r; });
 }
 /* A RECORD'S TIME (kinds.json `order`: its first field that holds one); a list of times gives its next from now, else its last. because: word:time (things are in a place at a time, and change takes time) */
@@ -195,7 +195,7 @@ document.addEventListener('submit', e => {
   const form = e.target, k = form && form.dataset && form.dataset.new, K = k && KINDS_()[k];
   if (!K) return;
   e.preventDefault();
-  const item = { [[].concat(K.sheet.id)[0]]: newId_(K.new.idPrefix) }, out = form.querySelector('output'); /* because: persons */
+  const item = { [[].concat(K.sheet.id)[0]]: newId_(K.new.idPrefix) }, out = form.querySelector('output'); /* because: persons (a person means things by marks) */
   (K.new.ask || []).forEach(q => { const v = String(form.elements[q.f].value).trim(); if (v) item[q.f] = q.unit === 'pence' ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v; });
   out.className = 'pill'; out.textContent = '…';
   api({ action: 'item', mode: 'write', kind: k, item }).then(d => { out.textContent = d && d.ok ? text_('saved') : String((d && d.error) || text_('not-saved')); if (d && d.ok) { form.reset(); kindAsks_(); } }).catch(() => { out.textContent = text_('not-saved'); });
@@ -228,11 +228,11 @@ const cardSame_ = xs => { if (xs.length < 2) return [];
   return Object.keys(xs[0]).filter(p => xs[0][p] != null && typeof xs[0][p] !== 'object' && xs.every(x => String(x[p]) === String(xs[0][p]))); };
 /* NO TWO SIBLINGS SAY ONE NAME (owner, 3 Dec: Hiring was a row of identical Lesson pills): cards in view whose headings are alike are each
    named further by what tells them apart, who, what and when, the fields that differ among them, as `fieldPart_` says them (never a price:
-   a price is no name). Set by paint for the cards it draws. because: should (proper names) */
+   a price is no name). Set by paint for the cards it draws. because: should (each word in one sense only: a thing's own word) */
 let CARD_TWINS_ = new Map();
 const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
   xs.forEach(x => { const h = head(x); by.set(h, (by.get(h) || []).concat([x])); });
-  by.forEach((g, h) => { if (g.length < 2) return; /* one alone is its own name. because: should */
+  by.forEach((g, h) => { if (g.length < 2) return; /* one alone is its own name. because: should (each word in one sense only: a thing's own word) */
     const ps = [...new Set([].concat(...g.map(x => Object.keys(x))))].filter(p => fieldDef_(g[0].kind, p).unit !== 'pence' && !/pence$/i.test(p)
       && cardHides_(g[0]).indexOf(p) === -1 && g.some(x => String(x[p]) !== String(g[0][p])));
     /* the fewest fields, in order, that make every name in the group its own. because: should (fewest things) */
@@ -240,12 +240,12 @@ const cardTwins_ = (xs, head) => { const by = new Map(), out = new Map();
     let n = 1; while (n < ps.length && new Set(g.map(x => say(x, n))).size < g.length) n++;
     if (ps.length) g.forEach(x => out.set(x, say(x, n))); });
   return out; };
-/* THE FACE: its heading (a twin's named further), and its times. because: should */
+/* THE FACE: its heading (a twin's named further), and its times. because: should (each word in one sense only: a thing's own word) */
 const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? cardNext_(x) : [], h = cardHead_(x);
   let head = (h === 'id' ? '' : x[h]) || (x.learner ? lessonHeading_(x.learner, x.subject) : '') || kindSay_(x); /* a lesson sent without its heading is headed as the backend heads it (shared-names.js). because: persons */ /* an id is never a heading: it means nothing to a person. because: persons */
   if (same && (same.indexOf(h) !== -1 || !x[h])) { const d = Object.keys(x).filter(p => same.indexOf(p) === -1 && [].concat(hide || []).indexOf(p) === -1)
     .map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).sort((a, b) => a.text.length - b.text.length)[0]; if (d) head = d.text; } /* because: word:notice (a person can notice only a few things at once) */
-  if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should */
+  if (CARD_TWINS_.has(x)) head = CARD_TWINS_.get(x); /* because: should (each word in one sense only: a thing's own word) */
   return { head, when: t.map(cardWhen_) }; };
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).flatMap(p => fieldParts_(p, x, x.kind)); };

@@ -103,7 +103,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   if (sizes.size > 1) say({ file: 'css/', line: 0, sel: '*' }, 'more than one size', { p: 'font-size', v: [...sizes].join(', ') });
   /* FORM (owner, 3 Dec): every thing shown is one pill, the same shape and the same size of word, and no marks over a pill or row say what it is.
      So one rule alone shapes a pill (the only border-radius, on button and .pill alike), no rule sets a weight, and no rule styles a heading or a
-     label element (h1–h6, b, strong, legend, caption, th). because: form */
+     label element (h1–h6, b, strong, legend, caption, th). because: form (every thing the site shows is a pill) */
   const shaped = all.filter(r => r.decls.some(d => d.p === 'border-radius' && !d.ok));
   if (shaped.length !== 1 || !/(^|,)\s*button\b/.test(shaped[0].sel) || !/\.pill\b/.test(shaped[0].sel)) shaped.slice(1).concat(shaped.length ? [] : [{ file: 'css/', line: 0, sel: '(none)' }]).forEach(r => say(r, 'a second pill shape', { p: 'border-radius', v: 'one rule, on button and .pill' }));
   all.forEach(r => { r.decls.forEach(d => { if (d.p === 'font-weight' && !d.ok) say(r, 'a second weight of word', d); });
@@ -124,7 +124,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   }));
   /* THE FILL IS DERIVED, NOT CHOSEN (fact persons: sees clearly only what is not the same as what is around it; WCAG 2.2): in each scheme --act is
      the generated fill (tools/bundle.js fills: the --fill-hue kept, its lightness the nearest that stands 4.5:1 from that scheme's page), never a
-     typed colour. because: persons+world:standards */
+     typed colour. because: persons+world:standards (a person sees clearly only what stands out) */
   if (tokens()['--act'] != null) [['', {}, '--fill-dark'], [' (light)', light, '--fill-light']].forEach(([w, over, f]) => {
     const v = over['--act'] != null ? over['--act'] : tokens()['--act'];
     if (String(v).trim() !== 'var(' + f + ')' || tokens()['--fill-hue'] == null) say(at, 'fill not derived', { p: '--act' + w, v: String(v) }); });
@@ -139,7 +139,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     if (!pad || !/--safe-top/.test(pad) || !/--safe-bottom/.test(pad)) found.push({ rule: 'under the status bar', at: b ? b.file + ':' + b.line : 'css/', sel: 'body', d: 'padding: ' + (pad || '') }); }
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
   /* ONE SPACING UNIT (owner, 3 Dec): a gap, padding or margin is a whole number of --space (or 0, auto, the safe area); each spacing token
-     is --space or --space times a whole number. because: persons+one-home */
+     is --space or --space times a whole number. because: persons+one-home (a person touches with a fingertip; each rule said in one place) */
   all.forEach(r => r.decls.forEach(d => { if (!d.ok && /^(padding|margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && offUnit(d.v)) say(r, 'off the unit', d); }));
   SPACE.filter(t => t !== '--space' && !/^--safe-/.test(t) && tokens()[t] != null && !/^(var\(--space\)|calc\(var\(--space\) \* \d+\))$/.test(tokens()[t]))
     .forEach(t => say({ file: 'css/010-tokens.css', line: 0, sel: ':root' }, 'off the unit', { p: t, v: tokens()[t] }));
@@ -165,7 +165,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   [['index.html', html.replace(/<!--[\s\S]*?-->/g, '')], ['data/settings/words.json', words]].forEach(([f, t]) => (t.match(new RegExp(ICON.source, 'gu')) || []).forEach(c => say({ file: f, line: 0, sel: '' }, 'an icon', { p: 'mark', v: c })));
   return found;
 }
-/* AN ICON OR EMOJI: a bullet, a tick or cross, an arrow, a geometric or dingbat sign, a pictograph. because: form */
+/* AN ICON OR EMOJI: a bullet, a tick or cross, an arrow, a geometric or dingbat sign, a pictograph. because: form (every pill says what it is in words) */
 const ICON = /[\u2022\u2190-\u21FF\u2600-\u27BF\u25A0-\u25FF\u2B00-\u2BFF\uFE0F]|[\u{1F000}-\u{1FAFF}]/u;
 const SPACE = ['--space', '--near', '--apart', '--far', '--pill-side', '--safe-top', '--safe-right', '--safe-bottom', '--safe-left'];
 /* OFF THE ONE UNIT: anything left once 0, auto, env(), the spacing tokens, whole numbers and calc() are taken out. */
@@ -176,7 +176,7 @@ function offUnit(v) {
 }
 /* NOTHING OPENS IN PLACE (should, 2 Dec: the site changes what it shows only as what follows from a person's choice): every change on screen is a
    choice that narrows the view, as a chip does, so no <details>/<summary>, no fold or toggle state, and no rule that shows a thing on hover.
-   css/*.css, js/*.js and index.html are read; any finding fails, with no baseline. because: should */
+   css/*.css, js/*.js and index.html are read; any finding fails, with no baseline. because: should (the site derives all that follows from the facts; a change after which it does not is not made) */
 const REVEAL_JS = [[/<\/?(details|summary)\b/, '<details> or <summary>'], [/tag:\s*'(details|summary)'/, 'a details group'],
   [/addEventListener\(\s*'toggle'/, 'a toggle listener'], [/classList\.toggle\(/, 'a toggled class'], [/<\/?select\b|(tag|kind):\s*'select'/, 'a <select> drop-down (a chip row instead)'],
   [/classList\.(add|remove)\(\s*'(open|closed|is-open|collapsed|expanded|shown|folded)'/, 'an open/closed class'],

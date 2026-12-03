@@ -703,7 +703,7 @@ function installTriggers_() {
 
   /* ---------- AND `installWarmTrigger` IS DELIBERATELY NOT CALLED HERE § */
 
-  /* because: should (the setup card says what is booked) */
+  /* because: should (the site derives all that follows from the facts: the setup card says what is so) */
   const out = { installed: DAILY_JOBS, when: 'daily, about ' + DAILY_AT + 'am', sheetWatch: watch,
                 warm: 'not installed on purpose — see the note in installTriggers_' };
   Logger.log(JSON.stringify(out));
@@ -1018,7 +1018,7 @@ function setupTriggerWhen_(fn) {
 }
 
 /* ---------- WHAT THE SETUP CARD ON YOU SAYS (361), for an admin only — doGet sends it to nobody else. ---------- */
-/* because: should (the setup card tells the admin what is wrong) */
+/* because: should (the site derives all that follows from the facts: the setup card says what is so) */
 function setupStatus_() {
   const out = { backend: BACKEND_VERSION, files: {}, jobs: [], triggers: [], sunday: {} };
   out.files = { constants: BACKEND_VERSION };

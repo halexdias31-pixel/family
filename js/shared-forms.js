@@ -47,7 +47,7 @@ function clashOf_(rule, item, rows) {
   const days = clashDays_(item[rule.days]), s = clashMin_(item[rule.start]), e = clashMin_(item[rule.end]);
   if (!days.length || s == null || e == null) return '';
   const term = x => String(x == null ? '' : x).trim().toLowerCase(), t = term(item[rule.term]), id = String(item[rule.id] == null ? '' : item[rule.id]);
-  const hm = n => fmtTime_(Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')); /* because: persons+world:cldr */
+  const hm = n => fmtTime_(Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')); /* because: persons+world:cldr (a person reads best in their own language) */
   for (const r of rows || []) {
     if (id && String(r[rule.id]) === id) continue;
     const rs = clashMin_(r[rule.start]), re = clashMin_(r[rule.end]), rt = term(r[rule.term]);

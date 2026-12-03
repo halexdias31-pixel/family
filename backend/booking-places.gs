@@ -13,7 +13,7 @@ function allPlaces_() {
    once a day per pair (owner, 29 Nov: a failed lookup is retried; a bare null from before is asked again).
    tools/place-lead.js checks it. */
 /* AN UNKNOWN ROUTE takes the longest route already known (the owner's own routes, the best measure of how far his places lie), else
-   ROUTE_UNKNOWN_MIN: the longest mean trip time per mode in England's National Travel Survey (cycling's, longer than driving's or walking's). because: world+world:nts */
+   ROUTE_UNKNOWN_MIN: the longest mean trip time per mode in England's National Travel Survey (cycling's, longer than driving's or walking's). because: world+world:nts (a trip from place to place takes time) */
 const ROUTE_UNKNOWN_MIN = 22;
 const routeUnknownPure_ = R => Object.keys(R || {}).reduce((n, k) => (typeof R[k] === 'number' && R[k] > n ? R[k] : n), ROUTE_UNKNOWN_MIN);
 /* HOW A PERSON TRAVELS: kinds.json person.fields.travel_mode, its options and default said once there (read when asked, so file order never matters). because: word:derive (least work: a copy is work that helps nobody) */

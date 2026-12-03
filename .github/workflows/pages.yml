@@ -2,16 +2,13 @@
 # The runner builds from the committed sources (`node tools/build.js --fast`, no data-private/: the steps that need it skip and their
 # committed output is served), then serves only what the site serves.
 name: Pages
-# DEPLOYS ONLY GREEN (owner, 30 Nov): it runs when the Checks workflow has passed on main.
+# DEPLOYS ONLY GREEN, AS SOON AS GREEN (fact `update-rule`, owner 3 Dec): it runs when the Checks workflow has passed on main. The back end
+# (apps-script.yml, called here) goes live first, the front end after it in the same run, so the two are never out of step.
 on:
   workflow_run:
     workflows: [Checks]
     types: [completed]
     branches: [main]
-  # THE UPDATE RULE (fact `update-rule`, owner 3 Dec): the front end goes live with the backend in the keeper's night (21:00 London; ticks
-  # as apps-script.yml), and a fix to a thing a person uses each day goes live at once: its commit says [now], or it is dispatched.
-  schedule:
-    - cron: '7,37 20,21,22 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,12 +16,44 @@ permissions:
   actions: read
   pages: write
   id-token: write
+# ONE AT A TIME, NEWEST WAITING: a running deploy is never cancelled (a half-finished clasp push leaves the project unknown); a newer
+# push replaces one still queued, so pushes coalesce.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
-  deploy:
+  # ONLY THE TIP GOES LIVE (audit 1 Dec, item 3): Checks for an older push can finish after a newer one's, and its deploy then put the
+  # older site back over the newer (live behind main). A run whose sha is no longer main's tip stops here; the tip's own run deploys.
+  tip:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.tip.outputs.go }}
+      sha: ${{ steps.tip.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - name: Is this main's tip?
+        id: tip
+        run: |
+          git fetch -q origin main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then echo go=1 >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)" ] || { echo "main has moved on to $(git rev-parse --short origin/main): its run deploys"; exit 0; }
+          echo go=1 >> "$GITHUB_OUTPUT"
+  # THE BACK END FIRST (apps-script.yml): it pushes only when what it would push differs from the live deployment's hash.
+  backend:
+    needs: tip
+    if: needs.tip.outputs.go == '1'
+    uses: ./.github/workflows/apps-script.yml
+    with:
+      sha: ${{ needs.tip.outputs.sha }}
+    secrets: inherit
+  deploy:
+    needs: [tip, backend]
+    if: needs.tip.outputs.go == '1'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -32,39 +61,20 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ needs.tip.outputs.sha }}
           fetch-depth: 0
-      # ONLY THE TIP GOES LIVE (audit 1 Dec, item 3): Checks for an older push can finish after a newer one's, and its deploy then put the
-      # older site back over the newer (live behind main). A run whose sha is no longer main's tip stops here; the tip's own run deploys.
-      - name: Is this main's tip?
-        id: tip
-        run: |
-          git fetch -q origin main
-          ev="${{ github.event_name }}"
-          if [ "$ev" = workflow_dispatch ]; then echo go=1 >> "$GITHUB_OUTPUT"; exit 0; fi
-          [ "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)" ] || { echo "main has moved on to $(git rev-parse --short origin/main): its run deploys"; exit 0; }
-          if [ "$ev" = schedule ]; then
-            [ "$(TZ=Europe/London date +%H)" -ge 21 ] || { echo "before 21:00 in London"; exit 0; }
-            ok=$(curl -sS -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/${{ github.repository }}/commits/$(git rev-parse HEAD)/check-runs?check_name=checks" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log((JSON.parse(d).check_runs||[]).some(r=>r.conclusion==="success")?1:0))')
-            [ "$ok" = 1 ] && echo go=1 >> "$GITHUB_OUTPUT" || echo "main's tip is not green"; exit 0
-          fi
-          if git log -1 --format=%B HEAD | grep -qF '[now]'; then echo go=1 >> "$GITHUB_OUTPUT"; else echo "waits for the keeper's night (no [now] in the commit)"; fi
       - uses: actions/setup-node@v5
-        if: steps.tip.outputs.go == '1'
         with:
           node-version: '22'
       - name: Install the build tools
-        if: steps.tip.outputs.go == '1'
         run: npm ci --no-audit --no-fund
       # NEW PAPERS' CARDS (tools/machine-cards.js): read from the Ledger, their source (backend/library-machine.gs); the build adds the new rows.
       - name: The minted cards, from the Ledger
-        if: steps.tip.outputs.go == '1'
         run: |
           api=$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1); mkdir -p data/machine
           curl -sSfL "$api?cards=machine" -o data/machine/cards.json && node -e 'if(!Array.isArray(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))))process.exit(1)' data/machine/cards.json \
             || { rm -f data/machine/cards.json; echo "::warning::the Ledger's minted cards could not be read"; }
       - name: Build (generators, bundles, stamp)
-        if: steps.tip.outputs.go == '1'
         env:
           LIB_PRIVATE: absent
         run: |
@@ -73,7 +83,6 @@ jobs:
           git rev-parse HEAD > commit.txt
       # WHAT IS SERVED: the committed files and every built one (git's ignored files after the build, never a hand list: data/q/ was missed, 1 Dec), less the tools, the backend, the notes and the attic (docs/policies/ is a page).
       - name: The site's files
-        if: steps.tip.outputs.go == '1'
         run: |
           { git ls-files; git ls-files --others --ignored --exclude-standard; echo commit.txt; } \
             | grep -vE '^(\.github/|\.claude/|css/|tools/|backend/|attic/|shots/|node_modules/|data-private/|\.cache/|out/|check/|__pycache__/|package(-lock)?\.json$|CLAUDE\.md$|sync\.js$|heavy\.lock$|\.gitignore$|\.ignore$)' \
@@ -81,17 +90,14 @@ jobs:
           mkdir -p _site && tar -c -T ../served.txt | tar -x -C _site
           echo "$(wc -l < ../served.txt) files"; ls _site _site/bundle
       - uses: actions/configure-pages@v5
-        if: steps.tip.outputs.go == '1'
       # THE ARTIFACT, ONE PER ATTEMPT (runs 46732961859, 46798865231, 1-2 Dec): deploy-pages asked for it under a second after a ~158 MB upload
       # finalised and the run's artifact list did not show it yet ("none found"); the re-run then found attempt 1's too ("multiple found").
       # So each attempt names its own, and deploy waits until GitHub lists it.
       - uses: actions/upload-pages-artifact@v3
-        if: steps.tip.outputs.go == '1'
         with:
           path: _site
           name: github-pages-${{ github.run_attempt }}
       - name: Wait until the artifact is listed
-        if: steps.tip.outputs.go == '1'
         env:
           GH_TOKEN: ${{ github.token }}
           NAME: github-pages-${{ github.run_attempt }}
@@ -101,13 +107,11 @@ jobs:
             [ "$n" -ge 1 ] && exit 0; sleep 5
           done; echo "::error::$NAME never listed"; exit 1
       - id: deployment
-        if: steps.tip.outputs.go == '1'
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
       # THE ONE LIVE LOOK (audit 1 Dec, items 3 and 4): live must name this commit and this stamp, and the guest home must paint with no page error; red otherwise.
       - name: Live is this deploy
-        if: steps.tip.outputs.go == '1'
         run: node tools/live-check.js "$(cat commit.txt)" "$(cat stamp.txt)"
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
