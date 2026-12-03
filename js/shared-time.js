@@ -309,6 +309,7 @@ function dkPillText_(it, now, names) {
 }
 /* ONE ORDER (owner, 3 Dec): tasks with a fixed time at their time; the rest in the person's own order (as stored). Those whose time has come
    first by time, then the rest, then those later, by time. `shown` the indices to order. because: should.once+persons (never choose for them) */
+/* choices:docket-order */
 function dkOrder_(items, shown, now) {
   const day = String(now || '').slice(0, ISO_DAY_LEN), t = dkMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T'));
   const at = i => { const it = items[i]; if (dkEv_(it)) { const k = dkSlot_(it, String(now).replace('T', ' ')); return k ? dkMin_(k) : null; }
