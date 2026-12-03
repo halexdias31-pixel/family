@@ -25,6 +25,22 @@ const dkCount_ = (it, now) => { const t = dkMin_(String(now || '').slice(0, ISO_
   return Math.max(0, d * DK_CYCLE.length + c - cs); };
 /* Each track's bookmark, { <track id>: passages read }: one passage per occurrence since the item's start (dkCount_). */
 const dkMarks_ = (it, now) => { const o = {}, n = dkCount_(it, now); (Array.isArray(it && it.tracks) ? it.tracks : []).forEach(s => { const m = /=(.+)$/.exec(String(s)); if (m) o[m[1]] = n; }); return o; };
+/* A PLAN'S PASSAGE (owner, 3 Dec; because: persons): its parts opened into chapters in order ([file, chapter]); passage k is one chapter, or, with
+   `cuts` (where each passage starts), the chapters from cuts[k] to the next cut. Past the last: from the first again for a `loop`, else read to the end. */
+const dkChapters_ = p => [].concat(...(Array.isArray(p && p.parts) ? p.parts : []).map(q => { const o = []; for (let c = +q[1]; c <= +q[2]; c++) o.push([String(q[0]), c]); return o; }));
+const dkPassage_ = (p, n) => { const C = dkChapters_(p), cut = Array.isArray(p && p.cuts) && p.cuts.length ? p.cuts.map(Number) : null, P = cut ? cut.length : C.length;
+  if (!P || (n >= P && !(p && p.loop))) return { at: [], done: true };
+  const k = n % P; return { at: cut ? C.slice(cut[k], k + 1 < P ? cut[k + 1] : C.length) : [C[k]], done: false }; };
+/* THE BLOCK'S READINGS: each track set for the block now, its plan (the person's own `plans`, by id) and its passage at the bookmark (dkMarks_). */
+/* A PLAN'S BOOKMARK: the occurrences since the item's start that read it, less one; for an 8h repeat only the blocks its tracks name count,
+   so a plan read once a day moves on once a day. because: world+persons */
+const dkReadN_ = (it, now, id) => { const n = dkCount_(it, now); if (!dkRep_(it)) return n;
+  const hms = (Array.isArray(it.tracks) ? it.tracks : []).map(x => /^\d+@(\d\d:\d\d)=(.+)$/.exec(String(x))).filter(m => m && m[2] === id).map(m => m[1]);
+  const L = DK_CYCLE.length, cs = dkMin_(it.start) == null ? 1 : +String(dkOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
+  let k = -1; for (let j = 0; j <= n; j++) if (hms.indexOf(DK_CYCLE[(cs - 1 + j) % L]) >= 0) k++; return Math.max(0, k); };
+const dkReadings_ = (it, now, cell) => { const plans = cell && Array.isArray(cell.plans) ? cell.plans : [];
+  return dkTrackOf_(it, dkOn_(now)).map(t => { const p = plans.find(x => x && String(x.id) === t.id);
+    return Object.assign({ step: t.step, id: t.id, name: p ? String(p.name || t.id) : t.id, known: !!p }, p ? dkPassage_(p, dkReadN_(it, now, t.id)) : { at: [], done: false }); }); };
 function dkOccur_(it, from, to) {
   const s = dkMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
   if (s == null) return [];

@@ -269,3 +269,32 @@ function learnKeep_(t, x) {
   api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
     items: [{ id, key: t, answer: tr.given, verdict: tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons */
 }
+/* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a docket item once chosen shows, under each tracked step, each plan's passage for the block now
+   (js/shared-time.js dkReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
+   chosen. A plan not on the person's record, a plan read to the end and a passage whose words the site lacks each say so. because: persons+should */
+const DK_TEXT = {};
+const dkCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
+  try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
+const dkFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
+/* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons */
+const dkWordsHtml_ = t => '<p>' + esc(String(t)).replace(/\[([^\]]*)\]/g, '<i>$1</i>') + '</p>';
+function dkChapterOf_(file, c) {
+  const F = DK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
+  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.book || '') + ' ' + c, html: L[c - 1].map((v, i) => dkWordsHtml_((i + 1) + ' ' + v)).join('') };
+  const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
+  return { say: s ? String(s.say || s.title || c) : String(c), html: w ? String(w).split(/\n+/).filter(Boolean).map(dkWordsHtml_).join('') : '' };
+}
+function dkReadPart_(x) {
+  if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return '';
+  const cell = dkCellOf_(); dkCycleSet_(cell);
+  const R = dkReadings_(x, new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), cell), steps = Array.isArray(x.steps) ? x.steps : [];
+  return R.map(r => { const step = String(steps[r.step - 1] || '').split('\n')[0];
+    const head = '<p class="line"><b>' + esc((step ? step + ' · ' : '') + r.name) + '</b></p>';
+    if (!r.known) return head + '<p class="line">' + esc(text_('dk-plan-none', { what: r.id })) + '</p>';
+    if (r.done) return head + '<p class="line">' + esc(text_('dk-plan-read', { what: r.name })) + '</p>';
+    return head + r.at.map(([f, c]) => { const file = dkFileOf_(f); /* because: persons */
+      if (!(file in DK_TEXT)) { DK_TEXT[file] = undefined; learnGet_(file).then(d => { DK_TEXT[file] = d || null; paint(); }); }
+      if (DK_TEXT[file] === undefined) return '';
+      const ch = dkChapterOf_(file, c);
+      return '<p class="line">' + esc(ch.say) + '</p>' + (ch.html ? '<div class="words">' + ch.html + '</div>' : '<p class="line">' + esc(text_('dk-no-text', { what: ch.say })) + '</p>'); }).join(''); }).join('');
+}
