@@ -2,7 +2,7 @@
    (backend/access-jobs.gs MIGRATIONS) runs when its input changes and has a `proof` (an empty answer is done; it then expires by itself,
    tools/jobs-proven.js), a `what` and a `run`, and names only backup_ tabs; a recurring job is a top-level *Nightly function (it runs in the
    keeper's night) whose proof is its FAILED_<id> cleared. Run in-process by tools/check.js, which first plants a job with no proof and fails
-   unless caught. because: update-rule+one-home */
+   unless caught. because: update-rule+one-home (every part changes in the keeper's night; each rule said in one place) */
 'use strict';
 let M;
 module.exports = {

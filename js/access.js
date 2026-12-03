@@ -29,7 +29,7 @@ const fieldServes_ = (x, f, u = USER) => { const K = (typeof ITEM_KINDS === 'obj
   return partyTo_(x, ids) || partSees_(viewerPart_(u), fieldEnd_(spec, f)); };
 /* WITHIN WHAT THEIR CARERS ALLOW (persons: a child chooses within what those who look after them allow): the viewer's `allows` (Find's own
    choices a carer kept, backend postChildAllows_) — a record that answers one of those questions with no allowed value is not drawn; one that
-   does not answer it is. None is no limit. because: persons */
+   does not answer it is. None is no limit. because: persons (a person notices only a few things at once) */
 const allowedFor_ = (x, u = USER) => { const a = u && Array.isArray(u.allows) ? u.allows : [];
   if (!a.length || typeof facetOwn_ !== 'function') return true;
   const by = {}; a.forEach(c => { (by[c.field] = by[c.field] || []).push(spellKey_(c.value)); });

@@ -1,6 +1,6 @@
 /* @family. — css/020-base.css THE WHOLE LOOK, FROM THE ROOT (owner, 1 Dec): every kind is drawn by js/view.js and js/shell.js as the same few
    things (a row of chips, cards, a fold), so these rules name elements, never a kind. Each number is a token of the tokens piece, which
-   says its source. because: persons */
+   says its source. because: persons (a person sees clearly only what is large enough) */
 
 *, *::before, *::after { box-sizing: border-box; }
 /* ONE FACE, AND NOTHING WIDER THAN THE COLUMN: code reads in the same face as all else, and its lines wrap (no sideways scroll). because: form */
@@ -9,7 +9,7 @@ pre { white-space: pre-wrap; }
 /* THE ROOT SIZE: the person's own, scaled so a letter subtends the same angle at the screen's distance (tokens --root-size). because: word:large, world:vision */
 html { font-size: var(--root-size); background: var(--bg); -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
 
-/* ONE COLUMN, ONE MEASURE: a phone's width, a wider window the same column centred; the page colour runs edge to edge. because: persons */
+/* ONE COLUMN, ONE MEASURE: a phone's width, a wider window the same column centred; the page colour runs edge to edge. because: persons (a person sees clearly only what is large enough) */
 body {
   margin: 0 auto;
   max-width: var(--measure);
@@ -28,14 +28,14 @@ img { max-width: 100%; height: auto; } /* a picture never wider than the column.
 
 p { margin: 0 0 var(--near); }
 
-/* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: persons */
+/* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: persons (a person notices only a few things at once) */
 .card { margin: 0 0 var(--far); }
 .card > :last-child { margin-bottom: 0; }
-/* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should */
+/* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should (a person sees clearly only what is large enough) */
 .fig { margin: var(--near) 0; }
 .fig svg { max-width: 100%; height: auto; }
 
-/* THE MENU ROW: chips side by side, wrapping, a fingertip apart so no tap lands on the neighbour. because: persons */
+/* THE MENU ROW: chips side by side, wrapping, a fingertip apart so no tap lands on the neighbour. because: persons (a person touches with a fingertip of a certain area) */
 .chips, .sign-row, .sign-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--apart); }
 .chips > *, .sign-row > *, .sign-keys > * { min-width: 0; }
 /* ONE LEFT EDGE: a word to press keeps its fingertip padding, but the row is pulled back by that padding so its words start where the column's text starts; the padding alone keeps neighbours a fingertip apart. because: persons */
@@ -80,5 +80,5 @@ button > *, label > * { min-width: 0; }
 .ans-draw { display: grid; min-width: 0; border: var(--hair) solid var(--edge); background: var(--bg); } /* because: persons (smallest difference a person still sees clearly) */
 .ans-draw > * { grid-area: 1 / 1; min-width: 0; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--act); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should+persons */
-.ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: should+persons */
+.ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should+persons (a person sees clearly only what is large enough) */
+.ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: should+persons (a person sees clearly only what is large enough) */

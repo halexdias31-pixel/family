@@ -4,7 +4,7 @@
    On an iPhone 13 in jsdom (tools/lib/site-browser.js, the fixture payload: no real people), as each role (keeper, teacher, carer, child,
    guest): Find walked breadth-first, every pill on every row tapped to DEPTH taps, the @handle (settings) among them. On every screen
    reached, what is VISIBLE is held to the facts, each failure printed with the taps that reached it:
-     id      no pill or heading reads as an id or code                         because: should (proper names)
+     id      no pill or heading reads as an id or code                         because: should (each word in one sense only: a thing's own word)
      twin    no two pills in one row share a label                             because: should (each thing one name)
      fewest  no select, details, toggle, "More" or paging                      because: should (fewest things and steps)
      lang    the language picker only in a signed-in person's settings (a guest reads the device's)  because: form+should (only what they need now)
@@ -21,7 +21,7 @@
      path    (owner, 3 Dec) what is chosen (a pill that takes a choice back) is first, in a row of its own, with only the waiting pill last;
              the next choices are below                                                      because: form
      wait    while a request a person asked for is pending: exactly one waiting pill, last in its path, and every other pill says what it
-             says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: form+world
+             says with nothing pending (the route `wait`: a PIN sent, a Docket task said)          because: form+world (every pill; each change takes time)
      box     every typing box says inside it what to type (a placeholder), with no label or words beside it   because: form
      again   no pill does what a typing box beside it does on Enter (no submit pill next to a box)          because: form+should (fewest)
      icon    no bullet, tick, cross, arrow, dingbat or emoji in any words seen (a pill says what it is in words)   because: form
@@ -31,7 +31,7 @@
              no facet pill with the list (facet); every task one pill in the one row, nothing else in it, none opened as a card (mould); no
              answer area (ans); every label a task's own name, then when it can start (label); one tap fills it at once (fill) and it stays
              filled where it stood, nothing changing places (stay); a tap on a filled one empties it (back); nothing moves after settle
-             (still)                                                                                 because: form+should+persons
+             (still)                                                                                 because: form+should+persons (every pill; nothing moves unless chosen)
      question  as a child, one question of every subject the library holds, opened by itself: its answer area, a typing box and a drawing
              surface (answer); no ids, no price, nothing moves after settle                         because: should+persons
    `--prove` breaks the page each way and fails unless each break is caught. Run by checks.yml. */
@@ -325,7 +325,7 @@ async function waitRoute(brk) {
 
 /* THE SIGN-IN PATH (owner, 3 Dec: signed out, the front page is all pills): as a guest, the name typed, then each of the four PIN digits,
    is one more filled pill on the path at the top, every pill before it kept in place (grow); the path is the page's first row (top). The
-   last digit's request hangs, so the four dots stay on the path. because: form */
+   last digit's request hangs, so the four dots stay on the path. because: form (every thing the site shows is a pill) */
 async function signRoute(brk) {
   const out = [];
   const pg = await SB.open({ as: 'none', ready: () => typeof paint === 'function' && !!document.getElementById('in-name'),

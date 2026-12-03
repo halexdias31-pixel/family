@@ -129,7 +129,7 @@ function libExtrasSheets_(d, extra) {
   }
 }
 /* The textbooks: one block of libraryExtras_, reading only `d` and `extra`. */
-/* because: persons (one block of the textbooks) */
+/* because: persons (a person notices only a few things at once) */
 function libExtrasBooks_(d, extra) {
   /* the textbooks --------------------------------------------------------------------------- ONE ROW PER CHAPTER, GROUPED HERE INTO ONE OBJECT PER BOOK, because a § */
   if (extra.textbooks && extra.textbooks.length) {

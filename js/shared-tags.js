@@ -28,7 +28,7 @@ function tagsKept_(tags) {
 /* A SHOW FITS A TAG (kcTidy_'s KC_TAG_MAX, 30), or the card moves it to an open-only line: § */
 /* facet-show:<field>, in facetSay_), else the first of its reference ("II-II.122.3"), its name before a § */
 const SHOW_MAX = 30;
-/* because: persons (a show fits a tag, or moves to an open-only line) */
+/* because: persons (a person notices only a few things at once) */
 function showForms_(s) {
   s = String(s == null ? '' : s).trim();
   if (s.length <= SHOW_MAX) return [s];

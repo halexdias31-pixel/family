@@ -6,7 +6,7 @@ const rolesWordsTodo_ = () => read(TAB.people).rows.filter(r => S(r.role).split(
 function rolesWords3DecRun_(todo, backup) {
   todo = todo || rolesWordsTodo_; backup = backup || ROLES_WORDS_BACKUP;
   clearCache();
-  const t = read(TAB.people), has = todo(); // because: should
+  const t = read(TAB.people), has = todo(); // because: should (the site derives all that follows from the facts; a change after which it does not is not made)
   if (!t.sheet || !has.length) return 'nothing to do';
   const ss = t.sheet.getParent(), bk = ss.getSheetByName(backup) || ss.insertSheet(backup);
   /* because: should (the old cell kept whole first) */

@@ -9,7 +9,7 @@ function digestDay_(now) {
 function digestLearners_(week, subRows) {
   /* ONE QUESTION, HOWEVER MANY BOXES IT HAS. § */
   /* AND NO "60 min" IN A NAME. § */
-  /* because: should (a question called by its name, without the timer) */
+  /* because: should (each word in one sense only: a question called by its own word, its name) */
   const tidy = v => attemptLabel_(v).split(' · ').filter(x => !/^\d+ min$/.test(x)).join(' · ');
   /* ---------- EVERY PRESS, FOLDED INTO ONE LINE PER QUESTION § */
   const joined = {};

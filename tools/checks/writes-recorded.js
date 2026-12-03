@@ -1,7 +1,7 @@
 /* @family. — tools/checks/writes-recorded.js EVERY RECORD OF WHAT A PERSON CHOSE, SAID OR MADE (owner, 3 Dec, step b of one store): in the
    backend vm, a signed-in person's setCell, setCells and addRow each append one `write` row to events_log (who, what, which thing, the field
    names, never a value); a write with nobody signed in appends none. Run in-process by tools/check.js, which first breaks recordWrite_ and
-   fails unless caught. because: holds */
+   fails unless caught. because: holds (the site holds a record so a person can see it again) */
 'use strict';
 module.exports = {
   run: (text, tracked, plant) => {

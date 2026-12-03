@@ -121,7 +121,7 @@
 
 /* ---------- THE LOOK, DERIVED (owner, 1 Dec): every presentation number below follows from a root fact and a named standard; css/020-base.css uses only these.
    COLOUR: one background, one text, one action. Text and action each stand out from the background by at least 4.5:1 (WCAG 2.2 1.4.3; 1.4.11 for the
-   action's edges); tools/css-rules.js `low contrast` computes it from the hex, in both schemes. because: persons, world:standards */
+   action's edges); tools/css-rules.js `low contrast` computes it from the hex, in both schemes. because: persons, world:standards (a person sees clearly only what stands out) */
 :root {
   /* THE FILL'S HUE: the one taste no fact decides (owner's, kept as it was); its lightness is derived (tools/bundle.js fills). */
   --fill-hue: 1;
