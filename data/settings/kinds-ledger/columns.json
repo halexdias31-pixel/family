@@ -67,6 +67,7 @@
   "posts_email",
   "referrals_email",
   "approvals_email",
+  "channel",
   "avatar",
   "avatar_owned",
   "xp",
