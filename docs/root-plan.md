@@ -145,6 +145,7 @@ Cursor: **every brute fact passed once, citing the word it rests on** (2 Dec). O
 - `update-rule` + `one-home` (one job system) — **met**: every one-off job has its proof, what and run and only backup_ tabs; recurring jobs are *Nightly (tools/jobs-declared.js --prove). [checks: jobs-declared]
 - `form` + `persons` (one spacing unit) — **met**: every gap, padding and margin is a whole number of --space (half the body text); css-rules `off the unit` (--prove). [checks: css-rules]
 - `should` (one source of words) — **met**: no fact word is typed again in words.json; text_ gives it from the facts (tools/words.js fails on one). [checks: words]
+- `should` (one settings source) — **met** for settings.json, laws.json and kinds/: no number without its because, source or sources entry (tools/branch-only.js --ci fails on one); shop.json and marking.json hand numbers are listed in docs/branch-only.md. 
 
 ## Consequence pass, cycle 5 (2 Dec: derive, not cap)
 Cursor: **every owner fact passed** (2 Dec: `keeper`, `keeper`, `keeper`, `keeper`, `keeper`; next: cycle 6 at `should`). Each consequence cites the fact it follows from.
