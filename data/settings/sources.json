@@ -109,5 +109,12 @@
       "data/word-freq.json": "fixed: counted from the fixed editions above (tools/word-freq.js)",
       "data/settings/content.json": "fixed: the importer's list of editions"
     }
+  },
+  "world:mark-schemes": {
+    "says": "How each exam question is marked: its marks, levels and weights.",
+    "source": "the exam boards' published mark schemes (AQA, Edexcel, OCR), as each question cites",
+    "data": {
+      "data/settings/marking.json": "fixed: each mark scheme is a fixed published edition"
+    }
   }
 }
