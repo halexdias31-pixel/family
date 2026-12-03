@@ -222,6 +222,15 @@ const C = {
     return bad.length ? bad.length + ' breach(es): ' + bad.slice(0, 4).join('; ') : ''; },
   /* world (each thing in a place at a time; change takes time): run in the backend vm, getting from one lesson's place to the next takes
      the route's minutes, an unknown route some minutes (never none), and a lesson whose getting-there overlaps the one before is refused. because: world */
+  /* THREE READINGS IN ONE BLOCK (owner, 3 Dec): a block names every track set for it, each plan's bookmark moves on by itself next time, and the tidy keeps them. */
+  'tracks-per-block': () => { const ctx = VM();
+    return ctx.$(`(() => { dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });
+      const it = { id: 'a1', title: 'Zz', repeat: '8h', start: '2026-11-01T06:00', tracks: ['8@06:00=pa', '8@06:00=pb', '8@06:00=pc', '8@12:00=pa'] };
+      const at6 = dkTrackOf_(it, dkOn_('2026-11-02 07:00')).map(t => t.id).join(), at12 = dkTrackOf_(it, dkOn_('2026-11-02 13:00')).map(t => t.id).join();
+      const m0 = dkMarks_(it, '2026-11-02 07:00'), m1 = dkMarks_(it, '2026-11-02 13:00');
+      return at6 !== 'pa,pb,pc' ? 'dkTrackOf_ gives ' + at6 + ' for a block with three tracks' : at12 !== 'pa' ? 'dkTrackOf_ gives ' + at12 + ' for the noon block'
+        : ['pa', 'pb', 'pc'].some(k => m1[k] !== m0[k] + 1) ? 'dkMarks_ does not move each plan on by one: ' + JSON.stringify([m0, m1]) : ''; })()`)
+      || (JSON.stringify(ctx.$(`listItemTidy_({ fields: ${JSON.stringify(JSON.parse(rd('data/settings/kinds/docket.json')).list.fields)} }, { title: 'Zz', tracks: ['8@06:00=pa', '8@06:00=pb'] }, true, 0).tracks`)) === '["8@06:00=pa","8@06:00=pb"]' ? '' : 'the docket tidy drops tracks, so the inbox and the site cannot set them'); },
   'travel-time': () => { const ctx = require('./lib/backend-vm.js').load({ at: true, console: { log() {}, warn() {}, error() {} } });
     return ctx.$(`(() => { const ev = [{ key: 'a', at: '2026-11-23T10:00', place: { address: '1 Alpha Road' } }, { key: 'b', at: '2026-11-23T11:00', place: { address: '9 Beta Street' } }];
       const known = placeLeadsPure_(ev, '5 Home Lane', '', {}, () => 25, '2026-11-20').leads.b, none = placeLeadsPure_(ev, '5 Home Lane', '', {}, () => null, '2026-11-20').leads.b,
