@@ -334,6 +334,8 @@
   "dk-say-added": "Added {title} to {name}.",
   "dk-overdue": "Overdue",
   "dk-from": "from {at}",
+  "dk-did": "I did it",
+  "dk-did-pill": "Did",
   "dk-not-week": "not this week",
   "dk-before": "Goes before (names, commas; meal = every meal)",
   "dk-say-what": "Say what, after what=.",

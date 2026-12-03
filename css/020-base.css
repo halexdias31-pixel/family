@@ -27,7 +27,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font: var(--fs-text)/var(--lh-body) var(--font);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word; /* a word breaks only when it alone is wider than the line, never mid-word to fit beside another (Lesso n, 3 Dec). because: persons */
 }
 /* NOTHING MOVES UNLESS CHOSEN. because: persons */
 *, *::before, *::after { transition: none; animation: none; }
@@ -99,3 +99,8 @@ button > *, label > * { min-width: 0; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should+persons */
 .ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: should+persons */
+
+/* A DOCKET TASK (owner, 3 Dec: the one mould): its pill, and under it, only when needed, a quiet line (when it can start). because: persons */
+.dk-row > .chips { margin: 0; }
+.dk-row { margin: 0 0 var(--near); }
+.dk-row > p:not(.chips) { margin: 0; color: var(--muted); }

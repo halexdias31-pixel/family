@@ -128,7 +128,7 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
     + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
     + cardWords_(x).map(p => '<div class="words">' + (cardMarkup_(x[p]) ? learnHtml_(x[p]) : String(x[p]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('')) + '</div>').join('') /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
     + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons+should */
-    + (whole && typeof dkReadPart_ === 'function' ? dkReadPart_(x) : '') + learnAnswerPart_(x) + playPart_(x) + '</article>'; };
+    + (whole && typeof dkReadPart_ === 'function' ? dkReadPart_(x) : '') + learnAnswerPart_(x) + (whole ? dkDidPill_(x) : '') + playPart_(x) + '</article>'; };
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should */ const ns = [...new Set(all.filter(x => (x.name || x.title) && facetOwn_(facetDef_(f.field), x).indexOf(v) !== -1).map(properName_))];
@@ -148,12 +148,12 @@ function paint() {
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
   const asking = !USER && SIGN.step === 'pin';
   if (!asking) { learnLoad_(); learnSeed_(); }
-  const all = asking ? [] : stuffItemsBuild_(), items = joinedOf_(kept_(all)), f = items.length > 1 ? nextFacet(items) : null; /* the next menu while it still splits what is in view. because: should */
+  const all = asking ? [] : stuffItemsBuild_(), items = joinedOf_(kept_(all)), listed = items.length > 0 && items.every(dkListed_), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js dkListPart_). because: should */ /* the next menu while it still splits what is in view. because: should */
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
      card there, together, in order. No one-at-a-time stepping, no list. because: should+persons */
-  const cards = f ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || [];
+  const cards = f || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || [];
   learnWords_(shown);
   const coming = learnComing_(items, shown); /* because: should */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only a few things at once) */
@@ -168,6 +168,7 @@ function paint() {
     + (!picked && f && !coming ? (r => '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + r.some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ') + '</p>')(rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items))) : '')
     /* the first screenful only, so a phone draws at once. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
+    + (!picked && listed ? dkListPart_(items) + [...new Set(items.map(x => x.kind))].map(newPart_).join('') : '')
     + (picked || coming ? '' : [...new Set(shown.map(x => x.kind))].map(newPart_).join(''))
     + (picked || coming ? '' : shown.map(x => card_(x, same)).join(''));
 }
@@ -216,6 +217,7 @@ const DO_ = {
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: word:child+word:become (should asks that a child taught grows as much as possible) */
   answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
+  'dk-did': el => dkDid_(el.dataset.k),
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) DO_[el.dataset.do](el); });
