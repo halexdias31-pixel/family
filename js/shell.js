@@ -121,10 +121,12 @@ const pickKey_ = x => x.kind + ':' + (x.id || (learnAsk_(x) && learnWire_(x)) ||
    may see and every act they may do, as ordinary lines. Nothing opens in place. because: word:notice, persons (a person can notice only a few things at once) */
 const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
   /* ACTS ONLY ON THE CHOSEN RECORD: what can be done to it is shown once it is chosen. because: word:goal, persons (a person does things for a goal) */
-  const acts = whole ? actsPart_(x) : '', deep = rest.length || actsPart_(x);
+  const acts = whole ? actsPart_(x) : '';
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
-  return '<article class="card">' + (bare ? '' : whole ? '<h3>' + h + '</h3>' + rest.map(b => '<p class="line">' + esc(b.text) + '</p>').join('') + acts
-      : deep ? '<h3><button type="button" data-do="pick" data-k="' + esc(pickKey_(x)) + '">' + h + '</button></h3>' : '<h3>' + h + '</h3>')
+  /* A CARD'S OWN PILL (form: no heading, each thing a pill saying itself): tapping it chooses the record; chosen, the pill above is its own,
+     so the card itself starts with its fields, each a pill. because: form */
+  return '<article class="card">' + (bare ? '' : whole ? (rest.length ? '<p class="chips">' + rest.map(b => '<span class="pill">' + esc(b.text) + '</span>').join(' ') + '</p>' : '') + acts
+      : '<p class="chips"><button type="button" data-do="pick" data-k="' + esc(pickKey_(x)) + '">' + h + '</button></p>')
     + (x.html ? '<div class="words">' + learnHtml_(x.html) + '</div>' : '') /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
     + cardWords_(x).map(p => '<div class="words">' + (cardMarkup_(x[p]) ? learnHtml_(x[p]) : String(x[p]).split(/\n{2,}|\n/).map(t => '<p>' + esc(t) + '</p>').join('')) + '</div>').join('') /* because: word:child+word:become (should asks that a child taught grows as much as possible) */
     + pics.map(p => '<figure class="fig">' + learnHtml_(x[p]) + '</figure>').join('') /* because: persons+should */
@@ -160,19 +162,26 @@ function paint() {
   const picked = STUFF.pick ? all.find(x => pickKey_(x) === STUFF.pick) : null; if (STUFF.pick && !picked) STUFF.pick = '';
   /* THE SITE'S NAME only where a person meets it, signed out and not answering; once signed in, or at work on a question, they know where they are. because: word:notice (notices only a few things at once; does one thing now) */
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = !!USER;
-  s.innerHTML = signRow_(false)
-    + (STUFF.filters.length ? '<p class="chips">' + STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '">' + esc(chipName_(all, { field: x.field }, x.value)) + ' ×</button>').join(' ') + '</p>' : '')
-    + allowsPart_()
-    /* THE CHOSEN RECORD IS A CHIP, underlined, ×: the view is that one record and what follows from it. because: word:choice */
-    + (picked ? '<p class="chips"><button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + ' ×</button></p>' + card_(picked, [], false, true) : '')
-    + (!picked && f && !coming ? (r => '<p class="chips"><b>' + esc(f.label || f.field) + '</b> ' + r.some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>').join(' ') + '</p>')(rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items))) : '')
-    /* the first screenful only, so a phone draws at once. because: should (least work: time spent on work that helps nobody is taken from what should asks) */
+  const dk = !picked && listed ? /^(<p class="chips">[\s\S]*?<\/p>)([\s\S]*)$/.exec(dkListPart_(items)) || ['', '', ''] : ['', '', ''];
+  s.innerHTML = oneRow_([signRow_(false)]
+    .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + ' ×</button>'))
+    .concat(allowsPart_())
+    /* THE CHOSEN RECORD IS A PILL, filled, ×: the view is that one record and what follows from it. because: word:choice */
+    .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(cardFace_(picked, [], cardHides_(picked)).head) + ' ×</button>', card_(picked, [], false, true)] : [])
+    /* THE NEXT CHOICE'S PILLS, after the chosen ones in the same row; no marks over them say what they are (form). because: form */
+    .concat(!picked && f && !coming ? rowOf_(f.field, facetValues(items, f), spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.map(v => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>') : [])
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
-    + (!picked && listed ? dkListPart_(items) + [...new Set(items.map(x => x.kind))].map(newPart_).join('') : '')
-    + (picked || coming ? '' : [...new Set(shown.map(x => x.kind))].map(newPart_).join(''))
-    + (picked || coming ? '' : shown.map(x => card_(x, same)).join(''));
+    .concat(!picked && listed ? [dk[1]].concat([...new Set(items.map(x => x.kind))].map(newPart_), dk[2]) : [])
+    .concat(picked || coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
+    .concat(picked || coming ? [] : shown.map(x => card_(x, same))));
 }
-/* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
+/* ONE ROW THAT RUNS ON (form: all the things a person can choose in a place, at once, in one row): every part that is only pills joins the one
+   row, in order; a part with more than pills (a card's words, a typing box) ends the row and stands as itself, and a new row starts after it. because: form */
+const PILLS_ONLY_ = /^(?:\s|<p class="[^"]*\b(?:chips|sign-row)\b[^"]*">(?:(?!<\/?p\b|<input|<label)[\s\S])*<\/p>|<button\b(?:(?!<\/?button\b)[\s\S])*<\/button>|<article class="card"><p class="chips">(?:(?!<\/?p\b)[\s\S])*<\/p><\/article>)*$/;
+const oneRow_ = parts => { let out = '', row = [];
+  const flush = () => { if (row.length) out += '<p class="chips">' + row.join(' ') + '</p>'; row = []; };
+  parts.filter(Boolean).flatMap(h => /^(?:\s*<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>)+\s*$/.test(h) ? h.match(/<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>/g) : [h]).forEach(h => { if (PILLS_ONLY_.test(h)) row.push(h.replace(/<\/?(?:p|article)\b[^>]*>/g, ' ').trim()); else { flush(); out += h; } });
+  flush(); return out; };/* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
    chosen once. It starts as the browser's (navigator.languages, js/shared-country.js lang_); the choice is offered only in a person's own
    settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`), and for a guest only where they meet the site,
    the signed-out row, kept on this device. Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),
@@ -180,7 +189,7 @@ function paint() {
 const langName_ = l => { try { return new Intl.DisplayNames([l], { type: 'language' }).of(l) || l; } catch (e) { return l; } };
 const langPart_ = () => { const ls = ['en'].concat(Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}).filter(l => l !== 'en')); if (ls.length < 2) return '';
   const now = lang_();
-  return '<p class="chips lang-pick">' + ls.map(l => '<button type="button" data-do="lang" data-l="' + esc(l) + '" lang="' + esc(l) + '" aria-pressed="' + (l === now) + '">' + esc(langName_(l)) + '</button>').join(' ') + '</p>'; };
+  return '<p class="chips lang-pick">' + ls.map(l => '<button type="button" class="lang-pick" data-do="lang" data-l="' + esc(l) + '" lang="' + esc(l) + '" aria-pressed="' + (l === now) + '">' + esc(langName_(l)) + '</button>').join(' ') + '</p>'; };
 const langSet_ = l => { langPick_ = l;
   if (USER) { USER.language = l.toLowerCase(); api({ action: 'setLanguage', personId: USER.personId || '', language: l }).catch(() => {}); }
   else try { localStorage.setItem('familyLang', l); } catch (e) { /* no storage: this visit only */ }

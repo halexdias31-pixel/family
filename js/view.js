@@ -125,7 +125,7 @@ const nameOf_ = r => r.name || r.title || r.handle || '';
 /* A CHOICE AMONG RECORDS: the same chip row as Find, each a word to tap; the chosen one alone, underlined, its × undoes it; the hidden box carries its value. because: word:choice */
 function actChips_(key, q, v) {
   const pool = ACT_POOLS_[key + ':' + q.f] || [], on = pool.find(r => String(r[q.value]) === String(v)), b = r => ' data-act-key="' + esc(key) + '" data-f="' + esc(q.f) + '" data-v="' + esc(r ? r[q.value] : '') + '"';
-  return '<p class="chips" data-chips="' + esc(q.f) + '"><b>' + esc(q.label || q.f) + '</b> <input type="hidden" name="' + esc(q.f) + '" value="' + esc(on ? on[q.value] : '') + '">'
+  return '<p class="chips" data-chips="' + esc(q.f) + '"><input type="hidden" name="' + esc(q.f) + '" value="' + esc(on ? on[q.value] : '') + '">'
     + (on ? '<button type="button" data-choose aria-pressed="true"' + b(null) + '>' + esc(nameOf_(on)) + ' ×</button>'
       : pool.map(r => '<button type="button" data-choose' + b(r) + '>' + esc(nameOf_(r)) + '</button>').join(' ')) + '</p>';
 }

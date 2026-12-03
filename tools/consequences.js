@@ -139,22 +139,22 @@ const C = {
     F('var X = Object.assign({ kind: "docket" }, ' + JSON.stringify(items[0]) + '), Y = { kind: "docket", id: "a2", title: "Yy" }, stuffItemsBuild_ = () => [X, Y];');
     /* the Docket is said, never answered: no typing box, no drawing surface, on the list or the chosen item; one circle per row. because: persons */
     if (/ans-box|ans-pad/.test(F('learnAnswerPart_(X) + dkListPart_([X, Y])'))) return 'a Docket item shows the learning answer area';
-    if ((F('dkListPart_([X, Y])').match(/data-do="dk-did"/g) || []).length !== 2) return 'a Docket task with nothing inside is not said by one tap on its pill';
-    if (!/data-do="pick"/.test(F('dkListPart_([Object.assign({ steps: ["a"] }, Y)])')) || !/data-do="dk-did"/.test(F('dkDidPill_(Object.assign({ steps: ["a"] }, Y))'))) return 'a Docket task with steps is not chosen first, then said by its last pill';
+    if ((F('dkListPart_([X, Y])').match(/data-do="dk-did"/g) || []).length !== 2) return 'a Docket task is not said by one tap on its pill';
+    /* form (owner, 3 Dec): every task the same pill, in one row, with steps or without; no marks over it. because: form */
+    const one = F('dkListPart_([Object.assign({ steps: ["a"] }, X), Y])');
+    if ((one.match(/data-do="dk-did"/g) || []).length !== 2 || /data-do="pick"|<b>|<h\d/.test(one) || (one.match(/<p\b/g) || []).length !== 1) return 'Docket tasks are not all the same pill in one row';
     const k1 = F('learnKeyOf_(X)');
     F('dkDid_(learnKeyOf_(X))');
-    if (sent.length !== 1 || sent[0].key !== k1 || !(sent[0].at > 0)) return 'the circle of a no-end item does not keep its answer with its time (sent ' + JSON.stringify(sent) + ')';
+    if (sent.length !== 1 || sent[0].key !== k1 || !(sent[0].at > 0)) return 'the pill of a no-end item does not keep its answer with its time (sent ' + JSON.stringify(sent) + ')';
     if (F('learnKeyOf_(X)') === k1) return 'a no-end item answered is closed, not ready again at once';
-    /* a one-off: said, its tick shows at once and the row holds, unchanged, for the cited noticing time, then leaves; nothing else moves;
-       a tap while it holds takes it back (`back`). because: persons (noticing takes time; world:attention) */
+    /* a one-off: said, its pill is filled at once and stays where it is; no timer moves it; a second tap takes it back (`back`). because: form+persons */
     const ky = F('learnKeyOf_(Y)'); F('timers.length = 0; dkDid_(learnKeyOf_(Y))');
-    if (!/aria-pressed="true"[^>]*>✓/.test(F('dkListPart_([Y])'))) return 'a tapped Docket row does not show its tick at once';
-    if (F('timers.length') !== 1 || F('timers[0][1]') !== F('SHARED_SETTINGS.noticeMs')) return 'a tapped Docket row does not hold for the cited noticing time';
-    if (/transition|animation|@keyframes/.test(rd('css/020-base.css').split('A DOCKET TASK')[1] || '')) return 'a Docket row moves';
-    F('timers[0][0]()');
-    if (!/aria-pressed="true"/.test(F('dkListPart_([X, Y])').split('data-do="dk-did"').pop()) || F('dkListPart_([X, Y])').indexOf('Zz') > F('dkListPart_([X, Y])').indexOf('Yy')) return 'a said Docket task is not kept, filled, after the open ones for its block';
+    const said = F('dkListPart_([X, Y])');
+    if (!/aria-pressed="true"[^>]*>Yy/.test(said)) return 'a tapped Docket pill is not filled at once';
+    if (F('timers.length') !== 0) return 'a tapped Docket pill moves by itself after a time';
+    if (said.indexOf('Zz') > said.indexOf('Yy')) return 'a said Docket task changed its place';
     F('dkDid_(learnKeyOf_(Y))');
-    return sent.length !== 3 || sent[2].key !== ky || sent[2].verdict !== 'back' || F('!!LEARN.tried[learnKeyOf_(Y)]') ? 'tapping a said task in its block does not take it back' : ''; },
+    return sent.length !== 3 || sent[2].key !== ky || sent[2].verdict !== 'back' || F('!!LEARN.tried[learnKeyOf_(Y)]') || /aria-pressed="true"[^>]*>Yy/.test(F('dkListPart_([X, Y])')) ? 'tapping a filled task does not take it back' : ''; },
   /* should (every choice is about the things themselves): one person's own list (a kind with `list.order`) is never split by a facet (js/shell.js paint `listed`). */
   'docket-no-facet': () => /listed = items\.length > 0 && items\.every\(dkListed_\), f = items\.length > 1 && !listed/.test(rd('js/shell.js')) ? '' : 'js/shell.js may ask a facet over the Docket',
   'learn-seed': () => { const vm = require('vm'), sentItems = [], fe = { document: { addEventListener() {} }, console: { log() {}, warn() {}, error() {} },
@@ -238,7 +238,7 @@ const C = {
   'stage-from-name': () => { const N = require('./english-words.js').stageNums(['KS3', 'GCSE', 'KS1', 'KS2']), want = { KS1: 1, KS2: 2, KS3: 3, GCSE: 4 };
     return JSON.stringify(N) === JSON.stringify(Object.assign({}, ...Object.keys(N).map(k => ({ [k]: want[k] })))) ? '' : 'tools/english-words.js stageNums numbers KS3, GCSE, KS1, KS2 as ' + JSON.stringify(N) + ', not by name and the next after the highest'; },
   'allows-pills': () => { const s = noComments(rd('js/shell.js'));
-    return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\+ allowsPart_\(\)/.test(s)
+    return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\.concat\(allowsPart_\(\)\)/.test(s)
       && /STUFF\.filters\.map\(f => \(\{ field: f\.field, value: f\.value \}\)\)/.test(s) ? '' : "js/shell.js no longer offers a carer Find's choices as pill buttons for a child's allowance"; },
   /* should (those who teach a person see only what serves the teaching): the teacher's role, derived (tools/lib/roles-derive.js, fact `teacher`), is
      run through the backend's own builders in the vm. items.gs: of every kind staff may see, a row naming their student, they are sent only fields

@@ -39,7 +39,7 @@ function signRow_(answering) {
      only change shown. because: world+persons */
   if (SIGN.step === 'pin') return '<p class="chips sign-path"><button type="button" data-do="sign-restart" aria-pressed="true">' + esc(SIGN.who) + ' ×</button>'
     + SIGN.pin.map((x, i) => ' <button type="button" data-do="sign-undigit" data-i="' + i + '" aria-pressed="true"'
-      + (SIGN.busy && i === SIGN.pin.length - 1 ? ' aria-busy="true">• ' + esc(text_('sign-checking')) : '>• ×') + '</button>').join('') + (SIGN.said ? ' <span>' + esc(SIGN.said) + '</span>' : '') + '</p><p class="chips sign-keys">'
+      + (SIGN.busy && i === SIGN.pin.length - 1 ? ' aria-busy="true">• ' + esc(text_('sign-checking')) : '>• ×') + '</button>').join('') + (SIGN.said ? ' <span class="pill">' + esc(SIGN.said) + '</span>' : '') + '</p><p class="chips sign-keys">'
     + '1234567890'.split('').map(d => '<button type="button" data-do="sign-digit" data-d="' + d + '">' + d + '</button>').join(' ') + '</p>';
   /* SIGNED OUT: one sentence, one choice: sign in with the named box, or look round as a guest. Every box says in words what it is for. because: word:clearly */
   return '<p class="sign-row"><label for="in-name">' + W_('name') + '</label> <input id="in-name" class="sign-box" type="text" autocomplete="username" value="' + esc(SIGN.who) + '"></p>'

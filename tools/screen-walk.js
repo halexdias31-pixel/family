@@ -11,12 +11,15 @@
      price   a child sees no price                                             because: should+persons
      still   once every request and repaint has settled, nothing changes untapped  because: should (nothing moves unless they chose it)
      dead    every pill tapped leads somewhere or does something               because: should (fewest things)
+     form    (owner, 3 Dec) no heading or label over a pill or row (h1–h6, b, strong outside a reading's or question's words; any
+             mark in a row that is not a pill); every pill one shape and one size of word; a pill filled exactly when chosen or said
+             (aria-pressed), an undo (×) always filled; pill-only rows run on as one; nothing hidden that holds a pill   because: form
    AND TWO DIRECT ROUTES (owner, 3 Dec: the Docket and an opened question were where the screens broke, and no walk reached them):
      docket  as keeper, a fixture Docket (a plain task, one with steps and readings, a repeating one, a no-end one, a one-off; neutral names):
-             no facet row before the list (facet); each task one pill in the one mould (mould); no answer area on a task (ans); every label
-             a task's own name (label); one tap fills and ticks it (fill), holds it in place for the noticing time (hold), then it stands after
-             the open ones, a no-end one back open (after); a tap on the faded pill takes it back (back); a task with something inside
-             opens with "Did" as its last pill (did); nothing moves after settle (still)            because: should+persons
+             no facet pill with the list (facet); every task one pill in the one row, nothing else in it, none opened as a card (mould); no
+             answer area (ans); every label a task's own name, then when it can start (label); one tap fills it at once (fill) and it stays
+             filled where it stood, nothing changing places (stay); a tap on a filled one empties it (back); nothing moves after settle
+             (still)                                                                                 because: form+should+persons
      question  as a child, one question of every subject the library holds, opened by itself: its answer area, a typing box and a drawing
              surface (answer); no ids, no price, nothing moves after settle                         because: should+persons
    `--prove` breaks the page each way and fails unless each break is caught. Run by checks.yml. */
@@ -36,14 +39,32 @@ function look() {
     v = v && shown(e.parentElement); memo.set(e, v); return v; };
   const scr = document.getElementById('screen') || document.body;
   const label = e => (e.getAttribute('aria-label') || e.textContent || '').replace(/\s+/g, ' ').trim();
+  /* ONE KIND OF CHOICE: the pills of one row that do the same thing to the same field (one row runs on, form, so a row holds several kinds) */
+  const groups = new Map(), group = e => { const k = (e.dataset.do || '') + '\u0000' + (e.dataset.f || ''); if (!groups.has(e.parentElement)) groups.set(e.parentElement, new Map()); const g = groups.get(e.parentElement); if (!g.has(k)) g.set(k, {}); return g.get(k); };
   const rows = new Map();
   const pills = [...scr.querySelectorAll('button,[data-do],a[href]')].filter(shown).map((e, i) => { e.dataset.walk = i;
-    return { i, label: label(e), row: rows.has(e.parentElement) ? rows.get(e.parentElement) : (rows.set(e.parentElement, rows.size), rows.size - 1), do: e.dataset.do || '', pressed: e.getAttribute('aria-pressed') === 'true' }; });
+    return { i, label: label(e), row: (k => rows.has(k) ? rows.get(k) : (rows.set(k, rows.size), rows.size - 1))(group(e)), do: e.dataset.do || '', pressed: e.getAttribute('aria-pressed') === 'true' }; });
   const heads = [...scr.querySelectorAll('b,h1,h2,h3,strong')].filter(shown).map(label);
   const text = [...scr.querySelectorAll('*')].filter(e => shown(e) && !e.children.length).map(e => e.textContent.trim()).filter(Boolean).join(' | ');
   const fewest = [...scr.querySelectorAll('select,details,input[type=checkbox],input[type=radio],[role=switch]')].filter(shown).map(e => e.tagName.toLowerCase());
   const lang = [...scr.querySelectorAll('.lang-pick')].filter(shown).length;
-  return { pills, heads, text, fewest, lang, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
+  /* FORM: what is not a reading's or a question's words, nor a place a person makes marks in */
+  const own = e => !e.closest('.words, figure, form, [class^="ans"], .fig');
+  const form = [];
+  [...scr.querySelectorAll('h1,h2,h3,h4,h5,h6,b,strong,legend,caption,th')].filter(e => shown(e) && own(e)).forEach(e => form.push('a heading or label "' + label(e) + '"'));
+  [...scr.querySelectorAll('p.chips')].filter(shown).forEach(r => [...r.childNodes].forEach(n => { const t = n.nodeType === 3 ? n.textContent.trim() : '';
+    if (t || (n.nodeType === 1 && !n.matches('button, a[href], .pill, input[type=hidden]'))) form.push('a mark in a row that is not a pill "' + (t || label(n)) + '"'); }));
+  const pl = [...scr.querySelectorAll('button, a[href], .pill')].filter(e => shown(e) && own(e) && !e.closest('svg'));
+  const look1 = e => { const c = getComputedStyle(e); return [c.borderRadius, c.fontSize, c.fontWeight, c.borderStyle].join('/'); };
+  const shapes = new Set(pl.map(look1)); if (shapes.size > 1) form.push('pills of ' + shapes.size + ' looks: ' + [...shapes].join(' | '));
+  pl.forEach(e => { const bg = getComputedStyle(e).background || getComputedStyle(e).backgroundColor || '', filled = !!bg && !/^(none|transparent|rgba\(0, 0, 0, 0\))/.test(bg),
+    on = e.getAttribute('aria-pressed') === 'true', l = label(e);
+    if (filled !== on) form.push('"' + l + '" is ' + (filled ? 'filled, not chosen' : 'chosen, not filled'));
+    if (/ ×$/.test(l) && !on) form.push('"' + l + '" undoes a choice but is not filled'); });
+  [scr, ...scr.querySelectorAll('*')].filter(shown).forEach(p => { const k = [...p.children].filter(shown);
+    k.forEach((e, i) => { if (k[i + 1] && e.matches('p.chips') && k[i + 1].matches('p.chips')) form.push('two rows of pills where one runs on'); }); });
+  [...scr.querySelectorAll('*')].filter(e => !shown(e) && e.querySelector('button, a[href], .pill') && shown(e.parentElement)).forEach(e => form.push('a hidden part holds pills'));
+  return { pills, heads, text, fewest, lang, form, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
 }
 const key = s => JSON.stringify([s.text, s.pills.map(p => p.label + (p.pressed ? '*' : ''))]);
 
@@ -59,6 +80,7 @@ function judge(role, s, path, out) {
   const rows = {}; s.pills.forEach(p => (rows[p.row] = rows[p.row] || []).push(p.label));
   Object.values(rows).forEach(ls => { const seen = new Set(); ls.forEach(l => { if (l && seen.has(l)) bad('twin', '"' + l + '" twice in one row'); seen.add(l); }); });
   s.fewest.forEach(t => bad('fewest', t));
+  [...new Set(s.form)].forEach(m => bad('form', m));
   s.pills.forEach(p => { if (MORE.test(p.label)) bad('fewest', '"' + p.label + '"'); });
   if (s.lang && !s.me && s.user) bad('lang', 'language picker outside settings');
   if (role === 'child' && PRICE.test(s.text)) bad('price', '"' + (s.text.match(PRICE) || [])[0] + '"');
@@ -121,15 +143,12 @@ const dkCell = () => ({ cycle: ['06:00', '12:00', '18:00'], plans: [{ id: 'pa', 
   { id: 'd1', title: DK.simple }, { id: 'd2', title: DK.steps, steps: ['Stretch', 'Read'], tracks: ['2@06:00=pa', '2@12:00=pa', '2@18:00=pa'] },
   { id: 'd3', title: DK.rep, repeat: '8h' }, { id: 'd4', title: DK.again, again: true }, { id: 'd5', title: DK.once, date: day0() + 'T23:59' }] }] });
 function dkLook() {
-  const s = document.getElementById('s-stuff'), L = s.querySelector('.dk-list'), card = s.querySelector('article.card');
+  const s = document.getElementById('s-stuff'), D = [...s.querySelectorAll('[data-do="dk-did"]')], L = D.length ? D[0].parentElement : null;
   const lab = b => (b ? b.textContent : '').replace(/\s+/g, ' ').trim();
-  const last = card ? [...card.querySelectorAll('button')].pop() : null;
-  return { list: !!L, facet: !!L && [...s.querySelectorAll('p.chips > b')].some(b => b.compareDocumentPosition(L) & 4),
-    rows: L ? [...L.children].map(r => { const b = r.querySelector('button');
-      return { ok: r.classList.contains('dk-row') && r.querySelectorAll('button,a,input,select,textarea,svg').length === 1 && !!r.querySelector(':scope > p.chips > button'),
-        label: lab(b), pressed: !!b && b.getAttribute('aria-pressed') === 'true' }; }) : [],
-    ans: !!s.querySelector('.ans,.ans-box,.ans-pad'), card: !!card, last: last ? { do: last.dataset.do || '', label: lab(last) } : null,
-    did: typeof text_ === 'function' ? text_('dk-did-pill') : 'Did' };
+  return { list: !!L, facet: !!L && !!s.querySelector('[data-do="filter"]'),
+    rows: L ? D.map(b => ({ label: lab(b), pressed: b.getAttribute('aria-pressed') === 'true' })) : [],
+    other: L ? [...L.children].slice([...L.children].indexOf(D[0]), [...L.children].indexOf(D[D.length - 1]) + 1).filter(e => !e.matches('[data-do="dk-did"]')).map(e => lab(e) || e.tagName.toLowerCase()) : [],
+    ans: !!s.querySelector('.ans,.ans-box,.ans-pad'), card: !!s.querySelector('article.card') };
 }
 async function docketRoute(brk) {
   const out = [], posts = { n: 0 }, at = ' — keeper: Docket';
@@ -146,40 +165,30 @@ async function docketRoute(brk) {
       const b = document.querySelectorAll('#s-stuff p.chips button[data-do="filter"]')[i]; if (b) b.click(); }, i);
     let { s, moved } = await settle(pg, posts); let d = await dk();
     if (!d.list) { bad('docket', 'no pill opens the Docket'); return { role: 'docket', screens: 0, out }; }
-    const T = new Set(Object.values(DK)), name = l => l.replace(/^✓ /, '');
+    /* FORM (owner, 3 Dec): every task the same pill, all in the one row, no facet; its own name, then when it can start; a tap fills it where it
+       stands and nothing moves after; a tap on a filled one empties it; a task with steps or readings is tapped the same way. */
+    const T = Object.values(DK), name = l => T.find(t => l === t || l.indexOf(t + ' · ') === 0) || '';
     const rules = (s, d, path) => { judge('keeper', s, ['Docket'].concat(path), out);
-      if (d.facet) bad('facet', 'a facet row stands before the list');
+      if (d.facet) bad('facet', 'a facet pill stands with the list');
       if (d.ans) bad('ans', 'a task shows the learning answer area' + (path.length ? ' (' + path.join(' › ') + ')' : ''));
-      d.rows.forEach(r => { if (!r.ok) bad('mould', '"' + r.label + '" is not one pill in the one mould');
-        if (!T.has(name(r.label)) || (r.label !== name(r.label) && !r.pressed)) bad('label', '"' + r.label + '" is not a task\'s name'); }); };
+      d.other.forEach(o => bad('mould', '"' + o + '" in the Docket row is not a task pill'));
+      if (d.card) bad('mould', 'a task opened as a card');
+      d.rows.forEach(r => { if (!name(r.label)) bad('label', '"' + r.label + '" is not a task\'s name'); }); };
     rules(s, d, []); if (moved) bad('still', 'the Docket changed with no tap');
-    const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff .dk-list button')].find(b => b.textContent.replace(/^✓ /, '').trim() === l); if (b) b.click(); return !!b; }, l);
+    if (d.rows.length !== T.length) bad('mould', d.rows.length + ' of ' + T.length + ' tasks are pills in the row');
+    const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-do="dk-did"]')].find(b => { const t = b.textContent.trim(); return t === l || t.indexOf(l + ' · ') === 0; }); if (b) b.click(); return !!b; }, l);
     const row = (d, l) => d.rows.findIndex(r => name(r.label) === l);
-    const afterOpen = (d, l) => { const i = row(d, l); return i >= 0 && d.rows[i].pressed && d.rows.every((r, j) => r.pressed || j < i); };
-    /* ONE TAP SAYS IT: filled and ticked at once, held in place for the noticing time, then after the open ones; a tap there takes it back. */
-    const i0 = row(d, DK.simple), t0 = Date.now(); await tap(DK.simple); await pg.waitForTimeout(60); d = await dk();
-    const r1 = d.rows[row(d, DK.simple)] || {};
-    if (!r1.pressed || !/^✓ /.test(r1.label)) bad('fill', '"' + DK.simple + '" is not filled and ticked at once');
-    await pg.waitForTimeout(notice * 0.5); d = await dk();
-    /* held: still in place before the noticing time is up (a machine too busy to look in time proves nothing either way) */
-    if (Date.now() - t0 < notice * 0.9 && (row(d, DK.simple) !== i0 || !(d.rows[i0] || {}).pressed)) bad('hold', '"' + DK.simple + '" did not hold in place for the noticing time');
-    await pg.waitForTimeout(Math.max(0, notice - (Date.now() - t0)) + 400); ({ s, moved } = await settle(pg, posts)); d = await dk();
-    if (!afterOpen(d, DK.simple)) bad('after', '"' + DK.simple + '" does not stand after the open ones once said');
-    if (moved) bad('still', 'the Docket changed after the tap settled'); rules(s, d, [DK.simple]);
-    await tap(DK.simple); await pg.waitForTimeout(60); d = await dk();
-    const r2 = d.rows[row(d, DK.simple)] || {}; if (r2.pressed || /^✓ /.test(r2.label) || afterOpen(d, DK.simple)) bad('back', 'a tap on the faded "' + DK.simple + '" does not take it back');
-    /* A REPEATING, A NO-END AND A ONE-OFF, said together: the no-end one is back open at once, the others after the open ones. */
-    for (const l of [DK.rep, DK.again, DK.once]) await tap(l);
-    await pg.waitForTimeout(notice + 400); ({ s, moved } = await settle(pg, posts)); d = await dk();
-    [DK.rep, DK.once].forEach(l => { if (!afterOpen(d, l)) bad('after', '"' + l + '" does not stand after the open ones once said'); });
-    const ra = d.rows[row(d, DK.again)] || {}; if (ra.pressed || row(d, DK.again) < 0) bad('after', 'the no-end "' + DK.again + '" is not back open once said');
-    if (moved) bad('still', 'the Docket changed after the taps settled'); rules(s, d, ['said']);
-    /* A TASK WITH SOMETHING INSIDE opens; its last pill says it. */
-    await tap(DK.steps); ({ s, moved } = await settle(pg, posts)); d = await dk();
-    if (!d.card) bad('did', '"' + DK.steps + '" does not open');
-    else if (!d.last || d.last.do !== 'dk-did' || d.last.label !== d.did) bad('did', '"' + DK.steps + '" opens without "' + d.did + '" as its last pill');
-    judge('keeper', s, ['Docket', DK.steps], out); if (d.ans) bad('ans', 'an opened task shows the learning answer area');
-    if (moved) bad('still', 'the opened task changed with no tap');
+    const order = d => d.rows.map(r => name(r.label)).join('|'), o0 = order(d);
+    for (const l of T) {
+      const i0 = row(d, l); await tap(l); await pg.waitForTimeout(60); d = await dk();
+      if (!(d.rows[row(d, l)] || {}).pressed) bad('fill', '"' + l + '" is not filled at once');
+      ({ s, moved } = await settle(pg, posts)); await pg.waitForTimeout(notice + 400); d = await dk();
+      if (row(d, l) !== i0 || !(d.rows[i0] || {}).pressed) bad('stay', '"' + l + '" did not stay filled where it stood');
+      if (moved) bad('still', 'the Docket changed after the tap on "' + l + '" settled'); rules(s, d, [l]);
+    }
+    if (order(d) !== o0) bad('stay', 'the tasks changed places');
+    for (const l of [DK.simple, DK.again]) { await tap(l); await pg.waitForTimeout(60); d = await dk();
+      if ((d.rows[row(d, l)] || {}).pressed) bad('back', 'a tap on the filled "' + l + '" does not empty it'); }
     return { role: 'docket', screens: 4, out: [...new Set(out)] };
   } catch (e) { out.push('walk: docket stopped: ' + String(e.message || e).split('\n')[0]); return { role: 'docket', screens: 0, out }; }
   finally { await pg.close(); }
@@ -220,15 +229,13 @@ async function questionRoute(brk) {
 /* A BREAK AFTER EVERY PAINT (the routes' faults). */
 const after = f => 'const was = paint; paint = (...a) => { was(...a); (' + f + ')(); };';
 const ROUTE_BREAKS = [
-  { route: 'docket', kind: 'facet', name: 'a facet row over the Docket', js: after(() => { const L = document.querySelector('.dk-list'); if (L) L.insertAdjacentHTML('beforebegin', '<p class="chips"><b>Subject</b> <button type="button" data-do="filter">Maths</button></p>'); }) },
-  { route: 'docket', kind: 'mould', name: 'a task out of the mould', js: after(() => { const r = document.querySelector('.dk-row'); if (r) r.insertAdjacentHTML('beforeend', '<a href="#x">more</a>'); }) },
-  { route: 'docket', kind: 'ans', name: 'an answer area on a task', js: after(() => { const r = document.querySelector('.dk-row'); if (r) r.insertAdjacentHTML('beforeend', '<div class="ans"><input class="ans-box"></div>'); }) },
-  { route: 'docket', kind: 'label', name: 'a broken label', js: after(() => { const b = document.querySelector('.dk-row button'); if (b) b.textContent = 'dk-did-pill'; }) },
-  { route: 'docket', kind: 'fill', name: 'a said task not filled', js: after(() => document.querySelectorAll('.dk-row button').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.textContent = b.textContent.replace(/^✓ /, ''); })) },
-  { route: 'docket', kind: 'hold', name: 'no hold', js: 'SHARED_SETTINGS.noticeMs = 0;' },
-  { route: 'docket', kind: 'after', name: 'a said task first', js: after(() => { const L = document.querySelector('.dk-list'); if (L) [...L.children].filter(r => r.querySelector('[aria-pressed="true"]')).reverse().forEach(r => L.prepend(r)); }) },
+  { route: 'docket', kind: 'facet', name: 'a facet pill with the Docket', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.insertAdjacentHTML('beforebegin', '<button type="button" data-do="filter">Maths</button> '); }) },
+  { route: 'docket', kind: 'mould', name: 'a task out of the mould', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.insertAdjacentHTML('afterend', ' <a href="#x">more</a>'); }) },
+  { route: 'docket', kind: 'ans', name: 'an answer area on a task', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.parentElement.insertAdjacentHTML('afterend', '<div class="ans"><input class="ans-box"></div>'); }) },
+  { route: 'docket', kind: 'label', name: 'a broken label', js: after(() => { const b = document.querySelector('[data-do="dk-did"]'); if (b) b.textContent = 'dk-did-pill'; }) },
+  { route: 'docket', kind: 'fill', name: 'a said task not filled', js: after(() => document.querySelectorAll('[data-do="dk-did"]').forEach(b => b.setAttribute('aria-pressed', 'false'))) },
+  { route: 'docket', kind: 'stay', name: 'a said task moved first', js: after(() => { const D = [...document.querySelectorAll('[data-do="dk-did"]')]; if (D.length) [...D].filter(r => r.getAttribute('aria-pressed') === 'true').reverse().forEach(r => D[0].before(r)); }) },
   { route: 'docket', kind: 'back', name: 'no taking back', js: 'const wasDid = dkDid_; dkDid_ = t => { if (LEARN.tried[t]) return; wasDid(t); };' },
-  { route: 'docket', kind: 'did', name: 'no Did pill', js: after(() => document.querySelectorAll('article.card [data-do="dk-did"]').forEach(b => b.remove())) },
   { route: 'docket', kind: 'still', name: 'the Docket moving by itself', js: after(() => setTimeout(() => { const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>late</p>'); }, 400)) },
   { route: 'questions', kind: 'answer', name: 'no drawing surface', js: after(() => document.querySelectorAll('svg.ans-pad').forEach(e => e.remove())) },
   { route: 'questions', kind: 'id', name: 'an id on a question', js: after(() => { const c = document.querySelector('article.card'); if (c) c.insertAdjacentHTML('afterbegin', '<b>Q-AQA-7402-1806-2-011</b>'); }) },
@@ -242,6 +249,14 @@ const BREAKS = [
   { name: 'the language picker everywhere', kind: 'lang', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s && USER) s.insertAdjacentHTML('beforeend', '<p class="chips lang-pick"><button type="button" data-do="lang" data-l="fr">français</button></p>'); }; } },
   { name: 'content that comes and goes', kind: 'still', js: () => { const was = paint; paint = (...a) => { was(...a); setTimeout(() => { const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>late</p>'); }, 400); }; } },
   { name: 'a select', kind: 'fewest', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<select><option>x</option></select>'); }; } },
+  { name: 'a label over a row', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('afterbegin', '<b>What kind</b> '); }; } },
+  { name: 'a heading', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<h3>Paper</h3>'); }; } },
+  { name: 'a second pill look', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff button'); if (b) b.style.borderRadius = '0'; }; } },
+  { name: 'a second word size', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff button'); if (b) b.style.fontSize = '80%'; }; } },
+  { name: 'an unchosen pill filled', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff button:not([aria-pressed="true"])'); if (b) b.style.background = 'red'; }; } },
+  { name: 'a chosen pill not filled', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" data-do="unpick" style="background:none">Chosen ×</button>'); }; } },
+  { name: 'a second row of pills', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff > .chips'); if (r) r.insertAdjacentHTML('afterend', '<p class="chips"><button type="button" data-do="unpick">Other</button></p>'); }; } },
+  { name: 'pills folded away', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<div hidden><button type="button">Folded</button></div>'); }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
 ];
 

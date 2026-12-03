@@ -19,10 +19,10 @@ async function walk() {
       await pg.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
       await pg.waitForTimeout(300);
       return pg.evaluate(p => { STUFF.filters = p.slice(); paint();
-        const s = document.getElementById('s-stuff'), row = [...s.querySelectorAll('p.chips')].find(c => c.querySelector('b'));
+        const s = document.getElementById('s-stuff'), row = [...s.querySelectorAll('p.chips')].find(c => c.querySelector('button[data-do="filter"]'));
         const field = row ? (row.querySelector('button[data-do="filter"]') || {}).dataset : null;
         const chips = row ? [...row.querySelectorAll('button[data-do="filter"]')].map(b => ({ say: b.textContent.trim(), v: b.dataset.v, f: b.dataset.f })) : [];
-        const heads = [...s.querySelectorAll('article.card > h3')].map(h => h.textContent.trim());
+        const heads = [...s.querySelectorAll('[data-do="pick"]')].map(h => h.textContent.trim());
         const ends = [...new Set(stuffItemsBuild_().map(x => endName_(x)).filter(Boolean))], words = typeof FACT_WORDS === 'object' ? FACT_WORDS : [];
         return { field: field && field.f, chips, heads, ends, words }; }, path);
     };
