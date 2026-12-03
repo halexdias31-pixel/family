@@ -32,14 +32,14 @@ const fmtTime_ = t => {
   const s = String(t ?? '').trim();
   if (!s) return '';
   /* A BARE HOUR ("9", a sheet's 16) IS THAT HOUR ON THE DOT. */
-  if (/^\d{1,2}$/.test(s)) return fmtWhen_(new Date(2000, 0, 1, +s, 0), CLOCK_);
+  if (/^\d{1,2}$/.test(s)) return fmtWhen_(new Date(2000, 0, 1, +s, 0), CLOCK_); /* because: world:standards (the calendar) */
   let h, min;
   const m = s.match(/(\d{1,2}):(\d{2})\s*([ap]m)?/i);
   const a = m ? null : s.match(/^(\d{1,2})\s*([ap]m)$/i);
   if (m) { h = +m[1]; min = +m[2]; if (m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); }
   else if (a) { h = +a[1] % 12 + (/p/i.test(a[2]) ? 12 : 0); min = 0; }
   else { const d = new Date(s); if (isNaN(d)) return s; h = d.getHours(); min = d.getMinutes(); }
-  return fmtWhen_(new Date(2000, 0, 1, h, min), CLOCK_);
+  return fmtWhen_(new Date(2000, 0, 1, h, min), CLOCK_); /* because: world:standards (the calendar) */
 };
 /* A whole-hour span, 24-hour: 09:00–10:00. */
 const fmtHours_ = (a, b) => fmtTime_(a + ':00') + '–' + fmtTime_(b + ':00');
@@ -83,7 +83,7 @@ const fmtDay_ = v => {
   if (iso) return fmtDay_(new Date(+iso[1], +iso[2] - 1, +iso[3]));
   const s = String(v ?? '').trim().toLowerCase();
   const pre = { m: 0, tu: 1, w: 2, th: 3, f: 4, sa: 5, su: 6 };
-  const on = i => fmtWhen_(new Date(2024, 0, 1 + i), { weekday: 'short' }); /* 1 Jan 2024 was a Monday */
+  const on = i => fmtWhen_(new Date(2024, 0, 1 + i), { weekday: 'short' }); /* 1 Jan 2024 was a Monday; because: world:standards */
   if (s in pre) return on(pre[s]);
   const i = DAYS_SHORT.findIndex(d => s.slice(0, 3) === d.toLowerCase());
   return i === -1 ? String(v ?? '') : on(i);
@@ -94,9 +94,9 @@ const fmtDmy_ = v => {
   const s = String(v ?? '').trim();
   if (!s) return '';
   const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (iso) return fmtDmy_(new Date(+iso[1], iso[2] - 1, +iso[3]));
+  if (iso) return fmtDmy_(new Date(+iso[1], iso[2] - 1, +iso[3])); /* because: world:standards (the calendar) */
   const m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);   // already DD/MM/YYYY
-  if (m) return fmtDmy_(new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], m[2] - 1, +m[1]));
+  if (m) return fmtDmy_(new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], m[2] - 1, +m[1])); /* because: world:standards (the calendar) */
   const d = new Date(s);
   return isNaN(d) ? s : fmtDmy_(d);
 };
