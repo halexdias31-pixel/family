@@ -14,7 +14,7 @@ function signDigit_(d) {
   if (SIGN.pin.length < SIGN_PIN_LEN) { paint(); return; }
   const who = SIGN.who, pin = SIGN.pin.join('');
   SIGN.busy = true; paint();
-  /* choices:sign-in (data/settings/choices.json). because: keeper */
+  /* the keeper's settled way (data/settings/choices.json): choices:sign-in. because: keeper */
   api({ action: 'verifyLogin', email: who, name: who, pin }).then(d => {
     SIGN.busy = false; SIGN.pin = [];
     if (!d || d.error || !d.success) { SIGN.said = (d && d.error) || text_('sign-not-matched'); paint(); return; }

@@ -9,7 +9,7 @@ const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
 /* because: should (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
 /* because: keeper (the keeper's night runs from the fact's 21:00 to the first hour that divides his day) */
-/* choices:copy-time (data/settings/choices.json). because: keeper */
+/* the keeper's settled way (data/settings/choices.json): choices:copy-time. because: keeper */
 function ownerNight_() {
   const me = read(TAB.people).rows.find(r => isOwner_(r));
   let c = []; try { c = JSON.parse(S(me && me.todo)).cycle || []; } catch (err) { c = []; }
@@ -95,7 +95,7 @@ function ledgerBackup_() {
   const all = [], it = folder.getFiles();
   while (it.hasNext()) { const f = it.next(); if (/^Ledger \d{4}-\d{2}-\d{2}$/.test(f.getName())) all.push(f); }
   all.sort((a, b) => b.getName() < a.getName() ? -1 : 1);
-  /* choices:copies (data/settings/choices.json). because: keeper */
+  /* the keeper's settled way (data/settings/choices.json): choices:copies. because: keeper */
   const binned = all.slice(SHARED_SETTINGS.safety.keepDays);
   binned.forEach(f => f.setTrashed(true));
   return { copy: name, kept: Math.min(all.length, SHARED_SETTINGS.safety.keepDays), binned: binned.length };

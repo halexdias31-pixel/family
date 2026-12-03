@@ -22,7 +22,7 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none   # history for merge-base, blobs on demand: 17s -> a few
-      # choices:checks (data/settings/choices.json). because: keeper
+      # the keeper's settled way (data/settings/choices.json): choices:checks. because: keeper
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
