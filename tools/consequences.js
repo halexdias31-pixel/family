@@ -158,7 +158,7 @@ const C = {
     F('dkDid_(learnKeyOf_(Y))');
     return sent.length !== 3 || sent[2].key !== ky || sent[2].verdict !== 'back' || F('!!LEARN.tried[learnKeyOf_(Y)]') || /aria-pressed="true"[^>]*>Yy/.test(F('dkListPart_([X, Y])')) ? 'tapping a filled task does not take it back' : ''; },
   /* should (every choice is about the things themselves): one person's own list (a kind with `list.order`) is never split by a facet (js/shell.js paint `listed`). */
-  'docket-no-facet': () => /listed = items\.length > 0 && items\.every\(dkListed_\), f = items\.length > 1 && !listed/.test(rd('js/shell.js')) ? '' : 'js/shell.js may ask a facet over the Docket',
+  'docket-no-facet': () => /listed = \(items\.length > 0 && items\.every\(dkListed_\)\) \|\| \(!items\.length && ownListChosen_\(\)\), f = items\.length > 1 && !listed/.test(rd('js/shell.js')) ? '' : 'js/shell.js may ask a facet over the Docket',
   'learn-seed': () => { const vm = require('vm'), sentItems = [], fe = { document: { addEventListener() {} }, console: { log() {}, warn() {}, error() {} },
       api: b => { sentItems.push(...JSON.parse(JSON.stringify(b.items || []))); return Promise.resolve({}); } };
     vm.createContext(fe); const F = c => vm.runInContext(c, fe);
