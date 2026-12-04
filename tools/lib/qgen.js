@@ -282,9 +282,10 @@ function tierOf(n, c) {
    Biology, Chemistry or Physics, as every other science set is). */
 function subjectOf(node, e, c) {
   if (c.subject !== 'root') return CU().SUBJECTS[e.subject].tax;
-  let n = nodeOf({ _node: node }, e.T);
-  while (n && n.parent) n = nodeOf({ _node: n.parent }, e.T);
-  return n ? n.name : CU().SUBJECTS[e.subject].tax;
+  /* the nearest heading at or above the node that is a subject on the one subject list (a generated tree's top heading may be a topic) */
+  const list = require('../lib/library-schema.js').SUBJECT_LIST();
+  for (let n = nodeOf({ _node: node }, e.T); n; n = n.parent ? nodeOf({ _node: n.parent }, e.T) : null) if (list.has(n.name)) return n.name;
+  return CU().SUBJECTS[e.subject].tax;
 }
 /* A NODE'S IDEA IN ONE COUNTRY FILE: the first (A–Z) idea its `ideas` maps to exactly that node; else the idea its `gen_ideas` names for a
    sub-topic no idea maps to (the card that teaches it); none if neither does. */
