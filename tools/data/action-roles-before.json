@@ -67,21 +67,6 @@
    "child",
    "admin"
   ],
-  "claimChild": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "answerClaim": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "findChild": [
-   "member",
-   "child",
-   "admin"
-  ],
   "raiseHand": [
    "member",
    "child",
@@ -143,11 +128,6 @@
    "child",
    "admin"
   ],
-  "history": [
-   "member",
-   "child",
-   "admin"
-  ],
   "docketImport": [
    "admin"
   ],
@@ -195,9 +175,6 @@
    "child",
    "admin"
   ],
-  "listClientErrors": [
-   "admin"
-  ],
   "tidyOldRows": [
    "admin"
   ],
@@ -215,29 +192,7 @@
   "suggestUpload": [
    "admin"
   ],
-  "listSuggestions": [
-   "admin"
-  ],
   "decideSuggestion": [
-   "admin"
-  ],
-  "applyTeach": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "listApplications": [
-   "admin"
-  ],
-  "decideApplication": [
-   "admin"
-  ],
-  "payStatement": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "listStaff": [
    "admin"
   ],
   "item": [
@@ -299,12 +254,6 @@
    "admin"
   ],
   "deleteJob": [
-   "admin"
-  ],
-  "linkChild": [
-   "admin"
-  ],
-  "adminUnlinkFamily": [
    "admin"
   ],
   "?run=ensureSchema": [
@@ -405,11 +354,6 @@
    "admin"
   ],
   "answer:save": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "answer:read": [
    "member",
    "child",
    "admin"

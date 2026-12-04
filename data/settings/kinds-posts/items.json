@@ -15,10 +15,6 @@
   "roles": "signedIn",
   "handler": "postSaveAnswers_"
  },
- "answer:read": {
-  "roles": "signedIn",
-  "handler": "postMyAnswers_"
- },
  "words:save": {
   "roles": [
    "admin"
@@ -99,10 +95,6 @@
   "roles": "signedIn",
   "handler": "postWorkingOf_"
  },
- "history:read": {
-  "roles": "signedIn",
-  "handler": "postHistory_"
- },
  "workfile:save": {
   "roles": "signedIn",
   "handler": "postWorkFile_"
@@ -118,34 +110,6 @@
  "workfile:delete": {
   "roles": "signedIn",
   "handler": "postWorkFile_"
- },
- "clienterror:list": {
-  "roles": [
-   "admin"
-  ],
-  "handler": "postListClientErrors_"
- },
- "suggestion:list": {
-  "roles": [
-   "admin"
-  ],
-  "handler": "postListSuggestions_"
- },
- "application:list": {
-  "roles": [
-   "admin"
-  ],
-  "handler": "postListApplications_"
- },
- "statement:read": {
-  "roles": "signedIn",
-  "handler": "postPayStatement_"
- },
- "staff:list": {
-  "roles": [
-   "admin"
-  ],
-  "handler": "postListStaff_"
  },
  "push:read": {
   "roles": "signedIn",

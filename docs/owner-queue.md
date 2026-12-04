@@ -119,6 +119,17 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - 4 Dec, site.form: a place a person makes marks in is a pill as large as their marks need; marks made to help a person know a thing are in a pill (css/020-base.css one pill rule; tools/css-rules.js `not the one pill`).
 
 - 4 Dec, site.form (visual sweep): a pill keeps its shape when its words grow (--pill is half a one-line pill: round ends at 390 and 1280; tools/css-rules.js `a second pill end`); each number in a pill has as large an area as every other (tabular figures in the one pill rule; `a second figure width`).
+## Patches to unify
+- 4 Dec, should.once: one way to share: sharing any thing is adding a person to its set (items.gs `mode: set`); the share, invite, claim and link doors are gone.
+- 4 Dec, should.once: one history: everything a person did is one timeline of their events_log records (items.gs `mode: timeline`); no History card door, no past-answers door.
+- 4 Dec, should.once: time is a facet, not a calendar: Today, This week and a date are pills in narrowing (facets.json `when`, js/shared-things.js thingWhen_); no calendar payload.
+- 4 Dec, should.once: one email shape: every email is `email` data said by email.gs emailOf_ (a thing's email: its words, what changed, its path address); a bare subject is refused.
+- 4 Dec, should.once: no admin area: the keeper's staff, applications, errors, suggestions and statements are things in his set, reached by the path; their list doors are gone.
+- 4 Dec, persons: one language: emails and notices are said in the language the person reading them chose (alert_ with inLang_; the backend runs js/words-lang.js).
+- 4 Dec, should.once: one time spent: minutes on a task, lesson or question are one events_log record each (items.gs `mode: spent`).
+- 4 Dec, should.once: one way to join: everyone signs up by the one sign-up; a teacher ticks Teacher and waits to be listed; no application, claim, invite or referral door; joining a lesson or family is being added to its set.
+- Each held by tools/one-way.js --prove.
+
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
 2. **OPEN** Drawing pad friction at phone size (line tool, magnifier hit area, snapping): find the real cause in the one pad engine.

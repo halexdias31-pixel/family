@@ -37,3 +37,18 @@ function thingsOnce_(rows, key, same) {
   });
   return { rows: out, clash: clash };
 }
+/* THE COLUMNS A THING'S TIME MAY BE IN, the first it has (tools/lib/thing.js reads this list: said once). because: site.holds */
+const THING_TIME_COLS = ['start', 'date', 'at', 'when', 'time', 'datetime', 'starts', 'due'];
+/* TIME IS A FACET, NOT A CALENDAR (owner, 4 Dec): a thing's time as the pills it answers, `today`, `this week` (Monday first, the site's
+   days) and its date, so narrowing by time is choosing a pill like any other (facets.json `when`). because: should+world */
+function thingWhen_(x, now) {
+  const c = THING_TIME_COLS.find(k => x && x[k]), d = c ? new Date(x[c]) : null;
+  if (!d || isNaN(d)) return {};
+  const n = now || new Date(), day = t => new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const DAY = 864e5, WEEK = 7; /* because: world:standards (a day of 86,400,000 ms; a week of seven days) */
+  const at = Math.round((day(d) - day(n)) / DAY), monday = (n.getDay() + 6) % WEEK, out = []; /* because: world:standards (getDay 0 is Sunday) */
+  if (at === 0) out.push(text_('today'));
+  if (at >= -monday && at < WEEK - monday) out.push(text_('this-week'));
+  out.push(fmtWhen_(d, { day: 'numeric', month: 'long', year: 'numeric' }).replace(/,/g, ''));
+  return { when: out.join(',') };
+}

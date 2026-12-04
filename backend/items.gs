@@ -508,6 +508,51 @@ function itemEvent_(body, v) {
   return { ok: true, kind, at: ev.at };
 }
 
+/* ---------- ONE WAY TO SHARE AND TO JOIN (owner, 4 Dec): sharing a thing, or joining a lesson or a family, is adding a person to its set
+   (its kind's first `owner` column, a comma list), and leaving is taking them out; written by the one write (itemWrite_), so who may
+   change the set is who may change the thing. No separate share, invite, claim or link door. because: should.once */
+function itemSet_(body, v) {
+  if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
+  const kind = S(body.kind), spec = itemKind_(kind), own = ((spec && spec.sheet.owner) || [])[0], who = S(body.who);
+  if (!spec || !own || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
+  const person = findPerson('', who);
+  if (!person || key(person.person_id) !== key(who)) return { error: text_('msg-nobody-by-that-id-is-on'), why: 'who' };
+  const have = itemRows_(kind).find(it => it.id === S(body.id));
+  if (!have) return { error: text_('err-not-found'), why: 'id' };
+  const now = S(have.data[own]).split(',').map(S).filter(Boolean), out = body.out === true;
+  const next = out ? now.filter(x => key(x) !== key(who)) : now.concat(now.some(x => key(x) === key(who)) ? [] : [S(person.person_id)]);
+  const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet, item = { [own]: next.join(',') };
+  [].concat(home.id).forEach(c => { item[c] = have.data[c]; });
+  return itemWrite_({ kind, item }, v);
+}
+
+/* ---------- ONE TIME SPENT (owner, 4 Dec): minutes spent on a task, a lesson or a question are one record each, the same way: an events_log
+   row {at, who, kind `spent`, what `minutes`, item <kind>:<id>, data {minutes}}; never a per-kind time column. because: should.once+site.holds */
+const SPENT_MAX = 24 * 60; /* because: world:standards (a day holds 1,440 minutes; nobody spends more on one thing in one record) */
+function itemSpent_(body, v) {
+  if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
+  const item = S(body.item), m = Number(body.minutes);
+  if (!/^[a-z_]+:[^\s]+$/.test(item)) return { error: text_('err-not-found'), why: 'item' };
+  if (!isFinite(m) || m <= 0 || m > SPENT_MAX) return { error: text_('msg-minutes-from-1-to', { v1: SPENT_MAX }), why: 'minutes' };
+  const ev = storeImg_(TAB.events_log, []);
+  if (!ev.sheet) return { error: text_('err-not-found'), why: 'tab' };
+  const cells = { at: new Date(), who: v.id, kind: 'spent', what: 'minutes', item, data: JSON.stringify({ minutes: m }) };
+  ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
+  return { ok: true, item, minutes: m };
+}
+
+/* ---------- ONE HISTORY (owner, 4 Dec): everything a person did is one timeline, their own events_log rows, newest first; the keeper may
+   ask for anyone's (`who`). No per-kind history and no "past answers" door. because: should.once+should.private */
+function itemTimeline_(body, v) {
+  if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
+  const who = v.admin && S(body.who) ? S(body.who) : v.id;
+  const all = storeImg_(TAB.events_log, []), kinds = all.kindOf.filter((k, i, l) => k && l.indexOf(k) === i);
+  const rows = storeImg_(TAB.events_log, kinds).rows.filter(r => key(r.who) === key(who))
+    .map(r => ({ at: r.at instanceof Date ? r.at.toISOString() : S(r.at), kind: S(r.kind), what: S(r.what), item: S(r.item), data: thingJson_(r.data) || {} }))
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  return { ok: true, who, rows };
+}
+
 /* THE HANDLER: `anyone` at the gate (access.gs); the token, not the request, says who asks. */
 function itemAnswer_(body) {
   const row = S(body.token) ? authWhoIs_(body.token) : null;
@@ -516,7 +561,10 @@ function itemAnswer_(body) {
   if (mode === 'read') return itemRead_(body, v);
   if (mode === 'write') return itemWrite_(body, v);
   if (mode === 'event') return itemEvent_(body, v);
-  return { error: text_('msg-mode-is-read-write-or-event'), why: 'mode' };
+  if (mode === 'set') return itemSet_(body, v);
+  if (mode === 'spent') return itemSpent_(body, v);
+  if (mode === 'timeline') return itemTimeline_(body, v);
+  return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };
 }
 /* THE FOLDED DOORS (stage b, 17 Nov): `door` get/save/delete is what readItems/saveItem/deleteItem were, answered by the */
 /* very same handlers (post-learning.gs), so every check, field and side effect of the old door is kept. */
