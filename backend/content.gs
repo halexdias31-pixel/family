@@ -227,12 +227,6 @@ function getPhotoFolder_() {
 /* ---------- GALLERY ------------------------------------------------------------------------- */
 
 /** A bare folder id, or the id pulled out of a full Drive URL. */
-function folderIdFrom(raw) {
-  const s = S(raw);
-  if (!s) return '';
-  const m = s.match(/folders\/([\w-]+)/) || s.match(/[?&]id=([\w-]+)/);
-  return m ? m[1] : s;
-}
 
 /* ---------- NOTES FOR CLAUDE (484): every open row of `claude_notes`, in the order they were written, and the plain-text file a session reads ---------- */
 function claudeNotesOpen_() {
