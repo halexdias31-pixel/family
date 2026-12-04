@@ -78,6 +78,10 @@ function thingsFlush_(kind) {
   delete THINGS_BUF_[kind];
   /* because: should.safe (what is known, kept) */
   if (!rows.length) return 'nothing to copy';
+  /* THINGS STILL HOLDS NONE OF THE KIND, read fresh just before the write: a second run at the same time copies nothing. */
+  clearCache();
+  /* because: should.safe (a move that could lose data stops) */
+  if (thingsBoth_(kind).th.length) throw new Error('things already holds ' + kind + ' rows: nothing copied');
   const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
   const at = THINGS_COLS.map(c => H.indexOf(c));
   /* because: should.safe (a move that could lose data stops) */
