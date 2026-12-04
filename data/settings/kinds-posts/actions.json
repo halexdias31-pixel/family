@@ -63,32 +63,6 @@
   "roles": "signedIn"
  },
  {
-  "name": "claimChild",
-  "handler": "postClaimChild_",
-  "roles": "signedIn",
-  "feature": true
- },
- {
-  "name": "answerClaim",
-  "handler": "postAnswerClaim_",
-  "roles": "signedIn",
-  "feature": true
- },
- {
-  "name": "findChild",
-  "handler": "postFindChild_",
-  "roles": "signedIn",
-  "feature": true
- },
- {
-  "name": "raiseHand",
-  "item": "hand:save"
- },
- {
-  "name": "hands",
-  "item": "hand:read"
- },
- {
   "name": "factSet",
   "item": "fact:save"
  },
@@ -200,11 +174,6 @@
   "item": "working:read"
  },
  {
-  "name": "history",
-  "item": "history:read",
-  "feature": true
- },
- {
   "name": "docketImport",
   "handler": "postDocketImport_",
   "roles": [
@@ -264,11 +233,6 @@
   "feature": true
  },
  {
-  "name": "listClientErrors",
-  "item": "clienterror:list",
-  "feature": true
- },
- {
   "name": "tidyOldRows",
   "handler": "postTidyOldRows_",
   "roles": [
@@ -296,39 +260,11 @@
   "feature": true
  },
  {
-  "name": "listSuggestions",
-  "item": "suggestion:list"
- },
- {
   "name": "decideSuggestion",
   "handler": "postDecideSuggestion_",
   "roles": [
    "admin"
   ]
- },
- {
-  "name": "applyTeach",
-  "handler": "postApplyTeach_",
-  "roles": "signedIn"
- },
- {
-  "name": "listApplications",
-  "item": "application:list"
- },
- {
-  "name": "decideApplication",
-  "handler": "postDecideApplication_",
-  "roles": [
-   "admin"
-  ]
- },
- {
-  "name": "payStatement",
-  "item": "statement:read"
- },
- {
-  "name": "listStaff",
-  "item": "staff:list"
  },
  {
   "name": "item",
@@ -432,21 +368,6 @@
   "name": "deleteJob",
   "item": "job:delete",
   "feature": true
- },
- {
-  "name": "linkChild",
-  "handler": "postLinkChild_",
-  "roles": [
-   "admin"
-  ],
-  "feature": true
- },
- {
-  "name": "adminUnlinkFamily",
-  "handler": "postAdminUnlinkFamily_",
-  "roles": [
-   "admin"
-  ]
  },
  {
   "name": "ensureSchema",
@@ -774,12 +695,6 @@
   "client": true
  },
  {
-  "name": "card-share",
-  "client": true,
-  "word": "share",
-  "icon": "share"
- },
- {
   "name": "cut-open",
   "client": true
  },
@@ -910,12 +825,6 @@
   "word": "tile-file-view-close"
  },
  {
-  "name": "book-share",
-  "client": true,
-  "icon": "share",
-  "word": "share-this-booking"
- },
- {
   "name": "float-close",
   "client": true,
   "word": "close"
@@ -949,12 +858,6 @@
  {
   "name": "store-tick",
   "client": true
- },
- {
-  "name": "help-hand",
-  "client": true,
-  "icon": "hand",
-  "word": "i-m-ok-now"
  },
  {
   "name": "help-done",
@@ -1001,17 +904,6 @@
   "client": true,
   "word": "make-it-a-lesson",
   "icon": "save"
- },
- {
-  "name": "apply-open",
-  "client": true,
-  "icon": "join",
-  "word": "apply-to-teach"
- },
- {
-  "name": "apply-send",
-  "client": true,
-  "word": "send-my-application"
  },
  {
   "name": "sign-join",
@@ -1068,16 +960,6 @@
   "name": "sheet-done",
   "client": true,
   "word": "done"
- },
- {
-  "name": "claim-yes",
-  "client": true,
-  "word": "yes"
- },
- {
-  "name": "claim-no",
-  "client": true,
-  "word": "no"
  },
  {
   "name": "person-add",
@@ -1251,11 +1133,6 @@
   "word": "play"
  },
  {
-  "name": "rc-shot-share",
-  "client": true,
-  "word": "tile-rc-shot-share"
- },
- {
   "name": "rc-shot-save",
   "client": true,
   "word": "save"
@@ -1307,12 +1184,6 @@
   "client": true,
   "word": "watch-intro",
   "icon": "play"
- },
- {
-  "name": "tutor-share",
-  "client": true,
-  "word": "share-my-profile",
-  "icon": "share"
  },
  {
   "name": "set-listed",
@@ -1373,11 +1244,6 @@
  },
  {
   "name": "wf-see",
-  "client": true,
-  "icon": "doc"
- },
- {
-  "name": "hist-see",
   "client": true,
   "icon": "doc"
  },

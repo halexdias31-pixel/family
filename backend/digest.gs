@@ -190,44 +190,7 @@ function digestLibRow_(lib, key) {
   return q && q.kind === 'question' && ON_(q.active) && (S(q.html) || S(q.lead) || S(q.diagram)) ? q : null;
 }
 
-/* ---------- THE ROWS THE WEEK'S EMAIL PRINTS, FETCHED ONCE FOR THE WHOLE RUN § */
-function digestEmailLibrary_(week, subRows, cfg) {
-  const ids = {};
-  (subRows || []).forEach(r => {
-    const k = S(r && r.key).split('#')[0];
-    if (!/^q:/.test(k) || !DIGEST_KEY_SHAPE.test(k)) return;
-    const came = answerAtMs_(r.submitted_at);
-    if (!came) return;
-    const day = digestDay_(new Date(came));
-    if (day >= week.start && day <= week.end) ids[k.slice(2)] = 1;
-  });
-  const want = Object.keys(ids);
-  if (!want.length) return { rows: {}, pre: [] };
-  const got = digestLibrary_(S(cfg && cfg.site_url) || SITE_URL);
-  if (got.error) return { rows: {}, pre: [], error: got.error };
-  const found = digestLibraryFind_(got.text, want);
-  /* THE WORDS ARE IN THE LEDGER NOW (397): the file gives the card, `lib_questions` the question. A miss costs the words, never the email. */
-  try { digestLibraryFill_(found); } catch (err) { found.fillError = S(err && err.message || err); }
-  return found;
-}
 
-/* EACH ROW THE EMAIL PRINTS, WITH ITS PRIVATE FIELDS PUT BACK — a row whose file copy says `lib_has` has words in the Ledger. */
-function digestLibraryFill_(found) {
-  const rows = Object.keys(found.rows || {}).map(k => found.rows[k]).concat(found.pre || []);
-  const want = rows.filter(one => one && S(one.lib_has));
-  for (let i = 0; i < want.length; i += 200) {
-    const part = want.slice(i, i + 200);
-    /* a question shown in a second set (`same_as`) reads the words of the row it is */
-    const got = libContent_(part.map(one => 'q:' + S(one.same_as || one.row_id))).items;
-    part.forEach(one => {
-      const c = got['q:' + S(one.same_as || one.row_id)];
-      if (!c) return;
-      Object.keys(c).forEach(k => { one[k] = c[k]; });
-      delete one.lib_has;
-    });
-  }
-  return found;
-}
 
 /* ---------- TEXT THAT CAME OFF A PHONE, AND MAY GO OUT UNDER THE BUSINESS'S NAME § */
 function digestSafe_(s) {
@@ -250,37 +213,6 @@ function removeWeeklyDigest() {
 }
 /* ---------- HISTORY (owner, 18 Nov): one learner's one day, by the Sunday email's own fold and summary over {start: d, end: d}.
    Seen by the learner, a parent they accepted, a tutor booked with them and the admin (`workFileMaySee_`). */
-/* because: word:day (one learner's one day) */
-function postHistory_(body) {
-  const me = findPerson('', S(body.personId));
-  if (!me || !S(me.person_id)) return jsonOut({ success: false, message: text_('err-sign-in-first') });
-  const of = S(body.of) || S(me.person_id), day = S(body.day);
-  if (!workFileMaySee_(me, of)) return jsonOut({ success: false, message: text_('msg-not-yours-to-see') });
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return jsonOut({ success: false, message: text_('msg-pick-a-day') });
-  const week = { start: day, end: day };
-  const rows = read(TAB.submissions).rows.filter(r => key(r.person_id) === key(of));
-  const L = Object.values(digestLearners_(week, rows))[0] || { fresh: [], again: [], days: [] };
-  const items = L.fresh.concat(L.again);
-  let lib = null;
-  try { lib = digestEmailLibrary_(week, rows, config()); } catch (err) { lib = null; }
-  const sum = digestSummary_(items, L.days, lib, week);
-  const says = {};
-  digestHowSay_().forEach(w => { says[w.id] = w; });
-  /* THE DAY BY TOPIC (owner, 30 Nov: the lesson comment's draft is derived from it): each topic's right / part / wrong, the commonest first */
-  const byTopic = {};
-  items.forEach(q => {
-    const how = digestHow_(q.verdict), T = digestTopicOf_(q, digestLibRow_(lib && lib.rows ? lib : null, q && q.key));
-    T.list.forEach(t => { const o = byTopic[t] || (byTopic[t] = { topic: t, right: 0, part: 0, wrong: 0, n: 0 }); o.n++;
-      if (how === 'right') o.right++; else if (how === 'wrong') o.wrong++; else if (how !== 'open') o.part++; });
-  });
-  /* THE COMMENT SAVED FOR THIS DAY (people.lesson_comments, {day: words}), shown back to whoever may see the day */
-  let comment = '';
-  try { const who = findPerson('', of); comment = S((JSON.parse(S(who && who.lesson_comments) || '{}') || {})[day]); } catch (err) { comment = ''; }
-  return jsonOut({ success: true, of: of, day: day, summary: sum.lines, comment: comment,
-    topics: Object.keys(byTopic).map(k => byTopic[k]).sort((a, b) => b.n - a.n || a.topic.localeCompare(b.topic)),
-    items: items.map(q => ({ label: q.hidden ? 'A question' : q.label, words: q.words, answer: q.answer, tries: q.tries || 1,
-                             how: digestHow_(q.verdict), mark: (/(\d+\/\d+)$/.exec(q.verdict) || [])[1] || '', again: L.again.indexOf(q) !== -1 })) });
-}
 
 /* A SUNDAY TRIGGER STILL BOOKED (the email retired, 1 Dec) removes itself when it fires. because: word:keeper (the keeper answers for the site and is a person it should help) */
 function weeklyDigestRun() { removeWeeklyDigest(); }

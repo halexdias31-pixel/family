@@ -1,6 +1,7 @@
 [
   "appsscript.json",
   "../js/shared*.js",
+  "../js/words-lang.js",
   "../js/cards-render.js",
   "../js/core-price.js",
   "../js/qaliases.js",

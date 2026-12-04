@@ -109,7 +109,18 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [x] 2 Dec (refinement, each word in one sense only): fact words pinned to Wikidata senses whose gloss fits: site = website (L1127-S1), keeper = webmaster (L330377-S1). Reworded with pinned base words: base `end` became `goal` (L4097-S3, "desired result or outcome"; `should` and `persons` say "for a goal"); `persons` drops `fingertip` ("The part of the body a person touches with covers a certain area") and `different` ("not the same as what is around it"; "languages, not all the same one"); `should` drops `steps` ("makes only the things it needs, and has a person do only the things it needs"); `term-dates` drops `term` ("each part of a year in which children are taught"). Meaning unchanged. Open: `see` (L185-S1) has no Portuguese link on Wikidata, so it shows in English in pt until Wikidata gains one.
 
 ## Patches to unify
-None: all folded into the general rules of site.holds, site.form and keeper by the 4 Dec reformat (each rule in one of the kinds of saying in axioms.json `_shapes`; tools/fact-shapes.js).
+Earlier ones all folded into the general rules of site.holds, site.form and keeper by the 4 Dec reformat (each rule in one of the kinds of saying in axioms.json `_shapes`; tools/fact-shapes.js).
+- 4 Dec, should.once: one way to share: sharing any thing is adding a person to its set (items.gs `mode: set`); the share, invite, claim and link doors are gone.
+- 4 Dec, should.once: one history: everything a person did is one timeline of their events_log records (items.gs `mode: timeline`); no History card door, no past-answers door.
+- 4 Dec, should.once: time is a facet, not a calendar: Today, This week and a date are pills in narrowing (facets.json `when`, js/shared-things.js thingWhen_); no calendar payload.
+- 4 Dec, should.once: one email shape: every email is `email` data said by email.gs emailOf_ (a thing's email: its words, what changed, its path address); a bare subject is refused.
+- 4 Dec, should.once: no admin area: the keeper's staff, applications, errors, suggestions and statements are things in his set, reached by the path; their list doors are gone.
+- 4 Dec, persons: one language: emails and notices are said in the language the person reading them chose (alert_ with inLang_; the backend runs js/words-lang.js).
+- 4 Dec, should.once: one time spent: minutes on a task, lesson or question are one events_log record each (items.gs `mode: spent`).
+- 4 Dec, should.once: one way to join: everyone signs up by the one sign-up; a teacher ticks Teacher and waits to be listed; no application, claim, invite or referral door; joining a lesson or family is being added to its set.
+- 4 Dec, should.once: "Add to Docket" for anything: one toggle on any thing puts it on the person's Docket, the one do-later list (items.gs `mode: docket`, a task with its `item_id`).
+- 4 Dec, should.once: messages are shared tasks: asking the keeper or a tutor is a task shared with them (in both Dockets); the raised-hand door is gone.
+- Each held by tools/one-way.js --prove.
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
