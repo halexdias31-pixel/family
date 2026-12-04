@@ -326,7 +326,7 @@ function postLessonCancel_(body, action, began) {
     if (why) return jsonOut({ error: why });
     lessonRecord_(me.person_id, 'lesson', back ? 'uncancel' : 'cancel', ls.id, { at });
     res = ls;
-  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
+  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') }); // because: world:standards (the lock wait of every lesson door, in milliseconds)
   return early || jsonOut({ success: true, lesson: lessonForViewerPure_(res, lessonViewAs_(me, res) || 'payer') });
 }
 /* --- A LESSON SERIES, AND SO ITS AGREEMENT, ENDS ON A DAY (owner, 4 Dec): `end` (yyyy-mm-dd) is the last day of the lesson's time; its
@@ -350,7 +350,7 @@ function postLessonEnd_(body, action, began) {
     if (why) return jsonOut({ error: why });
     lessonRecord_(me.person_id, 'lesson', 'end', ls.id, { end });
     res = ls;
-  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
+  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') }); // because: world:standards (the lock wait of every lesson door, in milliseconds)
   return early || jsonOut({ success: true, lesson: lessonForViewerPure_(res, lessonViewAs_(me, res) || 'payer') });
 }
 /* THE PAYER'S RECEIPT AND THE TUTOR'S NOTE for a new lesson (addLesson): the tutor is told, never asked (owner, 27 Nov). */

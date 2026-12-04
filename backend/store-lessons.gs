@@ -2,8 +2,8 @@
    person they teach, at a time; a place where lessons are is a thing; an agreement is a thing with those who agreed as its set, the money
    agreed one of its parts; no child is in money's set). Each is one row of the things tab:
      lesson     words its subject; set its tutor, learner(s), their carers and the keeper; time { start, minutes, every, end }; its other fields (ids only)
-                every: done again after that number of the keeper's day parts, as a Docket task's `every` (a plain daily or weekly rrule
-                only; any other rrule stays in its fields as said); end: the last day of it and of its agreement (owner, 4 Dec)
+                every: done again after that number of the day parts of the keeper, as the `every` of a Docket task (a plain daily or weekly rrule
+                only; any other rrule stays in its fields as said); end: the last day of it and of its agreement
      agreement  set the payer and the tutor, never a child (booking.gs agreementSet_); fields its money, its lesson's id and the paid ticks
      place      words its name; set whose place it is; online when it has a Meet link (placeOnlinePure_)
    Every reader and writer goes through this file: allLessons_, lessonFind_, lessonPut_, allPlaces_, placesOf_, placePut_, routesOf_,
