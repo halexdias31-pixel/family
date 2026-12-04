@@ -53,6 +53,18 @@
   "active": true
  },
  {
+  "field": "subjectOption",
+  "label": "option",
+  "read": {
+   "by": "fn",
+   "col": "subjectSplit_.option"
+  },
+  "sort_order": 22.05,
+  "because": "should.word",
+  "note": "a subject's option or spec, after its colon (owner, 4 Dec: Combined Science: Synergy is Combined science, option Synergy)",
+  "active": true
+ },
+ {
   "field": "kindIs",
   "read": {
    "by": "fn",
@@ -256,10 +268,10 @@
   "field": "examBoard",
   "read": {
    "by": "fn",
-   "col": "boardOf_"
+   "col": "sourceOf_.say"
   },
-  "sort_order": 110,
-  "note": "",
+  "sort_order": 121,
+  "note": "the board that set it (exam_board, else company); asked after the tier (owner, 4 Dec: level › tier › board › year › month › paper), only where it splits",
   "active": true
  },
  {
@@ -273,7 +285,7 @@
   "label": "year",
   "read": {
    "by": "fn",
-   "col": "itemYear_"
+   "col": "itemYear_.say"
   },
   "sort_order": 129.6,
   "because": "should",
@@ -295,10 +307,14 @@
  {
   "field": "examMonth",
   "label": "month",
-  "sort_order": 129.5,
+  "sort_order": 129.7,
   "because": "should",
-  "note": "May, June, November — the month and never the season; any item's own date too (a 5-a-day's); a bout's month too (boutMonth merged in, step 9)",
-  "active": true
+  "note": "May, June, November — the month and never the season; any item's own date too (a 5-a-day's); a bout's month too (boutMonth merged in, step 9); asked after the year (owner, 4 Dec)",
+  "active": true,
+  "read": {
+   "by": "fn",
+   "col": "itemMonth_.say"
+  }
  },
  {
   "field": "examDay",
@@ -316,8 +332,12 @@
   "label": "paper",
   "sort_order": 129.4,
   "because": "should",
-  "note": "the id decides who answers; the document's name is what is said, shortened against the names beside it",
-  "active": true
+  "note": "the paper as its name says it without its date (owner, 4 Dec: \"Paper 2 (Calculator)\"; year and month are their own choices)",
+  "active": true,
+  "read": {
+   "by": "fn",
+   "col": "paperName_.say"
+  }
  },
  {
   "field": "needs",

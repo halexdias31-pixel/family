@@ -82,7 +82,7 @@ function answerEnds_(items, facet, endAt) {
    (facetOrder_). Returns, for each end, its facets with the values they offer. No facet is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
 /* WHAT YOU NEED is said on the paper (its name says Calculator) and its questions carry none: as a row it dropped every question (owner, 4 Dec). */
-const ROW_SKIP_ = /^(id|.*Id|.*_id|topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint|when|examDay|verified|needCalc|needs|myTried|myResult)$/;
+const ROW_SKIP_ = /^(id|.*Id|.*_id|topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint|when|verified|needCalc|needs|myTried|myResult)$/;
 const ROW_LAST_ = /^(paperId|paperSection|qNumber|qPart|qSub|marks)$/; /* a paper's name and a question's place: only once nothing else splits. because: should.now */
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 function nextFacets(items) {
@@ -389,6 +389,21 @@ const itemAct_ = x => (learnAsk_(x) ? 'answer' : timeOf_(x) || tickListed_(x) ||
 const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(KINDS_()).some(q => (KINDS_()[q] || {}).answer && ((((KINDS_()[q] || {}).sheet) || {}).lib || {}).joined && KINDS_()[q].sheet.lib.joined.kind === k);
 /* WHICH KIND, SAID (facets.json `kindIs`): a kind with its own words (words.json `kind-<kind>`: Tutors, Venues) is a choice on its shelf; others say nothing. because: should.word */
 function kindIsSay_(x) { const w = 'kind-' + x.kind; return { say: typeof WORDS_FILE === 'object' && WORDS_FILE[w] ? sayRaw_({ w }) : '' }; }
+/* WHO MADE IT (facets.json `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
+   by spelling (spellKey_ merges Corbettmaths and Corbett Maths). because: should.word */
+function sourceOf_(x) { return { say: String(x.exam_board || x.company || '').trim() }; }
+/* A SUBJECT AND ITS OPTION (owner, 4 Dec): "Combined Science: Synergy" is Combined science, option Synergy; a joining word never capitalised mid-name. because: should.word */
+const subjectCase_ = s => String(s || '').trim().replace(/(\S) (And|Of|The|For|In|To)(?= )/g, (m, a, w) => a + ' ' + w.toLowerCase());
+function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':');
+  return { subject: subjectCase_((i < 0 ? s : s.slice(0, i)).replace(/ [AB]$/, '')), option: i < 0 ? '' : subjectCase_(s.slice(i + 1)) }; }
+/* A PAPER'S DATE, ITS OWN CHOICES (owner, 4 Dec): the year and month cells, else the date its name ends with ("— 1 June", a 5-a-day's). because: should.word */
+const itemNameDate_ = x => (String(x.name || '').match(/ \u2014 (\d{1,2}) ([A-Z][a-z]+)$/) || []);
+function itemYear_(x) { return { say: /^\d{4}$/.test(String(x.year || '')) ? String(x.year) : '' }; }
+function itemMonth_(x) { const m = +x.month; return { say: m >= 1 && m <= 12 ? MONTH_NAMES[m - 1] : itemNameDate_(x)[2] || '' }; }
+function itemDate_(x) { const d = itemNameDate_(x); return { day: d[1] ? d[1] + ' ' + d[2] : '' }; }
+/* A PAPER'S NAME WITHOUT ITS DATE ("Paper 2 (Calculator)"), its date being its own choices; a hyphened word in one casing. because: should.word */
+function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
+  return { say: x.paper_id != null && !itemNameDate_(x)[1] ? n : '' }; }
 function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'read' && answeredKind_(x.kind) ? 'answer' : a) }) }; }
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
