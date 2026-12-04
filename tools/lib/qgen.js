@@ -4,8 +4,8 @@
    tools/lib/curriculum.js) maps its sub-topics to skills (`templates`); a template bound to a node is what makes questions. THE VERSION IS A
    FINGERPRINT, never written by hand: 8 hex of the bound template's canonical JSON with its node's record, so the questions are a pure function
    of the two — edit either and they change, revert and they come back exactly. A seed picks the numbers; the numbers make the id
-   gen:<node>:<template>.<version>:<n1>,<n2>,... and the id alone makes the question again. emit() is the fixed set (seeds 1.. until SET_SIZE
-   different questions per template) written as ordinary rows of data/questions.json by tools/gen-questions.js, one @family question set per
+   gen:<node>:<template>.<version>:<n1>,<n2>,... and the id alone makes the question again. emit() is each template's ladder (one question per
+   complexity level it allows, lowest to top: owner, 4 Dec, a student stops at the highest complexity; no fixed count) written as ordinary rows of data/questions.json by tools/gen-questions.js, one @family question set per
    country sub-topic (`gen` in the country file: set and row id prefixes; the UK's are the first ones, so its ids never changed). Checked by
    tools/one-gen.js and tools/one-curriculum.js. */
 'use strict';
@@ -29,7 +29,7 @@ function table() {
   const ranged = t => RG[t.id] ? Object.assign({}, t, { vars: Object.assign({}, t.vars, Object.fromEntries(Object.entries(RG[t.id]).filter(([k]) => t.vars && t.vars[k]))) }) : t;
   return { about: T.about, templates: T.templates.filter(t => !(t.id in gone)).map(ranged).concat(D.templates || [], EN.templates || [], F.templates || []) };
 }
-const SET_SIZE = 10, COMPANY = '@family';
+const COMPANY = '@family';
 
 /* THE HELPERS an expression may call. */
 const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
@@ -159,11 +159,29 @@ function make(t, nums, D) {
 }
 /* ONE QUESTION FROM A SEED: numbers drawn until the conditions hold (a template that cannot meet them in 5000 draws is broken). */
 const OVER_LEVEL = new Set();
-function generate(t, seed, D) {
-  const r = rng(hash(tplId(t, D)) ^ seed);
+/* A QUESTION'S COMPLEXITY FROM ITS NUMBERS (owner, 4 Dec: a student stops when the question reaches its highest complexity): each number
+   costs one step per digit it is written with (a bigger number is more steps of place value), summed over the template's numbers. A
+   template's levels are the sums its ranges allow, lowest to top; the topic's are its templates' in the web's order (fewer premises first).
+   because: keeper.says+number */
+const digits = n => String(Math.abs(Math.trunc(n))).length;
+const size = (t, nums) => nums.reduce((a, n) => a + digits(n), 0);
+const bands = (t, k) => { const [lo, hi] = t.vars[k], out = []; for (let d = digits(lo < 0 && hi > 0 ? 0 : Math.min(Math.abs(lo), Math.abs(hi))); d <= Math.max(digits(lo), digits(hi)); d++) out.push(d); return out; };
+/* a draw within one digit length of a slot's range (uniform over the numbers of that length it holds) */
+function drawAt(r, lo, hi, d) {
+  const xs = []; const a = d === 1 ? 0 : 10 ** (d - 1), b = 10 ** d - 1;
+  [[a, b], [-b, -a]].forEach(([x, y]) => { const L = Math.max(lo, x), H = Math.min(hi, y); if (L <= H) xs.push([L, H]); });
+  if (!xs.length) return null;
+  const n = xs.reduce((s, [L, H]) => s + H - L + 1, 0); let k = Math.floor(r() * n);
+  for (const [L, H] of xs) { if (k <= H - L) return L + k; k -= H - L + 1; }
+  return null;
+}
+function generate(t, seed, D, level) {
+  const r = rng(hash(tplId(t, D) + (level == null ? '' : '@' + level)) ^ seed);
   let over = null;
   for (let i = 0; i < 5000; i++) {
-    const nums = varNames(t).map(k => { const [lo, hi] = t.vars[k]; return lo + Math.floor(r() * (hi - lo + 1)); });
+    const nums = level == null ? varNames(t).map(k => { const [lo, hi] = t.vars[k]; return lo + Math.floor(r() * (hi - lo + 1)); })
+      : varNames(t).map(k => { const B = bands(t, k); return { k, d: B[Math.floor(r() * B.length)] }; }).map(x => (x.d ? drawAt(r, t.vars[x.k][0], t.vars[x.k][1], x.d) : null));
+    if (level != null && (nums.some(n => n == null) || size(t, nums) !== level)) continue;
     if (!nums.every((n, j) => inRange(t, varNames(t)[j], n))) continue;
     const env = {}; varNames(t).forEach((k, j) => { env[k] = nums[j]; });
     if (!meets(t, env)) continue;
@@ -174,6 +192,7 @@ function generate(t, seed, D) {
   }
   /* A TEMPLATE THAT CANNOT FIT ITS LEVEL at all is bound to the wrong level: its own numbers, and named (OVER_LEVEL). */
   if (over) { OVER_LEVEL.add(t.id + ' @ ' + t._node); return over; }
+  if (level != null) return null;
   throw new Error('template ' + tplId(t, D) + ' found no numbers meeting its conditions');
 }
 
@@ -224,10 +243,26 @@ const rowId = (q, e) => cfg(e).row_prefix + q.template.replace('.', '-') + '-' +
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const html = s => esc(s).replace(/\^(-?\d+)/g, '<sup>$1</sup>');
 
-/* THE FIXED SET OF ONE BOUND TEMPLATE: seeds 1, 2, ... until SET_SIZE different questions (two seeds may draw the same numbers). */
-function fixed(t, D) {
+/* A TEMPLATE'S LEVELS: every complexity its ranges allow (each slot's shortest to longest number) that numbers meeting its conditions
+   reach, lowest first; the top is the most complex its source allows. */
+const LEVELS = new WeakMap();
+function levels(t, D) {
+  const ks = varNames(t); if (!ks.length) return [0];
+  const m = LEVELS.get(t) || LEVELS.set(t, new Map()).get(t), k0 = tplId(t, D);
+  if (m.has(k0)) return m.get(k0);
+  const lo = ks.reduce((a, k) => a + bands(t, k)[0], 0), hi = ks.reduce((a, k) => a + bands(t, k).slice(-1)[0], 0), out = [];
+  for (let l = lo; l <= hi; l++) if (generate(t, 1, D, l)) out.push(l);
+  if (!out.length) out.push(size(t, generate(t, 1, D).nums));
+  m.set(k0, out);
+  return out;
+}
+/* ONE NEW QUESTION AT A LEVEL, on demand: the seed's question at that level (template fingerprint + level + seed make it, so its id is the
+   same each time); null when no numbers of that complexity meet the template's conditions. */
+const at = (t, level, seed, D) => varNames(t).length ? generate(t, seed, D, level) : generate(t, seed, D);
+/* THE LADDER OF ONE BOUND TEMPLATE: seed 1's question at each level, lowest to top; the top is the last (no fixed count: owner, 4 Dec). */
+function ladder(t, D) {
   const out = [], seen = new Set();
-  for (let s = 1; out.length < SET_SIZE && s <= SET_SIZE * 20; s++) { const q = generate(t, s, D); if (!seen.has(q.id)) { seen.add(q.id); out.push(q); } }
+  levels(t, D).forEach(l => { const q = at(t, l, 1, D); if (q && !seen.has(q.id)) { seen.add(q.id); q.level = l; out.push(q); } });
   return out;
 }
 /* EVERY GENERATED QUESTION AS DATA: { rows (per country, per node: its set row, then its questions in skill order), words: {row_id: words} }.
@@ -252,7 +287,7 @@ function emit(T, E, rows0) {
       band_type: R.band_type, band_value: R.band_value, level: R.level, tier: R === c.row ? tierOf(n, c) : R.tier, company: COMPANY, document_type: 'Question set',
       trackable: 'True', printable: 'False', active: 'True' });
     let k = 0;
-    list.forEach(t => fixed(t, D).forEach((q, j) => {
+    list.forEach(t => ladder(t, D).forEach((q, j) => {
       const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
         active: 'True', lib_has: t.scheme ? 'html answer scheme_points' : q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
       if (q.diagram) r.figure = q.diagram.kind;
@@ -298,5 +333,22 @@ function ideaOfNode(D) {
 /* A GENERATED SET'S IDEA ('' when none, null when the set is no country's generated set). */
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
-module.exports = { TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
-  setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem };
+/* ONE STUDENT ON ONE TEMPLATE (owner, 4 Dec): `was` = { level, seen: [ids shown], done } (none: start at the lowest level), `right` how the
+   last was marked (null: the first ask). Right moves up one level, wrong stays; each question is new (the next seed with an id not yet seen,
+   so a wrong one never comes back); right at the top is done, and nothing more is offered. Nothing moves by itself: called on the tap. */
+function step(t, D, was, right) {
+  const L = levels(t, D), top = L[L.length - 1], w = Object.assign({ level: L[0], seen: [], done: false }, was || {});
+  if (w.done) return w;
+  if (right === true && w.level >= top) return Object.assign({}, w, { done: true, q: null });
+  const level = right === true ? L[L.indexOf(w.level) + 1] : w.level, seen = new Set(w.seen);
+  for (let seed = 1; seed <= seen.size + 1 + 5000; seed++) {
+    const q = at(t, level, seed, D);
+    if (!q) break;
+    if (!seen.has(q.id)) return { level, seen: w.seen.concat(q.id), done: false, q };
+  }
+  /* a level with no new question left: the next one up, or done at the top */
+  return level >= top ? Object.assign({}, w, { level, done: true, spent: true, q: null }) : step(t, D, Object.assign({}, w, { level }), true);
+}
+
+module.exports = { step, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_PREFIX, levels, at, ladder, size, setOf, nodeOfSet,
+  setNode, ideaOfSet, rowId, emit, ideaOfNode, stem };
