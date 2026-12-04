@@ -32,7 +32,6 @@ p { margin: 0 0 var(--near); }
 .card { margin: 0 0 var(--far); }
 .card > :last-child { margin-bottom: 0; }
 /* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should.now (a person sees clearly only what is large enough) */
-.fig { margin: var(--near) 0; }
 .fig svg { max-width: 100%; height: auto; }
 
 /* THE MENU ROW: chips side by side, wrapping, a fingertip apart so no tap lands on the neighbour. because: persons (a person touches with a fingertip of a certain area) */
@@ -44,23 +43,28 @@ p { margin: 0 0 var(--near); }
 
 /* EVERY THING TO PRESS IS A WORD IN THE ACTION COLOUR, no box, fill or edge, a fingertip tall by padding alone. because: persons (smallest difference a person still sees clearly) */
 button, a, input, textarea, label { font: inherit; }
-button, a[href], .pill, input:not([type="checkbox"]) {
+button, a[href], .pill, input:not([type="checkbox"]), textarea {
   min-height: var(--target);
   min-width: var(--target);
 }
-/* ONE PILL (form): every thing shown is this one pill, the same shape and the same size of word; a pill not chosen is its edge alone. because: site.form */
-button, a[href], .pill {
-  display: inline-flex; align-items: center; justify-content: flex-start; text-align: start; /* a wrapped label reads from its left edge. because: persons */
+/* ONE PILL (form; owner, 4 Dec: "why is writing my name in a rectangle?"): every thing shown is this one pill, the same shape, edge, padding and size of
+   word: a choice, the place a person types in (the name box, an answer, a field), the words they read to know (.words: a question's words, a
+   passage, a table among them) and a figure or the drawing surface. A typed-in place grows with its text, taller, its ends kept (the radius is
+   bounded at half a tap). A pill not chosen is its edge alone. tools/css-rules.js `not the one pill`. because: site.form */
+button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, .ans-draw {
   /* A CHOICE IS A PILL: seen as one thing by a thin edge at the edge contrast, the edge marking the area a fingertip covers, its ends fully
      round as a fingertip's contact is (half the target's height); words clear of the curve. because: word:clearly, word:fingertip, world:touch */
-  padding: 0 var(--pill-side);
+  padding: var(--near) var(--pill-side);
   border: var(--hair) solid var(--edge); border-radius: var(--pill); background: none; color: var(--act);
   text-decoration: none;
 }
+button, a[href], .pill { display: inline-flex; align-items: center; justify-content: flex-start; text-align: start; } /* a wrapped label reads from its left edge. because: persons */
+/* A PLACE TO TYPE OR READ takes the column's width; a typing place grows with its text (learn.js sizes it where field-sizing is not known). because: site.form */
+input:not([type="checkbox"]), textarea, .words, figure { display: block; width: 100%; margin: 0 0 var(--near); }
+textarea { field-sizing: content; resize: none; overflow: hidden; }
+.words > :last-child { margin-bottom: 0; }
 button, a[href] { cursor: pointer;
 }
-/* a field shows where to type by the thinnest edge that stands out 3:1. because: persons (smallest difference a person still sees clearly) */
-input, textarea { background: var(--bg); color: var(--act); border: var(--hair) solid var(--edge); padding: 0 var(--near); }
 
 /* STATE: a thing that may not be pressed yet is the text colour. because: persons (smallest difference a person still sees clearly) */
 /* CHOSEN, OR SAID DONE: the pill filled; every other pill is not (form). because: site.form */
@@ -77,7 +81,7 @@ label { display: grid; gap: var(--near); }
 /* A FIELD SAYS WHAT IT IS FOR in a word before it (a placeholder is not seen once typed in). because: word:clearly */
 button > *, label > * { min-width: 0; }
 /* THE DRAWING SURFACE (learn.js learnPad_): strokes over the question's figure, stacked in one grid cell, never beside it. */
-.ans-draw { display: grid; min-width: 0; border: var(--hair) solid var(--edge); background: var(--bg); } /* because: persons (smallest difference a person still sees clearly) */
+.ans-draw { display: grid; min-width: 0; } /* its edge and ends are the one pill's. because: site.form */
 .ans-draw > * { grid-area: 1 / 1; min-width: 0; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--act); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should.now+persons (a person sees clearly only what is large enough) */
