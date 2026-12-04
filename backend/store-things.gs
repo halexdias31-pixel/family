@@ -3,6 +3,7 @@
    the same (MIGRATED_things-<kind>); until then, and if the proof ever fails, it stays in items. The items rows are never deleted.
    Its parts are the kind's thing shape (tools/lib/thing.js, ITEM_STORE_KINDS.kinds[k].thing); each value is held once: in its part's
    column (as JSON, so it reads back exactly) or in `fields`, never both. because: site.holds */
+/* because: site.holds (each thing has words, the goal it is for, its set and a time) */
 const THINGS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
 /* THE KINDS MOVED SO FAR, one per PR; tools/things-prove.js checks no code reads their old place. */
 function thingsMove_() { return ['fav_link']; }
