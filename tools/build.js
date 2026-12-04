@@ -15,6 +15,7 @@ if (!process.execArgv.some(a => a.startsWith('--max-old-space-size'))) {
 /* EACH STEP DECLARES ITSELF (owner, 1 Dec: no list to edit, so parallel jobs never meet here): a tools/*.js whose header holds a
    `@step — what it does` comment line is a step; `@step fast` puts it in the fast set too. Found by glob, so adding a step edits only its own file. */
 const HEAD_ = /^\/\* @step( fast)?\b/m;
+/* choices:build-list */
 const HEADS = fs.readdirSync(__dirname).filter(f => f.endsWith('.js')).sort()
   .map(f => [f.slice(0, -3), HEAD_.exec(fs.readFileSync(path.join(__dirname, f), 'utf8').split('\n').slice(0, 4).join('\n'))]).filter(([, m]) => m);
 const STEPS = HEADS.map(([n]) => n);
