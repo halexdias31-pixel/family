@@ -132,5 +132,709 @@
    "propertyValueBytes": 9216
   }
  },
- "keeperDay": {"because": "keeper", "first": "05:00", "parts": 3, "sources": {"first": "owner, 3 Dec: the first of his day parts starts at 05:00 (keeper; bounds and night derived by tools/keeper-day.js).", "parts": "owner, 3 Dec: his day has three equal parts; the last is his night (keeper)."}}
+ "keeperDay": {"because": "keeper", "first": "05:00", "parts": 3, "sources": {"first": "owner, 3 Dec: the first of his day parts starts at 05:00 (keeper; bounds and night derived by tools/keeper-day.js).", "parts": "owner, 3 Dec: his day has three equal parts; the last is his night (keeper)."}},
+ "choices": {
+   "_about": "THE KEEPER'S SETTINGS (owner, 3 Dec; seed: where the facts allow more than one way, the site has the way it has, said here or in the facts, so no reader has to choose). Each choice once: `way` says it, `because` names the fact (keeper: the keeper's taste or business choice) or world:<source> it rests on, `value` points to where a number or list already lives (never copied here), `at` is the file whose code applies it, `uses` the text of that code: the mark `choices:<id>` stands on the line of that code or the comment line just above it. tools/choices.js checks each in CI.",
+   "backend": {
+     "value": "The site is static pages on GitHub Pages; what it holds is in Google Sheets (the Ledger), read and written by Google Apps Script.",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "const API = 'https://script.google.com",
+     "way": "The site is static pages on GitHub Pages; what it holds is in Google Sheets (the Ledger), read and written by Google Apps Script.",
+     "at": "js/store.js"
+   },
+   "sign-in": {
+     "value": "A person signs in with their email, or their handle if they have no email (a child), then a 4-digit PIN typed on the site's keys; the site then keeps a session token.",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "name: who, pin }",
+     "way": "A person signs in with their email, or their handle if they have no email (a child), then a 4-digit PIN typed on the site's keys; the site then keeps a session token.",
+     "at": "js/sign.js"
+   },
+   "spacing": {
+     "value": "css/010-tokens.css --base",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "--ratio: 1.1448",
+     "way": "There is no one unit of space: every size is the base size (1rem) times 1.1448 to a whole number.",
+     "at": "css/010-tokens.css"
+   },
+   "type": {
+     "value": "Words are 1rem, other sizes are on the same scale, none under 11px; words are in the device's own system font, and only code, Hebrew and Greek are in the site's own fonts in fonts/.",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "--font: system-ui",
+     "way": "Words are 1rem, other sizes are on the same scale, none under 11px; words are in the device's own system font, and only code, Hebrew and Greek are in the site's own fonts in fonts/.",
+     "at": "css/010-tokens.css"
+   },
+   "colours": {
+     "value": "css/010-tokens.css",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "--bg:        #000000",
+     "way": "Dark only: light grey ink (#e6e6e6) on black (#000000), the one action white; sheets to print are light paper.",
+     "at": "css/010-tokens.css"
+   },
+   "pill-shape": {
+     "value": "Pills are tiles at least as large as a 44px fingertip on both sides, their corners rounded by half the target.",
+     "unit": null,
+     "limits": null,
+     "because": "world:touch",
+     "uses": "--pill: calc(",
+     "way": "Pills are tiles at least as large as a 44px fingertip on both sides, their corners rounded by half the target.",
+     "at": "css/010-tokens.css"
+   },
+   "order": {
+     "value": "Where a person chose no order: the answers of a choice by what they share (a kind's end, a topic's concept, a date's month), then by name A-Z or number.",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "const orderOf_ =",
+     "way": "Where a person chose no order: the answers of a choice by what they share (a kind's end, a topic's concept, a date's month), then by name A-Z or number.",
+     "at": "js/shell.js"
+   },
+   "panes": {
+     "value": "One path: what is chosen stands first, in the order chosen, and the next choices are the row below; a chosen record shows under the path; there is one finder.",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "s.innerHTML = oneRow_(",
+     "way": "One path: what is chosen stands first, in the order chosen, and the next choices are the row below; a chosen record shows under the path; there is one finder.",
+     "at": "js/shell.js"
+   },
+   "copies": {
+     "value": "data/settings/settings.json safety.keepDays",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": ".slice(SHARED_SETTINGS.safety.keepDays)",
+     "way": "Each night the Ledger is copied, and the last copies are kept, as many as safety.keepDays says.",
+     "at": "backend/nightly.gs"
+   },
+   "docket-order": {
+     "value": "The Docket in one order (owner, 3 Dec): tasks with a fixed time at their time, the rest in the person's own order as they keep it.",
+     "unit": null,
+     "limits": null,
+     "because": "persons",
+     "uses": "function dkOrder_(",
+     "way": "The Docket in one order (owner, 3 Dec): tasks with a fixed time at their time, the rest in the person's own order as they keep it.",
+     "at": "js/shared-time.js"
+   },
+   "copy-time": {
+     "value": "data/settings/settings.json keeperDay (night derived by tools/keeper-day.js)",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "function ownerNight_()",
+     "way": "The nightly copy is made in the keeper's night: his day is three equal parts from 05:00, and the night is the third part.",
+     "at": "backend/nightly.gs"
+   },
+   "refetch": {
+     "value": ".github/workflows/*.yml schedule",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "- cron:",
+     "way": "Facts from other places are fetched again by the scheduled workflows and the build, each at the time its workflow says; a fixed source is fetched one time.",
+     "at": ".github/workflows/subjects.yml"
+   },
+   "checks": {
+     "value": "The checks are node scripts run by GitHub Actions (checks.yml) on each change, with no browser; pages are opened in jsdom, and the live site is checked with fetch and jsdom after each deploy.",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "uses: actions/setup-node",
+     "way": "The checks are node scripts run by GitHub Actions (checks.yml) on each change, with no browser; pages are opened in jsdom, and the live site is checked with fetch and jsdom after each deploy.",
+     "at": ".github/workflows/checks.yml"
+   },
+   "marking": {
+     "value": "An answer is right when the person's words match its stored key or an accepted form, tags, case and spacing aside; keys and accepted forms come from the exam boards' published mark schemes.",
+     "unit": null,
+     "limits": null,
+     "because": "world:mark-schemes",
+     "uses": "function learnCheck_(",
+     "way": "An answer is right when the person's words match its stored key or an accepted form, tags, case and spacing aside; keys and accepted forms come from the exam boards' published mark schemes.",
+     "at": "js/learn.js"
+   },
+   "day-parts": {
+     "value": "Until a person chooses their day's parts, every hour of every day is bookable for all.",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "const AVAIL_HOURS =",
+     "way": "Until a person chooses their day's parts, every hour of every day is bookable for all.",
+     "at": "backend/constants.gs"
+   },
+   "notices": {
+     "value": "Each notice a person may turn off (by push or email, the weekly email among them) is off until they turn it on, and a push goes only to a device they added; notices of sign-in, security and a booking's state always go.",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "if (!rows.length || pushOffOf_",
+     "way": "Each notice a person may turn off (by push or email, the weekly email among them) is off until they turn it on, and a push goes only to a device they added; notices of sign-in, security and a booking's state always go.",
+     "at": "backend/push.gs"
+   },
+   "texts": {
+     "value": "data/settings/settings.json sources world:texts",
+     "unit": null,
+     "limits": null,
+     "because": "world:texts",
+     "uses": "'data/pdtexts'",
+     "way": "The texts the site holds are those settings.json sources world:texts names.",
+     "at": "tools/word-freq.js"
+   },
+   "travel": {
+     "value": "Ledger config travel_fee",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "cvD('travel_fee'",
+     "way": "No time for movement between places is derived; a lesson in person has the travel fee (Ledger config travel_fee) for each whole lesson, none online, never discounted, all of it the tutor's.",
+     "at": "js/core-price.js"
+   },
+   "carer-answers": {
+     "value": "A child's newest answer to each question is seen by the carers who look after them and the teachers of their booked lessons, and by a carer in the weekly email if they turned it on.",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "acceptedChildren(meId).forEach",
+     "way": "A child's newest answer to each question is seen by the carers who look after them and the teachers of their booked lessons, and by a carer in the weekly email if they turned it on.",
+     "at": "backend/doget.gs"
+   },
+   "records": {
+     "value": "Each kind is one tab of the Ledger, except the kinds kinds.json ledger.moved lists, which live in the items tab (and a kind riding on one comes with it); a row's cells are set in place when its thing changes.",
+     "unit": null,
+     "limits": null,
+     "because": "keeper",
+     "uses": "function storeMoved_(",
+     "way": "Each kind is one tab of the Ledger, except the kinds kinds.json ledger.moved lists, which live in the items tab (and a kind riding on one comes with it); a row's cells are set in place when its thing changes.",
+     "at": "backend/core.gs"
+   }
+ },
+ "sources": {
+   "_about": "WORLD SOURCES (owner, 2 Dec): the named sources of world measurements, cited in tags as because: world:<source>. Not facts: where facts are read from. `data` (owner, 3 Dec: one way for outside facts): each file or glob in data/ whose values come from this source, mapped to the job that fetches it again by itself (a tool a scheduled workflow or the nightly build runs), or to `fixed: <why>` when the source itself never changes it (a statute, a published edition); tools/checks/outside-facts.js fails CI on an outside file no source names, or a job that never runs by itself.",
+   "world:isced": {
+     "value": "School levels and ages.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/settings/isced.json"
+     ],
+     "says": "School levels and ages.",
+     "source": "data/settings/isced.json (UNESCO ISCED)",
+     "data": {
+       "data/settings/isced.json": "fixed: ISCED 2011 is a fixed edition"
+     }
+   },
+   "world:dfe": {
+     "value": "Curriculum, specifications and exams.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/settings/subjects-register.json",
+       "data/spec/*.json",
+       "data/settings/curriculum/uk/sources/manifest.json",
+       "data/settings/curriculum/uk/sources/*.tsv"
+     ],
+     "says": "Curriculum, specifications and exams.",
+     "source": "DfE / Ofqual / exam board documents",
+     "data": {
+       "data/settings/subjects-register.json": "tools/subjects.js",
+       "data/spec/*.json": "tools/spec-tree.js",
+       "data/settings/curriculum/uk/sources/manifest.json": "fixed: each published curriculum document is a fixed edition",
+       "data/settings/curriculum/uk/sources/*.tsv": "fixed: each published curriculum document is a fixed edition, as tools/spec-read.js read it"
+     }
+   },
+   "world:nts": {
+     "value": "How long trips in England take: mean minutes per trip by mode.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [],
+     "says": "How long trips in England take: mean minutes per trip by mode.",
+     "source": "DfT National Travel Survey 2023 factsheet (assets.publishing.service.gov.uk/media/66c5c0b6cbe60889bddd278d/nts-2023-factsheet.pdf)"
+   },
+   "world:wikidata": {
+     "value": "Facts about the world.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/settings/dialling-codes.json",
+       "data/science/*.json"
+     ],
+     "says": "Facts about the world.",
+     "source": "Wikidata",
+     "licence": "CC0 1.0",
+     "data": {
+       "data/settings/dialling-codes.json": "tools/dialling-codes.js",
+       "data/science/*.json": "tools/fetch-science.js"
+     }
+   },
+   "world:geometry": {
+     "value": "Geometry and arithmetic.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [],
+     "says": "Geometry and arithmetic.",
+     "source": "mathematics"
+   },
+   "world:standards": {
+     "value": "Web, accessibility and data standards.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [],
+     "says": "Web, accessibility and data standards.",
+     "source": "W3C / WCAG / ISO / RFC: how marks reach persons who see, hear and tap"
+   },
+   "world:england": {
+     "value": "England is a place with one law (a country), named, not defined. Its terms' first and last days are the dates most of its local authorities publish (axiom term-dates).",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/settings/london-boroughs.json"
+     ],
+     "says": "England is a place with one law (a country), named, not defined. Its terms' first and last days are the dates most of its local authorities publish (axiom term-dates).",
+     "source": "owner, 2 Dec: a name is a world fact, not a definition; the dates are read by tools/term-dates.js into data/settings/term-dates.json",
+     "data": {
+       "data/settings/london-boroughs.json": "fixed: the London Government Act 1963 sets the boroughs"
+     }
+   },
+   "world:vision": {
+     "value": "Reading distance and letter size: phones are held ~32-36cm from the eye (Bababekova et al. 2011, Optom Vis Sci 88(7):795); desk screens sit 50-100cm away (ANSI/HFES 100-2007; OSHA computer workstations eTool); fluent reading needs an x-height above the critical print size of ~0.2deg of visual angle (Legge & Bigelow 2011, J Vision 11(5):8).",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [],
+     "says": "Reading distance and letter size: phones are held ~32-36cm from the eye (Bababekova et al. 2011, Optom Vis Sci 88(7):795); desk screens sit 50-100cm away (ANSI/HFES 100-2007; OSHA computer workstations eTool); fluent reading needs an x-height above the critical print size of ~0.2deg of visual angle (Legge & Bigelow 2011, J Vision 11(5):8).",
+     "source": "vision science and ergonomics standards"
+   },
+   "world:attention": {
+     "value": "How long a change on screen takes to be noticed: a change is noticed within 1 s (Nielsen 1993, Usability Engineering, ch. 5 response-time limits: 0.1 s feels instant, 1.0 s is the limit for the flow of thought to stay with what changed; Card, Moran & Newell 1983, The Psychology of Human-Computer Interaction: a perceptual cycle ~100 ms, an eye fixation ~230 ms).",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [],
+     "says": "How long a change on screen takes to be noticed: a change is noticed within 1 s (Nielsen 1993, Usability Engineering, ch. 5 response-time limits: 0.1 s feels instant, 1.0 s is the limit for the flow of thought to stay with what changed; Card, Moran & Newell 1983, The Psychology of Human-Computer Interaction: a perceptual cycle ~100 ms, an eye fixation ~230 ms).",
+     "source": "human-computer interaction research"
+   },
+   "world:touch": {
+     "value": "A fingertip touching a screen makes a roughly elliptical contact area about 10-14mm across, longer along the finger (Wang & Ren 2009, CHI 'Empirical evaluation for finger input properties in multi-touch interaction'; Dandekar, Raju & Srinivasan 2003, J Biomech Eng 125:682).",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [],
+     "says": "A fingertip touching a screen makes a roughly elliptical contact area about 10-14mm across, longer along the finger (Wang & Ren 2009, CHI 'Empirical evaluation for finger input properties in multi-touch interaction'; Dandekar, Raju & Srinivasan 2003, J Biomech Eng 125:682).",
+     "source": "human-computer interaction research"
+   },
+   "world:wiktionary": {
+     "value": "Words in other languages: English Wiktionary translation tables, machine-readable via kaikki.org (wiktextract), read by tools/words-lang.js where Wikidata lexemes have none.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [],
+     "says": "Words in other languages: English Wiktionary translation tables, machine-readable via kaikki.org (wiktextract), read by tools/words-lang.js where Wikidata lexemes have none.",
+     "source": "https://kaikki.org/dictionary/English/ (Wiktionary contributors; T. Ylonen, Wiktextract)",
+     "licence": "CC BY-SA 4.0"
+   },
+   "world:legislation": {
+     "value": "The statutes and regulations in force in the United Kingdom, as revised.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/settings/laws.json"
+     ],
+     "says": "The statutes and regulations in force in the United Kingdom, as revised.",
+     "source": "https://www.legislation.gov.uk (The National Archives), read into data/settings/laws.json",
+     "data": {
+       "data/settings/laws.json": "fixed: a statute changes only by a new Act"
+     }
+   },
+   "world:ico": {
+     "value": "The Information Commissioner's codes and guidance on data protection.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [],
+     "says": "The Information Commissioner's codes and guidance on data protection.",
+     "source": "https://ico.org.uk"
+   },
+   "world:gov-uk": {
+     "value": "UK government guidance (e.g. the Disclosure and Barring Service).",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/settings/term-dates.json"
+     ],
+     "says": "UK government guidance (e.g. the Disclosure and Barring Service).",
+     "source": "https://www.gov.uk",
+     "data": {
+       "data/settings/term-dates.json": "tools/term-dates.js"
+     }
+   },
+   "world:cldr": {
+     "value": "How each language writes dates, times, numbers and amounts.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [],
+     "says": "How each language writes dates, times, numbers and amounts.",
+     "source": "Unicode CLDR (through Intl in every browser and Apps Script)",
+     "licence": "Unicode License v3"
+   },
+   "world:wikipedia": {
+     "value": "Facts about the world as an encyclopedia lists them.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/settings/oldest-living.json",
+       "data/figures.json",
+       "data/manuscripts.json",
+       "data/timeline.json",
+       "data/mechanics/models.json"
+     ],
+     "says": "Facts about the world as an encyclopedia lists them.",
+     "source": "Wikipedia",
+     "licence": "CC BY-SA 4.0",
+     "data": {
+       "data/settings/oldest-living.json": "tools/oldest-living.js",
+       "data/figures.json": "fixed: each figure as Wikipedia gave it on the day, its URLs on each row",
+       "data/manuscripts.json": "fixed: each manuscript as Wikipedia gave it on the day, its URLs on each row",
+       "data/timeline.json": "fixed: each event as Wikipedia gave it on the day, its URLs on each row",
+       "data/mechanics/models.json": "fixed: each model as Wikipedia gave it on the day, named on each row"
+     }
+   },
+   "world:nist": {
+     "value": "The values of the physical constants.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [],
+     "says": "The values of the physical constants.",
+     "source": "NIST CODATA (physics.nist.gov/cuu/Constants)"
+   },
+   "world:texts": {
+     "value": "Published texts whose copyright has ended, each from the edition it names.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/pdtexts/*.json",
+       "data/orthodox/*.json",
+       "data/works/*.json",
+       "data/fathers/*.json",
+       "data/bible/*.json",
+       "data/library/history/*.json",
+       "data/word-freq.json",
+       "data/settings/content.json",
+       "data/texts/*/*.json",
+       "data/hymns/*.json",
+       "data/hymns/LICENSE",
+       "data/orthodox/LICENSE",
+       "data/pdtexts/LICENSE",
+       "data/texts/LICENSE",
+       "data/works/LICENSE",
+       "data/texts/index.json"
+     ],
+     "says": "Published texts whose copyright has ended, each from the edition it names.",
+     "source": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+     "data": {
+       "data/pdtexts/*.json": "fixed: a published edition never changes",
+       "data/orthodox/*.json": "fixed: a published edition never changes",
+       "data/works/*.json": "fixed: a published edition never changes",
+       "data/fathers/*.json": "fixed: a published edition never changes",
+       "data/bible/*.json": "fixed: a published edition never changes",
+       "data/library/history/*.json": "fixed: a published edition never changes",
+       "data/word-freq.json": "fixed: counted from the fixed editions above (tools/word-freq.js)",
+       "data/settings/content.json": "fixed: the importer's list of editions",
+       "data/texts/*/*.json": "fixed: a published edition never changes",
+       "data/hymns/*.json": "fixed: hymnals printed before 1929, as Project Gutenberg transcribed them (data/hymns/LICENSE)",
+       "data/hymns/LICENSE": "fixed: the record of the editions above",
+       "data/orthodox/LICENSE": "fixed: the record of the editions above",
+       "data/pdtexts/LICENSE": "fixed: the record of the editions above",
+       "data/texts/LICENSE": "fixed: the record of the editions above",
+       "data/works/LICENSE": "fixed: the record of the editions above",
+       "data/texts/index.json": "fixed: the contents of the editions above"
+     }
+   },
+   "world:mark-schemes": {
+     "value": "How each exam question is marked: its marks, levels and weights.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/settings/marking.json"
+     ],
+     "says": "How each exam question is marked: its marks, levels and weights.",
+     "source": "the exam boards' published mark schemes (AQA, Edexcel, OCR), as each question cites",
+     "data": {
+       "data/settings/marking.json": "fixed: each mark scheme is a fixed published edition"
+     }
+   },
+   "world:ebible": {
+     "value": "Bible texts in their original languages and in English translations whose copyright has ended or was waived.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/bible/*/*.json",
+       "data/archive/bible.json"
+     ],
+     "says": "Bible texts in their original languages and in English translations whose copyright has ended or was waived.",
+     "source": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
+     "licence": "Public Domain (as eBible.org marks each edition)",
+     "data": {
+       "data/bible/*/*.json": "fixed: a published edition never changes",
+       "data/archive/bible.json": "fixed: the KJV as eBible.org publishes it, the Library sheet's copy"
+     }
+   },
+   "world:hadith": {
+     "value": "The six books of hadith in the original Arabic.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/hadith/*/*.json",
+       "data/hadith/LICENSE",
+       "data/hadith/index.json"
+     ],
+     "says": "The six books of hadith in the original Arabic.",
+     "source": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/hadith/LICENSE",
+     "licence": "The Unlicense (texts public domain by age)",
+     "data": {
+       "data/hadith/*/*.json": "fixed: a published edition never changes",
+       "data/hadith/LICENSE": "fixed: the record of the editions above",
+       "data/hadith/index.json": "fixed: the contents of the edition above"
+     }
+   },
+   "world:tanzil": {
+     "value": "The Quran in Arabic, with Pickthall's English (1930).",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/quran/*.json",
+       "data/quran/LICENSE"
+     ],
+     "says": "The Quran in Arabic, with Pickthall's English (1930).",
+     "source": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/quran/LICENSE",
+     "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
+     "data": {
+       "data/quran/*.json": "fixed: Tanzil allows only verbatim copies, so the text never changes here",
+       "data/quran/LICENSE": "fixed: the record of the editions above"
+     }
+   },
+   "world:sefaria": {
+     "value": "The Babylonian Talmud, Vilna edition: Gemara, Mishnah, Rashi and Tosafot.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/talmud/*/*.json",
+       "data/talmud/LICENSE",
+       "data/talmud/index.json"
+     ],
+     "says": "The Babylonian Talmud, Vilna edition: Gemara, Mishnah, Rashi and Tosafot.",
+     "source": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/talmud/LICENSE",
+     "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
+     "data": {
+       "data/talmud/*/*.json": "fixed: a published edition never changes",
+       "data/talmud/LICENSE": "fixed: the record of the editions above",
+       "data/talmud/index.json": "fixed: the contents of the edition above"
+     }
+   },
+   "world:commons": {
+     "value": "Historic icons: public-domain artwork.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/icons.json",
+       "data/icons/*/*",
+       "data/icons-LICENSE.md"
+     ],
+     "says": "Historic icons: public-domain artwork.",
+     "source": "Wikimedia Commons (https://commons.wikimedia.org), each file named in data/icons.json image_source and data/icons-LICENSE.md",
+     "licence": "Public domain (PD-Art)",
+     "data": {
+       "data/icons.json": "fixed: the Commons file each icon was taken from",
+       "data/icons/*/*": "fixed: reduced once from the Commons file named on its row",
+       "data/icons-LICENSE.md": "fixed: the record of those files"
+     }
+   },
+   "world:lego": {
+     "value": "LEGO sets: pieces, ages, building instructions.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/lego-sets.json"
+     ],
+     "says": "LEGO sets: pieces, ages, building instructions.",
+     "source": "LEGO (https://www.lego.com/en-gb), each set's page named on its row",
+     "licence": "facts only; no LEGO text or image copied",
+     "data": {
+       "data/lego-sets.json": "fixed: a set's published specification never changes"
+     }
+   },
+   "made:tools": {
+     "value": "WHERE EACH MADE FILE IS FROM (owner, 4 Dec): the files the site's own tools write from the facts, each named once with its generator; tools/checks/rebuild.js reads only these cards and the world: ones.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/facts.json",
+       "data/inserts.json",
+       "data/textbooks.json",
+       "data/gen/*.json",
+       "data/questions.json",
+       "data/question-status.json",
+       "data/question-render.json",
+       "data/question-render-page.json",
+       "data/diagrams/*",
+       "data/specs.json",
+       "data/chemistry/*.json",
+       "data/settings/views/*.json",
+       "data/settings/english-words.json",
+       "data/settings/qgen-english.json",
+       "data/settings/qgen-facts.json",
+       "data/settings/qgen-derived.json",
+       "data/settings/qgen-ranges.json",
+       "data/settings/curriculum/*/headings.json",
+       "data/settings/curriculum/*/sources/tree-*.json",
+       "data/settings/curriculum/uk/english.json",
+       "data/settings/curriculum/uk/maths.json",
+       "data/settings/curriculum/uk/science.json",
+       "data/settings/curriculum/england/chain.json",
+       "data/settings/curriculum/uk/sources/english-extract-lengths.json",
+       "data/settings/gallery-approved.json"
+     ],
+     "says": "WHERE EACH MADE FILE IS FROM (owner, 4 Dec): the files the site's own tools write from the facts, each named once with its generator; tools/checks/rebuild.js reads only these cards and the world: ones.",
+     "data": {
+       "data/facts.json": "tools/content.js",
+       "data/inserts.json": "tools/content.js",
+       "data/textbooks.json": "tools/content.js",
+       "data/gen/*.json": "tools/gen-questions.js",
+       "data/questions.json": "tools/gen-questions.js",
+       "data/question-status.json": "tools/question-render.js",
+       "data/question-render.json": "tools/question-render.js",
+       "data/question-render-page.json": "tools/question-render.js",
+       "data/diagrams/*": "tools/diagram_png.js",
+       "data/specs.json": "tools/spec-links.js",
+       "data/chemistry/*.json": "fixed: IUPAC and the published tables named on each row",
+       "data/settings/views/*.json": "tools/concept-web.js",
+       "data/settings/english-words.json": "tools/english-words.js",
+       "data/settings/qgen-english.json": "tools/english-words.js",
+       "data/settings/qgen-facts.json": "tools/spec-facts.js",
+       "data/settings/qgen-derived.json": "tools/spec-formulas.js",
+       "data/settings/qgen-ranges.json": "tools/qgen-ranges.js",
+       "data/settings/curriculum/*/headings.json": "tools/spec-tree.js",
+       "data/settings/curriculum/*/sources/tree-*.json": "tools/spec-tree.js",
+       "data/settings/curriculum/uk/english.json": "tools/spec-tree.js",
+       "data/settings/curriculum/uk/maths.json": "tools/spec-tree.js",
+       "data/settings/curriculum/uk/science.json": "tools/spec-tree.js",
+       "data/settings/curriculum/england/chain.json": "tools/country-papers.js",
+       "data/settings/curriculum/uk/sources/english-extract-lengths.json": "tools/english-lengths.py",
+       "data/settings/gallery-approved.json": "tools/gallery.js"
+      }
+   },
+   "made:keeper": {
+     "value": "HAND-MADE BY THE KEEPER (owner, 4 Dec): the files only a person can give (the kinds of things, the settings, the premises and hand definitions), each named once; nothing else is hand-made.",
+     "unit": null,
+     "limits": null,
+     "because": "world",
+     "uses": [
+       "data/.gitignore",
+       "data/machine/.gitignore",
+       "data/settings/.gitignore",
+       "data/settings/README.md",
+       "data/settings/kinds/*.json",
+       "data/settings/kinds-*/*.json",
+       "data/settings/kinds.json",
+       "data/settings/roles.js",
+       "data/settings/axioms.json",
+       "data/settings/settings.json",
+       "data/settings/words.json",
+       "data/settings/labels.json",
+       "data/settings/brand.json",
+       "data/settings/confusables.json",
+       "data/settings/countries.json",
+       "data/settings/default-pictures.json",
+       "data/settings/definitions-*.json",
+       "data/settings/premises.json",
+       "data/settings/expected-papers.json",
+       "data/settings/idea-places.json",
+       "data/settings/newspaper.json",
+       "data/settings/one-place.json",
+       "data/settings/qgen.json",
+       "data/settings/question-ideas.json",
+       "data/settings/question-aliases.json",
+       "data/settings/screens-moved.json",
+       "data/settings/spotlight.json",
+       "data/settings/static-page.json",
+       "data/settings/taxonomy.json",
+       "data/settings/unify-kept.json",
+       "data/settings/venues.json",
+       "data/settings/facts.json",
+       "data/topics.json",
+       "data/diagrams-pending.json",
+       "data/settings/curriculum/rules.json",
+       "data/settings/curriculum/uk/sources/layouts.json",
+       "data/settings/curriculum/uk/sources/hand-si.json"
+     ],
+     "says": "HAND-MADE BY THE KEEPER (owner, 4 Dec): the files only a person can give (the kinds of things, the settings, the premises and hand definitions), each named once; nothing else is hand-made.",
+     "data": {
+       "data/.gitignore": "keeper",
+       "data/machine/.gitignore": "keeper",
+       "data/settings/.gitignore": "keeper",
+       "data/settings/README.md": "keeper",
+       "data/settings/kinds/*.json": "keeper",
+       "data/settings/kinds-*/*.json": "keeper",
+       "data/settings/kinds.json": "keeper",
+       "data/settings/roles.js": "keeper",
+       "data/settings/axioms.json": "keeper",
+        "data/settings/settings.json": "keeper",
+       "data/settings/words.json": "keeper",
+       "data/settings/labels.json": "keeper",
+       "data/settings/brand.json": "keeper",
+       "data/settings/confusables.json": "keeper",
+       "data/settings/countries.json": "keeper",
+       "data/settings/default-pictures.json": "keeper",
+       "data/settings/definitions-*.json": "keeper",
+       "data/settings/premises.json": "keeper",
+       "data/settings/expected-papers.json": "keeper",
+       "data/settings/idea-places.json": "keeper",
+       "data/settings/newspaper.json": "keeper",
+       "data/settings/one-place.json": "keeper",
+       "data/settings/qgen.json": "keeper",
+       "data/settings/question-ideas.json": "keeper",
+       "data/settings/question-aliases.json": "keeper",
+       "data/settings/screens-moved.json": "keeper",
+       "data/settings/spotlight.json": "keeper",
+       "data/settings/static-page.json": "keeper",
+       "data/settings/taxonomy.json": "keeper",
+       "data/settings/unify-kept.json": "keeper",
+       "data/settings/venues.json": "keeper",
+       "data/settings/facts.json": "keeper",
+       "data/topics.json": "keeper",
+       "data/diagrams-pending.json": "keeper",
+       "data/settings/curriculum/rules.json": "keeper",
+       "data/settings/curriculum/uk/sources/layouts.json": "keeper",
+       "data/settings/curriculum/uk/sources/hand-si.json": "keeper"
+     }
+   }
+ }
 }

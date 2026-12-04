@@ -232,7 +232,7 @@ async function docketRoute(brk) {
       answer: q => { if (q && q.action === 'docketImport') return { success: true, todo: dkCell() }; if (q && q.action === 'lessons') return dkLesson(); if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
     await pg.waitForFunction(() => stuffItemsBuild_().some(x => x.kind === 'docket'), null, { timeout: 15000, polling: 200 });
     await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
-    const notice = await pg.evaluate(() => SHARED_SETTINGS.noticeMs); /* the site's own fact (sources.json world:attention), read before any break */
+    const notice = await pg.evaluate(() => SHARED_SETTINGS.noticeMs); /* the site's own fact (settings.json sources world:attention), read before any break */
     if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
     const dk = () => pg.evaluate(dkLook);
     for (let i = 0; i < 6 && !(await dk()).list; i++) await pg.evaluate(i => { STUFF.filters.length = 0; STUFF.pick = ''; paint();

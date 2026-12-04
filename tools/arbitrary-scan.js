@@ -22,11 +22,11 @@ function names() {
   return s;
 }
 
-/* A TAG THE SCAN ACCEPTS (owner, 2 Dec): `because: <root or fact id>` (data/settings/axioms.json) or `because: world:<source>` (data/settings/sources.json),
+/* A TAG THE SCAN ACCEPTS (owner, 2 Dec): `because: <root or fact id>` (data/settings/axioms.json) or `because: world:<source>` (data/settings/settings.json sources),
    on the line or the comment line just above it: the decision then follows from a brute fact or a world measure, said with its reason. because: should.auto */
 function tagRe() {
   const ax = Object.keys(JSON.parse(rd('data/settings/axioms.json'))).filter(k => k[0] !== '_' && k !== 'base');
-  const w = Object.keys(JSON.parse(rd('data/settings/sources.json'))).filter(k => /^world:/.test(k));
+  const w = Object.keys(require('./lib/one-settings.js').sources(rd)).filter(k => /^world:/.test(k));
   return new RegExp('because:\\s*(' + ax.concat(w).map(x => x.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|') + ')(?![\\w:-])');
 }
 /* THE SCHEMA'S COLUMN NAMES (kinds-ledger/columns.json and each kind's sheet.columns): a list of only these selects columns the schema says, so it is read from the schema, not made by hand. because: should.once */

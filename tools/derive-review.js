@@ -5,7 +5,7 @@
      a token        css var(--…) or a line of css/010-tokens.css;
      a words key    the string is a key of data/settings/words.json, or the line reads text_(…);
      a setting      the line reads SETTINGS / settings / facts / brand, or is in a data/settings file next to a "because" key, or its key is in its block's `sources` (a world:* id) or `needs` (owner);
-     a reference    the line, or one of the three above it, carries `because: <brute fact id>[+<id>]` (data/settings/axioms.json, or world:<source> in sources.json). Nothing else escapes (no `// base:`).
+     a reference    the line, or one of the three above it, carries `because: <brute fact id>[+<id>]` (data/settings/axioms.json, or world:<source> in settings.json sources). Nothing else escapes (no `// base:`).
    Fails listing the rest. Runs on pull requests (checks.yml), against the merge-base with origin/main.
    because: word:derive (least work: code does it, not a person) */
 'use strict';
