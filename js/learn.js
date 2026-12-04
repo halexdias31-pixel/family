@@ -7,7 +7,24 @@ const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: 
 const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name === name);
-const learnGet_ = f => get_(f + (window.LOAD ? '?t=' + window.LOAD : '')); /* the one loader (store.js get_). (pills) because: site.form */
+/* THE ONE LOADER (store.js get_), each file asked once a visit and kept in memory, so back and forward are instant; a file that did not come is
+   asked again next time. (pills) because: should.now+site.form */
+const LEARN_GOT_ = new Map();
+const learnGet_ = f => { const u = f + (window.LOAD ? '?t=' + window.LOAD : '');
+  if (!LEARN_GOT_.has(u)) LEARN_GOT_.set(u, get_(u).then(d => { if (d == null) LEARN_GOT_.delete(u); return d; }));
+  return LEARN_GOT_.get(u); };
+/* WHILE THE ROW OF PAPERS SHOWS, THE FIRST FEW PAPERS' FILES ARE ASKED FOR QUIETLY, so the one chosen opens at once; nothing is drawn
+   from them until it is chosen. because: should.now */
+function learnPrefetch_(items, f) {
+  const ix = LEARN.index;
+  if (!ix || !f || f.field !== 'paperId' || LEARN.pre === items.length) return;
+  LEARN.pre = items.length;
+  [...new Set(items.map(x => x.paper_id).filter(v => v != null))].slice(0, 3).forEach(pid => {
+    const g = (ix.gen || {})[pid], i = (ix.at || {})[pid];
+    if (g) learnGet_(g);
+    if (i != null && !LEARN.slices[i] && ix.slices && ix.slices[i]) learnGet_(ix.slices[i].file);
+  });
+}
 /* THE INDEX AND THE BOOKS, once a visit. because: should.now (fetched once: a person needs it once) */
 function learnLoad_() {
   const f = libOf_('question').slices;
