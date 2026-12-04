@@ -42,7 +42,9 @@ const THING_TIME_COLS = ['start', 'date', 'at', 'when', 'time', 'datetime', 'sta
 /* TIME IS A FACET, NOT A CALENDAR (owner, 4 Dec): a thing's time as the pills it answers, `today`, `this week` (Monday first, the site's
    days) and its date, so narrowing by time is choosing a pill like any other (facets.json `when`). because: should.now+world:standards */
 function thingWhen_(x, now) {
-  const c = THING_TIME_COLS.find(k => x && x[k]), d = c ? new Date(x[c]) : null;
+  /* a time is a day written as one (ISO 8601 YYYY-MM-DD, or a Date): a bare number in a time column is a length, not a day. because: world:standards */
+  const isDay = v => v instanceof Date || /^\d{4}-\d{2}-\d{2}/.test(String(v));
+  const c = THING_TIME_COLS.find(k => x && isDay(x[k])), d = c ? new Date(x[c]) : null;
   if (!d || isNaN(d)) return {};
   const n = now || new Date(), day = t => new Date(t.getFullYear(), t.getMonth(), t.getDate());
   const DAY = 864e5, WEEK = 7; /* because: world:standards (a day of 86,400,000 ms; a week of seven days) */
