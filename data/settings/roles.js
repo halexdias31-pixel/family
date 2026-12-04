@@ -42,7 +42,7 @@ function relRoles_(rel) {
 /* THE ONE SET RULE (owner, 3 Dec; fact `should`): a person sees a thing only if they are in its set. `about`: the ids the thing is about or
    made by; `reach`: the viewer's relations as { id: [relation, ...] } (reachOf_), each named by its kind's see word: `self`, `family` (a
    carer of a child), `staff` (a teacher of one they teach); `via`: the see words the thing's set takes in. The keeper is in every set
-   (answering for the site), said by the caller once. One check for every relation, both sides (tools/checks/one-set.js). because: should.private */
+   (answering for the site), said by the caller once. One check for every relation, both sides (tools/checks/one-set.json). because: should.private */
 function reachOf_(self, cares, teaches) {
   const r = {}, put = (ids, how) => [].concat(ids || []).map(String).forEach(id => { if (id && (r[id] = r[id] || []).indexOf(how) === -1) r[id].push(how); });
   put(self, 'self'); put(cares, 'family'); put(teaches, 'staff');
