@@ -2,10 +2,10 @@
 /* ONE LANGUAGE FOR FRONT AND BACK (owner, 4 Dec): logic both sides need lives once, in a js/ file the backend runs (backend/files.json),
    never as a .gs twin. Fails when a backend/*.gs function or arrow body is the same, spaces and comments aside, as one in js/; the
    SHARED block (tools/cards-gen.js writes it into both) is one source and is skipped. `--prove` plants a twin and fails unless it is caught.
-   because: should (least work: say each fact once, at its source) */
+   because: should.once (it uses each word in one sense only; one source) */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const MIN_BODY = 24; // because: should (a body shorter than this, e.g. `x => !x`, is a phrase, not logic worth one home)
+const MIN_BODY = 24; // because: should.once (a short body shorter than this, e.g. `x => !x`, is a phrase, not logic: what a person needs to notice)
 
 function bodies(src) {
   const s = src.replace(/\/\* SHARED:BEGIN[\s\S]*?SHARED:END \*\//g, ''), out = [];
