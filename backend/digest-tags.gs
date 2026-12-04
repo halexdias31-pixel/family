@@ -165,7 +165,7 @@ function digestTagDate_(q) {
 /* `verifyTags_` (js/find-levels.js): checked against the scheme, machine-marked, and nothing it names undrawn (`figUndrawn_`, js/predicates-fig.js) */
 /* — beside its stems and the part it `uses`. */
 function digestTagVerified_(q, T) {
-  if (!(libTrue(q.verified) && libTrue(q.function_verified))) return 'Not verified';
+  if (!(libTrue(q.verified) && libTrue(q.function_verified))) return 'Not verified'; // because: should (all shown is true now: an unverified question says so)
   /* THE FILE'S FLAG STANDS ONLY FOR A CARD WHOSE WORDS ARE ON THEIR WAY (`libWaits_`): a row with no `lib_has` is read whole, */
   /* and with no words it is incomplete (`qtIncomplete_`), whatever an old flag says. */
   if (!S(q.lib_has).trim() && !S(q.html).trim()) return 'Not verified';
@@ -191,7 +191,7 @@ function digestTagNeeds_(q, T) {
   const out = [], add = v => { v = ({ 'no calculator': 'Non-calculator', calculator: 'Calculator allowed' })[String(v || '').trim().toLowerCase()] || v; if (v && out.indexOf(v) === -1) out.push(v); };
   digestList_(String((T.docs[S(q.paper_id)] || {}).needs || '').split(',')).forEach(add);
   digestList_(libS(q.needs).split(',')).forEach(add);
-  if (libTrue(q.needs_print) || libTrue(q.print_required)) add('Printed sheet');
+  if (libTrue(q.needs_print) || libTrue(q.print_required)) add('Printed sheet'); // because: persons (a sheet that must be printed is a thing in a place)
   return out;
 }
 
