@@ -279,10 +279,10 @@ document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefaul
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const t = learnPen_.pad.dataset.k; learnPen_ = null; learnInkSoon_(t); } })); /* the pen lifted ends the stroke. because: should.grow (a person answers by drawing) */
 /* AN ANSWER KEPT ON THE PERSON'S OWN RECORD (`persons`: what is known about a person belongs to them): signed in, one press is one row of
    their submissions (the backend's `submitAnswer`, read back by them, those who look after them, those who teach them, and the admins); a guest's answer stays in the page. because: word:shows */
-function learnKeep_(t, x) {
+function learnKeep_(t, x, o) {
   const tr = LEARN.tried[t];
   if (!tr) return;
-  done_(t, itemCore_(x).name || t, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
+  done_(t, itemCore_(x).name || t, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', o);
 }
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
    (js/shared-time.js tickReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
