@@ -1,5 +1,5 @@
 {
- "about": "THE PHONE CODES A FORM OFFERS (owner: one cell, a code and a number): the countries offered, in the order shown, the first the default (a person's choice); each code is Wikidata P474 (country calling code, ITU-T E.164), filled by tools/dialling-codes.js, never typed. The backend reads the codes as OPTION_SOURCES.phoneCodes (tools/cards-gen.js).",
+ "about": "THE PHONE CODES A FORM OFFERS (owner: one cell, a code and a number): the countries offered, in the order shown, the first the default (a person's choice); each code is Wikidata P474 (country calling code, ITU-T E.164), filled by tools/gen.js from its card (world:wikidata), never typed. The backend reads the codes as OPTION_SOURCES.phoneCodes (tools/cards-gen.js).",
  "because": "world:wikidata",
  "source": "https://www.wikidata.org/wiki/Property:P474",
  "countries": [
