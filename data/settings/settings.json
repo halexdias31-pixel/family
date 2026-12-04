@@ -43,12 +43,12 @@
      "at": "css/010-tokens.css"
    },
    "type": {
-     "value": "Words are 1rem, one size; words are in the device's own system font, and only code, Hebrew and Greek are in the site's own fonts in fonts/.",
+     "value": "Words are 1rem, one size, in the device's own system font, the one font everywhere (owner, 4 Dec: no brand font).",
      "unit": "way (words)",
      "limits": "one way",
      "because": "keeper",
      "uses": "--fs-text: 1rem",
-     "way": "Words are 1rem, one size; words are in the device's own system font, and only code, Hebrew and Greek are in the site's own fonts in fonts/.",
+     "way": "Words are 1rem, one size, in the device's own system font, the one font everywhere (owner, 4 Dec: no brand font).",
      "at": "css/010-tokens.css"
    },
    "colours": {

@@ -1243,7 +1243,7 @@ function channel_(person, kind, msg) {
   /* AN EMAIL IS DATA (`emailOf_`, email.gs): {subject, heading, cards, lines, button, footer}, made into its text and its card here. */
   if (msg.email) { const m = emailOf_(msg.email); msg = Object.assign({}, msg, { subject: m.subject, body: m.body, htmlBody: m.htmlBody }); delete msg.email; }
   /* ONE CHANNEL, THE PERSON'S OWN (owner, 3 Dec; `channel` on their record, blank: push once they have it, else email): a kind they
-     may turn off goes by that one channel only; an `always` kind (access, security, family, booked) still goes by email too. because: should.now+persons */
+     may turn off goes by that one channel only; an `always` kind (access, security, family, booked) goes by email at every time as well as by its channel. because: should.now+persons */
   const chose = S(p && p.channel);
   if (msg.push && chose !== 'email') out.push = pushTo_(p || S(person), S(kind), msg.push.title, msg.push.body, msg.push.link);
   if (!msg.subject) return out;

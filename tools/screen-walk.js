@@ -137,37 +137,12 @@ function look() {
 }
 const key = s => JSON.stringify([s.text, s.pills.map(p => p.label + (p.pressed ? '*' : ''))]);
 
-/* ids as the data spells them: P-1MA1-1705-1H, PL-…, L…-S…, person ids P001 / P-E1, long hex */
-const ID = /^(P|PL|Q)-[A-Z0-9]+(-[A-Z0-9]+)+$|^L[A-Z0-9-]*-S\d+$|^P-?E?\d{1,4}$|^[0-9a-f]{12,}$|^[A-Z]{1,3}\d*-\d{3,}/;
-const RAW = /\[object |undefined|null|^\{|^\[/;
-/* A UNIT SAID AS A KEY'S WORD ("Size gb: 1.90"): a field ending in a settings.json `units` word is said through its unit, never named by it. */
-const UNIT_KEY = new RegExp('\\w\\s+(' + Object.keys(require('../data/settings/settings.json').units.value).join('|') + ')\\s*:', 'i');
-const MORE = /^(more|show more|see more|next page|previous page|page \d+|load more)$/i;
-/* ONE FORMAT (owner, 3 Dec): a date or time on screen is written only by the shared Intl writers (js/shared-country.js fmtWhen_, fmtTime_,
-   fmtDmy_), never as stored (2026-12-03), a four-digit-year slash date or a 12-hour clock. because: persons+world:cldr */
-const FORMAT = /\b\d{4}-\d\d-\d\d\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b|\b\d{1,2}(?::\d\d)?\s?[ap]\.?m\.?(?![a-z])/i;
-/* ONE FORMAT OF SHOWN WORDS (owner, 4 Dec phone: "everything|A ∩ B — …", "P6 Sets", "&"; axioms.json site): no list separator, long dash,
-   "&" or leading code in any text seen. because: site.form+should.word */
-const TEXT = [['a list separator', /\|/], ['a long dash', /\u2014/], ['an "&"', /&/], ['a code prefix', /^[A-Z]{1,2}\d+\s/]];
-const PRICE = /£\s?\d|\b\d+(\.\d\d)?\s?(GBP|per hour|\/hr)\b/i;
+/* every rule's predicate (id, twin, raw, format, fewest, price, form, icon, mark, place, lang, ends, box, again) lives once in tools/lib/fact-tests.js */
+const { screenFaults } = require('./lib/fact-tests.js');
 
 function judge(role, s, path, out) {
   const at = ' — ' + role + ': ' + (path.length ? path.join(' › ') : 'home');
-  const bad = (k, m) => out.push(k + ': ' + m + at);
-  s.pills.concat(s.heads.map(label => ({ label }))).forEach(p => { if (ID.test(p.label)) bad('id', '"' + p.label + '"'); });
-  const rows = {}; s.pills.forEach(p => (rows[p.row] = rows[p.row] || []).push(p.label));
-  Object.values(rows).forEach(ls => { const seen = new Set(); ls.forEach(l => { if (l && seen.has(l)) bad('twin', '"' + l + '" twice in one row'); seen.add(l); }); });
-  (s.said || []).forEach(l => { if ([l, l.replace(/^[^:]*:\s*/, '')].some(t => RAW.test(t)) || UNIT_KEY.test(l)) bad('raw', '"' + l + '"'); });
-  s.fewest.forEach(t => bad('fewest', t));
-  [...new Set(s.form)].forEach(m => bad('form', m));
-  [...new Set(s.icons || [])].forEach(m => bad('icon', '"' + m + '"'));
-  [...new Set(s.said3 || [])].forEach(t => { const m = TEXT.find(([, re]) => re.test(t)); if (m) bad('text', m[0] + ' in "' + t.slice(0, 60) + '"'); }); (s.mark || []).forEach(m => bad('mark', m));
-  s.pills.forEach(p => { if (MORE.test(p.label)) bad('fewest', '"' + p.label + '"'); });
-  (s.place || []).forEach(m => bad('place', m));
-  if (s.lang && !s.me) bad('lang', 'language picker outside settings');
-  (s.ends || []).forEach(m => bad(m.split(':')[0], m.slice(m.indexOf(':') + 2))); (s.box || []).forEach(m => bad('box', m)); (s.again || []).forEach(m => bad('again', m));
-  if (FORMAT.test(s.text)) bad('format', '"' + (s.text.match(FORMAT) || [])[0] + '"');
-  if (role === 'child' && PRICE.test(s.text)) bad('price', '"' + (s.text.match(PRICE) || [])[0] + '"');
+  screenFaults(s, role).forEach(f => out.push(f + at));
 }
 
 /* the site's own loads still in hand (the library's queue and slice loads, questions in flight): not yet settled */

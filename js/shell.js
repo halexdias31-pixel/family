@@ -49,7 +49,7 @@ function stuffItemsBuild_() {
   /* the library and the questions (learn.js), as any kind's records. because: should.grow (what a person learns from is found like any other thing) */
   learnRows_().forEach(r => { const x = Object.assign({}, seenRow_(r, r.kind), { kind: r.kind }); if (sees_(x)) out.push(x); });
   /* WHAT SERVES THE SAME END BELONGS TOGETHER: the records grouped by their kind's end (tools/kinds.js `endsOf`, derived), so the kinds'
-     chips and the cards come end by end; within an end, as they came. because: persons */
+     chips and the cards come end by end; in an end, each after another as they came. because: persons */
   const at = x => (ITEM_KINDS.ends || []).indexOf((ITEM_KINDS.endOf || {})[x.kind]), ek = {};
   out.forEach(x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; if (e) (ek[e] = ek[e] || new Set()).add(kindSay_(x)); });
   END_KINDS_ = {}; Object.keys(ek).forEach(e => { END_KINDS_[e] = [...ek[e]].sort(); });
@@ -172,7 +172,7 @@ const card_ = (x, same, bare, whole, one) => { const pics = cardPics_(x).filter(
      so the card itself starts with its fields, each a pill. because: site.form */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its words, then its fields, then its own parts, then its last part (the
      answer, or the pill that says it is done). (pills) because: site.form */
-  const P = cardParts_(x, pics), read = !!(P.words.length || (whole && !bare && rest.length)), tog = [whole ? dkDidPill_(x) : '', whole || one ? dkItemPill_(x) : ''].join('');
+  const P = cardParts_(x, pics), read = !!(P.words.length || (whole && !bare && rest.length)), tog = [whole ? dkDidPill_(x) : '', whole || one ? dkItemPill_(x) : '', whole ? itemPills_(x) : ''].join('');
   return pill_('card', { join: '', html: [bare || whole || read ? '' : pill_('row', { html: [pill_('choice', { do: 'pick', data: { k: pickKey_(x) }, html: h })] }),
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; only choices are one value per pill. because: site.form */
     /* ONE WAY TO SEPARATE DETAILS (owner, 4 Dec): a new line between kinds of detail, " · " between details of one kind; DONE FILLS THE WHOLE THING. because: site.form */
@@ -261,7 +261,7 @@ function paint() {
   if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
 }
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
-const MARK_ = () => pill_('mark', { on: true, html: (document.querySelector('#topbar .logo') || {}).innerHTML || say_('@f.') }); /* THE ONE MARK (owner, 4 Dec): the "@f." lettering, mark.svg, inline in index.html's top bar by tools/app-icons.js; read from there. because: should.once */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
+const MARK_ = () => pill_('mark', { on: true, text: '@f.' }); /* ONE FONT (owner, 4 Dec): the root pill is words in the one font, as every pill; mark.svg is only the icons. because: site.form */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
    chosen once. It starts as the browser's (navigator.languages, js/shared-country.js lang_); the choice is offered only in a person's own
    settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`); a guest reads in the device's language, which
    already chose (form: no pill for what is already done). Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),
@@ -310,6 +310,8 @@ const DO_ = {
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
   'dk-did': el => dkDid_(el.dataset.k),
   'dk-item': el => dkItem_(el.dataset.k),
+  'item-open': itemOpen_,
+  'item-set': itemSetPerson_,
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
   'answer-forget': el => learnForget_(el.dataset.k),
 };
