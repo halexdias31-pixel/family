@@ -88,7 +88,7 @@ const learnPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').rep
 function learnCheck_(x, given) {
   const A = learnAsk_(x);
   const keys = [x[A.key]].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or)).map(learnPlain_).filter(Boolean);
-  return keys.indexOf(learnPlain_(given)) !== -1;
+  return keys.indexOf(learnPlain_(given)) !== -1 || markAccepts_(given, x[A.key], x[A.accept], A.or); /* the scheme's forms, units aside (js/shared-marking.js). because: keeper */
 }
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
