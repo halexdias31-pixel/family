@@ -60,7 +60,7 @@ const pillBlank_ = () => { document.documentElement.style.background = document.
    row only when it has no more area), then the thing's parts. A part that is pills only joins the row; ROW_END_ ends one. No other code lays
    out a screen. tools/checks/one-screen.js. (pills) because: site.form */
 const ROW_END_ = '\u0000';
-const PILLS_ONLY_ = /^(?:\s|<p class="chips">(?:(?!<\/?p\b|<input|<label)[\s\S])*<\/p>|<article class="card"><p class="chips">(?:(?!<\/?p\b)[\s\S])*<\/p><\/article>|<button\b(?:(?!<\/?button\b)[\s\S])*<\/button>|<span class="pill(?: [a-z-]+)*"[^>]*>[^<]*<\/span>)*$/;
+const PILLS_ONLY_ = /^(?:\s|<p class="chips">(?:(?!<\/?p\b|<input|<label)[\s\S])*<\/p>|<article class="card"><p class="chips">(?:(?!<\/?p\b)[\s\S])*<\/p><\/article>|<button\b(?:(?!<\/?button\b)[\s\S])*<\/button>|<span class="pill(?: [a-z-]+)*"[^>]*>[^<]*<\/span>|<span class="pill logo"[^>]*><svg\b(?:(?!<\/?(?:span|p)\b)[\s\S])*<\/svg><\/span>)*$/; /* the mark's pill holds its lettering (mark.svg) */
 const rows_ = parts => { let out = '', row = [];
   const flush = () => { if (row.length) out += pill_('row', { html: row }); row = []; };
   parts.filter(Boolean).flatMap(h => h.split(/(\u0000)/)).filter(Boolean).flatMap(h => h === ROW_END_ ? [h] : /^(?:\s*<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>)+\s*$/.test(h) ? h.match(/<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>/g) : [h])
