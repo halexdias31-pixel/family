@@ -145,7 +145,7 @@ function profileOf_(r) {
   const quals = qualsOut(r);
   /* ---------- AND THE DATE OF BIRTH, WHICH WAS BEING SENT AS A JAVASCRIPT DATE STRING § */
   const dob = dobOut(r.date_of_birth);
-  const out = { avatar: S(r.avatar), role: toAppRole(mainRole(r)), child: isChild_(r) };
+  const out = { role: toAppRole(mainRole(r)), child: isChild_(r) };
   PROFILE_EDITABLE.concat(PROFILE_READONLY).forEach(f => {
     out[f] = f.match(/^(m|tu|w|th|f|sa|su)\d\d$/) ? (avail[f] ? 'TRUE' : '')
            : PHOTO_FIELD.test(f) ? photos.photos
@@ -227,9 +227,7 @@ function loginReplyFor_(r, token, extra) {
                    nothing until the sign-in reply carries it. */
                 timetable: S(r.timetable),
                 /* THE PHOTOGRAPH. Neither field was in this reply, so the You screen has been falling back to a letter in a circle for everybody since the rewrite — it reads § */
-                photo: S(r.photo), avatar: S(r.avatar),
-                /* AND WHAT THEY MAY WEAR. § */
-                avatarItems: avatarUnlocks(r),
+                photo: S(r.photo),
                 xp: N(r.xp), credits: N(r.credits),
                 /* `ticks:` WAS HERE, counted off the document rows. § */
                 /* The address, as the profile keeps it. */

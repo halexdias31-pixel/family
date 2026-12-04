@@ -603,14 +603,6 @@
   ]
  },
  {
-  "name": "priceWearables",
-  "run": true,
-  "handler": "repairShopPrices",
-  "roles": [
-   "admin"
-  ]
- },
- {
   "name": "fillHandles",
   "run": true,
   "handler": "fillHandles",
@@ -1217,10 +1209,6 @@
  },
  {
   "name": "miss-all",
-  "client": true
- },
- {
-  "name": "game-lock",
   "client": true
  },
  {

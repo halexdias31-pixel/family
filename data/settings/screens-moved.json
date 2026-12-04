@@ -60,10 +60,6 @@
   "to": "find:"
  },
  {
-  "screen": "shop",
-  "to": "find:"
- },
- {
   "screen": "site",
   "to": "find:Settings:Site"
  },

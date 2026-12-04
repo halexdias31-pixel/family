@@ -129,8 +129,7 @@ function yearOf(x) {
 }
 /* THE NAME OF AN EXAM SERIES, FROM THE MONTH IT SAT IN. § */
 function seriesOf_(m) {
-  /* `MONTH_NAMES` FROM data.js — this file had TWO private copies of the twelve months and games.js
-     had a third until somebody deleted it with a note saying why. One list, one place. */
+  /* `MONTH_NAMES` FROM data.js — one list, one place. */
   const MONTH = MONTH_NAMES;
   const n = Number(m);
   if (!isFinite(n) || n < 1 || n > MONTH.length) return '';
