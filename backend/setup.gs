@@ -968,9 +968,8 @@ function backupsExpire_() {
     if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
     props.setProperty('VERIFIED_' + m.id, new Date().toISOString());
   });
-  const old = Date.now() - SHARED_SETTINGS.safety.keepDays * DAY_MS_;
   let ss = null;
-  MIGRATIONS.filter(m => (m.backups || []).length && all['VERIFIED_' + m.id] && Date.parse(all['VERIFIED_' + m.id]) < old).forEach(m => {
+  MIGRATIONS.filter(m => (m.backups || []).length && all['VERIFIED_' + m.id] && Date.parse(all['VERIFIED_' + m.id]) < Date.now() - (m.expires || SHARED_SETTINGS.safety.keepDays) * DAY_MS_).forEach(m => {
     ss = ss || read(TAB.people).sheet.getParent();
     m.backups.forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
   });
