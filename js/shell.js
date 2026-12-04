@@ -94,7 +94,7 @@ const facetOwn_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
     : fn ? (typeof self[fn[0]] === 'function' ? (self[fn[0]](x) || {})[fn[1]] : '') : x[c];
   const v = typeof w === 'string' && f.field !== 'kindLabel' ? w.split(',').map(t => t.trim()) : w;
   const l = (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String);
-  const m = f.field === 'subject' ? l.map(t => t.replace(/ [AB]$/, '')) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a thing belongs with the end it was made for) */
+  const m = f.field === 'subject' ? l.map(t => subjectSplit_({ subject: t }).subject) : l; /* Biology A is a spec of Biology, not a subject. because: persons (a thing belongs with the end it was made for) */
   return f.primary && !Array.isArray(w) ? m.slice(0, 1) : m; }; /* a list (a paper's topics) is each of them; a record's own words, its first. because: persons (a person notices only a few things at once) */
 const facetDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field) || { field };
 /* A TOPIC'S PLACE: a value that is a linked topic (js/topic-order.js, tools/topic-order.js) sorts by its concept's place in its web, before
@@ -102,7 +102,7 @@ const facetDef_ = field => (ITEM_KINDS.facets || []).find(f => f.field === field
 const topicAt_ = v => (typeof TOPIC_ORDER === 'object' && TOPIC_ORDER[v]) || null;
 const byTopic_ = (a, b) => { const x = topicAt_(a), y = topicAt_(b); return !x || !y ? (x ? -1 : y ? 1 : 0) : x[0] - y[0] || x[1] - y[1]; };
 /* ONE NAME, ONE CHIP: values that spell the same name (spellKey_: case, spaces, marks) are one answer, said as first met. because: word:word (the site uses each word in one sense only) */
-const facetValues = (items, f) => { const m = new Map(); items.forEach(x => facetOwn_(f, x).forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); return [...m.values()].sort(byTopic_); };
+const facetValues = (items, f) => { const m = new Map(); items.forEach(x => facetOwn_(f, x).forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); const vs = [...m.values()].sort(byTopic_), mo = v => MONTH_NAMES.indexOf(v); return vs.every(v => mo(v) !== -1) ? vs.sort((a, b) => mo(a) - mo(b)) : vs; }; /* months in the calendar's order. because: world */
 const facetWhy_ = () => '';
 /* A RECORD JOINED ONTO OTHERS IS NOT ONE OF THEM (kinds.json `lib.joined`: a paper's fields are joined onto its questions): while any record it
    is joined onto is in view, its own row is their summary, said by the chips, never a card among them. because: word:word (the site uses each word in one sense only), persons */
@@ -116,7 +116,7 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
 const ANY_ = '\u2217';
 const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   return items.filter(x => [...by].every(([fd, vs]) => facetOwn_(facetDef_(fd), x).some(v => vs.has(spellKey_(v))))); };
-const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: anySayAll_(f.field) });
+const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: sayRaw_({ w: 'doesnt-matter' }) }); /* just Does not matter, first in its row (owner, 4 Dec); the path says which. because: should.word */
 /* A FACET'S NAME IS ITS LABEL (kinds.json, already in words at build: "Paper", never the field "Paper id"); the field's words only where it has none. because: should.word */
 const anySay_ = field => { const l = facetDef_(field).label; return (l && ((typeof WORDS_FILE === 'object' && WORDS_FILE[l]) || String(l).replace(/^[a-z]/, c => c.toUpperCase()))) || fieldWords_('', field); };
 const anySayAll_ = field => anySay_(field) + ' · ' + sayRaw_({ w: 'doesnt-matter' }); /* which choice does not matter, so no two read alike. because: should.word */
@@ -170,7 +170,11 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && le
 /* EVERYTHING VISIBLE (owner, 4 Dec: "clicking on pills shouldn't open anything up"): every thing in view is drawn whole, its name, words, every
    field the viewer may see, its people, place, time and done state, and nothing on it opens, expands or moves the view; only the row's
    choices change the screen, and only ticking a task or typing an answer changes a thing. because: should.now+site.form */
-const card_ = (x, same, bare) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
+/* A KIND THAT NAMES ITS CARD'S ONE LINE (kinds.json `card.lines`: a question's number and marks, owner 4 Dec): that line is its heading and
+   no other field is a line; the rest is the book-keeping of the library, never what a learner needs. because: should.now (fewest things) */
+const cardLines_ = x => (((KINDS_()[x.kind] || {}).card) || {}).lines;
+const card_ = (x, same, bare) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+  f = L ? { head: L.map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => b.text).join(' \u00b7 '), when: [] } : cardFace_(x, same, hid), rest = L ? [] : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
      answer, or the pill that says it is done). because: site.form */
@@ -232,7 +236,7 @@ function paint() {
      card there, together, in order. No one-at-a-time stepping, no list. because: should.now+persons */
   /* A PAPER CHOSEN SHOWS ALL ITS QUESTIONS (owner, 4 Dec): with a paper chosen and only a question's place left to choose, every question of it
      is drawn whole under that row; choosing a number narrows to it. because: should.now */
-  const inPaper = !!f && /^(paperSection|qNumber|qPart|qSub|marks)$/.test(f.field) && STUFF.filters.some(x => x.field === 'paperId' && x.value !== ANY_);
+  const inPaper = !!f && /^(paperSection|qNumber|qPart|qSub|marks)$/.test(f.field) && new Set(items.map(x => x.paper_id).filter(v => v != null)).size === 1; /* one paper in view, however it was reached (a paper's name, a 5-a-day's day): its questions show. because: should.now */
   const cards = (f && !inPaper) || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || [];
   learnWords_(shown);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
