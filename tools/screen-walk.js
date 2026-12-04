@@ -380,7 +380,9 @@ async function questionRoute(brk) {
       await pg.waitForFunction(sub => window.__slice === sub, sub, { timeout: 40000, polling: 50 });
       const ok = await pg.evaluate(sub => { const qs = stuffItemsBuild_().filter(x => learnAsk_(x) && x.subject === sub), q = qs.find(x => /^html( lead)?( answer)?( accept)?$/.test(x.lib_has)) || qs[0]; if (!q) return false;
         STUFF.filters.length = 0; STUFF.pick = pickKey_(q); paint(); return true; }, sub);
-      if (!ok) { out.push('answer: no question of ' + sub + ' opens' + at); continue; }
+      const why = ok ? '' : await pg.evaluate(sub => { const i = LEARN.index.slices.findIndex(x => x.subject === sub), rows = (LEARN.slices[i] || {}).rows || [];
+        const all = learnRows_(), mine = all.filter(x => x.subject === sub); return sub + ' slice ' + i + ' rows ' + rows.length + ' kinds ' + [...new Set(rows.map(r => r.kind))] + ' learnRows ' + mine.length + ' asks ' + mine.filter(learnAsk_).length + ' rowSubj ' + [...new Set(rows.slice(0, 50).map(r => r.subject + '/' + r.paper_id))].slice(0, 3) + ' with words ' + rows.filter(r => LEARN.words[learnWire_(r)]).length; }, sub);
+      if (!ok) { out.push('answer: no question of ' + sub + ' opens (' + why + ')' + at); continue; }
       await pg.waitForFunction(() => !!document.querySelector('#s-stuff .ans-box') || !LEARN.flying.size, null, { timeout: 15000, polling: 50 }).catch(() => {});
       const { s, moved } = await settle(pg, posts); n++;
       const a = await pg.evaluate(() => ({ box: !!document.querySelector('#s-stuff article.card .ans-box'), pad: !!document.querySelector('#s-stuff article.card svg.ans-pad') }));
