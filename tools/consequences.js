@@ -304,11 +304,11 @@ const C = {
       if (got !== n || o !== on) out.push(JSON.stringify(c) + ': ' + got + ' parts since start, part ' + o + '; want ' + n + ', ' + on); });
     dkCycleSet_({}); return out.join('; '); })()`),
   /* holds (3 Dec: each thing a person chooses, says they did, or no more wants is one more record; no record is taken away but when the law
-     says it must be): the places in backend/ that take a row away (delRow, deleteRow(s)), outside the self-expiring migration jobs, may only
+     says it must be): the places in backend/ that take a row away (delRow, deleteRow(s)), outside the self-expiring migration jobs and their runner (access-migrate.gs), may only
      fall against main, until each is a record kept with its time (the law's erasure, people.gs, the one that stays). */
   'no-delete-grows': () => { const cp = require('child_process'), re = /\bdelRow\(|\.deleteRows?\(/g, n = s => (noComments(s).match(re) || []).length;
-    const here = ls('backend', /\.gs$/).filter(p => !/access-job-/.test(p)).reduce((t, p) => t + n(rd(p)), 0);
-    let main = here; try { main = cp.execSync('git ls-tree --name-only origin/main backend/', { cwd: ROOT }).toString().split('\n').filter(p => /\.gs$/.test(p) && !/access-job-/.test(p))
+    const here = ls('backend', /\.gs$/).filter(p => !/access-job-|access-migrate/.test(p)).reduce((t, p) => t + n(rd(p)), 0);
+    let main = here; try { main = cp.execSync('git ls-tree --name-only origin/main backend/', { cwd: ROOT }).toString().split('\n').filter(p => /\.gs$/.test(p) && !/access-job-|access-migrate/.test(p))
       .reduce((t, p) => t + n(cp.execSync('git show origin/main:' + p, { cwd: ROOT }).toString()), 0); } catch (e) { /* no main here: no ratchet */ }
     return here > main ? here + ' places take a row away, main has ' + main + ': keep it as a record with its time instead' : ''; },
   'readings-per-block': () => VM().$(`(() => { dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });

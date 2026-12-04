@@ -4,6 +4,4 @@ function optionsFocusTodo_() {
   clearCache();
   return (storeImg_(TAB.items, ['option']).rows || []).filter(r => S(r.kind) === 'option' && S(r.id) !== STORE_MARK && focusListOf_(r) === 'focus');
 }
-function optionsFocus3DecRun_() {
-  return storeDropKinds_(['option'], 'backup_options_focus_3dec', r => focusListOf_(r) === 'focus');
-}
+const optionsFocusJob_ = () => storeDropJob_(['option'], r => focusListOf_(r) === 'focus');

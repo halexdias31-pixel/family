@@ -2,7 +2,6 @@
    next two weeks, from now, is the start of a lesson the owner teaches (same moment; 1 Dec: past ones today count for nothing) is that lesson typed by hand, so it goes; and a note's "was: …" paragraphs
    (old wordings kept as copies) go. Nothing else touched. Backup tab first (the old cell), read back; the size cap; the cell read back; none to
    change is "nothing to do", so a re-run is a no-op. Pure part: docketCopiesPure_. */
-const DK_COPIES_BACKUP = 'backup_docket_copies_30nov';
 function docketCopiesPure_(items, lessonStarts, now) {
   const at = {}, until = dkIso_(lsMin_(S(now).slice(0, ISO_DAY_LEN) + 'T00:00') + 14 * 1440).slice(0, ISO_DAY_LEN), gone = []; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   (lessonStarts || []).forEach(d => { at[S(d).slice(0, ISO_MIN_LEN)] = true; }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
@@ -30,17 +29,5 @@ function docketCopiesPlan_() {
   return { t, me, cell: gone.length || notes ? JSON.stringify(got) : null, gone, notes };
 }
 function proofDocketCopies_() { const p = docketCopiesPlan_(); return p.cell ? p.gone.length + ' typed lesson copy(ies), ' + p.notes + ' note(s) with old wordings' : ''; }
-function docketCopies30NovRun_() {
-  const p = docketCopiesPlan_(), was = S(p.me.todo);
-  if (!p.cell) return 'nothing to do';
-  const cell = todoTidy_(p.cell), said = 'removed ' + p.gone.length + ' typed lesson copy(ies) (' + p.gone.join(', ') + ') and old wordings from ' + p.notes + ' note(s)';
-  const ss = p.t.sheet.getParent(), bk = ss.getSheetByName(DK_COPIES_BACKUP) || ss.insertSheet(DK_COPIES_BACKUP);
-  bk.appendRow([new Date(), was, said]);
-  if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
-  if (cell.length > DOCKET_CELL_MAX) throw new Error('the docket would be over ' + DOCKET_CELL_MAX + ' characters - nothing was saved');
-  if (!setCell(p.t, p.me, 'todo', cell)) throw new Error('the people tab has no todo column - nothing was saved');
-  clearCache();
-  const back = read(TAB.people).rows.find(r => isOwner_(r));
-  if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
-  return said + ' (the old cell in ' + DK_COPIES_BACKUP + ')';
-}
+const docketCopiesJob_ = () => Object.assign(ownerTodoJob_(() => { const p = docketCopiesPlan_(); return p.cell ? JSON.parse(p.cell) : null; }, true),
+  { said: () => 'typed lesson copies and old wordings removed' }); /* a migrate_ job. because: persons (the keeper reads what the job did; sheet rows count from the header, 1) */
