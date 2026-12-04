@@ -18,6 +18,7 @@ function faults(text, plant) {
   if (!/next = f \? oneFacet_\(nextFacets\(items\)/.test(shell) || !/find\(fc => has\.get\(fc\) >= 2\)/.test(shell)) out.push('shell.js: more than the one next facet offered, or a facet of fewer than 2 values');
   if (!/putAny\(g\.end, facet\); rowOf_/.test(shell) || !/rows\.get\(-1\)\.push\(anyPill_/.test(shell)) out.push('shell.js: Doesn\'t matter not once and first');
   if (!/SCHOOL_\.exams\[v\] \|\| v/.test(shell) || (fs.some(f => f.field === 'keystage' && f.school && f.school !== 'cell'))) out.push('level and key stage are two facets for one idea');
+  if (!/f\.field === 'paperId' \? paperSay_\(/.test(shell)) out.push('shell.js: a paper pill packs board, level, month and year into its name');
   const view = p.view != null ? p.view : text('js/view.js');
   if (!/if \(fs\.size > 1 \|\|/.test(view)) out.push('view.js: screen_ builds a second row of choices');
   const parts = p.parts != null ? p.parts : text('js/find-parts.js');
@@ -39,6 +40,7 @@ module.exports = {
     { what: 'Doesn\'t matter last', shell: 'putAny(g.end, facet) f.value !== ANY_) const web = /^(topic| next = f ? oneFacet_(nextFacets(items) find(fc => has.get(fc) >= 2) putAny(g.end, facet); rowOf_ (anyPill_ SCHOOL_.exams[v] || v' },
     { what: 'key stage beside level', shell: 'putAny(g.end, facet) f.value !== ANY_) const web = /^(topic| next = f ? oneFacet_(nextFacets(items) find(fc => has.get(fc) >= 2) putAny(g.end, facet); rowOf_ rows.get(-1).push(anyPill_ ' },
     { what: 'a second row built', view: 'x' },
+    { what: 'paper name packs facets', shell: 'x' },
     { what: 'Q before the number', parts: "name: 'Q' + r.q" },
     { what: 'reply pill without marks', learn: 'x' }],
   fail: 'keep the owner\'s question and narrowing rules',
