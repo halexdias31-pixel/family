@@ -1,4 +1,5 @@
 {
+  "made": "keeper",
   "about": "STATEMENT -> GENERATOR RULES (26 Nov; read by tools/spec-tree.js, the same for every country). Each rule: the `subject` its statements are in, `any` patterns (JavaScript regular expressions, matched case-blind against a statement's text as the reader gives it, tools/spec-read.js) and optional `none` patterns that veto it; a statement any rule matches is taught by that rule's `skills` (ids of data/settings/qgen.json templates). Applied mechanically: no statement is matched by hand. A statement no rule matches is listed in docs/curriculum-gaps.md as having no generator yet, per country, subject and level. Every skill named must be a template (the build fails otherwise).",
   "rules": [
     { "subject": "maths", "any": ["\\border (positive and negative )?(integers|numbers)", "compare and order numbers", "order and compare numbers", "use the symbols =, ≠"], "skills": ["order"] },
