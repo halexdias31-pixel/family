@@ -13,7 +13,7 @@ fs.readdirSync(be).filter(f => f.endsWith('.gs') && allowed.indexOf(f) < 0).forE
   fs.readFileSync(path.join(be, f), 'utf8').split('\n').forEach((line, i) => {
     moved.forEach(k => {
       const tab = ((def[k] || {}).sheet || {}).tab;
-      if (/storeImg_\(\s*TAB\.items/.test(line) && line.indexOf("'" + k + "'") >= 0) bad.push(f + ':' + (i + 1) + ' reads ' + k + ' from the items tab');
+      if (/TAB\.items/.test(line) && line.indexOf("'" + k + "'") >= 0) bad.push(f + ':' + (i + 1) + ' reads ' + k + ' from the items tab');
       if (tab && new RegExp("getSheetByName\\(\\s*['\"]" + tab + "['\"]").test(line)) bad.push(f + ':' + (i + 1) + ' opens the old ' + tab + ' tab');
       if (/data_1/.test(line) && line.indexOf("'" + k + "'") >= 0) bad.push(f + ':' + (i + 1) + ' reads ' + k + "'s items cell");
     });
