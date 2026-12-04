@@ -41,7 +41,7 @@ textarea { field-sizing: content; resize: none; overflow: hidden; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--act); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* the pills. because: site.form */
 cite, [lang$="-Latn"] { font-style: italic; }
-#s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: 0 0 calc(var(--near) * 2); margin: 0; } /* THE PATH KEPT IN SIGHT while the rest scrolls (one scroll). because: site.form */
+#s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: 0 0 calc(var(--near) * 2); margin: 0; z-index: 1; box-shadow: 0 var(--hair) 0 var(--edge); } /* solid, above what scrolls under it, a hair below (owner, 4 Dec) */ /* THE PATH KEPT IN SIGHT while the rest scrolls (one scroll). because: site.form */
 /* A DOCKET ITEM IS A FULL-WIDTH CARD (owner, 4 Dec: items told apart from the path, filled, and the choices, outlined); done, the fill
    alone (no "1 of 1"). because: site.form+persons (see clearly only what stands out) */
 /* THE FOUR TYPES, each told apart and the same within its type (owner, 4 Dec): the path, small filled pills; the choices, outlined pills;
