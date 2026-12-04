@@ -142,13 +142,13 @@ function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => ((KINDS_(
 const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
 /* ONLY THE NEXT FACET (owner, 4 Dec: Library › Maths showed four facets' rows at once): the path, then one row of the next facet's values,
    the first in the door order (facetOrder_) whose real values are two or more; never a facet with fewer. A fixed order, not a score: the site
-   chooses nothing for the person. because: site.form+should.now */
+   chooses nothing for the person. because: site.facet+should.now */
 const oneFacet_ = (next, items) => { const has = new Map(); next.forEach(g => g.forEach(c => has.set(c.facet, (has.get(c.facet) || 0) + c.values.length)));
   const first = [...has.keys()].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).find(fc => has.get(fc) >= 2);
   return next.map(g => Object.assign(g.filter(c => c.facet === first), { end: g.end })).filter(g => g.length); };
 function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? oneFacet_(nextFacets(items), items) : [];
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
-  /* ONE DOESN'T MATTER, ALWAYS FIRST (owner, 4 Dec): the row's one facet has exactly one, before its values. because: should.still+site.form */
+  /* ONE DOESN'T MATTER, ALWAYS FIRST (owner, 4 Dec): the row's one facet has exactly one, before its values. because: should.still+site.form+site.facet */
   const putAny = (e, facet) => (rows.get(-1) || rows.set(-1, []).get(-1)).length || rows.get(-1).push(anyPill_(facet));
   next.forEach(g => g.forEach(({ facet, values }) => { if (facet.field !== 'kindLabel' && facet.field !== 'kindEnd') putAny(g.end, facet); rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some.forEach(v => put(g.end, filterPill_(all, facet, v))); }));
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a facet already chosen is offered beside the next
