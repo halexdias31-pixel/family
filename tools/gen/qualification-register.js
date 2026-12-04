@@ -13,7 +13,7 @@ function subjectOf(title) {
     .replace(/\s+/g, ' ').trim();
 }
 async function shape(c) {
-  const TYPES = c.types, OFF_LADDER = c.offLadder;
+  const TYPES = c.types.split('; '), OFF_LADDER = c.offLadder.map(o => ({ subject: o.subject, source: o.source }));
   const subjects = {};
   for (const type of TYPES) {
     for (let page = 1; ; page++) {

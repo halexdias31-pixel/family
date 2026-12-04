@@ -373,23 +373,23 @@
        "data/settings/subjects-register.json": {
          "shape": "qualification-register",
          "url": "https://register-api.ofqual.gov.uk/api/Qualifications",
-         "types": [
-           "GCSE (9 to 1)",
-           "GCE A Level",
-           "GCE AS Level"
-         ],
          "availability": "Available to learners",
+         "because": "world:dfe",
+         "types": "GCSE (9 to 1); GCE A Level; GCE AS Level",
          "ladder": "https://www.gov.uk/api/content/government/collections/national-curriculum",
          "offLadder": [
            {
+             "because": "world:dfe",
              "subject": "Driving Theory",
              "source": "DVSA (gov.uk/theory-test): outside school"
            },
            {
+             "because": "world:dfe",
              "subject": "Verbal Reasoning",
              "source": "11+ test publishers' public specifications (GL Assessment, CEM)"
            },
            {
+             "because": "world:dfe",
              "subject": "Non-verbal Reasoning",
              "source": "11+ test publishers' public specifications (GL Assessment, CEM)"
            }
@@ -399,6 +399,7 @@
        "data/settings/curriculum/uk/sources/*.tsv": {
          "shape": "pdf-text",
          "country": "uk",
+         "because": "world:dfe",
          "says": "each government PDF the manifest lists, stored as its text with its type and its sha256"
        }
      }
@@ -576,50 +577,56 @@
          "shape": "council-pages",
          "every": "build",
          "url": "https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv",
+         "because": "persons: England now, another GSS letter joins when a person is there; a most common date needs more than two councils to agree; the slots are the term dates most places in one law say",
          "service": "36",
          "countries": [
            "E"
          ],
          "min": 3,
          "slots": [
-           [
-             "10-10",
-             "11-05",
-             4,
-             21
-           ],
-           [
-             "12-10",
-             "12-31",
-             9,
-             21
-           ],
-           [
-             "02-01",
-             "02-28",
-             4,
-             21
-           ],
-           [
-             "03-15",
-             "04-25",
-             9,
-             21
-           ],
-           [
-             "05-20",
-             "06-10",
-             4,
-             21
-           ],
-           [
-             "07-10",
-             "08-05",
-             28,
-             56
-           ]
+           {
+             "because": "persons",
+             "from": "10-10",
+             "to": "11-05",
+             "fewest": 4,
+             "most": 21
+           },
+           {
+             "because": "persons",
+             "from": "12-10",
+             "to": "12-31",
+             "fewest": 9,
+             "most": 21
+           },
+           {
+             "because": "persons",
+             "from": "02-01",
+             "to": "02-28",
+             "fewest": 4,
+             "most": 21
+           },
+           {
+             "because": "persons",
+             "from": "03-15",
+             "to": "04-25",
+             "fewest": 9,
+             "most": 21
+           },
+           {
+             "because": "persons",
+             "from": "05-20",
+             "to": "06-10",
+             "fewest": 4,
+             "most": 21
+           },
+           {
+             "because": "persons",
+             "from": "07-10",
+             "to": "08-05",
+             "fewest": 28,
+             "most": 56
+           }
          ],
-         "because": "persons: England now, another GSS letter joins when a person is there; a most common date needs more than two councils to agree; the slots are the term dates most places in one law say",
          "says": "GOV.UK Local Links Manager: every council's own page for LGSL 36 (school term and holiday dates); per year and break the most common dates across councils"
        }
      }
