@@ -17,7 +17,7 @@ function proofBookAtOnce_() {
   const n = bookNowTodo_().length, m = n ? 0 : bookNowJobs_().length;
   return n ? n + ' event(s) still with an old booking move' : m ? m + ' booked job(s) still unconfirmed' : '';
 }
-/* a migrate_ job over the events log and the jobs tab. because: should.oneway */
+/* a migrate_ job over the events log and the jobs tab. */
 const bookAtOnceJob_ = () => ({ said: l => l.length + ' old booking move(s) or unconfirmed job(s) now Book, Cancel or active', parts: [
   { tab: TAB.events, from: () => bookNowTodo_().map(x => x.row), to: r => ({ action: BOOK_NOW_OLD()[S(r.action)] }) },
   { tab: TAB.jobs, from: () => bookNowJobs_().map(x => x.row), to: () => ({ status: 'active' }) }] });

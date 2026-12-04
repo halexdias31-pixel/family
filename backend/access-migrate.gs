@@ -15,7 +15,7 @@ function migrateKey_(row) {
   return S(row && (row.id || (k && row[k]))) || S(row && row._row);
 }
 function migrateCells_(t, row) { return JSON.stringify((t.headers || Object.keys(row).filter(h => h[0] !== '_')).map(h => (row[h] instanceof Date ? row[h].getTime() : S(row[h])))); }
-/* EACH CELL'S SIZE CAP, said once (the docket cell and the lessons cell). because: should.once */
+/* EACH CELL'S SIZE CAP, said once (the docket cell and the lessons cell). */
 const MIGRATE_CAP_ = () => ({ todo: DOCKET_CELL_MAX, lessons: LESSONS_CELL_MAX });
 function migrate_(job) {
   clearCache();
@@ -43,7 +43,7 @@ function migrate_(job) {
   if (!lines.every(v => now.indexOf(keyOf(v)) !== -1)) throw new Error('the backup did not read back - nothing changed');
   const cap = MIGRATE_CAP_(), left = [];
   list.forEach(x => (x.f || []).forEach(k => { if (cap[k] && S(x.set[k]).length > cap[k]) throw new Error('a ' + k + ' cell would be over ' + cap[k] + ' characters - nothing was saved'); }));
-  /* THE WRITE, under the lock. because: should.safe */
+  /* THE WRITE, under the lock. */
   /* WHAT IS MADE FROM A ROW goes through the site's own path, which takes the lock itself. */
   list.filter(x => x.make).forEach(x => { const why = x.p.make(x.row); if (why) left.push(migrateKey_(x.row) + ': ' + why); });
   withWriteLock_(() => {

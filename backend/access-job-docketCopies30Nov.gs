@@ -30,4 +30,4 @@ function docketCopiesPlan_() {
 }
 function proofDocketCopies_() { const p = docketCopiesPlan_(); return p.cell ? p.gone.length + ' typed lesson copy(ies), ' + p.notes + ' note(s) with old wordings' : ''; }
 const docketCopiesJob_ = () => Object.assign(ownerTodoJob_(() => { const p = docketCopiesPlan_(); return p.cell ? JSON.parse(p.cell) : null; }, true),
-  { said: () => 'typed lesson copies and old wordings removed' }); /* a migrate_ job. because: should.oneway */
+  { said: () => 'typed lesson copies and old wordings removed' }); /* a migrate_ job. */

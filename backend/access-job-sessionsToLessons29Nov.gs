@@ -1,5 +1,5 @@
 /* because: word:derive (session rows moved onto lessons, said once, oldest row first) */
-/* a migrate_ job: each session row not yet a lesson is backed up whole, then made a lesson by the site's own path; the rows stay. because: should.oneway */
+/* a migrate_ job: each session row not yet a lesson is backed up whole, then made a lesson by the site's own path; the rows stay. */
 const sessionsToLessonsJob_ = () => ({ tab: TAB.items, kinds: ['session'], said: l => l.length + ' lesson(s) from the session rows (the rows kept)',
   from: img => { if (!img.sheet) throw new Error('no items tab'); const moved = {};
     read(TAB.people).rows.forEach(r => lessonsOfRow_(r).forEach(ls => { if (S(ls.fromSession)) moved[S(ls.fromSession)] = true; }));

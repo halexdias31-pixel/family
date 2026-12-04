@@ -1,4 +1,4 @@
-/* A migrate_ JOB ON THE OWNER'S TODO CELL: `edit(got)` returns the new cell's object, or null for nothing to do. because: should.oneway */
+/* A migrate_ JOB ON THE OWNER'S TODO CELL: `edit(got)` returns the new cell's object, or null for nothing to do. */
 function ownerTodoJob_(edit, tidy) {
   return { tab: TAB.people, from: t => { const me = t.rows.find(r => isOwner_(r)); if (!me) throw new Error('no owner found'); return [me]; },
     to: row => { let got = null; try { got = JSON.parse(S(row.todo)); } catch (e) { got = null; }
