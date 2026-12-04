@@ -24,7 +24,7 @@ function tdBankHolidays_(y) {
     .map(([d, n]) => [iso(d), n]).sort((p, q) => (p[0] < q[0] ? -1 : 1));
 }
 /* ---------- TERM DATES (491): THE YEAR AS INTERVALS — terms, half-terms and holidays, each with its real first and last day ---------- */
-/* THE MAINSTREAM DATES (owner, 2 Dec): the date most councils of the country publish for each break, read in the build by tools/term-dates.js
+/* THE MAINSTREAM DATES (owner, 2 Dec): the date most councils of the country publish for each break, read in the build by tools/gen.js (its card, world:gov-uk)
    (SHARED_SETTINGS.termDates, by GSS country letter; E England). A break runs from the day after the last school day to the day before the next;
    a term fills the days between. A year the councils have not yet published (or its summer before) gives null: no guessed dates. because: persons (the term dates most places in one law say) */
 function tdYear_(y, country) {
