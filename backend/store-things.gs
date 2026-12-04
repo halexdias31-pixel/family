@@ -9,17 +9,6 @@ const THINGS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
 /* because: site.holds (each thing the site holds, moved one kind at a time) */
 function thingsMove_() { return ['fav_link', 'venue', 'product', 'holiday', 'spotlight', 'favourite', 'qualification', 'record', 'report', 'booking', 'receipt', 'family_link', 'setting', 'price_rule', 'work_file', 'push_token', 'application', 'promo_code', 'exam', 'post', 'herd_question', 'room', 'comment', 'trip', 'answer', 'library_card', 'client_error', 'fact', 'partner', 'exercise', 'task', 'drive_area', 'archive', 'alert', 'song', 'media', 'film', 'hire', 'person', 'tutor', 'option', 'food', 'term']; }
 function thingsJob_(k) { return 'things-' + k; }
-let THINGS_ON_ = null;
-/* WHETHER A GROUP OF KINDS IS READ FROM THINGS: every one moved in the code and its move proven on the Ledger. */
-function thingsOn_(kinds) {
-  if (!THINGS_ON_) {
-    THINGS_ON_ = {};
-    let p = {};
-    try { p = PropertiesService.getScriptProperties().getProperties() || {}; } catch (err) { p = {}; }
-    thingsMove_().forEach(k => { THINGS_ON_[k] = !!p['MIGRATED_' + thingsJob_(k)]; });
-  }
-  return kinds.length > 0 && kinds.every(k => THINGS_ON_[k]);
-}
 const thingShape_ = k => thingShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a things row: its id, and its fields split into the cells. */
 function thingPut_(img, item, kind, d) { setCells(img, item, thingCells_(thingShape_(kind), d)); }

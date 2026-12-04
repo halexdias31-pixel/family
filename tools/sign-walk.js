@@ -39,6 +39,12 @@ async function walk(leave, brk) {
 
 /* SIGNED IN, THE HOME PAINTS (owner, 2 Dec: signed in he saw only "Sign out", and a right PIN never left the keypad: paint threw).
    As admin, paint() must run without throwing and show the first question; then, signed out, a right PIN must leave the keypad. */
+/* SIGNED IN, THE PATH IS [@f.] [handle] (owner, 4 Dec): one "@f." on the page, the handle filled on the path, never among the next choices. because: site.form */
+const pathSays_ = () => { const vis = e => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) if (x.hidden || x.classList.contains('hidden')) return false; return true; };
+  const marks = [...document.querySelectorAll('.logo, .pill, button')].filter(e => vis(e) && e.textContent.trim() === '@f.').length;
+  const row = document.querySelector('#s-stuff p.chips'), on = row ? [...row.querySelectorAll('.logo, [aria-pressed="true"]')].map(e => e.textContent.trim()) : [];
+  const h = USER && '@' + USER.handle, rows = [...document.querySelectorAll('#s-stuff button:not([aria-pressed="true"])')].filter(b => b.textContent.trim() === h);
+  return marks !== 1 ? marks + ' "@f." on the page' : JSON.stringify(on) !== JSON.stringify(['@f.', h]) ? 'the path is [' + on.join(', ') + '], not [@f., ' + h + ']' : rows.length ? 'the handle is a next choice' : ''; };
 async function home(brk) {
   const bad = [];
   let pg = await SB.open({ as: 'admin' });
@@ -47,6 +53,7 @@ async function home(brk) {
     const r = await pg.evaluate(() => { try { paint(); } catch (e) { return 'paint threw: ' + e.message; }
       return document.querySelector('#s-stuff .chips [data-do="filter"]') ? '' : 'no first question on the signed-in home'; });
     if (r) bad.push('signed in as admin: ' + r);
+    const p = await pg.evaluate(pathSays_); if (p) bad.push('signed in: ' + p);
   } finally { await pg.close(); }
   const U = SB.USERS.admin;
   pg = await SB.open({ as: 'none', ready, answer: q => (q && q.action === 'verifyLogin' ? (q.probe ? { success: false, probe: true, known: true } : Object.assign({ success: true }, U, { user: U })) : null) });
@@ -62,6 +69,7 @@ async function home(brk) {
     await pg.waitForTimeout(1500);
     const r = await pg.evaluate(() => (document.querySelector('[data-do="sign-digit"]') ? 'a right PIN left the keypad on screen' : document.querySelector('#s-stuff .chips [data-do="filter"]') ? '' : 'a right PIN reached no first question'));
     if (r) bad.push('signing in: ' + r);
+    const p = await pg.evaluate(pathSays_); if (p) bad.push('signed in: ' + p);
   } catch (e) { bad.push('signing in: ' + String(e.message || e).split('\n')[0]); } finally { await pg.close(); }
   return bad;
 }
@@ -77,6 +85,9 @@ async function run() {
     const bad = await look(() => { signWho_ = () => {}; });
     const hb = await home(() => { const p = paint; paint = () => { p(); throw new Error('broken paint'); }; });
     if (!hb.length) throw new Error('sign-walk --prove: a throwing home paint was not caught');
+    const hp = await home(() => { const p = paint; paint = () => { p(); const b = document.querySelector('#s-stuff [data-do="signout"][aria-pressed="true"]'); if (b) b.removeAttribute('aria-pressed'); }; });
+    if (!hp.some(b => /signed in: /.test(b))) throw new Error('sign-walk --prove: the handle off the path was not caught');
+    console.log('sign-walk --prove: the handle off the path caught — ' + hp.find(b => /signed in: /.test(b)));
     await SB.done();
     if (!bad.length) throw new Error('sign-walk --prove: a dead name box was not caught');
     console.log('sign-walk --prove: a dead name box caught — ' + bad[0]); return;

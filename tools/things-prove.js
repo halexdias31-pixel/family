@@ -26,6 +26,8 @@ const o1 = once([{ id: 'a', v: 1 }, { id: 'a', v: 1 }, { id: '', v: 2 }, { id: '
 if (o1.rows.length !== 3 || o1.clash.length || o2.clash.join() !== 'a') bad.push('thingsOnce_ does not keep one row per id');
 if (!/thingsOnce_\(mine/.test(core)) bad.push('core.gs storeRead_ does not read things one row per id');
 if (!/t\.moved\.th && id && t\.rows\.some/.test(core)) bad.push('core.gs storeAdd_ does not refuse an id already in things');
+/* THE OLD READ PATH IS GONE: the store (core.gs) never reads an items cell or the items tab. */
+if (/data_1|TAB\.items/.test(core)) bad.push('core.gs still reads the items tab');
 if (bad.length) { console.error('things-prove: a moved kind is read from its old place:\n' + bad.join('\n')); process.exit(1); }
 console.log('things-prove: ' + moved.length + ' kind(s) moved (' + moved.join(', ') + '); none read from its old place');
 // @check
