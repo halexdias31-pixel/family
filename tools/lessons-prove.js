@@ -2,7 +2,7 @@
    move job (access-job-*.gs) and the store's own until-the-switch branch (store-lessons.gs) reads a person's `lessons` cell; the booking post
    paths write only through the store (lessonPut_, placePut_), whose things branch is the one make-a-thing write (store-things.gs thingWrite_),
    so there is no separate booking write path; and a lesson, its agreement and a place read back from their things rows exactly.
-   because: should.true+site.holds */
+   because: should.once (each fact in one place) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const be = path.join(__dirname, '..', 'backend'), bad = [];

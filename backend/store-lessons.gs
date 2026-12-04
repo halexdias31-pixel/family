@@ -49,7 +49,7 @@ function placeThingPure_(p, owner) {
 }
 function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = thingJson_(r.words); if (w !== undefined) o.name = w; return o; }
 /* THE SAME, whatever the order of keys. */
-const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); }; // because: should.safe (a move proven value by value)
+const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); }; // because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops)
 
 /* THE KINDS THIS STORE HOLDS: those its writers make. */
 const LESSON_KINDS = lessonThingsPure_({ agreement: {} }, []).concat([placeThingPure_({})]).map(c => c.kind);
