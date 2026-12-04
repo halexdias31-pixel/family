@@ -1,4 +1,4 @@
-/* @family. — js/find-parts-numerals.js A PART'S NAME, THE PAPER'S ID AND THE ORDER OF A QUESTION'S PARTS: a piece of find-parts.js (found by the glob; backend/files.json takes js/find-parts*.js). because: should.auto (the glob finds each piece, not a person) */
+/* @family. — js/find-parts-numerals.js A PART'S NAME, THE PAPER'S ID AND THE ORDER OF A QUESTION'S PARTS: a piece of find-parts.js (found by the glob; backend/files.json takes js/find-parts*.js). because: should.once (the glob finds each piece, not a person) */
 /* ---------- WHAT A PART IS CALLED § */
 /* WHOLE NUMERAL FIRST, so "iv" is four and not letter i followed by v. Trying letter-then-numeral
    first would match that greedily and be wrong on exactly the parts nobody checks. */

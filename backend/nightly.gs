@@ -5,7 +5,7 @@
    05:00; the last, 21:00–05:00, his night). SHARED_SETTINGS.keeperDay holds the parts tools/keeper-day.js derives from settings.json keeperDay.
    The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts. */
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
-/* because: should.auto (every nightly job found by name, no hand list) */
+/* because: should.once (every nightly job found by name, no hand list) */
 function nightlyJobs_() { return Object.keys(globalThis).filter(k => /Nightly$/.test(k) && typeof globalThis[k] === 'function').sort(); } /* every top-level *Nightly function, A–Z (the backup first) */
 /* because: keeper (his night is one of his day parts, derived, never typed) */
 /* the keeper's settled way (data/settings/settings.json choices): choices:copy-time. because: keeper */
@@ -124,8 +124,8 @@ function alarm_(what) {
 function alarmFlush() {
   try { quotaToday_(); } catch (err) { /* the hourly look at today's pace must not stop the batch */ }
   /* THE ADMIN-LOAD JOBS, EACH HOUR BY THEMSELVES (owner, 3 Dec: nothing waits on his page load): the one-off jobs (autoMigrate_, each
-     backup-first and self-expiring as on a load) and the keep-booked ones (the docket and booking inboxes) run here too. because: should.auto */
-  try { setupWork_(); } catch (err) { Logger.log('hourly setup: ' + err); } // because: should.auto (a failed run says why by itself)
+     backup-first and self-expiring as on a load) and the keep-booked ones (the docket and booking inboxes) run here too. because: should.once */
+  try { setupWork_(); } catch (err) { Logger.log('hourly setup: ' + err); } // because: should.once (a failed run says why by itself)
   const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
   if (!q.length || !to) return null;
   if (!alert_(null, 'keeper', { to: to, name: null, email: () => ({ subject: text_(q.length === 1 ? 'mail-alarm-subject-one' : 'mail-alarm-subject-many', { brand: BRAND_NAME, n: q.length }), lines: emailLines_(text_('mail-alarm-body', { list: q.join('\n') })) }) }).email) return null; // the keeper's alarm, its words as before. because: should.private

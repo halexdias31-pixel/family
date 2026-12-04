@@ -230,7 +230,7 @@
     "ao": "ks == 4 ? ' Assessment objectives: AO1: Identify and interpret explicit and implicit information and ideas; Select and synthesise evidence from different texts AO2: Explain, comment on and analyse how writers use language and structure to achieve effects and influence readers, using relevant subject terminology to support their views AO3: Compare writers’ ideas and perspectives, as well as how these are conveyed, across two or more texts AO4: Evaluate texts critically and support this with appropriate textual references' : ''"
    },
    "text": "Read this passage from {title}: “{p}” Your task: {stmt}.",
-   "key": "Marked by the tutor against the statement this task practises: {stmt}.{ao}"
+   "key": "The statement this task practises: {stmt}.{ao}"
   },
   {
    "id": "en-task-write",
@@ -250,7 +250,7 @@
     "ao": "ks == 4 ? ' Assessment objectives: AO5: Communicate clearly, effectively and imaginatively, selecting and adapting tone, style and register for different forms, purposes and audiences; Organise information and ideas, using structural and grammatical features to support coherence and cohesion of texts AO6: Candidates must use a range of vocabulary and sentence structures for clarity, purpose and effect, with accurate spelling and punctuation.' : ''"
    },
    "text": "Your writing task: {stmt}. Use this passage from {title} as your starting point: “{p}”",
-   "key": "Marked by the tutor against the statement this task practises: {stmt}.{ao}"
+   "key": "The statement this task practises: {stmt}.{ao}"
   },
   {
    "id": "en-task-speak",
@@ -270,7 +270,7 @@
     "ao": "ks == 4 ? ' Assessment objectives: AO7: Demonstrate presentation skills in a formal setting AO8: Listen and respond appropriately to spoken language, including to questions and feedback to presentations AO9: Use spoken Standard English effectively in speeches and presentations.' : ''"
    },
    "text": "Spoken task (say it aloud to your tutor, or record it): {stmt}. Starting point, a passage from {title}: “{p}”",
-   "key": "Marked by the tutor against the statement this task practises: {stmt}.{ao}"
+   "key": "The statement this task practises: {stmt}.{ao}"
   },
   {
    "id": "en-copy-draw",
@@ -288,7 +288,7 @@
     "s": "pick(i, 'There is no doubt whatever about that.|Elizabeth again, and more seriously assured her of its truth.|The sisters were both attired in spotless white.|I opened the door, passed out, shut it softly.|Don’t you tell no more of ’em, Pip.|Next day I set myself to get the boat.|She looked at me with a quick, questioning smile.|At last he summed up his opinion.|They laughed again at my broken sentences.|It is impossible to stop them.')"
    },
    "text": "Handwriting: copy this sentence on the pad, in your best handwriting. “{s}”",
-   "key": "Marked by the tutor against the statement this task practises: {stmt}."
+   "key": "The statement this task practises: {stmt}."
   },
   {
    "id": "en-term",

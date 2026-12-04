@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — js/ in index.html's order -> bundle/*.js because: should.auto (made by code, not a person) */
+/* @step fast — js/ in index.html's order -> bundle/*.js because: should.once (made by code, not a person) */
 /* @family. — tools/bundle.js ONE FILE PER BATCH, SO A RETURN VISIT RE-ASKS 3 URLS, NOT ~56 (owner, 12 Nov, history 1211). */
 /* Concatenates js/ in index.html's FILES order into bundle/first.js (EAGER), bundle/later.js (LATER less LAZY) and bundle/lazy.js (LAZY); OFF never. And style.css -> style.min.css. */
 /* The js/ files stay the source; edit those. tools/build.js runs this after the generators. */
@@ -120,17 +120,18 @@ function fills(src) {
 function scale() {
   const src = CSS.cssSrc();
   const num = k => { const m = src.match(new RegExp('--' + k + ':\\s*([\\d.]+)')); if (!m) throw new Error('style.css has no --' + k); return +m[1]; };
-  const base = num('base'), ratio = num('ratio'), finger = num('finger'), instant = num('instant');
   const open = '/* generated:scale', close = '/* end generated:scale */';
   const a = src.indexOf(open), z = src.indexOf(close);
   if (a < 0 || z < 0) throw new Error('style.css has no generated:scale block');
   const head = src.indexOf('*/', a) + 2, rest = src.slice(0, a) + src.slice(z);
   const step = s => s[0] === 'm' ? -+s.slice(1) : +s, round = x => +x.toFixed(4);
+  /* the scale's roots are asked for only when a step of theirs is used (the one set of looks uses none). */
+  const base = () => num('base'), ratio = () => num('ratio'), finger = () => num('finger'), instant = () => num('instant');
   const used = k => [...new Set([...rest.matchAll(new RegExp('var\\(--' + k + '(m?\\d+)\\)', 'g'))].map(m => m[1]))].sort((p, q) => step(p) - step(q));
   const lines = [
-    ...used('u').map(s => `  --u${s}: ${round(base * Math.pow(ratio, step(s)))}rem;`),
-    ...used('f').map(s => `  --f${s}: ${round(finger * Math.pow(ratio, step(s)))}px;`),
-    ...used('t').map(s => `  --t${s}: ${Math.round(instant * Math.pow(ratio, step(s)))}ms;`),
+    ...used('u').map(s => `  --u${s}: ${round(base() * Math.pow(ratio(), step(s)))}rem;`),
+    ...used('f').map(s => `  --f${s}: ${round(finger() * Math.pow(ratio(), step(s)))}px;`),
+    ...used('t').map(s => `  --t${s}: ${Math.round(instant() * Math.pow(ratio(), step(s)))}ms;`),
     ...greys(rest),
     ...fills(rest),
   ];

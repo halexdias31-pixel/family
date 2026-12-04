@@ -21,7 +21,7 @@ function review(base) {
   const files = sh(`git diff --name-only --diff-filter=AM ${base} HEAD -- js backend css data/settings`).trim().split('\n')
     .filter(f => /\.(js|gs|css|json)$/.test(f) && !/(^|\/)(words|axioms|sources)\.json$/.test(f));
   const out = [];
-  /* A LINE MOVED AS IT STANDS (a file split in pieces) is not new: it was reviewed where it stood. Every line the diff takes out, trimmed. because: should.auto */
+  /* A LINE MOVED AS IT STANDS (a file split in pieces) is not new: it was reviewed where it stood. Every line the diff takes out, trimmed. because: should.once */
   const removed = new Set(sh(`git diff -U0 ${base} HEAD -- js backend css data/settings`).split('\n')
     .filter(d => d.startsWith('-') && !d.startsWith('---')).map(d => d.slice(1).trim()).filter(Boolean));
   for (const f of files) {

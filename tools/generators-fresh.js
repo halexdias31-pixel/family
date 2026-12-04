@@ -2,7 +2,7 @@
 /* @family. — tools/generators-fresh.js THE GENERATORS STILL RUN, AND WHAT THEY MADE IS STORED (4 Dec: a shape change in the definitions broke
    spec-tree and gen-questions for days, silently, as neither ran in CI). Runs the generated questions in memory (tools/gen-questions.js's
    own steps, nothing written) and the spec tree (tools/spec-tree.js --hash); fails if either throws, or if data/questions.json is not what
-   the generator makes now (regenerate: node tools/spec-tree.js && node tools/gen-questions.js). because: should.true */
+   the generator makes now (regenerate: node tools/spec-tree.js && node tools/gen-questions.js). because: should.once */
 'use strict';
 const { main } = require('./lib/gen.js');
 function run() {
