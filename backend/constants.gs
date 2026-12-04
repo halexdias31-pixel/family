@@ -141,7 +141,7 @@ const SITE_URL = "https://halexdias31-pixel.github.io/family/";
 const TAB = {
   people: 'people', qualifications: 'qualifications', library_cards: 'library_cards',
   venues: 'venues', jobs: 'jobs', events: 'events', terms: 'terms',
-  shop: 'shop', pricing: 'pricing',
+  pricing: 'pricing',
   config: 'config', options: 'options', trips: 'trips', rooms: 'rooms',
   promo_codes: 'promo_codes',
   exams: 'exams',
@@ -346,11 +346,10 @@ const LIBRARY_FIELD = /^lib\d+_(name|no|pin)$/;
 const PHOTO_FIELDS = ['photos'];
 const PHOTO_FIELD = /^photos$/;
 
-/* ---------- YOUR PICTURE CAN BE ONE OF OURS, OR YOUR OWN FIGURE § */
+/* ---------- YOUR PICTURE CAN BE ONE OF OURS § */
 /* OURS ARE data/settings/default-pictures.json, as SHARED_SETTINGS.pictures (cards-gen); js/links.js PFP_ART draws each. */
 const PFP_PICTURES = SHARED_SETTINGS.pictures;
-const PFP_AVATAR = 'pfp:avatar';
-const PFP_CHOICES = [PFP_AVATAR].concat(PFP_PICTURES.map(p => 'pfp:' + p));
+const PFP_CHOICES = PFP_PICTURES.map(p => 'pfp:' + p);
 
 /* ---------- THE QUALIFICATIONS: ONE FIELD, NO LIMIT (owner, 2 Dec: no limits) — a JSON list, each {subject, level, board, grade, received, teach, spec};
    kept as rows of the `qualifications` tab (qualsIn/qualsOut in core.gs). */
@@ -386,7 +385,7 @@ const DOB_FIELD = /^dob_[dmy]$/;
 /* ---------- AND THE COLUMNS THAT ARE EDITED AS A DATE PICKER RATHER THAN AS TEXT § */
 const DATE_COLS = KIND_PAGES.person.groups.dates;
 /* ---------- NINE TILL NINE, THE SAME SPAN AS THE BOOKING GRID (owner, 11 Nov; codes extended, never renumbered) § */
-/* the keeper's settled way (data/settings/choices.json): choices:day-parts. because: keeper */
+/* the keeper's settled way (data/settings/settings.json choices): choices:day-parts. because: keeper */
 const AVAIL_HOURS = Array.from({ length: 24 }, (_, h) => h); // because: world (owner, 2 Dec: any hour of the day is bookable; each thing is in a place at a time)
 
 /* ---------- PEOPLE --------------------------------------------------------------------------- */
@@ -495,51 +494,6 @@ const BRAND_NAME = '@family.';
 /* ---------- THE SHEET'S WORDS AND THE APP'S WORDS § */
 const ROLE_TO_APP = Object.fromEntries(ROLE_IDS.filter(r => ROLES_.ids[r].app).map(r => [r, ROLES_.ids[r].app]));
 const ROLE_FROM_APP = Object.fromEntries(ROLE_IDS.filter(r => ROLES_.ids[r].app).map(r => [ROLES_.ids[r].app, r]));
-
-/* ---------- AVATARS § */
-const AVATAR_ITEMS = [
-  // --- free ---
-  { id: 'none',      slot: 'headwear',  name: 'Nothing',    free: true },
-  { id: 'none',      slot: 'faceware',  name: 'Nothing',    free: true },
-  { id: 'none',      slot: 'shoulders', name: 'Nothing',    free: true },
-  { id: 'none',      slot: 'handheld',  name: 'Nothing',    free: true },
-  { id: 'plain',     slot: 'legs',      name: 'Plain',      free: true },
-  { id: 'crop',      slot: 'hair',      name: 'Cropped',    free: true },
-
-  /* hairstyles. The SHAPE is the item; the colour is free and set in the profile, so four styles across eight colours is thirty-two looks from four purchases. § */
-  { id: 'fringe',    slot: 'hair',      name: 'Fringe',     level: 1 },
-  { id: 'long',      slot: 'hair',      name: 'Long hair',  level: 3 },
-  { id: 'bunches',   slot: 'hair',      name: 'Bunches',    cost: 15 },
-  { id: 'curls',     slot: 'hair',      name: 'Curls',      cost: 20 },
-  { id: 'mohawk',    slot: 'hair',      name: 'Mohawk',     level: 6 },
-
-  // --- headwear ---
-  { id: 'cap',       slot: 'headwear',  name: 'Cap',        level: 2 },
-  { id: 'beanie',    slot: 'headwear',  name: 'Beanie',     cost: 20 },
-  { id: 'headband',  slot: 'headwear',  name: 'Headband',   level: 4 },
-  { id: 'crown',     slot: 'headwear',  name: 'Crown',      level: 10 },
-
-  // --- faceware ---
-  { id: 'glasses',   slot: 'faceware',  name: 'Glasses',    level: 1 },
-  { id: 'shades',    slot: 'faceware',  name: 'Shades',     cost: 15 },
-  { id: 'goggles',   slot: 'faceware',  name: 'Goggles',    level: 5 },
-
-  // --- shoulders ---
-  { id: 'scarf',     slot: 'shoulders', name: 'Scarf',      level: 2 },
-  { id: 'backpack',  slot: 'shoulders', name: 'Backpack',   cost: 30 },
-  { id: 'cape',      slot: 'shoulders', name: 'Cape',       level: 8 },
-
-  // --- handheld ---
-  { id: 'book',      slot: 'handheld',  name: 'Book',       level: 1 },
-  { id: 'racket',    slot: 'handheld',  name: 'Racket',     level: 3 },
-  { id: 'ball',      slot: 'handheld',  name: 'Football',   cost: 25 },
-  { id: 'wand',      slot: 'handheld',  name: 'Wand',       cost: 40 },
-
-  // --- legs ---
-  { id: 'shorts',    slot: 'legs',      name: 'Shorts',     level: 2 },
-  { id: 'jeans',     slot: 'legs',      name: 'Jeans',      level: 3 },
-  { id: 'skirt',     slot: 'legs',      name: 'Skirt',      level: 3 },
-];
 
 /* ---------- THE FOUR FIELDS THAT ARE THE QUOTE § */
 /* THE PROFILE FIELD GROUPS ARE kinds/person.json `groups` (KIND_PAGES, cards-gen.gs); none is typed here. because: word:derive (least work: a copy is work that helps nobody) */

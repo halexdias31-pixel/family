@@ -364,9 +364,6 @@
   "?run=seedOptions": [
    "admin"
   ],
-  "?run=priceWearables": [
-   "admin"
-  ],
   "?run=fillHandles": [
    "admin"
   ],
@@ -471,12 +468,6 @@
   "practical:delete": [],
   "project:delete": [],
   "library:read": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "shop:read": [
    "anyone",
    "member",
    "child",

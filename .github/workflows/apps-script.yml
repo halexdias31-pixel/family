@@ -39,7 +39,7 @@
 name: Apps Script
 
 on:
-  # AS SOON AS GREEN (fact `update-rule`, owner 3 Dec): pages.yml calls this after Checks pass on main's tip, before the front end goes
+  # AS SOON AS GREEN (fact `update-rule`, owner 3 Dec): pages.yml calls this after Checks pass on main, for the newest green commit, before the front end goes
   # live, in the same run. Unchanged pushed files skip (the hash check below), so only a change mints a version.
   # THE 200-VERSION CAP CANNOT BE AVOIDED BY CODE (3 Dec): the Apps Script API has versions create/get/list but no delete, and a web app
   # deployment serves a numbered version (HEAD serves only the /dev test URL). So versions are minted only on a real change, pushes coalesce
@@ -235,6 +235,7 @@ jobs:
         if: steps.secrets.outputs.configured == 'true' && steps.ours.outputs.go == 'true' && steps.same.outputs.skip != 'true'
         env:
           DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+          SHA: ${{ inputs.sha || github.sha }}
         run: |
           if [ -z "$DEPLOYMENT_ID" ]; then
             echo "::warning::DEPLOYMENT_ID is not set, so the SOURCE was updated and the LIVE URL was not."
@@ -245,7 +246,7 @@ jobs:
             exit 0
           fi
           clasp deploy --deploymentId "$DEPLOYMENT_ID" \
-            --description "${GITHUB_SHA:0:7} h:${{ steps.same.outputs.hash }} $(date -u +%Y-%m-%dT%H:%MZ)"
+            --description "${SHA:0:7} h:${{ steps.same.outputs.hash }} $(date -u +%Y-%m-%dT%H:%MZ)"
           # NOTHING MANUAL (owner, 30 Nov): the new version books its own setup and pending one-off jobs (`?ping=setup`, doget.gs).
           url=$(grep -o "https://script.google.com/macros/s/[A-Za-z0-9_-]*/exec" js/store.js | head -1)
           for i in 1 2 3; do curl -sL --max-time 120 "$url?ping=setup" && break; sleep 20; done
