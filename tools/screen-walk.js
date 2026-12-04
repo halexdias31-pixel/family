@@ -96,7 +96,7 @@ function look() {
   const form = [];
   [...scr.querySelectorAll('h1,h2,h3,h4,h5,h6,b,strong,legend,caption,th')].filter(e => shown(e) && own(e)).forEach(e => form.push('a heading or label "' + label(e) + '"'));
   [...scr.querySelectorAll('p.chips')].filter(shown).forEach(r => nodes_(r).forEach(n => { const t = n.nodeType === 3 ? n.textContent.trim() : '';
-    if (t || (n.nodeType === 1 && !n.matches('button, a[href], .pill, input[type=hidden]'))) form.push('a mark in a row that is not a pill "' + (t || label(n)) + '"'); }));
+    if (t || (n.nodeType === 1 && !n.matches('button, a[href], .pill, input, textarea'))) form.push('a mark in a row that is not a pill "' + (t || label(n)) + '"'); }));
   /* ONE OF EACH SORT (its tag, class and pressed state): a row of three thousand papers has one look, read once (CI time does not grow) */
   const sorts = new Set(), pl = [...scr.querySelectorAll('button, a[href], .pill')].filter(e => shown(e) && own(e) && !e.closest('svg')).filter(e => {
     const k = e.tagName + '.' + e.className + '/' + e.getAttribute('aria-pressed') + '/' + /(^|\s)[×✕✖]$/.test(label(e)); if (sorts.has(k)) return false; sorts.add(k); return true; });
@@ -395,8 +395,8 @@ async function questionRoute(brk) {
   return { role: 'questions', screens: n, out: [...new Set(out)] };
 }
 
-/* THE WAIT ROUTE: every request a person asks for hangs; while it does, one waiting pill, last in its path, and every other pill as it is with
-   nothing pending (the same screen painted with WAIT.n = 0). Sign-in (a PIN's last digit) as a guest; a Docket task said, as keeper. */
+/* THE WAIT ROUTE (form, load before showing): every request a person asks for hangs; while it does, the path alone, as it is with nothing
+   pending (the first pills of the same screen painted with WAIT.n = 0), and one waiting pill last in it. Sign-in (a PIN's last digit) as a guest; a Docket task said, as keeper. */
 async function waitRoute(brk) {
   const out = [], pgs = [];
   const check = async (pg, who) => {
@@ -406,7 +406,7 @@ async function waitRoute(brk) {
       const w = scr.querySelectorAll('.wait'), last = w.length === 1 && !w[0].nextElementSibling;
       const busy = scr.querySelectorAll('[aria-busy]').length, n = WAIT.n, now = all().filter(e => !e.matches('.wait')).map(L);
       const was = WAIT.n; WAIT.n = 0; paint(); const calm = all().map(L); WAIT.n = was; paint();
-      return { n, waits: w.length, last, busy, same: JSON.stringify(now) === JSON.stringify(calm), now, calm }; });
+      return { n, waits: w.length, last, busy, same: JSON.stringify(now) === JSON.stringify(calm.slice(0, now.length)) && now.length < calm.length, now, calm }; });
     if (!a.n) out.push('wait: no request was pending — ' + who);
     else { if (a.waits !== 1) out.push('wait: ' + a.waits + ' waiting pills — ' + who); else if (!a.last) out.push('path: the waiting pill is not last — ' + who);
       if (a.busy || !a.same) out.push('wait: a pill changed while waiting — ' + who); }

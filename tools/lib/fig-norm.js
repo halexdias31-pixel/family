@@ -13,13 +13,12 @@ const ROOT = path.join(__dirname, '..', '..');
 let BASE = null;
 function base() {
   if (BASE) return BASE;
-  const css = require('./css-src.js').cssSrc();
-  const num = k => { const m = css.match(new RegExp('--' + k + ':\\s*([\\d.]+)')); if (!m) throw new Error('style.css has no --' + k); return +m[1]; };
-  const ref = (css.match(/--pic-w:\s*var\(--u(m?\d+)\)/) || [])[1];
-  const step = ref ? (ref[0] === 'm' ? -+ref.slice(1) : +ref) : NaN;
+  /* THE FIGURE'S UNITS, as every kept figure was normalised at (the old scale's --pic-w, 16 x 1.1448^26 px, and --legible, 11px): the site's
+     CSS is now one pill rule and holds neither, and a figure once drawn is never redrawn (data-norm). because: world:vision */
+  const picW = 16 * Math.pow(1.1448, 26), legible = 11;
   /* THE NARROWEST PANE (288px: a 320px phone less its two 16px gutters), held here since the figure code that named it went (1 Dec). because: should.grow (a figure a person can see whole on a phone) */
   const pane = 320 - 2 * 16;
-  BASE = { picW: 16 * Math.pow(num('ratio'), step), legible: num('legible'), pane };
+  BASE = { picW, legible, pane };
   if (!(BASE.picW > 0 && BASE.pane > 0)) throw new Error('fig-norm: cannot read --pic-w or FIG_PANE_W');
   return BASE;
 }
