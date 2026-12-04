@@ -7,16 +7,22 @@
      block       waitLock, and a lock not had goes ahead unlocked (the lock lapses on its own; the old behaviour);
      keepPayload true: a write made inside leaves the stored payload standing (POST_WROTE put back after the release, even on a throw);
                  'after': the same, but only once `fn` has returned. */
+/* ONE HOLD PER RUN (4 Dec): a lock taken inside a held one runs at once and releases nothing, so the outer hold is never let go early (a
+   job's inner write released the outer lock, and a second run wrote over the first's rows). because: should.safe */
+let WRITE_LOCK_DEPTH_ = 0;
 function withWriteLock_(fn, opts) {
   const o = opts || {};
+  if (WRITE_LOCK_DEPTH_ > 0) { WRITE_LOCK_DEPTH_++; try { return fn(); } finally { WRITE_LOCK_DEPTH_--; } }
   const lock = LockService.getScriptLock();
   if (o.block) { try { lock.waitLock(o.wait || 5000); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
   else if (!lock.tryLock(o.wait || 5000)) return o.busy ? o.busy() : refuse_('err-busy', 'busy');
   const wroteBefore = POST_WROTE;
   let out;
+  WRITE_LOCK_DEPTH_++;
   try {
     out = fn();
   } finally {
+    WRITE_LOCK_DEPTH_--;
     if (o.block) { try { lock.releaseLock(); } catch (e) { /* the lock lapses on its own; going ahead unlocked is the old behaviour */ } }
     else lock.releaseLock();
     if (o.keepPayload === true && POST_WROTE && !wroteBefore) POST_WROTE = false;

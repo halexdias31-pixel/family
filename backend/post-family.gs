@@ -64,9 +64,7 @@ function postClaimChild_(body, action, began) {
 
   /* `family` — ESSENTIAL: somebody claiming to be a child's parent is never a thing the child could
      have switched off hearing about. */
-  notify(personDisplayName(child), 'Someone has added you to their account',
-    personDisplayName(me) + ' says they are your parent or guardian.\n\n'
-    + 'Open @family. and accept or decline it — nothing changes until you do.', 'family');
+  notify(personDisplayName(child), text_('mail-added-subject'), text_('mail-added-body', { who: personDisplayName(me), brand: BRAND_NAME }), 'family');
 
   return jsonOut({ success: true });
 }
@@ -152,8 +150,8 @@ function postAnswerClaim_(body, action, began) {
     /* `family` — ESSENTIAL: the answer to a request the parent made, which decides whether they can
        see and help their child at all. */
     notify(personDisplayName(parent),
-      yes ? 'They accepted' : 'They declined',
-      personDisplayName(me) + (yes ? ' is now on your account.' : ' declined the request.'), 'family');
+      text_(yes ? 'mail-accepted-subject' : 'mail-declined-subject'),
+      text_(yes ? 'mail-accepted-body' : 'mail-declined-body', { who: personDisplayName(me) }), 'family');
   }
   return jsonOut({ success: true });
 }
