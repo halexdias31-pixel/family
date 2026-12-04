@@ -66,7 +66,12 @@ const rows_ = parts => { let out = '', row = [];
   parts.filter(Boolean).flatMap(h => h.split(/(\u0000)/)).filter(Boolean).flatMap(h => h === ROW_END_ ? [h] : /^(?:\s*<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>)+\s*$/.test(h) ? h.match(/<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>/g) : [h])
     .forEach(h => { if (h === ROW_END_) flush(); else if (PILLS_ONLY_.test(h)) row.push(h.replace(/<\/?(?:p|article)\b[^>]*>/g, ' ').trim()); else { flush(); out += h; } });
   flush(); return out; };
-const screen_ = (path, row, parts) => rows_([].concat(path, [ROW_END_], row, [ROW_END_], parts));
+/* ONE ROW CANNOT BE TWO (owner, 4 Dec: "why is this still happening"): a screen refuses next choices (filter pills) of more than one facet,
+   or any in its parts; so a second row of choices is never built. because: site.form */
+const choiceFields_ = h => [...String(h).matchAll(/data-do="filter"[^>]*?data-f="([^"]*)"/g)].map(m => m[1]);
+const screen_ = (path, row, parts) => { const fs = new Set([].concat(row).flatMap(choiceFields_));
+  if (fs.size > 1 || [].concat(parts).some(h => choiceFields_(h).length)) throw new Error([...fs].join());
+  return rows_([].concat(path, [ROW_END_], row, [ROW_END_], parts)); };
 
 /* A CARD'S END as a place in should's order (ITEM_KINDS.ends); a card of no end comes after every end. because: site.form */
 const endAt_ = x => { const ends = ITEM_KINDS.ends || [], e = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); return e === -1 ? ends.length : e; };

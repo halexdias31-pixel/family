@@ -68,7 +68,12 @@ const schoolSense_ = v => (SCHOOL_STAGES.indexOf(v) !== -1 ? 'stage' : EXAM_ORDE
 const examStages_ = e => SCHOOL_STAGES.filter(st => SCHOOL_.exams[st] === e);
 /* a record's school words: every cell a facet with a `school` sense reads, split at commas. */
 const schoolWords_ = x => [...new Set([].concat(...(ITEM_KINDS.facets || []).filter(f => f.school).map(f => String(x[f.field] == null ? '' : x[f.field]).split(',').map(t => t.trim()))).filter(Boolean))];
-const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
+/* ONE LEVEL, ONE WORD (owner, 4 Dec: A-Level/GCSE/SATs and KS1–KS5 were two facets for one idea): a record's level is each of its school
+   words, a key stage said as the exam that ends it (isced.json school.uk `exams`: KS4 is GCSE) else as itself (KS3), each once; the key stage
+   and exam cells are read into it (facets.json school `cell`) and never asked apart. because: should.word+world:isced */
+const levelOwn_ = x => [...new Set(schoolWords_(x).map(v => schoolSense_(v) === 'stage' ? (SCHOOL_.exams[v] || v) : v))];
+const schoolOwn_ = (f, x) => { if (f.school === 'cell') return []; if (f.school === 'qualification') return levelOwn_(x);
+  const all = schoolWords_(x), exams = all.filter(v => schoolSense_(v) === 'exam');
   if (f.school !== 'stage') return all.filter(v => schoolSense_(v) === f.school);
   const chosen = STUFF.filters.map(c => c.value).filter(e => exams.indexOf(e) !== -1);
   const st = [...new Set(all.filter(v => schoolSense_(v) === 'stage').concat(...exams.map(examStages_)))];
@@ -135,10 +140,17 @@ const partName_ = (f, v) => (f.field === 'qPart' && /^\d+$/.test(String(v)) ? '.
 function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => ((KINDS_()[k] || {}).list || {}).order && sees_({ kind: k })) : []; }
 /* AN OWN LIST CHOSEN: its list, even with no rows (an empty Docket is an empty list). because: persons+site.form */
 const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
-function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? nextFacets(items) : [];
+/* ONLY THE NEXT FACET (owner, 4 Dec: Library › Maths showed four facets' rows at once): the path, then one row of the next facet's values,
+   the first in the door order (facetOrder_) whose real values are two or more; never a facet with fewer. A fixed order, not a score: the site
+   chooses nothing for the person. because: site.form+should.now */
+const oneFacet_ = (next, items) => { const has = new Map(); next.forEach(g => g.forEach(c => has.set(c.facet, (has.get(c.facet) || 0) + c.values.length)));
+  const first = [...has.keys()].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).find(fc => has.get(fc) >= 2);
+  return next.map(g => Object.assign(g.filter(c => c.facet === first), { end: g.end })).filter(g => g.length); };
+function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? oneFacet_(nextFacets(items), items) : [];
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
-  const putAny = (e, facet) => (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); /* one per facet, after its values: its place says which. because: should.still */
-  next.forEach(g => g.forEach(({ facet, values }) => { rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some.forEach(v => put(g.end, filterPill_(all, facet, v))); if (facet.field !== 'kindLabel' && facet.field !== 'kindEnd') putAny(g.end, facet); }));
+  /* ONE DOESN'T MATTER, ALWAYS FIRST (owner, 4 Dec): the row's one facet has exactly one, before its values. because: should.still+site.form */
+  const putAny = (e, facet) => (rows.get(-1) || rows.set(-1, []).get(-1)).length || rows.get(-1).push(anyPill_(facet));
+  next.forEach(g => g.forEach(({ facet, values }) => { if (facet.field !== 'kindLabel' && facet.field !== 'kindEnd') putAny(g.end, facet); rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some.forEach(v => put(g.end, filterPill_(all, facet, v))); }));
   /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a facet already chosen is offered beside the next
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the

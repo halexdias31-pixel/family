@@ -1,4 +1,4 @@
-/* FIND SHOWS EVERY NEXT CHOICE AT ONCE (because: site.form+should.still): js/view.js nextFacets returns every value of every unchosen facet that
+/* FIND KNOWS EVERY NEXT CHOICE (shell.js oneFacet_ offers only the first facet of them, owner 4 Dec) (because: site.form+should.still): js/view.js nextFacets returns every value of every unchosen facet that
    splits what is in view, each in the group of its own end (the first, in should's order, of the cards it keeps: ITEM_KINDS.ends), the
    groups in that order, and no score picks one facet for the person; js/shell.js nextRows_ draws every group, a row each. The check runs nextFacets itself on a small made-up list. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
