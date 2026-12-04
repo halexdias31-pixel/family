@@ -306,7 +306,7 @@ function learnForget_(t) {
 }
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
    (js/shared-time.js dkReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
-   chosen. A plan not on the person's record, a plan read to the end and a passage whose words the site lacks each say so. because: persons+should.true */
+   chosen. A plan not on the person's record, a plan read to the end and a passage whose words the site lacks each say so. because: persons+should.once */
 const DK_TEXT = {};
 const dkCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
   try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
@@ -320,7 +320,7 @@ function dkChapterOf_(file, c) {
   return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(dkWords_).join(' ') : '' };
 }
 /* A READING TASK'S TEXT (owner, 3 Dec: a task has no parts): each passage its tracks give for the block now, its place then its words, in one
-   text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.true */
+   text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.once */
 function dkReadText_(x) {
   if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return '';
   const cell = dkCellOf_(); dkCycleSet_(cell);
