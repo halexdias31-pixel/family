@@ -820,7 +820,7 @@ const KEEP_BOOKED = [
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
   { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: "every day, in the owner's night", ledgerBackupNightly: "every day, in the owner's night", quotaNightly: "every day, in the owner's night", alarmFlush: 'every hour' } },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
-  { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted 30 days after it finished and a re-run did nothing', when: {} },
+  { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted once it is proven (its proof held, or a re-run did nothing)', when: {} },
   { id: 'docket-inbox', fn: () => withWriteLock_(() => asKeeper_(docketInboxRun_), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }, // because: persons (the keeper reads what each job does)
   /* BOOKING INBOX (owner, 3 Dec): booking_inbox rows booked as the keeper through postAddLesson_, whose lessonKeep_ takes the write lock itself. */
   { id: 'booking-inbox', fn: () => asKeeper_(bookingInboxRun_), what: 'booking_inbox rows booked as the keeper (the site\'s own write path)', when: {}, everyLoad: true }
@@ -829,9 +829,9 @@ const KEEP_BOOKED = [
    later (`setupRun`, a one-shot time trigger), never inside the request. Booked at most once a minute (SETUP_BOOKED_AT). */
 const SETUP_RUN_FN = 'setupRun';
 
-/* A BACKUP GOES 30 DAYS AFTER WHAT IT PROTECTS IS PROVEN (owner, 30 Nov: kept a month, nothing manual): its one-off job finished
-   (MIGRATED_<id>) and a re-run of it then did nothing ("nothing ..."), recorded as VERIFIED_<id>; 30 days after that the job's `backups`
-   tabs delete themselves (settings.json safety.keepDays). A re-run that did something keeps them. The nightly Ledger copy (nightly.gs) covers the whole book besides.
+/* A BACKUP GOES ONCE WHAT IT PROTECTS IS PROVEN (owner, 4 Dec; nothing manual): its one-off job finished (MIGRATED_<id>) and its proof
+   held (PROVEN_<id>), or, with no proof, a re-run of it did nothing (VERIFIED_<id>); then the job's `backups` tabs delete themselves, as does
+   a backup_ tab no job names. The nightly Ledger copies (nightly.gs, settings.json safety.keepDays) keep the whole book besides.
    The PIN backup is per person instead, dropped at each one's sign-in against the hash (booking.gs authPinBackupDrop_). */
 /* THE JOBS THAT ARE DONE (`?jobs=proven`, read by tools/jobs-proven.js at deploy, which strips them from MIGRATIONS): ran, its proof
    held (or it has none), and every backup tab it kept is gone. because: word:derive (least work: code does it, not a person) */
@@ -842,16 +842,19 @@ function jobsProven_() {
 }
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
-  MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id]) && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
+  MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && !m.proof && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
     const again = withWriteLock_(() => m.run(), { wait: 5000, busy: () => null });
     if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
-    props.setProperty('VERIFIED_' + m.id, new Date().toISOString());
+    props.setProperty('VERIFIED_' + m.id, new Date().toISOString()); all['VERIFIED_' + m.id] = '1';
   });
-  let ss = null;
-  MIGRATIONS.filter(m => (m.backups || []).length && all['VERIFIED_' + m.id] && Date.parse(all['VERIFIED_' + m.id]) < Date.now() - (m.expires || SHARED_SETTINGS.safety.keepDays) * DAY_MS_).forEach(m => {
-    ss = ss || read(TAB.people).sheet.getParent();
-    m.backups.forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
-  });
+  /* PROVEN, THEN GONE (owner, 4 Dec: a backup expires once its job is proven; the nightly Ledger copies keep keepDays of the whole book). */
+  const done = m => all['MIGRATED_' + m.id] && !all['FAILED_' + m.id] && (m.proof ? all['PROVEN_' + m.id] : all['VERIFIED_' + m.id]);
+  const ss = read(TAB.people).sheet.getParent(), named = {}, live = [BOOKING_INBOX_BACKUP, DOCKET_INBOX_BACKUP];
+  MIGRATIONS.forEach(m => (m.backups || []).forEach(name => { named[name] = m; }));
+  ss.getSheets().map(sh => sh.getName()).filter(name => /^backup_/.test(name) && live.indexOf(name) === -1)
+    /* a backup no job names any more is of a job already stripped or retired: expired too. */
+    .filter(name => !named[name] || done(named[name]))
+    .forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
   return { deleted: gone };
 }
 function setupOnAdminLoad_() {
