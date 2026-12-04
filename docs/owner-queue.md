@@ -158,6 +158,7 @@ Earlier ones all folded into the general rules of site.holds, site.form and keep
 - 4 Dec, should.once+site.form: one mark: the "@f." lettering (mark.svg, traced from the old icon, now attic/icon.png) is the path's root pill (inline, the pill's colour), the favicon, the Apple and manifest icons (tools/app-icons.js rasterizes it); no black-circle picture.
 - 4 Dec, should.once: no dead code: backend functions nothing calls are gone (seatCapFor_, bankHolidays, seenRequest, lessonInAvailPure_, lessonAgreementPure_, folderIdFrom; the admin person/parent helpers are still called, kept), and card fields for readers that no longer exist (talmud, quran, hadith and the other reading kinds) with them; tools/branch-only.js runs the arbitrary scan itself first, so its count is never read from a stale list.
 - Each held by tools/one-way.js --prove.
+- 4 Dec, site.holds+should.once: venues are of the one place kind: the move venues-places-4dec copies each venues row into a place thing (town the address, a Meet link `meet`), backup first, proven the same, no row deleted; then allPlaces_ reads things alone (tools/venues-place.js --prove). Left: the other venues readers (tutors_happy_here, booking-places) move to the place thing next.
 - 4 Dec, site.holds+should.once: a tutor's subjects are links: a qualification's subject is written as the key of the one subject list (core.gs subjectLinkPure_ in qualsIn), what a tutor teaches is sent as those keys (get-people `subjects`), no typed copy (tools/subject-links.js --prove).
 
 ## OPEN, in order (children's experience first)
