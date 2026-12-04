@@ -1,7 +1,7 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
   /* ONE KIND OF STORED ROW (owner, 4 Dec): each moved kind's items rows copied into the things tab, read back and proven the same; only then
-     is it read there (things.gs thingsOn_). Nothing deleted: the items rows stay; a different copy already in things stops it. */
+     is it read there (every kind now read there only, core.gs storeRead_). Nothing deleted: the items rows stay; a different copy already in things stops it. */
   /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
   /* ROWS LOST IN THE THINGS COPY (4 Dec): two runs at once wrote over each other's rows; each items row things lacks, never deleted since, copied again. */
   { id: 'things-again-4dec', proof: () => thingsMove_().map(k => { const n = thingsLost_(k).length; return n ? k + ' ' + n : ''; }).filter(Boolean).join(', '), backups: ['backup_things_again_4dec'], retry: true,

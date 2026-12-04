@@ -22,6 +22,8 @@ function run() {
   B.tabs.items = B.sheet('items', [['id', 'kind', 'data_1']].concat(people.map(p => [p.person_id, 'person', JSON.stringify(p)]))
     .concat([['F-1', 'fact', JSON.stringify({ who: 'P-L', what: 'subjects', value: 'Maths' })], ['F-2', 'fact', JSON.stringify({ who: 'P-L', what: 'course', value: 'GCSE' })]]));
   B.tabs.items.getParent = () => B.ss;
+  B.tabs.things = B.sheet('things', B.tabs.items.v.map((r, i) => (i ? [r[0], r[1], '', '', '', '', r[2]] : ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields']))); /* the store reads things only (4 Dec) */
+  B.tabs.things.getParent = () => B.ss;
   ctx.findSheet_ = at => B.tabs[at.names[0]] || null;
   const sent = [];
   ctx.notify = (to, subject) => { sent.push(S(to)); return true; };
@@ -63,12 +65,11 @@ function run() {
   ctx.clearCache();
   if (ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).filter(x => x.tutorId === 'P-T2').length !== 2) fail.push('a tutor with no timetable was refused at a time agreed outside the site: ' + r4);
   /* AN INBOX THING (owner, 4 Dec): a things row of kind inbox, to booking, not yet applied, books by the same run and is marked applied. */
-  B.tabs.things = B.sheet('things', [ctx.$('THINGS_COLS'), ['', 'inbox', '', '', '', '', JSON.stringify({ to: 'booking', learner: 'lea', tutor: 'Tu Tor', place: 'Online', start: '2026-12-01 10:00', minutes: '60', status: 'not yet applied' })]]);
-  B.tabs.things.getParent = () => B.ss;
+  B.tabs.things.v.push(['', 'inbox', '', '', '', '', JSON.stringify({ to: 'booking', learner: 'lea', tutor: 'Tu Tor', place: 'Online', start: '2026-12-01 10:00', minutes: '60', status: 'not yet applied' })]);
   ctx.clearCache();
   const r5 = ctx.bookingInboxRun_();
   ctx.clearCache();
-  const d5 = JSON.parse(S(B.tabs.things.v[1][6]) || '{}');
+  const d5 = JSON.parse(S(B.tabs.things.v[B.tabs.things.v.length - 1][6]) || '{}');
   if (d5.status !== 'applied' || ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).filter(x => x.tutorId === 'P-T').length !== 2) fail.push('an inbox thing was not booked and marked applied: ' + r5);
   const r6 = ctx.bookingInboxRun_();
   if (!/nothing to do/.test(r6) && !/0 row/.test(r6)) fail.push('an applied inbox thing ran again: ' + r6);
