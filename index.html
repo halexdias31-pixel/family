@@ -141,7 +141,6 @@
   /* ---------- THE SCRIPTS ARE TOLD ABOUT AT THE SAME MOMENT AS THE STYLESHEET § */
   /* ---------- ONE LIST, AND IT IS THIS ONE § */
   window.FILES = ['access', 'cards-render', 'core-price', 'core', 'find-parts-answer', 'find-parts-numerals', 'find-parts-search', 'find-parts-typeset', 'find-parts', 'kinds', 'learn', 'library-disk', 'library-rows', 'library-words', 'library', 'mark-levels', 'predicates-fig', 'qaliases', 'shared-country', 'shared-forms', 'shared-levels', 'shared-marking', 'shared-names', 'shared-tags', 'shared-terms', 'shared-text', 'shared-time', 'shared', 'sign', 'store', 'topic-order', 'view', 'words-lang', 'shell'];
-      sheet.textContent = (waiting ? wordOf_('change') + '\u2026 ' : '\u00d7 ') + (gone.length ? gone : (window.FILES || []).map(function (f) { return here + 'js/' + f + '.js'; })).join(', ');
   /* NOT BEFORE THE FIRST SCREEN (670): these run after boot.js, asked for by `laterFiles_` (data.js) once the first column is drawn, in this order; `load()` waits for them before it paints the payload. */
   window.LATER = [];
   /* LAZY (1080): the LATER files only widgets use, fetched by `lazyFiles_` (data.js) when one of those widgets first starts, never at boot. Written by tools/tiers.js. */
