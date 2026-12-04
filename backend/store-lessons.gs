@@ -66,6 +66,15 @@ function placeThingPure_(p, owner) {
   return { id: S(p.id), kind: 'place', words: name === undefined ? '' : JSON.stringify(name), goal: 'place', set: JSON.stringify(owner ? [S(owner)] : []), time: '', fields: JSON.stringify(o) };
 }
 function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = thingJson_(r.words); if (w !== undefined) o.name = w; return o; }
+/* ONE VENUES ROW AS A PLACE (owner, 4 Dec: venues are of the one place kind): its id, its name, its address (town) and postcode, its
+   Meet link as `meet` (online when it has one; any other link kept as `link`), every other cell under its own name, blanks left out. Pure. */
+const VENUE_AS_PLACE = { venue_id: 'id', town: 'address' }; // because: site.holds (the venues columns said in the place words)
+function venuePlacePure_(v, meetOf) {
+  const o = { venue: true };
+  Object.keys(v || {}).filter(k => k[0] !== '_' && String(v[k] == null ? '' : v[k]).trim() !== '').forEach(k => { o[VENUE_AS_PLACE[k] || k] = String(v[k]).trim(); });
+  const m = meetOf ? meetOf(o.link) : ''; if (m) { o.meet = m; delete o.link; }
+  return o;
+}
 /* THE SAME, whatever the order of keys. */
 const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); }; // because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops)
 
@@ -95,11 +104,15 @@ function lessonPut_(ls) {
   lessonThingsPure_(ls, lessonSetOf_(ls)).forEach(c => thingWrite_(lessonImg_(), c));
   return '';
 }
-/* EVERY PLACE: the kept places, then the venues (one place kind: online when it has a Meet link). */
+/* EVERY PLACE: the place things; until the move venues-places-4dec is proven, the venues rows not yet among them too (one place kind:
+   online when it has a Meet link; every place one thing). because: site.holds+should.once */
+let VENUES_MOVED_ = null;
 function allPlaces_() {
   const kept = lessonRowsOf_(lessonImg_(), 'place').map(placeJoinPure_);
+  if (VENUES_MOVED_ === null) { try { VENUES_MOVED_ = !!S(PropertiesService.getScriptProperties().getProperty('PROVEN_venues-places-4dec')); } catch (e) { VENUES_MOVED_ = false; } }
+  if (VENUES_MOVED_) return kept;
   const venues = read(TAB.venues).rows.filter(v => S(v.name) && S(v.venue_id) && !kept.some(p => S(p.id) === S(v.venue_id)))
-    .map(v => ({ id: S(v.venue_id), name: S(v.name), postcode: S(v.postcode), address: S(v.town), meet: lessonMeet_(v.link), venue: true }));
+    .map(v => venuePlacePure_(v, lessonMeet_));
   return kept.concat(venues);
 }
 /* THE PLACES ONE PERSON KEEPS. */
