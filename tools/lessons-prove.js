@@ -8,10 +8,10 @@ const fs = require('fs'), path = require('path');
 const be = path.join(__dirname, '..', 'backend'), bad = [];
 const src = f => fs.readFileSync(path.join(be, f), 'utf8');
 const CELL = /lessonsCellOf_|lessonsCellAll_|lessonSave_|\.lessons\)|\br\.lessons\b|\.lessons\b\s*\)/;
-fs.readdirSync(be).filter(f => f.endsWith('.gs') && !/^access-job-/.test(f) && f !== 'store-lessons.gs' && f !== 'cards-gen.gs').forEach(f =>
+fs.readdirSync(be).filter(f => f.endsWith('.gs') && !/^access-job-/.test(f) && f !== 'cards-gen.gs').forEach(f =>
   src(f).split('\n').forEach((l, i) => { if (!/^\s*(\/\/|\/\*)/.test(l) && CELL.test(l)) bad.push(f + ':' + (i + 1) + ' reads a lessons cell'); }));
-/* the store reads a cell only while the move is unproven */
-src('store-lessons.gs').split('\n').forEach((l, i) => { if (CELL.test(l) && !/lessonsInThings_\(\)/.test(l) && !/^\s*(return lessonSave_|const t = read\(TAB\.people\), row = t\.rows\.find\(r => lessonsCellOf_)/.test(l)) bad.push('store-lessons.gs:' + (i + 1) + ' reads a lessons cell outside the until-the-switch branch'); });
+/* the store reads no cell: things only (the move proven) */
+if (CELL.test(src('store-lessons.gs')) || /lessonsInThings_/.test(src('store-lessons.gs'))) bad.push('store-lessons.gs still reads a lessons cell');
 /* THE BOOKING PATHS WRITE ONLY THROUGH THE STORE */
 fs.readdirSync(be).filter(f => /^post-booking.*\.gs$/.test(f)).forEach(f => src(f).split('\n').forEach((l, i) => {
   if (/itemPut_\(\s*'lessons'|['"]lessons['"]\s*[,:]|lessonSave_|setCells?\([^)]*lessons/.test(l)) bad.push(f + ':' + (i + 1) + ' writes a lesson other than through the store'); }));
