@@ -154,6 +154,7 @@ Earlier ones all folded into the general rules of site.holds, site.form and keep
 - 4 Dec, should.once: "Add to Docket" for anything: one toggle on any thing puts it on the person's Docket, the one do-later list (items.gs `mode: docket`, a task with its `item_id`).
 - 4 Dec, should.once: messages are shared tasks: asking the keeper or a tutor is a task shared with them (in both Dockets); the raised-hand door is gone.
 - 4 Dec, should.once+site.form: one mark: the "@f." lettering (mark.svg, traced from the old icon, now attic/icon.png) is the path's root pill (inline, the pill's colour), the favicon, the Apple and manifest icons (tools/app-icons.js rasterizes it); no black-circle picture.
+- 4 Dec, site.form: one shape for days, times, lengths and counts: a day "Wed 9 Dec" (the year only when not this year), a time "18:00", a length "120 min", a run of days "Wed 9 Dec – Fri 11 Dec", a count's word by its count; all from js/shared-country.js (settings.json choices.format), held by tools/checks/one-format.js. Still to do the same way: sentence case, one quote style, no abbreviations, one word per idea, people order, one site name, links.
 - Each held by tools/one-way.js --prove.
 
 ## OPEN, in order (children's experience first)

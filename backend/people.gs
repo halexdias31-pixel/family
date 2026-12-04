@@ -528,8 +528,8 @@ function hoursRefusal_(me, asked) {
   const lo = hoursRank_(got('min_hours')), hi = hoursRank_(got('max_hours'));
   const low = lo == null ? 1 : lo;
   if (hi != null && !isNaN(low) && !isNaN(hi) && low > hi) {
-    return 'The shortest session (' + low + (low === 1 ? ' hour' : ' hours') + ') is longer than the longest ('
-         + hi + (hi === 1 ? ' hour' : ' hours') + ').';
+    return 'The shortest session (' + low + ' ' + plural_(low, 'hour') + ') is longer than the longest ('
+         + hi + ' ' + plural_(hi, 'hour') + ').';
   }
   return '';
 }

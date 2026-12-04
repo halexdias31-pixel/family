@@ -60,6 +60,7 @@
      "way": "Dark only: the fill colour on black (#000000), and black on the fill when chosen.",
      "at": "css/010-tokens.css"
    },
+   "format": {"value": "A day is its weekday, day and month, as Wed 9 Dec, with the year after only when it is not this year; a time is 24-hour, as 18:00; a length of time is whole minutes, as 120 min; a run of days is two days with an en dash between, as Wed 9 Dec – Fri 11 Dec; a count says its word by the count, as 1 lesson, 2 lessons.", "unit": "way (words)", "limits": "one way", "because": "keeper", "uses": "fmtDmy_, fmtTime_, fmtMins_, fmtRange_, plural_", "way": "A day is its weekday, day and month, as Wed 9 Dec, with the year after only when it is not this year; a time is 24-hour, as 18:00; a length of time is whole minutes, as 120 min; a run of days is two days with an en dash between, as Wed 9 Dec – Fri 11 Dec; a count says its word by the count, as 1 lesson, 2 lessons.", "at": "js/shared-country.js"},
    "pill-shape": {
      "value": "Pills are tiles at least as large as a 44px fingertip on both sides, their corners rounded by half the target.",
      "unit": "way (words)",

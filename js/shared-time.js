@@ -305,7 +305,7 @@ const dkTypeBad_ = it => dkTypedOf_().filter(([, f, ty]) => it && it[f] != null 
 function dkPillText_(it, now, names) {
   const nm = names || {}, o = dkOption_(it, now), lines = String(it.title || '').split(/\r?\n/).map(l => l.trim()), head = dkSentence_(lines.shift() || '') || 'Untitled', vals = [];
   dkTypedOf_().forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return; /* because: site.holds+persons (each person's thing, its words and time) */
-    vals.push(n === 'list' ? o : n === 'minutes' ? v + ' min' : n === 'repeat' ? dkEverySay_(v) : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
+    vals.push(n === 'list' ? o : n === 'minutes' ? fmtMins_(v) : n === 'repeat' ? dkEverySay_(v) : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
   const all = [head].concat(lines).join('\n'), kept = vals.filter((v, k) => v && vals.indexOf(v) === k && all.indexOf(v) < 0); /* a value the words already say is shown once. because: site.holds+persons */
   const text = lines.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
   return [head, text, kept.length ? dkSentence_(kept.join(' · ')) : ''].filter(Boolean).join('\n'); /* title, its text (its own paragraphs), its fields: one new line between kinds, " · " within. because: site.form */

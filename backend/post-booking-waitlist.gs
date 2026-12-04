@@ -4,7 +4,7 @@ function waitSpan_(body) {
   const a = dateOf_(S(body.startDate)), b = dateOf_(S(body.endDate));
   if (!a || !b || b < a) return null;
   const shut = new Date(a.getTime() - WAIT.SHUTS_DAYS_BEFORE * 864e5); shut.setHours(0, 0, 0, 0);
-  return { say: fmtDate(a) + ' \u2013 ' + fmtDate(b), shuts: shut };
+  return { say: fmtRange_(a, b), shuts: shut };
 }
 
 function postOpenWaitlist_(body, action, began) {

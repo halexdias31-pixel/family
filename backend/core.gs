@@ -407,7 +407,7 @@ function setCells(t, row, values) {
 function sameCell_(have, want) {
   if (want instanceof Date) return false;
   const w = (want === undefined || want === null) ? '' : String(want);
-  if (have instanceof Date) return !isNaN(have) && !!w && (w === fmtDate(have) || w === isoDate_(have));
+  if (have instanceof Date) return !isNaN(have) && !!w && (w === fmtDate(have) || w === isoDate_(have) || (!!dateOf_(w) && isoDate_(dateOf_(w)) === isoDate_(have)));
   /* A TICK TYPED OR WRITTEN AS `TRUE` COMES BACK A BOOLEAN — the sheet coerces it — and the form posts the word. § */
   if (typeof have === 'boolean' && /^(true|false)$/i.test(w)) return have === /^true$/i.test(w);
   return ((have === undefined || have === null) ? '' : String(have)) === w;
@@ -842,12 +842,8 @@ function jsonRaw_(body) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-/** DD/MM/YYYY: the site's `fmtDmy_` (js/shared.js) with the year written whole; anything unreadable as itself. */
-function fmtDate(v) {
-  if (v instanceof Date) return isNaN(v) ? '' : fmtDmy_(v).slice(0, 6) + v.getFullYear();
-  const d = dateOf_(v);                                  // the one reader (js/shared.js)
-  return d ? fmtDmy_(d).slice(0, 6) + d.getFullYear() : S(v);
-}
+/** The site's one day shape, `fmtDmy_` (js/shared-country.js): "Wed 9 Dec"; anything unreadable as itself. */
+function fmtDate(v) { return fmtDmy_(v instanceof Date ? v : (dateOf_(v) || S(v))); }
 
 /** "09:00" from a Date, "9:00", "4:30pm" or "9": the site's `fmtTime_` (js/shared.js); a sheet's number is an hour. */
 function fmtTime(v) { return fmtTime_(typeof v === 'number' ? String(v) : v); }
