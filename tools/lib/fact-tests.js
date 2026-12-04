@@ -13,6 +13,8 @@ const UNIT_KEY = new RegExp('\\w\\s+(' + Object.keys(settings.units.value).join(
 const MORE = /^(more|show more|see more|next page|previous page|page \d+|load more)$/i;
 /* ONE FORMAT (owner, 3 Dec): a date or time is written only by the shared Intl writers, never as stored. because: persons+world:cldr */
 const FORMAT = /\b\d{4}-\d\d-\d\d\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b|\b\d{1,2}(?::\d\d)?\s?[ap]\.?m\.?(?![a-z])/i;
+/* THE WORD OF THE PILL THAT SAYS A FACET DOES NOT MATTER (words.json doesnt-matter). */
+const ANY_WORD = require('../../data/settings/words.json').words['doesnt-matter'];
 const PRICE = /£\s?\d|\b\d+(\.\d\d)?\s?(GBP|per hour|\/hr)\b/i;
 
 const E = { pills: [], heads: [], said: [], fewest: [], form: [], icons: [], mark: [], place: [], ends: [], box: [], again: [], text: '' };
@@ -54,6 +56,18 @@ const RULES = {
     },
     breaks: [[S({ lang: true, me: false })]],
     near: [[S({ lang: true, me: true })]],
+  },
+  /* because: site.holds — every thing made from a source is made by one way (settings.json choices.things, js/shared-intake.js): one name
+     said one way (no join mark, bracket or "&" left in a pill), and the next row is one part only, its "Does not matter" first */
+  'site.holds': {
+    screen(s) {
+      const out = [], rows = {}; s.pills.forEach(p => (rows[p.row] = rows[p.row] || []).push(p.label || ''));
+      s.pills.forEach(p => { if (/ \u2014 |\||&|\[|\]/.test(p.label || '')) out.push('name: "' + p.label + '" is not said by the name rules'); });
+      Object.values(rows).forEach(ls => { const i = ls.indexOf(ANY_WORD); if (i > 0) out.push('any: "' + ANY_WORD + '" is not first in its row'); });
+      return out;
+    },
+    breaks: [[S({ pills: [{ label: 'Maths', row: 1 }, { label: 'Topic | Part', row: 1 }] })], [S({ pills: [{ label: 'GCSE', row: 1 }, { label: 'Does not matter', row: 1 }] })]],
+    near: [[S({ pills: [{ label: 'Does not matter', row: 1 }, { label: 'Ratio and proportion', row: 1 }] })]],
   },
 };
 // screenFaults(s, role): every rule's faults for one screen, each "<kind>: <what>".
