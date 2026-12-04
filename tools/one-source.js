@@ -3,7 +3,7 @@
    numbers and choices in data/settings/settings.json, shown words in data/settings/words.json, every change, tap, notice and job
    (the one log is the things/records job's). What still lives elsewhere is listed in KNOWN and may only shrink: a new settings file, a new
    email with its words typed in the .gs turns CI red. `--prove` plants one of each and fails unless
-   all are caught. because: should (once, at its source) */
+   all are caught. because: should.once (each word in one sense) */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const KNOWN = {
