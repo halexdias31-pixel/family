@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @family. — tools/smoke.js THE ONE FAST CHECK (owner, 4 Dec: one check under 3 minutes so a typo cannot blank the live site): the built
-   site, in jsdom, signed out: the home paints with no page error, then Guest, Questions and Maths, each with no page error. Then a made-up
+   site, in jsdom, signed out: the home paints with no page error, then Guest, Learn and Maths, each with no page error. Then a made-up
    signed-in child (tools/lib/site-browser.js fixture, no real data): her Docket paints, a tap fills a task, and the one item pill (js/view.js
    itemPill_) carries its mark on both the Docket and a question, so one change to it shows on both. */
 'use strict';
@@ -11,7 +11,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   const bad = [];
   const pg = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 60000 });
   if (!(await text(pg)).trim()) bad.push('home: drew nothing');
-  for (const t of ['Guest', 'Questions', 'Maths']) {
+  for (const t of ['Guest', 'Learn', 'Maths']) {
     if (!(await pick(pg, t))) { bad.push('no "' + t + '" choice on ' + JSON.stringify((await text(pg)).slice(0, 200))); break; }
     await pg.waitForFunction(() => document.querySelectorAll('#s-stuff [data-do]').length > 1, null, { timeout: 30000 }).catch(() => {}); await pg.waitForTimeout(1500);
     if (!(await text(pg)).trim()) bad.push(t + ': drew nothing');
@@ -27,20 +27,20 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   await pick(kid, task); await kid.waitForTimeout(300);
   if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill it as 1 of 1: ' + JSON.stringify(await tickOf(task)));
-  /* THE SAME ITEM PILL ON A QUESTION: Questions, then the first choice each time, until a question asks. CI has no library words
+  /* THE SAME ITEM PILL ON A QUESTION: Learn, then Answer, Maths, a paper whose questions are here, else the first choice each time, until a question asks. CI has no library words
      (LIB_PRIVATE=absent), so every question is given made-up words ("Q", key "A") as it comes. */
   await pick(kid, 'Docket');
-  if (!(await pick(kid, 'Questions'))) bad.push('signed in: no Questions choice');
+  if (!(await pick(kid, 'Learn'))) bad.push('signed in: no Learn choice');
   const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: 'Q', answer: 'A' }; }); LEARN.flying.clear(); paint(); });
   await kid.waitForTimeout(800);
   for (let i = 0; i < 12 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff [data-do="answer-clear"]')))); i++) {
-    await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(b => !/·/.test(b.textContent)); if (b) b.click(); });
-    await kid.waitForTimeout(800); }
+    await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !/·/.test(b.textContent)); const has = new Set(learnRows_().filter(x => x.kind === 'question').map(x => String(x.paper_id))); const b2 = ['Answer', 'Maths'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b.find(x => has.has(x.dataset.v)) || b[0]; if (b2) b2.click(); });
+    await kid.waitForTimeout(800); await words(); await kid.waitForTimeout(300); }
   const q = await kid.evaluate(() => (document.querySelector('#s-stuff [data-do="answer-clear"]') || { dataset: {} }).dataset.item || '');
-  if (q !== 'answer') bad.push('Questions: no question painted with the item pill (data-item="answer"), got ' + JSON.stringify(q));
+  if (q !== 'answer') bad.push('Learn: no question painted with the item pill (data-item="answer"), got ' + JSON.stringify(q));
   bad.push(...kid.errors.map(e => 'signed in, page error: ' + e));
   await kid.close(); await SB.closeAll();
   bad.forEach(b => console.error('smoke: ' + b));
-  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Questions and Questions > Maths paint with no page error; a signed-in Docket paints, a tap fills a task, and the one item pill shows on the Docket and a question'));
+  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Learn and Learn > Maths paint with no page error; a signed-in Docket paints, a tap fills a task, and the one item pill shows on the Docket and a question'));
   process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.error('smoke: ' + (e && e.stack || e)); process.exit(1); });

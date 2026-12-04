@@ -514,12 +514,18 @@ function itemEvent_(body, v) {
 function itemSet_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const kind = S(body.kind), spec = itemKind_(kind), own = ((spec && spec.sheet.owner) || [])[0], who = S(body.who);
-  if (!spec || !own || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
+  if (!spec || (!own && !S(body.item)) || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
   const person = findPerson('', who);
   if (!person || key(person.person_id) !== key(who)) return { error: text_('msg-nobody-by-that-id-is-on'), why: 'who' };
   /* ONLY WITH PEOPLE ALREADY LINKED (owner, Mark 1: no sharing with strangers, no user search): one looks after or teaches the other. because: should.private */
   const pid = S(person.person_id), linked = v.admin || pid === v.id || !!itemReach_(v)[pid] || !!itemReach_(itemViewer_(person))[v.id];
   if (!linked) return { error: text_('msg-nobody-by-that-id-is-on'), why: 'who' };
+  /* A THING NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
+     `item_id` is the thing, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
+  if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => S(it.data.item_id) === item && S(it.data.person_id).split(',').map(S).indexOf(v.id) !== -1);
+    if (mine) return itemSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
+    if (body.out === true) return { ok: true };
+    return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid].join(',') } }, v); }
   const have = itemRows_(kind).find(it => it.id === S(body.id));
   if (!have) return { error: text_('err-not-found'), why: 'id' };
   const now = S(have.data[own]).split(',').map(S).filter(Boolean), out = body.out === true;

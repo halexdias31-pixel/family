@@ -355,35 +355,29 @@ function tickItem_(k) {
   TICK_ITEM[k] = !tickItemOn_(k); paint();
   api({ action: 'item', mode: 'docket', item: k, words: nameOf_(x) }).catch(() => null);
 }
-/* SHARE ON THE CHOSEN THING (owner, 4 Dec, should.once; no editing history, Mark 1): the one item door's mode, as a pill next to the thing. Share is
-   a toggle; chosen, a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when in the thing's set,
-   pressed to add or take them out (items.gs set mode); only people already linked (no user search). No time spent (owner, 4 Dec: Mark 1). Nothing
-   shows until chosen. because: should+persons */
-const ITEM_OPEN = {}, ITEM_SET = {};
-const itemSetOf_ = x => (x.kind + ':' + x.id) in ITEM_SET ? ITEM_SET[x.kind + ':' + x.id] : String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean);
+/* SHARE ON EVERY THING (owner, 4 Dec, should.once; "everything should be visible"): the one item door's `set` mode, as a row on the thing's own
+   pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
+   they are in its set, pressed to add or take them out; only people already linked (no user search). A thing no one owns (a tutor) is shared
+   as a task naming it (items.gs itemSet_), so it is in both Dockets. because: should+persons */
+const ITEM_SET = {};
+const itemOwned_ = x => [].concat((((KINDS_()[x.kind] || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
+const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = s => String(s || '').split(',').map(t => t.trim()).filter(Boolean);
+  if (itemOwned_(x)) return list(x.person_id);
+  const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.item_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
 const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
-/* EACH PANE OF THE CHOSEN THING, by its word: what it shows once chosen, and what it asks the item door for first. because: should.now */
-const ITEM_PANE = {
-  share: { shows: (x, k, ppl, set) => pill_('row', { data: { toggles: true }, html: ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' })) }), needsPeople: true } };
 function itemPills_(x) {
-  if (!USER || !x || !x.id) return '';
-  const k = pickKey_(x), open = ITEM_OPEN[k] || '', shareable = 'person_id' in x, set = shareable ? itemSetOf_(x) : [], ppl = shareable ? itemPeople_() : [];
-  const panes = Object.keys(ITEM_PANE).filter(w => !ITEM_PANE[w].needsPeople || ppl.length);
-  return [pill_('row', { data: { toggles: true }, html: panes.map(w => pill_('choice', { do: 'item-open', data: { k, w }, on: open === w, text: { w } })) }),
-    panes.indexOf(open) !== -1 ? ITEM_PANE[open].shows(x, k, ppl, set) : ''].join('');
-}
-function itemOpen_(el) {
-  const k = el.dataset.k, w = el.dataset.w, P = ITEM_PANE[w]; if (!P) return;
-  ITEM_OPEN[k] = ITEM_OPEN[k] === w ? '' : w; paint();
-  if (ITEM_OPEN[k] === w && P.load) P.load(k).catch(() => null);
+  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [];
+  if (!ppl.length) return '';
+  const k = pickKey_(x), set = itemSetOf_(x);
+  return pill_('row', { data: { toggles: true }, html: [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) });
 }
 function itemSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffItemsBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
   const now = itemSetOf_(x), out = now.indexOf(p) !== -1;
   ITEM_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
-  api({ action: 'item', mode: 'set', kind: x.kind, id: x.id, who: p, out }).catch(() => null);
+  api({ action: 'item', mode: 'set', kind: x.kind, id: x.id, item: itemOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }).catch(() => null);
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
    line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */

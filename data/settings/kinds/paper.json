@@ -3,7 +3,7 @@
  "source": "data/questions.json paper_id (+ data/expected-papers.json)",
  "shape": "Card", "bodyAs": "question",
  "find": {
-  "label": "questions",
+  "label": "learn",
   "facets": [
    "paperId"
   ]

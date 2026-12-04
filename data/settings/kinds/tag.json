@@ -3,7 +3,7 @@
  "source": "world:dfe card data/things/tag.json (tools/gen.js, shape things)",
  "loader": "tools/gen.js -> data/things/tag.json",
  "find": {
-  "label": "library"
+  "label": "learn"
  },
  "audience": ["anyone"],
  "thing": {"words": "words"}
