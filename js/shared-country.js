@@ -154,9 +154,6 @@ function ageOut_(v) {
   return n === Infinity ? 'Adults' : (n == null || isNaN(n)) ? '' : n;
 }
 function tutorCardOf_(r) {
-  const S = v => String(v ?? '').trim();
-  /* because: world (a money cell read as a number) */
-  const N = v => { const x = parseFloat(String(v ?? '').replace(/[£$,\s]/g, '')); return isNaN(x) ? 0 : x; };
   let jobs = [];
   try { jobs = JSON.parse(S(r.jobs) || '[]'); } catch (err) { jobs = []; }
   const face = S(r.photo);
