@@ -24,7 +24,8 @@ function judge(S, max) {
   const out = [], C = cards(S), R = readers(S);
   Object.entries(C).forEach(([f, c]) => {
     if (!SHAPES[c.shape]) out.push(f + ': shape ' + c.shape + ' is not one tools/gen.js knows');
-    if (((S[c.source] || {}).data || {})[f] !== 'tools/gen.js') out.push(f + ': has a card, but another job fetches it');
+    /* a card whose product leaves the repository (`leaves`: an artifact, the Ledger) names no data file */
+    if (!c.leaves && ((S[c.source] || {}).data || {})[f] !== 'tools/gen.js') out.push(f + ': has a card, but another job fetches it');
   });
   if (R.length > max) out.push('readers: ' + R.length + ' outside files fetched by their own reader (may not exceed ' + max + '), e.g. ' + R[R.length - 1]);
   return out;

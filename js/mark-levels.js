@@ -1,5 +1,5 @@
 /* @family. — js/mark-levels.js THE CRITERIA MARKER (owner, 2 Dec: the site never uses AI; all marking is mechanical code, long essays too).
-   A typed answer is marked against its own mark scheme's text as tools/paper-parse.js stored it (the question's `answer`): the scheme's
+   A typed answer is marked against its own mark scheme's text as tools/gen/paper-pdfs.js stored it (the question's `answer`): the scheme's
    level bands ("Level 3 7-9 marks"), its indicative points (the bullets after "indicative content" / "may include"), each point's own because: keeper
    alternatives ("/", " or "), and what its level descriptors ask of form (quotation, paragraphs, development). No per-question code: a because: keeper (the site checks only by marks a person can read)
    scheme gives these or the question stays "Can't be marked yet". Accuracy is refined later; every decision here is the scheme's. because: keeper (the site checks only by marks a person can read) */

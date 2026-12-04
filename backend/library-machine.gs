@@ -1,5 +1,5 @@
 /* @family. — backend/library-machine.gs THE MACHINE'S PAST PAPERS INTO THE LEDGER (L11, owner 30 Nov: nothing waits on a person).
-   The papers workflow (.github/workflows/papers.yml) reads each public paper and its mark scheme (tools/paper-parse.js --words) and posts
+   The papers workflow (.github/workflows/papers.yml) reads each public paper and its mark scheme (tools/gen.js, shape paper-pdfs, --words) and posts
    the words of every paper that came through whole here. This door takes only that: question words (html, answer) under ids the Ledger
    already holds, and a new paper's cards (`card`: the public card as JSON text, minted by the parser) under ids the pack vouches for in
    `cards.questions`. THE LEDGER IS THE MINTED CARDS' SOURCE (said once, here): `?cards=machine` (libMachineCards_) serves them, and the
