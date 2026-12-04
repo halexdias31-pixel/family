@@ -16,11 +16,30 @@ function checks(root = ROOT) {
     return m && { name: f.replace(/\.js$/, ''), args: m[1] ? ['--prove'] : [] };
   }).filter(Boolean).concat(rules(root).map(name => ({ name, rule: true })));
 }
-// rules(): the in-process checks, tools/checks/*.js. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made)
-const rules = (root = ROOT) => fs.readdirSync(path.join(root, 'tools/checks')).filter(f => /\.js$/.test(f)).sort().map(f => f.replace(/\.js$/, ''));
+// rules(): the in-process checks, tools/checks/*.js and the cards tools/checks/*.json. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made)
+const rules = (root = ROOT) => fs.readdirSync(path.join(root, 'tools/checks')).filter(f => /\.js(on)?$/.test(f)).sort().map(f => f.replace(/\.js(on)?$/, ''));
+/* A CHECK CARD (owner, 4 Dec: one check pattern): tools/checks/<id>.json is data, { rule, because, look, test, plant, clean }. `look` names the
+   files (`files` regex, `skip` regex); `test` is a word of the shared vocabulary below, with its arguments; `plant` the breaks it must catch,
+   `clean` the lines it must pass. A rule that needs real code keeps its own tools/checks/<id>.js. because: should.once (each check said once, as data) */
+const TESTS = {
+  /* no-match: no line of a looked-at file matches any `match` regex ({ re, files } limits one to some files), unless an `except` regex
+     matches it too; `code: true` reads each line without its comments. */
+  'no-match': (t, flags) => {
+    const ms = [].concat(t.match).map(m => typeof m === 'string' ? { re: m } : m).map(m => ({ re: new RegExp(m.re, flags), files: m.files && new RegExp(m.files) }));
+    const ex = [].concat(t.except || []).map(e => new RegExp(e, flags)), strip = l => t.code ? l.replace(/\/\/.*|\/\*.*?\*\//g, '') : l;
+    return (f, text) => { const use = ms.filter(m => !m.files || m.files.test(f));
+      return text.split('\n').map((l, i) => { const c = strip(l), m = use.map(u => c.match(u.re)).find(Boolean);
+        return m && !ex.some(e => e.test(c)) ? f + ':' + (i + 1) + (t.show ? ' ' + m[0] : '') : null; }).filter(Boolean); };
+  }
+};
+function card(name) {
+  const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/checks', name + '.json'), 'utf8')), t = c.test, files = new RegExp(c.look.files), skip = c.look.skip && new RegExp(c.look.skip);
+  if (!TESTS[t.is]) throw new Error(name + '.json: no test ' + t.is);
+  return { files: f => files.test(f) && !(skip && skip.test(f)), scan: TESTS[t.is](t, t.flags || ''), breaks: c.plant, clean: c.clean, fail: c.rule + ' (because: ' + c.because + ')', pass: 'kept' };
+}
 /* runRule(): one rule over the shared files; its breaks must each be caught and its clean lines pass, or it fails. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made) */
 function runRule(c, tracked, text) {
-  const t = Date.now(), r = require(path.join(ROOT, 'tools/checks', c.name + '.js')), out = [];
+  const t = Date.now(), r = fs.existsSync(path.join(ROOT, 'tools/checks', c.name + '.json')) ? card(c.name) : require(path.join(ROOT, 'tools/checks', c.name + '.js')), out = [];
   /* a whole-site rule (run(text, tracked, plant)) is proved by planting each break in the real site; a line rule by scanning each break. */
   const whole = !!r.run, hit = b => whole ? r.run(text, tracked, b).length : r.scan(b[0], b[1]).length;
   const missed = r.breaks.filter(b => !hit(b)).map(b => whole ? b.what : b[1]), wrong = (r.clean || []).filter(hit).map(b => b[1]);
@@ -51,4 +70,4 @@ if (require.main === module) {
     process.exit(fail);
   });
 }
-module.exports = { checks };
+module.exports = { checks, card, TESTS };
