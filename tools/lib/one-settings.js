@@ -15,3 +15,9 @@ module.exports = {
   sources: read => part('sources', 'data/settings/sources.json', read),
   choices: read => part('choices', 'data/settings/choices.json', read),
 };
+/* THE VALUES ALONE: each entry's `value` (choices and sources stay whole cards), the shape the site's code reads as SHARED_SETTINGS. */
+module.exports.values = read => {
+  const S = module.exports.settings(read), out = {};
+  Object.keys(S).forEach(k => { const e = S[k]; out[k] = (e && typeof e === 'object' && !Array.isArray(e) && 'value' in e && k !== 'choices' && k !== 'sources') ? e.value : e; });
+  return out;
+};

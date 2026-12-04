@@ -134,10 +134,10 @@ function itemRows_(kind) {
 /* ---------- READ: the items of a kind this viewer may see, each shaped for them. A blob kind is read by `ids` only (at most LIB_PER_CALL, as readItems). */
 function itemRead_(body, v) {
   const kind = S(body.kind), spec = itemKind_(kind);
-  if (!spec || spec.sheet.to === 'events') return { error: 'There is no kind called ' + kind + '.', why: 'kind' };
+  if (!spec || spec.sheet.to === 'events') return { error: text_('msg-there-is-no-kind-called', { v1: kind }), why: 'kind' };
   const want = Array.isArray(body.ids) ? body.ids.map(S) : null;
   const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet;
-  if (home.blob && (!want || want.length > LIB_PER_CALL)) return { error: 'Ask for at most ' + LIB_PER_CALL + ' ' + kind + ' ids.', why: 'ids' };
+  if (home.blob && (!want || want.length > LIB_PER_CALL)) return { error: text_('msg-ask-for-at-most-ids', { v1: LIB_PER_CALL, v2: kind }), why: 'ids' };
   const items = itemRows_(kind)
     .filter(it => (!want || want.indexOf(it.id) !== -1) && itemMaySee_(spec, it.data, v))
     .map(it => ({ id: it.id, kind, data: itemShape_(spec, it.data, v) }));
@@ -156,8 +156,8 @@ function itemMayWrite_(kind, spec, v) {
 function itemWrite_(body, v) {
   const kind = S(body.kind), spec = itemKind_(kind);
   let given = body.item;
-  if (!spec || spec.sheet.to === 'events' || spec.sheet.blob) return { error: 'That kind cannot be written here.', why: 'kind' };
-  if (!given || typeof given !== 'object' || Array.isArray(given)) return { error: 'Send the item as an object.', why: 'item' };
+  if (!spec || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
+  if (!given || typeof given !== 'object' || Array.isArray(given)) return { error: text_('msg-send-the-item-as-an-object'), why: 'item' };
   if (!itemMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
   /* EACH SENT FIELD AGAINST ITS DECLARATION (kinds.json `fields`), the checks' job done at save time. */
   if (spec.fields) {
@@ -170,7 +170,7 @@ function itemWrite_(body, v) {
   const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet;
   const t = read(home.tab);
   const id = itemIdOf_(home, given);
-  if (!id) return { error: 'The item needs its ' + [].concat(home.id).join(' and ') + '.', why: 'id' };
+  if (!id) return { error: text_('msg-the-item-needs-its', { v1: [].concat(home.id).join(' and ') }), why: 'id' };
   const have = itemRows_(kind).find(it => it.id === id);
   /* FIELDS THE WORLD GIVES (kinds `world`, owner 1 Dec): fetched afresh when the title is new or changed; anything sent for them is dropped. */
   if (spec.world) {
@@ -192,11 +192,11 @@ function itemWrite_(body, v) {
   /* THE FIELDS: the kind's own columns (its tab's headers, or what the item already holds), none hidden from this viewer. */
   const known = t.headers;
   const bad = Object.keys(given).filter(f => known.indexOf(f) === -1 || hidden(f));
-  if (bad.length) return { error: 'These fields cannot be written: ' + bad.join(', ') + '.', why: 'fields', fields: bad };
+  if (bad.length) return { error: text_('msg-these-fields-cannot-be-written', { v1: bad.join(', ') }), why: 'fields', fields: bad };
   if (!v.admin) {
     const next = Object.assign({}, have ? have.data : {}, given);
     const owners = itemOwners_(spec, next);
-    if (owners.indexOf(v.id) === -1 || (have && itemOwners_(spec, have.data).indexOf(v.id) === -1)) return { error: 'That is not yours to change.', why: 'owner' };
+    if (owners.indexOf(v.id) === -1 || (have && itemOwners_(spec, have.data).indexOf(v.id) === -1)) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
   }
   /* A KIND WITH A `clash` (the timetable, owner 26 Nov): the row as it would be, against the kind's other rows, by the site's one rule (clashOf_). */
   if (spec.clash) {
@@ -328,7 +328,7 @@ function itemViewerOf_(body) { return itemViewer_(findPerson('', S(body.personId
 function itemSaveOf_(kind, body, v) {
   if (Object.prototype.hasOwnProperty.call(ITEM_CELL_KINDS, kind)) return itemCellSave_(kind, ITEM_CELL_KINDS[kind], body, v);
   const spec = itemKind_(kind);
-  if (!spec || !spec.fields) return { error: 'That kind cannot be saved here.', why: 'kind' };
+  if (!spec || !spec.fields) return { error: text_('msg-that-kind-cannot-be-saved-here'), why: 'kind' };
   if (spec.toggle && !TRUE_(body[spec.toggle])) return itemDeleteOf_(kind, body, v);
   const made = itemFromRequest_(spec, body, v);
   if (made.bad.length) return { error: made.bad.join(' '), why: 'fields' };
@@ -346,13 +346,13 @@ function itemSaveOf_(kind, body, v) {
 }
 function itemDeleteOf_(kind, body, v) {
   const spec = itemKind_(kind);
-  if (!spec || spec.sheet.to === 'events' || spec.sheet.blob) return { error: 'That kind cannot be deleted here.', why: 'kind' };
+  if (!spec || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-deleted-here'), why: 'kind' };
   if (!itemMayWrite_(kind, spec, v)) return { error: v.row ? text_('err-not-authorised') : text_('err-sign-in-first'), why: v.row ? 'kind' : 'signed-out' };
   const made = spec.fields ? itemFromRequest_(Object.assign({}, spec, { fields: spec.fields.map(F => Object.assign({}, F, { need: false })) }), body, v).item : {};
   const have = itemFind_(kind, spec, made, body);
   /* ALREADY GONE IS DONE, not an error: two taps, two devices. */
   if (!have) return { ok: true, kind, gone: false };
-  if (!v.admin && itemOwners_(spec, have.data).indexOf(v.id) === -1) return { error: 'That is not yours to change.', why: 'owner' };
+  if (!v.admin && itemOwners_(spec, have.data).indexOf(v.id) === -1) return { error: text_('msg-that-is-not-yours-to-change'), why: 'owner' };
   delRow(read((spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet).tab), have._row);
   clearCache();
   return { ok: true, kind, id: have.id, gone: true };
@@ -366,11 +366,11 @@ function itemCellWhose_(spec, body, v) {
   if (st.whose === 'target') {
     /* NAMED BY id (targetId) or by name (target); a name two rows answer to is refused rather than guessed. */
     const target = S(body.targetId) || S(body.target);
-    if (!target) return { error: 'No profile named for that change.' };
-    if (!S(body.targetId) && peopleNamed(target).length > 1) return { error: 'More than one account answers to "' + target + '". Nothing was changed — give them different names, or reload so the site can use ids.' };
+    if (!target) return { error: text_('msg-no-profile-named-for-that-change') };
+    if (!S(body.targetId) && peopleNamed(target).length > 1) return { error: text_('msg-more-than-one-account-answers-to', { v1: target }) };
     const r = findPerson(target);
-    if (!r) return { error: 'Profile not found.' };
-    if (S(r.person_id) !== v.id && !v.admin) return { error: 'Not authorised to edit that profile.' };
+    if (!r) return { error: text_('msg-profile-not-found') };
+    if (S(r.person_id) !== v.id && !v.admin) return { error: text_('msg-not-authorised-to-edit-that-profile') };
     return { t, r, other: S(r.person_id) !== v.id };
   }
   if (st.whose === 'who') {
@@ -402,7 +402,7 @@ const ITEM_HOOKS_ = {
     return t && Array.isArray(t.days) && t.days.length === 7 && t.days.every(Array.isArray) ? '' : 'That is not a timetable — nothing was saved.'; } },
   /* THE DOCKET: a save based on a stale cell is refused, the cell sent back (todoBase_); the cell is folded and tidied (todoTidy_). */
   todo: {
-    pre: (it, body, r) => S(body.base) !== todoBase_(S(r.todo)) ? { error: 'Your Docket changed elsewhere — reloaded', stale: true, todo: S(r.todo), base: todoBase_(S(r.todo)) } : '',
+    pre: (it, body, r) => S(body.base) !== todoBase_(S(r.todo)) ? { error: text_('msg-your-docket-changed-elsewhere-reloaded'), stale: true, todo: S(r.todo), base: todoBase_(S(r.todo)) } : '',
     tidy: it => ({ todo: todoTidy_(S(it.todo)) }),
     post: (it) => ({ success: true, base: todoBase_(it.todo) }) },
   /* WHICH EMAILS: the column is the email kind's own (NOTIFY_KINDS), never an always-sent one, only one that reaches them; `yes`/`no`. */
@@ -438,7 +438,7 @@ function itemCellSave_(kind, spec, body, v) {
   let it = made.item;
   if (st.in === 'config') {
     const t = read(TAB.config);
-    if (!t.sheet) return { error: 'There is no config tab to keep that on.' };
+    if (!t.sheet) return { error: text_('msg-there-is-no-config-tab-to') };
     if (H.tidy) it = H.tidy(it, body, t);
     const no = H.pre ? H.pre(it, body, t) : '';
     if (no) return typeof no === 'string' ? { error: no } : no;
@@ -454,7 +454,7 @@ function itemCellSave_(kind, spec, body, v) {
   if (no) return typeof no === 'string' ? { error: no } : no;
   if (H.tidy) it = H.tidy(it, body, w.r, P);
   const miss = H.loose || w.t.moved ? [] : Object.keys(it).filter(c => w.t.headers.indexOf(c) < 0);
-  if (miss.length) return { error: 'The sheet has no `' + miss.join('`, `') + '` column. Open the site once as an admin — nothing was saved.' };
+  if (miss.length) return { error: text_('msg-the-sheet-has-no-column-open', { v1: miss.join('`, `') }) };
   const wrote = setCells(w.t, w.r, it) || [];
   clearCache();
   if (w.other && typeof lensLog_ === 'function') lensLog_(v.row, w.r, kind + ':save', Object.keys(H.loose && body.fields ? body.fields : it));
@@ -494,7 +494,7 @@ function itemDelete_(body, action, began) { return jsonOut(itemDeleteOf_(S(actio
 function itemEvent_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const kind = S(body.kind), spec = itemKind_(kind);
-  if (!spec || spec.sheet.to !== 'events') return { error: 'There is no event called ' + kind + '.', why: 'kind' };
+  if (!spec || spec.sheet.to !== 'events') return { error: text_('msg-there-is-no-event-called', { v1: kind }), why: 'kind' };
   const ev = { at: new Date(), who: v.admin && S(body.who) ? S(body.who) : v.id, kind, what: S(body.what), item: S(body.item),
                data: JSON.stringify(body.data && typeof body.data === 'object' ? body.data : {}) };
   /* AN EVENT KIND IS NOT MOVED YET: it is appended to its own tab, in that tab's columns. */
@@ -516,7 +516,7 @@ function itemAnswer_(body) {
   if (mode === 'read') return itemRead_(body, v);
   if (mode === 'write') return itemWrite_(body, v);
   if (mode === 'event') return itemEvent_(body, v);
-  return { error: 'mode is read, write or event.', why: 'mode' };
+  return { error: text_('msg-mode-is-read-write-or-event'), why: 'mode' };
 }
 /* THE FOLDED DOORS (stage b, 17 Nov): `door` get/save/delete is what readItems/saveItem/deleteItem were, answered by the */
 /* very same handlers (post-learning.gs), so every check, field and side effect of the old door is kept. */
@@ -529,6 +529,6 @@ function postItem_(body, action, began) {
     if (denied) return jsonOut(denied === text_('err-sign-in-again') ? { error: denied, why: 'signed-out' } : { error: denied });
     return itemsWrite_(door, body, began);
   }
-  if (door) return jsonOut({ error: 'door is get, list, save or delete.', why: 'door' });
+  if (door) return jsonOut({ error: text_('msg-door-is-get-list-save-or'), why: 'door' });
   return jsonOut(itemAnswer_(body));
 }

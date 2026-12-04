@@ -23,7 +23,7 @@ function faults(A, kinds, settings) {
   return out;
 }
 function load() { const kinds = {}; fs.readdirSync(path.join(ROOT, 'data/settings/kinds')).filter(n => n.endsWith('.json')).forEach(n => { kinds[n.slice(0, -5)] = J('data/settings/kinds/' + n); });
-  return [J('data/settings/axioms.json'), kinds, J('data/settings/settings.json')]; }
+  return [J('data/settings/axioms.json'), kinds, require('./lib/one-settings.js').values()]; }
 function prove() {
   const [A, K, S] = load(), c = o => JSON.parse(JSON.stringify(o));
   if (faults(A, K, S).length) return; /* the live run reports it */

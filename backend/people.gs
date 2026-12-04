@@ -1068,9 +1068,9 @@ function mailOut_(o) {
       if (!r) { keep.push(a); return; }
       const admin = ownerEmail_();
       if (!admin) { console.log('parent email held: no admin address to send it to. Subject: ' + S(o.subject)); return; }
-      const who = (S(r.first_name) || 'a parent') + (S(r.handle) ? ' (@' + S(r.handle) + ')' : '');
-      const said = 'This email was meant for ' + who + ', at ' + a + '. Parents get no email from the site for now, so please pass it on.';
-      const c = Object.assign({}, o, { to: admin, subject: 'For ' + who + ': ' + S(o.subject), body: said + '\n\n' + S(o.body) });
+      const who = (S(r.first_name) || text_('mail-parent-a-parent')) + (S(r.handle) ? ' (@' + S(r.handle) + ')' : '');
+      const said = text_('mail-parent-forward-said', { who: who, address: a });
+      const c = Object.assign({}, o, { to: admin, subject: text_('mail-parent-forward-subject', { who: who, subject: S(o.subject) }), body: said + '\n\n' + S(o.body) });
       /* THE NOTE GOES INSIDE THE CARD (`emailFrame_`), first, never ahead of the document. */
       if (typeof o.htmlBody === 'string') { const at = o.htmlBody.indexOf('<div class="gd">'), p = emailP_(esc(said));
         c.htmlBody = at === -1 ? p + o.htmlBody : o.htmlBody.slice(0, at + 16) + p + o.htmlBody.slice(at + 16); }
@@ -1125,8 +1125,7 @@ function pendingEmailOf_(r) { return addressPending_(r) ? S(r && r.email) : ''; 
 /* ---------- "OPEN THE LINK FIRST": THE ONE ANSWER TO A CHILD-BINDING ACTION FROM AN UNPROVED ADDRESS § */
 function confirmFirst_(r, then) {
   const at = S(r && r.email);
-  return { error: 'Open the link we emailed to ' + (at || 'your address') + ' first — then ' + then
-                  + '. "Send the link again" is on your card if it never came.',
+  return { error: text_('msg-open-the-link-we-emailed-to', { v1: (at || 'your address'), v2: then }),
            why: 'unconfirmed', pendingEmail: at };
 }
 

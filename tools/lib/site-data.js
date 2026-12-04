@@ -97,7 +97,7 @@ const actionCards = () => Object.entries(raw('data/settings/kinds.json').kinds).
   .map(a => { const c = Object.assign({}, a); delete c.name; return Object.assign({ act: a.name, name: a.name }, { kinds: [k] }, c); }));
 const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)))]));
 const labels = () => json('data/settings/labels.json');
-const settings = () => { const j = json('data/settings/settings.json'); require('./roles-derive.js').derived(j.roles); return j; };
+const settings = () => { const j = require('./one-settings.js').values(); require('./roles-derive.js').derived(j.roles); return j; };
 const permissions = () => json('data/settings/permissions.json');
 const words = () => (json('data/settings/words.json') || {}).words || {};
 /* textOf(): the site's own word lookup (js/core.js text_(key, vars)) on words.json as it is now; a key with no word is itself. */

@@ -58,3 +58,11 @@ function signRow_(answering) {
 }
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && e.key === 'Enter') { e.preventDefault(); asked_(() => signWho_(t)); } });
 document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && !USER && !SIGN.step && String(t.value || '').trim()) asked_(() => signWho_(t)); });
+/* A NAME THAT IS A PERSON'S GOES ON BY ITSELF (owner, 4 Dec: the pathway, not buttons): while the name is typed, once the typing rests the site
+   asks if it names a person (the probe); if it does, the digit keys come with no pill to press. Enter, Done or leaving the box go on as well. because: site.form */
+const SIGN_TYPE_REST_MS = 600; /* because: persons (noticing takes time) */
+let signTypeT_ = null;
+document.addEventListener('input', e => { const t = e.target; if (!t || !t.classList || !t.classList.contains('sign-box') || USER || SIGN.step) return;
+  clearTimeout(signTypeT_); const who = String(t.value || '').trim(); if (!who) return;
+  signTypeT_ = setTimeout(() => api({ action: 'verifyLogin', probe: true, email: who, name: who }).then(d => {
+    if (d && d.probe && d.known && !USER && !SIGN.step && String(t.value || '').trim() === who) asked_(() => signWho_(t)); }).catch(() => {}), SIGN_TYPE_REST_MS); });

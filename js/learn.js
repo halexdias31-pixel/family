@@ -3,7 +3,7 @@
    Where they come from is each kind's own fact (kinds.json `sheet.lib`): the index (question `slices`, built by tools/split-library.js) when
    the viewer is first shown anything, a slice of questions once the cards left in view fit in the bytes of one slice, and the words of a record
    (`lib_has`) only when its card is on the screen. because: should.grow (a person reads only what is on the screen) */
-const LEARN = { asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {} };
+const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: {}, words: {}, flying: new Set(), tried: {} };
 const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name === name);
@@ -63,15 +63,17 @@ const learnComing_ = (items, shown) => { const ix = LEARN.index || {};
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should.now (only the words a person needs now) */
 function learnWords_(shown) {
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
-  const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); LEARN.words[t] = (items || {})[t] || {}; }); paint(); };
+  /* A FETCH THAT FAILED SAYS NOTHING ABOUT THE WORDS (CI flakes, "no question of Economics opens"; a phone on a bad network): its rows are
+     not marked as having come back empty (learnShort_ would hide them for the visit); they are asked again at the next paint. because: should.now */
+  const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); if (items || LEARN.again.has(t)) LEARN.words[t] = (items || {})[t] || {}; else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
   const ask = [], gen = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); LEARN.flying.add(t); const g = (ix.gen || {})[x.paper_id];
     if (g) (gen[g] = gen[g] || []).push([t, x.row_id]); else ask.push(t); });
-  Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), Object.fromEntries(gen[g].map(p => [p[0], (w || {})[p[1]]])))));
+  Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
     const ids = ask.filter(t => t.split(':')[0] === pre), kind = Object.keys(KINDS_()).find(k => libOf_(k).prefix === pre);
-    api({ action: 'item', door: 'get', kind, ids }).then(d => got(ids, d && d.items)).catch(() => got(ids, {}));
+    api({ action: 'item', door: 'get', kind, ids }).then(d => got(ids, d && d.success !== false ? d.items || {} : null)).catch(() => got(ids, null));
   });
 }
 /* ANSWERING (kinds.json question `answer`): the child's words against the stored key, tags and case and spacing aside. because: should.grow */
@@ -223,14 +225,14 @@ function learnAnswerPart_(x) {
   if ((!A && !H) || !t) return '';
   if (H) { const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"'; /* because: persons (a person does some things again and again) */
     return '<div class="ans"><p>' + esc(H.q) + '</p>' + (!tr ? '<p><input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></p>' + learnPad_(x, t)
-      + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p>'
+      + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button></p>'
       : (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '')) + '</div>'; }
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (a false thing shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"';
   const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: keeper (the site checks by marks a person can read) */
   if (!tr) return '<div class="ans">' + learnPad_(x, t) + '<p>' + (long ? '<textarea class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '>') + '</p>' /* the figure drawn on first, as the paper has it (form) */
-    + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* Clear and Check under the answer. because: should.grow */
+    + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button></p></div>'; /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
   return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p class="chips" data-toggles><button type="button" data-do="answer-forget"' + k + ' aria-pressed="true" title="' + esc(text_('forget-it')) + '">' + (ok == null ? esc(text_('cant-mark-yet')) : esc(statusWord_(ok ? 'right' : 'wrong'))) + '</button></p>' + learnCriteriaHtml_(x, tr) + '</div>'
     + (x[A.key] == null ? '' : '<div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'); /* the key shown once answered. because: should.grow */
@@ -271,6 +273,8 @@ function learnCriteria_(x, given) {
 }
 /* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: word:covers */
 let learnPen_ = null;
+/* A TYPED-IN PLACE GROWS WITH ITS TEXT (owner, 4 Dec): taller as its lines grow, its pill ends kept; where the browser knows CSS field-sizing it does this itself. because: site.form */
+document.addEventListener('input', e => { const t = e.target; if (!t || t.tagName !== 'TEXTAREA' || (window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'))) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
 document.addEventListener('pointerdown', e => { const pad = e.target.closest && e.target.closest('.ans-pad[data-k]'); if (!pad) return;
   e.preventDefault(); const t = pad.dataset.k, s = []; (LEARN.strokes[t] = LEARN.strokes[t] || []).push(s);
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pad.appendChild(line);
@@ -279,7 +283,7 @@ const learnPenAt_ = e => { const P = learnPen_; if (!P || e.pointerId !== P.id) 
   P.s.push([Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 1000), Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * 1000)]); /* each pen point kept in thousandths of the pad. because: should.grow (a person answers by drawing) */
   P.line.setAttribute('points', learnLine_(P.s)); };
 document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefault(); learnPenAt_(e); } }, { passive: false });
-['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) learnPen_ = null; })); /* the pen lifted ends the stroke. because: should.grow (a person answers by drawing) */
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const t = learnPen_.pad.dataset.k; learnPen_ = null; learnInkSoon_(t); } })); /* the pen lifted ends the stroke. because: should.grow (a person answers by drawing) */
 /* AN ANSWER KEPT ON THE PERSON'S OWN RECORD (`persons`: what is known about a person belongs to them): signed in, one press is one row of
    their submissions (the backend's `submitAnswer`, read back by them, those who look after them, those who teach them, and the admins); a guest's answer stays in the page. because: word:shows */
 function learnKeep_(t, x) {
@@ -362,3 +366,11 @@ function dkDid_(t) {
   else { const said = text_('dk-did'); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); DK_HOLD[p] = t; }
   paint();
 }
+/* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Ctrl+Enter in a box of
+   lines); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
+const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
+let learnInkT_ = null;
+const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
+function learnInkSoon_(t) { clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; learnSend_(t); }, LEARN_INK_REST_MS); }
+document.addEventListener('change', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box')) learnSend_(b.dataset.k); });
+document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && (b.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) { e.preventDefault(); learnSend_(b.dataset.k); } });

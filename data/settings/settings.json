@@ -1,144 +1,23 @@
 {
  "_about": "THE ONE SETTINGS FILE (owner, 16 Nov: single source of truth): values the site and the backend must agree on. tools/cards-gen.js --write copies it as SHARED_SETTINGS into js/core.js and backend/constants.gs; edit here, never there. Never an id, a secret or anybody's data.",
- "tz": "Europe/London",
- "currency": "GBP",
- "days": [["m", "Monday"], ["tu", "Tuesday"], ["w", "Wednesday"], ["th", "Thursday"], ["f", "Friday"], ["sa", "Saturday"], ["su", "Sunday"]],
- "roles": {
-  "_about": "THE ROLES (owner, 17 Nov), one place: `ids` in order of precedence (the first a person holds is their main role) — each its label (derived: the word of its `fact`, tools/lib/roles-derive.js), the old words that mean it (`aliases`), what the app calls it (`app`), its rank (people.gs rankOf; a `pending` tutor keeps their other rank), the brute-fact word it is (`fact`), from which tools/lib/roles-derive.js derives the permission tier its rank maps to (actions.json `roles`; never typed), whether a person may tick it for themselves (`self`), and `signIn: false` for a role that never signs in (a contact, owner 17 Nov: a person with no account, never listed, who may have facts; authWhoIs_ gives such a row no token). `default` is a blank role cell; `guest` is nobody signed in: they see and use what `as` (a student) does, but `keeps: false`, nothing they do is sent to be saved (owner, 28 Nov; js/shell-click.js `guestUnkept_`), and as a child may be behind the screen, no prices (`may.prices`). `titles` decide nothing. `tiers` and `ranks` are each in order, lowest first. `notify`: the roles an email reaches somebody by (constants.gs NOTIFY_ALL_ROLES). `form`: the roles the admin's people form ticks, in the order it draws them (people.gs PEOPLE_ROLES_).",
-  "ids": {
-   "admin": {"aliases": ["administrator"], "rank": "admin", "fact": "keeper", "self": false},
-   "tutor": {"aliases": ["teacher"], "rank": "staff", "fact": "teacher", "self": true, "pending": true, "say": "You teach here. Teaching starts with \"Apply to teach\" on Tutor settings."},
-   "client": {"because": "should", "aliases": ["parent", "guardian"], "app": "parent", "rank": "client", "fact": "carer", "self": true, "say": "A parent or payer. You book and pay for sessions."},
-   "student": {"because": "should", "aliases": ["kid", "child", "pupil"], "app": "kid", "rank": "student", "fact": "child", "self": true, "say": "You are the one learning. Only @family. can change a student account back."},
-   "contact": {"aliases": [], "rank": "contact", "fact": "person", "self": false, "signIn": false}
-  },
-  "default": "client",
-  "guest": {"rank": "out", "tier": "anyone", "as": "child", "keeps": false},
-  "ranks": ["contact", "student", "client", "staff", "admin"],
-  "tiers": ["anyone", "member", "child", "admin"],
-  "titles": {"head of boxing": "Head of Boxing", "coach": "Coach"},
-  "may": {
-   "_about": "ONE ROLE CHECK (owner, 21 Nov): the fixed words the site's `may_` and the backend's `whoMay_` answer before permissions.json's action rows, both by the shared `mayWord_` (data/settings/roles.js). Each names the fact word (axioms.json `should`, `persons`) its rule follows from; tools/lib/roles-derive.js makes the rule (`tiers`, `notTiers`, `rank`, `owner`), never typed here: keeper, the keeper's tier (`one`: also the one owner); teacher, at least the teacher's rank; person, any person who signs in; adult, only tiers known to be adults; child, withheld from any tier that may be a child (a child, or nobody signed in), so children never see prices. Any other word is a permissions.json row.",
-   "admin": {"fact": "keeper"},
-   "owner": {"fact": "keeper", "one": true},
-   "prices": {"fact": "child"},
-   "staff": {"fact": "teacher"},
-   "signedIn": {"fact": "person"},
-   "grownUp": {"fact": "adult"}
-  },
-  "see": {
-   "_about": "THE FOUR SEE ROLES (93, 4h): permissions.json's `see` rows are by these; `words` is the role word (after aliases) each comes from. The site's `seeRoles_` reads it.",
-   "roles": ["child", "family", "tutor", "admin"],
-   "words": {"student": "child", "client": "family", "member": "family", "family": "family", "staff": "tutor", "tutor": "tutor", "apprentice": "tutor", "admin": "admin", "business": "admin", "site": "admin"}
-  },
-  "notify": ["client", "student", "tutor", "admin"],
-  "form": ["student", "client", "tutor", "admin", "contact"]
- },
- "limits": {
-  "_about": "LIMITS BOTH SIDES KEEP (owner, 20 Nov): how many library cards a profile holds (photos and jobs have no limit, owner 2 Dec), favourite links and their address length (a title is a name). Typed text kept by its kind (owner, 30 Nov: one cap per meaning): a tag (a device, version or column token), a name or title, one line (a contact, label, key or error said back); a note is bounded only by its cell (owner, 2 Dec: no limits except world-forced), a push by its payload. Backend constants read these; the site reads SHARED_SETTINGS.limits.",
-  "cellMax": 50000,
-  "favUrlMax": 2048,
-  "tagMax": 36,
-  "nameMax": 70,
-  "lineMax": 254,
-  "pushMax": 4096,
-  "postcodeMax": 8,
-  "sources": {
-   "cellMax": "world:standards: a Google Sheets cell holds at most 50,000 characters (support.google.com/drive/answer/37603); a typed answer is kept in one cell.",
-   "tagMax": "world:standards: a tag holds one id token; the longest standard one is a UUID's text form, 36 characters (RFC 9562 s.4, as crypto.randomUUID and Apps Script Utilities.getUuid write it).",
-   "nameMax": "world:standards: a person's full name, 70 characters (UK Government Data Standards Catalogue, Person Full Name; given and family name 35 each).",
-   "favUrlMax": "world:standards: the longest address the sitemaps protocol accepts, under 2,048 characters (sitemaps.org/protocol.html, <loc>); a favourite link's title is a name (nameMax).",
-   "postcodeMax": "world:standards: a UK postcode is at most 8 characters with its space (BS 7666; ONS Postcode Directory, pcds).",
-   "pushMax": "world:standards: a push message carries at most 4,096 octets (RFC 8030 s.7.2; Firebase Cloud Messaging data payload 4 KB).",
-   "lineMax": "world:standards: one line must hold a contact, and the longest is an email address, 254 characters (RFC 5321 s.4.5.3.1.3 path of 256 octets less its two angle brackets; RFC 3696 erratum 1690)."
-  }
- },
- "siteRules": {
-  "_about": "THE RULES' IDS (496; owner, 20 Nov): every id js/rules.js registers, and those `locked` (never universal, each with its `lock` reason in rules.js). The backend's RULE_IDS and RULES_LOCKED read this; tools/shared-lists.js holds js/rules.js to it.",
-  "ids": ["mag-items", "speed-long", "hear-lang", "tap-44", "search-icon", "whole-widgets", "library-one-card", "tell-admin", "kjv-admin", "finder-members", "admin-cols", "people-no-merge", "items-no-move", "form-save-row"],
-  "locked": ["hear-lang", "admin-cols", "people-no-merge", "items-no-move", "form-save-row"]
- },
- "calendar": {
-  "_about": "THE SCHOOL CALENDAR (owner, 17 Nov): each break in its order through the year, the name the site says, the name the terms tab uses, its kind (`half` or `holiday`) and its usual London start (MM-DD); the exams with their config key and usual start. tdYear_ dates the breaks from the mainstream dates councils publish (tools/term-dates.js; owner, 2 Dec); config `holiday_starts` and `exam_*_start` override the starts.",
-  "terms": ["Autumn", "Spring", "Summer"],
-  "because": "world:england",
-  "breaks": [
-   {"name": "October half-term", "sheet": "October Half Term", "kind": "half", "starts": "10-26"},
-   {"name": "Christmas holidays", "sheet": "Christmas Holiday", "kind": "holiday", "starts": "12-19"},
-   {"name": "February half-term", "sheet": "February Half Term", "kind": "half", "starts": "02-13"},
-   {"name": "Easter holidays", "sheet": "Easter Holiday", "kind": "holiday", "starts": "03-27"},
-   {"name": "May half-term", "sheet": "May Half Term", "kind": "half", "starts": "05-22"},
-   {"name": "Summer holidays", "sheet": "Summer Holiday", "kind": "holiday", "starts": "07-22"}
-  ],
-  "kinds": {
-   "term": {"say": "term", "words": []},
-   "half-term": {"say": "half term", "also": ["half term"], "words": ["half\\s*term"]},
-   "holiday": {"say": "holiday", "words": ["holiday", "christmas", "easter", "summer break", "break"]}
-  },
-  "elevenPlus": {"because": "persons", "say": "THE 11+ DATE IS A PLACE'S (owner, 3 Dec; persons: the law and schools where a child is set it): a student's date comes from their own borough on record, one entry per area a student has, each from that council's or test consortium's admissions page (cited world:<source>); an area with no reachable source has none, and no date is shown, never a guess.", "areas": {}, "gaps": "checked 3 Dec 2026: no student on record has a borough, so no area was fetched and no 11+ date is shown"},
-  "exams": [
-   {"id": "sats", "name": "SATs", "onOrAfter": "05-08", "weekday": 1, "_rule": "KS2 SATs week: the second Monday of May (STA)", "say": "checked 29 Nov 2026: STA KS2 test weeks 13 May 2024, 12 May 2025, 11 May 2026, each the second Monday"},
-   {"id": "gcse", "name": "GCSE exams", "onOrAfter": "05-07", "weekday": 4, "_rule": "JCQ summer series: the Thursday on/after 7 May", "say": "checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"},
-   {"id": "alevel", "name": "A-level exams", "onOrAfter": "05-07", "weekday": 4, "_rule": "JCQ summer series: the Thursday on/after 7 May", "say": "checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"}
-  ],
-  "sources": {"exams": "each weekday is JS getDay (0 Sunday): SATs 1, the second Monday of May (STA KS2 test weeks 13 May 2024, 12 May 2025, 11 May 2026); GCSE and A-level 4, the Thursday on/after 7 May (JCQ Key_Dates_June2026_FINAL.pdf; 9 May 2024, 8 May 2025 Thursdays)."}
- },
- "schoolYear": {
-  "_about": "A CHILD'S SCHOOL YEAR IS DERIVED, NEVER TYPED (owner queue 29 Nov): from date of birth and the country's cut-off. Year N in the school year starting on the cut-off in year Y holds children born from the cut-off in Y-N-5 to the day before it in Y-N-4 (England: 1 Sep; Reception is 0). `isced` names the stage each year group is in (UNESCO ISCED 2011 levels), so level words come from age, not from a typed year.",
-  "cutoff": {"GB": "09-01"},
-  "country": "GB",
-  "sources": {"cutoff": "world:legislation: GB 09-01, the first day after July (Education Act 1996 s.579(1): the school year begins with the first term to begin after July; Education Act 2002 s.82: a pupil's key stage is set by the school year in which they attain an age).", "isced": "derived from data/settings/isced.json school.uk.years: each upTo is the last year group at that ISCED level there (level 1 ends Year 6, level 2 Year 9, level 3 Year 13); Reception is Year 0 and ISCED 0 (UNESCO ISCED 2011, early childhood education); level 4 holds every year after 13 (99: no school year beyond)."},
-  "isced": [{"upTo": 0, "level": 0, "name": "Early years"}, {"upTo": 6, "level": 1, "name": "Primary"}, {"upTo": 9, "level": 2, "name": "Lower secondary"}, {"upTo": 13, "level": 3, "name": "Upper secondary"}, {"upTo": 99, "level": 4, "name": "Post-secondary"}]
- },
- "levels": {
-  "_about": "THE LIBRARY'S LEVELS, ONE TABLE (R4; owner, 17 Nov): each level, its rung on the ladder a range is read along (0: never in a range), its key stages, its tiers and its other spellings. A key stage follows from its level, so Find never asks one a level already answers. KS1 SATs and KS2 SATs are two facts and the level is one of them; ESL is off the school ladder, its CEFR bands its tiers. Every level stands on the ladder, by its rung or a key stage (Functional Skills L2 is KS4, so it sorts beside GCSE and a KS4 filter holds it), unless it says `ladder: false` (a level outside England's school years); tools/one-list.js fails one that does neither. LEVEL_TABLE (js/find-aloud.js), the backend's digest and tools/lib/library-schema.js all read this.",
-  "list": [
-   {"level": "SATs", "rung": 1, "stages": ["KS1", "KS2"], "tiers": [], "says": ["KS1", "KS2", "KS1 SATs", "KS2 SATs"]},
-   {"level": "11+", "rung": 0, "stages": ["KS2"], "tiers": [], "says": []},
-   {"level": "KS3", "rung": 2, "stages": ["KS3"], "tiers": [], "says": []},
-   {"level": "GCSE", "rung": 3, "stages": ["KS4"], "tiers": ["Foundation", "Higher", "Foundation Plus", "Higher Plus"], "says": ["KS4"]},
-   {"level": "Functional Skills L2", "rung": 0, "stages": ["KS4"], "tiers": [], "says": []},
-   {"level": "Level 2 Certificate", "rung": 0, "stages": ["KS4"], "tiers": [], "says": ["L2 Certificate"]},
-   {"level": "A-Level", "rung": 4, "stages": ["KS5"], "tiers": [], "says": ["Alevel", "A level", "KS5"]},
-   {"level": "AS", "rung": 0, "stages": ["KS5"], "tiers": [], "says": ["AS level", "AS-level"]},
-   {"level": "Theory test", "rung": 0, "ladder": false, "stages": [], "tiers": [], "says": []},
-   {"level": "ESL", "rung": 0, "ladder": false, "stages": [], "tiers": ["A1", "A2", "B1", "B2", "C1", "C2"], "says": ["EFL", "ESOL", "CEFR"]},
-   {"level": "University", "rung": 5, "stages": [], "tiers": ["FHEQ 4", "FHEQ 5", "FHEQ 6", "FHEQ 7"], "says": ["Degree", "Undergraduate", "FHEQ", "MSOR"]}
-  ],
-  "sources": {"list": "derived from data/settings/isced.json school.uk: a rung is the place of a level's key stages in the school years' order, stages sharing an exam (KS1, KS2: SATs) on one rung — SATs 1, KS3 2, GCSE (KS4) 3, A-Level (KS5) 4 — and University 5, the first level after Year 13 (ISCED 6). Rung 0 is a level beside the ladder (11+, Functional Skills L2, Level 2 Certificate, AS share a stage with a rung-holder; Theory test and ESL are off it, `ladder: false`).", "quals": "teachBelow, derived from each qualification's national level (gov.uk/what-different-qualification-levels-mean: RQF/FHEQ) set on the ladder's rungs above: level 2 (GCSE, IGCSE) = GCSE's rung 3; level 3 (A-Level, AS, IB, T Level, BTEC Nationals) = A-Level's rung 4; levels 4-6 (HNC, HND, Foundation Degree, Bachelor's) = University's rung 5; levels 7-8 (PGCE, Master's, Doctorate) = 6, above undergraduate University teaching. A qualification teaches every rung below its own."},
-  "quals": {
-   "certs": {"_about": "THE CERTIFICATES (not a subject taught): a qualification whose subject is one of `subjects` or whose level is one of `levels` (the DBS check levels) is a certificate, both sides (js/me-shelves.js, backend/core.gs).", "subjects": ["PGCE", "QTS", "DBS", "First Aid", "DofE Gold"], "levels": ["Basic", "Standard", "Enhanced"]},
-   "because": "world:dfe", "sources": {"teachBelow": "world:standards: each qualification's RQF/FHEQ level (gov.uk/what-different-qualification-levels-mean) on the ladder's rungs, as levels.sources.quals sets out; PGCE level 7."},
-   "teachBelow": {"_about": "WHAT A TUTOR TEACHES IS DERIVED FROM THEIR QUALIFICATIONS (owner queue 29 Nov): a qualification at this rung in a subject teaches that subject at every ladder level whose rung is below it. Rungs are the levels list's (GCSE 3, A-Level 4, University 5).", "Doctorate": 6, "Master's degree": 6, "PGCE": 6, "Bachelor's degree": 5, "Foundation Degree": 5, "HND": 5, "HNC": 5, "International Baccalaureate": 4, "A-Level": 4, "T Level": 4, "BTEC": 4, "AS": 4, "IGCSE": 3, "GCSE": 3},
-   "_about": "A QUALIFICATION'S LEVEL (owner, 18 Nov): always one of `list`, which is in order, highest first — a person's qualifications are sorted by it, so the most important never fall off. A stored spelling in `says`, or any library level's `says` above, is read as its canonical name by qualLevel_ (js/data.js), on the site and the server alike. The qualification form offers `list`.",
-   "list": ["Doctorate", "Master's degree", "PGCE", "Bachelor's degree", "Foundation Degree", "HND", "HNC", "Diploma", "Access to HE", "International Baccalaureate", "A-Level", "T Level", "BTEC", "AS", "IGCSE", "GCSE", "Certificate", "11+", "SATs", "Entry Level", "Enhanced", "Standard", "Basic"],
-   "says": {"Degree": "Bachelor's degree", "BA": "Bachelor's degree", "BSc": "Bachelor's degree", "Undergraduate": "Bachelor's degree", "University": "Bachelor's degree", "Masters": "Master's degree", "MA": "Master's degree", "MSc": "Master's degree", "PhD": "Doctorate", "IB": "International Baccalaureate"}
-  }
- },
- "library": {
-  "_about": "WHAT FIND SHOWS OF THE QUESTION LIBRARY (owner, 26 Nov: the fresh top-down project): `show` is a list of what is listed: \"generated\", the @family generated questions (their sets P-FAM-GEN-*, tools/gen-questions.js); every other row and every insert stays in data/questions.json and the Ledger, kept but not listed, and saved answers still open. \"past-papers\" (owner, 26 Nov, for now) adds the exam boards' own sittings (a paper row with an exam_board and a year) and their inserts; worksheet sites stay hidden. \"all\" brings everything back. Read by js/library.js libShown_; tools/one-shown.js checks it.",
-  "show": ["generated", "past-papers"]
- },
- "safety": {
-  "_about": "THE SAFETY JOBS' FACTS (backend/nightly.gs, tools/quota.js), each from its source. keepDays: the owner, 30 Nov (the last 30 daily Ledger copies kept; migration backups stay 30 days). google: Google's published limits as printed at `source` (Apps Script quotas per day, consumer vs Workspace account; the Properties value cap) and `sheetsSource` (cells per spreadsheet).",
-  "keepDays": 30,
-  "sources": {"keepDays": "owner, 30 Nov: the last 30 daily Ledger copies kept; migration backups and logs stay 30 days (his fact; no world measure sets it)."},
-  "google": {
-   "source": "https://developers.google.com/apps-script/guides/services/quotas",
-   "sheetsSource": "https://support.google.com/drive/answer/37603",
-   "consumer": {"emails": 100, "triggerMinutes": 90, "urlFetches": 20000},
-   "workspace": {"emails": 1500, "triggerMinutes": 360, "urlFetches": 100000},
-   "sheetCells": 10000000,
-   "propertyValueBytes": 9216
-  }
- },
- "keeperDay": {"because": "keeper", "first": "05:00", "parts": 3, "sources": {"first": "owner, 3 Dec: the first of his day parts starts at 05:00 (keeper; bounds and night derived by tools/keeper-day.js).", "parts": "owner, 3 Dec: his day has three equal parts; the last is his night (keeper)."}},
+ "tz": {"value":"Europe/London","unit":"IANA time zone","limits":"one zone of the IANA tz database","because":"keeper","uses":"SHARED_SETTINGS.tz"},
+ "currency": {"value":"GBP","unit":"ISO 4217 currency code","limits":"one code of ISO 4217","because":"keeper","uses":"SHARED_SETTINGS.currency"},
+ "days": {"value":[["m","Monday"],["tu","Tuesday"],["w","Wednesday"],["th","Thursday"],["f","Friday"],["sa","Saturday"],["su","Sunday"]],"unit":"day of the week (id, name)","limits":"the 7 days, Monday first (ISO 8601)","because":"world:standards","uses":"SHARED_SETTINGS.days"},
+ "roles": {"_about":"THE ROLES (owner, 17 Nov), one place: `ids` in order of precedence (the first a person holds is their main role) — each its label (derived: the word of its `fact`, tools/lib/roles-derive.js), the old words that mean it (`aliases`), what the app calls it (`app`), its rank (people.gs rankOf; a `pending` tutor keeps their other rank), the brute-fact word it is (`fact`), from which tools/lib/roles-derive.js derives the permission tier its rank maps to (actions.json `roles`; never typed), whether a person may tick it for themselves (`self`), and `signIn: false` for a role that never signs in (a contact, owner 17 Nov: a person with no account, never listed, who may have facts; authWhoIs_ gives such a row no token). `default` is a blank role cell; `guest` is nobody signed in: they see and use what `as` (a student) does, but `keeps: false`, nothing they do is sent to be saved (owner, 28 Nov; js/shell-click.js `guestUnkept_`), and as a child may be behind the screen, no prices (`may.prices`). `titles` decide nothing. `tiers` and `ranks` are each in order, lowest first. `notify`: the roles an email reaches somebody by (constants.gs NOTIFY_ALL_ROLES). `form`: the roles the admin's people form ticks, in the order it draws them (people.gs PEOPLE_ROLES_).","value":{"ids":{"admin":{"aliases":["administrator"],"rank":"admin","fact":"keeper","self":false},"tutor":{"aliases":["teacher"],"rank":"staff","fact":"teacher","self":true,"pending":true,"say":"You teach here. Teaching starts with \"Apply to teach\" on Tutor settings."},"client":{"because":"should","aliases":["parent","guardian"],"app":"parent","rank":"client","fact":"carer","self":true,"say":"A parent or payer. You book and pay for sessions."},"student":{"because":"should","aliases":["kid","child","pupil"],"app":"kid","rank":"student","fact":"child","self":true,"say":"You are the one learning. Only @family. can change a student account back."},"contact":{"aliases":[],"rank":"contact","fact":"person","self":false,"signIn":false}},"default":"client","guest":{"rank":"out","tier":"anyone","as":"child","keeps":false},"ranks":["contact","student","client","staff","admin"],"tiers":["anyone","member","child","admin"],"titles":{"head of boxing":"Head of Boxing","coach":"Coach"},"may":{"_about":"ONE ROLE CHECK (owner, 21 Nov): the fixed words the site's `may_` and the backend's `whoMay_` answer before permissions.json's action rows, both by the shared `mayWord_` (data/settings/roles.js). Each names the fact word (axioms.json `should`, `persons`) its rule follows from; tools/lib/roles-derive.js makes the rule (`tiers`, `notTiers`, `rank`, `owner`), never typed here: keeper, the keeper's tier (`one`: also the one owner); teacher, at least the teacher's rank; person, any person who signs in; adult, only tiers known to be adults; child, withheld from any tier that may be a child (a child, or nobody signed in), so children never see prices. Any other word is a permissions.json row.","admin":{"fact":"keeper"},"owner":{"fact":"keeper","one":true},"prices":{"fact":"child"},"staff":{"fact":"teacher"},"signedIn":{"fact":"person"},"grownUp":{"fact":"adult"}},"see":{"_about":"THE FOUR SEE ROLES (93, 4h): permissions.json's `see` rows are by these; `words` is the role word (after aliases) each comes from. The site's `seeRoles_` reads it.","roles":["child","family","tutor","admin"],"words":{"student":"child","client":"family","member":"family","family":"family","staff":"tutor","tutor":"tutor","apprentice":"tutor","admin":"admin","business":"admin","site":"admin"}},"notify":["client","student","tutor","admin"],"form":["student","client","tutor","admin","contact"]},"unit":"role id","limits":"ids in order of precedence; each with its label, rank and tier","because":"keeper","uses":"SHARED_SETTINGS.roles"},
+ "limits": {"_about":"LIMITS BOTH SIDES KEEP (owner, 20 Nov): how many library cards a profile holds (photos and jobs have no limit, owner 2 Dec), favourite links and their address length (a title is a name). Typed text kept by its kind (owner, 30 Nov: one cap per meaning): a tag (a device, version or column token), a name or title, one line (a contact, label, key or error said back); a note is bounded only by its cell (owner, 2 Dec: no limits except world-forced), a push by its payload. Backend constants read these; the site reads SHARED_SETTINGS.limits.","value":{"cellMax":50000,"favUrlMax":2048,"tagMax":36,"nameMax":70,"lineMax":254,"pushMax":4096,"postcodeMax":8,"sources":{"cellMax":"world:standards: a Google Sheets cell holds at most 50,000 characters (support.google.com/drive/answer/37603); a typed answer is kept in one cell.","tagMax":"world:standards: a tag holds one id token; the longest standard one is a UUID's text form, 36 characters (RFC 9562 s.4, as crypto.randomUUID and Apps Script Utilities.getUuid write it).","nameMax":"world:standards: a person's full name, 70 characters (UK Government Data Standards Catalogue, Person Full Name; given and family name 35 each).","favUrlMax":"world:standards: the longest address the sitemaps protocol accepts, under 2,048 characters (sitemaps.org/protocol.html, <loc>); a favourite link's title is a name (nameMax).","postcodeMax":"world:standards: a UK postcode is at most 8 characters with its space (BS 7666; ONS Postcode Directory, pcds).","pushMax":"world:standards: a push message carries at most 4,096 octets (RFC 8030 s.7.2; Firebase Cloud Messaging data payload 4 KB).","lineMax":"world:standards: one line must hold a contact, and the longest is an email address, 254 characters (RFC 5321 s.4.5.3.1.3 path of 256 octets less its two angle brackets; RFC 3696 erratum 1690)."}},"unit":"count (characters or items)","limits":"each a whole number of at least 1","because":"keeper","uses":"SHARED_SETTINGS.limits"},
+ "siteRules": {"_about":"THE RULES' IDS (496; owner, 20 Nov): every id js/rules.js registers, and those `locked` (never universal, each with its `lock` reason in rules.js). The backend's RULE_IDS and RULES_LOCKED read this; tools/shared-lists.js holds js/rules.js to it.","value":{"ids":["mag-items","speed-long","hear-lang","tap-44","search-icon","whole-widgets","library-one-card","tell-admin","kjv-admin","finder-members","admin-cols","people-no-merge","items-no-move","form-save-row"],"locked":["hear-lang","admin-cols","people-no-merge","items-no-move","form-save-row"]},"unit":"rule id","limits":"each an id js/rules.js registers","because":"keeper","uses":"SHARED_SETTINGS.siteRules"},
+ "calendar": {"_about":"THE SCHOOL CALENDAR (owner, 17 Nov): each break in its order through the year, the name the site says, the name the terms tab uses, its kind (`half` or `holiday`) and its usual London start (MM-DD); the exams with their config key and usual start. tdYear_ dates the breaks from the mainstream dates councils publish (tools/term-dates.js; owner, 2 Dec); config `holiday_starts` and `exam_*_start` override the starts.","value":{"terms":["Autumn","Spring","Summer"],"because":"world:england","breaks":[{"name":"October half-term","sheet":"October Half Term","kind":"half","starts":"10-26"},{"name":"Christmas holidays","sheet":"Christmas Holiday","kind":"holiday","starts":"12-19"},{"name":"February half-term","sheet":"February Half Term","kind":"half","starts":"02-13"},{"name":"Easter holidays","sheet":"Easter Holiday","kind":"holiday","starts":"03-27"},{"name":"May half-term","sheet":"May Half Term","kind":"half","starts":"05-22"},{"name":"Summer holidays","sheet":"Summer Holiday","kind":"holiday","starts":"07-22"}],"kinds":{"term":{"say":"term","words":[]},"half-term":{"say":"half term","also":["half term"],"words":["half\\s*term"]},"holiday":{"say":"holiday","words":["holiday","christmas","easter","summer break","break"]}},"elevenPlus":{"because":"persons","say":"THE 11+ DATE IS A PLACE'S (owner, 3 Dec; persons: the law and schools where a child is set it): a student's date comes from their own borough on record, one entry per area a student has, each from that council's or test consortium's admissions page (cited world:<source>); an area with no reachable source has none, and no date is shown, never a guess.","areas":{},"gaps":"checked 3 Dec 2026: no student on record has a borough, so no area was fetched and no 11+ date is shown"},"exams":[{"id":"sats","name":"SATs","onOrAfter":"05-08","weekday":1,"_rule":"KS2 SATs week: the second Monday of May (STA)","say":"checked 29 Nov 2026: STA KS2 test weeks 13 May 2024, 12 May 2025, 11 May 2026, each the second Monday"},{"id":"gcse","name":"GCSE exams","onOrAfter":"05-07","weekday":4,"_rule":"JCQ summer series: the Thursday on/after 7 May","say":"checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"},{"id":"alevel","name":"A-level exams","onOrAfter":"05-07","weekday":4,"_rule":"JCQ summer series: the Thursday on/after 7 May","say":"checked 29 Nov 2026: JCQ/Ofqual give the June 2026 series as 7 May to 23 June (Thursday 7 May), as 9 May 2024 and 8 May 2025 were Thursdays; jcq.org.uk Key_Dates_June2026_FINAL.pdf"}],"sources":{"exams":"each weekday is JS getDay (0 Sunday): SATs 1, the second Monday of May (STA KS2 test weeks 13 May 2024, 12 May 2025, 11 May 2026); GCSE and A-level 4, the Thursday on/after 7 May (JCQ Key_Dates_June2026_FINAL.pdf; 9 May 2024, 8 May 2025 Thursdays)."}},"unit":"school break, in order through the year","limits":"the breaks of one school year","because":"world:england","uses":"SHARED_SETTINGS.calendar"},
+ "schoolYear": {"_about":"A CHILD'S SCHOOL YEAR IS DERIVED, NEVER TYPED (owner queue 29 Nov): from date of birth and the country's cut-off. Year N in the school year starting on the cut-off in year Y holds children born from the cut-off in Y-N-5 to the day before it in Y-N-4 (England: 1 Sep; Reception is 0). `isced` names the stage each year group is in (UNESCO ISCED 2011 levels), so level words come from age, not from a typed year.","value":{"cutoff":{"GB":"09-01"},"country":"GB","sources":{"cutoff":"world:legislation: GB 09-01, the first day after July (Education Act 1996 s.579(1): the school year begins with the first term to begin after July; Education Act 2002 s.82: a pupil's key stage is set by the school year in which they attain an age).","isced":"derived from data/settings/isced.json school.uk.years: each upTo is the last year group at that ISCED level there (level 1 ends Year 6, level 2 Year 9, level 3 Year 13); Reception is Year 0 and ISCED 0 (UNESCO ISCED 2011, early childhood education); level 4 holds every year after 13 (99: no school year beyond)."},"isced":[{"upTo":0,"level":0,"name":"Early years"},{"upTo":6,"level":1,"name":"Primary"},{"upTo":9,"level":2,"name":"Lower secondary"},{"upTo":13,"level":3,"name":"Upper secondary"},{"upTo":99,"level":4,"name":"Post-secondary"}]},"unit":"month-day cut-off and year group","limits":"one cut-off per country; years 0 to 13","because":"world:legislation","uses":"SHARED_SETTINGS.schoolYear"},
+ "levels": {"_about":"THE LIBRARY'S LEVELS, ONE TABLE (R4; owner, 17 Nov): each level, its rung on the ladder a range is read along (0: never in a range), its key stages, its tiers and its other spellings. A key stage follows from its level, so Find never asks one a level already answers. KS1 SATs and KS2 SATs are two facts and the level is one of them; ESL is off the school ladder, its CEFR bands its tiers. Every level stands on the ladder, by its rung or a key stage (Functional Skills L2 is KS4, so it sorts beside GCSE and a KS4 filter holds it), unless it says `ladder: false` (a level outside England's school years); tools/one-list.js fails one that does neither. LEVEL_TABLE (js/find-aloud.js), the backend's digest and tools/lib/library-schema.js all read this.","value":{"list":[{"level":"SATs","rung":1,"stages":["KS1","KS2"],"tiers":[],"says":["KS1","KS2","KS1 SATs","KS2 SATs"]},{"level":"11+","rung":0,"stages":["KS2"],"tiers":[],"says":[]},{"level":"KS3","rung":2,"stages":["KS3"],"tiers":[],"says":[]},{"level":"GCSE","rung":3,"stages":["KS4"],"tiers":["Foundation","Higher","Foundation Plus","Higher Plus"],"says":["KS4"]},{"level":"Functional Skills L2","rung":0,"stages":["KS4"],"tiers":[],"says":[]},{"level":"Level 2 Certificate","rung":0,"stages":["KS4"],"tiers":[],"says":["L2 Certificate"]},{"level":"A-Level","rung":4,"stages":["KS5"],"tiers":[],"says":["Alevel","A level","KS5"]},{"level":"AS","rung":0,"stages":["KS5"],"tiers":[],"says":["AS level","AS-level"]},{"level":"Theory test","rung":0,"ladder":false,"stages":[],"tiers":[],"says":[]},{"level":"ESL","rung":0,"ladder":false,"stages":[],"tiers":["A1","A2","B1","B2","C1","C2"],"says":["EFL","ESOL","CEFR"]},{"level":"University","rung":5,"stages":[],"tiers":["FHEQ 4","FHEQ 5","FHEQ 6","FHEQ 7"],"says":["Degree","Undergraduate","FHEQ","MSOR"]}],"sources":{"list":"derived from data/settings/isced.json school.uk: a rung is the place of a level's key stages in the school years' order, stages sharing an exam (KS1, KS2: SATs) on one rung — SATs 1, KS3 2, GCSE (KS4) 3, A-Level (KS5) 4 — and University 5, the first level after Year 13 (ISCED 6). Rung 0 is a level beside the ladder (11+, Functional Skills L2, Level 2 Certificate, AS share a stage with a rung-holder; Theory test and ESL are off it, `ladder: false`).","quals":"teachBelow, derived from each qualification's national level (gov.uk/what-different-qualification-levels-mean: RQF/FHEQ) set on the ladder's rungs above: level 2 (GCSE, IGCSE) = GCSE's rung 3; level 3 (A-Level, AS, IB, T Level, BTEC Nationals) = A-Level's rung 4; levels 4-6 (HNC, HND, Foundation Degree, Bachelor's) = University's rung 5; levels 7-8 (PGCE, Master's, Doctorate) = 6, above undergraduate University teaching. A qualification teaches every rung below its own."},"quals":{"certs":{"_about":"THE CERTIFICATES (not a subject taught): a qualification whose subject is one of `subjects` or whose level is one of `levels` (the DBS check levels) is a certificate, both sides (js/me-shelves.js, backend/core.gs).","subjects":["PGCE","QTS","DBS","First Aid","DofE Gold"],"levels":["Basic","Standard","Enhanced"]},"because":"world:dfe","sources":{"teachBelow":"world:standards: each qualification's RQF/FHEQ level (gov.uk/what-different-qualification-levels-mean) on the ladder's rungs, as levels.sources.quals sets out; PGCE level 7."},"teachBelow":{"_about":"WHAT A TUTOR TEACHES IS DERIVED FROM THEIR QUALIFICATIONS (owner queue 29 Nov): a qualification at this rung in a subject teaches that subject at every ladder level whose rung is below it. Rungs are the levels list's (GCSE 3, A-Level 4, University 5).","Doctorate":6,"Master's degree":6,"PGCE":6,"Bachelor's degree":5,"Foundation Degree":5,"HND":5,"HNC":5,"International Baccalaureate":4,"A-Level":4,"T Level":4,"BTEC":4,"AS":4,"IGCSE":3,"GCSE":3},"_about":"A QUALIFICATION'S LEVEL (owner, 18 Nov): always one of `list`, which is in order, highest first — a person's qualifications are sorted by it, so the most important never fall off. A stored spelling in `says`, or any library level's `says` above, is read as its canonical name by qualLevel_ (js/data.js), on the site and the server alike. The qualification form offers `list`.","list":["Doctorate","Master's degree","PGCE","Bachelor's degree","Foundation Degree","HND","HNC","Diploma","Access to HE","International Baccalaureate","A-Level","T Level","BTEC","AS","IGCSE","GCSE","Certificate","11+","SATs","Entry Level","Enhanced","Standard","Basic"],"says":{"Degree":"Bachelor's degree","BA":"Bachelor's degree","BSc":"Bachelor's degree","Undergraduate":"Bachelor's degree","University":"Bachelor's degree","Masters":"Master's degree","MA":"Master's degree","MSc":"Master's degree","PhD":"Doctorate","IB":"International Baccalaureate"}}},"unit":"rung on the level ladder","limits":"whole numbers from 0 (beside the ladder) to 6","because":"world:dfe","uses":"SHARED_SETTINGS.levels"},
+ "library": {"_about":"WHAT FIND SHOWS OF THE QUESTION LIBRARY (owner, 26 Nov: the fresh top-down project): `show` is a list of what is listed: \"generated\", the @family generated questions (their sets P-FAM-GEN-*, tools/gen-questions.js); every other row and every insert stays in data/questions.json and the Ledger, kept but not listed, and saved answers still open. \"past-papers\" (owner, 26 Nov, for now) adds the exam boards' own sittings (a paper row with an exam_board and a year) and their inserts; worksheet sites stay hidden. \"all\" brings everything back. Read by js/library.js libShown_; tools/one-shown.js checks it.","value":{"show":["generated","past-papers"]},"unit":"kind of row Find lists","limits":"the kinds the library holds","because":"keeper","uses":"SHARED_SETTINGS.library"},
+ "safety": {"_about":"THE SAFETY JOBS' FACTS (backend/nightly.gs, tools/quota.js), each from its source. keepDays: the owner, 30 Nov (the last 30 daily Ledger copies kept; migration backups stay 30 days). google: Google's published limits as printed at `source` (Apps Script quotas per day, consumer vs Workspace account; the Properties value cap) and `sheetsSource` (cells per spreadsheet).","value":{"keepDays":30,"sources":{"keepDays":"owner, 30 Nov: the last 30 daily Ledger copies kept; migration backups and logs stay 30 days (his fact; no world measure sets it)."},"google":{"source":"https://developers.google.com/apps-script/guides/services/quotas","sheetsSource":"https://support.google.com/drive/answer/37603","consumer":{"emails":100,"triggerMinutes":90,"urlFetches":20000},"workspace":{"emails":1500,"triggerMinutes":360,"urlFetches":100000},"sheetCells":10000000,"propertyValueBytes":9216}},"unit":"days (keepDays) and Google daily limits","limits":"keepDays a whole number of at least 1; limits as Google publishes them","because":"keeper","uses":"SHARED_SETTINGS.safety"},
+ "keeperDay": {"value":{"because":"keeper","first":"05:00","parts":3,"sources":{"first":"owner, 3 Dec: the first of his day parts starts at 05:00 (keeper; bounds and night derived by tools/keeper-day.js).","parts":"owner, 3 Dec: his day has three equal parts; the last is his night (keeper)."}},"unit":"hh:mm (first) and count (parts)","limits":"first 00:00 to 23:59; parts a whole number of at least 1","because":"keeper","uses":"SHARED_SETTINGS.keeperDay"},
  "choices": {
    "_about": "THE KEEPER'S SETTINGS (owner, 3 Dec; seed: where the facts allow more than one way, the site has the way it has, said here or in the facts, so no reader has to choose). Each choice once: `way` says it, `because` names the fact (keeper: the keeper's taste or business choice) or world:<source> it rests on, `value` points to where a number or list already lives (never copied here), `at` is the file whose code applies it, `uses` the text of that code: the mark `choices:<id>` stands on the line of that code or the comment line just above it. tools/choices.js checks each in CI.",
    "backend": {
      "value": "The site is static pages on GitHub Pages; what it holds is in Google Sheets (the Ledger), read and written by Google Apps Script.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "const API = 'https://script.google.com",
      "way": "The site is static pages on GitHub Pages; what it holds is in Google Sheets (the Ledger), read and written by Google Apps Script.",
@@ -146,8 +25,8 @@
    },
    "sign-in": {
      "value": "A person signs in with their email, or their handle if they have no email (a child), then a 4-digit PIN typed on the site's keys; the site then keeps a session token.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "name: who, pin }",
      "way": "A person signs in with their email, or their handle if they have no email (a child), then a 4-digit PIN typed on the site's keys; the site then keeps a session token.",
@@ -155,8 +34,8 @@
    },
    "spacing": {
      "value": "css/010-tokens.css --base",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "--ratio: 1.1448",
      "way": "There is no one unit of space: every size is the base size (1rem) times 1.1448 to a whole number.",
@@ -164,8 +43,8 @@
    },
    "type": {
      "value": "Words are 1rem, other sizes are on the same scale, none under 11px; words are in the device's own system font, and only code, Hebrew and Greek are in the site's own fonts in fonts/.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "--font: system-ui",
      "way": "Words are 1rem, other sizes are on the same scale, none under 11px; words are in the device's own system font, and only code, Hebrew and Greek are in the site's own fonts in fonts/.",
@@ -173,8 +52,8 @@
    },
    "colours": {
      "value": "css/010-tokens.css",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "--bg:        #000000",
      "way": "Dark only: light grey ink (#e6e6e6) on black (#000000), the one action white; sheets to print are light paper.",
@@ -182,8 +61,8 @@
    },
    "pill-shape": {
      "value": "Pills are tiles at least as large as a 44px fingertip on both sides, their corners rounded by half the target.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "world:touch",
      "uses": "--pill: calc(",
      "way": "Pills are tiles at least as large as a 44px fingertip on both sides, their corners rounded by half the target.",
@@ -191,8 +70,8 @@
    },
    "order": {
      "value": "Where a person chose no order: the answers of a choice by what they share (a kind's end, a topic's concept, a date's month), then by name A-Z or number.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "const orderOf_ =",
      "way": "Where a person chose no order: the answers of a choice by what they share (a kind's end, a topic's concept, a date's month), then by name A-Z or number.",
@@ -200,8 +79,8 @@
    },
    "panes": {
      "value": "One path: what is chosen stands first, in the order chosen, and the next choices are the row below; a chosen record shows under the path; there is one finder.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "s.innerHTML = oneRow_(",
      "way": "One path: what is chosen stands first, in the order chosen, and the next choices are the row below; a chosen record shows under the path; there is one finder.",
@@ -209,8 +88,8 @@
    },
    "copies": {
      "value": "data/settings/settings.json safety.keepDays",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": ".slice(SHARED_SETTINGS.safety.keepDays)",
      "way": "Each night the Ledger is copied, and the last copies are kept, as many as safety.keepDays says.",
@@ -218,8 +97,8 @@
    },
    "docket-order": {
      "value": "The Docket in one order (owner, 3 Dec): tasks with a fixed time at their time, the rest in the person's own order as they keep it.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "persons",
      "uses": "function dkOrder_(",
      "way": "The Docket in one order (owner, 3 Dec): tasks with a fixed time at their time, the rest in the person's own order as they keep it.",
@@ -227,8 +106,8 @@
    },
    "copy-time": {
      "value": "data/settings/settings.json keeperDay (night derived by tools/keeper-day.js)",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "function ownerNight_()",
      "way": "The nightly copy is made in the keeper's night: his day is three equal parts from 05:00, and the night is the third part.",
@@ -236,8 +115,8 @@
    },
    "refetch": {
      "value": ".github/workflows/*.yml schedule",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "- cron:",
      "way": "Facts from other places are fetched again by the scheduled workflows and the build, each at the time its workflow says; a fixed source is fetched one time.",
@@ -245,8 +124,8 @@
    },
    "checks": {
      "value": "The checks are node scripts run by GitHub Actions (checks.yml) on each change, with no browser; pages are opened in jsdom, and the live site is checked with fetch and jsdom after each deploy.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "uses: actions/setup-node",
      "way": "The checks are node scripts run by GitHub Actions (checks.yml) on each change, with no browser; pages are opened in jsdom, and the live site is checked with fetch and jsdom after each deploy.",
@@ -254,8 +133,8 @@
    },
    "marking": {
      "value": "An answer is right when the person's words match its stored key or an accepted form, tags, case and spacing aside; keys and accepted forms come from the exam boards' published mark schemes.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "world:mark-schemes",
      "uses": "function learnCheck_(",
      "way": "An answer is right when the person's words match its stored key or an accepted form, tags, case and spacing aside; keys and accepted forms come from the exam boards' published mark schemes.",
@@ -263,8 +142,8 @@
    },
    "day-parts": {
      "value": "Until a person chooses their day's parts, every hour of every day is bookable for all.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "const AVAIL_HOURS =",
      "way": "Until a person chooses their day's parts, every hour of every day is bookable for all.",
@@ -272,8 +151,8 @@
    },
    "notices": {
      "value": "Each notice a person may turn off (by push or email, the weekly email among them) is off until they turn it on, and a push goes only to a device they added; notices of sign-in, security and a booking's state always go.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "if (!rows.length || pushOffOf_",
      "way": "Each notice a person may turn off (by push or email, the weekly email among them) is off until they turn it on, and a push goes only to a device they added; notices of sign-in, security and a booking's state always go.",
@@ -281,8 +160,8 @@
    },
    "texts": {
      "value": "data/settings/settings.json sources world:texts",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "world:texts",
      "uses": "'data/pdtexts'",
      "way": "The texts the site holds are those settings.json sources world:texts names.",
@@ -290,8 +169,8 @@
    },
    "travel": {
      "value": "Ledger config travel_fee",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "cvD('travel_fee'",
      "way": "No time for movement between places is derived; a lesson in person has the travel fee (Ledger config travel_fee) for each whole lesson, none online, never discounted, all of it the tutor's.",
@@ -299,8 +178,8 @@
    },
    "carer-answers": {
      "value": "A child's newest answer to each question is seen by the carers who look after them and the teachers of their booked lessons, and by a carer in the weekly email if they turned it on.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "acceptedChildren(meId).forEach",
      "way": "A child's newest answer to each question is seen by the carers who look after them and the teachers of their booked lessons, and by a carer in the weekly email if they turned it on.",
@@ -308,8 +187,8 @@
    },
    "records": {
      "value": "Each kind is one tab of the Ledger, except the kinds kinds.json ledger.moved lists, which live in the items tab (and a kind riding on one comes with it); a row's cells are set in place when its thing changes.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "keeper",
      "uses": "function storeMoved_(",
      "way": "Each kind is one tab of the Ledger, except the kinds kinds.json ledger.moved lists, which live in the items tab (and a kind riding on one comes with it); a row's cells are set in place when its thing changes.",
@@ -317,8 +196,8 @@
    },
    "reply": {
      "value": "Every answer to a thing a person sent (waiting, saved, not saved, refused) is shown by one function, reply_, in the pill, in words from the word list.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "should",
      "uses": "function reply_(",
      "way": "Every answer to a thing a person sent (waiting, saved, not saved, refused) is shown by one function, reply_, in the pill, in words from the word list.",
@@ -326,8 +205,8 @@
    },
    "build-list": {
      "value": "The build finds its steps by glob (each tools/*.js with an @step line) and its checks the same way (an @check line); there is no hand list of steps.",
-     "unit": null,
-     "limits": null,
+     "unit": "way (words)",
+     "limits": "one way",
      "because": "should",
      "uses": "readdirSync(__dirname)",
      "way": "The build finds its steps by glob (each tools/*.js with an @step line) and its checks the same way (an @check line); there is no hand list of steps.",
@@ -338,8 +217,8 @@
    "_about": "WORLD SOURCES (owner, 2 Dec): the named sources of world measurements, cited in tags as because: world:<source>. Not facts: where facts are read from. `data` (owner, 3 Dec: one way for outside facts): each file or glob in data/ whose values come from this source, mapped to the job that fetches it again by itself (a tool a scheduled workflow or the nightly build runs), or to `fixed: <why>` when the source itself never changes it (a statute, a published edition); tools/checks/outside-facts.js fails CI on an outside file no source names, or a job that never runs by itself.",
    "world:isced": {
      "value": "School levels and ages.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/settings/isced.json"
@@ -373,8 +252,8 @@
    },
    "world:dfe": {
      "value": "Curriculum, specifications and exams.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/settings/subjects-register.json",
@@ -567,8 +446,8 @@
    },
    "world:nts": {
      "value": "How long trips in England take: mean minutes per trip by mode.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [],
      "says": "How long trips in England take: mean minutes per trip by mode.",
@@ -576,8 +455,8 @@
    },
    "world:wikidata": {
      "value": "Facts about the world.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/settings/dialling-codes.json",
@@ -652,8 +531,8 @@
    },
    "world:geometry": {
      "value": "Geometry and arithmetic.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [],
      "says": "Geometry and arithmetic.",
@@ -661,8 +540,8 @@
    },
    "world:standards": {
      "value": "Web, accessibility and data standards.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [],
      "says": "Web, accessibility and data standards.",
@@ -670,8 +549,8 @@
    },
    "world:england": {
      "value": "England is a place with one law (a country), named, not defined. Its terms' first and last days are the dates most of its local authorities publish (axiom term-dates).",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/settings/london-boroughs.json"
@@ -684,8 +563,8 @@
    },
    "world:vision": {
      "value": "Reading distance and letter size: phones are held ~32-36cm from the eye (Bababekova et al. 2011, Optom Vis Sci 88(7):795); desk screens sit 50-100cm away (ANSI/HFES 100-2007; OSHA computer workstations eTool); fluent reading needs an x-height above the critical print size of ~0.2deg of visual angle (Legge & Bigelow 2011, J Vision 11(5):8).",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [],
      "says": "Reading distance and letter size: phones are held ~32-36cm from the eye (Bababekova et al. 2011, Optom Vis Sci 88(7):795); desk screens sit 50-100cm away (ANSI/HFES 100-2007; OSHA computer workstations eTool); fluent reading needs an x-height above the critical print size of ~0.2deg of visual angle (Legge & Bigelow 2011, J Vision 11(5):8).",
@@ -693,8 +572,8 @@
    },
    "world:attention": {
      "value": "How long a change on screen takes to be noticed: a change is noticed within 1 s (Nielsen 1993, Usability Engineering, ch. 5 response-time limits: 0.1 s feels instant, 1.0 s is the limit for the flow of thought to stay with what changed; Card, Moran & Newell 1983, The Psychology of Human-Computer Interaction: a perceptual cycle ~100 ms, an eye fixation ~230 ms).",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [],
      "says": "How long a change on screen takes to be noticed: a change is noticed within 1 s (Nielsen 1993, Usability Engineering, ch. 5 response-time limits: 0.1 s feels instant, 1.0 s is the limit for the flow of thought to stay with what changed; Card, Moran & Newell 1983, The Psychology of Human-Computer Interaction: a perceptual cycle ~100 ms, an eye fixation ~230 ms).",
@@ -702,8 +581,8 @@
    },
    "world:touch": {
      "value": "A fingertip touching a screen makes a roughly elliptical contact area about 10-14mm across, longer along the finger (Wang & Ren 2009, CHI 'Empirical evaluation for finger input properties in multi-touch interaction'; Dandekar, Raju & Srinivasan 2003, J Biomech Eng 125:682).",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [],
      "says": "A fingertip touching a screen makes a roughly elliptical contact area about 10-14mm across, longer along the finger (Wang & Ren 2009, CHI 'Empirical evaluation for finger input properties in multi-touch interaction'; Dandekar, Raju & Srinivasan 2003, J Biomech Eng 125:682).",
@@ -711,8 +590,8 @@
    },
    "world:wiktionary": {
      "value": "Words in other languages: English Wiktionary translation tables, machine-readable via kaikki.org (wiktextract), read by tools/words-lang.js where Wikidata lexemes have none.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [],
      "says": "Words in other languages: English Wiktionary translation tables, machine-readable via kaikki.org (wiktextract), read by tools/words-lang.js where Wikidata lexemes have none.",
@@ -721,8 +600,8 @@
    },
    "world:legislation": {
      "value": "The statutes and regulations in force in the United Kingdom, as revised.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/settings/laws.json"
@@ -735,8 +614,8 @@
    },
    "world:ico": {
      "value": "The Information Commissioner's codes and guidance on data protection.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [],
      "says": "The Information Commissioner's codes and guidance on data protection.",
@@ -744,8 +623,8 @@
    },
    "world:gov-uk": {
      "value": "UK government guidance (e.g. the Disclosure and Barring Service).",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/settings/term-dates.json"
@@ -816,8 +695,8 @@
    },
    "world:cldr": {
      "value": "How each language writes dates, times, numbers and amounts.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [],
      "says": "How each language writes dates, times, numbers and amounts.",
@@ -826,8 +705,8 @@
    },
    "world:wikipedia": {
      "value": "Facts about the world as an encyclopedia lists them.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/settings/oldest-living.json",
@@ -864,8 +743,8 @@
    },
    "world:nist": {
      "value": "The values of the physical constants.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [],
      "says": "The values of the physical constants.",
@@ -873,8 +752,8 @@
    },
    "world:texts": {
      "value": "Published texts whose copyright has ended, each from the edition it names.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/pdtexts/*.json",
@@ -989,8 +868,8 @@
    },
    "world:mark-schemes": {
      "value": "How each exam question is marked: its marks, levels and weights.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/settings/marking.json"
@@ -1003,8 +882,8 @@
    },
    "world:ebible": {
      "value": "Bible texts in their original languages and in English translations whose copyright has ended or was waived.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/bible/*/*.json",
@@ -1032,8 +911,8 @@
    },
    "world:hadith": {
      "value": "The six books of hadith in the original Arabic.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/hadith/*/*.json",
@@ -1064,8 +943,8 @@
    },
    "world:tanzil": {
      "value": "The Quran in Arabic, with Pickthall's English (1930).",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/quran/*.json",
@@ -1090,8 +969,8 @@
    },
    "world:sefaria": {
      "value": "The Babylonian Talmud, Vilna edition: Gemara, Mishnah, Rashi and Tosafot.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/talmud/*/*.json",
@@ -1121,8 +1000,8 @@
    },
    "world:commons": {
      "value": "Historic icons: public-domain artwork.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/icons.json",
@@ -1140,8 +1019,8 @@
    },
    "world:lego": {
      "value": "LEGO sets: pieces, ages, building instructions.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/lego-sets.json"
@@ -1155,8 +1034,8 @@
    },
    "made:tools": {
      "value": "WHERE EACH MADE FILE IS FROM (owner, 4 Dec): the files the site's own tools write from the facts, each named once with its generator; tools/checks/rebuild.js reads only these cards and the world: ones.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/facts.json",
@@ -1215,8 +1094,8 @@
    },
    "made:keeper": {
      "value": "HAND-MADE BY THE KEEPER (owner, 4 Dec): the files only a person can give (the kinds of things, the settings, the premises and hand definitions), each named once; nothing else is hand-made.",
-     "unit": null,
-     "limits": null,
+     "unit": "source card",
+     "limits": "one card per source",
      "because": "world",
      "uses": [
        "data/.gitignore",

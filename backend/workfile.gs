@@ -67,20 +67,20 @@ function postWorkFile_(body, action) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id)) return jsonOut({ success: false, message: text_('err-sign-in-first') });
   const t = read(TAB.work_files);
-  if (!t.sheet) return jsonOut({ success: false, message: 'Work on file is not set up yet — the admin opens the site with ?setup=1.' });
+  if (!t.sheet) return jsonOut({ success: false, message: text_('msg-work-on-file-is-not-set') });
   if (verb === 'read' || verb === 'delete') {
     const row = t.rows.find(r => S(r.work_id) === S(body.id) && !S(r.deleted_at));
-    if (!row || !workFileMaySee_(me, S(row.person_id))) return jsonOut({ success: false, message: 'Not yours to see.' });
+    if (!row || !workFileMaySee_(me, S(row.person_id))) return jsonOut({ success: false, message: text_('msg-not-yours-to-see') });
     const ids = S(row.pages).split(' ').filter(Boolean);
     if (verb === 'read') return jsonOut({ success: true, id: S(row.work_id), title: S(row.title), pages: ids.map(i => workFileData_(i, false)).filter(Boolean) });
-    if (!workFileMayDelete_(me, S(row.person_id))) return jsonOut({ success: false, message: 'Only the student or the admin can delete this.' });
+    if (!workFileMayDelete_(me, S(row.person_id))) return jsonOut({ success: false, message: text_('msg-only-the-student-or-the-admin') });
     const gone = itemPut_('work_file', row, { deleted_at: new Date() });
     if (gone) return jsonOut({ success: false, message: gone });
     /* THE PAGES ARE KEPT (because: site.holds: what a person made is kept for all time): `deleted_at` records that they no more want it. */
     return jsonOut({ success: true, id: S(row.work_id), lost: 0 });
   }
   const of = S(body.of) || S(me.person_id);
-  if (!workFileMaySee_(me, of)) return jsonOut({ success: false, message: 'Not yours to see.' });
+  if (!workFileMaySee_(me, of)) return jsonOut({ success: false, message: text_('msg-not-yours-to-see') });
   if (verb === 'list') {
     const rows = workFileRows_(of).slice(-WORK_FILE_ROWS_MAX);
     return jsonOut({ success: true, of: of, mayDelete: workFileMayDelete_(me, of),
@@ -93,14 +93,14 @@ function postWorkFile_(body, action) {
   /* workfile:save: JPEGs only, shrunk on the phone; refused whole, never cut. */
   const pics = Array.isArray(body.pages) ? body.pages : [];
   if (!pics.length || pics.length > WORK_FILE_PAGES_MAX || pics.some(x => !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(S(x)) || S(x).length > WORKING_PHOTO_CHARS))
-    return jsonOut({ success: false, message: 'Those pages could not be saved — up to ' + WORK_FILE_PAGES_MAX + ' photos, each under half a megabyte.' });
+    return jsonOut({ success: false, message: text_('msg-those-pages-could-not-be-saved', { v1: WORK_FILE_PAGES_MAX }) });
   const id = newId_('WF-');
   let folder;
-  try { folder = workFileFolder_(of); } catch (err) { return jsonOut({ success: false, message: 'Drive would not take the pages right now — try again later.' }); }
+  try { folder = workFileFolder_(of); } catch (err) { return jsonOut({ success: false, message: text_('msg-drive-would-not-take-the-pages') }); }
   const ids = [];
   try {
     pics.forEach((x, i) => ids.push(folder.createFile(Utilities.newBlob(Utilities.base64Decode(S(x).split(',')[1] || ''), 'image/jpeg', id + '-' + (i + 1) + '.jpg')).getId()));
-  } catch (err) { return jsonOut({ success: false, message: 'Drive would not take the pages right now — try again later.' }); }
+  } catch (err) { return jsonOut({ success: false, message: text_('msg-drive-would-not-take-the-pages') }); }
   const put = itemPut_('work_file', null, { work_id: id, person_id: of, uploaded_by: S(me.person_id), uploaded_at: new Date(),
               title: S(body.title).trim(), subject: S(body.subject).trim(), pages: ids.join(' '), deleted_at: '' });
   if (put) return jsonOut({ success: false, message: put });

@@ -4,18 +4,18 @@
 /* ---------- A PHOTO OF THE WORKING (501): kept in Drive on the submission row, MARKED BY NOTHING (owner, 16 Nov: marking is mechanical only) ---------- */
 function postSaveWorking_(body, action, began) {
   const me = findPerson('', S(body.personId));
-  if (!me || !S(me.person_id)) return jsonOut({ success: false, message: 'Sign in to send your working.' });
+  if (!me || !S(me.person_id)) return jsonOut({ success: false, message: text_('msg-sign-in-to-send-your-working') });
   const pid = S(me.person_id);
   const id = S(body.id), k = S(body.key);
-  if (!SUBMISSION_ID.test(id) || !k || k.length > LINE_MAX) return jsonOut({ success: false, message: 'Which question? Nothing was sent.' }); // because: should.now (a key longer than a line is no key)
+  if (!SUBMISSION_ID.test(id) || !k || k.length > LINE_MAX) return jsonOut({ success: false, message: text_('msg-which-question-nothing-was-sent') }); // because: should.now (a key longer than a line is no key)
   const pics = (Array.isArray(body.photos) ? body.photos : []).map(x => S(x).trim()).filter(Boolean);
-  if (!pics.length) return jsonOut({ success: false, message: 'Add a photo of your working first.' });
+  if (!pics.length) return jsonOut({ success: false, message: text_('msg-add-a-photo-of-your-working') });
   if (pics.length > WORKING_PHOTOS_MAX || pics.some(x => !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x) || x.length > WORKING_PHOTO_CHARS))
-    return jsonOut({ success: false, message: 'Those photos could not be sent — up to ' + WORKING_PHOTOS_MAX + ' pictures, each under half a megabyte.' });
+    return jsonOut({ success: false, message: text_('msg-those-photos-could-not-be-sent', { v1: WORKING_PHOTOS_MAX }) });
   const typed = S(body.answer).slice(0, ANSWER_TEXT_MAX);
   /* SAVED, NOT MARKED: the photos go to Drive (never shared by link) on a `sent` row, for the student, their parents and staff to see. */
   const folder = workingFolder_();
-  if (!folder) return jsonOut({ success: false, message: 'Your working could not be saved just now — your photos are still here, so try again later.' });
+  if (!folder) return jsonOut({ success: false, message: text_('msg-your-working-could-not-be-saved') });
   let saved = false;
   try {
     const links = pics.map((x, i) => workingKeep_(folder, x, 'working-' + pid + '-' + id + '-' + (i + 1)));
@@ -27,7 +27,7 @@ function postSaveWorking_(body, action, began) {
         saved = !out.error;
     }, { busy: () => null });
   } catch (err) { saved = false; }
-  if (!saved) return jsonOut({ success: false, message: 'Your working could not be saved just now — your photos are still here, so try again later.' });
+  if (!saved) return jsonOut({ success: false, message: text_('msg-your-working-could-not-be-saved') });
   return jsonOut({ success: true, saved: true, photos: pics.length });
 }
 
@@ -36,7 +36,7 @@ function postWorkingOf_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id)) return jsonOut({ success: false, message: text_('err-sign-in-first') });
   const of = S(body.of) || S(me.person_id);
-  if (!workingMaySee_(me, of)) return jsonOut({ success: false, message: 'Not yours to see.' });
+  if (!workingMaySee_(me, of)) return jsonOut({ success: false, message: text_('msg-not-yours-to-see') });
   return jsonOut({ success: true, of: of, work: workingRowsOf_(of, S(body.key)) });
 }
 
@@ -94,9 +94,9 @@ function libItemsReply_(body) {
   const asked = Array.isArray(body.ids) ? body.ids : [];
   const ids = [];
   asked.forEach(v => { const t = S(v); if (/^(q|ct|pr|pj|in):[A-Za-z0-9][A-Za-z0-9 _.:#|()-]{0,159}$/.test(t) && ids.indexOf(t) === -1) ids.push(t); });
-  if (!ids.length) return { error: 'Which items? Nothing was asked for.' };
-  if (ids.length > LIB_PER_CALL) return { error: 'At most ' + LIB_PER_CALL + ' items at a time.' };
-  if (!libReady_()) return { error: 'The library is still being copied into the Ledger — try again in a few minutes.', why: 'lib-not-ready' };
+  if (!ids.length) return { error: text_('msg-which-items-nothing-was-asked-for') };
+  if (ids.length > LIB_PER_CALL) return { error: text_('msg-at-most-items-at-a-time', { v1: LIB_PER_CALL }) };
+  if (!libReady_()) return { error: text_('msg-the-library-is-still-being-copied'), why: 'lib-not-ready' };
   const got = libContent_(ids);
   return { success: true, items: got.items, missing: got.missing, gen: libGen_() };
 }
@@ -120,15 +120,15 @@ function readItemsOwn_(kind, how, body, began, verb) {
   const role = readItemsRole_(me);
   if (!me || !S(me.person_id) || !itemMay_(kind, verb || 'read', role)) return refuse_('err-not-authorised', 'refused');
   const ids = Array.isArray(body.ids) ? body.ids.map(S).filter(Boolean) : [];
-  if (ids.length > 1) return jsonOut({ error: 'One at a time.' });
+  if (ids.length > 1) return jsonOut({ error: text_('msg-one-at-a-time') });
   const self = S(me.person_id), want = ids[0] || '';
   /* THE WHOLE REQUEST (step 6), who asks the token's; an admin asking after somebody else is handed only who, below. */
   const b = Object.assign({}, body, { name: personDisplayName(me), personId: self, action: kind + ':' + (verb || 'read') });
   delete b.target; delete b.targetId;
   if (how.self && (!want || want === self)) return how.self(b, kind + ':' + (verb || 'read'), began);
   /* SOMEBODY ELSE'S: an admin's alone, asked of the row the token resolved to. */
-  if (!how.other || role !== 'admin' || !whoMay_(me, 'admin')) return jsonOut({ error: 'Only your own.', why: 'refused' });
-  if (!want && !how.blank) return jsonOut({ error: 'Whose? Nobody was asked for.' });
+  if (!how.other || role !== 'admin' || !whoMay_(me, 'admin')) return jsonOut({ error: text_('msg-only-your-own'), why: 'refused' });
+  if (!want && !how.blank) return jsonOut({ error: text_('msg-whose-nobody-was-asked-for') });
   const o = { token: body.token, name: b.name, personId: self, targetId: want, target: want };
   if (how.logged && want !== self) {
     const r = read(TAB.people).rows.find(x => S(x.person_id) === want);
@@ -145,12 +145,12 @@ function postReadItems_(body, action, began, verb) {
   const kind = S(body.kind);
   const doors = itemDoors_();
   if (Object.prototype.hasOwnProperty.call(doors, kind + ':' + verb)) return readItemsOwn_(kind, doors[kind + ':' + verb], body, began, verb);
-  if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: 'That kind cannot be read here yet.', why: 'kind' }); // because: word:derive (least work: a copy is work that helps nobody)
+  if (verb === 'list' || !readItemsLib_(kind)) return jsonOut({ error: text_('msg-that-kind-cannot-be-read-here'), why: 'kind' }); // because: word:derive (least work: a copy is work that helps nobody)
   const me = who;
   if (!itemMay_(READ_ITEMS_SHELF[kind], 'read', readItemsRole_(me))) return jsonOut({ error: me ? text_('err-not-authorised') : text_('err-sign-in-first'), why: me ? 'kind' : 'signed-out' });
   const pre = readItemsLib_(kind).prefix + ':';
   const asked = Array.isArray(body.ids) ? body.ids : [];
-  if (asked.some(v => S(v).indexOf(pre) !== 0)) return jsonOut({ error: 'Every id must be a ' + kind + ' (' + pre + '…).' });
+  if (asked.some(v => S(v).indexOf(pre) !== 0)) return jsonOut({ error: text_('msg-every-id-must-be-a', { v1: kind, v2: pre }) });
   const out = libItemsReply_({ personId: body.personId, ids: asked, guest: me ? '' : S(body.device) || 'unknown' });
   out.kind = kind;
   return jsonOut(out);
@@ -160,7 +160,7 @@ function postReadItems_(body, action, began, verb) {
 /* by its handler in `itemDoors_` (kinds.json `posts` `items`) with the very same request, so the fields, checks and logging are that handler's. */
 function itemsWrite_(verb, body, began) {
   const item = S(body.item), how = itemDoors_()[item + ':' + verb];
-  if (!how || !how.self) return jsonOut({ error: 'That kind cannot be ' + (verb === 'save' ? 'saved' : 'deleted') + ' here yet.', why: 'kind' });
+  if (!how || !how.self) return jsonOut({ error: text_('msg-that-kind-cannot-be-here-yet', { v1: (verb === 'save' ? 'saved' : 'deleted') }), why: 'kind' });
   const b = Object.assign({}, body, { action: item + ':' + verb });
   delete b.item;
   const me = findPerson('', S(b.personId));
