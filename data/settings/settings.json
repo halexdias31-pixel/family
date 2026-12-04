@@ -577,12 +577,12 @@
          "shape": "council-pages",
          "every": "build",
          "url": "https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv",
-         "because": "persons: England now, another GSS letter joins when a person is there; a most common date needs more than two councils to agree; the slots are the term dates most places in one law say",
          "service": "36",
+         "min": 3,
+         "because": "persons: England now, another GSS letter joins when a person is there; a most common date needs more than two councils to agree; the slots are the term dates most places in one law say",
          "countries": [
            "E"
          ],
-         "min": 3,
          "slots": [
            {
              "from": "10-10",
