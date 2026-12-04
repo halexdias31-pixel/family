@@ -441,7 +441,7 @@ async function funnelRoute(brk) {
   const out = [], pg = await SB.open({ as: 'admin', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN, answer: () => null });
   try {
     if (brk) await pg.evaluate(brk);
-    const tap = () => pg.evaluate(() => { const bs = [...document.querySelectorAll('#s-stuff [data-do="filter"]')], b = bs.find(b => b.textContent.trim() === 'Questions') || bs.find(b => b.textContent.trim() === 'Maths') || bs.find(b => b.dataset.f !== 'kindLabel'); if (b) b.click(); return !!b; });
+    const tap = () => pg.evaluate(() => { const bs = [...document.querySelectorAll('#s-stuff [data-do="filter"]')], b = bs.find(b => b.textContent.trim() === 'Questions') || bs.find(b => b.dataset.f === 'paperId' && /^(W-|P-FAM)/.test(b.dataset.v)) || bs.find(b => b.dataset.any && b.dataset.f !== 'subject' && !STUFF.filters.some(f => f.field === 'paperId')) /* to a paper whose words the fixture holds */ || bs.find(b => b.textContent.trim() === 'Maths') || bs.find(b => b.dataset.f !== 'kindLabel' && !b.dataset.any && b.getAttribute('aria-pressed') !== 'true') || document.querySelector('#s-stuff [data-do="pick"]:not([aria-pressed="true"])'); if (b) b.click(); return !!b; });
     const look = () => pg.evaluate(() => ({ cards: joinedOf_(kept_(stuffItemsBuild_())).filter(x => x.kind === 'question').length, check: true })); /* the things left, words or none (CI holds no library words) */
     let n = 0, l = await look();
     for (; n < 12 && !(l.cards === 1 && l.check); n++) { if (!(await tap())) break; await new Promise(r => setTimeout(r, 300)); /* what a tap asked for is in hand before the count (CI: a slice still coming read as 0 questions) */
