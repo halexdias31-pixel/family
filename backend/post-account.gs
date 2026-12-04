@@ -76,9 +76,7 @@ function postGetProfile_(body, action, began) {
   const appRole = toAppRole(mainRole(r));
   const out = profileOf_(r);
   return jsonOut({ success: true, profile: out, role: appRole, name: personDisplayName(r),
-                   personId: S(r.person_id),
-                   // So the editor can draw the figure and say what it's wearing.
-                   avatarItems: appRole === 'kid' ? avatarUnlocks(r) : [] });
+                   personId: S(r.person_id) });
 }
 
 /* --- profile writes ---------------------------------------------------------------------- */
@@ -466,7 +464,6 @@ function todoTidy_(raw) {
 /* ---------- WHICH EMAILS YOU WANT: ONE TICK ON THE NOTIFICATIONS CARD § */
 /* `postSetNotify_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.notify, ITEM_HOOKS_.notify). */
 
-/* a student changes their avatar ------------------------------------------------------- Every equipped item is re-checked here. § */
 /* a person changes their own profile picture -------------------------------------------- ASKED FOR AS § */
 function postSavePhoto_(body, action, began) {
   const t = read(TAB.people);
@@ -484,7 +481,7 @@ function postSavePhoto_(body, action, began) {
     const choice = photoChoice_(body.choice);
     if (!choice) return jsonOut({ error: 'That is not one of the pictures. Choose one from the grid, or a photo from your phone.' });
     setCell(t, r, 'photo', choice);
-    return jsonOut(Object.assign({ success: true, photo: choice }, faceFig_(r)));
+    return jsonOut({ success: true, photo: choice });
   }
   const raw = S(body.data).trim();
   if (!rankAtLeast_(r, 'client')) return jsonOut({ error: CHILD_NO_UPLOAD + ' Choose one of the pictures instead.' });

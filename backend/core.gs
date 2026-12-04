@@ -129,7 +129,7 @@ function storeRead_(name, kinds) {
   mine.forEach((r, i) => {
     let d = {};
     try { d = JSON.parse(S(r[col]) || '{}'); } catch (err) { d = {}; }
-    /* ITS ROW NUMBER AS THE OLD TAB HAD IT (the migration keeps the order): ids made of `_row` (the shop's) stay the same. */
+    /* ITS ROW NUMBER AS THE OLD TAB HAD IT (the migration keeps the order): ids made of `_row` stay the same. */
     const row = { _row: i + 2 };
     /* THE ITEMS ROW BEHIND IT, kept out of sight so no payload carries it. */
     Object.defineProperty(row, '_item', { value: r, enumerable: false, writable: true });
@@ -1011,12 +1011,8 @@ function photoChoice_(v) {
 function photoRefusal_(v) {
   const s = S(v).trim();
   if (!s || /^https?:\/\/\S+$/i.test(s) || photoChoice_(s)) return '';
-  return 'Your picture must be a photo, one of the pictures, or your figure — "' + s.slice(0, TAG_MAX) // because: should.now (a refused value only as long as a person needs)
+  return 'Your picture must be a photo, or one of the pictures — "' + s.slice(0, TAG_MAX) // because: should.now (a refused value only as long as a person needs)
     + '" is none of them, so nothing was saved.';
-}
-/* ---------- AND WHEN THE FACE IS YOUR FIGURE, THE FIGURE GOES WITH IT, AND NOT OTHERWISE § */
-function faceFig_(r) {
-  return photoChoice_(r && r.photo) === PFP_AVATAR ? { avatar: S(r.avatar) } : {};
 }
 
 /* ---------- THE VENUES A TUTOR IS HAPPY TO TEACH AT, WHICH THE VENUES TAB ALREADY RECORDED § */

@@ -8,7 +8,7 @@ on:
     - cron: '41 3 * * 1'
   push:
     branches: [main]
-    paths: ['tools/subjects.js', 'tools/oldest-living.js', 'tools/dialling-codes.js', 'tools/fetch-science.js']
+    paths: ['tools/subjects.js', 'tools/gen.js', 'data/settings/settings.json', 'tools/fetch-science.js']
   workflow_dispatch:
 concurrency: { group: subjects, cancel-in-progress: true }
 permissions: { contents: write }
@@ -21,8 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/subjects.js --fetch
-      - run: node tools/oldest-living.js --fetch
-      - run: node tools/dialling-codes.js || echo 'dialling codes kept, Wikidata did not answer'
+      - run: node tools/gen.js data/settings/oldest-living.json && node tools/oldest-living.js
+      - run: node tools/gen.js data/settings/dialling-codes.json || echo 'dialling codes kept, Wikidata did not answer'
       - run: node tools/fetch-science.js --refresh || echo 'science tables kept, Wikidata did not answer'
       - run: |
           git add data/settings/subjects-register.json data/settings/oldest-living.json data/settings/dialling-codes.json data/science js/shared.js

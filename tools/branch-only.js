@@ -28,18 +28,18 @@ function count(ROOT) {
   const SRC = require('./lib/one-settings.js').sources(rd), SOURCED = new Set();
   [SRC, A].forEach(O => Object.keys(O).forEach(k => Object.keys((O[k] && O[k].data) || {}).forEach(g => SOURCED.add(g))));
   /* 4. HAND NUMBERS IN SETTINGS: a number with no `because`/`source` on it or above it, and no `sources` entry beside it */
-  ['settings', 'laws', 'brand', 'shop', 'marking', 'one-place'].map(f => 'data/settings/' + f + '.json').concat(ls('data/settings/kinds').filter(f => /\.json$/.test(f))).forEach(f => {
+  ['settings', 'laws', 'brand', 'marking', 'one-place'].map(f => 'data/settings/' + f + '.json').concat(ls('data/settings/kinds').filter(f => /\.json$/.test(f))).forEach(f => {
     let J = null; try { J = JSON.parse(rd(f)); } catch (e) { return; }
     if (SOURCED.has(f)) return; /* the whole file is one source's: a world source's `data`, or a fact's (the keeper's own) */
     (function walkJ(o, p, src) { const sv = o.sources || {}, own = src || !!(o.because || o.source || o._source);
       for (const k in o) { if (k === 'sources') continue; const v = o[k], ok = own || k in sv;
         if (v && typeof v === 'object') walkJ(v, p + '.' + k, ok); else if (typeof v === 'number' && !ok) out.push('setting: ' + f.replace('data/settings/', '') + p + '.' + k + ' = ' + v); } })(J, '', false);
   });
-  /* 5. SCREEN WORDS NO FACT SAYS and no thing says of itself (its kind's own words and name, data/settings/kinds*; the shop's own items; each policy's own title), read as
+  /* 5. SCREEN WORDS NO FACT SAYS and no thing says of itself (its kind's own words and name, data/settings/kinds*; each policy's own title), read as
      base-words reads the facts: function words skipped, a word's simple forms (-s, -ed, -ing …) counting as the word */
   const BW = require(path.join(ROOT, 'tools/base-words.js')), known = new Set();
   try { BW.check(A).known.forEach(w => known.add(w)); } catch (e) {}
-  const OWN = ls('data/settings').filter(f => (/^data\/settings\/kinds/.test(f) || f === 'data/settings/shop.json') && /\.json$/.test(f)).map(rd).join(' ').toLowerCase();
+  const OWN = ls('data/settings').filter(f => /^data\/settings\/kinds/.test(f) && /\.json$/.test(f)).map(rd).join(' ').toLowerCase();
   const NAMES = ls('data/settings').filter(f => /^data\/settings\/kinds/.test(f)).map(f => path.basename(f, '.json')).join(' ') + ' ' +
     ls('docs/policies').map(f => (/^# (.*)$/m.exec(rd(f)) || [])[1] || '').join(' ');
   ((all + ' ' + OWN + ' ' + NAMES.toLowerCase()).match(/[a-z][a-z']*/g) || []).forEach(w => known.add(w));

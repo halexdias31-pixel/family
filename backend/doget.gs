@@ -229,8 +229,6 @@ function familyOf_(me) {
   const famCard_ = (r, rel) => ({
     personId: S(r.person_id), title: nameFor_(r, true), relation: rel,
     handle: S(r.handle), image: S(r.photo) || '',
-    /* THE FIGURE, ONLY WHEN IT IS THE FACE (`faceFig_`). § */
-    avatar: faceFig_(r).avatar,
     /* A CHILD'S LIMITS, to the carers who set them (postChildAllows_). because: word:child */
     ...(rel === 'child' ? { allows: allowsOf_(r) } : {}),
   });
