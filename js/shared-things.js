@@ -44,7 +44,9 @@ const THING_TIME_COLS = ['start', 'date', 'at', 'when', 'time', 'datetime', 'sta
 function thingWhen_(x, now) {
   /* a time is a day written as one (ISO 8601 YYYY-MM-DD, or a Date): a bare number in a time column is a length, not a day. because: world:standards */
   const isDay = v => v instanceof Date || /^\d{4}-\d{2}-\d{2}/.test(String(v));
-  const c = THING_TIME_COLS.find(k => x && isDay(x[k])), d = c ? new Date(x[c]) : null;
+  /* only a column the thing's kind declares (its sheet's columns): a library row's dates are its paper's, not a time of the thing. because: site.holds */
+  const own = (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds[x && x.kind]) || {}).sheet || {}).columns || [];
+  const c = THING_TIME_COLS.find(k => own.indexOf(k) !== -1 && isDay(x[k])), d = c ? new Date(x[c]) : null;
   if (!d || isNaN(d)) return {};
   const n = now || new Date(), day = t => new Date(t.getFullYear(), t.getMonth(), t.getDate());
   const DAY = 864e5, WEEK = 7; /* because: world:standards (a day of 86,400,000 ms; a week of seven days) */
