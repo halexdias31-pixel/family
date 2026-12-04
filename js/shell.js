@@ -14,10 +14,14 @@ const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
 /* WHAT A FACET'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
 const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
   if (f.field === 'kindLabel') { const end = {}, kinds = {}; items.forEach(x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; end[kindSay_(x)] = e; (kinds[e] = kinds[e] || new Set()).add(kindSay_(x)); });
+    /* an own list with no rows yet (the Docket) stands at its kind's end too. because: persons+site.form */
+    Object.keys(KINDS_()).forEach(k => { const v = kindSay_({ kind: k }), e = (ITEM_KINDS.endOf || {})[k]; if (!end[v] && e) { end[v] = e; (kinds[e] = kinds[e] || new Set()).add(v); } });
     return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: endSay_(end[v], [...kinds[end[v]]]) } : null; }
   /* the ends in should's order (tools/kinds.js ENDS), each its own share. because: should.grow */
   if (f.field === 'kindEnd') { const at = {}; items.forEach(x => { at[endName_(x)] = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); }); return v => (v in at ? { k: v, at: at[v], say: '' } : null); }
-  return v => { const t = topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should.now+persons (a person notices only a few things at once) */
+  /* ONE SORT (owner, 4 Dec: Library's subjects were topics first, then A–Z): only a topic facet sorts by its concept's web. because: site.form */
+  const web = /^(topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint)$/.test(f.field);
+  return v => { const t = web && topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should.now+persons (a person notices only a few things at once) */
     const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: fmtWhen_(m[0] + '-01T12:00', { month: 'long', year: 'numeric' }) } : null; }; }; /* because: should.now+persons */
 /* AN END'S NAME: the root's own words for it (ITEM_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should.now (show only what a person needs now; fewest things) */
 const endSay_ = (e, kinds) => (ITEM_KINDS.endSay || {})[e] || kinds.join(' · ');
@@ -115,7 +119,7 @@ const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flat
   const had = new Set(STUFF.filters.map(x => spellKey_(x.value)).concat((but || []).map(spellKey_))); /* a value said once on the screen. because: should.now (show only what a person needs now; fewest things) */
   const held = kept_(all, fd), at = answerEnds_(held, f).at; /* ONE ORDER (rowOf_): the values still offered stand as any row does. because: should.now+persons */
   return rowOf_(fd, facetValues(held, f).filter(v => !had.has(spellKey_(v))), spellKey_, v => chipName_(all, f, v), shareOf_(f, held)).some.map(v => ({ end: at.has(spellKey_(v)) ? at.get(spellKey_(v)) : (ITEM_KINDS.ends || []).length, html: filterPill_(all, f, v) })); });
-const anyPill_ = f => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + ANY_ + '">' + esc(text_('doesnt-matter')) + '</button>';
+const anyPill_ = f => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + ANY_ + '" data-any>' + esc(text_('doesnt-matter')) + '</button>';
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose things are all questions the person has answered is filled too. because: site.form+should.true */
 const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'kindLabel') return false; const k = spellKey_(v);
   const xs = kept_(all).filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && LEARN.tried[learnWire_(x)]); };
@@ -132,7 +136,7 @@ function nextRows_(all, items, f, listed) { const rows = new Map(), said = new S
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   const putAny = (e, facet) => (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); /* one per facet, after its values: its place says which. because: should.still */
   next.forEach(g => g.forEach(({ facet, values }) => { rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some.forEach(v => put(g.end, filterPill_(all, facet, v))); if (facet.field !== 'kindLabel' && facet.field !== 'kindEnd') putAny(g.end, facet); }));
-  if (!listed) moreOf_(all, next.flatMap(g => g.flatMap(c => c.values))).forEach(m => put(m.end, m.html));
+  /* ONLY WHAT NARROWS (owner, 4 Dec): no other value of a facet already chosen is offered beside the next choices. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
      person may see is a pill, empty or not. because: persons+site.form */
   if (!STUFF.filters.length && !STUFF.pick) ownLists_().forEach(k => put(endAt_({ kind: k }), filterPill_(all, { field: 'kindLabel' }, kindSay_({ kind: k }))));
@@ -178,7 +182,7 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
   return fields.map(draw).join('') + ans + (done ? after.filter(f => x[f] != null && x[f] !== '' && sees_(x, f)).map(draw).join('') : ''); }; /* because: site.form */
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
-const chipName_ = (all, f, v) => { if (v === ANY_) return text_('doesnt-matter'); if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
+const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
   return ns.length === 1 ? ns[0] : v; };
 /* EACH VALUE'S PROPER NAMES, read once per list and field (one pass, not one per pill: a row of three thousand papers). because: persons (noticing takes time) */
 const CHIP_NAMES_ = new WeakMap();
@@ -226,7 +230,7 @@ function paint() {
      digits spent and gone; tapped, like any filled pill, it is taken back: signed out. because: site.form */
   /* the keeper's settled way (data/settings/settings.json choices): choices:panes. because: keeper */
   s.innerHTML = oneRow_([MARK_, guestPill_(), USER && !mine ? '<button type="button" data-do="signout" aria-pressed="true">' + esc(USER.handle ? '@' + USER.handle : USER.name) + '</button>' : '']
-    .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + '</button>'))
+    .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(x.value === ANY_ ? text_('doesnt-matter') : chipName_(all, { field: x.field }, x.value)) + '</button>'))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form): the view is that one record and what follows from it. because: word:choice */
     .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(STUFF.say || cardFace_(picked, [], cardHides_(picked)).head) + '</button>'] : [])
     /* THE PATH (form): what is chosen stands first, in the order chosen, then the waiting pill; the next choices are the row below. because: site.form */

@@ -12,6 +12,9 @@ function faults(text, plant) {
   const shell = p.shell != null ? p.shell : text('js/shell.js');
   if (!/putAny\(g\.end, facet\)/.test(shell)) out.push('shell.js: no Doesn\'t matter pill after a facet\'s values');
   if (!/f\.value !== ANY_\)/.test(shell)) out.push('shell.js: Doesn\'t matter narrows what is kept');
+  if (fs.some(f => f.field === 'kindEnd')) out.push('the ends are a choice beside the kinds: two first-row systems');
+  if (/if \(!listed\) moreOf_\(/.test(shell)) out.push('shell.js: values that do not narrow are offered beside the next choices');
+  if (!/const web = \/\^\(topic\|/.test(shell)) out.push('shell.js: a facet that is not a topic sorts by the concept web (not one sort)');
   const parts = p.parts != null ? p.parts : text('js/find-parts.js');
   if (/name: 'Q' \+/.test(parts)) out.push('find-parts.js: a question is named with a level name ("Q14")');
   const learn = p.learn != null ? p.learn : text('js/learn.js');
@@ -22,8 +25,10 @@ module.exports = {
   run: (text, tracked, plant) => faults(text, plant),
   breaks: [
     { what: 'source asked last', facets: ORDER.map((f, i) => ({ field: f, sort_order: f === 'source' ? 999 : i })).concat(['dkPart', 'dkSort', 'dkDone'].map(f => ({ field: f, sort_order: 1 }))) },
-    { what: 'no Doesn\'t matter pill', shell: "f.value !== ANY_)" },
-    { what: 'Doesn\'t matter narrows', shell: 'putAny(g.end, facet)' },
+    { what: 'no Doesn\'t matter pill', shell: "f.value !== ANY_) const web = /^(topic|" },
+    { what: 'Doesn\'t matter narrows', shell: 'putAny(g.end, facet) const web = /^(topic|' },
+    { what: 'ends as choices', facets: ORDER.map((f, i) => ({ field: f, sort_order: i })).concat(['dkPart', 'dkSort', 'dkDone', 'kindEnd'].map(f => ({ field: f, sort_order: 1 }))) },
+    { what: 'siblings offered', shell: "putAny(g.end, facet) f.value !== ANY_) const web = /^(topic| if (!listed) moreOf_(all" },
     { what: 'Q before the number', parts: "name: 'Q' + r.q" },
     { what: 'reply pill without marks', learn: 'x' }],
   fail: 'keep the owner\'s question and narrowing rules',
