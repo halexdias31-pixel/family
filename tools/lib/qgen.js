@@ -204,10 +204,12 @@ function fromId(id, T, E) {
 const SET_PREFIX = 'P-FAM-GEN-';
 const setOf = (node, e) => { const c = cfg(e), s = String(node); return c.set_prefix + (s.startsWith(c.strip) ? s.slice(c.strip.length) : s).replace(/\./g, '-'); };
 /* THE NODE A GENERATED SET IS FOR in one country's tree, read back from its id (null: not that country's generated set). */
+const SET_IDS = new WeakMap();
 function nodeOfSet(pid, e) {
   if (!String(pid || '').startsWith(SET_PREFIX) || !e || !e.T) return null;
-  const n = e.T.nodes.find(x => setOf(x.id, e) === pid);
-  return n ? n.id : null;
+  /* one map per country tree (a find per row was 78k x nodes: spec-tree never finished) */
+  const m = SET_IDS.get(e.T) || SET_IDS.set(e.T, new Map(e.T.nodes.map(x => [setOf(x.id, e), x.id]))).get(e.T);
+  return m.get(pid) || null;
 }
 /* THE COUNTRY AND NODE A GENERATED SET IS FOR, in every country file: { e, node } or null. */
 function setNode(pid, E) {

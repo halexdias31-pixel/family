@@ -13167,29 +13167,138 @@
    "GCSE Combined",
    "GCSE Separate",
    "KS2",
-   "KS3"
+   "KS3",
+   "KS1"
   ],
   "subject": "root"
  },
  "gen_ideas": {
+  "dfe.sc.b.cell.cells.s1": "sc.bio.animal-and-plant-cells",
   "dfe.sc.b.cell.cells.s2": "sc.bio.animal-and-plant-cells",
+  "dfe.sc.b.cell.cells.s3": "sc.bio.animal-and-plant-cells",
   "dfe.sc.b.cell.cells.s4": "sc.bio.animal-and-plant-cells",
+  "dfe.sc.b.cell.division.s1": "sc.bio.chromosomes",
+  "dfe.sc.b.cell.division.s2": "sc.bio.chromosomes",
+  "dfe.sc.b.cell.division.s3": "sc.bio.chromosomes",
+  "dfe.sc.b.cell.division.s4": "sc.bio.chromosomes",
+  "dfe.sc.b.cell.division.s5": "sc.bio.chromosomes",
+  "dfe.sc.b.cell.division.s6": "sc.bio.chromosomes",
+  "dfe.sc.b.cell.division.s7": "sc.bio.chromosomes",
   "dfe.sc.b.cell.enzymes.s1": "sc.bio.aerobic-and-anaerobic-respiration",
+  "dfe.sc.b.cell.enzymes.s2": "sc.bio.aerobic-and-anaerobic-respiration",
+  "dfe.sc.b.cell.enzymes.s3": "sc.bio.aerobic-and-anaerobic-respiration",
   "dfe.sc.b.cell.enzymes.s4": "sc.bio.aerobic-and-anaerobic-respiration",
   "dfe.sc.b.cell.enzymes.s5": "sc.bio.aerobic-and-anaerobic-respiration",
+  "dfe.sc.b.coord.homeostasis.s1": "sc.bio.control-of-blood-glucose-concentration",
+  "dfe.sc.b.coord.homeostasis.s2": "sc.bio.control-of-blood-glucose-concentration",
+  "dfe.sc.b.coord.homeostasis.s3": "sc.bio.control-of-blood-glucose-concentration",
+  "dfe.sc.b.coord.homeostasis.s4": "sc.bio.control-of-blood-glucose-concentration",
+  "dfe.sc.b.coord.homeostasis.s5": "sc.bio.control-of-blood-glucose-concentration",
+  "dfe.sc.b.coord.homeostasis.s6": "sc.bio.control-of-blood-glucose-concentration",
+  "dfe.sc.b.coord.homeostasis.s7": "sc.bio.control-of-blood-glucose-concentration",
+  "dfe.sc.b.coord.homeostasis.s8": "sc.bio.control-of-blood-glucose-concentration",
+  "dfe.sc.b.coord.homeostasis.s9": "sc.bio.control-of-blood-glucose-concentration",
+  "dfe.sc.b.coord.hormones.s1": "sc.bio.contraception",
+  "dfe.sc.b.coord.hormones.s2": "sc.bio.contraception",
+  "dfe.sc.b.coord.hormones.s3": "sc.bio.contraception",
+  "dfe.sc.b.coord.hormones.s4": "sc.bio.contraception",
+  "dfe.sc.b.coord.hormones.s5": "sc.bio.contraception",
+  "dfe.sc.b.coord.hormones.s6": "sc.bio.contraception",
+  "dfe.sc.b.coord.hormones.s7": "sc.bio.contraception",
+  "dfe.sc.b.coord.nerves.s1": "sc.bio.control-of-body-temperature",
+  "dfe.sc.b.coord.nerves.s2": "sc.bio.control-of-body-temperature",
+  "dfe.sc.b.coord.nerves.s3": "sc.bio.control-of-body-temperature",
+  "dfe.sc.b.coord.nerves.s4": "sc.bio.control-of-body-temperature",
+  "dfe.sc.b.coord.nerves.s5": "sc.bio.control-of-body-temperature",
+  "dfe.sc.b.coord.nerves.s6": "sc.bio.control-of-body-temperature",
+  "dfe.sc.b.coord.nerves.s7": "sc.bio.control-of-body-temperature",
+  "dfe.sc.b.coord.planthormones.s1": "sc.bio.control-and-coordination",
+  "dfe.sc.b.coord.planthormones.s2": "sc.bio.control-and-coordination",
+  "dfe.sc.b.coord.planthormones.s3": "sc.bio.control-and-coordination",
   "dfe.sc.b.eco.biodiversity.s1": "sc.bio.biodiversity",
+  "dfe.sc.b.eco.biodiversity.s2": "sc.bio.biodiversity",
+  "dfe.sc.b.eco.biodiversity.s3": "sc.bio.biodiversity",
+  "dfe.sc.b.eco.biodiversity.s4": "sc.bio.biodiversity",
+  "dfe.sc.b.eco.biomass.s1": "sc.bio.factors-affecting-food-security",
   "dfe.sc.b.eco.biomass.s2": "sc.bio.factors-affecting-food-security",
   "dfe.sc.b.eco.biomass.s3": "sc.bio.factors-affecting-food-security",
+  "dfe.sc.b.eco.cycles.s1": "sc.bio.decomposition",
+  "dfe.sc.b.eco.cycles.s2": "sc.bio.decomposition",
+  "dfe.sc.b.eco.cycles.s3": "sc.bio.decomposition",
+  "dfe.sc.b.eco.cycles.s4": "sc.bio.decomposition",
   "dfe.sc.b.eco.cycles.s5": "sc.bio.decomposition",
+  "dfe.sc.b.eco.levels.s1": "sc.bio.abiotic-factors",
+  "dfe.sc.b.eco.levels.s2": "sc.bio.abiotic-factors",
+  "dfe.sc.b.eco.levels.s3": "sc.bio.abiotic-factors",
+  "dfe.sc.b.eco.levels.s4": "sc.bio.abiotic-factors",
+  "dfe.sc.b.health.communicable.s1": "sc.bio.bacterial-diseases",
+  "dfe.sc.b.health.communicable.s10": "sc.bio.bacterial-diseases",
+  "dfe.sc.b.health.communicable.s3": "sc.bio.bacterial-diseases",
+  "dfe.sc.b.health.communicable.s4": "sc.bio.bacterial-diseases",
+  "dfe.sc.b.health.communicable.s5": "sc.bio.bacterial-diseases",
+  "dfe.sc.b.health.communicable.s6": "sc.bio.bacterial-diseases",
+  "dfe.sc.b.health.communicable.s7": "sc.bio.bacterial-diseases",
+  "dfe.sc.b.health.communicable.s8": "sc.bio.bacterial-diseases",
+  "dfe.sc.b.health.communicable.s9": "sc.bio.bacterial-diseases",
+  "dfe.sc.b.health.medicines.s1": "sc.bio.antibiotics-and-painkillers",
+  "dfe.sc.b.health.medicines.s2": "sc.bio.antibiotics-and-painkillers",
+  "dfe.sc.b.health.medicines.s3": "sc.bio.antibiotics-and-painkillers",
+  "dfe.sc.b.health.medicines.s4": "sc.bio.antibiotics-and-painkillers",
+  "dfe.sc.b.health.noncommunicable.s1": "sc.bio.cancer",
   "dfe.sc.b.health.noncommunicable.s2": "sc.bio.cancer",
+  "dfe.sc.b.health.noncommunicable.s3": "sc.bio.cancer",
+  "dfe.sc.b.health.noncommunicable.s4": "sc.bio.cancer",
+  "dfe.sc.b.health.plants": "sc.bio.bacterial-diseases",
+  "dfe.sc.b.inherit.breeding.s1": "sc.bio.cloning",
+  "dfe.sc.b.inherit.breeding.s2": "sc.bio.cloning",
+  "dfe.sc.b.inherit.breeding.s3": "sc.bio.cloning",
+  "dfe.sc.b.inherit.breeding.s4": "sc.bio.cloning",
+  "dfe.sc.b.inherit.breeding.s5": "sc.bio.cloning",
+  "dfe.sc.b.inherit.evolution.s1": "sc.bio.classification-of-living-organisms",
+  "dfe.sc.b.inherit.evolution.s2": "sc.bio.classification-of-living-organisms",
+  "dfe.sc.b.inherit.evolution.s3": "sc.bio.classification-of-living-organisms",
+  "dfe.sc.b.inherit.evolution.s4": "sc.bio.classification-of-living-organisms",
   "dfe.sc.b.inherit.evolution.s5": "sc.bio.classification-of-living-organisms",
+  "dfe.sc.b.inherit.evolution.s6": "sc.bio.classification-of-living-organisms",
+  "dfe.sc.b.inherit.evolution.s7": "sc.bio.classification-of-living-organisms",
+  "dfe.sc.b.inherit.genome.s1": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.genome.s10": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.genome.s11": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.genome.s2": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.genome.s3": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.genome.s4": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.genome.s5": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.genome.s6": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.genome.s7": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.genome.s8": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.genome.s9": "sc.bio.dna-and-the-genome",
+  "dfe.sc.b.inherit.repro.s1": "sc.bio.advantages-and-disadvantages-of-sexual-and-asexual-reproduction",
+  "dfe.sc.b.photo.photo.s1": "sc.bio.photosynthetic-reaction",
+  "dfe.sc.b.photo.photo.s2": "sc.bio.photosynthetic-reaction",
   "dfe.sc.b.photo.photo.s3": "sc.bio.photosynthetic-reaction",
   "dfe.sc.b.photo.photo.s4": "sc.bio.photosynthetic-reaction",
   "dfe.sc.b.photo.photo.s5": "sc.bio.photosynthetic-reaction",
   "dfe.sc.b.trans.cells.s1": "sc.bio.active-transport",
   "dfe.sc.b.trans.heart.s1": "sc.bio.blood",
+  "dfe.sc.b.trans.heart.s2": "sc.bio.blood",
+  "dfe.sc.b.trans.heart.s3": "sc.bio.blood",
+  "dfe.sc.b.trans.organs.s1": "sc.bio.coronary-heart-disease-a-non-communicable-disease",
+  "dfe.sc.b.trans.organs.s2": "sc.bio.coronary-heart-disease-a-non-communicable-disease",
+  "dfe.sc.b.trans.organs.s3": "sc.bio.coronary-heart-disease-a-non-communicable-disease",
+  "dfe.sc.b.trans.plants.s1": "sc.bio.plant-organ-system",
+  "dfe.sc.b.trans.plants.s2": "sc.bio.plant-organ-system",
+  "dfe.sc.b.trans.plants.s3": "sc.bio.plant-organ-system",
+  "dfe.sc.b.trans.plants.s4": "sc.bio.plant-organ-system",
+  "dfe.sc.b.trans.plants.s5": "sc.bio.plant-organ-system",
+  "dfe.sc.c.analysis.gases.s1": "sc.chem.test-for-carbon-dioxide",
+  "dfe.sc.c.analysis.gases.s2": "sc.chem.test-for-carbon-dioxide",
+  "dfe.sc.c.analysis.ions.s1": "sc.chem.carbonates",
+  "dfe.sc.c.analysis.ions.s2": "sc.chem.carbonates",
+  "dfe.sc.c.analysis.ions.s3": "sc.chem.carbonates",
   "dfe.sc.c.analysis.ions.s4": "sc.chem.carbonates",
+  "dfe.sc.c.analysis.ions.s5": "sc.chem.carbonates",
   "dfe.sc.c.analysis.mass.s1": "sc.chem.chemical-measurements-and-uncertainty",
+  "dfe.sc.c.analysis.mass.s2": "sc.chem.chemical-measurements-and-uncertainty",
   "dfe.sc.c.analysis.mass.s3": "sc.chem.chemical-measurements-and-uncertainty",
   "dfe.sc.c.analysis.mass.s4": "sc.chem.chemical-measurements-and-uncertainty",
   "dfe.sc.c.analysis.moles.s1": "sc.chem.amounts-of-substances-in-equations",
@@ -13198,7 +13307,19 @@
   "dfe.sc.c.analysis.moles.s4": "sc.chem.amounts-of-substances-in-equations",
   "dfe.sc.c.analysis.moles.s5": "sc.chem.amounts-of-substances-in-equations",
   "dfe.sc.c.analysis.moles.s6": "sc.chem.amounts-of-substances-in-equations",
+  "dfe.sc.c.analysis.purity.s1": "sc.chem.chromatography",
+  "dfe.sc.c.analysis.purity.s2": "sc.chem.chromatography",
+  "dfe.sc.c.analysis.purity.s3": "sc.chem.chromatography",
+  "dfe.sc.c.analysis.purity.s4": "sc.chem.chromatography",
+  "dfe.sc.c.analysis.purity.s5": "sc.chem.chromatography",
+  "dfe.sc.c.analysis.purity.s6": "sc.chem.chromatography",
+  "dfe.sc.c.analysis.purity.s7": "sc.chem.chromatography",
+  "dfe.sc.c.analysis.purity.s8": "sc.chem.chromatography",
+  "dfe.sc.c.analysis.purity.s9": "sc.chem.chromatography",
   "dfe.sc.c.analysis.yield.s1": "sc.chem.atom-economy",
+  "dfe.sc.c.atom.model.s1": "sc.chem.atoms-elements-and-compounds",
+  "dfe.sc.c.atom.model.s2": "sc.chem.atoms-elements-and-compounds",
+  "dfe.sc.c.atom.model.s3": "sc.chem.atoms-elements-and-compounds",
   "dfe.sc.c.atom.model.s4": "sc.chem.atoms-elements-and-compounds",
   "dfe.sc.c.atom.model.s5": "sc.chem.atoms-elements-and-compounds",
   "dfe.sc.c.atom.model.s6": "sc.chem.atoms-elements-and-compounds",
@@ -13207,11 +13328,26 @@
   "dfe.sc.c.atom.table.s2": "sc.chem.development-of-the-periodic-table",
   "dfe.sc.c.atom.table.s3": "sc.chem.development-of-the-periodic-table",
   "dfe.sc.c.atom.table.s4": "sc.chem.development-of-the-periodic-table",
+  "dfe.sc.c.atom.table.s5": "sc.chem.development-of-the-periodic-table",
+  "dfe.sc.c.atom.table.s6": "sc.chem.development-of-the-periodic-table",
   "dfe.sc.c.atom.table.s7": "sc.chem.development-of-the-periodic-table",
   "dfe.sc.c.atom.table.s8": "sc.chem.development-of-the-periodic-table",
   "dfe.sc.c.atom.table.s9": "sc.chem.development-of-the-periodic-table",
   "dfe.sc.c.atom.transition.s1": "sc.chem.transition-metals-compared-with-group-1",
+  "dfe.sc.c.bond.carbon.s1": "sc.chem.diamond",
+  "dfe.sc.c.bond.carbon.s2": "sc.chem.diamond",
+  "dfe.sc.c.bond.carbon.s3": "sc.chem.diamond",
+  "dfe.sc.c.bond.carbon.s4": "sc.chem.diamond",
+  "dfe.sc.c.bond.nano.s1": "sc.chem.sizes-of-particles-and-their-properties",
   "dfe.sc.c.bond.nano.s2": "sc.chem.sizes-of-particles-and-their-properties",
+  "dfe.sc.c.bond.nano.s3": "sc.chem.sizes-of-particles-and-their-properties",
+  "dfe.sc.c.bond.nano.s4": "sc.chem.sizes-of-particles-and-their-properties",
+  "dfe.sc.c.bond.types.s1": "sc.chem.chemical-bonds",
+  "dfe.sc.c.bond.types.s2": "sc.chem.chemical-bonds",
+  "dfe.sc.c.bond.types.s3": "sc.chem.chemical-bonds",
+  "dfe.sc.c.bond.types.s4": "sc.chem.chemical-bonds",
+  "dfe.sc.c.bond.types.s5": "sc.chem.chemical-bonds",
+  "dfe.sc.c.bond.types.s6": "sc.chem.chemical-bonds",
   "dfe.sc.c.change.acids.s1": "sc.chem.neutralisation-of-acids-and-salt-production",
   "dfe.sc.c.change.acids.s2": "sc.chem.neutralisation-of-acids-and-salt-production",
   "dfe.sc.c.change.acids.s3": "sc.chem.neutralisation-of-acids-and-salt-production",
@@ -13230,44 +13366,108 @@
   "dfe.sc.c.change.equations.s2": "sc.chem.extraction-of-metals-and-reduction",
   "dfe.sc.c.change.equations.s3": "sc.chem.extraction-of-metals-and-reduction",
   "dfe.sc.c.change.equations.s4": "sc.chem.extraction-of-metals-and-reduction",
+  "dfe.sc.c.change.equations.s5": "sc.chem.extraction-of-metals-and-reduction",
+  "dfe.sc.c.change.equations.s6": "sc.chem.extraction-of-metals-and-reduction",
   "dfe.sc.c.change.redox.s1": "sc.chem.extraction-of-metals-and-reduction",
   "dfe.sc.c.change.redox.s2": "sc.chem.extraction-of-metals-and-reduction",
   "dfe.sc.c.change.redox.s3": "sc.chem.extraction-of-metals-and-reduction",
+  "dfe.sc.c.earth.atmosphere.s1": "sc.chem.global-climate-change",
+  "dfe.sc.c.earth.atmosphere.s2": "sc.chem.global-climate-change",
+  "dfe.sc.c.earth.atmosphere.s3": "sc.chem.global-climate-change",
+  "dfe.sc.c.earth.lca.s1": "sc.chem.life-cycle-assessment",
+  "dfe.sc.c.earth.lca.s2": "sc.chem.life-cycle-assessment",
+  "dfe.sc.c.earth.lca.s3": "sc.chem.life-cycle-assessment",
+  "dfe.sc.c.earth.lca.s4": "sc.chem.life-cycle-assessment",
+  "dfe.sc.c.earth.lca.s5": "sc.chem.life-cycle-assessment",
+  "dfe.sc.c.earth.materials.s1": "sc.chem.alloys-as-useful-materials",
+  "dfe.sc.c.earth.materials.s2": "sc.chem.alloys-as-useful-materials",
+  "dfe.sc.c.earth.materials.s3": "sc.chem.alloys-as-useful-materials",
+  "dfe.sc.c.earth.materials.s4": "sc.chem.alloys-as-useful-materials",
+  "dfe.sc.c.earth.pollution.s1": "sc.chem.atmospheric-pollutants-from-fuels",
+  "dfe.sc.c.earth.pollution.s2": "sc.chem.atmospheric-pollutants-from-fuels",
+  "dfe.sc.c.earth.water.s1": "sc.chem.alternative-methods-of-extracting-metals",
+  "dfe.sc.c.earth.water.s2": "sc.chem.alternative-methods-of-extracting-metals",
   "dfe.sc.c.energy.cells.s1": "sc.chem.cells-and-batteries",
+  "dfe.sc.c.energy.cells.s2": "sc.chem.cells-and-batteries",
+  "dfe.sc.c.energy.exo.s1": "sc.chem.energy-transfer-during-exothermic-and-endothermic-reactions",
+  "dfe.sc.c.energy.exo.s2": "sc.chem.energy-transfer-during-exothermic-and-endothermic-reactions",
+  "dfe.sc.c.energy.exo.s3": "sc.chem.energy-transfer-during-exothermic-and-endothermic-reactions",
+  "dfe.sc.c.energy.exo.s4": "sc.chem.energy-transfer-during-exothermic-and-endothermic-reactions",
+  "dfe.sc.c.energy.exo.s5": "sc.chem.energy-transfer-during-exothermic-and-endothermic-reactions",
+  "dfe.sc.c.materials.changes.s1": "sc.chem.chromatography",
+  "dfe.sc.c.materials.changes.s2": "sc.chem.chromatography",
   "dfe.sc.c.materials.changes.s3": "sc.chem.chromatography",
+  "dfe.sc.c.materials.changes.s4": "sc.chem.chromatography",
+  "dfe.sc.c.materials.changes.s5": "sc.chem.chromatography",
   "dfe.sc.c.materials.changes.s6": "sc.chem.chromatography",
+  "dfe.sc.c.organic.crude.s1": "sc.chem.cracking-and-alkenes",
+  "dfe.sc.c.organic.crude.s2": "sc.chem.cracking-and-alkenes",
+  "dfe.sc.c.organic.crude.s3": "sc.chem.cracking-and-alkenes",
   "dfe.sc.c.organic.polymers.s1": "sc.chem.addition-polymerisation",
+  "dfe.sc.c.organic.polymers.s2": "sc.chem.addition-polymerisation",
   "dfe.sc.c.organic.polymers.s3": "sc.chem.addition-polymerisation",
   "dfe.sc.c.organic.polymers.s4": "sc.chem.addition-polymerisation",
+  "dfe.sc.c.organic.series.s1": "sc.chem.alcohols",
   "dfe.sc.c.organic.series.s2": "sc.chem.alcohols",
+  "dfe.sc.c.rate.equilibrium.s1": "sc.chem.energy-changes-and-reversible-reactions",
+  "dfe.sc.c.rate.equilibrium.s2": "sc.chem.energy-changes-and-reversible-reactions",
+  "dfe.sc.c.rate.equilibrium.s3": "sc.chem.energy-changes-and-reversible-reactions",
+  "dfe.sc.c.rate.equilibrium.s4": "sc.chem.energy-changes-and-reversible-reactions",
+  "dfe.sc.c.rate.rate.s1": "sc.chem.calculating-rates-of-reactions",
   "dfe.sc.c.rate.rate.s10": "sc.chem.calculating-rates-of-reactions",
   "dfe.sc.c.rate.rate.s2": "sc.chem.calculating-rates-of-reactions",
   "dfe.sc.c.rate.rate.s3": "sc.chem.calculating-rates-of-reactions",
   "dfe.sc.c.rate.rate.s4": "sc.chem.calculating-rates-of-reactions",
   "dfe.sc.c.rate.rate.s5": "sc.chem.calculating-rates-of-reactions",
   "dfe.sc.c.rate.rate.s6": "sc.chem.calculating-rates-of-reactions",
+  "dfe.sc.c.rate.rate.s7": "sc.chem.calculating-rates-of-reactions",
+  "dfe.sc.c.rate.rate.s8": "sc.chem.calculating-rates-of-reactions",
   "dfe.sc.c.rate.rate.s9": "sc.chem.calculating-rates-of-reactions",
+  "dfe.sc.p.atomic.fission.s1": "sc.phys.nuclear-fission",
+  "dfe.sc.p.atomic.fission.s2": "sc.phys.nuclear-fission",
   "dfe.sc.p.atomic.hazards.s1": "sc.phys.background-radiation",
+  "dfe.sc.p.atomic.hazards.s2": "sc.phys.background-radiation",
+  "dfe.sc.p.atomic.isotopes.s1": "sc.phys.mass-number-atomic-number-and-isotopes",
+  "dfe.sc.p.atomic.isotopes.s2": "sc.phys.mass-number-atomic-number-and-isotopes",
+  "dfe.sc.p.atomic.isotopes.s3": "sc.phys.mass-number-atomic-number-and-isotopes",
   "dfe.sc.p.atomic.isotopes.s4": "sc.phys.mass-number-atomic-number-and-isotopes",
   "dfe.sc.p.atomic.isotopes.s5": "sc.phys.mass-number-atomic-number-and-isotopes",
   "dfe.sc.p.atomic.isotopes.s6": "sc.phys.mass-number-atomic-number-and-isotopes",
+  "dfe.sc.p.atomic.radiation.s1": "sc.phys.half-lives-and-the-random-nature-of-radioactive-decay",
   "dfe.sc.p.atomic.radiation.s2": "sc.phys.half-lives-and-the-random-nature-of-radioactive-decay",
+  "dfe.sc.p.atomic.radiation.s3": "sc.phys.half-lives-and-the-random-nature-of-radioactive-decay",
   "dfe.sc.p.atomic.radiation.s4": "sc.phys.half-lives-and-the-random-nature-of-radioactive-decay",
+  "dfe.sc.p.atomic.radiation.s5": "sc.phys.half-lives-and-the-random-nature-of-radioactive-decay",
+  "dfe.sc.p.atomic.radiation.s6": "sc.phys.half-lives-and-the-random-nature-of-radioactive-decay",
+  "dfe.sc.p.atomic.radiation.s7": "sc.phys.half-lives-and-the-random-nature-of-radioactive-decay",
   "dfe.sc.p.elec.current.s1": "sc.phys.current-resistance-and-potential-difference",
   "dfe.sc.p.elec.current.s2": "sc.phys.current-resistance-and-potential-difference",
   "dfe.sc.p.elec.current.s3": "sc.phys.current-resistance-and-potential-difference",
+  "dfe.sc.p.elec.mains.s1": "sc.phys.direct-and-alternating-potential-difference",
   "dfe.sc.p.elec.mains.s2": "sc.phys.direct-and-alternating-potential-difference",
   "dfe.sc.p.elec.mains.s3": "sc.phys.direct-and-alternating-potential-difference",
   "dfe.sc.p.elec.series.s1": "sc.phys.series-and-parallel-circuits",
   "dfe.sc.p.elec.series.s2": "sc.phys.series-and-parallel-circuits",
   "dfe.sc.p.elec.series.s3": "sc.phys.series-and-parallel-circuits",
+  "dfe.sc.p.elec.static.s1": "sc.phys.electric-fields",
+  "dfe.sc.p.elec.static.s2": "sc.phys.electric-fields",
+  "dfe.sc.p.energy.efficiency.s1": "sc.phys.efficiency",
+  "dfe.sc.p.energy.efficiency.s2": "sc.phys.efficiency",
+  "dfe.sc.p.energy.efficiency.s3": "sc.phys.efficiency",
   "dfe.sc.p.energy.efficiency.s4": "sc.phys.efficiency",
+  "dfe.sc.p.energy.efficiency.s5": "sc.phys.efficiency",
+  "dfe.sc.p.energy.efficiency.s6": "sc.phys.efficiency",
+  "dfe.sc.p.energy.efficiency.s7": "sc.phys.efficiency",
   "dfe.sc.p.energy.stores.s1": "sc.phys.changes-in-energy",
   "dfe.sc.p.energy.stores.s2": "sc.phys.changes-in-energy",
   "dfe.sc.p.energy.stores.s3": "sc.phys.changes-in-energy",
+  "dfe.sc.p.energy.stores.s4": "sc.phys.changes-in-energy",
   "dfe.sc.p.energy.stores.s5": "sc.phys.changes-in-energy",
   "dfe.sc.p.energy.stores.s6": "sc.phys.changes-in-energy",
+  "dfe.sc.p.forces.interact.s1": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.p.forces.interact.s2": "sc.phys.contact-and-non-contact-forces",
+  "dfe.sc.p.forces.interact.s3": "sc.phys.contact-and-non-contact-forces",
+  "dfe.sc.p.forces.interact.s4": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.p.forces.interact.s5": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.p.forces.interact.s6": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.p.forces.moments.s1": "sc.phys.moments-levers-and-gears",
@@ -13275,6 +13475,7 @@
   "dfe.sc.p.forces.momentum.s1": "sc.phys.changes-in-momentum",
   "dfe.sc.p.forces.momentum.s2": "sc.phys.changes-in-momentum",
   "dfe.sc.p.forces.momentum.s3": "sc.phys.changes-in-momentum",
+  "dfe.sc.p.forces.momentum.s4": "sc.phys.changes-in-momentum",
   "dfe.sc.p.forces.momentum.s5": "sc.phys.changes-in-momentum",
   "dfe.sc.p.forces.momentum.s6": "sc.phys.changes-in-momentum",
   "dfe.sc.p.forces.motion.s1": "sc.phys.acceleration",
@@ -13283,50 +13484,113 @@
   "dfe.sc.p.forces.motion.s4": "sc.phys.acceleration",
   "dfe.sc.p.forces.motion.s5": "sc.phys.acceleration",
   "dfe.sc.p.forces.pressure.s1": "sc.phys.atmospheric-pressure",
+  "dfe.sc.p.forces.pressure.s2": "sc.phys.atmospheric-pressure",
   "dfe.sc.p.forces.pressure.s3": "sc.phys.atmospheric-pressure",
   "dfe.sc.p.forces.work.s1": "sc.phys.forces-and-elasticity",
   "dfe.sc.p.forces.work.s2": "sc.phys.forces-and-elasticity",
+  "dfe.sc.p.magnet.fields.s1": "sc.phys.magnetic-fields",
+  "dfe.sc.p.magnet.fields.s2": "sc.phys.magnetic-fields",
+  "dfe.sc.p.magnet.fields.s3": "sc.phys.magnetic-fields",
+  "dfe.sc.p.magnet.fields.s4": "sc.phys.magnetic-fields",
   "dfe.sc.p.magnet.induction.s1": "sc.phys.induced-potential",
+  "dfe.sc.p.magnet.induction.s2": "sc.phys.induced-potential",
+  "dfe.sc.p.magnet.motor.s1": "sc.phys.electric-motors",
+  "dfe.sc.p.magnet.motor.s2": "sc.phys.electric-motors",
+  "dfe.sc.p.magnet.motor.s3": "sc.phys.electric-motors",
   "dfe.sc.p.magnet.motor.s4": "sc.phys.electric-motors",
+  "dfe.sc.p.magnet.motor.s5": "sc.phys.electric-motors",
+  "dfe.sc.p.magnet.motor.s6": "sc.phys.electric-motors",
+  "dfe.sc.p.matter.internal.s1": "sc.phys.changes-of-state-and-specific-latent-heat",
   "dfe.sc.p.matter.internal.s2": "sc.phys.changes-of-state-and-specific-latent-heat",
+  "dfe.sc.p.matter.internal.s3": "sc.phys.changes-of-state-and-specific-latent-heat",
   "dfe.sc.p.matter.internal.s4": "sc.phys.changes-of-state-and-specific-latent-heat",
+  "dfe.sc.p.matter.internal.s5": "sc.phys.changes-of-state-and-specific-latent-heat",
+  "dfe.sc.p.matter.pressure.s1": "sc.phys.increasing-the-pressure-of-a-gas",
+  "dfe.sc.p.matter.pressure.s2": "sc.phys.increasing-the-pressure-of-a-gas",
+  "dfe.sc.p.matter.pressure.s3": "sc.phys.increasing-the-pressure-of-a-gas",
   "dfe.sc.p.matter.states.s1": "sc.phys.changes-of-state",
+  "dfe.sc.p.matter.states.s2": "sc.phys.changes-of-state",
+  "dfe.sc.p.matter.states.s3": "sc.phys.changes-of-state",
+  "dfe.sc.p.space.redshift.s1": "sc.phys.red-shift",
+  "dfe.sc.p.space.solar.s1": "sc.phys.orbital-motion-natural-and-artificial-satellites",
   "dfe.sc.p.space.solar.s2": "sc.phys.orbital-motion-natural-and-artificial-satellites",
+  "dfe.sc.p.space.solar.s3": "sc.phys.orbital-motion-natural-and-artificial-satellites",
+  "dfe.sc.p.waves.em.s1": "sc.phys.properties-of-electromagnetic-waves-1",
+  "dfe.sc.p.waves.em.s2": "sc.phys.properties-of-electromagnetic-waves-1",
   "dfe.sc.p.waves.em.s3": "sc.phys.properties-of-electromagnetic-waves-1",
   "dfe.sc.p.waves.em.s4": "sc.phys.properties-of-electromagnetic-waves-1",
+  "dfe.sc.p.waves.lenses.s1": "sc.phys.emission-and-absorption-of-infrared-radiation",
   "dfe.sc.p.waves.properties.s1": "sc.phys.properties-of-waves",
+  "dfe.sc.p.waves.properties.s2": "sc.phys.properties-of-waves",
   "dfe.sc.p.waves.properties.s3": "sc.phys.properties-of-waves",
   "dfe.sc.p.waves.properties.s4": "sc.phys.properties-of-waves",
+  "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s1": "sc.bio.dna-and-the-genome",
+  "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s2": "sc.bio.dna-and-the-genome",
+  "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s3": "sc.bio.dna-and-the-genome",
+  "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s4": "sc.bio.dna-and-the-genome",
+  "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s5": "sc.bio.dna-and-the-genome",
   "dfe.sc.x.chemistry.chemical-analysis.principles-for-determining-the-c.s1": "sc.chem.atom-economy",
   "dfe.sc.x.chemistry.chemical-analysis.principles-for-determining-the-c.s2": "sc.chem.atom-economy",
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s1": "sc.chem.cracking-and-alkenes",
   "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s2": "sc.chem.cracking-and-alkenes",
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s3": "sc.chem.cracking-and-alkenes",
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s4": "sc.chem.cracking-and-alkenes",
   "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s1": "sc.chem.atom-economy",
   "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s2": "sc.chem.atom-economy",
   "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s3": "sc.chem.atom-economy",
   "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s4": "sc.chem.atom-economy",
   "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s5": "sc.chem.atom-economy",
   "dfe.sc.x.chemistry.chemical-changes.a-reactivity-series-of-metals-as.s1": "sc.chem.extraction-of-metals-and-reduction",
+  "dfe.sc.x.chemistry.chemical-changes.a-reactivity-series-of-metals-as.s2": "sc.chem.extraction-of-metals-and-reduction",
+  "dfe.sc.x.chemistry.chemical-changes.a-reactivity-series-of-metals-as.s3": "sc.chem.extraction-of-metals-and-reduction",
   "dfe.sc.x.chemistry.organic-chemistry.simple-reactions-of-alkanes-alke.s1": "sc.chem.alcohols",
+  "dfe.sc.x.chemistry.organic-chemistry.simple-reactions-of-alkanes-alke.s2": "sc.chem.alcohols",
+  "dfe.sc.x.forces.s1": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.x.forces.s2": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.x.forces.s3": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.x.physics.electricity.energy-transfers.s1": "sc.phys.direct-and-alternating-potential-difference",
+  "dfe.sc.x.physics.electricity.energy-transfers.s2": "sc.phys.direct-and-alternating-potential-difference",
   "dfe.sc.x.physics.electricity.energy-transfers.s3": "sc.phys.direct-and-alternating-potential-difference",
   "dfe.sc.x.physics.electricity.energy-transfers.s4": "sc.phys.direct-and-alternating-potential-difference",
+  "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s1": "sc.phys.changes-in-momentum",
   "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s2": "sc.phys.changes-in-momentum",
+  "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s3": "sc.phys.changes-in-momentum",
+  "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s4": "sc.phys.changes-in-momentum",
   "dfe.sc.x.physics.light-and-electromagnetic-waves.black-body-radiation-qualitative.s1": "sc.phys.emission-and-absorption-of-infrared-radiation",
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.black-body-radiation-qualitative.s2": "sc.phys.emission-and-absorption-of-infrared-radiation",
   "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s1": "sc.phys.properties-of-electromagnetic-waves-1",
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s2": "sc.phys.properties-of-electromagnetic-waves-1",
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s3": "sc.phys.properties-of-electromagnetic-waves-1",
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s4": "sc.phys.properties-of-electromagnetic-waves-1",
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s5": "sc.phys.properties-of-electromagnetic-waves-1",
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s1": "sc.bio.animal-and-plant-cells",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s2": "sc.bio.animal-and-plant-cells",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s3": "sc.bio.animal-and-plant-cells",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s4": "sc.bio.animal-and-plant-cells",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s5": "sc.bio.animal-and-plant-cells",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s6": "sc.bio.animal-and-plant-cells",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s1": "sc.bio.blood",
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s2": "sc.bio.blood",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s3": "sc.bio.blood",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s4": "sc.bio.blood",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s1": "sc.bio.the-human-digestive-system",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s2": "sc.bio.the-human-digestive-system",
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s3": "sc.bio.the-human-digestive-system",
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s4": "sc.bio.the-human-digestive-system",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s5": "sc.bio.the-human-digestive-system",
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s6": "sc.bio.the-human-digestive-system",
+  "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s1": "sc.chem.atoms-elements-and-compounds",
   "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s2": "sc.chem.atoms-elements-and-compounds",
   "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s3": "sc.chem.atoms-elements-and-compounds",
   "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s4": "sc.chem.atoms-elements-and-compounds",
+  "dfe.sc.x.subject-content-chemistry.chemical-reactions.s1": "sc.chem.chemical-measurements-and-uncertainty",
+  "dfe.sc.x.subject-content-chemistry.chemical-reactions.s2": "sc.chem.chemical-measurements-and-uncertainty",
   "dfe.sc.x.subject-content-chemistry.chemical-reactions.s3": "sc.chem.chemical-measurements-and-uncertainty",
   "dfe.sc.x.subject-content-chemistry.chemical-reactions.s4": "sc.chem.chemical-measurements-and-uncertainty",
   "dfe.sc.x.subject-content-chemistry.chemical-reactions.s5": "sc.chem.chemical-measurements-and-uncertainty",
   "dfe.sc.x.subject-content-chemistry.chemical-reactions.s6": "sc.chem.chemical-measurements-and-uncertainty",
   "dfe.sc.x.subject-content-chemistry.chemical-reactions.s7": "sc.chem.chemical-measurements-and-uncertainty",
+  "dfe.sc.x.subject-content-chemistry.chemical-reactions.s8": "sc.chem.chemical-measurements-and-uncertainty",
   "dfe.sc.x.subject-content-chemistry.the-periodic-table.s1": "sc.chem.development-of-the-periodic-table",
   "dfe.sc.x.subject-content-chemistry.the-periodic-table.s2": "sc.chem.development-of-the-periodic-table",
   "dfe.sc.x.subject-content-chemistry.the-periodic-table.s3": "sc.chem.development-of-the-periodic-table",
@@ -13336,247 +13600,851 @@
   "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.current-electricity.s1": "sc.phys.current-resistance-and-potential-difference",
   "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.current-electricity.s2": "sc.phys.current-resistance-and-potential-difference",
   "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.current-electricity.s3": "sc.phys.current-resistance-and-potential-difference",
+  "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s1": "sc.phys.direct-and-alternating-potential-difference",
   "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s2": "sc.phys.direct-and-alternating-potential-difference",
+  "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s3": "sc.phys.direct-and-alternating-potential-difference",
+  "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s4": "sc.phys.direct-and-alternating-potential-difference",
+  "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s5": "sc.phys.direct-and-alternating-potential-difference",
   "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s1": "sc.phys.changes-in-energy",
+  "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s2": "sc.phys.changes-in-energy",
+  "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s3": "sc.phys.changes-in-energy",
   "dfe.sc.x.subject-content-physics.matter.particle-model.s1": "sc.phys.changes-of-state",
+  "dfe.sc.x.subject-content-physics.matter.particle-model.s2": "sc.phys.changes-of-state",
+  "dfe.sc.x.subject-content-physics.matter.physical-changes.s1": "sc.phys.changes-of-state",
   "dfe.sc.x.subject-content-physics.matter.physical-changes.s2": "sc.phys.changes-of-state",
+  "dfe.sc.x.subject-content-physics.matter.physical-changes.s3": "sc.phys.changes-of-state",
+  "dfe.sc.x.subject-content-physics.matter.physical-changes.s4": "sc.phys.changes-of-state",
+  "dfe.sc.x.subject-content-physics.matter.physical-changes.s5": "sc.phys.changes-of-state",
   "dfe.sc.x.subject-content-physics.motion-and-forces.balanced-forces.s1": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.x.subject-content-physics.motion-and-forces.describing-motion.s1": "sc.phys.acceleration",
   "dfe.sc.x.subject-content-physics.motion-and-forces.describing-motion.s2": "sc.phys.acceleration",
+  "dfe.sc.x.subject-content-physics.motion-and-forces.describing-motion.s3": "sc.phys.acceleration",
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces-and-motion.s1": "sc.phys.acceleration",
+  "dfe.sc.x.subject-content-physics.motion-and-forces.forces-and-motion.s2": "sc.phys.acceleration",
+  "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s1": "sc.phys.contact-and-non-contact-forces",
+  "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s2": "sc.phys.contact-and-non-contact-forces",
+  "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s3": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s4": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s5": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s6": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s7": "sc.phys.contact-and-non-contact-forces",
+  "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s8": "sc.phys.contact-and-non-contact-forces",
   "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids.s1": "sc.phys.atmospheric-pressure",
+  "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids.s2": "sc.phys.atmospheric-pressure",
   "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids.s3": "sc.phys.atmospheric-pressure",
   "dfe.sc.x.subject-content-physics.space-physics.s1": "sc.phys.orbital-motion-natural-and-artificial-satellites",
+  "dfe.sc.x.subject-content-physics.space-physics.s2": "sc.phys.orbital-motion-natural-and-artificial-satellites",
+  "dfe.sc.x.subject-content-physics.space-physics.s3": "sc.phys.orbital-motion-natural-and-artificial-satellites",
   "dfe.sc.x.subject-content-physics.space-physics.s4": "sc.phys.orbital-motion-natural-and-artificial-satellites"
  },
  "templates": {
+  "dfe.sc.b.body.ageing": [
+   "sc-task"
+  ],
+  "dfe.sc.b.body.animals": [
+   "fx-an-class",
+   "sc-task"
+  ],
+  "dfe.sc.b.body.s1": [
+   "fx-organ-system",
+   "sc-task"
+  ],
   "dfe.sc.b.body.s2": [
-   "fx-unit-newton"
+   "fx-unit-newton",
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.b.body.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.cells.s1": [
+   "sc-task"
   ],
   "dfe.sc.b.cell.cells.s2": [
    "sc-magnification",
-   "sc-actual-size"
+   "sc-actual-size",
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.cells.s3": [
+   "sc-task"
   ],
   "dfe.sc.b.cell.cells.s4": [
    "sc-magnification",
-   "sc-actual-size"
+   "sc-actual-size",
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.division.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.division.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.division.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.division.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.division.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.division.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.division.s7": [
+   "sc-task"
   ],
   "dfe.sc.b.cell.enzymes.s1": [
-   "sc-mean"
+   "sc-mean",
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.enzymes.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.cell.enzymes.s3": [
+   "sc-task"
   ],
   "dfe.sc.b.cell.enzymes.s4": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
   ],
   "dfe.sc.b.cell.enzymes.s5": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.homeostasis.s1": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.homeostasis.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.homeostasis.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.homeostasis.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.homeostasis.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.homeostasis.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.homeostasis.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.homeostasis.s8": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.homeostasis.s9": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.hormones.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.hormones.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.hormones.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.hormones.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.hormones.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.hormones.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.hormones.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.nerves.s1": [
+   "fx-an-habitat",
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.nerves.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.nerves.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.nerves.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.nerves.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.nerves.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.nerves.s7": [
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.planthormones.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.planthormones.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.coord.planthormones.s3": [
+   "sc-task"
   ],
   "dfe.sc.b.eco.biodiversity.s1": [
-   "sc-quadrat"
+   "sc-quadrat",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.biodiversity.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.biodiversity.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.biodiversity.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.biomass.s1": [
+   "fx-an-eats",
+   "sc-task"
   ],
   "dfe.sc.b.eco.biomass.s2": [
-   "sc-biomass-eff"
+   "sc-biomass-eff",
+   "fx-an-eats",
+   "sc-task"
   ],
   "dfe.sc.b.eco.biomass.s3": [
-   "sc-efficiency"
+   "sc-efficiency",
+   "fx-an-eats",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.cycles.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.cycles.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.cycles.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.cycles.s4": [
+   "fx-an-habitat",
+   "sc-task"
   ],
   "dfe.sc.b.eco.cycles.s5": [
-   "sc-quadrat"
+   "sc-quadrat",
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.food.s1": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.food.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s10": [
+   "fx-an-class",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s11": [
+   "fx-an-class",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s2": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s3": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s4": [
+   "fx-an-diet",
+   "fx-an-eats",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s6": [
+   "fx-an-class",
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s7": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s8": [
+   "fx-an-class",
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.habitats.s9": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.levels.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.levels.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.levels.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.eco.levels.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.communicable.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.communicable.s10": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.communicable.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.communicable.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.communicable.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.communicable.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.communicable.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.communicable.s8": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.communicable.s9": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.medicines.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.medicines.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.medicines.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.medicines.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.noncommunicable.s1": [
+   "sc-task"
   ],
   "dfe.sc.b.health.noncommunicable.s2": [
-   "sc-bmi"
+   "sc-bmi",
+   "sc-task"
+  ],
+  "dfe.sc.b.health.noncommunicable.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.noncommunicable.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.health.plants": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.breeding.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.breeding.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.breeding.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.breeding.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.breeding.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.evolution.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.evolution.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.evolution.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.evolution.s4": [
+   "fx-an-habitat",
+   "sc-task"
   ],
   "dfe.sc.b.inherit.evolution.s5": [
    "eq-potential-difference-current-resistance--potential-difference",
    "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance"
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.evolution.s6": [
+   "fx-an-class",
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.evolution.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s10": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s11": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s4": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s8": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.genome.s9": [
+   "sc-task"
+  ],
+  "dfe.sc.b.inherit.repro.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.photo.photo.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.photo.photo.s2": [
+   "fx-an-diet",
+   "sc-task"
   ],
   "dfe.sc.b.photo.photo.s3": [
-   "sc-photo-rate"
+   "sc-photo-rate",
+   "sc-task"
   ],
   "dfe.sc.b.photo.photo.s4": [
-   "sc-photo-rate"
+   "sc-photo-rate",
+   "sc-task"
   ],
   "dfe.sc.b.photo.photo.s5": [
-   "sc-photo-rate"
+   "sc-photo-rate",
+   "sc-task"
+  ],
+  "dfe.sc.b.photo.plants.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.photo.plants.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.photo.plants.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.photo.plants.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.b.photo.plants.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.b.photo.plants.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.b.photo.plants.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.b.photo.plants.s8": [
+   "sc-task"
   ],
   "dfe.sc.b.trans.cells.s1": [
-   "sc-osmosis"
+   "sc-osmosis",
+   "sc-task"
   ],
   "dfe.sc.b.trans.heart.s1": [
    "sc-heart-rate",
-   "sc-cardiac-output"
+   "sc-cardiac-output",
+   "fx-an-habitat",
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.b.trans.heart.s2": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.trans.heart.s3": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.trans.organs.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.b.trans.organs.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.trans.organs.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.trans.plants.s1": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.trans.plants.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.b.trans.plants.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.b.trans.plants.s4": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.b.trans.plants.s5": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.gases.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.gases.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.ions.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.ions.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.ions.s3": [
+   "sc-task"
   ],
   "dfe.sc.c.analysis.ions.s4": [
    "eq-distance-travelled-speed-time--distance-travelled",
    "eq-distance-travelled-speed-time--speed",
-   "eq-distance-travelled-speed-time--time"
+   "eq-distance-travelled-speed-time--time",
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.ions.s5": [
+   "sc-task"
   ],
   "dfe.sc.c.analysis.mass.s1": [
-   "sc-conservation"
+   "sc-conservation",
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.mass.s2": [
+   "sc-task"
   ],
   "dfe.sc.c.analysis.mass.s3": [
-   "sc-mr"
+   "sc-mr",
+   "sc-task"
   ],
   "dfe.sc.c.analysis.mass.s4": [
-   "sc-mr"
+   "sc-mr",
+   "sc-task"
   ],
   "dfe.sc.c.analysis.moles.s1": [
    "sc-moles",
-   "sc-mass-moles"
+   "sc-mass-moles",
+   "sc-task"
   ],
   "dfe.sc.c.analysis.moles.s2": [
    "sc-moles",
-   "sc-mass-moles"
+   "sc-mass-moles",
+   "sc-task"
   ],
   "dfe.sc.c.analysis.moles.s3": [
-   "sc-reacting-mass"
+   "sc-reacting-mass",
+   "sc-task"
   ],
   "dfe.sc.c.analysis.moles.s4": [
-   "sc-reacting-mass"
+   "sc-reacting-mass",
+   "sc-task"
   ],
   "dfe.sc.c.analysis.moles.s5": [
-   "sc-conc"
+   "sc-conc",
+   "sc-task"
   ],
   "dfe.sc.c.analysis.moles.s6": [
-   "sc-conc"
+   "sc-conc",
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.purity.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.purity.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.purity.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.purity.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.purity.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.purity.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.purity.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.purity.s8": [
+   "sc-task"
+  ],
+  "dfe.sc.c.analysis.purity.s9": [
+   "sc-task"
   ],
   "dfe.sc.c.analysis.yield.s1": [
    "sc-gas-volume",
    "sc-gas-moles",
    "fx-unit-pascal",
-   "fx-unit-m-3"
+   "fx-unit-m-3",
+   "sc-task"
+  ],
+  "dfe.sc.c.atom.model.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.atom.model.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.atom.model.s3": [
+   "sc-task"
   ],
   "dfe.sc.c.atom.model.s4": [
    "fx-el-number",
-   "fx-el-neutrons"
+   "fx-el-neutrons",
+   "sc-task"
   ],
   "dfe.sc.c.atom.model.s5": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
    "fx-el-neutrons",
-   "fx-unit-kilogram"
+   "fx-unit-kilogram",
+   "sc-task"
   ],
   "dfe.sc.c.atom.model.s6": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
    "fx-el-neutrons",
-   "fx-unit-kilogram"
+   "fx-unit-kilogram",
+   "sc-task"
   ],
   "dfe.sc.c.atom.table.s1": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
-   "fx-el-group"
+   "fx-el-group",
+   "sc-task"
   ],
   "dfe.sc.c.atom.table.s10": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
    "fx-el-group",
-   "fx-el-metal"
+   "fx-el-metal",
+   "sc-task"
   ],
   "dfe.sc.c.atom.table.s2": [
-   "fx-el-neutrons"
+   "fx-el-neutrons",
+   "sc-task"
   ],
   "dfe.sc.c.atom.table.s3": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
-   "fx-el-group"
+   "fx-el-group",
+   "sc-task"
   ],
   "dfe.sc.c.atom.table.s4": [
    "fx-el-symbol",
    "fx-el-name",
-   "fx-el-number"
+   "fx-el-number",
+   "sc-task"
+  ],
+  "dfe.sc.c.atom.table.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.c.atom.table.s6": [
+   "sc-task"
   ],
   "dfe.sc.c.atom.table.s7": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
-   "fx-el-group"
+   "fx-el-group",
+   "sc-task"
   ],
   "dfe.sc.c.atom.table.s8": [
-   "fx-el-metal"
+   "fx-el-metal",
+   "sc-task"
   ],
   "dfe.sc.c.atom.table.s9": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
    "fx-el-group",
-   "fx-el-metal"
+   "fx-el-metal",
+   "sc-task"
   ],
   "dfe.sc.c.atom.transition.s1": [
    "eq-density-mass-volume--density",
    "eq-density-mass-volume--mass",
-   "eq-density-mass-volume--volume"
+   "eq-density-mass-volume--volume",
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.carbon.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.carbon.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.carbon.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.carbon.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.nano.s1": [
+   "sc-task"
   ],
   "dfe.sc.c.bond.nano.s2": [
-   "fx-unit-m-3"
+   "fx-unit-m-3",
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.nano.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.nano.s4": [
+   "sc-task"
   ],
   "dfe.sc.c.bond.states.s1": [
-   "fx-el-state"
+   "fx-el-state",
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.states.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.states.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.states.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.states.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.types.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.types.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.types.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.types.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.types.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.c.bond.types.s6": [
+   "sc-task"
   ],
   "dfe.sc.c.change.acids.s1": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
   ],
   "dfe.sc.c.change.acids.s2": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
   ],
   "dfe.sc.c.change.acids.s3": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
   ],
   "dfe.sc.c.change.acids.s4": [
    "fx-sub-acid",
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.c.change.acids.s5": [
    "fx-sub-acid",
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.c.change.acids.s6": [
    "sc-moles",
    "sc-mass-moles",
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
   ],
   "dfe.sc.c.change.acids.s7": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
   ],
   "dfe.sc.c.change.acids.s8": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
   ],
   "dfe.sc.c.change.acids.s9": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
   ],
   "dfe.sc.c.change.electrolysis.s1": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.c.change.electrolysis.s2": [
    "fx-el-metal",
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.c.change.electrolysis.s3": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.c.change.electrolysis.s4": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.c.change.electrolysis.s5": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.c.change.equations.s1": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
-   "fx-sub-formula"
+   "fx-sub-formula",
+   "sc-task"
   ],
   "dfe.sc.c.change.equations.s2": [
-   "fx-sub-formula"
+   "fx-sub-formula",
+   "sc-task"
   ],
   "dfe.sc.c.change.equations.s3": [
    "sc-conservation",
@@ -13584,95 +14452,336 @@
    "fx-el-name",
    "fx-el-number",
    "fx-sub-formula",
-   "fx-unit-kilogram"
+   "fx-unit-kilogram",
+   "sc-task"
   ],
   "dfe.sc.c.change.equations.s4": [
-   "fx-sub-formula"
+   "fx-sub-formula",
+   "sc-task"
+  ],
+  "dfe.sc.c.change.equations.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.c.change.equations.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.c.change.extraction.s1": [
+   "sc-task"
   ],
   "dfe.sc.c.change.extraction.s2": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
+  ],
+  "dfe.sc.c.change.extraction.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.change.extraction.s4": [
+   "sc-task"
   ],
   "dfe.sc.c.change.redox.s1": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.c.change.redox.s2": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.c.change.redox.s3": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.atmosphere.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.atmosphere.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.atmosphere.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.lca.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.lca.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.lca.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.lca.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.lca.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.materials.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.materials.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.materials.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.materials.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.pollution.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.pollution.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.rocks.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.rocks.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.rocks.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.water.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.earth.water.s2": [
+   "sc-task"
   ],
   "dfe.sc.c.energy.cells.s1": [
    "eq-potential-difference-current-resistance--potential-difference",
    "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance"
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
+  ],
+  "dfe.sc.c.energy.cells.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.energy.exo.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.energy.exo.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.energy.exo.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.energy.exo.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.c.energy.exo.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.c.materials.changes.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.materials.changes.s2": [
+   "sc-task"
   ],
   "dfe.sc.c.materials.changes.s3": [
-   "fx-el-state"
+   "fx-el-state",
+   "sc-task"
+  ],
+  "dfe.sc.c.materials.changes.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.c.materials.changes.s5": [
+   "sc-task"
   ],
   "dfe.sc.c.materials.changes.s6": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
+  ],
+  "dfe.sc.c.materials.everyday.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.materials.everyday.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.materials.everyday.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.materials.everyday.s4": [
+   "sc-task"
   ],
   "dfe.sc.c.materials.states.s1": [
-   "fx-el-state"
+   "fx-el-state",
+   "sc-task"
+  ],
+  "dfe.sc.c.materials.states.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.materials.states.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.organic.crude.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.organic.crude.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.organic.crude.s3": [
+   "sc-task"
   ],
   "dfe.sc.c.organic.polymers.s1": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
+  ],
+  "dfe.sc.c.organic.polymers.s2": [
+   "sc-task"
   ],
   "dfe.sc.c.organic.polymers.s3": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.c.organic.polymers.s4": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
+  ],
+  "dfe.sc.c.organic.series.s1": [
+   "sc-task"
   ],
   "dfe.sc.c.organic.series.s2": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
+  ],
+  "dfe.sc.c.rate.equilibrium.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.c.rate.equilibrium.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.c.rate.equilibrium.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.c.rate.equilibrium.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.c.rate.rate.s1": [
+   "sc-task"
   ],
   "dfe.sc.c.rate.rate.s10": [
-   "sc-mean"
+   "sc-mean",
+   "sc-task"
   ],
   "dfe.sc.c.rate.rate.s2": [
    "sc-rate-mass",
-   "sc-rate-gas"
+   "sc-rate-gas",
+   "sc-task"
   ],
   "dfe.sc.c.rate.rate.s3": [
    "sc-rate-mass",
-   "sc-rate-gas"
+   "sc-rate-gas",
+   "sc-task"
   ],
   "dfe.sc.c.rate.rate.s4": [
    "sc-rate-mass",
-   "sc-rate-gas"
+   "sc-rate-gas",
+   "sc-task"
   ],
   "dfe.sc.c.rate.rate.s5": [
    "sc-rate-mass",
-   "sc-rate-gas"
+   "sc-rate-gas",
+   "sc-task"
   ],
   "dfe.sc.c.rate.rate.s6": [
    "sc-rate-mass",
-   "sc-rate-gas"
+   "sc-rate-gas",
+   "sc-task"
+  ],
+  "dfe.sc.c.rate.rate.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.c.rate.rate.s8": [
+   "sc-task"
   ],
   "dfe.sc.c.rate.rate.s9": [
-   "sc-mean"
+   "sc-mean",
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.fission.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.fission.s2": [
+   "sc-task"
   ],
   "dfe.sc.p.atomic.hazards.s1": [
-   "sc-half-life"
+   "sc-half-life",
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.hazards.s2": [
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.isotopes.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.isotopes.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.isotopes.s3": [
+   "sc-task"
   ],
   "dfe.sc.p.atomic.isotopes.s4": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
-   "fx-el-neutrons"
+   "fx-el-neutrons",
+   "sc-task"
   ],
   "dfe.sc.p.atomic.isotopes.s5": [
-   "fx-el-neutrons"
+   "fx-el-neutrons",
+   "sc-task"
   ],
   "dfe.sc.p.atomic.isotopes.s6": [
-   "fx-el-neutrons"
+   "fx-el-neutrons",
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.radiation.s1": [
+   "sc-task"
   ],
   "dfe.sc.p.atomic.radiation.s2": [
-   "fx-el-neutrons"
+   "fx-el-neutrons",
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.radiation.s3": [
+   "sc-task"
   ],
   "dfe.sc.p.atomic.radiation.s4": [
-   "sc-half-life"
+   "sc-half-life",
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.radiation.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.radiation.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.p.atomic.radiation.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.circuits.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.circuits.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.circuits.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.circuits.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.circuits.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.circuits.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.circuits.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.circuits.s8": [
+   "sc-task"
   ],
   "dfe.sc.p.elec.current.s1": [
    "eq-potential-difference-current-resistance--potential-difference",
@@ -13690,7 +14799,8 @@
    "eq-potential-difference-current-potential-difference-current--current-in-secondary-coil",
    "fx-unit-ampere",
    "fx-unit-volt",
-   "fx-unit-second"
+   "fx-unit-second",
+   "sc-task"
   ],
   "dfe.sc.p.elec.current.s2": [
    "eq-potential-difference-current-resistance--potential-difference",
@@ -13708,7 +14818,8 @@
    "eq-potential-difference-current-potential-difference-current--current-in-secondary-coil",
    "fx-unit-ampere",
    "fx-unit-volt",
-   "fx-unit-ohm"
+   "fx-unit-ohm",
+   "sc-task"
   ],
   "dfe.sc.p.elec.current.s3": [
    "eq-potential-difference-current-resistance--potential-difference",
@@ -13726,22 +14837,29 @@
    "eq-potential-difference-current-potential-difference-current--current-in-secondary-coil",
    "fx-unit-ampere",
    "fx-unit-volt",
-   "fx-unit-ohm"
+   "fx-unit-ohm",
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.mains.s1": [
+   "sc-task"
   ],
   "dfe.sc.p.elec.mains.s2": [
    "eq-potential-difference-current-resistance--potential-difference",
    "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance"
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
   ],
   "dfe.sc.p.elec.mains.s3": [
    "eq-potential-difference-current-resistance--potential-difference",
    "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance"
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
   ],
   "dfe.sc.p.elec.series.s1": [
    "eq-potential-difference-current-resistance--potential-difference",
    "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance"
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
   ],
   "dfe.sc.p.elec.series.s2": [
    "eq-potential-difference-current-resistance--potential-difference",
@@ -13759,7 +14877,8 @@
    "eq-potential-difference-current-potential-difference-current--current-in-secondary-coil",
    "fx-el-symbol",
    "fx-el-name",
-   "fx-el-number"
+   "fx-el-number",
+   "sc-task"
   ],
   "dfe.sc.p.elec.series.s3": [
    "eq-potential-difference-current-resistance--potential-difference",
@@ -13777,10 +14896,36 @@
    "eq-potential-difference-current-potential-difference-current--current-in-secondary-coil",
    "fx-el-symbol",
    "fx-el-name",
-   "fx-el-number"
+   "fx-el-number",
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.static.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.elec.static.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.energy.efficiency.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.energy.efficiency.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.energy.efficiency.s3": [
+   "sc-task"
   ],
   "dfe.sc.p.energy.efficiency.s4": [
-   "sc-efficiency"
+   "sc-efficiency",
+   "sc-task"
+  ],
+  "dfe.sc.p.energy.efficiency.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.p.energy.efficiency.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.p.energy.efficiency.s7": [
+   "sc-task"
   ],
   "dfe.sc.p.energy.stores.s1": [
    "sc-hooke-force",
@@ -13790,7 +14935,8 @@
    "eq-kinetic-energy-mass-speed--speed",
    "eq-potential-energy-mass-height-gravity-constant--potential-energy",
    "eq-potential-energy-mass-height-gravity-constant--mass",
-   "eq-potential-energy-mass-height-gravity-constant--height"
+   "eq-potential-energy-mass-height-gravity-constant--height",
+   "sc-task"
   ],
   "dfe.sc.p.energy.stores.s2": [
    "eq-work-done-force-distance--work-done",
@@ -13803,28 +14949,45 @@
    "eq-force-magnetic-flux-density-current-length--current",
    "eq-force-magnetic-flux-density-current-length--length",
    "fx-unit-ampere",
-   "fx-unit-n-m"
+   "fx-unit-n-m",
+   "sc-task"
   ],
   "dfe.sc.p.energy.stores.s3": [
    "eq-energy-transferred-power-time--energy-transferred",
    "eq-energy-transferred-power-time--power",
-   "eq-energy-transferred-power-time--time"
+   "eq-energy-transferred-power-time--time",
+   "sc-task"
+  ],
+  "dfe.sc.p.energy.stores.s4": [
+   "sc-task"
   ],
   "dfe.sc.p.energy.stores.s5": [
    "eq-energy-transferred-power-time--energy-transferred",
    "eq-energy-transferred-power-time--power",
    "eq-energy-transferred-power-time--time",
-   "fx-unit-watt"
+   "fx-unit-watt",
+   "sc-task"
   ],
   "dfe.sc.p.energy.stores.s6": [
    "eq-energy-transferred-power-time--energy-transferred",
    "eq-energy-transferred-power-time--power",
    "eq-energy-transferred-power-time--time",
-   "fx-unit-watt"
+   "fx-unit-watt",
+   "sc-task"
+  ],
+  "dfe.sc.p.forces.interact.s1": [
+   "sc-task"
   ],
   "dfe.sc.p.forces.interact.s2": [
    "eq-gravity-force-mass-gravity-constant--gravity-force",
-   "eq-gravity-force-mass-gravity-constant--mass"
+   "eq-gravity-force-mass-gravity-constant--mass",
+   "sc-task"
+  ],
+  "dfe.sc.p.forces.interact.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.p.forces.interact.s4": [
+   "sc-task"
   ],
   "dfe.sc.p.forces.interact.s5": [
    "eq-work-done-force-distance--work-done",
@@ -13841,7 +15004,8 @@
    "fx-unit-newton",
    "fx-unit-n-m",
    "fx-unit-n-per-m",
-   "fx-unit-metre"
+   "fx-unit-metre",
+   "sc-task"
   ],
   "dfe.sc.p.forces.interact.s6": [
    "eq-work-done-force-distance--work-done",
@@ -13858,62 +15022,76 @@
    "fx-unit-newton",
    "fx-unit-n-m",
    "fx-unit-n-per-m",
-   "fx-unit-metre"
+   "fx-unit-metre",
+   "sc-task"
   ],
   "dfe.sc.p.forces.moments.s1": [
    "eq-moment-force-distance--moment-of-a-force",
    "eq-moment-force-distance--force",
    "eq-moment-force-distance--distance",
    "sc-moment-balance",
-   "fx-unit-newton"
+   "fx-unit-newton",
+   "sc-task"
   ],
   "dfe.sc.p.forces.moments.s2": [
    "eq-moment-force-distance--moment-of-a-force",
    "eq-moment-force-distance--force",
    "eq-moment-force-distance--distance",
-   "sc-moment-balance"
+   "sc-moment-balance",
+   "sc-task"
   ],
   "dfe.sc.p.forces.momentum.s1": [
    "eq-distance-travelled-speed-time--distance-travelled",
    "eq-distance-travelled-speed-time--speed",
-   "eq-distance-travelled-speed-time--time"
+   "eq-distance-travelled-speed-time--time",
+   "sc-task"
   ],
   "dfe.sc.p.forces.momentum.s2": [
    "sc-accel",
    "eq-force-mass-acceleration--force",
    "eq-force-mass-acceleration--mass",
-   "eq-force-mass-acceleration--acceleration"
+   "eq-force-mass-acceleration--acceleration",
+   "sc-task"
   ],
   "dfe.sc.p.forces.momentum.s3": [
    "sc-accel",
    "fx-unit-newton",
    "fx-unit-kilogram",
    "fx-unit-m-per-s",
-   "fx-unit-m-per-s-2"
+   "fx-unit-m-per-s-2",
+   "sc-task"
+  ],
+  "dfe.sc.p.forces.momentum.s4": [
+   "sc-task"
   ],
   "dfe.sc.p.forces.momentum.s5": [
    "eq-momentum-mass-velocity--momentum",
    "eq-momentum-mass-velocity--mass",
-   "eq-momentum-mass-velocity--velocity"
+   "eq-momentum-mass-velocity--velocity",
+   "sc-task"
   ],
   "dfe.sc.p.forces.momentum.s6": [
    "eq-momentum-mass-velocity--momentum",
    "eq-momentum-mass-velocity--mass",
-   "eq-momentum-mass-velocity--velocity"
+   "eq-momentum-mass-velocity--velocity",
+   "sc-task"
   ],
   "dfe.sc.p.forces.motion.s1": [
    "eq-distance-travelled-speed-time--distance-travelled",
    "eq-distance-travelled-speed-time--speed",
    "eq-distance-travelled-speed-time--time",
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.p.forces.motion.s2": [
-   "sc-accel"
+   "sc-accel",
+   "sc-task"
   ],
   "dfe.sc.p.forces.motion.s3": [
    "eq-distance-travelled-speed-time--distance-travelled",
    "eq-distance-travelled-speed-time--speed",
-   "eq-distance-travelled-speed-time--time"
+   "eq-distance-travelled-speed-time--time",
+   "sc-task"
   ],
   "dfe.sc.p.forces.motion.s4": [
    "eq-distance-travelled-speed-time--distance-travelled",
@@ -13922,7 +15100,8 @@
    "sc-accel",
    "eq-acceleration-velocity-time--acceleration",
    "eq-acceleration-velocity-time--change-in-velocity",
-   "eq-acceleration-velocity-time--time"
+   "eq-acceleration-velocity-time--time",
+   "sc-task"
   ],
   "dfe.sc.p.forces.motion.s5": [
    "eq-distance-travelled-speed-time--distance-travelled",
@@ -13931,7 +15110,8 @@
    "sc-accel",
    "eq-acceleration-velocity-time--acceleration",
    "eq-acceleration-velocity-time--change-in-velocity",
-   "eq-acceleration-velocity-time--time"
+   "eq-acceleration-velocity-time--time",
+   "sc-task"
   ],
   "dfe.sc.p.forces.pressure.s1": [
    "eq-pressure-force-normal-area--pressure",
@@ -13941,12 +15121,17 @@
    "eq-pressure-height-density-gravity-constant--height-of-column",
    "eq-pressure-height-density-gravity-constant--density-of-liquid",
    "fx-unit-newton",
-   "fx-unit-pascal"
+   "fx-unit-pascal",
+   "sc-task"
+  ],
+  "dfe.sc.p.forces.pressure.s2": [
+   "sc-task"
   ],
   "dfe.sc.p.forces.pressure.s3": [
    "eq-density-mass-volume--density",
    "eq-density-mass-volume--mass",
-   "eq-density-mass-volume--volume"
+   "eq-density-mass-volume--volume",
+   "sc-task"
   ],
   "dfe.sc.p.forces.work.s1": [
    "eq-work-done-force-distance--work-done",
@@ -13957,7 +15142,8 @@
    "eq-moment-force-distance--distance",
    "fx-unit-newton",
    "fx-unit-n-m",
-   "fx-unit-metre"
+   "fx-unit-metre",
+   "sc-task"
   ],
   "dfe.sc.p.forces.work.s2": [
    "eq-work-done-force-distance--work-done",
@@ -13968,12 +15154,38 @@
    "eq-moment-force-distance--distance",
    "fx-unit-newton",
    "fx-unit-n-m",
-   "fx-unit-metre"
+   "fx-unit-metre",
+   "sc-task"
+  ],
+  "dfe.sc.p.magnet.fields.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.magnet.fields.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.magnet.fields.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.p.magnet.fields.s4": [
+   "sc-task"
   ],
   "dfe.sc.p.magnet.induction.s1": [
    "eq-potential-difference-current-resistance--potential-difference",
    "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance"
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
+  ],
+  "dfe.sc.p.magnet.induction.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.magnet.motor.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.magnet.motor.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.magnet.motor.s3": [
+   "sc-task"
   ],
   "dfe.sc.p.magnet.motor.s4": [
    "eq-density-mass-volume--density",
@@ -13987,91 +15199,394 @@
    "fx-unit-newton",
    "fx-unit-tesla",
    "fx-unit-kg-per-m-3",
-   "fx-unit-metre"
+   "fx-unit-metre",
+   "sc-task"
+  ],
+  "dfe.sc.p.magnet.motor.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.p.magnet.motor.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.p.matter.internal.s1": [
+   "sc-task"
   ],
   "dfe.sc.p.matter.internal.s2": [
    "sc-shc-energy",
-   "sc-shc-c"
+   "sc-shc-c",
+   "sc-task"
+  ],
+  "dfe.sc.p.matter.internal.s3": [
+   "sc-task"
   ],
   "dfe.sc.p.matter.internal.s4": [
    "sc-shc-energy",
-   "sc-shc-c"
+   "sc-shc-c",
+   "sc-task"
+  ],
+  "dfe.sc.p.matter.internal.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.p.matter.pressure.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.matter.pressure.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.matter.pressure.s3": [
+   "sc-task"
   ],
   "dfe.sc.p.matter.states.s1": [
    "eq-density-mass-volume--density",
    "eq-density-mass-volume--mass",
    "eq-density-mass-volume--volume",
-   "fx-el-state"
+   "fx-el-state",
+   "sc-task"
+  ],
+  "dfe.sc.p.matter.states.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.matter.states.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.p.space.earth.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.space.earth.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.space.redshift.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.space.solar.s1": [
+   "sc-task"
   ],
   "dfe.sc.p.space.solar.s2": [
    "eq-distance-travelled-speed-time--distance-travelled",
    "eq-distance-travelled-speed-time--speed",
-   "eq-distance-travelled-speed-time--time"
+   "eq-distance-travelled-speed-time--time",
+   "sc-task"
+  ],
+  "dfe.sc.p.space.solar.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.em.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.em.s2": [
+   "sc-task"
   ],
   "dfe.sc.p.waves.em.s3": [
    "sc-wave-speed",
-   "sc-wavelength"
+   "sc-wavelength",
+   "sc-task"
   ],
   "dfe.sc.p.waves.em.s4": [
    "sc-wave-speed",
-   "sc-wavelength"
+   "sc-wavelength",
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.interfaces.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.interfaces.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.interfaces.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.lenses.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.light.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.light.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.light.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.light.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.light.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.light.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.light.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.light.s8": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.light.s9": [
+   "sc-task"
   ],
   "dfe.sc.p.waves.properties.s1": [
    "sc-wave-speed",
    "sc-wavelength",
    "fx-unit-hertz",
-   "fx-unit-m-per-s"
+   "fx-unit-m-per-s",
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.properties.s2": [
+   "sc-task"
   ],
   "dfe.sc.p.waves.properties.s3": [
    "sc-echo",
-   "fx-unit-m-per-s"
+   "fx-unit-m-per-s",
+   "sc-task"
   ],
   "dfe.sc.p.waves.properties.s4": [
    "sc-echo",
-   "fx-unit-m-per-s"
+   "fx-unit-m-per-s",
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.sound.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.sound.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.sound.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.sound.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.p.waves.sound.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans-2.s1": [
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans-2.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans-2.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s10": [
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s11": [
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s12": [
+   "fx-an-diet",
+   "fx-an-eats",
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s2": [
+   "fx-an-class",
+   "fx-an-diet",
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s3": [
+   "fx-an-class",
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s8": [
+   "sc-task"
+  ],
+  "dfe.sc.x.animals-including-humans.s9": [
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.biology.health-disease-and-the-developme.health-and-disease.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.biology.inheritance-variation-and-evolut.the-genome-and-gene-expression.inheritance.s5": [
+   "sc-task"
   ],
   "dfe.sc.x.chemistry.chemical-analysis.principles-for-determining-the-c.s1": [
-   "sc-conc"
+   "sc-conc",
+   "sc-task"
   ],
   "dfe.sc.x.chemistry.chemical-analysis.principles-for-determining-the-c.s2": [
    "sc-titration",
-   "fx-unit-m-3"
+   "fx-unit-m-3",
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.agricultural-productivity-and-th.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s1": [
+   "sc-task"
   ],
   "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s2": [
-   "fx-sub-formula"
+   "fx-sub-formula",
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.fractional-distillation-of-crude.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.the-balance-between-equilibrium.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.the-balance-between-equilibrium.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-and-allied-industries.the-balance-between-equilibrium.s3": [
+   "sc-task"
   ],
   "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s1": [
-   "sc-percent-yield"
+   "sc-percent-yield",
+   "sc-task"
   ],
   "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s2": [
-   "sc-reacting-mass"
+   "sc-reacting-mass",
+   "sc-task"
   ],
   "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s3": [
-   "sc-atom-economy"
+   "sc-atom-economy",
+   "sc-task"
   ],
   "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s4": [
-   "sc-atom-economy"
+   "sc-atom-economy",
+   "sc-task"
   ],
   "dfe.sc.x.chemistry.chemical-and-allied-industries.the-comparison-of-yield-and-atom.s5": [
-   "sc-atom-economy"
+   "sc-atom-economy",
+   "sc-task"
   ],
   "dfe.sc.x.chemistry.chemical-changes.a-reactivity-series-of-metals-as.s1": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-changes.a-reactivity-series-of-metals-as.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.chemical-changes.a-reactivity-series-of-metals-as.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s3": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.earth-and-atmospheric-science.carbon-dioxide-and-methane-as-gr.s4": [
+   "fx-an-habitat",
+   "sc-task"
   ],
   "dfe.sc.x.chemistry.organic-chemistry.simple-reactions-of-alkanes-alke.s1": [
    "fx-sub-acid",
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
+  ],
+  "dfe.sc.x.chemistry.organic-chemistry.simple-reactions-of-alkanes-alke.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.earth-and-space.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.earth-and-space.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.earth-and-space.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.earth-and-space.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.evolution-and-inheritance.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.evolution-and-inheritance.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.evolution-and-inheritance.s3": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.x.forces-and-magnets.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.forces-and-magnets.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.forces-and-magnets.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.forces-and-magnets.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.forces-and-magnets.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.forces-and-magnets.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.x.forces.s1": [
+   "sc-task"
   ],
   "dfe.sc.x.forces.s2": [
    "eq-potential-difference-current-resistance--potential-difference",
    "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance"
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
   ],
   "dfe.sc.x.forces.s3": [
    "eq-moment-force-distance--moment-of-a-force",
    "eq-moment-force-distance--force",
    "eq-moment-force-distance--distance",
-   "sc-moment-balance"
+   "sc-moment-balance",
+   "sc-task"
   ],
   "dfe.sc.x.physics.electricity.energy-transfers.s1": [
    "eq-energy-transferred-power-time--energy-transferred",
@@ -14082,7 +15597,11 @@
    "eq-power-potential-difference-current--current",
    "eq-power-current-resistance--power",
    "eq-power-current-resistance--current",
-   "eq-power-current-resistance--resistance"
+   "eq-power-current-resistance--resistance",
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.electricity.energy-transfers.s2": [
+   "sc-task"
   ],
   "dfe.sc.x.physics.electricity.energy-transfers.s3": [
    "eq-power-potential-difference-current--power",
@@ -14093,7 +15612,8 @@
    "eq-power-current-resistance--resistance",
    "eq-energy-transferred-power-time--energy-transferred",
    "eq-energy-transferred-power-time--power",
-   "eq-energy-transferred-power-time--time"
+   "eq-energy-transferred-power-time--time",
+   "sc-task"
   ],
   "dfe.sc.x.physics.electricity.energy-transfers.s4": [
    "eq-power-potential-difference-current--power",
@@ -14104,98 +15624,326 @@
    "eq-power-current-resistance--resistance",
    "eq-energy-transferred-power-time--energy-transferred",
    "eq-energy-transferred-power-time--power",
-   "eq-energy-transferred-power-time--time"
+   "eq-energy-transferred-power-time--time",
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s1": [
+   "sc-task"
   ],
   "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s2": [
-   "sc-stopping"
+   "sc-stopping",
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.forces-and-motion.safety-in-public-transport.s4": [
+   "sc-task"
   ],
   "dfe.sc.x.physics.light-and-electromagnetic-waves.black-body-radiation-qualitative.s1": [
    "sc-wave-speed",
-   "sc-wavelength"
+   "sc-wavelength",
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.black-body-radiation-qualitative.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.colour-and-frequency-differentia.s1": [
+   "sc-task"
   ],
   "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s1": [
    "sc-wave-speed",
-   "sc-wavelength"
+   "sc-wavelength",
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.light-and-electromagnetic-waves.interactions-of-electromagnetic.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.physics.magnetism-and-electromagnetism.microphones-and-speakers-oscilla.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s6": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.genetics-and-evolution.inheritance-chromosomes-dna-and.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.interactions-and-interdependenci.relationships-in-an-ecosystem.s1": [
+   "fx-an-class",
+   "fx-an-diet",
+   "fx-an-eats",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.interactions-and-interdependenci.relationships-in-an-ecosystem.s2": [
+   "fx-an-class",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.interactions-and-interdependenci.relationships-in-an-ecosystem.s3": [
+   "fx-an-habitat",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.material-cycles-and-energy.cellular-respiration.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.material-cycles-and-energy.photosynthesis.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.material-cycles-and-energy.photosynthesis.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.material-cycles-and-energy.photosynthesis.s3": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s1": [
    "sc-magnification",
-   "sc-actual-size"
+   "sc-actual-size",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.cells-and-organisation.s6": [
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s1": [
+   "fx-an-habitat",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s2": [
    "fx-unit-pascal",
-   "fx-unit-m-3"
+   "fx-unit-m-3",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.gas-exchange-systems.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.health.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s2": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s3": [
-   "sc-bmi"
+   "sc-bmi",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s4": [
-   "sc-mean"
+   "sc-mean",
+   "fx-an-habitat",
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s5": [
+   "fx-organ-system",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.nutrition-and-digestion.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.reproduction.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-biology.structure-and-function-of-living.reproduction.s2": [
+   "fx-an-class",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s1": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s2": [
    "fx-el-symbol",
    "fx-el-name",
-   "fx-el-number"
+   "fx-el-number",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s3": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
-   "fx-sub-formula"
+   "fx-sub-formula",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.atoms-elements-and-compounds.s4": [
-   "sc-conservation"
+   "sc-conservation",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.chemical-reactions.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.chemical-reactions.s2": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.chemical-reactions.s3": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.chemical-reactions.s4": [
    "fx-sub-acid",
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.chemical-reactions.s5": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.chemical-reactions.s6": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.chemical-reactions.s7": [
-   "fx-sub-acid"
+   "fx-sub-acid",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.chemical-reactions.s8": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.earth-and-atmosphere.s7": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.energetics.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.energetics.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.materials.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.materials.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.materials.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.pure-and-impure-substances.s5": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.the-particulate-nature-of-matter.s1": [
-   "fx-el-state"
+   "fx-el-state",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-chemistry.the-particulate-nature-of-matter.s2": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.the-periodic-table.s1": [
    "fx-el-symbol",
    "fx-el-name",
-   "fx-el-number"
+   "fx-el-number",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.the-periodic-table.s2": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
-   "fx-el-group"
+   "fx-el-group",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.the-periodic-table.s3": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
    "fx-el-group",
-   "fx-el-metal"
+   "fx-el-metal",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.the-periodic-table.s4": [
    "fx-el-symbol",
    "fx-el-name",
    "fx-el-number",
-   "fx-el-group"
+   "fx-el-group",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.the-periodic-table.s5": [
-   "fx-el-metal"
+   "fx-el-metal",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-chemistry.the-periodic-table.s6": [
-   "fx-el-metal"
+   "fx-el-metal",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.current-electricity.s1": [
-   "fx-unit-ampere"
+   "fx-unit-ampere",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.current-electricity.s2": [
    "eq-potential-difference-current-resistance--potential-difference",
@@ -14203,38 +15951,111 @@
    "eq-potential-difference-current-resistance--resistance",
    "fx-unit-ampere",
    "fx-unit-volt",
-   "fx-unit-ohm"
+   "fx-unit-ohm",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.current-electricity.s3": [
    "eq-potential-difference-current-resistance--potential-difference",
    "eq-potential-difference-current-resistance--current",
    "eq-potential-difference-current-resistance--resistance",
-   "fx-unit-ohm"
+   "fx-unit-ohm",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.magnetism.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.magnetism.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.magnetism.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.magnetism.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.static-electricity.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.electricity-and-electromagnetism.static-electricity.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s1": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s2": [
    "eq-energy-transferred-power-time--energy-transferred",
    "eq-energy-transferred-power-time--power",
-   "eq-energy-transferred-power-time--time"
+   "eq-energy-transferred-power-time--time",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.energy.calculation-of-fuel-uses-and-cos.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.energy.changes-in-systems.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.energy.changes-in-systems.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.energy.changes-in-systems.s3": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s1": [
-   "fx-rx-type"
+   "fx-rx-type",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.energy.energy-changes-and-transfers.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.matter.energy-in-matter.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.matter.energy-in-matter.s2": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.matter.particle-model.s1": [
    "eq-density-mass-volume--density",
    "eq-density-mass-volume--mass",
-   "eq-density-mass-volume--volume"
+   "eq-density-mass-volume--volume",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.matter.particle-model.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.matter.physical-changes.s1": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.matter.physical-changes.s2": [
    "eq-density-mass-volume--density",
    "eq-density-mass-volume--mass",
    "eq-density-mass-volume--volume",
-   "fx-el-state"
+   "fx-el-state",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.matter.physical-changes.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.matter.physical-changes.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.matter.physical-changes.s5": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.balanced-forces.s1": [
    "eq-gravity-force-mass-gravity-constant--gravity-force",
    "eq-gravity-force-mass-gravity-constant--mass",
    "sc-hooke-force",
-   "sc-spring-constant"
+   "sc-spring-constant",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.describing-motion.s1": [
    "eq-distance-travelled-speed-time--distance-travelled",
@@ -14242,52 +16063,130 @@
    "eq-distance-travelled-speed-time--time",
    "fx-unit-metre",
    "fx-unit-m-per-s",
-   "fx-unit-second"
+   "fx-unit-second",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.describing-motion.s2": [
    "eq-distance-travelled-speed-time--distance-travelled",
    "eq-distance-travelled-speed-time--speed",
-   "eq-distance-travelled-speed-time--time"
+   "eq-distance-travelled-speed-time--time",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.motion-and-forces.describing-motion.s3": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces-and-motion.s1": [
    "eq-distance-travelled-speed-time--distance-travelled",
    "eq-distance-travelled-speed-time--speed",
-   "eq-distance-travelled-speed-time--time"
+   "eq-distance-travelled-speed-time--time",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.motion-and-forces.forces-and-motion.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s3": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s4": [
    "eq-potential-difference-current-resistance--potential-difference",
    "eq-potential-difference-current-resistance--current",
-   "eq-potential-difference-current-resistance--resistance"
+   "eq-potential-difference-current-resistance--resistance",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s5": [
-   "fx-unit-newton"
+   "fx-unit-newton",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s6": [
    "sc-hooke-force",
-   "sc-spring-constant"
+   "sc-spring-constant",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s7": [
    "eq-work-done-force-distance--work-done",
    "eq-work-done-force-distance--force",
-   "eq-work-done-force-distance--distance"
+   "eq-work-done-force-distance--distance",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.motion-and-forces.forces.s8": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids.s1": [
    "eq-gravity-force-mass-gravity-constant--gravity-force",
-   "eq-gravity-force-mass-gravity-constant--mass"
+   "eq-gravity-force-mass-gravity-constant--mass",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids.s2": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.motion-and-forces.pressure-in-fluids.s3": [
    "fx-unit-newton",
-   "fx-unit-pascal"
+   "fx-unit-pascal",
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.space-physics.s1": [
    "eq-gravity-force-mass-gravity-constant--gravity-force",
-   "eq-gravity-force-mass-gravity-constant--mass"
+   "eq-gravity-force-mass-gravity-constant--mass",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.space-physics.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.space-physics.s3": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.space-physics.s4": [
-   "fx-unit-metre"
+   "fx-unit-metre",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.energy-and-waves.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.light-waves.s1": [
+   "sc-task"
   ],
   "dfe.sc.x.subject-content-physics.waves.light-waves.s2": [
-   "fx-const-speed-of-light-in-vacuum"
+   "fx-const-speed-of-light-in-vacuum",
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.light-waves.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.light-waves.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.light-waves.s5": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.light-waves.s6": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.observed-waves.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.sound-waves.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.sound-waves.s2": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.sound-waves.s3": [
+   "sc-task"
+  ],
+  "dfe.sc.x.subject-content-physics.waves.sound-waves.s4": [
+   "sc-task"
+  ],
+  "dfe.sc.x.uses-of-everyday-materials.s1": [
+   "sc-task"
+  ],
+  "dfe.sc.x.uses-of-everyday-materials.s2": [
+   "sc-task"
   ]
  },
  "alias": {
