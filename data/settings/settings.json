@@ -403,6 +403,20 @@
          "because": "world:dfe",
          "says": "each government PDF the manifest lists, stored as its text with its type and its sha256"
        },
+       "data/spec/*.json": {
+         "shape": "edition",
+         "where": "DfE / Ofqual / exam board documents",
+         "because": "world:dfe",
+         "licence": "each file names its edition and licence",
+         "fields": [
+           "id",
+           "board",
+           "code",
+           "url",
+           "sections",
+           "points"
+         ]
+       },
        "data/settings/curriculum/*/chain.json": {
          "shape": "regulator-chain",
          "because": "world:dfe",
@@ -448,7 +462,8 @@
      "licence": "CC0 1.0",
      "data": {
        "data/settings/dialling-codes.json": "tools/gen.js",
-       "data/science/*.json": "tools/gen.js"
+       "data/science/*.json": "tools/gen.js",
+       "data/settings/words.*.json": "tools/gen.js"
      },
      "gen": {
        "data/settings/dialling-codes.json": {
@@ -485,6 +500,27 @@
          "codata": "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
          "objectives": "https://assets.publishing.service.gov.uk/media/5d35b71aed915d0d083f29b7/gcse-subject-level-conditions-and-requirements-for-combined-science.pdf",
          "says": "the sixty animals most written about in each class a primary curriculum names, their diet, each food animal or plant, habitats, the organs of each body system (Wikidata, CC0); the GCSE science assessment objectives (Ofqual, OGL v3.0); CODATA constants (NIST, public domain)"
+       },
+       "data/settings/words.*.json": {
+         "shape": "lexemes",
+         "every": "build",
+         "reads": [
+           "data/settings/words.json",
+           "data/settings/axioms.json"
+         ],
+         "endpoint": "https://query.wikidata.org/sparql",
+         "kaikki": "https://kaikki.org/dictionary/English/meaning/",
+         "because": "world:wikidata",
+         "batch": 80,
+         "items": {
+           "en": "Q1860",
+           "pt": "Q5146",
+           "es": "Q1321",
+           "fr": "Q150",
+           "de": "Q188",
+           "it": "Q652"
+         },
+         "says": "each site word and fact word in each language of words.json: the one word a Wikidata English lexeme of one sense names (P5972 lexeme or, for a noun, P5137 item), else the one word Wiktionary (kaikki.org, CC BY-SA) lists; a batch of 80 lemmas keeps a query under the service limit"
        }
      }
    },
@@ -751,6 +787,78 @@
        "data/texts/LICENSE": "fixed: the record of the editions above",
        "data/works/LICENSE": "fixed: the record of the editions above",
        "data/texts/index.json": "fixed: the contents of the editions above"
+     },
+     "gen": {
+       "data/pdtexts/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
+         "licence": "each file names its edition and licence",
+         "fields": [
+           "texts"
+         ]
+       },
+       "data/orthodox/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
+         "licence": "each file names its edition and licence",
+         "fields": []
+       },
+       "data/works/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
+         "licence": "each file names its edition and licence",
+         "fields": []
+       },
+       "data/fathers/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
+         "licence": "each file names its edition and licence",
+         "fields": [
+           "id",
+           "title",
+           "author",
+           "chapters",
+           "licence"
+         ]
+       },
+       "data/bible/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
+         "licence": "each file names its edition and licence",
+         "fields": []
+       },
+       "data/library/history/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
+         "licence": "each file names its edition and licence",
+         "fields": []
+       },
+       "data/texts/*/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
+         "licence": "each file names its edition and licence",
+         "fields": [
+           "text",
+           "work",
+           "chapters"
+         ]
+       },
+       "data/hymns/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
+         "licence": "each file names its edition and licence",
+         "fields": [
+           "hymns"
+         ]
+       }
      }
    },
    "world:mark-schemes": {
@@ -782,6 +890,18 @@
      "data": {
        "data/bible/*/*.json": "fixed: a published edition never changes",
        "data/archive/bible.json": "fixed: the KJV as eBible.org publishes it, the Library sheet's copy"
+     },
+     "gen": {
+       "data/bible/*/*.json": {
+         "shape": "edition",
+         "where": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
+         "because": "world:ebible",
+         "licence": "Public Domain (as eBible.org marks each edition)",
+         "fields": [
+           "book",
+           "chapters"
+         ]
+       }
      }
    },
    "world:hadith": {
@@ -801,6 +921,19 @@
        "data/hadith/*/*.json": "fixed: a published edition never changes",
        "data/hadith/LICENSE": "fixed: the record of the editions above",
        "data/hadith/index.json": "fixed: the contents of the edition above"
+     },
+     "gen": {
+       "data/hadith/*/*.json": {
+         "shape": "edition",
+         "where": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/hadith/LICENSE",
+         "because": "world:hadith",
+         "licence": "The Unlicense (texts public domain by age)",
+         "fields": [
+           "c",
+           "b",
+           "h"
+         ]
+       }
      }
    },
    "world:tanzil": {
@@ -818,6 +951,15 @@
      "data": {
        "data/quran/*.json": "fixed: Tanzil allows only verbatim copies, so the text never changes here",
        "data/quran/LICENSE": "fixed: the record of the editions above"
+     },
+     "gen": {
+       "data/quran/*.json": {
+         "shape": "edition",
+         "where": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/quran/LICENSE",
+         "because": "world:tanzil",
+         "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
+         "fields": []
+       }
      }
    },
    "world:sefaria": {
@@ -837,6 +979,18 @@
        "data/talmud/*/*.json": "fixed: a published edition never changes",
        "data/talmud/LICENSE": "fixed: the record of the editions above",
        "data/talmud/index.json": "fixed: the contents of the edition above"
+     },
+     "gen": {
+       "data/talmud/*/*.json": {
+         "shape": "edition",
+         "where": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/talmud/LICENSE",
+         "because": "world:sefaria",
+         "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
+         "fields": [
+           "tractate",
+           "amudim"
+         ]
+       }
      }
    },
    "world:commons": {
