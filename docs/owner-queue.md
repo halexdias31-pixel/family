@@ -129,6 +129,12 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - 4 Dec, should.once: one time spent: minutes on a task, lesson or question are one events_log record each (items.gs `mode: spent`).
 - 4 Dec, should.once: one way to join: everyone signs up by the one sign-up; a teacher ticks Teacher and waits to be listed; no application, claim, invite or referral door; joining a lesson or family is being added to its set.
 - Each held by tools/one-way.js --prove.
+## Patches to unify (4 Dec, every decision in the facts)
+- keeper: anyone not known to be an adult is not in the set of money; carers are adults.
+- site: each Docket item its own task and pill; typed parts entered by picking; repeat every N day parts; a list shows its next item; one task order (time, then the person's order); the keeper in every lesson's set; the Docket pill always in the row.
+- site: "doesn't matter" in every facet row; no animation or sound; one way to show a name; "…" the only loading look; Enter sends, no autocorrect; a paragraph per pill; no "new" badges or counts, one order per row.
+- site: every answer typed in the one pill (choices by their letter/number/name); marks as "2 of 3" then the mark scheme; answers reached only through the learner.
+- site: the screen a pure function of address and data, redrawn whole, shown only when loaded (no layout shift); offline shows the last screen read-only; one site version, switching on the next tap.
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
