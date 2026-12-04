@@ -25,8 +25,6 @@
   --faint: #858585;
   --tag-other: #bdbdbd;
   --paper: #f5f5f5;
-  --paper-ink: #262626;
-  --paper-dim: #616161;
   --paper-faint: #666666;
   --paper-strip: #e3e3e3;
   --paper-rule: #c7c7c7;
@@ -35,10 +33,9 @@
   --email-chip: #3d3d3d;
   --email-box: #1a1a1a;
   --fill-dark: #6cb6ff;
-  --fill-light: #487aab;
   /* end generated:scale */
   --hair: 1px;        /* the least line a screen draws */
-  --measure: 70ch;   /* the reading measure: ~70 characters a line, the one width text and cards are held to */
+  --measure: 390px;   /* ONE PAGE WIDTH (owner, 4 Dec): a phone's column (390 CSS px, the iPhone 13 the walks use) on every screen; a wider window centres it. because: site.form */
   /* THE EMAIL'S OWN (tools/cards-gen.js reads these by name for the Sunday email): its width, its link colour and its three sizes. */
   --email-width: 600px; /* the width mail clients lay out an email to (one table; Outlook reads no max-width) */
   --email-gold: #ffb454;
@@ -51,7 +48,7 @@
   --coral:     var(--hue-0);
   /* THE GREYS, EACH A STEP FROM BLACK TOWARD WHITE (owner, 29 Nov: white text on black), in percent; tools/bundle.js writes each as hex in the
      generated:scale block, so the served CSS has no color-mix() (Safari 16.2+; children's older iPads). */
-  --greys: raised 4, sunk 2, line 14, line-soft 9, ink 90, dim 60, faint 52, tag-other 74, paper 96, paper-ink 15, paper-dim 38, paper-faint 40, paper-strip 89, paper-rule 78, email-pane 6, email-pane-line 22, email-chip 24, email-box 10;
+  --greys: raised 4, sunk 2, line 14, line-soft 9, ink 90, dim 60, faint 52, tag-other 74, paper 96, paper-faint 40, paper-strip 89, paper-rule 78, email-pane 6, email-pane-line 22, email-chip 24, email-box 10;
   --white:  #ffffff;   /* plain white and black, for shadows and highlights mixed from tokens */
   --black:  #000000;
   --gold:      var(--white);   /* the one action: white on black since 466 (the name stays) */
@@ -150,6 +147,8 @@
   /* THE FINGERTIP: a target is at least --finger (44 CSS px, Apple HIG / WCAG 2.5.5; 2.5.8's floor is 24) on both sides; tools/css-rules.js `small target`.
      because: persons */
   --target: var(--finger);
+  /* ONE LINE HEIGHT (owner, 4 Dec): a pill's line, so one line and its padding are a fingertip tall, never less than the body's line. because: site.form */
+  --pill-line: max(calc(var(--target) - var(--space) * 2), calc(var(--lh-body) * var(--base)));
   /* the keeper's settled way (data/settings/settings.json choices): choices:pill-shape. because: keeper */
   --pill: calc(var(--target) / 2); --pill-side: calc(var(--space) * 3);
   /* PROXIMITY: related things close, unrelated apart, so space alone shows the groups (no boxes, no lines). Three whole numbers of the one unit:
@@ -160,7 +159,4 @@
   /* the focus ring is 2 CSS px, as WCAG 2.4.13 asks. because: world:standards */
   --ring: 2px; /* because: world:standards */
 }
-/* LIGHT OR DARK AS THE PERSON SET THEIR OWN DEVICE: each person chooses their own way. because: persons */
-@media (prefers-color-scheme: light) {
-  :root { --bg: var(--white); --ink: var(--paper-ink); --act: var(--fill-light); --muted: var(--paper-dim); }
-}
+/* DARK ONLY (owner, 4 Dec): one scheme, the page and the fill; no light theme. tools/css-rules.js `a second scheme`. because: site.form */
