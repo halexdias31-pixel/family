@@ -270,7 +270,7 @@ function templates(o) {
   if (ap.length) T.push({ id: 'en-apostrophe', answer_type: 'short', marks: 1, vars: { i: [0, ap.length - 1] },
     let: { s: "pick(i, '" + ap.map(x => x[0]).join('|') + "')", w: "pick(i, '" + ap.map(x => x[1]).join('|') + "')" },
     text: 'One word in this sentence is missing its apostrophe. Write that word correctly. {s}', key: '{w}', typed: ['{w}'], wrong: '{tight(w)}' });
-  /* TUTOR-MARKED TASKS (owner, 30 Nov: open answers marked by the tutor): the statement's own words are the task (`stmt`), a passage of its stage the
+  /* CODE-MARKED TASKS (owner, 4 Dec: only code marks, by the scheme points tools/lib/qgen.js writes): the statement's own words are the task (`stmt`), a passage of its stage the
      material, the scheme the statement and, at KS4/GCSE, the GCSE objectives of its kind (reading AO1–AO4, writing AO5–AO6, spoken AO7–AO9) */
   const P = o.passages, AO = o.objectives, KS = Object.keys(P), list = (k, f) => "'" + P[k].map(x => x.split('¦')[f]).join('|') + "'",
     sel = (k, f) => 'pick(i, ' + KS.slice(0, -1).map(n => 'ks == ' + n + ' ? ' + list(n, f) + ' : ').join('') + list(KS[KS.length - 1], f) + ')';
@@ -281,7 +281,7 @@ function templates(o) {
   if (KS.every(k => P[k].length === 10)) {
     task('en-task-read', 'Read this passage from {title}: “{p}” Your task: {stmt}.', ['AO1', 'AO2', 'AO3', 'AO4']);
     task('en-task-write', 'Your writing task: {stmt}. Use this passage from {title} as your starting point: “{p}”', ['AO5', 'AO6']);
-    task('en-task-speak', 'Spoken task (say it aloud to your tutor, or record it): {stmt}. Starting point, a passage from {title}: “{p}”', ['AO7', 'AO8', 'AO9']);
+    task('en-task-speak', 'Spoken task (record it): {stmt}. Starting point, a passage from {title}: “{p}”', ['AO7', 'AO8', 'AO9']);
   }
   const hw = o.endmark.map(x => x.split('|')).filter(x => x[0].split(' ').length <= 10).slice(0, 10);
   if (hw.length) T.push({ id: 'en-copy-draw', answer_type: 'drawing', marks: 2, stmt: true, scheme: true, vars: { i: [0, hw.length - 1] },

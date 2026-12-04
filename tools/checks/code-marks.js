@@ -14,6 +14,11 @@ function faults(text, tracked, plant) {
   (acts.match(/^\s*([A-Za-z]+):/gm) || []).map(s => s.trim().slice(0, -1))
     .filter(a => /^(?:set|give|enter|save|tutor|admin)?(?:Mark|Grade|Score|Verdict)/i.test(a) && a !== 'markWorking') /* markWorking saves photos of working, never a mark */
     .forEach(a => out.push('backend action ' + a + ' lets a person set a mark'));
+  /* no question text sends work to a tutor or an AI to mark: the generators and their templates say none */
+  const TM = /\b(?:tutor|teacher|ai)\b[^.\n]{0,20}\bmark|\bmark(?:ed)? by (?:your |the |a )?(?:tutor|teacher|ai)\b|\b(?:to|for) your (?:tutor|teacher)\b/i;
+  const gens = p.gens || (tracked || []).filter(f => /^(?:tools\/[^/]+\.js|data\/settings\/qgen[^/]*\.json)$/.test(f)).map(f => [f, text(f)]);
+  gens.forEach(([f, t]) => (String(t).match(/(['"`])(?:(?!\1).)*\1/g) || []).filter(q => TM.test(q) && !/^\s*\/[*\/]/.test(q))
+    .slice(0, 1).forEach(q => out.push(f + ': a task text sends work to a tutor or AI to mark: ' + q.slice(0, 80))));
   return out;
 }
 module.exports = {
@@ -21,7 +26,8 @@ module.exports = {
   breaks: [
     { what: 'an AI verdict word', consts: 'const SUBMISSION_VERDICT = /^(right|wrong|ai:\\d+)$/;' },
     { what: 'a tutor verdict word', consts: 'const SUBMISSION_VERDICT = /^(right|wrong|tutor)$/;' },
-    { what: 'a mark-setting action', acts: '    setMark: postSetMark_,\n' }],
+    { what: 'a mark-setting action', acts: '    setMark: postSetMark_,\n' },
+    { what: 'a tutor-marked task text', gens: [['tools/x.js', "text: 'Science task, written for your tutor to mark. The statement: {stmt}.'"]] }],
   fail: 'only code marks: no tutor or AI verdict, no mark-setting action, only code marks',
   pass: 'no path lets a person or an AI set a mark'
 };
