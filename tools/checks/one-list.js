@@ -19,11 +19,11 @@ let ceil;
 function mainCount(now) {
   if (ceil != null) return ceil;
   try {
-    const git = a => execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 26 }).toString(), b = git(['merge-base', 'HEAD', 'origin/main']).trim();
+    const git = a => execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }).toString(), b = git(['merge-base', 'HEAD', 'origin/main']).trim();
     const show = f => JSON.parse(git(['show', b + ':' + f]));
     const K = {}; git(['ls-tree', '--name-only', b, 'data/settings/kinds/']).trim().split('\n').filter(f => /\.json$/.test(f))
       .forEach(f => { K[path.basename(f, '.json')] = show(f); });
-    ceil = wrong(K, show('data/settings/sources.json')).length;
+    ceil = wrong(K, require('../lib/one-settings.js').sources(f => { try { return git(['show', b + ':' + f]); } catch (e) { return ''; } })).length;
   } catch (e) { ceil = now; }
   return ceil;
 }
