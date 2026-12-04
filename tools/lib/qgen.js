@@ -144,7 +144,7 @@ const tplId = (t, D) => t.id + '.' + version(t, D);
 function make(t, nums, D) {
   const env = {};
   varNames(t).forEach((k, i) => { env[k] = nums[i]; });
-  /* A TEMPLATE THAT NAMES ITS STATEMENT (`stmt`, 30 Nov: English tutor-marked tasks): `stmt` the node's words as the document prints them, `ks`
+  /* A TEMPLATE THAT NAMES ITS STATEMENT (`stmt`, 30 Nov: English unmarked tasks): `stmt` the node's words as the document prints them, `ks`
      its first level's stage (KS1 1, KS2 2, KS3 3, KS4 and GCSE 4); both in the version already, through the node */
   if (t.stmt) { const n = nodeOf(t, D) || {}, l = String((n.levels || [])[0] || ''); env.stmt = String(n.name || ''); env.ks = /^KS([1-3])/.test(l) ? +l[2] : 4; }
   Object.keys(t.let || {}).forEach(k => { env[k] = evaluate(t.let[k], env); });
@@ -254,14 +254,14 @@ function emit(T, E, rows0) {
     let k = 0;
     list.forEach(t => fixed(t, D).forEach((q, j) => {
       const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
-        active: 'True', lib_has: t.scheme ? 'html answer' : q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
+        active: 'True', lib_has: t.scheme ? 'html answer scheme_points' : q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
       if (q.diagram) r.figure = q.diagram.kind;
       if (idea[node]) r.idea_id = idea[node];
       r[CU().FIELD] = node;
       rows.push(r);
       /* A DIAGRAM (tools/lib/qgen-draw.js) is the words' `diagram`, placed before them by `<!--fig-->`, as every question figure is. */
-      words[id] = Object.assign({ html: (q.diagram ? '<!--fig-->' : '') + '<p>' + html(q.text) + '</p>' }, q.diagram ? { diagram: q.diagram.svg } : {}, t.scheme ? { answer: '<p>' + html(q.key) + '</p>' } : { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, t.scheme ? {} : q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
-      /* A TUTOR-MARKED TASK (`scheme`): its key is the mark scheme (the document's own objectives), shown after; the tutor marks it */
+      words[id] = Object.assign({ html: (q.diagram ? '<!--fig-->' : '') + '<p>' + html(q.text) + '</p>' }, q.diagram ? { diagram: q.diagram.svg } : {}, t.scheme ? { answer: '<p>' + html(q.key) + '</p>' } : { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, t.scheme ? { scheme_points: JSON.stringify(q.key.split(/(?<=\.)\s+/).map(x => x.trim()).filter(Boolean)) } : q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
+      /* AN UNMARKED TASK (`scheme`): its key is the mark scheme (the document's own objectives), shown after answering; its points (`scheme_points`, one marker rule each, as data) are marked by code, never a tutor or AI (owner, 4 Dec) */
     }));
   });
   return { rows, words };
