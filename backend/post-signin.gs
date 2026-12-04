@@ -108,7 +108,10 @@ function registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, 
     verified: 'PENDING', verify_token: token
   /* ONLY WHEN THERE IS ONE: a key the tab has no column for is a lost write, and an account made
      with an address of its own has nothing to put here. */
-  }, grownUp ? { parent_email: grownUp } : {});
+  }, grownUp ? { parent_email: grownUp } : {},
+  /* WHAT THEY SAID OF THEMSELF (owner, 4 Dec; fact `persons`): one signing up as one learning has said they may be a child; kept as a fact,
+     so they stay out of money's set (moneyBarred_) whatever address they gave. because: persons+keeper */
+  asParent ? {} : { said_child: 'yes' });
 }
 
 /* THE THANK-YOU TO WHOEVER SENT THEM. */
