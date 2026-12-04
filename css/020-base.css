@@ -81,7 +81,7 @@ label { display: grid; gap: var(--near); }
 /* A FIELD SAYS WHAT IT IS FOR in a word before it (a placeholder is not seen once typed in). because: word:clearly */
 button > *, label > * { min-width: 0; }
 /* THE DRAWING SURFACE (learn.js learnPad_): strokes over the question's figure, stacked in one grid cell, never beside it. */
-.ans-draw { display: grid; min-width: 0; } /* its edge and ends are the one pill's. because: site.form */
+.ans-draw { display: grid; min-width: 0; } /* its shape is the one pill's (form). because: site.form */
 .ans-draw > * { grid-area: 1 / 1; min-width: 0; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--act); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should.now+persons (a person sees clearly only what is large enough) */
