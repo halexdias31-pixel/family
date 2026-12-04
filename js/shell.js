@@ -306,7 +306,7 @@ const DO_ = {
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: should.grow */
   answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
-  'dk-did': el => dkDid_(el.dataset.k),
+  tick: el => itemTick_(el.dataset.k),
   'dk-item': el => dkItem_(el.dataset.k),
   'item-open': itemOpen_,
   'item-set': itemSetPerson_,

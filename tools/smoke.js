@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /* @family. — tools/smoke.js THE ONE FAST CHECK (owner, 4 Dec: one check under 3 minutes so a typo cannot blank the live site): the built
-   site, in jsdom, signed out: the home paints with no page error, then Guest, Questions and Maths, each with no page error. */
+   site, in jsdom, signed out: the home paints with no page error, then Guest, Questions and Maths, each with no page error. Then a made-up
+   signed-in child (tools/lib/site-browser.js fixture, no real data): her Docket paints, a tap fills a task, and the one item pill (js/view.js
+   itemPill_) carries its mark on both the Docket and a question, so one change to it shows on both. */
 'use strict';
 const SB = require('./lib/site-browser.js');
 const text = pg => pg.evaluate(() => (document.getElementById('s-stuff') || {}).textContent || '');
@@ -15,8 +17,30 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     if (!(await text(pg)).trim()) bad.push(t + ': drew nothing');
   }
   bad.push(...pg.errors.map(e => 'page error: ' + e));
-  await pg.close(); await SB.closeAll();
+  await pg.close();
+  /* THE SIGNED-IN DOCKET (fixture child P-E1, her one task "Pack the kit bag"). */
+  const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
+  const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do="tick"]')].find(b => b.textContent.trim() === t);
+    return b ? b.getAttribute('aria-pressed') + '/' + b.dataset.item : ''; }, t);
+  if (!(await pick(kid, 'Docket'))) bad.push('signed in: no Docket choice');
+  await kid.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="tick"]'), null, { timeout: 30000 }).catch(() => {});
+  if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
+  await pick(kid, task); await kid.waitForTimeout(300);
+  if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill it: ' + JSON.stringify(await tickOf(task)));
+  /* THE SAME ITEM PILL ON A QUESTION: Questions, then the first choice each time, until a question asks. CI has no library words
+     (LIB_PRIVATE=absent), so every question is given made-up words ("Q", key "A") as it comes. */
+  await pick(kid, 'Docket');
+  if (!(await pick(kid, 'Questions'))) bad.push('signed in: no Questions choice');
+  const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: 'Q', answer: 'A' }; }); LEARN.flying.clear(); paint(); });
+  await kid.waitForTimeout(800);
+  for (let i = 0; i < 12 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff [data-do="answer-clear"]')))); i++) {
+    await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].find(b => !/·/.test(b.textContent)); if (b) b.click(); });
+    await kid.waitForTimeout(800); }
+  const q = await kid.evaluate(() => (document.querySelector('#s-stuff [data-do="answer-clear"]') || { dataset: {} }).dataset.item || '');
+  if (q !== 'answer') bad.push('Questions: no question painted with the item pill (data-item="answer"), got ' + JSON.stringify(q));
+  bad.push(...kid.errors.map(e => 'signed in, page error: ' + e));
+  await kid.close(); await SB.closeAll();
   bad.forEach(b => console.error('smoke: ' + b));
-  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Questions and Questions > Maths paint with no page error'));
+  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Questions and Questions > Maths paint with no page error; a signed-in Docket paints, a tap fills a task, and the one item pill shows on the Docket and a question'));
   process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.error('smoke: ' + (e && e.stack || e)); process.exit(1); });

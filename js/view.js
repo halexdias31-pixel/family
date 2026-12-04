@@ -387,3 +387,17 @@ const itemAct_ = x => (learnAsk_(x) ? 'answer' : timeOf_(x) || dkListed_(x) || l
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result) => { if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
   items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }).catch(() => null); };
+/* THE ONE ITEM PILL (one core, step c): every item's own pill, a Question's and a Docket task's alike, one mould carrying the item's action
+   (itemAct_); a change here shows on every screen. because: should.once+site.form */
+const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { data: Object.assign({ k, item: itemAct_(x) }, o.data) }));
+/* A TICK (an item whose action is tick, the Docket's tasks): unsaid, the person says I did it, kept with its time through done_ and filled at
+   once; filled, taken back (`back`). The key a tap said is held per item, so a no-end task stays filled after its key moves on. because: persons */
+const TICK_HOLD = {};
+function itemTick_(t) {
+  const x = t && stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
+  if (!x) return;
+  const p = pickKey_(x), said = sayRaw_({ w: 'dk-did' });
+  if (LEARN.tried[t]) { delete TICK_HOLD[p]; delete LEARN.tried[t]; done_(t, itemCore_(x).name || t, said, 'back'); }
+  else { LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); TICK_HOLD[p] = t; }
+  paint();
+}
