@@ -119,7 +119,7 @@ const anyPill_ = f => '<button type="button" data-do="filter" data-f="' + esc(f.
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose things are all questions the person has answered is filled too. because: site.form+should.true */
 const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'kindLabel') return false; const k = spellKey_(v);
   const xs = kept_(all).filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && LEARN.tried[learnWire_(x)]); };
-const filterPill_ = (all, f, v) => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '"' + (doneUnder_(all, f, v) ? ' data-done' : '') + '>' + esc(chipName_(all, f, v)) + '</button>';
+const filterPill_ = (all, f, v) => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '"' + (doneUnder_(all, f, v) ? ' data-done' : '') + '>' + esc(chipName_(all, f, v)) + '</button>'; /* done filled. because: site.form */
 /* THE NEXT CHOICES (form): one row, the pills in should's order of their ends (the next narrowing choices, then the values of a chosen
    facet still to add: pills a person can choose). because: site.form */
 /* TWO PILLS OF ONE NAME IN THE ROW (a subject and a topic both "Chemistry", two papers both "Paper 3 — June 2019"): a person cannot tell them

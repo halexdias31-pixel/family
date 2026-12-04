@@ -248,7 +248,7 @@ function learnAnswerPart_(x) {
 const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
   if (C) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
 const learnGotSay_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? text_('got-of', G) : ok == null ? text_('cant-mark-yet') : statusWord_(ok ? 'right' : 'wrong'); };
-const learnGotAttr_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return !G || G.got >= G.of ? ' aria-pressed="true"' : ' aria-pressed="true" data-got style="--got:' + Math.round(100 * G.got / G.of) + '%"'; };
+const learnGotAttr_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return !G || G.got >= G.of ? ' aria-pressed="true"' : ' aria-pressed="true" data-got style="--got:' + Math.round(100 * G.got / G.of) + '%"'; }; /* a percentage of the pill. because: site.form */
 /* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: keeper */
 function learnCriteriaHtml_(x, tr) {
   const C = tr.given && learnCriteria_(x, tr.given);
