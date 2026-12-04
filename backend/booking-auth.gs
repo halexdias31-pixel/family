@@ -107,22 +107,6 @@ function authResetGet_(r) {
   return held;
 }
 
-/* THE ROW A SIGN-IN LINK BELONGS TO, by its key and nothing else: § */
-function authResetFind_(key) {
-  const want = S(key);
-  if (!want) return null;
-  try {
-    const all = authProps_().getProperties();
-    const hit = Object.keys(all).filter(k => k.indexOf('AUTH_RESET_') === 0).map(k => {
-      let held = null;
-      try { held = JSON.parse(all[k]); } catch (err) { /* a malformed stored value counts as absent */ }
-      return { owner: k.slice('AUTH_RESET_'.length), held: held };
-    /* `e`, NOT `x`: `check-columns` reads `x.<word>` as a sheet row's column, and `held` is not one. */
-    }).find(e => e.held && S(e.held.key) && authSame_(S(e.held.key), want));
-    if (!hit || !authHeldHash_(hit.held) || N(hit.held.until) < Date.now()) return null;
-    return hit;
-  } catch (err) { return null; }
-}
 
 /* THE EMAILED PIN IS HELD ONLY AS ITS HASH (owner, 30 Nov); one held before that, as digits, is read as its hash. */
 function authHeldHash_(held) {

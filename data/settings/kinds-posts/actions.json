@@ -1,74 +1,8 @@
 [
  {
-  "name": "register",
-  "handler": "postRegister_",
-  "roles": "tiers",
-  "feature": true
- },
- {
   "name": "verifyLogin",
   "handler": "postVerifyLogin_",
   "roles": "tiers"
- },
- {
-  "name": "signOut",
-  "handler": "postSignOut_",
-  "roles": "signedIn"
- },
- {
-  "name": "videoPart",
-  "handler": "postVideoPart_",
-  "roles": "signedIn"
- },
- {
-  "name": "saveTimetable",
-  "item": "timetable:save",
-  "feature": true
- },
- {
-  "name": "setMyRoles",
-  "handler": "postSetMyRoles_",
-  "roles": "signedIn"
- },
- {
-  "name": "factSet",
-  "item": "fact:save"
- },
- {
-  "name": "listRecords",
-  "item": "record:list",
-  "feature": true
- },
- {
-  "name": "saveRecordsPage",
-  "item": "record:save",
-  "feature": true
- },
- {
-  "name": "changePin",
-  "handler": "postChangePin_",
-  "roles": "signedIn"
- },
- {
-  "name": "signAgreement",
-  "handler": "postSignAgreement_",
-  "roles": "signedIn"
- },
- {
-  "name": "makeChild",
-  "handler": "postMakeChild_",
-  "roles": "signedIn"
- },
- {
-  "name": "resetPin",
-  "handler": "postResetPin_",
-  "roles": "signedIn"
- },
- {
-  "name": "addLesson",
-  "handler": "postAddLesson_",
-  "roles": "signedIn",
-  "feature": true
  },
  {
   "name": "makeLesson",
@@ -77,54 +11,14 @@
   "feature": true
  },
  {
-  "name": "setLanguage",
-  "handler": "postSetLanguage_",
-  "roles": "signedIn"
- },
- {
   "name": "childAllows",
   "handler": "postChildAllows_",
   "roles": "grownUp"
  },
  {
-  "name": "lessonSwap",
-  "handler": "postLessonSwap_",
-  "roles": "grownUp"
- },
- {
-  "name": "lessonCame",
-  "handler": "postLessonCame_",
-  "roles": "grownUp"
- },
- {
-  "name": "lessonCancel",
-  "handler": "postLessonCancel_",
-  "roles": "grownUp"
- },
- {
-  "name": "lessonEnd",
-  "handler": "postLessonEnd_",
-  "roles": "grownUp"
- },
- {
-  "name": "placeSave",
-  "handler": "postPlaceSave_",
-  "roles": [
-   "admin"
-  ]
- },
- {
   "name": "lessons",
   "handler": "postLessons_",
   "roles": "signedIn"
- },
- {
-  "name": "markWorking",
-  "item": "working:save"
- },
- {
-  "name": "workingOf",
-  "item": "working:read"
  },
  {
   "name": "docketImport",
@@ -140,84 +34,10 @@
   "roles": "signedIn"
  },
  {
-  "name": "docketAddress",
-  "handler": "postDocketAddress_",
-  "roles": [
-   "admin"
-  ]
- },
- {
-  "name": "workFileSave",
-  "item": "workfile:save"
- },
- {
-  "name": "workFilesOf",
-  "item": "workfile:list"
- },
- {
-  "name": "workFileOpen",
-  "item": "workfile:read"
- },
- {
-  "name": "workFileDelete",
-  "item": "workfile:delete"
- },
- {
   "name": "submitAnswer",
   "handler": "postSubmitAnswer_",
   "roles": "signedIn",
   "feature": true
- },
- {
-  "name": "reportQuestion",
-  "handler": "postReportQuestion_",
-  "roles": "signedIn"
- },
- {
-  "name": "report",
-  "handler": "postReport_",
-  "roles": "signedIn",
-  "feature": true
- },
- {
-  "name": "clientError",
-  "handler": "postClientError_",
-  "roles": "tiers",
-  "feature": true
- },
- {
-  "name": "tidyOldRows",
-  "handler": "postTidyOldRows_",
-  "roles": [
-   "admin"
-  ]
- },
- {
-  "name": "healthLog",
-  "handler": "postHealthLog_",
-  "roles": "tiers",
-  "feature": true
- },
- {
-  "name": "suggest",
-  "handler": "postSuggest_",
-  "roles": "signedIn",
-  "feature": true
- },
- {
-  "name": "suggestUpload",
-  "handler": "postSuggestUpload_",
-  "roles": [
-   "admin"
-  ],
-  "feature": true
- },
- {
-  "name": "decideSuggestion",
-  "handler": "postDecideSuggestion_",
-  "roles": [
-   "admin"
-  ]
  },
  {
   "name": "item",
@@ -240,56 +60,9 @@
   ]
  },
  {
-  "name": "libImportList",
-  "handler": "postLibImportList_",
-  "roles": [
-   "admin"
-  ]
- },
- {
-  "name": "libImportDrive",
-  "handler": "postLibImportDrive_",
-  "roles": [
-   "admin"
-  ]
- },
- {
   "name": "libImportMachine",
   "handler": "postLibImportMachine_",
   "roles": "tiers"
- },
- {
-  "name": "pinShow",
-  "handler": "postPinShow_",
-  "roles": [
-   "admin"
-  ]
- },
- {
-  "name": "claudeNoteAdd",
-  "handler": "postClaudeNoteAdd_",
-  "roles": [
-   "admin"
-  ],
-  "feature": true
- },
- {
-  "name": "claudeNoteDone",
-  "handler": "postClaudeNoteAdd_",
-  "roles": [
-   "admin"
-  ],
-  "feature": true
- },
- {
-  "name": "setRoom",
-  "item": "room:save",
-  "feature": true
- },
- {
-  "name": "deleteJob",
-  "item": "job:delete",
-  "feature": true
  },
  {
   "name": "ensureSchema",

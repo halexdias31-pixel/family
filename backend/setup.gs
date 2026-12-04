@@ -270,80 +270,9 @@ function makeBrandAccount(pin) {
 
 /* ---------- FOUR PAPER JOBS WERE HERE, AND CLAUDE.md ALREADY SAID NOT TO RUN THEM § */
 
-/* WHEN EASTER IS, and it is the only date on this tab that needs arithmetic rather than a rule. § */
-function easterOf_(y) { return tdEaster_(y); }
 
-/** The nth given weekday of a month — "the first Monday in May". 0 is Monday, 6 is Sunday. */
-function nthDow_(y, month, dow, n) {
-  const d = new Date(y, month - 1, 1);
-  const shift = (dow - ((d.getDay() + 6) % 7) + 7) % 7;
-  d.setDate(1 + shift + 7 * (n - 1));
-  return d;
-}
 
-/* And the last one — "the last Monday in August". § */
-function lastDow_(y, month, dow) {
-  /* `month` is the human one — 5 is May — and Date counts from zero, so May is index 4 and the last day of it is day 0 of index 5. § */
-  const d = new Date(y, month, 0);                       // last day of `month`
-  while (((d.getDay() + 6) % 7) !== dow) d.setDate(d.getDate() - 1);
-  return d;
-}
 
-/* THE HOLIDAYS OF ONE YEAR, WRITTEN INTO THE TAB. § */
-function seedHolidays(arg) {
-  const t = read(TAB.holidays);
-  if (!t.sheet) return { error: text_('msg-no-holidays-tab-open-the-site') };
-
-  const year = Number(S(arg)) || new Date().getFullYear();
-  const E = easterOf_(year);
-  const off = n => { const d = new Date(E); d.setDate(d.getDate() + n); return d; };
-
-  /* name, date, kind, how many days ahead its waitlist opens */
-  const ROWS = [
-    ["New Year's Day",         new Date(year, 0, 1),   'bank',      21],
-    ["Valentine's Day",        new Date(year, 1, 14),  'observance', 21],
-    ["Pancake Day",            off(-47),               'observance', 10],
-    ["Mother's Day",           off(-21),               'observance', 21],
-    ["Good Friday",            off(-2),                'bank',       28],
-    ["Easter Sunday",          off(0),                 'observance', 28],
-    ["Easter Monday",          off(1),                 'bank',       28],
-    ["St George's Day",        new Date(year, 3, 23),  'observance', 14],
-    ["Early May bank holiday", nthDow_(year, 5, 0, 1), 'bank',       21],
-    ["Spring bank holiday",    lastDow_(year, 5, 0),   'bank',       21],
-    ["Father's Day",           nthDow_(year, 6, 6, 3), 'observance', 21],
-    ["Summer bank holiday",    lastDow_(year, 8, 0),   'bank',       28],
-    ["Halloween",              new Date(year, 9, 31),  'observance', 21],
-    ["Bonfire Night",          new Date(year, 10, 5),  'observance', 21],
-    ["Remembrance Sunday",     nthDow_(year, 11, 6, 2),'observance', 14],
-    ["Christmas Day",          new Date(year, 11, 25), 'bank',       42],
-    ["Boxing Day",             new Date(year, 11, 26), 'bank',       42],
-    ["New Year's Eve",         new Date(year, 11, 31), 'observance', 28],
-  ];
-
-  const have = {};
-  t.rows.forEach(r => { have[key(S(r.name)) + '|' + S(r.year)] = true; });
-
-  const added = [], already = [];
-  ROWS.forEach((r, i) => {
-    const k = key(r[0]) + '|' + year;
-    if (have[k]) { already.push(r[0]); return; }
-    addRow(t, {
-      holiday_id: 'H' + year + '-' + String(i + 1).padStart(2, '0'),
-      name: r[0], date: r[1], year: year, kind: r[2],
-      opens_days: r[3],
-      /* OFF BY DEFAULT, and that is deliberate. § */
-      active: 'FALSE',
-      notes: '',
-    });
-    have[k] = true;
-    added.push(r[0]);
-  });
-
-  clearCache();
-  const out = { year: year, added: added, alreadyThere: already, ofTotal: ROWS.length };
-  Logger.log(JSON.stringify(out, null, 2));
-  return out;
-}
 
 function ensureSchema_() {
   const report = {};
