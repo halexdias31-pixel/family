@@ -106,6 +106,19 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
      label element (h1–h6, b, strong, legend, caption, th). because: site.form (every thing the site shows is a pill) */
   const shaped = all.filter(r => r.decls.some(d => d.p === 'border-radius' && !d.ok));
   if (shaped.length !== 1 || !/(^|,)\s*button\b/.test(shaped[0].sel) || !/\.pill\b/.test(shaped[0].sel)) shaped.slice(1).concat(shaped.length ? [] : [{ file: 'css/', line: 0, sel: '(none)' }]).forEach(r => say(r, 'a second pill shape', { p: 'border-radius', v: 'one rule, on button and .pill' }));
+  /* EVERY THING SEEN IS THE ONE PILL (owner, 4 Dec: "why is writing my name in a rectangle?"): the one shaped rule draws each kind a person sees,
+     the place they type in (input, textarea: every one the front end writes), the words they read (.words), a figure (figure) and the drawing
+     surface (.ans-draw) with the choices; and no other rule gives any of them its own edge, ends, padding or fill (only the chosen fill). because: site.form */
+  if (shaped.length === 1) {
+    const one = shaped[0].sel.split(',').map(x => x.trim()), keyOf = x => x.replace(/:not\([^)]*\)/g, '');
+    let drawn = []; try { drawn = fs.readdirSync(path.join(ROOT, 'js')).filter(f => /\.js$/.test(f) && f !== 'cards-render.js').map(f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')).join('\n').match(/<(input|textarea|figure)\b/g) || []; } catch (e) {}
+    const need = [...new Set(['button', 'a[href]', '.pill', 'input', 'textarea', '.words', 'figure', '.ans-draw'].concat(drawn.map(t => t.slice(1))))];
+    need.filter(k => !one.some(x => keyOf(x) === k)).forEach(k => say(shaped[0], 'not the one pill', { p: 'selector', v: k + ' is not drawn by the one pill rule' }));
+    const kinds = need.map(k => k.replace(/[.[\]]/g, m => '\\' + m)), hit = new RegExp('(^|[\\s>+~,(])(' + kinds.join('|') + ')(?=[\\[:.#\\s>+~),]|$)');
+    all.forEach(r => { if (r === shaped[0] || r.sel.split(',').every(x => /\[aria-pressed="true"\]|:focus-visible/.test(x))) return;
+      const own = r.sel.split(',').map(x => x.trim()).filter(x => hit.test(x) && !/\s/.test(x.replace(/:not\([^)]*\)/g, '')));
+      if (own.length) r.decls.forEach(d => { if (!d.ok && /^(border(-.*)?|padding(-.*)?|background(-color)?|box-shadow|outline)$/.test(d.p)) say(r, 'not the one pill', d); }); });
+  }
   all.forEach(r => { r.decls.forEach(d => { if (d.p === 'font-weight' && !d.ok) say(r, 'a second weight of word', d); });
     if (r.sel.split(',').some(x => /(^|[\s>+~])(h[1-6]|b|strong|legend|caption|th)(?=[\[:.#\s>+~]|$)/.test(x.trim()))) say(r, 'a heading or label', null); });
   /* SEEN AND TOUCHED (owner, 1 Dec): text and action stand out from the background by 4.5:1 in each scheme the person may set (WCAG 2.2 1.4.3),
@@ -214,7 +227,8 @@ if (require.main === module && process.argv.includes('--prove')) {
   if (missed.length) { console.error('css-rules --prove: wrong on ' + missed.join(', ')); process.exitCode = 1; } else console.log('css-rules --prove: every planted spacing judged right');
   /* FORM, SEEN: each break planted in the base sheet must be named. */
   const PLANT = { 'a third colour': '.x { color: #ff0000; }', 'a second face': '.x { font-family: serif; }', 'a second width share': '.x { width: 50%; }',
-    'sideways scroll': '.x { overflow-x: auto; }', 'an icon': '.x::before { content: "\\2713"; }' };
+    'sideways scroll': '.x { overflow-x: auto; }', 'an icon': '.x::before { content: "\\2713"; }',
+    'not the one pill': '.sign-box, input { border: 2px solid var(--act); padding: 0 var(--near); }' };
   const base = f => fs.readFileSync(path.join(DIR, f), 'utf8');
   Object.keys(PLANT).forEach(k => { const got = check(f => base(f) + (f === '020-base.css' ? '\n' + PLANT[k] + '\n' : '')).some(x => x.rule === k);
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
