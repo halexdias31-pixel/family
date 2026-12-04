@@ -4,11 +4,11 @@
 name: subjects
 on:
   schedule:
-    # the keeper's settled way (data/settings/choices.json): choices:refetch. because: keeper
+    # the keeper's settled way (data/settings/settings.json choices): choices:refetch. because: keeper
     - cron: '41 3 * * 1'
   push:
     branches: [main]
-    paths: ['tools/subjects.js', 'tools/gen.js', 'data/settings/sources.json', 'tools/fetch-science.js']
+    paths: ['tools/subjects.js', 'tools/gen.js', 'data/settings/settings.json', 'tools/fetch-science.js']
   workflow_dispatch:
 concurrency: { group: subjects, cancel-in-progress: true }
 permissions: { contents: write }

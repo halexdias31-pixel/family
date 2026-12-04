@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @step fast — the earliest birth year of anyone alive (owner, 30 Nov): data/settings/oldest-living.json (fetched weekly) -> js/shared.js BIRTH_YEAR_MIN */
 /* @family. — tools/oldest-living.js THE EARLIEST BIRTH YEAR A LIVING PERSON CAN HAVE (owner, 30 Nov): a world fact, never picked.
-   The oldest living person's birth date is read weekly by tools/gen.js from its card (world:wikipedia in data/settings/sources.json;
+   The oldest living person's birth date is read weekly by tools/gen.js from its card (world:wikipedia in data/settings/settings.json sources;
    Wikidata's query service times out on "every living human ordered by birth") -> data/settings/oldest-living.json. Every build: its year -> js/shared.js BIRTH_YEAR_MIN (both sides; a date of birth before it is not real). because: world:wikidata */
 'use strict';
 const fs = require('fs'), path = require('path');

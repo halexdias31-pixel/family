@@ -1,7 +1,6 @@
 /* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec, book-at-once): every events-log row with an old booking move becomes Book or Cancel (Request,
    Accept, Pay and Confirm put their actor on; Withdraw takes its actor off; Decline its target; Edit is a note), and every job still marked
    unconfirmed that has someone on it is active. Each old value is kept in a backup tab and read back first; nothing is deleted; a re-run a no-op. */
-const BOOK_NOW_BACKUP = 'backup_booking_stages_3dec';
 /* THE OLD MOVES, each to what it now is. because: keeper (the site keeps a booking as soon as one is made; it stops only when taken away) */
 const BOOK_NOW_OLD = () => ({ Request: EV_BOOK, Accept: EV_BOOK, Pay: EV_BOOK, Confirm: EV_BOOK, Withdraw: EV_CANCEL, Decline: EV_CANCEL, Edit: EV_SAY });
 function bookNowTodo_() {
@@ -18,27 +17,7 @@ function proofBookAtOnce_() {
   const n = bookNowTodo_().length, m = n ? 0 : bookNowJobs_().length;
   return n ? n + ' event(s) still with an old booking move' : m ? m + ' booked job(s) still unconfirmed' : '';
 }
-/* because: word:derive (a one-off job that runs and stops by itself; backup first, read back, then the write) */
-function bookAtOnce3DecRun_() {
-  let moved = 0, jobs = 0;
-  withWriteLock_(() => {
-    [bookNowTodo_, bookNowJobs_].forEach((todo, k) => { // because: keeper (the site checks each old value is held before it changes)
-      clearCache();
-      const list = todo();
-      if (!list.length) return;
-      const t = read(list[0].tab), ss = t.sheet.getParent(), bk = ss.getSheetByName(BOOK_NOW_BACKUP) || ss.insertSheet(BOOK_NOW_BACKUP), H = ['tab', 'id', 'field', 'old', 'now']; // because: keeper (the site checks each old value is held before it changes)
-      if (!bk.getLastRow()) bk.getRange(1, 1, 1, H.length).setValues([H]);
-      const line = x => [x.tab, x.id, x.field, x.old, x.now], keyOf = v => v.map(String).join('\u0001'); // because: keeper (the site checks each old value is held before it changes)
-      const held = () => { const n = bk.getLastRow(); return n > 1 ? bk.getRange(2, 1, n - 1, H.length).getValues().map(keyOf) : []; }; // because: keeper (the site checks each old value is held before it changes)
-      const have = held(), add = list.map(line).filter(v => have.indexOf(keyOf(v)) === -1);
-      if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, H.length).setValues(add);
-      const now = held();
-      if (!list.every(x => now.indexOf(keyOf(line(x))) !== -1)) throw new Error('the backup does not hold every old value - nothing was changed'); // because: keeper (the site checks each old value is held before it changes)
-      list.forEach(x => setCell(t, x.row, x.field, x.now));
-      if (k) jobs += list.length; else moved += list.length;
-    });
-  }, { block: true, wait: 30000 }); // because: keeper (the site checks each old value is held before it changes)
-  POST_WROTE = true;
-  clearCache();
-  return moved + ' old booking move(s) now Book or Cancel, ' + jobs + ' job(s) now active (old values in ' + BOOK_NOW_BACKUP + ')';
-}
+/* a migrate_ job over the events log and the jobs tab. */
+const bookAtOnceJob_ = () => ({ said: l => l.length + ' old booking move(s) or unconfirmed job(s) now Book, Cancel or active', parts: [
+  { tab: TAB.events, from: () => bookNowTodo_().map(x => x.row), to: r => ({ action: BOOK_NOW_OLD()[S(r.action)] }) },
+  { tab: TAB.jobs, from: () => bookNowJobs_().map(x => x.row), to: () => ({ status: 'active' }) }] });
