@@ -276,7 +276,27 @@ function paperLinks(d, concepts, ofLeaf, cover) {
   return out;
 }
 
-function counters(d, concepts, asked, links) {
+/* EVERY GENERATED QUESTION COMES FROM A CONCEPT (owner, 4 Dec; because: site.holds): a node a template is bound to (the country files'
+   `templates`) is a statement of the concept(s) that hold it, read from the maths web and the subject webs; returns node -> its concepts. */
+function templateConcepts(d, concepts) {
+  const of = {}, add = (s, id) => (of[s] = of[s] || new Set()).add(id);
+  concepts.forEach(c => c.statements.forEach(s => add(s, c.id)));
+  (d.webs || []).forEach(w => (w.concepts || []).forEach(c => (c.statements || []).forEach(s => add(s.indexOf(':') < 0 ? leafRef(COUNTRY, s) : s, c.id))));
+  const out = {};
+  Object.keys(d.country).forEach(k => Object.keys(d.country[k].T.templates || {}).forEach(n => { out[n] = [...(of[leafRef(COUNTRY, n)] || [])].sort(); }));
+  return out;
+}
+/* --prove, always on: no bound node lacks a concept; and a bound node whose concept loses it must be caught. */
+function proveTemplates(d, concepts, tc) {
+  const none = Object.keys(tc).filter(n => !tc[n].length);
+  if (none.length) throw new Error('concept-web: ' + none.length + ' templated node(s) come from no concept: ' + none.slice(0, 5).join(', '));
+  const n = Object.keys(tc)[0], ref = leafRef(COUNTRY, n);
+  const cut = concepts.map(c => Object.assign({}, c, { statements: c.statements.filter(s => s !== ref) }));
+  const webs = (d.webs || []).map(w => Object.assign({}, w, { concepts: (w.concepts || []).map(c => Object.assign({}, c, { statements: (c.statements || []).filter(s => s !== ref && s !== n) })) }));
+  if (templateConcepts(Object.assign({}, d, { webs }), cut)[n].length) throw new Error('concept-web --prove: node ' + n + ' kept a concept after losing it');
+}
+
+function counters(d, concepts, asked, links, tc) {
   const mapped = new Set(); concepts.forEach(c => c.statements.forEach(s => mapped.add(s)));
   (d.webs || []).forEach(w => (w.concepts || []).forEach(c => (c.statements || []).forEach(s => mapped.add(s)))); // the subject webs' mappings, read at their source, not copied. because: should.once
   let statements = 0; Object.keys(d.country).forEach(k => d.country[k].leaves.forEach(n => { if (!mapped.has(leafRef(COUNTRY, n.id))) statements++; }));
@@ -287,6 +307,8 @@ function counters(d, concepts, asked, links) {
     needs_with_no_reason: noReason,
     needs_in_a_loop: loops(concepts).length,
     concepts_reaching_no_premise: unfounded(concepts).length,
+    templated_nodes_with_no_concept: Object.values(tc || {}).filter(l => !l.length).length,
+    templated_nodes_with_many_concepts: Object.values(tc || {}).filter(l => l.length > 1).length,
     paper_questions_with_no_concept: Object.values(links || {}).filter(l => !l.length).length,
     concepts_with_no_definition: concepts.filter(c => !c.needs.some(n => n.rule === 'defined') && c.id !== (d.web || {}).premise).length,
   };
@@ -309,7 +331,9 @@ function proveLinks(d, concepts, ofLeaf, cover, links) {
 function render(d) {
   const { concepts, asked, ofLeaf, cover } = draft(d);
   const links = paperLinks(d, concepts, ofLeaf, cover);
-  const count = counters(d, concepts, asked, links);
+  const tc = templateConcepts(d, concepts);
+  const count = counters(d, concepts, asked, links, tc);
+  proveTemplates(d, concepts, tc);
   proveLinks(d, concepts, ofLeaf, cover, links);
   const needs = concepts.reduce((s, c) => s + c.needs.length, 0);
   const head = {
@@ -356,7 +380,7 @@ function run() {
     + ' statements), ' + T.counts.needs + ' needs | counters: ' + Object.keys(T.counters).map(k => k.replace(/_/g, ' ') + ' ' + T.counters[k]).join(', '));
 }
 
-module.exports = { paperLinks, topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
+module.exports = { templateConcepts, paperLinks, topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
 module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/definitions-maths.json", "data/settings/concepts-science.json", "data/settings/concepts-english.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
