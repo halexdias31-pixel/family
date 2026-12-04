@@ -29,6 +29,16 @@ function relRank_(rel) {
   return x.keeper ? by('keeper') : x.teaches ? by('teacher') : x.cares ? by('carer') : x.cared ? by('child')
     : x.signsIn === false ? ROLES_.ids[ROLE_IDS.find(r => ROLES_.ids[r].signIn === false)].rank : ROLES_.ids[ROLES_.default].rank;
 }
+/* A PERSON'S ROLES FROM THEIR RELATIONS (owner, 3 Dec): each role whose fact holds, in `ids`' order; none means the default. because: persons */
+function relRoles_(rel) {
+  const x = rel || {}, by = f => ROLE_IDS.find(r => ROLES_.ids[r].fact === f), out = [];
+  if (x.keeper) out.push(by('keeper'));
+  if (x.teaches) out.push(by('teacher'));
+  if (x.cares) out.push(by('carer'));
+  if (x.cared && !x.cares && !x.teaches && !x.keeper) out.push(by('child'));
+  if (x.signsIn === false && !out.length) out.push(ROLE_IDS.find(r => ROLES_.ids[r].signIn === false));
+  return out.filter(Boolean);
+}
 /* THE ONE SET RULE (owner, 3 Dec; fact `should`): a person sees a thing only if they are in its set. `about`: the ids the thing is about or
    made by; `reach`: the viewer's relations as { id: [relation, ...] } (reachOf_), each named by its kind's see word: `self`, `family` (a
    carer of a child), `staff` (a teacher of one they teach); `via`: the see words the thing's set takes in. The keeper is in every set

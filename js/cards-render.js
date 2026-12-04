@@ -328,7 +328,7 @@ const cardFieldsOf_ = (kind, row) => ((((ITEM_KINDS.kinds[kind] || {}).card || {
 /* (`see.kid` or a kid role) or with `see.prices === false`. `use`: one of the letter's `rows`. */
 function cardLetterLines_(kind, row, see, use) {
   const L = cardLetterOf_(kind), r = row || {}, s = see || {}, str = v => String(v == null ? '' : v).trim();
-  const kid = s.kid === true || s.child === true || [].concat(s.roles || [], s.role || []).join(',').split(/[,\s]+/).some(v => /^(kid|child|student)$/i.test(v));
+  const kid = s.kid === true || s.child === true;
   return cardLetterParts_(kind, use).map(p => {
     const l = L.words[p];
     if (/^money\./.test(p) && (kid || s.prices === false)) return null;
