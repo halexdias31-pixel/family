@@ -54,7 +54,7 @@ function priceData_() {
                    /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */
                    teaches: teachesOf_(r).all, avail: availGridOut(tutorAvail_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)), busy: busyHours(personDisplayName(r)), venues: venuesFor_(r, venueRows) })),
     venues: read(TAB.venues).rows.filter(r => S(r.name)).map(r => ({
-      title: S(r.name), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
+      title: S(r.name), link: S(r.link), postcode: S(r.postcode), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
       minCapacity: N(r.min_students) || 1, maxCapacity: N(r.max_students),
       rooms: rooms.filter(x => key(x.venue) === key(r.name) && ON_(x.active)).map(x => {
         const t = roomTerms_(x, r);
