@@ -49,7 +49,7 @@ function placeThingPure_(p, owner) {
 }
 function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = thingJson_(r.words); if (w !== undefined) o.name = w; return o; }
 /* THE SAME, whatever the order of keys. */
-const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); };
+const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); }; // because: should.safe (a move proven value by value)
 
 /* THE KINDS THIS STORE HOLDS: those its writers make. */
 const LESSON_KINDS = lessonThingsPure_({ agreement: {} }, []).concat([placeThingPure_({})]).map(c => c.kind);
@@ -84,7 +84,7 @@ function lessonFind_(id) { const x = allLessons_().find(y => S(y.ls.id) === S(id
 function lessonPut_(ls) {
   if (!lessonsInThings_()) {
     const t = read(TAB.people), row = t.rows.find(r => lessonsCellOf_(r).some(x => S(x.id) === S(ls.id))) || t.rows.find(r => S(r.person_id) === S(ls.learnerId));
-    if (!row) return 'no learner';
+    if (!row) return 'no learner'; // because: persons (a lesson is of a person taught)
     return lessonSave_(t, row, lessonsCellOf_(row).filter(x => S(x.id) !== S(ls.id)).concat([ls]));
   }
   lessonThingsPure_(ls, lessonSetOf_(ls)).forEach(c => thingWrite_(lessonImg_(), c));

@@ -27,7 +27,7 @@ function lessonsWanted_() {
   });
   return out;
 }
-const LESSONS_CELLS_ = ['words', 'goal', 'set', 'time', 'fields'];
+const LESSONS_CELLS_ = THINGS_COLS.slice(2); // because: site.holds (a thing's parts after its id and kind)
 const lessonsHeld_ = (t, c) => t.rows.find(r => S(r.kind) === c.kind && S(r.id) === c.id);
 /* '' when every cell's lesson, agreement and place reads back from things the same; else what differs. */
 function proofLessonsThings_() {
@@ -37,11 +37,11 @@ function proofLessonsThings_() {
   read(TAB.people).rows.forEach(r => {
     const c = lessonsCellAll_(r);
     (Array.isArray(c.lessons) ? c.lessons : []).forEach(ls => { const h = lessonsHeld_(img, { kind: 'lesson', id: S(ls.id) });
-      if (!h || !sameDeepPure_(lessonJoinPure_(h, ag[agreementIdOf_(ls.id)] || null), ls)) bad.push('lesson ' + S(ls.id)); });
+      if (!h || !sameDeepPure_(lessonJoinPure_(h, ag[agreementIdOf_(ls.id)] || null), ls)) bad.push('lesson ' + S(ls.id)); }); // because: should.safe (the proof's words the keeper reads)
     (Array.isArray(c.places) ? c.places : []).forEach(p => { const h = lessonsHeld_(img, { kind: 'place', id: S(p.id) }), o = Object.assign({}, p); delete o.lead;
-      if (!h || !sameDeepPure_(placeJoinPure_(h), o)) bad.push('place ' + S(p.id)); });
+      if (!h || !sameDeepPure_(placeJoinPure_(h), o)) bad.push('place ' + S(p.id)); }); // because: should.safe (the proof's words the keeper reads)
   });
-  return bad.length ? bad.length + ' not the same in things: ' + bad.slice(0, 5).join(', ') : '';
+  return bad.length ? bad.length + ' not the same in things: ' + bad.slice(0, 5).join(', ') : ''; // because: should.safe+persons (the keeper reads a few at once)
 }
 const LESSONS_BUF_ = [];
 const lessonsThingsJob_ = () => {
