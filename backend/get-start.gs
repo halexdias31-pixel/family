@@ -35,32 +35,6 @@ function getRun_(p, migrated) {
   }
 }
 
-/* `?receipts=`: the signed-in person's own receipts, and nobody else's. */
-function getReceipts_(p, askedBy_) {
-  /* BY ID WHERE THE SITE KNOWS IT. § */
-  /* AND THE TOKEN DECIDES WHOSE. § */
-  const who = askedBy_();
-  if (!who) return refuse_('err-sign-in-again', 'session-gone');
-  /* THEIR OWN, SO THEIR OWN NAME STAYS WHOLE IN THEM (342). */
-  netViewerSet_(who);
-  /* A RECEIPT IS NOTHING BUT MONEY, so a child is sent none (398). */
-  if (netViewerNoMoney_()) return jsonOut({ version: BACKEND_VERSION, receipts: [] });
-  const mine = read(TAB.receipts).rows.filter(r =>
-    (S(r.person_id) && S(r.person_id) === S(who.person_id))
-    /* AN OLD ROW WITH NO person_id: its stored name, the one fallback left (owner, 12 Nov). */
-    || (!S(r.person_id) && key(S(r.person_name)) === key(personDisplayName(who))));
-  return jsonOut({ version: BACKEND_VERSION, receipts: mine.map(r => ({
-    id: S(r.receipt_id), kind: S(r.kind), jobId: S(r.job_id),
-    issuedOn: S(r.issued_on), total: N(r.total_pence) / 100, currency: S(r.currency) || 'GBP',
-    note: S(r.note),
-    lines: (function () {
-      /* A malformed cell is one receipt without its detail, not an exception that takes the
-         whole list down with it. */
-      /* A LINE NAMING A PERSON holds their id (`ref: 'people'`); the name is worked out here, when shown. */
-      try { return JSON.parse(S(r.lines) || '[]').map(l => (l && l.ref === 'people' ? Object.assign({}, l, { v: personNameOf_(l.v) }) : l)); } catch (e) { return []; }
-    })(),
-  })) });
-}
 
 /* A required tab is missing: say which, and which file it should be in, instead of building a payload. */
 function getMissingTabs_(REQUIRED_TABS, missingTabs) {

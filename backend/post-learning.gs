@@ -1,44 +1,7 @@
 /* post-learning.gs: doPost's handlers for saved working, answers, and the library (1130).
    Named in `postActions_()`, dopost.gs, after its gate; § notes: docs/notes/backend/dopost.gs.md. */
 
-/* ---------- A PHOTO OF THE WORKING (501): kept in Drive on the submission row, MARKED BY NOTHING (owner, 16 Nov: marking is mechanical only) ---------- */
-function postSaveWorking_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me || !S(me.person_id)) return jsonOut({ success: false, message: text_('msg-sign-in-to-send-your-working') });
-  const pid = S(me.person_id);
-  const id = S(body.id), k = S(body.key);
-  if (!SUBMISSION_ID.test(id) || !k || k.length > LINE_MAX) return jsonOut({ success: false, message: text_('msg-which-question-nothing-was-sent') }); // because: should.now (a key longer than a line is no key)
-  const pics = (Array.isArray(body.photos) ? body.photos : []).map(x => S(x).trim()).filter(Boolean);
-  if (!pics.length) return jsonOut({ success: false, message: text_('msg-add-a-photo-of-your-working') });
-  if (pics.length > WORKING_PHOTOS_MAX || pics.some(x => !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x) || x.length > WORKING_PHOTO_CHARS))
-    return jsonOut({ success: false, message: text_('msg-those-photos-could-not-be-sent', { v1: WORKING_PHOTOS_MAX }) });
-  const typed = S(body.answer).slice(0, ANSWER_TEXT_MAX);
-  /* SAVED, NOT MARKED: the photos go to Drive (never shared by link) on a `sent` row, for the student, their parents and staff to see. */
-  const folder = workingFolder_();
-  if (!folder) return jsonOut({ success: false, message: text_('msg-your-working-could-not-be-saved') });
-  let saved = false;
-  try {
-    const links = pics.map((x, i) => workingKeep_(folder, x, 'working-' + pid + '-' + id + '-' + (i + 1)));
-    withWriteLock_(() => {
-        clearCache();
-        const out = submissionsAppend_(pid, [{ id: id, key: k, answer: typed.trim() || WORKING_ANSWER, verdict: 'sent',
-          label: S(body.label), words: S(body.words), at: body.sent, photos: links.join(' ') }], body.sent);
-        if (out.wrote) { try { SpreadsheetApp.flush(); } catch (err) { /* flush is an early write; Apps Script writes at the end anyway */ } submissionsTouched_(pid); }
-        saved = !out.error;
-    }, { busy: () => null });
-  } catch (err) { saved = false; }
-  if (!saved) return jsonOut({ success: false, message: text_('msg-your-working-could-not-be-saved') });
-  return jsonOut({ success: true, saved: true, photos: pics.length });
-}
 
-/* ---------- AND THE PHOTOS READ BACK (501): by the student, their accepted parents, and staff or admin -- nobody else, and never in doGet ---------- */
-function postWorkingOf_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me || !S(me.person_id)) return jsonOut({ success: false, message: text_('err-sign-in-first') });
-  const of = S(body.of) || S(me.person_id);
-  if (!workingMaySee_(me, of)) return jsonOut({ success: false, message: text_('msg-not-yours-to-see') });
-  return jsonOut({ success: true, of: of, work: workingRowsOf_(of, S(body.key)) });
-}
 
 /* ---------- AN ANSWER SENT, KEPT AS AN EVENT § */
 function postSubmitAnswer_(body, action, began) {
@@ -171,11 +134,4 @@ function postLibImport_(body, action, began) {
   return jsonOut(libImport_(body.pack, findPerson('', S(body.personId))));
 }
 
-/* UPDATES A SESSION LEFT IN THE OWNER'S DRIVE (407): how many wait, and the press that imports them. Admin only, at the gate. */
-function postLibImportList_(body, action, began) {
-  return jsonOut(libImportList_());
-}
 
-function postLibImportDrive_(body, action, began) {
-  return jsonOut(libImportDrive_(findPerson('', S(body.personId))));
-}

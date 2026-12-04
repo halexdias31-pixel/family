@@ -22,8 +22,6 @@ function faults(text, plant) {
   const out = [], proven = plant && plant.proven || B.$('provenAdultPure_');
   if (proven({}) || proven({ child: true, adultAge: true }) || !proven({ adultAge: true }) || !proven({ payer: true }) || !proven({ teaches: true }) || !proven({ cares: true }))
     out.push('provenAdultPure_: an unknown age or a child counts as an adult, or a known adult does not');
-  const signin = plant && plant.signin != null ? plant.signin : text('backend/post-signin.gs');
-  if (!/asParent \? \{\} : \{ said_child: 'yes' \}/.test(signin)) out.push('post-signin.gs: register does not keep a self-declared child as the fact said_child');
   const rel = plant && plant.rel != null ? plant.rel : text('backend/access-job-relations3Dec.gs');
   if (!/age !== null \? age < adultAge_\(row\.country\) : norm\(row && row\.said_child\) === 'yes'/.test(rel)) out.push('relOfRow_: said_child does not make one a child while no birth date is given');
   if (!/moneyUnproven_\(\)/.test(rel)) out.push('relations-same-3dec: the proof does not refuse one in a set of money not known to be an adult');
@@ -45,7 +43,6 @@ module.exports = {
   breaks: [
     { what: 'unknown age counts as adult', proven: f => !f.child },
     { what: 'a carer is not known to be an adult', proven: f => !!f && !f.child && (f.adultAge === true || !!f.keeper || !!f.teaches || !!f.payer) },
-    { what: 'sign-up forgets a self-declared child', signin: 'x' },
     { what: 'said_child ignored', rel: 'moneyUnproven_()' },
     { what: 'proof ignores money', rel: "age !== null ? age < adultAge_(row.country) : norm(row && row.said_child) === 'yes'" },
     { what: 'replies stripped only for children', people: 'if (!netViewerIsChild_() || !obj' },

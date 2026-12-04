@@ -62,18 +62,6 @@ function libDriveMove_(f, folder, to) {
   to.addFile(f); folder.removeFile(f);
 }
 
-/* WHAT THE CARD ASKS: how many files wait, and what the last press did. Admin only, at the gate. */
-function libImportList_() {
-  let folder;
-  try { folder = libDriveFolder_(); } catch (err) { return { error: text_('msg-drive-could-not-be-read-run', { v1: S(err && err.message || err).slice(0, NOTE_MAX) }) }; } // because: should.now (the error only as long as a person needs)
-  const wait = libDriveWaiting_(folder, libDriveFind_(folder.getFoldersByName(LIB_DRIVE_DONE)));
-  const where = e => e.top ? {} : { folder: S(e.parent.getName()) };
-  const pending = wait.files.map(e => Object.assign({ name: e.name, size: Number(e.f.getSize && e.f.getSize()) || 0 }, where(e)));
-  let last = null, auto = null;
-  try { last = JSON.parse(PropertiesService.getScriptProperties().getProperty(LIB_DRIVE_LAST) || 'null'); } catch (err) { last = null; }
-  try { auto = JSON.parse(PropertiesService.getScriptProperties().getProperty(LIB_DRIVE_AUTO) || 'null'); } catch (err) { auto = null; }
-  return { success: true, folder: LIB_DRIVE_FOLDER, pending: pending, last: last, auto: auto, skipped: wait.skipped, capped: wait.capped || undefined };
-}
 
 /* THE PUBLIC CARDS' IDS FOR A FILE, from the site (or GitHub) — asked only for an id the tab has no row for. */
 function libPublicIds_(def, memo) {

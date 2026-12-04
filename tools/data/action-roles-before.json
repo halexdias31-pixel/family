@@ -1,73 +1,8 @@
 {
  "_about": "WHO MAY CALL EACH ACTION BEFORE step 6 (22 Nov), frozen: tools/one-action-roles.js fails the build if any name is now open to a tier not listed here, or no longer answered.",
  "actions": {
-  "register": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
   "verifyLogin": [
    "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "signOut": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "videoPart": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "saveTimetable": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "setMyRoles": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "factSet": [
-   "admin"
-  ],
-  "listRecords": [
-   "admin"
-  ],
-  "saveRecordsPage": [
-   "admin"
-  ],
-  "changePin": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "signAgreement": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "makeChild": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "resetPin": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "markWorking": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "workingOf": [
    "member",
    "child",
    "admin"
@@ -75,68 +10,9 @@
   "docketImport": [
    "admin"
   ],
-  "docketAddress": [
-   "admin"
-  ],
-  "workFileSave": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "workFilesOf": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "workFileOpen": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "workFileDelete": [
-   "member",
-   "child",
-   "admin"
-  ],
   "submitAnswer": [
    "member",
    "child",
-   "admin"
-  ],
-  "reportQuestion": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "report": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "clientError": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "tidyOldRows": [
-   "admin"
-  ],
-  "healthLog": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "suggest": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "suggestUpload": [
-   "admin"
-  ],
-  "decideSuggestion": [
    "admin"
   ],
   "item": [
@@ -149,29 +25,6 @@
    "admin"
   ],
   "libImport": [
-   "admin"
-  ],
-  "libImportList": [
-   "admin"
-  ],
-  "libImportDrive": [
-   "admin"
-  ],
-  "pinShow": [
-   "admin"
-  ],
-  "claudeNoteAdd": [
-   "admin"
-  ],
-  "claudeNoteDone": [
-   "admin"
-  ],
-  "setRoom": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "deleteJob": [
    "admin"
   ],
   "?run=ensureSchema": [

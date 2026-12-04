@@ -569,61 +569,6 @@ function cachePut_(key, body) {
   } catch (err) { return (CACHE_LAST_ERR = String(err && err.message || err)); }
 }
 
-/* RUN THIS AND IT TELLS YOU IN WORDS. § */
-function testCache() {
-  const out = [];
-  const c = payloadCache_();
-  if (!c) return 'FAIL — CacheService is not available to this script at all.';
-
-  /* THE SAME SIZE THE REAL ONE IS, because the limits that matter are size limits. A test that
-     stores the word "hello" proves nothing about an 80KB payload. */
-  const body = '{"test":"' + new Array(80000).join('x') + '"}';
-  const key = 'selftest|' + Date.now();
-
-  const err = cachePut_(key, body);
-  if (err) return 'FAIL — could not store: ' + err;
-  out.push('stored ' + body.length + ' chars');
-
-  const back = cacheGet_(key);
-  if (!back) return 'FAIL — stored without error, but nothing came back. '
-    + 'The cache is accepting writes and losing them.';
-  if (back !== body) return 'FAIL — came back a different length: put ' + body.length
-    + ', got ' + back.length + '. Chunking is wrong.';
-  out.push('read back identical');
-
-  /* AND THE PART THAT ACTUALLY BREAKS: § */
-  const k1 = payloadKey_({}, 'P001');
-  const k2 = payloadKey_({}, 'P001');
-  if (k1 !== k2) return 'FAIL — the same visitor produces two different keys (' + k1 + ' / ' + k2
-    + '), so nothing can ever be found again.';
-  out.push('key is stable: ' + k1);
-
-  out.push('generation is ' + payloadGen_() + ' (this only moves when something writes to the sheet '
-    + '— if it climbs on every page load, a read-only POST is clearing the cache)');
-
-  const url = webAppUrl_();
-  out.push(url ? ('warmer will call: ' + url)
-                : 'WARNING — no web app URL, so warmPayload can do nothing. Deploy first.');
-
-  /* THE QUESTION THAT MATTERS IS NO LONGER "is the warmer on". § */
-  const watching = ScriptApp.getProjectTriggers()
-    .filter(t => t.getHandlerFunction() === 'onSheetChange').length;
-  out.push(watching ? ('edit watch installed (' + watching + ' ' + plural_(watching, 'spreadsheet') + ')')
-                    : 'WARNING — nothing is watching the spreadsheet, so an edit typed into a tab '
-                      + 'will not reach the site for up to six hours. Open /exec?triggers=1 '
-                      + '(it is also installed by itself after a deploy).');
-
-  const trig = ScriptApp.getProjectTriggers()
-    .filter(t => t.getHandlerFunction() === 'warmPayload').length;
-  out.push(trig ? ('five-minute warmer installed (' + trig + ') — note it costs about five hours of '
-                   + 'script time a day against an allowance of ninety minutes')
-                : 'no five-minute warmer, which is the intended state: rebuilds happen a minute '
-                  + 'after an edit instead. See the note in installTriggers_.');
-
-  return 'PASS — the cache itself works.\n' + out.join('\n')
-    + '\n\nIf loads are still slow with this passing, the deployed version is older than this code: '
-    + 'Deploy > Manage deployments > edit > Version: New version.';
-}
 
 /* ---------- WHO GETS WHOSE COPY § */
 /* ---------- KEYED ON WHO THE TOKEN SAYS, NEVER ON WHO THE URL SAYS § */
@@ -965,15 +910,6 @@ function availGridOut(cellValue) {
   return out;
 }
 
-/** Collapse a { m09: 'TRUE' } map back to "m09,m10" for storage. */
-function availGridIn(fields) {
-  const on = [];
-  AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => {
-    const code = p + String(h).padStart(2, '0');
-    if (fields[code] !== undefined && TRUE_(fields[code])) on.push(code);
-  }));
-  return on.join(',');
-}
 
 /* ---------- A PERSON'S OWN ROWS ON A LIST TAB § */
 function ownRows_(tab, r) {
@@ -1224,7 +1160,3 @@ function sheetDate(v) {
  * `fmtDate` gives the day, which is enough for a booking and useless for a conversation — two
  * messages on the same afternoon would show the same thing and could not be told apart.
  */
-function fmtDateTime(v) {
-  const d = sheetDate(v);
-  return d ? fmtDmy_(d) + ' ' + fmtTime_(d) : '';
-}
