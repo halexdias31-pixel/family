@@ -189,6 +189,12 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     const pad = b && b.decls.find(d => d.p === 'padding').v;
     if (!pad || !/--safe-top/.test(pad) || !/--safe-bottom/.test(pad)) found.push({ rule: 'under the status bar', at: b ? b.file + ':' + b.line : 'css/', sel: 'body', d: 'padding: ' + (pad || '') }); }
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
+  /* A TAP TARGET NEVER CUT BELOW A FINGERTIP (owner, 4 Dec, WCAG 2.5.8): no rule whose last part is a tappable (a button, link, pill or [data-do])
+     sets its height or width to less than --target; and the words on a filled pill (--bg on --act) stand 4.5:1 too (WCAG 1.4.3). because: persons */
+  all.forEach(r => { if (!r.sel.split(',').some(x => /(^|[\s>+~])(button|a\[href\]|\.pill|\[data-do[^\]]*\])[^\s>+~]*$/.test(x.trim()))) return;
+    r.decls.forEach(d => { if (!d.ok && /^(min-|max-)?(height|width)$/.test(d.p) && !/^(var\(--target\)|auto|none|100%|max-content|fit-content)$/.test(d.v)) say(r, 'small target', d); }); });
+  if (tokens()['--act'] != null) { const a = hex('var(--bg)', {}), b = hex('var(--act)', {});
+    if (!a || !b || ratio(a, b) < 4.5) say(at, 'low contrast', { p: '--bg on --act', v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); }
   /* ONE SPACING UNIT (owner, 3 Dec): a gap, padding or margin is a whole number of --space (or 0, auto, the safe area); each spacing token
      is --space or --space times a whole number. because: persons+should.once (a person touches with a fingertip; each rule said in one place) */
   all.forEach(r => r.decls.forEach(d => { if (!d.ok && /^(padding|margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && offUnit(d.v)) say(r, 'off the unit', d); }));
