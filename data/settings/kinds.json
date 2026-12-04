@@ -201,14 +201,6 @@
   {"kind": "answer", "notes": "its own file writes it; findCard cuts it into the parts: as a question", "own": true},
   {"kind": "timeline", "notes": "its own file writes it; findCard cuts it into the parts: an era's events, a tile each", "facts": true, "icon": "line", "own": true},
   {"kind": "libcard", "notes": "the Bible in the Library (kinds/libcard.json): a chapter, drawn by the one card rule, its verses its words", "icon": "doc"},
-  {"kind": "talmud", "notes": "its own file writes it; findCard cuts it into the parts: a daf (readingCard_)", "facts": true, "icon": "doc", "own": true},
-  {"kind": "quran", "notes": "its own file writes it; findCard cuts it into the parts: a verse (readingCard_)", "facts": true, "icon": "doc", "own": true},
-  {"kind": "worktext", "notes": "its own file writes it; findCard cuts it into the parts: a chapter (readingCard_)", "facts": true, "icon": "doc", "own": true},
-  {"kind": "hadith", "notes": "its own file writes it; findCard cuts it into the parts: a hadith (readingCard_)", "facts": true, "icon": "doc", "own": true},
-  {"kind": "writ", "notes": "its own file writes it; findCard cuts it into the parts: a section (readingCard_)", "facts": true, "icon": "doc", "own": true},
-  {"kind": "pdtext", "notes": "its own file writes it; findCard cuts it into the parts: a place in a text (readingCard_)", "facts": true, "icon": "doc", "own": true},
-  {"kind": "orthotext", "notes": "its own file writes it; findCard cuts it into the parts: a canon or chapter (readingCard_)", "facts": true, "icon": "doc", "own": true},
-  {"kind": "hymn", "notes": "its own file writes it; findCard cuts it into the parts: a hymn (readingCard_)", "facts": true, "icon": "sound", "own": true},
   {"kind": "offBooking", "notes": "drawn from its spec (cardKind_, master template)", "facts": true, "icon": "book"}
  ],
  "posts": "data/settings/kinds-posts/*.json"
