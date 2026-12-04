@@ -6,6 +6,7 @@
 /* because: site.holds (each thing has words, the goal it is for, its set and a time) */
 const THINGS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
 /* THE KINDS MOVED SO FAR, one per PR; tools/things-prove.js checks no code reads their old place. */
+/* because: site.holds (each thing the site holds, moved one kind at a time) */
 function thingsMove_() { return ['fav_link', 'venue', 'product', 'holiday', 'spotlight', 'favourite', 'qualification', 'record', 'report', 'booking', 'receipt', 'family_link', 'setting', 'price_rule', 'work_file', 'push_token', 'application', 'promo_code', 'exam', 'post', 'herd_question', 'room', 'comment', 'trip', 'answer', 'library_card', 'client_error', 'fact', 'partner', 'exercise', 'task', 'drive_area', 'archive', 'alert', 'song', 'media', 'film', 'hire']; }
 function thingsJob_(k) { return 'things-' + k; }
 let THINGS_ON_ = null;
@@ -75,6 +76,7 @@ function thingsMake_(kind, row) {
 function thingsFlush_(kind) {
   const rows = THINGS_BUF_[kind] || [];
   delete THINGS_BUF_[kind];
+  /* because: should.safe (what is known, kept) */
   if (!rows.length) return 'nothing to copy';
   const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
   const at = THINGS_COLS.map(c => H.indexOf(c));
