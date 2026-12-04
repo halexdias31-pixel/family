@@ -14,7 +14,7 @@ const MORE = /^(more|show more|see more|next page|previous page|page \d+|load mo
 /* ONE FORMAT (owner, 3 Dec): a date or time is written only by the shared Intl writers, never as stored. because: persons+world:cldr */
 const FORMAT = /\b\d{4}-\d\d-\d\d\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b|\b\d{1,2}(?::\d\d)?\s?[ap]\.?m\.?(?![a-z])/i;
 /* ONE FORMAT OF SHOWN WORDS (owner, 4 Dec phone: "everything|A ∩ B — …", "P6 Sets", "&"; axioms.json site): no list separator, long dash,
-   "&" or leading code in any text seen. because: site.form+should.word */
+   "&" or leading code in any name or list shown. because: site.form+should.word */
 const TEXT = [['a list separator', /\|/], ['a long dash', /\u2014/], ['an "&"', /&/], ['a code prefix', /^[A-Z]{1,2}\d+\s/]];
 const PRICE = /£\s?\d|\b\d+(\.\d\d)?\s?(GBP|per hour|\/hr)\b/i;
 
