@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 4 Dec: six visual rules approved: taps only; one alignment (left); one feedback (the tap fills, the reply pill says the rest); one scroll, the path pinned at the top; plain words (no bold; italics only for titles and transliterations); dark only. Not approved: one pill width, the empty look. A: site.form patches; css/020-base.css; tools/css-rules.js six rules with --prove plants.
 - [ ] 4 Dec: "the visuals don't feel uniform. Why is writing my name in a rectangle when it could be a pill like everything else? The answer boxes could be pills." Add each visual rule to the facts as a patch now, unify later. A: one pill rule (css/020-base.css) draws choices, every typing place, the words read and figures; css-rules `not the one pill`.
 - [ ] 4 Dec: should gains "the site has one way to do each kind of work; a new thing of that kind is data, not new code" (should.oneway, PR 1326); A: every one-off backend job one shared runner migrate_ (backup, read back, write, read back, self-expire), each job a data entry (B, one inbox, moved to the things store job: owner, 4 Dec).
 - [ ] 4 Dec: design principle: the site is kept steady by having one way for each kind of thing; a fault is fixed by making that thing done the same way as the rest, not by adding a check for it. Recorded in should.oneway (its fix clause: "… not by making one more rule that only sees if that one thing is so").
@@ -105,6 +106,12 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [x] 2 Dec (refinement, each word in one sense only): fact words pinned to Wikidata senses whose gloss fits: site = website (L1127-S1), keeper = webmaster (L330377-S1). Reworded with pinned base words: base `end` became `goal` (L4097-S3, "desired result or outcome"; `should` and `persons` say "for a goal"); `persons` drops `fingertip` ("The part of the body a person touches with covers a certain area") and `different` ("not the same as what is around it"; "languages, not all the same one"); `should` drops `steps` ("makes only the things it needs, and has a person do only the things it needs"); `term-dates` drops `term` ("each part of a year in which children are taught"). Meaning unchanged. Open: `see` (L185-S1) has no Portuguese link on Wikidata, so it shows in English in pt until Wikidata gains one.
 
 ## Visual patches to unify
+- 4 Dec, site.form: a pill is chosen only by touching it once (taps only).
+- 4 Dec, site.form: each pill and row has its first marks at the left (one alignment).
+- 4 Dec, site.form: choosing fills the pill at once, nothing else; what came of it is said in one pill (one feedback).
+- 4 Dec, site.form: while the site shows more of itself, the chosen pills stay seen, no other (one scroll, the path pinned).
+- 4 Dec, site.form: every word in marks of one kind, but a title or a transliteration (plain words).
+- 4 Dec, site.form: every person sees the site the same, the area outside pills dark (dark only).
 - 4 Dec, site.form: a place a person makes marks in is a pill as large as their marks need; marks made to help a person know a thing are in a pill (css/020-base.css one pill rule; tools/css-rules.js `not the one pill`).
 
 ## OPEN, in order (children's experience first)

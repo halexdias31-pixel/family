@@ -86,3 +86,11 @@ button > *, label > * { min-width: 0; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--act); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should.now+persons (a person sees clearly only what is large enough) */
 .ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: should.now+persons (a person sees clearly only what is large enough) */
+
+/* PLAIN WORDS (owner, 4 Dec): no word is heavier than another; a word leans only in a title or in Greek or Hebrew written in Latin letters. because: site.form */
+* { font-weight: inherit; font-style: inherit; }
+cite, [lang$="-Latn"] { font-style: italic; }
+/* ONE ALIGNMENT (owner, 4 Dec): everything starts at the left edge; nothing is centred. because: site.form */
+* { text-align: start; }
+/* ONE SCROLL (owner, 4 Dec): the page scrolls down only, and the path (the first row) stays at the top, so a person always sees where they are; nothing else stays. because: site.form */
+#s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: var(--near) 0; margin: 0; }

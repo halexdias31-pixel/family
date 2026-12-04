@@ -106,6 +106,16 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
      label element (h1–h6, b, strong, legend, caption, th). because: site.form (every thing the site shows is a pill) */
   const shaped = all.filter(r => r.decls.some(d => d.p === 'border-radius' && !d.ok));
   if (shaped.length !== 1 || !/(^|,)\s*button\b/.test(shaped[0].sel) || !/\.pill\b/.test(shaped[0].sel)) shaped.slice(1).concat(shaped.length ? [] : [{ file: 'css/', line: 0, sel: '(none)' }]).forEach(r => say(r, 'a second pill shape', { p: 'border-radius', v: 'one rule, on button and .pill' }));
+  /* THE SIX SEEN RULES (owner, 4 Dec): how every person sees each pill the site shows. because: site.form
+     a second scheme  no light theme: no prefers-color-scheme and no light token (dark only)
+     not at the left  nothing centred or pushed right: no text-align, justify, place or align-self of center/right/end, no auto margin but the body's
+     stays put        no sticky or fixed part but the one path row (#s-stuff > p.chips:first-child)
+     a second slant   no italic but a title (cite) or Greek or Hebrew in Latin letters ([lang$="-Latn"]); no weight but inherit (above) */
+  if (/prefers-color-scheme|--fill-light\s*:/.test(all.map(r => r.sel).join('\n') + files.map(f => { try { return read(f); } catch (e) { return ''; } }).join('\n').replace(/\/\*[\s\S]*?\*\//g, ''))) say({ file: 'css/', line: 0, sel: '@media' }, 'a second scheme', null);
+  all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
+    if ((/^(text-align|justify-content|justify-items|justify-self|place-content|place-items|place-self|align-self|text-align-last)$/.test(d.p) && /center|right|end\b/.test(d.v) && !/flex-start|start/.test(d.v)) || (/^margin(-left|-inline-start|-inline)?$/.test(d.p) && /\bauto\b/.test(d.v) && !/^body$/.test(r.sel.trim()))) say(r, 'not at the left', d);
+    if (d.p === 'position' && /sticky|fixed/.test(d.v) && r.sel.trim() !== '#s-stuff > p.chips:first-child') say(r, 'stays put', d);
+    if (d.p === 'font-style' && /italic|oblique/.test(d.v) && !r.sel.split(',').every(x => /^(cite|\[lang\$="-Latn"\])$/.test(x.trim()))) say(r, 'a second slant', d); }));
   /* EVERY THING SEEN IS THE ONE PILL (owner, 4 Dec: "why is writing my name in a rectangle?"): the one shaped rule draws each kind a person sees,
      the place they type in (input, textarea: every one the front end writes), the words they read (.words), a figure (figure) and the drawing
      surface (.ans-draw) with the choices; and no other rule gives any of them its own edge, ends, padding or fill (only the chosen fill). because: site.form */
@@ -119,7 +129,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
       const own = r.sel.split(',').map(x => x.trim()).filter(x => hit.test(x) && !/\s/.test(x.replace(/:not\([^)]*\)/g, '')));
       if (own.length) r.decls.forEach(d => { if (!d.ok && /^(border(-.*)?|padding(-.*)?|background(-color)?|box-shadow|outline)$/.test(d.p)) say(r, 'not the one pill', d); }); });
   }
-  all.forEach(r => { r.decls.forEach(d => { if (d.p === 'font-weight' && !d.ok) say(r, 'a second weight of word', d); });
+  all.forEach(r => { r.decls.forEach(d => { if (d.p === 'font-weight' && !d.ok && !(r.sel.trim() === '*' && d.v === 'inherit')) say(r, 'a second weight of word', d); });
     if (r.sel.split(',').some(x => /(^|[\s>+~])(h[1-6]|b|strong|legend|caption|th)(?=[\[:.#\s>+~]|$)/.test(x.trim()))) say(r, 'a heading or label', null); });
   /* SEEN AND TOUCHED (owner, 1 Dec): text and action stand out from the background by 4.5:1 in each scheme the person may set (WCAG 2.2 1.4.3),
      and the target is a fingertip, 44 CSS px (WCAG 2.5.5). because: word:covers */
@@ -131,18 +141,18 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   const lum = h => { const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const at = { file: 'css/010-tokens.css', line: 0, sel: ':root' };
-  if (tokens()['--act'] != null) [{}, light].forEach((over, i) => ['--ink', '--act', '--muted'].filter(k => tokens()[k] != null).forEach(k => {
+  if (tokens()['--act'] != null) [{}].forEach((over, i) => ['--ink', '--act', '--muted'].filter(k => tokens()[k] != null).forEach(k => {
     const a = hex('var(' + k + ')', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 4.5) say(at, 'low contrast', { p: k + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' });
   }));
   /* THE FILL IS DERIVED, NOT CHOSEN (fact persons: sees clearly only what is not the same as what is around it; WCAG 2.2): in each scheme --act is
      the generated fill (tools/bundle.js fills: the --fill-hue kept, its lightness the nearest that stands 4.5:1 from that scheme's page), never a
      typed colour. because: persons+world:standards (a person sees clearly only what stands out) */
-  if (tokens()['--act'] != null) [['', {}, '--fill-dark'], [' (light)', light, '--fill-light']].forEach(([w, over, f]) => {
+  if (tokens()['--act'] != null) [['', {}, '--fill-dark']].forEach(([w, over, f]) => {
     const v = over['--act'] != null ? over['--act'] : tokens()['--act'];
     if (String(v).trim() !== 'var(' + f + ')' || tokens()['--fill-hue'] == null) say(at, 'fill not derived', { p: '--act' + w, v: String(v) }); });
   /* AN EDGE (a field, a drawing surface) stands out 3:1 from the background (WCAG 2.2 1.4.11). because: word:clearly (smallest difference a person still sees clearly) */
-  if (tokens()['--edge'] != null) [{}, light].forEach((over, i) => { const a = hex('var(--edge)', over), b = hex('var(--bg)', over);
+  if (tokens()['--edge'] != null) [{}].forEach((over, i) => { const a = hex('var(--edge)', over), b = hex('var(--bg)', over);
     if (!a || !b || ratio(a, b) < 3) say(at, 'low contrast', { p: '--edge' + (i ? ' (light)' : ''), v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); });
   /* UNDER THE STATUS BAR (owner, 3 Dec: his @handle at the top showed faded): with viewport-fit=cover the page runs under the phone's status bar,
      where the browser fades what lies beneath, so the first thing shown must start below the safe area. because: persons (sees clearly only what stands out) */
@@ -190,7 +200,12 @@ function offUnit(v) {
 /* NOTHING OPENS IN PLACE (should, 2 Dec: the site changes what it shows only as what follows from a person's choice): every change on screen is a
    choice that narrows the view, as a chip does, so no <details>/<summary>, no fold or toggle state, and no rule that shows a thing on hover.
    css/*.css, js/*.js and index.html are read; any finding fails, with no baseline. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made) */
-const REVEAL_JS = [[/<\/?(details|summary)\b/, '<details> or <summary>'], [/tag:\s*'(details|summary)'/, 'a details group'],
+const REVEAL_JS = [
+  /* TAPS ONLY (owner, 4 Dec): every act is a tap on a pill; no long-press, swipe, drag, double tap or hover (the drawing surface's pen is a place to make marks in, learn.js). because: site.form */
+  [/addEventListener\(\s*'(contextmenu|touchstart|touchmove|touchend|dragstart|drag|drop|dblclick|mouseover|mouseenter|mouseleave|mouseout|wheel)'|\bdraggable=|\bswipe/i, 'not a tap'],
+  /* ONE FEEDBACK (owner, 4 Dec): a tap fills its pill at once and that is all; waiting and results are the one reply pill, never a spinner, toast, bar or pop-up. because: site.form */
+  [/\b(window\.)?(alert|confirm|prompt)\(\s*['"`]|\bshowModal\(|<dialog\b|\btoast\b|\bsnackbar|new Notification\(|role="alert"/i, 'a second feedback'],
+[/<\/?(details|summary)\b/, '<details> or <summary>'], [/tag:\s*'(details|summary)'/, 'a details group'],
   [/addEventListener\(\s*'toggle'/, 'a toggle listener'], [/classList\.toggle\(/, 'a toggled class'], [/<\/?select\b|(tag|kind):\s*'select'/, 'a <select> drop-down (a chip row instead)'],
   [/classList\.(add|remove)\(\s*'(open|closed|is-open|collapsed|expanded|shown|folded)'/, 'an open/closed class'],
   /* NO MORE, NO PAGES (should, 2 Dec: every choice the site offers is a choice about the things themselves): a long row is grouped into runs (shell.js runsOf_). */
@@ -202,7 +217,7 @@ function reveals(read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')) {
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read('css/' + f); } catch (e) { return; }
     rules(src).forEach(r => { const at = 'css/' + f + ':' + r.line;
       if (r.sel.split(',').some(x => /(^|[\s>+~(])(details|summary)\b|\[open\]|\.(is-open|open|closed|collapsed|expanded)\b/.test(x))) out.push({ rule: 'opens in place', at, sel: r.sel, d: '' });
-      if (/:hover/.test(r.sel) && r.decls.some(d => /^(display|visibility|opacity|max-height|height|content)$/.test(d.p))) out.push({ rule: 'shown on hover', at, sel: r.sel, d: '' }); }); });
+      if (/:hover/.test(r.sel)) out.push({ rule: 'shown on hover', at, sel: r.sel, d: '' }); if (/@keyframes|animation-name/.test(r.sel + r.decls.map(d => d.p).join(' '))) out.push({ rule: 'a second feedback', at, sel: r.sel, d: '' }); }); });
   return out;
 }
 function main() {
@@ -228,9 +243,14 @@ if (require.main === module && process.argv.includes('--prove')) {
   /* FORM, SEEN: each break planted in the base sheet must be named. */
   const PLANT = { 'a third colour': '.x { color: #ff0000; }', 'a second face': '.x { font-family: serif; }', 'a second width share': '.x { width: 50%; }',
     'sideways scroll': '.x { overflow-x: auto; }', 'an icon': '.x::before { content: "\\2713"; }',
-    'not the one pill': '.sign-box, input { border: 2px solid var(--act); padding: 0 var(--near); }' };
+    'not the one pill': '.sign-box, input { border: 2px solid var(--act); padding: 0 var(--near); }',
+    'a second scheme': '@media (prefers-color-scheme: light) { :root { --bg: #fff; } }', 'not at the left': '.x { text-align: center; }',
+    'stays put': '.x { position: fixed; }', 'a second slant': 'em { font-style: italic; }', 'a second weight of word': 'b { font-weight: bold; }' };
   const base = f => fs.readFileSync(path.join(DIR, f), 'utf8');
   Object.keys(PLANT).forEach(k => { const got = check(f => base(f) + (f === '020-base.css' ? '\n' + PLANT[k] + '\n' : '')).some(x => x.rule === k);
+    console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
+  const JSP = { 'not a tap': "el.addEventListener('contextmenu', f);", 'a second feedback': "alert('saved');" };
+  Object.keys(JSP).forEach(k => { const got = reveals(f => (f === 'js/sign.js' ? JSP[k] + '\n' : '') + fs.readFileSync(path.join(ROOT, f), 'utf8')).some(x => x.sel === k);
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
 }
 module.exports = { check, reveals, run, offUnit, ICON };
