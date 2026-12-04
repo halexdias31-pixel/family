@@ -6,8 +6,7 @@
    person kind, and any name, email, phone, address or free words anywhere) replaced by a fake made from a hash of the real one, the
    same each run. The fixture payload (tools/lib/payload.json) fills what a guest is not sent, so every role still has its rows.
    .github/workflows/shape.yml runs it daily and keeps the files as the `shape` artifact (never in git); checks.yml's real-shape job and
-   pages.yml's live look walk the screens on it (tools/lib/site-browser.js reads SITE_PAYLOAD). because: should (all shown is true now;
-   what is known about a person is shown only to them and those who look after or teach them) */
+   pages.yml's live look walk the screens on it (tools/lib/site-browser.js reads SITE_PAYLOAD). because: should.once+should.private */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
@@ -42,6 +41,8 @@ async function get(q) { const r = await fetch(API + q, { redirect: 'follow' }); 
   const base = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lib/payload.json'), 'utf8'));
   /* the live answer wins where it holds something; the fixture's people and keeper rows fill the rest */
   for (const [k, v] of Object.entries(top)) if (!(Array.isArray(v) && !v.length && Array.isArray(base[k]) && base[k].length) && !PERSON_ROWS.test(k)) base[k] = v;
+  /* whose the payload is (familyFor) is the fixture's viewer's, never the guest's: a guest's '' signs a walked role out (js/store.js payloadNotMine_) */
+  delete base.familyFor;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'payload.json'), JSON.stringify(base));
   fs.writeFileSync(path.join(dir, 'cards.json'), JSON.stringify(cards));
