@@ -10,7 +10,7 @@ const SETS = require('./sets.js');
 let APP = null;
 function app() {
   if (APP) return APP;
-  const LEVEL_TABLE = read('data/settings/settings.json').levels.list;
+  const LEVEL_TABLE = require('./one-settings.js').values().levels.list;
   function levelsIn_(cell) {
     const key = v => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9+]/g, '');
     const find = v => LEVEL_TABLE.find(l => key(l.level) === key(v) || l.says.some(s => key(s) === key(v)));

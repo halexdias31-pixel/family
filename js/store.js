@@ -27,7 +27,8 @@ function guestUnkept_(b) {
 const WAIT = { n: 0, asked: false, due: false };
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
-const waitPill_ = () => WAIT.n ? '<span class="pill wait">' + esc(W_('do')) + '</span>' : '';
+/* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
+const waitPill_ = () => WAIT.n ? '<span class="pill wait">\u2026</span>' : '';
 function api(body) {
   if (!WAIT.asked) return apiSend_(body);
   WAIT.n++; waitPaint_();
