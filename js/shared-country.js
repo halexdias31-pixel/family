@@ -97,8 +97,7 @@ const fmtDay_ = v => {
 const fmtDmy_ = v => {
   if (v instanceof Date || typeof v === 'number') {
     const d = new Date(v); if (isNaN(d)) return '';
-    const o = { weekday: 'short', day: 'numeric', month: 'short' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
-    return fmtWhen_(d, o).replace(/,/g, '');
+    return fmtWhen_(d, Object.assign({ weekday: 'short', day: 'numeric', month: 'short' }, d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {})).replace(/,/g, '');
   }
   const s = String(v ?? '').trim();
   if (!s) return '';
