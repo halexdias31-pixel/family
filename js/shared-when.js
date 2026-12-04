@@ -11,7 +11,7 @@ function whenOf_(iso, bounds) {
   const t = Date.parse(day + 'T00:00Z') - 864e5; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   return { day: new Date(t).toISOString().slice(0, ISO_DAY_LEN), part: b.length }; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
 }
-/* THE KEEPER'S DAY AND PART for a local ISO minute. because: keeper (his day three equal parts from 05:00, derived) */
+/* THE KEEPER'S DAY AND PART for a local ISO minute. because: keeper (the day equal parts from 00:00, every person's start, derived) */
 const keeperWhen_ = iso => whenOf_(iso, SHARED_SETTINGS.keeperDay.bounds);
 /* THE SAME DAY AND PART: two moments one person has as one time. because: site.holds */
 const samePart_ = (a, b) => a.day === b.day && a.part === b.part;
