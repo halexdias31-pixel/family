@@ -41,13 +41,16 @@ function thingsBoth_(kind) {
   const it = storeImg_(TAB.items, [kind]).rows.filter(r => S(r.kind) === kind)
     .map(r => ({ id: S(r.id), d: thingJson_(r.data_1) || {} }));
   const sh = findSheet_(sheetFor_(TAB.things));
-  const th = sh ? storeImg_(TAB.things, [kind]).rows.filter(r => S(r.kind) === kind).map(r => ({ id: S(r.id), d: thingFields_(thingShape_(S(r.kind)), r) })) : [];
-  return { it: it, th: th };
+  const all = sh ? storeImg_(TAB.things, [kind]).rows.filter(r => S(r.kind) === kind).map(r => ({ id: S(r.id), d: thingFields_(thingShape_(S(r.kind)), r) })) : [];
+  /* ONE ROW PER ID, as the read path takes them (thingsOnce_). */
+  const once = thingsOnce_(all, x => x.id, (x, y) => thingKey_(x.id, x.d) === thingKey_(y.id, y.d));
+  return { it: it, th: once.rows, clash: once.clash, raw: all.length };
 }
 /* '' when the things tab holds every items row of the kind, in order, the same; else what differs. */
 /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
 function proofThings_(kind) {
   const b = thingsBoth_(kind);
+  if (b.clash.length) return 'things holds two different rows for ' + kind + ' ' + b.clash.join(', ') + ' (not chosen between)'; // because: should.safe
   if (b.th.length !== b.it.length) return 'things holds ' + b.th.length + ' ' + kind + ' row(s), items ' + b.it.length;
   const at = b.it.findIndex((x, i) => thingKey_(x.id, x.d) !== thingKey_(b.th[i].id, b.th[i].d));
   return at < 0 ? '' : kind + ' row ' + (at + 2) + ' differs between items and things'; // because: should.safe
@@ -58,7 +61,7 @@ function thingsFrom_(kind, t) {
   thingsSheet_();
   const b = thingsBoth_(kind);
   /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
-  if (b.th.length) {
+  if (b.raw) {
     if (!proofThings_(kind)) return [];
     throw new Error('things already holds a different copy of ' + kind + ': nothing copied, nothing switched');
   }
@@ -81,7 +84,7 @@ function thingsFlush_(kind) {
   /* THINGS STILL HOLDS NONE OF THE KIND, read fresh just before the write: a second run at the same time copies nothing. */
   clearCache();
   /* because: should.safe (a move that could lose data stops) */
-  if (thingsBoth_(kind).th.length) throw new Error('things already holds ' + kind + ' rows: nothing copied');
+  if (thingsBoth_(kind).raw) throw new Error('things already holds ' + kind + ' rows: nothing copied');
   const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
   const at = THINGS_COLS.map(c => H.indexOf(c));
   /* because: should.safe (a move that could lose data stops) */
