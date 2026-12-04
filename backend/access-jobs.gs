@@ -5,7 +5,7 @@ const MIGRATIONS = [
   /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
   ...thingsMove_().map(k => ({ id: thingsJob_(k), proof: () => proofThings_(k), backups: ['backup_things_' + k], retry: true,
     what: 'the ' + k + ' rows copied from the items tab into the things tab and proven the same (items kept)',
-    change: () => ({ tab: TAB.items, kinds: [k], from: t => thingsFrom_(k, t), make: r => thingsMake_(k, r) }) })),
+    change: () => ({ tab: TAB.items, kinds: [k], from: t => thingsFrom_(k, t), make: r => thingsMake_(k, r), said: () => thingsFlush_(k) }) })),
   /* ONE KIND OF PLACE (owner, 4 Dec): the Online venues row holds its Meet link and no address (backup tab first; a re-run a no-op). */
   { id: 'online-place-4dec',
     proof: () => proofOnlinePlace_(),
