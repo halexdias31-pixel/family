@@ -402,7 +402,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.reading-comprehension.s11",
+   "id": "dfe.en.x.reading-comprehension.s2",
    "name": "listening to and discussing a wide range of poems, stories and non-fiction at a level beyond that at which they can read independently",
    "parent": "dfe.en.x.reading-comprehension",
    "levels": [
@@ -536,7 +536,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.reading-comprehension.s11-2",
+   "id": "dfe.en.x.reading-comprehension.s11",
    "name": "discussing the significance of the title and events",
    "parent": "dfe.en.x.reading-comprehension",
    "levels": [
@@ -1606,7 +1606,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.writing-composition.s10",
+   "id": "dfe.en.x.writing-composition.s8",
    "name": "develop positive attitudes towards and stamina for writing by:",
    "parent": "dfe.en.x.writing-composition",
    "levels": [
@@ -1634,7 +1634,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.writing-composition.s10-2",
+   "id": "dfe.en.x.writing-composition.s10",
    "name": "writing about real events",
    "parent": "dfe.en.x.writing-composition",
    "levels": [
@@ -1802,7 +1802,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.writing-vocabulary-grammar-and-p.s10",
+   "id": "dfe.en.x.writing-vocabulary-grammar-and-p.s8",
    "name": "learning how to use both familiar and new punctuation correctly (see English Appendix 2), including full stops, capital letters, exclamation marks, question marks, commas for lists and apostrophes for contracted forms and the possessive (singular)",
    "parent": "dfe.en.x.writing-vocabulary-grammar-and-p",
    "levels": [
@@ -1830,7 +1830,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.writing-vocabulary-grammar-and-p.s10-2",
+   "id": "dfe.en.x.writing-vocabulary-grammar-and-p.s10",
    "name": "sentences with different forms: statement, question, exclamation, command",
    "parent": "dfe.en.x.writing-vocabulary-grammar-and-p",
    "levels": [
@@ -3814,7 +3814,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.writing.s10",
+   "id": "dfe.en.x.writing.s2",
    "name": "writing for a wide range of purposes and audiences, including:",
    "parent": "dfe.en.x.writing",
    "levels": [
@@ -3926,7 +3926,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.writing.s10-2",
+   "id": "dfe.en.x.writing.s10",
    "name": "plan, draft, edit and proof-read through:",
    "parent": "dfe.en.x.writing",
    "levels": [
@@ -4531,7 +4531,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.grammar-and-vocabulary.s10",
+   "id": "dfe.en.x.grammar-and-vocabulary.s8",
    "name": "studying their effectiveness and impact in the texts they read",
    "parent": "dfe.en.x.grammar-and-vocabulary",
    "levels": [
@@ -4559,7 +4559,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.grammar-and-vocabulary.s10-2",
+   "id": "dfe.en.x.grammar-and-vocabulary.s10",
    "name": "using linguistic and literary terminology accurately and confidently in discussing reading, writing and spoken language.",
    "parent": "dfe.en.x.grammar-and-vocabulary",
    "levels": [
@@ -4573,7 +4573,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.spoken-english.s10",
+   "id": "dfe.en.x.spoken-english.s6",
    "name": "speak confidently, audibly and effectively, including through:",
    "parent": "dfe.en.x.spoken-english",
    "levels": [
@@ -4629,7 +4629,7 @@
    ]
   },
   {
-   "id": "dfe.en.x.spoken-english.s10-2",
+   "id": "dfe.en.x.spoken-english.s10",
    "name": "planning for different purposes and audiences, including selecting and organising information and ideas effectively and persuasively for formal spoken presentations and debates",
    "parent": "dfe.en.x.spoken-english",
    "levels": [
