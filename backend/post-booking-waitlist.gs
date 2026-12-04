@@ -200,9 +200,8 @@ function postDeleteJob_(body, action, began) {
 
   /* TELL THEM. A session vanishing from somebody's screen with no word is the worst version of
      this: they turn up, or they do not turn up and never know why. */
-  before.forEach(pp => notify(pp.name, 'Cancelled: ' + S(j.subject),
-    renderCard({ kind: 'booking', inline: 'text', use: 'cancelled', row: cardLetterRow_('booking', j, 'cancelled'), see: { prices: false } })
-    + '\n\nThis is not going ahead.\n\nIf that is a surprise, reply to this message.\n\n— @family.', 'booked'));
+  before.forEach(pp => notify(pp.name, text_('mail-cancelled-subject', { subject: S(j.subject) }),
+    text_('mail-cancelled-body', { brand: BRAND_NAME, card: renderCard({ kind: 'booking', inline: 'text', use: 'cancelled', row: cardLetterRow_('booking', j, 'cancelled'), see: { prices: false } }) }), 'booked'));
 
   return jsonOut({ success: true, ended: before.length,
                    who: before.map(x => x.name) });
