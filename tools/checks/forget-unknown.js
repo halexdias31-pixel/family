@@ -1,7 +1,7 @@
 /* @family. — tools/checks/forget-unknown.js FORGET (fact `persons`: a person can forget a thing they know; fact `site`: every record of what a
    person chose is kept): a question a person answered can be forgotten from its pill (js/learn.js learnForget_, js/shell.js `answer-forget`);
    that is one more record (`forgot`, a verdict backend/constants.gs SUBMISSION_VERDICT takes), never a deletion, and a question whose latest
-   record is `forgot` comes back unknown (learnSeed_). Run in-process by tools/check.js, which first plants each break and fails unless caught. because: persons+site */
+   record is `forgot` comes back unknown (learnSeed_). Run in-process by tools/check.js, which first plants each break and fails unless caught. because: persons+site.holds */
 'use strict';
 const FILES = ['js/learn.js', 'js/shell.js', 'backend/constants.gs'];
 function judge(T) {
