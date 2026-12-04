@@ -153,7 +153,7 @@ function cardAnswer_(b) {
   const box = cardControl_({ kind: 'text', name: 'answer', placeholder: b.placeholder || '', aria: 'your answer', data: b.variant === 'pad' ? { pad: '1' } : null });
   return `<div class="kc-answer is-${b.variant === 'pad' ? 'pad' : 'text'}"${at}>${box}</div>`;
 }
-/* AN EMBED (the one exception): a tool or game draws its own controls inside the content block, from its registered maker. */
+/* AN EMBED (the one exception): a tool draws its own controls inside the content block, from its registered maker. */
 const CARD_EMBEDS = {};
 function cardEmbed_(b) {
   const make = CARD_EMBEDS[b.tool];

@@ -377,7 +377,7 @@ function handleFollow_(t, r, first) {
     : handleTemplate_(draft, want => handleTrouble_(want, r), null);
   if (!made || key(made) === key(has)) return {};
   const out = { handle: made, handle_changed_at: new Date() };
-  if (has) Object.assign(out, { handle_was: handleWasWith_(r.handle_was, has) }, handleFaceKept_(t, r, has));
+  if (has) out.handle_was = handleWasWith_(r.handle_was, has);
   return out;
 }
 
@@ -421,19 +421,6 @@ function handleWasWith_(cell, was) {
   const w = String(was == null ? '' : was).trim();
   if (w && (!list.length || key(list[0]) !== key(w))) list.unshift(w);
   return list.join(', ');
-}
-
-/* ---------- A HANDLE THE SERVER MOVES KEEPS THE FACE IT DREW (342, after review round 2) § */
-const FACE_SKINS = 6;
-const FACE_HAIRS = 7;
-function handleFaceKept_(t, r, was) {
-  const w = S(was);
-  if (!t || !t.headers || t.headers.indexOf('avatar') === -1 || !r || S(r.avatar) || !w) return {};
-  let h = 2166136261;
-  for (let i = 0; i < w.length; i++) { h ^= w.charCodeAt(i); h = Math.imul(h, 16777619); }
-  h = h >>> 0;
-  return { avatar: 'hair:crop|headwear:none|faceware:none|shoulders:none|handheld:none|legs:plain'
-                 + '|skin:' + (h % FACE_SKINS) + '|hairColour:' + ((h >>> 5) % FACE_HAIRS) + '|shirt:0' };
 }
 
 /* AND WHAT A TUTOR CHARGES MOVES ONCE A MONTH, ALL FOUR FIELDS TOGETHER. § */
@@ -1288,41 +1275,6 @@ function notify(name, subject, body, kind) {
   return alert_(name, kind, { email: { subject: subject, lines: emailLines_(body) } }).email;
 }
 
-/* The catalogue as the SHEET has it, falling back to the code list until the tab is seeded. § */
-function avatarCatalogue() {
-  const rows = read(TAB.shop).rows.filter(r => norm(r.kind) === 'avatar' && S(r.art_id) && S(r.slot));
-  const fromShop = rows.map(r => ({
-    id: S(r.art_id), slot: norm(r.slot), name: S(r.name) || S(r.art_id),
-    /* ---------- `r.price` IS NOT A COLUMN OF THIS TAB § */
-    level: N(r.level_required) || 0, cost: N(r.price_coins) || 0,
-    free: !N(r.level_required) && !N(r.price_coins), _row: r._row
-  }));
-
-  /* THE FREE ITEMS ARE ALWAYS IN, whether or not the shop knows about them. § */
-  const have = {};
-  fromShop.forEach(x => { have[x.slot + ':' + x.id] = true; });
-  const missing = AVATAR_ITEMS.filter(it => !have[norm(it.slot) + ':' + it.id])
-    .map(it => ({ id: it.id, slot: norm(it.slot), name: it.name,
-                  level: it.level || 0, cost: it.cost || 0,
-                  free: !!it.free || (!it.level && !it.cost), _row: 0 }));
-
-  return fromShop.concat(missing);
-}
-
-/** Everything this person may wear right now, and why. */
-function avatarUnlocks(row) {
-  const level = levelFromXp(N(row.xp));
-  const owned = S(row.avatar_owned).split(/[,\n]/).map(x => x.trim()).filter(Boolean);
-  return avatarCatalogue().map(it => ({
-    id: it.id, slot: it.slot, name: it.name,
-    level: it.level || 0, cost: it.cost || 0,
-    unlocked: !!it.free || (it.level && level >= it.level) || owned.indexOf(it.slot + ':' + it.id) !== -1,
-    row: it._row || 0
-  }));
-}
-
-/** Ten ticked topics is one level. Whole levels only — the same rule the card shows. */
-function levelFromXp(xp) { return Math.floor((N(xp) || 0) / 10); }
 /* ---------- PEOPLE MADE, CHANGED AND REMOVED BY AN ADMIN (373) ---------- */
 /* THE FOUR ROLES THE FORM TICKS, in the order it draws them. `client` is the sheet's word for a parent. */
 const PEOPLE_ROLES_ = SHARED_SETTINGS.roles.form;
@@ -1360,7 +1312,7 @@ function adminParentChoices_() {
 /* THE CARD THE COLUMN DRAWS, in `everyone`'s shape (doget.gs), so a saved person is drawn without a reload. */
 function adminPersonCard_(r) {
   return Object.assign({ personId: S(r.person_id), title: nameFor_(r, true), handle: S(r.handle),
-    role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo) }, faceFig_(r));
+    role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo) });
 }
 
 /* EVERY REFUSAL BEFORE A CELL IS WRITTEN: '' or the sentence. `r` is the row being edited, or null for a new one. */

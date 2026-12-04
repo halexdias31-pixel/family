@@ -88,9 +88,9 @@ function postFindChild_(body, action, began) {
   if (!want) return jsonOut({ success: true, child: null });
   const r = read(TAB.people).rows.find(x => norm(mainRole(x)) === 'student' && S(x.handle) && key(x.handle) === key(want));
   if (!r || S(r.person_id) === S(me.person_id)) return jsonOut({ success: true, child: null });
-  /* THE FIRST NAME AND THE FIGURE ONLY — no surname, no photograph (`faceFig_`). */
-  return jsonOut({ success: true, child: Object.assign({ personId: S(r.person_id), first: S(r.first_name),
-    handle: S(r.handle) }, faceFig_(r)) });
+  /* THE FIRST NAME ONLY — no surname, no photograph. */
+  return jsonOut({ success: true, child: { personId: S(r.person_id), first: S(r.first_name),
+    handle: S(r.handle) } });
 }
 
 /* ---------- A HAND UP (455): "help me" from a question, for the tutor in the room. Script properties, 30 minutes; no sheet tab. */
