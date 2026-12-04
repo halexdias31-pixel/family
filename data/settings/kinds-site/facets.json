@@ -53,6 +53,26 @@
   "active": true
  },
  {
+  "field": "kindIs",
+  "read": {
+   "by": "fn",
+   "col": "kindIsSay_.say"
+  },
+  "sort_order": 20.6,
+  "note": "TUTORING (owner, 4 Dec): one shelf holds tutors and venues; which kind a thing is is an ordinary choice, said by its words.json `kind-<kind>`",
+  "active": true
+ },
+ {
+  "field": "itemAct",
+  "read": {
+   "by": "fn",
+   "col": "itemActSay_.say"
+  },
+  "sort_order": 22.5,
+  "note": "LEARN (owner, 4 Dec): one shelf holds what is read and what is answered; which a thing asks of the person (js/view.js itemAct_) is an ordinary choice after the subject",
+  "active": true
+ },
+ {
   "field": "shelf",
   "read": {
    "by": "row",

@@ -1,6 +1,6 @@
 /* @family. — js/shell.js THE SHELL (owner, 1 Dec: chop the trunk): every kind's records from the payload (its own name or its sheet's tab,
    kinds.json), as `sees_` allows (access.js); the next question by `nextFacet` and each card's fields by `fieldPart_` (view.js). Nothing else. because: should.now */
-const STUFF = { filters: [], pick: '', make: '' };
+const STUFF = { filters: [], make: '' };
 /* A PERSON LOOKS OVER A SET IN TURNS (persons, refined 2 Dec: notices only a few things at once, and noticing takes time, so a person
    looks over many in turns): the site never hides a choice to fit a count, never a More or a page. Every choice shows, ordered by what its
    values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
@@ -79,8 +79,7 @@ const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v
 const kindSay_ = x => { const n = ((KINDS_()[x && x.kind] || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); const s = String(kindOf_(x).label || x.kind || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
 /* THE FIRST CHOICE IS WHAT A THING IS FOR (owner, 3 Dec: "what fact derives this layout?"). persons: a person acts for an end, and a thing
    belongs with the end it was made for; should names the ends the site serves (to know, to do again and again, to teach). So the first
-   row is those ends, each said in should's own words (tools/kinds.js endSay), and each kind is found inside its end: Library and Questions
-   under Know, Staff and Venues under Teach. An end should does not name is said by its kinds' own names (endSay_). An end holding one kind
+   row is those ends, each said in should's own words (tools/kinds.js endSay), and each kind is found inside its end: Learn under Know. An end should does not name is said by its kinds' own names (endSay_). An end holding one kind
    asks nothing more, since a choice of one is no choice (view.js nextFacet: a question only where it splits; the kinds nest in their end).
    because: persons+should.grow */
 const endName_ = x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; if (!e) return '';
@@ -145,7 +144,10 @@ function nextRows_(all, items, f, listed) { const rows = new Map(), said = new S
      choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
      person may see is a pill, empty or not. because: persons+site.form */
-  if (!STUFF.filters.length && !STUFF.pick) ownLists_().forEach(k => put(endAt_({ kind: k }), filterPill_(all, { field: 'kindLabel' }, kindSay_({ kind: k }))));
+  /* THE HOME ROW IS THE SHELVES (owner, 4 Dec: Learn, and the Docket for the signed in): nothing chosen, each shelf in view and each own list
+     is a pill, and nothing else, even when there is one shelf (a guest's Learn). because: should.now+site.form */
+  if (!STUFF.filters.length) { rows.clear(); said.clear();
+    [...new Set(all.map(x => x.kind).filter(k => !((KINDS_()[k] || {}).rows || {}).named))].concat(ownLists_()).sort((a, b) => endAt_({ kind: a }) - endAt_({ kind: b })).forEach(k => put(endAt_({ kind: k }), filterPill_(all, { field: 'kindLabel' }, kindSay_({ kind: k })))); }
   return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: should.grow */
@@ -163,20 +165,18 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && le
 /* ONE WAY TO CHANGE WHAT IS SHOWN (should: the site changes what it shows only as what follows from a person's choice): a card's face is its
    heading and next times; tapping it chooses it, as a chip is chosen, and the view becomes that one record (`whole`): every field the viewer
    may see and every act they may do, as ordinary lines. Nothing opens in place. because: word:notice, persons (a person can notice only a few things at once) */
-const card_ = (x, same, bare, whole, one) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = whole && mayMake_(x.kind) ? [] : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' · ' + pill_('time', { text: w }))).join('');
-  /* ACTS ONLY ON THE CHOSEN RECORD: what can be done to it is shown once it is chosen. because: word:goal, persons (a person does things for a goal) */
-  const acts = whole ? (mayMake_(x.kind) ? changePills_(x) : '') + actsPart_(x) : ''; /* ONE WAY TO CHANGE (owner, 4 Dec): a thing one may change shows each field as a pill to tap and pick anew (view.js changePills_). because: should.oneway */
+/* EVERYTHING VISIBLE (owner, 4 Dec: "clicking on pills shouldn't open anything up"): every thing in view is drawn whole, its name, words, every
+   field the viewer may see, its people, place, time and done state, and nothing on it opens, expands or moves the view; only the row's
+   choices change the screen, and only ticking a task or typing an answer changes a thing. because: should.now+site.form */
+const card_ = (x, same, bare) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
-  /* A CARD'S OWN PILL (form: no heading, each thing a pill saying itself): tapping it chooses the record; chosen, the pill above is its own,
-     so the card itself starts with its fields, each a pill. because: site.form */
-  /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its words, then its fields, then its own parts, then its last part (the
-     answer, or the pill that says it is done). (pills) because: site.form */
+  /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
+     answer, or the pill that says it is done). because: site.form */
   const P = cardParts_(x, pics);
-  return pill_('card', { join: '', html: [bare || whole ? '' : pill_('row', { html: [pill_('choice', { do: 'pick', data: { k: pickKey_(x) }, html: h })] }),
-    /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; only choices are one value per pill. because: site.form */
-    /* ONE WAY TO SEPARATE DETAILS (owner, 4 Dec): a new line between kinds of detail, " · " between details of one kind; DONE FILLS THE WHOLE THING. because: site.form */
-    P.words.length || (whole && !bare && rest.length) ? pill_('reading', { on: LEARN.tried[learnKeyOf_(x)] ? true : null, join: '', html: P.words.concat(whole && !bare ? detailLines_(rest).map(t => pill_('line', { text: t })) : []) }) : '',
-    P.parts, acts, P.last, whole ? tickDidPill_(x) : '', whole || one ? tickItemPill_(x) : '', whole ? itemPills_(x) : ''] }); }; /* the one thing in view, or chosen: its Docket toggle. because: site.form */
+  return pill_('card', { join: '', html: [bare ? '' : pill_('line', { html: h }),
+    /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; DONE FILLS THE WHOLE THING. because: site.form */
+    P.words.length || (!bare && rest.length) ? pill_('reading', { on: LEARN.tried[learnKeyOf_(x)] ? true : null, join: '', html: P.words.concat(bare ? [] : detailLines_(rest).map(t => pill_('line', { text: t }))) }) : '',
+    P.parts, actsPart_(x), P.last, tickDidPill_(x), tickItemPill_(x), itemPills_(x)] }); };
 /* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
 const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.join(' \u00b7 '));
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
@@ -217,41 +217,40 @@ function paint() {
   /* A PERSON'S OWN SETTINGS are the path [their handle]: nothing of Find stands beside it. because: site.form */
   /* SIGNED OUT, NOTHING CHOSEN: the path is the mark alone, the one row Guest and the name box (form: sign-in is the one path). ONE SCREEN
      (owner, 4 Dec): the door and a person's own settings are drawn by the one assignment below, never a page of their own. because: site.form */
-  const mine = !!(USER && SIGN.me), door = !USER && !SIGN.step && !STUFF.filters.length && !STUFF.pick;
+  const mine = !!(USER && SIGN.me), door = !USER && !SIGN.step && !STUFF.filters.length;
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
   const asking = (!USER && SIGN.step === 'pin') || mine;
   if (!asking) { learnLoad_(); learnSeed_(); }
-  const all = asking || door ? [] : stuffItemsBuild_(), items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
+  /* A SHELF IS A KIND WITH A `find` LABEL (owner, 4 Dec: Learn and the Docket only): a kind with none (a teacher, a venue) is never a shelf, only a
+     detail on the items that name it (who and where on a lesson). because: should.now (fewest things) */
+  const all = asking || door ? [] : stuffItemsBuild_().filter(x => kindOf_(x).label), items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
      card there, together, in order. No one-at-a-time stepping, no list. because: should.now+persons */
   const cards = f || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || [];
-  learnWords_(STUFF.pick ? shown.concat(all.filter(x => pickKey_(x) === STUFF.pick)) : shown); /* a chosen question's words too, so it is asked whole. because: should.now */
+  learnWords_(shown);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only a few things at once) */
-  const picked = STUFF.pick ? all.find(x => pickKey_(x) === STUFF.pick) : null; if (STUFF.pick && !picked) STUFF.pick = '';
   /* THE SITE'S NAME only where a person meets it, signed out and not answering; once signed in, or at work on a question, they know where they are. because: word:notice (notices only a few things at once; does one thing now) */
   /* THE SITE'S MARK IS THE PATH'S ROOT (owner, 4 Dec: one path, form): the first pill of the path, never a row of its own. because: site.form */
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = true; /* [hidden] is display:none !important (css/020-base.css). because: site.form */
-  const dk = !picked && listed ? /^(<p class="chips" data-toggles>[\s\S]*?<\/p>)([\s\S]*)$/.exec(tickListPart_(items)) || ['', '', ''] : ['', '', ''];
+  const dk = listed ? /^(<p class="chips" data-toggles>[\s\S]*?<\/p>)([\s\S]*)$/.exec(tickListPart_(items)) || ['', '', ''] : ['', '', ''];
   /* ONE LAYOUT (view.js screen_): the path, the one row, the thing's parts. LOAD BEFORE SHOWING (form): while a thing a person asked for is
      on its way, the path and the waiting pill alone. (pills) because: site.form */
   /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, signed out. because: site.form */
   const path = [MARK_(), guestPill_(), USER && !mine ? pill_('choice', { do: 'signout', on: true, text: handleSay_(USER) }) : '']
     .concat(STUFF.filters.map((x, i) => pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.value === ANY_ ? anySayAll_(x.field) : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
-    .concat(picked ? [pill_('choice', { do: 'unpick', on: true, text: cardFace_(picked, [], cardHides_(picked)).head })] : [])
     .concat(mine ? [signRow_(false)] : signPath_() || [waitPill_()]);
   const busy = WAIT.n > 0 || (!!USER && !window.PAYLOAD_IN); /* LOAD BEFORE SHOWING (form). because: site.form */
   /* ONE ROW OF NEXT CHOICES (owner, 4 Dec), in should's order of their ends; then what is not a next choice (a guest signing in, a carer's allowing). because: site.form */
-  const row = busy ? [] : (!picked && !mine && !door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
+  const row = busy ? [] : (!mine && !door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
     .concat([mine ? '' : allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
-  const parts = busy ? [] : (picked ? [card_(picked, [], false, true), ROW_END_] : [])
-    .concat(!picked && listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
-    .concat(picked || coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
+  const parts = busy ? [] : (listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
+    .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
-    .concat(picked || coming || STUFF.make ? [] : shown.map(x => card_(x, same, false, false, shown.length === 1)));
+    .concat(coming || STUFF.make ? [] : shown.map(x => card_(x, same, false)));
   const html = screen_(path, row, parts); /* choices:panes */
   if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
 }
@@ -276,23 +275,20 @@ const DO_ = {
   'make-v': el => makeSet_(el.dataset.f, el.dataset.v), change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; paint(); },
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
-  'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; STUFF.filters = []; STUFF.pick = ''; paint(); }, /* back to the first pills: the site's pill alone. because: site.form */
+  'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; STUFF.filters = []; paint(); }, /* back to the first pills: the site's pill alone. because: site.form */
   'sign-me': () => { SIGN.me = true; paint(); },
   'sign-unme': () => { SIGN.me = false; paint(); },
-  pick: el => { STUFF.pick = el.dataset.k; STUFF.make = ''; paint(); }, /* the pill says what the person chose. because: site.form */
-  unpick: () => { STUFF.pick = ''; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.splice(Number(el.dataset.i), 1); SIGN.said = ''; paint(); } }, /* that digit tapped again: that digit gone. because: should.word (one mould) */
   allow: el => allowSet_(el),
   signout: () => signOut_(),
-  filter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
-  unfilter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
+  filter: el => { STUFF.make = ''; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
+  unfilter: el => { STUFF.make = ''; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: should.grow */
   answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
   tick: el => itemTick_(el.dataset.k),
   'dk-item': el => tickItem_(el.dataset.k),
-  'item-open': itemOpen_,
   'item-set': itemSetPerson_,
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
 };
@@ -301,12 +297,12 @@ document.addEventListener('click', e => { const el = e.target.closest && e.targe
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */
 let ADDR_TAP_ = false;
-function pathAddr_() { const p = new URLSearchParams(); STUFF.filters.forEach(f => p.append(f.field, f.value)); if (STUFF.pick) p.set('_pick', STUFF.pick); if (STUFF.make) p.set('_make', STUFF.make); if (USER && SIGN.me) p.set('_me', '1'); const q = p.toString(); return q ? '#' + q : ''; }
+function pathAddr_() { const p = new URLSearchParams(); STUFF.filters.forEach(f => p.append(f.field, f.value)); if (STUFF.make) p.set('_make', STUFF.make); if (USER && SIGN.me) p.set('_me', '1'); const q = p.toString(); return q ? '#' + q : ''; }
 function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; if (a === (location.hash || '')) return;
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
-function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.filters = []; STUFF.pick = ''; STUFF.make = ''; SIGN.me = false;
+function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.filters = []; STUFF.make = ''; SIGN.me = false;
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, the new record being made and a person's own settings. because: site.form */
-  p.forEach((v, k) => { if (k === '_pick') STUFF.pick = v; else if (k === '_make') STUFF.make = v; else if (k === '_me') SIGN.me = !!USER; else STUFF.filters.push({ field: k, value: v }); }); }
+  p.forEach((v, k) => { if (k === '_make') STUFF.make = v; else if (k === '_me') SIGN.me = !!USER; else STUFF.filters.push({ field: k, value: v }); }); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 document.addEventListener('DOMContentLoaded', () => { addrRead_(); paint(); load(); });
 /* ONE TYPING BEHAVIOUR (owner, 4 Dec): every answer box is typed as written (no autocorrect, autocapitalise or spellcheck), and Enter sends its form. because: should.oneway */

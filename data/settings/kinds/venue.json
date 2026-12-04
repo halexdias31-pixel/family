@@ -25,17 +25,7 @@
   ],
   "id": "venue_id"
  },
- "find": {
-  "label": "venues",
-  "facets": [
-   "forLabel",
-   "kindLabel",
-   "kindOwn",
-   "venueArea",
-   "venueFor",
-   "venueSize"
-  ]
- },
+ "find": {"label": "tutoring"},
  "shape": "Card", "bodyAs": "reference",
  "card": {
   "look": "venue-door",

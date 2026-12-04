@@ -43,15 +43,7 @@
    "dbs_checked"
   ]
  },
- "find": {
-  "label": "staff",
-  "facets": [
-   "forLabel",
-   "kindLabel",
-   "kindOwn",
-   "profileType"
-  ]
- },
+ "find": {"label": "tutoring"},
  "card": {
   "look": "is-widget is-prof",
   "quals": {
