@@ -223,7 +223,7 @@ function learnAnswerPart_(x) {
   const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core item's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
   const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { data: { k: t }, label: { w: 'answer-place' }, hint: { fact: 'say' } }) }),
-    clear = () => pill_('line', { html: pill_('choice', { do: 'answer-clear', data: { k: t }, text: { w: 'clear' } }) }),
+    clear = () => pill_('line', { html: itemPill_(x, t, { do: 'answer-clear', text: { w: 'clear' } }) }),
     given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : '']; /* the pills. because: site.form */
   if (H) { const tr = LEARN.tried[t]; /* because: persons (a person does some things again and again) */
     return pill_('answer', { join: '', html: [pill_('line', { text: H.q })].concat(!tr ? [box(false), learnPad_(x, t), clear()] : given(tr)) }); }
@@ -232,7 +232,7 @@ function learnAnswerPart_(x) {
   const tr = LEARN.tried[t];
   if (!tr) return pill_('answer', { join: '', html: [learnPad_(x, t), box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */, clear()] }); /* the figure drawn on first, as the paper has it (form) */ /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'answer-forget', data: { k: t }, on: true, text: learnGotSay_(x, tr, ok) })] }), learnCriteriaHtml_(x, tr)) })
+  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { do: 'answer-forget', on: true, text: learnGotSay_(x, tr, ok) })] }), learnCriteriaHtml_(x, tr)) })
     + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) })); /* the key shown once answered. because: should.grow */
 }
 /* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
@@ -345,18 +345,15 @@ const dkFacet_ = x => { if (!dkListed_(x)) return {}; const tm = String(x.time |
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }),
     done: sayRaw_({ w: LEARN.tried[learnKeyOf_(x)] ? 'done' : 'dk-to-do' }) }; }; /* because: site.holds+persons (each person's thing, its words and time) */
 const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
-/* THE KEY A TAP SAID, per task, so a no-end task stays filled after its key moves on, until tapped again. */
-const DK_HOLD = {};
-const dkPill_ = (t, label) => pill_('choice', { do: 'dk-did', data: { k: t }, on: !!LEARN.tried[t], text: label });
 /* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js dkFlat_): one, its full text. because: site.form+persons */
 /* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js dkPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
-const dkPills_ = (x, t, items, now) => [dkPill_(t, dkReadText_(x) || (x.rotate ? dkTitle_(x, now, items) : dkPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {})))];
-const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = DK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
+const dkPills_ = (x, t, items, now) => [itemPill_(x, t, { do: 'tick', on: !!LEARN.tried[t], text: dkReadText_(x) || (x.rotate ? dkTitle_(x, now, items) : dkPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {})) })];
+const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
   return t ? pill_('row', { data: { toggles: true }, html: dkPills_(x, t, [x], now) }) : ''; };
 function dkListPart_(items) {
   dkCycleSet_(dkCellOf_());
   const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = dkOn_(now), g = dkSort_(items, now, []), pills = [];
-  dkOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js dkOrder_). because: site.holds+persons */ const x = items[i], hold = DK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
+  dkOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js dkOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
     if (!hold && tr && !(tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
     pills.push(...dkPills_(x, t, items, now)); });
@@ -411,16 +408,6 @@ const itemSpent_ = b => { const m = Number(b.value); if (!(m > 0)) return; b.val
   api({ action: 'item', mode: 'spent', item: b.dataset.spent, minutes: m }).then(() => { delete ITEM_LOG[b.dataset.spent]; }).catch(() => null); };
 document.addEventListener('change', e => { const b = e.target; if (b && b.dataset && b.dataset.spent) itemSpent_(b); });
 document.addEventListener('keydown', e => { const b = e.target; if (b && b.dataset && b.dataset.spent && e.key === 'Enter') { e.preventDefault(); itemSpent_(b); } });
-/* A SAYING PILL PRESSED: unsaid, the person says I did it (kept with its time) and it is filled at once; filled, taken back. because: persons */
-function dkDid_(t) {
-  const x = t && stuffItemsBuild_().find(r => t === DK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
-  if (!x) return;
-  const p = pickKey_(x);
-  if (LEARN.tried[t]) { delete DK_HOLD[p]; delete LEARN.tried[t];
-    done_(t, itemCore_(x).name || t, sayRaw_({ w: 'dk-did' }), 'back'); }
-  else { const said = sayRaw_({ w: 'dk-did' }); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); DK_HOLD[p] = t; }
-  paint();
-}
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
    line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
 const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
