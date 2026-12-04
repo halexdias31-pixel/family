@@ -53,6 +53,14 @@
   "active": true
  },
  {
+  "field": "spec",
+  "label": "which",
+  "sort_order": 53.5,
+  "because": "should",
+  "note": "THE SPEC OF A SUBJECT (owner, 4 Dec: Biology A and B are one subject): a letter or option split off the subject at intake (settings.json things.subjects)",
+  "active": true
+ },
+ {
   "field": "shelf",
   "read": {
    "by": "row",
@@ -160,9 +168,16 @@
  },
  {
   "field": "level",
-  "school": "qualification",
   "sort_order": 50,
-  "note": "THE LEVEL LADDER (owner, 30 Nov): the key stages in school order (js/find-levels.js levelRungsOf_, from data/settings/isced.json school.uk); levels off the ladder after. The exam is its own facet, `exam` (owner, 1 Dec)",
+  "note": "THE LEVEL (owner, 4 Dec: one way in): one facet, its values said once by settings.json things (KS1, KS2, KS3, 11+, GCSE, A-Level …); a key stage or exam cell is folded into it at intake, never its own question",
+  "active": true
+ },
+ {
+  "field": "series",
+  "label": "what-sort",
+  "sort_order": 52,
+  "because": "should",
+  "note": "THE SERIES A SET OF QUESTIONS IS FROM (owner, 4 Dec: past papers, 5-a-day, worksheets, practice, each its own choice), read at intake from the thing id (settings.json things.series)",
   "active": true
  },
  {
@@ -171,8 +186,8 @@
   "label": "exam",
   "sort_order": 50.5,
   "because": "world:isced",
-  "note": "THE EXAM A CARD IS FOR (owner, 1 Dec: key stage and exam are two facts): one of data/settings/isced.json school.uk `exams` (SATs, GCSE, A-Level), js/find-levels.js examsOf_; asked only when it splits what is left",
-  "active": true
+  "note": "THE EXAM A CARD IS FOR (owner, 1 Dec: key stage and exam are two facts): one of data/settings/isced.json school.uk `exams` (SATs, GCSE, A-Level), js/find-levels.js examsOf_; asked only when it splits what is left; OFF (owner, 4 Dec: one way in): folded into level, or the thing itself is its pill",
+  "active": false
  },
  {
   "field": "documentType",
@@ -182,16 +197,16 @@
    "col": "sortOf_"
   },
   "sort_order": 55,
-  "note": "ONE WHAT SORT (UNIFY AFTER 3, 23 Nov): every item's own sort, one facet: a paper's document type, a project's and a practical's type, a boxing card's Fighters or Fights, a mechanics or chemistry card's kind (Exam topics for a lesson written to a spec); was seven facets. histKind stays the History taxonomy's own level (a boxer is a Figure and a Fighter). the errand: revising a topic and sitting a mock want different questions after this one. ONE QUESTION SET (owner, 23 Nov: UNIFY item 3): a paper, a worksheet, an exercise, a 5-a-day are one sort, Question set (tools/lib/sets.js); the board or source, year, tier and paper are its tags; was PAPER TYPES (Exam paper: Past paper, Specimen paper), whose word mismatch hid every exam paper",
-  "active": true
+  "note": "ONE WHAT SORT (UNIFY AFTER 3, 23 Nov): every item's own sort, one facet: a paper's document type, a project's and a practical's type, a boxing card's Fighters or Fights, a mechanics or chemistry card's kind (Exam topics for a lesson written to a spec); was seven facets. histKind stays the History taxonomy's own level (a boxer is a Figure and a Fighter). the errand: revising a topic and sitting a mock want different questions after this one. ONE QUESTION SET (owner, 23 Nov: UNIFY item 3): a paper, a worksheet, an exercise, a 5-a-day are one sort, Question set (tools/lib/sets.js); the board or source, year, tier and paper are its tags; was PAPER TYPES (Exam paper: Past paper, Specimen paper), whose word mismatch hid every exam paper; OFF (owner, 4 Dec: one way in): folded into level, or the thing itself is its pill",
+  "active": false
  },
  {
   "field": "keystage",
   "school": "stage",
   "label": "key-stage",
   "sort_order": 60,
-  "note": "a comma in the cell is a list: a sheet may be KS1 and KS2",
-  "active": true
+  "note": "a comma in the cell is a list: a sheet may be KS1 and KS2; OFF (owner, 4 Dec: one way in): folded into level, or the thing itself is its pill",
+  "active": false
  },
  {
   "field": "yearGroup",
@@ -234,29 +249,23 @@
  },
  {
   "field": "examBoard",
-  "read": {
-   "by": "fn",
-   "col": "boardOf_"
-  },
-  "sort_order": 110,
-  "note": "",
+  "because": "site.holds",
+  "sort_order": 53,
+  "note": "the board, read at intake (settings.json things)",
   "active": true
  },
  {
   "field": "tier",
-  "sort_order": 120,
+  "because": "site.holds",
+  "sort_order": 54,
   "note": "Foundation or Higher",
   "active": true
  },
  {
   "field": "examYear",
-  "label": "year",
-  "read": {
-   "by": "fn",
-   "col": "itemYear_"
-  },
-  "sort_order": 129.6,
   "because": "should",
+  "label": "year",
+  "sort_order": 55,
   "note": "the year of the sitting, else the year a bout was fought (one Year since step 9, 22 Nov: boutYear merged in), newest first",
   "active": true
  },
@@ -274,20 +283,21 @@
  },
  {
   "field": "examMonth",
-  "label": "month",
-  "sort_order": 129.5,
   "because": "should",
+  "label": "month",
+  "sort_order": 56,
   "note": "May, June, November — the month and never the season; any item's own date too (a 5-a-day's); a bout's month too (boutMonth merged in, step 9)",
   "active": true
  },
  {
   "field": "examDay",
+  "because": "site.holds",
   "label": "day",
   "read": {
    "by": "fn",
    "col": "itemDate_.day"
   },
-  "sort_order": 133,
+  "sort_order": 57,
   "note": "the day of the month of any item's own date (a 5-a-day's 5 October is 5)",
   "active": true
  },
@@ -296,8 +306,8 @@
   "label": "paper",
   "sort_order": 129.4,
   "because": "should",
-  "note": "the id decides who answers; the document's name is what is said, shortened against the names beside it",
-  "active": true
+  "note": "the id decides who answers; the document's name is what is said, shortened against the names beside it; OFF (owner, 4 Dec: one way in): folded into level, or the thing itself is its pill",
+  "active": false
  },
  {
   "field": "needs",

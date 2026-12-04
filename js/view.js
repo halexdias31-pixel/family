@@ -84,27 +84,24 @@ function answerEnds_(items, facet, endAt) {
    (facetOrder_). Returns, for each end, its facets with the values they offer. No facet is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
 function nextFacets(items) {
-  const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
+  const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [];
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: facets `under`); a parent that some things in view
      answer and some do not is a choice too, since choosing it shows not all. because: site.form (every thing has one parent only; its address is its parents) */
-  const heads = new Set(facetOrder_().map(f => f.under).filter(Boolean));
-  /* A FACET EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
-     (a phone's main thread). Only when none answers all are the others counted. because: site.form */
-  const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
-  const scan = full => facetOrder_().forEach(facet => {
-    if (asked.indexOf(facet.field) !== -1 || (facet.under && asked.indexOf(facet.under) === -1)) return;
-    if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
-    /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
+  const heads = new Set(facetOrder_().map(f => f.under).filter(Boolean)), endAt = items.map(endAt_);
+  /* ONE ROW, ONE FACET (owner, 4 Dec: Questions › Maths was one row of a thousand mixed pills): the next row is exactly the first facet, in the
+     declared order (settings.json things, facets.json sort_order), that has two values or more among the things in view; never two facets at once. because: site.form+should.now */
+  for (const facet of facetOrder_()) {
+    if (asked.indexOf(facet.field) !== -1 || (facet.under && asked.indexOf(facet.under) === -1)) continue;
     const { at, covered } = answerEnds_(items, facet, endAt);
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
-    if ((at.size < 2 && !(heads.has(facet.field) && covered < items.length)) || covered < 2 || (!full && covered < items.length) || facetWhy_(items, facet)) return;
-    const vals = facetValues(items, facet); if (!vals.length) return;
+    if ((at.size < 2 && !(heads.has(facet.field) && covered < items.length)) || covered < 2 || facetWhy_(items, facet)) continue;
+    const vals = facetValues(items, facet); if (!vals.length) continue;
+    const rows = new Map();
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
-      const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
-  });
-  scan(false);
-  if (!rows.size) scan(true);
-  return [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
+      if (row.length) row[0].values.push(v); else row.push({ facet, values: [v] }); });
+    return [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
+  }
+  return [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
 const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null;
