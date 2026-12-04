@@ -155,7 +155,7 @@ function storeAdd_(t, obj) {
   const K = ITEM_STORE_KINDS.kinds, home = t.moved.kinds.find(k => !K[k].sheet.via), sh = K[home].sheet;
   Object.keys(obj).forEach(h => { if (t.headers.indexOf(h) < 0) t.headers.push(h); });
   const id = [].concat(sh.id || []).map(c => S(obj[c])).join(':');
-  const b = sh.kindBy, kind = b && norm(obj[b.column]).indexOf(b.match) !== -1 ? b.kind : home;
+  const b = sh.kindBy, kind = kindByHolds_(b, obj) ? b.kind : home;
   const item = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
                           : addRow(t.moved.items, { id: id, kind: kind, data_1: '{}' });
   /* AND THE IMAGE KNOWS THE NEW ROW, so a read of that kind later in this request finds it. */
