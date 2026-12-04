@@ -32,11 +32,11 @@ function guestUnkept_(b) {
 /* WAITING, ONE WAY ON EVERY SCREEN (form, owner 3 Dec): while the site does a thing a person asked for (a request sent from a tap, Enter or
    change), one more pill, not filled, stands at the end of the path, in the facts' word for it; no other pill changes what it says or does;
    it goes when the thing is done. WAIT.n counts those requests; WAIT.asked is set only while a person's own act runs. because: site.form+world (change takes time) */
-const WAIT = { n: 0, asked: false, due: false };
+const WAIT = { n: 0, asked: false, due: false, since: 0 }; /* the dots only after 500 ms: a quick answer shows no wait at all (owner, 4 Dec). because: persons (noticing takes time) */
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
 /* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
-const waitPill_ = () => WAIT.n || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
+const waitPill_ = () => (WAIT.n && Date.now() - WAIT.since >= 500) || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
 /* A TAP SHOWS AT ONCE, SAVED BEHIND IT (owner, 4 Dec): the screen changes on the tap and the save runs after; a save that fails puts the screen
    back (undo) and the one reply pill says "Didn't save · tap to retry", which runs the tap again (again). because: should.now+world (change takes time) */
 const SAVE = { again: null };
@@ -44,7 +44,7 @@ const saved_ = (p, o = {}) => Promise.resolve(p).then(r => { if (r && !r.error &
   .catch(() => { if (o.undo) o.undo(); SAVE.again = o.again || null; STORE.said = { w: 'didnt-save' }; waitPaint_(); return null; });
 function api(body) {
   if (!WAIT.asked) return apiSend_(body);
-  WAIT.n++; waitPaint_();
+  if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; waitPaint_(); setTimeout(waitPaint_, 500);
   return apiSend_(body).finally(() => { WAIT.n--; waitPaint_(); });
 }
 function apiSend_(body) {
