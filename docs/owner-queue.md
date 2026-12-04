@@ -152,6 +152,7 @@ Earlier ones all folded into the general rules of site.holds, site.form and keep
 - 4 Dec, should.once: one way to join: everyone signs up by the one sign-up; a teacher ticks Teacher and waits to be listed; no application, claim, invite or referral door; joining a lesson or family is being added to its set.
 - 4 Dec, should.once: "Add to Docket" for anything: one toggle on any thing puts it on the person's Docket, the one do-later list (items.gs `mode: docket`, a task with its `item_id`).
 - 4 Dec, should.once: messages are shared tasks: asking the keeper or a tutor is a task shared with them (in both Dockets); the raised-hand door is gone.
+- 4 Dec, should.once+site.form: one mark: the "@f." lettering (mark.svg, traced from the old icon, now attic/icon.png) is the path's root pill (inline, the pill's colour), the favicon, the Apple and manifest icons (tools/app-icons.js rasterizes it); no black-circle picture.
 - Each held by tools/one-way.js --prove.
 
 ## OPEN, in order (children's experience first)

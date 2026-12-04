@@ -1,50 +1,43 @@
 #!/usr/bin/env node
-/* @step fast — the tab and home-screen icons from icon.png on the --bg token: favicon, Apple's 180, the manifest's 192/512 any and maskable (owner, 1 Dec: no white corners) */
+/* @step fast — the tab and home-screen icons from mark.svg (the one mark, the "@f." lettering) on the --bg token: favicon, Apple's 180, the manifest's 192/512 any and maskable (owner, 1 Dec: no white corners) */
 /* @family. — tools/app-icons.js THE HOME-SCREEN ICONS, MADE FROM THE ONE LOGO (owner, 1 Dec: a black circle with white corners on the iPhone).
-   iOS and Android round an icon themselves, so each is a full-bleed square with no transparency: the logo (icon.png, the owner's file) laid
+   iOS and Android round an icon themselves, so each is a full-bleed square with no transparency: the mark (mark.svg, the owner's "@f." lettering, traced from his icon, now attic/icon.png) laid
    on the site's own background token (css/010-tokens.css `--bg`), then scaled (because: world:standards — the sizes Apple and the web manifest ask for):
      favicon.png             the tab's icon, 128 x 128
      icon-180.png            Apple's touch icon, 180 x 180, the logo edge to edge
      icon-192.png, icon-512.png            the manifest's `any` icons
      icon-192-maskable.png, icon-512-maskable.png  the manifest's `maskable` icons: the logo inside the spec's safe zone, a circle of 40% of
                              the size about the centre (W3C manifest, "icon masks"), so it is scaled to 80% and centred
-   and manifest.webmanifest's `icons` and `background_color` written from them. Plain node (zlib): no image library. Built on deploy. */
+   and manifest.webmanifest's `icons` and `background_color` written from them. Plain node (zlib): no image library; the mark rasterized here. Built on deploy. */
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const ROOT = path.join(__dirname, '..');
-const SRC = path.join(ROOT, 'icon.png');
+const SRC = path.join(ROOT, 'mark.svg');
 
 function crcTable() { const t = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return t; }
 const CRC = crcTable();
 const crc = b => { let c = -1; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
 
-/* READ an 8-bit, non-interlaced PNG (grey, RGB, RGBA, grey+alpha) to RGBA. */
-function readPng(buf) {
-  let p = 8, w = 0, h = 0, type = 0, depth = 0; const idat = [];
-  while (p < buf.length) {
-    const len = buf.readUInt32BE(p), name = buf.toString('ascii', p + 4, p + 8), data = buf.subarray(p + 8, p + 8 + len);
-    if (name === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); depth = data[8]; type = data[9]; if (data[12]) throw new Error('app-icons: an interlaced logo'); }
-    if (name === 'IDAT') idat.push(data);
-    p += 12 + len;
+/* READ THE MARK (mark.svg, the "@f." lettering): its viewBox and its one path, straight lines only (M, numbers, Z), filled even-odd. */
+function readMark(src) {
+  const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(src), d = /\sd="([^"]+)"/.exec(src);
+  if (!vb || !d || /[^MZ\d.\s-]/.test(d[1])) throw new Error('app-icons: mark.svg must be one path of M, numbers and Z');
+  const loops = d[1].split('M').filter(x => x.trim()).map(x => { const n = x.replace('Z', '').trim().split(/\s+/).map(Number), pts = [];
+    for (let i = 0; i < n.length; i += 2) pts.push([n[i], n[i + 1]]); return pts; });
+  return { w: +vb[1], h: +vb[2], loops };
+}
+/* COVERAGE of the mark, laid `inner` wide and centred in a square of `size`: 4 x 4 samples a pixel, even-odd. */
+function cover(M, size, inner) {
+  const SS = 4, k = inner / M.w, ox = (size - M.w * k) / 2, oy = (size - M.h * k) / 2, cov = new Float32Array(size * size);
+  const edges = []; M.loops.forEach(L => L.forEach((p, i) => { const q = L[(i + 1) % L.length]; if (p[1] !== q[1]) edges.push([p[0] * k + ox, p[1] * k + oy, q[0] * k + ox, q[1] * k + oy]); }));
+  for (let sy = 0; sy < size * SS; sy++) {
+    const y = (sy + 0.5) / SS, xs = [];
+    edges.forEach(([x0, y0, x1, y1]) => { if ((y0 <= y) !== (y1 <= y)) xs.push(x0 + (y - y0) * (x1 - x0) / (y1 - y0)); });
+    xs.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < xs.length; i += 2) for (let sx = Math.ceil(xs[i] * SS - 0.5); (sx + 0.5) / SS < xs[i + 1]; sx++) {
+      const px = Math.floor(sx / SS); if (px >= 0 && px < size) cov[Math.floor(sy / SS) * size + px] += 1 / (SS * SS); }
   }
-  if (depth !== 8 || [0, 2, 4, 6].indexOf(type) < 0) throw new Error('app-icons: the logo must be an 8-bit PNG (type ' + type + ', depth ' + depth + ')');
-  const ch = { 0: 1, 2: 3, 4: 2, 6: 4 }[type], raw = zlib.inflateSync(Buffer.concat(idat)), stride = w * ch, out = Buffer.alloc(w * h * 4);
-  let prev = Buffer.alloc(stride);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)], line = Buffer.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
-    for (let x = 0; x < stride; x++) {
-      const a = x >= ch ? line[x - ch] : 0, b = prev[x], c = x >= ch ? prev[x - ch] : 0;
-      const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
-      line[x] = (line[x] + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]) & 255;
-    }
-    for (let x = 0; x < w; x++) {
-      const s = line.subarray(x * ch, x * ch + ch), o = (y * w + x) * 4;
-      if (ch === 1) out.set([s[0], s[0], s[0], 255], o); else if (ch === 2) out.set([s[0], s[0], s[0], s[1]], o);
-      else if (ch === 3) out.set([s[0], s[1], s[2], 255], o); else out.set(s, o);
-    }
-    prev = line;
-  }
-  return { w, h, px: out };
+  return cov;
 }
 /* WRITE an RGB PNG (no alpha: an icon has none). */
 function writePng(w, h, rgb) {
@@ -60,25 +53,16 @@ function bgToken() {
   if (!m) throw new Error('app-icons: no hex --bg in css/010-tokens.css');
   return { hex: m[1].toLowerCase(), rgb: [1, 3, 5].map(i => parseInt(m[1].slice(i, i + 2), 16)) };
 }
-/* A SQUARE OF `size`, the logo at `scale` of it, centred, laid on the background: area-averaged (box filter) from the logo, alpha over bg. */
-function icon(L, bg, size, scale) {
-  const out = Buffer.alloc(size * size * 3), inner = size * scale, off = (size - inner) / 2, k = L.w / inner;
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    let r = 0, g = 0, b = 0, a = 0, n = 0;
-    const sx0 = (x - off) * k, sy0 = (y - off) * k, sx1 = sx0 + k, sy1 = sy0 + k;
-    for (let sy = Math.floor(sy0); sy < Math.ceil(sy1); sy++) for (let sx = Math.floor(sx0); sx < Math.ceil(sx1); sx++) {
-      n++; if (sx < 0 || sy < 0 || sx >= L.w || sy >= L.h) continue;
-      const o = (sy * L.w + sx) * 4, al = L.px[o + 3] / 255; r += L.px[o] * al; g += L.px[o + 1] * al; b += L.px[o + 2] * al; a += al;
-    }
-    const A = n ? a / n : 0, o = (y * size + x) * 3;
-    out[o] = Math.round((n ? r / n : 0) + bg[0] * (1 - A)); out[o + 1] = Math.round((n ? g / n : 0) + bg[1] * (1 - A)); out[o + 2] = Math.round((n ? b / n : 0) + bg[2] * (1 - A));
-  }
+/* A SQUARE OF `size`, the mark `scale` x 70% of it wide, centred, in white on the background. */
+function icon(M, bg, size, scale) {
+  const out = Buffer.alloc(size * size * 3), cov = cover(M, size, size * 0.7 * scale);
+  for (let i = 0; i < size * size; i++) { const c = Math.min(1, cov[i]); for (let j = 0; j < 3; j++) out[i * 3 + j] = Math.round(255 * c + bg[j] * (1 - c)); }
   return writePng(size, size, out);
 }
 const MADE = [['favicon.png', 128, 1, ''], ['icon-180.png', 180, 1, ''], ['icon-192.png', 192, 1, 'any'], ['icon-512.png', 512, 1, 'any'],
   ['icon-192-maskable.png', 192, 0.8, 'maskable'], ['icon-512-maskable.png', 512, 0.8, 'maskable']];
 function run() {
-  const L = readPng(fs.readFileSync(SRC)), bg = bgToken();
+  const svg = fs.readFileSync(SRC, 'utf8'), L = readMark(svg), bg = bgToken();
   MADE.forEach(([f, s, k]) => fs.writeFileSync(path.join(ROOT, f), icon(L, bg.rgb, s, k)));
   const mf = path.join(ROOT, 'manifest.webmanifest'), m = JSON.parse(fs.readFileSync(mf, 'utf8'));
   m.background_color = bg.hex;
@@ -90,8 +74,10 @@ function run() {
   let html = fs.readFileSync(ix, 'utf8');
   [['favicon', 'favicon.png'], ['favicon-ios', 'icon-180.png']].forEach(([id, f]) => {
     html = html.replace(new RegExp('(<link[^>]*id="' + id + '"[^>]*href=")[^"]*(")'), '$1' + f + '?v=' + hash(f) + '$2'); });
+  /* THE PATH'S ROOT PILL holds the same mark, inline, so it takes the pill's colour (fill="currentColor"); shell.js MARK_ reads it from here; one line high, as its own size (the pill's words are a line). */
+  html = html.replace(/(<span class="pill logo">)[\s\S]*?(<\/span>)/, '$1' + svg.trim().replace(/^<svg /, '<svg style="width: auto; height: var(--pill-line)" ') + '$2');
   fs.writeFileSync(ix, html);
-  console.log('app-icons: ' + MADE.map(x => x[0]).join(', ') + ' from icon.png on ' + bg.hex);
+  console.log('app-icons: ' + MADE.map(x => x[0]).join(', ') + ' from mark.svg on ' + bg.hex);
 }
 if (require.main === module) run();
-module.exports = { run, io: { reads: ['icon.png', 'css/010-tokens.css', 'manifest.webmanifest'], writes: ['favicon.png', 'index.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-192-maskable.png', 'icon-512-maskable.png', 'manifest.webmanifest'] } };
+module.exports = { run, io: { reads: ['mark.svg', 'css/010-tokens.css', 'manifest.webmanifest'], writes: ['favicon.png', 'index.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-192-maskable.png', 'icon-512-maskable.png', 'manifest.webmanifest'] } };
