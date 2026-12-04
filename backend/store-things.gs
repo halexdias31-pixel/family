@@ -6,7 +6,8 @@
 /* because: site.holds (each thing has words, the goal it is for, its set and a time) */
 const THINGS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
 /* THE KINDS MOVED SO FAR, one per PR; tools/things-prove.js checks no code reads their old place. */
-function thingsMove_() { return ['fav_link']; }
+/* because: site.holds (each thing the site holds, moved one kind at a time) */
+function thingsMove_() { return ['fav_link', 'venue', 'product', 'holiday', 'spotlight', 'favourite', 'qualification', 'record', 'report', 'booking', 'receipt', 'family_link', 'setting', 'price_rule', 'work_file', 'push_token', 'application', 'promo_code', 'exam', 'post', 'herd_question', 'room', 'comment', 'trip', 'answer', 'library_card', 'client_error', 'fact', 'partner', 'exercise', 'task', 'drive_area', 'archive', 'alert', 'song', 'media', 'film', 'hire']; }
 function thingsJob_(k) { return 'things-' + k; }
 let THINGS_ON_ = null;
 /* WHETHER A GROUP OF KINDS IS READ FROM THINGS: every one moved in the code and its move proven on the Ledger. */
@@ -63,11 +64,27 @@ function thingsFrom_(kind, t) {
   }
   return t.rows.filter(r => S(r.kind) === kind);
 }
-/* ONE ROW MADE IN THINGS FROM ITS ITEMS ROW (migrate_ `make`, after the backup holds it); the items row stays. */
+/* ONE ROW MADE IN THINGS FROM ITS ITEMS ROW (migrate_ `make`, after the backup holds it): held until thingsFlush_ writes the kind's rows at
+   once, so a move is one write (never half a kind); the items row stays. */
+const THINGS_BUF_ = {};
 function thingsMake_(kind, row) {
-  const img = storeImg_(TAB.things, [kind]), put = addRow(img, { id: S(row.id), kind: kind });
-  if (!put) return 'not added'; // because: should.safe (what is known, kept)
-  thingPut_(img, put, kind, thingJson_(row.data_1) || {});
-  if (img.kindOf) { img.kindOf[put._row - 2] = kind; img.loaded[put._row] = put; }
+  const c = thingCells_(thingShape_(kind), thingJson_(row.data_1) || {});
+  (THINGS_BUF_[kind] = THINGS_BUF_[kind] || []).push(THINGS_COLS.map(h => (h === 'id' ? S(row.id) : h === 'kind' ? kind : c[h])));
   return '';
+}
+/* THE KIND'S ROWS WRITTEN IN ONE GO (migrate_ `said`, after every make), in the tab's own column order. */
+function thingsFlush_(kind) {
+  const rows = THINGS_BUF_[kind] || [];
+  delete THINGS_BUF_[kind];
+  /* because: should.safe (what is known, kept) */
+  if (!rows.length) return 'nothing to copy';
+  const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
+  const at = THINGS_COLS.map(c => H.indexOf(c));
+  /* because: should.safe (a move that could lose data stops) */
+  if (at.some(x => x < 0)) throw new Error('the things tab lacks a column: nothing copied');
+  const out = rows.map(r => { const v = H.map(() => ''); at.forEach((c, i) => { v[c] = r[i]; }); return v; });
+  sh.getRange(sh.getLastRow() + 1, 1, out.length, H.length).setNumberFormat('@').setValues(out);
+  POST_WROTE = true;
+  clearCache();
+  return out.length + ' ' + kind + ' row(s) copied into things (items kept)';
 }
