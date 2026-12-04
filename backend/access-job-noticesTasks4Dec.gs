@@ -1,6 +1,6 @@
 /* NOTICES LIVE IN THE DOCKET (owner, 4 Dec): a notice is a shared task in the person's list, no separate notifications place. Each alert row
    kept before then is made the same notice as people.gs alert_ now makes: a task of the same id, its set the same person, in their `notices`
-   list, its words the alert's title and body, its day the alert's. The alert rows stay (nothing deleted). A migrate_ job (access-migrate.gs).
+   list, its words the title and body of the alert, its day the day of the alert. The alert rows stay (nothing deleted). A migrate_ job (access-migrate.gs).
    because: should.oneway+site.holds */
 /* the alert rows with no task of their id yet. */
 function noticesTasksTodo_() {
