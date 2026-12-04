@@ -76,12 +76,12 @@ const C = {
   'child-no-price': () => { const ctx = VM();
     return ctx.$(`(() => { const sent = [], bad = []; notify = (to, subj, body) => sent.push(body); deliver_ = () => {};
       const body = { subject: 'Zz', price: '4321', total: '4321', day: '2026-11-23', time: '10:00', venue: 'Online', weeks: '1', requestedTutor: 'P-T' };
-      const as = role => { sent.length = 0; findPerson = () => ({ person_id: 'P-1', role, first_name: 'Zz', last_name: 'Yy' }); lessonNotify_(body, 'P-1', 'J-1', true); return sent[0] || ''; };
+      const as = role => { sent.length = 0; findPerson = () => ({ person_id: 'P-1', role, parent_email: role === 'student' ? 'p@example.org' : '', first_name: 'Zz', last_name: 'Yy' }); lessonNotify_(body, 'P-1', 'J-1', true); return sent[0] || ''; };
       if (/4[,.]?321/.test(as('student'))) bad.push('lessonNotify_ tells a child the price');
       if (!/4[,.]?321/.test(as('client'))) bad.push('lessonNotify_ tells a grown-up no price either (the check sees nothing)');
       Object.keys(ITEM_KINDS.kinds).forEach(k => { const L = cardLetterOf_(k), all = cardLetterParts_(k); if (!all.some(p => /^money\\./.test(p))) return;
         const row = {}; all.forEach(p => (L.words[p].need || []).forEach(f => { row[f] = /^money\\./.test(p) ? '4321' : 'Zz'; }));
-        [{ kid: true }, { child: true }, { role: 'student' }, { roles: ['client', 'student'] }].forEach(see => {
+        [{ kid: true }, { child: true }].forEach(see => { /* the child flag the backend derives from relations (isChild_), never a role label */
           if (/4[,.]?321/.test(renderCard({ kind: k, inline: 'text', row, see }))) bad.push(k + ' card tells ' + JSON.stringify(see) + ' the price'); }); });
       return bad.join('; '); })()`); },
   /* lawful (gdpr-principles, storage limitation): backups and logs kept a set number of days and the nightly job reads it. */

@@ -95,7 +95,7 @@ function seenRequest(requestId) {
 function eventsForJob(jobId) {
   return read(TAB.events).rows
     .filter(r => S(r.job_id) === S(jobId))
-    .map(r => ({ at: fmtDate(r.at), actor: personNameOf_(r.actor), role: S(r.role),
+    .map(r => ({ at: fmtDate(r.at), actor: personNameOf_(r.actor), seat: S(r.role),
                  action: S(r.action), target: personNameOf_(r.target), message: S(r.message) }));
 }
 
@@ -107,13 +107,13 @@ function participantsOf(jobId) {
     const who = S(e.actor), act = S(e.action);
     if (!who) return;
     if (act === EV_CANCEL) { delete state[S(e.target) || who]; return; }
-    if (act === EV_BOOK) state[who] = { name: who, role: norm(e.role) === 'tutor' ? 'tutor' : 'client' };
+    if (act === EV_BOOK) state[who] = { name: who, seat: norm(e.seat) === 'tutor' ? 'tutor' : 'client' };
   });
   return Object.keys(state).map(k => state[k]);
 }
 
-function clientsIn(jobId) { return participantsOf(jobId).filter(p => p.role === 'client'); }
-function tutorsIn(jobId)  { return participantsOf(jobId).filter(p => p.role === 'tutor'); }
+function clientsIn(jobId) { return participantsOf(jobId).filter(p => p.seat === 'client'); }
+function tutorsIn(jobId)  { return participantsOf(jobId).filter(p => p.seat === 'tutor'); }
 
 /** Derived. A tutor is Confirmed once a client has accepted them. */
 function tutorStatusOf(jobId) {
@@ -822,7 +822,7 @@ function authWhoIs_(token) {
   if (!s || !s.id || N(s.until) < Date.now()) return null;
   const row = read(TAB.people).rows.find(x => S(x.person_id) === S(s.id)) || null;
   /* A ROLE THAT NEVER SIGNS IN (settings.json roles `signIn: false`, a contact): no token is ever theirs. */
-  return row && ROLES_.ids[mainRole(row)].signIn === false ? null : row;
+  return row && relationsOf_(row).signsIn === false ? null : row;
 }
 
 /* ---------- A PENDING ADDRESS PROVED BY ITS OWNER: CONFIRMED, AND THE LINK RETIRED § */

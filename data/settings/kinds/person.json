@@ -44,8 +44,7 @@
    "person_id"
   ],
   "kindBy": {
-   "column": "role",
-   "match": "tutor",
+   "relation": "teaches",
    "kind": "tutor"
   },
   "show": [

@@ -186,7 +186,7 @@ function postDeleteJob_(body, action, began) {
   /* ONE WITHDRAW EACH, in their own name, so the log says who left rather than that an admin
      did something unnamed to the roster. `message` is what makes it readable a year later. */
   before.forEach(pp => logEvent({
-    jobId, actor: pp.name, role: pp.role, action: EV_CANCEL,
+    jobId, actor: pp.name, role: pp.seat, action: EV_CANCEL,
     message: 'session ended' + (by ? ' by the business' : ''),
     requestId: S(body.requestId) ? S(body.requestId) + '-' + key(pp.name) : '',
   }));
