@@ -85,16 +85,19 @@ function answerEnds_(items, facet, endAt) {
    for them, it shows every choice. because: site.form+should.still */
 function nextFacets(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
+  /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: facets `under`); a parent that some things in view
+     answer and some do not is a choice too, since choosing it shows not all. because: site.form (every thing has one parent only; its address is its parents) */
+  const heads = new Set(facetOrder_().map(f => f.under).filter(Boolean));
   /* A FACET EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   const scan = full => facetOrder_().forEach(facet => {
-    if (asked.indexOf(facet.field) !== -1) return;
+    if (asked.indexOf(facet.field) !== -1 || (facet.under && asked.indexOf(facet.under) === -1)) return;
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
     /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
-    if (at.size < 2 || covered < 2 || (!full && covered < items.length) || facetWhy_(items, facet)) return;
+    if ((at.size < 2 && !(heads.has(facet.field) && covered < items.length)) || covered < 2 || (!full && covered < items.length) || facetWhy_(items, facet)) return;
     const vals = facetValues(items, facet); if (!vals.length) return;
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });

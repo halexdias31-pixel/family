@@ -200,7 +200,7 @@
   {"kind": "receipt", "notes": "its item map (ITEM_MAPS.booking): tags say what, who, when, rate, paid; a line says who and how much in all; then the receipt paper (bookingDoc_, a tool) laid out whole", "facts": true, "icon": "pound"},
   {"kind": "answer", "notes": "its own file writes it; findCard cuts it into the parts: as a question", "own": true},
   {"kind": "timeline", "notes": "its own file writes it; findCard cuts it into the parts: an era's events, a tile each", "facts": true, "icon": "line", "own": true},
-  {"kind": "bible", "notes": "its own file writes it; findCard cuts it into the parts: a verse (readingCard_)", "facts": true, "icon": "doc", "own": true},
+  {"kind": "libcard", "notes": "the Bible in the Library (kinds/libcard.json): a chapter, drawn by the one card rule, its verses its words", "icon": "doc"},
   {"kind": "talmud", "notes": "its own file writes it; findCard cuts it into the parts: a daf (readingCard_)", "facts": true, "icon": "doc", "own": true},
   {"kind": "quran", "notes": "its own file writes it; findCard cuts it into the parts: a verse (readingCard_)", "facts": true, "icon": "doc", "own": true},
   {"kind": "worktext", "notes": "its own file writes it; findCard cuts it into the parts: a chapter (readingCard_)", "facts": true, "icon": "doc", "own": true},
