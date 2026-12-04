@@ -279,6 +279,16 @@ function recordWrite_(t, row, what, fields) {
     ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
   } catch (err) { /* the record is extra; the write itself has landed */ }
 }
+/* A JOB'S RESULT IS A RECORD TOO (owner, 4 Dec): a one-off job proven (or failed) appends one events_log row: when, who `job`, kind `migrate`,
+   what `migrated` or `failed`, which job (its id), and its own words, so anyone who reads the Ledger sees what moved. because: site.holds */
+function recordJob_(id, what, said) {
+  try {
+    const ev = storeImg_(TAB.events_log, []);
+    if (!ev.sheet || ev.headers.indexOf('data') < 0) return;
+    const cells = { at: new Date(), who: 'job', kind: 'migrate', what: what, item: S(id), data: JSON.stringify({ said: S(said).slice(0, NOTE_MAX) }) };
+    ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
+  } catch (err) { /* the record is extra; the job's flag is set */ }
+}
 /* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the keeper, through the same write path a signed-in person uses, so each
    write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should.private+site.holds */
 function asKeeper_(fn) {
