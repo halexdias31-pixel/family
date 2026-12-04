@@ -3,7 +3,7 @@
    the work is the parent of the book and the book of the chapter (`under`), so a book is asked only once Bible is chosen; the books come in the
    work's own order (`at`), the chapters by number; choosing a book and a chapter keeps one thing, whose words hold every verse of it; js/view.js
    asks a part only under its parent, js/shell.js sorts by `at`, and the chosen thing carries the one Docket toggle. Each break is planted and must
-   be caught. because: site.form */
+   be caught: every thing has one parent. because: site.form */
 'use strict';
 const BR = require('../lib/bible-rows.js');
 const num = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
