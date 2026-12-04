@@ -114,7 +114,7 @@ function nextFacets(items) {
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
   const order = facetOrder_(), rank = f => order.indexOf(f) + (ROW_LAST_.test(f.field) ? order.length : 0);
-  const ok = [...by].filter(([f, v]) => !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field)) && v.length >= 2 && (v.length < items.length || ROW_LAST_.test(f.field)) && !v.some(x => ROW_NOT_.test(x)));
+  const ok = [...by].filter(([f, v]) => !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field)) && (v.length >= 2 || heads.has(f.field)) && (v.length < items.length || ROW_LAST_.test(f.field)) && !v.some(x => ROW_NOT_.test(x)));
   const best = ok.sort((a, b) => rank(a[0]) - rank(b[0]) || a[1].length - b[1].length)[0]; /* door order, then fewest choices. because: persons (find one by choosing, in turn, what it shares) */
   return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
 }
