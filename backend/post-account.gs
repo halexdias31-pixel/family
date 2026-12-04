@@ -616,11 +616,11 @@ function postSetMyRoles_(body, action, began) {
       + 'Ask @family. to change it. Nothing was changed.' });
   }
   const stuck = dropping.filter(x => x === 'tutor' || x === 'client')
-    .map(x => ({ seat: x, n: liveSeatsAs_(r, x).length })).filter(x => x.n);
+    .map(x => ({ role: x, n: liveSeatsAs_(r, x).length })).filter(x => x.n);
   if (stuck.length) {
     const s = stuck[0];
     return jsonOut({ error: 'You are in ' + s.n + (s.n === 1 ? ' session' : ' sessions') + ' as a '
-      + ROLE_LABEL[s.seat].toLowerCase() + ' that ' + (s.n === 1 ? 'has' : 'have')
+      + ROLE_LABEL[s.role].toLowerCase() + ' that ' + (s.n === 1 ? 'has' : 'have')
       + ' not finished. Leave ' + (s.n === 1 ? 'it' : 'them') + ', or ask @family. to hand '
       + (s.n === 1 ? 'it' : 'them') + ' over, first. Nothing was changed.' });
   }

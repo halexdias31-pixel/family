@@ -11,8 +11,8 @@ const READ = [
   /\.roles?\b[^;]*(?:kid|child|student|admin)/i                                /* a role word tested as a label */
 ];
 /* other senses, each named: a seat in one job (the events tab, and the event as logged), a job a tutor once held, a roster slot's seat,
-   a permissions.json row's tier. */
-const OTHER = [/\bseat:\s*S\(\w+\.role\)/, /\brole: S\(ev\.role\)/, /filter\(j => j\.role \|\| j\.where\)/, /\(o \|\| \{\}\)\.role/, /\bo\.role \|\| o\.where/, /\bsl\.role\b/, /\[r\.role\] = r\.allow/];
+   a permissions.json row's tier, a role id already derived by rolesOf (post-account's `stuck`). */
+const OTHER = [/\bseat:\s*S\(\w+\.role\)/, /\brole: S\(ev\.role\)/, /filter\(j => j\.role \|\| j\.where\)/, /\(o \|\| \{\}\)\.role/, /\bo\.role \|\| o\.where/, /\bsl\.role\b/, /\[r\.role\] = r\.allow/, /ROLE_LABEL\[s\.role\]/];
 const code = l => l.replace(/\/\/.*|\/\*.*?\*\//g, '');
 module.exports = {
   files: f => /^(js|backend)\/.*\.(js|gs)$/.test(f) && !SKIP.test(f),
