@@ -143,7 +143,7 @@ function run(ci) {
   try {
     const base = execSync('git merge-base HEAD origin/main', { cwd: ROOT }).toString().trim();
     execSync(`git worktree add --detach ${dir} ${base}`, { cwd: ROOT, stdio: 'ignore' });
-    ['tools/arbitrary-scan.js'].forEach(f => fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)));
+    ['tools/arbitrary-scan.js', 'tools/lib/one-settings.js'].forEach(f => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), path.join(dir, f)); });
     prior = +execSync('node tools/arbitrary-scan.js --count', { cwd: dir }).toString().trim().split('\n').pop();
   } finally { try { execSync(`git worktree remove --force ${dir}`, { cwd: ROOT, stdio: 'ignore' }); } catch (e) {} }
   if (prior != null && items.length > prior) { console.error(`arbitrary-scan: count rose ${prior} → ${items.length} (main → this tree); derive the new decision from its base fact`); process.exit(1); }
