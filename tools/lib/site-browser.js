@@ -35,14 +35,15 @@ function shaped(body, user) {
   return JSON.stringify(p);
 }
 /* EACH VIEWER'S OWN DOCKET AND THE LESSON THEY SHARE (backend postLessons_, docketImport): one lesson, tomorrow 18:00, the child P-E1 learning,
-   P002 teaching, P-E2 paying, the keeper in every set; a child is sent no price. One own task each. because: should.private+persons */
+   P002 teaching, P-E2 paying, the keeper in every set; a child is sent no price. One own task each. The keeper's own Docket stays empty here
+   (tools/tree-walk.js offers an empty own list; screen-walk's docket route gives him a lesson of his own). because: should.private+persons */
 function fixtureAnswer(q, user) {
-  if (!user) return null;
+  if (!user || user.rank === 'admin') return null;
   if (q.action === 'docketImport') return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }] }] } };
   if (q.action !== 'lessons') return null;
   const d = new Date(Date.now() + 864e5).toISOString().slice(0, 10), at = d + 'T18:00';
   const ls = { id: 'L-1', start: at, rrule: '', kind: 'lesson', minutes: 60, dates: [at], from: d, end: d, tutorId: 'P002', learnerId: 'P-E1',
-    learners: ['P-E1'], payerId: 'P-E2', subject: 'Maths', title: 'Lesson Maths', as: { admin: 'admin', tutor: 'tutor', client: 'family', student: 'self' }[user.role] };
+    learners: ['P-E1'], payerId: 'P-E2', subject: 'Maths', title: 'Lesson Maths', as: { tutor: 'tutor', client: 'family', student: 'self' }[user.role] };
   if (user.rank !== 'student') ls.agreement = { set: ['P-E2', 'P002'], perLessonPence: 3000 };
   return { success: true, lessons: [ls] };
 }
