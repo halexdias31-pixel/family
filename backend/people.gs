@@ -1125,8 +1125,7 @@ function pendingEmailOf_(r) { return addressPending_(r) ? S(r && r.email) : ''; 
 /* ---------- "OPEN THE LINK FIRST": THE ONE ANSWER TO A CHILD-BINDING ACTION FROM AN UNPROVED ADDRESS § */
 function confirmFirst_(r, then) {
   const at = S(r && r.email);
-  return { error: 'Open the link we emailed to ' + (at || 'your address') + ' first — then ' + then
-                  + '. "Send the link again" is on your card if it never came.',
+  return { error: text_('msg-open-the-link-we-emailed-to', { v1: (at || 'your address'), v2: then }),
            why: 'unconfirmed', pendingEmail: at };
 }
 

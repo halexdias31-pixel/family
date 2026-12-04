@@ -10,8 +10,7 @@ function postSavePerson_(body, field, value) {
   if (!r) return refuse_('err-person-not-found', 'not-found');
   if (t.headers.indexOf(field) < 0) {
     /* setCell returns false for a column that does not exist and says nothing. § */
-    return jsonOut({ error: 'The sheet has no `' + field + '` column. Open the site once as an admin — '
-      + 'nothing was saved.' });
+    return jsonOut({ error: text_('msg-the-sheet-has-no-column-open', { v1: field }) });
   }
   setCell(t, r, field, value);
   return jsonOut({ success: true });
@@ -39,7 +38,7 @@ function postMyProfile_(body, action, began) {
    `lensOpen` is admin-only in the permissions table; the gate refuses anybody else before this runs. */
 function postLensOpen_(body, action, began) {
   const me = findPerson('', S(body.personId));
-  if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: 'Only an admin can open somebody else\'s settings.' });
+  if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: text_('msg-only-an-admin-can-open-somebody') });
   const r = read(TAB.people).rows.find(x => S(x.person_id) === S(body.targetId));
   if (!r) return refuse_('err-no-that-person', 'not-found');
   /* NO SECRETS: the PIN, its hash and the session token are never in this shape (`profileOf_` sends the editable fields alone). */
@@ -470,7 +469,7 @@ function postSavePhoto_(body, action, began) {
   const r = findPerson(S(body.name), S(body.personId));
   if (!r) return refuse_('err-person-not-found', 'not-found');
   if (t.headers.indexOf('photo') < 0) {
-    return jsonOut({ error: 'The people tab has no `photo` column. Open the site once as an admin — nothing was saved.' });
+    return jsonOut({ error: text_('msg-the-people-tab-has-no-photo') });
   }
   if (body.remove === true || norm(body.remove) === 'true') {
     setCell(t, r, 'photo', '');
@@ -479,7 +478,7 @@ function postSavePhoto_(body, action, began) {
   /* ---------- OR ONE OF THE ELEVEN, CHOSEN IN THE GRID UNDER THE TILES § */
   if (body.choice !== undefined && S(body.choice).trim() !== '') {
     const choice = photoChoice_(body.choice);
-    if (!choice) return jsonOut({ error: 'That is not one of the pictures. Choose one from the grid, or a photo from your phone.' });
+    if (!choice) return jsonOut({ error: text_('msg-that-is-not-one-of-the') });
     setCell(t, r, 'photo', choice);
     return jsonOut({ success: true, photo: choice });
   }
@@ -493,8 +492,7 @@ function postSavePhoto_(body, action, began) {
   if (bytes > 5 * 1048576) return refuse_('err-picture-too-big', 'too-big');
   const folder = getPhotoFolder_();
   if (!folder) {
-    return jsonOut({ error: 'No folder for pictures. Add a row to the config tab: key '
-      + '`photos_folder` (or `posts_folder`), value the id from the folder URL.' });
+    return jsonOut({ error: text_('msg-no-folder-for-pictures-add-a') });
   }
   let url = '';
   try {
@@ -521,7 +519,7 @@ function propFolder_(prop, name) {
 function postPhotoFile_(body, action, began) {
   const r = findPerson(S(body.name), S(body.personId));
   if (!r) return refuse_('err-person-not-found', 'not-found');
-  if (!(hasRole(r, 'tutor') || whoMay_(r, 'admin'))) return jsonOut({ error: 'Only a tutor has extra photos.' });
+  if (!(hasRole(r, 'tutor') || whoMay_(r, 'admin'))) return jsonOut({ error: text_('msg-only-a-tutor-has-extra-photos') });
   const raw = S(body.data).trim();
   if (!/^data:image\/[\w.+-]+;base64,/i.test(raw)) return refuse_('err-not-a-picture', 'not-a-picture');
   if (Math.floor(raw.split(',')[1].length * 3 / 4) > PHOTO_FILE_MAX_BYTES) return refuse_('err-picture-too-big', 'too-big');
@@ -529,7 +527,7 @@ function postPhotoFile_(body, action, began) {
     const url = driveKeep_(propFolder_(PHOTO_FOLDER_PROP, PHOTO_FOLDER_NAME), raw, 'photo-' + (S(r.person_id) || 'tutor') + '-' + Date.now());
     return jsonOut({ success: true, url });
   } catch (err) {
-    return jsonOut({ error: 'Could not save the photo. ' + driveTrouble_(err, whoMay_(r, 'admin')) });
+    return jsonOut({ error: text_('msg-could-not-save-the-photo', { v1: driveTrouble_(err, whoMay_(r, 'admin')) })});
   }
 }
 function postVideoPart_(body, action, began) {
@@ -537,16 +535,16 @@ function postVideoPart_(body, action, began) {
   const r = findPerson(S(body.name), S(body.personId));
   if (!r) return refuse_('err-person-not-found', 'not-found');
   if (t.headers.indexOf('video_file') < 0) {
-    return jsonOut({ error: 'The people tab has no `video_file` column. Open the site once as an admin — nothing was saved.' });
+    return jsonOut({ error: text_('msg-the-people-tab-has-no-video') });
   }
-  if (!(hasRole(r, 'tutor') || whoMay_(r, 'admin'))) return jsonOut({ error: 'Only a tutor has an intro video.' });
+  if (!(hasRole(r, 'tutor') || whoMay_(r, 'admin'))) return jsonOut({ error: text_('msg-only-a-tutor-has-an-intro') });
   const old = S(r.video_file);
   /* THE OLD VIDEO IS KEPT, only no more linked (because: site.holds: what a person made is kept for all time). */
   if (body.remove === true || norm(body.remove) === 'true') { setCell(t, r, 'video_file', ''); return jsonOut({ success: true, videoFile: '' }); }
   const size = Math.floor(N(body.size)), part = Math.floor(N(body.part)), parts = Math.floor(N(body.parts));
   const mime = S(body.mime) || 'video/mp4';
-  if (!/^video\//i.test(mime)) return jsonOut({ error: 'That is not a video. Choose a video from your phone.' });
-  if (!(size > 0) || size > VIDEO_MAX_BYTES) return jsonOut({ error: 'A video can be 100 MB at most — trim it to about a minute.' });
+  if (!/^video\//i.test(mime)) return jsonOut({ error: text_('msg-that-is-not-a-video-choose') });
+  if (!(size > 0) || size > VIDEO_MAX_BYTES) return jsonOut({ error: text_('msg-a-video-can-be-100-mb') });
   const cache = CacheService.getScriptCache(), ck = 'vid:' + S(r.person_id) + ':' + S(body.upload).slice(0, TAG_MAX);
   const token = ScriptApp.getOAuthToken();
   let st = null;
@@ -558,25 +556,25 @@ function postVideoPart_(body, action, began) {
         headers: { Authorization: 'Bearer ' + token, 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
         payload: JSON.stringify({ name: 'intro-' + (S(r.person_id) || 'tutor') + '-' + Date.now(), parents: [videoFolder_().getId()] }) });
       const loc = (res.getAllHeaders() || {}).Location || (res.getAllHeaders() || {}).location;
-      if (!loc) return jsonOut({ error: 'Drive would not start the upload (' + res.getResponseCode() + '). Try again.' });
+      if (!loc) return jsonOut({ error: text_('msg-drive-would-not-start-the-upload', { v1: res.getResponseCode() }) });
       st = { url: String(loc), at: 0 };
     }
-    if (!st || !st.url) return jsonOut({ error: 'That upload was lost — choose the video again.' });
+    if (!st || !st.url) return jsonOut({ error: text_('msg-that-upload-was-lost-choose-the') });
     const bytes = Utilities.base64Decode(S(body.data));
     const end = st.at + bytes.length - 1;
     const res = UrlFetchApp.fetch(st.url, { method: 'put', muteHttpExceptions: true, payload: bytes,
       contentType: mime, headers: { 'Content-Range': 'bytes ' + st.at + '-' + end + '/' + size } });
     const code = res.getResponseCode();
     if (code === 308) { st.at = end + 1; cache.put(ck, JSON.stringify(st), 21600); return jsonOut({ success: true, part, parts, at: st.at }); }
-    if (code !== 200 && code !== 201) return jsonOut({ error: 'Drive refused part ' + (part + 1) + ' of ' + parts + ' (' + code + '). Try again.' });
+    if (code !== 200 && code !== 201) return jsonOut({ error: text_('msg-drive-refused-part-of-try-again', { v1: (part + 1), v2: parts, v3: code }) });
     cache.remove(ck);
     const id = S(JSON.parse(res.getContentText() || '{}').id);
-    if (!id) return jsonOut({ error: 'Drive kept the video but sent no id back. Try again.' });
+    if (!id) return jsonOut({ error: text_('msg-drive-kept-the-video-but-sent') });
     DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     setCell(t, r, 'video_file', id);
     return jsonOut({ success: true, done: true, videoFile: id });
   } catch (err) {
-    return jsonOut({ error: 'Could not save the video. ' + driveTrouble_(err, whoMay_(r, 'admin')) });
+    return jsonOut({ error: text_('msg-could-not-save-the-video', { v1: driveTrouble_(err, whoMay_(r, 'admin')) })});
   }
 }
 
@@ -586,20 +584,19 @@ function postSetMyRoles_(body, action, began) {
   const r = findPerson('', S(body.personId));
   if (!r) return refuse_('err-person-not-found', 'not-found');
   if (t.headers.indexOf('role') < 0) {
-    return jsonOut({ error: 'The people tab has no `role` column. Open the site once as an admin — nothing was saved.' });
+    return jsonOut({ error: text_('msg-the-people-tab-has-no-role') });
   }
   const asked = (Array.isArray(body.roles) ? body.roles : S(body.roles).split(','))
     .map(x => norm(x)).filter(Boolean).map(x => selfRoleAlias_(x) || ROLE_FROM_APP[x] || x);
   const stray = asked.filter(x => SELF_ROLES.indexOf(x) === -1);
   if (stray.indexOf('admin') !== -1) {
-    return jsonOut({ error: 'Admin is given by @family., not chosen here. Nothing was changed.' });
+    return jsonOut({ error: text_('msg-admin-is-given-by-family-not') });
   }
   if (stray.length) {
-    return jsonOut({ error: 'Only Tutor, Client and Student can be chosen here — not "'
-      + stray.join('", "') + '". Nothing was changed.' });
+    return jsonOut({ error: text_('msg-only-tutor-client-and-student-can', { v1: stray.join('", "') }) });
   }
   const want = SELF_ROLES.filter(x => asked.indexOf(x) !== -1);
-  if (!want.length) return jsonOut({ error: 'Keep at least one ticked.' });
+  if (!want.length) return jsonOut({ error: text_('msg-keep-at-least-one-ticked') });
 
   const had = selfRolesOf_(r);
   const adding = want.filter(x => had.indexOf(x) === -1);
@@ -609,21 +606,17 @@ function postSetMyRoles_(body, action, began) {
   /* THE CHILD'S ACCOUNT. Read as `actingRole_`, so a pending Tutor tick does not count as the
      adult role that would let Client through. */
   if (adding.indexOf('client') !== -1 && !iAmAdmin && actingRole_(r) === 'student') {
-    return jsonOut({ error: 'A student account cannot make itself a client (a parent or payer). '
-      + 'Ask @family. to change it. Nothing was changed.' });
+    return jsonOut({ error: text_('msg-a-student-account-cannot-make-itself') });
   }
   const stuck = dropping.filter(x => x === 'tutor' || x === 'client')
     .map(x => ({ role: x, n: liveSeatsAs_(r, x).length })).filter(x => x.n);
   if (stuck.length) {
     const s = stuck[0];
-    return jsonOut({ error: 'You are in ' + s.n + (s.n === 1 ? ' session' : ' sessions') + ' as a '
-      + ROLE_LABEL[s.role].toLowerCase() + ' that ' + (s.n === 1 ? 'has' : 'have')
-      + ' not finished. Leave ' + (s.n === 1 ? 'it' : 'them') + ', or ask @family. to hand '
-      + (s.n === 1 ? 'it' : 'them') + ' over, first. Nothing was changed.' });
+    return jsonOut({ error: text_('msg-you-are-in-as-a-that', { v1: s.n, v2: (s.n === 1 ? ' session' : ' sessions'), v3: ROLE_LABEL[s.role].toLowerCase(), v4: (s.n === 1 ? 'has' : 'have'), v5: (s.n === 1 ? 'it' : 'them'), v6: (s.n === 1 ? 'it' : 'them') }) });
   }
   /* STAFF ONLY BY APPLICATION (400): the Tutor tick is no longer a way in — "Apply to teach" on You is. */
   if (adding.indexOf('tutor') !== -1 && !iAmAdmin) {
-    return jsonOut({ error: 'Teaching here starts with an application — "Apply to teach" on You. Nothing was changed.', why: 'apply' });
+    return jsonOut({ error: text_('msg-teaching-here-starts-with-an-application'), why: 'apply' });
   }
 
   if (adding.length || dropping.length) {
@@ -660,9 +653,9 @@ function postDocketImport_(body, action, began) {
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its todoBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
   if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: todoBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()) });
   const lists = docketTidy_(body.lists);
-  if (!lists.length) return jsonOut({ error: 'No lists to import — nothing was saved.' });
+  if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
-  if (cell.length > DOCKET_CELL_MAX) return jsonOut({ error: 'Those lists are too long to keep in one place — nothing was saved.' });
+  if (cell.length > DOCKET_CELL_MAX) return jsonOut({ error: text_('msg-those-lists-are-too-long-to') });
   return postSavePerson_({ personId: target }, 'todo', cell);
 }
 

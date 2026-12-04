@@ -19,7 +19,7 @@ function postSetRoom_(body, action, began) {
   if (!j) return refuse_('err-no-session', 'not-found');
   /* A PERSON ROW HAS NO `name` CELL: who they are is `personDisplayName`, as the roster spells the tutor. */
   const teaches = participantsOf(S(j.job_id)).some(p2 => p2.seat === 'tutor' && key(p2.name) === key(personDisplayName(me)));
-  if (!rankAtLeast_(me, 'admin') && !teaches) return jsonOut({ error: 'Only an admin or the tutor can set the room.' });
+  if (!rankAtLeast_(me, 'admin') && !teaches) return jsonOut({ error: text_('msg-only-an-admin-or-the-tutor') });
   const roomNo = itemPut_('booking', j, { room: S(body.room).trim() });
   if (roomNo) return jsonOut({ error: roomNo });
   logEvent({ jobId: S(j.job_id), actor: personDisplayName(me), action: 'room', message: S(body.room).trim() });
@@ -79,7 +79,7 @@ function lessonKeep_(got, also) {
     clearCache();
     const busy = allLessons_().filter(x => S(x.ls.id) !== S(got.ls.id) && (S(x.ls.tutorId) === S(got.ls.tutorId) || S(x.ls.learnerId) === S(got.ls.learnerId))).map(x => x.ls);
     const clash = lessonClashPure_(got.ls.dates, got.ls.minutes, busy);
-    if (clash) return jsonOut({ error: 'That clashes with another lesson at ' + clash.replace('T', ' ') + '.', why: 'clash' });
+    if (clash) return jsonOut({ error: text_('msg-that-clashes-with-another-lesson-at', { v1: clash.replace('T', ' ') }), why: 'clash' });
     const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === S(got.learner.person_id));
     if (also) { const why = also(t); if (why) return jsonOut({ error: why }); }
     const why = lessonSave_(t, row, lessonsOfRow_(row).filter(x => S(x.id) !== S(got.ls.id)).concat([got.ls]));
@@ -118,7 +118,7 @@ function postMakeLesson_(body, action, began) {
   if (isChild_(me)) return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
   const items = docketItemsOf_(me), at = items.findIndex(x => x && (S(body.itemId) ? S(x.id) === S(body.itemId) : S(x.title) === S(body.title) && S(x.start) === S(body.start)));
   const it = at >= 0 ? items[at] : null;
-  if (!it || lsMin_(it.start) == null) return jsonOut({ error: 'Only an event on your Docket (one with a time) can be made a lesson.', why: 'not-an-event' });
+  if (!it || lsMin_(it.start) == null) return jsonOut({ error: text_('msg-only-an-event-on-your-docket'), why: 'not-an-event' });
   const ev = JSON.parse(JSON.stringify(it));
   if (!S(ev.id)) ev.id = newId_('L-');
   delete ev.done; delete ev.doneOn;
@@ -150,9 +150,9 @@ const lessonOpenAsk_ = body => !S(body.tutorId) && (!S(body.tutor) || /^(no pref
 /* --- A REQUEST WITH NO TUTOR NAMED (owner, 28 Nov): a signed-in family's answers go to the owner with their name and contact; the owner makes it a lesson. */
 function postLessonRequest_(body, action, began) {
   const name = S(body.guestName).slice(0, NAME_MAX), contact = S(body.guestContact).slice(0, LINE_MAX);
-  if (!name || !contact) return jsonOut({ error: 'Your name and a phone number or email, so we can reply.', why: 'no-contact' });
+  if (!name || !contact) return jsonOut({ error: text_('msg-your-name-and-a-phone-number'), why: 'no-contact' });
   const owner = ownerEmail_();
-  if (!owner) return jsonOut({ error: 'The request could not be sent: message us instead.' });
+  if (!owner) return jsonOut({ error: text_('msg-the-request-could-not-be-sent') });
   const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
     ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Last lesson', S(body.end)], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
     ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX)); // because: should.now (each line only as long as a person needs)
@@ -209,9 +209,9 @@ function postLessons_(body, action, began) {
 /* --- THE PAID TICK (owner, 28 Nov): per term, the owner's/an admin's private note that the family has paid (off the site); nobody else sees it. */
 function postLessonPaid_(body, action, began) {
   const me = findPerson('', S(body.personId));
-  if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: 'Only the owner ticks a lesson paid.', why: 'admin-only' });
+  if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: text_('msg-only-the-owner-ticks-a-lesson'), why: 'admin-only' });
   const term = S(body.term).slice(0, LINE_MAX);
-  if (!term) return jsonOut({ error: 'Which term?' });
+  if (!term) return jsonOut({ error: text_('msg-which-term') });
   let out = null;
   const early = withWriteLock_(() => {
     clearCache();
@@ -236,10 +236,10 @@ function postLessonPaid_(body, action, began) {
    lessons cell's `places`; lessons point to it. Same id (or name) replaces it. */
 function postPlaceSave_(body, action, began) {
   const me = findPerson('', S(body.personId));
-  if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: 'Only the owner keeps places.', why: 'admin-only' });
+  if (!me || !rankAtLeast_(me, 'admin')) return jsonOut({ error: text_('msg-only-the-owner-keeps-places'), why: 'admin-only' });
   const name = S(body.name).trim().slice(0, NAME_MAX);
-  if (!name) return jsonOut({ error: 'What is the place called?' });
-  if (S(body.meet) && !lessonMeet_(body.meet)) return jsonOut({ error: 'An online place takes a Google Meet link (https://meet.google.com/...).' });
+  if (!name) return jsonOut({ error: text_('msg-what-is-the-place-called') });
+  if (S(body.meet) && !lessonMeet_(body.meet)) return jsonOut({ error: text_('msg-an-online-place-takes-a-google') });
   let out = null;
   const early = withWriteLock_(() => {
     clearCache();
@@ -266,13 +266,13 @@ function postLessonSwap_(body, action, began) {
     const t = read(TAB.people), row = t.rows.find(r => lessonsOfRow_(r).some(x => S(x.id) === S(body.lessonId)));
     if (!row) return refuse_('err-no-lesson', 'not-found');
     const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId)), as = lessonViewAs_(me, ls);
-    if (as !== 'payer' && as !== 'admin') return jsonOut({ error: 'Only the family who pays, or the owner, can swap who comes.', why: 'not-yours' });
-    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' }); // because: should.true (no lesson at that minute)
-    if (lessonWhoPure_(ls, at).indexOf(out_) < 0) return jsonOut({ error: 'They are not coming to that lesson.' });
+    if (as !== 'payer' && as !== 'admin') return jsonOut({ error: text_('msg-only-the-family-who-pays-or'), why: 'not-yours' });
+    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: should.true (no lesson at that minute)
+    if (lessonWhoPure_(ls, at).indexOf(out_) < 0) return jsonOut({ error: text_('msg-they-are-not-coming-to-that') });
     /* A SIBLING, DERIVED (owner, 29 Nov): someone who shares a parent with the one swapped out (family_link, siblingsOf), never typed. */
     const kid = findPerson('', in_);
     if (!kid || !siblingsOf(out_).some(c => S(c.person_id) === in_) || (as !== 'admin' && !acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === in_)))
-      return jsonOut({ error: 'Swap in only a brother or sister of theirs.', why: 'not-yours' });
+      return jsonOut({ error: text_('msg-swap-in-only-a-brother-or'), why: 'not-yours' });
     const same = x => { const p = S(x).split('='); return !!p[2] && (S(p[1]) || S(p[0])).slice(0, ISO_MIN_LEN) === at && p[2].split('>')[0] === out_; }; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
     ls.moved = (Array.isArray(ls.moved) ? ls.moved : []).filter(x => !same(x)).concat([at + '=' + at + '=' + out_ + '>' + in_]);
     const why = lessonSave_(t, row, list);
@@ -294,14 +294,14 @@ function postLessonCame_(body, action, began) {
     const t = read(TAB.people), row = t.rows.find(r => lessonsOfRow_(r).some(x => S(x.id) === S(body.lessonId)));
     if (!row) return refuse_('err-no-lesson', 'not-found');
     const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId)), as = lessonViewAs_(me, ls);
-    if (ITEM_CELL_KINDS.lessons.viewers.came.indexOf(as) < 0) return jsonOut({ error: 'Only the family who pays, the tutor or the owner can say who came.', why: 'not-yours' });
-    if (!ls.varies) return jsonOut({ error: 'This lesson has the same learners every week.' });
-    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, ISO_MIN_LEN)).indexOf(at) < 0) return jsonOut({ error: 'There is no lesson then.' }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+    if (ITEM_CELL_KINDS.lessons.viewers.came.indexOf(as) < 0) return jsonOut({ error: text_('msg-only-the-family-who-pays-the'), why: 'not-yours' });
+    if (!ls.varies) return jsonOut({ error: text_('msg-this-lesson-has-the-same-learners') });
+    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, ISO_MIN_LEN)).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
     const full = Math.round(N(ls.minutes) || 60), may = lessonAllWhoPure_(ls), rec = {};
     const parts = S(body.came).split(',').map(x => x.trim()).filter(Boolean);
     for (const p of parts) { const m = /^([^:]+):(\d+)$/.exec(p);
-      if (!m || may.indexOf(m[1]) < 0) return jsonOut({ error: 'Only this lesson\'s learners can be marked.' });
-      if (+m[2] > full) return jsonOut({ error: 'Nobody comes for longer than the lesson.' });
+      if (!m || may.indexOf(m[1]) < 0) return jsonOut({ error: text_('msg-only-this-lesson-s-learners-can') });
+      if (+m[2] > full) return jsonOut({ error: text_('msg-nobody-comes-for-longer-than-the') });
       rec[m[1]] = +m[2]; }
     ls.came = Object.assign({}, ls.came && typeof ls.came === 'object' ? ls.came : {});
     if (parts.length) ls.came[at] = rec; else delete ls.came[at];
