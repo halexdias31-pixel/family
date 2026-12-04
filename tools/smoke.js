@@ -34,7 +34,7 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: '<p>Made-up question words</p>', answer: 'A' }; }); LEARN.flying.clear(); paint(); });
   await kid.waitForTimeout(800);
   for (let i = 0; i < 12 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff [data-do="answer-clear"]')))); i++) {
-    await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !/·/.test(b.textContent)); const has = new Set(learnRows_().filter(x => x.kind === 'question').map(x => String(x.paper_id))); const b2 = ['Answer', 'Maths'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b.find(x => has.has(x.dataset.v)) || b[0]; if (b2) b2.click(); });
+    await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !/·/.test(b.textContent) && !b.dataset.any); const has = new Set(learnRows_().filter(x => x.kind === 'question').map(x => String(x.paper_id))); const b2 = ['Answer', 'Maths'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b.find(x => has.has(x.dataset.v)) || b[0]; if (b2) b2.click(); });
     await kid.waitForTimeout(800); await words(); await kid.waitForTimeout(300); }
   const q = await kid.evaluate(() => (document.querySelector('#s-stuff [data-do="answer-clear"]') || { dataset: {} }).dataset.item || '');
   if (q !== 'answer') bad.push('Learn: no question painted with the item pill (data-item="answer"), got ' + JSON.stringify(q));
