@@ -313,7 +313,7 @@ function dkPillText_(it, now, names) {
 /* SENTENCE CASE (site.form): a line in capitals reads as a sentence, its first letter capital. */
 const dkSentence_ = l => { l = String(l || '').trim(); if (/[A-Z]{2}/.test(l) && l === l.toUpperCase()) l = l.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
 /* EVERY N PARTS, SAID AS A VALUE (owner, 4 Dec: "every part", never "every 1"). because: should.word */
-const dkEverySay_ = v => { const n = Math.floor(+v), L = DK_CYCLE.length || 1; return n === 1 ? 'every part' : n === L ? 'every day' : n === 7 * L ? 'every week' : n % L === 0 ? 'every ' + (n / L) + ' days' : 'every ' + n + ' parts'; };
+const dkEverySay_ = v => { /* because: site.holds+persons (each person's thing, its words and time) */ const n = Math.floor(+v), L = DK_CYCLE.length || 1; return n === 1 ? 'every part' : n === L ? 'every day' : n === 7 * L ? 'every week' : n % L === 0 ? 'every ' + (n / L) + ' days' : 'every ' + n + ' parts'; };
 /* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its fields into each step; dkUnparent_ drops it and
    the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
 const DK_COPY_ = ['doneOn', 'marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
@@ -322,7 +322,7 @@ function dkUnparent_(items) {
   const L = (Array.isArray(items) ? items : []).map(x => (x && typeof x === 'object' ? Object.assign({}, x, typeof x.title === 'string' ? { title: x.title.replace(/ — before [^\n]*$/, '') } : {}) : x)), out = [];
   for (let i = 0; i < L.length; i++) { const x = L[i], b = x && typeof x === 'object' && DK_COPY_.some(f => x[f] != null) ? dkBare_(x) : null; let j = i + 1;
     while (b && j < L.length && L[j] && dkBare_(L[j]) === b) j++;
-    if (b && j - i > 2 && !/\n/.test(String(x.title || ''))) { L.slice(i + 1, j).forEach(y => { DK_COPY_.forEach(f => delete y[f]); out.push(y); }); i = j - 1; } else out.push(x); }
+    if (b && j - i > 2 && !/\n/.test(String(x.title || ''))) { /* a parent and two steps or more. because: site.holds+persons (each person's thing, its words and time) */ L.slice(i + 1, j).forEach(y => { DK_COPY_.forEach(f => delete y[f]); out.push(y); }); i = j - 1; } else out.push(x); }
   return out;
 }
 /* ONE ORDER (owner, 3 Dec): tasks with a fixed time at their time; the rest in the person's own order (as stored). Those whose time has come

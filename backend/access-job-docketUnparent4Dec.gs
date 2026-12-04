@@ -1,5 +1,5 @@
 /* NO PARENT, NO COPIES, NO ORDERING KEYS AS WORDS (owner, 4 Dec): the owner's todo cell with each leftover parent task gone, the fields the old
-   flatten copied from it out of each step, and " — before …" out of every task's words (js/shared-time.js dkUnparent_). Backup tab first, read
+   flatten copied from it out of each step, and each ordering key out of every task's words (js/shared-time.js dkUnparent_). Backup tab first, read
    back; the cell read back; nothing left is "nothing to do". because: should.once+persons */
 const dkParented_ = g => !!(g && Array.isArray(g.lists) && g.lists.some(L => L && Array.isArray(L.items) && JSON.stringify(dkUnparent_(L.items)) !== JSON.stringify(L.items)));
 function proofDocketUnparent_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }

@@ -11,10 +11,10 @@
   {"name":"dk-mk","kinds":["docket-line"],"icon":"join","label":"Make it a lesson","cls":"dk-mklesson","audience":["grownUp"],"data":{"at":"at"}}
  ],
  "facets": [
-  {"field": "toolName", "label": "which-tool", "read": {"by": "fn", "col": "toolNameOf_", "choose": true}, "sort_order": 20.4, "note": "under Tools (owner, 20 Nov): each tool its own tag — a widget by its name, any other kind there by its label (Docket, Foods); asked however lopsided", "active": true},
-  {"field": "dkPart", "label": "dk-part", "read": {"by": "fn", "col": "dkFacet_.part"}, "sort_order": 20.5, "note": "THE DOCKET NARROWS (owner, 4 Dec; axioms site.form): by day part, kind and done, each read from the task (js/learn.js dkFacet_)", "active": true},
-  {"field": "dkKind", "label": "dk-kind", "read": {"by": "fn", "col": "dkFacet_.kind"}, "sort_order": 20.6, "active": true},
-  {"field": "dkDone", "label": "done", "read": {"by": "fn", "col": "dkFacet_.done"}, "sort_order": 20.7, "active": true}
+  {"field": "toolName", "because": "site.form", "label": "which-tool", "read": {"by": "fn", "col": "toolNameOf_", "choose": true}, "sort_order": 20.4, "note": "under Tools (owner, 20 Nov): each tool its own tag — a widget by its name, any other kind there by its label (Docket, Foods); asked however lopsided", "active": true},
+  {"field": "dkPart", "because": "site.form", "label": "dk-part", "read": {"by": "fn", "col": "dkFacet_.part"}, "sort_order": 20.5, "note": "THE DOCKET NARROWS (owner, 4 Dec; axioms site.form): by day part, kind and done, each read from the task (js/learn.js dkFacet_)", "active": true},
+  {"field": "dkKind", "because": "site.form", "label": "dk-kind", "read": {"by": "fn", "col": "dkFacet_.kind"}, "sort_order": 20.6, "active": true},
+  {"field": "dkDone", "because": "site.form", "label": "done", "read": {"by": "fn", "col": "dkFacet_.done"}, "sort_order": 20.7, "active": true}
  ],
  "shape": "Card",
  "bodyAs": "item",

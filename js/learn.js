@@ -311,7 +311,7 @@ function dkChapterOf_(file, c) {
   const F = DK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
   if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.book || '') + ' ' + c, text: L[c - 1].map((v, i) => dkWords_((i + 1) + ' ' + v)).join(' ') };
   const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
-  return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(dkWords_).join('\n') : '' }; /* its own paragraphs (owner, 4 Dec). */
+  return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(dkWords_).join('\n') : '' }; /* its own paragraphs (owner, 4 Dec). because: persons (a person reads best in their own language) */
 }
 /* A READING TASK'S TEXT (owner, 3 Dec: a task has no parts): each passage its tracks give for the block now, its place then its words, in one
    text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.once */
@@ -337,9 +337,9 @@ function dkReadText_(x) {
    answer. because: site.form+persons+should.still */
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part, kind and done), read from the task itself. because: site.form+persons */
 const dkFacet_ = x => { if (!dkListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? DK_CYCLE.filter(c => c <= tm).length : 0;
-  return { part: dkRep_(x) && !n ? dkSentence_(dkEverySay_(dkEvery_(x))) : n ? 'From ' + DK_CYCLE[n - 1] : 'Any time',
-    kind: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'Lesson' : x.start || x.rrule ? 'Event' : 'Task',
-    done: LEARN.tried[learnKeyOf_(x)] ? 'Done' : 'To do' }; };
+  return { part: dkRep_(x) && !n ? dkSentence_(dkEverySay_(dkEvery_(x))) : n ? text_('dk-from', { at: DK_CYCLE[n - 1] }) : text_('dk-any-time'),
+    kind: text_((Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task'),
+    done: text_(LEARN.tried[learnKeyOf_(x)] ? 'done' : 'dk-to-do') }; }; /* because: site.holds+persons (each person's thing, its words and time) */
 const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 /* THE KEY A TAP SAID, per task, so a no-end task stays filled after its key moves on, until tapped again. */
 const DK_HOLD = {};
