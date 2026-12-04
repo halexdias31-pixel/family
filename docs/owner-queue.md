@@ -120,7 +120,12 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - 4 Dec, site.form: a place a person makes marks in is a pill as large as their marks need; marks made to help a person know a thing are in a pill (css/020-base.css one pill rule; tools/css-rules.js `not the one pill`).
 
 - 4 Dec, site.form (visual sweep): a pill keeps its shape when its words grow (--pill is half a one-line pill: round ends at 390 and 1280; tools/css-rules.js `a second pill end`); each number in a pill has as large an area as every other (tabular figures in the one pill rule; `a second figure width`).
-## Patches to unify
+## Patches to unify (4 Dec, every decision in the facts)
+- keeper: anyone not known to be an adult is not in the set of money; carers are adults.
+- site: each Docket item its own task and pill; typed parts entered by picking; repeat every N day parts; a list shows its next item; one task order (time, then the person's order); the keeper in every lesson's set; the Docket pill always in the row.
+- site: "doesn't matter" in every facet row; no animation or sound; one way to show a name; "…" the only loading look; Enter sends, no autocorrect; a paragraph per pill; no "new" badges or counts, one order per row.
+- site: every answer typed in the one pill (choices by their letter/number/name); marks as "2 of 3" then the mark scheme; answers reached only through the learner.
+- site: the screen a pure function of address and data, redrawn whole, shown only when loaded (no layout shift); offline shows the last screen read-only; one site version, switching on the next tap.
 - 4 Dec, site.form, render patches to unify (owner-approved, nineteen):
   1. one maker of pills (view.js pill_; tools/checks/one-pill.js)
   2. one screen layout: path, one row, the thing's parts (view.js screen_; tools/checks/one-screen.js)
@@ -141,6 +146,7 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
   17. one order of a thing's parts: words, fields, own parts, last part
   18. one reply per action, cleared on the next tap
   19. nothing here is no words: an empty result is the path alone
+
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
