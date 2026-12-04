@@ -238,6 +238,8 @@ node check/digest-dry.js --sheets s.json --week 2026-10-18 --out /tmp/sunday   #
 - `.github/workflows/shape.yml` runs it daily (04:17 UTC) and keeps it as the **`shape` artifact** (7 days).
 - `checks.yml` job `real-shape` downloads the newest (else makes one), builds with the real papers and runs `tools/screen-walk.js`
   with `SITE_PAYLOAD` pointing at it (`tools/lib/site-browser.js` reads it in place of the fixture). It does not block a merge yet.
+- After each deploy, `tools/live-check.js` (pages.yml) makes a fresh shape from live and walks every screen on it over the
+  deployed build; any broken rule turns the deploy run red. No test keeper account's credentials exist in CI, so it signs in with the fixture's accounts.
 
 ### CI, quick mode and the live smoke test (780)
 
