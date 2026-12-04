@@ -3,6 +3,9 @@
    says its source. because: persons (a person sees clearly only what is large enough) */
 
 *, *::before, *::after { box-sizing: border-box; }
+/* ONE GAP (owner, 4 Dec): one same space, --near, between every pill and every row, sideways and down; no element keeps a margin of its own. tools/css-rules.js `a second gap`. because: site.form */
+* { margin: 0; }
+[hidden] { display: none !important; } /* a hidden pill is not drawn (the second "@f." touched the first). because: site.form */
 /* ONE FACE, AND NOTHING WIDER THAN THE COLUMN: code reads in the same face as all else, and its lines wrap (no sideways scroll). because: site.form */
 pre { white-space: pre-wrap; }
 
@@ -29,13 +32,13 @@ img { max-width: 100%; height: auto; } /* a picture never wider than the column.
 p { margin: 0 0 var(--near); }
 
 /* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: persons (a person notices only a few things at once) */
-.card { margin: 0 0 var(--far); }
+.card { margin: 0 0 var(--near); }
 .card > :last-child { margin-bottom: 0; }
 /* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should.now (a person sees clearly only what is large enough) */
 .fig svg { max-width: 100%; height: auto; }
 
 /* THE MENU ROW: chips side by side, wrapping, a fingertip apart so no tap lands on the neighbour. because: persons (a person touches with a fingertip of a certain area) */
-.chips, .sign-row, .sign-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--apart); }
+.chips, .sign-row, .sign-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--near); }
 .chips > *, .sign-row > *, .sign-keys > * { min-width: 0; }
 /* ONE LEFT EDGE: a word to press keeps its fingertip padding, but the row is pulled back by that padding so its words start where the column's text starts; the padding alone keeps neighbours a fingertip apart. because: persons */
 /* ROWS OF PILLS, a gap apart; the row's text starts on the column's edge. because: word:fingertip */
@@ -55,6 +58,8 @@ button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, 
   /* A CHOICE IS A PILL: seen as one thing by a thin edge at the edge contrast, the edge marking the area a fingertip covers, its ends fully
      round as a fingertip's contact is (half the target's height); words clear of the curve. because: word:clearly, word:fingertip, world:touch */
   padding: var(--near) var(--pill-side);
+  /* ONE LINE HEIGHT (owner, 4 Dec): a one-line pill is a fingertip tall, its words one line of the pill's line; a longer one grows by whole lines. because: site.form */
+  line-height: var(--pill-line);
   border: var(--hair) solid var(--edge); border-radius: var(--pill); background: none; color: var(--act);
   text-decoration: none;
 }
@@ -75,7 +80,7 @@ button:disabled, [aria-disabled="true"] { color: var(--act); cursor: default; }
 :focus-visible { outline: var(--ring) solid var(--act); outline-offset: var(--ring); }
 
 /* AN ACT OR A NEW RECORD (shown once chosen): its fields one under another. because: persons */
-form.act { display: grid; gap: var(--near); margin: 0 0 var(--apart); }
+form.act { display: grid; gap: var(--near); margin: 0 0 var(--near); }
 form.act > * { min-width: 0; }
 label { display: grid; gap: var(--near); }
 /* A FIELD SAYS WHAT IT IS FOR in a word before it (a placeholder is not seen once typed in). because: word:clearly */
@@ -93,4 +98,4 @@ cite, [lang$="-Latn"] { font-style: italic; }
 /* ONE ALIGNMENT (owner, 4 Dec): everything starts at the left edge; nothing is centred. because: site.form */
 * { text-align: start; }
 /* ONE SCROLL (owner, 4 Dec): the page scrolls down only, and the path (the first row) stays at the top, so a person always sees where they are; nothing else stays. because: site.form */
-#s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: var(--near) 0; margin: 0; }
+#s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: 0 0 var(--near); margin: 0; }

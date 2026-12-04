@@ -45,6 +45,7 @@ function remOf(v, d = 0) {
   return NaN;
 }
 const huge = v => { const r = remOf(v.split(/\s+/)[0]); return r > 4; };
+const shapedOne = r => r.decls.some(d => d.p === 'border-radius' && !d.ok);
 function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   READ = read; TOK = null;
   const found = [];
@@ -116,6 +117,16 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     if ((/^(text-align|justify-content|justify-items|justify-self|place-content|place-items|place-self|align-self|text-align-last)$/.test(d.p) && /center|right|end\b/.test(d.v) && !/flex-start|start/.test(d.v)) || (/^margin(-left|-inline-start|-inline)?$/.test(d.p) && /\bauto\b/.test(d.v) && !/^body$/.test(r.sel.trim()))) say(r, 'not at the left', d);
     if (d.p === 'position' && /sticky|fixed/.test(d.v) && r.sel.trim() !== '#s-stuff > p.chips:first-child') say(r, 'stays put', d);
     if (d.p === 'font-style' && /italic|oblique/.test(d.v) && !r.sel.split(',').every(x => /^(cite|\[lang\$="-Latn"\])$/.test(x.trim()))) say(r, 'a second slant', d); }));
+  /* ONE GAP, ONE PAGE WIDTH, ONE LINE HEIGHT (owner, 4 Dec): how every person sees each pill the site shows. because: site.form
+     a second gap          a margin or gap other than 0 or --near (the body's auto centring apart)
+     a second page width   the column (--measure) a phone's width in CSS px (320-430), the body held to it
+     a second line height  a line-height but the one pill rule's var(--pill-line), or that rule without it */
+  all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
+    if (/^(margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && !(/^body$/.test(r.sel.trim()) && d.p === 'margin') && d.v.split(/\s+/).some(x => !/^(0|var\(--near\)|!important)$/.test(x))) say(r, 'a second gap', d);
+    if (/^body$/.test(r.sel.trim()) && /^(max-)?(width|inline-size)$/.test(d.p) && d.v !== 'var(--measure)') say(r, 'a second page width', d);
+    if (d.p === 'line-height' && !(d.v === 'var(--pill-line)' && shapedOne(r))) say(r, 'a second line height', d); }));
+  { const m = /^(\d+)px$/.exec(String(tokens()['--measure'] || '').trim()); if (!m || +m[1] < 320 || +m[1] > 430) say({ file: 'css/010-tokens.css', line: 0, sel: ':root' }, 'a second page width', { p: '--measure', v: String(tokens()['--measure']) }); }
+  { const one = all.filter(r => r.decls.some(d => d.p === 'border-radius' && !d.ok)); if (one.length === 1 && !one[0].decls.some(d => d.p === 'line-height' && d.v === 'var(--pill-line)')) say(one[0], 'a second line height', { p: 'line-height', v: 'missing on the one pill rule' }); }
   /* EVERY THING SEEN IS THE ONE PILL (owner, 4 Dec: "why is writing my name in a rectangle?"): the one shaped rule draws each kind a person sees,
      the place they type in (input, textarea: every one the front end writes), the words they read (.words), a figure (figure) and the drawing
      surface (.ans-draw) with the choices; and no other rule gives any of them its own edge, ends, padding or fill (only the chosen fill). because: site.form */
@@ -245,7 +256,8 @@ if (require.main === module && process.argv.includes('--prove')) {
     'sideways scroll': '.x { overflow-x: auto; }', 'an icon': '.x::before { content: "\\2713"; }',
     'not the one pill': '.sign-box, input { border: 2px solid var(--act); padding: 0 var(--near); }',
     'a second scheme': '@media (prefers-color-scheme: light) { :root { --bg: #fff; } }', 'not at the left': '.x { text-align: center; }',
-    'stays put': '.x { position: fixed; }', 'a second slant': 'em { font-style: italic; }', 'a second weight of word': 'b { font-weight: bold; }' };
+    'stays put': '.x { position: fixed; }', 'a second slant': 'em { font-style: italic; }', 'a second weight of word': 'b { font-weight: bold; }',
+    'a second gap': '.x { margin: 0 0 var(--far); }', 'a second line height': '.x { line-height: 1.2; }', 'a second page width': 'body { max-width: 70ch; }' };
   const base = f => fs.readFileSync(path.join(DIR, f), 'utf8');
   Object.keys(PLANT).forEach(k => { const got = check(f => base(f) + (f === '020-base.css' ? '\n' + PLANT[k] + '\n' : '')).some(x => x.rule === k);
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
