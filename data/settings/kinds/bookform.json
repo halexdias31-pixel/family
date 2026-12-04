@@ -2,8 +2,7 @@
  "is": "record",
  "source": "the booking form (js/book-*.js)",
  "find": {
-  "label": "booking-form",
-  "draw": "none"
+  "label": "booking-form"
  },
  "audience": ["anyone"],
  "forms": {

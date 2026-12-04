@@ -48,7 +48,6 @@
  },
  "find": {
   "label": "staff",
-  "draw": "findTutorCard_",
   "facets": [
    "forLabel",
    "kindLabel",

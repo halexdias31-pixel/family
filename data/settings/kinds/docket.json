@@ -303,7 +303,6 @@
  "source": "the owner's Docket (owner, 20 Nov; one list, names only, 25 Nov night): their own `todo` cell, read by js/map.js dkItems_ as one card, drawn by dkCard_ like Google Tasks: each item one line, its tick and title, in the plan's order (dkSort_, owner 27 Nov: what can start now, wake items first on waking, a deadline waiting would miss, the unattended longest first, then by place, home first and out last, fewest minutes first; then what cannot yet, each saying when); a tapped line shows only Edit (its name) and Delete; a quick add at the foot (rules.json 1.82)",
  "find": {
   "label": "docket",
-  "draw": "dkCard_",
   "facets": [
    "forLabel",
    "kindLabel",
