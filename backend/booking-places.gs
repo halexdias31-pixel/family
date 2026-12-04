@@ -1,14 +1,8 @@
-/* EVERY PLACE ON THE SITE (each lessons cell's `places`). */
-function allPlaces_() {
-  const out = [];
-  read(TAB.people).rows.forEach(r => { let c = null; try { c = JSON.parse(S(r.lessons)); } catch (e) { c = null; } if (c && Array.isArray(c.places)) c.places.forEach(p => out.push(p)); });
-  return out;
-}
 /* GETTING THERE IS WORKED OUT, NEVER TYPED (owner, 29 Nov): a place's lead (minutes to get there: "leave by" on the Docket, and when a
    commitment climbs, js/map.js dkSort_) is the route's minutes from the ORIGIN, the place of the event just before it that day (a lesson, or a
    Docket event with a placeId), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
    Online is 0; no address, or no route found, is routeUnknownPure_ (below). Each origin>destination pair's minutes are kept
-   in the owner's lessons cell (`routes`), keyed by the two addresses as written, so the Maps service is asked only when an address changes
+   in the site's route cache (store-lessons.gs routesOf_), keyed by the two addresses as written, so the Maps service is asked only when an address changes
    (fixed per pair, not live traffic); a pair with no route is kept as { none: '<day asked>' } (unknown) and asked again on a later day, at most
    once a day per pair (owner, 29 Nov: a failed lookup is retried; a bare null from before is asked again).
    tools/place-lead.js checks it. */
@@ -20,7 +14,8 @@ const routeUnknownPure_ = R => Object.keys(R || {}).reduce((n, k) => (typeof R[k
 const travelModeField_ = () => ITEM_STORE_KINDS.kinds.person.fields.travel_mode;
 const travelModePure_ = v => { const m = S(v).trim().toLowerCase(), F = travelModeField_(); return F.options.indexOf(m) >= 0 ? m : F.def; };
 const placeWherePure_ = p => [S(p && p.address), S(p && p.postcode)].map(x => x.trim()).filter(Boolean).join(', ');
-const placeOnlinePure_ = p => !!p && (!!S(p.meet) || /^online$/i.test(S(p.name).trim()));
+/* ONLINE IS A PLACE WITH A MEET LINK, never a name (owner, 4 Dec). */
+const placeOnlinePure_ = p => !!p && !!S(p.meet);
 const routeKeyPure_ = (mode, from, to) => [mode, from, to].map(x => S(x).trim().toLowerCase().replace(/\s+/g, ' ')).join('|');
 /* `events` [{ key, at ('yyyy-mm-ddThh:mm'), place }], `home` an address, `routes` the cache, `ask(from, to, mode)` minutes or null.
    { leads: { key: minutes }, routes (a copy, with what was asked), asked (how many pairs were asked) }. Pure but for `ask`. */
@@ -56,9 +51,8 @@ function mapsMinutes_(from, to, mode) {
 }
 /* THE OWNER WHOSE PLACES THESE ARE: the row whose lessons cell keeps places (else the site's owner); their home, mode and cached routes. */
 function routeOwner_() {
-  const cell = r => { try { return JSON.parse(S(r && r.lessons)) || {}; } catch (e) { return {}; } }, R = read(TAB.people).rows;
-  const row = R.find(r => Array.isArray(cell(r).places) && cell(r).places.length) || R.find(r => isOwner_(r)) || null;
-  return row ? { row, home: placeWherePure_(row), mode: travelModePure_(row.travel_mode), routes: cell(row).routes || {} } : null;
+  const R = read(TAB.people).rows, row = R.find(r => isOwner_(r)) || null;
+  return row ? { row, home: placeWherePure_(row), mode: travelModePure_(row.travel_mode), routes: routesOf_(row) } : null;
 }
 /* THE LEADS FOR THESE EVENTS, any new pair asked once and kept in the owner's cell. */
 function placeLeads_(events) {
@@ -67,8 +61,7 @@ function placeLeads_(events) {
   const r = placeLeadsPure_(events, o.home, o.mode, o.routes, mapsMinutes_);
   if (r.asked) withWriteLock_(() => {
     clearCache();
-    const t = read(TAB.people), row = t.rows.find(x => S(x.person_id) === S(o.row.person_id));
-    if (row) lessonSave_(t, row, lessonsOfRow_(row), null, r.routes);
+    routesPut_(o.row, r.routes);
   }, { wait: 5000, busy: () => null });
   return r.leads;
 }

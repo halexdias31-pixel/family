@@ -451,11 +451,6 @@ function placeFindPure_(places, id, name) {
   const L = Array.isArray(places) ? places : [], k = v => S(v).trim().toLowerCase();
   return L.find(p => S(id) && S(p.id) === S(id)) || L.find(p => k(name) && k(p.name) === k(name)) || null;
 }
-/* A PERSON'S LESSONS CELL, read; never throws. */
-function lessonsOfRow_(r) {
-  let got = null; try { got = JSON.parse(S(r && r.lessons)); } catch (e) { got = null; }
-  return got && Array.isArray(got.lessons) ? got.lessons : [];
-}
 /* HOW `viewer` STANDS TO A LESSON: payer (or a parent of the learner), learner (an adult), child (the learner, a child), admin, tutor, or ''. */
 function lessonViewAs_(viewer, ls) {
   if (!viewer || !ls) return '';
@@ -467,13 +462,6 @@ function lessonViewAs_(viewer, ls) {
   if (id && lessonAllWhoPure_(ls).some(l => acceptedParents(l).some(p => S(p.person_id) === id))) return 'payer';
   return '';
 }
-/* EVERY LESSON ON THE SITE, each with the people row it lives on. */
-function allLessons_() {
-  const out = [];
-  read(TAB.people).rows.forEach(r => lessonsOfRow_(r).forEach(ls => out.push({ row: r, ls })));
-  return out;
-}
-
 /** Refuse anything this person may not do — once, before any handler runs. */
 function accessDenied(action, body) {
   /* THE ONE TABLE (86a): PERMISSIONS, its level by levelOf_. */
