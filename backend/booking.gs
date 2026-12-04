@@ -362,7 +362,7 @@ function lessonMoneyPure_(ls, nowIso, names, prior) {
   const real = held(ls), first = booked[0] || real[0] || '';
   const per = N(ls.perLessonPence), tper = booked.length ? Math.round(N(ls.tutorPayPence) / booked.length) : 0;
   const carry = prior && lessonOursPure_(prior) && Array.isArray(prior.dates) ? held(prior).length - prior.dates.length : 0;
-  const out = [], pounds = p => '\u00a3' + (Math.round(p) / 100).toFixed(2), ls_ = n => n + (Math.abs(n) === 1 ? ' lesson' : ' lessons');
+  const out = [], pounds = p => '\u00a3' + (Math.round(p) / 100).toFixed(2), ls_ = n => n + ' ' + plural_(Math.abs(n), 'lesson'); // because: world:standards (100 pence to the pound, 2 places)
   /* NO END DATE (owner, 29 Nov): no whole-booking invoice; a request for one on the owner's Docket instead. */
   if (open) out.push({ id: 'END-' + S(ls.id), kind: 'end-date', lessonId: S(ls.id), title: S(nm.family || 'family') + ': set an end date to invoice', done: false });
   else if (first && now.slice(0, ISO_DAY_LEN) >= first.slice(0, ISO_DAY_LEN)) {

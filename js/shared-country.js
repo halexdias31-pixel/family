@@ -92,18 +92,21 @@ const fmtDay_ = v => {
   const i = DAYS_SHORT.findIndex(d => s.slice(0, 3) === d.toLowerCase());
   return i === -1 ? String(v ?? '') : on(i);
 };
-/* A SHORT DATE as the person's language writes it (en-GB 08/11/26), from a Date, ms, ISO or a day-first string. because: persons+world:cldr */
-const fmtDmy_ = v => {
-  if (v instanceof Date || typeof v === 'number') { const d = new Date(v); return isNaN(d) ? '' : fmtWhen_(d, { day: '2-digit', month: '2-digit', year: '2-digit' }); }
+/* ONE DAY SHAPE (owner, 4 Dec; settings.json choices.format; because: site.form): a day is its weekday, day and month, "Wed 9 Dec", the year after only when it is not
+   this year's, from a Date, ms, ISO or a day-first string. because: should.word+persons */
+const fmtDmy_ = v => { /* choices:format */
+  if (v instanceof Date || typeof v === 'number') {
+    const d = new Date(v); if (isNaN(d)) return '';
+    return fmtWhen_(d, Object.assign({ weekday: 'short', day: 'numeric', month: 'short' }, d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {})).replace(/,/g, '');
+  }
   const s = String(v ?? '').trim();
   if (!s) return '';
-  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (iso) return fmtDmy_(new Date(+iso[1], iso[2] - 1, +iso[3])); /* because: world:standards (the calendar) */
-  const m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);   // already DD/MM/YYYY
-  if (m) return fmtDmy_(new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], m[2] - 1, +m[1])); /* because: world:standards (the calendar) */
-  const d = new Date(s);
-  return isNaN(d) ? s : fmtDmy_(d);
+  const d = dateOf_(s);
+  return d ? fmtDmy_(d) : s;
 };
+/* ONE LENGTH OF TIME: whole minutes, "120 min". ONE RUN OF DAYS: two days with an en dash between. because: should.word */
+const fmtMins_ = n => Math.round(Number(n) || 0) + ' min';
+const fmtRange_ = (a, b) => fmtDmy_(a) + ' \u2013 ' + fmtDmy_(b);
 function fmtDate_(v, style, b) {
   if (style === 'time') return fmtTime_(v);
   if (style === 'day') return fmtDay_(v);
