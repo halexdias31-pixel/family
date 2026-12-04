@@ -1,7 +1,9 @@
 /* @family. — store-lessons.gs LESSONS, PLACES AND AGREEMENTS ARE THINGS (owner, 4 Dec; fact `site`: a lesson is a task of a teacher and a
    person they teach, at a time; a place where lessons are is a thing; an agreement is a thing with those who agreed as its set, the money
    agreed one of its parts; no child is in money's set). Each is one row of the things tab:
-     lesson     words its subject; set its tutor, learner(s), their carers and the keeper; time { start, minutes }; its other fields (ids only)
+     lesson     words its subject; set its tutor, learner(s), their carers and the keeper; time { start, minutes, every, end }; its other fields (ids only)
+                every: done again after that number of the day parts of the keeper, as the `every` of a Docket task (a plain daily or weekly rrule
+                only; any other rrule stays in its fields as said); end: the last day of it and of its agreement
      agreement  set the payer and the tutor, never a child (booking.gs agreementSet_); fields its money, its lesson's id and the paid ticks
      place      words its name; set whose place it is; online when it has a Meet link (placeOnlinePure_)
    Every reader and writer goes through this file: allLessons_, lessonFind_, lessonPut_, allPlaces_, placesOf_, placePut_, routesOf_,
@@ -14,8 +16,9 @@ const jsonOr_ = (v, d) => { const x = thingJson_(v); return x === undefined ? d 
 /* ---------- PURE: one lesson as its things rows, and back. Each value held once: nothing dropped, nothing added. */
 /* `ls` a lesson as the site uses it; `set` the ids of its set. [lessonCells, agreementCells?], each { id, kind, words, goal, set, time, fields }. */
 function lessonThingsPure_(ls, set) {
-  const { subject, start, minutes, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
-  const time = {}; if (start !== undefined) time.start = start; if (minutes !== undefined) time.minutes = minutes;
+  const { subject, start, minutes, end, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
+  const time = {}; if (start !== undefined) time.start = start; if (minutes !== undefined) time.minutes = minutes; if (end !== undefined) time.end = end;
+  const every = lessonEveryPure_(o.rrule); if (every) { time.every = every; delete o.rrule; }
   let a = null;
   if (ag) {
     const f = Object.assign({ lessonId: S(ls.id) }, ag); delete f.set;
@@ -28,12 +31,27 @@ function lessonThingsPure_(ls, set) {
   if (a) out.push(a);
   return out;
 }
+/* THE PARTS OF THE KEEPER'S DAY (settings.json keeperDay), the unit of `every`. because: site.holds (again after a number of parts of the day) */
+const lessonParts_ = () => { try { return SHARED_SETTINGS.keeperDay.bounds.length || 1; } catch (e) { return 1; } };
+/* AGAIN AFTER N DAY PARTS <-> the plain rrule that says it (FREQ=DAILY or WEEKLY, INTERVAL only when not 1); 0 for any other rrule, kept as said. */
+function lessonRrulePure_(every) {
+  const days = every / lessonParts_(), w = days % 7 === 0, n = w ? days / 7 : days; // because: world:standards (a week is 7 days, RFC 5545)
+  return 'FREQ=' + (w ? 'WEEKLY' : 'DAILY') + (n === 1 ? '' : ';INTERVAL=' + n);
+}
+function lessonEveryPure_(rrule) {
+  const m = /^FREQ=(DAILY|WEEKLY)(?:;INTERVAL=([1-9]\d*))?$/.exec(String(rrule || ''));
+  if (!m) return 0;
+  const every = (m[1] === 'WEEKLY' ? 7 : 1) * (+m[2] || 1) * lessonParts_(); // because: world:standards (a week is 7 days, RFC 5545)
+  return lessonRrulePure_(every) === rrule ? every : 0;
+}
 /* a lesson row (and its agreement row, or null) back as the lesson. */
 function lessonJoinPure_(r, a) {
   const o = jsonOr_(r.fields, {}), w = thingJson_(r.words), t = jsonOr_(r.time, {});
   if (w !== undefined) o.subject = w;
   if (t.start !== undefined) o.start = t.start;
   if (t.minutes !== undefined) o.minutes = t.minutes;
+  if (t.end !== undefined) o.end = t.end;
+  if (t.every) o.rrule = lessonRrulePure_(t.every);
   const aid = o.agreementId; delete o.agreementId;
   if (aid && a) {
     const f = jsonOr_(a.fields, {}); delete f.lessonId;
@@ -48,6 +66,15 @@ function placeThingPure_(p, owner) {
   return { id: S(p.id), kind: 'place', words: name === undefined ? '' : JSON.stringify(name), goal: 'place', set: JSON.stringify(owner ? [S(owner)] : []), time: '', fields: JSON.stringify(o) };
 }
 function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = thingJson_(r.words); if (w !== undefined) o.name = w; return o; }
+/* ONE VENUES ROW AS A PLACE (owner, 4 Dec: venues are of the one place kind): its id, its name, its address (town) and postcode, its
+   Meet link as `meet` (online when it has one; any other link kept as `link`), every other cell under its own name, blanks left out. Pure. */
+const VENUE_AS_PLACE = { venue_id: 'id', town: 'address' }; // because: site.holds (the venues columns said in the place words)
+function venuePlacePure_(v, meetOf) {
+  const o = { venue: true };
+  Object.keys(v || {}).filter(k => k[0] !== '_' && String(v[k] == null ? '' : v[k]).trim() !== '').forEach(k => { o[VENUE_AS_PLACE[k] || k] = String(v[k]).trim(); });
+  const m = meetOf ? meetOf(o.link) : ''; if (m) { o.meet = m; delete o.link; }
+  return o;
+}
 /* THE SAME, whatever the order of keys. */
 const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); }; // because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops)
 
@@ -77,11 +104,15 @@ function lessonPut_(ls) {
   lessonThingsPure_(ls, lessonSetOf_(ls)).forEach(c => thingWrite_(lessonImg_(), c));
   return '';
 }
-/* EVERY PLACE: the kept places, then the venues (one place kind: online when it has a Meet link). */
+/* EVERY PLACE: the place things; until the move venues-places-4dec is proven, the venues rows not yet among them too (one place kind:
+   online when it has a Meet link; every place one thing). because: site.holds+should.once */
+let VENUES_MOVED_ = null;
 function allPlaces_() {
   const kept = lessonRowsOf_(lessonImg_(), 'place').map(placeJoinPure_);
+  if (VENUES_MOVED_ === null) { try { VENUES_MOVED_ = !!S(PropertiesService.getScriptProperties().getProperty('PROVEN_venues-places-4dec')); } catch (e) { VENUES_MOVED_ = false; } }
+  if (VENUES_MOVED_) return kept;
   const venues = read(TAB.venues).rows.filter(v => S(v.name) && S(v.venue_id) && !kept.some(p => S(p.id) === S(v.venue_id)))
-    .map(v => ({ id: S(v.venue_id), name: S(v.name), postcode: S(v.postcode), address: S(v.town), meet: lessonMeet_(v.link), venue: true }));
+    .map(v => venuePlacePure_(v, lessonMeet_));
   return kept.concat(venues);
 }
 /* THE PLACES ONE PERSON KEEPS. */

@@ -40,6 +40,8 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     teaches: teachesOf_(r).all,
     teachesMain: teachesOf_(r).first,
     teachesSpec: teachesOf_(r).main,
+    /* THE SUBJECTS THEY TEACH AS LINKS (owner, 4 Dec): each the key of its subject thing (core.gs subjectLinkPure_), never a copied list. because: site.holds */
+    subjects: teachesOf_(r).links,
     /* EVERY ONE, OFF THEIR ROWS OF THE `qualifications` TAB — `qualsList_` in core.gs. § */
     quals: qp.map(qualSentence_),
     qualsParts: qp,

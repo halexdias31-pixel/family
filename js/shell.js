@@ -177,7 +177,7 @@ const card_ = (x, same, bare, whole, one) => { const pics = cardPics_(x).filter(
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; only choices are one value per pill. because: site.form */
     /* ONE WAY TO SEPARATE DETAILS (owner, 4 Dec): a new line between kinds of detail, " · " between details of one kind; DONE FILLS THE WHOLE THING. because: site.form */
     P.words.length || (whole && !bare && rest.length) ? pill_('reading', { on: LEARN.tried[learnKeyOf_(x)] ? true : null, join: '', html: P.words.concat(whole && !bare ? detailLines_(rest).map(t => pill_('line', { text: t })) : []) }) : '',
-    P.parts, acts, playPart_(x), P.last, whole ? dkDidPill_(x) : '', whole || one ? dkItemPill_(x) : ''] }); }; /* the one thing in view, or chosen: its Docket toggle. because: site.form */
+    P.parts, acts, playPart_(x), P.last, whole ? dkDidPill_(x) : '', whole || one ? dkItemPill_(x) : '', whole ? itemPills_(x) : ''] }); }; /* the one thing in view, or chosen: its Docket toggle. because: site.form */
 /* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
 const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.join(' \u00b7 '));
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
@@ -261,7 +261,7 @@ function paint() {
   if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
 }
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
-const MARK_ = () => pill_('mark', { on: true, html: (document.querySelector('#topbar .logo') || {}).innerHTML || say_('@f.') }); /* THE ONE MARK (owner, 4 Dec): the "@f." lettering, mark.svg, inline in index.html's top bar by tools/app-icons.js; read from there. because: should.once */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
+const MARK_ = () => pill_('mark', { on: true, text: '@f.' }); /* ONE FONT (owner, 4 Dec): the root pill is words in the one font, as every pill; mark.svg is only the icons. because: site.form */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
    chosen once. It starts as the browser's (navigator.languages, js/shared-country.js lang_); the choice is offered only in a person's own
    settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`); a guest reads in the device's language, which
    already chose (form: no pill for what is already done). Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),
@@ -310,6 +310,8 @@ const DO_ = {
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
   'dk-did': el => dkDid_(el.dataset.k),
   'dk-item': el => dkItem_(el.dataset.k),
+  'item-open': itemOpen_,
+  'item-set': itemSetPerson_,
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
   'answer-forget': el => learnForget_(el.dataset.k),
 };

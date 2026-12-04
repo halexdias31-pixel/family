@@ -28,6 +28,10 @@ const MIGRATIONS = [
     retry: true,
     what: "the Online place given its Meet link and no address, so online is a place with a link and no address, never a name (the old row kept in backup_online_place_4dec first)",
     change: onlinePlaceJob_ },
+  /* VENUES ARE OF THE ONE PLACE KIND (owner, 4 Dec): each venues row copied into a place thing and proven the same; then read there alone. */
+  { id: 'venues-places-4dec', proof: () => proofVenuesPlaces_(), backups: ['backup_venues_places_4dec'], retry: true,
+    what: 'every venue copied into the things tab as a place, read back and proven the same (the venues rows kept, the old things rows in backup first)',
+    change: () => venuesPlacesJob_() },
   /* ONE THING SHAPE (owner, 4 Dec): every row of every kind has its words, the first part of the one shape; nothing written. */
   { id: 'thing-shape-4dec',
     proof: () => { const d = thingShapeTodo_(); return d.length ? d.length + ' row(s) without their words: ' + d.join(', ') : ''; },
@@ -98,7 +102,7 @@ const MIGRATIONS = [
   { id: 'keeper-day-3dec',
     proof: () => proofKeeperDay_(),
     retry: true,
-    what: "the owner's day parts read from the keeper setting (three equal parts from 05:00), his cell's cycle a pointer to it (backup tab first)",
+    what: "the owner's day parts read from the keeper setting (three equal parts from 00:00), his cell's cycle a pointer to it (backup tab first)",
     backups: ['backup_keeper_day_3dec'],
     change: keeperDayJob_ },
   /* ONE RULE PER ROTATING LIST (owner, 30 Nov): the food lines and the exercise lines each one line (backup tab first; a re-run a no-op). */
