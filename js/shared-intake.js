@@ -1,5 +1,5 @@
 /* @family. — js/shared-intake.js THE ONE WAY IN (owner, 4 Dec: "centralise everything onto the brute facts so nothing drifts"). Every row from
-   every source (a paper, a worksheet, a 5-a-day, a spec statement, a library card, a topic) passes thingIn_ and nothing else shapes it: one id,
+   every source (a paper, a worksheet, a daily set, a spec statement, a library card, a topic) passes thingIn_ and nothing else shapes it: one id, because: site.holds
    one name said by the name rules, one kind, and each facet its own typed field, read as data/settings/settings.json `things` declares (that
    declaration is the data the fact `site` points to; this file only reads it). Code both sides run (backend/files.json takes js/shared*.js);
    the build's tools require it too. because: should (each word in one sense only; fewest things and steps)+site.form */
@@ -17,9 +17,9 @@ function nameSay_(v, F) {
   let s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
   R.drop.forEach(re => { s = s.replace(re, ''); });
   (N.join || []).forEach(j => { s = s.split(j).join(', '); });
-  if (N.and) s = s.split(N.and).join(' and ');
-  s = s.replace(/\s+/g, ' ').replace(/\s+([,.;:])/g, '$1').replace(/,(\s*,)+/g, ',').replace(/^[\s,;:.-]+|[\s,;:-]+$/g, '').trim();
-  const long = intakeNameMax_(); if (long && s.length > long) { const at = (N.cut || []).map(c => s.indexOf(c)).filter(i => i > 0).sort((a, b) => a - b)[0]; if (at) s = s.slice(0, at).trim(); }
+  if (N.and) s = s.split(N.and).join(' and '); /* because: site.holds */
+  s = s.replace(/\s+/g, ' ').replace(/\s+([,.;:])/g, '$1').replace(/,(\s*,)+/g, ',').replace(/^[\s,;:.-]+|[\s,;:-]+$/g, '').trim(); /* because: site.holds */
+  const long = intakeNameMax_(); if (long && s.length > long) { const at = (N.cut || []).map(c => s.indexOf(c)).filter(i => i > 0).sort((a, b) => a - b)[0]; if (at) s = s.slice(0, at).trim(); } /* because: site.holds */
   const w = s.split(' ').map((t, i) => { const core = t.replace(/[^A-Za-zÀ-ɏ'’]/g, '');
     if (!core || R.proper.has(core) || R.proper.has(core.replace(/['’]s?$/, '')) || /[A-Z].*[A-Z]|\d/.test(t) || (i > 0 && /^[A-Z]$/.test(core))) return t;
     return i === 0 ? t.charAt(0).toUpperCase() + t.slice(1) : t.charAt(0) + t.slice(1).toLowerCase() === t ? t.toLowerCase() : t; });
@@ -29,7 +29,7 @@ function nameSay_(v, F) {
 /* A COLUMN'S VALUES: a list (an array, or a cell split at commas where the facet is a list), each trimmed, none empty. */
 const intakeVals_ = (v, list) => (Array.isArray(v) ? v : v == null || v === '' ? [] : list ? String(v).split(',') : [String(v)]).map(x => String(x).trim()).filter(Boolean);
 /* A MONTH NUMBER AS ITS NAME (1 is January), in the site's one way of saying dates (settings.json choices.format: en-GB). */
-const intakeMonth_ = v => /^\d{1,2}$/.test(v) && +v >= 1 && new Date(Date.UTC(2000, +v - 1, 1)).getUTCMonth() === +v - 1 ? new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, +v - 1, 1))) : v;
+const intakeMonth_ = v => /^\d{1,2}$/.test(v) && +v >= 1 && new Date(Date.UTC(2000, +v - 1, 1)).getUTCMonth() === +v - 1 ? new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, +v - 1, 1))) : v; /* because: site.holds */
 /* THE ONE WAY IN: a source row (and its kind) as a thing: the row's own fields kept, its name said once, each declared facet its own typed
    field; a facet with no value is no field. Duplicates fold here: one subject per subject, a spec letter or option its own facet. */
 /* choices:things */
@@ -37,12 +37,12 @@ function thingIn_(row, kind) {
   const F = intakeForm_(); if (!F || !F.facets || !row) return row;
   const R = intakeRe_(F), x = Object.assign({}, row), id = String(x.paper_id || x.id || x.row_id || '');
   if (kind) x.kind = kind;
-  ['name', 'title'].forEach(n => { if (typeof x[n] === 'string' && x[n]) { const s = nameSay_(x[n], F); if (s) x[n] = s; } });
+  ['name', 'title'].forEach(n => { if (typeof x[n] === 'string' && x[n]) { const s = nameSay_(x[n], F); if (s) x[n] = s; } }); /* because: site.holds */
   F.facets.forEach(f => {
     let vs;
     if (f.by === 'id') { const m = R.series.find(s => s.re.test(id)); vs = m ? [m.say] : []; }
     else { const c = (f.from || []).find(k => intakeVals_(x[k], f.list).length); vs = c ? intakeVals_(x[c], f.list) : []; }
-    if (f.field === 'subject' && vs.length) { const S = F.subjects || {}, m = R.spec.exec(vs[0]), base = m ? m[1] : vs[0], opt = m ? m[2] || m[3] : '';
+    if (f.field === 'subject' && vs.length) { const S = F.subjects || {}, m = R.spec.exec(vs[0]), base = m ? m[1] : vs[0], opt = m ? m[2] || m[3] : ''; /* because: site.holds */
       vs = [(S.same || {})[base] || base]; x.spec = opt || ''; }
     vs = vs.map(v => (f.same && f.same[v]) || v).map(v => (f.month ? intakeMonth_(v) : v)).filter(v => !(f.say && /^[A-Z0-9\/-]*\d[A-Z0-9\/-]*$/.test(v))).map(v => (f.say || f.field === 'subject' ? nameSay_(v, F) : v)).filter(Boolean); /* a code is no name: a said facet's value that is a code alone (1MA1, 8300) is no value. because: should.word */
     if (f.only) vs = vs.filter(v => f.only.indexOf(v) !== -1);
