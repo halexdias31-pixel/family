@@ -1,97 +1,97 @@
 /* @family. — js/shared-time.js HIS DAY, ROTATIONS AND OCCURRENCES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once (the glob finds each piece, not a person) */
 /* ---------- from js/map.js ---------- */
-const dkMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim()); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
+const tickMin_ = v => { const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?$/.exec(String(v == null ? '' : v).trim()); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) / 6e4 : null; };
 /* A DAY'S MINUTES and THE WEEK'S DAYS, from the one days list (settings `days`): .ics BYDAY codes are each name's first two letters. */
-const DK_DAY_MIN = 24 * 60, DK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.slice(0, 2).toUpperCase());
-const dkIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
-const dkEv_ = i => !!i && dkMin_(i.start) != null;
-/* ONE REPEAT RULE (owner, 3 Dec): a task comes back every N parts of the person's day (their `cycle`, DK_CYCLE): N=1 every part, a day's
+const TICK_DAY_MIN = 24 * 60, TICK_BYDAY = SHARED_SETTINGS.days.map(([, d]) => d.slice(0, 2).toUpperCase());
+const tickIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
+const tickEv_ = i => !!i && tickMin_(i.start) != null;
+/* ONE REPEAT RULE (owner, 3 Dec): a task comes back every N parts of the person's day (their `cycle`, TICK_CYCLE): N=1 every part, a day's
    parts daily, seven days' weekly; never-ending is N=1 with no end. It replaces 8h, daily, weekly and rrule, which are still read (the old form).
    because: should.once+persons (a person does some things again and again; one rule, one sense) */
-const dkEvery_ = i => { if (!i) return null; const n = Math.floor(+i.every); if (n >= 1) return n;
-  const L = DK_CYCLE.length || 1, r = String(i.repeat || '').toLowerCase(); if (r === '8h' || i.again === true) return 1; if (r === 'daily') return L; if (r === 'weekly') return 7 * L; /* because: site.holds+persons (each person's thing, its words and time) */
+const every_ = i => { if (!i) return null; const n = Math.floor(+i.every); if (n >= 1) return n;
+  const L = TICK_CYCLE.length || 1, r = String(i.repeat || '').toLowerCase(); if (r === '8h' || i.again === true) return 1; if (r === 'daily') return L; if (r === 'weekly') return 7 * L; /* because: site.holds+persons (each person's thing, its words and time) */
   const R = String(i.rrule || '').toUpperCase(), f = /FREQ=(HOURLY|DAILY|WEEKLY)/.exec(R), k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
   return f && !/BYDAY|UNTIL|COUNT/.test(R) && !i.learners && !i.tutorId ? ({ HOURLY: 1, DAILY: L, WEEKLY: 7 * L })[f[1]] * k : null; }; /* because: site.holds+persons (each person's thing, its words and time) */
-const dkRep_ = i => !!i && (i.repeat === '8h' || Math.floor(+i.every) >= 1);
+const tickRep_ = i => !!i && (i.repeat === '8h' || Math.floor(+i.every) >= 1);
 /* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the keeper's is the id 'keeper', his three equal parts from
-   00:00 (owner, 4 Dec: every person's day starts at 00:00) in SHARED_SETTINGS.keeperDay, derived by tools/keeper-day.js; backend job keeper-day-3dec), never in code: dkCycleSet_ reads them from the cell wherever it is read, the same for every person.
+   00:00 (owner, 4 Dec: every person's day starts at 00:00) in SHARED_SETTINGS.keeperDay, derived by tools/keeper-day.js; backend job keeper-day-3dec), never in code: tickCycleSet_ reads them from the cell wherever it is read, the same for every person.
    None chosen: one part a day, from midnight. A thing done again and again (`8h`) is due once in each part. */
-const DK_CYCLE = ['00:00'];
+const TICK_CYCLE = ['00:00'];
 /* because: persons (each person's day has the parts they choose, read from their own record, said once there) */
-const dkCycleSet_ = cell => { const c = (cell && cell.cycle === 'keeper' ? SHARED_SETTINGS.keeperDay.bounds : cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); DK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => DK_CYCLE.push(x)); };
-const dkOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = DK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (DK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + DK_CYCLE.length; };
-const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
+const tickCycleSet_ = cell => { const c = (cell && cell.cycle === 'keeper' ? SHARED_SETTINGS.keeperDay.bounds : cell && Array.isArray(cell.cycle) ? cell.cycle : []).map(String).filter(x => /^\d\d:\d\d$/.test(x)).sort(); TICK_CYCLE.length = 0; (c.length ? c : ['00:00']).forEach(x => TICK_CYCLE.push(x)); };
+const tickOn_ = now => { now = String(now || ''); const hm = now.slice(11, 16), n = TICK_CYCLE.filter(x => x <= hm).length; if (n) return now.slice(0, ISO_DAY_LEN) + '/' + n; const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - (TICK_DAY_MIN * 6e4)); return (isNaN(d) ? now.slice(0, ISO_DAY_LEN) : d.toISOString().slice(0, ISO_DAY_LEN)) + '/' + TICK_CYCLE.length; };
+const tickTrackOf_ = (it, on) => { const hm = TICK_CYCLE[+String(on || '').split('/')[1] - 1]; return (Array.isArray(it && it.tracks) ? it.tracks : []).map(s => /^(\d+)@(\d\d:\d\d)=(.+)$/.exec(String(s))).filter(m => m && m[2] === hm).map(m => ({ step: +m[1], id: m[3] })); };
 /* A TASK HAS NO PARTS (owner, 3 Dec: "each prayer its own item"): each thing a person does is its own task, so an item's `steps` are read as
    tasks of their own straight after it, in the plan's order: each its full text as its title and every other field of the item (its repeat is its own property),
    and the readings its tracks give at its number ('n@HH:MM=plan', from 1); tracks at no step stay with the item. Pure and lossless: the old
    nested cell reads flat (js/view.js kindAsks_), and the backend writes it flat (access-job-docketFlat3Dec.gs, docket_inbox). because: site.holds+persons */
 /* A STEP'S OWN FIELDS: what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
-const DK_OWN_ = ['id', 'title', 'tracks', 'doneOn', 'marks', 'markOn', 'before', 'note', 'course']; /* because: site.holds+persons (each person's thing, its words and time) */
-function dkFlat_(items) {
+const TICK_OWN_ = ['id', 'title', 'tracks', 'doneOn', 'marks', 'markOn', 'before', 'note', 'course']; /* because: site.holds+persons (each person's thing, its words and time) */
+function tickFlat_(items) {
   return [].concat(...(Array.isArray(items) ? items : []).map(x => {
     if (!x || typeof x !== 'object' || !Array.isArray(x.steps)) return [x];
     const S = x.steps.map(String).filter(s => s.trim()), T = Array.isArray(x.tracks) ? x.tracks.map(String) : [];
     const n = t => { const m = /^(\d+)@/.exec(t); return m ? +m[1] : 0; }, head = Object.assign({}, x), when = {};
     delete head.steps; delete head.tracks;
-    Object.keys(x).forEach(f => { if (!(f in head) || DK_OWN_.indexOf(f) >= 0) return; when[f] = x[f]; }); /* only when it comes back is shared; no parent pill (owner, 4 Dec). because: site.holds+persons (each person's thing, its words and time) */
+    Object.keys(x).forEach(f => { if (!(f in head) || TICK_OWN_.indexOf(f) >= 0) return; when[f] = x[f]; }); /* only when it comes back is shared; no parent pill (owner, 4 Dec). because: site.holds+persons (each person's thing, its words and time) */
     return [].concat(S.map((s, i) => { const y = Object.assign(x.id != null ? { id: String(x.id) + '-s' + (i + 1) } : {}, { title: s }, when), tr = T.filter(t => n(t) === i + 1);
       if (tr.length) y.tracks = tr; return y; }));
   }));
 }
 /* POSITION BY TIME (task, 1 Dec; because: world+persons (each change is from one time to a time after it): no tick moves anything, so a rotation's row and a reading's passage are worked out
-   from time alone: the count of the item's occurrences since its own `start` (its rrule, dkOccur_), else of whole cycles (8h) or days since then;
+   from time alone: the count of the item's occurrences since its own `start` (its rrule, tickOccur_), else of whole cycles (8h) or days since then;
    with no start, since 1970-01-01. Nothing stored; it changes only when time does. */
-const dkCount_ = (it, now) => { const t = dkMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')), s = dkMin_(it && it.start);
+const tickCount_ = (it, now) => { const t = tickMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')), s = tickMin_(it && it.start);
   if (t == null) return 0;
-  if (s != null && it.rrule) return Math.max(0, dkOccur_(it, s, t).length - 1);
-  const t0 = s == null ? 0 : s, d = Math.floor(t / DK_DAY_MIN) - Math.floor(t0 / DK_DAY_MIN);
-  if (!dkRep_(it)) return Math.max(0, d);
-  const c = +String(dkOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : +String(dkOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
-  return Math.max(0, d * DK_CYCLE.length + c - cs); };
-/* Each track's bookmark, { <track id>: passages read }: one passage per occurrence since the item's start (dkCount_). */
-const dkMarks_ = (it, now) => { const o = {}, n = dkCount_(it, now); (Array.isArray(it && it.tracks) ? it.tracks : []).forEach(s => { const m = /=(.+)$/.exec(String(s)); if (m) o[m[1]] = n; }); return o; };
+  if (s != null && it.rrule) return Math.max(0, tickOccur_(it, s, t).length - 1);
+  const t0 = s == null ? 0 : s, d = Math.floor(t / TICK_DAY_MIN) - Math.floor(t0 / TICK_DAY_MIN);
+  if (!tickRep_(it)) return Math.max(0, d);
+  const c = +String(tickOn_(now)).split('/')[1] || 1, cs = s == null ? 1 : +String(tickOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
+  return Math.max(0, d * TICK_CYCLE.length + c - cs); };
+/* Each track's bookmark, { <track id>: passages read }: one passage per occurrence since the item's start (tickCount_). */
+const tickMarks_ = (it, now) => { const o = {}, n = tickCount_(it, now); (Array.isArray(it && it.tracks) ? it.tracks : []).forEach(s => { const m = /=(.+)$/.exec(String(s)); if (m) o[m[1]] = n; }); return o; };
 /* A PLAN'S PASSAGE (owner, 3 Dec; because: persons): its parts opened into chapters in order ([file, chapter]); passage k is one chapter, or, with
    `cuts` (where each passage starts), the chapters from cuts[k] to the next cut. Past the last: from the first again for a `loop`, else read to the end. */
-const dkChapters_ = p => [].concat(...(Array.isArray(p && p.parts) ? p.parts : []).map(q => { const o = []; for (let c = +q[1]; c <= +q[2]; c++) o.push([String(q[0]), c]); return o; }));
-const dkPassage_ = (p, n) => { const C = dkChapters_(p), cut = Array.isArray(p && p.cuts) && p.cuts.length ? p.cuts.map(Number) : null, P = cut ? cut.length : C.length;
+const tickChapters_ = p => [].concat(...(Array.isArray(p && p.parts) ? p.parts : []).map(q => { const o = []; for (let c = +q[1]; c <= +q[2]; c++) o.push([String(q[0]), c]); return o; }));
+const tickPassage_ = (p, n) => { const C = tickChapters_(p), cut = Array.isArray(p && p.cuts) && p.cuts.length ? p.cuts.map(Number) : null, P = cut ? cut.length : C.length;
   if (!P || (n >= P && !(p && p.loop))) return { at: [], done: true };
   const k = n % P; return { at: cut ? C.slice(cut[k], k + 1 < P ? cut[k + 1] : C.length) : [C[k]], done: false }; };
-/* THE BLOCK'S READINGS: each track set for the block now, its plan (the person's own `plans`, by id) and its passage at the bookmark (dkMarks_). */
+/* THE BLOCK'S READINGS: each track set for the block now, its plan (the person's own `plans`, by id) and its passage at the bookmark (tickMarks_). */
 /* A PLAN'S BOOKMARK: the occurrences since the item's start that read it, less one; for an 8h repeat only the blocks its tracks name count,
    so a plan read once a day moves on once a day. because: world+persons (each change is from one time to a time after it) */
-const dkReadN_ = (it, now, id) => { const n = dkCount_(it, now); if (!dkRep_(it)) return n;
+const tickReadN_ = (it, now, id) => { const n = tickCount_(it, now); if (!tickRep_(it)) return n;
   const hms = (Array.isArray(it.tracks) ? it.tracks : []).map(x => /^\d+@(\d\d:\d\d)=(.+)$/.exec(String(x))).filter(m => m && m[2] === id).map(m => m[1]);
-  const L = DK_CYCLE.length, cs = dkMin_(it.start) == null ? 1 : +String(dkOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
-  let k = -1; for (let j = 0; j <= n; j++) if (hms.indexOf(DK_CYCLE[(cs - 1 + j) % L]) >= 0) k++; return Math.max(0, k); };
-const dkReadings_ = (it, now, cell) => { const plans = cell && Array.isArray(cell.plans) ? cell.plans : [];
-  return dkTrackOf_(it, dkOn_(now)).map(t => { const p = plans.find(x => x && String(x.id) === t.id);
-    return Object.assign({ step: t.step, id: t.id, name: p ? String(p.name || t.id) : t.id, known: !!p }, p ? dkPassage_(p, dkReadN_(it, now, t.id)) : { at: [], done: false }); }); };
-function dkOccur_(it, from, to) {
-  const s = dkMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
+  const L = TICK_CYCLE.length, cs = tickMin_(it.start) == null ? 1 : +String(tickOn_(String(it.start).replace('T', ' '))).split('/')[1] || 1;
+  let k = -1; for (let j = 0; j <= n; j++) if (hms.indexOf(TICK_CYCLE[(cs - 1 + j) % L]) >= 0) k++; return Math.max(0, k); };
+const tickReadings_ = (it, now, cell) => { const plans = cell && Array.isArray(cell.plans) ? cell.plans : [];
+  return tickTrackOf_(it, tickOn_(now)).map(t => { const p = plans.find(x => x && String(x.id) === t.id);
+    return Object.assign({ step: t.step, id: t.id, name: p ? String(p.name || t.id) : t.id, known: !!p }, p ? tickPassage_(p, tickReadN_(it, now, t.id)) : { at: [], done: false }); }); };
+function tickOccur_(it, from, to) {
+  const s = tickMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
   if (s == null) return [];
   String(it.rrule || '').toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
   const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
   const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
-  const ex = list(it.exdate).map(dkMin_), moved = {}, got = [];
-  list(it.moved).forEach(x => { const p = String(x).split('='), a = dkMin_(p[0]), b = dkMin_(p[1]); if (a != null && b != null) moved[a] = b; });
+  const ex = list(it.exdate).map(tickMin_), moved = {}, got = [];
+  list(it.moved).forEach(x => { const p = String(x).split('='), a = tickMin_(p[0]), b = tickMin_(p[1]); if (a != null && b != null) moved[a] = b; });
   /* because: word:time (a docket item's occurrences, in time order) */
   const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (n >= from && n <= to && got.indexOf(n) < 0) got.push(n); };
-  const days = (r.BYDAY || '').split(',').map(d => DK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
-  const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? DK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * DK_DAY_MIN;
+  const days = (r.BYDAY || '').split(',').map(d => TICK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
+  const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? TICK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * TICK_DAY_MIN;
   const N = Math.floor(+it.every);
-  if (!gap && N >= 1) { /* EVERY N PARTS (dkEvery_): from the part it starts in, every Nth part kept. because: site.holds+persons */
-    const d0 = Math.floor(s / DK_DAY_MIN), P = DK_CYCLE.map(h => +h.slice(0, 2) * 60 + +h.slice(3, 5)), L = P.length, c0 = Math.max(0, P.filter(x => x <= s - d0 * DK_DAY_MIN).length - 1); /* because: site.holds+persons (each person's thing, its words and time) */
-    for (let j = 0, m = s; m <= far; j += N) { m = (d0 + Math.floor((c0 + j) / L)) * DK_DAY_MIN + P[(c0 + j) % L]; if (m <= far) keep(m); } }
+  if (!gap && N >= 1) { /* EVERY N PARTS (every_): from the part it starts in, every Nth part kept. because: site.holds+persons */
+    const d0 = Math.floor(s / TICK_DAY_MIN), P = TICK_CYCLE.map(h => +h.slice(0, 2) * 60 + +h.slice(3, 5)), L = P.length, c0 = Math.max(0, P.filter(x => x <= s - d0 * TICK_DAY_MIN).length - 1); /* because: site.holds+persons (each person's thing, its words and time) */
+    for (let j = 0, m = s; m <= far; j += N) { m = (d0 + Math.floor((c0 + j) / L)) * TICK_DAY_MIN + P[(c0 + j) % L]; if (m <= far) keep(m); } }
   else if (!gap) keep(s);
   else {
-    const d0 = Math.floor(s / DK_DAY_MIN), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * DK_DAY_MIN, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
-    const base = wk ? mon * DK_DAY_MIN + tod : s, skip = count ? 0 : Math.max(0, Math.floor((from - 31 * DK_DAY_MIN - base) / gap));
+    const d0 = Math.floor(s / TICK_DAY_MIN), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * TICK_DAY_MIN, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
+    const base = wk ? mon * TICK_DAY_MIN + tod : s, skip = count ? 0 : Math.max(0, Math.floor((from - 31 * TICK_DAY_MIN - base) / gap));
     for (let k = skip, n = 0; k < skip + 20000; k++) {
       const b = base + k * gap;
       if (b > far || (until != null && b > until + 10080)) break;
       let stop = false;
       for (const d of ds) {
-        const m = b + d * DK_DAY_MIN;
+        const m = b + d * TICK_DAY_MIN;
         if (m < s) continue;
         if ((until != null && m > until) || (count && n >= count) || m > far) { stop = true; break; }
         n++; keep(m);
@@ -99,28 +99,28 @@ function dkOccur_(it, from, to) {
       if (stop) break;
     }
   }
-  list(it.rdate).map(dkMin_).forEach(m => { if (m != null) keep(m); });
+  list(it.rdate).map(tickMin_).forEach(m => { if (m != null) keep(m); });
   return got.sort((a, b) => a - b);
 }
 /* WHICH OCCURRENCE IS IN HAND at `now`: the last today that has begun, else the next (within a year and a bit); '' when none is left. Pure. */
-function dkSlot_(it, now) {
-  const t = dkMin_(now), d0 = t == null ? null : Math.floor(t / DK_DAY_MIN) * DK_DAY_MIN;
+function tickSlot_(it, now) {
+  const t = tickMin_(now), d0 = t == null ? null : Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
   if (t == null) return '';
-  const o = dkOccur_(it, d0, t + 400 * DK_DAY_MIN), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
-  return cur != null ? dkIso_(cur) : next != null ? dkIso_(next) : '';
+  const o = tickOccur_(it, d0, t + 400 * TICK_DAY_MIN), cur = o.filter(m => m <= t).pop(), next = o.find(m => m > t);
+  return cur != null ? tickIso_(cur) : next != null ? tickIso_(next) : '';
 }
 /* because: persons (what he needs now comes first) */
-function dkSort_(items, now, leaves) {
+function tickSort_(items, now, leaves) {
   now = String(now || '');
   items = items || [];
   /* UNKNOWN MINUTES ARE NOT 0 (owner, 28 Nov), NOR A PICKED NUMBER (owner, 30 Nov): the median of the known minutes of items of its own kind
      (repeating, event, one-off), else of every item; none known at all, 0. */
-  const dkKind_ = it => (dkEv_(it) ? 'e' : dkRep_(it) ? 'r' : 'o'), known = it => it && it.minutes !== '' && it.minutes != null && isFinite(+it.minutes);
+  const tickKind_ = it => (tickEv_(it) ? 'e' : tickRep_(it) ? 'r' : 'o'), known = it => it && it.minutes !== '' && it.minutes != null && isFinite(+it.minutes);
   /* because: should.once (an unknown time is the median of known ones, never a made-up number) */
   const med = a => { const v = a.map(Number).sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
   const medAll = med(items.filter(known).map(it => it.minutes)) || 0, medOf = {};
-  [...new Set(items.map(dkKind_))].forEach(k => { const m = med(items.filter(it => known(it) && dkKind_(it) === k).map(it => it.minutes)); medOf[k] = m == null ? medAll : m; });
-  const unknownMin = it => medOf[dkKind_(it)];
+  [...new Set(items.map(tickKind_))].forEach(k => { const m = med(items.filter(it => known(it) && tickKind_(it) === k).map(it => it.minutes)); medOf[k] = m == null ? medAll : m; });
+  const unknownMin = it => medOf[tickKind_(it)];
   const day = now.slice(0, ISO_DAY_LEN), hm = v => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(v == null ? '' : v).trim()); return m ? +m[1] * 60 + +m[2] : null; };
   const t = hm(now.slice(11, 16)) || 0, ut = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   const wd = (new Date(ut(day)).getUTCDay() + 6) % 7, L = Array.isArray(leaves) ? leaves : [];
@@ -130,16 +130,16 @@ function dkSort_(items, now, leaves) {
      over the moment it ends (start + minutes + runs: owner 28 Nov, you must be there when it beeps, not for the whole run). */
   const startAt = (it, at) => {
     const need = mins(it) + num(it.runs), f = hm(it.from), u = hm(it.until), days = it.days && typeof clashDays_ === 'function' ? clashDays_(it.days) : [];
-    const end = !dkRep_(it) && it.date ? Math.round((ut(String(it.date)) - ut(day)) / (DK_DAY_MIN * 6e4)) : 7;
+    const end = !tickRep_(it) && it.date ? Math.round((ut(String(it.date)) - ut(day)) / (TICK_DAY_MIN * 6e4)) : 7;
     for (let d = 0; d <= Math.min(7, end); d++) {
       const w = (wd + d) % 7;
       if (days.length && days.indexOf(w) < 0) continue;
-      let s = Math.max(at - d * DK_DAY_MIN, f == null ? 0 : f);
-      for (let k = 0; k < DK_DAY_MIN && s < DK_DAY_MIN; k++) {
+      let s = Math.max(at - d * TICK_DAY_MIN, f == null ? 0 : f);
+      for (let k = 0; k < TICK_DAY_MIN && s < TICK_DAY_MIN; k++) {
         if (u != null && s + need > u) break;
-        const E = d * DK_DAY_MIN + s + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null;
-        if (!hit) return d * DK_DAY_MIN + s;
-        s = Math.max(hit.e - d * DK_DAY_MIN - need, s + 1);
+        const E = d * TICK_DAY_MIN + s + need, hit = it.stay ? L.find(x => x.s <= E && x.e > E) : null;
+        if (!hit) return d * TICK_DAY_MIN + s;
+        s = Math.max(hit.e - d * TICK_DAY_MIN - need, s + 1);
       }
     }
     return null;
@@ -150,19 +150,19 @@ function dkSort_(items, now, leaves) {
     if (it.standing === true) return g.standing.push(i);
     /* NO DONE STATE (owner, 1 Dec: no tick anywhere): an event is pinned at its time, open once its occurrence in hand has begun, else later
        from then; with none left it has passed and drops out by itself (nothing written). */
-    if (dkEv_(it)) { const k = dkSlot_(it, now), m = dkMin_(k) - dkMin_(day);
+    if (tickEv_(it)) { const k = tickSlot_(it, now), m = tickMin_(k) - tickMin_(day);
       if (!k) return;
       if (m <= t) return g.open.push(i);
-      if (m < DK_DAY_MIN) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? 0 : num(it.lead)); return; }
-      g.later.push(i); g.when[i] = m < 7 * DK_DAY_MIN ? m : null; return; }
+      if (m < TICK_DAY_MIN) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? 0 : num(it.lead)); return; }
+      g.later.push(i); g.when[i] = m < 7 * TICK_DAY_MIN ? m : null; return; }
     /* A DATED ONE-OFF WHOSE DAY HAS PASSED DROPS OUT BY ITSELF (owner, 1 Dec); an undated one stays until removed. */
-    if (!dkRep_(it) && it.date && String(it.date) < day) return;
+    if (!tickRep_(it) && it.date && String(it.date) < day) return;
     const at = startAt(it, t);
     if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
   });
   const free = t + g.open.reduce((n, i) => n + mins(items[i]), 0);
-  const last = it => (dkRep_(it) || !it.date ? null : Math.round((ut(String(it.date)) - ut(day)) / (DK_DAY_MIN * 6e4)) * DK_DAY_MIN + (hm(it.until) == null ? DK_DAY_MIN : hm(it.until)) - mins(it) - num(it.runs));
-  const tier = it => { const ls = last(it); return dkEv_(it) ? -1 : ls != null && ls < free - mins(it) ? 2 : 3; };
+  const last = it => (tickRep_(it) || !it.date ? null : Math.round((ut(String(it.date)) - ut(day)) / (TICK_DAY_MIN * 6e4)) * TICK_DAY_MIN + (hm(it.until) == null ? TICK_DAY_MIN : hm(it.until)) - mins(it) - num(it.runs));
+  const tier = it => { const ls = last(it); return tickEv_(it) ? -1 : ls != null && ls < free - mins(it) ? 2 : 3; };
   const key = i => { const it = items[i], k = tier(it), r = num(it.runs);
     return [k, k === 2 ? last(it) : r > 0 ? 0 : 1, k === 2 ? 0 : r > 0 ? -r : mins(it), i]; };
   /* because: persons (events in hand first, then what is due: what he needs now first) */
@@ -176,7 +176,7 @@ function dkSort_(items, now, leaves) {
      up just ahead of it, theirs ahead of them); a cycle is broken where it closes on itself, so both stay listed, each once. tools/docket-before.js. */
   const nm = v => String(v == null ? '' : v).trim().toLowerCase(), must = (a, b) => { const A = items[a], B = items[b];
     const star = X => Array.isArray(X.before) && X.before.some(x => nm(x) === '*');
-    return a !== b && Array.isArray(A.before) && ((star(A) && (!star(B) || a < b)) || A.before.some(x => nm(x) === nm(B.title) || (!!nm(B.group) && nm(x) === nm(B.group)) || (nm(x) === 'one-offs' && !dkRep_(B) && !dkEv_(B)))); };
+    return a !== b && Array.isArray(A.before) && ((star(A) && (!star(B) || a < b)) || A.before.some(x => nm(x) === nm(B.title) || (!!nm(B.group) && nm(x) === nm(B.group)) || (nm(x) === 'one-offs' && !tickRep_(B) && !tickEv_(B)))); };
   const top = g.open.filter(i => tier(items[i]) <= 0), rest = g.open.filter(i => tier(items[i]) > 0), out = top.slice();
   const put = (b, path) => { if (out.indexOf(b) >= 0 || path.indexOf(b) >= 0) return; rest.forEach(a => { if (must(a, b)) put(a, path.concat(b)); }); if (out.indexOf(b) < 0) out.push(b); };
   rest.forEach(b => put(b, []));
@@ -184,8 +184,8 @@ function dkSort_(items, now, leaves) {
   /* OUT WHILE IT RUNS (owner, 28 Nov): an open `out` item is a leave from the moment the plan would start it for its minutes; no order may have
      one away over a `stay` item's end. Where one does, the out item goes just before the stay item, or the stay item just after it, whichever
      finishes everything (its runs too) sooner, the first on a tie; never above an event in hand. tools/docket-plan.js checks it. */
-  /* A ROTATING LINE IS WHERE ITS ROW IS (owner, 28 Nov: pull-ups are out, time away like Shopping): dkRot_'s row's `place`, else its own. */
-  const plc = i => { const it = items[i], r = it.rotate ? dkRot_(items, i, now) : null; return (r && r.row && r.row.place) || it.place; };
+  /* A ROTATING LINE IS WHERE ITS ROW IS (owner, 28 Nov: pull-ups are out, time away like Shopping): tickRot_'s row's `place`, else its own. */
+  const plc = i => { const it = items[i], r = it.rotate ? tickRot_(items, i, now) : null; return (r && r.row && r.row.place) || it.place; };
   /* because: word:place (he cannot be out while a thing at home is still running: one place at a time) */
   const span = o => { let c = t, fin = t; const ends = [], outs = [];
     o.forEach(i => { const it = items[i], m = mins(it); if (it.stay && num(it.runs)) ends.push([i, c + m + num(it.runs)]); if (plc(i) === 'out') outs.push([i, c, c + m]);
@@ -203,7 +203,7 @@ function dkSort_(items, now, leaves) {
      start. Placed last, after `before` and out-while-it-runs: its time wins; `before` never pushes it below an item. */
   const up = g.open.filter(i => ev[i] != null).sort((a, b) => ev[a] - ev[b] || a - b);
   let o = g.open.filter(i => ev[i] == null), lo = 0;
-  while (lo < o.length && dkEv_(items[o[lo]]) && ev[o[lo]] == null) lo++;
+  while (lo < o.length && tickEv_(items[o[lo]]) && ev[o[lo]] == null) lo++;
   up.forEach(e => { let run = t, k = 0;
     for (; k < o.length; k++) { if (k >= lo && run + mins(items[o[k]]) > ev[e]) break; run += mins(items[o[k]]); }
     o.splice(k, 0, e); lo = k + 1; });
@@ -211,39 +211,39 @@ function dkSort_(items, now, leaves) {
   g.later.sort((a, b) => (g.when[a] == null ? 1e9 : g.when[a]) - (g.when[b] == null ? 1e9 : g.when[b]) || a - b);
   return g;
 }
-function dkLeaves_(items, now) {
-  const t0 = dkMin_(String(now || '').slice(0, ISO_DAY_LEN)), out = [];
+function tickLeaves_(items, now) {
+  const t0 = tickMin_(String(now || '').slice(0, ISO_DAY_LEN)), out = [];
   if (t0 == null) return out;
   (Array.isArray(items) ? items : []).forEach(it => { const n = Math.max(0, +(it && it.minutes) || 0);
-    if (dkEv_(it) && n && it.place !== 'home') dkOccur_(it, t0 - n, t0 + 8 * DK_DAY_MIN).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
+    if (tickEv_(it) && n && it.place !== 'home') tickOccur_(it, t0 - n, t0 + 8 * TICK_DAY_MIN).forEach(m => out.push({ s: m - t0, e: m - t0 + n })); });
   return out;
 }
-const DK_POOLS = {};
+const TICK_POOLS = {};
 /* ONE RULE PER LIST (owner, 30 Nov: "repeating things come from one rule, not copies"): a line with `of: "*"` is every group of its list at
    once, each group's row chosen exactly as a line of that group would be (the same lead and style), named together ("Eggs · Oats · …"); its
-   each group's row by time (dkCount_). Out if any row is out. Pure. */
-function dkRotAll_(items, i, now) {
-  const it = items[i], P = typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
+   each group's row by time (tickCount_). Out if any row is out. Pure. */
+function tickRotAll_(items, i, now) {
+  const it = items[i], P = typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[it.rotate] : null;
   if (!P || !Array.isArray(P.rows)) return null;
   const by = (P.spec || {}).by || 'group';
   const groups = [...new Set(P.rows.filter(r => r && r.name && r[by]).map(r => String(r[by])))];
   const virt = groups.map(g => Object.assign({}, it, { of: g }));
   const its = items.slice(0, i).concat(virt, items.slice(i + 1));
-  const per = virt.map((v, k) => dkRot_(its, i + k, now)).filter(x => x && x.row), rows = per.map(x => x.row);
+  const per = virt.map((v, k) => tickRot_(its, i + k, now)).filter(x => x && x.row), rows = per.map(x => x.row);
   return { row: rows.length ? { name: rows.map(x => x.name).join(' · '), place: (rows.find(x => x.place === 'out') || rows[0]).place } : null,
     rows, fits: [].concat(...per.map(x => x.fits.filter(f => f !== x.row))), style: per.length ? per[0].style : '' };
 }
-function dkRot_(items, i, now) {
-  if (items && items[i] && items[i].rotate && String(items[i].of).trim() === '*') return dkRotAll_(items, i, now);
-  const it = items && items[i], P = it && it.rotate && typeof DK_POOLS === 'object' && DK_POOLS ? DK_POOLS[it.rotate] : null;
+function tickRot_(items, i, now) {
+  if (items && items[i] && items[i].rotate && String(items[i].of).trim() === '*') return tickRotAll_(items, i, now);
+  const it = items && items[i], P = it && it.rotate && typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[it.rotate] : null;
   if (!P || !Array.isArray(P.rows)) return null;
-  const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = dkOn_(now), by = S.by || 'group';
+  const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = tickOn_(now), by = S.by || 'group';
   /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the first cycle's; later cycles drop it, and a row left with no style is out. */
   const first = /\/1$/.test(cyc), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
   const bought = [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
   const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
-  /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (dkCount_), a bought row first. */
-  const order = (x, rows) => { const k = rows.length ? dkCount_(x, now) % rows.length : 0, turned = rows.slice(k).concat(rows.slice(0, k));
+  /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (tickCount_), a bought row first. */
+  const order = (x, rows) => { const k = rows.length ? tickCount_(x, now) % rows.length : 0, turned = rows.slice(k).concat(rows.slice(0, k));
     return turned.filter(r => bought.indexOf(nm(r.name)) >= 0).concat(turned.filter(r => bought.indexOf(nm(r.name)) < 0)); };
   const cur = (x, rows) => order(x, rows)[0] || null;
   const fit = (rows, s) => rows.filter(r => sty(r).some(v => v === s || (!!S.any && v === nm(S.any))));
@@ -258,91 +258,91 @@ function dkRot_(items, i, now) {
   const all = inG(it.of), f = style ? fit(all, style) : all, rows = f.length ? f : all;
   return { row: cur(it, rows), fits: order(it, rows), style };
 }
-/* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world+persons (each change is from one time to a time after it): its options in turn, one per occurrence since its start (dkCount_). */
-/* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, dkEvery_) it shows the next item. The old
+/* A SLOT'S OPTION (owner, 27 Nov; by time, task 1 Dec; because: world+persons (each change is from one time to a time after it): its options in turn, one per occurrence since its start (tickCount_). */
+/* ONE LIST RULE (owner, 3 Dec): a task can hold a `list`; each time it comes back (every N parts, every_) it shows the next item. The old
    `options` is read the same for each person. because: should.once+persons */
-function dkOption_(it, now) {
+function tickOption_(it, now) {
   const o = (Array.isArray(it && it.list) ? it.list : Array.isArray(it && it.options) ? it.options : []).filter(Boolean), N = Math.floor(+(it && it.every)) >= 1 ? Math.floor(+it.every) : 1;
-  return o.length ? o[Math.floor(dkCount_(it, now) / N) % o.length] : ''; /* because: site.holds+persons (each person's thing, its words and time) */
+  return o.length ? o[Math.floor(tickCount_(it, now) / N) % o.length] : ''; /* because: site.holds+persons (each person's thing, its words and time) */
 }
-function dkTitle_(it, now, items) {
-  const r = it && it.rotate && Array.isArray(items) ? dkRot_(items, items.indexOf(it), now) : null;
+function tickTitle_(it, now, items) {
+  const r = it && it.rotate && Array.isArray(items) ? tickRot_(items, items.indexOf(it), now) : null;
   if (r && r.row) return String(r.row.name);
-  const o = dkOption_(it, now);
+  const o = tickOption_(it, now);
   return (String(it.title || '') || 'Untitled') + (o ? ' · ' + o : '');
 }
 /* WHEN A LATER ONE CAN START: "from 09:00" today, "from Sat 09:00" another day, "not this week" never. */
-function dkWhen_(at, now) {
+function tickWhen_(at, now) {
   if (at == null) return text_('dk-not-week');
-  const d = Math.floor(at / DK_DAY_MIN), m = at % DK_DAY_MIN, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
+  const d = Math.floor(at / TICK_DAY_MIN), m = at % TICK_DAY_MIN, s = String(now || ''), wd = (new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay() + 6 + d) % 7;
   const hhmm = fmtTime_(Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')); /* because: persons+world:cldr (a person reads best in their own language) */
   return text_('dk-from', { at: (d ? fmtWhen_(Date.UTC(2024, 0, 1 + wd), { weekday: 'short', timeZone: 'UTC' }) + ' ' : '') + hhmm });
 }
-function dkNowNextOf_(items, now, leaves) {
-  const g = dkSort_(items, now, leaves), row = (i, tags) => ({ at: String(i), title: dkTitle_(items[i], now, items), tags });
+function tickNowNextOf_(items, now, leaves) {
+  const g = tickSort_(items, now, leaves), row = (i, tags) => ({ at: String(i), title: tickTitle_(items[i], now, items), tags });
   return { name: text_('docket'), head: text_('docket'),
-    rows: g.open.map(i => row(i, g.when[i] != null ? [dkWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [dkWhen_(g.when[i], now)]))) };
+    rows: g.open.map(i => row(i, g.when[i] != null ? [tickWhen_(g.when[i], now)] : [])).concat(g.later.map(i => row(i, [tickWhen_(g.when[i], now)]))) };
 }
-function dkSay_(m) {
+function tickSay_(m) {
   return m.rows.length ? text_('dk-say-now', { name: m.name, first: m.rows[0].title, left: m.rows.length }) : text_('dk-say-over', { name: m.name });
 }
 /* ONE TASK KIND, TYPED FIELDS (owner, 3 Dec): every task, private or shared (a lesson), has the same fields, each of one type, entered by
    picking; `words` (stored as `title`) is the only free text. [name, stored field, type]. A task's set of persons is `people` (person ids); because: site.holds+persons (each person's thing, its words and time)
    a private task's set is its owner alone (the cell it lives in), a lesson's its teacher, learners and carers, and the keeper sees every
    lesson: one record, never copied, shown in each member's Docket (backend postLessons_). because: should.once+persons */
-const dkTypedOf_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).fields || [])
+const tickTypedOf_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).fields || [])
   .filter(F => F.typed).map(F => [F.as, F.f, F.typed]); /* the typed fields, each person's task reads them from docket.json. because: site.holds+persons */
-const DK_TYPE_OK = {
+const TICK_TYPE_OK = {
   words: v => typeof v === 'string' && !!v.trim() && !/https?:\/\//.test(v),
   date: v => /^\d{4}-\d\d-\d\d$/.test(String(v)), time: v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
-  minutes: v => Number.isInteger(+v) && +v >= 0 && +v <= DK_DAY_MIN && String(v).trim() !== '', every: v => Number.isInteger(+v) && +v >= 1,
+  minutes: v => Number.isInteger(+v) && +v >= 0 && +v <= TICK_DAY_MIN && String(v).trim() !== '', every: v => Number.isInteger(+v) && +v >= 1,
   people: v => Array.isArray(v) && v.length > 0 && v.every(x => /^[A-Za-z]+\d+$/.test(String(x))), place: v => /^[\w-]{1,40}$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
   list: v => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && !!x.trim()), link: v => /^https?:\/\/\S+$/.test(String(v)),
   pick: v => /^[\w-]{1,40}$/.test(String(v)) }; /* because: site.holds+persons (each person's thing, its words and time) */
 /* A FIELD HOLDS ONLY ITS TYPE: the typed fields of `it` that do not ([name, why]). because: should.word (one sense only) */
-const dkTypeBad_ = it => dkTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !DK_TYPE_OK[ty](it[f])).map(([n]) => n);
+const tickTypeBad_ = it => tickTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !TICK_TYPE_OK[ty](it[f])).map(([n]) => n);
 /* THE PILL SHOWS EVERY FILLED FIELD: its words, then each other field filled, in docket.json order (the list's item for now, the place's name). */
-function dkPillText_(it, now, names) {
-  const nm = names || {}, o = dkOption_(it, now), lines = String(it.title || '').split(/\r?\n/).map(l => l.trim()), head = dkSentence_(lines.shift() || '') || 'Untitled', vals = [];
-  dkTypedOf_().forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return; /* because: site.holds+persons (each person's thing, its words and time) */
-    vals.push(n === 'list' ? o : n === 'minutes' ? fmtMins_(v) : n === 'repeat' ? dkEverySay_(v) : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
+function tickPillText_(it, now, names) {
+  const nm = names || {}, o = tickOption_(it, now), lines = String(it.title || '').split(/\r?\n/).map(l => l.trim()), head = tickSentence_(lines.shift() || '') || 'Untitled', vals = [];
+  tickTypedOf_().forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return; /* because: site.holds+persons (each person's thing, its words and time) */
+    vals.push(n === 'list' ? o : n === 'minutes' ? fmtMins_(v) : n === 'repeat' ? tickEverySay_(v) : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
   const all = [head].concat(lines).join('\n'), kept = vals.filter((v, k) => v && vals.indexOf(v) === k && all.indexOf(v) < 0); /* a value the words already say is shown once. because: site.holds+persons */
   const text = lines.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
-  return [head, text, kept.length ? dkSentence_(kept.join(' · ')) : ''].filter(Boolean).join('\n'); /* title, its text (its own paragraphs), its fields: one new line between kinds, " · " within. because: site.form */
+  return [head, text, kept.length ? tickSentence_(kept.join(' · ')) : ''].filter(Boolean).join('\n'); /* title, its text (its own paragraphs), its fields: one new line between kinds, " · " within. because: site.form */
 }
 /* SENTENCE CASE (site.form): a line in capitals reads as a sentence, its first letter capital. */
-const dkSentence_ = l => { l = String(l || '').trim(); if (/[A-Z]{2}/.test(l) && l === l.toUpperCase()) l = l.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
+const tickSentence_ = l => { l = String(l || '').trim(); if (/[A-Z]{2}/.test(l) && l === l.toUpperCase()) l = l.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
 /* EVERY N PARTS, SAID AS A VALUE (owner, 4 Dec: "every part", never "every 1"). because: should.word */
-const dkEverySay_ = v => { /* because: site.holds+persons (each person's thing, its words and time) */ const n = Math.floor(+v), L = DK_CYCLE.length || 1; return n === 1 ? 'every part' : n === L ? 'every day' : n === 7 * L ? 'every week' : n % L === 0 ? 'every ' + (n / L) + ' days' : 'every ' + n + ' parts'; };
-/* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its fields into each step; dkUnparent_ drops it and
+const tickEverySay_ = v => { /* because: site.holds+persons (each person's thing, its words and time) */ const n = Math.floor(+v), L = TICK_CYCLE.length || 1; return n === 1 ? 'every part' : n === L ? 'every day' : n === 7 * L ? 'every week' : n % L === 0 ? 'every ' + (n / L) + ' days' : 'every ' + n + ' parts'; };
+/* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its fields into each step; tickUnparent_ drops it and
    the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
-const DK_COPY_ = ['doneOn', 'marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
-const dkBare_ = x => { const y = Object.assign({}, x); delete y.title; delete y.tracks; delete y.id; return JSON.stringify(Object.keys(y).sort().map(k => [k, y[k]])); };
-function dkUnparent_(items) {
+const TICK_COPY_ = ['doneOn', 'marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
+const tickBare_ = x => { const y = Object.assign({}, x); delete y.title; delete y.tracks; delete y.id; return JSON.stringify(Object.keys(y).sort().map(k => [k, y[k]])); };
+function tickUnparent_(items) {
   const L = (Array.isArray(items) ? items : []).map(x => (x && typeof x === 'object' ? Object.assign({}, x, typeof x.title === 'string' ? { title: x.title.replace(/ — before [^\n]*$/, '') } : {}) : x)), out = [];
-  for (let i = 0; i < L.length; i++) { const x = L[i], b = x && typeof x === 'object' && DK_COPY_.some(f => x[f] != null) ? dkBare_(x) : null; let j = i + 1;
-    while (b && j < L.length && L[j] && dkBare_(L[j]) === b) j++;
-    if (b && j - i > 2 && !/\n/.test(String(x.title || ''))) { /* a parent and two steps or more. because: site.holds+persons (each person's thing, its words and time) */ L.slice(i + 1, j).forEach(y => { DK_COPY_.forEach(f => delete y[f]); out.push(y); }); i = j - 1; } else out.push(x); }
+  for (let i = 0; i < L.length; i++) { const x = L[i], b = x && typeof x === 'object' && TICK_COPY_.some(f => x[f] != null) ? tickBare_(x) : null; let j = i + 1;
+    while (b && j < L.length && L[j] && tickBare_(L[j]) === b) j++;
+    if (b && j - i > 2 && !/\n/.test(String(x.title || ''))) { /* a parent and two steps or more. because: site.holds+persons (each person's thing, its words and time) */ L.slice(i + 1, j).forEach(y => { TICK_COPY_.forEach(f => delete y[f]); out.push(y); }); i = j - 1; } else out.push(x); }
   return out;
 }
 /* ONE ORDER (owner, 3 Dec): tasks with a fixed time at their time; the rest in the person's own order (as stored). Those whose time has come
    first by time, then the rest, then those later, by time. `shown` the indices to order. because: should.once+persons (never choose for them) */
 /* choices:docket-order */
-function dkOrder_(items, shown, now) {
-  const day = String(now || '').slice(0, ISO_DAY_LEN), t = dkMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T'));
-  const at = i => { const it = items[i]; if (dkEv_(it)) { const k = dkSlot_(it, String(now).replace('T', ' ')); return k ? dkMin_(k) : null; } /* a thing at its time. because: site.holds+persons */
-    return it && /^\d\d:\d\d$/.test(String(it.time || '')) ? dkMin_((it.date || day) + 'T' + it.time) : null; };
+function tickOrder_(items, shown, now) {
+  const day = String(now || '').slice(0, ISO_DAY_LEN), t = tickMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T'));
+  const at = i => { const it = items[i]; if (tickEv_(it)) { const k = tickSlot_(it, String(now).replace('T', ' ')); return k ? tickMin_(k) : null; } /* a thing at its time. because: site.holds+persons */
+    return it && /^\d\d:\d\d$/.test(String(it.time || '')) ? tickMin_((it.date || day) + 'T' + it.time) : null; };
   const fixed = shown.filter(i => at(i) != null).sort((a, b) => at(a) - at(b) || a - b), rest = shown.filter(i => at(i) == null).sort((a, b) => a - b); /* because: site.holds+persons (each person's thing, its words and time) */
   return fixed.filter(i => at(i) <= t).concat(rest, fixed.filter(i => at(i) > t));
 }
 /* THE OLD FORM INTO THE TYPED FIELDS (owner, 3 Dec), pure: { task, left } where `left` says each value that did not parse and was kept as words.
    repeat/again/simple rrule -> every; a date's time -> time; until/from (HH:MM) -> time when none; options -> list; learners -> people;
    a URL in the words or note -> link; note, course, before and an unparsed until/from join the words. because: should.once+persons */
-function dkTyped_(it) {
+function tickTyped_(it) {
   const x = Object.assign({}, it), left = [], words = [String(x.title || '').trim()], hm = v => /^\d\d:\d\d$/.test(String(v || '').trim());
   const url = /https?:\/\/\S+/; let m;
   if ((m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)$/.exec(String(x.date || '')))) { x.date = m[1]; if (!x.time) x.time = m[2]; } /* because: site.holds+persons (each person's thing, its words and time) */
-  const n = dkEvery_(x); if (n != null) { x.every = n; delete x.repeat; delete x.again; if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule; }
+  const n = every_(x); if (n != null) { x.every = n; delete x.repeat; delete x.again; if (x.rrule && !/BYDAY|UNTIL|COUNT/i.test(x.rrule)) delete x.rrule; }
   else if (x.repeat) left.push('repeat ' + x.repeat); /* because: site.holds+persons (each person's thing, its words and time) */
   ['until', 'from'].forEach(f => { if (x[f] == null || x[f] === '') return; if (hm(x[f]) && !x.time) x.time = String(x[f]).trim(); else { words.push(f + ' ' + x[f]); left.push(f + ' "' + x[f] + '"'); } delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
   if (Array.isArray(x.options) && x.options.length) { x.list = x.options.map(String); delete x.options; }
@@ -352,6 +352,6 @@ function dkTyped_(it) {
   ['course'].forEach(f => { if (x[f] == null || x[f] === '' || (Array.isArray(x[f]) && !x[f].length)) { delete x[f]; return; } const v = Array.isArray(x[f]) ? x[f].join(', ') : String(x[f]); words.push(f + ' ' + v); left.push(f + ' "' + v + '"'); delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
   let w = words.filter(Boolean).join('\n'); /* a new line between kinds, never a dash (owner, 4 Dec). */ const u = url.exec(w); if (u) { if (!x.link) x.link = u[0]; w = w.replace(url, '').replace(/\s+/g, ' ').trim(); }
   x.title = w;
-  dkTypedOf_().forEach(([nm, f]) => { if (nm !== 'words' && x[f] != null && x[f] !== '' && !DK_TYPE_OK[dkTypedOf_().find(d => d[1] === f)[2]](x[f])) { left.push(nm + ' "' + x[f] + '" is not a ' + nm); delete x[f]; } }); /* because: site.holds+persons (each person's thing, its words and time) */
+  tickTypedOf_().forEach(([nm, f]) => { if (nm !== 'words' && x[f] != null && x[f] !== '' && !TICK_TYPE_OK[tickTypedOf_().find(d => d[1] === f)[2]](x[f])) { left.push(nm + ' "' + x[f] + '" is not a ' + nm); delete x[f]; } }); /* because: site.holds+persons (each person's thing, its words and time) */
   return { task: x, left };
 }

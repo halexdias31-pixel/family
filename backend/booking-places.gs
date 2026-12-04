@@ -1,5 +1,5 @@
 /* GETTING THERE IS WORKED OUT, NEVER TYPED (owner, 29 Nov): a place's lead (minutes to get there: "leave by" on the Docket, and when a
-   commitment climbs, js/map.js dkSort_) is the route's minutes from the ORIGIN, the place of the event just before it that day (a lesson, or a
+   commitment climbs, js/map.js tickSort_) is the route's minutes from the ORIGIN, the place of the event just before it that day (a lesson, or a
    Docket event with a placeId), else the owner's home (their own address and postcode), by their own `travel_mode` (driving unless they say).
    Online is 0; no address, or no route found, is routeUnknownPure_ (below). Each origin>destination pair's minutes are kept
    in the site's route cache (store-lessons.gs routesOf_), keyed by the two addresses as written, so the Maps service is asked only when an address changes
@@ -77,9 +77,9 @@ function placeEventsOn_(days, docketItems) {
   (docketItems || []).forEach((it, n) => { const pl = it && S(it.placeId) && it.start ? placeFindPure_(places, S(it.placeId), '') : null; if (pl) add('D:' + n, it, pl); });
   return out;
 }
-/* THE OWNER'S DOCKET EVENTS' LEADS TODAY (by their place in the list): what dkSort_ reads as `lead`, worked out, never stored. */
+/* THE OWNER'S DOCKET EVENTS' LEADS TODAY (by their place in the list): what tickSort_ reads as `lead`, worked out, never stored. */
 function docketLeads_(items, now) {
-  const day = /^\d{4}-\d\d-\d\d/.test(S(now)) ? S(now).slice(0, ISO_DAY_LEN) : dkIso_(Math.floor(Date.now() / 6e4)).slice(0, ISO_DAY_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  const day = /^\d{4}-\d\d-\d\d/.test(S(now)) ? S(now).slice(0, ISO_DAY_LEN) : tickIso_(Math.floor(Date.now() / 6e4)).slice(0, ISO_DAY_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const L = placeLeads_(placeEventsOn_([day], items)), out = {};
   /* keyed by the item's id (S4, 30 Nov), its place in the cell only for an item saved before it had one */
   Object.keys(L).forEach(k => { const m = /^D:(\d+)@/.exec(k), it = m && items[m[1]], key = m && (S(it && it.id) || m[1]); if (m && !(key in out)) out[key] = L[k]; });

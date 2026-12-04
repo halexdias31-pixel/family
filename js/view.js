@@ -169,13 +169,13 @@ const fieldParts_ = (p, r, k) => { const v = r && r[p];
 const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map(x => { if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { return []; } }
   const y = x && typeof x === 'object' ? x[p] : null; return y == null ? [] : Array.isArray(y) ? y : [y]; })), [v]);
 const KIND_ASKED_ = {};
-/* `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js dkFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
+/* `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js tickFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
 const KIND_ANSWER_ = {};
 function kindAsks_() {
   if (!USER) return Promise.resolve();
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, mine = a => (a.mine ? askPath_(USER, a.mine) : []);
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
-    api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, askPath_(d, a.path)) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? dkFlat_(r) : r))))
+    api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, askPath_(d, a.path)) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? tickFlat_(r) : r))))
     .then(ls => { KIND_ASKED_[k] = keep_(k + 's', [].concat(...ls).filter(r => r && typeof r === 'object')); }))).then(() => { kindMake_(); paint(); });
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named field of
@@ -332,14 +332,14 @@ const cardHead_ = x => { const n = (((KINDS_()[x.kind] || {}).list || {}).need |
 const cardRule_ = k => ((((KINDS_()[k] || {}).list || {}).fields) || []).filter(d => d.rule).map(d => d.f); /* because: word:time (things are in a place at a time, and change takes time) */
 const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (things are in a place at a time, and change takes time) */
   return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
-/* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js dkOccur_), a daily HH:MM its next today or
+/* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js tickOccur_), a daily HH:MM its next today or
    tomorrow, a date or list of dates its next ones; else its last. The two next are shown (now, and what follows). because: word:time (things are in a place at a time, and change takes time) */
 const CARD_NEXT_ = 2; /* because: word:time (things are in a place at a time, and change takes time) */
 function cardNext_(x) {
-  const now = dkMin_(new Date().toISOString().slice(0, ISO_MIN_LEN)), day = DK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
-  if (x.start != null) dkOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (things are in a place at a time, and change takes time) */
+  const now = tickMin_(new Date().toISOString().slice(0, ISO_MIN_LEN)), day = TICK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
+  if (x.start != null) tickOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (things are in a place at a time, and change takes time) */
   else cardTimes_(x.kind).forEach(f => [].concat(x[f] == null ? [] : x[f]).forEach(v => { const hm = /^(\d\d):(\d\d)$/.exec(String(v)); /* because: world:standards */
-    const m = hm ? d0 + +hm[1] * 60 + +hm[2] : dkMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); /* because: world:standards */
+    const m = hm ? d0 + +hm[1] * 60 + +hm[2] : tickMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); /* because: world:standards */
   const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: word:time (things are in a place at a time, and change takes time) */
   return (next.length ? next : s.slice(-1)).slice(0, CARD_NEXT_).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));
 }
@@ -382,7 +382,7 @@ const itemCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) ||
   people: String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean),
   choices: Object.keys(x).filter(f => !ITEM_CORE_SKIP_.test(f) && x[f] != null && typeof x[f] !== 'object' && !fieldInner_(f)).reduce((o, f) => (o[f] = x[f], o), {}),
   lines: Object.keys(x).filter(f => fieldNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
-const itemAct_ = x => (learnAsk_(x) ? 'answer' : timeOf_(x) || dkListed_(x) || learnHabit_(x) ? 'tick' : 'read');
+const itemAct_ = x => (learnAsk_(x) ? 'answer' : timeOf_(x) || tickListed_(x) || learnHabit_(x) ? 'tick' : 'read');
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
 const done_ = (key, label, answer, result) => { if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),

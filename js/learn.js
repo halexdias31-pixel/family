@@ -201,25 +201,25 @@ function learnPad_(x, t, done) {
 function learnHabit_(x) {
   const K = KINDS_()[x.kind] || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title, r = String(x.repeat || '').toLowerCase();
   if (!id || learnAsk_(x)) return null;
-  const now = new Date().toISOString().slice(0, ISO_MIN_LEN), m = dkMin_(now), s = dkMin_(x.start);
+  const now = new Date().toISOString().slice(0, ISO_MIN_LEN), m = tickMin_(now), s = tickMin_(x.start);
   let occ = null;
   /* NO END (owner, 3 Dec; kinds.json docket `again`): the body needs it again and again with no end, so its answer never closes it: each answer is kept
      (with its time, learnKeep_) as one more occurrence, and the next is the count of those kept, so the item is asked again at once. because: persons */
   if (x.again) { const p = 'habit:' + x.kind + ':' + id + '@n'; occ = 'n' + Object.keys(LEARN.tried).filter(k => k.indexOf(p) === 0).length; }
-  else if (s != null && x.rrule) { const o = dkOccur_(x, s, m); occ = o.length ? dkIso_(o[o.length - 1]) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
-  else if (dkRep_(x)) occ = Math.floor(+x.every) > 1 ? 'e' + Math.floor(dkCount_(x, now.replace('T', ' ')) / Math.floor(+x.every)) : dkOn_(now.replace('T', ' ')); /* every N parts (dkEvery_): one occurrence each N. because: should.once+persons */ /* because: word:time (things are in a place at a time, and change takes time) */
+  else if (s != null && x.rrule) { const o = tickOccur_(x, s, m); occ = o.length ? tickIso_(o[o.length - 1]) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
+  else if (tickRep_(x)) occ = Math.floor(+x.every) > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / Math.floor(+x.every)) : tickOn_(now.replace('T', ' ')); /* every N parts (every_): one occurrence each N. because: should.once+persons */ /* because: word:time (things are in a place at a time, and change takes time) */
   else if (r === 'daily') occ = now.slice(0, ISO_DAY_LEN);
   else if (r === 'weekly') { const d = new Date(now.slice(0, ISO_DAY_LEN)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); occ = 'w' + d.toISOString().slice(0, ISO_DAY_LEN); } /* because: world:standards */
   else if (r === 'monthly') occ = now.slice(0, 'YYYY-MM'.length); /* because: world:standards */
   else if (r === 'yearly') occ = now.slice(0, 'YYYY'.length); /* because: world:standards */
-  else if (dkListed_(x)) occ = 'once'; /* a list's one-off (a Docket task) is said once. because: persons (a person does some things once, some again and again) */
+  else if (tickListed_(x)) occ = 'once'; /* a list's one-off (a Docket task) is said once. because: persons (a person does some things once, some again and again) */
   return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: should.grow */
 function learnAnswerPart_(x) {
-  if (dkListed_(x)) return ''; /* A LIST'S ITEM IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (dkListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
+  if (tickListed_(x)) return ''; /* A LIST'S ITEM IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (tickListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
   const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core item's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
   const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { data: { k: t }, label: { w: 'answer-place' }, hint: { fact: 'say' } }) }),
@@ -303,71 +303,71 @@ function learnForget_(t) {
   paint();
 }
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
-   (js/shared-time.js dkReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
+   (js/shared-time.js tickReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
    chosen. A plan not on the person's record, a plan read to the end and a passage whose words the site lacks each say so. because: persons+should.once */
-const DK_TEXT = {};
-const dkCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
+const TICK_TEXT = {};
+const tickCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
   try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
-const dkFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
+const tickFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
 /* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons (a person reads best in their own language) */
-const dkWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
-function dkChapterOf_(file, c) {
-  const F = DK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
-  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.book || '') + ' ' + c, text: L[c - 1].map((v, i) => dkWords_((i + 1) + ' ' + v)).join(' ') };
+const tickWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
+function tickChapterOf_(file, c) {
+  const F = TICK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
+  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.book || '') + ' ' + c, text: L[c - 1].map((v, i) => tickWords_((i + 1) + ' ' + v)).join(' ') };
   const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
-  return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(dkWords_).join('\n') : '' }; /* its own paragraphs (owner, 4 Dec). because: persons (a person reads best in their own language) */
+  return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(tickWords_).join('\n') : '' }; /* its own paragraphs (owner, 4 Dec). because: persons (a person reads best in their own language) */
 }
 /* A READING TASK'S TEXT (owner, 3 Dec: a task has no parts): each passage its tracks give for the block now, its place then its words, in one
    text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.once */
-function dkReadText_(x) {
+function tickReadText_(x) {
   if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return '';
-  const cell = dkCellOf_(); dkCycleSet_(cell);
-  const R = dkReadings_(x, new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), cell), out = [];
+  const cell = tickCellOf_(); tickCycleSet_(cell);
+  const R = tickReadings_(x, new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), cell), out = [];
   R.forEach(r => {
     if (!r.known) return; /* NOTHING IS NO WORDS (form). because: site.form */
     if (r.done) return out.push(sayRaw_({ w: 'dk-plan-read', vars: { what: r.name } }));
-    r.at.forEach(([f, c]) => { const file = dkFileOf_(f); /* because: persons (a person reads best in their own language) */
-      if (!(file in DK_TEXT)) { DK_TEXT[file] = undefined; learnGet_(file).then(d => { DK_TEXT[file] = d || null; paint(); }); }
-      if (DK_TEXT[file] === undefined) return;
-      const ch = dkChapterOf_(file, c); out.push(ch.say + '\n' + (ch.text || sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }))); }); });
+    r.at.forEach(([f, c]) => { const file = tickFileOf_(f); /* because: persons (a person reads best in their own language) */
+      if (!(file in TICK_TEXT)) { TICK_TEXT[file] = undefined; learnGet_(file).then(d => { TICK_TEXT[file] = d || null; paint(); }); }
+      if (TICK_TEXT[file] === undefined) return;
+      const ch = tickChapterOf_(file, c); out.push(ch.say + '\n' + (ch.text || sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }))); }); });
   return out.join('\n');
 }
 
 /* ONE PERSON'S OWN LIST (kinds.json `list.order`: the Docket) IS ONE ROW OF PILLS (owner, 3 Dec; form): never asked about by a facet; in the
-   plan's order (js/shared-time.js dkSort_), every task one pill of one mould showing its full text (a reading task its passage for now), all in one
+   plan's order (js/shared-time.js tickSort_), every task one pill of one mould showing its full text (a reading task its passage for now), all in one
    row, no headings, no marks, no words that change with the clock. One behaviour for every pill: a tap says it is done (kept with its time,
    learnKeep_) and fills it where it stands; a tap on a filled pill takes it back (`back`). Nothing moves untapped. Said in an earlier block of
-   his day (dkOn_), a task is gone; a repeating one returns at its next occurrence, and a no-end (`again`) one stays, its key moving on each
+   his day (tickOn_), a task is gone; a repeating one returns at its next occurrence, and a no-end (`again`) one stays, its key moving on each
    answer. because: site.form+persons+should.still */
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part, kind and done), read from the task itself. because: site.form+persons */
-const dkFacet_ = x => { if (!dkListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? DK_CYCLE.filter(c => c <= tm).length : 0;
-  return { part: dkRep_(x) && !n ? dkSentence_(dkEverySay_(dkEvery_(x))) : n ? sayRaw_({ w: 'dk-from', vars: { at: DK_CYCLE[n - 1] } }) : sayRaw_({ w: 'dk-any-time' }),
+const tickFacet_ = x => { if (!tickListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
+  return { part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? sayRaw_({ w: 'dk-from', vars: { at: TICK_CYCLE[n - 1] } }) : sayRaw_({ w: 'dk-any-time' }),
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }),
     done: sayRaw_({ w: LEARN.tried[learnKeyOf_(x)] ? 'done' : 'dk-to-do' }) }; }; /* because: site.holds+persons (each person's thing, its words and time) */
-const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
-/* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js dkFlat_): one, its full text. because: site.form+persons */
-/* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js dkPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
-const dkPills_ = (x, t, items, now) => [itemPill_(x, t, { do: 'tick', on: !!LEARN.tried[t], text: dkReadText_(x) || (x.rotate ? dkTitle_(x, now, items) : dkPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {})) })];
-const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
-  return t ? pill_('row', { data: { toggles: true }, html: dkPills_(x, t, [x], now) }) : ''; };
-function dkListPart_(items) {
-  dkCycleSet_(dkCellOf_());
-  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = dkOn_(now), g = dkSort_(items, now, []), pills = [];
-  dkOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js dkOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
+const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
+/* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js tickFlat_): one, its full text. because: site.form+persons */
+/* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js tickPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
+const tickPills_ = (x, t, items, now) => [itemPill_(x, t, { do: 'tick', on: !!LEARN.tried[t], text: tickReadText_(x) || (x.rotate ? tickTitle_(x, now, items) : tickPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {})) })];
+const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
+  return t ? pill_('row', { data: { toggles: true }, html: tickPills_(x, t, [x], now) }) : ''; };
+function tickListPart_(items) {
+  tickCycleSet_(tickCellOf_());
+  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = tickOn_(now), g = tickSort_(items, now, []), pills = [];
+  tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
-    if (!hold && tr && !(tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
-    pills.push(...dkPills_(x, t, items, now)); });
+    if (!hold && tr && !(tr.at && tickOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
+    pills.push(...tickPills_(x, t, items, now)); });
   return pill_('row', { data: { toggles: true }, html: pills }); /* TOGGLES (form): lasting choices on a record, in place, never in the path rows. because: site.form */
 }
 /* ADD TO DOCKET (owner, 4 Dec, should.once): on a chosen thing that is not itself a task or a question, one toggle inside its pill puts it on the
    person's Docket (items.gs `mode: docket`, a task with its `item_id`); pressed again, takes it off. because: site.form+persons */
-const DK_ITEM = {};
-const dkItemOn_ = k => (k in DK_ITEM ? DK_ITEM[k] : (((typeof DATA === 'object' && DATA) || {}).tasks || []).some(t => String(t.item_id) === k));
-const dkItemPill_ = x => (!USER || itemAct_(x) !== 'read' ? '' : pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'dk-item', data: { k: pickKey_(x) }, on: dkItemOn_(pickKey_(x)), text: { w: 'docket' } })] }));
-function dkItem_(k) {
+const TICK_ITEM = {};
+const tickItemOn_ = k => (k in TICK_ITEM ? TICK_ITEM[k] : (((typeof DATA === 'object' && DATA) || {}).tasks || []).some(t => String(t.item_id) === k));
+const tickItemPill_ = x => (!USER || itemAct_(x) !== 'read' ? '' : pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'dk-item', data: { k: pickKey_(x) }, on: tickItemOn_(pickKey_(x)), text: { w: 'docket' } })] }));
+function tickItem_(k) {
   const x = k && stuffItemsBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
-  DK_ITEM[k] = !dkItemOn_(k); paint();
+  TICK_ITEM[k] = !tickItemOn_(k); paint();
   api({ action: 'item', mode: 'docket', item: k, words: nameOf_(x) }).catch(() => null);
 }
 /* SHARE, HISTORY AND TIME SPENT ON THE CHOSEN THING (owner, 4 Dec, should.once): the one item door's modes, as pills next to the thing. Share is
