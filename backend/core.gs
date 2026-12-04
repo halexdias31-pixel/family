@@ -122,7 +122,14 @@ function storeRead_(name, kinds) {
   const all = it.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1);
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
   /* so a kind whose last row was deleted stays here (never falls back to its stale old tab) and a new row gets every column. */
-  const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark), mine = all.filter(r => !isMark(r));
+  const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark);
+  /* IN THINGS, ONE ROW PER ID (thingsOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
+  let mine = all.filter(r => !isMark(r));
+  if (th) {
+    const once = thingsOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => thingKey_(x.id, dOf(x)) === thingKey_(y.id, dOf(y)));
+    if (once.clash.length) throw new Error('things holds two different rows for ' + once.clash.length + ' id(s) of ' + kinds.join(', ') + ': nothing read'); // because: should.safe (never choose between two facts)
+    mine = once.rows;
+  }
   /* NO MARKER AND NO ROWS: still the store's (the fallback to the old tab is gone, 17 Nov), with SCHEMA's columns for a first row, */
   /* else the kind's own kinds.json `sheet.columns` (a kind new to the store, with no old tab: the owner's partners, food, tasks, 17 Nov). */
   const own = kinds.map(k => ITEM_STORE_KINDS.kinds[k].sheet.columns).find(Boolean) || [];
@@ -163,6 +170,8 @@ function storeAdd_(t, obj) {
   Object.keys(obj).forEach(h => { if (t.headers.indexOf(h) < 0) t.headers.push(h); });
   const id = [].concat(sh.id || []).map(c => S(obj[c])).join(':');
   const b = sh.kindBy, kind = kindByHolds_(b, obj) ? b.kind : home;
+  /* AN ID ALREADY IN THINGS IS NOT ADDED AGAIN (one row per id). because: site.holds+should.once (each fact in one place) */
+  if (t.moved.th && id && t.rows.some(r => r._item && S(r._item.kind) === kind && S(r._item.id) === id)) throw new Error('that ' + kind + ' is already kept');
   const item = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
                           : addRow(t.moved.items, t.moved.th ? { id: id, kind: kind, fields: '{}' } : { id: id, kind: kind, data_1: '{}' });
   /* AND THE IMAGE KNOWS THE NEW ROW, so a read of that kind later in this request finds it. */

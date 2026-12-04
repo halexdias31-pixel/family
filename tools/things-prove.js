@@ -19,6 +19,13 @@ fs.readdirSync(be).filter(f => f.endsWith('.gs') && allowed.indexOf(f) < 0).forE
     });
   });
 });
+/* ONE ROW PER ID: thingsOnce_ keeps the first, passes over an identical copy, names a differing one; the read and add paths use it. */
+const sh = fs.readFileSync(path.join(root, 'js/shared-things.js'), 'utf8'), core = fs.readFileSync(path.join(be, 'core.gs'), 'utf8');
+const once = new Function(sh + '; return thingsOnce_;')(), eq = (a, b) => a.v === b.v, k = r => r.id;
+const o1 = once([{ id: 'a', v: 1 }, { id: 'a', v: 1 }, { id: '', v: 2 }, { id: '', v: 3 }], k, eq), o2 = once([{ id: 'a', v: 1 }, { id: 'a', v: 2 }], k, eq);
+if (o1.rows.length !== 3 || o1.clash.length || o2.clash.join() !== 'a') bad.push('thingsOnce_ does not keep one row per id');
+if (!/thingsOnce_\(mine/.test(core)) bad.push('core.gs storeRead_ does not read things one row per id');
+if (!/t\.moved\.th && id && t\.rows\.some/.test(core)) bad.push('core.gs storeAdd_ does not refuse an id already in things');
 if (bad.length) { console.error('things-prove: a moved kind is read from its old place:\n' + bad.join('\n')); process.exit(1); }
 console.log('things-prove: ' + moved.length + ' kind(s) moved (' + moved.join(', ') + '); none read from its old place');
 // @check

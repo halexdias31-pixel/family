@@ -24,3 +24,16 @@ function thingFields_(T, r) {
 }
 /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
 const thingKey_ = (id, d) => JSON.stringify([String(id ?? ''), Object.keys(d).sort().map(k => [k, d[k]])]);
+/* ONE ROW PER ID (owner, 4 Dec): rows of one kind with the same id are one thing; the first written wins, a later identical copy is passed
+   over, and a later copy that differs is a clash (named, never chosen between). An empty id is never merged. `key(r)` is the row's id,
+   `same(a, b)` whether two rows hold the same. { rows, clash: [ids] } because: site.holds+should.once (each fact in one place) */
+function thingsOnce_(rows, key, same) {
+  const first = {}, out = [], clash = [];
+  rows.forEach(r => {
+    const k = key(r);
+    if (!k) { out.push(r); return; }
+    if (!first[k]) { first[k] = r; out.push(r); return; }
+    if (!same(first[k], r) && clash.indexOf(k) < 0) clash.push(k);
+  });
+  return { rows: out, clash: clash };
+}
