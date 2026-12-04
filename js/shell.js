@@ -147,9 +147,9 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && le
 /* ONE WAY TO CHANGE WHAT IS SHOWN (should: the site changes what it shows only as what follows from a person's choice): a card's face is its
    heading and next times; tapping it chooses it, as a chip is chosen, and the view becomes that one record (`whole`): every field the viewer
    may see and every act they may do, as ordinary lines. Nothing opens in place. because: word:notice, persons (a person can notice only a few things at once) */
-const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' · ' + pill_('time', { text: w }))).join('');
+const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = whole && mayMake_(x.kind) ? [] : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' · ' + pill_('time', { text: w }))).join('');
   /* ACTS ONLY ON THE CHOSEN RECORD: what can be done to it is shown once it is chosen. because: word:goal, persons (a person does things for a goal) */
-  const acts = whole ? actsPart_(x) : '';
+  const acts = whole ? (mayMake_(x.kind) ? changePills_(x) : '') + actsPart_(x) : ''; /* ONE WAY TO CHANGE (owner, 4 Dec): a thing one may change shows each field as a pill to tap and pick anew (view.js changePills_). because: should.oneway */
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* A CARD'S OWN PILL (form: no heading, each thing a pill saying itself): tapping it chooses the record; chosen, the pill above is its own,
      so the card itself starts with its fields, each a pill. because: site.form */
@@ -159,8 +159,7 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
   return pill_('card', { join: '', html: [bare || whole ? '' : pill_('row', { html: [pill_('choice', { do: 'pick', data: { k: pickKey_(x) }, html: h })] }),
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; only choices are one value per pill. because: site.form */
     /* ONE WAY TO SEPARATE DETAILS (owner, 4 Dec): a new line between kinds of detail, " · " between details of one kind; DONE FILLS THE WHOLE THING. because: site.form */
-    P.words.length || (whole && !bare && rest.length && !mayMake_(x.kind)) ? pill_('reading', { on: LEARN.tried[learnKeyOf_(x)] ? true : null, join: '', html: P.words.concat(whole && !bare && !mayMake_(x.kind) ? detailLines_(rest).map(t => pill_('line', { text: t })) : []) }) : '',
-    whole && !bare && mayMake_(x.kind) ? changePills_(x) : '', /* ONE WAY TO CHANGE (owner, 4 Dec): each field a pill to tap and pick anew (view.js changePills_). because: should.oneway */
+    P.words.length || (whole && !bare && rest.length) ? pill_('reading', { on: LEARN.tried[learnKeyOf_(x)] ? true : null, join: '', html: P.words.concat(whole && !bare ? detailLines_(rest).map(t => pill_('line', { text: t })) : []) }) : '',
     P.parts, acts, playPart_(x), P.last, whole ? dkDidPill_(x) : ''] }); };
 /* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
 const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.join(' \u00b7 '));
@@ -271,8 +270,8 @@ const allowSet_ = el => { const c = carerKids_().find(k => k.personId === el.dat
 const go = () => paint();
 const DO_ = {
   /* ONE WAY TO MAKE, ONE WAY TO CHANGE (view.js newPart_, changePills_). because: should.oneway+site.form */
-  make: el => { STUFF.make = el.dataset.k; MAKE_.got = {}; MAKE_.said = ''; paint(); }, unmake: () => { STUFF.make = ''; MAKE_.got = {}; MAKE_.said = ''; paint(); },
-  'make-v': el => makeSet_(el.dataset.f, el.dataset.v), change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; MAKE_.said = ''; paint(); },
+  make: el => { STUFF.make = el.dataset.k; MAKE_.got = {}; paint(); }, unmake: () => { STUFF.make = ''; MAKE_.got = {}; paint(); },
+  'make-v': el => makeSet_(el.dataset.f, el.dataset.v), change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; paint(); },
   'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
   'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; STUFF.filters = []; STUFF.pick = ''; paint(); }, /* back to the first pills: the site's pill alone. because: site.form */
