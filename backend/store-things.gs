@@ -95,3 +95,22 @@ function thingsFlush_(kind) {
   clearCache();
   return out.length + ' ' + kind + ' row(s) copied into things (items kept)';
 }
+/* ---------- THE INBOX IS THINGS (owner, 4 Dec): an inbox row is a thing of kind `inbox`, its fields the inbox's columns, `to` (docket or booking)
+   and `status`: "not yet applied" until the one run applies it as the keeper, then "applied"; a refused row keeps its reason in `result`. No
+   separate tab: the old docket_inbox and booking_inbox are still read while they hold rows, and never deleted. because: site.holds+keeper */
+const INBOX_KIND = 'inbox', INBOX_WAITING = 'not yet applied', INBOX_APPLIED = 'applied';
+function inboxThings_(to) {
+  const sh = findSheet_(sheetFor_(TAB.things));
+  if (!sh) return { H: [], rows: [] };
+  const img = storeImg_(TAB.things, [INBOX_KIND]), its = [], H = ['result'];
+  img.rows.filter(r => S(r.kind) === INBOX_KIND).forEach(r => {
+    const d = thingFields_(thingShape_(INBOX_KIND), r);
+    if (S(d.to) !== to || S(d.status) === INBOX_APPLIED) return;
+    Object.keys(d).forEach(k => { const h = k.toLowerCase(); if (H.indexOf(h) < 0) H.push(h); });
+    its.push({ r: r, d: d });
+  });
+  const rows = its.map(x => H.map(h => { const k = Object.keys(x.d).find(f => f.toLowerCase() === h); return k === undefined || h === 'result' ? '' : x.d[k]; }));
+  /* A ROW MARKED: done is applied; any other answer is its reason, the row still waiting. */
+  const mark = (i, r, v) => { const x = its[i], d = Object.assign({}, x.d, { result: v, status: v === INBOX_DONE ? INBOX_APPLIED : INBOX_WAITING }); thingPut_(img, x.r, INBOX_KIND, d); x.d = d; };
+  return { H: H, rows: rows, mark: mark };
+}

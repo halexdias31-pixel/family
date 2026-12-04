@@ -27,14 +27,23 @@ function docketInboxCell_(F, raw) {
   if (F.type === 'number') return { v: s };
   return { v: s };
 }
+/* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox things (store-things.gs inboxThings_), each by the one run. */
 function docketInboxRun_() {
   const t = read(TAB.people), ss = t.sheet && t.sheet.getParent(), ib = ss && ss.getSheetByName(DOCKET_INBOX_TAB);
-  if (!ib) return 'no inbox tab';
-  const n = ib.getLastRow() - 1;
-  if (n < 1) return 'nothing to do';
-  let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
-  if (H.indexOf('result') < 0) { ib.getRange(1, H.length + 1).setValue('result'); H = H.concat(['result']); }
-  const col = k => H.indexOf(k), rows = ib.getRange(2, 1, n, H.length).getValues();
+  const out = [];
+  if (ib && ib.getLastRow() > 1) {
+    let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
+    if (H.indexOf('result') < 0) { ib.getRange(1, H.length + 1).setValue('result'); H = H.concat(['result']); }
+    const rows = ib.getRange(2, 1, ib.getLastRow() - 1, H.length).getValues();
+    out.push(docketInboxFrom_({ H: H, rows: rows, mark: (i, r, v) => ib.getRange(2 + i, H.indexOf('result') + 1).setValue(v) }));
+  }
+  const th = inboxThings_('docket');
+  if (th.rows.length) out.push(docketInboxFrom_(th));
+  return out.length ? out.join('; ') : 'nothing to do';
+}
+function docketInboxFrom_(src) {
+  const t = read(TAB.people), ss = t.sheet && t.sheet.getParent(), H = src.H;
+  const col = k => H.indexOf(k), rows = src.rows;
   const cell = (r, k) => (col(k) < 0 ? '' : S(r[col(k)]).trim());
   const LK = LIST_KINDS.docket, FIELDS = LK.fields.filter(F => F.f !== 'title' && col(F.f.toLowerCase()) >= 0);
   const me = t.rows.find(r => isOwner_(r));
@@ -107,7 +116,7 @@ function docketInboxRun_() {
   }
   if (doneTaps.length) { const w = submissionsAppend_(S(me.person_id), doneTaps.map(x => ({ id: 's' + Utilities.getUuid().replace(/-/g, '').slice(0, 12), key: 'habit:docket:' + S(x.id || x.title) + '@once', answer: 'done', verdict: 'sent', at: Date.now(), label: S(x.title) })), Date.now()); /* because: site.holds+persons (each person's thing, its words and time) */
     if (w && w.error) throw new Error(w.error + ' - the inbox rows were kept'); } /* because: persons (the owner reads what the inbox did) */
-  done.forEach(i => ib.getRange(2 + i, col('result') + 1).setValue(INBOX_DONE)); // every record kept: a done row is marked done. because: site.holds
+  done.forEach(i => src.mark(i, rows[i], INBOX_DONE)); // every record kept: a done row is marked done. because: site.holds
   return added.length + ' added, ' + updated.length + ' updated, ' + skipped.length + ' already there, ' + removed.length + ' replaced, ' + uncutDone.length + ' plan(s) one chapter a reading, ' + doneTaps.length + ' said done; ' + done.length + ' inbox row(s) marked done' /* because: persons (the owner reads what the inbox did) */
     + (refused.length ? '; ' + refused.length + ' refused and left in the tab: ' + refused.join(' / ') : ''); /* because: persons (the owner reads what the inbox did) */
 }
