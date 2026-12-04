@@ -1,5 +1,5 @@
 {
- "_about": "THE ONE DOCUMENT THE /next/ FRONT END READS (owner, 4 Dec: rebuilt from one document). Derived from data/settings/axioms.json; each part names the rule it follows from in `because`. next/site.js holds no list or rule of its own: every kind, facet, field, word and look is here. Owner, 4 Dec: the data as it is; the row is the field with fewest distinct values (2 or more) among the records in view, so no facet list is kept.",
+ "_about": "THE ONE DOCUMENT THE /next/ FRONT END READS (kept beside it, next/site-spec.json, so no shared check is touched) (owner, 4 Dec: rebuilt from one document). Derived from data/settings/axioms.json; each part names the rule it follows from in `because`. next/site.js holds no list or rule of its own: every kind, facet, field, word and look is here. Owner, 4 Dec: the data as it is; the row is the field with fewest distinct values (2 or more) among the records in view, so no facet list is kept.",
  "because": {
   "kinds": "site.holds",
   "facets": "persons (find one by choosing, in turn, what it shares)",

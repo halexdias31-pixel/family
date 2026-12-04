@@ -1,7 +1,7 @@
-/* @family. — next/site.js THE WHOLE FRONT END FROM ONE DOCUMENT (owner, 4 Dec): data/settings/site-spec.json says every kind, facet, field,
+/* @family. — next/site.js THE WHOLE FRONT END FROM ONE DOCUMENT (owner, 4 Dec): next/site-spec.json says every kind, facet, field,
    word and look; this file only reads it. One way in, intake(raw, kind); one way out, render(spec, things, path). because: should.once+site.form */
 'use strict';
-const SPEC_URL = '../data/settings/site-spec.json';
+const SPEC_URL = 'site-spec.json';
 const S = { spec: null, api: '', payload: {}, files: {}, things: [], path: [], open: null, items: [], tried: {}, held: {}, user: null, said: '', busy: 0 };
 const text = v => (v == null ? '' : Array.isArray(v) ? v.join(', ') : String(v)).trim();
 const esc = s => text(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
