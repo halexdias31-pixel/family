@@ -155,6 +155,7 @@ Earlier ones all folded into the general rules of site.holds, site.form and keep
 - 4 Dec, should.once: messages are shared tasks: asking the keeper or a tutor is a task shared with them (in both Dockets); the raised-hand door is gone.
 - 4 Dec, should.once+site.form: one mark: the "@f." lettering (mark.svg, traced from the old icon, now attic/icon.png) is the path's root pill (inline, the pill's colour), the favicon, the Apple and manifest icons (tools/app-icons.js rasterizes it); no black-circle picture.
 - Each held by tools/one-way.js --prove.
+- 4 Dec, site.holds+should.once: a lesson's repeat, cancel and end are parts of the one thing: a plain repeat is its time `every` (keeper day parts, as a Docket task), its end its time `end` (the agreement ends with it), a cancel one tap (`lessonCancel`, toggles that date, one events_log record), an end one door (`lessonEnd`); no child cancels or ends (tools/lesson-life.js --prove).
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.

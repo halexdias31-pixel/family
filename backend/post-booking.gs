@@ -297,6 +297,62 @@ function postLessonCame_(body, action, began) {
   }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
   return early || jsonOut({ success: true, lesson: lessonForViewerPure_(res, lessonViewAs_(me, res) || 'payer') });
 }
+/* ONE RECORD OF WHAT A PERSON CHOSE ON A LESSON (owner, 4 Dec: a cancel or an end is a record its set sees): an events_log row
+   { at, who, kind, what, item things:<id>, data }, one more, never in place of one. because: site.holds */
+function lessonRecord_(who, kind, what, id, data) {
+  const ev = storeImg_(TAB.events_log, []);
+  if (!ev.sheet) return;
+  const cells = { at: new Date(), who: S(who), kind, what, item: TAB.things + ':' + S(id), data: JSON.stringify(data || {}) };
+  ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
+}
+/* --- ONE LESSON CANCELLED, IN ONE TAP (owner, 4 Dec): the occurrence at `date` joins the lesson's `exdate`; tapping it again (its pill filled)
+   takes it back. One events_log record each way; the lesson row's set (its tutor, learners, carers and the keeper) sees it, as they see
+   the lesson. Who may: viewers.cancel (kinds-cells/lessons.json). because: site.holds+site.form (no more wanted: choose its filled pill again) */
+function postLessonCancel_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
+  const at = S(body.date).slice(0, ISO_MIN_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  let res = null;
+  const early = withWriteLock_(() => {
+    clearCache();
+    const ls = lessonFind_(body.lessonId);
+    if (!ls) return refuse_('err-no-lesson', 'not-found');
+    const as = lessonViewAs_(me, ls);
+    if (ITEM_CELL_KINDS.lessons.viewers.cancel.indexOf(as) < 0) return jsonOut({ error: text_('msg-only-the-family-who-pays-the'), why: 'not-yours' });
+    const ex = (Array.isArray(ls.exdate) ? ls.exdate : []).map(d => S(d).slice(0, ISO_MIN_LEN)), back = ex.indexOf(at) >= 0; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+    if (!back && lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, ISO_MIN_LEN)).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+    ls.exdate = back ? ex.filter(d => d !== at) : ex.concat([at]);
+    const why = lessonPut_(ls);
+    if (why) return jsonOut({ error: why });
+    lessonRecord_(me.person_id, 'lesson', back ? 'uncancel' : 'cancel', ls.id, { at });
+    res = ls;
+  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
+  return early || jsonOut({ success: true, lesson: lessonForViewerPure_(res, lessonViewAs_(me, res) || 'payer') });
+}
+/* --- A LESSON SERIES, AND SO ITS AGREEMENT, ENDS ON A DAY (owner, 4 Dec): `end` (yyyy-mm-dd) is the last day of the lesson's time; its
+   agreement has no end of its own (it is the lesson's: said once). A blank `end` makes it open again. One events_log record. Who may:
+   viewers.end. because: site.holds (when a thing ends, its pill is filled at all times after) */
+function postLessonEnd_(body, action, began) {
+  const me = findPerson('', S(body.personId));
+  if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
+  const end = S(body.end).slice(0, ISO_DAY_LEN); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  if (end && !/^\d{4}-\d\d-\d\d$/.test(end)) return jsonOut({ error: text_('msg-pick-a-day'), why: 'end' });
+  let res = null;
+  const early = withWriteLock_(() => {
+    clearCache();
+    const ls = lessonFind_(body.lessonId);
+    if (!ls) return refuse_('err-no-lesson', 'not-found');
+    const as = lessonViewAs_(me, ls);
+    if (ITEM_CELL_KINDS.lessons.viewers.end.indexOf(as) < 0) return jsonOut({ error: text_('msg-only-the-family-who-pays-the'), why: 'not-yours' });
+    if (end && end < S(ls.start).slice(0, ISO_DAY_LEN)) return jsonOut({ error: text_('msg-pick-a-day'), why: 'end' }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+    ls.end = end;
+    const why = lessonPut_(ls);
+    if (why) return jsonOut({ error: why });
+    lessonRecord_(me.person_id, 'lesson', 'end', ls.id, { end });
+    res = ls;
+  }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
+  return early || jsonOut({ success: true, lesson: lessonForViewerPure_(res, lessonViewAs_(me, res) || 'payer') });
+}
 /* THE PAYER'S RECEIPT AND THE TUTOR'S NOTE for a new lesson (addLesson): the tutor is told, never asked (owner, 27 Nov). */
 function lessonNotify_(body, me, jobId, named) {
   /* THE CLIENT'S RECEIPT — `booked`, essential: it carries the total they asked to pay. THE ONE CARD MAKER (`renderCard`, copied

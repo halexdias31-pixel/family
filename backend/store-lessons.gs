@@ -1,7 +1,9 @@
 /* @family. — store-lessons.gs LESSONS, PLACES AND AGREEMENTS ARE THINGS (owner, 4 Dec; fact `site`: a lesson is a task of a teacher and a
    person they teach, at a time; a place where lessons are is a thing; an agreement is a thing with those who agreed as its set, the money
    agreed one of its parts; no child is in money's set). Each is one row of the things tab:
-     lesson     words its subject; set its tutor, learner(s), their carers and the keeper; time { start, minutes }; its other fields (ids only)
+     lesson     words its subject; set its tutor, learner(s), their carers and the keeper; time { start, minutes, every, end }; its other fields (ids only)
+                every: done again after that number of the keeper's day parts, as a Docket task's `every` (a plain daily or weekly rrule
+                only; any other rrule stays in its fields as said); end: the last day of it and of its agreement (owner, 4 Dec)
      agreement  set the payer and the tutor, never a child (booking.gs agreementSet_); fields its money, its lesson's id and the paid ticks
      place      words its name; set whose place it is; online when it has a Meet link (placeOnlinePure_)
    Every reader and writer goes through this file: allLessons_, lessonFind_, lessonPut_, allPlaces_, placesOf_, placePut_, routesOf_,
@@ -14,8 +16,9 @@ const jsonOr_ = (v, d) => { const x = thingJson_(v); return x === undefined ? d 
 /* ---------- PURE: one lesson as its things rows, and back. Each value held once: nothing dropped, nothing added. */
 /* `ls` a lesson as the site uses it; `set` the ids of its set. [lessonCells, agreementCells?], each { id, kind, words, goal, set, time, fields }. */
 function lessonThingsPure_(ls, set) {
-  const { subject, start, minutes, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
-  const time = {}; if (start !== undefined) time.start = start; if (minutes !== undefined) time.minutes = minutes;
+  const { subject, start, minutes, end, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
+  const time = {}; if (start !== undefined) time.start = start; if (minutes !== undefined) time.minutes = minutes; if (end !== undefined) time.end = end;
+  const every = lessonEveryPure_(o.rrule); if (every) { time.every = every; delete o.rrule; }
   let a = null;
   if (ag) {
     const f = Object.assign({ lessonId: S(ls.id) }, ag); delete f.set;
@@ -28,12 +31,27 @@ function lessonThingsPure_(ls, set) {
   if (a) out.push(a);
   return out;
 }
+/* THE PARTS OF THE KEEPER'S DAY (settings.json keeperDay), the unit of `every`. because: site.holds (again after a number of parts of the day) */
+const lessonParts_ = () => { try { return SHARED_SETTINGS.keeperDay.bounds.length || 1; } catch (e) { return 1; } };
+/* AGAIN AFTER N DAY PARTS <-> the plain rrule that says it (FREQ=DAILY or WEEKLY, INTERVAL only when not 1); 0 for any other rrule, kept as said. */
+function lessonRrulePure_(every) {
+  const days = every / lessonParts_(), w = days % 7 === 0, n = w ? days / 7 : days; // because: world:standards (a week is 7 days, RFC 5545)
+  return 'FREQ=' + (w ? 'WEEKLY' : 'DAILY') + (n === 1 ? '' : ';INTERVAL=' + n);
+}
+function lessonEveryPure_(rrule) {
+  const m = /^FREQ=(DAILY|WEEKLY)(?:;INTERVAL=([1-9]\d*))?$/.exec(String(rrule || ''));
+  if (!m) return 0;
+  const every = (m[1] === 'WEEKLY' ? 7 : 1) * (+m[2] || 1) * lessonParts_(); // because: world:standards (a week is 7 days, RFC 5545)
+  return lessonRrulePure_(every) === rrule ? every : 0;
+}
 /* a lesson row (and its agreement row, or null) back as the lesson. */
 function lessonJoinPure_(r, a) {
   const o = jsonOr_(r.fields, {}), w = thingJson_(r.words), t = jsonOr_(r.time, {});
   if (w !== undefined) o.subject = w;
   if (t.start !== undefined) o.start = t.start;
   if (t.minutes !== undefined) o.minutes = t.minutes;
+  if (t.end !== undefined) o.end = t.end;
+  if (t.every) o.rrule = lessonRrulePure_(t.every);
   const aid = o.agreementId; delete o.agreementId;
   if (aid && a) {
     const f = jsonOr_(a.fields, {}); delete f.lessonId;
