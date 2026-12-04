@@ -3,7 +3,7 @@
    unify"): a plain daily or weekly repeat is the row's time `every` (day parts, as a Docket task's), any other rrule kept as said; the
    end is the row's time `end` and its agreement holds none of its own; one cancel door (lessonCancel, a one-tap toggle of `exdate` through
    lessonPut_, with one events_log record) and one end door (lessonEnd, the same); no child may cancel or end, and neither door sends money.
-   `--prove` breaks each rule on a copy and fails unless caught. because: site.holds+should.once */
+   `--prove` breaks each rule on a copy and fails unless caught; every thing said once. because: site.holds+should.once */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
