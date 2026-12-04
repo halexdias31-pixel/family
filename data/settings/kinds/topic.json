@@ -1,0 +1,10 @@
+{
+ "is": "thing",
+ "source": "world:dfe card data/things/topic.json (tools/gen.js, shape things)",
+ "loader": "tools/gen.js -> data/things/topic.json",
+ "find": {
+  "label": "library"
+ },
+ "audience": ["anyone"],
+ "thing": {"words": "words"}
+}

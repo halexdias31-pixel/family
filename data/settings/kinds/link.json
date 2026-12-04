@@ -1,0 +1,10 @@
+{
+ "is": "record",
+ "source": "world:dfe card data/things/link.json (tools/gen.js, shape things): one record of one concept needing another, and why",
+ "loader": "tools/gen.js -> data/things/link.json",
+ "find": {
+  "label": "library"
+ },
+ "audience": ["anyone"],
+ "thing": {"words": "why"}
+}

@@ -347,7 +347,28 @@
      "says": "School levels and ages.",
      "source": "data/settings/isced.json (UNESCO ISCED)",
      "data": {
-       "data/settings/isced.json": "fixed: ISCED 2011 is a fixed edition"
+       "data/settings/isced.json": "fixed: ISCED 2011 is a fixed edition",
+       "data/things/level.json": "tools/gen.js"
+     },
+     "gen": {
+       "data/things/level.json": {
+         "shape": "things",
+         "every": "build",
+         "kind": "level",
+         "because": "world:isced",
+         "from": "data/settings/isced.json",
+         "each": "stages.*.*",
+         "id": "level:{v.stage}",
+         "words": "{v.stage}",
+         "links": [
+           {
+             "to": "tag:ISCED {v.isced}"
+           }
+         ],
+         "reads": [
+           "data/settings/isced.json"
+         ]
+       }
      }
    },
    "world:dfe": {
@@ -368,7 +389,13 @@
        "data/spec/*.json": "fixed: each board specification is a fixed published edition, read once (its url on each file)",
        "data/settings/curriculum/uk/sources/manifest.json": "fixed: each published curriculum document is a fixed edition",
        "data/settings/curriculum/uk/sources/*.tsv": "tools/gen.js",
-       "data/settings/curriculum/*/chain.json": "tools/gen.js"
+       "data/settings/curriculum/*/chain.json": "tools/gen.js",
+       "data/things/subject.json": "tools/gen.js",
+       "data/things/topic.json": "tools/gen.js",
+       "data/things/tag.json": "tools/gen.js",
+       "data/things/spec.json": "tools/gen.js",
+       "data/things/concept.json": "tools/gen.js",
+       "data/things/link.json": "tools/gen.js"
      },
      "gen": {
        "data/settings/subjects-register.json": {
@@ -436,6 +463,105 @@
          "because": "world:dfe",
          "leaves": "the Ledger, by backend/library-machine.gs (.github/workflows/papers.yml)",
          "says": "each crawled paper PDF and its mark scheme read into question parts and words, minted as cards"
+       },
+       "data/things/subject.json": {
+         "shape": "things",
+         "every": "build",
+         "kind": "subject",
+         "because": "world:dfe",
+         "from": "data/settings/subjects-register.json",
+         "each": "subjects.*",
+         "id": "subject:{k1}",
+         "words": "{k1}",
+         "links": [
+           {
+             "each": "boards.*",
+             "to": "tag:{item}"
+           }
+         ],
+         "reads": [
+           "data/settings/subjects-register.json"
+         ]
+       },
+       "data/things/topic.json": {
+         "shape": "things",
+         "every": "build",
+         "kind": "topic",
+         "because": "world:dfe",
+         "from": "data/settings/curriculum/uk/headings.json",
+         "each": "*.*.cite.*",
+         "id": "topic:{k1}:{v}",
+         "words": "{v}",
+         "links": [
+           {
+             "to": "subject:{k1}"
+           }
+         ],
+         "reads": [
+           "data/settings/curriculum/uk/headings.json"
+         ]
+       },
+       "data/things/tag.json": {
+         "shape": "things",
+         "every": "build",
+         "kind": "tag",
+         "because": "world:dfe",
+         "from": "data/settings/subjects-register.json",
+         "each": "subjects.*.boards.*",
+         "id": "tag:{v}",
+         "words": "{v}",
+         "reads": [
+           "data/settings/subjects-register.json"
+         ]
+       },
+       "data/things/spec.json": {
+         "shape": "things",
+         "every": "build",
+         "kind": "spec",
+         "because": "world:dfe",
+         "from": "data/spec/*.json",
+         "each": "*",
+         "id": "spec:{v.id}",
+         "words": "{v.board} {v.qualification} {v.subject} ({v.code})",
+         "links": [
+           {
+             "to": "subject:{v.subject}"
+           },
+           {
+             "to": "tag:{v.board}"
+           }
+         ],
+         "reads": [
+           "data/spec/*.json"
+         ]
+       },
+       "data/things/concept.json": {
+         "shape": "things",
+         "every": "build",
+         "kind": "concept",
+         "because": "world:dfe",
+         "from": "data/settings/concepts.json",
+         "each": "concepts.*",
+         "id": "concept:{v.id}",
+         "words": "{v.name}",
+         "reads": [
+           "data/settings/concepts.json"
+         ]
+       },
+       "data/things/link.json": {
+         "shape": "things",
+         "every": "build",
+         "kind": "link",
+         "because": "world:dfe",
+         "is": "record",
+         "from": "data/settings/concepts.json",
+         "each": "concepts.*.needs.*",
+         "rowFrom": "concept:{p1.id}",
+         "to": "concept:{v.concept}",
+         "why": "{v.reason}",
+         "reads": [
+           "data/settings/concepts.json"
+         ]
        }
      }
    },
