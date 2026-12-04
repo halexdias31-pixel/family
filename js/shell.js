@@ -284,7 +284,7 @@ const DO_ = {
   'sign-me': () => { SIGN.me = true; paint(); },
   'sign-unme': () => { SIGN.me = false; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
-  'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.splice(Number(el.dataset.i), 1); SIGN.said = ''; paint(); } }, /* that digit tapped again: that digit gone. because: should.word (one mould) */
+  'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.length = Number(el.dataset.i); SIGN.said = ''; paint(); } }, /* a path pill tapped: back to that point, as on every path. because: should.word (one mould) */
   allow: el => allowSet_(el),
   signout: () => signOut_(),
   filter: el => { STUFF.make = ''; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },

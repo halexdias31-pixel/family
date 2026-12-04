@@ -18,6 +18,28 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   }
   bad.push(...pg.errors.map(e => 'page error: ' + e));
   await pg.close();
+  /* SIGNING IN BY FOUR TAPS (owner, 4 Dec): a made-up handle and PIN against the fixture; each digit goes up into the path as a dot and stays,
+     and the fourth signs in and paints the signed-in home by itself, with no further tap. */
+  const SI = { handle: 'testkid', pin: '1357' };
+  const inn = await SB.open({ as: 'none', ready: () => !!document.querySelector('#in-name'), timeout: 60000,
+    answer: q => (q.action !== 'verifyLogin' ? null : q.probe ? { probe: true, known: true } : q.pin === SI.pin
+      ? { success: true, name: 'Test Student', handle: SI.handle, personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' } : { success: false }) });
+  await inn.evaluate(h => { const b = document.querySelector('#in-name'); b.value = h; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, SI.handle);
+  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-digit"]'), null, { timeout: 15000 }).catch(() => {});
+  const dots = () => inn.evaluate(() => document.querySelectorAll('#s-stuff [data-do="sign-undigit"]').length);
+  /* the signed-in payload is slow, as live's is: the home's path must still stand at once, before it is in. */
+  await inn.evaluate(() => { const f = window.fetch; window.fetch = (u, op) => (!(op && op.body) && /script\.google\.com/.test(String(u)) ? new Promise(r => setTimeout(r, 4000)).then(() => f(u, op)) : f(u, op)); });
+  for (let i = 0; i < SI.pin.length; i++) {
+    const ok = await inn.evaluate(d => { const b = document.querySelector('#s-stuff [data-do="sign-digit"][data-d="' + d + '"]'); if (b) b.click(); return !!b; }, SI.pin[i]);
+    if (!ok) { bad.push('sign-in: no digit ' + (i + 1) + ' choice'); break; }
+    if (i < SI.pin.length - 1 && (await dots()) !== i + 1) bad.push('sign-in: after ' + (i + 1) + ' digit(s) the path holds ' + (await dots()) + ' dot(s)');
+  }
+  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="signout"]'), null, { timeout: 2000 }).catch(() => bad.push('sign-in: the 4th digit left the PIN screen standing (no handle on the path within 2s)'));
+  await inn.waitForFunction(() => /Docket/.test((document.getElementById('s-stuff') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
+  const home = await inn.evaluate(() => ({ me: !!document.querySelector('#s-stuff [data-do="signout"]'), t: (document.getElementById('s-stuff') || {}).textContent || '' }));
+  if (!home.me || !/Learn/.test(home.t) || !/Docket/.test(home.t)) bad.push('sign-in: the 4th digit did not paint the signed-in home by itself: ' + JSON.stringify(home.t.slice(0, 200)));
+  bad.push(...inn.errors.map(e => 'sign-in, page error: ' + e));
+  await inn.close();
   /* THE SIGNED-IN DOCKET (fixture child P-E1, her one task "Pack the kit bag"). */
   const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
   const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do="tick"]')].find(b => b.textContent.trim() === t || b.textContent.trim() === t + ' \u00b7 1 of 1');
