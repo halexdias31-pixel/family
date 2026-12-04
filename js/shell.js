@@ -8,7 +8,8 @@ const STUFF = { filters: [], make: '' };
 const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
 /* the keeper's settled way (data/settings/settings.json choices): choices:order. because: keeper */
 const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
-  return l.slice().sort((a, b) => (at(a) - at(b)) || byName_(say)(a, b) || 0); };
+  const mo = v => MONTH_NAMES.indexOf(String(v)); /* months in the calendar's order (May before June). because: world */
+  return l.slice().sort((a, b) => (at(a) - at(b)) || (mo(a) !== -1 && mo(b) !== -1 ? mo(a) - mo(b) : 0) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should.now+persons (a person notices only a few things at once) */
 const rowOf_ = (of, l, key, say, share) => ({ some: orderOf_(l, say, share) });
 /* WHAT A FACET'S VALUES SHARE: a kind its end (ITEM_KINDS.endOf, tools/kinds.js), a topic its concept's web and place (js/topic-order.js), a date its month. */
