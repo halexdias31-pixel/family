@@ -72,7 +72,7 @@ function namesScan_() {
   const bad = hits.filter(h => !freq[h[0]]).map(h => h[1]);
   if (bad.length) {
     const to = safetyOwner_();
-    if (to) alert_(null, 'keeper', { to: to, name: null, subject: text_('mail-name-found-subject', { brand: BRAND_NAME }), body: text_('mail-name-found-body', { where: bad.join('\n') }) }); // because: should.private (the keeper) // the keeper's alarm, its words as before. because: should.private
+    if (to) alert_(null, 'keeper', { to: to, name: null, email: () => ({ subject: text_('mail-name-found-subject', { brand: BRAND_NAME }), lines: emailLines_(text_('mail-name-found-body', { where: bad.join('\n') })) }) }); // because: should.private (the keeper) // the keeper's alarm, its words as before. because: should.private
   }
   return { files: files.length, hits: bad.length };
 }
@@ -128,7 +128,7 @@ function alarmFlush() {
   try { setupWork_(); } catch (err) { Logger.log('hourly setup: ' + err); } // because: should.once (a failed run says why by itself)
   const props = PropertiesService.getScriptProperties(), q = JSON.parse(props.getProperty('ALARM_QUEUE') || '[]'), to = safetyOwner_();
   if (!q.length || !to) return null;
-  if (!alert_(null, 'keeper', { to: to, name: null, subject: text_(q.length === 1 ? 'mail-alarm-subject-one' : 'mail-alarm-subject-many', { brand: BRAND_NAME, n: q.length }), body: text_('mail-alarm-body', { list: q.join('\n') }) }).email) return null; // the keeper's alarm, its words as before. because: should.private
+  if (!alert_(null, 'keeper', { to: to, name: null, email: () => ({ subject: text_(q.length === 1 ? 'mail-alarm-subject-one' : 'mail-alarm-subject-many', { brand: BRAND_NAME, n: q.length }), lines: emailLines_(text_('mail-alarm-body', { list: q.join('\n') })) }) }).email) return null; // the keeper's alarm, its words as before. because: should.private
   props.deleteProperty('ALARM_QUEUE');
   return q.length;
 }

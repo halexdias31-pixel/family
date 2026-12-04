@@ -43,7 +43,7 @@ async function walk(leave, brk) {
 const pathSays_ = () => { const vis = e => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) if (x.hidden || x.classList.contains('hidden')) return false; return true; };
   const marks = [...document.querySelectorAll('.logo, .pill, button')].filter(e => vis(e) && e.textContent.trim() === '@f.').length;
   const row = document.querySelector('#s-stuff p.chips'), on = row ? [...row.querySelectorAll('.logo, [aria-pressed="true"]')].map(e => e.textContent.trim()) : [];
-  const h = USER && '@' + USER.handle, rows = [...document.querySelectorAll('#s-stuff button:not([aria-pressed="true"])')].filter(b => b.textContent.trim() === h);
+  const h = USER && USER.handle, rows = [...document.querySelectorAll('#s-stuff button:not([aria-pressed="true"])')].filter(b => b.textContent.trim() === h);
   return marks !== 1 ? marks + ' "@f." on the page' : JSON.stringify(on) !== JSON.stringify(['@f.', h]) ? 'the path is [' + on.join(', ') + '], not [@f., ' + h + ']' : rows.length ? 'the handle is a next choice' : ''; };
 async function home(brk) {
   const bad = [];

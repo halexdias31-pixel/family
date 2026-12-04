@@ -14,11 +14,11 @@ const now = () => require('./lib/roles-derive.js').derived(require('./lib/one-se
 const helpers = roles => { const c = { SHARED_SETTINGS: { roles } };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data/settings/roles.js'), 'utf8') + '\n;this.out={ROLE_IDS,RANKS,ROLE_ALIASES,SEE_ROLES,ROLE_THREE_,rankTier_,mayWord_,relRank_};', c); return c.out; };
 const noAbout = o => Object.fromEntries(Object.entries(o).filter(([k]) => k !== '_about'));
-/* EVERY ANSWER A TABLE GIVES: the lists, each role's fields but its `fact`, `label` and `because` (words, not permissions), rankTier_ of every rank, mayWord_ of every word, tier, rank and owner-ness. */
+/* EVERY ANSWER A TABLE GIVES: the lists, each role's fields but its `fact`, `label`, `say` and `because` (words, not permissions), rankTier_ of every rank, mayWord_ of every word, tier, rank and owner-ness. */
 function answers(roles) {
   const H = helpers(roles), ranks = roles.ranks.concat(roles.guest.rank, '', 'nobody'), tiers = roles.tiers.concat('', 'nobody'), out = {};
   out.lists = JSON.stringify([H.ROLE_IDS, H.RANKS, H.ROLE_ALIASES, H.SEE_ROLES, H.ROLE_THREE_, roles.tiers, roles.default, roles.guest, roles.notify, roles.form, noAbout(roles.may), roles.see]);
-  H.ROLE_IDS.forEach(id => { const r = Object.assign({}, roles.ids[id]); delete r.fact; delete r.label; delete r.because; out['role ' + id] = JSON.stringify(Object.keys(r).sort().map(k => [k, r[k]])); });
+  H.ROLE_IDS.forEach(id => { const r = Object.assign({}, roles.ids[id]); delete r.fact; delete r.label; delete r.because; delete r.say; out['role ' + id] = JSON.stringify(Object.keys(r).sort().map(k => [k, r[k]])); });
   ranks.forEach(r => { out['rankTier_ ' + r] = H.rankTier_(r); });
   Object.keys(roles.may).concat('nothing').forEach(w => tiers.forEach(t => ranks.forEach(r => [true, false].forEach(o => {
     out['mayWord_ ' + [w, t, r, o].join(' ')] = String(H.mayWord_(w, t, r, o)); }))));

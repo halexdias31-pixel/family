@@ -13,18 +13,12 @@
    { "f": "body", "given_by": "site", "type": "text", "max": 8000, "because": "site.holds" }
   ]
  },
- "source": "every alert the site makes known (owner, 3 Dec): rows in the items tab, written by people.gs alert_",
+ "source": "MOVED (owner, 4 Dec: notices live in the Docket): people.gs alert_ now keeps each notice as a task in the person's notices list; the rows kept before then stay, each made a task by the notices-tasks-4dec job (access-job-noticesTasks4Dec.gs); found nowhere of its own.",
  "sheet": {
   "tab": "alerts",
   "id": "alert_id",
   "owner": ["person_id"],
   "columns": ["alert_id", "person_id", "kind", "title", "body", "at"],
-  "because": "site.holds"
- },
- "find": {
-  "label": "alerts",
-  "from": "store",
-  "facets": ["forLabel", "kindLabel"],
   "because": "site.holds"
  },
  "card": {

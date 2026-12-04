@@ -35,7 +35,7 @@ function postSetRoom_(body, action, began) {
    no refund, no early-start tick; the owner keeps a private per-term `paid` tick (lessonPaid). Inside the tutor's availability it is confirmed
    at once and the tutor is told (their availability is their yes in advance). Lessons run every week from the start date to the end date, no holiday
    skipped (owner, 28 Nov); a single lesson can be moved. "Make it a lesson" (makeLesson) turns a Docket event into one, the same item:
-   it leaves the Docket cell and is kept once, in the learner's `lessons` cell (booking.gs), which every Docket it is shared with reads (lessons);
+   it leaves the Docket cell and is kept once, a lesson thing (store-lessons.gs), which every Docket in its set reads (lessons);
    money counts only from that day (`from`) to the end date. A guest is asked to sign in (owner, 30 Nov).
    tools/lesson-book.js checks it. */
 const LESSON_DMY_ = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
@@ -62,16 +62,6 @@ function lessonEnd_(body, it) {
   if (u) return u[1] + '-' + u[2] + '-' + u[3];
   return S(it.rrule) ? '' : S(it.start).slice(0, ISO_DAY_LEN);
 }
-function lessonSave_(t, row, list, places, routes) {
-  let had = null; try { had = JSON.parse(S(row && row.lessons)); } catch (e) { had = null; }
-  /* A PLACE'S OLD TYPED `lead` IS DROPPED (owner, 29 Nov: worked out, never typed); the cached route minutes (`routes`) are kept. */
-  const keep = (places || (had && Array.isArray(had.places) ? had.places : [])).map(p => { const o = Object.assign({}, p); delete o.lead; return o; });
-  const way = routes || (had && had.routes && typeof had.routes === 'object' ? had.routes : null);
-  const cell = JSON.stringify(Object.assign({ v: 1, lessons: list }, keep.length ? { places: keep } : {}, way && Object.keys(way).length ? { routes: way } : {}));
-  if (cell.length > LESSONS_CELL_MAX) return 'That would be more lessons than one account holds.';
-  /* THE STORING PART is the one store step (items.gs itemPut_, kinds.json cells.lessons). */
-  return itemPut_('lessons', row, { lessons: cell });
-}
 /* THE CLASH CHECK AND THE ONE WRITE, under the lock: the lesson into its learner's cell; `also` (in the same lock) e.g. takes the item off a Docket. */
 function lessonKeep_(got, also) {
   let saved = null;
@@ -80,9 +70,8 @@ function lessonKeep_(got, also) {
     const busy = allLessons_().filter(x => S(x.ls.id) !== S(got.ls.id) && (S(x.ls.tutorId) === S(got.ls.tutorId) || S(x.ls.learnerId) === S(got.ls.learnerId))).map(x => x.ls);
     const clash = lessonClashPure_(got.ls.dates, got.ls.minutes, busy);
     if (clash) return jsonOut({ error: text_('msg-that-clashes-with-another-lesson-at', { v1: clash.replace('T', ' ') }), why: 'clash' });
-    const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === S(got.learner.person_id));
-    if (also) { const why = also(t); if (why) return jsonOut({ error: why }); }
-    const why = lessonSave_(t, row, lessonsOfRow_(row).filter(x => S(x.id) !== S(got.ls.id)).concat([got.ls]));
+    if (also) { const why = also(read(TAB.people)); if (why) return jsonOut({ error: why }); }
+    const why = lessonPut_(got.ls);
     if (why) return jsonOut({ error: why });
     saved = got.ls;
   }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
@@ -156,7 +145,7 @@ function postLessonRequest_(body, action, began) {
   const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
     ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Last lesson', S(body.end)], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
     ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX)); // because: should.now (each line only as long as a person needs)
-  notify(owner, text_('mail-request-subject', { name: name }), text_('mail-request-body', { lines: lines.join('\n'), brand: BRAND_NAME }), 'bookings');
+  notify(owner, () => text_('mail-request-subject', { name: name }), () => text_('mail-request-body', { lines: lines.join('\n'), brand: BRAND_NAME }), 'bookings');
   return jsonOut({ success: true, requested: true });
 }
 /* --- THE LESSONS A PERSON MAY SEE: their own, their children's, the ones they pay for or teach, and every one for an admin; each as
@@ -174,7 +163,7 @@ function postLessons_(body, action, began) {
   allLessons_().forEach(x => { const as = lessonViewAs_(me, x.ls), o = as ? lessonForViewerPure_(x.ls, as) : null;
     if (!o) return;
     const tutor = findPerson('', S(x.ls.tutorId)), named = id => { const p = findPerson('', S(id)); return p ? fmtName_(p) : ''; };
-    o.learner = (Array.isArray(x.ls.learners) && x.ls.learners.length > 1 ? x.ls.learners.map(named).filter(Boolean).join(', ') : '') || fmtName_(x.row);
+    o.learner = (Array.isArray(x.ls.learners) && x.ls.learners.length > 1 ? x.ls.learners.map(named).filter(Boolean).join(', ') : '') || named(x.ls.learnerId);
     o.tutor = fmtName_(tutor || ''); o.as = as;
     /* ITS HEADING, worked out on each read, never stored: who learns, and what (an id is never what a card is called). because: persons (marks that mean things to other persons) */
     if (!S(o.title)) o.title = lessonHeading_(o.learner, x.ls.subject); // js/shared-names.js
@@ -215,15 +204,14 @@ function postLessonPaid_(body, action, began) {
   let out = null;
   const early = withWriteLock_(() => {
     clearCache();
-    const t = read(TAB.people), row = t.rows.find(r => lessonsOfRow_(r).some(x => S(x.id) === S(body.lessonId)));
-    if (!row) return refuse_('err-no-lesson', 'not-found');
-    const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId));
+    const ls = lessonFind_(body.lessonId);
+    if (!ls) return refuse_('err-no-lesson', 'not-found');
     ls.paid = Object.assign({}, ls.paid && typeof ls.paid === 'object' ? ls.paid : {});
     /* THE TUTOR'S PAY TICK ('pay:<lessons taught>') marks every lesson taught so far paid; anything else is a day-stamped tick (the invoice's). */
     const pay = /^pay:(\d+)$/.exec(term);
     if (pay) { if (TRUE_(body.paid)) ls.paid.pay = Math.max(N(ls.paid.pay) || 0, +pay[1]); else delete ls.paid.pay; }
     else if (TRUE_(body.paid)) ls.paid[term] = lsDay_(new Date()); else delete ls.paid[term];
-    const why = lessonSave_(t, row, list);
+    const why = lessonPut_(ls);
     if (why) return jsonOut({ error: why });
     out = ls;
   }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
@@ -243,12 +231,10 @@ function postPlaceSave_(body, action, began) {
   let out = null;
   const early = withWriteLock_(() => {
     clearCache();
-    const t = read(TAB.people), row = t.rows.find(r => S(r.person_id) === S(me.person_id));
-    let c = null; try { c = JSON.parse(S(row && row.lessons)); } catch (e) { c = null; }
-    const list = c && Array.isArray(c.places) ? c.places : [], was = placeFindPure_(list, S(body.id), name);
+    const was = placeFindPure_(placesOf_(me.person_id), S(body.id), name);
     const p = { id: was ? S(was.id) : newId_('PL-'), name, address: S(body.address).slice(0, NOTE_MAX),
       postcode: S(body.postcode).toUpperCase().slice(0, SHARED_SETTINGS.limits.postcodeMax), meet: lessonMeet_(body.meet) };
-    const why = lessonSave_(t, row, lessonsOfRow_(row), list.filter(x => x !== was).concat([p]));
+    const why = placePut_(p, me.person_id);
     if (why) return jsonOut({ error: why });
     out = p;
   }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
@@ -263,9 +249,9 @@ function postLessonSwap_(body, action, began) {
   let res = null;
   const early = withWriteLock_(() => {
     clearCache();
-    const t = read(TAB.people), row = t.rows.find(r => lessonsOfRow_(r).some(x => S(x.id) === S(body.lessonId)));
-    if (!row) return refuse_('err-no-lesson', 'not-found');
-    const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId)), as = lessonViewAs_(me, ls);
+    const ls = lessonFind_(body.lessonId);
+    if (!ls) return refuse_('err-no-lesson', 'not-found');
+    const as = lessonViewAs_(me, ls);
     if (as !== 'payer' && as !== 'admin') return jsonOut({ error: text_('msg-only-the-family-who-pays-or'), why: 'not-yours' });
     if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: should.once (no lesson at that minute)
     if (lessonWhoPure_(ls, at).indexOf(out_) < 0) return jsonOut({ error: text_('msg-they-are-not-coming-to-that') });
@@ -275,7 +261,7 @@ function postLessonSwap_(body, action, began) {
       return jsonOut({ error: text_('msg-swap-in-only-a-brother-or'), why: 'not-yours' });
     const same = x => { const p = S(x).split('='); return !!p[2] && (S(p[1]) || S(p[0])).slice(0, ISO_MIN_LEN) === at && p[2].split('>')[0] === out_; }; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
     ls.moved = (Array.isArray(ls.moved) ? ls.moved : []).filter(x => !same(x)).concat([at + '=' + at + '=' + out_ + '>' + in_]);
-    const why = lessonSave_(t, row, list);
+    const why = lessonPut_(ls);
     if (why) return jsonOut({ error: why });
     res = ls;
   }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
@@ -291,9 +277,9 @@ function postLessonCame_(body, action, began) {
   let res = null;
   const early = withWriteLock_(() => {
     clearCache();
-    const t = read(TAB.people), row = t.rows.find(r => lessonsOfRow_(r).some(x => S(x.id) === S(body.lessonId)));
-    if (!row) return refuse_('err-no-lesson', 'not-found');
-    const list = lessonsOfRow_(row), ls = list.find(x => S(x.id) === S(body.lessonId)), as = lessonViewAs_(me, ls);
+    const ls = lessonFind_(body.lessonId);
+    if (!ls) return refuse_('err-no-lesson', 'not-found');
+    const as = lessonViewAs_(me, ls);
     if (ITEM_CELL_KINDS.lessons.viewers.came.indexOf(as) < 0) return jsonOut({ error: text_('msg-only-the-family-who-pays-the'), why: 'not-yours' });
     if (!ls.varies) return jsonOut({ error: text_('msg-this-lesson-has-the-same-learners') });
     if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, ISO_MIN_LEN)).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
@@ -305,7 +291,7 @@ function postLessonCame_(body, action, began) {
       rec[m[1]] = +m[2]; }
     ls.came = Object.assign({}, ls.came && typeof ls.came === 'object' ? ls.came : {});
     if (parts.length) ls.came[at] = rec; else delete ls.came[at];
-    const why = lessonSave_(t, row, list);
+    const why = lessonPut_(ls);
     if (why) return jsonOut({ error: why });
     res = ls;
   }, { wait: 10000, busy: () => refuse_('err-busy', 'busy') });
@@ -318,16 +304,16 @@ function lessonNotify_(body, me, jobId, named) {
   /* ITS PARTS ARE THE SITE CARD'S (kinds.json booking `card.record`, said by `card.letter.words`), their fields picked from the body by `cardLetterRow_`. */
   const card = cardLetterRow_('booking', body);
   const mine = findPerson(me);
-  notify(me, text_('mail-booked-subject'),
-    text_('mail-booked-body', { subject: S(body.subject), brand: BRAND_NAME, card: renderCard({ kind: 'booking', inline: 'text', row: card, see: { kid: isChild_(mine) } }) }), 'booked');
+  notify(me, () => text_('mail-booked-subject'),
+    () => text_('mail-booked-body', { subject: S(body.subject), brand: BRAND_NAME, card: renderCard({ kind: 'booking', inline: 'text', row: card, see: { kid: isChild_(mine) } }) }), 'booked');
   /* ---------- AND THE NAMED TUTOR'S — `booked` TOO, WHICH THE SURVEY OF 9 OCT HAD AS OPTIONAL § */
   if (named) {
     /* THE BOOKER BY `fmtName_`: a child's surname never leaves the server. The tutor's card has no price — the family's money is theirs. */
     const who = fmtName_(mine || me);
-    alert_(S(body.requestedTutor), 'booked', { push: { title: text_('mail-booked-tutor-title', { subject: S(body.subject) }), // one call, the person's one channel. because: persons
-      body: who + ' · ' + fmtDate_(body.day, 'day') + ' ' + fmtDate_(body.time, 'time'), link: 'lesson:' + jobId },
-      email: { subject: text_('mail-booked-tutor-subject', { subject: S(body.subject), who: who }), lines: emailLines_( // because: persons (a person told once)
+    alert_(S(body.requestedTutor), 'booked', { push: () => ({ title: text_('mail-booked-tutor-title', { subject: S(body.subject) }), // one call, the person's one channel. because: persons
+      body: who + ' · ' + fmtDate_(body.day, 'day') + ' ' + fmtDate_(body.time, 'time'), link: 'lesson:' + jobId }),
+      email: () => ({ subject: text_('mail-booked-tutor-subject', { subject: S(body.subject), who: who }), lines: emailLines_( // because: persons (a person told once)
       text_('mail-booked-tutor-body', { who: who, brand: BRAND_NAME, card: renderCard({ kind: 'booking', inline: 'text', row: Object.assign({}, card, { dates: '' }), see: { prices: false } }),
-        message: S(body.message) ? text_('mail-booked-tutor-message', { message: S(body.message) }) : '' })) } }); // because: persons (a person told once)
+        message: S(body.message) ? text_('mail-booked-tutor-message', { message: S(body.message) }) : '' })) }) }); // because: persons (a person told once)
   }
 }

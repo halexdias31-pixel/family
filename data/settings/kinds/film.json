@@ -77,7 +77,7 @@
   ]
  },
  "find": {
-  "label": "films",
+  "label": "library",
   "from": "store",
   "because": "should+persons",
   "new": "Keep a film",
@@ -87,7 +87,7 @@
   ]
  },
  "card": {
-  "look": "kc-facts",
+  "look": "lib-c kc-facts",
   "lines": true,
   "name": "title"
  },

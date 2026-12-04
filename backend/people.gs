@@ -825,10 +825,8 @@ function provenAdultPure_(f) {
 let PAYERS_ = null;
 function payerIds_() {
   if (PAYERS_) return PAYERS_;
-  let rows = [];
-  try { rows = read(TAB.people).rows; } catch (err) { rows = []; }
   PAYERS_ = {};
-  rows.forEach(r => lessonsOfRow_(r).forEach(ls => { if (S(ls && ls.payerId)) PAYERS_[S(ls.payerId)] = true; }));
+  try { allLessons_().forEach(x => { if (S(x.ls && x.ls.payerId)) PAYERS_[S(x.ls.payerId)] = true; }); } catch (err) { /* none known */ }
   return PAYERS_;
 }
 /* KEPT OUT OF MONEY'S SET (no price, no agreement, no receipt) until known to be an adult. because: keeper+persons */
@@ -1203,16 +1201,22 @@ function notifyOf_(r) {
    how the list reaches them, not a part of the alert. An `always` kind to an address nobody owns yet (a confirming link, a PIN) has no set
    and goes by the channel alone, as the law needs those to reach the address. tools/checks/one-channel.js: only alert_ calls channel_.
    because: site.holds+persons */
+/* the one list a notice is kept in (owner, 4 Dec: notices live in the Docket). because: should.oneway */
+const NOTICE_LIST_ = 'notices';
 function alert_(person, kind, msg) {
   let p = null;
   try { p = person && typeof person === 'object' ? person : (person ? findPerson(S(person)) : null); } catch (err) { p = null; }
   if (!p && S(kind) === 'keeper') try { p = read(TAB.people).rows.find(r => isOwner_(r)) || null; } catch (err) { p = null; }
-  const m = msg && msg.email ? emailOf_(msg.email) : (msg || {});
+  /* ONE LANGUAGE (owner, 4 Dec): an email or notice said as a function is said in the words of the person it reaches. because: persons */
+  const say = x => (typeof x === 'function' ? inLang_(S(p && p.language), x) : x);
+  msg = Object.assign({}, msg || {}, { email: say(msg && msg.email), push: say(msg && msg.push) });
+  const m = msg.email ? emailOf_(msg.email) : msg;
   if (p && S(p.person_id) && NOTIFY_KINDS[S(kind)]) {
     try {
-      const cap = f => (((itemKind_('alert') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/alert.json) */
-      itemPut_('alert', null, { alert_id: Utilities.getUuid(), person_id: S(p.person_id), kind: S(kind),
-        title: S(m.subject || (msg && msg.push && msg.push.title)).slice(0, cap('title')), body: S(m.body || (msg && msg.push && msg.push.body)).slice(0, cap('body')), at: new Date() });
+      /* A NOTICE IS A SHARED TASK IN THE PERSON'S LIST (owner, 4 Dec): no notifications place; the notice is one task, its set the person, in their `notices` list. because: should.oneway+site.holds */
+      const cap = f => ((((itemKind_('task') || {}).list || {}).fields || (itemKind_('task') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/task.json) */
+      itemPut_('task', null, { task_id: Utilities.getUuid(), person_id: S(p.person_id), list: NOTICE_LIST_,
+        title: S(m.subject || (msg && msg.push && msg.push.title)).slice(0, cap('title')), notes: S(m.body || (msg && msg.push && msg.push.body)).slice(0, cap('notes')), due: Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd') });
     } catch (err) { /* the list is best-effort here; the channel still carries it */ }
   }
   return channel_( // what makes it known to them, not a part of it. because: site.holds
@@ -1234,6 +1238,8 @@ function channel_(person, kind, msg) {
   msg = msg || {};
   let p = null;
   try { p = person && typeof person === 'object' ? person : (person ? findPerson(S(person)) : null); } catch (err) { p = null; }
+  /* ONE EMAIL SHAPE (owner, 4 Dec): every email is `msg.email` (email.gs emailOf_); a bare subject or html is refused. because: should.once */
+  if (msg.subject || msg.htmlBody) { out.why = 'shape'; return out; }
   /* AN EMAIL IS DATA (`emailOf_`, email.gs): {subject, heading, cards, lines, button, footer}, made into its text and its card here. */
   if (msg.email) { const m = emailOf_(msg.email); msg = Object.assign({}, msg, { subject: m.subject, body: m.body, htmlBody: m.htmlBody }); delete msg.email; }
   /* ONE CHANNEL, THE PERSON'S OWN (owner, 3 Dec; `channel` on their record, blank: push once they have it, else email): a kind they
@@ -1270,8 +1276,10 @@ function mailQuota_(strict) {
 }
 
 /* ---------- `kind` IS WHICH OF `NOTIFY_KINDS` THIS IS, AND EVERY CALLER NAMES ONE — through `alert_`. True when it went. */
+/* `subject` and `body` may be functions, said in the reader's language (channel_). */
 function notify(name, subject, body, kind) {
-  return alert_(name, kind, { email: { subject: subject, lines: emailLines_(body) } }).email;
+  const say = x => (typeof x === 'function' ? x() : x);
+  return alert_(name, kind, { email: () => ({ subject: say(subject), lines: emailLines_(say(body)) }) }).email;
 }
 
 /* ---------- PEOPLE MADE, CHANGED AND REMOVED BY AN ADMIN (373) ---------- */
@@ -1390,11 +1398,6 @@ function ownerEmail_() {
   return a ? S(a.email) : '';
 }
 
-/* ---------- AN ADULT MAY APPLY TO TEACH (400): no date of birth is underage (450), so it must be given first ---------- */
-function adultOk_(r) {
-  const age = personAge_(r);
-  return age !== null && age >= adultAge_(r.country);
-}
 /* A PERSON'S AGE TODAY in whole years from their date of birth; null when none is given. */
 function personAge_(r) {
   const d = dateOf_((r || {}).date_of_birth);
@@ -1416,10 +1419,3 @@ function applicationOf_(r) {
 /* A CELL'S TIME AS MILLISECONDS — a Date from the sheet or the text a hand typed; 0 for neither. */
 function appMs_(v) { return v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0); }
 
-/* ---------- APPROVED: THE TUTOR ROLE, LISTED — the role cell keeps everything else they hold ---------- */
-function applicationApprove_(t, r) {
-  const roles = rolesOf(r);  // the cell is still written, so it reads true until the job retires it
-  const want = roles.indexOf('tutor') === -1 ? roles.concat(['tutor']) : roles;
-  const admin = want.filter(x => x === 'admin'), other = want.filter(x => x !== 'admin');
-  return setCells(t, r, { role: roleCell_(admin.concat(other)), listed: 'TRUE' });
-}

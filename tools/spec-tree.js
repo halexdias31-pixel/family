@@ -308,6 +308,10 @@ function problems(opt) {
     if (!x.s.levels.length) bad.push(country + ' ' + x.sub + ' ' + x.doc + ': a statement with no level: ' + x.s.text.slice(0, 60));
     else if (!listed.includes(line)) bad.push(country + ' ' + x.sub + ' ' + x.doc + ': a statement neither matched nor listed in ' + GAPS + ': ' + x.s.text.slice(0, 60));
   }));
+  /* MATHS IN SMALL TYPE IS READ (sweep, 4 Dec: "(such as 3.5 and or 0.375 and )"): a stacked fraction or a power the reader dropped leaves
+     two joining words side by side or a list of empty items; no statement says so. because: world:dfe */
+  SR.countries().forEach(country => { const R = SR.readAll(country, opt.read); Object.keys(R).forEach(sub => Object.keys(R[sub]).forEach(doc => R[sub][doc].statements.forEach(x => {
+    if (/\band or\b|, ,|\+ = =|\bto ,/.test(x.text)) bad.push(country + ' ' + sub + ' ' + doc + ': maths dropped from a statement: ' + x.text.slice(0, 80)); }))); });
   /* THE LIVE FILES ARE THIS TOOL'S (26 Nov, switched): never edited by hand; the generated tree live in every country. */
   Object.keys(b.decisions).forEach(c => {
     const d = b.decisions[c];
@@ -340,6 +344,7 @@ function prove() {
     { name: 'a hand edit to the live tree', o: () => { const f = 'data/settings/curriculum/uk/maths.json', t = JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')); t.nodes[3].name += ' (by hand)'; return { live: { [f]: JSON.stringify(t) } }; } },
     { name: 'a hand-mapped template', o: () => { const f = 'data/settings/curriculum/uk/science.json', t = JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')); const k = Object.keys(t.templates)[0]; t.templates[k] = t.templates[k].concat('hcf'); return { live: { [f]: JSON.stringify(t) } }; } },
     { name: 'a skill on no statement', o: () => { const r = JSON.parse(JSON.stringify(RU)); r.rules = r.rules.filter(x => !x.skills.includes('sc-quadrat')); return { rules: r }; } },
+    { name: 'a fraction dropped', o: () => { const k = Object.keys(M.docs).find(x => M.docs[x].file === 'maths-nc-ks3.tsv'); return { read: { text: { [k]: SR.sourceText(country, M.docs[k].file).replace(/\n5\t994\t204\t12\t0\t7\n/, '\n') } } }; } },
     { name: 'a reader that is not deterministic', o: () => ({ again: () => { const b = build({ rules: RU, skipMeasure: true }); flip++; b.files['x'] = String(flip); return b; } }) },
   ];
   const missed = [];

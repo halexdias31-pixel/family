@@ -1,6 +1,8 @@
 /* @family. — js/sign.js SIGNING IN (owner, 13 Nov; fresh front end 1 Dec): the name in the box, then four digit keys; the fourth sends the one
    `verifyLogin`. The digits live in SIGN.pin and nowhere else: never the URL, storage or a log. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const SIGN = { step: '', who: '', pin: [], busy: false, known: null, open: false, me: false };
+/* A PERSON'S HANDLE AS SHOWN: its name alone, no "@" (owner, 4 Dec); none, their name. because: should.word */
+const handleSay_ = u => String((u && u.handle) || '').replace(/^@+/, '') || (u && u.name) || '';
 function signWho_(box) {
   const who = String((box && box.value) || '').trim();
   if (!who) return;
@@ -19,7 +21,7 @@ function signDigit_(d) {
     SIGN.busy = false; SIGN.pin = [];
     if (!d || d.error || !d.success) { SIGN.said = (d && d.error) || { w: 'sign-not-matched' }; paint(); return; }
     USER = Object.assign({}, d); if (!USER.name) USER.name = d.handle || who;
-    SIGN.step = ''; saveUser_(); load();
+    SIGN.step = ''; SIGN.who = handleSay_(USER); saveUser_(); load(); /* one name: the alias typed gives way to their handle at once (owner, 4 Dec). because: should.word */
   /* A FAILED REQUEST SAYS SO IN WORDS, never a silent reset. because: persons (a person notices change) */
   }).catch(() => { SIGN.busy = false; SIGN.pin = []; SIGN.said = { w: 'sign-unreached' }; paint(); });
 }
@@ -40,8 +42,8 @@ function signPath_() {
 function signRow_(answering) {
   /* SIGNED IN: the person's own handle is one of the first row's choices (J4, owner 3 Dec: no special entrance); chosen, it is the path, and
      what follows from it is their own settings (paint: sign out, then their language). Once anything else is chosen it is not a next choice. because: word:choice (the site changes what it shows only as what follows from a choice), persons (notices only a few things at once) */
-  const me = USER && (USER.handle ? '@' + USER.handle : USER.name);
-  if (USER) return SIGN.me ? pill_('row', { html: [pill_('choice', { do: 'sign-unme', on: true, text: me }), waitPill_()] }) + ROW_END_ + pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } })] }) + ROW_END_ + langPart_()
+  const me = USER && handleSay_(USER);
+  if (USER) return SIGN.me ? pill_('row', { html: [pill_('choice', { do: 'sign-unme', on: true, text: me }), waitPill_()] }) + ROW_END_ + pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } })] }) + ROW_END_ + langPart_() + ROW_END_ + mePart_()
     : ''; /* the handle is a path pill (shell.js paint), never a next choice. because: site.form */
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   /* A GUEST (form: one path): the guest pill is chosen, and the next row holds the pills a person can choose. because: site.form */

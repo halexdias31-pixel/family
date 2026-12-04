@@ -96,12 +96,6 @@ function postSuggestUpload_(body, action, began) {
   return jsonTry_(() => inboxPart_(body));
 }
 
-/* ---------- THE SUGGESTIONS WAITING, FOR THE BUSINESS COLUMN (494). Admin only, at the gate. ---------- */
-function postListSuggestions_(body, action, began) {
-  clearCache();
-  const list = claudeNotesPending_();
-  return jsonOut({ success: true, open: list.length, suggestions: list.slice(0, REPORTS_LIST_MAX) });
-}
 
 /* ---------- AND ONE DECIDED: confirm sends it to Notes for Claude, dismiss drops it ---------- */
 function postDecideSuggestion_(body, action, began) {

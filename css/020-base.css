@@ -31,7 +31,7 @@ button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, 
   border: var(--hair) solid var(--edge); border-radius: var(--pill); background: none; color: var(--act);
   text-decoration: none;
 }
-button, a[href], .pill { display: inline-flex; align-items: center; }
+button, a[href], .pill { display: inline-flex; align-items: center; white-space: pre-line; } /* a text's own lines stay new lines in its one pill (owner, 4 Dec). because: site.form */
 input:not([type="checkbox"]), textarea, .words, figure { display: block; width: 100%; margin: 0 0 var(--near); }
 textarea { field-sizing: content; resize: none; overflow: hidden; }
 /* FILLED: chosen, or said done. because: site.form */

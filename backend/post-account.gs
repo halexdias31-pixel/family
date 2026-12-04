@@ -614,10 +614,9 @@ function postSetMyRoles_(body, action, began) {
     const s = stuck[0];
     return jsonOut({ error: text_('msg-you-are-in-as-a-that', { v1: s.n, v2: (s.n === 1 ? ' session' : ' sessions'), v3: ROLE_LABEL[s.role].toLowerCase(), v4: (s.n === 1 ? 'has' : 'have'), v5: (s.n === 1 ? 'it' : 'them'), v6: (s.n === 1 ? 'it' : 'them') }) });
   }
-  /* STAFF ONLY BY APPLICATION (400): the Tutor tick is no longer a way in — "Apply to teach" on You is. */
-  if (adding.indexOf('tutor') !== -1 && !iAmAdmin) {
-    return jsonOut({ error: text_('msg-teaching-here-starts-with-an-application'), why: 'apply' });
-  }
+  /* ONE WAY TO JOIN (owner, 4 Dec): a teacher joins as everyone does and ticks Teacher; the role waits (listed pending, a pending role
+     counts for nothing, people.gs) until the keeper lists them, as who teaches children is his to answer for. because: should.once+keeper */
+  if (adding.indexOf('tutor') !== -1 && !iAmAdmin) setCell(t, r, 'listed', LISTED_PENDING);
 
   if (adding.length || dropping.length) {
     /* EVERYTHING THAT IS NOT ONE OF THE THREE, KEPT, with admin first so the cell reads the way
