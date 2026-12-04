@@ -738,7 +738,7 @@ function personDisplayName(r) {
 /* A CHILD IS CALLED BY THEIR FIRST NAME — TO EVERYBODY, IN EVERYTHING THE SERVER SAYS THE OWNER, 10 OCT: § */
 /* ---------- WHO THE NET IS WORKING FOR (342) § */
 function netViewerSet_(row) {
-  NET_VIEWER_ = row ? { id: key(row.person_id), admin: whoMay_(row, 'admin'), child: isChild_(row) } : null;
+  NET_VIEWER_ = row ? { id: key(row.person_id), admin: whoMay_(row, 'admin'), child: isChild_(row), noMoney: moneyBarred_(row) } : null;
   return NET_VIEWER_;
 }
 
@@ -753,9 +753,11 @@ const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to bo
 /* THE ACTIONS THAT SPEND MONEY are those whose kinds.json `posts` `roles` name member and not child (`permChildDenied_`). */
 
 function netViewerIsChild_() { return !!(NET_VIEWER_ && NET_VIEWER_.child); }
+/* NO PRICE TO ONE NOT KNOWN TO BE AN ADULT (moneyBarred_); a child is never known to be one. because: keeper+persons */
+function netViewerNoMoney_() { return !!(NET_VIEWER_ && (NET_VIEWER_.child || NET_VIEWER_.noMoney)); }
 
 function kidPricesOff_(obj) {
-  if (!netViewerIsChild_() || !obj || typeof obj !== 'object') return obj;
+  if (!netViewerNoMoney_() || !obj || typeof obj !== 'object') return obj;
   const walk = o => {
     if (Array.isArray(o)) { o.forEach(walk); return; }
     if (!o || typeof o !== 'object') return;
@@ -825,6 +827,29 @@ function mailViewer_(to) {
 /* THE CHILD RELATION ITSELF (fact `persons`: one a carer looks after), as the role table ranks it: the one place a rank names it. because: persons */
 function isChild_(r) {
   return !!r && rankOf(r) === relRank_({ cared: true });
+}
+/* KNOWN TO BE AN ADULT (owner, 4 Dec; facts `persons`: an adult is not a child; `keeper`: no child is in the set of money): a date of birth
+   at or over the age the law where they are sets, or one who answers for the site, teaches, looks after a child (a carer: the adults the law names), or is the payer in an agreement; and never one
+   the relations make a child. Whose age is not known is not known to be an adult. Pure. because: keeper+persons */
+function provenAdultPure_(f) {
+  return !!f && !f.child && (f.adultAge === true || !!f.keeper || !!f.teaches || !!f.cares || !!f.payer);
+}
+/* THE PAYERS OF EVERY AGREEMENT, once per run. because: keeper */
+let PAYERS_ = null;
+function payerIds_() {
+  if (PAYERS_) return PAYERS_;
+  let rows = [];
+  try { rows = read(TAB.people).rows; } catch (err) { rows = []; }
+  PAYERS_ = {};
+  rows.forEach(r => lessonsOfRow_(r).forEach(ls => { if (S(ls && ls.payerId)) PAYERS_[S(ls.payerId)] = true; }));
+  return PAYERS_;
+}
+/* KEPT OUT OF MONEY'S SET (no price, no agreement, no receipt) until known to be an adult. because: keeper+persons */
+function moneyBarred_(r) {
+  if (!r) return true;
+  const rel = relationsOf_(r);
+  return isChild_(r) || !provenAdultPure_({ child: rel.cared, adultAge: rel.adultAge, keeper: rel.keeper || whoMay_(r, 'admin'),
+    teaches: rel.teaches || hasRole(r, 'tutor'), cares: rel.cares, payer: !!payerIds_()[S(r.person_id)] });
 }
 
 /* THE FIRST NAME, or the handle when the row has none (a hand-typed row with only a surname must not

@@ -163,7 +163,7 @@ function actsPart_(x) {
 }
 /* ONE REPLY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
    saved) is shown by this one function, in the pill, in words from the word list; the backend's answer is saved when it says ok or success.
-   because: should.one+should.word */
+   because: should.oneway+should.word */
 /* choices:reply */
 function reply_(out, sent, then) {
   out.className = 'pill'; out.textContent = '…';
