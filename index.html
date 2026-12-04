@@ -72,7 +72,7 @@
   var STALE_N_ = Number((/(?:^|[?&])stale=(\d+)/.exec(location.search) || [])[1] || 0);
   window.versionCheck_ = (function () {
     var busy = 0, tries = 0, mixed = false, going = 0, KEY = 'familyVersionTo';
-    function say(msg) { var b = document.getElementById('boot-slow'); if (b) { b.className = ''; b.textContent = msg; } window.VERSION_SAID = msg; }
+    function say(msg) { var b = document.getElementById('boot-slow'); if (b) { b.hidden = false; b.textContent = msg; } window.VERSION_SAID = msg; }
     function addr(extra) {
       var q = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^(?:v|stale)=/.test(p); });
       return location.pathname + '?' + q.concat(extra).join('&') + location.hash;
@@ -87,9 +87,10 @@
     }
     var waiting = '';
     function swap(u, t) { going = 1; if (t) try { sessionStorage.setItem(KEY, t); } catch (e) {} location.replace(u); }
+    /* ONE VERSION AT A TIME (site.form, owner 4 Dec): a new version switches in on the person's next tap, once that tap's screen is drawn and
+       nothing is on its way or unsent, at the path that tap made; never mid-act. because: site.form */
     function go(u, t) {
-      if (!unsent()) return swap(u, t);
-      if (!waiting) ['click', 'focusout', 'visibilitychange'].forEach(function (e) { document.addEventListener(e, function () { if (waiting && !going && !unsent()) swap(waiting[0], waiting[1]); }); });
+      if (!waiting) document.addEventListener('click', function () { setTimeout(function () { if (waiting && !going && !unsent() && !(typeof WAIT === 'object' && WAIT.n)) swap(waiting[1] ? addr(['v=' + waiting[1]]) : waiting[0], waiting[1]); }, 0); });
       waiting = [u, t];
     }
     return function (bundle) {
@@ -223,28 +224,22 @@
     var signedIn = false;
     try { signedIn = !!(typeof USER !== 'undefined' && USER && USER.token); } catch (e) {}
     if (codeHere && !signedIn) return;
-    b.className = '';
-    /* ONE LOADING STATE, BESIDE THE LOGO (owner, 17 Nov): the ring and a few words in the header's own line, never a card stacked over the screen; Try again only when the code itself is missing. */
+    /* ONE WAITING PILL BESIDE THE MARK (form): its words only; who keeps the site also reads which file or address is missing. */
     var admin = false;
     try { admin = typeof isAdmin === 'function' && isAdmin(); } catch (e) {}
-    b.innerHTML = '<span class="loading" role="status" aria-label="' + (typeof W_ === 'function' ? W_('change') : '') + '"><span></span></span>'
-      + (codeHere ? '' : '<span><a href="">\u21bb</a></span>')
-      + (admin ? '<span class="boot-why"> \u00b7 '
-        + (codeHere ? '' : (window.__gone && window.__gone.length ? window.__gone.join(', ') + ' \u00d7 ' : ''))
-        + (url ? url.replace(/[<>&"]/g, '') : '') + '</span>' : '');
+    b.hidden = false;
+    b.textContent = '\u2026' + (admin ? ' ' + (codeHere ? '' : (window.__gone || []).join(', ') + ' ') + url : '');
   }, 30000);
 
 </script>
 
 <!-- A banner for the things that must interrupt: a failed save, a sheet that needs fixing, a
      backend older than the site. -->
-<div id="banner" class="hidden"></div>
-<!-- THE ONE QUIET LINE WHILE THE APP ASKS THE BACKEND AGAIN — "Reconnecting…", and after two minutes "Can't reach the server — still trying." § -->
-<p id="reconnect" role="status" aria-live="polite"></p>
+<p id="banner" class="pill" hidden></p>
 
 <!-- THE ONE LOGO (N-20261116-logo; owner 30 Nov, T2: the picture, not the "@family." words): above Find; `topbarPaint_` (shell-pages.js) names it from the brand.
      The slow-load line sits inside it, beside the logo: one loading state, one place. -->
-<header id="topbar"><span class="pill logo">@f.</span><span id="boot-slow" class="hidden"></span></header>
+<header id="topbar"><span class="pill logo">@f.</span><span id="boot-slow" class="pill" hidden></span></header>
 <main id="screen">
   <!-- Every screen lives here. § -->
 
@@ -272,27 +267,22 @@
     function partly(gone) {
       var b = document.getElementById('banner');
       if (!b) return;
-      b.className = '';
+      b.hidden = false;
       b.textContent = gone.join(', ') + ' \u00d7';
     }
 
     function say(gone, waiting) {
       if (sheet) return;
       var here = location.href.replace(/[^/]*$/, '');
-      sheet = document.createElement('div');
-      sheet.id = 'boot-trouble';
-      sheet.setAttribute('style',
-        'position:fixed;inset:0;z-index:99999;overflow:auto;background:#0b0b0b;'
-        + 'font:14px/1.6 ui-monospace,Menlo,monospace;color:#f4f1e8;padding:2rem');
-      sheet.innerHTML =
-        '<p style="color:#f0a93c">' + (waiting ? wordOf_('change') + '\u2026' : '\u00d7') + '</p>'
-        + '<p><code style="color:#7de6ff">' + (gone.length ? gone : (window.FILES || []).map(function (f) { return here + 'js/' + f + '.js'; })).join(', ') + '</code></p>';
-      document.body.appendChild(sheet);
+      /* THE CODE DID NOT ARRIVE: the one banner pill says which files, in place (no sheet over the page). */
+      sheet = document.getElementById('banner'); if (!sheet) return;
+      sheet.hidden = false;
+      sheet.textContent = (waiting ? wordOf_('change') + '\u2026 ' : '\u00d7 ') + (gone.length ? gone : (window.FILES || []).map(function (f) { return here + 'js/' + f + '.js'; })).join(', ');
     }
 
     function clear() {
       if (!sheet) return;
-      sheet.parentNode.removeChild(sheet);
+      sheet.hidden = true; sheet.textContent = '';
       sheet = null;
     }
 

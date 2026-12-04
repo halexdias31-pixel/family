@@ -18,14 +18,14 @@ const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
   /* the ends in should's order (tools/kinds.js ENDS), each its own share. because: should.grow */
   if (f.field === 'kindEnd') { const at = {}; items.forEach(x => { at[endName_(x)] = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); }); return v => (v in at ? { k: v, at: at[v], say: '' } : null); }
   return v => { const t = topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should.now+persons (a person notices only a few things at once) */
-    const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: fmtWhen_(m[0] + '-01T12:00', { month: 'long', year: 'numeric' }) } : null; }; }; /* because: should.now+persons */
+    const m = /^(\d{4})-(\d\d)/.exec(String(v)); return m ? { k: m[0], at: Number(m[1] + m[2]), say: sayRaw_({ when: m[0] + '-01T12:00', opts: { month: 'long', year: 'numeric' } }) } : null; }; }; /* because: should.now+persons */
 /* AN END'S NAME: the root's own words for it (ITEM_KINDS.endSay, tools/kinds.js), else its kinds' own names. because: should.now (show only what a person needs now; fewest things) */
 const endSay_ = (e, kinds) => (ITEM_KINDS.endSay || {})[e] || kinds.join(' · ');
 /* A TIMED CARD'S SHARE: its day (Today, Tomorrow, else its weekday and date), else its month, the grain that splits them into a few. because: should.now+persons (a person notices only a few things at once) */
 const dayOf_ = t => { const d = new Date(t.slice(0, 'YYYY-MM-DD'.length) + 'T12:00'), n = Math.round((d - new Date(new Date().toISOString().slice(0, 'YYYY-MM-DD'.length) + 'T12:00')) / 864e5); /* because: world:standards */
-  return n === 0 ? text_('today') : n === 1 ? text_('tomorrow') : fmtWhen_(d, { weekday: 'short', day: 'numeric', month: 'short' }); };
-const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!/^\d{4}-\d\d-\d\d/.test(t)) return { k: '~', at: 9e15, say: text_('no-time') };
-  const k = t.slice(0, grain); return { k, at: Date.parse(t.slice(0, 'YYYY-MM-DD'.length)), say: grain > 'YYYY-MM'.length ? dayOf_(t) : fmtWhen_(k + '-01T12:00', { month: 'long', year: 'numeric' }) }; }; /* because: world:standards */
+  return n === 0 ? sayRaw_({ w: 'today' }) : n === 1 ? sayRaw_({ w: 'tomorrow' }) : sayRaw_({ when: d, opts: { weekday: 'short', day: 'numeric', month: 'short' } }); };
+const timeShare_ = (grain) => x => { const t = timeOf_(x); if (!/^\d{4}-\d\d-\d\d/.test(t)) return { k: '~', at: 9e15, say: sayRaw_({ w: 'no-time' }) };
+  const k = t.slice(0, grain); return { k, at: Date.parse(t.slice(0, 'YYYY-MM-DD'.length)), say: grain > 'YYYY-MM'.length ? dayOf_(t) : sayRaw_({ when: k + '-01T12:00', opts: { month: 'long', year: 'numeric' } }) }; }; /* because: world:standards */
 /* A CARD'S SHARE: its kind's end, else its kind, else (timed) its day, then its month; never A–Z for timed things. */
 const cardShare_ = [x => { const e = (ITEM_KINDS.endOf || {})[x.kind]; return e ? { k: e, at: (ITEM_KINDS.ends || []).indexOf(e), say: endSay_(e, [kindSay_(x)]) } : null; }, x => ({ k: x.kind, say: kindSay_(x) }), timeShare_('YYYY-MM-DD'.length), timeShare_('YYYY-MM'.length)];
 let AT = 'stuff';
@@ -111,7 +111,7 @@ const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flat
   const had = new Set(STUFF.filters.map(x => spellKey_(x.value)).concat((but || []).map(spellKey_))); /* a value said once on the screen. because: should.now (show only what a person needs now; fewest things) */
   const held = kept_(all, fd), at = answerEnds_(held, f).at; /* ONE ORDER (rowOf_): the values still offered stand as any row does. because: should.now+persons */
   return rowOf_(fd, facetValues(held, f).filter(v => !had.has(spellKey_(v))), spellKey_, v => chipName_(all, f, v), shareOf_(f, held)).some.map(v => ({ end: at.has(spellKey_(v)) ? at.get(spellKey_(v)) : (ITEM_KINDS.ends || []).length, html: filterPill_(all, f, v) })); });
-const filterPill_ = (all, f, v) => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>';
+const filterPill_ = (all, f, v) => pill_('choice', { do: 'filter', data: { f: f.field, v }, text: chipName_(all, f, v) });
 /* THE NEXT CHOICES (form): one row, the pills in should's order of their ends (the next narrowing choices, then the values of a chosen
    facet still to add: pills a person can choose). because: site.form */
 /* TWO PILLS OF ONE NAME IN THE ROW (a subject and a topic both "Chemistry", two papers both "Paper 3 — June 2019"): a person cannot tell them
@@ -133,7 +133,7 @@ function nextRows_(all, items, f, listed) { const rows = new Map(), said = new S
 const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS_()[x.kind] || {}).card || {}).hide || []).concat(A && !LEARN.tried[learnWire_(x)] ? [A.key, A.accept] : []); };
 /* PLAY (kinds.json `card.link`, media): the record's link opened in its own site's official player, in its own tab; nothing is downloaded. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u = f && String(x[f] || '');
-  return u && /^https?:\/\//i.test(u) ? '<p><a class="play" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(text_('play')) + '</a></p>' : ''; }; /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
+  return u && /^https?:\/\//i.test(u) ? pill_('row', { html: [pill_('go', { attrs: { href: u, target: '_blank', rel: 'noopener noreferrer' }, text: { w: 'play' } })] }) : ''; }; /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 /* A CARD (view.js cardFace_): its heading and next times; a tap chooses it (card_). because: word:notice (a person can notice only a few things at once) */
 /* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
    a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons+should.now */
@@ -147,15 +147,22 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && le
 /* ONE WAY TO CHANGE WHAT IS SHOWN (should: the site changes what it shows only as what follows from a person's choice): a card's face is its
    heading and next times; tapping it chooses it, as a chip is chosen, and the view becomes that one record (`whole`): every field the viewer
    may see and every act they may do, as ordinary lines. Nothing opens in place. because: word:notice, persons (a person can notice only a few things at once) */
-const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = esc(f.head) + f.when.map(w => ' · <time>' + esc(w) + '</time>').join('');
+const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' · ' + pill_('time', { text: w }))).join('');
   /* ACTS ONLY ON THE CHOSEN RECORD: what can be done to it is shown once it is chosen. because: word:goal, persons (a person does things for a goal) */
   const acts = whole ? actsPart_(x) : '';
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* A CARD'S OWN PILL (form: no heading, each thing a pill saying itself): tapping it chooses the record; chosen, the pill above is its own,
      so the card itself starts with its fields, each a pill. because: site.form */
-  return '<article class="card">' + (bare ? '' : whole ? (rest.length ? '<p class="chips">' + rest.map(b => '<span class="pill">' + esc(b.text) + '</span>').join(' ') + '</p>' : '') + acts
-      : '<p class="chips"><button type="button" data-do="pick" data-k="' + esc(pickKey_(x)) + '">' + h + '</button></p>')
-    + cardParts_(x, pics) + (whole ? dkDidPill_(x) : '') + playPart_(x) + '</article>'; };
+  /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its words, then its fields, then its own parts, then its last part (the
+     answer, or the pill that says it is done). (pills) because: site.form */
+  const P = cardParts_(x, pics);
+  return pill_('card', { join: '', html: [bare || whole ? '' : pill_('row', { html: [pill_('choice', { do: 'pick', data: { k: pickKey_(x) }, html: h })] }),
+    /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; only choices are one value per pill. because: site.form */
+    /* ONE WAY TO SEPARATE DETAILS (owner, 4 Dec): a new line between kinds of detail, " · " between details of one kind; DONE FILLS THE WHOLE THING. because: site.form */
+    P.words.length || (whole && !bare && rest.length) ? pill_('reading', { on: LEARN.tried[learnKeyOf_(x)] ? true : null, join: '', html: P.words.concat(whole && !bare ? detailLines_(rest).map(t => pill_('line', { text: t })) : []) }) : '',
+    P.parts, acts, playPart_(x), P.last, whole ? dkDidPill_(x) : ''] }); };
+/* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
+const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.join(' \u00b7 '));
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
    fields its `lib_has` names, its pictures, then the answer place; what marks it only once answered. A part an earlier one already shows (a
    figure the stem draws, the figure the drawing surface lies over) is not drawn again. because: site.form */
@@ -163,10 +170,12 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
   const rank = f => (B.indexOf(f) === -1 ? B.length : B.indexOf(f)), done = !!LEARN.tried[learnKeyOf_(x)];
   const grid = x.cells && !cardMarkup_(x.cells) && cardHides_(x).indexOf('cells') === -1 && sees_(x, 'cells') ? ['cells'] : []; /* a table given as its blanks (`cells`, not markup) is shown as its own parts, its labels only: the ways are the answer. because: site.form */
   const fields = (x.html ? ['html'] : []).concat(cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics.filter(p => after.indexOf(p) === -1)).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
-  const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? '<table>' + cellsOf_(x).map(c => '<tr><td>' + esc(c.label) + '</td><td></td></tr>').join('') + '</table>' : cardMarkup_(x[f]) ? learnHtml_(x[f]) : String(x[f]).split(/\n+/).map(t => '<p>' + esc(t) + '</p>').join('');
+  const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) ? learnHtml_(x[f]) : String(x[f]).split(/\n+/).map(t => pill_('line', { text: t })).join('');
     if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
-    shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? '<figure class="fig">' + h + '</figure>' : '<div class="words">' + h + '</div>'; };
-  return fields.map(draw).join('') + ans + (done ? after.filter(f => x[f] != null && x[f] !== '' && sees_(x, f)).map(draw).join('') : ''); }; /* because: site.form */
+    shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? pill_('figure', { html: h }) : h; };
+  const drawn = fields.map(draw).filter(Boolean);
+  return { words: drawn.filter(h => !/^<figure/.test(h)), parts: drawn.filter(h => /^<figure/.test(h)).join(''),
+    last: ans + (done ? after.filter(f => x[f] != null && x[f] !== '' && sees_(x, f)).map(draw).join('') : '') }; }; /* because: site.form */
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
@@ -186,7 +195,7 @@ const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUp
 /* NO FACTS, NO SITE (owner, 2 Dec): with no brute fact (js/shared.js FACTS, from data/settings/axioms.json) the page is a black screen,
    nothing in it and nothing loaded; tools/black-screen.js proves it. because: should.now (show only what a person needs now; fewest things) */
 const factless_ = () => { if (typeof FACTS !== 'undefined' && FACTS.length) return false;
-  document.documentElement.style.background = document.body.style.background = '#000'; document.body.replaceChildren(); document.title = ''; return true; };
+  pillBlank_(); return true; };
 function paint() {
   if (factless_()) return;
   addrWrite_();
@@ -211,41 +220,29 @@ function paint() {
   const picked = STUFF.pick ? all.find(x => pickKey_(x) === STUFF.pick) : null; if (STUFF.pick && !picked) STUFF.pick = '';
   /* THE SITE'S NAME only where a person meets it, signed out and not answering; once signed in, or at work on a question, they know where they are. because: word:notice (notices only a few things at once; does one thing now) */
   /* THE SITE'S MARK IS THE PATH'S ROOT (owner, 4 Dec: one path, form): the first pill of the path, never a row of its own. because: site.form */
-  const logo = document.querySelector('#topbar .logo'); if (logo) logo.classList.add('hidden'); /* a class, not [hidden]: a pill's display:inline-flex outranks [hidden], so the mark stood twice. because: site.form */
+  const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = true; /* [hidden] is display:none !important (css/020-base.css). because: site.form */
   const dk = !picked && listed ? /^(<p class="chips" data-toggles>[\s\S]*?<\/p>)([\s\S]*)$/.exec(dkListPart_(items)) || ['', '', ''] : ['', '', ''];
-  /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec: "the name isn't a tag on the branch"): [@f.] [their handle], filled, the PIN's
-     digits spent and gone; tapped, like any filled pill, it is taken back: signed out. because: site.form */
-  /* the keeper's settled way (data/settings/settings.json choices): choices:panes. because: keeper */
-  s.innerHTML = oneRow_([MARK_, guestPill_(), USER && !mine ? '<button type="button" data-do="signout" aria-pressed="true">' + esc(USER.handle ? '@' + USER.handle : USER.name) + '</button>' : '']
-    .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + '</button>'))
-    /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form): the view is that one record and what follows from it. because: word:choice */
-    .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(STUFF.say || cardFace_(picked, [], cardHides_(picked)).head) + '</button>'] : [])
-    /* THE PATH (form): what is chosen stands first, in the order chosen, then the waiting pill; the next choices are the row below. because: site.form */
-    .concat(mine ? [] : (signPath_() || [waitPill_()]).concat(ROW_END_))
-    .concat(picked ? [card_(picked, [], false, true), ROW_END_] : [])
-    /* THE NEXT CHOICE'S PILLS, after the chosen ones in the same row; no marks over them say what they are (form). because: site.form */
-    /* ONE ROW OF NEXT CHOICES (owner, 4 Dec): every next choice, in should's order of their ends (view.js nextFacets), the person's own
-       handle one of them; the row of pills has a next row only when it has no more area. because: site.form */
-    .concat(!picked && !mine && !door ? nextRows_(all, items, f, listed) : []) /* the row stays while words are coming: nothing moves unless chosen. because: should.still */
-    .concat(USER && !SIGN.me ? [signRow_(false)] : [], mine ? [] : [ROW_END_])
-    /* what is not a next choice (a guest signing in, a carer's allowing) stands after it. because: site.form */
-    .concat([mine ? '' : allowsPart_(), USER && !SIGN.me ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]))
-    /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
+  /* ONE LAYOUT (view.js screen_): the path, the one row, the thing's parts. LOAD BEFORE SHOWING (form): while a thing a person asked for is
+     on its way, the path and the waiting pill alone. (pills) because: site.form */
+  /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, signed out. because: site.form */
+  const path = [MARK_, guestPill_(), USER && !mine ? pill_('choice', { do: 'signout', on: true, text: USER.handle ? '@' + USER.handle : USER.name }) : '']
+    .concat(STUFF.filters.map((x, i) => pill_('choice', { do: 'unfilter', data: { i }, on: true, text: chipName_(all, { field: x.field }, x.value) })))
+    /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
+    .concat(picked ? [pill_('choice', { do: 'unpick', on: true, text: cardFace_(picked, [], cardHides_(picked)).head })] : [])
+    .concat(mine ? [signRow_(false)] : signPath_() || [waitPill_()]);
+  const busy = WAIT.n > 0 || (!!USER && !window.PAYLOAD_IN); /* LOAD BEFORE SHOWING (form). because: site.form */
+  /* ONE ROW OF NEXT CHOICES (owner, 4 Dec), in should's order of their ends; then what is not a next choice (a guest signing in, a carer's allowing). because: site.form */
+  const row = busy ? [] : (!picked && !mine && !door ? nextRows_(all, items, f, listed) : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
+    .concat([mine ? '' : allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
+  const parts = busy ? [] : (picked ? [card_(picked, [], false, true), ROW_END_] : [])
     .concat(!picked && listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(picked || coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
-    .concat(picked || coming ? [] : shown.map(x => card_(x, same))));
+    .concat(picked || coming ? [] : shown.map(x => card_(x, same)));
+  const html = screen_(path, row, parts); /* choices:panes */
+  if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
 }
-/* ONE ROW PER END (form): the pills made for one end join one row that runs on, in order; ROW_END_ between parts made for different ends
-   starts a new row; a toggle row (data-toggles) or an action row (data-acts) is never joined to them (form: the path holds only choices
-   that narrow what is shown); a part with more than pills (a card's words, a typing box) ends the row and stands as itself. because: site.form */
-const ROW_END_ = '\u0000';
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
-const MARK_ = '<span class="pill logo">@f.</span>';
-const PILLS_ONLY_ = /^(?:\s|<p class="[^"]*\b(?:chips|sign-row)\b[^"]*">(?:(?!<\/?p\b|<input|<label)[\s\S])*<\/p>|<button\b(?:(?!<\/?button\b)[\s\S])*<\/button>|<span class="pill\b[^"]*">[^<]*<\/span>|<article class="card"><p class="chips">(?:(?!<\/?p\b)[\s\S])*<\/p><\/article>)*$/;
-const oneRow_ = parts => { let out = '', row = [];
-  const flush = () => { if (row.length) out += '<p class="chips">' + row.join(' ') + '</p>'; row = []; };
-  parts.filter(Boolean).flatMap(h => h.split(/(\u0000)/)).filter(Boolean).flatMap(h => h === ROW_END_ ? [h] : /^(?:\s*<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>)+\s*$/.test(h) ? h.match(/<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>/g) : [h]).forEach(h => { if (h === ROW_END_) flush(); else if (PILLS_ONLY_.test(h)) row.push(h.replace(/<\/?(?:p|article)\b[^>]*>/g, ' ').trim()); else { flush(); out += h; } });
-  flush(); return out; };/* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
+const MARK_ = pill_('mark', { text: '@f.' });/* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
    chosen once. It starts as the browser's (navigator.languages, js/shared-country.js lang_); the choice is offered only in a person's own
    settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`); a guest reads in the device's language, which
    already chose (form: no pill for what is already done). Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),
@@ -253,7 +250,7 @@ const oneRow_ = parts => { let out = '', row = [];
 const langName_ = l => { try { return new Intl.DisplayNames([l], { type: 'language' }).of(l) || l; } catch (e) { return l; } };
 const langPart_ = () => { const ls = ['en'].concat(Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}).filter(l => l !== 'en')); if (ls.length < 2) return '';
   const now = lang_();
-  return '<p class="chips lang-pick" data-toggles>' + ls.map(l => '<button type="button" class="lang-pick" data-do="lang" data-l="' + esc(l) + '" lang="' + esc(l) + '" aria-pressed="' + (l === now) + '">' + esc(langName_(l)) + '</button>').join(' ') + '</p>'; };
+  return pill_('row', { data: { toggles: true }, html: ls.map(l => pill_('lang', { do: 'lang', data: { l }, attrs: { lang: l }, on: l === now, text: langName_(l) })) }); };
 const langSet_ = l => { langPick_ = l;
   if (USER) { USER.language = l.toLowerCase(); api({ action: 'setLanguage', personId: USER.personId || '', language: l }).catch(() => {}); }
   else try { localStorage.setItem('familyLang', l); } catch (e) { /* no storage: this visit only */ }
@@ -263,9 +260,9 @@ const langSet_ = l => { langPick_ = l;
    limits also has one that lifts them. The same choose-and-narrow as Find; no screen of its own. because: word:choose */
 const carerKids_ = () => (USER && Array.isArray(DATA.family) ? DATA.family : []).filter(c => c.relation === 'child');
 const allowsPart_ = () => { const kids = carerKids_(); if (!kids.length) return '';
-  const b = (c, how) => '<button type="button" data-do="allow" data-c="' + esc(c.personId) + '" data-how="' + how + '">' + esc(text_('allows-' + how, { name: c.title || c.handle || '' })) + '</button>';
-  const row = kids.map(c => (STUFF.filters.length ? b(c, 'only') : '') + ((c.allows || []).length ? ' ' + b(c, 'all') : '')).join(' ').trim();
-  return row ? '<p class="chips">' + row + '</p>' : ''; };
+  const b = (c, how) => pill_('choice', { do: 'allow', data: { c: c.personId, how }, text: { w: 'allows-' + how, vars: { name: c.title || c.handle || '' } } });
+  const row = kids.flatMap(c => (STUFF.filters.length ? [b(c, 'only')] : []).concat((c.allows || []).length ? [b(c, 'all')] : [])); /* the pills. because: site.form */
+  return row.length ? pill_('row', { html: row }) : ''; };
 const allowSet_ = el => { const c = carerKids_().find(k => k.personId === el.dataset.c); if (!c) return;
   const allows = el.dataset.how === 'only' ? STUFF.filters.map(f => ({ field: f.field, value: f.value })) : [];
   api({ action: 'childAllows', personId: USER.personId || '', childId: c.personId, allows: JSON.stringify(allows) })
@@ -276,8 +273,8 @@ const DO_ = {
   'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; STUFF.filters = []; STUFF.pick = ''; paint(); }, /* back to the first pills: the site's pill alone. because: site.form */
   'sign-me': () => { SIGN.me = true; paint(); },
   'sign-unme': () => { SIGN.me = false; paint(); },
-  pick: el => { STUFF.pick = el.dataset.k; STUFF.say = el.textContent.trim(); STUFF.make = ''; paint(); }, /* the pill says what the person chose. because: site.form */
-  unpick: () => { STUFF.pick = ''; STUFF.say = ''; paint(); },
+  pick: el => { STUFF.pick = el.dataset.k; STUFF.make = ''; paint(); }, /* the pill says what the person chose. because: site.form */
+  unpick: () => { STUFF.pick = ''; paint(); },
   make: el => { STUFF.make = el.dataset.k; paint(); },
   unmake: () => { STUFF.make = ''; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
@@ -294,18 +291,19 @@ const DO_ = {
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
   'answer-forget': el => learnForget_(el.dataset.k),
 };
-document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; asked_(() => DO_[el.dataset.do](el)); } });
+document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE REPLY PER ACTION: the last one goes on the next tap. because: site.form */ asked_(() => DO_[el.dataset.do](el)); } });
 /* THE PATH IS THE ADDRESS (site.form, owner 4 Dec: one address per thing): the pills chosen, after the site's pill, are the page's address;
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */
 let ADDR_TAP_ = false;
-function pathAddr_() { const p = new URLSearchParams(); STUFF.filters.forEach(f => p.append(f.field, f.value)); if (STUFF.pick) p.set('_pick', STUFF.pick); const q = p.toString(); return q ? '#' + q : ''; }
+function pathAddr_() { const p = new URLSearchParams(); STUFF.filters.forEach(f => p.append(f.field, f.value)); if (STUFF.pick) p.set('_pick', STUFF.pick); if (STUFF.make) p.set('_make', STUFF.make); if (USER && SIGN.me) p.set('_me', '1'); const q = p.toString(); return q ? '#' + q : ''; }
 function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; if (a === (location.hash || '')) return;
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
-function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.filters = []; STUFF.pick = '';
-  p.forEach((v, k) => { if (k === '_pick') STUFF.pick = v; else STUFF.filters.push({ field: k, value: v }); }); }
+function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.filters = []; STUFF.pick = ''; STUFF.make = ''; SIGN.me = false;
+  /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, the new record being made and a person's own settings. because: site.form */
+  p.forEach((v, k) => { if (k === '_pick') STUFF.pick = v; else if (k === '_make') STUFF.make = v; else if (k === '_me') SIGN.me = !!USER; else STUFF.filters.push({ field: k, value: v }); }); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
-document.addEventListener('DOMContentLoaded', () => { if (factless_()) return; addrRead_(); paint(); load().then(kindAsks_); });
+document.addEventListener('DOMContentLoaded', () => { if (factless_()) return; addrRead_(); paint(); load(); });
 /* ONE TYPING BEHAVIOUR (owner, 4 Dec): every answer box is typed as written (no autocorrect, autocapitalise or spellcheck), and Enter sends its form. because: should.oneway */
 document.addEventListener('focusin', e => { const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
   t.setAttribute('autocorrect', 'off'); t.setAttribute('autocapitalize', 'off'); t.setAttribute('autocomplete', t.getAttribute('autocomplete') || 'off'); t.spellcheck = false; });
