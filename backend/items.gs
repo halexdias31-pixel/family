@@ -183,6 +183,9 @@ function itemWrite_(body, v) {
     }
   }
   /* A NEW ITEM OF A KIND WITH AN OWNER, NONE NAMED, IS ITS WRITER'S (the archive, owner 27 Nov): the store form never asks whose it is. */
+  /* THE ONE THING SHAPE (owner, 4 Dec; fact `site`): a new row is stored with its words (its kind's `thing.words`, tools/lib/thing.js). because: site.holds */
+  const words = (spec.thing || {}).words;
+  if (!have && words && t.headers.indexOf(words) !== -1 && !S(given[words])) return { error: text_('err-needs-words'), why: 'words' };
   const own = (spec.sheet.owner || [])[0];
   if (own && !have && v.id && !S(given[own])) given = Object.assign({}, given, { [own]: v.id });
   const hidden = itemHidden_(spec, v);

@@ -32,5 +32,6 @@
    "because": "persons",
    "prices": ["exchange"]
   }
- }
+ },
+ "thing": {"words": "for"}
 }

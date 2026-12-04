@@ -49,5 +49,6 @@
   ],
   "body": "fightBody_(row)"
  },
- "audience": ["anyone"]
+ "audience": ["anyone"],
+ "thing": {"words": "name"}
 }

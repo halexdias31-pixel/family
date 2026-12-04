@@ -36,5 +36,6 @@
    "writings"
   ]
  },
- "audience": ["anyone"]
+ "audience": ["anyone"],
+ "thing": {"words": "name"}
 }

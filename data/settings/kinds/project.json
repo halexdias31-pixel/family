@@ -63,5 +63,6 @@
   "lines": true,
   "parts": ["project"]
  },
- "audience": ["anyone"]
+ "audience": ["anyone"],
+ "thing": {"words": "name"}
 }

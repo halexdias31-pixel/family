@@ -43,5 +43,6 @@
   ],
   "picture": "kcMsPic_(item, entry)"
  },
- "audience": ["anyone"]
+ "audience": ["anyone"],
+ "thing": {"words": "name"}
 }
