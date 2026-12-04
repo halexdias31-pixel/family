@@ -11,7 +11,7 @@
   {"name":"qt-calc","cls":"qt-t","icon":"calc","label":"Calculator","note":"scientific","audience":["anyone"]}
  ],
  "facets": [
-  {"field": "bandValue", "label": "grade", "sort_order": 80, "note": "band_type grade", "active": true},
+  {"field": "bandValue", "label": "grade", "sort_order": 80, "note": "band_type grade; OFF 4 Dec (owner: a row of 5 6 7 8 GCSE Higher mixed grades and tiers; tier is its own choice)", "active": false},
   {"field": "verified", "label": "answer-checked", "read": {"by": "fn", "col": "verifyTags_.verified"}, "sort_order": 136, "note": "Verified only when the answer was checked against the official scheme AND the question type is complete and machine-marked (388); one tag, not two (owner, 10 Nov); asked before Paper, Question and Part (owner, 29 Oct); OFF 24 Nov (owner, UNIFY item 4: answer checked is the library's bookkeeping, kept out of what a child sees)", "active": false},
   {"field": "paperSection", "sort_order": 141, "note": "a paper sat in sections (9MA0 Paper 3: A Statistics, B Mechanics); an ordinary facet, asked whenever it splits (owner, 15 Nov)", "active": true},
   {"field": "qNumber", "label": "question", "read": {"by": "row", "col": "question"}, "because": "site.form", "sort_order": 142, "note": "Q1, Q2 …; the coverage and 40-answer rules hold it back until a paper or a day is chosen", "active": true},

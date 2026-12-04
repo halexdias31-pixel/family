@@ -31,16 +31,21 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
      (LIB_PRIVATE=absent), so every question is given made-up words ("Q", key "A") as it comes. */
   await pick(kid, 'Docket');
   if (!(await pick(kid, 'Learn'))) bad.push('signed in: no Learn choice');
-  const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: 'Q', answer: 'A' }; }); LEARN.flying.clear(); paint(); });
+  const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: '<p>Made-up question words</p>', answer: 'A' }; }); LEARN.flying.clear(); paint(); });
   await kid.waitForTimeout(800);
   for (let i = 0; i < 12 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff [data-do="answer-clear"]')))); i++) {
     await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !/·/.test(b.textContent)); const has = new Set(learnRows_().filter(x => x.kind === 'question').map(x => String(x.paper_id))); const b2 = ['Answer', 'Maths'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b.find(x => has.has(x.dataset.v)) || b[0]; if (b2) b2.click(); });
     await kid.waitForTimeout(800); await words(); await kid.waitForTimeout(300); }
   const q = await kid.evaluate(() => (document.querySelector('#s-stuff [data-do="answer-clear"]') || { dataset: {} }).dataset.item || '');
   if (q !== 'answer') bad.push('Learn: no question painted with the item pill (data-item="answer"), got ' + JSON.stringify(q));
+  /* THE QUESTION IS DRAWN WHOLE, INLINE (owner, 4 Dec: "add the questions back"): its words and its typed answer pill, nothing to open. */
+  const whole = await kid.evaluate(() => { const c = (document.querySelector('#s-stuff [data-do="answer-clear"]') || document.body).closest('.card') || document.body;
+    return { words: /Made-up question words/.test(c.textContent), box: !!c.querySelector('textarea.ans-box') }; });
+  if (!whole.words) bad.push('Learn: the question card does not show its words');
+  if (!whole.box) bad.push('Learn: the question card has no typed answer pill');
   bad.push(...kid.errors.map(e => 'signed in, page error: ' + e));
   await kid.close(); await SB.closeAll();
   bad.forEach(b => console.error('smoke: ' + b));
-  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Learn and Learn > Maths paint with no page error; a signed-in Docket paints, a tap fills a task, and the one item pill shows on the Docket and a question'));
+  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Learn and Learn > Maths paint with no page error; a signed-in Docket paints, a tap fills a task, and the one item pill shows on the Docket and a question, drawn whole with its words and answer pill'));
   process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.error('smoke: ' + (e && e.stack || e)); process.exit(1); });
