@@ -1,7 +1,7 @@
 /* @family. — js/shared.js THE CODE BOTH SIDES RUN (owner queue 29 Nov, unification 2: one codebase front and back): pure functions the site
    and the backend share, kept once here. The site loads it after core.js; backend/files.json names it, so the Apps Script workflow pushes it into Apps
    Script as it stands. Pure: nothing at the top level but definitions; no window, document or DOM. */
-/* THE PIECES ARE js/shared-*.js, one reason to change each, found by the glob (files-order on the site, backend/files.json on the backend). because: should.auto */
+/* THE PIECES ARE js/shared-*.js, one reason to change each, found by the glob (files-order on the site, backend/files.json on the backend). because: should.once */
 /* ---------- from js/find-bundles.js ---------- */
 
 /* ---------- from js/find-account.js ---------- */

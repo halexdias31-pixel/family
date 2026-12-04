@@ -6,6 +6,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
 - [ ] 4 Dec: one way each, approved: (1) one make path for every kind, picking each typed field; (2) one change path, tap a field pill and pick; (4) settings are the person's own fields; (6) one kind of person, a guest one not signed in; (7) one kind of library item in the one reading view; (8) notices are shared tasks in the Docket; (9) no search box. Item 3 (removal) not approved: left as it is.
+- [ ] 4 Dec: reformat the brute facts for uniformity: same five facts in order, every patch folded into few general rules, one sentence per rule in a fixed set of kinds of saying (_shapes), each exact number in the keeper's settings; rules read one way (should.oneway); one fact per pill; no redundant words in a pill. A: axioms.json; tools/fact-shapes.js; tags should.auto/true → should.once, site.cards/lists/web → site.holds.
 - [ ] 4 Dec: three more approved: one gap (one fixed gap between every pill, sideways and down; the two "@f." pills touching and big gaps before rows are bugs); one page width (a phone's column on every screen); one line height (one-line pills one height, longer ones grow by whole lines). Not approved: width-hug, no-blank-lines. A: site.form patches; css; css-rules `a second gap`, `a second page width`, `a second line height`.
 - [ ] 4 Dec: six visual rules approved: taps only; one alignment (left); one feedback (the tap fills, the reply pill says the rest); one scroll, the path pinned at the top; plain words (no bold; italics only for titles and transliterations); dark only. Not approved: one pill width, the empty look. A: site.form patches; css/020-base.css; tools/css-rules.js six rules with --prove plants.
 - [ ] 4 Dec: "the visuals don't feel uniform. Why is writing my name in a rectangle when it could be a pill like everything else? The answer boxes could be pills." Add each visual rule to the facts as a patch now, unify later. A: one pill rule (css/020-base.css) draws choices, every typing place, the words read and figures; css-rules `not the one pill`.
@@ -135,6 +136,8 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - site: "doesn't matter" in every facet row; no animation or sound; one way to show a name; "…" the only loading look; Enter sends, no autocorrect; a paragraph per pill; no "new" badges or counts, one order per row.
 - site: every answer typed in the one pill (choices by their letter/number/name); marks as "2 of 3" then the mark scheme; answers reached only through the learner.
 - site: the screen a pure function of address and data, redrawn whole, shown only when loaded (no layout shift); offline shows the last screen read-only; one site version, switching on the next tap.
+## Patches to unify
+None: all folded into the general rules of site.holds, site.form and keeper by the 4 Dec reformat (each rule in one of the kinds of saying in axioms.json `_shapes`; tools/fact-shapes.js).
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
