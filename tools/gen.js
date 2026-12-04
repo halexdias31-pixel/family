@@ -64,5 +64,8 @@ async function run(files) {
   }
 }
 module.exports = { SHAPES, cards, sources, SOURCES, run: () => run('build') };
-module.exports.io = { reads: ['data/settings/settings.json'], writes: ['data/settings/term-dates.json'] };
+/* WHAT THE BUILD'S READS ARE (tools/build.js orders steps by them): every card read on each build writes its file; a card's `reads` are the site files it reads too. */
+const buildCards = () => { const C = cards(sources()); return Object.keys(C).filter(k => C[k].every === 'build').map(k => C[k]); };
+module.exports.io = { reads: ['data/settings/settings.json'].concat(...buildCards().map(c => c.reads || [])),
+  writes: Object.entries(cards(sources())).filter(([, c]) => c.every === 'build').map(([f]) => f) };
 if (require.main === module) run(process.argv.slice(2)).catch(e => { console.error(e.stack || e); process.exit(1); });
