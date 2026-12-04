@@ -38,7 +38,7 @@ function lessonShape_(me, body, it, opts) {
   /* FROM TODAY (or the first one) TO THE END DATE, EVERY WEEK, NO HOLIDAY SKIPPED: money counts forward only (owner, 28 Nov). */
   /* NO END DATE (owner, 29 Nov): open-ended, every week until stopped; its dates are drawn a year ahead (lessonHorizonPure_), end ''. */
   const end = lessonEnd_(body, it);
-  const now = dkIso_(Math.floor(Date.now() / 6e4)), from = now.slice(0, ISO_DAY_LEN);
+  const now = tickIso_(Math.floor(Date.now() / 6e4)), from = now.slice(0, ISO_DAY_LEN);
   const plan = lessonPlanPure_(Object.assign({}, it, { start: lessonFirstFromPure_(it, now) || it.start }), end || lessonHorizonPure_(now));
   if (!end && plan.term) plan.term.name = 'from ' + LESSON_DMY_(plan.term.from);
   const dates = plan.dates.filter(d => d > now);

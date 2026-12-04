@@ -222,7 +222,7 @@ function lessonOccurPure_(it, untilDay) {
     }
   }
   list(it.rdate).map(lsMin_).forEach(m => { if (m != null && (last == null || m <= last)) keep(m); });
-  return got.sort((a, b) => a - b).map(dkIso_); // because: word:time (occurrences in time order)
+  return got.sort((a, b) => a - b).map(tickIso_); // because: word:time (occurrences in time order)
 }
 /* WHAT A BOOKING PAYS FOR (owner, 28 Nov: every week from the start date to the end date, no holiday skipped): every occurrence from the
    first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
@@ -239,7 +239,7 @@ function lessonPlanPure_(it, endDay) {
 function availFromGapsPure_(items, lessons, nowIso) {
   const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, ISO_DAY_LEN), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';
-  const hi = lo + AVAIL_DAYS.length * 1440, to = dkIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  const hi = lo + AVAIL_DAYS.length * 1440, to = tickIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
     const d = Math.floor(m / 1440); busy[pre[(d + 3) % 7] + String(Math.floor((m % 1440) / 60)).padStart(2, '0')] = true; } };
   (items || []).forEach(it => { if (!it || !S(it.start)) return;
@@ -481,7 +481,7 @@ const dayCode_ = x => (SHARED_SETTINGS.days.find(([c, n]) => { const w = n.toLow
 function slotCodes_(v) {
   const seen = {};
   return S(v).split(',').map(x => norm(x)).filter(x => {
-    if (!/^(m|tu|w|th|f|sa|su)\d{2}$/.test(x) || Number(x.slice(-2)) >= DK_DAY_MIN / 60 || seen[x]) return false; // because: word:day
+    if (!/^(m|tu|w|th|f|sa|su)\d{2}$/.test(x) || Number(x.slice(-2)) >= TICK_DAY_MIN / 60 || seen[x]) return false; // because: word:day
     seen[x] = 1;
     return true;
   });
@@ -498,7 +498,7 @@ function jobCodes_(j) {
   if (!days.length || !raw || !isFinite(from)) return [];
   const hours = Math.max(1, N(j.hours_per_session) || N(config().h) || 2);
   const out = [];
-  days.forEach(d => { for (let h = from; h < from + hours && h < DK_DAY_MIN / 60; h++) out.push(d + String(h).padStart(2, '0')); }); // because: world (each change is from one time to a time after it)
+  days.forEach(d => { for (let h = from; h < from + hours && h < TICK_DAY_MIN / 60; h++) out.push(d + String(h).padStart(2, '0')); }); // because: world (each change is from one time to a time after it)
   return out;
 }
 

@@ -12,17 +12,17 @@
  ],
  "facets": [
   {"field": "toolName", "because": "site.form", "label": "which-tool", "read": {"by": "fn", "col": "toolNameOf_", "choose": true}, "sort_order": 20.4, "note": "under Tools (owner, 20 Nov): each tool its own tag — a widget by its name, any other kind there by its label (Docket, Foods); asked however lopsided", "active": true},
-  {"field": "dkPart", "because": "site.form", "label": "dk-part", "read": {"by": "fn", "col": "dkFacet_.part"}, "sort_order": 20.5, "note": "THE DOCKET NARROWS (owner, 4 Dec; axioms site.form): by day part, kind and done, each read from the task (js/learn.js dkFacet_)", "active": true},
-  {"field": "dkKind", "because": "site.form", "label": "dk-kind", "read": {"by": "fn", "col": "dkFacet_.kind"}, "sort_order": 20.6, "active": true},
-  {"field": "dkDone", "because": "site.form", "label": "done", "read": {"by": "fn", "col": "dkFacet_.done"}, "sort_order": 20.7, "active": true}
+  {"field": "dkPart", "because": "site.form", "label": "dk-part", "read": {"by": "fn", "col": "tickFacet_.part"}, "sort_order": 20.5, "note": "THE DOCKET NARROWS (owner, 4 Dec; axioms site.form): by day part, kind and done, each read from the task (js/learn.js tickFacet_)", "active": true},
+  {"field": "dkKind", "because": "site.form", "label": "dk-kind", "read": {"by": "fn", "col": "tickFacet_.kind"}, "sort_order": 20.6, "active": true},
+  {"field": "dkDone", "because": "site.form", "label": "done", "read": {"by": "fn", "col": "tickFacet_.done"}, "sort_order": 20.7, "active": true}
  ],
  "shape": "Card",
  "bodyAs": "item",
  "list": {
   "name": "Docket",
-  "order": {"say": "THE DOCKET'S SECTIONS IN ORDER (UI derive, owner 29 Nov, axiom 3): least time first within each (js/map.js dkSort_); dkCard_ draws these and no order of its own. Every signed-in person has their own (owner, 1 Dec); BY TIME (owner, 1 Dec): what is past has dropped out by itself (owner, 1 Dec: no done state, no tick), so now (standing, open), today's free gaps, then what is ahead (later, lessons); the two forms (add, book) have no time and come last.",
+  "order": {"say": "THE DOCKET'S SECTIONS IN ORDER (UI derive, owner 29 Nov, axiom 3): least time first within each (js/map.js tickSort_); tickCard_ draws these and no order of its own. Every signed-in person has their own (owner, 1 Dec); BY TIME (owner, 1 Dec): what is past has dropped out by itself (owner, 1 Dec: no done state, no tick), so now (standing, open), today's free gaps, then what is ahead (later, lessons); the two forms (add, book) have no time and come last.",
    "because": "should", "sections": ["standing", "open", "free", "later", "lessons", "add", "book"]},
-  "say": "ONE LIST KIND (owner, 22 Nov, UNIFY NEXT 6; one list, names only, owner 25 Nov night): the owner's own lists are one kind of list, each item tidied by the one tidy (post-account.gs listTidy_). The Docket keeps its storage, the owner's `todo` cell as { v, lists: [{ name: \"Docket\", items }] } (one list); an item is its title, an 8h repeat or none, a date or none; no done state (owner, 1 Dec): a one-off with a time shows until its time has passed, then drops out when read (dkSort_, no write); one without a time stays until removed; a save keeps what the cell had (`save: as-is`), the import makes each item whole.",
+  "say": "ONE LIST KIND (owner, 22 Nov, UNIFY NEXT 6; one list, names only, owner 25 Nov night): the owner's own lists are one kind of list, each item tidied by the one tidy (post-account.gs listTidy_). The Docket keeps its storage, the owner's `todo` cell as { v, lists: [{ name: \"Docket\", items }] } (one list); an item is its title, an 8h repeat or none, a date or none; no done state (owner, 1 Dec): a one-off with a time shows until its time has passed, then drops out when read (tickSort_, no write); one without a time stays until removed; a save keeps what the cell had (`save: as-is`), the import makes each item whole.",
   "store": {
    "cell": "todo",
    "wrap": "lists"
@@ -32,7 +32,7 @@
    "title"
   ],
   "save": "as-is",
-  "kept": { "fields": ["picks", "pick", "marks", "markOn", "chose", "choseOn"], "say": "POSITION BY TIME (task, 1 Dec; because: world+persons): a rotation's row and a reading's bookmark are worked out from time (js/shared.js dkCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)." },
+  "kept": { "fields": ["picks", "pick", "marks", "markOn", "chose", "choseOn"], "say": "POSITION BY TIME (task, 1 Dec; because: world+persons): a rotation's row and a reading's bookmark are worked out from time (js/shared.js tickCount_), so these old stored positions are never written anew; a cell's values are kept as they are (post-account.gs listItemTidy_ carries them through unchanged)." },
   "trackOnly": [
    {
     "field": "noAI",
@@ -40,7 +40,7 @@
    }
   ],
   "places": {
-   "say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and dkSort_ reads for when a commitment climbs, kept with the lessons in the owner's lessons cell, never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).",
+   "say": "PLACES (owner, 28 Nov): one private record each (name, address, postcode; Online is a place with its Meet link). How long it takes to get there is worked out, never typed (owner, 29 Nov: backend/booking.gs placeLeadsPure_, the Maps service's route minutes from the place of the event before it that day, else the owner's home, by their travel_mode; online 0, unknown 15; each pair's minutes cached in the cell's `routes`) and sent as the place's `lead`, which an event's line says as \"leave by\" and tickSort_ reads for when a commitment climbs, kept with the lessons in the owner's lessons cell, never the public venues list (venues are the site's listing, seen by anyone). Money is never stored: the invoice and the tutor's pay are worked out from the lessons (backend/booking.gs lessonMoneyPure_).",
    "store": {
     "cell": "lessons",
     "wrap": "places"
@@ -70,10 +70,10 @@
    ]
   },
   "plans": {
-   "say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world+persons): one passage per occurrence since the item's start (js/shared.js dkMarks_), nothing stored."
+   "say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world+persons): one passage per occurrence since the item's start (js/shared.js tickMarks_), nothing stored."
   },
   "rotate": {
-   "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js dkCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the first cycle); a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js dkRot_; the rows reach the plan as DK_POOLS (backend docketPools_).",
+   "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the first cycle); a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_).",
    "food": {
     "list": "food",
     "by": "group",
@@ -87,7 +87,7 @@
    }
   },
   "fields": [
-   { "f": "id", "type": "text", "max": 40, "say": "the item's id (S4, 30 Nov): made once (js/map.js dkNewId_), never its place in the list" }, {
+   { "f": "id", "type": "text", "max": 40, "say": "the item's id (S4, 30 Nov): made once (js/map.js tickNewId_), never its place in the list" }, {
     "f": "title", "typed": "words", "as": "words", "given_by": "person",
     "type": "text",
     "max": 300
@@ -96,10 +96,10 @@
     "f": "date", "typed": "date", "as": "date",
     "type": "date"
    },
-   { "f": "time", "typed": "time", "as": "time", "type": "time", "say": "TYPED FIELDS (owner, 3 Dec; because: should+persons): one task kind, the same fields on every task, each one type, entered by picking (js/shared-time.js DK_TYPED; `title` is its words, the only free text). time: its fixed time, HH:MM" },
-   { "f": "every", "typed": "every", "as": "repeat", "type": "number", "min": 1, "max": 10000, "say": "ONE REPEAT RULE (owner, 3 Dec; because: should+persons): it comes back every N parts of the person's day (N=1 every part, 3 daily, 21 weekly; never-ending is N=1 with no end); replaces repeat, again and rrule (js/shared-time.js dkEvery_)", "because": "site.holds" },
+   { "f": "time", "typed": "time", "as": "time", "type": "time", "say": "TYPED FIELDS (owner, 3 Dec; because: should+persons): one task kind, the same fields on every task, each one type, entered by picking (js/shared-time.js TICK_TYPED; `title` is its words, the only free text). time: its fixed time, HH:MM" },
+   { "f": "every", "typed": "every", "as": "repeat", "type": "number", "min": 1, "max": 10000, "say": "ONE REPEAT RULE (owner, 3 Dec; because: should+persons): it comes back every N parts of the person's day (N=1 every part, 3 daily, 21 weekly; never-ending is N=1 with no end); replaces repeat, again and rrule (js/shared-time.js every_)", "because": "site.holds" },
    { "f": "people", "typed": "people", "as": "people", "type": "titles", "max": 40, "say": "ITS SET OF PERSONS (owner, 3 Dec; because: should+persons): person ids; none is its owner alone", "because": "site.holds" },
-   { "f": "list", "typed": "list", "as": "list", "type": "titles", "max": 300, "say": "ONE LIST RULE (owner, 3 Dec; because: should+persons): each time it comes back it shows the next item (js/shared-time.js dkOption_); replaces options", "because": "site.holds" },
+   { "f": "list", "typed": "list", "as": "list", "type": "titles", "max": 300, "say": "ONE LIST RULE (owner, 3 Dec; because: should+persons): each time it comes back it shows the next item (js/shared-time.js tickOption_); replaces options", "because": "site.holds" },
    { "f": "link", "typed": "link", "as": "link", "type": "text", "max": 300, "say": "a URL (https://...)", "because": "site.holds" },
    { "f": "subject", "typed": "pick", "as": "subject", "type": "text", "max": 40, "say": "a lesson's subject, picked from the subject records (its id)", "because": "site.holds" },
    { "f": "level", "typed": "pick", "as": "level", "type": "text", "max": 40, "say": "a lesson's level, picked from the subject's levels (its id)", "because": "site.holds" },
@@ -110,21 +110,21 @@
      "8h"
     ],
     "def": "",
-    "say": "8h means each cycle (owner, 28 Nov): one cycle for every repeating item, starting 06:00, 12:00 and 18:00 London (js/map.js DK_CYCLE)"
+    "say": "8h means each cycle (owner, 28 Nov): one cycle for every repeating item, starting 06:00, 12:00 and 18:00 London (js/map.js TICK_CYCLE)"
    },
    {
     "f": "runs",
     "type": "number",
     "min": 0,
     "max": 100000,
-    "say": "minutes it runs by itself once started (owner, 25 Nov night: the one hidden number); the plan starts the longest first (js/map.js dkSort_)"
+    "say": "minutes it runs by itself once started (owner, 25 Nov night: the one hidden number); the plan starts the longest first (js/map.js tickSort_)"
    },
    {
     "f": "minutes", "typed": "minutes", "as": "minutes",
     "type": "number",
     "min": 0,
     "max": 1440,
-    "say": "hands-on minutes (owner, 27 Nov: the plan, js/map.js dkSort_)"
+    "say": "hands-on minutes (owner, 27 Nov: the plan, js/map.js tickSort_)"
    },
    {
     "f": "place",
@@ -170,18 +170,18 @@
     "f": "options",
     "type": "titles",
     "max": 100,
-    "say": "a slot's choices; the line shows one per occurrence since the item's start, in turn (dkOption_, by time)"
+    "say": "a slot's choices; the line shows one per occurrence since the item's start, in turn (tickOption_, by time)"
    },
    {
     "f": "steps",
     "type": "titles",
     "max": 8000,
-    "say": "OLD FORM (owner, 3 Dec: a task has no parts): read, never written; each step is its own task straight after the item (js/shared-time.js dkFlat_; the cell flattened by access-job-docketFlat3Dec.gs, docket_inbox writes each step its own row)"
+    "say": "OLD FORM (owner, 3 Dec: a task has no parts): read, never written; each step is its own task straight after the item (js/shared-time.js tickFlat_; the cell flattened by access-job-docketFlat3Dec.gs, docket_inbox writes each step its own row)"
    },
    {
     "f": "tracks",
     "type": "titles",
-    "say": "READINGS IN A BLOCK (owner, 3 Dec; because: persons): each 'step@HH:MM=planId', the plan (an id in the person's own `plans`) read at that step in the block that starts at HH:MM, one of his record's own `cycle` times (never typed here); several in one block are all read, each plan's passage worked out by time on its own (js/shared-time.js dkTrackOf_, dkMarks_). In the Ledger docket_inbox, separate them with |"
+    "say": "READINGS IN A BLOCK (owner, 3 Dec; because: persons): each 'step@HH:MM=planId', the plan (an id in the person's own `plans`) read at that step in the block that starts at HH:MM, one of his record's own `cycle` times (never typed here); several in one block are all read, each plan's passage worked out by time on its own (js/shared-time.js tickTrackOf_, tickMarks_). In the Ledger docket_inbox, separate them with |"
    },
    {
     "f": "again",
@@ -191,18 +191,18 @@
    {
     "f": "standing",
     "type": "flag",
-    "say": "a standing line (owner, 28 Nov): never ticked, never gone, shown above everything, not open work (js/map.js dkSort_ `standing`)"
+    "say": "a standing line (owner, 28 Nov): never ticked, never gone, shown above everything, not open work (js/map.js tickSort_ `standing`)"
    },
    {
     "f": "before",
     "type": "titles",
     "max": 300,
-    "say": "goes before these (owner, 28 Nov: brush teeth before breakfast): each an item's title, a `group` name (`meal` for every item of the meal group), or a reserved name: `*` for every other open item, `one-offs` for every open item with no `repeat` and no `start` (the owner's cycle items carry it: owner 28 Nov, the old cycle tier as data); the plan puts it ahead of each open one (js/map.js dkSort_)"
+    "say": "goes before these (owner, 28 Nov: brush teeth before breakfast): each an item's title, a `group` name (`meal` for every item of the meal group), or a reserved name: `*` for every other open item, `one-offs` for every open item with no `repeat` and no `start` (the owner's cycle items carry it: owner 28 Nov, the old cycle tier as data); the plan puts it ahead of each open one (js/map.js tickSort_)"
    },
    {
     "f": "start", "rule": true,
     "type": "moment",
-    "say": "ONE TIME LIST (owner, 27 Nov: the calendar standard, .ics): an event's first moment, 'YYYY-MM-DDTHH:MM' (London's), or a bare day for all day (DTSTART); none is a to-do. js/map.js dkOccur_"
+    "say": "ONE TIME LIST (owner, 27 Nov: the calendar standard, .ics): an event's first moment, 'YYYY-MM-DDTHH:MM' (London's), or a bare day for all day (DTSTART); none is a to-do. js/map.js tickOccur_"
    },
    {
     "f": "rrule", "rule": true,
@@ -275,7 +275,7 @@
     "f": "tracks",
     "type": "titles",
     "max": 60,
-    "say": "READING TRACKS (owner, 28 Nov): which step reads which track in which cycle, each '<step number>@<cycle start>=<track id>' (e.g. '9@06:00=<plan id>'); the step shows that track's passage at the bookmark, its reference and its full text (js/map.js dkReading_; the plans are the person's own, `plans` above)"
+    "say": "READING TRACKS (owner, 28 Nov): which step reads which track in which cycle, each '<step number>@<cycle start>=<track id>' (e.g. '9@06:00=<plan id>'); the step shows that track's passage at the bookmark, its reference and its full text (js/map.js tickReading_; the plans are the person's own, `plans` above)"
    },
    {
     "f": "rotate",
@@ -303,7 +303,7 @@
    }
   ]
  },
- "source": "the owner's Docket (owner, 20 Nov; one list, names only, 25 Nov night): their own `todo` cell, read by js/map.js dkItems_ as one card, drawn by dkCard_ like Google Tasks: each item one line, its tick and title, in the plan's order (dkSort_, owner 27 Nov: what can start now, wake items first on waking, a deadline waiting would miss, the unattended longest first, then by place, home first and out last, fewest minutes first; then what cannot yet, each saying when); a tapped line shows only Edit (its name) and Delete; a quick add at the foot (rules.json 1.82)",
+ "source": "the owner's Docket (owner, 20 Nov; one list, names only, 25 Nov night): their own `todo` cell, read by js/map.js tickItems_ as one card, drawn by tickCard_ like Google Tasks: each item one line, its tick and title, in the plan's order (tickSort_, owner 27 Nov: what can start now, wake items first on waking, a deadline waiting would miss, the unattended longest first, then by place, home first and out last, fewest minutes first; then what cannot yet, each saying when); a tapped line shows only Edit (its name) and Delete; a quick add at the foot (rules.json 1.82)",
  "find": {
   "label": "docket",
   "facets": [
@@ -330,7 +330,7 @@
   "docket-item": {
    "draft": false,
    "attr": "data-dke",
-   "say": "a docket item's name and what it goes before (owner, 25 Nov night: names only; 28 Nov: before): its Edit tile opens this form in its line, Save under it, saved whole through dkSave_.",
+   "say": "a docket item's name and what it goes before (owner, 25 Nov night: names only; 28 Nov: before): its Edit tile opens this form in its line, Save under it, saved whole through tickSave_.",
    "fields": [
     {
      "f": "title", "given_by": "person",

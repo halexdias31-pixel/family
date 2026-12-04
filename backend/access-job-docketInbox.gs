@@ -4,13 +4,13 @@
    one source: a new field is a new column by itself); any other column (`note`, `list`) is ignored. A cell is read as its field's type: a `titles`
    field " | "-separated, a flag yes/no, a number, a date, time or moment as written (a sheet date read as one); every given field is put through
    listItemTidy_, the site's own save tidy, and a value it would cut, change or drop refuses the whole row (named in the answer, the row left in the
-   tab for the owner); a `steps` cell is written as separate tasks, one item each after its row's (dkFlat_). On every admin page load (setupOnAdminLoad_), if it has rows: the owner's cell is backed up (backup_docket_inbox: time, old
+   tab for the owner); a `steps` cell is written as separate tasks, one item each after its row's (tickFlat_). On every admin page load (setupOnAdminLoad_), if it has rows: the owner's cell is backed up (backup_docket_inbox: time, old
    cell, what changed), then each good row in order: `replaces` (" | ", any case) removes those items, the new one taking the first one's place; a
    title not there is added at the end of the one list ("Docket"; made when missing) with its given fields; a title already there (any case) has
    only its given fields set (an empty cell leaves a field alone; with none given it is skipped); `delete` yes removes the titled item; a row with no
    title and a `replaces` only removes; `uncut` (plan ids or names, " | ") drops those plans' `cuts`, one chapter a reading. The size cap is kept and the cell read back, then the rows applied are deleted (the header and refused rows
    stay). No tab or no rows: nothing happens. No item text is ever in the repo. tools/docket-inbox.js checks it. */
-const DK_ONE_LIST = 'Docket';
+const TICK_ONE_LIST = 'Docket';
 const DOCKET_INBOX_TAB = 'docket_inbox', DOCKET_INBOX_BACKUP = 'backup_docket_inbox';
 const DOCKET_INBOX_YES = ['yes', 'y', 'true', '1', 'x'], DOCKET_INBOX_NO = ['no', 'n', 'false', '0'];
 /* ONE CELL AS ITS FIELD: { v } read, or { why } refused, or null for an empty cell. */
@@ -52,8 +52,8 @@ function docketInboxFrom_(src) {
   let got = null; try { got = was ? JSON.parse(was) : { v: 1, lists: [] }; } catch (e) { got = null; }
   if (!got || typeof got !== 'object') throw new Error('the owner\'s docket cell is not JSON - nothing changed');
   got.lists = Array.isArray(got.lists) ? got.lists.filter(Boolean) : [];
-  let L = got.lists.find(x => S(x.name) === DK_ONE_LIST) || got.lists[0];
-  if (!L) { L = { name: DK_ONE_LIST, items: [] }; got.lists.push(L); }
+  let L = got.lists.find(x => S(x.name) === TICK_ONE_LIST) || got.lists[0];
+  if (!L) { L = { name: TICK_ONE_LIST, items: [] }; got.lists.push(L); }
   L.items = (L.items || []).filter(Boolean);
   const added = [], uncutDone = [], skipped = [], removed = [], updated = [], refused = [], done = [], doneTaps = [];
   const lc = v => S(v).trim().toLowerCase();
@@ -99,8 +99,8 @@ function docketInboxFrom_(src) {
     added.push(title);
     if (doneRow) doneTaps.push(made); /* DONE IS A TAP RECORD (owner, 3 Dec): a `done` yes row is said done as a tap would say it (submissions), never a flag on the task. because: site.holds+persons */
   });
-  /* A TASK HAS NO PARTS (owner, 3 Dec): a `steps` cell becomes tasks of their own, each its own item straight after its row's (js/shared-time.js dkFlat_). because: site.holds+persons */
-  const flat = dkFlat_(L.items), split = flat.length !== L.items.length; L.items = flat;
+  /* A TASK HAS NO PARTS (owner, 3 Dec): a `steps` cell becomes tasks of their own, each its own item straight after its row's (js/shared-time.js tickFlat_). because: site.holds+persons */
+  const flat = tickFlat_(L.items), split = flat.length !== L.items.length; L.items = flat;
   if (added.length || removed.length || updated.length || uncutDone.length || split) {
     const titles = 'added (' + added.length + '): ' + added.join(' | ') + (skipped.length ? '; skipped (' + skipped.length + '): ' + skipped.join(' | ') : '')
       + (removed.length ? '; replaced (' + removed.length + '): ' + removed.join(' | ') : '') + (updated.length ? '; updated (' + updated.length + '): ' + updated.join(' | ') : '') + (uncutDone.length ? '; one chapter a reading: ' + uncutDone.join(' | ') : '');

@@ -1,5 +1,5 @@
 /* ONE RULE PER ROTATING LIST (owner, 30 Nov: "repeating things come from one rule, not copies"): the Docket's lines that each rotate one
-   group of a list (Protein, Carbs, …; Push, Pull, …) become one line per list, `of: "*"` (js/shared.js dkRotAll_), at the first one's place:
+   group of a list (Protein, Carbs, …; Push, Pull, …) become one line per list, `of: "*"` (js/shared.js tickRotAll_), at the first one's place:
    titled by its list's key, its minutes the sum, its `before` the union, its group, place and repeat the first's, its `picks` all of theirs, its
    tick kept when every one shared it. The old `slot` field (a Fats line filed under Fruit) goes from every item. Backup tab first, read back;
    the size cap; the cell read back; none left is "nothing to do". Pure part: docketOneRulePure_. */

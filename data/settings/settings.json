@@ -106,7 +106,7 @@
      "unit": "way (words)",
      "limits": "one way",
      "because": "persons",
-     "uses": "function dkOrder_(",
+     "uses": "function tickOrder_(",
      "way": "The Docket in one order (owner, 3 Dec): tasks with a fixed time at their time, the rest in the person's own order as they keep it.",
      "at": "js/shared-time.js"
    },

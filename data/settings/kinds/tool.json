@@ -7,7 +7,7 @@
  "audience": ["anyone"],
  "entries": {
   "docket": {
-   "say": "Docket (owner, 18 Nov; one list, names only, 25 Nov night; ONE TIME LIST, 27 Nov): the owner's one list like Google Tasks — a title, an 8h repeat or a date, or an event with a start and a calendar-standard repeat, ticked; kept in their own `todo` cell; js/map.js dkCard_ draws it. The Timetable and Assignments tools went into it (owner, 27 Nov).",
+   "say": "Docket (owner, 18 Nov; one list, names only, 25 Nov night; ONE TIME LIST, 27 Nov): the owner's one list like Google Tasks — a title, an 8h repeat or a date, or an event with a start and a calendar-standard repeat, ticked; kept in their own `todo` cell; js/map.js tickCard_ draws it. The Timetable and Assignments tools went into it (owner, 27 Nov).",
    "who": "signedIn"
   }
  },

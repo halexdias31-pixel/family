@@ -362,7 +362,7 @@ function todoBase_(cell) {
    declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each field's type and size, what an item needs.
    `whole` makes every item whole, each field in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
    already has and only puts right what is out of shape (the docket's save, a task or food row as sent), so a save never changes good data.
-   No done state (owner, 1 Dec): a past one-off drops out of the Docket when read (dkSort_), never by a write. */
+   No done state (owner, 1 Dec): a past one-off drops out of the Docket when read (tickSort_), never by a write. */
 function listTidy_(kind, items, how) {
   const L = LIST_KINDS[kind];
   if (!L) throw new Error('listTidy_: ' + kind + ' is not a list kind (kinds.json `list`)');
@@ -405,7 +405,7 @@ function listItemTidy_(L, it, whole, n) {
     else if (k !== v && v !== '') { if (k === '' || k === F.def) delete out[F.f]; else out[F.f] = k; }
   });
   /* KEPT, NEVER WRITTEN ANEW (task, 1 Dec; because: world+persons): old stored positions (kinds.json docket.list.kept) are now worked out
-     from time (js/shared.js dkCount_); a whole save carries the item's values through as they came, no code sets them. */
+     from time (js/shared.js tickCount_); a whole save carries the item's values through as they came, no code sets them. */
   if (whole) ((L.kept && L.kept.fields) || []).forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
   return out;
 }
@@ -679,11 +679,11 @@ function postDocketAgain_(body, action, began) {
 
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
    Siri Shortcuts, ChatGPT or Gemini; `&do=add&what=<words>` adds an undated one-off (no tick: owner, 1 Dec). The order is the
-   site's (dkSort_, dkNowNextOf_, dkSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
+   site's (tickSort_, tickNowNextOf_, tickSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
    repo or a log; the owner sees it, or makes a new one, on the Docket (action docketAddress). tools/docket-address.js checks it. */
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
 /* THE ROTATING LINES' ROWS (owner, 28 Nov; kinds.json docket.list.rotate): each key's spec and its list's rows ({ name, group, styles, place }), read from
-   that list's own tab (food, exercise: the one source), for js/map.js dkRot_ (DK_POOLS). Sent with the Docket's read; set before the address answers. */
+   that list's own tab (food, exercise: the one source), for js/map.js tickRot_ (TICK_POOLS). Sent with the Docket's read; set before the address answers. */
 function docketPools_() {
   const R = ((LIST_KINDS.docket || {}).rotate) || {}, out = {};
   Object.keys(R).forEach(k => { const spec = R[k], L = spec && typeof spec === 'object' ? LIST_KINDS[spec.list] : null;
@@ -692,9 +692,9 @@ function docketPools_() {
     out[k] = { spec: spec, rows: rows.map(r => ({ name: S(r.name), group: S(r.group), styles: S(r.styles), place: S(r.place) })).filter(r => r.name) }; });
   return out;
 }
-const docketPoolsSet_ = () => { const p = docketPools_(); Object.keys(DK_POOLS).forEach(k => delete DK_POOLS[k]); Object.assign(DK_POOLS, p); };
-/* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (dkLeaves_);
-   { say, items, changed }. The plan is the site's (dkSort_, owner 27 Nov). */
+const docketPoolsSet_ = () => { const p = docketPools_(); Object.keys(TICK_POOLS).forEach(k => delete TICK_POOLS[k]); Object.assign(TICK_POOLS, p); };
+/* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
+   { say, items, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
 function docketAnswer_(items, now, q, leaves) {
   const act = S(q && q.do).toLowerCase(), what = S(q && q.what).slice(0, NOTE_MAX);
   let said = '', changed = false;
@@ -702,11 +702,11 @@ function docketAnswer_(items, now, q, leaves) {
     if (!what) said = text_('dk-say-what');
     else { items.push({ title: what }); changed = true; said = text_('dk-say-added', { title: what, name: 'Docket' }); }
   }
-  return { say: (said ? said + ' ' : '') + dkSay_(dkNowNextOf_(items, now, leaves)), items: items, changed: changed };
+  return { say: (said ? said + ' ' : '') + tickSay_(tickNowNextOf_(items, now, leaves)), items: items, changed: changed };
 }
 const docketNow_ = () => Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm');
 /* THE OWNER'S LEAVE TIMES (the plan, owner 27 Nov; the Timetable tool went the same day): their own events away from home, as the phone reads them. */
-const docketLeaves_ = items => dkLeaves_(items, docketNow_());
+const docketLeaves_ = items => tickLeaves_(items, docketNow_());
 /* The same length and every character compared, so a near miss takes as long as a far one. */
 function docketSame_(a, b) {
   a = S(a); b = S(b);
@@ -722,7 +722,7 @@ function docketAddress_(p) {
   if (!me || !S(me.person_id)) return say(text_('err-docket-owner'));
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
-  dkCycleSet_(got);
+  tickCycleSet_(got);
   const lists = got && Array.isArray(got.lists) ? got.lists : [], items = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
   docketPoolsSet_();
   /* HOW LONG TO GET THERE (owner, 29 Nov): each event's `lead` worked out from its place, for the plan only; never saved (the tidy drops it). */

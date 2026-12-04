@@ -121,7 +121,7 @@ function postMakeLesson_(body, action, began) {
 /* A PERSON'S DOCKET ITEMS (their todo cell's one list), read; never throws. */
 function docketItemsOf_(p) {
   let got = null; try { got = JSON.parse(S(p && p.todo)); } catch (e) { got = null; }
-  dkCycleSet_(got);
+  tickCycleSet_(got);
   return got && Array.isArray(got.lists) ? [].concat(...got.lists.map(L => (L && Array.isArray(L.items) ? L.items : []))) : [];
 }
 /* THE ITEM OFF THE DOCKET (it is now the lesson, kept once): '' or why not. */
@@ -153,10 +153,10 @@ function postLessonRequest_(body, action, began) {
 function postLessons_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me) return refuse_('err-sign-in-first', 'not-signed-in');
-  const out = [], places = allPlaces_(), now = dkIso_(Math.floor(Date.now() / 6e4));
+  const out = [], places = allPlaces_(), now = tickIso_(Math.floor(Date.now() / 6e4));
   /* HOW LONG TO GET THERE (owner, 29 Nov: worked out, never typed): on the day of each lesson's next one, from the place before it that day,
      else home (placeLeads_). because: should.now (show only what they need now: a fortnight's window was a span no fact gives) */
-  const nextOf = ls => lessonOccurPure_(ls, S(ls.end) || dkIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN)).map(a => S(a).slice(0, ISO_MIN_LEN)).find(a => a >= now) || ''; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  const nextOf = ls => lessonOccurPure_(ls, S(ls.end) || tickIso_(Math.floor(Date.now() / 6e4) + 400 * 1440).slice(0, ISO_DAY_LEN)).map(a => S(a).slice(0, ISO_MIN_LEN)).find(a => a >= now) || ''; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const days = [];
   allLessons_().forEach(x => { const n = x.ls.placeId ? nextOf(x.ls) : ''; if (n && days.indexOf(n.slice(0, ISO_DAY_LEN)) < 0) days.push(n.slice(0, ISO_DAY_LEN)); });
   const leads = placeLeads_(placeEventsOn_(days, []));
@@ -253,7 +253,7 @@ function postLessonSwap_(body, action, began) {
     if (!ls) return refuse_('err-no-lesson', 'not-found');
     const as = lessonViewAs_(me, ls);
     if (as !== 'payer' && as !== 'admin') return jsonOut({ error: text_('msg-only-the-family-who-pays-or'), why: 'not-yours' });
-    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: should.once (no lesson at that minute)
+    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(tickIso_(Math.floor(Date.now() / 6e4)))).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: should.once (no lesson at that minute)
     if (lessonWhoPure_(ls, at).indexOf(out_) < 0) return jsonOut({ error: text_('msg-they-are-not-coming-to-that') });
     /* A SIBLING, DERIVED (owner, 29 Nov): someone who shares a parent with the one swapped out (family_link, siblingsOf), never typed. */
     const kid = findPerson('', in_);
@@ -282,7 +282,7 @@ function postLessonCame_(body, action, began) {
     const as = lessonViewAs_(me, ls);
     if (ITEM_CELL_KINDS.lessons.viewers.came.indexOf(as) < 0) return jsonOut({ error: text_('msg-only-the-family-who-pays-the'), why: 'not-yours' });
     if (!ls.varies) return jsonOut({ error: text_('msg-this-lesson-has-the-same-learners') });
-    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, ISO_MIN_LEN)).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(tickIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, ISO_MIN_LEN)).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
     const full = Math.round(N(ls.minutes) || 60), may = lessonAllWhoPure_(ls), rec = {};
     const parts = S(body.came).split(',').map(x => x.trim()).filter(Boolean);
     for (const p of parts) { const m = /^([^:]+):(\d+)$/.exec(p);
@@ -320,7 +320,7 @@ function postLessonCancel_(body, action, began) {
     const as = lessonViewAs_(me, ls);
     if (ITEM_CELL_KINDS.lessons.viewers.cancel.indexOf(as) < 0) return jsonOut({ error: text_('msg-only-the-family-who-pays-the'), why: 'not-yours' });
     const ex = (Array.isArray(ls.exdate) ? ls.exdate : []).map(d => S(d).slice(0, ISO_MIN_LEN)), back = ex.indexOf(at) >= 0; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
-    if (!back && lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, ISO_MIN_LEN)).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+    if (!back && lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(tickIso_(Math.floor(Date.now() / 6e4)))).map(d => S(d).slice(0, ISO_MIN_LEN)).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
     ls.exdate = back ? ex.filter(d => d !== at) : ex.concat([at]);
     const why = lessonPut_(ls);
     if (why) return jsonOut({ error: why });
