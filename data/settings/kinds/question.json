@@ -139,7 +139,7 @@
    "id"
   ],
   "nameTag": false,
-  "lines": {"say": "WHAT A LEARNER SEES OF IT (owner, 4 Dec): the title, its number, parts and marks; then one small detail line each; no other field is a line", "title": {"number": "question", "parts": ["part"], "marks": "marks"}, "detail": ["topics"]},
+  "lines": {"say": "WHAT A LEARNER SEES OF IT (owner, 4 Dec): the title, its number, parts and marks; then one small detail line each; no other field is a line", "title": {"number": "question", "parts": ["part"], "marks": "marks"}, "detail": ["topics"], "proper": ["Pythagoras", "Venn", "Pascal", "Fibonacci", "Euler", "Newton", "Celsius", "Fahrenheit", "Roman"], "properSay": "a detail line is in sentence case (Calculating with decimals); these proper names keep their capital"},
   "tagLook": "qcard-tags",
   "name": "qCardName_(row)",
   "tags": [

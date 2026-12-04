@@ -178,7 +178,7 @@ const cardTitle_ = (x, L) => { const T = L.title || {}, n = String(x[T.number] =
   return [n + (T.parts || []).map(p => (x[p] == null || x[p] === '' ? '' : '(' + x[p] + ')')).join(''), m ? sayRaw_({ w: m === 1 ? 'one-mark' : 'n-marks-say', vars: { n: m } }) : ''].filter(Boolean).join(' \u00b7 '); };
 /* ITS DETAIL LINES (kinds.json card.lines.detail): each learner-facing field one small line, its value alone, in sentence case. because: should.now */
 const cardDetail_ = (x, L) => (L.detail || []).flatMap(f => [].concat(x[f] == null ? [] : x[f]).join(', ').split(/\s*,\s*/).filter(Boolean).slice(0, 1)
-  .map(v => ({ f, text: subjectCase_(String(v).replace(/\s*&\s*/g, ' and ')) }))); /* a proper name keeps its capital (Pythagoras). because: should.word */
+  .map(v => ({ f, text: subjectCase_(String(v).replace(/\s*&\s*/g, ' and ')).replace(/ ([A-Z])([a-z]+)\b/g, (w, a, b) => ((L.proper || []).indexOf(a + b) !== -1 ? w : ' ' + a.toLowerCase() + b)) }))); /* a proper name keeps its capital (Pythagoras). because: should.word */
 const card_ = (x, same, bare) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
   f = L ? { head: cardTitle_(x, L), when: [] } : cardFace_(x, same, hid), rest = L ? cardDetail_(x, L) : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
