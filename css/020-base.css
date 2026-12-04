@@ -32,7 +32,7 @@ button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, 
   text-decoration: none;
 }
 button, a[href], .pill { display: inline-flex; align-items: center; white-space: pre-line; } /* a text's own lines stay new lines in its one pill (owner, 4 Dec). because: site.form */
-input:not([type="checkbox"]), textarea, .words, figure { display: block; width: 100%; margin: 0 0 var(--near); }
+input:not([type="checkbox"]), textarea, .words, figure, [data-do="tick"] { display: block; width: 100%; margin: 0 0 var(--near); }
 textarea { field-sizing: content; resize: none; overflow: hidden; }
 /* FILLED: chosen, or said done. because: site.form */
 [aria-pressed="true"] { background: var(--act); color: var(--bg); border-color: var(--act); }
@@ -42,3 +42,5 @@ textarea { field-sizing: content; resize: none; overflow: hidden; }
 .on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* the pills. because: site.form */
 cite, [lang$="-Latn"] { font-style: italic; }
 #s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: 0 0 var(--near); margin: 0; } /* THE PATH KEPT IN SIGHT while the rest scrolls (one scroll). because: site.form */
+/* A DOCKET ITEM IS A FULL-WIDTH CARD (owner, 4 Dec: items told apart from the path, filled, and the choices, outlined); done, the fill
+   alone (no "1 of 1"). because: site.form+persons (see clearly only what stands out) */

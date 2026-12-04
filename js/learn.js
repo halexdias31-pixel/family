@@ -329,9 +329,18 @@ const tickFacet_ = x => { if (!tickListed_(x)) return {}; const tm = String(x.ti
 const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 /* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js tickFlat_): one, its full text. because: site.form+persons */
 /* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js tickPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
-const tickPills_ = (x, t, items, now) => { const name = tickReadText_(x) || (x.rotate ? tickTitle_(x, now, items) : tickPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {}));
-  return [itemPill_(x, t, { do: 'tick', on: !!LEARN.tried[t], text: LEARN.tried[t] ? [name, ' \u00b7 ', doneSay_(x, !!tickReadText_(x))] : name })]; };
-/* ONE DONE DISPLAY (owner, Mark 1): a task done says "1 of 1", a reading "read"; a question says "x of y" (learnGotSay_). because: should.once */
+const tickPills_ = (x, t, items, now) => { const name = tickReadText_(x) || tickLessonSay_(x, now) || (x.rotate ? tickTitle_(x, now, items) : tickPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {}));
+  return [itemPill_(x, t, { do: 'tick', on: !!LEARN.tried[t], text: LEARN.tried[t] && tickReadText_(x) ? [name, ' \u00b7 ', doneSay_(x, true)] : name })]; }; /* a task done is the fill alone, never "1 of 1" (owner, 4 Dec). because: should.once */
+/* A LESSON IS NAMED BY ITS SUBJECT AND ITS OTHER PEOPLE, then its next day and time (owner, 4 Dec: "Maths with Ernie", "Wed 9 Dec, 10:00");
+   names from the payload's family and tutors, never stored on the lesson. because: should.once+persons */
+const tickLessonSay_ = (x, now) => { if (!x || (x.kind !== 'lesson' && !Array.isArray(x.learners))) return '';
+  const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
+  const who = [].concat(x.learners || [], x.tutorId ? [x.tutorId] : []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
+  const subj = String(x.subject || '').trim(), head = subj && who.length ? sayRaw_({ w: 'dk-lesson-with', vars: { subject: subj, who: who.join(', ') } }) : subj || who.join(', ') || sayRaw_({ w: 'booking' });
+  const at = [].concat(x.dates || []).concat(x.start ? [x.start] : []).map(d => String(d).replace('T', ' ').slice(0, 16)).filter(d => /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(d)).sort();
+  const next = at.find(d => d >= String(now).slice(0, 16)) || at[at.length - 1], when = next ? new Date(next.replace(' ', 'T')) : null;
+  return [tickSentence_(head), when ? fmtWhen_(when, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + fmtWhen_(when, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '', x.venue || ''].filter(Boolean).join('\n'); };
+/* ONE DONE DISPLAY (owner, 4 Dec): a task done is its fill, a reading says "read"; a question says "x of y" (learnGotSay_). because: should.once */
 const doneSay_ = (x, reading) => (reading ? { w: 'done-read' } : { w: 'got-of', vars: { got: 1, of: 1 } });
 const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
   return t ? pill_('row', { data: { toggles: true }, html: tickPills_(x, t, [x], now) }) : ''; };
