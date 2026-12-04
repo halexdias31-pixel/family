@@ -3,10 +3,10 @@ const MIGRATIONS = [
   /* ONE KIND OF PLACE (owner, 4 Dec): the Online venues row holds its Meet link and no address (backup tab first; a re-run a no-op). */
   { id: 'online-place-4dec',
     proof: () => proofOnlinePlace_(),
-    backups: [ONLINE_PLACE_BACKUP],
+    backups: ['backup_online_place_4dec'],
     retry: true,
     what: "the Online place given its Meet link and no address, so online is a place with a link and no address, never a name (the old row kept in backup_online_place_4dec first)",
-    run: () => onlinePlace4DecRun_() },
+    change: onlinePlaceJob_ },
   /* ONE THING SHAPE (owner, 4 Dec): every row of every kind has its words, the first part of the one shape; nothing written. */
   { id: 'thing-shape-4dec',
     proof: () => { const d = thingShapeTodo_(); return d.length ? d.length + ' row(s) without their words: ' + d.join(', ') : ''; },
