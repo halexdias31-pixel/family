@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 4 Dec: "Everybody's day starts at 00:00" (local time): axioms persons gains "Every person's day has 00:00, where they are, as its first time."; the 05:00 start goes from settings.json keeperDay (parts only); day parts 00–08, 08–16, 16–24, the night the first (tools/keeper-day.js --prove catches any other start). Replaces 3 Dec's 05:00.
 - [ ] 4 Dec: one way each, approved: (1) one make path for every kind, picking each typed field; (2) one change path, tap a field pill and pick; (4) settings are the person's own fields; (6) one kind of person, a guest one not signed in; (7) one kind of library item in the one reading view; (8) notices are shared tasks in the Docket; (9) no search box. Item 3 (removal) not approved: left as it is.
 - [ ] 4 Dec: one way to draw anything and the render structure (one maker of pills, layout, looks and words; one render): PR #1378; the facts folded by the reformat.
 - [ ] 4 Dec: reformat the brute facts for uniformity: same five facts in order, every patch folded into few general rules, one sentence per rule in a fixed set of kinds of saying (_shapes), each exact number in the keeper's settings; rules read one way (should.oneway); one fact per pill; no redundant words in a pill. A: axioms.json; tools/fact-shapes.js; tags should.auto/true → should.once, site.cards/lists/web → site.holds.
@@ -143,6 +144,7 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - site: the screen a pure function of address and data, redrawn whole, shown only when loaded (no layout shift); offline shows the last screen read-only; one site version, switching on the next tap.
 ## Patches to unify
 Earlier ones all folded into the general rules of site.holds, site.form and keeper by the 4 Dec reformat (each rule in one of the kinds of saying in axioms.json `_shapes`; tools/fact-shapes.js).
+- 4 Dec, persons: one day start for every person, 00:00 local; the keeper's own 05:00 start is gone, so day parts, the night, Docket narrowing, repeat every N parts and the nightly jobs read one start (tools/keeper-day.js DAY_START).
 - 4 Dec, should.once: one way to share: sharing any thing is adding a person to its set (items.gs `mode: set`); the share, invite, claim and link doors are gone.
 - 4 Dec, should.once: one history: everything a person did is one timeline of their events_log records (items.gs `mode: timeline`); no History card door, no past-answers door.
 - 4 Dec, should.once: time is a facet, not a calendar: Today, This week and a date are pills in narrowing (facets.json `when`, js/shared-things.js thingWhen_); no calendar payload.
@@ -155,7 +157,9 @@ Earlier ones all folded into the general rules of site.holds, site.form and keep
 - 4 Dec, should.once: messages are shared tasks: asking the keeper or a tutor is a task shared with them (in both Dockets); the raised-hand door is gone.
 - 4 Dec, should.once+site.form: one mark: the "@f." lettering (mark.svg, traced from the old icon, now attic/icon.png) is the path's root pill (inline, the pill's colour), the favicon, the Apple and manifest icons (tools/app-icons.js rasterizes it); no black-circle picture.
 - 4 Dec, site.form: one shape for days, times, lengths and counts: a day "Wed 9 Dec" (the year only when not this year), a time "18:00", a length "120 min", a run of days "Wed 9 Dec – Fri 11 Dec", a count's word by its count; all from js/shared-country.js (settings.json choices.format), held by tools/checks/one-format.js. Still to do the same way: sentence case, one quote style, no abbreviations, one word per idea, people order, one site name, links.
+- 4 Dec, should.once: no dead code: backend functions nothing calls are gone (seatCapFor_, bankHolidays, seenRequest, lessonInAvailPure_, lessonAgreementPure_, folderIdFrom; the admin person/parent helpers are still called, kept), and card fields for readers that no longer exist (talmud, quran, hadith and the other reading kinds) with them; tools/branch-only.js runs the arbitrary scan itself first, so its count is never read from a stale list.
 - Each held by tools/one-way.js --prove.
+- 4 Dec, site.holds+should.once: a tutor's subjects are links: a qualification's subject is written as the key of the one subject list (core.gs subjectLinkPure_ in qualsIn), what a tutor teaches is sent as those keys (get-people `subjects`), no typed copy (tools/subject-links.js --prove).
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
