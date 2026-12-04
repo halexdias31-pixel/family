@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @family. — tools/booking-inbox.js THE BOOKING INBOX CHECK (owner, 3 Dec: one way in): backend/access-job-bookingInbox.gs in the backend vm, on
-   made-up people. The tab is made with its header when missing; a row books through postAddLesson_ (subject and level from the learner's facts; the learner's cell holds it, the row goes,
+   made-up people. No tab is made (the inbox is things); an old tab's row books through postAddLesson_ (subject and level from the learner's facts; the learner's cell holds it, the row goes,
    a backup row is kept); a second row at the same time clashes, stays, and says why in `result`; an unknown learner is refused; nothing is sent to
    anyone (tutor, learner, carer): the keeper tells them himself. because: should.once (one write path; shown only to those who need it) */
 'use strict';
@@ -32,9 +32,10 @@ function run() {
   ctx.serverPrice_ = () => ({ price: 40, tutorPay: 25 });
   const S = v => (v == null ? '' : String(v));
   const fail = [];
+  /* NO TAB IS MADE (owner, 4 Dec: the inbox is things); an old tab still in the Ledger is read while it has rows. */
   const r0 = ctx.bookingInboxRun_();
-  const ib = B.tabs.booking_inbox;
-  if (!ib || S(ib.v[0]) !== S(ctx.$('BOOKING_INBOX_COLS'))) fail.push('the tab was not made with its header (' + r0 + ')');
+  if (B.tabs.booking_inbox) fail.push('a booking_inbox tab was made (' + r0 + ')');
+  const ib = B.tabs.booking_inbox = B.sheet('booking_inbox', [ctx.$('BOOKING_INBOX_COLS')]);
   const row = (learner, start) => ['learner', 'tutor', 'subject', 'level', 'place', 'start', 'minutes', 'repeat', 'end', 'delete', 'result']
     .map(k => ({ learner, tutor: 'Tu Tor', place: 'Online', start, minutes: '60' })[k] || '');
   ib.v.push(row('lea', '2026-11-27 16:00'));
@@ -61,6 +62,16 @@ function run() {
   const r4 = ctx.bookingInboxRun_();
   ctx.clearCache();
   if (ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).filter(x => x.tutorId === 'P-T2').length !== 2) fail.push('a tutor with no timetable was refused at a time agreed outside the site: ' + r4);
+  /* AN INBOX THING (owner, 4 Dec): a things row of kind inbox, to booking, not yet applied, books by the same run and is marked applied. */
+  B.tabs.things = B.sheet('things', [ctx.$('THINGS_COLS'), ['', 'inbox', '', '', '', '', JSON.stringify({ to: 'booking', learner: 'lea', tutor: 'Tu Tor', place: 'Online', start: '2026-12-01 10:00', minutes: '60', status: 'not yet applied' })]]);
+  B.tabs.things.getParent = () => B.ss;
+  ctx.clearCache();
+  const r5 = ctx.bookingInboxRun_();
+  ctx.clearCache();
+  const d5 = JSON.parse(S(B.tabs.things.v[1][6]) || '{}');
+  if (d5.status !== 'applied' || ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).filter(x => x.tutorId === 'P-T').length !== 2) fail.push('an inbox thing was not booked and marked applied: ' + r5);
+  const r6 = ctx.bookingInboxRun_();
+  if (!/nothing to do/.test(r6) && !/0 row/.test(r6)) fail.push('an applied inbox thing ran again: ' + r6);
   if (sent.length) fail.push('an inbox booking sent something (the keeper tells them himself): ' + sent.join(', '));
   return fail;
 }
