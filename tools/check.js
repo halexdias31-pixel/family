@@ -49,6 +49,28 @@ function runRule(c, tracked, text) {
   if (!out.length) out.push(c.name + ': ' + files.length + ' files, ' + r.pass + '; ' + r.breaks.length + ' breaks caught');
   return { ...c, code: out.length > 1 || missed.length || wrong.length || bad.length ? 1 : 0, out: out.join('\n') + '\n', s: Math.round((Date.now() - t) / 1000) };
 }
+/* WHAT A CHECK READS, DERIVED (owner, 4 Dec: faster CI, no hand list): its own file and every local file it requires, and the top-level areas
+   (js, data, backend, ...) whose names those files spell as paths. A file that serves or lists the whole tree (an http server, git ls-files,
+   a readdir of the root) makes it read everything. js, css and index.html are built from data/ by tools/, so naming one names both too.
+   because: should (fewest steps: a change runs only the checks it can reach) */
+function inputs(name, root = ROOT) {
+  const tops = fs.readdirSync(root).filter(e => !e.startsWith('.')), seen = new Set(), todo = [path.join(root, 'tools', name + '.js')];
+  let whole = false; const areas = new Set();
+  while (todo.length) { const f = todo.pop(); if (seen.has(f) || !fs.existsSync(f)) continue; seen.add(f);
+    const t = fs.readFileSync(f, 'utf8');
+    if (/createServer|git ls-files|readdirSync\(\s*(ROOT|root)\s*\)/.test(t)) whole = true;
+    for (const m of t.matchAll(/require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g)) { const r = path.resolve(path.dirname(f), m[1]); todo.push(/\.js(on)?$/.test(r) ? r : r + '.js'); }
+    tops.forEach(e => { if (new RegExp('[\'"`]' + e.replace(/\./g, '\\.') + '([\'"`/]|$)').test(t)) areas.add(e); });
+  }
+  if (['js', 'css', 'index.html'].some(e => areas.has(e))) areas.add('data').add('tools');
+  return { whole, areas, files: [...seen].map(f => path.relative(root, f).split(path.sep).join('/')) };
+}
+/* reaches(c, changed): does a change to these files reach this check? A rule (in-process, cheap) always runs. */
+function reaches(c, changed) {
+  if (c.rule || !changed) return true;
+  const i = inputs(c.name);
+  return i.whole || changed.some(f => i.files.includes(f) || i.areas.has(f.split('/')[0]));
+}
 function run(c) {
   return new Promise(res => {
     const t = Date.now(), p = spawn(process.execPath, [path.join('tools', c.name + '.js'), ...c.args], { cwd: ROOT }); let out = '';
@@ -57,7 +79,10 @@ function run(c) {
   });
 }
 if (require.main === module) {
-  const gh = !!process.env.GITHUB_ACTIONS, list = checks();
+  /* CHECK_BASE (a PR's merge base): only the checks its changed files reach; unset (main, by hand), all. */
+  const base = process.env.CHECK_BASE, changed = base ? execSync('git diff --name-only ' + base + ' HEAD', { cwd: ROOT }).toString().split('\n').filter(Boolean) : null;
+  const all = checks(), gh = !!process.env.GITHUB_ACTIONS, list = all.filter(c => reaches(c, changed));
+  if (changed) console.log('check: ' + list.length + '/' + all.length + ' reached by ' + changed.length + ' changed file(s); skipped ' + all.filter(c => !list.includes(c)).map(c => c.name).join(', '));
   const tracked = execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(f => f && fs.existsSync(path.join(ROOT, f))), cache = {};
   const text = f => cache[f] !== undefined ? cache[f] : (cache[f] = fs.readFileSync(path.join(ROOT, f), 'utf8'));
   Promise.all(list.map(c => c.rule ? runRule(c, tracked, text) : run(c))).then(rs => {
@@ -70,4 +95,4 @@ if (require.main === module) {
     process.exit(fail);
   });
 }
-module.exports = { checks, card, TESTS };
+module.exports = { checks, card, TESTS, inputs, reaches };

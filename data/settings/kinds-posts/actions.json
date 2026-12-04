@@ -140,6 +140,16 @@
   "roles": "grownUp"
  },
  {
+  "name": "lessonCancel",
+  "handler": "postLessonCancel_",
+  "roles": "grownUp"
+ },
+ {
+  "name": "lessonEnd",
+  "handler": "postLessonEnd_",
+  "roles": "grownUp"
+ },
+ {
   "name": "placeSave",
   "handler": "postPlaceSave_",
   "roles": [
