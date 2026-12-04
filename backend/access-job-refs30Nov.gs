@@ -36,6 +36,6 @@ const refs30NovJob_ = () => {
     { tab: TAB.receipts, from: () => todo().filter(x => x.receipt).map(x => x.receipt),
       to: r => ({ lines: JSON.stringify(JSON.parse(S(r.lines)).map(l => (l && l.ref !== 'people' && typeof l.v === 'string' && personIdOf_(l.v) ? Object.assign({}, l, { v: personIdOf_(l.v), ref: 'people' }) : l))) }) },
     { tab: TAB.events, from: () => todo().filter(x => x.event).map(x => x.event).filter((r, i, a) => a.indexOf(r) === i),
-      to: r => { const o = {}; let m = S(r.message); todo().filter(x => x.event && S(x.event.event_id) === S(r.event_id)).forEach(x => { o[x.field] = ''; m = '[unmatched ' + x.field + ': ' + x.was + '] ' + m; });
+      to: r => { const o = {}; let m = S(r.message); todo().filter(x => x.event && S(x.event.event_id) === S(r.event_id)).forEach(x => { o[x.field] = ''; m = '[unmatched ' + x.field + ': ' + x.was + '] ' + m; }); // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
         o.message = m; return o; } }] };
 };
