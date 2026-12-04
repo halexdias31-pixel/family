@@ -1096,12 +1096,19 @@ function qualsIn(fields) {
   try { sent = JSON.parse(S(fields.quals) || '[]'); } catch (err) { sent = []; }
   return (Array.isArray(sent) ? sent : []).map(o => {
     const g = k => S((o || {})[k]).trim();
-    const q = { subject: g('subject'), level: g('level'), institution: g('board'), grade: g('grade'), completed: g('received') };
+    const q = { subject: subjectLinkPure_(g('subject')) || g('subject'), level: g('level'), institution: g('board'), grade: g('grade'), completed: g('received') };
     const spec = yes((o || {}).spec);
     q.teach = spec ? 'TRUE' : 'FALSE';
     q.can_teach = (!spec && yes((o || {}).teach)) ? 'TRUE' : 'FALSE';
     return q;
   }).filter(q => q.subject || q.level || q.institution || q.grade || q.completed);
+}
+/* A SUBJECT NAMED AS ITS LINK (owner, 4 Dec; fact site: every subject a teacher teaches is a link to the thing of that subject): the key of the
+   one subject list (js/shared.js SUBJECTS, from the register) the name says, through its mapped and short names, any case; '' when none
+   (a certificate such as DBS is no subject thing, and is kept as said). The write path keeps the key, never a variant. Pure. */
+function subjectLinkPure_(name) {
+  const t = subjectOn_(name), k = x => S(x).trim().toLowerCase(), short = Object.keys(SUBJECTS.short).find(x => k(SUBJECTS.short[x]) === k(t));
+  return short || SUBJECTS.list.find(x => k(x) === k(t)) || '';
 }
 const QUAL_COLS = SCHEMA.qualifications.filter(c => c !== 'person_id'); /* the tab's own columns, kinds.json ledger. because: word:derive (least work: a copy is work that helps nobody) */
 /* WHAT A TUTOR TEACHES, AS THE CARD PRINTS IT — `Maths (GCSE)` — derived from the ticks rather than kept in a column of its own. § */
@@ -1112,10 +1119,11 @@ const teachPhrase_ = q => S(q.subject) + (S(q.level) ? ' (' + S(q.level) + ')' :
 function teachesOf_(r) {
   const list = qualsList_(r), L = SHARED_SETTINGS.levels, T = L.quals.teachBelow;
   const ladder = L.list.filter(x => x.rung > 0 && x.ladder !== false).sort((a, b) => b.rung - a.rung);
-  const seen = {}, all = [], main = [];
+  const seen = {}, all = [], main = [], links = [];
   list.forEach(q => {
     const R = typeof T[q.level] === 'number' ? T[q.level] : 0;
     if (!S(q.subject) || !R) return;
+    const id = subjectLinkPure_(q.subject); if (id && links.indexOf(id) < 0) links.push(id);
     ladder.filter(x => x.rung < R).forEach((x, i) => {
       const p = teachPhrase_({ subject: q.subject, level: x.level }), k = p.toLowerCase();
       if (seen[k]) return;
@@ -1125,7 +1133,7 @@ function teachesOf_(r) {
   });
   /* `main` is EVERY level ticked Teach, in sheet order. `first` is the first of them, for a phone
      built before several were allowed — it reads one string as `teachesMain`. */
-  return { main: main, first: main[0] || '', all: all };
+  return { main: main, first: main[0] || '', all: all, links: links };
 }
 
 /* ---------- A QUALIFICATION AS ITS PARTS, AND THE SENTENCE OFF THE SAME PARTS § */
