@@ -254,15 +254,17 @@ function paint() {
   const dk = listed ? ['', tickListPart_(items), ''] : ['', '', '']; /* the Docket by date: its labels and rows, whole. because: word:time */
   /* ONE LAYOUT (view.js screen_): the path, the one row, the thing's parts. LOAD BEFORE SHOWING (form): while a thing a person asked for is
      on its way, the path and the waiting pill alone. (pills) because: site.form */
-  /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, signed out. because: site.form */
-  const path = [MARK_(), guestPill_(), USER && !mine ? pill_('choice', { do: 'signout', on: true, text: handleSay_(USER) }) : '']
+  /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, back to that point (their home), as every path pill; sign-out is on Me alone. because: site.form */
+  const path = [MARK_(), guestPill_(), USER && !mine ? pill_('choice', { do: 'sign-unme', on: true, text: handleSay_(USER) }) : '']
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
     .concat(STUFF.filters.map((x, i) => x.value === ANY_ ? '' : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
     .concat(mine ? [signRow_(false)] : signPath_() || [waitPill_()]);
   const busy = WAIT.n > 0 || (!!USER && !window.PAYLOAD_IN); /* LOAD BEFORE SHOWING (form). because: site.form */
   /* ONE ROW OF NEXT CHOICES (owner, 4 Dec), in should's order of their ends; then what is not a next choice (a guest signing in, a carer's allowing). because: site.form */
-  const row = busy ? [] : (!mine && !door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
+  const row = busy ? [] : (!mine && !door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : [])
+    /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
+    .concat(USER && !mine && !STUFF.filters.length && !STUFF.make ? [pill_('choice', { do: 'sign-me', text: { w: 'me' } })] : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
     .concat([mine ? '' : allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
   const parts = busy ? [] : (listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
@@ -294,7 +296,7 @@ const DO_ = {
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
   'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; STUFF.filters = []; paint(); }, /* back to the first pills: the site's pill alone. because: site.form */
   'sign-me': () => { SIGN.me = true; paint(); },
-  'sign-unme': () => { SIGN.me = false; SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; paint(); },
+  'sign-unme': () => { SIGN.me = false; SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; STUFF.filters = []; STUFF.make = ''; paint(); }, /* the handle pill: back to the signed-in home. because: site.form */
   'sign-digit': el => signDigit_(el.dataset.d),
   'sign-create': () => signCreate_(),
   'sign-pin-change': () => signPinChange_(),
@@ -320,12 +322,12 @@ document.addEventListener('click', e => { const el = e.target.closest && e.targe
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */
 let ADDR_TAP_ = false;
-function pathAddr_() { const p = new URLSearchParams(); STUFF.filters.forEach(f => p.append(f.field, f.value)); if (STUFF.make) p.set('_make', STUFF.make); if (USER && SIGN.me) p.set('_me', '1'); const q = p.toString(); return q ? '#' + q : ''; }
+function pathAddr_() { const p = new URLSearchParams(); STUFF.filters.forEach(f => p.append(f.field, f.value)); if (STUFF.make) p.set('_make', STUFF.make); const q = p.toString(); return q ? '#' + q : ''; }
 function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; try { if (USER) localStorage.setItem('familyPath', JSON.stringify({ p: USER.personId || '', a })); } catch (e) { /* no storage: this visit only */ } if (a === (location.hash || '')) return;
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
 function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.filters = []; STUFF.make = ''; SIGN.me = false;
-  /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, the new record being made and a person's own settings. because: site.form */
-  p.forEach((v, k) => { if (k === '_make') STUFF.make = v; else if (k === '_me') SIGN.me = !!USER; else STUFF.filters.push({ field: k, value: v }); }); }
+  /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, and the new record being made. because: site.form */
+  p.forEach((v, k) => { if (k === '_make') STUFF.make = v; else STUFF.filters.push({ field: k, value: v }); }); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 /* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): a signed-in person's address with no path opens at the last path this device showed them (a guest starts at the root). because: should.now */
 document.addEventListener('DOMContentLoaded', () => { let last = ''; try { const k = JSON.parse(localStorage.getItem('familyPath') || 'null'); if (USER && k && k.p === (USER.personId || '')) last = String(k.a || ''); } catch (e) { /* none kept */ }
