@@ -305,14 +305,14 @@ document.addEventListener('click', e => { const el = e.target.closest && e.targe
    because: site.form */
 let ADDR_TAP_ = false;
 function pathAddr_() { const p = new URLSearchParams(); STUFF.filters.forEach(f => p.append(f.field, f.value)); if (STUFF.make) p.set('_make', STUFF.make); if (USER && SIGN.me) p.set('_me', '1'); const q = p.toString(); return q ? '#' + q : ''; }
-function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; try { localStorage.setItem('familyPath', a); } catch (e) { /* no storage: this visit only */ } if (a === (location.hash || '')) return;
+function addrWrite_() { const a = pathAddr_(), tap = ADDR_TAP_; ADDR_TAP_ = false; try { if (USER) localStorage.setItem('familyPath', JSON.stringify({ p: USER.personId || '', a })); } catch (e) { /* no storage: this visit only */ } if (a === (location.hash || '')) return;
   try { history[tap ? 'pushState' : 'replaceState'](null, '', a || location.pathname + location.search); } catch (e) { /* a page with no history keeps its path */ } }
 function addrRead_() { const p = new URLSearchParams(String(location.hash || '').slice(1)); STUFF.filters = []; STUFF.make = ''; SIGN.me = false;
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, the new record being made and a person's own settings. because: site.form */
   p.forEach((v, k) => { if (k === '_make') STUFF.make = v; else if (k === '_me') SIGN.me = !!USER; else STUFF.filters.push({ field: k, value: v }); }); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
-/* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): an address with no path opens at the last path this device showed. because: should.now */
-document.addEventListener('DOMContentLoaded', () => { let last = ''; try { last = localStorage.getItem('familyPath') || ''; } catch (e) { /* none kept */ }
+/* REOPEN WHERE YOU LEFT OFF (owner, 4 Dec): a signed-in person's address with no path opens at the last path this device showed them (a guest starts at the root). because: should.now */
+document.addEventListener('DOMContentLoaded', () => { let last = ''; try { const k = JSON.parse(localStorage.getItem('familyPath') || 'null'); if (USER && k && k.p === (USER.personId || '')) last = String(k.a || ''); } catch (e) { /* none kept */ }
   if (!location.hash && /^#./.test(last)) try { history.replaceState(null, '', last); } catch (e) { /* a page with no history starts at the root */ }
   addrRead_(); paint(); load(); });
 /* ONE TYPING BEHAVIOUR (owner, 4 Dec): every answer box is typed as written (no autocorrect, autocapitalise or spellcheck), and Enter sends its form. because: should.oneway */

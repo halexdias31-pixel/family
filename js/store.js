@@ -44,7 +44,7 @@ const saved_ = (p, o = {}) => Promise.resolve(p).then(r => { if (r && !r.error &
   .catch(() => { if (o.undo) o.undo(); SAVE.again = o.again || null; STORE.said = { w: 'didnt-save' }; waitPaint_(); return null; });
 function api(body) {
   if (!WAIT.asked) return apiSend_(body);
-  if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; setTimeout(waitPaint_, 500);
+  if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; waitPaint_(); setTimeout(waitPaint_, 500);
   return apiSend_(body).finally(() => { WAIT.n--; waitPaint_(); });
 }
 function apiSend_(body) {
