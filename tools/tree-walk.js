@@ -14,7 +14,7 @@
    CHEAP (CI time does not grow): at each screen the first WIDE chips of each kind of choice in each row are tapped (one
    deeper down; the rest are judged, not tapped), a set of choices already walked in another order is not walked again, and a --prove break walks the first
    screens only (each break shows there).
-   `--prove` walks again with each break (an end said by a kind's name, the rows unsorted, a kind with no end, the chips out of should's
+   `--prove` walks again with each break (an end offered beside the kinds, the rows unsorted, a kind with no end, the chips out of should's
    order, a second row of next choices) and fails unless caught.
    because: should.still+persons */
 'use strict';
@@ -22,7 +22,7 @@ const SB = require('./lib/site-browser.js');
 const DEPTH = 3, WIDE = 2;
 /* THE BREAKS --prove injects: each must be caught. */
 const BREAKS = [
-  { name: 'an end said by a kind\'s name', init: () => { ITEM_KINDS.endSay = Object.assign({}, ITEM_KINDS.endSay, { knowing: 'Library' }); } },
+  { name: 'an end offered beside the kinds', init: () => { const was = nextRows_; nextRows_ = (...a) => { const l = was(...a); return STUFF.filters.length ? l : [pill_('choice', { do: 'filter', data: { f: 'kindLabel2', v: 'Know' }, text: 'Know' })].concat(l); }; } },
   { name: 'rows unsorted', init: () => { window.__sort = Array.prototype.sort; Array.prototype.sort = function () { return this; }; } },
   { name: 'the chips out of should\'s order', init: () => { const was = nextRows_; nextRows_ = (...a) => was(...a).reverse(); } },
   { name: 'a second row of next choices', init: () => { const was = nextRows_; nextRows_ = (...a) => { const l = was(...a); return l.slice(0, 2).concat(ROW_END_, l.slice(2)); }; } },
@@ -41,18 +41,19 @@ async function walk(brk) {
       await pg.waitForTimeout(300);
       return pg.evaluate(p => { STUFF.filters = p.slice(); paint();
         const s = document.getElementById('s-stuff'), all = stuffItemsBuild_(), items = joinedOf_(kept_(all)), ends = ITEM_KINDS.ends || [];
+        /* A DOESN'T MATTER PILL (data-any) is no value: it stands after its facet's values, outside the ends' order and the twins. because: should.still */
         /* EACH CHIP'S END: the first, in should's order, of the cards it keeps (a chip that adds a value: of the cards holding it) */
         const endsOf = new Map(), endOfChip = b => { const k = spellKey_(b.dataset.v);
           if (!endsOf.has(b.dataset.f)) { const f = facetDef_(b.dataset.f); endsOf.set(b.dataset.f, [answerEnds_(items, f).at, answerEnds_(kept_(all, b.dataset.f), f).at]); }
           const [here, more] = endsOf.get(b.dataset.f), own = b.dataset.f === 'kindLabel' && Object.keys(ITEM_KINDS.kinds || {}).find(n => kindSay_({ kind: n }) === b.dataset.v),
             e = here.has(k) ? here.get(k) : more.has(k) ? more.get(k) : own ? endAt_({ kind: own }) : undefined; return e === undefined || e >= ends.length ? Infinity : e; };
-        const rows = [...s.querySelectorAll('p.chips')].map(r => [...r.querySelectorAll('button[data-do="filter"]')]).filter(r => r.length)
+        const rows = [...s.querySelectorAll('p.chips')].map(r => [...r.querySelectorAll('button[data-do="filter"]:not([data-any])')]).filter(r => r.length)
           .map(r => r.map(b => ({ say: b.textContent.trim(), v: b.dataset.v, f: b.dataset.f, end: endOfChip(b) })));
         const chips = [].concat(...rows);
         const heads = [...s.querySelectorAll('[data-do="pick"]')].map(h => h.textContent.trim());
         const endNames = [...new Set(all.map(x => endName_(x)).filter(Boolean))], words = typeof FACT_WORDS === 'object' ? FACT_WORDS : [];
         /* each run of one facet's chips against rowOf_ (with the page's own sort, were it swapped). because: should.now+persons */
-        const runs = []; [...s.querySelectorAll('button[data-do="filter"]')].forEach(b => { const l = runs[runs.length - 1];
+        const runs = []; [...s.querySelectorAll('button[data-do="filter"]:not([data-any])')].forEach(b => { const l = runs[runs.length - 1];
           if (l && l.f === b.dataset.f && l.p === b.parentElement) l.v.push(b.dataset.v); else runs.push({ f: b.dataset.f, p: b.parentElement, v: [b.dataset.v] }); });
         const fake = Array.prototype.sort; if (window.__sort) Array.prototype.sort = window.__sort;
         let order = [];
@@ -77,11 +78,8 @@ async function walk(brk) {
       if (!path.length) {
         /* A PERSON'S OWN LIST (the Docket) is a choice even with no rows (owner, 4 Dec). because: persons */
         g.own.forEach(l => { if (!g.chips.some(c => c.say === l)) bad.push('nothing chosen: the own list ' + l + ' is not a choice'); });
-        const endChips = g.chips.filter(c => c.f === 'kindEnd');
-        if (endChips.length !== g.endCount) bad.push('nothing chosen: ' + endChips.length + ' end chips for ' + g.endCount + ' ends');
-        endChips.forEach(c => { if (g.ends.indexOf(c.say) === -1) bad.push('nothing chosen: not an end: ' + c.say);
-          /* every end's label is a fact word (FACT_WORDS: its doing, "do" in Do again and again), never kind names. because: should.word */
-          if (g.words.indexOf(c.say.toLowerCase().split(' ')[0]) === -1) bad.push('nothing chosen: not a fact word: ' + c.say); });
+        /* ONE FIRST ROW, THE KINDS ONLY (owner, 4 Dec: the ends and the kinds were two systems in one row): no end is a choice. because: site.form */
+        g.chips.filter(c => c.f !== 'kindLabel').forEach(c => bad.push('nothing chosen: not a kind: ' + c.say));
       }
       g.chips.filter(c => ID.test(c.say)).forEach(c => bad.push(at + ': chip shows an id: ' + c.say));
       g.heads.filter(h => ID.test(h)).forEach(h => bad.push(at + ': card heading is an id: ' + h));
@@ -98,14 +96,14 @@ async function walk(brk) {
       [...new Set(all.map(x => x.kind))].forEach(k => { STUFF.filters = []; STUFF.pick = '';
         for (let step = 0; step < 12; step++) { paint();
           const items = joinedOf_(kept_(all)); if (!items.some(x => x.kind === k)) { out.push(k); break; }
-          if (items.every(x => x.kind === k) || !document.querySelector('#s-stuff button[data-do="filter"]')) break;
-          const next = [...document.querySelectorAll('#s-stuff button[data-do="filter"]')].map(b => ({ field: b.dataset.f, value: b.dataset.v })).find(c => {
+          if (items.every(x => x.kind === k) || !document.querySelector('#s-stuff button[data-do="filter"]:not([data-any])')) break;
+          const next = [...document.querySelectorAll('#s-stuff button[data-do="filter"]:not([data-any])')].map(b => ({ field: b.dataset.f, value: b.dataset.v })).find(c => {
             STUFF.filters.push(c); const ok = joinedOf_(kept_(all)).some(x => x.kind === k) && joinedOf_(kept_(all)).length < items.length; STUFF.filters.pop(); return ok; });
           if (!next) { if (step === 0) out.push(k); break; } STUFF.filters.push(next); } });
       STUFF.filters = []; paint(); return out; });
     missed.forEach(k => bad.push('kind ' + k + ' is not reached from the first row'));
     return { bad, seen };
-  } finally { await pg.close(); }
+  } finally { await pg.evaluate(() => { paint = () => {}; }).catch(() => {}); await new Promise(r => setTimeout(r, 1500)); await pg.close(); } /* a slice still coming paints nothing once the walk is done (as the funnel route does) */
 }
 
 async function run(argv = process.argv.slice(2)) {

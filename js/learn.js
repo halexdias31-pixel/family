@@ -93,7 +93,7 @@ function learnCheck_(x, given) {
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers (the payload's `submissions.mine`, by the same key) stand as
-   answered on their cards, each once a visit, so a wrong one is asked again when Next comes round and a right one is not asked as new. because: should.grow, true-now */
+   answered on their cards, each once a visit, right or wrong, it stays answered: nothing is asked again unless the person forgets it. because: should.grow, true-now */
 LEARN.seeded = new Set();
 function learnSeed_() {
   const m = ((DATA || {}).submissions || {}).mine || {};
@@ -230,17 +230,21 @@ function learnAnswerPart_(x) {
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (a false thing shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t];
-  const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: keeper (the site checks by marks a person can read) */
-  if (!tr) return pill_('answer', { join: '', html: [learnPad_(x, t), box(long), clear()] }); /* the figure drawn on first, as the paper has it (form) */ /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
+  if (!tr) return pill_('answer', { join: '', html: [learnPad_(x, t), box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */, clear()] }); /* the figure drawn on first, as the paper has it (form) */ /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'answer-forget', data: { k: t }, on: true, text: ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' } })] }), learnCriteriaHtml_(x, tr)) })
+  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'answer-forget', data: { k: t }, on: true, text: learnGotSay_(x, tr, ok) })] }), learnCriteriaHtml_(x, tr)) })
     + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) })); /* the key shown once answered. because: should.grow */
 }
+/* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
+   question without marks says right or wrong, filled; one no code can mark says so. because: site.form+keeper */
+const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
+  if (C) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
+const learnGotSay_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' }; };
 /* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: keeper */
 function learnCriteriaHtml_(x, tr) {
   const C = tr.given && learnCriteria_(x, tr.given);
   if (!C) return '';
-  return pill_('line', { text: { w: 'marks-of', vars: { got: C.marks, of: C.of } } }) + (C.met.length ? pill_('line', { text: { w: 'points-met' } }) + pill_('list', { join: '', html: C.met.map(p => pill_('item', { text: p })) }) : '');
+  return (C.met.length ? pill_('line', { text: { w: 'points-met' } }) + pill_('list', { join: '', html: C.met.map(p => pill_('item', { text: p })) }) : ''); /* the marks are in the reply pill (learnGotSay_) */
 }
 /* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: should.grow */
 function learnGiven_(el, x) {
@@ -370,11 +374,11 @@ function dkDid_(t) {
   else { const said = sayRaw_({ w: 'dk-did' }); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); DK_HOLD[p] = t; }
   paint();
 }
-/* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Ctrl+Enter in a box of
-   lines); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
+/* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
+   line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
 const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
 function learnInkSoon_(t) { clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; learnSend_(t); }, LEARN_INK_REST_MS); }
 document.addEventListener('change', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box')) learnSend_(b.dataset.k); });
-document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && (b.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) { e.preventDefault(); learnSend_(b.dataset.k); } });
+document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); learnSend_(b.dataset.k); } });

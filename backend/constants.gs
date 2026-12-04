@@ -422,13 +422,14 @@ const WORKING_LINK = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{10,})\/view
 /* THE ANSWER A ROW HOLDS WHEN NOTHING WAS TYPED -- the column is never blank. */
 const WORKING_ANSWER = '(photo of working)';
 /* THE WHOLE VOCABULARY OF `submissions.verdict`: § */
-/* THE AI'S FEEDBACK ON A SUBMISSION, cut to this (submit.js SUB_FEEDBACK_MAX says the same). */
+/* AN OLD ROW'S FEEDBACK, cut to this when read (nothing writes it now: only code marks, owner 4 Dec). */
 const SUBMISSION_FEEDBACK_MAX = 2000;
 /* A SUBMISSION'S KEY IS THE QUESTION'S (`q:<id>`), never the phone's box key: `ans:u:<person>:` stripped, as `subKeyOf_` (submit.js) does — the old photo path sent the box key, and those rows never came back to the box. */
 const submissionKey_ = k => String(k == null ? '' : k).trim().replace(/^ans:(?:u:[^:]+:)?/, '');
 /* `back`: the person takes back what they said they did (a Docket item's I did it, owner 3 Dec). `forgot`: the person forgot the question
    they answered (fact `persons`: a person can forget a thing they know): the rows before it are kept, the question asked as new. because: persons */
-const SUBMISSION_VERDICT = /^(right|wrong|sent|back|forgot|(?:ai|rule):\d{1,3}\/[1-9]\d{0,2})$/;
+/* ONLY CODE MARKS (owner, 4 Dec): no tutor's or AI's verdict is a word of it. because: keeper */
+const SUBMISSION_VERDICT = /^(right|wrong|sent|back|forgot|rule:\d{1,3}\/[1-9]\d{0,2})$/;
 /* AND THE PHONE'S NAME FOR A PRESS — its clock in ms, a dash, a random tail (`subId_` in js/submit.js).
    Checked for its shape so a retried send is recognised and nothing else rides in the column. */
 const SUBMISSION_ID = /^(\d{10,16}-[a-z0-9]{3,16}|s[a-z0-9]{9,24})$/; /* what a person sent before keeps its id; new ones are newId_('s'). because: persons */
