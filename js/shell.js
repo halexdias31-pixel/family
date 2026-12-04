@@ -255,6 +255,7 @@ const DO_ = {
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
   'dk-did': el => dkDid_(el.dataset.k),
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
+  'answer-forget': el => learnForget_(el.dataset.k),
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) asked_(() => DO_[el.dataset.do](el)); });
 document.addEventListener('DOMContentLoaded', () => { if (factless_()) return; paint(); load().then(kindAsks_); });

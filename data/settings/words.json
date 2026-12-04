@@ -620,6 +620,8 @@
   "source": "Made by",
   "answer-checked": "Answer checked",
   "cant-mark-yet": "Can not be marked yet",
+  "forget-it": "Tap to forget it: asked again as new",
+  "forgot-said": "Forgotten",
   "marks-of": "{got} of {of} marks",
   "points-met": "Points met:",
   "did-you": "Did you {what}?",
