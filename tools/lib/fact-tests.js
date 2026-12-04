@@ -2,7 +2,7 @@
    data/settings/axioms.json (<fact>.<part>, or <fact> for a fact with no parts); its `screen(s, role)` decides any screen the walk reads
    (tools/screen-walk.js snapshot) and returns its faults, each "<kind>: <what>" (empty = yes, the rule holds). The walk and the data checks
    call these and never say a rule again. Each rule carries one planted break (must fault) and one near miss (must pass): tools/fact-tests.js
-   proves them in CI. because: should.oneway (one way to do each kind of work) */
+   proves them in CI. because: should.oneway (the same goal by one rule, never one more rule) */
 'use strict';
 const settings = require('../../data/settings/settings.json');
 /* ids as the data spells them: P-1MA1-1705-1H, PL-…, L…-S…, person ids P001 / P-E1, long hex */

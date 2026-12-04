@@ -2,7 +2,7 @@
 /* @family. — tools/fact-tests.js EVERY RULE DECIDED ONE WAY (owner, 4 Dec: no reader is left a choice). tools/lib/fact-tests.js holds one
    predicate per rule id; this fails when a key names no rule of data/settings/axioms.json, when a rule's planted break passes or its near
    miss faults, and prints each rule still with no predicate (the work left). --prove plants a key naming no rule and a predicate that lets
-   its break through, and must catch both. because: should.oneway (one way to do each kind of work) */
+   its break through, and must catch both. because: should.oneway (the same goal by one rule, never one more rule) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const A = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/axioms.json'), 'utf8'));
