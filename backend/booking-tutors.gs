@@ -1,6 +1,6 @@
 /* THIS TUTOR'S AVAILABILITY NOW: the gaps in their Docket (post-booking.gs docketItemsOf_) and the lessons they teach (availFromGapsPure_). */
 function tutorAvail_(r) {
-  const id = S(r && r.person_id), now = lsIso_(Math.floor(Date.now() / 6e4));
+  const id = S(r && r.person_id), now = dkIso_(Math.floor(Date.now() / 6e4));
   return availFromGapsPure_(docketItemsOf_(r), id ? allLessons_().filter(x => S(x.ls.tutorId) === id).map(x => x.ls) : [], now);
 }
 /* THE HOURS A PROFILE SAYS (audit 1 Dec, item 10): only gaps in a Docket the tutor has filled; an empty Docket is no stored hours, so none are said. */
