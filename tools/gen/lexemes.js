@@ -111,7 +111,9 @@ async function shape(c) {
     if (!LANG_ITEM[baseOf(lang)]) throw new Error('words-lang: no Wikidata item for language ' + lang + ' (add it to the card\'s items)');
     const file = path.join(ROOT, 'data/settings/words.' + lang + '.json');
     try { const { words, facts: fl } = await one(lang); writeIfChanged(file, JSON.stringify({ _about: 'BUILT by tools/words-lang.js from Wikidata lexemes; never edit, never committed.', because: 'world:wikidata', words, facts: fl }, null, 1) + '\n'); }
-    catch (e) { console.log('words-lang: ' + lang + ' not fetched (' + e.message + '); ' + (fs.existsSync(file) ? 'kept the last copy' : 'English stays')); }
+    catch (e) { const kept = fs.existsSync(file); console.log('words-lang: ' + lang + ' not fetched (' + e.message + '); ' + (kept ? 'kept the last copy' : 'English stays'));
+      /* THE FILE IS ALWAYS THERE (4 Dec: a fresh checkout with Wikidata down left none, so outside-facts' glob matched nothing by chance): no copy yet, an empty one, every word in English. because: should.once */
+      if (!kept) writeIfChanged(file, JSON.stringify({ _about: 'BUILT by tools/words-lang.js from Wikidata lexemes; never edit, never committed.', because: 'world:wikidata', words: {}, facts: {} }, null, 1) + '\n'); }
   }
   return null;
 }

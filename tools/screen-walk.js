@@ -328,12 +328,14 @@ async function partsRoute(brk) {
   try {
     pg = await SB.open({ as: 'child', answer: () => null });
     await pg.waitForFunction(() => LEARN.index && Array.isArray(LEARN.index.slices), null, { timeout: 20000, polling: 200 });
-    await pg.evaluate(() => { window.__slice = ''; const i = 0; learnSlice_(i).then(() => { window.__slice = 'got'; }); });
+    /* ONE UNANSWERED QUESTION PER KIND: slices are loaded until they hold one for each (the live shape's first slice holds 4, the kinds are 8). because: should.now */
+    await pg.evaluate(k => { window.__slice = ''; const qs = () => Object.values(LEARN.slices).flatMap(s => (s && s.rows) || []).filter(r => r.kind === 'question' && String(r.active) !== 'False').length;
+      const go = i => learnSlice_(i).then(() => { if (qs() < k && i + 1 < LEARN.index.slices.length) return go(i + 1); window.__slice = 'got'; }); go(0); }, Object.keys(KINDS_SAMPLE).length);
     await pg.waitForFunction(() => window.__slice === 'got', null, { timeout: 20000, polling: 50 });
     if (brk) await (typeof brk === 'string' ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
     for (const kind of Object.keys(KINDS_SAMPLE)) {
       const at = ' — child: a question (' + kind + ')';
-      const ok = await pg.evaluate(({ F, i }) => { const rows = (LEARN.slices[0].rows || []).filter(r => r.kind === 'question' && String(r.active) !== 'False'), r = rows[i]; if (!r) return false;
+      const ok = await pg.evaluate(({ F, i }) => { const rows = Object.values(LEARN.slices).flatMap(s => (s && s.rows) || []).filter(r => r.kind === 'question' && String(r.active) !== 'False'), r = rows[i]; if (!r) return false;
         r.lib_has = Object.keys(F).concat('answer').join(' '); const q = stuffItemsBuild_().find(x => x.row_id === r.row_id); if (!q) return false;
         LEARN.words[learnWire_(q)] = Object.assign({ answer: 'one' }, F); STUFF.filters.length = 0; STUFF.pick = pickKey_(q); paint(); return true; }, { F: KINDS_SAMPLE[kind], i: n });
       if (!ok) { out.push('answer: no question of kind ' + kind + ' opens' + at); continue; }
