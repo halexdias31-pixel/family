@@ -120,7 +120,13 @@ function look() {
   const icons = [...document.body.querySelectorAll('*')].filter(e => shown(e) && !e.closest('svg, code, pre, .words, figure, .fig, [class^="ans"]')).flatMap(e => nodes_(e).filter(n => n.nodeType === 3 && ICON.test(n.textContent)).map(n => n.textContent.trim()));
   const top = document.getElementById('s-stuff'), mark = [];
   if (top && shown(top)) { [...top.querySelectorAll('img.logo, svg.logo')].filter(shown).forEach(() => mark.push('the mark is a picture'));
-    const lg = top.querySelector('.logo'); if (lg && shown(lg) && !(lg.matches('.pill') && lg.textContent.trim() === '@f.')) mark.push('the mark is not the "@f." pill'); }
+    const lg = top.querySelector('.logo'); if (lg && shown(lg) && !(lg.matches('.pill') && lg.textContent.trim() === '@f.')) mark.push('the mark is not the "@f." pill'); 
+    /* ONE ROOT (owner, 4 Dec phone: "@f." alone on a line, then again first on the path): exactly one "@f." seen on the whole page. */
+    const roots = [...document.body.querySelectorAll('.logo, button, .pill')].filter(e => shown(e) && label(e) === '@f.'); if (roots.length > 1) mark.push(roots.length + ' "@f." roots');
+    /* OWN WORDS (owner, 4 Dec phone: every topic "@family GCSE Foundation, …"): no pill begins with a path pill's words or a name that sits over it. */
+    const said2 = [...top.querySelectorAll('[aria-pressed="true"], .logo')].filter(shown).map(label).filter(l => l && l !== '@f.').concat('@family', '@f.');
+    [...top.querySelectorAll('button, .pill')].filter(e => shown(e) && !e.matches('.logo') && e.getAttribute('aria-pressed') !== 'true').forEach(e => { const l = label(e), w = said2.find(p => l !== p && l.startsWith(p) && /^[\s,:›|—-]/.test(l.slice(p.length)));
+      if (w) mark.push('"' + l.slice(0, 60) + '" repeats "' + w + '"'); }); }
   const walkEls = new Map([...scr.querySelectorAll('[data-walk]')].map(e => [e.dataset.walk, e])), pills2 = pills.map(p => Object.assign(p, { toggle: !!(walkEls.get(String(p.i)) || scr).closest('[data-toggles]') }));
   return { icons, mark, pills: pills2, place, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
 }
@@ -516,6 +522,8 @@ const BREAKS = [
   { name: 'a toggle in the path rows', kind: 'place', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff p.chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" data-do="dk-did" aria-pressed="false">Water plants</button>'); }; } },
   { name: 'an icon', kind: 'icon', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>\u2713 done</p>'); }; } },
   { name: 'the mark a picture', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#s-stuff .logo'); if (t) t.outerHTML = '<img class="logo" src="icon.png" alt="@family.">'; }; } },
+  { name: 'a second "@f." root', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#topbar .logo'); if (t) t.hidden = false, t.classList.remove('hidden'); }; } },
+  { name: 'a pill that repeats the site\'s name', kind: 'mark', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="filter"]'); if (b) b.textContent = '@family GCSE Foundation, ' + b.textContent; }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
 ];
 
