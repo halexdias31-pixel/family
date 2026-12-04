@@ -266,11 +266,14 @@ function unfounded(concepts) {
 function paperLinks(d, concepts, ofLeaf, cover) {
   const ids = new Set(concepts.map(c => c.id)), web = {};
   (d.webs || []).forEach(w => (w.concepts || []).forEach(c => (c.statements || []).forEach(s => (web[s.replace(/^[a-z]+:/, '')] = web[s.replace(/^[a-z]+:/, '')] || []).push(c.id))));
+  /* a tag naming a heading of a subject web's tree links to the concepts of the statements under it (the spec tree's own nesting) */
+  const wk = Object.keys(web).sort(), memo = {};
+  const under = n => memo[n] || (memo[n] = wk.filter(k => k.startsWith(n + '.')).map(k => web[k]));
   const Q = d.questions || [], papers = new Set(Q.filter(q => q.kind === 'document' && q.exam_board).map(q => q.paper_id)), out = {};
   Q.forEach(q => {
     if (q.kind !== 'question' || !papers.has(q.paper_id)) return;
     const s = new Set(); if (q.idea_id && ids.has(q.idea_id)) s.add(q.idea_id);
-    String(q[CU.FIELD] || '').split(/\s+/).filter(Boolean).forEach(n => [ofLeaf[n], cover[n], web[n]].forEach(l => (l || []).forEach(c => s.add(c))));
+    String(q[CU.FIELD] || '').split(/\s+/).filter(Boolean).forEach(n => [ofLeaf[n], cover[n], web[n]].concat(under(n)).forEach(l => (l || []).forEach(c => s.add(c))));
     out[q.row_id] = [...s];
   });
   return out;
