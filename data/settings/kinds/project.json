@@ -3,7 +3,7 @@
  "verbs": {"save": {"roles": ["admin"]}, "delete": {"roles": []}},
  "tier": "core",
  "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "spark"},
- "source": "data/projects.json + data-private + Ledger lib_projects",
+ "source": "data-private + Ledger lib_projects",
  "loader": "js/library.js libProject_",
  "sheet": {
   "tab": "lib_projects",
@@ -15,22 +15,7 @@
    "project_type"
   ],
   "id": "id",
-  "blob": true,
-  "lib": {
-   "name": "projects",
-   "order": 4,
-   "file": "data/projects.json",
-   "prefix": "pj",
-   "key": [
-    "project_id"
-   ],
-   "private": [
-    "materials",
-    "steps",
-    "safety",
-    "share"
-   ]
-  }
+  "blob": true
  },
  "find": {
   "label": "projects",

@@ -174,16 +174,14 @@ function getPayloadRest_(meAsked) {
     /* `topicTree: []` WAS THE FOURTH OF THESE, declared so `check-payload.js` would not report a key the phone filled from `data/topics.json` as read-and-never-sent. § */
     /* AND `practicals` IS THE FIFTH, for exactly the same reason. § */
     practicals: [],
-    /* AND `projects` IS THE SIXTH, for the same sentence: § */
-    projects: [],
     /* AND `textbooks` IS THE SEVENTH, for the same sentence again: `data/textbooks.json` is
        filled in on the phone, and this key is here so `check-payload.js` does not report it
        read-and-never-sent. */
     textbooks: [],
     /* AND `inserts` IS THE EIGHTH (455): `data/inserts.json`, filled in on the phone, declared for the same reason. */
     inserts: [],
-    /* AND THE HISTORY DATABASE'S FOUR (459, 461): `data/manuscripts|figures|writings|timeline.json`, filled in on the phone, declared for the same reason; the portraits (batch D) too. */
-    manuscripts: [], figures: [], writings: [], timeline: [], portraits: [], timelines: [],
+    /* AND THE HISTORY DATABASE'S THREE (459, 461): `data/manuscripts|figures|timeline.json`, filled in on the phone, declared for the same reason. */
+    manuscripts: [], figures: [], timeline: [],
     /* AND THE SPECIFICATIONS (owner, 12 Nov): `data/specs.json`, written by tools/coverage.js from data/spec/, filled in on the phone. */
     specs: [],
     /* An object rather than an array — branding is looked up by name, never iterated. */

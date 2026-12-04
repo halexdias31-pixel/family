@@ -58,7 +58,7 @@ That is the question that actually splits the list, and it is not the same as qu
 
 | the app only FORWARDS it to the payload | a tab a phone can own |
 |---|---|
-| `facets` 21 · `splashes` 26 · `campaigns` 12 · `copy` 22 · `facts` 58 · `links` 126 · `avatar` 27 · `terms` 18 | the backend shapes them and sends them; nothing is computed FROM them. These are the ones a front-end reader can take whole, exactly as `libraryExtras_` took the boxers |
+| `facets` 21 · `splashes` 26 · `campaigns` 12 · `copy` 22 · `facts` 58 · `links` 126 · `terms` 18 | the backend shapes them and sends them; nothing is computed FROM them. These are the ones a front-end reader can take whole, exactly as `libraryExtras_` took the boxers |
 
 | the BACKEND computes with it | and that is a reason to be careful |
 |---|---|
@@ -66,7 +66,6 @@ That is the question that actually splits the list, and it is not the same as qu
 | `brand` 16 | two keys are read at WRITE time — `brandName()` when an e-mail goes out, `reactionSet()` when a post is written. Both already fall back to code (`'@family.'`, `HOUSE_REACTIONS`), so the fallback is the answer and the tab can go |
 | `options` 145 | `allOptions()` and `optionFocus()` shape it into `DATA.dropdowns`. Pure reshaping, no decision — but `check-payload.js` reports `options` itself as **sent and never read**, so some of this is already weight |
 | `holidays` 36 | `closures()` reads its INSET/closed rows against the computed bank holidays (festive offers went in 506) |
-| `shop` 62 | `avatarCatalogue()` reads shop rows for the wardrobe. `avatar` (27 rows) is read by **nothing at all** — it is the wardrobe's colours, and `AVATAR_ITEMS` in code is the live copy |
 
 ---
 
@@ -112,7 +111,7 @@ rather than a commit.
 
 | | |
 |---|---|
-| `screen` | must be one the build has — `feed`, `booking`, `shop`, `reel`, `dm`, `stuff`, `account`, `settings`, `tools`, `games`, `saved`, `spotlight`, `progress`, `biz`. **`biz` is an admin's**: whatever its row says, nobody else is given the column (`columnsFor_` in `js/shell.js`) — the row decides where it sits and whether an admin has it, never who does. A name the code does not know is ignored rather than drawn, because **a column that swipes to a blank is worse than a column that is not there**. **And a screen with no row is on no phone** — the rows are the list, not only its order — so a new column needs its row here as well as its five places in the code; `check-doors.js` fails on either half missing |
+| `screen` | must be one the build has — `feed`, `booking`, `reel`, `dm`, `stuff`, `account`, `settings`, `tools`, `saved`, `spotlight`, `progress`, `biz`. **`biz` is an admin's**: whatever its row says, nobody else is given the column (`columnsFor_` in `js/shell.js`) — the row decides where it sits and whether an admin has it, never who does. A name the code does not know is ignored rather than drawn, because **a column that swipes to a blank is worse than a column that is not there**. **And a screen with no row is on no phone** — the rows are the list, not only its order — so a new column needs its row here as well as its five places in the code; `check-doors.js` fails on either half missing |
 | `label`, `icon` | blank means "keep what the code says", which is the rule every other tab here follows |
 | `active` | `FALSE` takes the column out. **Every row off leaves the code's list exactly as it is** — a spreadsheet must not be able to make the app unusable by being blank |
 | `sort_order` | left to right. The sort happens where the rows are read; `applyColumns_` uses the array order it is handed. **`TAB_ORDER` in `js/shell.js` lists the same order** — it is the layout before this file lands, so the two disagreeing is a phone whose columns move under it (`check-doors.js`, 392) |
