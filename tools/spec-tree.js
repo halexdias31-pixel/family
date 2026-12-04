@@ -294,7 +294,7 @@ function problems(opt) {
     const M = opt.manifest || SR.manifest(country);
     Object.keys(M.docs).forEach(k => {
       const d = M.docs[k], t = opt.text && opt.text[k] != null ? opt.text[k] : SR.sourceText(country, d.file);
-      if (SR.sha(t) !== d.text_sha256) bad.push(country + ' ' + k + ': the stored text is not the one the manifest hashes (refresh with node tools/spec-read.js --fetch ' + country + ')');
+      if (SR.sha(t) !== d.text_sha256) bad.push(country + ' ' + k + ': the stored text is not the one the manifest hashes (refresh with node tools/gen.js data/settings/curriculum/' + country + '/sources/*.tsv)');
       if (!/^https:\/\/assets\.publishing\.service\.gov\.uk\//.test(d.pdf || '') || !/^[0-9a-f]{64}$/.test(d.sha256 || '') || !d.fetched) bad.push(country + ' ' + k + ': no gov.uk address, sha256 or date in the manifest');
     });
   });

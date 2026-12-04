@@ -1,0 +1,33 @@
+{
+ "rule": "No screen shows a pill to confirm, submit, send, check or do a thing: the site does it when the last choice it needs is made (the only submit pill is an act's own label, actPill_, on a form that asks nothing).",
+ "because": "site.form",
+ "look": {
+  "files": "^(?:js/.*\\.js|backend/.*\\.html)$"
+ },
+ "test": {
+  "is": "no-match",
+  "flags": "i",
+  "match": [
+   "<button[^>]*>\\s*(?:do|go|ok|next|save|submit|send|confirm|check|continue|done|are you sure\\??)\\s*</button>",
+   "<button[^>]*>'\\s*\\+\\s*esc\\((?:W_|text_)\\('(?:do|go|ok|next|save|submit|send|confirm|check|continue|done)'\\)\\)",
+   "class=\"pill wait\">'\\s*\\+\\s*esc\\(W_\\(",
+   "window\\.confirm\\(|\\bconfirm\\('",
+   "type=\"submit\""
+  ],
+  "except": [
+   "^const actPill_ = label =>"
+  ]
+ },
+ "plant": [
+  ["js/x.js", "+ '<button type=\"button\" data-do=\"answer\"' + k + '>Check</button>'"],
+  ["js/x.js", "const waitPill_ = () => WAIT.n ? '<span class=\"pill wait\">' + esc(W_('do')) + '</span>' : '';"],
+  ["js/x.js", "return '<button type=\"button\" data-do=\"sign-go\">' + esc(W_('next')) + '</button>';"],
+  ["js/x.js", "+ '<p><button type=\"submit\">Save</button></p>'"],
+  ["js/x.js", "if (!window.confirm('Cancel this lesson?')) return;"]
+ ],
+ "clean": [
+  ["js/x.js", "const actPill_ = label => '<p class=\"chips\" data-acts><button type=\"submit\">' + esc(label) + '</button> <output></output></p>';"],
+  ["js/x.js", "+ '<p><button type=\"button\" data-do=\"answer-clear\"' + k + '>Clear</button></p>'"],
+  ["js/x.js", "const waitPill_ = () => WAIT.n ? '<span class=\"pill wait\">\\u2026</span>' : '';"]
+ ]
+}

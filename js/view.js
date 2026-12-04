@@ -1,54 +1,44 @@
-/* @family. — js/view.js THE ONE VIEW RULE (root plan, 1 Dec): every menu is Find's one question, asked by `nextFacet` — the field that best
-   splits what is left, its answers by share — and every record's card part not drawn by its kind is its field, shown as `sees_` allows
+/* @family. — js/view.js THE ONE VIEW RULE (root plan, 1 Dec): every menu is Find's one question, asked by `nextFacets` — every field that
+   splits what is left, one row per end — and every record's card part not drawn by its kind is its field, shown as `sees_` allows
    (access.js). Names come from the schema and words. because: word:derive (least work: a copy is work that helps nobody) */
 
-/* THE NEXT QUESTION, or nothing — ONE PRINCIPLE (owner, 24 Nov): GENERAL BEFORE SPECIFIC. The first facet in the door's one fixed order (facetOrder_) that splits the list. */
-function nextFacet(items) {
-  const asked = STUFF.filters.map(f => f.field);
-  /* NO FIXED DOOR STEP (owner, 30 Nov): the doors are a question like any other, asked when the rule picks them. */
-  /* ONE NEXT QUESTION, THE ONE THAT SPLITS WHAT IS LEFT MOST (owner, 30 Nov): the entropy of its answers over the remaining cards, per answer
-     the eye must read (bits / chips: seventy question numbers carry more bits than practice-or-paper, but each chip says far less).
-     A question must apply to every card left (year, month, day, sub-part wait until past papers are chosen) and have two answers or more;
-     only when none applies to all is the best-covered one asked, its entropy weighted by how many cards it covers. facetOrder_ breaks a tie. */
-  /* A FINER QUESTION WAITS FOR THE ONE IT NESTS IN (rule 2, counted on what is left): B nests in A when each B answer sits inside one A answer
-     and A has fewer answers, so Learning is asked before Questions and a strand before its sub-topics; entropy chooses among the rest. */
-  const wt = writingWeights_(items), whole = wt.reduce((a, b) => a + b, 0);
-  /* the first, middle and last card are tried before the whole list. because: should.now */
-  const live = [], probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean);
-  const scan = full => facetOrder_().forEach((facet, rank) => {
-    if (asked.indexOf(facet.field) !== -1 || live.some(c => c.facet === facet)) return;
-    /* a facet that must answer every card is tried on three first: most fail there, and the long count is spared (a phone's main thread) */
-    if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
-    /* COUNTED IN THINGS, NOT CARDS (517, owner 1 Dec): a writing's verses weigh one writing between them (writingWeights_), so the Bible's verses do not pick the first question. */
-    const n = new Map(), per = []; let covered = 0, k = 0;
-    /* because: word:derive (least work: code does it, not a person) */
-    for (const x of items) { const l = [...new Set(facetOwn_(facet, x).map(spellKey_))], w = wt[k++]; per.push(l); if (!l.length) continue; covered += w; l.forEach(v => n.set(v, (n.get(v) || 0) + w)); }
-    /* A QUESTION ONLY WHERE IT SPLITS: it sorts more than one card. because: should.now+persons */
-    if (n.size < 2 || covered < 2 || facetWhy_(items, facet) || !facetValues(items, facet).length) return;
-    let h = 0; n.forEach(c => { const p = c / covered; h -= p * Math.log2(p); });
-    if (!full && Math.abs(covered - whole) > 1e-6) return;
-    live.push({ facet, rank, per, size: n.size, covered, h });
-  });
-  const things = c => /[a-z]Ids?$/.test(c.facet.field); /* see WHAT IT IS FOR BEFORE WHICH ONE, below. because: persons */
-  scan(false);
-  if (!live.some(c => !things(c))) scan(true);
-  const nests = (B, A) => { if (A.size >= B.size) return false; const up = new Map();
-    for (let i = 0; i < items.length; i++) { if (!B.per[i].length) continue; if (A.per[i].length !== 1) return false;
-      for (const v of B.per[i]) { if (up.has(v) && up.get(v) !== A.per[i][0]) return false; up.set(v, A.per[i][0]); } }
-    return up.size > 0; };
-  /* WHAT IT IS FOR BEFORE WHICH ONE (owner, 3 Dec: topic before paper): a facet answered by records (its field names an id: paperId) waits
-     while any facet of words (a topic, a level) still splits; a person chooses what to learn, and a paper is a thing made for that end,
-     so it is chosen after it. because: persons (a thing belongs with the end it was made for) */
-  const words = live.filter(c => !things(c)), pool = words.length ? words : live;
-  const best = { all: null, some: null };
-  pool.filter(B => !pool.some(A => A !== B && nests(B, A))).forEach(c => {
-    const all = Math.abs(c.covered - whole) < 1e-6, score = (all ? c.h : c.h * c.covered / whole) / c.size, slot = all ? 'all' : 'some';
-    if (!best[slot] || score > best[slot].score + 1e-9) best[slot] = { facet: c.facet, score };
-  });
-  if (best.all) return best.all.facet;
-  if (best.some) return best.some.facet;
-  return null;
+/* A CARD'S END as a place in should's order (ITEM_KINDS.ends); a card of no end comes after every end. because: site.form */
+const endAt_ = x => { const ends = ITEM_KINDS.ends || [], e = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); return e === -1 ? ends.length : e; };
+/* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
+function answerEnds_(items, facet, endAt) {
+  const at = new Map(); let covered = 0;
+  items.forEach((x, i) => { const l = facetOwn_(facet, x); if (!l.length) return; covered++; const e = endAt ? endAt[i] : endAt_(x);
+    l.forEach(v => { const k = spellKey_(v); if (!at.has(k) || e < at.get(k)) at.set(k, e); }); });
+  return { at, covered };
 }
+/* EVERY NEXT CHOICE AT ONCE (site.form: "after them are all the next things they can choose, at once, those for one end in one row ... a row for
+   an end that should names before another end is before the row for that other end"; "only choices that make the site show not all"):
+   each facet not yet chosen whose answers split what is in view; EACH PILL in the row of its own end (the first, in should's order, of the
+   ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the facets in the fixed door order
+   (facetOrder_). Returns, for each end, its facets with the values they offer. No facet is picked for the person by any score: the site never chooses
+   for them, it shows every choice. because: site.form+should.still */
+function nextFacets(items) {
+  const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
+  /* A FACET EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
+     (a phone's main thread). Only when none answers all are the others counted. because: site.form */
+  const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
+  const scan = full => facetOrder_().forEach(facet => {
+    if (asked.indexOf(facet.field) !== -1) return;
+    if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
+    /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
+    const { at, covered } = answerEnds_(items, facet, endAt);
+    /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
+    if (at.size < 2 || covered < 2 || (!full && covered < items.length) || facetWhy_(items, facet)) return;
+    const vals = facetValues(items, facet); if (!vals.length) return;
+    vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
+      const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
+  });
+  scan(false);
+  if (!rows.size) scan(true);
+  return [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
+}
+/* The first of them: what the rest of the view asks ("is a choice still open?"). */
+const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null;
 
 /* ANY OTHER PART IS A FIELD (the one card rule, docs/root-plan.md): its value as a line, in plain words, if the viewer may see it (`sees_`, access.js).
    THE SCHEMA SAYS HOW (task, 1 Dec): a yes/no, an id or an internal key (a name ending Id/Ids, or a leading _) is the machine's, never a line;
@@ -144,12 +134,19 @@ document.addEventListener('click', e => {
   const t = e.target && e.target.closest && e.target.closest('[data-choose]'), row = t && t.closest('[data-chips]'), x = t && ACT_ROWS_[t.dataset.actKey];
   if (!row || !x) return;
   const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(row.closest('form').dataset.i)], q = (a.ask || []).find(q => q.f === t.dataset.f);
-  if (q) row.outerHTML = actChips_(t.dataset.actKey, q, t.dataset.v);
+  const form = row.closest('form');
+  if (q) { row.outerHTML = actChips_(t.dataset.actKey, q, t.dataset.v); if (t.dataset.v) actGo_(form); }
 });
 /* AN ACTION (form, owner 3 Dec: Book, Cancel, Check, Save, Did and a new record change the world once): its pill sits beside the thing it
    acts on, in a row of its own kept out of the path and next-choice rows (data-acts: shell.js oneRow_ never joins it to them); what the
    site then says (…, Saved, or the error) is the one pill after it. because: site.form */
 const actPill_ = label => '<p class="chips" data-acts><button type="submit">' + esc(label) + '</button> <output></output></p>';
+/* DONE WHEN THE LAST CHOICE IS MADE (form, owner 4 Dec): a form that asks is sent by itself once each thing it asks is given (a box left, Enter,
+   or a chip chosen); it has no pill to send it, only the reply pill. because: site.form */
+const actReply_ = () => '<p class="chips" data-acts><output></output></p>';
+const actFull_ = form => [].slice.call(form.querySelectorAll('input[name]')).every(i => String(i.value).trim());
+const actGo_ = form => { if (form && form.dataset && (form.dataset.act || form.dataset.new) && !form.querySelector('[type=submit]') && actFull_(form)) form.requestSubmit(); };
+document.addEventListener('change', e => actGo_(e.target && e.target.form));
 function actsPart_(x) {
   const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
   return [].concat(K.do || []).map((a, i) => {
@@ -158,8 +155,17 @@ function actsPart_(x) {
     const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value] && nameOf_(r)) : [];
       return pool.length ? (ACT_POOLS_[key + ':' + q.f] = pool, actChips_(key, q, '')) : '<label>' + esc(q.label || q.f) + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"></label>'; };
     return '<form class="act" data-act="' + esc(key) + '" data-i="' + i + '">'
-      + (a.ask || []).map(field).join(' ') + actPill_(a.label || a.action) + '</form>';
+      + (a.ask || []).map(field).join(' ') + ((a.ask || []).length ? actReply_() : actPill_(a.label || a.action)) + '</form>';
   }).join('');
+}
+/* ONE REPLY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
+   saved) is shown by this one function, in the pill, in words from the word list; the backend's answer is saved when it says ok or success.
+   because: should.oneway+should.word */
+/* choices:reply */
+function reply_(out, sent, then) {
+  out.className = 'pill'; out.textContent = '…';
+  return sent.then(d => { const ok = !!(d && (d.ok || d.success)); out.textContent = ok ? text_('saved') : String((d && d.error) || text_('not-saved')); if (ok && then) then(d); })
+    .catch(() => { out.textContent = text_('not-saved'); });
 }
 document.addEventListener('submit', e => {
   const form = e.target, x = form && form.dataset && ACT_ROWS_[form.dataset.act];
@@ -169,8 +175,7 @@ document.addEventListener('submit', e => {
   Object.assign(body, a.set || {});
   Object.keys(a.send || {}).forEach(k => { body[k] = x[a.send[k]]; });
   (a.ask || []).forEach(q => { const v = form.elements[q.f] && String(form.elements[q.f].value).trim(); if (v) body[q.f] = v; });
-  out.className = 'pill'; out.textContent = '…';
-  api(body).then(d => { out.textContent = d && d.success ? text_('saved') : String((d && d.error) || text_('not-saved')); if (d && d.success) kindAsks_(); }).catch(() => { out.textContent = text_('not-saved'); });
+  reply_(out, api(body), () => kindAsks_());
 });
 /* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` field becomes this kind's row, its fields
    copied by `map` (this field: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: word:derive (least work: a copy is work that helps nobody) */
@@ -189,7 +194,7 @@ function newPart_(k) {
   if (STUFF.make !== k) return '<p class="chips" data-acts><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(a.label) + '</button></p>';
   return '<p class="chips" data-acts><button type="button" data-do="unmake" aria-pressed="true">' + esc(a.label) + '</button></p><form class="act" data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
     + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"' + (q.unit === 'pence' ? ' step="any"' : '') + '></label>').join(' ')
-    + actPill_(a.label) + '</form>';
+    + actReply_() + '</form>';
 }
 document.addEventListener('submit', e => {
   const form = e.target, k = form && form.dataset && form.dataset.new, K = k && KINDS_()[k];
@@ -197,8 +202,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const item = { [[].concat(K.sheet.id)[0]]: newId_(K.new.idPrefix) }, out = form.querySelector('output'); /* because: persons (a person means things by marks) */
   (K.new.ask || []).forEach(q => { const v = String(form.elements[q.f].value).trim(); if (v) item[q.f] = q.unit === 'pence' ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v; });
-  out.className = 'pill'; out.textContent = '…';
-  api({ action: 'item', mode: 'write', kind: k, item }).then(d => { out.textContent = d && d.ok ? text_('saved') : String((d && d.error) || text_('not-saved')); if (d && d.ok) { form.reset(); kindAsks_(); } }).catch(() => { out.textContent = text_('not-saved'); });
+  reply_(out, api({ action: 'item', mode: 'write', kind: k, item }), () => { form.reset(); kindAsks_(); });
 });
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
@@ -249,4 +253,4 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
   return { head, when: t.map(cardWhen_) }; };
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).flatMap(p => fieldParts_(p, x, x.kind)); };
-/* the keeper's settled way (data/settings/choices.json): choices:order. because: keeper */
+/* the keeper's settled way (data/settings/settings.json choices): choices:order. because: keeper */

@@ -1,5 +1,5 @@
 /* @family. — backend/library-machine.gs THE MACHINE'S PAST PAPERS INTO THE LEDGER (L11, owner 30 Nov: nothing waits on a person).
-   The papers workflow (.github/workflows/papers.yml) reads each public paper and its mark scheme (tools/paper-parse.js --words) and posts
+   The papers workflow (.github/workflows/papers.yml) reads each public paper and its mark scheme (tools/gen.js, shape paper-pdfs, --words) and posts
    the words of every paper that came through whole here. This door takes only that: question words (html, answer) under ids the Ledger
    already holds, and a new paper's cards (`card`: the public card as JSON text, minted by the parser) under ids the pack vouches for in
    `cards.questions`. THE LEDGER IS THE MINTED CARDS' SOURCE (said once, here): `?cards=machine` (libMachineCards_) serves them, and the
@@ -10,7 +10,7 @@
 function postLibImportMachine_(body) {
   return jsonTry_(() => {
     const want = typeof CI_KEY_HASH === 'string' ? CI_KEY_HASH : '';
-    if (!want) return { error: 'no CI key deployed' };
+    if (!want) return { error: text_('msg-no-ci-key-deployed') };
     const got = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(body.ciKey || ''), Utilities.Charset.UTF_8)
       .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
     if (got !== want) return { error: 'refused' };
@@ -20,13 +20,13 @@ function postLibImportMachine_(body) {
     const cardsOk = (!pack.cards || (Object.keys(pack.cards).join() === 'questions' && Array.isArray(vouch))) &&
       (vouch || []).every(c => c && Object.keys(c).join() === 'id' && carded[String(c.id)]) &&
       Object.keys(carded).every(id => (vouch || []).some(c => String(c.id) === id));
-    if (!cardsOk) return { error: 'cards vouch for exactly the ids this pack carries a card for (cards.questions: [{id}])' };
+    if (!cardsOk) return { error: text_('msg-cards-vouch-for-exactly-the-ids') };
     /* a pack as many rows as the parser writes; its size is bounded by what one Apps Script request carries, not by a count of ours (owner, 2 Dec). because: world:standards */
     const only = Object.keys(files).join() === 'questions' && rows.length > 0 &&
       rows.every(r => r && Object.keys(r).every(k => k === 'id' || k === 'html' || k === 'answer' || k === 'card') && libMachineRowOk_(r));
-    if (!only) return { error: 'this door takes question words (id, html, answer) and new cards (card) only' };
+    if (!only) return { error: text_('msg-this-door-takes-question-words-id') };
     /* the note kept short in the log. because: should.now (the log needs no more) */
-    return libImport_({ version: 1, note: 'machine papers: ' + String(pack.note || '').slice(0, NOTE_MAX), files: { questions: rows }, cards: { questions: vouch || [] } }, null);
+    return libImport_({ version: 1, note: text_('msg-machine-papers', { v1: String(pack.note || '').slice(0, NOTE_MAX) }), files: { questions: rows }, cards: { questions: vouch || [] } }, null);
   });
 }
 

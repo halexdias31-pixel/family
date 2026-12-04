@@ -366,7 +366,7 @@
   },
   {
    "id": "dfe.ma.a.expr.algfrac",
-   "name": "simplify and manipulate algebraic expressions (including those involving surds andalgebraic fractions) by: collecting like terms multiplying a single term over a bracket taking out common factors expanding products of two or more binomials factorising quadratic expressions of the form x+ bx + c, including the difference of two squares; factorising quadratic expressions of the form axbx c++ simplifyingexpressions involving sums, products and powers, including the laws of indices",
+   "name": "simplify and manipulate algebraic expressions (including those involving surds andalgebraic fractions) by: collecting like terms multiplying a single term over a bracket taking out common factors expanding products of two or more binomials factorising quadratic expressions of the form x + bx + c, including the difference of two squares; factorising quadratic expressions of the form axbx c++ simplifyingexpressions involving sums, products and powers, including the laws of indices",
    "parent": "dfe.ma.a.expr",
    "levels": [
     "GCSE Foundation",
@@ -1314,7 +1314,7 @@
   },
   {
    "id": "dfe.ma.g.mens.exact",
-   "name": "know the exact values of sinθ and cosθ for θ = 0, 30, 45 , 60and 90; know the exact value of tanθ for θ = 0, 30, 45and 60",
+   "name": "know the exact values of sinθ and cosθ for θ = 0, 30, 45 , 60 and 90; know the exact value of tanθ for θ = 0, 30, 45and 60",
    "parent": "dfe.ma.g.mens",
    "levels": [
     "GCSE Foundation",
@@ -1798,7 +1798,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.calc.addsub.s2",
+   "id": "dfe.ma.n.calc.bonds",
    "name": "read, write and interpret mathematical statements involving addition (+), subtraction (–) and equals (=) signs",
    "parent": "dfe.ma.n.calc.addsub",
    "levels": [
@@ -1812,7 +1812,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.calc.addsub.s2-2",
+   "id": "dfe.ma.n.calc.addsub.s2",
    "name": "represent and use number bonds and related subtraction facts within 20",
    "parent": "dfe.ma.n.calc.addsub",
    "levels": [
@@ -2283,7 +2283,7 @@
    ]
   },
   {
-   "id": "dfe.ma.x.number-number-and-place-value.s10",
+   "id": "dfe.ma.x.number-number-and-place-value.s6",
    "name": "count in steps of 2, 3, and 5 from 0, and in tens from any number, forward and backward",
    "parent": "dfe.ma.x.number-number-and-place-value",
    "levels": [
@@ -2339,7 +2339,7 @@
    ]
   },
   {
-   "id": "dfe.ma.x.number-number-and-place-value.s10-2",
+   "id": "dfe.ma.x.number-number-and-place-value.s10",
    "name": "read and write numbers to at least 100 in numerals and in words",
    "parent": "dfe.ma.x.number-number-and-place-value",
    "levels": [
@@ -2367,7 +2367,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.calc.addsub.s10",
+   "id": "dfe.ma.n.calc.addsub.s5",
    "name": "solve problems with addition and subtraction:",
    "parent": "dfe.ma.n.calc.addsub",
    "levels": [
@@ -2437,7 +2437,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.calc.addsub.s10-2",
+   "id": "dfe.ma.n.calc.addsub.s10",
    "name": "a two-digit number and ones",
    "parent": "dfe.ma.n.calc.addsub",
    "levels": [
@@ -3071,7 +3071,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.frac.parts.s10",
+   "id": "dfe.ma.n.frac.parts.s5",
    "name": "count up and down in tenths; recognise that tenths arise from dividing an object into 10 equal parts and in dividing one-digit numbers or quantities by 10",
    "parent": "dfe.ma.n.frac.parts",
    "levels": [
@@ -3141,7 +3141,7 @@
    ]
   },
   {
-   "id": "dfe.ma.n.frac.parts.s10-2",
+   "id": "dfe.ma.n.frac.parts.s10",
    "name": "compare and order unit fractions, and fractions with the same denominators",
    "parent": "dfe.ma.n.frac.parts",
    "levels": [
@@ -3267,7 +3267,7 @@
    ]
   },
   {
-   "id": "dfe.ma.g.shape.2d.s10",
+   "id": "dfe.ma.g.shape.2d.s8",
    "name": "draw 2-D shapes and make 3-D shapes using modelling materials; recognise 3-D shapes in different orientations and describe them",
    "parent": "dfe.ma.g.shape.2d",
    "levels": [
@@ -3295,7 +3295,7 @@
    ]
   },
   {
-   "id": "dfe.ma.g.shape.2d.s10-2",
+   "id": "dfe.ma.g.shape.2d.s10",
    "name": "identify right angles, recognise that two right angles make a half-turn, three make three quarters of a turn and four a complete turn; identify whether angles are greater than or less than a right angle",
    "parent": "dfe.ma.g.shape.2d",
    "levels": [
@@ -3505,7 +3505,7 @@
    ]
   },
   {
-   "id": "dfe.ma.x.number-multiplication-and-divisi.s10",
+   "id": "dfe.ma.x.number-multiplication-and-divisi.s9",
    "name": "recall multiplication and division facts for multiplication tables up to 12 × 12",
    "parent": "dfe.ma.x.number-multiplication-and-divisi",
    "levels": [
@@ -3519,7 +3519,7 @@
    ]
   },
   {
-   "id": "dfe.ma.x.number-multiplication-and-divisi.s10-2",
+   "id": "dfe.ma.x.number-multiplication-and-divisi.s10",
    "name": "use place value, known and derived facts to multiply and divide mentally, including: multiplying by 0 and 1; dividing by 1; multiplying together three numbers",
    "parent": "dfe.ma.x.number-multiplication-and-divisi",
    "levels": [
@@ -5611,7 +5611,7 @@
    ]
   },
   {
-   "id": "dfe.ma.a.s10",
+   "id": "dfe.ma.a.s6",
    "name": "use and interpret algebraic notation, including:",
    "parent": "dfe.ma.a",
    "levels": [
@@ -5667,7 +5667,7 @@
    ]
   },
   {
-   "id": "dfe.ma.a.s10-2",
+   "id": "dfe.ma.a.s10",
    "name": "in place of a÷b",
    "parent": "dfe.ma.a",
    "levels": [

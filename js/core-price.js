@@ -33,6 +33,9 @@ const rateSteps_ = L => ({ subject: L.avgSubject, complexity: L.fSubjectCount,
                            level: L.L, daytime: (Number(L.D) || 1) * (Number(L.T) || 1), students: L.fChildrenAll });
 const RATE_KEYS_ = ['base'].concat(Object.keys(rateSteps_({})));
 
+/* ONE KIND OF PLACE (owner, 4 Dec): a place is online when it has a link and no address (no postcode), never by its name. because: site.holds+world */
+const placeOnline_ = v => !!v && !!String(v.link || '').trim() && !String(v.postcode || '').trim();
+
 /* THE RUNNING TOTAL after a given row has applied. § */
 function runningAfter(key, L) {
   let p = L.chargeRate || 0;
@@ -198,7 +201,7 @@ function priceKnobs_() {
     return (isNaN(x) || x <= 0) ? 1 : x;
   };
   /* THE TRAVEL FEE (owner, 28 Nov): one config row, £ per whole in-person lesson (default 5). */
-  /* the keeper's settled way (data/settings/choices.json): choices:travel. because: keeper */
+  /* the keeper's settled way (data/settings/settings.json choices): choices:travel. because: keeper */
   const travelFee = () => cvD('travel_fee', 5);
   return { cv, cvD, sur, travelFee };
 }
@@ -412,7 +415,7 @@ function priceFrom(spec) {
   const { weeksBooked, hoursTotal, splitShares, chargePerHour, tutorPay, profitTotal, venueTotal, travel, lessons,
           cost, tutorHourly, belowMinWage, mo, total, wholeTotal, shareAmount } = priceMoney_(spec, knobs,
     { R, fSeats, discountFactor, promoAdj, V, splitOthers, bookedDays, sessionDates, slots,
-      chargeRate, avgSubject, L, D, T, fSubjects, cUsed, M, tutorRow, online: norm(loc) === 'online',
+      chargeRate, avgSubject, L, D, T, fSubjects, cUsed, M, tutorRow, online: placeOnline_((DATA.venues || []).find(x => norm(x.title) === norm(loc))),
       rows: { chargeRate, avgSubject, fSubjectCount: fSubjects, L, D, T, fChildrenAll: fSeats, n } });
   return {
     i, total, weeks, slots, n, V, loc, day, time, level, subjects, tutor, interval, endDate, startDate, lastSun,
@@ -478,7 +481,7 @@ function priceMoney_(spec, knobs, p) {
   const tutorPay    = Math.min(tutorHour, rate) * hoursTotal;
   const profitTotal = rate * hoursTotal - tutorPay;
   const venueTotal  = V * hoursTotal;                                   // venue gets
-  /* TRAVEL: per whole lesson (not per child), £0 when the lesson is online (the Online venue row); only once there is a priced total. */
+  /* TRAVEL: per whole lesson (not per child), £0 when the lesson is online (a place with a link and no address, placeOnline_); only once there is a priced total. */
   const lessons = sessionDates.length || slots || 0;
   const travel = (hoursTotal && !p.online && rate > 0) ? money_(knobs.travelFee() * lessons) : 0;
   const cost        = tutorPay + venueTotal;                            // what the job costs us

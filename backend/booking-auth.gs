@@ -53,7 +53,7 @@ function authCheckPin_(t, r, pin) {
    nothing. A number cell of four or more digits may have lost a leading zero, so it is left to hash itself at its owner's next sign-in. */
 function hashPins_() {
   const t = read(TAB.people);
-  if (t.headers.indexOf('pin') === -1) return { error: 'The people tab has no pin column.' };
+  if (t.headers.indexOf('pin') === -1) return { error: text_('msg-the-people-tab-has-no-pin') };
   const todo = t.rows.filter(r => S(r.pin) && !authPinHashed_(r.pin));
   const sure = todo.filter(r => typeof r.pin !== 'number' || String(r.pin).length < 4);
   const left = todo.length - sure.length;

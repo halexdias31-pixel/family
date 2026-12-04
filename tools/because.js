@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/because.js EVERY RULE NAMES ITS BRUTE FACTS (owner, 2 Dec). A tag is `because: <id>[+<id>...]`; each id is valid only if it is a brute
    fact in data/settings/axioms.json (the four roots and the owner's stated facts), a word there as word:<word> (base, or defined inside a fact, which it then cites; word:look-after for a
-   phrase), or a world:<source> in data/settings/sources.json. No `from` chains: a fact entry there with `from` fails.
+   phrase), or a world:<source> in data/settings/settings.json sources. No `from` chains: a fact entry there with `from` fails.
    Lists each rule or check with no valid `because: <axiom id>` tag: every tools/*.js (its header comment, within its first 40 lines), and every rule-bearing
    function in js/ and backend/ (its name says order, sort, rank, label, visible, show or hide, or its body sorts), tagged on its own
    line or in the comment just above. With --ci it fails when the count is above the one at the merge-base with origin/main.
@@ -42,7 +42,7 @@ function brute(A, S = {}, bad = []) {
   return ok;
 }
 const readJ = (f, read) => { try { return JSON.parse(read(f)); } catch (e) { return {}; } };
-const axioms = read => brute(readJ('data/settings/axioms.json', read), readJ('data/settings/sources.json', read));
+const axioms = read => brute(readJ('data/settings/axioms.json', read), require('./lib/one-settings.js').sources(read));
 const disk = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 function here() {
   const list = files(execSync('git ls-files tools js backend', { cwd: ROOT }).toString().trim().split('\n'));
@@ -69,7 +69,7 @@ if (require.main === module) {
   if (process.argv.includes('--ci')) {
     const base = execSync('git merge-base HEAD origin/main', { cwd: ROOT }).toString().trim(), was = at(base).length;
     console.log(`because: ${was} at the merge-base`);
-    if (now.length > was) { console.error(`because: rose from ${was} to ${now.length}; tag each new rule with because: <brute fact id> (data/settings/axioms.json) or world:<source> (data/settings/sources.json)`); process.exit(1); }
+    if (now.length > was) { console.error(`because: rose from ${was} to ${now.length}; tag each new rule with because: <brute fact id> (data/settings/axioms.json) or world:<source> (data/settings/settings.json sources)`); process.exit(1); }
   }
 }
 module.exports = { here, brute };

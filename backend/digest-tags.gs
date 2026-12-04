@@ -5,7 +5,7 @@
 function digestLibrary_(site) {
   const t = Date.now();
   const r = fetchSiteThenRaw_(DIGEST_LIBRARY_PATH, text => (/^\s*\[/.test(text) && text.indexOf('"row_id":"') !== -1 ? text : null), site);
-  if (r.got === null) return { error: 'the question library could not be fetched, so each question goes as its words — ' + r.said.join('; ') };
+  if (r.got === null) return { error: text_('msg-the-question-library-could-not-be', { v1: r.said.join('; ') })};
   return { text: r.got, url: r.url, ms: Date.now() - t, size: r.got.length };
 }
 
@@ -28,15 +28,15 @@ const digestTagHue_ = f => 'h' + (TAG_OF[f] || 0);
 /* `LIB_SOURCES` (js/find.js): a worksheet maker is a Source and its sheet has no exam board (O3). */
 const DIGEST_SOURCES = KIND_PAGES.question.groups.makers;
 const DIGEST_BOARD_SOURCES = KIND_PAGES.question.groups.boardMakers;
-const digestTagSource_ = q => DIGEST_SOURCES.find(s => digestSpell_(s) === digestSpell_(digestLibS_(q.company)))
-  || (q.company && digestSpell_(digestLibS_(q.company)) === digestSpell_(digestLibS_(q.exam_board)) ? digestLibS_(q.company) : '');
+const digestTagSource_ = q => DIGEST_SOURCES.find(s => spellKey_(s) === spellKey_(libS(q.company)))
+  || (q.company && spellKey_(libS(q.company)) === spellKey_(libS(q.exam_board)) ? libS(q.company) : '');
 
 /* THE LIBRARY FOR THE TAGS, IN ONE PASS OVER THE FILE: § */
 function digestTagIndex_(text, pids, facets) {
   const out = { docs: {}, heads: {}, rows: {}, facets: digestTagFacets_(facets) }, want = {};
   (pids || []).forEach(p => { want[S(p)] = 1; });
   const parse = line => { try { return JSON.parse(line.replace(/,?\s*$/, '')); } catch (err) { return null; } };
-  const live = q => q && q.kind !== 'preamble' && q.kind !== 'document' && digestLibOn_(q.active);
+  const live = q => q && q.kind !== 'preamble' && q.kind !== 'document' && libOn(q.active);
   S(text).split('\n').forEach(line => {
     const m = /"paper_id":("(?:[^"\\]|\\.)*")/.exec(line);
     if (!m) return;
@@ -58,19 +58,14 @@ function digestTagIndex_(text, pids, facets) {
   return out;
 }
 
-/* library.js's readers of a cell: `libS`, `libOn` (blank is on), `libTrue`, `libNum` (absent stays absent), `libN`. */
-const digestLibS_ = v => (v === undefined || v === null ? '' : String(v));
-const digestLibOn_ = v => /^(|true|yes|1|y|on)$/.test(digestLibS_(v).toLowerCase().trim());
-const digestLibTrue_ = v => /^(true|yes|1|y|on)$/.test(digestLibS_(v).toLowerCase().trim());
-/* find.js's `spellKey_` and `asList_`. */
-const digestSpell_ = v => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9]/g, '');
+/* find.js's `asList_` (cells are read by library.js's libS/libOn/libTrue and shared-levels' spellKey_, which the backend runs). */
 const digestList_ = v => (Array.isArray(v) ? v : v == null || v === false ? [] : [v]).map(it => String(it == null ? '' : it).trim()).filter(Boolean);
 
 /* A QUESTION ROW AS `questionItems` MAKES IT AN ITEM: the cells the facets read, by the item's names. */
 function digestTagItem_(q) {
-  return { src: q, subject: digestLibS_(q.subject), documentType: digestLibS_(q.document_type), keystage: digestLibS_(q.key_stage),
-           bandType: digestLibS_(q.band_type), bandValue: digestLibS_(q.band_value), tier: digestLibS_(q.tier),
-           examBoard: digestTagSource_(q) && DIGEST_BOARD_SOURCES.indexOf(digestTagSource_(q)) === -1 && digestTagSource_(q) !== digestLibS_(q.exam_board) ? '' : digestLibS_(q.exam_board), examWave: digestLibS_(q.exam_wave), year: digestLibS_(q.year), sub: digestLibS_(q.name) };
+  return { src: q, subject: libS(q.subject), documentType: libS(q.document_type), keystage: libS(q.key_stage),
+           bandType: libS(q.band_type), bandValue: libS(q.band_value), tier: libS(q.tier),
+           examBoard: digestTagSource_(q) && DIGEST_BOARD_SOURCES.indexOf(digestTagSource_(q)) === -1 && digestTagSource_(q) !== libS(q.exam_board) ? '' : libS(q.exam_board), examWave: libS(q.exam_wave), year: libS(q.year), sub: libS(q.name) };
 }
 /* THE ITEM AS THE SITE'S `questionItems` HANDS IT TO ITS READERS (unify batch 7): the cells by the item's names, the row as `row`. */
 /* The level, key stage and sitting are then the site's own `levelsOf_`, `satsStagesOf_` and `waveOf` (js/shared.js), never a port. */
@@ -151,7 +146,7 @@ function digestTagSection_(q, T) {
 /* `showFit_` (js/find-facets.js): an over-long answer takes its first form (`showForms_`, js/shared.js) that no short answer */
 /* of its menu already says. The menu is the library's: every paper's section, read off its document rows. */
 function digestTagFit_(f, text, T) {
-  const key = v => digestSpell_(v);
+  const key = v => spellKey_(v);
   if (!T.shortSaid) {
     T.shortSaid = {};
     Object.keys(T.docs).forEach(pid => { const v = digestTagSection_(T.docs[pid], T); if (v && v.length <= SHOW_MAX) T.shortSaid[key(v)] = 1; });
@@ -170,12 +165,12 @@ function digestTagDate_(q) {
 /* `verifyTags_` (js/find-levels.js): checked against the scheme, machine-marked, and nothing it names undrawn (`figUndrawn_`, js/predicates-fig.js) */
 /* — beside its stems and the part it `uses`. */
 function digestTagVerified_(q, T) {
-  if (!(digestLibTrue_(q.verified) && digestLibTrue_(q.function_verified))) return 'Not verified';
+  if (!(libTrue(q.verified) && libTrue(q.function_verified))) return 'Not verified'; // because: should.true (each person sees only what is true now)
   /* THE FILE'S FLAG STANDS ONLY FOR A CARD WHOSE WORDS ARE ON THEIR WAY (`libWaits_`): a row with no `lib_has` is read whole, */
   /* and with no words it is incomplete (`qtIncomplete_`), whatever an old flag says. */
   if (!S(q.lib_has).trim() && !S(q.html).trim()) return 'Not verified';
   const rows = T.rows[S(q.paper_id)] || [];
-  const around = digestStemRows_(q, rows.filter(o => o.kind === 'preamble' && digestLibOn_(o.active)));
+  const around = digestStemRows_(q, rows.filter(o => o.kind === 'preamble' && libOn(o.active)));
   const uses = String(q.uses == null ? '' : q.uses).toLowerCase().replace(/[^a-z0-9]/g, '');
   if (uses) {
     const bare = p => String(p == null ? '' : p).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -186,8 +181,8 @@ function digestTagVerified_(q, T) {
 }
 /* `partSplit_`, with the question's own numeral decision (`partNumerals_`): `ai` is [a] [i], AQA's `1` is [.1], a lone `ii` a numeral when every part of the question is one. */
 function digestTagSplit_(q, T) {
-  const sib = (T.rows[S(q.paper_id)] || [q]).filter(o => o.kind !== 'preamble' && o.kind !== 'document' && digestLibOn_(o.active)
-    && digestLibS_(o.question) === digestLibS_(q.question));
+  const sib = (T.rows[S(q.paper_id)] || [q]).filter(o => o.kind !== 'preamble' && o.kind !== 'document' && libOn(o.active)
+    && libS(o.question) === libS(q.question));
   const numerals = sib.every(o => { const s = partBare_(o.part); return !s || ROMAN_ONLY.test(s); });
   return partSplit_(q.part, numerals) || partSplit_(q.part, true) || { part: '', sub: '' };
 }
@@ -195,8 +190,8 @@ function digestTagSplit_(q, T) {
 function digestTagNeeds_(q, T) {
   const out = [], add = v => { v = ({ 'no calculator': 'Non-calculator', calculator: 'Calculator allowed' })[String(v || '').trim().toLowerCase()] || v; if (v && out.indexOf(v) === -1) out.push(v); };
   digestList_(String((T.docs[S(q.paper_id)] || {}).needs || '').split(',')).forEach(add);
-  digestList_(digestLibS_(q.needs).split(',')).forEach(add);
-  if (digestLibTrue_(q.needs_print) || digestLibTrue_(q.print_required)) add('Printed sheet');
+  digestList_(libS(q.needs).split(',')).forEach(add);
+  if (libTrue(q.needs_print) || libTrue(q.print_required)) add('Printed sheet'); // because: persons (a sheet that must be printed is a thing in a place)
   return out;
 }
 
@@ -205,7 +200,7 @@ function digestCardTags_(q, T) {
   if (!q || !T) return [];
   const it = digestTagItem_(q), pid = S(q.paper_id);
   const lv = digestTagLevel_(it), split = digestTagSplit_(q, T);
-  const marks = Number(digestLibS_(q.marks).replace(/[^0-9.-]/g, '')) || 0;
+  const marks = Number(libS(q.marks).replace(/[^0-9.-]/g, '')) || 0;
   /* EACH FACET'S ANSWERS (`facetOwn_`, `tagOf` for the card's own page), in the words the value is. */
   const of = {
     /* ONE OPENING QUESTION (queue item 9, 24 Nov): a question is What kind › Questions; What for and Which are not asked. */
@@ -216,7 +211,7 @@ function digestCardTags_(q, T) {
     bandValue: () => (it.bandValue && it.bandType === 'grade' ? 'Grade ' + it.bandValue : ''),
     examBoard: () => it.examBoard, tier: () => it.tier,
     examYear: () => digestTagYear_(it, T), examMonth: () => digestTagMonth_(it, T) || digestTagDate_(q).month, examDay: () => digestTagDate_(q).day,
-    paperId: () => pid, paperSection: () => digestTagSection_(q, T), qNumber: () => (digestLibS_(q.question) ? 'Q' + digestLibS_(q.question) : ''), qPart: () => split.part, qSub: () => split.sub,
+    paperId: () => pid, paperSection: () => digestTagSection_(q, T), qNumber: () => (libS(q.question) ? 'Q' + libS(q.question) : ''), qPart: () => split.part, qSub: () => split.sub,
     marks: () => (marks > 0 ? marks + ' ' + plural_(marks, 'mark') : ''), needs: () => digestTagNeeds_(q, T),
     verified: () => digestTagVerified_(q, T), source: () => digestTagSource_(q),
   };

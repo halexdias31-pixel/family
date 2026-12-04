@@ -18,7 +18,7 @@ function prove() {
 }
 if (require.main === module) {
   if (process.argv.includes('--prove')) prove();
-  const f = faults(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')), fs.readFileSync(path.join(ROOT, 'backend/constants.gs'), 'utf8'));
+  const f = faults(require('./lib/one-settings.js').values(), fs.readFileSync(path.join(ROOT, 'backend/constants.gs'), 'utf8'));
   if (f.length) { console.error(f.join('\n')); process.exit(1); }
   console.log('hours-all: every hour bookable');
 }

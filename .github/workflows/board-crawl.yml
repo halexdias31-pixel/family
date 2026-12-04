@@ -7,7 +7,7 @@ on:
     - cron: '23 4 * * 0'
   push:
     branches: [main]
-    paths: ['tools/board-crawl.js']
+    paths: ['tools/gen/board-sitemaps.js']
   workflow_dispatch:
 concurrency: { group: board-crawl, cancel-in-progress: true }
 jobs:
@@ -24,7 +24,7 @@ jobs:
           path: .cache/papers
           key: papers-none
           restore-keys: papers-
-      - run: node tools/board-crawl.js
+      - run: node tools/gen.js 'data/settings/curriculum/*/crawled.json'
       - uses: actions/upload-artifact@v4
         with:
           name: crawled

@@ -1,6 +1,6 @@
 /* @family. — js/store.js THE STORE (owner, 1 Dec: one fresh front end): the backend's one address, the payload in DATA, the viewer in USER, the
    permissions rows (data/settings/permissions.json) and the one ask, `api`. A guest's saves are never sent (settings.json `roles.guest.keeps`). because: word:derive (least work: a copy is work that helps nobody) */
-/* the keeper's settled way (data/settings/choices.json): choices:backend. because: keeper */
+/* the keeper's settled way (data/settings/settings.json choices): choices:backend. because: keeper */
 const API = 'https://script.google.com/macros/s/AKfycbyDr5ZsF63_zfgx3tlhqPF3H7U8zSY8TjB8EKY30ZWxBfDIR0QztN4B64V9c-mud7Go/exec';
 let DATA = {};
 let USER = null;
@@ -27,7 +27,8 @@ function guestUnkept_(b) {
 const WAIT = { n: 0, asked: false, due: false };
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
-const waitPill_ = () => WAIT.n ? '<span class="pill wait">' + esc(W_('do')) + '</span>' : '';
+/* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
+const waitPill_ = () => WAIT.n ? '<span class="pill wait">\u2026</span>' : '';
 function api(body) {
   if (!WAIT.asked) return apiSend_(body);
   WAIT.n++; waitPaint_();

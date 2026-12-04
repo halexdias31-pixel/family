@@ -51,7 +51,7 @@ function pushTo_(personOrName, kind, title, body, link) {
     if (!p) return 0;
     const t = read(TAB.push_tokens);
     const rows = pushRowsOf_(t, p.person_id);
-    /* the keeper's settled way (data/settings/choices.json): choices:notices. because: keeper */
+    /* the keeper's settled way (data/settings/settings.json choices): choices:notices. because: keeper */
     if (!rows.length || pushOffOf_(rows).indexOf(kind) !== -1) return 0;
     const access = pushAccessToken_();
     if (!access) return 0;
@@ -95,11 +95,11 @@ function pushAction_(body, action) {
     return o;
   };
   if (action === 'push:read') return state();
-  if (!t.sheet) return { error: 'The push_tokens tab is not there yet. Open the site once as an admin.' };
+  if (!t.sheet) return { error: text_('msg-the-push-tokens-tab-is-not') };
   const token = S(body.fcmToken).trim();
   if (action === 'push:save') {
-    if (!pushReady_()) return { error: 'Notifications are not switched on yet.' };
-    if (!token || token.length > PUSH_MAX) return { error: 'No device token came with that.' };
+    if (!pushReady_()) return { error: text_('msg-notifications-are-not-switched-on-yet') };
+    if (!token || token.length > PUSH_MAX) return { error: text_('msg-no-device-token-came-with-that') };
     /* A TOKEN IS ONE DEVICE: if it was somebody else's (a shared tablet), it is this person's now. */
     t.rows.filter(r => S(r.token) === token).sort((a, b) => b._row - a._row).forEach(r => delRow(t, r));
     const rows = mine();
@@ -115,11 +115,11 @@ function pushAction_(body, action) {
   }
   if (action === 'pushsetting:save') {
     const kind = norm(body.kind);
-    if (!PUSH_KINDS[kind]) return { error: 'There is no notification called "' + S(body.kind) + '".' };
+    if (!PUSH_KINDS[kind]) return { error: text_('msg-there-is-no-notification-called', { v1: S(body.kind) }) };
     const off = pushOffOf_(mine()).filter(k => k !== kind);
     if (!TRUE_(body.on)) off.push(kind);
     mine().forEach(r => setCell(t, r, 'off', off.join(',')));
     return state();
   }
-  return { error: 'Unknown action.' };
+  return { error: text_('msg-unknown-action') };
 }

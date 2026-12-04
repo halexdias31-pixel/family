@@ -3,7 +3,6 @@
    titled by its list's key, its minutes the sum, its `before` the union, its group, place and repeat the first's, its `picks` all of theirs, its
    tick kept when every one shared it. The old `slot` field (a Fats line filed under Fruit) goes from every item. Backup tab first, read back;
    the size cap; the cell read back; none left is "nothing to do". Pure part: docketOneRulePure_. */
-const DK_RULE_BACKUP = 'backup_docket_one_rule_30nov';
 function docketOneRulePure_(items) {
   const out = [], at = {}, cap = k => k.charAt(0).toUpperCase() + k.slice(1);
   let n = 0;
@@ -24,26 +23,9 @@ function docketOneRulePure_(items) {
     if (!o.before.length) delete o.before; if (!o.minutes) delete o.minutes; if (!o.picks.length) delete o.picks; });
   return { items: out, changed: n };
 }
-function docketOneRule30NovRun_() {
-  const t = read(TAB.people), me = t.rows.find(r => isOwner_(r));
-  if (!me) throw new Error('no owner found');
-  const was = S(me.todo);
-  let got = null; try { got = JSON.parse(was); } catch (e) { got = null; }
-  if (!got || !Array.isArray(got.lists)) return 'nothing to do';
-  let n = 0;
+const docketOneRuleJob_ = () => Object.assign(ownerTodoJob_(got => { if (!Array.isArray(got.lists)) return null; let n = 0;
   got.lists.forEach(L => { if (!L || !Array.isArray(L.items)) return; const p = docketOneRulePure_(L.items); L.items = p.items; n += p.changed; });
-  if (!n) return 'nothing to do';
-  const cell = todoTidy_(JSON.stringify(got)), said = n + ' Docket line(s) made one rule per rotating list, the old slot field gone';
-  const ss = t.sheet.getParent(), bk = ss.getSheetByName(DK_RULE_BACKUP) || ss.insertSheet(DK_RULE_BACKUP);
-  bk.appendRow([new Date(), was, said]);
-  if (S(bk.getRange(bk.getLastRow(), 2).getValue()) !== was) throw new Error('the backup did not read back - nothing changed');
-  if (cell.length > DOCKET_CELL_MAX) throw new Error('the docket would be over ' + DOCKET_CELL_MAX + ' characters - nothing was saved');
-  if (!setCell(t, me, 'todo', cell)) throw new Error('the people tab has no todo column - nothing was saved');
-  clearCache();
-  const back = read(TAB.people).rows.find(r => isOwner_(r));
-  if (!back || S(back.todo) !== cell) throw new Error('the docket did not read back');
-  return said + ' (the old cell in ' + DK_RULE_BACKUP + ')';
-}
+  return n ? got : null; }, true), { said: () => 'Docket lines made one rule per rotating list, the old slot field gone' }); /* a migrate_ job. because: persons (the keeper reads what the job did; sheet rows count from the header, 1) */
 function proofDocketOneRule_() {
   const me = read(TAB.people).rows.find(r => isOwner_(r));
   let got = null; try { got = JSON.parse(S(me && me.todo)); } catch (e) { got = null; }

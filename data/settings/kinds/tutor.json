@@ -43,13 +43,11 @@
    "min_students",
    "max_students",
    "listed",
-   "avatar",
    "dbs_checked"
   ]
  },
  "find": {
   "label": "staff",
-  "draw": "findTutorCard_",
   "facets": [
    "forLabel",
    "kindLabel",

@@ -387,7 +387,7 @@
   },
   {
    "id": "dfe.ma.a.expr.algfrac",
-   "name": "simplify and manipulate algebraic expressions (including those involving surds andalgebraic fractions) by: collecting like terms multiplying a single term over a bracket taking out common factors expanding products of two or more binomials factorising quadratic expressions of the form x+ bx + c, including the difference of two squares; factorising quadratic expressions of the form axbx c++ simplifyingexpressions involving sums, products and powers, including the laws of indices",
+   "name": "simplify and manipulate algebraic expressions (including those involving surds andalgebraic fractions) by: collecting like terms multiplying a single term over a bracket taking out common factors expanding products of two or more binomials factorising quadratic expressions of the form x + bx + c, including the difference of two squares; factorising quadratic expressions of the form axbx c++ simplifyingexpressions involving sums, products and powers, including the laws of indices",
    "parent": "dfe.ma.a.expr",
    "levels": [
     "GCSE Foundation",
@@ -1335,7 +1335,7 @@
   },
   {
    "id": "dfe.ma.g.mens.exact",
-   "name": "know the exact values of sinθ and cosθ for θ = 0, 30, 45 , 60and 90; know the exact value of tanθ for θ = 0, 30, 45and 60",
+   "name": "know the exact values of sinθ and cosθ for θ = 0, 30, 45 , 60 and 90; know the exact value of tanθ for θ = 0, 30, 45and 60",
    "parent": "dfe.ma.g.mens",
    "levels": [
     "GCSE Foundation",

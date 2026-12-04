@@ -28,53 +28,6 @@ function seedOptions() {
   return added;
 }
 
-/** Put the wearables into the shop, once. Also labels existing rows as physical stock, since
-    they predate the `kind` column and would otherwise be read as wearables with no art. */
-function seedAvatarItems_() {
-  const t = read(TAB.shop);
-  if (!t.sheet) return 0;
-  if (t.rows.some(r => norm(r.kind) === 'avatar')) return 0;   // already there
-  // Existing rows have no `kind`; they're physical stock, so say so before adding anything.
-  t.rows.forEach(r => { if (!S(r.kind)) setCell(t, r, 'kind', 'thing'); });
-  /* ---------- THREE OF THESE COLUMNS DO NOT EXIST, AND ONE OF THEM WAS THE PRICE § */
-  AVATAR_ITEMS.filter(it => !it.free).forEach(it => addRow(t, {
-    item_id: 'AV-' + it.slot + '-' + it.id, kind: 'avatar', name: it.name,
-    price_coins: it.cost || '', acquire: it.cost ? 'buy' : 'level',
-    level_required: it.level || '',
-    slot: it.slot, art_id: it.id, active: 'TRUE',
-    description: it.cost ? 'Yours to keep once bought.' : 'Earned by levelling up.'
-  }));
-  clearCache();
-  return AVATAR_ITEMS.filter(it => !it.free).length;
-}
-
-/* ---------- THE WEARABLES HAVE BEEN FREE SINCE THE TWO TABS WERE MERGED § */
-function repairShopPrices() {
-  const t = read(TAB.shop);
-  if (!t.sheet) return { error: 'no shop tab' };
-  const want = {};
-  AVATAR_ITEMS.forEach(it => { want[norm(it.slot) + ':' + norm(it.id)] = it; });
-
-  const out = { priced: 0, levelled: 0, unknown: [], leftAlone: 0 };
-  t.rows.forEach(r => {
-    if (norm(r.kind) !== 'avatar') return;          // physical stock is the owner's to price
-    const it = want[norm(r.slot) + ':' + norm(r.art_id)];
-    if (!it) { out.unknown.push(S(r.name) || S(r.item_id)); return; }
-    /* ALREADY SAID SOMETHING? § */
-    let did = false;
-    if (!S(r.acquire)) {
-      setCell(t, r, 'acquire', it.free ? 'issued' : (it.cost ? 'buy' : 'level'));
-      did = true;
-    }
-    if (it.cost && !S(r.price_coins)) { setCell(t, r, 'price_coins', it.cost); did = true; }
-    if (it.level && !S(r.level_required)) { setCell(t, r, 'level_required', it.level); did = true; }
-    if (!did) { out.leftAlone++; return; }
-    if (it.cost) out.priced++; else out.levelled++;
-  });
-  clearCache();
-  return out;
-}
-
 /* EVERY PERSON HAS A HANDLE, AND THE ONES THAT CANNOT BE GENERATED ARE REPORTED RATHER THAN INVENTED. § */
 function fillHandles() {
   const t = read(TAB.people);
@@ -82,8 +35,7 @@ function fillHandles() {
   for (const col of ['handle']) {
     /* NAMED, NOT SKIPPED. `setCell` writes to a header that is not there and loses the value with no error anywhere — the fault every `noColumn` refusal in this § */
     if (t.headers.indexOf(col) === -1) {
-      return { error: 'the people tab has no ' + col + ' column. Open the site once as an admin first '
-                    + '— nothing was changed.' };
+      return { error: text_('msg-the-people-tab-has-no-column', { v1: col }) };
     }
   }
   const seen = handleFirstSeen_(t.rows);
@@ -121,8 +73,7 @@ function renameHandles_() {
   /* ALL THREE BEFORE ANYTHING — a handle moved with nowhere to put the old one is somebody whose slip no longer signs them in. */
   const lacking = handleColsLacking_(t);
   if (lacking.length) {
-    return { error: 'the people tab has no ' + lacking.join(', ') + ' column. Run ?setup=1 first '
-                  + '— nothing was changed.' };
+    return { error: text_('msg-the-people-tab-has-no-column-2', { v1: lacking.join(', ') }) };
   }
   const out = { renamed: 0, leftAlone: 0, longer: 0, yearFrom: { joined_on: 0, activity: 0, now: 0 }, couldNotGenerate: [] };
   const moves = {};
@@ -141,8 +92,8 @@ function renameHandles_() {
       if (!made) { out.couldNotGenerate.push(S(r.person_id) || '(a row with no id)'); return; }
       if (made !== handleCandidates_(r, seen)[0]) out.longer++;
       if (key(made) === key(has)) { out.leftAlone++; return; }
-      /* THE HISTORY FIRST, IN ITS OWN WRITE, and the face the old handle drew when nobody chose a look. */
-      if (has) setCells(t, r, Object.assign({ handle_was: handleWasWith_(r.handle_was, has) }, handleFaceKept_(t, r, has)));
+      /* THE HISTORY FIRST, IN ITS OWN WRITE. */
+      if (has) setCells(t, r, { handle_was: handleWasWith_(r.handle_was, has) });
       setCells(t, r, { handle: made, handle_changed_at: new Date() });
       if (has) moves[key(has)] = made;
       out.renamed++;
@@ -187,7 +138,7 @@ function seedConfig_() {
 function renameValue_(arg) {
   const bits = String(arg || '').split('>');
   if (bits.length !== 2 || !bits[0].trim() || !bits[1].trim()) {
-    return { error: 'Give it old>new, for example: English Lang.>English Language' };
+    return { error: text_('msg-give-it-old-new-for-example') };
   }
   const from = bits[0].trim(), to = bits[1].trim();
   /* `key`, not `norm`. `norm` lowercases and trims; it does not touch punctuation, so "English Lang." § */
@@ -341,7 +292,7 @@ function lastDow_(y, month, dow) {
 /* THE HOLIDAYS OF ONE YEAR, WRITTEN INTO THE TAB. § */
 function seedHolidays(arg) {
   const t = read(TAB.holidays);
-  if (!t.sheet) return { error: 'no holidays tab — open the site once as an admin first' };
+  if (!t.sheet) return { error: text_('msg-no-holidays-tab-open-the-site') };
 
   const year = Number(S(arg)) || new Date().getFullYear();
   const E = easterOf_(year);
@@ -452,8 +403,6 @@ function ensureSchema_() {
       report.people = (report.people || 'up to date') + ' | gave ' + handles.filled + ' rows a handle';
     }
   } catch (err) { report.people = (report.people || 'up to date') + ' | handles not filled: ' + err; }
-  const seededItems = seedAvatarItems_();
-  if (seededItems) report.shop = (report.shop || 'up to date') + ' | seeded ' + seededItems + ' wearables';
   const lists = seedOptions();
   if (lists.length) report.options = (report.options || 'up to date') + ' | added: ' + lists.join(', ');
   clearCache();
@@ -728,9 +677,8 @@ function checkScopes() {
   /* `heldScopes_` and `holdsScope_` in content.gs — one asking of Google, and a scope matched by its WHOLE name. § */
   const s = heldScopes_();
   if (s.error) {
-    return { error: 'Could not ask Google what this token holds: ' + s.error,
-             hint: 'If that mentions permissions, script.external_request is missing too — which '
-                 + 'means the manifest has not reached this deployment at all.' };
+    return { error: text_('msg-could-not-ask-google-what-this', { v1: s.error }),
+             hint: text_('msg-if-that-mentions-permissions-script-external') };
   }
   const held = s.held;
   const has = name => holdsScope_(held, name);
@@ -908,11 +856,13 @@ function autoMigrate_() {
         out.ran.push({ id: m.id, what: m.what, result: result });
         if (m.retry) props.setProperty('MIGRATED_' + m.id, new Date().toISOString());
         if (m.proof) props.setProperty('PROVEN_' + m.id, new Date().toISOString());
+        recordJob_(m.id, 'migrated', typeof result === 'string' ? result : JSON.stringify(result));
         props.deleteProperty('TRIED_' + m.id);
         props.deleteProperty('FAILED_' + m.id);
       } catch (err) {
         /* THE WORDS OF THE ERROR, for the Setup card on You (361) — "it failed" gives the owner nothing to tell anyone. */
         props.setProperty('FAILED_' + m.id, String((err && err.message) || err).slice(0, PROP_CHARS));
+        if (!seen['FAILED_' + m.id]) recordJob_(m.id, 'failed', String((err && err.message) || err)); /* once, when it first fails */
         /* WHEN IT LAST FAILED, so the next request does not immediately try again. Cleared on
            success below, so a job that starts working stops being paced. */
         props.setProperty('TRIED_' + m.id, String(Date.now()));
@@ -968,9 +918,8 @@ function backupsExpire_() {
     if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
     props.setProperty('VERIFIED_' + m.id, new Date().toISOString());
   });
-  const old = Date.now() - SHARED_SETTINGS.safety.keepDays * DAY_MS_;
   let ss = null;
-  MIGRATIONS.filter(m => (m.backups || []).length && all['VERIFIED_' + m.id] && Date.parse(all['VERIFIED_' + m.id]) < old).forEach(m => {
+  MIGRATIONS.filter(m => (m.backups || []).length && all['VERIFIED_' + m.id] && Date.parse(all['VERIFIED_' + m.id]) < Date.now() - (m.expires || SHARED_SETTINGS.safety.keepDays) * DAY_MS_).forEach(m => {
     ss = ss || read(TAB.people).sheet.getParent();
     m.backups.forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
   });

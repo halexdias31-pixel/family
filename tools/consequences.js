@@ -18,14 +18,14 @@ const NEW_ID_JS_ = (rd('js/shared-text.js').match(/let NEW_ID_N_[\s\S]*?\nfuncti
 const ls = (d, re) => fs.readdirSync(path.join(ROOT, d)).filter(f => re.test(f)).map(f => d + '/' + f);
 const JS = () => ls('js', /\.js$/).map(p => [p, rd(p)]);
 const LAWS = () => JSON.parse(rd('data/settings/laws.json')).laws || {};
-const SETTINGS = () => JSON.parse(rd('data/settings/settings.json'));
+const SETTINGS = () => require('./lib/one-settings.js').values(rd);
 /* THE BACKEND IN ITS VM (tools/lib/backend-vm.js), quiet, at the checks' day. */
 const VM = () => require('./lib/backend-vm.js').load({ at: true, console: { log() {}, warn() {}, error() {} } });
 const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /* A LIBRARY RULE HOLDS ON EVERY ROW of every card file (tools/lib/library-schema.js validate). */
 const libRule = rule => { const L = require('./lib/library-schema.js'), out = [];
-  ['questions', 'textbooks', 'practicals', 'projects', 'inserts'].forEach(f => { const p = 'data/' + f + '.json'; if (!fs.existsSync(path.join(ROOT, p))) return;
+  ['questions', 'textbooks', 'practicals', 'inserts'].forEach(f => { const p = 'data/' + f + '.json'; if (!fs.existsSync(path.join(ROOT, p))) return;
     JSON.parse(rd(p)).forEach(r => L.validate(r, f).filter(x => x.rule === rule).forEach(x => out.push(f + ': ' + x.msg))); });
   return out.length ? out.length + ' rows break `' + rule + '`, e.g. ' + out[0] : ''; };
 
@@ -53,8 +53,8 @@ const C = {
   /* persons: a child by the law where they are: an age per country with its statute. */
   'majority': () => { const L = LAWS().majority || {}, g = rd('tools/cards-gen.js'), a = rd('js/shared-country.js');
     return !Number.isInteger(L.age) ? 'laws.json majority has no age' : SETTINGS().majority ? 'settings.json types majority again (it is laws.json\'s)' : !/laws\.json[\s\S]{0,200}j\.majority/.test(g) ? 'tools/cards-gen.js no longer derives majority from laws.json' : !/SHARED_SETTINGS\.majority/.test(a) ? 'adultAge_ no longer reads SHARED_SETTINGS.majority' : ''; },
-  /* lawful: every law has its citation, what it requires, an official URL and a world:<source> that sources.json names. */
-  'laws': () => { const L = LAWS(), src = JSON.parse(rd('data/settings/sources.json')), ids = Object.keys(L);
+  /* lawful: every law has its citation, what it requires, an official URL and a world:<source> that settings.json sources names. */
+  'laws': () => { const L = LAWS(), src = require('./lib/one-settings.js').sources(rd), ids = Object.keys(L);
     const bad = ids.filter(k => { const e = L[k]; return !e.law || !e.requires || !/^https:\/\/(www\.)?(legislation\.gov\.uk|gov\.uk|ico\.org\.uk)\//.test(e.url || '') || !src[e.because] || !(e.code || e.owner); });
     return !ids.length ? 'laws.json is empty' : bad.length ? 'laws.json entries lack law/requires/official url/world source/code-or-owner: ' + bad.join(', ') : ''; },
   /* book-at-once (owner, 3 Dec): one Book event makes a person booked at once (on the booking, the job active); a Cancel takes them off; the
@@ -158,7 +158,7 @@ const C = {
     F('dkDid_(learnKeyOf_(Y))');
     return sent.length !== 3 || sent[2].key !== ky || sent[2].verdict !== 'back' || F('!!LEARN.tried[learnKeyOf_(Y)]') || /aria-pressed="true"[^>]*>Yy/.test(F('dkListPart_([X, Y])')) ? 'tapping a filled task does not take it back' : ''; },
   /* should (every choice is about the things themselves): one person's own list (a kind with `list.order`) is never split by a facet (js/shell.js paint `listed`). */
-  'docket-no-facet': () => /listed = items\.length > 0 && items\.every\(dkListed_\), f = items\.length > 1 && !listed/.test(rd('js/shell.js')) ? '' : 'js/shell.js may ask a facet over the Docket',
+  'docket-no-facet': () => /listed = \(items\.length > 0 && items\.every\(dkListed_\)\) \|\| \(!items\.length && ownListChosen_\(\)\), f = items\.length > 1 && !listed/.test(rd('js/shell.js')) ? '' : 'js/shell.js may ask a facet over the Docket',
   'learn-seed': () => { const vm = require('vm'), sentItems = [], fe = { document: { addEventListener() {} }, console: { log() {}, warn() {}, error() {} },
       api: b => { sentItems.push(...JSON.parse(JSON.stringify(b.items || []))); return Promise.resolve({}); } };
     vm.createContext(fe); const F = c => vm.runInContext(c, fe);
@@ -196,7 +196,7 @@ const C = {
     if (!/data-do="sign-undigit"[^>]*>•<\/button> <span class="pill wait">/.test(r) || /aria-busy/.test(r)) return 'js/sign.js: the PIN being checked is not one waiting pill last on the path';
     fail(new Error('x')); return /sign-unreached/.test(c.row().join(' ')) ? '' : 'js/sign.js: a failed sign-in request is not said in words'; },
   /* persons (few at once): answering a question, sign-in is the one word, the facts' own "name". */
-  'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">' \+ W_\('name'\) \+ '<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than the one word "name" while a question is answered',
+  'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\) return '<p class="sign-row"><button type="button" data-do="sign-restart">' \+ W_\('name'\) \+ '<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than the one word "name" while a question is answered',
   /* persons (choose within what carers allow): a carer sets the child's allowance — the one action, gated to a grown-up who is the child's
      accepted parent, kept in the child's own `allows` cell (the only place it is). */
   'carer-sets-allows': () => { const a = JSON.parse(rd('data/settings/kinds-posts/actions.json')).find(x => x.name === 'childAllows');
@@ -241,7 +241,7 @@ const C = {
   'stage-from-name': () => { const N = require('./english-words.js').stageNums(['KS3', 'GCSE', 'KS1', 'KS2']), want = { KS1: 1, KS2: 2, KS3: 3, GCSE: 4 };
     return JSON.stringify(N) === JSON.stringify(Object.assign({}, ...Object.keys(N).map(k => ({ [k]: want[k] })))) ? '' : 'tools/english-words.js stageNums numbers KS3, GCSE, KS1, KS2 as ' + JSON.stringify(N) + ', not by name and the next after the highest'; },
   'allows-pills': () => { const s = noComments(rd('js/shell.js'));
-    return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\[allowsPart_\(\), signRow_\(false\)\]/.test(s)
+    return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\[mine \? '' : allowsPart_\(\), USER && !SIGN\.me \? '' : signRow_\(false\)\]/.test(s)
       && /STUFF\.filters\.map\(f => \(\{ field: f\.field, value: f\.value \}\)\)/.test(s) ? '' : "js/shell.js no longer offers a carer Find's choices as pill buttons for a child's allowance"; },
   /* should (those who teach a person see only what serves the teaching): the teacher's role, derived (tools/lib/roles-derive.js, fact `teacher`), is
      run through the backend's own builders in the vm. items.gs: of every kind staff may see, a row naming their student, they are sent only fields
@@ -304,11 +304,11 @@ const C = {
       if (got !== n || o !== on) out.push(JSON.stringify(c) + ': ' + got + ' parts since start, part ' + o + '; want ' + n + ', ' + on); });
     dkCycleSet_({}); return out.join('; '); })()`),
   /* holds (3 Dec: each thing a person chooses, says they did, or no more wants is one more record; no record is taken away but when the law
-     says it must be): the places in backend/ that take a row away (delRow, deleteRow(s)), outside the self-expiring migration jobs, may only
+     says it must be): the places in backend/ that take a row away (delRow, deleteRow(s)), outside the self-expiring migration jobs and their runner (access-migrate.gs), may only
      fall against main, until each is a record kept with its time (the law's erasure, people.gs, the one that stays). */
   'no-delete-grows': () => { const cp = require('child_process'), re = /\bdelRow\(|\.deleteRows?\(/g, n = s => (noComments(s).match(re) || []).length;
-    const here = ls('backend', /\.gs$/).filter(p => !/access-job-/.test(p)).reduce((t, p) => t + n(rd(p)), 0);
-    let main = here; try { main = cp.execSync('git ls-tree --name-only origin/main backend/', { cwd: ROOT }).toString().split('\n').filter(p => /\.gs$/.test(p) && !/access-job-/.test(p))
+    const here = ls('backend', /\.gs$/).filter(p => !/access-job-|access-migrate/.test(p)).reduce((t, p) => t + n(rd(p)), 0);
+    let main = here; try { main = cp.execSync('git ls-tree --name-only origin/main backend/', { cwd: ROOT }).toString().split('\n').filter(p => /\.gs$/.test(p) && !/access-job-|access-migrate/.test(p))
       .reduce((t, p) => t + n(cp.execSync('git show origin/main:' + p, { cwd: ROOT }).toString()), 0); } catch (e) { /* no main here: no ratchet */ }
     return here > main ? here + ' places take a row away, main has ' + main + ': keep it as a record with its time instead' : ''; },
   'readings-per-block': () => VM().$(`(() => { dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });
@@ -356,7 +356,7 @@ function run() {
     c.checks.forEach(n => {
       if (/^c:/.test(n)) { const f = C[n.slice(2)]; if (!f) return bad.push('docs/root-plan.md:' + c.line + ' names no assertion ' + n);
         if (!(n in ran)) ran[n] = f(); if (ran[n]) bad.push('docs/root-plan.md:' + c.line + ' ' + n + ': ' + ran[n]); }
-      else if (!fs.existsSync(path.join(ROOT, 'tools', n + '.js')) && !fs.existsSync(path.join(ROOT, 'tools/checks', n + '.js'))) bad.push('docs/root-plan.md:' + c.line + ' names tools/' + n + '.js, which is gone');
+      else if (!fs.existsSync(path.join(ROOT, 'tools', n + '.js')) && !fs.existsSync(path.join(ROOT, 'tools/checks', n + '.js')) && !fs.existsSync(path.join(ROOT, 'tools/checks', n + '.json'))) bad.push('docs/root-plan.md:' + c.line + ' names tools/' + n + '.js, which is gone');
       else if (!ci.has(n)) bad.push('docs/root-plan.md:' + c.line + ' names ' + n + ', which CI does not run');
     });
   });

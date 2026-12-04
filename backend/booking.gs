@@ -6,7 +6,7 @@
 function writeReceipt_(o) {
   try {
     const t = read(TAB.receipts);
-    if (!t.sheet) return { error: 'no receipts tab — load ?setup=1' };
+    if (!t.sheet) return { error: text_('msg-no-receipts-tab-load-setup-1') };
     /* THE NUMBER, AND WHY IT IS NOT A COUNT OF THE ROWS. § */
     const highest = t.rows.reduce((n, r) => {
       const seen = parseInt(String(S(r.receipt_id)).replace(/\D/g, ''), 10);
@@ -230,7 +230,6 @@ function sessionDatesOf(j) {
    its end date, no holiday skipped (owner, 28 Nov: no terms); a single lesson can be moved; money is counted from the day it became a lesson to the end date; nobody cancels and nothing is paid or refunded through the site (owner, 28 Nov). Pure parts first (tools/lesson-book.js runs them in the backend vm). */
 const LESSONS_CELL_MAX = 45000;
 const lsMin_ = s => { const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/.exec(S(s)); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 6e4 : null; };
-const lsIso_ = m => new Date(m * 6e4).toISOString().slice(0, ISO_MIN_LEN);
 const lsDay_ = d => (d instanceof Date ? new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, ISO_DAY_LEN) : S(d).slice(0, ISO_DAY_LEN));
 /* EVERY OCCURRENCE from `start` to the day `untilDay` (yyyy-mm-dd), as .ics reads it: DTSTART, a weekly/daily RRULE (INTERVAL, BYDAY, COUNT, UNTIL),
    RDATE (a different first one: Sat 14:30 once, then Wed 18:00 weekly), EXDATE, and `moved` ('old=new', one occurrence moved). Pure. */
@@ -268,7 +267,7 @@ function lessonOccurPure_(it, untilDay) {
     }
   }
   list(it.rdate).map(lsMin_).forEach(m => { if (m != null && (last == null || m <= last)) keep(m); });
-  return got.sort((a, b) => a - b).map(lsIso_);
+  return got.sort((a, b) => a - b).map(dkIso_); // because: word:time (occurrences in time order)
 }
 /* WHAT A BOOKING PAYS FOR (owner, 28 Nov: every week from the start date to the end date, no holiday skipped): every occurrence from the
    first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
@@ -292,7 +291,7 @@ function lessonInAvailPure_(dates, minutes, avail) {
 function availFromGapsPure_(items, lessons, nowIso) {
   const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, ISO_DAY_LEN), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';
-  const hi = lo + AVAIL_DAYS.length * 1440, to = lsIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  const hi = lo + AVAIL_DAYS.length * 1440, to = dkIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
     const d = Math.floor(m / 1440); busy[pre[(d + 3) % 7] + String(Math.floor((m % 1440) / 60)).padStart(2, '0')] = true; } };
   (items || []).forEach(it => { if (!it || !S(it.start)) return;
@@ -346,8 +345,8 @@ function lessonFlatPure_(ls) {
   agreementMoney_().forEach(k => { if (ls.agreement[k] !== undefined) o[k] = ls.agreement[k]; });
   return o;
 }
-/* the agreement's set, a child never in it (isChild_ by id). because: keeper */
-const agreementSet_ = ls => agreementSetPure_(ls, id => { const p = findPerson('', id); return !!p && isChild_(p); });
+/* the agreement's set, a child never in it, nor one not known to be an adult (moneyBarred_; its own payer is known by paying). because: keeper+persons */
+const agreementSet_ = ls => agreementSetPure_(ls, id => { const p = findPerson('', id); return !!p && (isChild_(p) || (id !== S(ls.payerId) && moneyBarred_(p))); });
 /* WHAT A VIEWER IS SENT (a child never sees a price; a child's data goes only to the child, their parents, the tutor and admins): `as` is
    'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's
    private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `meet` link (the Join button). Pure. */
@@ -461,7 +460,7 @@ function lessonsOfRow_(r) {
 function lessonViewAs_(viewer, ls) {
   if (!viewer || !ls) return '';
   const id = S(viewer.person_id);
-  if (id && (id === S(ls.learnerId) || lessonAllWhoPure_(ls).indexOf(id) >= 0)) return isChild_(viewer) ? 'child' : (id === S(ls.payerId) ? 'payer' : 'learner');
+  if (id && (id === S(ls.learnerId) || lessonAllWhoPure_(ls).indexOf(id) >= 0)) return isChild_(viewer) || (id !== S(ls.payerId) && moneyBarred_(viewer)) ? 'child' : (id === S(ls.payerId) ? 'payer' : 'learner');
   if (id && id === S(ls.payerId)) return 'payer';
   if (rankAtLeast_(viewer, 'admin')) return 'admin';
   if (id && id === S(ls.tutorId)) return 'tutor';

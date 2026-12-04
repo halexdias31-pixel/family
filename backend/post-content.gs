@@ -31,11 +31,11 @@ function postSuggest_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id) || !rankAtLeast_(me, 'student')) return refuse_('err-sign-in-first', 'not-signed-in');
   const kind = norm(body.kind);
-  if (!REPORT_KIND_RE.test(kind)) return jsonOut({ error: 'Which thing? Nothing was sent.' });
+  if (!REPORT_KIND_RE.test(kind)) return jsonOut({ error: text_('msg-which-thing-nothing-was-sent') });
   const item = S(body.itemId).trim();
   /* AN ID MAY BE A NAME (498), spaces and brackets and all. */
   if (item.length > REPORT_FIELD_MAX || !/^[A-Za-z0-9][A-Za-z0-9 _.:|#\/()'&,+-]*$/.test(item) || (kind === 'question' && !/^q:./.test(item)))
-    return jsonOut({ error: 'Which one? Nothing was sent.' });
+    return jsonOut({ error: text_('msg-which-one-nothing-was-sent') });
   /* A FLAG IS THE WHOLE SUGGESTION (owner, 16 Nov): no words, no files; only the snapshot of the screen (18 Nov). Off withdraws the person's own. */
   const on = norm(body.flag) !== 'off';
   const pid0 = S(me.person_id), key0 = kind + '|' + item;
@@ -60,7 +60,7 @@ function postSuggest_(body, action, began) {
   const busy = withWriteLock_(() => {
     clearCache();
     const t = read(TAB.claude_notes);
-    if (!t.sheet) out = { error: 'Suggestions are not set up yet — an admin opening the site sets them up.', why: 'no-tab' };
+    if (!t.sheet) out = { error: text_('msg-suggestions-are-not-set-up-yet'), why: 'no-tab' };
     else {
       const pid = S(me.person_id), key = kind + '|' + item;
       /* ONE FLAG PER THING PER PERSON while it waits: on twice is on. */
@@ -106,13 +106,13 @@ function postListSuggestions_(body, action, began) {
 /* ---------- AND ONE DECIDED: confirm sends it to Notes for Claude, dismiss drops it ---------- */
 function postDecideSuggestion_(body, action, began) {
   const how = norm(body.decision);
-  if (how !== 'confirm' && how !== 'dismiss') return jsonOut({ error: 'Confirm or dismiss.' });
+  if (how !== 'confirm' && how !== 'dismiss') return jsonOut({ error: text_('msg-confirm-or-dismiss') });
   let out = {};
   const busy = withWriteLock_(() => {
     clearCache();
     const t = read(TAB.claude_notes);
     const row = t.sheet ? t.rows.find(r => S(r.note_id) && S(r.note_id) === S(body.id) && norm(r.status) === 'pending') : null;
-    if (!row) out = { error: 'That suggestion is not there any more.' };
+    if (!row) out = { error: text_('msg-that-suggestion-is-not-there-any') };
     else {
       setCells(t, row, how === 'confirm' ? { status: 'open' } : { status: 'dismissed', done_at: new Date() });
       out = { success: true, id: S(row.note_id), decision: how };
@@ -136,11 +136,11 @@ function postClaudeNoteAdd_(body, action, began) {
   const busy = withWriteLock_(() => {
     clearCache();
     const t = read(TAB.claude_notes);
-    if (!t.sheet) out = { error: 'Notes are not set up yet — an admin opening the site sets them up.', why: 'no-tab' };
+    if (!t.sheet) out = { error: text_('msg-notes-are-not-set-up-yet'), why: 'no-tab' };
     else if (action === 'claudeNoteAdd') {
       const note = S(body.note).trim().slice(0, CLAUDE_NOTE_MAX), item = S(body.itemId).trim().slice(0, LINE_MAX);
-      if (!note) out = { error: 'Write what should change first.' };
-      else if (!item) out = { error: 'Which widget? Nothing was sent.' };
+      if (!note) out = { error: text_('msg-write-what-should-change-first') };
+      else if (!item) out = { error: text_('msg-which-widget-nothing-was-sent') };
       else {
         const id = newId_('N-');
         addRow(t, { note_id: id, made_at: new Date(), made_by: S(me.person_id), column: S(body.column).trim().slice(0, TAG_MAX),
@@ -149,7 +149,7 @@ function postClaudeNoteAdd_(body, action, began) {
       }
     } else {
       const row = t.rows.find(r => S(r.note_id) && S(r.note_id) === S(body.id));
-      if (!row) out = { error: 'That note is not there any more.' };
+      if (!row) out = { error: text_('msg-that-note-is-not-there-any') };
       else { setCells(t, row, { status: 'done', done_at: new Date() }); out = { success: true, id: S(row.note_id) }; }
     }
   });

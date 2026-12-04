@@ -377,7 +377,7 @@ function handleFollow_(t, r, first) {
     : handleTemplate_(draft, want => handleTrouble_(want, r), null);
   if (!made || key(made) === key(has)) return {};
   const out = { handle: made, handle_changed_at: new Date() };
-  if (has) Object.assign(out, { handle_was: handleWasWith_(r.handle_was, has) }, handleFaceKept_(t, r, has));
+  if (has) out.handle_was = handleWasWith_(r.handle_was, has);
   return out;
 }
 
@@ -421,19 +421,6 @@ function handleWasWith_(cell, was) {
   const w = String(was == null ? '' : was).trim();
   if (w && (!list.length || key(list[0]) !== key(w))) list.unshift(w);
   return list.join(', ');
-}
-
-/* ---------- A HANDLE THE SERVER MOVES KEEPS THE FACE IT DREW (342, after review round 2) § */
-const FACE_SKINS = 6;
-const FACE_HAIRS = 7;
-function handleFaceKept_(t, r, was) {
-  const w = S(was);
-  if (!t || !t.headers || t.headers.indexOf('avatar') === -1 || !r || S(r.avatar) || !w) return {};
-  let h = 2166136261;
-  for (let i = 0; i < w.length; i++) { h ^= w.charCodeAt(i); h = Math.imul(h, 16777619); }
-  h = h >>> 0;
-  return { avatar: 'hair:crop|headwear:none|faceware:none|shoulders:none|handheld:none|legs:plain'
-                 + '|skin:' + (h % FACE_SKINS) + '|hairColour:' + ((h >>> 5) % FACE_HAIRS) + '|shirt:0' };
 }
 
 /* AND WHAT A TUTOR CHARGES MOVES ONCE A MONTH, ALL FOUR FIELDS TOGETHER. § */
@@ -738,7 +725,7 @@ function personDisplayName(r) {
 /* A CHILD IS CALLED BY THEIR FIRST NAME — TO EVERYBODY, IN EVERYTHING THE SERVER SAYS THE OWNER, 10 OCT: § */
 /* ---------- WHO THE NET IS WORKING FOR (342) § */
 function netViewerSet_(row) {
-  NET_VIEWER_ = row ? { id: key(row.person_id), admin: whoMay_(row, 'admin'), child: isChild_(row) } : null;
+  NET_VIEWER_ = row ? { id: key(row.person_id), admin: whoMay_(row, 'admin'), child: isChild_(row), noMoney: moneyBarred_(row) } : null;
   return NET_VIEWER_;
 }
 
@@ -753,9 +740,11 @@ const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to bo
 /* THE ACTIONS THAT SPEND MONEY are those whose kinds.json `posts` `roles` name member and not child (`permChildDenied_`). */
 
 function netViewerIsChild_() { return !!(NET_VIEWER_ && NET_VIEWER_.child); }
+/* NO PRICE TO ONE NOT KNOWN TO BE AN ADULT (moneyBarred_); a child is never known to be one. because: keeper+persons */
+function netViewerNoMoney_() { return !!(NET_VIEWER_ && (NET_VIEWER_.child || NET_VIEWER_.noMoney)); }
 
 function kidPricesOff_(obj) {
-  if (!netViewerIsChild_() || !obj || typeof obj !== 'object') return obj;
+  if (!netViewerNoMoney_() || !obj || typeof obj !== 'object') return obj;
   const walk = o => {
     if (Array.isArray(o)) { o.forEach(walk); return; }
     if (!o || typeof o !== 'object') return;
@@ -825,6 +814,29 @@ function mailViewer_(to) {
 /* THE CHILD RELATION ITSELF (fact `persons`: one a carer looks after), as the role table ranks it: the one place a rank names it. because: persons */
 function isChild_(r) {
   return !!r && rankOf(r) === relRank_({ cared: true });
+}
+/* KNOWN TO BE AN ADULT (owner, 4 Dec; facts `persons`: an adult is not a child; `keeper`: no child is in the set of money): a date of birth
+   at or over the age the law where they are sets, or one who answers for the site, teaches, looks after a child (a carer: the adults the law names), or is the payer in an agreement; and never one
+   the relations make a child. Whose age is not known is not known to be an adult. Pure. because: keeper+persons */
+function provenAdultPure_(f) {
+  return !!f && !f.child && (f.adultAge === true || !!f.keeper || !!f.teaches || !!f.cares || !!f.payer);
+}
+/* THE PAYERS OF EVERY AGREEMENT, once per run. because: keeper */
+let PAYERS_ = null;
+function payerIds_() {
+  if (PAYERS_) return PAYERS_;
+  let rows = [];
+  try { rows = read(TAB.people).rows; } catch (err) { rows = []; }
+  PAYERS_ = {};
+  rows.forEach(r => lessonsOfRow_(r).forEach(ls => { if (S(ls && ls.payerId)) PAYERS_[S(ls.payerId)] = true; }));
+  return PAYERS_;
+}
+/* KEPT OUT OF MONEY'S SET (no price, no agreement, no receipt) until known to be an adult. because: keeper+persons */
+function moneyBarred_(r) {
+  if (!r) return true;
+  const rel = relationsOf_(r);
+  return isChild_(r) || !provenAdultPure_({ child: rel.cared, adultAge: rel.adultAge, keeper: rel.keeper || whoMay_(r, 'admin'),
+    teaches: rel.teaches || hasRole(r, 'tutor'), cares: rel.cares, payer: !!payerIds_()[S(r.person_id)] });
 }
 
 /* THE FIRST NAME, or the handle when the row has none (a hand-typed row with only a surname must not
@@ -1056,9 +1068,9 @@ function mailOut_(o) {
       if (!r) { keep.push(a); return; }
       const admin = ownerEmail_();
       if (!admin) { console.log('parent email held: no admin address to send it to. Subject: ' + S(o.subject)); return; }
-      const who = (S(r.first_name) || 'a parent') + (S(r.handle) ? ' (@' + S(r.handle) + ')' : '');
-      const said = 'This email was meant for ' + who + ', at ' + a + '. Parents get no email from the site for now, so please pass it on.';
-      const c = Object.assign({}, o, { to: admin, subject: 'For ' + who + ': ' + S(o.subject), body: said + '\n\n' + S(o.body) });
+      const who = (S(r.first_name) || text_('mail-parent-a-parent')) + (S(r.handle) ? ' (@' + S(r.handle) + ')' : '');
+      const said = text_('mail-parent-forward-said', { who: who, address: a });
+      const c = Object.assign({}, o, { to: admin, subject: text_('mail-parent-forward-subject', { who: who, subject: S(o.subject) }), body: said + '\n\n' + S(o.body) });
       /* THE NOTE GOES INSIDE THE CARD (`emailFrame_`), first, never ahead of the document. */
       if (typeof o.htmlBody === 'string') { const at = o.htmlBody.indexOf('<div class="gd">'), p = emailP_(esc(said));
         c.htmlBody = at === -1 ? p + o.htmlBody : o.htmlBody.slice(0, at + 16) + p + o.htmlBody.slice(at + 16); }
@@ -1113,8 +1125,7 @@ function pendingEmailOf_(r) { return addressPending_(r) ? S(r && r.email) : ''; 
 /* ---------- "OPEN THE LINK FIRST": THE ONE ANSWER TO A CHILD-BINDING ACTION FROM AN UNPROVED ADDRESS § */
 function confirmFirst_(r, then) {
   const at = S(r && r.email);
-  return { error: 'Open the link we emailed to ' + (at || 'your address') + ' first — then ' + then
-                  + '. "Send the link again" is on your card if it never came.',
+  return { error: text_('msg-open-the-link-we-emailed-to', { v1: (at || 'your address'), v2: then }),
            why: 'unconfirmed', pendingEmail: at };
 }
 
@@ -1263,41 +1274,6 @@ function notify(name, subject, body, kind) {
   return alert_(name, kind, { email: { subject: subject, lines: emailLines_(body) } }).email;
 }
 
-/* The catalogue as the SHEET has it, falling back to the code list until the tab is seeded. § */
-function avatarCatalogue() {
-  const rows = read(TAB.shop).rows.filter(r => norm(r.kind) === 'avatar' && S(r.art_id) && S(r.slot));
-  const fromShop = rows.map(r => ({
-    id: S(r.art_id), slot: norm(r.slot), name: S(r.name) || S(r.art_id),
-    /* ---------- `r.price` IS NOT A COLUMN OF THIS TAB § */
-    level: N(r.level_required) || 0, cost: N(r.price_coins) || 0,
-    free: !N(r.level_required) && !N(r.price_coins), _row: r._row
-  }));
-
-  /* THE FREE ITEMS ARE ALWAYS IN, whether or not the shop knows about them. § */
-  const have = {};
-  fromShop.forEach(x => { have[x.slot + ':' + x.id] = true; });
-  const missing = AVATAR_ITEMS.filter(it => !have[norm(it.slot) + ':' + it.id])
-    .map(it => ({ id: it.id, slot: norm(it.slot), name: it.name,
-                  level: it.level || 0, cost: it.cost || 0,
-                  free: !!it.free || (!it.level && !it.cost), _row: 0 }));
-
-  return fromShop.concat(missing);
-}
-
-/** Everything this person may wear right now, and why. */
-function avatarUnlocks(row) {
-  const level = levelFromXp(N(row.xp));
-  const owned = S(row.avatar_owned).split(/[,\n]/).map(x => x.trim()).filter(Boolean);
-  return avatarCatalogue().map(it => ({
-    id: it.id, slot: it.slot, name: it.name,
-    level: it.level || 0, cost: it.cost || 0,
-    unlocked: !!it.free || (it.level && level >= it.level) || owned.indexOf(it.slot + ':' + it.id) !== -1,
-    row: it._row || 0
-  }));
-}
-
-/** Ten ticked topics is one level. Whole levels only — the same rule the card shows. */
-function levelFromXp(xp) { return Math.floor((N(xp) || 0) / 10); }
 /* ---------- PEOPLE MADE, CHANGED AND REMOVED BY AN ADMIN (373) ---------- */
 /* THE FOUR ROLES THE FORM TICKS, in the order it draws them. `client` is the sheet's word for a parent. */
 const PEOPLE_ROLES_ = SHARED_SETTINGS.roles.form;
@@ -1335,7 +1311,7 @@ function adminParentChoices_() {
 /* THE CARD THE COLUMN DRAWS, in `everyone`'s shape (doget.gs), so a saved person is drawn without a reload. */
 function adminPersonCard_(r) {
   return Object.assign({ personId: S(r.person_id), title: nameFor_(r, true), handle: S(r.handle),
-    role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo) }, faceFig_(r));
+    role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo) });
 }
 
 /* EVERY REFUSAL BEFORE A CELL IS WRITTEN: '' or the sentence. `r` is the row being edited, or null for a new one. */

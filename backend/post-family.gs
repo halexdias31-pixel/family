@@ -7,7 +7,7 @@ function postClaimChild_(body, action, began) {
   if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
   /* HELD, NOT MAIN. The card is drawn for anybody who HOLDS client or admin (`mayAddChild_` reads `heldRoles`), and this asked for the MAIN role — so a person who § */
   if (!hasRole(me, 'client') && !whoMay_(me, 'admin')) {
-    return jsonOut({ error: 'Only a parent can add a child.' });
+    return jsonOut({ error: text_('msg-only-a-parent-can-add-a') });
   }
   /* NOT FROM AN ADDRESS NOBODY HAS PROVED — see `addressPending_`. § */
   if (addressPending_(me)) return jsonOut(confirmFirst_(me, 'you can add your child'));
@@ -16,7 +16,7 @@ function postClaimChild_(body, action, began) {
   const byHandle = S(body.handle).replace(/^@/, '').trim();
   const typed = byHandle ? '@' + byHandle : (S(body.firstName) + ' ' + S(body.lastName)).trim();
   if (!byHandle && (!S(body.firstName) || !S(body.lastName))) {
-    return jsonOut({ error: 'Both a first name and a last name, please.' });
+    return jsonOut({ error: text_('msg-both-a-first-name-and-a') });
   }
 
   /* Matched on both names together, or the whole handle. Matching loosely is how a parent ends up
@@ -28,11 +28,10 @@ function postClaimChild_(body, action, began) {
               : key(S(r.first_name) + ' ' + S(r.last_name)) === key(typed)));
 
   if (!hits.length) {
-    return jsonOut({ error: 'No student called "' + typed + '". Check the spelling — it has '
-      + 'to match how they signed up.' });
+    return jsonOut({ error: text_('msg-no-student-called-check-the-spelling', { v1: typed }) });
   }
   if (hits.length > 1) {
-    return jsonOut({ error: 'More than one student is called that. Ask us to link them.' });
+    return jsonOut({ error: text_('msg-more-than-one-student-is-called') });
   }
   const child = hits[0];
 
@@ -59,14 +58,12 @@ function postClaimChild_(body, action, began) {
     state: 'asked',
     asked_on: new Date(),
   });
-  if (!linked) return jsonOut({ error: 'The family tab could not be opened — nothing was saved.' });
+  if (!linked) return jsonOut({ error: text_('msg-the-family-tab-could-not-be') });
   clearCache();
 
   /* `family` — ESSENTIAL: somebody claiming to be a child's parent is never a thing the child could
      have switched off hearing about. */
-  notify(personDisplayName(child), 'Someone has added you to their account',
-    personDisplayName(me) + ' says they are your parent or guardian.\n\n'
-    + 'Open @family. and accept or decline it — nothing changes until you do.', 'family');
+  notify(personDisplayName(child), text_('mail-added-subject'), text_('mail-added-body', { who: personDisplayName(me), brand: BRAND_NAME }), 'family');
 
   return jsonOut({ success: true });
 }
@@ -75,22 +72,22 @@ function postClaimChild_(body, action, began) {
 function postFindChild_(body, action, began) {
   const me = findPerson(S(body.name), S(body.personId));
   if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
-  if (!rankAtLeast_(me, 'client')) return jsonOut({ error: 'Only a parent can look up a child.' });
+  if (!rankAtLeast_(me, 'client')) return jsonOut({ error: text_('msg-only-a-parent-can-look-up') });
   /* TWENTY LOOKUPS IN TEN MINUTES per account, so the handle space cannot be walked. */
   try {
     const c = CacheService.getScriptCache(), ck = 'FINDCHILD:' + S(me.person_id);
     const n = Number(c.get(ck) || 0);
     if (n >= 20) return jsonOut( // because: should.private (a child is found by handle only by those who know it; guessing many handles is not knowing one)
-      { error: 'That is a lot of looking — try again in a few minutes.' });
+      { error: text_('msg-that-is-a-lot-of-looking') });
     c.put(ck, String(n + 1), 600);
   } catch (e) { /* a broken counter lets the look through rather than block it */ }
   const want = S(body.handle).replace(/^@/, '').trim();
   if (!want) return jsonOut({ success: true, child: null });
   const r = read(TAB.people).rows.find(x => norm(mainRole(x)) === 'student' && S(x.handle) && key(x.handle) === key(want));
   if (!r || S(r.person_id) === S(me.person_id)) return jsonOut({ success: true, child: null });
-  /* THE FIRST NAME AND THE FIGURE ONLY — no surname, no photograph (`faceFig_`). */
-  return jsonOut({ success: true, child: Object.assign({ personId: S(r.person_id), first: S(r.first_name),
-    handle: S(r.handle) }, faceFig_(r)) });
+  /* THE FIRST NAME ONLY — no surname, no photograph. */
+  return jsonOut({ success: true, child: { personId: S(r.person_id), first: S(r.first_name),
+    handle: S(r.handle) } });
 }
 
 /* ---------- A HAND UP (455): "help me" from a question, for the tutor in the room. Script properties, 30 minutes; no sheet tab. */
@@ -104,7 +101,7 @@ function postRaiseHand_(body, action, began) {
     if (action === 'hand:save') {
       /* YOUR OWN HAND ONLY; staff may lower anybody's (the tutor's Done), never raise one for them. */
       const who = S(body.for) || S(me.person_id);
-      if (who !== S(me.person_id) && !(staff && !body.on)) return jsonOut({ error: 'Only your own hand.' });
+      if (who !== S(me.person_id) && !(staff && !body.on)) return jsonOut({ error: text_('msg-only-your-own-hand') });
       if (body.on) {
         all[who] = { personId: who, name: (S(me.first_name) + ' ' + S(me.last_name).slice(0, 1)).trim(),
           handle: S(me.handle), q: S(body.q).slice(0, LINE_MAX), label: S(body.label).slice(0, LINE_MAX), when: keeperWhen_(localIso_()) };
@@ -131,9 +128,9 @@ function postAnswerClaim_(body, action, began) {
   /* THE CHILD, and nobody else — not the parent who asked, not another student, not an admin.
      A consent somebody else can give on your behalf is not a consent. */
   if (S(r.child_id) !== S(me.person_id)) {
-    return jsonOut({ error: 'That request is not yours to answer.' });
+    return jsonOut({ error: text_('msg-that-request-is-not-yours-to') });
   }
-  if (norm(r.state) !== 'asked') return jsonOut({ error: 'That was already answered.' });
+  if (norm(r.state) !== 'asked') return jsonOut({ error: text_('msg-that-was-already-answered') });
 
   const yes = TRUE_(body.accept);
   /* ---------- A YES TO AN ACCOUNT WHOSE ADDRESS NOBODY HAS PROVED WAITS § */
@@ -152,26 +149,25 @@ function postAnswerClaim_(body, action, began) {
     /* `family` — ESSENTIAL: the answer to a request the parent made, which decides whether they can
        see and help their child at all. */
     notify(personDisplayName(parent),
-      yes ? 'They accepted' : 'They declined',
-      personDisplayName(me) + (yes ? ' is now on your account.' : ' declined the request.'), 'family');
+      text_(yes ? 'mail-accepted-subject' : 'mail-declined-subject'),
+      text_(yes ? 'mail-accepted-body' : 'mail-declined-body', { who: personDisplayName(me) }), 'family');
   }
   return jsonOut({ success: true });
 }
 
 /* ---------- MAKING A CHILD'S ACCOUNT IS GONE (461): an account is made by its owner, then claimed. An old page gets this. */
 function postMakeChild_(body, action, began) {
-  return jsonOut({ error: 'A child makes their own account now (Make an account). Then find their handle and tap '
-                        + 'Add as my child, and they say yes. Nothing was made.' });
+  return jsonOut({ error: text_('msg-a-child-makes-their-own-account') });
 }
 
 /* AN ADMIN LINKS A CHILD TO A PARENT ---------------------------------------------------- NOT `claimChild`, AND THE DIFFERENCE IS THE POINT. § */
 function postLinkChild_(body, action, began) {
   const parent = findPerson(S(body.parent), S(body.parentId));
   const child  = findPerson(S(body.child),  S(body.childId));
-  if (!parent) return jsonOut({ error: 'No parent by that name.' });
-  if (!child)  return jsonOut({ error: 'No child by that name.' });
+  if (!parent) return jsonOut({ error: text_('msg-no-parent-by-that-name') });
+  if (!child)  return jsonOut({ error: text_('msg-no-child-by-that-name') });
   if (S(parent.person_id) === S(child.person_id)) {
-    return jsonOut({ error: 'That is the same person.' });
+    return jsonOut({ error: text_('msg-that-is-the-same-person') });
   }
   /* ---------- NOT ONTO AN ACCOUNT WHOSE ADDRESS NOBODY HAS PROVED, EVEN BY AN ADMIN § */
   if (addressPending_(parent)) {
@@ -215,9 +211,9 @@ function postLinkChild_(body, action, began) {
 /* because: should.private+persons (those who look after a child choose its links) */
 function postAdminUnlinkFamily_(body, action, began) {
   const t = read(TAB.family);
-  if (!t.sheet) return jsonOut({ error: 'The family tab could not be opened — nothing was changed.' });
+  if (!t.sheet) return jsonOut({ error: text_('msg-the-family-tab-could-not-be-2') });
   const pid = S(body.parentId), cid = S(body.childId);
-  if (!pid || !cid) return jsonOut({ error: 'Which parent and which child?' });
+  if (!pid || !cid) return jsonOut({ error: text_('msg-which-parent-and-which-child') });
   const gone = t.rows.filter(f => S(f.parent_id) === pid && S(f.child_id) === cid).sort((a, b) => b._row - a._row);
   gone.forEach(f => delRow(t, f));
   clearCache();
@@ -241,8 +237,8 @@ function postPersonSave_(body, action, began) {
   const t = read(TAB.people);
   const want = S(body.targetId);
   const r = want ? t.rows.find(x => S(x.person_id) === want) : null;
-  if (want && !r) return jsonOut({ error: 'We could not find that person — nothing was saved.' });
-  if (r && S(r.person_id) === S(body.personId)) return jsonOut({ error: 'Your own card is changed with Edit on it.' });
+  if (want && !r) return jsonOut({ error: text_('msg-we-could-not-find-that-person') });
+  if (r && S(r.person_id) === S(body.personId)) return jsonOut({ error: text_('msg-your-own-card-is-changed-with') });
   const lacking = ['handle', 'pin', 'date_of_birth'].filter(c => t.headers.indexOf(c) === -1);
   if (lacking.length) return refuse_('err-no-column-setup', 'no-column', { cols: lacking.join(', '), setup: '?setup=1' });
   const said = adminPersonRefusal_(t, body, r);
@@ -269,11 +265,11 @@ function postPersonSave_(body, action, began) {
     pin = authFreshPin_();
     row = addRow(t, Object.assign(draft, { handle: handle, pin: authPinHash_(pin), credits: 0, xp: 0,
       came_from: 'admin', invited_by: S(body.personId), verified: 'TRUE' }));
-    if (!row) return jsonOut({ error: 'The people tab could not be opened — nothing was saved.' });
+    if (!row) return jsonOut({ error: text_('msg-the-people-tab-could-not-be') });
   }
   if (Array.isArray(body.parentIds) && !adminParentsSet_(row, body.parentIds.map(S).filter(Boolean))) {
     clearCache();
-    return jsonOut({ error: 'Saved, but the family tab could not be opened, so their parents were not changed.' });
+    return jsonOut({ error: text_('msg-saved-but-the-family-tab-could') });
   }
   clearCache();
   const invited = !r && !!email && !!body.invite && adminInvite_(row, pin);
@@ -293,10 +289,10 @@ function adminInvite_(r, pin) {
 function postPersonDelete_(body, action, began) {
   const t = read(TAB.people);
   const r = t.rows.find(x => S(x.person_id) === S(body.targetId));
-  if (!r) return jsonOut({ error: 'We could not find that person — nothing was deleted.' });
-  if (S(r.person_id) === S(body.personId)) return jsonOut({ error: 'You cannot delete yourself.' });
-  if (whoMay_(r, 'admin') && adminCount_(t) <= 1) return jsonOut({ error: 'That is the last admin — nothing was deleted.' });
-  if (!adminPersonDelete_(t, r)) return jsonOut({ error: 'The people tab could not be changed — nothing was deleted.' });
+  if (!r) return jsonOut({ error: text_('msg-we-could-not-find-that-person-2') });
+  if (S(r.person_id) === S(body.personId)) return jsonOut({ error: text_('msg-you-cannot-delete-yourself') });
+  if (whoMay_(r, 'admin') && adminCount_(t) <= 1) return jsonOut({ error: text_('msg-that-is-the-last-admin-nothing') });
+  if (!adminPersonDelete_(t, r)) return jsonOut({ error: text_('msg-the-people-tab-could-not-be-2') });
   clearCache();
   return jsonOut({ success: true, deleted: S(body.targetId) });
 }

@@ -4,7 +4,7 @@
 function getRun_(p, migrated) {
   const job = RUNNABLE[S(p.run)];
   if (!job) {
-    return jsonOut({ error: 'No job called "' + S(p.run) + '".',
+    return jsonOut({ error: text_('msg-no-job-called', { v1: S(p.run) }),
                      jobs: Object.keys(RUNNABLE) });
   }
   const who = findPerson(S(p.name));
@@ -19,8 +19,8 @@ function getRun_(p, migrated) {
   }
   if (!who || !whoMay_(who, 'admin') || !authCheckPin_(tRun, who, S(p.pin))) {
     if (who && whoMay_(who, 'admin')) authWrong_(tRun, who);
-    return jsonOut({ error: 'Name or PIN not recognised, or that person is not an admin.',
-                     hint: 'Add &name=Your%20Name&pin=0000 to the URL.' });
+    return jsonOut({ error: text_('msg-name-or-pin-not-recognised-or'),
+                     hint: text_('msg-add-name-your-20name-pin-0000') });
   }
   /* THE ADMIN WHO PROVED THEIR PIN IS WHO THE ANSWER IS FOR (342) — an admin sees grown-ups' whole
      names, and a job's report is read by them alone. */
@@ -44,7 +44,7 @@ function getReceipts_(p, askedBy_) {
   /* THEIR OWN, SO THEIR OWN NAME STAYS WHOLE IN THEM (342). */
   netViewerSet_(who);
   /* A RECEIPT IS NOTHING BUT MONEY, so a child is sent none (398). */
-  if (netViewerIsChild_()) return jsonOut({ version: BACKEND_VERSION, receipts: [] });
+  if (netViewerNoMoney_()) return jsonOut({ version: BACKEND_VERSION, receipts: [] });
   const mine = read(TAB.receipts).rows.filter(r =>
     (S(r.person_id) && S(r.person_id) === S(who.person_id))
     /* AN OLD ROW WITH NO person_id: its stored name, the one fallback left (owner, 12 Nov). */
@@ -76,11 +76,9 @@ function getMissingTabs_(REQUIRED_TABS, missingTabs) {
         ' (an .xlsx upload in Drive cannot be opened; it must be a Google Sheet)';
     }
   });
-  return jsonOut({ error: 'No ' + missingTabs.map(name => name + ' (expected in ' +
+  return jsonOut({ error: text_('msg-no-either-an-id-in-hermes', { v1: missingTabs.map(name => name + ' (expected in ' +
       ((WHERE[name] && WHERE[name].file) || 'NO FILE — not routed in WHERE') +
-      '; without it ' + REQUIRED_TABS[name] + ')').join(', ') +
-    '. Either an id in hermes.gs points at the wrong file, or the tab has been renamed — ' +
-    'the id is the part of the URL in docs.google.com/spreadsheets/d/<THIS PART>/edit.',
+      '; without it ' + REQUIRED_TABS[name] + ')').join(', ') }),
     version: BACKEND_VERSION, sawTabs: sawTabs });
 }
 
@@ -174,16 +172,14 @@ function getPayloadRest_(meAsked) {
     /* `topicTree: []` WAS THE FOURTH OF THESE, declared so `check-payload.js` would not report a key the phone filled from `data/topics.json` as read-and-never-sent. § */
     /* AND `practicals` IS THE FIFTH, for exactly the same reason. § */
     practicals: [],
-    /* AND `projects` IS THE SIXTH, for the same sentence: § */
-    projects: [],
     /* AND `textbooks` IS THE SEVENTH, for the same sentence again: `data/textbooks.json` is
        filled in on the phone, and this key is here so `check-payload.js` does not report it
        read-and-never-sent. */
     textbooks: [],
     /* AND `inserts` IS THE EIGHTH (455): `data/inserts.json`, filled in on the phone, declared for the same reason. */
     inserts: [],
-    /* AND THE HISTORY DATABASE'S FOUR (459, 461): `data/manuscripts|figures|writings|timeline.json`, filled in on the phone, declared for the same reason; the portraits (batch D) too. */
-    manuscripts: [], figures: [], writings: [], timeline: [], portraits: [], timelines: [],
+    /* AND THE HISTORY DATABASE'S THREE (459, 461): `data/manuscripts|figures|timeline.json`, filled in on the phone, declared for the same reason. */
+    manuscripts: [], figures: [], timeline: [],
     /* AND THE SPECIFICATIONS (owner, 12 Nov): `data/specs.json`, written by tools/coverage.js from data/spec/, filled in on the phone. */
     specs: [],
     /* An object rather than an array — branding is looked up by name, never iterated. */

@@ -10,7 +10,7 @@ const SETS = require('./sets.js');
 let APP = null;
 function app() {
   if (APP) return APP;
-  const LEVEL_TABLE = read('data/settings/settings.json').levels.list;
+  const LEVEL_TABLE = require('./one-settings.js').values().levels.list;
   function levelsIn_(cell) {
     const key = v => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9+]/g, '');
     const find = v => LEVEL_TABLE.find(l => key(l.level) === key(v) || l.says.some(s => key(s) === key(v)));
@@ -136,12 +136,6 @@ const FILES = {
       'group_size', 'minutes', 'item_ids', 'active', 'sort_order', 'topics', 'age_min', 'wow', 'practical_type', 'aim',
       'outcome', 'safety', 'maths_link', 'equipment', 'steps', 'notes', 'science', 'log', 'variables', 'diagram', 'risks',
       'hazard', 'cost_per_run_gbp', 'setup_cost_gbp', 'excluded_reason', 'reconsider_at_age', 'lib_pending', 'lib_has'],
-    level: 'level', board: 'exam_board', topics: 'topics',
-  },
-  projects: {
-    cols: ['project_id', 'name', 'summary', 'subject', 'level', 'age_min', 'age_max', 'sessions', 'makes', 'topics',
-      'active', 'sort_order', 'materials', 'steps', 'safety', 'share', 'project_type', 'exam_board', 'spec_ref',
-      'lib_pending', 'lib_has'],
     level: 'level', board: 'exam_board', topics: 'topics',
   },
   inserts: {
@@ -419,5 +413,5 @@ function committed(file, map) {
   });
 }
 
-module.exports = { schemeOwed, fillIn, FILL_IN, SHARED, CELLS_EXEMPT, FILES, VOCAB, LIST_COLS, KEY_STAGES, BOARDS, BOARD_NAMES, SOURCES, TIERS, LEVELS, LEVEL_TABLE,
+module.exports = { SUBJECT_LIST, schemeOwed, fillIn, FILL_IN, SHARED, CELLS_EXEMPT, FILES, VOCAB, LIST_COLS, KEY_STAGES, BOARDS, BOARD_NAMES, SOURCES, TIERS, LEVELS, LEVEL_TABLE,
                    levelsIn, rowLevels, validate, validateFile, newProblems, refuse, committed, topicWords };

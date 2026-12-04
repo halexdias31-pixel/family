@@ -203,7 +203,7 @@ function libCopy_(o) {
       delete st.error;
       libGenBump_();
       /* WHAT THE SETUP CARD SAYS UNDER THE JOB once it is done (`SAID_<id>`, 379's note). */
-      try { PropertiesService.getScriptProperties().setProperty('SAID_library-to-ledger', JSON.stringify({ said: 'copied from ' + LIB_SOURCE_COMMIT.slice(0, 7) + ' and checked: ' + libProgress_(st) })); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
+      try { PropertiesService.getScriptProperties().setProperty('SAID_library-to-ledger', JSON.stringify({ said: text_('msg-copied-from-and-checked', { v1: LIB_SOURCE_COMMIT.slice(0, 7), v2: libProgress_(st) })})); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
     }
     return st;
   } finally {
@@ -306,9 +306,9 @@ const LIB_EXPORT_MAX = 500;
 const LIB_IMPORT_MAX = 300;
 function libExport_(fileKey, from, count) {
   const def = LIB_FILES[S(fileKey)];
-  if (!def) return { error: 'Which file? One of ' + Object.keys(LIB_FILES).join(', ') + '.' };
+  if (!def) return { error: text_('msg-which-file-one-of', { v1: Object.keys(LIB_FILES).join(', ') }) };
   const sh = SpreadsheetApp.openById(ledgerId_()).getSheetByName(def.tab);
-  if (!sh) return { error: 'There is no ' + def.tab + ' tab yet.' };
+  if (!sh) return { error: text_('msg-there-is-no-tab-yet', { v1: def.tab }) };
   const total = Math.max(0, sh.getLastRow() - 1);
   const a = Math.max(0, Math.floor(Number(from) || 0));
   const n = Math.max(0, Math.min(LIB_EXPORT_MAX, Math.floor(Number(count) || LIB_EXPORT_MAX), total - a));

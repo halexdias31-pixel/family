@@ -24,10 +24,14 @@ function usesOf(t, premises) {
   return out;
 }
 
+/* Each concept's parts, as the one reader (defs.js derive) shapes them: id -> [part ids]. Cached. */
+let parts = null;
+const partsOf = () => parts || (parts = require('./defs.js').derive().defs);
+
 /* HOW DEEP A TEMPLATE SITS IN THE WEB: how many premises its working stands on, its uses and all they need, each counted once. */
 function depth(t, premises) {
   const by = {}; premises.forEach(p => { by[p.id] = p; });
-  const seen = new Set(), walk = id => { if (seen.has(id) || !by[id]) return; seen.add(id); (defs[id] || []).forEach(walk); }, defs = require('./defs.js').load().defs;
+  const seen = new Set(), walk = id => { if (seen.has(id) || !by[id]) return; seen.add(id); (defs[id] || []).forEach(walk); }, defs = partsOf();
   usesOf(t, premises).forEach(u => walk(u.id));
   return seen.size;
 }
