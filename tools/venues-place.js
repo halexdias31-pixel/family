@@ -2,7 +2,7 @@
 /* @family. — tools/venues-place.js VENUES ARE OF THE ONE PLACE KIND (owner, 4 Dec; docs/owner-queue.md "Patches to unify"): a venues row
    is a place thing (store-lessons.gs venuePlacePure_: town the address, a Meet link `meet`, every other cell under its own name) that reads
    back exactly; the move venues-places-4dec has a backup and a proof and deletes nothing; allPlaces_ reads things alone once it is proven.
-   `--prove` breaks each rule on a copy and fails unless caught. because: site.holds+should.once */
+   `--prove` breaks each rule on a copy and fails unless caught; every place one thing. because: site.holds+should.once */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');

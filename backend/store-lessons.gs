@@ -87,7 +87,7 @@ function lessonPut_(ls) {
   return '';
 }
 /* EVERY PLACE: the place things; until the move venues-places-4dec is proven, the venues rows not yet among them too (one place kind:
-   online when it has a Meet link). because: site.holds+should.once */
+   online when it has a Meet link; every place one thing). because: site.holds+should.once */
 let VENUES_MOVED_ = null;
 function allPlaces_() {
   const kept = lessonRowsOf_(lessonImg_(), 'place').map(placeJoinPure_);
