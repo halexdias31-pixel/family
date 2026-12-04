@@ -182,7 +182,8 @@
       "data/library": "the keeper's libraries, added because they help a person",
       "data/q": "the past papers the keeper added",
       "data/settings/concepts*.json": "the keeper's concept data",
-      "data/settings/settings.json keeperDay": "the keeper's day: three equal parts, the first from 05:00 (owner, 3 Dec)"
+      "data/settings/settings.json keeperDay": "the keeper's day: three equal parts, the first from 05:00 (owner, 3 Dec)",
+      "data/settings/email-look.json": "the keeper's look for the emails the site sends (colours and sizes a mail client draws), moved from the site's CSS when it became one pill rule (4 Dec)"
     }
   }
 }

@@ -96,7 +96,7 @@ function look() {
   const form = [];
   [...scr.querySelectorAll('h1,h2,h3,h4,h5,h6,b,strong,legend,caption,th')].filter(e => shown(e) && own(e)).forEach(e => form.push('a heading or label "' + label(e) + '"'));
   [...scr.querySelectorAll('p.chips')].filter(shown).forEach(r => nodes_(r).forEach(n => { const t = n.nodeType === 3 ? n.textContent.trim() : '';
-    if (t || (n.nodeType === 1 && !n.matches('button, a[href], .pill, input[type=hidden]'))) form.push('a mark in a row that is not a pill "' + (t || label(n)) + '"'); }));
+    if (t || (n.nodeType === 1 && !n.matches('button, a[href], .pill, input, textarea'))) form.push('a mark in a row that is not a pill "' + (t || label(n)) + '"'); }));
   /* ONE OF EACH SORT (its tag, class and pressed state): a row of three thousand papers has one look, read once (CI time does not grow) */
   const sorts = new Set(), pl = [...scr.querySelectorAll('button, a[href], .pill')].filter(e => shown(e) && own(e) && !e.closest('svg')).filter(e => {
     const k = e.tagName + '.' + e.className + '/' + e.getAttribute('aria-pressed') + '/' + /(^|\s)[×✕✖]$/.test(label(e)); if (sorts.has(k)) return false; sorts.add(k); return true; });

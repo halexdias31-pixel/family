@@ -157,7 +157,12 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
      answer, or the pill that says it is done). (pills) because: site.form */
   const P = cardParts_(x, pics);
   return pill_('card', { join: '', html: [bare || whole ? '' : pill_('row', { html: [pill_('choice', { do: 'pick', data: { k: pickKey_(x) }, html: h })] }),
-    P.words, whole && !bare && rest.length ? pill_('row', { html: rest.map(b => pill_('said', { text: b.text })) }) : '', P.parts, acts, playPart_(x), P.last, whole ? dkDidPill_(x) : ''] }); };
+    /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; only choices are one value per pill. because: site.form */
+    /* ONE WAY TO SEPARATE DETAILS (owner, 4 Dec): a new line between kinds of detail, " · " between details of one kind; DONE FILLS THE WHOLE THING. because: site.form */
+    P.words.length || (whole && !bare && rest.length) ? pill_('reading', { on: LEARN.tried[learnKeyOf_(x)] ? true : null, join: '', html: P.words.concat(whole && !bare ? detailLines_(rest).map(t => pill_('line', { text: t })) : []) }) : '',
+    P.parts, acts, playPart_(x), P.last, whole ? dkDidPill_(x) : ''] }); };
+/* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
+const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.join(' \u00b7 '));
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
    fields its `lib_has` names, its pictures, then the answer place; what marks it only once answered. A part an earlier one already shows (a
    figure the stem draws, the figure the drawing surface lies over) is not drawn again. because: site.form */
@@ -167,9 +172,9 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
   const fields = (x.html ? ['html'] : []).concat(cardWords_(x).filter(f => grid.indexOf(f) === -1), grid, pics.filter(p => after.indexOf(p) === -1)).map((f, i) => [f, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
   const draw = f => { const h = f === 'cells' && !cardMarkup_(x[f]) ? pill_('table', { join: '', html: cellsOf_(x).map(c => pill_('tr', { join: '', html: [pill_('td', { text: c.label }), pill_('td')] })) }) : cardMarkup_(x[f]) ? learnHtml_(x[f]) : String(x[f]).split(/\n+/).map(t => pill_('line', { text: t })).join('');
     if (partSeen_(h, shown) || (f === learnForm_(x).figure && ans.indexOf('class="ans-fig"') !== -1)) return '';
-    shown.push(h); return pill_(pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? 'figure' : 'reading', { html: h }); };
-  const drawn = fields.map(draw);
-  return { words: drawn.filter(h => !/^<figure/.test(h)).join(''), parts: drawn.filter(h => /^<figure/.test(h)).join(''),
+    shown.push(h); return pics.indexOf(f) !== -1 && !partMarks_(h).words.length ? pill_('figure', { html: h }) : h; };
+  const drawn = fields.map(draw).filter(Boolean);
+  return { words: drawn.filter(h => !/^<figure/.test(h)), parts: drawn.filter(h => /^<figure/.test(h)).join(''),
     last: ans + (done ? after.filter(f => x[f] != null && x[f] !== '' && sees_(x, f)).map(draw).join('') : '') }; }; /* because: site.form */
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
