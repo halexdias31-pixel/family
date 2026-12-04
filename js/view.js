@@ -184,26 +184,66 @@ function kindMake_() {
   Object.keys(K).filter(k => K[k].make).forEach(k => { DATA[k + 's'] = [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
     .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should.word */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {})))))); });
 }
-/* A NEW RECORD TYPED IN (kinds.json `new`, task 1 Dec): a kind kept in the items store (its `sheet`) offers, to a viewer who `may_` its `who`,
-   a choice that shows its `ask` inputs, sent as the one action \`item\` (mode write) with a fresh id; a `unit: pence` input is typed in the currency's
-   whole units. The writer is its person (items.gs itemWrite_). because: persons */
+/* ONE WAY TO MAKE ANYTHING, ONE WAY TO CHANGE ANYTHING (owner, 4 Dec): a thing is made by picking its kind, then each of its typed fields by
+   picking (kinds.json `list.fields`, else the kind's `fields`: a choice its options, a date the next days, a flag yes or no, words the values
+   already held, else typed); the thing exists once its last field is filled, sent as the one action `item` (mode write). A thing is changed by
+   tapping one of its field pills and picking the new value, the same picker, the same write: tasks, lessons, a person's own fields (their
+   settings) alike. No per-kind form. tools/checks/one-make.js. because: should.oneway+site.form */
+const fieldsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields) || (Array.isArray(K.fields) ? K.fields : Object.keys(K.fields || {}).map(f => Object.assign({ f }, K.fields[f])));
+  const own = [].concat(((K.sheet || {}).id) || [], ((K.sheet || {}).owner) || []);
+  const snake = f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
+  return l.filter(F => F && F.f && own.indexOf(snake(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
+/* A KIND'S NAME AS A THING TO MAKE: its list's own name (Films, Media), else its kind's name. because: word:word (the site uses each word in one sense only) */
+const makeSay_ = k => (((KINDS_()[k] || {}).list || {}).name) || kindSay_({ kind: k });
+/* A TYPED AMOUNT OF MONEY is in the currency's whole units; kept in its minor unit (pence). because: world:standards */
+const typed_ = (k, f, v) => (fieldUnit_(k, f) === 'pence' && v !== '' && !isNaN(v) ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v);
+/* WHO MAY MAKE OR CHANGE A KIND: signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs itemMayWrite_). */
+const mayMake_ = k => { const K = KINDS_()[k] || {}, who = (K.new || {}).who || (K.edit || {}).who;
+  return !!USER && !!K.sheet && fieldsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
+/* THE PICKS FOR ONE FIELD: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a field
+   not needed may be left (Any). The field's name is the pill before them. because: site.form */
+const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => '<button type="button" data-do="' + act + '" data-f="' + esc(F.f) + '" data-v="' + esc(v) + '">' + esc(say) + '</button>';
+  const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|number)$/.test(t) ? []
+    : [...new Set(stuffItemsBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
+  return '<p class="chips">' + (t === 'flag' ? b('TRUE', text_('yes')) + ' ' + b('', text_('no')) : vals.map(v => b(v, fieldSay_(k, F.f, v))).join(' ')) + (F.need ? '' : ' ' + b('', text_('doesnt-matter'))) + '</p>'
+    + (/^(choice|flag)$/.test(t) ? '' : '<p class="sign-row"><input class="pick-box sign-box" data-mk="' + act + '" data-f="' + esc(F.f) + '" type="' + (t === 'number' ? 'number' : t === 'date' ? 'date' : 'text') + '" enterkeyhint="done" placeholder="' + esc(fieldWords_(k, F.f)) + '" aria-label="' + esc(fieldWords_(k, F.f)) + '"></p>'); };
+const MAKE_ = { got: {}, at: null, change: '', said: '' };
+/* THE ONE WRITE, its answer said in the one reply pill (… then Saved, or why not). because: persons (knows the one thing they want by choosing) */
+const writeItem_ = (k, item) => { MAKE_.said = '…'; paint(); return api({ action: 'item', mode: 'write', kind: k, item })
+  .then(d => { const ok = !!(d && (d.ok || d.success)); MAKE_.said = ok ? text_('saved') : String((d && d.error) || text_('not-saved')); if (ok) kindAsks_(); paint(); })
+  .catch(() => { MAKE_.said = text_('not-saved'); paint(); }); };
+const saidPart_ = () => (MAKE_.said ? '<p class="chips" data-acts><span class="pill">' + esc(MAKE_.said) + '</span></p>' : '');
+/* MAKE: the kind chosen, the fields filled so far as filled pills, then the next field's picks; the last one filled makes the thing. */
 function newPart_(k) {
-  const K = KINDS_()[k] || {}, a = K.new;
-  if (!USER || !a || !K.sheet || (a.who && !may_(a.who))) return '';
-  /* CHOSEN, NOT OPENED: its label is a choice; chosen, it is a filled pill (tapped again, not chosen) and its form follows. because: word:choice */
-  if (STUFF.make !== k) return '<p class="chips" data-acts><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(a.label) + '</button></p>';
-  return '<p class="chips" data-acts><button type="button" data-do="unmake" aria-pressed="true">' + esc(a.label) + '</button></p><form class="act" data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
-    + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"' + (q.unit === 'pence' ? ' step="any"' : '') + '></label>').join(' ')
-    + actReply_() + '</form>';
+  if (!mayMake_(k)) return '';
+  if (STUFF.make !== k) return '<p class="chips" data-acts><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(makeSay_(k)) + ' +</button></p>';
+  const fs = fieldsOf_(k), next = fs.find(F => !(F.f in MAKE_.got));
+  return '<p class="chips" data-acts><button type="button" data-do="unmake" aria-pressed="true">' + esc(makeSay_(k)) + ' +</button> '
+    + Object.keys(MAKE_.got).filter(f => MAKE_.got[f] !== '').map(f => '<span class="pill">' + esc(fieldSay_(k, f, MAKE_.got[f])) + '</span>').join(' ')
+    + (next ? ' <span class="pill">' + esc(fieldWords_(k, next.f)) + '</span>' : '') + '</p>' + (next ? pickPart_(k, next, 'make-v') : '') + saidPart_();
 }
-document.addEventListener('submit', e => {
-  const form = e.target, k = form && form.dataset && form.dataset.new, K = k && KINDS_()[k];
-  if (!K) return;
-  e.preventDefault();
-  const item = { [[].concat(K.sheet.id)[0]]: newId_(K.new.idPrefix) }, out = form.querySelector('output'); /* because: persons (a person means things by marks) */
-  (K.new.ask || []).forEach(q => { const v = String(form.elements[q.f].value).trim(); if (v) item[q.f] = q.unit === 'pence' ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v; });
-  reply_(out, api({ action: 'item', mode: 'write', kind: k, item }), () => { form.reset(); kindAsks_(); });
-});
+const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) return; MAKE_.got[f] = v;
+  if (fieldsOf_(k).some(F => !(F.f in MAKE_.got))) return paint();
+  const item = Object.assign({ [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || '') }, ...Object.keys(MAKE_.got).filter(g => MAKE_.got[g] !== '').map(g => ({ [g]: MAKE_.got[g] })));
+  MAKE_.got = {}; writeItem_(k, item); };
+/* CHANGE: on a chosen thing a person may change, every field is a pill; tapped, its picks follow; picked, it is written. */
+const changePills_ = (x, rest) => { const k = x.kind, K = KINDS_()[k] || {};
+  if (!mayMake_(k)) return rest.length ? '<p class="chips">' + rest.map(b => '<span class="pill">' + esc(b.text) + '</span>').join(' ') + '</p>' : '';
+  MAKE_.at = x;
+  const F = fieldsOf_(k).find(G => G.f === MAKE_.change);
+  return '<p class="chips">' + fieldsOf_(k).map(G => '<button type="button" data-do="change" data-f="' + esc(G.f) + '" aria-pressed="' + (G.f === MAKE_.change) + '">' + esc(fieldWords_(k, G.f) + ': ' + (x[G.f] == null || x[G.f] === '' ? '—' : fieldSay_(k, G.f, x[G.f]))) + '</button>').join(' ') + '</p>'
+    + (F ? pickPart_(k, F, 'change-v') : '') + saidPart_(); };
+const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && KINDS_()[x.kind]; if (!K) return; const idc = [].concat(K.sheet.id)[0];
+  const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
+/* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
+const pickTyped_ = t => { const v = String(t.value).trim(); const k = t.dataset.mk === 'make-v' ? STUFF.make : (MAKE_.at || {}).kind;
+  if (v) (t.dataset.mk === 'make-v' ? makeSet_ : changeSet_)(t.dataset.f, typed_(k, t.dataset.f, v)); };
+document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('pick-box') && e.keyCode === 13) { e.preventDefault(); pickTyped_(t); } }); /* 13: the Enter key (UI Events KeyboardEvent.keyCode). because: world:standards */
+document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('pick-box')) pickTyped_(t); });
+/* SETTINGS ARE THE PERSON'S OWN FIELDS (owner, 4 Dec): with their handle chosen, their own record's fields (kinds/person.json `fields`: their
+   one channel, how they travel, which emails) are pills, changed as any field is (changePills_); no settings area of its own. because: should.oneway+persons */
+const mePart_ = () => { if (!USER) return ''; const x = Object.assign({}, USER, { kind: 'person', person_id: USER.personId || USER.person_id || '' });
+  return '<article class="card">' + changePills_(x, []) + '</article>'; };
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
    the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: word:notice (a person can notice only a few things at once) */

@@ -153,7 +153,7 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* A CARD'S OWN PILL (form: no heading, each thing a pill saying itself): tapping it chooses the record; chosen, the pill above is its own,
      so the card itself starts with its fields, each a pill. because: site.form */
-  return '<article class="card">' + (bare ? '' : whole ? (rest.length ? '<p class="chips">' + rest.map(b => '<span class="pill">' + esc(b.text) + '</span>').join(' ') + '</p>' : '') + acts
+  return '<article class="card">' + (bare ? '' : whole ? changePills_(x, rest) + acts
       : '<p class="chips"><button type="button" data-do="pick" data-k="' + esc(pickKey_(x)) + '">' + h + '</button></p>')
     + cardParts_(x, pics) + (whole ? dkDidPill_(x) : '') + playPart_(x) + '</article>'; };
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
@@ -271,14 +271,16 @@ const allowSet_ = el => { const c = carerKids_().find(k => k.personId === el.dat
     .then(d => { if (d && d.success) { c.allows = d.allows || []; paint(); } }).catch(() => {}); };
 const go = () => paint();
 const DO_ = {
+  /* ONE WAY TO MAKE, ONE WAY TO CHANGE (view.js newPart_, changePills_). because: should.oneway+site.form */
+  make: el => { STUFF.make = el.dataset.k; MAKE_.got = {}; MAKE_.said = ''; paint(); }, unmake: () => { STUFF.make = ''; MAKE_.got = {}; MAKE_.said = ''; paint(); },
+  'make-v': el => makeSet_(el.dataset.f, el.dataset.v), change: el => { MAKE_.change = MAKE_.change === el.dataset.f ? '' : el.dataset.f; MAKE_.said = ''; paint(); },
+  'change-v': el => changeSet_(el.dataset.f, el.dataset.v),
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
   'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; STUFF.filters = []; STUFF.pick = ''; paint(); }, /* back to the first pills: the site's pill alone. because: site.form */
   'sign-me': () => { SIGN.me = true; paint(); },
   'sign-unme': () => { SIGN.me = false; paint(); },
   pick: el => { STUFF.pick = el.dataset.k; STUFF.say = el.textContent.trim(); STUFF.make = ''; paint(); }, /* the pill says what the person chose. because: site.form */
   unpick: () => { STUFF.pick = ''; STUFF.say = ''; paint(); },
-  make: el => { STUFF.make = el.dataset.k; paint(); },
-  unmake: () => { STUFF.make = ''; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.splice(Number(el.dataset.i), 1); SIGN.said = ''; paint(); } }, /* that digit tapped again: that digit gone. because: should.word (one mould) */
   allow: el => allowSet_(el),

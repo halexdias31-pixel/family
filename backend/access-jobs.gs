@@ -10,6 +10,13 @@ const MIGRATIONS = [
   ...thingsMove_().map(k => ({ id: thingsJob_(k), proof: () => proofThings_(k), backups: ['backup_things_' + k], retry: true,
     what: 'the ' + k + ' rows copied from the items tab into the things tab and proven the same (items kept)',
     change: () => ({ tab: TAB.items, kinds: [k], from: t => thingsFrom_(k, t), make: r => thingsMake_(k, r), said: () => thingsFlush_(k) }) })),
+  /* NOTICES LIVE IN THE DOCKET (owner, 4 Dec): each alert kept before then made a task in its person's notices list (backup tab first; a re-run a no-op; alerts kept). */
+  { id: 'notices-tasks-4dec',
+    proof: () => proofNoticesTasks_(),
+    backups: ['backup_notices_tasks_4dec'],
+    retry: true,
+    what: "every alert kept before 4 Dec made a task of the same id in its person's notices list, so a notice is a shared task in their list (alert rows kept; backup_notices_tasks_4dec first)",
+    change: noticesTasksJob_ },
   /* ONE KIND OF PLACE (owner, 4 Dec): the Online venues row holds its Meet link and no address (backup tab first; a re-run a no-op). */
   { id: 'online-place-4dec',
     proof: () => proofOnlinePlace_(),
