@@ -298,7 +298,7 @@ const DK_TYPE_OK = {
   people: v => Array.isArray(v) && v.length > 0 && v.every(x => /^[A-Za-z]+\d+$/.test(String(x))), place: v => /^[\w-]{1,40}$/.test(String(v)), /* because: site.holds+persons (each person's thing, its words and time) */
   list: v => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string' && !!x.trim()), link: v => /^https?:\/\/\S+$/.test(String(v)),
   pick: v => /^[\w-]{1,40}$/.test(String(v)) }; /* because: site.holds+persons (each person's thing, its words and time) */
-/* A FIELD HOLDS ONLY ITS TYPE: the typed fields of `it` that do not ([name, why]). because: should (one sense only) */
+/* A FIELD HOLDS ONLY ITS TYPE: the typed fields of `it` that do not ([name, why]). because: should.word (one sense only) */
 const dkTypeBad_ = it => dkTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !DK_TYPE_OK[ty](it[f])).map(([n]) => n);
 /* THE PILL SHOWS EVERY FILLED FIELD: its words, then each other field filled, in docket.json order (the list's item for now, the place's name). */
 function dkPillText_(it, now, names) {
