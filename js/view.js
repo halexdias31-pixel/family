@@ -145,8 +145,8 @@ const actPill_ = label => '<p class="chips" data-acts><button type="submit">' + 
    or a chip chosen); it has no pill to send it, only the reply pill. because: site.form */
 const actReply_ = () => '<p class="chips" data-acts><output></output></p>';
 const actFull_ = form => [].slice.call(form.querySelectorAll('input[name]')).every(i => String(i.value).trim());
-const actGo_ = form => { if (form && form.matches && form.matches('form.act') && !form.querySelector('[type=submit]') && actFull_(form)) form.requestSubmit(); };
-document.addEventListener('change', e => actGo_(e.target && e.target.closest && e.target.closest('form.act')));
+const actGo_ = form => { if (form && form.dataset && (form.dataset.act || form.dataset.new) && !form.querySelector('[type=submit]') && actFull_(form)) form.requestSubmit(); };
+document.addEventListener('change', e => actGo_(e.target && e.target.form));
 function actsPart_(x) {
   const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
   return [].concat(K.do || []).map((a, i) => {
