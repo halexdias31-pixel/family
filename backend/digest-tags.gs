@@ -165,7 +165,7 @@ function digestTagDate_(q) {
 /* `verifyTags_` (js/find-levels.js): checked against the scheme, machine-marked, and nothing it names undrawn (`figUndrawn_`, js/predicates-fig.js) */
 /* — beside its stems and the part it `uses`. */
 function digestTagVerified_(q, T) {
-  if (!(libTrue(q.verified) && libTrue(q.function_verified))) return 'Not verified'; // because: should.true (each person sees only what is true now)
+  if (!(libTrue(q.verified) && libTrue(q.function_verified))) return 'Not verified'; // because: should.once (each person sees only what is true now)
   /* THE FILE'S FLAG STANDS ONLY FOR A CARD WHOSE WORDS ARE ON THEIR WAY (`libWaits_`): a row with no `lib_has` is read whole, */
   /* and with no words it is incomplete (`qtIncomplete_`), whatever an old flag says. */
   if (!S(q.lib_has).trim() && !S(q.html).trim()) return 'Not verified';

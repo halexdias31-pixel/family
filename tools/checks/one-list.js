@@ -4,7 +4,7 @@
    cards (tools/gen.js sources()), each of those kinds that is missing, of the wrong kind, or whose `source` names no card (`world:<source>` with a
    `gen` card); the count may not exceed the one at the merge-base with origin/main (read from git, never a number in a file): each kind made
    right makes it fall, and its target is 0. Run in-process by tools/check.js, which first plants each break and fails unless caught.
-   because: site.lists+site.web+site.cards */
+   because: site.holds */
 'use strict';
 const path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '../..');
