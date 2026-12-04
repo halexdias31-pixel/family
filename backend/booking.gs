@@ -87,10 +87,6 @@ function logEvent(ev) {
 }
 
 /** A double-tapped Submit sends the same id twice. On a Pay that's two charges. */
-function seenRequest(requestId) {
-  if (!requestId) return false;
-  return read(TAB.events).rows.some(r => S(r.request_id) === S(requestId));
-}
 
 function eventsForJob(jobId) {
   return read(TAB.events).rows
@@ -172,13 +168,6 @@ function takesAllSeats_(loc) {
 }
 
 /* THE SEAT CAP A NEW BOOKING MEETS (owner, 7 Nov): the smaller of the tutor's and the place's — every venue row, Home and Online too. Same rule as `seatLimits` on the phone. */
-function seatCapFor_(location, tutorName) {
-  const place = capacityFor('venue', S(location));
-  /* A NAMED TUTOR WITH NO CAPACITY SET HOLDS 1 SEAT (owner, 7 Nov). */
-  const tutorCap = S(tutorName) && findPerson(S(tutorName)) ? (capacityFor('person', tutorName) || 1) : 0;
-  const caps = [place, tutorCap].filter(x => x > 0);
-  return caps.length ? Math.min.apply(null, caps) : 0;
-}
 
 
 /* REFUNDS WERE HERE: no money moves on the site (book-at-once), so the site owes nobody money back. */
@@ -244,13 +233,6 @@ function lessonPlanPure_(it, endDay) {
   return { term: dates.length ? { name: dmy(dates[0]) + ' \u2013 ' + dmy(to), from: dates[0].slice(0, ISO_DAY_LEN), to } : null, dates, skipped: [] };
 }
 /* THE TUTOR'S YES IN ADVANCE: every hour each occurrence touches is ticked in their availability (`availSet` codes, m09 to su20). Pure. */
-function lessonInAvailPure_(dates, minutes, avail) {
-  const pre = AVAIL_DAYS.map(([code]) => code), mins = Math.max(1, N(minutes) || 60);
-  return (dates || []).length > 0 && dates.every(o => { const s = lsMin_(o); if (s == null) return false;
-    for (let m = s; m < s + mins; m = (Math.floor(m / 60) + 1) * 60) { const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
-      if (!avail[pre[(d + 3) % 7] + String(h).padStart(2, '0')]) return false; }
-    return true; });
-}
 /* THE WEEKLY GRID FAMILIES SEE (a 7-day summary only; booking checks the actual dates, canTakePure_): the gaps in their Docket (owner, 29 Nov: no separate grid): every hour of the week's grid (AVAIL_DAYS x
    AVAIL_HOURS) not touched, in the seven days from `nowIso`, by a timed Docket event (its `minutes`, else an hour; a bare day blocks the day)
    or a lesson they teach. `items` the Docket's items, `lessons` [{ dates, minutes }]. The codes, comma-separated (availSet reads them). Pure. */
@@ -299,11 +281,6 @@ const agreementMoney_ = () => KIND_PAGES.lessons.groups.agreement; /* read when 
 /* THE AGREEMENT'S SET: those who agreed (the payer, the tutor), no child among them. `isKid` tells a child by id. Pure. */
 const agreementSetPure_ = (ls, isKid) => [S(ls && ls.payerId), S(ls && ls.tutorId)].filter((x, i, a) => x && a.indexOf(x) === i && !(isKid && isKid(x)));
 /* A LESSON'S AGREEMENT, from its own part, else from the old form's money on the lesson. Pure. */
-function lessonAgreementPure_(ls, isKid) {
-  if (ls && ls.agreement && typeof ls.agreement === 'object') return ls.agreement;
-  const a = {}; agreementMoney_().forEach(k => { if (ls && ls[k] !== undefined) a[k] = ls[k]; });
-  return Object.keys(a).length ? Object.assign({ set: agreementSetPure_(ls, isKid) }, a) : null;
-}
 /* THE LESSON AS THE SUMS READ IT: its agreement's money beside its own parts, the agreement itself not copied. Pure. */
 function lessonFlatPure_(ls) {
   if (!ls || !ls.agreement || typeof ls.agreement !== 'object') return ls;
@@ -596,9 +573,6 @@ function openWaitlistAt(venueName) {
 
 /* THE DAYS NOBODY IS TAUGHT, INSIDE A TERM. § */
 /* BANK HOLIDAYS BY THE ONE FORMULA (owner, 28 Nov: formula only, no list): js/shared.js tdBankHolidays_, as local dates. */
-function bankHolidays(y) {
-  return tdBankHolidays_(y).map(h => ({ date: new Date(+h[0].slice(0, 4), +h[0].slice(5, 7) - 1, +h[0].slice(8, 10)), name: S(h[1]) }));
-}
 
 
 /* ---------- daily trigger § */
