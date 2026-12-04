@@ -3,7 +3,7 @@
    names its check (`[checks: …]`, never `none`); (c) every literal or choice in js/, css/, backend/ traces by `because:` to a brute fact or a
    world: source (tools/arbitrary-scan.js and tools/because.js both 0); (d) every tracked file in data/ is named by one card (`data` of a
    settings.json `sources` or axioms.json entry, a file or glob) with its source, its generator, or `keeper` when hand-made. Until each count is 0, CEIL
-   holds the count it may not exceed: a ratchet; Whole-site rule run by tools/check.js. These facts and the records rebuild this same site. because: should.true */
+   holds the count it may not exceed: a ratchet; Whole-site rule run by tools/check.js. These facts and the records rebuild this same site. because: should.once */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '../..');
