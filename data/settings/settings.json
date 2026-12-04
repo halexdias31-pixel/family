@@ -585,44 +585,44 @@
          "min": 3,
          "slots": [
            {
-             "because": "persons",
              "from": "10-10",
              "to": "11-05",
+             "because": "persons",
              "fewest": 4,
              "most": 21
            },
            {
-             "because": "persons",
              "from": "12-10",
              "to": "12-31",
+             "because": "persons",
              "fewest": 9,
              "most": 21
            },
            {
-             "because": "persons",
              "from": "02-01",
              "to": "02-28",
+             "because": "persons",
              "fewest": 4,
              "most": 21
            },
            {
-             "because": "persons",
              "from": "03-15",
              "to": "04-25",
+             "because": "persons",
              "fewest": 9,
              "most": 21
            },
            {
-             "because": "persons",
              "from": "05-20",
              "to": "06-10",
+             "because": "persons",
              "fewest": 4,
              "most": 21
            },
            {
-             "because": "persons",
              "from": "07-10",
              "to": "08-05",
+             "because": "persons",
              "fewest": 28,
              "most": 56
            }
