@@ -20,13 +20,13 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   await pg.close();
   /* THE SIGNED-IN DOCKET (fixture child P-E1, her one task "Pack the kit bag"). */
   const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
-  const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do="tick"]')].find(b => b.textContent.trim() === t);
+  const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do="tick"]')].find(b => b.textContent.trim() === t || b.textContent.trim() === t + ' \u00b7 1 of 1');
     return b ? b.getAttribute('aria-pressed') + '/' + b.dataset.item : ''; }, t);
   if (!(await pick(kid, 'Docket'))) bad.push('signed in: no Docket choice');
   await kid.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="tick"]'), null, { timeout: 30000 }).catch(() => {});
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   await pick(kid, task); await kid.waitForTimeout(300);
-  if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill it: ' + JSON.stringify(await tickOf(task)));
+  if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill it as 1 of 1: ' + JSON.stringify(await tickOf(task)));
   /* THE SAME ITEM PILL ON A QUESTION: Questions, then the first choice each time, until a question asks. CI has no library words
      (LIB_PRIVATE=absent), so every question is given made-up words ("Q", key "A") as it comes. */
   await pick(kid, 'Docket');

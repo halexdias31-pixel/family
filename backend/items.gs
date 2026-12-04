@@ -517,6 +517,9 @@ function itemSet_(body, v) {
   if (!spec || !own || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
   const person = findPerson('', who);
   if (!person || key(person.person_id) !== key(who)) return { error: text_('msg-nobody-by-that-id-is-on'), why: 'who' };
+  /* ONLY WITH PEOPLE ALREADY LINKED (owner, Mark 1: no sharing with strangers, no user search): one looks after or teaches the other. because: should.private */
+  const pid = S(person.person_id), linked = v.admin || pid === v.id || !!itemReach_(v)[pid] || !!itemReach_(itemViewer_(person))[v.id];
+  if (!linked) return { error: text_('msg-nobody-by-that-id-is-on'), why: 'who' };
   const have = itemRows_(kind).find(it => it.id === S(body.id));
   if (!have) return { error: text_('err-not-found'), why: 'id' };
   const now = S(have.data[own]).split(',').map(S).filter(Boolean), out = body.out === true;

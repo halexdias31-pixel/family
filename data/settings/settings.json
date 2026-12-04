@@ -156,13 +156,13 @@
      "at": "backend/constants.gs"
    },
    "notices": {
-     "value": "Each notice a person may turn off (by push or email, the weekly email among them) is off until they turn it on, and a push goes only to a device they added; notices of sign-in, security and a booking's state always go.",
+     "value": "Each notice a person may turn off goes by email only (no push, Mark 1) and is off until they turn it on; notices of sign-in, security and a booking's state always go.",
      "unit": "way (words)",
      "limits": "one way",
      "because": "keeper",
-     "uses": "if (!rows.length || pushOffOf_",
-     "way": "Each notice a person may turn off (by push or email, the weekly email among them) is off until they turn it on, and a push goes only to a device they added; notices of sign-in, security and a booking's state always go.",
-     "at": "backend/push.gs"
+     "uses": "NO PUSH (owner, Mark 1)",
+     "way": "Each notice a person may turn off goes by email only (no push, Mark 1) and is off until they turn it on; notices of sign-in, security and a booking's state always go.",
+     "at": "backend/people.gs"
    },
    "texts": {
      "value": "data/settings/settings.json sources world:texts",

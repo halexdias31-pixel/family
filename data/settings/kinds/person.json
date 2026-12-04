@@ -56,7 +56,6 @@
    "email",
    "phone",
    "date_of_birth",
-   "photo",
    "favourite_colour",
    "xp",
    "credits",
@@ -87,7 +86,6 @@
   ],
   "lines": true,
   "parts": ["door", "facts"],
-  "picture": "profFace_(entry, 160)",
   "tiles": "peopleOpts_(raw)"
  },
  "audience": ["self", "parent", "tutor"],

@@ -2,47 +2,6 @@
 
 
 
-/* WRITE A RECEIPT, and never fail the thing it is recording. § */
-function writeReceipt_(o) {
-  try {
-    const t = read(TAB.receipts);
-    if (!t.sheet) return { error: text_('msg-no-receipts-tab-load-setup-1') };
-    /* THE NUMBER, AND WHY IT IS NOT A COUNT OF THE ROWS. § */
-    const highest = t.rows.reduce((n, r) => {
-      const seen = parseInt(String(S(r.receipt_id)).replace(/\D/g, ''), 10);
-      return (seen > n) ? seen : n;
-    }, 0);
-    const id = 'R' + String(highest + 1).padStart(5, '0');
-    const row = {
-      receipt_id: id,
-      kind: S(o.kind) || 'session',
-      job_id: S(o.jobId), order_id: S(o.orderId),
-      person_id: S(o.personId),
-      issued_on: new Date(),
-      /* Rounded to whole pence at the moment of writing, so the stored figure is the one anybody
-         will ever be asked to pay. */
-      total_pence: Math.round(N(o.total) * 100),
-      currency: S(o.currency) || 'GBP',
-      lines: JSON.stringify(o.lines || []),
-      note: S(o.note),
-    };
-    addRow(t, row);
-    clearCache();
-    return { receiptId: id };
-  } catch (err) {
-    return { error: String((err && err.message) || err) };
-  }
-}
-
-/* `weeksBetween` was here — whole weeks from today to an end date. § */
-
-
-/* `bmConfirmPayment` was here. § */
-
-
-/* `bmPossession` was here — whose move it is, worked out from the two statuses. § */
-
-
 /* ---------- EVENTS § */
 /* A PERSON'S NAME LIVES ON THEIR RECORD ONLY (owner, 30 Nov): a log row, a receipt or a link keeps their id, and the name is worked out when
    read. `personIdOf_`: the id of a row, an id, or a name that is exactly one person's; '' otherwise (a name nobody or two people have stays
@@ -297,7 +256,7 @@ function lessonForViewerPure_(ls, as) {
   if (!ls || ITEM_CELL_KINDS.lessons.viewers.sees.indexOf(as) < 0) return null;
   const o = JSON.parse(JSON.stringify(lessonFlatPure_(ls)));
   if (as === 'child' || as === 'tutor' || (as === 'learner' && S(ls.payerId) !== S(ls.learnerId))) LESSON_MONEY.forEach(k => { delete o[k]; });
-  if (as !== 'admin') delete o.paid;
+  delete o.paid; /* no payment status (owner, Mark 1); the tick stays stored */
   if (as !== 'tutor' && as !== 'admin') { delete o.tutorPayPence; delete o.seatPayPence; }
   if (!lessonOursPure_(ls)) LESSON_MONEY.concat(['tutorPayPence', 'seatPayPence']).forEach(k => { delete o[k]; });
   return o;

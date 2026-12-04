@@ -7,10 +7,6 @@
   "roles": "signedIn",
   "handler": "itemSave_"
  },
- "favourite:save": {
-  "roles": "signedIn",
-  "handler": "itemSave_"
- },
  "answer:save": {
   "roles": "signedIn",
   "handler": "postSaveAnswers_"
@@ -102,22 +98,6 @@
  "workfile:delete": {
   "roles": "signedIn",
   "handler": "postWorkFile_"
- },
- "push:read": {
-  "roles": "signedIn",
-  "handler": "pushAction_"
- },
- "push:save": {
-  "roles": "signedIn",
-  "handler": "pushAction_"
- },
- "push:delete": {
-  "roles": "signedIn",
-  "handler": "pushAction_"
- },
- "pushsetting:save": {
-  "roles": "signedIn",
-  "handler": "pushAction_"
  },
  "room:save": {
   "roles": "signedIn",

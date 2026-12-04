@@ -12,7 +12,7 @@ const every_ = i => { if (!i) return null; const n = Math.floor(+i.every); if (n
   const L = TICK_CYCLE.length || 1, r = String(i.repeat || '').toLowerCase(); if (r === '8h' || i.again === true) return 1; if (r === 'daily') return L; if (r === 'weekly') return 7 * L; /* because: site.holds+persons (each person's thing, its words and time) */
   const R = String(i.rrule || '').toUpperCase(), f = /FREQ=(HOURLY|DAILY|WEEKLY)/.exec(R), k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
   return f && !/BYDAY|UNTIL|COUNT/.test(R) && !i.learners && !i.tutorId ? ({ HOURLY: 1, DAILY: L, WEEKLY: 7 * L })[f[1]] * k : null; }; /* because: site.holds+persons (each person's thing, its words and time) */
-const tickRep_ = i => !!i && (i.repeat === '8h' || Math.floor(+i.every) >= 1);
+const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). because: should.once */
 /* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the keeper's is the id 'keeper', his three equal parts from
    00:00 (owner, 4 Dec: every person's day starts at 00:00) in SHARED_SETTINGS.keeperDay, derived by tools/keeper-day.js; backend job keeper-day-3dec), never in code: tickCycleSet_ reads them from the cell wherever it is read, the same for every person.
    None chosen: one part a day, from midnight. A thing done again and again (`8h`) is due once in each part. */

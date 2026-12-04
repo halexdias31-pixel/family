@@ -184,7 +184,7 @@ const TAB = {
      few words to find a photograph by — see SCHEMA.facts. */
   posts: 'posts', post_votes: 'post_votes',
   post_reactions: 'post_reactions', post_comments: 'post_comments',
-  /* Phone notifications (492) — see SCHEMA.push_tokens and push.gs. */
+  /* Phone notifications (492): switched off (owner, Mark 1); the rows stay stored. */
   push_tokens: 'push_tokens',
   family: 'family',
   /* THE LIBRARY'S PRIVATE HALF (397) — read a row at a time by `libContent_`, never through `read()`: see LIB_FILES. */

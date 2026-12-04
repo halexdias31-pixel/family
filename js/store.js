@@ -8,10 +8,10 @@ try { USER = JSON.parse(localStorage.getItem('familyUser') || 'null'); } catch (
 const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else { localStorage.removeItem('familyUser'); localStorage.removeItem('familyLast'); } } catch (e) { /* no storage: this visit only */ } };
 /* ONE LOADER (site.form, owner 4 Dec): every thing the device asks for (the payload, a question's words, a Library chapter, a kind's rows, a
    thing sent) comes through get_, and nothing else fetches (tools/checks/one-loader.js). ONE ERROR PATH: a failed ask answers null and marks
-   STORE.said, so the screen stays as it was and the reply pill says why; OFFLINE THE SAME WAY: with no signal the last loaded payload is the
-   screen, read only, and the reply pill says offline. (pills) because: site.form */
+   STORE.said, so the screen stays as it was and the reply pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
+   copy is kept). (pills) because: site.form */
 const STORE = { said: null };
-const get_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = typeof navigator === 'object' && navigator.onLine === false ? { w: 'offline' } : { w: 'not-loaded' }; return null; });
+const get_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = typeof navigator === 'object' && navigator.onLine === false ? { w: 'no-connection' } : { w: 'not-loaded' }; return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a thing. */
 const keep_ = (k, v) => { DATA[k] = v; return v; };
 /* MAY THIS ROLE DO IT: its permissions row, else admin only. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
@@ -44,7 +44,7 @@ function api(body) {
 }
 function apiSend_(body) {
   if (guestUnkept_(body)) return Promise.resolve({ ok: true, kept: false });
-  if (typeof navigator === 'object' && navigator.onLine === false) { STORE.said = { w: 'offline' }; return Promise.resolve({ error: sayRaw_({ w: 'offline' }) }); } /* read only offline. (pills) because: site.form */
+  if (typeof navigator === 'object' && navigator.onLine === false) { STORE.said = { w: 'no-connection' }; return Promise.resolve({ error: sayRaw_({ w: 'no-connection' }) }); } /* (pills) because: site.form */
   const b = Object.assign({}, body);
   if (!b.token && USER && USER.token) b.token = USER.token;
   return get_(API, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(d => {
@@ -71,9 +71,8 @@ function load() {
   return Promise.all([got, perms]).then(([d, p]) => {
     const permissions = (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
     if (payloadNotMine_(d)) sessionEnded_();
-    /* NOT LOADED: the last payload this device loaded (offline), else the screen as it was. (pills) because: site.form */
-    if (!d) { let last = null; try { last = JSON.parse(localStorage.getItem('familyLast') || 'null'); } catch (e) { /* none kept */ } d = last; if (!STORE.said) STORE.said = { w: 'offline' }; }
-    else try { localStorage.setItem('familyLast', JSON.stringify(d)); } catch (e) { /* too large or no storage: this visit only */ }
+    /* NOT LOADED: the screen as it was, and the pill says "No connection" (no offline copy, owner, Mark 1). (pills) because: site.form */
+    if (!d && !STORE.said) STORE.said = { w: 'no-connection' };
     if (!d && Object.keys(DATA).length) { paint(); return; }
     DATA = Object.assign({}, d || {}, { permissions: p ? permissions : DATA.permissions || permissions });
     window.PAYLOAD_IN = true;

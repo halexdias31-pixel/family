@@ -306,7 +306,7 @@ function postVerifyLogin_(body, action, began) {
       : t0.rows.filter(x => norm(x.email) === m).length;
     return jsonOut({ success: false, probe: true, known: n > 0 });
   }
-  /* ---------- AN E-MAIL ADDRESS AND A PIN, AND NOTHING ELSE § */
+  /* ---------- A HANDLE AND A PIN, AND NOTHING ELSE (owner, Mark 1) */
   /* A LEADING `@` IS DROPPED, because every card on the site prints a handle as `@halex_kind42`
      and that is what somebody copies. No address starts with one, so nothing else changes. */
   const mail = norm(body.email || body.name).replace(/^@+/, '');
@@ -319,6 +319,8 @@ function postVerifyLogin_(body, action, began) {
     let byHandle = handleRows_(t0.rows, body.email || body.name);
     const old = byHandle.length ? [] : handleWasRows_(t0.rows, body.email || body.name);
     if (old.length) byHandle = old;
+    /* A CHILD DOES NOT SIGN IN ALONE, FOR NOW (owner, Mark 1). */
+    if (byHandle.length === 1 && isChild_(byHandle[0])) return jsonOut({ success: false, why: 'child', error: text_('msg-child-not-alone') });
     if (byHandle.length === 1) return signInRow_(t0, byHandle[0], body, 'handle',
       old.length ? handleWasEntry_(byHandle[0], body.email || body.name) : '');
     if (byHandle.length > 1) {
@@ -329,13 +331,8 @@ function postVerifyLogin_(body, action, began) {
       /* NO EXAMPLE HANDLE (342): § */
       error: text_('msg-sign-in-with-the-email-on') });
   }
-  const hits = t0.rows.filter(x => norm(x.email) === mail);
-  if (hits.length > 1) {
-    return refuse_('err-email-on-many', 'many-accounts');
-  }
-  const r = hits[0] || null;
-  if (!r) return refuse_('err-no-such-email', 'no-such-email');
-  return signInRow_(t0, r, body);
+  /* HANDLE AND PIN ONLY (owner, Mark 1): an email address does not sign in. */
+  return jsonOut({ success: false, why: 'handle-only', error: text_('msg-sign-in-with-handle') });
 }
 
 /* THE EMAIL `postForgotPin_` sends: to the account's own address with a sign-in link, or to the owner to pass on. */

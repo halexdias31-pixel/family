@@ -2,7 +2,7 @@
 /* ---------- from js/core.js ---------- */
 const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* THE LANGUAGE A PERSON READS (persons: each reads best in their own): a signed-in person's record's `language` (chosen in their own
-   settings, js/shell.js langPart_), else what a guest chose on this device, else the browser's (navigator.languages), else English; only a
+   settings, no switch on screen, owner Mark 1), else what a guest chose on this device, else the browser's (navigator.languages), else English; only a
    language the site has words in (WORDS_LANG, built by tools/words-lang.js). <html lang> follows it. because: word:reads */
 let langAt_ = null, langPick_ = '';
 function lang_() {
@@ -104,9 +104,8 @@ const fmtDmy_ = v => { /* choices:format */
   const d = dateOf_(s);
   return d ? fmtDmy_(d) : s;
 };
-/* ONE LENGTH OF TIME: whole minutes, "120 min". ONE RUN OF DAYS: two days with an en dash between. because: should.word */
+/* ONE LENGTH OF TIME: whole minutes, "120 min". because: should.word */
 const fmtMins_ = n => Math.round(Number(n) || 0) + ' min';
-const fmtRange_ = (a, b) => fmtDmy_(a) + ' \u2013 ' + fmtDmy_(b);
 function fmtDate_(v, style, b) {
   if (style === 'time') return fmtTime_(v);
   if (style === 'day') return fmtDay_(v);
