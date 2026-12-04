@@ -24,6 +24,8 @@ function run(broken) {
     ['person', { person_id: 'P-L', first_name: 'Lea', last_name: 'Rner', role: 'child', lessons: JSON.stringify({ v: 1, lessons: [ls] }) }]];
   B.tabs.items = B.sheet('items', [['id', 'kind', 'data_1']].concat(people.map(([k, p]) => [p.person_id, k, JSON.stringify(p)])));
   B.tabs.items.getParent = () => B.ss;
+  B.tabs.things = B.sheet('things', B.tabs.items.v.map((r, i) => (i ? [r[0], r[1], '', '', '', '', r[2]] : ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields']))); /* the store reads things only (4 Dec) */
+  B.tabs.things.getParent = () => B.ss;
   ctx.findSheet_ = at => B.tabs[at.names[0]] || null;
   ctx.jsonOut = o => o;
   ctx.isOwner_ = r => !!r && String(r.person_id) === 'P-K';

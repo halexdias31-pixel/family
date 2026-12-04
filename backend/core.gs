@@ -76,7 +76,7 @@ function storeCellOut_(v) {
   const base = new Date(1899, 11, 30), mid = new Date(v.getFullYear(), v.getMonth(), v.getDate());
   return { $d: Math.round((mid - base) / 864e5) + (v - mid) / 864e5 };
 }
-/* AN EVENT KIND'S ROWS ARE IN THE EVENTS TAB ({at, who, kind, what, item, data}), the old row whole in `data`; an item kind's in `data_1`. */
+/* AN EVENT KIND'S ROWS ARE IN THE EVENTS TAB ({at, who, kind, what, item, data}), the old row whole in `data`; an item kind's in the things tab (store-things.gs). */
 const STORE_MARK = '~moved';
 function storeIsEvents_(kinds) { const s = ITEM_STORE_KINDS.kinds[kinds[0]].sheet; return s.to === 'events' ? s : null; }
 /* ---------- ONLY THE ROWS A REQUEST ASKS FOR (17 Nov): the items and events tabs are read as their `kind` column first, */
@@ -115,9 +115,9 @@ function storeImg_(tab, kinds) {
   return img;
 }
 function storeRead_(name, kinds) {
-  const ev = storeIsEvents_(kinds), th = !ev && thingsOn_(kinds), col = ev ? 'data' : 'data_1';
-  /* A KIND WHOSE MOVE IS PROVEN IS READ FROM THINGS (things.gs), its row's fields joined back from its parts. */
-  const it = storeImg_(ev ? TAB.events_log : th ? TAB.things : TAB.items, kinds);
+  const ev = storeIsEvents_(kinds), th = !ev, col = 'data';
+  /* EVERY ITEM KIND IS READ FROM THINGS (owner, 4 Dec: every move proven; the items tab is no longer read here), its fields joined back from its parts. */
+  const it = storeImg_(ev ? TAB.events_log : TAB.things, kinds);
   const dOf = r => { if (th) return thingFields_(thingShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
   const all = it.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1);
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
@@ -156,13 +156,9 @@ function storeSave_(t, row, fields) {
     it.headers.forEach((h, c) => { if (h) fresh[h] = v[c]; });
     d = thingFields_(thingShape_(S(fresh.kind)), fresh);
     fields.forEach(h => { d[h] = storeCellOut_(row[h]); });
-  } else if (fields && !ev) {
-    try { d = JSON.parse(S(it.sheet.getRange(row._item._row, it.headers.indexOf('data_1') + 1).getValue()) || '{}'); } catch (err) { d = {}; }
-    fields.forEach(h => { d[h] = storeCellOut_(row[h]); });
   } else t.headers.forEach(h => { if (row[h] !== undefined) d[h] = storeCellOut_(row[h]); });
   if (th) { thingPut_(it, row._item, S(row._item.kind), d); return; }
   const data = JSON.stringify(d);
-  if (!ev) { setCell(it, row._item, 'data_1', data); return; }
   setCells(it, row._item, { at: row[ev.at] ?? '', who: row[ev.who] ?? '', what: ev.what ? row[ev.what] ?? '' : '', item: ev.item ? row[ev.item] ?? '' : '', data: data });
 }
 function storeAdd_(t, obj) {
@@ -173,7 +169,7 @@ function storeAdd_(t, obj) {
   /* AN ID ALREADY IN THINGS IS NOT ADDED AGAIN (one row per id). because: site.holds+should.once (each fact in one place) */
   if (t.moved.th && id && t.rows.some(r => r._item && S(r._item.kind) === kind && S(r._item.id) === id)) throw new Error('that ' + kind + ' is already kept');
   const item = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
-                          : addRow(t.moved.items, t.moved.th ? { id: id, kind: kind, fields: '{}' } : { id: id, kind: kind, data_1: '{}' });
+                          : addRow(t.moved.items, { id: id, kind: kind, fields: '{}' });
   /* AND THE IMAGE KNOWS THE NEW ROW, so a read of that kind later in this request finds it. */
   if (item && t.moved.items.kindOf) { t.moved.items.kindOf[item._row - 2] = S(item.kind); t.moved.items.loaded[item._row] = item; }
   /* A NEW ROW HAS EVERY COLUMN, blank where not given, as an appended sheet row has. */
@@ -192,7 +188,7 @@ function storeSchema_(name, cols) {
   if (!t.moved) return 'moved, but the items tab has none of it yet';
   const mark = (t.moved.marks || [])[0];
   if (!mark) return 'moved, with no marker row: run the migration for it';
-  const col = t.moved.ev ? 'data' : 'data_1';
+  const col = 'data';
   let d = {};
   if (t.moved.th) d = thingFields_(thingShape_(S(mark.kind)), mark);
   else try { d = JSON.parse(S(mark[col]) || '{}'); } catch (err) { d = {}; }

@@ -23,8 +23,10 @@ function world(people) {
   const ctx = load({ at: true, console: { log() {}, warn() {}, error() {} }, google: { Utilities, PropertiesService, LockService } }), B = book();
   B.tabs.items = B.sheet('items', [['id', 'kind', 'data_1']].concat(people.map(p => [p.person_id, 'person', JSON.stringify(p)])));
   B.tabs.items.getParent = () => B.ss;
+  B.tabs.things = B.sheet('things', B.tabs.items.v.map((r, i) => (i ? [r[0], r[1], '', '', '', '', r[2]] : ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields']))); /* the store reads things only (4 Dec) */
+  B.tabs.things.getParent = () => B.ss;
   ctx.findSheet_ = at => B.tabs[at.names[0]] || null;
-  const row = id => JSON.parse(B.tabs.items.v.find(x => x[0] === id)[2]);
+  const row = id => { const r = B.tabs.things.v.find(x => x[0] === id); return ctx.thingFields_(ctx.$('thingShape_')(String(r[1])), { kind: r[1], words: r[2], goal: r[3], set: r[4], time: r[5], fields: r[6] }); };
   const t = () => { ctx.clearCache(); return ctx.read(ctx.$('TAB').people); };
   const r = id => t().rows.find(x => x.person_id === id);
   const signIn = (id, pin) => { const tt = t(); return ctx.authCheckPin_(tt, tt.rows.find(x => x.person_id === id), pin); };
