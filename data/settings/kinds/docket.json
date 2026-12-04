@@ -11,6 +11,9 @@
   {"name":"dk-mk","kinds":["docket-line"],"icon":"join","label":"Make it a lesson","cls":"dk-mklesson","audience":["grownUp"],"data":{"at":"at"}}
  ],
  "facets": [
+  {"field":"dkPart","label":"dk-day-part","read":{"by":"fn","col":"dkFacets_.part"},"sort_order":20.741,"because":"persons","note":"owner, 4 Dec: the Docket narrows by the part of the day an item starts in","active":true},
+  {"field":"dkSort","label":"what-sort","read":{"by":"fn","col":"dkFacets_.sort"},"sort_order":20.742,"because":"persons","note":"owner, 4 Dec: at a time, again and again, or once","active":true},
+  {"field":"dkDone","label":"done","read":{"by":"fn","col":"dkFacets_.done"},"sort_order":20.743,"because":"persons","note":"owner, 4 Dec: done or not done now","active":true},
   {"field": "toolName", "label": "which-tool", "read": {"by": "fn", "col": "toolNameOf_", "choose": true}, "sort_order": 20.4, "note": "under Tools (owner, 20 Nov): each tool its own tag — a widget by its name, any other kind there by its label (Docket, Foods); asked however lopsided", "active": true}
  ],
  "shape": "Card",
@@ -306,7 +309,7 @@
   "facets": [
    "forLabel",
    "kindLabel",
-   "toolName"
+   "toolName", "dkPart", "dkSort", "dkDone"
   ]
  },
  "audience": ["signedIn"],

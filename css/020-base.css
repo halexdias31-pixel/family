@@ -74,7 +74,9 @@ button, a[href] { cursor: pointer;
 
 /* STATE: a thing that may not be pressed yet is the text colour. because: persons (smallest difference a person still sees clearly) */
 /* CHOSEN, OR SAID DONE: the pill filled; every other pill is not (form). because: site.form */
-[aria-pressed="true"] { background: var(--act); color: var(--bg); border-color: var(--act); }
+[aria-pressed="true"], [data-done] { background: var(--act); color: var(--bg); border-color: var(--act); }
+/* MARKS GOT: the reply pill filled as far as the marks got (owner, 4 Dec: "2 of 3"). because: site.form */
+[data-got] { background: linear-gradient(to right, var(--act) var(--got), var(--bg) var(--got)); color: inherit; }
 button:disabled, [aria-disabled="true"] { color: var(--act); cursor: default; }
 
 /* FOCUS: a ring of the action colour, only for the keyboard. because: world:standards */

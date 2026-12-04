@@ -97,7 +97,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     if (sz != null) { sizes.add(sz); if (!BASE.test(sz)) say(r, 'not the base size', d); }
     if (!r.sel.split(',').some(x => TAP.test(x.trim()))) return;
     /* A CHOICE IS A PILL (owner, 2 Dec): its edge is the thin edge line (--hair, --edge); only the chosen pill is filled. because: word:clearly+word:covers */
-    const chosen = r.sel.split(',').every(x => /\[aria-pressed="true"\]|\[data-do="unfilter"\]/.test(x));
+    const chosen = r.sel.split(',').every(x => /\[aria-pressed="true"\]|\[data-do="unfilter"\]|\[data-done\]/.test(x)); /* done is the whole pill filled too (owner, 4 Dec) */
     if (/^background(-color|-image)?$/.test(d.p) && !/^(none|transparent|inherit)$/.test(d.v) && !(chosen && d.v === 'var(--act)')) say(r, 'fill on a tappable', d);
     if (/^border(-(top|right|bottom|left|width|style))?$/.test(d.p) && !/^(0|none|var\(--hair\) solid var\(--edge\))$/.test(d.v)) say(r, 'border on a tappable', d);
   }));

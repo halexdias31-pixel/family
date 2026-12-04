@@ -25,7 +25,7 @@ function questionItemsNow_(all) {
       kind: 'question',
       /* "Q5b" IS THE NAME AND THE PAPER IS THE SUBTITLE. A list of parts all called
          "Paper 31: Statistics — June 2022" is a list nobody can read down. */
-      name: 'Q' + r.q + qPartName_(r.part),
+      name: String(r.q) + qPartName_(r.part), /* LEVEL NAMES NEVER SHOWN (owner, 4 Dec): "14", never "Q14". because: should.now */
       key: 'q:' + r.id,
       /* NOT READY (tools/validate-questions.js `broken`): only an admin is offered it (`qOffered_`), and it says so */
       sub: (typeof qStatus_ === 'function' && qStatus_(r) === 'broken' ? 'Not ready \u00b7 ' : '') + (r.name || ''),

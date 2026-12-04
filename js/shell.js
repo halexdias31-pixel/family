@@ -67,7 +67,9 @@ const schoolOwn_ = (f, x) => { const all = schoolWords_(x), exams = all.filter(v
   const st = [...new Set(all.filter(v => schoolSense_(v) === 'stage').concat(...exams.map(examStages_)))];
   return chosen.length ? st.filter(v => chosen.some(e => examStages_(e).indexOf(v) !== -1)) : st; };
 /* A KIND'S NAME, ONE CASING: the kind's label (else its key) in sentence case, wherever it is said. because: word:word (the site uses each word in one sense only) */
-const kindSay_ = x => { const s = String(kindOf_(x).label || x.kind || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+/* A RECORD NAMED FOR A PERSON IS REACHED THROUGH THAT PERSON (owner, 4 Dec: no Answers menu or kind row; teachers and carers reach a learner's
+   answers through the learner): a kind whose rows are `named` (kinds.json answer `rows.named`) says, where a kind is said, the person it is of. because: persons */
+const kindSay_ = x => { const n = ((KINDS_()[x && x.kind] || {}).rows || {}).named; if (n && x[n.as]) return String(x[n.as]); const s = String(kindOf_(x).label || x.kind || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
 /* THE FIRST CHOICE IS WHAT A THING IS FOR (owner, 3 Dec: "what fact derives this layout?"). persons: a person acts for an end, and a thing
    belongs with the end it was made for; should names the ends the site serves (to know, to do again and again, to teach). So the first
    row is those ends, each said in should's own words (tools/kinds.js endSay), and each kind is found inside its end: Library and Questions
@@ -104,14 +106,20 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
     return j && j.kind === x.kind && x[j.by] != null && on.has(x.kind + '\u0000' + x[j.by]); })); };
 /* EVERY CHOICE IS ADDED, NONE TAKEN BACK BUT BY THE PERSON (should+form): a person may choose more than one value of a kind, each its own pill
    on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should.still+site.form */
-const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
+/* DOESN'T MATTER (owner, 4 Dec: in every facet row): a choice that the facet does not matter keeps every thing, and that facet is not asked again. because: should.still (never choose for them) */
+const ANY_ = '\u2217';
+const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   return items.filter(x => [...by].every(([fd, vs]) => facetOwn_(facetDef_(fd), x).some(v => vs.has(spellKey_(v))))); };
 /* THE OTHER VALUES OF A KIND ALREADY CHOSEN stay offered, so more can be added. because: should.still+site.form */
-const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flatMap(fd => { const f = facetDef_(fd); if (!f || fd === 'kindLabel') return []; /* the first row is the ends: one end at a time (form: rows by end). because: site.form */
+const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flatMap(fd => { const f = facetDef_(fd); if (!f || fd === 'kindLabel' || STUFF.filters.some(x => x.field === fd && x.value === ANY_)) return []; /* the first row is the ends: one end at a time (form: rows by end). because: site.form */
   const had = new Set(STUFF.filters.map(x => spellKey_(x.value)).concat((but || []).map(spellKey_))); /* a value said once on the screen. because: should.now (show only what a person needs now; fewest things) */
   const held = kept_(all, fd), at = answerEnds_(held, f).at; /* ONE ORDER (rowOf_): the values still offered stand as any row does. because: should.now+persons */
   return rowOf_(fd, facetValues(held, f).filter(v => !had.has(spellKey_(v))), spellKey_, v => chipName_(all, f, v), shareOf_(f, held)).some.map(v => ({ end: at.has(spellKey_(v)) ? at.get(spellKey_(v)) : (ITEM_KINDS.ends || []).length, html: filterPill_(all, f, v) })); });
-const filterPill_ = (all, f, v) => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>';
+const anyPill_ = f => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + ANY_ + '">' + esc(text_('doesnt-matter')) + '</button>';
+/* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose things are all questions the person has answered is filled too. because: site.form+should.true */
+const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'kindLabel') return false; const k = spellKey_(v);
+  const xs = kept_(all).filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && LEARN.tried[learnWire_(x)]); };
+const filterPill_ = (all, f, v) => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '"' + (doneUnder_(all, f, v) ? ' data-done' : '') + '>' + esc(chipName_(all, f, v)) + '</button>';
 /* THE NEXT CHOICES (form): one row, the pills in should's order of their ends (the next narrowing choices, then the values of a chosen
    facet still to add: pills a person can choose). because: site.form */
 /* TWO PILLS OF ONE NAME IN THE ROW (a subject and a topic both "Chemistry", two papers both "Paper 3 — June 2019"): a person cannot tell them
@@ -122,7 +130,8 @@ function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => ((KINDS_(
 const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
 function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? nextFacets(items) : [];
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
-  next.forEach(g => g.forEach(({ facet, values }) => rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some.forEach(v => put(g.end, filterPill_(all, facet, v)))));
+  const putAny = (e, facet) => (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); /* one per facet, after its values: its place says which. because: should.still */
+  next.forEach(g => g.forEach(({ facet, values }) => { rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some.forEach(v => put(g.end, filterPill_(all, facet, v))); if (facet.field !== 'kindLabel' && facet.field !== 'kindEnd') putAny(g.end, facet); }));
   if (!listed) moreOf_(all, next.flatMap(g => g.flatMap(c => c.values))).forEach(m => put(m.end, m.html));
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
      person may see is a pill, empty or not. because: persons+site.form */
@@ -169,7 +178,7 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
   return fields.map(draw).join('') + ans + (done ? after.filter(f => x[f] != null && x[f] !== '' && sees_(x, f)).map(draw).join('') : ''); }; /* because: site.form */
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
-const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
+const chipName_ = (all, f, v) => { if (v === ANY_) return text_('doesnt-matter'); if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
   return ns.length === 1 ? ns[0] : v; };
 /* EACH VALUE'S PROPER NAMES, read once per list and field (one pass, not one per pill: a row of three thousand papers). because: persons (noticing takes time) */
 const CHIP_NAMES_ = new WeakMap();

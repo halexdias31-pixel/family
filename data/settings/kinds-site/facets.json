@@ -263,14 +263,14 @@
    "by": "fn",
    "col": "itemYear_"
   },
-  "sort_order": 130,
+  "sort_order": 129.6,
   "note": "the year of the sitting, else the year a bout was fought (one Year since step 9, 22 Nov: boutYear merged in), newest first",
   "active": true
  },
  {
   "field": "examMonth",
   "label": "month",
-  "sort_order": 132,
+  "sort_order": 129.5,
   "note": "May, June, November — the month and never the season; any item's own date too (a 5-a-day's); a bout's month too (boutMonth merged in, step 9)",
   "active": true
  },
@@ -288,7 +288,7 @@
  {
   "field": "paperId",
   "label": "paper",
-  "sort_order": 140,
+  "sort_order": 129.4,
   "note": "the id decides who answers; the document's name is what is said, shortened against the names beside it",
   "active": true
  },

@@ -21,7 +21,7 @@
      endmark, apostrophe              sentences of those novels: the end mark taken off ("sentence|mark|name"), or a contraction's
                                       apostrophe taken off ("sentence|word")
      objectives, passages             the GCSE English language assessment objectives (AO1–AO9, as printed) and 10 passages a stage of
-                                      those novels (KS1 30–60 words … KS4 180–280), "title¦passage": the tutor-marked tasks' material
+                                      those novels (KS1 30–60 words … KS4 180–280), "title¦passage": the open tasks' material
      contract                         every example word with an apostrophe of a row about contractions, as "word|full" (n't is not, 'll will,
                                       's is, 're are, 've have, 'd would, 'm am; the full form's first word must be one of the 2,000 commonest words)
    Run by tools/build.js (generators). because: word:derive (least work: code does it, not a person) */
@@ -270,23 +270,23 @@ function templates(o) {
   if (ap.length) T.push({ id: 'en-apostrophe', answer_type: 'short', marks: 1, vars: { i: [0, ap.length - 1] },
     let: { s: "pick(i, '" + ap.map(x => x[0]).join('|') + "')", w: "pick(i, '" + ap.map(x => x[1]).join('|') + "')" },
     text: 'One word in this sentence is missing its apostrophe. Write that word correctly. {s}', key: '{w}', typed: ['{w}'], wrong: '{tight(w)}' });
-  /* TUTOR-MARKED TASKS (owner, 30 Nov: open answers marked by the tutor): the statement's own words are the task (`stmt`), a passage of its stage the
+  /* OPEN TASKS, MARKED BY NO ONE (owner, 4 Dec: nothing is marked by a tutor or by AI; only code marks): asked, then the scheme shown for the person to compare; the statement's own words are the task (`stmt`), a passage of its stage the
      material, the scheme the statement and, at KS4/GCSE, the GCSE objectives of its kind (reading AO1–AO4, writing AO5–AO6, spoken AO7–AO9) */
   const P = o.passages, AO = o.objectives, KS = Object.keys(P), list = (k, f) => "'" + P[k].map(x => x.split('¦')[f]).join('|') + "'",
     sel = (k, f) => 'pick(i, ' + KS.slice(0, -1).map(n => 'ks == ' + n + ' ? ' + list(n, f) + ' : ').join('') + list(KS[KS.length - 1], f) + ')';
   const aos = ks => ks.map(k => k + ': ' + AO[k]).join(' ');
   const task = (id, text, kinds, type) => T.push({ id, answer_type: type || 'essay', marks: 6, stmt: true, scheme: true, vars: { i: [0, 9] },
     let: { title: sel(0, 0), p: sel(0, 1), ao: "ks == 4 ? ' Assessment objectives: " + aos(kinds) + "' : ''" },
-    text, key: 'Marked by the tutor against the statement this task practises: {stmt}.{ao}' });
+    text, key: 'Compare your answer with the statement this task practises: {stmt}.{ao}' });
   if (KS.every(k => P[k].length === 10)) {
     task('en-task-read', 'Read this passage from {title}: “{p}” Your task: {stmt}.', ['AO1', 'AO2', 'AO3', 'AO4']);
     task('en-task-write', 'Your writing task: {stmt}. Use this passage from {title} as your starting point: “{p}”', ['AO5', 'AO6']);
-    task('en-task-speak', 'Spoken task (say it aloud to your tutor, or record it): {stmt}. Starting point, a passage from {title}: “{p}”', ['AO7', 'AO8', 'AO9']);
+    task('en-task-speak', 'Spoken task (say it aloud, or record it): {stmt}. Starting point, a passage from {title}: “{p}”', ['AO7', 'AO8', 'AO9']);
   }
   const hw = o.endmark.map(x => x.split('|')).filter(x => x[0].split(' ').length <= 10).slice(0, 10);
   if (hw.length) T.push({ id: 'en-copy-draw', answer_type: 'drawing', marks: 2, stmt: true, scheme: true, vars: { i: [0, hw.length - 1] },
     let: { s: "pick(i, '" + hw.map(x => x[0] + x[1]).join('|') + "')" },
-    text: 'Handwriting: copy this sentence on the pad, in your best handwriting. “{s}”', key: 'Marked by the tutor against the statement this task practises: {stmt}.' });
+    text: 'Handwriting: copy this sentence on the pad, in your best handwriting. “{s}”', key: 'Compare your answer with the statement this task practises: {stmt}.' });
   const g = o.terms.map(x => x.split('|'));
   if (g.length) T.push({ id: 'en-term', answer_type: 'short', marks: 1, vars: { i: [0, g.length - 1] },
     let: { t: "pick(i, '" + g.map(x => x[0].split('/')[0]).join('|') + "')", c: "pick(i, '" + g.map(x => x[1].replace(/\|/g, '/')).join('|') + "')",

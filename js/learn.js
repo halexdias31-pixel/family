@@ -14,7 +14,10 @@ function learnLoad_() {
   if (LEARN.asked || !f) return;
   LEARN.asked = true;
   learnGet_(f).then(ix => {
-    LEARN.index = ix || null;
+    /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: the funnel ended at 0 questions after 12 taps; a fetch lost under load left
+       LEARN.asked set and the index null for the whole visit, so no question ever showed): a short wait, then the next paint asks again. because: should.now */
+    if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { LEARN.asked = false; paint(); }, 2000); return; }
+    LEARN.index = ix;
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
       if (k && Array.isArray(rows)) LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); })));
@@ -46,7 +49,8 @@ function learnRows_() {
 }
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
-const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return learnGet_(f).then(d => d || learnGet_(f)).then(d => { LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
+/* A SLICE THAT DID NOT COME is not kept as empty: after a wait it is wanted again (the same lost fetch as the index's). because: should.now */
+const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return learnGet_(f).then(d => d || learnGet_(f)).then(d => { if (d) LEARN.slices[i] = d; else { LEARN.slices[i] = { rows: [] }; LEARN.miss = LEARN.miss || {}; if ((LEARN.miss[i] = (LEARN.miss[i] || 0) + 1) < 4) setTimeout(() => { delete LEARN.slices[i]; paint(); }, 4000); } return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 function learnWant_(items) {
   const ix = LEARN.index;
@@ -97,7 +101,7 @@ function learnHtml_(h) {
   return t.innerHTML;
 }
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers (the payload's `submissions.mine`, by the same key) stand as
-   answered on their cards, each once a visit, so a wrong one is asked again when Next comes round and a right one is not asked as new. because: should.grow, true-now */
+   answered on their cards, each once a visit, right or wrong, it stays answered: nothing is asked again unless the person forgets it. because: should.grow, true-now */
 LEARN.seeded = new Set();
 function learnSeed_() {
   const m = ((DATA || {}).submissions || {}).mine || {};
@@ -233,18 +237,23 @@ function learnAnswerPart_(x) {
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (a false thing shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t], k = ' data-k="' + esc(t) + '"';
-  const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: keeper (the site checks by marks a person can read) */
-  if (!tr) return '<div class="ans">' + learnPad_(x, t) + '<p>' + (long ? '<textarea class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '>') + '</p>' /* the figure drawn on first, as the paper has it (form) */
+  if (!tr) return '<div class="ans">' + learnPad_(x, t) + '<p>' + '<textarea class="ans-box" rows="1" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></textarea>' /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */ + '</p>' /* the figure drawn on first, as the paper has it (form) */
     + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button></p></div>'; /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p class="chips" data-toggles><button type="button" data-do="answer-forget"' + k + ' aria-pressed="true" title="' + esc(text_('forget-it')) + '">' + (ok == null ? esc(text_('cant-mark-yet')) : esc(statusWord_(ok ? 'right' : 'wrong'))) + '</button></p>' + learnCriteriaHtml_(x, tr) + '</div>'
+  return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p class="chips" data-toggles><button type="button" data-do="answer-forget"' + k + ' ' + learnGotAttr_(x, tr, ok) + ' title="' + esc(text_('forget-it')) + '">' + esc(learnGotSay_(x, tr, ok)) + '</button></p>' + learnCriteriaHtml_(x, tr) + '</div>'
     + (x[A.key] == null ? '' : '<div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'); /* the key shown once answered. because: should.grow */
 }
+/* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
+   question without marks says right or wrong, filled; one no code can mark says so. because: site.form+keeper */
+const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
+  if (C) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
+const learnGotSay_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? text_('got-of', G) : ok == null ? text_('cant-mark-yet') : statusWord_(ok ? 'right' : 'wrong'); };
+const learnGotAttr_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return !G || G.got >= G.of ? ' aria-pressed="true"' : ' aria-pressed="true" data-got style="--got:' + Math.round(100 * G.got / G.of) + '%"'; };
 /* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: keeper */
 function learnCriteriaHtml_(x, tr) {
   const C = tr.given && learnCriteria_(x, tr.given);
   if (!C) return '';
-  return '<p>' + esc(text_('marks-of', { got: C.marks, of: C.of })) + '</p>' + (C.met.length ? '<p>' + esc(text_('points-met')) + '</p><ul>' + C.met.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '');
+  return (C.met.length ? '<p>' + esc(text_('points-met')) + '</p><ul>' + C.met.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '');
 }
 /* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: should.grow */
 function learnGiven_(el, x) {
@@ -369,11 +378,16 @@ function dkDid_(t) {
   else { const said = text_('dk-did'); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); DK_HOLD[p] = t; }
   paint();
 }
-/* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Ctrl+Enter in a box of
-   lines); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
+/* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
+   line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
 const LEARN_INK_REST_MS = 1500; /* because: persons (noticing takes time) */
 let learnInkT_ = null;
 const learnSend_ = t => { if (t && typeof DO_ === 'object' && DO_.answer && !LEARN.tried[t]) asked_(() => DO_.answer({ dataset: { k: t } })); };
 function learnInkSoon_(t) { clearTimeout(learnInkT_); learnInkT_ = setTimeout(() => { const b = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'); if (b && b === document.activeElement) return; learnSend_(t); }, LEARN_INK_REST_MS); }
 document.addEventListener('change', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box')) learnSend_(b.dataset.k); });
-document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && (b.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) { e.preventDefault(); learnSend_(b.dataset.k); } });
+document.addEventListener('keydown', e => { const b = e.target; if (b && b.classList && b.classList.contains('ans-box') && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); learnSend_(b.dataset.k); } });
+/* THE DOCKET NARROWS LIKE QUESTIONS (owner, 4 Dec: day part, kind, done or not done): three facets read off each item (kinds.json docket
+   `facets`, read.by fn): the part of the person's day it starts in (their own cycle, DK_CYCLE), what sort it is, and whether it is said done now. because: persons+site.form */
+function dkFacets_(x) { if (!dkListed_(x)) return {}; const H = learnHabit_(x), on = dkEv_(x) ? String(dkOn_(String(x.start).replace('T', ' '))) : '', n = +on.split('/')[1];
+  return { part: n && DK_CYCLE[n - 1] ? text_('dk-from', { at: DK_CYCLE[n - 1] }) : '', sort: text_(dkRep_(x) || x.again ? 'dk-sort-repeat' : dkEv_(x) ? 'dk-sort-event' : 'dk-sort-once'),
+    done: text_(H && LEARN.tried[H.t] ? 'done' : 'not-done') }; }

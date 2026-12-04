@@ -19,7 +19,7 @@
   {"field": "qSub", "label": "sub-part", "read": {"by": "fn", "col": "qSplitOf_.sub"}, "sort_order": 145, "note": "the roman numeral, as the paper prints it", "active": true},
   {"field": "marks", "label": "marks", "because": "site.form", "sort_order": 146, "note": "how many marks, as the paper prints it", "active": true},
   {"field": "needCalc", "label": "calculator", "sort_order": 149, "note": "its own step (owner, R204): Calculator allowed or Non-calculator, so What you need (compasses, the printed sheet) is a step apart", "active": true},
-  {"field": "source", "read": {"by": "fn", "col": "sourceOf_"}, "sort_order": 160, "note": "who made it, read from the row's company: a worksheet maker (Corbettmaths, @family), or a board for its own past paper (owner, 29 Nov: past paper or @family generated); a maker's sheet has no exam board (O3)", "active": true}
+  {"field": "source", "read": {"by": "fn", "col": "sourceOf_"}, "sort_order": 21.9, "because": "should", "note": "ASKED FIRST (owner, 4 Dec: path facets in the order of what splits: source, subject, topic, paper number, month, year, question, part, sub-part, marks); who made it, read from the row's company: a worksheet maker (Corbettmaths, @family), or a board for its own past paper (owner, 29 Nov: past paper or @family generated); a maker's sheet has no exam board (O3)", "active": true}
  ],
  "source": "data/questions.json + data-private + Ledger lib_questions",
  "loader": "js/data.js, js/library.js",
