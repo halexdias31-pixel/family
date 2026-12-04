@@ -70,7 +70,13 @@ function learnWords_(shown) {
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
   /* A FETCH THAT FAILED SAYS NOTHING ABOUT THE WORDS (CI flakes, "no question of Economics opens"; a phone on a bad network): its rows are
      not marked as having come back empty (learnShort_ would hide them for the visit); they are asked again at the next paint. because: should.now */
-  const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); if (items || LEARN.again.has(t)) LEARN.words[t] = (items || {})[t] || {}; else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
+  /* A PAPER'S WORDS KEPT IN THIS BROWSER FOR THIS VERSION OF THE SITE (owner, 4 Dec: a guest waited 4–8 s for a paper's words): asked once, then
+     drawn at once on every later visit until the site changes; a convenience only, never the record. because: should.now */
+  const keyOf = t => 'lw:' + (window.LOAD || '') + ':' + t, keep = (t, w) => { try { localStorage.setItem(keyOf(t), JSON.stringify(w)); } catch (_) { /* none */ } };
+  need.slice().forEach(x => { const t = learnWire_(x); let w = null; try { w = JSON.parse(localStorage.getItem(keyOf(t)) || 'null'); } catch (_) { w = null; }
+    if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
+  if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
+  const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); if (items || LEARN.again.has(t)) { LEARN.words[t] = (items || {})[t] || {}; if (items && items[t]) keep(t, items[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
   const ask = [], gen = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); LEARN.flying.add(t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
