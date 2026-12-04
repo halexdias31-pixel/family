@@ -115,8 +115,10 @@ function storeImg_(tab, kinds) {
   return img;
 }
 function storeRead_(name, kinds) {
-  const ev = storeIsEvents_(kinds), col = ev ? 'data' : 'data_1';
-  const it = storeImg_(ev ? TAB.events_log : TAB.items, kinds);
+  const ev = storeIsEvents_(kinds), th = !ev && thingsOn_(kinds), col = ev ? 'data' : 'data_1';
+  /* A KIND WHOSE MOVE IS PROVEN IS READ FROM THINGS (things.gs), its row's fields joined back from its parts. */
+  const it = storeImg_(ev ? TAB.events_log : th ? TAB.things : TAB.items, kinds);
+  const dOf = r => { if (th) return thingFields_(r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
   const all = it.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1);
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
   /* so a kind whose last row was deleted stays here (never falls back to its stale old tab) and a new row gets every column. */
@@ -125,10 +127,9 @@ function storeRead_(name, kinds) {
   /* else the kind's own kinds.json `sheet.columns` (a kind new to the store, with no old tab: the owner's partners, food, tasks, 17 Nov). */
   const own = kinds.map(k => ITEM_STORE_KINDS.kinds[k].sheet.columns).find(Boolean) || [];
   const headers = (!mine.length && !marks.length) ? ((typeof SCHEMA === 'object' && SCHEMA[name]) || own).slice() : [], rows = [];
-  marks.forEach(r => { let d = {}; try { d = JSON.parse(S(r[col]) || '{}'); } catch (err) { d = {}; } (d._headers || []).forEach(h => { if (h && headers.indexOf(h) < 0) headers.push(h); }); });
+  marks.forEach(r => { const d = dOf(r); (d._headers || []).forEach(h => { if (h && headers.indexOf(h) < 0) headers.push(h); }); });
   mine.forEach((r, i) => {
-    let d = {};
-    try { d = JSON.parse(S(r[col]) || '{}'); } catch (err) { d = {}; }
+    const d = dOf(r);
     /* ITS ROW NUMBER AS THE OLD TAB HAD IT (the migration keeps the order): ids made of `_row` (the shop's) stay the same. */
     const row = { _row: i + 2 };
     /* THE ITEMS ROW BEHIND IT, kept out of sight so no payload carries it. */
@@ -136,17 +137,23 @@ function storeRead_(name, kinds) {
     Object.keys(d).forEach(h => { if (headers.indexOf(h) < 0) headers.push(h); row[h] = storeCell_(d[h]); });
     rows.push(row);
   });
-  return { sheet: it.sheet, headers, rows, moved: { name, kinds, items: it, ev, marks } };
+  return { sheet: it.sheet, headers, rows, moved: { name, kinds, items: it, ev, th, marks } };
 }
 /* `fields` named: only those change, laid over the row AS THE SHEET HOLDS IT NOW (read fresh), so two requests that each */
 /* change a different field of one row (a PIN and an xp) both land, as two cell writes on the old tab did. */
 function storeSave_(t, row, fields) {
-  const it = t.moved.items, ev = t.moved.ev;
+  const it = t.moved.items, ev = t.moved.ev, th = t.moved.th;
   let d = {};
-  if (fields && !ev) {
+  if (fields && th) {
+    const v = it.sheet.getRange(row._item._row, 1, 1, it.headers.length).getValues()[0], fresh = { kind: row._item.kind };
+    it.headers.forEach((h, c) => { if (h) fresh[h] = v[c]; });
+    d = thingFields_(fresh);
+    fields.forEach(h => { d[h] = storeCellOut_(row[h]); });
+  } else if (fields && !ev) {
     try { d = JSON.parse(S(it.sheet.getRange(row._item._row, it.headers.indexOf('data_1') + 1).getValue()) || '{}'); } catch (err) { d = {}; }
     fields.forEach(h => { d[h] = storeCellOut_(row[h]); });
   } else t.headers.forEach(h => { if (row[h] !== undefined) d[h] = storeCellOut_(row[h]); });
+  if (th) { thingPut_(it, row._item, S(row._item.kind), d); return; }
   const data = JSON.stringify(d);
   if (!ev) { setCell(it, row._item, 'data_1', data); return; }
   setCells(it, row._item, { at: row[ev.at] ?? '', who: row[ev.who] ?? '', what: ev.what ? row[ev.what] ?? '' : '', item: ev.item ? row[ev.item] ?? '' : '', data: data });
@@ -157,7 +164,7 @@ function storeAdd_(t, obj) {
   const id = [].concat(sh.id || []).map(c => S(obj[c])).join(':');
   const b = sh.kindBy, kind = kindByHolds_(b, obj) ? b.kind : home;
   const item = t.moved.ev ? addRow(t.moved.items, { at: '', who: '', kind: home, what: '', item: '', data: '{}' })
-                          : addRow(t.moved.items, { id: id, kind: kind, data_1: '{}' });
+                          : addRow(t.moved.items, t.moved.th ? { id: id, kind: kind, fields: '{}' } : { id: id, kind: kind, data_1: '{}' });
   /* AND THE IMAGE KNOWS THE NEW ROW, so a read of that kind later in this request finds it. */
   if (item && t.moved.items.kindOf) { t.moved.items.kindOf[item._row - 2] = S(item.kind); t.moved.items.loaded[item._row] = item; }
   /* A NEW ROW HAS EVERY COLUMN, blank where not given, as an appended sheet row has. */
@@ -178,11 +185,13 @@ function storeSchema_(name, cols) {
   if (!mark) return 'moved, with no marker row: run the migration for it';
   const col = t.moved.ev ? 'data' : 'data_1';
   let d = {};
-  try { d = JSON.parse(S(mark[col]) || '{}'); } catch (err) { d = {}; }
+  if (t.moved.th) d = thingFields_(mark);
+  else try { d = JSON.parse(S(mark[col]) || '{}'); } catch (err) { d = {}; }
   const have = d._headers || [], missing = (cols || []).filter(c => have.indexOf(c) === -1);
   if (!missing.length) return 'in the store, up to date';
   d._headers = have.concat(missing);
-  setCell(t.moved.items, mark, col, JSON.stringify(d));
+  if (t.moved.th) thingPut_(t.moved.items, mark, S(mark.kind), d);
+  else setCell(t.moved.items, mark, col, JSON.stringify(d));
   clearCache();
   return 'in the store: added ' + missing.length + ' column(s): ' + missing.join(', ');
 }

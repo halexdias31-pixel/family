@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE KIND OF STORED ROW (owner, 4 Dec): each moved kind's items rows copied into the things tab, read back and proven the same; only then
+     is it read there (things.gs thingsOn_). Nothing deleted: the items rows stay; a different copy already in things stops it. */
+  ...THINGS_MOVE.map(k => ({ id: thingsJob_(k), proof: () => proofThings_(k), backups: [], retry: true,
+    what: 'the ' + k + ' rows copied from the items tab into the things tab and proven the same (items kept)', run: () => thingsMoveRun_(k) })),
   /* ONE THING SHAPE (owner, 4 Dec): every row of every kind has its words, the first part of the one shape; nothing written. */
   { id: 'thing-shape-4dec',
     proof: () => { const d = thingShapeTodo_(); return d.length ? d.length + ' row(s) without their words: ' + d.join(', ') : ''; },
