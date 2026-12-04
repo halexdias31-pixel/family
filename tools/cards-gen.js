@@ -13,52 +13,8 @@ const OUT = path.join(ROOT, 'backend/cards-gen.gs');
 const TAKE = [
   ['js/core.js', ['WORDS_FILE']],
 ];
-/* THE EMAIL'S COLOURS, FROM style.css `:root` (20 Nov): DIGEST_INK, each email name as the token it draws; `--email-*` where the email needs its own. */
-const DIGEST_INK_TOKENS = { page: 'bg', pane: 'email-pane', paneLine: 'email-pane-line', card: 'raised', line: 'line', ink: 'ink', dim: 'dim',
-  faint: 'faint', chip: 'email-chip', gold: 'email-gold', right: 'good', wrong: 'bad', box: 'email-box' };
-function cssTokens() {
-  const css = require('./lib/css-src.js').cssSrc();
-  const root = (/:root\s*\{([\s\S]*?)\n\}/.exec(css) || [])[1] || '';
-  const t = {}, re = /--([\w-]+):\s*(#[0-9a-fA-F]{3,8})\s*;/g; let m;
-  while ((m = re.exec(root))) if (!(m[1] in t)) t[m[1]] = m[2].toLowerCase();
-  /* A GREY STEPPED FROM WHITE AND BLACK (owner, 29 Nov): `color-mix(in srgb, var(--white) N%, var(--black))`, written out as hex for mail clients. */
-  const hex = v => parseInt(v, 16), mix = /--([\w-]+):\s*color-mix\(in srgb, var\(--([\w-]+)\) (\d+(?:\.\d+)?)%, var\(--([\w-]+)\)\)\s*;/g;
-  while ((m = mix.exec(root))) {
-    const a = t[m[2]], b = t[m[4]], w = +m[3] / 100;
-    if (m[1] in t || !a || !b || a.length !== 7 || b.length !== 7) continue;
-    t[m[1]] = '#' + [1, 3, 5].map(i => Math.round(hex(a.slice(i, i + 2)) * w + hex(b.slice(i, i + 2)) * (1 - w)).toString(16).padStart(2, '0')).join('');
-  }
-  return t;
-}
-/* THE EMAIL'S SIZES, FROM THE SAME :root (the one scale): each email size as the token it draws, in px since a mail client reads no var();
-   a rem is the browser's 16px (CSS Values: the initial font-size is medium, 16px). because: world:standards */
-const DIGEST_SIZE_TOKENS = { title: 'fs-title', body: 'fs-body', small: 'fs-small', gap: 'near', pad: 'apart', hair: 'hair', frame: 'email-width' };
-function sizeOf() {
-  const css = require('./lib/css-src.js').cssSrc(), root = (css.match(/(^|\n):root\s*\{[\s\S]*?\n\}/g) || []).join('\n');
-  const raw = {}, re = /--([\w-]+):\s*([^;]+);/g; let m;
-  while ((m = re.exec(root))) if (!(m[1] in raw)) raw[m[1]] = m[2].trim();
-  const px = v => { v = String(v).trim();
-    let f = /^var\(--([\w-]+)\)$/.exec(v); if (f) return px(raw[f[1]]);
-    f = /^calc\((.+?)\s*([*/])\s*(\d*\.?\d+)\)$/.exec(v); if (f) return f[2] === '*' ? px(f[1]) * +f[3] : px(f[1]) / +f[3];
-    f = /^max\((.*)\)$/.exec(v); if (f) return Math.max(...f[1].split(',').map(px));
-    f = /^(-?\d*\.?\d+)(rem|px)$/.exec(v); if (f) return +f[1] * (f[2] === 'rem' ? 16 : 1);
-    throw new Error('tools/cards-gen.js: cannot read `' + v + '` as a size'); };
-  const out = {};
-  for (const [k, tok] of Object.entries(DIGEST_SIZE_TOKENS)) {
-    if (!raw[tok]) throw new Error('tools/cards-gen.js: style.css :root has no `--' + tok + '` for the email\'s ' + k);
-    out[k] = Math.round(px(raw[tok])) + 'px';
-  }
-  return out;
-}
-function inkOf() {
-  const t = cssTokens(), ink = {};
-  for (const [k, tok] of Object.entries(DIGEST_INK_TOKENS)) {
-    if (!t[tok]) throw new Error('tools/cards-gen.js: style.css :root has no `--' + tok + ': #…` for the email\'s ' + k);
-    ink[k] = t[tok];
-  }
-  ink.size = sizeOf();
-  return ink;
-}
+/* THE EMAIL'S LOOK is its own source (data/settings/email-look.json): the site's CSS is one pill rule and holds no email colours. because: should.once */
+function inkOf() { return JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../data/settings/email-look.json'), 'utf8')).ink; }
 function inkParts() {
   return '/* from style.css :root (tools/cards-gen.js DIGEST_INK_TOKENS) */\nconst DIGEST_INK = ' + JSON.stringify(inkOf()).replace(/":"/g, '": "').replace(/","/g, '", "') + ';';
 }
@@ -250,7 +206,7 @@ function run() {
   fs.writeFileSync(OUT, body + '/* the code\'s own version (tools/cards-gen.js) */\nconst BACKEND_VERSION = "v-' + h.digest('hex').slice(0, 12) + '";\n');
   console.log('cards-gen: backend/cards-gen.gs written (' + TAKE.reduce((n, t) => n + t[1].length, 0) + ' names)');
 }
-module.exports = { cardTags, run, build, formsBlock, FORMS_RE, inkOf, cssTokens, DIGEST_INK_TOKENS };
+module.exports = { cardTags, run, build, formsBlock, FORMS_RE, inkOf };
 if (require.main === module) run();
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/**", "data/specs.json", "css/**", "js/core.js#words", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared*.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/find-parts*.js", "js/library*.js", "js/predicates-fig.js"], "writes": ["js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};
+module.exports.io = {"reads": ["data/settings/**", "data/specs.json", "js/core.js#words", "tools/lib/lib-files.js", "backend/*.gs", "backend/files.json", "js/shared*.js", "!js/shared.js#tag_of", "js/cards-render.js", "js/core-price.js", "js/qaliases.js", "js/find-parts*.js", "js/library*.js", "js/predicates-fig.js"], "writes": ["js/core.js#shared", "backend/constants.gs#shared", "backend/cards-gen.gs"]};

@@ -101,6 +101,11 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     if (/^background(-color|-image)?$/.test(d.p) && !/^(none|transparent|inherit)$/.test(d.v) && !(chosen && d.v === 'var(--act)')) say(r, 'fill on a tappable', d);
     if (/^border(-(top|right|bottom|left|width|style))?$/.test(d.p) && !/^(0|none|var\(--hair\) solid var\(--edge\))$/.test(d.v)) say(r, 'border on a tappable', d);
   }));
+  /* NO SHIFT (site.form, owner 4 Dec: nothing moves or changes size but on a choice): no transform, transition or animation but none. because: site.form */
+  all.forEach(r => r.decls.forEach(d => { if (!d.ok && (/^(transform|translate|rotate|scale)$/.test(d.p) || /^(transition|animation)(-name|-duration)?$/.test(d.p)) && !/^(none|0s?)$/.test(d.v)) say(r, 'moves', d); }));
+  /* ONE PICTURE SIZE (site.form, owner 4 Dec): every image or figure the column's width at its own shape; no rule sizes a picture otherwise. because: site.form */
+  if (!all.some(r => /^img, svg$/.test(r.sel.trim()) && r.decls.some(d => d.p === 'width' && d.v === '100%'))) say({ file: 'css/', line: 0, sel: 'img, svg' }, 'a second picture size', null);
+  all.forEach(r => { if (/(^|[\s,>])(img|svg)\b/.test(r.sel) && !/^img, svg$/.test(r.sel.trim()) && !/ans-pad/.test(r.sel)) r.decls.forEach(d => { if (!d.ok && /^(width|max-width|height|max-height)$/.test(d.p)) say(r, 'a second picture size', d); }); });
   if (sizes.size > 1) say({ file: 'css/', line: 0, sel: '*' }, 'more than one size', { p: 'font-size', v: [...sizes].join(', ') });
   /* FORM (owner, 3 Dec): every thing shown is one pill, the same shape and the same size of word, and no marks over a pill or row say what it is.
      So one rule alone shapes a pill (the only border-radius, on button and .pill alike), no rule sets a weight, and no rule styles a heading or a
@@ -241,6 +246,11 @@ function reveals(read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')) {
       if (/:hover/.test(r.sel)) out.push({ rule: 'shown on hover', at, sel: r.sel, d: '' }); if (/@keyframes|animation-name/.test(r.sel + r.decls.map(d => d.p).join(' '))) out.push({ rule: 'a second feedback', at, sel: r.sel, d: '' }); }); });
   return out;
 }
+/* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
+function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
+  fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
+    tokens += (src.replace(/\/\*[\s\S]*?\*\//g, '').match(/(^|[\s;{])--[\w-]+\s*:/g) || []).length; n += rules(src).length; });
+  return { tokens, rules: n }; }
 function main() {
   const f = check().concat(reveals()), by = {};
   f.forEach(x => { by[x.rule] = (by[x.rule] || 0) + 1; if (!process.argv.includes('--quiet')) console.log(x.at + '  ' + x.rule + '  ' + x.sel + (x.d ? '  { ' + x.d + ' }' : '')); });
@@ -254,6 +264,10 @@ function main() {
     const base = check(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).length;
     if (f.length > base) { console.log('css-rules: count rose ' + base + ' → ' + f.length + '; fix the new finding at its source'); process.exitCode = 1; }
     else console.log('css-rules: main has ' + base + '; this has ' + f.length);
+    /* ONE SET OF LOOKS (site.form, owner 4 Dec): the tokens (custom properties) and the rules may only become fewer. */
+    const now = looks(), was = looks(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    if (now.tokens > was.tokens || now.rules > was.rules) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
+    else console.log('css-rules: tokens ' + now.tokens + ', rules ' + now.rules + ' (main ' + was.tokens + ', ' + was.rules + ')');
   } catch (e) { console.log('css-rules: no origin/main to compare with'); }
 }
 function run() { process.exitCode = 0; main(); if (process.exitCode) { process.exitCode = 0; throw new Error('css-rules: the count rose (see above)'); } }
@@ -268,13 +282,15 @@ if (require.main === module && process.argv.includes('--prove')) {
     'a second scheme': '@media (prefers-color-scheme: light) { :root { --bg: #fff; } }', 'not at the left': '.x { text-align: center; }',
     'stays put': '.x { position: fixed; }', 'a second slant': 'em { font-style: italic; }', 'a second weight of word': 'b { font-weight: bold; }',
     'a second gap': '.x { margin: 0 0 var(--far); }', 'a second line height': '.x { line-height: 1.2; }', 'a second page width': 'body { max-width: 70ch; }',
-    'a second pill end': ':root { --pill: 22px; }', 'a second figure width': '.x { font-variant-numeric: proportional-nums; }' };
+    'a second pill end': ':root { --pill: 22px; }', 'a second figure width': '.x { font-variant-numeric: proportional-nums; }', 'moves': '.x { transform: translateY(2px); }', 'a second picture size': '.fig img { max-width: 50%; }' };
   const base = f => fs.readFileSync(path.join(DIR, f), 'utf8');
   Object.keys(PLANT).forEach(k => { const got = check(f => base(f) + (f === '020-base.css' ? '\n' + PLANT[k] + '\n' : '')).some(x => x.rule === k);
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
+  { const a = looks(), b = looks(f => base(f) + (f === '010-tokens.css' ? '\n:root { --extra: 1px; }\n' : '')); const got = b.tokens > a.tokens && b.rules > a.rules;
+    console.log((got ? 'caught   ' : 'MISSED   ') + 'more looks'); if (!got) process.exitCode = 1; }
   const JSP = { 'not a tap': "el.addEventListener('contextmenu', f);", 'a second feedback': "alert('saved');" };
   Object.keys(JSP).forEach(k => { const got = reveals(f => (f === 'js/sign.js' ? JSP[k] + '\n' : '') + fs.readFileSync(path.join(ROOT, f), 'utf8')).some(x => x.sel === k);
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
 }
-module.exports = { check, reveals, run, offUnit, ICON };
+module.exports = { check, reveals, run, offUnit, ICON, looks };
 // @check --prove (tools/check.js runs it in CI)
