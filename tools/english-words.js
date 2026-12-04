@@ -21,7 +21,7 @@
      endmark, apostrophe              sentences of those novels: the end mark taken off ("sentence|mark|name"), or a contraction's
                                       apostrophe taken off ("sentence|word")
      objectives, passages             the GCSE English language assessment objectives (AO1–AO9, as printed) and 10 passages a stage of
-                                      those novels (KS1 30–60 words … KS4 180–280), "title¦passage": the tutor-marked tasks' material
+                                      those novels (KS1 30–60 words … KS4 180–280), "title¦passage": the unmarked tasks' material
      contract                         every example word with an apostrophe of a row about contractions, as "word|full" (n't is not, 'll will,
                                       's is, 're are, 've have, 'd would, 'm am; the full form's first word must be one of the 2,000 commonest words)
    Run by tools/build.js (generators). because: word:derive (least work: code does it, not a person) */
