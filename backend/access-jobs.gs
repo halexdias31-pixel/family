@@ -63,13 +63,6 @@ const MIGRATIONS = [
     /* because: persons */
     what: 'every role cell reading "look after" written "carer", the old cells kept in backup_people_role_carer_3dec first',
     change: () => rolesWordsJob_(rolesCarerTodo_) },
-  /* A FOCUS IS SUBJECTS (owner, 3 Dec): the typed focus option rows (Academic, Sporty, Other) kept whole in a backup tab, read back, then deleted (a re-run a no-op). */
-  { id: 'options-focus-3dec',
-    proof: () => { const n = optionsFocusTodo_().length; return n ? n + ' typed focus option row(s) remain' : ''; },
-    backups: ['backup_options_focus_3dec'],
-    retry: true,
-    what: "the options' typed focus words (Academic, Sporty, Other) removed: a tutor's or venue's focus is the subjects themselves (kept in backup_options_focus_3dec first)",
-    change: optionsFocusJob_ },
   /* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec): old booking moves become Book or Cancel, booked jobs active (backup tab first; a re-run a no-op). */
   { id: 'book-at-once-3dec',
     proof: () => proofBookAtOnce_(),
@@ -77,14 +70,8 @@ const MIGRATIONS = [
     what: "every booking still at an old stage (waiting, agreed, paying) is booked, and every old move in the events log is now Book or Cancel; nothing deleted (old values kept in backup_booking_stages_3dec first)",
     backups: ['backup_booking_stages_3dec'],
     change: bookAtOnceJob_ },
-  /* NO FOODS OR TERM DATES KINDS (owner, 1 Dec): their stored rows backed up, read back, then deleted (no tab deleted; a re-run a no-op). */
-  { id: 'drop-foods-terms-1dec',
-    proof: () => proofDropFoodsTerms_(),
-    retry: true,
-    what: "the old Term dates and Foods rows removed from the items tab: the Docket holds both (kept in backup_terms_foods_1dec first)",
-    backups: ['backup_terms_foods_1dec'],
-    change: dropFoodsTermsJob_ },
   /* Every job before 29 Nov ran and was cut (owner, 29 Nov): pins-four, nightly-jobs, nightly-jobs-with-geocode, english-lang-to-english-language, english-language-merge-duplicates, exam-board-one-spelling, venue-coordinates, place-the-venues, price-the-wearables, sunday-email, handles-to-template, handles-initial-year, handles-first-last-year, handles-follow-first-name, reports-to-notes, library-to-ledger, jobs-slot-codes, notes-reopen-2026-10-28, dead-kinds-22nov, assign-noai-22nov, docket-onelist-25nov, docket-onelist-28nov, docket-plan-27nov, assignments-docket-27nov, archive-28nov, docket-slot-28nov, docket-tracks-28nov, docket-before-28nov, docket-before-2-28nov, docket-food-28nov, bookings-lessons-27nov. The Ledger keeps their ids. */
+  /* Ran and cut so their kinds move to things (4 Dec): options-focus-3dec, drop-foods-terms-1dec, options-derived-30nov. */
   /* HIS DAY PARTS FROM THE KEEPER SETTING (owner, 3 Dec: three equal parts from 05:00; docket-cycle-1dec's 06:00, 12:00, 18:00 replaced). */
   { id: 'keeper-day-3dec',
     proof: () => proofKeeperDay_(),
@@ -194,14 +181,6 @@ const MIGRATIONS = [
     retry: true,
     what: "the owner's first song: Closer, The Chainsmokers (featuring Halsey is derived from iTunes), on his list white girl party songs",
     run: () => songsSeed30NovRun_() },
-  /* THE TYPED OPTION ROWS GO (owner, 30 Nov): subjects, exam boards, boroughs, days and start times are derived (core.gs OPTION_DERIVED_);
-     their typed rows kept whole in a backup tab first, read back, then deleted (a re-run a no-op). */
-  { id: 'options-derived-30nov',
-    proof: () => { const n = optionsDerivedTodo_().length; return n ? n + ' typed option row(s) of a derived list remain' : ''; },
-    retry: true,
-    what: "the options tab's typed subject, exam board, borough, weekday and start time rows removed: each list comes from its source now (kept in backup_options_30nov first)",
-    backups: ['backup_options_30nov'],
-    change: optionsDerivedJob_ },
   /* THE TUTOR PROFILE FROM FIRST PRINCIPLES (owner, 30 Nov): the typed headline, three adjectives and years of experience no booking decision
      uses (experience is derived); each non-empty cell kept in a backup tab and read back first, then cleared (a re-run a no-op). */
   { id: 'profile-fields-30nov',
