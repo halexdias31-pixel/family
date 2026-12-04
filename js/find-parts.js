@@ -139,16 +139,6 @@ function libSay_(x) {
   }
   return loading_();
 }
-function libWaitHtml_(x) {
-  const q = isQ_(x);
-  /* THE ONE ANATOMY (owner, 10 Nov): no picture yet, its tags, its name as a line (not a heading), then what it waits for. */
-  return findCard({ kind: 'libwait', name: (x && x.name) || '', kcOwn: { cls: 'lib-wait' + (q ? ' qcard' : ''), attrs: ` data-lib="${esc((x && x.key) || '')}"${q ? ' data-shape="Card" data-item-kind="question"' : ''} data-state="wait"`,
-    tags: tagRow_(x), lines: cardBlocks_((q ? [] : [{ type: 'group', tag: 'p', look: 'kc-line', text: (x && x.name) || '' }]).concat({ type: 'group', look: 'lib-say', inner: libSay_(x) })) } });
-}
-/* THE PAGES ARE COUNTED AGAIN ONLY WHERE THEY ARE DRAWN AGAIN — counting them anywhere else would move every page under a column already drawn. */
-function libPagesFresh_() {
-  if (STUFF_PAGES && STUFF_PAGES.gen !== undefined && STUFF_PAGES.gen !== LIB.gen) STUFF_PAGES = { from: null, pages: [] };
-}
 /* WORDS AHEAD OF THE READER (447): fewer than LIB_AHEAD cards ahead whole or on their way asks the next LIB_AHEAD_BATCH
    in one call; on the question page, the first screenful once typing stops. */
 function libAheadCards_(pages, from, n) {
@@ -169,26 +159,6 @@ const libOnWay_ = x => !libSlim_(x) || libIdsFor_(x).every(t => LIB.pending.has(
 function libAheadAsk_(cards) {
   if (cards.slice(0, LIB_AHEAD).every(libOnWay_)) return;
   cards.forEach(x => { if (libSlim_(x)) libWant_(x); });
-}
-function libAhead_() {
-  const F = FINDER;
-  let pages, at;
-  try { pages = stuffPages_(); at = (PAGE[F.id] || 0) - stuffFirstResult_(); } catch (e) { return; }
-  if (!pages.length) return;
-  if (at < 0) {
-    /* ONE WAIT PER FINDER: the other finder filling must not cancel this one's first ask. */
-    const T = LIB.ahead = (LIB.ahead && typeof LIB.ahead === 'object') ? LIB.ahead : {};
-    clearTimeout(T[F.id]);
-    const first = libAheadCards_(pages, 0, LIB_AHEAD);
-    if (first.some(libSlim_)) {
-      T[F.id] = setTimeout(() => inFinder_(F, () => { const p = stuffPages_(); if (p[0] && p[0].x === first[0]) libAheadAsk_(libAheadCards_(p, 0, LIB_AHEAD)); }), 0); /* at once: a late fetch would move the screen after the tap settled (form: nothing moves untapped). because: site.form */
-    }
-    return;
-  }
-  libAheadAsk_(libAheadCards_(pages, at, LIB_AHEAD_BATCH));
-  /* THE CARD IN FRONT WAS COUNTED BEFORE ITS WORDS CAME, and they are here: drawn again, a moment from now. */
-  const pg = pages[at];
-  if (pg && pg.slim && !libSlim_(pg.x)) setTimeout(() => libRepaintFinder_(F), 0);
 }
 /* THE FINDER DRAWN AGAIN WHERE IT STANDS, and onto the first page of the card that was waiting in front. */
 function libRepaintFinder_(F) {
