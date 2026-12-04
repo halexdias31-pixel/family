@@ -29,7 +29,7 @@ function prove() {
 }
 if (require.main === module) {
   if (process.argv.includes('--prove')) prove();
-  const K = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).keeperDay || {};
+  const K = require('./lib/one-settings.js').values().keeperDay || {};
   const f = faults({ first: K.first, parts: K.parts }, derive({ first: K.first, parts: K.parts }));
   if (f.length) { console.error(f.join('\n')); process.exit(1); }
   const d = derive(K); console.log('keeper-day: ' + d.bounds.join(', ') + '; night ' + d.night.starts + '–' + d.night.ends);

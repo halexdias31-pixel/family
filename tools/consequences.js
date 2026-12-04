@@ -18,7 +18,7 @@ const NEW_ID_JS_ = (rd('js/shared-text.js').match(/let NEW_ID_N_[\s\S]*?\nfuncti
 const ls = (d, re) => fs.readdirSync(path.join(ROOT, d)).filter(f => re.test(f)).map(f => d + '/' + f);
 const JS = () => ls('js', /\.js$/).map(p => [p, rd(p)]);
 const LAWS = () => JSON.parse(rd('data/settings/laws.json')).laws || {};
-const SETTINGS = () => JSON.parse(rd('data/settings/settings.json'));
+const SETTINGS = () => require('./lib/one-settings.js').values(rd);
 /* THE BACKEND IN ITS VM (tools/lib/backend-vm.js), quiet, at the checks' day. */
 const VM = () => require('./lib/backend-vm.js').load({ at: true, console: { log() {}, warn() {}, error() {} } });
 const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

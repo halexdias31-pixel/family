@@ -53,7 +53,7 @@ const STAGES = ['source', 'spec', 'parts', 'figures', 'keys', 'card', 'import'];
 const TABLE = (() => {
   const rd = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings', f), 'utf8'));
   const exp = {}; rd('expected-papers.json').forEach(e => { exp[e.label] = e; });
-  const stage = {}; rd('settings.json').levels.list.forEach(l => { stage[l.level] = l.stages[0]; });
+  const stage = {}; require('./lib/one-settings.js').values().levels.list.forEach(l => { stage[l.level] = l.stages[0]; });
   /* ONE DEFAULT, NOT 63 COPIES (S4, 30 Nov): a family's papers are question sets unless its card names another type (null: none) */
   const typed = f => { const c = Object.assign({ document_type: 'Question set' }, f.card); if (c.document_type === null) delete c.document_type; return Object.assign({}, f, { card: c }); };
   return rd('content.json').families.map(typed).map(f => {
