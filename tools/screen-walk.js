@@ -330,7 +330,7 @@ async function partsRoute(brk) {
   try {
     pg = await SB.open({ as: 'child', answer: () => null });
     await pg.waitForFunction(() => LEARN.index && Array.isArray(LEARN.index.slices), null, { timeout: 20000, polling: 200 });
-    await pg.evaluate(() => { window.__slice = ''; const i = 0; learnGet_(LEARN.index.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; window.__slice = 'got'; }); });
+    await pg.evaluate(() => { window.__slice = ''; const i = 0; learnSlice_(i).then(() => { window.__slice = 'got'; }); });
     await pg.waitForFunction(() => window.__slice === 'got', null, { timeout: 20000, polling: 50 });
     if (brk) await (typeof brk === 'string' ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
     for (const kind of Object.keys(KINDS_SAMPLE)) {
@@ -376,7 +376,7 @@ async function questionRoute(brk) {
       const at = ' — child: ' + sub + ' › a question';
       await pg.evaluate(sub => { const i = LEARN.index.slices.findIndex(x => x.subject === sub); window.__slice = '';
         if (LEARN.slices[i] && !LEARN.slices[i].coming) { window.__slice = sub; return; }
-        LEARN.slices[i] = { rows: [], coming: true }; learnGet_(LEARN.index.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; window.__slice = sub; }); }, sub);
+        LEARN.slices[i] = { rows: [], coming: true }; learnSlice_(i).then(() => { window.__slice = sub; }); }, sub);
       await pg.waitForFunction(sub => window.__slice === sub, sub, { timeout: 40000, polling: 50 });
       const ok = await pg.evaluate(sub => { const qs = stuffItemsBuild_().filter(x => learnAsk_(x) && x.subject === sub), q = qs.find(x => /^html( lead)?( answer)?( accept)?$/.test(x.lib_has)) || qs[0]; if (!q) return false;
         STUFF.filters.length = 0; STUFF.pick = pickKey_(q); paint(); return true; }, sub);
