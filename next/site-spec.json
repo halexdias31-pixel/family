@@ -8,7 +8,17 @@
   "look": "persons (see clearly only what stands out)",
   "private": "should.private"
  },
-"look": {"from": "css/010-tokens.css", "font": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif", "bg": "#000000", "fill": "#6cb6ff", "size": "1rem", "target": "44px", "space": ".5rem", "measure": "390px", "because": "persons (see clearly only what stands out; the tokens of css/010-tokens.css)"},
+ "look": {
+  "from": "css/010-tokens.css",
+  "font": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif",
+  "bg": "#000000",
+  "fill": "#6cb6ff",
+  "size": "1rem",
+  "target": "44px",
+  "space": ".5rem",
+  "measure": "390px",
+  "because": "persons (see clearly only what stands out; the tokens of css/010-tokens.css)"
+ },
  "backend": {
   "from": "../js/store.js",
   "find": "https://script\\.google\\.com/macros/s/[A-Za-z0-9_-]+/exec",
@@ -51,12 +61,37 @@
    "token": "token"
   }
  },
-"words": {"home": "@family.", "any": "Does not matter", "signIn": "Sign in", "handle": "Handle", "pin": "PIN", "signOut": "Sign out", "answer": "Your answer", "mark": "Mark", "of": "of", "docket": "Docket", "wait": "…", "notMatched": "Handle or PIN not matched", "more": "more", "because": "should.word"},
+ "words": {
+  "home": "@family.",
+  "any": "Does not matter",
+  "signIn": "Sign in",
+  "handle": "Handle",
+  "pin": "PIN",
+  "signOut": "Sign out",
+  "answer": "Your answer",
+  "mark": "Mark",
+  "of": "of",
+  "docket": "Docket",
+  "wait": "…",
+  "notMatched": "Handle or PIN not matched",
+  "more": "more",
+  "because": "should.word"
+ },
  "names": {
   "because": "should.word",
   "lines": ";|\\n"
  },
-"screen": {"because": "site.form+should.now", "shape": ["path", "row", "things"], "least": 2, "most": 60, "short": 40},
+ "screen": {
+  "because": "site.form+should.now",
+  "shape": [
+   "path",
+   "row",
+   "things"
+  ],
+  "least": 2,
+  "most": 60,
+  "short": 40
+ },
  "kinds": [
   {
    "id": "question",
@@ -116,7 +151,8 @@
      "or": "|",
      "marks": "marks",
      "because": "keeper (no AI marking: code marks by the stored key)"
-    }
+    },
+    "most": 50
    }
   },
   {

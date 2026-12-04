@@ -88,7 +88,7 @@ async function openPaper(t) {
   const gen = at(ix[O.gen], r[O.by]), wire = q => O.wire + q[O.id];
   let words = {};
   if (gen) { const g = (await file('../' + gen)) || {}; rows.forEach(q => { words[wire(q)] = g[q[O.id]]; }); }
-  else if (rows.length) { const d = await api(Object.assign({}, O.ask, { ids: rows.map(wire) })); words = (d && d[O.items]) || {}; }
+  else for (let i = 0; i < rows.length; i += O.most) { const d = await api(Object.assign({}, O.ask, { ids: rows.slice(i, i + O.most).map(wire) })); Object.assign(words, (d && d[O.items]) || {}); }
   if (S.open !== t) return;
   S.items = rows.map(q => { const w = words[wire(q)] || {}, A = O.answer;
     return { id: wire(q), name: O.name.say.replace('{}', O.name.from.map(f => text(q[f])).join('')), lines: [], open: true, raw: q,
