@@ -70,7 +70,13 @@ function learnWords_(shown) {
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
   /* A FETCH THAT FAILED SAYS NOTHING ABOUT THE WORDS (CI flakes, "no question of Economics opens"; a phone on a bad network): its rows are
      not marked as having come back empty (learnShort_ would hide them for the visit); they are asked again at the next paint. because: should.now */
-  const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); if (items || LEARN.again.has(t)) LEARN.words[t] = (items || {})[t] || {}; else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
+  /* A PAPER'S WORDS KEPT IN THIS BROWSER FOR THIS VERSION OF THE SITE (owner, 4 Dec: a guest waited 4–8 s for a paper's words): asked once, then
+     drawn at once on every later visit until the site changes; a convenience only, never the record. because: should.now */
+  const keyOf = t => 'lw:' + (window.LOAD || '') + ':' + t, keep = (t, w) => { try { localStorage.setItem(keyOf(t), JSON.stringify(w)); } catch (_) { /* none */ } };
+  need.slice().forEach(x => { const t = learnWire_(x); let w = null; try { w = JSON.parse(localStorage.getItem(keyOf(t)) || 'null'); } catch (_) { w = null; }
+    if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
+  if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
+  const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); if (items || LEARN.again.has(t)) { LEARN.words[t] = (items || {})[t] || {}; if (items && items[t]) keep(t, items[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
   const ask = [], gen = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); LEARN.flying.add(t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
@@ -218,7 +224,7 @@ function learnAnswerPart_(x) {
   if (tickListed_(x)) return ''; /* A LIST'S ITEM IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (tickListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
   const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core item's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
-  const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { data: { k: t }, label: { w: 'answer-place' }, hint: { fact: 'say' } }) }),
+  const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }),
     clear = () => pill_('line', { html: itemPill_(x, t, { do: 'answer-clear', text: { w: 'clear' } }) }),
     given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : '']; /* the pills. because: site.form */
   if (H) { const tr = LEARN.tried[t]; /* because: persons (a person does some things again and again) */
@@ -226,15 +232,22 @@ function learnAnswerPart_(x) {
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (a false thing shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t];
-  if (!tr) return pill_('answer', { join: '', html: [learnPad_(x, t), box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */, clear()] }); /* the figure drawn on first, as the paper has it (form) */ /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
+  const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.field] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
+  if (!tr) return pill_('answer', { join: '', html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */, clear()] }); /* the figure drawn on first, as the paper has it (form) */ /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: true, text: learnGotSay_(x, tr, ok) })] })) })
-    + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) })); /* the key shown once answered. because: should.grow */
+  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) })
+    + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) + learnAlso_(x, A) })); /* the key shown once answered, with the other forms it accepts said, never a marking rule. because: should.grow */ /* the key shown once answered. because: should.grow */
 }
 /* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+keeper */
 const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
   if (C) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
+/* FILLED AND TICKED ONLY WHEN RIGHT (owner, 4 Dec: 0 of 3 showed filled with a tick): every mark got, or right where there are no marks. because: should.true */
+const learnFull_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? G.got >= G.of && G.of > 0 : ok === true; };
+/* THE OTHER FORMS IT ACCEPTS, SAID: each accept that is not a marking rule and not already the key's. because: should.word */
+const learnAlso_ = (x, A) => { const k = markBare_(x[A.key]), alts = String(x[A.accept] == null ? '' : x[A.accept]).split(A.or).map(a => a.trim())
+    .filter(a => a && !/^rule:/i.test(a) && k.indexOf(markBare_(a)) === -1);
+  return alts.length ? ' (' + say_({ w: 'accept-or', vars: { alts: alts.join(' ' + say_({ w: 'or' }) + ' ') } }) + ')' : ''; };
 const learnGotSay_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' }; };
 /* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: should.grow */
 function learnGiven_(el, x) {
