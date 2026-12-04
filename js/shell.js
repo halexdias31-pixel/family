@@ -150,9 +150,6 @@ function nextRows_(all, items, f, listed) { const rows = new Map(), said = new S
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: should.grow */
 const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS_()[x.kind] || {}).card || {}).hide || []).concat(A && !LEARN.tried[learnWire_(x)] ? [A.key, A.accept] : []); };
-/* PLAY (kinds.json `card.link`, media): the record's link opened in its own site's official player, in its own tab; nothing is downloaded. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
-const playPart_ = x => { const f = ((KINDS_()[x.kind] || {}).card || {}).link, u = f && String(x[f] || '');
-  return u && /^https?:\/\//i.test(u) ? pill_('row', { html: [pill_('go', { attrs: { href: u, target: '_blank', rel: 'noopener noreferrer' }, text: { w: 'play' } })] }) : ''; }; /* because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 /* A CARD (view.js cardFace_): its heading and next times; a tap chooses it (card_). because: word:notice (a person can notice only a few things at once) */
 /* A FIELD WHOSE VALUE IS MARKUP (a figure's <svg>, a record's own html) IS DRAWN AS ITSELF on the card's face, made safe as `html` is (learnHtml_);
    a value said as markup is a picture, never a line of text. Known by the value, not a field list. because: persons+should.now */
@@ -179,7 +176,7 @@ const card_ = (x, same, bare, whole, one) => { const pics = cardPics_(x).filter(
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; only choices are one value per pill. because: site.form */
     /* ONE WAY TO SEPARATE DETAILS (owner, 4 Dec): a new line between kinds of detail, " · " between details of one kind; DONE FILLS THE WHOLE THING. because: site.form */
     P.words.length || (whole && !bare && rest.length) ? pill_('reading', { on: LEARN.tried[learnKeyOf_(x)] ? true : null, join: '', html: P.words.concat(whole && !bare ? detailLines_(rest).map(t => pill_('line', { text: t })) : []) }) : '',
-    P.parts, acts, playPart_(x), P.last, whole ? tickDidPill_(x) : '', whole || one ? tickItemPill_(x) : '', whole ? itemPills_(x) : ''] }); }; /* the one thing in view, or chosen: its Docket toggle. because: site.form */
+    P.parts, acts, P.last, whole ? tickDidPill_(x) : '', whole || one ? tickItemPill_(x) : '', whole ? itemPills_(x) : ''] }); }; /* the one thing in view, or chosen: its Docket toggle. because: site.form */
 /* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
 const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.join(' \u00b7 '));
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
@@ -259,19 +256,7 @@ function paint() {
   if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
 }
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
-const MARK_ = () => pill_('mark', { on: true, text: '@f.' }); /* ONE FONT (owner, 4 Dec): the root pill is words in the one font, as every pill; mark.svg is only the icons. because: site.form */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
-   chosen once. It starts as the browser's (navigator.languages, js/shared-country.js lang_); the choice is offered only in a person's own
-   settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`); a guest reads in the device's language, which
-   already chose (form: no pill for what is already done). Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),
-   the one read now pressed. because: should.now (only what they need now), persons */
-const langName_ = l => { try { return new Intl.DisplayNames([l], { type: 'language' }).of(l) || l; } catch (e) { return l; } };
-const langPart_ = () => { const ls = ['en'].concat(Object.keys(typeof WORDS_LANG === 'object' ? WORDS_LANG : {}).filter(l => l !== 'en')); if (ls.length < 2) return '';
-  const now = lang_();
-  return pill_('row', { data: { toggles: true }, html: ls.map(l => pill_('lang', { do: 'lang', data: { l }, attrs: { lang: l }, on: l === now, text: langName_(l) })) }); };
-const langSet_ = l => { langPick_ = l;
-  if (USER) { USER.language = l.toLowerCase(); api({ action: 'setLanguage', personId: USER.personId || '', language: l }).catch(() => {}); }
-  else try { localStorage.setItem('familyLang', l); } catch (e) { /* no storage: this visit only */ }
-  paint(); };
+const MARK_ = () => pill_('mark', { on: true, text: '@f.' }); /* ONE FONT (owner, 4 Dec): the root pill is words in the one font, as every pill; mark.svg is only the icons. because: site.form */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them, */
 /* A CARER LETS A CHILD SEE ONLY WHAT IS CHOSEN (persons: a child chooses within what those who look after them allow): with Find's choices
    made, each of their children (payload `family`, relation child) is a chip that keeps those choices as the child's limits; a child with
    limits also has one that lifts them. The same choose-and-narrow as Find; no screen of its own. because: word:choose */
@@ -299,7 +284,6 @@ const DO_ = {
   'sign-digit': el => signDigit_(el.dataset.d),
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.splice(Number(el.dataset.i), 1); SIGN.said = ''; paint(); } }, /* that digit tapped again: that digit gone. because: should.word (one mould) */
   allow: el => allowSet_(el),
-  lang: el => langSet_(el.dataset.l),
   signout: () => signOut_(),
   filter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.push({ field: el.dataset.f, value: el.dataset.v }); paint(); },
   unfilter: el => { STUFF.pick = ''; STUFF.make = ''; STUFF.filters.splice(Number(el.dataset.i), 1); paint(); },
@@ -311,7 +295,6 @@ const DO_ = {
   'item-open': itemOpen_,
   'item-set': itemSetPerson_,
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
-  'answer-forget': el => learnForget_(el.dataset.k),
 };
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE REPLY PER ACTION: the last one goes on the next tap. because: site.form */ asked_(() => DO_[el.dataset.do](el)); } });
 /* THE PATH IS THE ADDRESS (site.form, owner 4 Dec: one address per thing): the pills chosen, after the site's pill, are the page's address;

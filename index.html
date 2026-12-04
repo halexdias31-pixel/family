@@ -26,26 +26,7 @@
 
 <!-- NOTHING HERE IS EVER CACHED. § -->
 <script>
-  /* PHONE OR WIDE IS DECIDED BEFORE THE FIRST PAINT (561): the 700 is shell.js's WIDE_FROM; check-css compares the two. */
-  try { if (matchMedia('(min-width:700px)').matches) document.documentElement.classList.add('wide'); } catch (e) {}
   /* ---------- THE PURGE THAT USED TO BE HERE, AND WHY IT IS NOT § */
-  /* ---------- ?dev: THE SAME ESCAPE, ON DEMAND, AND IT HAS TO BE HERE § */
-  try {
-    if (/(?:^|[?&])dev(?:[=&]|$)/.test(location.search)
-        && navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-      navigator.serviceWorker.getRegistrations().then(function (rs) {
-        var had = rs && rs.length;
-        (rs || []).forEach(function (r) { r.unregister(); });
-        var done = (window.caches && caches.keys)
-          ? caches.keys().then(function (ks) {
-              return Promise.all(ks.map(function (k) { return caches.delete(k); }));
-            })
-          : Promise.resolve();
-        return done.then(function () { if (had) location.reload(); });
-      }).catch(function () {});
-    }
-  } catch (e) {}
-
   /* ONE number, used by both — so the stylesheet and the script can never come from different
      loads. A half-updated pair is a bug that appears sometimes and never reproduces. */
   /* ---------- WHY THIS IS A VERSION AND NOT THE CLOCK § */

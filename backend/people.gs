@@ -1224,9 +1224,9 @@ function alert_(person, kind, msg) {
 }
 /* ---------- THE CHANNEL: HOW AN ALERT REACHES A PERSON, EMAIL OR PUSH: `channel_` (person, kind, msg) (17 Nov), called by alert_ alone ----------
    1. the kind, from `NOTIFY_KINDS` — an `always` kind is sent whatever the prefs say (a PIN, a link, a warning);
-   2. the person's prefs — `wants_` for email (a parent's blank is no), the push card's `off` for push (in `pushTo_`);
+   2. the person's prefs — `wants_` for email (a parent's blank is no), (no push, owner Mark 1);
    3. the mail quota, read here and nowhere else (`mailQuota_`);
-   4. the channel: `msg.push` {title, body, link} goes by `pushTo_`; `msg.email` (email.gs) or `msg.subject` by `mailOut_`.
+   4. the channel: `msg.email` (email.gs) or `msg.subject` by `mailOut_`.
    `person` is a row or a name; null only for an `always` kind sent to `msg.to`, an address nobody owns yet.
    `msg.to` overrides the person's address (only `always` kinds may name one); `msg.need` is how many
    emails of quota it takes (default one per address); `msg.reserve` is held back (the Sunday run's).
@@ -1244,10 +1244,8 @@ function channel_(person, kind, msg) {
   if (msg.email) { const m = emailOf_(msg.email); msg = Object.assign({}, msg, { subject: m.subject, body: m.body, htmlBody: m.htmlBody }); delete msg.email; }
   /* ONE CHANNEL, THE PERSON'S OWN (owner, 3 Dec; `channel` on their record, blank: push once they have it, else email): a kind they
      may turn off goes by that one channel only; an `always` kind (access, security, family, booked) goes by email at every time as well as by its channel. because: should.now+persons */
-  const chose = S(p && p.channel);
-  if (msg.push && chose !== 'email') out.push = pushTo_(p || S(person), S(kind), msg.push.title, msg.push.body, msg.push.link);
+  /* NO PUSH (owner, Mark 1): every alert goes by email. */
   if (!msg.subject) return out;
-  if (!K.always && (chose === 'push' || (!chose && out.push > 0))) { out.why = 'channel'; return out; }
   const to = (K.always && msg.to) ? S(msg.to) : S(p && p.email);
   if (!to) { out.why = 'no-address'; return out; }
   /* NOT TO AN ADDRESS NOBODY CONFIRMED (`addressPending_`) — unless an `always` mail names its own address, as a confirming link must. */

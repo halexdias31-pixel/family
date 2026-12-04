@@ -41,9 +41,9 @@ function signPath_() {
 /* THE SIGN-IN ROW AS HTML: Guest, the name box, or the PIN's keys. */
 function signRow_(answering) {
   /* SIGNED IN: the person's own handle is one of the first row's choices (J4, owner 3 Dec: no special entrance); chosen, it is the path, and
-     what follows from it is their own settings (paint: sign out, then their language). Once anything else is chosen it is not a next choice. because: word:choice (the site changes what it shows only as what follows from a choice), persons (notices only a few things at once) */
+     what follows from it is their own settings (paint: sign out). Once anything else is chosen it is not a next choice. because: word:choice (the site changes what it shows only as what follows from a choice), persons (notices only a few things at once) */
   const me = USER && handleSay_(USER);
-  if (USER) return SIGN.me ? pill_('row', { html: [pill_('choice', { do: 'sign-unme', on: true, text: me }), waitPill_()] }) + ROW_END_ + pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } })] }) + ROW_END_ + langPart_() + ROW_END_ + mePart_()
+  if (USER) return SIGN.me ? pill_('row', { html: [pill_('choice', { do: 'sign-unme', on: true, text: me }), waitPill_()] }) + ROW_END_ + pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } })] }) + ROW_END_ + mePart_()
     : ''; /* the handle is a path pill (shell.js paint), never a next choice. because: site.form */
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   /* A GUEST (form: one path): the guest pill is chosen, and the next row holds the pills a person can choose. because: site.form */

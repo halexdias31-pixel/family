@@ -179,17 +179,7 @@ function postLessons_(body, action, began) {
       Object.keys(leads).forEach(k => { if (k.indexOf(pre) === 0) mine[k.slice(pre.length)] = leads[k]; });
       o.venue = placeNameOf_(pl);
       o.place = { name: placeNameOf_(pl), address: S(pl.address), postcode: S(pl.postcode), leads: mine, lead: n in mine ? mine[n] : (placeOnlinePure_(pl) ? 0 : ROUTE_UNKNOWN_MIN) }; }
-    /* THE MONEY ITEMS, derived (the owner's Docket alone): the invoice on the first day, the tutor's pay from lessons taught. */
-    /* WHAT IS OWED (task, 1 Dec; because: word:law (the law where persons are sets who looks after a child and what may be agreed)): the payer and the owner see the open invoice as `owesPence` and `dueOn`, from the one money rule;
-       a lesson through another business (Young Giants, Personal: lessonOursPure_) makes none, and a child is never the payer. */
-    if (as === 'admin' || as === 'payer') {
-      const prior = allLessons_().map(y => y.ls).filter(y => S(y.id) !== S(x.ls.id) && lessonOursPure_(y) && S(y.payerId) === S(x.ls.payerId) && S(y.tutorId) === S(x.ls.tutorId) && S(y.end) && S(y.end) < S((x.ls.dates || [])[0] || x.ls.start).slice(0, ISO_DAY_LEN))
-        .sort((a, b) => (S(a.end) < S(b.end) ? 1 : -1))[0] || null;
-      const money = lessonMoneyPure_(x.ls, now, { family: named(x.ls.payerId), address: placeWherePure_(findPerson('', S(x.ls.payerId))), tutor: o.tutor }, prior),
-        owe = money.find(m => m.kind === 'invoice' && !m.done);
-      if (as === 'admin') o.money = money;
-      if (owe) { o.owesPence = owe.pence; o.dueOn = owe.due; }
-    }
+    /* NO PAYMENT STATUS, INVOICE OR RECEIPT (owner, Mark 1): the agreement keeps its price only. */
     /* AN OPEN-ENDED LESSON (no end date) keeps going: its dates drawn afresh a year ahead of today. */
     if (!S(x.ls.end) && S(x.ls.rrule)) o.dates = lessonOccurPure_(x.ls, lessonHorizonPure_(now)).filter(d => d >= S(x.ls.from || '').slice(0, ISO_DAY_LEN));
     out.push(o); });

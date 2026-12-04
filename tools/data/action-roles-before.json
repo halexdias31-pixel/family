@@ -7,31 +7,7 @@
    "child",
    "admin"
   ],
-  "verifyEmail": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
   "verifyLogin": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "forgotPin": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "pinLink": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "googleLogin": [
    "anyone",
    "member",
    "child",
@@ -47,17 +23,7 @@
    "child",
    "admin"
   ],
-  "photoFile": [
-   "member",
-   "child",
-   "admin"
-  ],
   "saveTimetable": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "savePhoto": [
    "member",
    "child",
    "admin"
@@ -94,18 +60,6 @@
   "resetPin": [
    "member",
    "child",
-   "admin"
-  ],
-  "resendLink": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "joinWaitlist": [
-   "member",
-   "admin"
-  ],
-  "openWaitlist": [
    "admin"
   ],
   "markWorking": [
@@ -203,12 +157,6 @@
   "libImportDrive": [
    "admin"
   ],
-  "digestPreview": [
-   "admin"
-  ],
-  "digestSendNow": [
-   "admin"
-  ],
   "pinShow": [
    "admin"
   ],
@@ -216,26 +164,6 @@
    "admin"
   ],
   "claudeNoteDone": [
-   "admin"
-  ],
-  "pushState": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "pushSubscribe": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "pushUnsubscribe": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "pushSet": [
-   "member",
-   "child",
    "admin"
   ],
   "setRoom": [
@@ -310,9 +238,6 @@
    "admin"
   ],
   "?run=renameHandles": [
-   "admin"
-  ],
-  "?run=seedHolidays": [
    "admin"
   ],
   "?run=rerun": [

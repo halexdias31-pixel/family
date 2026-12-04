@@ -6,30 +6,8 @@
   "feature": true
  },
  {
-  "name": "verifyEmail",
-  "handler": "postVerifyEmail_",
-  "roles": "tiers",
-  "feature": true
- },
- {
   "name": "verifyLogin",
   "handler": "postVerifyLogin_",
-  "roles": "tiers"
- },
- {
-  "name": "forgotPin",
-  "handler": "postForgotPin_",
-  "roles": "tiers"
- },
- {
-  "name": "pinLink",
-  "handler": "postPinLink_",
-  "roles": "tiers",
-  "feature": true
- },
- {
-  "name": "googleLogin",
-  "handler": "postGoogleLogin_",
   "roles": "tiers"
  },
  {
@@ -43,19 +21,9 @@
   "roles": "signedIn"
  },
  {
-  "name": "photoFile",
-  "handler": "postPhotoFile_",
-  "roles": "signedIn"
- },
- {
   "name": "saveTimetable",
   "item": "timetable:save",
   "feature": true
- },
- {
-  "name": "savePhoto",
-  "handler": "postSavePhoto_",
-  "roles": "signedIn"
  },
  {
   "name": "setMyRoles",
@@ -97,12 +65,6 @@
   "roles": "signedIn"
  },
  {
-  "name": "resendLink",
-  "handler": "postResendLink_",
-  "roles": "signedIn",
-  "feature": true
- },
- {
   "name": "addLesson",
   "handler": "postAddLesson_",
   "roles": "signedIn",
@@ -123,11 +85,6 @@
   "name": "childAllows",
   "handler": "postChildAllows_",
   "roles": "grownUp"
- },
- {
-  "name": "lessonPaid",
-  "handler": "postLessonPaid_",
-  "roles": "signedIn"
  },
  {
   "name": "lessonSwap",
@@ -160,20 +117,6 @@
   "name": "lessons",
   "handler": "postLessons_",
   "roles": "signedIn"
- },
- {
-  "name": "joinWaitlist",
-  "handler": "postJoinWaitlist_",
-  "roles": "grownUp",
-  "feature": true
- },
- {
-  "name": "openWaitlist",
-  "handler": "postOpenWaitlist_",
-  "roles": [
-   "admin"
-  ],
-  "feature": true
  },
  {
   "name": "markWorking",
@@ -316,21 +259,6 @@
   "roles": "tiers"
  },
  {
-  "name": "digestPreview",
-  "handler": "postDigestPreview_",
-  "roles": [
-   "admin"
-  ],
-  "feature": true
- },
- {
-  "name": "digestSendNow",
-  "handler": "postDigestSendNow_",
-  "roles": [
-   "admin"
-  ]
- },
- {
   "name": "pinShow",
   "handler": "postPinShow_",
   "roles": [
@@ -352,22 +280,6 @@
    "admin"
   ],
   "feature": true
- },
- {
-  "name": "pushState",
-  "item": "push:read"
- },
- {
-  "name": "pushSubscribe",
-  "item": "push:save"
- },
- {
-  "name": "pushUnsubscribe",
-  "item": "push:delete"
- },
- {
-  "name": "pushSet",
-  "item": "pushsetting:save"
  },
  {
   "name": "setRoom",
@@ -558,15 +470,6 @@
   ]
  },
  {
-  "name": "seedHolidays",
-  "run": true,
-  "handler": "seedHolidays",
-  "roles": [
-   "admin"
-  ],
-  "arg": true
- },
- {
   "name": "rerun",
   "run": true,
   "handler": "runRerun_",
@@ -634,11 +537,6 @@
   "say": "a tile only: SHOW PIN (452), fetched on the tap by pinShow, admin only on the server too"
  },
  {
-  "name": "digest-send-now",
-  "client": true,
-  "say": "a tile only: last week's work emailed now (378), digestSendNow checks"
- },
- {
   "name": "dk-fsave",
   "client": true,
   "say": "a tile only: a Docket line's Save, while it is edited"
@@ -685,22 +583,6 @@
   "say": "a tile only: the calculator, where the paper allows one"
  },
  {
-  "name": "book-note",
-  "client": true
- },
- {
-  "name": "book-block",
-  "client": true
- },
- {
-  "name": "book-slot",
-  "client": true
- },
- {
-  "name": "book-disc",
-  "client": true
- },
- {
   "name": "qcalc-key",
   "client": true
  },
@@ -712,20 +594,6 @@
   "name": "job-room",
   "client": true,
   "word": "save-the-room"
- },
- {
-  "name": "kid-pin",
-  "client": true,
-  "word": "new-pin",
-  "icon": "key"
- },
- {
-  "name": "sign-join-card",
-  "client": true
- },
- {
-  "name": "sign-forgot",
-  "client": true
  },
  {
   "name": "sign-digit",
@@ -783,11 +651,6 @@
   "name": "business-save",
   "client": true,
   "word": "save"
- },
- {
-  "name": "lens-off",
-  "client": true,
-  "icon": "close"
  },
  {
   "name": "qa-hide",
@@ -892,17 +755,8 @@
   "client": true
  },
  {
-  "name": "dk-buy",
-  "client": true
- },
- {
   "name": "dk-pick",
   "client": true
- },
- {
-  "name": "dk-lpaid",
-  "client": true,
-  "icon": "tick"
  },
  {
   "name": "dk-lswap",
@@ -914,18 +768,6 @@
   "client": true,
   "word": "make-it-a-lesson",
   "icon": "save"
- },
- {
-  "name": "sign-join",
-  "client": true,
-  "icon": "plus",
-  "word": "make-an-account"
- },
- {
-  "name": "forgot-pin",
-  "client": true,
-  "icon": "send",
-  "word": "email-me-the-link"
  },
  {
   "name": "card-edit",
@@ -944,27 +786,6 @@
   "client": true,
   "word": "cancel",
   "icon": "close"
- },
- {
-  "name": "ph-pick",
-  "client": true,
-  "icon": "plus"
- },
- {
-  "name": "pfp-choose",
-  "client": true
- },
- {
-  "name": "pfp-pick",
-  "client": true,
-  "icon": "photo",
-  "word": "choose-photo"
- },
- {
-  "name": "pfp-remove",
-  "client": true,
-  "icon": "bin",
-  "word": "remove"
  },
  {
   "name": "sheet-done",
@@ -1004,14 +825,6 @@
   "client": true
  },
  {
-  "name": "pe-link",
-  "client": true
- },
- {
-  "name": "lens-pick",
-  "client": true
- },
- {
   "name": "pa-unpick",
   "client": true,
   "word": "tile-pa-unpick"
@@ -1030,17 +843,6 @@
   "name": "pe-unlink",
   "client": true,
   "word": "tile-pe-unlink"
- },
- {
-  "name": "resend-link",
-  "client": true,
-  "icon": "send",
-  "word": "send-the-link-again"
- },
- {
-  "name": "kid-pin-go",
-  "client": true,
-  "word": "make-a-new-pin"
  },
  {
   "name": "stab-all",
@@ -1148,12 +950,6 @@
   "word": "save"
  },
  {
-  "name": "book-send",
-  "client": true,
-  "icon": "send",
-  "word": "send"
- },
- {
   "name": "retry",
   "client": true,
   "icon": "again",
@@ -1182,12 +978,6 @@
   "client": true,
   "word": "delete",
   "icon": "bin"
- },
- {
-  "name": "book-with",
-  "client": true,
-  "word": "book",
-  "icon": "book"
  },
  {
   "name": "intro-play",

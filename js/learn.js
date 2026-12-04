@@ -93,14 +93,14 @@ function learnCheck_(x, given) {
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers (the payload's `submissions.mine`, by the same key) stand as
-   answered on their cards, each once a visit, right or wrong, it stays answered: nothing is asked again unless the person forgets it. because: should.grow, true-now */
+   answered on their cards, each once a visit, right or wrong, it stays answered: nothing is asked again. because: should.grow, true-now */
 LEARN.seeded = new Set();
 function learnSeed_() {
   const m = ((DATA || {}).submissions || {}).mine || {};
   Object.keys(m).forEach(t => { if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (LEARN.tried[t]) return;
     const given = String((m[t] || {}).answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '', v = (m[t] || {}).verdict;
     if (v === 'back') return; /* taken back by the person (a Docket item's I did it): nothing stands said. because: persons */
-    if (v === 'forgot') return; /* forgotten by the person (learnForget_): asked as new, its earlier rows kept. because: persons */
+    if (v === 'forgot') return; /* an older forget row: asked as new, its earlier rows kept. because: persons */
     LEARN.tried[t] = { typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, at: +(m[t] || {}).at || 0 }; });
 }
 /* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons (a person makes marks with a fingertip) */
@@ -195,11 +195,11 @@ function learnPad_(x, t, done) {
   return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t }, join: '', html: lines })] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
     ;
 }
-/* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating item occurrence in hand (an last begun of its rrule,
-   the cycle of an 8h repeat, the day, week, month or year of a daily, weekly, monthly or yearly repeat) is the question did-you (words.json), answered in the same
+/* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating item occurrence in hand (the last begun of its rrule,
+   else its every-N-parts occurrence, every_) is the question did-you (words.json), answered in the same
    area as a question and kept by learnKeep_ as the own fact of the person; the site stores nothing of its own. Its key is the record and the occurrence. because: persons+should.private */
 function learnHabit_(x) {
-  const K = KINDS_()[x.kind] || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title, r = String(x.repeat || '').toLowerCase();
+  const K = KINDS_()[x.kind] || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title;
   if (!id || learnAsk_(x)) return null;
   const now = new Date().toISOString().slice(0, ISO_MIN_LEN), m = tickMin_(now), s = tickMin_(x.start);
   let occ = null;
@@ -207,11 +207,7 @@ function learnHabit_(x) {
      (with its time, learnKeep_) as one more occurrence, and the next is the count of those kept, so the item is asked again at once. because: persons */
   if (x.again) { const p = 'habit:' + x.kind + ':' + id + '@n'; occ = 'n' + Object.keys(LEARN.tried).filter(k => k.indexOf(p) === 0).length; }
   else if (s != null && x.rrule) { const o = tickOccur_(x, s, m); occ = o.length ? tickIso_(o[o.length - 1]) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
-  else if (tickRep_(x)) occ = Math.floor(+x.every) > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / Math.floor(+x.every)) : tickOn_(now.replace('T', ' ')); /* every N parts (every_): one occurrence each N. because: should.once+persons */ /* because: word:time (things are in a place at a time, and change takes time) */
-  else if (r === 'daily') occ = now.slice(0, ISO_DAY_LEN);
-  else if (r === 'weekly') { const d = new Date(now.slice(0, ISO_DAY_LEN)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); occ = 'w' + d.toISOString().slice(0, ISO_DAY_LEN); } /* because: world:standards */
-  else if (r === 'monthly') occ = now.slice(0, 'YYYY-MM'.length); /* because: world:standards */
-  else if (r === 'yearly') occ = now.slice(0, 'YYYY'.length); /* because: world:standards */
+  else if (tickRep_(x)) { const N = every_(x); occ = N > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N) : tickOn_(now.replace('T', ' ')); } /* ONE REPEAT RULE, every N parts (every_), for tasks, lessons and reading plans alike (owner, Mark 1). because: should.once+persons */
   else if (tickListed_(x)) occ = 'once'; /* a list's one-off (a Docket task) is said once. because: persons (a person does some things once, some again and again) */
   return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
 }
@@ -232,7 +228,7 @@ function learnAnswerPart_(x) {
   const tr = LEARN.tried[t];
   if (!tr) return pill_('answer', { join: '', html: [learnPad_(x, t), box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */, clear()] }); /* the figure drawn on first, as the paper has it (form) */ /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { do: 'answer-forget', on: true, text: learnGotSay_(x, tr, ok) })] }), learnCriteriaHtml_(x, tr)) })
+  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: true, text: learnGotSay_(x, tr, ok) })] })) })
     + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) })); /* the key shown once answered. because: should.grow */
 }
 /* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
@@ -240,12 +236,6 @@ function learnAnswerPart_(x) {
 const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
   if (C) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
 const learnGotSay_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' }; };
-/* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: keeper */
-function learnCriteriaHtml_(x, tr) {
-  const C = tr.given && learnCriteria_(x, tr.given);
-  if (!C) return '';
-  return (C.met.length ? pill_('line', { text: { w: 'points-met' } }) + pill_('list', { join: '', html: C.met.map(p => pill_('item', { text: p })) }) : ''); /* the marks are in the reply pill (learnGotSay_) */
-}
 /* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: should.grow */
 function learnGiven_(el, x) {
   const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
@@ -294,14 +284,6 @@ function learnKeep_(t, x) {
   if (!tr) return;
   done_(t, itemCore_(x).name || t, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
 }
-/* FORGET (fact `persons`: a person can forget a thing they know): the answered question's pill, pressed, is a toggle; tapped, the person
-   forgets it: a `forgot` row is kept beside the tap rows (records are kept, none deleted) and the question is asked again as unknown. because: persons */
-function learnForget_(t) {
-  if (!t || !LEARN.tried[t]) return;
-  delete LEARN.tried[t]; delete LEARN.strokes[t];
-  done_(t, t, sayRaw_({ w: 'forgot-said' }), 'forgot');
-  paint();
-}
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
    (js/shared-time.js tickReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
    chosen. A plan not on the person's record, a plan read to the end and a passage whose words the site lacks each say so. because: persons+should.once */
@@ -347,7 +329,10 @@ const tickFacet_ = x => { if (!tickListed_(x)) return {}; const tm = String(x.ti
 const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 /* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js tickFlat_): one, its full text. because: site.form+persons */
 /* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js tickPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
-const tickPills_ = (x, t, items, now) => [itemPill_(x, t, { do: 'tick', on: !!LEARN.tried[t], text: tickReadText_(x) || (x.rotate ? tickTitle_(x, now, items) : tickPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {})) })];
+const tickPills_ = (x, t, items, now) => { const name = tickReadText_(x) || (x.rotate ? tickTitle_(x, now, items) : tickPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {}));
+  return [itemPill_(x, t, { do: 'tick', on: !!LEARN.tried[t], text: LEARN.tried[t] ? [name, ' \u00b7 ', doneSay_(x, !!tickReadText_(x))] : name })]; };
+/* ONE DONE DISPLAY (owner, Mark 1): a task done says "1 of 1", a reading "read"; a question says "x of y" (learnGotSay_). because: should.once */
+const doneSay_ = (x, reading) => (reading ? { w: 'done-read' } : { w: 'got-of', vars: { got: 1, of: 1 } });
 const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
   return t ? pill_('row', { data: { toggles: true }, html: tickPills_(x, t, [x], now) }) : ''; };
 function tickListPart_(items) {
@@ -370,20 +355,17 @@ function tickItem_(k) {
   TICK_ITEM[k] = !tickItemOn_(k); paint();
   api({ action: 'item', mode: 'docket', item: k, words: nameOf_(x) }).catch(() => null);
 }
-/* SHARE AND HISTORY ON THE CHOSEN THING (owner, 4 Dec, should.once): the one item door's modes, as pills next to the thing. Share is
+/* SHARE ON THE CHOSEN THING (owner, 4 Dec, should.once; no editing history, Mark 1): the one item door's mode, as a pill next to the thing. Share is
    a toggle; chosen, a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when in the thing's set,
-   pressed to add or take them out (items.gs set mode). History is a toggle; chosen, the person's own records of this thing (timeline mode),
-   newest first, each a line. No time spent (owner, 4 Dec: Mark 1). Nothing
+   pressed to add or take them out (items.gs set mode); only people already linked (no user search). No time spent (owner, 4 Dec: Mark 1). Nothing
    shows until chosen. because: should+persons */
-const ITEM_OPEN = {}, ITEM_SET = {}, ITEM_LOG = {};
+const ITEM_OPEN = {}, ITEM_SET = {};
 const itemSetOf_ = x => (x.kind + ':' + x.id) in ITEM_SET ? ITEM_SET[x.kind + ':' + x.id] : String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean);
 const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
-const itemLine_ = r => pill_('line', { text: [{ when: r.at }, ' · ', r.what || r.kind] }); /* the record's time, then what it was. because: site.form */
 /* EACH PANE OF THE CHOSEN THING, by its word: what it shows once chosen, and what it asks the item door for first. because: should.now */
 const ITEM_PANE = {
-  share: { shows: (x, k, ppl, set) => pill_('row', { data: { toggles: true }, html: ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' })) }), needsPeople: true },
-  history: { shows: (x, k) => (ITEM_LOG[k] || []).map(itemLine_).join(''), load: k => api({ action: 'item', mode: 'timeline' }).then(r => { ITEM_LOG[k] = ((r && r.rows) || []).filter(e => e.item === k); paint(); }) } };
+  share: { shows: (x, k, ppl, set) => pill_('row', { data: { toggles: true }, html: ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' })) }), needsPeople: true } };
 function itemPills_(x) {
   if (!USER || !x || !x.id) return '';
   const k = pickKey_(x), open = ITEM_OPEN[k] || '', shareable = 'person_id' in x, set = shareable ? itemSetOf_(x) : [], ppl = shareable ? itemPeople_() : [];
