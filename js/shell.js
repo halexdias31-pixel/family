@@ -213,9 +213,9 @@ function paint() {
   /* THE SITE'S MARK IS THE PATH'S ROOT (owner, 4 Dec: one path, form): the first pill of the path, never a row of its own. because: site.form */
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.classList.add('hidden'); /* a class, not [hidden]: a pill's display:inline-flex outranks [hidden], so the mark stood twice. because: site.form */
   const dk = !picked && listed ? /^(<p class="chips" data-toggles>[\s\S]*?<\/p>)([\s\S]*)$/.exec(dkListPart_(items)) || ['', '', ''] : ['', '', ''];
-  /* the keeper's settled way (data/settings/settings.json choices): choices:panes. because: keeper */
   /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec: "the name isn't a tag on the branch"): [@f.] [their handle], filled, the PIN's
      digits spent and gone; tapped, like any filled pill, it is taken back: signed out. because: site.form */
+  /* the keeper's settled way (data/settings/settings.json choices): choices:panes. because: keeper */
   s.innerHTML = oneRow_([MARK_, guestPill_(), USER && !mine ? '<button type="button" data-do="signout" aria-pressed="true">' + esc(USER.handle ? '@' + USER.handle : USER.name) + '</button>' : '']
     .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + '</button>'))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form): the view is that one record and what follows from it. because: word:choice */
