@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 4 Dec: one way each, approved: (1) one make path for every kind, picking each typed field; (2) one change path, tap a field pill and pick; (4) settings are the person's own fields; (6) one kind of person, a guest one not signed in; (7) one kind of library item in the one reading view; (8) notices are shared tasks in the Docket; (9) no search box. Item 3 (removal) not approved: left as it is.
 - [ ] 4 Dec: one way to draw anything and the render structure (one maker of pills, layout, looks and words; one render): PR #1378; the facts folded by the reformat.
 - [ ] 4 Dec: reformat the brute facts for uniformity: same five facts in order, every patch folded into few general rules, one sentence per rule in a fixed set of kinds of saying (_shapes), each exact number in the keeper's settings; rules read one way (should.oneway); one fact per pill; no redundant words in a pill. A: axioms.json; tools/fact-shapes.js; tags should.auto/true → should.once, site.cards/lists/web → site.holds.
 - [ ] 4 Dec: three more approved: one gap (one fixed gap between every pill, sideways and down; the two "@f." pills touching and big gaps before rows are bugs); one page width (a phone's column on every screen); one line height (one-line pills one height, longer ones grow by whole lines). Not approved: width-hug, no-blank-lines. A: site.form patches; css; css-rules `a second gap`, `a second page width`, `a second line height`.
@@ -108,8 +109,47 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [ ] 2 Dec: no limits on photos, jobs, library cards, favourite links, submissions or answers per post, answer text; a bound only where the world forces one, cited (a Sheets cell's 50,000 characters, limits.cellMax). Done: library cards, favourite links, per-post counts, answer text (= cellMax). Photos and jobs done too: each is one cell (`photos`, `jobs`), no numbered columns left (checked 2 Dec). Open: qualifications, still numbered fields qual_1..20 (backend/constants.gs QUAL_MAX).
 - [x] 2 Dec (refinement, each word in one sense only): fact words pinned to Wikidata senses whose gloss fits: site = website (L1127-S1), keeper = webmaster (L330377-S1). Reworded with pinned base words: base `end` became `goal` (L4097-S3, "desired result or outcome"; `should` and `persons` say "for a goal"); `persons` drops `fingertip` ("The part of the body a person touches with covers a certain area") and `different` ("not the same as what is around it"; "languages, not all the same one"); `should` drops `steps` ("makes only the things it needs, and has a person do only the things it needs"); `term-dates` drops `term` ("each part of a year in which children are taught"). Meaning unchanged. Open: `see` (L185-S1) has no Portuguese link on Wikidata, so it shows in English in pt until Wikidata gains one.
 
+## Patches to unify (owner-approved 4 Dec: one way each)
+- [x] 4 Dec (1), should.oneway+site.form: one way to make anything: pick the kind, then each typed field by picking; made once the last is filled (js/view.js newPart_; per-kind `new.ask` forms gone, kinds/hire.json; tools/checks/one-make.js).
+- [x] 4 Dec (2), should.oneway: one way to change anything: tap a field pill on the chosen thing, pick the new value (view.js changePills_, the same picker and `item` write).
+- [x] 4 Dec (4), should.oneway+persons: settings are the person's own fields (kinds/person.json `fields`: channel, travel, emails) as change pills under their handle; language stays the pill row there (view.js mePart_). Day parts: no per-person field yet (his day's divisions are his fact in settings).
+- [x] 4 Dec (6), should.oneway+persons: one kind of person: every role kept as the one people row, a guest no record (tools/checks/one-person.js).
+- [x] 4 Dec (7), should.oneway: one kind of library item: films and media found under Library, drawn in the reading view (kinds/film.json, media.json; tools/checks/one-library.js).
+- [x] 4 Dec (8), should.oneway+site.holds: notices live in the Docket: people.gs alert_ keeps each as a task in the person's `notices` list; old alerts made tasks by the notices-tasks-4dec migrate_ job (alert rows kept); kinds/alert.json found nowhere (tools/checks/one-notice.js).
+- [x] 4 Dec (9), should.oneway: no search box anywhere (tools/checks/no-search.json). Item 3 (removal) left as it is.
+
+## Visual patches to unify
+- 4 Dec, site.form: the area next to each pill, in a row and between rows, the same everywhere (one gap).
+- 4 Dec, site.form: the site as wide as on a phone, on any screen (one page width).
+- 4 Dec, site.form: every one-line pill the same height, longer ones by whole lines (one line height).
+- 4 Dec, site.form: a pill is chosen only by touching it once (taps only).
+- 4 Dec, site.form: each pill and row has its first marks at the left (one alignment).
+- 4 Dec, site.form: choosing fills the pill at once, nothing else; what came of it is said in one pill (one feedback).
+- 4 Dec, site.form: while the site shows more of itself, the chosen pills stay seen, no other (one scroll, the path pinned).
+- 4 Dec, site.form: every word in marks of one kind, but a title or a transliteration (plain words).
+- 4 Dec, site.form: every person sees the site the same, the area outside pills dark (dark only).
+- 4 Dec, site.form: a place a person makes marks in is a pill as large as their marks need; marks made to help a person know a thing are in a pill (css/020-base.css one pill rule; tools/css-rules.js `not the one pill`).
+
+- 4 Dec, site.form (visual sweep): a pill keeps its shape when its words grow (--pill is half a one-line pill: round ends at 390 and 1280; tools/css-rules.js `a second pill end`); each number in a pill has as large an area as every other (tabular figures in the one pill rule; `a second figure width`).
+## Patches to unify (4 Dec, every decision in the facts)
+- keeper: anyone not known to be an adult is not in the set of money; carers are adults.
+- site: each Docket item its own task and pill; typed parts entered by picking; repeat every N day parts; a list shows its next item; one task order (time, then the person's order); the keeper in every lesson's set; the Docket pill always in the row.
+- site: "doesn't matter" in every facet row; no animation or sound; one way to show a name; "…" the only loading look; Enter sends, no autocorrect; a paragraph per pill; no "new" badges or counts, one order per row.
+- site: every answer typed in the one pill (choices by their letter/number/name); marks as "2 of 3" then the mark scheme; answers reached only through the learner.
+- site: the screen a pure function of address and data, redrawn whole, shown only when loaded (no layout shift); offline shows the last screen read-only; one site version, switching on the next tap.
 ## Patches to unify
-None: all folded into the general rules of site.holds, site.form and keeper by the 4 Dec reformat (each rule in one of the kinds of saying in axioms.json `_shapes`; tools/fact-shapes.js).
+Earlier ones all folded into the general rules of site.holds, site.form and keeper by the 4 Dec reformat (each rule in one of the kinds of saying in axioms.json `_shapes`; tools/fact-shapes.js).
+- 4 Dec, should.once: one way to share: sharing any thing is adding a person to its set (items.gs `mode: set`); the share, invite, claim and link doors are gone.
+- 4 Dec, should.once: one history: everything a person did is one timeline of their events_log records (items.gs `mode: timeline`); no History card door, no past-answers door.
+- 4 Dec, should.once: time is a facet, not a calendar: Today, This week and a date are pills in narrowing (facets.json `when`, js/shared-things.js thingWhen_); no calendar payload.
+- 4 Dec, should.once: one email shape: every email is `email` data said by email.gs emailOf_ (a thing's email: its words, what changed, its path address); a bare subject is refused.
+- 4 Dec, should.once: no admin area: the keeper's staff, applications, errors, suggestions and statements are things in his set, reached by the path; their list doors are gone.
+- 4 Dec, persons: one language: emails and notices are said in the language the person reading them chose (alert_ with inLang_; the backend runs js/words-lang.js).
+- 4 Dec, should.once: one time spent: minutes on a task, lesson or question are one events_log record each (items.gs `mode: spent`).
+- 4 Dec, should.once: one way to join: everyone signs up by the one sign-up; a teacher ticks Teacher and waits to be listed; no application, claim, invite or referral door; joining a lesson or family is being added to its set.
+- 4 Dec, should.once: "Add to Docket" for anything: one toggle on any thing puts it on the person's Docket, the one do-later list (items.gs `mode: docket`, a task with its `item_id`).
+- 4 Dec, should.once: messages are shared tasks: asking the keeper or a tutor is a task shared with them (in both Dockets); the raised-hand door is gone.
+- Each held by tools/one-way.js --prove.
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.

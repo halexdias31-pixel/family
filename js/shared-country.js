@@ -19,6 +19,9 @@ function lang_() {
   langAt_ = got;
   return got;
 }
+/* IN ONE PERSON'S LANGUAGE (owner, 4 Dec: one language for the site, emails and notices): `fn` run with their chosen `language` as the
+   pick, so every text_ it says is in the words they read; the backend's emails and notices are said this way, to the one they reach. because: persons */
+function inLang_(lang, fn) { const was = langPick_; langPick_ = String(lang || ''); try { return fn(); } finally { langPick_ = was; langAt_ = null; } }
 function text_(key, vars) {
   const L = lang_() !== 'en' && WORDS_LANG[langAt_];
   const w = (L && typeof L[key] === 'string') ? L[key] : WORDS_FILE[key];

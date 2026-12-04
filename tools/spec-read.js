@@ -31,15 +31,30 @@ const sourceText = (country, file) => fs.readFileSync(path.join(ROOT, DIR, count
 
 /* ---- THE READER ---- */
 const norm = s => String(s).replace(/\s+/g, ' ').trim();
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', n: 'ⁿ', '+': '⁺', '-': '⁻' };
 /* Rows -> lines: runs on one page within `tol` of each other's top are one line (their spans kept, in order). */
 function lines(text, L) {
   const minSize = L.minSize || 0, tol = L.lineTol == null ? 3 : L.lineTol, out = [];
+  let small = null; // a small run waiting for its pair: the two halves of a printed fraction stand one above the other at one left
   text.split('\n').forEach(row => {
     if (!row) return;
     const f = row.split('\t'), r = { p: +f[0], top: +f[1], left: +f[2], size: +f[3], b: f[4] === '1', t: f.slice(5).join('\t') };
     const l = out[out.length - 1];
-    if (r.size < minSize) { if (l) l.cut = /^\s|\s$/.test(r.t); return; } // a dropped mark (a footnote number) keeps the space printed with it: the words either side stay two words
-    if (l && l.p === r.p && Math.abs(l.top - r.top) <= tol) { if (l.cut) r.t = ' ' + r.t; l.cut = false; l.spans.push(r); return; }
+    if (r.size < minSize) {
+      /* MATHS IN SMALL TYPE IS KEPT (sweep, 4 Dec: "(such as 3.5 and or 0.375 and )"): a stacked pair at one left is a fraction, said
+         numerator/denominator; a small number or letter raised after a number is its power (10ⁿ); any other small mark (a footnote
+         number) is dropped, keeping the space printed with it so the words either side stay two words. because: world:dfe */
+      const t = r.t.trim(), pair = small && small.p === r.p && Math.abs(small.left - r.left) <= 3 && Math.abs(small.top - r.top) > tol && Math.abs(small.top - r.top) < 30;
+      if (l && pair) { const [a, b] = small.top < r.top ? [small, r] : [r, small]; l.spans.push({ t: ' ' + a.t.trim() + '/' + b.t.trim(), size: l.size, b: false }); small = null; return; }
+      if (l && small) l.cut = true;
+      const last = l && l.spans[l.spans.length - 1];
+      if (l && last && l.p === r.p && r.top < l.top - 1 && /\d\s*$/.test(last.t) && /^[0-9n+\-]{1,2}$/.test(t)) { last.t = last.t.replace(/\s+$/, '') + [...t].map(c => SUP[c]).join(''); small = null; return; }
+      if (/^[0-9]+$/.test(t)) { small = r; if (l) l.cut = l.cut || /^\s|\s$/.test(r.t); return; }
+      small = null; if (l) l.cut = /^\s|\s$/.test(r.t); return; }
+    small = null;
+    if (l && l.p === r.p && Math.abs(l.top - r.top) <= tol) { const prev = l.spans[l.spans.length - 1].t;
+      /* two runs of one line printed apart are two words: a word's end and the next word's start never touch (sweep, 4 Dec: "improperfractions") */
+      if (l.cut || /([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁺⁻]|\d\/\d+)$/.test(prev) && /^[A-Za-z0-9]/.test(r.t) || (/([A-Za-z]{2}|[)])$/.test(prev) && /^([A-Za-z]{2}|\()/.test(r.t))) r.t = ' ' + r.t; l.cut = false; l.spans.push(r); return; }
     if (l) l.cut = false;
     out.push({ p: r.p, top: r.top, left: r.left, size: r.size, spans: [r] });
   });

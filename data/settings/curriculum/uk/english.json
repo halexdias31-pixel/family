@@ -819,7 +819,7 @@
   },
   {
    "id": "dfe.en.x.writing-transcription.s11",
-   "name": "using –ing, –ed, –erand –est where no change is needed in the spelling of root words [for example, helping, helped, helper, eating, quicker, quickest]",
+   "name": "using –ing, –ed, –er and –est where no change is needed in the spelling of root words [for example, helping, helped, helper, eating, quicker, quickest]",
    "parent": "dfe.en.x.writing-transcription",
    "levels": [
     "KS1"
@@ -3402,7 +3402,7 @@
   },
   {
    "id": "dfe.en.x.writing-vocabulary-grammar-and-p.s33",
-   "name": "using relative clauses beginning with who, which, where, when, whose, thator with an implied (i.e. omitted) relative pronoun",
+   "name": "using relative clauses beginning with who, which, where, when, whose, that or with an implied (i.e. omitted) relative pronoun",
    "parent": "dfe.en.x.writing-vocabulary-grammar-and-p",
    "levels": [
     "KS2"
@@ -3646,7 +3646,7 @@
   },
   {
    "id": "dfe.en.x.reading.s8",
-   "name": "understand increasingly challenging textsthrough:",
+   "name": "understand increasingly challenging texts through:",
    "parent": "dfe.en.x.reading",
    "levels": [
     "KS3"
@@ -4321,7 +4321,7 @@
   },
   {
    "id": "dfe.en.x.reading.s26",
-   "name": "understand and critically evaluate textsthrough:",
+   "name": "understand and critically evaluate texts through:",
    "parent": "dfe.en.x.reading",
    "levels": [
     "KS4"
@@ -4335,7 +4335,7 @@
   },
   {
    "id": "dfe.en.x.reading.s27",
-   "name": "reading in different ways for different purposes, summarising and synthesising ideas and information, andevaluating their usefulness for particular purposes",
+   "name": "reading in different ways for different purposes, summarising and synthesising ideas and information, and evaluating their usefulness for particular purposes",
    "parent": "dfe.en.x.reading",
    "levels": [
     "KS4"
@@ -4710,7 +4710,7 @@
   },
   {
    "id": "dfe.en.x.critical-reading-and-comprehensi.s1",
-   "name": "critical reading and comprehension: identifying and interpreting themes, ideas and information in a range of literature and other high-quality writing; reading in different ways for different purposes, andcomparing and evaluating the usefulness, relevance and presentation of content for these purposes; drawing inferences and justifying these with evidence; supporting a point of view by referring to evidence within the text; identifying bias and misuse of evidence, including distinguishing between statements that are supported by evidence and those that are not; reflecting critically and evaluatively on text, using the context of the text and drawing on knowledge and skills gained from wider reading; recognising the possibility of different responses to a text",
+   "name": "critical reading and comprehension: identifying and interpreting themes, ideas and information in a range of literature and other high-quality writing; reading in different ways for different purposes, and comparing and evaluating the usefulness, relevance and presentation of content for these purposes; drawing inferences and justifying these with evidence; supporting a point of view by referring to evidence within the text; identifying bias and misuse of evidence, including distinguishing between statements that are supported by evidence and those that are not; reflecting critically and evaluatively on text, using the context of the text and drawing on knowledge and skills gained from wider reading; recognising the possibility of different responses to a text",
    "parent": "dfe.en.x.critical-reading-and-comprehensi",
    "levels": [
     "GCSE Language"
@@ -4942,7 +4942,7 @@
   },
   {
    "id": "dfe.en.x.reading-comprehension-and-readin.s3",
-   "name": "evaluation of a writer’s choice of vocabulary, grammatical and structural features: analysing andevaluating how language (including figurative language), structure, form and presentation contribute to quality and impact; using linguistic and literary terminology for such evaluation (such as, but not restricted to, phrase, metaphor, meter, irony and persona, synecdoche, pathetic fallacy)",
+   "name": "evaluation of a writer’s choice of vocabulary, grammatical and structural features: analysing and evaluating how language (including figurative language), structure, form and presentation contribute to quality and impact; using linguistic and literary terminology for such evaluation (such as, but not restricted to, phrase, metaphor, meter, irony and persona, synecdoche, pathetic fallacy)",
    "parent": "dfe.en.x.reading-comprehension-and-readin",
    "levels": [
     "GCSE Literature"

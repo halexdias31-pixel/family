@@ -51,7 +51,7 @@ function sessionDaysFix30NovRun_() {
   withWriteLock_(() => {
     clearCache();
     const t2 = read(TAB.people);
-    t2.rows.forEach(r => { const list = lessonsOfRow_(r), keep = list.filter(ls => !bad[S(ls.fromSession)]);
+    t2.rows.forEach(r => { const list = lessonsCellOf_(r), keep = list.filter(ls => !bad[S(ls.fromSession)]);
       if (keep.length !== list.length) { const why = lessonSave_(t2, r, keep); if (why) throw new Error(why); cells++; } });
   }, { block: true, wait: 30000 });
   clearCache();

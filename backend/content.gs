@@ -206,19 +206,6 @@ function suggestRow_(t, me, kind, item, label, note, status, at) {
   addRow(t, row);
   return row;
 }
-/* THE SUGGESTIONS WAITING FOR THE ADMIN, in the order they were written (first first), each with the handle and rank of who sent it. */
-function claudeNotesPending_() {
-  const t = read(TAB.claude_notes);
-  if (!t.sheet) return [];
-  /* because: word:time (notes in the order they were written) */
-  const at = v => v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0);
-  return t.rows.filter(r => S(r.note_id) && norm(r.status) === 'pending').map(r => {
-    const p = findPerson('', S(r.made_by)), item = S(r.item_id), kind = S(r.column) || item.split('|')[0];
-    const o = { id: S(r.note_id), at: at(r.made_at), kind: kind, itemId: item.slice(kind.length + 1), label: S(r.item_label), note: S(r.note),
-                handle: p ? S(p.handle) : '', rank: p ? rankOf(p) : '' };
-    return o;
-  }).sort((a, b) => a.at - b.at); // because: word:time (in the order written)
-}
 
 /* A CHILD UPLOADS NO PICTURE (413): rank Student, refused at every door that would keep one. */
 const CHILD_NO_UPLOAD = 'Pictures are put up by a grown-up — ask your parent or tutor. Nothing was sent.';

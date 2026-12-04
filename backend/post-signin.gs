@@ -29,7 +29,6 @@ function postRegister_(body, action, began) {
 
   /* PENDING until they click the link. § */
   const token = 'V' + Utilities.getUuid().replace(/-/g, '');
-  const { arrivedWith, inviter } = registerInviter_(t, body);
 
   /* BEFORE THE ROW EXISTS: a draft with the id it will have, so the template (364) can use it. */
   const regId = newId_('P');   /* one id a person, never two in one millisecond (S4, 30 Nov) */
@@ -39,11 +38,7 @@ function postRegister_(body, action, began) {
   if (!email && !regHandle) {
     return refuse_('err-no-free-handle', 'no-handle');
   }
-  addRow(t, registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, asParent, arrivedWith, inviter, token));
-
-  /* Tell the person who sent them. It is the only thanks the mechanism can give, it costs
-     nothing, and somebody who hears that their introduction landed makes another. */
-  if (inviter) registerThank_(t, inviter, full);
+  addRow(t, registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, asParent, token));
   // Sent directly rather than through notify(): notify looks the address up on the row, and
   // the point here is to prove that THIS address reaches this person.
   /* THE HANDLE IS IN IT. It was nowhere: not in this email, not in the reply, only on the
@@ -80,20 +75,8 @@ function registerWrong_(first, last, email, pin, grownUp, asParent) {
   return '';
 }
 
-/* WHO SENT THEM, from the code they arrived with. */
-function registerInviter_(t, body) {
-  /* WHO SENT THEM. The referral code was generated and never recorded against anybody, so the loop was open at the far end — codes went out and nothing came back. § */
-  const arrivedWith = S(body.ref).toUpperCase().replace(/[^A-Z0-9]/g, '');
-  let inviter = '';
-  if (arrivedWith) {
-    const owner = t.rows.find(x => S(x.referral_code).toUpperCase() === arrivedWith);
-    if (owner) inviter = S(owner.person_id);
-  }
-  return { arrivedWith, inviter };
-}
-
 /* THE NEW ROW, PENDING until they click the link. */
-function registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, asParent, arrivedWith, inviter, token) {
+function registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, asParent, token) {
   return Object.assign({
     /* THE ROLE THEY CHOSE — see the note over this action. § */
     person_id: regId, role: roleCell_([asParent ? 'client' : 'student']),
@@ -101,9 +84,8 @@ function registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, 
     /* THE HANDLE IS THE TEMPLATE (364) — see `handleMake_`. */
     handle: regHandle || '',
     email, pin: authPinHash_(pin), credits: 0, xp: 0,
-    /* A FLYER'S TAG WHEN NO FRIEND'S CODE CAME: `flyer-<layout>-<id>` from the QR (flyer.js), kept to its own letters. */
-    came_from: arrivedWith || S(body.from).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, LINE_MAX),
-    invited_by: inviter,
+    /* ONE WAY TO JOIN (owner, 4 Dec): no invite or referral code; where they came from is a flyer's tag (`flyer-<layout>-<id>`), its own letters. */
+    came_from: S(body.from).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, LINE_MAX),
     joined_on: new Date(),
     verified: 'PENDING', verify_token: token
   /* ONLY WHEN THERE IS ONE: a key the tab has no column for is a lost write, and an account made
@@ -114,14 +96,6 @@ function registerRow_(body, regId, regHandle, first, last, email, pin, grownUp, 
   asParent ? {} : { said_child: 'yes' });
 }
 
-/* THE THANK-YOU TO WHOEVER SENT THEM. */
-function registerThank_(t, inviter, full) {
-  const owner = t.rows.find(x => S(x.person_id) === inviter || personDisplayName(x) === inviter);
-  if (owner) {
-    /* A THANK-YOU, and theirs to turn off (`referrals_email`) — nothing waits on it. */
-    notify(personDisplayName(owner), text_('mail-joined-subject'), text_('mail-joined-body', { who: full }), 'referrals');
-  }
-}
 
 /* THE LINK THAT PROVES THE ADDRESS: the account's own, else the grown-up's. */
 function registerMail_(email, grownUp, first, regHandle, token, asParent) {
@@ -368,15 +342,15 @@ function postVerifyLogin_(body, action, began) {
 function forgotPinMail_(own, tos, r, byHandle, handleSaid, fresh, linkKey) {
   const link = siteLink_('signin', linkKey);
   return own
-    ? { to: own, name: BRAND_NAME, email: {
+    ? { to: own, name: BRAND_NAME, email: () => ({
         subject: text_('mail-pin-subject', { brand: BRAND_NAME }),
         lines: emailLines_(text_('mail-pin-body', { brand: BRAND_NAME, pin: fresh, link: link,
           byHandle: byHandle && handleSaid ? text_('mail-pin-by-handle', { handle: handleSaid }) : '',
-          signInWith: handleSaid ? text_('mail-pin-with-handle', { handle: handleSaid }) : text_('mail-pin-with-email') })) } }
-    : { to: tos.join(','), name: BRAND_NAME, email: {
+          signInWith: handleSaid ? text_('mail-pin-with-handle', { handle: handleSaid }) : text_('mail-pin-with-email') })) }) }
+    : { to: tos.join(','), name: BRAND_NAME, email: () => ({
         subject: text_('mail-pin-kid-subject', { who: handleSaid || S(r.first_name) || 'a learner' }),
         lines: emailLines_(text_('mail-pin-kid-body', { first: S(r.first_name) || 'A learner', handleSaid: handleSaid ? ' (' + handleSaid + ')' : '',
-          pin: fresh, who: handleSaid || S(r.first_name) || 'them', link: link })) } };
+          pin: fresh, who: handleSaid || S(r.first_name) || 'them', link: link })) }) };
 }
 
 /* a forgotten PIN -------------------------------------------------------------------------- ASKED FOR AS § */
@@ -544,7 +518,7 @@ function postResetPin_(body, action, began) {
   authEndSession_(t, kid);
   /* ---------- AND THE CHILD'S `verified` IS NOT TOUCHED § */
   clearCache();
-  notify(personDisplayName(kid), text_('mail-pin-changed-subject'), text_('mail-pin-changed-by-body', { brand: BRAND_NAME, who: personDisplayName(me) }), 'security');
+  notify(personDisplayName(kid), () => text_('mail-pin-changed-subject'), () => text_('mail-pin-changed-by-body', { brand: BRAND_NAME, who: personDisplayName(me) }), 'security');
   return jsonOut({ success: true, name: nameFor_(kid), first: S(kid.first_name),
                    handle: handle, pin: fresh });
 }
@@ -589,7 +563,7 @@ function postChangePin_(body, action, began) {
 
   /* Tell them it changed. If it was not them, this is how they find out — and an email nobody
      expected is the only warning an account theft ever gives. */
-  notify(personDisplayName(r), text_('mail-pin-changed-subject'), text_('mail-pin-changed-body', { brand: BRAND_NAME }), 'security');
+  notify(personDisplayName(r), () => text_('mail-pin-changed-subject'), () => text_('mail-pin-changed-body', { brand: BRAND_NAME }), 'security');
 
   /* ---------- AND THE PHONE THAT MADE THE CHANGE IS GIVEN A NEW SESSION § */
   const fresh = S(row.person_id) === S(body.personId) ? authNewSession_(t, row) : '';

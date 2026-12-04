@@ -14,7 +14,9 @@ function learnLoad_() {
   if (LEARN.asked || !f) return;
   LEARN.asked = true;
   learnGet_(f).then(ix => {
-    LEARN.index = ix || null;
+    /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left LEARN.asked set and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
+    if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { LEARN.asked = false; paint(); }, 2000); return; }
+    LEARN.index = ix;
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
       if (k && Array.isArray(rows)) LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); })));
@@ -311,7 +313,7 @@ function dkChapterOf_(file, c) {
   const F = DK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
   if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.book || '') + ' ' + c, text: L[c - 1].map((v, i) => dkWords_((i + 1) + ' ' + v)).join(' ') };
   const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
-  return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(dkWords_).join(' ') : '' };
+  return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(dkWords_).join('\n') : '' }; /* its own paragraphs (owner, 4 Dec). because: persons (a person reads best in their own language) */
 }
 /* A READING TASK'S TEXT (owner, 3 Dec: a task has no parts): each passage its tracks give for the block now, its place then its words, in one
    text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.once */
@@ -325,8 +327,8 @@ function dkReadText_(x) {
     r.at.forEach(([f, c]) => { const file = dkFileOf_(f); /* because: persons (a person reads best in their own language) */
       if (!(file in DK_TEXT)) { DK_TEXT[file] = undefined; learnGet_(file).then(d => { DK_TEXT[file] = d || null; paint(); }); }
       if (DK_TEXT[file] === undefined) return;
-      const ch = dkChapterOf_(file, c); out.push(ch.say + ' ' + (ch.text || sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }))); }); });
-  return out.join(' ');
+      const ch = dkChapterOf_(file, c); out.push(ch.say + '\n' + (ch.text || sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }))); }); });
+  return out.join('\n');
 }
 
 /* ONE PERSON'S OWN LIST (kinds.json `list.order`: the Docket) IS ONE ROW OF PILLS (owner, 3 Dec; form): never asked about by a facet; in the
@@ -335,6 +337,11 @@ function dkReadText_(x) {
    learnKeep_) and fills it where it stands; a tap on a filled pill takes it back (`back`). Nothing moves untapped. Said in an earlier block of
    his day (dkOn_), a task is gone; a repeating one returns at its next occurrence, and a no-end (`again`) one stays, its key moving on each
    answer. because: site.form+persons+should.still */
+/* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part, kind and done), read from the task itself. because: site.form+persons */
+const dkFacet_ = x => { if (!dkListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? DK_CYCLE.filter(c => c <= tm).length : 0;
+  return { part: dkRep_(x) && !n ? dkSentence_(dkEverySay_(dkEvery_(x))) : n ? sayRaw_({ w: 'dk-from', vars: { at: DK_CYCLE[n - 1] } }) : sayRaw_({ w: 'dk-any-time' }),
+    kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }),
+    done: sayRaw_({ w: LEARN.tried[learnKeyOf_(x)] ? 'done' : 'dk-to-do' }) }; }; /* because: site.holds+persons (each person's thing, its words and time) */
 const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 /* THE KEY A TAP SAID, per task, so a no-end task stays filled after its key moves on, until tapped again. */
 const DK_HOLD = {};

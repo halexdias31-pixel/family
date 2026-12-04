@@ -24,6 +24,8 @@ function run() {
   B.tabs.items.getParent = () => B.ss;
   B.tabs.things = B.sheet('things', B.tabs.items.v.map((r, i) => (i ? [r[0], r[1], '', '', '', '', r[2]] : ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields']))); /* the store reads things only (4 Dec) */
   B.tabs.things.getParent = () => B.ss;
+  /* THE KEPT PLACES ARE PLACE THINGS (owner, 4 Dec): each in the set of the one who keeps it. */
+  B.tabs.things.v.push(['PL-1', 'place', '"Online"', 'place', '["P-K"]', '', '{"id":"PL-1"}'], ['PL-2', 'place', '"Online"', 'place', '["P-T"]', '', '{"id":"PL-2"}']);
   ctx.findSheet_ = at => B.tabs[at.names[0]] || null;
   const sent = [];
   ctx.notify = (to, subject) => { sent.push(S(to)); return true; };
@@ -43,7 +45,7 @@ function run() {
   ib.v.push(row('lea', '2026-11-27 16:00'));
   const r1 = ctx.bookingInboxRun_();
   ctx.clearCache();
-  const got = ctx.lessonsOfRow_(ctx.findPerson('', 'P-L'));
+  const got = ctx.allLessons_().map(x => x.ls).filter(l => l.learnerId === 'P-L');
   if (got.length !== 1) fail.push('a row did not book: ' + r1);
   else if (got[0].tutorId !== 'P-T') fail.push('the tutor column was not used');
   if (ib.v.length !== 2 || S(ib.v[1][10]) !== 'done') fail.push('the booked row was not kept and marked done');
@@ -54,23 +56,23 @@ function run() {
   const res = ib.v.slice(2).map(r => S(r[10]));
   if (ib.v.length !== 4 || !/clash|already teaches/i.test(res[0]) || S(ib.v[2][0]) !== 'Lea Rner' || S(ib.v[2][5]) !== '2026-11-27 16:30') fail.push('a clash was not refused and left with its cells: ' + r2);
   if (!/no learner/.test(res[1] || '')) fail.push('an unknown learner was not refused: ' + r2);
-  if (ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).length !== 1) fail.push('a refused row wrote');
+  if (ctx.allLessons_().map(x => x.ls).filter(l => l.learnerId === 'P-L').length !== 1) fail.push('a refused row wrote');
   ib.v.push(['lea', 'Two Teach', '', '', 'Online', '2026-11-29 10:00', '60', '', '', '', '']);
   const r3 = ctx.bookingInboxRun_();
   ctx.clearCache();
-  const got3 = ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).filter(x => x.tutorId === 'P-T2');
+  const got3 = ctx.allLessons_().map(x => x.ls).filter(l => l.learnerId === 'P-L').filter(x => x.tutorId === 'P-T2');
   if (got3.length !== 1 || got3[0].placeId !== 'PL-1') fail.push('a tutor with no places did not book at the keeper\'s "Online": ' + r3);
   ib.v.push(['lea', 'Two Teach', '', '', 'Online', '2026-11-30 03:00', '60', '', '', '', '']);
   const r4 = ctx.bookingInboxRun_();
   ctx.clearCache();
-  if (ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).filter(x => x.tutorId === 'P-T2').length !== 2) fail.push('a tutor with no timetable was refused at a time agreed outside the site: ' + r4);
+  if (ctx.allLessons_().map(x => x.ls).filter(l => l.learnerId === 'P-L').filter(x => x.tutorId === 'P-T2').length !== 2) fail.push('a tutor with no timetable was refused at a time agreed outside the site: ' + r4);
   /* AN INBOX THING (owner, 4 Dec): a things row of kind inbox, to booking, not yet applied, books by the same run and is marked applied. */
   B.tabs.things.v.push(['', 'inbox', '', '', '', '', JSON.stringify({ to: 'booking', learner: 'lea', tutor: 'Tu Tor', place: 'Online', start: '2026-12-01 10:00', minutes: '60', status: 'not yet applied' })]);
   ctx.clearCache();
   const r5 = ctx.bookingInboxRun_();
   ctx.clearCache();
-  const d5 = JSON.parse(S(B.tabs.things.v[B.tabs.things.v.length - 1][6]) || '{}');
-  if (d5.status !== 'applied' || ctx.lessonsOfRow_(ctx.findPerson('', 'P-L')).filter(x => x.tutorId === 'P-T').length !== 2) fail.push('an inbox thing was not booked and marked applied: ' + r5);
+  const d5 = JSON.parse(S((B.tabs.things.v.find(r => r[1] === 'inbox') || [])[6]) || '{}');
+  if (d5.status !== 'applied' || ctx.allLessons_().map(x => x.ls).filter(l => l.learnerId === 'P-L').filter(x => x.tutorId === 'P-T').length !== 2) fail.push('an inbox thing was not booked and marked applied: ' + r5);
   const r6 = ctx.bookingInboxRun_();
   if (!/nothing to do/.test(r6) && !/0 row/.test(r6)) fail.push('an applied inbox thing ran again: ' + r6);
   if (sent.length) fail.push('an inbox booking sent something (the keeper tells them himself): ' + sent.join(', '));

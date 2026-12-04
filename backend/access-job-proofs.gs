@@ -15,7 +15,7 @@ function sessionWrong_() {
     if (!person) { bad[sid] = 'no person ' + S(d.person_id); return; }
     const who = sessLearners_(d, person);
     const holder = people.find(p => S(p.person_id) === who.ids[0]);
-    const ls = holder && lessonsOfRow_(holder).find(x => S(x.fromSession) === sid);
+    const ls = holder && lessonsCellOf_(holder).find(x => S(x.fromSession) === sid);
     if (!ls) { bad[sid] = 'no lesson on its learner'; return; }
     const by = (/BYDAY=([A-Z,]+)/.exec(S(ls.rrule)) || ['', ''])[1], sort = v => v.slice().sort().join(',');
     if (sort(by.split(',')) !== sort(want.split(','))) bad[sid] = 'days ' + by + ', its row says ' + want;
