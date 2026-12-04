@@ -36,7 +36,12 @@ const WAIT = { n: 0, asked: false, due: false };
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
 /* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
-const waitPill_ = () => WAIT.n || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
+const waitPill_ = () => WAIT.n || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
+/* A TAP SHOWS AT ONCE, SAVED BEHIND IT (owner, 4 Dec): the screen changes on the tap and the save runs after; a save that fails puts the screen
+   back (undo) and the one reply pill says "Didn't save · tap to retry", which runs the tap again (again). because: should.now+world (change takes time) */
+const SAVE = { again: null };
+const saved_ = (p, o = {}) => Promise.resolve(p).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
+  .catch(() => { if (o.undo) o.undo(); SAVE.again = o.again || null; STORE.said = { w: 'didnt-save' }; waitPaint_(); return null; });
 function api(body) {
   if (!WAIT.asked) return apiSend_(body);
   WAIT.n++; waitPaint_();

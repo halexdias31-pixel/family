@@ -939,6 +939,7 @@
   "cant-mark-yet": "Can not be marked yet",
   "answer-place": "Answer",
   "no-connection": "No connection",
+  "didnt-save": "Didn\u2019t save \u00b7 tap to retry",
   "not-loaded": "Not loaded: the screen is as it was",
   "drawing-space": "Drawing space",
   "err-needs-words": "Give it its words first: a name or a title.",
