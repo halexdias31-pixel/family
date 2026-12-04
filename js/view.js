@@ -2,32 +2,43 @@
    splits what is left, one row per end — and every record's card part not drawn by its kind is its field, shown as `sees_` allows
    (access.js). Names come from the schema and words. because: word:derive (least work: a copy is work that helps nobody) */
 
+/* A CARD'S END as a place in should's order (ITEM_KINDS.ends); a card of no end comes after every end. because: site.form */
+const endAt_ = x => { const ends = ITEM_KINDS.ends || [], e = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); return e === -1 ? ends.length : e; };
+/* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
+function answerEnds_(items, facet, endAt) {
+  const at = new Map(); let covered = 0;
+  items.forEach((x, i) => { const l = facetOwn_(facet, x); if (!l.length) return; covered++; const e = endAt ? endAt[i] : endAt_(x);
+    l.forEach(v => { const k = spellKey_(v); if (!at.has(k) || e < at.get(k)) at.set(k, e); }); });
+  return { at, covered };
+}
 /* EVERY NEXT CHOICE AT ONCE (site.form: "after them are all the next things they can choose, at once, those for one end in one row ... a row for
    an end that should names before another end is before the row for that other end"; "only choices that make the site show not all"):
-   each facet not yet chosen whose answers split what is in view, grouped by its end (the first, in should's order, of the ends of the kinds
-   it answers: ITEM_KINDS.ends, tools/kinds.js), the groups in that order, the facets of a group in the fixed door order (facetOrder_).
-   No facet is picked for the person by any score: the site never chooses for them, it shows every choice. because: site.form+should.still */
+   each facet not yet chosen whose answers split what is in view; EACH PILL in the row of its own end (the first, in should's order, of the
+   ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the facets in the fixed door order
+   (facetOrder_). Returns [[{ facet, values }]], one list per end. No facet is picked for the person by any score: the site never chooses
+   for them, it shows every choice. because: site.form+should.still */
 function nextFacets(items) {
-  const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], endOf = ITEM_KINDS.endOf || {}, groups = new Map();
+  const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
   /* A FACET EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
-  const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean);
+  const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   const scan = full => facetOrder_().forEach(facet => {
     if (asked.indexOf(facet.field) !== -1) return;
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
-    const n = new Set(); let covered = 0, at = ends.length;
-    for (const x of items) { const l = facetOwn_(facet, x); if (!l.length) continue; covered++; l.forEach(v => n.add(spellKey_(v)));
-      const e = ends.indexOf(endOf[x.kind]); if (e !== -1 && e < at) at = e; }
-    /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: form */
-    if (n.size < 2 || covered < 2 || (!full && covered < items.length) || facetWhy_(items, facet) || !facetValues(items, facet).length) return; /* two answers or more: a choice that narrows. because: site.form */
-    (groups.get(at) || groups.set(at, []).get(at)).push(facet);
+    /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
+    const { at, covered } = answerEnds_(items, facet, endAt);
+    /* A CHOICE ONLY WHERE IT NARROWS: two answers or more, over more than one card. because: site.form */
+    if (at.size < 2 || covered < 2 || (!full && covered < items.length) || facetWhy_(items, facet)) return;
+    const vals = facetValues(items, facet); if (!vals.length) return;
+    vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
+      const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
   });
   scan(false);
-  if (!groups.size) scan(true);
-  return [...groups.keys()].sort((a, b) => a - b).map(k => groups.get(k)); /* ends in should's order. because: site.form */
+  if (!rows.size) scan(true);
+  return [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
-const nextFacet = items => (nextFacets(items)[0] || [])[0] || null;
+const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null;
 
 /* ANY OTHER PART IS A FIELD (the one card rule, docs/root-plan.md): its value as a line, in plain words, if the viewer may see it (`sees_`, access.js).
    THE SCHEMA SAYS HOW (task, 1 Dec): a yes/no, an id or an internal key (a name ending Id/Ids, or a leading _) is the machine's, never a line;
