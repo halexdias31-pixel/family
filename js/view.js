@@ -396,7 +396,7 @@ const done_ = (key, label, answer, result) => { if (USER && USER.personId) api({
   items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }).catch(() => null); };
 /* THE ONE ITEM PILL (one core, step c): every item's own pill, a Question's and a Docket task's alike, one mould carrying the item's action
    (itemAct_); a change here shows on every screen. because: should.once+site.form */
-const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { data: Object.assign({ k, item: itemAct_(x) }, o.data) }));
+const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.do === 'tick' ? { class: 'item' } : o.attrs, data: Object.assign({ k, item: itemAct_(x) }, o.data) }));
 /* A TICK (an item whose action is tick, the Docket's tasks): unsaid, the person says I did it, kept with its time through done_ and filled at
    once; filled, taken back (`back`). The key a tap said is held per item, so a no-end task stays filled after its key moves on. because: persons */
 const TICK_HOLD = {};
