@@ -131,7 +131,9 @@ function look() {
     [...top.querySelectorAll('[data-do="filter"]')].filter(shown).forEach(e => { const l = label(e), w = said2.find(p => l !== p && l.startsWith(p) && /^[\s,:›|—-]/.test(l.slice(p.length)));
       if (w) mark.push('"' + l.slice(0, 60) + '" repeats "' + w + '"'); }); }
   const walkEls = new Map([...scr.querySelectorAll('[data-walk]')].map(e => [e.dataset.walk, e])), pills2 = pills.map(p => Object.assign(p, { toggle: !!(walkEls.get(String(p.i)) || scr).closest('[data-toggles]') }));
-  return { icons, mark, pills: pills2, place, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
+  /* TEXT (owner, 4 Dec phone): every text seen, as each text node holds it (svg, code and a record's own markup aside: those are its words as made) */
+  const said3 = [...document.body.querySelectorAll('*')].filter(e => shown(e) && !e.closest('svg, code, pre, math, [data-own]')).flatMap(e => nodes_(e).filter(n => n.nodeType === 3 && n.textContent.trim()).map(n => n.textContent.trim()));
+  return { said3, icons, mark, pills: pills2, place, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
 }
 const key = s => JSON.stringify([s.text, s.pills.map(p => p.label + (p.pressed ? '*' : ''))]);
 
@@ -144,6 +146,9 @@ const MORE = /^(more|show more|see more|next page|previous page|page \d+|load mo
 /* ONE FORMAT (owner, 3 Dec): a date or time on screen is written only by the shared Intl writers (js/shared-country.js fmtWhen_, fmtTime_,
    fmtDmy_), never as stored (2026-12-03), a four-digit-year slash date or a 12-hour clock. because: persons+world:cldr */
 const FORMAT = /\b\d{4}-\d\d-\d\d\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b|\b\d{1,2}(?::\d\d)?\s?[ap]\.?m\.?(?![a-z])/i;
+/* ONE FORMAT OF SHOWN WORDS (owner, 4 Dec phone: "everything|A ∩ B — …", "P6 Sets", "&"; axioms.json site): no list separator, long dash,
+   "&" or leading code in any text seen. because: site.form+should.word */
+const TEXT = [['a list separator', /\|/], ['a long dash', /\u2014/], ['an "&"', /&/], ['a code prefix', /^[A-Z]{1,2}\d+\s/]];
 const PRICE = /£\s?\d|\b\d+(\.\d\d)?\s?(GBP|per hour|\/hr)\b/i;
 
 function judge(role, s, path, out) {
@@ -155,7 +160,8 @@ function judge(role, s, path, out) {
   (s.said || []).forEach(l => { if ([l, l.replace(/^[^:]*:\s*/, '')].some(t => RAW.test(t)) || UNIT_KEY.test(l)) bad('raw', '"' + l + '"'); });
   s.fewest.forEach(t => bad('fewest', t));
   [...new Set(s.form)].forEach(m => bad('form', m));
-  [...new Set(s.icons || [])].forEach(m => bad('icon', '"' + m + '"')); (s.mark || []).forEach(m => bad('mark', m));
+  [...new Set(s.icons || [])].forEach(m => bad('icon', '"' + m + '"'));
+  [...new Set(s.said3 || [])].forEach(t => { const m = TEXT.find(([, re]) => re.test(t)); if (m) bad('text', m[0] + ' in "' + t.slice(0, 60) + '"'); }); (s.mark || []).forEach(m => bad('mark', m));
   s.pills.forEach(p => { if (MORE.test(p.label)) bad('fewest', '"' + p.label + '"'); });
   (s.place || []).forEach(m => bad('place', m));
   if (s.lang && !s.me) bad('lang', 'language picker outside settings');
@@ -563,6 +569,11 @@ const BREAKS = [
   { name: 'a unit said as a key', kind: 'raw', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">Size gb: 1.90</span>'); }; } },
   { name: 'a second "@f." root', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#topbar .logo'); if (t) t.hidden = false, t.classList.remove('hidden'); }; } },
   { name: 'a pill that repeats the site\'s name', kind: 'mark', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="filter"]'); if (b) b.textContent = '@family GCSE Foundation, ' + b.textContent; }; } },
+  { name: 'a raw list in a thing', kind: 'text', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<div class="words"><p>everything|A and B</p></div>'); }; } },
+  { name: 'a long dash in a thing', kind: 'text', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<div class="words"><p>A \u2014 both</p></div>'); }; } },
+  { name: 'an "&" in a pill', kind: 'text', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">Venn diagrams &amp; sets</span>'); }; } },
+  { name: 'a code prefix on a pill', kind: 'text', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">P6 Sets</span>'); }; } },
+  { name: 'a raw list said through pill_', kind: 'text', js: () => { const was = paint; paint = (...a) => { was(...a); try { pill_('line', { text: 'a|b' }); } catch (e) { const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>refused|' + 'list</p>'); return; } }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
 ];
 
