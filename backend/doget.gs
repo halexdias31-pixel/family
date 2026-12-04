@@ -122,7 +122,6 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
 
   getFamilyVenues_(p, meAsked, viewerIsAdmin, venuesTab, payload);
 
-  getCalendar_(meAskedId, viewerIsAdmin, vis, payload);
 
   getViewerBits_(meAsked, viewerIsAdmin, payload);
 

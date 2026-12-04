@@ -4,7 +4,9 @@
    its set the columns that name its owners (sheet.owner), else those it is for (`audience`); its time its one time column, or none. A kind
    whose parts cannot be read says them in its own `thing` ({words, set, time}). Its other fields are its own typed fields. because: site.holds */
 'use strict';
-const PART = { words: ['name', 'title', 'heading', 'label'], time: ['start', 'date', 'at', 'when', 'time', 'datetime', 'starts', 'due'] };
+/* the time columns are said once, in js/shared-things.js THING_TIME_COLS (thingWhen_ reads them too). */
+const TIME_COLS = JSON.parse(/const THING_TIME_COLS = (\[[^\]]*\]);/.exec(require('fs').readFileSync(require('path').join(__dirname, '../../js/shared-things.js'), 'utf8'))[1].replace(/'/g, '"'));
+const PART = { words: ['name', 'title', 'heading', 'label'], time: TIME_COLS };
 const colsOf = K => { const sh = K.sheet || {}, f = Array.isArray(K.fields) ? K.fields.map(x => x.f) : Object.keys(K.fields || {});
   return [].concat(sh.columns || [], f, ((K.list || {}).fields || []).map(x => x.f)); };
 /* thingOf(K, end): { words, goal, set, time } for one kind; a part that cannot be read is ''. */

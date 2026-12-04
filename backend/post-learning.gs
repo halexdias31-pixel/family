@@ -75,12 +75,6 @@ function answersLocked_(body, none, write) {
   return jsonOut({ success: true, saved: out.saved });
 }
 
-/* ---------- AND READ BACK, BY THE PERSON WHO WROTE THEM AND NOBODY ELSE § */
-function postMyAnswers_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me || !S(me.person_id)) return refuse_('err-sign-in-first', 'not-signed-in');
-  return jsonOut({ success: true, for: S(me.person_id), answers: answersFor_(S(me.person_id)) });
-}
 
 /* ---------- THE LIBRARY'S WORDS AND ANSWERS (397): a few items at a time, to the token's person; no daily cap (owner, 16 Nov) ---------- */
 /* `libItems` WAS ITS OWN DOOR until 15 Nov (server-path slice 5): readItems reads the library through libItemsReply_ alone. */

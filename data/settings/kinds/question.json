@@ -201,6 +201,6 @@
  },
  "audience": ["anyone"]
 ,
- "groups": {"because":"should","say":"THE WORKSHEET MAKERS (digest-tags.gs DIGEST_SOURCES): a maker is a Source and its sheet has no exam board, except boardMakers, whose sheets keep one (DIGEST_BOARD_SOURCES).","makers":["1st Class Maths","Corbettmaths","Access Tuition","GL Assessment","Physics & Maths Tutor","@family"],"boardMakers":["Physics & Maths Tutor","@family"]},
+ "groups": {"because":"should","say":"THE WORKSHEET MAKERS: a maker is a Source and its sheet has no exam board, except boardMakers, whose sheets keep one (DIGEST_BOARD_SOURCES).","makers":["1st Class Maths","Corbettmaths","Access Tuition","GL Assessment","Physics & Maths Tutor","@family"],"boardMakers":["Physics & Maths Tutor","@family"]},
  "thing": {"words": "name"}
 }

@@ -50,6 +50,7 @@
  "sheet": {
   "tab": "tasks",
   "id": "task_id",
+  "owner": ["person_id"],
   "columns": [
    "task_id",
    "title",

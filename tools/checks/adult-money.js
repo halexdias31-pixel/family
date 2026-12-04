@@ -34,7 +34,7 @@ function faults(text, plant) {
   if (plant && plant.proven) return out;
   /* each person shape, run: barred exactly when not known to be an adult. */
   const got = B.$(`(() => { const ps = ${JSON.stringify(PEOPLE)}, bad = [];
-    lessonsInThings_ = () => false; findPerson = (e, id) => (ps.find(p => p[1].person_id === id) || [])[1] || null; acceptedParents = () => []; acceptedChildren = id => id === 'P9' ? [{ person_id: 'P4' }] : [];
+    allLessons_ = () => read().rows.map(r => JSON.parse(r.lessons).lessons.map(ls => ({ ls }))).flat(); findPerson = (e, id) => (ps.find(p => p[1].person_id === id) || [])[1] || null; acceptedParents = () => []; acceptedChildren = id => id === 'P9' ? [{ person_id: 'P4' }] : [];
     read = () => ({ rows: [{ person_id: 'PAY', lessons: JSON.stringify({ lessons: ps.filter(p => p[2]).map(p => ({ payerId: p[1].person_id })) }) }] });
     ps.forEach(p => { if (moneyBarred_(p[1]) === p[3]) bad.push(p[0] + (p[3] ? ': kept from money' : ': may be sent a price')); });
     return bad; })()`);
