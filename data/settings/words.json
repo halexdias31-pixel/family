@@ -49,6 +49,7 @@
   "sign-out": "Sign out",
   "create-account": "Create account",
   "change-pin": "Change PIN",
+  "me": "Me",
   "pin-changed": "PIN changed.",
   "sign-checking": "checking…",
   "sign-not-matched": "That name and PIN do not match.",
