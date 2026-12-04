@@ -364,10 +364,44 @@
      "says": "Curriculum, specifications and exams.",
      "source": "DfE / Ofqual / exam board documents",
      "data": {
-       "data/settings/subjects-register.json": "tools/subjects.js",
-       "data/spec/*.json": "tools/spec-tree.js",
+       "data/settings/subjects-register.json": "tools/gen.js",
+       "data/spec/*.json": "fixed: each board specification is a fixed published edition, read once (its url on each file)",
        "data/settings/curriculum/uk/sources/manifest.json": "fixed: each published curriculum document is a fixed edition",
-       "data/settings/curriculum/uk/sources/*.tsv": "fixed: each published curriculum document is a fixed edition, as tools/spec-read.js read it"
+       "data/settings/curriculum/uk/sources/*.tsv": "tools/gen.js"
+     },
+     "gen": {
+       "data/settings/subjects-register.json": {
+         "shape": "qualification-register",
+         "url": "https://register-api.ofqual.gov.uk/api/Qualifications",
+         "availability": "Available to learners",
+         "because": "world:dfe",
+         "types": "GCSE (9 to 1); GCE A Level; GCE AS Level",
+         "ladder": "https://www.gov.uk/api/content/government/collections/national-curriculum",
+         "offLadder": [
+           {
+             "because": "world:dfe",
+             "subject": "Driving Theory",
+             "source": "DVSA (gov.uk/theory-test): outside school"
+           },
+           {
+             "because": "world:dfe",
+             "subject": "Verbal Reasoning",
+             "source": "11+ test publishers' public specifications (GL Assessment, CEM)"
+           },
+           {
+             "because": "world:dfe",
+             "subject": "Non-verbal Reasoning",
+             "source": "11+ test publishers' public specifications (GL Assessment, CEM)"
+           }
+         ],
+         "says": "KS4 up: every GCSE, AS and A level available to learners on Ofqual's register, its subject read from its title; KS1-KS3: the DfE programmes of study, the subject read from each address"
+       },
+       "data/settings/curriculum/uk/sources/*.tsv": {
+         "shape": "pdf-text",
+         "country": "uk",
+         "because": "world:dfe",
+         "says": "each government PDF the manifest lists, stored as its text with its type and its sha256"
+       }
      }
    },
    "world:nts": {
@@ -393,7 +427,8 @@
      "licence": "CC0 1.0",
      "data": {
        "data/settings/dialling-codes.json": "tools/gen.js",
-       "data/science/*.json": "tools/fetch-science.js"
+       "data/science/*.json": "tools/gen.js",
+       "data/settings/words.*.json": "tools/gen.js"
      },
      "gen": {
        "data/settings/dialling-codes.json": {
@@ -406,6 +441,51 @@
          "strip": "\\s+",
          "into": "code",
          "says": "each country offered gets its calling code: P474 (ITU-T E.164) by its ISO 3166-1 alpha-2 code P297; a code with an end date P582 is past and skipped; two codes for one country fail loudly"
+       },
+       "data/science/*.json": {
+         "shape": "science-tables",
+         "refresh": true,
+         "classes": {
+           "Q7377": "mammal",
+           "Q5113": "bird",
+           "Q10811": "reptile",
+           "Q10908": "amphibian",
+           "Q127282": "fish",
+           "Q25371": "fish",
+           "Q1390": "insect"
+         },
+         "queries": {
+           "animals": "SELECT ?a ?n WHERE { ?a wdt:P171+ wd:{{class}} . hint:Prior hint:gearing \"reverse\" .\n  ?a wikibase:sitelinks ?n FILTER(?n >= 40) ?a wdt:P105 wd:Q7432 } ORDER BY DESC(?n) LIMIT 60",
+           "labels": "SELECT ?a ?aLabel WHERE { VALUES ?a { {{ids}} }\n  ?a rdfs:label ?aLabel FILTER(lang(?aLabel) = \"en\") }",
+           "diet": "SELECT ?a ?aLabel ?f ?fLabel WHERE { VALUES ?a { {{ids}} } ?a wdt:P1034 ?f.\n  ?a rdfs:label ?aLabel FILTER(lang(?aLabel) = \"en\") ?f rdfs:label ?fLabel FILTER(lang(?fLabel) = \"en\") }",
+           "kingdom": "SELECT ?f ?k WHERE { VALUES ?f { {{ids}} } VALUES ?k { wd:Q729 wd:Q756 } ?f wdt:P171* ?k. }",
+           "habitat": "SELECT ?a ?aLabel ?h ?hLabel WHERE { VALUES ?a { {{ids}} } ?a wdt:P2974 ?h.\n  ?a rdfs:label ?aLabel FILTER(lang(?aLabel) = \"en\") ?h rdfs:label ?hLabel FILTER(lang(?hLabel) = \"en\") }",
+           "organs": "SELECT ?o ?oLabel ?s ?sLabel WHERE {\n  ?s wdt:P361* wd:Q23852; rdfs:label ?sl. FILTER(lang(?sl) = \"en\" && STRENDS(?sl, \" system\"))\n  ?o wdt:P361 ?s; wikibase:sitelinks ?n. FILTER(?n >= 15)\n  ?o rdfs:label ?oLabel FILTER(lang(?oLabel) = \"en\") ?s rdfs:label ?sLabel FILTER(lang(?sLabel) = \"en\") }"
+         },
+         "codata": "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
+         "objectives": "https://assets.publishing.service.gov.uk/media/5d35b71aed915d0d083f29b7/gcse-subject-level-conditions-and-requirements-for-combined-science.pdf",
+         "says": "the sixty animals most written about in each class a primary curriculum names, their diet, each food animal or plant, habitats, the organs of each body system (Wikidata, CC0); the GCSE science assessment objectives (Ofqual, OGL v3.0); CODATA constants (NIST, public domain)"
+       },
+       "data/settings/words.*.json": {
+         "shape": "lexemes",
+         "every": "build",
+         "reads": [
+           "data/settings/words.json",
+           "data/settings/axioms.json"
+         ],
+         "endpoint": "https://query.wikidata.org/sparql",
+         "kaikki": "https://kaikki.org/dictionary/English/meaning/",
+         "because": "world:wikidata",
+         "batch": 80,
+         "items": {
+           "en": "Q1860",
+           "pt": "Q5146",
+           "es": "Q1321",
+           "fr": "Q150",
+           "de": "Q188",
+           "it": "Q652"
+         },
+         "says": "each site word and fact word in each language of words.json: the one word a Wikidata English lexeme of one sense names (P5972 lexeme or, for a noun, P5137 item), else the one word Wiktionary (kaikki.org, CC BY-SA) lists; a batch of 80 lemmas keeps a query under the service limit"
        }
      }
    },
@@ -436,7 +516,7 @@
        "data/settings/london-boroughs.json"
      ],
      "says": "England is a place with one law (a country), named, not defined. Its terms' first and last days are the dates most of its local authorities publish (axiom term-dates).",
-     "source": "owner, 2 Dec: a name is a world fact, not a definition; the dates are read by tools/term-dates.js into data/settings/term-dates.json",
+     "source": "owner, 2 Dec: a name is a world fact, not a definition; the dates are read by tools/gen.js (its card) into data/settings/term-dates.json",
      "data": {
        "data/settings/london-boroughs.json": "fixed: the London Government Act 1963 sets the boroughs"
      }
@@ -512,7 +592,65 @@
      "says": "UK government guidance (e.g. the Disclosure and Barring Service).",
      "source": "https://www.gov.uk",
      "data": {
-       "data/settings/term-dates.json": "tools/term-dates.js"
+       "data/settings/term-dates.json": "tools/gen.js"
+     },
+     "gen": {
+       "data/settings/term-dates.json": {
+         "shape": "council-pages",
+         "every": "build",
+         "url": "https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv",
+         "service": "36",
+         "min": 3,
+         "because": "persons: England now, another GSS letter joins when a person is there; a most common date needs more than two councils to agree; the slots are the term dates most places in one law say",
+         "countries": [
+           "E"
+         ],
+         "slots": [
+           {
+             "from": "10-10",
+             "to": "11-05",
+             "because": "persons",
+             "fewest": 4,
+             "most": 21
+           },
+           {
+             "from": "12-10",
+             "to": "12-31",
+             "because": "persons",
+             "fewest": 9,
+             "most": 21
+           },
+           {
+             "from": "02-01",
+             "to": "02-28",
+             "because": "persons",
+             "fewest": 4,
+             "most": 21
+           },
+           {
+             "from": "03-15",
+             "to": "04-25",
+             "because": "persons",
+             "fewest": 9,
+             "most": 21
+           },
+           {
+             "from": "05-20",
+             "to": "06-10",
+             "because": "persons",
+             "fewest": 4,
+             "most": 21
+           },
+           {
+             "from": "07-10",
+             "to": "08-05",
+             "because": "persons",
+             "fewest": 28,
+             "most": 56
+           }
+         ],
+         "says": "GOV.UK Local Links Manager: every council's own page for LGSL 36 (school term and holiday dates); per year and break the most common dates across councils"
+       }
      }
    },
    "world:cldr": {

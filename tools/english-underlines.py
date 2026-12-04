@@ -5,7 +5,7 @@
 # and writes, per example sentence of the Example column, its glossary term, the sentence and the words drawn over:
 #   data/settings/curriculum/uk/sources/english-glossary-examples.tsv   term <TAB> sentence <TAB> underlined words (space-separated, in order)
 # An example under a "Not …:" or "Contrast:" line is a counter-example and left out; a bracketed comment is not part of a sentence.
-# Like `node tools/spec-read.js --fetch`, it runs only when the source is fetched again (`python3 tools/english-underlines.py <pdf>`); the build
+# Like the pdf-text card (node tools/gen.js), it runs only when the source is fetched again (`python3 tools/english-underlines.py <pdf>`); the build
 # reads the stored file (tools/english-words.js).
 import sys, re
 import pymupdf
