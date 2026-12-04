@@ -60,7 +60,7 @@ function bookingInboxFrom_(t, ss, src) {
       if (!subject) { if (F.subjects.length === 1) subject = F.subjects[0]; else why.push(F.subjects.length ? 'which subject? the learner has ' + F.subjects.join(', ') : 'which subject? the learner has none on record'); }
       if (!level) level = F.level; }
     let placeId = '';
-    if (txt('place') && T.p) { const pl = placeFindPure_(lessonsPlacesOf_(T.p), '', txt('place')) || placeFindPure_(lessonsPlacesOf_(me), '', txt('place'));
+    if (txt('place') && T.p) { const pl = placeFindPure_(placesOf_(T.p.person_id), '', txt('place')) || placeFindPure_(placesOf_(me.person_id), '', txt('place'));
       if (pl) placeId = S(pl.id); else why.push('no place "' + txt('place') + '" among the tutor\'s or the keeper\'s places'); } // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
     let out = null;
     if (!why.length) {
@@ -88,7 +88,6 @@ function bookingInboxAt_(ib, w, r) {
   return i < 0 ? 0 : i + 2; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
 }
 /* A PERSON'S OWN PLACES (their lessons cell), read; never throws. */
-function lessonsPlacesOf_(p) { let c = null; try { c = JSON.parse(S(p && p.lessons)); } catch (e) { c = null; } return c && Array.isArray(c.places) ? c.places : []; }
 /* A LEARNER'S SUBJECTS (their `subjects` facts, split on , ; |) and level (their latest `course` fact). */
 function bookingInboxFacts_(p) {
   const mine = read(TAB.facts).rows.filter(r => key(r.who) === key(p.person_id)), of = w => mine.filter(r => S(r.what).trim() === w).map(r => S(r.value).trim()).filter(Boolean);

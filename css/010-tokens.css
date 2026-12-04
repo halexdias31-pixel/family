@@ -1,162 +1,33 @@
-/* @family. — a phone app. § */
-
+/* @family. — css/010-tokens.css THE ONE SET OF LOOKS (site.form, owner 4 Dec): one gap, one word size, the page and the fill, and the pill's
+   shape; nothing else. tools/css-rules.js `more tokens` fails if their count rises above main's. because: site.form */
 :root {
-  /* THE ONE SCALE (owner, 29 Nov): every size and space is --base x --ratio^n (numbers written by tools/bundle.js, no runtime pow()). --base is the body text (1rem);
-     --ratio 1.1448 is the least-squares fit to the tokens this file had before (spacing, type, radii, tap). --uN is step N, --umN step -N. */
-  /* the keeper's settled way (data/settings/settings.json choices): choices:spacing. because: keeper */
-  --base: 1rem; --ratio: 1.1448; /* because: world:vision (the reader's own size) */
-  /* A FINGERTIP (~9 mm = 44 CSS px) is a physical size, not a text size: the tap target and the tiles and pills built on it hang off this, on the same ratio (--fN = finger x ratio^N). */
-  --finger: 44px; /* because: world:touch */
-  /* THE PERCEPTUAL INSTANT (~100ms, Card, Moran & Newell's processor cycle): every duration is this x --ratio^n (js/find-cells.js msOf_). */
-  --instant: 100ms; /* because: world:attention */
-  /* THE SMALLEST LETTER A CHILD CAN READ on any screen: small text never renders under it. */
-  --legible: 11px; /* because: world:vision */
-  /* generated:scale (node tools/bundle.js writes this block from --base, --ratio and --finger; do not edit) */
-  --um2: 0.763rem;
-  --u0: 1rem;
-  --u1: 1.1448rem;
-  --u26: 33.6488rem;
-  --raised: #0a0a0a;
-  --sunk: #050505;
-  --line: #242424;
-  --line-soft: #171717;
-  --ink: #e6e6e6;
-  --dim: #999999;
-  --faint: #858585;
-  --tag-other: #bdbdbd;
-  --paper: #f5f5f5;
-  --paper-faint: #666666;
-  --paper-strip: #e3e3e3;
-  --paper-rule: #c7c7c7;
-  --email-pane: #0f0f0f;
-  --email-pane-line: #383838;
-  --email-chip: #3d3d3d;
-  --email-box: #1a1a1a;
+  /* generated:scale (node tools/bundle.js writes this block from --fill-hue; do not edit) */
   --fill-dark: #6cb6ff;
   /* end generated:scale */
-  --hair: 1px;        /* the least line a screen draws */
-  --measure: 390px;   /* ONE PAGE WIDTH (owner, 4 Dec): a phone's column (390 CSS px, the iPhone 13 the walks use) on every screen; a wider window centres it. because: site.form */
-  /* THE EMAIL'S OWN (tools/cards-gen.js reads these by name for the Sunday email): its width, its link colour and its three sizes. */
-  --email-width: 600px; /* the width mail clients lay out an email to (one table; Outlook reads no max-width) */
-  --email-gold: #ffb454;
-  --fs-body:  var(--u0);
-  --fs-title: var(--u1);
-  --fs-small: max(var(--legible), var(--um2));
-  /* the keeper's settled way (data/settings/settings.json choices): choices:colours. because: keeper */
-  --bg:        #000000;
-  --green:     var(--good);   /* a subject. Reserved — nothing else uses it. */
-  --coral:     var(--hue-0);
-  /* THE GREYS, EACH A STEP FROM BLACK TOWARD WHITE (owner, 29 Nov: white text on black), in percent; tools/bundle.js writes each as hex in the
-     generated:scale block, so the served CSS has no color-mix() (Safari 16.2+; children's older iPads). */
-  --greys: raised 4, sunk 2, line 14, line-soft 9, ink 90, dim 60, faint 52, tag-other 74, paper 96, paper-faint 40, paper-strip 89, paper-rule 78, email-pane 6, email-pane-line 22, email-chip 24, email-box 10;
-  --white:  #ffffff;   /* plain white and black, for shadows and highlights mixed from tokens */
-  --black:  #000000;
-  --gold:      var(--white);   /* the one action: white on black since 466 (the name stays) */
-  --good:      #3ddc84;
-  --bad:       #ff5f56;
-  --hue-0: #ff7b72; --hue-1: #6cb6ff;
-  --r:      var(--r-round);
-  --r-sm:   var(--r-round);
-  --safe-top:    env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left:   env(safe-area-inset-left, 0px);
-  --safe-right:  env(safe-area-inset-right, 0px);
-  /* ---------- READING TEXT IN THE PLATFORM'S OWN PROPORTIONAL FACE (CSS Fonts 4 `system-ui`): the face each person's device is tuned to show
-     clearly; fixed-width letters read slower, so it is the one face (form: words of one look). because: persons, world:standards */
-  /* the keeper's settled way (data/settings/settings.json choices): choices:type. because: keeper */
+
+  /* ONE GAP: the area next to each pill and in it around its marks, one part of the word size, one or more times. because: site.form */
+  --space: .5rem; /* because: persons (a person touches with a fingertip) */ /* choices:spacing */
+  --near: var(--space);
+  --pill-side: calc(var(--space) * 3);
+  /* ONE WORD SIZE: the reader's own. (pills) because: site.form+persons */
+  --fs-text: 1rem; /* (person) because: persons (the reader's own size) */ /* choices:type */
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
-  --dur-press: 0s;
-  --lh-body:  1.45;
-  /* ONE SPACING UNIT (owner, 3 Dec): every gap, padding and margin is a whole number of --space, half the body text (persons: a person
-     sees clearly only what is large enough). tools/css-rules.js `off the unit`. because: persons+should.once */
-  --space: calc(var(--base) / 2);
-  --tap: var(--finger);
-  --pic-w: var(--u26);
-  --r-round: calc(var(--tap) / 2); /* A PILL'S END, BOUNDED (owner, 30 Nov, the grey disc): half a tap, so a one-line pill stays round and a box that grows with its words keeps corners, never a disc */
-  --r-circle: var(--r-round);
-  /* ---------- THE TEN DEFAULT PICTURES' PALETTE (js/links.js PFP_ART names these; they paint nothing else). The site is dark-only: one set. */
-  --pfp-aerial:       #5b6574;
-  --pfp-beak:         #f2a516;
-  --pfp-blue:         #3c6fd1;
-  --pfp-board:        #e2b77a;
-  --pfp-brick:        #d9534f;
-  --pfp-coral:        #f07f4f;
-  --pfp-cyan:         #3cc4f0;
-  --pfp-flame:        #ffb020;
-  --pfp-flame-hot:    #ff6b2c;
-  --pfp-fox:          #e8742c;
-  --pfp-fox-dark:     #6b2f12;
-  --pfp-green:        #3fa34d;
-  --pfp-green-dark:   #2c7a3a;
-  --pfp-hull:         #eef2f5;
-  --pfp-ink:          #1f2328;
-  --pfp-lime:         #b6e36b;
-  --pfp-night:        #24366e;
-  --pfp-owl:          #8b5a2b;
-  --pfp-owl-pale:     #e3c08f;
-  --pfp-paint-blue:   #3b6fd8;
-  --pfp-pink:         #ef8fae;
-  --pfp-pink-pale:    #f4b6c8;
-  --pfp-pitch:        #3a9d5d;
-  --pfp-planet:       #f08a4b;
-  --pfp-planet-band:  #c9602a;
-  --pfp-purple:       #8e44ad;
-  --pfp-red:          #e5484d;
-  --pfp-rim:          #34495e;
-  --pfp-sky:          #6cc6e6;
-  --pfp-slate:        #5b6270;
-  --pfp-steel:        #8a96a5;
-  --pfp-steel-pale:   #d3dbe3;
-  --pfp-string:       #fde6c4;
-  --pfp-teal:         #2e8b7a;
-  --pfp-violet:       #5b3d8f;
-  --pfp-white:        var(--white);
-  --pfp-window:       #5ec8f2;
-  --pfp-wood:         #6b3f1d;
-  --pfp-wood-dark:    #3d2412;
-  --pfp-wood-pale:    #f2a65a;
-  --pfp-yellow:       #f5c542;
-}
-
-
-/* ---------- THE LOOK, DERIVED (owner, 1 Dec): every presentation number below follows from a root fact and a named standard; css/020-base.css uses only these.
-   COLOUR: one background, one text, one action. Text and action each stand out from the background by at least 4.5:1 (WCAG 2.2 1.4.3; 1.4.11 for the
-   action's edges); tools/css-rules.js `low contrast` computes it from the hex, in both schemes. because: persons, world:standards (a person sees clearly only what stands out) */
-:root {
-  /* THE FILL'S HUE: the one taste no fact decides (owner's, kept as it was); its lightness is derived (tools/bundle.js fills). */
+  /* A FINGERTIP (WCAG 2.5.5: 44 CSS px). (person) because: persons+world:standards */
+  --target: 44px; /* (person) because: persons+world:standards (a fingertip) */
+  --hair: 1px; /* because: persons (the least line a screen draws, seen clearly) */
+  /* THE PILL: a one-line pill as tall as a fingertip, its ends round at every width. because: site.form */
+  --pill-line: max(calc(var(--target) - var(--space) * 2), calc(1.45 * var(--fs-text)));
+  --pill: calc(var(--pill-line) / 2 + var(--near) + var(--hair)); /* choices:pill-shape */
+  /* ONE PAGE WIDTH: a phone's column on every screen. because: site.form */
+  --measure: 390px; /* because: persons (a phone a person can have with them) */
+  /* TWO COLOURS, DARK ONLY: the page and the fill (its hue the keeper's taste; its lightness derived to stand 4.5:1 from the page, tools/bundle.js). (person) because: persons+world:standards */
+  --bg: #000000; /* (person) because: persons (no light outside a pill) */ /* choices:colours */
+  --hue-1: #6cb6ff; /* because: keeper (the fill's hue) */
   --fill-hue: 1;
   --act: var(--fill-dark);
-  /* ONE SIZE: every text is the root size (below: the person's own, scaled to the viewing distance); order, not size, shows what matters. tools/css-rules.js `not the base size`,
-     `more than one size`. because: persons (smallest difference a person still sees clearly) */
-  --fs-text: var(--u0);
-  /* THE SAME VISUAL ANGLE AT EVERY DISTANCE: a letter is seen clearly when its x-height subtends enough of the eye; a farther screen needs a
-     larger letter. The eye sits ~33cm from a phone (Bababekova et al. 2011) and ~60cm from a desk screen (ANSI/HFES 100-2007, OSHA: 50-100cm);
-     fluent reading wants an x-height of ~0.3deg, above the critical print size of ~0.2deg (Legge & Bigelow 2011). The distance is read off the
-     window's width, a phone's (390px) to a desk's (1280px), and the root size is the one that gives that angle, never under the person's own
-     size (1rem). A fingertip (--finger) is a body size, not a text size: it does not scale. because: word:clearly, word:large, world:vision */
-  --see-near: 330mm; --see-far: 600mm; --wide-near: 390px; --wide-far: 1280px;
-  --x-angle: 0.3deg; --x-ratio: 0.5;
-  --see-at: calc(var(--see-near) + (min(100vw, var(--wide-far)) - var(--wide-near)) * 3.7795 * (600 - 330) / (1280 - 390)); /* because: world:vision+world:geometry (96px per 25.4mm) */
-  --root-size: clamp(var(--base), calc(var(--see-at) * tan(var(--x-angle)) / var(--x-ratio)), 2 * var(--base));
-  /* MUTED: the one quieter text colour, still 4.5:1 on --bg (WCAG 1.4.3; css-rules `low contrast`). EDGE: the thinnest line (--hair) that still
-     stands out 3:1 from --bg (WCAG 1.4.11), for a field or a drawing surface. UNDER: a chosen value's underline, clear of its letters.
-     because: persons, world:standards (smallest difference a person still sees clearly) */
-  --muted: var(--dim);          /* 7.4:1 on #000 */
-  --edge: var(--act); /* two colours (form): the page and the fill; an unfilled pill's edge is the fill's colour */
-  --under: .2em; /* because: world:vision */
-  /* THE FINGERTIP: a target is at least --finger (44 CSS px, Apple HIG / WCAG 2.5.5; 2.5.8's floor is 24) on both sides; tools/css-rules.js `small target`.
-     because: persons */
-  --target: var(--finger);
-  /* ONE LINE HEIGHT (owner, 4 Dec): a pill's line, so one line and its padding are a fingertip tall, never less than the body's line. because: site.form */
-  --pill-line: max(calc(var(--target) - var(--space) * 2), calc(var(--lh-body) * var(--base)));
-  /* the keeper's settled way (data/settings/settings.json choices): choices:pill-shape. because: keeper */
-  --pill: calc(var(--pill-line) / 2 + var(--near) + var(--hair)); /* HALF A ONE-LINE PILL (visual patch, 4 Dec): its ends round at every width, as tall as its words make it. because: site.form */ --pill-side: calc(var(--space) * 3);
-  /* PROXIMITY: related things close, unrelated apart, so space alone shows the groups (no boxes, no lines). Three whole numbers of the one unit:
-     within a thing, between things, between groups; each at least twice the last. because: persons */
-  --near: var(--space);
-  --apart: calc(var(--space) * 2);
-  --far: calc(var(--space) * 4);
-  /* the focus ring is 2 CSS px, as WCAG 2.4.13 asks. because: world:standards */
-  --ring: 2px; /* because: world:standards */
+  --edge: var(--act);
+  --safe-top: env(safe-area-inset-top, 0px); /* because: persons (clear of the phone's own bars) */
+  --safe-right: env(safe-area-inset-right, 0px); /* because: persons (clear of the phone's own bars) */
+  --safe-bottom: env(safe-area-inset-bottom, 0px); /* because: persons (clear of the phone's own bars) */
+  --safe-left: env(safe-area-inset-left, 0px); /* because: persons (clear of the phone's own bars) */
 }
-/* DARK ONLY (owner, 4 Dec): one scheme, the page and the fill; no light theme. tools/css-rules.js `a second scheme`. because: site.form */

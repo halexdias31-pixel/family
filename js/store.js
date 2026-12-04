@@ -5,7 +5,15 @@ const API = 'https://script.google.com/macros/s/AKfycbyDr5ZsF63_zfgx3tlhqPF3H7U8
 let DATA = {};
 let USER = null;
 try { USER = JSON.parse(localStorage.getItem('familyUser') || 'null'); } catch (e) { USER = null; }
-const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else localStorage.removeItem('familyUser'); } catch (e) { /* no storage: this visit only */ } };
+const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else { localStorage.removeItem('familyUser'); localStorage.removeItem('familyLast'); } } catch (e) { /* no storage: this visit only */ } };
+/* ONE LOADER (site.form, owner 4 Dec): every thing the device asks for (the payload, a question's words, a Library chapter, a kind's rows, a
+   thing sent) comes through get_, and nothing else fetches (tools/checks/one-loader.js). ONE ERROR PATH: a failed ask answers null and marks
+   STORE.said, so the screen stays as it was and the reply pill says why; OFFLINE THE SAME WAY: with no signal the last loaded payload is the
+   screen, read only, and the reply pill says offline. (pills) because: site.form */
+const STORE = { said: null };
+const get_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = typeof navigator === 'object' && navigator.onLine === false ? { w: 'offline' } : { w: 'not-loaded' }; return null; });
+/* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a thing. */
+const keep_ = (k, v) => { DATA[k] = v; return v; };
 /* MAY THIS ROLE DO IT: its permissions row, else admin only. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const can_ = (role, kind, action) => { const row = (((DATA.permissions || {})[kind] || {})[action]); return row && typeof row[role] === 'boolean' ? row[role] : role === 'admin'; };
 const roleFor_ = (u = USER) => (!u ? ROLES_.guest.tier : rankTier_(rank_(u)));
@@ -28,7 +36,7 @@ const WAIT = { n: 0, asked: false, due: false };
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
 /* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
-const waitPill_ = () => WAIT.n ? '<span class="pill wait">\u2026</span>' : '';
+const waitPill_ = () => WAIT.n || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
 function api(body) {
   if (!WAIT.asked) return apiSend_(body);
   WAIT.n++; waitPaint_();
@@ -36,9 +44,10 @@ function api(body) {
 }
 function apiSend_(body) {
   if (guestUnkept_(body)) return Promise.resolve({ ok: true, kept: false });
+  if (typeof navigator === 'object' && navigator.onLine === false) { STORE.said = { w: 'offline' }; return Promise.resolve({ error: sayRaw_({ w: 'offline' }) }); } /* read only offline. (pills) because: site.form */
   const b = Object.assign({}, body);
   if (!b.token && USER && USER.token) b.token = USER.token;
-  return fetch(API, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(r => r.json()).then(d => {
+  return get_(API, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(d => {
     if (d && d.why === 'signed-out' && USER && b.token && USER.token === b.token) sessionEnded_();
     return d || {}; });
 }
@@ -50,20 +59,25 @@ const payloadNotMine_ = d => !!(USER && USER.token && d && typeof d === 'object'
 function sessionEnded_() {
   const who = (USER && (USER.email || USER.handle || USER.name)) || '';
   USER = null; saveUser_();
-  if (typeof SIGN === 'object') { SIGN.step = 'pin'; SIGN.who = who; SIGN.pin = []; SIGN.said = typeof text_ === 'function' ? text_('signed-out-please-sign-in-again') : ''; }
+  if (typeof SIGN === 'object') { SIGN.step = 'pin'; SIGN.who = who; SIGN.pin = []; SIGN.said = { w: 'signed-out-please-sign-in-again' }; }
 }
 /* THE PAYLOAD (index.html asked for it already as BOOT_GET) and the permissions rows, then the screen is drawn again. */
 function load() {
   const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&' : '?';
-  const got = (window.BOOT_GET || fetch(API + q + '_=' + Date.now(), { cache: 'no-store' })).then(r => (r && r.json ? r.json() : null)).catch(() => null);
+  const got = (window.BOOT_GET ? window.BOOT_GET.then(r => (r && r.ok ? r.json() : null)).catch(() => null) : get_(API + q + '_=' + Date.now(), { cache: 'no-store' }));
   window.BOOT_GET = null;
-  const perms = fetch('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : '')).then(r => r.json()).catch(() => []);
+  const perms = get_('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : ''));
   /* both answers in. because: should.now */
   return Promise.all([got, perms]).then(([d, p]) => {
     const permissions = (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
     if (payloadNotMine_(d)) sessionEnded_();
-    DATA = Object.assign({}, d || {}, { permissions });
+    /* NOT LOADED: the last payload this device loaded (offline), else the screen as it was. (pills) because: site.form */
+    if (!d) { let last = null; try { last = JSON.parse(localStorage.getItem('familyLast') || 'null'); } catch (e) { /* none kept */ } d = last; if (!STORE.said) STORE.said = { w: 'offline' }; }
+    else try { localStorage.setItem('familyLast', JSON.stringify(d)); } catch (e) { /* too large or no storage: this visit only */ }
+    if (!d && Object.keys(DATA).length) { paint(); return; }
+    DATA = Object.assign({}, d || {}, { permissions: p ? permissions : DATA.permissions || permissions });
     window.PAYLOAD_IN = true;
-    paint();
+    /* ONE DRAW PER LOAD: a signed-in person's own rows are asked with it, and the screen is drawn once, when all are in. because: site.form */
+    return USER && typeof kindAsks_ === 'function' ? kindAsks_() : paint();
   });
 }

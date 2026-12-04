@@ -2,6 +2,70 @@
    splits what is left, one row per end — and every record's card part not drawn by its kind is its field, shown as `sees_` allows
    (access.js). Names come from the schema and words. because: word:derive (least work: a copy is work that helps nobody) */
 
+/* ONE MAKER OF WORDS (site.form, owner 4 Dec): every word, name, time, number, mark and label the site shows passes through say_ and nothing
+   else: a string is itself, made safe; { w, vars } is that word of words.json (text_); { fact } a fact's own word (W_); { status } a mark's
+   word; { when, opts } a time (fmtWhen_); { money } a sum (fmtMoney_); a number in the reader's own digits. tools/checks/one-text.js proves no
+   other code calls these. because: site.form+should.word */
+/* TEXT: begin */
+const sayRaw_ = v => v == null ? '' : typeof v === 'number' ? new Intl.NumberFormat(locale_()).format(v) : typeof v !== 'object' ? String(v)
+  : Array.isArray(v) ? v.map(sayRaw_).join('') : v.w ? text_(v.w, v.vars && Object.fromEntries(Object.entries(v.vars).map(([k, x]) => [k, sayRaw_(x)])))
+  : v.fact ? W_(v.fact) : v.status ? statusWord_(v.status) : v.when != null ? fmtWhen_(v.when, v.opts) : v.money != null ? fmtMoney_(v.money) : '';
+const say_ = v => esc(sayRaw_(v));
+/* TEXT: end */
+
+/* ONE MAKER OF PILLS (site.form, owner 4 Dec: "every part the site shows is made by one maker of pills, in one layout, with one set of looks"):
+   pill_(is, o) is the one place visible markup is made. `is` names the part (a choice, a said pill, a typed place, a reading, a figure, a
+   table, a reply, a row, a card ...) and that alone sets its element and its look; o.text goes through say_, o.html is parts this maker already
+   made (or a record's own markup made safe by safeHtml_), o.do/o.data/o.on/o.attrs its data. tools/checks/one-pill.js proves no other code makes
+   an element or sets a class or a style. (pills) because: site.form */
+/* PILL: begin */
+const PILL_IS_ = { choice: ['button'], send: ['button', { type: 'submit' }], said: ['span', { class: 'pill' }], wait: ['span', { class: ['pill', 'wait'] }], mark: ['span', { class: ['pill', 'logo'] }],
+  name: ['input', { class: 'sign-box', type: 'text', autocomplete: 'username', enterkeyhint: 'go' }], lang: ['button', { class: 'lang-pick' }],
+  box: ['input', { class: 'ans-box', type: 'text' }], 'long-box': ['textarea', { class: 'ans-box' }], answer: ['div', { class: 'ans' }], key: ['div', { class: 'ans-key' }], under: ['div', { class: 'ans-fig' }], go: ['a'], /* the pills. because: site.form */
+  typed: ['input', { type: 'text' }], hidden: ['input', { type: 'hidden' }], /* the pills. because: site.form */
+  reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], list: ['ul'], item: ['li'], time: ['time'], /* the pills. because: site.form */
+  row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
+  draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
+function pill_(is, o) {
+  o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);
+  const a = Object.assign({}, d[0] === 'button' ? { type: 'button' } : {}, d[1] || {}, o.attrs || {});
+  if (o.do) a['data-do'] = o.do;
+  Object.keys(o.data || {}).forEach(k => { a['data-' + k] = o.data[k]; });
+  if (o.on != null) a['aria-pressed'] = String(!!o.on);
+  if (o.label != null) a['aria-label'] = sayRaw_(o.label);
+  if (o.hint != null) a.placeholder = sayRaw_(o.hint);
+  const at = Object.keys(a).filter(k => a[k] != null && a[k] !== false).map(k => ' ' + k + (a[k] === true ? '' : '="' + esc([].concat(a[k]).join(' ')) + '"')).join('');
+  const inner = o.html != null ? [].concat(o.html).filter(Boolean).join(o.join == null ? ' ' : o.join) : say_(o.text);
+  return '<' + d[0] + at + (d[0] === 'input' ? '>' : d[0] === 'polyline' ? '/>' : '>' + inner + '</' + d[0] + '>');
+}
+/* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
+function safeHtml_(h) {
+  const t = document.createElement('template');
+  t.innerHTML = String(h || '');
+  t.content.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(n => n.remove());
+  t.content.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
+  return t.innerHTML;
+}
+/* A PEN STROKE, drawn while the pen moves (the one part made between screens: the person's own mark as they make it). because: should.grow */
+const pillStroke_ = pad => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pad.appendChild(l); return l; };
+/* A TYPED PLACE GROWS WITH ITS TEXT where the browser has no field-sizing. because: site.form */
+const pillGrow_ = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+/* NO FACTS, NO SITE: the page black and empty. because: should.now */
+const pillBlank_ = () => { document.documentElement.style.background = document.body.style.background = '#000'; document.body.replaceChildren(); document.title = ''; };
+/* PILL: end */
+
+/* ONE LAYOUT (site.form, owner 4 Dec): every screen is screen_(path, row, parts): the path's pills, then the one row of next choices (a next
+   row only when it has no more area), then the thing's parts. A part that is pills only joins the row; ROW_END_ ends one. No other code lays
+   out a screen. tools/checks/one-screen.js. (pills) because: site.form */
+const ROW_END_ = '\u0000';
+const PILLS_ONLY_ = /^(?:\s|<p class="chips">(?:(?!<\/?p\b|<input|<label)[\s\S])*<\/p>|<article class="card"><p class="chips">(?:(?!<\/?p\b)[\s\S])*<\/p><\/article>|<button\b(?:(?!<\/?button\b)[\s\S])*<\/button>|<span class="pill(?: [a-z-]+)*"[^>]*>[^<]*<\/span>)*$/;
+const rows_ = parts => { let out = '', row = [];
+  const flush = () => { if (row.length) out += pill_('row', { html: row }); row = []; };
+  parts.filter(Boolean).flatMap(h => h.split(/(\u0000)/)).filter(Boolean).flatMap(h => h === ROW_END_ ? [h] : /^(?:\s*<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>)+\s*$/.test(h) ? h.match(/<p\b[^>]*>(?:(?!<\/?p\b)[\s\S])*<\/p>/g) : [h])
+    .forEach(h => { if (h === ROW_END_) flush(); else if (PILLS_ONLY_.test(h)) row.push(h.replace(/<\/?(?:p|article)\b[^>]*>/g, ' ').trim()); else { flush(); out += h; } });
+  flush(); return out; };
+const screen_ = (path, row, parts) => rows_([].concat(path, [ROW_END_], row, [ROW_END_], parts));
+
 /* A CARD'S END as a place in should's order (ITEM_KINDS.ends); a card of no end comes after every end. because: site.form */
 const endAt_ = x => { const ends = ITEM_KINDS.ends || [], e = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); return e === -1 ? ends.length : e; };
 /* EACH ANSWER'S END: the first in should's order of the cards it keeps (at: spelt answer -> end), and how many cards answer at all. because: site.form */
@@ -61,16 +125,16 @@ const fieldWords_ = (k, p) => { const w = typeof WORDS_FILE === 'object' && WORD
   const s = String(p).replace(fieldUnit_(k, p) === 'pence' ? /Pence$/ : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
   return s.charAt(0).toUpperCase() + s.slice(1); };
 const fieldSay_ = (k, p, v) => {
-  if (fieldUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return fmtMoney_(Number(v) / Math.pow(10, minorUnit_())); /* because: world:standards */
+  if (fieldUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) / Math.pow(10, minorUnit_()) }); /* because: world:standards */
   /* a date the records hold day-first (dd/mm/yyyy, the sheets' own) is the same date, written the one way. because: persons+world:cldr (a person reads best in their own language) */
   const dm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(v).trim());
   const m = dm ? [, dm[3], ('0' + dm[2]).slice(-2), ('0' + dm[1]).slice(-2)] : /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(String(v));
   if (!m) return String(v);
   const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)));
-  return fmtWhen_(d, Object.assign({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }, m[4] ? { hour: '2-digit', minute: '2-digit' } : {})); }; /* because: world:standards */
+  return sayRaw_({ when: d, opts: Object.assign({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }, m[4] ? { hour: '2-digit', minute: '2-digit' } : {}) }); }; /* because: world:standards */
 const fieldPart_ = p => (r, live, k) => { const v = r && r[p]; return v == null || v === '' || typeof v === 'boolean' || fieldInner_(p) || fieldMachine_(p, v, r) || fieldDef_(k, p).type === 'flag'
   || (Array.isArray(v) && !v.length) || fieldNested_(v) || !sees_(Object.assign({}, r, { kind: k }), p) ? null
-  : { type: 'text', text: fieldWords_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
+  : { type: 'text', f: p, text: fieldWords_(k, p) + ': ' + (Array.isArray(v) ? v.map(x => fieldSay_(k, p, x)).join(', ') : fieldSay_(k, p, v)) }; };
 
 /* A NESTED VALUE IS ITS OWN PILLS (form: each named thing a pill saying itself): an object's fields, and each object in a list, drawn by the
    same rule as the record's own (ids, machines and, to a child, prices never), so no pill says "[object Object]", "null" or JSON. because: site.form+should.word */
@@ -93,7 +157,7 @@ function kindAsks_() {
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, mine = a => (a.mine ? askPath_(USER, a.mine) : []);
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
     api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, askPath_(d, a.path)) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? dkFlat_(r) : r))))
-    .then(ls => { DATA[k + 's'] = KIND_ASKED_[k] = [].concat(...ls).filter(r => r && typeof r === 'object'); }))).then(() => { kindMake_(); paint(); });
+    .then(ls => { KIND_ASKED_[k] = keep_(k + 's', [].concat(...ls).filter(r => r && typeof r === 'object')); }))).then(() => { kindMake_(); paint(); });
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named field of
    `open`; each row wears the fields `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —
@@ -120,69 +184,70 @@ function timeOf_(x) {
 const byTime_ = (a, b) => { const x = timeOf_(a), y = timeOf_(b); return x && y ? (x < y ? -1 : x > y ? 1 : 0) : x ? -1 : y ? 1 : 0; };
 /* A KIND'S ACTS (kinds.json `do`): on a record that has its `when` field and not its `unless`, for a viewer who `may_` its `who`, a form whose
    inputs are its `ask`, shown on the record once it is chosen (shell.js card_), (a `from` kind's records as choices), sent as its `action` with the record's `send` fields and its fixed `set`; the kind's rows asked again. because: persons */
-const ACT_ROWS_ = {}, ACT_POOLS_ = {};
+const ACT_ROWS_ = {}, ACT_POOLS_ = {}, ACT_CHOSEN_ = {};
 /* A RECORD'S PROPER NAME (its name, title or handle), never its id: one word, one sense. because: word:name */
 const nameOf_ = r => r.name || r.title || r.handle || '';
 /* A CHOICE AMONG RECORDS: the same chip row as Find, each a word to tap; the chosen one alone, filled; tapped again it is not chosen; the hidden box carries its value. because: word:choice */
 function actChips_(key, q, v) {
-  const pool = ACT_POOLS_[key + ':' + q.f] || [], on = pool.find(r => String(r[q.value]) === String(v)), b = r => ' data-act-key="' + esc(key) + '" data-f="' + esc(q.f) + '" data-v="' + esc(r ? r[q.value] : '') + '"';
-  return '<p class="chips" data-chips="' + esc(q.f) + '"><input type="hidden" name="' + esc(q.f) + '" value="' + esc(on ? on[q.value] : '') + '">'
-    + (on ? '<button type="button" data-choose aria-pressed="true"' + b(null) + '>' + esc(nameOf_(on)) + '</button>'
-      : pool.map(r => '<button type="button" data-choose' + b(r) + '>' + esc(nameOf_(r)) + '</button>').join(' ')) + '</p>';
+  const pool = ACT_POOLS_[key + ':' + q.f] || [], on = pool.find(r => String(r[q.value]) === String(v)), b = r => ({ choose: true, 'act-key': key, f: q.f, v: r ? r[q.value] : '' });
+  return pill_('row', { data: { chips: q.f }, html: [pill_('hidden', { attrs: { name: q.f, value: on ? on[q.value] : '' } })]
+    .concat(on ? [pill_('choice', { data: b(null), on: true, text: nameOf_(on) })] : pool.map(r => pill_('choice', { data: b(r), text: nameOf_(r) }))) }); /* the pills. because: site.form */
 }
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest && e.target.closest('[data-choose]'), row = t && t.closest('[data-chips]'), x = t && ACT_ROWS_[t.dataset.actKey];
   if (!row || !x) return;
   const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(row.closest('form').dataset.i)], q = (a.ask || []).find(q => q.f === t.dataset.f);
   const form = row.closest('form');
-  if (q) { row.outerHTML = actChips_(t.dataset.actKey, q, t.dataset.v); if (t.dataset.v) actGo_(form); }
+  /* the choice kept by its form's key and the screen drawn again whole (one redraw); chosen, the form sends itself. because: site.form */
+  if (q) { ACT_CHOSEN_[t.dataset.actKey + ':' + q.f] = t.dataset.v; paint(); if (t.dataset.v) actGo_(document.querySelector('form[data-act="' + CSS.escape(t.dataset.actKey) + '"]')); }
 });
 /* AN ACTION (form, owner 3 Dec: Book, Cancel, Check, Save, Did and a new record change the world once): its pill sits beside the thing it
    acts on, in a row of its own kept out of the path and next-choice rows (data-acts: shell.js oneRow_ never joins it to them); what the
    site then says (…, Saved, or the error) is the one pill after it. because: site.form */
-const actPill_ = label => '<p class="chips" data-acts><button type="submit">' + esc(label) + '</button> <output></output></p>';
+const actPill_ = label => pill_('row', { data: { acts: true }, html: [pill_('send', { text: label })] });
 /* DONE WHEN THE LAST CHOICE IS MADE (form, owner 4 Dec): a form that asks is sent by itself once each thing it asks is given (a box left, Enter,
    or a chip chosen); it has no pill to send it, only the reply pill. because: site.form */
-const actReply_ = () => '<p class="chips" data-acts><output></output></p>';
+const actReply_ = () => ''; /* the reply is the one pill at the path's end (store.js waitPill_). (pills) because: site.form */
 const actFull_ = form => [].slice.call(form.querySelectorAll('input[name]')).every(i => String(i.value).trim());
 const actGo_ = form => { if (form && form.dataset && (form.dataset.act || form.dataset.new) && !form.querySelector('[type=submit]') && actFull_(form)) form.requestSubmit(); };
 document.addEventListener('change', e => actGo_(e.target && e.target.form));
+/* A THING ASKED OF A PERSON: its typed place, saying in itself what to type. because: site.form */
+const askField_ = q => pill_('typed', { attrs: { name: q.f, type: q.input || 'text', step: q.unit === 'pence' ? 'any' : null }, hint: q.label || q.f, label: q.label || q.f });
 function actsPart_(x) {
   const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
   return [].concat(K.do || []).map((a, i) => {
     if (!USER || !x[a.when] || [].concat(a.unless || []).some(f => x[f]) || (a.who && !may_(a.who))) return '';
     const key = x.kind + ':' + i + ':' + (x.id || x.title); ACT_ROWS_[key] = x;
     const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value] && nameOf_(r)) : [];
-      return pool.length ? (ACT_POOLS_[key + ':' + q.f] = pool, actChips_(key, q, '')) : '<label>' + esc(q.label || q.f) + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"></label>'; };
-    return '<form class="act" data-act="' + esc(key) + '" data-i="' + i + '">'
-      + (a.ask || []).map(field).join(' ') + ((a.ask || []).length ? actReply_() : actPill_(a.label || a.action)) + '</form>';
+      return pool.length ? (ACT_POOLS_[key + ':' + q.f] = pool, actChips_(key, q, ACT_CHOSEN_[key + ':' + q.f] || '')) : askField_(q); };
+    return pill_('form', { data: { act: key, i }, html: (a.ask || []).map(field).concat((a.ask || []).length ? actReply_() : actPill_(a.label || a.action)) });
   }).join('');
 }
 /* ONE REPLY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
    saved) is shown by this one function, in the pill, in words from the word list; the backend's answer is saved when it says ok or success.
    because: should.oneway+should.word */
 /* choices:reply */
-function reply_(out, sent, then) {
-  out.className = 'pill'; out.textContent = '…';
-  return sent.then(d => { const ok = !!(d && (d.ok || d.success)); out.textContent = ok ? text_('saved') : String((d && d.error) || text_('not-saved')); if (ok && then) then(d); })
-    .catch(() => { out.textContent = text_('not-saved'); });
+function reply_(send, then) {
+  STORE.said = null;
+  return asked_(send).then(d => { const ok = !!(d && (d.ok || d.success)); STORE.said = ok ? { w: 'saved' } : d && d.error ? String(d.error) : { w: 'not-saved' }; if (ok && then) then(d); paint(); })
+    .catch(() => { STORE.said = { w: 'not-saved' }; paint(); });
 }
 document.addEventListener('submit', e => {
   const form = e.target, x = form && form.dataset && ACT_ROWS_[form.dataset.act];
   if (!x) return;
   e.preventDefault();
-  const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(form.dataset.i)], body = { action: a.action, personId: USER.personId || '' }, out = form.querySelector('output');
+  const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(form.dataset.i)], body = { action: a.action, personId: USER.personId || '' };
   Object.assign(body, a.set || {});
   Object.keys(a.send || {}).forEach(k => { body[k] = x[a.send[k]]; });
   (a.ask || []).forEach(q => { const v = form.elements[q.f] && String(form.elements[q.f].value).trim(); if (v) body[q.f] = v; });
-  reply_(out, api(body), () => kindAsks_());
+  reply_(() => api(body), () => { Object.keys(ACT_CHOSEN_).forEach(c => { if (c.indexOf(form.dataset.act + ':') === 0) delete ACT_CHOSEN_[c]; }); kindAsks_(); });
 });
 /* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` field becomes this kind's row, its fields
    copied by `map` (this field: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: word:derive (least work: a copy is work that helps nobody) */
 function kindMake_() {
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, rows = k => DATA[k + 's'] || DATA[(K[k].sheet || {}).tab] || [];
-  Object.keys(K).filter(k => K[k].make).forEach(k => { DATA[k + 's'] = [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
-    .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should.word */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {})))))); });
+  Object.keys(K).filter(k => K[k].make).forEach(k => { keep_(k + 's', [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
+    .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should.word */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {}))))))); });
 }
 /* ONE WAY TO MAKE ANYTHING, ONE WAY TO CHANGE ANYTHING (owner, 4 Dec): a thing is made by picking its kind, then each of its typed fields by
    picking (kinds.json `list.fields`, else the kind's `fields`: a choice its options, a date the next days, a flag yes or no, words the values
@@ -202,48 +267,47 @@ const mayMake_ = k => { const K = KINDS_()[k] || {}, who = (K.new || {}).who || 
   return !!USER && !!K.sheet && fieldsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
 /* THE PICKS FOR ONE FIELD: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a field
    not needed may be left (Any). The field's name is the pill before them. because: site.form */
-const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => '<button type="button" data-do="' + act + '" data-f="' + esc(F.f) + '" data-v="' + esc(v) + '">' + esc(say) + '</button>';
+const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
   const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|number)$/.test(t) ? []
     : [...new Set(stuffItemsBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
-  return '<p class="chips">' + (t === 'flag' ? b('TRUE', text_('yes')) + ' ' + b('', text_('no')) : vals.map(v => b(v, fieldSay_(k, F.f, v))).join(' ')) + (F.need ? '' : ' ' + b('', text_('doesnt-matter'))) + '</p>'
-    + (/^(choice|flag)$/.test(t) ? '' : '<p class="sign-row"><input class="pick-box sign-box" data-mk="' + act + '" data-f="' + esc(F.f) + '" type="' + (t === 'number' ? 'number' : t === 'date' ? 'date' : 'text') + '" enterkeyhint="done" placeholder="' + esc(fieldWords_(k, F.f)) + '" aria-label="' + esc(fieldWords_(k, F.f)) + '"></p>'); };
+  return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, fieldSay_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'doesnt-matter' })]) })
+    + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: [pill_('typed', { attrs: { type: t === 'number' ? 'number' : t === 'date' ? 'date' : 'text', enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: fieldWords_(k, F.f), label: fieldWords_(k, F.f) })] })); };
 const MAKE_ = { got: {}, at: null, change: '', said: '' };
 /* THE ONE WRITE, its answer said in the one reply pill (… then Saved, or why not). because: persons (knows the one thing they want by choosing) */
 const writeItem_ = (k, item) => { MAKE_.said = '…'; paint(); return api({ action: 'item', mode: 'write', kind: k, item })
   .then(d => { const ok = !!(d && (d.ok || d.success)); MAKE_.said = ok ? text_('saved') : String((d && d.error) || text_('not-saved')); if (ok) kindAsks_(); paint(); })
   .catch(() => { MAKE_.said = text_('not-saved'); paint(); }); };
-const saidPart_ = () => (MAKE_.said ? '<p class="chips" data-acts><span class="pill">' + esc(MAKE_.said) + '</span></p>' : '');
+const saidPart_ = () => (MAKE_.said ? pill_('row', { data: { acts: true }, html: [pill_('said', { text: MAKE_.said })] }) : '');
 /* MAKE: the kind chosen, the fields filled so far as filled pills, then the next field's picks; the last one filled makes the thing. */
 function newPart_(k) {
   if (!mayMake_(k)) return '';
-  if (STUFF.make !== k) return '<p class="chips" data-acts><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(makeSay_(k)) + ' +</button></p>';
-  const fs = fieldsOf_(k), next = fs.find(F => !(F.f in MAKE_.got));
-  return '<p class="chips" data-acts><button type="button" data-do="unmake" aria-pressed="true">' + esc(makeSay_(k)) + ' +</button> '
-    + Object.keys(MAKE_.got).filter(f => MAKE_.got[f] !== '').map(f => '<span class="pill">' + esc(fieldSay_(k, f, MAKE_.got[f])) + '</span>').join(' ')
-    + (next ? ' <span class="pill">' + esc(fieldWords_(k, next.f)) + '</span>' : '') + '</p>' + (next ? pickPart_(k, next, 'make-v') : '') + saidPart_();
+  const say = makeSay_(k) + ' +';
+  if (STUFF.make !== k) return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'make', data: { k }, text: say })] });
+  const next = fieldsOf_(k).find(F => !(F.f in MAKE_.got));
+  return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'unmake', on: true, text: say })]
+      .concat(Object.keys(MAKE_.got).filter(f => MAKE_.got[f] !== '').map(f => pill_('said', { text: fieldSay_(k, f, MAKE_.got[f]) })), next ? [pill_('said', { text: fieldWords_(k, next.f) })] : []) })
+    + (next ? pickPart_(k, next, 'make-v') : '') + saidPart_();
 }
 const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) return; MAKE_.got[f] = v;
   if (fieldsOf_(k).some(F => !(F.f in MAKE_.got))) return paint();
   const item = Object.assign({ [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || '') }, ...Object.keys(MAKE_.got).filter(g => MAKE_.got[g] !== '').map(g => ({ [g]: MAKE_.got[g] })));
   MAKE_.got = {}; writeItem_(k, item); };
 /* CHANGE: on a chosen thing a person may change, every field is a pill; tapped, its picks follow; picked, it is written. */
-const changePills_ = (x, rest) => { const k = x.kind, K = KINDS_()[k] || {};
-  if (!mayMake_(k)) return rest.length ? '<p class="chips">' + rest.map(b => '<span class="pill">' + esc(b.text) + '</span>').join(' ') + '</p>' : '';
-  MAKE_.at = x;
-  const F = fieldsOf_(k).find(G => G.f === MAKE_.change);
-  return '<p class="chips">' + fieldsOf_(k).map(G => '<button type="button" data-do="change" data-f="' + esc(G.f) + '" aria-pressed="' + (G.f === MAKE_.change) + '">' + esc(fieldWords_(k, G.f) + ': ' + (x[G.f] == null || x[G.f] === '' ? '—' : fieldSay_(k, G.f, x[G.f]))) + '</button>').join(' ') + '</p>'
+const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f === MAKE_.change); MAKE_.at = x;
+  return pill_('row', { html: fieldsOf_(k).map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
+      text: fieldWords_(k, G.f) + ': ' + (x[G.f] == null || x[G.f] === '' ? '\u2014' : fieldSay_(k, G.f, x[G.f])) })) })
     + (F ? pickPart_(k, F, 'change-v') : '') + saidPart_(); };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && KINDS_()[x.kind]; if (!K) return; const idc = [].concat(K.sheet.id)[0];
   const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
 const pickTyped_ = t => { const v = String(t.value).trim(); const k = t.dataset.mk === 'make-v' ? STUFF.make : (MAKE_.at || {}).kind;
   if (v) (t.dataset.mk === 'make-v' ? makeSet_ : changeSet_)(t.dataset.f, typed_(k, t.dataset.f, v)); };
-document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('pick-box') && e.keyCode === 13) { e.preventDefault(); pickTyped_(t); } }); /* 13: the Enter key (UI Events KeyboardEvent.keyCode). because: world:standards */
-document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('pick-box')) pickTyped_(t); });
+document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.mk && e.keyCode === 13) { e.preventDefault(); pickTyped_(t); } }); /* 13: the Enter key (UI Events KeyboardEvent.keyCode). because: world:standards */
+document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.mk) pickTyped_(t); });
 /* SETTINGS ARE THE PERSON'S OWN FIELDS (owner, 4 Dec): with their handle chosen, their own record's fields (kinds/person.json `fields`: their
    one channel, how they travel, which emails) are pills, changed as any field is (changePills_); no settings area of its own. because: should.oneway+persons */
-const mePart_ = () => { if (!USER) return ''; const x = Object.assign({}, USER, { kind: 'person', person_id: USER.personId || USER.person_id || '' });
-  return '<article class="card">' + changePills_(x, []) + '</article>'; };
+const mePart_ = () => { if (!USER || !mayMake_('person')) return ''; const x = Object.assign({}, USER, { kind: 'person', person_id: USER.personId || USER.person_id || '' });
+  return pill_('card', { html: [changePills_(x)] }); };
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
    the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: word:notice (a person can notice only a few things at once) */
@@ -263,8 +327,8 @@ function cardNext_(x) {
   const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: word:time (things are in a place at a time, and change takes time) */
   return (next.length ? next : s.slice(-1)).slice(0, CARD_NEXT_).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));
 }
-const cardWhen_ = o => fmtWhen_(o.m * 6e4, Object.assign({ hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
-  o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' })); /* because: world:standards */
+const cardWhen_ = o => sayRaw_({ when: o.m * 6e4, opts: Object.assign({ hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
+  o.today ? {} : { weekday: 'short', day: 'numeric', month: 'short' }) }); /* because: world:standards */
 /* THE FACE: the heading and its times (`· 14:00`); THE REST: every other field, as `fieldPart_` draws it, the heading's and the rule's never. */
 /* WHAT IS THE SAME ON EVERY CARD IN VIEW CARRIES NOTHING (least-noticing): those fields are dropped from each card (the chips already say them),
    and a card whose heading is one of them is titled by the shortest field that differs, as `fieldPart_` says it (Question: 3). because: word:notice (a person can notice only a few things at once) */

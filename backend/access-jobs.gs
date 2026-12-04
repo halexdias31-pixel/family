@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* LESSONS, PLACES AND AGREEMENTS ARE THINGS (owner, 4 Dec): every lessons cell's lessons, agreements and places copied into things, read back and proven; only then read there (cells kept). */
+  { id: 'lessons-things-4dec', proof: () => proofLessonsThings_(), backups: ['backup_lessons_things_4dec'], retry: true,
+    what: "every lesson, its agreement and every kept place copied from the people's lessons cells into things and proven the same (the cells kept)",
+    change: () => lessonsThingsJob_() },
   /* ONE KIND OF STORED ROW (owner, 4 Dec): each moved kind's items rows copied into the things tab, read back and proven the same; only then
      is it read there (every kind now read there only, core.gs storeRead_). Nothing deleted: the items rows stay; a different copy already in things stops it. */
   /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
