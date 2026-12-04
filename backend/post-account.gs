@@ -612,7 +612,7 @@ function postSetMyRoles_(body, action, began) {
     .map(x => ({ role: x, n: liveSeatsAs_(r, x).length })).filter(x => x.n);
   if (stuck.length) {
     const s = stuck[0];
-    return jsonOut({ error: text_('msg-you-are-in-as-a-that', { v1: s.n, v2: (s.n === 1 ? ' session' : ' sessions'), v3: ROLE_LABEL[s.role].toLowerCase(), v4: (s.n === 1 ? 'has' : 'have'), v5: (s.n === 1 ? 'it' : 'them'), v6: (s.n === 1 ? 'it' : 'them') }) });
+    return jsonOut({ error: text_('msg-you-are-in-as-a-that', { v1: s.n, v2: ' ' + plural_(s.n, 'session'), v3: ROLE_LABEL[s.role].toLowerCase(), v4: (s.n === 1 ? 'has' : 'have'), v5: (s.n === 1 ? 'it' : 'them'), v6: (s.n === 1 ? 'it' : 'them') }) });
   }
   /* ONE WAY TO JOIN (owner, 4 Dec): a teacher joins as everyone does and ticks Teacher; the role waits (listed pending, a pending role
      counts for nothing, people.gs) until the keeper lists them, as who teaches children is his to answer for. because: should.once+keeper */
