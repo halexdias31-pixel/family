@@ -119,9 +119,7 @@ function registerThank_(t, inviter, full) {
   const owner = t.rows.find(x => S(x.person_id) === inviter || personDisplayName(x) === inviter);
   if (owner) {
     /* A THANK-YOU, and theirs to turn off (`referrals_email`) — nothing waits on it. */
-    notify(personDisplayName(owner), 'Somebody joined through you',
-      full + ' has just signed up using your code. Thank you — that is genuinely how this '
-      + 'grows.', 'referrals');
+    notify(personDisplayName(owner), text_('mail-joined-subject'), text_('mail-joined-body', { who: full }), 'referrals');
   }
 }
 
@@ -563,9 +561,7 @@ function postResetPin_(body, action, began) {
   authEndSession_(t, kid);
   /* ---------- AND THE CHILD'S `verified` IS NOT TOUCHED § */
   clearCache();
-  notify(personDisplayName(kid), 'Your PIN was changed',
-    'The PIN on your ' + BRAND_NAME + ' account was just changed by ' + personDisplayName(me)
-    + '.\n\nIf you did not ask for that, reply to this message.', 'security');
+  notify(personDisplayName(kid), text_('mail-pin-changed-subject'), text_('mail-pin-changed-by-body', { brand: BRAND_NAME, who: personDisplayName(me) }), 'security');
   return jsonOut({ success: true, name: nameFor_(kid), first: S(kid.first_name),
                    handle: handle, pin: fresh });
 }
@@ -610,9 +606,7 @@ function postChangePin_(body, action, began) {
 
   /* Tell them it changed. If it was not them, this is how they find out — and an email nobody
      expected is the only warning an account theft ever gives. */
-  notify(personDisplayName(r), 'Your PIN was changed',
-    'The PIN on your @family. account was just changed.'
-    + '\n\nIf that was not you, reply to this message.', 'security');
+  notify(personDisplayName(r), text_('mail-pin-changed-subject'), text_('mail-pin-changed-body', { brand: BRAND_NAME }), 'security');
 
   /* ---------- AND THE PHONE THAT MADE THE CHANGE IS GIVEN A NEW SESSION § */
   const fresh = S(row.person_id) === S(body.personId) ? authNewSession_(t, row) : '';

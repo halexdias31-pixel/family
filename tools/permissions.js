@@ -8,7 +8,7 @@ const { ROOT, read, S, writeIfChanged } = require('./lib/gen');
 const JSON_PATH = path.join(ROOT, 'data', 'settings', 'permissions.json');
 const ACTIONS = require('./lib/site-data.js').posts();
 /* THE PERMISSION TIERS, lowest first: settings.json `roles.tiers`. */
-const ROLES = read('data/settings/settings.json').roles.tiers;
+const ROLES = require('./lib/one-settings.js').values().roles.tiers;
 /* A ROW'S `roles` BY NAME (UNIFY NEXT 2, 22 Nov): "tiers" is every tier, any other word a settings.json `roles.may` word (signedIn, grownUp…), */
 /* so kinds.json `posts` never writes a tier list out again; an array is still read as it is. */
 const MAY = require('./lib/site-data.js').settings().roles.may; // derived from the facts (tools/lib/roles-derive.js)
@@ -65,7 +65,7 @@ function jsonRows() {
   POSTS.slice().sort((a, b) => (a.name < b.name ? -1 : 1)).forEach(a => ROLES.forEach(role =>
     acts.push({ kind: 'action', role, action: a.name, allow: a.roles.indexOf(role) !== -1 })));
   /* THE `see` AND `ui` ROWS from kinds.json `posts.see` (by settings.json roles.see.roles) and `posts.ui` (by tier): nothing hand-kept here. */
-  const SEE = read('data/settings/settings.json').roles.see.roles, rowsOf = (kind, map, roles) =>
+  const SEE = require('./lib/one-settings.js').values().roles.see.roles, rowsOf = (kind, map, roles) =>
     Object.keys(map || {}).flatMap(id => roles.map(role => ({ kind, role, action: id, allow: map[id].indexOf(role) !== -1 })));
   const own = rowsOf('see', ACTIONS.see, SEE).concat(rowsOf('ui', ACTIONS.ui, ROLES));
   return acts.concat(own, itemRows());

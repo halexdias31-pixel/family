@@ -90,10 +90,46 @@ function thingsFlush_(kind) {
   /* because: should.safe (a move that could lose data stops) */
   if (at.some(x => x < 0)) throw new Error('the things tab lacks a column: nothing copied');
   const out = rows.map(r => { const v = H.map(() => ''); at.forEach((c, i) => { v[c] = r[i]; }); return v; });
-  sh.getRange(sh.getLastRow() + 1, 1, out.length, H.length).setNumberFormat('@').setValues(out);
+  withWriteLock_(() => sh.getRange(sh.getLastRow() + 1, 1, out.length, H.length).setNumberFormat('@').setValues(out), { block: true, wait: 30000 });
   POST_WROTE = true;
   clearCache();
   return out.length + ' ' + kind + ' row(s) copied into things (items kept)';
+}
+/* ---------- ROWS LOST IN THE COPY (4 Dec): two runs at once wrote over each other's rows in things (the inner lock let the outer go). Each
+   items row whose id things lacks, and which nobody deleted since (no `delete` record of it in events_log), is copied again; nothing is
+   deleted or overwritten. */
+let THINGS_GONE_ = null;
+function thingsDeleted_() {
+  if (THINGS_GONE_) return THINGS_GONE_;
+  THINGS_GONE_ = {};
+  storeImg_(TAB.events_log, ['write']).rows.filter(r => S(r.kind) === 'write' && S(r.what) === 'delete').forEach(r => { const it = S(r.item); THINGS_GONE_[it.slice(it.indexOf(':') + 1)] = 1; });
+  return THINGS_GONE_;
+}
+function thingsLost_(kind, t) {
+  const sh = findSheet_(sheetFor_(TAB.things));
+  if (!sh) return [];
+  const have = {}, gone = thingsDeleted_();
+  storeImg_(TAB.things, [kind]).rows.forEach(r => { if (S(r.kind) === kind) have[S(r.id)] = 1; });
+  return (t || storeImg_(TAB.items, [kind])).rows.filter(r => S(r.kind) === kind && S(r.id) && !have[S(r.id)] && !gone[S(r.id)]);
+}
+const THINGS_AGAIN_ = [];
+function thingsAgain_(kind, row) {
+  const c = thingCells_(thingShape_(kind), thingJson_(row.data_1) || {});
+  THINGS_AGAIN_.push(THINGS_COLS.map(h => (h === 'id' ? S(row.id) : h === 'kind' ? kind : c[h])));
+  return '';
+}
+function thingsAgainFlush_() {
+  const rows = THINGS_AGAIN_.splice(0);
+  /* because: should.safe (what is known, kept) */
+  if (!rows.length) return 'nothing to copy again';
+  const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim()), at = THINGS_COLS.map(c => H.indexOf(c));
+  /* because: should.safe (a move that could lose data stops) */
+  if (at.some(x => x < 0)) throw new Error('the things tab lacks a column: nothing copied');
+  withWriteLock_(() => sh.getRange(sh.getLastRow() + 1, 1, rows.length, H.length).setNumberFormat('@')
+    .setValues(rows.map(r => { const v = H.map(() => ''); at.forEach((c, i) => { v[c] = r[i]; }); return v; })), { block: true, wait: 30000 });
+  POST_WROTE = true;
+  clearCache();
+  return rows.length + ' row(s) copied into things again (lost in the first copy; items kept)';
 }
 /* ---------- THE INBOX IS THINGS (owner, 4 Dec): an inbox row is a thing of kind `inbox`, its fields the inbox's columns, `to` (docket or booking)
    and `status`: not yet applied until the one run applies it as the keeper, then applied; a refused row keeps its reason in `result`. No
