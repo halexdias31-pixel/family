@@ -78,8 +78,7 @@ function partKeys_(rows) {
 
 /* ---------- A PART, TAKEN APART FOR ITS TAGS: `ai` IS [a] [ii] § */
 /* AN ITEM'S SPLIT: the one `questionItems` worked out with its question's numeral decision, or -- for an item built anywhere else, a harness's or a kept copy's § */
-const qSplitOf_ = x => (isQ_(x)
-  && (x.qSplit || partSplit_(x.qPart, true))) || { part: '', sub: '' };
+const qSplitOf_ = x => (x && (x.qSplit || partSplit_(x.qPart != null ? x.qPart : x.part, true))) || { part: '', sub: '' }; /* a question thing's own `part` (isQ_ was gone, so every split threw) */
 function partSplit_(part, numerals) {
   const s = partBare_(part);
   if (!s) return { part: '', sub: '' };

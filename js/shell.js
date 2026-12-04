@@ -81,7 +81,9 @@ let END_KINDS_ = {};
 /* A RECORD IS ABOUT ITS FIRST TOPIC: a facet marked `primary` (facets.json) is answered by the first value of its list only, the topic the
    record is written for; the rest are mentions, never a chip that opens it. because: word:shows (a false thing shown makes a person know less) */
 const facetOwn_ = (f, x) => { if (f.school) return schoolOwn_(f, x);
-  const c = facetCol_(f, x), w = f.field === 'kindLabel' ? kindSay_(x) : f.field === 'kindEnd' ? endName_(x) : x[c];
+  /* A FACET READ BY A FUNCTION (facets `read.by: fn`, col 'fn.prop': a part and sub-part split from the row's own part), else its column. because: should.once */
+  const fn = f.read && f.read.by === 'fn' && String(f.read.col).split('.'), c = facetCol_(f, x), w = f.field === 'kindLabel' ? kindSay_(x) : f.field === 'kindEnd' ? endName_(x)
+    : fn ? (typeof self[fn[0]] === 'function' ? (self[fn[0]](x) || {})[fn[1]] : '') : x[c];
   const v = typeof w === 'string' && f.field !== 'kindLabel' ? w.split(',').map(t => t.trim()) : w;
   const l = (Array.isArray(v) ? v : [v]).filter(s => s != null && s !== '' && typeof s !== 'object').map(String);
   return f.primary && !Array.isArray(w) ? l.slice(0, 1) : l; }; /* a list (a paper's topics) is each of them; a record's own words, its first. because: persons (a person notices only a few things at once) */
@@ -121,7 +123,9 @@ const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && 
 function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? nextFacets(items) : [];
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   next.forEach(g => g.forEach(({ facet, values }) => rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some.forEach(v => put(g.end, filterPill_(all, facet, v)))));
-  if (!listed) moreOf_(all, next.flatMap(g => g.flatMap(c => c.values))).forEach(m => put(m.end, m.html));
+  /* THE END SHOWS ITS THINGS (owner, 4 Dec phone: a topic tapped showed nothing, its questions under a row of every other topic): the chosen facet's
+     other values are offered only while a menu still splits what is in view, never above the cards at the path's end. because: should.now+site.form */
+  if (!listed && f) moreOf_(all, next.flatMap(g => g.flatMap(c => c.values))).forEach(m => put(m.end, m.html));
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
      person may see is a pill, empty or not. because: persons+site.form */
   if (!STUFF.filters.length && !STUFF.pick) ownLists_().forEach(k => put(endAt_({ kind: k }), filterPill_(all, { field: 'kindLabel' }, kindSay_({ kind: k }))));
