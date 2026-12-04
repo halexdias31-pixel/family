@@ -155,6 +155,7 @@ Earlier ones all folded into the general rules of site.holds, site.form and keep
 - 4 Dec, should.once: messages are shared tasks: asking the keeper or a tutor is a task shared with them (in both Dockets); the raised-hand door is gone.
 - 4 Dec, should.once+site.form: one mark: the "@f." lettering (mark.svg, traced from the old icon, now attic/icon.png) is the path's root pill (inline, the pill's colour), the favicon, the Apple and manifest icons (tools/app-icons.js rasterizes it); no black-circle picture.
 - Each held by tools/one-way.js --prove.
+- 4 Dec, site.holds+should.once: venues are of the one place kind: the move venues-places-4dec copies each venues row into a place thing (town the address, a Meet link `meet`), backup first, proven the same, no row deleted; then allPlaces_ reads things alone (tools/venues-place.js --prove). Left: the other venues readers (tutors_happy_here, booking-places) move to the place thing next.
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
