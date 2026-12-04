@@ -9,7 +9,9 @@
 /* TEXT: begin */
 const sayRaw_ = v => v == null ? '' : typeof v === 'number' ? new Intl.NumberFormat(locale_()).format(v) : typeof v !== 'object' ? String(v)
   : Array.isArray(v) ? v.map(sayRaw_).join('') : v.w ? text_(v.w, v.vars && Object.fromEntries(Object.entries(v.vars).map(([k, x]) => [k, sayRaw_(x)])))
-  : v.fact ? W_(v.fact) : v.status ? statusWord_(v.status) : v.when != null ? fmtWhen_(v.when, v.opts) : v.money != null ? fmtMoney_(v.money) : '';
+  : v.fact ? W_(v.fact) : v.status ? statusWord_(v.status) : v.when != null ? fmtWhen_(v.when, v.opts) : v.money != null ? fmtMoney_(v.money) : v.unit ? sayUnit_(v.num, v.unit) : '';
+/* A NUMBER IN ITS UNIT ({ num, unit }: a CLDR simple unit, settings.json `units`), in the place's words; a unit Intl lacks, the number alone. because: world:standards */
+const sayUnit_ = (n, u) => { try { return new Intl.NumberFormat(locale_(), { style: 'unit', unit: u, maximumFractionDigits: 2 }).format(n); } catch (e) { return new Intl.NumberFormat(locale_()).format(n); } };
 const say_ = v => esc(sayRaw_(v));
 /* TEXT: end */
 
@@ -120,12 +122,16 @@ const fieldMachine_ = (p, v, r) => { const s = String(v).trim();
 /* Every field name any kind's schema declares: a value that is only these names ("html lead answer") lists fields, a machine's note. */
 let fieldNames__ = null;
 const fieldNames_ = () => fieldNames__ || (fieldNames__ = new Set(Object.values(KINDS_()).flatMap(d => (((d || {}).list || {}).fields || []).map(f => f.f)).filter(Boolean)));
-const fieldUnit_ = (k, p) => fieldDef_(k, p).unit || (/Pence$/.test(p) ? 'pence' : '');
+/* A NUMBER WITH A UNIT IS ONE FIELD (settings.json `units`): a name ending in a unit's word (sizeGb) is that unit, its name said without it and
+   its number in the unit's own words (Intl), never the key. because: world:standards */
+const fieldSuffix_ = p => Object.keys(SHARED_SETTINGS.units || {}).find(u => new RegExp('[a-z0-9]' + u + '$').test(p)) || '';
+const fieldUnit_ = (k, p) => fieldDef_(k, p).unit || (/Pence$/.test(p) ? 'pence' : (SHARED_SETTINGS.units || {})[fieldSuffix_(p)] || '');
 const fieldWords_ = (k, p) => { const w = typeof WORDS_FILE === 'object' && WORDS_FILE['field-' + p]; if (typeof w === 'string') return w;
-  const s = String(p).replace(fieldUnit_(k, p) === 'pence' ? /Pence$/ : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
+  const u = fieldUnit_(k, p), s = String(p).replace(u === 'pence' ? /Pence$/ : u && fieldSuffix_(p) ? new RegExp(fieldSuffix_(p) + '$') : /$^/, '').replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().trim();
   return s.charAt(0).toUpperCase() + s.slice(1); };
 const fieldSay_ = (k, p, v) => {
   if (fieldUnit_(k, p) === 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ money: Number(v) / Math.pow(10, minorUnit_()) }); /* because: world:standards */
+  const u = fieldUnit_(k, p); if (u && u !== 'pence' && v !== '' && !isNaN(v)) return sayRaw_({ num: Number(v), unit: u }); /* because: world:standards */
   /* a date the records hold day-first (dd/mm/yyyy, the sheets' own) is the same date, written the one way. because: persons+world:cldr (a person reads best in their own language) */
   const dm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(v).trim());
   const m = dm ? [, dm[3], ('0' + dm[2]).slice(-2), ('0' + dm[1]).slice(-2)] : /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(String(v));
@@ -249,24 +255,62 @@ function kindMake_() {
   Object.keys(K).filter(k => K[k].make).forEach(k => { keep_(k + 's', [].concat(KIND_ASKED_[k] || [], ...[].concat(K[k].make).map(m => (K[m.kind] ? [].concat(rows(m.kind)) : [])
     .filter(r => r && r[m.when]).map((r, i) => Object.assign({ id: m.kind + '-' + (r.id || r[[].concat((K[m.kind].sheet || {}).id || [])[0]] || i) }, m.set || {}, /* its own key, so each is chosen alone. because: should.word */ ...Object.keys(m.map || {}).map(f => (r[m.map[f]] != null ? { [f]: r[m.map[f]] } : {}))))))); });
 }
-/* A NEW RECORD TYPED IN (kinds.json `new`, task 1 Dec): a kind kept in the items store (its `sheet`) offers, to a viewer who `may_` its `who`,
-   a choice that shows its `ask` inputs, sent as the one action \`item\` (mode write) with a fresh id; a `unit: pence` input is typed in the currency's
-   whole units. The writer is its person (items.gs itemWrite_). because: persons */
+/* ONE WAY TO MAKE ANYTHING, ONE WAY TO CHANGE ANYTHING (owner, 4 Dec): a thing is made by picking its kind, then each of its typed fields by
+   picking (kinds.json `list.fields`, else the kind's `fields`: a choice its options, a date the next days, a flag yes or no, words the values
+   already held, else typed); the thing exists once its last field is filled, sent as the one action `item` (mode write). A thing is changed by
+   tapping one of its field pills and picking the new value, the same picker, the same write: tasks, lessons, a person's own fields (their
+   settings) alike. No per-kind form. tools/checks/one-make.js. because: should.oneway+site.form */
+const fieldsOf_ = k => { const K = KINDS_()[k] || {}, l = ((K.list || {}).fields) || (Array.isArray(K.fields) ? K.fields : Object.keys(K.fields || {}).map(f => Object.assign({ f }, K.fields[f])));
+  const own = [].concat(((K.sheet || {}).id) || [], ((K.sheet || {}).owner) || []);
+  const snake = f => String(f).replace(/[A-Z]/g, c => '_' + c.toLowerCase());
+  return l.filter(F => F && F.f && own.indexOf(snake(F.f)) === -1 && /^(person|)$/.test(F.given_by || '')).map(F => (typeof F.def === 'boolean' && !F.type ? Object.assign({ type: 'flag' }, F) : F)); };
+/* A KIND'S NAME AS A THING TO MAKE: its list's own name (Films, Media), else its kind's name. because: word:word (the site uses each word in one sense only) */
+const makeSay_ = k => (((KINDS_()[k] || {}).list || {}).name) || kindSay_({ kind: k });
+/* A TYPED AMOUNT OF MONEY is in the currency's whole units; kept in its minor unit (pence). because: world:standards */
+const typed_ = (k, f, v) => (fieldUnit_(k, f) === 'pence' && v !== '' && !isNaN(v) ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v);
+/* WHO MAY MAKE OR CHANGE A KIND: signed in, the kind kept in a store (its `sheet`), and its `edit`/`new` who if it names one; the backend decides again (items.gs itemMayWrite_). */
+const mayMake_ = k => { const K = KINDS_()[k] || {}, who = (K.new || {}).who || (K.edit || {}).who;
+  return !!USER && !!K.sheet && fieldsOf_(k).length > 0 && (!who || who === 'signedIn' || may_(who)); };
+/* THE PICKS FOR ONE FIELD: its options, yes / no, the values already held; a date the device's own date picker; words or a number typed; a field
+   not needed may be left (Any). The field's name is the pill before them. because: site.form */
+const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
+  const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|number)$/.test(t) ? []
+    : [...new Set(stuffItemsBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
+  return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, fieldSay_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'doesnt-matter' })]) }) /* the pills. because: site.form */
+    + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: [pill_('typed', { attrs: { type: t === 'number' ? 'number' : t === 'date' ? 'date' : 'text', enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: fieldWords_(k, F.f), label: fieldWords_(k, F.f) })] })); }; /* the pills. because: site.form */
+const MAKE_ = { got: {}, at: null, change: '' };
+/* THE ONE WRITE, its answer said by the one reply (reply_). because: persons (knows the one thing they want by choosing) */
+const writeItem_ = (k, item) => reply_(() => api({ action: 'item', mode: 'write', kind: k, item }), () => kindAsks_());
+/* MAKE: the kind chosen, the fields filled so far as filled pills, then the next field's picks; the last one filled makes the thing. */
 function newPart_(k) {
-  const K = KINDS_()[k] || {}, a = K.new;
-  if (!USER || !a || !K.sheet || (a.who && !may_(a.who))) return '';
-  /* CHOSEN, NOT OPENED: its label is a choice; chosen, it is a filled pill (tapped again, not chosen) and its form follows. because: word:choice */
-  if (STUFF.make !== k) return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'make', data: { k }, text: a.label })] });
-  return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'unmake', on: true, text: a.label })] }) + pill_('form', { data: { new: k }, html: (a.ask || []).map(askField_).concat(actReply_()) });
+  if (!mayMake_(k)) return '';
+  const say = makeSay_(k) + ' +';
+  if (STUFF.make !== k) return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'make', data: { k }, text: say })] }); /* the pills. because: site.form */
+  const next = fieldsOf_(k).find(F => !(F.f in MAKE_.got));
+  return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'unmake', on: true, text: say })] /* the pills. because: site.form */
+      .concat(Object.keys(MAKE_.got).filter(f => MAKE_.got[f] !== '').map(f => pill_('said', { text: fieldSay_(k, f, MAKE_.got[f]) })), next ? [pill_('said', { text: fieldWords_(k, next.f) })] : []) }) /* the pills. because: site.form */
+    + (next ? pickPart_(k, next, 'make-v') : '')
 }
-document.addEventListener('submit', e => {
-  const form = e.target, k = form && form.dataset && form.dataset.new, K = k && KINDS_()[k];
-  if (!K) return;
-  e.preventDefault();
-  const item = { [[].concat(K.sheet.id)[0]]: newId_(K.new.idPrefix) }; /* because: persons (a person means things by marks) */
-  (K.new.ask || []).forEach(q => { const v = String(form.elements[q.f].value).trim(); if (v) item[q.f] = q.unit === 'pence' ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v; });
-  reply_(() => api({ action: 'item', mode: 'write', kind: k, item }), () => { STUFF.make = ''; kindAsks_(); });
-});
+const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) return; MAKE_.got[f] = v;
+  if (fieldsOf_(k).some(F => !(F.f in MAKE_.got))) return paint();
+  const item = Object.assign({ [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || '') }, ...Object.keys(MAKE_.got).filter(g => MAKE_.got[g] !== '').map(g => ({ [g]: MAKE_.got[g] })));
+  MAKE_.got = {}; writeItem_(k, item); };
+/* CHANGE: on a chosen thing a person may change, every field is a pill; tapped, its picks follow; picked, it is written. */
+const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f === MAKE_.change); MAKE_.at = x;
+  return pill_('row', { html: fieldsOf_(k).map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
+      text: fieldWords_(k, G.f) + ': ' + (x[G.f] == null || x[G.f] === '' ? '\u2014' : fieldSay_(k, G.f, x[G.f])) })) })
+    + (F ? pickPart_(k, F, 'change-v') : '') };
+const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && KINDS_()[x.kind]; if (!K) return; const idc = [].concat(K.sheet.id)[0];
+  const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
+/* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
+const pickTyped_ = t => { const v = String(t.value).trim(); const k = t.dataset.mk === 'make-v' ? STUFF.make : (MAKE_.at || {}).kind;
+  if (v) (t.dataset.mk === 'make-v' ? makeSet_ : changeSet_)(t.dataset.f, typed_(k, t.dataset.f, v)); };
+document.addEventListener('keydown', e => { const t = e.target; if (t && t.dataset && t.dataset.mk && e.keyCode === 13) { e.preventDefault(); pickTyped_(t); } }); /* 13: the Enter key (UI Events KeyboardEvent.keyCode). because: world:standards */
+document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.mk) pickTyped_(t); });
+/* SETTINGS ARE THE PERSON'S OWN FIELDS (owner, 4 Dec): with their handle chosen, their own record's fields (kinds/person.json `fields`: their
+   one channel, how they travel, which emails) are pills, changed as any field is (changePills_); no settings area of its own. because: should.oneway+persons */
+const mePart_ = () => { if (!USER || !mayMake_('person')) return ''; const x = Object.assign({}, USER, { kind: 'person', person_id: USER.personId || USER.person_id || '' });
+  return pill_('card', { html: [changePills_(x)] }); };
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
    the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: word:notice (a person can notice only a few things at once) */

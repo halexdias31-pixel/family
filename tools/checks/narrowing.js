@@ -8,7 +8,7 @@ function faults(text, plant) {
   const out = [], p = plant || {}, SD = require('../lib/site-data.js');
   const fs = p.facets || SD.facets(), at = f => (fs.find(x => x.field === f) || {}).sort_order;
   ORDER.forEach((f, i) => { if (at(f) == null) out.push('facet ' + f + ' missing'); else if (i && !(at(ORDER[i - 1]) < at(f))) out.push('facet ' + f + ' is asked before ' + ORDER[i - 1]); });
-  ['dkPart', 'dkSort', 'dkDone'].forEach(f => { if (at(f) == null) out.push('the Docket does not narrow by ' + f); });
+  ['dkPart', 'dkKind', 'dkDone'].forEach(f => { if (at(f) == null) out.push('the Docket does not narrow by ' + f); });
   const shell = p.shell != null ? p.shell : text('js/shell.js');
   if (!/putAny\(g\.end, facet\)/.test(shell)) out.push('shell.js: no Doesn\'t matter pill after a facet\'s values');
   if (!/f\.value !== ANY_\)/.test(shell)) out.push('shell.js: Doesn\'t matter narrows what is kept');
@@ -24,10 +24,10 @@ function faults(text, plant) {
 module.exports = {
   run: (text, tracked, plant) => faults(text, plant),
   breaks: [
-    { what: 'source asked last', facets: ORDER.map((f, i) => ({ field: f, sort_order: f === 'source' ? 999 : i })).concat(['dkPart', 'dkSort', 'dkDone'].map(f => ({ field: f, sort_order: 1 }))) },
+    { what: 'source asked last', facets: ORDER.map((f, i) => ({ field: f, sort_order: f === 'source' ? 999 : i })).concat(['dkPart', 'dkKind', 'dkDone'].map(f => ({ field: f, sort_order: 1 }))) },
     { what: 'no Doesn\'t matter pill', shell: "f.value !== ANY_) const web = /^(topic|" },
     { what: 'Doesn\'t matter narrows', shell: 'putAny(g.end, facet) const web = /^(topic|' },
-    { what: 'ends as choices', facets: ORDER.map((f, i) => ({ field: f, sort_order: i })).concat(['dkPart', 'dkSort', 'dkDone', 'kindEnd'].map(f => ({ field: f, sort_order: 1 }))) },
+    { what: 'ends as choices', facets: ORDER.map((f, i) => ({ field: f, sort_order: i })).concat(['dkPart', 'dkKind', 'dkDone', 'kindEnd'].map(f => ({ field: f, sort_order: 1 }))) },
     { what: 'siblings offered', shell: "putAny(g.end, facet) f.value !== ANY_) const web = /^(topic| if (!listed) moreOf_(all" },
     { what: 'Q before the number', parts: "name: 'Q' + r.q" },
     { what: 'reply pill without marks', learn: 'x' }],

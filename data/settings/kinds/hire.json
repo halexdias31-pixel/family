@@ -9,16 +9,9 @@
   "from": [ { "action": "item", "body": { "mode": "read", "kind": "hire" }, "path": ["items", "data"] } ]
  },
  "new": {
-  "label": "New hire", "because": "persons",
+  "because": "persons",
   "who": "signedIn",
-  "idPrefix": "H-",
-  "ask": [
-   { "f": "worker", "label": "Who works" },
-   { "f": "for", "label": "For whom", "because": "persons" },
-   { "f": "terms", "label": "Doing what" },
-   { "f": "agreed", "label": "Agreed on", "input": "date", "because": "persons" },
-   { "f": "exchange", "label": "In exchange for (money)", "input": "number", "unit": "pence" }
-  ]
+  "idPrefix": "H-"
  },
  "find": { "label": "hiring", "facets": ["forLabel", "kindLabel"] },
  "make": [

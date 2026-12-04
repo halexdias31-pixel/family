@@ -18,6 +18,36 @@ const USERS = {
   admin: { name: 'Test Admin', handle: 'testadmin', personId: 'P001', role: 'admin', roles: ['admin'], rank: 'admin', token: 'tok' },
 };
 
+/* WHOM EACH ACCOUNT LOOKS AFTER OR TEACHES (persons): the carer P-E2 looks after the child P-E1, the teacher P002 teaches her; the keeper is in every set. */
+const REACH = { 'P-E1': { 'P-E1': ['self'], 'P-E2': ['family'] }, 'P-E2': { 'P-E2': ['self'], 'P-E1': ['family'] }, P002: { P002: ['self'], 'P-E1': ['staff'] } };
+const KINDS = () => { const s = fs.readFileSync(path.join(ROOT, 'js/kinds.js'), 'utf8'), a = s.indexOf('{'); return JSON.parse(s.slice(a, s.indexOf('\n', a)).replace(/;\s*$/, '')).kinds; };
+/* THE PAYLOAD AS THE BACKEND SENDS IT TO ONE VIEWER (backend/items.gs itemMaySee_, the one set rule): a kind's rows go to a viewer its `see.who`
+   opens to (anyone, signedIn), else only the rows about a person in the viewer's set by a named relation (self, family, staff); the keeper
+   gets all. Every role was once handed the keeper's whole payload, so a child's home showed the keeper's choices. because: should.private */
+function shaped(body, user) {
+  if (!user || user.rank === 'admin') return body;
+  const K = KINDS(), p = JSON.parse(body), reach = REACH[user.personId] || { [user.personId]: ['self'] };
+  Object.keys(K).forEach(k => { const sh = K[k].sheet || {}, key = [k + 's', sh.tab].find(x => x && Array.isArray(p[x])); if (!key) return;
+    const who = String((K[k].see || {}).who || 'admin').split(',').map(w => w.trim().toLowerCase());
+    if (who.indexOf('anyone') !== -1 || who.indexOf('signedin') !== -1) return;
+    const ids = r => [].concat(...[].concat(sh.owner || [], 'person_id', 'learner_id').map(c => String(r[c] == null ? '' : r[c]).split(',').map(x => x.trim()))).filter(Boolean);
+    p[key] = p[key].filter(r => ids(r).some(id => (reach[id] || []).some(h => who.indexOf(h) !== -1))); });
+  return JSON.stringify(p);
+}
+/* EACH VIEWER'S OWN DOCKET AND THE LESSON THEY SHARE (backend postLessons_, docketImport): one lesson, tomorrow 18:00, the child P-E1 learning,
+   P002 teaching, P-E2 paying, the keeper in every set; a child is sent no price. One own task each. The keeper's own Docket stays empty here
+   (tools/tree-walk.js offers an empty own list; screen-walk's docket route gives him a lesson of his own). because: should.private+persons */
+function fixtureAnswer(q, user) {
+  if (!user || user.rank === 'admin') return null;
+  if (q.action === 'docketImport') return { success: true, todo: { v: 1, lists: [{ name: 'Docket', items: [{ title: 'Pack the kit bag' }] }] } };
+  if (q.action !== 'lessons') return null;
+  const d = new Date(Date.now() + 864e5).toISOString().slice(0, 10), at = d + 'T18:00';
+  const ls = { id: 'L-1', start: at, rrule: '', kind: 'lesson', minutes: 60, dates: [at], from: d, end: d, tutorId: 'P002', learnerId: 'P-E1',
+    learners: ['P-E1'], payerId: 'P-E2', subject: 'Maths', title: 'Lesson Maths', as: { tutor: 'tutor', client: 'family', student: 'self' }[user.role] };
+  if (user.rank !== 'student') ls.agreement = { set: ['P-E2', 'P002'], perLessonPence: 3000 };
+  return { success: true, lessons: [ls] };
+}
+
 let shared = false, srv = null, base = '';
 
 /* THE STATIC SERVER, on a free port. */
@@ -92,7 +122,7 @@ function page(dom, net) {
 async function open(opts) {
   const o = opts || {}, { JSDOM, ResourceLoader, VirtualConsole } = require('jsdom');
   await serve();
-  const body = o.payload || PAYLOAD();
+  const body = o.payload || shaped(PAYLOAD(), o.as === 'none' ? null : (o.user || USERS[o.as || 'admin']));
   const net = { n: 0 };
   const rewrite = t => { if (o.show) t = t.replace(/"library":\{"show":("[^"]*"|\[[^\]]*\])\}/g, '"library":{"show":' + JSON.stringify(o.show) + '}'); return o.js ? o.js(t) : t; };
   class Loader extends ResourceLoader {
@@ -119,7 +149,9 @@ async function open(opts) {
         /* the answer as the page's own objects (its JSON.parse), so `instanceof` inside the page holds */
         const fin = r => { const t = r.text(); t.then(() => net.n--, () => net.n--); return { ok: r.ok, status: r.status, headers: r.headers, text: () => t, json: () => t.then(x => w.JSON.parse(x)) }; };
         if (/script\.google\.com/.test(url)) { let a = null;
-          if (o.answer) try { a = o.answer(JSON.parse((op && op.body) || '{}')); } catch (e) { a = null; }
+          let q = {}; try { q = JSON.parse((op && op.body) || '{}'); } catch (e) { q = {}; }
+          if (o.answer) try { a = o.answer(q); } catch (e) { a = null; }
+          if (!a && !o.payload) a = fixtureAnswer(q, user);
           return Promise.resolve(fin(new Response(a ? JSON.stringify(a) : body, { status: 200, headers: { 'content-type': 'application/json' } }))); }
         return fetch(url, op && { method: op.method, body: op.body }).then(fin, e => { net.n--; throw e; }); };
     },
@@ -162,4 +194,4 @@ async function closeAll() { if (srv) { srv.close(); srv = null; } }
 /* A CHECK'S LAST LINE: alone, it closes what it opened; in the build, the build does. */
 const done = () => (shared ? Promise.resolve() : closeAll());
 
-module.exports = { open, tap, retry, pool, browser, serve, share, done, closeAll, USERS, PAYLOAD };
+module.exports = { shaped, REACH, open, tap, retry, pool, browser, serve, share, done, closeAll, USERS, PAYLOAD };

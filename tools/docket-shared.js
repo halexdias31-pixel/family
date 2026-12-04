@@ -26,6 +26,8 @@ function run(broken) {
   B.tabs.items.getParent = () => B.ss;
   B.tabs.things = B.sheet('things', B.tabs.items.v.map((r, i) => (i ? [r[0], r[1], '', '', '', '', r[2]] : ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields']))); /* the store reads things only (4 Dec) */
   B.tabs.things.getParent = () => B.ss;
+  /* THE LESSON IS A THING (owner, 4 Dec): its lesson and agreement rows, as the store writes them. */
+  ctx.lessonThingsPure_(ls, ['P-T', 'P-L', 'P-C', 'P-K']).forEach(c => B.tabs.things.v.push(['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'].map(h => c[h])));
   ctx.findSheet_ = at => B.tabs[at.names[0]] || null;
   ctx.jsonOut = o => o;
   ctx.isOwner_ = r => !!r && String(r.person_id) === 'P-K';

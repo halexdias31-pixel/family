@@ -181,7 +181,7 @@
     { "subject": "maths", "any": ["vocabulary of prime numbers, prime factors and composite", "establish whether a number up to 100 is prime"], "skills": ["which-prime"] },
     { "subject": "maths", "any": ["count up and down in tenths", "count up and down in hundredths"], "skills": ["count-tenths"] },
     { "subject": "maths", "any": ["decimal equivalents of any number of tenths or hundredths"], "skills": ["tenths-dec"] },
-    { "subject": "maths", "any": ["^recognise and write decimal equivalents to , ,"], "skills": ["quarter-dec"] },
+    { "subject": "maths", "any": ["^recognise and write decimal equivalents to 1/4, 1/2, 3/4"], "skills": ["quarter-dec"], "because": "world:dfe" },
     { "subject": "maths", "any": ["dividing a one- or two-digit number by 10 and 100"], "skills": ["div-10-100"] },
     { "subject": "maths", "any": ["compare numbers with the same number of decimal places"], "skills": ["compare-dec"] },
     { "subject": "maths", "any": ["simple measure and money problems involving fractions and decimals", "estimate, compare and calculate different measures, including money"], "skills": ["money-dec"] },

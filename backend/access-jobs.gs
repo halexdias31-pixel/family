@@ -14,6 +14,13 @@ const MIGRATIONS = [
   ...thingsMove_().map(k => ({ id: thingsJob_(k), proof: () => proofThings_(k), backups: ['backup_things_' + k], retry: true,
     what: 'the ' + k + ' rows copied from the items tab into the things tab and proven the same (items kept)',
     change: () => ({ tab: TAB.items, kinds: [k], from: t => thingsFrom_(k, t), make: r => thingsMake_(k, r), said: () => thingsFlush_(k) }) })),
+  /* NOTICES LIVE IN THE DOCKET (owner, 4 Dec): each alert kept before then made a task in its person's notices list (backup tab first; a re-run a no-op; alerts kept). */
+  { id: 'notices-tasks-4dec',
+    proof: () => proofNoticesTasks_(),
+    backups: ['backup_notices_tasks_4dec'],
+    retry: true,
+    what: "every alert kept before 4 Dec made a task of the same id in its person's notices list, so a notice is a shared task in their list (alert rows kept; backup_notices_tasks_4dec first)",
+    change: noticesTasksJob_ },
   /* ONE KIND OF PLACE (owner, 4 Dec): the Online venues row holds its Meet link and no address (backup tab first; a re-run a no-op). */
   { id: 'online-place-4dec',
     proof: () => proofOnlinePlace_(),
@@ -49,6 +56,13 @@ const MIGRATIONS = [
     what: "every task on the owner's Docket written in the typed fields (one repeat, one list, a time, a link); what does not parse kept as words and named (backup tab first)",
     backups: ['backup_docket_typed_3dec'],
     change: docketTypedJob_ },
+  /* NO PARENT TASK, NO COPIED FIELDS (owner, 4 Dec): his Docket's leftover parents gone, each step only its own (backup tab first; a re-run a no-op). */
+  { id: 'docket-unparent-4dec',
+    proof: () => proofDocketUnparent_(),
+    retry: true,
+    what: "each leftover parent task on the owner's Docket gone, each step with only its own fields, and no ordering key in any task's words (backup tab first)",
+    backups: ['backup_docket_unparent_4dec'],
+    change: docketUnparentJob_ },
   /* RELATIONS, NOT ROLES (owner, 3 Dec): proves every row's relations give the rank its role cell gives; writes nothing. */
   { id: 'relations-same-3dec',
     proof: () => { const d = relationsDiffer_(); return d.length ? d.length + ' row(s) whose relations give another rank: ' + d.join(', ') : ''; },

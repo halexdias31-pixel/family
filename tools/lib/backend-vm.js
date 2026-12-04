@@ -58,12 +58,14 @@ function book() {
       getParent: () => ss,
       getLastRow: () => v.length,
       getLastColumn: () => v.reduce((m, r) => Math.max(m, r.length), 0),
-      getRange: (r, c, nr, nc) => ({
+      getRange: (r, c, nr, nc) => { const g = {
+        /* a text format keeps a cell as written: the values are already held as written */
+        setNumberFormat: () => g,
         getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => ((v[r - 1 + i] || [])[c - 1 + j] ?? ''))),
         getValue: () => ((v[r - 1] || [])[c - 1] ?? ''),
         setValue: x => { while (v.length < r) v.push([]); v[r - 1][c - 1] = x; },
         setValues: rows => rows.forEach((row, i) => { const at = r - 1 + i; while (v.length <= at) v.push([]); row.forEach((x, j) => { v[at][c - 1 + j] = x; }); }),
-      }),
+      }; return g; },
       deleteRows: (r, n) => { v.splice(r - 1, n); },
       appendRow: row => { v.push(row.slice()); },
     };
