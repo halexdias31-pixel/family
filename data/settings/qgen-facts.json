@@ -1596,8 +1596,8 @@
     "w": "nth(i, '40%', '40%', '40%', '40%', '20%', '20%', '20%')",
     "ask": "nth(i, 'Demonstrate knowledge and understanding of scientific ideas', 'Demonstrate knowledge and understanding of scientific techniques and procedures', 'Apply knowledge and understanding of scientific ideas', 'Apply knowledge and understanding of scientific enquiry, techniques and procedures', 'Analyse information and ideas to interpret and evaluate', 'Analyse information and ideas to make judgements and draw conclusions', 'Analyse information and ideas to develop and improve experimental procedures')"
    },
-   "text": "Science task. The statement: {stmt}. {ask}, for this statement.",
-   "key": "Compare your answer with the statement this task practises: {stmt}. Assessment objective {ao} ({w} of a GCSE science): {ask}."
+   "text": "Science task, written for your tutor to mark. The statement: {stmt}. {ask}, for this statement.",
+   "key": "The statement this task practises: {stmt}. Assessment objective {ao} ({w} of a GCSE science): {ask}."
   }
  ]
 }

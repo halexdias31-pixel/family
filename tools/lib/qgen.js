@@ -144,7 +144,7 @@ const tplId = (t, D) => t.id + '.' + version(t, D);
 function make(t, nums, D) {
   const env = {};
   varNames(t).forEach((k, i) => { env[k] = nums[i]; });
-  /* A TEMPLATE THAT NAMES ITS STATEMENT (`stmt`, 30 Nov: English open tasks): `stmt` the node's words as the document prints them, `ks`
+  /* A TEMPLATE THAT NAMES ITS STATEMENT (`stmt`, 30 Nov: English unmarked tasks): `stmt` the node's words as the document prints them, `ks`
      its first level's stage (KS1 1, KS2 2, KS3 3, KS4 and GCSE 4); both in the version already, through the node */
   if (t.stmt) { const n = nodeOf(t, D) || {}, l = String((n.levels || [])[0] || ''); env.stmt = String(n.name || ''); env.ks = /^KS([1-3])/.test(l) ? +l[2] : 4; }
   Object.keys(t.let || {}).forEach(k => { env[k] = evaluate(t.let[k], env); });
@@ -223,15 +223,6 @@ const rowId = (q, e) => cfg(e).row_prefix + q.template.replace('.', '-') + '-' +
    inactive, its last words kept (tools/gen-questions.js), so a saved answer still shows what the child answered. */
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const html = s => esc(s).replace(/\^(-?\d+)/g, '<sup>$1</sup>');
-/* AN OPEN TASK'S MARK SCHEME, AS DATA THE ONE MARKER READS (owner, 4 Dec: every question marked by code from readable rules): equal level bands
-   of its marks, each asking a little more (points, then paragraphs, then development and quotation), and its indicative points, one per clause
-   of the statement after `: ` (and of an objective's own words), so a new open task needs only its words. because: keeper */
-const SCHEME_ASKS = ['makes a relevant point.', 'makes several relevant points, organised in paragraphs.', 'gives a developed, detailed answer, organised in paragraphs, with evidence from the text quoted.'];
-function schemeHtml(key, marks) {
-  const m = Math.max(1, +marks || 1), n = Math.min(SCHEME_ASKS.length, m), per = m / n, k = String(key), at = k.indexOf(': '), body = (at >= 0 ? k.slice(at + 2) : k).replace(/\s*\([^)]*\)/g, '').replace(/Assessment objective \w+:\s*/g, '');
-  const clauses = body.split(/\.\s+|,\s+|;\s+|\s+and\s+|:\s+/).map(c => c.replace(/\.$/, '').trim()).filter(c => c.split(/\s+/).length >= 2);
-  const levels = Array.from({ length: n }, (_, i) => '<p>Level ' + (i + 1) + ' ' + (Math.floor(i * per) + 1) + '-' + Math.floor((i + 1) * per) + ' marks: the answer ' + SCHEME_ASKS[i] + '</p>');
-  return levels.join('') + '<p>Indicative content may include:</p><ul>' + clauses.map(c => '<li>' + html(c) + '</li>').join('') + '</ul>'; }
 
 /* THE FIXED SET OF ONE BOUND TEMPLATE: seeds 1, 2, ... until SET_SIZE different questions (two seeds may draw the same numbers). */
 function fixed(t, D) {
@@ -263,14 +254,14 @@ function emit(T, E, rows0) {
     let k = 0;
     list.forEach(t => fixed(t, D).forEach((q, j) => {
       const id = rowId(q, e), r = { row_id: id, paper_id: pid, question: String(++k), kind: 'question', marks: String(t.marks), answer_type: t.answer_type,
-        active: 'True', lib_has: t.scheme ? 'html answer' : q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
+        active: 'True', lib_has: t.scheme ? 'html answer scheme_points' : q.draw ? 'html diagram answer draw_answer' : q.diagram ? 'html diagram answer accept' : 'html answer accept', function_verified: 'True', lib_pending: 'True' };
       if (q.diagram) r.figure = q.diagram.kind;
       if (idea[node]) r.idea_id = idea[node];
       r[CU().FIELD] = node;
       rows.push(r);
       /* A DIAGRAM (tools/lib/qgen-draw.js) is the words' `diagram`, placed before them by `<!--fig-->`, as every question figure is. */
-      words[id] = Object.assign({ html: (q.diagram ? '<!--fig-->' : '') + '<p>' + html(q.text) + '</p>' }, q.diagram ? { diagram: q.diagram.svg } : {}, t.scheme ? { answer: schemeHtml(q.key, t.marks) } : { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, t.scheme ? {} : q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
-      /* AN OPEN TASK (`scheme`): its key written as a mark scheme the one criteria marker (js/mark-levels.js) reads, so code marks it (owner, 4 Dec: every question marked by code from readable rules; never a tutor, never AI) */
+      words[id] = Object.assign({ html: (q.diagram ? '<!--fig-->' : '') + '<p>' + html(q.text) + '</p>' }, q.diagram ? { diagram: q.diagram.svg } : {}, t.scheme ? { answer: '<p>' + html(q.key) + '</p>' } : { answer: '<b>' + html(q.key.split('|')[0].trim()) + '</b>' }, t.scheme ? { scheme_points: JSON.stringify(q.key.split(/(?<=\.)\s+/).map(x => x.trim()).filter(Boolean)) } : q.draw ? { draw_answer: JSON.stringify(q.draw) } : { accept: q.key });
+      /* AN UNMARKED TASK (`scheme`): its key is the mark scheme (the document's own objectives), shown after answering; its points (`scheme_points`, one marker rule each, as data) are marked by code, never a tutor or AI (owner, 4 Dec) */
     }));
   });
   return { rows, words };
@@ -307,5 +298,5 @@ function ideaOfNode(D) {
 /* A GENERATED SET'S IDEA ('' when none, null when the set is no country's generated set). */
 function ideaOfSet(pid, E) { const s = setNode(pid, E); return s ? ideaOfNode(s.e.T)[s.node] || '' : null; }
 
-module.exports = { schemeHtml, TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
+module.exports = { TABLE, table, cfg, bind, bindings, generate, fromId, make, evaluate, tplId, version, canon, HELP, SET_SIZE, SET_PREFIX, setOf, nodeOfSet,
   setNode, ideaOfSet, rowId, fixed, emit, ideaOfNode, stem };
