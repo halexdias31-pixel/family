@@ -221,7 +221,7 @@ function paint() {
   /* ONE LAYOUT (view.js screen_): the path, the one row, the thing's parts. LOAD BEFORE SHOWING (form): while a thing a person asked for is
      on its way, the path and the waiting pill alone. (pills) because: site.form */
   /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, signed out. because: site.form */
-  const path = [MARK_, guestPill_(), USER && !mine ? pill_('choice', { do: 'signout', on: true, text: handleSay_(USER) }) : '']
+  const path = [MARK_(), guestPill_(), USER && !mine ? pill_('choice', { do: 'signout', on: true, text: handleSay_(USER) }) : '']
     .concat(STUFF.filters.map((x, i) => pill_('choice', { do: 'unfilter', data: { i }, on: true, text: chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
     .concat(picked ? [pill_('choice', { do: 'unpick', on: true, text: cardFace_(picked, [], cardHides_(picked)).head })] : [])
@@ -238,7 +238,7 @@ function paint() {
   if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
 }
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
-const MARK_ = pill_('mark', { on: true, text: '@f.' }); /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
+const MARK_ = () => pill_('mark', { on: true, html: (document.querySelector('#topbar .logo') || {}).innerHTML || say_('@f.') }); /* THE ONE MARK (owner, 4 Dec): the "@f." lettering, mark.svg, inline in index.html's top bar by tools/app-icons.js; read from there. because: should.once */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
    chosen once. It starts as the browser's (navigator.languages, js/shared-country.js lang_); the choice is offered only in a person's own
    settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`); a guest reads in the device's language, which
    already chose (form: no pill for what is already done). Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),

@@ -209,7 +209,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   if (all.some(r => /(^|,)\s*pre\b/.test(r.sel) && r.decls.some(d => d.p === 'white-space' && /pre-wrap/.test(d.v))) === false) say({ file: 'css/', line: 0, sel: 'pre' }, 'sideways scroll', { p: 'white-space', v: 'pre lines do not wrap' });
   files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } if (/@font-face/.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) say({ file: 'css/' + f, line: 0, sel: '@font-face' }, 'a second face', null); });
   let html = ''; try { html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); } catch (e) {}
-  if (html && !/class="pill logo">@f\.</.test(html)) say({ file: 'index.html', line: 0, sel: '#topbar' }, 'the mark not a pill', null);
+  if (html && !/class="pill logo"><svg [^>]*><title>@f\.<\/title>/.test(html)) say({ file: 'index.html', line: 0, sel: '#topbar' }, 'the mark not a pill', null);
   let words = ''; try { words = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8')).words || {}); } catch (e) {}
   [['index.html', html.replace(/<!--[\s\S]*?-->/g, '')], ['data/settings/words.json', words]].forEach(([f, t]) => (t.match(new RegExp(ICON.source, 'gu')) || []).forEach(c => say({ file: f, line: 0, sel: '' }, 'an icon', { p: 'mark', v: c })));
   return found;
