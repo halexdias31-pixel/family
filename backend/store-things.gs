@@ -5,8 +5,8 @@
    column (as JSON, so it reads back exactly) or in `fields`, never both. because: site.holds */
 const THINGS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
 /* THE KINDS MOVED SO FAR, one per PR; tools/things-prove.js checks no code reads their old place. */
-const THINGS_MOVE = ['fav_link'];
-const thingsJob_ = k => 'things-' + k;
+function thingsMove_() { return ['fav_link']; }
+function thingsJob_(k) { return 'things-' + k; }
 let THINGS_ON_ = null;
 /* WHETHER A GROUP OF KINDS IS READ FROM THINGS: every one moved in the code and its move proven on the Ledger. */
 function thingsOn_(kinds) {
@@ -14,7 +14,7 @@ function thingsOn_(kinds) {
     THINGS_ON_ = {};
     let p = {};
     try { p = PropertiesService.getScriptProperties().getProperties() || {}; } catch (err) { p = {}; }
-    THINGS_MOVE.forEach(k => { THINGS_ON_[k] = !!p['MIGRATED_' + thingsJob_(k)]; });
+    thingsMove_().forEach(k => { THINGS_ON_[k] = !!p['MIGRATED_' + thingsJob_(k)]; });
   }
   return kinds.length > 0 && kinds.every(k => THINGS_ON_[k]);
 }
@@ -50,19 +50,23 @@ function proofThings_(kind) {
   const at = b.it.findIndex((x, i) => thingKey_(x.id, x.d) !== thingKey_(b.th[i].id, b.th[i].d));
   return at < 0 ? '' : kind + ' row ' + (at + 2) + ' differs between items and things'; // because: should.safe
 }
-function thingsMoveRun_(kind) {
+/* THE MOVE'S ROWS (migrate_ `from`): every items row of the kind, in order, when things has none of it yet; none when things already holds
+   the same copy (a re-run); a different copy stops the move, nothing copied. */
+function thingsFrom_(kind, t) {
   thingsSheet_();
   const b = thingsBoth_(kind);
   /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
   if (b.th.length) {
-    if (!proofThings_(kind)) return 'nothing to copy: things already holds every ' + kind + ' row';
-    throw new Error('things already holds a different copy of ' + kind + ': nothing copied, nothing switched'); 
+    if (!proofThings_(kind)) return [];
+    throw new Error('things already holds a different copy of ' + kind + ': nothing copied, nothing switched');
   }
-  /* because: should.safe (what is known, kept) */
-  if (!b.it.length) return 'no ' + kind + ' rows to copy';
-  const img = storeImg_(TAB.things, [kind]);
-  b.it.forEach(x => { const row = addRow(img, { id: x.id, kind: kind }); thingPut_(img, row, kind, x.d); });
-  POST_WROTE = true;
-  clearCache();
-  return b.it.length + ' ' + kind + ' row(s) copied into things (items kept)';
+  return t.rows.filter(r => S(r.kind) === kind);
+}
+/* ONE ROW MADE IN THINGS FROM ITS ITEMS ROW (migrate_ `make`, after the backup holds it); the items row stays. */
+function thingsMake_(kind, row) {
+  const img = storeImg_(TAB.things, [kind]), put = addRow(img, { id: S(row.id), kind: kind });
+  if (!put) return 'not added'; // because: should.safe (what is known, kept)
+  thingPut_(img, put, kind, thingJson_(row.data_1) || {});
+  if (img.kindOf) { img.kindOf[put._row - 2] = kind; img.loaded[put._row] = put; }
+  return '';
 }
