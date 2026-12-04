@@ -91,15 +91,19 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   await pick(kid, task); await kid.waitForTimeout(300);
   if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill it as 1 of 1: ' + JSON.stringify(await tickOf(task)));
+  /* DONE · UNDO (owner, 4 Dec): for five seconds after a tick the one reply pill takes it back. */
+  const undo = await kid.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="undo"], #topbar [data-do="undo"], [data-do="undo"]'); if (b) b.click(); return b ? b.textContent.trim() : ''; });
+  if (undo !== 'Done \u00b7 Undo') bad.push('Docket: no "Done \u00b7 Undo" pill after a tick, got ' + JSON.stringify(undo));
+  else { await kid.waitForTimeout(300); if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: Undo did not take the tick back: ' + JSON.stringify(await tickOf(task))); await pick(kid, task); await kid.waitForTimeout(300); }
   /* BY DATE (owner, 4 Dec, like Google Tasks): her Docket is under plain date labels; the undated task under "No date". */
   const heads = await kid.evaluate(() => [...document.querySelectorAll('#s-stuff > p:not(.chips)')].map(p => p.textContent.trim()));
   if (!heads.some(h => /^(Overdue|Today|Tomorrow|No date|[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2})$/.test(h))) bad.push('Docket: no date heading, got ' + JSON.stringify(heads));
-  /* A MADE-UP ONLINE LESSON SHOWS ITS MEETING LINK (owner, 4 Dec): "Join:" and a link that opens in a new tab. */
+  /* A MADE-UP ONLINE LESSON SHOWS ITS MEETING LINK (owner, 4 Dec): inside its card, the last line "Join meeting", a link that opens in a new tab. */
   const join = await kid.evaluate(() => { const at = new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T18:00';
     const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', h = tickListPart_([{ id: 'L-on', kind: k, start: at, rrule: '', minutes: 60, dates: [at], learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: 'https://meet.example.com/abc-defg-hij' }]);
     const t = document.createElement('template'); t.innerHTML = h; const a = t.content.querySelector('a[href="https://meet.example.com/abc-defg-hij"][target="_blank"]');
-    return { a: !!a, line: a ? a.parentNode.textContent.trim().slice(0, 5) : h.slice(0, 300) }; });
-  if (!join.a || join.line !== 'Join:') bad.push('Docket: a made-up online lesson shows no "Join:" link opening a new tab: ' + JSON.stringify(join));
+    return { a: !!a, line: a ? a.textContent.trim() : h.slice(0, 300), card: !!(a && a.closest('.card') && a.closest('.card').lastElementChild.contains(a)) }; });
+  if (!join.a || !join.card || join.line !== 'Join meeting') bad.push('Docket: a made-up online lesson shows no "Join meeting" link last in its card opening a new tab: ' + JSON.stringify(join));
   /* THE SAME ITEM PILL ON A QUESTION: Learn, then Answer, Maths, a paper whose questions are here, else the first choice each time, until a question asks. CI has no library words
      (LIB_PRIVATE=absent), so every question is given made-up words ("Q", key "A") as it comes. */
   await pick(kid, 'Docket');
