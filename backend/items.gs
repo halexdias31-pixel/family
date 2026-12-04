@@ -526,21 +526,6 @@ function itemSet_(body, v) {
   return itemWrite_({ kind, item }, v);
 }
 
-/* ---------- ONE TIME SPENT (owner, 4 Dec): minutes spent on a task, a lesson or a question are one record each, the same way: an events_log
-   row {at, who, kind `spent`, what `minutes`, item <kind>:<id>, data {minutes}}; never a per-kind time column. because: should.once+site.holds */
-const SPENT_MAX = 24 * 60; /* because: world:standards (a day holds 1,440 minutes; nobody spends more on one thing in one record) */
-function itemSpent_(body, v) {
-  if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
-  const item = S(body.item), m = Number(body.minutes);
-  if (!/^[a-z_]+:[^\s]+$/.test(item)) return { error: text_('err-not-found'), why: 'item' };
-  if (!isFinite(m) || m <= 0 || m > SPENT_MAX) return { error: text_('msg-minutes-from-1-to', { v1: SPENT_MAX }), why: 'minutes' };
-  const ev = storeImg_(TAB.events_log, []);
-  if (!ev.sheet) return { error: text_('err-not-found'), why: 'tab' };
-  const cells = { at: new Date(), who: v.id, kind: 'spent', what: 'minutes', item, data: JSON.stringify({ minutes: m }) };
-  ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
-  return { ok: true, item, minutes: m };
-}
-
 /* ---------- ONE HISTORY (owner, 4 Dec): everything a person did is one timeline, their own events_log rows, newest first; the keeper may
    ask for anyone's (`who`). No per-kind history and no "past answers" door. because: should.once+should.private */
 function itemTimeline_(body, v) {
@@ -574,7 +559,6 @@ function itemAnswer_(body) {
   if (mode === 'write') return itemWrite_(body, v);
   if (mode === 'event') return itemEvent_(body, v);
   if (mode === 'set') return itemSet_(body, v);
-  if (mode === 'spent') return itemSpent_(body, v);
   if (mode === 'timeline') return itemTimeline_(body, v);
   if (mode === 'docket') return itemDocket_(body, v);
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };
