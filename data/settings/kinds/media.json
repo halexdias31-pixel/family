@@ -41,7 +41,7 @@
   ]
  },
  "find": {
-  "label": "media",
+  "label": "library",
   "from": "store",
   "because": "should+persons",
   "new": "Save a link",
@@ -51,7 +51,7 @@
   ]
  },
  "card": {
-  "look": "kc-facts",
+  "look": "lib-c kc-facts",
   "lines": true,
   "name": "title",
   "link": "url"

@@ -1201,6 +1201,8 @@ function notifyOf_(r) {
    how the list reaches them, not a part of the alert. An `always` kind to an address nobody owns yet (a confirming link, a PIN) has no set
    and goes by the channel alone, as the law needs those to reach the address. tools/checks/one-channel.js: only alert_ calls channel_.
    because: site.holds+persons */
+/* the one list a notice is kept in (owner, 4 Dec: notices live in the Docket). because: should.oneway */
+const NOTICE_LIST_ = 'notices';
 function alert_(person, kind, msg) {
   let p = null;
   try { p = person && typeof person === 'object' ? person : (person ? findPerson(S(person)) : null); } catch (err) { p = null; }
@@ -1211,9 +1213,10 @@ function alert_(person, kind, msg) {
   const m = msg.email ? emailOf_(msg.email) : msg;
   if (p && S(p.person_id) && NOTIFY_KINDS[S(kind)]) {
     try {
-      const cap = f => (((itemKind_('alert') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/alert.json) */
-      itemPut_('alert', null, { alert_id: Utilities.getUuid(), person_id: S(p.person_id), kind: S(kind),
-        title: S(m.subject || (msg && msg.push && msg.push.title)).slice(0, cap('title')), body: S(m.body || (msg && msg.push && msg.push.body)).slice(0, cap('body')), at: new Date() });
+      /* A NOTICE IS A SHARED TASK IN THE PERSON'S LIST (owner, 4 Dec): no notifications place; the notice is one task, its set the person, in their `notices` list. because: should.oneway+site.holds */
+      const cap = f => ((((itemKind_('task') || {}).list || {}).fields || (itemKind_('task') || {}).fields || []).find(F => F.f === f) || {}).max; /* the kind's own limits (kinds/task.json) */
+      itemPut_('task', null, { task_id: Utilities.getUuid(), person_id: S(p.person_id), list: NOTICE_LIST_,
+        title: S(m.subject || (msg && msg.push && msg.push.title)).slice(0, cap('title')), notes: S(m.body || (msg && msg.push && msg.push.body)).slice(0, cap('notes')), due: Utilities.formatDate(new Date(), SHARED_SETTINGS.tz, 'yyyy-MM-dd') });
     } catch (err) { /* the list is best-effort here; the channel still carries it */ }
   }
   return channel_( // what makes it known to them, not a part of it. because: site.holds
