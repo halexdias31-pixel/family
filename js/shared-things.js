@@ -40,7 +40,7 @@ function thingsOnce_(rows, key, same) {
 /* THE COLUMNS A THING'S TIME MAY BE IN, the first it has (tools/lib/thing.js reads this list: said once). because: site.holds */
 const THING_TIME_COLS = ['start', 'date', 'at', 'when', 'time', 'datetime', 'starts', 'due'];
 /* TIME IS A FACET, NOT A CALENDAR (owner, 4 Dec): a thing's time as the pills it answers, `today`, `this week` (Monday first, the site's
-   days) and its date, so narrowing by time is choosing a pill like any other (facets.json `when`). because: should+world */
+   days) and its date, so narrowing by time is choosing a pill like any other (facets.json `when`). because: should.now+world:standards */
 function thingWhen_(x, now) {
   const c = THING_TIME_COLS.find(k => x && x[k]), d = c ? new Date(x[c]) : null;
   if (!d || isNaN(d)) return {};

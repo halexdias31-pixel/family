@@ -549,8 +549,20 @@ function itemTimeline_(body, v) {
   const all = storeImg_(TAB.events_log, []), kinds = all.kindOf.filter((k, i, l) => k && l.indexOf(k) === i);
   const rows = storeImg_(TAB.events_log, kinds).rows.filter(r => key(r.who) === key(who))
     .map(r => ({ at: r.at instanceof Date ? r.at.toISOString() : S(r.at), kind: S(r.kind), what: S(r.what), item: S(r.item), data: thingJson_(r.data) || {} }))
-    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+    .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)); // because: should.now (the newest first: what is true now)
   return { ok: true, who, rows };
+}
+
+/* ---------- ONE DO-LATER LIST (owner, 4 Dec): any thing (a question set, a reading, a lesson) is put on the person's Docket by one toggle on
+   it: a task whose `item_id` is that thing, in their set; toggled again, it comes off. A message is the same: asking the keeper or a tutor
+   is a task shared with them (mode `set` adds them), so it is in both Dockets; no separate messaging. because: should.once (the site does a thing in one way for all its parts) */
+function itemDocket_(body, v) {
+  if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
+  const item = S(body.item);
+  if (!item) return { error: text_('err-not-found'), why: 'item' };
+  const have = itemRows_('task').find(it => S(it.data.item_id) === item && S(it.data.person_id).split(',').map(S).indexOf(v.id) !== -1);
+  if (have) return itemDeleteOf_('task', { task_id: have.id }, v);
+  return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: v.id } }, v);
 }
 
 /* THE HANDLER: `anyone` at the gate (access.gs); the token, not the request, says who asks. */
@@ -564,6 +576,7 @@ function itemAnswer_(body) {
   if (mode === 'set') return itemSet_(body, v);
   if (mode === 'spent') return itemSpent_(body, v);
   if (mode === 'timeline') return itemTimeline_(body, v);
+  if (mode === 'docket') return itemDocket_(body, v);
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };
 }
 /* THE FOLDED DOORS (stage b, 17 Nov): `door` get/save/delete is what readItems/saveItem/deleteItem were, answered by the */

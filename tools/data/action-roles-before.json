@@ -67,16 +67,6 @@
    "child",
    "admin"
   ],
-  "raiseHand": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "hands": [
-   "member",
-   "child",
-   "admin"
-  ],
   "factSet": [
    "admin"
   ],

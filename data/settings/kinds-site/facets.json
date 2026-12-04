@@ -275,7 +275,7 @@
    "col": "thingWhen_.when"
   },
   "sort_order": 131,
-  "because": "should+world",
+  "because": "should.now",
   "note": "TIME IS A FACET, NOT A CALENDAR (owner, 4 Dec): a thing's own time (its thing shape's time part) is the pills Today, This week and its date, chosen in narrowing like any other; no calendar screen (js/shared-things.js thingWhen_)",
   "active": true
  },

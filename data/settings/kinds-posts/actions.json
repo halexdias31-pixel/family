@@ -63,14 +63,6 @@
   "roles": "signedIn"
  },
  {
-  "name": "raiseHand",
-  "item": "hand:save"
- },
- {
-  "name": "hands",
-  "item": "hand:read"
- },
- {
   "name": "factSet",
   "item": "fact:save"
  },
@@ -866,12 +858,6 @@
  {
   "name": "store-tick",
   "client": true
- },
- {
-  "name": "help-hand",
-  "client": true,
-  "icon": "hand",
-  "word": "i-m-ok-now"
  },
  {
   "name": "help-done",

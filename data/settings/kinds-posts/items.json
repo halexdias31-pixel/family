@@ -61,14 +61,6 @@
   "roles": "signedIn",
   "handler": "itemSave_"
  },
- "hand:save": {
-  "roles": "signedIn",
-  "handler": "postRaiseHand_"
- },
- "hand:read": {
-  "roles": "signedIn",
-  "handler": "postRaiseHand_"
- },
  "fact:save": {
   "roles": [
    "admin"

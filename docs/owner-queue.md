@@ -119,7 +119,7 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - 4 Dec, site.form: a place a person makes marks in is a pill as large as their marks need; marks made to help a person know a thing are in a pill (css/020-base.css one pill rule; tools/css-rules.js `not the one pill`).
 
 - 4 Dec, site.form (visual sweep): a pill keeps its shape when its words grow (--pill is half a one-line pill: round ends at 390 and 1280; tools/css-rules.js `a second pill end`); each number in a pill has as large an area as every other (tabular figures in the one pill rule; `a second figure width`).
-## Patches to unify
+## Patches to unify (4 Dec, every decision in the facts)
 - 4 Dec, should.once: one way to share: sharing any thing is adding a person to its set (items.gs `mode: set`); the share, invite, claim and link doors are gone.
 - 4 Dec, should.once: one history: everything a person did is one timeline of their events_log records (items.gs `mode: timeline`); no History card door, no past-answers door.
 - 4 Dec, should.once: time is a facet, not a calendar: Today, This week and a date are pills in narrowing (facets.json `when`, js/shared-things.js thingWhen_); no calendar payload.
@@ -128,8 +128,9 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - 4 Dec, persons: one language: emails and notices are said in the language the person reading them chose (alert_ with inLang_; the backend runs js/words-lang.js).
 - 4 Dec, should.once: one time spent: minutes on a task, lesson or question are one events_log record each (items.gs `mode: spent`).
 - 4 Dec, should.once: one way to join: everyone signs up by the one sign-up; a teacher ticks Teacher and waits to be listed; no application, claim, invite or referral door; joining a lesson or family is being added to its set.
+- 4 Dec, should.once: "Add to Docket" for anything: one toggle on any thing puts it on the person's Docket, the one do-later list (items.gs `mode: docket`, a task with its `item_id`).
+- 4 Dec, should.once: messages are shared tasks: asking the keeper or a tutor is a task shared with them (in both Dockets); the raised-hand door is gone.
 - Each held by tools/one-way.js --prove.
-## Patches to unify (4 Dec, every decision in the facts)
 - keeper: anyone not known to be an adult is not in the set of money; carers are adults.
 - site: each Docket item its own task and pill; typed parts entered by picking; repeat every N day parts; a list shows its next item; one task order (time, then the person's order); the keeper in every lesson's set; the Docket pill always in the row.
 - site: "doesn't matter" in every facet row; no animation or sound; one way to show a name; "…" the only loading look; Enter sends, no autocorrect; a paragraph per pill; no "new" badges or counts, one order per row.

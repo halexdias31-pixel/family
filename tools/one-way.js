@@ -44,6 +44,10 @@ const RULES = [
   { id: 'join', say: 'one way to join: the one sign-up, then being added to a set',
     bad: s => s.actions.filter(n => /applyTeach|decideApplication|findChild|answerClaim|apply-(open|send)/.test(n))
       .concat(/inviter|referral_code/.test(s.gs['post-signin.gs'] || '') ? ['post-signin.gs: an invite or referral way in'] : []) },
+  { id: 'docket', say: 'one do-later list: any thing goes on the Docket by one toggle',
+    bad: s => /function itemDocket_[\s\S]*?itemWrite_\(\{ kind: 'task'/.test(s.gs['items.gs'] || '') ? [] : ['items.gs: no docket toggle'] },
+  { id: 'messages', say: 'messages are shared tasks: no separate messaging',
+    bad: s => s.actions.filter(n => /^(raiseHand|hands|message|chat|help-hand)/i.test(n)).concat(s.items.filter(n => /^(hand|message|chat):/.test(n))) },
 ];
 
 function faults(s) { const out = []; RULES.forEach(r => r.bad(s).forEach(b => out.push(r.id + ' (' + r.say + '): ' + b))); return out; }
@@ -54,6 +58,7 @@ const BREAKS = {
   calendar: s => { s.facets = s.facets.filter(f => f.field !== 'when'); }, email: s => { s.gs['x.gs'] = "alert_(p, 'k', { subject: 'Hi' });"; },
   admin: s => { s.actions.push('listStaff'); }, language: s => { s.gs['x.gs'] = "notify(n, text_('a'), text_('b'), 'k');"; },
   spent: s => { s.gs['items.gs'] = ''; }, join: s => { s.actions.push('applyTeach'); },
+  docket: s => { s.gs['items.gs'] = ''; }, messages: s => { s.actions.push('raiseHand'); },
 };
 function prove(base) {
   const copy = () => JSON.parse(JSON.stringify(base)), missed = [];
@@ -67,7 +72,7 @@ if (require.main === module) {
   if (process.argv.includes('--prove')) prove(s);
   const f = faults(s);
   if (f.length) { console.error('one-way: ' + f.length + ' second way(s):\n  ' + f.join('\n  ')); process.exit(1); }
-  console.log('one-way: share, history, time, email, keeper, language, time spent and joining each done one way');
+  console.log('one-way: share, history, time, email, keeper, language, time spent and joining docket and messages each done one way');
 }
 module.exports = { faults, RULES };
 // @check --prove (tools/check.js runs it in CI)

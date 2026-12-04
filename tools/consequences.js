@@ -74,7 +74,7 @@ const C = {
      the one card maker js/cards-render.js) sent to a student carries no price, to a grown-up it does; and every kind with a money part, said to a
      reader seen as a child any way the see object names one, says no price. The site's own sees_ is run per role by profile-roles. because: keeper+should.private */
   'child-no-price': () => { const ctx = VM();
-    return ctx.$(`(() => { const sent = [], bad = []; notify = (to, subj, body) => sent.push(body); deliver_ = () => {};
+    return ctx.$(`(() => { const sent = [], bad = []; notify = (to, subj, body) => sent.push(typeof body === 'function' ? body() : body); deliver_ = () => {};
       const body = { subject: 'Zz', price: '4321', total: '4321', day: '2026-11-23', time: '10:00', venue: 'Online', weeks: '1', requestedTutor: 'P-T' };
       const as = role => { sent.length = 0; findPerson = () => ({ person_id: 'P-1', role, parent_email: role === 'student' ? 'p@example.org' : '', first_name: 'Zz', last_name: 'Yy' }); lessonNotify_(body, 'P-1', 'J-1', true); return sent[0] || ''; };
       if (/4[,.]?321/.test(as('student'))) bad.push('lessonNotify_ tells a child the price');

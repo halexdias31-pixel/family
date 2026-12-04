@@ -3,32 +3,6 @@
 
 
 
-/* ---------- A HAND UP (455): "help me" from a question, for the tutor in the room. Script properties, 30 minutes; no sheet tab. */
-/* because: word:child (a child asks the tutor in the room for help) */
-function postRaiseHand_(body, action, began) {
-  const me = findPerson(S(body.name), S(body.personId));
-  if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
-  const staff = rankAtLeast_(me, 'staff');
-  return withWriteLock_(() => {
-    const all = handsRead_();
-    if (action === 'hand:save') {
-      /* YOUR OWN HAND ONLY; staff may lower anybody's (the tutor's Done), never raise one for them. */
-      const who = S(body.for) || S(me.person_id);
-      if (who !== S(me.person_id) && !(staff && !body.on)) return jsonOut({ error: text_('msg-only-your-own-hand') });
-      if (body.on) {
-        all[who] = { personId: who, name: (S(me.first_name) + ' ' + S(me.last_name).slice(0, 1)).trim(),
-          handle: S(me.handle), q: S(body.q).slice(0, LINE_MAX), label: S(body.label).slice(0, LINE_MAX), when: keeperWhen_(localIso_()) };
-      } else delete all[who];
-      handsWrite_(all);
-    }
-    const mine = all[S(me.person_id)] || null;
-    const out = { success: true, mine: mine };
-    /* A TUTOR SEES ONLY THEIR OWN STUDENTS' HANDS (10 Nov, `seesWhom_`); an admin every one. */
-    const vis = staff ? seesWhom_(me) : null;
-    if (staff) out.hands = Object.keys(all).map(k => all[k]).filter(h => !vis || vis[S(h.personId)]);
-    return jsonOut(out);
-  }, { block: true });
-}
 
 
 /* ---------- MAKING A CHILD'S ACCOUNT IS GONE (461): an account is made by its owner, then claimed. An old page gets this. */
