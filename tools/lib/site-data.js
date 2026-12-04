@@ -31,8 +31,8 @@ function resolve(o, rel, seen) {
   root = o;
   return walk(o);
 }
-/* THE FILES WHOSE `label` IS A PHRASEBOOK KEY (UNIFY AFTER 1, 23 Nov): labels.json and kinds.json (its facets too) name each label by its words.json key. */
-const LABEL_FILES = ['data/settings/labels.json', 'data/settings/kinds.json'];
+/* THE FILES WHOSE `label` IS A PHRASEBOOK KEY (UNIFY AFTER 1, 23 Nov): kinds.json (its facets too) name each label by its words.json key. */
+const LABEL_FILES = ['data/settings/kinds.json'];
 /* phrasebook(): every key's text, an old key (`aliases`) reading its one key's. */
 function phrasebook() {
   const wj = raw('data/settings/words.json') || {}, w = Object.assign({}, wj.words || {});
@@ -96,7 +96,6 @@ function posts() {
 const actionCards = () => Object.entries(raw('data/settings/kinds.json').kinds).flatMap(([k, K]) => (K.actions || [])
   .map(a => { const c = Object.assign({}, a); delete c.name; return Object.assign({ act: a.name, name: a.name }, { kinds: [k] }, c); }));
 const kindsBare = () => Object.fromEntries(Object.entries(json('data/settings/kinds.json').kinds).map(([k, K]) => [k, Object.fromEntries(Object.entries(K).filter(([p]) => !OWN_PARTS.includes(p)))]));
-const labels = () => json('data/settings/labels.json');
 const settings = () => { const j = require('./one-settings.js').values(); require('./roles-derive.js').derived(j.roles); return j; };
 const permissions = () => json('data/settings/permissions.json');
 const words = () => (json('data/settings/words.json') || {}).words || {};
@@ -110,4 +109,4 @@ const hasPrivate = () => fs.existsSync(path.join(ROOT, 'data-private', 'question
 /* A GENERATED QUESTION'S WORDS (S2, 30 Nov): made from its template, in data/gen/<set>.json (tools/gen-questions.js), never in data-private. */
 const genWords = () => { const d = path.join(ROOT, 'data', 'gen'), o = {}; if (fs.existsSync(d)) fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => Object.assign(o, json('data/gen/' + f) || {})); return o; };
 const privateQuestions = () => { const p = json('data-private/questions.json'); return p ? Object.assign(genWords(), p) : p; };
-module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, kindsBare, facets, actionCards, labels, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
+module.exports = { posts, raw, resolve, json, LABEL_FILES, phrasebook, labelled, kinds, kindsBare, facets, actionCards, settings, permissions, words, textOf, questions, hasPrivate, privateQuestions, genWords };
