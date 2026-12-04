@@ -56,6 +56,8 @@ jobs:
           git fetch -q origin main
           if [ "${{ github.event_name }}" = pull_request ] && ! git diff --name-only "$(git merge-base HEAD origin/main)" HEAD | grep -qvE '^docs/|\.md$'; then
             echo "only docs changed: checks skipped"; exit 0; fi
+          # a PR runs only the checks its changed files reach (tools/check.js inputs(), derived from each check's own reads); main runs all
+          [ "${{ github.event_name }}" = pull_request ] && export CHECK_BASE="$(git merge-base HEAD origin/main)"
           node tools/check.js   # ONE CHECK RUNNER: every tool ending in a `// @check` line, at once
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'

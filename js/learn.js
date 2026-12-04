@@ -375,6 +375,44 @@ function dkItem_(k) {
   DK_ITEM[k] = !dkItemOn_(k); paint();
   api({ action: 'item', mode: 'docket', item: k, words: nameOf_(x) }).catch(() => null);
 }
+/* SHARE, HISTORY AND TIME SPENT ON THE CHOSEN THING (owner, 4 Dec, should.once): the one item door's modes, as pills next to the thing. Share is
+   a toggle; chosen, a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when in the thing's set,
+   pressed to add or take them out (items.gs set mode). History is a toggle; chosen, the person's own records of this thing (timeline mode),
+   newest first, each a line. Time spent is a place to type minutes, sent when the person leaves it or presses Enter (spent mode). Nothing
+   shows until chosen. because: should+persons */
+const ITEM_OPEN = {}, ITEM_SET = {}, ITEM_LOG = {};
+const itemSetOf_ = x => (x.kind + ':' + x.id) in ITEM_SET ? ITEM_SET[x.kind + ':' + x.id] : String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean);
+const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
+  return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
+const itemLine_ = r => pill_('line', { text: [{ when: r.at }, ' · ', r.data && r.data.minutes ? { num: r.data.minutes, unit: 'minute' } : r.what || r.kind] }); /* the record's time, then its minutes or what it was. because: site.form */
+/* EACH PANE OF THE CHOSEN THING, by its word: what it shows once chosen, and what it asks the item door for first. because: should.now */
+const ITEM_PANE = {
+  share: { shows: (x, k, ppl, set) => pill_('row', { data: { toggles: true }, html: ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' })) }), needsPeople: true },
+  history: { shows: (x, k) => (ITEM_LOG[k] || []).map(itemLine_).join(''), load: k => api({ action: 'item', mode: 'timeline' }).then(r => { ITEM_LOG[k] = ((r && r.rows) || []).filter(e => e.item === k); paint(); }) } };
+function itemPills_(x) {
+  if (!USER || !x || !x.id) return '';
+  const k = pickKey_(x), open = ITEM_OPEN[k] || '', shareable = 'person_id' in x, set = shareable ? itemSetOf_(x) : [], ppl = shareable ? itemPeople_() : [];
+  const panes = Object.keys(ITEM_PANE).filter(w => !ITEM_PANE[w].needsPeople || ppl.length);
+  return [pill_('row', { data: { toggles: true }, html: panes.map(w => pill_('choice', { do: 'item-open', data: { k, w }, on: open === w, text: { w } })).concat(
+      pill_('typed', { attrs: { type: 'number', min: 1, enterkeyhint: 'done' }, data: { spent: k }, hint: { w: 'minutes-spent' }, label: { w: 'minutes-spent' } })) }),
+    panes.indexOf(open) !== -1 ? ITEM_PANE[open].shows(x, k, ppl, set) : ''].join('');
+}
+function itemOpen_(el) {
+  const k = el.dataset.k, w = el.dataset.w, P = ITEM_PANE[w]; if (!P) return;
+  ITEM_OPEN[k] = ITEM_OPEN[k] === w ? '' : w; paint();
+  if (ITEM_OPEN[k] === w && P.load) P.load(k).catch(() => null);
+}
+function itemSetPerson_(el) {
+  const k = el.dataset.k, p = el.dataset.p, x = stuffItemsBuild_().find(r => pickKey_(r) === k);
+  if (!x) return;
+  const now = itemSetOf_(x), out = now.indexOf(p) !== -1;
+  ITEM_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
+  api({ action: 'item', mode: 'set', kind: x.kind, id: x.id, who: p, out }).catch(() => null);
+}
+const itemSpent_ = b => { const m = Number(b.value); if (!(m > 0)) return; b.value = '';
+  api({ action: 'item', mode: 'spent', item: b.dataset.spent, minutes: m }).then(() => { delete ITEM_LOG[b.dataset.spent]; }).catch(() => null); };
+document.addEventListener('change', e => { const b = e.target; if (b && b.dataset && b.dataset.spent) itemSpent_(b); });
+document.addEventListener('keydown', e => { const b = e.target; if (b && b.dataset && b.dataset.spent && e.key === 'Enter') { e.preventDefault(); itemSpent_(b); } });
 /* A SAYING PILL PRESSED: unsaid, the person says I did it (kept with its time) and it is filled at once; filled, taken back. because: persons */
 function dkDid_(t) {
   const x = t && stuffItemsBuild_().find(r => t === DK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
