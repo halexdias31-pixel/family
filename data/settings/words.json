@@ -925,6 +925,8 @@
   "forget-it": "Tap to forget it",
   "forgot-said": "Forgotten",
   "marks-of": "{got} of {of} marks",
+  "a-mark": "1 mark",
+  "n-marks": "{n} marks",
   "got-of": "{got} of {of}",
   "points-met": "Points met:",
   "did-you": "Did you {what}?",

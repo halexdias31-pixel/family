@@ -14,7 +14,7 @@
    CHEAP (CI time does not grow): at each screen the first WIDE chips of each kind of choice in each row are tapped (one
    deeper down; the rest are judged, not tapped), a set of choices already walked in another order is not walked again, and a --prove break walks the first
    screens only (each break shows there).
-   `--prove` walks again with each break (an end said by a kind's name, the rows unsorted, a kind with no end, the chips out of should's
+   `--prove` walks again with each break (an end offered beside the kinds, the rows unsorted, a kind with no end, the chips out of should's
    order, a second row of next choices) and fails unless caught.
    because: should.still+persons */
 'use strict';
@@ -22,7 +22,7 @@ const SB = require('./lib/site-browser.js');
 const DEPTH = 3, WIDE = 2;
 /* THE BREAKS --prove injects: each must be caught. */
 const BREAKS = [
-  { name: 'an end said by a kind\'s name', init: () => { ITEM_KINDS.endSay = Object.assign({}, ITEM_KINDS.endSay, { knowing: 'Library' }); } },
+  { name: 'an end offered beside the kinds', init: () => { const was = nextRows_; nextRows_ = (...a) => { const l = was(...a); return STUFF.filters.length ? l : [pill_('choice', { do: 'filter', data: { f: 'kindLabel2', v: 'Know' }, text: 'Know' })].concat(l); }; } },
   { name: 'rows unsorted', init: () => { window.__sort = Array.prototype.sort; Array.prototype.sort = function () { return this; }; } },
   { name: 'the chips out of should\'s order', init: () => { const was = nextRows_; nextRows_ = (...a) => was(...a).reverse(); } },
   { name: 'a second row of next choices', init: () => { const was = nextRows_; nextRows_ = (...a) => { const l = was(...a); return l.slice(0, 2).concat(ROW_END_, l.slice(2)); }; } },
