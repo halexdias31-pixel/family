@@ -211,8 +211,8 @@ const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_
   return ns.length === 1 ? (f.field === 'paperId' ? paperSay_(chosenOff_(ns[0])) : chosenOff_(ns[0])) : v; };
 /* A PAPER SAYS ITS PAPER ONLY (owner, 4 Dec: "OCR AS, Paper 01 — June 2022"): board, level, month and year are their own facets, so the pill
    is "Paper 1", then its title, one form (no leading 0, no colon, no dash). because: should.word (each word in one sense only) */
-const paperSay_ = n => { const m = /\bPaper\s*0*(\d+)([A-Z]?)\b\s*[:.]?\s*([^\u2013\u2014]*)/i.exec(String(n)); if (!m) return n;
-  const t = m[3].trim(); return 'Paper ' + m[1] + m[2] + (t ? ' ' + t : ''); };
+const paperSay_ = n => { const m = /\b(Paper)\s*0*(\d+)([A-Z]?)\b\s*[:.]?\s*([^\u2013\u2014]*)/i.exec(String(n)); if (!m) return n;
+  const t = m[4].trim(); return m[1] + ' ' + m[2] + m[3] + (t ? ' ' + t : ''); }; /* the record's own word for a paper, kept */
 /* A PILL DOES NOT SAY AGAIN WHAT THE PATH SAYS (screen-walk mark: "Biology Paper 2" under Biology): a chosen subject that begins a name is left off it. because: should.now */
 const chosenOff_ = n => STUFF.filters.filter(f => f.field === 'subject').reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
 /* EACH VALUE'S PROPER NAMES, read once per list and field (one pass, not one per pill: a row of three thousand papers). because: persons (noticing takes time) */
