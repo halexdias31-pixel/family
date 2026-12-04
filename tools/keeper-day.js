@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const DAY = 24 * 60, DAY_START = '00:00' /* because: persons (every person's day has 00:00 as its first time) */, hm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), mins = s => +s.slice(0, 2) * 60 + +s.slice(3);
 function derive(K) {
-  if (K && K.first !== undefined && K.first !== DAY_START) throw new Error('settings.json keeperDay: the day starts at ' + DAY_START + ' for every person (docs/principles.md), not ' + K.first);
+  if (K && K.first !== undefined && K.first !== DAY_START) throw new Error('settings.json keeperDay: the day starts at ' + DAY_START + ' for every person, not ' + K.first);
   K = Object.assign({}, K, { first: DAY_START });
   if (!K || !/^\d\d:\d\d$/.test(K.first || '') || !Number.isInteger(K.parts) || K.parts < 1 || DAY % K.parts) throw new Error('settings.json keeperDay: { first: "HH:MM", parts: a whole divisor of 24 h } expected');
   const f = mins(K.first), len = DAY / K.parts, starts = Array.from({ length: K.parts }, (_, i) => (f + i * len) % DAY);

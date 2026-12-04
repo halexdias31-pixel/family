@@ -291,17 +291,15 @@ document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefaul
    their submissions (the backend's `submitAnswer`, read back by them, those who look after them, those who teach them, and the admins); a guest's answer stays in the page. because: word:shows */
 function learnKeep_(t, x) {
   const tr = LEARN.tried[t];
-  if (!USER || !USER.personId || !tr) return;
-  const id = newId_('s'); /* newId_, as the backend's SUBMISSION_ID takes it. because: word:derive (least work: a copy is work that helps nobody) */
-  api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
-    items: [{ id, key: t, answer: tr.given, verdict: tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons (what a person makes is shown to those who teach them) */
+  if (!tr) return;
+  done_(t, itemCore_(x).name || t, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
 }
 /* FORGET (fact `persons`: a person can forget a thing they know): the answered question's pill, pressed, is a toggle; tapped, the person
    forgets it: a `forgot` row is kept beside the tap rows (records are kept, none deleted) and the question is asked again as unknown. because: persons */
 function learnForget_(t) {
   if (!t || !LEARN.tried[t]) return;
   delete LEARN.tried[t]; delete LEARN.strokes[t];
-  if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: sayRaw_({ w: 'forgot-said' }), verdict: 'forgot', at: Date.now(), label: t }] }).catch(() => null); /* the pills. because: site.form */
+  done_(t, t, sayRaw_({ w: 'forgot-said' }), 'forgot');
   paint();
 }
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
@@ -368,7 +366,7 @@ function dkListPart_(items) {
    person's Docket (items.gs `mode: docket`, a task with its `item_id`); pressed again, takes it off. because: site.form+persons */
 const DK_ITEM = {};
 const dkItemOn_ = k => (k in DK_ITEM ? DK_ITEM[k] : (((typeof DATA === 'object' && DATA) || {}).tasks || []).some(t => String(t.item_id) === k));
-const dkItemPill_ = x => (!USER || dkListed_(x) || learnAsk_(x) ? '' : pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'dk-item', data: { k: pickKey_(x) }, on: dkItemOn_(pickKey_(x)), text: { w: 'docket' } })] }));
+const dkItemPill_ = x => (!USER || itemAct_(x) !== 'read' ? '' : pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'dk-item', data: { k: pickKey_(x) }, on: dkItemOn_(pickKey_(x)), text: { w: 'docket' } })] }));
 function dkItem_(k) {
   const x = k && stuffItemsBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
@@ -419,7 +417,7 @@ function dkDid_(t) {
   if (!x) return;
   const p = pickKey_(x);
   if (LEARN.tried[t]) { delete DK_HOLD[p]; delete LEARN.tried[t];
-    if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: sayRaw_({ w: 'dk-did' }), verdict: 'back', at: Date.now(), label: x.title || t }] }).catch(() => null); } /* the pills. because: site.form */
+    done_(t, itemCore_(x).name || t, sayRaw_({ w: 'dk-did' }), 'back'); }
   else { const said = sayRaw_({ w: 'dk-did' }); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); DK_HOLD[p] = t; }
   paint();
 }

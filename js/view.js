@@ -374,3 +374,16 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).flatMap(p => fieldParts_(p, x, x.kind)); };
 /* the keeper's settled way (data/settings/settings.json choices): choices:order. because: keeper */
+/* THE ONE ITEM (owner, 4 Dec): every record is {id, name, choices, lines, people, time}. Its action is worked out, never stored: a mark
+   scheme makes it answered (marked by code only), a time makes it ticked, anything else is read. Groups (paper, topic, book, list) are only
+   choices its items share, never items. because: should.once */
+const ITEM_CORE_SKIP_ = /^(kind|id|name|title|people|person_id|time|start|rrule)$/;
+const itemCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) || '',
+  people: String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean),
+  choices: Object.keys(x).filter(f => !ITEM_CORE_SKIP_.test(f) && x[f] != null && typeof x[f] !== 'object' && !fieldInner_(f)).reduce((o, f) => (o[f] = x[f], o), {}),
+  lines: Object.keys(x).filter(f => fieldNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
+const itemAct_ = x => (learnAsk_(x) ? 'answer' : timeOf_(x) || dkListed_(x) || learnHabit_(x) ? 'tick' : 'read');
+/* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
+   Docket all read it back (submissions.mine, learnSeed_). because: should.once */
+const done_ = (key, label, answer, result) => { if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
+  items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }).catch(() => null); };
