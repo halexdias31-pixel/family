@@ -114,7 +114,7 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
 const ANY_ = '\u2217';
 const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but && f.value !== ANY_) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   return items.filter(x => [...by].every(([fd, vs]) => facetOwn_(facetDef_(fd), x).some(v => vs.has(spellKey_(v))))); };
-const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: text_('doesnt-matter') });
+const anyPill_ = f => pill_('choice', { do: 'filter', data: { f: f.field, v: ANY_, any: '1' }, text: { w: 'doesnt-matter' } });
 /* DONE IS THE WHOLE PILL FILLED (owner, 4 Dec), wherever it shows: a next choice whose things are all questions the person has answered is filled too. because: site.form+should.true */
 const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'kindLabel') return false; const k = spellKey_(v);
   const xs = kept_(all).filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && LEARN.tried[learnWire_(x)]); };
@@ -235,7 +235,7 @@ function paint() {
      on its way, the path and the waiting pill alone. (pills) because: site.form */
   /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, signed out. because: site.form */
   const path = [MARK_, guestPill_(), USER && !mine ? pill_('choice', { do: 'signout', on: true, text: handleSay_(USER) }) : '']
-    .concat(STUFF.filters.map((x, i) => pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.value === ANY_ ? text_('doesnt-matter') : chipName_(all, { field: x.field }, x.value) })))
+    .concat(STUFF.filters.map((x, i) => pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.value === ANY_ ? { w: 'doesnt-matter' } : chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
     .concat(picked ? [pill_('choice', { do: 'unpick', on: true, text: cardFace_(picked, [], cardHides_(picked)).head })] : [])
     .concat(mine ? [signRow_(false)] : signPath_() || [waitPill_()]);

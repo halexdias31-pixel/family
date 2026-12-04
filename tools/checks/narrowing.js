@@ -18,7 +18,7 @@ function faults(text, plant) {
   const parts = p.parts != null ? p.parts : text('js/find-parts.js');
   if (/name: 'Q' \+/.test(parts)) out.push('find-parts.js: a question is named with a level name ("Q14")');
   const learn = p.learn != null ? p.learn : text('js/learn.js');
-  if (!/text_\('got-of', G\)/.test(learn)) out.push('learn.js: the reply pill does not say the marks got');
+  if (!/w: 'got-of', vars: G/.test(learn)) out.push('learn.js: the reply pill does not say the marks got');
   return out;
 }
 module.exports = {

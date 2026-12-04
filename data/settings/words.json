@@ -616,7 +616,7 @@
   "err-no-account": "We could not find your account.",
   "err-job-not-found": "Job not found.",
   "err-not-found": "Not found.",
-  "doesnt-matter": "Doesn't matter",
+  "doesnt-matter": "Does not matter",
   "err-no-column-admin": "The sheet has no column for: {cols}. Open the site once as an admin to add it — nothing was saved.",
   "err-no-column-setup": "The sheet has no column for: {cols}. Open {setup} — nothing was saved.",
   "err-which-venue": "Which venue?",
