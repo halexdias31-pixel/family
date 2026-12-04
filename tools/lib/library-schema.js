@@ -138,12 +138,6 @@ const FILES = {
       'hazard', 'cost_per_run_gbp', 'setup_cost_gbp', 'excluded_reason', 'reconsider_at_age', 'lib_pending', 'lib_has'],
     level: 'level', board: 'exam_board', topics: 'topics',
   },
-  projects: {
-    cols: ['project_id', 'name', 'summary', 'subject', 'level', 'age_min', 'age_max', 'sessions', 'makes', 'topics',
-      'active', 'sort_order', 'materials', 'steps', 'safety', 'share', 'project_type', 'exam_board', 'spec_ref',
-      'lib_pending', 'lib_has'],
-    level: 'level', board: 'exam_board', topics: 'topics',
-  },
   inserts: {
     cols: ['insert_id', 'name', 'summary', 'subject', 'level', 'keystage', 'board', 'tier', 'for_subjects', 'for_levels',
       'for_tiers', 'verified', 'verified_note', 'official', 'sections', 'table', 'active', 'elements', 'for_papers',

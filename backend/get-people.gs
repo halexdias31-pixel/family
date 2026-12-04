@@ -15,8 +15,6 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     /* THE HANDLE OR NOTHING — never the first name in its place. § */
     title: name, handle: S(r.handle),
     subtitle: S(r.city) || 'London',
-    /* THE FIGURE, ONLY WHEN THE FACE IS THE FIGURE (`pfp:avatar`) — `faceFig_` in core.gs. § */
-    avatar: faceFig_(r).avatar,
     dbs: TRUE_(r.dbs_checked),
     /* SAFETY, AS THE FACTS (owner, 30 Nov: the profile from first principles): when the DBS was checked (the date, never the number), and how
        many references their application named. EXPERIENCE, NEVER TYPED: the earliest year stored, a qualification's or their first lesson here (owner, 1 Dec), and which it is. */
@@ -116,9 +114,6 @@ function peopleEveryone_(r, viewerIsAdmin, payload) {
          The card prints the handle, so two children called Sam are told apart by it. */
       personId: S(r.person_id), title: nameFor_(r, true), handle: S(r.handle),
       role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo),
-      /* AND THE FIGURE WHEN IT IS THEIR PICTURE — an admin is already sent this person's face, so
-         the face drawn as the figure tells them nothing they could not already see. `faceFig_`. */
-      avatar: faceFig_(r).avatar,
     });
   }
 }
@@ -127,7 +122,6 @@ function peopleStudent_(r, maySeeChildren, vis, payload) {
   if (hasRole(r, 'student') && maySeeChildren && (!vis || vis[S(r.person_id)])) {
     payload.students.push({
       /* ---------- `siblings` AND `friends` WERE HERE, AND THEY WENT TO EVERY STUDENT § */
-      avatar: S(r.avatar),
       /* THE FIRST NAME, AS IT ALWAYS WAS — for everybody on the board, child or not: § */
       name: kidFirst_(r) || nameFor_(r, true),
       handle: S(r.handle),

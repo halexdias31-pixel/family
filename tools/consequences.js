@@ -25,7 +25,7 @@ const noComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/
 
 /* A LIBRARY RULE HOLDS ON EVERY ROW of every card file (tools/lib/library-schema.js validate). */
 const libRule = rule => { const L = require('./lib/library-schema.js'), out = [];
-  ['questions', 'textbooks', 'practicals', 'projects', 'inserts'].forEach(f => { const p = 'data/' + f + '.json'; if (!fs.existsSync(path.join(ROOT, p))) return;
+  ['questions', 'textbooks', 'practicals', 'inserts'].forEach(f => { const p = 'data/' + f + '.json'; if (!fs.existsSync(path.join(ROOT, p))) return;
     JSON.parse(rd(p)).forEach(r => L.validate(r, f).filter(x => x.rule === rule).forEach(x => out.push(f + ': ' + x.msg))); });
   return out.length ? out.length + ' rows break `' + rule + '`, e.g. ' + out[0] : ''; };
 
@@ -356,7 +356,7 @@ function run() {
     c.checks.forEach(n => {
       if (/^c:/.test(n)) { const f = C[n.slice(2)]; if (!f) return bad.push('docs/root-plan.md:' + c.line + ' names no assertion ' + n);
         if (!(n in ran)) ran[n] = f(); if (ran[n]) bad.push('docs/root-plan.md:' + c.line + ' ' + n + ': ' + ran[n]); }
-      else if (!fs.existsSync(path.join(ROOT, 'tools', n + '.js')) && !fs.existsSync(path.join(ROOT, 'tools/checks', n + '.js'))) bad.push('docs/root-plan.md:' + c.line + ' names tools/' + n + '.js, which is gone');
+      else if (!fs.existsSync(path.join(ROOT, 'tools', n + '.js')) && !fs.existsSync(path.join(ROOT, 'tools/checks', n + '.js')) && !fs.existsSync(path.join(ROOT, 'tools/checks', n + '.json'))) bad.push('docs/root-plan.md:' + c.line + ' names tools/' + n + '.js, which is gone');
       else if (!ci.has(n)) bad.push('docs/root-plan.md:' + c.line + ' names ' + n + ', which CI does not run');
     });
   });

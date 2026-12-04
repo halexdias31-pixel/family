@@ -226,12 +226,11 @@ function libAnimsWant_(c) {
 /* THE OTHER THREE TABS OF `Library`, AND BOTH STEPS ARE TAKEN. § */
 /* ---------- `topics` WAS THE FOURTH, AND IT IS NOT FETCHED ANY MORE § */
 /* `practicals` JOINED THIS LIST LAST and is the first entry that is not a boxing row or a lookup table: § */
-/* `projects` IS THE SIXTH, and the practicals' sibling rather than a kind of practical. § */
 /* `textbooks` IS THE SEVENTH — "the @family textbook should be bare bones for now and the textbooks will be in the resources tag in the finder." § */
 /* `inserts` IS THE EIGHTH: the sheets a candidate is handed in the exam (455), public whole — facts, not library words. */
-/* THE HISTORY DATABASE IS FOUR MORE (459, 461): manuscripts, figures, writings, timeline events — public whole, linked by id; then the portraits (batch D). */
-const LIB_EXTRA = ['boxers', 'fights', 'cheatsheet', 'practicals', 'projects', 'textbooks', 'inserts',
-                   'manuscripts', 'figures', 'writings', 'timeline', 'portraits', 'timelines', 'specs'];
+/* THE HISTORY DATABASE IS THREE MORE (459, 461): manuscripts, figures, timeline events — public whole, linked by id (writings, portraits, timelines and projects went with their files, owner, 4 Dec). */
+const LIB_EXTRA = ['boxers', 'fights', 'cheatsheet', 'practicals', 'textbooks', 'inserts',
+                   'manuscripts', 'figures', 'timeline', 'specs'];
 let LIBRARY_EXTRA = null;
 /* THE TABLES (459, 461): THE ONE SOURCE of the history kinds — file, id prefix, Find kind, the columns that are years (negative is BC),
    the tile icon, the card's sub-line columns and the columns that name other ids (in reading order). Labels are labels.json `hist-link`/`hist-kind`.
