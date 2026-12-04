@@ -5,7 +5,7 @@
    with its time, and the run fails if any fails. Step 2 folds them in: each module in tools/checks/ is a rule run in this process over the
    tracked files, each read once and shared; the runner first proves each rule catches its own breaks and passes its clean lines. A rule
    that judges the site whole exports run(text, tracked, plant) instead of scan, and each break is a plant it must catch.
-   because: should.true (each change shows, by marks a person can follow, that the site still does all that follows from the facts) */
+   because: should.once (each change shows, by marks a person can follow, that the site still does all that follows from the facts) */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawn, execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -16,7 +16,7 @@ function checks(root = ROOT) {
     return m && { name: f.replace(/\.js$/, ''), args: m[1] ? ['--prove'] : [] };
   }).filter(Boolean).concat(rules(root).map(name => ({ name, rule: true })));
 }
-// rules(): the in-process checks, tools/checks/*.js and the cards tools/checks/*.json. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made)
+// rules(): the in-process checks, tools/checks/*.js and the cards tools/checks/*.json. because: should.once (the site derives all that follows from the facts; a change after which it does not is not made)
 const rules = (root = ROOT) => fs.readdirSync(path.join(root, 'tools/checks')).filter(f => /\.js(on)?$/.test(f)).sort().map(f => f.replace(/\.js(on)?$/, ''));
 /* A CHECK CARD (owner, 4 Dec: one check pattern): tools/checks/<id>.json is data, { rule, because, look, test, plant, clean }. `look` names the
    files (`files` regex, `skip` regex); `test` is a word of the shared vocabulary below, with its arguments; `plant` the breaks it must catch,
@@ -37,7 +37,7 @@ function card(name) {
   if (!TESTS[t.is]) throw new Error(name + '.json: no test ' + t.is);
   return { files: f => files.test(f) && !(skip && skip.test(f)), scan: TESTS[t.is](t, t.flags || ''), breaks: c.plant, clean: c.clean, fail: c.rule + ' (because: ' + c.because + ')', pass: 'kept' };
 }
-/* runRule(): one rule over the shared files; its breaks must each be caught and its clean lines pass, or it fails. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made) */
+/* runRule(): one rule over the shared files; its breaks must each be caught and its clean lines pass, or it fails. because: should.once (the site derives all that follows from the facts; a change after which it does not is not made) */
 function runRule(c, tracked, text) {
   const t = Date.now(), r = fs.existsSync(path.join(ROOT, 'tools/checks', c.name + '.json')) ? card(c.name) : require(path.join(ROOT, 'tools/checks', c.name + '.js')), out = [];
   /* a whole-site rule (run(text, tracked, plant)) is proved by planting each break in the real site; a line rule by scanning each break. */

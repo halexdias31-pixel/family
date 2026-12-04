@@ -1,4 +1,4 @@
-/* @family. — js/shared-tags.js A CARD'S TAGS: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.auto (the glob finds each piece, not a person) */
+/* @family. — js/shared-tags.js A CARD'S TAGS: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once (the glob finds each piece, not a person) */
 /* ---------- from js/find-figures.js ---------- */
 /* EVERY TAG ON A CARD IS AN ANSWER YOU CAN PICK IN THE FINDER: § */
 const TAG_NAME = /[A-Za-z]/;

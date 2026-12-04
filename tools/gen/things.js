@@ -6,7 +6,7 @@
      id, words (a thing) or from, to (a record), and why: each a template, `{k1}` the key at the first `*`, `{p1.name}` a field of the value
             there, `{v}` / `{v.name}` the last value;
      links  (a thing) [{ each, to }]: the things it is linked to, `each` a path under the entry, `{item}` each value there.
-   Writes data/things/<kind>.json (built, never committed): { kind, is, source, rows }, one row per id. because: site.lists+site.web+site.cards */
+   Writes data/things/<kind>.json (built, never committed): { kind, is, source, rows }, one row per id. because: site.holds */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { ROOT } = require('../lib/gen.js');
