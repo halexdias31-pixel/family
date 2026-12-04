@@ -1,4 +1,4 @@
-/* @family. — js/find-parts-search.js WHAT A QUESTION IS ABOUT, AS WORDS: codes, publishers, markup, preambles, the search haystack: a piece of find-parts.js (found by the glob; backend/files.json takes js/find-parts*.js). because: should.auto */
+/* @family. — js/find-parts-search.js WHAT A QUESTION IS ABOUT, AS WORDS: codes, publishers, markup, preambles, the search haystack: a piece of find-parts.js (found by the glob; backend/files.json takes js/find-parts*.js). because: should.once */
 /* ---------- WHAT A QUESTION IS ABOUT, AS WORDS § */
 /* THE PUBLISHER'S NAME IN BOTH SPELLINGS, because the file holds one and people type the other. § */
 function companyAtoms_(v) {
