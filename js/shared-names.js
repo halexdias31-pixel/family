@@ -17,17 +17,14 @@ const nameKid_ = p => {
   /* a Ledger row (the backend) by its relations (isChild_); a sent person by the flag the backend derived */
   return p.kid === true || p.child === true || (typeof isChild_ === 'function' && !!p.person_id && isChild_(p));
 };
-function fmtName_(person, style) {
+/* ONE PERSON NAME (owner, 4 Dec): the first name, or the handle when there is no name; never mixed, never a surname. because: should.word+persons */
+function fmtName_(person) {
   const p = person && typeof person === 'object' ? person : { name: person };
-  const first = String(p.first_name || p.firstName || '').trim(), last = String(p.last_name || p.lastName || '').trim();
-  const full = nameBesideHandle_(String(p.name || p.title || (first + ' ' + last)).trim(), p.handle);
+  const h = String(p.handle || '').trim().replace(/^@/, ''); /* a handle is written without the "@" marks because: should.word */
+  const full = nameBesideHandle_(String(p.first_name || p.firstName || p.name || p.title || '').trim(), p.handle);
   const w = full.split(/\s+/).filter(Boolean);
-  if (style === 'first') return capFirst_(first || (/[@(]/.test(full) ? full : w[0] || ''));
-  if (style === 'full' && !nameKid_(p)) return capFirst_(full);
-  /* FIRST NAME AND AN INITIAL FOR EVERY VIEWER, admins too (owner, 9 Nov); a style that is not a word is a viewer, kept for old callers. */
-  if (first && last) return capFirst_(first) + ' ' + last.charAt(0).toUpperCase() + '.';
-  if (w.length < 2 || /[@(]/.test(full)) return capFirst_(full);
-  return capFirst_(w[0]) + ' ' + w[w.length - 1].charAt(0).toUpperCase() + '.';
+  if (!w.length) return h;
+  return /^@/.test(w[0]) ? w[0].slice(1) : capFirst_(w[0].replace(/\($/, ''));
 }
 function qualLevel_(v) {
   const t = String(v == null ? '' : v).trim(), k = x => String(x).toLowerCase().replace(/[^a-z0-9+]/g, '');
