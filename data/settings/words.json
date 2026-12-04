@@ -620,6 +620,7 @@
   "source": "Made by",
   "answer-checked": "Answer checked",
   "cant-mark-yet": "Can not be marked yet",
+  "err-needs-words": "Give it its words first: a name or a title.",
   "marks-of": "{got} of {of} marks",
   "points-met": "Points met:",
   "did-you": "Did you {what}?",

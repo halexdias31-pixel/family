@@ -29,5 +29,6 @@
   "subjects": "kcSubjects_(row)",
   "tutors": "kcTutorNames_(row)"
  },
- "audience": ["anyone"]
+ "audience": ["anyone"],
+ "thing": {"words": "name"}
 }

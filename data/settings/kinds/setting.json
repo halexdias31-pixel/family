@@ -18,5 +18,6 @@
  },
  "audience": [
   "anyone"
- ]
+ ],
+ "thing": {"words": "name"}
 }

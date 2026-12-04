@@ -1,5 +1,12 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE THING SHAPE (owner, 4 Dec): every row of every kind has its words, the first part of the one shape; nothing written. */
+  { id: 'thing-shape-4dec',
+    proof: () => { const d = thingShapeTodo_(); return d.length ? d.length + ' row(s) without their words: ' + d.join(', ') : ''; },
+    backups: [],
+    retry: true,
+    what: 'every row of every kind holds its words (the one thing shape: words, goal, set, time); nothing written',
+    run: () => thingShapeTodo_().length + ' row(s) without their words' },
   /* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec): each lesson's money moved into its agreement, a child never in its set (backup tab first; a re-run a no-op). */
   { id: 'money-agreement-3dec',
     proof: () => proofMoneyAgreement_(),

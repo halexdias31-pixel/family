@@ -30,5 +30,6 @@
   "picture": "histTopicPic_(raw)",
   "parts": ["history"]
  },
- "audience": ["anyone"]
+ "audience": ["anyone"],
+ "thing": {"words": "name"}
 }
