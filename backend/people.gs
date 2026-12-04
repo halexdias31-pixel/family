@@ -18,8 +18,16 @@ function roleWasRead_() {
   return ROLE_WAS_READ_;
 }
 const roleIdOf_ = w => ROLE_BY_WORD_[w] || (ROLE_IDS.indexOf(w) !== -1 && roleOldRead_() ? w : '') || (ROLE_WORD_WAS_[w] && !ROLE_BY_WORD_[w] && roleWasRead_() ? ROLE_WORD_WAS_[w] : '');
+/* A PERSON'S ROLES FROM THEIR RELATIONS, NEVER THE CELL'S LABEL (owner, 3 Dec: relations, not roles): once the job relations-same-3dec has
+   proven every row's relations give the rank its cell gave, the cell is never read again (it stays in the Ledger, unused); until then the
+   job file reads it (roleCellOf_), so the switch changes nobody's permissions. because: should.private+persons */
+let REL_PROVEN_ = null;
+function relationsProven_() {
+  if (REL_PROVEN_ === null) { try { REL_PROVEN_ = !!S(PropertiesService.getScriptProperties().getProperty('PROVEN_relations-same-3dec')); } catch (e) { REL_PROVEN_ = false; } }
+  return REL_PROVEN_;
+}
 function rolesOf(row) {
-  const list = S(row && row.role).split(/[,\n]/).map(x => norm(x)).filter(Boolean).map(x => roleIdOf_(x) || (ROLE_IDS.indexOf(x) !== -1 ? '' : x)).filter(Boolean);
+  const list = relationsProven_() ? relRoles_(relationsOf_(row)) : roleCellOf_(row);
   return list.length ? list : [ROLES_.default];
 }
 /* A ROLE CELL AS WRITTEN: each role id as its fact word; any other word (a title) as it is. */
@@ -91,7 +99,7 @@ function liveSeatsAs_(row, role) {
     const dates = sessionDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (dates.length && dates[dates.length - 1] < today) return;
     if (jobStatusOf(id) === 'cancelled') return;
-    const seat = participantsOf(id).find(p => key(p.name) === name && p.role === role);
+    const seat = participantsOf(id).find(p => key(p.name) === name && p.seat === role);
     if (seat) out.push(id);
   });
   return out;
@@ -689,11 +697,11 @@ function bookedCircles_() {
     const jobId = S(j.job_id) || String(j._row);
     let ps = [];
     try { ps = participantsOf(jobId); } catch (err) { ps = []; }
-    const tutors = ps.filter(p => p.role === 'tutor').map(p => findPerson(p.name)).filter(Boolean);
+    const tutors = ps.filter(p => p.seat === 'tutor').map(p => findPerson(p.name)).filter(Boolean);
     if (!tutors.length) return;
     const named = S(j.for_children).split(/[,\n]/).map(x => key(x.trim())).filter(Boolean);
     const students = [], families = [];
-    ps.filter(p => p.role === 'client').map(p => findPerson(p.name)).filter(Boolean).forEach(c => {
+    ps.filter(p => p.seat === 'client').map(p => findPerson(p.name)).filter(Boolean).forEach(c => {
       if (isChild_(c)) { students.push(c); return; }
       families.push(c);
       const kids = childrenOf(S(c.person_id));
@@ -1327,7 +1335,7 @@ function adminParentChoices_() {
 /* THE CARD THE COLUMN DRAWS, in `everyone`'s shape (doget.gs), so a saved person is drawn without a reload. */
 function adminPersonCard_(r) {
   return Object.assign({ personId: S(r.person_id), title: nameFor_(r, true), handle: S(r.handle),
-    role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, image: S(r.photo) }, faceFig_(r));
+    role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.client, child: isChild_(r), image: S(r.photo) }, faceFig_(r));
 }
 
 /* EVERY REFUSAL BEFORE A CELL IS WRITTEN: '' or the sentence. `r` is the row being edited, or null for a new one. */
@@ -1434,7 +1442,7 @@ function appMs_(v) { return v instanceof Date ? v.getTime() : (Date.parse(S(v)) 
 
 /* ---------- APPROVED: THE TUTOR ROLE, LISTED — the role cell keeps everything else they hold ---------- */
 function applicationApprove_(t, r) {
-  const roles = rolesOf(r);
+  const roles = rolesOf(r);  // the cell is still written, so it reads true until the job retires it
   const want = roles.indexOf('tutor') === -1 ? roles.concat(['tutor']) : roles;
   const admin = want.filter(x => x === 'admin'), other = want.filter(x => x !== 'admin');
   return setCells(t, r, { role: roleCell_(admin.concat(other)), listed: 'TRUE' });

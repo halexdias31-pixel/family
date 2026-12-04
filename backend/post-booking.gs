@@ -18,7 +18,7 @@ function postSetRoom_(body, action, began) {
   const j = t.rows.find(x => S(x.job_id) === S(body.jobId) || String(x._row) === S(body.jobId));
   if (!j) return refuse_('err-no-session', 'not-found');
   /* A PERSON ROW HAS NO `name` CELL: who they are is `personDisplayName`, as the roster spells the tutor. */
-  const teaches = participantsOf(S(j.job_id)).some(p2 => p2.role === 'tutor' && key(p2.name) === key(personDisplayName(me)));
+  const teaches = participantsOf(S(j.job_id)).some(p2 => p2.seat === 'tutor' && key(p2.name) === key(personDisplayName(me)));
   if (!rankAtLeast_(me, 'admin') && !teaches) return jsonOut({ error: 'Only an admin or the tutor can set the room.' });
   const roomNo = itemPut_('booking', j, { room: S(body.room).trim() });
   if (roomNo) return jsonOut({ error: roomNo });

@@ -106,9 +106,11 @@ function itemIdOf_(sheet, row) {
   const parts = [].concat(sheet.id || []).map(c => S(row[c]));
   return parts.some(p => p === '') ? '' : parts.join(':');
 }
+/* A ROW'S KIND BY A RELATION OF ITS PERSON (kinds.json `kindBy.relation`, relationsOf_: one who teaches is a tutor), never a label. because: persons */
+const kindByHolds_ = (b, row) => !!b && (b.relation ? !!relationsOf_(row)[b.relation] : norm(row[b.column]).indexOf(b.match) !== -1);
 function itemKindOf_(kind, sheet, row) {
   const b = sheet.kindBy;
-  return b && norm(row[b.column]).indexOf(b.match) !== -1 ? b.kind : kind;
+  return kindByHolds_(b, row) ? b.kind : kind;
 }
 /* A BLOB KIND (the library) keeps its JSON in six chunks, as lib_* always did. */
 function itemBlob_(row, pre) {
