@@ -106,7 +106,7 @@ function learnSeed_() {
 /* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons (a person makes marks with a fingertip) */
 LEARN.strokes = {};
 const learnLine_ = s => s.map(p => p.join(',')).join(' ');
-/* THE STROKES AS SENT: `x,y x,y;x,y …` in 0..1000, short enough for one answer (settings `limits.cellMax`). because: persons */
+/* THE STROKES AS SENT: `x,y x,y;x,y …` in 0..1000, as short as one answer needs (settings `limits.cellMax`). because: persons */
 const learnInk_ = t => (LEARN.strokes[t] || []).map(learnLine_).join(';').slice(0, SHARED_SETTINGS.limits.cellMax);
 const learnForm_ = x => (learnAsk_(x) || {}).form || {};
 /* THE DRAWN KEY (`drawn`, written by tools/lib/qgen-draw.js ofDraw), or null. because: should.grow (the key a drawing is marked against, so a person knows if it is right) */
