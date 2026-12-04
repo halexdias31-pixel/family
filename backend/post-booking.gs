@@ -156,7 +156,7 @@ function postLessonRequest_(body, action, began) {
   const lines = [['Name', name], ['Contact', contact], ['For', S(body.learner)], ['Subject', S(body.subject)], ['Level', S(body.level)], ['Tutor', S(body.tutor)],
     ['First lesson', S(body.start).replace('T', ' ')], ['Minutes', S(body.minutes)], ['Repeats', S(body.rrule) ? 'weekly' : 'once'], ['Last lesson', S(body.end)], ['Place', S(body.venue) || (S(body.meet) ? 'Online' : '')],
     ['Note', S(body.message)]].filter(x => S(x[1])).map(x => x[0] + ': ' + S(x[1]).slice(0, NOTE_MAX)); // because: should.now (each line only as long as a person needs)
-  notify(owner, 'Lesson request: ' + name, 'A family asked for a lesson with no preference of tutor: no tutor is named, so it is unpriced until one takes it.\n\n' + lines.join('\n') + '\n\nReply to them, then add it as a lesson.\n\n— @family.', 'bookings');
+  notify(owner, text_('mail-request-subject', { name: name }), text_('mail-request-body', { lines: lines.join('\n'), brand: BRAND_NAME }), 'bookings');
   return jsonOut({ success: true, requested: true });
 }
 /* --- THE LESSONS A PERSON MAY SEE: their own, their children's, the ones they pay for or teach, and every one for an admin; each as
@@ -318,18 +318,16 @@ function lessonNotify_(body, me, jobId, named) {
   /* ITS PARTS ARE THE SITE CARD'S (kinds.json booking `card.record`, said by `card.letter.words`), their fields picked from the body by `cardLetterRow_`. */
   const card = cardLetterRow_('booking', body);
   const mine = findPerson(me);
-  notify(me, 'Booked',
-    'Thanks for booking ' + S(body.subject) + ' with @family.\n\n' +
-    renderCard({ kind: 'booking', inline: 'text', row: card, see: { kid: isChild_(mine) } }) + '\n\n— @family.', 'booked');
+  notify(me, text_('mail-booked-subject'),
+    text_('mail-booked-body', { subject: S(body.subject), brand: BRAND_NAME, card: renderCard({ kind: 'booking', inline: 'text', row: card, see: { kid: isChild_(mine) } }) }), 'booked');
   /* ---------- AND THE NAMED TUTOR'S — `booked` TOO, WHICH THE SURVEY OF 9 OCT HAD AS OPTIONAL § */
   if (named) {
     /* THE BOOKER BY `fmtName_`: a child's surname never leaves the server. The tutor's card has no price — the family's money is theirs. */
     const who = fmtName_(mine || me);
-    alert_(S(body.requestedTutor), 'booked', { push: { title: 'New lesson: ' + S(body.subject), // one call, the person's one channel. because: persons
+    alert_(S(body.requestedTutor), 'booked', { push: { title: text_('mail-booked-tutor-title', { subject: S(body.subject) }), // one call, the person's one channel. because: persons
       body: who + ' · ' + fmtDate_(body.day, 'day') + ' ' + fmtDate_(body.time, 'time'), link: 'lesson:' + jobId },
-      email: { subject: 'New lesson: ' + S(body.subject) + ' — ' + who, lines: emailLines_( // because: persons (a person told once)
-      who + ' has booked a lesson with you.\n\n' + renderCard({ kind: 'booking', inline: 'text', row: Object.assign({}, card, { dates: '' }), see: { prices: false } }) + '\n' +
-      (S(body.message) ? '\nTheir message:\n"' + S(body.message) + '"\n' : '') +
-      '\nIt is inside your availability, so it is booked: nothing to answer.\n\n— @family.') } }); // because: persons (a person told once)
+      email: { subject: text_('mail-booked-tutor-subject', { subject: S(body.subject), who: who }), lines: emailLines_( // because: persons (a person told once)
+      text_('mail-booked-tutor-body', { who: who, brand: BRAND_NAME, card: renderCard({ kind: 'booking', inline: 'text', row: Object.assign({}, card, { dates: '' }), see: { prices: false } }),
+        message: S(body.message) ? text_('mail-booked-tutor-message', { message: S(body.message) }) : '' })) } }); // because: persons (a person told once)
   }
 }
