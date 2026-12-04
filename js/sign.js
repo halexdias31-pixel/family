@@ -21,7 +21,7 @@ function signDigit_(d) {
     SIGN.busy = false; SIGN.pin = [];
     if (!d || d.error || !d.success) { SIGN.said = (d && d.error) || { w: 'sign-not-matched' }; paint(); return; }
     USER = Object.assign({}, d); if (!USER.name) USER.name = d.handle || who;
-    SIGN.step = ''; SIGN.who = handleSay_(USER); saveUser_(); load(); /* one name: the alias typed gives way to their handle at once (owner, 4 Dec). because: should.word */
+    SIGN.step = ''; SIGN.who = handleSay_(USER); saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve(load()).catch(() => {}).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } }); /* SIGNED IN AT ONCE (never left waiting if the payload is not reached: load says No connection) (owner, 4 Dec): the path is [@f.] [handle] […] now, and load paints the home when their payload is in; without this paint the PIN screen stood until the next tap. because: persons (a person notices change) */ /* one name: the alias typed gives way to their handle at once (owner, 4 Dec). because: should.word */
   /* A FAILED REQUEST SAYS SO IN WORDS, never a silent reset. because: persons (a person notices change) */
   }).catch(() => { SIGN.busy = false; SIGN.pin = []; SIGN.said = { w: 'sign-unreached' }; paint(); });
 }
