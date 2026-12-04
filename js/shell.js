@@ -123,7 +123,7 @@ const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.fi
 const filterPill_ = (all, f, v) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || chipName_(all, f, v) });
 /* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, js/find-parts-numerals.js qPartName_), never a second "1" beside its question. because: should.word */
 const partName_ = (f, v) => (f.field === 'qPart' && /^\d+$/.test(String(v)) ? '.' + v
-  : f.field === 'marks' && /^\d+$/.test(String(v)) ? { w: +v === 1 ? 'a-mark' : 'n-marks', vars: { n: v } } : ''); /* marks say they are marks, never a second "1" beside question 1 */ /* done filled. because: site.form */
+  : f.field === 'marks' && /^\d+$/.test(String(v)) ? { w: 'n-marks', vars: { n: v } } : ''); /* marks say they are marks, never a second "1" beside question 1 */ /* done filled. because: site.form */
 /* THE NEXT CHOICES (form): one row, the pills in should's order of their ends (the next narrowing choices, then the values of a chosen
    facet still to add: pills a person can choose). because: site.form */
 /* TWO PILLS OF ONE NAME IN THE ROW (a subject and a topic both "Chemistry", two papers both "Paper 3 — June 2019"): a person cannot tell them
