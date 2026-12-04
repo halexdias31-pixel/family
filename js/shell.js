@@ -137,6 +137,9 @@ const partName_ = (f, v) => (f.field === 'qPart' && /^\d+$/.test(String(v)) ? '.
 function ownLists_() { return USER ? Object.keys(KINDS_()).filter(k => ((KINDS_()[k] || {}).list || {}).order && sees_({ kind: k })) : []; }
 /* AN OWN LIST CHOSEN: its list, even with no rows (an empty Docket is an empty list). because: persons+site.form */
 const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && ownLists_().some(k => kindSay_({ kind: k }) === x.value));
+/* HOW MANY REAL CHOICES facet f's row offers (nextRows_ draws the same). because: should.now */
+const rowReal_ = (all, items, f) => { const vs = nextFacets(items).flatMap(g => g.filter(c => c.facet === f).flatMap(c => c.values));
+  return rowOf_(f.field, vs, spellKey_, v => chipName_(all, f, v), shareOf_(f, items)).some.length; };
 function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? nextFacets(items) : [];
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   const putAny = (e, facet) => (rows.get(e) || rows.set(e, []).get(e)).push(anyPill_(facet)); /* one per facet, after its values: its place says which. because: should.still */
@@ -238,6 +241,10 @@ function paint() {
      detail on the items that name it (who and where on a lesson). because: should.now (fewest things) */
   const all = asking || door ? [] : stuffItemsBuild_().filter(x => kindOf_(x).label), items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(tickListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js tickListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   learnWant_(items);
+  /* A ROW OF ONE REAL CHOICE IS NO STEP (owner, 4 Dec): it is passed by itself, as Does not matter (never on the path, never choosing for them:
+     every thing in view keeps), and the next row shows; never while what is in view is still coming. because: should.now (fewest steps) */
+  if (f && STUFF.filters.length && !STUFF.filters.some(x => x.field === f.field) && !/^kind(Label|End)$/.test(f.field) && !learnComing_(items, []) && rowReal_(all, items, f) === 1) {
+    STUFF.filters.push({ field: f.field, value: ANY_ }); return paint(); }
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
      card there, together, in order. No one-at-a-time stepping, no list. because: should.now+persons */
