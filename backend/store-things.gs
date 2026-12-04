@@ -140,3 +140,14 @@ function inboxThings_(to) {
   const mark = (i, r, v) => { const x = its[i], d = Object.assign({}, x.d, { result: v, status: v === INBOX_DONE ? INBOX_APPLIED : INBOX_WAITING }); thingPut_(img, x.r, INBOX_KIND, d); x.d = d; };
   return { H: H, rows: rows, mark: mark };
 }
+/* THE ONE MAKE-A-THING WRITE (owner, 4 Dec: a lesson is made as any task is, its set and agreement parts of it; no separate booking write):
+   a things row by its cells { id, kind, words, goal, set, time, fields }, set in place when that id and kind is held, else added. because: site.holds */
+function thingWrite_(img, c) {
+  const have = img.rows.find(r => S(r.kind) === c.kind && S(r.id) === c.id);
+  const cells = { words: c.words, goal: c.goal, set: c.set, time: c.time, fields: c.fields };
+  if (have) { setCells(img, have, cells); return; }
+  const sh = img.sheet, H = img.headers;
+  sh.getRange(sh.getLastRow() + 1, 1, 1, H.length).setNumberFormat('@').setValues([H.map(h => (h === 'id' ? c.id : h === 'kind' ? c.kind : cells[h] === undefined ? '' : cells[h]))]);
+  POST_WROTE = true;
+  clearCache();
+}
