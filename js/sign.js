@@ -44,7 +44,7 @@ function signRow_(answering) {
   if (USER) return SIGN.me ? '<p class="sign-row"><button type="button" data-do="sign-unme" aria-pressed="true">' + me + '</button> ' + waitPill_() + '</p>' + ROW_END_ + '<p class="sign-row"><button type="button" data-do="signout">' + esc(text_('sign-out')) + '</button></p>' + ROW_END_ + langPart_()
     : STUFF.filters.length || STUFF.pick ? '' : '<p class="sign-row"><button type="button" data-do="sign-me">' + me + '</button></p>';
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
-  /* A GUEST (form: one path): Guest is on the path, and the next row is what the site is for. because: site.form */
+  /* A GUEST (form: one path): the guest pill is chosen, and the next row holds the pills a person can choose. because: site.form */
   if (SIGN.step === 'guest') return '';
   if (answering && !SIGN.step && !SIGN.open) return '<p class="sign-row"><button type="button" data-do="sign-restart">' + W_('name') + '</button></p>';
   /* THE PIN'S KEYS: the next choices, below the path that holds the name and the digits (signPath_). because: site.form */

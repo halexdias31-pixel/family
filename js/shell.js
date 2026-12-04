@@ -111,14 +111,14 @@ const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flat
   return rowOf_(fd, facetValues(held, f).filter(v => !had.has(spellKey_(v))), spellKey_, v => chipName_(all, f, v), shareOf_(f, held)).some.map(v => ({ end: at.has(spellKey_(v)) ? at.get(spellKey_(v)) : (ITEM_KINDS.ends || []).length, html: filterPill_(all, f, v) })); });
 const filterPill_ = (all, f, v) => '<button type="button" data-do="filter" data-f="' + esc(f.field) + '" data-v="' + esc(v) + '">' + esc(chipName_(all, f, v)) + '</button>';
 /* THE NEXT CHOICES (form): one row, the pills in should's order of their ends (the next narrowing choices, then the values of a chosen
-   facet still to add). because: site.form */
+   facet still to add: pills a person can choose). because: site.form */
 /* TWO PILLS OF ONE NAME IN THE ROW (a subject and a topic both "Chemistry", two papers both "Paper 3 — June 2019"): a person cannot tell them
    apart, so the first, in the door order, stands. because: should.word (each thing one name) */
 function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? nextFacets(items) : [];
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   next.forEach(g => g.forEach(({ facet, values }) => rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some.forEach(v => put(g.end, filterPill_(all, facet, v)))));
   if (!listed) moreOf_(all, next.flatMap(g => g.flatMap(c => c.values))).forEach(m => put(m.end, m.html));
-  return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); }
+  return [...rows.keys()].sort((a, b) => a - b).flatMap(e => rows.get(e)); } /* the ends in the order should names them. because: site.form */
 /* A CARD: its name, then every other field as `fieldPart_` draws it. */
 /* A record's own `html` is drawn as itself (learnHtml_), and an asked record's key waits for the child's answer (learn.js). because: should.grow */
 const cardHides_ = x => { const A = learnAsk_(x); return ['html'].concat(((KINDS_()[x.kind] || {}).card || {}).hide || []).concat(A && !LEARN.tried[learnWire_(x)] ? [A.key, A.accept] : []); };
@@ -187,7 +187,7 @@ function paint() {
   /* the keeper's settled way (data/settings/settings.json choices): choices:panes. because: keeper */
   if (USER && SIGN.me) { s.innerHTML = oneRow_([MARK_, signRow_(false)]); return; }
   /* SIGNED OUT, NOTHING CHOSEN: the path is the mark alone, the one row Guest and the name box (form: sign-in is the one path). because: site.form */
-  if (!USER && !SIGN.step && !STUFF.filters.length && !STUFF.pick) { s.innerHTML = oneRow_([MARK_, ROW_END_, signRow_(false)]); return; }
+  if (!USER && !SIGN.step && !STUFF.filters.length && !STUFF.pick) { learnLoad_(); learnSeed_(); s.innerHTML = oneRow_([MARK_, ROW_END_, signRow_(false)]); return; }
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
   const asking = !USER && SIGN.step === 'pin';
   if (!asking) { learnLoad_(); learnSeed_(); }
@@ -214,7 +214,7 @@ function paint() {
     .concat(picked ? [card_(picked, [], false, true), ROW_END_] : [])
     /* THE NEXT CHOICE'S PILLS, after the chosen ones in the same row; no marks over them say what they are (form). because: site.form */
     /* ONE ROW OF NEXT CHOICES (owner, 4 Dec): every next choice, in should's order of their ends (view.js nextFacets), the person's own
-       handle one of them; the row runs on to a next line only when it has no more area. because: site.form */
+       handle one of them; the row of pills has a next row only when it has no more area. because: site.form */
     .concat(!picked ? nextRows_(all, items, f, listed) : []) /* the row stays while words are coming: nothing moves unless chosen. because: should.still */
     .concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
     /* what is not a next choice (a guest signing in, a carer's allowing) stands after it. because: site.form */
@@ -262,10 +262,10 @@ const allowSet_ = el => { const c = carerKids_().find(k => k.personId === el.dat
 const go = () => paint();
 const DO_ = {
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
-  'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; STUFF.filters = []; STUFF.pick = ''; paint(); }, /* back to the door: the path is the mark alone. because: site.form */
+  'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; STUFF.filters = []; STUFF.pick = ''; paint(); }, /* back to the first pills: the site's pill alone. because: site.form */
   'sign-me': () => { SIGN.me = true; paint(); },
   'sign-unme': () => { SIGN.me = false; paint(); },
-  pick: el => { STUFF.pick = el.dataset.k; STUFF.say = el.textContent.trim(); STUFF.make = ''; paint(); }, /* the path says what was tapped. because: site.form */
+  pick: el => { STUFF.pick = el.dataset.k; STUFF.say = el.textContent.trim(); STUFF.make = ''; paint(); }, /* the pill says what the person chose. because: site.form */
   unpick: () => { STUFF.pick = ''; STUFF.say = ''; paint(); },
   make: el => { STUFF.make = el.dataset.k; paint(); },
   unmake: () => { STUFF.make = ''; paint(); },

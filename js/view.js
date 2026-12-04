@@ -15,7 +15,7 @@ function answerEnds_(items, facet, endAt) {
    an end that should names before another end is before the row for that other end"; "only choices that make the site show not all"):
    each facet not yet chosen whose answers split what is in view; EACH PILL in the row of its own end (the first, in should's order, of the
    ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the facets in the fixed door order
-   (facetOrder_). Returns [[{ facet, values }]], one list per end. No facet is picked for the person by any score: the site never chooses
+   (facetOrder_). Returns, for each end, its facets with the values they offer. No facet is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
 function nextFacets(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();

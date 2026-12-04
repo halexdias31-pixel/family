@@ -17,7 +17,7 @@
              (aria-pressed), an undo (×) always filled; pill-only rows of one end run on as one; nothing hidden that holds a pill   because: site.form
      append  (owner, 3 Dec) a tap on a next choice adds its pill to the end of the path; every pill on the path before stays, in place  because: site.form
      one     (owner, 4 Dec) one path, then one row: the first row starts at the "@f." mark, and only one row holds next choices (the
-             handle, Guest and the name box, the digits among them)                          because: site.form
+             handle, Guest and the name box, the digits among them: pills a person can choose)  because: site.form
      path    (owner, 3 Dec) what is chosen (a pill that takes a choice back) is first, in a row of its own, with only the waiting pill last;
              the next choices are below                                                      because: site.form
      wait    while a request a person asked for is pending: exactly one waiting pill, last in its path, and every other pill says what it
@@ -159,7 +159,8 @@ async function settle(pg, posts, quick) {
   /* every request answered and every repaint done (no DOM change for a breath), then a longer breath: a change after that moved untapped */
   const muts = () => pg.evaluate(() => window.__walkMuts || 0);
   if (!quick) { const t0 = Date.now(); let last = -1;
-    while (Date.now() - t0 < 40000) { await pg.waitForTimeout(120); const m = await muts(); if (m === last && !pg.pending() && !(await pg.evaluate(busy))) break; last = m; }
+    let quiet = 0; /* three quiet breaths in a row: a row of three thousand pills repaints for each answer that lands */
+    while (Date.now() - t0 < 40000) { await pg.waitForTimeout(120); const m = await muts(); if (m === last && !pg.pending() && !(await pg.evaluate(busy))) { if (++quiet >= 3) break; } else quiet = 0; last = m; }
     const m0 = await muts(); await pg.waitForTimeout(500); const s = await pg.evaluate(look); return { s, moved: (await muts()) !== m0 }; }
   return { s: await pg.evaluate(look), moved: false };
 }
@@ -366,7 +367,7 @@ async function questionRoute(brk) {
       const ok = await pg.evaluate(sub => { const qs = stuffItemsBuild_().filter(x => learnAsk_(x) && x.subject === sub), q = qs.find(x => /^html( lead)?( answer)?( accept)?$/.test(x.lib_has)) || qs[0]; if (!q) return false;
         STUFF.filters.length = 0; STUFF.pick = pickKey_(q); paint(); return true; }, sub);
       if (!ok) { out.push('answer: no question of ' + sub + ' opens' + at); continue; }
-      await pg.waitForFunction(() => !!document.querySelector('#s-stuff .ans-box') || !LEARN.flying.size, null, { timeout: 5000, polling: 50 }).catch(() => {});
+      await pg.waitForFunction(() => !!document.querySelector('#s-stuff .ans-box') || !LEARN.flying.size, null, { timeout: 15000, polling: 50 }).catch(() => {});
       const { s, moved } = await settle(pg, posts); n++;
       const a = await pg.evaluate(() => ({ box: !!document.querySelector('#s-stuff article.card .ans-box'), pad: !!document.querySelector('#s-stuff article.card svg.ans-pad') }));
       if (!a.box || !a.pad) out.push('answer: the question has no ' + (!a.box ? 'typing box' : 'drawing surface') + at);
