@@ -20,7 +20,7 @@ function weekSubjects1DecRun_() {
   withWriteLock_(() => {
     clearCache();
     const t = read(TAB.people);
-    t.rows.forEach(r => { const list = lessonsOfRow_(r); let changed = false;
+    t.rows.forEach(r => { const list = lessonsCellOf_(r); let changed = false;
       list.forEach(ls => { if (bad.indexOf(S(ls.id)) === -1) return;
         const w = WEEK_SUBJECTS_1DEC.find(y => y.learnerId === S(ls.learnerId));
         if (!S(ls.subject) || S(ls.subject) !== w.subject) { ls.subject = w.subject; changed = true; }

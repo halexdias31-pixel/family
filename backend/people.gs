@@ -825,10 +825,8 @@ function provenAdultPure_(f) {
 let PAYERS_ = null;
 function payerIds_() {
   if (PAYERS_) return PAYERS_;
-  let rows = [];
-  try { rows = read(TAB.people).rows; } catch (err) { rows = []; }
   PAYERS_ = {};
-  rows.forEach(r => lessonsOfRow_(r).forEach(ls => { if (S(ls && ls.payerId)) PAYERS_[S(ls.payerId)] = true; }));
+  try { allLessons_().forEach(x => { if (S(x.ls && x.ls.payerId)) PAYERS_[S(x.ls.payerId)] = true; }); } catch (err) { /* none known */ }
   return PAYERS_;
 }
 /* KEPT OUT OF MONEY'S SET (no price, no agreement, no receipt) until known to be an adult. because: keeper+persons */
