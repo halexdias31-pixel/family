@@ -8,7 +8,8 @@ const fs = require('fs'), http = require('http'), path = require('path');
 const { ROOT } = require('./gen.js');
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.png': 'image/png',
                '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
-const PAYLOAD = () => fs.readFileSync(path.join(ROOT, 'tools/lib/payload.json'), 'utf8');
+/* SITE_PAYLOAD: the live data's shape with no person in it (tools/shape.js), in place of the fixture. because: should (all shown is true now) */
+const PAYLOAD = () => fs.readFileSync(process.env.SITE_PAYLOAD || path.join(ROOT, 'tools/lib/payload.json'), 'utf8');
 
 /* EACH ROLE'S ACCOUNT, as the phone keeps it in localStorage `familyUser`. */
 const USERS = {

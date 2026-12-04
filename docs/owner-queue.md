@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 4 Dec: jobs quicker and truer: (1) checks on the live data's shape, no person in it (tools/shape.js, shape.yml, checks.yml real-shape); (2) PRs run only the checks their changes reach; (3) after a deploy, the screens walked on live data; (4) one job brief (docs/job-brief.md).
 - [ ] 4 Dec: "Everybody's day starts at 00:00" (local time): axioms persons gains "Every person's day has 00:00, where they are, as its first time."; the 05:00 start goes from settings.json keeperDay (parts only); day parts 00–08, 08–16, 16–24, the night the first (tools/keeper-day.js --prove catches any other start). Replaces 3 Dec's 05:00.
 - [ ] 4 Dec: one way each, approved: (1) one make path for every kind, picking each typed field; (2) one change path, tap a field pill and pick; (4) settings are the person's own fields; (6) one kind of person, a guest one not signed in; (7) one kind of library item in the one reading view; (8) notices are shared tasks in the Docket; (9) no search box. Item 3 (removal) not approved: left as it is.
 - [ ] 4 Dec: one way to draw anything and the render structure (one maker of pills, layout, looks and words; one render): PR #1378; the facts folded by the reformat.

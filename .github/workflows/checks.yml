@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read   # the real-shape job downloads the newest `shape` artifact
 concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}  # main never cancels: with parallel jobs merging often, cancelling starved every deploy (30 Nov)
@@ -62,3 +63,29 @@ jobs:
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
   # NO BROWSER RENDER SHARDS (owner, 30 Nov: no browser check at all): question-render's non-browser checks run in the build; layout is
   # tools/css-rules.js.
+  # REAL-SHAPED DATA (owner, 4 Dec: checks passed on made-up fixtures while live showed broken screens): the screens walked again on the
+  # live data's shape (tools/shape.js; the newest `shape` artifact from shape.yml, else made now from the public answers): the real papers
+  # built in, the real kinds and counts, no person. Its own job, so it shows red beside `checks` without blocking a merge until it is green.
+  real-shape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LIB_PRIVATE: absent
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: The newest shape (or one made now)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/workflows/shape.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty' || true)
+          { [ -n "$id" ] && gh run download "$id" -n shape -D "$RUNNER_TEMP/shape"; } || node tools/shape.js "$RUNNER_TEMP/shape"
+          mkdir -p data/machine && cp "$RUNNER_TEMP/shape/cards.json" data/machine/cards.json
+      - name: Build with the real papers
+        run: node tools/build.js --fast
+      - name: Every screen walked on the real shape
+        env: { SITE_PAYLOAD: '${{ runner.temp }}/shape/payload.json' }
+        run: node tools/screen-walk.js

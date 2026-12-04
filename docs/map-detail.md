@@ -230,6 +230,15 @@ node check/ui.js --payload=/tmp/p.json                 # and the real app render
 node check/digest-dry.js --sheets s.json --week 2026-10-18 --out /tmp/sunday   # Sunday's emails over the REAL sheet, each verdict as recorded, nothing sent
 ```
 
+### Real-shaped data for the checks (4 Dec)
+
+- `tools/shape.js <dir>` writes `payload.json` and `cards.json`: what the live backend serves anyone (the guest payload and
+  `?cards=machine`), papers, kinds, counts, boards, titles, years and places kept; every person's words faked from a hash (the
+  same each run); people and keeper rows from the fixture (`tools/lib/payload.json`). Never in git.
+- `.github/workflows/shape.yml` runs it daily (04:17 UTC) and keeps it as the **`shape` artifact** (7 days).
+- `checks.yml` job `real-shape` downloads the newest (else makes one), builds with the real papers and runs `tools/screen-walk.js`
+  with `SITE_PAYLOAD` pointing at it (`tools/lib/site-browser.js` reads it in place of the fixture). It does not block a merge yet.
+
 ### CI, quick mode and the live smoke test (780)
 
 - `.github/workflows/checks.yml`, every push and every PR to main, core only (99, 9 Nov), 9 jobs in parallel: `fast` (`check.js` +
