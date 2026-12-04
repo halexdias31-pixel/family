@@ -405,6 +405,7 @@
        "data/spec/*.json": {
          "shape": "edition",
          "where": "DfE / Ofqual / exam board documents",
+         "because": "world:dfe",
          "licence": "each file names its edition and licence",
          "fields": [
            "id",
@@ -770,6 +771,7 @@
        "data/pdtexts/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
          "licence": "each file names its edition and licence",
          "fields": [
            "texts"
@@ -778,18 +780,21 @@
        "data/orthodox/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
          "licence": "each file names its edition and licence",
          "fields": []
        },
        "data/works/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
          "licence": "each file names its edition and licence",
          "fields": []
        },
        "data/fathers/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
          "licence": "each file names its edition and licence",
          "fields": [
            "id",
@@ -802,18 +807,21 @@
        "data/bible/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
          "licence": "each file names its edition and licence",
          "fields": []
        },
        "data/library/history/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
          "licence": "each file names its edition and licence",
          "fields": []
        },
        "data/texts/*/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
          "licence": "each file names its edition and licence",
          "fields": [
            "text",
@@ -824,6 +832,7 @@
        "data/hymns/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "because": "world:texts",
          "licence": "each file names its edition and licence",
          "fields": [
            "hymns"
@@ -865,6 +874,7 @@
        "data/bible/*/*.json": {
          "shape": "edition",
          "where": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
+         "because": "world:ebible",
          "licence": "Public Domain (as eBible.org marks each edition)",
          "fields": [
            "book",
@@ -895,6 +905,7 @@
        "data/hadith/*/*.json": {
          "shape": "edition",
          "where": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/hadith/LICENSE",
+         "because": "world:hadith",
          "licence": "The Unlicense (texts public domain by age)",
          "fields": [
            "c",
@@ -924,6 +935,7 @@
        "data/quran/*.json": {
          "shape": "edition",
          "where": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/quran/LICENSE",
+         "because": "world:tanzil",
          "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
          "fields": []
        }
@@ -951,6 +963,7 @@
        "data/talmud/*/*.json": {
          "shape": "edition",
          "where": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/talmud/LICENSE",
+         "because": "world:sefaria",
          "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
          "fields": [
            "tractate",
