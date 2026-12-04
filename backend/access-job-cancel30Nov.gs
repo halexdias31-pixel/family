@@ -9,7 +9,7 @@ function cancel30NovPick_(ls) {
 }
 function cancel30NovWrong_() {
   const bad = [];
-  read(TAB.people).rows.forEach(r => lessonsOfRow_(r).forEach(ls => { const at = cancel30NovPick_(ls); if (!at) return;
+  read(TAB.people).rows.forEach(r => lessonsCellOf_(r).forEach(ls => { const at = cancel30NovPick_(ls); if (!at) return;
     const ok = (ls.dates || []).indexOf(at) >= 0 && (ls.exdate || []).indexOf(at) >= 0 && (ls.cancelledBy || {})[at] === 'tutor'
       && N(lessonFlatPure_(ls).tutorPayPence) === N(lessonFlatPure_(ls).perLessonPence) * (ls.dates || []).length && (ls.credit || []).some(c => S(c.on) === CANCEL_30NOV.day && N(c.minutes) === CANCEL_30NOV.minutes);
     if (!ok) bad.push(S(ls.id)); }));
@@ -23,7 +23,7 @@ function cancel30NovRun_() {
   withWriteLock_(() => {
     clearCache();
     const t = read(TAB.people);
-    t.rows.forEach(r => { const list = lessonsOfRow_(r); let changed = false;
+    t.rows.forEach(r => { const list = lessonsCellOf_(r); let changed = false;
       list.forEach(ls => { const at = cancel30NovPick_(ls); if (!at) return;
         ls.dates = (ls.dates || []).concat((ls.dates || []).indexOf(at) >= 0 ? [] : [at]).sort();
         ls.exdate = (ls.exdate || []).concat((ls.exdate || []).indexOf(at) >= 0 ? [] : [at]);

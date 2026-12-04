@@ -2,7 +2,7 @@
 /* a migrate_ job: each session row not yet a lesson is backed up whole, then made a lesson by the site's own path; the rows stay. */
 const sessionsToLessonsJob_ = () => ({ tab: TAB.items, kinds: ['session'], said: l => l.length + ' lesson(s) from the session rows (the rows kept)',
   from: img => { if (!img.sheet) throw new Error('no items tab'); const moved = {};
-    read(TAB.people).rows.forEach(r => lessonsOfRow_(r).forEach(ls => { if (S(ls.fromSession)) moved[S(ls.fromSession)] = true; }));
+    read(TAB.people).rows.forEach(r => lessonsCellOf_(r).forEach(ls => { if (S(ls.fromSession)) moved[S(ls.fromSession)] = true; }));
     return img.rows.filter(r => S(r.kind) === 'session' && S(r.id) !== STORE_MARK).sort((a, b) => a._row - b._row).filter(r => !moved[sessRowData_(r).sid]); }, // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
   make: r => sessionToLesson_(sessRowData_(r)) });
 function sessRowData_(r) { let d = {}; try { d = JSON.parse(S(r.data_1) || '{}'); } catch (e) { d = {}; } const o = {}; Object.keys(d).forEach(k => { o[k] = storeCell_(d[k]); });
@@ -40,7 +40,7 @@ function sessionToLesson_({ d, sid }) {
       const p = { id: was ? S(was.id) : newId_('PL-'), name, learnerId: online ? who.ids[0] : undefined,
         address: online ? '' : S(d.address).slice(0, 160), postcode: pc.toUpperCase().slice(0, 10), meet };
       placeId = p.id;
-      return lessonSave_(t, row, lessonsOfRow_(row), list.filter(x => x !== was).concat([p]));
+      return lessonSave_(t, row, lessonsCellOf_(row), list.filter(x => x !== was).concat([p]));
     }, { wait: 10000, busy: () => 'busy' });
     if (why) return no('its place: ' + why);
   }

@@ -16,6 +16,7 @@
              mark in a row that is not a pill); every pill one shape and one size of word; a pill filled exactly when chosen or said
              (aria-pressed), an undo (×) always filled; pill-only rows of one end run on as one; nothing hidden that holds a pill   because: site.form
      append  (owner, 3 Dec) a tap on a next choice adds its pill to the end of the path; every pill on the path before stays, in place  because: site.form
+     narrow  (owner, 4 Dec) once a value of a facet is chosen, no other value of it is offered: only what narrows  because: site.form
      one     (owner, 4 Dec) one path, then one row: the first row starts at the "@f." mark, and only one row holds next choices (the
              handle, Guest and the name box, the digits among them: pills a person can choose)  because: site.form
      path    (owner, 3 Dec) what is chosen (a pill that takes a choice back) is first, in a row of its own, with only the waiting pill last;
@@ -233,8 +234,9 @@ async function walkRole(role, brk) {
         const pathOf = s => s.pills.filter(x => x.pressed && /^(unfilter|unpick|sign-unme|sign-restart|sign-undigit|unmake|signout)$/.test(x.do)).map(x => x.label);
         if (/^(filter|pick)$/.test(p.do)) { const was = pathOf(before.s), now = pathOf(after.s);
           if (JSON.stringify(now) !== JSON.stringify(was.concat(p.label))) out.push('append: path [' + was.join(' › ') + '] + "' + p.label + '" became [' + now.join(' › ') + '] — ' + role + ': ' + (path.join(' › ') || 'home')); }
-        if (p.do === 'filter' && p.f && p.f !== 'kindLabel' && !after.s.pills.some(x => x.do === 'dk-did') /* a list opened (the Docket) asks no facet */ && before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label) && !before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label && after.s.pills.some(y => y.do === 'filter' && y.label === x.label)))
-          out.push('append: after "' + p.label + '" no other value of its kind can be added — ' + role + ': ' + (path.join(' › ') || 'home'));
+        /* ONLY WHAT NARROWS (owner, 4 Dec, superseding 3 Dec's more values of a kind): once a value of a facet is chosen, no other value of it is offered. because: site.form */
+        if (p.do === 'filter' && p.f && p.f !== 'kindLabel' && after.s.pills.some(x => x.do === 'filter' && x.f === p.f && !x.pressed))
+          out.push('narrow: after "' + p.label + '" another value of its kind is offered — ' + role + ': ' + (path.join(' › ') || 'home'));
         /* FLIP (form): a toggle tapped is the other, in its place. */
         if (p.toggle) { const t = after.s.pills.find(x => x.toggle && x.do === p.do && x.label === p.label); if (!t || t.pressed === p.pressed) out.push('flip: "' + p.label + '" did not flip on tap — ' + role + ': ' + (path.join(' › ') || 'home')); }
         const went = key(after.s) !== key(before.s) || posts.n !== n0 || (await pg.evaluate(() => location.href)) !== u0;
@@ -461,7 +463,8 @@ async function funnelRoute(brk) {
     const tap = () => pg.evaluate(() => { const bs = [...document.querySelectorAll('#s-stuff [data-do="filter"]')], b = bs.find(b => b.textContent.trim() === 'Questions') || bs.find(b => b.textContent.trim() === 'Maths') || bs.find(b => b.dataset.f !== 'kindLabel'); if (b) b.click(); return !!b; });
     const look = () => pg.evaluate(() => ({ cards: joinedOf_(kept_(stuffItemsBuild_())).filter(x => x.kind === 'question').length, check: true })); /* the things left, words or none (CI holds no library words) */
     let n = 0, l = await look();
-    for (; n < 12 && !(l.cards === 1 && l.check); n++) { if (!(await tap())) break; await new Promise(r => setTimeout(r, 1200)); l = await look(); if (process.env.WALK_LOG) console.error(await pg.evaluate(() => document.getElementById('s-stuff').textContent.slice(0, 300))); }
+    for (; n < 12 && !(l.cards === 1 && l.check); n++) { if (!(await tap())) break; await new Promise(r => setTimeout(r, 300)); /* what a tap asked for is in hand before the count (CI: a slice still coming read as 0 questions) */
+      await pg.waitForFunction(() => !!LEARN.index && Object.values(LEARN.slices).every(s => !s.coming) && !LEARN.flying.size, null, { timeout: 20000, polling: 200 }).catch(() => {}); await new Promise(r => setTimeout(r, 300)); l = await look(); if (process.env.WALK_LOG) console.error(await pg.evaluate(() => document.getElementById('s-stuff').textContent.slice(0, 300))); }
     if (!(l.cards === 1 && l.check)) out.push('funnel: ' + n + ' taps from Questions end at ' + l.cards + ' things, not one question opened (' + (await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [aria-pressed="true"]')].map(b => b.textContent.trim().slice(0, 30)).join(' › ') + ' | slices ' + Object.keys(LEARN.slices).length + ' ix ' + !!LEARN.index)) + ')');
   } finally { await pg.evaluate(() => { paint = () => {}; }).catch(() => {}); await new Promise(r => setTimeout(r, 1500)); await pg.close(); }
   return { role: 'funnel', screens: 1, out };
@@ -549,7 +552,7 @@ const BREAKS = [
   { name: 'a chosen pill among the next', kind: 'path', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="filter"]'); if (b) b.insertAdjacentHTML('beforebegin', '<button type="button" data-do="unfilter" data-i="0" aria-pressed="true">Chosen ×</button> '); }; } },
   { name: 'a × on a pill', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [aria-pressed="true"]') || document.querySelector('#s-stuff button'); if (b) b.textContent += ' ×'; }; } },
   { name: 'a tap that replaces the path', kind: 'append', js: () => { const was = DO_.filter; DO_.filter = el => { STUFF.filters.length = 0; was(el); }; } },
-  { name: 'one value of a kind only', kind: 'append', js: () => { const was = paint; paint = (...a) => { was(...a); const fs = STUFF.filters.map(f => f.field); document.querySelectorAll('#s-stuff [data-do="filter"]').forEach(b => { if (fs.includes(b.dataset.f) || (fs.length && b.dataset.f !== 'kindLabel' && STUFF.filters.some(f => f.field !== 'kindLabel'))) b.remove(); }); }; } },
+  { name: 'another value of a chosen kind offered', kind: 'narrow', js: () => { const was = paint; paint = (...a) => { was(...a); const f = STUFF.filters.filter(x => x.field !== 'kindLabel').slice(-1)[0], r = document.querySelector('#s-stuff [data-do="filter"]'); if (f && r) r.insertAdjacentHTML('afterend', '<button type="button" data-do="filter" data-f="' + f.field + '" data-v="zz-other">zz-other</button>'); }; } },
   { name: 'a nested value said raw', kind: 'raw', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">Steps: [object Object]</span>'); }; } },
   { name: 'an action in the path rows', kind: 'place', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff p.chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="submit">Book</button>'); }; } },
   { name: 'a toggle in the path rows', kind: 'place', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff p.chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" data-do="dk-did" aria-pressed="false">Water plants</button>'); }; } },

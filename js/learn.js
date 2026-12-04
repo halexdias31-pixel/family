@@ -14,7 +14,9 @@ function learnLoad_() {
   if (LEARN.asked || !f) return;
   LEARN.asked = true;
   learnGet_(f).then(ix => {
-    LEARN.index = ix || null;
+    /* AN INDEX THAT DID NOT COME IS ASKED FOR AGAIN (CI, 4 Dec: a fetch lost under load left LEARN.asked set and no index for the visit): after a wait, the next paint asks again, three times at most. because: should.now */
+    if (!ix) { if ((LEARN.missIx = (LEARN.missIx || 0) + 1) < 4) setTimeout(() => { LEARN.asked = false; paint(); }, 2000); return; }
+    LEARN.index = ix;
     const slim = (ix && ix.slim) || {};
     return Promise.all(Object.keys(slim).map(n => learnGet_(slim[n]).then(rows => { const k = libKindNamed_(n);
       if (k && Array.isArray(rows)) LEARN.books = LEARN.books.concat(rows.map(r => Object.assign({}, r, { kind: k }))); })));
