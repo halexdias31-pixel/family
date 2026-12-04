@@ -468,7 +468,7 @@
   "mail-accepted-body": "{who} is now on your account.",
   "mail-declined-body": "{who} declined the request.",
   "mail-joined-subject": "Somebody joined through you",
-  "mail-joined-body": "{who} has signed up using your code. Thank you — that is how this grows.",
+  "mail-joined-body": "{who} has signed up using your code. Thank you.",
   "mail-pin-changed-subject": "Your PIN was changed",
   "mail-pin-changed-by-body": "The PIN on your {brand} account was changed by {who}.\n\nIf you did not ask for that, reply to this message.",
   "mail-pin-changed-body": "The PIN on your {brand} account was changed.\n\nIf that was not you, reply to this message.",

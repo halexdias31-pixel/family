@@ -48,8 +48,7 @@ function learnRows_() {
 }
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
-/* A SLICE THAT DID NOT COME is not kept as empty: after a wait it is wanted again (the same lost fetch as the index's). because: should.now */
-const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return learnGet_(f).then(d => d || learnGet_(f)).then(d => { if (d) LEARN.slices[i] = d; else { LEARN.slices[i] = { rows: [] }; LEARN.miss = LEARN.miss || {}; if ((LEARN.miss[i] = (LEARN.miss[i] || 0) + 1) < 4) setTimeout(() => { delete LEARN.slices[i]; paint(); }, 4000); } return LEARN.slices[i]; }); };
+const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return learnGet_(f).then(d => d || learnGet_(f)).then(d => { LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 function learnWant_(items) {
   const ix = LEARN.index;

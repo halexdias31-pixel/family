@@ -72,7 +72,8 @@ function minorUnit_(cur) {
 }
 function money_(x, cur) { const k = Math.pow(10, minorUnit_(cur)); return Math.round((Number(x) || 0) * k) / k; }
 function fmtMoney_(n, style, c) {
-  const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency }).format(Math.abs(v));
+  const v = Number(n) || 0, m = (v < 0 ? '−' : '') + new Intl.NumberFormat(locale_(c), { style: 'currency', currency: SHARED_SETTINGS.currency, ...(Math.abs(v) % 1 ? {} : { minimumFractionDigits: 0, maximumFractionDigits: 0 }) }).format(Math.abs(v));
+  /* PENCE ONLY WHEN NOT ZERO (owner, 4 Dec): a number of money as £40, £12.50. because: should.word */
   return style === 'hour' ? m + '/h' : m;
 }
 /* THE DAYS OF THE WEEK AS THE RECORDS NAME THEM (Intl, en: keys, never on screen; fmtDay_ writes a day in the person's language): 4 Jan 1970 was a Sunday, day 3 after the epoch. because: world:standards */

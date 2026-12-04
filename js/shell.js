@@ -188,7 +188,9 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
 /* A CHIP SAYS A PROPER NAME, NEVER AN ID: among every record the viewer holds that answers this facet with this value, the one name they
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
-  return ns.length === 1 ? ns[0] : v; };
+  return ns.length === 1 ? chosenOff_(ns[0]) : v; };
+/* A PILL DOES NOT SAY AGAIN WHAT THE PATH SAYS (screen-walk mark: "Biology Paper 2" under Biology): a chosen value that begins a name is left off it. because: should.now */
+const chosenOff_ = n => STUFF.filters.reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
 /* EACH VALUE'S PROPER NAMES, read once per list and field (one pass, not one per pill: a row of three thousand papers). because: persons (noticing takes time) */
 const CHIP_NAMES_ = new WeakMap();
 const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAMES_.set(all, new Map()).get(all); if (by.has(field)) return by.get(field);
@@ -315,3 +317,8 @@ function addrRead_() { const p = new URLSearchParams(String(location.hash || '')
   p.forEach((v, k) => { if (k === '_pick') STUFF.pick = v; else if (k === '_make') STUFF.make = v; else if (k === '_me') SIGN.me = !!USER; else STUFF.filters.push({ field: k, value: v }); }); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
 document.addEventListener('DOMContentLoaded', () => { if (factless_()) return; addrRead_(); paint(); load(); });
+/* ONE TYPING BEHAVIOUR (owner, 4 Dec): every answer box is typed as written (no autocorrect, autocapitalise or spellcheck), and Enter sends its form. because: should.oneway */
+document.addEventListener('focusin', e => { const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
+  t.setAttribute('autocorrect', 'off'); t.setAttribute('autocapitalize', 'off'); t.setAttribute('autocomplete', t.getAttribute('autocomplete') || 'off'); t.spellcheck = false; });
+document.addEventListener('keydown', e => { const t = e.target; if (e.keyCode !== 13 || e.shiftKey || e.defaultPrevented || !t || t.tagName !== 'TEXTAREA' || !t.form) return; /* because: world:standards (Enter is key 13) */
+  e.preventDefault(); t.form.requestSubmit ? t.form.requestSubmit() : t.form.submit(); });
