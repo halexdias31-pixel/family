@@ -337,9 +337,9 @@ function dkReadText_(x) {
    answer. because: site.form+persons+should.still */
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part, kind and done), read from the task itself. because: site.form+persons */
 const dkFacet_ = x => { if (!dkListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? DK_CYCLE.filter(c => c <= tm).length : 0;
-  return { part: dkRep_(x) && !n ? dkSentence_(dkEverySay_(dkEvery_(x))) : n ? text_('dk-from', { at: DK_CYCLE[n - 1] }) : text_('dk-any-time'),
-    kind: text_((Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task'),
-    done: text_(LEARN.tried[learnKeyOf_(x)] ? 'done' : 'dk-to-do') }; }; /* because: site.holds+persons (each person's thing, its words and time) */
+  return { part: dkRep_(x) && !n ? dkSentence_(dkEverySay_(dkEvery_(x))) : n ? sayRaw_({ w: 'dk-from', vars: { at: DK_CYCLE[n - 1] } }) : sayRaw_({ w: 'dk-any-time' }),
+    kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }),
+    done: sayRaw_({ w: LEARN.tried[learnKeyOf_(x)] ? 'done' : 'dk-to-do' }) }; }; /* because: site.holds+persons (each person's thing, its words and time) */
 const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 /* THE KEY A TAP SAID, per task, so a no-end task stays filled after its key moves on, until tapped again. */
 const DK_HOLD = {};
