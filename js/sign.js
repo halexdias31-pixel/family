@@ -42,7 +42,7 @@ function signRow_(answering) {
      what follows from it is their own settings (paint: sign out, then their language). Once anything else is chosen it is not a next choice. because: word:choice (the site changes what it shows only as what follows from a choice), persons (notices only a few things at once) */
   const me = USER && esc(USER.handle ? '@' + USER.handle : USER.name);
   if (USER) return SIGN.me ? '<p class="sign-row"><button type="button" data-do="sign-unme" aria-pressed="true">' + me + '</button> ' + waitPill_() + '</p>' + ROW_END_ + '<p class="sign-row"><button type="button" data-do="signout">' + esc(text_('sign-out')) + '</button></p>' + ROW_END_ + langPart_()
-    : STUFF.filters.length || STUFF.pick ? '' : '<p class="sign-row"><button type="button" data-do="sign-me">' + me + '</button></p>';
+    : ''; /* the handle is a path pill (shell.js paint), never a next choice. because: site.form */
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   /* A GUEST (form: one path): the guest pill is chosen, and the next row holds the pills a person can choose. because: site.form */
   if (SIGN.step === 'guest') return '';
