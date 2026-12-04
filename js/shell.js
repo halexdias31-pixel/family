@@ -261,7 +261,7 @@ const langSet_ = l => { langPick_ = l;
 const carerKids_ = () => (USER && Array.isArray(DATA.family) ? DATA.family : []).filter(c => c.relation === 'child');
 const allowsPart_ = () => { const kids = carerKids_(); if (!kids.length) return '';
   const b = (c, how) => pill_('choice', { do: 'allow', data: { c: c.personId, how }, text: { w: 'allows-' + how, vars: { name: c.title || c.handle || '' } } });
-  const row = kids.flatMap(c => (STUFF.filters.length ? [b(c, 'only')] : []).concat((c.allows || []).length ? [b(c, 'all')] : []));
+  const row = kids.flatMap(c => (STUFF.filters.length ? [b(c, 'only')] : []).concat((c.allows || []).length ? [b(c, 'all')] : [])); /* the pills. because: site.form */
   return row.length ? pill_('row', { html: row }) : ''; };
 const allowSet_ = el => { const c = carerKids_().find(k => k.personId === el.dataset.c); if (!c) return;
   const allows = el.dataset.how === 'only' ? STUFF.filters.map(f => ({ field: f.field, value: f.value })) : [];

@@ -21,11 +21,11 @@ const say_ = v => esc(sayRaw_(v));
 /* PILL: begin */
 const PILL_IS_ = { choice: ['button'], send: ['button', { type: 'submit' }], said: ['span', { class: 'pill' }], wait: ['span', { class: ['pill', 'wait'] }], mark: ['span', { class: ['pill', 'logo'] }],
   name: ['input', { class: 'sign-box', type: 'text', autocomplete: 'username', enterkeyhint: 'go' }], lang: ['button', { class: 'lang-pick' }],
-  box: ['input', { class: 'ans-box', type: 'text' }], 'long-box': ['textarea', { class: 'ans-box' }], answer: ['div', { class: 'ans' }], key: ['div', { class: 'ans-key' }], under: ['div', { class: 'ans-fig' }], go: ['a'],
-  typed: ['input', { type: 'text' }], hidden: ['input', { type: 'hidden' }],
-  reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], list: ['ul'], item: ['li'], time: ['time'],
-  row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }],
-  draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] };
+  box: ['input', { class: 'ans-box', type: 'text' }], 'long-box': ['textarea', { class: 'ans-box' }], answer: ['div', { class: 'ans' }], key: ['div', { class: 'ans-key' }], under: ['div', { class: 'ans-fig' }], go: ['a'], /* the pills. because: site.form */
+  typed: ['input', { type: 'text' }], hidden: ['input', { type: 'hidden' }], /* the pills. because: site.form */
+  reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], list: ['ul'], item: ['li'], time: ['time'], /* the pills. because: site.form */
+  row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
+  draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
 function pill_(is, o) {
   o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);
   const a = Object.assign({}, d[0] === 'button' ? { type: 'button' } : {}, d[1] || {}, o.attrs || {});
@@ -191,7 +191,7 @@ const nameOf_ = r => r.name || r.title || r.handle || '';
 function actChips_(key, q, v) {
   const pool = ACT_POOLS_[key + ':' + q.f] || [], on = pool.find(r => String(r[q.value]) === String(v)), b = r => ({ choose: true, 'act-key': key, f: q.f, v: r ? r[q.value] : '' });
   return pill_('row', { data: { chips: q.f }, html: [pill_('hidden', { attrs: { name: q.f, value: on ? on[q.value] : '' } })]
-    .concat(on ? [pill_('choice', { data: b(null), on: true, text: nameOf_(on) })] : pool.map(r => pill_('choice', { data: b(r), text: nameOf_(r) }))) });
+    .concat(on ? [pill_('choice', { data: b(null), on: true, text: nameOf_(on) })] : pool.map(r => pill_('choice', { data: b(r), text: nameOf_(r) }))) }); /* the pills. because: site.form */
 }
 document.addEventListener('click', e => {
   const t = e.target && e.target.closest && e.target.closest('[data-choose]'), row = t && t.closest('[data-chips]'), x = t && ACT_ROWS_[t.dataset.actKey];

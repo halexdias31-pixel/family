@@ -32,9 +32,9 @@ const guestPill_ = () => (!USER && SIGN.step === 'guest' ? pill_('choice', { do:
 function signPath_() {
   if (!USER && SIGN.step === 'guest') return [waitPill_()];
   if (USER || SIGN.step !== 'pin') return null;
-  return [pill_('choice', { do: 'sign-restart', on: true, text: SIGN.who })]
+  return [pill_('choice', { do: 'sign-restart', on: true, text: SIGN.who })] /* the pills. because: site.form */
     .concat(SIGN.pin.map((x, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })), [waitPill_()],
-      SIGN.said ? [pill_('said', { text: SIGN.said })] : []);
+      SIGN.said ? [pill_('said', { text: SIGN.said })] : []); /* the pills. because: site.form */
 }
 /* THE SIGN-IN ROW AS HTML: Guest, the name box, or the PIN's keys. */
 function signRow_(answering) {

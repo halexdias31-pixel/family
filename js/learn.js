@@ -219,7 +219,7 @@ function learnAnswerPart_(x) {
   if ((!A && !H) || !t) return '';
   const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { data: { k: t }, label: { w: 'answer-place' }, hint: { fact: 'say' } }) }),
     clear = () => pill_('line', { html: pill_('choice', { do: 'answer-clear', data: { k: t }, text: { w: 'clear' } }) }),
-    given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : ''];
+    given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : '']; /* the pills. because: site.form */
   if (H) { const tr = LEARN.tried[t]; /* because: persons (a person does some things again and again) */
     return pill_('answer', { join: '', html: [pill_('line', { text: H.q })].concat(!tr ? [box(false), learnPad_(x, t), clear()] : given(tr)) }); }
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (a false thing shown makes a person know less) */
@@ -292,7 +292,7 @@ function learnKeep_(t, x) {
 function learnForget_(t) {
   if (!t || !LEARN.tried[t]) return;
   delete LEARN.tried[t]; delete LEARN.strokes[t];
-  if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: sayRaw_({ w: 'forgot-said' }), verdict: 'forgot', at: Date.now(), label: t }] }).catch(() => null);
+  if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: sayRaw_({ w: 'forgot-said' }), verdict: 'forgot', at: Date.now(), label: t }] }).catch(() => null); /* the pills. because: site.form */
   paint();
 }
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
@@ -356,7 +356,7 @@ function dkDid_(t) {
   if (!x) return;
   const p = pickKey_(x);
   if (LEARN.tried[t]) { delete DK_HOLD[p]; delete LEARN.tried[t];
-    if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: sayRaw_({ w: 'dk-did' }), verdict: 'back', at: Date.now(), label: x.title || t }] }).catch(() => null); }
+    if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: sayRaw_({ w: 'dk-did' }), verdict: 'back', at: Date.now(), label: x.title || t }] }).catch(() => null); } /* the pills. because: site.form */
   else { const said = sayRaw_({ w: 'dk-did' }); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); DK_HOLD[p] = t; }
   paint();
 }
