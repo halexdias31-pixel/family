@@ -1,7 +1,7 @@
 /* @family. — check/lib-full.js THE WHOLE LIBRARY, FOR A CHECK OR A TOOL (397).
    data/<name>.json is card metadata; data-private/<name>.json (git-ignored) holds the words. `rows`/`text` join them. */
 'use strict';
-const fs = require('fs'), path = require('path'), vm = require('vm'), cp = require('child_process');
+const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PRIVATE_DIR = path.join(ROOT, 'data-private');
 
@@ -80,7 +80,7 @@ function idOf(def, row) {
   const parts = def.id.map(c => (row && row[c] !== undefined && row[c] !== null ? String(row[c]).trim() : ''));
   return parts.every(p => p !== '') ? parts.join('#') : '';
 }
-/* WHOSE WORDS A ROW READS: its own, or, a question shown in a second set (`same_as`, js/library.js libWireQ_), the row it is.
+/* WHOSE WORDS A ROW READS: its own, or, a question shown in a second set (`same_as`, learn.js learnWire_), the row it is.
    Only for reading: a linked row holds no words of its own, so nothing is ever written or emptied under this id. */
 const wordsIdOf = (def, row) => (row && row.same_as ? String(row.same_as).trim() : idOf(def, row));
 /* THE PRIVATE FIELDS A ROW HAS, in the definition's order; null when none. A row the definition skips has none. */
@@ -223,18 +223,23 @@ function pendingTwins(rows, nameOf) {
   const mine = new Set(rows.filter(r => pending(r) && typeof r.diagram === 'string' && /^\s*<svg\b/i.test(r.diagram)).map(r => nameOf(r.diagram)));
   return { blind, listed: new Set(Array.isArray(listed) ? listed : []), mine, file: TWIN_LIST };
 }
-/* A QUESTION WEARS ITS PAPER'S CARD (owner, 17 Nov): js/library.js's libJoinPaper_ and libStripPaper_, run as they stand, by
-   kinds.json `sheet.lib.joined`. joinPaper(rows) fills each row's card from its paper's row; stripPaper(rows) takes the copies off again. */
-let PAPER = null;
-function paperFns() {
-  if (PAPER) return PAPER;
-  const src = fs.readFileSync(path.join(ROOT, 'js', 'library.js'), 'utf8');
-  const grab = n => { const m = new RegExp('^function ' + n + '\\([\\s\\S]*?\\n}\\n', 'm').exec(src); if (!m) throw new Error('js/library.js has no ' + n); return m[0]; };
-  const ctx = vm.createContext({});
-  vm.runInContext(grab('libPaperEach_') + grab('libJoinPaper_') + grab('libStripPaper_') + 'this.__P = { join: libJoinPaper_, strip: libStripPaper_ };', ctx, { filename: 'library.js (extract)' });
-  PAPER = ctx.__P;
-  return PAPER;
+/* A QUESTION WEARS ITS PAPER'S CARD (owner, 17 Nov), by kinds.json `sheet.lib.joined`: joinPaper(rows) fills each row's card from its
+   paper's row; stripPaper(rows) takes the copies off again. Only the build reads it (the site joins in learn.js learnJoin_). */
+function paperEach(rows, join, each) {
+  if (!join || !Array.isArray(join.fields) || !Array.isArray(rows)) return rows;
+  const card = new Map();
+  rows.forEach(r => { if (r && r.kind === join.from) card.set(r[join.by], r); });
+  rows.forEach(r => {
+    const c = r && r.kind !== join.from && card.get(r[join.by]);
+    if (c) join.fields.forEach(f => each(r, c, f));
+  });
+  return rows;
 }
+const PAPER = {
+  join: (rows, join) => paperEach(rows, join, (r, c, f) => { if (r[f] === null) delete r[f]; else if (r[f] === undefined && c[f] !== undefined) r[f] = c[f]; }),
+  strip: (rows, join) => paperEach(rows, join, (r, c, f) => { if (r[f] === undefined) { if (c[f] !== undefined) r[f] = null; } else if (r[f] === c[f]) delete r[f]; }),
+};
+const paperFns = () => PAPER;
 const joinPaper = rows => paperFns().join(rows, defs().files.questions.joined);
 /* A SOURCE THAT IS THE PAPER ITSELF (21 Nov): source_id is read as `source_id || paper_id`, so one equal to paper_id is not kept. */
 const dropOwnSource = rows => { rows.forEach(r => { if (r && r.source_id === r.paper_id) delete r.source_id; }); return rows; };

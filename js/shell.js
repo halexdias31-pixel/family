@@ -126,7 +126,7 @@ const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.fi
   if (!DONE_KEPT_ || DONE_KEPT_.all !== all || DONE_KEPT_.at !== JSON.stringify(STUFF.filters)) DONE_KEPT_ = { all, at: JSON.stringify(STUFF.filters), xs: kept_(all) };
   const xs = DONE_KEPT_.xs.filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && LEARN.tried[learnWire_(x)]); };
 const filterPill_ = (all, f, v) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || chipName_(all, f, v) });
-/* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, js/find-parts-numerals.js qPartName_), never a second "1" beside its question. because: should.word */
+/* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, the paper's own numbering), never a second "1" beside its question. because: should.word */
 const partName_ = (f, v) => (f.field === 'qPart' && /^\d+$/.test(String(v)) ? '.' + v
   : f.field === 'marks' && /^\d+$/.test(String(v)) ? { w: 'n-marks', vars: { n: v } } : ''); /* marks say they are marks, never a second "1" beside question 1 */ /* done filled. because: site.form */
 /* THE NEXT CHOICES (form): one row, the pills in should's order of their ends (the next narrowing choices, then the values of a chosen
