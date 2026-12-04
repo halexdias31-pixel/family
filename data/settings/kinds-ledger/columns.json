@@ -13,6 +13,7 @@
   "pin",
   "date_of_birth",
   "parent_email",
+  "said_child",
   "verified",
   "verify_token",
   "listed",

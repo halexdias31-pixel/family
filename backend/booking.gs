@@ -345,8 +345,8 @@ function lessonFlatPure_(ls) {
   agreementMoney_().forEach(k => { if (ls.agreement[k] !== undefined) o[k] = ls.agreement[k]; });
   return o;
 }
-/* the agreement's set, a child never in it (isChild_ by id). because: keeper */
-const agreementSet_ = ls => agreementSetPure_(ls, id => { const p = findPerson('', id); return !!p && isChild_(p); });
+/* the agreement's set, a child never in it, nor one not known to be an adult (moneyBarred_; its own payer is known by paying). because: keeper+persons */
+const agreementSet_ = ls => agreementSetPure_(ls, id => { const p = findPerson('', id); return !!p && (isChild_(p) || (id !== S(ls.payerId) && moneyBarred_(p))); });
 /* WHAT A VIEWER IS SENT (a child never sees a price; a child's data goes only to the child, their parents, the tutor and admins): `as` is
    'payer' | 'admin' | 'tutor' | 'learner' (an adult) | 'child'; anyone else is sent nothing (null). The per-term `paid` tick is the owner's
    private note (owner, 28 Nov): only an admin is sent it. Every copy keeps the `meet` link (the Join button). Pure. */
@@ -460,7 +460,7 @@ function lessonsOfRow_(r) {
 function lessonViewAs_(viewer, ls) {
   if (!viewer || !ls) return '';
   const id = S(viewer.person_id);
-  if (id && (id === S(ls.learnerId) || lessonAllWhoPure_(ls).indexOf(id) >= 0)) return isChild_(viewer) ? 'child' : (id === S(ls.payerId) ? 'payer' : 'learner');
+  if (id && (id === S(ls.learnerId) || lessonAllWhoPure_(ls).indexOf(id) >= 0)) return isChild_(viewer) || (id !== S(ls.payerId) && moneyBarred_(viewer)) ? 'child' : (id === S(ls.payerId) ? 'payer' : 'learner');
   if (id && id === S(ls.payerId)) return 'payer';
   if (rankAtLeast_(viewer, 'admin')) return 'admin';
   if (id && id === S(ls.tutorId)) return 'tutor';
