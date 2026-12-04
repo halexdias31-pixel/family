@@ -135,7 +135,7 @@ const CHAIN_GIVE = 0.5;
 function chainShares_(tutorId, people) {
   const byId = {};
   (people || []).forEach(p => { if (p && p.personId) byId[String(p.personId)] = p; });
-  const boss = p => !!p && String(p.role || '') === SHARED_SETTINGS.roles.ids.admin.label; // the role's label at its source (settings.json roles)
+  const boss = p => !!p && p.keeper === true; // the relation (answers for the site), never a label
   const me = byId[String(tutorId || '')];
   if (boss(me)) return { tutor: 1, managers: [], admin: 0 };
   const managers = [], seen = {};

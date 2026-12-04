@@ -614,7 +614,7 @@ function dpAdmin_(add, deep) {
         'Run makeBrandAccount with one. The row exists and cannot be logged into.');
   } else if (!whoMay_(brand, 'admin')) {
     add('nobody can sign in as it', ADMIN_NAME + ' is not an admin',
-        'Its role cell says "' + S(brand.role) + '". Every admin control is absent for it.');
+        'Its relations make it ' + rolesOf(brand).join(', ') + ', not the keeper. Every admin control is absent for it.');
   }
   const admins = read(TAB.people).rows.filter(r => whoMay_(r, 'admin') && hasPin_(r));
   if (!admins.length) {

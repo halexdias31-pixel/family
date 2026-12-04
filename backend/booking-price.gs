@@ -48,7 +48,7 @@ function priceData_() {
   const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows, venueRows = read(TAB.venues).rows;
   return {
     tutors: read(TAB.people).rows.filter(r => personDisplayName(r) && (hasRole(r, 'tutor') || whoMay_(r, 'admin')))
-      .map(r => ({ title: personDisplayName(r), personId: S(r.person_id), role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor,
+      .map(r => ({ title: personDisplayName(r), personId: S(r.person_id), role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor, keeper: whoMay_(r, 'admin'),
                    rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager),
                    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult),
                    /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */

@@ -68,5 +68,6 @@
   "picture": "kcMechPic_(item)",
   "parts": [{"text": "does", "look": "mech-does"}]
  },
- "audience": ["anyone"]
+ "audience": ["anyone"],
+ "thing": {"words": "name"}
 }

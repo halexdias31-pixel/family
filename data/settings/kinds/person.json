@@ -44,8 +44,7 @@
    "person_id"
   ],
   "kindBy": {
-   "column": "role",
-   "match": "tutor",
+   "relation": "teaches",
    "kind": "tutor"
   },
   "show": [
@@ -765,5 +764,6 @@
   }
  },
  "groups": {"because":"should","say":"THE PROFILE PAGES' FIELD GROUPS (owner, 30 Nov: once, at its source): the backend reads them as KIND_PAGES (tools/cards-gen.js); `@name` in pages is a group here, or one the code computes (photos, quals, jobs, availability, manager). phone, dob: the boxes one cell is asked in; jobParts: the four boxes of each job; handleParts: the three parts of a handle; ageOptions, sessionOptions: the ages and session hours a tutor may give; handleReserved: names that would speak for the business, never a handle.","quote":["rate_per_hour","extra_seat_rate","max_students","min_students"],"ages":["age_min","age_max"],"session":["min_hours","max_hours"],"dates":["exam_small_date","exam_big_date"],"readonly":["dbs_checked","role"],"about":["first_name","last_name","photo"],"contact":["email","phone","city","town","borough","postcode","address"],"phone":["phone_cc","phone_no"],"dob":["dob_d","dob_m","dob_y"],"jobParts":["role","where","from","to"],"handleParts":["first","virtue","nn"],"ageOptions":["4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","Adults"],"sessionOptions":["1","2","3","4","5","6"],"handleReserved":["admin","administrator","family","atfamily","office","staff","team","support","help","helpdesk","moderator","mod","owner","root","system","tutor","tutors","school","official","payments","billing","security","noreply","no_reply","contact","info"]},
- "pages": {"because":"should","tutor":{"About you":["first_name","last_name","@ages","favourite_colour"],"Contact & address":["email","phone","date_of_birth","city","town","borough","postcode","address","travel_km","travel_mode","venues_ok"],"Photos":["photo","@photos"],"Your rate and group size":["@quote","subject_mult","level_mult","@session","@manager"],"Qualifications":["@quals"],"Jobs":["@jobs"],"Availability":["@availability"]},"client":{"About you":["@about"],"Contact & address":["@contact"]},"student":{"About you":["@about","date_of_birth","@dates"],"Contact & address":["@contact"]}}
+ "pages": {"because":"should","tutor":{"About you":["first_name","last_name","@ages","favourite_colour"],"Contact & address":["email","phone","date_of_birth","city","town","borough","postcode","address","travel_km","travel_mode","venues_ok"],"Photos":["photo","@photos"],"Your rate and group size":["@quote","subject_mult","level_mult","@session","@manager"],"Qualifications":["@quals"],"Jobs":["@jobs"],"Availability":["@availability"]},"client":{"About you":["@about"],"Contact & address":["@contact"]},"student":{"About you":["@about","date_of_birth","@dates"],"Contact & address":["@contact"]}},
+ "thing": {"words": "first_name"}
 }

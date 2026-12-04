@@ -106,9 +106,11 @@ function itemIdOf_(sheet, row) {
   const parts = [].concat(sheet.id || []).map(c => S(row[c]));
   return parts.some(p => p === '') ? '' : parts.join(':');
 }
+/* A ROW'S KIND BY A RELATION OF ITS PERSON (kinds.json `kindBy.relation`, relationsOf_: one who teaches is a tutor), never a label. because: persons */
+const kindByHolds_ = (b, row) => !!b && (b.relation ? !!relationsOf_(row)[b.relation] : norm(row[b.column]).indexOf(b.match) !== -1);
 function itemKindOf_(kind, sheet, row) {
   const b = sheet.kindBy;
-  return b && norm(row[b.column]).indexOf(b.match) !== -1 ? b.kind : kind;
+  return kindByHolds_(b, row) ? b.kind : kind;
 }
 /* A BLOB KIND (the library) keeps its JSON in six chunks, as lib_* always did. */
 function itemBlob_(row, pre) {
@@ -181,6 +183,9 @@ function itemWrite_(body, v) {
     }
   }
   /* A NEW ITEM OF A KIND WITH AN OWNER, NONE NAMED, IS ITS WRITER'S (the archive, owner 27 Nov): the store form never asks whose it is. */
+  /* THE ONE THING SHAPE (owner, 4 Dec; fact `site`): a new row is stored with its words (its kind's `thing.words`, tools/lib/thing.js). because: site.holds */
+  const words = (spec.thing || {}).words;
+  if (!have && words && t.headers.indexOf(words) !== -1 && !S(given[words])) return { error: text_('err-needs-words'), why: 'words' };
   const own = (spec.sheet.owner || [])[0];
   if (own && !have && v.id && !S(given[own])) given = Object.assign({}, given, { [own]: v.id });
   const hidden = itemHidden_(spec, v);
