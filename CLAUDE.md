@@ -4,7 +4,6 @@ A tutoring business's site: a static front end on GitHub Pages (https://atfamily
 
 - **One core.** The front end is `js/` (store, sign, shell, access, view, core): one loader, one row, one pill, one save. Each kind (question, task, library, person, place, lesson) adds only its extras on top. The rest of `js/` is what `backend/files.json` serves.
 - **One settings file.** Values the site and backend share live in `data/settings/settings.json`; the build copies them into `js/core.js` and `backend/constants.gs`. Edit the json, never the copies.
-- **Principles.** `docs/principles.md` is a short guidance note (privacy, no prices to children, marking by code only, fewest steps). Nothing checks it.
 - **Generated files** are built on deploy; locally run `node tools/build.js --fast` when you need them. Never commit them.
 
 ## Shipping
