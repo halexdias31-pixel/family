@@ -419,7 +419,7 @@ function itemTick_(t) {
   const x = t && stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
   if (!x) return;
   const p = pickKey_(x), said = sayRaw_({ w: 'dk-did' }), was = LEARN.tried[t], held = TICK_HOLD[p];
-  const o = { again: () => itemTick_(t), undo: () => { if (was) { LEARN.tried[t] = was; TICK_HOLD[p] = held; } else { delete LEARN.tried[t]; delete TICK_HOLD[p]; } } };
+  const o = { again: () => itemTick_(t), back: () => itemTick_(t), undo: () => { if (was) { LEARN.tried[t] = was; TICK_HOLD[p] = held; } else { delete LEARN.tried[t]; delete TICK_HOLD[p]; } } };
   if (was) { delete TICK_HOLD[p]; delete LEARN.tried[t]; done_(t, itemCore_(x).name || t, said, 'back', o); }
   else { LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; TICK_HOLD[p] = t; learnKeep_(t, x, o); }
   paint();

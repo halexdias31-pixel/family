@@ -11,7 +11,10 @@ const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSO
    STORE.said, so the screen stays as it was and the reply pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
    copy is kept). (pills) because: site.form */
 const STORE = { said: null };
-const get_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = typeof navigator === 'object' && navigator.onLine === false ? { w: 'no-connection' } : { w: 'not-loaded' }; return null; });
+/* ONE ERROR EVERYWHERE (owner, 4 Dec): any request that fails says "No connection · tap to retry"; a file read again is asked again on the tap, and
+   the screen drawn again with what came. because: should.now (fewest things: one error, one way out) */
+const get_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
+  if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d && typeof paint === 'function') paint(); }); return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a thing. */
 const keep_ = (k, v) => { DATA[k] = v; return v; };
 /* MAY THIS ROLE DO IT: its permissions row, else admin only. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
@@ -36,12 +39,14 @@ const WAIT = { n: 0, asked: false, due: false, since: 0 }; /* the dots only afte
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
 /* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
-const waitPill_ = () => (WAIT.n && Date.now() - WAIT.since >= 500) || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
+const waitPill_ = () => (WAIT.n && Date.now() - WAIT.since >= 500) || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : SAVE.undo && Date.now() < SAVE.until ? pill_('choice', { do: 'undo', text: { w: 'done-undo' } }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
 /* A TAP SHOWS AT ONCE, SAVED BEHIND IT (owner, 4 Dec): the screen changes on the tap and the save runs after; a save that fails puts the screen
-   back (undo) and the one reply pill says "Didn't save · tap to retry", which runs the tap again (again). because: should.now+world (change takes time) */
-const SAVE = { again: null };
-const saved_ = (p, o = {}) => Promise.resolve(p).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
-  .catch(() => { if (o.undo) o.undo(); SAVE.again = o.again || null; STORE.said = { w: 'didnt-save' }; waitPaint_(); return null; });
+   back (undo) and the one reply pill says "No connection · tap to retry", which runs the tap again (again). FOR FIVE SECONDS AFTER (owner, 4 Dec)
+   the one reply pill is "Done · Undo", which takes the tap back (back). because: should.now+world (change takes time) */
+const SAVE = { again: null, undo: null, until: 0 };
+const saved_ = (p, o = {}) => { if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + 5000; setTimeout(waitPaint_, 5050); }
+  return Promise.resolve(p).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
+  .catch(() => { if (o.undo) o.undo(); if (SAVE.undo === o.back) SAVE.undo = null; SAVE.again = o.again || null; STORE.said = { w: 'no-connection-retry' }; waitPaint_(); return null; }); };
 function api(body) {
   if (!WAIT.asked) return apiSend_(body);
   if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; waitPaint_(); setTimeout(waitPaint_, 500);
