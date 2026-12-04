@@ -104,7 +104,7 @@
   },
   {
    "id": "dfe.ma.n.prop.powers",
-   "name": "use positive integer powers and associated realroots (square, cube and higher), recognise powers of 2, 3, 4, 5; estimate powers and roots of any given positive number",
+   "name": "use positive integer powers and associated real roots (square, cube and higher), recognise powers of 2, 3, 4, 5; estimate powers and roots of any given positive number",
    "parent": "dfe.ma.n.place",
    "levels": [
     "GCSE Foundation",
@@ -119,7 +119,7 @@
   },
   {
    "id": "dfe.ma.n.prop.indices",
-   "name": "calculate with roots, and with integer andfractional indices",
+   "name": "calculate with roots, and with integer and fractional indices",
    "parent": "dfe.ma.n.place",
    "levels": [
     "GCSE Foundation",
@@ -149,7 +149,7 @@
   },
   {
    "id": "dfe.ma.n.prop.stdform",
-   "name": "calculate with and interpret standard form A x 10, where 1 ≤ A < 10 and n is an integer.",
+   "name": "calculate with and interpret standard form A x 10ⁿ, where 1 ≤ A < 10 and n is an integer.",
    "parent": "dfe.ma.n.place",
    "levels": [
     "GCSE Foundation",
@@ -276,7 +276,7 @@
   },
   {
    "id": "dfe.ma.n.acc.n16",
-   "name": "apply and interpret limits of accuracy,includingupper and lower bounds",
+   "name": "apply and interpret limits of accuracy,including upper and lower bounds",
    "parent": "dfe.ma.n.acc",
    "levels": [
     "GCSE Foundation",
@@ -351,7 +351,7 @@
   },
   {
    "id": "dfe.ma.a.expr.a3",
-   "name": "understand and use the concepts and vocabulary of expressions, equations, formulae, identitiesinequalities, terms and factors",
+   "name": "understand and use the concepts and vocabulary of expressions, equations, formulae, identities inequalities, terms and factors",
    "parent": "dfe.ma.a.expr",
    "levels": [
     "GCSE Foundation",
@@ -366,7 +366,7 @@
   },
   {
    "id": "dfe.ma.a.expr.algfrac",
-   "name": "simplify and manipulate algebraic expressions (including those involving surds andalgebraic fractions) by: collecting like terms multiplying a single term over a bracket taking out common factors expanding products of two or more binomials factorising quadratic expressions of the form x + bx + c, including the difference of two squares; factorising quadratic expressions of the form axbx c++ simplifyingexpressions involving sums, products and powers, including the laws of indices",
+   "name": "simplify and manipulate algebraic expressions (including those involving surds and algebraic fractions) by: collecting like terms multiplying a single term over a bracket taking out common factors expanding products of two or more binomials factorising quadratic expressions of the form x + bx + c, including the difference of two squares; factorising quadratic expressions of the form ax bx c++ simplifying expressions involving sums, products and powers, including the laws of indices",
    "parent": "dfe.ma.a.expr",
    "levels": [
     "GCSE Foundation",
@@ -526,7 +526,7 @@
   },
   {
    "id": "dfe.ma.a.graph.real",
-   "name": "plot and interpret graphs(includingreciprocal graphs and exponential graphs) and graphs of non-standard functions in real contexts, to find approximate solutions to problems such as simple kinematic problems involving distance, speed and acceleration",
+   "name": "plot and interpret graphs (including reciprocal graphs and exponential graphs) and graphs of non-standard functions in real contexts, to find approximate solutions to problems such as simple kinematic problems involving distance, speed and acceleration",
    "parent": "dfe.ma.a.graph",
    "levels": [
     "GCSE Foundation",
@@ -595,7 +595,7 @@
   },
   {
    "id": "dfe.ma.a.solve.quad",
-   "name": "solvequadratic equations (including those that require rearrangement) algebraicallyby factorising, by completing the square and by using the quadratic formula;find approximate solutions using a graph",
+   "name": "solve quadratic equations (including those that require rearrangement) algebraically by factorising, by completing the square and by using the quadratic formula;find approximate solutions using a graph",
    "parent": "dfe.ma.a.solve",
    "levels": [
     "GCSE Foundation",
@@ -920,7 +920,7 @@
   },
   {
    "id": "dfe.ma.r.r13",
-   "name": "understand that X is inversely proportional to Y is equivalent to X is proportional to Y ; construct and interpret equations that describe direct andinverse proportion",
+   "name": "understand that X is inversely proportional to Y is equivalent to X is proportional to Y ; construct and interpret equations that describe direct and inverse proportion",
    "parent": "dfe.ma.r",
    "levels": [
     "GCSE Foundation",
@@ -935,7 +935,7 @@
   },
   {
    "id": "dfe.ma.r.prop.rate",
-   "name": "interpret the gradient of a straight line graph as a rate of change; recognise and interpret graphs that illustrate direct andinverse proportion",
+   "name": "interpret the gradient of a straight line graph as a rate of change; recognise and interpret graphs that illustrate direct and inverse proportion",
    "parent": "dfe.ma.r",
    "levels": [
     "GCSE Foundation",
@@ -1080,7 +1080,7 @@
   },
   {
    "id": "dfe.ma.g.shape.reason",
-   "name": "apply angle facts, triangle congruence, similarity and properties of quadrilaterals to conjecture and derive results about angles and sides, including Pythagoras’ Theoremand the fact that the base angles of an isosceles triangle are equal, and use known results to obtain simple proofs",
+   "name": "apply angle facts, triangle congruence, similarity and properties of quadrilaterals to conjecture and derive results about angles and sides, including Pythagoras’ Theorem and the fact that the base angles of an isosceles triangle are equal, and use known results to obtain simple proofs",
    "parent": "dfe.ma.g.angle",
    "levels": [
     "GCSE Foundation",
@@ -1183,7 +1183,7 @@
   },
   {
    "id": "dfe.ma.g.shape.plans",
-   "name": "construct andinterpret plans and elevations of 3D shapes.",
+   "name": "construct and interpret plans and elevations of 3D shapes.",
    "parent": "dfe.ma.g.angle",
    "levels": [
     "GCSE Foundation",
@@ -1299,7 +1299,7 @@
   },
   {
    "id": "dfe.ma.g.mens.pythag",
-   "name": "know the formulae for: Pythagoras’ theorem, a + b = c, and the trigonometric ratios, sinθ = opposite hypotenuse , cosθ= adjacent hypotenuse and tanθ= opposite adjacent ; apply them to find angles and lengths in right-angled triangles and, where possible, general triangles in two andthree dimensional figures",
+   "name": "know the formulae for: Pythagoras’ theorem, a + b = c, and the trigonometric ratios, sinθ = opposite hypotenuse , cosθ= adjacent hypotenuse and tanθ= opposite adjacent ; apply them to find angles and lengths in right-angled triangles and, where possible, general triangles in two and three dimensional figures",
    "parent": "dfe.ma.g.mens",
    "levels": [
     "GCSE Foundation",
@@ -1314,7 +1314,7 @@
   },
   {
    "id": "dfe.ma.g.mens.exact",
-   "name": "know the exact values of sinθ and cosθ for θ = 0, 30, 45 , 60 and 90; know the exact value of tanθ for θ = 0, 30, 45and 60",
+   "name": "know the exact values of sinθ and cosθ for θ = 0⁰, 30⁰, 45⁰ , 60⁰ and 90⁰; know the exact value of tanθ for θ = 0⁰, 30⁰, 45⁰ and 60⁰",
    "parent": "dfe.ma.g.mens",
    "levels": [
     "GCSE Foundation",
@@ -1329,7 +1329,7 @@
   },
   {
    "id": "dfe.ma.g.mens.sinecos",
-   "name": "know and apply the sine rule, sinsinsin abc ABC ==, and cosine rule, 2 cosab cbcA=+−, to find unknown lengths and angles",
+   "name": "know and apply the sine rule, sin sin sin abc ABC ==, and cosine rule, 2 cosab cbcA=+−, to find unknown lengths and angles",
    "parent": "dfe.ma.g.mens",
    "levels": [
     "GCSE Higher"
@@ -1383,7 +1383,7 @@
   },
   {
    "id": "dfe.ma.g.vec.g25",
-   "name": "apply addition and subtraction of vectors, multiplication of vectors by a scalar, and diagrammatic and column representations of vectors; use vectors toconstruct geometric arguments and proofs",
+   "name": "apply addition and subtraction of vectors, multiplication of vectors by a scalar, and diagrammatic and column representations of vectors; use vectors to construct geometric arguments and proofs",
    "parent": "dfe.ma.g.vec",
    "levels": [
     "GCSE Foundation",
@@ -2578,7 +2578,7 @@
   },
   {
    "id": "dfe.ma.n.frac.parts.s3",
-   "name": "recognise, find, name and write fractions , , and of a length, shape, set of objects or quantity",
+   "name": "recognise, find, name and write fractions 1/3, 1/4, 2/4 and 3/4 of a length, shape, set of objects or quantity",
    "parent": "dfe.ma.n.frac.parts",
    "levels": [
     "KS1"
@@ -2592,7 +2592,7 @@
   },
   {
    "id": "dfe.ma.n.frac.parts.s4",
-   "name": "write simple fractions for example, of 6 = 3 and recognise the equivalence of and .",
+   "name": "write simple fractions for example, 1/2 of 6 = 3 and recognise the equivalence of 2/4 and 1/2.",
    "parent": "dfe.ma.n.frac.parts",
    "levels": [
     "KS1"
@@ -3128,7 +3128,7 @@
   },
   {
    "id": "dfe.ma.n.frac.parts.s9",
-   "name": "add and subtract fractions with the same denominator within one whole [for example, + = ]",
+   "name": "add and subtract fractions with the same denominator within one whole [for example, 5/7 + 1/7 = 6/7]",
    "parent": "dfe.ma.n.frac.parts",
    "levels": [
     "KS2"
@@ -3657,7 +3657,7 @@
   },
   {
    "id": "dfe.ma.x.number-fractions-including-decim.s6",
-   "name": "recognise and write decimal equivalents to , ,",
+   "name": "recognise and write decimal equivalents to 1/4, 1/2, 3/4",
    "parent": "dfe.ma.x.number-fractions-including-decim",
    "levels": [
     "KS2"
@@ -4274,7 +4274,7 @@
   },
   {
    "id": "dfe.ma.n.calc.decimals.s3",
-   "name": "recognise mixed numbers and improper fractions and convert from one form to the other and write mathematical statements > 1 as a mixed number [for example, + = = 1]",
+   "name": "recognise mixed numbers and improper fractions and convert from one form to the other and write mathematical statements > 1 as a mixed number [for example, 2/5 + 4/5 = 6/5 = 1 1/5]",
    "parent": "dfe.ma.n.calc.decimals",
    "levels": [
     "KS2"
@@ -4400,7 +4400,7 @@
   },
   {
    "id": "dfe.ma.n.calc.decimals.s12",
-   "name": "solve problems which require knowing percentage and decimal equivalents of , , , , and those fractions with a denominator of a multiple of 10 or 25.",
+   "name": "solve problems which require knowing percentage and decimal equivalents of 1/2, 1/4, 1/5 , 2/5, 4/5 and those fractions with a denominator of a multiple of 10 or 25.",
    "parent": "dfe.ma.n.calc.decimals",
    "levels": [
     "KS2"
@@ -4582,7 +4582,7 @@
   },
   {
    "id": "dfe.ma.g.shape.2d.s21",
-   "name": "angles at a point on a straight line and a turn (total 180)",
+   "name": "angles at a point on a straight line and 1/2 a turn (total 180)",
    "parent": "dfe.ma.g.shape.2d",
    "levels": [
     "KS2"
@@ -4915,7 +4915,7 @@
   },
   {
    "id": "dfe.ma.n.calc.decimals.s16",
-   "name": "multiply simple pairs of proper fractions, writing the answer in its simplest form [for example, × = ]",
+   "name": "multiply simple pairs of proper fractions, writing the answer in its simplest form [for example, 1/4 × 1/2= 1/8]",
    "parent": "dfe.ma.n.calc.decimals",
    "levels": [
     "KS2"
@@ -4929,7 +4929,7 @@
   },
   {
    "id": "dfe.ma.n.calc.decimals.s17",
-   "name": "divide proper fractions by whole numbers [for example, ÷ 2 = ]",
+   "name": "divide proper fractions by whole numbers [for example, 1/3 ÷ 2 = 1/6]",
    "parent": "dfe.ma.n.calc.decimals",
    "levels": [
     "KS2"
@@ -4943,7 +4943,7 @@
   },
   {
    "id": "dfe.ma.n.calc.decimals.s18",
-   "name": "associate a fraction with division and calculate decimal fraction equivalents [for example, 0.375] for a simple fraction [for example, ]",
+   "name": "associate a fraction with division and calculate decimal fraction equivalents [for example, 0.375] for a simple fraction [for example, 3/8]",
    "parent": "dfe.ma.n.calc.decimals",
    "levels": [
     "KS2"
@@ -5430,7 +5430,7 @@
   },
   {
    "id": "dfe.ma.n.s4",
-   "name": "use the four operations, including formal written methods, applied to integers, decimals, proper and improperfractions, and mixed numbers, all both positive and negative",
+   "name": "use the four operations, including formal written methods, applied to integers, decimals, proper and improper fractions, and mixed numbers, all both positive and negative",
    "parent": "dfe.ma.n",
    "levels": [
     "KS3"
@@ -5486,7 +5486,7 @@
   },
   {
    "id": "dfe.ma.n.s8",
-   "name": "interpret and compare numbers in standard form A x 101≤A<10, where n is a positive or negative integer or zero",
+   "name": "interpret and compare numbers in standard form A x 10ⁿ 1≤A<10, where n is a positive or negative integer or zero",
    "parent": "dfe.ma.n",
    "levels": [
     "KS3"
@@ -5500,7 +5500,7 @@
   },
   {
    "id": "dfe.ma.n.s9",
-   "name": "work interchangeably with terminating decimals and their corresponding fractions (such as 3.5 and or 0.375 and )",
+   "name": "work interchangeably with terminating decimals and their corresponding fractions (such as 3.5 and 7/2 or 0.375 and 3/8)",
    "parent": "dfe.ma.n",
    "levels": [
     "KS3"
@@ -5542,7 +5542,7 @@
   },
   {
    "id": "dfe.ma.n.s12",
-   "name": "use standard units ofmass, length, time, money and other measures, including with decimal quantities",
+   "name": "use standard units of mass, length, time, money and other measures, including with decimal quantities",
    "parent": "dfe.ma.n",
    "levels": [
     "KS3"
@@ -6228,7 +6228,7 @@
   },
   {
    "id": "dfe.ma.g.s9",
-   "name": "identify and construct congruent triangles, and construct similar shapes by enlargement,with and without coordinategrids",
+   "name": "identify and construct congruent triangles, and construct similar shapes by enlargement,with and without coordinate grids",
    "parent": "dfe.ma.g",
    "levels": [
     "KS3"

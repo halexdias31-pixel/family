@@ -37,6 +37,8 @@
              surface (answer); no ids, no price, nothing moves after settle                         because: should.private+persons
      parts   as a child, one question of every kind (text, svg figure, image in its words and as its figure, shared words over parts, table,
              choices, mark scheme): each image, svg and block of words once (twice); the parts in the paper's order (order)   because: site.form
+   set       as the child and as the carer, every record on the home is in their set (of a kind open to all, or about a person they are,
+             look after or are taught by); the fixture is sent to each as the backend sends it              because: should.private
    place     on every screen, no action (a submit, a new record) or toggle (dk-did, lang) pill in the path or next-choice rows; every
              toggle tapped flips (flip)                                                             because: site.form
    `--prove` breaks the page each way and fails unless each break is caught. Run by checks.yml. */
@@ -136,6 +138,8 @@ const key = s => JSON.stringify([s.text, s.pills.map(p => p.label + (p.pressed ?
 /* ids as the data spells them: P-1MA1-1705-1H, PL-…, L…-S…, person ids P001 / P-E1, long hex */
 const ID = /^(P|PL|Q)-[A-Z0-9]+(-[A-Z0-9]+)+$|^L[A-Z0-9-]*-S\d+$|^P-?E?\d{1,4}$|^[0-9a-f]{12,}$|^[A-Z]{1,3}\d*-\d{3,}/;
 const RAW = /\[object |undefined|null|^\{|^\[/;
+/* A UNIT SAID AS A KEY'S WORD ("Size gb: 1.90"): a field ending in a settings.json `units` word is said through its unit, never named by it. */
+const UNIT_KEY = new RegExp('\\w\\s+(' + Object.keys(require('../data/settings/settings.json').units.value).join('|') + ')\\s*:', 'i');
 const MORE = /^(more|show more|see more|next page|previous page|page \d+|load more)$/i;
 /* ONE FORMAT (owner, 3 Dec): a date or time on screen is written only by the shared Intl writers (js/shared-country.js fmtWhen_, fmtTime_,
    fmtDmy_), never as stored (2026-12-03), a four-digit-year slash date or a 12-hour clock. because: persons+world:cldr */
@@ -148,7 +152,7 @@ function judge(role, s, path, out) {
   s.pills.concat(s.heads.map(label => ({ label }))).forEach(p => { if (ID.test(p.label)) bad('id', '"' + p.label + '"'); });
   const rows = {}; s.pills.forEach(p => (rows[p.row] = rows[p.row] || []).push(p.label));
   Object.values(rows).forEach(ls => { const seen = new Set(); ls.forEach(l => { if (l && seen.has(l)) bad('twin', '"' + l + '" twice in one row'); seen.add(l); }); });
-  (s.said || []).forEach(l => { if ([l, l.replace(/^[^:]*:\s*/, '')].some(t => RAW.test(t))) bad('raw', '"' + l + '"'); });
+  (s.said || []).forEach(l => { if ([l, l.replace(/^[^:]*:\s*/, '')].some(t => RAW.test(t)) || UNIT_KEY.test(l)) bad('raw', '"' + l + '"'); });
   s.fewest.forEach(t => bad('fewest', t));
   [...new Set(s.form)].forEach(m => bad('form', m));
   [...new Set(s.icons || [])].forEach(m => bad('icon', '"' + m + '"')); (s.mark || []).forEach(m => bad('mark', m));
@@ -178,6 +182,18 @@ async function settle(pg, posts, quick) {
   return { s: await pg.evaluate(look), moved: false };
 }
 
+/* IN THEIR SET (should: what is known about a person, and what they make, is shown only to them, those who look after them, those who teach
+   them, and the keeper): as the child and as the carer, every record the home holds is of a kind open to anyone or to the signed in, or is
+   about a person in the viewer's set by a relation its kind names (tools/lib/site-browser.js REACH, backend items.gs itemMaySee_). */
+function inSet(role, recs) {
+  const s = require('fs').readFileSync(require('path').join(__dirname, '..', 'js/kinds.js'), 'utf8'), a = s.indexOf('{');
+  const K = JSON.parse(s.slice(a, s.indexOf('\n', a)).replace(/;\s*$/, '')).kinds, me = SB.USERS[ROLES[role]].personId, reach = SB.REACH[me] || {};
+  return recs.filter(({ kind, row }) => { const k = K[kind] || {}, who = String((k.see || {}).who || 'admin').split(',').map(w => w.trim().toLowerCase());
+    if (who.indexOf('anyone') !== -1 || who.indexOf('signedin') !== -1) return false;
+    const ids = [].concat(...[].concat((k.sheet || {}).owner || [], 'person_id', 'learner_id').map(c => String(row[c] == null ? '' : row[c]).split(',').map(x => x.trim()))).filter(Boolean);
+    return !ids.some(id => (reach[id] || []).some(h => who.indexOf(h) !== -1)); })
+    .map(({ kind, row }) => 'set: a ' + kind + ' record (' + (row.id || row.person_id || '?') + ') outside the ' + role + '\'s set — ' + role + ': home');
+}
 async function walkRole(role, brk) {
   const out = [], posts = { n: 0 };
   const pg = await SB.open({ as: ROLES[role], ready: role === 'guest' ? () => typeof paint === 'function' && !!document.getElementById('s-stuff') && typeof DATA !== 'undefined' : undefined,
@@ -186,6 +202,7 @@ async function walkRole(role, brk) {
   try {
     await pg.evaluate(WORK); await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
     if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
+    if (role === 'child' || role === 'carer') out.push(...inSet(role, await pg.evaluate(() => stuffItemsBuild_().map(x => ({ kind: x.kind, row: x })))));
     await pg.evaluate(() => { const b = document.getElementById('banner'); if (b) b.classList.add('hidden'); });
     const restore = st => pg.evaluate(st => { STUFF.filters.splice(0, STUFF.filters.length, ...st.f); STUFF.pick = st.p; STUFF.say = st.say; STUFF.make = st.m; SIGN.me = st.me; SIGN.step = st.step; paint(); }, st);
     const state = () => pg.evaluate(() => ({ f: STUFF.filters.map(x => Object.assign({}, x)), p: STUFF.pick, say: STUFF.say || '', m: STUFF.make, me: !!SIGN.me, step: SIGN.step || '' }));
@@ -541,6 +558,9 @@ const BREAKS = [
   { name: 'a toggle in the path rows', kind: 'place', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff p.chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" data-do="dk-did" aria-pressed="false">Water plants</button>'); }; } },
   { name: 'an icon', kind: 'icon', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>\u2713 done</p>'); }; } },
   { name: 'the mark a picture', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#s-stuff .logo'); if (t) t.outerHTML = '<img class="logo" src="icon.png" alt="@family.">'; }; } },
+  { name: 'the keeper\'s profile to a child', kind: 'set', role: 'child', js: () => { DATA.people = (DATA.people || []).concat({ person_id: 'P001', role: 'admin', full_name: 'Test Admin' }); paint(); } },
+  { name: 'the keeper\'s profile to a carer', kind: 'set', role: 'carer', js: () => { DATA.people = (DATA.people || []).concat({ person_id: 'P001', role: 'admin', full_name: 'Test Admin' }); paint(); } },
+  { name: 'a unit said as a key', kind: 'raw', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">Size gb: 1.90</span>'); }; } },
   { name: 'a second "@f." root', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#topbar .logo'); if (t) t.hidden = false, t.classList.remove('hidden'); }; } },
   { name: 'a pill that repeats the site\'s name', kind: 'mark', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="filter"]'); if (b) b.textContent = '@family GCSE Foundation, ' + b.textContent; }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
