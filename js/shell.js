@@ -256,7 +256,8 @@ function paint() {
   const parts = busy ? [] : (picked ? [card_(picked, [], false, true), ROW_END_] : [])
     .concat(!picked && listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(picked || coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
-    .concat(picked || coming ? [] : shown.map(x => card_(x, same, false, false, shown.length === 1)));
+    /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
+    .concat(picked || coming || STUFF.make ? [] : shown.map(x => card_(x, same, false, false, shown.length === 1)));
   const html = screen_(path, row, parts); /* choices:panes */
   if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
 }
