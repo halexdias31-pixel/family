@@ -13,7 +13,8 @@
     "data": {
       "data/settings/subjects-register.json": "tools/subjects.js",
       "data/spec/*.json": "tools/spec-tree.js",
-      "data/settings/curriculum/uk/sources/manifest.json": "fixed: each published curriculum document is a fixed edition"
+      "data/settings/curriculum/uk/sources/manifest.json": "fixed: each published curriculum document is a fixed edition",
+      "data/settings/curriculum/uk/sources/*.tsv": "fixed: each published curriculum document is a fixed edition, as tools/spec-read.js read it"
     }
   },
   "world:nts": {
@@ -141,7 +142,13 @@
       "data/word-freq.json": "fixed: counted from the fixed editions above (tools/word-freq.js)",
       "data/settings/content.json": "fixed: the importer's list of editions",
       "data/texts/*/*.json": "fixed: a published edition never changes",
-      "data/hymns/*.json": "fixed: hymnals printed before 1929, as Project Gutenberg transcribed them (data/hymns/LICENSE)"
+      "data/hymns/*.json": "fixed: hymnals printed before 1929, as Project Gutenberg transcribed them (data/hymns/LICENSE)",
+      "data/hymns/LICENSE": "fixed: the record of the editions above",
+      "data/orthodox/LICENSE": "fixed: the record of the editions above",
+      "data/pdtexts/LICENSE": "fixed: the record of the editions above",
+      "data/texts/LICENSE": "fixed: the record of the editions above",
+      "data/works/LICENSE": "fixed: the record of the editions above",
+      "data/texts/index.json": "fixed: the contents of the editions above"
     }
   },
   "world:mark-schemes": {
@@ -165,7 +172,9 @@
     "source": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/hadith/LICENSE",
     "licence": "The Unlicense (texts public domain by age)",
     "data": {
-      "data/hadith/*/*.json": "fixed: a published edition never changes"
+      "data/hadith/*/*.json": "fixed: a published edition never changes",
+      "data/hadith/LICENSE": "fixed: the record of the editions above",
+      "data/hadith/index.json": "fixed: the contents of the edition above"
     }
   },
   "world:tanzil": {
@@ -173,7 +182,8 @@
     "source": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/quran/LICENSE",
     "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
     "data": {
-      "data/quran/*.json": "fixed: Tanzil allows only verbatim copies, so the text never changes here"
+      "data/quran/*.json": "fixed: Tanzil allows only verbatim copies, so the text never changes here",
+      "data/quran/LICENSE": "fixed: the record of the editions above"
     }
   },
   "world:sefaria": {
@@ -181,7 +191,9 @@
     "source": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/talmud/LICENSE",
     "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
     "data": {
-      "data/talmud/*/*.json": "fixed: a published edition never changes"
+      "data/talmud/*/*.json": "fixed: a published edition never changes",
+      "data/talmud/LICENSE": "fixed: the record of the editions above",
+      "data/talmud/index.json": "fixed: the contents of the edition above"
     }
   },
   "world:commons": {
@@ -200,6 +212,80 @@
     "licence": "facts only; no LEGO text or image copied",
     "data": {
       "data/lego-sets.json": "fixed: a set's published specification never changes"
+    }
+  },
+  "made:tools": {
+    "says": "WHERE EACH MADE FILE IS FROM (owner, 4 Dec): the files the site's own tools write from the facts, each named once with its generator; tools/checks/rebuild.js reads only these cards and the world: ones.",
+    "data": {
+      "data/facts.json": "tools/content.js",
+      "data/inserts.json": "tools/content.js",
+      "data/textbooks.json": "tools/content.js",
+      "data/gen/*.json": "tools/gen-questions.js",
+      "data/questions.json": "tools/gen-questions.js",
+      "data/question-status.json": "tools/question-render.js",
+      "data/question-render.json": "tools/question-render.js",
+      "data/question-render-page.json": "tools/question-render.js",
+      "data/diagrams/*": "tools/diagram_png.js",
+      "data/specs.json": "tools/spec-links.js",
+      "data/chemistry/*.json": "fixed: IUPAC and the published tables named on each row",
+      "data/settings/views/*.json": "tools/concept-web.js",
+      "data/settings/english-words.json": "tools/english-words.js",
+      "data/settings/qgen-english.json": "tools/english-words.js",
+      "data/settings/qgen-facts.json": "tools/spec-facts.js",
+      "data/settings/qgen-derived.json": "tools/spec-formulas.js",
+      "data/settings/qgen-ranges.json": "tools/qgen-ranges.js",
+      "data/settings/curriculum/*/headings.json": "tools/spec-tree.js",
+      "data/settings/curriculum/*/sources/tree-*.json": "tools/spec-tree.js",
+      "data/settings/curriculum/uk/english.json": "tools/spec-tree.js",
+      "data/settings/curriculum/uk/maths.json": "tools/spec-tree.js",
+      "data/settings/curriculum/uk/science.json": "tools/spec-tree.js",
+      "data/settings/curriculum/england/chain.json": "tools/country-papers.js",
+      "data/settings/curriculum/uk/sources/english-extract-lengths.json": "tools/english-lengths.py",
+      "data/settings/gallery-approved.json": "tools/gallery.js",
+      "data/settings/choices.json": "backend: the keeper settles each choice in the app"
+    }
+  },
+  "made:keeper": {
+    "says": "HAND-MADE BY THE KEEPER (owner, 4 Dec): the files only a person can give (the kinds of things, the settings, the premises and hand definitions), each named once; nothing else is hand-made.",
+    "data": {
+      "data/.gitignore": "keeper",
+      "data/machine/.gitignore": "keeper",
+      "data/settings/.gitignore": "keeper",
+      "data/settings/README.md": "keeper",
+      "data/settings/kinds/*.json": "keeper",
+      "data/settings/kinds-*/*.json": "keeper",
+      "data/settings/kinds.json": "keeper",
+      "data/settings/roles.js": "keeper",
+      "data/settings/axioms.json": "keeper",
+      "data/settings/sources.json": "keeper",
+      "data/settings/settings.json": "keeper",
+      "data/settings/words.json": "keeper",
+      "data/settings/labels.json": "keeper",
+      "data/settings/brand.json": "keeper",
+      "data/settings/confusables.json": "keeper",
+      "data/settings/countries.json": "keeper",
+      "data/settings/default-pictures.json": "keeper",
+      "data/settings/definitions-*.json": "keeper",
+      "data/settings/premises.json": "keeper",
+      "data/settings/expected-papers.json": "keeper",
+      "data/settings/idea-places.json": "keeper",
+      "data/settings/newspaper.json": "keeper",
+      "data/settings/one-place.json": "keeper",
+      "data/settings/qgen.json": "keeper",
+      "data/settings/question-ideas.json": "keeper",
+      "data/settings/question-aliases.json": "keeper",
+      "data/settings/screens-moved.json": "keeper",
+      "data/settings/spotlight.json": "keeper",
+      "data/settings/static-page.json": "keeper",
+      "data/settings/taxonomy.json": "keeper",
+      "data/settings/unify-kept.json": "keeper",
+      "data/settings/venues.json": "keeper",
+      "data/settings/facts.json": "keeper",
+      "data/topics.json": "keeper",
+      "data/diagrams-pending.json": "keeper",
+      "data/settings/curriculum/rules.json": "keeper",
+      "data/settings/curriculum/uk/sources/layouts.json": "keeper",
+      "data/settings/curriculum/uk/sources/hand-si.json": "keeper"
     }
   }
 }
