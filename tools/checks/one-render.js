@@ -18,7 +18,7 @@ const RULES = [
   ['load first', 'js/shell.js', /const busy = WAIT\.n > 0 \|\| \(!!USER && !window\.PAYLOAD_IN\);/],
   ['load first', 'js/shell.js', /const row = busy \? \[\] :/], ['load first', 'js/shell.js', /const parts = busy \? \[\] :/],
   ['one version', 'index.html', /document\.addEventListener\('click', function \(\) \{ setTimeout\(function \(\) \{ if \(waiting && !going && !unsent\(\) && !\(typeof WAIT === 'object' && WAIT\.n\)\) swap\(/],
-  ['one order', 'js/shell.js', /pill_\('reading', \{[^\n]*html: P\.words\.concat\(whole && !bare \? detailLines_\(rest\)[^\n]*\n\s*P\.parts, acts, playPart_\(x\), P\.last, whole \? dkDidPill_\(x\) : ''\]/],
+  ['one order', 'js/shell.js', /pill_\('reading', \{[^\n]*html: P\.words\.concat\(whole && !bare \? detailLines_\(rest\)[^\n]*\n\s*P\.parts, acts, playPart_\(x\), P\.last, whole \? dkDidPill_\(x\) : ''(, whole \|\| one \? dkItemPill_\(x\) : '')?\]/],
   ['one separator', 'js/shell.js', /const detailLines_ = [^\n]*\.join\(' \\u00b7 '\)\);/],
   ['done fills', 'js/shell.js', /pill_\('reading', \{ on: LEARN\.tried\[learnKeyOf_\(x\)\] \? true : null,/],
   ['one reply', 'js/shell.js', /STORE\.said = null;[^\n]*asked_\(\(\) => DO_\[el\.dataset\.do\]\(el\)\)/],

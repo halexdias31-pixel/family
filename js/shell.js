@@ -19,6 +19,9 @@ const shareOf_ = (f, items) => { const ends = ITEM_KINDS.ends || [];
     return v => end[v] ? { k: end[v], at: ends.indexOf(end[v]), say: endSay_(end[v], [...kinds[end[v]]]) } : null; }
   /* the ends in should's order (tools/kinds.js ENDS), each its own share. because: should.grow */
   if (f.field === 'kindEnd') { const at = {}; items.forEach(x => { at[endName_(x)] = ends.indexOf((ITEM_KINDS.endOf || {})[x.kind]); }); return v => (v in at ? { k: v, at: at[v], say: '' } : null); }
+  /* A PART IN ITS PARENT'S ORDER (facets `at`: the column holding its place, a book's in its work). because: site.form */
+  if (f.at) { const at = new Map(); items.forEach(x => facetOwn_(f, x).forEach(v => { const n = Number(x[f.at]); if (isFinite(n) && !(at.get(v) <= n)) at.set(v, n); }));
+    return v => (at.has(v) ? { k: v, at: at.get(v), say: '' } : null); }
   /* ONE SORT (owner, 4 Dec: Library's subjects were topics first, then A–Z): only a topic facet sorts by its concept's web. because: site.form */
   const web = /^(topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint)$/.test(f.field);
   return v => { const t = web && topicAt_(v); if (t && t[2]) return { k: t[0] + ':' + t[2], at: t[0] * 1e4 + t[1], say: t[2] }; /* because: should.now+persons (a person notices only a few things at once) */
@@ -161,7 +164,7 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && le
 /* ONE WAY TO CHANGE WHAT IS SHOWN (should: the site changes what it shows only as what follows from a person's choice): a card's face is its
    heading and next times; tapping it chooses it, as a chip is chosen, and the view becomes that one record (`whole`): every field the viewer
    may see and every act they may do, as ordinary lines. Nothing opens in place. because: word:notice, persons (a person can notice only a few things at once) */
-const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = whole && mayMake_(x.kind) ? [] : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' · ' + pill_('time', { text: w }))).join('');
+const card_ = (x, same, bare, whole, one) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = whole && mayMake_(x.kind) ? [] : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' · ' + pill_('time', { text: w }))).join('');
   /* ACTS ONLY ON THE CHOSEN RECORD: what can be done to it is shown once it is chosen. because: word:goal, persons (a person does things for a goal) */
   const acts = whole ? (mayMake_(x.kind) ? changePills_(x) : '') + actsPart_(x) : ''; /* ONE WAY TO CHANGE (owner, 4 Dec): a thing one may change shows each field as a pill to tap and pick anew (view.js changePills_). because: should.oneway */
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
@@ -174,7 +177,7 @@ const card_ = (x, same, bare, whole) => { const pics = cardPics_(x).filter(p => 
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; only choices are one value per pill. because: site.form */
     /* ONE WAY TO SEPARATE DETAILS (owner, 4 Dec): a new line between kinds of detail, " · " between details of one kind; DONE FILLS THE WHOLE THING. because: site.form */
     P.words.length || (whole && !bare && rest.length) ? pill_('reading', { on: LEARN.tried[learnKeyOf_(x)] ? true : null, join: '', html: P.words.concat(whole && !bare ? detailLines_(rest).map(t => pill_('line', { text: t })) : []) }) : '',
-    P.parts, acts, playPart_(x), P.last, whole ? dkDidPill_(x) : ''] }); };
+    P.parts, acts, playPart_(x), P.last, whole ? dkDidPill_(x) : '', whole || one ? dkItemPill_(x) : ''] }); }; /* the one thing in view, or chosen: its Docket toggle. because: site.form */
 /* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
 const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.join(' \u00b7 '));
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
@@ -253,7 +256,7 @@ function paint() {
   const parts = busy ? [] : (picked ? [card_(picked, [], false, true), ROW_END_] : [])
     .concat(!picked && listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(picked || coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
-    .concat(picked || coming ? [] : shown.map(x => card_(x, same)));
+    .concat(picked || coming ? [] : shown.map(x => card_(x, same, false, false, shown.length === 1)));
   const html = screen_(path, row, parts); /* choices:panes */
   if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
 }
@@ -306,6 +309,7 @@ const DO_ = {
   answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; LEARN.tried[el.dataset.k] = g; learnKeep_(el.dataset.k, x); paint(); },
   'dk-did': el => dkDid_(el.dataset.k),
+  'dk-item': el => dkItem_(el.dataset.k),
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
   'answer-forget': el => learnForget_(el.dataset.k),
 };

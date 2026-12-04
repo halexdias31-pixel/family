@@ -120,6 +120,7 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [x] 4 Dec (7), should.oneway: one kind of library item: films and media found under Library, drawn in the reading view (kinds/film.json, media.json; tools/checks/one-library.js).
 - [x] 4 Dec (8), should.oneway+site.holds: notices live in the Docket: people.gs alert_ keeps each as a task in the person's `notices` list; old alerts made tasks by the notices-tasks-4dec migrate_ job (alert rows kept); kinds/alert.json found nowhere (tools/checks/one-notice.js).
 - [x] 4 Dec (9), should.oneway: no search box anywhere (tools/checks/no-search.json). Item 3 (removal) left as it is.
+- [x] 4 Dec (10), should.oneway+site.form: the Bible read by the one path, no reader of its own: Library › Bible › book › chapter, the chapter one thing whose words are its verses, with the one Docket toggle inside (kinds/libcard.json; tools/lib/bible-rows.js; facets `under`/`at`; tools/checks/bible-path.js). No new rule: it follows from site.form (every thing has one parent; a choice shows not all).
 
 ## Visual patches to unify
 - 4 Dec, site.form: the area next to each pill, in a row and between rows, the same everywhere (one gap).

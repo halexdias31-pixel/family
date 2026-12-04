@@ -5,7 +5,7 @@ const ROOT = path.join(__dirname, '..', '..');
 function libFiles() {
   const kinds = require('./site-data.js').kinds();
   const out = {};
-  Object.keys(kinds).map(k => ({ k, s: kinds[k].sheet })).filter(x => x.s && x.s.lib)
+  Object.keys(kinds).map(k => ({ k, s: kinds[k].sheet })).filter(x => x.s && x.s.lib && x.s.lib.file)
     .sort((a, b) => a.s.lib.order - b.s.lib.order)
     .forEach(({ k, s }) => {
       const L = s.lib, d = { tab: s.tab, file: L.file, prefix: L.prefix, id: L.key };

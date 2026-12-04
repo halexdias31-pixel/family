@@ -73,7 +73,7 @@ function learnWords_(shown) {
   const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); if (items || LEARN.again.has(t)) LEARN.words[t] = (items || {})[t] || {}; else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
   const ask = [], gen = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
-  need.forEach(x => { const t = learnWire_(x); LEARN.flying.add(t); const g = (ix.gen || {})[x.paper_id];
+  need.forEach(x => { const t = learnWire_(x); LEARN.flying.add(t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
     if (g) (gen[g] = gen[g] || []).push([t, x.row_id]); else ask.push(t); });
   Object.keys(gen).forEach(g => learnGet_(g).then(w => got(gen[g].map(p => p[0]), w && Object.fromEntries(gen[g].map(p => [p[0], w[p[1]]])))));
   [...new Set(ask.map(t => t.split(':')[0]))].forEach(pre => {
@@ -363,6 +363,17 @@ function dkListPart_(items) {
     if (!hold && tr && !(tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
     pills.push(...dkPills_(x, t, items, now)); });
   return pill_('row', { data: { toggles: true }, html: pills }); /* TOGGLES (form): lasting choices on a record, in place, never in the path rows. because: site.form */
+}
+/* ADD TO DOCKET (owner, 4 Dec, should.once): on a chosen thing that is not itself a task or a question, one toggle inside its pill puts it on the
+   person's Docket (items.gs `mode: docket`, a task with its `item_id`); pressed again, takes it off. because: site.form+persons */
+const DK_ITEM = {};
+const dkItemOn_ = k => (k in DK_ITEM ? DK_ITEM[k] : (((typeof DATA === 'object' && DATA) || {}).tasks || []).some(t => String(t.item_id) === k));
+const dkItemPill_ = x => (!USER || dkListed_(x) || learnAsk_(x) ? '' : pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'dk-item', data: { k: pickKey_(x) }, on: dkItemOn_(pickKey_(x)), text: { w: 'docket' } })] }));
+function dkItem_(k) {
+  const x = k && stuffItemsBuild_().find(r => pickKey_(r) === k);
+  if (!x) return;
+  DK_ITEM[k] = !dkItemOn_(k); paint();
+  api({ action: 'item', mode: 'docket', item: k, words: nameOf_(x) }).catch(() => null);
 }
 /* A SAYING PILL PRESSED: unsaid, the person says I did it (kept with its time) and it is filled at once; filled, taken back. because: persons */
 function dkDid_(t) {
