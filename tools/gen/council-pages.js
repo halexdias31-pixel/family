@@ -2,7 +2,7 @@
    as text; every pair of dates written close together is a range, a range whose start falls in a slot's window is that slot (the longest per
    council); per year and slot the most common start and end across councils win, a year kept only when `min` councils agree. A page that does
    not answer is skipped; when the register does not answer the kept file stands. The card gives the register (`url`), the `service` (LGSL),
-   the `countries` (GSS letters), `min` and the `slots` [from MM-DD, to MM-DD, fewest days, most days]. because: persons+world:gov-uk */
+   the `countries` (GSS letters), `min` and the `slots` [from MM-DD, to MM-DD, fewest days, most days]. the term dates most places in one law say. because: persons+world:gov-uk */
 'use strict';
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 /* THE BREAKS IN ORDER (settings calendar.breaks) and the window each one's first day falls in, MM-DD to MM-DD; the fewest and most days it spans. */
