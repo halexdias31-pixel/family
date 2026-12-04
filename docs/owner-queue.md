@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 4 Dec: "Everybody's day starts at 00:00" (local time): axioms persons gains "Every person's day has 00:00, where they are, as its first time."; the 05:00 start goes from settings.json keeperDay (parts only); day parts 00–08, 08–16, 16–24, the night the first (tools/keeper-day.js --prove catches any other start). Replaces 3 Dec's 05:00.
 - [ ] 4 Dec: one way each, approved: (1) one make path for every kind, picking each typed field; (2) one change path, tap a field pill and pick; (4) settings are the person's own fields; (6) one kind of person, a guest one not signed in; (7) one kind of library item in the one reading view; (8) notices are shared tasks in the Docket; (9) no search box. Item 3 (removal) not approved: left as it is.
 - [ ] 4 Dec: one way to draw anything and the render structure (one maker of pills, layout, looks and words; one render): PR #1378; the facts folded by the reformat.
 - [ ] 4 Dec: reformat the brute facts for uniformity: same five facts in order, every patch folded into few general rules, one sentence per rule in a fixed set of kinds of saying (_shapes), each exact number in the keeper's settings; rules read one way (should.oneway); one fact per pill; no redundant words in a pill. A: axioms.json; tools/fact-shapes.js; tags should.auto/true → should.once, site.cards/lists/web → site.holds.
@@ -143,6 +144,7 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - site: the screen a pure function of address and data, redrawn whole, shown only when loaded (no layout shift); offline shows the last screen read-only; one site version, switching on the next tap.
 ## Patches to unify
 Earlier ones all folded into the general rules of site.holds, site.form and keeper by the 4 Dec reformat (each rule in one of the kinds of saying in axioms.json `_shapes`; tools/fact-shapes.js).
+- 4 Dec, persons: one day start for every person, 00:00 local; the keeper's own 05:00 start is gone, so day parts, the night, Docket narrowing, repeat every N parts and the nightly jobs read one start (tools/keeper-day.js DAY_START).
 - 4 Dec, should.once: one way to share: sharing any thing is adding a person to its set (items.gs `mode: set`); the share, invite, claim and link doors are gone.
 - 4 Dec, should.once: one history: everything a person did is one timeline of their events_log records (items.gs `mode: timeline`); no History card door, no past-answers door.
 - 4 Dec, should.once: time is a facet, not a calendar: Today, This week and a date are pills in narrowing (facets.json `when`, js/shared-things.js thingWhen_); no calendar payload.

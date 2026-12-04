@@ -1,8 +1,8 @@
 /* @family. — nightly.gs THE NIGHT'S SAFETY JOBS (owner, 30 Nov: nothing waits on the owner; they run and tidy by themselves).
    Each job is a daily time trigger kept booked by the admin-load setup (setup.gs KEEP_BOOKED `nightly`), so no one installs anything. */
 
-/* WHEN THE JOBS RUN (because: keeper+persons): in the keeper's night, the part of his day that holds rest (owner, 3 Dec: three equal parts from
-   05:00; the last, 21:00–05:00, his night). SHARED_SETTINGS.keeperDay holds the parts tools/keeper-day.js derives from settings.json keeperDay.
+/* WHEN THE JOBS RUN (because: keeper+persons): in the keeper's night, the part of his day that holds rest (owner, 4 Dec: every person's day starts
+   at 00:00; three equal parts, the night the first, 00:00–08:00). SHARED_SETTINGS.keeperDay holds the parts tools/keeper-day.js derives from settings.json keeperDay.
    The jobs are spread evenly over that night in nightlyJobs_' order, each at the hour its share starts. */
 const DAY_MS_ = 24 * 60 * 60 * 1000, DAY_MIN_ = 24 * 60;
 /* because: should.once (every nightly job found by name, no hand list) */
