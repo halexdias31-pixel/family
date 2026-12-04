@@ -194,3 +194,4 @@ function waveFromDoc_(x) {
   const series = seriesOf_(mth);
   return series && /^(19|20)\d{2}$/.test(yr) ? series + ' ' + yr : '';
 }
+const paperIdOf_ = r => (r && (r.paperId || r.paper_id || r.paper)) || '';

@@ -4,6 +4,11 @@
    The repo keeps card metadata; words, answers and figures are rows of four Ledger tabs (LIB_FILES), served a few at a time. */
 
 /* EVERY TEXT CELL STARTS `~`, so the sheet never reads a JSON chunk, an id or a checksum as a number, date or formula. */
+/* A RIGHT ANSWER'S KEYS: letters A.. as 1.., numbers as they are; `|` between the ways that are all right. */
+function choiceKeys_(raw) {
+  return String(raw == null ? '' : raw).split('|').map(w => w.split(',').map(t => (t = t.trim(), /^[A-Z]$/.test(t) ? t.charCodeAt(0) - 64 : /^\d+$/.test(t) ? +t : 0))
+    .filter(n => n > 0)).filter(w => w.length);
+}
 const LIB_MARK = '~';
 const libCellOut_ = v => LIB_MARK + String(v);
 const libCellIn_ = v => { const s = String(v == null ? '' : v); return s.charAt(0) === LIB_MARK ? s.slice(1) : s; };

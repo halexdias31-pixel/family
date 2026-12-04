@@ -1,4 +1,4 @@
-/* @family. — js/find-parts-typeset.js TYPESETTING: FRACTIONS, POWERS, VECTORS AND MARKUP: a piece of find-parts.js (found by the glob; backend/files.json takes js/find-parts*.js). because: should.once (the glob finds each piece, not a person) */
+/* @family. — js/shared-typeset.js TYPESETTING: FRACTIONS, POWERS, VECTORS AND MARKUP, for the site and the email (backend/files.json takes js/shared*.js). because: should.once (the glob finds each piece, not a person) */
 /* `typeset_` — A FRACTION IS DRAWN OVER ITS LINE, AND A POWER IS RAISED. § */
 function typeset_(html) {
   let s = String(html == null ? '' : html);

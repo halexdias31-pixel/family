@@ -5,7 +5,5 @@
   "../js/cards-render.js",
   "../js/core-price.js",
   "../js/qaliases.js",
-  "../js/find-parts*.js",
-  "../js/library*.js",
   "../js/predicates-fig.js"
 ]
