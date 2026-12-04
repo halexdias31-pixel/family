@@ -86,6 +86,8 @@ const FILES = { get ledger() { return ledgerId_(); } };
 const WHERE = {
   /* THE STORE: one tab of items and one of events (kinds.json `ledger`); every moved kind lives here (core.gs `read`). */
   items:          { file: 'ledger' }, events_log: { file: 'ledger' },
+  /* ONE ROW PER THING (owner, 4 Dec): a kind is read here once its move is proven (things.gs). */
+  things:         { file: 'ledger' },
   /* AN ADMIN'S NOTE FOR CLAUDE ON A WIDGET OR CARD (484) — written directly by sessions too. Admin-only to read. */
   claude_notes:   { file: 'ledger' },
   /* THE LIBRARY'S PRIVATE HALF (397): the words, answers and figures, filled by `library-to-ledger`; kept on their own tabs (kinds.json ledger.kept). */
@@ -149,7 +151,7 @@ const TAB = {
   herd: 'herd',
   facts: 'facts',
   /* The one items tab and the one events tab (kinds.json `ledger`). */
-  items: 'items', events_log: 'events_log',
+  items: 'items', events_log: 'events_log', things: 'things',
   /* Every receipt ever issued, kept as it was issued. See the schema below. */
   receipts: 'receipts',
   /* The calendar of festivals, as rules rather than dates — see the schema. */
