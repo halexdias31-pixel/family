@@ -1,0 +1,34 @@
+{
+ "rule": "A person shows by one name: their handle through handleSay_ alone, never with \"@\" and never the typed alias once signed in; the site's mark is filled like every path pill.",
+ "because": "should",
+ "look": {
+  "files": "^js/.*\\.js$"
+ },
+ "test": {
+  "is": "no-match",
+  "match": [
+   "'@'\\s*\\+\\s*\\w+\\.handle",
+   "pill_\\('mark',\\s*\\{\\s*text"
+  ]
+ },
+ "plant": [
+  [
+   "js/x.js",
+   "text: USER.handle ? '@' + USER.handle : USER.name"
+  ],
+  [
+   "js/x.js",
+   "const MARK_ = pill_('mark', { text: '@f.' });"
+  ]
+ ],
+ "clean": [
+  [
+   "js/x.js",
+   "text: handleSay_(USER)"
+  ],
+  [
+   "js/x.js",
+   "const MARK_ = pill_('mark', { on: true, text: '@f.' });"
+  ]
+ ]
+}

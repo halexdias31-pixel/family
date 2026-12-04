@@ -221,14 +221,14 @@ function paint() {
   /* ONE LAYOUT (view.js screen_): the path, the one row, the thing's parts. LOAD BEFORE SHOWING (form): while a thing a person asked for is
      on its way, the path and the waiting pill alone. (pills) because: site.form */
   /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec): [@f.] [their handle], filled; tapped, signed out. because: site.form */
-  const path = [MARK_, guestPill_(), USER && !mine ? pill_('choice', { do: 'signout', on: true, text: USER.handle ? '@' + USER.handle : USER.name }) : '']
+  const path = [MARK_, guestPill_(), USER && !mine ? pill_('choice', { do: 'signout', on: true, text: handleSay_(USER) }) : '']
     .concat(STUFF.filters.map((x, i) => pill_('choice', { do: 'unfilter', data: { i }, on: true, text: chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
     .concat(picked ? [pill_('choice', { do: 'unpick', on: true, text: cardFace_(picked, [], cardHides_(picked)).head })] : [])
     .concat(mine ? [signRow_(false)] : signPath_() || [waitPill_()]);
   const busy = WAIT.n > 0 || (!!USER && !window.PAYLOAD_IN); /* LOAD BEFORE SHOWING (form). because: site.form */
   /* ONE ROW OF NEXT CHOICES (owner, 4 Dec), in should's order of their ends; then what is not a next choice (a guest signing in, a carer's allowing). because: site.form */
-  const row = busy ? [] : (!picked && !mine && !door ? nextRows_(all, items, f, listed) : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
+  const row = busy ? [] : (!picked && !mine && !door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : []).concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
     .concat([mine ? '' : allowsPart_(), USER ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]));
   const parts = busy ? [] : (picked ? [card_(picked, [], false, true), ROW_END_] : [])
     .concat(!picked && listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
@@ -238,7 +238,7 @@ function paint() {
   if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
 }
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
-const MARK_ = pill_('mark', { text: '@f.' });/* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
+const MARK_ = pill_('mark', { on: true, text: '@f.' }); /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them,
    chosen once. It starts as the browser's (navigator.languages, js/shared-country.js lang_); the choice is offered only in a person's own
    settings (the handle chosen, js/sign.js signRow_) and kept on their record (`setLanguage`); a guest reads in the device's language, which
    already chose (form: no pill for what is already done). Each pill is the locale named in itself by CLDR (Intl.DisplayNames: "português (Brasil)"),
