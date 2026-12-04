@@ -9,10 +9,10 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const FN = new Set(('the a an and or of to in on at by for with from as it its itself they them their themselves he his him who whom what which that this these ' +
-  'those each every some any no not none only one own all if than there here then so but never always more most can should must be is are was ' +
-  'about around under out else through within after before again once few enough certain how why when where well other another something ' +
+  'those each every some any no not none only one own all if than there so but can should must be is are was ' +
+  'about out through when where ' + /* closed vocabulary (owner, 4 Dec): only words of logic and order here; few, enough, certain, how, why, well, then … are content words, so base or defined */
   'hello please thank thanks').split(' ')); /* greetings and thanks: words with no sense to pin, like the, a, and */
-const IRR = { made: 'make', known: 'know', chose: 'choose', taught: 'teach', paid: 'pay', seen: 'see', said: 'say', says: 'say', children: 'child', has: 'have', does: 'do', did: 'do', persons: 'person', asked: 'ask', given: 'give', gave: 'give', been: 'be', am: 'be', told: 'tell', got: 'get', forgotten: 'forget', forgot: 'forget', chosen: 'choose', had: 'have', done: 'do', shown: 'show', held: 'hold' };
+const IRR = { made: 'make', known: 'know', chose: 'choose', taught: 'teach', paid: 'pay', seen: 'see', said: 'say', says: 'say', children: 'child', has: 'have', does: 'do', did: 'do', persons: 'person', asked: 'ask', given: 'give', gave: 'give', been: 'be', am: 'be', told: 'tell', got: 'get', forgotten: 'forget', forgot: 'forget', chosen: 'choose', had: 'have', done: 'do', shown: 'show', held: 'hold', another: 'other' };
 const DEF = /\b([a-z][a-z']*) \(that is, ([^()]*)\)/gi;
 function lemmas(w) {
   const c = [w]; if (IRR[w]) c.push(IRR[w]);
@@ -33,7 +33,9 @@ function unknown(text, known) {
 const facts = A => Object.keys(A).filter(k => k[0] !== '_' && k !== 'base' && k !== 'senses');
 // check(A): walks the facts in order; returns { bad, known, defines } (defines: word -> fact id).
 function check(A) {
-  const bad = [], base = A.base || [], known = new Set(base), defines = {};
+  /* OPEN WORDS (owner, 4 Dec: no reader is left a choice): a word only the keeper (or a world source not yet named) can close is listed in `_open`
+     with what is missing; it counts as known so the rest can be checked, is printed every run, and fails once no fact uses it or a fact defines it. */
+  const open = Object.keys(A._open || {}), bad = [], base = A.base || [], known = new Set(base.concat(open)), defines = {};
   base.forEach((w, i) => { if (base.indexOf(w) !== i) bad.push(`base word twice: ${w}`); });
   if (A.words) bad.push('a separate `words` list: define each word inside the facts, at its first use');
   facts(A).forEach(k => {
@@ -52,11 +54,23 @@ function check(A) {
   /* NO IDLE BASE WORD (owner, 3 Dec): a base word no fact uses is dropped. because: should.word (each word in one sense only; least work) */
   const all = facts(A).map(k => String((A[k] || {}).says || '').toLowerCase()).join(' '), toks = new Set((all.match(/[a-z][a-z']*/g) || []).flatMap(lemmas));
   base.forEach(w => { if (w.includes(' ') ? !new RegExp('\\b' + w.replace(' ', '(s|es|ed|ing)? ') + '\\b').test(all) : !toks.has(w)) bad.push(`base word "${w}" is used by no fact`); });
-  return { bad, known, defines };
+  const used = facts(A).map(k => String((A[k] || {}).says || '')).join(' ');
+  open.forEach(w => { if (!new RegExp('\\b' + w + '\\b', 'i').test(used)) bad.push(`_open "${w}" is used by no fact: drop it`); if (new RegExp('\\b' + w + ' \\(that is', 'i').test(used) || base.includes(w)) bad.push(`_open "${w}" is now defined or base: drop it from _open`); });
+  return { bad, known, defines, open };
 }
 const defines = A => check(A).defines;
 if (require.main === module) {
-  const { bad, defines: d } = check(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/axioms.json'), 'utf8')));
+  const A = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/axioms.json'), 'utf8'));
+  if (process.argv.includes('--prove')) { /* a content word used undefined must fail; the same word defined at first use must pass (near miss) */
+    const c = JSON.parse(JSON.stringify(A)), d = JSON.parse(JSON.stringify(A));
+    c.world.says += ' Every thing is near a place.'; d.world.says += ' Every thing is near (that is, in a place next to) a place.';
+    const e = JSON.parse(JSON.stringify(A)); e._open = Object.assign({}, e._open, { zzz: 'planted' });
+    const miss = [[!check(c).bad.some(l => /"near"/.test(l)), 'undefined "near" passed'], [check(d).bad.length !== check(A).bad.length, 'defined "near" failed'],
+      [!check(e).bad.some(l => /_open "zzz"/.test(l)), 'idle _open word passed']].filter(m => m[0]);
+    if (miss.length) { console.error('words --prove: ' + miss.map(m => m[1]).join('; ')); process.exit(1); }
+  }
+  const { bad, defines: d, open } = check(A);
+  open.forEach(w => console.log(`words: open, needs the keeper: "${w}": ${A._open[w]}`));
   bad.forEach(l => console.error('words: ' + l));
   console.log(`words: ${new Set(Object.values(d)).size} fact(s) define ${Object.keys(d).length} word form(s), ${bad.length} problem(s)`);
   if (bad.length) process.exit(1);
