@@ -106,11 +106,6 @@ const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j 
    on the path; what shows is every thing that has, for each kind chosen, any of the values chosen for it. because: should.still+site.form */
 const kept_ = (items, but) => { const by = new Map(); STUFF.filters.forEach(f => { if (f.field !== but) by.set(f.field, (by.get(f.field) || new Set()).add(spellKey_(f.value))); });
   return items.filter(x => [...by].every(([fd, vs]) => facetOwn_(facetDef_(fd), x).some(v => vs.has(spellKey_(v))))); };
-/* THE OTHER VALUES OF A KIND ALREADY CHOSEN stay offered, so more can be added. because: should.still+site.form */
-const moreOf_ = (all, but) => [...new Set(STUFF.filters.map(f => f.field))].flatMap(fd => { const f = facetDef_(fd); if (!f || fd === 'kindLabel') return []; /* the first row is the ends: one end at a time (form: rows by end). because: site.form */
-  const had = new Set(STUFF.filters.map(x => spellKey_(x.value)).concat((but || []).map(spellKey_))); /* a value said once on the screen. because: should.now (show only what a person needs now; fewest things) */
-  const held = kept_(all, fd), at = answerEnds_(held, f).at; /* ONE ORDER (rowOf_): the values still offered stand as any row does. because: should.now+persons */
-  return rowOf_(fd, facetValues(held, f).filter(v => !had.has(spellKey_(v))), spellKey_, v => chipName_(all, f, v), shareOf_(f, held)).some.map(v => ({ end: at.has(spellKey_(v)) ? at.get(spellKey_(v)) : (ITEM_KINDS.ends || []).length, html: filterPill_(all, f, v) })); });
 const filterPill_ = (all, f, v) => pill_('choice', { do: 'filter', data: { f: f.field, v }, text: chipName_(all, f, v) });
 /* THE NEXT CHOICES (form): one row, the pills in should's order of their ends (the next narrowing choices, then the values of a chosen
    facet still to add: pills a person can choose). because: site.form */
@@ -123,7 +118,8 @@ const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && 
 function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? nextFacets(items) : [];
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   next.forEach(g => g.forEach(({ facet, values }) => rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some.forEach(v => put(g.end, filterPill_(all, facet, v)))));
-  if (!listed) moreOf_(all, next.flatMap(g => g.flatMap(c => c.values))).forEach(m => put(m.end, m.html));
+  /* ONLY WHAT NARROWS (owner, 4 Dec; CI: the funnel ended at 0 questions): no other value of a facet already chosen is offered beside the next
+     choices; such a value, added, left none of what the other choices keep. Every pill offered comes from what is in view. because: site.form */
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
      person may see is a pill, empty or not. because: persons+site.form */
   if (!STUFF.filters.length && !STUFF.pick) ownLists_().forEach(k => put(endAt_({ kind: k }), filterPill_(all, { field: 'kindLabel' }, kindSay_({ kind: k }))));
