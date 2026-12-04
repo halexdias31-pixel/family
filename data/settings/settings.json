@@ -401,6 +401,19 @@
          "country": "uk",
          "because": "world:dfe",
          "says": "each government PDF the manifest lists, stored as its text with its type and its sha256"
+       },
+       "data/spec/*.json": {
+         "shape": "edition",
+         "where": "DfE / Ofqual / exam board documents",
+         "licence": "each file names its edition and licence",
+         "fields": [
+           "id",
+           "board",
+           "code",
+           "url",
+           "sections",
+           "points"
+         ]
        }
      }
    },
@@ -730,6 +743,70 @@
        "data/texts/LICENSE": "fixed: the record of the editions above",
        "data/works/LICENSE": "fixed: the record of the editions above",
        "data/texts/index.json": "fixed: the contents of the editions above"
+     },
+     "gen": {
+       "data/pdtexts/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "licence": "each file names its edition and licence",
+         "fields": [
+           "texts"
+         ]
+       },
+       "data/orthodox/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "licence": "each file names its edition and licence",
+         "fields": []
+       },
+       "data/works/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "licence": "each file names its edition and licence",
+         "fields": []
+       },
+       "data/fathers/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "licence": "each file names its edition and licence",
+         "fields": [
+           "id",
+           "title",
+           "author",
+           "chapters",
+           "licence"
+         ]
+       },
+       "data/bible/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "licence": "each file names its edition and licence",
+         "fields": []
+       },
+       "data/library/history/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "licence": "each file names its edition and licence",
+         "fields": []
+       },
+       "data/texts/*/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "licence": "each file names its edition and licence",
+         "fields": [
+           "text",
+           "work",
+           "chapters"
+         ]
+       },
+       "data/hymns/*.json": {
+         "shape": "edition",
+         "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
+         "licence": "each file names its edition and licence",
+         "fields": [
+           "hymns"
+         ]
+       }
      }
    },
    "world:mark-schemes": {
@@ -761,6 +838,17 @@
      "data": {
        "data/bible/*/*.json": "fixed: a published edition never changes",
        "data/archive/bible.json": "fixed: the KJV as eBible.org publishes it, the Library sheet's copy"
+     },
+     "gen": {
+       "data/bible/*/*.json": {
+         "shape": "edition",
+         "where": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
+         "licence": "Public Domain (as eBible.org marks each edition)",
+         "fields": [
+           "book",
+           "chapters"
+         ]
+       }
      }
    },
    "world:hadith": {
@@ -780,6 +868,18 @@
        "data/hadith/*/*.json": "fixed: a published edition never changes",
        "data/hadith/LICENSE": "fixed: the record of the editions above",
        "data/hadith/index.json": "fixed: the contents of the edition above"
+     },
+     "gen": {
+       "data/hadith/*/*.json": {
+         "shape": "edition",
+         "where": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/hadith/LICENSE",
+         "licence": "The Unlicense (texts public domain by age)",
+         "fields": [
+           "c",
+           "b",
+           "h"
+         ]
+       }
      }
    },
    "world:tanzil": {
@@ -797,6 +897,14 @@
      "data": {
        "data/quran/*.json": "fixed: Tanzil allows only verbatim copies, so the text never changes here",
        "data/quran/LICENSE": "fixed: the record of the editions above"
+     },
+     "gen": {
+       "data/quran/*.json": {
+         "shape": "edition",
+         "where": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/quran/LICENSE",
+         "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
+         "fields": []
+       }
      }
    },
    "world:sefaria": {
@@ -816,6 +924,17 @@
        "data/talmud/*/*.json": "fixed: a published edition never changes",
        "data/talmud/LICENSE": "fixed: the record of the editions above",
        "data/talmud/index.json": "fixed: the contents of the edition above"
+     },
+     "gen": {
+       "data/talmud/*/*.json": {
+         "shape": "edition",
+         "where": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/talmud/LICENSE",
+         "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
+         "fields": [
+           "tractate",
+           "amudim"
+         ]
+       }
      }
    },
    "world:commons": {

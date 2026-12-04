@@ -8,6 +8,9 @@ const fs = require('fs'), path = require('path'), { execFileSync } = require('ch
 const ROOT = path.join(__dirname, '../..');
 const { SHAPES, cards, sources } = require('../gen.js');
 /* outside files still fetched by a reader of their own: a world: data job that is neither fixed nor tools/gen.js */
+/* EVERY FIXED EDITION HAS ITS CARD (owner, 4 Dec: one card per source): a fixed world: set of JSON files (a glob) with no card */
+const uncarded = S => Object.keys(S).filter(k => /^world:/.test(k)).flatMap(k => Object.keys(S[k].data || {})
+  .filter(g => /^fixed: /.test(S[k].data[g]) && /\*.*\.json$/.test(g) && !((S[k].gen || {})[g])).map(g => k + ' ' + g));
 const readers = S => Object.keys(S).filter(k => /^world:/.test(k)).flatMap(k => Object.entries(S[k].data || {}))
   .filter(([, j]) => !/^fixed: /.test(j) && j !== 'tools/gen.js').map(([g, j]) => g + ' (' + j + ')');
 let ceil;
@@ -24,8 +27,11 @@ function judge(S, max) {
   const out = [], C = cards(S), R = readers(S);
   Object.entries(C).forEach(([f, c]) => {
     if (!SHAPES[c.shape]) out.push(f + ': shape ' + c.shape + ' is not one tools/gen.js knows');
-    if (((S[c.source] || {}).data || {})[f] !== 'tools/gen.js') out.push(f + ': has a card, but another job fetches it');
+    const job = ((S[c.source] || {}).data || {})[f];
+    /* a fixed edition's card is checked by tools/gen.js, never fetched; every other card's file is fetched by tools/gen.js alone */
+    if (c.shape === 'edition' ? !/^fixed: /.test(job || '') : job !== 'tools/gen.js') out.push(f + ': has a card, but another job fetches it');
   });
+  uncarded(S).forEach(u => out.push(u + ': a fixed edition with no card'));
   if (R.length > max) out.push('readers: ' + R.length + ' outside files fetched by their own reader (may not exceed ' + max + '), e.g. ' + R[R.length - 1]);
   return out;
 }
@@ -38,6 +44,7 @@ module.exports = {
     return n;
   },
   breaks: [
+    { what: 'a fixed edition with no card', fn: S => { S['world:planted'] = { data: { 'data/z/*.json': 'fixed: a published edition never changes' } }; return S; } },
     { what: 'a card of an unknown shape', fn: S => { S['world:wikidata'].gen = Object.assign({}, S['world:wikidata'].gen, { 'data/x.json': { shape: 'nope' } });
       S['world:wikidata'].data['data/x.json'] = 'tools/gen.js'; return S; } },
     { what: 'a card whose file another job fetches', fn: S => { S['world:wikidata'].gen = Object.assign({}, S['world:wikidata'].gen, { 'data/x.json': { shape: 'rows' } });

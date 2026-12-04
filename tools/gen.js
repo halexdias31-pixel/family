@@ -48,7 +48,7 @@ const sources = () => require('./lib/one-settings.js').sources(); /* the cards a
 /* every card, keyed by the file it writes */
 function cards(S) {
   const out = {};
-  Object.keys(S).forEach(k => Object.entries((S[k] && S[k].gen) || {}).forEach(([f, c]) => (out[f] = Object.assign({ source: k }, c))));
+  Object.keys(S).forEach(k => Object.entries((S[k] && S[k].gen) || {}).forEach(([f, c]) => (out[f] = Object.assign({ source: k, file: f }, c))));
   return out;
 }
 async function run(files) {
