@@ -110,12 +110,6 @@ const artShapes_ = list => (list || []).filter(o => o && ART_TAGS.test(o.t)).map
   .map(k => ` ${esc(k)}="${esc(k === 'fill' || k === 'stroke' ? artPaint_(o[k]) : o[k])}"`).join('')}${o.kids ? `>${artShapes_(o.kids)}</${o.t}>` : '/>'}`).join('');
 const artSvg_ = (art, ground, size) => `<svg class="pfp-art" viewBox="0 0 48 48" width="${esc(size)}" height="${esc(size)}" aria-hidden="true">`
   + `<circle cx="24" cy="24" r="24" fill="${esc(artPaint_(ground))}"/>${artShapes_(art)}</svg>`;
-/* A PERSON'S FACE FROM DATA: a photo (`src`), a drawing (`art`), or an initial (`text`), in the one class `cls`. */
-function renderFace_(f) {
-  if (f.src != null) return `<img class="${esc(f.cls)}" src="${esc(f.src)}" alt="${esc(f.alt || '')}"${f.eager ? '' : ' loading="lazy"'} decoding="async">`;
-  if (f.art) return `<span class="${esc(f.cls)} face-pic">${artSvg_(f.art, f.ground, f.size)}</span>`;
-  return `<span class="${esc(f.cls)}">${esc(f.text || '')}</span>`;
-}
 
 /* ONE TAG, ONE SIZE: `colour` is the palette's tag number (data-tag; the name 0, the rest 1 unless said), never a literal. */
 /* A `pill` is a profile's pill (`prof-tag`), coloured by its row unless it names a colour; `say` reads it aloud whole, `title` names what a "+N" hides. */
@@ -253,8 +247,6 @@ const CARD_BLOCKS = {
   status: b => `<p class="note${b.saved ? ' me-said' : ''}${b.look ? ' ' + esc(b.look) : ''}"${b.id ? ` id="${esc(b.id)}"` : ''}${b.live ? ' aria-live="polite"' : ''}>${cardRuns_(b.text == null ? '' : b.text)}</p>`,
   wait: b => `<div class="kc-wait${b.look ? ' ' + esc(b.look) : ''}"${cardAttrs_(b.data)}${b.on ? ' aria-busy="true"' : ''}>${b.on && typeof loading_ === 'function' ? loading_() : ''}</div>`,
 };
-/* THE PADLOCK a shut card wears, first inside it. */
-const cardLockMark_ = () => `<span class="card-lock" title="Locked" aria-label="Locked">${typeof tileIcon_ === 'function' ? tileIcon_('lock') : ''}</span>`;
 const CARD_DRAW_ELS = /^(svg|g|defs|clipPath|path|rect|line|circle|ellipse|polygon|polyline|text|figure|div|image)$/;
 function cardDraw_(n) {
   if (n == null) return '';
@@ -369,13 +361,6 @@ function cardLetter_(spec) {
 /* EACH CARD KIND'S BUILDER: `cardKind_('kind', x => spec)`; findCard draws a registered kind from its spec (check-card-spec runs each one). */
 const CARD_KINDS = {};
 function cardKind_(kind, build) { CARD_KINDS[kind] = build; }
-function cardOfKind_(x) {
-  let spec = null;
-  try { spec = CARD_KINDS[x.kind](x); } catch (e) { if (typeof oops_ === 'function') oops_(e, 'spec:' + x.kind); }
-  return spec ? renderCard(Object.assign({ kind: x.kind, key: x.key, row: x.row, item: x }, spec)) : '';
-}
-/* A QUESTION'S TABLE SCROLLS IN A BOX OF ITS OWN and stays a real table: as `display:block` Safari laid the iPad's isotope table out a row out of line (13 Nov). */
-const qTables_ = h => String(h).replace(/<table\b/gi, '<div class="q-tscroll"><table').replace(/<\/table>/gi, '</table></div>');
 /* THE BOOKING PAPER (one master template): a receipt's rows, controls, week and roster are drawn here from data the booking hands over. */
 /* THE SIX BK-* CELLS of a paper row (n, k, v, m, r, t: drawn HTML); `kTag` stands for the label cell, `tail` follows the cells. */
 const paperCells_ = (cls, c, kTag, tail) => `<div class="bk-row ${cls}"><span class="bk-n">${c[0]}</span>${kTag || `<span class="bk-k">${c[1]}</span>`}`
@@ -446,13 +431,6 @@ const kcfAttrs_ = a => Object.keys(a || {}).filter(k => /^[a-z][\w:-]*$/i.test(k
 /* ATTRIBUTE TEXT AS DATA (form.js's makers take `type="x" data-me="k" checked`): each name once, the first kept as a tag keeps it, its value unescaped so kcfAttrs_ escapes it once. */
 const cardUnesc_ = v => String(v).replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (m, e) => (e[0] === '#'
   ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : HTML_ENT[e.toLowerCase()])); // because: world:standards
-function cardAttrsOf_(s) {
-  if (s && typeof s === 'object') return s;
-  const a = {}, re = /([^\s"'=<>\/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g; let m;
-  while ((m = re.exec(String(s || '')))) { if (Object.prototype.hasOwnProperty.call(a, m[1])) continue;
-    const v = m[2] != null ? m[2] : m[3] != null ? m[3] : m[4]; a[m[1]] = v == null ? true : cardUnesc_(v); }
-  return a;
-}
 /* `textarea` holds its `value` as text. */
 const kcfControl_ = b => (b.tag === 'textarea' ? `<textarea${kcfAttrs_(b.attrs)}>${esc(b.value == null ? '' : b.value)}</textarea>` : `<input${kcfAttrs_(b.attrs)}>`);
 /* `parts`, in order: blocks, or parts another maker drew already (a string), nested lists flattened. */
@@ -471,10 +449,6 @@ const kcfGroup_ = b => { const tag = /^(span|p|label|h2|h3|h4|section|b|i|small|
   return `${open}${kcfKids_(b)}${
     (b.tiles || []).length && typeof tile_ === 'function' ? tile_(b.tiles) : ''}</${tag}>`; };
 Object.assign(CARD_BLOCKS, { control: kcfControl_, field: kcfField_, tick: kcfTickB_, many: kcfMany_, group: kcfGroup_ });
-/* THE ONE SECTION (was a fold; should, 2 Dec: nothing opens in place): a line `head` (a tick, a text) with what is under it always shown. */
-const cardFold_ = (key, head, blocks, look) => { const kids = [].concat(blocks || []).filter(Boolean);
-  return { type: 'group', look: 'kc-fold' + (look ? ' ' + look : ''), attrs: { 'data-fold-key': key },
-    blocks: [head].concat(kids.length ? [{ type: 'group', look: 'kc-fold-in', blocks: kids }] : []) }; }; /* because: should.still (nothing opens in place) */
 /* THE ONE TAG MAKER for a finder's menu (owner, 13 Nov): every answer, Doesn't matter, and the sign-in step's tags. `inner` is markup, escaped already. */
 const answerTag_ = (inner, attrs, cls) => `<div class="counted row tap${cls ? ' ' + cls : ''}" role="button" tabindex="0"${attrs || ''}><span class="k">${inner}</span></div>`;
 /* A MENU'S ROW OF TAGS, and the blank tag typed on (the sign-in name); `id` names a slot something else fills, Google's button. */

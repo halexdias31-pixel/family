@@ -105,7 +105,6 @@ const byTopic_ = (a, b) => { const x = topicAt_(a), y = topicAt_(b); return !x |
 /* ONE NAME, ONE CHIP: values that spell the same name (spellKey_: case, spaces, marks) are one answer, said as first met. because: word:word (the site uses each word in one sense only) */
 const facetValues = (items, f) => { const m = new Map(); items.forEach(x => facetOwn_(f, x).forEach(v => { const k = spellKey_(v); if (!m.has(k)) m.set(k, v); })); return [...m.values()].sort(byTopic_); };
 const facetWhy_ = () => '';
-const writingWeights_ = items => items.map(() => 1);
 /* A RECORD JOINED ONTO OTHERS IS NOT ONE OF THEM (kinds.json `lib.joined`: a paper's fields are joined onto its questions): while any record it
    is joined onto is in view, its own row is their summary, said by the chips, never a card among them. because: word:word (the site uses each word in one sense only), persons */
 const joinedOf_ = items => { const on = new Set(); items.forEach(y => { const j = ((((KINDS_()[y.kind] || {}).sheet) || {}).lib || {}).joined;

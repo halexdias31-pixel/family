@@ -220,7 +220,7 @@ const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: should.grow */
 function learnAnswerPart_(x) {
   if (dkListed_(x)) return ''; /* A LIST'S ITEM IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (dkListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
-  const A = learnAsk_(x), H = !A && learnHabit_(x), t = H ? H.t : learnWire_(x);
+  const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core item's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
   const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { data: { k: t }, label: { w: 'answer-place' }, hint: { fact: 'say' } }) }),
     clear = () => pill_('line', { html: pill_('choice', { do: 'answer-clear', data: { k: t }, text: { w: 'clear' } }) }),
