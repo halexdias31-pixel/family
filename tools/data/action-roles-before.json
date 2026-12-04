@@ -1,6 +1,17 @@
 {
  "_about": "WHO MAY CALL EACH ACTION BEFORE step 6 (22 Nov), frozen: tools/one-action-roles.js fails the build if any name is now open to a tier not listed here, or no longer answered.",
  "actions": {
+  "register": [
+   "anyone",
+   "member",
+   "child",
+   "admin"
+  ],
+  "changePin": [
+   "member",
+   "child",
+   "admin"
+  ],
   "verifyLogin": [
    "anyone",
    "member",

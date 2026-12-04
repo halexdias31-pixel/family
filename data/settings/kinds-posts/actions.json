@@ -5,6 +5,16 @@
   "roles": "tiers"
  },
  {
+  "name": "register",
+  "handler": "postRegister_",
+  "roles": "tiers"
+ },
+ {
+  "name": "changePin",
+  "handler": "postChangePin_",
+  "roles": "signedIn"
+ },
+ {
   "name": "makeLesson",
   "handler": "postMakeLesson_",
   "roles": "grownUp",
@@ -825,5 +835,13 @@
   "client": true,
   "word": "working-photos",
   "icon": "photo"
+ },
+ {
+  "name": "sign-create",
+  "client": true
+ },
+ {
+  "name": "sign-pin-change",
+  "client": true
  }
 ]
