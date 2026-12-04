@@ -16,6 +16,7 @@
     "needs_with_no_reason": 0,
     "needs_in_a_loop": 0,
     "concepts_reaching_no_premise": 0,
+    "paper_questions_with_no_concept": 21765,
     "concepts_with_no_definition": 0
   },
   "concepts": [
