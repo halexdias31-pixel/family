@@ -859,11 +859,13 @@ function autoMigrate_() {
         out.ran.push({ id: m.id, what: m.what, result: result });
         if (m.retry) props.setProperty('MIGRATED_' + m.id, new Date().toISOString());
         if (m.proof) props.setProperty('PROVEN_' + m.id, new Date().toISOString());
+        recordJob_(m.id, 'migrated', typeof result === 'string' ? result : JSON.stringify(result));
         props.deleteProperty('TRIED_' + m.id);
         props.deleteProperty('FAILED_' + m.id);
       } catch (err) {
         /* THE WORDS OF THE ERROR, for the Setup card on You (361) — "it failed" gives the owner nothing to tell anyone. */
         props.setProperty('FAILED_' + m.id, String((err && err.message) || err).slice(0, PROP_CHARS));
+        if (S(seen['FAILED_' + m.id]) !== String((err && err.message) || err).slice(0, PROP_CHARS)) recordJob_(m.id, 'failed', String((err && err.message) || err)); /* once per new reason */
         /* WHEN IT LAST FAILED, so the next request does not immediately try again. Cleared on
            success below, so a job that starts working stops being paced. */
         props.setProperty('TRIED_' + m.id, String(Date.now()));
