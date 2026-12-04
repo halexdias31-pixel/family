@@ -9,6 +9,11 @@ const text = pg => pg.evaluate(() => (document.getElementById('s-stuff') || {}).
 const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(b => b.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
 (async () => {
   const bad = [];
+  /* THE MARKER, AS THE OWNER MET IT (4 Dec: "6.93 cm (√48)" was 0 of 3): each right form is right, units and brackets aside. */
+  global.WORDS_FILE = global.WORDS_FILE || {};
+  const MK = require('../js/shared-marking.js'), K = '<b><b>6.93 cm</b> (&radic;48)</b>', ACC = 'rule: count 1, each over 6.918, each under 6.938 | 6.928 | √48 | 4√3';
+  ['6.93 cm (√48)', '6.93', '6.93cm', '4√3', '√48'].forEach(t => { if (!MK.markAccepts_(t, K, ACC, '|')) bad.push('marker: "' + t + '" is right but was marked wrong'); });
+  ['7', '48', '√3'].forEach(t => { if (MK.markAccepts_(t, K, ACC, '|')) bad.push('marker: "' + t + '" is wrong but was marked right'); });
   const pg = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 60000 });
   if (!(await text(pg)).trim()) bad.push('home: drew nothing');
   for (const t of ['Guest', 'Learn', 'Maths']) {
