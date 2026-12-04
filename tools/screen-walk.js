@@ -439,7 +439,7 @@ async function funnelRoute(brk) {
     let n = 0, l = await look();
     for (; n < 12 && !(l.cards === 1 && l.check); n++) { if (!(await tap())) break; await new Promise(r => setTimeout(r, 1200)); l = await look(); if (process.env.WALK_LOG) console.error(await pg.evaluate(() => document.getElementById('s-stuff').textContent.slice(0, 300))); }
     if (!(l.cards === 1 && l.check)) out.push('funnel: ' + n + ' taps from Questions end at ' + l.cards + ' things, not one question opened');
-  } finally { pg.close && pg.close(); }
+  } finally { await pg.evaluate(() => { paint = () => {}; }).catch(() => {}); await new Promise(r => setTimeout(r, 1500)); await pg.close(); }
   return { role: 'funnel', screens: 1, out };
 }
 async function signRoute(brk) {
