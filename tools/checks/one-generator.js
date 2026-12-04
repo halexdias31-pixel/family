@@ -2,7 +2,7 @@
    not code). Fails when a source's card (`gen` in data/settings/sources.json) has a shape tools/gen.js does not know, when a card's file is
    fetched again by another job than tools/gen.js, or when more outside files are fetched by their own reader than at the merge-base with
    origin/main (a ratchet read from git, never a number in a file: each reader moved into a card makes it fall; the target is 0).
-   Run in-process by tools/check.js, which first plants each break and fails unless caught. because: should */
+   Run in-process by tools/check.js, which first plants each break and fails unless caught. because: should.oneway */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '../..');

@@ -4,7 +4,7 @@
    and how each entry maps to the file's fields; this reads the card, fetches, and writes the file. Adding a source needs only a card; a
    new shape is the one thing that needs code here. Run by the weekly subjects workflow: node tools/gen.js [file…] (no file: every card).
    tools/checks/one-generator.js fails CI when a card's shape is unknown here or an outside file is fetched by another tool than this.
-   because: should+world:standards */
+   because: should.oneway+world:standards */
 'use strict';
 const fs = require('fs'), path = require('path'), https = require('https');
 const ROOT = path.join(__dirname, '..');
