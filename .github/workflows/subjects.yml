@@ -1,6 +1,6 @@
 # OUTSIDE FACTS, FETCHED AGAIN BY THEMSELVES (owner, 3 Dec; tools/checks/outside-facts.js): also the dialling codes and the science tables (Wikidata).
 # THE ONE SUBJECT LIST, FROM THE REGULATOR (owner, 30 Nov): weekly, Ofqual's register -> data/settings/subjects-register.json and the
-# SUBJECTS block in js/shared.js (tools/subjects.js --fetch); committed to main when it changed. Nothing waits on a person.
+# SUBJECTS block in js/shared.js (tools/gen.js from its card in data/settings/settings.json sources); committed to main when it changed. Nothing waits on a person.
 name: subjects
 on:
   schedule:
@@ -8,7 +8,7 @@ on:
     - cron: '41 3 * * 1'
   push:
     branches: [main]
-    paths: ['tools/subjects.js', 'tools/gen.js', 'data/settings/settings.json', 'tools/fetch-science.js']
+    paths: ['tools/subjects.js', 'tools/gen.js', 'data/settings/settings.json', 'tools/gen/**']
   workflow_dispatch:
 concurrency: { group: subjects, cancel-in-progress: true }
 permissions: { contents: write }
@@ -20,10 +20,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/subjects.js --fetch
+      - run: node tools/gen.js data/settings/subjects-register.json && node tools/subjects.js
       - run: node tools/gen.js data/settings/oldest-living.json && node tools/oldest-living.js
       - run: node tools/gen.js data/settings/dialling-codes.json || echo 'dialling codes kept, Wikidata did not answer'
-      - run: node tools/fetch-science.js --refresh || echo 'science tables kept, Wikidata did not answer'
+      - run: node tools/gen.js 'data/science/*.json' || echo 'science tables kept, Wikidata did not answer'
       - run: |
           git add data/settings/subjects-register.json data/settings/oldest-living.json data/settings/dialling-codes.json data/science js/shared.js
           git diff --cached --quiet && { echo "no change"; exit 0; }

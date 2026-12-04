@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @family. — tools/spec-read.js THE SPEC READER (26 Nov, step 1 of "a country's spec document goes in, the tree comes out MECHANICALLY": no AI,
    deterministic code). A source is a government document stored as its text (data/settings/curriculum/<country>/sources/<subject>-<doc>.tsv,
-   one row per run of type: page, top, left, size, bold, text — pdftohtml's own reading of the PDF, made once by `--fetch`; the manifest there
+   one row per run of type: page, top, left, size, bold, text — pdftohtml's own reading of the PDF, made by tools/gen.js from its card (shape pdf-text); the manifest there
    keeps each PDF's address, sha256 and date). A LAYOUT (sources/layouts.json) is data, not code: which lines are headings at which depth (by
    size, bold, indent, words), where the content begins and ends, what opens and closes a run of statements, what a statement looks like
    (a bullet or a number), and the level markers (a year heading, bold = Higher, the document's own level). read() turns a source into
@@ -12,31 +12,12 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const cp = require('child_process');
 const crypto = require('crypto');
 const { ROOT, main } = require('./lib/gen.js');
 
 const DIR = 'data/settings/curriculum';
 const SRC = 'sources';
 
-/* ---- EXTRACTION (only with --fetch: needs the network and pdftohtml; the build reads the stored text) ---- */
-const ent = s => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-function extract(pdf) {
-  const xml = cp.execFileSync('pdftohtml', ['-xml', '-i', '-stdout', '-q', '-nodrm', pdf], { encoding: 'utf8', maxBuffer: 1 << 28 });
-  const sizes = {}, out = [];
-  let page = 0;
-  xml.split('\n').forEach(line => {
-    let m;
-    if ((m = /<page number="(\d+)"/.exec(line))) page = +m[1];
-    else if ((m = /<fontspec id="(\d+)" size="(-?\d+)"/.exec(line))) sizes[m[1]] = +m[2];
-    else if ((m = /<text top="(-?\d+)" left="(-?\d+)" width="\d+" height="\d+" font="(\d+)">(.*)<\/text>/.exec(line))) {
-      const t = ent(m[4]).replace(/[\t\r\n]/g, ' ');
-      if (!t.trim()) return;
-      out.push([page, +m[1], +m[2], sizes[m[3]], /<b>/.test(m[4]) ? 1 : 0, t].join('\t'));
-    }
-  });
-  return out.join('\n') + '\n';
-}
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 
 /* ---- THE COUNTRY'S SOURCES ---- */
@@ -178,25 +159,10 @@ function headingsFile(country, R, about) {
   return out;
 }
 
-/* ---- FETCH: download each PDF of the manifest, store its text, record its sha256 (`node tools/spec-read.js --fetch <country>`). ---- */
-function fetchAll(country, tmp) {
-  const M = manifest(country);
-  Object.keys(M.docs).forEach(k => {
-    const d = M.docs[k], pdf = path.join(tmp, k + '.pdf');
-    cp.execFileSync('curl', ['-sSL', '-o', pdf, d.pdf]);
-    const buf = fs.readFileSync(pdf), text = extract(pdf);
-    fs.writeFileSync(path.join(ROOT, DIR, country, SRC, d.file), text);
-    Object.assign(d, { sha256: sha(buf), bytes: buf.length, text_sha256: sha(text), fetched: new Date().toISOString().slice(0, 10) });
-    console.log('spec-read: ' + k + ' ' + buf.length + ' bytes -> ' + d.file);
-  });
-  fs.writeFileSync(path.join(ROOT, DIR, country, SRC, 'manifest.json'), JSON.stringify(M, null, 2) + '\n');
-}
-
 function run() { return require('./spec-tree.js').run(); }
-module.exports = { run, read, readAll, lines, headingsFile, countries, manifest, layouts, sourceText, sha, extract, DIR, SRC };
+module.exports = { run, read, readAll, lines, headingsFile, countries, manifest, layouts, sourceText, sha, DIR, SRC };
 main(module, () => {
   const a = process.argv.slice(2);
-  if (a[0] === '--fetch') return fetchAll(a[1] || 'uk', a[2] || fs.mkdtempSync(path.join(require('os').tmpdir(), 'spec-')));
   if (a[0] === '--dump') { const R = readAll(a[1] || 'uk'); console.log(JSON.stringify(a[2] ? R[a[2]][a[3]] : R, null, 1)); return; }
   return run();
 });
