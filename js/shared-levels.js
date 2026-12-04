@@ -1,4 +1,4 @@
-/* @family. — js/shared-levels.js LEVELS, KEY STAGES AND EXAM SERIES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.auto (the glob finds each piece, not a person) */
+/* @family. — js/shared-levels.js LEVELS, KEY STAGES AND EXAM SERIES: a piece of the code both sides run (js/shared.js says how; backend/files.json takes js/shared*.js by the glob). because: should.once (the glob finds each piece, not a person) */
 /* ---------- from js/data-text.js ---------- */
 /* ---------- WHEN SOMETHING HAPPENED § */
 /* AN ISO DAY AND MINUTE'S LENGTH, from the format itself. */

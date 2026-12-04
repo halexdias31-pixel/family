@@ -20,7 +20,7 @@ function relOfRow_(row, id, listed, age) {
     signsIn: !!S(row && row.email)
   };
 }
-/* THE ROWS WHOSE RELATIONS AND ROLE CELL GIVE DIFFERENT RANKS, as `id: cell→relations`. because: should.true (all shown is true now: one person, one rank) */
+/* THE ROWS WHOSE RELATIONS AND ROLE CELL GIVE DIFFERENT RANKS, as `id: cell→relations`. because: should.once (all shown is true now: one person, one rank) */
 const relationsDiffer_ = () => read(TAB.people).rows.filter(r => S(r.person_id))
   .map(r => ({ id: S(r.person_id), was: rankOf(r), now: relRank_(relationsOf_(r)) })).filter(x => x.was !== x.now)
   .map(x => x.id + ': ' + x.was + '→' + x.now)
@@ -30,7 +30,7 @@ const moneyUnproven_ = () => [...new Set([].concat(...read(TAB.people).rows.map(
   .filter(id => id && (p => !!p && moneyBarred_(p))(findPerson('', id)));
 
 /* THE ROLE CELL AS IT WAS WRITTEN, read only here and only until relations-same-3dec is proven (people.gs rolesOf); then never. A job file:
-   it goes when the job is retired. because: should.true (the switch changes nobody's permissions) */
+   it goes when the job is retired. because: should.once (the switch changes nobody's permissions) */
 function roleCellOf_(row) {
   return S(row && row.role).split(/[,\n]/).map(x => norm(x)).filter(Boolean).map(x => roleIdOf_(x) || (ROLE_IDS.indexOf(x) !== -1 ? '' : x)).filter(Boolean);
 }

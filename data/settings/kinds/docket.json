@@ -373,7 +373,7 @@
    "send": { "itemId": "id" }, "set": { "again": false }
   },
   {
-   "say": "CHARGING (task, 1 Dec; because: should.true+persons): a lesson that owes (`owesPence`, worked out by backend postLessons_ from lessonMoneyPure_; none through another business) is ticked paid by the owner (postLessonPaid_, term invoice); the payer sees what they owe on the card, a child never.",
+   "say": "CHARGING (task, 1 Dec; because: should.once+persons): a lesson that owes (`owesPence`, worked out by backend postLessons_ from lessonMoneyPure_; none through another business) is ticked paid by the owner (postLessonPaid_, term invoice); the payer sees what they owe on the card, a child never.",
    "action": "lessonPaid",
    "label": "Paid",
    "who": "admin",
