@@ -14,10 +14,9 @@ function consentUrl_() {
 
 function geocodeVenues(force) {
   const t = read(TAB.venues);
-  if (!t.sheet) return { error: 'no venues tab' };
+  if (!t.sheet) return { error: text_('msg-no-venues-tab') };
   if (t.headers.indexOf('postcode') < 0) {
-    return { error: 'the venues tab has no postcode column — deploy this version first, '
-                  + 'then load ?setup=1' };
+    return { error: text_('msg-the-venues-tab-has-no-postcode') };
   }
 
   const want = t.rows.filter(r => S(r.name) && S(r.postcode)
@@ -44,11 +43,9 @@ function geocodeVenues(force) {
       });
       out = JSON.parse(res.getContentText());
     } catch (err) {
-      return { error: 'Could not reach postcodes.io: ' + err,
+      return { error: text_('msg-could-not-reach-postcodes-io', { v1: err }),
                placed: placed,
-               note: 'Apps Script needs the external_request scope, which is inferred from '
-                   + 'UrlFetchApp — if this is the first thing to use it, run any function from '
-                   + 'the editor once and accept the prompt.' };
+               note: text_('msg-apps-script-needs-the-external-request') };
     }
 
     (out && out.result || []).forEach((entry, k) => {

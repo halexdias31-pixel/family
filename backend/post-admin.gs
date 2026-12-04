@@ -48,35 +48,35 @@ function applyGaps_(f, body, pics) {
 function postApplyTeach_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id)) return refuse_('err-sign-in-first', 'not-signed-in');
-  if (rankAtLeast_(me, 'staff')) return jsonOut({ error: 'You teach here already.' });
+  if (rankAtLeast_(me, 'staff')) return jsonOut({ error: text_('msg-you-teach-here-already') });
   /* NO DATE OF BIRTH IS UNDERAGE (450): asked for, rather than refused as a child. */
-  if (personAge_(me) === null) return jsonOut({ error: 'Applications to teach are for adults: add your date of birth on You first.', why: 'dob' });
-  if (!adultOk_(me)) return jsonOut({ error: 'Applications to teach are for adults (18 and over).' });
+  if (personAge_(me) === null) return jsonOut({ error: text_('msg-applications-to-teach-are-for-adults'), why: 'dob' });
+  if (!adultOk_(me)) return jsonOut({ error: text_('msg-applications-to-teach-are-for-adults-2') });
   const f = applyFields_(body);
   const pics = [].concat(body.qualDocs || []).filter(x => /^data:image\//i.test(S(x))).slice(0, APPLY_QUAL_DOCS_MAX);
   const missing = applyGaps_(f, body, pics);
-  if (missing.length) return jsonOut({ error: 'Please add ' + missing.join(', ') + '. Nothing was sent.', why: 'missing' });
-  if (f.cv_link && !/^https:\/\//i.test(f.cv_link)) return jsonOut({ error: 'The CV link must start with https://. Nothing was sent.' });
+  if (missing.length) return jsonOut({ error: text_('msg-please-add-nothing-was-sent', { v1: missing.join(', ') }), why: 'missing' });
+  if (f.cv_link && !/^https:\/\//i.test(f.cv_link)) return jsonOut({ error: text_('msg-the-cv-link-must-start-with') });
   /* THE DOCUMENTS GO TO THE PRIVATE FOLDER FIRST: no folder, or a photo too big, and nothing at all is written. */
   const folder = applyFolder_();
-  if (!folder) return jsonOut({ error: 'Applications cannot take documents yet — please try again later. Nothing was sent.', why: 'no-folder' });
+  if (!folder) return jsonOut({ error: text_('msg-applications-cannot-take-documents-yet-please'), why: 'no-folder' });
   const docs = [S(body.idDoc), S(body.rtwDoc)].concat(pics);
-  if (docs.some(d => d.length > APPLY_DOC_MAX)) return jsonOut({ error: 'One of the photos is too big — try a smaller one. Nothing was sent.', why: 'big' });
+  if (docs.some(d => d.length > APPLY_DOC_MAX)) return jsonOut({ error: text_('msg-one-of-the-photos-is-too'), why: 'big' });
   try {
     const tag = S(me.person_id) + '-' + Date.now();
     f.id_doc = applyKeep_(folder, body.idDoc, tag + '-id');
     f.rtw_doc = applyKeep_(folder, body.rtwDoc, tag + '-right-to-work');
     f.qual_docs = pics.map((d, i) => applyKeep_(folder, d, tag + '-qualification-' + (i + 1))).join(' ');
   } catch (err) {
-    return jsonOut({ error: 'The photos could not be kept — please try again. Nothing was sent.', why: 'drive' });
+    return jsonOut({ error: text_('msg-the-photos-could-not-be-kept'), why: 'drive' });
   }
   let out = {};
   const busy = withWriteLock_(() => {
     clearCache();
     const t = read(TAB.applications);
-    if (!t.sheet) out = { error: 'Applications are not set up yet — an admin opening the site sets them up.', why: 'no-tab' };
+    if (!t.sheet) out = { error: text_('msg-applications-are-not-set-up-yet'), why: 'no-tab' };
     else if (t.rows.some(x => S(x.person_id) === S(me.person_id) && APPLICATION_OPEN.indexOf(norm(x.status) || 'new') !== -1)) {
-      out = { error: 'Your application is already with us — we will be in touch.', why: 'already' };
+      out = { error: text_('msg-your-application-is-already-with-us'), why: 'already' };
     } else {
       addRow(t, Object.assign({ application_id: newId_('A-'),
         at: new Date(), person_id: S(me.person_id), status: 'new', status_at: '' }, f));
@@ -149,12 +149,12 @@ function postPayStatement_(body, action, began) {
   if (!me) return refuse_('err-sign-in-again', 'session-gone');
   const admin = whoMay_(me, 'admin');
   const want = S(body.tutorId);
-  if (!admin && !rankAtLeast_(me, 'staff')) return jsonOut({ error: 'Statements are for tutors.', why: 'staff' });
-  if (!admin && want && want !== S(me.person_id)) return jsonOut({ error: 'You can see only your own statement.', why: 'own' });
+  if (!admin && !rankAtLeast_(me, 'staff')) return jsonOut({ error: text_('msg-statements-are-for-tutors'), why: 'staff' });
+  if (!admin && want && want !== S(me.person_id)) return jsonOut({ error: text_('msg-you-can-see-only-your-own'), why: 'own' });
   const who = want && admin ? findPerson('', want) : me;
-  if (!who || !(hasRole(who, 'tutor') || whoMay_(who, 'admin'))) return jsonOut({ error: 'No tutor with that id.' });
+  if (!who || !(hasRole(who, 'tutor') || whoMay_(who, 'admin'))) return jsonOut({ error: text_('msg-no-tutor-with-that-id') });
   const st = payStatement_(who, S(body.month));
-  if (!st) return jsonOut({ error: 'Which month? Send it as 2026-10.' });
+  if (!st) return jsonOut({ error: text_('msg-which-month-send-it-as-2026') });
   return jsonOut(Object.assign({ success: true }, st));
 }
 
@@ -166,7 +166,7 @@ function postListStaff_() {
 
 function postDecideApplication_(body, action, began) {
   const status = norm(body.status);
-  if (APPLICATION_STATUSES.indexOf(status) < 0 || status === 'new') return jsonOut({ error: 'Not a decision an application can have.' });
+  if (APPLICATION_STATUSES.indexOf(status) < 0 || status === 'new') return jsonOut({ error: text_('msg-not-a-decision-an-application-can') });
   let out = {}, who = null;
   const busy = withWriteLock_(() => {
     clearCache();
@@ -174,11 +174,11 @@ function postDecideApplication_(body, action, began) {
     const row = t.sheet ? t.rows.find(r => S(r.application_id) && S(r.application_id) === S(body.id)) : null;
     const tp = read(TAB.people);
     who = row ? tp.rows.find(x => S(x.person_id) === S(row.person_id)) : null;
-    if (!row) out = { error: 'That application is not there any more.' };
-    else if (!who) out = { error: 'The person who applied is not on the people tab any more.' };
+    if (!row) out = { error: text_('msg-that-application-is-not-there-any') };
+    else if (!who) out = { error: text_('msg-the-person-who-applied-is-not') };
     else {
       if (status === 'approved' && !applicationApprove_(tp, who).length) {
-        out = { error: 'Their role could not be written — the people tab needs a `role` and a `listed` column. Nothing was changed.' };
+        out = { error: text_('msg-their-role-could-not-be-written') };
       } else {
         setCells(t, row, { status: status, status_at: new Date() });
         out = { success: true, id: S(row.application_id), status: status };
@@ -198,8 +198,8 @@ function postDecideApplication_(body, action, began) {
 }
 
 /* ---------- THE SUNDAY PARENT EMAIL RETIRED (owner, 1 Dec): its two buttons say so. because: should.grow (a retired email says so to the person who presses it) */
-function postDigestPreview_() { return jsonOut({ success: false, message: 'The Sunday parent email is retired.' }); }
-function postDigestSendNow_() { return jsonOut({ success: false, message: 'The Sunday parent email is retired.' }); }
+function postDigestPreview_() { return jsonOut({ success: false, message: text_('msg-the-sunday-parent-email-is-retired') }); }
+function postDigestSendNow_() { return jsonOut({ success: false, message: text_('msg-the-sunday-parent-email-is-retired') }); }
 
 /* ---------- "SHOW PIN" ON A PERSON'S CARD (452): the gate already wanted an admin; asked again of the token's row by rank. */
 /* because: word:shows (a PIN shown only to an admin) */
@@ -207,10 +207,10 @@ function postPinShow_(body, action, began) {
   const me = findPerson('', S(body.personId));
   if (!me || !rankAtLeast_(me, 'admin')) return refuse_('err-not-authorised', 'not-allowed');
   const who = S(body.targetId) ? findPerson('', S(body.targetId)) : null;
-  if (!who || key(who.person_id) !== key(body.targetId)) return jsonOut({ error: 'Nobody by that id is on the people tab.' });
+  if (!who || key(who.person_id) !== key(body.targetId)) return jsonOut({ error: text_('msg-nobody-by-that-id-is-on') });
   /* A CELL THE SHEET MADE A NUMBER lost its leading zeros (`authPinLost_`); four digits are put back. */
   /* A HASHED PIN (Y9) cannot be shown: the answer says so, and a new one is sent by "Forgotten your PIN?" or set by its owner. */
-  if (authPinHashed_(who.pin)) return jsonOut({ success: true, pin: '', said: 'PIN kept secret (stored hashed); send a new one with "Forgotten your PIN?"' });
+  if (authPinHashed_(who.pin)) return jsonOut({ success: true, pin: '', said: text_('msg-pin-kept-secret-stored-hashed-send') });
   const pin = typeof who.pin === 'number' ? String(who.pin).padStart(4, '0') : S(who.pin);
   return jsonOut(pin ? { success: true, pin } : { success: true, pin: '', said: 'No PIN' });
 }

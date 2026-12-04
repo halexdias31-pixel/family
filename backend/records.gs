@@ -24,7 +24,7 @@ function recordsPageRefusal_(list) {
 /* record:list and record:save — each item drawn as kinds.json `record` sheet.list says (kindOut_). */
 function recordsAction_(body, action) {
   const t = read(TAB.records), recordOut_ = r => kindOut_('record', r);
-  if (!t.sheet) return { error: 'The sheet has no records tab. Open the site once as an admin to add it.' };
+  if (!t.sheet) return { error: text_('msg-the-sheet-has-no-records-tab') };
   if (action === 'record:list') return { success: true, records: kindList_('record', t.rows) };
   const list = body.records;
   const no = recordsPageRefusal_(list);

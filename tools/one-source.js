@@ -29,6 +29,8 @@ function scan(extra) {
     /* an email or alert whose words are typed in the .gs, not read with text_() from words.json */
     if (/(MailApp|GmailApp)\.sendEmail\([^,()\n]+,\s*['"`]/.test(s) || /\bnotify\([^,()]+(?:\([^()]*\))?,\s*['"`]/.test(s)
       || /alert_\([^;]*?\b(subject|title|body):\s*['"`][^'"`]*[A-Za-z]{2,} [A-Za-z]/.test(s)) found.words.add(f);
+    /* a message the backend sends back to a person (error, message, note, hint, label, why …) typed in the .gs; one-off access jobs aside */
+    if (!/^backend\/access-job-/.test(f) && /\b(error|message|msg|reason|said|note|hint|label|why):\s*'[^'\n]*[A-Za-z]{2,} [a-z]/.test(s)) found.words.add(f);
   }
   /* EVERY ENTRY OF THE ONE FILE IS WHOLE: value, unit, limits, because and uses (choices and sources cards each too) */
   const S = JSON.parse((extra && extra['data/settings/settings.json']) || read('data/settings/settings.json')), F = ['value', 'unit', 'limits', 'because', 'uses'];
@@ -40,9 +42,9 @@ function scan(extra) {
 }
 { // --prove always runs: a check that cannot fail proves nothing
   const S0 = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')); S0.planted = { value: 1 };
-  const plants = { 'data/settings/settings.json': JSON.stringify(S0), 'data/settings/config.json': '{}', 'backend/zz-plant.gs': "MailApp.sendEmail(to, 'typed words', b);", 'backend/zz-plant2.gs': "notify(personDisplayName(r), 'Your PIN was changed', b, 'security');", 'backend/zz-plant3.gs': "alert_(null, 'keeper', { to: to, subject: 'a thing went wrong' });" };
+  const plants = { 'data/settings/settings.json': JSON.stringify(S0), 'data/settings/config.json': '{}', 'backend/zz-plant.gs': "MailApp.sendEmail(to, 'typed words', b);", 'backend/zz-plant2.gs': "notify(personDisplayName(r), 'Your PIN was changed', b, 'security');", 'backend/zz-plant3.gs': "alert_(null, 'keeper', { to: to, subject: 'a thing went wrong' });", 'backend/zz-plant4.gs': "return jsonOut({ error: 'That is not yours to change.' });" };
   const got = scan(plants);
-  const want = ['settings: data/settings/config.json', 'settings: settings.json planted lacks unit, limits, because, uses', 'words: backend/zz-plant.gs', 'words: backend/zz-plant2.gs', 'words: backend/zz-plant3.gs'];
+  const want = ['settings: data/settings/config.json', 'settings: settings.json planted lacks unit, limits, because, uses', 'words: backend/zz-plant.gs', 'words: backend/zz-plant2.gs', 'words: backend/zz-plant3.gs', 'words: backend/zz-plant4.gs'];
   const missed = want.filter(w => !got.includes(w));
   if (missed.length) { console.error('one-source --prove: missed ' + missed.join(', ')); process.exit(1); }
   console.log('one-source --prove: every plant caught (' + want.length + ')');

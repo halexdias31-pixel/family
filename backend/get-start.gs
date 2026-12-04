@@ -4,7 +4,7 @@
 function getRun_(p, migrated) {
   const job = RUNNABLE[S(p.run)];
   if (!job) {
-    return jsonOut({ error: 'No job called "' + S(p.run) + '".',
+    return jsonOut({ error: text_('msg-no-job-called', { v1: S(p.run) }),
                      jobs: Object.keys(RUNNABLE) });
   }
   const who = findPerson(S(p.name));
@@ -19,8 +19,8 @@ function getRun_(p, migrated) {
   }
   if (!who || !whoMay_(who, 'admin') || !authCheckPin_(tRun, who, S(p.pin))) {
     if (who && whoMay_(who, 'admin')) authWrong_(tRun, who);
-    return jsonOut({ error: 'Name or PIN not recognised, or that person is not an admin.',
-                     hint: 'Add &name=Your%20Name&pin=0000 to the URL.' });
+    return jsonOut({ error: text_('msg-name-or-pin-not-recognised-or'),
+                     hint: text_('msg-add-name-your-20name-pin-0000') });
   }
   /* THE ADMIN WHO PROVED THEIR PIN IS WHO THE ANSWER IS FOR (342) — an admin sees grown-ups' whole
      names, and a job's report is read by them alone. */
@@ -76,11 +76,9 @@ function getMissingTabs_(REQUIRED_TABS, missingTabs) {
         ' (an .xlsx upload in Drive cannot be opened; it must be a Google Sheet)';
     }
   });
-  return jsonOut({ error: 'No ' + missingTabs.map(name => name + ' (expected in ' +
+  return jsonOut({ error: text_('msg-no-either-an-id-in-hermes', { v1: missingTabs.map(name => name + ' (expected in ' +
       ((WHERE[name] && WHERE[name].file) || 'NO FILE — not routed in WHERE') +
-      '; without it ' + REQUIRED_TABS[name] + ')').join(', ') +
-    '. Either an id in hermes.gs points at the wrong file, or the tab has been renamed — ' +
-    'the id is the part of the URL in docs.google.com/spreadsheets/d/<THIS PART>/edit.',
+      '; without it ' + REQUIRED_TABS[name] + ')').join(', ') }),
     version: BACKEND_VERSION, sawTabs: sawTabs });
 }
 

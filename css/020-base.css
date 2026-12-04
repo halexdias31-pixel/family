@@ -60,6 +60,7 @@ button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, 
   padding: var(--near) var(--pill-side);
   /* ONE LINE HEIGHT (owner, 4 Dec): a one-line pill is a fingertip tall, its words one line of the pill's line; a longer one grows by whole lines. because: site.form */
   line-height: var(--pill-line);
+  font-variant-numeric: tabular-nums; /* ONE WIDTH PER FIGURE (visual patch, 4 Dec): pills of one kind, digits among them, one size. because: site.form */
   border: var(--hair) solid var(--edge); border-radius: var(--pill); background: none; color: var(--act);
   text-decoration: none;
 }

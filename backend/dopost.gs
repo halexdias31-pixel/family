@@ -52,7 +52,7 @@ function signInRow_(t0, r, body, by, was) {
     const id = newId_('P');
     if (!setCell(t0, r, 'person_id', id)) {
       return jsonOut({ success: false, why: 'server',
-        error: 'Your details are right, but this account has no id and one could not be written — ask us.' });
+        error: text_('msg-your-details-are-right-but-this') });
     }
   }
   /* ANYTHING ELSE IS SAID AS ITSELF, not folded into one of the sentences above — a sign-in
@@ -75,8 +75,7 @@ function signInRow_(t0, r, body, by, was) {
   try { return loginReplyFor_(r, authNewSession_(t0, r), Object.keys(extra).length ? extra : null); }
   catch (err) {
     return jsonOut({ success: false, why: 'server',
-      error: 'Your details are right, but signing in failed on our side: '
-             + String(err && err.message || err) });
+      error: text_('msg-your-details-are-right-but-signing', { v1: String(err && err.message || err) })});
   }
 }
 
@@ -126,7 +125,7 @@ function doPost(e) {
       if (out !== undefined) return out && typeof out.getContent === 'function' ? out : jsonOut(out);
     }
 
-    return jsonOut({ error: 'Unknown action: ' + action });
+    return jsonOut({ error: text_('msg-unknown-action-2', { v1: action })});
   } catch (err) {
     alarm_('a save failed (' + S((typeof action !== 'undefined' && action) || '?') + '): ' + err);
     return jsonOut({ error: err.toString() });
@@ -253,7 +252,7 @@ function loginReplyFor_(r, token, extra) {
 /* ---------- ONE ROW PER PRESS, APPENDED § */
 function submissionsAppend_(pid, items, sent) {
   const t = readCols_(TAB.submissions, ['person_id', 'event_id']);
-  if (!t.sheet) return { error: 'The sheet has no submissions tab. Open the site once as an admin to add it.' };
+  if (!t.sheet) return { error: text_('msg-the-sheet-has-no-submissions-tab') };
   const has = c => t.headers.indexOf(c) !== -1;
   const now = new Date(), nowMs = now.getTime();
   const sentMs = Math.floor(Number(sent));
@@ -330,7 +329,7 @@ function answerAtMs_(v) {
 }
 function answersUpsert_(pid, items) {
   const t = read(TAB.answers);
-  if (!t.sheet) return { error: 'The sheet has no answers tab. Open the site once as an admin to add it.' };
+  if (!t.sheet) return { error: text_('msg-the-sheet-has-no-answers-tab') };
   const now = Date.now();
   /* THIS PERSON'S ROWS, ONCE — not a scan of the whole tab per item. */
   const mine = {};
@@ -492,7 +491,7 @@ function clientErrorClean_(v, n) {
 function clientError_(body) {
   const message = clientErrorClean_(body.message), where = clientErrorClean_(body.where, 120);
   const version = clientErrorClean_(body.version, 60), screen = clientErrorClean_(body.screen, 40);
-  if (!message) return { error: 'Nothing to report.' };
+  if (!message) return { error: text_('msg-nothing-to-report') };
   const device = S(body.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX) || 'unknown';
   const day = Utilities.formatDate(new Date(), 'Etc/UTC', 'yyyy-MM-dd');
   let cache = null;
@@ -507,7 +506,7 @@ function clientError_(body) {
   const early = withWriteLock_(() => {
     clearCache();
     const t = read(TAB.client_errors);
-    if (!t.sheet) return { error: 'No error log yet — an admin opening the site sets it up.', why: 'no-tab' };
+    if (!t.sheet) return { error: text_('msg-no-error-log-yet-an-admin'), why: 'no-tab' };
     const had = t.rows.find(r => S(r.error_id) === key);
     if (had) {
       /* THE DEVICE COUNT RISES ONCE PER DEVICE-DAY, read off the cache, so a name never lands in the sheet. */
@@ -537,7 +536,7 @@ function clientError_(body) {
 /* ---------- REAL-PHONE HEALTH (920): a batch of sampled visits, numbers and a rank only, five a batch, throttled like an error ---------- */
 function healthLog_(body) {
   const rows = (Array.isArray(body.rows) ? body.rows : []).slice(0, 5);
-  if (!rows.length) return { error: 'Nothing to log.' };
+  if (!rows.length) return { error: text_('msg-nothing-to-log') };
   const device = S(body.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX) || 'unknown';
   const day = Utilities.formatDate(new Date(), 'Etc/UTC', 'yyyy-MM-dd');
   let cache = null;
@@ -547,7 +546,7 @@ function healthLog_(body) {
   if (cache) { try { cache.put(ck, String(sent + 1), 86400); } catch (err) { cache = null; } }
   const num = (v, max) => { const n = Number(v); return isFinite(n) && n >= 0 ? Math.min(max, Math.round(n * 10) / 10) : ''; };
   const t = read(TAB.health_log);
-  if (!t.sheet) return { error: 'No health log yet — an admin opening the site sets it up.', why: 'no-tab' };
+  if (!t.sheet) return { error: text_('msg-no-health-log-yet-an-admin'), why: 'no-tab' };
   rows.forEach(r => {
     const rank = S(r && r.rank).toLowerCase();
     addRow(t, { at: new Date(), version: S(r && r.version).replace(/[^\w.-]/g, '').slice(0, TAG_MAX), rank: ROLES_.ranks.indexOf(rank) !== -1 ? rank : ROLES_.guest.rank,
