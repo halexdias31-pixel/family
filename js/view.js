@@ -83,7 +83,6 @@ function answerEnds_(items, facet, endAt) {
    ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the facets in the fixed door order
    (facetOrder_). Returns, for each end, its facets with the values they offer. No facet is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
-const ROW_ORDER_ = ['subject', 'level', 'exam', 'keystage', 'examBoard', 'examYear', 'examMonth'];
 const ROW_SKIP_ = /^(id|.*Id|.*_id|topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint|paperId|when|examDay|verified|needCalc|myTried|myResult)$/;
 const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 function nextFacets(items) {
@@ -108,10 +107,10 @@ function nextFacets(items) {
   scan(true);
   const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
   if (groups.some(g => g.some(c => /^kind(Label|End)$/.test(c.facet.field)))) return groups;
-  /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in ROW_ORDER_ then the fewest distinct values (2 or more, fewer than the things);
+  /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
      never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
   const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
-  const rank = f => { const i = ROW_ORDER_.indexOf(f.field); return i < 0 ? ROW_ORDER_.length : i; };
+  const order = facetOrder_(), rank = f => order.indexOf(f);
   const ok = [...by].filter(([f, v]) => !ROW_SKIP_.test(f.field) && v.length >= 2 && v.length < items.length && !v.some(x => ROW_NOT_.test(x)));
   const best = ok.sort((a, b) => rank(a[0]) - rank(b[0]) || a[1].length - b[1].length)[0];
   return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
