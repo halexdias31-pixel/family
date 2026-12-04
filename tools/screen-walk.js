@@ -70,7 +70,7 @@ function look() {
   const lang = [...scr.querySelectorAll('.lang-pick')].filter(shown).length;
   /* ENDS: the end a pill is made for, by what it does */
   const endOf = e => { const d = e.dataset.do || ''; return /^sign|^signout$/.test(d) ? 'who' : d === 'lang' ? 'read' : d === 'allow' ? 'care' : 'find'; };
-  const ends = [], PATH = /^(unfilter|unpick|sign-restart|sign-undigit|sign-unme)$/, isPath = e => e.matches('.logo') || (PATH.test(e.dataset.do || '') && e.getAttribute('aria-pressed') === 'true');
+  const ends = [], PATH = /^(unfilter|unpick|sign-restart|sign-undigit|sign-unme|signout)$/, isPath = e => e.matches('.logo') || (PATH.test(e.dataset.do || '') && e.getAttribute('aria-pressed') === 'true');
   [...scr.querySelectorAll('p.chips, p.sign-row')].filter(shown).forEach(r => { const k = kids_(r).filter(e => shown(e) && e.matches('button,[data-do],.pill'));
     if (k.some(isPath) && k.some(e => !isPath(e) && !e.matches('.wait'))) ends.push('path: a row mixes what is chosen with what is not: "' + label(r) + '"');
     k.forEach((e, i) => { if (e.matches('.wait') && i !== k.length - 1) ends.push('path: the waiting pill is not last'); }); });
@@ -120,7 +120,13 @@ function look() {
   const icons = [...document.body.querySelectorAll('*')].filter(e => shown(e) && !e.closest('svg, code, pre, .words, figure, .fig, [class^="ans"]')).flatMap(e => nodes_(e).filter(n => n.nodeType === 3 && ICON.test(n.textContent)).map(n => n.textContent.trim()));
   const top = document.getElementById('s-stuff'), mark = [];
   if (top && shown(top)) { [...top.querySelectorAll('img.logo, svg.logo')].filter(shown).forEach(() => mark.push('the mark is a picture'));
-    const lg = top.querySelector('.logo'); if (lg && shown(lg) && !(lg.matches('.pill') && lg.textContent.trim() === '@f.')) mark.push('the mark is not the "@f." pill'); }
+    const lg = top.querySelector('.logo'); if (lg && shown(lg) && !(lg.matches('.pill') && lg.textContent.trim() === '@f.')) mark.push('the mark is not the "@f." pill'); 
+    /* ONE ROOT (owner, 4 Dec phone: "@f." alone on a line, then again first on the path): exactly one "@f." seen on the whole page. */
+    const roots = [...document.body.querySelectorAll('.logo, button, .pill')].filter(e => shown(e) && label(e) === '@f.'); if (roots.length > 1) mark.push(roots.length + ' "@f." roots');
+    /* OWN WORDS (owner, 4 Dec phone: every topic "@family GCSE Foundation, …"): no pill begins with a path pill's words or a name that sits over it. */
+    const said2 = [...top.querySelectorAll('[aria-pressed="true"], .logo')].filter(shown).map(label).filter(l => l && l !== '@f.').concat('@family', '@f.');
+    [...top.querySelectorAll('[data-do="filter"]')].filter(shown).forEach(e => { const l = label(e), w = said2.find(p => l !== p && l.startsWith(p) && /^[\s,:›|—-]/.test(l.slice(p.length)));
+      if (w) mark.push('"' + l.slice(0, 60) + '" repeats "' + w + '"'); }); }
   const walkEls = new Map([...scr.querySelectorAll('[data-walk]')].map(e => [e.dataset.walk, e])), pills2 = pills.map(p => Object.assign(p, { toggle: !!(walkEls.get(String(p.i)) || scr).closest('[data-toggles]') }));
   return { icons, mark, pills: pills2, place, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
 }
@@ -207,7 +213,7 @@ async function walkRole(role, brk) {
         const tgt = before.s.pills.find(x => x.label === p.label && x.row === p.row); if (!tgt) continue;
         await pg.evaluate(i => { const e = document.querySelector('[data-walk="' + i + '"]'); if (e) e.click(); }, tgt.i);
         const after = await settle(pg, posts);
-        const pathOf = s => s.pills.filter(x => x.pressed && /^(unfilter|unpick|sign-unme|sign-restart|sign-undigit|unmake)$/.test(x.do)).map(x => x.label);
+        const pathOf = s => s.pills.filter(x => x.pressed && /^(unfilter|unpick|sign-unme|sign-restart|sign-undigit|unmake|signout)$/.test(x.do)).map(x => x.label);
         if (/^(filter|pick)$/.test(p.do)) { const was = pathOf(before.s), now = pathOf(after.s);
           if (JSON.stringify(now) !== JSON.stringify(was.concat(p.label))) out.push('append: path [' + was.join(' › ') + '] + "' + p.label + '" became [' + now.join(' › ') + '] — ' + role + ': ' + (path.join(' › ') || 'home')); }
         if (p.do === 'filter' && p.f && p.f !== 'kindLabel' && before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label) && !before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label && after.s.pills.some(y => y.do === 'filter' && y.label === x.label)))
@@ -324,7 +330,7 @@ async function partsRoute(brk) {
   try {
     pg = await SB.open({ as: 'child', answer: () => null });
     await pg.waitForFunction(() => LEARN.index && Array.isArray(LEARN.index.slices), null, { timeout: 20000, polling: 200 });
-    await pg.evaluate(() => { window.__slice = ''; const i = 0; learnGet_(LEARN.index.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; window.__slice = 'got'; }); });
+    await pg.evaluate(() => { window.__slice = ''; const i = 0; learnSlice_(i).then(() => { window.__slice = 'got'; }); });
     await pg.waitForFunction(() => window.__slice === 'got', null, { timeout: 20000, polling: 50 });
     if (brk) await (typeof brk === 'string' ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
     for (const kind of Object.keys(KINDS_SAMPLE)) {
@@ -370,11 +376,13 @@ async function questionRoute(brk) {
       const at = ' — child: ' + sub + ' › a question';
       await pg.evaluate(sub => { const i = LEARN.index.slices.findIndex(x => x.subject === sub); window.__slice = '';
         if (LEARN.slices[i] && !LEARN.slices[i].coming) { window.__slice = sub; return; }
-        LEARN.slices[i] = { rows: [], coming: true }; learnGet_(LEARN.index.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; window.__slice = sub; }); }, sub);
+        LEARN.slices[i] = { rows: [], coming: true }; learnSlice_(i).then(() => { window.__slice = sub; }); }, sub);
       await pg.waitForFunction(sub => window.__slice === sub, sub, { timeout: 40000, polling: 50 });
       const ok = await pg.evaluate(sub => { const qs = stuffItemsBuild_().filter(x => learnAsk_(x) && x.subject === sub), q = qs.find(x => /^html( lead)?( answer)?( accept)?$/.test(x.lib_has)) || qs[0]; if (!q) return false;
         STUFF.filters.length = 0; STUFF.pick = pickKey_(q); paint(); return true; }, sub);
-      if (!ok) { out.push('answer: no question of ' + sub + ' opens' + at); continue; }
+      const why = ok ? '' : await pg.evaluate(sub => { const i = LEARN.index.slices.findIndex(x => x.subject === sub), rows = (LEARN.slices[i] || {}).rows || [];
+        const all = learnRows_(), mine = all.filter(x => x.subject === sub); return sub + ' slice ' + i + ' rows ' + rows.length + ' kinds ' + [...new Set(rows.map(r => r.kind))] + ' learnRows ' + mine.length + ' asks ' + mine.filter(learnAsk_).length + ' rowSubj ' + [...new Set(rows.slice(0, 50).map(r => r.subject + '/' + r.paper_id))].slice(0, 3) + ' with words ' + rows.filter(r => LEARN.words[learnWire_(r)]).length; }, sub);
+      if (!ok) { out.push('answer: no question of ' + sub + ' opens (' + why + ')' + at); continue; }
       await pg.waitForFunction(() => !!document.querySelector('#s-stuff .ans-box') || !LEARN.flying.size, null, { timeout: 15000, polling: 50 }).catch(() => {});
       const { s, moved } = await settle(pg, posts); n++;
       const a = await pg.evaluate(() => ({ box: !!document.querySelector('#s-stuff article.card .ans-box'), pad: !!document.querySelector('#s-stuff article.card svg.ans-pad') }));
@@ -437,7 +445,7 @@ async function funnelRoute(brk) {
     const look = () => pg.evaluate(() => ({ cards: joinedOf_(kept_(stuffItemsBuild_())).filter(x => x.kind === 'question').length, check: true })); /* the things left, words or none (CI holds no library words) */
     let n = 0, l = await look();
     for (; n < 12 && !(l.cards === 1 && l.check); n++) { if (!(await tap())) break; await new Promise(r => setTimeout(r, 1200)); l = await look(); if (process.env.WALK_LOG) console.error(await pg.evaluate(() => document.getElementById('s-stuff').textContent.slice(0, 300))); }
-    if (!(l.cards === 1 && l.check)) out.push('funnel: ' + n + ' taps from Questions end at ' + l.cards + ' things, not one question opened');
+    if (!(l.cards === 1 && l.check)) out.push('funnel: ' + n + ' taps from Questions end at ' + l.cards + ' things, not one question opened (' + (await pg.evaluate(() => [...document.querySelectorAll('#s-stuff [aria-pressed="true"]')].map(b => b.textContent.trim().slice(0, 30)).join(' › ') + ' | slices ' + Object.keys(LEARN.slices).length + ' ix ' + !!LEARN.index)) + ')');
   } finally { await pg.evaluate(() => { paint = () => {}; }).catch(() => {}); await new Promise(r => setTimeout(r, 1500)); await pg.close(); }
   return { role: 'funnel', screens: 1, out };
 }
@@ -516,7 +524,7 @@ const BREAKS = [
   { name: 'pills folded away', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<div hidden><button type="button">Folded</button></div>'); }; } },
   { name: 'a second row of next choices', kind: 'one', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelectorAll('#s-stuff p.chips')[1]; if (r) r.insertAdjacentHTML('afterend', '<p class="chips">' + r.innerHTML + '</p>'); }; } },
   { name: 'the path not at the mark', kind: 'one', js: () => { const was = paint; paint = (...a) => { was(...a); const l = document.querySelector('#s-stuff .logo'); if (l) l.remove(); }; } },
-  { name: 'the handle its own row', kind: 'one', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="sign-me"]'); if (b) { const p = document.createElement('p'); p.className = 'sign-row'; b.parentElement.after(p); p.appendChild(b); } }; } },
+  { name: 'the handle its own row', kind: 'one', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="signout"][aria-pressed="true"]'); if (b) { const r = document.querySelectorAll('#s-stuff p.chips')[1]; if (r) { b.removeAttribute('aria-pressed'); r.prepend(b); } } }; } },
   { name: 'a box with a label', kind: 'box', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.getElementById('in-name'); if (b) { b.insertAdjacentHTML('beforebegin', '<label for="in-name">name</label> '); } }; } },
   { name: 'a box saying nothing inside', kind: 'box', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.getElementById('in-name'); if (b) b.removeAttribute('placeholder'); }; } },
   { name: 'a submit pill beside a box', kind: 'again', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.getElementById('in-name'); if (b) b.parentElement.insertAdjacentHTML('afterend', '<p class="sign-row"><button type="button" data-do="sign-go">see</button></p>'); }; } },
@@ -530,6 +538,8 @@ const BREAKS = [
   { name: 'a toggle in the path rows', kind: 'place', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff p.chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button" data-do="dk-did" aria-pressed="false">Water plants</button>'); }; } },
   { name: 'an icon', kind: 'icon', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<p>\u2713 done</p>'); }; } },
   { name: 'the mark a picture', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#s-stuff .logo'); if (t) t.outerHTML = '<img class="logo" src="icon.png" alt="@family.">'; }; } },
+  { name: 'a second "@f." root', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#topbar .logo'); if (t) t.hidden = false, t.classList.remove('hidden'); }; } },
+  { name: 'a pill that repeats the site\'s name', kind: 'mark', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="filter"]'); if (b) b.textContent = '@family GCSE Foundation, ' + b.textContent; }; } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
 ];
 
