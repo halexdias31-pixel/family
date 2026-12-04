@@ -98,6 +98,7 @@ function thingsFlush_(kind) {
 /* ---------- THE INBOX IS THINGS (owner, 4 Dec): an inbox row is a thing of kind `inbox`, its fields the inbox's columns, `to` (docket or booking)
    and `status`: "not yet applied" until the one run applies it as the keeper, then "applied"; a refused row keeps its reason in `result`. No
    separate tab: the old docket_inbox and booking_inbox are still read while they hold rows, and never deleted. because: site.holds+keeper */
+/* because: site.holds+keeper (the words the keeper reads on an inbox thing) */
 const INBOX_KIND = 'inbox', INBOX_WAITING = 'not yet applied', INBOX_APPLIED = 'applied';
 function inboxThings_(to) {
   const sh = findSheet_(sheetFor_(TAB.things));

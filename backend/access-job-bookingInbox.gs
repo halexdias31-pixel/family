@@ -31,12 +31,12 @@ function bookingInboxRun_() {
   if (ib && ib.getLastRow() > 1) {
     let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
     if (H.indexOf('result') < 0) { ib.getRange(1, H.length + 1).setValue('result'); H = H.concat(['result']); }
-    const rows = ib.getRange(2, 1, ib.getLastRow() - 1, H.length).getValues();
+    const rows = ib.getRange(2, 1, ib.getLastRow() - 1, H.length).getValues(); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
     out.push(bookingInboxFrom_(t, ss, { H: H, rows: rows, mark: (i, r, v) => { const at = bookingInboxAt_(ib, H.length, r); if (at > 0) ib.getRange(at, H.indexOf('result') + 1).setValue(v); } }));
   }
   const th = inboxThings_('booking');
   if (th.rows.length) out.push(bookingInboxFrom_(t, ss, th));
-  return out.length ? out.join('; ') : 'nothing to do';
+  return out.length ? out.join('; ') : 'nothing to do'; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
 }
 function bookingInboxFrom_(t, ss, src) {
   const H = src.H, col = k => H.indexOf(k), rows = src.rows;

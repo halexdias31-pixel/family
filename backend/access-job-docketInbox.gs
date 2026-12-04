@@ -34,12 +34,12 @@ function docketInboxRun_() {
   if (ib && ib.getLastRow() > 1) {
     let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
     if (H.indexOf('result') < 0) { ib.getRange(1, H.length + 1).setValue('result'); H = H.concat(['result']); }
-    const rows = ib.getRange(2, 1, ib.getLastRow() - 1, H.length).getValues();
-    out.push(docketInboxFrom_({ H: H, rows: rows, mark: (i, r, v) => ib.getRange(2 + i, H.indexOf('result') + 1).setValue(v) }));
+    const rows = ib.getRange(2, 1, ib.getLastRow() - 1, H.length).getValues(); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
+    out.push(docketInboxFrom_({ H: H, rows: rows, mark: (i, r, v) => ib.getRange(2 + i, H.indexOf('result') + 1).setValue(v) })); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
   }
   const th = inboxThings_('docket');
   if (th.rows.length) out.push(docketInboxFrom_(th));
-  return out.length ? out.join('; ') : 'nothing to do';
+  return out.length ? out.join('; ') : 'nothing to do'; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
 }
 function docketInboxFrom_(src) {
   const t = read(TAB.people), ss = t.sheet && t.sheet.getParent(), H = src.H;
