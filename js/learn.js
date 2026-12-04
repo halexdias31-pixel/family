@@ -271,6 +271,8 @@ function learnCriteria_(x, given) {
 }
 /* A FINGERTIP OR PEN ON THE SURFACE: each press a stroke, drawn as it goes, kept across repaints. because: word:covers */
 let learnPen_ = null;
+/* A TYPED-IN PLACE GROWS WITH ITS TEXT (owner, 4 Dec): taller as its lines grow, its pill ends kept; where the browser knows CSS field-sizing it does this itself. because: site.form */
+document.addEventListener('input', e => { const t = e.target; if (!t || t.tagName !== 'TEXTAREA' || (window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'))) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
 document.addEventListener('pointerdown', e => { const pad = e.target.closest && e.target.closest('.ans-pad[data-k]'); if (!pad) return;
   e.preventDefault(); const t = pad.dataset.k, s = []; (LEARN.strokes[t] = LEARN.strokes[t] || []).push(s);
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pad.appendChild(line);
