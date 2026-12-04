@@ -270,22 +270,22 @@ const mayMake_ = k => { const K = KINDS_()[k] || {}, who = (K.new || {}).who || 
 const pickPart_ = (k, F, act) => { const t = F.type || 'text', b = (v, say) => pill_('choice', { do: act, data: { f: F.f, v }, text: say });
   const vals = t === 'choice' && Array.isArray(F.options) ? F.options : /^(flag|date|number)$/.test(t) ? []
     : [...new Set(stuffItemsBuild_().filter(x => x.kind === k && x[F.f] != null && x[F.f] !== '' && typeof x[F.f] !== 'object').map(x => String(x[F.f])))];
-  return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, fieldSay_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'doesnt-matter' })]) })
-    + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: [pill_('typed', { attrs: { type: t === 'number' ? 'number' : t === 'date' ? 'date' : 'text', enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: fieldWords_(k, F.f), label: fieldWords_(k, F.f) })] })); };
+  return pill_('row', { html: (t === 'flag' ? [b('TRUE', { w: 'yes' }), b('', { w: 'no' })] : vals.map(v => b(v, fieldSay_(k, F.f, v)))).concat(F.need ? [] : [b('', { w: 'doesnt-matter' })]) }) /* the pills. because: site.form */
+    + (/^(choice|flag)$/.test(t) ? '' : pill_('row', { html: [pill_('typed', { attrs: { type: t === 'number' ? 'number' : t === 'date' ? 'date' : 'text', enterkeyhint: 'done' }, data: { mk: act, f: F.f }, hint: fieldWords_(k, F.f), label: fieldWords_(k, F.f) })] })); }; /* the pills. because: site.form */
 const MAKE_ = { got: {}, at: null, change: '', said: '' };
 /* THE ONE WRITE, its answer said in the one reply pill (… then Saved, or why not). because: persons (knows the one thing they want by choosing) */
 const writeItem_ = (k, item) => { MAKE_.said = '…'; paint(); return api({ action: 'item', mode: 'write', kind: k, item })
   .then(d => { const ok = !!(d && (d.ok || d.success)); MAKE_.said = ok ? text_('saved') : String((d && d.error) || text_('not-saved')); if (ok) kindAsks_(); paint(); })
   .catch(() => { MAKE_.said = text_('not-saved'); paint(); }); };
-const saidPart_ = () => (MAKE_.said ? pill_('row', { data: { acts: true }, html: [pill_('said', { text: MAKE_.said })] }) : '');
+const saidPart_ = () => (MAKE_.said ? pill_('row', { data: { acts: true }, html: [pill_('said', { text: MAKE_.said })] }) : ''); /* the pills. because: site.form */
 /* MAKE: the kind chosen, the fields filled so far as filled pills, then the next field's picks; the last one filled makes the thing. */
 function newPart_(k) {
   if (!mayMake_(k)) return '';
   const say = makeSay_(k) + ' +';
-  if (STUFF.make !== k) return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'make', data: { k }, text: say })] });
+  if (STUFF.make !== k) return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'make', data: { k }, text: say })] }); /* the pills. because: site.form */
   const next = fieldsOf_(k).find(F => !(F.f in MAKE_.got));
-  return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'unmake', on: true, text: say })]
-      .concat(Object.keys(MAKE_.got).filter(f => MAKE_.got[f] !== '').map(f => pill_('said', { text: fieldSay_(k, f, MAKE_.got[f]) })), next ? [pill_('said', { text: fieldWords_(k, next.f) })] : []) })
+  return pill_('row', { data: { acts: true }, html: [pill_('choice', { do: 'unmake', on: true, text: say })] /* the pills. because: site.form */
+      .concat(Object.keys(MAKE_.got).filter(f => MAKE_.got[f] !== '').map(f => pill_('said', { text: fieldSay_(k, f, MAKE_.got[f]) })), next ? [pill_('said', { text: fieldWords_(k, next.f) })] : []) }) /* the pills. because: site.form */
     + (next ? pickPart_(k, next, 'make-v') : '') + saidPart_();
 }
 const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) return; MAKE_.got[f] = v;
