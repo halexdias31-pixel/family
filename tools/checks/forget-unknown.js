@@ -11,7 +11,7 @@ function judge(T) {
   if (!fn) out.push('no learnForget_');
   if (!/verdict: 'forgot'/.test(fn)) out.push('forgetting keeps no record');
   if (/delete|remove|clear/i.test(fn.replace(/delete LEARN\.(tried|strokes)\[t\]/g, ''))) out.push('forgetting deletes a record');
-  if (!/data-do="answer-forget"[^]*aria-pressed/.test(L)) out.push('the answered pill is not a toggle that forgets');
+  if (!/do: 'answer-forget'[^]*?on: true/.test(L)) out.push('the answered pill is not a toggle that forgets');
   if (!/'answer-forget': el => learnForget_\(/.test(T['js/shell.js'])) out.push('the pill does nothing');
   return out;
 }

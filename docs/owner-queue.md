@@ -4,6 +4,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 
 ## Owner asked (log)
+- [ ] 4 Dec: one way to draw anything, and the render structure (nineteen patches, see Patches to unify).
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
 - [ ] 4 Dec: three more approved: one gap (one fixed gap between every pill, sideways and down; the two "@f." pills touching and big gaps before rows are bugs); one page width (a phone's column on every screen); one line height (one-line pills one height, longer ones grow by whole lines). Not approved: width-hug, no-blank-lines. A: site.form patches; css; css-rules `a second gap`, `a second page width`, `a second line height`.
 - [ ] 4 Dec: six visual rules approved: taps only; one alignment (left); one feedback (the tap fills, the reply pill says the rest); one scroll, the path pinned at the top; plain words (no bold; italics only for titles and transliterations); dark only. Not approved: one pill width, the empty look. A: site.form patches; css/020-base.css; tools/css-rules.js six rules with --prove plants.
@@ -119,6 +120,28 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - 4 Dec, site.form: a place a person makes marks in is a pill as large as their marks need; marks made to help a person know a thing are in a pill (css/020-base.css one pill rule; tools/css-rules.js `not the one pill`).
 
 - 4 Dec, site.form (visual sweep): a pill keeps its shape when its words grow (--pill is half a one-line pill: round ends at 390 and 1280; tools/css-rules.js `a second pill end`); each number in a pill has as large an area as every other (tabular figures in the one pill rule; `a second figure width`).
+## Patches to unify
+- 4 Dec, site.form, render patches to unify (owner-approved, nineteen):
+  1. one maker of pills (view.js pill_; tools/checks/one-pill.js)
+  2. one screen layout: path, one row, the thing's parts (view.js screen_; tools/checks/one-screen.js)
+  3. one set of looks: CSS cut to the one pill rule and 20 tokens (tools/css-rules.js `more tokens`)
+  4. no dead looks: unused selectors, classes and markup gone
+  5. one maker of words (view.js say_; tools/checks/one-text.js)
+  6. one whole redraw per tap, after what it needs is in
+  7. the screen a pure function of path and data (make and own settings in the address)
+  8. load before showing: the path and the waiting pill only, until ready
+  9. no layout shift: nothing moves or resizes but on a choice
+  10. one copy of the data on the device (store.js keep_)
+  11. one ask per screen (load asks a person's own rows with the payload, one draw)
+  12. one error path: the screen stays, the reply pill says why
+  13. offline the same way: the last loaded screen, read only, the reply pill says offline; no Reconnecting bar
+  14. one version at a time: a new one switches in on the next tap, never mid-act
+  15. one loader (store.js get_; tools/checks/one-loader.js)
+  16. one number style: figures only, money with its sign, marks as 2 of 3
+  17. one order of a thing's parts: words, fields, own parts, last part
+  18. one reply per action, cleared on the next tap
+  19. nothing here is no words: an empty result is the path alone
+
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
 2. **OPEN** Drawing pad friction at phone size (line tool, magnifier hit area, snapping): find the real cause in the one pad engine.

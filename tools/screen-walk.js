@@ -387,8 +387,8 @@ async function questionRoute(brk) {
   return { role: 'questions', screens: n, out: [...new Set(out)] };
 }
 
-/* THE WAIT ROUTE: every request a person asks for hangs; while it does, one waiting pill, last in its path, and every other pill as it is with
-   nothing pending (the same screen painted with WAIT.n = 0). Sign-in (a PIN's last digit) as a guest; a Docket task said, as keeper. */
+/* THE WAIT ROUTE (form, load before showing): every request a person asks for hangs; while it does, the path alone, as it is with nothing
+   pending (the first pills of the same screen painted with WAIT.n = 0), and one waiting pill last in it. Sign-in (a PIN's last digit) as a guest; a Docket task said, as keeper. */
 async function waitRoute(brk) {
   const out = [], pgs = [];
   const check = async (pg, who) => {
@@ -398,7 +398,7 @@ async function waitRoute(brk) {
       const w = scr.querySelectorAll('.wait'), last = w.length === 1 && !w[0].nextElementSibling;
       const busy = scr.querySelectorAll('[aria-busy]').length, n = WAIT.n, now = all().filter(e => !e.matches('.wait')).map(L);
       const was = WAIT.n; WAIT.n = 0; paint(); const calm = all().map(L); WAIT.n = was; paint();
-      return { n, waits: w.length, last, busy, same: JSON.stringify(now) === JSON.stringify(calm), now, calm }; });
+      return { n, waits: w.length, last, busy, same: JSON.stringify(now) === JSON.stringify(calm.slice(0, now.length)) && now.length < calm.length, now, calm }; });
     if (!a.n) out.push('wait: no request was pending — ' + who);
     else { if (a.waits !== 1) out.push('wait: ' + a.waits + ' waiting pills — ' + who); else if (!a.last) out.push('path: the waiting pill is not last — ' + who);
       if (a.busy || !a.same) out.push('wait: a pill changed while waiting — ' + who); }

@@ -1,102 +1,44 @@
-/* @family. — css/020-base.css THE WHOLE LOOK, FROM THE ROOT (owner, 1 Dec): every kind is drawn by js/view.js and js/shell.js as the same few
-   things (a row of chips, cards, a fold), so these rules name elements, never a kind. Each number is a token of the tokens piece, which
-   says its source. because: persons (a person sees clearly only what is large enough) */
-
-*, *::before, *::after { box-sizing: border-box; }
-/* ONE GAP (owner, 4 Dec): one same space, --near, between every pill and every row, sideways and down; no element keeps a margin of its own. tools/css-rules.js `a second gap`. because: site.form */
-* { margin: 0; }
-[hidden] { display: none !important; } /* a hidden pill is not drawn (the second "@f." touched the first). because: site.form */
-/* ONE FACE, AND NOTHING WIDER THAN THE COLUMN: code reads in the same face as all else, and its lines wrap (no sideways scroll). because: site.form */
+/* @family. — css/020-base.css ONE LAYOUT, ONE PILL (site.form, owner 4 Dec): every part the site shows is the one pill rule below, in rows
+   that wrap at the column's left edge; nothing moves, opens or changes size by itself. Elements only, never a kind. because: site.form */
+*, *::before, *::after { box-sizing: border-box; transition: none; animation: none; }
+* { margin: 0; font: inherit; text-align: start; }
+[hidden] { display: none !important; }
 pre { white-space: pre-wrap; }
-
-/* THE ROOT SIZE: the person's own, scaled so a letter subtends the same angle at the screen's distance (tokens --root-size). because: word:large, world:vision */
-html { font-size: var(--root-size); background: var(--bg); -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
-
-/* ONE COLUMN, ONE MEASURE: a phone's width, a wider window the same column centred; the page colour runs edge to edge. because: persons (a person sees clearly only what is large enough) */
+html { font-size: var(--fs-text); background: var(--bg); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0 auto;
   max-width: var(--measure);
-  padding: calc(var(--far) + var(--safe-top)) calc(var(--apart) + var(--safe-right)) calc(var(--far) + var(--safe-bottom)) calc(var(--apart) + var(--safe-left)); /* clear of the status bar's fade. because: persons */
+  padding: calc(var(--space) * 4 + var(--safe-top)) calc(var(--space) * 2 + var(--safe-right)) calc(var(--space) * 4 + var(--safe-bottom)) calc(var(--space) * 2 + var(--safe-left)); /* clear of the status bar's fade. because: persons */
   background: var(--bg);
   color: var(--act);
-  font: var(--fs-text)/var(--lh-body) var(--font);
-  overflow-wrap: break-word; /* a word breaks only when it alone is wider than the line, never mid-word to fit beside another (Lesso n, 3 Dec). because: persons */
+  font: var(--fs-text)/normal var(--font);
+  overflow-wrap: break-word; /* a word breaks only when it alone is wider than the line. (person) because: persons */
 }
-/* NOTHING MOVES UNLESS CHOSEN. because: persons */
-*, *::before, *::after { transition: none; animation: none; }
-
-.hidden { display: none !important; }
-img { max-width: 100%; height: auto; } /* a picture never wider than the column. because: persons */
-#reconnect:empty { display: none; }
-
-p { margin: 0 0 var(--near); }
-
-/* A CARD IS A GROUP SHOWN BY SPACE: its lines near, the next card far. No box, no line. because: persons (a person notices only a few things at once) */
-.card { margin: 0 0 var(--near); }
-.card > :last-child { margin-bottom: 0; }
-/* A FIGURE ON A CARD (shell.js cardPics_) fits the screen it is read on, its own drawing kept in proportion. because: persons+should.now (a person sees clearly only what is large enough) */
-.fig svg { max-width: 100%; height: auto; }
-
-/* THE MENU ROW: chips side by side, wrapping, a fingertip apart so no tap lands on the neighbour. because: persons (a person touches with a fingertip of a certain area) */
-.chips, .sign-row, .sign-keys { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--near); }
-.chips > *, .sign-row > *, .sign-keys > * { min-width: 0; }
-/* ONE LEFT EDGE: a word to press keeps its fingertip padding, but the row is pulled back by that padding so its words start where the column's text starts; the padding alone keeps neighbours a fingertip apart. because: persons */
-/* ROWS OF PILLS, a gap apart; the row's text starts on the column's edge. because: word:fingertip */
-.chips { row-gap: var(--near); }
-
-/* EVERY THING TO PRESS IS A WORD IN THE ACTION COLOUR, no box, fill or edge, a fingertip tall by padding alone. because: persons (smallest difference a person still sees clearly) */
-button, a, input, textarea, label { font: inherit; }
-button, a[href], .pill, input:not([type="checkbox"]), textarea {
+img, svg { max-width: 100%; height: auto; }
+p, ul, .card { margin: 0 0 var(--near); }
+.card > :last-child, .words > :last-child { margin-bottom: 0; }
+/* ONE ROW: pills next to one another, each after the one before; a next row only when this one has no more area. because: site.form */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); margin: 0 0 var(--near); }
+form.act, .ans-draw { display: grid; gap: var(--near); margin: 0 0 var(--near); }
+.chips > *, form.act > *, button > *, .ans-draw > * { min-width: 0; }
+/* THE ONE PILL: every choice, typed place, reading, figure and drawing surface; its edge alone until chosen. because: site.form */
+button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, .ans-draw {
   min-height: var(--target);
   min-width: var(--target);
-}
-/* ONE PILL (form; owner, 4 Dec: "why is writing my name in a rectangle?"): every thing shown is this one pill, the same shape, edge, padding and size of
-   word: a choice, the place a person types in (the name box, an answer, a field), the words they read to know (.words: a question's words, a
-   passage, a table among them) and a figure or the drawing surface. A typed-in place grows with its text, taller, its ends kept (the radius is
-   bounded at half a tap). A pill not chosen is its edge alone. tools/css-rules.js `not the one pill`. because: site.form */
-button, a[href], .pill, input:not([type="checkbox"]), textarea, .words, figure, .ans-draw {
-  /* A CHOICE IS A PILL: seen as one thing by a thin edge at the edge contrast, the edge marking the area a fingertip covers, its ends fully
-     round as a fingertip's contact is (half the target's height); words clear of the curve. because: word:clearly, word:fingertip, world:touch */
   padding: var(--near) var(--pill-side);
-  /* ONE LINE HEIGHT (owner, 4 Dec): a one-line pill is a fingertip tall, its words one line of the pill's line; a longer one grows by whole lines. because: site.form */
   line-height: var(--pill-line);
-  font-variant-numeric: tabular-nums; /* ONE WIDTH PER FIGURE (visual patch, 4 Dec): pills of one kind, digits among them, one size. because: site.form */
+  font-variant-numeric: tabular-nums; /* one width per figure. (pills) because: site.form */
   border: var(--hair) solid var(--edge); border-radius: var(--pill); background: none; color: var(--act);
   text-decoration: none;
 }
-button, a[href], .pill { display: inline-flex; align-items: center; justify-content: flex-start; text-align: start; } /* a wrapped label reads from its left edge. because: persons */
-/* A PLACE TO TYPE OR READ takes the column's width; a typing place grows with its text (learn.js sizes it where field-sizing is not known). because: site.form */
+button, a[href], .pill { display: inline-flex; align-items: center; }
 input:not([type="checkbox"]), textarea, .words, figure { display: block; width: 100%; margin: 0 0 var(--near); }
 textarea { field-sizing: content; resize: none; overflow: hidden; }
-.words > :last-child { margin-bottom: 0; }
-button, a[href] { cursor: pointer;
-}
-
-/* STATE: a thing that may not be pressed yet is the text colour. because: persons (smallest difference a person still sees clearly) */
-/* CHOSEN, OR SAID DONE: the pill filled; every other pill is not (form). because: site.form */
+/* FILLED: chosen, or said done. because: site.form */
 [aria-pressed="true"] { background: var(--act); color: var(--bg); border-color: var(--act); }
-button:disabled, [aria-disabled="true"] { color: var(--act); cursor: default; }
-
-/* FOCUS: a ring of the action colour, only for the keyboard. because: world:standards */
-:focus-visible { outline: var(--ring) solid var(--act); outline-offset: var(--ring); }
-
-/* AN ACT OR A NEW RECORD (shown once chosen): its fields one under another. because: persons */
-form.act { display: grid; gap: var(--near); margin: 0 0 var(--near); }
-form.act > * { min-width: 0; }
-label { display: grid; gap: var(--near); }
-/* A FIELD SAYS WHAT IT IS FOR in a word before it (a placeholder is not seen once typed in). because: word:clearly */
-button > *, label > * { min-width: 0; }
-/* THE DRAWING SURFACE (learn.js learnPad_): strokes over the question's figure, stacked in one grid cell, never beside it. */
-.ans-draw { display: grid; min-width: 0; } /* drawn as every other thing the site shows. because: site.form */
-.ans-draw > * { grid-area: 1 / 1; min-width: 0; }
+:focus-visible { outline: calc(var(--hair) * 2) solid var(--act); outline-offset: calc(var(--hair) * 2); }
+.ans-draw > * { grid-area: 1 / 1; }
 .ans-pad { width: 100%; aspect-ratio: 4 / 3; touch-action: none; fill: none; stroke: var(--act); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.ans-draw.on-fig .ans-pad { aspect-ratio: auto; height: 100%; } /* because: should.now+persons (a person sees clearly only what is large enough) */
-.ans-fig img, .ans-fig svg { max-width: 100%; height: auto; } /* because: should.now+persons (a person sees clearly only what is large enough) */
-
-/* PLAIN WORDS (owner, 4 Dec): no word is heavier than another; a word leans only in a title or in Greek or Hebrew written in Latin letters. because: site.form */
-* { font-weight: inherit; font-style: inherit; }
+.on-fig .ans-pad { aspect-ratio: auto; height: 100%; }
 cite, [lang$="-Latn"] { font-style: italic; }
-/* ONE ALIGNMENT (owner, 4 Dec): everything starts at the left edge; nothing is centred. because: site.form */
-* { text-align: start; }
-/* ONE SCROLL (owner, 4 Dec): the page scrolls down only, and the path (the first row) stays at the top, so a person always sees where they are; nothing else stays. because: site.form */
-#s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: 0 0 var(--near); margin: 0; }
+#s-stuff > p.chips:first-child { position: sticky; top: var(--safe-top); background: var(--bg); padding: 0 0 var(--near); margin: 0; } /* THE PATH KEPT IN SIGHT while the rest scrolls (one scroll). because: site.form */
