@@ -90,4 +90,4 @@ jobs:
         run: node tools/build.js --fast
       - name: Every screen walked on the real shape
         env: { SITE_PAYLOAD: '${{ runner.temp }}/shape/payload.json' }
-        run: node tools/screen-walk.js
+        run: node tools/screen-walk.js && node tools/next-check.js
