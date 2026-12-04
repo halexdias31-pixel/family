@@ -53,8 +53,8 @@ const C = {
   /* persons: a child by the law where they are: an age per country with its statute. */
   'majority': () => { const L = LAWS().majority || {}, g = rd('tools/cards-gen.js'), a = rd('js/shared-country.js');
     return !Number.isInteger(L.age) ? 'laws.json majority has no age' : SETTINGS().majority ? 'settings.json types majority again (it is laws.json\'s)' : !/laws\.json[\s\S]{0,200}j\.majority/.test(g) ? 'tools/cards-gen.js no longer derives majority from laws.json' : !/SHARED_SETTINGS\.majority/.test(a) ? 'adultAge_ no longer reads SHARED_SETTINGS.majority' : ''; },
-  /* lawful: every law has its citation, what it requires, an official URL and a world:<source> that sources.json names. */
-  'laws': () => { const L = LAWS(), src = JSON.parse(rd('data/settings/sources.json')), ids = Object.keys(L);
+  /* lawful: every law has its citation, what it requires, an official URL and a world:<source> that settings.json sources names. */
+  'laws': () => { const L = LAWS(), src = require('./lib/one-settings.js').sources(rd), ids = Object.keys(L);
     const bad = ids.filter(k => { const e = L[k]; return !e.law || !e.requires || !/^https:\/\/(www\.)?(legislation\.gov\.uk|gov\.uk|ico\.org\.uk)\//.test(e.url || '') || !src[e.because] || !(e.code || e.owner); });
     return !ids.length ? 'laws.json is empty' : bad.length ? 'laws.json entries lack law/requires/official url/world source/code-or-owner: ' + bad.join(', ') : ''; },
   /* book-at-once (owner, 3 Dec): one Book event makes a person booked at once (on the booking, the job active); a Cancel takes them off; the

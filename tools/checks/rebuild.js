@@ -2,7 +2,7 @@
    rebuild the same site). Fails unless (a) branch-only is 0 (tools/branch-only.js count); (b) every consequence bullet in docs/root-plan.md
    names its check (`[checks: …]`, never `none`); (c) every literal or choice in js/, css/, backend/ traces by `because:` to a brute fact or a
    world: source (tools/arbitrary-scan.js and tools/because.js both 0); (d) every tracked file in data/ is named by one card (`data` of a
-   data/settings/sources.json or axioms.json entry, a file or glob) with its source, its generator, or `keeper` when hand-made. Until each count is 0, CEIL
+   settings.json `sources` or axioms.json entry, a file or glob) with its source, its generator, or `keeper` when hand-made. Until each count is 0, CEIL
    holds the count it may not exceed: a ratchet; Whole-site rule run by tools/check.js. These facts and the records rebuild this same site. because: should.true */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -25,14 +25,14 @@ function parts(tracked) {
   const data = dataUntraced(tracked);
   return (base = { branch, unchecked, untraced, data });
 }
-/* (d) ONE "WHERE IT'S FROM" CARD per data file (owner, 4 Dec): a data file is traced only when a card's `data` in sources.json or axioms.json
+/* (d) ONE "WHERE IT'S FROM" CARD per data file (owner, 4 Dec): a data file is traced only when a card's `data` in settings.json `sources` or axioms.json
    names it (a file, folder or glob) with its job: `fixed: <why>`, the keeper (hand-made by the keeper, said in words), `backend: <how>`, or a generator that exists. */
 /* a glob's * is any run of one path part's letters, as tools/checks/outside-facts.js reads it. */
 const glob = g => new RegExp('^' + g.split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*') + '$');
 const jobOk = j => /^(fixed|backend): \S/.test(j) || /\bkeeper\b/.test(j) || fs.existsSync(path.join(ROOT, j));
 function dataUntraced(tracked, extra, cards) {
   const S = [];
-  ['data/settings/sources.json', 'data/settings/axioms.json'].forEach(f => { let O = {}; try { O = JSON.parse(rd(f)); } catch (e) {}
+  [require('../lib/one-settings.js').sources(rd), (() => { try { return JSON.parse(rd('data/settings/axioms.json')); } catch (e) { return {}; } })()].forEach(O => {
     Object.keys(O).forEach(k => Object.entries((O[k] && O[k].data) || {}).forEach(([g, j]) => S.push({ re: glob(g), ok: jobOk(j) }))); });
   (cards || []).forEach(([g, j]) => S.push({ re: glob(g), ok: jobOk(j) }));
   return tracked.concat(extra || []).filter(f => /^data\//.test(f)).filter(f => { const p = f.split('/');
