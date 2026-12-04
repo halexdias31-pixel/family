@@ -20,30 +20,7 @@ function personNameOf_(v) {
   return r ? personDisplayName(r) : S(v);
 }
 
-/* AN ACTOR OR TARGET THAT IS NO ONE'S, OR MORE THAN ONE PERSON'S, is never guessed: the id cell stays empty and the message says so. */
-function eventUnmatched_(ev) {
-  return ['actor', 'target'].filter(f => S(ev[f] && typeof ev[f] === 'object' ? ev[f].person_id : ev[f]) && !personIdOf_(ev[f]))
-    .map(f => '[unmatched ' + f + ': ' + S(ev[f]) + '] ').join('');
-}
 
-function logEvent(ev) {
-  try {
-    // Self-heal a sheet that predates a column. Without `target`, an Accept loses WHO it was
-    // aimed at — so a tutor chosen at booking stays "Applied" and the card offers to pick a
-    // tutor who has already been picked. Depending on someone remembering to run ensureSchema_ is
-    // not a safeguard.
-    if (read(TAB.events).headers.indexOf('target') < 0) { ensureSchema_(); clearCache(); }
-    addRow(read(TAB.events), {
-      event_id: newId_('e-'),
-      at: new Date(), job_id: S(ev.jobId), actor: personIdOf_(ev.actor), role: S(ev.role),
-      action: S(ev.action), target: personIdOf_(ev.target), message: eventUnmatched_(ev) + S(ev.message),
-      request_id: S(ev.requestId)
-    });
-    return true;
-  } catch (err) {
-    return false;
-  }
-}
 
 /** A double-tapped Submit sends the same id twice. On a Pay that's two charges. */
 
@@ -495,40 +472,7 @@ const WAIT = {
   SHUTS_DAYS_BEFORE: 21
 };
 
-/* WHERE A LIST HAS GOT TO, counted from the roster rather than stored. § */
-function waitStage_(job) {
-  const cs = clientsIn(S(job.job_id) || String(job._row));
-  const keen   = cs.length, paid = keen;          // everybody on it is booked (book-at-once)
-  const seats  = N(job.max_students) || 4;
 
-  /* SHUT IS A DATE, NOT A DECISION. Read before anything else, because a list past its closing date
-     is not gathering interest whatever its roster says. */
-  const shutsOn = sheetDate(job.closes_on);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const shut = !!(shutsOn && today > shutsOn);
-
-  const stage = paid >= WAIT.RUNS_AT ? 'running'
-              : shut                 ? 'shut'
-              :                        'interest';
-
-  return { stage: stage, keen: keen, paid: paid, seats: seats,
-           /* SEATS LEFT IS OFF THE ROOM, not off the three that make it run: once it is running the
-              fourth seat is still for sale. */
-           left: Math.max(0, seats - keen),
-           shutsOn: shutsOn || null };
-}
-
-/* THE ONE WAITLIST A VENUE MAY HAVE OPEN. § */
-function openWaitlistAt(venueName) {
-  return read(TAB.jobs).rows.find(j => {
-    if (norm(j.kind) !== 'waitlist') return false;
-    if (key(j.venue) !== key(venueName)) return false;
-    const cs = clientsIn(S(j.job_id) || String(j._row));
-    if (!cs.length) return false;                        // nobody on it — it is not a live list
-    const st = waitStage_(j).stage;
-    return st !== 'running' && st !== 'shut';
-  }) || null;
-}
 
 /* THE DAYS NOBODY IS TAUGHT, INSIDE A TERM. § */
 /* BANK HOLIDAYS BY THE ONE FORMULA (owner, 28 Nov: formula only, no list): js/shared.js tdBankHolidays_, as local dates. */
@@ -781,22 +725,6 @@ function authMoveDrop_(r) {
   try { authProps_().deleteProperty(authMoveKey_(r)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
 
-/* THE MOVE A LINK BELONGS TO, by its key: `{ owner, move }` — `authResetFind_`'s shape and reason. */
-function authMoveFind_(key) {
-  const want = S(key);
-  if (!want) return null;
-  try {
-    const all = authProps_().getProperties();
-    const hit = Object.keys(all).filter(k => k.indexOf('AUTH_MOVE_') === 0).map(k => {
-      let move = null;
-      try { move = JSON.parse(all[k]); } catch (err) { /* a malformed stored value counts as absent */ }
-      return { owner: k.slice('AUTH_MOVE_'.length), move: move };
-    /* `e`, not `x` — the reason is over `authResetFind_`'s. */
-    }).find(e => e.move && S(e.move.key) && authSame_(S(e.move.key), want));
-    if (!hit || !S(hit.move.to) || N(hit.move.until) < Date.now()) return null;
-    return hit;
-  } catch (err) { return null; }
-}
 
 /* THE LINK TO THE NEW ADDRESS. It names nobody: the reader may be a stranger whose address was typed by
    mistake, and the account's name and handle are not theirs to be told. Throws as `MailApp` does. */

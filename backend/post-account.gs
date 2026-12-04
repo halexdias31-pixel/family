@@ -18,13 +18,6 @@ function postSavePerson_(body, field, value) {
 
 /* THE LANGUAGE A PERSON READS, chosen in their own settings (js/shell.js langPart_) and kept on their own record's `language`, once:
    only a BCP 47 tag (en, pt-BR; Intl.getCanonicalLocales), stored lower-case as the sign-in reply sends it. because: persons (each reads best in their own language) */
-function postSetLanguage_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
-  let l = ''; try { l = Intl.getCanonicalLocales(S(body.language).trim())[0].toLowerCase(); } catch (e) { l = ''; } /* because: world:standards (BCP 47) */
-  if (!l || l.length > TAG_MAX) return refuse_('err-not-found', 'bad-language');
-  return postSavePerson_({ personId: S(me.person_id) }, 'language', l);
-}
 
 /* --- admin: read anyone's profile -------------------------------------------------------- */
 /* ---------- YOUR OWN SETTINGS, READ FRESH § */
@@ -463,46 +456,6 @@ function todoTidy_(raw) {
 /* ---------- WHICH EMAILS YOU WANT: ONE TICK ON THE NOTIFICATIONS CARD § */
 /* `postSetNotify_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.notify, ITEM_HOOKS_.notify). */
 
-/* a person changes their own profile picture -------------------------------------------- ASKED FOR AS § */
-function postSavePhoto_(body, action, began) {
-  const t = read(TAB.people);
-  const r = findPerson(S(body.name), S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
-  if (t.headers.indexOf('photo') < 0) {
-    return jsonOut({ error: text_('msg-the-people-tab-has-no-photo') });
-  }
-  if (body.remove === true || norm(body.remove) === 'true') {
-    setCell(t, r, 'photo', '');
-    return jsonOut({ success: true, photo: '' });
-  }
-  /* ---------- OR ONE OF THE ELEVEN, CHOSEN IN THE GRID UNDER THE TILES § */
-  if (body.choice !== undefined && S(body.choice).trim() !== '') {
-    const choice = photoChoice_(body.choice);
-    if (!choice) return jsonOut({ error: text_('msg-that-is-not-one-of-the') });
-    setCell(t, r, 'photo', choice);
-    return jsonOut({ success: true, photo: choice });
-  }
-  const raw = S(body.data).trim();
-  if (!rankAtLeast_(r, 'client')) return jsonOut({ error: CHILD_NO_UPLOAD + ' Choose one of the pictures instead.' });
-  if (!/^data:image\/[\w.+-]+;base64,/i.test(raw)) {
-    return refuse_('err-not-a-picture', 'not-a-picture');
-  }
-  /* A CAP, IN DECODED BYTES, for a body the phone has already redrawn at 600px — about 60KB. § */
-  const bytes = Math.floor(raw.split(',')[1].length * 3 / 4);
-  if (bytes > 5 * 1048576) return refuse_('err-picture-too-big', 'too-big');
-  const folder = getPhotoFolder_();
-  if (!folder) {
-    return jsonOut({ error: text_('msg-no-folder-for-pictures-add-a') });
-  }
-  let url = '';
-  try {
-    url = driveKeep_(folder, raw, 'photo-' + (S(r.person_id) || 'person') + '-' + new Date().getTime());
-  } catch (err) {
-    return jsonOut({ error: text_('could-not-save-the-picture') + driveTrouble_(err, whoMay_(r, 'admin')) });
-  }
-  setCell(t, r, 'photo', url);
-  return jsonOut({ success: true, photo: url });
-}
 
 /* ---------- A TUTOR'S INTRO VIDEO, IN 4 MB PARTS (8 Nov): Apps Script cannot hold 100 MB, so each part goes on to a Drive resumable upload. */
 /* The last part shares the file view-by-link and writes its id on the row; 4 MB is a multiple of Drive's 256 KB step. */
@@ -514,21 +467,6 @@ function propFolder_(prop, name) {
   const f = DriveApp.createFolder(name);
   props.setProperty(prop, f.getId());
   return f;
-}
-/* A TUTOR'S EXTRA PHOTO, UPLOADED (8 Nov): one JPEG the phone has redrawn at 1200px; the link goes back to the box and Save keeps it. */
-function postPhotoFile_(body, action, began) {
-  const r = findPerson(S(body.name), S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
-  if (!(hasRole(r, 'tutor') || whoMay_(r, 'admin'))) return jsonOut({ error: text_('msg-only-a-tutor-has-extra-photos') });
-  const raw = S(body.data).trim();
-  if (!/^data:image\/[\w.+-]+;base64,/i.test(raw)) return refuse_('err-not-a-picture', 'not-a-picture');
-  if (Math.floor(raw.split(',')[1].length * 3 / 4) > PHOTO_FILE_MAX_BYTES) return refuse_('err-picture-too-big', 'too-big');
-  try {
-    const url = driveKeep_(propFolder_(PHOTO_FOLDER_PROP, PHOTO_FOLDER_NAME), raw, 'photo-' + (S(r.person_id) || 'tutor') + '-' + Date.now());
-    return jsonOut({ success: true, url });
-  } catch (err) {
-    return jsonOut({ error: text_('msg-could-not-save-the-photo', { v1: driveTrouble_(err, whoMay_(r, 'admin')) })});
-  }
 }
 function postVideoPart_(body, action, began) {
   const t = read(TAB.people);
@@ -578,60 +516,6 @@ function postVideoPart_(body, action, began) {
   }
 }
 
-/* a person says which of the three they are ------------------------------------------------- ASKED FOR AS § */
-function postSetMyRoles_(body, action, began) {
-  const t = read(TAB.people);
-  const r = findPerson('', S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
-  if (t.headers.indexOf('role') < 0) {
-    return jsonOut({ error: text_('msg-the-people-tab-has-no-role') });
-  }
-  const asked = (Array.isArray(body.roles) ? body.roles : S(body.roles).split(','))
-    .map(x => norm(x)).filter(Boolean).map(x => selfRoleAlias_(x) || ROLE_FROM_APP[x] || x);
-  const stray = asked.filter(x => SELF_ROLES.indexOf(x) === -1);
-  if (stray.indexOf('admin') !== -1) {
-    return jsonOut({ error: text_('msg-admin-is-given-by-family-not') });
-  }
-  if (stray.length) {
-    return jsonOut({ error: text_('msg-only-tutor-client-and-student-can', { v1: stray.join('", "') }) });
-  }
-  const want = SELF_ROLES.filter(x => asked.indexOf(x) !== -1);
-  if (!want.length) return jsonOut({ error: text_('msg-keep-at-least-one-ticked') });
-
-  const had = selfRolesOf_(r);
-  const adding = want.filter(x => had.indexOf(x) === -1);
-  const dropping = had.filter(x => want.indexOf(x) === -1);
-  const iAmAdmin = whoMay_(r, 'admin');
-
-  /* THE CHILD'S ACCOUNT. Read as `actingRole_`, so a pending Tutor tick does not count as the
-     adult role that would let Client through. */
-  if (adding.indexOf('client') !== -1 && !iAmAdmin && actingRole_(r) === 'student') {
-    return jsonOut({ error: text_('msg-a-student-account-cannot-make-itself') });
-  }
-  const stuck = dropping.filter(x => x === 'tutor' || x === 'client')
-    .map(x => ({ role: x, n: liveSeatsAs_(r, x).length })).filter(x => x.n);
-  if (stuck.length) {
-    const s = stuck[0];
-    return jsonOut({ error: text_('msg-you-are-in-as-a-that', { v1: s.n, v2: ' ' + plural_(s.n, 'session'), v3: ROLE_LABEL[s.role].toLowerCase(), v4: (s.n === 1 ? 'has' : 'have'), v5: (s.n === 1 ? 'it' : 'them'), v6: (s.n === 1 ? 'it' : 'them') }) });
-  }
-  /* ONE WAY TO JOIN (owner, 4 Dec): a teacher joins as everyone does and ticks Teacher; the role waits (listed pending, a pending role
-     counts for nothing, people.gs) until the keeper lists them, as who teaches children is his to answer for. because: should.once+keeper */
-  if (adding.indexOf('tutor') !== -1 && !iAmAdmin) setCell(t, r, 'listed', LISTED_PENDING);
-
-  if (adding.length || dropping.length) {
-    /* EVERYTHING THAT IS NOT ONE OF THE THREE, KEPT, with admin first so the cell reads the way
-       `mainRole` ranks it — `admin, tutor, head of boxing`, never the title alone. */
-    const rest = rolesOf(r).filter(x => SELF_ROLES.indexOf(roleWord_(x)) === -1);
-    const admin = rest.filter(x => x === 'admin'), other = rest.filter(x => x !== 'admin');
-    setCell(t, r, 'role', roleCell_(admin.concat(want, other)));
-    /* THE TUTOR LIST IS IN THE STORED PAYLOAD — the same reason `setListed` clears it. */
-    clearCache();
-  }
-  /* `notify` RIDES WITH THE ROLES: § */
-  return jsonOut({ success: true, role: toAppRole(mainRole(r)), roles: rolesOf(r).map(toAppRole),
-                   tutorPending: tutorPending_(r), rank: rankOf(r), changed: !!(adding.length || dropping.length),
-                   notify: notifyOf_(r) });
-}
 
 /* ---------- DOCKET (owner, 18 Nov): named lists of things to do, kept in the person's own `todo` cell as JSON — the cell `saveTodo` writes
    and the sign-in reply sends back to that person alone. The import loads whole lists at once: your own, or anybody's for the admin. */
@@ -749,19 +633,6 @@ function docketSharedOf_(me) {
     if (!S(o.title)) o.title = lessonHeading_(fmtName_(x.row), x.ls.subject);
     out.push(o); });
   return out;
-}
-/* THE OWNER ASKS FOR THEIR ADDRESS (`docketAddress`): the token, made on first ask; `renew` makes a new one, and the old stops working at once. */
-function postDocketAddress_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me || !S(me.person_id)) return refuse_('err-not-signed-in', 'not-signed-in');
-  if (!isOwner_(me)) return refuse_('err-docket-owner', 'not-owner');
-  const props = PropertiesService.getScriptProperties();
-  let token = S(props.getProperty(DOCKET_TOKEN_KEY));
-  if (!token || S(body.renew)) {
-    token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
-    props.setProperty(DOCKET_TOKEN_KEY, token);
-  }
-  return jsonOut({ success: true, token: token });
 }
 
 /* ---------- ASSIGNMENTS WENT INTO THE DOCKET (owner, 27 Nov: the one time list): each is a Docket to-do (its due a date, its minutes from its words,

@@ -164,7 +164,7 @@ function getCatchUp_(p, askedBy_) {
   return { behind: behind, migrated: migrated };
 }
 
-/* THE ASKS THAT ARE NOT A PAYLOAD (a job, setup, receipts, triggers); null for a payload. */
+/* THE ASKS THAT ARE NOT A PAYLOAD (a job, setup, triggers); null for a payload. */
 function getRouted_(p, migrated, askedBy_) {
   /* A maintenance job, before anything else — none of these want a payload built first, and
      `checkEverything` in particular is for the case where building one fails. */
@@ -175,10 +175,6 @@ function getRouted_(p, migrated, askedBy_) {
     alsoAvailable: 'add ?run=<job>&name=…&pin=… for the rest: ' + Object.keys(RUNNABLE).join(', ') });
 
   /* `?pages=1` AND `?pages=all` WERE HERE. § */
-
-  /* SOMEBODY'S OWN RECEIPTS. Their own only — a receipt names what a family paid, and the list of
-     them is the shape of a household's year. */
-  if (p.receipts) return getReceipts_(p, askedBy_);
 
   // ?triggers=1 installs the nightly jobs; ?triggers=list shows what's scheduled.
   if (p.triggers) return jsonOut({ version: BACKEND_VERSION,

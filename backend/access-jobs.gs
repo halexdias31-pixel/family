@@ -67,6 +67,10 @@ const MIGRATIONS = [
     what: "each leftover parent task on the owner's Docket gone, each step with only its own fields, and no ordering key in any task's words (backup tab first)",
     backups: ['backup_docket_unparent_4dec'],
     change: docketUnparentJob_ },
+  /* EACH TASK ITS NAME (owner, 4 Dec): his Docket's first lines the name only, the rest a note line, a time moved into the time field (backup tab first; a re-run a no-op). */
+  { id: 'tidy-tasks-4dec', proof: () => proofTidyTasks_(), retry: true, backups: ['backup_tidy_tasks_4dec'],
+    what: "each task on the owner's Docket named by its name only, the rest one sentence-case note line, a time in the name moved into its time field when it had none (backup tab first)",
+    change: tidyTasksJob_ },
   /* RELATIONS, NOT ROLES (owner, 3 Dec): proves every row's relations give the rank its role cell gives; writes nothing. */
   { id: 'relations-same-3dec',
     proof: () => { const d = relationsDiffer_(); return d.length ? d.length + ' row(s) whose relations give another rank: ' + d.join(', ') : ''; },

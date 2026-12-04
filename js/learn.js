@@ -88,7 +88,7 @@ const learnPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').rep
 function learnCheck_(x, given) {
   const A = learnAsk_(x);
   const keys = [x[A.key]].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or)).map(learnPlain_).filter(Boolean);
-  return keys.indexOf(learnPlain_(given)) !== -1;
+  return keys.indexOf(learnPlain_(given)) !== -1 || markAccepts_(given, x[A.key], x[A.accept], A.or); /* the scheme's forms, units aside (js/shared-marking.js). because: keeper */
 }
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
@@ -339,20 +339,43 @@ const tickLessonSay_ = (x, now) => { if (!x || (x.kind !== 'lesson' && !Array.is
   const subj = String(x.subject || '').trim(), head = subj && who.length ? sayRaw_({ w: 'dk-lesson-with', vars: { subject: subj, who: who.join(', ') } }) : subj || who.join(', ') || sayRaw_({ w: 'booking' });
   const at = [].concat(x.dates || []).concat(x.start ? [x.start] : []).map(d => String(d).replace('T', ' ').slice(0, 16)).filter(d => /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(d)).sort();
   const next = at.find(d => d >= String(now).slice(0, 16)) || at[at.length - 1], when = next ? new Date(next.replace(' ', 'T')) : null;
-  return [tickSentence_(head), when ? fmtWhen_(when, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + fmtWhen_(when, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '', x.venue || ''].filter(Boolean).join('\n'); };
+  return [tickSentence_(head), when ? fmtWhen_(when, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + fmtWhen_(when, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '', tickMeetOf_(x) ? '' : x.venue || ''].filter(Boolean).join('\n'); };
 /* ONE DONE DISPLAY (owner, 4 Dec): a task done is its fill, a reading says "read"; a question says "x of y" (learnGotSay_). because: should.once */
 const doneSay_ = (x, reading) => (reading ? { w: 'done-read' } : { w: 'got-of', vars: { got: 1, of: 1 } });
 const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
-  return t ? pill_('row', { data: { toggles: true }, html: tickPills_(x, t, [x], now) }) : ''; };
+  return t ? pill_('row', { data: { toggles: true }, html: tickPills_(x, t, [x], now) }) + tickJoinPill_(x) : ''; };
 function tickListPart_(items) {
   tickCycleSet_(tickCellOf_());
-  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = tickOn_(now), g = tickSort_(items, now, []), pills = [];
+  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = tickOn_(now), g = tickSort_(items, now, []), got = [];
   tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
     if (!hold && tr && !(tr.at && tickOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
-    pills.push(...tickPills_(x, t, items, now)); });
-  return pill_('row', { data: { toggles: true }, html: pills }); /* TOGGLES (form): lasting choices on a record, in place, never in the path rows. because: site.form */
+    got.push({ m: tickDueOf_(x, now), pills: tickPills_(x, t, items, now), join: tickJoinPill_(x) }); });
+  /* BY DATE (owner, 4 Dec, like Google Tasks): under plain small date labels, in time order, the undated last; each day its own row of toggles. because: word:time+persons */
+  const d0 = Math.floor(tickMin_(now.replace(' ', 'T')) / TICK_DAY_MIN), day = o => (o.m == null ? null : Math.floor(o.m / TICK_DAY_MIN)), heads = [];
+  const rank = o => (o.m == null ? 1e12 : Math.max(day(o), d0 - 1)); /* every overdue day is one group. because: should.now */
+  got.map((o, n) => [o, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0].m == null || b[0].m == null ? 0 : a[0].m - b[0].m) || a[1] - b[1]).forEach(([o]) => {
+    const d = day(o), say = d == null ? { w: 'dk-day-none' } : d < d0 ? { w: 'dk-day-overdue' } : d === d0 ? { w: 'today' } : d === d0 + 1 ? { w: 'dk-day-tomorrow' }
+      : fmtWhen_(d * TICK_DAY_MIN * 6e4, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }), k = sayRaw_(say), h = heads[heads.length - 1];
+    const g = h && h.k === k ? h : (heads.push({ k, rows: [[]] }), heads[heads.length - 1]), r = g.rows[g.rows.length - 1];
+    if (Array.isArray(r)) r.push(...o.pills); else g.rows.push(o.pills.slice());
+    if (o.join) g.rows.push(o.join, []); });
+  /* a meeting link is its own line under its lesson, never inside a toggle. because: site.form */
+  return heads.map(h => pill_('line', { text: h.k }) + h.rows.map(r => (Array.isArray(r) ? (r.length ? pill_('row', { data: { toggles: true }, html: r }) : '') : r)).join('')).join(''); /* TOGGLES (form): lasting choices on a record, in place, never in the path rows. because: site.form */
 }
+/* AN ITEM'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
+   with no start is due every day, today; nothing dated, null. because: word:time */
+const tickDueOf_ = (x, now) => { const t = tickMin_(String(now).replace(' ', 'T')), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
+  const at = [].concat(x.dates || [], x.date && !tickRep_(x) ? [x.date] : []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null)
+    .concat(x.start != null ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
+  const next = at.find(m => m >= d0);
+  return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) ? d0 : null; };
+/* A LESSON'S MEETING LINK (owner, 4 Dec): its place when that is an address (its own, or the place record it names), the one thing that opens
+   (a new tab). because: persons (a thing belongs with the end it was made for) */
+const tickMeetOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
+  const pl = x && x.placeId ? [].concat(((typeof DATA === 'object' && DATA) || {}).places || [], stuffItemsBuild_()).find(p => p && String(p.id) === String(x.placeId) && p !== x) : null;
+  return [x && x.meet, x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.meet, pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
+const tickJoinPill_ = x => { const u = tickMeetOf_(x); return u ? pill_('line', { html: [esc(sayRaw_({ w: 'dk-join' })), pill_('go', { attrs: { href: u, target: '_blank', rel: 'noopener' }, text: u })] }) : ''; };
 /* ADD TO DOCKET (owner, 4 Dec, should.once): on a chosen thing that is not itself a task or a question, one toggle inside its pill puts it on the
    person's Docket (items.gs `mode: docket`, a task with its `item_id`); pressed again, takes it off. because: site.form+persons */
 const TICK_ITEM = {};

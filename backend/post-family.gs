@@ -5,10 +5,6 @@
 
 
 
-/* ---------- MAKING A CHILD'S ACCOUNT IS GONE (461): an account is made by its owner, then claimed. An old page gets this. */
-function postMakeChild_(body, action, began) {
-  return jsonOut({ error: text_('msg-a-child-makes-their-own-account') });
-}
 
 
 /* A FAMILY LINK TAKEN OFF BY AN ADMIN (the Edit form on a card): every row between the two, whatever its state; `linkChild` makes one. */

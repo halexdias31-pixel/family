@@ -9,6 +9,11 @@ const text = pg => pg.evaluate(() => (document.getElementById('s-stuff') || {}).
 const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do]')].find(b => b.textContent.trim() === t); if (b) b.click(); return !!b; }, t);
 (async () => {
   const bad = [];
+  /* THE MARKER, AS THE OWNER MET IT (4 Dec: "6.93 cm (√48)" was 0 of 3): each right form is right, units and brackets aside. */
+  global.WORDS_FILE = global.WORDS_FILE || {};
+  const MK = require('../js/shared-marking.js'), K = '<b><b>6.93 cm</b> (&radic;48)</b>', ACC = 'rule: count 1, each over 6.918, each under 6.938 | 6.928 | √48 | 4√3';
+  ['6.93 cm (√48)', '6.93', '6.93cm', '4√3', '√48'].forEach(t => { if (!MK.markAccepts_(t, K, ACC, '|')) bad.push('marker: "' + t + '" is right but was marked wrong'); });
+  ['7', '48', '√3'].forEach(t => { if (MK.markAccepts_(t, K, ACC, '|')) bad.push('marker: "' + t + '" is wrong but was marked right'); });
   const pg = await SB.open({ as: 'none', ready: () => !!document.querySelector('#s-stuff [data-do="sign-guest"]'), timeout: 60000 });
   if (!(await text(pg)).trim()) bad.push('home: drew nothing');
   for (const t of ['Guest', 'Learn', 'Maths']) {
@@ -18,6 +23,28 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   }
   bad.push(...pg.errors.map(e => 'page error: ' + e));
   await pg.close();
+  /* SIGNING IN BY FOUR TAPS (owner, 4 Dec): a made-up handle and PIN against the fixture; each digit goes up into the path as a dot and stays,
+     and the fourth signs in and paints the signed-in home by itself, with no further tap. */
+  const SI = { handle: 'testkid', pin: '1357' };
+  const inn = await SB.open({ as: 'none', ready: () => !!document.querySelector('#in-name'), timeout: 60000,
+    answer: q => (q.action !== 'verifyLogin' ? null : q.probe ? { probe: true, known: true } : q.pin === SI.pin
+      ? { success: true, name: 'Test Student', handle: SI.handle, personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' } : { success: false }) });
+  await inn.evaluate(h => { const b = document.querySelector('#in-name'); b.value = h; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, SI.handle);
+  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-digit"]'), null, { timeout: 15000 }).catch(() => {});
+  const dots = () => inn.evaluate(() => document.querySelectorAll('#s-stuff [data-do="sign-undigit"]').length);
+  /* the signed-in payload is slow, as live's is: the home's path must still stand at once, before it is in. */
+  await inn.evaluate(() => { const f = window.fetch; window.fetch = (u, op) => (!(op && op.body) && /script\.google\.com/.test(String(u)) ? new Promise(r => setTimeout(r, 4000)).then(() => f(u, op)) : f(u, op)); });
+  for (let i = 0; i < SI.pin.length; i++) {
+    const ok = await inn.evaluate(d => { const b = document.querySelector('#s-stuff [data-do="sign-digit"][data-d="' + d + '"]'); if (b) b.click(); return !!b; }, SI.pin[i]);
+    if (!ok) { bad.push('sign-in: no digit ' + (i + 1) + ' choice'); break; }
+    if (i < SI.pin.length - 1 && (await dots()) !== i + 1) bad.push('sign-in: after ' + (i + 1) + ' digit(s) the path holds ' + (await dots()) + ' dot(s)');
+  }
+  await inn.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="signout"]'), null, { timeout: 2000 }).catch(() => bad.push('sign-in: the 4th digit left the PIN screen standing (no handle on the path within 2s)'));
+  await inn.waitForFunction(() => /Docket/.test((document.getElementById('s-stuff') || {}).textContent || ''), null, { timeout: 20000 }).catch(() => {});
+  const home = await inn.evaluate(() => ({ me: !!document.querySelector('#s-stuff [data-do="signout"]'), t: (document.getElementById('s-stuff') || {}).textContent || '' }));
+  if (!home.me || !/Learn/.test(home.t) || !/Docket/.test(home.t)) bad.push('sign-in: the 4th digit did not paint the signed-in home by itself: ' + JSON.stringify(home.t.slice(0, 200)));
+  bad.push(...inn.errors.map(e => 'sign-in, page error: ' + e));
+  await inn.close();
   /* THE SIGNED-IN DOCKET (fixture child P-E1, her one task "Pack the kit bag"). */
   const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
   const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do="tick"]')].find(b => b.textContent.trim() === t || b.textContent.trim() === t + ' \u00b7 1 of 1');
@@ -27,6 +54,15 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   await pick(kid, task); await kid.waitForTimeout(300);
   if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill it as 1 of 1: ' + JSON.stringify(await tickOf(task)));
+  /* BY DATE (owner, 4 Dec, like Google Tasks): her Docket is under plain date labels; the undated task under "No date". */
+  const heads = await kid.evaluate(() => [...document.querySelectorAll('#s-stuff > p:not(.chips)')].map(p => p.textContent.trim()));
+  if (!heads.some(h => /^(Overdue|Today|Tomorrow|No date|[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2})$/.test(h))) bad.push('Docket: no date heading, got ' + JSON.stringify(heads));
+  /* A MADE-UP ONLINE LESSON SHOWS ITS MEETING LINK (owner, 4 Dec): "Join:" and a link that opens in a new tab. */
+  const join = await kid.evaluate(() => { const at = new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T18:00';
+    const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', h = tickListPart_([{ id: 'L-on', kind: k, start: at, rrule: '', minutes: 60, dates: [at], learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: 'https://meet.example.com/abc-defg-hij' }]);
+    const t = document.createElement('template'); t.innerHTML = h; const a = t.content.querySelector('a[href="https://meet.example.com/abc-defg-hij"][target="_blank"]');
+    return { a: !!a, line: a ? a.parentNode.textContent.trim().slice(0, 5) : h.slice(0, 300) }; });
+  if (!join.a || join.line !== 'Join:') bad.push('Docket: a made-up online lesson shows no "Join:" link opening a new tab: ' + JSON.stringify(join));
   /* THE SAME ITEM PILL ON A QUESTION: Learn, then Answer, Maths, a paper whose questions are here, else the first choice each time, until a question asks. CI has no library words
      (LIB_PRIVATE=absent), so every question is given made-up words ("Q", key "A") as it comes. */
   await pick(kid, 'Docket');
@@ -46,6 +82,6 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   bad.push(...kid.errors.map(e => 'signed in, page error: ' + e));
   await kid.close(); await SB.closeAll();
   bad.forEach(b => console.error('smoke: ' + b));
-  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Learn and Learn > Maths paint with no page error; a signed-in Docket paints, a tap fills a task, and the one item pill shows on the Docket and a question, drawn whole with its words and answer pill'));
+  console.log('smoke: ' + (bad.length ? bad.length + ' failure(s)' : 'guest home, Learn and Learn > Maths paint with no page error; a signed-in Docket paints under date headings, an online lesson shows its Join link, a tap fills a task, and the one item pill shows on the Docket and a question, drawn whole with its words and answer pill'));
   process.exit(bad.length ? 1 : 0);
 })().catch(e => { console.error('smoke: ' + (e && e.stack || e)); process.exit(1); });
