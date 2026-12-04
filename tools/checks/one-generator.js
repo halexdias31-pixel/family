@@ -32,7 +32,7 @@ module.exports = {
   run: (text, tracked, plant) => {
     const S = sources();
     /* a plant must raise the count above the real one; the real site must stay at or under the merge-base's */
-    const n = plant ? judge(plant.plant(JSON.parse(JSON.stringify(S))), readers(S).length) : judge(S, mainCount(readers(S).length));
+    const n = plant ? judge(plant.fn(JSON.parse(JSON.stringify(S))), readers(S).length) : judge(S, mainCount(readers(S).length));
     if (!plant) console.log('one-generator: ' + readers(S).length + ' outside file sets still fetched by their own reader');
     return n;
   },
