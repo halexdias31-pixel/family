@@ -35,8 +35,7 @@ function fillHandles() {
   for (const col of ['handle']) {
     /* NAMED, NOT SKIPPED. `setCell` writes to a header that is not there and loses the value with no error anywhere — the fault every `noColumn` refusal in this § */
     if (t.headers.indexOf(col) === -1) {
-      return { error: 'the people tab has no ' + col + ' column. Open the site once as an admin first '
-                    + '— nothing was changed.' };
+      return { error: text_('msg-the-people-tab-has-no-column', { v1: col }) };
     }
   }
   const seen = handleFirstSeen_(t.rows);
@@ -74,8 +73,7 @@ function renameHandles_() {
   /* ALL THREE BEFORE ANYTHING — a handle moved with nowhere to put the old one is somebody whose slip no longer signs them in. */
   const lacking = handleColsLacking_(t);
   if (lacking.length) {
-    return { error: 'the people tab has no ' + lacking.join(', ') + ' column. Run ?setup=1 first '
-                  + '— nothing was changed.' };
+    return { error: text_('msg-the-people-tab-has-no-column-2', { v1: lacking.join(', ') }) };
   }
   const out = { renamed: 0, leftAlone: 0, longer: 0, yearFrom: { joined_on: 0, activity: 0, now: 0 }, couldNotGenerate: [] };
   const moves = {};
@@ -140,7 +138,7 @@ function seedConfig_() {
 function renameValue_(arg) {
   const bits = String(arg || '').split('>');
   if (bits.length !== 2 || !bits[0].trim() || !bits[1].trim()) {
-    return { error: 'Give it old>new, for example: English Lang.>English Language' };
+    return { error: text_('msg-give-it-old-new-for-example') };
   }
   const from = bits[0].trim(), to = bits[1].trim();
   /* `key`, not `norm`. `norm` lowercases and trims; it does not touch punctuation, so "English Lang." § */
@@ -294,7 +292,7 @@ function lastDow_(y, month, dow) {
 /* THE HOLIDAYS OF ONE YEAR, WRITTEN INTO THE TAB. § */
 function seedHolidays(arg) {
   const t = read(TAB.holidays);
-  if (!t.sheet) return { error: 'no holidays tab — open the site once as an admin first' };
+  if (!t.sheet) return { error: text_('msg-no-holidays-tab-open-the-site') };
 
   const year = Number(S(arg)) || new Date().getFullYear();
   const E = easterOf_(year);
@@ -679,9 +677,8 @@ function checkScopes() {
   /* `heldScopes_` and `holdsScope_` in content.gs — one asking of Google, and a scope matched by its WHOLE name. § */
   const s = heldScopes_();
   if (s.error) {
-    return { error: 'Could not ask Google what this token holds: ' + s.error,
-             hint: 'If that mentions permissions, script.external_request is missing too — which '
-                 + 'means the manifest has not reached this deployment at all.' };
+    return { error: text_('msg-could-not-ask-google-what-this', { v1: s.error }),
+             hint: text_('msg-if-that-mentions-permissions-script-external') };
   }
   const held = s.held;
   const has = name => holdsScope_(held, name);

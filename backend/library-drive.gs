@@ -65,7 +65,7 @@ function libDriveMove_(f, folder, to) {
 /* WHAT THE CARD ASKS: how many files wait, and what the last press did. Admin only, at the gate. */
 function libImportList_() {
   let folder;
-  try { folder = libDriveFolder_(); } catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, NOTE_MAX) + '. Run authoriseDrive once from the Apps Script editor.' }; } // because: should.now (the error only as long as a person needs)
+  try { folder = libDriveFolder_(); } catch (err) { return { error: text_('msg-drive-could-not-be-read-run', { v1: S(err && err.message || err).slice(0, NOTE_MAX) }) }; } // because: should.now (the error only as long as a person needs)
   const wait = libDriveWaiting_(folder, libDriveFind_(folder.getFoldersByName(LIB_DRIVE_DONE)));
   const where = e => e.top ? {} : { folder: S(e.parent.getName()) };
   const pending = wait.files.map(e => Object.assign({ name: e.name, size: Number(e.f.getSize && e.f.getSize()) || 0 }, where(e)));
@@ -94,16 +94,16 @@ function libPublicIds_(def, memo) {
    a number or null, at most LIB_IMPORT_MAX rows. `public` is what the repository's public file held when the pack was made (libMayEmpty_). */
 function libPackCheck_(pack) {
   let d = pack;
-  if (typeof pack === 'string') { try { d = JSON.parse(pack); } catch (err) { return { error: 'it is not whole JSON' }; } }
-  if (!d || typeof d !== 'object' || Number(d.version) !== 1) return { error: 'it is not version 1 (`{version: 1, files: {...}}`)' };
-  if (!d.files || typeof d.files !== 'object' || Array.isArray(d.files)) return { error: 'it has no `files` object' };
+  if (typeof pack === 'string') { try { d = JSON.parse(pack); } catch (err) { return { error: text_('msg-it-is-not-whole-json') }; } }
+  if (!d || typeof d !== 'object' || Number(d.version) !== 1) return { error: text_('msg-it-is-not-version-1-version') };
+  if (!d.files || typeof d.files !== 'object' || Array.isArray(d.files)) return { error: text_('msg-it-has-no-files-object') };
   const plan = {};
   let n = 0;
   const keys = Object.keys(d.files);
   for (let k = 0; k < keys.length; k++) {
     const key = keys[k], def = LIB_FILES[key], list = d.files[key];
-    if (!def) return { error: '`' + key + '` is not a library file — one of ' + Object.keys(LIB_FILES).join(', ') };
-    if (!Array.isArray(list)) return { error: '`files.' + key + '` is not a list' };
+    if (!def) return { error: text_('msg-is-not-a-library-file-one', { v1: key, v2: Object.keys(LIB_FILES).join(', ') })};
+    if (!Array.isArray(list)) return { error: text_('msg-files-is-not-a-list', { v1: key }) };
     const seen = {};
     plan[key] = [];
     for (let i = 0; i < list.length; i++) {
@@ -122,8 +122,8 @@ function libPackCheck_(pack) {
       n++;
     }
   }
-  if (!n) return { error: 'it has no items' };
-  if (n > LIB_IMPORT_MAX) return { error: 'it has ' + n + ' items — at most ' + LIB_IMPORT_MAX + ' a pack' };
+  if (!n) return { error: text_('msg-it-has-no-items') };
+  if (n > LIB_IMPORT_MAX) return { error: text_('msg-it-has-items-at-most-a', { v1: n, v2: LIB_IMPORT_MAX }) };
   /* NEW PUBLIC CARDS STILL COME BY GIT; `cards` only vouches that an id the site has not got yet is meant. */
   const cards = {};
   const c = d.cards && typeof d.cards === 'object' ? d.cards : {};
@@ -287,13 +287,13 @@ function libImportDrive_(by, auto) {
     if (auto && !files.length) return { success: true, auto: true, at: report.at, files: [], imported: 0, failed: 0, left: 0, nothing: true };
     done = libDriveDone_(folder);
   }
-  catch (err) { return { error: 'Drive could not be read — ' + S(err && err.message || err).slice(0, NOTE_MAX) + '. Run authoriseDrive once from the Apps Script editor.' }; } // because: should.now (the error only as long as a person needs)
+  catch (err) { return { error: text_('msg-drive-could-not-be-read-run', { v1: S(err && err.message || err).slice(0, NOTE_MAX) }) }; } // because: should.now (the error only as long as a person needs)
   const memo = {};
   let any = false;
   /* ONE IMPORT AT A TIME (`libImportHold_`); inside it, the write lock a few rows at a time (`libRowsLocked_`). */
   if (files.length && !libImportHold_(auto ? 5000 : 15000)) {
     if (auto) { report.left = files.length; return Object.assign(report, { error: 'busy', why: 'busy' }); }
-    return { error: 'Busy — another import or write is running. Try again in a moment.', why: 'busy' };
+    return { error: text_('msg-busy-another-import-or-write-is'), why: 'busy' };
   }
   try {
   for (let i = 0; i < files.length; i++) {

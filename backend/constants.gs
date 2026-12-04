@@ -105,32 +105,32 @@ const ADMIN_NAME = "@family.";
 const NOTIFY_ALL_ROLES = SHARED_SETTINGS.roles.notify;
 const NOTIFY_KINDS = {
   weekly:    { col: 'weekly_email', roles: ['client'], parents: true,
-               label: 'Weekly progress email', note: 'Sundays: what your child worked on' },
+               get label() { return text_('notify-weekly-label'); }, get note() { return text_('notify-weekly-note'); } },
   bookings:  { col: 'bookings_email', roles: NOTIFY_ALL_ROLES.filter(r => SHARED_SETTINGS.roles.ids[r].tier !== 'child'), /* a booking carries a price, which a child's tier never sees (roles.may.prices). because: word:child */
-               label: 'Booking updates', note: 'Notes, new terms and payments on a session' },
+               get label() { return text_('notify-bookings-label'); }, get note() { return text_('notify-bookings-note'); } },
   /* HIDDEN: NOTHING HANDS A CODE OUT ANY MORE. § */
   referrals: { col: 'referrals_email', roles: NOTIFY_ALL_ROLES, hidden: true,
-               label: 'Your code was used', note: 'When somebody joins with it' },
+               get label() { return text_('notify-referrals-label'); }, get note() { return text_('notify-referrals-note'); } },
 
   access:    { always: true, roles: NOTIFY_ALL_ROLES,
-               label: 'Sign-in links and new PINs', note: 'Confirming your address, a forgotten PIN, a link to sign in',
-               why: 'without them nobody can get into their account, or back into it' },
+               get label() { return text_('notify-access-label'); }, get note() { return text_('notify-access-note'); },
+               get why() { return text_('notify-access-why'); } },
   security:  { always: true, roles: NOTIFY_ALL_ROLES,
-               label: 'Security warnings', note: 'Too many wrong PINs, or your PIN changed',
-               why: 'the only warning an account theft ever gives' },
+               get label() { return text_('notify-security-label'); }, get note() { return text_('notify-security-note'); },
+               get why() { return text_('notify-security-why'); } },
   family:    { always: true, roles: ['client', 'student'], parents: true,
-               label: 'Family links', note: 'Somebody adding you as their child, and the answer',
-               why: 'a child is never put on an account they were not told about' },
+               get label() { return text_('notify-family-label'); }, get note() { return text_('notify-family-note'); },
+               get why() { return text_('notify-family-why'); } },
   booked:    { always: true, roles: ['client', 'tutor'],
-               label: 'Bookings confirmed or cancelled', note: 'Received, accepted, paid, a tutor leaving, cancelled',
-               why: 'each decides whether a session happens, and the door is too late to find out' },
+               get label() { return text_('notify-booked-label'); }, get note() { return text_('notify-booked-note'); },
+               get why() { return text_('notify-booked-why'); } },
   /* HIDDEN: THE KEEPER'S OWN ALARMS (nightly.gs): what keeping the site needs, to the keeper's address alone. because: should.private */
   keeper:    { always: true, roles: ['admin'], hidden: true,
-               label: 'Site alarms', note: 'Something went wrong on the site', why: 'keeping the site needs it' },
+               get label() { return text_('notify-keeper-label'); }, get note() { return text_('notify-keeper-note'); }, get why() { return text_('notify-keeper-why'); } },
   /* HIDDEN: A TUTOR'S APPLICATION — the owner's notice and the applicant's answer; nobody's card draws it. */
   applied:   { always: true, roles: NOTIFY_ALL_ROLES, hidden: true,
-               label: 'Tutor applications', note: 'An application, and the answer to it',
-               why: 'the business is run on it' },
+               get label() { return text_('notify-applied-label'); }, get note() { return text_('notify-applied-note'); },
+               get why() { return text_('notify-applied-why'); } },
 };
 
 /* BACKEND_VERSION is derived (owner queue 29 Nov, 9: version from the code, never typed): tools/cards-gen.js writes it into cards-gen.gs. */

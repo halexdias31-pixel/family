@@ -255,8 +255,8 @@ function postHistory_(body) {
   const me = findPerson('', S(body.personId));
   if (!me || !S(me.person_id)) return jsonOut({ success: false, message: text_('err-sign-in-first') });
   const of = S(body.of) || S(me.person_id), day = S(body.day);
-  if (!workFileMaySee_(me, of)) return jsonOut({ success: false, message: 'Not yours to see.' });
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return jsonOut({ success: false, message: 'Pick a day.' });
+  if (!workFileMaySee_(me, of)) return jsonOut({ success: false, message: text_('msg-not-yours-to-see') });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return jsonOut({ success: false, message: text_('msg-pick-a-day') });
   const week = { start: day, end: day };
   const rows = read(TAB.submissions).rows.filter(r => key(r.person_id) === key(of));
   const L = Object.values(digestLearners_(week, rows))[0] || { fresh: [], again: [], days: [] };

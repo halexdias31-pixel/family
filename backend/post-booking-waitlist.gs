@@ -11,12 +11,12 @@ function postOpenWaitlist_(body, action, began) {
   const me = findPerson(S(body.name), S(body.personId));
   if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
   if (!isAdminPerson(personDisplayName(me))) {
-    return jsonOut({ error: 'Only an admin can open a waiting list.' });
+    return jsonOut({ error: text_('msg-only-an-admin-can-open-a') });
   }
   const venue = S(body.venue);
   if (!venue) return refuse_('err-which-venue', 'no-venue');
   const span = waitSpan_(body);
-  if (!span) return jsonOut({ error: 'Pick the start and end dates. Nothing was opened.' });
+  if (!span) return jsonOut({ error: text_('msg-pick-the-start-and-end-dates') });
 
   const t = read(TAB.jobs);
   /* ONE PER VENUE AND LEVEL. Two open lists for the same class split the families between them
@@ -26,7 +26,7 @@ function postOpenWaitlist_(body, action, began) {
     && key(r.venue) === key(venue)
     && key(r.level) === key(S(body.level)));
   if (already) {
-    return jsonOut({ error: 'A waiting list for ' + venue + ' is already open.' });
+    return jsonOut({ error: text_('msg-a-waiting-list-for-is-already', { v1: venue }) });
   }
 
   /* `waitlistPrice_` WAS A FUNCTION I INVENTED. The real one is `waitlistPrice(venue)` and it
@@ -59,7 +59,7 @@ function postOpenWaitlist_(body, action, began) {
      thing this exists to avoid. */
   /* `EV_SAY`, NOT A NAME I MADE UP. § */
   logEvent({ jobId, actor: personDisplayName(me), role: 'admin', action: EV_SAY,
-             message: 'opened the waiting list', requestId: S(body.requestId) });
+             message: text_('msg-opened-the-waiting-list'), requestId: S(body.requestId) });
   clearCache();
   return jsonOut({ ok: true, jobId: jobId });
 }
@@ -87,17 +87,17 @@ function postJoinWaitlist_(body, action, began) {
     /* ALREADY ON IT. Said plainly rather than adding a second row for the same family, which
        would take two of the four seats and be invisible until somebody counted. */
     if (on.some(c => key(c.name) === key(personDisplayName(me)))) {
-      return jsonOut({ error: 'You are already on that list.' });
+      return jsonOut({ error: text_('msg-you-are-already-on-that-list') });
     }
     /* ---------- FULL IS THE ROOM, AND SHUT IS THE CALENDAR § */
     const st = waitStage_(j);
     if (st.left <= 0) {
-      return jsonOut({ error: 'That list is full.' }); // because: persons (a person has a body, and a place has room for only so many)
+      return jsonOut({ error: text_('msg-that-list-is-full') }); // because: persons (a person has a body, and a place has room for only so many)
     }
   } else {
     /* THE FIRST FAMILY, so the session comes into existence around them, for the dates they picked. */
     const span = waitSpan_(body);
-    if (!span) return jsonOut({ error: 'Pick the start and end dates. Nothing was booked.' });
+    if (!span) return jsonOut({ error: text_('msg-pick-the-start-and-end-dates-2') });
     const jobId = newId_('W-');
     addRow(t, {
       job_id: jobId,
@@ -136,7 +136,7 @@ function postJoinWaitlist_(body, action, began) {
   /* WHEN THEY COULD COME, ON THEIR OWN JOINING EVENT. § */
   const when = S(body.availability);
   logEvent({ jobId, actor: personDisplayName(me), role: 'client', action: EV_BOOK,
-             message: 'joined the waitlist' + (when ? ' — can come: ' + when : ''),
+             message: text_('msg-joined-the-waitlist', { v1: (when ? ' — can come: ' + when : '') }),
              requestId: S(body.requestId) });
   clearCache();
 
@@ -152,7 +152,7 @@ function postJoinWaitlist_(body, action, began) {
       { k: 'Per hour, whole session', v: price.hourlyWhole },
       { k: 'Per hour, your seat', v: price.perSeatHour },
     ],
-    note: 'Waitlist seat — nothing is charged until the list is full.',
+    note: text_('msg-waitlist-seat-nothing-is-charged-until'),
   });
 
   const now = clientsIn(jobId);
@@ -187,7 +187,7 @@ function postDeleteJob_(body, action, began) {
      did something unnamed to the roster. `message` is what makes it readable a year later. */
   before.forEach(pp => logEvent({
     jobId, actor: pp.name, role: pp.seat, action: EV_CANCEL,
-    message: 'session ended' + (by ? ' by the business' : ''),
+    message: text_('msg-session-ended', { v1: (by ? ' by the business' : '') }),
     requestId: S(body.requestId) ? S(body.requestId) + '-' + key(pp.name) : '',
   }));
   clearCache();

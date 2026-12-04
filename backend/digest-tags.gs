@@ -5,7 +5,7 @@
 function digestLibrary_(site) {
   const t = Date.now();
   const r = fetchSiteThenRaw_(DIGEST_LIBRARY_PATH, text => (/^\s*\[/.test(text) && text.indexOf('"row_id":"') !== -1 ? text : null), site);
-  if (r.got === null) return { error: 'the question library could not be fetched, so each question goes as its words — ' + r.said.join('; ') };
+  if (r.got === null) return { error: text_('msg-the-question-library-could-not-be', { v1: r.said.join('; ') })};
   return { text: r.got, url: r.url, ms: Date.now() - t, size: r.got.length };
 }
 

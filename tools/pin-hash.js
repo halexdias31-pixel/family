@@ -76,7 +76,7 @@ function find() {
     ['the number cell is hashed at its sign-in', m => m.dHashedAtSignIn],
     ['a changed PIN is stored hashed and replaces the old', m => m.set[0] && m.set[1] && !m.set[2]],
     ['a new account\'s PIN is stored hashed', m => HASH.test(m.reg)],
-    ['Show PIN never shows a hash', m => m.show && !m.show.pin && /hashed/.test(m.show.said || '')],
+    ['Show PIN never shows a hash', m => m.show && !m.show.pin && /shown to nobody/.test(m.show.said || '')],
     ['a person\'s backed-up PIN goes at their first sign-in against the hash; the backup goes whole once empty', m => !/P-A/.test(m.afterA) && /P-B/.test(m.afterA) && m.backupGone],
     ['a forgotten-PIN reset holds only the hash, issues a fresh PIN each time, and lands', m => m.newReset.every(Boolean) && /hash: authPinHash_\(fresh\)/.test(m.src) && !/pin: fresh, at:/.test(m.src)],
     ['a forgotten-PIN reset lands hashed and signs in', m => m.reset && m.resetAfter.every(Boolean)],

@@ -6,7 +6,7 @@
 function writeReceipt_(o) {
   try {
     const t = read(TAB.receipts);
-    if (!t.sheet) return { error: 'no receipts tab — load ?setup=1' };
+    if (!t.sheet) return { error: text_('msg-no-receipts-tab-load-setup-1') };
     /* THE NUMBER, AND WHY IT IS NOT A COUNT OF THE ROWS. § */
     const highest = t.rows.reduce((n, r) => {
       const seen = parseInt(String(S(r.receipt_id)).replace(/\D/g, ''), 10);

@@ -21,10 +21,10 @@ function postRegister_(body, action, began) {
   }
   /* ---------- THE ADDRESS FIRST, AND A NAME CLASH THAT DOES NOT SAY IT IS ONE (342, the review) § */
   if (email && t.rows.some(r => S(r.email) && norm(r.email) === norm(email))) {
-    return jsonOut({ error: 'That email is already registered. Try logging in.' });
+    return jsonOut({ error: text_('msg-that-email-is-already-registered-try') });
   }
   if (findPerson(full)) {
-    return jsonOut({ error: 'We could not make that account. If you have one already, sign in — or ask us to help.' });
+    return jsonOut({ error: text_('msg-we-could-not-make-that-account') });
   }
 
   /* PENDING until they click the link. § */
@@ -51,7 +51,7 @@ function postRegister_(body, action, began) {
   try {
     registerMail_(email, grownUp, first, regHandle, token, asParent);
   } catch (err) {
-    return jsonOut({ error: 'Account created, but the confirmation email could not be sent. Please get in touch.' });
+    return jsonOut({ error: text_('msg-account-created-but-the-confirmation-email') });
   }
   /* `role` IN THE APP'S WORD, as the sign-in reply says it, so the phone can tell a parent what
      comes next without guessing from what it posted. */
@@ -135,19 +135,18 @@ function registerMail_(email, grownUp, first, regHandle, token, asParent) {
 /* confirming an email address --------------------------------------------------------- The token is the proof: § */
 function postVerifyEmail_(body, action, began) {
   const token = S(body.token);
-  if (!token) return jsonOut({ error: 'No confirmation code.' });
+  if (!token) return jsonOut({ error: text_('msg-no-confirmation-code') });
   /* ---------- A NEW ADDRESS FOR AN ACCOUNT THAT HAS ONE: MOVED ONLY WHERE THAT ACCOUNT IS SIGNED IN § */
   if (/^M/.test(token)) {
     const hit = authMoveFind_(token);
-    if (!hit) return jsonOut({ error: 'That link has already been used, has expired, or a newer one has been sent.' });
+    if (!hit) return jsonOut({ error: text_('msg-that-link-has-already-been-used') });
     const tm = read(TAB.people);
     const who = authWhoIs_(body.session);
     const mover = tm.rows.find(x => S(x.person_id || personDisplayName(x)) === hit.owner);
-    if (!mover) return jsonOut({ error: 'The account that link was for is not there any more.' });
+    if (!mover) return jsonOut({ error: text_('msg-the-account-that-link-was-for') });
     if (!who || S(who.person_id) !== S(mover.person_id)) {
       return jsonOut({ why: 'sign-in-first',
-        error: 'This link changes the email address on an @family. account, so it only works where you are '
-             + 'signed in to that account. Sign in, and it will finish by itself.' });
+        error: text_('msg-this-link-changes-the-email-address') });
     }
     /* AN ADDRESS THAT HAS GONE TO SOMEBODY ELSE SINCE is refused rather than put on two rows —
        `verifyLogin` would then refuse both (`emailRefusal_`). */
@@ -168,7 +167,7 @@ function postVerifyEmail_(body, action, began) {
   }
   const t = read(TAB.people);
   const r = t.rows.find(x => S(x.verify_token) === token);
-  if (!r) return jsonOut({ error: 'That confirmation link has already been used, or has expired.' });
+  if (!r) return jsonOut({ error: text_('msg-that-confirmation-link-has-already-been') });
   setCell(t, r, 'verified', 'TRUE');
   setCell(t, r, 'verify_token', '');
   /* WHOEVER HOLDS THIS LINK OWNS THE INBOX IT WENT TO (342) — the account's own, or the grown-up's a no-email child named — so the reply is theirs, and the § */
@@ -215,10 +214,10 @@ function postResendLink_(body, action, began) {
   /* ---------- OR THE LINK FOR A NEW ADDRESS WAITING TO BE PROVED (`authMove*_`) § */
   const move = authMoveGet_(me);
   const own = S(me.email);
-  if (!move && !own) return jsonOut({ error: 'This account has no email address of its own, so there is no link to send.' });
+  if (!move && !own) return jsonOut({ error: text_('msg-this-account-has-no-email-address') });
   if (!move && !addressPending_(me)) {
     return jsonOut({ success: true, why: 'confirmed', pendingEmail: '',
-                     message: 'Your email is confirmed already — there is nothing to open.' });
+                     message: text_('msg-your-email-is-confirmed-already-there') });
   }
   const key = 'AUTH_LINK_' + S(me.person_id);
   const at = move ? S(move.to) : own;
@@ -228,33 +227,28 @@ function postResendLink_(body, action, began) {
   if (last && since < AUTH.LINK_GAP_MINS * 60000) {
     const mins = Math.max(1, Math.ceil((AUTH.LINK_GAP_MINS * 60000 - since) / 60000));
     return jsonOut({ success: true, why: 'already-sent', pendingEmail: move ? pendingEmailOf_(me) : own,
-      message: 'A link went to ' + at + ' a few minutes ago — look there, and in spam. You can ask again in '
-             + mins + (mins === 1 ? ' minute.' : ' minutes.') });
+      message: text_('msg-a-link-went-to-a-few', { v1: at, v2: mins })});
   }
-  const cannot = { why: 'no-mail', error: 'We could not send the email just now, so nothing has changed. Try again later.' };
+  const cannot = { why: 'no-mail', error: text_('msg-we-could-not-send-the-email') };
   if (move) {
     const fresh = 'M' + Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
     try { moveMail_(move.to, fresh); } catch (err) { return jsonOut(cannot); }
     if (!authMovePut_(me, Object.assign({}, move, { key: fresh, at: Date.now() }))) {
-      return jsonOut({ error: 'We sent a new link but could not save it, so it will not work. The first link we '
-                            + 'sent still does — ask us if you cannot find it.' });
+      return jsonOut({ error: text_('msg-we-sent-a-new-link-but') });
     }
     try { authProps_().setProperty(key, String(Date.now())); } catch (err) { Logger.log('auth props, best-effort (the next run tries again): ' + err); }
     return jsonOut({ success: true, movingEmail: S(move.to), pendingEmail: pendingEmailOf_(me),
-      message: 'A new link is on its way to ' + S(move.to) + '. Open it where you are signed in and your email '
-             + 'changes — any link we sent before this one no longer works.' });
+      message: text_('msg-a-new-link-is-on-its', { v1: S(move.to) }) });
   }
   const token = 'V' + Utilities.getUuid().replace(/-/g, '');
   try { linkMail_(me, token, hasRole(me, 'client')); } catch (err) { return jsonOut(cannot); }
   if (!setCell(t, me, 'verify_token', token)) {
-    return jsonOut({ error: 'We sent a new link but could not save it, so it will not work. The first link we sent '
-                          + 'still does — ask us if you cannot find it.' });
+    return jsonOut({ error: text_('msg-we-sent-a-new-link-but') });
   }
   try { authProps_().setProperty(key, String(Date.now())); } catch (err) { Logger.log('auth props, best-effort (the next run tries again): ' + err); }
   clearCache();
   return jsonOut({ success: true, pendingEmail: own,
-    message: 'A new link is on its way to ' + own + '. Open it and your email is confirmed — any link we sent '
-           + 'before this one no longer works.' });
+    message: text_('msg-a-new-link-is-on-its-2', { v1: own }) });
 }
 
 /* SIGNING IN WITH GOOGLE WHAT THE BROWSER SENDS IS A CLAIM, NOT A FACT. § */
@@ -262,10 +256,10 @@ function postGoogleLogin_(body, action, began) {
   const clientId = S(config().google_client_id);
   /* NOT CONFIGURED IS NOT OPEN. With no client id there is nothing to check `aud` against, and
      a check that cannot run must refuse rather than wave things through. */
-  if (!clientId) return jsonOut({ success: false, error: 'Google sign-in is not set up yet.' });
+  if (!clientId) return jsonOut({ success: false, error: text_('msg-google-sign-in-is-not-set') });
 
   const cred = S(body.credential);
-  if (!cred) return jsonOut({ success: false, error: 'No Google token in that request.' });
+  if (!cred) return jsonOut({ success: false, error: text_('msg-no-google-token-in-that-request') });
 
   let info = null;
   try {
@@ -274,18 +268,18 @@ function postGoogleLogin_(body, action, began) {
       { muteHttpExceptions: true });
     if (res.getResponseCode() === 200) info = JSON.parse(res.getContentText());
   } catch (err) {
-    return jsonOut({ success: false, error: 'Could not reach Google to check that sign-in.' });
+    return jsonOut({ success: false, error: text_('msg-could-not-reach-google-to-check') });
   }
   /* A REFUSAL FROM GOOGLE IS A REFUSAL HERE. Expired, tampered with, or never signed by them —
      tokeninfo answers with a non-200 and there is nothing further to consider. */
-  if (!info || !S(info.sub)) return jsonOut({ success: false, error: 'That Google sign-in was not valid.' });
-  if (S(info.aud) !== clientId) return jsonOut({ success: false, error: 'That Google sign-in was for a different site.' });
+  if (!info || !S(info.sub)) return jsonOut({ success: false, error: text_('msg-that-google-sign-in-was-not') });
+  if (S(info.aud) !== clientId) return jsonOut({ success: false, error: text_('msg-that-google-sign-in-was-for') });
   if (String(info.email_verified) !== 'true') {
-    return jsonOut({ success: false, error: 'That Google address is not verified.' });
+    return jsonOut({ success: false, error: text_('msg-that-google-address-is-not-verified') });
   }
 
   const email = S(info.email).toLowerCase();
-  if (!email) return jsonOut({ success: false, error: 'That Google account has no address on it.' });
+  if (!email) return jsonOut({ success: false, error: text_('msg-that-google-account-has-no-address') });
 
   const t = read(TAB.people);
   /* MATCHED ON THE ADDRESS AND NOTHING ELSE. Not on the name Google carries: people change
@@ -298,7 +292,7 @@ function postGoogleLogin_(body, action, began) {
   const r = googleHits[0] || null;
   if (!r) {
     return jsonOut({ success: false,
-      error: 'No @family. account uses that Google address. Ask an admin to add it to your profile.' });
+      error: text_('msg-no-family-account-uses-that-google') });
   }
   /* ---------- SIGNING IN WITH GOOGLE IS THE CONFIRMATION, AND THE TAKING BACK § */
   const tookBack = addressPending_(r);
@@ -314,15 +308,10 @@ function postGoogleLogin_(body, action, began) {
     authMoveDrop_(r);
   }
   logEvent({ jobId: '', actor: personDisplayName(r), role: toAppRole(mainRole(r)),
-             action: EV_SAY, message: 'signed in with Google' }); // because: persons (a note in the log, in words a person reads)
+             action: EV_SAY, message: text_('msg-signed-in-with-google') }); // because: persons (a note in the log, in words a person reads)
   return loginReplyFor_(r, authNewSession_(t, r), tookBack ? {
     pinCleared: true, childrenHeld: kidsHeld, moveDropped: moveDropped,
-    message: 'Signed in with Google, and that has confirmed your email. The account was made with a PIN '
-           + 'before anybody had confirmed the address, so that PIN no longer works and anyone else signed '
-           + 'in to it has been signed out. Sign in with Google from now on — or use "Forgotten your PIN?" '
-           + 'and we will email you a new PIN.'
-           + (kidsHeld ? ' ' + authHeldSaid_(kidsHeld).replace(/^Your email is confirmed now\. /, '') : '')
-           + (moveDropped ? ' ' + authMoveSaid_(moveDropped) : '') } : null);
+    message: text_('msg-signed-in-with-google-and-that', { v1: (kidsHeld ? ' ' + authHeldSaid_(kidsHeld).replace(/^Your email is confirmed now\. /, '') : ''), v2: (moveDropped ? ' ' + authMoveSaid_(moveDropped) : '') })} : null);
 }
 
 function postSignOut_(body, action, began) {
@@ -360,11 +349,11 @@ function postVerifyLogin_(body, action, began) {
       old.length ? handleWasEntry_(byHandle[0], body.email || body.name) : '');
     if (byHandle.length > 1) {
       return jsonOut({ success: false,
-        error: 'That handle is on more than one account — ask us to sort it out.' });
+        error: text_('msg-that-handle-is-on-more-than') });
     }
     return jsonOut({ success: false, why: 'not-an-email',
       /* NO EXAMPLE HANDLE (342): § */
-      error: 'Sign in with the email on your account — or your handle, as it is on your card.' });
+      error: text_('msg-sign-in-with-the-email-on') });
   }
   const hits = t0.rows.filter(x => norm(x.email) === mail);
   if (hits.length > 1) {
@@ -405,12 +394,11 @@ function postForgotPin_(body, action, began) {
   if (byHandle && !hits.length) hits = handleWasRows_(tPeople.rows, body.who);
   if (!hits.length) {
     return jsonOut(byHandle
-      ? { error: 'No account has that handle. It is on your card once you are in — ask a parent or your tutor for it.', why: 'not-an-email' }
+      ? { error: text_('msg-no-account-has-that-handle-it'), why: 'not-an-email' }
       : errOf_('err-no-such-email', 'no-such-email'));
   }
   if (hits.length > 1) {
-    return jsonOut({ error: 'That ' + (byHandle ? 'handle' : 'email address')
-                          + ' is on more than one account — ask us to sort it out.' });
+    return jsonOut({ error: text_('msg-that-is-on-more-than-one', { v1: (byHandle ? 'handle' : 'email address') }) });
   }
   const r = hits[0];
 
@@ -421,7 +409,7 @@ function postForgotPin_(body, action, began) {
   const tos = own ? [own] : ownerTo ? [ownerTo] : [];
   if (!tos.length) {
     return jsonOut({ why: 'no-inbox',
-      error: 'We have no email to send a new PIN to. Ask your tutor — they can give you one straight away.' });
+      error: text_('msg-we-have-no-email-to-send') });
   }
   const where = own ? 'your inbox' : BRAND_NAME + ', who will pass it on to you';
 
@@ -432,12 +420,10 @@ function postForgotPin_(body, action, began) {
   if (since < AUTH.RESET_GAP_MINS * 60000) {
     const mins = Math.max(1, Math.ceil((AUTH.RESET_GAP_MINS * 60000 - since) / 60000));
     return jsonOut({ success: true, why: 'already-sent',
-      message: 'A new PIN went to ' + where + ' a few minutes ago — look there, and in spam. You can '
-             + 'ask again in ' + mins + (mins === 1 ? ' minute.' : ' minutes.') });
+      message: text_('msg-a-new-pin-went-to-a', { v1: where, v2: mins })});
   }
   /* NO QUOTA, NO CHANGE: `channel_` holds it, and nothing is stored before it has gone. */
-  const cannot = { why: 'no-mail', error: 'We could not send the email just now, so nothing has changed. '
-                 + 'Try again later, or ask your tutor for a new PIN.' };
+  const cannot = { why: 'no-mail', error: text_('msg-we-could-not-send-the-email-2') };
 
   /* A FRESH PIN EVERY TIME (owner, 30 Nov): only its hash is held, so it cannot be sent again; the newest email's PIN is the one that works. */
   const fresh = authFreshPin_();
@@ -459,15 +445,14 @@ function postForgotPin_(body, action, began) {
     return jsonOut(cannot);
   }
   return jsonOut({ success: true,
-    message: 'A new PIN is on its way to ' + where + '. Your old PIN still works until you use the new '
-           + 'one. If nothing arrives, ask your tutor.' });
+    message: text_('msg-a-new-pin-is-on-its', { v1: where }) });
 }
 
 /* ---------- THE SIGN-IN LINK IN A FORGOTTEN-PIN MAIL § */
 function postPinLink_(body, action, began) {
   const hit = authResetFind_(body.key);
   const gone = { success: false, why: 'expired',
-    error: 'That sign-in link has been used, or has expired. Use "Forgotten your PIN?" for a new one.' };
+    error: text_('msg-that-sign-in-link-has-been') };
   if (!hit) return jsonOut(gone);
   const t = read(TAB.people);
   const r = t.rows.find(x => S(x.person_id || personDisplayName(x)) === hit.owner);
@@ -480,20 +465,18 @@ function postPinLink_(body, action, began) {
   if (!S(r.person_id)) {
     const id = newId_('P');
     if (!setCell(t, r, 'person_id', id)) return jsonOut({ success: false, why: 'server',
-      error: 'Your PIN is the one in that email now, but this account has no id and one could not be written — ask us.' });
+      error: text_('msg-your-pin-is-the-one-in') });
   }
   const said = authHeldSaid_(N(took.childrenHeld));
   logEvent({ jobId: '', actor: personDisplayName(r), role: toAppRole(mainRole(r)),
-             action: EV_SAY, message: 'signed in with the link in a forgotten-PIN email' }); // because: persons (a note in the log, in words a person reads)
+             action: EV_SAY, message: text_('msg-signed-in-with-the-link-in') }); // because: persons (a note in the log, in words a person reads)
   try {
     return loginReplyFor_(r, authNewSession_(t, r), {
       pinLink: true, childrenHeld: N(took.childrenHeld), moveDropped: S(took.moveDropped),
-      message: 'Signed in. The PIN in that email is your PIN now, and anyone else signed in to this account '
-             + 'has been signed out.' + (said ? ' ' + said : '')
-             + (took.moveDropped ? ' ' + authMoveSaid_(took.moveDropped) : '') });
+      message: text_('msg-signed-in-the-pin-in-that', { v1: (said ? ' ' + said : ''), v2: (took.moveDropped ? ' ' + authMoveSaid_(took.moveDropped) : '') })});
   } catch (err) {
     return jsonOut({ success: false, why: 'server',
-      error: 'That link was right, but signing in failed on our side: ' + String(err && err.message || err) });
+      error: text_('msg-that-link-was-right-but-signing', { v1: String(err && err.message || err) })});
   }
 }
 
@@ -503,9 +486,9 @@ function postSignAgreement_(body, action, began) {
   const me = findPerson(S(body.name), S(body.personId));
   if (!me) return refuse_('err-no-account', 'not-found');
   if (!hasRole(me, 'tutor') && !whoMay_(me, 'admin'))
-    return jsonOut({ error: 'The tutor agreement is for tutors.' });
+    return jsonOut({ error: text_('msg-the-tutor-agreement-is-for-tutors') });
   const version = S(body.version).slice(0, TAG_MAX);
-  if (!version) return jsonOut({ error: 'Which version of the agreement was this?' });
+  if (!version) return jsonOut({ error: text_('msg-which-version-of-the-agreement-was') });
   /* ALREADY SIGNED IS AN ANSWER, NOT A FAILURE — for THIS version. New terms (405) are a new tick, the old record replaced. */
   if (S(me.agreement_signed_at) && S(me.agreement_version) === version)
     return jsonOut({ success: true, already: true,
@@ -531,25 +514,25 @@ function postResetPin_(body, action, began) {
   if (!kid) return refuse_('err-no-that-account', 'not-found');
   if (want === S(me.person_id)) {
     /* words alone, no arrow. because: site.form */
-    return jsonOut({ error: 'Your own PIN is under Settings, then Signing in.' });
+    return jsonOut({ error: text_('msg-your-own-pin-is-under-settings') });
   }
   const mine = acceptedChildren(S(me.person_id)).some(c => S(c.person_id) === want);
   if (!whoMay_(me, 'admin') && !mine) {
-    return jsonOut({ error: 'Only their parent or an admin can give them a new PIN.' });
+    return jsonOut({ error: text_('msg-only-their-parent-or-an-admin') });
   }
   /* ---------- A PARENT WHOSE OWN ADDRESS NOBODY HAS PROVED GIVES NOBODY A PIN § */
   if (!whoMay_(me, 'admin') && addressPending_(me)) {
     return jsonOut(confirmFirst_(me, 'you can give ' + (S(kid.first_name) || 'them') + ' a new PIN'));
   }
-  if (whoMay_(kid, 'admin')) return jsonOut({ error: 'An admin changes their own PIN.' });
+  if (whoMay_(kid, 'admin')) return jsonOut({ error: text_('msg-an-admin-changes-their-own-pin') });
   if (t.headers.indexOf('pin') === -1 || t.headers.indexOf('handle') === -1) {
-    return jsonOut({ error: 'The sheet has no pin or handle column. Run ?setup=1 — nothing was changed.' });
+    return jsonOut({ error: text_('msg-the-sheet-has-no-pin-or') });
   }
   let handle = S(kid.handle);
   if (!handle) {
     handle = handleMake_(kid);
     if (!handle || !setCell(t, kid, 'handle', handle)) {
-      return jsonOut({ error: 'They have no handle and one could not be made — nothing was changed.' });
+      return jsonOut({ error: text_('msg-they-have-no-handle-and-one') });
     }
   }
   const fresh = authFreshPin_();
@@ -575,19 +558,19 @@ function postChangePin_(body, action, began) {
   /* ---------- YOUR OWN PIN, AND NOBODY ELSE'S § */
   const tPin = read(TAB.people);
   if (!authCheckPin_(tPin, r, now)) {
-    return jsonOut({ error: 'That is not your current PIN.' });
+    return jsonOut({ error: text_('msg-that-is-not-your-current-pin') });
   }
   if (!/^[0-9]{4}$/.test(next)) {
-    return jsonOut({ error: 'A PIN is 4 numbers.' });
+    return jsonOut({ error: text_('msg-a-pin-is-4-numbers') });
   }
   if (next === now) {
-    return jsonOut({ error: 'That is the PIN you already have.' });
+    return jsonOut({ error: text_('msg-that-is-the-pin-you-already') });
   }
   /* The obvious ones, refused — `pinWeak_`, the one rule `register` and `makeChild` ask too. Not
      security theatre: a PIN of 1234 on an account holding a child's address is worth one
      sentence of friction. */
   if (pinWeak_(next)) {
-    return jsonOut({ error: 'Pick something less guessable than that.' });
+    return jsonOut({ error: text_('msg-pick-something-less-guessable-than-that') });
   }
 
   const t = read(TAB.people);

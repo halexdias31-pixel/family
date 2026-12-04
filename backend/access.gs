@@ -18,7 +18,7 @@ function runRerun_(a) {
   const id = S(a);
   if (id === 'schema') { props.deleteProperty('SCHEMA_VERSION'); return 'the schema will rebuild'; }
   if (!MIGRATIONS.some(m => m.id === id)) {
-    return { error: 'No job called "' + id + '".', jobs: MIGRATIONS.map(m => m.id) };
+    return { error: text_('msg-no-job-called', { v1: id }), jobs: MIGRATIONS.map(m => m.id) };
   }
   props.deleteProperty('MIGRATED_' + id);
   return id + ' will run again on the next request';
