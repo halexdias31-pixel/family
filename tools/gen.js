@@ -37,6 +37,9 @@ const SHAPES = {
     return JSON.parse(JSON.stringify(c.out), (k, x) => (typeof x === 'string' && /^\$\w+$/.test(x) ? v[x.slice(1)] : x));
   }
 };
+/* THE ONE ACCESSOR for the source cards: where they live is said here once (the settings job may fold them into the one settings file). */
+const SOURCES = 'data/settings/sources.json';
+const sources = () => JSON.parse(fs.readFileSync(path.join(ROOT, SOURCES), 'utf8'));
 /* every card, keyed by the file it writes */
 function cards(S) {
   const out = {};
@@ -44,7 +47,7 @@ function cards(S) {
   return out;
 }
 async function run(files) {
-  const C = cards(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/sources.json'), 'utf8')));
+  const C = cards(sources());
   for (const f of files.length ? files : Object.keys(C)) {
     const c = C[f];
     if (!c || !SHAPES[c.shape]) throw new Error('gen: no card with a known shape for ' + f);
@@ -54,5 +57,5 @@ async function run(files) {
     console.log('gen: ' + f + ' from ' + c.source);
   }
 }
-module.exports = { SHAPES, cards };
+module.exports = { SHAPES, cards, sources, SOURCES };
 if (require.main === module) run(process.argv.slice(2)).catch(e => { console.error(e.stack || e); process.exit(1); });

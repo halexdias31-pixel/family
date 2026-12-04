@@ -5,8 +5,8 @@
    Run in-process by tools/check.js, which first plants each break and fails unless caught. because: should */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const ROOT = path.join(__dirname, '../..'), F = 'data/settings/sources.json';
-const { SHAPES, cards } = require('../gen.js');
+const ROOT = path.join(__dirname, '../..');
+const { SHAPES, cards, sources, SOURCES: F } = require('../gen.js');
 /* outside files still fetched by a reader of their own: a world: data job that is neither fixed nor tools/gen.js */
 const readers = S => Object.keys(S).filter(k => /^world:/.test(k)).flatMap(k => Object.entries(S[k].data || {}))
   .filter(([, j]) => !/^fixed: /.test(j) && j !== 'tools/gen.js').map(([g, j]) => g + ' (' + j + ')');
@@ -30,7 +30,7 @@ function judge(S, max) {
 }
 module.exports = {
   run: (text, tracked, plant) => {
-    const S = JSON.parse(fs.readFileSync(path.join(ROOT, F), 'utf8'));
+    const S = sources();
     /* a plant must raise the count above the real one; the real site must stay at or under the merge-base's */
     const n = plant ? judge(plant.plant(JSON.parse(JSON.stringify(S))), readers(S).length) : judge(S, mainCount(readers(S).length));
     if (!plant) console.log('one-generator: ' + readers(S).length + ' outside file sets still fetched by their own reader');
