@@ -104,7 +104,8 @@ function nextFacets(items) {
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
   });
-  scan(true);
+  scan(!!asked.length); /* nothing chosen: only what every card answers, as before. because: site.form */
+  if (!rows.size) scan(true);
   const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
   if (groups.some(g => g.some(c => /^kind(Label|End)$/.test(c.facet.field)))) return groups;
   /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
