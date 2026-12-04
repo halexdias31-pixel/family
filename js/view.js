@@ -83,6 +83,9 @@ function answerEnds_(items, facet, endAt) {
    ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the facets in the fixed door order
    (facetOrder_). Returns, for each end, its facets with the values they offer. No facet is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
+const ROW_SKIP_ = /^(id|.*Id|.*_id|topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint|when|examDay|verified|needCalc|myTried|myResult)$/;
+const ROW_LAST_ = /^(paperId|paperSection|qNumber|qPart|qSub|marks)$/; /* a paper's name and a question's place: only once nothing else splits. because: should.now */
+const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 function nextFacets(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: facets `under`); a parent that some things in view
@@ -92,7 +95,7 @@ function nextFacets(items) {
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   const scan = full => facetOrder_().forEach(facet => {
-    if (asked.indexOf(facet.field) !== -1 || (facet.under && asked.indexOf(facet.under) === -1)) return;
+    if (asked.indexOf(facet.field) !== -1 || (full && ROW_SKIP_.test(facet.field) && !ROW_LAST_.test(facet.field)) || (facet.under && asked.indexOf(facet.under) === -1)) return;
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
@@ -102,9 +105,18 @@ function nextFacets(items) {
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
   });
-  scan(false);
+  scan(!!asked.length); /* nothing chosen: only what every card answers, as before. because: site.form */
   if (!rows.size) scan(true);
-  return [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
+  const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
+  const kinds = groups.map(g => Object.assign(g.filter(c => /^kind(Label|End)$/.test(c.facet.field)), { end: g.end })).filter(g => g.length);
+  if (kinds.length) return kinds; /* the kinds are the row while they split. because: site.form */
+  /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
+     never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
+  const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
+  const order = facetOrder_(), rank = f => order.indexOf(f) + (ROW_LAST_.test(f.field) ? order.length : 0);
+  const ok = [...by].filter(([f, v]) => !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field)) && (v.length >= 2 || heads.has(f.field)) && (v.length < items.length || ROW_LAST_.test(f.field)) && !v.some(x => ROW_NOT_.test(x)));
+  const best = ok.sort((a, b) => rank(a[0]) - rank(b[0]) || a[1].length - b[1].length)[0]; /* door order, then fewest choices. because: persons (find one by choosing, in turn, what it shares) */
+  return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
 const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null;

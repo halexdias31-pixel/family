@@ -16,7 +16,7 @@ function faults(view, shell) {
   try {
     vm.createContext(ctx); vm.runInContext(view.slice(view.indexOf('const endAt_'), view.indexOf('/* ANY OTHER PART IS A FIELD')), ctx);
     const got = vm.runInContext('nextFacets', ctx)(items).map(g => g.map(c => c.facet.field + '=' + c.values.join('/')).join(',')).join(' | ');
-    if (got !== 'kindLabel=M,topic=t1,level=a | kindLabel=Q,topic=t2,level=b') out.push('nextFacets gave "' + got + '", not every splitting answer in its own end\'s row, in the door order');
+    if (got !== 'kindLabel=M | kindLabel=Q') out.push('nextFacets gave "' + got + '", not the kinds, each in its own end\'s row, in should\'s order');
   } catch (e) { out.push('nextFacets did not run: ' + e.message); }
   return out;
 }
