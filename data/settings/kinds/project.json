@@ -15,22 +15,7 @@
    "project_type"
   ],
   "id": "id",
-  "blob": true,
-  "lib": {
-   "name": "projects",
-   "order": 4,
-   "file": "data/projects.json",
-   "prefix": "pj",
-   "key": [
-    "project_id"
-   ],
-   "private": [
-    "materials",
-    "steps",
-    "safety",
-    "share"
-   ]
-  }
+  "blob": true
  },
  "find": {
   "label": "projects",

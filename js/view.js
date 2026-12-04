@@ -161,6 +161,15 @@ function actsPart_(x) {
       + (a.ask || []).map(field).join(' ') + actPill_(a.label || a.action) + '</form>';
   }).join('');
 }
+/* ONE REPLY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
+   saved) is shown by this one function, in the pill, in words from the word list; the backend's answer is saved when it says ok or success.
+   because: should.oneway+should.word */
+/* choices:reply */
+function reply_(out, sent, then) {
+  out.className = 'pill'; out.textContent = '…';
+  return sent.then(d => { const ok = !!(d && (d.ok || d.success)); out.textContent = ok ? text_('saved') : String((d && d.error) || text_('not-saved')); if (ok && then) then(d); })
+    .catch(() => { out.textContent = text_('not-saved'); });
+}
 document.addEventListener('submit', e => {
   const form = e.target, x = form && form.dataset && ACT_ROWS_[form.dataset.act];
   if (!x) return;
@@ -169,8 +178,7 @@ document.addEventListener('submit', e => {
   Object.assign(body, a.set || {});
   Object.keys(a.send || {}).forEach(k => { body[k] = x[a.send[k]]; });
   (a.ask || []).forEach(q => { const v = form.elements[q.f] && String(form.elements[q.f].value).trim(); if (v) body[q.f] = v; });
-  out.className = 'pill'; out.textContent = '…';
-  api(body).then(d => { out.textContent = d && d.success ? text_('saved') : String((d && d.error) || text_('not-saved')); if (d && d.success) kindAsks_(); }).catch(() => { out.textContent = text_('not-saved'); });
+  reply_(out, api(body), () => kindAsks_());
 });
 /* A KIND MADE FROM OTHERS (kinds.json `make`): each row of a named kind that has its `when` field becomes this kind's row, its fields
    copied by `map` (this field: that one) and `set`, after the kind's own asked rows; nothing is stored twice. because: word:derive (least work: a copy is work that helps nobody) */
@@ -197,8 +205,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const item = { [[].concat(K.sheet.id)[0]]: newId_(K.new.idPrefix) }, out = form.querySelector('output'); /* because: persons (a person means things by marks) */
   (K.new.ask || []).forEach(q => { const v = String(form.elements[q.f].value).trim(); if (v) item[q.f] = q.unit === 'pence' ? String(Math.round(Number(v) * Math.pow(10, minorUnit_()))) : v; });
-  out.className = 'pill'; out.textContent = '…';
-  api({ action: 'item', mode: 'write', kind: k, item }).then(d => { out.textContent = d && d.ok ? text_('saved') : String((d && d.error) || text_('not-saved')); if (d && d.ok) { form.reset(); kindAsks_(); } }).catch(() => { out.textContent = text_('not-saved'); });
+  reply_(out, api({ action: 'item', mode: 'write', kind: k, item }), () => { form.reset(); kindAsks_(); });
 });
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field

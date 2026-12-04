@@ -19,5 +19,17 @@
   "texts": { "way": "The texts the site holds are those sources.json world:texts names.", "because": "world:texts", "value": "data/settings/sources.json world:texts", "at": "tools/word-freq.js", "uses": "'data/pdtexts'" },
   "travel": { "way": "No time for movement between places is derived; a lesson in person has the travel fee (Ledger config travel_fee) for each whole lesson, none online, never discounted, all of it the tutor's.", "because": "keeper", "value": "Ledger config travel_fee", "at": "js/core-price.js", "uses": "cvD('travel_fee'" },
   "carer-answers": { "way": "A child's newest answer to each question is seen by the carers who look after them and the teachers of their booked lessons, and by a carer in the weekly email if they turned it on.", "because": "keeper", "at": "backend/doget.gs", "uses": "acceptedChildren(meId).forEach" },
-  "records": { "way": "Each kind is one tab of the Ledger, except the kinds kinds.json ledger.moved lists, which live in the items tab (and a kind riding on one comes with it); a row's cells are set in place when its thing changes.", "because": "keeper", "at": "backend/core.gs", "uses": "function storeMoved_(" }
+  "records": { "way": "Each kind is one tab of the Ledger, except the kinds kinds.json ledger.moved lists, which live in the items tab (and a kind riding on one comes with it); a row's cells are set in place when its thing changes.", "because": "keeper", "at": "backend/core.gs", "uses": "function storeMoved_(" },
+ "reply": {
+  "way": "Every answer to a thing a person sent (waiting, saved, not saved, refused) is shown by one function, reply_, in the pill, in words from the word list.",
+  "because": "should",
+  "at": "js/view.js",
+  "uses": "function reply_("
+ },
+ "build-list": {
+  "way": "The build finds its steps by glob (each tools/*.js with an @step line) and its checks the same way (an @check line); there is no hand list of steps.",
+  "because": "should",
+  "at": "tools/build.js",
+  "uses": "readdirSync(__dirname)"
+ }
 }

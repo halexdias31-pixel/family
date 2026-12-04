@@ -39,7 +39,7 @@ function itemViewer_(row) {
     const r = it.data;
     if (norm(r.state) === 'accepted' && S(r.parent_id) === id) cares.push(S(r.child_id));
   });
-  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), staff: hasRole(row, 'tutor'), family: cares, students: null, reach: null };
+  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), noMoney: moneyBarred_(row), staff: hasRole(row, 'tutor'), family: cares, students: null, reach: null };
 }
 /* THOSE A TEACHER TEACHES (owner, 29 Nov): the learners of jobs they teach (bookedCircles_), derived once per request on first need. */
 function itemStudents_(v) {
@@ -87,7 +87,7 @@ function itemHidden_(spec, v) {
     if (v.admin) return false;
     if (ITEM_STORE_KINDS.never.indexOf(f) !== -1 || /(^|_)pin$/.test(f)) return true;
     if ((hide.admin || []).indexOf(f) !== -1) return true;
-    if (v.child && (hide.prices || []).indexOf(f) !== -1) return true;
+    if ((v.child || v.noMoney) && (hide.prices || []).indexOf(f) !== -1) return true;
     if (spec.sheet.show && spec.sheet.show.indexOf(f) === -1 && [].concat(spec.sheet.id || []).indexOf(f) === -1) return true;
     return false;
   };
