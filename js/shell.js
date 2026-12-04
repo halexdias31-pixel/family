@@ -245,7 +245,7 @@ function paint() {
      is drawn whole under that row; choosing a number narrows to it. because: should.now */
   const inPaper = !!f && /^(paperSection|qNumber|qPart|qSub|marks)$/.test(f.field) && new Set(items.map(x => x.paper_id).filter(v => v != null)).size === 1; /* one paper in view, however it was reached (a paper's name, a 5-a-day's day): its questions show. because: should.now */
   const cards = (f && !inPaper) || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || [];
-  learnWords_(shown);
+  learnWords_(shown); learnPrefetch_(items, f);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
   CARD_TWINS_ = new Map(); const same = cardSame_(shown); CARD_TWINS_ = cardTwins_(shown, x => cardFace_(x, same, cardHides_(x)).head); /* because: word:notice (a person can notice only a few things at once) */
   /* THE SITE'S NAME only where a person meets it, signed out and not answering; once signed in, or at work on a question, they know where they are. because: word:notice (notices only a few things at once; does one thing now) */
