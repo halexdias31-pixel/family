@@ -35,6 +35,10 @@ function faults(text, plant) {
   if (!/facet\.under && asked\.indexOf\(facet\.under\) === -1/.test(view)) out.push('view.js: a part is asked before its parent is chosen');
   if (!/if \(f\.at\) \{/.test(shell)) out.push('shell.js: a part\'s values are not in its parent\'s order');
   if (!/dkItemPill_\(x\)/.test(shell)) out.push('shell.js: the chosen thing has no Docket toggle');
+  if (!/whole \? itemPills_\(x\)/.test(shell)) out.push('shell.js: the chosen thing has no share, history or time-spent pills');
+  const learn = p.learn != null ? p.learn : text('js/learn.js');
+  ['set', 'timeline', 'spent'].forEach(m => { if (learn.indexOf("mode: '" + m + "'") === -1) out.push('learn.js: no pill uses the item door\'s ' + m + ' mode'); });
+  if (!/open === 'history' && ITEM_LOG\[k\]/.test(learn)) out.push('learn.js: history shows before it is chosen');
   return out;
 }
 module.exports = {
@@ -45,7 +49,10 @@ module.exports = {
     { what: 'a chapter with no verses', words: () => ({}) },
     { what: 'a chapter twice', rows: BR.rows().concat(BR.rows().slice(0, 1)) },
     { what: 'parts asked anywhere', view: 'x' },
-    { what: 'no Docket toggle', shell: 'if (f.at) {' }],
+    { what: 'no Docket toggle', shell: 'if (f.at) {' },
+    { what: 'no share, history or time pills', shell: 'if (f.at) { dkItemPill_(x)' },
+    { what: 'time spent never sent', learn: "mode: 'set' mode: 'timeline' open === 'history' && ITEM_LOG[k]" },
+    { what: 'history shown unasked', learn: "mode: 'set' mode: 'timeline' mode: 'spent'" }],
   fail: 'keep Library › Bible › book › chapter opening that chapter\'s verses',
   pass: 'Bible walked: work, books in order, chapters by number, verses opened'
 };
