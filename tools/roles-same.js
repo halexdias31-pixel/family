@@ -10,7 +10,7 @@ const git = c => execSync('git ' + c, { cwd: ROOT, encoding: 'utf8', stdio: ['ig
 function old() {
   try { return JSON.parse(git('show ' + BEFORE + ':' + FILE)).roles; } catch (e) { git('fetch -q --depth=1 origin ' + BEFORE); return JSON.parse(git('show ' + BEFORE + ':' + FILE)).roles; }
 }
-const now = () => require('./lib/roles-derive.js').derived(JSON.parse(fs.readFileSync(path.join(ROOT, FILE), 'utf8')).roles);
+const now = () => require('./lib/roles-derive.js').derived(require('./lib/one-settings.js').values().roles);
 const helpers = roles => { const c = { SHARED_SETTINGS: { roles } };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data/settings/roles.js'), 'utf8') + '\n;this.out={ROLE_IDS,RANKS,ROLE_ALIASES,SEE_ROLES,ROLE_THREE_,rankTier_,mayWord_,relRank_};', c); return c.out; };
 const noAbout = o => Object.fromEntries(Object.entries(o).filter(([k]) => k !== '_about'));

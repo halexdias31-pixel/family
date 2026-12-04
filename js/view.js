@@ -134,12 +134,19 @@ document.addEventListener('click', e => {
   const t = e.target && e.target.closest && e.target.closest('[data-choose]'), row = t && t.closest('[data-chips]'), x = t && ACT_ROWS_[t.dataset.actKey];
   if (!row || !x) return;
   const a = [].concat((ITEM_KINDS.kinds[x.kind] || {}).do || [])[Number(row.closest('form').dataset.i)], q = (a.ask || []).find(q => q.f === t.dataset.f);
-  if (q) row.outerHTML = actChips_(t.dataset.actKey, q, t.dataset.v);
+  const form = row.closest('form');
+  if (q) { row.outerHTML = actChips_(t.dataset.actKey, q, t.dataset.v); if (t.dataset.v) actGo_(form); }
 });
 /* AN ACTION (form, owner 3 Dec: Book, Cancel, Check, Save, Did and a new record change the world once): its pill sits beside the thing it
    acts on, in a row of its own kept out of the path and next-choice rows (data-acts: shell.js oneRow_ never joins it to them); what the
    site then says (…, Saved, or the error) is the one pill after it. because: site.form */
 const actPill_ = label => '<p class="chips" data-acts><button type="submit">' + esc(label) + '</button> <output></output></p>';
+/* DONE WHEN THE LAST CHOICE IS MADE (form, owner 4 Dec): a form that asks is sent by itself once each thing it asks is given (a box left, Enter,
+   or a chip chosen); it has no pill to send it, only the reply pill. because: site.form */
+const actReply_ = () => '<p class="chips" data-acts><output></output></p>';
+const actFull_ = form => [].slice.call(form.querySelectorAll('input[name]')).every(i => String(i.value).trim());
+const actGo_ = form => { if (form && form.dataset && (form.dataset.act || form.dataset.new) && !form.querySelector('[type=submit]') && actFull_(form)) form.requestSubmit(); };
+document.addEventListener('change', e => actGo_(e.target && e.target.form));
 function actsPart_(x) {
   const K = ((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {})[x.kind] || {};
   return [].concat(K.do || []).map((a, i) => {
@@ -148,7 +155,7 @@ function actsPart_(x) {
     const field = q => { const pool = q.from ? stuffItemsBuild_().filter(r => r.kind === q.from && r[q.value] && nameOf_(r)) : [];
       return pool.length ? (ACT_POOLS_[key + ':' + q.f] = pool, actChips_(key, q, '')) : '<label>' + esc(q.label || q.f) + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"></label>'; };
     return '<form class="act" data-act="' + esc(key) + '" data-i="' + i + '">'
-      + (a.ask || []).map(field).join(' ') + actPill_(a.label || a.action) + '</form>';
+      + (a.ask || []).map(field).join(' ') + ((a.ask || []).length ? actReply_() : actPill_(a.label || a.action)) + '</form>';
   }).join('');
 }
 /* ONE REPLY PILL (owner, 4 Dec): every answer the site gives to a thing a person sent (waiting, saved, refused, not
@@ -187,7 +194,7 @@ function newPart_(k) {
   if (STUFF.make !== k) return '<p class="chips" data-acts><button type="button" data-do="make" data-k="' + esc(k) + '">' + esc(a.label) + '</button></p>';
   return '<p class="chips" data-acts><button type="button" data-do="unmake" aria-pressed="true">' + esc(a.label) + '</button></p><form class="act" data-new="' + esc(k) + '">' + (a.ask || []).map(q => '<label>' + esc(q.label || q.f)
     + ' <input name="' + esc(q.f) + '" type="' + esc(q.input || 'text') + '"' + (q.unit === 'pence' ? ' step="any"' : '') + '></label>').join(' ')
-    + actPill_(a.label) + '</form>';
+    + actReply_() + '</form>';
 }
 document.addEventListener('submit', e => {
   const form = e.target, k = form && form.dataset && form.dataset.new, K = k && KINDS_()[k];

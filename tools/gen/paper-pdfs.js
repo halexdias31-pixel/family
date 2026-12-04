@@ -217,7 +217,7 @@ function mintFrom(all, chain, school) {
   all.forEach(r => { const m = /^P-([A-Z]+)-([0-9A-Z]+)-/.exec(r.kind === 'document' && r.paper_id || ''); if (!m) return;
     if (!kin.has(m[1] + '-' + m[2])) kin.set(m[1] + '-' + m[2], r); if (!board.has(m[1])) board.set(m[1], r); if (r.subject) subjects.add(r.subject); });
   const quals = (chain && chain.qualifications) || [], exams = (school && school.exams) || {};
-  const levels = (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).levels || {}).list || [];
+  const levels = (require('../lib/one-settings.js').values().levels || {}).list || [];
   /* the cover read: the register's subjects and the held subjects found on it (longest first), the stage whose exam it names, its tier */
   function cover(bid, text) {
     const t = ' ' + String(text || '').slice(0, 4000).toLowerCase().replace(/\s+/g, ' ') + ' ', f = flat(t), out = {};
