@@ -146,6 +146,13 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
   17. one order of a thing's parts: words, fields, own parts, last part
   18. one reply per action, cleared on the next tap
   19. nothing here is no words: an empty result is the path alone
+  20. a thing is one pill: its words and filled fields as lines inside it; details of one kind joined by " · ", a new line between kinds
+  21. done fills the whole thing's pill
+  22. one first row for everyone, less only what their set excludes (no role asked by the screen)
+  23. no help text anywhere (no titles or tooltips)
+  24. guests use the same screens, their taps not kept
+  25. one picture size: every image or figure the column's width at its own shape
+  (parts as things, a question's parts and sub-parts as their own pills and facet values: left to the path/question job)
 
 
 ## OPEN, in order (children's experience first)

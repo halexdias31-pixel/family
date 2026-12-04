@@ -103,6 +103,9 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
   }));
   /* NO SHIFT (site.form, owner 4 Dec: nothing moves or changes size but on a choice): no transform, transition or animation but none. because: site.form */
   all.forEach(r => r.decls.forEach(d => { if (!d.ok && (/^(transform|translate|rotate|scale)$/.test(d.p) || /^(transition|animation)(-name|-duration)?$/.test(d.p)) && !/^(none|0s?)$/.test(d.v)) say(r, 'moves', d); }));
+  /* ONE PICTURE SIZE (site.form, owner 4 Dec): every image or figure the column's width at its own shape; no rule sizes a picture otherwise. because: site.form */
+  if (!all.some(r => /^img, svg$/.test(r.sel.trim()) && r.decls.some(d => d.p === 'width' && d.v === '100%'))) say({ file: 'css/', line: 0, sel: 'img, svg' }, 'a second picture size', null);
+  all.forEach(r => { if (/(^|[\s,>])(img|svg)\b/.test(r.sel) && !/^img, svg$/.test(r.sel.trim()) && !/ans-pad/.test(r.sel)) r.decls.forEach(d => { if (!d.ok && /^(width|max-width|height|max-height)$/.test(d.p)) say(r, 'a second picture size', d); }); });
   if (sizes.size > 1) say({ file: 'css/', line: 0, sel: '*' }, 'more than one size', { p: 'font-size', v: [...sizes].join(', ') });
   /* FORM (owner, 3 Dec): every thing shown is one pill, the same shape and the same size of word, and no marks over a pill or row say what it is.
      So one rule alone shapes a pill (the only border-radius, on button and .pill alike), no rule sets a weight, and no rule styles a heading or a
@@ -279,7 +282,7 @@ if (require.main === module && process.argv.includes('--prove')) {
     'a second scheme': '@media (prefers-color-scheme: light) { :root { --bg: #fff; } }', 'not at the left': '.x { text-align: center; }',
     'stays put': '.x { position: fixed; }', 'a second slant': 'em { font-style: italic; }', 'a second weight of word': 'b { font-weight: bold; }',
     'a second gap': '.x { margin: 0 0 var(--far); }', 'a second line height': '.x { line-height: 1.2; }', 'a second page width': 'body { max-width: 70ch; }',
-    'a second pill end': ':root { --pill: 22px; }', 'a second figure width': '.x { font-variant-numeric: proportional-nums; }', 'moves': '.x { transform: translateY(2px); }' };
+    'a second pill end': ':root { --pill: 22px; }', 'a second figure width': '.x { font-variant-numeric: proportional-nums; }', 'moves': '.x { transform: translateY(2px); }', 'a second picture size': '.fig img { max-width: 50%; }' };
   const base = f => fs.readFileSync(path.join(DIR, f), 'utf8');
   Object.keys(PLANT).forEach(k => { const got = check(f => base(f) + (f === '020-base.css' ? '\n' + PLANT[k] + '\n' : '')).some(x => x.rule === k);
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });

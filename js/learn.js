@@ -228,7 +228,7 @@ function learnAnswerPart_(x) {
   const long = learnCriteria_(x, '') !== undefined; /* a scheme marked by criteria is answered in paragraphs. because: keeper (the site checks by marks a person can read) */
   if (!tr) return pill_('answer', { join: '', html: [learnPad_(x, t), box(long), clear()] }); /* the figure drawn on first, as the paper has it (form) */ /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'answer-forget', data: { k: t }, on: true, attrs: { title: sayRaw_({ w: 'forget-it' }) }, text: ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' } })] }), learnCriteriaHtml_(x, tr)) })
+  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'answer-forget', data: { k: t }, on: true, text: ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' } })] }), learnCriteriaHtml_(x, tr)) })
     + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) })); /* the key shown once answered. because: should.grow */
 }
 /* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: keeper */

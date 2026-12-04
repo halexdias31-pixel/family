@@ -23,8 +23,10 @@ const RULES = [
   ['done fills', 'js/shell.js', /pill_\('reading', \{ on: LEARN\.tried\[learnKeyOf_\(x\)\] \? true : null,/],
   ['one reply', 'js/shell.js', /STORE\.said = null;[^\n]*asked_\(\(\) => DO_\[el\.dataset\.do\]\(el\)\)/],
   ['one reply', 'js/store.js', /const waitPill_ = [^\n]*STORE\.said \? pill_\('wait', \{ text: STORE\.said \}\)/]];
-const judge = T => RULES.filter(([, f, re]) => !re.test(T[f] || '')).map(([w, f]) => w + ': ' + f)
-  .concat(/\breply: \[|pill_\('reply'|querySelector\('output'\)/.test(T['js/view.js'] || '') ? ['one reply: a reply place of its own (js/view.js)'] : []);
+/* ONE FIRST ROW, GUESTS THE SAME SCREENS: the screen's code asks no role of its own; each row is what the person's set may see (access.js). */
+const ROLE = /\b(isAdmin|roleFor_|isTutor|isGuest)\(/;
+const judge = T => (['js/shell.js', 'js/view.js'].some(f => ROLE.test((T[f] || '').replace(/\/\*[\s\S]*?\*\//g, ''))) ? ['one first row: the screen asks a role'] : []).concat(RULES.filter(([, f, re]) => !re.test(T[f] || '')).map(([w, f]) => w + ': ' + f)
+  ).concat(/\breply: \[|pill_\('reply'|querySelector\('output'\)/.test(T['js/view.js'] || '') ? ['one reply: a reply place of its own (js/view.js)'] : []);
 const put = (f, a, b) => T => Object.assign({}, T, { [f]: T[f].replace(a, b) });
 module.exports = {
   run: (text, tracked, plant) => { const T = {}; F.forEach(f => { try { T[f] = text(f); } catch (e) { T[f] = ''; } }); return judge(plant ? plant.plant(T) : T); },
@@ -37,6 +39,7 @@ module.exports = {
     { what: 'a second separator', plant: put('js/shell.js', ".join(' \\u00b7 '));", ".join(', '));") },
     { what: 'done not filled', plant: put('js/shell.js', "pill_('reading', { on: LEARN.tried[learnKeyOf_(x)] ? true : null,", "pill_('reading', {") },
     { what: 'a reply kept across taps', plant: put('js/shell.js', 'STORE.said = null; /*', '/*') },
+    { what: 'a role asked', plant: put('js/shell.js', 'function paint() {', 'function paint() { if (isAdmin()) return;') },
     { what: 'a reply place of its own', plant: put('js/view.js', "send: ['button', { type: 'submit' }],", "send: ['button', { type: 'submit' }], reply: ['output'],") }],
   fail: 'one redraw from the path and data, loaded before shown, one version, one order of parts, one reply',
   pass: 'one render'
