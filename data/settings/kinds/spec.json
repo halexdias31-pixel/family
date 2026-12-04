@@ -1,7 +1,7 @@
 {
  "is": "thing",
  "cardFields": {"notes": "its own file writes it; findCard cuts it into the parts: the section tree, folded, each point its lessons and questions as tiles", "icon": "doc", "own": true},
- "source": "data/specs.json",
+ "source": "world:dfe card data/things/spec.json (tools/gen.js, shape things); each specification's own file data/specs.json",
  "loader": "js/library.js -> find-history.js",
  "find": {
   "label": "specification",
