@@ -1,5 +1,5 @@
 /* @family. — js/shared-things.js ONE KIND OF STORED ROW (owner, 4 Dec): how a row's fields become its things cells (id, kind, words, goal, set,
-   time, fields) and back, each value held once; code both sides run (backend/files.json takes js/shared*.js). because: site.holds */
+   time, fields) and back, each value held once; code both sides run (backend/files.json takes js/shared*.js). each fact in one place. because: site.holds+should.once */
 const thingJson_ = v => { try { return v === '' || v === undefined || v === null ? undefined : JSON.parse(String(v)); } catch (err) { return undefined; } };
 /* A KIND'S THING SHAPE (tools/lib/thing.js) as the store splits a row by it. */
 const thingShapeOf_ = th => { const T = th || {}; return { words: T.words || '', goal: T.goal || '', set: (T.set || []).filter(f => f.indexOf(':') < 0), time: T.time || '' }; };

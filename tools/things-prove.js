@@ -1,6 +1,6 @@
 /* @family. — tools/things-prove.js (--prove): ONE KIND OF STORED ROW (owner, 4 Dec). For every kind backend/things.gs THINGS_MOVE names,
    no code outside the store path (core.gs store*, things.gs) reads its old place: the items tab for that kind, or its old tab by name.
-   Red if one does. because: should (once, at its source: a moved kind read from two places could show what is no longer true) */
+   Red if one does. because: should.true (all shown is true now: a moved kind read from two places could show what is no longer true) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), be = path.join(root, 'backend');

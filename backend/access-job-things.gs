@@ -58,7 +58,8 @@ function thingsMoveRun_(kind) {
     if (!proofThings_(kind)) return 'nothing to copy: things already holds every ' + kind + ' row';
     throw new Error('things already holds a different copy of ' + kind + ': nothing copied, nothing switched'); 
   }
-  if (!b.it.length) return 'no ' + kind + ' rows to copy'; // because: should.safe
+  /* because: should.safe (what is known, kept) */
+  if (!b.it.length) return 'no ' + kind + ' rows to copy';
   const img = storeImg_(TAB.things, [kind]);
   b.it.forEach(x => { const row = addRow(img, { id: x.id, kind: kind }); thingPut_(img, row, kind, x.d); });
   POST_WROTE = true;
