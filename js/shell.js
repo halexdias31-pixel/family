@@ -175,7 +175,7 @@ const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAM
   const m = new Map(), fd = facetDef_(field); all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); [...new Set(facetOwn_(fd, x))].forEach(v => { const l = m.get(v) || m.set(v, []).get(v); if (l.indexOf(n) === -1) l.push(n); }); });
   /* TWO VALUES, ONE NAME (a Paper 3 of each subject): those names say the subject as well, so each pill differs. because: should.word */
   const said = new Map(); m.forEach(l => { if (l.length === 1) said.set(l[0], (said.get(l[0]) || 0) + 1); });
-  if ([...said.values()].some(n => n > 1)) all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); const by = [x.exam_board || x.company, x.level, x.tier, x.subject].filter(p => p && n.indexOf(p) === -1); if (said.get(n) > 1 && by.length)
+  if ([...said.values()].some(n => n > 1)) all.forEach(x => { if (!(x.name || x.title)) return; const n = properName_(x); const by = [x.exam_board, x.level, x.tier, x.subject].filter(p => p && n.indexOf(p) === -1 && !STUFF.filters.some(f => f.value === p)); /* never the site's own name (company), never what the path chose. because: site.form */ if (said.get(n) > 1 && by.length)
     [...new Set(facetOwn_(fd, x))].forEach(v => { const l = m.get(v); if (l && l.length === 1 && l[0] === n) l[0] = [...new Set(by)].join(' ') + ', ' + n; }); });
   by.set(field, m); return m; };
 /* A THING'S PROPER NAME (owner, 3 Dec: P-1MA1-1705-1H is no name; 4 Dec: no "@family GCSE Foundation, …" before every topic): its own
@@ -212,7 +212,9 @@ function paint() {
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.classList.add('hidden'); /* a class, not [hidden]: a pill's display:inline-flex outranks [hidden], so the mark stood twice. because: site.form */
   const dk = !picked && listed ? /^(<p class="chips" data-toggles>[\s\S]*?<\/p>)([\s\S]*)$/.exec(dkListPart_(items)) || ['', '', ''] : ['', '', ''];
   /* the keeper's settled way (data/settings/settings.json choices): choices:panes. because: keeper */
-  s.innerHTML = oneRow_([MARK_, guestPill_()]
+  /* SIGNED IN, THE NAME STAYS ON THE PATH (owner, 4 Dec: "the name isn't a tag on the branch"): [@f.] [their handle], filled, the PIN's
+     digits spent and gone; tapped, like any filled pill, it is taken back: signed out. because: site.form */
+  s.innerHTML = oneRow_([MARK_, guestPill_(), USER && !mine ? '<button type="button" data-do="signout" aria-pressed="true">' + esc(USER.handle ? '@' + USER.handle : USER.name) + '</button>' : '']
     .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + '</button>'))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form): the view is that one record and what follows from it. because: word:choice */
     .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(STUFF.say || cardFace_(picked, [], cardHides_(picked)).head) + '</button>'] : [])

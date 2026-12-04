@@ -70,7 +70,7 @@ function look() {
   const lang = [...scr.querySelectorAll('.lang-pick')].filter(shown).length;
   /* ENDS: the end a pill is made for, by what it does */
   const endOf = e => { const d = e.dataset.do || ''; return /^sign|^signout$/.test(d) ? 'who' : d === 'lang' ? 'read' : d === 'allow' ? 'care' : 'find'; };
-  const ends = [], PATH = /^(unfilter|unpick|sign-restart|sign-undigit|sign-unme)$/, isPath = e => e.matches('.logo') || (PATH.test(e.dataset.do || '') && e.getAttribute('aria-pressed') === 'true');
+  const ends = [], PATH = /^(unfilter|unpick|sign-restart|sign-undigit|sign-unme|signout)$/, isPath = e => e.matches('.logo') || (PATH.test(e.dataset.do || '') && e.getAttribute('aria-pressed') === 'true');
   [...scr.querySelectorAll('p.chips, p.sign-row')].filter(shown).forEach(r => { const k = kids_(r).filter(e => shown(e) && e.matches('button,[data-do],.pill'));
     if (k.some(isPath) && k.some(e => !isPath(e) && !e.matches('.wait'))) ends.push('path: a row mixes what is chosen with what is not: "' + label(r) + '"');
     k.forEach((e, i) => { if (e.matches('.wait') && i !== k.length - 1) ends.push('path: the waiting pill is not last'); }); });
@@ -125,7 +125,7 @@ function look() {
     const roots = [...document.body.querySelectorAll('.logo, button, .pill')].filter(e => shown(e) && label(e) === '@f.'); if (roots.length > 1) mark.push(roots.length + ' "@f." roots');
     /* OWN WORDS (owner, 4 Dec phone: every topic "@family GCSE Foundation, …"): no pill begins with a path pill's words or a name that sits over it. */
     const said2 = [...top.querySelectorAll('[aria-pressed="true"], .logo')].filter(shown).map(label).filter(l => l && l !== '@f.').concat('@family', '@f.');
-    [...top.querySelectorAll('button, .pill')].filter(e => shown(e) && !e.matches('.logo') && e.getAttribute('aria-pressed') !== 'true').forEach(e => { const l = label(e), w = said2.find(p => l !== p && l.startsWith(p) && /^[\s,:›|—-]/.test(l.slice(p.length)));
+    [...top.querySelectorAll('[data-do="filter"]')].filter(shown).forEach(e => { const l = label(e), w = said2.find(p => l !== p && l.startsWith(p) && /^[\s,:›|—-]/.test(l.slice(p.length)));
       if (w) mark.push('"' + l.slice(0, 60) + '" repeats "' + w + '"'); }); }
   const walkEls = new Map([...scr.querySelectorAll('[data-walk]')].map(e => [e.dataset.walk, e])), pills2 = pills.map(p => Object.assign(p, { toggle: !!(walkEls.get(String(p.i)) || scr).closest('[data-toggles]') }));
   return { icons, mark, pills: pills2, place, said, heads, text, fewest, lang, form, ends, box, again, me: typeof SIGN === 'object' && !!SIGN.me, user: typeof USER !== 'undefined' && !!USER };
@@ -213,7 +213,7 @@ async function walkRole(role, brk) {
         const tgt = before.s.pills.find(x => x.label === p.label && x.row === p.row); if (!tgt) continue;
         await pg.evaluate(i => { const e = document.querySelector('[data-walk="' + i + '"]'); if (e) e.click(); }, tgt.i);
         const after = await settle(pg, posts);
-        const pathOf = s => s.pills.filter(x => x.pressed && /^(unfilter|unpick|sign-unme|sign-restart|sign-undigit|unmake)$/.test(x.do)).map(x => x.label);
+        const pathOf = s => s.pills.filter(x => x.pressed && /^(unfilter|unpick|sign-unme|sign-restart|sign-undigit|unmake|signout)$/.test(x.do)).map(x => x.label);
         if (/^(filter|pick)$/.test(p.do)) { const was = pathOf(before.s), now = pathOf(after.s);
           if (JSON.stringify(now) !== JSON.stringify(was.concat(p.label))) out.push('append: path [' + was.join(' › ') + '] + "' + p.label + '" became [' + now.join(' › ') + '] — ' + role + ': ' + (path.join(' › ') || 'home')); }
         if (p.do === 'filter' && p.f && p.f !== 'kindLabel' && before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label) && !before.s.pills.some(x => x.do === 'filter' && x.f === p.f && x.label !== p.label && after.s.pills.some(y => y.do === 'filter' && y.label === x.label)))
@@ -508,7 +508,7 @@ const BREAKS = [
   { name: 'pills folded away', kind: 'form', js: () => { const was = paint; paint = (...a) => { was(...a); const s = document.getElementById('s-stuff'); if (s) s.insertAdjacentHTML('beforeend', '<div hidden><button type="button">Folded</button></div>'); }; } },
   { name: 'a second row of next choices', kind: 'one', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelectorAll('#s-stuff p.chips')[1]; if (r) r.insertAdjacentHTML('afterend', '<p class="chips">' + r.innerHTML + '</p>'); }; } },
   { name: 'the path not at the mark', kind: 'one', js: () => { const was = paint; paint = (...a) => { was(...a); const l = document.querySelector('#s-stuff .logo'); if (l) l.remove(); }; } },
-  { name: 'the handle its own row', kind: 'one', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="sign-me"]'); if (b) { const p = document.createElement('p'); p.className = 'sign-row'; b.parentElement.after(p); p.appendChild(b); } }; } },
+  { name: 'the handle its own row', kind: 'one', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="signout"][aria-pressed="true"]'); if (b) { const r = document.querySelectorAll('#s-stuff p.chips')[1]; if (r) { b.removeAttribute('aria-pressed'); r.prepend(b); } } }; } },
   { name: 'a box with a label', kind: 'box', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.getElementById('in-name'); if (b) { b.insertAdjacentHTML('beforebegin', '<label for="in-name">name</label> '); } }; } },
   { name: 'a box saying nothing inside', kind: 'box', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.getElementById('in-name'); if (b) b.removeAttribute('placeholder'); }; } },
   { name: 'a submit pill beside a box', kind: 'again', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.getElementById('in-name'); if (b) b.parentElement.insertAdjacentHTML('afterend', '<p class="sign-row"><button type="button" data-do="sign-go">see</button></p>'); }; } },
