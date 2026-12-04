@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const OUT = 'docs/rules.md';
-const io = { reads: ['js/**', 'css/**', 'backend/**', 'docs/root-plan.md', 'data/settings/axioms.json', 'data/settings/sources.json'], writes: [OUT] };
+const io = { reads: ['js/**', 'css/**', 'backend/**', 'docs/root-plan.md', 'data/settings/axioms.json', 'data/settings/settings.json'], writes: [OUT] };
 
 function walk_(dir) {
   const p = path.join(ROOT, dir);
@@ -42,7 +42,7 @@ function lineOf_(lines, i, at) {
 
 function build() {
   const A = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'));
-  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/sources.json'), 'utf8'));
+  const S = require('./lib/one-settings.js').sources();
   const facts = Object.keys(A).filter(k => A[k] && typeof A[k] === 'object' && !Array.isArray(A[k]) && A[k].says);
   const defines = require('./base-words.js').defines(A);
   /* A FACT IN PARTS (should): each part starts where its words are in the says; a word defined there belongs to the part it is defined in. because: should.word */

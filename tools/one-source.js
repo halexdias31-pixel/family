@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const KNOWN = {
   /* other files named as settings or choices (only the one file may be) */
-  settings: ['data/settings/choices.json'],
+  settings: [],
   /* emails whose subject is typed in the .gs rather than read with text_() */
   words: ['backend/nightly.gs'],
 };

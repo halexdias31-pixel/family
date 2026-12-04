@@ -1,6 +1,6 @@
 /* @family. — js/store.js THE STORE (owner, 1 Dec: one fresh front end): the backend's one address, the payload in DATA, the viewer in USER, the
    permissions rows (data/settings/permissions.json) and the one ask, `api`. A guest's saves are never sent (settings.json `roles.guest.keeps`). because: word:derive (least work: a copy is work that helps nobody) */
-/* the keeper's settled way (data/settings/choices.json): choices:backend. because: keeper */
+/* the keeper's settled way (data/settings/settings.json choices): choices:backend. because: keeper */
 const API = 'https://script.google.com/macros/s/AKfycbyDr5ZsF63_zfgx3tlhqPF3H7U8zSY8TjB8EKY30ZWxBfDIR0QztN4B64V9c-mud7Go/exec';
 let DATA = {};
 let USER = null;

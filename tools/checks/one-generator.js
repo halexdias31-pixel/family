@@ -1,12 +1,12 @@
 /* @family. — tools/checks/one-generator.js ONE GENERATOR FOR OUTSIDE SOURCES (owner, 4 Dec: one way to do each kind of work; new is data,
-   not code). Fails when a source's card (`gen` in data/settings/sources.json) has a shape tools/gen.js does not know, when a card's file is
+   not code). Fails when a source's card (`gen` in data/settings/settings.json `sources`) has a shape tools/gen.js does not know, when a card's file is
    fetched again by another job than tools/gen.js, or when more outside files are fetched by their own reader than at the merge-base with
    origin/main (a ratchet read from git, never a number in a file: each reader moved into a card makes it fall; the target is 0).
    Run in-process by tools/check.js, which first plants each break and fails unless caught. because: should.oneway */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '../..');
-const { SHAPES, cards, sources, SOURCES: F } = require('../gen.js');
+const { SHAPES, cards, sources } = require('../gen.js');
 /* outside files still fetched by a reader of their own: a world: data job that is neither fixed nor tools/gen.js */
 const readers = S => Object.keys(S).filter(k => /^world:/.test(k)).flatMap(k => Object.entries(S[k].data || {}))
   .filter(([, j]) => !/^fixed: /.test(j) && j !== 'tools/gen.js').map(([g, j]) => g + ' (' + j + ')');
@@ -15,7 +15,8 @@ function mainCount(now) {
   if (ceil != null) return ceil;
   try {
     const git = a => execFileSync('git', a, { cwd: ROOT }).toString();
-    ceil = readers(JSON.parse(git(['show', git(['merge-base', 'HEAD', 'origin/main']).trim() + ':' + F]))).length;
+    const b = git(['merge-base', 'HEAD', 'origin/main']).trim();
+    ceil = readers(require('../lib/one-settings.js').sources(f => { try { return git(['show', b + ':' + f]); } catch (e) { return ''; } })).length;
   } catch (e) { ceil = now; }
   return ceil;
 }

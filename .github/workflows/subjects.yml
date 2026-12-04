@@ -1,14 +1,14 @@
 # OUTSIDE FACTS, FETCHED AGAIN BY THEMSELVES (owner, 3 Dec; tools/checks/outside-facts.js): also the dialling codes and the science tables (Wikidata).
 # THE ONE SUBJECT LIST, FROM THE REGULATOR (owner, 30 Nov): weekly, Ofqual's register -> data/settings/subjects-register.json and the
-# SUBJECTS block in js/shared.js (tools/gen.js from its card in data/settings/sources.json); committed to main when it changed. Nothing waits on a person.
+# SUBJECTS block in js/shared.js (tools/gen.js from its card in data/settings/settings.json sources); committed to main when it changed. Nothing waits on a person.
 name: subjects
 on:
   schedule:
-    # the keeper's settled way (data/settings/choices.json): choices:refetch. because: keeper
+    # the keeper's settled way (data/settings/settings.json choices): choices:refetch. because: keeper
     - cron: '41 3 * * 1'
   push:
     branches: [main]
-    paths: ['tools/subjects.js', 'tools/gen.js', 'data/settings/sources.json', 'tools/gen/**']
+    paths: ['tools/subjects.js', 'tools/gen.js', 'data/settings/settings.json', 'tools/gen/**']
   workflow_dispatch:
 concurrency: { group: subjects, cancel-in-progress: true }
 permissions: { contents: write }

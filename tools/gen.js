@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* @step fast — the cards read on every build (`every: build`, e.g. the term dates) -> their files; the other cards weekly (.github/workflows/subjects.yml) */
 /* @family. — tools/gen.js ONE GENERATOR FOR EVERY OUTSIDE SOURCE (owner, 4 Dec: one way to do each kind of work; new is data, not code).
-   Each outside source's card in data/settings/sources.json (`gen`, keyed by the data file it writes) says where the source is, its shape,
+   Each outside source's card in data/settings/settings.json `sources` (`gen`, keyed by the data file it writes) says where the source is, its shape,
    and how each entry maps to the file's fields; this reads the card, fetches, and writes the file. Adding a source needs only a card; a
    new shape is the one thing that needs code here. Run by the weekly subjects workflow: node tools/gen.js [file…] (no file: every card).
    tools/checks/one-generator.js fails CI when a card's shape is unknown here or an outside file is fetched by another tool than this.
@@ -43,8 +43,8 @@ fs.readdirSync(path.join(__dirname, 'gen')).filter(f => /\.js$/.test(f)).forEach
   SHAPES[f.replace(/\.js$/, '')] = (c, old) => require('./gen/' + f)(c, old);
 });
 /* THE ONE ACCESSOR for the source cards: where they live is said here once (the settings job may fold them into the one settings file). */
-const SOURCES = 'data/settings/sources.json';
-const sources = () => JSON.parse(fs.readFileSync(path.join(ROOT, SOURCES), 'utf8'));
+const SOURCES = 'data/settings/settings.json';
+const sources = () => require('./lib/one-settings.js').sources(); /* the cards are settings.json `sources` (owner, 4 Dec: one file) */
 /* every card, keyed by the file it writes */
 function cards(S) {
   const out = {};
@@ -64,5 +64,5 @@ async function run(files) {
   }
 }
 module.exports = { SHAPES, cards, sources, SOURCES, run: () => run('build') };
-module.exports.io = { reads: ['data/settings/sources.json'], writes: ['data/settings/term-dates.json'] };
+module.exports.io = { reads: ['data/settings/settings.json'], writes: ['data/settings/term-dates.json'] };
 if (require.main === module) run(process.argv.slice(2)).catch(e => { console.error(e.stack || e); process.exit(1); });
