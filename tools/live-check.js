@@ -2,7 +2,10 @@
 /* @family. — tools/live-check.js THE ONE LIVE LOOK AFTER A DEPLOY (audit 1 Dec, items 3 and 4): plain fetch and jsdom, no browser.
    .github/workflows/pages.yml runs it last: `node tools/live-check.js <sha> <stamp>`. It fails loudly (exit 1) unless, within a few minutes
    (the Pages edge caches for ten), the served commit.txt names the deployed sha and stamp.txt the stamp this build wrote; then the guest
-   home screen paints in jsdom from the live files with no page error. The site's address is CNAME's. because: word:keeper (the keeper answers for the site and is a person it should help) */
+   home screen paints in jsdom from the live files with no page error. The site's address is CNAME's. THEN THE ONE FINISH STEP (owner, 4 Dec:
+   done is seen live): every screen walked again (tools/screen-walk.js, the same generated paths) on the data live serves now (tools/shape.js,
+   no person in it) over this deployed build; any rule broken turns the run red. The walk is signed in by the fixture's accounts: no test
+   keeper account's credentials exist in CI, so live's signed-in answers are not yet walked. because: word:keeper (the keeper answers for the site and is a person it should help) */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
@@ -36,11 +39,22 @@ async function home() {
   w.close();
   return out;
 }
+/* walk(): the screens walked on live's data now; each broken rule a failure line. */
+function walk() {
+  const cp = require('child_process'), os = require('os'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shape-'));
+  const env = { ...process.env, SITE_PAYLOAD: path.join(dir, 'payload.json') };
+  try { cp.execFileSync(process.execPath, [path.join(ROOT, 'tools/shape.js'), dir], { cwd: ROOT, stdio: 'inherit' }); }
+  catch (e) { return ['the live data could not be read for the walk']; }
+  const r = cp.spawnSync(process.execPath, [path.join(ROOT, 'tools/screen-walk.js')], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 1 << 26 });
+  process.stdout.write(r.stdout || ''); process.stderr.write(r.stderr || '');
+  return r.status === 0 ? [] : (r.stdout || '').split('\n').filter(l => /^  /.test(l)).map(l => 'walk: ' + l.trim()).concat(r.stdout ? [] : ['the walk did not run']).slice(0, 50).concat(r.status ? ['the screen walk on live data failed'] : []);
+}
 (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [await served()].filter(Boolean);
   if (!bad.length) bad.push(...await home());
+  if (!bad.length) bad.push(...walk());
   bad.forEach(b => console.error('live-check: ' + b));
-  console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home paints'));
+  console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home paints, every screen walked on live data'));
   process.exit(bad.length ? 1 : 0);
 })();
