@@ -2,7 +2,7 @@
    ({ v, lessons, places, routes }), is read here only: by this move and by the older jobs that once rewrote it. Each lesson in a cell becomes
    a lesson thing (and its agreement thing), each kept place a place thing whose set is the person who kept it; a things row already the
    same is left, a missing one added, a different one (the cell changed before the switch) set again, the old row in the backup tab first.
-   Proven when every cell's lesson and place reads back from things the same; only then are they read there (lessonsInThings_), and from
+   Proven when every cell's lesson and place reads back from things the same; only then are they read there, and from
    then the move finds nothing to do. No cell is changed or deleted. because: site.holds+should.safe */
 function lessonsCellAll_(r) { let c = null; try { c = JSON.parse(S(r && r.lessons)); } catch (e) { c = null; } return c && typeof c === 'object' ? c : {}; }
 function lessonsCellOf_(r) { const c = lessonsCellAll_(r); return Array.isArray(c.lessons) ? c.lessons : []; }
@@ -45,7 +45,9 @@ function proofLessonsThings_() {
 }
 const LESSONS_BUF_ = [];
 const lessonsThingsJob_ = () => {
-  const want = lessonsInThings_() ? [] : lessonsWanted_();
+  /* PROVEN, NOTHING MORE TO DO: things is where they are read and written now, the cells stale. */
+  let moved = true; try { moved = !!PropertiesService.getScriptProperties().getProperty('PROVEN_lessons-things-4dec'); } catch (e) { moved = true; }
+  const want = moved ? [] : lessonsWanted_();
   return { parts: [
     { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.filter(w => !lessonsHeld_(t, w.c)).map(w => Object.assign({}, w.c)),
       make: r => { LESSONS_BUF_.push(r); return ''; } },

@@ -24,6 +24,8 @@ function run() {
   B.tabs.items.getParent = () => B.ss;
   B.tabs.things = B.sheet('things', B.tabs.items.v.map((r, i) => (i ? [r[0], r[1], '', '', '', '', r[2]] : ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields']))); /* the store reads things only (4 Dec) */
   B.tabs.things.getParent = () => B.ss;
+  /* THE KEPT PLACES ARE PLACE THINGS (owner, 4 Dec): each in the set of the one who keeps it. */
+  B.tabs.things.v.push(['PL-1', 'place', '"Online"', 'place', '["P-K"]', '', '{"id":"PL-1"}'], ['PL-2', 'place', '"Online"', 'place', '["P-T"]', '', '{"id":"PL-2"}']);
   ctx.findSheet_ = at => B.tabs[at.names[0]] || null;
   const sent = [];
   ctx.notify = (to, subject) => { sent.push(S(to)); return true; };
@@ -69,7 +71,7 @@ function run() {
   ctx.clearCache();
   const r5 = ctx.bookingInboxRun_();
   ctx.clearCache();
-  const d5 = JSON.parse(S(B.tabs.things.v[B.tabs.things.v.length - 1][6]) || '{}');
+  const d5 = JSON.parse(S((B.tabs.things.v.find(r => r[1] === 'inbox') || [])[6]) || '{}');
   if (d5.status !== 'applied' || ctx.allLessons_().map(x => x.ls).filter(l => l.learnerId === 'P-L').filter(x => x.tutorId === 'P-T').length !== 2) fail.push('an inbox thing was not booked and marked applied: ' + r5);
   const r6 = ctx.bookingInboxRun_();
   if (!/nothing to do/.test(r6) && !/0 row/.test(r6)) fail.push('an applied inbox thing ran again: ' + r6);
