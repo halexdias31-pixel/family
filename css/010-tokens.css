@@ -150,7 +150,7 @@
   /* ONE LINE HEIGHT (owner, 4 Dec): a pill's line, so one line and its padding are a fingertip tall, never less than the body's line. because: site.form */
   --pill-line: max(calc(var(--target) - var(--space) * 2), calc(var(--lh-body) * var(--base)));
   /* the keeper's settled way (data/settings/settings.json choices): choices:pill-shape. because: keeper */
-  --pill: calc(var(--target) / 2); --pill-side: calc(var(--space) * 3);
+  --pill: calc(var(--pill-line) / 2 + var(--near) + var(--hair)); /* HALF A ONE-LINE PILL (visual patch, 4 Dec): its ends round at every width, as tall as its words make it. because: site.form */ --pill-side: calc(var(--space) * 3);
   /* PROXIMITY: related things close, unrelated apart, so space alone shows the groups (no boxes, no lines). Three whole numbers of the one unit:
      within a thing, between things, between groups; each at least twice the last. because: persons */
   --near: var(--space);

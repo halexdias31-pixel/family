@@ -127,6 +127,16 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     if (d.p === 'line-height' && !(d.v === 'var(--pill-line)' && shapedOne(r))) say(r, 'a second line height', d); }));
   { const m = /^(\d+)px$/.exec(String(tokens()['--measure'] || '').trim()); if (!m || +m[1] < 320 || +m[1] > 430) say({ file: 'css/010-tokens.css', line: 0, sel: ':root' }, 'a second page width', { p: '--measure', v: String(tokens()['--measure']) }); }
   { const one = all.filter(r => r.decls.some(d => d.p === 'border-radius' && !d.ok)); if (one.length === 1 && !one[0].decls.some(d => d.p === 'line-height' && d.v === 'var(--pill-line)')) say(one[0], 'a second line height', { p: 'line-height', v: 'missing on the one pill rule' }); }
+  /* ONE PILL END, ONE FIGURE WIDTH (visual patch, 4 Dec: the sweep saw a laptop's 60px pill with 22px ends, and digit pills 57-60px wide): how every
+     person sees each pill on every screen and width. because: site.form
+     a second pill end     --pill set to anything but half a one-line pill (its line, padding and edge), so ends stop being round as words grow
+     a second figure width the one pill rule without tabular figures, or another rule setting font-variant-numeric */
+  all.forEach(r => r.decls.forEach(d => { if (d.ok) return;
+    if (d.p === 'font-variant-numeric' && !(d.v === 'tabular-nums' && shapedOne(r))) say(r, 'a second figure width', d); }));
+  files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } const re = /(^|[\s;{])--pill\s*:\s*([^;]+);/g; let m;
+    while ((m = re.exec(src))) { const v = m[2].replace(/\/\*[\s\S]*$/, '').replace(/\s+/g, ' ').trim();
+      if (v !== 'calc(var(--pill-line) / 2 + var(--near) + var(--hair))') say({ file: 'css/' + f, line: src.slice(0, m.index).split('\n').length, sel: ':root' }, 'a second pill end', { p: '--pill', v }); } });
+  { const one = all.filter(shapedOne); if (one.length === 1 && !one[0].decls.some(d => d.p === 'font-variant-numeric' && d.v === 'tabular-nums')) say(one[0], 'a second figure width', { p: 'font-variant-numeric', v: 'missing on the one pill rule' }); }
   /* EVERY THING SEEN IS THE ONE PILL (owner, 4 Dec: "why is writing my name in a rectangle?"): the one shaped rule draws each kind a person sees,
      the place they type in (input, textarea: every one the front end writes), the words they read (.words), a figure (figure) and the drawing
      surface (.ans-draw) with the choices; and no other rule gives any of them its own edge, ends, padding or fill (only the chosen fill). because: site.form */
@@ -257,7 +267,8 @@ if (require.main === module && process.argv.includes('--prove')) {
     'not the one pill': '.sign-box, input { border: 2px solid var(--act); padding: 0 var(--near); }',
     'a second scheme': '@media (prefers-color-scheme: light) { :root { --bg: #fff; } }', 'not at the left': '.x { text-align: center; }',
     'stays put': '.x { position: fixed; }', 'a second slant': 'em { font-style: italic; }', 'a second weight of word': 'b { font-weight: bold; }',
-    'a second gap': '.x { margin: 0 0 var(--far); }', 'a second line height': '.x { line-height: 1.2; }', 'a second page width': 'body { max-width: 70ch; }' };
+    'a second gap': '.x { margin: 0 0 var(--far); }', 'a second line height': '.x { line-height: 1.2; }', 'a second page width': 'body { max-width: 70ch; }',
+    'a second pill end': ':root { --pill: 22px; }', 'a second figure width': '.x { font-variant-numeric: proportional-nums; }' };
   const base = f => fs.readFileSync(path.join(DIR, f), 'utf8');
   Object.keys(PLANT).forEach(k => { const got = check(f => base(f) + (f === '020-base.css' ? '\n' + PLANT[k] + '\n' : '')).some(x => x.rule === k);
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
