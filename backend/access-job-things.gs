@@ -18,29 +18,9 @@ function thingsOn_(kinds) {
   }
   return kinds.length > 0 && kinds.every(k => THINGS_ON_[k]);
 }
-const thingJson_ = v => { try { return v === '' || v === undefined || v === null ? undefined : JSON.parse(S(v)); } catch (err) { return undefined; } };
-const thingShape_ = k => { const T = (ITEM_STORE_KINDS.kinds[k] || {}).thing || {}; return { words: T.words || '', goal: T.goal || '', set: (T.set || []).filter(f => f.indexOf(':') < 0), time: T.time || '' }; };
-/* A ROW'S FIELDS ({h: stored value}, as items' data_1 holds them) AS ITS THINGS CELLS. */
-function thingCells_(kind, d) {
-  const T = thingShape_(kind), rest = Object.assign({}, d), cut = f => { const v = rest[f]; delete rest[f]; return v; };
-  const enc = v => (v === undefined ? '' : JSON.stringify(v));
-  const words = T.words && Object.prototype.hasOwnProperty.call(d, T.words) ? enc(cut(T.words)) : '';
-  const time = T.time && Object.prototype.hasOwnProperty.call(d, T.time) ? enc(cut(T.time)) : '';
-  const has = T.set.some(f => Object.prototype.hasOwnProperty.call(d, f));
-  const set = has ? JSON.stringify(T.set.map(f => (Object.prototype.hasOwnProperty.call(rest, f) ? cut(f) : null))) : '';
-  return { words: words, goal: T.goal, set: set, time: time, fields: JSON.stringify(rest) };
-}
-/* A THINGS ROW BACK AS ITS FIELDS: the inverse of thingCells_. */
-function thingFields_(r) {
-  const T = thingShape_(S(r.kind)), d = thingJson_(r.fields) || {};
-  const w = thingJson_(r.words), t = thingJson_(r.time), s = thingJson_(r.set);
-  if (T.words && w !== undefined) d[T.words] = w;
-  if (T.time && t !== undefined) d[T.time] = t;
-  if (Array.isArray(s)) T.set.forEach((f, i) => { if (s[i] !== null && s[i] !== undefined) d[f] = s[i]; });
-  return d;
-}
+const thingShape_ = k => thingShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a things row: its id, and its fields split into the cells. */
-function thingPut_(img, item, kind, d) { setCells(img, item, thingCells_(kind, d)); }
+function thingPut_(img, item, kind, d) { setCells(img, item, thingCells_(thingShape_(kind), d)); }
 /* THE THINGS TAB, made with its columns if the Ledger has none yet (beside the items tab). */
 function thingsSheet_() {
   const have = findSheet_(sheetFor_(TAB.things));
@@ -53,13 +33,12 @@ function thingsSheet_() {
 }
 
 /* ---------- THE MOVE OF ONE KIND (a MIGRATIONS job): copy, read back, prove. Never deletes or changes an items row. */
-const thingKey_ = (id, d) => JSON.stringify([S(id), Object.keys(d).sort().map(k => [k, d[k]])]);
 function thingsBoth_(kind) {
   clearCache();
   const it = storeImg_(TAB.items, [kind]).rows.filter(r => S(r.kind) === kind)
     .map(r => ({ id: S(r.id), d: thingJson_(r.data_1) || {} }));
   const sh = findSheet_(sheetFor_(TAB.things));
-  const th = sh ? storeImg_(TAB.things, [kind]).rows.filter(r => S(r.kind) === kind).map(r => ({ id: S(r.id), d: thingFields_(r) })) : [];
+  const th = sh ? storeImg_(TAB.things, [kind]).rows.filter(r => S(r.kind) === kind).map(r => ({ id: S(r.id), d: thingFields_(thingShape_(S(r.kind)), r) })) : [];
   return { it: it, th: th };
 }
 /* '' when the things tab holds every items row of the kind, in order, the same; else what differs. */

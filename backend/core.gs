@@ -118,7 +118,7 @@ function storeRead_(name, kinds) {
   const ev = storeIsEvents_(kinds), th = !ev && thingsOn_(kinds), col = ev ? 'data' : 'data_1';
   /* A KIND WHOSE MOVE IS PROVEN IS READ FROM THINGS (things.gs), its row's fields joined back from its parts. */
   const it = storeImg_(ev ? TAB.events_log : th ? TAB.things : TAB.items, kinds);
-  const dOf = r => { if (th) return thingFields_(r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
+  const dOf = r => { if (th) return thingFields_(thingShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
   const all = it.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1);
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
   /* so a kind whose last row was deleted stays here (never falls back to its stale old tab) and a new row gets every column. */
@@ -147,7 +147,7 @@ function storeSave_(t, row, fields) {
   if (fields && th) {
     const v = it.sheet.getRange(row._item._row, 1, 1, it.headers.length).getValues()[0], fresh = { kind: row._item.kind };
     it.headers.forEach((h, c) => { if (h) fresh[h] = v[c]; });
-    d = thingFields_(fresh);
+    d = thingFields_(thingShape_(S(fresh.kind)), fresh);
     fields.forEach(h => { d[h] = storeCellOut_(row[h]); });
   } else if (fields && !ev) {
     try { d = JSON.parse(S(it.sheet.getRange(row._item._row, it.headers.indexOf('data_1') + 1).getValue()) || '{}'); } catch (err) { d = {}; }
@@ -185,7 +185,7 @@ function storeSchema_(name, cols) {
   if (!mark) return 'moved, with no marker row: run the migration for it';
   const col = t.moved.ev ? 'data' : 'data_1';
   let d = {};
-  if (t.moved.th) d = thingFields_(mark);
+  if (t.moved.th) d = thingFields_(thingShape_(S(mark.kind)), mark);
   else try { d = JSON.parse(S(mark[col]) || '{}'); } catch (err) { d = {}; }
   const have = d._headers || [], missing = (cols || []).filter(c => have.indexOf(c) === -1);
   if (!missing.length) return 'in the store, up to date';
