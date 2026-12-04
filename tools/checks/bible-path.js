@@ -38,7 +38,7 @@ function faults(text, plant) {
   if (!/whole \? itemPills_\(x\)/.test(shell)) out.push('shell.js: the chosen thing has no share, history or time-spent pills');
   const learn = p.learn != null ? p.learn : text('js/learn.js');
   ['set', 'timeline', 'spent'].forEach(m => { if (learn.indexOf("mode: '" + m + "'") === -1) out.push('learn.js: no pill uses the item door\'s ' + m + ' mode'); });
-  if (!/open === 'history' && ITEM_LOG\[k\]/.test(learn)) out.push('learn.js: history shows before it is chosen');
+  if (!/panes\.indexOf\(open\) !== -1 \? ITEM_PANE\[open\]\.shows/.test(learn)) out.push('learn.js: a pane shows before it is chosen');
   return out;
 }
 module.exports = {
@@ -51,7 +51,7 @@ module.exports = {
     { what: 'parts asked anywhere', view: 'x' },
     { what: 'no Docket toggle', shell: 'if (f.at) {' },
     { what: 'no share, history or time pills', shell: 'if (f.at) { dkItemPill_(x)' },
-    { what: 'time spent never sent', learn: "mode: 'set' mode: 'timeline' open === 'history' && ITEM_LOG[k]" },
+    { what: 'time spent never sent', learn: "mode: 'set' mode: 'timeline' panes.indexOf(open) !== -1 ? ITEM_PANE[open].shows" },
     { what: 'history shown unasked', learn: "mode: 'set' mode: 'timeline' mode: 'spent'" }],
   fail: 'keep Library › Bible › book › chapter opening that chapter\'s verses',
   pass: 'Bible walked: work, books in order, chapters by number, verses opened'

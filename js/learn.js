@@ -385,18 +385,22 @@ const itemSetOf_ = x => (x.kind + ':' + x.id) in ITEM_SET ? ITEM_SET[x.kind + ':
 const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
 const itemLine_ = r => pill_('line', { text: [{ when: r.at }, ' · ', r.data && r.data.minutes ? { num: r.data.minutes, unit: 'minute' } : r.what || r.kind] });
+/* EACH PANE OF THE CHOSEN THING, by its word: what it shows once chosen, and what it asks the item door for first. because: should.now */
+const ITEM_PANE = {
+  share: { shows: (x, k, ppl, set) => pill_('row', { data: { toggles: true }, html: ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' })) }), needsPeople: true },
+  history: { shows: (x, k) => (ITEM_LOG[k] || []).map(itemLine_).join(''), load: k => api({ action: 'item', mode: 'timeline' }).then(r => { ITEM_LOG[k] = ((r && r.rows) || []).filter(e => e.item === k); paint(); }) } };
 function itemPills_(x) {
   if (!USER || !x || !x.id) return '';
   const k = pickKey_(x), open = ITEM_OPEN[k] || '', shareable = 'person_id' in x, set = shareable ? itemSetOf_(x) : [], ppl = shareable ? itemPeople_() : [];
-  const t = (w, on) => pill_('choice', { do: 'item-open', data: { k, w }, on, text: { w } });
-  return [pill_('row', { data: { toggles: true }, html: [ppl.length ? t('share', open === 'share') : '', t('history', open === 'history'),
-      pill_('typed', { attrs: { type: 'number', min: 1, enterkeyhint: 'done' }, data: { spent: k }, hint: { w: 'minutes-spent' }, label: { w: 'minutes-spent' } })] }),
-    open === 'share' ? pill_('row', { data: { toggles: true }, html: ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' })) }) : '',
-    open === 'history' && ITEM_LOG[k] ? ITEM_LOG[k].map(itemLine_).join('') : ''].join('');
+  const panes = Object.keys(ITEM_PANE).filter(w => !ITEM_PANE[w].needsPeople || ppl.length);
+  return [pill_('row', { data: { toggles: true }, html: panes.map(w => pill_('choice', { do: 'item-open', data: { k, w }, on: open === w, text: { w } })).concat(
+      pill_('typed', { attrs: { type: 'number', min: 1, enterkeyhint: 'done' }, data: { spent: k }, hint: { w: 'minutes-spent' }, label: { w: 'minutes-spent' } })) }),
+    panes.indexOf(open) !== -1 ? ITEM_PANE[open].shows(x, k, ppl, set) : ''].join('');
 }
 function itemOpen_(el) {
-  const k = el.dataset.k, w = el.dataset.w; ITEM_OPEN[k] = ITEM_OPEN[k] === w ? '' : w; paint();
-  if (ITEM_OPEN[k] === 'history') api({ action: 'item', mode: 'timeline' }).then(r => { ITEM_LOG[k] = ((r && r.rows) || []).filter(e => e.item === k); paint(); }).catch(() => null);
+  const k = el.dataset.k, w = el.dataset.w, P = ITEM_PANE[w]; if (!P) return;
+  ITEM_OPEN[k] = ITEM_OPEN[k] === w ? '' : w; paint();
+  if (ITEM_OPEN[k] === w && P.load) P.load(k).catch(() => null);
 }
 function itemSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffItemsBuild_().find(r => pickKey_(r) === k);
