@@ -48,7 +48,7 @@ function proofThings_(kind) {
   const b = thingsBoth_(kind);
   if (b.th.length !== b.it.length) return 'things holds ' + b.th.length + ' ' + kind + ' row(s), items ' + b.it.length;
   const at = b.it.findIndex((x, i) => thingKey_(x.id, x.d) !== thingKey_(b.th[i].id, b.th[i].d));
-  return at < 0 ? '' : kind + ' row ' + (at + 2) + ' differs between items and things';
+  return at < 0 ? '' : kind + ' row ' + (at + 2) + ' differs between items and things'; // because: should.safe
 }
 function thingsMoveRun_(kind) {
   thingsSheet_();
@@ -58,7 +58,7 @@ function thingsMoveRun_(kind) {
     if (!proofThings_(kind)) return 'nothing to copy: things already holds every ' + kind + ' row';
     throw new Error('things already holds a different copy of ' + kind + ': nothing copied, nothing switched'); 
   }
-  if (!b.it.length) return 'no ' + kind + ' rows to copy';
+  if (!b.it.length) return 'no ' + kind + ' rows to copy'; // because: should.safe
   const img = storeImg_(TAB.things, [kind]);
   b.it.forEach(x => { const row = addRow(img, { id: x.id, kind: kind }); thingPut_(img, row, kind, x.d); });
   POST_WROTE = true;
