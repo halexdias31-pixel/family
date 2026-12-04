@@ -66,7 +66,7 @@ async function main() {
   const browser = await chromium.launch(exe ? { executablePath: exe } : {});
   const css = require('./lib/css-src.js').cssSrc(REPO);
   /* THE CARD'S WRAPPER AND ITS GROUND: the card's black and the screen's ink, so `currentColor` lines come out light; nothing transparent, so no client shows a box. */
-  const bg = PAPER ? 'var(--paper)' : '#0b0b0b', fg = PAPER ? 'var(--paper-ink)' : 'var(--ink)';
+  const bg = PAPER ? '#f5f5f5' : '#0b0b0b', fg = PAPER ? '#000000' : '#e6e6e6'; /* the drawing's own ground and ink (the site's CSS holds only the pill's look). */
   const page0 = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style><style>
     html, body { background: ${bg} !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
     .qcard.qfig { background: ${bg} !important; color: ${fg} !important; border: 0 !important;

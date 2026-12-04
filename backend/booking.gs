@@ -252,7 +252,7 @@ function lessonOccurPure_(it, untilDay) {
     const d0 = Math.floor(s / 1440), mon = d0 - ((d0 + 3) % 7), tod = s - d0 * 1440, wk = r.FREQ === 'WEEKLY', ds = wk ? (days.length ? days : [(d0 + 3) % 7]) : [0];
     const base = wk ? mon * 1440 + tod : s;
     let n = 0;
-    /* AS MANY AS THE BOUND ALLOWS (UNTIL, the day asked, or COUNT), none past it: no cap of our own. because: world+world (every number has a next one; a rule with no end has no last) */
+    /* AS MANY AS THE BOUND ALLOWS (UNTIL, the day asked, or COUNT), none past it: no cap of our own. because: world (every number has a next one; a rule with no end has no last) */
     for (let k = 0; last != null || count; k++) {
       const b = base + k * gap;
       if (last != null && b > last) break;
@@ -636,7 +636,7 @@ function bankHolidays(y) {
 
 
 /* ---------- daily trigger § */
-/* because: should.true (the site derives all that follows from the facts: a booking whose last time is past is finished) */
+/* because: should.once (the site derives all that follows from the facts: a booking whose last time is past is finished) */
 function closeFinishedJobs() {
   const t = read(TAB.jobs);
   const today = new Date(); today.setHours(0, 0, 0, 0);

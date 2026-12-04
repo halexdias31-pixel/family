@@ -33,21 +33,21 @@
      "at": "js/sign.js"
    },
    "spacing": {
-     "value": "css/010-tokens.css --base",
+     "value": "css/010-tokens.css --space",
      "unit": "way (words)",
      "limits": "one way",
      "because": "keeper",
-     "uses": "--ratio: 1.1448",
-     "way": "There is no one unit of space: every size is the base size (1rem) times 1.1448 to a whole number.",
+     "uses": "--space: .5rem",
+     "way": "One gap: every space is half the word size (.5rem), one or more times.",
      "at": "css/010-tokens.css"
    },
    "type": {
-     "value": "Words are 1rem, other sizes are on the same scale, none under 11px; words are in the device's own system font, and only code, Hebrew and Greek are in the site's own fonts in fonts/.",
+     "value": "Words are 1rem, one size; words are in the device's own system font, and only code, Hebrew and Greek are in the site's own fonts in fonts/.",
      "unit": "way (words)",
      "limits": "one way",
      "because": "keeper",
-     "uses": "--font: system-ui",
-     "way": "Words are 1rem, other sizes are on the same scale, none under 11px; words are in the device's own system font, and only code, Hebrew and Greek are in the site's own fonts in fonts/.",
+     "uses": "--fs-text: 1rem",
+     "way": "Words are 1rem, one size; words are in the device's own system font, and only code, Hebrew and Greek are in the site's own fonts in fonts/.",
      "at": "css/010-tokens.css"
    },
    "colours": {
@@ -55,8 +55,8 @@
      "unit": "way (words)",
      "limits": "one way",
      "because": "keeper",
-     "uses": "--bg:        #000000",
-     "way": "Dark only: light grey ink (#e6e6e6) on black (#000000), the one action white; sheets to print are light paper.",
+     "uses": "--bg: #000000",
+     "way": "Dark only: the fill colour on black (#000000), and black on the fill when chosen.",
      "at": "css/010-tokens.css"
    },
    "pill-shape": {
@@ -82,7 +82,7 @@
      "unit": "way (words)",
      "limits": "one way",
      "because": "keeper",
-     "uses": "s.innerHTML = oneRow_(",
+     "uses": "const html = screen_(path, row, parts);",
      "way": "One path: what is chosen stands first, in the order chosen, and the next choices are the row below; a chosen record shows under the path; there is one finder.",
      "at": "js/shell.js"
    },

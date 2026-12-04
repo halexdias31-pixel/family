@@ -12,7 +12,7 @@ const FN = new Set(('the a an and or of to in on at by for with from as it its i
   'those each every some any no not none only one own all if than there here then so but never always more most can should must be is are was ' +
   'about around under out else through within after before again once few enough certain how why when where well other another something ' +
   'hello please thank thanks').split(' ')); /* greetings and thanks: words with no sense to pin, like the, a, and */
-const IRR = { made: 'make', known: 'know', chose: 'choose', taught: 'teach', paid: 'pay', seen: 'see', said: 'say', says: 'say', children: 'child', has: 'have', does: 'do', did: 'do', persons: 'person', asked: 'ask', given: 'give', gave: 'give', been: 'be', am: 'be', told: 'tell', got: 'get', forgotten: 'forget', forgot: 'forget' };
+const IRR = { made: 'make', known: 'know', chose: 'choose', taught: 'teach', paid: 'pay', seen: 'see', said: 'say', says: 'say', children: 'child', has: 'have', does: 'do', did: 'do', persons: 'person', asked: 'ask', given: 'give', gave: 'give', been: 'be', am: 'be', told: 'tell', got: 'get', forgotten: 'forget', forgot: 'forget', chosen: 'choose', had: 'have', done: 'do', shown: 'show', held: 'hold' };
 const DEF = /\b([a-z][a-z']*) \(that is, ([^()]*)\)/gi;
 function lemmas(w) {
   const c = [w]; if (IRR[w]) c.push(IRR[w]);

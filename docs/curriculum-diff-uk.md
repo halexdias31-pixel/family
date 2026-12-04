@@ -709,7 +709,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| science questions tagged | 20652 of 30073 | 20652 of 30073 |
+| science questions tagged | 25153 of 34574 | 25153 of 34574 |
 | distinct nodes tagged | 2214 | 2214 |
 | generated questions | 10213 | 10213 |
 
@@ -2174,7 +2174,7 @@ Question tagging and generated questions (tools/lib/curriculum.js assign and too
 
 | | Before (hand) | After (generated) |
 |---|---|---|
-| english questions tagged | 12139 of 12683 | 12139 of 12683 |
+| english questions tagged | 17339 of 17883 | 17339 of 17883 |
 | distinct nodes tagged | 2214 | 2214 |
 | generated questions | 6140 | 6140 |
 

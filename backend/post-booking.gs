@@ -253,7 +253,7 @@ function postLessonSwap_(body, action, began) {
     if (!ls) return refuse_('err-no-lesson', 'not-found');
     const as = lessonViewAs_(me, ls);
     if (as !== 'payer' && as !== 'admin') return jsonOut({ error: text_('msg-only-the-family-who-pays-or'), why: 'not-yours' });
-    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: should.true (no lesson at that minute)
+    if (lessonOccurPure_(ls, S(ls.end) || lessonHorizonPure_(dkIso_(Math.floor(Date.now() / 6e4)))).indexOf(at) < 0) return jsonOut({ error: text_('msg-there-is-no-lesson-then') }); // because: should.once (no lesson at that minute)
     if (lessonWhoPure_(ls, at).indexOf(out_) < 0) return jsonOut({ error: text_('msg-they-are-not-coming-to-that') });
     /* A SIBLING, DERIVED (owner, 29 Nov): someone who shares a parent with the one swapped out (family_link, siblingsOf), never typed. */
     const kid = findPerson('', in_);

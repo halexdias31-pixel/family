@@ -87,7 +87,7 @@ function actingRole_(row) {
 }
 
 /* ---------- THE SESSIONS SOMEBODY IS STILL SITTING IN AS A TUTOR, OR AS A CLIENT § */
-/* because: should.true (the site derives all that follows from the facts: only sessions still running) */
+/* because: should.once (the site derives all that follows from the facts: only sessions still running) */
 function liveSeatsAs_(row, role) {
   const name = key(personDisplayName(row));
   if (!name) return [];
