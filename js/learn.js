@@ -377,14 +377,14 @@ function dkItem_(k) {
 }
 /* SHARE, HISTORY AND TIME SPENT ON THE CHOSEN THING (owner, 4 Dec, should.once): the one item door's modes, as pills next to the thing. Share is
    a toggle; chosen, a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when in the thing's set,
-   pressed to add or take them out (items.gs `mode: set`). History is a toggle; chosen, the person's own records of this thing (`mode: timeline`),
-   newest first, each a line. Time spent is a place to type minutes, sent when the person leaves it or presses Enter (`mode: spent`). Nothing
+   pressed to add or take them out (items.gs set mode). History is a toggle; chosen, the person's own records of this thing (timeline mode),
+   newest first, each a line. Time spent is a place to type minutes, sent when the person leaves it or presses Enter (spent mode). Nothing
    shows until chosen. because: should+persons */
 const ITEM_OPEN = {}, ITEM_SET = {}, ITEM_LOG = {};
 const itemSetOf_ = x => (x.kind + ':' + x.id) in ITEM_SET ? ITEM_SET[x.kind + ':' + x.id] : String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean);
 const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
-const itemLine_ = r => pill_('line', { text: [{ when: r.at }, ' · ', r.data && r.data.minutes ? { num: r.data.minutes, unit: 'minute' } : r.what || r.kind] });
+const itemLine_ = r => pill_('line', { text: [{ when: r.at }, ' · ', r.data && r.data.minutes ? { num: r.data.minutes, unit: 'minute' } : r.what || r.kind] }); /* the record's time, then its minutes or what it was. because: site.form */
 /* EACH PANE OF THE CHOSEN THING, by its word: what it shows once chosen, and what it asks the item door for first. because: should.now */
 const ITEM_PANE = {
   share: { shows: (x, k, ppl, set) => pill_('row', { data: { toggles: true }, html: ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' })) }), needsPeople: true },
