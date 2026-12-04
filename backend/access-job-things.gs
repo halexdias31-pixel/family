@@ -25,9 +25,9 @@ function thingPut_(img, item, kind, d) { setCells(img, item, thingCells_(thingSh
 function thingsSheet_() {
   const have = findSheet_(sheetFor_(TAB.things));
   if (have) return have;
-  /* because: should (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+  /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
   const items = findSheet_(sheetFor_(TAB.items));
-  if (!items) throw new Error('no items tab'); // because: should (a move with nowhere to read from stops, writing nothing)
+  if (!items) throw new Error('no items tab'); 
   const sh = items.getParent().insertSheet(TAB.things);
   sh.getRange(1, 1, 1, THINGS_COLS.length).setValues([THINGS_COLS]);
   return sh;
@@ -43,7 +43,7 @@ function thingsBoth_(kind) {
   return { it: it, th: th };
 }
 /* '' when the things tab holds every items row of the kind, in order, the same; else what differs. */
-/* because: should (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+/* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
 function proofThings_(kind) {
   const b = thingsBoth_(kind);
   if (b.th.length !== b.it.length) return 'things holds ' + b.th.length + ' ' + kind + ' row(s), items ' + b.it.length;
@@ -53,10 +53,10 @@ function proofThings_(kind) {
 function thingsMoveRun_(kind) {
   thingsSheet_();
   const b = thingsBoth_(kind);
-  /* because: should (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+  /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
   if (b.th.length) {
     if (!proofThings_(kind)) return 'nothing to copy: things already holds every ' + kind + ' row';
-    throw new Error('things already holds a different copy of ' + kind + ': nothing copied, nothing switched'); // because: should (data safety: never overwrite)
+    throw new Error('things already holds a different copy of ' + kind + ': nothing copied, nothing switched'); 
   }
   if (!b.it.length) return 'no ' + kind + ' rows to copy';
   const img = storeImg_(TAB.things, [kind]);
