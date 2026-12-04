@@ -97,6 +97,7 @@ function learnSeed_() {
   Object.keys(m).forEach(t => { if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (LEARN.tried[t]) return;
     const given = String((m[t] || {}).answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '', v = (m[t] || {}).verdict;
     if (v === 'back') return; /* taken back by the person (a Docket item's I did it): nothing stands said. because: persons */
+    if (v === 'forgot') return; /* forgotten by the person (learnForget_): asked as new, its earlier rows kept. because: persons */
     LEARN.tried[t] = { typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, at: +(m[t] || {}).at || 0 }; });
 }
 /* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons (a person makes marks with a fingertip) */
@@ -229,7 +230,7 @@ function learnAnswerPart_(x) {
   if (!tr) return '<div class="ans">' + learnPad_(x, t) + '<p>' + (long ? '<textarea class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '></textarea>' : '<input type="text" class="ans-box" aria-label="Answer" placeholder="' + esc(W_('say')) + '"' + k + '>') + '</p>' /* the figure drawn on first, as the paper has it (form) */
     + '<p><button type="button" data-do="answer-clear"' + k + '>Clear</button> <button type="button" data-do="answer"' + k + '>Check</button></p></div>'; /* Clear and Check under the answer. because: should.grow */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p>' + (ok == null ? esc(text_('cant-mark-yet')) : esc(statusWord_(ok ? 'right' : 'wrong'))) + '</p>' + learnCriteriaHtml_(x, tr) + '</div>'
+  return '<div class="ans">' + (tr.typed ? '<p>' + esc(tr.typed) + '</p>' : '') + (tr.ink ? learnPad_(x, t, tr.ink) : '') + '<p class="chips" data-toggles><button type="button" data-do="answer-forget"' + k + ' aria-pressed="true" title="' + esc(text_('forget-it')) + '">' + (ok == null ? esc(text_('cant-mark-yet')) : esc(statusWord_(ok ? 'right' : 'wrong'))) + '</button></p>' + learnCriteriaHtml_(x, tr) + '</div>'
     + (x[A.key] == null ? '' : '<div class="ans-key">' + learnHtml_(x[A.key]) + '</div>'); /* the key shown once answered. because: should.grow */
 }
 /* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: keeper */
@@ -285,6 +286,14 @@ function learnKeep_(t, x) {
   const id = newId_('s'); /* newId_, as the backend's SUBMISSION_ID takes it. because: word:derive (least work: a copy is work that helps nobody) */
   api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
     items: [{ id, key: t, answer: tr.given, verdict: tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons (what a person makes is shown to those who teach them) */
+}
+/* FORGET (fact `persons`: a person can forget a thing they know): the answered question's pill, pressed, is a toggle; tapped, the person
+   forgets it: a `forgot` row is kept beside the tap rows (records are kept, none deleted) and the question is asked again as unknown. because: persons */
+function learnForget_(t) {
+  if (!t || !LEARN.tried[t]) return;
+  delete LEARN.tried[t]; delete LEARN.strokes[t];
+  if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: text_('forgot-said'), verdict: 'forgot', at: Date.now(), label: t }] }).catch(() => null);
+  paint();
 }
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
    (js/shared-time.js dkReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
