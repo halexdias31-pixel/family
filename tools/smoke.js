@@ -45,6 +45,38 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (!home.me || !/Learn/.test(home.t) || !/Docket/.test(home.t)) bad.push('sign-in: the 4th digit did not paint the signed-in home by itself: ' + JSON.stringify(home.t.slice(0, 200)));
   bad.push(...inn.errors.map(e => 'sign-in, page error: ' + e));
   await inn.close();
+  /* CREATE ACCOUNT, THEN CHANGE PIN (owner, 4 Dec), on the one path, against the fixture: a made-up handle nobody has shows Create account
+     beside the digits; chosen, four digits make the account and land on the signed-in home; then own settings › Change PIN › 4 wrong digits
+     (one reply pill) › 4 current and 4 new, saved on the eighth. */
+  const NA = { handle: 'TestnewZ2026', pin: '2468', next: '1593' }, sent = [];
+  let pinNow = NA.pin;
+  const mk = await SB.open({ as: 'none', ready: () => !!document.querySelector('#in-name'), timeout: 60000,
+    answer: q => { if (q.action === 'register' || q.action === 'changePin') sent.push(q.action);
+      if (q.action === 'verifyLogin' && q.probe) return { probe: true, known: false };
+      if (q.action === 'register') return q.handle === NA.handle && q.pin === NA.pin ? { success: true, name: NA.handle, handle: NA.handle, personId: 'P-NEW', role: 'client', roles: ['client'], rank: 'member', token: 'tok-new' } : { success: false, error: 'bad register' };
+      if (q.action === 'changePin') { if (q.currentPin !== pinNow) return { success: false, error: 'That is not your current PIN.' }; pinNow = q.newPin; return { success: true, token: 'tok-2' }; }
+      return null; } });
+  const tap = (sel) => mk.evaluate(sel => { const b = document.querySelector(sel); if (b) b.click(); return !!b; }, sel);
+  const digits = async ds => { for (const d of ds) if (!(await tap('#s-stuff [data-do="sign-digit"][data-d="' + d + '"]'))) return false; return true; };
+  await mk.evaluate(h => { const b = document.querySelector('#in-name'); b.value = h; b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, NA.handle);
+  await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-create"]'), null, { timeout: 15000 }).catch(() => bad.push('create: no Create account choice for a new handle'));
+  if (await tap('#s-stuff [data-do="sign-create"]')) {
+    if (!(await mk.evaluate(() => !!document.querySelector('#s-stuff [data-do="sign-create"][aria-pressed="true"], #s-stuff [data-do="sign-create"].on')))) bad.push('create: Create account did not go up into the path');
+    if (!(await digits(NA.pin))) bad.push('create: no digit keys after Create account');
+    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="signout"]'), null, { timeout: 3000 }).catch(() => bad.push('create: the 4th digit did not land on the signed-in home'));
+    if (sent[0] !== 'register') bad.push('create: no register call, sent ' + JSON.stringify(sent));
+    await mk.evaluate(() => { SIGN.me = true; paint(); }); /* their own settings (the path's _me), however the shell reaches it */
+    await mk.waitForFunction(() => !!document.querySelector('#s-stuff [data-do="sign-pin-change"]'), null, { timeout: 5000 }).catch(() => bad.push('change PIN: no Change PIN choice on own settings'));
+    await tap('#s-stuff [data-do="sign-pin-change"]');
+    await digits('0000' + NA.next); await mk.waitForTimeout(300);
+    const saidN = await mk.evaluate(() => [...document.querySelectorAll('#s-stuff')].map(e => e.textContent).join('').split('That is not your current PIN.').length - 1);
+    if (saidN !== 1) bad.push('change PIN: a wrong current PIN did not say so in one reply pill (' + saidN + ')');
+    await digits(NA.pin + NA.next); await mk.waitForTimeout(300);
+    if (pinNow !== NA.next) bad.push('change PIN: the eighth digit did not save the new PIN');
+    if ((await mk.evaluate(() => USER && USER.token)) !== 'tok-2') bad.push('change PIN: the new session was not kept');
+  }
+  bad.push(...mk.errors.map(e => 'create/change PIN, page error: ' + e));
+  await mk.close();
   /* THE SIGNED-IN DOCKET (fixture child P-E1, her one task "Pack the kit bag"). */
   const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
   const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff [data-do="tick"]')].find(b => b.textContent.trim() === t || b.textContent.trim() === t + ' \u00b7 1 of 1');

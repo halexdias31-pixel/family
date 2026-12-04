@@ -282,8 +282,10 @@ const DO_ = {
   'sign-guest': () => { SIGN.step = 'guest'; paint(); },
   'sign-restart': () => { SIGN.step = ''; SIGN.pin = []; SIGN.open = true; STUFF.filters = []; paint(); }, /* back to the first pills: the site's pill alone. because: site.form */
   'sign-me': () => { SIGN.me = true; paint(); },
-  'sign-unme': () => { SIGN.me = false; paint(); },
+  'sign-unme': () => { SIGN.me = false; SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; paint(); },
   'sign-digit': el => signDigit_(el.dataset.d),
+  'sign-create': () => signCreate_(),
+  'sign-pin-change': () => signPinChange_(),
   'sign-undigit': el => { if (!SIGN.busy) { SIGN.pin.length = Number(el.dataset.i); SIGN.said = ''; paint(); } }, /* a path pill tapped: back to that point, as on every path. because: should.word (one mould) */
   allow: el => allowSet_(el),
   signout: () => signOut_(),
