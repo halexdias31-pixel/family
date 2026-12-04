@@ -1,0 +1,209 @@
+{
+ "_about": "THE ONE DOCUMENT THE /next/ FRONT END READS (kept beside it, next/site-spec.json, so no shared check is touched) (owner, 4 Dec: rebuilt from one document). Derived from data/settings/axioms.json; each part names the rule it follows from in `because`. next/site.js holds no list or rule of its own: every kind, facet, field, word and look is here. Owner, 4 Dec: the data as it is; the row is the field with fewest distinct values (2 or more) among the records in view, so no facet list is kept.",
+ "because": {
+  "kinds": "site.holds",
+  "facets": "persons (find one by choosing, in turn, what it shares)",
+  "names": "should.word",
+  "screen": "site.form+should.now",
+  "look": "persons (see clearly only what stands out)",
+  "private": "should.private"
+ },
+"look": {"from": "css/010-tokens.css", "font": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif", "bg": "#000000", "fill": "#6cb6ff", "size": "1rem", "target": "44px", "space": ".5rem", "measure": "390px", "because": "persons (see clearly only what stands out; the tokens of css/010-tokens.css)"},
+ "backend": {
+  "from": "../js/store.js",
+  "find": "https://script\\.google\\.com/macros/s/[A-Za-z0-9_-]+/exec",
+  "user": "familyUser",
+  "signIn": {
+   "action": "verifyLogin",
+   "who": [
+    "email",
+    "name"
+   ],
+   "pin": "pin",
+   "ok": "success",
+   "error": "error"
+  },
+  "signed": {
+   "who": "personId",
+   "token": "token",
+   "handle": "handle"
+  },
+  "docket": {
+   "action": "item",
+   "mode": "docket",
+   "item": "item",
+   "words": "words",
+   "held": "tasks",
+   "by": "item_id",
+   "key": [
+    "id",
+    "person_id",
+    "title",
+    "name"
+   ]
+  },
+  "keep": {
+   "action": "submitAnswer",
+   "personId": "personId"
+  },
+  "query": {
+   "who": "person",
+   "token": "token"
+  }
+ },
+"words": {"home": "@family.", "any": "Does not matter", "signIn": "Sign in", "handle": "Handle", "pin": "PIN", "signOut": "Sign out", "answer": "Your answer", "mark": "Mark", "of": "of", "docket": "Docket", "wait": "…", "notMatched": "Handle or PIN not matched", "more": "more", "because": "should.word"},
+ "names": {
+  "because": "should.word",
+  "lines": ";|\\n"
+ },
+"screen": {"because": "site.form+should.now", "shape": ["path", "row", "things"], "least": 2, "most": 60, "short": 40},
+ "kinds": [
+  {
+   "id": "question",
+   "shelf": "Questions",
+   "source": {
+    "url": "../data/q/index.json",
+    "at": "cards",
+    "because": "should.grow (never a raw curriculum statement or a dated set as a choice)"
+   },
+   "key": [
+    "paper_id",
+    "row_id"
+   ],
+   "name": [
+    "name"
+   ],
+   "open": {
+    "index": "slices",
+    "file": "file",
+    "match": {
+     "subject": [
+      "subject"
+     ],
+     "level": [
+      "level",
+      "band_value"
+     ],
+     "source": [
+      "company",
+      "exam_board"
+     ]
+    },
+    "rows": "rows",
+    "by": "paper_id",
+    "gen": "gen",
+    "id": "row_id",
+    "wire": "q:",
+    "ask": {
+     "action": "item",
+     "door": "get",
+     "kind": "question"
+    },
+    "items": "items",
+    "name": {
+     "from": [
+      "question",
+      "part"
+     ],
+     "say": "Question {}"
+    },
+    "words": [
+     "html"
+    ],
+    "answer": {
+     "key": "answer",
+     "accept": "accept",
+     "or": "|",
+     "marks": "marks",
+     "because": "keeper (no AI marking: code marks by the stored key)"
+    }
+   }
+  },
+  {
+   "id": "knowledge",
+   "shelf": "Library",
+   "source": {
+    "url": "../data/settings/concepts.json",
+    "at": "concepts",
+    "set": {
+     "subject": "Maths"
+    },
+    "because": "the concept web (tools/concept-web.js), Maths mapped first"
+   },
+   "key": [
+    "id"
+   ],
+   "name": [
+    "name",
+    "label"
+   ]
+  },
+  {
+   "id": "task",
+   "shelf": "Docket",
+   "source": {
+    "payload": true,
+    "at": "tasks"
+   },
+   "key": [
+    "id",
+    "task_id"
+   ],
+   "name": [
+    "title",
+    "words",
+    "name"
+   ]
+  },
+  {
+   "id": "person",
+   "shelf": "People",
+   "source": {
+    "payload": true,
+    "at": "tutors"
+   },
+   "key": [
+    "id",
+    "person_id"
+   ],
+   "name": [
+    "title",
+    "full_name"
+   ]
+  },
+  {
+   "id": "organisation",
+   "shelf": "Organisations",
+   "source": {
+    "url": "../data/q/index.json",
+    "at": "cards",
+    "distinct": [
+     "exam_board",
+     "company"
+    ]
+   },
+   "key": [
+    "exam_board",
+    "company"
+   ],
+   "name": [
+    "exam_board",
+    "company"
+   ]
+  },
+  {
+   "id": "place",
+   "shelf": "Places",
+   "source": {
+    "payload": true,
+    "at": "venues"
+   },
+   "key": [
+    "id"
+   ],
+   "name": [
+    "title"
+   ]
+  }
+ ]
+}

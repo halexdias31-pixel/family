@@ -1,0 +1,12 @@
+/* next/site.css: one font, two colours, one size, all from data/settings/site-spec.json `look` (set as variables by site.js). because: persons */
+* { box-sizing: border-box; font: inherit; color: inherit; margin: 0; }
+body { background: var(--bg, #000); color: var(--fill, #6cb6ff); font-family: var(--font, system-ui); font-size: var(--size, 1rem); line-height: 1.4; }
+#site { max-width: var(--measure); margin: 0 auto; padding: var(--space); }
+.row, main { display: flex; flex-wrap: wrap; gap: var(--space); margin-bottom: var(--space); }
+main { flex-direction: column; }
+.pill { min-height: var(--target); padding: var(--space) calc(var(--space) * 2); border: 1px solid var(--fill); border-radius: calc(var(--target) / 2); background: var(--bg); cursor: pointer; text-align: left; }
+.pill.on { background: var(--fill); color: var(--bg); }
+.thing { display: flex; flex-direction: column; gap: calc(var(--space) / 2); border-radius: calc(var(--space) * 2); }
+.thing .pill { align-self: flex-start; }
+input { min-height: var(--target); background: var(--bg); border: 1px solid var(--fill); border-radius: var(--space); padding: 0 var(--space); width: 100%; }
+.words img, .words svg { max-width: 100%; height: auto; background: #fff; }
