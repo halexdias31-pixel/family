@@ -3,7 +3,7 @@
  "verbs": {"save": {"roles": ["admin"]}, "delete": {"roles": []}},
  "tier": "core",
  "cardFields": {"notes": "drawn from its spec (cardKind_, master template)", "icon": "spark"},
- "source": "data-private + Ledger lib_projects",
+ "source": "data/projects.json + data-private + Ledger lib_projects",
  "loader": "js/library.js libProject_",
  "sheet": {
   "tab": "lib_projects",
