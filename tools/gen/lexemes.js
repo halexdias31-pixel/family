@@ -67,8 +67,7 @@ async function pickAll(lemmas, lang) {
   return pick;
 }
 /* THE FACTS' OWN WORDS (FACT_WORDS, tools/facts-gate.js) in the language, by the same two sources and the same one-clear-translation rule. */
-const FG = require('../facts-gate.js');
-const AXIOMS = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'));
+const SV_ = k => (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'))[k] || {}).value;
 /* A FACT WORD'S ONE SENSE (axioms.json `senses`, should: each word in one sense only): its Wikidata English sense L…-S… says it in the
    language through that sense alone: the language's lexeme sense it names as a translation (P5972, either way round), else the language's
    lexeme senses that name the same item (P5137); taken only when that gives exactly one word. because: world:wikidata */
@@ -89,11 +88,11 @@ async function bySense(senses, lang) {
   for (const [w, id] of Object.entries(senses)) { const g = got[id] || {}, one = [g[1], g[2]].find(x => x && x.size === 1); if (one && !(g[1] && g[1].size > 1)) out[w] = [...one][0]; }
   return out;
 }
-const factWords = () => { try { return FG.words(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'))); } catch (e) { return []; } };
+const factWords = () => SV_('factWords') || [];
 async function one(lang) {
   const words = WJ.words || {}, fw = factWords();
   const pick = await pickAll([...new Set(Object.values(words).concat(fw).map(lemmaOf).filter(Boolean))], lang);
-  const senses = AXIOMS().senses || {}, sensed = await bySense(senses, lang), facts = {};
+  const senses = SV_('senses') || {}, sensed = await bySense(senses, lang), facts = {};
   for (const w of fw) { const t = senses[w] ? sensed[w] : pick[w]; if (t) facts[w] = t; } // a pinned word goes only through its sense
   const out = {};
   for (const [k, v] of Object.entries(words)) {

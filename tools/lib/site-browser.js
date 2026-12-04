@@ -130,7 +130,8 @@ async function open(opts) {
     fetch(url, op) { const p = super.fetch(url, op); if (!p || !/\.js(\?|$)/.test(url) || !(o.show || o.js)) return p;
       const q = p.then(b => Buffer.from(rewrite(b.toString()))); q.abort = () => p.abort && p.abort(); return q; }
   }
-  const vc = new VirtualConsole();
+  const vc = new VirtualConsole(), errors = [];
+  vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
   const user = o.as === 'none' ? null : (o.user || USERS[o.as || 'admin']);
   const dom = await JSDOM.fromURL(base + (o.words === false ? '/plain/' : '/') + (o.at || ''), {
     runScripts: 'dangerously', resources: new Loader(), pretendToBeVisual: true, virtualConsole: vc,
@@ -157,7 +158,8 @@ async function open(opts) {
         return fetch(url, op && { method: op.method, body: op.body }).then(fin, e => { net.n--; throw e; }); };
     },
   });
-  const pg = page(dom, net);
+  const pg = page(dom, net); pg.errors = errors;
+  dom.window.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
   try {
     if (o.ready !== false) await pg.waitForFunction(o.ready || (() => typeof DATA !== 'undefined' && DATA && (DATA.tutors || []).length), null, { timeout: o.timeout || 90000 });
     /* AND THE LATE FILES IN (25 Nov): opened is settled: no request left, and no repaint still due. */

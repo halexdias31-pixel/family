@@ -39,5 +39,5 @@ function derive(roles, factWords, majority) {
   return roles;
 }
 /* THE ROLES AS THE SITE USES THEM: settings.json's, each tier derived. */
-const derived = roles => derive(roles, require('../facts-gate.js').words(read('data/settings/axioms.json')), (read('data/settings/laws.json').laws.majority || {}).age);
+const derived = roles => derive(roles, read('data/settings/settings.json').factWords.value, (read('data/settings/laws.json').laws.majority || {}).age);
 module.exports = { derive, derived };
