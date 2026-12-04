@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @family. — tools/keeper-day.js THE DAY PARTS, DERIVED (owner, 4 Dec: everybody's day starts at 00:00, local
-   time, axioms persons; owner, 3 Dec: the day has equal parts). data/settings/settings.json keeperDay holds only { parts }; the one start is
+   time, owner, 3 Dec: the day has equal parts). data/settings/settings.json keeperDay holds only { parts }; the one start is
    DAY_START (00:00, from the persons fact), the bounds are 24 h ÷ parts from it, and the night is the part 00:00 falls in (the first). tools/cards-gen.js puts the derived { bounds, night } into
    SHARED_SETTINGS.keeperDay; the Docket (js/shared-time.js) and the nightly jobs (backend/nightly.gs) read them; nothing types a bound.
    --prove: breaks the derivation each way and fails unless each break is caught. because: keeper+persons (his night is one of his day parts) */
@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const DAY = 24 * 60, DAY_START = '00:00' /* because: persons (every person's day has 00:00 as its first time) */, hm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), mins = s => +s.slice(0, 2) * 60 + +s.slice(3);
 function derive(K) {
-  if (K && K.first !== undefined && K.first !== DAY_START) throw new Error('settings.json keeperDay: the day starts at ' + DAY_START + ' for every person (axioms persons), not ' + K.first);
+  if (K && K.first !== undefined && K.first !== DAY_START) throw new Error('settings.json keeperDay: the day starts at ' + DAY_START + ' for every person (docs/principles.md), not ' + K.first);
   K = Object.assign({}, K, { first: DAY_START });
   if (!K || !/^\d\d:\d\d$/.test(K.first || '') || !Number.isInteger(K.parts) || K.parts < 1 || DAY % K.parts) throw new Error('settings.json keeperDay: { first: "HH:MM", parts: a whole divisor of 24 h } expected');
   const f = mins(K.first), len = DAY / K.parts, starts = Array.from({ length: K.parts }, (_, i) => (f + i * len) % DAY);

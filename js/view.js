@@ -52,8 +52,6 @@ function safeHtml_(h) {
 const pillStroke_ = pad => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pad.appendChild(l); return l; };
 /* A TYPED PLACE GROWS WITH ITS TEXT where the browser has no field-sizing. because: site.form */
 const pillGrow_ = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
-/* NO FACTS, NO SITE: the page black and empty. because: should.now */
-const pillBlank_ = () => { document.documentElement.style.background = document.body.style.background = '#000'; document.body.replaceChildren(); document.title = ''; };
 /* PILL: end */
 
 /* ONE LAYOUT (site.form, owner 4 Dec): every screen is screen_(path, row, parts): the path's pills, then the one row of next choices (a next

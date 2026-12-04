@@ -1,5 +1,5 @@
 # PAST PAPERS, MADE BY THE MACHINE AND PUT IN THE LEDGER BY THEMSELVES (L11, owner 30 Nov: nothing waits on a person).
-# Daily, and whenever the parser or the found papers change: every public paper we hold questions on is read with its mark scheme
+# Weekly, and whenever the parser or the found papers change: every public paper we hold questions on is read with its mark scheme
 # (tools/gen.js data/machine/cards.json -- --words, shape paper-pdfs; PDFs cached between runs); each paper that comes through whole goes, as question words under the ids
 # we already hold, to the backend's machine door (backend/library-machine.gs), which checks and imports them through the one importer.
 # A crawled paper no row holds yet gets new cards (ids by the one scheme, numbers and marks only), sent with its words to the Ledger, their
@@ -7,10 +7,9 @@
 # The words never touch the repository or the run's logs. The key is made from CLASP_CREDENTIALS, as the deploy makes its hash.
 name: papers
 on:
-  # EVERY FOUR HOURS (3 Dec): each run stops itself at its budget and the next picks up from the cache, so a backlog
-  # of packs clears in days, not weeks; the papers group queues runs, never overlaps them.
+  # WEEKLY, after the board crawl (owner, 4 Dec: no hourly or nightly jobs); each run stops at its budget, the next picks up from the cache.
   schedule:
-    - cron: '41 3,7,11,15,19,23 * * *'
+    - cron: '41 6 * * 0'
   push:
     branches: [main]
     paths: ['tools/gen/paper-pdfs.js', 'data/settings/curriculum/**/chain.json', 'backend/library-machine.gs']

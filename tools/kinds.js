@@ -56,14 +56,7 @@ function fieldEndsOf(K, end, cols) {
 }
 /* AN END SAID IN THE ROOT'S OWN WORDS (should): the words of data/settings/axioms.json should.says that name it (knowing: "know", again:
    "do again and again", teaching: "teach", own: "make", from "what they make": a person's own records are what they make), so it is said once; an end the root does not name has none, and shell.js says its kinds instead. because: word:word */
-function endSay() {
-  const says = String((JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/axioms.json'), 'utf8')).should || {}).says || ''), out = {};
-  /* as a doing: after to, who or they ("the site" is no end's name) */
-  const root = { own: 'make' }; /* the root's word for an end whose name is not its doing. because: should.grow */
-  ENDS.forEach(e => { const st = root[e] || e.replace(/ing$/, ''), m = new RegExp('\\b(?:to |who |they )(do )?' + st + '(?: and ' + st + ')?\\b', 'i').exec(says);
-    if (m) out[e] = m[0].replace(/^\w+ /, '').replace(/^./, c => c.toUpperCase()); });
-  return out;
-}
+const endSay = () => (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/settings/settings.json'), 'utf8')).endSay || {}).value || {};
 function endsOf(K) {
   const F = k => { const v = K[k] || {}, sh = v.sheet || {};
     return new Set([].concat(sh.columns || sh.cols || [], sh.owner || [], ((v.list || {}).fields || []).map(f => f.f), Object.keys(v.fields || {}), (v.find || {}).facets || [], (v.facets || []).map(f => f.field))); };
@@ -120,10 +113,7 @@ function servesOf(K, end, roles) {
   return out;
 }
 /* THE KINDS THE FACT `site` NAMES IN ITS PART holds: in its first sentence, after its colon, each `;`-part's first word after a/an/the. because: site.holds */
-function holdsKinds() {
-  const says = String((JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8')).site || {}).says || ''), i = says.indexOf(':');
-  return i < 0 ? [] : says.slice(i + 1).replace(/\([^()]*\)/g, '').split('. ')[0].replace(/\([^()]*\)/g, '').split(/;|, and |\.\s/).map(x => (/^\s*(?:and\s+)?(?:a|an|the)\s+([a-z]+)/i.exec(x) || [])[1]).filter(Boolean).map(w => w.toLowerCase());
-}
+const holdsKinds = () => (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8')).holds || {}).value || [];
 function run() {
   const j = SD.json('data/settings/kinds.json');
   /* THE DOORS, DERIVED (root plan, 1 Dec): a kind whose records are somebody's own (its `audience` names people but never `anyone`) stands

@@ -214,12 +214,7 @@ const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAM
 /* A THING'S PROPER NAME (owner, 3 Dec: P-1MA1-1705-1H is no name; 4 Dec: no "@family GCSE Foundation, …" before every topic): its own
    words alone, first letter capital; who set it, level, tier and subject join it only where two values would otherwise share one name (chipNames_). because: site.form+should.word */
 const properName_ = x => String(x.name || x.title).replace(/^[a-z]/, c => c.toUpperCase());
-/* NO FACTS, NO SITE (owner, 2 Dec): with no brute fact (js/shared.js FACTS, from data/settings/axioms.json) the page is a black screen,
-   nothing in it and nothing loaded; tools/black-screen.js proves it. because: should.now (show only what a person needs now; fewest things) */
-const factless_ = () => { if (typeof FACTS !== 'undefined' && FACTS.length) return false;
-  pillBlank_(); return true; };
 function paint() {
-  if (factless_()) return;
   addrWrite_();
   const s = document.getElementById('s-stuff');
   if (!s) return;
@@ -331,7 +326,7 @@ function addrRead_() { const p = new URLSearchParams(String(location.hash || '')
   /* THE SCREEN FROM THE ADDRESS ALONE (form): what is chosen, the record, the new record being made and a person's own settings. because: site.form */
   p.forEach((v, k) => { if (k === '_pick') STUFF.pick = v; else if (k === '_make') STUFF.make = v; else if (k === '_me') SIGN.me = !!USER; else STUFF.filters.push({ field: k, value: v }); }); }
 window.addEventListener('popstate', () => { addrRead_(); paint(); });
-document.addEventListener('DOMContentLoaded', () => { if (factless_()) return; addrRead_(); paint(); load(); });
+document.addEventListener('DOMContentLoaded', () => { addrRead_(); paint(); load(); });
 /* ONE TYPING BEHAVIOUR (owner, 4 Dec): every answer box is typed as written (no autocorrect, autocapitalise or spellcheck), and Enter sends its form. because: should.oneway */
 document.addEventListener('focusin', e => { const t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
   t.setAttribute('autocorrect', 'off'); t.setAttribute('autocapitalize', 'off'); t.setAttribute('autocomplete', t.getAttribute('autocomplete') || 'off'); t.spellcheck = false; });
