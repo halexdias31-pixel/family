@@ -37,9 +37,10 @@ function lines(text, L) {
   text.split('\n').forEach(row => {
     if (!row) return;
     const f = row.split('\t'), r = { p: +f[0], top: +f[1], left: +f[2], size: +f[3], b: f[4] === '1', t: f.slice(5).join('\t') };
-    if (r.size < minSize) return;
     const l = out[out.length - 1];
-    if (l && l.p === r.p && Math.abs(l.top - r.top) <= tol) { l.spans.push(r); return; }
+    if (r.size < minSize) { if (l) l.cut = /^\s|\s$/.test(r.t); return; } // a dropped mark (a footnote number) keeps the space printed with it: the words either side stay two words
+    if (l && l.p === r.p && Math.abs(l.top - r.top) <= tol) { if (l.cut) r.t = ' ' + r.t; l.cut = false; l.spans.push(r); return; }
+    if (l) l.cut = false;
     out.push({ p: r.p, top: r.top, left: r.left, size: r.size, spans: [r] });
   });
   out.forEach(l => {
