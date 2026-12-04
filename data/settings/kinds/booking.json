@@ -37,8 +37,7 @@
   "entries": {
    "receipt": {},
    "offBooking": {
-    "label": "booking",
-    "draw": ""
+    "label": "booking"
    }
   },
   "facets": []
