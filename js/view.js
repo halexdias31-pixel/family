@@ -407,8 +407,8 @@ function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '
 function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'read' && answeredKind_(x.kind) ? 'answer' : a) }) }; }
 /* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
    Docket all read it back (submissions.mine, learnSeed_). because: should.once */
-const done_ = (key, label, answer, result) => { if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
-  items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }).catch(() => null); };
+const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
+  items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }), o); };
 /* THE ONE ITEM PILL (one core, step c): every item's own pill, a Question's and a Docket task's alike, one mould carrying the item's action
    (itemAct_); a change here shows on every screen. because: should.once+site.form */
 const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.do === 'tick' ? { class: 'item' } : o.attrs, data: Object.assign({ k, item: itemAct_(x) }, o.data) }));
@@ -418,8 +418,9 @@ const TICK_HOLD = {};
 function itemTick_(t) {
   const x = t && stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
   if (!x) return;
-  const p = pickKey_(x), said = sayRaw_({ w: 'dk-did' });
-  if (LEARN.tried[t]) { delete TICK_HOLD[p]; delete LEARN.tried[t]; done_(t, itemCore_(x).name || t, said, 'back'); }
-  else { LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); TICK_HOLD[p] = t; }
+  const p = pickKey_(x), said = sayRaw_({ w: 'dk-did' }), was = LEARN.tried[t], held = TICK_HOLD[p];
+  const o = { again: () => itemTick_(t), undo: () => { if (was) { LEARN.tried[t] = was; TICK_HOLD[p] = held; } else { delete LEARN.tried[t]; delete TICK_HOLD[p]; } } };
+  if (was) { delete TICK_HOLD[p]; delete LEARN.tried[t]; done_(t, itemCore_(x).name || t, said, 'back', o); }
+  else { LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; TICK_HOLD[p] = t; learnKeep_(t, x, o); }
   paint();
 }
