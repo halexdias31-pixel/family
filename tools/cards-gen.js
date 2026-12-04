@@ -179,7 +179,7 @@ function grab(src, name, file) {
   return out.join('\n');
 }
 /* THE LISTS A FORM OFFERS, FROM THEIR SOURCES (owner, 30 Nov: no hand-typed option rows): subjects from the specifications the boards publish
-   (data/specs.json, derived by tools/country-papers.js), exam boards from those same specifications, boroughs from the official list
+   (data/specs.json, derived by tools/gen.js, shape regulator-chain), exam boards from those same specifications, boroughs from the official list
    (data/settings/london-boroughs.json). Days and hours are computed in the backend (AVAIL_DAYS, AVAIL_HOURS). */
 function optionParts() {
   const specs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/specs.json'), 'utf8'));

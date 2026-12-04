@@ -29,7 +29,8 @@ function judge(S, max) {
     if (!SHAPES[c.shape]) out.push(f + ': shape ' + c.shape + ' is not one tools/gen.js knows');
     const job = ((S[c.source] || {}).data || {})[f];
     /* a fixed edition's card is checked by tools/gen.js, never fetched; every other card's file is fetched by tools/gen.js alone */
-    if (c.shape === 'edition' ? !/^fixed: /.test(job || '') : job !== 'tools/gen.js') out.push(f + ': has a card, but another job fetches it');
+    /* a card whose product leaves the repository (`leaves`: an artifact, the Ledger) names no data file */
+    if (!c.leaves && (c.shape === 'edition' ? !/^fixed: /.test(job || '') : job !== 'tools/gen.js')) out.push(f + ': has a card, but another job fetches it');
   });
   uncarded(S).forEach(u => out.push(u + ': a fixed edition with no card'));
   if (R.length > max) out.push('readers: ' + R.length + ' outside files fetched by their own reader (may not exceed ' + max + '), e.g. ' + R[R.length - 1]);

@@ -40,9 +40,16 @@ const SHAPES = {
 };
 /* THE LARGER SHAPES, one file each in tools/gen/ (found by glob, so a new shape edits only its own file), loaded when a card asks. */
 fs.readdirSync(path.join(__dirname, 'gen')).filter(f => /\.js$/.test(f)).forEach(f => {
-  SHAPES[f.replace(/\.js$/, '')] = (c, old) => require('./gen/' + f)(c, old);
+  SHAPES[f.replace(/\.js$/, '')] = (c, old) => {
+    /* a reader moved in whole reads its own words from process.argv: the card's `args`, then any given after `--` on gen.js's line */
+    const was = process.argv;
+    process.argv = [was[0], path.join(__dirname, 'gen', f)].concat(c.args || [], EXTRA);
+    /* the build's own words come back once the shape is done, so no later step reads the shape's */
+    return Promise.resolve().then(() => require('./gen/' + f)(c, old)).finally(() => { process.argv = was; });
+  };
 });
 /* THE ONE ACCESSOR for the source cards: where they live is said here once (the settings job may fold them into the one settings file). */
+let EXTRA = [];
 const SOURCES = 'data/settings/settings.json';
 const sources = () => require('./lib/one-settings.js').sources(); /* the cards are settings.json `sources` (owner, 4 Dec: one file) */
 /* every card, keyed by the file it writes */
@@ -68,4 +75,5 @@ module.exports = { SHAPES, cards, sources, SOURCES, run: () => run('build') };
 const buildCards = () => { const C = cards(sources()); return Object.keys(C).filter(k => C[k].every === 'build').map(k => C[k]); };
 module.exports.io = { reads: ['data/settings/settings.json'].concat(...buildCards().map(c => c.reads || [])),
   writes: Object.entries(cards(sources())).filter(([, c]) => c.every === 'build').map(([f]) => f) };
-if (require.main === module) run(process.argv.slice(2)).catch(e => { console.error(e.stack || e); process.exit(1); });
+if (require.main === module) { const a = process.argv.slice(2), i = a.indexOf('--'); if (i >= 0) EXTRA = a.slice(i + 1);
+  run(i >= 0 ? a.slice(0, i) : a).catch(e => { console.error(e.stack || e); process.exit(1); }); }

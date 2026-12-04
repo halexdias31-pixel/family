@@ -1,12 +1,12 @@
-/* @family. — tools/paper-parse.js THE REPEATABLE PARSER (L5/L11 stage 4, owner 30 Nov: "never hand-typed; existing question IDs reproduced
+/* @family. — tools/gen/paper-pdfs.js (shape of tools/gen.js; was tools/paper-parse.js) THE REPEATABLE PARSER (L5/L11 stage 4, owner 30 Nov: "never hand-typed; existing question IDs reproduced
    exactly"). A board paper's PDF (found by tools/country-papers.js, data/settings/curriculum/<country>/chain.json) is read as text
    (pdftotext -layout) and split at its own question numbers, whatever the board (owner, 30 Nov: a board is data only; the structure is
    read from the paper). Each part's id is its printed label without spaces or brackets (see LABEL). The words stay in data-private (never in git: they are the board's); this tool keeps nothing outside the cache.
-   node tools/paper-parse.js <paper_id> [...]  → each paper's ids, and how they compare with data/questions.json (same / new / missing).
+   node tools/gen.js data/machine/cards.json -- <paper_id> [...]  → each paper's ids, and how they compare with data/questions.json (same / new / missing).
    PDFs are kept in .cache/papers/ (git-ignored). because: world:dfe */
 'use strict';
 const fs = require('fs'), path = require('path'), https = require('https'), { execFileSync } = require('child_process');
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 const CACHE = path.join(ROOT, '.cache', 'papers');
 
 function fetchTo(url, file) {
@@ -359,5 +359,6 @@ async function main() {
   }
   console.log('paper-parse: ' + all[0] + ' ids reproduced, ' + all[1] + ' new, ' + all[2] + ' not read');
 }
-if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText };
+/* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
+const shape_ = async () => { await main(); return null; };
+module.exports = Object.assign(shape_, { parts, read, judge, placeOf, placeOfId, words, mintFrom, pdfText });
