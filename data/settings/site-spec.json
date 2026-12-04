@@ -57,7 +57,6 @@
   "lines": ";|\\n"
  },
 "screen": {"because": "site.form+should.now", "shape": ["path", "row", "things"], "least": 2, "most": 60, "short": 40},
- "built": "things.json",
  "kinds": [
   {
    "id": "question",

@@ -18,7 +18,7 @@ function intake(raw, kind) {
   return { id: kind + ':' + first(raw, K.key), kind, name: text(raw[nameField]) || first(raw, K.key), facets, lines, raw };
 }
 
-/* EVERY SHELF'S THINGS: the built file (tools/next-build.js, from the spec's files) and the live payload's kinds; each record taken in once, here. */
+/* EVERY SHELF'S THINGS: the files the spec names and the live payload's kinds; each record taken in once, here. */
 const getJson = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
 const file = u => (S.files[u] = S.files[u] || getJson(u));
 async function sourceRows(K, read) {
@@ -28,9 +28,9 @@ async function sourceRows(K, read) {
   return rows.map(r => intake(r, K.id));
 }
 async function gather() {
-  const built = ((await file(S.spec.built)) || []).map(t => intake(t.raw, t.kind)), live = [];
-  for (const K of S.spec.kinds) if (K.source.payload) live.push(...await sourceRows(K, file));
-  S.things = built.concat(live);
+  const all = [];
+  for (const K of S.spec.kinds) all.push(...await sourceRows(K, file));
+  S.things = all;
 }
 /* WHAT IS IN VIEW on a path: the chosen shelf, every pick ("Does not matter" picks nothing). */
 const kindOf = id => S.spec.kinds.find(k => k.id === id);
