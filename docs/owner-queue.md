@@ -118,6 +118,7 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - 4 Dec, site.form: every person sees the site the same, the area outside pills dark (dark only).
 - 4 Dec, site.form: a place a person makes marks in is a pill as large as their marks need; marks made to help a person know a thing are in a pill (css/020-base.css one pill rule; tools/css-rules.js `not the one pill`).
 
+- 4 Dec, site.form (visual sweep): a pill keeps its shape when its words grow (--pill is half a one-line pill: round ends at 390 and 1280; tools/css-rules.js `a second pill end`); each number in a pill has as large an area as every other (tabular figures in the one pill rule; `a second figure width`).
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.
 2. **OPEN** Drawing pad friction at phone size (line tool, magnifier hit area, snapping): find the real cause in the one pad engine.
