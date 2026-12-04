@@ -327,8 +327,6 @@ let WRITE_MISSES = [];
 let JSONP_CB = '';
 
 /* ---------- SMALL HELPERS -------------------------------------------------------------------- */
-const S = v => String(v ?? '').trim();
-const N = v => { const x = parseFloat(String(v ?? '').replace(/[£$,\s]/g, '')); return isNaN(x) ? 0 : x; };
 const norm = v => S(v).toLowerCase();
 const key = v => S(v).toLowerCase().replace(/[^a-z0-9]/g, '');   // name match that ignores spacing
 const TRUE_ = v => /^(true|yes|1|✓)$/i.test(S(v));

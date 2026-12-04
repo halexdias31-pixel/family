@@ -3,6 +3,7 @@
  "people.person_id": "who they are",
  "people.name_was": "EVERY WHOLE NAME THEY HAVE HAD BEFORE, newest first — written by `updateProfile` when a name changes, so a child whose surname was corrected after she booked",
  "people.email": "how to reach them, and how they sign in",
+ "people.said_child": "SAID AT SIGN-UP THAT THEY ARE A CHILD (owner, 4 Dec; fact `persons`): `yes` when `register` was told the account is for one learning (who=student); read by relOfRow_ only while no date of birth is given, the date then deciding.",
  "people.parent_email": "A GROWN-UP'S ADDRESS, FOR A CHILD WHO HAS NONE — written by `register` when a child makes their own account with no email of their own.",
  "people.verified": "the account",
  "people.photo": "the profile a parent reads",
