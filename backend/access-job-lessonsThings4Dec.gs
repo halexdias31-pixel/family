@@ -27,7 +27,7 @@ function lessonsWanted_() {
   });
   return out;
 }
-const LESSONS_CELLS_ = THINGS_COLS.slice(2); // because: site.holds (a thing's parts after its id and kind)
+const LESSONS_CELLS_ = () => THINGS_COLS.slice(2); // because: site.holds (a thing's parts after its id and kind)
 const lessonsHeld_ = (t, c) => t.rows.find(r => S(r.kind) === c.kind && S(r.id) === c.id);
 /* '' when every cell's lesson, agreement and place reads back from things the same; else what differs. */
 function proofLessonsThings_() {
@@ -49,8 +49,8 @@ const lessonsThingsJob_ = () => {
   return { parts: [
     { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.filter(w => !lessonsHeld_(t, w.c)).map(w => Object.assign({}, w.c)),
       make: r => { LESSONS_BUF_.push(r); return ''; } },
-    { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: lessonsHeld_(t, w.c) })).filter(x => x.h && LESSONS_CELLS_.some(k => S(x.h[k]) !== S(x.w.c[k]))).map(x => x.h),
-      to: row => { const w = want.find(x => x.c.kind === S(row.kind) && x.c.id === S(row.id)); const o = {}; LESSONS_CELLS_.forEach(k => { o[k] = w.c[k]; }); return o; } }],
+    { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: lessonsHeld_(t, w.c) })).filter(x => x.h && LESSONS_CELLS_().some(k => S(x.h[k]) !== S(x.w.c[k]))).map(x => x.h),
+      to: row => { const w = want.find(x => x.c.kind === S(row.kind) && x.c.id === S(row.id)); const o = {}; LESSONS_CELLS_().forEach(k => { o[k] = w.c[k]; }); return o; } }],
     said: l => { const rows = LESSONS_BUF_.splice(0);
       if (rows.length) { const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
         sh.getRange(sh.getLastRow() + 1, 1, rows.length, H.length).setNumberFormat('@').setValues(rows.map(r => H.map(h => (r[h] === undefined ? '' : r[h]))));
