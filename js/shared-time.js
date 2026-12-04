@@ -25,15 +25,16 @@ const dkTrackOf_ = (it, on) => { const hm = DK_CYCLE[+String(on || '').split('/'
    tasks of their own straight after it, in the plan's order: each its full text as its title and every other field of the item (its repeat is its own property),
    and the readings its tracks give at its number ('n@HH:MM=plan', from 1); tracks at no step stay with the item. Pure and lossless: the old
    nested cell reads flat (js/view.js kindAsks_), and the backend writes it flat (access-job-docketFlat3Dec.gs, docket_inbox). because: site.holds+persons */
+/* A STEP'S OWN FIELDS: what the parent held that is not when it comes back stays with no step (owner, 4 Dec: each step carries only its own). */
+const DK_OWN_ = ['id', 'title', 'tracks', 'doneOn', 'marks', 'markOn', 'before', 'note', 'course']; /* because: site.holds+persons (each person's thing, its words and time) */
 function dkFlat_(items) {
   return [].concat(...(Array.isArray(items) ? items : []).map(x => {
     if (!x || typeof x !== 'object' || !Array.isArray(x.steps)) return [x];
     const S = x.steps.map(String).filter(s => s.trim()), T = Array.isArray(x.tracks) ? x.tracks.map(String) : [];
     const n = t => { const m = /^(\d+)@/.exec(t); return m ? +m[1] : 0; }, head = Object.assign({}, x), when = {};
     delete head.steps; delete head.tracks;
-    const own = T.filter(t => !(n(t) >= 1 && n(t) <= S.length)); if (own.length) head.tracks = own;
-    Object.keys(x).forEach(f => { if (!(f in head) || f === 'id' || f === 'title' || f === 'tracks') return; when[f] = x[f]; }); delete when.id; delete when.title;
-    return [head].concat(S.map((s, i) => { const y = Object.assign(x.id != null ? { id: String(x.id) + '-s' + (i + 1) } : {}, { title: s }, when), tr = T.filter(t => n(t) === i + 1);
+    Object.keys(x).forEach(f => { if (!(f in head) || DK_OWN_.indexOf(f) >= 0) return; when[f] = x[f]; }); /* only when it comes back is shared; no parent pill (owner, 4 Dec). because: site.holds+persons (each person's thing, its words and time) */
+    return [].concat(S.map((s, i) => { const y = Object.assign(x.id != null ? { id: String(x.id) + '-s' + (i + 1) } : {}, { title: s }, when), tr = T.filter(t => n(t) === i + 1);
       if (tr.length) y.tracks = tr; return y; }));
   }));
 }
@@ -302,10 +303,27 @@ const DK_TYPE_OK = {
 const dkTypeBad_ = it => dkTypedOf_().filter(([, f, ty]) => it && it[f] != null && it[f] !== '' && !DK_TYPE_OK[ty](it[f])).map(([n]) => n);
 /* THE PILL SHOWS EVERY FILLED FIELD: its words, then each other field filled, in docket.json order (the list's item for now, the place's name). */
 function dkPillText_(it, now, names) {
-  const nm = names || {}, o = dkOption_(it, now), out = [String(it.title || '') || 'Untitled'];
+  const nm = names || {}, o = dkOption_(it, now), lines = String(it.title || '').split(/\r?\n/).map(l => l.trim()), head = dkSentence_(lines.shift() || '') || 'Untitled', vals = [];
   dkTypedOf_().forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return; /* because: site.holds+persons (each person's thing, its words and time) */
-    out.push(n === 'list' ? o : n === 'minutes' ? v + ' min' : n === 'repeat' ? 'every ' + v : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
-  return out.filter((v, k) => v && out.indexOf(v) === k && !(k && out[0].indexOf(v) >= 0)).join(' · '); /* a value the words already say is shown once to the person. because: site.holds+persons */
+    vals.push(n === 'list' ? o : n === 'minutes' ? v + ' min' : n === 'repeat' ? dkEverySay_(v) : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
+  const all = [head].concat(lines).join('\n'), kept = vals.filter((v, k) => v && vals.indexOf(v) === k && all.indexOf(v) < 0); /* a value the words already say is shown once. because: site.holds+persons */
+  const text = lines.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
+  return [head, text, kept.length ? dkSentence_(kept.join(' · ')) : ''].filter(Boolean).join('\n'); /* title, its text (its own paragraphs), its fields: one new line between kinds, " · " within. because: site.form */
+}
+/* SENTENCE CASE (site.form): a line in capitals reads as a sentence, its first letter capital. */
+const dkSentence_ = l => { l = String(l || '').trim(); if (/[A-Z]{2}/.test(l) && l === l.toUpperCase()) l = l.toLowerCase(); return l.charAt(0).toUpperCase() + l.slice(1); };
+/* EVERY N PARTS, SAID AS A VALUE (owner, 4 Dec: "every part", never "every 1"). because: should.word */
+const dkEverySay_ = v => { const n = Math.floor(+v), L = DK_CYCLE.length || 1; return n === 1 ? 'every part' : n === L ? 'every day' : n === 7 * L ? 'every week' : n % L === 0 ? 'every ' + (n / L) + ' days' : 'every ' + n + ' parts'; };
+/* A LEFTOVER PARENT (owner, 4 Dec): the old flatten kept the parent as a task and copied its fields into each step; dkUnparent_ drops it and
+   the copies that are no step's own, and an internal ordering key (" — before …") leaves the words. because: should.once+persons */
+const DK_COPY_ = ['doneOn', 'marks', 'markOn']; /* because: site.holds+persons (each person's thing, its words and time) */
+const dkBare_ = x => { const y = Object.assign({}, x); delete y.title; delete y.tracks; delete y.id; return JSON.stringify(Object.keys(y).sort().map(k => [k, y[k]])); };
+function dkUnparent_(items) {
+  const L = (Array.isArray(items) ? items : []).map(x => (x && typeof x === 'object' ? Object.assign({}, x, typeof x.title === 'string' ? { title: x.title.replace(/ — before [^\n]*$/, '') } : {}) : x)), out = [];
+  for (let i = 0; i < L.length; i++) { const x = L[i], b = x && typeof x === 'object' && DK_COPY_.some(f => x[f] != null) ? dkBare_(x) : null; let j = i + 1;
+    while (b && j < L.length && L[j] && dkBare_(L[j]) === b) j++;
+    if (b && j - i > 2 && !/\n/.test(String(x.title || ''))) { L.slice(i + 1, j).forEach(y => { DK_COPY_.forEach(f => delete y[f]); out.push(y); }); i = j - 1; } else out.push(x); }
+  return out;
 }
 /* ONE ORDER (owner, 3 Dec): tasks with a fixed time at their time; the rest in the person's own order (as stored). Those whose time has come
    first by time, then the rest, then those later, by time. `shown` the indices to order. because: should.once+persons (never choose for them) */
@@ -330,8 +348,9 @@ function dkTyped_(it) {
   if (Array.isArray(x.options) && x.options.length) { x.list = x.options.map(String); delete x.options; }
   if (Array.isArray(x.learners) && !x.people) x.people = x.learners.map(String).concat(x.tutorId ? [String(x.tutorId)] : []);
   if (x.note != null && x.note !== '') { const u = url.exec(String(x.note)); if (u && !x.link) x.link = u[0]; const r = String(x.note).replace(url, '').trim(); if (r) { words.push(r); left.push('note "' + r + '"'); } delete x.note; } /* because: site.holds+persons (each person's thing, its words and time) */
-  ['course', 'before'].forEach(f => { if (x[f] == null || x[f] === '' || (Array.isArray(x[f]) && !x[f].length)) { delete x[f]; return; } const v = Array.isArray(x[f]) ? x[f].join(', ') : String(x[f]); words.push(f + ' ' + v); left.push(f + ' "' + v + '"'); delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
-  let w = words.filter(Boolean).join(' — '); const u = url.exec(w); if (u) { if (!x.link) x.link = u[0]; w = w.replace(url, '').replace(/\s+/g, ' ').trim(); }
+  delete x.before; /* an internal ordering key, never words (owner, 4 Dec). because: should.word */
+  ['course'].forEach(f => { if (x[f] == null || x[f] === '' || (Array.isArray(x[f]) && !x[f].length)) { delete x[f]; return; } const v = Array.isArray(x[f]) ? x[f].join(', ') : String(x[f]); words.push(f + ' ' + v); left.push(f + ' "' + v + '"'); delete x[f]; }); /* because: site.holds+persons (each person's thing, its words and time) */
+  let w = words.filter(Boolean).join('\n'); /* a new line between kinds, never a dash (owner, 4 Dec). */ const u = url.exec(w); if (u) { if (!x.link) x.link = u[0]; w = w.replace(url, '').replace(/\s+/g, ' ').trim(); }
   x.title = w;
   dkTypedOf_().forEach(([nm, f]) => { if (nm !== 'words' && x[f] != null && x[f] !== '' && !DK_TYPE_OK[dkTypedOf_().find(d => d[1] === f)[2]](x[f])) { left.push(nm + ' "' + x[f] + '" is not a ' + nm); delete x[f]; } }); /* because: site.holds+persons (each person's thing, its words and time) */
   return { task: x, left };
