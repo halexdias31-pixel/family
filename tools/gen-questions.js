@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* @step — data/settings/qgen.json + every data/settings/curriculum/<country>/<subject>.json -> data/questions.json: each mapped template's fixed ten as @family questions, one set per country sub-topic (owner 25 Nov), words in data-private; first, so every later step sees them */
+/* @step — data/settings/qgen.json + every data/settings/curriculum/<country>/<subject>.json -> data/questions.json: each mapped template's ladder (one question per complexity level, to its top) as @family questions, one set per country sub-topic (owner 25 Nov), words in data-private; first, so every later step sees them */
 /* @family. — tools/gen-questions.js THE GENERATED QUESTIONS, WRITTEN (owner, 25 Nov: "generated questions are first-class @family questions").
    data/settings/qgen.json and every country file data/settings/curriculum/<country>/<subject>.json -> data/questions.json: each bound
-   template's fixed set (tools/lib/qgen.js emit) as ordinary rows, one @family question set per country sub-topic (P-FAM-GEN-*), the words in data-private/questions.json where this machine has it.
+   template's ladder (tools/lib/qgen.js emit) as ordinary rows, one @family question set per country sub-topic (P-FAM-GEN-*), the words in data-private/questions.json where this machine has it.
    A pure function of the two tables: run twice, nothing changes; edit a template or its node and its questions get new ids; revert and the
    old ids come back. A question no longer made stays, inactive (and its words stay), so an answer saved under it keeps what the child saw.
    Run first by tools/build.js; held by tools/one-gen.js. because: word:derive (least work: code does it, not a person) */
