@@ -10,11 +10,14 @@ const at = (o, k) => (o && k ? o[k] : undefined);
 
 /* ONE WAY IN: any record -> { id, kind, name, facets, lines }, the data as it is: every short plain field a facet, every other field a line. */
 function intake(raw, kind) {
-  const K = S.spec.kinds.find(k => k.id === kind), facets = {}, lines = [], nameField = K.name.find(f => text(raw[f]));
+  const K = S.spec.kinds.find(k => k.id === kind), V = S.spec.values, facets = {}, nameField = K.name.find(f => text(raw[f]));
+  const human = (f, v) => !new RegExp(V.hide).test(f) && !new RegExp(V.not).test(v) && v.length <= S.spec.screen.short;
   Object.keys(raw).forEach(f => { const v = raw[f];
-    if (f === nameField || v == null || typeof v === 'object' || !text(v)) return;
-    if (text(v).length <= S.spec.screen.short) facets[f] = [text(v)];
-    lines.push(f + ': ' + text(v)); });
+    if (f === nameField || v == null || typeof v === 'object' || typeof v === 'boolean') return;
+    let t = text(v); if (!t || !human(f, t)) return;
+    if (V.month.includes(f) && +t) t = new Date(2000, +t - 1, 1).toLocaleString(V.locale, { month: 'long' });
+    if (!Object.values(facets).some(x => x[0] === t)) facets[f] = [t]; });
+  const lines = V.lines.filter(f => facets[f]).map(f => (V.say[f] || '{}').replace('{}', facets[f][0]));
   return { id: kind + ':' + first(raw, K.key), kind, name: text(raw[nameField]) || first(raw, K.key), facets, lines, raw };
 }
 
@@ -43,7 +46,8 @@ function nextRow(spec, things, path) {
   if (!path.length) return { f: '', values: spec.kinds.map(k => k.id).filter(k => things.some(t => t.kind === k)) };
   const done = new Set(path.map(p => p.f)), vals = {};
   things.forEach(t => Object.keys(t.facets).forEach(f => { if (!done.has(f)) t.facets[f].forEach(v => (vals[f] = vals[f] || new Set()).add(v)); }));
-  const f = Object.keys(vals).filter(k => vals[k].size >= spec.screen.least).sort((a, b) => vals[a].size - vals[b].size || a.localeCompare(b))[0];
+  const rank = k => { const i = spec.values.order.indexOf(k); return i < 0 ? spec.values.order.length : i; };
+  const f = Object.keys(vals).filter(k => vals[k].size >= spec.screen.least && vals[k].size < things.length).sort((a, b) => rank(a) - rank(b) || vals[a].size - vals[b].size || a.localeCompare(b))[0];
   return f ? { f, values: [...vals[f]].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) } : null;
 }
 
