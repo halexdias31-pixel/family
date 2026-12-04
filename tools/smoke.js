@@ -86,6 +86,10 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: "' + task + '" not painted as an unfilled item pill: ' + JSON.stringify(await tickOf(task)));
   await pick(kid, task); await kid.waitForTimeout(300);
   if ((await tickOf(task)) !== 'true/tick') bad.push('Docket: tapping "' + task + '" did not fill it as 1 of 1: ' + JSON.stringify(await tickOf(task)));
+  /* DONE · UNDO (owner, 4 Dec): for five seconds after a tick the one reply pill takes it back. */
+  const undo = await kid.evaluate(() => { const b = document.querySelector('#s-stuff [data-do="undo"], #topbar [data-do="undo"], [data-do="undo"]'); if (b) b.click(); return b ? b.textContent.trim() : ''; });
+  if (undo !== 'Done \u00b7 Undo') bad.push('Docket: no "Done \u00b7 Undo" pill after a tick, got ' + JSON.stringify(undo));
+  else { await kid.waitForTimeout(300); if ((await tickOf(task)) !== 'false/tick') bad.push('Docket: Undo did not take the tick back: ' + JSON.stringify(await tickOf(task))); await pick(kid, task); await kid.waitForTimeout(300); }
   /* BY DATE (owner, 4 Dec, like Google Tasks): her Docket is under plain date labels; the undated task under "No date". */
   const heads = await kid.evaluate(() => [...document.querySelectorAll('#s-stuff > p:not(.chips)')].map(p => p.textContent.trim()));
   if (!heads.some(h => /^(Overdue|Today|Tomorrow|No date|[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2})$/.test(h))) bad.push('Docket: no date heading, got ' + JSON.stringify(heads));

@@ -306,14 +306,16 @@ const DO_ = {
   /* the child's answer, checked against the card's own key and kept on their own record when signed in (learn.js learnKeep_). because: should.grow */
   answer: el => { const x = stuffItemsBuild_().find(r => learnKeyOf_(r) === el.dataset.k), g = x && learnGiven_(el, x);
     if (!g) return; const k = el.dataset.k, was = LEARN.tried[k]; LEARN.tried[k] = g;
-    learnKeep_(k, x, { undo: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; }, again: () => { LEARN.tried[k] = g; learnKeep_(k, x); paint(); } }); paint(); },
-  retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); }, /* the reply pill "Didn't save · tap to retry": the tap again. because: should.now */
+    learnKeep_(k, x, { undo: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; }, again: () => { LEARN.tried[k] = g; learnKeep_(k, x); paint(); },
+      back: () => { if (was) LEARN.tried[k] = was; else delete LEARN.tried[k]; done_(k, itemCore_(x).name || k, g.given, 'back'); } }); paint(); },
+  retry: () => { const f = SAVE.again; SAVE.again = null; if (f) f(); },
+  undo: () => { const f = SAVE.undo; SAVE.undo = null; if (f) f(); SAVE.undo = null; paint(); }, /* "Done · Undo": the tap taken back, once. because: should.now */ /* the reply pill "Didn't save · tap to retry": the tap again. because: should.now */
   tick: el => itemTick_(el.dataset.k),
   'dk-item': el => tickItem_(el.dataset.k),
   'item-set': itemSetPerson_,
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
 };
-document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE REPLY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; asked_(() => DO_[el.dataset.do](el)); } });
+document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE REPLY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; asked_(() => DO_[el.dataset.do](el)); } });
 /* THE PATH IS THE ADDRESS (site.form, owner 4 Dec: one address per thing): the pills chosen, after the site's pill, are the page's address;
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */

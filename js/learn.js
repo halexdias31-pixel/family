@@ -397,8 +397,8 @@ const tickItemPill_ = x => (!USER || itemAct_(x) !== 'read' ? '' : pill_('row', 
 function tickItem_(k) {
   const x = k && stuffItemsBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
-  TICK_ITEM[k] = !tickItemOn_(k); paint();
-  api({ action: 'item', mode: 'docket', item: k, words: nameOf_(x) }).catch(() => null);
+  const was = TICK_ITEM[k]; TICK_ITEM[k] = !tickItemOn_(k); paint(); /* shown at once, put back if not saved (store.js saved_). because: should.now */
+  saved_(api({ action: 'item', mode: 'docket', item: k, words: nameOf_(x) }), { undo: () => { TICK_ITEM[k] = was; }, again: () => tickItem_(k), back: () => tickItem_(k) });
 }
 /* SHARE ON EVERY THING (owner, 4 Dec, should.once; "everything should be visible"): the one item door's `set` mode, as a row on the thing's own
    pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
@@ -421,8 +421,9 @@ function itemSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffItemsBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
   const now = itemSetOf_(x), out = now.indexOf(p) !== -1;
-  ITEM_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
-  api({ action: 'item', mode: 'set', kind: x.kind, id: x.id, item: itemOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }).catch(() => null);
+  const was = ITEM_SET[k], had = k in ITEM_SET; ITEM_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
+  saved_(api({ action: 'item', mode: 'set', kind: x.kind, id: x.id, item: itemOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
+    { undo: () => { if (had) ITEM_SET[k] = was; else delete ITEM_SET[k]; }, again: () => itemSetPerson_(el), back: () => itemSetPerson_(el) });
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
    line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */
