@@ -39,7 +39,7 @@ is rewritten to hold `access.sees` against permissions.json when step 3 lands, n
 Menu order, grouping, membership, names and the concept web are derived by code from the records' own properties (kinds group by the
 fields and links they share; a group is named by what its members share; order and splits by information gain over what is left). Only
 style comes from world evidence, with sources cited. To be replaced (they draw structure from Wikidata/Wikipedia): data/settings/wikidata*.json,
-concepts*.json, tools/concept-web.js, tools/concept-web-subjects.js, tools/wikidata-link.js, tools/fetch-science.js (their grouping and naming
+concepts*.json, tools/concept-web.js, tools/concept-web-subjects.js, tools/wikidata-link.js, tools/gen/science-tables.js (their grouping and naming
 use; plain facts such as dates may stay as cited world facts).
 
 ## The web from premises (owner, 1 Dec: derived by code from hand-written premises, never from world sources)
@@ -56,7 +56,7 @@ use; plain facts such as dates may stay as cited world facts).
   same way into `data/web-<subject>.json`. `tools/concept-web-subjects.js` adds them to the drafts and links each UK statement to the core
   concepts its words name (rule `names`). Wikidata is gone from both (tools/wikidata-link.js and wikidata-*.json deleted). Counter
   `concepts_reaching_no_premise` (science 177, English 107 at start) lists the statements whose words name no core concept: more
-  definitions bring it down. tools/fetch-science.js stays: its tables are cited world facts (animals and their classes), not the web's structure.
+  definitions bring it down. tools/gen/science-tables.js stays: its tables are cited world facts (animals and their classes), not the web's structure.
 
 ## Following from the sharpened root (1 Dec)
 - *Grouping by end* (`persons`): done, each kind's end derived (tools/kinds.js endsOf).
@@ -94,13 +94,13 @@ Cursor: **every entry passed once** (2 Dec: `should`, `persons`, `noticing-time`
 - `learn` — depth over breadth: topics take their web's order (tools/topic-order.js, js/topic-order.js) — **met**; a wrong answer is asked again when Next comes round (js/shell.js `next`, 2 Dec) — **met** within a visit. **Not met**: the order across visits does not yet read the person's kept submissions (needs a read of `submitAnswer` rows into LEARN.tried at load). [checks: topic-order]
 - `purpose` — `learn` said short: the site helps each person become more able, and the one part of that code can watch is across visits: what they got wrong comes back, what they got right is known. **Met** and run end to end (3 Dec, cycle 7): an answer pressed in the page is kept by the backend as theirs alone and seeds their next visit. Whether they *became* more able is in them, not the site: no check can see it. [checks: c:learn-seed]
 - `events` — **met**: bookings and lessons carry time and venue (kinds/booking.json, one zone `tz`); no payment on the site (owner, 28 Nov), a payment's due date is the first lesson's (backend/booking.gs rule 1.39). [checks: c:one-zone, c:no-payment]
-- `lawful` — **met**: a child's data only to self, carers, tutors, admins (js/access.js, backend gate, guest-all, docket-private); no price to a child; majority by statute; media played in its own site's player (shell.js playPart_); no AI (tools/checks/no-ai.js); backups kept `safety.keepDays`. **Blocked (owner: legal)**: no privacy notice (UK GDPR art. 13) nor Children's Code (ICO Age Appropriate Design Code) statement on the site; data/settings/laws.json is empty. Their text and the ICO registration are the owner's to give. [checks: guest-all, profile-roles, no-ai]
+- `lawful` — **met**: a child's data only to self, carers, tutors, admins (js/access.js, backend gate, guest-all, docket-private); no price to a child; majority by statute; media played in its own site's player (shell.js playPart_); no AI (tools/checks/no-ai.json); backups kept `safety.keepDays`. **Blocked (owner: legal)**: no privacy notice (UK GDPR art. 13) nor Children's Code (ICO Age Appropriate Design Code) statement on the site; data/settings/laws.json is empty. Their text and the ICO registration are the owner's to give. [checks: guest-all, profile-roles, no-ai]
 - `pays` — **met**: offer/agreement derived (above), prices hidden from children, Google's daily limits watched in CI (tools/quota.js). Money taken off the site (owner, 28 Nov). [checks: profile-roles, quota]
 - `owner-worry` — **met** as far as found: checks in CI only, backups by the nightly job, Pages deploys after green; nothing waits on the owner to run. [checks: c:ci-gates]
 - `small` — **met** for lists: kinds one file each (data/settings/kinds/), index.html FILES written by tools/files-order.js. **Not met**: js/shared.js (1053 lines), js/library.js (960), js/find-parts.js (801) are large; root plan step 1 (dead code) is where they shrink. [checks: files-order, kinds]
 - `once` — **met** by tools/one-fact.js and ids-kept in CI. [checks: one-fact, ids-kept]
 - `derived` — **not met** while tools/arbitrary-scan.js counts hand-made decisions (168, 2 Dec; may only fall). [checks: arbitrary-scan]
-- `keeper` — **met**: tools/checks/no-ai.js in CI; essays marked by their scheme's criteria in code (above). The open question of sending essays to an AI is closed by the owner's fact (2 Dec): never. [checks: no-ai]
+- `keeper` — **met**: tools/checks/no-ai.json in CI; essays marked by their scheme's criteria in code (above). The open question of sending essays to an AI is closed by the owner's fact (2 Dec): never. [checks: no-ai]
 
 ## Consequence pass, cycle 2 (2 Dec, against main after the day's changes)
 Cursor: **every entry re-read once** (2 Dec). Each entry re-read against current code; only what changed since cycle 1 is written, then the entries found unchanged.
@@ -131,7 +131,7 @@ Cursor: **every brute fact passed once** (2 Dec: `persons`, `should`, `world`, `
 - `keeper` — **met**: no model service is called from js/ or backend/ (marking is code). [checks: no-ai]
 - `keeper` — **met**: no rate cap in settings or backend (only SEAT_RATE_MAX, an extra seat as a share of the rate). [checks: c:no-rate-cap]
 - `keeper` — **met**: backend/nightly.gs ownerNight_ reads settings ownerNight.starts. [checks: c:owner-night]
-- `keeper` — **met**: js/shared-terms.js tdYear_ dates terms from the councils' published dates (tools/term-dates.js); no year guessed. [checks: term-dates]
+- `keeper` — **met**: js/shared-terms.js tdYear_ dates terms from the councils' published dates (tools/gen/council-pages.js); no year guessed. [checks: gen]
 
 ## Consequence pass, cycle 4 (2 Dec: exact words)
 Cursor: **every brute fact passed once, citing the word it rests on** (2 Dec). Only what changed since cycle 3 is written; rules in code now cite `word:<w>` where one exists (tools/because.js), `should` kept only for least work.
@@ -140,7 +140,7 @@ Cursor: **every brute fact passed once, citing the word it rests on** (2 Dec). O
 - `persons` word:clearly, word:fingertip — **met** as far as tools/css-rules.js rules go. [checks: css-rules]
 - `persons` word:child + `should` word:shows — booking emails reached roles by a hand list; **met** now: the roles that may be told of a booking are the notify roles whose tier sees prices (backend/constants.gs NOTIFY_KINDS.bookings). [checks: arbitrary-scan]
 - `world` — **not met**, falling: tools/arbitrary-scan.js counts 69 (from 70). [checks: arbitrary-scan]
-- `world` word:time / word:place, `keeper`, `keeper`, `keeper`, `keeper` — unchanged from cycle 3: **met**. [checks: c:one-zone, no-ai, c:no-rate-cap, c:owner-night, term-dates]
+- `world` word:time / word:place, `keeper`, `keeper`, `keeper`, `keeper` — unchanged from cycle 3: **met**. [checks: c:one-zone, no-ai, c:no-rate-cap, c:owner-night, gen]
 - `should` — **met**: no function body in both js/ and backend/ (tools/one-home.js --prove). `should` — **met**: Pages and apps-script.yml both go live from 21:00 London; a `[now]` PR title (Pages) or a dispatch goes at once. [checks: one-home]
 - `should` + `should` (one job system) — **met**: every one-off job has its proof, what and run and only backup_ tabs; recurring jobs are *Nightly (tools/jobs-declared.js --prove). [checks: jobs-declared]
 - `site` + `persons` (one spacing unit) — **met**: every gap, padding and margin is a whole number of --space (half the body text); css-rules `off the unit` (--prove). [checks: css-rules]
@@ -164,9 +164,9 @@ Cursor: **every owner fact passed** (2 Dec: `keeper`, `keeper`, `keeper`, `keepe
 - `should` (show only what they need now) — travel time was worked out for every day of the next fortnight (a typed 15), though a card shows only each lesson's next one. **Met** now: only the days of each lesson's next one (backend/post-booking.gs postLessons_). arbitrary-scan 4 -> 3. [checks: arbitrary-scan]
 - `keeper` — a lesson can be at any hour of any day. **Met**: the bookable week is every day the site names (settings.json days, all seven) times the day's 24 hours (backend/constants.gs AVAIL_DAYS, AVAIL_HOURS); free slots, a tutor's openings and the longest free run are read off that whole week (backend/booking.gs, booking-tutors.gs); no shortest or longest lesson (post-booking-shape.gs). [checks: c:any-hour]
 - `keeper` — in the keeper's night the site needs nothing of him and stops no one else. **Met**: its start is read from the fact's words (tools/cards-gen.js, SHARED_SETTINGS.ownerNight), and only the nightly jobs read it (backend/nightly.gs, spread over his night); no other code gates a person's action on it. [checks: c:owner-night, c:night-blocks-none]
-- `keeper` — the site checks what a person says only by marks a person can read. **Met**: no tracked code calls an AI service (tools/checks/no-ai.js); marking is the readable code of js/learn.js and js/mark-levels.js. [checks: no-ai, c:marks-mean]
+- `keeper` — the site checks what a person says only by marks a person can read. **Met**: no tracked code calls an AI service (tools/checks/no-ai.json); marking is the readable code of js/learn.js and js/mark-levels.js. [checks: no-ai, c:marks-mean]
 - `keeper` — a teacher's hourly pay has no most. **Met**: no rateMax in settings, backend or js. [checks: c:no-rate-cap]
-- `keeper` — each year's term days are those most places publish. **Met**: tools/term-dates.js takes the most common date per boundary across England's councils (LGSL 36), kept in data/settings/term-dates.json, put in SHARED_SETTINGS.termDates. [checks: term-dates]
+- `keeper` — each year's term days are those most places publish. **Met**: tools/gen/council-pages.js takes the most common date per boundary across England's councils (LGSL 36), kept in data/settings/term-dates.json, put in SHARED_SETTINGS.termDates. [checks: gen]
 
 ## Consequence pass, cycle 6 (2 Dec: each root again, against the code as it now stands)
 Cursor: **every root and owner fact passed** (3 Dec: `should`, `world`, `world`, `persons`, `keeper`, `keeper`, `keeper`, `keeper`, `keeper`; next: cycle 7 at `should`). Each consequence cites the fact it follows from.
@@ -183,7 +183,7 @@ Cursor: **every root and owner fact passed** (3 Dec: `should`, `world`, `world`,
 - `persons` (each reads best in their own language) + `should` (only what they need now) — **met** (3 Dec): the browser's languages are the default; a person chooses once, in their own settings (a guest on the signed-out row), by pills named by CLDR in their own locale (português (Brasil)), kept on their record; `<html lang>` and every word follow, English per missing word; no other screen draws the picker. [checks: c:lang-choice, c:lang-fallback, c:lang-only-settings]
 - `persons` (child by the law where they are; within what carers allow; a thing with its end; a few things at once; fingertip) — unchanged and **met**. [checks: c:majority, c:child-within-allows, c:allows-pills, kinds, c:no-cap, css-rules]
 - `persons` (a teacher helps another know) + `world` — an 11+ date is a place's, not the country's: London's boroughs and consortium each set their own (Bexley council, Sutton SET, London 11+ Consortium). **Not met**: no date stored until the owner names which areas (docs/owner-queue.md OWNER); checked meanwhile that no file holds one date for the whole country. [checks: c:eleven-plus-place]
-- `keeper` / `keeper` / `keeper` / `keeper` / `keeper` — unchanged and **met**. [checks: no-ai, c:no-rate-cap, c:owner-night, c:night-blocks-none, c:any-hour, term-dates]
+- `keeper` / `keeper` / `keeper` / `keeper` / `keeper` — unchanged and **met**. [checks: no-ai, c:no-rate-cap, c:owner-night, c:night-blocks-none, c:any-hour, gen]
 
 ## Consequence pass, cycle 7 (3 Dec: behaviour, not wording)
 Cursor: **every root and owner fact passed** (3 Dec: `should`, `world`, `world`, `persons`, `keeper`; next: cycle 8 at `should`). For each fact, its most important consequence that was proved only by grepping code text is now proved by running the real code on fixture data (the backend vm, tools/lib/backend-vm.js, or js/ in a node vm), each made to fail by breaking the rule it guards. No violation found.
@@ -197,7 +197,7 @@ Cursor: **every root and owner fact passed** (3 Dec: `should`, `world`, `world`,
 - `persons` (a thing belongs with the end it was made for) + `should` (proper names; nothing moves unless they chose) — **met**, run (owner, 3 Dec): Find's first row is the ends in should's words (Know, Teach, …), each kind inside its end; no chip or card shows an id or the same name as a sibling; a topic is asked before a paper; what follows the chips waits until its slices and words are in, so it is drawn once. [checks: tree-walk]
 - `should` (each time the site changes it shows, by marks a person can follow, that it still does all that follows from the facts; owner, 3 Dec) — **met**: tools/consequences.js fails CI on any consequence with no check (unless marked not checkable with its reason) and on any `because:` tag whose fact no consequence checks; red blocks the merge. [checks: consequences, because]
 - `keeper` — **met**, run: the backend's bookable hours, evaluated, are the day's 24 on each of settings.json days. [checks: c:any-hour]
-- `world` (change takes time) and `should` (those who teach see only what serves teaching) were already run (c:travel-time, c:tutor-teaching); `keeper`, `keeper`, `keeper`, `keeper` are absences in code, which only a reading of the code can prove: unchanged. [checks: c:travel-time, c:tutor-teaching, no-ai, c:no-rate-cap, c:night-blocks-none, term-dates]
+- `world` (change takes time) and `should` (those who teach see only what serves teaching) were already run (c:travel-time, c:tutor-teaching); `keeper`, `keeper`, `keeper`, `keeper` are absences in code, which only a reading of the code can prove: unchanged. [checks: c:travel-time, c:tutor-teaching, no-ai, c:no-rate-cap, c:night-blocks-none, gen]
 
 
 ## Consequence pass, cycle 8 (3 Dec: `site`, how things look)

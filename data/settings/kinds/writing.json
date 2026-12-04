@@ -13,7 +13,7 @@
   {"field": "wUnit", "label": "unit", "read": {"by": "writing", "col": "unit"}, "sort_order": 24.4, "note": "every writing (520): the card itself: a verse, ayah, hadith, daf side, scene, stanza, hymn", "active": true},
   {"field": "wPrimacy", "label": "primary-or-secondary-source", "read": {"by": "writing", "col": "primacy"}, "sort_order": 24.51, "note": "every writing (owner, 7 Nov): Primary for an original text, Secondary for a later study of it", "active": true}
  ],
- "source": "data/writings.json",
+ "source": "no file (data/writings.json went, owner, 4 Dec)",
  "loader": "js/library.js HIST_DB -> find-history.js histItem_",
  "find": {
   "label": "library",

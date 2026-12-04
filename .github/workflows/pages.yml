@@ -22,8 +22,9 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  # ONLY THE TIP GOES LIVE (audit 1 Dec, item 3): Checks for an older push can finish after a newer one's, and its deploy then put the
-  # older site back over the newer (live behind main). A run whose sha is no longer main's tip stops here; the tip's own run deploys.
+  # THE NEWEST GREEN GOES LIVE (4 Dec): the old rule "only main's tip deploys" skipped every run while PRs merged faster than Checks
+  # ran (backend last live 1eb62bc, 3 Dec 23:18). Now every run deploys the newest main commit whose Checks passed, so a run is never
+  # wasted and live never goes back (an older run finishing late still picks the newest green). It stops only when live already serves it.
   tip:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
@@ -33,16 +34,22 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          fetch-depth: 0
-      - name: Is this main's tip?
+          fetch-depth: 200
+      - name: The newest green commit on main
         id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch -q origin main
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # NEWEST BY MAIN'S ORDER, not by finishing time (4 Dec: the latest-finished green run was an older commit).
+          green=$(gh api "repos/${{ github.repository }}/actions/workflows/checks.yml/runs?branch=main&event=push&status=success&per_page=50" --jq '.workflow_runs[].head_sha')
+          git fetch -q --depth=200 origin main
+          sha=$(git rev-list origin/main | grep -m1 -xF -f <(echo "$green") || true)
+          [ -n "$sha" ] || sha="${{ github.event.workflow_run.head_sha || github.sha }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = workflow_dispatch ]; then echo go=1 >> "$GITHUB_OUTPUT"; exit 0; fi
-          [ "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)" ] || { echo "main has moved on to $(git rev-parse --short origin/main): its run deploys"; exit 0; }
-          echo go=1 >> "$GITHUB_OUTPUT"
+          live=$(curl -sSfL "https://$(cat CNAME)/commit.txt?t=$(date +%s)" || true)
+          [ "$live" = "$sha" ] && { echo "live already serves ${sha:0:7}"; exit 0; }
+          echo "deploying newest green ${sha:0:7} (live: ${live:0:7})"; echo go=1 >> "$GITHUB_OUTPUT"
   # THE BACK END FIRST (apps-script.yml): it pushes only when what it would push differs from the live deployment's hash.
   backend:
     needs: tip

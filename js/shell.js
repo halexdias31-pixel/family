@@ -6,7 +6,7 @@ const STUFF = { filters: [], pick: '', make: '' };
    values share (`share`: the end of a kind, the concept of a topic in its web, the month of a date), then by an order that means something to
    a person (names A-Z, numbers, dates), so the eye finds the one it wants. because: should.now+persons */
 const byName_ = (say) => (a, b) => String(say(a)).localeCompare(String(say(b)), undefined, { numeric: true, sensitivity: 'base' });
-/* the keeper's settled way (data/settings/choices.json): choices:order. because: keeper */
+/* the keeper's settled way (data/settings/settings.json choices): choices:order. because: keeper */
 const orderOf_ = (l, say, share) => { const sh = Array.isArray(share) ? share[0] : share, at = v => { const h = sh && sh(v); return h ? h.at || 0 : Infinity; };
   return l.slice().sort((a, b) => (at(a) - at(b)) || byName_(say)(a, b) || 0); };
 /* THE ROW: all of it, in order. because: should.now+persons (a person notices only a few things at once) */
@@ -184,7 +184,7 @@ function paint() {
   const s = document.getElementById('s-stuff');
   if (!s) return;
   /* A PERSON'S OWN SETTINGS are the path [their handle]: nothing of Find stands beside it. because: site.form */
-  /* the keeper's settled way (data/settings/choices.json): choices:panes. because: keeper */
+  /* the keeper's settled way (data/settings/settings.json choices): choices:panes. because: keeper */
   if (USER && SIGN.me) { s.innerHTML = oneRow_([MARK_, signRow_(false)]); return; }
   /* SIGNED OUT, NOTHING CHOSEN: the path is the mark alone, the one row Guest and the name box (form: sign-in is the one path). because: site.form */
   if (!USER && !SIGN.step && !STUFF.filters.length && !STUFF.pick) { s.innerHTML = oneRow_([MARK_, ROW_END_, signRow_(false)]); return; }

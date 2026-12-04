@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+/* @family. — tools/one-source.js ONE SETTINGS FILE, ONE WORD LIST (owner, 4 Dec): each kind of fact has one home —
+   numbers and choices in data/settings/settings.json, shown words in data/settings/words.json, every change, tap, notice and job
+   (the one log is the things/records job's). What still lives elsewhere is listed in KNOWN and may only shrink: a new settings file, a new
+   email with its words typed in the .gs turns CI red. `--prove` plants one of each and fails unless
+   all are caught. because: should.once (each word in one sense) */
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const KNOWN = {
+  /* other files named as settings or choices (only the one file may be) */
+  settings: [],
+  /* emails whose subject is typed in the .gs rather than read with text_() */
+  words: ['backend/nightly.gs'],
+};
+function walk(d, out) {
+  for (const f of fs.readdirSync(d, { withFileTypes: true })) {
+    if (/^(node_modules|\.git|attic|docs|\.claude)$/.test(f.name)) continue;
+    const p = path.join(d, f.name); f.isDirectory() ? walk(p, out) : out.push(path.relative(ROOT, p));
+  } return out;
+}
+function scan(extra) {
+  const files = walk(ROOT, []).concat(Object.keys(extra || {}));
+  const read = f => (extra && f in extra) ? extra[f] : fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const found = { settings: new Set(), words: new Set() };
+  for (const f of files) {
+    if (/^(data|js|backend)\//.test(f) && /(^|\/)(settings|choices|config|keeper[-_]?settings)\.(json|js)$/i.test(f) && f !== 'data/settings/settings.json') found.settings.add(f);
+    if (!/\.gs$/.test(f)) continue;
+    const s = read(f);
+    if (/(MailApp|GmailApp)\.sendEmail\([^,()\n]+,\s*'/.test(s)) found.words.add(f);
+  }
+  return Object.keys(found).flatMap(k => [...found[k]].filter(x => !KNOWN[k].includes(x)).map(x => k + ': ' + x));
+}
+{ // --prove always runs: a check that cannot fail proves nothing
+  const plants = { 'data/settings/config.json': '{}', 'backend/zz-plant.gs': "MailApp.sendEmail(to, 'typed words', b);" };
+  const got = scan(plants);
+  const want = ['settings: data/settings/config.json', 'words: backend/zz-plant.gs'];
+  const missed = want.filter(w => !got.includes(w));
+  if (missed.length) { console.error('one-source --prove: missed ' + missed.join(', ')); process.exit(1); }
+  console.log('one-source --prove: every plant caught (' + want.length + ')');
+}
+const bad = scan();
+if (bad.length) { console.error('one-source: a second home for a setting, a word:\n  ' + bad.join('\n  ')); process.exit(1); }
+console.log('one-source: one settings file, one word list (' + Object.values(KNOWN).reduce((n, a) => n + a.length, 0) + ' older homes left)');
+// @check (tools/check.js runs it in CI)

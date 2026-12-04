@@ -1,0 +1,90 @@
+/* ONE KIND OF STORED ROW (owner, 4 Dec): the things tab, one row per thing: id, kind, words, goal, set, time, and its other typed fields
+   as JSON. A kind is read and written here only once its move job has copied every row from the items tab, read them back and proven them
+   the same (MIGRATED_things-<kind>); until then, and if the proof ever fails, it stays in items. The items rows are never deleted.
+   Its parts are the kind's thing shape (tools/lib/thing.js, ITEM_STORE_KINDS.kinds[k].thing); each value is held once: in its part's
+   column (as JSON, so it reads back exactly) or in `fields`, never both. because: site.holds */
+/* because: site.holds (each thing has words, the goal it is for, its set and a time) */
+const THINGS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
+/* THE KINDS MOVED SO FAR, one per PR; tools/things-prove.js checks no code reads their old place. */
+/* because: site.holds (each thing the site holds, moved one kind at a time) */
+function thingsMove_() { return ['fav_link', 'venue', 'product', 'holiday', 'spotlight', 'favourite', 'qualification', 'record', 'report', 'booking', 'receipt', 'family_link', 'setting', 'price_rule', 'work_file', 'push_token', 'application', 'promo_code', 'exam', 'post', 'herd_question', 'room', 'comment', 'trip', 'answer', 'library_card', 'client_error', 'fact', 'partner', 'exercise', 'task', 'drive_area', 'archive', 'alert', 'song', 'media', 'film', 'hire']; }
+function thingsJob_(k) { return 'things-' + k; }
+let THINGS_ON_ = null;
+/* WHETHER A GROUP OF KINDS IS READ FROM THINGS: every one moved in the code and its move proven on the Ledger. */
+function thingsOn_(kinds) {
+  if (!THINGS_ON_) {
+    THINGS_ON_ = {};
+    let p = {};
+    try { p = PropertiesService.getScriptProperties().getProperties() || {}; } catch (err) { p = {}; }
+    thingsMove_().forEach(k => { THINGS_ON_[k] = !!p['MIGRATED_' + thingsJob_(k)]; });
+  }
+  return kinds.length > 0 && kinds.every(k => THINGS_ON_[k]);
+}
+const thingShape_ = k => thingShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
+/* THE ONE WRITE of a things row: its id, and its fields split into the cells. */
+function thingPut_(img, item, kind, d) { setCells(img, item, thingCells_(thingShape_(kind), d)); }
+/* THE THINGS TAB, made with its columns if the Ledger has none yet (beside the items tab). */
+function thingsSheet_() {
+  const have = findSheet_(sheetFor_(TAB.things));
+  if (have) return have;
+  /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+  const items = findSheet_(sheetFor_(TAB.items));
+  if (!items) throw new Error('no items tab'); 
+  const sh = items.getParent().insertSheet(TAB.things);
+  sh.getRange(1, 1, 1, THINGS_COLS.length).setValues([THINGS_COLS]);
+  return sh;
+}
+
+/* ---------- THE MOVE OF ONE KIND (a MIGRATIONS job): copy, read back, prove. Never deletes or changes an items row. */
+function thingsBoth_(kind) {
+  clearCache();
+  const it = storeImg_(TAB.items, [kind]).rows.filter(r => S(r.kind) === kind)
+    .map(r => ({ id: S(r.id), d: thingJson_(r.data_1) || {} }));
+  const sh = findSheet_(sheetFor_(TAB.things));
+  const th = sh ? storeImg_(TAB.things, [kind]).rows.filter(r => S(r.kind) === kind).map(r => ({ id: S(r.id), d: thingFields_(thingShape_(S(r.kind)), r) })) : [];
+  return { it: it, th: th };
+}
+/* '' when the things tab holds every items row of the kind, in order, the same; else what differs. */
+/* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+function proofThings_(kind) {
+  const b = thingsBoth_(kind);
+  if (b.th.length !== b.it.length) return 'things holds ' + b.th.length + ' ' + kind + ' row(s), items ' + b.it.length;
+  const at = b.it.findIndex((x, i) => thingKey_(x.id, x.d) !== thingKey_(b.th[i].id, b.th[i].d));
+  return at < 0 ? '' : kind + ' row ' + (at + 2) + ' differs between items and things'; // because: should.safe
+}
+/* THE MOVE'S ROWS (migrate_ `from`): every items row of the kind, in order, when things has none of it yet; none when things already holds
+   the same copy (a re-run); a different copy stops the move, nothing copied. */
+function thingsFrom_(kind, t) {
+  thingsSheet_();
+  const b = thingsBoth_(kind);
+  /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
+  if (b.th.length) {
+    if (!proofThings_(kind)) return [];
+    throw new Error('things already holds a different copy of ' + kind + ': nothing copied, nothing switched');
+  }
+  return t.rows.filter(r => S(r.kind) === kind);
+}
+/* ONE ROW MADE IN THINGS FROM ITS ITEMS ROW (migrate_ `make`, after the backup holds it): held until thingsFlush_ writes the kind's rows at
+   once, so a move is one write (never half a kind); the items row stays. */
+const THINGS_BUF_ = {};
+function thingsMake_(kind, row) {
+  const c = thingCells_(thingShape_(kind), thingJson_(row.data_1) || {});
+  (THINGS_BUF_[kind] = THINGS_BUF_[kind] || []).push(THINGS_COLS.map(h => (h === 'id' ? S(row.id) : h === 'kind' ? kind : c[h])));
+  return '';
+}
+/* THE KIND'S ROWS WRITTEN IN ONE GO (migrate_ `said`, after every make), in the tab's own column order. */
+function thingsFlush_(kind) {
+  const rows = THINGS_BUF_[kind] || [];
+  delete THINGS_BUF_[kind];
+  /* because: should.safe (what is known, kept) */
+  if (!rows.length) return 'nothing to copy';
+  const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
+  const at = THINGS_COLS.map(c => H.indexOf(c));
+  /* because: should.safe (a move that could lose data stops) */
+  if (at.some(x => x < 0)) throw new Error('the things tab lacks a column: nothing copied');
+  const out = rows.map(r => { const v = H.map(() => ''); at.forEach((c, i) => { v[c] = r[i]; }); return v; });
+  sh.getRange(sh.getLastRow() + 1, 1, out.length, H.length).setNumberFormat('@').setValues(out);
+  POST_WROTE = true;
+  clearCache();
+  return out.length + ' ' + kind + ' row(s) copied into things (items kept)';
+}

@@ -1,21 +1,12 @@
-#!/usr/bin/env node
-/* @step fast — the mainstream term dates per country, the date most councils publish for each term boundary (owner, 2 Dec). because: persons (the term dates most places in one law say)
-   In: GOV.UK Local Links Manager's register of every council's own page per service (local-links-manager.publishing.service.gov.uk, its CSV
-   export; service LGSL 36 "School term and holiday dates"), the council's country read off its GSS code's first letter (ONS: E England).
-   Each council page is fetched and read as text; every pair of dates written close together is a range; a range whose start falls in a
-   break's window is that break (the longest such range per council: a bank-holiday pair is shorter than the holiday). Per academic year and
-   break the most common start and end across councils win; a year is kept only when each break has a mode from at least MIN_ councils.
-   A page that does not answer, or refuses a robot, is skipped. The last good dates are kept (committed): a year is replaced only when councils
-   agree anew; when the register or the councils do not answer, a warning and the kept file stand, so no unrelated build goes red.
-   Out: data/settings/term-dates.json (committed, the last good read), which tools/cards-gen.js puts in SHARED_SETTINGS.termDates. */
-const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'data/settings/term-dates.json');
-const REGISTER = 'https://local-links-manager.publishing.service.gov.uk/data/links_to_services_provided_by_local_authorities.csv';
-const LGSL = '36', COUNTRIES = ['E']; /* because: persons (England now; another GSS letter joins when a person is there) */
-const MIN_ = 3; /* because: persons (a "most common" date needs more than two councils to agree) */
+/* @family. — tools/gen/council-pages.js A SHAPE OF tools/gen.js: a register of every council's own page for a service (a CSV), each page read
+   as text; every pair of dates written close together is a range, a range whose start falls in a slot's window is that slot (the longest per
+   council); per year and slot the most common start and end across councils win, a year kept only when `min` councils agree. A page that does
+   not answer is skipped; when the register does not answer the kept file stands. The card gives the register (`url`), the `service` (LGSL),
+   the `countries` (GSS letters), `min` and the `slots` (from MM-DD, to MM-DD, fewest days, most days). the term dates most places in one law say. because: persons+world:gov-uk */
+'use strict';
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 /* THE BREAKS IN ORDER (settings calendar.breaks) and the window each one's first day falls in, MM-DD to MM-DD; the fewest and most days it spans. */
-const SLOTS = [['10-10', '11-05', 4, 21], ['12-10', '12-31', 9, 21], ['02-01', '02-28', 4, 21], ['03-15', '04-25', 9, 21], ['05-20', '06-10', 4, 21], ['07-10', '08-05', 28, 56]]; /* because: persons (the term dates most places in one law say) */
+let SLOTS = [];
 const iso = d => d.toISOString().slice(0, 10), md = d => iso(d).slice(5);
 const DATE_RE = /(?:(20\d\d)\s*(?:-|–|to|\/)\s*(?:20)?(\d\d)\b)|(?:\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:,?\s+(20\d\d))?)/gi;
 function text_(html) {
@@ -65,10 +56,11 @@ async function get_(url, ms) {
   try { const r = await fetch(url, { signal: ac.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (term-dates reader)' } }); return r.ok ? await r.text() : ''; }
   catch (e) { return ''; } finally { clearTimeout(t); }
 }
-async function run() {
-  let old = { countries: {} }; try { old = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch (e) { /* none kept yet */ }
+async function shape(c, old) {
+  SLOTS = c.slots.map(s => [s.from, s.to, s.fewest, s.most]); const REGISTER = c.url, LGSL = c.service, COUNTRIES = c.countries, MIN_ = c.min;
+  old = old || { countries: {} };
   const csv = await get_(REGISTER, 60000);
-  if (!csv) { console.warn('::warning::term-dates: the GOV.UK council register did not answer; the kept dates stand'); return; }
+  if (!csv) { console.warn('::warning::term-dates: the GOV.UK council register did not answer; the kept dates stand'); return old; }
   const rows = csv.split('\n').map(l => l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '')));
   const out = { countries: {}, ...old, source: REGISTER + ' (LGSL ' + LGSL + '), each council\'s own page; the most common date per boundary', countries: {} };
   for (const cc of COUNTRIES) {
@@ -90,8 +82,8 @@ async function run() {
     out.countries[cc] = Object.keys(kept).length ? { years: { ...was.years, ...kept } } : was;
     console.log('term-dates: ' + cc + ' ' + per.length + '/' + pages.length + ' council pages read; years ' + Object.keys(kept).join(', '));
   }
-  fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + '\n');
+  return out;
 }
-module.exports = { run, breaks_, text_ };
-module.exports.io = { reads: ['data/settings/term-dates.json'], writes: ['data/settings/term-dates.json'] };
-if (require.main === module) run().catch(e => { console.error(e.message || e); process.exit(1); });
+module.exports = shape;
+module.exports.breaks_ = breaks_; module.exports.text_ = text_;
+module.exports.slots = s => { SLOTS = s; };

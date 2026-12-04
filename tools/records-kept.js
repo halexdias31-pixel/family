@@ -1,11 +1,11 @@
 /* EVERY RECORD IS KEPT (because: site.holds; "the site has every record of what a person chose, said or made for all time, but when the law
    says it must not"). In backend/*.gs: a row leaves a sheet only through delRow, whose events_log row keeps the deleted row's cells
-   (recordWrite_ 'delete'), or through the two jobs that keep it first (storeDropKinds_, its backup and record; storeTrim_, the site's own
+   (recordWrite_ 'delete'), or through the two jobs that keep it first (migrate_, the one runner, its backup and record; storeTrim_, the site's own
    `health` rows only); only the law's erasure (adminPersonDelete_) passes `erase`; no file a person made is put in Drive's bin; no
    sheet is deleted but an expired migration backup, whose rows are already records. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const DIRECT_OK = { 'core.gs': ['delRow', 'storeTrim_'], 'access-job-storeDropKinds.gs': ['storeDropKinds_'] };
+const DIRECT_OK = { 'core.gs': ['delRow', 'storeTrim_'], 'access-migrate.gs': ['migrate_'] };
 const fnAt = (s, i) => { const m = [...s.slice(0, i).matchAll(/function (\w+)\s*\(/g)].pop(); return m ? m[1] : ''; };
 const code = s => s.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, m => m.replace(/[^\n]/g, ' '));
 function faults(files) {
@@ -24,7 +24,7 @@ function faults(files) {
   if (!/kept \? \{ fields: fields \|\| \[\], row: recordCells_\(r\) \}/.test(core)) out.push('core.gs recordWrite_ no longer keeps a deleted row\'s cells');
   if (!/recordWrite_\(t, row, erase \? 'erase' : 'delete'/.test(core)) out.push('core.gs delRow no longer records what it deletes');
   if ((/STORE_TRIM_KINDS = \[([^\]]*)\]/.exec(core) || [, ''])[1].replace(/\s/g, '') !== "'health'") out.push('core.gs storeTrim_ trims more than the site\'s own health rows');
-  if (!/recordWrite_\(/.test(code(files['access-job-storeDropKinds.gs'] || ''))) out.push('storeDropKinds_ deletes without a record');
+  if (!/recordWrite_\(/.test(code(files['access-migrate.gs'] || ''))) out.push('migrate_ deletes without a record');
   return out;
 }
 function prove() {

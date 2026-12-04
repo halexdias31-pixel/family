@@ -1996,46 +1996,6 @@
    "by": "claude-reviewed",
    "at": "2026-11-13"
   },
-  "pupil-390--find--game.png": {
-   "hash": "f6f8b6684ca92598",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "parent-390--find--game.png": {
-   "hash": "f6f8b6684ca92598",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "tutor-390--find--game.png": {
-   "hash": "f6f8b6684ca92598",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "admin-390--find--game.png": {
-   "hash": "f6f8b6684ca92598",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "pupil-820--find--game.png": {
-   "hash": "0aed040cc0343f01",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "parent-820--find--game.png": {
-   "hash": "0aed040cc0343f01",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "tutor-820--find--game.png": {
-   "hash": "0aed040cc0343f01",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "admin-820--find--game.png": {
-   "hash": "0aed040cc0343f01",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
   "pupil-390--find--question.value.png": {
    "hash": "fa20a7055f6f1acb",
    "by": "claude-reviewed",
@@ -2336,26 +2296,6 @@
    "by": "claude-reviewed",
    "at": "2026-11-13"
   },
-  "pupil-820--find--shop.png": {
-   "hash": "3c7078868e3ae460",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "parent-820--find--shop.png": {
-   "hash": "3c7078868e3ae460",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "tutor-820--find--shop.png": {
-   "hash": "3c7078868e3ae460",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "admin-820--find--shop.png": {
-   "hash": "3c7078868e3ae460",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
   "pupil-390--find--question.shade.png": {
    "hash": "481d4392d391ee98",
    "by": "claude-reviewed",
@@ -2418,26 +2358,6 @@
   },
   "parent-390--students--screen.png": {
    "hash": "2b961fd4c2373cf7",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "pupil-390--find--shop.png": {
-   "hash": "bf536087917a9ca6",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "parent-390--find--shop.png": {
-   "hash": "bf536087917a9ca6",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "tutor-390--find--shop.png": {
-   "hash": "bf536087917a9ca6",
-   "by": "claude-reviewed",
-   "at": "2026-11-13"
-  },
-  "admin-390--find--shop.png": {
-   "hash": "bf536087917a9ca6",
    "by": "claude-reviewed",
    "at": "2026-11-13"
   },

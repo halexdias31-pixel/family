@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* @family. — tools/choices.js EVERY FREE CHOICE IS SAID ONCE (owner, 3 Dec). data/settings/choices.json holds each way the facts leave open:
-   each entry has a `way`, a `because` naming a fact in axioms.json or a world:<source> in sources.json, `at`, the file whose code applies it,
+/* @family. — tools/choices.js EVERY FREE CHOICE IS SAID ONCE (owner, 3 Dec). data/settings/settings.json `choices` holds each way the facts leave open:
+   each entry has a `way`, a `because` naming a fact in axioms.json or a world:<source> in settings.json `sources`, `at`, the file whose code applies it,
    and `uses`, the text of that code. Fails on a missing part, an unknown because, or a `choices:<id>` mark that is not once in `at`, on the line
    of code holding `uses` or on the comment line just above it (a mark anywhere else, or beside code that no longer uses the way, is caught).
    because: keeper (the keeper says each way the facts leave open) */
@@ -40,8 +40,8 @@ function prove() {
 if (require.main === module) {
   if (process.argv.includes('--prove')) prove();
   const R = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
-  const C = R('data/settings/choices.json');
-  const bad = faults(C, R('data/settings/axioms.json'), R('data/settings/sources.json'), f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return null; } });
+  const O = require('./lib/one-settings.js'), C = O.choices();
+  const bad = faults(C, R('data/settings/axioms.json'), O.sources(), f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return null; } });
   if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
   console.log(`choices: ${Object.keys(C).filter(k => k[0] !== '_').length} free choices, each said once and marked beside the code that applies it`);
 }
