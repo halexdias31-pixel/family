@@ -123,9 +123,7 @@ const ownListChosen_ = () => STUFF.filters.some(x => x.field === 'kindLabel' && 
 function nextRows_(all, items, f, listed) { const rows = new Map(), said = new Set(), next = f ? nextFacets(items) : [];
   const put = (e, h) => { const n = (/>([^<]*)<\/button>$/.exec(h) || [])[1]; if (said.has(n)) return; said.add(n); (rows.get(e) || rows.set(e, []).get(e)).push(h); };
   next.forEach(g => g.forEach(({ facet, values }) => rowOf_(facet.field, values, spellKey_, v => chipName_(all, facet, v), shareOf_(facet, items)).some.forEach(v => put(g.end, filterPill_(all, facet, v)))));
-  /* THE END SHOWS ITS THINGS (owner, 4 Dec phone: a topic tapped showed nothing, its questions under a row of every other topic): the chosen facet's
-     other values are offered only while a menu still splits what is in view, never above the cards at the path's end. because: should.now+site.form */
-  if (!listed && f) moreOf_(all, next.flatMap(g => g.flatMap(c => c.values))).forEach(m => put(m.end, m.html));
+  if (!listed) moreOf_(all, next.flatMap(g => g.flatMap(c => c.values))).forEach(m => put(m.end, m.html));
   /* A PERSON'S OWN LIST IS ALWAYS A CHOICE (owner, 4 Dec: the Docket never depends on having rows): nothing chosen, each own list kind the
      person may see is a pill, empty or not. because: persons+site.form */
   if (!STUFF.filters.length && !STUFF.pick) ownLists_().forEach(k => put(endAt_({ kind: k }), filterPill_(all, { field: 'kindLabel' }, kindSay_({ kind: k }))));

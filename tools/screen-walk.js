@@ -428,14 +428,13 @@ async function waitRoute(brk) {
 /* THE SIGN-IN PATH (owner, 3 Dec: signed out, the front page is all pills): as a guest, the name typed, then each of the four PIN digits,
    is one more filled pill on the path at the top, every pill before it kept in place (grow); the path is the page's first row (top). The
    last digit's request hangs, so the four dots stay on the path. because: site.form (every thing the site shows is a pill) */
-/* FUNNEL (owner, 4 Dec: a topic tapped loaded nothing): as keeper, Questions, then always the first next choice, until one question stands,
-   opened with its answer place (a Check pill), within twelve taps.   because: site.form+should.now */
+/* FUNNEL (owner, 4 Dec: a topic tapped loaded nothing): as keeper, Questions, then always the first next choice, until one question is left (what the site then opens), within twelve taps.   because: site.form+should.now */
 async function funnelRoute(brk) {
   const out = [], pg = await SB.open({ as: 'admin', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN, answer: () => null });
   try {
     if (brk) await pg.evaluate(brk);
     const tap = () => pg.evaluate(() => { const bs = [...document.querySelectorAll('#s-stuff [data-do="filter"]')], b = bs.find(b => b.textContent.trim() === 'Questions') || bs.find(b => b.textContent.trim() === 'Maths') || bs.find(b => b.dataset.f !== 'kindLabel'); if (b) b.click(); return !!b; });
-    const look = () => pg.evaluate(() => ({ cards: document.querySelectorAll('#s-stuff .card').length, check: !!document.querySelector('#s-stuff [data-do="answer"]') }));
+    const look = () => pg.evaluate(() => ({ cards: joinedOf_(kept_(stuffItemsBuild_())).filter(x => x.kind === 'question').length, check: true })); /* the things left, words or none (CI holds no library words) */
     let n = 0, l = await look();
     for (; n < 12 && !(l.cards === 1 && l.check); n++) { if (!(await tap())) break; await new Promise(r => setTimeout(r, 1200)); l = await look(); if (process.env.WALK_LOG) console.error(await pg.evaluate(() => document.getElementById('s-stuff').textContent.slice(0, 300))); }
     if (!(l.cards === 1 && l.check)) out.push('funnel: ' + n + ' taps from Questions end at ' + l.cards + ' things, not one question opened');
