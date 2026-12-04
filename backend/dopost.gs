@@ -72,6 +72,7 @@ function signInRow_(t0, r, body, by, was) {
     extra.message = [extra.message, 'Your handle is @' + S(r.handle) + ' now. @' + wasSaid
       + ' still signs you in, but use @' + S(r.handle) + ' from now on.'].filter(Boolean).join(' ');
   }
+  recordEvent_(S(r.person_id), 'sign-in', by || 'email', 'people:' + S(r.person_id), {});
   try { return loginReplyFor_(r, authNewSession_(t0, r), Object.keys(extra).length ? extra : null); }
   catch (err) {
     return jsonOut({ success: false, why: 'server',

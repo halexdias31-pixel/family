@@ -275,24 +275,22 @@ const recordCells_ = r => { const o = {}; Object.keys(r || {}).forEach(k => { if
 function recordWrite_(t, row, what, fields) {
   const kept = what === 'delete';
   if ((!kept && what !== 'erase' && (!NET_VIEWER_ || !NET_VIEWER_.id)) || !t || !t.tab || t.tab === TAB.events_log) return;
-  try {
-    const ev = storeImg_(TAB.events_log, []);
-    if (!ev.sheet || ev.headers.indexOf('data') < 0) return;
-    const r = (row && row._item) || row || {}, id = S(r.id || r[(t.headers || [])[0]] || '');
-    const cells = { at: new Date(), who: (NET_VIEWER_ && NET_VIEWER_.id) || 'site', kind: 'write', what: what, item: t.tab + ':' + id,
-      data: JSON.stringify(kept ? { fields: fields || [], row: recordCells_(r) } : { fields: fields || [] }) };
-    ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
-  } catch (err) { /* the record is extra; the write itself has landed */ }
+  const r = (row && row._item) || row || {}, id = S(r.id || r[(t.headers || [])[0]] || '');
+  recordEvent_((NET_VIEWER_ && NET_VIEWER_.id) || 'site', 'write', what, t.tab + ':' + id,
+    kept ? { fields: fields || [], row: recordCells_(r) } : { fields: fields || [] });
 }
 /* A JOB'S RESULT IS A RECORD TOO (owner, 4 Dec): a one-off job proven (or failed) appends one events_log row: when, who `job`, kind `migrate`,
    what `migrated` or `failed`, which job (its id), and its own words, so anyone who reads the Ledger sees what moved. because: site.holds */
-function recordJob_(id, what, said) {
+function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id), { said: S(said).slice(0, NOTE_MAX) }); }
+/* THE ONE LOG (Mark 2, step 2): every event (a write, a job, a sign-in, a lens change, an import, an error) is one events_log row of when,
+   who, kind, what, item and data (ids and field names, never a secret). Nothing else writes a log. because: should+site.holds */
+function recordEvent_(who, kind, what, item, data) {
   try {
     const ev = storeImg_(TAB.events_log, []);
     if (!ev.sheet || ev.headers.indexOf('data') < 0) return;
-    const cells = { at: new Date(), who: 'job', kind: 'migrate', what: what, item: S(id), data: JSON.stringify({ said: S(said).slice(0, NOTE_MAX) }) };
+    const cells = { at: new Date(), who: S(who) || 'site', kind: kind, what: what, item: S(item), data: JSON.stringify(data || {}) };
     ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
-  } catch (err) { /* the record is extra; the job's flag is set */ }
+  } catch (err) { /* the record is extra; what it records has happened */ }
 }
 /* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the keeper, through the same write path a signed-in person uses, so each
    write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should.private+site.holds */
