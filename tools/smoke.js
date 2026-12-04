@@ -120,6 +120,12 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
     return { words: /Made-up question words/.test(c.textContent), box: !!c.querySelector('textarea.ans-box') }; });
   if (!whole.words) bad.push('Learn: the question card does not show its words');
   if (!whole.box) bad.push('Learn: the question card has no typed answer pill');
+  /* MATHS SIGNS AND THE NUMBER KEYPAD (owner, 4 Dec): √ put in at the cursor; a question whose key is a number opens inputmode="decimal". */
+  const aid = await kid.evaluate(() => { const c = (document.querySelector('#s-stuff [data-do="answer-clear"]') || document.body).closest('.card') || document.body, box = c.querySelector('textarea.ans-box'), r = c.querySelector('[data-do="ins"][data-s="\u221a"]');
+    if (box) { box.value = 'ab'; box.setSelectionRange(1, 1); } if (r) r.click(); const x = learnRows_().find(x => learnAsk_(x) && /math/i.test(x.subject || ''));
+    const num = x ? learnMathsAid_(Object.assign({}, x, { [learnAsk_(x).key]: '12.5' }), 't').attrs.inputmode : ''; return { v: box ? box.value : '', num }; });
+  if (aid.v !== 'a\u221ab') bad.push('Learn: the \u221a pill did not put \u221a at the cursor: ' + JSON.stringify(aid.v));
+  if (aid.num !== 'decimal') bad.push('Learn: a number answer does not open the decimal keypad: ' + JSON.stringify(aid.num));
   bad.push(...kid.errors.map(e => 'signed in, page error: ' + e));
   await kid.close(); await SB.closeAll();
   bad.forEach(b => console.error('smoke: ' + b));
