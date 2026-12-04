@@ -7,7 +7,6 @@
    Every reader and writer goes through this file: allLessons_, lessonFind_, lessonPut_, allPlaces_, placesOf_, placePut_, routesOf_,
    routesPut_. The old place, each person's `lessons` cell, is read only by the move job (access-job-lessonsThings4Dec.gs), which copies,
    reads back and proves; the cells are never deleted. because: site.holds+should.once */
-const LESSON_KINDS = ['lesson', 'agreement', 'place'];
 /* THE IDS OF ONE AGREEMENT: its lesson's, prefixed. */
 const agreementIdOf_ = lessonId => 'A-' + S(lessonId);
 const jsonOr_ = (v, d) => { const x = thingJson_(v); return x === undefined ? d : x; };
@@ -15,9 +14,7 @@ const jsonOr_ = (v, d) => { const x = thingJson_(v); return x === undefined ? d 
 /* ---------- PURE: one lesson as its things rows, and back. Each value held once: nothing dropped, nothing added. */
 /* `ls` a lesson as the site uses it; `set` the ids of its set. [lessonCells, agreementCells?], each { id, kind, words, goal, set, time, fields }. */
 function lessonThingsPure_(ls, set) {
-  const o = Object.assign({}, ls), out = [];
-  const subject = o.subject, start = o.start, minutes = o.minutes, ag = o.agreement && typeof o.agreement === 'object' ? o.agreement : null;
-  ['subject', 'start', 'minutes', 'agreement'].forEach(k => { delete o[k]; });
+  const { subject, start, minutes, agreement, ...o } = ls, out = [], ag = agreement && typeof agreement === 'object' ? agreement : null;
   const time = {}; if (start !== undefined) time.start = start; if (minutes !== undefined) time.minutes = minutes;
   let a = null;
   if (ag) {
@@ -54,6 +51,8 @@ function placeJoinPure_(r) { const o = jsonOr_(r.fields, {}), w = thingJson_(r.w
 /* THE SAME, whatever the order of keys. */
 const sameDeepPure_ = (a, b) => { const c = v => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, c(v[k])]) : v); return JSON.stringify(c(a)) === JSON.stringify(c(b)); };
 
+/* THE KINDS THIS STORE HOLDS: those its writers make. */
+const LESSON_KINDS = lessonThingsPure_({ agreement: {} }, []).concat([placeThingPure_({})]).map(c => c.kind);
 /* ---------- WHERE THEY ARE READ: things once the move is proven (PROVEN_ of the job), the old cells until then. */
 const LESSONS_JOB = 'lessons-things-4dec';
 let LESSONS_THERE_ = null;
