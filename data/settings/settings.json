@@ -427,7 +427,8 @@
      "licence": "CC0 1.0",
      "data": {
        "data/settings/dialling-codes.json": "tools/gen.js",
-       "data/science/*.json": "tools/gen.js"
+       "data/science/*.json": "tools/gen.js",
+       "data/settings/words.*.json": "tools/gen.js"
      },
      "gen": {
        "data/settings/dialling-codes.json": {
@@ -464,6 +465,27 @@
          "codata": "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
          "objectives": "https://assets.publishing.service.gov.uk/media/5d35b71aed915d0d083f29b7/gcse-subject-level-conditions-and-requirements-for-combined-science.pdf",
          "says": "the sixty animals most written about in each class a primary curriculum names, their diet, each food animal or plant, habitats, the organs of each body system (Wikidata, CC0); the GCSE science assessment objectives (Ofqual, OGL v3.0); CODATA constants (NIST, public domain)"
+       },
+       "data/settings/words.*.json": {
+         "shape": "lexemes",
+         "every": "build",
+         "reads": [
+           "data/settings/words.json",
+           "data/settings/axioms.json"
+         ],
+         "endpoint": "https://query.wikidata.org/sparql",
+         "kaikki": "https://kaikki.org/dictionary/English/meaning/",
+         "because": "world:wikidata",
+         "batch": 80,
+         "items": {
+           "en": "Q1860",
+           "pt": "Q5146",
+           "es": "Q1321",
+           "fr": "Q150",
+           "de": "Q188",
+           "it": "Q652"
+         },
+         "says": "each site word and fact word in each language of words.json: the one word a Wikidata English lexeme of one sense names (P5972 lexeme or, for a noun, P5137 item), else the one word Wiktionary (kaikki.org, CC BY-SA) lists; a batch of 80 lemmas keeps a query under the service limit"
        }
      }
    },
