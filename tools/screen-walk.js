@@ -196,6 +196,7 @@ async function walkRole(role, brk) {
       const tried = {};
       for (const p of s.pills) {
         if (SKIP.has(p.do) || !p.label || (p.do === 'sign-me' && path.length)) continue;
+        if (p.v === '\u2217' && st.f.some(x => x.value === '\u2217')) continue; /* one Doesn't matter per path is walked: it now stands first, so the rest would crowd out real values */
         /* a row's pills are one kind of choice: the first few stand for the rest (their labels are all judged above) */
         /* ONE ROW HOLDS EVERY KIND OF CHOICE: the first of each kind is tapped at the top, and PER_ROW of the row below it (CI time does not grow) */
         tried[p.row] = (tried[p.row] || 0) + 1; if (tried[p.row] > (path.length ? 1 : PER_ROW)) continue;
@@ -226,6 +227,15 @@ async function walkRole(role, brk) {
         if (!/^(un|sign-un)/.test(p.do) && !st.me) q.push({ st: await state(), path: np });   /* an undo leads back: tapped, not walked */
       }
     }
+    /* EVERY KIND WALKED DOWN ITS FACETS (owner, 4 Dec: Library › Maths was never reached): from home, each kind's pill, then the first
+       real value of each next facet in turn, to DEPTH; the paths come from the data, none listed by hand. because: site.form */
+    await restore(Object.assign(await state(), { f: [], p: '', m: '' }));
+    const kinds = (await settle(pg, posts, true)).s.pills.filter(p => p.do === 'filter' && p.f === 'kindLabel' && !p.pressed).map(p => p.v);
+    for (const kv of kinds.slice(0, Number(process.env.WALK_KINDS || 99))) {
+      let st = Object.assign(await state(), { f: [{ field: 'kindLabel', value: kv }], p: '', m: '' }), path = [kv];
+      for (let d = 0; d < DEPTH; d++) { await restore(st); const { s } = await settle(pg, posts, true); judge(role, s, path, out); screens++;
+        const nx = s.pills.find(p => p.do === 'filter' && !p.pressed && p.v !== '\u2217' && p.f !== 'kindLabel'); if (!nx) break;
+        st = Object.assign({}, st, { f: st.f.concat({ field: nx.f, value: nx.v }) }); path = path.concat(nx.label); } }
   } catch (e) { out.push('walk: ' + role + ' stopped: ' + String(e.message || e).split('\n')[0]); }
   finally { await pg.close(); }
   return { role, screens, out: [...new Set(out)] };
@@ -542,6 +552,7 @@ const BREAKS = [
   { name: 'a unit said as a key', kind: 'raw', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <span class="pill">Size gb: 1.90</span>'); }; } },
   { name: 'a second "@f." root', kind: 'mark', role: 'guest', js: () => { const was = paint; paint = (...a) => { was(...a); const t = document.querySelector('#topbar .logo'); if (t) t.hidden = false, t.classList.remove('hidden'); }; } },
   { name: 'a pill that repeats the site\'s name', kind: 'mark', js: () => { const was = paint; paint = (...a) => { was(...a); const b = document.querySelector('#s-stuff [data-do="filter"]'); if (b) b.textContent = '@family GCSE Foundation, ' + b.textContent; }; } },
+  { name: 'two facets in the next row', kind: 'facet', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff [data-do="filter"]'); if (r) r.insertAdjacentHTML('afterend', ' <button data-do="filter" data-f="zz" data-v="a">Zz</button>'); }; paint(); } },
   { name: 'a dead pill', kind: 'dead', js: () => { const was = paint; paint = (...a) => { was(...a); const r = document.querySelector('#s-stuff .chips'); if (r) r.insertAdjacentHTML('beforeend', ' <button type="button">Nothing</button>'); }; } },
 ];
 

@@ -5,6 +5,7 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 4 Dec: Library › Maths and Questions › English Literature showed several facet rows, "Does not matter" in odd places, level and key stage both, a lone "Does not matter", papers named with board, level and date; "why is this still happening": one facet row only (screen_ refuses a second), one "Does not matter" first, one Level facet (a key stage said as its exam), no facet under 2 values, a paper pill "Paper 1" then its title; screen-walk walks every kind down its facets.
 - [ ] 4 Dec: jobs quicker and truer: (1) checks on the live data's shape, no person in it (tools/shape.js, shape.yml, checks.yml real-shape); (2) PRs run only the checks their changes reach; (3) after a deploy, the screens walked on live data; (4) one job brief (docs/job-brief.md).
 - [ ] 4 Dec (asked more than once): the general rules in axioms.json leave no reader a choice: every word defined down to the roots (closed vocabulary), each rule one yes/no predicate in code with a break and a near-miss; owner-only values listed, not guessed.
 - [ ] 4 Dec: "Everybody's day starts at 00:00" (local time): axioms persons gains "Every person's day has 00:00, where they are, as its first time."; the 05:00 start goes from settings.json keeperDay (parts only); day parts 00–08, 08–16, 16–24, the night the first (tools/keeper-day.js --prove catches any other start). Replaces 3 Dec's 05:00.

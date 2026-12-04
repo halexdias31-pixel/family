@@ -19,6 +19,21 @@ const E = { pills: [], heads: [], said: [], fewest: [], form: [], icons: [], mar
 const S = o => Object.assign({}, E, o);
 
 const RULES = {
+  /* because: site.form+should.still — ONE FACET (owner, 4 Dec, Library › Maths, Questions › English Literature): the next choices are one
+     facet's values, its one Doesn't matter first, two real values or more */
+  'site.facet': {
+    screen(s) {
+      const out = [], nx = s.pills.filter(p => p.do === 'filter' && !p.pressed), fields = new Set(nx.map(p => p.f)), anys = nx.filter(p => p.v === '\u2217');
+      if (fields.size > 1) out.push('facet: next choices of ' + fields.size + ' facets (' + [...fields].join(', ') + ')');
+      if (anys.length > 1 || (anys.length && nx[0] !== anys[0])) out.push('facet: "Does not matter" not once and first');
+      if (nx.length && nx.length - anys.length < 2 && !fields.has('kindLabel')) out.push('facet: a facet with fewer than 2 real values');
+      return out;
+    },
+    breaks: [[S({ pills: [{ do: 'filter', f: 'level', v: 'GCSE' }, { do: 'filter', f: 'topic', v: 'Algebra' }] })],
+      [S({ pills: [{ do: 'filter', f: 'level', v: 'GCSE' }, { do: 'filter', f: 'level', v: 'SATs' }, { do: 'filter', f: 'level', v: '\u2217' }] })],
+      [S({ pills: [{ do: 'filter', f: 'level', v: '\u2217' }, { do: 'filter', f: 'level', v: 'GCSE' }] })]],
+    near: [[S({ pills: [{ do: 'filter', f: 'level', v: '\u2217' }, { do: 'filter', f: 'level', v: 'GCSE' }, { do: 'filter', f: 'level', v: 'SATs' }] })]],
+  },
   /* because: should.word — each word, time and number in one sense only: a thing's own word, each thing one name, nothing said raw */
   'should.word': {
     screen(s) {
