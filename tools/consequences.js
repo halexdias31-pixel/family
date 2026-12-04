@@ -158,7 +158,7 @@ const C = {
     F('dkDid_(learnKeyOf_(Y))');
     return sent.length !== 3 || sent[2].key !== ky || sent[2].verdict !== 'back' || F('!!LEARN.tried[learnKeyOf_(Y)]') || /aria-pressed="true"[^>]*>Yy/.test(F('dkListPart_([X, Y])')) ? 'tapping a filled task does not take it back' : ''; },
   /* should (every choice is about the things themselves): one person's own list (a kind with `list.order`) is never split by a facet (js/shell.js paint `listed`). */
-  'docket-no-facet': () => /listed = items\.length > 0 && items\.every\(dkListed_\), f = items\.length > 1 && !listed/.test(rd('js/shell.js')) ? '' : 'js/shell.js may ask a facet over the Docket',
+  'docket-no-facet': () => /listed = \(items\.length > 0 && items\.every\(dkListed_\)\) \|\| \(!items\.length && ownListChosen_\(\)\), f = items\.length > 1 && !listed/.test(rd('js/shell.js')) ? '' : 'js/shell.js may ask a facet over the Docket',
   'learn-seed': () => { const vm = require('vm'), sentItems = [], fe = { document: { addEventListener() {} }, console: { log() {}, warn() {}, error() {} },
       api: b => { sentItems.push(...JSON.parse(JSON.stringify(b.items || []))); return Promise.resolve({}); } };
     vm.createContext(fe); const F = c => vm.runInContext(c, fe);
@@ -196,7 +196,7 @@ const C = {
     if (!/data-do="sign-undigit"[^>]*>•<\/button> <span class="pill wait">/.test(r) || /aria-busy/.test(r)) return 'js/sign.js: the PIN being checked is not one waiting pill last on the path';
     fail(new Error('x')); return /sign-unreached/.test(c.row().join(' ')) ? '' : 'js/sign.js: a failed sign-in request is not said in words'; },
   /* persons (few at once): answering a question, sign-in is the one word, the facts' own "name". */
-  'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\)\) return '<p class="sign-row"><button type="button" data-do="sign-restart">' \+ W_\('name'\) \+ '<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than the one word "name" while a question is answered',
+  'sign-one-word': () => /answering && !SIGN\.step && !SIGN\.open\) return '<p class="sign-row"><button type="button" data-do="sign-restart">' \+ W_\('name'\) \+ '<\/button>/.test(rd('js/sign.js')) ? '' : 'js/sign.js signRow_ shows more than the one word "name" while a question is answered',
   /* persons (choose within what carers allow): a carer sets the child's allowance — the one action, gated to a grown-up who is the child's
      accepted parent, kept in the child's own `allows` cell (the only place it is). */
   'carer-sets-allows': () => { const a = JSON.parse(rd('data/settings/kinds-posts/actions.json')).find(x => x.name === 'childAllows');
@@ -241,7 +241,7 @@ const C = {
   'stage-from-name': () => { const N = require('./english-words.js').stageNums(['KS3', 'GCSE', 'KS1', 'KS2']), want = { KS1: 1, KS2: 2, KS3: 3, GCSE: 4 };
     return JSON.stringify(N) === JSON.stringify(Object.assign({}, ...Object.keys(N).map(k => ({ [k]: want[k] })))) ? '' : 'tools/english-words.js stageNums numbers KS3, GCSE, KS1, KS2 as ' + JSON.stringify(N) + ', not by name and the next after the highest'; },
   'allows-pills': () => { const s = noComments(rd('js/shell.js'));
-    return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\[allowsPart_\(\), signRow_\(false\)\]/.test(s)
+    return /const allowsPart_ = [\s\S]*?<button type="button" data-do="allow"/.test(s) && /allow: el => allowSet_\(el\)/.test(s) && /\[mine \? '' : allowsPart_\(\), USER && !SIGN\.me \? '' : signRow_\(false\)\]/.test(s)
       && /STUFF\.filters\.map\(f => \(\{ field: f\.field, value: f\.value \}\)\)/.test(s) ? '' : "js/shell.js no longer offers a carer Find's choices as pill buttons for a child's allowance"; },
   /* should (those who teach a person see only what serves the teaching): the teacher's role, derived (tools/lib/roles-derive.js, fact `teacher`), is
      run through the backend's own builders in the vm. items.gs: of every kind staff may see, a row naming their student, they are sent only fields
@@ -304,11 +304,11 @@ const C = {
       if (got !== n || o !== on) out.push(JSON.stringify(c) + ': ' + got + ' parts since start, part ' + o + '; want ' + n + ', ' + on); });
     dkCycleSet_({}); return out.join('; '); })()`),
   /* holds (3 Dec: each thing a person chooses, says they did, or no more wants is one more record; no record is taken away but when the law
-     says it must be): the places in backend/ that take a row away (delRow, deleteRow(s)), outside the self-expiring migration jobs, may only
+     says it must be): the places in backend/ that take a row away (delRow, deleteRow(s)), outside the self-expiring migration jobs and their runner (access-migrate.gs), may only
      fall against main, until each is a record kept with its time (the law's erasure, people.gs, the one that stays). */
   'no-delete-grows': () => { const cp = require('child_process'), re = /\bdelRow\(|\.deleteRows?\(/g, n = s => (noComments(s).match(re) || []).length;
-    const here = ls('backend', /\.gs$/).filter(p => !/access-job-/.test(p)).reduce((t, p) => t + n(rd(p)), 0);
-    let main = here; try { main = cp.execSync('git ls-tree --name-only origin/main backend/', { cwd: ROOT }).toString().split('\n').filter(p => /\.gs$/.test(p) && !/access-job-/.test(p))
+    const here = ls('backend', /\.gs$/).filter(p => !/access-job-|access-migrate/.test(p)).reduce((t, p) => t + n(rd(p)), 0);
+    let main = here; try { main = cp.execSync('git ls-tree --name-only origin/main backend/', { cwd: ROOT }).toString().split('\n').filter(p => /\.gs$/.test(p) && !/access-job-|access-migrate/.test(p))
       .reduce((t, p) => t + n(cp.execSync('git show origin/main:' + p, { cwd: ROOT }).toString()), 0); } catch (e) { /* no main here: no ratchet */ }
     return here > main ? here + ' places take a row away, main has ' + main + ': keep it as a record with its time instead' : ''; },
   'readings-per-block': () => VM().$(`(() => { dkCycleSet_({ cycle: ['06:00', '12:00', '18:00'] });

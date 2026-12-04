@@ -26,12 +26,20 @@ function bookingInboxRun_() {
   const t = read(TAB.people), ss = t.sheet && t.sheet.getParent();
   if (!ss) return 'no ledger'; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
   let ib = ss.getSheetByName(BOOKING_INBOX_TAB);
-  if (!ib) { ib = ss.insertSheet(BOOKING_INBOX_TAB); ib.getRange(1, 1, 1, BOOKING_INBOX_COLS.length).setValues([BOOKING_INBOX_COLS]); return 'tab made'; } // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
-  const n = ib.getLastRow() - 1;
-  if (n < 1) return 'nothing to do'; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
-  let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
-  if (H.indexOf('result') < 0) { ib.getRange(1, H.length + 1).setValue('result'); H = H.concat(['result']); }
-  const col = k => H.indexOf(k), rows = ib.getRange(2, 1, n, H.length).getValues(); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
+  /* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox things (store-things.gs inboxThings_), each by the one run. */
+  const out = [];
+  if (ib && ib.getLastRow() > 1) {
+    let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
+    if (H.indexOf('result') < 0) { ib.getRange(1, H.length + 1).setValue('result'); H = H.concat(['result']); }
+    const rows = ib.getRange(2, 1, ib.getLastRow() - 1, H.length).getValues(); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
+    out.push(bookingInboxFrom_(t, ss, { H: H, rows: rows, mark: (i, r, v) => { const at = bookingInboxAt_(ib, H.length, r); if (at > 0) ib.getRange(at, H.indexOf('result') + 1).setValue(v); } }));
+  }
+  const th = inboxThings_('booking');
+  if (th.rows.length) out.push(bookingInboxFrom_(t, ss, th));
+  return out.length ? out.join('; ') : 'nothing to do'; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
+}
+function bookingInboxFrom_(t, ss, src) {
+  const H = src.H, col = k => H.indexOf(k), rows = src.rows;
   const cell = (r, k) => (col(k) < 0 ? '' : r[col(k)]);
   const me = t.rows.find(r => isOwner_(r));
   if (!me) throw new Error('no owner found'); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
@@ -64,12 +72,12 @@ function bookingInboxRun_() {
     }
     /* A REFUSED ROW KEEPS ITS CELLS (3 Dec): the reason goes beside them, on the row that still holds them now (another run may have moved or
        taken rows since this one read them); no such row, nothing is written. because: should.safe (it can be fixed and tried again) */
-    if (why.length) { said.push('row ' + (i + 2) + ': ' + why.join('; ')); const at = bookingInboxAt_(ib, H.length, r); if (at > 0 && col('result') >= 0) ib.getRange(at, col('result') + 1).setValue(why.join('; ')); return; }
+    if (why.length) { said.push('row ' + (i + 2) + ': ' + why.join('; ')); src.mark(i, r, why.join('; ')); return; }
     done.push(i);
     const bk = ss.getSheetByName(BOOKING_INBOX_BACKUP) || ss.insertSheet(BOOKING_INBOX_BACKUP);
     bk.appendRow([new Date()].concat(r.map(S)).concat([S(out.lesson && out.lesson.id)]));
   });
-  done.map(i => rows[i]).forEach(r => { const at = bookingInboxAt_(ib, H.length, r); if (at > 0) ib.getRange(at, col('result') + 1).setValue(INBOX_DONE); }); // every record kept: a done row is marked done. because: site.holds
+  done.forEach(i => src.mark(i, rows[i], INBOX_DONE)); // every record kept: a done row is marked done. because: site.holds
   return done.length + ' row(s) done' + (said.length ? '; refused and left: ' + said.join(' / ') : ''); /* because: persons (the keeper reads what the inbox did) */
 }
 /* THE SHEET ROW THAT HOLDS `r`'s cells NOW (its first nine, the booking's), or 0: rows are found by what they hold, never by where they were. */

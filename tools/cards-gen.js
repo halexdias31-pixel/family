@@ -179,7 +179,7 @@ function grab(src, name, file) {
   return out.join('\n');
 }
 /* THE LISTS A FORM OFFERS, FROM THEIR SOURCES (owner, 30 Nov: no hand-typed option rows): subjects from the specifications the boards publish
-   (data/specs.json, derived by tools/country-papers.js), exam boards from those same specifications, boroughs from the official list
+   (data/specs.json, derived by tools/gen.js, shape regulator-chain), exam boards from those same specifications, boroughs from the official list
    (data/settings/london-boroughs.json). Days and hours are computed in the backend (AVAIL_DAYS, AVAIL_HOURS). */
 function optionParts() {
   const specs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/specs.json'), 'utf8'));
@@ -208,7 +208,7 @@ function sharedInto(file) {
   j.school = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/isced.json'), 'utf8')).school;
   /* AND WHAT EACH ROLE IS SENT (tools/kinds.js servesOf, derived from `should` and the kinds' ends): roles.serves, never typed. */
   { const KJ = SD.json('data/settings/kinds.json').kinds, KD = require('./kinds.js'); j.roles.serves = KD.servesOf(KJ, KD.endsOf(KJ).end, j.roles); }
-  /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/term-dates.js. */
+  /* AND THE MAINSTREAM TERM DATES (owner, 2 Dec): data/settings/term-dates.json, read from the councils' pages by tools/gen.js (its card, world:gov-uk). */
   { const f = path.join(ROOT, 'data/settings/term-dates.json'); if (fs.existsSync(f)) j.termDates = JSON.parse(fs.readFileSync(f, 'utf8')); }
   /* AND THE KEEPER'S DAY PARTS (owner, 3 Dec; because: keeper): derived from settings.json keeperDay { first, parts } by tools/keeper-day.js, never typed. */
   j.keeperDay = require('./keeper-day.js').derive(j.keeperDay);

@@ -6,7 +6,7 @@
    place built from place/address/room (Online carries the Meet link found in `notes`), `paid` the booking's paid tick. The backup tab first
    (every session row, once), read back. A row already moved (a lesson `fromSession` it) is skipped, so a re-run is a no-op; a row the shape
    refuses is named and the job throws (retried) once the rest are kept. The session rows stay. */
-const SESS_LESSONS_BACKUP = 'backup_sessions_lessons_29nov', SESS_LESSONS_FROM = '2026-11-30';
+const SESS_LESSONS_FROM = '2026-11-30';
 const SESS_DAY_ = { mo: 'MO', tu: 'TU', we: 'WE', th: 'TH', fr: 'FR', sa: 'SA', su: 'SU' };
 function sessHm_(v) {
   if (v instanceof Date) return ('0' + v.getHours()).slice(-2) + ':' + ('0' + v.getMinutes()).slice(-2);

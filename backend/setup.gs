@@ -859,11 +859,13 @@ function autoMigrate_() {
         out.ran.push({ id: m.id, what: m.what, result: result });
         if (m.retry) props.setProperty('MIGRATED_' + m.id, new Date().toISOString());
         if (m.proof) props.setProperty('PROVEN_' + m.id, new Date().toISOString());
+        recordJob_(m.id, 'migrated', typeof result === 'string' ? result : JSON.stringify(result));
         props.deleteProperty('TRIED_' + m.id);
         props.deleteProperty('FAILED_' + m.id);
       } catch (err) {
         /* THE WORDS OF THE ERROR, for the Setup card on You (361) — "it failed" gives the owner nothing to tell anyone. */
         props.setProperty('FAILED_' + m.id, String((err && err.message) || err).slice(0, PROP_CHARS));
+        if (!seen['FAILED_' + m.id]) recordJob_(m.id, 'failed', String((err && err.message) || err)); /* once, when it first fails */
         /* WHEN IT LAST FAILED, so the next request does not immediately try again. Cleared on
            success below, so a job that starts working stops being paced. */
         props.setProperty('TRIED_' + m.id, String(Date.now()));
@@ -919,9 +921,8 @@ function backupsExpire_() {
     if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
     props.setProperty('VERIFIED_' + m.id, new Date().toISOString());
   });
-  const old = Date.now() - SHARED_SETTINGS.safety.keepDays * DAY_MS_;
   let ss = null;
-  MIGRATIONS.filter(m => (m.backups || []).length && all['VERIFIED_' + m.id] && Date.parse(all['VERIFIED_' + m.id]) < old).forEach(m => {
+  MIGRATIONS.filter(m => (m.backups || []).length && all['VERIFIED_' + m.id] && Date.parse(all['VERIFIED_' + m.id]) < Date.now() - (m.expires || SHARED_SETTINGS.safety.keepDays) * DAY_MS_).forEach(m => {
     ss = ss || read(TAB.people).sheet.getParent();
     m.backups.forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
   });

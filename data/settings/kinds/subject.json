@@ -1,7 +1,7 @@
 {
  "is": "thing",
  "cardFields": {"tiles": "book-with:book:Book", "notes": "drawn from its spec (cardKind_, master template)", "icon": "book"},
- "source": "payload (Ledger people/pricing)",
+ "source": "world:dfe card data/things/subject.json (tools/gen.js, shape things); its prices and tutors from the Ledger (people/pricing)",
  "loader": "subjectRows() -> find-aloud.js",
  "find": {
   "label": "subjects",

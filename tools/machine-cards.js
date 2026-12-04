@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* @step fast — data/machine/cards.json (the minted cards, read from the Ledger by the deploy) -> data/questions.json: each new paper's rows appended */
-/* @family. — tools/machine-cards.js NEW PAPERS REACH THE SITE BY THEMSELVES (L11). tools/paper-parse.js --words mints the cards of a crawled
+/* @family. — tools/machine-cards.js NEW PAPERS REACH THE SITE BY THEMSELVES (L11). tools/gen.js (shape paper-pdfs) --words mints the cards of a crawled
    paper no row holds yet (its document row and one row a part, by the one id scheme) and sends them with their words to the Ledger, their
    source (backend/library-machine.gs). The deploy and the papers run (.github/workflows/pages.yml, papers.yml) read them back from it
    (`?cards=machine`) to data/machine/cards.json (git-ignored) before this step. A row is added only when its id is new and its paper holds

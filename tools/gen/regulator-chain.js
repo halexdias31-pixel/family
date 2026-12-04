@@ -1,4 +1,4 @@
-/* @family. — tools/country-papers.js COUNTRY → PAPERS, MECHANICAL (L11, owner 30 Nov: "adding a country is the one base fact; everything
+/* @family. — tools/gen/regulator-chain.js (shape of tools/gen.js; was tools/country-papers.js) COUNTRY → PAPERS, MECHANICAL (L11, owner 30 Nov: "adding a country is the one base fact; everything
    else derives"). The one base fact is a line of data/settings/countries.json (a country and the two public registers that speak for it);
    every stage after it is read from those registers and the boards' own pages, never typed:
      1. SPECS   the government's subject-content documents (England: the DfE's gov.uk collections whose title ends "subject content",
@@ -13,7 +13,7 @@
    in .cache/country-papers/ (git-ignored) so a re-run is the same bytes; --fresh fetches again. Usage: node tools/country-papers.js england because: world:dfe */
 'use strict';
 const fs = require('fs'), path = require('path'), https = require('https'), crypto = require('crypto');
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 const CACHE = path.join(ROOT, '.cache', 'country-papers');
 const FRESH = process.argv.includes('--fresh');
 const COUNTRY = process.argv.slice(2).find(a => !a.startsWith('--')) || 'england';
@@ -83,7 +83,7 @@ async function quals(c, docs) {
 
 /* ---------- 3. PAPERS: each board's own pages ---------- */
 async function papers(boards, q) {
-  const BP = require('./lib/board-papers.js'), seen = new Map();
+  const BP = require('../lib/board-papers.js'), seen = new Map();
   for (const b of Object.values(boards)) {
     const subjects = new Set(q.filter(x => x.board === b.regulator && x.spec_page).map(x => x.spec_page));
     const specs = new Map();
@@ -132,5 +132,6 @@ async function main() {
   }
   console.log('country-papers ' + COUNTRY + ': ' + docs.length + ' subject documents, ' + q.length + ' qualifications from ' + new Set(q.map(x => x.board)).size + ' boards (' + unpaired + ' with no subject document named alike); ' + p.length + ' papers and mark schemes from the boards\' own pages');
 }
-if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { subjectOf, qualSubject, alike };
+/* A SHAPE OF tools/gen.js: its card's `args` (and any given after the file on gen.js's line) are this reader's own words, as process.argv. */
+const shape_ = async () => { await main(); return null; };
+module.exports = Object.assign(shape_, { subjectOf, qualSubject, alike });

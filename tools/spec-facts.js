@@ -81,7 +81,7 @@ function build() {
     const qs = byUnit[u].map(k => ({ k })), esc = k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     F.push(form('fx-unit-' + slug, qs, 'What is the SI unit of {w0}?', r => [r.k], () => keys, () => near, qs.map(r => '^(?=.*(?:\\bunits?\\b|measur|calculat|equation|quantit|relationship|\\bsi\\b))(?=.*\\b' + esc(r.k) + '\\b)')));
   });
-  /* THE LIVING THINGS (classes, diets, habitats, organs) AND THE CONSTANTS (data/science/*.json, fetched from Wikidata and CODATA by tools/fetch-science.js) */
+  /* THE LIVING THINGS (classes, diets, habitats, organs) AND THE CONSTANTS (data/science/*.json, fetched from Wikidata and CODATA by tools/gen.js, its card world:wikidata) */
   const latin = n => /^[A-Z][a-z]+ [a-z]+$/.test(n) || /^[A-Z][a-z]+$/.test(n) && /(idae|inae|us|um)$/.test(n);   /* a scientific name, not a child's word */
   const T = f => { try { return J('data/science/' + f + '.json').rows; } catch (e) { return []; } };
   const AN = T('animals').filter(r => !/[|'’]/.test(r.name) && /^[A-Za-z][A-Za-z -]+$/.test(r.name) && !latin(r.name)).slice(0, 300), CL = [...new Set(AN.map(r => r.class))].sort();
