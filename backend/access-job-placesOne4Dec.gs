@@ -1,8 +1,8 @@
 /* ONE RECORD PER PLACE (owner, 4 Dec): place things of one name (the venues' V-series and the lessons' PL-series: two Online, two
    Battersea Reach Business Centre) become one, the venue's id kept; every lesson, and every Docket or lessons cell, that names a gone
-   id names the kept one; then the gone rows go. Waits until lessons and venues are read from things (both moves proven). A migrate_ job
+   id names the kept one; then the gone rows go. Waits until lessons and venues are read from things and the week's lessons are written (all three jobs proven). A migrate_ job
    (access-migrate.gs): the old cells in its backup tab first; a re-run a no-op. because: should.once+should.safe */
-const placesMoved_ = () => { try { const p = PropertiesService.getScriptProperties(); return !!(p.getProperty('PROVEN_lessons-things-4dec') && p.getProperty('PROVEN_venues-places-4dec')); } catch (e) { return false; } };
+const placesMoved_ = () => { try { const p = PropertiesService.getScriptProperties(); return !!(p.getProperty('PROVEN_lessons-things-4dec') && p.getProperty('PROVEN_venues-places-4dec') && p.getProperty('PROVEN_week-schedule-4dec')); } catch (e) { return false; } };
 /* { gone id: kept id } for every place thing whose name another place thing has; the venue's (else the first) kept. */
 function placesSamePure_(rows) {
   const by = {}, map = {};
@@ -16,7 +16,7 @@ function placesSamePure_(rows) {
 /* a cell's text with every quoted gone id made the kept one. */
 function placesRepointPure_(text, map) { let s = S(text); Object.keys(map).forEach(g => { s = s.split('"' + g + '"').join('"' + map[g] + '"'); }); return s; }
 function proofPlacesOne_() {
-  if (!placesMoved_()) return 'waiting until lessons-things-4dec and venues-places-4dec are proven';
+  if (!placesMoved_()) return 'waiting until lessons-things-4dec, venues-places-4dec and week-schedule-4dec are proven';
   clearCache();
   const img = storeImg_(TAB.things, LESSON_KINDS), same = Object.keys(placesSamePure_(img.rows)), ids = img.rows.filter(r => S(r.kind) === 'place').map(r => S(r.id));
   const lost = img.rows.filter(r => S(r.kind) === 'lesson').map(r => S(jsonOr_(r.fields, {}).placeId)).filter(p => p && ids.indexOf(p) < 0);
