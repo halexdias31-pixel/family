@@ -829,10 +829,10 @@ function isChild_(r) {
   return !!r && rankOf(r) === relRank_({ cared: true });
 }
 /* KNOWN TO BE AN ADULT (owner, 4 Dec; facts `persons`: an adult is not a child; `keeper`: no child is in the set of money): a date of birth
-   at or over the age the law where they are sets, or one who answers for the site, teaches, or is the payer in an agreement; and never one
+   at or over the age the law where they are sets, or one who answers for the site, teaches, looks after a child (a carer: the adults the law names), or is the payer in an agreement; and never one
    the relations make a child. Whose age is not known is not known to be an adult. Pure. because: keeper+persons */
 function provenAdultPure_(f) {
-  return !!f && !f.child && (f.adultAge === true || !!f.keeper || !!f.teaches || !!f.payer);
+  return !!f && !f.child && (f.adultAge === true || !!f.keeper || !!f.teaches || !!f.cares || !!f.payer);
 }
 /* THE PAYERS OF EVERY AGREEMENT, once per run. because: keeper */
 let PAYERS_ = null;
@@ -849,7 +849,7 @@ function moneyBarred_(r) {
   if (!r) return true;
   const rel = relationsOf_(r);
   return isChild_(r) || !provenAdultPure_({ child: rel.cared, adultAge: rel.adultAge, keeper: rel.keeper || whoMay_(r, 'admin'),
-    teaches: rel.teaches || hasRole(r, 'tutor'), payer: !!payerIds_()[S(r.person_id)] });
+    teaches: rel.teaches || hasRole(r, 'tutor'), cares: rel.cares, payer: !!payerIds_()[S(r.person_id)] });
 }
 
 /* THE FIRST NAME, or the handle when the row has none (a hand-typed row with only a surname must not

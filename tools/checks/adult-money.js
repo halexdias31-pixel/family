@@ -1,6 +1,6 @@
 /* @family. — tools/checks/adult-money.js NO PRICE TO ONE NOT KNOWN TO BE AN ADULT (owner, 4 Dec; facts `persons`: a child is under the age
    the law where they are sets; `keeper`: no child is in the set of money). Whose age is unknown is kept out of money's set until known to be an
-   adult: a date of birth at or over that age, or answering for the site, teaching, or paying in an agreement (provenAdultPure_). One who
+   adult: a date of birth at or over that age, or answering for the site, teaching, looking after a child (a carer: the adults the law names), or paying in an agreement (provenAdultPure_). One who
    signed up as learning is kept a child by the fact `said_child` (register) until a date of birth says otherwise (relOfRow_). Run in the
    backend as it runs (tools/lib/backend-vm.js), every person shape below: none without proven adulthood is ever sent a price
    (moneyBarred_ → kidPricesOff_, itemHidden_, agreementSet_). Each break is planted and must be caught. because: keeper+persons */
@@ -15,11 +15,12 @@ const PEOPLE = [
   ['said child, then payer', { person_id: 'P5', role: 'person', email: 'd@x.invalid', said_child: 'yes' }, true, false],
   ['born 18+', { person_id: 'P6', role: 'person', email: 'e@x.invalid', date_of_birth: '1980-01-01' }, false, true],
   ['said child, born 18+', { person_id: 'P7', role: 'person', email: 'f@x.invalid', said_child: 'yes', date_of_birth: '1980-01-01' }, false, true],
-  ['a payer', { person_id: 'P8', role: 'person', email: 'h@x.invalid' }, true, true]];
+  ['a payer', { person_id: 'P8', role: 'person', email: 'h@x.invalid' }, true, true],
+  ['a carer of a child, not yet paying', { person_id: 'P9', role: 'person', email: 'i@x.invalid' }, false, true]];
 function faults(text, plant) {
   B = B || require('../lib/backend-vm.js').load();
   const out = [], proven = plant && plant.proven || B.$('provenAdultPure_');
-  if (proven({}) || proven({ child: true, adultAge: true }) || !proven({ adultAge: true }) || !proven({ payer: true }) || !proven({ teaches: true }))
+  if (proven({}) || proven({ child: true, adultAge: true }) || !proven({ adultAge: true }) || !proven({ payer: true }) || !proven({ teaches: true }) || !proven({ cares: true }))
     out.push('provenAdultPure_: an unknown age or a child counts as an adult, or a known adult does not');
   const signin = plant && plant.signin != null ? plant.signin : text('backend/post-signin.gs');
   if (!/asParent \? \{\} : \{ said_child: 'yes' \}/.test(signin)) out.push('post-signin.gs: register does not keep a self-declared child as the fact said_child');
@@ -33,7 +34,7 @@ function faults(text, plant) {
   if (plant && plant.proven) return out;
   /* each person shape, run: barred exactly when not known to be an adult. */
   const got = B.$(`(() => { const ps = ${JSON.stringify(PEOPLE)}, bad = [];
-    findPerson = (e, id) => (ps.find(p => p[1].person_id === id) || [])[1] || null; acceptedParents = () => []; acceptedChildren = () => [];
+    findPerson = (e, id) => (ps.find(p => p[1].person_id === id) || [])[1] || null; acceptedParents = () => []; acceptedChildren = id => id === 'P9' ? [{ person_id: 'P4' }] : [];
     read = () => ({ rows: [{ person_id: 'PAY', lessons: JSON.stringify({ lessons: ps.filter(p => p[2]).map(p => ({ payerId: p[1].person_id })) }) }] });
     ps.forEach(p => { if (moneyBarred_(p[1]) === p[3]) bad.push(p[0] + (p[3] ? ': kept from money' : ': may be sent a price')); });
     return bad; })()`);
@@ -43,6 +44,7 @@ module.exports = {
   run: (text, tracked, plant) => faults(text, plant),
   breaks: [
     { what: 'unknown age counts as adult', proven: f => !f.child },
+    { what: 'a carer is not known to be an adult', proven: f => !!f && !f.child && (f.adultAge === true || !!f.keeper || !!f.teaches || !!f.payer) },
     { what: 'sign-up forgets a self-declared child', signin: 'x' },
     { what: 'said_child ignored', rel: 'moneyUnproven_()' },
     { what: 'proof ignores money', rel: "age !== null ? age < adultAge_(row.country) : norm(row && row.said_child) === 'yes'" },
