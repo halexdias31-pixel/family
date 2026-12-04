@@ -17,8 +17,6 @@ function libPractical_(r) {
     /* ---------- THE KIT, AS A NAME AND A QUANTITY § */
     equipment: kitParse_(libS(r.equipment)),
     steps: libS(r.steps).split('|').map(s => s.trim()).filter(Boolean),
-    /* THE SHOP JOIN, BY ID, AND NOTHING READS IT YET. § */
-    itemIds: libS(r.item_ids),
     notes: libS(r.notes),
     order: libS(r.sort_order) === '' ? null : libN(r.sort_order),
 
@@ -83,7 +81,7 @@ function libraryExtras_(d, extra) {
   libExtrasBoxing_(d, extra);
   return d;
 }
-/* Cheat sheet, practicals and projects: one block of libraryExtras_, reading only `d` and `extra`. */
+/* Cheat sheet and practicals: one block of libraryExtras_, reading only `d` and `extra`. */
 function libExtrasSheets_(d, extra) {
   /* the cheat sheet's components ------------------------------------------------------------ BLANK IS NOT ZERO and three states are not two. § */
   if (extra.cheatsheet && extra.cheatsheet.length) {
@@ -115,17 +113,6 @@ function libExtrasSheets_(d, extra) {
       out.push(libPractical_(r));
     });
     d.practicals = out;
-  }
-
-  /* the projects ----------------------------------------------------------------------------- THE PRACTICALS' MAPPING, CUT TO WHAT A PROJECT HAS. § */
-  if (extra.projects && extra.projects.length) {
-    const out = [];
-    extra.projects.forEach(r => {
-      const id = libS(r.project_id).trim();
-      if (!id || !libOn(r.active)) return;
-      out.push(libProject_(r));
-    });
-    d.projects = out;
   }
 }
 /* The textbooks: one block of libraryExtras_, reading only `d` and `extra`. */
@@ -168,7 +155,7 @@ function libExtrasBooks_(d, extra) {
       }) }));
   }
 }
-/* Inserts, portraits, timelines and the history database: one block of libraryExtras_, reading only `d` and `extra`. */
+/* Inserts and the history database: one block of libraryExtras_, reading only `d` and `extra`. */
 function libExtrasData_(d, extra) {
   /* the inserts ---------------------------------------------------------------------------- ONE ROW EACH, read whole (455). */
   if (extra.inserts && extra.inserts.length) {
@@ -191,9 +178,7 @@ function libExtrasData_(d, extra) {
   }
 
   /* the history database ------------------------------------------------------------------- (459) every cell a string, the years numbers or null, an event's scene (`px`) its list of lines; a row needs its id. */
-  /* EVERY PERSON'S PIXEL PORTRAIT (batch D, tools/people_pix.py) and the TIMELINES (batch F, tools/timelines.py: events by id). */
   if (extra.specs && extra.specs.length) d.specs = extra.specs.filter(r => r && r.id && r.url && Array.isArray(r.sections));
-  if (extra.portraits && extra.portraits.length) d.portraits = extra.portraits.filter(r => r && r.id && Array.isArray(r.px)); if (extra.timelines && extra.timelines.length) d.timelines = extra.timelines.filter(r => r && r.id && Array.isArray(r.events));
   HIST_DB.forEach(t => {
     if (!extra[t.file] || !extra[t.file].length) return;
     d[t.file] = extra[t.file].filter(r => r && libS(r.id).trim()).map(r => {
