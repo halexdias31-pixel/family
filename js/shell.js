@@ -193,8 +193,8 @@ const cardParts_ = (x, pics) => { const P = learnForm_(x).parts || {}, B = P.bef
    share (a paper's id is its paper's name; a question carries no name of its own); else the value as it is. Chosen chips alike. because: word:word (the site uses each word in one sense only) */
 const chipName_ = (all, f, v) => { if (f.field === 'kindLabel' || !fieldMachine_(f.field, v)) return v; /* the kind row says kinds only, and a value that is already words (a subject) is itself, never one record's name standing for it (Greek is not 'Paper 1: Listening'). because: should.word */ const ns = chipNames_(all, f.field).get(v) || [];
   return ns.length === 1 ? chosenOff_(ns[0]) : v; };
-/* A PILL DOES NOT SAY AGAIN WHAT THE PATH SAYS (screen-walk mark: "Biology Paper 2" under Biology): a chosen value that begins a name is left off it. because: should.now */
-const chosenOff_ = n => STUFF.filters.reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
+/* A PILL DOES NOT SAY AGAIN WHAT THE PATH SAYS (screen-walk mark: "Biology Paper 2" under Biology): a chosen subject that begins a name is left off it. because: should.now */
+const chosenOff_ = n => STUFF.filters.filter(f => f.field === 'subject').reduce((a, f) => (a.indexOf(f.value + ' ') === 0 && a.length > f.value.length + 1 ? a.slice(f.value.length + 1) : a), String(n));
 /* EACH VALUE'S PROPER NAMES, read once per list and field (one pass, not one per pill: a row of three thousand papers). because: persons (noticing takes time) */
 const CHIP_NAMES_ = new WeakMap();
 const chipNames_ = (all, field) => { const by = CHIP_NAMES_.get(all) || CHIP_NAMES_.set(all, new Map()).get(all); if (by.has(field)) return by.get(field);

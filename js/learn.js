@@ -7,7 +7,7 @@ const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: 
 const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name === name);
-const learnGet_ = f => Promise.resolve().then(() => get_(f + (window.LOAD ? '?t=' + window.LOAD : ''))).catch(() => null); /* a loader that throws (a page closing) is a file that did not come */ /* the one loader (store.js get_). (pills) because: site.form */
+const learnGet_ = f => get_(f + (window.LOAD ? '?t=' + window.LOAD : '')); /* the one loader (store.js get_). (pills) because: site.form */
 /* THE INDEX AND THE BOOKS, once a visit. because: should.now (fetched once: a person needs it once) */
 function learnLoad_() {
   const f = libOf_('question').slices;

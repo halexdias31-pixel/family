@@ -103,7 +103,7 @@ async function walk(brk) {
       STUFF.filters = []; paint(); return out; });
     missed.forEach(k => bad.push('kind ' + k + ' is not reached from the first row'));
     return { bad, seen };
-  } finally { await pg.close(); }
+  } finally { await pg.evaluate(() => { paint = () => {}; }).catch(() => {}); await new Promise(r => setTimeout(r, 1500)); await pg.close(); } /* a slice still coming paints nothing once the walk is done (as the funnel route does) */
 }
 
 async function run(argv = process.argv.slice(2)) {
