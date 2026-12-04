@@ -46,7 +46,7 @@ function remOf(v, d = 0) {
 }
 const huge = v => { const r = remOf(v.split(/\s+/)[0]); return r > 4; };
 const shapedOne = r => r.decls.some(d => d.p === 'border-radius' && !d.ok);
-function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
+function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead = f => fs.readFileSync(path.join(ROOT, f), 'utf8')) {
   READ = read; TOK = null;
   const found = [];
   const files = fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).sort();
@@ -208,8 +208,14 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) {
     if (d.p === 'content' && !/^(none|normal|''|"")$/.test(d.v)) say(r, 'an icon', d); }));
   if (all.some(r => /(^|,)\s*pre\b/.test(r.sel) && r.decls.some(d => d.p === 'white-space' && /pre-wrap/.test(d.v))) === false) say({ file: 'css/', line: 0, sel: 'pre' }, 'sideways scroll', { p: 'white-space', v: 'pre lines do not wrap' });
   files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } if (/@font-face/.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) say({ file: 'css/' + f, line: 0, sel: '@font-face' }, 'a second face', null); });
-  let html = ''; try { html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); } catch (e) {}
-  if (html && !/class="pill logo"><svg [^>]*><title>@f\.<\/title>/.test(html)) say({ file: 'index.html', line: 0, sel: '#topbar' }, 'the mark not a pill', null);
+  let html = ''; try { html = rootRead('index.html'); } catch (e) {}
+  if (html && !/class="pill logo">@f\.</.test(html)) say({ file: 'index.html', line: 0, sel: '#topbar' }, 'the mark not a pill', null);
+  /* ONE FONT (owner, 4 Dec: no brand font): the page loads no typeface of its own, and the path's root pill is words, never a picture. because: site.form */
+  const bare = html.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  if (/as=["\\]*font|fonts\.(googleapis|gstatic)|@font-face|font-family|\.woff2?\b|\.[ot]tf\b/.test(bare)) say({ file: 'index.html', line: 0, sel: 'font' }, 'a second face', null);
+  let shell = ''; try { shell = rootRead('js/shell.js'); } catch (e) {}
+  const mark = (shell.match(/^const MARK_ = .*$/m) || [''])[0];
+  if (shell && (!mark || /html:|<svg|<img|innerHTML/.test(mark.replace(/\/\*.*$/, '')))) say({ file: 'js/shell.js', line: 0, sel: 'MARK_' }, 'a picture in a path pill', null);
   let words = ''; try { words = JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8')).words || {}); } catch (e) {}
   [['index.html', html.replace(/<!--[\s\S]*?-->/g, '')], ['data/settings/words.json', words]].forEach(([f, t]) => (t.match(new RegExp(ICON.source, 'gu')) || []).forEach(c => say({ file: f, line: 0, sel: '' }, 'an icon', { p: 'mark', v: c })));
   return found;
@@ -288,6 +294,12 @@ if (require.main === module && process.argv.includes('--prove')) {
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });
   { const a = looks(), b = looks(f => base(f) + (f === '010-tokens.css' ? '\n:root { --extra: 1px; }\n' : '')); const got = b.tokens > a.tokens && b.rules > a.rules;
     console.log((got ? 'caught   ' : 'MISSED   ') + 'more looks'); if (!got) process.exitCode = 1; }
+  /* ONE FONT, SEEN: a typeface loaded by the page, or a picture in the path's root pill, must be named. */
+  const ROOTP = { 'a second face': ['index.html', h => h.replace('</head>', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat"></head>')],
+    'a picture in a path pill': ['js/shell.js', t => t.replace(/^const MARK_ = .*$/m, "const MARK_ = () => pill_('mark', { on: true, html: '<svg></svg>' });")] };
+  Object.keys(ROOTP).forEach(k => { const [file, plant] = ROOTP[k]; const rr = f => { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); return f === file ? plant(t) : t; };
+    const clean = !check(base, f => fs.readFileSync(path.join(ROOT, f), 'utf8')).some(x => x.rule === k), got = check(base, rr).some(x => x.rule === k);
+    console.log((got && clean ? 'caught   ' : 'MISSED   ') + k + ' (page)'); if (!(got && clean)) process.exitCode = 1; });
   const JSP = { 'not a tap': "el.addEventListener('contextmenu', f);", 'a second feedback': "alert('saved');" };
   Object.keys(JSP).forEach(k => { const got = reveals(f => (f === 'js/sign.js' ? JSP[k] + '\n' : '') + fs.readFileSync(path.join(ROOT, f), 'utf8')).some(x => x.sel === k);
     console.log((got ? 'caught   ' : 'MISSED   ') + k); if (!got) process.exitCode = 1; });

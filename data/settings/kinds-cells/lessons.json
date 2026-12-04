@@ -23,6 +23,15 @@
    "payer",
    "admin",
    "tutor"
+  ],
+  "cancel": [
+   "payer",
+   "admin",
+   "tutor"
+  ],
+  "end": [
+   "payer",
+   "admin"
   ]
  },
  "groups": {

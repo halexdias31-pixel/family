@@ -74,8 +74,6 @@ function run() {
   let html = fs.readFileSync(ix, 'utf8');
   [['favicon', 'favicon.png'], ['favicon-ios', 'icon-180.png']].forEach(([id, f]) => {
     html = html.replace(new RegExp('(<link[^>]*id="' + id + '"[^>]*href=")[^"]*(")'), '$1' + f + '?v=' + hash(f) + '$2'); });
-  /* THE PATH'S ROOT PILL holds the same mark, inline, so it takes the pill's colour (fill="currentColor"); shell.js MARK_ reads it from here; one line high, as its own size (the pill's words are a line). */
-  html = html.replace(/(<span class="pill logo">)[\s\S]*?(<\/span>)/, '$1' + svg.trim().replace(/^<svg /, '<svg style="width: auto; height: var(--pill-line)" ') + '$2');
   fs.writeFileSync(ix, html);
   console.log('app-icons: ' + MADE.map(x => x[0]).join(', ') + ' from mark.svg on ' + bg.hex);
 }
