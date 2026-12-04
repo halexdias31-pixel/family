@@ -20,7 +20,7 @@ const nameKid_ = p => {
 /* ONE PERSON NAME (owner, 4 Dec): the first name, or the handle when there is no name; never mixed, never a surname. because: should (one word, one sense)+persons */
 function fmtName_(person) {
   const p = person && typeof person === 'object' ? person : { name: person };
-  const h = String(p.handle || '').trim().replace(/^@/, ''); /* a handle is written without "@" (owner, 4 Dec) */
+  const h = String(p.handle || '').trim().replace(/^@/, ''); /* a handle is written without "@" because: should */
   const full = nameBesideHandle_(String(p.first_name || p.firstName || p.name || p.title || '').trim(), p.handle);
   const w = full.split(/\s+/).filter(Boolean);
   if (!w.length) return h;
