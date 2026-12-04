@@ -225,7 +225,7 @@ function offUnit(v) {
 }
 /* NOTHING OPENS IN PLACE (should, 2 Dec: the site changes what it shows only as what follows from a person's choice): every change on screen is a
    choice that narrows the view, as a chip does, so no <details>/<summary>, no fold or toggle state, and no rule that shows a thing on hover.
-   css/*.css, js/*.js and index.html are read; any finding fails, with no baseline. because: should.true (the site derives all that follows from the facts; a change after which it does not is not made) */
+   css/*.css, js/*.js and index.html are read; any finding fails, with no baseline. because: should.once (the site derives all that follows from the facts; a change after which it does not is not made) */
 const REVEAL_JS = [
   /* TAPS ONLY (owner, 4 Dec): every act is a tap on a pill; no long-press, swipe, drag, double tap or hover (the drawing surface's pen is a place to make marks in, learn.js). because: site.form */
   [/addEventListener\(\s*'(contextmenu|touchstart|touchmove|touchend|dragstart|drag|drop|dblclick|mouseover|mouseenter|mouseleave|mouseout|wheel)'|\bdraggable=|\bswipe/i, 'not a tap'],

@@ -4,8 +4,9 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 
 ## Owner asked (log)
-- [ ] 4 Dec: one way to draw anything, and the render structure (nineteen patches, see Patches to unify).
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 4 Dec: one way to draw anything and the render structure (one maker of pills, layout, looks and words; one render): PR #1378; the facts folded by the reformat.
+- [ ] 4 Dec: reformat the brute facts for uniformity: same five facts in order, every patch folded into few general rules, one sentence per rule in a fixed set of kinds of saying (_shapes), each exact number in the keeper's settings; rules read one way (should.oneway); one fact per pill; no redundant words in a pill. A: axioms.json; tools/fact-shapes.js; tags should.auto/true → should.once, site.cards/lists/web → site.holds.
 - [ ] 4 Dec: three more approved: one gap (one fixed gap between every pill, sideways and down; the two "@f." pills touching and big gaps before rows are bugs); one page width (a phone's column on every screen); one line height (one-line pills one height, longer ones grow by whole lines). Not approved: width-hug, no-blank-lines. A: site.form patches; css; css-rules `a second gap`, `a second page width`, `a second line height`.
 - [ ] 4 Dec: six visual rules approved: taps only; one alignment (left); one feedback (the tap fills, the reply pill says the rest); one scroll, the path pinned at the top; plain words (no bold; italics only for titles and transliterations); dark only. Not approved: one pill width, the empty look. A: site.form patches; css/020-base.css; tools/css-rules.js six rules with --prove plants.
 - [ ] 4 Dec: "the visuals don't feel uniform. Why is writing my name in a rectangle when it could be a pill like everything else? The answer boxes could be pills." Add each visual rule to the facts as a patch now, unify later. A: one pill rule (css/020-base.css) draws choices, every typing place, the words read and figures; css-rules `not the one pill`.
@@ -107,53 +108,8 @@ One line per owner request, in his words, dated; ticked [x] only when live, with
 - [ ] 2 Dec: no limits on photos, jobs, library cards, favourite links, submissions or answers per post, answer text; a bound only where the world forces one, cited (a Sheets cell's 50,000 characters, limits.cellMax). Done: library cards, favourite links, per-post counts, answer text (= cellMax). Photos and jobs done too: each is one cell (`photos`, `jobs`), no numbered columns left (checked 2 Dec). Open: qualifications, still numbered fields qual_1..20 (backend/constants.gs QUAL_MAX).
 - [x] 2 Dec (refinement, each word in one sense only): fact words pinned to Wikidata senses whose gloss fits: site = website (L1127-S1), keeper = webmaster (L330377-S1). Reworded with pinned base words: base `end` became `goal` (L4097-S3, "desired result or outcome"; `should` and `persons` say "for a goal"); `persons` drops `fingertip` ("The part of the body a person touches with covers a certain area") and `different` ("not the same as what is around it"; "languages, not all the same one"); `should` drops `steps` ("makes only the things it needs, and has a person do only the things it needs"); `term-dates` drops `term` ("each part of a year in which children are taught"). Meaning unchanged. Open: `see` (L185-S1) has no Portuguese link on Wikidata, so it shows in English in pt until Wikidata gains one.
 
-## Visual patches to unify
-- 4 Dec, site.form: the area next to each pill, in a row and between rows, the same everywhere (one gap).
-- 4 Dec, site.form: the site as wide as on a phone, on any screen (one page width).
-- 4 Dec, site.form: every one-line pill the same height, longer ones by whole lines (one line height).
-- 4 Dec, site.form: a pill is chosen only by touching it once (taps only).
-- 4 Dec, site.form: each pill and row has its first marks at the left (one alignment).
-- 4 Dec, site.form: choosing fills the pill at once, nothing else; what came of it is said in one pill (one feedback).
-- 4 Dec, site.form: while the site shows more of itself, the chosen pills stay seen, no other (one scroll, the path pinned).
-- 4 Dec, site.form: every word in marks of one kind, but a title or a transliteration (plain words).
-- 4 Dec, site.form: every person sees the site the same, the area outside pills dark (dark only).
-- 4 Dec, site.form: a place a person makes marks in is a pill as large as their marks need; marks made to help a person know a thing are in a pill (css/020-base.css one pill rule; tools/css-rules.js `not the one pill`).
-
-- 4 Dec, site.form (visual sweep): a pill keeps its shape when its words grow (--pill is half a one-line pill: round ends at 390 and 1280; tools/css-rules.js `a second pill end`); each number in a pill has as large an area as every other (tabular figures in the one pill rule; `a second figure width`).
-## Patches to unify (4 Dec, every decision in the facts)
-- keeper: anyone not known to be an adult is not in the set of money; carers are adults.
-- site: each Docket item its own task and pill; typed parts entered by picking; repeat every N day parts; a list shows its next item; one task order (time, then the person's order); the keeper in every lesson's set; the Docket pill always in the row.
-- site: "doesn't matter" in every facet row; no animation or sound; one way to show a name; "…" the only loading look; Enter sends, no autocorrect; a paragraph per pill; no "new" badges or counts, one order per row.
-- site: every answer typed in the one pill (choices by their letter/number/name); marks as "2 of 3" then the mark scheme; answers reached only through the learner.
-- site: the screen a pure function of address and data, redrawn whole, shown only when loaded (no layout shift); offline shows the last screen read-only; one site version, switching on the next tap.
-- 4 Dec, site.form, render patches to unify (owner-approved, nineteen):
-  1. one maker of pills (view.js pill_; tools/checks/one-pill.js)
-  2. one screen layout: path, one row, the thing's parts (view.js screen_; tools/checks/one-screen.js)
-  3. one set of looks: CSS cut to the one pill rule and 20 tokens (tools/css-rules.js `more tokens`)
-  4. no dead looks: unused selectors, classes and markup gone
-  5. one maker of words (view.js say_; tools/checks/one-text.js)
-  6. one whole redraw per tap, after what it needs is in
-  7. the screen a pure function of path and data (make and own settings in the address)
-  8. load before showing: the path and the waiting pill only, until ready
-  9. no layout shift: nothing moves or resizes but on a choice
-  10. one copy of the data on the device (store.js keep_)
-  11. one ask per screen (load asks a person's own rows with the payload, one draw)
-  12. one error path: the screen stays, the reply pill says why
-  13. offline the same way: the last loaded screen, read only, the reply pill says offline; no Reconnecting bar
-  14. one version at a time: a new one switches in on the next tap, never mid-act
-  15. one loader (store.js get_; tools/checks/one-loader.js)
-  16. one number style: figures only, money with its sign, marks as 2 of 3
-  17. one order of a thing's parts: words, fields, own parts, last part
-  18. one reply per action, cleared on the next tap
-  19. nothing here is no words: an empty result is the path alone
-  20. a thing is one pill: its words and filled fields as lines inside it; details of one kind joined by " · ", a new line between kinds
-  21. done fills the whole thing's pill
-  22. one first row for everyone, less only what their set excludes (no role asked by the screen)
-  23. no help text anywhere (no titles or tooltips)
-  24. guests use the same screens, their taps not kept
-  25. one picture size: every image or figure the column's width at its own shape
-  (parts as things, a question's parts and sub-parts as their own pills and facet values: left to the path/question job)
-
+## Patches to unify
+None: all folded into the general rules of site.holds, site.form and keeper by the 4 Dec reformat (each rule in one of the kinds of saying in axioms.json `_shapes`; tools/fact-shapes.js).
 
 ## OPEN, in order (children's experience first)
 1. ~~Essays say "marked by your tutor"~~ DONE PR 828.

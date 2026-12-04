@@ -46,6 +46,7 @@ function learnRows_() {
 }
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
+const learnSlice_ = i => { const f = LEARN.index.slices[i].file; return learnGet_(f).then(d => d || learnGet_(f)).then(d => { LEARN.slices[i] = d || { rows: [] }; return LEARN.slices[i]; }); };
 /* THE SLICES THE CARDS LEFT IN VIEW NEED, fetched once they fit in the largest one's bytes (never more at once than one slice). because: should.now */
 function learnWant_(items) {
   const ix = LEARN.index;
@@ -53,7 +54,9 @@ function learnWant_(items) {
   const want = [...new Set(items.map(x => ix.at[x.paper_id]).filter(i => i != null))].filter(i => !LEARN.slices[i]);
   const big = Math.max(0, ...(ix.slices || []).map(s => s.bytes)), sum = want.reduce((a, i) => a + ix.slices[i].bytes, 0);
   if (!want.length || sum > big) return;
-  want.forEach(i => { LEARN.slices[i] = { rows: [], coming: true }; learnGet_(ix.slices[i].file).then(d => { LEARN.slices[i] = d || { rows: [] }; paint(); }); });
+  /* A SLICE THAT DID NOT COME IS NOT AN EMPTY SLICE (CI: "no question of Politics opens"; a phone on a bad network: a topic with no questions):
+     asked once more, then taken as empty, so a person sees the things there are. because: should.now */
+  want.forEach(i => { LEARN.slices[i] = { rows: [], coming: true }; learnSlice_(i).then(() => paint()); });
 }
 /* NOTHING MOVES UNLESS THEY CHOSE IT (owner, 3 Dec: a past paper appeared, then went): while a slice the cards in view need, or the words of
    the cards to be shown, are still coming, what follows the chips waits, so it is drawn once, whole, in place. because: should.still */
@@ -297,7 +300,7 @@ function learnForget_(t) {
 }
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
    (js/shared-time.js dkReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
-   chosen. A plan not on the person's record, a plan read to the end and a passage whose words the site lacks each say so. because: persons+should.true */
+   chosen. A plan not on the person's record, a plan read to the end and a passage whose words the site lacks each say so. because: persons+should.once */
 const DK_TEXT = {};
 const dkCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
   try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
@@ -311,7 +314,7 @@ function dkChapterOf_(file, c) {
   return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(dkWords_).join(' ') : '' };
 }
 /* A READING TASK'S TEXT (owner, 3 Dec: a task has no parts): each passage its tracks give for the block now, its place then its words, in one
-   text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.true */
+   text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.once */
 function dkReadText_(x) {
   if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return '';
   const cell = dkCellOf_(); dkCycleSet_(cell);

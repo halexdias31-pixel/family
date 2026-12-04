@@ -3,7 +3,7 @@
 /* @family. — tools/string-count.js THE WORDS NOT YET MADE FROM THE FACTS. A string is a quoted literal (or a template's text, or index.html's
    text between tags) holding a word of two or more letters next to another word, or one capitalised word: a sentence someone typed rather
    than a name taken from its source (the facts' own words, data names, proper names). Comments are skipped. MAX is the count on main; the
-   build fails above it, and a PR that lowers the count lowers MAX in the same change. because: should.auto */
+   build fails above it, and a PR that lowers the count lowers MAX in the same change. because: should.once */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');

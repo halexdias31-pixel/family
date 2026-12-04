@@ -278,4 +278,4 @@ async function libraryExtraAsk_(names) {
   return out;
 }
 
-/* THE REST IS js/library-*.js, one reason to change each (rows, words, disk). because: should.auto */
+/* THE REST IS js/library-*.js, one reason to change each (rows, words, disk). because: should.once */
