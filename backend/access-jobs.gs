@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OWNER'S WEEK (owner, 4 Dec): each weekly lesson set as he said it on its own record, two new places, his Sunday task, one lesson ended, two names capitalised. */
+  { id: 'week-schedule-4dec', proof: () => proofWeekSchedule_(), backups: ['backup_week_schedule_4dec'], retry: true,
+    what: "the owner's week as he said it: each weekly lesson's day, time, length, place and tutor on its own record, the new places, his Sunday 09:30 task, the ending weekday lesson's last day (Fri 4 Dec), two names with their capital (the old values in backup first)",
+    change: () => weekScheduleJob_() },
   /* LESSONS, PLACES AND AGREEMENTS ARE THINGS (owner, 4 Dec): every lessons cell's lessons, agreements and places copied into things, read back and proven; only then read there (cells kept). */
   { id: 'lessons-things-4dec', proof: () => proofLessonsThings_(), backups: ['backup_lessons_things_4dec'], retry: true,
     what: "every lesson, its agreement and every kept place copied from the people's lessons cells into things and proven the same (the cells kept)",
