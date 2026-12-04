@@ -139,6 +139,7 @@
    "id"
   ],
   "nameTag": false,
+  "lines": ["question", "part", "marks"],
   "tagLook": "qcard-tags",
   "name": "qCardName_(row)",
   "tags": [

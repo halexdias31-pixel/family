@@ -170,7 +170,11 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && le
 /* EVERYTHING VISIBLE (owner, 4 Dec: "clicking on pills shouldn't open anything up"): every thing in view is drawn whole, its name, words, every
    field the viewer may see, its people, place, time and done state, and nothing on it opens, expands or moves the view; only the row's
    choices change the screen, and only ticking a task or typing an answer changes a thing. because: should.now+site.form */
-const card_ = (x, same, bare) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), f = cardFace_(x, same, hid), rest = cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
+/* A KIND THAT NAMES ITS CARD'S ONE LINE (kinds.json `card.lines`: a question's number and marks, owner 4 Dec): that line is its heading and
+   no other field is a line; the rest is the book-keeping of the library, never what a learner needs. because: should.now (fewest things) */
+const cardLines_ = x => (((KINDS_()[x.kind] || {}).card) || {}).lines;
+const card_ = (x, same, bare) => { const pics = cardPics_(x).filter(p => cardWords_(x).indexOf(p) === -1), hid = cardHides_(x).concat(pics, cardWords_(x)), L = cardLines_(x),
+  f = L ? { head: L.map(p => fieldPart_(p)(x, null, x.kind)).filter(Boolean).map(b => b.text).join(' \u00b7 '), when: [] } : cardFace_(x, same, hid), rest = L ? [] : cardRest_(x, hid, same).filter(b => b.text !== f.head), h = [say_(f.head)].concat(f.when.map(w => ' \u00b7 ' + pill_('time', { text: w }))).join('');
   /* ONE QUESTION ASKED (`bare`): its place, n / N, says which it is; no heading says it again. because: word:notice (a person can notice only a few things at once) */
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
      answer, or the pill that says it is done). because: site.form */
@@ -232,7 +236,7 @@ function paint() {
      card there, together, in order. No one-at-a-time stepping, no list. because: should.now+persons */
   /* A PAPER CHOSEN SHOWS ALL ITS QUESTIONS (owner, 4 Dec): with a paper chosen and only a question's place left to choose, every question of it
      is drawn whole under that row; choosing a number narrows to it. because: should.now */
-  const inPaper = !!f && /^(paperSection|qNumber|qPart|qSub|marks)$/.test(f.field) && STUFF.filters.some(x => x.field === 'paperId' && x.value !== ANY_);
+  const inPaper = !!f && /^(paperSection|qNumber|qPart|qSub|marks)$/.test(f.field) && new Set(items.map(x => x.paper_id).filter(v => v != null)).size === 1; /* one paper in view, however it was reached (a paper's name, a 5-a-day's day): its questions show. because: should.now */
   const cards = (f && !inPaper) || listed ? { some: [] } : rowOf_('cards', items, pickKey_, x => cardFace_(x, [], cardHides_(x)).head, cardShare_), shown = cards.some || [];
   learnWords_(shown);
   const coming = learnComing_(items, shown); /* because: should.now (show only what a person needs now; fewest things) */
