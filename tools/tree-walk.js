@@ -3,6 +3,7 @@
    the backend's answer), every menu Find asks is opened, choice by choice, a few levels down, and at each:
      - ONE ROW (site.form, owner 4 Dec): every next-choice chip stands in one row, in should's order of their ends (the first, in should's
        order, of the ends of the cards it keeps), and no chip is of no end (persons: a thing belongs with the end it was made for);
+     - nothing chosen, each own list (the Docket) is a chip even with no rows (owner, 4 Dec);
      - nothing chosen, every end is a chip, said by the end's name (shell.js endName_), a fact word, never a kind's alone (should names the ends);
      - no chip and no card heading shows an id (should: proper names);
      - no two sibling chips, and no two cards in view, say the same name (should: proper names; each must differ to be chosen);
@@ -25,6 +26,7 @@ const BREAKS = [
   { name: 'rows unsorted', init: () => { window.__sort = Array.prototype.sort; Array.prototype.sort = function () { return this; }; } },
   { name: 'the chips out of should\'s order', init: () => { const was = nextRows_; nextRows_ = (...a) => was(...a).reverse(); } },
   { name: 'a second row of next choices', init: () => { const was = nextRows_; nextRows_ = (...a) => { const l = was(...a); return l.slice(0, 2).concat(ROW_END_, l.slice(2)); }; } },
+  { name: 'an empty own list not offered', init: () => { const was = ownLists_; ownLists_ = () => (STUFF.filters.length ? was() : []); } },
   { name: 'a kind with no end', init: () => { const k = Object.keys(ITEM_KINDS.endOf || {}).find(k => stuffItemsBuild_().some(x => x.kind === k)); delete ITEM_KINDS.endOf[k]; } },
 ];
 
@@ -42,7 +44,8 @@ async function walk(brk) {
         /* EACH CHIP'S END: the first, in should's order, of the cards it keeps (a chip that adds a value: of the cards holding it) */
         const endsOf = new Map(), endOfChip = b => { const k = spellKey_(b.dataset.v);
           if (!endsOf.has(b.dataset.f)) { const f = facetDef_(b.dataset.f); endsOf.set(b.dataset.f, [answerEnds_(items, f).at, answerEnds_(kept_(all, b.dataset.f), f).at]); }
-          const [here, more] = endsOf.get(b.dataset.f), e = here.has(k) ? here.get(k) : more.get(k); return e === undefined || e >= ends.length ? Infinity : e; };
+          const [here, more] = endsOf.get(b.dataset.f), own = b.dataset.f === 'kindLabel' && Object.keys(ITEM_KINDS.kinds || {}).find(n => kindSay_({ kind: n }) === b.dataset.v),
+            e = here.has(k) ? here.get(k) : more.has(k) ? more.get(k) : own ? endAt_({ kind: own }) : undefined; return e === undefined || e >= ends.length ? Infinity : e; };
         const rows = [...s.querySelectorAll('p.chips')].map(r => [...r.querySelectorAll('button[data-do="filter"]')]).filter(r => r.length)
           .map(r => r.map(b => ({ say: b.textContent.trim(), v: b.dataset.v, f: b.dataset.f, end: endOfChip(b) })));
         const chips = [].concat(...rows);
@@ -55,7 +58,7 @@ async function walk(brk) {
         let order = [];
         try { order = runs.filter(r => { const f = facetDef_(r.f), held = kept_(all, r.f), want = rowOf_(r.f, r.v, spellKey_, v => chipName_(all, f, v), shareOf_(f, held)).some;
           return want.join('\u0001') !== r.v.join('\u0001'); }).map(r => r.f); } finally { Array.prototype.sort = fake; }
-        return { rows, chips, heads, ends: endNames, endCount: new Set(all.map(x => (ITEM_KINDS.endOf || {})[x.kind]).filter(Boolean)).size, words, order }; }, path);
+        return { rows, chips, heads, own: Object.keys(ITEM_KINDS.kinds || {}).filter(k => (ITEM_KINDS.kinds[k].list || {}).order && sees_({ kind: k })).map(k => kindSay_({ kind: k })), ends: endNames, endCount: new Set(all.map(x => (ITEM_KINDS.endOf || {})[x.kind]).filter(Boolean)).size, words, order }; }, path);
     };
     const ID = /^[A-Z]{1,4}\d*-[A-Z0-9][A-Z0-9-]*$|^[a-z]+:[A-Za-z0-9-]+$/;
     const bad = [], seen = { menus: 0, cards: 0 };
@@ -72,6 +75,8 @@ async function walk(brk) {
       g.chips.forEach((c, i) => { if (c.end === Infinity) bad.push(at + ': a chip of no end: ' + c.say);
         else if (i && c.end < g.chips[i - 1].end) bad.push(at + ': "' + c.say + '" is after "' + g.chips[i - 1].say + '", against should\'s order'); });
       if (!path.length) {
+        /* A PERSON'S OWN LIST (the Docket) is a choice even with no rows (owner, 4 Dec). because: persons */
+        g.own.forEach(l => { if (!g.chips.some(c => c.say === l)) bad.push('nothing chosen: the own list ' + l + ' is not a choice'); });
         const endChips = g.chips.filter(c => c.f === 'kindEnd');
         if (endChips.length !== g.endCount) bad.push('nothing chosen: ' + endChips.length + ' end chips for ' + g.endCount + ' ends');
         endChips.forEach(c => { if (g.ends.indexOf(c.say) === -1) bad.push('nothing chosen: not an end: ' + c.say);

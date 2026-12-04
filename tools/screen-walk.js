@@ -154,13 +154,19 @@ function judge(role, s, path, out) {
 }
 
 /* the site's own loads still in hand (the library's queue and slice loads, questions in flight): not yet settled */
-const busy = () => !!((typeof LIB === 'object' && LIB && ((LIB.pending && LIB.pending.size) || LIB.timer)) || (typeof LEARN === 'object' && LEARN && ((LEARN.flying && LEARN.flying.size) || Object.values(LEARN.slices || {}).some(x => x && x.coming))) || (typeof LIBQ === 'object' && LIBQ && LIBQ.flying && LIBQ.flying.size));
+/* THE PAGE'S OWN WORK IN HAND: every short timer and every fetch it started, counted until it ends, so a walk waits for the work that
+   repaints (a row of three thousand pills repaints once for each answer that lands) and never reads the screen half way. */
+const WORK = () => { if (window.__walkWork) return; const W = window.__walkWork = { n: 0, t: new Set() }, st = window.setTimeout, ct = window.clearTimeout, f = window.fetch;
+  window.setTimeout = (fn, ms, ...a) => { if ((ms || 0) > 5000) return st(fn, ms, ...a); const id = st((...b) => { W.t.delete(id); return typeof fn === 'function' ? fn(...b) : undefined; }, ms, ...a); W.t.add(id); return id; };
+  window.clearTimeout = id => { W.t.delete(id); return ct(id); };
+  if (f) window.fetch = (...a) => { W.n++; return f(...a).finally(() => { st(() => { W.n--; }, 0); }); }; };
+const busy = () => !!((window.__walkWork && (window.__walkWork.n || window.__walkWork.t.size)) || (typeof LIB === 'object' && LIB && ((LIB.pending && LIB.pending.size) || LIB.timer)) || (typeof LEARN === 'object' && LEARN && ((LEARN.flying && LEARN.flying.size) || Object.values(LEARN.slices || {}).some(x => x && x.coming))) || (typeof LIBQ === 'object' && LIBQ && LIBQ.flying && LIBQ.flying.size));
 async function settle(pg, posts, quick) {
   /* every request answered and every repaint done (no DOM change for a breath), then a longer breath: a change after that moved untapped */
   const muts = () => pg.evaluate(() => window.__walkMuts || 0);
   if (!quick) { const t0 = Date.now(); let last = -1;
-    let quiet = 0; /* three quiet breaths in a row: a row of three thousand pills repaints for each answer that lands */
-    while (Date.now() - t0 < 40000) { await pg.waitForTimeout(120); const m = await muts(); if (m === last && !pg.pending() && !(await pg.evaluate(busy))) { if (++quiet >= 3) break; } else quiet = 0; last = m; }
+    let quiet = 0; /* two quiet breaths with no work in hand */
+    while (Date.now() - t0 < 40000) { await pg.waitForTimeout(120); const m = await muts(); if (m === last && !pg.pending() && !(await pg.evaluate(busy))) { if (++quiet >= 2) break; } else quiet = 0; last = m; }
     const m0 = await muts(); await pg.waitForTimeout(500); const s = await pg.evaluate(look); return { s, moved: (await muts()) !== m0 }; }
   return { s: await pg.evaluate(look), moved: false };
 }
@@ -171,7 +177,7 @@ async function walkRole(role, brk) {
     answer: q => { if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
   let screens = 0, taps = 0;
   try {
-    await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
+    await pg.evaluate(WORK); await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
     if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
     await pg.evaluate(() => { const b = document.getElementById('banner'); if (b) b.classList.add('hidden'); });
     const restore = st => pg.evaluate(st => { STUFF.filters.splice(0, STUFF.filters.length, ...st.f); STUFF.pick = st.p; STUFF.say = st.say; STUFF.make = st.m; SIGN.me = st.me; SIGN.step = st.step; paint(); }, st);
@@ -248,7 +254,7 @@ async function docketRoute(brk) {
     pg = await SB.open({ as: 'admin', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN,
       answer: q => { if (q && q.action === 'docketImport') return { success: true, todo: dkCell() }; if (q && q.action === 'lessons') return dkLesson(); if (q && q.action && !/^(load|getData|get)/.test(q.action)) posts.n++; return null; } });
     await pg.waitForFunction(() => stuffItemsBuild_().some(x => x.kind === 'docket'), null, { timeout: 15000, polling: 200 });
-    await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
+    await pg.evaluate(WORK); await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== 'data-walk').length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
     const notice = await pg.evaluate(() => SHARED_SETTINGS.noticeMs); /* the site's own fact (settings.json sources world:attention), read before any break */
     if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
     const dk = () => pg.evaluate(dkLook);
@@ -268,7 +274,9 @@ async function docketRoute(brk) {
       if (d.moulds.length > 1) bad('mould', 'the Docket pills are not one mould: ' + d.moulds.join(' / '));
       if (d.apart) bad('mould', d.apart + ' Docket pill(s) nested or grouped apart from the one row');
       if (d.card) bad('mould', 'a task opened as a card');
-      d.rows.forEach(r => { if (!name(r.label)) bad('label', '"' + r.label + '" is not the full text of a task, step or reading'); }); };
+      d.rows.forEach(r => { if (!name(r.label)) bad('label', '"' + r.label + '" is not the full text of a task, step or reading');
+        /* no words that change with the clock: a field's value is itself, never "from 18:00" or "in 2 hours" */
+        else if (r.label.split(' · ').slice(1).some(p => /^(from|until|since|in|at|by|due|starts?)\s/i.test(p))) bad('label', '"' + r.label + '" says when, in words that change with the clock'); }); };
     rules(s, d, []); if (moved) bad('still', 'the Docket changed with no tap');
     if (d.rows.length !== T.length) bad('mould', d.rows.length + ' pills in the row, not ' + T.length + ' (each task its own)');
     const tap = l => pg.evaluate(l => { const b = [...document.querySelectorAll('#s-stuff [data-do="dk-did"]')].find(b => { const t = b.textContent.trim(); return t === l || t.indexOf(l + ' · ') === 0; }); if (b) b.click(); return !!b; }, l);
@@ -355,7 +363,7 @@ async function questionRoute(brk) {
     pg = await SB.open({ as: 'child', answer: q => { if (q && q.action === 'item' && q.door === 'get') { const items = {};
     (q.ids || []).forEach(t => { items[t] = { html: '<p>What is two and two?</p>', lead: '<p>Count.</p>', answer: '4', accept: '4|four', choices: '3|4', choice_right: '4' }; }); return { success: true, items }; } return null; } });
     await pg.waitForFunction(() => LEARN.index && Array.isArray(LEARN.index.slices), null, { timeout: 20000, polling: 200 });
-    await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== "data-walk").length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
+    await pg.evaluate(WORK); await pg.evaluate(() => { window.__walkMuts = 0; new MutationObserver(l => { window.__walkMuts += l.filter(m => m.attributeName !== "data-walk").length; }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true }); });
     if (brk) await (typeof brk === "string" ? pg.evaluate(s => (0, eval)(s), brk) : pg.evaluate(brk));
     const subs = await pg.evaluate(() => [...new Set(LEARN.index.slices.map(x => x.subject))]);
     for (const sub of subs) {
