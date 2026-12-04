@@ -192,14 +192,13 @@ function paint() {
   const s = document.getElementById('s-stuff');
   if (!s) return;
   /* A PERSON'S OWN SETTINGS are the path [their handle]: nothing of Find stands beside it. because: site.form */
-  /* the keeper's settled way (data/settings/settings.json choices): choices:panes. because: keeper */
-  if (USER && SIGN.me) { s.innerHTML = oneRow_([MARK_, signRow_(false)]); return; }
-  /* SIGNED OUT, NOTHING CHOSEN: the path is the mark alone, the one row Guest and the name box (form: sign-in is the one path). because: site.form */
-  if (!USER && !SIGN.step && !STUFF.filters.length && !STUFF.pick) { learnLoad_(); learnSeed_(); s.innerHTML = oneRow_([MARK_, ROW_END_, signRow_(false)]); return; }
+  /* SIGNED OUT, NOTHING CHOSEN: the path is the mark alone, the one row Guest and the name box (form: sign-in is the one path). ONE SCREEN
+     (owner, 4 Dec): the door and a person's own settings are drawn by the one assignment below, never a page of their own. because: site.form */
+  const mine = !!(USER && SIGN.me), door = !USER && !SIGN.step && !STUFF.filters.length && !STUFF.pick;
   /* SIGNED OUT IS A GUEST: the questions and library show at once; only typing a PIN hides them. because: word:uses (the site helps each person who uses it) */
-  const asking = !USER && SIGN.step === 'pin';
+  const asking = (!USER && SIGN.step === 'pin') || mine;
   if (!asking) { learnLoad_(); learnSeed_(); }
-  const all = asking ? [] : stuffItemsBuild_(), items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(dkListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js dkListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
+  const all = asking || door ? [] : stuffItemsBuild_(), items = joinedOf_(kept_(all)), listed = (items.length > 0 && items.every(dkListed_)) || (!items.length && ownListChosen_()), f = items.length > 1 && !listed ? nextFacet(items) : null; /* one person's own list is one plain list, never split by a facet (learn.js dkListPart_). because: should.now */ /* the next menu while it still splits what is in view. because: should.now */
   learnWant_(items);
   /* ONLY THE FIRST QUESTION UNTIL ONE IS ANSWERED: before any choice the person sees the question alone, never records they did not ask for. because: word:notice (a person can notice only a few things at once) */
   /* THE PATH NARROWS, THE END SHOWS ALL (owner, 2 Dec): while a menu still splits what is in view, the menu alone; at the path's end every
@@ -213,20 +212,21 @@ function paint() {
   /* THE SITE'S MARK IS THE PATH'S ROOT (owner, 4 Dec: one path, form): the first pill of the path, never a row of its own. because: site.form */
   const logo = document.querySelector('#topbar .logo'); if (logo) logo.hidden = true;
   const dk = !picked && listed ? /^(<p class="chips" data-toggles>[\s\S]*?<\/p>)([\s\S]*)$/.exec(dkListPart_(items)) || ['', '', ''] : ['', '', ''];
+  /* the keeper's settled way (data/settings/settings.json choices): choices:panes. because: keeper */
   s.innerHTML = oneRow_([MARK_, guestPill_()]
     .concat(STUFF.filters.map((x, i) => '<button type="button" data-do="unfilter" data-i="' + i + '" aria-pressed="true">' + esc(chipName_(all, { field: x.field }, x.value)) + '</button>'))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form): the view is that one record and what follows from it. because: word:choice */
     .concat(picked ? ['<button type="button" data-do="unpick" aria-pressed="true">' + esc(STUFF.say || cardFace_(picked, [], cardHides_(picked)).head) + '</button>'] : [])
     /* THE PATH (form): what is chosen stands first, in the order chosen, then the waiting pill; the next choices are the row below. because: site.form */
-    .concat(signPath_() || [waitPill_()], ROW_END_)
+    .concat(mine ? [] : (signPath_() || [waitPill_()]).concat(ROW_END_))
     .concat(picked ? [card_(picked, [], false, true), ROW_END_] : [])
     /* THE NEXT CHOICE'S PILLS, after the chosen ones in the same row; no marks over them say what they are (form). because: site.form */
     /* ONE ROW OF NEXT CHOICES (owner, 4 Dec): every next choice, in should's order of their ends (view.js nextFacets), the person's own
        handle one of them; the row of pills has a next row only when it has no more area. because: site.form */
-    .concat(!picked ? nextRows_(all, items, f, listed) : []) /* the row stays while words are coming: nothing moves unless chosen. because: should.still */
-    .concat(USER && !SIGN.me ? [signRow_(false)] : [], ROW_END_)
+    .concat(!picked && !mine && !door ? nextRows_(all, items, f, listed) : []) /* the row stays while words are coming: nothing moves unless chosen. because: should.still */
+    .concat(USER && !SIGN.me ? [signRow_(false)] : [], mine ? [] : [ROW_END_])
     /* what is not a next choice (a guest signing in, a carer's allowing) stands after it. because: site.form */
-    .concat([allowsPart_(), USER && !SIGN.me ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]))
+    .concat([mine ? '' : allowsPart_(), USER && !SIGN.me ? '' : signRow_(false)].filter(Boolean).flatMap(x => [x, ROW_END_]))
     /* a kind's typed-in record (view.js newPart_), offered where its records are. because: persons */
     .concat(!picked && listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(picked || coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
