@@ -1,7 +1,8 @@
 /* @family. — tools/checks/one-format.js ONE SHAPE FOR A DAY, A TIME, A LENGTH OF TIME AND A RUN OF DAYS (owner, 4 Dec; settings.json
    choices.format): the shared formatter (js/shared-country.js) says each in one way, "Wed 9 Dec", "18:00", "120 min", "Wed 9 Dec – Fri 11 Dec",
    a count's word by the count; no other file formats a day or time itself (Intl.DateTimeFormat, toLocale*String) or picks a plural by hand.
-   Run in the backend as it runs (tools/lib/backend-vm.js, its fixed day in 2026); each break is planted and must be caught. because: site.form */
+   Run in the backend as it runs (tools/lib/backend-vm.js, its fixed day in 2026); each break is planted and must be caught.
+   because: site.form (every thing the site shows, said in one shape) */
 'use strict';
 let B;
 const SAYS = [['fmtDmy_("2026-12-09")', 'Wed 9 Dec'], ['fmtDmy_("2027-01-01")', 'Fri 1 Jan 2027'], ['fmtDmy_("09/12/2026")', 'Wed 9 Dec'],

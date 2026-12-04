@@ -94,7 +94,7 @@ const fmtDay_ = v => {
 };
 /* ONE DAY SHAPE (owner, 4 Dec; settings.json choices.format; because: site.form): a day is its weekday, day and month, "Wed 9 Dec", the year after only when it is not
    this year's, from a Date, ms, ISO or a day-first string. because: should.word+persons */
-const fmtDmy_ = v => {
+const fmtDmy_ = v => { /* choices:format */
   if (v instanceof Date || typeof v === 'number') {
     const d = new Date(v); if (isNaN(d)) return '';
     return fmtWhen_(d, Object.assign({ weekday: 'short', day: 'numeric', month: 'short' }, d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {})).replace(/,/g, '');
