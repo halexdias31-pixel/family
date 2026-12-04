@@ -21,8 +21,8 @@ const SAY_SEP_ = '|';
 const sayCase_ = s => { const w = s.split(' '), big = w.filter(x => /^[A-Za-z]{4,}$/.test(x));
   if (w.length < 3 || !big.length || big.some(x => !/^[A-Z]/.test(x)) || (typeof SUBJECTS === 'object' && SUBJECTS.list.indexOf(s) !== -1)) return s;
   return w.map((x, i) => i && /^[A-Z][a-z]+$/.test(x) && typeof PLAIN === 'object' && PLAIN.has(x.toLowerCase()) ? x.toLowerCase() : x).join(' '); };
-const sayTidy_ = s => sayCase_(String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ')
-  .replace(/\s*&\s*/g, ' and ').replace(/\s{2,}/g, ' '));
+const sayTidy_ = s => sayCase_(String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* because: site.form */
+  .replace(/\s*&\s*/g, ' and ').replace(/\s{2,}/g, ' ')); /* because: site.form */
 /* A LIST FIELD AS ITS LINES: each item one formatted line (newlines and the separator both end an item). */
 const sayLines_ = v => String(v == null ? '' : v).split(/\n+|\|/).map(t => t.trim()).filter(Boolean).map(sayTidy_);
 const say_ = v => esc(sayRaw_(v));
