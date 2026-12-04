@@ -44,7 +44,7 @@ function getReceipts_(p, askedBy_) {
   /* THEIR OWN, SO THEIR OWN NAME STAYS WHOLE IN THEM (342). */
   netViewerSet_(who);
   /* A RECEIPT IS NOTHING BUT MONEY, so a child is sent none (398). */
-  if (netViewerIsChild_()) return jsonOut({ version: BACKEND_VERSION, receipts: [] });
+  if (netViewerNoMoney_()) return jsonOut({ version: BACKEND_VERSION, receipts: [] });
   const mine = read(TAB.receipts).rows.filter(r =>
     (S(r.person_id) && S(r.person_id) === S(who.person_id))
     /* AN OLD ROW WITH NO person_id: its stored name, the one fallback left (owner, 12 Nov). */

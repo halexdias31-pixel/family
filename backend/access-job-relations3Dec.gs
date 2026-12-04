@@ -9,20 +9,25 @@ function relationsOf_(row) {
   return (id ? (REL_SEEN_[id] = relOfRow_(row, id, listed, age)) : relOfRow_(row, id, listed, age));
 }
 /* A CHILD (fact `persons`: under the age the law where they are says) is one a carer looks after, one who named a grown-up when signing
-   up, or one whose date of birth puts them under that age. */
+   up, or one whose date of birth puts them under that age, or, with no date of birth, one who said at sign-up they are learning (said_child). */
 function relOfRow_(row, id, listed, age) {
   return {
     keeper: !!S(row && row.email) && norm(S(row.email)) === norm(S((config() || {})[OWNER_EMAIL_KEY])),
     teaches: !!listed && listed !== norm(LISTED_PENDING),
     cares: !!id && acceptedChildren(id).length > 0,
-    cared: (!!id && acceptedParents(id).length > 0) || !!S(row && row.parent_email) || (age !== null && age < adultAge_(row.country)),
+    cared: (!!id && acceptedParents(id).length > 0) || !!S(row && row.parent_email) || (age !== null ? age < adultAge_(row.country) : norm(row && row.said_child) === 'yes'),
+    adultAge: age !== null && age >= adultAge_(row.country),
     signsIn: !!S(row && row.email)
   };
 }
 /* THE ROWS WHOSE RELATIONS AND ROLE CELL GIVE DIFFERENT RANKS, as `id: cell→relations`. because: should.true (all shown is true now: one person, one rank) */
 const relationsDiffer_ = () => read(TAB.people).rows.filter(r => S(r.person_id))
   .map(r => ({ id: S(r.person_id), was: rankOf(r), now: relRank_(relationsOf_(r)) })).filter(x => x.was !== x.now)
-  .map(x => x.id + ': ' + x.was + '→' + x.now);
+  .map(x => x.id + ': ' + x.was + '→' + x.now)
+  .concat(moneyUnproven_().map(id => id + ': in a set of money, not known to be an adult')); /* because: keeper+persons */
+/* THE IDS IN SOME LESSON'S SET OF MONEY WHO ARE NOT KNOWN TO BE ADULTS (owner, 4 Dec): none, or the switch would show one a price. because: keeper+persons */
+const moneyUnproven_ = () => [...new Set([].concat(...read(TAB.people).rows.map(r => [].concat(...lessonsOfRow_(r).map(ls => (ls.agreement && ls.agreement.set) || [])))).map(S))]
+  .filter(id => id && (p => !!p && moneyBarred_(p))(findPerson('', id)));
 
 /* THE ROLE CELL AS IT WAS WRITTEN, read only here and only until relations-same-3dec is proven (people.gs rolesOf); then never. A job file:
    it goes when the job is retired. because: should.true (the switch changes nobody's permissions) */
