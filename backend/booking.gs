@@ -267,7 +267,7 @@ function lessonOccurPure_(it, untilDay) {
     }
   }
   list(it.rdate).map(lsMin_).forEach(m => { if (m != null && (last == null || m <= last)) keep(m); });
-  return got.sort((a, b) => a - b).map(dkIso_);
+  return got.sort((a, b) => a - b).map(dkIso_); // because: world (occurrences in time order)
 }
 /* WHAT A BOOKING PAYS FOR (owner, 28 Nov: every week from the start date to the end date, no holiday skipped): every occurrence from the
    first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
