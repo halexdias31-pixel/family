@@ -9,7 +9,7 @@ function thingShapeTodo_() {
     if (!w || !sh || !sh.tab || sh.blob || sh.via || sh.to === 'events') return;
     let t; try { t = read(sh.tab); } catch (e) { return; }
     if (!t || !t.sheet || t.headers.indexOf(w) === -1) return;
-    t.rows.forEach(r => { if (!S(r[w])) out.push(k + ':' + (S(r[[].concat(sh.id)[0]]) || 'row ' + r._row)); });
+    t.rows.forEach(r => { if (!S(r[w])) out.push(k + ':' + (S(r[[].concat(sh.id)[0]]) || r._row)); });
   });
   return out;
 }
