@@ -24,7 +24,8 @@ const USAGE = `
              also writes the libImport_ file (lib-import-<time>.json) for the owner's Drive folder
 
   the other sources (data/settings/content.json sources: each a step list; the steps' shared parts are tools/lib/import.js)
-  node tools/content.js markscheme <ids file> <pdf dir> [--overrides f.json] [--apply]   cells → answers → words (AQA schemes)
+  node tools/content.js markscheme <ids file> <pdf dir> [--overrides f.json] [--apply]   cells → answers → words (each publisher's card in content.json publishers)
+  node tools/content.js machine [--budget n]                                new board papers: gen.js paper-pdfs --words, then machine-cards
   node tools/content.js keypack <lib-import.json> [--apply]                             validate → apply (a key pack onto the words)
   node tools/content.js insert                                                          sheets → write (tools/inserts.py's sheets)
   node tools/content.js picks [--apply]                                                 one answer format: each pick question's key as its letters, its working a note (tools/lib/pick-key.js)
@@ -255,7 +256,8 @@ function importInserts(list) {
   return { rows, map, slim, mine };
 }
 
-/* ---------- MARK SCHEMES: each AQA row's answer from its own cell (21 Nov; tools/aqa-ms-answers.js is the alias) ----------
+/* ---------- MARK SCHEMES: each row's answer from its own cell, as its publisher's card says (content.json publishers.<board>.schemes;
+   Mark 2, 15: one card per publisher, no tool of its own). AQA's was the first (21 Nov). ----------
    The AQA science rows imported 28 Oct took their `answer` from the scheme's text split at each question number's line; AQA prints
    that number in the vertical middle of its cell, so the split gave the top half of every cell to the question before it. This reads
    a row's answer from its cell as tools/aqa-ms-cells.py bounds it by the table's own rules, in the same "point | note; point" form. */
@@ -288,11 +290,13 @@ function flow(rows) {
 const MS = {
   cells(c) {
     c.out = []; c.miss = [];
+    const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/content.json'), 'utf8')).publishers || {};
+    const cards = Object.keys(P).filter(k => P[k] && P[k].schemes).map(k => Object.assign({ board: k }, P[k].schemes));
     for (const id of c.ids) {
-      const m = /^Q-AQA-(\w+)-(\d{4})-(\d\w)-(\d\d)(\d)$/.exec(id);
-      if (!m) { c.miss.push(id + ' (id not in the <spec>-<yymm>-<paper>-<qq><p> form)'); continue; }
+      const S = cards.find(x => new RegExp(x.id).test(id)), m = S && new RegExp(S.id).exec(id);
+      if (!m) { c.miss.push(id + ' (no publisher card in content.json publishers reads this id)'); continue; }
       if (c.overrides[id] != null) { c.out.push({ id, answer: c.overrides[id] }); continue; }
-      const f = path.join(c.pdfDir, m[1] + '-' + m[2] + '-' + m[3] + '.pdf'), q = m[4] + '.' + m[5];
+      const fill = t => t.replace(/\$(\d)/g, (_, n) => m[n]), f = path.join(c.pdfDir, fill(S.file)), q = fill(S.cell);
       if (!fs.existsSync(f)) { c.miss.push(id + ' (no ' + path.basename(f) + ')'); continue; }
       const cell = IM.cells(f)[q];
       if (!cell) { c.miss.push(id + ' (no cell ' + q + ')'); continue; }
@@ -304,7 +308,7 @@ const MS = {
     c.out = c.out.filter(r => { if (!r.answer) c.miss.push(r.id + ' (empty cell)'); return !!r.answer; });
     c.priv = IM.words('questions');
     c.changed = c.out.filter(r => r.answer !== ((c.priv[r.id] || {}).answer || ''));
-    console.log('aqa-ms-answers: ' + c.out.length + ' cells read, ' + c.changed.length + ' differ from the stored answer' + (c.miss.length ? ', ' + c.miss.length + ' not read:' : ''));
+    console.log('markscheme: ' + c.out.length + ' cells read, ' + c.changed.length + ' differ from the stored answer' + (c.miss.length ? ', ' + c.miss.length + ' not read:' : ''));
     c.miss.forEach(x => console.log('  ' + x));
   },
   words(c) {
@@ -599,6 +603,11 @@ async function main(argv) {
   if (what === 'keypack') {
     if (!pos[1]) throw new Error('usage: node tools/content.js keypack <lib-import.json> [--apply]');
     return IM.run('keypack', KEYS, { file: pos[1], pack: JSON.parse(fs.readFileSync(pos[1], 'utf8')), apply: argv.includes('--apply') }, only);
+  }
+  /* NEW BOARD PAPERS BY THEMSELVES (content.json sources.machine): the one generator's paper shape, then the minted cards into the site. */
+  if (what === 'machine') {
+    const node = a => cp.execFileSync(process.execPath, a, { cwd: ROOT, stdio: 'inherit' });
+    return IM.run('machine', { papers() { node(['tools/gen.js', 'data/machine/cards.json', '--', '--words'].concat(argv.slice(1).filter(a => !/^--stage$/.test(a)))); }, cards() { node(['tools/machine-cards.js']); } }, {}, only);
   }
   if (what === 'insert') return IM.run('insert', INSERT, {}, only);
   if (what === 'ideas') return IM.run('ideas', IDEAS, {}, only);
