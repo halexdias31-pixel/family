@@ -17,6 +17,8 @@ function faults(text, plant) {
   if (!/moneyUnproven_\(\)/.test(rel)) out.push('relations-same-3dec: the proof does not refuse one in a set of money not known to be an adult');
   const ppl = plant && plant.people != null ? plant.people : text('backend/people.gs');
   if (!/if \(!netViewerNoMoney_\(\) \|\| !obj/.test(ppl)) out.push('kidPricesOff_: a reply to one not known to be an adult keeps its prices');
+  if (!/function netViewerNoMoney_\(\) \{ return !NET_VIEWER_ \|\|/.test(ppl)) out.push('netViewerNoMoney_: a reply to one signed out keeps its prices');
+  if (!/if \(!row\) return \{[^}]*noMoney: true/.test(plant && plant.items != null ? plant.items : text('backend/items.gs'))) out.push('itemViewer_: an item\'s prices reach one signed out');
   if (!/seeHides_\(\(spec\.see \|\| \{\}\)\.hide, itemSees_\(v\)\.admin, itemSees_\(v\)\.noMoney\)/.test(plant && plant.items != null ? plant.items : text('backend/items.gs'))) out.push('itemHidden_: an item\'s prices reach one not known to be an adult');
   if (!/moneyBarred_\(p\)/.test((plant && plant.booking != null ? plant.booking : text('backend/booking.gs')).split('const agreementSet_ =')[1] || '')) out.push('agreementSet_: one not known to be an adult is put in the set of money');
   if (plant && plant.proven) return out;
@@ -36,6 +38,8 @@ module.exports = {
     { what: 'said_child ignored', rel: 'moneyUnproven_()' },
     { what: 'proof ignores money', rel: "age !== null ? age < adultAge_(row.country) : norm(row && row.said_child) === 'yes'" },
     { what: 'replies stripped only for children', people: 'if (!netViewerIsChild_() || !obj' },
+    { what: 'replies to a signed-out viewer keep prices', people: 'function netViewerNoMoney_() { return !!(NET_VIEWER_ && (NET_VIEWER_.child || NET_VIEWER_.noMoney)); } if (!netViewerNoMoney_() || !obj' },
+    { what: 'items to a signed-out viewer keep prices', items: "if (!row) return { row: null, child: false }; seeHides_((spec.see || {}).hide, v.admin, v.child || v.noMoney)" },
     { what: 'items stripped only for children', items: 'seeHides_((spec.see || {}).hide, v.admin, v.child)' },
     { what: 'agreement set lets unproven in', booking: 'const agreementSet_ = isChild_(p)' }],
   fail: 'keep everyone not known to be an adult out of money\'s set',
