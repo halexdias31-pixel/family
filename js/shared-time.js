@@ -65,7 +65,11 @@ const tickReadN_ = (it, now, id) => { const n = tickCount_(it, now); if (!tickRe
   let k = -1; for (let j = 0; j <= n; j++) if (hms.indexOf(TICK_CYCLE[(cs - 1 + j) % L]) >= 0) k++; return Math.max(0, k); };
 const tickReadings_ = (it, now, cell) => { const plans = cell && Array.isArray(cell.plans) ? cell.plans : [];
   return tickTrackOf_(it, tickOn_(now)).map(t => { const p = plans.find(x => x && String(x.id) === t.id);
-    return Object.assign({ step: t.step, id: t.id, name: p ? String(p.name || t.id) : t.id, known: !!p }, p ? tickPassage_(p, tickReadN_(it, now, t.id)) : { at: [], done: false }); }); };
+    return Object.assign({ step: t.step, id: t.id, name: p ? String(p.name || t.id) : t.id, known: !!p }, p ? tickPassage_(p, tickPlanN_(p, it, now, t.id)) : { at: [], done: false }); }); };
+/* A PLAN WITH A FIRST DAY (`from`, owner 5 Dec: the day's chapter): its place is the whole days since that day, so every block of a day reads the
+   same chapter and the next day the next; else its bookmark (tickReadN_). because: world+persons (a day starts at 00:00, where they are) */
+const tickPlanN_ = (p, it, now, id) => { const d = s => Date.UTC(+String(s).slice(0, 4), +String(s).slice(5, 7) - 1, +String(s).slice(8, 10)) / 864e5;
+  return p && /^\d{4}-\d\d-\d\d$/.test(String(p.from || '')) ? Math.max(0, Math.floor(d(now) - d(p.from))) : tickReadN_(it, now, id); };
 function tickOccur_(it, from, to) {
   const s = tickMin_(it && it.start), r = {}, list = v => (Array.isArray(v) ? v : []);
   if (s == null) return [];
