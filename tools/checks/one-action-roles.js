@@ -1,20 +1,18 @@
-#!/usr/bin/env node
-/* @step fast — the no-widening check (rule 1.75, owner 22 Nov: queue step 6): every old action name, alias of a kind:verb item or not, may be called by no tier it could not before (tools/data/action-roles-before.json); fails the build because: word:derive (least work: a copy is work that helps nobody) */
 /* @family. — tools/one-action-roles.js THE NO-WIDENING CHECK (rule 1.75, owner 22 Nov: queue step 6). The old action names were folded into */
 /* kind:verb items, the old names kept as aliases (kinds.json `posts` `item`). Frozen in tools/data/action-roles-before.json is who might call each */
 /* name before; this reads who may now, from the generated backend tables themselves (PERMISSIONS, ITEM_PERMISSIONS, postActions_, RUNNABLE), */
-/* and fails the build on a name now open to a tier it was not, a name no longer answered, or an item door wider than any old name it stands for. */
+/* and fails CI on a name now open to a tier it was not, a name no longer answered, or an item door wider than any old name it stands for. */
 'use strict';
-const { text, srcFiles, report, main, read } = require('./lib/gen.js');
+const { text, srcFiles, read } = require('../lib/gen.js');
 
 function run() {
-  const bad = [], before = read('tools/data/action-roles-before.json'), A = require('./lib/site-data.js').posts();
+  const bad = [], before = read('tools/data/action-roles-before.json'), A = require('../lib/site-data.js').posts();
   const gs = srcFiles('backend', /\.gs$/).map(f => text(f)).join('\n');
   const table = re => { const m = gs.match(re); if (!m) { bad.push('backend/: no ' + re); return {}; } return new Function('return ' + m[1])(); };
   const P = table(/const PERMISSIONS = (\{[\s\S]*?\n\});/), IP = table(/const ITEM_PERMISSIONS = (\{[\s\S]*?\n\});/);
   const names = src => new Set([...((src || '').matchAll(/^\s*'?([\w:]+)'?:/mg))].map(m => m[1]));
-  const posted = names((require('./lib/gs-src.js').gsSrc('dopost').match(/function postActions_\(\) \{\s*return \{([\s\S]*?)\};/) || [])[1]);
-  const runs = names((require('./lib/gs-src.js').gsSrc('access').match(/const RUNNABLE = \{([\s\S]*?)\};/) || [])[1]);
+  const posted = names((require('../lib/gs-src.js').gsSrc('dopost').match(/function postActions_\(\) \{\s*return \{([\s\S]*?)\};/) || [])[1]);
+  const runs = names((require('../lib/gs-src.js').gsSrc('access').match(/const RUNNABLE = \{([\s\S]*?)\};/) || [])[1]);
   const wider = (now, was) => (now || []).filter(r => was.indexOf(r) === -1);
   let names_ = 0;
   Object.keys(before.actions).forEach(n => {
@@ -44,9 +42,7 @@ function run() {
   /* A NEW ITEM DOOR (not before, not an alias's) must be argued for here, not slipped in. */
   const aliased = new Set(A.actions.filter(a => a.item).map(a => a.item));
   Object.keys(IP).forEach(kv => { if (!before.items[kv] && !aliased.has(kv)) bad.push('item ' + kv + ': new, with no old name it stands for'); });
-  console.log('one-action-roles: ' + names_ + ' old names and ' + Object.keys(before.items).length + ' item doors held to their old tiers; ' + aliases + ' aliases');
-  report('one-action-roles', bad, 'widening(s)', console.error);
+  return bad;
 }
-module.exports = { run };
-main(module, run);
-// @check (tools/check.js runs it in CI)
+/* A RULE OF tools/ci.js (Mark 2, 39). */
+module.exports = { run, fail: 'open no old action name to a tier it was not open to', pass: 'every old action name and item door held to its old tiers' };
