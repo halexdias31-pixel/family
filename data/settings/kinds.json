@@ -793,19 +793,29 @@
      "say": "READING PLANS ARE THE PERSON'S OWN (owner, 30 Nov: his facts, not code): each person keeps their own plans, if any, in their own todo cell (`plans`), read only by them: { id, name, loop, parts: [[file under data/, first chapter, last chapter]], cuts? }. Unit the chapter; pace one chapter a reading, or `cuts` (where each reading starts). An item's `tracks` name a plan by id; the bookmark is worked out from time (task, 1 Dec; because: world+persons): one passage per occurrence since the item's start (js/shared.js tickMarks_), nothing stored."
     },
     "rotate": {
-     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the first cycle); a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_).",
+     "say": "ROTATING LINES (owner, 28 Nov: each food line a real food; one push, pull, legs and core): a docket item with `rotate` (a key here) and `of` (a group of that list) shows, each cycle, the list's row of that group at (occurrences since the item's start) mod the group's length (js/shared.js tickCount_; task 1 Dec, because: world+persons — nothing stored, no tick); `lead` (the group chosen first) sets the style every other line of the list shares (`share`, a row's comma list of styles; `any` fits all; `first`, the first meal's style, only in the cycle `firstPart`); with `boughtFirst`, a row in a `buys` item's `bought` comes first; a row's `place` is the line's (out counts as time away). js/map.js tickRot_; the rows reach the plan as TICK_POOLS (backend docketPools_).",
      "food": {
       "list": "food",
       "by": "group",
       "share": "styles",
       "any": "any",
       "lead": "Protein",
-      "first": "breakfast"
+      "first": "breakfast",
+      "firstPart": 1,
+      "boughtFirst": true
      },
      "exercise": {
       "list": "exercise",
       "by": "group"
      }
+    },
+    "repeatRule": {
+     "say": "THE REPEAT RULE AS DATA (refactor round 1 c, 6 Dec): one table js/shared-time.js every_ reads. `units` each a count of parts of the person's day (`parts`) and whole days (`days`, each the day's parts, TICK_CYCLE); the old words (`words`), `again: true` (`again`) and a simple .ics RRULE's FREQ (`freq`, times its INTERVAL) each name a unit; an RRULE holding any of `freqNot` is not a simple repeat.",
+     "units": {"part": {"parts": 1}, "day": {"days": 1}, "week": {"days": 7}},
+     "words": {"8h": "part", "daily": "day", "weekly": "week"},
+     "again": "part",
+     "freq": {"HOURLY": "part", "DAILY": "day", "WEEKLY": "week"},
+     "freqNot": ["BYDAY", "UNTIL", "COUNT"]
     },
     "fields": [
      {
