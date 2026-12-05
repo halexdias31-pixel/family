@@ -766,7 +766,7 @@
        "data/texts/orthodox/*.json",
        "data/works/*.json",
        "data/texts/fathers/*.json",
-       "data/bible/*.json",
+       "data/texts/bible/*.json",
        "data/library/history/*.json",
        "data/word-freq.json",
        "data/settings/content.json",
@@ -786,7 +786,7 @@
        "data/texts/orthodox/*.json": "fixed: a published edition never changes",
        "data/works/*.json": "fixed: a published edition never changes",
        "data/texts/fathers/*.json": "fixed: a published edition never changes",
-       "data/bible/*.json": "fixed: a published edition never changes",
+       "data/texts/bible/*.json": "fixed: a published edition never changes",
        "data/library/history/*.json": "fixed: a published edition never changes",
        "data/word-freq.json": "fixed: counted from the fixed editions above (tools/word-freq.js)",
        "data/settings/content.json": "fixed: the importer's list of editions",
@@ -836,7 +836,7 @@
            "licence"
          ]
        },
-       "data/bible/*.json": {
+       "data/texts/bible/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
@@ -892,18 +892,18 @@
      "limits": "one card per source",
      "because": "world",
      "uses": [
-       "data/bible/*/*.json",
+       "data/texts/bible/*/*.json",
        "data/archive/bible.json"
      ],
      "says": "Bible texts in their original languages and in English translations whose copyright has ended or was waived.",
      "source": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
      "licence": "Public Domain (as eBible.org marks each edition)",
      "data": {
-       "data/bible/*/*.json": "fixed: a published edition never changes",
+       "data/texts/bible/*/*.json": "fixed: a published edition never changes",
        "data/archive/bible.json": "fixed: the KJV as eBible.org publishes it, the Library sheet's copy"
      },
      "gen": {
-       "data/bible/*/*.json": {
+       "data/texts/bible/*/*.json": {
          "shape": "edition",
          "where": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
          "because": "world:ebible",
