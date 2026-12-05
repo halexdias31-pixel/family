@@ -8,10 +8,13 @@ const tickEv_ = i => !!i && tickMin_(i.start) != null;
 /* ONE REPEAT RULE (owner, 3 Dec): a task comes back every N parts of the person's day (their `cycle`, TICK_CYCLE): N=1 every part, a day's
    parts daily, seven days' weekly; never-ending is N=1 with no end. It replaces 8h, daily, weekly and rrule, which are still read (the old form).
    because: should.once+persons (a person does some things again and again; one rule, one sense) */
+const tickRepRule_ = () => (((typeof LIST_KINDS === 'object' && LIST_KINDS.docket) || (((typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}).docket || {}).list || {}).repeatRule || {});
+/* THE RULE IS DATA (kinds.json docket.list.repeatRule; refactor round 1 c): each old word, `again` and a simple RRULE FREQ name a unit of parts and days. */
 const every_ = i => { if (!i) return null; const n = Math.floor(+i.every); if (n >= 1) return n;
-  const L = TICK_CYCLE.length || 1, r = String(i.repeat || '').toLowerCase(); if (r === '8h' || i.again === true) return 1; if (r === 'daily') return L; if (r === 'weekly') return 7 * L; /* because: site.holds+persons (each person's thing, its words and time) */
-  const R = String(i.rrule || '').toUpperCase(), f = /FREQ=(HOURLY|DAILY|WEEKLY)/.exec(R), k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
-  return f && !/BYDAY|UNTIL|COUNT/.test(R) && !i.learners && !i.tutorId ? ({ HOURLY: 1, DAILY: L, WEEKLY: 7 * L })[f[1]] * k : null; }; /* because: site.holds+persons (each person's thing, its words and time) */
+  const Q = tickRepRule_(), L = TICK_CYCLE.length || 1, U = u => { const x = (Q.units || {})[u]; return x ? (+x.parts || 0) + (+x.days || 0) * L : null; };
+  if (i.again === true && Q.again) return U(Q.again); const r = String(i.repeat || '').toLowerCase(), w = Object.prototype.hasOwnProperty.call(Q.words || {}, r) ? U(Q.words[r]) : null; if (w != null) return w; /* because: site.holds+persons (each person's thing, its words and time) */
+  const R = String(i.rrule || '').toUpperCase(), F = /FREQ=([A-Z]+)/.exec(R), u = F && (Q.freq || {})[F[1]], k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
+  return u && !(Q.freqNot || []).some(x => R.indexOf(x) !== -1) && !i.learners && !i.tutorId ? U(u) * k : null; }; /* because: site.holds+persons (each person's thing, its words and time) */
 const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). because: should.once */
 /* AN END DATE (Mark 2, items 5 and 7): anything that repeats may stop. `end` is a day (YYYY-MM-DD, through its last minute) or a moment; no
    occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
@@ -275,9 +278,9 @@ function tickRot_(items, i, now) {
   const it = items && items[i], P = it && it.rotate && typeof TICK_POOLS === 'object' && TICK_POOLS ? TICK_POOLS[it.rotate] : null;
   if (!P || !Array.isArray(P.rows)) return null;
   const S = P.spec || {}, nm = v => String(v == null ? '' : v).trim().toLowerCase(), cyc = tickOn_(now), by = S.by || 'group';
-  /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the first cycle's; later cycles drop it, and a row left with no style is out. */
-  const first = /\/1$/.test(cyc), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
-  const bought = [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
+  /* THE FIRST MEAL (owner, 28 Nov: "why would I eat eggs for dinner?"): the `first` style (breakfast) is only the cycle `firstPart`'s (data: kinds.json docket.list.rotate); later cycles drop it, and a row left with no style is out. */
+  const first = String(cyc).split('/').pop() === String(S.firstPart || 1), sty = r => String((r && r[S.share]) || '').split(',').map(nm).filter(Boolean).filter(v => first || !S.first || v !== nm(S.first));
+  const bought = !S.boughtFirst ? [] : [].concat(...items.filter(x => x && x.buys === it.rotate && Array.isArray(x.bought)).map(x => x.bought)).map(nm);
   const inG = g => P.rows.filter(r => r && r.name && nm(r[by]) === nm(g) && (!S.share || sty(r).length));
   /* THE ROW BY TIME (because: world+persons (each change is from one time to a time after it): the group's rows turned by the count since the item's start (tickCount_), a bought row first. */
   const order = (x, rows) => { const k = rows.length ? tickCount_(x, now) % rows.length : 0, turned = rows.slice(k).concat(rows.slice(0, k));
