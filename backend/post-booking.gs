@@ -25,6 +25,27 @@ const LESSON_DMY_ = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.
 const LESSON_DAYS_ = SHARED_SETTINGS.days.map(([, day]) => day);
 /* A GOOGLE MEET LINK, or '' (nothing else is shown as a Join button). */
 const lessonMeet_ = v => { const m = /^https:\/\/meet\.google\.com\/[a-z]{3,4}-[a-z]{4}-[a-z]{3,4}$/.exec(S(v).trim()); return m ? m[0] : ''; };
+/* A LESSON'S MONEY, WORKED OUT, NEVER STORED (owner, 5 Dec, Mark 2 step 6): the tutor holds the rate, the charge per extra child and the
+   subject, level, day and time multipliers; the agreement holds only who agreed; the amounts are the one price formula (priceFrom, through
+   lessonPrice_) over the lesson as it stands, each time it is read. A lesson priced for 1, 2, ... learners when they vary. {} when it cannot be
+   priced or is not ours. because: should.once+keeper */
+function lessonMoneyOf_(ls) {
+  if (!ls || !lessonOursPure_(ls)) return {};
+  const tutor = findPerson('', S(ls.tutorId)), dates = Array.isArray(ls.dates) ? ls.dates : [], minutes = Math.round(N(ls.minutes) || 60);
+  if (!tutor || !dates.length) return {};
+  const place = S(ls.placeId) ? (allPlaces_().find(p => S(p.id) === S(ls.placeId)) || null) : null;
+  const b = { subject: ls.subject, level: ls.level, venue: place ? S(place.name) : S(ls.venue), meet: ls.meet };
+  const one = lessonPrice_(b, tutor, dates, minutes);
+  if (!one) return {};
+  const out = { totalPence: one.totalPence, perLessonPence: one.perLessonPence, tutorPayPence: one.tutorPayPence };
+  const many = Array.isArray(ls.learners) ? ls.learners.length : 1;
+  if (ls.varies && many > 1) {
+    const each = Array.from({ length: many }, (_, i) => (i ? lessonPrice_(b, tutor, dates, minutes, i + 1) : one));
+    if (each.every(Boolean)) { out.seatPence = each.map(x => x.perLessonPence); out.seatPayPence = each.map(x => Math.round(x.tutorPayPence / dates.length));
+      Object.assign(out, { totalPence: each[many - 1].totalPence, perLessonPence: each[many - 1].perLessonPence, tutorPayPence: each[many - 1].tutorPayPence }); }
+  }
+  return out;
+}
 /* ITS PRICE BY THE RULES (serverPrice_, the site's own priceFrom): pence in all and per lesson, the tutor's pay; null when it cannot be priced. */
 function lessonPrice_(b, tutor, dates, minutes, n) {
   if (!dates.length) return null;
