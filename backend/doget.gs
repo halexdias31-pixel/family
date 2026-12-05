@@ -221,7 +221,8 @@ function getRequiredTabs_() {
   };
   /* A SETTINGS TAB KEPT (core.gs settingsKept_) was there when it was kept, and any change to the Ledger since is a new key. */
   const kept = { config: configRead_, pricing: surchargesRead_, options: allOptionsRead_ };
-  const missingTabs = Object.keys(REQUIRED_TABS).filter(name => !(kept[name] && settingsKept_(name, kept[name], true) !== undefined) && !read(name).sheet);
+  const missingTabs = Object.keys(REQUIRED_TABS).filter(name => !(kept[name] && settingsKept_(name, kept[name], true) !== undefined)
+    && (name === TAB.venues ? !placesTab_().rows.length : !read(name).sheet)); // the venues are the place things (store-lessons.gs placesTab_)
   if (missingTabs.length) return getMissingTabs_(REQUIRED_TABS, missingTabs);
   return null;
 }
