@@ -120,7 +120,7 @@ function peopleEveryone_(r, viewerIsAdmin, payload) {
   }
 }
 
-function peopleStudent_(r, maySeeChildren, vis, payload) {
+function peopleChild_(r, maySeeChildren, vis, payload) {
   if (hasRole(r, 'student') && maySeeChildren && (!vis || vis[S(r.person_id)])) {
     payload.students.push({
       /* ---------- `siblings` AND `friends` WERE HERE, AND THEY WENT TO EVERY STUDENT § */
@@ -155,9 +155,9 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
        child's row to the phone. */
     const meRow = meAsked;
     payload.clients = payload.clients || [];
-    const iAmStudent = !!meRow && hasRole(meRow, 'student');
+    const iAmChild = !!meRow && hasRole(meRow, 'student');
     const iAmParent = !!meRow && hasRole(meRow, 'client');
-    const maySeeChildren = viewerIsAdmin || iAmStudent || iAmParent;
+    const maySeeChildren = viewerIsAdmin || iAmChild || iAmParent;
 
     /* ---------- WHO AN ADMIN MAY BOOK ON BEHALF OF § */
     peopleClient_(r, viewerIsAdmin, payload);
@@ -168,7 +168,7 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
     /* ---------- EVERYONE, FOR AN ADMIN'S PEOPLE COLUMN § */
     peopleEveryone_(r, viewerIsAdmin, payload);
 
-    peopleStudent_(r, maySeeChildren, vis, payload);
+    peopleChild_(r, maySeeChildren, vis, payload);
   });
 }
 

@@ -20,22 +20,22 @@ function itemViewer_(row) {
     const r = it.data;
     if (norm(r.state) === 'accepted' && S(r.parent_id) === id) cares.push(S(r.child_id));
   });
-  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), noMoney: moneyBarred_(row), staff: hasRole(row, 'tutor'), family: cares, students: null, reach: null };
+  return { row, id, admin: whoMay_(row, 'admin'), owner: isOwner_(row), child: isChild_(row), noMoney: moneyBarred_(row), staff: hasRole(row, 'tutor'), family: cares, children: null, reach: null };
 }
 /* THOSE A TEACHER TEACHES (owner, 29 Nov): the learners of jobs they teach (bookedCircles_), derived once per request on first need. */
-function itemStudents_(v) {
-  if (v.students) return v.students;
+function itemChildren_(v) {
+  if (v.children) return v.children;
   const mine = {};
   try {
     bookedCircles_().forEach(c => {
       if (!c.teach.some(t => S(t.person_id) === v.id)) return;
       c.learn.forEach(p => { if (p && S(p.person_id)) mine[S(p.person_id)] = 1; });
     });
-  } catch (err) { /* no circles is the safe answer: no students */ }
-  return (v.students = mine);
+  } catch (err) { /* no circles is the safe answer: no children */ }
+  return (v.children = mine);
 }
 /* THE VIEWER'S RELATIONS as the set rule reads them (reachOf_), built once per request. */
-const itemReach_ = v => v.reach || (v.reach = reachOf_(v.id, v.family, Object.keys(itemStudents_(v))));
+const itemReach_ = v => v.reach || (v.reach = reachOf_(v.id, v.family, Object.keys(itemChildren_(v))));
 /* THE ROLE permissions.json names (anyone, member, child, admin). */
 function itemRole_(v) { return !v.row ? 'anyone' : v.admin ? 'admin' : v.child ? 'child' : 'member'; }
 

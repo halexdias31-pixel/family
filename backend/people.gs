@@ -672,16 +672,16 @@ function bookedCircles_() {
     const tutors = ps.filter(p => p.seat === 'tutor').map(p => findPerson(p.name)).filter(Boolean);
     if (!tutors.length) return;
     const named = S(j.for_children).split(/[,\n]/).map(x => key(x.trim())).filter(Boolean);
-    const students = [], families = [];
+    const children = [], families = [];
     ps.filter(p => p.seat === 'client').map(p => findPerson(p.name)).filter(Boolean).forEach(c => {
-      if (isChild_(c)) { students.push(c); return; }
+      if (isChild_(c)) { children.push(c); return; }
       families.push(c);
       const kids = childrenOf(S(c.person_id));
       const mine = kids.filter(k => named.some(n => n === key(kidFirst_(k)) || n === key(personDisplayName(k)) || n === key(k.handle)));
-      (named.length ? mine : kids).forEach(k => students.push(k));
+      (named.length ? mine : kids).forEach(k => children.push(k));
     });
-    students.forEach(st => acceptedParents(S(st.person_id)).forEach(pr => { if (families.indexOf(pr) === -1) families.push(pr); }));
-    out.push({ jobId, teach: tutors, learn: students, kin: families });
+    children.forEach(st => acceptedParents(S(st.person_id)).forEach(pr => { if (families.indexOf(pr) === -1) families.push(pr); }));
+    out.push({ jobId, teach: tutors, learn: children, kin: families });
   });
   return out;
 }

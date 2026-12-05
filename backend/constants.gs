@@ -509,7 +509,7 @@ const pagesOf_ = (kind, who) => {
 };
 const PROFILE_GROUPS = pagesOf_('person', 'tutor');
 const CLIENT_GROUPS = pagesOf_('person', 'client');
-const STUDENT_GROUPS = pagesOf_('person', 'student');
+const CHILD_GROUPS = pagesOf_('person', 'student');
 /* `RESOURCE_GROUPS` WAS HERE — the seven sections of the admin form that relabelled a paper, and `RESOURCE_EDITABLE` was its flattened allow-list. § */
 
 /* ONE map: which list in `options` fills a field's dropdown. § */
@@ -528,7 +528,7 @@ const FIELD_FIXED = { age_min: AGE_OPTIONS, age_max: AGE_OPTIONS,
 
 const VENUE_GROUPS = pagesOf_('venue', 'venue');
 const flat = g => Object.keys(g).reduce((a, k) => a.concat(g[k]), []);
-const PROFILE_EDITABLE = [...new Set([].concat(flat(PROFILE_GROUPS), flat(CLIENT_GROUPS), flat(STUDENT_GROUPS)))];
+const PROFILE_EDITABLE = [...new Set([].concat(flat(PROFILE_GROUPS), flat(CLIENT_GROUPS), flat(CHILD_GROUPS)))];
 // Admin-only. `role` decides what someone can see and do, so it can't be self-served — and it's a
 // comma list, because holding two roles is normal rather than an exception.
 const PROFILE_READONLY = PERSON_GROUPS.readonly;
