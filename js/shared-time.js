@@ -13,6 +13,13 @@ const every_ = i => { if (!i) return null; const n = Math.floor(+i.every); if (n
   const R = String(i.rrule || '').toUpperCase(), f = /FREQ=(HOURLY|DAILY|WEEKLY)/.exec(R), k = Math.max(1, +((/INTERVAL=(\d+)/.exec(R) || [])[1]) || 1);
   return f && !/BYDAY|UNTIL|COUNT/.test(R) && !i.learners && !i.tutorId ? ({ HOURLY: 1, DAILY: L, WEEKLY: 7 * L })[f[1]] * k : null; }; /* because: site.holds+persons (each person's thing, its words and time) */
 const tickRep_ = i => every_(i) != null; /* one repeat rule (owner, Mark 1). because: should.once */
+/* AN END DATE (Mark 2, items 5 and 7): anything that repeats may stop. `end` is a day (YYYY-MM-DD, through its last minute) or a moment; no
+   occurrence is after it (tickOccur_), and a repeat with no start is not due after it (tickEnded_). The one time model of a task is tickOccur_'s:
+   start, minutes, repeat (every or rrule), exceptions (exdate, moved, rdate) and end. because: word:time (things are in a place at a time) */
+/* A LESSON'S END stays on its own billing path (core-price.js priceDates_) for now: tasks only (Mark 2, item 5: lessons not moved). */
+const tickLesson_ = i => !!i && (i.kind === 'lesson' || Array.isArray(i.learners) || !!i.tutorId);
+const tickEnd_ = i => { if (tickLesson_(i)) return null; const v = String((i && i.end) || '').trim(), m = tickMin_(v); return m == null ? null : /^\d{4}-\d\d-\d\d$/.test(v) ? m + TICK_DAY_MIN - 1 : m; };
+const tickEnded_ = (i, now) => { const e = tickEnd_(i), t = tickMin_(String(now || '').slice(0, ISO_MIN_LEN).replace(' ', 'T')); return e != null && t != null && t > e; };
 /* EACH PERSON'S DAY HAS THE PARTS THEY CHOOSE (fact `persons`, 3 Dec): kept in their own todo cell as `cycle` (the keeper's is the id 'keeper', his three equal parts from
    00:00 (owner, 4 Dec: every person's day starts at 00:00) in SHARED_SETTINGS.keeperDay, derived by tools/keeper-day.js; backend job keeper-day-3dec), never in code: tickCycleSet_ reads them from the cell wherever it is read, the same for every person.
    None chosen: one part a day, from midnight. A thing done again and again (`8h`) is due once in each part. */
@@ -76,10 +83,10 @@ function tickOccur_(it, from, to) {
   String(it.rrule || '').toUpperCase().replace(/^RRULE:/, '').split(';').forEach(p => { const k = p.split('='); if (k[0] && k[1]) r[k[0].trim()] = k[1].trim(); });
   const step = Math.max(1, Math.floor(+r.INTERVAL) || 1), count = Math.max(0, Math.floor(+r.COUNT) || 0);
   const um = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/.exec(r.UNTIL || ''), until = um ? Date.UTC(+um[1], +um[2] - 1, +um[3], um[4] ? +um[4] : 23, um[5] ? +um[5] : 59) / 6e4 : null;
-  const ex = list(it.exdate).map(tickMin_), moved = {}, got = [];
+  const ex = list(it.exdate).map(tickMin_), moved = {}, got = [], end = tickEnd_(it);
   list(it.moved).forEach(x => { const p = String(x).split('='), a = tickMin_(p[0]), b = tickMin_(p[1]); if (a != null && b != null) moved[a] = b; });
   /* because: word:time (a docket item's occurrences, in time order) */
-  const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (n >= from && n <= to && got.indexOf(n) < 0) got.push(n); };
+  const keep = m => { if (ex.indexOf(m) >= 0) return; const n = moved[m] != null ? moved[m] : m; if (n >= from && n <= to && (end == null || n <= end) && got.indexOf(n) < 0) got.push(n); };
   const days = (r.BYDAY || '').split(',').map(d => TICK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
   const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? TICK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * TICK_DAY_MIN;
   const N = Math.floor(+it.every);
@@ -161,6 +168,7 @@ function tickSort_(items, now, leaves) {
       g.later.push(i); g.when[i] = m < 7 * TICK_DAY_MIN ? m : null; return; }
     /* A DATED ONE-OFF WHOSE DAY HAS PASSED DROPS OUT BY ITSELF (owner, 1 Dec); an undated one stays until removed. */
     if (!tickRep_(it) && it.date && String(it.date) < day) return;
+    if (tickEnded_(it, now)) return; /* past its end date it drops out by itself (Mark 2, item 7) */
     const at = startAt(it, t);
     if (at === t) g.open.push(i); else { g.later.push(i); g.when[i] = at; }
   });
@@ -314,7 +322,7 @@ const tickTitleSplit_ = t => String(t || '').split(/\r?\n|\s*\bwas:\s+/i).flatMa
 function tickPillText_(it, now, names) {
   const nm = names || {}, o = tickOption_(it, now), lines = tickTitleSplit_(it.title), head = tickSentence_(lines.shift() || '') || 'Untitled', vals = [];
   tickTypedOf_().forEach(([n, f]) => { const v = it[f]; if (n === 'words' || v == null || v === '' || (Array.isArray(v) && !v.length)) return; /* because: site.holds+persons (each person's thing, its words and time) */
-    vals.push(n === 'list' ? o : n === 'minutes' ? fmtMins_(v) : n === 'repeat' ? tickEverySay_(v) : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
+    vals.push(n === 'list' ? o : n === 'minutes' ? fmtMins_(v) : n === 'repeat' ? tickEverySay_(v) : n === 'end' ? (tickLesson_(it) ? '' : text_('rep-ends', { date: String(v) })) : n === 'people' ? v.map(x => nm[x] || x).join(', ') : n === 'place' ? nm[v] || v : String(v)); }); /* because: site.holds+persons (each person's thing, its words and time) */
   const all = [head].concat(lines).join('\n'), kept = vals.filter((v, k) => v && vals.indexOf(v) === k && all.indexOf(v) < 0); /* a value the words already say is shown once. because: site.holds+persons */
   const text = lines.join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
   return [head, text, kept.length ? tickSentence_(kept.join(' · ')) : ''].filter(Boolean).join('\n'); /* title, its text (its own paragraphs), its fields: one new line between kinds, " · " within. because: site.form */

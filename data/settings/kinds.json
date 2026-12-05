@@ -846,6 +846,14 @@
       "because": "site.holds"
      },
      {
+      "f": "end",
+      "typed": "date",
+      "as": "end",
+      "type": "date",
+      "say": "AN END DATE (Mark 2, item 7): a repeat comes back no later than this day; none, it never ends (js/shared-time.js tickEnd_)",
+      "because": "site.holds"
+     },
+     {
       "f": "people",
       "typed": "people",
       "as": "people",
