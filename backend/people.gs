@@ -373,6 +373,18 @@ function handleWasEntry_(r, typed) {
 }
 
 /* ---------- THE ROWS A TYPED HANDLE IS, FOR SIGNING IN AND FOR A FORGOTTEN PIN § */
+/* identityRows_ (refactor S2): THE ONE IDENTITY LOOKUP — what was typed is a handle (a leading `@` dropped) or an email,
+   answered from the people rows. A current handle wins over an old one (342); an email matches the row's address.
+   Returns { rows, by: 'handle'|'email', old } — `old` true when only a handle somebody had before answered. */
+function identityRows_(rows, typed) {
+  const m = norm(typed).replace(/^@+/, '');
+  if (!m) return { rows: [], by: 'handle', old: false };
+  if (m.indexOf('@') !== -1) return { rows: (rows || []).filter(x => norm(x.email) === m), by: 'email', old: false };
+  const now = handleRows_(rows, typed);
+  if (now.length) return { rows: now, by: 'handle', old: false };
+  const was = handleWasRows_(rows, typed);
+  return { rows: was, by: 'handle', old: was.length > 0 };
+}
 function handleRows_(rows, typed) {
   const want = key(typed);
   if (!want) return [];
