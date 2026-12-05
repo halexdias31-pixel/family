@@ -317,6 +317,7 @@ function readCols_(name, cols) {
 const RECORD_SECRET_ = /pin|token|secret|session|hash|password/i;
 const recordCells_ = r => { const o = {}; Object.keys(r || {}).forEach(k => { if (k.charAt(0) !== '_' && !RECORD_SECRET_.test(k) && r[k] !== '' && r[k] != null) o[k] = r[k] instanceof Date ? r[k].toISOString() : r[k]; }); return o; };
 function recordWrite_(t, row, what, fields) {
+  if (t && SETTINGS_TABS_.indexOf(t.tab) !== -1) settingsTouched_();
   const kept = what === 'delete';
   if ((!kept && what !== 'erase' && (!NET_VIEWER_ || !NET_VIEWER_.id)) || !t || !t.tab || t.tab === TAB.events_log) return;
   const r = (row && row._item) || row || {}, id = S(r.id || r[(t.headers || [])[0]] || '');
@@ -723,6 +724,7 @@ const WARM_BOOKING_MS = EDIT_WARM_DELAY_MS + 4 * 60 * 1000;
 /* SOMEBODY CHANGED THE SPREADSHEET BY HAND. § */
 function onSheetChange(e) {
   try { clearPayloadCache(); } catch (err) { /* edit hooks are best-effort; the next edit or warm run catches up */ }
+  try { settingsTouched_(); } catch (err) { /* the kept settings end with their TTL */ }
   /* AN EDIT BY HAND TO A LIBRARY TAB (397): the cached items are forgotten, so the next card opened is the edit. */
   try { if (e && e.source && /^lib_/.test(e.source.getActiveSheet().getName())) libGenBump_(); } catch (err) { /* edit hooks are best-effort; the next edit or warm run catches up */ }
   try { scheduleWarmAfterEdit_(); } catch (err) { /* edit hooks are best-effort; the next edit or warm run catches up */ }
@@ -839,8 +841,17 @@ function fmtTime(v) { return fmtTime_(typeof v === 'number' ? String(v) : v); }
 
 /* THE SETTINGS ROWS, KEPT BETWEEN PAGE LOADS (speed, 5 Dec: reading them from things was most of a signed-in open's build). Only while a page
    load is answered (`SETTINGS_KEPT_ON_`, set by doGet alone), so a handler that writes a setting and reads it back always reads the sheet. Kept
-   under the payload's own generation (`payloadGen_`: any write through the site, or any edit to the Ledger by hand, is a new key) for at most
-   SETTINGS_KEPT_TTL seconds; a value a JSON copy would change (a date) is never kept. Same rows, same answer: only where they are read from. */
+   under their own generation (`SETTINGS_GEN`: a new one on any site write to config, options or pricing, recordWrite_, and on any edit to the
+   Ledger by hand, onSheetChange) for at most SETTINGS_KEPT_TTL seconds; not the payload's, which a sign-in's own log row moves. A value a JSON
+   copy would change (a date) is never kept. Same rows, same answer: only where they are read from. */
+const SETTINGS_TABS_ = ['config', 'options', 'pricing'];
+function settingsGen_() {
+  try { return PropertiesService.getScriptProperties().getProperty('SETTINGS_GEN') || '0'; } catch (err) { return String(Date.now()); }
+}
+function settingsTouched_() {
+  SETTINGS_TABS_.forEach(n => { delete _cache['~kept:' + n]; });
+  try { PropertiesService.getScriptProperties().setProperty('SETTINGS_GEN', String(Date.now())); } catch (err) { /* the TTL ends it */ }
+}
 let SETTINGS_KEPT_ON_ = false;
 const SETTINGS_KEPT_TTL = 600;
 const plainOnly_ = v => v === null || typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))
@@ -851,7 +862,7 @@ function settingsKept_(name, build, onlyKept) {
   if (_cache[memo]) return JSON.parse(_cache[memo]);
   if (!SETTINGS_KEPT_ON_) return onlyKept ? undefined : build();
   let c = null, k = '';
-  try { c = payloadCache_(); k = 'kept|' + name + '|' + BACKEND_VERSION + '|' + payloadGen_(); } catch (err) { c = null; }
+  try { c = payloadCache_(); k = 'kept|' + name + '|' + BACKEND_VERSION + '|' + settingsGen_(); } catch (err) { c = null; }
   if (c) { try { const had = c.get(k); if (had) { _cache[memo] = had; return JSON.parse(had); } } catch (err) { /* read the sheet */ } }
   if (onlyKept) return undefined;
   const v = build();
