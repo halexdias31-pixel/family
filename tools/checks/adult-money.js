@@ -27,7 +27,7 @@ function faults(text, plant) {
   if (!/moneyUnproven_\(\)/.test(rel)) out.push('relations-same-3dec: the proof does not refuse one in a set of money not known to be an adult');
   const ppl = plant && plant.people != null ? plant.people : text('backend/people.gs');
   if (!/if \(!netViewerNoMoney_\(\) \|\| !obj/.test(ppl)) out.push('kidPricesOff_: a reply to one not known to be an adult keeps its prices');
-  if (!/\(v\.child \|\| v\.noMoney\) && \(hide\.prices/.test(plant && plant.items != null ? plant.items : text('backend/items.gs'))) out.push('itemHidden_: an item\'s prices reach one not known to be an adult');
+  if (!/seeHides_\(\(spec\.see \|\| \{\}\)\.hide, v\.admin, v\.child \|\| v\.noMoney\)/.test(plant && plant.items != null ? plant.items : text('backend/items.gs'))) out.push('itemHidden_: an item\'s prices reach one not known to be an adult');
   if (!/moneyBarred_\(p\)/.test((plant && plant.booking != null ? plant.booking : text('backend/booking.gs')).split('const agreementSet_ =')[1] || '')) out.push('agreementSet_: one not known to be an adult is put in the set of money');
   if (plant && plant.proven) return out;
   /* each person shape, run: barred exactly when not known to be an adult. */
@@ -46,7 +46,7 @@ module.exports = {
     { what: 'said_child ignored', rel: 'moneyUnproven_()' },
     { what: 'proof ignores money', rel: "age !== null ? age < adultAge_(row.country) : norm(row && row.said_child) === 'yes'" },
     { what: 'replies stripped only for children', people: 'if (!netViewerIsChild_() || !obj' },
-    { what: 'items stripped only for children', items: 'if (v.child && (hide.prices' },
+    { what: 'items stripped only for children', items: 'seeHides_((spec.see || {}).hide, v.admin, v.child)' },
     { what: 'agreement set lets unproven in', booking: 'const agreementSet_ = isChild_(p)' }],
   fail: 'keep everyone not known to be an adult out of money\'s set',
   pass: 'no person without proven adulthood is sent a price'

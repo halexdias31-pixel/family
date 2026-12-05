@@ -63,12 +63,11 @@ function itemMaySee_(spec, data, v) {
 /* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for all but an admin, */
 /* `see.hide.admin` for all but an admin, `see.hide.prices` for a child (may_('prices'), 398), and outside `sheet.show` when the kind has one. */
 function itemHidden_(spec, v) {
-  const hide = (spec.see || {}).hide || {};
+  const seen = seeHides_((spec.see || {}).hide, v.admin, v.child || v.noMoney);
   return f => {
     if (v.admin) return false;
     if (ITEM_STORE_KINDS.never.indexOf(f) !== -1 || /(^|_)pin$/.test(f)) return true;
-    if ((hide.admin || []).indexOf(f) !== -1) return true;
-    if ((v.child || v.noMoney) && (hide.prices || []).indexOf(f) !== -1) return true;
+    if (seen.indexOf(f) !== -1) return true;
     if (spec.sheet.show && spec.sheet.show.indexOf(f) === -1 && [].concat(spec.sheet.id || []).indexOf(f) === -1) return true;
     return false;
   };
