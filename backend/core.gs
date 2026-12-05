@@ -1054,34 +1054,34 @@ function photoRefusal_(v) {
 }
 
 /* ---------- THE VENUES A TUTOR IS HAPPY TO TEACH AT, WHICH THE VENUES TAB ALREADY RECORDED § */
-function venuesPersonIs_(entry, p) {
+function placesPersonIs_(entry, p) {
   const k = key(entry);
   if (!k || !p) return false;
   return [p.person_id, p.handle, S(p.first_name) + S(p.last_name)].concat(S(p.handle_was).split(',')).some(v => S(v) && key(v) === k);
 }
-function venuesListOf_(r) {
+function placesListOf_(r) {
   return S(r && r.tutors_happy_here).split(/[,\n]/).map(x => x.trim()).filter(Boolean);
 }
 /* The names of the venues this person is on, in the tab's own order. */
-function venuesFor_(p, venueRows) {
-  return (venueRows || []).filter(v => S(v.name) && venuesListOf_(v).some(e => venuesPersonIs_(e, p)))
+function placesFor_(p, placeRows) {
+  return (placeRows || []).filter(v => S(v.name) && placesListOf_(v).some(e => placesPersonIs_(e, p)))
     .map(v => S(v.name));
 }
 /* WHAT EACH VENUE'S CELL SHOULD HOLD once this person has chosen `names`. § */
-function venuesWrites_(p, chosen, venueRows) {
+function placesWrites_(p, chosen, placeRows) {
   const want = {};
   S(chosen).split(/[,\n]/).map(x => key(x)).filter(Boolean).forEach(k => { want[k] = true; });
   const me = S(p.person_id) || S(p.handle);
   const out = [];
-  (venueRows || []).forEach(v => {
+  (placeRows || []).forEach(v => {
     if (!S(v.name)) return;
-    const list = venuesListOf_(v);
-    const mine = list.filter(e => venuesPersonIs_(e, p));
+    const list = placesListOf_(v);
+    const mine = list.filter(e => placesPersonIs_(e, p));
     /* IN PLACE, NOT MOVED TO THE END. § */
     let kept = false;
     const next = want[key(v.name)]
-      ? (mine.length ? list.filter(e => !venuesPersonIs_(e, p) || (!kept && (kept = true))) : list.concat([me]))
-      : list.filter(e => !venuesPersonIs_(e, p));
+      ? (mine.length ? list.filter(e => !placesPersonIs_(e, p) || (!kept && (kept = true))) : list.concat([me]))
+      : list.filter(e => !placesPersonIs_(e, p));
     const cell = next.join(', ');
     if (cell !== list.join(', ')) out.push({ row: v, cell: cell });
   });

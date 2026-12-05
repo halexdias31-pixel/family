@@ -43,16 +43,16 @@ function waitlistWhen(jobId) {
 
 /* ---------- THE SERVER'S OWN PRICE (owner, 17 Nov): the phone's figures are never kept ----------
    The site's `priceFrom` (js/core-price.js, run here as it stands through `priceCore_`) over the sheet's own rows,
-   in the shape the site's payload gives them (`tutorOut_`, `getFamilyVenues_`, `getPayloadSite_`), so an honest phone and this agree to the penny. */
+   in the shape the site's payload gives them (`tutorOut_`, `getFamilyPlaces_`, `getPayloadSite_`), so an honest phone and this agree to the penny. */
 function priceData_() {
-  const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows, venueRows = read(TAB.venues).rows;
+  const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows, placeRows = read(TAB.venues).rows;
   return {
     tutors: read(TAB.people).rows.filter(r => personDisplayName(r) && (hasRole(r, 'tutor') || whoMay_(r, 'admin')))
       .map(r => ({ title: personDisplayName(r), personId: S(r.person_id), role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor, keeper: whoMay_(r, 'admin'),
                    rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager), minStudents: N(r.min_students) || 1, maxStudents: N(r.max_students),
                    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult), dayMult: S(r.day_mult), timeMult: S(r.time_mult),
                    /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */
-                   teaches: teachesOf_(r).all, avail: availGridOut(tutorAvail_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)), busy: busyHours(personDisplayName(r)), venues: venuesFor_(r, venueRows) })),
+                   teaches: teachesOf_(r).all, avail: availGridOut(tutorAvail_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)), busy: busyHours(personDisplayName(r)), venues: placesFor_(r, placeRows) })),
     venues: read(TAB.venues).rows.filter(r => S(r.name)).map(r => ({
       title: S(r.name), link: S(r.link), postcode: S(r.postcode), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
       minCapacity: N(r.min_students) || 1, maxCapacity: N(r.max_students),
@@ -97,15 +97,15 @@ function serverPrice_(body, data) {
 }
 
 /* ---------- WHAT A WAITLIST SEAT COSTS § */
-function waitlistPrice(venueName) {
+function waitlistPrice(placeName) {
   /* A ROOM'S LIST IS PRICED AS THAT ROOM. § */
-  const sp = spaceOf_(venueName);
+  const sp = spaceOf_(placeName);
   const v = sp.venue;
   if (!v) return null;
 
   const cfg = config();
   /* ---------- HOW MANY SEATS, AND WHERE THAT NUMBER COMES FROM § */
-  const room_cap = capacityFor('venue', venueName);
+  const room_cap = capacityFor('venue', placeName);
   const want = N(cfg.waitlist_seats) || 4;
   const seats = room_cap > 0 ? Math.min(room_cap, want) : want;
   if (seats < 1) return null;

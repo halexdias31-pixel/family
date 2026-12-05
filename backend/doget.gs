@@ -54,10 +54,10 @@ function doGet(e) {
     if (tabsNo) return tabsNo;
 
     const built = getBuild_(p, behind, migrated, askedBy_, mark);
-    const payload = built.payload, people = built.people, venuesTab = built.venuesTab, jobsTab = built.jobsTab;
+    const payload = built.payload, people = built.people, placesTab = built.placesTab, jobsTab = built.jobsTab;
 
     if (p.debugTiming) return jsonOut({ version: BACKEND_VERSION, timings,
-      counts: { people: people.length, venues: venuesTab.length, jobs: jobsTab.length,
+      counts: { people: people.length, venues: placesTab.length, jobs: jobsTab.length,
                 options: read(TAB.options).rows.length } });
 
     /* `payload.timings` WAS HERE on every load, read by nothing; `?debugTiming=1` above is how the timings are asked for (433). */
@@ -136,16 +136,16 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
 
 
   const people = read(TAB.people).rows;
-  const venuesTab = read(TAB.venues).rows;
+  const placesTab = read(TAB.venues).rows;
   const jobsTab = read(TAB.jobs).rows;
   mark('records');
 
-  const payload = getPayloadInit_(behind, migrated, meAsked, cfg, opts, sur, venuesTab);
+  const payload = getPayloadInit_(behind, migrated, meAsked, cfg, opts, sur, placesTab);
   mark('payloadInit');
 
-  getPeople_(meAsked, viewerIsAdmin, vis, people, venuesTab, payload);
+  getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload);
 
-  getFamilyVenues_(p, meAsked, viewerIsAdmin, venuesTab, payload);
+  getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload);
 
 
   getViewerBits_(meAsked, viewerIsAdmin, payload);
@@ -154,9 +154,9 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
   getQuestions_(payload);
   mark('lists');
 
-  getJobs_(meAskedName, viewerIsAdmin, vis, cfg, venuesTab, jobsTab, payload);
+  getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payload);
   mark('jobs');
-  return { payload, people, venuesTab, jobsTab };
+  return { payload, people, placesTab, jobsTab };
 }
 
 /* THE SHEET AGAINST THE CODE: whether it is behind, and brought up to date where nobody is waiting. */

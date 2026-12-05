@@ -339,7 +339,7 @@ function ensureSchema_() {
 function dataProblems(deep) {
   const out = [];
   const add = (level, what, fix) => out.push({ level, what, fix });
-  [dpTutors_, dpVenueHours_, dpShares_].forEach(part => part(add));
+  [dpTutors_, dpPlaceHours_, dpShares_].forEach(part => part(add));
 
   /* ---------- THE LAW-COLOUR CHECK WENT WITH THE TAB § */
 
@@ -355,7 +355,7 @@ function dataProblems(deep) {
   /* CAN THE DEPLOYMENT WRITE TO DRIVE? § */
   dpDrive_(add, deep);
   /* VENUES WITH NO COORDINATES. § */
-  dpVenues_(add, deep);
+  dpPlaces_(add, deep);
   /* THE ADMIN ACCOUNT ITSELF. § */
   dpAdmin_(add, deep);
   /* `brand!logo_square` IS CHECKED ON THE PHONE OR NOWHERE. § */
@@ -393,7 +393,7 @@ function dpTutors_(add) {
   });
 }
 /* --- venues --- */
-function dpVenueHours_(add) {
+function dpPlaceHours_(add) {
   read(TAB.venues).rows.forEach(r => {
     if (!S(r.name)) return;
     if (!Object.keys(availSet(r.availability)).length) {
@@ -457,7 +457,7 @@ function dpDrive_(add, deep) {
     }
   }
 }
-function dpVenues_(add, deep) {
+function dpPlaces_(add, deep) {
   const vs = read(TAB.venues).rows.filter(r => S(r.name)
     && !/^online$/i.test(S(r.name)) && N(r.cost_per_hour) >= 0);
   const noPost = vs.filter(r => !S(r.postcode)).map(r => S(r.name));

@@ -13,7 +13,7 @@ function getQuestions_(payload) {
 }
 
 /* The jobs into classes, under the keys the site asks for. */
-function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, venuesTab, jobsTab, payload) {
+function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payload) {
   // --- jobs ---------------------------------------------------------------------------------
   const meRow = meAskedName ? findPerson(meAskedName) : null;
   const viewerTutor = !!meRow && (whoMay_(meRow, 'admin') || (hasRole(meRow, 'tutor') && !tutorPending_(meRow)));
@@ -52,7 +52,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, venuesTab, jobsTab, payl
     const seatName = n => (!vis || iTeach || key(n) === key(meAskedName)) ? n : '';
 
     const x = { jobId, cs, ts, confirmedTutor, maxKids, dates, iAmIn, openToOthers, seatsGoing, canApply, iTeach, tutorOnly, namesOk, seatName };
-    payload.clientClasses.push(Object.assign(jobCardWhat_(j, x, viewerIsAdmin, cfg), jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, venuesTab)));
+    payload.clientClasses.push(Object.assign(jobCardWhat_(j, x, viewerIsAdmin, cfg), jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, placesTab)));
   });
   /* THE KEY THE SITE ACTUALLY ASKS FOR. § */
   payload.liveJobs = payload.clientClasses;
@@ -106,7 +106,7 @@ function jobCardWhat_(j, x, viewerIsAdmin, cfg) {
 }
 
 /* One job's card, who is on it and what each viewer may see of them. */
-function jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, venuesTab) {
+function jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, placesTab) {
   const { jobId, cs, ts, confirmedTutor, iAmIn, iTeach, namesOk, seatName } = x;
   return {
     /* THE CHILDREN, as a list. The roster puts a name on a seat and says "Child" for the rest,
@@ -140,7 +140,7 @@ function jobCardWho_(j, x, meAskedName, viewerIsAdmin, vis, venuesTab) {
     events: iAmIn ? eventsForJob(jobId).filter(e => !vis || iTeach || seesPerson_(vis, findPerson(e.actor)) || rankAtLeast_(findPerson(e.actor), 'staff')) : [],
     // Looked up now rather than copied onto the job when it was booked: a tutor who changes
     // their photo should change it on every class they teach, not just future ones.
-    image: (venuesTab.find(v => key(v.name) === key(j.venue)) || {}).photo || '',
+    image: (placesTab.find(v => key(v.name) === key(j.venue)) || {}).photo || '',
     image2: confirmedTutor ? ((findPerson(confirmedTutor.name) || {}).photo || '') : ''
   };
 }

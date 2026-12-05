@@ -79,17 +79,17 @@ function profileSent_(fields, allowed, sent, HOUR) {
   const dobSent   = sent(DOB_FIELD) && allowed.indexOf('date_of_birth') !== -1;
   const photosSent = sent(PHOTO_FIELD) && PHOTO_FIELDS.some(f => allowed.indexOf(f) !== -1);
   const jobsSent = sent(JOB_FIELD) && JOB_FIELDS.some(f => allowed.indexOf(f) !== -1);
-  /* THE VENUES ARE ON ANOTHER TAB — `venuesWrites_` in core.gs says why there is no column here. */
-  const venuesSent = fields.venues_ok !== undefined && allowed.indexOf('venues_ok') !== -1;
-  return { libSent, qualsSent, phoneSent, dobSent, photosSent, jobsSent, venuesSent };
+  /* THE VENUES ARE ON ANOTHER TAB — `placesWrites_` in core.gs says why there is no column here. */
+  const placesSent = fields.venues_ok !== undefined && allowed.indexOf('venues_ok') !== -1;
+  return { libSent, qualsSent, phoneSent, dobSent, photosSent, jobsSent, placesSent };
 }
 
 /* THE ROW AND WHO IS EDITING IT, or `fail` in words. */
 /* `profileWho_` WAS HERE: whose profile is items.gs itemCellWhose_ (`whose: target`). */
 
 /* A PACKED COLUMN OR AN OWN TAB THE SENT FIELDS NEED AND THE SHEET LACKS, in words, or "". */
-function profileColumnsNo_(has, venueTab, phoneSent, dobSent, photosSent, jobsSent, qualsSent, libSent) {
-  if (venueTab && venueTab.headers.indexOf('tutors_happy_here') === -1) {
+function profileColumnsNo_(has, placeTab, phoneSent, dobSent, photosSent, jobsSent, qualsSent, libSent) {
+  if (placeTab && placeTab.headers.indexOf('tutors_happy_here') === -1) {
     return ('The venues tab has no column for: tutors_happy_here. '
       + 'Open the site once as an admin to add it — nothing was saved.');
   }
@@ -180,14 +180,14 @@ function profilePut_(r, t, fields, wanted, priceAsked, mailPlan, mailKey, photos
 }
 
 /* THE OWN-TAB ROWS AND THE VENUE CELLS; venue cells go onto `wrote`, own rows are counted. */
-function profileBeside_(r, fields, wrote, venueTab, qualsSent, libSent) {
+function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
   let rowsMoved = 0;
   if (qualsSent) rowsMoved += writeOwnRows_(TAB.qualifications, S(r.person_id), qualsIn(fields), QUAL_COLS).changed;
   /* AND THE VENUES, AFTER THE ROW, so a refusal above has already stopped both. Only the venue
      cells that actually change are written. */
-  if (venueTab) {
-    venuesWrites_(r, fields.venues_ok, venueTab.rows).forEach(w => {
-      wrote.push.apply(wrote, setCells(venueTab, w.row, { tutors_happy_here: w.cell }));
+  if (placeTab) {
+    placesWrites_(r, fields.venues_ok, placeTab.rows).forEach(w => {
+      wrote.push.apply(wrote, setCells(placeTab, w.row, { tutors_happy_here: w.cell }));
     });
   }
   return rowsMoved;
@@ -205,8 +205,8 @@ function profilePre_(P, body, r, v) {
   const sent = re => Object.keys(fields).some(f => re.test(f));
   const HOUR = /^(m|tu|w|th|f|sa|su)\d\d$/;
   const S_ = profileSent_(fields, allowed, sent, HOUR);
-  const venueTab = S_.venuesSent ? read(TAB.venues) : null;
-  const columnsNo = profileColumnsNo_(has, venueTab, S_.phoneSent, S_.dobSent, S_.photosSent, S_.jobsSent, S_.qualsSent, S_.libSent);
+  const placeTab = S_.placesSent ? read(TAB.venues) : null;
+  const columnsNo = profileColumnsNo_(has, placeTab, S_.phoneSent, S_.dobSent, S_.photosSent, S_.jobsSent, S_.qualsSent, S_.libSent);
   if (columnsNo) return columnsNo;
   const valueNo = profileValueRefusal_(fields, allowed, S_.dobSent, S_.photosSent);
   if (valueNo) return valueNo;
@@ -220,13 +220,13 @@ function profilePre_(P, body, r, v) {
   const noColumn = wanted.filter(f => !has(f));
   if (noColumn.length) return { error: text_('err-no-column-admin', { cols: noColumn.join(', ') }), why: 'no-column' };
   const asked = profileRefused_(r, wanted, fields, iAmAdmin);
-  const elseSent = S_.photosSent || S_.jobsSent || S_.phoneSent || S_.dobSent || S_.qualsSent || S_.libSent || !!venueTab;
+  const elseSent = S_.photosSent || S_.jobsSent || S_.phoneSent || S_.dobSent || S_.qualsSent || S_.libSent || !!placeTab;
   if (asked.refused.length && !wanted.length && !elseSent) return nothingSaved_(asked.refused.map(p => p[1]).join(' '));
   const rowNo = profileRowNo_(r, has, wanted, fields, asked.priceAsked);
   if (rowNo) return rowNo;
   const mail = profileMailPlan_(r, wanted, fields);
   if (mail.fail) return mail.fail;
-  Object.assign(P, { t, fields, wanted, asked, mail, venueTab, S_, adminEditing });
+  Object.assign(P, { t, fields, wanted, asked, mail, placeTab, S_, adminEditing });
   return '';
 }
 /* 2. EVERY CELL THE ROW TAKES, one object (profilePut_). */
@@ -238,7 +238,7 @@ function profileCells_(P, r) {
 /* 3. WHAT WAITS BESIDE THE ROW, and the answer: the form's own values, what happened to the address, what was left out. */
 function profileAfter_(P, r, wrote) {
   profileMailAfter_(r, P.mail);
-  const rowsMoved = profileBeside_(r, P.fields, wrote, P.venueTab, P.S_.qualsSent, P.S_.libSent);
+  const rowsMoved = profileBeside_(r, P.fields, wrote, P.placeTab, P.S_.qualsSent, P.S_.libSent);
   const out = { success: true, changed: wrote.length + rowsMoved, profile: P.adminEditing ? null : profileOf_(r) };
   profileMailSaid_(out, P.mail, r, P.adminEditing);
   if (P.renamed) out.name = P.adminEditing ? '' : (nameFor_(r) || P.full);
