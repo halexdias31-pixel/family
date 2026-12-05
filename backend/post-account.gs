@@ -531,12 +531,32 @@ function postDocketImport_(body, action, began) {
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = S(me.person_id);
   /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its todoBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: todoBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()) });
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: todoBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [] });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
   if (cell.length > DOCKET_CELL_MAX) return jsonOut({ error: text_('msg-those-lists-are-too-long-to') });
   return postSavePerson_({ personId: target }, 'todo', cell);
+}
+
+/* BIRTHDAYS (owner, 5 Dec): the owner's Docket shows each person linked to him (an accepted family link, either way) on their birthday every year,
+   worked out from `date_of_birth` each time it is read: nothing is stored as a task, and `ahead: 0` keeps it off every day but its own
+   (js/shared-time.js tickSort_; FREQ=YEARLY in tickOccur_). An age only when the year is real: 2000 is the placeholder year, and 1 January 2000
+   is no date at all (core.gs dobOut). because: persons+word:time */
+function docketBirthdays_(me) {
+  const id = S(me.person_id), ids = {};
+  acceptedLinks().forEach(r => { const a = S(r.parent_id), b = S(r.child_id); if (a === id && b) ids[b] = 1; if (b === id && a) ids[a] = 1; });
+  return birthdayItemsPure_(Object.keys(ids).map(p => findPerson('', p)).filter(Boolean)
+    .map(p => ({ id: S(p.person_id), first: S(p.first_name).trim(), dob: isoDate_(p.date_of_birth) })), docketNow_().slice(0, ISO_DAY_LEN));
+}
+function birthdayItemsPure_(people, today) {
+  return people.filter(p => p && p.id && p.first && /^\d{4}-\d\d-\d\d$/.test(p.dob) && p.dob !== '2000-01-01').map(p => {
+    const y = +p.dob.slice(0, 4), md = p.dob.slice(5), ty = +today.slice(0, 4);
+    const on = yr => new Date(Date.UTC(yr, +md.slice(0, 2) - 1, +md.slice(3))).toISOString().slice(0, ISO_DAY_LEN); /* 29 Feb → 1 Mar in a common year */
+    const at = on(ty) >= today ? ty : ty + 1;
+    return { id: 'birthday-' + p.id, title: text_(y === 2000 ? 'dk-birthday' : 'dk-birthday-age', { name: p.first, age: at - y }),
+      start: p.dob, rrule: 'FREQ=YEARLY', ahead: 0 };
+  });
 }
 
 /* NO END, CHOSEN BY THE PERSON (owner, 3 Dec; kinds.json docket `do` docketAgain): one of their own items, by its id, made one done again and

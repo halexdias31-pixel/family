@@ -1,0 +1,38 @@
+/* @family. — tools/checks/birthday.js A BIRTHDAY EVERY YEAR, ON THE DAY (owner, 5 Dec): the backend's birthdayItemsPure_ and the one time
+   model's FREQ=YEARLY (js/shared-time.js tickOccur_), run as the backend runs them (tools/lib/backend-vm.js), made-up people only: 29 February
+   falls on 1 March in a common year and on itself in a leap year; an age only when the year is real (2000 the placeholder, 1 January 2000 no
+   date); nothing before the day (tickSort_ drops it from later). because: word:time+persons */
+'use strict';
+let B;
+function faults(plant) {
+  B = B || require('../lib/backend-vm.js').load();
+  const $ = n => B.$(n), M = $('tickMin_'), iso = $('tickIso_'), out = [];
+  const occ = plant && plant.occur || $('tickOccur_');
+  const list = (it, a, b) => [...occ(it, M(a), M(b))].map(iso).join(' ');
+  const leap = { title: 'L', start: '2012-02-29', rrule: 'FREQ=YEARLY', ahead: 0 };
+  const got = list(leap, '2026-01-01', '2029-12-31');
+  if (got !== '2026-03-01T00:00 2027-03-01T00:00 2028-02-29T00:00 2029-03-01T00:00') out.push('29 February every year: ' + got);
+  const plain = list({ start: '2015-07-04', rrule: 'FREQ=YEARLY' }, '2026-01-01', '2027-12-31');
+  if (plain !== '2026-07-04T00:00 2027-07-04T00:00') out.push('a yearly day: ' + plain);
+  if (list({ start: '2030-07-04', rrule: 'FREQ=YEARLY' }, '2026-01-01', '2029-12-31')) out.push('a yearly day before its start');
+  const mk = (plant && plant.items) || $('birthdayItemsPure_');
+  const its = mk([{ id: 'P1', first: 'Ann', dob: '2012-02-29' }, { id: 'P2', first: 'Bo', dob: '2000-05-06' }, { id: 'P3', first: 'Cy', dob: '2000-01-01' }], '2026-12-05');
+  const t = its.map(x => x.title).join(' | ');
+  if (t !== "Ann's birthday (15) | Bo's birthday") out.push('titles and ages: ' + t);
+  const sort = $('tickSort_'), now = '2027-03-01 09:00', g = sort(its, now, []), dayBefore = sort(its, '2027-02-28 09:00', []);
+  if (g.open.indexOf(0) < 0) out.push('not shown on the day (1 March in a common year)');
+  if (dayBefore.open.concat(dayBefore.later).length) out.push('shown before the day');
+  return out;
+}
+module.exports = {
+  run: (text, tracked, plant) => faults(plant),
+  fail: 'a birthday is not on its day every year',
+  pass: 'birthdays yearly, 29 February on 1 March, an age only from a real year',
+  breaks: [{ what: 'yearly read as once', occur: (it, a, b) => B.$('tickOccur_')(Object.assign({}, it, { rrule: '' }), a, b) },
+    { what: 'placeholder year aged', items: (p, d) => B.$('birthdayItemsPure_')(p.map(x => Object.assign({}, x, { dob: x.dob.replace(/^2000-05/, '2001-05') })), d) }],
+};
+if (require.main === module) {
+  const f = faults(); f.forEach(x => console.error('birthday: ' + x));
+  const caught = module.exports.breaks.every(b => faults(b).length > 0);
+  console.log('birthday: ' + (f.length || !caught ? 'FAIL' : 'ok')); process.exit(f.length || !caught ? 1 : 0);
+}

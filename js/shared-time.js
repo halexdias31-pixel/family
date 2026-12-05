@@ -103,6 +103,17 @@ function tickOccur_(it, from, to) {
       if (stop) break;
     }
   }
+  else if (r.FREQ === 'YEARLY') { /* YEARLY ON THE START'S DAY (owner, 5 Dec: a birthday every year, on the day): from the start's year, every INTERVAL
+     years, at its month, day and time; 29 February in a year without one falls on 1 March, the day the age is reached in UK law, so it is
+     never missed. because: word:time+world:standards */
+    const d0 = new Date(s * 6e4), tod = s % TICK_DAY_MIN, y0 = d0.getUTCFullYear(), mo = d0.getUTCMonth(), dd = d0.getUTCDate();
+    const yf = Math.max(y0, new Date(from * 6e4).getUTCFullYear() - 1), y1 = new Date(far * 6e4).getUTCFullYear();
+    for (let y = y0 + Math.ceil((yf - y0) / step) * step; y <= y1; y += step) {
+      const m = Date.UTC(y, mo, dd) / 6e4 + tod, n = (y - y0) / step;
+      if ((until != null && m > until) || (count && n >= count)) break;
+      if (m >= s) keep(m);
+    }
+  }
   else if (!gap && N >= 1) { /* EVERY N PARTS (every_): from the part it starts in, every Nth part kept. because: site.holds+persons */
     const d0 = Math.floor(s / TICK_DAY_MIN), P = TICK_CYCLE.map(h => +h.slice(0, 2) * 60 + +h.slice(3, 5)), L = P.length, c0 = Math.max(0, P.filter(x => x <= s - d0 * TICK_DAY_MIN).length - 1); /* because: site.holds+persons (each person's thing, its words and time) */
     for (let j = 0, m = s; m <= far; j += N) { m = (d0 + Math.floor((c0 + j) / L)) * TICK_DAY_MIN + P[(c0 + j) % L]; if (m <= far) keep(m); } }
@@ -178,6 +189,7 @@ function tickSort_(items, now, leaves) {
       if (!k) return;
       if (m <= t) return g.open.push(i);
       if (m < TICK_DAY_MIN) { g.open.push(i); g.when[i] = m; ev[i] = m - (it.lead == null || it.lead === '' ? 0 : num(it.lead)); return; }
+      if (+it.ahead === 0 && it.ahead !== '' && it.ahead != null) return; /* `ahead: 0` (a birthday, owner 5 Dec): shown on its day only, never before. because: persons */
       g.later.push(i); g.when[i] = m < 7 * TICK_DAY_MIN ? m : null; return; }
     /* A DATED ONE-OFF WHOSE DAY HAS PASSED DROPS OUT BY ITSELF (owner, 1 Dec); an undated one stays until removed. */
     if (!tickRep_(it) && it.date && String(it.date) < day) return;
