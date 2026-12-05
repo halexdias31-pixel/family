@@ -202,7 +202,7 @@
     /* SIGNED OUT WITH THE CODE HERE, THE SCREEN IS ALREADY WHOLE (owner, 17 Nov): Guest and the sign-in box need no payload, so nothing is said. */
     var signedIn = false;
     try { signedIn = !!(typeof USER !== 'undefined' && USER && USER.token); } catch (e) {}
-    if (codeHere && !signedIn) return;
+    if (codeHere) return; /* THE CODE IS HERE: the path's own wait pill, inline at its end, says it is waiting; never a second "…" on a line of its own above the path (owner, 5 Dec). */
     /* ONE WAITING PILL BESIDE THE MARK (form): its words only; who keeps the site also reads which file or address is missing. */
     var admin = false;
     try { admin = typeof isAdmin === 'function' && isAdmin(); } catch (e) {}

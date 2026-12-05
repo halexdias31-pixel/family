@@ -279,7 +279,7 @@ function paint() {
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
     .concat(STUFF.filters.map((x, i) => x.value === ANY_ ? '' : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
-    .concat(mine ? [signRow_(false)] : signPath_() || (!USER && SIGN.busy && SIGN.who ? [pill_('choice', { on: true, text: SIGN.who }), waitPill_()] : [waitPill_()]));
+    .concat(mine ? [signRow_(false)] : signPath_() || (!USER && SIGN.busy && SIGN.who ? [pill_('choice', { on: true, text: SIGN.who }), pill_('wait', { text: '\u2026' }) /* THE PIN IS BEING CHECKED: the wait pill at the path's end, at once (owner, 5 Dec) */] : [waitPill_()]));
   const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN) || (!USER && SIGN.busy && !SIGN.step); /* LOAD BEFORE SHOWING (form); the fourth digit is the home at once (item 42). because: site.form */
   /* THE LAST-KNOWN SCREEN STAYS while a signed-in person's payload is on its way (index.html drew it before the code came): no blank body, no
      path or menu drawn and then taken back (owner, item 42). because: should.now (all shown is true now: it is replaced the moment the fresh one is in) */
@@ -296,7 +296,7 @@ function paint() {
   /* NEVER AN EMPTY BODY (owner, 5 Dec: removing pills down to his handle left nothing until he tapped it again): whatever the path ends on,
      something is drawn under it: its next choices, its things, the waiting shapes, or the one empty look. because: should.now+persons */
   const said = row.concat(parts).some(h => h && h !== ROW_END_ && String(h).replace(/<[^>]*>|\s/g, '') !== '');
-  if (!busy && !said) parts.push(itemCard_({ title: say_({ w: 'nothing-here' }) }));
+  if (!busy && !said && !mine) parts.push(itemCard_({ title: say_({ w: 'nothing-here-yet' }) })); /* Me's own rows ride on its path (signRow_) */
   const html = screen_(path, row, parts.length || !busy ? parts.concat(busy ? [] : [undoPill_()]) : [GHOST_]); /* choices:panes */
   /* A NEW ADDRESS COMES IN WITH A SHORT FADE (owner, 5 Dec); a repaint at the same address (a tick, a reply) does not move. because: persons */
   if (s.innerHTML !== html) { if ((s.dataset.addr || '') !== (location.hash || '#')) s.setAttribute('data-enter', ''); else s.removeAttribute('data-enter'); s.dataset.addr = location.hash || '#'; s.innerHTML = html; } /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
