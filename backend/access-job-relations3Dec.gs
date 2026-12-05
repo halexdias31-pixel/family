@@ -17,8 +17,8 @@ function relOfRow_(row, id, listed, age) {
     cares: !!id && acceptedChildren(id).length > 0,
     cared: (!!id && acceptedParents(id).length > 0) || !!S(row && row.parent_email) || (age !== null ? age < adultAge_(row.country) : norm(row && row.said_child) === 'yes'),
     adultAge: age !== null && age >= adultAge_(row.country),
-    /* AN EMAIL, OR A HANDLE WITH A PIN (register makes those: handle and PIN, no address), signs in; a contact has neither. because: persons */
-    signsIn: !!S(row && row.email) || (!!S(row && row.handle) && !!S(row && row.pin))
+    /* A PIN SIGNS IN TOO (create account is a handle and a PIN, no email; 5 Dec: such a token was refused, so the payload was a guest's). */
+    signsIn: !!S(row && row.email) || !!S(row && row.pin)
   };
 }
 /* THE ROWS WHOSE RELATIONS AND ROLE CELL GIVE DIFFERENT RANKS, as `id: cell→relations`. because: should.once (all shown is true now: one person, one rank) */

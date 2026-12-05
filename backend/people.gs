@@ -717,8 +717,9 @@ const KID_ASK_PARENT = 'A parent books and pays for sessions — ask yours to bo
 /* THE ACTIONS THAT SPEND MONEY are those whose kinds.json `posts` `roles` name member and not child (`permChildDenied_`). */
 
 function netViewerIsChild_() { return !!(NET_VIEWER_ && NET_VIEWER_.child); }
-/* NO PRICE TO ONE NOT KNOWN TO BE AN ADULT (moneyBarred_); a child is never known to be one. because: keeper+persons */
-function netViewerNoMoney_() { return !!(NET_VIEWER_ && (NET_VIEWER_.child || NET_VIEWER_.noMoney)); }
+/* NO PRICE TO ONE NOT KNOWN TO BE AN ADULT (moneyBarred_); a child is never known to be one, and nor is nobody signed in (owner, 5 Dec:
+   prices reach only signed-in adults). because: keeper+persons */
+function netViewerNoMoney_() { return !NET_VIEWER_ || !!(NET_VIEWER_.child || NET_VIEWER_.noMoney); }
 
 /* EVERY REPLY THROUGH THE ONE NET (Mark 2, 38): the doors (core.gs jsonOut, doget.gs getKeepAndSend_ and freshFor_) call this and nothing else,
    so what one viewer is sent is filtered once, by the one rule: no child's surname, no price to one not known to be an adult. */
@@ -742,7 +743,7 @@ function kidPricesOff_(obj) {
         return;
       }
       /* HER OWN SETTINGS STAY WHOLE (sign-in reply, myProfile): a form opened without a field writes it back blank on Save. */
-      if (k === 'profile' && key(o.personId) === NET_VIEWER_.id) return;
+      if (k === 'profile' && NET_VIEWER_ && key(o.personId) === NET_VIEWER_.id) return;
       /* A VENUE'S `+£15/h` IS A TAG, so a tag with a pound sign goes. */
       if (k === 'tags' && Array.isArray(v)) { o[k] = v.filter(t => !/£/.test(String(t))); return; }
       if (k === 'vars' && v && typeof v === 'object') KID_PRICE_VARS.forEach(x => { delete v[x]; });

@@ -14,7 +14,7 @@ function itemKind_(kind) {
 /* WHO IS ASKING, as the set rule needs them (data/settings/roles.js inSet_): the token's row, and their relations: the children they look after
    (accepted links, carer to child only: a child is not in the set of a carer's own things), and, on first need, those they teach. */
 function itemViewer_(row) {
-  if (!row) return { row: null, id: '', admin: false, owner: false, child: false, staff: false, family: [], reach: {} };
+  if (!row) return { row: null, id: '', admin: false, owner: false, child: false, noMoney: true, staff: false, family: [], reach: {} };
   const id = S(row.person_id), cares = [];
   itemRows_('family_link').forEach(it => {
     const r = it.data;
