@@ -204,7 +204,7 @@ function postLessonPaid_(body, action, began) {
    { at, who, kind, what, item things:<id>, data }, one more, never in place of one. because: site.holds */
 /* --- ONE LESSON CANCELLED, IN ONE TAP (owner, 4 Dec): the occurrence at `date` joins the lesson's `exdate`; tapping it again (its pill filled)
    takes it back. One events_log record each way; the lesson row's set (its tutor, learners, carers and the keeper) sees it, as they see
-   the lesson. Who may: viewers.cancel (kinds-cells/lessons.json). because: site.holds+site.form (no more wanted: choose its filled pill again) */
+   the lesson. Who may: viewers.cancel (kinds.json cells.lessons). because: site.holds+site.form (no more wanted: choose its filled pill again) */
 /* --- A LESSON SERIES, AND SO ITS AGREEMENT, ENDS ON A DAY (owner, 4 Dec): `end` (yyyy-mm-dd) is the last day of the lesson's time; its
    agreement has no end of its own (it is the lesson's: said once). A blank `end` makes it open again. One events_log record. Who may:
    viewers.end. because: site.holds (when a thing ends, its pill is filled at all times after) */
