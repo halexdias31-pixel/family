@@ -330,12 +330,16 @@ function learnKeep_(t, x, o) {
 const TICK_TEXT = {};
 const tickCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
   try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
-const tickFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
+/* A plan's file is under data/; the texts are under data/texts (Mark 2 step 12: one texts folder), so a path that names no folder of data/ is
+   read there. because: should.once (a plan keeps its own words; where a text lives is said once, here) */
+const TICK_TEXT_DIRS = ['bible', 'orthodox', 'fathers', 'hymns', 'quran', 'talmud', 'hadith'];
+const tickFileOf_ = f => { f = String(f).replace(/^\/+/, ''); const g = f.indexOf('data/') === 0 ? f.slice(5) : f;
+  return 'data/' + (TICK_TEXT_DIRS.indexOf(g.split('/')[0]) >= 0 ? 'texts/' : '') + g + (/\.json$/.test(g) ? '' : '.json'); };
 /* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons (a person reads best in their own language) */
 const tickWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
 function tickChapterOf_(file, c) {
   const F = TICK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
-  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.book || '') + ' ' + c, text: L[c - 1].map((v, i) => tickWords_((i + 1) + ' ' + v)).join(' ') };
+  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.work || F.book || '') + ' ' + c, text: L[c - 1].map((v, i) => tickWords_((i + 1) + ' ' + v)).join(' ') };
   const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
   return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(tickWords_).join('\n') : '' }; /* its own paragraphs (owner, 4 Dec). because: persons (a person reads best in their own language) */
 }
