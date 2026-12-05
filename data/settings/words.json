@@ -666,6 +666,8 @@
   "dk-say-added": "Added {title} to {name}.",
   "dk-overdue": "Past",
   "dk-from": "from {at}",
+  "dk-left": "{n} left",
+  "learn-carry-on": "Carry on \u00b7 {done} of {all} done",
   "dk-next-in": "Next \u00b7 in {in}",
   "dk-next-now": "Next \u00b7 now",
   "learn-left-off": "Where you left off",

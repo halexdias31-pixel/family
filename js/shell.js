@@ -204,7 +204,8 @@ const card_ = (x, same, bare) => { const pics = cardPics_(x).filter(p => cardWor
 const leftOff_ = (all, shown, f) => { const L = shown.length > 1 && cardLines_(shown[0]), tried = x => !!LEARN.tried[learnKeyOf_(x)];
   const last = L ? shown.map(tried).lastIndexOf(true) : -1, x = last === -1 ? null : shown.slice(last + 1).concat(shown.slice(0, last)).find(y => !tried(y) && learnAsk_(y));
   if (!x) return ''; const v = f && facetOwn_(f, x)[0];
-  return itemCard_({ slot: cardNumber_(x, cardLines_(x) || {}), title: say_({ w: 'learn-left-off' }), html: [cardMarks_(x, cardLines_(x) || {}) ? pill_('line', { text: cardMarks_(x, cardLines_(x) || {}) }) : '', v != null ? pill_('row', { html: [filterPill_(all, f, v)] }) : ''] }); };
+  /* CARRY ON (mock-up, 5 Dec): the Next box, its tag how far through the paper. because: should.now */
+  return itemCard_({ slot: cardNumber_(x, cardLines_(x) || {}), tag: { w: 'learn-carry-on', vars: { done: shown.filter(tried).length, all: shown.length } }, title: say_({ w: 'learn-left-off' }), html: [cardMarks_(x, cardLines_(x) || {}) ? pill_('line', { text: cardMarks_(x, cardLines_(x) || {}) }) : '', v != null ? pill_('row', { html: [filterPill_(all, f, v)] }) : ''] }); };
 /* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
 const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.map(t => sayLines_(t).join(' \u00b7 ')).join(' \u00b7 ')); /* a list value's items, " · " between. because: site.form */
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the

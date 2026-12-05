@@ -48,16 +48,6 @@ cite, [lang$="-Latn"] { font-style: italic; }
    an item, a full-width card, its title bold and its details smaller; done, a tick and the fill. A little space after the path and the row. because: site.form+persons (see clearly only what stands out) */
 #s-stuff > p.chips:first-child > * { padding: 0 var(--near); }
 #s-stuff > p.chips:has(+ .card) { padding-bottom: var(--near); }
-.card > div > .words { border: 0; padding: 0; min-height: 0; color: inherit; font-size: smaller; }
+.card > div > .words { border: 0; padding: 0; min-height: 0; }
 .card > p:first-child, .item { font-weight: bold; }
 .card[aria-pressed="true"] > p:first-child::before, .item[aria-pressed="true"]::before, .card[aria-pressed="mixed"] > p:first-child::before, .item[aria-pressed="mixed"]::before { content: "\2713\00a0"; }
-/* THE ONE CARD (item 20; the owner approved the Docket and Learn redesign, 5 Dec, and the rules rising once for it: tools/css-rules.js RAISED_):
-   one card on every screen, never one per screen: a left slot (a time, a question's number), the body, and a right circle, a fingertip
-   across, filled as far as the thing is done: none, half (a real half) or full (the chosen fill). A done card greys; a lesson is the site's
-   one colour turned green (a filter, no colour of its own). The old per-screen looks went with it: the Docket's tappable card ([data-do="tick"]
-   as a block) and the card filled whole when done. because: should.once+site.form+persons (see clearly only what stands out) */
-.card:has(> .slot) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--near); align-items: start; }
-.ring { padding: 0; }
-.ring[data-share="half"] { background: linear-gradient(90deg, var(--act) 50%, transparent 50%); }
-.card[data-state="done"] { opacity: .6; }
-.card[data-lesson] { filter: hue-rotate(-70deg); }

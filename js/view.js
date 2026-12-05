@@ -40,7 +40,7 @@ const PILL_IS_ = { choice: ['button'], send: ['button', { type: 'submit' }], sai
   typed: ['input', { type: 'text' }], hidden: ['input', { type: 'hidden' }], /* the pills. because: site.form */
   reading: ['div', { class: 'words' }], figure: ['figure', { class: 'words' }], table: ['table'], tr: ['tr'], td: ['td'], line: ['p'], list: ['ul'], item: ['li'], time: ['time'], /* the pills. because: site.form */
   row: ['p', { class: 'chips' }], card: ['article', { class: 'card' }], form: ['form', { class: 'act' }], /* the pills. because: site.form */
-  slot: ['span', { class: 'slot' }], body: ['div'], title: ['p', { class: 'item' }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], /* the one card's parts (itemCard_). because: site.form */
+  slot: ['span', { class: 'slot' }], body: ['div'], title: ['p', { class: 'item' }], ring: ['span', { class: ['pill', 'ring'], 'aria-hidden': 'true' }], 'ring-do': ['button', { class: 'ring' }], tag: ['span', { class: ['pill', 'tag'] }], day: ['p', { class: 'day' }], 'day-name': ['span'], 'day-side': ['span'], /* the one card's parts (itemCard_). because: site.form */
   draw: ['div', { class: 'ans-draw' }], 'draw-on': ['div', { class: ['ans-draw', 'on-fig'] }], pad: ['svg', { class: 'ans-pad', viewBox: '0 0 1000 1000', preserveAspectRatio: 'none', role: 'img' }], stroke: ['polyline'] }; /* the pills. because: site.form */
 function pill_(is, o) {
   o = o || {}; const d = PILL_IS_[is]; if (!d) throw new Error(is);
@@ -54,9 +54,12 @@ function pill_(is, o) {
   /* a raw list given as one string is never shown as one: its items, " · " between. because: site.form */
   const inner = o.html != null ? [].concat(o.html).filter(Boolean).join(o.join == null ? ' ' : o.join)
     : typeof o.text === 'string' && o.text.indexOf(SAY_SEP_) !== -1 ? esc(sayLines_(o.text).join(' \u00b7 ')) : say_(o.text);
+  /* THE UNDO BAR (mock-up, 5 Dec): what was done on the left, the bold "Undo" on the right; one pill, two words. because: should.once */
+  const bar = a['data-do'] === 'undo' && inner.indexOf(' \u00b7 ') !== -1 ? inner.split(' \u00b7 ').map(t => '<span>' + t + '</span>').join('') : inner;
+
   /* NO EMPTY PILL, EVER (owner, item 42): a button with no words and no label is not drawn. because: persons (see clearly only what stands out) */
   if (d[0] === 'button' && !String(inner).replace(/<[^>]*>|&nbsp;/g, '').trim() && !a['aria-label']) return '';
-  return '<' + d[0] + at + (d[0] === 'input' ? '>' : d[0] === 'polyline' ? '/>' : '>' + inner + '</' + d[0] + '>');
+  return '<' + d[0] + at + (bar !== inner ? ' aria-label="' + inner + '"' : '') + (d[0] === 'input' ? '>' : d[0] === 'polyline' ? '/>' : '>' + bar + '</' + d[0] + '>');
 }
 /* THE ONE CARD (owner, item 20, 5 Dec: the Docket and Learn alike): a left slot (a time, a question's number, a paper's code), the body
    (its title, then its parts, whole: nothing folds), and a right circle filled as far as it is done (doneShare_: none, half or full). On a
@@ -72,8 +75,11 @@ const marksSaid_ = t => { const n = sayRaw_({ w: 'n-marks-say', vars: { n: '\u00
 const itemCard_ = o => { const head = headPills_(o.slot || ''), s = o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0)), full = s >= 1, half = s > 0 && s < 1;
   const ring = s == null ? '' : o.tick ? pill_('ring-do', { do: 'tick', on: donePressed_(s), label: { w: full ? 'done' : 'dk-did' }, data: Object.assign({ share: half ? 'half' : null }, o.tick) })
     : pill_('ring', { on: full || null, data: { share: half ? 'half' : null } });
-  return pill_('card', { attrs: { 'data-state': full ? 'done' : null, 'data-lesson': o.lesson ? 'true' : null }, join: '',
-    html: [o.slot || ring ? pill_('slot', { text: head ? '' : o.slot || '' }) : '', /* no slot and no circle (the sign-in card): the body alone, full width. because: site.form */ pill_('body', { join: '', html: [head ? pill_('title', { html: head + (o.title ? ' ' + (marksSaid_(o.title) ? pill_('said', { text: o.title }) : o.title) : '') }) : o.title ? pill_('title', { html: o.title }) : ''].concat(o.html || []) }), ring] }); };
+  /* THE LEFT SLOT (mock-up, 5 Dec): a time, a paper's code, or a question's number said "Q1"; the number's levels and its marks are also pills in the head (owner, 5 Dec). */
+  const slot = head ? 'Q' + QNUM_.exec(String(o.slot))[1] : o.slot || '';
+  /* NEXT (o.tag): the same card, in the Next box, its small solid tag above it. because: should.now */
+  return pill_('card', { attrs: { 'data-state': full ? 'done' : null, 'data-lesson': o.lesson ? 'true' : null, 'data-next': o.tag ? 'true' : null }, join: '',
+    html: [o.tag ? pill_('tag', { text: o.tag }) : '', slot || ring ? pill_('slot', { text: slot }) : '', /* no slot and no circle (the sign-in card): the body alone, full width. because: site.form */ pill_('body', { join: '', html: [head ? pill_('title', { html: head + (o.title ? ' ' + (marksSaid_(o.title) ? pill_('said', { text: o.title }) : o.title) : '') }) : o.title ? pill_('title', { html: o.title }) : ''].concat(o.html || []) }), ring] }); };
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');
