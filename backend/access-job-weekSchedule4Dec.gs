@@ -10,7 +10,7 @@ const WK4_PLACES_ = [
   { id: 'PL-wk4-jt-home', name: "JP and Theo's home" },
   { id: 'PL-wk4-sw19', name: 'SW19' },
   { id: 'PL-wk4-jk-home', name: "Home (mum's or dad's)" }];
-const WK4_PL_ = { tate: 'PL-mx2hxj5ncp', reach: 'PL-mx2hxkrlq6', online: 'PL-mx2hxmob4c' };
+const WK4_PL_ = { tate: 'PL-mx2hxj5ncp', reach: 'V008', online: 'V011' };
 /* EACH LESSON AS STATED: its id, days, time, minutes (null keeps the stored), place, tutor ('owner', 'sasha' or null keeps), other fields. */
 const WK4_LESSONS_ = [
   { id: 'L-S-S-finley-weekdays', days: ['MO', 'WE', 'TH', 'FR'], at: '13:15', minutes: 180, placeId: WK4_PL_.tate, tutor: 'owner' },
@@ -65,7 +65,7 @@ const wk4Differs_ = (h, c) => LESSONS_CELLS_().some(k => S(h[k]) !== S(c[k]));
 const wk4NameRows_ = t => t.rows.filter(r => S(r.kind) === 'person' && WK4_NAMES_.some(n => thingJson_(r.words) === n.toLowerCase()));
 function wk4Docket_(got) {
   if (!got || !Array.isArray(got.lists)) return null;
-  const L = got.lists.find(x => S(x.name) === DK_ONE_LIST) || got.lists[0];
+  const L = got.lists.find(x => S(x.name) === TICK_ONE_LIST) || got.lists[0];
   if (!L) return null;
   L.items = Array.isArray(L.items) ? L.items : [];
   const want = { id: WK4_TASK_.id, title: WK4_TASK_.title, date: wk4Day_(WK4_FROM_, WK4_TASK_.days), time: WK4_TASK_.time, every: 7 * lessonParts_() }; // because: world:standards (a week is 7 days)
