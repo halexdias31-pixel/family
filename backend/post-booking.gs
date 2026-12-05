@@ -41,7 +41,7 @@ function lessonMoneyOf_(ls) {
   const many = Array.isArray(ls.learners) ? ls.learners.length : 1;
   if (ls.varies && many > 1) {
     const each = Array.from({ length: many }, (_, i) => (i ? lessonPrice_(b, tutor, dates, minutes, i + 1) : one));
-    if (each.every(Boolean)) { out.seatPence = each.map(x => x.perLessonPence); out.seatPayPence = each.map(x => Math.round(x.tutorPayPence / dates.length));
+    if (each.every(Boolean)) { Object.assign(out, seatPence_(each, dates.length));
       Object.assign(out, { totalPence: each[many - 1].totalPence, perLessonPence: each[many - 1].perLessonPence, tutorPayPence: each[many - 1].tutorPayPence }); }
   }
   return out;
@@ -56,8 +56,7 @@ function lessonPrice_(b, tutor, dates, minutes, n) {
       day: LESSON_DAYS_[wd], time: d0.slice(11, 16), hours: minutes / 60, slots: 'x', dates: dates.map(LESSON_DMY_).join(',') });
   } catch (e) { P = null; }
   if (!P || !(N(P.price) > 0)) return null;
-  const total = Math.round(N(P.price) * 100);
-  return { totalPence: total, perLessonPence: Math.round(total / dates.length), tutorPayPence: Math.round(N(P.tutorPay) * 100) };
+  return lessonPence_(P, dates.length);
 }
 /* THE LAST LESSON'S DAY (yyyy-mm-dd): the end date asked, else the repeat's UNTIL, else (no repeat) the first lesson's day; a repeat with no
    end ends with the school term its first lesson is in (owner, 5 Dec: no lesson goes beyond the end of the term; js/shared-terms.js tdTermEnd_),
