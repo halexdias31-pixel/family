@@ -21,7 +21,6 @@ const { usesOf } = require('./lib/premise-uses.js');
 const MD = require('./lib/defs.js');
 
 const OUT = 'data/settings/concepts.json';
-const WEBS = ['data/settings/concepts-science.json', 'data/settings/concepts-english.json']; // tools/concept-web-subjects.js writes these
 const PREMISES = 'data/settings/premises.json';
 const COUNTRY = 'uk';
 const leafRef = (country, id) => country + ':' + id;
@@ -318,7 +317,8 @@ function counters(d, concepts, asked, links, tc) {
 }
 
 function data() {
-  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: SD.json(PREMISES), web: Object.assign(MD.derive(), { root: MD.load().premise }), qgen: SD.json('data/settings/qgen.json'), webs: WEBS.map(f => SD.json(f) || {}) };
+  const subs = require('./concept-web-subjects.js').webs();
+  return { country: country(), tax: SD.json('data/settings/taxonomy.json'), isced: SD.json('data/settings/isced.json'), questions: SD.json('data/questions.json'), prior: SD.json(OUT), premises: SD.json(PREMISES), web: Object.assign(MD.derive(), { root: MD.load().premise }), qgen: SD.json('data/settings/qgen.json'), subs, webs: Object.keys(subs).sort().map(k => subs[k]) }; // the subject webs, drafted by tools/concept-web-subjects.js and kept in this one file (Mark 2, 40)
 }
 
 /* --prove, always on (CI time flat: one more pass over the paper questions): untag one linked past-paper question and the link must fall;
@@ -346,7 +346,8 @@ function render(d) {
     counters: count,
   };
   const lines = JSON.stringify(head, null, 2).replace(/\n}$/, ',\n  "concepts": [\n');
-  return lines + concepts.map(c => '    ' + JSON.stringify(c)).join(',\n') + '\n  ]\n}\n';
+  const subs = Object.keys(d.subs || {}).sort().map(k => '    "' + k + '": {\n      "counters": ' + JSON.stringify(d.subs[k].counters) + ',\n      "concepts": [\n' + d.subs[k].concepts.map(c => '        ' + JSON.stringify(c)).join(',\n') + '\n      ]\n    }').join(',\n');
+  return lines + concepts.map(c => '    ' + JSON.stringify(c)).join(',\n') + '\n  ],\n  "subjects": {\n' + subs + '\n  }\n}\n';
 }
 
 /* THE UK COUNTRY VIEW (docs/concept-web.md section 3, migration step 2): one row per node of each country file, in its order — a heading is a
@@ -386,4 +387,4 @@ function run() {
 module.exports = { templateConcepts, paperLinks, topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/definitions.json `subjects.maths`", "data/settings/concepts-science.json", "data/settings/concepts-english.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
+module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/definitions.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
