@@ -82,7 +82,7 @@ const LOADS = { asked: 0, applied: 0 };
 const LOAD_WAIT_MS = 30000;
 function load() {
   const tag = ++LOADS.asked, who = USER ? USER.personId || '' : '';
-  const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&' : '?';
+  const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&asks=1&' : '?';
   /* NEVER WAITING FOR EVER (hotfix 5 Dec: a phone showed only empty card shapes): no answer in LOAD_WAIT_MS is no connection, said so. because: persons (a person notices change) */
   const got = Promise.race([(window.BOOT_GET ? window.BOOT_GET.then(r => (r && r.ok ? r.json() : null)).catch(() => null) : get_(API + q + '_=' + Date.now(), { cache: 'no-store' })),
     new Promise(res => setTimeout(() => res(null), LOAD_WAIT_MS))]);

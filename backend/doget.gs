@@ -46,7 +46,7 @@ function doGet(e) {
     /* Only the tabs the site genuinely can't run without. § */
     /* `resources` IS NO LONGER ON THIS LIST, because the tab is no longer in the spreadsheet. § */
     const cached = getCached_(p, askedBy_, mark), cacheKey = cached.cacheKey;
-    if (cached.hit) return cached.hit;
+    if (cached.hit) return getAsks_(cached.hit, p, askedBy_);
 
     const tabsNo = getRequiredTabs_();
     if (tabsNo) return tabsNo;
@@ -63,11 +63,34 @@ function doGet(e) {
     /* ---------- WITHOUT `submissions`, WHICH GOES ON FRESH EVERY TIME § */
     /* BY NAME IN A LIST, not `payload.submissions` here: `check-payload.js` counts every `payload.<key>` as a
        key sent, and a line that takes a key OUT would answer for one that was never put in. */
-    return getKeepAndSend_(payload, cacheKey);
+    return getAsks_(getKeepAndSend_(payload, cacheKey), p, askedBy_);
   } catch (err) {
     alarm_('a page load failed: ' + err);
     return jsonOut({ error: err.toString() });
   }
+}
+
+/* THE SIGNED-IN OPEN'S OWN ASKS, IN THE SAME REPLY (`?asks=1`; kinds.json docket `ask.from`, read by js/view.js kindAsks_): each run as
+   its own POST would be (dopost.gs postRun_: the one gate, the net, the handler) and laid on as `asks.<action>`, never in the kept body, so
+   the open waits for one round trip, not three. A reply that is not in is asked for by the site as before. because: should.now */
+const GET_ASKS_ = [{ action: 'docketImport', body: { read: true } }, { action: 'lessons', body: {} }];
+function getAsks_(out, p, askedBy_) {
+  const viewer = S(p.asks) === '1' ? askedBy_() : null;
+  if (!viewer || !out || typeof out.getContent !== 'function') return out;
+  const cb = JSONP_CB, asks = {};
+  JSONP_CB = '';
+  GET_ASKS_.forEach(a => {
+    try {
+      WRITE_MISSES = []; POST_WROTE = false; NET_VIEWER_ = null;
+      const body = Object.assign({}, a.body, { action: a.action, personId: S(viewer.person_id), token: S(p.token) });
+      asks[a.action] = JSON.parse(postRun_(body, a.action, Date.now()).getContent());
+    } catch (err) { /* not in: the site asks for it itself */ }
+  });
+  JSONP_CB = cb;
+  netViewerSet_(viewer);
+  const raw = String(out.getContent()), tail = raw.match(/\}(\);)?$/);
+  if (!tail || raw.charAt(raw.length - tail[0].length - 1) === '{') return out;
+  return jsonRaw_((tail[1] ? raw.slice(raw.indexOf('(') + 1, -2) : raw).slice(0, -1) + ',"asks":' + JSON.stringify(asks) + '}');
 }
 
 /* THE STORED ANSWER: the cache key for this viewer, and the reply itself when a kept copy may be sent. */

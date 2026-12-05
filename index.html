@@ -141,7 +141,7 @@
       if (u && u.personId) qs.push('person=' + encodeURIComponent(u.personId));
       if (u && u.name) qs.push('name=' + encodeURIComponent(u.name));
       /* AND THE TOKEN, which is what `doGet` now decides who you are from — a name was a claim, and the app prints names. § */
-      if (u && u.token) qs.push('token=' + encodeURIComponent(u.token));
+      if (u && u.token) qs.push('token=' + encodeURIComponent(u.token), 'asks=1');
       var url = 'https://script.google.com/macros/s/AKfycbyDr5ZsF63_zfgx3tlhqPF3H7U8zSY8TjB8EKY30ZWxBfDIR0QztN4B64V9c-mud7Go/exec'
         + (qs.length ? '?' + qs.join('&') + '&' : '?') + '_=' + Date.now();
       /* CAUGHT HERE AS WELL AS THERE. § */

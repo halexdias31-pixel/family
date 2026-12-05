@@ -101,36 +101,40 @@ function doPost(e) {
     /* NOBODY YET — the last request's viewer is not this one's (`NET_VIEWER_`, constants.gs). */
     NET_VIEWER_ = null;
     const body = JSON.parse(e.postData.contents);
-    let action = S(body.action);
-
-    /* ONE GATE, before anything runs. § */
-    const denied = accessDenied(action, body);
-    /* A DEAD SESSION SAYS SO IN A WORD THE PHONE CAN READ. § */
-    if (denied) return jsonOut(denied === text_('err-sign-in-again')
-      ? { error: denied, why: 'signed-out' } : { error: denied });
-    /* ---------- WHO THE REPLY IS FOR (342) § */
-    {
-      const need = permNeed_(action);
-      netViewerSet_(need === 'self' || need === 'admin' ? findPerson('', S(body.personId)) : authWhoIs_(body.token));
-    }
-    /* ---------- A CHILD DOES NOT SPEND MONEY (398): she is sent no price, so a parent books and pays. */
-    if (netViewerIsChild_() && permChildDenied_(action)) {
-      return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
-    }
-
-    /* EVERY ACTION BY NAME (1130): the handlers live in backend/post-*.gs; one that returns nothing is an unknown action, as the old chain was. */
-    const actions = postActions_();
-    if (Object.prototype.hasOwnProperty.call(actions, action)) {
-      const out = actions[action](body, action, began);
-      /* A HANDLER MAY ANSWER WITH ITS REPLY ITSELF (step 6): sent as JSON here, as jsonOut would have. */
-      if (out !== undefined) return out && typeof out.getContent === 'function' ? out : jsonOut(out);
-    }
-
-    return jsonOut({ error: text_('msg-unknown-action-2', { v1: action })});
+    var action = S(body.action);
+    return postRun_(body, action, began);
   } catch (err) {
     alarm_('a save failed (' + S((typeof action !== 'undefined' && action) || '?') + '): ' + err);
     return jsonOut({ error: err.toString() });
   }
+}
+
+/* ONE ACTION RUN THROUGH THE ONE GATE, the net and its handler: doPost's, and doGet's asks laid on the payload (doget.gs getAsks_). */
+function postRun_(body, action, began) {
+  /* ONE GATE, before anything runs. § */
+  const denied = accessDenied(action, body);
+  /* A DEAD SESSION SAYS SO IN A WORD THE PHONE CAN READ. § */
+  if (denied) return jsonOut(denied === text_('err-sign-in-again')
+    ? { error: denied, why: 'signed-out' } : { error: denied });
+  /* ---------- WHO THE REPLY IS FOR (342) § */
+  {
+    const need = permNeed_(action);
+    netViewerSet_(need === 'self' || need === 'admin' ? findPerson('', S(body.personId)) : authWhoIs_(body.token));
+  }
+  /* ---------- A CHILD DOES NOT SPEND MONEY (398): she is sent no price, so a parent books and pays. */
+  if (netViewerIsChild_() && permChildDenied_(action)) {
+    return jsonOut({ error: KID_ASK_PARENT, why: 'ask-a-parent' });
+  }
+
+  /* EVERY ACTION BY NAME (1130): the handlers live in backend/post-*.gs; one that returns nothing is an unknown action, as the old chain was. */
+  const actions = postActions_();
+  if (Object.prototype.hasOwnProperty.call(actions, action)) {
+    const out = actions[action](body, action, began);
+    /* A HANDLER MAY ANSWER WITH ITS REPLY ITSELF (step 6): sent as JSON here, as jsonOut would have. */
+    if (out !== undefined) return out && typeof out.getContent === 'function' ? out : jsonOut(out);
+  }
+
+  return jsonOut({ error: text_('msg-unknown-action-2', { v1: action })});
 }
 
 /* WHICH HANDLER EACH ACTION RUNS (1130). Built when asked, not a top-level value, so file load order never matters. */
