@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE READING TASK'S NAME (owner, 5 Dec): the one "Read 5 minutes" task in his todo named in full; nothing else touched (backup first). */
+  { id: 'read-title-5dec', proof: () => proofReadTitle_(), backups: ['backup_read_title_5dec'], retry: true,
+    what: 'the owner\'s "Read 5 minutes" task named "Read 5 minutes: Bible, wisdom and Church Fathers"; its other fields and every other task kept (backup first)',
+    change: () => readTitleJob_() },
   /* ONE PRICE FORMULA (owner, 5 Dec): the old formula_per_hour, formula_tutor, formula_profit, w, B, c, b and a config rows gone (backup first);
      setup's seed writes the new wording and P (constants.gs CONFIG_DEFAULTS). Nothing priced or invoiced is touched. */
   { id: 'price-formula-5dec', proof: () => proofPriceFormula_(), backups: ['backup_price_formula_5dec'], retry: true,
