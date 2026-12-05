@@ -214,8 +214,10 @@ function kindAsks_(tag) {
   if (!USER) return Promise.resolve();
   const fresh = () => !tag || tag >= LOADS.applied; /* a newer load's rows win (store.js LOADS). because: should.now */
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, mine = a => (a.mine ? askPath_(USER, a.mine) : []);
+  /* A LOAD'S ASKS CAME WITH ITS PAYLOAD (doget.gs getAsks_: one round trip, not three); one not in is asked for here. because: should.now */
+  const sent = (tag && DATA && DATA.asks) || {};
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
-    api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, askPath_(d, a.path)) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? tickFlat_(r) : r))))
+    (sent[a.action] ? Promise.resolve(sent[a.action]) : api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {}))).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, askPath_(d, a.path)) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? tickFlat_(r) : r))))
     
     .then(ls => { if (fresh()) KIND_ASKED_[k] = keep_(k + 's', [].concat(...ls).filter(r => r && typeof r === 'object')); }))).then(() => { kindMake_(); paint(); });
 }
