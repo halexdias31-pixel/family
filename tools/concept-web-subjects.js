@@ -7,7 +7,7 @@
      share a term of its name phrase (a heading such as "Writing – transcription" holds many topics, so not all of them);
    - NEEDS, rule (c) the document's words: a statement "using X" / "including X" / "based on X" needs the concept, in the same subject, whose
      name phrase is X's head (the earliest stage first);
-   - PREMISE AND DEFINITIONS (owner, 1 Dec): data/settings/definitions-<subject>.json, the one hand input; a statement needs the core
+   - PREMISE AND DEFINITIONS (owner, 1 Dec): data/settings/definitions.json `subjects.<subject>`, the one hand input; a statement needs the core
      concepts its words name (rule `names`). No Wikidata. The concepts that still need nothing are listed, by heading.
    Writes data/settings/concepts-<subject>.json and docs/concept-web-premises.md. Nothing the site loads reads them yet. because: word:derive (least work: code does it, not a person) */
 'use strict';
@@ -74,7 +74,7 @@ function draft(sub) {
       if (!a.needs.some(n => n.concept === b.id)) a.needs.push({ concept: b.id, rule: 'list', reason: 'its statement is completed by "' + String(b.name).slice(0, 60) + '"' });
     }
   });
-  /* THE PREMISE AND ITS DEFINITIONS (owner, 1 Dec; data/settings/definitions-<subject>.json): each core concept needs its parts (rule
+  /* THE PREMISE AND ITS DEFINITIONS (owner, 1 Dec; data/settings/definitions.json `subjects.<subject>`): each core concept needs its parts (rule
      `defined`); a statement needs every core concept its own words name (rule `names`, whole words, a plural too). No Wikidata. */
   const DF = require('./lib/defs.js'), W = DF.derive(null, null, sub), esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
     /* a name ending -ing is also met as its verb (reading: read, reads; writing: write, writes); -ssion too (discussion: discuss); -y its plural -ies (antibody: antibodies) */
@@ -107,4 +107,4 @@ function run() {
 
 module.exports = { run, draft };
 main(module, run);
-module.exports.io = { reads: ['data/settings/curriculum/**', 'data/settings/isced.json', 'data/settings/definitions-*.json'], writes: ['data/settings/concepts-science.json', 'data/settings/concepts-english.json', 'docs/concept-web-premises.md'] };
+module.exports.io = { reads: ['data/settings/curriculum/**', 'data/settings/isced.json', 'data/settings/definitions.json'], writes: ['data/settings/concepts-science.json', 'data/settings/concepts-english.json', 'docs/concept-web-premises.md'] };
