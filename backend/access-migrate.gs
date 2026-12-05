@@ -33,13 +33,12 @@ function migrate_(job) {
   });
   if (!list.length) return 'nothing to do'; // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
   /* THE BACKUP FIRST: one line per old value (tab, id, field, was); a line already held is not added again; nothing changes until all read back. because: should.safe */
-  const ss = read(TAB.people).sheet.getParent(), bk = ss.getSheetByName(job.backup) || ss.insertSheet(job.backup), H = ['tab', 'id', 'field', 'was'];
+  const H = ['tab', 'id', 'field', 'was'], bk = tabSheet_(job.backup, H);
   const lines = [].concat(...list.map(x => (x.drop || x.make ? [[x.p.tab, migrateKey_(x.row), '*', migrateCells_(x.t, x.row)]]
     : x.f.map(k => [x.p.tab, migrateKey_(x.row), k, S(x.row[k])]))));
-  const keyOf = v => v.map(S).join('\u0001'), held = () => { const n = bk.getLastRow(); return n > 1 ? bk.getRange(2, 1, n - 1, H.length).getValues().map(keyOf) : []; }; // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
-  if (!bk.getLastRow()) bk.getRange(1, 1, 1, H.length).setValues([H]);
+  const keyOf = v => v.map(S).join('\u0001'), held = () => { const n = bk.getLastRow(); return tabRows_(bk, 2, n - 1, H.length).map(keyOf); }; // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
   const have = held(), add = lines.filter(v => have.indexOf(keyOf(v)) === -1);
-  if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, H.length).setValues(add);
+  if (add.length) tabPut_(bk, bk.getLastRow() + 1, 1, add);
   const now = held();
   if (!lines.every(v => now.indexOf(keyOf(v)) !== -1)) throw new Error('the backup did not read back - nothing changed'); // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
   if (list.some(x => x.drop && x.t.moved && !(x.row._item && x.row._item._row > 1))) throw new Error('a moved row has no store row - nothing changed'); // because: should.safe
@@ -57,8 +56,12 @@ function migrate_(job) {
     });
     const drops = list.filter(x => x.drop);
     drops.forEach(x => recordWrite_({ tab: x.p.tab, headers: x.t.headers }, x.row, 'delete', []));
-    const at = drops.map(x => (x.t.moved ? x.row._item._row : x.row._row)).sort((a, b) => b - a); /* A MOVED TAB'S ROW lives in things at its item's own row, never at its old-tab number. because: should.safe */ /* bottom row first, so the rows above keep their numbers because: persons (the keeper reads what the job did; sheet rows count from the header, 1) */
-    for (let i = 0; i < at.length;) { let j = i; while (j + 1 < at.length && at[j + 1] === at[j] - 1) j++; drops[0].t.sheet.deleteRows(at[j], j - i + 1); i = j + 1; }
+    /* EACH ROW CUT FROM ITS OWN TAB'S SHEET, bottom first (Mark 2, 37: a job dropping rows of two tabs once cut them all from the first one's
+       sheet). A MOVED TAB'S ROW lives in things at its item's own row, never at its old-tab number. because: should.safe */
+    const rowOf = x => (x.t.moved ? x.row._item._row : x.row._row);
+    /* one cut per tab, by its name (Sheets hands a new object for the same tab each time it is asked). */
+    const tabOf = x => x.t.sheet.getName(), tabs = drops.map(tabOf).filter((n, i, l) => l.indexOf(n) === i);
+    tabs.forEach(n => { const of = drops.filter(x => tabOf(x) === n); tabCut_(of[0].t.sheet, of.map(rowOf)); });
   }, { block: true, wait: 30000 });
   POST_WROTE = true;
   clearCache();
@@ -66,7 +69,8 @@ function migrate_(job) {
   parts.forEach(p => {
     const t = p.read ? p.read() : p.kinds ? storeImg_(p.tab, p.kinds) : read(p.tab);
     list.filter(x => x.p === p && x.set && !p.write).forEach(x => {
-      const back = (t.rows || []).find(r => r._row === x.row._row);
+      /* THE SAME ROW BY ITS KEY (a drop in the same job moves the row numbers below it). because: should.safe */
+      const back = (t.rows || []).find(r => migrateKey_(r) === migrateKey_(x.row));
       x.f.filter(k => x.set[k] !== undefined).forEach(k => { if (!back || S(back[k]) !== S(x.set[k])) throw new Error('the ' + k + ' cell did not read back'); }); // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
     });
   });

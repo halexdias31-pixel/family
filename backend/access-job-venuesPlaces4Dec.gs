@@ -25,8 +25,7 @@ const venuesPlacesJob_ = () => {
     { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: lessonsHeld_(t, w.c) })).filter(x => x.h && LESSONS_CELLS_().some(k => S(x.h[k]) !== S(x.w.c[k]))).map(x => x.h),
       to: row => { const w = want.find(x => x.c.kind === S(row.kind) && x.c.id === S(row.id)); const o = {}; LESSONS_CELLS_().forEach(k => { o[k] = w.c[k]; }); return o; } }],
     said: l => { const rows = VENUES_BUF_.splice(0);
-      if (rows.length) { const sh = thingsSheet_(), H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
-        sh.getRange(sh.getLastRow() + 1, 1, rows.length, H.length).setNumberFormat('@').setValues(rows.map(r => H.map(h => (r[h] === undefined ? '' : r[h]))));
+      if (rows.length) { thingsAppend_(rows);
         POST_WROTE = true; clearCache(); }
       return rows.length + ' place thing(s) added from venues, ' + (l.length - rows.length) + ' set again (every venues row kept)'; } };
 };

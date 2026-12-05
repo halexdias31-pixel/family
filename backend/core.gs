@@ -35,11 +35,60 @@ function findSheet_(at) {
   if (!at.id) return null;
   const ss = openCached_(at.id);
   if (!ss) return null;
-  for (let i = 0; i < at.names.length; i++) {
-    const sh = ss.getSheetByName(at.names[i]);
-    if (sh) return sh;
-  }
+  return tabFind_(ss, at.names);
+}
+
+/* ---------- THE TAB IO (Mark 2, 37: one reader and one writer per Ledger tab). Every cell any backend file reads or writes passes through
+   these few calls, here and nowhere else (tools/checks/ledger-store.js holds it): read/readCols_/storeImg_ read a tab by its header,
+   setCell/setCells/addRow/delRow write one, and beneath them a sheet is found, read, written, appended to and cut only here. because: should.safe */
+/* THE FIRST OF `names` IN AN OPEN BOOK, or null. */
+function tabFind_(ss, names) {
+  for (let i = 0; ss && i < names.length; i++) { const sh = ss.getSheetByName(names[i]); if (sh) return sh; }
   return null;
+}
+/* A TAB OF THE LEDGER BY NAME (one in WHERE, or a job's backup beside people), made with `head` as its header row when asked and missing;
+   an empty one made so is given its header too. */
+function tabSheet_(name, head) {
+  let sh = WHERE[name] ? findSheet_(sheetFor_(name)) : tabFind_(openCached_(ledgerId_()), [name]);
+  if (!sh && head) sh = openCached_(ledgerId_()).insertSheet(name);
+  if (sh && head && head.length && !sh.getLastRow()) tabPut_(sh, 1, 1, [head]);
+  return sh;
+}
+/* A NEW TAB IN A BOOK, its header the first row (setup). */
+function tabMake_(ss, name, head) { const sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); return sh; }
+/* A TAB GONE (an expired backup). */
+function tabDrop_(ss, name) { const sh = tabFind_(ss, [name]); if (sh) ss.deleteSheet(sh); return !!sh; }
+/* THE HEADER ROW, each trimmed. */
+function tabHead_(sh) { const lc = sh.getLastColumn(); return lc ? (sh.getRange(1, 1, 1, lc).getValues()[0] || []).map(h => String(h).trim()) : []; }
+/* THE HEADER WIDENED BY `missing`, at the end (never inserted: that would move data under the wrong headers). */
+function tabWiden_(sh, have, missing) {
+  const need = have.length + missing.length;
+  if (sh.getMaxColumns() < need) sh.insertColumnsAfter(sh.getMaxColumns(), need - sh.getMaxColumns());
+  tabPut_(sh, 1, have.length + 1, [missing]);
+}
+/* `n` ROWS FROM ROW `r`, `w` CELLS WIDE FROM COLUMN `c` (1 unless given). */
+function tabRows_(sh, r, n, w, c) { return n > 0 && w > 0 ? sh.getRange(r, c || 1, n, w).getValues() : []; }
+/* CELLS WRITTEN AT ROW `r`, COLUMN `c`; `text` keeps each as written (no number or date made of it). */
+function tabPut_(sh, r, c, rows, text) {
+  if (!rows.length) return;
+  const g = sh.getRange(r, c, rows.length, rows[0].length);
+  (text ? g.setNumberFormat('@') : g).setValues(rows);
+}
+/* ROWS ADDED BELOW THE LAST: one at a time as Sheets appends them (each atomic), or as one block kept as text. */
+function tabAppend_(sh, rows, text) {
+  if (text) { tabPut_(sh, sh.getLastRow() + 1, 1, rows, true); return; }
+  rows.forEach(r => sh.appendRow(r));
+}
+/* ROWS DELETED BY NUMBER, in runs from the bottom so the numbers above stay true. Only rows of `sh`: a row number is that sheet's alone. */
+function tabCut_(sh, at) {
+  const r = at.slice().sort((a, b) => b - a).filter((x, i, l) => x > 1 && l.indexOf(x) === i);
+  for (let i = 0; i < r.length;) {
+    let j = i;
+    while (j + 1 < r.length && r[j + 1] === r[j] - 1) j++;
+    sh.deleteRows(r[j], j - i + 1);
+    i = j + 1;
+  }
+  return r.length;
 }
 
 /* ---------- THE ONE STORE (owner, 17 Nov): a tab whose kind kinds.json `ledger.moved` lists is read from, and written to, the items tab. */
@@ -90,9 +139,9 @@ function storeImg_(tab, kinds) {
     img = { sheet: sheet, headers: [], rows: [], kindOf: [], loaded: {} };
     const lr = sheet ? sheet.getLastRow() : 0, lc = sheet ? sheet.getLastColumn() : 0;
     if (lr && lc) {
-      img.headers = (sheet.getRange(1, 1, 1, lc).getValues()[0] || []).map(h => String(h).trim());
+      img.headers = tabHead_(sheet);
       const kc = img.headers.indexOf('kind');
-      if (lr > 1 && kc >= 0) img.kindOf = sheet.getRange(2, kc + 1, lr - 1, 1).getValues().map(r => S(r[0]));
+      if (lr > 1 && kc >= 0) img.kindOf = tabRows_(sheet, 2, lr - 1, 1, kc + 1).map(r => S(r[0]));
     }
     _cache[ck] = img;
   }
@@ -101,7 +150,7 @@ function storeImg_(tab, kinds) {
   for (let a = 0; a < need.length;) {
     let b = a;
     while (b + 1 < need.length && need[b + 1] === need[b] + 1) b++;
-    const vals = img.sheet.getRange(need[a], 1, b - a + 1, img.headers.length).getValues();
+    const vals = tabRows_(img.sheet, need[a], b - a + 1, img.headers.length);
     vals.forEach((v, j) => {
       const o = { _row: need[a] + j };
       img.headers.forEach((h, c) => { if (h) o[h] = v[c]; });
@@ -152,7 +201,7 @@ function storeSave_(t, row, fields) {
   const it = t.moved.items, ev = t.moved.ev, th = t.moved.th;
   let d = {};
   if (fields && th) {
-    const v = it.sheet.getRange(row._item._row, 1, 1, it.headers.length).getValues()[0], fresh = { kind: row._item.kind };
+    const v = tabRows_(it.sheet, row._item._row, 1, it.headers.length)[0], fresh = { kind: row._item.kind };
     it.headers.forEach((h, c) => { if (h) fresh[h] = v[c]; });
     d = thingFields_(thingShape_(S(fresh.kind)), fresh);
     fields.forEach(h => { d[h] = storeCellOut_(row[h]); });
@@ -209,12 +258,7 @@ function storeTrim_(days) {
   const at = r => { const v = storeCell_((() => { try { return JSON.parse(S(r.data) || '{}'); } catch (err) { return {}; } })()[STORE_TRIM_AT[S(r.kind)]]); return v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0); };
   const gone = img.rows.filter(r => STORE_TRIM_KINDS.indexOf(S(r.kind)) !== -1 && S(r.what) !== STORE_MARK && at(r) && at(r) < cut)
     .map(r => r._row).sort((a, b) => b - a);
-  for (let i = 0; i < gone.length;) {
-    let j = i;
-    while (j + 1 < gone.length && gone[j + 1] === gone[j] - 1) j++;
-    img.sheet.deleteRows(gone[j], j - i + 1);
-    i = j + 1;
-  }
+  tabCut_(img.sheet, gone);
   if (gone.length) { POST_WROTE = true; clearCache(); }
   return { kept: keep, deleted: gone.length };
 }
@@ -236,7 +280,7 @@ function readTab_(name) {
   /* ---------- THE LAST ROW WITH DATA, NOT THE LAST ROW SOMETHING TOUCHED § */
   const lastRow = sheet.getLastRow(), lastCol = sheet.getLastColumn();
   if (!lastRow || !lastCol) return (_cache[name] = { sheet, headers: [], rows: [] });
-  const values = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+  const values = tabRows_(sheet, 1, lastRow, lastCol);
   const headers = (values[0] || []).map(h => String(h).trim());
   const rows = values.slice(1).map((r, i) => {
     const o = { _row: i + 2 };
@@ -253,12 +297,12 @@ function readCols_(name, cols) {
   if (!sheet) return { sheet: null, headers: [], rows: [] };
   const lastRow = sheet.getLastRow(), lastCol = sheet.getLastColumn();
   if (!lastRow || !lastCol) return { sheet, headers: [], rows: [] };
-  const headers = (sheet.getRange(1, 1, 1, lastCol).getValues()[0] || []).map(h => String(h).trim());
+  const headers = tabHead_(sheet);
   const rows = [];
   for (let i = 2; i <= lastRow; i++) rows.push({ _row: i });
   const want = (cols || []).filter(c => headers.indexOf(c) !== -1);
   if (rows.length) want.forEach(c => {
-    const vals = sheet.getRange(2, headers.indexOf(c) + 1, rows.length, 1).getValues();
+    const vals = tabRows_(sheet, 2, rows.length, 1, headers.indexOf(c) + 1);
     vals.forEach((v, i) => { rows[i][c] = v[0]; });
   });
   return { sheet, headers, rows: rows.filter(o => want.some(c => String(o[c] ?? '').trim() !== '')) };
@@ -289,7 +333,7 @@ function recordEvent_(who, kind, what, item, data) {
     const ev = storeImg_(TAB.events_log, []);
     if (!ev.sheet || ev.headers.indexOf('data') < 0) return;
     const cells = { at: new Date(), who: S(who) || 'site', kind: kind, what: what, item: S(item), data: JSON.stringify(data || {}) };
-    ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
+    tabAppend_(ev.sheet, [ev.headers.map(h => (cells[h] === undefined ? '' : cells[h]))]);
   } catch (err) { /* the record is extra; what it records has happened */ }
 }
 /* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the keeper, through the same write path a signed-in person uses, so each
@@ -314,7 +358,7 @@ function setCell(t, row, field, value) {
   const c = t.headers.indexOf(field);
   if (c < 0) { missedWrite_(t, field); return false; }
   value = kidNamesKept_(row[field], value, field);
-  t.sheet.getRange(row._row, c + 1).setValue(cellSafe_(value));
+  tabPut_(t.sheet, row._row, c + 1, [[cellSafe_(value)]]);
   row[field] = value;              // read-after-write within this request now sees the truth
   POST_WROTE = true;               // the stored payload no longer matches the sheet
   kidMemoDrop_(t);                 // a name on the people tab may just have changed
@@ -393,7 +437,7 @@ function setCells(t, row, values) {
     if (run && x.c === run[run.length - 1].c + 1) run.push(x); else runs.push([x]);
   });
   runs.forEach(run => {
-    t.sheet.getRange(row._row, run[0].c + 1, 1, run.length).setValues([run.map(x => cellSafe_(x.v))]);
+    tabPut_(t.sheet, row._row, run[0].c + 1, [run.map(x => cellSafe_(x.v))]);
   });
   cells.forEach(x => { row[x.f] = x.v; });   // read-after-write within this request sees the truth
   POST_WROTE = true;                          // the stored payload no longer matches the sheet
@@ -421,7 +465,7 @@ function addRow(t, obj) {
     if (t.headers.indexOf(k) < 0) missedWrite_(t, k);
   });
   const line = t.headers.map(h => (obj[h] !== undefined ? cellSafe_(obj[h]) : ''));
-  t.sheet.appendRow(line);
+  tabAppend_(t.sheet, [line]);
   POST_WROTE = true;               // the stored payload no longer matches the sheet
   const row = Object.assign({ _row: t.sheet.getLastRow() }, obj);
   t.rows.push(row);
@@ -440,7 +484,7 @@ function delRow(t, row, erase) {
     return ok;
   }
   const at = row._row;
-  t.sheet.deleteRow(at);
+  tabCut_(t.sheet, [at]);
   POST_WROTE = true;               // the stored payload still has a row the sheet no longer does
   if (Array.isArray(t.rows)) {
     const i = t.rows.indexOf(row);
