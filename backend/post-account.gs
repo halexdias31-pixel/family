@@ -568,8 +568,10 @@ const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
 function docketPools_() {
   const R = ((LIST_KINDS.docket || {}).rotate) || {}, out = {};
   Object.keys(R).forEach(k => { const spec = R[k], L = spec && typeof spec === 'object' ? LIST_KINDS[spec.list] : null;
-    if (!L || !L.store || !L.store.tab) return;
-    let rows = []; try { rows = read(L.store.tab).rows || []; } catch (e) { rows = []; }
+    /* A LIST WITH NO KIND OF ITS OWN (food, exercise: dropped as kinds, 1 Dec; their rows still things of that kind) is read from things (owner, 5 Dec: the Food and Exercise lines had no rows). */
+    const own = spec && typeof spec === 'object' && !L ? () => storeImg_(TAB.things, [spec.list]).rows.filter(r => S(r.kind) === spec.list).map(r => Object.assign({ name: S(r.words) }, jsonOr_(r.fields, {}))) : null;
+    if (!own && (!L || !L.store || !L.store.tab)) return;
+    let rows = []; try { rows = own ? own() : read(L.store.tab).rows || []; } catch (e) { rows = []; }
     out[k] = { spec: spec, rows: rows.map(r => ({ name: S(r.name), group: S(r.group), styles: S(r.styles), place: S(r.place) })).filter(r => r.name) }; });
   return out;
 }
