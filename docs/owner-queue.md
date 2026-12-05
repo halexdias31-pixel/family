@@ -5,6 +5,13 @@ Triaged 30 Nov against the code and git log. Tags: **OPEN** (Claude does it from
 
 ## Owner asked (log)
 One line per owner request, in his words, dated; ticked [x] only when live, with its PR.
+- [ ] 5 Dec: three done states: not done, part done, done. The one `done_` record holds how much is done, 0 to 1 (a tick 1; marks scored/available; a reading or prayer 1 once read); the card's circle empty, half or full; part done stays under To do until 1; one rule in the core for every screen; old done records migrated to 1 (backed up).
+- [ ] 5 Dec (Mark 2, 36): a migrate_ job file deleted by itself once proven in events_log and its backup expired; only the runner and pending jobs kept.
+- [ ] 5 Dec (Mark 2, 37): one reader and one writer per Ledger tab, each knowing its columns; every backend file goes through them.
+- [ ] 5 Dec (Mark 2, 38): one permission rule for who sees what (child, parent, tutor, keeper); every response filtered through it; the children-never-see-prices check in CI.
+- [ ] 5 Dec (Mark 2, 39): one check runner; the separate check tools become one list of small rules.
+- [ ] 5 Dec (Mark 2, 40): data/settings files merged by area, each fact said once, found by the build with no hand list.
+- [ ] 5 Dec (Mark 2, 41): one committed live walk in CI after every deploy (tools/live-check.js), signed-in Docket and Learn too, in place of hand Playwright scripts.
 - [ ] 4 Dec: jobs quicker and truer: (1) checks on the live data's shape, no person in it (tools/shape.js, shape.yml, checks.yml real-shape); (2) PRs run only the checks their changes reach; (3) after a deploy, the screens walked on live data; (4) one job brief (docs/job-brief.md).
 - [ ] 4 Dec (asked more than once): the general rules in axioms.json leave no reader a choice: every word defined down to the roots (closed vocabulary), each rule one yes/no predicate in code with a break and a near-miss; owner-only values listed, not guessed.
 - [ ] 4 Dec: "Everybody's day starts at 00:00" (local time): axioms persons gains "Every person's day has 00:00, where they are, as its first time."; the 05:00 start goes from settings.json keeperDay (parts only); day parts 00–08, 08–16, 16–24, the night the first (tools/keeper-day.js --prove catches any other start). Replaces 3 Dec's 05:00.
