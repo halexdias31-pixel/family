@@ -45,10 +45,6 @@ const MIGRATIONS = [
     retry: true,
     what: "every alert kept before 4 Dec made a task of the same id in its person's notices list, so a notice is a shared task in their list (alert rows kept; backup_notices_tasks_4dec first)",
     change: noticesTasksJob_ },
-  /* THE DAY'S READINGS (owner, 5 Dec): the owner's Bible, Wisdom and Fathers plans made one chapter a day from data/texts, shown all day. */
-  { id: 'reading-cycles-5dec', proof: () => proofReadingCycles_(), backups: ['backup_reading_cycles_5dec'], retry: true,
-    what: "the owner's Bible, Wisdom and Fathers plans made the day's chapter of each cycle from data/texts (Fathers in order of writing), read in every part of the day (backup first)",
-    change: () => readingCyclesJob_() },
   /* ONE WAY IN (Mark 2, 14): the old inbox tabs' waiting rows copied into inbox things; the runs then read the things only (tabs kept). */
   { id: 'inbox-tabs-5dec', proof: () => proofInboxTabs_(), backups: ['backup_inbox_tabs_5dec'], retry: true,
     what: 'every row still waiting in docket_inbox and booking_inbox copied into an inbox thing and proven there; the runs then read the things only (the tabs kept; backup first)',
@@ -57,10 +53,6 @@ const MIGRATIONS = [
   { id: 'things-tidy-4dec', proof: () => proofThingsTidy_(), backups: ['backup_things_tidy_4dec'], retry: true,
     what: 'every things row that copies one above it, every dead option list and price rule deleted; misspelt words and lower-case names fixed (backup first)',
     change: () => thingsTidyJob_() },
-  /* ONE RECORD PER PLACE (owner, 4 Dec): place things of one name made one (the venue's id kept), every link repointed, the copies gone. */
-  { id: 'places-one-4dec', proof: () => proofPlacesOne_(), backups: ['backup_places_one_4dec'], retry: true,
-    what: 'place things of one name made one record (the venue kept), every lesson and Docket link repointed to it, the copies deleted (backup first)',
-    change: () => placesOneJob_() },
   /* ONE KIND OF PLACE (owner, 4 Dec): the Online venues row holds its Meet link and no address (backup tab first; a re-run a no-op). */
   { id: 'online-place-4dec',
     proof: () => proofOnlinePlace_(),
