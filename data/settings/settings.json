@@ -226,9 +226,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/settings/isced.json"
-     ],
      "says": "School levels and ages.",
      "source": "data/settings/isced.json (UNESCO ISCED)",
      "data": {
@@ -261,12 +258,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/settings/subjects-register.json",
-       "data/spec/*.json",
-       "data/settings/curriculum/uk/sources/manifest.json",
-       "data/settings/curriculum/uk/sources/*.tsv"
-     ],
      "says": "Curriculum, specifications and exams.",
      "source": "DfE / Ofqual / exam board documents",
      "data": {
@@ -455,7 +446,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [],
      "says": "How long trips in England take: mean minutes per trip by mode.",
      "source": "DfT National Travel Survey 2023 factsheet (assets.publishing.service.gov.uk/media/66c5c0b6cbe60889bddd278d/nts-2023-factsheet.pdf)"
    },
@@ -464,10 +454,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/settings/dialling-codes.json",
-       "data/science/*.json"
-     ],
      "says": "Facts about the world.",
      "source": "Wikidata",
      "licence": "CC0 1.0",
@@ -540,7 +526,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [],
      "says": "Geometry and arithmetic.",
      "source": "mathematics"
    },
@@ -549,7 +534,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [],
      "says": "Web, accessibility and data standards.",
      "source": "W3C / WCAG / ISO / RFC: how marks reach persons who see, hear and tap"
    },
@@ -558,9 +542,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/settings/london-boroughs.json"
-     ],
      "says": "England is a place with one law (a country), named, not defined. Its terms' first and last days are the dates most of its local authorities publish (axiom term-dates).",
      "source": "owner, 2 Dec: a name is a world fact, not a definition; the dates are read by tools/gen.js (its card) into data/settings/term-dates.json",
      "data": {
@@ -572,7 +553,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [],
      "says": "Reading distance and letter size: phones are held ~32-36cm from the eye (Bababekova et al. 2011, Optom Vis Sci 88(7):795); desk screens sit 50-100cm away (ANSI/HFES 100-2007; OSHA computer workstations eTool); fluent reading needs an x-height above the critical print size of ~0.2deg of visual angle (Legge & Bigelow 2011, J Vision 11(5):8).",
      "source": "vision science and ergonomics standards"
    },
@@ -581,7 +561,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [],
      "says": "How long a change on screen takes to be noticed: a change is noticed within 1 s (Nielsen 1993, Usability Engineering, ch. 5 response-time limits: 0.1 s feels instant, 1.0 s is the limit for the flow of thought to stay with what changed; Card, Moran & Newell 1983, The Psychology of Human-Computer Interaction: a perceptual cycle ~100 ms, an eye fixation ~230 ms).",
      "source": "human-computer interaction research"
    },
@@ -590,7 +569,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [],
      "says": "A fingertip touching a screen makes a roughly elliptical contact area about 10-14mm across, longer along the finger (Wang & Ren 2009, CHI 'Empirical evaluation for finger input properties in multi-touch interaction'; Dandekar, Raju & Srinivasan 2003, J Biomech Eng 125:682).",
      "source": "human-computer interaction research"
    },
@@ -599,7 +577,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [],
      "says": "Words in other languages: English Wiktionary translation tables, machine-readable via kaikki.org (wiktextract), read by tools/words-lang.js where Wikidata lexemes have none.",
      "source": "https://kaikki.org/dictionary/English/ (Wiktionary contributors; T. Ylonen, Wiktextract)",
      "licence": "CC BY-SA 4.0"
@@ -609,9 +586,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/settings/laws.json"
-     ],
      "says": "The statutes and regulations in force in the United Kingdom, as revised.",
      "source": "https://www.legislation.gov.uk (The National Archives), read into data/settings/laws.json",
      "data": {
@@ -623,7 +597,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [],
      "says": "The Information Commissioner's codes and guidance on data protection.",
      "source": "https://ico.org.uk"
    },
@@ -632,9 +605,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/settings/term-dates.json"
-     ],
      "says": "UK government guidance (e.g. the Disclosure and Barring Service).",
      "source": "https://www.gov.uk",
      "data": {
@@ -704,7 +674,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [],
      "says": "How each language writes dates, times, numbers and amounts.",
      "source": "Unicode CLDR (through Intl in every browser and Apps Script)",
      "licence": "Unicode License v3"
@@ -714,13 +683,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/settings/oldest-living.json",
-       "data/figures.json",
-       "data/manuscripts.json",
-       "data/timeline.json",
-       "data/mechanics/models.json"
-     ],
      "says": "Facts about the world as an encyclopedia lists them.",
      "source": "Wikipedia",
      "licence": "CC BY-SA 4.0",
@@ -752,7 +714,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [],
      "says": "The values of the physical constants.",
      "source": "NIST CODATA (physics.nist.gov/cuu/Constants)"
    },
@@ -761,24 +722,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/pdtexts/*.json",
-       "data/texts/orthodox/*.json",
-       "data/works/*.json",
-       "data/texts/fathers/*.json",
-       "data/texts/bible/*.json",
-       "data/library/history/*.json",
-       "data/word-freq.json",
-       "data/settings/content.json",
-       "data/texts/*/*.json",
-       "data/texts/hymns/*.json",
-       "data/texts/hymns/LICENSE",
-       "data/texts/orthodox/LICENSE",
-       "data/pdtexts/LICENSE",
-       "data/texts/LICENSE",
-       "data/works/LICENSE",
-       "data/texts/index.json"
-     ],
      "says": "Published texts whose copyright has ended, each from the edition it names.",
      "source": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
      "data": {
@@ -877,9 +820,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/settings/marking.json"
-     ],
      "says": "How each exam question is marked: its marks, levels and weights.",
      "source": "the exam boards' published mark schemes (AQA, Edexcel, OCR), as each question cites",
      "data": {
@@ -891,10 +831,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/texts/bible/*/*.json",
-       "data/archive/bible.json"
-     ],
      "says": "Bible texts in their original languages and in English translations whose copyright has ended or was waived.",
      "source": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
      "licence": "Public Domain (as eBible.org marks each edition)",
@@ -920,11 +856,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/texts/hadith/*/*.json",
-       "data/texts/hadith/LICENSE",
-       "data/texts/hadith/index.json"
-     ],
      "says": "The six books of hadith in the original Arabic.",
      "source": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/texts/hadith/LICENSE",
      "licence": "The Unlicense (texts public domain by age)",
@@ -952,10 +883,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/texts/quran/*.json",
-       "data/texts/quran/LICENSE"
-     ],
      "says": "The Quran in Arabic, with Pickthall's English (1930).",
      "source": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/texts/quran/LICENSE",
      "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
@@ -978,11 +905,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/texts/talmud/*/*.json",
-       "data/texts/talmud/LICENSE",
-       "data/texts/talmud/index.json"
-     ],
      "says": "The Babylonian Talmud, Vilna edition: Gemara, Mishnah, Rashi and Tosafot.",
      "source": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/texts/talmud/LICENSE",
      "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
@@ -1009,11 +931,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/icons.json",
-       "data/icons/*/*",
-       "data/icons-LICENSE.md"
-     ],
      "says": "Historic icons: public-domain artwork.",
      "source": "Wikimedia Commons (https://commons.wikimedia.org), each file named in data/icons.json image_source and data/icons-LICENSE.md",
      "licence": "Public domain (PD-Art)",
@@ -1028,9 +945,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/lego-sets.json"
-     ],
      "says": "LEGO sets: pieces, ages, building instructions.",
      "source": "LEGO (https://www.lego.com/en-gb), each set's page named on its row",
      "licence": "facts only; no LEGO text or image copied",
@@ -1043,33 +957,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/facts.json",
-       "data/inserts.json",
-       "data/textbooks.json",
-       "data/gen/*.json",
-       "data/questions.json",
-       "data/question-status.json",
-       "data/question-render.json",
-       "data/question-render-page.json",
-       "data/diagrams/*",
-       "data/specs.json",
-       "data/chemistry/*.json",
-       "data/settings/views/*.json",
-       "data/settings/english-words.json",
-       "data/settings/qgen-english.json",
-       "data/settings/qgen-facts.json",
-       "data/settings/qgen-derived.json",
-       "data/settings/qgen-ranges.json",
-       "data/settings/curriculum/*/headings.json",
-       "data/settings/curriculum/*/sources/tree-*.json",
-       "data/settings/curriculum/uk/english.json",
-       "data/settings/curriculum/uk/maths.json",
-       "data/settings/curriculum/uk/science.json",
-       "data/settings/curriculum/england/chain.json",
-       "data/settings/curriculum/uk/sources/english-extract-lengths.json",
-       "data/settings/gallery-approved.json"
-     ],
      "says": "WHERE EACH MADE FILE IS FROM (owner, 4 Dec): the files the site's own tools write from the facts, each named once with its generator; tools/checks/rebuild.js reads only these cards and the world: ones.",
      "data": {
        "data/facts.json": "tools/content.js",
@@ -1103,36 +990,6 @@
      "unit": "source card",
      "limits": "one card per source",
      "because": "world",
-     "uses": [
-       "data/.gitignore",
-       "data/machine/.gitignore",
-       "data/settings/.gitignore",
-       "data/settings/README.md",
-       "data/settings/kinds.json",
-       "data/settings/roles.js",
-       "data/settings/settings.json",
-       "data/settings/words.json",
-       "data/settings/brand.json",
-       "data/settings/confusables.json",
-       "data/settings/countries.json",
-       "data/settings/default-pictures.json",
-       "data/settings/definitions.json",
-       "data/settings/premises.json",
-       "data/settings/expected-papers.json",
-       "data/settings/idea-places.json",
-       "data/settings/newspaper.json",
-       "data/settings/qgen.json",
-       "data/settings/question-ideas.json",
-       "data/settings/question-aliases.json",
-       "data/settings/taxonomy.json",
-       "data/settings/venues.json",
-       "data/settings/facts.json",
-       "data/topics.json",
-       "data/diagrams-pending.json",
-       "data/settings/curriculum/rules.json",
-       "data/settings/curriculum/uk/sources/layouts.json",
-       "data/settings/curriculum/uk/sources/hand-si.json"
-     ],
      "says": "HAND-MADE BY THE KEEPER (owner, 4 Dec): the files only a person can give (the kinds of things, the settings, the premises and hand definitions), each named once; nothing else is hand-made.",
      "data": {
        "data/.gitignore": "keeper",
@@ -1144,19 +1001,16 @@
        "data/settings/settings.json": "keeper",
        "data/settings/words.json": "keeper",
        "data/settings/brand.json": "keeper",
-       "data/settings/confusables.json": "keeper",
        "data/settings/countries.json": "keeper",
        "data/settings/default-pictures.json": "keeper",
        "data/settings/definitions.json": "keeper",
        "data/settings/premises.json": "keeper",
        "data/settings/expected-papers.json": "keeper",
        "data/settings/idea-places.json": "keeper",
-       "data/settings/newspaper.json": "keeper",
        "data/settings/qgen.json": "keeper",
        "data/settings/question-ideas.json": "keeper",
        "data/settings/question-aliases.json": "keeper",
        "data/settings/taxonomy.json": "keeper",
-       "data/settings/venues.json": "keeper",
        "data/settings/facts.json": "keeper",
        "data/topics.json": "keeper",
        "data/diagrams-pending.json": "keeper",

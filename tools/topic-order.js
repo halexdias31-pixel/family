@@ -3,7 +3,7 @@
 /* @family. — tools/topic-order.js TOPIC ORDER FROM THE WEBS (docs/root-plan.md, `learn`). A topic is linked through what its questions
    cite, never by guessing from words: each question carrying the topic (its own or a sub-topic's) votes for the concept of its idea
    (idea_id), else for the concepts of the statements it cites (dfe: a maths statement is itself a concept of the maths web; a science or
-   English statement votes for the core concepts its words name, data/settings/concepts-<subject>.json rule `names`, split among them;
+   English statement votes for the core concepts its words name, data/settings/concepts.json `subjects.<subject>` rule `names`, split among them;
    a cited heading, for those of the statements under it).
    The concept with most votes in the topic's own web wins (a tie: the one met first). A topic with no vote links to the concept whose
    definition names it (its name is the topic's label or an alias, a plural as its singular). Otherwise unlinked: it keeps its share order
@@ -22,7 +22,8 @@ function link() {
   webs.forEach((w, wi) => (w.W.concepts || []).forEach((c, i) => { at[c.id] = { sub: w.sub, at: [wi, i, c.name] }; (nameOf[w.sub] = nameOf[w.sub] || {})[key(c.name)] = nameOf[w.sub][key(c.name)] || c.id; }));
   /* a statement's concepts: itself when a web holds it, else the core concepts its words name */
   const ofSt = {};
-  fs.readdirSync(path.join(ROOT, 'data/settings')).filter(f => /^concepts-[a-z]+\.json$/.test(f)).forEach(f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings', f), 'utf8')).concepts
+  const subs = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/concepts.json'), 'utf8')).subjects || {}; // every subject web, by key (Mark 2, 40)
+  Object.keys(subs).forEach(k => subs[k].concepts
     .forEach(c => { ofSt[c.id] = c.needs.filter(n => n.rule === 'names' && at[n.concept]).map(n => n.concept); }));
   /* a cited heading (st.sc.c.change) stands for the statements under it: their named concepts, each once. because: word:derive (least work: code does it, not a person) */
   const stIds = Object.keys(ofSt), heading = id => [...new Set([].concat(...stIds.filter(k => k.startsWith(id + '.')).map(k => ofSt[k])))];
@@ -66,5 +67,5 @@ function run() {
   return L;
 }
 module.exports = { run, link };
-module.exports.io = { reads: ['data/topics.json', 'data/web-*.json', 'data/questions.json', 'data/settings/concepts-*.json', 'data/settings/taxonomy.json'], writes: ['js/topic-order.js'] };
+module.exports.io = { reads: ['data/topics.json', 'data/web-*.json', 'data/questions.json', 'data/settings/concepts.json', 'data/settings/taxonomy.json'], writes: ['js/topic-order.js'] };
 main(module, run);
