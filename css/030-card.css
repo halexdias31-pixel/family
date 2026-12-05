@@ -6,7 +6,8 @@
    across, filled as far as the thing is done: none, half (a real half) or full (the chosen fill). A done card greys; a lesson is the site's
    its own green edge and title (the mock-up). The old per-screen looks went with it: the Docket's tappable card ([data-do="tick"]
    as a block) and the card filled whole when done. because: should.once+site.form+persons (see clearly only what stands out) */
-.card:has(> .slot) { display: grid; grid-template-columns: var(--slot-w) minmax(0, 1fr) var(--ring-w); gap: 0 calc(var(--space) * 1.25); align-items: start; line-height: normal; padding: calc(var(--space) * 1.5); border-color: var(--card-line); border-radius: var(--card-radius); background: var(--card-fill); color: var(--ink-mute); }
+article.card { line-height: normal; padding: calc(var(--space) * 1.5); border-color: var(--card-line); border-radius: var(--card-radius); background: var(--card-fill); color: var(--ink-mute); } /* every card filled, with a slot or not (Me's settings, the sign-in card) */
+.card:has(> .slot) { display: grid; grid-template-columns: var(--slot-w) minmax(0, 1fr) var(--ring-w); gap: 0 calc(var(--space) * 1.25); align-items: start; }
 .card > .slot { color: var(--ink-2); font-size: var(--fs-small); padding-top: calc(var(--hair) * 2); }
 .card > div > .item { color: var(--ink-bright); font-weight: 600; margin: 0; }
 .card > div > .words, .card > div > p:not(.item) { color: var(--ink-mute); font-size: var(--fs-small); line-height: normal; margin: 0; }

@@ -358,10 +358,11 @@ const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) retu
   const item = Object.assign({ [[].concat(K.sheet.id)[0]]: newId_((K.new || {}).idPrefix || '') }, ...Object.keys(MAKE_.got).filter(g => MAKE_.got[g] !== '').map(g => ({ [g]: MAKE_.got[g] })));
   MAKE_.got = {}; writeItem_(k, item); };
 /* CHANGE: on a chosen thing a person may change, every field is a pill; tapped, its picks follow; picked, it is written. */
+/* A RECORD'S FIELDS TO CHANGE (owner, 5 Dec: Me drawn with the same card and row as everything else): each field the one card, its label
+   the title, its value (or "Not set") the pill to tap to change it, and its choices under it while chosen. because: should.once+site.form */
 const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f === MAKE_.change); MAKE_.at = x;
-  return pill_('row', { html: fieldsOf_(k).map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
-      text: fieldWords_(k, G.f) + ': ' + (x[G.f] == null || x[G.f] === '' ? sayRaw_({ w: 'not-set' }) : fieldSay_(k, G.f, x[G.f])) /* a long dash is said as a comma (sayTidy_): an empty field says so in words */ })) })
-    + (F ? pickPart_(k, F, 'change-v') : '') };
+  return fieldsOf_(k).map(G => itemCard_({ title: esc(fieldWords_(k, G.f)), html: [pill_('row', { html: [pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
+      text: x[G.f] == null || x[G.f] === '' ? { w: 'not-set' } : fieldSay_(k, G.f, x[G.f]) })] }), F && F === G ? pickPart_(k, F, 'change-v') : ''] })).join(''); };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && KINDS_()[x.kind]; if (!K) return; const idc = [].concat(K.sheet.id)[0];
   const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };
 /* A TYPED VALUE IS PICKED by Enter or by leaving the box (a date by choosing it). because: site.form */
@@ -372,7 +373,7 @@ document.addEventListener('change', e => { const t = e.target; if (t && t.datase
 /* SETTINGS ARE THE PERSON'S OWN FIELDS (owner, 4 Dec): with their handle chosen, their own record's fields (kinds/person.json `fields`: their
    one channel, how they travel, which emails) are pills, changed as any field is (changePills_); no settings area of its own. because: should.oneway+persons */
 const mePart_ = () => { if (!USER || !mayMake_('person')) return ''; const x = Object.assign({}, USER, { kind: 'person', person_id: USER.personId || USER.person_id || '' });
-  return pill_('card', { html: [changePills_(x)] }); };
+  return changePills_(x); };
 /* A CARD SERVES ITS KIND'S END, AND NOTHING MORE ON ITS FACE (least-noticing): its heading, and for a kind with time (its `order`, or a field
    the schema types date, time or moment) the next actual occurrences, worked from the rule; every other field waits behind a tap. A field
    the occurrences are worked from (RFC 5545's words) is never a line: the events are said, not the rule. because: word:notice (a person can notice only a few things at once) */
