@@ -68,11 +68,12 @@ const QNUM_ = /^(\d+)((?:\([^()]+\))*)$/;
 const headPills_ = slot => { const m = QNUM_.exec(String(slot)); return m ? [m[1]].concat((m[2].match(/[^()]+/g) || [])).map(t => pill_('said', { text: t })).join(' ') : ''; };
 const marksSaid_ = t => { const n = sayRaw_({ w: 'n-marks-say', vars: { n: '\u0001' } }).split('\u0001').map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return t === esc(sayRaw_({ w: 'one-mark' })) || new RegExp('^' + n.join('\\d+') + '$').test(t); };
-const itemCard_ = o => { const s = o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0)), full = s >= 1, half = s > 0 && s < 1;
+/* the head's pills stand together on the title line, the slot left empty, so the body keeps its width. because: site.form */
+const itemCard_ = o => { const head = headPills_(o.slot || ''), s = o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0)), full = s >= 1, half = s > 0 && s < 1;
   const ring = s == null ? '' : o.tick ? pill_('ring-do', { do: 'tick', on: donePressed_(s), label: { w: full ? 'done' : 'dk-did' }, data: Object.assign({ share: half ? 'half' : null }, o.tick) })
     : pill_('ring', { on: full || null, data: { share: half ? 'half' : null } });
   return pill_('card', { attrs: { 'data-state': full ? 'done' : null, 'data-lesson': o.lesson ? 'true' : null }, join: '',
-    html: [o.slot || ring ? (headPills_(o.slot || '') ? pill_('slot', { html: headPills_(o.slot) }) : pill_('slot', { text: o.slot || '' })) : '', /* no slot and no circle (the sign-in card): the body alone, full width. because: site.form */ pill_('body', { join: '', html: [o.title ? pill_('title', { html: headPills_(o.slot || '') && marksSaid_(o.title) ? pill_('said', { text: o.title }) : o.title }) : ''].concat(o.html || []) }), ring] }); };
+    html: [o.slot || ring ? pill_('slot', { text: head ? '' : o.slot || '' }) : '', /* no slot and no circle (the sign-in card): the body alone, full width. because: site.form */ pill_('body', { join: '', html: [head ? pill_('title', { html: head + (o.title ? ' ' + (marksSaid_(o.title) ? pill_('said', { text: o.title }) : o.title) : '') }) : o.title ? pill_('title', { html: o.title }) : ''].concat(o.html || []) }), ring] }); };
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');
