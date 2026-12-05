@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THREE NEW TASKS (owner, 5 Dec): Uni assignment due 7 Jan 23:59, Pay bills each 25th, Pay rent each last day; only his todo cell (backup first). */
+  { id: 'owner-add-5dec', proof: () => proofOwnerAdd_(), backups: ['backup_owner_add_5dec'], retry: true,
+    what: "the owner's todo given Uni assignment (due 2027-01-07 23:59), Pay bills (monthly on the 25th) and Pay rent (monthly on the last day) (backup first)",
+    change: () => ownerAddJob_() },
   /* WATER, THE SEVENTH FOOD GROUP (owner, 5 Dec): a Water food row in things; his "Glass of water" task dropped (backup first). */
   { id: 'food-water-5dec', proof: () => proofFoodWater_(), backups: ['backup_food_water_5dec'], retry: true,
     what: 'a food row Water (group Water, any style) added to things, and the owner\'s "Glass of water" task removed from his todo (backup first)',

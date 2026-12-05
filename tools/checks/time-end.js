@@ -25,6 +25,15 @@ function faults(plant) {
   if (!ended(rep, '2026-12-05 09:00') || ended(rep, '2026-12-04 23:59') || ended({ every: 3 }, '2030-01-01 00:00')) out.push('tickEnded_: wrong side of the end');
   const g = $('tickSort_')([rep, { title: 'Read', every: 3 }], '2026-12-05 09:00', []);
   if (g.open.concat(g.later).indexOf(0) >= 0 || g.open.concat(g.later).indexOf(1) < 0) out.push('tickSort_: a repeat past its end is still in the Docket');
+  /* MONTHLY ON A DAY OF THE MONTH (owner, 5 Dec): the 25th every month; the last day, February's 28th or 29th; the 31st only where it exists. */
+  const bills = list({ title: 'Bills', start: '2026-12-25T09:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=25' }, '2026-12-01', '2027-04-30');
+  if (bills !== '2026-12-25T09:00 2027-01-25T09:00 2027-02-25T09:00 2027-03-25T09:00 2027-04-25T09:00') out.push('monthly on the 25th: ' + bills);
+  const rent = list({ title: 'Rent', start: '2026-12-31T09:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=-1' }, '2026-12-01', '2027-05-01');
+  if (rent !== '2026-12-31T09:00 2027-01-31T09:00 2027-02-28T09:00 2027-03-31T09:00 2027-04-30T09:00') out.push('monthly on the last day: ' + rent);
+  const leap = list({ title: 'Rent', start: '2028-01-31T09:00', rrule: 'FREQ=MONTHLY;BYMONTHDAY=-1' }, '2028-02-01', '2028-03-01');
+  if (leap !== '2028-02-29T09:00') out.push('the last day of a leap February: ' + leap);
+  const d31 = list({ title: 'X', start: '2027-01-31T09:00', rrule: 'FREQ=MONTHLY' }, '2027-01-01', '2027-06-01');
+  if (d31 !== '2027-01-31T09:00 2027-03-31T09:00 2027-05-31T09:00') out.push('monthly on the 31st (no 31st, no occurrence): ' + d31);
   return out;
 }
 module.exports = {

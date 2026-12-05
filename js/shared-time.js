@@ -90,7 +90,20 @@ function tickOccur_(it, from, to) {
   const days = (r.BYDAY || '').split(',').map(d => TICK_BYDAY.indexOf(d.trim().slice(-2))).filter(d => d >= 0).sort((a, b) => a - b);
   const gap = r.FREQ === 'HOURLY' ? 60 * step : r.FREQ === 'DAILY' ? TICK_DAY_MIN * step : r.FREQ === 'WEEKLY' ? 10080 * step : 0, far = to + 31 * TICK_DAY_MIN;
   const N = Math.floor(+it.every);
-  if (!gap && N >= 1) { /* EVERY N PARTS (every_): from the part it starts in, every Nth part kept. because: site.holds+persons */
+  if (r.FREQ === 'MONTHLY') { /* MONTHLY ON A DAY OF THE MONTH (owner, 5 Dec: bills on the 25th, rent on the last day; RFC 5545 BYMONTHDAY, -1 the
+     last day): from the start's month, every INTERVAL months, at the start's time of day; a day the month lacks (the 31st in April) is no
+     occurrence, as RFC 5545 says; -1 is always the month's own last day (28 or 29 February). because: word:time+world:standards */
+    const d0 = new Date(s * 6e4), tod = s % TICK_DAY_MIN, md = (r.BYMONTHDAY || String(d0.getUTCDate())).split(',').map(x => Math.floor(+x)).filter(x => x && Math.abs(x) <= 31);
+    for (let k = 0, n = 0; k < 2400; k += step) {
+      const y = d0.getUTCFullYear(), mo = d0.getUTCMonth() + k, len = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), first = Date.UTC(y, mo, 1) / 6e4;
+      if (first > far || (until != null && first > until)) break;
+      let stop = false;
+      md.map(d => (d < 0 ? len + d + 1 : d)).filter(d => d >= 1 && d <= len).sort((a, b) => a - b).forEach(d => { if (stop) return; const m = first + (d - 1) * TICK_DAY_MIN + tod;
+        if (m < s) return; if ((until != null && m > until) || (count && n >= count) || m > far) { stop = true; return; } n++; keep(m); });
+      if (stop) break;
+    }
+  }
+  else if (!gap && N >= 1) { /* EVERY N PARTS (every_): from the part it starts in, every Nth part kept. because: site.holds+persons */
     const d0 = Math.floor(s / TICK_DAY_MIN), P = TICK_CYCLE.map(h => +h.slice(0, 2) * 60 + +h.slice(3, 5)), L = P.length, c0 = Math.max(0, P.filter(x => x <= s - d0 * TICK_DAY_MIN).length - 1); /* because: site.holds+persons (each person's thing, its words and time) */
     for (let j = 0, m = s; m <= far; j += N) { m = (d0 + Math.floor((c0 + j) / L)) * TICK_DAY_MIN + P[(c0 + j) % L]; if (m <= far) keep(m); } }
   else if (!gap) keep(s);
