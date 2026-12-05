@@ -1,5 +1,10 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OWNER'S DOCKET TIDY (owner, 5 Dec): Bible plan from 4 Dec, Minoxidil, Laundry and Shopping in the cycle, the approved deletes, Lego
+     circuit, two renames, two tool ideas; only his todo cell (backup first). */
+  { id: 'owner-tidy-5dec', proof: () => proofOwnerTidy_(), backups: ['backup_owner_tidy_5dec'], retry: true,
+    what: "the owner's todo: the Bible plan from 2026-12-04, Minox named Minoxidil, Laundry and Shopping every part of the day with no time, the approved deletes, Lego circuit added, Reply to Danny to meet up, Brazil flights for April, two tool ideas in Tools (backup first)",
+    change: () => ownerTidyJob_() },
   /* THE READING TASK'S NAME (owner, 5 Dec): the one "Read 5 minutes" task in his todo named in full; nothing else touched (backup first). */
   { id: 'read-title-5dec', proof: () => proofReadTitle_(), backups: ['backup_read_title_5dec'], retry: true,
     what: 'the owner\'s "Read 5 minutes" task named "Read 5 minutes: Bible, wisdom and Church Fathers"; its other fields and every other task kept (backup first)',

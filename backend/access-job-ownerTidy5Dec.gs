@@ -1,0 +1,57 @@
+/* THE OWNER'S DOCKET TIDY (owner, 5 Dec; every delete approved by him): one migrate_ job on his todo cell alone, backup first. The Bible plan
+   moves back one day (its `from` 2026-12-04, so 5 Dec is Genesis 2; wisdom and Fathers untouched); "Minox" is "Minoxidil"; Laundry and
+   Shopping lose their fixed times and join the routine cycle (every: 1); the approved deletes; "Lego circuit" added; two renames; two tool
+   ideas as "Tool: " tasks (the Docket is one list: no other set exists). Every title is matched exactly (case and spaces aside) and must be found as often as said, else the job stops
+   and nothing changes. A re-run with all in place is "nothing to do". Pure part: ownerTidyPure_ (tools/checks/owner-tidy.js on a book()).
+   Not here, said in the PR: water as a Food group (the food rows' list is no kind any more, so there is no Food pool to add a group to; the
+   "Glass of water" task stays until there is), and the stock-up parent (the site has no parent-and-steps form since 4 Dec: tickUnparent_). because: keeper */
+const OWNER_TIDY_BIBLE_ = { id: 'bible-year', from: '2026-12-04' };
+/* TITLES THAT NAME A PERSON are never written here (CLAUDE.md: no real name in the repository): such a task is found by its title's hash
+   (ownerTidyHash_, FNV-1a of the tidied title), and its new title made from its own. */
+function ownerTidyHashes_() { return { dropReply: 852855774, renameReply: 1267138718 }; }
+const ownerTidyHash_ = t => { let h = 2166136261; const s = ownerTidyKey_(t); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
+const OWNER_TIDY_DROP_ = [['Buy Christmas presents for cousins', 1], ['Write out business plan and all things involved lego circuit', 1],
+  ['Fix the site', 1], ['Portfolio Part 1: Reference focus', 1], ['Portfolio Part 2: Essay', 2]];
+const OWNER_TIDY_DROP_START_ = [['Essay:', 3]];
+const OWNER_TIDY_RENAME_ = [['Minox', 'Minoxidil'],
+  ['Book Brazil flights for January (London → Goiânia)', 'Book Brazil flights for April (London → Goiânia)']];
+const OWNER_TIDY_CYCLE_ = ['Laundry', 'Shopping'];
+const OWNER_TIDY_ADD_ = 'Lego circuit';
+const OWNER_TIDY_TOOL_MOVE_ = ['Use ai for organising bedroom, and organising todos', 'Tool: AI bedroom and to-do organiser'];
+const OWNER_TIDY_TOOL_NEW_ = 'Tool: compile information from an outside organisation (e.g. a university) into one place';
+const ownerTidyKey_ = t => String(t == null ? '' : t).trim().replace(/\s+/g, ' ').toLowerCase();
+/* every item with its list, in order. */
+const ownerTidyAll_ = got => [].concat(...((got && got.lists) || []).map(L => (L && Array.isArray(L.items) ? L.items.map(x => ({ L, x })) : [])));
+/* the job's end state reached: nothing to do. */
+function ownerTidyDone_(got) {
+  const all = ownerTidyAll_(got), has = t => all.some(a => a.x && ownerTidyKey_(a.x.title) === ownerTidyKey_(t)), P = ((got && got.plans) || []).find(p => p && p.id === OWNER_TIDY_BIBLE_.id);
+  return !!P && P.from === OWNER_TIDY_BIBLE_.from && has('Minoxidil') && has(OWNER_TIDY_ADD_) && has(OWNER_TIDY_TOOL_NEW_) && !has('Fix the site');
+}
+/* pure: the cell's object tidied, or null when already so; throws (nothing changed) when a title is not found as often as said. */
+function ownerTidyPure_(got) {
+  if (ownerTidyDone_(got)) return null;
+  const all = ownerTidyAll_(got), find = (t, start) => all.filter(a => a.x && (start ? ownerTidyKey_(a.x.title).indexOf(ownerTidyKey_(t)) === 0 : ownerTidyKey_(a.x.title) === ownerTidyKey_(t)));
+  const byHash = h => all.filter(a => a.x && ownerTidyHash_(a.x.title) === h);
+  const wantHash = (h, what) => { const f = byHash(h); if (f.length !== 1) throw new Error(f.length + ' ' + what + ' task(s) in the owner\'s todo, not 1 - nothing changed'); return f[0]; };
+  const want = (t, n, start) => { const f = find(t, start); if (f.length !== n) throw new Error(f.length + ' "' + t + '" task(s) in the owner\'s todo, not ' + n + ' - nothing changed'); return f; };
+  const P = ((got && got.plans) || []).find(p => p && p.id === OWNER_TIDY_BIBLE_.id);
+  if (!P) throw new Error('no ' + OWNER_TIDY_BIBLE_.id + ' plan in the owner\'s todo - nothing changed');
+  const H = ownerTidyHashes_();
+  const drop = [].concat(...OWNER_TIDY_DROP_.map(([t, n]) => want(t, n)), ...OWNER_TIDY_DROP_START_.map(([t, n]) => want(t, n, true)), [wantHash(H.dropReply, 'done reply')]);
+  const reply = wantHash(H.renameReply, 'reply');
+  const ren = OWNER_TIDY_RENAME_.map(([a, b]) => [want(a, 1)[0], b]), cyc = OWNER_TIDY_CYCLE_.map(t => want(t, 1)[0]), mv = want(OWNER_TIDY_TOOL_MOVE_[0], 1)[0];
+  P.from = OWNER_TIDY_BIBLE_.from;
+  ren.forEach(([a, b]) => { a.x.title = b; });
+  reply.x.title = String(reply.x.title).trim() + ' to meet up';
+  cyc.forEach(a => { delete a.x.time; delete a.x.repeat; delete a.x.rrule; a.x.every = 1; });
+  drop.forEach(a => { const i = a.L.items.indexOf(a.x); if (i !== -1) a.L.items.splice(i, 1); });
+  /* THE TOOLS ARE THE "Tool: " TASKS (the Docket is one list, post-account.gs todoOneList_; there is no other set): the idea renamed in place, the new one added. */
+  mv.x.title = OWNER_TIDY_TOOL_MOVE_[1];
+  const dk = mv.L;
+  if (!find(OWNER_TIDY_TOOL_NEW_).length) dk.items.push({ title: OWNER_TIDY_TOOL_NEW_ });
+  if (!find(OWNER_TIDY_ADD_).length) dk.items.push({ title: OWNER_TIDY_ADD_ });
+  return got;
+}
+function proofOwnerTidy_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
+  return ownerTidyDone_(g) ? '' : 'the owner\'s Docket tidy is not in place yet'; }
+const ownerTidyJob_ = () => Object.assign(ownerTodoJob_(got => ownerTidyPure_(got)), { said: l => l.length + ' todo cell tidied (Bible plan from 4 Dec, renames, deletes, Lego circuit, tool ideas, Laundry and Shopping in the cycle)' });
