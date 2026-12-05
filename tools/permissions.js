@@ -48,7 +48,7 @@ function itemRows() {
 }
 
 /* AN OLD NAME KEPT AS AN ALIAS (step 6, 22 Nov): a row with `item` (kind:verb) takes that item's handler, and its tiers from the item's */
-/* rows in the table (itemRows), so a merged name is gated, and answered, exactly as its kind:verb is. tools/one-action-roles.js holds it to its old tiers. */
+/* rows in the table (itemRows), so a merged name is gated, and answered, exactly as its kind:verb is. tools/checks/one-action-roles.js holds it to its old tiers. */
 const ITEM_ALLOWED = {};
 itemRows().forEach(r => { if (r.allow) (ITEM_ALLOWED[r.action] = ITEM_ALLOWED[r.action] || []).push(r.role); });
 /* A `client` row (UI derive, 29 Nov) is a card tile only: no post, no permission row. */
