@@ -250,9 +250,9 @@ function libCacheGet_(cache, keys) {
   return out;
 }
 /* WHERE EACH ID IS: column A read once, kept as {id: row}. */
-function libIndex_(def, sh, gen, cache) {
+function libIndex_(def, sh, gen, cache, fresh) {
   const key = 'lbi' + gen + ':' + def.tab;
-  const had = cache ? libCacheGet_(cache, [key])[key] : null;
+  const had = cache && !fresh ? libCacheGet_(cache, [key])[key] : null;
   if (had) { try { return JSON.parse(had); } catch (err) { /* a malformed stored value counts as absent */ } }
   const last = sh.getLastRow();
   const at = {};
@@ -261,13 +261,14 @@ function libIndex_(def, sh, gen, cache) {
   return at;
 }
 /* `ids` ARE TYPED (`q:Q-1a`). Returns { items: {typed: content}, missing: [typed] } — missing is an id the tab has no row for. */
-function libContent_(ids) {
+function libContent_(ids, fresh) {
   const gen = libGen_();
   const cache = CacheService.getScriptCache();
   const items = {}, missing = [];
   /* because: should.once (a fact from another place is had again from that place: a cache keyed by the library generation) */
   const keyOf = t => 'lb' + gen + ':' + t;
-  const hit = libCacheGet_(cache, ids.map(keyOf));
+  if (!fresh) libHotAdd_(cache, ids);
+  const hit = fresh ? {} : libCacheGet_(cache, ids.map(keyOf));
   const need = {};
   ids.forEach(t => {
     const text = hit[keyOf(t)];
@@ -280,7 +281,7 @@ function libContent_(ids) {
     const def = LIB_FILES[key];
     const sh = SpreadsheetApp.openById(ledgerId_()).getSheetByName(def.tab);
     if (!sh) { need[key].forEach(d => missing.push(d.def.prefix + ':' + d.id)); return; }
-    const at = libIndex_(def, sh, gen, cache);
+    const at = libIndex_(def, sh, gen, cache, fresh);
     const rows = [];
     need[key].forEach(d => { if (at[d.id]) rows.push({ row: at[d.id], d: d }); else missing.push(def.prefix + ':' + d.id); });
     rows.sort((a, b) => a.row - b.row);
@@ -383,4 +384,26 @@ function libDriveFolder_() {
 }
 function libDriveDone_(folder) {
   return libDriveFind_(folder.getFoldersByName(LIB_DRIVE_DONE)) || folder.createFolder(LIB_DRIVE_DONE);
+}
+
+/* A PAPER'S WORDS AT ONCE (owner, 5 Dec, Mark 2 step 24: a guest waited 4.5 s): the ids people asked for lately are kept (`lb-hot`, newest
+   first, LIB_HOT_MAX), and every LIB_WARM_S the keep-awake reads them afresh into the cache, so a paper people use is never cold. The words stay
+   in the script's own cache, never public. because: should.now+should.private */
+const LIB_HOT_KEY = 'lb-hot', LIB_HOT_MAX = 3000, LIB_WARM_S = 5 * 3600, LIB_WARM_AT = 'libWarmAt';
+function libHotAdd_(cache, ids) {
+  try {
+    const had = libCacheGet_(cache, [LIB_HOT_KEY])[LIB_HOT_KEY], old = had ? JSON.parse(had) : [];
+    const now = ids.map(S).filter(Boolean), seen = new Set(now);
+    libCachePut_(cache, LIB_HOT_KEY, JSON.stringify(now.concat(old.filter(t => !seen.has(t))).slice(0, LIB_HOT_MAX)));
+  } catch (err) { /* the list is extra; the answer stands */ }
+}
+function libWarm_() {
+  const P = PropertiesService.getScriptProperties(), last = Number(P.getProperty(LIB_WARM_AT)) || 0;
+  if (Date.now() - last < LIB_WARM_S * 1000 || !libReady_()) return 'lib warm: not due';
+  const cache = CacheService.getScriptCache(), had = libCacheGet_(cache, [LIB_HOT_KEY])[LIB_HOT_KEY];
+  let hot = []; try { hot = had ? JSON.parse(had) : []; } catch (err) { hot = []; }
+  for (let i = 0; i < hot.length; i += LIB_PER_CALL) libContent_(hot.slice(i, i + LIB_PER_CALL), true);
+  if (hot.length) libCachePut_(cache, LIB_HOT_KEY, JSON.stringify(hot));
+  P.setProperty(LIB_WARM_AT, String(Date.now()));
+  return 'lib warm: ' + hot.length;
 }
