@@ -26,7 +26,7 @@ function bookingInboxRun_() {
   const t = read(TAB.people), ss = t.sheet && t.sheet.getParent();
   if (!ss) return 'no ledger'; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
   let ib = ss.getSheetByName(BOOKING_INBOX_TAB);
-  /* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox things (store-things.gs inboxThings_), each by the one run. */
+  /* BOTH WAYS IN (owner, 4 Dec): the old tab while it has rows, then the inbox things (store-things.gs inboxItems_), each by the one run. */
   const out = [];
   if (!inboxTabsRetired_() && ib && ib.getLastRow() > 1) { /* the old tab only until its rows are things (access-job-inboxTabs5Dec.gs) */
     let H = ib.getRange(1, 1, 1, Math.max(ib.getLastColumn(), 1)).getValues()[0].map(h => S(h).trim().toLowerCase());
@@ -34,7 +34,7 @@ function bookingInboxRun_() {
     const rows = ib.getRange(2, 1, ib.getLastRow() - 1, H.length).getValues(); // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
     out.push(bookingInboxFrom_(t, ss, { H: H, rows: rows, mark: (i, r, v) => { const at = bookingInboxAt_(ib, H.length, r); if (at > 0) ib.getRange(at, H.indexOf('result') + 1).setValue(v); } }));
   }
-  const th = inboxThings_('booking');
+  const th = inboxItems_('booking');
   if (th.rows.length) out.push(bookingInboxFrom_(t, ss, th));
   return out.length ? out.join('; ') : 'nothing to do'; // because: persons (the keeper reads what the inbox did; sheet rows count from the header, 1)
 }

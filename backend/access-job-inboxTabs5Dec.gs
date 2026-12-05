@@ -19,7 +19,7 @@ function inboxTabsFields_(row, H) {
   H.forEach(h => { const k = S(h).trim().toLowerCase(), v = inboxTabsCell_(row[h]); if (k === 'result') done = v === INBOX_DONE; else if (k && v) d[k] = v; });
   return Object.keys(d).length && !done ? d : null;
 }
-const inboxTabsId_ = (to, d) => 'inbox-' + to + '-' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, thingKey_(to, d))).slice(0, 16);
+const inboxTabsId_ = (to, d) => 'inbox-' + to + '-' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, itemKey_(to, d))).slice(0, 16);
 function inboxTabsHeld_() { return new Set(storeImg_(TAB.things, [INBOX_KIND]).rows.filter(r => S(r.kind) === INBOX_KIND).map(r => S(r.id))); }
 /* an old tab's rows by its own header (the tabs are not in WHERE: they sit in the Ledger beside people). */
 function inboxTabsRead_(tab) {
@@ -37,8 +37,8 @@ function inboxTabsMake_(T, t, r) {
   const d = inboxTabsFields_(r, t.headers || []);
   if (!d) return '';
   const img = storeImg_(TAB.things, [INBOX_KIND]);
-  const cells = thingCells_(thingShape_(INBOX_KIND), Object.assign({}, d, { to: T.to, status: INBOX_WAITING }));
-  thingWrite_(img, Object.assign({ id: inboxTabsId_(T.to, d), kind: INBOX_KIND }, cells));
+  const cells = itemCells_(storeItemShape_(INBOX_KIND), Object.assign({}, d, { to: T.to, status: INBOX_WAITING }));
+  storeItemWrite_(img, Object.assign({ id: inboxTabsId_(T.to, d), kind: INBOX_KIND }, cells));
   return '';
 }
 function proofInboxTabs_() {

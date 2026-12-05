@@ -74,19 +74,19 @@ const MIGRATIONS = [
     what: "the owner's week as he said it: each weekly lesson's day, time, length, place and tutor on its own record, the new places, his Sunday 09:30 task, the ending weekday lesson's last day (Fri 4 Dec), two names with their capital (the old values in backup first)",
     change: () => weekScheduleJob_() },
   /* LESSONS, PLACES AND AGREEMENTS ARE THINGS (owner, 4 Dec): every lessons cell's lessons, agreements and places copied into things, read back and proven; only then read there (cells kept). */
-  { id: 'lessons-things-4dec', proof: () => proofLessonsThings_(), backups: ['backup_lessons_things_4dec'], retry: true,
+  { id: 'lessons-things-4dec', proof: () => proofLessonsItems_(), backups: ['backup_lessons_things_4dec'], retry: true,
     what: "every lesson, its agreement and every kept place copied from the people's lessons cells into things and proven the same (the cells kept)",
-    change: () => lessonsThingsJob_() },
+    change: () => lessonsItemsJob_() },
   /* ONE KIND OF STORED ROW (owner, 4 Dec): each moved kind's items rows copied into the things tab, read back and proven the same; only then
      is it read there (every kind now read there only, core.gs storeRead_). Nothing deleted: the items rows stay; a different copy already in things stops it. */
   /* because: should.safe (the job's report and refusals in words the keeper reads; a move that could lose data stops) */
   /* ROWS LOST IN THE THINGS COPY (4 Dec): two runs at once wrote over each other's rows; each items row things lacks, never deleted since, copied again. */
-  { id: 'things-again-4dec', proof: () => thingsMove_().map(k => { const n = thingsLost_(k).length; return n ? k + ' ' + n : ''; }).filter(Boolean).join(', '), backups: ['backup_things_again_4dec'], retry: true,
+  { id: 'things-again-4dec', proof: () => itemsMove_().map(k => { const n = itemsLost_(k).length; return n ? k + ' ' + n : ''; }).filter(Boolean).join(', '), backups: ['backup_things_again_4dec'], retry: true,
     what: 'every items row the things copy lost (two runs at once) copied into things again; nothing deleted',
-    change: () => ({ parts: thingsMove_().map(k => ({ tab: TAB.items, kinds: [k], from: t => thingsLost_(k, t), make: r => thingsAgain_(k, r) })), said: () => thingsAgainFlush_() }) },
-  ...thingsMove_().map(k => ({ id: thingsJob_(k), proof: () => proofThings_(k), backups: ['backup_things_' + k], retry: true,
+    change: () => ({ parts: itemsMove_().map(k => ({ tab: TAB.items, kinds: [k], from: t => itemsLost_(k, t), make: r => itemsAgain_(k, r) })), said: () => itemsAgainFlush_() }) },
+  ...itemsMove_().map(k => ({ id: itemsJob_(k), proof: () => proofItems_(k), backups: ['backup_things_' + k], retry: true,
     what: 'the ' + k + ' rows copied from the items tab into the things tab and proven the same (items kept)',
-    change: () => ({ tab: TAB.items, kinds: [k], from: t => thingsFrom_(k, t), make: r => thingsMake_(k, r), said: () => thingsFlush_(k) }) })),
+    change: () => ({ tab: TAB.items, kinds: [k], from: t => itemsFrom_(k, t), make: r => itemsMake_(k, r), said: () => itemsFlush_(k) }) })),
   /* NOTICES LIVE IN THE DOCKET (owner, 4 Dec): each alert kept before then made a task in its person's notices list (backup tab first; a re-run a no-op; alerts kept). */
   { id: 'notices-tasks-4dec',
     proof: () => proofNoticesTasks_(),
@@ -103,9 +103,9 @@ const MIGRATIONS = [
     what: 'every row still waiting in docket_inbox and booking_inbox copied into an inbox thing and proven there; the runs then read the things only (the tabs kept; backup first)',
     change: () => inboxTabsJob_() },
   /* THE THINGS TAB TIDIED (owner, 4 Dec): exact copies, dead option lists and price rules gone; misspellings and lower-case names fixed. */
-  { id: 'things-tidy-4dec', proof: () => proofThingsTidy_(), backups: ['backup_things_tidy_4dec'], retry: true,
+  { id: 'things-tidy-4dec', proof: () => proofItemsTidy_(), backups: ['backup_things_tidy_4dec'], retry: true,
     what: 'every things row that copies one above it, every dead option list and price rule deleted; misspelt words and lower-case names fixed (backup first)',
-    change: () => thingsTidyJob_() },
+    change: () => itemsTidyJob_() },
   /* ONE RECORD PER PLACE (owner, 4 Dec): place things of one name made one (the venue's id kept), every link repointed, the copies gone. */
   { id: 'places-one-4dec', proof: () => proofPlacesOne_(), backups: ['backup_places_one_4dec'], retry: true,
     what: 'place things of one name made one record (the venue kept), every lesson and Docket link repointed to it, the copies deleted (backup first)',
@@ -123,11 +123,11 @@ const MIGRATIONS = [
     change: () => venuesPlacesJob_() },
   /* ONE THING SHAPE (owner, 4 Dec): every row of every kind has its words, the first part of the one shape; nothing written. */
   { id: 'thing-shape-4dec',
-    proof: () => { const d = thingShapeTodo_(); return d.length ? d.length + ' row(s) without their words: ' + d.join(', ') : ''; },
+    proof: () => { const d = itemShapeTodo_(); return d.length ? d.length + ' row(s) without their words: ' + d.join(', ') : ''; },
     backups: [],
     retry: true,
     what: 'every row of every kind holds its words (the one thing shape: words, goal, set, time); nothing written',
-    run: () => thingShapeTodo_().length + ' row(s) without their words' },
+    run: () => itemShapeTodo_().length + ' row(s) without their words' },
   /* MONEY IS A PART OF AN AGREEMENT (owner, 3 Dec): each lesson's money moved into its agreement, a child never in its set (backup tab first; a re-run a no-op). */
   { id: 'money-agreement-3dec',
     proof: () => proofMoneyAgreement_(),

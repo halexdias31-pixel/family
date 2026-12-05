@@ -42,7 +42,7 @@ function wk4Sasha_() {
 /* EVERY THINGS ROW AS STATED: [{ c }] for the lessons, their agreements and the new places. */
 function wk4Wanted_() {
   const owner = wk4Owner_(), out = [], tutorOf = { owner: () => owner, sasha: wk4Sasha_ };
-  WK4_PLACES_.forEach(p => out.push({ c: placeThingPure_(p, owner) }));
+  WK4_PLACES_.forEach(p => out.push({ c: placeItemPure_(p, owner) }));
   WK4_LESSONS_.forEach(w => {
     const was = lessonFind_(w.id);
     if (!was) throw new Error('no lesson ' + w.id + ' - nothing changed'); // because: should.once (update, never a copy)
@@ -57,12 +57,12 @@ function wk4Wanted_() {
     if (w.tutor) ls.tutorId = tutorOf[w.tutor]();
     const set = lessonSetOf_(ls); if (S(ls.payerId) && set.indexOf(S(ls.payerId)) < 0) set.push(S(ls.payerId)); // because: should (those who look after the child)
     if (ls.agreement && typeof ls.agreement === 'object' && w.tutor) ls.agreement = Object.assign({}, ls.agreement, { set: [S(ls.payerId), S(ls.tutorId)].filter(Boolean) });
-    lessonThingsPure_(ls, set).forEach(c => out.push({ c }));
+    lessonItemsPure_(ls, set).forEach(c => out.push({ c }));
   });
   return out;
 }
 const wk4Differs_ = (h, c) => LESSONS_CELLS_().some(k => S(h[k]) !== S(c[k]));
-const wk4NameRows_ = t => t.rows.filter(r => S(r.kind) === 'person' && WK4_NAMES_.some(n => thingJson_(r.words) === n.toLowerCase()));
+const wk4NameRows_ = t => t.rows.filter(r => S(r.kind) === 'person' && WK4_NAMES_.some(n => itemJson_(r.words) === n.toLowerCase()));
 function wk4Docket_(got) {
   if (!got || !Array.isArray(got.lists)) return null;
   const L = got.lists.find(x => S(x.name) === TICK_ONE_LIST) || got.lists[0];
@@ -93,10 +93,10 @@ const weekScheduleJob_ = () => {
     { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: lessonsHeld_(t, w.c) })).filter(x => x.h && wk4Differs_(x.h, x.w.c)).map(x => x.h),
       to: row => { const w = want.find(x => x.c.kind === S(row.kind) && x.c.id === S(row.id)); const o = {}; LESSONS_CELLS_().forEach(k => { o[k] = w.c[k]; }); return o; } },
     { tab: TAB.things, kinds: ['person'], from: t => wk4NameRows_(t),
-      to: row => ({ words: JSON.stringify(WK4_NAMES_.find(n => n.toLowerCase() === thingJson_(row.words))) }) },
+      to: row => ({ words: JSON.stringify(WK4_NAMES_.find(n => n.toLowerCase() === itemJson_(row.words))) }) },
     ownerTodoJob_(wk4Docket_)],
     said: l => { const rows = WK4_BUF_.splice(0);
-      if (rows.length) { thingsAppend_(rows);
+      if (rows.length) { itemsAppend_(rows);
         POST_WROTE = true; clearCache(); }
       return rows.length + ' place(s) added, ' + (l.length - rows.length) + ' row(s) set as stated (lessons, names, the Sunday task)'; } };
 };

@@ -22,15 +22,15 @@ function lessonsWanted_() {
   const out = [], seen = {};
   read(TAB.people).rows.forEach(r => {
     const c = lessonsCellAll_(r);
-    (Array.isArray(c.lessons) ? c.lessons : []).forEach(ls => lessonThingsPure_(ls, lessonSetOf_(ls)).forEach(x => { const k = x.kind + ':' + x.id; if (!seen[k]) { seen[k] = 1; out.push({ c: x, was: ls }); } }));
-    (Array.isArray(c.places) ? c.places : []).forEach(p => { const x = placeThingPure_(p, r.person_id), k = 'place:' + x.id; if (!seen[k]) { seen[k] = 1; out.push({ c: x, was: p }); } });
+    (Array.isArray(c.lessons) ? c.lessons : []).forEach(ls => lessonItemsPure_(ls, lessonSetOf_(ls)).forEach(x => { const k = x.kind + ':' + x.id; if (!seen[k]) { seen[k] = 1; out.push({ c: x, was: ls }); } }));
+    (Array.isArray(c.places) ? c.places : []).forEach(p => { const x = placeItemPure_(p, r.person_id), k = 'place:' + x.id; if (!seen[k]) { seen[k] = 1; out.push({ c: x, was: p }); } });
   });
   return out;
 }
-const LESSONS_CELLS_ = () => THINGS_COLS.slice(2); // because: site.holds (a thing's parts after its id and kind)
+const LESSONS_CELLS_ = () => ITEMS_COLS.slice(2); // because: site.holds (a thing's parts after its id and kind)
 const lessonsHeld_ = (t, c) => t.rows.find(r => S(r.kind) === c.kind && S(r.id) === c.id);
 /* '' when every cell's lesson, agreement and place reads back from things the same; else what differs. */
-function proofLessonsThings_() {
+function proofLessonsItems_() {
   clearCache();
   const img = storeImg_(TAB.things, LESSON_KINDS), bad = [];
   const ag = {}; img.rows.filter(r => S(r.kind) === 'agreement').forEach(a => { ag[S(a.id)] = a; });
@@ -44,7 +44,7 @@ function proofLessonsThings_() {
   return bad.length ? bad.length + ' not the same in things: ' + bad.slice(0, 5).join(', ') : ''; // because: should.safe+persons (the keeper reads a few at once)
 }
 const LESSONS_BUF_ = [];
-const lessonsThingsJob_ = () => {
+const lessonsItemsJob_ = () => {
   /* PROVEN, NOTHING MORE TO DO: things is where they are read and written now, the cells stale. */
   let moved = true; try { moved = !!PropertiesService.getScriptProperties().getProperty('PROVEN_lessons-things-4dec'); } catch (e) { moved = true; }
   const want = moved ? [] : lessonsWanted_();
@@ -54,7 +54,7 @@ const lessonsThingsJob_ = () => {
     { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: lessonsHeld_(t, w.c) })).filter(x => x.h && LESSONS_CELLS_().some(k => S(x.h[k]) !== S(x.w.c[k]))).map(x => x.h),
       to: row => { const w = want.find(x => x.c.kind === S(row.kind) && x.c.id === S(row.id)); const o = {}; LESSONS_CELLS_().forEach(k => { o[k] = w.c[k]; }); return o; } }],
     said: l => { const rows = LESSONS_BUF_.splice(0);
-      if (rows.length) { thingsAppend_(rows);
+      if (rows.length) { itemsAppend_(rows);
         POST_WROTE = true; clearCache(); }
       return rows.length + ' lesson, agreement and place thing(s) added, ' + (l.length - rows.length) + ' set again (every lessons cell kept)'; } };
 };

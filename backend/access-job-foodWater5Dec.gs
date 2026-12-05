@@ -16,6 +16,6 @@ function foodWaterPure_(got) {
 function proofFoodWater_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
   return foodWaterHas_() && !glassItems_(g).length ? '' : 'water is not yet a food group, or "Glass of water" is still a task'; }
 const foodWaterJob_ = () => ({ parts: [
-  { tab: TAB.people, from: t => (foodWaterHas_() ? [] : t.rows.filter(r => isOwner_(r))), make: () => { clearCache(); thingWrite_(storeImg_(TAB.things, ['food']), FOOD_WATER_); return ''; } },
+  { tab: TAB.people, from: t => (foodWaterHas_() ? [] : t.rows.filter(r => isOwner_(r))), make: () => { clearCache(); storeItemWrite_(storeImg_(TAB.things, ['food']), FOOD_WATER_); return ''; } },
   ownerTodoJob_(got => foodWaterPure_(got))],
   said: l => l.length + ' change(s): Water added as a food group, the "Glass of water" task dropped' });

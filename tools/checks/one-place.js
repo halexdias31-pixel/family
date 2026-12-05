@@ -1,6 +1,6 @@
 /* @family. — tools/checks/one-place.js ONE PLACE READER, PROVEN ON A BOOK() (refactor round 1): every venues reader reads the place things
    (store-lessons.gs placesTab_, allPlaces_ underneath), not the venue rows. On an in-memory Ledger holding made-up venue rows and the place
-   things the move venues-places-4dec made of them (venuePlacePure_ then placeThingPure_), the old read (venue still a moved kind) and the new
+   things the move venues-places-4dec made of them (venuePlacePure_ then placeItemPure_), the old read (venue still a moved kind) and the new
    give the same rows, and priceData_, spaceOf_/capacityFor, takesAllSeats_ and a guest's whole payload come out byte-identical. A place not
    from a venue (a home) is never a venues row. placeSet_ writes a venues cell onto its place thing. because: should.safe+should.once */
 'use strict';
@@ -24,7 +24,7 @@ function faults(plant) {
     Object.assign({}, blank, { venue_id: 'V3', link: 'https://meet.google.com/abc-defg-hij', cost_per_hour: 0, max_students: 4, min_students: 1, availability: 'm09', tutors_happy_here: 'PT' }),
     Object.assign({}, blank, { venue_id: 'V4', city: 'London', postcode: 'TW9 1DH', lat: 51.462024, lng: -0.303345, cost_per_hour: 25.5, max_students: 3, min_students: 2, availability: 'tu10' })];
   const names = { V1: 'Colliers Wood Library', V2: 'Client House', V3: 'Online', V4: 'Richmond Library' };
-  const places = JSON.parse($('return JSON.stringify(' + JSON.stringify(venues) + '.map(v => placeThingPure_(venuePlacePure_(Object.assign({ name: ' + JSON.stringify(names) + '[v.venue_id] }, v), lessonMeet_), "PK")));'));
+  const places = JSON.parse($('return JSON.stringify(' + JSON.stringify(venues) + '.map(v => placeItemPure_(venuePlacePure_(Object.assign({ name: ' + JSON.stringify(names) + '[v.venue_id] }, v), lessonMeet_), "PK")));'));
   if (!Array.isArray(places)) { out.push('the place things not made: ' + places); return out; }
   const tRow = c => [c.id, c.kind, c.words, c.goal, c.set, c.time, c.fields];
   mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields']]

@@ -7,7 +7,7 @@ const venuesKeeper_ = () => { const k = read(TAB.people).rows.find(r => isOwner_
 /* EVERY PLACE THING THE VENUES ROWS SAY: [{ c (cells), was (the place) }]. */
 function venuesWanted_() {
   const who = venuesKeeper_();
-  return placesTab_().rows.filter(v => S(v.name) && S(v.venue_id)).map(v => { const p = venuePlacePure_(v, lessonMeet_); return { c: placeThingPure_(p, who), was: p }; });
+  return placesTab_().rows.filter(v => S(v.name) && S(v.venue_id)).map(v => { const p = venuePlacePure_(v, lessonMeet_); return { c: placeItemPure_(p, who), was: p }; });
 }
 /* '' when every named venues row reads back from its place thing the same; else what differs. */
 function proofVenuesPlaces_() {
@@ -25,7 +25,7 @@ const venuesPlacesJob_ = () => {
     { tab: TAB.things, kinds: LESSON_KINDS, from: t => want.map(w => ({ w, h: lessonsHeld_(t, w.c) })).filter(x => x.h && LESSONS_CELLS_().some(k => S(x.h[k]) !== S(x.w.c[k]))).map(x => x.h),
       to: row => { const w = want.find(x => x.c.kind === S(row.kind) && x.c.id === S(row.id)); const o = {}; LESSONS_CELLS_().forEach(k => { o[k] = w.c[k]; }); return o; } }],
     said: l => { const rows = VENUES_BUF_.splice(0);
-      if (rows.length) { thingsAppend_(rows);
+      if (rows.length) { itemsAppend_(rows);
         POST_WROTE = true; clearCache(); }
       return rows.length + ' place thing(s) added from venues, ' + (l.length - rows.length) + ' set again (every venues row kept)'; } };
 };

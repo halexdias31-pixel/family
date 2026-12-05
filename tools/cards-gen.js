@@ -56,7 +56,7 @@ function kindParts() {
   const KD = require('./kinds.js'), E = KD.endsOf(j.kinds), FE = KD.fieldEndsOf(j.kinds, E.end, (j.ledger || {}).columns);
   Object.keys(kinds).forEach(k => { if (E.end[k]) kinds[k].end = E.end[k]; if (FE[k]) kinds[k].fieldEnd = FE[k]; });
   /* EACH KIND'S ONE THING SHAPE (tools/lib/thing.js): its words, goal, set and time, for items.gs to store a new row in it. because: site.holds */
-  Object.keys(kinds).forEach(k => { if (j.kinds[k]) kinds[k].thing = require('./lib/thing.js').thingOf(j.kinds[k], E.end[k]); });
+  Object.keys(kinds).forEach(k => { if (j.kinds[k]) kinds[k].thing = require('./lib/thing.js').itemOf(j.kinds[k], E.end[k]); });
   const L = j.ledger;
   return '/* from data/settings/kinds.json kinds/stored/ledger: each kind\'s sheet, see and edit */\nconst ITEM_STORE_KINDS = '
     + JSON.stringify({ moved: L.moved || [], never: L.never, items: L.items, events: L.events, kinds }) + ';\n'

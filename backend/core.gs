@@ -177,16 +177,16 @@ function storeRead_(name, kinds) {
   const ev = storeIsEvents_(kinds), th = !ev, col = 'data';
   /* EVERY ITEM KIND IS READ FROM THINGS (owner, 4 Dec: every move proven; the items tab is no longer read here), its fields joined back from its parts. */
   const it = storeImg_(ev ? TAB.events_log : TAB.things, kinds);
-  const dOf = r => { if (th) return thingFields_(thingShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
+  const dOf = r => { if (th) return itemFields_(storeItemShape_(S(r.kind)), r); try { return JSON.parse(S(r[col]) || '{}'); } catch (err) { return {}; } };
   const all = it.rows.filter(r => kinds.indexOf(S(r.kind)) !== -1);
   /* THE MARKER ROW (id `~moved`, or what `~moved` for an event kind) says the kind has moved and holds its tab's columns, */
   /* so a kind whose last row was deleted stays here (never falls back to its stale old tab) and a new row gets every column. */
   const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark);
-  /* IN THINGS, ONE ROW PER ID (thingsOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
+  /* IN THINGS, ONE ROW PER ID (itemsOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
   /* A DOCKET ITEM IS A TASK ROW, but never one of the task list's (store-docket.gs): Find › Tasks shows what it showed. */
   let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)));
   if (th) {
-    const once = thingsOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => thingKey_(x.id, dOf(x)) === thingKey_(y.id, dOf(y)));
+    const once = itemsOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => itemKey_(x.id, dOf(x)) === itemKey_(y.id, dOf(y)));
     if (once.clash.length) throw new Error('things holds two different rows for ' + once.clash.length + ' id(s) of ' + kinds.join(', ') + ': nothing read'); // because: should.safe (never choose between two facts)
     mine = once.rows;
   }
@@ -214,10 +214,10 @@ function storeSave_(t, row, fields) {
   if (fields && th) {
     const v = tabRows_(it.sheet, row._item._row, 1, it.headers.length)[0], fresh = { kind: row._item.kind };
     it.headers.forEach((h, c) => { if (h) fresh[h] = v[c]; });
-    d = thingFields_(thingShape_(S(fresh.kind)), fresh);
+    d = itemFields_(storeItemShape_(S(fresh.kind)), fresh);
     fields.forEach(h => { d[h] = storeCellOut_(row[h]); });
   } else t.headers.forEach(h => { if (row[h] !== undefined) d[h] = storeCellOut_(row[h]); });
-  if (th) { thingPut_(it, row._item, S(row._item.kind), d); return; }
+  if (th) { storeItemPut_(it, row._item, S(row._item.kind), d); return; }
   const data = JSON.stringify(d);
   setCells(it, row._item, { at: row[ev.at] ?? '', who: row[ev.who] ?? '', what: ev.what ? row[ev.what] ?? '' : '', item: ev.item ? row[ev.item] ?? '' : '', data: data });
 }
@@ -250,12 +250,12 @@ function storeSchema_(name, cols) {
   if (!mark) { const gap = (cols || []).filter(c => t.headers.indexOf(c) === -1); return gap.length ? 'in the store, lacking ' + gap.join(', ') : 'in the store, up to date'; }
   const col = 'data';
   let d = {};
-  if (t.moved.th) d = thingFields_(thingShape_(S(mark.kind)), mark);
+  if (t.moved.th) d = itemFields_(storeItemShape_(S(mark.kind)), mark);
   else try { d = JSON.parse(S(mark[col]) || '{}'); } catch (err) { d = {}; }
   const have = d._headers || [], missing = (cols || []).filter(c => have.indexOf(c) === -1);
   if (!missing.length) return 'in the store, up to date';
   d._headers = have.concat(missing);
-  if (t.moved.th) thingPut_(t.moved.items, mark, S(mark.kind), d);
+  if (t.moved.th) storeItemPut_(t.moved.items, mark, S(mark.kind), d);
   else setCell(t.moved.items, mark, col, JSON.stringify(d));
   clearCache();
   return 'in the store: added ' + missing.length + ' column(s): ' + missing.join(', ');

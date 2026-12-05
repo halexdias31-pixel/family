@@ -52,7 +52,7 @@ function run(vmOpts) {
   $('moved setCells', 'clearCache(); const t = read(TAB.people); return setCells(t, t.rows[2], { first_name: "Cyd" });');
   $('moved delRow', 'clearCache(); const t = read(TAB.people); return delRow(t, t.rows[0]);');
   $('trim', 'clearCache(); return storeTrim_(30);');
-  $('thing write', 'clearCache(); const img = storeImg_(TAB.things, ["inbox"]); thingWrite_(img, { id: "I1", kind: "inbox", words: "w", goal: "", set: "", time: "", fields: "{}" }); clearCache(); const j = storeImg_(TAB.things, ["inbox"]); thingWrite_(j, { id: "I1", kind: "inbox", words: "w2", goal: "", set: "", time: "", fields: "{}" }); return storeImg_(TAB.things, ["inbox"]).rows.length;');
+  $('thing write', 'clearCache(); const img = storeImg_(TAB.things, ["inbox"]); storeItemWrite_(img, { id: "I1", kind: "inbox", words: "w", goal: "", set: "", time: "", fields: "{}" }); clearCache(); const j = storeImg_(TAB.things, ["inbox"]); storeItemWrite_(j, { id: "I1", kind: "inbox", words: "w2", goal: "", set: "", time: "", fields: "{}" }); return storeImg_(TAB.things, ["inbox"]).rows.length;');
   $('job one tab', 'return migrate_({ id: "t1", backup: "bk_t1", parts: [{ tab: TAB.claude_notes, from: t => t.rows, to: r => (r.id === "n3" ? null : r.id === "n4" ? { note: "FOUR" } : {}) }] });');
   $('job again', 'return migrate_({ id: "t1", backup: "bk_t1", parts: [{ tab: TAB.claude_notes, from: t => t.rows, to: r => (r.id === "n3" ? null : r.id === "n4" ? { note: "FOUR" } : {}) }] });');
   $('job moved drop', 'return migrate_({ id: "t2", backup: "bk_t2", parts: [{ tab: TAB.people, from: t => t.rows.filter(r => r.first_name === "Bo"), to: () => null }] });');

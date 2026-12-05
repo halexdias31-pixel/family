@@ -6,7 +6,7 @@
 /* THE PLAIN TEXT AND THE HTML OF ONE EMAIL. The text is its parts, a blank line between — so a body split at its blank lines into
    `lines` is the same text again. A `button` {label, href} is a line of its own in the text: "label: href". */
 function emailOf_(e) {
-  e = emailThing_(e || {});
+  e = emailItem_(e || {});
   const ink = digestInk_();
   const lines = (e.lines || []).map(S), cards = e.cards || [];
   const btn = e.button && S(e.button.href) ? e.button : null;
@@ -23,12 +23,12 @@ function emailOf_(e) {
 
 /* ONE EMAIL SHAPE (owner, 4 Dec): an email about a thing says which thing (its words), what changed, and its link, the thing's path
    address (the site's address with the thing picked, as js/shell.js pathAddr_ writes it); words from words.json. because: should.once */
-const thingLink_ = id => SITE_URL + '#' + new URLSearchParams({ _pick: S(id) }).toString();
-function emailThing_(e) {
+const itemLink_ = id => SITE_URL + '#' + new URLSearchParams({ _pick: S(id) }).toString();
+function emailItem_(e) {
   const t = e.thing;
   if (!t) return e;
   return Object.assign({ subject: S(t.words), heading: S(t.words), lines: [S(t.change)],
-    button: { label: text_('open-it'), href: thingLink_(t.id) } }, e, { thing: undefined });
+    button: { label: text_('open-it'), href: itemLink_(t.id) } }, e, { thing: undefined });
 }
 
 /* A BODY OF PLAIN TEXT AS AN EMAIL'S LINES: split at its blank lines, so `emailOf_` gives the same text back. */
