@@ -176,7 +176,8 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && le
    choices change the screen, and only ticking a task or typing an answer changes a thing. because: should.now+site.form */
 /* A KIND THAT NAMES ITS CARD'S ONE LINE (kinds.json `card.lines`: a question's number and marks, owner 4 Dec): that line is its heading and
    no other field is a line; the rest is the book-keeping of the library, never what a learner needs. because: should.now (fewest things) */
-const cardLines_ = x => (((KINDS_()[x.kind] || {}).card) || {}).lines;
+/* only a laid-out line (an object, the question's); `lines: true` (card-gen's flag, tutor, task, venue...) is no title (hotfix 5 Dec: their cards drew empty). */
+const cardLines_ = x => { const l = (((KINDS_()[x.kind] || {}).card) || {}).lines; return l && typeof l === 'object' ? l : null; };
 /* THE ITEM'S OWN SHORT NAME (owner, 4 Dec: "1(a) · 3 marks"): its number, each part in brackets, then its marks. because: should.word */
 const cardTitle_ = (x, L) => [cardNumber_(x, L), cardMarks_(x, L)].filter(Boolean).join(' \u00b7 ');
 /* ITS NUMBER ("1(a)"), the one card's slot (view.js itemCard_), and ITS MARKS, its title line. because: should.word */
