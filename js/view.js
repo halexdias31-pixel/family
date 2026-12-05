@@ -92,9 +92,13 @@ function nextFacets(items) {
   const heads = new Set(facetOrder_().map(f => f.under).filter(Boolean));
   /* A FACET EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
+  /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the facets its
+     `find.facets` names are asked. because: should.now+persons (a thing belongs with the end it was made for) */
+  const lk = items.length && items.every(x => ((KINDS_()[x && x.kind] || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null;
+  const own = lk && new Set([].concat(...lk.map(k => ((KINDS_()[k] || {}).find || {}).facets || [])));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   const scan = full => facetOrder_().forEach(facet => {
-    if (asked.indexOf(facet.field) !== -1 || (full && ROW_SKIP_.test(facet.field) && !ROW_LAST_.test(facet.field)) || (facet.under && asked.indexOf(facet.under) === -1)) return;
+    if ((own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && ROW_SKIP_.test(facet.field) && !ROW_LAST_.test(facet.field)) || (facet.under && asked.indexOf(facet.under) === -1)) return;
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);

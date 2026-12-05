@@ -100,10 +100,15 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (!heads.some(h => /^(Overdue|Today|Tomorrow|No date|[A-Z][a-z]{2} \d{1,2} [A-Z][a-z]{2})$/.test(h))) bad.push('Docket: no date heading, got ' + JSON.stringify(heads));
   /* A MADE-UP ONLINE LESSON SHOWS ITS MEETING LINK (owner, 4 Dec): inside its card, the last line "Join meeting", a link that opens in a new tab. */
   const join = await kid.evaluate(() => { const at = new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T18:00';
-    const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', h = tickListPart_([{ id: 'L-on', kind: k, start: at, rrule: '', minutes: 60, dates: [at], learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: 'https://meet.example.com/abc-defg-hij' }]);
-    const t = document.createElement('template'); t.innerHTML = h; const a = t.content.querySelector('a[href="https://meet.example.com/abc-defg-hij"][target="_blank"]');
+    const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', h = tickListPart_([{ id: 'L-on', kind: k, start: at, rrule: '', minutes: 60, dates: [at], learners: ['P-E1'], subject: 'Maths', title: 'Lesson Maths', venue: 'https://meet.google.com/abc-defg-hij' }]);
+    const t = document.createElement('template'); t.innerHTML = h; const a = t.content.querySelector('a[href="https://meet.google.com/abc-defg-hij"][target="_blank"]');
     return { a: !!a, line: a ? a.textContent.trim() : h.slice(0, 300), card: !!(a && a.closest('.card') && a.closest('.card').lastElementChild.contains(a)) }; });
   if (!join.a || !join.card || join.line !== 'Join meeting') bad.push('Docket: a made-up online lesson shows no "Join meeting" link last in its card opening a new tab: ' + JSON.stringify(join));
+  /* A LINK THAT IS NO MEETING (owner, 5 Dec: a Google Doc said "Join meeting"): its one link line is "Open <host>", in a new tab. */
+  const doc = await kid.evaluate(() => { const k = (stuffItemsBuild_().find(tickListed_) || {}).kind || 'docket', u = 'https://docs.google.com/document/d/x1/edit';
+    const t = document.createElement('template'); t.innerHTML = tickListPart_([{ id: 'T-doc', kind: k, title: 'Portfolio Part 2: Essay', link: u }]);
+    const a = t.content.querySelector('a[href="' + u + '"][target="_blank"]'); return a ? a.textContent.trim() : t.innerHTML.slice(0, 300); });
+  if (doc !== 'Open docs.google.com') bad.push('Docket: a Google Doc link is not labelled "Open docs.google.com": ' + JSON.stringify(doc));
   /* THE SAME ITEM PILL ON A QUESTION: Learn, then Answer, Maths, a paper whose questions are here, else the first choice each time, until a question asks. CI has no library words
      (LIB_PRIVATE=absent), so every question is given made-up words ("Q", key "A") as it comes. */
   await pick(kid, 'Docket');
