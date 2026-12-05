@@ -65,7 +65,11 @@ function run() {
   /* THE TEXTBOOKS' ANIMATIONS (1.8 MB of SVG, 1 Dec) go to one file per book, data/q/tb/<book>.json, fetched when a chapter is opened;
      the rows the boot reads keep everything else (data/q/textbooks.json, named in index.slim so the client reads it there). */
   const tb = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/textbooks.json'), 'utf8')), svg = {};
-  const slim = tb.map(r => {
+  /* ONE NAME, NO CODE (owner, 4 Dec phone: "P6 Sets, Venn diagrams and outcomes"): a chapter's title carries no spec code in front of it; its
+     code is its own field (spec_ref). because: site.form+should.word */
+  const named = r => { const c = r && String(r.spec_ref || '').trim(), t = r && String(r.title || '');
+    return c && t.indexOf(c + ' ') === 0 ? Object.assign({}, r, { title: t.slice(c.length + 1).trim() }) : r; };
+  const slim = tb.map(named).map(r => {
     if (!r || !r.anim || !r.html) return r;
     const b = String(r.book_id).trim(), f = 'data/q/tb/' + slug(b) + '.json';
     (svg[f] = svg[f] || {})[String(r.anim).trim()] = r.html;

@@ -7,11 +7,24 @@
    word; { when, opts } a time (fmtWhen_); { money } a sum (fmtMoney_); a number in the reader's own digits. tools/checks/one-text.js proves no
    other code calls these. because: site.form+should.word */
 /* TEXT: begin */
-const sayRaw_ = v => v == null ? '' : typeof v === 'number' ? new Intl.NumberFormat(locale_()).format(v) : typeof v !== 'object' ? String(v)
+const sayRaw_ = v => v == null ? '' : typeof v === 'number' ? new Intl.NumberFormat(locale_()).format(v) : typeof v !== 'object' ? sayTidy_(v)
   : Array.isArray(v) ? v.map(sayRaw_).join('') : v.w ? text_(v.w, v.vars && Object.fromEntries(Object.entries(v.vars).map(([k, x]) => [k, sayRaw_(x)])))
   : v.fact ? W_(v.fact) : v.status ? statusWord_(v.status) : v.when != null ? fmtWhen_(v.when, v.opts) : v.money != null ? fmtMoney_(v.money) : v.unit ? sayUnit_(v.num, v.unit) : '';
 /* A NUMBER IN ITS UNIT ({ num, unit }: a CLDR simple unit, settings.json `units`), in the place's words; a unit Intl lacks, the number alone. because: world:standards */
 const sayUnit_ = (n, u) => { try { return new Intl.NumberFormat(locale_(), { style: 'unit', unit: u, maximumFractionDigits: 2 }).format(n); } catch (e) { return new Intl.NumberFormat(locale_()).format(n); } };
+/* ONE FORMAT OF SHOWN WORDS (owner, 4 Dec phone: "everything|A ∩ B — …", "P6 Sets, …", "Venn Diagrams & Set Notation"; axioms.json site): every
+   stored string said is formatted here, once: no long dash (a term and its meaning are said "term: meaning"), no "&" (its word, "and"), no
+   leading code ("P6 ", "Q3 "), and a name written in title case said in sentence case (a word the curriculum writes in small letters is small;
+   a proper name, which it never writes so, keeps its capital: js/shared.js PLAIN, tools/plain-words.js). A list field ("a|b|c") is never one
+   string: sayLines_ makes it a line per item, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
+const SAY_SEP_ = '|';
+const sayCase_ = s => { const w = s.split(' '), big = w.filter(x => /^[A-Za-z]{4,}$/.test(x));
+  if (w.length < 3 || !big.length || big.some(x => !/^[A-Z]/.test(x)) || (typeof SUBJECTS === 'object' && SUBJECTS.list.indexOf(s) !== -1)) return s;
+  return w.map((x, i) => i && /^[A-Z][a-z]+$/.test(x) && typeof PLAIN === 'object' && PLAIN.has(x.toLowerCase()) ? x.toLowerCase() : x).join(' '); };
+const sayTidy_ = s => sayCase_(String(s).replace(/^[A-Z]{1,2}\d+[a-z]?\s+(?=[A-Za-z])/, '').replace(/\s+\u2014\s+/g, ': ').replace(/\s*\u2014\s*/g, ', ') /* every name: because: site.form */
+  .replace(/\s*&\s*/g, ' and ').replace(/\s{2,}/g, ' ')); /* every name: because: site.form */
+/* A LIST FIELD AS ITS LINES: each item one formatted line (newlines and the separator both end an item). */
+const sayLines_ = v => String(v == null ? '' : v).split(/\n+|\|/).map(t => t.trim()).filter(Boolean).map(sayTidy_);
 const say_ = v => esc(sayRaw_(v));
 /* TEXT: end */
 
@@ -37,7 +50,9 @@ function pill_(is, o) {
   if (o.label != null) a['aria-label'] = sayRaw_(o.label);
   if (o.hint != null) a.placeholder = sayRaw_(o.hint);
   const at = Object.keys(a).filter(k => a[k] != null && a[k] !== false).map(k => ' ' + k + (a[k] === true ? '' : '="' + esc([].concat(a[k]).join(' ')) + '"')).join('');
-  const inner = o.html != null ? [].concat(o.html).filter(Boolean).join(o.join == null ? ' ' : o.join) : say_(o.text);
+  /* a raw list given as one string is never shown as one: its items, " · " between. because: site.form */
+  const inner = o.html != null ? [].concat(o.html).filter(Boolean).join(o.join == null ? ' ' : o.join)
+    : typeof o.text === 'string' && o.text.indexOf(SAY_SEP_) !== -1 ? esc(sayLines_(o.text).join(' \u00b7 ')) : say_(o.text);
   return '<' + d[0] + at + (d[0] === 'input' ? '>' : d[0] === 'polyline' ? '/>' : '>' + inner + '</' + d[0] + '>');
 }
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
