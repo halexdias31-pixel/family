@@ -54,3 +54,7 @@ desert-en/     Nicene and Post-Nicene Fathers, Second Series, ed. P. Schaff and 
 
 The Project Gutenberg files are used as public-domain text with Project Gutenberg's own header, licence and
 trademark removed, as its licence allows.
+prayers/       Prayers: standard Orthodox prayers in their traditional English wording (the Trisagion prayers, the Creed, the
+               prayers of St Basil and St Antiochus, to the Guardian Angel and to the Theotokos), each centuries old and in
+               the public domain. One chapter per prayer, its first line its name; a Docket item points at its chapter
+               (tools/docket-texts.js).
