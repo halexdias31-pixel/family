@@ -52,12 +52,34 @@ async function walk(path) {
   CLOSED++; w.close();
   return out;
 }
+/* SIGNED IN, COLD (hotfix 5 Dec: a phone showed only empty card shapes): the test account (secrets TEST_HANDLE, TEST_PIN; never the owner's,
+   never in the repository) signs in by the API, the site is opened cold as them, and after 10 s no card shape may remain. Skipped without secrets. */
+async function signedIn() {
+  const handle = process.env.TEST_HANDLE, pin = process.env.TEST_PIN;
+  if (!handle || !pin) { console.log('live-check: signed-in cold open not walked: no TEST_HANDLE/TEST_PIN'); return []; }
+  const api = (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
+  const u = api && await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: handle, name: handle, pin }) }).then(r => r.json()).catch(() => null);
+  if (!u || !u.success || !u.token) return ['signed-in: the test account did not sign in' + (u && u.why ? ' (' + u.why + ')' : '')];
+  const errors = [], vc = new VirtualConsole();
+  vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
+  const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse: w => {
+    w.fetch = (x, o) => fetch(new URL(x, w.location.href), o); w.localStorage.setItem('familyUser', JSON.stringify(u)); } });
+  const w = dom.window;
+  w.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
+  await wait(10000);
+  const s = w.document.getElementById('s-stuff'), ghosts = s ? s.querySelectorAll('article[aria-busy]').length : 0;
+  const out = [].concat(errors.map(e => 'signed-in page error: ' + e), ghosts ? ['signed-in: ' + ghosts + ' empty card shape(s) still shown after 10 s'] : [],
+    !w.localStorage.getItem('familyUser') ? ['signed-in: the session ended on a cold open'] : []);
+  CLOSED++; w.close();
+  return out;
+}
 (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [await served()].filter(Boolean);
   /* THE WALKS: signed out, the home and Learn › Maths. Signed in (the Docket, and Learn as a learner) needs a test account, never the owner's:
      none exists yet, so those walks wait for one (owner queue, 41) and are said to be skipped, not passed. */
   if (!bad.length) for (const p of [[], ['Guest', 'Learn', 'Maths']]) bad.push(...await walk(p));
+  if (!bad.length) bad.push(...await signedIn());
   if (!bad.length) console.log('live-check: signed-in Docket and Learn not walked: no test account yet');
   bad.forEach(b => console.error('live-check: ' + b));
   console.log('live-check: ' + (bad.length ? bad.length + ' failure(s)' : 'live is ' + sha.slice(0, 8) + ', stamp ' + stamp + ', home and Guest › Learn › Maths paint'));
