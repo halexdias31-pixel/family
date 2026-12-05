@@ -64,3 +64,10 @@ function postChangePin_(body, action, began) {
   notify(personDisplayName(r), () => text_('mail-pin-changed-subject'), () => text_('mail-pin-changed-body', { brand: BRAND_NAME }), 'security');
   return jsonOut({ success: true, token: authNewSession_(t, row) });
 }
+/* A PHONE'S FAILED LOAD, SAID (owner, 5 Dec: his phone showed empty cards and nothing reached the log): one events_log row, kind
+   `client_error`, of what the phone saw (its reason and address, capped; never a token or a PIN). Nothing else is written. because: site.holds */
+function postClientError_(body) {
+  const cap = (x, n) => S(x).replace(/token=[^&\s]*/gi, 'token=…').slice(0, n);
+  recordEvent_(S(body && body.personId).slice(0, 40) || 'guest', 'client_error', cap(body && body.what, 300), cap(body && body.at, 200), { ua: cap(body && body.ua, 200) });
+  return jsonOut({ success: true });
+}

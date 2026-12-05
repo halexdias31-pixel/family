@@ -129,6 +129,8 @@ async function open(opts) {
     runScripts: 'dangerously', resources: new Loader(), pretendToBeVisual: true, virtualConsole: vc,
     beforeParse: w => {
       if (user) try { w.localStorage.setItem('familyUser', JSON.stringify(user)); } catch (e) {}
+      /* `seed`: more of the phone's storage as a past visit left it (the kept payload, store.js dataKeep_). */
+      Object.keys(o.seed || {}).forEach(k => { try { w.localStorage.setItem(k, o.seed[k]); } catch (e) {} });
       Object.defineProperty(w.HTMLElement.prototype, 'innerText', { configurable: true, get() { const c = this.cloneNode(true);
         c.querySelectorAll('script,style').forEach(x => x.remove()); return c.textContent; }, set(v) { this.textContent = v; } });
       w.matchMedia = w.matchMedia || (q => ({ matches: !!o.dark && /dark/.test(q), media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
@@ -142,6 +144,8 @@ async function open(opts) {
       w.fetch = (u, op) => { const url = new URL(String(u && u.url || u), w.location.href).href; net.n++;
         /* the answer as the page's own objects (its JSON.parse), so `instanceof` inside the page holds */
         const fin = r => { const t = r.text(); t.then(() => net.n--, () => net.n--); return { ok: r.ok, status: r.status, headers: r.headers, text: () => t, json: () => t.then(x => w.JSON.parse(x)) }; };
+        /* `stall`: the backend never answers (a slow phone line), to prove what is drawn before it does. */
+        if (o.stall && /script\.google\.com/.test(url)) return new Promise(() => {});
         if (/script\.google\.com/.test(url)) { let a = null;
           let q = {}; try { q = JSON.parse((op && op.body) || '{}'); } catch (e) { q = {}; }
           if (o.answer) try { a = o.answer(q); } catch (e) { a = null; }
