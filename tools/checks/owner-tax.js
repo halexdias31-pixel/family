@@ -24,18 +24,19 @@ function faults(plant) {
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
   const g = cellOf('POWN'), items = (g && g.lists && g.lists[0].items) || [];
   const F = 'Self Assessment: file 2025/26 tax return and pay (HMRC online)', G = 'Self Assessment: gather 2025/26 income and costs (Apr 2025–Apr 2026)';
-  if (JSON.stringify(items.map(x => x.title)) !== JSON.stringify(['Book dentist', G + '\nalready here', F])) out.push('the tasks after the job: ' + JSON.stringify(items.map(x => x.title)));
+  if (JSON.stringify(items.map(x => x.title)) !== JSON.stringify(['Book dentist', G + '\nalready here', F, 'Delete the LinkedIn account that keeps emailing (uni email)', 'Delete Facebook account'])) out.push('the tasks after the job: ' + JSON.stringify(items.map(x => x.title)));
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(other)) out.push('another person\'s cell changed');
   if (!bk.tabs.backup_owner_tax_5dec || bk.tabs.backup_owner_tax_5dec.v.length < 2) out.push('no backup written');
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   if ($('return proofOwnerTax_();') !== '') out.push('the proof does not hold after the job');
   const f = items.find(i => i.title === F) || {};
+  items.filter(i => /^Delete /.test(i.title)).forEach(i => { if (Object.keys(i).join() !== 'title') out.push('not a one-off with no date: ' + JSON.stringify(i)); });
   if (f.date + 'T' + f.time !== '2027-01-31T23:59') out.push('the filing task is not due 2027-01-31 23:59: ' + JSON.stringify(f));
   return out;
 }
 module.exports = { run: (text, tracked, plant) => faults(plant), breaks: [{ what: 'nothing added', pure: 'got => null' }] };
 if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('owner-tax: ' + x));
-  console.log('owner-tax: ' + (f.length ? 'FAIL' : 'the two Self Assessment tasks added on a book(), backup first, first-line match, filing due 2027-01-31 23:59'));
+  console.log('owner-tax: ' + (f.length ? 'FAIL' : 'the four tasks added on a book(), backup first, first-line match, filing due 2027-01-31 23:59'));
   process.exit(f.length ? 1 : 0);
 }
