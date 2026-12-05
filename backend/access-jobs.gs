@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* WATER, THE SEVENTH FOOD GROUP (owner, 5 Dec): a Water food row in things; his "Glass of water" task dropped (backup first). */
+  { id: 'food-water-5dec', proof: () => proofFoodWater_(), backups: ['backup_food_water_5dec'], retry: true,
+    what: 'a food row Water (group Water, any style) added to things, and the owner\'s "Glass of water" task removed from his todo (backup first)',
+    change: () => foodWaterJob_() },
   /* THE OWNER'S DOCKET TIDY (owner, 5 Dec): Bible plan from 4 Dec, Minoxidil, Laundry and Shopping in the cycle, the approved deletes, Lego
      circuit, two renames, two tool ideas; only his todo cell (backup first). */
   { id: 'owner-tidy-5dec', proof: () => proofOwnerTidy_(), backups: ['backup_owner_tidy_5dec'], retry: true,
