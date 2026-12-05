@@ -123,3 +123,48 @@ jobs:
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)
         if: failure() && github.ref == 'refs/heads/main'
         run: curl -sS -L "$(grep -oE 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec' js/store.js | head -1)?alarm=ci&run=${{ github.run_id }}" || true
+  # PROVEN JOBS LEAVE THE REPOSITORY BY THEMSELVES (Mark 2, item 36): after the deploy, the backend's proven list (ran, proof held, backups
+  # expired) takes those entries out of access-jobs.gs and deletes their own access-job-*.gs files (tools/jobs-proven.js --files: only a file
+  # nothing else uses), on a bot branch, as a PR with auto-merge on. It touches nothing else (checked below). A PR opened by GITHUB_TOKEN starts
+  # no pull_request workflow, so Checks is dispatched on the branch; the usual `checks` gate merges it once green.
+  expire:
+    needs: [tip, deploy]
+    if: needs.tip.outputs.go == '1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Expire proven job files
+        run: |
+          set -euo pipefail
+          node tools/jobs-proven.js --files > ../changed.txt || true
+          [ -s ../changed.txt ] || { echo "no proven job files left"; exit 0; }
+          # ONLY PROVEN JOB FILES: every path changed is access-jobs.gs or a deleted backend/access-job-*.gs, and git agrees.
+          git status --porcelain | awk '{print $2}' | sort > ../git.txt; sort ../changed.txt > ../said.txt
+          cmp -s ../git.txt ../said.txt || { echo "::error::changed paths differ from the proven list"; exit 1; }
+          grep -vxE 'backend/access-jobs\.gs|backend/access-job-[A-Za-z0-9_-]+\.gs' ../said.txt && { echo "::error::a path that is no job file"; exit 1; } || true
+          git status --porcelain | grep -vE '^( M backend/access-jobs\.gs| D backend/access-job-[A-Za-z0-9_-]+\.gs)$' && { echo "::error::a change that is no proven job"; exit 1; } || true
+          open=$(gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" --jq '[.[] | select(.head.ref | startswith("bot/jobs-expired-"))] | length')
+          [ "$open" = 0 ] || { echo "an expiry PR is already open"; exit 0; }
+          b="bot/jobs-expired-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$b"
+          xargs -a ../said.txt git add -u --
+          git commit -q -m "Expire proven one-off jobs (Mark 2, item 36)" -m "$(cat ../said.txt)"
+          git push -q origin "$b"
+          n=$(gh api "repos/${{ github.repository }}/pulls" -f title="Expire proven one-off jobs" -f head="$b" -f base=main \
+            -f body="The backend lists these jobs as proven with their backups expired; their entries and own files go. Nothing else is touched (pages.yml expire)." --jq .number)
+          gh workflow run checks.yml --ref "$b"
+          id=$(gh api "repos/${{ github.repository }}/pulls/$n" --jq .node_id)
+          gh api graphql -f query='mutation($id:ID!){enablePullRequestAutoMerge(input:{pullRequestId:$id,mergeMethod:MERGE}){clientMutationId}}' -f id="$id" \
+            || echo "::warning::auto-merge could not be turned on for #$n"
