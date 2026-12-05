@@ -304,7 +304,8 @@ const tickTypeBad_ = it => tickTypedOf_().filter(([, f, ty]) => it && it[f] != n
 /* THE PILL SHOWS EVERY FILLED FIELD: its words, then each other field filled, in docket.json order (the list's item for now, the place's name). */
 /* THE TITLE IS THE NAME ONLY (owner, 4 Dec: "Laundry — from 09:00"): what follows a dash is its own line, and a time said there is
    dropped, the task's time shows once, in its fields. No dash is shown. because: should.once+should.word */
-const tickTitleSplit_ = t => String(t || '').split(/\r?\n/).flatMap(l => l.split(/\s+[\u2014\u2013-]\s+/)).map(l => l.trim())
+/* AN OLD WORDING ("… was: …", left in a title by an old note join; access-job-docketCopies30Nov.gs drops only whole "was:" paragraphs) is its own line, without the "was:". because: should.word */
+const tickTitleSplit_ = t => String(t || '').split(/\r?\n|\s*\bwas:\s+/i).flatMap(l => l.split(/\s+[\u2014\u2013-]\s+/)).map(l => l.trim())
   .filter(l => !/^(?:(?:from|until|at|by)\s+)?\d\d?:\d\d$/i.test(l));
 function tickPillText_(it, now, names) {
   const nm = names || {}, o = tickOption_(it, now), lines = tickTitleSplit_(it.title), head = tickSentence_(lines.shift() || '') || 'Untitled', vals = [];

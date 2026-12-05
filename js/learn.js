@@ -421,10 +421,15 @@ const tickDueOf_ = (x, now) => { const t = tickMin_(String(now).replace(' ', 'T'
   return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) ? d0 : null; };
 /* A LESSON'S MEETING LINK (owner, 4 Dec): its place when that is an address (its own, or the place record it names), the one thing that opens
    (a new tab). because: persons (a thing belongs with the end it was made for) */
-const tickMeetOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
+/* A MEETING IS A MEETING SERVICE'S LINK (owner, 5 Dec: a Google Doc is no meeting): only these hosts say Join meeting; any other link is "Open <host>". because: should.word+world:standards */
+const TICK_MEET_HOSTS = /(^|\.)(meet\.google\.com|zoom\.us|zoom\.com|teams\.microsoft\.com|teams\.live\.com|whereby\.com|meet\.jit\.si|webex\.com|gotomeet\.me|gotomeeting\.com|skype\.com|discord\.gg)$/i;
+const tickHost_ = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const tickMeetOf_ = x => { const u = tickLinkOf_(x); return TICK_MEET_HOSTS.test(tickHost_(u)) ? u : ''; };
+const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
   const pl = x && x.placeId ? [].concat(((typeof DATA === 'object' && DATA) || {}).places || [], stuffItemsBuild_()).find(p => p && String(p.id) === String(x.placeId) && p !== x) : null;
   return [x && x.meet, x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.meet, pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
-const tickJoinPill_ = x => { const u = tickMeetOf_(x); return u ? pill_('line', { html: pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: { w: 'dk-join' } }) }) : ''; };
+const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
+  return u ? pill_('line', { html: pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } }) }) : ''; };
 /* ADD TO DOCKET (owner, 4 Dec, should.once): on a chosen thing that is not itself a task or a question, one toggle inside its pill puts it on the
    person's Docket (items.gs `mode: docket`, a task with its `item_id`); pressed again, takes it off. because: site.form+persons */
 const TICK_ITEM = {};
