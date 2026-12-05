@@ -163,7 +163,9 @@ jobs:
           git commit -q -m "Expire proven one-off jobs (Mark 2, item 36)" -m "$(cat ../said.txt)"
           git push -q origin "$b"
           n=$(gh api "repos/${{ github.repository }}/pulls" -f title="Expire proven one-off jobs" -f head="$b" -f base=main \
-            -f body="The backend lists these jobs as proven with their backups expired; their entries and own files go. Nothing else is touched (pages.yml expire)." --jq .number)
+            -f body="The backend lists these jobs as proven with their backups expired; their entries and own files go. Nothing else is touched (pages.yml expire)." --jq .number) || {
+            # THE REPOSITORY MAY NOT LET ACTIONS OPEN PRS (Settings > Actions > General): say so, take the branch back, keep the deploy green.
+            echo "::warning::GitHub Actions may not open pull requests here; proven job files stay until the owner allows it"; git push -q origin --delete "$b"; exit 0; }
           gh workflow run checks.yml --ref "$b"
           id=$(gh api "repos/${{ github.repository }}/pulls/$n" --jq .node_id)
           gh api graphql -f query='mutation($id:ID!){enablePullRequestAutoMerge(input:{pullRequestId:$id,mergeMethod:MERGE}){clientMutationId}}' -f id="$id" \
