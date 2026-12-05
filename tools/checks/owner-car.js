@@ -25,9 +25,15 @@ function faults(plant) {
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
   const g = cellOf('POWN'), items = (g && g.lists && g.lists[0].items) || [];
   const C = 'Compile car records\nGather every car record in one place: repairs and parts paid for, garage receipts, MOT, insurance, tax, service history, dates and costs.';
-  if (JSON.stringify(items.map(x => x.title)) !== JSON.stringify(['Book dentist', 'Self Assessment: gather 2025/26 income and costs (Apr 2025–Apr 2026)\nalready here', C])) out.push('the tasks after the job: ' + JSON.stringify(items.map(x => x.title)));
+  const P = 'Prep next week\'s lessons\nFor each lesson next week: what we\'ll cover, questions or papers to set, print anything needed.';
+  if (JSON.stringify(items.map(x => x.title)) !== JSON.stringify(['Book dentist', 'Self Assessment: gather 2025/26 income and costs (Apr 2025–Apr 2026)\nalready here', C, P])) out.push('the tasks after the job: ' + JSON.stringify(items.map(x => x.title)));
   if (JSON.stringify(items.slice(0, 2)) !== JSON.stringify([{ title: 'Book dentist' }, { title: 'Self Assessment: gather 2025/26 income and costs (Apr 2025–Apr 2026)\nalready here' }])) out.push('an item already there changed');
   if (items[2] && Object.keys(items[2]).join() !== 'title') out.push('not a one-off with no date: ' + JSON.stringify(items[2]));
+  if (JSON.stringify(items[3]) !== JSON.stringify({ title: P, every: 1, minutes: 60 })) out.push('the prep task is not 60 minutes every part (8 hours): ' + JSON.stringify(items[3]));
+  /* every 8 hours as the Docket reads it: one part of the keeper's day (three parts), the same unit as the rule table's `8h`. */
+  const rr = ((require('../../data/settings/kinds.json').kinds || {}).docket || {}).list || {};
+  const parts = JSON.stringify([$('return SHARED_SETTINGS.keeperDay.bounds.join(" ");'), ((rr.repeatRule || {}).words || {})['8h']]);
+  if (parts !== '["00:00 08:00 16:00","part"]') out.push('a part of the day is not 8 hours (keeperDay parts and repeatRule 8h): ' + parts);
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(other)) out.push('another person\'s cell changed');
   if (!bk.tabs.backup_owner_car_5dec || bk.tabs.backup_owner_car_5dec.v.length < 2) out.push('no backup written');
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');
@@ -37,6 +43,6 @@ function faults(plant) {
 module.exports = { run: (text, tracked, plant) => faults(plant).concat(faults(Object.assign({}, plant, { rows: true })).map(x => 'on rows: ' + x)), breaks: [{ what: 'nothing added', pure: 'got => null' }] };
 if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('owner-car: ' + x));
-  console.log('owner-car: ' + (f.length ? 'FAIL' : 'Compile car records added on a book(), backup first, first-line match, no date'));
+  console.log('owner-car: ' + (f.length ? 'FAIL' : 'both tasks added on a book(), backup first, first-line match; car records no date, prep 60 min every 8 hours'));
   process.exit(f.length ? 1 : 0);
 }

@@ -24,9 +24,9 @@ const MIGRATIONS = [
   { id: 'term-end-5dec', proof: () => proofTermEnd_(), backups: ['backup_term_end_5dec'], retry: true,
     what: 'every repeating lesson that runs past the end of the school term its next session is in ends on the last day of that term (England: 2026-12-18); its booked dates past it dropped, prices unchanged (backup first)',
     change: () => termEndJob_() },
-  /* ONE ONE-OFF (owner, 5 Dec): "Compile car records" with its note, no date, on his Docket; only his todo cell (backup first). */
+  /* TWO TASKS (owner, 5 Dec): "Compile car records", no date, and "Prep next week's lessons", 60 minutes every 8 hours, each with its note; only his todo cell (backup first). */
   { id: 'owner-car-5dec', proof: () => proofOwnerCar_(), backups: ['backup_owner_car_5dec'], retry: true,
-    what: 'the owner\'s todo given the one-off "Compile car records" (its note under the title), no date; nothing else changed (backup first)',
+    what: 'the owner\'s todo given the one-off "Compile car records" (no date) and "Prep next week\'s lessons" (60 minutes, every 8 hours), each its note under the title; nothing else changed (backup first)',
     change: () => ownerCarJob_() },
   /* TWO SELF ASSESSMENT TASKS (owner, 5 Dec): file and pay due 2027-01-31 23:59; gather income and costs, no date; delete LinkedIn and Facebook accounts, no date; only his todo cell (backup first). */
   { id: 'owner-tax-5dec', proof: () => proofOwnerTax_(), backups: ['backup_owner_tax_5dec'], retry: true,
