@@ -37,8 +37,8 @@ const kindsIn = () => [...new Set(stuffItemsBuild_().map(x => x.kind))];
 async function look(brk) {
   const posted = [];
   const child = await SB.open({ as: 'child', ready });
-  let student = [];
-  try { student = await child.evaluate(kindsIn); } finally { await child.close(); }
+  let childKinds = [];
+  try { childKinds = await child.evaluate(kindsIn); } finally { await child.close(); }
   const pg = await SB.open({ as: 'none', ready: () => typeof stuffItemsBuild_ === 'function' && !!window.PAYLOAD_IN , answer: q => { posted.push(q); return null; } });
   const bad = [];
   let r;
@@ -48,21 +48,21 @@ async function look(brk) {
     /* EVERY KIND LOADED FIRST (30 Nov: `ready` is the first items, and later loaders such as hist's land after, so the guest's list was
        read half-loaded and the check failed by timing). Waits for the student's kinds, up to 20s; a kind truly missing still fails below. */
     await pg.waitForFunction(s => { const m = [...new Set(stuffItemsBuild_().map(x => x.kind))]; return s.every(k => m.indexOf(k) !== -1); },
-      student, { timeout: 20000, polling: 250 }).catch(() => {});
+      childKinds, { timeout: 20000, polling: 250 }).catch(() => {});
     if (brk && brk.js) await pg.evaluate(brk.js);
     const before = posted.length;
-    r = await pg.evaluate(([student, saves]) => {
+    r = await pg.evaluate(([childKinds, saves]) => {
       const who = k => String((((ITEM_KINDS.kinds || {})[k] || {}).see || {}).who || '');
       const open = k => who(k).split(',').map(w => w.trim()).indexOf('anyone') !== -1;
       const mine = kindsIn_();
       function kindsIn_() { return [...new Set(stuffItemsBuild_().map(x => x.kind))]; }
-      const missing = student.filter(k => (open(k) || !who(k)) && k !== 'setting' && mine.indexOf(k) === -1);
+      const missing = childKinds.filter(k => (open(k) || !who(k)) && k !== 'setting' && mine.indexOf(k) === -1);
       const shut = mine.filter(k => who(k) && !open(k) && k !== 'setting');
       saves.forEach(b => { try { api(b).catch(() => {}); } catch (e) { /* a refusal is no post */ } });
       const painted = document.querySelectorAll('#s-stuff article, #s-stuff .chips [data-do="filter"]').length;
       return { missing, shut, kinds: mine.length, painted,
         prices: may_('prices'), admin: may_('admin'), privateOpen: ['person:read', 'profile:read', 'answer:read', 'card:read'].filter(a => can_('anyone', 'item', a)) };
-    }, [student, SAVES]);
+    }, [childKinds, SAVES]);
     await pg.waitForTimeout(1500);
     const sent = posted.slice(before).map(nameOf).filter(n => SAVE_NAMES.indexOf(n) !== -1);
     if (!r.painted) bad.push('a guest\'s home shows no question and no card on first load (nothing to answer or read)');
@@ -72,7 +72,7 @@ async function look(brk) {
     if (r.prices) bad.push('a guest sees prices (a child may be behind the screen)');
     if (r.admin) bad.push('a guest is let into the admin\'s tools');
     r.privateOpen.forEach(a => bad.push('a guest may ' + a + ', somebody\'s own'));
-    r.student = student.length;
+    r.childKinds = childKinds.length;
   } finally { await pg.close(); }
   return { bad, r };
 }
@@ -93,7 +93,7 @@ async function run() {
   }
   const { bad, r } = await look(null);
   await SB.done();
-  console.log('guest-all: signed out, Find holds ' + r.kinds + ' kinds (a student\'s ' + r.student + ', own kinds aside), ' + SAVES.length + ' saves tried and none posted, no price, no admin, nobody\'s own data'
+  console.log('guest-all: signed out, Find holds ' + r.kinds + ' kinds (a student\'s ' + r.childKinds + ', own kinds aside), ' + SAVES.length + ' saves tried and none posted, no price, no admin, nobody\'s own data'
     + (bad.length ? '' : ' — ok'));
   bad.forEach(b => console.log('  ' + b));
   if (bad.length) throw new Error('guest-all: ' + bad.length + ' problem(s)');

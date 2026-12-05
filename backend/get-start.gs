@@ -96,7 +96,7 @@ function getPayloadLists_() {
     /* And what its first two questions answer — see SCHEMA.kinds. */
     kinds: [],
     profileFields: PROFILE_GROUPS, clientFields: CLIENT_GROUPS, phoneCodes: PHONE_CODES,
-    studentFields: STUDENT_GROUPS,
+    studentFields: CHILD_GROUPS,
     /* `resourceFields` AND `resourceOptions` WERE HERE — the admin form that relabelled a document, built from the server's own allow-list so it could not offer a § */
     /* The admin forms' field lists (venue, post, shop, trip, room, link), `options`, `availGrid`, `multiSelect`, `pricingRows` and `galleryError` went in 433: nothing read them. */
     /* `resourceInUse` WAS HERE. § */
