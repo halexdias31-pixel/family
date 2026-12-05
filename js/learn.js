@@ -228,6 +228,7 @@ function learnHabit_(x) {
   let occ = null;
   /* NO END (owner, 3 Dec; kinds.json docket `again`): the body needs it again and again with no end, so its answer never closes it: each answer is kept
      (with its time, learnKeep_) as one more occurrence, and the next is the count of those kept, so the item is asked again at once. because: persons */
+  if (tickEnded_(x, now)) return null; /* past its end date nothing is asked (Mark 2, item 7). because: word:time */
   if (x.again) { const p = 'habit:' + x.kind + ':' + id + '@n'; occ = 'n' + Object.keys(LEARN.tried).filter(k => k.indexOf(p) === 0).length; }
   else if (s != null && x.rrule) { const o = tickOccur_(x, s, m); occ = o.length ? tickIso_(o[o.length - 1]) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
   else if (tickRep_(x)) { const N = every_(x); occ = N > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N) : tickOn_(now.replace('T', ' ')); } /* ONE REPEAT RULE, every N parts (every_), for tasks, lessons and reading plans alike (owner, Mark 1). because: should.once+persons */
@@ -433,7 +434,7 @@ const tickDueOf_ = (x, now) => { const t = tickMin_(String(now).replace(' ', 'T'
   const at = [].concat(x.dates || [], x.date && !tickRep_(x) ? [x.date] : []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null)
     .concat(x.start != null ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
   const next = at.find(m => m >= d0);
-  return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) ? d0 : null; };
+  return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) && !tickEnded_(x, now) ? d0 : null; };
 /* A LESSON'S MEETING LINK (owner, 4 Dec): its place when that is an address (its own, or the place record it names), the one thing that opens
    (a new tab). because: persons (a thing belongs with the end it was made for) */
 /* A MEETING IS A MEETING SERVICE'S LINK (owner, 5 Dec: a Google Doc is no meeting): only these hosts say Join meeting; any other link is "Open <host>". because: should.word+world:standards */

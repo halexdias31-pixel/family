@@ -653,6 +653,7 @@
   "rep-days": "Every {n} days",
   "rep-weekly": "Weekly",
   "rep-weeks": "Every {n} weeks",
+  "rep-ends": "Until {date}",
   "rep-monthly": "Monthly",
   "rep-yearly": "Yearly",
   "dk-kind": "Kind",

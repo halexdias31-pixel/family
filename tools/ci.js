@@ -16,6 +16,8 @@ for (const f of scripts) {
 }
 /* 2 NO PRICE TO A CHILD. */
 try { require('./checks/adult-money.js').run(read, tracked, null).forEach(x => bad.push('price: ' + x)); } catch (e) { bad.push('price: ' + e.message); }
+/* 2b ONE TIME MODEL: a task's end date holds (tools/checks/time-end.js). */
+try { require('./checks/time-end.js').run(read, tracked, null).forEach(x => bad.push('time: ' + x)); } catch (e) { bad.push('time: ' + e.message); }
 /* 3 PRIVACY: no Ledger (spreadsheet) id in a tracked file. */
 const SHEET = /docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]{30,}|openById\(\s*['"][A-Za-z0-9_-]{30,}/;
 tracked.filter(f => !/\.(png|jpe?g|gif|pdf|woff2?|ico|webp|mp3|zip)$/.test(f)).forEach(f => { let t = ''; try { t = read(f); } catch (e) { return; } if (SHEET.test(t)) bad.push('privacy: a spreadsheet id in ' + f); });
