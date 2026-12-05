@@ -1,4 +1,4 @@
-/* @family. — tools/lib/defs.js EACH SUBJECT'S WEB, DERIVED FROM DEFINITIONS (owner, 1 Dec). Reads data/settings/definitions-<subject>.json (maths: the
+/* @family. — tools/lib/defs.js EACH SUBJECT'S WEB, DERIVED FROM DEFINITIONS (owner, 1 Dec). Reads data/settings/definitions.json `subjects.<subject>` (maths: the
    Peano premise and each concept's parts, the one hand input) and works out, by code alone:
    - needs: a concept needs its parts (you cannot learn a thing before what it is made of);
    - depth and order: a concept after all its parts (depth = 1 + its deepest part); among one depth, the one more concepts are built on first;
@@ -8,11 +8,12 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const FILE = 'data/settings/definitions-maths.json';
-/* EVERY SUBJECT WITH DEFINITIONS (found by file, no hand list): data/settings/definitions-<subject>.json */
-const fileOf = sub => 'data/settings/definitions-' + (sub || 'maths') + '.json';
-const subjects = () => fs.readdirSync(path.join(ROOT, 'data/settings')).map(f => (/^definitions-([a-z]+)\.json$/.exec(f) || [])[1]).filter(Boolean).sort();
-function load(sub) { return JSON.parse(fs.readFileSync(path.join(ROOT, fileOf(sub)), 'utf8')); }
+const FILE = 'data/settings/definitions.json';
+/* EVERY SUBJECT WITH DEFINITIONS (found by key, no hand list): data/settings/definitions.json `subjects` (Mark 2, 40: one file by area). */
+const fileOf = sub => FILE + ' `subjects.' + (sub || 'maths') + '`';
+const all = () => JSON.parse(fs.readFileSync(path.join(ROOT, FILE), 'utf8')).subjects || {};
+const subjects = () => Object.keys(all()).sort();
+function load(sub) { const D = all()[sub || 'maths']; if (!D) throw new Error(FILE + ': no subject ' + (sub || 'maths')); return D; }
 
 /* names: id -> name for every concept (the premise's own, the premises', the ideas'). */
 function names(D, sub) {
