@@ -330,11 +330,7 @@ function learnKeep_(t, x, o) {
 const TICK_TEXT = {};
 const tickCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
   try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
-/* A plan's file is under data/; the texts are under data/texts (Mark 2 step 12: one texts folder), so a path that names no folder of data/ is
-   read there. because: should.once (a plan keeps its own words; where a text lives is said once, here) */
-const TICK_TEXT_DIRS = ['bible', 'orthodox', 'fathers', 'hymns', 'quran', 'talmud', 'hadith'];
-const tickFileOf_ = f => { f = String(f).replace(/^\/+/, ''); const g = f.indexOf('data/') === 0 ? f.slice(5) : f;
-  return 'data/' + (TICK_TEXT_DIRS.indexOf(g.split('/')[0]) >= 0 ? 'texts/' : '') + g + (/\.json$/.test(g) ? '' : '.json'); };
+const tickFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
 /* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons (a person reads best in their own language) */
 const tickWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
 function tickChapterOf_(file, c) {
