@@ -38,6 +38,7 @@ const USAGE = `
   node tools/content.js family [--apply] [--ledger <dir>]                                facts → questions → write → pack (@family questions from the library: fact ids, one set per idea; tools/lib/family-q.js; held by tools/one-fact.js)
   node tools/content.js speccode [--apply]                                              derive → write (spec_code from a paper's own columns)
 
+  node tools/content.js gen [<file>…] [-- <words>]                                     an outside source's card (settings.json sources gen) → its file (tools/gen.js's shapes)
   node tools/content.js library <split|join|seed|pull|push|status|drive-pack|help> …   the library's private half (397)
 `;
 'use strict';
@@ -589,6 +590,8 @@ const argOut = () => { const i = process.argv.indexOf('--out'); return i === -1 
 /* ---------- THE RUN: a source's step list (data/settings/content.json sources) ---------- */
 async function main(argv) {
   if (argv[0] === 'library') return LIB.main(argv.slice(1));
+  /* THE OUTSIDE SOURCES' CARDS (settings.json sources `gen`): one intake for them too (tools/gen.js holds the shapes) */
+  if (argv[0] === 'gen') return require('./gen.js').cli(argv.slice(1));
   const opt = k => { const i = argv.indexOf('--' + k); return i === -1 ? null : argv[i + 1]; };
   const pos = argv.filter((a, i) => !a.startsWith('--') && !(i && /^--(stage|out|ledger|overrides)$/.test(argv[i - 1])));
   const what = pos[0];

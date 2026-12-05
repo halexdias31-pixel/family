@@ -75,5 +75,6 @@ module.exports = { SHAPES, cards, sources, SOURCES, run: () => run('build') };
 const buildCards = () => { const C = cards(sources()); return Object.keys(C).filter(k => C[k].every === 'build').map(k => C[k]); };
 module.exports.io = { reads: ['data/settings/settings.json'].concat(...buildCards().map(c => c.reads || [])),
   writes: Object.entries(cards(sources())).filter(([, c]) => c.every === 'build').map(([f]) => f) };
-if (require.main === module) { const a = process.argv.slice(2), i = a.indexOf('--'); if (i >= 0) EXTRA = a.slice(i + 1);
-  run(i >= 0 ? a.slice(0, i) : a).catch(e => { console.error(e.stack || e); process.exit(1); }); }
+/* THE ONE WAY IN is tools/content.js gen <file…> [-- <shape words>] (owner, Mark 2 item 16: one generator, one intake); this is what it calls */
+module.exports.cli = a => { const i = a.indexOf('--'); EXTRA = i >= 0 ? a.slice(i + 1) : []; return run(i >= 0 ? a.slice(0, i) : a); };
+if (require.main === module) module.exports.cli(process.argv.slice(2)).catch(e => { console.error(e.stack || e); process.exit(1); });
