@@ -3,7 +3,7 @@
    Shopping lose their fixed times and join the routine cycle (every: 1); the approved deletes; "Lego circuit" added; two renames; two tool
    ideas as "Tool: " tasks (the Docket is one list: no other set exists). Every title is matched on its FIRST LINE, trimmed (his titles are often
    multi-line: a heading, then notes), exactly (case and spaces aside), the business plan by its prefix; each must be found as often as said, else the
-   job stops and nothing changes. A rename changes only the first line and keeps the lines after it. Re-run as owner-tidy-5dec-b (the first
+   job stops and nothing changes. A rename changes only the first line and keeps the lines after it. Re-run as owner-tidy-5dec-b, then -c with the Catechumen class (the first
    run matched whole titles and stopped, nothing changed). A re-run with all in place is "nothing to do". Pure part: ownerTidyPure_ (tools/checks/owner-tidy.js on a book()).
    Not here, said in the PR: water as a Food group (the food rows' list is no kind any more, so there is no Food pool to add a group to; the
    "Glass of water" task stays until there is), and the stock-up parent (the site has no parent-and-steps form since 4 Dec: tickUnparent_). because: keeper */
@@ -19,6 +19,9 @@ const OWNER_TIDY_RENAME_ = [['Minox', 'Minoxidil'],
   ['Book Brazil flights for January (London → Goiânia)', 'Book Brazil flights for April (London → Goiânia)']];
 const OWNER_TIDY_CYCLE_ = ['Laundry', 'Shopping'];
 const OWNER_TIDY_ADD_ = 'Lego circuit';
+/* CATECHUMEN CLASS (owner, 5 Dec; -c): weekly on Tuesdays at 19:30, its subline the second line. It overlaps his Tuesday lesson; he knows and
+   keeps it. Added by itself when the rest of the tidy is already in place (a -b run that succeeded). */
+const OWNER_TIDY_CLASS_ = { title: 'Catechumen class\nJoin link: in Gmail that morning', start: '2026-12-08T19:30', rrule: 'FREQ=WEEKLY;BYDAY=TU' };
 const OWNER_TIDY_TOOL_MOVE_ = ['Use ai for organising bedroom, and organising todos', 'Tool: AI bedroom and to-do organiser'];
 const OWNER_TIDY_TOOL_NEW_ = 'Tool: compile information from an outside organisation (e.g. a university) into one place';
 /* a title's first line, trimmed; the key every match uses. */
@@ -33,9 +36,16 @@ function ownerTidyDone_(got) {
   const all = ownerTidyAll_(got), has = t => all.some(a => a.x && ownerTidyKey_(a.x.title) === ownerTidyKey_(t)), P = ((got && got.plans) || []).find(p => p && p.id === OWNER_TIDY_BIBLE_.id);
   return !!P && P.from === OWNER_TIDY_BIBLE_.from && has('Minoxidil') && has(OWNER_TIDY_ADD_) && has(OWNER_TIDY_TOOL_NEW_) && !has('Fix the site');
 }
+const ownerTidyClassIn_ = got => ownerTidyAll_(got).filter(a => a.x && ownerTidyKey_(a.x.title) === ownerTidyKey_(OWNER_TIDY_CLASS_.title)).length === 1;
+const ownerTidyClassAdd_ = L => L.items.push(JSON.parse(JSON.stringify(OWNER_TIDY_CLASS_)));
+/* the whole end state: the tidy and the class, once. */
+const ownerTidyAllDone_ = got => ownerTidyDone_(got) && ownerTidyClassIn_(got);
 /* pure: the cell's object tidied, or null when already so; throws (nothing changed) when a title is not found as often as said. */
 function ownerTidyPure_(got) {
-  if (ownerTidyDone_(got)) return null;
+  if (ownerTidyAllDone_(got)) return null;
+  if (ownerTidyDone_(got)) { const all0 = ownerTidyAll_(got), n = all0.filter(a => a.x && ownerTidyKey_(a.x.title) === ownerTidyKey_(OWNER_TIDY_CLASS_.title)).length;
+    if (n !== 0 || !all0.length) throw new Error(n + ' "Catechumen class" task(s) in the owner\'s todo, not 0 - nothing changed');
+    ownerTidyClassAdd_(all0[0].L); return got; }
   const all = ownerTidyAll_(got), find = (t, start) => all.filter(a => a.x && (start ? ownerTidyKey_(a.x.title).indexOf(ownerTidyKey_(t)) === 0 : ownerTidyKey_(a.x.title) === ownerTidyKey_(t)));
   const byHash = h => all.filter(a => a.x && ownerTidyHash_(a.x.title) === h);
   const wantHash = (h, what) => { const f = byHash(h); if (f.length !== 1) throw new Error(f.length + ' ' + what + ' task(s) in the owner\'s todo, not 1 - nothing changed'); return f[0]; };
@@ -56,8 +66,9 @@ function ownerTidyPure_(got) {
   const dk = mv.L;
   if (!find(OWNER_TIDY_TOOL_NEW_).length) dk.items.push({ title: OWNER_TIDY_TOOL_NEW_ });
   if (!find(OWNER_TIDY_ADD_).length) dk.items.push({ title: OWNER_TIDY_ADD_ });
+  if (!find(OWNER_TIDY_CLASS_.title).length) ownerTidyClassAdd_(dk);
   return got;
 }
 function proofOwnerTidy_() { const me = read(TAB.people).rows.find(r => isOwner_(r)); let g = null; try { g = JSON.parse(S(me && me.todo)); } catch (e) { g = null; }
-  return ownerTidyDone_(g) ? '' : 'the owner\'s Docket tidy is not in place yet'; }
-const ownerTidyJob_ = () => Object.assign(ownerTodoJob_(got => ownerTidyPure_(got)), { said: l => l.length + ' todo cell tidied (Bible plan from 4 Dec, renames, deletes, Lego circuit, tool ideas, Laundry and Shopping in the cycle)' });
+  return ownerTidyAllDone_(g) ? '' : 'the owner\'s Docket tidy is not in place yet'; }
+const ownerTidyJob_ = () => Object.assign(ownerTodoJob_(got => ownerTidyPure_(got)), { said: l => l.length + ' todo cell tidied (Bible plan from 4 Dec, renames, deletes, Lego circuit, tool ideas, Laundry and Shopping in the cycle, Catechumen class)' });

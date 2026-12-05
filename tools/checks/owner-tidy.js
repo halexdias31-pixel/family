@@ -32,7 +32,7 @@ function faults(plant) {
   $('ownerTidyHashes_ = () => ({ dropReply: ownerTidyHash_("Reply to Alex (babysitting)"), renameReply: ownerTidyHash_("Reply to Sam") });');
   if (plant && plant.pure) $('ownerTidyPure_ = ' + plant.pure + ';');
   const cellOf = pid => { const r = $('clearCache(); return JSON.stringify(read(TAB.people).rows.find(r => r.person_id === "' + pid + '") || {});'); try { return JSON.parse(JSON.parse(r).todo || 'null'); } catch (e) { return null; } };
-  const run = () => $('return migrate_(Object.assign({ id: "owner-tidy-5dec-b", backup: "backup_owner_tidy_5dec_b" }, ownerTidyJob_()));');
+  const run = () => $('return migrate_(Object.assign({ id: "owner-tidy-5dec-c", backup: "backup_owner_tidy_5dec_c" }, ownerTidyJob_()));');
   const said = run();
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
   const g = cellOf('POWN'), titles = [].concat(...((g && g.lists) || []).map(L => L.items.map(x => L.name + '/' + x.title)));
@@ -40,7 +40,7 @@ function faults(plant) {
     'Docket/Book Brazil flights for April (London \u2192 Goi\u00e2nia)\nreturn in May',
     'Docket/Tool: AI bedroom and to-do organiser', 'Docket/Book dentist', 'Docket/Read a book', 'Docket/Stock up: rice',
     'Docket/Uni assignment', 'Docket/Pay bills', 'Docket/Pay rent', 'Docket/Build the 3D printer', 'Docket/Tool: an old idea',
-    'Docket/Tool: compile information from an outside organisation (e.g. a university) into one place', 'Docket/Lego circuit'];
+    'Docket/Tool: compile information from an outside organisation (e.g. a university) into one place', 'Docket/Lego circuit', 'Docket/Catechumen class\nJoin link: in Gmail that morning'];
   if (JSON.stringify(titles) !== JSON.stringify(want)) out.push('the titles after the job: ' + JSON.stringify(titles));
   const P = n => ((g && g.plans) || []).find(p => p.id === n) || {};
   if (P('bible-year').from !== '2026-12-04' || P('wisdom').from !== '2026-12-05' || P('fathers').from !== '2026-12-05') out.push('the plans: ' + JSON.stringify(g && g.plans));
@@ -48,10 +48,15 @@ function faults(plant) {
   ['Laundry', 'Shopping'].forEach(t => { if (it(t).time || it(t).every !== 1) out.push(t + ' not in the cycle: ' + JSON.stringify(it(t))); });
   if (it('Laundry').minutes !== 5 || it('Minoxidil').every !== 1) out.push('a field other than asked changed');
   if (JSON.stringify(cellOf('POTHER')) !== JSON.stringify(other)) out.push('another person\'s cell changed');
-  if (!bk.tabs.backup_owner_tidy_5dec_b || bk.tabs.backup_owner_tidy_5dec_b.v.length < 2) out.push('no backup written');
+  if (!bk.tabs.backup_owner_tidy_5dec_c || bk.tabs.backup_owner_tidy_5dec_c.v.length < 2) out.push('no backup written');
   if (run() !== 'nothing to do') out.push('a re-run was not "nothing to do"');
   if ($('return proofOwnerTidy_();') !== '') out.push('the proof does not hold after the job');
   /* a cell missing an asked title: the job stops and nothing changes. */
+  const cl = it('Catechumen class'); if (cl.rrule !== 'FREQ=WEEKLY;BYDAY=TU' || !/T19:30$/.test(cl.start || '')) out.push('the class not weekly Tuesday 19:30: ' + JSON.stringify(cl));
+  /* a cell where the rest of the tidy is already in place (-b ran): only the class is added. */
+  if (!plant) { const half = g; half.lists[0].items = half.lists[0].items.filter(x => !/^Catechumen/.test(x.title));
+    const f = faults({ cell: half, quiet: true, only: true }); f.forEach(x => out.push('after -b: ' + x)); }
+  if (plant && plant.only) return out;
   if (!plant) { const bad = CELL(); bad.lists[0].items = bad.lists[0].items.filter(x => x.title !== 'Fix the site');
     const f = faults({ cell: bad, quiet: true }); if (!f.some(x => /the job stopped/.test(x))) out.push('a missing title did not stop the job: ' + JSON.stringify(f)); }
   return out;
