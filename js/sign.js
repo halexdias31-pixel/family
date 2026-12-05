@@ -95,7 +95,7 @@ function signRow_(answering) {
 }
 /* THE ONE SIGN-IN CARD (owner, item 42: a clear title, a labelled name, then the PIN's four boxes; "New here? Create account" quiet beside
    it): a card as every card, its first line the title. because: site.form+persons (see clearly only what stands out) */
-const signCard_ = body => pill_('card', { html: [pill_('line', { text: { w: SIGN.make ? 'create-account' : 'sign-in-title' } })].concat(body).filter(Boolean) });
+const signCard_ = body => itemCard_({ title: say_({ w: SIGN.make ? 'create-account' : 'sign-in-title' }), html: [].concat(body).filter(Boolean) }); /* THE ONE CARD (view.js itemCard_, item 20): no slot, no circle. because: site.form */
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && e.key === 'Enter') { e.preventDefault(); asked_(() => signWho_(t)); } });
 document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && !USER && !SIGN.step && String(t.value || '').trim()) asked_(() => signWho_(t)); });
 /* A NAME THAT IS A PERSON'S GOES ON BY ITSELF (owner, 4 Dec: the pathway, not buttons): while the name is typed, once the typing rests the site

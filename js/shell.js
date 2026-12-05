@@ -178,8 +178,10 @@ const pickKey_ = x => x.kind + ':' + (x.id || x.person_id || (learnAsk_(x) && le
    no other field is a line; the rest is the book-keeping of the library, never what a learner needs. because: should.now (fewest things) */
 const cardLines_ = x => (((KINDS_()[x.kind] || {}).card) || {}).lines;
 /* THE ITEM'S OWN SHORT NAME (owner, 4 Dec: "1(a) · 3 marks"): its number, each part in brackets, then its marks. because: should.word */
-const cardTitle_ = (x, L) => { const T = L.title || {}, n = String(x[T.number] == null ? '' : x[T.number]), m = Number(x[T.marks]) || 0;
-  return [n + (T.parts || []).map(p => (x[p] == null || x[p] === '' ? '' : '(' + x[p] + ')')).join(''), m ? sayRaw_({ w: m === 1 ? 'one-mark' : 'n-marks-say', vars: { n: m } }) : ''].filter(Boolean).join(' \u00b7 '); };
+const cardTitle_ = (x, L) => [cardNumber_(x, L), cardMarks_(x, L)].filter(Boolean).join(' \u00b7 ');
+/* ITS NUMBER ("1(a)"), the one card's slot (view.js itemCard_), and ITS MARKS, its title line. because: should.word */
+const cardNumber_ = (x, L) => { const T = L.title || {}; return String(x[T.number] == null ? '' : x[T.number]) + (T.parts || []).map(p => (x[p] == null || x[p] === '' ? '' : '(' + x[p] + ')')).join(''); };
+const cardMarks_ = (x, L) => { const m = Number(x[(L.title || {}).marks]) || 0; return m ? sayRaw_({ w: m === 1 ? 'one-mark' : 'n-marks-say', vars: { n: m } }) : ''; };
 /* ITS DETAIL LINES (kinds.json card.lines.detail): each learner-facing field one small line, its value alone, in sentence case. because: should.now */
 const cardDetail_ = (x, L) => (L.detail || []).flatMap(f => [].concat(x[f] == null ? [] : x[f]).join(', ').split(/\s*,\s*/).filter(Boolean).slice(0, 1)
   .map(v => ({ f, text: subjectCase_(String(v).replace(/\s*&\s*/g, ' and ')).replace(/ ([A-Z])([a-z]+)\b/g, (w, a, b) => ((L.proper || []).indexOf(a + b) !== -1 ? w : ' ' + a.toLowerCase() + b)) }))); /* a proper name keeps its capital (Pythagoras). because: should.word */
@@ -189,11 +191,19 @@ const card_ = (x, same, bare) => { const pics = cardPics_(x).filter(p => cardWor
   /* ONE ORDER OF PARTS (form, owner 4 Dec), the same for every kind: its name, its words and fields, its own parts, then its last part (the
      answer, or the pill that says it is done). because: site.form */
   const P = cardParts_(x, pics);
-  const TR = LEARN.tried[learnKeyOf_(x)]; /* filled only when right (owner, 4 Dec: 0 of 3 showed filled). because: should.true */
-  return pill_('card', { on: TR ? donePressed_(learnDone_(x, learnKeyOf_(x))) : null, join: '', html: [bare ? '' : pill_('line', { html: h }),
-    /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; DONE FILLS THE WHOLE THING. because: site.form */
+  /* THE ONE CARD (view.js itemCard_, item 20): a question's number in the slot, its marks the title; its circle as far as its marks were got
+     (learnDone_), shown on what is answered or ticked. Its answer is typed inside it. because: should.once+site.form */
+  const asked = !!learnAsk_(x) || itemAct_(x) === 'tick';
+  return itemCard_({ slot: L ? cardNumber_(x, L) : '', title: bare ? '' : L ? esc(cardMarks_(x, L)) : h, done: asked ? learnDone_(x, learnKeyOf_(x)) : null, html: [
+    /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one card; done fills its circle (itemCard_). because: site.form */
     P.words.length || (!bare && rest.length) ? pill_('reading', { join: '', html: P.words.concat(bare ? [] : detailLines_(rest).map(t => pill_('line', { text: t }))) }) : '',
     P.parts, actsPart_(x), P.last, tickDidPill_(x), tickItemPill_(x), itemPills_(x)] }); };
+/* WHERE YOU LEFT OFF, PINNED FIRST (item 20): in a paper with something answered, the first question after the last one answered that is not
+   yet answered; its number in the slot and the choice that narrows to it. Nothing answered, or all of it, no box. because: should.now */
+const leftOff_ = (all, shown, f) => { const L = shown.length > 1 && cardLines_(shown[0]), tried = x => !!LEARN.tried[learnKeyOf_(x)];
+  const last = L ? shown.map(tried).lastIndexOf(true) : -1, x = last === -1 ? null : shown.slice(last + 1).concat(shown.slice(0, last)).find(y => !tried(y) && learnAsk_(y));
+  if (!x) return ''; const v = f && facetOwn_(f, x)[0];
+  return itemCard_({ slot: cardNumber_(x, cardLines_(x) || {}), title: say_({ w: 'learn-left-off' }), html: [cardMarks_(x, cardLines_(x) || {}) ? pill_('line', { text: cardMarks_(x, cardLines_(x) || {}) }) : '', v != null ? pill_('row', { html: [filterPill_(all, f, v)] }) : ''] }); };
 /* A THING'S DETAILS AS LINES: details of one kind (one field) on one line, joined by " · "; each kind its own line. because: site.form */
 const detailLines_ = rest => rest.reduce((ls, b) => { const l = ls[ls.length - 1]; if (l && l.f === b.f) l.t.push(b.text.slice(b.text.indexOf(': ') + 2)); else ls.push({ f: b.f, t: [b.text] }); return ls; }, []).map(l => l.t.map(t => sayLines_(t).join(' \u00b7 ')).join(' \u00b7 ')); /* a list value's items, " · " between. because: site.form */
 /* A RECORD'S OWN PARTS, EACH ONCE, IN ITS OWN ORDER (form; a question's order is its kind's `answer.form.parts`, the paper's): its words, the
@@ -280,8 +290,8 @@ function paint() {
   const parts = busy ? [] : (listed ? [dk[1]].concat([...new Set(items.map(x => x.kind).concat(items.length ? [] : ownLists_().filter(k => STUFF.filters.some(x => x.value === kindSay_({ kind: k })))))].map(newPart_), dk[2]) : [])
     .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
-    .concat(coming || STUFF.make ? [] : shown.map(x => card_(x, same, false)));
-  const html = screen_(path, row, parts.length || !busy ? parts : [GHOST_]); /* choices:panes */
+    .concat(coming || STUFF.make ? [] : [leftOff_(all, shown, f)].concat(shown.map(x => card_(x, same, false))));
+  const html = screen_(path, row, parts.length || !busy ? parts.concat(busy ? [] : [undoPill_()]) : [GHOST_]); /* choices:panes */
   if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
   if (!busy) { s.removeAttribute('data-was'); lastKeep_(html); }
 }

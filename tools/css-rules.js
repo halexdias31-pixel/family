@@ -262,7 +262,11 @@ function reveals(read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')) {
   return out;
 }
 /* THE FOUR TYPES' OWN RULES (owner, 4 Dec: path, choice, item, done) are not counted as more looks. */
-const TYPE_ = /^(#s-stuff > p\.chips:(first-child > \*|has\(\+ \.card\))|\.card > \.words|\.card > p:first-child, \.item|\.card\[aria-pressed="true"\] > p:first-child::before, \.item\[aria-pressed="true"\]::before(, \.card\[aria-pressed="mixed"\] > p:first-child::before, \.item\[aria-pressed="mixed"\]::before)?)$/;
+const TYPE_ = /^(#s-stuff > p\.chips:(first-child > \*|has\(\+ \.card\))|\.card > (div > )?\.words|\.card > p:first-child, \.item|\.card\[aria-pressed="true"\] > p:first-child::before, \.item\[aria-pressed="true"\]::before(, \.card\[aria-pressed="mixed"\] > p:first-child::before, \.item\[aria-pressed="mixed"\]::before)?)$/;
+/* THE ONE RAISE (owner, 5 Dec: item 20, the Docket and Learn redesign approved): the rules may rise ONCE, from main's 24 to 29, by the
+   fewest the one shared card needs (css/020-base.css THE ONE CARD: its grid, its circle, the circle's half, a done card, a lesson card).
+   Once main holds 29 this no longer applies and the count may only fall again. because: should (the owner's approval) */
+const RAISED_ = { from: 24, to: 29 };
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
 function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
@@ -283,7 +287,8 @@ function main() {
     else console.log('css-rules: main has ' + base + '; this has ' + f.length);
     /* ONE SET OF LOOKS (site.form, owner 4 Dec): the tokens (custom properties) and the rules may only become fewer. */
     const now = looks(), was = looks(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
-    if (now.tokens > was.tokens || now.rules > was.rules) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
+    const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules; /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
+    if (now.tokens > was.tokens || now.rules > cap) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
     else console.log('css-rules: tokens ' + now.tokens + ', rules ' + now.rules + ' (main ' + was.tokens + ', ' + was.rules + ')');
   } catch (e) { console.log('css-rules: no origin/main to compare with'); }
 }

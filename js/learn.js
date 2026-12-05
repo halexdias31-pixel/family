@@ -373,14 +373,15 @@ const tickFacet_ = x => { if (!tickListed_(x)) return {}; const tm = String(x.ti
 const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 /* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js tickFlat_): one, its full text. because: site.form+persons */
 /* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js tickPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
-const tickPills_ = (x, t, items, now) => { const name = tickReadText_(x) || tickLessonSay_(x, now) || (x.rotate ? tickTitle_(x, now, items) : tickPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {}));
-  /* ONE CARD (owner, 4 Dec, the .card of #1429): its title line bold, its details smaller and normal, a lesson's "Join meeting" its last line; the card is the
-     tap that says I did it (a link inside opens alone). a task done is the fill alone, never "1 of 1". because: site.form+persons (see clearly only what stands out) */
+const tickPills_ = (x, t, items, now) => { const lesson = !!tickLessonSay_(x, now), bare = Object.assign({}, x, { date: '', time: '' }); /* its day is its heading and its time the slot: said once. because: should.once */
+  const name = tickReadText_(x) || tickLessonSay_(x, now) || (x.rotate ? tickTitle_(x, now, items) : tickPillText_(bare, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {}));
+  /* THE ONE CARD (view.js itemCard_): its time in the slot, its title and every line of its text, whole (a long prayer or reading too: nothing
+     folds), a lesson's Join its last line; the circle is the tap that says I did it. A done task's fill alone, never "1 of 1". because: site.form+persons */
   const lines = String(name).split('\n'), head = lines.shift() + (LEARN.tried[t] && tickReadText_(x) ? ' · ' + sayRaw_(doneSay_(x, true)) : ''), rest = lines.join('\n').trim();
-  return [pill_('card', { do: 'tick', on: donePressed_(learnDone_(x, t)), attrs: { role: 'button', tabindex: 0 }, data: { k: t, item: itemAct_(x) },
-    html: [pill_('line', { text: head }), rest ? pill_('reading', { text: rest }) : '', tickJoinPill_(x)] })]; };
-/* A CARD TAKES ENTER AND SPACE as a button does. because: world:standards */
-document.addEventListener('keydown', e => { const c = e.target; if (c && c.matches && c.matches('.card[data-do="tick"]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });
+  return [itemCard_({ slot: tickAt_(x, now), title: esc(head), html: [rest ? pill_('reading', { text: rest }) : '', tickJoinPill_(x)], done: learnDone_(x, t), tick: { k: t, item: itemAct_(x) }, lesson })]; };
+/* A TASK'S TIME OF DAY (HH:MM) for its card's slot: its own time, else its next occurrence's when that is not the day's start; none for an all-day task. because: word:time */
+const tickAt_ = (x, now) => { const m = tickDueOf_(x, now), at = /^\d\d:\d\d$/.test(String(x.time || '')) ? String(x.time) : '';
+  return at || (m == null || !(m % TICK_DAY_MIN) ? '' : fmtWhen_((m % TICK_DAY_MIN) * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })); };
 /* A LESSON IS NAMED BY ITS SUBJECT AND ITS OTHER PEOPLE, then its next day and time (owner, 4 Dec: "Maths with Ernie", "Wed 9 Dec, 10:00");
    names from the payload's family and tutors, never stored on the lesson. because: should.once+persons */
 const tickLessonSay_ = (x, now) => { if (!x || (x.kind !== 'lesson' && !Array.isArray(x.learners))) return '';
@@ -391,11 +392,13 @@ const tickLessonSay_ = (x, now) => { if (!x || (x.kind !== 'lesson' && !Array.is
   const keeperOf = tu && tu !== me && roleFor_() === 'admin' && kids.length && nm[tu], who = tu === me || !tu ? kids : nm[tu] ? [nm[tu]] : kids;
   const subj = tickSentence_(String(x.subject || '').trim()), head = keeperOf ? sayRaw_({ w: 'dk-lesson-of', vars: { subject: subj || sayRaw_({ w: 'booking' }), who: and(kids), tutor: nm[tu] } })
     : subj && who.length ? sayRaw_({ w: 'dk-lesson-with', vars: { subject: subj, who: and(who) } }) : subj || and(who) || sayRaw_({ w: 'booking' });
-  /* UNDER ITS DATE HEADING, the time range and length only (owner, 4 Dec: "18:30–20:30 · 2 h"). because: should.once */
-  const m = tickDueOf_(x, now), len = Math.round(Number(x.minutes) || 0), hm = v => fmtWhen_(v * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' });
-  const dur = len ? (len >= 60 ? Math.floor(len / 60) + ' h' + (len % 60 ? ' ' : '') : '') + (len % 60 ? (len % 60) + ' min' : '') : '';
-  const when = m == null ? '' : hm(m) + (len ? '–' + hm(m + len) : '') + (dur ? ' · ' + dur : '');
+  /* UNDER ITS DATE HEADING, its start in the slot and its length here (owner, 4 Dec; item 20). because: should.once */
+  const m = tickDueOf_(x, now), len = Math.round(Number(x.minutes) || 0);
+  const dur = tickDur_(len);
+  const when = m == null ? '' : dur; /* its start is the card's slot (tickAt_): here its length alone. because: should.once */
   return [head, when, tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue || ''].filter(Boolean).join('\n'); };
+/* A LENGTH OF TIME SAID ("1 h 20 min"), for a lesson's length and the time until the next thing. because: should.once */
+const tickDur_ = n => { const len = Math.max(0, Math.round(Number(n) || 0)); return ((len >= TICK_DAY_MIN ? Math.floor(len / TICK_DAY_MIN) + ' d ' : '') + (len % TICK_DAY_MIN >= 60 ? Math.floor(len % TICK_DAY_MIN / 60) + ' h ' : '') + (len % 60 ? (len % 60) + ' min' : '')).trim(); };
 /* ONE DONE DISPLAY (owner, 4 Dec): a task done is its fill, a reading says "read"; a question says "x of y" (learnGotSay_). because: should.once */
 const doneSay_ = (x, reading) => (reading ? { w: 'done-read' } : { w: 'got-of', vars: { got: 1, of: 1 } });
 const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
@@ -406,16 +409,24 @@ function tickListPart_(items) {
   tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
     if (!hold && tr && !(tr.at && tickOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
-    got.push({ m: tickDueOf_(x, now), pills: tickPills_(x, t, items, now) }); });
+    got.push({ x, m: tickDueAt_(x, now), done: learnDone_(x, t) >= 1, pills: tickPills_(x, t, items, now) }); });
   /* BY DATE (owner, 4 Dec, like Google Tasks): under plain small date labels, in time order, the undated last; each day its own row of toggles. because: word:time+persons */
   const d0 = Math.floor(tickMin_(now.replace(' ', 'T')) / TICK_DAY_MIN), day = o => (o.m == null ? null : Math.floor(o.m / TICK_DAY_MIN)), heads = [];
   const rank = o => (o.m == null ? 1e12 : Math.max(day(o), d0 - 1)); /* every overdue day is one group. because: should.now */
-  got.map((o, n) => [o, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0].m == null || b[0].m == null ? 0 : a[0].m - b[0].m) || a[1] - b[1]).forEach(([o]) => {
+  /* DONE SINKS (item 20): within its day a done card goes after those still to do, greyed (itemCard_). because: should.now */
+  got.map((o, n) => [o, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].done - b[0].done || (a[0].m == null || b[0].m == null ? 0 : a[0].m - b[0].m) || a[1] - b[1]).forEach(([o]) => {
     const d = day(o), say = d == null ? { w: 'dk-day-none' } : d < d0 ? { w: 'dk-day-overdue' } : d === d0 ? { w: 'today' } : d === d0 + 1 ? { w: 'dk-day-tomorrow' }
       : fmtWhen_(d * TICK_DAY_MIN * 6e4, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }), k = sayRaw_(say), h = heads[heads.length - 1];
-    (h && h.k === k ? h : (heads.push({ k, rows: [] }), heads[heads.length - 1])).rows.push(...o.pills); });
-  return heads.map(h => pill_('line', { text: h.k }) + h.rows.join('')).join(''); /* each item its full-width card, under its date. because: site.form */
+    (h && h.k === k ? h : (heads.push({ k, none: d == null, rows: [] }), heads[heads.length - 1])).rows.push(...o.pills); });
+  /* NEXT, PINNED FIRST (item 20): the next lesson or timed task still to do, and how long until it starts; nothing timed ahead, no box. because: should.now */
+  const t0 = tickMin_(now.replace(' ', 'T')), nx = got.filter(o => !o.done && o.m != null && o.m >= t0 && tickAt_(o.x, now)).sort((a, b) => a.m - b.m)[0];
+  const next = nx ? itemCard_({ slot: tickAt_(nx.x, now), title: esc(String(tickLessonSay_(nx.x, now) || tickPillText_(nx.x, now)).split('\n')[0]), lesson: !!tickLessonSay_(nx.x, now),
+    html: [pill_('line', { text: tickDur_(nx.m - t0) ? { w: 'dk-next-in', vars: { in: tickDur_(nx.m - t0) } } : { w: 'dk-next-now' } }), tickJoinPill_(nx.x)] }) : '';
+  /* NO DATE LAST, WITH ITS COUNT (item 20). because: word:notice (a person sees how many before looking over them) */
+  return next + heads.map(h => pill_('line', { text: h.none ? h.k + ' · ' + h.rows.length : h.k }) + h.rows.join('')).join(''); /* each item its full-width card, under its date. because: site.form */
 }
+/* AN ITEM'S DAY AND ITS OWN TIME (minutes): a dated task's `time` added to its day, so a 21:30 task follows an 18:00 lesson. because: word:time */
+const tickDueAt_ = (x, now) => { const m = tickDueOf_(x, now), tm = /^(\d\d):(\d\d)$/.exec(String(x.time || '')); return m != null && tm && !(m % TICK_DAY_MIN) ? m + +tm[1] * 60 + +tm[2] : m; };
 /* AN ITEM'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
    with no start is due every day, today; nothing dated, null. because: word:time */
 const tickDueOf_ = (x, now) => { const t = tickMin_(String(now).replace(' ', 'T')), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;

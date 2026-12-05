@@ -5824,6 +5824,7 @@
    {
     "field": "subjectOption",
     "label": "option",
+    "under": "subject",
     "read": {
      "by": "fn",
      "col": "subjectSplit_.option"
