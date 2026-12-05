@@ -74,21 +74,26 @@ function sessionEnded_() {
   if (typeof SIGN === 'object') { SIGN.step = 'pin'; SIGN.who = who; SIGN.pin = []; SIGN.said = { w: 'signed-out-please-sign-in-again' }; }
 }
 /* THE PAYLOAD (index.html asked for it already as BOOT_GET) and the permissions rows, then the screen is drawn again. */
+/* ANSWERS APPLY IN ORDER (owner, item 42: Learn's full list was replaced by a short one): each load is tagged; an answer older than the
+   last one applied, or one asked for another viewer, is dropped, so a stale or partial reply never overwrites a fuller, newer one. because: should.now (all shown is true now) */
+const LOADS = { asked: 0, applied: 0 };
 function load() {
+  const tag = ++LOADS.asked, who = USER ? USER.personId || '' : '';
   const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&' : '?';
   const got = (window.BOOT_GET ? window.BOOT_GET.then(r => (r && r.ok ? r.json() : null)).catch(() => null) : get_(API + q + '_=' + Date.now(), { cache: 'no-store' }));
   window.BOOT_GET = null;
   const perms = get_('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : ''));
   /* both answers in. because: should.now */
   return Promise.all([got, perms]).then(([d, p]) => {
+    if (tag < LOADS.applied || who !== (USER ? USER.personId || '' : '')) return;
     const permissions = (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
     if (payloadNotMine_(d)) sessionEnded_();
     /* NOT LOADED: the screen as it was, and the pill says "No connection" (no offline copy, owner, Mark 1). (pills) because: site.form */
     if (!d && !STORE.said) STORE.said = { w: 'no-connection' };
     if (!d && Object.keys(DATA).length) { paint(); return; }
     DATA = Object.assign({}, d || {}, { permissions: p ? permissions : DATA.permissions || permissions });
-    window.PAYLOAD_IN = true;
+    LOADS.applied = tag; window.PAYLOAD_IN = true;
     /* ONE DRAW PER LOAD: a signed-in person's own rows are asked with it, and the screen is drawn once, when all are in. because: site.form */
-    return USER && typeof kindAsks_ === 'function' ? kindAsks_() : paint();
+    return USER && typeof kindAsks_ === 'function' ? kindAsks_(tag) : paint();
   });
 }

@@ -226,6 +226,18 @@
   <!-- ONE SECTION PER TAB. § -->
   <section class="screen card-grid" id="s-stuff"></section>
 </main>
+<script>
+  /* THE FIRST PAINT IS NEVER EMPTY (owner, item 42: "an awful user experience"): before any code arrives, the last screen this person saw at this
+     address (familyLast, written by shell.js lastKeep_) is drawn as it was, still to the touch until the fresh one replaces it; with none, empty card
+     shapes (outlined, as every card). The address decides: a different address gets the shapes, never another screen. */
+  (function () {
+    var s = document.getElementById('s-stuff'), u = null, l = null;
+    try { u = JSON.parse(localStorage.getItem('familyUser') || 'null'); l = JSON.parse(localStorage.getItem('familyLast') || 'null'); } catch (e) {}
+    if (u && l && l.p === (u.personId || '') && l.h === location.hash && l.html) { s.innerHTML = l.html; s.setAttribute('data-was', '1'); var m = document.querySelector('#topbar .logo'); if (m) m.hidden = true; return; }
+    s.innerHTML = new Array(5).join('<article class="card" aria-busy="true">\u00a0</article>');
+    s.setAttribute('data-was', '1');
+  })();
+</script>
 
 <!-- `#drop` AND `#drop-back` WERE HERE: § -->
 

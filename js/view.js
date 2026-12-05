@@ -191,12 +191,14 @@ const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map
 const KIND_ASKED_ = {};
 /* `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js tickFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
 const KIND_ANSWER_ = {};
-function kindAsks_() {
+function kindAsks_(tag) {
   if (!USER) return Promise.resolve();
+  const fresh = () => !tag || tag >= LOADS.applied; /* a newer load's rows win (store.js LOADS). because: should.now */
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, mine = a => (a.mine ? askPath_(USER, a.mine) : []);
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
     api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, askPath_(d, a.path)) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? tickFlat_(r) : r))))
-    .then(ls => { KIND_ASKED_[k] = keep_(k + 's', [].concat(...ls).filter(r => r && typeof r === 'object')); }))).then(() => { kindMake_(); paint(); });
+    
+    .then(ls => { if (fresh()) KIND_ASKED_[k] = keep_(k + 's', [].concat(...ls).filter(r => r && typeof r === 'object')); }))).then(() => { kindMake_(); paint(); });
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named field of
    `open`; each row wears the fields `take` of the record whose wire id (learn.js learnWire_) is its `of.field`, while that record is in hand —

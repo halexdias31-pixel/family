@@ -267,8 +267,11 @@ function paint() {
     /* THE PATH HOLDS ONLY REAL CHOICES (owner, 4 Dec): a Does not matter is no step; each step its short value ("Paper 1", its brackets a line on the paper). because: should.now */
     .concat(STUFF.filters.map((x, i) => x.value === ANY_ ? '' : pill_('choice', { do: 'unfilter', data: { i }, on: true, text: x.field === 'paperId' ? String(x.value).replace(/\s*\([^)]*\)\s*$/, '') : partName_(x, x.value) || chipName_(all, { field: x.field }, x.value) })))
     /* THE CHOSEN RECORD IS A PILL, filled; tapped again, it is not chosen (form). because: word:choice */
-    .concat(mine ? [signRow_(false)] : signPath_() || [waitPill_()]);
-  const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN); /* LOAD BEFORE SHOWING (form). because: site.form */
+    .concat(mine ? [signRow_(false)] : signPath_() || (!USER && SIGN.busy && SIGN.who ? [pill_('choice', { on: true, text: SIGN.who }), waitPill_()] : [waitPill_()]));
+  const busy = WAIT.n > WAIT.shown || (!!USER && !window.PAYLOAD_IN) || (!USER && SIGN.busy && !SIGN.step); /* LOAD BEFORE SHOWING (form); the fourth digit is the home at once (item 42). because: site.form */
+  /* THE LAST-KNOWN SCREEN STAYS while a signed-in person's payload is on its way (index.html drew it before the code came): no blank body, no
+     path or menu drawn and then taken back (owner, item 42). because: should.now (all shown is true now: it is replaced the moment the fresh one is in) */
+  if (busy && !WAIT.n && s.hasAttribute('data-was')) return;
   /* ONE ROW OF NEXT CHOICES (owner, 4 Dec), in should's order of their ends; then what is not a next choice (a guest signing in, a carer's allowing). because: site.form */
   const row = busy ? [] : (!mine && !door ? nextRows_(all, items, f || (listed && items.length > 1), listed) : [])
     /* ME (owner, 4 Dec): the signed-in home row ends with the person's own card. because: persons+site.form */
@@ -278,10 +281,18 @@ function paint() {
     .concat(coming ? [] : [...new Set(shown.map(x => x.kind))].map(newPart_))
     /* WHILE MAKING, THE MAKING ALONE (one end, one row): the kind's existing records are not offered beside its fields; a pick would drop the make from the path. because: site.form */
     .concat(coming || STUFF.make ? [] : shown.map(x => card_(x, same, false)));
-  const html = screen_(path, row, parts); /* choices:panes */
+  const html = screen_(path, row, parts.length || !busy ? parts : [GHOST_]); /* choices:panes */
   if (s.innerHTML !== html) s.innerHTML = html; /* ONE WHOLE REDRAW, only when the screen differs. (pills) because: site.form */
+  if (!busy) { s.removeAttribute('data-was'); lastKeep_(html); }
 }
 /* THE SITE'S MARK, the root of every path (form). because: site.form */
+/* EMPTY CARD SHAPES in place of a screen not yet in (item 42); index.html draws the same before the code arrives. because: persons (a person notices change) */
+const GHOST_ = new Array(5).join('<article class="card" aria-busy="true">\u00a0</article>');
+/* THE LAST SCREEN A SIGNED-IN PERSON SAW, at its address, kept on this device only for the next first paint (index.html); gone at sign-out
+   (store.js saveUser_). because: persons (shown only to them) */
+let LAST_T_ = 0;
+const lastKeep_ = html => { if (!USER || !window.PAYLOAD_IN) return; clearTimeout(LAST_T_); LAST_T_ = setTimeout(() => { try {
+  if (html.length < 1500000) localStorage.setItem('familyLast', JSON.stringify({ p: USER.personId || '', h: location.hash, html })); } catch (e) { /* no storage: this visit only */ } }, 300); };
 const MARK_ = () => pill_('mark', { on: true, text: '@f.' }); /* ONE FONT (owner, 4 Dec): the root pill is words in the one font, as every pill; mark.svg is only the icons. because: site.form */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them, */
 /* A CARER LETS A CHILD SEE ONLY WHAT IS CHOSEN (persons: a child chooses within what those who look after them allow): with Find's choices
    made, each of their children (payload `family`, relation child) is a chip that keeps those choices as the child's limits; a child with
@@ -328,7 +339,7 @@ const DO_ = {
     b.value = b.value.slice(0, i) + s + b.value.slice(j); b.focus(); try { b.setSelectionRange(i + s.length, i + s.length); } catch (e) { /* a box with no cursor */ } },
   'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
 };
-document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE REPLY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; asked_(() => DO_[el.dataset.do](el)); } });
+document.addEventListener('click', e => { const el = e.target.closest && !e.target.closest('[data-was]') && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE REPLY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; asked_(() => DO_[el.dataset.do](el)); } });
 /* THE PATH IS THE ADDRESS (site.form, owner 4 Dec: one address per thing): the pills chosen, after the site's pill, are the page's address;
    a tap that changes them is a new address (so back is the path before), and an address opened or gone back to is that path, chosen.
    because: site.form */
