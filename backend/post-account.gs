@@ -539,15 +539,23 @@ function postDocketImport_(body, action, began) {
   return postSavePerson_({ personId: target }, 'todo', cell);
 }
 
-/* BIRTHDAYS (owner, 5 Dec): the owner's Docket shows each person linked to him (an accepted family link, either way) on their birthday every year,
-   worked out from `date_of_birth` each time it is read: nothing is stored as a task, and `ahead: 0` keeps it off every day but its own
-   (js/shared-time.js tickSort_; FREQ=YEARLY in tickOccur_). An age only when the year is real: 2000 is the placeholder year, and 1 January 2000
-   is no date at all (core.gs dobOut). because: persons+word:time */
+/* BIRTHDAYS (owner, 5 Dec): the owner's Docket shows, on their birthday every year, each person he keeps on the site (every tutor, child and
+   parent, and anyone linked to him by an accepted family link, either way); any other viewer only their own family links (the scope widened
+   5 Dec: his first case was a tutor with no family link). Worked out from `date_of_birth` each time it is read: nothing is stored as a task,
+   and `ahead: 0` keeps it off every day but its own (js/shared-time.js tickSort_; FREQ=YEARLY in tickOccur_). An age only when the year is
+   real: 2000 is the placeholder year, and 1 January 2000 is no date at all (core.gs dobOut). because: persons+word:time */
 function docketBirthdays_(me) {
-  const id = S(me.person_id), ids = {};
-  acceptedLinks().forEach(r => { const a = S(r.parent_id), b = S(r.child_id); if (a === id && b) ids[b] = 1; if (b === id && a) ids[a] = 1; });
-  return birthdayItemsPure_(Object.keys(ids).map(p => findPerson('', p)).filter(Boolean)
-    .map(p => ({ id: S(p.person_id), first: S(p.first_name).trim(), dob: isoDate_(p.date_of_birth) })), docketNow_().slice(0, ISO_DAY_LEN));
+  const ps = birthdayPeoplePure_(read(TAB.people).rows, acceptedLinks(), me, isOwner_(me));
+  return birthdayItemsPure_(ps.map(p => ({ id: S(p.person_id), first: S(p.first_name).trim(), dob: isoDate_(p.date_of_birth) })),
+    docketNow_().slice(0, ISO_DAY_LEN));
+}
+/* WHOSE BIRTHDAYS: the rows of `rows` whose birthdays `me` sees, never `me`. The owner: every tutor, child (student) and parent (client),
+   and his family links; anyone else: their family links only. */
+function birthdayPeoplePure_(rows, links, me, owner) {
+  const id = S(me && me.person_id), ids = {};
+  (links || []).forEach(r => { const a = S(r.parent_id), b = S(r.child_id); if (a === id && b) ids[b] = 1; if (b === id && a) ids[a] = 1; });
+  return (rows || []).filter(r => { const p = S(r.person_id); return p && p !== id &&
+    (ids[p] || (owner && ['tutor', 'student', 'client'].some(x => hasRole(r, x)))); });
 }
 function birthdayItemsPure_(people, today) {
   return people.filter(p => p && p.id && p.first && /^\d{4}-\d\d-\d\d$/.test(p.dob) && p.dob !== '2000-01-01').map(p => {
