@@ -27,3 +27,16 @@
 .day > span:only-child { color: var(--ink-mute); }
 [data-do="undo"] { position: sticky; bottom: var(--safe-bottom); width: 100%; justify-content: space-between; background: var(--bar-fill); border: 0; border-radius: var(--card-radius); color: var(--ink-bright); font-size: var(--fs-small); }
 [data-do="undo"] > span:last-child { color: var(--act); font-weight: 600; }
+/* EVERY TAPPABLE THING FEELS THE TAP (owner, 5 Dec: the animation rule lifted; minimal, but responsive): a hand cursor, a hover where there
+   is a pointer, a quick press, and a new screen fading in when the address changes (shell.js paint sets data-enter). because: persons */
+button, a[href], [data-do] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--quick), color var(--quick), border-color var(--quick), transform var(--quick); }
+@media (hover: hover) { button:not([aria-pressed="true"]):hover, a[href]:hover { background: var(--hover-fill); } }
+button:active, a[href]:active { transform: scale(.96); }
+#s-stuff[data-enter] > :not(:first-child) { animation: enter var(--quick) ease-out; }
+@keyframes enter { from { opacity: 0; transform: translateY(var(--space)); } }
+/* WHERE YOU ARE: the path's last pill, the screen you are on, ringed. because: persons (hard to know what's going on) */
+#s-stuff > p.chips:first-child > :last-child:not(.pill.wait) { box-shadow: 0 0 0 calc(var(--hair) * 2) var(--bg), 0 0 0 calc(var(--hair) * 4) var(--ink-2); }
+/* A QUESTION'S HEAD (owner, 5 Dec: its number, part and marks each a pill) small enough to sit on one line, and its words the card's bold
+   white title, as the mock-up's "Work out the length of AB."; its topic the grey line under. because: should (the owner's approval) */
+.card > div > .item > .pill { min-height: 0; min-width: 0; padding: 0 var(--space); line-height: 1.6; font-size: var(--fs-small); color: var(--ink-2); border-color: var(--card-line); }
+.card > div > .item:has(> .pill) + .words { color: var(--ink-bright); font-size: var(--fs-text); font-weight: 600; margin-top: calc(var(--space) * .5); }

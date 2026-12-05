@@ -50,7 +50,7 @@ function signPinDigit_(d) {
     if (d.token) { USER.token = d.token; saveUser_(); }
     SIGN.said = { w: 'pin-changed' }; paint(); });
 }
-function signOut_() { USER = null; SIGN.me = false; SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; SIGN.busy = false; saveUser_(); STUFF.filters = []; load(); }
+function signOut_() { USER = null; SIGN.me = false; SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; SIGN.busy = false; saveUser_(); load(); } /* SIGNING OUT CHANGES ONLY THE DATA, NEVER WHERE YOU ARE (owner, 5 Dec: rule 1). */
 /* THE SIGN-IN PATH (owner, 3 Dec: signed out, the front page is all pills): the name typed, then each PIN digit (a dot, never the digit), are
    pills on the one path at the top (shell.js paint), each step one more; then the waiting pill, then what the site said. Choosing the name
    pill starts again; a digit tapped is that digit gone. null when no name is on the path. because: site.form (every thing the site shows is a pill) */
@@ -72,7 +72,7 @@ function signRow_(answering) {
   const said = SIGN.said ? [pill_('said', { text: SIGN.said })] : [];
   if (USER && SIGN.me && SIGN.step === 'change') return pill_('row', { html: [pill_('choice', { do: 'sign-unme', on: true, text: me }), pill_('choice', { do: 'sign-pin-change', on: true, text: { w: 'change-pin' } })]
     .concat(dots(0), dots(SIGN_PIN_LEN), [waitPill_()], said) }) + ROW_END_ + signKeys_(); /* … › Change PIN › • • • • › • • • • (owner, 4 Dec). because: site.form */
-  if (USER) return SIGN.me ? pill_('row', { html: [pill_('choice', { do: 'sign-unme', on: true, text: me }), waitPill_()].concat(said) }) + ROW_END_ + pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } }), pill_('choice', { do: 'sign-pin-change', text: { w: 'change-pin' } })] }) + ROW_END_ + mePart_()
+  if (USER) return SIGN.me ? pill_('row', { html: [pill_('choice', { do: 'sign-unme', on: true, text: me }), pill_('choice', { do: 'sign-unme', on: true, text: { w: 'me' } }) /* ME ON THE PATH (owner, 5 Dec): drawn as every screen, its pill filled */, waitPill_()].concat(said) }) + ROW_END_ + pill_('row', { html: [pill_('choice', { do: 'signout', text: { w: 'sign-out' } }), pill_('choice', { do: 'sign-pin-change', text: { w: 'change-pin' } })] }) + ROW_END_ + mePart_()
     : ''; /* the handle is a path pill (shell.js paint), never a next choice. because: site.form */
   /* ANSWERING A QUESTION: sign-in is one word at the top; choosing it shows the name box, what follows from that choice. because: word:notice (notices only a few things at once; does one thing now) */
   /* A GUEST (form: one path): the guest pill is chosen, and the next row holds the pills a person can choose. because: site.form */

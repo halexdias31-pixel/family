@@ -37,6 +37,8 @@
   --next-fill: #0a1a2c;
   --done-fill: #2b3a4c;
   --bar-fill: #13243a;
+  --hover-fill: #0d2238;
+  --quick: .15s;
   --card-radius: 16px;
   --slot-w: 54px;
   --ring-w: 28px;

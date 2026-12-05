@@ -25,4 +25,5 @@ for (const f of RULES) {
 }
 if (failed) { console.error('ci: ' + failed + ' of ' + RULES.length + ' rules failed'); process.exit(1); }
 console.log('ci: ' + RULES.length + ' rules held');
-process.exit(spawnSync(process.execPath, [path.join(__dirname, 'smoke.js')], { stdio: 'inherit' }).status || 0);
+/* then the path walk (tools/path-walk.js: the screen a pure function of address and data, the body never empty). */
+process.exit(spawnSync(process.execPath, [path.join(__dirname, 'smoke.js')], { stdio: 'inherit' }).status || spawnSync(process.execPath, [path.join(__dirname, 'path-walk.js')], { stdio: 'inherit' }).status || 0);
