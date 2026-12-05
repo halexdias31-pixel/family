@@ -27,6 +27,7 @@ function faults(plant) {
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
+  if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
   if (plant && plant.pools) $('docketPools_ = () => ({});');
   const run = () => $('return migrate_(Object.assign({ id: "food-water-5dec", backup: "backup_food_water_5dec" }, foodWaterJob_()));');
   const said = run();
@@ -47,7 +48,7 @@ function faults(plant) {
   return out;
 }
 module.exports = {
-  run: (text, tracked, plant) => faults(plant),
+  run: (text, tracked, plant) => faults(plant).concat(faults(Object.assign({}, plant, { rows: true })).map(x => 'on rows: ' + x)),
   breaks: [{ what: 'no pools read', pools: true }],
 };
 if (require.main === module) {

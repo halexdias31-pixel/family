@@ -22,6 +22,7 @@ function faults(plant) {
     lesson('L-ONCE', { start: '2027-01-09T09:00', minutes: 60, end: '2027-01-09' }, {})]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
+  if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
   $('SHARED_SETTINGS.keeperDay = { bounds: [0, 480, 960] };');
   if (plant && plant.pure) $('termEndPure_ = ' + plant.pure + ';');
   const te = $('return tdTermEnd_("2026-12-05") + " " + tdTermEnd_("2026-12-18") + " " + tdTermEnd_("2026-12-19");');
@@ -42,7 +43,7 @@ function faults(plant) {
   if ($('return proofTermEnd_();') !== '') out.push('the proof does not hold after the job');
   return out;
 }
-module.exports = { run: (text, tracked, plant) => faults(plant), breaks: [{ what: 'nothing ended', pure: '() => null' }] };
+module.exports = { run: (text, tracked, plant) => faults(plant).concat(faults(Object.assign({}, plant, { rows: true })).map(x => 'on rows: ' + x)), breaks: [{ what: 'nothing ended', pure: '() => null' }] };
 if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('term-end: ' + x));
   console.log('term-end: ' + (f.length ? 'FAIL' : 'the autumn term ends 2026-12-18; lessons past it ended on a book(), backup first, report per id'));
