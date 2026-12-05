@@ -25,9 +25,13 @@ const MIGRATIONS = [
     retry: true,
     what: "every alert kept before 4 Dec made a task of the same id in its person's notices list, so a notice is a shared task in their list (alert rows kept; backup_notices_tasks_4dec first)",
     change: noticesTasksJob_ },
+  /* THE PRICE RULES BACK (owner, 5 Dec): the surcharges things-tidy-4dec deleted, made again from events_log; the price reads them. */
+  { id: 'price-rules-back-5dec', proof: () => proofPriceRules_(), backups: ['backup_price_rules_back_5dec'], retry: true,
+    what: 'every price rule (subject, level, day and time surcharge) that things-tidy-4dec deleted made again from its events_log record (backup first)',
+    change: () => priceRulesJob_() },
   /* THE THINGS TAB TIDIED (owner, 4 Dec): exact copies, dead option lists and price rules gone; misspellings and lower-case names fixed. */
   { id: 'things-tidy-4dec', proof: () => proofThingsTidy_(), backups: ['backup_things_tidy_4dec'], retry: true,
-    what: 'every things row that copies one above it, every dead option list and price rule deleted; misspelt words and lower-case names fixed (backup first)',
+    what: 'every things row that copies one above it, every dead option list deleted (price rules kept: the price reads them); misspelt words and lower-case names fixed (backup first)',
     change: () => thingsTidyJob_() },
   /* ONE RECORD PER PLACE (owner, 4 Dec): place things of one name made one (the venue's id kept), every link repointed, the copies gone. */
   { id: 'places-one-4dec', proof: () => proofPlacesOne_(), backups: ['backup_places_one_4dec'], retry: true,

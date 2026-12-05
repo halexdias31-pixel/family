@@ -1,6 +1,5 @@
 /* THE THINGS TAB TIDIED (owner, 4 Dec): a row the same in every cell as one above it goes (the films and notes copied twice); the
-   option lists and price rules of features gone go (no code reads the option or price_rule kinds: prices are the agreement's, the
-   keeper's own); misspelt words are spelt right and a person's name starts with a capital. The `~moved` marks are left. A migrate_
+   option lists of features gone go (price rules stay: core.gs surcharges() prices every booking from them; owner, 5 Dec); misspelt words are spelt right and a person's name starts with a capital. The `~moved` marks are left. A migrate_
    job (access-migrate.gs): every row in its backup tab first; a re-run a no-op. because: should.once+should.safe+persons (proper names) */
 const TIDY_DEAD_OPTIONS_ = ['job_status', 'job_lifecycle', 'tutor_status', 'possession', 'role', 'participant_status', 'action'];
 const TIDY_SPELL_ = [['Comunity', 'Community'], ['Englisht Literiture', 'English Literature'], ['Physical Educations', 'Physical Education'], ['Distinciton', 'Distinction']];
@@ -10,7 +9,7 @@ function tidySpellPure_(s) { let t = S(s); TIDY_SPELL_.forEach(([a, b]) => { t =
 function tidyNamePure_(w) { return S(w).replace(/^"([a-z])/, (m, c) => '"' + c.toUpperCase()); }
 function tidyDeadPure_(r) {
   const k = S(r.kind), id = S(r.id);
-  return k === 'price_rule' && id !== STORE_MARK || (k === 'option' && TIDY_DEAD_OPTIONS_.indexOf(id.split(':')[0]) >= 0);
+  return (k === 'option' && TIDY_DEAD_OPTIONS_.indexOf(id.split(':')[0]) >= 0);
 }
 /* { row: set } for each row: null (it goes) or the cells to change. */
 function tidyPlanPure_(rows) {
@@ -32,4 +31,4 @@ const TIDY_PLAN_ = [];
 const thingsTidyJob_ = () => ({ tab: TAB.things, kinds: tidyKinds_(),
   from: t => { TIDY_PLAN_.splice(0, TIDY_PLAN_.length, ...tidyPlanPure_(t.rows)); return TIDY_PLAN_.map(x => x.r); },
   to: r => { const x = TIDY_PLAN_.find(y => y.r === r); return x ? x.set : {}; },
-  said: l => l.filter(x => x.drop).length + ' row(s) gone (copies, dead options, price rules), ' + l.filter(x => !x.drop).length + ' spelt right' });
+  said: l => l.filter(x => x.drop).length + ' row(s) gone (copies, dead options), ' + l.filter(x => !x.drop).length + ' spelt right' });
