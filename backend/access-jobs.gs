@@ -2,6 +2,11 @@
 const MIGRATIONS = [
   /* THE DOCKET AS ROWS (owner, 5 Dec; refactor S3): every person's todo cell copied into task rows and one docket header row (store-docket.gs),
      proven to rebuild each cell; the cells kept. Once proven, the rows are the Docket (backup first). */
+  /* PRAYERS ARE A WORK (refactor round 1, 5 Dec): each Docket prayer keeps its name and points at its chapter of data/texts "Prayers"; the
+     Docket reads the same (store-docket.gs, backup first). */
+  { id: 'docket-texts-5dec', proof: () => proofDocketTexts_(), backups: ['backup_docket_texts_5dec'], retry: true,
+    what: "each Docket prayer's text moved into the work Prayers (data/texts/prayers): the item keeps its name and shows the whole text from the work, the same as before (backup first)",
+    change: () => docketTextsJob_() },
   { id: 'docket-rows-5dec', proof: () => proofDocketRows_(), backups: ['backup_docket_rows_5dec'], retry: true,
     what: "every person's Docket (their todo cell) copied into rows: one task row per item, in order, and one docket row for the rest; each cell kept as it was (backup first)",
     change: () => docketRowsJob_() },
