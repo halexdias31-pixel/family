@@ -337,13 +337,8 @@ function libImportKeepBooked_() {
   ScriptApp.newTrigger(LIB_DRIVE_HOURLY).timeBased().everyHours(1).create();
   return { installed: LIB_DRIVE_HOURLY, removed: mine.length };
 }
-/* A LINE IN `lib_log` PER FILE IMPORTED — `person_id` is `library-import`, never a person, never a person's row. */
+/* AN IMPORT IS AN EVENT (Mark 2, step 2: one log): one events_log row per file imported, by `library-import`, never a person's row. */
 function libDriveLog_(by, name, one) {
-  try {
-    const t = read(TAB.libLog);
-    if (!t.sheet) return;
-    const said = Object.keys(one.counts).map(k => { const c = one.counts[k]; return k + ' +' + c.added + ' ~' + c.replaced + ' =' + c.same + (c.deleted ? ' -' + c.deleted + ' field(s)' : '') + (c.emptied ? ' x' + c.emptied + ' row(s) gone' : ''); }).join('; ');
-    addRow(t, { day: reportDay_(new Date()), person_id: 'library-import', served: one.written,
-                ids: ((by && (S(by.person_id) || S(by.handle)) ? 'by ' + (S(by.person_id) || S(by.handle)) + ' — ' : '') + name + ': ' + said + (one.note ? ' — ' + one.note : '')).slice(0, SHARED_SETTINGS.limits.cellMax), refused: 0, last_at: new Date() });
-  } catch (err) { /* the log costs a line, never the import */ }
+  recordEvent_('library-import', 'import', 'imported', name, { by: (by && (S(by.person_id) || S(by.handle))) || '', counts: one.counts,
+    written: one.written, note: one.note || '' });
 }

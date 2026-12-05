@@ -37,13 +37,10 @@ function postLensOpen_(body, action, began) {
   /* NO SECRETS: the PIN, its hash and the session token are never in this shape (`profileOf_` sends the editable fields alone). */
   return jsonOut(settingsOf_(r));
 }
-/* WHO CHANGED SOMEBODY ELSE'S ROW: a lens_log row of ids and the field names, never the values. Not written for your own row. */
+/* WHO CHANGED SOMEBODY ELSE'S ROW: an events_log row (`lens`) of ids and the field names, never the values. Not written for your own row. */
 function lensLog_(me, r, action, fields) {
   if (!me || !r || S(me.person_id) === S(r.person_id)) return;
-  try {
-    addRow(read(TAB.lens_log), { at: new Date(), by_id: S(me.person_id), for_id: S(r.person_id), action: action,
-      fields: (fields || []).join(', ') });
-  } catch (err) { Logger.log('lens log, the change stands (?setup=1 makes the tab): ' + err); }
+  recordEvent_(S(me.person_id), 'lens', action, 'people:' + S(r.person_id), { fields: fields || [] });
 }
 /* ONE PERSON'S SETTINGS AS THE SETTINGS CARDS READ THEM: yours by `myProfile`, somebody else's by `lensOpen`. */
 function settingsOf_(me) {
