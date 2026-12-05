@@ -63,7 +63,7 @@ function itemMaySee_(spec, data, v) {
 /* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for all but an admin, */
 /* `see.hide.admin` for all but an admin, `see.hide.prices` for a child (may_('prices'), 398), and outside `sheet.show` when the kind has one. */
 function itemHidden_(spec, v) {
-  const seen = seeHides_((spec.see || {}).hide, v.admin, v.child || v.noMoney);
+  const seen = seeHides_((spec.see || {}).hide, itemSees_(v).admin, itemSees_(v).noMoney);
   return f => {
     if (v.admin) return false;
     if (ITEM_STORE_KINDS.never.indexOf(f) !== -1 || /(^|_)pin$/.test(f)) return true;
@@ -73,7 +73,9 @@ function itemHidden_(spec, v) {
   };
 }
 /* AND ONLY THE FIELDS THEIR PART SERVES (js/shared.js partSees_): a non-party is not sent a field whose derived end is not theirs. */
-const itemPart_ = v => partOf_(v.row && { keeper: v.admin, teaches: v.staff, child: v.child });
+/* THE VIEWER BY THE ONE RULE (roles.js viewerOf_). */
+const itemSees_ = v => viewerOf_(v.row && { keeper: v.admin, teaches: v.staff, child: v.child, noMoney: v.noMoney });
+const itemPart_ = v => itemSees_(v).part;
 function itemShape_(spec, data, v) {
   const hidden = itemHidden_(spec, v), out = {}, part = itemPart_(v);
   const party = v.admin || partyTo_(data, [v.id].concat(v.family || []));

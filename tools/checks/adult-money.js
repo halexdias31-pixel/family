@@ -17,7 +17,7 @@ function faults(text, plant) {
   if (!/moneyUnproven_\(\)/.test(rel)) out.push('relations-same-3dec: the proof does not refuse one in a set of money not known to be an adult');
   const ppl = plant && plant.people != null ? plant.people : text('backend/people.gs');
   if (!/if \(!netViewerNoMoney_\(\) \|\| !obj/.test(ppl)) out.push('kidPricesOff_: a reply to one not known to be an adult keeps its prices');
-  if (!/seeHides_\(\(spec\.see \|\| \{\}\)\.hide, v\.admin, v\.child \|\| v\.noMoney\)/.test(plant && plant.items != null ? plant.items : text('backend/items.gs'))) out.push('itemHidden_: an item\'s prices reach one not known to be an adult');
+  if (!/seeHides_\(\(spec\.see \|\| \{\}\)\.hide, itemSees_\(v\)\.admin, itemSees_\(v\)\.noMoney\)/.test(plant && plant.items != null ? plant.items : text('backend/items.gs'))) out.push('itemHidden_: an item\'s prices reach one not known to be an adult');
   if (!/moneyBarred_\(p\)/.test((plant && plant.booking != null ? plant.booking : text('backend/booking.gs')).split('const agreementSet_ =')[1] || '')) out.push('agreementSet_: one not known to be an adult is put in the set of money');
   if (plant && plant.proven) return out;
   /* each person shape, run: barred exactly when not known to be an adult. */

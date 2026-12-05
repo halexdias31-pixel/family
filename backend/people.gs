@@ -698,7 +698,11 @@ function personDisplayName(r) {
 /* A CHILD IS CALLED BY THEIR FIRST NAME — TO EVERYBODY, IN EVERYTHING THE SERVER SAYS THE OWNER, 10 OCT: § */
 /* ---------- WHO THE NET IS WORKING FOR (342) § */
 function netViewerSet_(row) {
-  NET_VIEWER_ = row ? { id: key(row.person_id), admin: whoMay_(row, 'admin'), child: isChild_(row), noMoney: moneyBarred_(row) } : null;
+  if (!row) { NET_VIEWER_ = null; return NET_VIEWER_; }
+  /* BY THE ONE RULE (roles.js viewerOf_): who they are to what they are sent. */
+  const admin = whoMay_(row, 'admin'), child = isChild_(row);
+  const vw = viewerOf_({ keeper: admin, teaches: hasRole(row, 'tutor'), child, noMoney: moneyBarred_(row) });
+  NET_VIEWER_ = { id: key(row.person_id), admin, child, noMoney: vw.noMoney, see: vw.see };
   return NET_VIEWER_;
 }
 
@@ -716,6 +720,14 @@ function netViewerIsChild_() { return !!(NET_VIEWER_ && NET_VIEWER_.child); }
 /* NO PRICE TO ONE NOT KNOWN TO BE AN ADULT (moneyBarred_); a child is never known to be one. because: keeper+persons */
 function netViewerNoMoney_() { return !!(NET_VIEWER_ && (NET_VIEWER_.child || NET_VIEWER_.noMoney)); }
 
+/* EVERY REPLY THROUGH THE ONE NET (Mark 2, 38): the doors (core.gs jsonOut, doget.gs getKeepAndSend_ and freshFor_) call this and nothing else,
+   so what one viewer is sent is filtered once, by the one rule: no child's surname, no price to one not known to be an adult. */
+function viewerNet_(obj) {
+  if (!obj || typeof obj !== 'object') return obj;
+  try { kidNamesOff_(obj); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
+  try { kidPricesOff_(obj); } catch (err) { /* a strip that finds nothing to strip leaves the payload as it is */ }
+  return obj;
+}
 function kidPricesOff_(obj) {
   if (!netViewerNoMoney_() || !obj || typeof obj !== 'object') return obj;
   const walk = o => {

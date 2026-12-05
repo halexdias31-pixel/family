@@ -54,4 +54,13 @@ function inSet_(about, reach, via) {
 }
 /* THE PART A VIEWER'S FIELDS SERVE (settings.json roles.serves), from their relations alone: the keeper, else one who teaches, else a child,
    else an adult (a carer or one who looks after themself); signed out, none. because: should.private */
-const partOf_ = rel => !rel ? '' : rel.keeper ? 'admin' : rel.teaches ? 'tutor' : rel.child ? 'student' : 'client';
+/* THE ONE PERMISSION RULE (Mark 2, 38): who a viewer is to what they are sent, from their relations alone: the keeper, else one who teaches,
+   else a child, else a parent (one who looks after a child, or an adult for themself), each a `roles.see.roles` word; signed out, none. What
+   it withholds: `admin` fields from all but the keeper, prices from a child or one not known to be an adult (`noMoney`). The site
+   (js/access.js) and the backend (items.gs itemHidden_/itemPart_, people.gs netViewerSet_) both ask it; tools/checks/one-viewer.js holds it. because: should.private+keeper */
+function viewerOf_(rel) {
+  const x = rel || null, see = !x ? '' : x.keeper ? SEE_ROLES[3] : x.teaches ? SEE_ROLES[2] : x.child ? SEE_ROLES[0] : SEE_ROLES[1];
+  return { see, part: ({ [SEE_ROLES[3]]: 'admin', [SEE_ROLES[2]]: 'tutor', [SEE_ROLES[0]]: 'student', [SEE_ROLES[1]]: 'client' })[see] || '',
+    admin: !!x && !!x.keeper, noMoney: !!x && (!!x.child || !!x.noMoney) };
+}
+const partOf_ = rel => viewerOf_(rel).part;
