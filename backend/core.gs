@@ -837,7 +837,32 @@ function fmtTime(v) { return fmtTime_(typeof v === 'number' ? String(v) : v); }
 /* ---------- CONFIG / OPTIONS / PRICING -------------------------------------------------------
    Three tabs replacing the old `category = variable`, `source_*` columns and surcharge rows. */
 
-function config() {
+/* THE SETTINGS ROWS, KEPT BETWEEN PAGE LOADS (speed, 5 Dec: reading them from things was most of a signed-in open's build). Only while a page
+   load is answered (`SETTINGS_KEPT_ON_`, set by doGet alone), so a handler that writes a setting and reads it back always reads the sheet. Kept
+   under the payload's own generation (`payloadGen_`: any write through the site, or any edit to the Ledger by hand, is a new key) for at most
+   SETTINGS_KEPT_TTL seconds; a value a JSON copy would change (a date) is never kept. Same rows, same answer: only where they are read from. */
+let SETTINGS_KEPT_ON_ = false;
+const SETTINGS_KEPT_TTL = 600;
+const plainOnly_ = v => v === null || typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))
+  || (Array.isArray(v) ? v.every(plainOnly_) : !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype && Object.keys(v).every(k => plainOnly_(v[k])));
+function settingsKept_(name, build, onlyKept) {
+  /* A NEW COPY EACH CALL, as reading the sheet gave: a caller that changes what it was handed changes nobody else's. */
+  const memo = '~kept:' + name;
+  if (_cache[memo]) return JSON.parse(_cache[memo]);
+  if (!SETTINGS_KEPT_ON_) return onlyKept ? undefined : build();
+  let c = null, k = '';
+  try { c = payloadCache_(); k = 'kept|' + name + '|' + BACKEND_VERSION + '|' + payloadGen_(); } catch (err) { c = null; }
+  if (c) { try { const had = c.get(k); if (had) { _cache[memo] = had; return JSON.parse(had); } } catch (err) { /* read the sheet */ } }
+  if (onlyKept) return undefined;
+  const v = build();
+  if (c && plainOnly_(v)) { try { c.put(k, JSON.stringify(v), SETTINGS_KEPT_TTL); } catch (err) { /* too big or busy: read next time */ } }
+  return v;
+}
+function config() { return settingsKept_('config', configRead_); }
+function allOptions() { return settingsKept_('options', allOptionsRead_); }
+function surcharges() { return settingsKept_('pricing', surchargesRead_); }
+
+function configRead_() {
   const out = {};
   read(TAB.config).rows.forEach(r => {
     const k = S(r.key);
@@ -908,7 +933,7 @@ function wordsClean_(v) {
    A typed row of one of these lists is never read (and is removed, backed up, by the job options-derived-30nov). */
 const OPTION_DERIVED_ = { subject: OPTION_SOURCES.subjects, exam_board: OPTION_SOURCES.boards, borough: OPTION_SOURCES.boroughs,
   weekday: SHARED_SETTINGS.days.map(d => d[1]), start_time: AVAIL_HOURS.map(h => String(h).padStart(2, '0') + ':00') };
-function allOptions() {
+function allOptionsRead_() {
   // band_type isn't a sheet list — a resource is banded by grade or by stage, and nothing else.
   // Declared here so the field renders as a dropdown rather than a free-text trap.
   const out = { band_type: ['grade', 'stage'] };
@@ -924,7 +949,7 @@ function allOptions() {
 const focusOf_ = cell => S(cell).split(/[,\n]/).map(x => x.trim()).filter(x => OPTION_SOURCES.subjects.indexOf(x) !== -1);
 
 /** Per-hour surcharges, as { level: {GCSE: 1}, subject: {...}, day: {...}, time: {...} }. */
-function surcharges() {
+function surchargesRead_() {
   const out = { level: {}, subject: {}, day: {}, time: {}, service: {} };
   read(TAB.pricing).rows.forEach(r => {
     const kind = norm(r.kind), label = S(r.label);

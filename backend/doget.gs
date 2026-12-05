@@ -6,6 +6,8 @@ function doGet(e) {
   try { ledgerId_(); } catch (err) { /* reported where a sheet is opened */ }
   try {
     WRITE_MISSES = [];
+    /* THE SETTINGS ROWS MAY BE THE KEPT ONES while a page load is answered (core.gs settingsKept_). */
+    SETTINGS_KEPT_ON_ = true;
     /* NOBODY YET — the last request's viewer is not this one's (`NET_VIEWER_`, constants.gs; 342). */
     NET_VIEWER_ = null;
     /* Read once, at the top, so every exit from this function is wrapped the same way — including the early returns and the error at the bottom. § */
@@ -67,7 +69,7 @@ function doGet(e) {
   } catch (err) {
     alarm_('a page load failed: ' + err);
     return jsonOut({ error: err.toString() });
-  }
+  } finally { SETTINGS_KEPT_ON_ = false; }
 }
 
 /* THE SIGNED-IN OPEN'S OWN ASKS, IN THE SAME REPLY (`?asks=1`; kinds.json docket `ask.from`, read by js/view.js kindAsks_): each run as
@@ -217,7 +219,9 @@ function getRequiredTabs_() {
     events:  'the calendar is empty, which is not distinguishable from nothing being on',
     options: 'every dropdown on every admin form comes back blank'
   };
-  const missingTabs = Object.keys(REQUIRED_TABS).filter(name => !read(name).sheet);
+  /* A SETTINGS TAB KEPT (core.gs settingsKept_) was there when it was kept, and any change to the Ledger since is a new key. */
+  const kept = { config: configRead_, pricing: surchargesRead_, options: allOptionsRead_ };
+  const missingTabs = Object.keys(REQUIRED_TABS).filter(name => !(kept[name] && settingsKept_(name, kept[name], true) !== undefined) && !read(name).sheet);
   if (missingTabs.length) return getMissingTabs_(REQUIRED_TABS, missingTabs);
   return null;
 }

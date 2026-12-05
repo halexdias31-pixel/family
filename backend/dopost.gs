@@ -98,6 +98,8 @@ function doPost(e) {
     WRITE_MISSES = [];
     /* NOT SET HERE. It used to be, on the grounds that a POST is a write — and `messages` is a POST that reads an inbox, which meant opening that widget threw the § */
     POST_WROTE = false;
+    /* A WRITE READS ITS SETTINGS FROM THE SHEET (core.gs settingsKept_). */
+    SETTINGS_KEPT_ON_ = false;
     /* NOBODY YET — the last request's viewer is not this one's (`NET_VIEWER_`, constants.gs). */
     NET_VIEWER_ = null;
     const body = JSON.parse(e.postData.contents);
