@@ -763,17 +763,17 @@
      "because": "world",
      "uses": [
        "data/pdtexts/*.json",
-       "data/orthodox/*.json",
+       "data/texts/orthodox/*.json",
        "data/works/*.json",
-       "data/fathers/*.json",
+       "data/texts/fathers/*.json",
        "data/bible/*.json",
        "data/library/history/*.json",
        "data/word-freq.json",
        "data/settings/content.json",
        "data/texts/*/*.json",
-       "data/hymns/*.json",
-       "data/hymns/LICENSE",
-       "data/orthodox/LICENSE",
+       "data/texts/hymns/*.json",
+       "data/texts/hymns/LICENSE",
+       "data/texts/orthodox/LICENSE",
        "data/pdtexts/LICENSE",
        "data/texts/LICENSE",
        "data/works/LICENSE",
@@ -783,17 +783,17 @@
      "source": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
      "data": {
        "data/pdtexts/*.json": "fixed: a published edition never changes",
-       "data/orthodox/*.json": "fixed: a published edition never changes",
+       "data/texts/orthodox/*.json": "fixed: a published edition never changes",
        "data/works/*.json": "fixed: a published edition never changes",
-       "data/fathers/*.json": "fixed: a published edition never changes",
+       "data/texts/fathers/*.json": "fixed: a published edition never changes",
        "data/bible/*.json": "fixed: a published edition never changes",
        "data/library/history/*.json": "fixed: a published edition never changes",
        "data/word-freq.json": "fixed: counted from the fixed editions above (tools/word-freq.js)",
        "data/settings/content.json": "fixed: the importer's list of editions",
        "data/texts/*/*.json": "fixed: a published edition never changes",
-       "data/hymns/*.json": "fixed: hymnals printed before 1929, as Project Gutenberg transcribed them (data/hymns/LICENSE)",
-       "data/hymns/LICENSE": "fixed: the record of the editions above",
-       "data/orthodox/LICENSE": "fixed: the record of the editions above",
+       "data/texts/hymns/*.json": "fixed: hymnals printed before 1929, as Project Gutenberg transcribed them (data/texts/hymns/LICENSE)",
+       "data/texts/hymns/LICENSE": "fixed: the record of the editions above",
+       "data/texts/orthodox/LICENSE": "fixed: the record of the editions above",
        "data/pdtexts/LICENSE": "fixed: the record of the editions above",
        "data/texts/LICENSE": "fixed: the record of the editions above",
        "data/works/LICENSE": "fixed: the record of the editions above",
@@ -809,7 +809,7 @@
            "texts"
          ]
        },
-       "data/orthodox/*.json": {
+       "data/texts/orthodox/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
@@ -823,7 +823,7 @@
          "licence": "each file names its edition and licence",
          "fields": []
        },
-       "data/fathers/*.json": {
+       "data/texts/fathers/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
@@ -861,7 +861,7 @@
            "chapters"
          ]
        },
-       "data/hymns/*.json": {
+       "data/texts/hymns/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
@@ -921,22 +921,22 @@
      "limits": "one card per source",
      "because": "world",
      "uses": [
-       "data/hadith/*/*.json",
-       "data/hadith/LICENSE",
-       "data/hadith/index.json"
+       "data/texts/hadith/*/*.json",
+       "data/texts/hadith/LICENSE",
+       "data/texts/hadith/index.json"
      ],
      "says": "The six books of hadith in the original Arabic.",
-     "source": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/hadith/LICENSE",
+     "source": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/texts/hadith/LICENSE",
      "licence": "The Unlicense (texts public domain by age)",
      "data": {
-       "data/hadith/*/*.json": "fixed: a published edition never changes",
-       "data/hadith/LICENSE": "fixed: the record of the editions above",
-       "data/hadith/index.json": "fixed: the contents of the edition above"
+       "data/texts/hadith/*/*.json": "fixed: a published edition never changes",
+       "data/texts/hadith/LICENSE": "fixed: the record of the editions above",
+       "data/texts/hadith/index.json": "fixed: the contents of the edition above"
      },
      "gen": {
-       "data/hadith/*/*.json": {
+       "data/texts/hadith/*/*.json": {
          "shape": "edition",
-         "where": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/hadith/LICENSE",
+         "where": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/texts/hadith/LICENSE",
          "because": "world:hadith",
          "licence": "The Unlicense (texts public domain by age)",
          "fields": [
@@ -953,20 +953,20 @@
      "limits": "one card per source",
      "because": "world",
      "uses": [
-       "data/quran/*.json",
-       "data/quran/LICENSE"
+       "data/texts/quran/*.json",
+       "data/texts/quran/LICENSE"
      ],
      "says": "The Quran in Arabic, with Pickthall's English (1930).",
-     "source": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/quran/LICENSE",
+     "source": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/texts/quran/LICENSE",
      "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
      "data": {
-       "data/quran/*.json": "fixed: Tanzil allows only verbatim copies, so the text never changes here",
-       "data/quran/LICENSE": "fixed: the record of the editions above"
+       "data/texts/quran/*.json": "fixed: Tanzil allows only verbatim copies, so the text never changes here",
+       "data/texts/quran/LICENSE": "fixed: the record of the editions above"
      },
      "gen": {
-       "data/quran/*.json": {
+       "data/texts/quran/*.json": {
          "shape": "edition",
-         "where": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/quran/LICENSE",
+         "where": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/texts/quran/LICENSE",
          "because": "world:tanzil",
          "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
          "fields": []
@@ -979,22 +979,22 @@
      "limits": "one card per source",
      "because": "world",
      "uses": [
-       "data/talmud/*/*.json",
-       "data/talmud/LICENSE",
-       "data/talmud/index.json"
+       "data/texts/talmud/*/*.json",
+       "data/texts/talmud/LICENSE",
+       "data/texts/talmud/index.json"
      ],
      "says": "The Babylonian Talmud, Vilna edition: Gemara, Mishnah, Rashi and Tosafot.",
-     "source": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/talmud/LICENSE",
+     "source": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/texts/talmud/LICENSE",
      "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
      "data": {
-       "data/talmud/*/*.json": "fixed: a published edition never changes",
-       "data/talmud/LICENSE": "fixed: the record of the editions above",
-       "data/talmud/index.json": "fixed: the contents of the edition above"
+       "data/texts/talmud/*/*.json": "fixed: a published edition never changes",
+       "data/texts/talmud/LICENSE": "fixed: the record of the editions above",
+       "data/texts/talmud/index.json": "fixed: the contents of the edition above"
      },
      "gen": {
-       "data/talmud/*/*.json": {
+       "data/texts/talmud/*/*.json": {
          "shape": "edition",
-         "where": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/talmud/LICENSE",
+         "where": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/texts/talmud/LICENSE",
          "because": "world:sefaria",
          "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
          "fields": [
