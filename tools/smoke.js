@@ -119,21 +119,19 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   if (!(await pick(kid, 'Learn'))) bad.push('signed in: no Learn choice');
   const words = () => kid.evaluate(() => { learnRows_().forEach(x => { const w = learnWire_(x); if (w) LEARN.words[w] = { html: '<p>Made-up question words</p>', answer: 'A' }; }); LEARN.flying.clear(); paint(); });
   await kid.waitForTimeout(800);
-  for (let i = 0; i < 12 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff [data-do="answer-clear"]')))); i++) {
+  for (let i = 0; i < 12 && (await words(), !(await kid.evaluate(() => !!document.querySelector('#s-stuff textarea.ans-box')))); i++) {
     await kid.evaluate(() => { const b = [...document.querySelectorAll('#s-stuff [data-do="filter"]')].filter(b => !/·/.test(b.textContent) && !b.dataset.any); const ix = LEARN.index || {}, sliced = x => (ix.at || {})[x.paper_id] != null && !(ix.gen || {})[x.paper_id]; /* a choice that keeps a paper whose questions are in a slice. */ const leads = btn => kept_(learnRows_()).some(x => sliced(x) && facetOwn_(facetDef_(btn.dataset.f), x).some(w => spellKey_(w) === spellKey_(btn.dataset.v))); const b2 = ['Answer', 'Maths'].map(t => b.find(x => x.textContent.trim() === t)).find(Boolean) || b.find(leads) || b[0]; if (b2) b2.click(); });
     await kid.waitForTimeout(800); await words(); await kid.waitForTimeout(300); }
-  const q = await kid.evaluate(() => (document.querySelector('#s-stuff [data-do="answer-clear"]') || { dataset: {} }).dataset.item || '');
-  if (q !== 'answer') bad.push('Learn: no question painted with the item pill (data-item="answer"), got ' + JSON.stringify(q));
+  if (!(await kid.evaluate(() => !!document.querySelector('#s-stuff textarea.ans-box')))) bad.push('Learn: no question painted with its typed answer pill');
   /* THE QUESTION IS DRAWN WHOLE, INLINE (owner, 4 Dec: "add the questions back"): its words and its typed answer pill, nothing to open. */
-  const whole = await kid.evaluate(() => { const c = (document.querySelector('#s-stuff [data-do="answer-clear"]') || document.body).closest('.card') || document.body;
+  const whole = await kid.evaluate(() => { const c = (document.querySelector('#s-stuff textarea.ans-box') || document.body).closest('.card') || document.body;
     return { words: /Made-up question words/.test(c.textContent), box: !!c.querySelector('textarea.ans-box') }; });
   if (!whole.words) bad.push('Learn: the question card does not show its words');
   if (!whole.box) bad.push('Learn: the question card has no typed answer pill');
-  /* MATHS SIGNS AND THE NUMBER KEYPAD (owner, 4 Dec): √ put in at the cursor; a question whose key is a number opens inputmode="decimal". */
-  const aid = await kid.evaluate(() => { const c = (document.querySelector('#s-stuff [data-do="answer-clear"]') || document.body).closest('.card') || document.body, box = c.querySelector('textarea.ans-box'), r = c.querySelector('[data-do="ins"][data-s="\u221a"]');
-    if (box) { box.value = 'ab'; box.setSelectionRange(1, 1); } if (r) r.click(); const x = learnRows_().find(x => learnAsk_(x) && /math/i.test(x.subject || ''));
-    const num = x ? learnMathsAid_(Object.assign({}, x, { [learnAsk_(x).key]: '12.5' }), 't').attrs.inputmode : ''; return { v: box ? box.value : '', num }; });
-  if (aid.v !== 'a\u221ab') bad.push('Learn: the \u221a pill did not put \u221a at the cursor: ' + JSON.stringify(aid.v));
+  /* NO SIGN PILLS, NO CLEAR PILL (owner, 5 Dec); a question whose key is a number opens inputmode="decimal". */
+  const aid = await kid.evaluate(() => { const x = learnRows_().find(x => learnAsk_(x) && /math/i.test(x.subject || ''));
+    const num = x ? learnMathsAid_(Object.assign({}, x, { [learnAsk_(x).key]: '12.5' })).attrs.inputmode : ''; return { extra: !!document.querySelector('#s-stuff [data-do="ins"], #s-stuff [data-do="answer-clear"]'), num }; });
+  if (aid.extra) bad.push('Learn: a sign or clear pill is still drawn under a question');
   if (aid.num !== 'decimal') bad.push('Learn: a number answer does not open the decimal keypad: ' + JSON.stringify(aid.num));
   bad.push(...kid.errors.map(e => 'signed in, page error: ' + e));
   await kid.close(); await SB.closeAll();
