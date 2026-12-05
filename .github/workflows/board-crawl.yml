@@ -24,7 +24,7 @@ jobs:
           path: .cache/papers
           key: papers-none
           restore-keys: papers-
-      - run: node tools/gen.js 'data/settings/curriculum/*/crawled.json'
+      - run: node tools/content.js gen 'data/settings/curriculum/*/crawled.json'
       - uses: actions/upload-artifact@v4
         with:
           name: crawled

@@ -1,6 +1,6 @@
 # PAST PAPERS, MADE BY THE MACHINE AND PUT IN THE LEDGER BY THEMSELVES (L11, owner 30 Nov: nothing waits on a person).
 # Weekly, and whenever the parser or the found papers change: every public paper we hold questions on is read with its mark scheme
-# (tools/gen.js data/machine/cards.json -- --words, shape paper-pdfs; PDFs cached between runs); each paper that comes through whole goes, as question words under the ids
+# (tools/content.js gen data/machine/cards.json -- --words, shape paper-pdfs; PDFs cached between runs); each paper that comes through whole goes, as question words under the ids
 # we already hold, to the backend's machine door (backend/library-machine.gs), which checks and imports them through the one importer.
 # A crawled paper no row holds yet gets new cards (ids by the one scheme, numbers and marks only), sent with its words to the Ledger, their
 # source; the deploy (pages.yml) reads them back and builds them into the site (tools/machine-cards.js), so a new paper reaches the site by itself.
@@ -48,11 +48,11 @@ jobs:
           node tools/machine-cards.js
       - name: Show the shape of some papers
         if: inputs.shape != ''
-        run: node tools/gen.js data/machine/cards.json -- --shape ${{ inputs.shape }}
+        run: node tools/content.js gen data/machine/cards.json -- --shape ${{ inputs.shape }}
       - name: Read the papers
         if: inputs.shape == ''
         timeout-minutes: 75   # a backstop only: the reader stops itself at 55 minutes and exits cleanly, so nothing writes while the cache is saved
-        run: node tools/gen.js data/machine/cards.json -- --words --budget 55 --pack "$RUNNER_TEMP/packs"
+        run: node tools/content.js gen data/machine/cards.json -- --words --budget 55 --pack "$RUNNER_TEMP/packs"
       - name: Put them in the Ledger
         if: inputs.shape == ''
         timeout-minutes: 50
