@@ -19,6 +19,15 @@ function faults(plant) {
   const its = mk([{ id: 'P1', first: 'Ann', dob: '2012-02-29' }, { id: 'P2', first: 'Bo', dob: '2000-05-06' }, { id: 'P3', first: 'Cy', dob: '2000-01-01' }], '2026-12-05');
   const t = its.map(x => x.title).join(' | ');
   if (t !== "Ann's birthday (15) | Bo's birthday") out.push('titles and ages: ' + t);
+  /* WHOSE (owner, 5 Dec): the owner sees a made-up tutor with no family link, a child and a parent he teaches, and his links; another viewer
+     only their own links; nobody themselves. */
+  const who = (plant && plant.who) || $('birthdayPeoplePure_');
+  const rows = [{ person_id: 'O', role: 'admin' }, { person_id: 'T', role: 'tutor' }, { person_id: 'K', role: 'student' },
+    { person_id: 'C', role: 'client' }, { person_id: 'X', role: 'contact' }, { person_id: 'Y', role: 'contact' }];
+  const links = [{ parent_id: 'O', child_id: 'X' }, { parent_id: 'C', child_id: 'K' }];
+  const ids = (me, o) => who(rows, links, { person_id: me }, o).map(r => r.person_id).sort().join(',');
+  if (ids('O', true) !== 'C,K,T,X') out.push('the owner sees: ' + ids('O', true) + ' (want C,K,T,X: the tutor with no link too)');
+  if (ids('C', false) !== 'K') out.push('another viewer sees: ' + ids('C', false) + ' (want K, their link only)');
   const sort = $('tickSort_'), now = '2027-03-01 09:00', g = sort(its, now, []), dayBefore = sort(its, '2027-02-28 09:00', []);
   if (g.open.indexOf(0) < 0) out.push('not shown on the day (1 March in a common year)');
   if (dayBefore.open.concat(dayBefore.later).length) out.push('shown before the day');
@@ -29,6 +38,7 @@ module.exports = {
   fail: 'a birthday is not on its day every year',
   pass: 'birthdays yearly, 29 February on 1 March, an age only from a real year',
   breaks: [{ what: 'yearly read as once', occur: (it, a, b) => B.$('tickOccur_')(Object.assign({}, it, { rrule: '' }), a, b) },
+    { what: 'owner by links only', who: (r, l, m) => B.$('birthdayPeoplePure_')(r, l, m, false) },
     { what: 'placeholder year aged', items: (p, d) => B.$('birthdayItemsPure_')(p.map(x => Object.assign({}, x, { dob: x.dob.replace(/^2000-05/, '2001-05') })), d) }],
 };
 if (require.main === module) {
