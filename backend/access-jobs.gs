@@ -176,12 +176,12 @@ const MIGRATIONS = [
     change: () => rolesWordsJob_(rolesWordsTodo_) },
   /* THE CARER'S WORD (owner, 3 Dec): role cells written "look after" become "carer" (backup tab first; a re-run a no-op). */
   { id: 'roles-carer-3dec',
-    proof: () => { const n = rolesCarerTodo_().length; return n ? n + ' role cell(s) still read "look after"' : ''; },
+    proof: () => { const n = rolesParentTodo_().length; return n ? n + ' role cell(s) still read "look after"' : ''; },
     backups: ['backup_people_role_carer_3dec'],
     retry: true,
     /* because: persons */
     what: 'every role cell reading "look after" written "carer", the old cells kept in backup_people_role_carer_3dec first',
-    change: () => rolesWordsJob_(rolesCarerTodo_) },
+    change: () => rolesWordsJob_(rolesParentTodo_) },
   /* A BOOKING IS BOOKED AT ONCE (owner, 3 Dec): old booking moves become Book or Cancel, booked jobs active (backup tab first; a re-run a no-op). */
   { id: 'book-at-once-3dec',
     proof: () => proofBookAtOnce_(),

@@ -4,4 +4,4 @@ const rolesWordsTodo_ = () => read(TAB.people).rows.filter(r => S(r.role).split(
 /* a migrate_ job over the rows `todo` gives: each role cell as roleCell_ writes it. */
 const rolesWordsJob_ = todo => ({ tab: TAB.people, from: () => todo(), to: r => ({ role: roleCell_(rolesOf(r)) }), said: l => l.length + ' role cell(s) written in the facts\' words' });
 /* THE CARER'S WORD (owner, 3 Dec): a role cell the job above wrote as "look after" (no name) rewritten "carer", the old cell kept first. */
-const rolesCarerTodo_ = () => read(TAB.people).rows.filter(r => S(r.role).split(/[,\n]/).map(x => norm(x)).some(x => ROLE_WORD_WAS_[x] && !ROLE_BY_WORD_[x]));
+const rolesParentTodo_ = () => read(TAB.people).rows.filter(r => S(r.role).split(/[,\n]/).map(x => norm(x)).some(x => ROLE_WORD_WAS_[x] && !ROLE_BY_WORD_[x]));
