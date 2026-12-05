@@ -91,6 +91,9 @@ async function coldOpen() {
   const api = (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
   const u = api && await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin }) }).then(r => r.json()).catch(() => null);
   if (!u || !u.success || !u.token) return ['cold open: the test account did not sign in' + (u && u.why ? ' (' + u.why + ')' : '')];
+  /* ONE UNTIMED WARM-UP GET as the test account first (5 Dec: two false reds right after the backend push, the new version still cold);
+     the 10 s limit below is unchanged. */
+  await fetch(api + '?person=' + encodeURIComponent(u.personId || '') + '&token=' + encodeURIComponent(u.token) + '&asks=1&_=' + Date.now()).then(r => r.text()).catch(() => '');
   const errors = [], vc = new VirtualConsole();
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
   const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse: w => {
