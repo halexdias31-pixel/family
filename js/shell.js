@@ -125,7 +125,7 @@ const anySayAll_ = field => anySay_(field) + ' · ' + sayRaw_({ w: 'doesnt-matte
 let DONE_KEPT_ = null; /* what the path keeps, once a paint (one pass, not one per pill). because: persons (noticing takes time) */
 const doneUnder_ = (all, f, v) => { if (typeof learnWire_ !== 'function' || f.field === 'kindLabel' || !Object.keys(LEARN.tried).length) return false; const k = spellKey_(v);
   if (!DONE_KEPT_ || DONE_KEPT_.all !== all || DONE_KEPT_.at !== JSON.stringify(STUFF.filters)) DONE_KEPT_ = { all, at: JSON.stringify(STUFF.filters), xs: kept_(all) };
-  const xs = DONE_KEPT_.xs.filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && LEARN.tried[learnWire_(x)]); };
+  const xs = DONE_KEPT_.xs.filter(x => facetOwn_(f, x).some(w => spellKey_(w) === k)); return xs.length > 0 && xs.every(x => learnAsk_(x) && learnDone_(x, learnWire_(x)) >= 1); };
 const filterPill_ = (all, f, v) => pill_('choice', { do: 'filter', data: { f: f.field, v }, on: doneUnder_(all, f, v), text: partName_(f, v) || chipName_(all, f, v) });
 /* A NUMBERED PART AS THE PAPER PRINTS IT (1.1's part is .1, the paper's own numbering), never a second "1" beside its question. because: should.word */
 const partName_ = (f, v) => (f.field === 'qPart' && /^\d+$/.test(String(v)) ? '.' + v
@@ -190,7 +190,7 @@ const card_ = (x, same, bare) => { const pics = cardPics_(x).filter(p => cardWor
      answer, or the pill that says it is done). because: site.form */
   const P = cardParts_(x, pics);
   const TR = LEARN.tried[learnKeyOf_(x)]; /* filled only when right (owner, 4 Dec: 0 of 3 showed filled). because: should.true */
-  return pill_('card', { on: TR && (learnAsk_(x) ? learnFull_(x, TR, TR.ok) : true) ? true : null, join: '', html: [bare ? '' : pill_('line', { html: h }),
+  return pill_('card', { on: TR ? donePressed_(learnDone_(x, learnKeyOf_(x))) : null, join: '', html: [bare ? '' : pill_('line', { html: h }),
     /* ONE PILL PER THING (owner, 4 Dec, like a task list): its words and every filled field, each a line, inside the one pill; DONE FILLS THE WHOLE THING. because: site.form */
     P.words.length || (!bare && rest.length) ? pill_('reading', { join: '', html: P.words.concat(bare ? [] : detailLines_(rest).map(t => pill_('line', { text: t }))) }) : '',
     P.parts, actsPart_(x), P.last, tickDidPill_(x), tickItemPill_(x), itemPills_(x)] }); };

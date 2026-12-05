@@ -124,7 +124,7 @@ function learnSeed_() {
     const given = String((m[t] || {}).answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '', v = (m[t] || {}).verdict;
     if (v === 'back') return; /* taken back by the person (a Docket item's I did it): nothing stands said. because: persons */
     if (v === 'forgot') return; /* an older forget row: asked as new, its earlier rows kept. because: persons */
-    LEARN.tried[t] = { typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, at: +(m[t] || {}).at || 0 }; });
+    LEARN.tried[t] = { typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +(m[t] || {}).at || 0 }; });
 }
 /* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons (a person makes marks with a fingertip) */
 LEARN.strokes = {};
@@ -270,6 +270,10 @@ function learnAnswerPart_(x) {
 const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
   if (C) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
 /* FILLED AND TICKED ONLY WHEN RIGHT (owner, 4 Dec: 0 of 3 showed filled with a tick): every mark got, or right where there are no marks. because: should.true */
+/* HOW MUCH OF AN ITEM IS DONE (owner, 5 Dec), 0 to 1, for every screen: a question's marks got over its marks, else its stored verdict
+   (doneShare_), else a tick or reading just said (1); nothing tried is 0. because: should.once */
+const learnDone_ = (x, t) => { const tr = LEARN.tried[t]; if (!tr) return 0; const G = learnAsk_(x) && learnGot_(x, tr, tr.ok);
+  return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null ? doneShare_(tr.v) : tr.ok === false ? 0 : 1; };
 const learnFull_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? G.got >= G.of && G.of > 0 : ok === true; };
 /* THE OTHER FORMS IT ACCEPTS, SAID: each accept that is not a marking rule and not already the key's. because: should.word */
 const learnAlso_ = (x, A) => { const k = markBare_(x[A.key]), alts = String(x[A.accept] == null ? '' : x[A.accept]).split(A.or).map(a => a.trim())
@@ -365,7 +369,7 @@ function tickReadText_(x) {
 const tickFacet_ = x => { if (!tickListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
   return { part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? sayRaw_({ w: 'dk-from', vars: { at: TICK_CYCLE[n - 1] } }) : sayRaw_({ w: 'dk-any-time' }),
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }),
-    done: sayRaw_({ w: LEARN.tried[learnKeyOf_(x)] ? 'done' : 'dk-to-do' }) }; }; /* because: site.holds+persons (each person's thing, its words and time) */
+    done: sayRaw_({ w: learnDone_(x, learnKeyOf_(x)) >= 1 ? 'done' : 'dk-to-do' }) }; }; /* because: site.holds+persons (each person's thing, its words and time) */
 const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
 /* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js tickFlat_): one, its full text. because: site.form+persons */
 /* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js tickPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
@@ -373,7 +377,7 @@ const tickPills_ = (x, t, items, now) => { const name = tickReadText_(x) || tick
   /* ONE CARD (owner, 4 Dec, the .card of #1429): its title line bold, its details smaller and normal, a lesson's "Join meeting" its last line; the card is the
      tap that says I did it (a link inside opens alone). a task done is the fill alone, never "1 of 1". because: site.form+persons (see clearly only what stands out) */
   const lines = String(name).split('\n'), head = lines.shift() + (LEARN.tried[t] && tickReadText_(x) ? ' · ' + sayRaw_(doneSay_(x, true)) : ''), rest = lines.join('\n').trim();
-  return [pill_('card', { do: 'tick', on: !!LEARN.tried[t], attrs: { role: 'button', tabindex: 0 }, data: { k: t, item: itemAct_(x) },
+  return [pill_('card', { do: 'tick', on: donePressed_(learnDone_(x, t)), attrs: { role: 'button', tabindex: 0 }, data: { k: t, item: itemAct_(x) },
     html: [pill_('line', { text: head }), rest ? pill_('reading', { text: rest }) : '', tickJoinPill_(x)] })]; };
 /* A CARD TAKES ENTER AND SPACE as a button does. because: world:standards */
 document.addEventListener('keydown', e => { const c = e.target; if (c && c.matches && c.matches('.card[data-do="tick"]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });

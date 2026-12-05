@@ -33,7 +33,7 @@ function pill_(is, o) {
   const a = Object.assign({}, d[0] === 'button' ? { type: 'button' } : {}, d[1] || {}, o.attrs || {});
   if (o.do) a['data-do'] = o.do;
   Object.keys(o.data || {}).forEach(k => { a['data-' + k] = o.data[k]; });
-  if (o.on != null) a['aria-pressed'] = String(!!o.on);
+  if (o.on != null) a['aria-pressed'] = o.on === 'mixed' ? 'mixed' : String(!!o.on); /* part done is half (ARIA mixed). because: keeper */
   if (o.label != null) a['aria-label'] = sayRaw_(o.label);
   if (o.hint != null) a.placeholder = sayRaw_(o.hint);
   const at = Object.keys(a).filter(k => a[k] != null && a[k] !== false).map(k => ' ' + k + (a[k] === true ? '' : '="' + esc([].concat(a[k]).join(' ')) + '"')).join('');

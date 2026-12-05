@@ -50,4 +50,4 @@ cite, [lang$="-Latn"] { font-style: italic; }
 #s-stuff > p.chips:has(+ .card) { padding-bottom: var(--near); }
 .card > .words { border: 0; padding: 0; min-height: 0; color: inherit; font-size: smaller; }
 .card > p:first-child, .item { font-weight: bold; }
-.card[aria-pressed="true"] > p:first-child::before, .item[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.card[aria-pressed="true"] > p:first-child::before, .item[aria-pressed="true"]::before, .card[aria-pressed="mixed"] > p:first-child::before, .item[aria-pressed="mixed"]::before { content: "\2713\00a0"; }

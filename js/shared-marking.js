@@ -24,6 +24,17 @@ function verdictOf_(v) {
   if (!m) return null;
   return markResult_(+m[2], +m[3], '', { method: m[1] === 'ai' ? 'ai' : 'rules' });
 }
+/* HOW MUCH IS DONE (owner, 5 Dec: not done, part done, done), the one rule every screen and the backend read: a stored verdict as 0 to 1. A tick,
+   a reading or a prayer said (`sent`) and a right answer are 1; marks are scored over available (1 of 2 is 0.5); taken back, forgotten, wrong or
+   nothing is 0. The done record holds the verdict; this is what it means, said once. because: should.once+keeper */
+function doneShare_(v) {
+  const t = String(v == null ? '' : v);
+  if (t === 'right' || t === 'sent') return 1;
+  const r = verdictOf_(t);
+  return r && r.outOf > 0 ? Math.min(1, r.marks / r.outOf) : 0;
+}
+/* AND HOW IT IS SHOWN: full, half (ARIA's mixed) or empty. */
+const donePressed_ = share => (share >= 1 ? true : share > 0 ? 'mixed' : false);
 /* ---------- MARKING IT § */
 function markNorm_(s) {
   return String(s == null ? '' : s)
