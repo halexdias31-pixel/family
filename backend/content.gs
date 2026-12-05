@@ -13,7 +13,7 @@ function consentUrl_() {
 
 
 function geocodeVenues(force) {
-  const t = read(TAB.venues);
+  const t = placesTab_();
   if (!t.sheet) return { error: text_('msg-no-venues-tab') };
   if (t.headers.indexOf('postcode') < 0) {
     return { error: text_('msg-the-venues-tab-has-no-postcode') };
@@ -53,8 +53,7 @@ function geocodeVenues(force) {
       const got = entry && entry.result;
       /* A postcode the service does not recognise comes back as a null result rather than an error, so it has to be tested for — otherwise a typo writes `undefined` § */
       if (!got || !got.latitude || !got.longitude) { failed.push(S(row.name) + ' — ' + S(row.postcode)); return; }
-      setCell(t, row, 'lat', got.latitude);
-      setCell(t, row, 'lng', got.longitude);
+      placeSet_(t, row, { lat: got.latitude, lng: got.longitude });
       placed++;
     });
   }

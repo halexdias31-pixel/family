@@ -136,7 +136,7 @@ function getBuild_(p, behind, migrated, askedBy_, mark) {
 
 
   const people = read(TAB.people).rows;
-  const placesTab = read(TAB.venues).rows;
+  const placesTab = placesTab_().rows;
   const jobsTab = read(TAB.jobs).rows;
   mark('records');
 

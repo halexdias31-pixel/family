@@ -9,7 +9,7 @@ function onlinePlaceMeet_() {
 }
 /* the venues rows still online by name only: named Online, with no link or a non-address postcode. */
 function onlinePlaceTodo_(rows) {
-  return (rows || read(TAB.venues).rows).filter(r => key(r.name) === key('Online') && (!S(r.link) || S(r.postcode)));
+  return (rows || placesTab_().rows).filter(r => key(r.name) === key('Online') && (!S(r.link) || S(r.postcode)));
 }
 function proofOnlinePlace_() { const n = onlinePlaceTodo_().length; return n ? n + ' venues row(s) online by name, without their link' : ''; }
 const onlinePlaceJob_ = () => ({ tab: TAB.venues, from: t => onlinePlaceTodo_(t.rows), said: l => l.length + ' Online row(s) given their link, no address',

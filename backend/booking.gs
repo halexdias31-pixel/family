@@ -76,7 +76,7 @@ function roomTerms_(room, venue) {
 function spaceOf_(label) {
   const parts = S(label).split('—').map(x => x.trim());
   const at = parts[0], roomName = parts.slice(1).join('—').trim();
-  const venue = read(TAB.venues).rows.find(x => key(x.name) === key(at)) || null;
+  const venue = placesTab_().rows.find(x => key(x.name) === key(at)) || null;
   const room = roomName
     ? (read(TAB.rooms).rows.find(x => key(x.venue) === key(at) && key(x.name) === key(roomName)) || null)
     : null;

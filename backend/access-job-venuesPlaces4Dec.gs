@@ -7,7 +7,7 @@ const venuesKeeper_ = () => { const k = read(TAB.people).rows.find(r => isOwner_
 /* EVERY PLACE THING THE VENUES ROWS SAY: [{ c (cells), was (the place) }]. */
 function venuesWanted_() {
   const who = venuesKeeper_();
-  return read(TAB.venues).rows.filter(v => S(v.name) && S(v.venue_id)).map(v => { const p = venuePlacePure_(v, lessonMeet_); return { c: placeThingPure_(p, who), was: p }; });
+  return placesTab_().rows.filter(v => S(v.name) && S(v.venue_id)).map(v => { const p = venuePlacePure_(v, lessonMeet_); return { c: placeThingPure_(p, who), was: p }; });
 }
 /* '' when every named venues row reads back from its place thing the same; else what differs. */
 function proofVenuesPlaces_() {

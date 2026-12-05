@@ -36,7 +36,7 @@ function proofPlaceLead_() {
 }
 function proofVenuePhotos_() {
   const outside = u => /^https?:\/\//i.test(u) && !/(?:drive|docs)\.google\.com|googleusercontent\.com/i.test(u);
-  const n = (read(TAB.venues).rows || []).filter(r => outside(S(r.photo))).length;
+  const n = (placesTab_().rows || []).filter(r => outside(S(r.photo))).length;
   return n ? n + ' venue photo(s) still point at an outside site' : '';
 }
 /* every PIN hashed, but a number cell of four or more digits, which hashes at its owner's sign-in (hashPins_) */

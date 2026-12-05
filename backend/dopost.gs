@@ -157,7 +157,7 @@ function profileOf_(r) {
            : PHOTO_FIELD.test(f) ? photos.photos
            : JOB_FIELD.test(f) ? jobs.jobs
            : QUAL_FIELD.test(f) ? S(quals[f])
-           : f === 'venues_ok' ? placesFor_(r, read(TAB.venues).rows).join(', ')
+           : f === 'venues_ok' ? placesFor_(r, placesTab_().rows).join(', ')
            : f === 'date_of_birth' ? S(dobIn(dob))
            /* ---------- AND AN EXAM DATE AS `yyyy-mm-dd`, WHICH IS WHAT THE PICKER CAN HOLD § */
            : DATE_COLS.indexOf(f) !== -1 ? isoDate_(r[f])

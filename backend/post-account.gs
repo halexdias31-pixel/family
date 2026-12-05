@@ -187,7 +187,7 @@ function profileBeside_(r, fields, wrote, placeTab, qualsSent, libSent) {
      cells that actually change are written. */
   if (placeTab) {
     placesWrites_(r, fields.venues_ok, placeTab.rows).forEach(w => {
-      wrote.push.apply(wrote, setCells(placeTab, w.row, { tutors_happy_here: w.cell }));
+      wrote.push.apply(wrote, placeSet_(placeTab, w.row, { tutors_happy_here: w.cell }));
     });
   }
   return rowsMoved;
@@ -205,7 +205,7 @@ function profilePre_(P, body, r, v) {
   const sent = re => Object.keys(fields).some(f => re.test(f));
   const HOUR = /^(m|tu|w|th|f|sa|su)\d\d$/;
   const S_ = profileSent_(fields, allowed, sent, HOUR);
-  const placeTab = S_.placesSent ? read(TAB.venues) : null;
+  const placeTab = S_.placesSent ? placesTab_() : null;
   const columnsNo = profileColumnsNo_(has, placeTab, S_.phoneSent, S_.dobSent, S_.photosSent, S_.jobsSent, S_.qualsSent, S_.libSent);
   if (columnsNo) return columnsNo;
   const valueNo = profileValueRefusal_(fields, allowed, S_.dobSent, S_.photosSent);
