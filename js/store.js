@@ -79,10 +79,13 @@ function sessionEnded_() {
 /* ANSWERS APPLY IN ORDER (owner, item 42: Learn's full list was replaced by a short one): each load is tagged; an answer older than the
    last one applied, or one asked for another viewer, is dropped, so a stale or partial reply never overwrites a fuller, newer one. because: should.now (all shown is true now) */
 const LOADS = { asked: 0, applied: 0 };
+const LOAD_WAIT_MS = 30000;
 function load() {
   const tag = ++LOADS.asked, who = USER ? USER.personId || '' : '';
   const q = USER ? '?person=' + encodeURIComponent(USER.personId || '') + '&token=' + encodeURIComponent(USER.token || '') + '&' : '?';
-  const got = (window.BOOT_GET ? window.BOOT_GET.then(r => (r && r.ok ? r.json() : null)).catch(() => null) : get_(API + q + '_=' + Date.now(), { cache: 'no-store' }));
+  /* NEVER WAITING FOR EVER (hotfix 5 Dec: a phone showed only empty card shapes): no answer in LOAD_WAIT_MS is no connection, said so. because: persons (a person notices change) */
+  const got = Promise.race([(window.BOOT_GET ? window.BOOT_GET.then(r => (r && r.ok ? r.json() : null)).catch(() => null) : get_(API + q + '_=' + Date.now(), { cache: 'no-store' })),
+    new Promise(res => setTimeout(() => res(null), LOAD_WAIT_MS))]);
   window.BOOT_GET = null;
   const perms = get_('data/settings/permissions.json' + (window.LOAD ? '?t=' + window.LOAD : ''));
   /* both answers in. because: should.now */
@@ -92,6 +95,7 @@ function load() {
     if (payloadNotMine_(d)) sessionEnded_();
     /* NOT LOADED: the screen as it was, and the pill says "No connection" (no offline copy, owner, Mark 1). (pills) because: site.form */
     if (!d && !STORE.said) STORE.said = { w: 'no-connection' };
+    if (!d) { window.PAYLOAD_IN = true; const sc = document.getElementById('s-stuff'); if (sc) sc.removeAttribute('data-was'); }
     if (!d && Object.keys(DATA).length) { paint(); return; }
     DATA = Object.assign({}, d || {}, { permissions: p ? permissions : DATA.permissions || permissions });
     LOADS.applied = tag; window.PAYLOAD_IN = true;

@@ -74,6 +74,25 @@ async function walk(path, signed) {
   CLOSED++; w.close();
   return out;
 }
+/* SIGNED IN, COLD (hotfix 5 Dec: a phone showed only empty card shapes): the test account signs in by the API (nothing printed), the site is
+   opened cold as them, and after 10 s no card shape may remain and the session must still be theirs. Skipped without the secrets. */
+async function coldOpen() {
+  const api = (/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.exec(fs.readFileSync(path.join(ROOT, 'js/store.js'), 'utf8')) || [])[0];
+  const u = api && await fetch(api, { method: 'POST', body: JSON.stringify({ action: 'verifyLogin', email: TEST.handle, name: TEST.handle, pin: TEST.pin }) }).then(r => r.json()).catch(() => null);
+  if (!u || !u.success || !u.token) return ['cold open: the test account did not sign in' + (u && u.why ? ' (' + u.why + ')' : '')];
+  const errors = [], vc = new VirtualConsole();
+  vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
+  const dom = await JSDOM.fromURL(SITE + '?_=' + Date.now(), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, virtualConsole: vc, beforeParse: w => {
+    w.fetch = (x, o) => fetch(new URL(x, w.location.href), o); w.localStorage.setItem('familyUser', JSON.stringify(u)); } });
+  const w = dom.window;
+  w.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
+  await wait(10000);
+  const s = w.document.getElementById('s-stuff'), ghosts = s ? s.querySelectorAll('article[aria-busy]').length : 0;
+  const out = [].concat(errors.map(e => 'cold open page error: ' + e), ghosts ? ['cold open: ' + ghosts + ' empty card shape(s) still shown after 10 s'] : [],
+    !w.localStorage.getItem('familyUser') ? ['cold open: the session ended'] : []);
+  CLOSED++; w.close();
+  return out;
+}
 (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
   const bad = [await served()].filter(Boolean);
@@ -81,6 +100,7 @@ async function walk(path, signed) {
      so, when the secrets are absent). */
   if (!bad.length) for (const p of [[], ['Guest', 'Learn', 'Maths']]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
+  if (!bad.length && both) bad.push(...await coldOpen());
   if (!bad.length && both) for (const p of [['Docket'], ['Learn'], ['Learn', 'Maths']]) bad.push(...await walk(p, true));
   if (!both) console.log('live-check: signed-in Docket and Learn skipped (no TEST_HANDLE / TEST_PIN)');
   bad.forEach(b => console.error('live-check: ' + b));

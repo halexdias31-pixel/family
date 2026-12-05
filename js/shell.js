@@ -302,7 +302,11 @@ const GHOST_ = new Array(5).join('<article class="card" aria-busy="true">\u00a0<
    (store.js saveUser_). because: persons (shown only to them) */
 let LAST_T_ = 0;
 const lastKeep_ = html => { if (!USER || !window.PAYLOAD_IN) return; clearTimeout(LAST_T_); LAST_T_ = setTimeout(() => { try {
-  if (html.length < 1500000) localStorage.setItem('familyLast', JSON.stringify({ p: USER.personId || '', h: location.hash, html })); } catch (e) { /* no storage: this visit only */ } }, 300); };
+  /* BY ADDRESS, the home's kept beside the last (hotfix 5 Dec): a home-screen app opens at its start address, never the last one left. */
+  if (html.length >= 750000) return; let l = null; try { l = JSON.parse(localStorage.getItem('familyLast') || 'null'); } catch (e) { /* none */ }
+  const p = USER.personId || '', was = l && l.p === p && l.s && typeof l.s === 'object' ? l.s : {}, keep = { [location.hash]: html };
+  if (location.hash && was['']) keep[''] = was[''];
+  localStorage.setItem('familyLast', JSON.stringify({ p, s: keep })); } catch (e) { /* no storage: this visit only */ } }, 300); };
 const MARK_ = () => pill_('mark', { on: true, text: '@f.' }); /* ONE FONT (owner, 4 Dec): the root pill is words in the one font, as every pill; mark.svg is only the icons. because: site.form */ /* filled, as every path pill (owner, 4 Dec). because: site.form *//* EACH READS BEST IN THEIR OWN LANGUAGE (owner, 3 Dec: in his settings, not on every screen): a person's language is a fact about them, */
 /* A CARER LETS A CHILD SEE ONLY WHAT IS CHOSEN (persons: a child chooses within what those who look after them allow): with Find's choices
    made, each of their children (payload `family`, relation child) is a chip that keeps those choices as the child's limits; a child with

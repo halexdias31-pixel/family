@@ -233,9 +233,10 @@
   (function () {
     var s = document.getElementById('s-stuff'), u = null, l = null;
     try { u = JSON.parse(localStorage.getItem('familyUser') || 'null'); l = JSON.parse(localStorage.getItem('familyLast') || 'null'); } catch (e) {}
-    if (u && l && l.p === (u.personId || '') && l.h === location.hash && l.html) { s.innerHTML = l.html; s.setAttribute('data-was', '1'); var m = document.querySelector('#topbar .logo'); if (m) m.hidden = true; return; }
+    var h = u && l && l.p === (u.personId || '') && l.s ? l.s[location.hash] : '';
+    if (h) { s.innerHTML = h; s.setAttribute('data-was', '1'); var m = document.querySelector('#topbar .logo'); if (m) m.hidden = true; return; }
+    /* not `data-was`: shapes are no screen to keep, so the path, its pills and the wait pill are drawn over them at once (hotfix 5 Dec). */
     s.innerHTML = new Array(5).join('<article class="card" aria-busy="true">\u00a0</article>');
-    s.setAttribute('data-was', '1');
   })();
 </script>
 
