@@ -45,7 +45,7 @@ function relRoles_(rel) {
 /* THE ONE SET RULE (owner, 3 Dec; fact `should`): a person sees a thing only if they are in its set. `about`: the ids the thing is about or
    made by; `reach`: the viewer's relations as { id: [relation, ...] } (reachOf_), each named by its kind's see word: `self`, `family` (a
    carer of a child), `staff` (a teacher of one they teach); `via`: the see words the thing's set takes in. The keeper is in every set
-   (answering for the site), said by the caller once. One check for every relation, both sides (tools/checks/one-set.js). because: should.private */
+   (answering for the site), said by the caller once. One check for every relation, both sides (tools/checks/one-set.json). because: should.private */
 function reachOf_(self, cares, teaches) {
   const r = {}, put = (ids, how) => [].concat(ids || []).map(String).forEach(id => { if (id && (r[id] = r[id] || []).indexOf(how) === -1) r[id].push(how); });
   put(self, 'self'); put(cares, 'family'); put(teaches, 'staff');
@@ -184,7 +184,7 @@ const TAB = {
      few words to find a photograph by — see SCHEMA.facts. */
   posts: 'posts', post_votes: 'post_votes',
   post_reactions: 'post_reactions', post_comments: 'post_comments',
-  /* Phone notifications (492) — see SCHEMA.push_tokens and push.gs. */
+  /* Phone notifications (492): switched off (owner, Mark 1); the rows stay stored. */
   push_tokens: 'push_tokens',
   family: 'family',
   /* THE LIBRARY'S PRIVATE HALF (397) — read a row at a time by `libContent_`, never through `read()`: see LIB_FILES. */
@@ -282,12 +282,6 @@ const RULES_MAX = 8000;
 const WORDS_KEY = 'words';
 const WORDS_PIECE_MAX = 300;
 const WORDS_MAX = 40000;
-/* NOTES FOR CLAUDE (484): the plain-text file a session reads by exact title, in the library imports folder, and the longest note. */
-const CLAUDE_NOTES_FILE = 'Notes for Claude';
-/* THE IDS A SESSION HAS ADDRESSED (498), ids only, appended by Claude and read on an admin's open. */
-const CLAUDE_NOTES_DONE_FILE ='data/notes-done.json';
-/* VIRTUALLY UNLIMITED (562, owner note 119): a sheet cell holds 50,000 characters, so the note stops just short of it. */
-const CLAUDE_NOTE_MAX = 40000;
 /* THE MOST CHARACTERS ONE SCRIPT PROPERTY SURELY HOLDS: its byte cap over the most UTF-8 bytes a UTF-16 unit takes (RFC 3629). because: world:standards */
 const PROP_CHARS = Math.floor(SHARED_SETTINGS.safety.google.propertyValueBytes / 3);
 
@@ -366,7 +360,6 @@ const VIDEO_FOLDER_NAME = 'Tutor videos';
 /* AND THE EXTRA PHOTOS' FOLDER, the same way: a Script Property made on the first upload; 5 MB caps a 1200px JPEG generously. */
 const PHOTO_FOLDER_PROP = 'TUTOR_PHOTOS_FOLDER';
 const PHOTO_FOLDER_NAME = 'Tutor photos';
-const PHOTO_FILE_MAX_BYTES = 5 * 1024 * 1024;
 /* `_received`, `_teach` AND `_spec` ARE THE THREE THE ITEM GREW, and they replace two pages. § */
 const QUAL_FIELD = /^quals$/;
 
@@ -415,12 +408,7 @@ const LISTED_PENDING = 'PENDING';
 const POSTS_FOLDER = '1piJQHYQ2h3I_f3ullEmDcNn_RGti4VVw';
 
 
-/* ---------- HOW MANY SUBMISSIONS ONE `submitAnswer` MAY CARRY § */
-/* ---------- PHOTOS OF THE WORKING (501): three pages, each shrunk on the phone to about 500 KB (base64 is 4/3 of that, and some room) */
-const WORKING_PHOTOS_MAX = 3, WORKING_PHOTO_CHARS = 760000, WORKING_ROWS_MAX = 10;
 const WORKING_LINK = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]{10,})\/view$/;
-/* THE ANSWER A ROW HOLDS WHEN NOTHING WAS TYPED -- the column is never blank. */
-const WORKING_ANSWER = '(photo of working)';
 /* THE WHOLE VOCABULARY OF `submissions.verdict`: § */
 /* AN OLD ROW'S FEEDBACK, cut to this when read (nothing writes it now: only code marks, owner 4 Dec). */
 const SUBMISSION_FEEDBACK_MAX = 2000;
@@ -440,12 +428,6 @@ const ATTEMPT_LABEL_MAX = 120;
 /* AND A QUESTION'S WORDS — SCHEMA.submissions. § */
 const ATTEMPT_WORDS_MAX = 1200;
 
-/* ---------- A REPORTED QUESTION (395): the reasons a child can choose, by the id the phone sends; the sheet keeps the words. */
-/* WHAT CAN BE REPORTED: any card kind or widget — a lower-case word, as the phone's `x.kind`. */
-const REPORT_KIND_RE = /^[a-z]{2,20}$/;
-const REPORT_FIELD_MAX = 120;
-/* THE OPEN ONES AN ADMIN IS SENT AT ONCE, newest first; the count is of all of them. */
-const REPORTS_LIST_MAX = 100;
 
 /* ---------- APPLYING TO TEACH (400) ---------- */
 const APPLICATION_STATUSES = KIND_PAGES.application.groups.statuses;
@@ -453,11 +435,6 @@ const APPLICATION_STATUSES = KIND_PAGES.application.groups.statuses;
 const APPLICATION_OPEN = KIND_PAGES.application.groups.open;
 /* THE MONEY ON A LESSON a viewer may be refused (booking.gs lessonForViewerPure_): kinds-cells/lessons.json groups.money. */
 const LESSON_MONEY = KIND_PAGES.lessons.groups.money;
-const APPLICATION_FIELD_MAX = 120;
-const APPLICATION_TEXT_MAX = 1500;
-/* AN APPLICATION'S DOCUMENT PHOTOS, each a data URL (8MB is far over a 1200px JPEG); at most three of qualifications. */
-const APPLY_DOC_MAX = 8 * 1048576;
-const APPLY_QUAL_DOCS_MAX = 3;
 
 /* ---------- HOW MUCH OF AN ANSWER THE SHEET KEEPS — SCHEMA.answers AND SCHEMA.submissions § */
 const ANSWER_TEXT_MAX = SHARED_SETTINGS.limits.cellMax;
@@ -468,8 +445,6 @@ const DIGEST_TZ = SHARED_SETTINGS.tz;
 const DIGEST_RUN = 'weeklyDigestRun';
 /* `DIGEST_BOOKED`: the hour `installWeeklyDigest` booked the email at, kept in Script Properties. § */
 const DIGEST_BOOKED = 'DIGEST_BOOKED_HOUR';
-/* ---------- WHERE THE EMAIL FINDS EACH QUESTION: THE SITE'S OWN COPY OF THE LIBRARY § */
-const DIGEST_LIBRARY_PATH = 'data/questions.json';
 /* THE SHAPE OF A LIBRARY KEY: § */
 const DIGEST_KEY_SHAPE = /^[a-z]{1,4}:[A-Za-z0-9][A-Za-z0-9()_-]{0,100}$/;
 
@@ -494,7 +469,6 @@ const BRAND_NAME = '@family.';
 
 /* ---------- THE SHEET'S WORDS AND THE APP'S WORDS § */
 const ROLE_TO_APP = Object.fromEntries(ROLE_IDS.filter(r => ROLES_.ids[r].app).map(r => [r, ROLES_.ids[r].app]));
-const ROLE_FROM_APP = Object.fromEntries(ROLE_IDS.filter(r => ROLES_.ids[r].app).map(r => [ROLES_.ids[r].app, r]));
 
 /* ---------- THE FOUR FIELDS THAT ARE THE QUOTE § */
 /* THE PROFILE FIELD GROUPS ARE kinds/person.json `groups` (KIND_PAGES, cards-gen.gs); none is typed here. because: word:derive (least work: a copy is work that helps nobody) */

@@ -53,11 +53,6 @@ function titlesOf(row) {
   return rolesOf(row).map(x => ROLE_TITLES[x]).filter(Boolean);
 }
 
-/* ---------- THE THREE SELF-CHOSEN ROLES, AS THE WIDGET SEES THEM § */
-function selfRolesOf_(row) {
-  const held = rolesOf(row).map(roleWord_);
-  return SELF_ROLES.filter(x => held.indexOf(x) !== -1);
-}
 
 /* A TUTOR WHO TICKED THE BOX AND HAS NOT BEEN SAID YES TO — see `LISTED_PENDING`. An admin is never
    pending: they are the person who says yes, so their own tick is its own approval. */
@@ -86,24 +81,6 @@ function actingRole_(row) {
   return ROLE_IDS.find(x => r.indexOf(x) !== -1) || ROLES_.default;
 }
 
-/* ---------- THE SESSIONS SOMEBODY IS STILL SITTING IN AS A TUTOR, OR AS A CLIENT § */
-/* because: should.once (the site derives all that follows from the facts: only sessions still running) */
-function liveSeatsAs_(row, role) {
-  const name = key(personDisplayName(row));
-  if (!name) return [];
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const out = [];
-  read(TAB.jobs).rows.forEach(j => {
-    const id = S(j.job_id) || String(j._row);
-    if (!id || norm(j.status) === 'ended') return;
-    const dates = sessionDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
-    if (dates.length && dates[dates.length - 1] < today) return;
-    if (jobStatusOf(id) === 'cancelled') return;
-    const seat = participantsOf(id).find(p => key(p.name) === name && p.seat === role);
-    if (seat) out.push(id);
-  });
-  return out;
-}
 
 /* Find a person by ID FIRST, then by name. § */
 function findPerson(nameOrId, altId) {
@@ -578,10 +555,6 @@ function ensurePersonIds_() {
   return added;
 }
 
-function isAdminPerson(name) {
-  const p = findPerson(name);
-  return !!p && whoMay_(p, 'admin');
-}
 
 /* `childrenOf` read the `children` cell and nothing else. It is above, reading the family tab
    first — see the note there on why two sources became one. */
@@ -1224,9 +1197,9 @@ function alert_(person, kind, msg) {
 }
 /* ---------- THE CHANNEL: HOW AN ALERT REACHES A PERSON, EMAIL OR PUSH: `channel_` (person, kind, msg) (17 Nov), called by alert_ alone ----------
    1. the kind, from `NOTIFY_KINDS` — an `always` kind is sent whatever the prefs say (a PIN, a link, a warning);
-   2. the person's prefs — `wants_` for email (a parent's blank is no), the push card's `off` for push (in `pushTo_`);
+   2. the person's prefs — `wants_` for email (a parent's blank is no), (no push, owner Mark 1);
    3. the mail quota, read here and nowhere else (`mailQuota_`);
-   4. the channel: `msg.push` {title, body, link} goes by `pushTo_`; `msg.email` (email.gs) or `msg.subject` by `mailOut_`.
+   4. the channel: `msg.email` (email.gs) or `msg.subject` by `mailOut_`.
    `person` is a row or a name; null only for an `always` kind sent to `msg.to`, an address nobody owns yet.
    `msg.to` overrides the person's address (only `always` kinds may name one); `msg.need` is how many
    emails of quota it takes (default one per address); `msg.reserve` is held back (the Sunday run's).
@@ -1244,10 +1217,8 @@ function channel_(person, kind, msg) {
   if (msg.email) { const m = emailOf_(msg.email); msg = Object.assign({}, msg, { subject: m.subject, body: m.body, htmlBody: m.htmlBody }); delete msg.email; }
   /* ONE CHANNEL, THE PERSON'S OWN (owner, 3 Dec; `channel` on their record, blank: push once they have it, else email): a kind they
      may turn off goes by that one channel only; an `always` kind (access, security, family, booked) goes by email at every time as well as by its channel. because: should.now+persons */
-  const chose = S(p && p.channel);
-  if (msg.push && chose !== 'email') out.push = pushTo_(p || S(person), S(kind), msg.push.title, msg.push.body, msg.push.link);
+  /* NO PUSH (owner, Mark 1): every alert goes by email. */
   if (!msg.subject) return out;
-  if (!K.always && (chose === 'push' || (!chose && out.push > 0))) { out.why = 'channel'; return out; }
   const to = (K.always && msg.to) ? S(msg.to) : S(p && p.email);
   if (!to) { out.why = 'no-address'; return out; }
   /* NOT TO AN ADDRESS NOBODY CONFIRMED (`addressPending_`) — unless an `always` mail names its own address, as a confirming link must. */

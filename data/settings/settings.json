@@ -11,8 +11,12 @@
  "schoolYear": {"_about":"A CHILD'S SCHOOL YEAR IS DERIVED, NEVER TYPED (owner queue 29 Nov): from date of birth and the country's cut-off. Year N in the school year starting on the cut-off in year Y holds children born from the cut-off in Y-N-5 to the day before it in Y-N-4 (England: 1 Sep; Reception is 0). `isced` names the stage each year group is in (UNESCO ISCED 2011 levels), so level words come from age, not from a typed year.","value":{"cutoff":{"GB":"09-01"},"country":"GB","sources":{"cutoff":"world:legislation: GB 09-01, the first day after July (Education Act 1996 s.579(1): the school year begins with the first term to begin after July; Education Act 2002 s.82: a pupil's key stage is set by the school year in which they attain an age).","isced":"derived from data/settings/isced.json school.uk.years: each upTo is the last year group at that ISCED level there (level 1 ends Year 6, level 2 Year 9, level 3 Year 13); Reception is Year 0 and ISCED 0 (UNESCO ISCED 2011, early childhood education); level 4 holds every year after 13 (99: no school year beyond)."},"isced":[{"upTo":0,"level":0,"name":"Early years"},{"upTo":6,"level":1,"name":"Primary"},{"upTo":9,"level":2,"name":"Lower secondary"},{"upTo":13,"level":3,"name":"Upper secondary"},{"upTo":99,"level":4,"name":"Post-secondary"}]},"unit":"month-day cut-off and year group","limits":"one cut-off per country; years 0 to 13","because":"world:legislation","uses":"SHARED_SETTINGS.schoolYear"},
  "levels": {"_about":"THE LIBRARY'S LEVELS, ONE TABLE (R4; owner, 17 Nov): each level, its rung on the ladder a range is read along (0: never in a range), its key stages, its tiers and its other spellings. A key stage follows from its level, so Find never asks one a level already answers. KS1 SATs and KS2 SATs are two facts and the level is one of them; ESL is off the school ladder, its CEFR bands its tiers. Every level stands on the ladder, by its rung or a key stage (Functional Skills L2 is KS4, so it sorts beside GCSE and a KS4 filter holds it), unless it says `ladder: false` (a level outside England's school years); tools/one-list.js fails one that does neither. LEVEL_TABLE (js/find-aloud.js), the backend's digest and tools/lib/library-schema.js all read this.","value":{"list":[{"level":"SATs","rung":1,"stages":["KS1","KS2"],"tiers":[],"says":["KS1","KS2","KS1 SATs","KS2 SATs"]},{"level":"11+","rung":0,"stages":["KS2"],"tiers":[],"says":[]},{"level":"KS3","rung":2,"stages":["KS3"],"tiers":[],"says":[]},{"level":"GCSE","rung":3,"stages":["KS4"],"tiers":["Foundation","Higher","Foundation Plus","Higher Plus"],"says":["KS4"]},{"level":"Functional Skills L2","rung":0,"stages":["KS4"],"tiers":[],"says":[]},{"level":"Level 2 Certificate","rung":0,"stages":["KS4"],"tiers":[],"says":["L2 Certificate"]},{"level":"A-Level","rung":4,"stages":["KS5"],"tiers":[],"says":["Alevel","A level","KS5"]},{"level":"AS","rung":0,"stages":["KS5"],"tiers":[],"says":["AS level","AS-level"]},{"level":"Theory test","rung":0,"ladder":false,"stages":[],"tiers":[],"says":[]},{"level":"ESL","rung":0,"ladder":false,"stages":[],"tiers":["A1","A2","B1","B2","C1","C2"],"says":["EFL","ESOL","CEFR"]},{"level":"University","rung":5,"stages":[],"tiers":["FHEQ 4","FHEQ 5","FHEQ 6","FHEQ 7"],"says":["Degree","Undergraduate","FHEQ","MSOR"]}],"sources":{"list":"derived from data/settings/isced.json school.uk: a rung is the place of a level's key stages in the school years' order, stages sharing an exam (KS1, KS2: SATs) on one rung — SATs 1, KS3 2, GCSE (KS4) 3, A-Level (KS5) 4 — and University 5, the first level after Year 13 (ISCED 6). Rung 0 is a level beside the ladder (11+, Functional Skills L2, Level 2 Certificate, AS share a stage with a rung-holder; Theory test and ESL are off it, `ladder: false`).","quals":"teachBelow, derived from each qualification's national level (gov.uk/what-different-qualification-levels-mean: RQF/FHEQ) set on the ladder's rungs above: level 2 (GCSE, IGCSE) = GCSE's rung 3; level 3 (A-Level, AS, IB, T Level, BTEC Nationals) = A-Level's rung 4; levels 4-6 (HNC, HND, Foundation Degree, Bachelor's) = University's rung 5; levels 7-8 (PGCE, Master's, Doctorate) = 6, above undergraduate University teaching. A qualification teaches every rung below its own."},"quals":{"certs":{"_about":"THE CERTIFICATES (not a subject taught): a qualification whose subject is one of `subjects` or whose level is one of `levels` (the DBS check levels) is a certificate, both sides (js/me-shelves.js, backend/core.gs).","subjects":["PGCE","QTS","DBS","First Aid","DofE Gold"],"levels":["Basic","Standard","Enhanced"]},"because":"world:dfe","sources":{"teachBelow":"world:standards: each qualification's RQF/FHEQ level (gov.uk/what-different-qualification-levels-mean) on the ladder's rungs, as levels.sources.quals sets out; PGCE level 7."},"teachBelow":{"_about":"WHAT A TUTOR TEACHES IS DERIVED FROM THEIR QUALIFICATIONS (owner queue 29 Nov): a qualification at this rung in a subject teaches that subject at every ladder level whose rung is below it. Rungs are the levels list's (GCSE 3, A-Level 4, University 5).","Doctorate":6,"Master's degree":6,"PGCE":6,"Bachelor's degree":5,"Foundation Degree":5,"HND":5,"HNC":5,"International Baccalaureate":4,"A-Level":4,"T Level":4,"BTEC":4,"AS":4,"IGCSE":3,"GCSE":3},"_about":"A QUALIFICATION'S LEVEL (owner, 18 Nov): always one of `list`, which is in order, highest first — a person's qualifications are sorted by it, so the most important never fall off. A stored spelling in `says`, or any library level's `says` above, is read as its canonical name by qualLevel_ (js/data.js), on the site and the server alike. The qualification form offers `list`.","list":["Doctorate","Master's degree","PGCE","Bachelor's degree","Foundation Degree","HND","HNC","Diploma","Access to HE","International Baccalaureate","A-Level","T Level","BTEC","AS","IGCSE","GCSE","Certificate","11+","SATs","Entry Level","Enhanced","Standard","Basic"],"says":{"Degree":"Bachelor's degree","BA":"Bachelor's degree","BSc":"Bachelor's degree","Undergraduate":"Bachelor's degree","University":"Bachelor's degree","Masters":"Master's degree","MA":"Master's degree","MSc":"Master's degree","PhD":"Doctorate","IB":"International Baccalaureate"}}},"unit":"rung on the level ladder","limits":"whole numbers from 0 (beside the ladder) to 6","because":"world:dfe","uses":"SHARED_SETTINGS.levels"},
  "library": {"_about":"WHAT FIND SHOWS OF THE QUESTION LIBRARY (owner, 26 Nov: the fresh top-down project): `show` is a list of what is listed: \"generated\", the @family generated questions (their sets P-FAM-GEN-*, tools/gen-questions.js); every other row and every insert stays in data/questions.json and the Ledger, kept but not listed, and saved answers still open. \"past-papers\" (owner, 26 Nov, for now) adds the exam boards' own sittings (a paper row with an exam_board and a year) and their inserts; worksheet sites stay hidden. \"all\" brings everything back. Read by js/library.js libShown_; tools/one-shown.js checks it.","value":{"show":["generated","past-papers"]},"unit":"kind of row Find lists","limits":"the kinds the library holds","because":"keeper","uses":"SHARED_SETTINGS.library"},
- "safety": {"_about":"THE SAFETY JOBS' FACTS (backend/nightly.gs, tools/quota.js), each from its source. keepDays: the owner, 30 Nov (the last 30 daily Ledger copies kept; migration backups stay 30 days). google: Google's published limits as printed at `source` (Apps Script quotas per day, consumer vs Workspace account; the Properties value cap) and `sheetsSource` (cells per spreadsheet).","value":{"keepDays":30,"sources":{"keepDays":"owner, 30 Nov: the last 30 daily Ledger copies kept; migration backups and logs stay 30 days (his fact; no world measure sets it)."},"google":{"source":"https://developers.google.com/apps-script/guides/services/quotas","sheetsSource":"https://support.google.com/drive/answer/37603","consumer":{"emails":100,"triggerMinutes":90,"urlFetches":20000},"workspace":{"emails":1500,"triggerMinutes":360,"urlFetches":100000},"sheetCells":10000000,"propertyValueBytes":9216}},"unit":"days (keepDays) and Google daily limits","limits":"keepDays a whole number of at least 1; limits as Google publishes them","because":"keeper","uses":"SHARED_SETTINGS.safety"},
+ "safety": {"_about":"THE SAFETY JOBS' FACTS (backend/nightly.gs, tools/quota.js), each from its source. keepDays: the owner, 30 Nov (the last 30 daily Ledger copies kept; logs stay 30 days; migration backups go once their job is proven, owner 4 Dec). google: Google's published limits as printed at `source` (Apps Script quotas per day, consumer vs Workspace account; the Properties value cap) and `sheetsSource` (cells per spreadsheet).","value":{"keepDays":30,"sources":{"keepDays":"owner, 30 Nov: the last 30 daily Ledger copies kept; logs stay 30 days; a migration backup goes once its job is proven, owner 4 Dec (his fact; no world measure sets it)."},"google":{"source":"https://developers.google.com/apps-script/guides/services/quotas","sheetsSource":"https://support.google.com/drive/answer/37603","consumer":{"emails":100,"triggerMinutes":90,"urlFetches":20000},"workspace":{"emails":1500,"triggerMinutes":360,"urlFetches":100000},"sheetCells":10000000,"propertyValueBytes":9216}},"unit":"days (keepDays) and Google daily limits","limits":"keepDays a whole number of at least 1; limits as Google publishes them","because":"keeper","uses":"SHARED_SETTINGS.safety"},
  "keeperDay": {"value":{"because":"keeper","parts":3,"sources":{"parts":"owner, 3 Dec: the day has three equal parts; owner, 4 Dec: every person's day starts at 00:00 (axioms persons), so 00-08, 08-16, 16-24, the night the first (bounds and night derived by tools/keeper-day.js)."}},"unit":"count (parts)","limits":"parts a whole number of at least 1 dividing 24 h","because":"keeper","uses":"SHARED_SETTINGS.keeperDay"},
+ "factWords": {"value":["able","action","add","added","address","adult","after","again","age","agree","agreement","alert","allow","area","around","be","become","before","best","better","body","book","booking","card","carer","change","checks","child","choice","choose","clearly","concept","confirm","copy","covers","day","derive","derives","do","end","fact","field","fields","fill","filled","first","follow","food","forget","give","given","goal","good","have","hear","help","hidden","holds","hour","keeper","kind","kinds","know","language","large","last","law","left","lesson","level","licence","light","line","link","linked","list","look after","make","mark","material","matter","mean","message","minute","money","more","most","movement","name","need","never","next","night","notice","number","offers","once","other","parent","part","person","picture","pill","place","question","read","reads","record","rest","row","rule","same","say","says","see","sense","set","show","shows","site","size","sound","source","speaks","specification","stops","subject","tag","task","teach","teacher","teaches","then","thing","time","toggle","topic","touch","use","uses","value","visa","want","way","word","year"],"unit":"words","limits":"the words W_ says (js/shared.js); a word not here shows as nothing","uses":"SHARED_SETTINGS.factWords"},
+ "senses": {"value":{"able":"L4480-S1","adult":"L5791-S2","age":"L3239-S3","agree":"L1328-S1","allow":"L1281-S1","area":"L3258-S1","be":"L1883-S1","become":"L3852-S2","best":"L333610-S1","better":"L334839-S1","body":"L3531-S1","carer":"L290514-S1","change":"L1259-S1","checks":"L3924-S2","child":"L3341-S1","choice":"L3926-S1","choose":"L1243-S1","clearly":"L3936-S1","confirm":"L941-S1","covers":"L1169-S5","day":"L1311-S1","derives":"L1818-S3","divides":"L726-S2","do":"L4000-S1","fact":"L4051-S2","first":"L46028-S1","follow":"L1354-S3","food":"L4082-S1","forget":"L4083-S3","give":"L3230-S1","given":"L3230-S1","goal":"L4097-S3","good":"L3201-S1","have":"L1885-S1","hear":"L184-S1","help":"L1244-S1","hour":"L2508-S1","keeper":"L330377-S1","know":"L3040-S1","large":"L3415-S1","last":"L4171-S1","law":"L4173-S1","lesson":"L6478-S1","licence":"L7158-S1","look after":"L1353405-S1","make":"L3036-S2","matter":"L2895-S2","mean":"L4197-S2","minute":"L2500-S1","money":"L4211-S1","movement":"L5721-S1","name":"L1300-S1","next":"L338661-S1","night":"L1312-S1","notice":"L4319-S1","number":"L4321-S1","offers":"L4323-S1","part":"L3772-S1","person":"L501-S1","place":"L3793-S2","read":"L514-S1","reads":"L514-S1","rest":"L5399-S2","same":"L3575-S2","say":"L381-S1","see":"L185-S1","sense":"L18025-S2","show":"L5199-S1","shows":"L5199-S1","site":"L1127-S1","speak":"L380-S2","stops":"L3701-S6","teach":"L3444-S1","teacher":"L5219-S1","thing":"L3428-S2","time":"L2510-S3","touch":"L321-S1","uses":"L3218-S1","visa":"L19171-S1","want":"L3226-S1","way":"L3221-S1","word":"L3345-S1","year":"L2505-S3"},"unit":"Wikidata lexeme sense id per word","limits":"one sense per word","uses":"SHARED_SETTINGS.senses"},
+ "endSay": {"value":{"knowing":"Know","again":"Do again and again","teaching":"Teach","own":"Make"},"unit":"end -> its words","limits":"one phrase per end","uses":"SHARED_SETTINGS.endSay"},
+ "holds": {"value":["thing","record"],"unit":"kind words","limits":"the words a kind's is may take","uses":"SHARED_SETTINGS.holds"},
  "choices": {
    "_about": "THE KEEPER'S SETTINGS (owner, 3 Dec; seed: where the facts allow more than one way, the site has the way it has, said here or in the facts, so no reader has to choose). Each choice once: `way` says it, `because` names the fact (keeper: the keeper's taste or business choice) or world:<source> it rests on, `value` points to where a number or list already lives (never copied here), `at` is the file whose code applies it, `uses` the text of that code: the mark `choices:<id>` stands on the line of that code or the comment line just above it. tools/choices.js checks each in CI.",
    "backend": {
@@ -102,7 +106,7 @@
      "unit": "way (words)",
      "limits": "one way",
      "because": "persons",
-     "uses": "function dkOrder_(",
+     "uses": "function tickOrder_(",
      "way": "The Docket in one order (owner, 3 Dec): tasks with a fixed time at their time, the rest in the person's own order as they keep it.",
      "at": "js/shared-time.js"
    },
@@ -152,13 +156,13 @@
      "at": "backend/constants.gs"
    },
    "notices": {
-     "value": "Each notice a person may turn off (by push or email, the weekly email among them) is off until they turn it on, and a push goes only to a device they added; notices of sign-in, security and a booking's state always go.",
+     "value": "Each notice a person may turn off goes by email only (no push, Mark 1) and is off until they turn it on; notices of sign-in, security and a booking's state always go.",
      "unit": "way (words)",
      "limits": "one way",
      "because": "keeper",
-     "uses": "if (!rows.length || pushOffOf_",
-     "way": "Each notice a person may turn off (by push or email, the weekly email among them) is off until they turn it on, and a push goes only to a device they added; notices of sign-in, security and a booking's state always go.",
-     "at": "backend/push.gs"
+     "uses": "NO PUSH (owner, Mark 1)",
+     "way": "Each notice a person may turn off goes by email only (no push, Mark 1) and is off until they turn it on; notices of sign-in, security and a booking's state always go.",
+     "at": "backend/people.gs"
    },
    "texts": {
      "value": "data/settings/settings.json sources world:texts",
@@ -513,7 +517,7 @@
          "every": "build",
          "reads": [
            "data/settings/words.json",
-           "data/settings/axioms.json"
+           "data/settings/settings.json"
          ],
          "endpoint": "https://query.wikidata.org/sparql",
          "kaikki": "https://kaikki.org/dictionary/English/meaning/",
@@ -759,17 +763,17 @@
      "because": "world",
      "uses": [
        "data/pdtexts/*.json",
-       "data/orthodox/*.json",
+       "data/texts/orthodox/*.json",
        "data/works/*.json",
-       "data/fathers/*.json",
-       "data/bible/*.json",
+       "data/texts/fathers/*.json",
+       "data/texts/bible/*.json",
        "data/library/history/*.json",
        "data/word-freq.json",
        "data/settings/content.json",
        "data/texts/*/*.json",
-       "data/hymns/*.json",
-       "data/hymns/LICENSE",
-       "data/orthodox/LICENSE",
+       "data/texts/hymns/*.json",
+       "data/texts/hymns/LICENSE",
+       "data/texts/orthodox/LICENSE",
        "data/pdtexts/LICENSE",
        "data/texts/LICENSE",
        "data/works/LICENSE",
@@ -779,17 +783,17 @@
      "source": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
      "data": {
        "data/pdtexts/*.json": "fixed: a published edition never changes",
-       "data/orthodox/*.json": "fixed: a published edition never changes",
+       "data/texts/orthodox/*.json": "fixed: a published edition never changes",
        "data/works/*.json": "fixed: a published edition never changes",
-       "data/fathers/*.json": "fixed: a published edition never changes",
-       "data/bible/*.json": "fixed: a published edition never changes",
+       "data/texts/fathers/*.json": "fixed: a published edition never changes",
+       "data/texts/bible/*.json": "fixed: a published edition never changes",
        "data/library/history/*.json": "fixed: a published edition never changes",
        "data/word-freq.json": "fixed: counted from the fixed editions above (tools/word-freq.js)",
        "data/settings/content.json": "fixed: the importer's list of editions",
        "data/texts/*/*.json": "fixed: a published edition never changes",
-       "data/hymns/*.json": "fixed: hymnals printed before 1929, as Project Gutenberg transcribed them (data/hymns/LICENSE)",
-       "data/hymns/LICENSE": "fixed: the record of the editions above",
-       "data/orthodox/LICENSE": "fixed: the record of the editions above",
+       "data/texts/hymns/*.json": "fixed: hymnals printed before 1929, as Project Gutenberg transcribed them (data/texts/hymns/LICENSE)",
+       "data/texts/hymns/LICENSE": "fixed: the record of the editions above",
+       "data/texts/orthodox/LICENSE": "fixed: the record of the editions above",
        "data/pdtexts/LICENSE": "fixed: the record of the editions above",
        "data/texts/LICENSE": "fixed: the record of the editions above",
        "data/works/LICENSE": "fixed: the record of the editions above",
@@ -805,7 +809,7 @@
            "texts"
          ]
        },
-       "data/orthodox/*.json": {
+       "data/texts/orthodox/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
@@ -819,7 +823,7 @@
          "licence": "each file names its edition and licence",
          "fields": []
        },
-       "data/fathers/*.json": {
+       "data/texts/fathers/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
@@ -832,7 +836,7 @@
            "licence"
          ]
        },
-       "data/bible/*.json": {
+       "data/texts/bible/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
@@ -857,7 +861,7 @@
            "chapters"
          ]
        },
-       "data/hymns/*.json": {
+       "data/texts/hymns/*.json": {
          "shape": "edition",
          "where": "public-domain editions (Project Gutenberg, Wikisource and the editions each text names)",
          "because": "world:texts",
@@ -888,18 +892,18 @@
      "limits": "one card per source",
      "because": "world",
      "uses": [
-       "data/bible/*/*.json",
+       "data/texts/bible/*/*.json",
        "data/archive/bible.json"
      ],
      "says": "Bible texts in their original languages and in English translations whose copyright has ended or was waived.",
      "source": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
      "licence": "Public Domain (as eBible.org marks each edition)",
      "data": {
-       "data/bible/*/*.json": "fixed: a published edition never changes",
+       "data/texts/bible/*/*.json": "fixed: a published edition never changes",
        "data/archive/bible.json": "fixed: the KJV as eBible.org publishes it, the Library sheet's copy"
      },
      "gen": {
-       "data/bible/*/*.json": {
+       "data/texts/bible/*/*.json": {
          "shape": "edition",
          "where": "eBible.org (https://ebible.org): KJV (eng-kjv), World English Bible (engwebp), Brenton English Septuagint, Brenton Greek Septuagint, Greek New Testament, Hebrew Westminster Leningrad Codex",
          "because": "world:ebible",
@@ -917,22 +921,22 @@
      "limits": "one card per source",
      "because": "world",
      "uses": [
-       "data/hadith/*/*.json",
-       "data/hadith/LICENSE",
-       "data/hadith/index.json"
+       "data/texts/hadith/*/*.json",
+       "data/texts/hadith/LICENSE",
+       "data/texts/hadith/index.json"
      ],
      "says": "The six books of hadith in the original Arabic.",
-     "source": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/hadith/LICENSE",
+     "source": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/texts/hadith/LICENSE",
      "licence": "The Unlicense (texts public domain by age)",
      "data": {
-       "data/hadith/*/*.json": "fixed: a published edition never changes",
-       "data/hadith/LICENSE": "fixed: the record of the editions above",
-       "data/hadith/index.json": "fixed: the contents of the edition above"
+       "data/texts/hadith/*/*.json": "fixed: a published edition never changes",
+       "data/texts/hadith/LICENSE": "fixed: the record of the editions above",
+       "data/texts/hadith/index.json": "fixed: the contents of the edition above"
      },
      "gen": {
-       "data/hadith/*/*.json": {
+       "data/texts/hadith/*/*.json": {
          "shape": "edition",
-         "where": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/hadith/LICENSE",
+         "where": "fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api), Arabic editions; see data/texts/hadith/LICENSE",
          "because": "world:hadith",
          "licence": "The Unlicense (texts public domain by age)",
          "fields": [
@@ -949,20 +953,20 @@
      "limits": "one card per source",
      "because": "world",
      "uses": [
-       "data/quran/*.json",
-       "data/quran/LICENSE"
+       "data/texts/quran/*.json",
+       "data/texts/quran/LICENSE"
      ],
      "says": "The Quran in Arabic, with Pickthall's English (1930).",
-     "source": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/quran/LICENSE",
+     "source": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/texts/quran/LICENSE",
      "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
      "data": {
-       "data/quran/*.json": "fixed: Tanzil allows only verbatim copies, so the text never changes here",
-       "data/quran/LICENSE": "fixed: the record of the editions above"
+       "data/texts/quran/*.json": "fixed: Tanzil allows only verbatim copies, so the text never changes here",
+       "data/texts/quran/LICENSE": "fixed: the record of the editions above"
      },
      "gen": {
-       "data/quran/*.json": {
+       "data/texts/quran/*.json": {
          "shape": "edition",
-         "where": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/quran/LICENSE",
+         "where": "Tanzil Project (https://tanzil.net), Simple 1.1; Pickthall via alquran.cloud; see data/texts/quran/LICENSE",
          "because": "world:tanzil",
          "licence": "CC BY 3.0, verbatim (Arabic); public domain in the UK (Pickthall)",
          "fields": []
@@ -975,22 +979,22 @@
      "limits": "one card per source",
      "because": "world",
      "uses": [
-       "data/talmud/*/*.json",
-       "data/talmud/LICENSE",
-       "data/talmud/index.json"
+       "data/texts/talmud/*/*.json",
+       "data/texts/talmud/LICENSE",
+       "data/texts/talmud/index.json"
      ],
      "says": "The Babylonian Talmud, Vilna edition: Gemara, Mishnah, Rashi and Tosafot.",
-     "source": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/talmud/LICENSE",
+     "source": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/texts/talmud/LICENSE",
      "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
      "data": {
-       "data/talmud/*/*.json": "fixed: a published edition never changes",
-       "data/talmud/LICENSE": "fixed: the record of the editions above",
-       "data/talmud/index.json": "fixed: the contents of the edition above"
+       "data/texts/talmud/*/*.json": "fixed: a published edition never changes",
+       "data/texts/talmud/LICENSE": "fixed: the record of the editions above",
+       "data/texts/talmud/index.json": "fixed: the contents of the edition above"
      },
      "gen": {
-       "data/talmud/*/*.json": {
+       "data/texts/talmud/*/*.json": {
          "shape": "edition",
-         "where": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/talmud/LICENSE",
+         "where": "Sefaria-Export (https://github.com/Sefaria/Sefaria-Export) of Hebrew Wikisource and the Vilna edition; see data/texts/talmud/LICENSE",
          "because": "world:sefaria",
          "licence": "CC BY-SA 3.0 (Gemara, Mishnah); public domain (Vilna Rashi and Tosafot)",
          "fields": [
@@ -1104,14 +1108,10 @@
        "data/machine/.gitignore",
        "data/settings/.gitignore",
        "data/settings/README.md",
-       "data/settings/kinds/*.json",
-       "data/settings/kinds-*/*.json",
        "data/settings/kinds.json",
        "data/settings/roles.js",
-       "data/settings/axioms.json",
        "data/settings/settings.json",
        "data/settings/words.json",
-       "data/settings/labels.json",
        "data/settings/brand.json",
        "data/settings/confusables.json",
        "data/settings/countries.json",
@@ -1121,15 +1121,10 @@
        "data/settings/expected-papers.json",
        "data/settings/idea-places.json",
        "data/settings/newspaper.json",
-       "data/settings/one-place.json",
        "data/settings/qgen.json",
        "data/settings/question-ideas.json",
        "data/settings/question-aliases.json",
-       "data/settings/screens-moved.json",
-       "data/settings/spotlight.json",
-       "data/settings/static-page.json",
        "data/settings/taxonomy.json",
-       "data/settings/unify-kept.json",
        "data/settings/venues.json",
        "data/settings/facts.json",
        "data/topics.json",
@@ -1144,14 +1139,10 @@
        "data/machine/.gitignore": "keeper",
        "data/settings/.gitignore": "keeper",
        "data/settings/README.md": "keeper",
-       "data/settings/kinds/*.json": "keeper",
-       "data/settings/kinds-*/*.json": "keeper",
        "data/settings/kinds.json": "keeper",
        "data/settings/roles.js": "keeper",
-       "data/settings/axioms.json": "keeper",
        "data/settings/settings.json": "keeper",
        "data/settings/words.json": "keeper",
-       "data/settings/labels.json": "keeper",
        "data/settings/brand.json": "keeper",
        "data/settings/confusables.json": "keeper",
        "data/settings/countries.json": "keeper",
@@ -1161,15 +1152,10 @@
        "data/settings/expected-papers.json": "keeper",
        "data/settings/idea-places.json": "keeper",
        "data/settings/newspaper.json": "keeper",
-       "data/settings/one-place.json": "keeper",
        "data/settings/qgen.json": "keeper",
        "data/settings/question-ideas.json": "keeper",
        "data/settings/question-aliases.json": "keeper",
-       "data/settings/screens-moved.json": "keeper",
-       "data/settings/spotlight.json": "keeper",
-       "data/settings/static-page.json": "keeper",
        "data/settings/taxonomy.json": "keeper",
-       "data/settings/unify-kept.json": "keeper",
        "data/settings/venues.json": "keeper",
        "data/settings/facts.json": "keeper",
        "data/topics.json": "keeper",

@@ -275,24 +275,22 @@ const recordCells_ = r => { const o = {}; Object.keys(r || {}).forEach(k => { if
 function recordWrite_(t, row, what, fields) {
   const kept = what === 'delete';
   if ((!kept && what !== 'erase' && (!NET_VIEWER_ || !NET_VIEWER_.id)) || !t || !t.tab || t.tab === TAB.events_log) return;
-  try {
-    const ev = storeImg_(TAB.events_log, []);
-    if (!ev.sheet || ev.headers.indexOf('data') < 0) return;
-    const r = (row && row._item) || row || {}, id = S(r.id || r[(t.headers || [])[0]] || '');
-    const cells = { at: new Date(), who: (NET_VIEWER_ && NET_VIEWER_.id) || 'site', kind: 'write', what: what, item: t.tab + ':' + id,
-      data: JSON.stringify(kept ? { fields: fields || [], row: recordCells_(r) } : { fields: fields || [] }) };
-    ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
-  } catch (err) { /* the record is extra; the write itself has landed */ }
+  const r = (row && row._item) || row || {}, id = S(r.id || r[(t.headers || [])[0]] || '');
+  recordEvent_((NET_VIEWER_ && NET_VIEWER_.id) || 'site', 'write', what, t.tab + ':' + id,
+    kept ? { fields: fields || [], row: recordCells_(r) } : { fields: fields || [] });
 }
 /* A JOB'S RESULT IS A RECORD TOO (owner, 4 Dec): a one-off job proven (or failed) appends one events_log row: when, who `job`, kind `migrate`,
    what `migrated` or `failed`, which job (its id), and its own words, so anyone who reads the Ledger sees what moved. because: site.holds */
-function recordJob_(id, what, said) {
+function recordJob_(id, what, said) { recordEvent_('job', 'migrate', what, S(id), { said: S(said).slice(0, NOTE_MAX) }); }
+/* THE ONE LOG (Mark 2, step 2): every event (a write, a job, a sign-in, a lens change, an import, an error) is one events_log row of when,
+   who, kind, what, item and data (ids and field names, never a secret). Nothing else writes a log. because: should+site.holds */
+function recordEvent_(who, kind, what, item, data) {
   try {
     const ev = storeImg_(TAB.events_log, []);
     if (!ev.sheet || ev.headers.indexOf('data') < 0) return;
-    const cells = { at: new Date(), who: 'job', kind: 'migrate', what: what, item: S(id), data: JSON.stringify({ said: S(said).slice(0, NOTE_MAX) }) };
+    const cells = { at: new Date(), who: S(who) || 'site', kind: kind, what: what, item: S(item), data: JSON.stringify(data || {}) };
     ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
-  } catch (err) { /* the record is extra; the job's flag is set */ }
+  } catch (err) { /* the record is extra; what it records has happened */ }
 }
 /* ONE WAY IN (owner, 3 Dec): what the inboxes add is written as the keeper, through the same write path a signed-in person uses, so each
    write lands in events_log too. `fn` runs with the keeper as the viewer; the viewer before it is put back. because: should.private+site.holds */
@@ -569,61 +567,6 @@ function cachePut_(key, body) {
   } catch (err) { return (CACHE_LAST_ERR = String(err && err.message || err)); }
 }
 
-/* RUN THIS AND IT TELLS YOU IN WORDS. § */
-function testCache() {
-  const out = [];
-  const c = payloadCache_();
-  if (!c) return 'FAIL — CacheService is not available to this script at all.';
-
-  /* THE SAME SIZE THE REAL ONE IS, because the limits that matter are size limits. A test that
-     stores the word "hello" proves nothing about an 80KB payload. */
-  const body = '{"test":"' + new Array(80000).join('x') + '"}';
-  const key = 'selftest|' + Date.now();
-
-  const err = cachePut_(key, body);
-  if (err) return 'FAIL — could not store: ' + err;
-  out.push('stored ' + body.length + ' chars');
-
-  const back = cacheGet_(key);
-  if (!back) return 'FAIL — stored without error, but nothing came back. '
-    + 'The cache is accepting writes and losing them.';
-  if (back !== body) return 'FAIL — came back a different length: put ' + body.length
-    + ', got ' + back.length + '. Chunking is wrong.';
-  out.push('read back identical');
-
-  /* AND THE PART THAT ACTUALLY BREAKS: § */
-  const k1 = payloadKey_({}, 'P001');
-  const k2 = payloadKey_({}, 'P001');
-  if (k1 !== k2) return 'FAIL — the same visitor produces two different keys (' + k1 + ' / ' + k2
-    + '), so nothing can ever be found again.';
-  out.push('key is stable: ' + k1);
-
-  out.push('generation is ' + payloadGen_() + ' (this only moves when something writes to the sheet '
-    + '— if it climbs on every page load, a read-only POST is clearing the cache)');
-
-  const url = webAppUrl_();
-  out.push(url ? ('warmer will call: ' + url)
-                : 'WARNING — no web app URL, so warmPayload can do nothing. Deploy first.');
-
-  /* THE QUESTION THAT MATTERS IS NO LONGER "is the warmer on". § */
-  const watching = ScriptApp.getProjectTriggers()
-    .filter(t => t.getHandlerFunction() === 'onSheetChange').length;
-  out.push(watching ? ('edit watch installed (' + watching + ' ' + plural_(watching, 'spreadsheet') + ')')
-                    : 'WARNING — nothing is watching the spreadsheet, so an edit typed into a tab '
-                      + 'will not reach the site for up to six hours. Open /exec?triggers=1 '
-                      + '(it is also installed by itself after a deploy).');
-
-  const trig = ScriptApp.getProjectTriggers()
-    .filter(t => t.getHandlerFunction() === 'warmPayload').length;
-  out.push(trig ? ('five-minute warmer installed (' + trig + ') — note it costs about five hours of '
-                   + 'script time a day against an allowance of ninety minutes')
-                : 'no five-minute warmer, which is the intended state: rebuilds happen a minute '
-                  + 'after an edit instead. See the note in installTriggers_.');
-
-  return 'PASS — the cache itself works.\n' + out.join('\n')
-    + '\n\nIf loads are still slow with this passing, the deployed version is older than this code: '
-    + 'Deploy > Manage deployments > edit > Version: New version.';
-}
 
 /* ---------- WHO GETS WHOSE COPY § */
 /* ---------- KEYED ON WHO THE TOKEN SAYS, NEVER ON WHO THE URL SAYS § */
@@ -704,7 +647,7 @@ const KEEP_WARM_FN = 'keepWarm';
 /* The trigger's handler. Public: a trigger cannot call a name ending _. */
 /* AND THE SETUP (owner, 30 Nov: nothing waits on a person): every five minutes the one-off jobs still pending and the keep-booked jobs run here,
    so no job waits for an admin to open the site. `autoMigrate_` reads only script properties when nothing is due. */
-function keepWarm() { const out = keepWarm_(); try { setupWork_(); } catch (err) { Logger.log('keepWarm setup: ' + err); } return out; }
+function keepWarm() { const out = keepWarm_(); try { libWarm_(); } catch (err) { Logger.log('keepWarm lib: ' + err); } try { setupWork_(); } catch (err) { Logger.log('keepWarm setup: ' + err); } return out; }
 function keepWarm_() {
   try {
     const url = webAppUrl_();
@@ -965,15 +908,6 @@ function availGridOut(cellValue) {
   return out;
 }
 
-/** Collapse a { m09: 'TRUE' } map back to "m09,m10" for storage. */
-function availGridIn(fields) {
-  const on = [];
-  AVAIL_DAYS.forEach(([p]) => AVAIL_HOURS.forEach(h => {
-    const code = p + String(h).padStart(2, '0');
-    if (fields[code] !== undefined && TRUE_(fields[code])) on.push(code);
-  }));
-  return on.join(',');
-}
 
 /* ---------- A PERSON'S OWN ROWS ON A LIST TAB § */
 function ownRows_(tab, r) {
@@ -1224,7 +1158,3 @@ function sheetDate(v) {
  * `fmtDate` gives the day, which is enough for a booking and useless for a conversation — two
  * messages on the same afternoon would show the same thing and could not be told apart.
  */
-function fmtDateTime(v) {
-  const d = sheetDate(v);
-  return d ? fmtDmy_(d) + ' ' + fmtTime_(d) : '';
-}

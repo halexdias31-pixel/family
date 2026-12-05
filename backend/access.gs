@@ -27,17 +27,6 @@ function runRerun_(a) {
 
 /* HANDS UP (455): who wants the tutor, kept in one script property for the keeper's day part they were raised in (one time model,
    js/shared-when.js; no window of its own), pruned on every read. because: site.holds+keeper */
-const HANDS_KEY = 'HELP_HANDS';
-function handsRead_() {
-  let all = {};
-  try { all = JSON.parse(PropertiesService.getScriptProperties().getProperty(HANDS_KEY) || '{}') || {}; } catch (e) { all = {}; }
-  const now = keeperWhen_(localIso_());
-  Object.keys(all).forEach(k => { if (!all[k] || !all[k].when || !samePart_(all[k].when, now)) delete all[k]; });
-  return all;
-}
-function handsWrite_(all) {
-  try { PropertiesService.getScriptProperties().setProperty(HANDS_KEY, JSON.stringify(all || {})); } catch (e) { /* script properties are best-effort here; the next run tries again */ }
-}
 
 /* ============================== POST ========================================================= */
 /* ---------- WHO MAY DO WHAT: PERMISSIONS and levelOf_ (booking.gs), generated from kinds.json `posts`; RUNNABLE below. */

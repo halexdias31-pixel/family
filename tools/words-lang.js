@@ -7,19 +7,18 @@
 const fs = require('fs'), path = require('path');
 const { ROOT, writeIfChanged } = require('./lib/gen.js');
 const WJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/words.json'), 'utf8'));
-const FG = require('./facts-gate.js');
-const AXIOMS = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'));
-const factWords = () => { try { return FG.words(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/axioms.json'), 'utf8'))); } catch (e) { return []; } };
+const SV_ = k => (JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/settings.json'), 'utf8'))[k] || {}).value;
+const factWords = () => SV_('factWords') || [];
 /* WHAT SHOWS ON SCREEN: each fact word the page says (a literal W_('…') in js/), and in each language W_ gives its word there or, with
    none, the English one, never '' (a fact word with no translation falls back visibly; the build stops otherwise). because: persons */
 function onScreen(factsLang) {
   const said = new Set();
   for (const f of fs.readdirSync(path.join(ROOT, 'js'))) if (f.endsWith('.js'))
     for (const m of fs.readFileSync(path.join(ROOT, 'js', f), 'utf8').matchAll(/\bW_\(\s*'([^']+)'\s*\)/g)) said.add(m[1]);
-  const fw = factWords(), shown = [...said].filter(w => fw.includes(w)).sort(), senses = AXIOMS().senses || {};
+  const fw = factWords(), shown = [...said].filter(w => fw.includes(w)).sort(), senses = SV_('senses') || {};
   const loose = shown.filter(w => !/^L\d+-S\d+$/.test(senses[w] || ''));
-  if (loose.length) throw new Error('words-lang: fact word(s) on screen with no one sense in axioms.json senses: ' + loose.join(', ') + ' (should: each word in one sense only)');
-  const vm = require('vm'), FB = FG.block([], fw);
+  if (loose.length) throw new Error('words-lang: fact word(s) on screen with no one sense in settings.json senses: ' + loose.join(', ') + ' (should: each word in one sense only)');
+  const vm = require('vm'), FB = 'const SHARED_SETTINGS = ' + JSON.stringify({ factWords: fw }) + ';\n' + fs.readFileSync(path.join(ROOT, 'js/shared.js'), 'utf8').split('\n').find(l => l.startsWith('const W_ = ')) + '\n';
   for (const lang of Object.keys(factsLang)) {
     const ctx = { WORDS_LANG: {}, FACT_WORDS_LANG: factsLang, lang_: () => lang }; ctx.WORDS_LANG[lang] = {};
     vm.runInNewContext(FB + 'this.W_ = W_;', ctx);
@@ -45,4 +44,4 @@ async function run() {
 module.exports = { run };
 if (require.main === module) run().catch(e => { console.error(e); process.exit(1); });
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/words.json", "data/settings/axioms.json", "data/settings/words.*.json"], "writes": ["js/words-lang.js"]};
+module.exports.io = {"reads": ["data/settings/words.json", "data/settings/settings.json", "data/settings/words.*.json"], "writes": ["js/words-lang.js"]};

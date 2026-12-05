@@ -87,13 +87,15 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
   });
   /* THE SMALLEST DIFFERENCE (owner, 2 Dec): one text size, the base (--fs-text); a tappable is a pill: a thin edge, filled only when
      chosen. because: word:clearly (smallest difference a person still sees clearly) */
-  const BASE = /^(var\(--fs-text\)|inherit)$/, sizes = new Set();
+  const BASE = /^(var\(--fs-text\)|inherit)$/, sizes = new Set(); let small = 0, bold = 0, tick = 0;
   const TAP = /(^|[\s>+~])(button|summary|a)(?=[\[:.#\s>+~]|$)|\[data-do|\[aria-pressed|\[role="button"\]/;
   all.forEach(r => r.decls.forEach(d => {
     if (d.ok) return;
     const sz = d.p === 'font-size' ? d.v : d.p === 'font' && !/^(inherit|initial|unset)$/.test(d.v) ? d.v.split('/')[0].trim().split(/\s+/).pop() : null;
     /* the root may scale the one size to the viewing distance (tokens --root-size): one size per screen. because: word:large */
     if (sz != null && /^html$/.test(r.sel) && sz === 'var(--root-size)') return;
+    /* ONE SMALLER SIZE (owner, 4 Dec): an item's details, `smaller`, on one rule under .card. because: site.form */
+    if (sz === 'smaller' && /\.card\b/.test(r.sel) && !small++) return;
     if (sz != null) { sizes.add(sz); if (!BASE.test(sz)) say(r, 'not the base size', d); }
     if (!r.sel.split(',').some(x => TAP.test(x.trim()))) return;
     /* A CHOICE IS A PILL (owner, 2 Dec): its edge is the thin edge line (--hair, --edge); only the chosen pill is filled. because: word:clearly+word:covers */
@@ -155,7 +157,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
       const own = r.sel.split(',').map(x => x.trim()).filter(x => hit.test(x) && !/\s/.test(x.replace(/:not\([^)]*\)/g, '')));
       if (own.length) r.decls.forEach(d => { if (!d.ok && /^(border(-.*)?|padding(-.*)?|background(-color)?|box-shadow|outline)$/.test(d.p)) say(r, 'not the one pill', d); }); });
   }
-  all.forEach(r => { r.decls.forEach(d => { if (d.p === 'font-weight' && !d.ok && !(r.sel.trim() === '*' && d.v === 'inherit')) say(r, 'a second weight of word', d); });
+  all.forEach(r => { r.decls.forEach(d => { if (d.p === 'font-weight' && !d.ok && !(r.sel.trim() === '*' && d.v === 'inherit') && !(d.v === 'bold' && r.sel.split(',').every(x => /^(\.card > p:first-child|\.item)$/.test(x.trim())) && !bold++)) say(r, 'a second weight of word', d); /* ONE BOLD (owner, 4 Dec): an item's title. because: site.form */ });
     if (r.sel.split(',').some(x => /(^|[\s>+~])(h[1-6]|b|strong|legend|caption|th)(?=[\[:.#\s>+~]|$)/.test(x.trim()))) say(r, 'a heading or label', null); });
   /* SEEN AND TOUCHED (owner, 1 Dec): text and action stand out from the background by 4.5:1 in each scheme the person may set (WCAG 2.2 1.4.3),
      and the target is a fingertip, 44 CSS px (WCAG 2.5.5). because: word:covers */
@@ -187,6 +189,12 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     const pad = b && b.decls.find(d => d.p === 'padding').v;
     if (!pad || !/--safe-top/.test(pad) || !/--safe-bottom/.test(pad)) found.push({ rule: 'under the status bar', at: b ? b.file + ':' + b.line : 'css/', sel: 'body', d: 'padding: ' + (pad || '') }); }
   if (tokens()['--target'] != null && !(remOf('var(--target)') * 16 >= 44)) say(at, 'small target', { p: '--target', v: tokens()['--target'] });
+  /* A TAP TARGET NEVER CUT BELOW A FINGERTIP (owner, 4 Dec, WCAG 2.5.8): no rule whose last part is a tappable (a button, link, pill or [data-do])
+     sets its height or width to less than --target; and the words on a filled pill (--bg on --act) stand 4.5:1 too (WCAG 1.4.3). because: persons */
+  all.forEach(r => { if (!r.sel.split(',').some(x => /(^|[\s>+~])(button|a\[href\]|\.pill|\[data-do[^\]]*\])[^\s>+~]*$/.test(x.trim()))) return;
+    r.decls.forEach(d => { if (!d.ok && /^(min-|max-)?(height|width)$/.test(d.p) && !/^(var\(--target\)|auto|none|100%|max-content|fit-content)$/.test(d.v)) say(r, 'small target', d); }); });
+  if (tokens()['--act'] != null) { const a = hex('var(--bg)', {}), b = hex('var(--act)', {});
+    if (!a || !b || ratio(a, b) < 4.5) say(at, 'low contrast', { p: '--bg on --act', v: a && b ? ratio(a, b).toFixed(2) + ':1' : 'not a colour' }); }
   /* ONE SPACING UNIT (owner, 3 Dec): a gap, padding or margin is a whole number of --space (or 0, auto, the safe area); each spacing token
      is --space or --space times a whole number. because: persons+should.once (a person touches with a fingertip; each rule said in one place) */
   all.forEach(r => r.decls.forEach(d => { if (!d.ok && /^(padding|margin|gap|row-gap|column-gap)(-|$)/.test(d.p) && offUnit(d.v)) say(r, 'off the unit', d); }));
@@ -205,7 +213,8 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (d.p === 'font-family' || (d.p === 'font' && !/^(inherit|initial|unset)$/.test(d.v) && !/var\(--font\)/.test(d.v))) say(r, 'a second face', d);
     if (/^(width|max-width|min-width|inline-size|max-inline-size|min-inline-size|flex-basis)$/.test(d.p) && !/^(auto|100%|0|none|var\(--target\))$/.test(d.v) && !(/^body$/.test(r.sel) && d.v === 'var(--measure)')) say(r, 'a second width share', d);
     if ((/^overflow(-x|-inline)?$/.test(d.p) && /scroll|auto/.test(d.v)) || (d.p === 'white-space' && /^(pre|nowrap)$/.test(d.v)) || /\d(vw|svw|lvw|dvw)\b/.test(d.v) && /width|inline-size|^left|^right|margin/.test(d.p)) say(r, 'sideways scroll', d);
-    if (d.p === 'content' && !/^(none|normal|''|"")$/.test(d.v)) say(r, 'an icon', d); }));
+    /* ONE MARK (owner, 4 Dec): a tick before a done item's title, and a part-done one's (owner, 5 Dec: not done, part done, done). because: site.form */
+    if (d.p === 'content' && !/^(none|normal|''|"")$/.test(d.v) && !(d.v === '"\\2713\\00a0"' && r.sel.split(',').every(x => /^\.(card|item)\[aria-pressed="(true|mixed)"\]/.test(x.trim())) && !tick++)) say(r, 'an icon', d); }));
   if (all.some(r => /(^|,)\s*pre\b/.test(r.sel) && r.decls.some(d => d.p === 'white-space' && /pre-wrap/.test(d.v))) === false) say({ file: 'css/', line: 0, sel: 'pre' }, 'sideways scroll', { p: 'white-space', v: 'pre lines do not wrap' });
   files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } if (/@font-face/.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) say({ file: 'css/' + f, line: 0, sel: '@font-face' }, 'a second face', null); });
   let html = ''; try { html = rootRead('index.html'); } catch (e) {}
@@ -252,10 +261,12 @@ function reveals(read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')) {
       if (/:hover/.test(r.sel)) out.push({ rule: 'shown on hover', at, sel: r.sel, d: '' }); if (/@keyframes|animation-name/.test(r.sel + r.decls.map(d => d.p).join(' '))) out.push({ rule: 'a second feedback', at, sel: r.sel, d: '' }); }); });
   return out;
 }
+/* THE FOUR TYPES' OWN RULES (owner, 4 Dec: path, choice, item, done) are not counted as more looks. */
+const TYPE_ = /^(#s-stuff > p\.chips:(first-child > \*|has\(\+ \.card\))|\.card > \.words|\.card > p:first-child, \.item|\.card\[aria-pressed="true"\] > p:first-child::before, \.item\[aria-pressed="true"\]::before(, \.card\[aria-pressed="mixed"\] > p:first-child::before, \.item\[aria-pressed="mixed"\]::before)?)$/;
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
 function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
-    tokens += (src.replace(/\/\*[\s\S]*?\*\//g, '').match(/(^|[\s;{])--[\w-]+\s*:/g) || []).length; n += rules(src).length; });
+    tokens += (src.replace(/\/\*[\s\S]*?\*\//g, '').match(/(^|[\s;{])--[\w-]+\s*:/g) || []).length; n += rules(src).filter(r => !TYPE_.test(r.sel)).length; });
   return { tokens, rules: n }; }
 function main() {
   const f = check().concat(reveals()), by = {};

@@ -62,18 +62,6 @@ function libDriveMove_(f, folder, to) {
   to.addFile(f); folder.removeFile(f);
 }
 
-/* WHAT THE CARD ASKS: how many files wait, and what the last press did. Admin only, at the gate. */
-function libImportList_() {
-  let folder;
-  try { folder = libDriveFolder_(); } catch (err) { return { error: text_('msg-drive-could-not-be-read-run', { v1: S(err && err.message || err).slice(0, NOTE_MAX) }) }; } // because: should.now (the error only as long as a person needs)
-  const wait = libDriveWaiting_(folder, libDriveFind_(folder.getFoldersByName(LIB_DRIVE_DONE)));
-  const where = e => e.top ? {} : { folder: S(e.parent.getName()) };
-  const pending = wait.files.map(e => Object.assign({ name: e.name, size: Number(e.f.getSize && e.f.getSize()) || 0 }, where(e)));
-  let last = null, auto = null;
-  try { last = JSON.parse(PropertiesService.getScriptProperties().getProperty(LIB_DRIVE_LAST) || 'null'); } catch (err) { last = null; }
-  try { auto = JSON.parse(PropertiesService.getScriptProperties().getProperty(LIB_DRIVE_AUTO) || 'null'); } catch (err) { auto = null; }
-  return { success: true, folder: LIB_DRIVE_FOLDER, pending: pending, last: last, auto: auto, skipped: wait.skipped, capped: wait.capped || undefined };
-}
 
 /* THE PUBLIC CARDS' IDS FOR A FILE, from the site (or GitHub) — asked only for an id the tab has no row for. */
 function libPublicIds_(def, memo) {
@@ -349,13 +337,8 @@ function libImportKeepBooked_() {
   ScriptApp.newTrigger(LIB_DRIVE_HOURLY).timeBased().everyHours(1).create();
   return { installed: LIB_DRIVE_HOURLY, removed: mine.length };
 }
-/* A LINE IN `lib_log` PER FILE IMPORTED — `person_id` is `library-import`, never a person, never a person's row. */
+/* AN IMPORT IS AN EVENT (Mark 2, step 2: one log): one events_log row per file imported, by `library-import`, never a person's row. */
 function libDriveLog_(by, name, one) {
-  try {
-    const t = read(TAB.libLog);
-    if (!t.sheet) return;
-    const said = Object.keys(one.counts).map(k => { const c = one.counts[k]; return k + ' +' + c.added + ' ~' + c.replaced + ' =' + c.same + (c.deleted ? ' -' + c.deleted + ' field(s)' : '') + (c.emptied ? ' x' + c.emptied + ' row(s) gone' : ''); }).join('; ');
-    addRow(t, { day: reportDay_(new Date()), person_id: 'library-import', served: one.written,
-                ids: ((by && (S(by.person_id) || S(by.handle)) ? 'by ' + (S(by.person_id) || S(by.handle)) + ' — ' : '') + name + ': ' + said + (one.note ? ' — ' + one.note : '')).slice(0, SHARED_SETTINGS.limits.cellMax), refused: 0, last_at: new Date() });
-  } catch (err) { /* the log costs a line, never the import */ }
+  recordEvent_('library-import', 'import', 'imported', name, { by: (by && (S(by.person_id) || S(by.handle))) || '', counts: one.counts,
+    written: one.written, note: one.note || '' });
 }

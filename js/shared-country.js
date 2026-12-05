@@ -2,7 +2,7 @@
 /* ---------- from js/core.js ---------- */
 const esc = s  => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* THE LANGUAGE A PERSON READS (persons: each reads best in their own): a signed-in person's record's `language` (chosen in their own
-   settings, js/shell.js langPart_), else what a guest chose on this device, else the browser's (navigator.languages), else English; only a
+   settings, no switch on screen, owner Mark 1), else what a guest chose on this device, else the browser's (navigator.languages), else English; only a
    language the site has words in (WORDS_LANG, built by tools/words-lang.js). <html lang> follows it. because: word:reads */
 let langAt_ = null, langPick_ = '';
 function lang_() {
@@ -54,6 +54,9 @@ const plural_ = (n, one, many) => (n === 1 ? one : many || one + 's');
 /* WHAT EACH PART LOOKS AFTER (consequence pass, 1 Dec; because: persons+should.private): a teacher what serves the teaching, a carer (a family
    member, a child) what looking after needs, the keeper (an admin) everything keeping needs: roles.serves, by role id, derived at build
    from `should` and the kinds' ends (tools/kinds.js servesOf; none: all). A field's end is derived (tools/kinds.js fieldEndsOf); '' is who the row is, for everyone. A party to the row (its owner, their family, or named in it) sees it whole. */
+/* WHO MAY SEE THIS FIELD (Mark 2 step 4: one privacy check, run by the phone and the backend alike): a kind's `see.hide` lists the fields
+   kept from one who may not see money (`prices`) and from all but the keeper (`admin`). because: should.private+keeper */
+const seeHides_ = (hide, admin, noMoney) => ((noMoney && (hide || {}).prices) || []).concat((!admin && (hide || {}).admin) || []);
 const fieldEnd_ = (spec, f) => { const fe = (spec || {}).fieldEnd || {}; return Object.prototype.hasOwnProperty.call(fe, f) ? fe[f] : (spec || {}).end || ''; };
 const partSees_ = (part, end) => { const sv = (SHARED_SETTINGS.roles.serves || {})[part || 'guest'];
   return !end || !sv || sv.indexOf(end) !== -1; };
@@ -104,9 +107,8 @@ const fmtDmy_ = v => { /* choices:format */
   const d = dateOf_(s);
   return d ? fmtDmy_(d) : s;
 };
-/* ONE LENGTH OF TIME: whole minutes, "120 min". ONE RUN OF DAYS: two days with an en dash between. because: should.word */
+/* ONE LENGTH OF TIME: whole minutes, "120 min". because: should.word */
 const fmtMins_ = n => Math.round(Number(n) || 0) + ' min';
-const fmtRange_ = (a, b) => fmtDmy_(a) + ' \u2013 ' + fmtDmy_(b);
 function fmtDate_(v, style, b) {
   if (style === 'time') return fmtTime_(v);
   if (style === 'day') return fmtDay_(v);
@@ -181,6 +183,6 @@ function tutorCardOf_(r) {
     ageMin: ageOut_(r.age_min), ageMax: ageOut_(r.age_max),
     extraSeat: N(r.extra_seat_rate),
     /* THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov), read by core-price.js `tutorMult_`. */
-    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult)
+    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult), dayMult: S(r.day_mult), timeMult: S(r.time_mult)
   };
 }

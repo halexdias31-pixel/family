@@ -60,7 +60,7 @@ function runningAfter(key, L) {
 }
 
 /* ---------- ONE READER FOR THE SUBJECT MULTIPLIERS § */
-/* A TUTOR'S OWN MULTIPLIERS (owner, 28 Nov): their `subject_mult` / `level_mult` cell, "Maths=1.1, GCSE=1.2"; a name not in it is 1. */
+/* A TUTOR'S OWN MULTIPLIERS (owner, 28 Nov; day and time too, owner 5 Dec): their `subject_mult` / `level_mult` / `day_mult` / `time_mult` cell, "Maths=1.1, GCSE=1.2"; a name not in it is 1. */
 function tutorMult_(cell, name) {
   const hit = String(cell || '').split(',').map(x => x.split('=')).find(x => norm(x[0]) === norm(name) && x.length === 2);
   const q = hit ? num(hit[1]) : NaN;
@@ -267,7 +267,7 @@ function priceRates_(spec, q, knobs) {
      that is only the expensive slot. */
   const worstOf = (group, csv) => String(csv || '').split(',').map(x => x.trim()).filter(Boolean)
     /* Starts at 1 rather than 0 now that `sur` is neutral there — the `|| 1` on the end was the patch that hid this fault for days and times, and a patch that is no § */
-    .reduce((hi, one) => Math.max(hi, sur(group, one)), 1);
+    .reduce((hi, one) => Math.max(hi, tutorRow ? tutorMult_(tutorRow[group === 'days' ? 'dayMult' : 'timeMult'], one) : sur(group, one)), 1); /* a named tutor's own day and time multipliers (missing = 1), as their subject and level. because: keeper */
   const D = worstOf('days',  q.day);
   const T = worstOf('times', q.time);
 

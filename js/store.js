@@ -8,10 +8,13 @@ try { USER = JSON.parse(localStorage.getItem('familyUser') || 'null'); } catch (
 const saveUser_ = () => { try { if (USER) localStorage.setItem('familyUser', JSON.stringify(USER)); else { localStorage.removeItem('familyUser'); localStorage.removeItem('familyLast'); } } catch (e) { /* no storage: this visit only */ } };
 /* ONE LOADER (site.form, owner 4 Dec): every thing the device asks for (the payload, a question's words, a Library chapter, a kind's rows, a
    thing sent) comes through get_, and nothing else fetches (tools/checks/one-loader.js). ONE ERROR PATH: a failed ask answers null and marks
-   STORE.said, so the screen stays as it was and the reply pill says why; OFFLINE THE SAME WAY: with no signal the last loaded payload is the
-   screen, read only, and the reply pill says offline. (pills) because: site.form */
+   STORE.said, so the screen stays as it was and the reply pill says why; with no signal it says "No connection" (owner, Mark 1: no offline
+   copy is kept). (pills) because: site.form */
 const STORE = { said: null };
-const get_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = typeof navigator === 'object' && navigator.onLine === false ? { w: 'offline' } : { w: 'not-loaded' }; return null; });
+/* ONE ERROR EVERYWHERE (owner, 4 Dec): any request that fails says "No connection · tap to retry"; a file read again is asked again on the tap, and
+   the screen drawn again with what came. because: should.now (fewest things: one error, one way out) */
+const get_ = (u, o) => fetch(u, o).then(r => (r && r.ok ? r.json() : null)).catch(() => { STORE.said = { w: 'no-connection-retry' };
+  if (!(o && o.body) && typeof SAVE === 'object') SAVE.again = () => get_(u, o).then(d => { if (d && typeof paint === 'function') paint(); }); return null; });
 /* ONE COPY OF THE DATA (site.form): DATA is written here only, by keep_, so no two parts of the screen show two versions of a thing. */
 const keep_ = (k, v) => { DATA[k] = v; return v; };
 /* MAY THIS ROLE DO IT: its permissions row, else admin only. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
@@ -32,19 +35,28 @@ function guestUnkept_(b) {
 /* WAITING, ONE WAY ON EVERY SCREEN (form, owner 3 Dec): while the site does a thing a person asked for (a request sent from a tap, Enter or
    change), one more pill, not filled, stands at the end of the path, in the facts' word for it; no other pill changes what it says or does;
    it goes when the thing is done. WAIT.n counts those requests; WAIT.asked is set only while a person's own act runs. because: site.form+world (change takes time) */
-const WAIT = { n: 0, asked: false, due: false };
+const WAIT = { n: 0, shown: 0, asked: false, due: false, since: 0 }; /* the dots only after 500 ms: a quick answer shows no wait at all (owner, 4 Dec). because: persons (noticing takes time) */
 const asked_ = f => { WAIT.asked = true; try { return f(); } finally { WAIT.asked = false; } };
 const waitPaint_ = () => { if (WAIT.due) return; WAIT.due = true; Promise.resolve().then(() => { WAIT.due = false; if (typeof paint === 'function') paint(); }); };
 /* its marks are not a word (owner, 4 Dec: a word on it read as a pill to tap): the dots say the site is at work. because: site.form */
-const waitPill_ = () => WAIT.n || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
+const waitPill_ = () => (WAIT.n > WAIT.shown && Date.now() - WAIT.since >= 500) || (USER && !window.PAYLOAD_IN) ? pill_('wait', { text: '\u2026' }) : SAVE.again && STORE.said ? pill_('choice', { do: 'retry', text: STORE.said }) : SAVE.undo && Date.now() < SAVE.until ? pill_('choice', { do: 'undo', text: { w: 'done-undo' } }) : STORE.said ? pill_('wait', { text: STORE.said }) : '';
+/* A TAP SHOWS AT ONCE, SAVED BEHIND IT (owner, 4 Dec): the screen changes on the tap and the save runs after; a save that fails puts the screen
+   back (undo) and the one reply pill says "No connection · tap to retry", which runs the tap again (again). FOR FIVE SECONDS AFTER (owner, 4 Dec)
+   the one reply pill is "Done · Undo", which takes the tap back (back). because: should.now+world (change takes time) */
+const SAVE = { again: null, undo: null, until: 0 };
+/* A SAVE ALREADY SHOWN IS NO WAIT (owner, 5 Dec: a tick blanked the Docket): its request counts in WAIT.shown, so the screen stays and no dots show. because: should.now */
+const saved_ = (p, o = {}) => { if (o.back) { SAVE.undo = o.back; SAVE.until = Date.now() + 5000; setTimeout(waitPaint_, 5050); }
+  const own = WAIT.asked && WAIT.n > WAIT.shown; if (own) WAIT.shown++;
+  return Promise.resolve(p).finally(() => { if (own) WAIT.shown--; }).then(r => { if (r && !r.error && Object.keys(r).length) return r; throw new Error('not saved'); })
+  .catch(() => { if (o.undo) o.undo(); if (SAVE.undo === o.back) SAVE.undo = null; SAVE.again = o.again || null; STORE.said = { w: 'no-connection-retry' }; waitPaint_(); return null; }); };
 function api(body) {
   if (!WAIT.asked) return apiSend_(body);
-  WAIT.n++; waitPaint_();
+  if (!WAIT.n) WAIT.since = Date.now(); WAIT.n++; waitPaint_(); setTimeout(waitPaint_, 500);
   return apiSend_(body).finally(() => { WAIT.n--; waitPaint_(); });
 }
 function apiSend_(body) {
   if (guestUnkept_(body)) return Promise.resolve({ ok: true, kept: false });
-  if (typeof navigator === 'object' && navigator.onLine === false) { STORE.said = { w: 'offline' }; return Promise.resolve({ error: sayRaw_({ w: 'offline' }) }); } /* read only offline. (pills) because: site.form */
+  if (typeof navigator === 'object' && navigator.onLine === false) { STORE.said = { w: 'no-connection' }; return Promise.resolve({ error: sayRaw_({ w: 'no-connection' }) }); } /* (pills) because: site.form */
   const b = Object.assign({}, body);
   if (!b.token && USER && USER.token) b.token = USER.token;
   return get_(API, { method: 'POST', cache: 'no-store', body: JSON.stringify(b) }).then(d => {
@@ -71,9 +83,8 @@ function load() {
   return Promise.all([got, perms]).then(([d, p]) => {
     const permissions = (p || []).reduce((o, r) => { ((o[r.kind || 'action'] = o[r.kind || 'action'] || {})[r.action] = o[r.kind || 'action'][r.action] || {})[r.role] = r.allow === true; return o; }, {});
     if (payloadNotMine_(d)) sessionEnded_();
-    /* NOT LOADED: the last payload this device loaded (offline), else the screen as it was. (pills) because: site.form */
-    if (!d) { let last = null; try { last = JSON.parse(localStorage.getItem('familyLast') || 'null'); } catch (e) { /* none kept */ } d = last; if (!STORE.said) STORE.said = { w: 'offline' }; }
-    else try { localStorage.setItem('familyLast', JSON.stringify(d)); } catch (e) { /* too large or no storage: this visit only */ }
+    /* NOT LOADED: the screen as it was, and the pill says "No connection" (no offline copy, owner, Mark 1). (pills) because: site.form */
+    if (!d && !STORE.said) STORE.said = { w: 'no-connection' };
     if (!d && Object.keys(DATA).length) { paint(); return; }
     DATA = Object.assign({}, d || {}, { permissions: p ? permissions : DATA.permissions || permissions });
     window.PAYLOAD_IN = true;

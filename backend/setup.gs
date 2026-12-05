@@ -270,80 +270,9 @@ function makeBrandAccount(pin) {
 
 /* ---------- FOUR PAPER JOBS WERE HERE, AND CLAUDE.md ALREADY SAID NOT TO RUN THEM § */
 
-/* WHEN EASTER IS, and it is the only date on this tab that needs arithmetic rather than a rule. § */
-function easterOf_(y) { return tdEaster_(y); }
 
-/** The nth given weekday of a month — "the first Monday in May". 0 is Monday, 6 is Sunday. */
-function nthDow_(y, month, dow, n) {
-  const d = new Date(y, month - 1, 1);
-  const shift = (dow - ((d.getDay() + 6) % 7) + 7) % 7;
-  d.setDate(1 + shift + 7 * (n - 1));
-  return d;
-}
 
-/* And the last one — "the last Monday in August". § */
-function lastDow_(y, month, dow) {
-  /* `month` is the human one — 5 is May — and Date counts from zero, so May is index 4 and the last day of it is day 0 of index 5. § */
-  const d = new Date(y, month, 0);                       // last day of `month`
-  while (((d.getDay() + 6) % 7) !== dow) d.setDate(d.getDate() - 1);
-  return d;
-}
 
-/* THE HOLIDAYS OF ONE YEAR, WRITTEN INTO THE TAB. § */
-function seedHolidays(arg) {
-  const t = read(TAB.holidays);
-  if (!t.sheet) return { error: text_('msg-no-holidays-tab-open-the-site') };
-
-  const year = Number(S(arg)) || new Date().getFullYear();
-  const E = easterOf_(year);
-  const off = n => { const d = new Date(E); d.setDate(d.getDate() + n); return d; };
-
-  /* name, date, kind, how many days ahead its waitlist opens */
-  const ROWS = [
-    ["New Year's Day",         new Date(year, 0, 1),   'bank',      21],
-    ["Valentine's Day",        new Date(year, 1, 14),  'observance', 21],
-    ["Pancake Day",            off(-47),               'observance', 10],
-    ["Mother's Day",           off(-21),               'observance', 21],
-    ["Good Friday",            off(-2),                'bank',       28],
-    ["Easter Sunday",          off(0),                 'observance', 28],
-    ["Easter Monday",          off(1),                 'bank',       28],
-    ["St George's Day",        new Date(year, 3, 23),  'observance', 14],
-    ["Early May bank holiday", nthDow_(year, 5, 0, 1), 'bank',       21],
-    ["Spring bank holiday",    lastDow_(year, 5, 0),   'bank',       21],
-    ["Father's Day",           nthDow_(year, 6, 6, 3), 'observance', 21],
-    ["Summer bank holiday",    lastDow_(year, 8, 0),   'bank',       28],
-    ["Halloween",              new Date(year, 9, 31),  'observance', 21],
-    ["Bonfire Night",          new Date(year, 10, 5),  'observance', 21],
-    ["Remembrance Sunday",     nthDow_(year, 11, 6, 2),'observance', 14],
-    ["Christmas Day",          new Date(year, 11, 25), 'bank',       42],
-    ["Boxing Day",             new Date(year, 11, 26), 'bank',       42],
-    ["New Year's Eve",         new Date(year, 11, 31), 'observance', 28],
-  ];
-
-  const have = {};
-  t.rows.forEach(r => { have[key(S(r.name)) + '|' + S(r.year)] = true; });
-
-  const added = [], already = [];
-  ROWS.forEach((r, i) => {
-    const k = key(r[0]) + '|' + year;
-    if (have[k]) { already.push(r[0]); return; }
-    addRow(t, {
-      holiday_id: 'H' + year + '-' + String(i + 1).padStart(2, '0'),
-      name: r[0], date: r[1], year: year, kind: r[2],
-      opens_days: r[3],
-      /* OFF BY DEFAULT, and that is deliberate. § */
-      active: 'FALSE',
-      notes: '',
-    });
-    have[k] = true;
-    added.push(r[0]);
-  });
-
-  clearCache();
-  const out = { year: year, added: added, alreadyThere: already, ofTotal: ROWS.length };
-  Logger.log(JSON.stringify(out, null, 2));
-  return out;
-}
 
 function ensureSchema_() {
   const report = {};
@@ -891,7 +820,7 @@ const KEEP_BOOKED = [
   { id: 'keep-warm', fn: () => keepWarmKeepBooked_(), what: 'the five-minute keep-warm kept booked', when: { keepWarm: 'every 5 minutes' } },
   { id: 'nightly', fn: () => nightlyKeepBooked_(), what: 'the nightly safety jobs kept booked (nightly.gs)', when: { namesScanNightly: "every day, in the owner's night", ledgerBackupNightly: "every day, in the owner's night", quotaNightly: "every day, in the owner's night", alarmFlush: 'every hour' } },
   /* DOCKET INBOX (owner, 25 Nov): `everyLoad`, so not held to the ten minutes: rows in docket_inbox go into the owner's Docket (docketInboxRun_). */
-  { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted 30 days after it finished and a re-run did nothing', when: {} },
+  { id: 'backups-expire', fn: () => backupsExpire_(), what: 'a one-off job\'s backups deleted once it is proven (its proof held, or a re-run did nothing)', when: {} },
   { id: 'docket-inbox', fn: () => withWriteLock_(() => asKeeper_(docketInboxRun_), { wait: 5000, busy: () => null }), what: "docket_inbox rows put in the owner's Docket", when: {}, everyLoad: true }, // because: persons (the keeper reads what each job does)
   /* BOOKING INBOX (owner, 3 Dec): booking_inbox rows booked as the keeper through postAddLesson_, whose lessonKeep_ takes the write lock itself. */
   { id: 'booking-inbox', fn: () => asKeeper_(bookingInboxRun_), what: 'booking_inbox rows booked as the keeper (the site\'s own write path)', when: {}, everyLoad: true }
@@ -900,9 +829,9 @@ const KEEP_BOOKED = [
    later (`setupRun`, a one-shot time trigger), never inside the request. Booked at most once a minute (SETUP_BOOKED_AT). */
 const SETUP_RUN_FN = 'setupRun';
 
-/* A BACKUP GOES 30 DAYS AFTER WHAT IT PROTECTS IS PROVEN (owner, 30 Nov: kept a month, nothing manual): its one-off job finished
-   (MIGRATED_<id>) and a re-run of it then did nothing ("nothing ..."), recorded as VERIFIED_<id>; 30 days after that the job's `backups`
-   tabs delete themselves (settings.json safety.keepDays). A re-run that did something keeps them. The nightly Ledger copy (nightly.gs) covers the whole book besides.
+/* A BACKUP GOES ONCE WHAT IT PROTECTS IS PROVEN (owner, 4 Dec; nothing manual): its one-off job finished (MIGRATED_<id>) and its proof
+   held (PROVEN_<id>), or, with no proof, a re-run of it did nothing (VERIFIED_<id>); then the job's `backups` tabs delete themselves, as does
+   a backup_ tab no job names. The nightly Ledger copies (nightly.gs, settings.json safety.keepDays) keep the whole book besides.
    The PIN backup is per person instead, dropped at each one's sign-in against the hash (booking.gs authPinBackupDrop_). */
 /* THE JOBS THAT ARE DONE (`?jobs=proven`, read by tools/jobs-proven.js at deploy, which strips them from MIGRATIONS): ran, its proof
    held (or it has none), and every backup tab it kept is gone. because: word:derive (least work: code does it, not a person) */
@@ -913,16 +842,19 @@ function jobsProven_() {
 }
 function backupsExpire_() {
   const props = PropertiesService.getScriptProperties(), all = props.getProperties(), gone = [];
-  MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && (!m.proof || all['PROVEN_' + m.id]) && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
+  MIGRATIONS.filter(m => (m.backups || []).length && all['MIGRATED_' + m.id] && !m.proof && !all['VERIFIED_' + m.id] && !all['FAILED_' + m.id]).forEach(m => {
     const again = withWriteLock_(() => m.run(), { wait: 5000, busy: () => null });
     if (typeof again !== 'string' || !/^nothing\b/.test(again)) return;
-    props.setProperty('VERIFIED_' + m.id, new Date().toISOString());
+    props.setProperty('VERIFIED_' + m.id, new Date().toISOString()); all['VERIFIED_' + m.id] = '1';
   });
-  let ss = null;
-  MIGRATIONS.filter(m => (m.backups || []).length && all['VERIFIED_' + m.id] && Date.parse(all['VERIFIED_' + m.id]) < Date.now() - (m.expires || SHARED_SETTINGS.safety.keepDays) * DAY_MS_).forEach(m => {
-    ss = ss || read(TAB.people).sheet.getParent();
-    m.backups.forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
-  });
+  /* PROVEN, THEN GONE (owner, 4 Dec: a backup expires once its job is proven; the nightly Ledger copies keep keepDays of the whole book). */
+  const done = m => all['MIGRATED_' + m.id] && !all['FAILED_' + m.id] && (m.proof ? all['PROVEN_' + m.id] : all['VERIFIED_' + m.id]);
+  const ss = read(TAB.people).sheet.getParent(), named = {}, live = [BOOKING_INBOX_BACKUP, DOCKET_INBOX_BACKUP];
+  MIGRATIONS.forEach(m => (m.backups || []).forEach(name => { named[name] = m; }));
+  ss.getSheets().map(sh => sh.getName()).filter(name => /^backup_/.test(name) && live.indexOf(name) === -1)
+    /* a backup no job names any more is of a job already stripped or retired: expired too. */
+    .filter(name => !named[name] || done(named[name]))
+    .forEach(name => { const sh = ss.getSheetByName(name); if (sh) { ss.deleteSheet(sh); gone.push(name); } });
   return { deleted: gone };
 }
 function setupOnAdminLoad_() {

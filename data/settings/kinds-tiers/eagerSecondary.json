@@ -1,5 +1,0 @@
-{
- "overworld": "the Feed's picture and paint timer, drawn at first paint with posts (670)",
- "arcade": "the widget runner: Find's Tools cards (790) and the Saved column start widgets through it; every widget it runs is guarded by tierGuardWidgets_",
- "missing": "an admin card on Find's front pages (526), counted by the eager pager (shell.js, me.js) before LATER lands"
-}

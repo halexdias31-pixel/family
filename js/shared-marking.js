@@ -24,12 +24,24 @@ function verdictOf_(v) {
   if (!m) return null;
   return markResult_(+m[2], +m[3], '', { method: m[1] === 'ai' ? 'ai' : 'rules' });
 }
+/* HOW MUCH IS DONE (owner, 5 Dec: not done, part done, done), the one rule every screen and the backend read: a stored verdict as 0 to 1. A tick,
+   a reading or a prayer said (`sent`) and a right answer are 1; marks are scored over available (1 of 2 is 0.5); taken back, forgotten, wrong or
+   nothing is 0. The done record holds the verdict; this is what it means, said once. because: should.once+keeper */
+function doneShare_(v) {
+  const t = String(v == null ? '' : v);
+  if (t === 'right' || t === 'sent') return 1;
+  const r = verdictOf_(t);
+  return r && r.outOf > 0 ? Math.min(1, r.marks / r.outOf) : 0;
+}
+/* AND HOW IT IS SHOWN: full, half (ARIA's mixed) or empty. */
+const donePressed_ = share => (share >= 1 ? true : share > 0 ? 'mixed' : false);
 /* ---------- MARKING IT § */
 function markNorm_(s) {
   return String(s == null ? '' : s)
     /* ONLY A REAL TAG IS A TAG. § */
     .replace(/<\/?[a-z][a-z0-9]*(?=[\s\/>])[^>]*>/gi, ' ')
     /* AND THE ENTITIES A CELL IS WRITTEN IN ARE THE CHARACTERS A CHILD TYPES. § */
+    .replace(/&radic;/g, '√').replace(/&deg;/g, '°').replace(/&times;/g, '×').replace(/&divide;/g, '÷').replace(/&pi;/g, 'π')
     .replace(/&pound;/g, '£').replace(/&euro;/g, '€').replace(/&minus;/g, '−')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
     .replace(/&nbsp;/g, ' ')
@@ -107,3 +119,26 @@ function choicePicks_(x, typed) {
   const out = parts.map(one);
   return out.some(n => !n) ? [] : out;
 }
+/* ---------- A TYPED ANSWER AGAINST ITS KEY AND ACCEPTS (owner, 4 Dec: "6.93 cm (√48)" was marked 0 of 3): each form the scheme gives (the key's
+   own parts, its value and the exact form in brackets, and each accept) is looked for in the answer, units aside: a number equal to it, a
+   number inside a `rule: … each over A, each under B` range, or an exact form (√48, 4√3) standing on its own anywhere, brackets too. Right or
+   wrong only: no method marks. because: keeper */
+const MARK_UNIT = /(\d)\s*(?:mm|cm|km|m|kg|mg|g|ml|l|cl|s|ms|min|mins|h|hrs?|°c|°|%|p)(?:\^[23])?(?![a-z0-9])/g;
+const markBare_ = s => markNorm_(s).replace(MARK_UNIT, '$1').replace(/\s+/g, ' ').trim();
+/* the plain numbers an answer says, not a part of a root, power, fraction, ratio or list of digits. */
+const markNums_ = g => { const out = [], re = /-?\d+(?:\.\d+)?/g; let m;
+  while ((m = re.exec(g))) { const b = g[m.index - 1] || '', a = g[re.lastIndex] || ''; if (!/[√^\/:\d.]/.test(b) && !/[\/:^√\d.a-z]/.test(a)) out.push(+m[0]); } return out; };
+const markHas_ = (g, f) => { let i = g.indexOf(f); while (i !== -1) { const b = g[i - 1] || '', a = g[i + f.length] || '';
+    if (!/[\w.√^\/]/.test(b) && !/[\w.^\/]/.test(a)) return true; i = g.indexOf(f, i + 1); } return false; };
+function markAccepts_(given, key, accept, or) {
+  const g = markBare_(given); if (!g) return false;
+  const alts = [key].concat(String(accept == null ? '' : accept).split(or || '|')).map(a => String(a == null ? '' : a)).filter(a => a.trim());
+  return alts.some(a => { const r = /^\s*rule:/i.test(a) ? a.toLowerCase() : '';
+    if (r) { const lo = /each over\s*(-?[\d.]+)/.exec(r), hi = /each under\s*(-?[\d.]+)/.exec(r); if (!lo && !hi) return false;
+      return markNums_(g).some(n => (!lo || n >= +lo[1]) && (!hi || n <= +hi[1])); }
+    const w = markBare_(a); if (w === g) return true;
+    /* the key's parts: "6.93 cm (√48)" is 6.93 and √48, each a right answer. */
+    return w.split(/[()]|\bor\b/).map(p => p.trim()).filter(Boolean).some(p => /^-?\d+(?:\.\d+)?$/.test(p) ? markNums_(g).some(n => Math.abs(n - +p) < 1e-9)
+      : /^[-\d.√π^a-z\/]+$/.test(p) && /[√π^\/]/.test(p) ? markHas_(g, p) : false); });
+}
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { markNorm_, markAccepts_ });

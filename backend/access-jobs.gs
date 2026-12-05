@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE OWNER'S WEEK (owner, 4 Dec): each weekly lesson set as he said it on its own record, two new places, his Sunday task, one lesson ended, two names capitalised. */
+  { id: 'week-schedule-4dec', proof: () => proofWeekSchedule_(), backups: ['backup_week_schedule_4dec'], retry: true,
+    what: "the owner's week as he said it: each weekly lesson's day, time, length, place and tutor on its own record, the new places, his Sunday 09:30 task, the ending weekday lesson's last day (Fri 4 Dec), two names with their capital (the old values in backup first)",
+    change: () => weekScheduleJob_() },
   /* LESSONS, PLACES AND AGREEMENTS ARE THINGS (owner, 4 Dec): every lessons cell's lessons, agreements and places copied into things, read back and proven; only then read there (cells kept). */
   { id: 'lessons-things-4dec', proof: () => proofLessonsThings_(), backups: ['backup_lessons_things_4dec'], retry: true,
     what: "every lesson, its agreement and every kept place copied from the people's lessons cells into things and proven the same (the cells kept)",
@@ -21,6 +25,18 @@ const MIGRATIONS = [
     retry: true,
     what: "every alert kept before 4 Dec made a task of the same id in its person's notices list, so a notice is a shared task in their list (alert rows kept; backup_notices_tasks_4dec first)",
     change: noticesTasksJob_ },
+  /* THE DAY'S READINGS (owner, 5 Dec): the owner's Bible, Wisdom and Fathers plans made one chapter a day from data/texts, shown all day. */
+  { id: 'reading-cycles-5dec', proof: () => proofReadingCycles_(), backups: ['backup_reading_cycles_5dec'], retry: true,
+    what: "the owner's Bible, Wisdom and Fathers plans made the day's chapter of each cycle from data/texts (Fathers in order of writing), read in every part of the day (backup first)",
+    change: () => readingCyclesJob_() },
+  /* THE THINGS TAB TIDIED (owner, 4 Dec): exact copies, dead option lists and price rules gone; misspellings and lower-case names fixed. */
+  { id: 'things-tidy-4dec', proof: () => proofThingsTidy_(), backups: ['backup_things_tidy_4dec'], retry: true,
+    what: 'every things row that copies one above it, every dead option list and price rule deleted; misspelt words and lower-case names fixed (backup first)',
+    change: () => thingsTidyJob_() },
+  /* ONE RECORD PER PLACE (owner, 4 Dec): place things of one name made one (the venue's id kept), every link repointed, the copies gone. */
+  { id: 'places-one-4dec', proof: () => proofPlacesOne_(), backups: ['backup_places_one_4dec'], retry: true,
+    what: 'place things of one name made one record (the venue kept), every lesson and Docket link repointed to it, the copies deleted (backup first)',
+    change: () => placesOneJob_() },
   /* ONE KIND OF PLACE (owner, 4 Dec): the Online venues row holds its Meet link and no address (backup tab first; a re-run a no-op). */
   { id: 'online-place-4dec',
     proof: () => proofOnlinePlace_(),
@@ -67,6 +83,10 @@ const MIGRATIONS = [
     what: "each leftover parent task on the owner's Docket gone, each step with only its own fields, and no ordering key in any task's words (backup tab first)",
     backups: ['backup_docket_unparent_4dec'],
     change: docketUnparentJob_ },
+  /* EACH TASK ITS NAME (owner, 4 Dec): his Docket's first lines the name only, the rest a note line, a time moved into the time field (backup tab first; a re-run a no-op). */
+  { id: 'tidy-tasks-4dec', proof: () => proofTidyTasks_(), retry: true, backups: ['backup_tidy_tasks_4dec'],
+    what: "each task on the owner's Docket named by its name only, the rest one sentence-case note line, a time in the name moved into its time field when it had none (backup tab first)",
+    change: tidyTasksJob_ },
   /* RELATIONS, NOT ROLES (owner, 3 Dec): proves every row's relations give the rank its role cell gives; writes nothing. */
   { id: 'relations-same-3dec',
     proof: () => { const d = relationsDiffer_(); return d.length ? d.length + ' row(s) whose relations give another rank: ' + d.join(', ') : ''; },

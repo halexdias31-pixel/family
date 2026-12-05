@@ -26,26 +26,7 @@
 
 <!-- NOTHING HERE IS EVER CACHED. § -->
 <script>
-  /* PHONE OR WIDE IS DECIDED BEFORE THE FIRST PAINT (561): the 700 is shell.js's WIDE_FROM; check-css compares the two. */
-  try { if (matchMedia('(min-width:700px)').matches) document.documentElement.classList.add('wide'); } catch (e) {}
   /* ---------- THE PURGE THAT USED TO BE HERE, AND WHY IT IS NOT § */
-  /* ---------- ?dev: THE SAME ESCAPE, ON DEMAND, AND IT HAS TO BE HERE § */
-  try {
-    if (/(?:^|[?&])dev(?:[=&]|$)/.test(location.search)
-        && navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-      navigator.serviceWorker.getRegistrations().then(function (rs) {
-        var had = rs && rs.length;
-        (rs || []).forEach(function (r) { r.unregister(); });
-        var done = (window.caches && caches.keys)
-          ? caches.keys().then(function (ks) {
-              return Promise.all(ks.map(function (k) { return caches.delete(k); }));
-            })
-          : Promise.resolve();
-        return done.then(function () { if (had) location.reload(); });
-      }).catch(function () {});
-    }
-  } catch (e) {}
-
   /* ONE number, used by both — so the stylesheet and the script can never come from different
      loads. A half-updated pair is a bug that appears sometimes and never reproduces. */
   /* ---------- WHY THIS IS A VERSION AND NOT THE CLOCK § */
@@ -140,7 +121,7 @@
   /* The stylesheet is beside index.html, not in `js/` — so no folder here, deliberately. */
   /* ---------- THE SCRIPTS ARE TOLD ABOUT AT THE SAME MOMENT AS THE STYLESHEET § */
   /* ---------- ONE LIST, AND IT IS THIS ONE § */
-  window.FILES = ['access', 'cards-render', 'core-price', 'core', 'find-parts-answer', 'find-parts-numerals', 'find-parts-search', 'find-parts-typeset', 'find-parts', 'kinds', 'learn', 'library-disk', 'library-rows', 'library-words', 'library', 'mark-levels', 'predicates-fig', 'qaliases', 'shared-country', 'shared-forms', 'shared-levels', 'shared-marking', 'shared-names', 'shared-tags', 'shared-terms', 'shared-text', 'shared-time', 'shared', 'sign', 'store', 'topic-order', 'view', 'words-lang', 'shell'];
+  window.FILES = ['access', 'cards-render', 'core-price', 'core', 'kinds', 'learn', 'mark-levels', 'predicates-fig', 'qaliases', 'shared-cells', 'shared-country', 'shared-forms', 'shared-levels', 'shared-marking', 'shared-names', 'shared-tags', 'shared-terms', 'shared-text', 'shared-things', 'shared-time', 'shared-typeset', 'shared-when', 'shared', 'sign', 'store', 'topic-order', 'view', 'words-lang', 'shell'];
   /* NOT BEFORE THE FIRST SCREEN (670): these run after boot.js, asked for by `laterFiles_` (data.js) once the first column is drawn, in this order; `load()` waits for them before it paints the payload. */
   window.LATER = [];
   /* LAZY (1080): the LATER files only widgets use, fetched by `lazyFiles_` (data.js) when one of those widgets first starts, never at boot. Written by tools/tiers.js. */

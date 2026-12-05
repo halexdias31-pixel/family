@@ -7,7 +7,24 @@ const LEARN = { again: new Set(), asked: false, index: null, books: [], slices: 
 const libOf_ = k => (((KINDS_()[k] || {}).sheet || {}).lib || {});
 /* THE KIND THAT OWNS A FILE OF THE INDEX: the kind whose lib `name` is that file's key (index.slim). because: word:derive (least work: code does it, not a person) */
 const libKindNamed_ = name => Object.keys(KINDS_()).find(k => libOf_(k).name === name);
-const learnGet_ = f => get_(f + (window.LOAD ? '?t=' + window.LOAD : '')); /* the one loader (store.js get_). (pills) because: site.form */
+/* THE ONE LOADER (store.js get_), each file asked once a visit and kept in memory, so back and forward are instant; a file that did not come is
+   asked again next time. (pills) because: should.now+site.form */
+const LEARN_GOT_ = new Map();
+const learnGet_ = f => { const u = f + (window.LOAD ? '?t=' + window.LOAD : '');
+  if (!LEARN_GOT_.has(u)) LEARN_GOT_.set(u, get_(u).then(d => { if (d == null) LEARN_GOT_.delete(u); return d; }));
+  return LEARN_GOT_.get(u); };
+/* WHILE THE ROW OF PAPERS SHOWS, THE FIRST FEW PAPERS' FILES ARE ASKED FOR QUIETLY, so the one chosen opens at once; nothing is drawn
+   from them until it is chosen. because: should.now */
+function learnPrefetch_(items, f) {
+  const ix = LEARN.index;
+  if (!ix || !f || f.field !== 'paperId' || LEARN.pre === items.length) return;
+  LEARN.pre = items.length;
+  [...new Set(items.map(x => x.paper_id).filter(v => v != null))].slice(0, 3).forEach(pid => {
+    const g = (ix.gen || {})[pid], i = (ix.at || {})[pid];
+    if (g) learnGet_(g);
+    if (i != null && !LEARN.slices[i] && ix.slices && ix.slices[i]) learnGet_(ix.slices[i].file);
+  });
+}
 /* THE INDEX AND THE BOOKS, once a visit. because: should.now (fetched once: a person needs it once) */
 function learnLoad_() {
   const f = libOf_('question').slices;
@@ -70,7 +87,13 @@ function learnWords_(shown) {
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
   /* A FETCH THAT FAILED SAYS NOTHING ABOUT THE WORDS (CI flakes, "no question of Economics opens"; a phone on a bad network): its rows are
      not marked as having come back empty (learnShort_ would hide them for the visit); they are asked again at the next paint. because: should.now */
-  const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); if (items || LEARN.again.has(t)) LEARN.words[t] = (items || {})[t] || {}; else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
+  /* A PAPER'S WORDS KEPT IN THIS BROWSER FOR THIS VERSION OF THE SITE (owner, 4 Dec: a guest waited 4–8 s for a paper's words): asked once, then
+     drawn at once on every later visit until the site changes; a convenience only, never the record. because: should.now */
+  const keyOf = t => 'lw:' + (window.LOAD || '') + ':' + t, keep = (t, w) => { try { localStorage.setItem(keyOf(t), JSON.stringify(w)); } catch (_) { /* none */ } };
+  need.slice().forEach(x => { const t = learnWire_(x); let w = null; try { w = JSON.parse(localStorage.getItem(keyOf(t)) || 'null'); } catch (_) { w = null; }
+    if (w && Object.keys(w).length) { LEARN.words[t] = w; need.splice(need.indexOf(x), 1); LEARN.cached = true; } });
+  if (LEARN.cached) { LEARN.cached = false; setTimeout(paint, 0); }
+  const got = (ids, items) => { ids.forEach(t => { LEARN.flying.delete(t); if (items || LEARN.again.has(t)) { LEARN.words[t] = (items || {})[t] || {}; if (items && items[t]) keep(t, items[t]); } else LEARN.again.add(t); }); paint(); }; /* asked again once, then taken as empty. because: should.now */
   const ask = [], gen = {};
   /* nothing moves unless they chose it: one fetch and one repaint per generated file, however many of its cards are on screen (each card its own fetch repainted the screen once per card). because: should.still */
   need.forEach(x => { const t = learnWire_(x); LEARN.flying.add(t); const g = (ix.gen || {})[x.paper_id != null ? x.paper_id : x._in]; /* a paper's, else the file a record is in (`_in`: a Bible book). because: site.form */
@@ -88,20 +111,20 @@ const learnPlain_ = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').rep
 function learnCheck_(x, given) {
   const A = learnAsk_(x);
   const keys = [x[A.key]].concat(String(x[A.accept] == null ? '' : x[A.accept]).split(A.or)).map(learnPlain_).filter(Boolean);
-  return keys.indexOf(learnPlain_(given)) !== -1;
+  return keys.indexOf(learnPlain_(given)) !== -1 || markAccepts_(given, x[A.key], x[A.accept], A.or); /* the scheme's forms, units aside (js/shared-marking.js). because: keeper */
 }
 /* A RECORD'S OWN HTML, without what could run: no script, frame or handler. because: word:law (the law where persons are sets who looks after a child and what may be agreed) */
 const learnHtml_ = h => safeHtml_(h);
 /* WHAT THE PERSON ANSWERED BEFORE (learn, true-now): their own kept answers (the payload's `submissions.mine`, by the same key) stand as
-   answered on their cards, each once a visit, right or wrong, it stays answered: nothing is asked again unless the person forgets it. because: should.grow, true-now */
+   answered on their cards, each once a visit, right or wrong, it stays answered: nothing is asked again. because: should.grow, true-now */
 LEARN.seeded = new Set();
 function learnSeed_() {
   const m = ((DATA || {}).submissions || {}).mine || {};
   Object.keys(m).forEach(t => { if (LEARN.seeded.has(t)) return; LEARN.seeded.add(t); if (LEARN.tried[t]) return;
     const given = String((m[t] || {}).answer || ''), L = given.split('\n'), ink = /^\d+,\d+/.test(L[L.length - 1]) ? L.pop() : '', v = (m[t] || {}).verdict;
     if (v === 'back') return; /* taken back by the person (a Docket item's I did it): nothing stands said. because: persons */
-    if (v === 'forgot') return; /* forgotten by the person (learnForget_): asked as new, its earlier rows kept. because: persons */
-    LEARN.tried[t] = { typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, at: +(m[t] || {}).at || 0 }; });
+    if (v === 'forgot') return; /* an older forget row: asked as new, its earlier rows kept. because: persons */
+    LEARN.tried[t] = { typed: L.join('\n'), ink, given, ok: v === 'right' ? true : v === 'wrong' ? false : null, v, at: +(m[t] || {}).at || 0 }; });
 }
 /* STROKES IN HAND, per card: lists of points in 0..1000 across the surface. because: persons (a person makes marks with a fingertip) */
 LEARN.strokes = {};
@@ -195,57 +218,68 @@ function learnPad_(x, t, done) {
   return pill_(fig ? 'draw-on' : 'draw', { join: '', html: [fig, pill_('pad', { label: { w: 'drawing-space' }, data: { k: done != null ? null : t }, join: '', html: lines })] }) /* the drawing space over the figure. because: should.grow (a person answers by drawing) */
     ;
 }
-/* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating item occurrence in hand (an last begun of its rrule,
-   the cycle of an 8h repeat, the day, week, month or year of a daily, weekly, monthly or yearly repeat) is the question did-you (words.json), answered in the same
+/* A HABIT IS ASKED, NOT TICKED (owner, 1 Dec: one mould; the person states a fact): a repeating item occurrence in hand (the last begun of its rrule,
+   else its every-N-parts occurrence, every_) is the question did-you (words.json), answered in the same
    area as a question and kept by learnKeep_ as the own fact of the person; the site stores nothing of its own. Its key is the record and the occurrence. because: persons+should.private */
 function learnHabit_(x) {
-  const K = KINDS_()[x.kind] || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title, r = String(x.repeat || '').toLowerCase();
+  const K = KINDS_()[x.kind] || {}, id = x[[].concat((K.sheet || {}).id || 'id')[0]] || x.id || x.title;
   if (!id || learnAsk_(x)) return null;
-  const now = new Date().toISOString().slice(0, ISO_MIN_LEN), m = dkMin_(now), s = dkMin_(x.start);
+  const now = new Date().toISOString().slice(0, ISO_MIN_LEN), m = tickMin_(now), s = tickMin_(x.start);
   let occ = null;
   /* NO END (owner, 3 Dec; kinds.json docket `again`): the body needs it again and again with no end, so its answer never closes it: each answer is kept
      (with its time, learnKeep_) as one more occurrence, and the next is the count of those kept, so the item is asked again at once. because: persons */
   if (x.again) { const p = 'habit:' + x.kind + ':' + id + '@n'; occ = 'n' + Object.keys(LEARN.tried).filter(k => k.indexOf(p) === 0).length; }
-  else if (s != null && x.rrule) { const o = dkOccur_(x, s, m); occ = o.length ? dkIso_(o[o.length - 1]) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
-  else if (dkRep_(x)) occ = Math.floor(+x.every) > 1 ? 'e' + Math.floor(dkCount_(x, now.replace('T', ' ')) / Math.floor(+x.every)) : dkOn_(now.replace('T', ' ')); /* every N parts (dkEvery_): one occurrence each N. because: should.once+persons */ /* because: word:time (things are in a place at a time, and change takes time) */
-  else if (r === 'daily') occ = now.slice(0, ISO_DAY_LEN);
-  else if (r === 'weekly') { const d = new Date(now.slice(0, ISO_DAY_LEN)); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); occ = 'w' + d.toISOString().slice(0, ISO_DAY_LEN); } /* because: world:standards */
-  else if (r === 'monthly') occ = now.slice(0, 'YYYY-MM'.length); /* because: world:standards */
-  else if (r === 'yearly') occ = now.slice(0, 'YYYY'.length); /* because: world:standards */
-  else if (dkListed_(x)) occ = 'once'; /* a list's one-off (a Docket task) is said once. because: persons (a person does some things once, some again and again) */
+  else if (s != null && x.rrule) { const o = tickOccur_(x, s, m); occ = o.length ? tickIso_(o[o.length - 1]) : null; } /* because: word:time (things are in a place at a time, and change takes time) */
+  else if (tickRep_(x)) { const N = every_(x); occ = N > 1 ? 'e' + Math.floor(tickCount_(x, now.replace('T', ' ')) / N) : tickOn_(now.replace('T', ' ')); } /* ONE REPEAT RULE, every N parts (every_), for tasks, lessons and reading plans alike (owner, Mark 1). because: should.once+persons */
+  else if (tickListed_(x)) occ = 'once'; /* a list's one-off (a Docket task) is said once. because: persons (a person does some things once, some again and again) */
   return occ ? { t: 'habit:' + x.kind + ':' + id + '@' + occ, q: { w: 'did-you', vars: { what: String(x.title || x.name || '') } } } : null; /* because: persons (a person does some things again and again) */
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
+/* A NUMBER ANSWER IS TYPED ON THE NUMBER KEYS (owner, 4 Dec): a question whose key is a number opens the phone's decimal keypad; and a Maths
+   question has the signs a keyboard lacks (√ π ² ⁄ × ÷) as pills above its box, each put in where the cursor is (shell.js DO_ ins). The
+   one helper the card calls. because: should.now (fewest steps) */
+const LEARN_SIGNS_ = ['\u221a', '\u03c0', '\u00b2', '\u2044', '\u00d7', '\u00f7'];
+function learnMathsAid_(x, t) {
+  const A = learnAsk_(x), k = A && x[A.key] != null ? markBare_(String(x[A.key]).replace(/<[^>]*>/g, ' ')) : '';
+  const keys = /math/i.test(String(x.subject || '')) ? pill_('row', { html: LEARN_SIGNS_.map(s => pill_('choice', { do: 'ins', data: { k: t, s }, text: s })) }) : '';
+  return { keys, attrs: /^[-+]?\d[\d,]*(\.\d+)?$/.test(k) ? { inputmode: 'decimal' } : {} };
+}
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: should.grow */
 function learnAnswerPart_(x) {
-  if (dkListed_(x)) return ''; /* A LIST'S ITEM IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (dkListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
-  const A = learnAsk_(x), H = !A && learnHabit_(x), t = H ? H.t : learnWire_(x);
+  if (tickListed_(x)) return ''; /* A LIST'S ITEM IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (tickListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
+  const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core item's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
-  const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { data: { k: t }, label: { w: 'answer-place' }, hint: { fact: 'say' } }) }),
-    clear = () => pill_('line', { html: pill_('choice', { do: 'answer-clear', data: { k: t }, text: { w: 'clear' } }) }),
+  const aid = A ? learnMathsAid_(x, t) : { keys: '', attrs: {} };
+  const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { attrs: aid.attrs, data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }),
+    clear = () => pill_('line', { html: itemPill_(x, t, { do: 'answer-clear', text: { w: 'clear' } }) }),
     given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : '']; /* the pills. because: site.form */
   if (H) { const tr = LEARN.tried[t]; /* because: persons (a person does some things again and again) */
     return pill_('answer', { join: '', html: [pill_('line', { text: H.q })].concat(!tr ? [box(false), learnPad_(x, t), clear()] : given(tr)) }); }
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (a false thing shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t];
-  if (!tr) return pill_('answer', { join: '', html: [learnPad_(x, t), box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */, clear()] }); /* the figure drawn on first, as the paper has it (form) */ /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
+  const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.field] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
+  if (!tr) return pill_('answer', { join: '', html: [pad ? learnPad_(x, t) : '', aid.keys, box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */, clear()] }); /* the figure drawn on first, as the paper has it (form) */ /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
-  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'answer-forget', data: { k: t }, on: true, text: learnGotSay_(x, tr, ok) })] }), learnCriteriaHtml_(x, tr)) })
-    + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) })); /* the key shown once answered. because: should.grow */
+  return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) })
+    + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) + learnAlso_(x, A) })); /* the key shown once answered, with the other forms it accepts said, never a marking rule. because: should.grow */ /* the key shown once answered. because: should.grow */
 }
 /* THE MARKS GOT, IN THE REPLY PILL (owner, 4 Dec): "2 of 3", the pill filled as far as they got, all of it when every mark is got; a
    question without marks says right or wrong, filled; one no code can mark says so. because: site.form+keeper */
 const learnGot_ = (x, tr, ok) => { const C = tr.given && learnCriteria_(x, tr.given), of = Number(x.marks) || 0;
   if (C) return { got: C.marks, of: C.of }; if (ok == null || !of) return null; return { got: ok ? of : 0, of }; };
+/* FILLED AND TICKED ONLY WHEN RIGHT (owner, 4 Dec: 0 of 3 showed filled with a tick): every mark got, or right where there are no marks. because: should.true */
+/* HOW MUCH OF AN ITEM IS DONE (owner, 5 Dec), 0 to 1, for every screen: a question's marks got over its marks, else its stored verdict
+   (doneShare_), else a tick or reading just said (1); nothing tried is 0. because: should.once */
+const learnDone_ = (x, t) => { const tr = LEARN.tried[t]; if (!tr) return 0; const G = learnAsk_(x) && learnGot_(x, tr, tr.ok);
+  return G && G.of > 0 ? Math.min(1, G.got / G.of) : tr.v != null ? doneShare_(tr.v) : tr.ok === false ? 0 : 1; };
+const learnFull_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? G.got >= G.of && G.of > 0 : ok === true; };
+/* THE OTHER FORMS IT ACCEPTS, SAID: each accept that is not a marking rule and not already the key's. because: should.word */
+const learnAlso_ = (x, A) => { const k = markBare_(x[A.key]), alts = String(x[A.accept] == null ? '' : x[A.accept]).split(A.or).map(a => a.trim())
+    .filter(a => a && !/^rule:/i.test(a) && k.indexOf(markBare_(a)) === -1);
+  return alts.length ? ' (' + say_({ w: 'accept-or', vars: { alts: alts.join(' ' + say_({ w: 'or' }) + ' ') } }) + ')' : ''; };
 const learnGotSay_ = (x, tr, ok) => { const G = learnGot_(x, tr, ok); return G ? { w: 'got-of', vars: G } : ok == null ? { w: 'cant-mark-yet' } : { status: ok ? 'right' : 'wrong' }; };
-/* THE MARKS AND THE POINTS MET, under a long answer's verdict. because: keeper */
-function learnCriteriaHtml_(x, tr) {
-  const C = tr.given && learnCriteria_(x, tr.given);
-  if (!C) return '';
-  return (C.met.length ? pill_('line', { text: { w: 'points-met' } }) + pill_('list', { join: '', html: C.met.map(p => pill_('item', { text: p })) }) : ''); /* the marks are in the reply pill (learnGotSay_) */
-}
 /* WHAT THE PRESS GAVE: the typed words and the strokes, marked by code — the drawing against the drawn key where there is one, else the words. because: should.grow */
 function learnGiven_(el, x) {
   const t = el.dataset.k, box = document.querySelector('.ans-box[data-k="' + CSS.escape(t) + '"]'), typed = box ? String(box.value).trim() : '', ink = learnInk_(t);
@@ -289,139 +323,152 @@ document.addEventListener('pointermove', e => { if (learnPen_) { e.preventDefaul
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (learnPen_ && e.pointerId === learnPen_.id) { const t = learnPen_.pad.dataset.k; learnPen_ = null; learnInkSoon_(t); } })); /* the pen lifted ends the stroke. because: should.grow (a person answers by drawing) */
 /* AN ANSWER KEPT ON THE PERSON'S OWN RECORD (`persons`: what is known about a person belongs to them): signed in, one press is one row of
    their submissions (the backend's `submitAnswer`, read back by them, those who look after them, those who teach them, and the admins); a guest's answer stays in the page. because: word:shows */
-function learnKeep_(t, x) {
+function learnKeep_(t, x, o) {
   const tr = LEARN.tried[t];
-  if (!USER || !USER.personId || !tr) return;
-  const id = newId_('s'); /* newId_, as the backend's SUBMISSION_ID takes it. because: word:derive (least work: a copy is work that helps nobody) */
-  api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
-    items: [{ id, key: t, answer: tr.given, verdict: tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', at: Date.now(), label: x.name || x.title || t }] }).catch(() => null); /* because: persons (what a person makes is shown to those who teach them) */
-}
-/* FORGET (fact `persons`: a person can forget a thing they know): the answered question's pill, pressed, is a toggle; tapped, the person
-   forgets it: a `forgot` row is kept beside the tap rows (records are kept, none deleted) and the question is asked again as unknown. because: persons */
-function learnForget_(t) {
-  if (!t || !LEARN.tried[t]) return;
-  delete LEARN.tried[t]; delete LEARN.strokes[t];
-  if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: sayRaw_({ w: 'forgot-said' }), verdict: 'forgot', at: Date.now(), label: t }] }).catch(() => null); /* the pills. because: site.form */
-  paint();
+  if (!tr) return;
+  done_(t, itemCore_(x).name || t, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong', o);
 }
 /* A BLOCK'S READINGS SHOWN (owner, 3 Dec): a reading task's text is each plan's passage for the block now
-   (js/shared-time.js dkReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
+   (js/shared-time.js tickReadings_): its name, its place and its words, read from the file the site already serves, asked only when the item is
    chosen. A plan not on the person's record, a plan read to the end and a passage whose words the site lacks each say so. because: persons+should.once */
-const DK_TEXT = {};
-const dkCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
+const TICK_TEXT = {};
+const tickCellOf_ = () => { const raw = ((typeof KIND_ANSWER_ === 'object' && KIND_ANSWER_.docketImport) || {}).todo || (USER && USER.todo);
   try { const c = typeof raw === 'string' ? JSON.parse(raw) : raw; return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } };
-const dkFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
+const tickFileOf_ = f => { f = String(f).replace(/^\/+/, ''); return (f.indexOf('data/') === 0 ? f : 'data/' + f) + (/\.json$/.test(f) ? '' : '.json'); };
 /* A CHAPTER'S PLACE AND WORDS: a list of verses (its book and number), else the section whose `n` it is (its own `say`). [Supplied] words in italics. because: persons (a person reads best in their own language) */
-const dkWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
-function dkChapterOf_(file, c) {
-  const F = DK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
-  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.book || '') + ' ' + c, text: L[c - 1].map((v, i) => dkWords_((i + 1) + ' ' + v)).join(' ') };
+const tickWords_ = t => String(t).replace(/\[([^\]]*)\]/g, '$1');
+function tickChapterOf_(file, c) {
+  const F = TICK_TEXT[file], L = F && Array.isArray(F.chapters) ? F.chapters : [];
+  if (Array.isArray(L[c - 1]) && L.every(Array.isArray)) return { say: (F.work || F.book || '') + ' ' + c, text: L[c - 1].map((v, i) => tickWords_((i + 1) + ' ' + v)).join(' ') };
   const s = L.find(x => x && typeof x === 'object' && String(x.n) === String(c)), w = s && (s.en || s.text);
-  return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(dkWords_).join('\n') : '' }; /* its own paragraphs (owner, 4 Dec). because: persons (a person reads best in their own language) */
+  return { say: s ? String(s.say || s.title || c) : String(c), text: w ? String(w).split(/\n+/).filter(Boolean).map(tickWords_).join('\n') : '' }; /* its own paragraphs (owner, 4 Dec). because: persons (a person reads best in their own language) */
 }
 /* A READING TASK'S TEXT (owner, 3 Dec: a task has no parts): each passage its tracks give for the block now, its place then its words, in one
    text; a plan unknown or read to the end says so; no track in this block, none (the task's title shows). because: persons+should.once */
-function dkReadText_(x) {
+function tickReadText_(x) {
   if (!x || !Array.isArray(x.tracks) || !x.tracks.length) return '';
-  const cell = dkCellOf_(); dkCycleSet_(cell);
-  const R = dkReadings_(x, new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), cell), out = [];
+  const cell = tickCellOf_(); tickCycleSet_(cell);
+  const R = tickReadings_(x, new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), cell), out = [];
   R.forEach(r => {
     if (!r.known) return; /* NOTHING IS NO WORDS (form). because: site.form */
     if (r.done) return out.push(sayRaw_({ w: 'dk-plan-read', vars: { what: r.name } }));
-    r.at.forEach(([f, c]) => { const file = dkFileOf_(f); /* because: persons (a person reads best in their own language) */
-      if (!(file in DK_TEXT)) { DK_TEXT[file] = undefined; learnGet_(file).then(d => { DK_TEXT[file] = d || null; paint(); }); }
-      if (DK_TEXT[file] === undefined) return;
-      const ch = dkChapterOf_(file, c); out.push(ch.say + '\n' + (ch.text || sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }))); }); });
+    r.at.forEach(([f, c]) => { const file = tickFileOf_(f); /* because: persons (a person reads best in their own language) */
+      if (!(file in TICK_TEXT)) { TICK_TEXT[file] = undefined; learnGet_(file).then(d => { TICK_TEXT[file] = d || null; paint(); }); }
+      if (TICK_TEXT[file] === undefined) return;
+      const ch = tickChapterOf_(file, c); out.push(ch.say + '\n' + (ch.text || sayRaw_({ w: 'dk-no-text', vars: { what: ch.say } }))); }); });
   return out.join('\n');
 }
 
 /* ONE PERSON'S OWN LIST (kinds.json `list.order`: the Docket) IS ONE ROW OF PILLS (owner, 3 Dec; form): never asked about by a facet; in the
-   plan's order (js/shared-time.js dkSort_), every task one pill of one mould showing its full text (a reading task its passage for now), all in one
+   plan's order (js/shared-time.js tickSort_), every task one pill of one mould showing its full text (a reading task its passage for now), all in one
    row, no headings, no marks, no words that change with the clock. One behaviour for every pill: a tap says it is done (kept with its time,
    learnKeep_) and fills it where it stands; a tap on a filled pill takes it back (`back`). Nothing moves untapped. Said in an earlier block of
-   his day (dkOn_), a task is gone; a repeating one returns at its next occurrence, and a no-end (`again`) one stays, its key moving on each
+   his day (tickOn_), a task is gone; a repeating one returns at its next occurrence, and a no-end (`again`) one stays, its key moving on each
    answer. because: site.form+persons+should.still */
 /* THE DOCKET'S FACETS (owner, 4 Dec: it narrows by day part, kind and done), read from the task itself. because: site.form+persons */
-const dkFacet_ = x => { if (!dkListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? DK_CYCLE.filter(c => c <= tm).length : 0;
-  return { part: dkRep_(x) && !n ? dkSentence_(dkEverySay_(dkEvery_(x))) : n ? sayRaw_({ w: 'dk-from', vars: { at: DK_CYCLE[n - 1] } }) : sayRaw_({ w: 'dk-any-time' }),
+const tickFacet_ = x => { if (!tickListed_(x)) return {}; const tm = String(x.time || String(x.start || '').slice(11, 16)), n = /^\d\d:\d\d$/.test(tm) ? TICK_CYCLE.filter(c => c <= tm).length : 0;
+  return { part: tickRep_(x) && !n ? tickSentence_(tickEverySay_(every_(x))) : n ? sayRaw_({ w: 'dk-from', vars: { at: TICK_CYCLE[n - 1] } }) : sayRaw_({ w: 'dk-any-time' }),
     kind: sayRaw_({ w: (Array.isArray(x.people) && x.people.length > 1) || x.learners ? 'booking' : x.start || x.rrule ? 'event' : 'dk-task' }),
-    done: sayRaw_({ w: LEARN.tried[learnKeyOf_(x)] ? 'done' : 'dk-to-do' }) }; }; /* because: site.holds+persons (each person's thing, its words and time) */
-const dkListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
-/* THE KEY A TAP SAID, per task, so a no-end task stays filled after its key moves on, until tapped again. */
-const DK_HOLD = {};
-const dkPill_ = (t, label) => pill_('choice', { do: 'dk-did', data: { k: t }, on: !!LEARN.tried[t], text: label });
-/* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js dkFlat_): one, its full text. because: site.form+persons */
-/* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js dkPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
-const dkPills_ = (x, t, items, now) => [dkPill_(t, dkReadText_(x) || (x.rotate ? dkTitle_(x, now, items) : dkPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {})))];
-const dkDidPill_ = x => { if (!dkListed_(x)) return ''; const t = DK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
-  return t ? pill_('row', { data: { toggles: true }, html: dkPills_(x, t, [x], now) }) : ''; };
-function dkListPart_(items) {
-  dkCycleSet_(dkCellOf_());
-  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = dkOn_(now), g = dkSort_(items, now, []), pills = [];
-  dkOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js dkOrder_). because: site.holds+persons */ const x = items[i], hold = DK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
+    done: sayRaw_({ w: learnDone_(x, learnKeyOf_(x)) >= 1 ? 'done' : 'dk-to-do' }) }; }; /* because: site.holds+persons (each person's thing, its words and time) */
+const tickListed_ = x => !!(x && (((KINDS_()[x.kind] || {}).list || {}).order));
+/* A TASK'S PILL (owner, 3 Dec: each thing a person does is its own task, js/shared-time.js tickFlat_): one, its full text. because: site.form+persons */
+/* EVERY FILLED FIELD ON THE PILL (owner, 3 Dec: typed fields, js/shared-time.js tickPillText_); a rotation's row or a reading's passage is its words. because: should.once+persons */
+const tickPills_ = (x, t, items, now) => { const name = tickReadText_(x) || tickLessonSay_(x, now) || (x.rotate ? tickTitle_(x, now, items) : tickPillText_(x, now, x.placeId && x.venue ? { [x.placeId]: x.venue } : {}));
+  /* ONE CARD (owner, 4 Dec, the .card of #1429): its title line bold, its details smaller and normal, a lesson's "Join meeting" its last line; the card is the
+     tap that says I did it (a link inside opens alone). a task done is the fill alone, never "1 of 1". because: site.form+persons (see clearly only what stands out) */
+  const lines = String(name).split('\n'), head = lines.shift() + (LEARN.tried[t] && tickReadText_(x) ? ' · ' + sayRaw_(doneSay_(x, true)) : ''), rest = lines.join('\n').trim();
+  return [pill_('card', { do: 'tick', on: donePressed_(learnDone_(x, t)), attrs: { role: 'button', tabindex: 0 }, data: { k: t, item: itemAct_(x) },
+    html: [pill_('line', { text: head }), rest ? pill_('reading', { text: rest }) : '', tickJoinPill_(x)] })]; };
+/* A CARD TAKES ENTER AND SPACE as a button does. because: world:standards */
+document.addEventListener('keydown', e => { const c = e.target; if (c && c.matches && c.matches('.card[data-do="tick"]') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });
+/* A LESSON IS NAMED BY ITS SUBJECT AND ITS OTHER PEOPLE, then its next day and time (owner, 4 Dec: "Maths with Ernie", "Wed 9 Dec, 10:00");
+   names from the payload's family and tutors, never stored on the lesson. because: should.once+persons */
+const tickLessonSay_ = (x, now) => { if (!x || (x.kind !== 'lesson' && !Array.isArray(x.learners))) return '';
+  const D = (typeof DATA === 'object' && DATA) || {}, me = USER && String(USER.personId || ''), nm = {}; [].concat(D.family || [], D.tutors || []).forEach(p => { if (p && p.personId) nm[p.personId] = p.title || p.handle || ''; });
+  const and = a => new Intl.ListFormat(locale_(), { type: 'conjunction' }).format(a), tu = x.tutorId ? String(x.tutorId) : '';
+  const kids = [].concat(x.learners || []).map(String).filter((p, i, a) => p && p !== me && a.indexOf(p) === i).map(p => nm[p]).filter(Boolean);
+  /* FROM THE VIEWER'S SIDE (owner, 4 Dec): the tutor sees the learners; the keeper, on another tutor's lesson, both; a learner or parent, the tutor. because: persons */
+  const keeperOf = tu && tu !== me && roleFor_() === 'admin' && kids.length && nm[tu], who = tu === me || !tu ? kids : nm[tu] ? [nm[tu]] : kids;
+  const subj = tickSentence_(String(x.subject || '').trim()), head = keeperOf ? sayRaw_({ w: 'dk-lesson-of', vars: { subject: subj || sayRaw_({ w: 'booking' }), who: and(kids), tutor: nm[tu] } })
+    : subj && who.length ? sayRaw_({ w: 'dk-lesson-with', vars: { subject: subj, who: and(who) } }) : subj || and(who) || sayRaw_({ w: 'booking' });
+  /* UNDER ITS DATE HEADING, the time range and length only (owner, 4 Dec: "18:30–20:30 · 2 h"). because: should.once */
+  const m = tickDueOf_(x, now), len = Math.round(Number(x.minutes) || 0), hm = v => fmtWhen_(v * 6e4, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' });
+  const dur = len ? (len >= 60 ? Math.floor(len / 60) + ' h' + (len % 60 ? ' ' : '') : '') + (len % 60 ? (len % 60) + ' min' : '') : '';
+  const when = m == null ? '' : hm(m) + (len ? '–' + hm(m + len) : '') + (dur ? ' · ' + dur : '');
+  return [head, when, tickMeetOf_(x) ? sayRaw_({ w: 'dk-online' }) : x.venue || ''].filter(Boolean).join('\n'); };
+/* ONE DONE DISPLAY (owner, 4 Dec): a task done is its fill, a reading says "read"; a question says "x of y" (learnGotSay_). because: should.once */
+const doneSay_ = (x, reading) => (reading ? { w: 'done-read' } : { w: 'got-of', vars: { got: 1, of: 1 } });
+const tickDidPill_ = x => { if (!tickListed_(x)) return ''; const t = TICK_HOLD[pickKey_(x)] || learnKeyOf_(x), now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ');
+  return t ? tickPills_(x, t, [x], now).join('') : ''; };
+function tickListPart_(items) {
+  tickCycleSet_(tickCellOf_());
+  const now = new Date().toISOString().slice(0, ISO_MIN_LEN).replace('T', ' '), block = tickOn_(now), g = tickSort_(items, now, []), got = [];
+  tickOrder_(items, g.standing.concat(g.open, g.later), now).forEach(i => { /* ONE ORDER (owner, 3 Dec): the person chooses it (js/shared-time.js tickOrder_). because: site.holds+persons */ const x = items[i], hold = TICK_HOLD[pickKey_(x)], t = hold || learnKeyOf_(x), tr = t && LEARN.tried[t];
     if (!t) return;
-    if (!hold && tr && !(tr.at && dkOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
-    pills.push(...dkPills_(x, t, items, now)); });
-  return pill_('row', { data: { toggles: true }, html: pills }); /* TOGGLES (form): lasting choices on a record, in place, never in the path rows. because: site.form */
+    if (!hold && tr && !(tr.at && tickOn_(new Date(tr.at).toISOString().slice(0, ISO_MIN_LEN).replace('T', ' ')) === block)) return; /* said before this block: done */
+    got.push({ m: tickDueOf_(x, now), pills: tickPills_(x, t, items, now) }); });
+  /* BY DATE (owner, 4 Dec, like Google Tasks): under plain small date labels, in time order, the undated last; each day its own row of toggles. because: word:time+persons */
+  const d0 = Math.floor(tickMin_(now.replace(' ', 'T')) / TICK_DAY_MIN), day = o => (o.m == null ? null : Math.floor(o.m / TICK_DAY_MIN)), heads = [];
+  const rank = o => (o.m == null ? 1e12 : Math.max(day(o), d0 - 1)); /* every overdue day is one group. because: should.now */
+  got.map((o, n) => [o, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0].m == null || b[0].m == null ? 0 : a[0].m - b[0].m) || a[1] - b[1]).forEach(([o]) => {
+    const d = day(o), say = d == null ? { w: 'dk-day-none' } : d < d0 ? { w: 'dk-day-overdue' } : d === d0 ? { w: 'today' } : d === d0 + 1 ? { w: 'dk-day-tomorrow' }
+      : fmtWhen_(d * TICK_DAY_MIN * 6e4, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }), k = sayRaw_(say), h = heads[heads.length - 1];
+    (h && h.k === k ? h : (heads.push({ k, rows: [] }), heads[heads.length - 1])).rows.push(...o.pills); });
+  return heads.map(h => pill_('line', { text: h.k }) + h.rows.join('')).join(''); /* each item its full-width card, under its date. because: site.form */
 }
+/* AN ITEM'S DAY (minutes): its next occurrence from today's 00:00 (a repeat's next, a lesson's next date), else its last (overdue); a repeat
+   with no start is due every day, today; nothing dated, null. because: word:time */
+const tickDueOf_ = (x, now) => { const t = tickMin_(String(now).replace(' ', 'T')), d0 = Math.floor(t / TICK_DAY_MIN) * TICK_DAY_MIN;
+  const at = [].concat(x.dates || [], x.date && !tickRep_(x) ? [x.date] : []).map(v => tickMin_(String(v).replace(' ', 'T').slice(0, ISO_MIN_LEN))).filter(m => m != null)
+    .concat(x.start != null ? tickOccur_(x, d0 - 400 * TICK_DAY_MIN, t + 400 * TICK_DAY_MIN) : []).sort((a, b) => a - b);
+  const next = at.find(m => m >= d0);
+  return next != null ? next : at.length ? at[at.length - 1] : tickRep_(x) ? d0 : null; };
+/* A LESSON'S MEETING LINK (owner, 4 Dec): its place when that is an address (its own, or the place record it names), the one thing that opens
+   (a new tab). because: persons (a thing belongs with the end it was made for) */
+/* A MEETING IS A MEETING SERVICE'S LINK (owner, 5 Dec: a Google Doc is no meeting): only these hosts say Join meeting; any other link is "Open <host>". because: should.word+world:standards */
+const TICK_MEET_HOSTS = /(^|\.)(meet\.google\.com|zoom\.us|zoom\.com|teams\.microsoft\.com|teams\.live\.com|whereby\.com|meet\.jit\.si|webex\.com|gotomeet\.me|gotomeeting\.com|skype\.com|discord\.gg)$/i;
+const tickHost_ = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const tickMeetOf_ = x => { const u = tickLinkOf_(x); return TICK_MEET_HOSTS.test(tickHost_(u)) ? u : ''; };
+const tickLinkOf_ = x => { const url = v => (/^https:\/\/[^\s<>"]+$/.test(String(v == null ? '' : v).trim()) ? String(v).trim() : '');
+  const pl = x && x.placeId ? [].concat(((typeof DATA === 'object' && DATA) || {}).places || [], stuffItemsBuild_()).find(p => p && String(p.id) === String(x.placeId) && p !== x) : null;
+  return [x && x.meet, x && x.link, x && x.venue, x && x.place].concat(pl ? [pl.meet, pl.link, pl.value, pl.url, pl.name] : []).map(url).find(Boolean) || ''; };
+const tickJoinPill_ = x => { const u = tickLinkOf_(x), h = tickHost_(u), m = TICK_MEET_HOSTS.test(h);
+  return u ? pill_('line', { html: pill_('go', { do: 'link', attrs: { href: u, target: '_blank', rel: 'noopener' }, text: m ? { w: 'dk-join' } : h ? { w: 'dk-open-host', vars: { host: h } } : { w: 'dk-open-link' } }) }) : ''; };
 /* ADD TO DOCKET (owner, 4 Dec, should.once): on a chosen thing that is not itself a task or a question, one toggle inside its pill puts it on the
    person's Docket (items.gs `mode: docket`, a task with its `item_id`); pressed again, takes it off. because: site.form+persons */
-const DK_ITEM = {};
-const dkItemOn_ = k => (k in DK_ITEM ? DK_ITEM[k] : (((typeof DATA === 'object' && DATA) || {}).tasks || []).some(t => String(t.item_id) === k));
-const dkItemPill_ = x => (!USER || dkListed_(x) || learnAsk_(x) ? '' : pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'dk-item', data: { k: pickKey_(x) }, on: dkItemOn_(pickKey_(x)), text: { w: 'docket' } })] }));
-function dkItem_(k) {
+const TICK_ITEM = {};
+const tickItemOn_ = k => (k in TICK_ITEM ? TICK_ITEM[k] : (((typeof DATA === 'object' && DATA) || {}).tasks || []).some(t => String(t.item_id) === k));
+const tickItemPill_ = x => (!USER || itemAct_(x) !== 'read' ? '' : pill_('row', { data: { toggles: true }, html: [pill_('choice', { do: 'dk-item', data: { k: pickKey_(x) }, on: tickItemOn_(pickKey_(x)), text: { w: 'docket' } })] }));
+function tickItem_(k) {
   const x = k && stuffItemsBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
-  DK_ITEM[k] = !dkItemOn_(k); paint();
-  api({ action: 'item', mode: 'docket', item: k, words: nameOf_(x) }).catch(() => null);
+  const was = TICK_ITEM[k]; TICK_ITEM[k] = !tickItemOn_(k); paint(); /* shown at once, put back if not saved (store.js saved_). because: should.now */
+  saved_(api({ action: 'item', mode: 'docket', item: k, words: nameOf_(x) }), { undo: () => { TICK_ITEM[k] = was; }, again: () => tickItem_(k), back: () => tickItem_(k) });
 }
-/* SHARE, HISTORY AND TIME SPENT ON THE CHOSEN THING (owner, 4 Dec, should.once): the one item door's modes, as pills next to the thing. Share is
-   a toggle; chosen, a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when in the thing's set,
-   pressed to add or take them out (items.gs set mode). History is a toggle; chosen, the person's own records of this thing (timeline mode),
-   newest first, each a line. Time spent is a place to type minutes, sent when the person leaves it or presses Enter (spent mode). Nothing
-   shows until chosen. because: should+persons */
-const ITEM_OPEN = {}, ITEM_SET = {}, ITEM_LOG = {};
-const itemSetOf_ = x => (x.kind + ':' + x.id) in ITEM_SET ? ITEM_SET[x.kind + ':' + x.id] : String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean);
+/* SHARE ON EVERY THING (owner, 4 Dec, should.once; "everything should be visible"): the one item door's `set` mode, as a row on the thing's own
+   pill, always shown, never opened: a toggle for each person the sharer looks after or is taught by (DATA.family, DATA.tutors), filled when
+   they are in its set, pressed to add or take them out; only people already linked (no user search). A thing no one owns (a tutor) is shared
+   as a task naming it (items.gs itemSet_), so it is in both Dockets. because: should+persons */
+const ITEM_SET = {};
+const itemOwned_ = x => [].concat((((KINDS_()[x.kind] || {}).sheet) || {}).owner || []).indexOf('person_id') !== -1;
+const itemSetOf_ = x => { const k = pickKey_(x); if (k in ITEM_SET) return ITEM_SET[k]; const me = USER && USER.personId, list = s => String(s || '').split(',').map(t => t.trim()).filter(Boolean);
+  if (itemOwned_(x)) return list(x.person_id);
+  const t = (((typeof DATA === 'object' && DATA) || {}).tasks || []).find(r => String(r.item_id) === k && list(r.person_id).indexOf(me) !== -1); return t ? list(t.person_id) : []; };
 const itemPeople_ = () => { const D = (typeof DATA === 'object' && DATA) || {}, me = USER && USER.personId, seen = {};
   return [].concat(D.family || [], D.tutors || []).filter(p => p && p.personId && p.personId !== me && !seen[p.personId] && (seen[p.personId] = 1)); };
-const itemLine_ = r => pill_('line', { text: [{ when: r.at }, ' · ', r.data && r.data.minutes ? { num: r.data.minutes, unit: 'minute' } : r.what || r.kind] }); /* the record's time, then its minutes or what it was. because: site.form */
-/* EACH PANE OF THE CHOSEN THING, by its word: what it shows once chosen, and what it asks the item door for first. because: should.now */
-const ITEM_PANE = {
-  share: { shows: (x, k, ppl, set) => pill_('row', { data: { toggles: true }, html: ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' })) }), needsPeople: true },
-  history: { shows: (x, k) => (ITEM_LOG[k] || []).map(itemLine_).join(''), load: k => api({ action: 'item', mode: 'timeline' }).then(r => { ITEM_LOG[k] = ((r && r.rows) || []).filter(e => e.item === k); paint(); }) } };
 function itemPills_(x) {
-  if (!USER || !x || !x.id) return '';
-  const k = pickKey_(x), open = ITEM_OPEN[k] || '', shareable = 'person_id' in x, set = shareable ? itemSetOf_(x) : [], ppl = shareable ? itemPeople_() : [];
-  const panes = Object.keys(ITEM_PANE).filter(w => !ITEM_PANE[w].needsPeople || ppl.length);
-  return [pill_('row', { data: { toggles: true }, html: panes.map(w => pill_('choice', { do: 'item-open', data: { k, w }, on: open === w, text: { w } })).concat(
-      pill_('typed', { attrs: { type: 'number', min: 1, enterkeyhint: 'done' }, data: { spent: k }, hint: { w: 'minutes-spent' }, label: { w: 'minutes-spent' } })) }),
-    panes.indexOf(open) !== -1 ? ITEM_PANE[open].shows(x, k, ppl, set) : ''].join('');
-}
-function itemOpen_(el) {
-  const k = el.dataset.k, w = el.dataset.w, P = ITEM_PANE[w]; if (!P) return;
-  ITEM_OPEN[k] = ITEM_OPEN[k] === w ? '' : w; paint();
-  if (ITEM_OPEN[k] === w && P.load) P.load(k).catch(() => null);
+  const ppl = USER && x && x.id && (itemOwned_(x) || !learnAsk_(x)) ? itemPeople_() : [];
+  if (!ppl.length) return '';
+  const k = pickKey_(x), set = itemSetOf_(x);
+  return pill_('row', { data: { toggles: true }, html: [pill_('time', { text: { w: 'share' } })].concat(ppl.map(p => pill_('choice', { do: 'item-set', data: { k, p: p.personId }, on: set.indexOf(p.personId) !== -1, text: p.title || p.handle || '' }))) });
 }
 function itemSetPerson_(el) {
   const k = el.dataset.k, p = el.dataset.p, x = stuffItemsBuild_().find(r => pickKey_(r) === k);
   if (!x) return;
   const now = itemSetOf_(x), out = now.indexOf(p) !== -1;
-  ITEM_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
-  api({ action: 'item', mode: 'set', kind: x.kind, id: x.id, who: p, out }).catch(() => null);
-}
-const itemSpent_ = b => { const m = Number(b.value); if (!(m > 0)) return; b.value = '';
-  api({ action: 'item', mode: 'spent', item: b.dataset.spent, minutes: m }).then(() => { delete ITEM_LOG[b.dataset.spent]; }).catch(() => null); };
-document.addEventListener('change', e => { const b = e.target; if (b && b.dataset && b.dataset.spent) itemSpent_(b); });
-document.addEventListener('keydown', e => { const b = e.target; if (b && b.dataset && b.dataset.spent && e.key === 'Enter') { e.preventDefault(); itemSpent_(b); } });
-/* A SAYING PILL PRESSED: unsaid, the person says I did it (kept with its time) and it is filled at once; filled, taken back. because: persons */
-function dkDid_(t) {
-  const x = t && stuffItemsBuild_().find(r => t === DK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
-  if (!x) return;
-  const p = pickKey_(x);
-  if (LEARN.tried[t]) { delete DK_HOLD[p]; delete LEARN.tried[t];
-    if (USER && USER.personId) api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(), items: [{ id: newId_('s'), key: t, answer: sayRaw_({ w: 'dk-did' }), verdict: 'back', at: Date.now(), label: x.title || t }] }).catch(() => null); } /* the pills. because: site.form */
-  else { const said = sayRaw_({ w: 'dk-did' }); LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; learnKeep_(t, x); DK_HOLD[p] = t; }
-  paint();
+  const was = ITEM_SET[k], had = k in ITEM_SET; ITEM_SET[k] = out ? now.filter(q => q !== p) : now.concat(p); paint();
+  saved_(api({ action: 'item', mode: 'set', kind: x.kind, id: x.id, item: itemOwned_(x) ? '' : k, words: nameOf_(x), who: p, out }),
+    { undo: () => { if (had) ITEM_SET[k] = was; else delete ITEM_SET[k]; }, again: () => itemSetPerson_(el), back: () => itemSetPerson_(el) });
 }
 /* AN ANSWER IS SENT BY ITSELF (form, owner 4 Dec: the last choice it needs makes it, no pill to send it): typed, when the person leaves the box or presses Enter (Shift+Enter starts a new
    line); drawn, once the pen has rested a while with no new stroke: the last choice. because: site.form */

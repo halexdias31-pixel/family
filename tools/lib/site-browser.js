@@ -11,16 +11,8 @@ const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html
 /* SITE_PAYLOAD: the live data's shape with no person in it (tools/shape.js), in place of the fixture. because: should (all shown is true now) */
 const PAYLOAD = () => fs.readFileSync(process.env.SITE_PAYLOAD || path.join(ROOT, 'tools/lib/payload.json'), 'utf8');
 
-/* EACH ROLE'S ACCOUNT, as the phone keeps it in localStorage `familyUser`. */
-const USERS = {
-  child: { name: 'Test Student', handle: 'student', personId: 'P-E1', role: 'student', roles: ['student'], rank: 'student', token: 'tok' },
-  family: { name: 'Carl Client', handle: 'carl', personId: 'P-E2', role: 'client', roles: ['client'], rank: 'client', token: 'tok' },
-  tutor: { name: 'Ada Tutor', handle: 'ada', personId: 'P002', role: 'tutor', roles: ['tutor'], rank: 'staff', token: 'tok' },
-  admin: { name: 'Test Admin', handle: 'testadmin', personId: 'P001', role: 'admin', roles: ['admin'], rank: 'admin', token: 'tok' },
-};
-
-/* WHOM EACH ACCOUNT LOOKS AFTER OR TEACHES (persons): the carer P-E2 looks after the child P-E1, the teacher P002 teaches her; the keeper is in every set. */
-const REACH = { 'P-E1': { 'P-E1': ['self'], 'P-E2': ['family'] }, 'P-E2': { 'P-E2': ['self'], 'P-E1': ['family'] }, P002: { P002: ['self'], 'P-E1': ['staff'] } };
+/* EACH ROLE'S ACCOUNT and whom it reaches: the one made-up set (tools/fixtures/made-up.js). */
+const { USERS, REACH } = require('../fixtures/made-up.js');
 const KINDS = () => { const s = fs.readFileSync(path.join(ROOT, 'js/kinds.js'), 'utf8'), a = s.indexOf('{'); return JSON.parse(s.slice(a, s.indexOf('\n', a)).replace(/;\s*$/, '')).kinds; };
 /* THE PAYLOAD AS THE BACKEND SENDS IT TO ONE VIEWER (backend/items.gs itemMaySee_, the one set rule): a kind's rows go to a viewer its `see.who`
    opens to (anyone, signedIn), else only the rows about a person in the viewer's set by a named relation (self, family, staff); the keeper
@@ -130,7 +122,8 @@ async function open(opts) {
     fetch(url, op) { const p = super.fetch(url, op); if (!p || !/\.js(\?|$)/.test(url) || !(o.show || o.js)) return p;
       const q = p.then(b => Buffer.from(rewrite(b.toString()))); q.abort = () => p.abort && p.abort(); return q; }
   }
-  const vc = new VirtualConsole();
+  const vc = new VirtualConsole(), errors = [];
+  vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
   const user = o.as === 'none' ? null : (o.user || USERS[o.as || 'admin']);
   const dom = await JSDOM.fromURL(base + (o.words === false ? '/plain/' : '/') + (o.at || ''), {
     runScripts: 'dangerously', resources: new Loader(), pretendToBeVisual: true, virtualConsole: vc,
@@ -157,7 +150,8 @@ async function open(opts) {
         return fetch(url, op && { method: op.method, body: op.body }).then(fin, e => { net.n--; throw e; }); };
     },
   });
-  const pg = page(dom, net);
+  const pg = page(dom, net); pg.errors = errors;
+  dom.window.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
   try {
     if (o.ready !== false) await pg.waitForFunction(o.ready || (() => typeof DATA !== 'undefined' && DATA && (DATA.tutors || []).length), null, { timeout: o.timeout || 90000 });
     /* AND THE LATE FILES IN (25 Nov): opened is settled: no request left, and no repaint still due. */

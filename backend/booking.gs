@@ -2,47 +2,6 @@
 
 
 
-/* WRITE A RECEIPT, and never fail the thing it is recording. § */
-function writeReceipt_(o) {
-  try {
-    const t = read(TAB.receipts);
-    if (!t.sheet) return { error: text_('msg-no-receipts-tab-load-setup-1') };
-    /* THE NUMBER, AND WHY IT IS NOT A COUNT OF THE ROWS. § */
-    const highest = t.rows.reduce((n, r) => {
-      const seen = parseInt(String(S(r.receipt_id)).replace(/\D/g, ''), 10);
-      return (seen > n) ? seen : n;
-    }, 0);
-    const id = 'R' + String(highest + 1).padStart(5, '0');
-    const row = {
-      receipt_id: id,
-      kind: S(o.kind) || 'session',
-      job_id: S(o.jobId), order_id: S(o.orderId),
-      person_id: S(o.personId),
-      issued_on: new Date(),
-      /* Rounded to whole pence at the moment of writing, so the stored figure is the one anybody
-         will ever be asked to pay. */
-      total_pence: Math.round(N(o.total) * 100),
-      currency: S(o.currency) || 'GBP',
-      lines: JSON.stringify(o.lines || []),
-      note: S(o.note),
-    };
-    addRow(t, row);
-    clearCache();
-    return { receiptId: id };
-  } catch (err) {
-    return { error: String((err && err.message) || err) };
-  }
-}
-
-/* `weeksBetween` was here — whole weeks from today to an end date. § */
-
-
-/* `bmConfirmPayment` was here. § */
-
-
-/* `bmPossession` was here — whose move it is, worked out from the two statuses. § */
-
-
 /* ---------- EVENTS § */
 /* A PERSON'S NAME LIVES ON THEIR RECORD ONLY (owner, 30 Nov): a log row, a receipt or a link keeps their id, and the name is worked out when
    read. `personIdOf_`: the id of a row, an id, or a name that is exactly one person's; '' otherwise (a name nobody or two people have stays
@@ -61,30 +20,7 @@ function personNameOf_(v) {
   return r ? personDisplayName(r) : S(v);
 }
 
-/* AN ACTOR OR TARGET THAT IS NO ONE'S, OR MORE THAN ONE PERSON'S, is never guessed: the id cell stays empty and the message says so. */
-function eventUnmatched_(ev) {
-  return ['actor', 'target'].filter(f => S(ev[f] && typeof ev[f] === 'object' ? ev[f].person_id : ev[f]) && !personIdOf_(ev[f]))
-    .map(f => '[unmatched ' + f + ': ' + S(ev[f]) + '] ').join('');
-}
 
-function logEvent(ev) {
-  try {
-    // Self-heal a sheet that predates a column. Without `target`, an Accept loses WHO it was
-    // aimed at — so a tutor chosen at booking stays "Applied" and the card offers to pick a
-    // tutor who has already been picked. Depending on someone remembering to run ensureSchema_ is
-    // not a safeguard.
-    if (read(TAB.events).headers.indexOf('target') < 0) { ensureSchema_(); clearCache(); }
-    addRow(read(TAB.events), {
-      event_id: newId_('e-'),
-      at: new Date(), job_id: S(ev.jobId), actor: personIdOf_(ev.actor), role: S(ev.role),
-      action: S(ev.action), target: personIdOf_(ev.target), message: eventUnmatched_(ev) + S(ev.message),
-      request_id: S(ev.requestId)
-    });
-    return true;
-  } catch (err) {
-    return false;
-  }
-}
 
 /** A double-tapped Submit sends the same id twice. On a Pay that's two charges. */
 
@@ -222,7 +158,7 @@ function lessonOccurPure_(it, untilDay) {
     }
   }
   list(it.rdate).map(lsMin_).forEach(m => { if (m != null && (last == null || m <= last)) keep(m); });
-  return got.sort((a, b) => a - b).map(dkIso_); // because: word:time (occurrences in time order)
+  return got.sort((a, b) => a - b).map(tickIso_); // because: word:time (occurrences in time order)
 }
 /* WHAT A BOOKING PAYS FOR (owner, 28 Nov: every week from the start date to the end date, no holiday skipped): every occurrence from the
    first to `endDay` (yyyy-mm-dd); `term` is the span's name ("dd/mm/yyyy – dd/mm/yyyy"), the paid tick's key. Pure. */
@@ -239,7 +175,7 @@ function lessonPlanPure_(it, endDay) {
 function availFromGapsPure_(items, lessons, nowIso) {
   const pre = AVAIL_DAYS.map(([code]) => code), d0 = S(nowIso).slice(0, ISO_DAY_LEN), lo = lsMin_(d0 + 'T00:00');
   if (lo == null) return '';
-  const hi = lo + AVAIL_DAYS.length * 1440, to = dkIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
+  const hi = lo + AVAIL_DAYS.length * 1440, to = tickIso_(hi).slice(0, ISO_DAY_LEN), busy = {}; // because: world:standards (an ISO 8601 day or minute is its first ISO_DAY_LEN or ISO_MIN_LEN characters)
   const block = (s, mins) => { for (let m = s; m < s + mins && m < hi; m = (Math.floor(m / 60) + 1) * 60) if (m >= lo) {
     const d = Math.floor(m / 1440); busy[pre[(d + 3) % 7] + String(Math.floor((m % 1440) / 60)).padStart(2, '0')] = true; } };
   (items || []).forEach(it => { if (!it || !S(it.start)) return;
@@ -297,7 +233,7 @@ function lessonForViewerPure_(ls, as) {
   if (!ls || ITEM_CELL_KINDS.lessons.viewers.sees.indexOf(as) < 0) return null;
   const o = JSON.parse(JSON.stringify(lessonFlatPure_(ls)));
   if (as === 'child' || as === 'tutor' || (as === 'learner' && S(ls.payerId) !== S(ls.learnerId))) LESSON_MONEY.forEach(k => { delete o[k]; });
-  if (as !== 'admin') delete o.paid;
+  delete o.paid; /* no payment status (owner, Mark 1); the tick stays stored */
   if (as !== 'tutor' && as !== 'admin') { delete o.tutorPayPence; delete o.seatPayPence; }
   if (!lessonOursPure_(ls)) LESSON_MONEY.concat(['tutorPayPence', 'seatPayPence']).forEach(k => { delete o[k]; });
   return o;
@@ -481,7 +417,7 @@ const dayCode_ = x => (SHARED_SETTINGS.days.find(([c, n]) => { const w = n.toLow
 function slotCodes_(v) {
   const seen = {};
   return S(v).split(',').map(x => norm(x)).filter(x => {
-    if (!/^(m|tu|w|th|f|sa|su)\d{2}$/.test(x) || Number(x.slice(-2)) >= DK_DAY_MIN / 60 || seen[x]) return false; // because: word:day
+    if (!/^(m|tu|w|th|f|sa|su)\d{2}$/.test(x) || Number(x.slice(-2)) >= TICK_DAY_MIN / 60 || seen[x]) return false; // because: word:day
     seen[x] = 1;
     return true;
   });
@@ -498,7 +434,7 @@ function jobCodes_(j) {
   if (!days.length || !raw || !isFinite(from)) return [];
   const hours = Math.max(1, N(j.hours_per_session) || N(config().h) || 2);
   const out = [];
-  days.forEach(d => { for (let h = from; h < from + hours && h < DK_DAY_MIN / 60; h++) out.push(d + String(h).padStart(2, '0')); }); // because: world (each change is from one time to a time after it)
+  days.forEach(d => { for (let h = from; h < from + hours && h < TICK_DAY_MIN / 60; h++) out.push(d + String(h).padStart(2, '0')); }); // because: world (each change is from one time to a time after it)
   return out;
 }
 
@@ -536,40 +472,7 @@ const WAIT = {
   SHUTS_DAYS_BEFORE: 21
 };
 
-/* WHERE A LIST HAS GOT TO, counted from the roster rather than stored. § */
-function waitStage_(job) {
-  const cs = clientsIn(S(job.job_id) || String(job._row));
-  const keen   = cs.length, paid = keen;          // everybody on it is booked (book-at-once)
-  const seats  = N(job.max_students) || 4;
 
-  /* SHUT IS A DATE, NOT A DECISION. Read before anything else, because a list past its closing date
-     is not gathering interest whatever its roster says. */
-  const shutsOn = sheetDate(job.closes_on);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const shut = !!(shutsOn && today > shutsOn);
-
-  const stage = paid >= WAIT.RUNS_AT ? 'running'
-              : shut                 ? 'shut'
-              :                        'interest';
-
-  return { stage: stage, keen: keen, paid: paid, seats: seats,
-           /* SEATS LEFT IS OFF THE ROOM, not off the three that make it run: once it is running the
-              fourth seat is still for sale. */
-           left: Math.max(0, seats - keen),
-           shutsOn: shutsOn || null };
-}
-
-/* THE ONE WAITLIST A VENUE MAY HAVE OPEN. § */
-function openWaitlistAt(venueName) {
-  return read(TAB.jobs).rows.find(j => {
-    if (norm(j.kind) !== 'waitlist') return false;
-    if (key(j.venue) !== key(venueName)) return false;
-    const cs = clientsIn(S(j.job_id) || String(j._row));
-    if (!cs.length) return false;                        // nobody on it — it is not a live list
-    const st = waitStage_(j).stage;
-    return st !== 'running' && st !== 'shut';
-  }) || null;
-}
 
 /* THE DAYS NOBODY IS TAUGHT, INSIDE A TERM. § */
 /* BANK HOLIDAYS BY THE ONE FORMULA (owner, 28 Nov: formula only, no list): js/shared.js tdBankHolidays_, as local dates. */
@@ -822,22 +725,6 @@ function authMoveDrop_(r) {
   try { authProps_().deleteProperty(authMoveKey_(r)); } catch (err) { /* script properties are best-effort here; the next run tries again */ }
 }
 
-/* THE MOVE A LINK BELONGS TO, by its key: `{ owner, move }` — `authResetFind_`'s shape and reason. */
-function authMoveFind_(key) {
-  const want = S(key);
-  if (!want) return null;
-  try {
-    const all = authProps_().getProperties();
-    const hit = Object.keys(all).filter(k => k.indexOf('AUTH_MOVE_') === 0).map(k => {
-      let move = null;
-      try { move = JSON.parse(all[k]); } catch (err) { /* a malformed stored value counts as absent */ }
-      return { owner: k.slice('AUTH_MOVE_'.length), move: move };
-    /* `e`, not `x` — the reason is over `authResetFind_`'s. */
-    }).find(e => e.move && S(e.move.key) && authSame_(S(e.move.key), want));
-    if (!hit || !S(hit.move.to) || N(hit.move.until) < Date.now()) return null;
-    return hit;
-  } catch (err) { return null; }
-}
 
 /* THE LINK TO THE NEW ADDRESS. It names nobody: the reader may be a stranger whose address was typed by
    mistake, and the account's name and handle are not theirs to be told. Throws as `MailApp` does. */

@@ -72,6 +72,7 @@ function signInRow_(t0, r, body, by, was) {
     extra.message = [extra.message, 'Your handle is @' + S(r.handle) + ' now. @' + wasSaid
       + ' still signs you in, but use @' + S(r.handle) + ' from now on.'].filter(Boolean).join(' ');
   }
+  recordEvent_(S(r.person_id), 'sign-in', by || 'email', 'people:' + S(r.person_id), {});
   try { return loginReplyFor_(r, authNewSession_(t0, r), Object.keys(extra).length ? extra : null); }
   catch (err) {
     return jsonOut({ success: false, why: 'server',
@@ -402,11 +403,6 @@ function attemptWords_(v) {
 /* `adminIds_` WAS HERE — every admin's person id, for `markDone` (the action `submitAnswer` replaced) to
    retire their payloads by key. Nothing is retired any more (see `submitAnswer`), so nothing asks. */
 
-/* A REPORT'S FIELD AS THE SHEET KEEPS IT (395): one line, no tags, capped — whatever the phone sent. */
-function reportCut_(v, max) {
-  return S(v).slice(0, max * 4).replace(/<[^>]*>?/g, ' ').replace(/[\u0000-\u001f\u007f]+/g, ' ')
-    .replace(/\s+/g, ' ').trim().slice(0, max).trim();
-}
 /* THE LONDON DAY A REPORT WAS MADE ON — one a day per person per question; a cell typed as text reads as its own date. */
 function reportDay_(v) {
   if (v instanceof Date && !isNaN(v)) return todayIso_(v);
@@ -415,45 +411,6 @@ function reportDay_(v) {
 }
 
 
-/* ---------- PHOTOS OF THE WORKING (501): a `Working` folder in the posts folder, files NOT shared by link -- personal data, read back only through `workingOf` */
-function workingFolder_() {
-  const posts = getPostFolder();
-  if (!posts) return null;
-  try {
-    const it = posts.getFoldersByName('Working');
-    return it.hasNext() ? it.next() : posts.createFolder('Working');
-  } catch (err) { return null; }
-}
-function workingKeep_(folder, raw, name) {
-  const v = S(raw).split(',');
-  const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(v[1] || ''), 'image/jpeg', S(name) + '.jpg'));
-  return driveFileUrl_(file.getId());
-}
-/* WHO MAY SEE A STUDENT'S WORKING: themselves, staff or admin (the business), and a parent they accepted. */
-function workingMaySee_(me, of) {
-  if (!me || !of) return false;
-  if (key(me.person_id) === key(of)) return true;
-  if (rankAtLeast_(me, 'admin')) return true;   /* NOT TUTORS (owner, 28 Oct: "tutors dont need to be able to see working out"): the student, their parents, the admin. */
-  try { return acceptedParents(of).some(p => key(p.person_id) === key(me.person_id)); } catch (err) { return false; }
-}
-/* THE ROWS WITH PHOTOS, in the order they were answered (the last WORKING_ROWS_MAX), the pictures inlined as data so no Drive link ever leaves the script. */
-/* because: word:time (answers with photos in the order they were answered) */
-function workingRowsOf_(of, onlyKey) {
-  const t = readCols_(TAB.submissions, ['person_id', 'key', 'label', 'verdict', 'submitted_at', 'pressed_at', 'answer', 'photos']);
-  const rows = t.rows.filter(r => key(r.person_id) === key(of) && S(r.photos) && (!onlyKey || S(r.key) === onlyKey))
-    .sort((a, b) => (answerAtMs_(a.pressed_at) || answerAtMs_(a.submitted_at)) - (answerAtMs_(b.pressed_at) || answerAtMs_(b.submitted_at))) // because: word:time (things are in a place at a time, and change takes time)
-    .slice(-WORKING_ROWS_MAX);
-  return rows.map(r => ({
-    key: S(r.key), label: S(r.label), verdict: S(r.verdict), answer: S(r.answer) === WORKING_ANSWER ? '' : S(r.answer),
-    at: answerAtMs_(r.pressed_at) || answerAtMs_(r.submitted_at),
-    photos: S(r.photos).split(' ').map(u => {
-      const m = WORKING_LINK.exec(u);
-      if (!m) return '';
-      try { return 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(m[1]).getBlob().getBytes()); }
-      catch (err) { return ''; }
-    }).filter(Boolean),
-  }));
-}
 
 
 /* ---------- FAVOURITE LINKS (509): an address is http or https with a host, nothing else ---------- */
@@ -475,83 +432,5 @@ function favLinksOf_(viewer) {
 }
 
 
-/* ---------- THE ERROR LOG (O5) ---------- */
-const CLIENT_ERROR_MAX = 300;          /* characters kept of a message or a where */
-const CLIENT_ERROR_DEVICE_DAY = 20;    /* reports one device may send in a day; a loop is not a flood */
-const CLIENT_ERROR_ALL_DAY = 300;      /* reports the whole site keeps in a day: the device id is the caller's word, so it cannot be the only cap */
-const CLIENT_ERROR_NEW_DAY = 30;       /* new rows (and claude_notes lines) a day; past it only known errors are counted */
-/* QUOTED TEXT IS WHERE USER CONTENT HIDES (a JSON.parse excerpt, a name): cut on the client and again here. */
-function clientErrorUnquote_(v) {
-  return S(v).replace(/\x22[^\x22]*\x22|\x60[^\x60]*\x60|(^|[^\w])\x27[^\x27]*\x27(?=[^\w]|$)/g, (m0, pre) => (pre || '') + '[quoted]');
-}
-/* ONLY THE FOUR FIELDS, cut and stripped of anything shaped like an address or a long number: a report must never carry learner data. */
-function clientErrorClean_(v, n) {
-  return clientErrorUnquote_(v).replace(/[^\s@]+@[^\s@]+/g, '[email]').replace(/\d{6,}/g, '[n]').replace(/\s+/g, ' ').trim().slice(0, n || CLIENT_ERROR_MAX);
-}
-function clientError_(body) {
-  const message = clientErrorClean_(body.message), where = clientErrorClean_(body.where, 120);
-  const version = clientErrorClean_(body.version, 60), screen = clientErrorClean_(body.screen, 40);
-  if (!message) return { error: text_('msg-nothing-to-report') };
-  const device = S(body.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX) || 'unknown';
-  const day = Utilities.formatDate(new Date(), 'Etc/UTC', 'yyyy-MM-dd');
-  let cache = null;
-  try { cache = CacheService.getScriptCache(); } catch (err) { cache = null; }
-  const ck = 'cerr:' + device + ':' + day, ak = 'cerr:all:' + day, nk = 'cerr:new:' + day;
-  const sent = cache ? Number(cache.get(ck) || 0) : 0, all = cache ? Number(cache.get(ak) || 0) : 0;
-  if (sent >= CLIENT_ERROR_DEVICE_DAY || all >= CLIENT_ERROR_ALL_DAY) return { success: true, throttled: true };
-  if (cache) { try { cache.put(ck, String(sent + 1), 86400); cache.put(ak, String(all + 1), 86400); } catch (err) { /* a full cache only loosens the throttle */ } }
-  /* KEYED ON message+where ONLY: a new deploy updates the row's version, it does not file the same error again. */
-  const key = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, message + '|' + where));
-  let fresh = false;
-  const early = withWriteLock_(() => {
-    clearCache();
-    const t = read(TAB.client_errors);
-    if (!t.sheet) return { error: text_('msg-no-error-log-yet-an-admin'), why: 'no-tab' };
-    const had = t.rows.find(r => S(r.error_id) === key);
-    if (had) {
-      /* THE DEVICE COUNT RISES ONCE PER DEVICE-DAY, read off the cache, so a name never lands in the sheet. */
-      const dk = 'cerrd:' + key + ':' + device + ':' + day;
-      const newDevice = cache ? !cache.get(dk) : false;
-      if (cache && newDevice) { try { cache.put(dk, '1', 86400); } catch (err) { /* only the device count suffers */ } }
-      setCells(t, had, { last_at: new Date(), version: version, count: (Number(had.count) || 0) + 1, devices: (Number(had.devices) || 0) + (newDevice ? 1 : 0) });
-    } else {
-      const made = cache ? Number(cache.get(nk) || 0) : 0;
-      if (made >= CLIENT_ERROR_NEW_DAY) return { success: true, throttled: true };
-      if (cache) { try { cache.put(nk, String(made + 1), 86400); } catch (err) { /* only the new-row cap loosens */ } }
-      addRow(t, { error_id: key, first_at: new Date(), last_at: new Date(), count: 1, devices: 1, message: message, where: where, version: version, screen: screen });
-      fresh = true;
-    }
-    /* AND ITS FIRST SIGHTING IS ONE LINE IN claude_notes, so a session sees it without opening the sheet. */
-    if (fresh) {
-      const tn = read(TAB.claude_notes);
-      if (tn.sheet) suggestRow_(tn, 'site', 'error', key, where + ' @ ' + version, '[error] ' + message + (screen ? ' (screen ' + screen + ')' : ''), 'open');
-    }
-  }, { busy: () => ({ error: 'Busy', why: 'busy' }) });
-  if (early) return early;
-  if (fresh) { clearCache(); try { claudeNotesWrite_(claudeNotesOpen_()); } catch (err) { /* the tab row stands; the Drive file catches up on the next add */ } }
-  return { success: true, fresh: fresh };
-}
 
 
-/* ---------- REAL-PHONE HEALTH (920): a batch of sampled visits, numbers and a rank only, five a batch, throttled like an error ---------- */
-function healthLog_(body) {
-  const rows = (Array.isArray(body.rows) ? body.rows : []).slice(0, 5);
-  if (!rows.length) return { error: text_('msg-nothing-to-log') };
-  const device = S(body.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX) || 'unknown';
-  const day = Utilities.formatDate(new Date(), 'Etc/UTC', 'yyyy-MM-dd');
-  let cache = null;
-  try { cache = CacheService.getScriptCache(); } catch (err) { cache = null; }
-  const ck = 'hlog:' + device + ':' + day, sent = cache ? Number(cache.get(ck) || 0) : 0;
-  if (sent >= CLIENT_ERROR_DEVICE_DAY) return { success: true, throttled: true };
-  if (cache) { try { cache.put(ck, String(sent + 1), 86400); } catch (err) { cache = null; } }
-  const num = (v, max) => { const n = Number(v); return isFinite(n) && n >= 0 ? Math.min(max, Math.round(n * 10) / 10) : ''; };
-  const t = read(TAB.health_log);
-  if (!t.sheet) return { error: text_('msg-no-health-log-yet-an-admin'), why: 'no-tab' };
-  rows.forEach(r => {
-    const rank = S(r && r.rank).toLowerCase();
-    addRow(t, { at: new Date(), version: S(r && r.version).replace(/[^\w.-]/g, '').slice(0, TAG_MAX), rank: ROLES_.ranks.indexOf(rank) !== -1 ? rank : ROLES_.guest.rank,
-      device: S(r && r.device).replace(/[^A-Za-z0-9-]/g, '').slice(0, TAG_MAX), load_ms: num(r && r.load_ms, 600000), find_ms: num(r && r.find_ms, 600000), // because: should.now (each field only as long as a person needs)
-      long_tasks: num(r && r.long_tasks, 100000), long_ms: num(r && r.long_ms, 6000000), heap_mb: num(r && r.heap_mb, 100000), errors: num(r && r.errors, 10000) });
-  });
-  return { success: true, logged: rows.length };
-}

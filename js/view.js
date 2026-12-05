@@ -16,7 +16,7 @@ const sayUnit_ = (n, u) => { try { return new Intl.NumberFormat(locale_(), { sty
    stored string said is formatted here, once: no long dash (a term and its meaning are said "term: meaning"), no "&" (its word, "and"), no
    leading code ("P6 ", "Q3 "), and a name written in title case said in sentence case (a word the curriculum writes in small letters is small;
    a proper name, which it never writes so, keeps its capital: js/shared.js PLAIN, tools/plain-words.js). A list field ("a|b|c") is never one
-   string: sayLines_ makes it a line per item, and pill_ refuses a raw string that holds the separator. because: site.form+should.word */
+   string: sayLines_ makes it a line per item, and pill_ splits a raw string that holds the separator. because: site.form+should.word */
 const SAY_SEP_ = '|';
 const sayCase_ = s => { const w = s.split(' '), big = w.filter(x => /^[A-Za-z]{4,}$/.test(x));
   if (w.length < 3 || !big.length || big.some(x => !/^[A-Z]/.test(x)) || (typeof SUBJECTS === 'object' && SUBJECTS.list.indexOf(s) !== -1)) return s;
@@ -46,12 +46,13 @@ function pill_(is, o) {
   const a = Object.assign({}, d[0] === 'button' ? { type: 'button' } : {}, d[1] || {}, o.attrs || {});
   if (o.do) a['data-do'] = o.do;
   Object.keys(o.data || {}).forEach(k => { a['data-' + k] = o.data[k]; });
-  if (o.on != null) a['aria-pressed'] = String(!!o.on);
+  if (o.on != null) a['aria-pressed'] = o.on === 'mixed' ? 'mixed' : String(!!o.on); /* part done is half (ARIA mixed). because: keeper */
   if (o.label != null) a['aria-label'] = sayRaw_(o.label);
   if (o.hint != null) a.placeholder = sayRaw_(o.hint);
   const at = Object.keys(a).filter(k => a[k] != null && a[k] !== false).map(k => ' ' + k + (a[k] === true ? '' : '="' + esc([].concat(a[k]).join(' ')) + '"')).join('');
-  if (typeof o.text === 'string' && o.text.indexOf(SAY_SEP_) !== -1) throw new Error(o.text.slice(0, 40)); /* refused: a list is lines. because: site.form */
-  const inner = o.html != null ? [].concat(o.html).filter(Boolean).join(o.join == null ? ' ' : o.join) : say_(o.text);
+  /* a raw list given as one string is never shown as one: its items, " · " between. because: site.form */
+  const inner = o.html != null ? [].concat(o.html).filter(Boolean).join(o.join == null ? ' ' : o.join)
+    : typeof o.text === 'string' && o.text.indexOf(SAY_SEP_) !== -1 ? esc(sayLines_(o.text).join(' \u00b7 ')) : say_(o.text);
   return '<' + d[0] + at + (d[0] === 'input' ? '>' : d[0] === 'polyline' ? '/>' : '>' + inner + '</' + d[0] + '>');
 }
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
@@ -66,8 +67,6 @@ function safeHtml_(h) {
 const pillStroke_ = pad => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); pad.appendChild(l); return l; };
 /* A TYPED PLACE GROWS WITH ITS TEXT where the browser has no field-sizing. because: site.form */
 const pillGrow_ = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
-/* NO FACTS, NO SITE: the page black and empty. because: should.now */
-const pillBlank_ = () => { document.documentElement.style.background = document.body.style.background = '#000'; document.body.replaceChildren(); document.title = ''; };
 /* PILL: end */
 
 /* ONE LAYOUT (site.form, owner 4 Dec): every screen is screen_(path, row, parts): the path's pills, then the one row of next choices (a next
@@ -97,6 +96,10 @@ function answerEnds_(items, facet, endAt) {
    ends of the cards it keeps: ITEM_KINDS.ends, tools/kinds.js), the rows in that order, within a row the facets in the fixed door order
    (facetOrder_). Returns, for each end, its facets with the values they offer. No facet is picked for the person by any score: the site never chooses
    for them, it shows every choice. because: site.form+should.still */
+/* WHAT YOU NEED is said on the paper (its name says Calculator) and its questions carry none: as a row it dropped every question (owner, 4 Dec). */
+const ROW_SKIP_ = /^(id|.*Id|.*_id|topic|subTopic|topicPart|topicDetail|topicPoint|specTopic|specPoint|when|verified|needCalc|needs|myTried|myResult)$/;
+const ROW_LAST_ = /^(paperId|paperSection|qNumber|qPart|qSub|marks)$/; /* a paper's name and a question's place: only once nothing else splits. because: should.now */
+const ROW_NOT_ = /^(true|false|yes|no)$|^https?:|\.pdf$|^\d{4}-\d\d-\d\d|^\d{1,2}\/\d{1,2}\/\d{4}/i;
 function nextFacets(items) {
   const asked = STUFF.filters.map(f => f.field), ends = ITEM_KINDS.ends || [], rows = new Map();
   /* A PART IS ASKED ONCE ITS PARENT IS CHOSEN (a book once its work, a chapter once its book: facets `under`); a parent that some things in view
@@ -104,9 +107,13 @@ function nextFacets(items) {
   const heads = new Set(facetOrder_().map(f => f.under).filter(Boolean));
   /* A FACET EVERY CARD ANSWERS is a choice about all that is shown; it is tried on the first, middle and last card before the long count
      (a phone's main thread). Only when none answers all are the others counted. because: site.form */
+  /* AN OWN LIST ASKS ONLY ITS OWN (owner, 5 Dec: no subject row on the Docket): while every card is of a kind with `list.order`, only the facets its
+     `find.facets` names are asked. because: should.now+persons (a thing belongs with the end it was made for) */
+  const lk = items.length && items.every(x => ((KINDS_()[x && x.kind] || {}).list || {}).order) ? [...new Set(items.map(x => x.kind))] : null;
+  const own = lk && new Set([].concat(...lk.map(k => ((KINDS_()[k] || {}).find || {}).facets || [])));
   const probe = [0, items.length >> 1, items.length - 1].map(i => items[i]).filter(Boolean), endAt = items.map(endAt_);
   const scan = full => facetOrder_().forEach(facet => {
-    if (asked.indexOf(facet.field) !== -1 || (facet.under && asked.indexOf(facet.under) === -1)) return;
+    if ((own && !own.has(facet.field)) || asked.indexOf(facet.field) !== -1 || (full && ROW_SKIP_.test(facet.field) && !ROW_LAST_.test(facet.field)) || (facet.under && asked.indexOf(facet.under) === -1)) return;
     if (!full && probe.some(x => !facetOwn_(facet, x).length)) return;
     /* each answer's end: the first in should's order of the cards it keeps; a card of no end puts its answers after every end. because: site.form */
     const { at, covered } = answerEnds_(items, facet, endAt);
@@ -116,9 +123,18 @@ function nextFacets(items) {
     vals.forEach(v => { const e = at.has(spellKey_(v)) ? at.get(spellKey_(v)) : ends.length, row = rows.get(e) || rows.set(e, []).get(e);
       const last = row[row.length - 1]; if (last && last.facet === facet) last.values.push(v); else row.push({ facet, values: [v] }); });
   });
-  scan(false);
+  scan(!!asked.length); /* nothing chosen: only what every card answers, as before. because: site.form */
   if (!rows.size) scan(true);
-  return [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
+  const groups = [...rows.keys()].sort((a, b) => a - b).map(k => Object.assign(rows.get(k), { end: k })); /* ends in should's order. because: site.form */
+  const kinds = groups.map(g => Object.assign(g.filter(c => /^kind(Label|End)$/.test(c.facet.field)), { end: g.end })).filter(g => g.length);
+  if (kinds.length) return kinds; /* the kinds are the row while they split. because: site.form */
+  /* ONE ROW (owner, 4 Dec; proven on /next/): one field, the first in the door order (facetOrder_) then the fewest distinct values (2 or more, fewer than the things);
+     never an id, yes/no, link, date, topic, spec statement or paper title. because: persons (find one by choosing, in turn, what it shares) */
+  const by = new Map(); groups.forEach(g => g.forEach(c => (by.get(c.facet) || by.set(c.facet, []).get(c.facet)).push(...c.values)));
+  const order = facetOrder_(), rank = f => order.indexOf(f) + (ROW_LAST_.test(f.field) ? order.length : 0);
+  const ok = [...by].filter(([f, v]) => !(ROW_SKIP_.test(f.field) && !ROW_LAST_.test(f.field)) && (v.length >= 2 || heads.has(f.field)) && (v.length < items.length || ROW_LAST_.test(f.field)) && !v.some(x => ROW_NOT_.test(x)));
+  const best = ok.sort((a, b) => rank(a[0]) - rank(b[0]) || a[1].length - b[1].length)[0]; /* door order, then fewest choices. because: persons (find one by choosing, in turn, what it shares) */
+  return best ? [Object.assign([{ facet: best[0], values: best[1] }], { end: 0 })] : [];
 }
 /* The first of them: what the rest of the view asks ("is a choice still open?"). */
 const nextFacet = items => ((nextFacets(items)[0] || [])[0] || {}).facet || null;
@@ -173,13 +189,13 @@ const fieldParts_ = (p, r, k) => { const v = r && r[p];
 const askPath_ = (v, path) => (path || []).reduce((vs, p) => [].concat(...vs.map(x => { if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { return []; } }
   const y = x && typeof x === 'object' ? x[p] : null; return y == null ? [] : Array.isArray(y) ? y : [y]; })), [v]);
 const KIND_ASKED_ = {};
-/* `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js dkFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
+/* `flat` (kinds.json): the rows read as tasks with no parts (js/shared-time.js tickFlat_). EACH ASK'S WHOLE ANSWER, by its action (the Docket's readings read the plans and cycle of the cell it sent). because: word:derive (least work: a copy is work that helps nobody) */
 const KIND_ANSWER_ = {};
 function kindAsks_() {
   if (!USER) return Promise.resolve();
   const K = (typeof ITEM_KINDS === 'object' && ITEM_KINDS.kinds) || {}, mine = a => (a.mine ? askPath_(USER, a.mine) : []);
   return Promise.all(Object.keys(K).filter(k => K[k].ask).map(k => Promise.all([].concat(K[k].ask.from || []).map(a =>
-    api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, askPath_(d, a.path)) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? dkFlat_(r) : r))))
+    api(Object.assign({ action: a.action, personId: USER.personId || '' }, a.body || {})).then(d => (d && (d.success || d.ok) ? (KIND_ANSWER_[a.action] = d, askPath_(d, a.path)) : mine(a))).catch(() => mine(a)).then(r => (a.flat ? tickFlat_(r) : r))))
     .then(ls => { KIND_ASKED_[k] = keep_(k + 's', [].concat(...ls).filter(r => r && typeof r === 'object')); }))).then(() => { kindMake_(); paint(); });
 }
 /* A KIND'S ROWS READ FROM THE PAYLOAD (kinds.json `rows`): the map at `from` opened level by level, each level's key kept as the named field of
@@ -336,14 +352,14 @@ const cardHead_ = x => { const n = (((KINDS_()[x.kind] || {}).list || {}).need |
 const cardRule_ = k => ((((KINDS_()[k] || {}).list || {}).fields) || []).filter(d => d.rule).map(d => d.f); /* because: word:time (things are in a place at a time, and change takes time) */
 const cardTimes_ = k => { const K = KINDS_()[k] || {}; /* because: word:time (things are in a place at a time, and change takes time) */
   return [].concat(K.order || [], (((K.list || {}).fields) || []).filter(d => /^(date|time|moment)$/.test(d.type)).map(d => d.f)); };
-/* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js dkOccur_), a daily HH:MM its next today or
+/* THE NEXT OCCURRENCES of a timed record, in time order (from now): a rule's events (shared.js tickOccur_), a daily HH:MM its next today or
    tomorrow, a date or list of dates its next ones; else its last. The two next are shown (now, and what follows). because: word:time (things are in a place at a time, and change takes time) */
 const CARD_NEXT_ = 2; /* because: word:time (things are in a place at a time, and change takes time) */
 function cardNext_(x) {
-  const now = dkMin_(new Date().toISOString().slice(0, ISO_MIN_LEN)), day = DK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
-  if (x.start != null) dkOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (things are in a place at a time, and change takes time) */
+  const now = tickMin_(new Date().toISOString().slice(0, ISO_MIN_LEN)), day = TICK_DAY_MIN, d0 = Math.floor(now / day) * day, got = [];
+  if (x.start != null) tickOccur_(x, now, now + 400 * day).forEach(m => got.push(m)); /* because: word:time (things are in a place at a time, and change takes time) */
   else cardTimes_(x.kind).forEach(f => [].concat(x[f] == null ? [] : x[f]).forEach(v => { const hm = /^(\d\d):(\d\d)$/.exec(String(v)); /* because: world:standards */
-    const m = hm ? d0 + +hm[1] * 60 + +hm[2] : dkMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); /* because: world:standards */
+    const m = hm ? d0 + +hm[1] * 60 + +hm[2] : tickMin_(v); if (m != null) got.push(hm && m < now ? m + day : m); })); /* because: world:standards */
   const s = [...new Set(got)].sort((a, b) => a - b), next = s.filter(m => m >= now); /* because: word:time (things are in a place at a time, and change takes time) */
   return (next.length ? next : s.slice(-1)).slice(0, CARD_NEXT_).map(m => ({ m, today: Math.floor(m / day) === Math.floor(now / day) }));
 }
@@ -378,3 +394,52 @@ const cardFace_ = (x, same, hide) => { const t = cardTimes_(x.kind).length ? car
 const cardRest_ = (x, hide, same) => { const timed = cardTimes_(x.kind), off = [].concat(hide, same || [], cardHead_(x), timed.length ? timed.concat(cardRule_(x.kind)) : []);
   return Object.keys(x).filter(p => off.indexOf(p) === -1).flatMap(p => fieldParts_(p, x, x.kind)); };
 /* the keeper's settled way (data/settings/settings.json choices): choices:order. because: keeper */
+/* THE ONE ITEM (owner, 4 Dec): every record is {id, name, choices, lines, people, time}. Its action is worked out, never stored: a mark
+   scheme makes it answered (marked by code only), a time makes it ticked, anything else is read. Groups (paper, topic, book, list) are only
+   choices its items share, never items. because: should.once */
+const ITEM_CORE_SKIP_ = /^(kind|id|name|title|people|person_id|time|start|rrule)$/;
+const itemCore_ = x => ({ id: pickKey_(x), name: nameOf_(x), time: timeOf_(x) || '',
+  people: String(x.person_id || '').split(',').map(s => s.trim()).filter(Boolean),
+  choices: Object.keys(x).filter(f => !ITEM_CORE_SKIP_.test(f) && x[f] != null && typeof x[f] !== 'object' && !fieldInner_(f)).reduce((o, f) => (o[f] = x[f], o), {}),
+  lines: Object.keys(x).filter(f => fieldNested_(x[f])).reduce((o, f) => (o[f] = x[f], o), {}) });
+const itemAct_ = x => (learnAsk_(x) ? 'answer' : timeOf_(x) || tickListed_(x) || learnHabit_(x) ? 'tick' : 'read');
+/* WHAT IT ASKS, SAID (facets.json `itemAct`): Read, Answer or Do, a choice in Learn's one row like any other. because: should.once+site.form */
+/* a question is answered before its words arrive, and so is a paper, the summary its questions are joined onto (kinds `lib.joined`). because: should.true */
+const answeredKind_ = k => !!(KINDS_()[k] || {}).answer || Object.keys(KINDS_()).some(q => (KINDS_()[q] || {}).answer && ((((KINDS_()[q] || {}).sheet) || {}).lib || {}).joined && KINDS_()[q].sheet.lib.joined.kind === k);
+/* WHICH KIND, SAID (facets.json `kindIs`): a kind with its own words (words.json `kind-<kind>`: Tutors, Venues) is a choice on its shelf; others say nothing. because: should.word */
+function kindIsSay_(x) { const w = 'kind-' + x.kind; return { say: typeof WORDS_FILE === 'object' && WORDS_FILE[w] ? sayRaw_({ w }) : '' }; }
+/* WHO MADE IT (facets.json `source`, owner 4 Dec): the publisher, the record's exam board else its company (one fact, two cells); one name each
+   by spelling (spellKey_ merges Corbettmaths and Corbett Maths). because: should.word */
+function sourceOf_(x) { return { say: String(x.exam_board || x.company || '').trim() }; }
+/* A SUBJECT AND ITS OPTION (owner, 4 Dec): "Combined Science: Synergy" is Combined science, option Synergy; a joining word never capitalised mid-name. because: should.word */
+const subjectCase_ = s => String(s || '').trim().replace(/(\S) (And|Of|The|For|In|To)(?= )/g, (m, a, w) => a + ' ' + w.toLowerCase());
+function subjectSplit_(x) { const s = String(x.subject || ''), i = s.indexOf(':');
+  return { subject: subjectCase_((i < 0 ? s : s.slice(0, i)).replace(/ [AB]$/, '')), option: i < 0 ? '' : subjectCase_(s.slice(i + 1)) }; }
+/* A PAPER'S DATE, ITS OWN CHOICES (owner, 4 Dec): the year and month cells, else the date its name ends with ("— 1 June", a 5-a-day's). because: should.word */
+const itemNameDate_ = x => (String(x.name || '').match(/ \u2014 (\d{1,2}) ([A-Z][a-z]+)$/) || []);
+function itemYear_(x) { return { say: /^\d{4}$/.test(String(x.year || '')) ? String(x.year) : '' }; }
+function itemMonth_(x) { const m = +x.month; return { say: m >= 1 && m <= 12 ? MONTH_NAMES[m - 1] : itemNameDate_(x)[2] || '' }; }
+function itemDate_(x) { const d = itemNameDate_(x); return { day: d[1] ? d[1] + ' ' + d[2] : '' }; }
+/* A PAPER'S NAME WITHOUT ITS DATE ("Paper 2 (Calculator)"), its date being its own choices; a hyphened word in one casing. because: should.word */
+function paperName_(x) { const n = String(x.name || '').replace(/ \u2014 .*$/, '').replace(/-([A-Z])(?=[a-z])/g, (m, c) => '-' + c.toLowerCase());
+  return { say: x.paper_id != null && !itemNameDate_(x)[1] ? n : '' }; }
+function itemActSay_(x) { const a = itemAct_(x); return { say: sayRaw_({ w: 'act-' + (a === 'read' && answeredKind_(x.kind) ? 'answer' : a) }) }; }
+/* THE ONE DONE RECORD: who, item, when, result. One write for every answer, tick, take-back and forget; history, x of y, progress and the
+   Docket all read it back (submissions.mine, learnSeed_). because: should.once */
+const done_ = (key, label, answer, result, o) => { if (USER && USER.personId) saved_(api({ action: 'submitAnswer', personId: USER.personId, sent: Date.now(),
+  items: [{ id: newId_('s'), key, answer, verdict: result, at: Date.now(), label }] }), o); };
+/* THE ONE ITEM PILL (one core, step c): every item's own pill, a Question's and a Docket task's alike, one mould carrying the item's action
+   (itemAct_); a change here shows on every screen. because: should.once+site.form */
+const itemPill_ = (x, k, o) => pill_('choice', Object.assign({}, o, { attrs: o.do === 'tick' ? { class: 'item' } : o.attrs, data: Object.assign({ k, item: itemAct_(x) }, o.data) }));
+/* A TICK (an item whose action is tick, the Docket's tasks): unsaid, the person says I did it, kept with its time through done_ and filled at
+   once; filled, taken back (`back`). The key a tap said is held per item, so a no-end task stays filled after its key moves on. because: persons */
+const TICK_HOLD = {};
+function itemTick_(t) {
+  const x = t && stuffItemsBuild_().find(r => t === TICK_HOLD[pickKey_(r)] || t === learnKeyOf_(r));
+  if (!x) return;
+  const p = pickKey_(x), said = sayRaw_({ w: 'dk-did' }), was = LEARN.tried[t], held = TICK_HOLD[p];
+  const o = { again: () => itemTick_(t), back: () => itemTick_(t), undo: () => { if (was) { LEARN.tried[t] = was; TICK_HOLD[p] = held; } else { delete LEARN.tried[t]; delete TICK_HOLD[p]; } } };
+  if (was) { delete TICK_HOLD[p]; delete LEARN.tried[t]; done_(t, itemCore_(x).name || t, said, 'back', o); }
+  else { LEARN.tried[t] = { typed: said, ink: '', given: said, ok: null, at: Date.now() }; TICK_HOLD[p] = t; learnKeep_(t, x, o); }
+  paint();
+}

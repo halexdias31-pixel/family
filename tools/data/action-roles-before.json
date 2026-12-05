@@ -7,8 +7,7 @@
    "child",
    "admin"
   ],
-  "verifyEmail": [
-   "anyone",
+  "changePin": [
    "member",
    "child",
    "admin"
@@ -19,170 +18,12 @@
    "child",
    "admin"
   ],
-  "forgotPin": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "pinLink": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "googleLogin": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "signOut": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "videoPart": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "photoFile": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "saveTimetable": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "savePhoto": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "setMyRoles": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "factSet": [
-   "admin"
-  ],
-  "listRecords": [
-   "admin"
-  ],
-  "saveRecordsPage": [
-   "admin"
-  ],
-  "changePin": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "signAgreement": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "makeChild": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "resetPin": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "resendLink": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "joinWaitlist": [
-   "member",
-   "admin"
-  ],
-  "openWaitlist": [
-   "admin"
-  ],
-  "markWorking": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "workingOf": [
-   "member",
-   "child",
-   "admin"
-  ],
   "docketImport": [
-   "admin"
-  ],
-  "docketAddress": [
-   "admin"
-  ],
-  "workFileSave": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "workFilesOf": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "workFileOpen": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "workFileDelete": [
-   "member",
-   "child",
    "admin"
   ],
   "submitAnswer": [
    "member",
    "child",
-   "admin"
-  ],
-  "reportQuestion": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "report": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "clientError": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "tidyOldRows": [
-   "admin"
-  ],
-  "healthLog": [
-   "anyone",
-   "member",
-   "child",
-   "admin"
-  ],
-  "suggest": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "suggestUpload": [
-   "admin"
-  ],
-  "decideSuggestion": [
    "admin"
   ],
   "item": [
@@ -195,55 +36,6 @@
    "admin"
   ],
   "libImport": [
-   "admin"
-  ],
-  "libImportList": [
-   "admin"
-  ],
-  "libImportDrive": [
-   "admin"
-  ],
-  "digestPreview": [
-   "admin"
-  ],
-  "digestSendNow": [
-   "admin"
-  ],
-  "pinShow": [
-   "admin"
-  ],
-  "claudeNoteAdd": [
-   "admin"
-  ],
-  "claudeNoteDone": [
-   "admin"
-  ],
-  "pushState": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "pushSubscribe": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "pushUnsubscribe": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "pushSet": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "setRoom": [
-   "member",
-   "child",
-   "admin"
-  ],
-  "deleteJob": [
    "admin"
   ],
   "?run=ensureSchema": [
@@ -310,9 +102,6 @@
    "admin"
   ],
   "?run=renameHandles": [
-   "admin"
-  ],
-  "?run=seedHolidays": [
    "admin"
   ],
   "?run=rerun": [

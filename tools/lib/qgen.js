@@ -202,6 +202,19 @@ function fromId(id, T, E) {
 
 /* ---------- THE ROWS (owner, 25 Nov): one @family question set per country sub-topic, never mixed into a past paper ---------- */
 const SET_PREFIX = 'P-FAM-GEN-';
+/* A SET'S SHORT NAME (owner, 5 Dec, Mark 2 step 23): the learning web's name for its node (concepts.json: the concept whose `statements` hold
+   the node, else one of its parts; the most particular concept, then the shortest label), never the curriculum's sentence; none found keeps
+   the node's own words. because: should.word+persons (a person finds one by what it shares; a short proper name) */
+let CONCEPT_OF = null;
+const SHORT_NAME = 5; /* words: a name, not a sentence */
+const conceptName = (node, e) => {
+  if (!CONCEPT_OF) { CONCEPT_OF = new Map(); ((SD.json('data/settings/concepts.json') || {}).concepts || []).forEach(c => (c.statements || []).forEach(st => { if (!CONCEPT_OF.has(st)) CONCEPT_OF.set(st, []); CONCEPT_OF.get(st).push(c); })); }
+  const short = c => String(c.label || '').trim().split(/\s+/).length <= SHORT_NAME;
+  const best = cs => cs.filter(short).sort((a, b) => a.statements.length - b.statements.length || String(a.label).length - String(b.label).length)[0];
+  /* the node itself, else its parts; never a node above it (its name would say more than the set holds: all shown is true). */
+  const k = (e.country || 'uk') + ':' + node, own = best(CONCEPT_OF.get(k) || []);
+  return own ? own.label : ((best([...CONCEPT_OF.keys()].filter(st => st.startsWith(k + '.')).flatMap(st => CONCEPT_OF.get(st))) || {}).label || null);
+};
 const setOf = (node, e) => { const c = cfg(e), s = String(node); return c.set_prefix + (s.startsWith(c.strip) ? s.slice(c.strip.length) : s).replace(/\./g, '-'); };
 /* THE NODE A GENERATED SET IS FOR in one country's tree, read back from its id (null: not that country's generated set). */
 const SET_IDS = new WeakMap();
@@ -248,7 +261,7 @@ function emit(T, E, rows0) {
     if (!ideas.has(e)) ideas.set(e, ideaOfNode(D));
     const idea = ideas.get(e);
     const R = rowOf(n, c);
-    rows.push({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', name: n ? n.name : node, subject: subjectOf(node, e, c), key_stage: R.key_stage,
+    rows.push({ row_id: 'D-' + pid, paper_id: pid, kind: 'document', name: conceptName(node, e) || (n ? n.name : node), subject: subjectOf(node, e, c), key_stage: R.key_stage,
       band_type: R.band_type, band_value: R.band_value, level: R.level, tier: R === c.row ? tierOf(n, c) : R.tier, company: COMPANY, document_type: 'Question set',
       trackable: 'True', printable: 'False', active: 'True' });
     let k = 0;

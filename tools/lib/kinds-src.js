@@ -1,28 +1,9 @@
-/* @family. — tools/lib/kinds-src.js KINDS.JSON IS SEVERAL FILES (owner, 30 Nov: no hotspot files): data/settings/kinds.json holds the short parts,
-   and each long part's value is a glob, "data/settings/<dir>/*.json" (`kinds` is data/settings/kinds/, `posts` data/settings/kinds-posts/, ...),
-   one file per entry, <entry>.json, A–Z (owner, 30 Nov: no hand order; what a person sees is ordered by Find's own rules, never by this).
-   Every tool reads kinds.json here, as one object, never by hand. */
+/* @family. — tools/lib/kinds-src.js ONE SETTINGS FILE (owner, 4 Dec, Mark 2 step 1): every kind, cell, stored and ledger kind, the site's
+   facets, the question engine, the tiers and the posts are in data/settings/kinds.json, one object. Every tool reads it here, never by hand. */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const KINDS = 'data/settings/kinds.json';
-const GLOB = /^(data\/settings\/[\w.-]+)\/\*\.json$/;
-/* pieceFiles(dir): each entry's file in data/settings/<dir>, found by the glob; none found is a throw. */
-function pieceFiles(dir, root) {
-  const d = path.join(root || ROOT, dir);
-  const names = fs.existsSync(d) ? fs.readdirSync(d).filter(f => f.endsWith('.json')).sort() : [];
-  if (!names.length) throw new Error('tools/lib/kinds-src.js: no ' + dir + '/*.json');
-  return names.map(f => dir + '/' + f);
-}
-const kindFiles = root => pieceFiles('data/settings/kinds', root);
-/* kindsJson(): kinds.json with every glob part filled, each entry keyed by its file name, A–Z, fresh each call. */
-function kindsJson(root) {
-  const o = JSON.parse(fs.readFileSync(path.join(root || ROOT, KINDS), 'utf8'));
-  if (o.kinds !== 'data/settings/kinds/*.json') throw new Error('tools/lib/kinds-src.js: kinds.json `kinds` is not the glob data/settings/kinds/*.json');
-  for (const [k, v] of Object.entries(o)) {
-    const m = typeof v === 'string' && GLOB.exec(v);
-    if (m) o[k] = Object.fromEntries(pieceFiles(m[1], root).map(f => [path.basename(f, '.json'), JSON.parse(fs.readFileSync(path.join(root || ROOT, f), 'utf8'))]));
-  }
-  return o;
-}
-module.exports = { KINDS, kindFiles, pieceFiles, kindsJson };
+/* kindsJson(): kinds.json, fresh each call. */
+const kindsJson = root => JSON.parse(fs.readFileSync(path.join(root || ROOT, KINDS), 'utf8'));
+module.exports = { KINDS, kindsJson };

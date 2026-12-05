@@ -160,7 +160,7 @@ async function shoot(browser, who, width, shots) {
   await page.addInitScript(u => { try { localStorage.clear(); localStorage.setItem('familyUser', JSON.stringify(u)); } catch (e) { /* storage blocked */ } }, who.user);
   await page.route('**://script.google.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: FIXTURE }));
   await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => typeof LOADED !== 'undefined' && LOADED && typeof LIBRARY_ROWS !== 'undefined' && LIBRARY_ROWS !== null,
+  await page.waitForFunction(() => typeof LOADED !== 'undefined' && LOADED,
     null, { timeout: 30000 }).catch(() => {});
   await page.addStyleTag({ content: STILL_CSS });
   await page.waitForTimeout(800);

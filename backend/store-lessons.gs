@@ -119,11 +119,6 @@ function allPlaces_() {
 function placesOf_(personId) {
   return lessonRowsOf_(lessonImg_(), 'place').filter(r => jsonOr_(r.set, []).indexOf(S(personId)) >= 0).map(placeJoinPure_);
 }
-/* ONE PLACE KEPT BY `owner` (callers hold the lock): '' or why not. */
-function placePut_(p, owner) {
-  thingWrite_(lessonImg_(), placeThingPure_(p, owner));
-  return '';
-}
 /* THE ROUTE MINUTES ASKED OF THE MAPS SERVICE: a cache, worked out, never a fact (a script property). */
 const ROUTES_PROP = 'PLACE_ROUTES';
 function routesOf_(row) {

@@ -63,7 +63,7 @@ function unify(rows, joined) {
 /* ONE QUESTION, MORE THAN ONE SET (owner, 24 Nov: a topic set's question that is a past paper's is linked, never added twice). The row in
    the second set is a placement of its own (row_id, paper_id, question, part) with `same_as`, the row it is; its card is that row's card,
    COPIED HERE from the source and nowhere else (its own set's joined facts it takes from its own set row); its words are the source's
-   (js/library-words.js libWireQ_, lib-full.js wordsIdOf). `same(rows, joined, fix)` lists the links that name no row, that name a row of
+   (js/learn.js learnWire_, lib-full.js wordsIdOf). `same(rows, joined, fix)` lists the links that name no row, that name a row of
    another kind or a link, and the copies that differ from their source; with `fix` it writes each copy afresh. */
 /* (idea_id is the set's view: a topic set names the idea its question tests there, tools/lib/qideas.js) */
 const PLACE = new Set(['row_id', 'paper_id', 'question', 'part', 'kind', 'section', 'sort_order', 'same_as', 'uses', 'idea_id']);

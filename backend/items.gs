@@ -4,25 +4,6 @@
 /* `edit` when given, else permissions.json's `kind:save` row (ITEM_PERMISSIONS, booking.gs), else an admin alone. Nothing is stated twice. */
 /* Where the rows live is the one store (core.gs `read`): a kind listed in kinds.json `ledger.moved` is in the items tab, the rest in their own. */
 
-/* A KIND'S ROWS AS kinds.json `sheet.list` SAYS (step 6, 22 Nov): kept, tidied, sorted and cut there, not in a handler (`listSay`). */
-const KIND_TIDY_ = {
-  s: v => S(v), ms: v => v instanceof Date ? v.getTime() : (Date.parse(S(v)) || 0), num: v => Number(v) || 0, iso: v => isoDate_(v),
-  when: v => fmtDateTime(v), whenS: v => v instanceof Date ? fmtDateTime(v) : S(v), norm: v => norm(v), name: r => personDisplayName(r),
-  rank: r => rankOf(r), staff: r => hasRole(r, 'tutor') && rankAtLeast_(r, 'staff') && !!personDisplayName(r),
-};
-function kindOut_(kind, r) {
-  const o = ITEM_STORE_KINDS.kinds[kind].sheet.list.out, out = {};
-  Object.keys(o).forEach(f => { const [col, how] = o[f].split(' '); out[f] = KIND_TIDY_[how || 's'](col === '*' ? r : r[col]); });
-  return out;
-}
-function kindList_(kind, rows) {
-  const sh = ITEM_STORE_KINDS.kinds[kind].sheet, L = sh.list, by = S(L.sort).replace(/^-/, ''), down = /^-/.test(S(L.sort));
-  /* because: should.once (the site has each fact in one place only: a kind's list rule read from kinds.json) */
-  const keep = r => L.keep.every(k => { const [col, how] = k.split(' '); return col === '*' ? KIND_TIDY_[how](r) : how === 'true' ? TRUE_(r[col]) : !!S(r[col]); });
-  const out = (rows || read(TAB[sh.tab]).rows).filter(keep).map(r => kindOut_(kind, r));
-  if (by) out.sort((a, b) => (down ? b[by] - a[by] : a[by] - b[by]));
-  return L.max ? out.slice(0, L.max) : out;
-}
 
 /* THE KIND, or null. */
 function itemKind_(kind) {
@@ -82,12 +63,11 @@ function itemMaySee_(spec, data, v) {
 /* THE FIELDS THIS VIEWER IS NOT SENT, from kinds.json alone: `ledger.never` (a PIN, a token) for all but an admin, */
 /* `see.hide.admin` for all but an admin, `see.hide.prices` for a child (may_('prices'), 398), and outside `sheet.show` when the kind has one. */
 function itemHidden_(spec, v) {
-  const hide = (spec.see || {}).hide || {};
+  const seen = seeHides_((spec.see || {}).hide, v.admin, v.child || v.noMoney);
   return f => {
     if (v.admin) return false;
     if (ITEM_STORE_KINDS.never.indexOf(f) !== -1 || /(^|_)pin$/.test(f)) return true;
-    if ((hide.admin || []).indexOf(f) !== -1) return true;
-    if ((v.child || v.noMoney) && (hide.prices || []).indexOf(f) !== -1) return true;
+    if (seen.indexOf(f) !== -1) return true;
     if (spec.sheet.show && spec.sheet.show.indexOf(f) === -1 && [].concat(spec.sheet.id || []).indexOf(f) === -1) return true;
     return false;
   };
@@ -514,9 +494,18 @@ function itemEvent_(body, v) {
 function itemSet_(body, v) {
   if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
   const kind = S(body.kind), spec = itemKind_(kind), own = ((spec && spec.sheet.owner) || [])[0], who = S(body.who);
-  if (!spec || !own || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
+  if (!spec || (!own && !S(body.item)) || spec.sheet.to === 'events' || spec.sheet.blob) return { error: text_('msg-that-kind-cannot-be-written-here'), why: 'kind' };
   const person = findPerson('', who);
   if (!person || key(person.person_id) !== key(who)) return { error: text_('msg-nobody-by-that-id-is-on'), why: 'who' };
+  /* ONLY WITH PEOPLE ALREADY LINKED (owner, Mark 1: no sharing with strangers, no user search): one looks after or teaches the other. because: should.private */
+  const pid = S(person.person_id), linked = v.admin || pid === v.id || !!itemReach_(v)[pid] || !!itemReach_(itemViewer_(person))[v.id];
+  if (!linked) return { error: text_('msg-nobody-by-that-id-is-on'), why: 'who' };
+  /* A THING NO ONE OWNS (a tutor, open to all) IS SHARED AS A TASK NAMING IT (owner, 4 Dec: share a tutor's pill): the sharer's task whose
+     `item_id` is the thing, its set holding the people it is shared with, so it is in each of their Dockets. because: should.once */
+  if (!own) { const item = S(body.item), mine = itemRows_('task').find(it => S(it.data.item_id) === item && S(it.data.person_id).split(',').map(S).indexOf(v.id) !== -1);
+    if (mine) return itemSet_(Object.assign({}, body, { kind: 'task', id: mine.id, item: '' }), v);
+    if (body.out === true) return { ok: true };
+    return itemWrite_({ kind: 'task', item: { task_id: newId_('T'), title: S(body.words) || item, item_id: item, person_id: [v.id, pid].join(',') } }, v); }
   const have = itemRows_(kind).find(it => it.id === S(body.id));
   if (!have) return { error: text_('err-not-found'), why: 'id' };
   const now = S(have.data[own]).split(',').map(S).filter(Boolean), out = body.out === true;
@@ -524,21 +513,6 @@ function itemSet_(body, v) {
   const home = spec.sheet.via ? itemKind_(spec.sheet.via).sheet : spec.sheet, item = { [own]: next.join(',') };
   [].concat(home.id).forEach(c => { item[c] = have.data[c]; });
   return itemWrite_({ kind, item }, v);
-}
-
-/* ---------- ONE TIME SPENT (owner, 4 Dec): minutes spent on a task, a lesson or a question are one record each, the same way: an events_log
-   row {at, who, kind `spent`, what `minutes`, item <kind>:<id>, data {minutes}}; never a per-kind time column. because: should.once+site.holds */
-const SPENT_MAX = 24 * 60; /* because: world:standards (a day holds 1,440 minutes; nobody spends more on one thing in one record) */
-function itemSpent_(body, v) {
-  if (!v.row) return errOf_('err-sign-in-first', 'signed-out');
-  const item = S(body.item), m = Number(body.minutes);
-  if (!/^[a-z_]+:[^\s]+$/.test(item)) return { error: text_('err-not-found'), why: 'item' };
-  if (!isFinite(m) || m <= 0 || m > SPENT_MAX) return { error: text_('msg-minutes-from-1-to', { v1: SPENT_MAX }), why: 'minutes' };
-  const ev = storeImg_(TAB.events_log, []);
-  if (!ev.sheet) return { error: text_('err-not-found'), why: 'tab' };
-  const cells = { at: new Date(), who: v.id, kind: 'spent', what: 'minutes', item, data: JSON.stringify({ minutes: m }) };
-  ev.sheet.appendRow(ev.headers.map(h => (cells[h] === undefined ? '' : cells[h])));
-  return { ok: true, item, minutes: m };
 }
 
 /* ---------- ONE HISTORY (owner, 4 Dec): everything a person did is one timeline, their own events_log rows, newest first; the keeper may
@@ -574,7 +548,6 @@ function itemAnswer_(body) {
   if (mode === 'write') return itemWrite_(body, v);
   if (mode === 'event') return itemEvent_(body, v);
   if (mode === 'set') return itemSet_(body, v);
-  if (mode === 'spent') return itemSpent_(body, v);
   if (mode === 'timeline') return itemTimeline_(body, v);
   if (mode === 'docket') return itemDocket_(body, v);
   return { error: text_('msg-mode-is-read-write-event-or-set'), why: 'mode' };

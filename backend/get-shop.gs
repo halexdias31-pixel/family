@@ -9,7 +9,7 @@ function getQuestions_(payload) {
 
   // --- resources -> checklists --------------------------------------------------------------
   /* The nest the checklist needs: § */
-  /* THE CHECKLISTS MOVED WITH THEM — see the note above and `libraryInto_` in js/library.js. § */
+  /* THE CHECKLISTS MOVED WITH THEM. § */
 }
 
 /* The jobs into classes, under the keys the site asks for. */

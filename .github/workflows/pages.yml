@@ -117,8 +117,7 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
-      # THE ONE LIVE LOOK (audit 1 Dec, items 3 and 4): live must name this commit and this stamp, and the guest home must paint with no page error;
-      # then every screen is walked on the data live serves now (tools/shape.js, owner 4 Dec: done is seen live); red otherwise.
+      # THE ONE LIVE LOOK: live must name this commit and this stamp, and the guest home must paint with no page error; red otherwise.
       - name: Live is this deploy
         run: node tools/live-check.js "$(cat commit.txt)" "$(cat stamp.txt)"
       - name: A red run on main tells the owner (backend nightly.gs alarmFromCi_ checks it with GitHub; no secret)

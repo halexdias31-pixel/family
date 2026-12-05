@@ -102,23 +102,6 @@ function pixSvg_(rows, name, flip, cls) {
     flip ? `<g transform="translate(16 0) scale(-1 1)">${paths}</g>` : paths}</svg>`;
 }
 
-/* A DRAWN PICTURE FROM DATA: shapes `{ t, ...attrs, kids }` on a round `ground`, at `size` pixels (links.js's ten pictures). */
-const ART_TAGS = /^(path|circle|ellipse|rect|g)$/;
-/* A PAINT NAMED BY TOKEN (`--pfp-fox`) is that token from style.css's :root; anything else ('none') is as written. */
-const artPaint_ = v => (/^--pfp-[a-z-]+$/.test(String(v)) ? `var(${v})` : v);
-const artShapes_ = list => (list || []).filter(o => o && ART_TAGS.test(o.t)).map(o => `<${o.t}${Object.keys(o).filter(k => k !== 't' && k !== 'kids')
-  .map(k => ` ${esc(k)}="${esc(k === 'fill' || k === 'stroke' ? artPaint_(o[k]) : o[k])}"`).join('')}${o.kids ? `>${artShapes_(o.kids)}</${o.t}>` : '/>'}`).join('');
-const artSvg_ = (art, ground, size) => `<svg class="pfp-art" viewBox="0 0 48 48" width="${esc(size)}" height="${esc(size)}" aria-hidden="true">`
-  + `<circle cx="24" cy="24" r="24" fill="${esc(artPaint_(ground))}"/>${artShapes_(art)}</svg>`;
-/* A PERSON'S FACE FROM DATA: a photo (`src`), a drawing (`art`), or an initial (`text`), in the one class `cls`. */
-function renderFace_(f) {
-  if (f.src != null) return `<img class="${esc(f.cls)}" src="${esc(f.src)}" alt="${esc(f.alt || '')}"${f.eager ? '' : ' loading="lazy"'} decoding="async">`;
-  if (f.art) return `<span class="${esc(f.cls)} face-pic">${artSvg_(f.art, f.ground, f.size)}</span>`;
-  return `<span class="${esc(f.cls)}">${esc(f.text || '')}</span>`;
-}
-
-/* ONE TAG, ONE SIZE: `colour` is the palette's tag number (data-tag; the name 0, the rest 1 unless said), never a literal. */
-/* A `pill` is a profile's pill (`prof-tag`), coloured by its row unless it names a colour; `say` reads it aloud whole, `title` names what a "+N" hides. */
 function cardTag_(t, i) {
   t = typeof t === 'string' ? { text: t } : (t || {});
   /* `base` names a chip (`chip`); `colour: false` wears none; `x` is the chip's always-shown ✕ (a Find menu's chosen path); `hidden` is read by no one (a PIN's ●). */
@@ -253,8 +236,6 @@ const CARD_BLOCKS = {
   status: b => `<p class="note${b.saved ? ' me-said' : ''}${b.look ? ' ' + esc(b.look) : ''}"${b.id ? ` id="${esc(b.id)}"` : ''}${b.live ? ' aria-live="polite"' : ''}>${cardRuns_(b.text == null ? '' : b.text)}</p>`,
   wait: b => `<div class="kc-wait${b.look ? ' ' + esc(b.look) : ''}"${cardAttrs_(b.data)}${b.on ? ' aria-busy="true"' : ''}>${b.on && typeof loading_ === 'function' ? loading_() : ''}</div>`,
 };
-/* THE PADLOCK a shut card wears, first inside it. */
-const cardLockMark_ = () => `<span class="card-lock" title="Locked" aria-label="Locked">${typeof tileIcon_ === 'function' ? tileIcon_('lock') : ''}</span>`;
 const CARD_DRAW_ELS = /^(svg|g|defs|clipPath|path|rect|line|circle|ellipse|polygon|polyline|text|figure|div|image)$/;
 function cardDraw_(n) {
   if (n == null) return '';
@@ -321,11 +302,6 @@ function cardLetterRow_(kind, src, use) {
   const want = [...new Set(cardLetterParts_(kind, use).flatMap(p => L.words[p].need || []))];
   return Object.assign({}, ...want.map(f => ({ [f]: s[f] !== undefined ? s[f] : s[[].concat(al[f] || []).find(a => s[a] !== undefined)] })));
 }
-/* A KIND'S FACT LINES (kinds.json `card.fields.list`): each `label` with the row's `f`, in that order, an empty one left out. */
-const cardFieldsOf_ = (kind, row) => ((((ITEM_KINDS.kinds[kind] || {}).card || {}).fields || {}).list || [])
-  .map(x => ({ label: x.label, value: (row || {})[x.f] })).filter(x => x.value || x.value === 0);
-/* A KIND'S LINES FROM ITS ROW, each {part, line} through the words file, in the site card's order; a price part (`money.*`) is never said to a child */
-/* (`see.kid` or a kid role) or with `see.prices === false`. `use`: one of the letter's `rows`. */
 function cardLetterLines_(kind, row, see, use) {
   const L = cardLetterOf_(kind), r = row || {}, s = see || {}, str = v => String(v == null ? '' : v).trim();
   const kid = s.kid === true || s.child === true;
@@ -366,123 +342,7 @@ function cardLetter_(spec) {
   return `<table role="presentation" class="kc" width="100%" cellpadding="0" cellspacing="0" border="0" style="${st('card')}"><tr><td style="${st('cell')}">`
     + Object.values(parts).join('') + '</td></tr></table>';
 }
-/* EACH CARD KIND'S BUILDER: `cardKind_('kind', x => spec)`; findCard draws a registered kind from its spec (check-card-spec runs each one). */
-const CARD_KINDS = {};
-function cardKind_(kind, build) { CARD_KINDS[kind] = build; }
-function cardOfKind_(x) {
-  let spec = null;
-  try { spec = CARD_KINDS[x.kind](x); } catch (e) { if (typeof oops_ === 'function') oops_(e, 'spec:' + x.kind); }
-  return spec ? renderCard(Object.assign({ kind: x.kind, key: x.key, row: x.row, item: x }, spec)) : '';
-}
-/* A QUESTION'S TABLE SCROLLS IN A BOX OF ITS OWN and stays a real table: as `display:block` Safari laid the iPad's isotope table out a row out of line (13 Nov). */
-const qTables_ = h => String(h).replace(/<table\b/gi, '<div class="q-tscroll"><table').replace(/<\/table>/gi, '</table></div>');
-/* THE BOOKING PAPER (one master template): a receipt's rows, controls, week and roster are drawn here from data the booking hands over. */
-/* THE SIX BK-* CELLS of a paper row (n, k, v, m, r, t: drawn HTML); `kTag` stands for the label cell, `tail` follows the cells. */
-const paperCells_ = (cls, c, kTag, tail) => `<div class="bk-row ${cls}"><span class="bk-n">${c[0]}</span>${kTag || `<span class="bk-k">${c[1]}</span>`}`
-  + `<span class="bk-v">${c[2]}</span><span class="bk-m">${c[3]}</span><span class="bk-r">${c[4]}</span><span class="bk-t">${c[5]}</span>${tail || ''}</div>`;
-function paperRow_(r) {
-  const cls = [r.blank ? 'is-blank' : '', r.day ? 'bk-day' : '', r.end ? 'bk-end' : '', r.free ? 'bk-free' : '',
-    r.strip ? 'bk-wk' : '', r.strip && r.shut ? 'is-shut' : '', r.strip && r.off ? 'is-off' : '', r.tally ? 'bk-tally' : '', r.cls || ''].filter(Boolean).join(' ');
-  const has = v => v != null && String(v).trim() !== '';
-  const value = r.tick !== undefined
-    ? `${has(r.v) ? `<span class="bk-when">${esc(r.v)}</span> ` : ''}<span class="bk-tick${r.tick ? ' on' : ''}" >${esc(text_('done'))}</span>`
-    : r.strip ? r.strip : r.sel ? r.sel : r.tally ? r.tally
-    : r.hourCells ? `<span class="bk-hrs">${r.hourCells.map(h => `<span class="bk-hr${h.on ? ' on' : ''}">${esc(h.h)}</span>`).join('')}</span>`
-    : r.dates ? `<span class="bk-dates">${esc(r.v)}</span>` : esc(r.v);
-  const bare = (!r.id || !!r.open || !!r.strip) && !has(r.mul) && !has(r.rate) && !has(r.total);
-  const heads = !!r.open || !!r.strip || !!r.tally;
-  return paperCells_(esc(cls) + (bare ? ' is-bare' : '') + (heads ? ' is-head' : ''),
-    [esc(r.n), esc(r.k), heads && r.dash != null && String(r.v) === r.dash ? '' : value, esc(r.mul), esc(r.rate), esc(r.total)],
-    r.ctl && r.sel ? `<label for="${esc(r.ctl)}" class="bk-k">${esc(r.k)}</label>` : '', r.open || '')
-    + (r.say ? `<p class="bk-say${r.say.warn ? ' is-warn' : ''}">${esc(r.say.text)}</p>` : '');
-}
-const paperTotal_ = (k, t, cls) => paperCells_('rc-total' + (cls ? ' ' + esc(cls) : ''), ['', esc(k), '', '', '', esc(t)]);
-const paperHead_ = () => paperCells_('is-cols', ['', '', '', '×', '+/h', '=']);
-/* `rows`, `before`, `roster` and `foot` arrive already drawn by these same paper blocks. */
-function paperDoc_(r) {
-  const head = !!(r.cols && (r.rows || []).length);
-  const lines = (r.lines || []).filter(Boolean).length && typeof qtag_ === 'function'
-    ? `<div class="qtags qcard-tags">${(r.lines || []).map((l, i) => (l ? qtag_(esc(l), ` data-tag="${[6, 9, 4][i] || 0}"`) : '')).join('')}</div>` : '';
-  return `<div class="rc${r.done ? ' is-done' : ''}" data-state="receipt${r.done ? ' done' : ''}"><div class="rc-head">${lines}</div>${head ? '' : '<div class="rc-rule"></div>'}`
-    + `<div class="bk">${head ? paperHead_() : ''}${(r.rows || []).join('')}${r.before || ''}${r.noTotal ? '' : paperTotal_(r.totalLabel || 'Cost', r.total || '')}`
-    + (r.more || []).map(m => paperTotal_(m.k, m.t, 'rc-more' + (m.cls ? ' ' + m.cls : ''))).join('')
-    + `${r.moreSay ? `<p class="bk-say rc-money-say">${esc(r.moreSay)}</p>` : ''}</div>`
-    + `${r.roster ? '<div class="rc-rule"></div>' + r.roster : ''}<div class="rc-rule"></div>${r.foot || ''}${r.ref ? `<p class="rc-ref">${esc(r.ref)}</p>` : ''}</div>`;
-}
-const paperRoster_ = b => `<div class="rost">${(b.slots || []).map(sl => `<div class="rost-slot${sl.filled ? ' on' : ''}${sl.tutor ? ' tut' : ''}"><span class="rost-pic">${
-  sl.filled ? (sl.face || '') : '<span class="rost-plus">+</span>'}</span><span class="rost-name">${esc(sl.said)}</span>${sl.filled ? `<span class="rost-role">${esc(sl.role)}</span>` : ''}</div>`).join('')}</div>`;
-/* A BAR'S LENGTH IS ONE OF ELEVEN STEPS (`data-f`, 0–100 by tens), a class in style.css rather than a style written here. */
-const paperWhenCould_ = b => `<div class="wc">${(b.slots || []).map(s => `<div class="wc-row${s.all ? ' is-all' : ''}"><span class="wc-n">${esc(s.n)}/${esc(b.people)}</span>`
-  + `<span class="wc-slot">${esc(s.slot)}</span><i data-f="${esc(s.f)}"></i></div>`).join('')}</div>`;
-const paperHours_ = cols => `<div class="slot-row slot-head" aria-hidden="true"><span class="slot-day"></span><div class="slot-hours">${cols.map(h => `<span class="slot-hh">${esc(h)}</span>`).join('')}</div></div>`;
-/* A WEEK: `days` [{ label, cells }], each day's cells already drawn by the caller's own cell maker. */
-const paperWeek_ = b => `<div class="slot-grid">${paperHours_(b.cols || [])}${(b.days || []).map(d => `<div class="slot-row"><span class="slot-day">${esc(d.label)}</span><div class="slot-hours">${d.cells || ''}</div></div>`).join('')}</div>`;
-const paperStrip_ = b => (b.head === 'ruler' ? `<span class="wk-hh wk-rule" aria-hidden="true">${esc(b.from)} – ${esc(b.to)}</span>`
-  : b.head === 'cols' ? `<span class="wk-hh" aria-hidden="true">${(b.cols || []).map(h => `<span class="slot-hh">${esc(h)}</span>`).join('')}</span>` : '')
-  + `<span class="slot-hours">${b.cells || ''}</span>`;
-/* THE PAPER'S CONTROLS: a typed box, or a settled answer as text. */
-const paperSet_ = b => `<span class="bk-set">${esc(b.text)}</span>`;
-const paperInput_ = b => `<input class="bk-in${b.wide ? ' bk-in-l' : ''}"${b.id ? ` id="${esc(b.id)}"` : ''}${b.act ? ` data-do="${esc(b.act)}"` : ''}${b.field ? ` data-field="${esc(b.field)}"` : ''} type="${b.kind === 'number' ? 'number' : 'text'}"`
-  + `${b.kind === 'number' ? ' inputmode="decimal" min="0" max="100" step="1"' : ''} value="${esc(b.value == null ? '' : b.value)}" placeholder="${esc(b.placeholder || '')}"${b.off ? ' disabled' : ''} aria-label="${esc(b.aria || '')}">`;
-const paperNote_ = b => `<p class="note${b.look ? ' ' + esc(b.look) : ''}"${b.live ? ' aria-live="polite"' : ''}>${cardRuns_(b.text)}</p>`;
-const paperLinks_ = b => `<p class="note policy-links">${esc(b.say || '')}${(b.links || []).map(l => `<a href="${esc(l.href)}" data-do="file-view" target="_blank" rel="noopener">${esc(l.text)}</a>`).join(' · ')}</p>`;
-const paperBox_ = b => `<div${b.id ? ` id="${esc(b.id)}"` : ''} class="${esc(b.look || '')}">${b.inner || ''}</div>`;
-/* A PLAIN BOX (rule 1.1, one template): a `div`, `p`, `ul` or `span` with its id, class and flags; `text` as runs, then `parts` — a drawn string kept as is, a block drawn. */
-const BOX_TAGS = { div: 1, p: 1, ul: 1, span: 1 };
-const cardBox_ = b => { const t = BOX_TAGS[b.tag] ? b.tag : 'div';
-  return `<${t}${b.id ? ` id="${esc(b.id)}"` : ''}${b.look ? ` class="${esc(b.look)}"` : ''}${b.hidden ? ' hidden' : ''}${b.live ? ` role="${esc(b.live)}"` : ''}${b.label ? ` aria-label="${esc(b.label)}"` : ''}>`
-    + (b.text != null ? cardRuns_(b.text) : '') + [].concat(b.parts || []).map(x => (typeof x === 'string' ? x : cardBlock_(x))).join('') + `</${t}>`; };
-CARD_BLOCKS.box = cardBox_;
-Object.assign(CARD_BLOCKS, { paperRow: paperRow_, paperDoc: paperDoc_, paperRoster: paperRoster_, paperWhenCould: paperWhenCould_, paperWeek: paperWeek_,
-  paperStrip: paperStrip_, paperSet: paperSet_, paperInput: paperInput_, paperNote: paperNote_, paperLinks: paperLinks_, paperBox: paperBox_ });
-/* A BOOKING AS A PICTURE: the paper's own markup (`xml`, already serialised) laid in an SVG at the screen's width; `css` is the page's own rules. */
-const paperSnap_ = b => `<svg xmlns="http://www.w3.org/2000/svg" width="${Number(b.cw) || 1}" height="${Number(b.ch) || 1}" viewBox="0 0 ${(Number(b.cw) || 1) / (Number(b.k) || 1)} ${(Number(b.ch) || 1) / (Number(b.k) || 1)}">`
-  + `<style>${String(b.css || '').replace(/<\//g, '<\\/')}</style><foreignObject x="0" y="0" width="${Number(b.w) || 1}" height="${Number(b.h) || 1}">${b.xml || ''}</foreignObject></svg>`;
-Object.assign(CARD_BLOCKS, { paperSnap: paperSnap_ });
-/* A SETTINGS FORM'S PARTS (me-shelves): a control, a captioned field, a tick, a several-of-a-list and a plain group, all from data. */
-/* ATTRIBUTES ARE DATA: { name: value | true }, each escaped; an `on…` handler is never written. */
-const kcfAttrs_ = a => Object.keys(a || {}).filter(k => /^[a-z][\w:-]*$/i.test(k) && !/^on/i.test(k) && a[k] != null && a[k] !== false)
-  .map(k => (a[k] === true ? ` ${k}` : ` ${k}="${esc(String(a[k]))}"`)).join('');
-/* ATTRIBUTE TEXT AS DATA (form.js's makers take `type="x" data-me="k" checked`): each name once, the first kept as a tag keeps it, its value unescaped so kcfAttrs_ escapes it once. */
-const cardUnesc_ = v => String(v).replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (m, e) => (e[0] === '#'
-  ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : HTML_ENT[e.toLowerCase()])); // because: world:standards
-function cardAttrsOf_(s) {
-  if (s && typeof s === 'object') return s;
-  const a = {}, re = /([^\s"'=<>\/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g; let m;
-  while ((m = re.exec(String(s || '')))) { if (Object.prototype.hasOwnProperty.call(a, m[1])) continue;
-    const v = m[2] != null ? m[2] : m[3] != null ? m[3] : m[4]; a[m[1]] = v == null ? true : cardUnesc_(v); }
-  return a;
-}
-/* `textarea` holds its `value` as text. */
-const kcfControl_ = b => (b.tag === 'textarea' ? `<textarea${kcfAttrs_(b.attrs)}>${esc(b.value == null ? '' : b.value)}</textarea>` : `<input${kcfAttrs_(b.attrs)}>`);
-/* `parts`, in order: blocks, or parts another maker drew already (a string), nested lists flattened. */
-const kcfPart_ = x => (Array.isArray(x) ? x.map(kcfPart_).join('') : x == null || x === false ? '' : typeof x === 'string' ? x : cardBlock_(x));
-const kcfKids_ = b => (b.text != null ? cardRuns_(b.text) : '') + cardBlocks_(b.blocks) + (b.inner || '') + kcfPart_(b.parts || []);
-const kcfField_ = b => `<label class="field${b.look ? ' ' + esc(b.look) : ''}"${kcfAttrs_(b.attrs)}>${
-  b.caps ? b.caps.map((c, i) => `<span class="${i ? 'q-cap-cert' : 'q-cap-std'}">${esc(c)}</span>`).join('') : b.cap != null && b.cap !== '' ? `<span>${esc(b.cap)}</span>` : ''}${kcfKids_(b)}</label>`;
-const kcfTickB_ = b => `<label class="check${b.look ? ' ' + esc(b.look) : ''}"${kcfAttrs_(b.labelAttrs)}><input${kcfAttrs_(Object.assign({ type: 'checkbox' }, b.attrs))}><span class="box"></span><span>${cardRuns_(b.text)}</span></label>`;
-const kcfMany_ = b => `<div class="field many"><span class="many-cap">${esc(b.label)}</span>${kcfControl_(b.hidden || {})}<div class="many-list" role="group" data-many="${esc(b.key)}" aria-label="${esc(b.label)}">${(b.ticks || []).map(kcfTickB_).join('')}</div></div>`;
-/* A GROUP: a div (or a span, a line, a label, a heading between cards, or a section) with its class and attributes, holding text, blocks, tiles, or parts already drawn here. */
-/* `img` is void (its attrs only); an `a` or `img` whose href or src is a script is not written at all. */
-const kcfGroup_ = b => { const tag = /^(span|p|label|h2|h3|h4|section|b|i|small|sup|mark|ol|ul|li|a|img|table|tbody|tr|th|td)$/.test(b.tag) ? b.tag : 'div';
-  if (/^\s*(javascript|vbscript):/i.test(String((b.attrs || {}).href || (b.attrs || {}).src || ''))) return '';
-  const open = `<${tag}${b.id ? ` id="${esc(b.id)}"` : ''}${b.look != null ? ` class="${esc(b.look)}"` : ''}${kcfAttrs_(b.attrs)}>`;
-  if (tag === 'img') return open;
-  return `${open}${kcfKids_(b)}${
-    (b.tiles || []).length && typeof tile_ === 'function' ? tile_(b.tiles) : ''}</${tag}>`; };
-Object.assign(CARD_BLOCKS, { control: kcfControl_, field: kcfField_, tick: kcfTickB_, many: kcfMany_, group: kcfGroup_ });
-/* THE ONE SECTION (was a fold; should, 2 Dec: nothing opens in place): a line `head` (a tick, a text) with what is under it always shown. */
-const cardFold_ = (key, head, blocks, look) => { const kids = [].concat(blocks || []).filter(Boolean);
-  return { type: 'group', look: 'kc-fold' + (look ? ' ' + look : ''), attrs: { 'data-fold-key': key },
-    blocks: [head].concat(kids.length ? [{ type: 'group', look: 'kc-fold-in', blocks: kids }] : []) }; }; /* because: should.still (nothing opens in place) */
-/* THE ONE TAG MAKER for a finder's menu (owner, 13 Nov): every answer, Doesn't matter, and the sign-in step's tags. `inner` is markup, escaped already. */
 const answerTag_ = (inner, attrs, cls) => `<div class="counted row tap${cls ? ' ' + cls : ''}" role="button" tabindex="0"${attrs || ''}><span class="k">${inner}</span></div>`;
 /* A MENU'S ROW OF TAGS, and the blank tag typed on (the sign-in name); `id` names a slot something else fills, Google's button. */
 const answersRow_ = (tags, cls, id) => `<div${id ? ` id="${id}"` : ''} class="answers${cls ? ' ' + cls : ''}">${tags || ''}</div>`;
 const answerBox_ = (attrs, cls) => `<label class="counted row${cls ? ' ' + cls : ''}"><input${attrs || ''}></label>`;
-/* THE PLAIN BLOCKS (owner, 14 Nov: one template for everything): a box, a heading, a line, drawn from data. */
-/* A BOX ROUND PARTS THESE BLOCKS ALREADY DREW (a claim, a section), its look and data its own. */
-const msgBox_ = b => `<div class="${esc(b.look || '')}"${cardAttrs_(b.data)}>${(b.parts || []).join('')}</div>`;
-const msgHead_ = b => { const h = b.h === 4 ? 'h4' : 'h3'; return `<${h}${b.look ? ` class="${esc(b.look)}"` : ''}>${cardRuns_(b.text)}</${h}>`; };
-const msgText_ = b => `<p class="${esc(b.look || '')}">${b.marked ? cardRuns_({ marked: b.text }) : cardRuns_(b.text)}</p>`;
-Object.assign(CARD_BLOCKS, { msgBox: msgBox_, msgHead: msgHead_, msgText: msgText_ });

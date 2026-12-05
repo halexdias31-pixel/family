@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path');
 /* WHERE THE INDEX GOES: the question kind's own fact (kinds.json question `sheet.lib.slices`), which the page reads too; the slices sit beside it. */
 const ROOT = path.join(__dirname, '..');
-const INDEX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds/question.json'), 'utf8')).sheet.lib.slices;
+const INDEX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/settings/kinds.json'), 'utf8')).kinds.question.sheet.lib.slices;
 const OUT = path.join(ROOT, path.dirname(INDEX)), REL = path.dirname(INDEX) + '/';
 const slug = s => String(s == null || s === '' ? 'any' : s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'any';
 /* THE FACETS A SLICE IS CUT BY, read off a card: the client reads the same names from index.json, so the two never drift. */
@@ -100,5 +100,5 @@ function run() {
   console.log('split-library: ' + index.slices.length + ' slices, index ' + (fs.statSync(path.join(ROOT, INDEX)).size >> 10) + ' KB, largest slice ' + (big >> 10) + ' KB');
 }
 module.exports = { run, split, FACETS, slug };
-module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/kinds/question.json', 'data/settings/isced.json', 'data/gen/*.json', 'data/bible/*.json'], writes: ['data/q/**'] };
+module.exports.io = { reads: ['data/questions.json', 'data/question-status.json', 'data/textbooks.json', 'data/settings/kinds.json', 'data/settings/isced.json', 'data/gen/*.json', 'data/texts/index.json', 'data/texts/bible/*.json'], writes: ['data/q/**'] };
 if (require.main === module) run();

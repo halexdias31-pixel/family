@@ -177,8 +177,6 @@ function driveKeep_(folder, raw, name) {
     + (/^video\//i.test(type) ? '#video' : '');
 }
 
-/* ---------- THE LARGEST FILE ONE UPLOAD MAY PUT IN DRIVE § */
-const POST_FILE_MAX  = 20 * 1048576;
 
 /* ---------- ONE REPORT RULE (486): a row's kind, item, state and weight, old rows included ---------- */
 /* WHAT IS MARKED (494): every item with an open note for Claude, as `kind|id` — sent to everybody as `reportedItems`, no names in it. */
@@ -198,29 +196,8 @@ function myFlags_(pid) {
   t.rows.forEach(r => { if (S(r.made_by) === S(pid) && flagRow_(r) && out.indexOf(S(r.item_id)) === -1) out.push(S(r.item_id)); });
   return out;
 }
-/* ---------- SUGGEST A CHANGE (494): one row in `claude_notes` — an admin's `open` at once, anybody else's `pending` until an admin confirms ---------- */
-function suggestRow_(t, me, kind, item, label, note, status, at) {
-  const row = { note_id: newId_('N-'), made_at: at || new Date(), made_by: S(me),
-                column: S(kind).slice(0, TAG_MAX), item_id: (S(kind) + '|' + S(item)).slice(0, LINE_MAX), item_label: S(label).slice(0, NOTE_MAX),
-                note: S(note).slice(0, CLAUDE_NOTE_MAX + 600), status: status, done_at: '' };
-  addRow(t, row);
-  return row;
-}
 
-/* A CHILD UPLOADS NO PICTURE (413): rank Student, refused at every door that would keep one. */
-const CHILD_NO_UPLOAD = 'Pictures are put up by a grown-up — ask your parent or tutor. Nothing was sent.';
 
-/* ---------- WHERE PROFILE PICTURES GO § */
-function getPhotoFolder_() {
-  const cfg = config();
-  let id = S(cfg.photos_folder || cfg.PHOTOS_FOLDER || cfg.photosFolder);
-  const fromUrl = (id.match(/folders\/([\w-]{10,})/) || [])[1];
-  if (fromUrl) id = fromUrl;
-  if (id) {
-    try { return DriveApp.getFolderById(id); } catch (e) { /* a wrong id falls back, below */ }
-  }
-  return getPostFolder();
-}
 
 /* ---------- `pdfPageCount` AND `refreshPageCounts` WERE HERE § */
 
@@ -239,102 +216,4 @@ function claudeNotesOpen_() {
     .map((r, i) => ({ id: S(r.note_id), at: at(r.made_at), by: S(r.made_by), column: S(r.column), itemId: S(r.item_id),
                       itemLabel: S(r.item_label), note: S(r.note), _i: i }))
     .sort((a, b) => (a.at - b.at) || (a._i - b._i)).map(r => { delete r._i; return r; }); // because: word:time (in the order written)
-}
-/* THE WORDS OF THE FILE: one block per open note, so a session reads them all at once. */
-function claudeNotesText_(notes) {
-  const day = ms => ms ? todayIso_(ms) : '';
-  const head = CLAUDE_NOTES_FILE + ' — the open notes from the site\'s Suggest a change tiles (Ledger tab claude_notes). Rewritten on every add and done.\n\n';
-  if (!notes.length) return head + 'No open notes.\n';
-  return head + notes.map(n => '[' + n.id + '] ' + (n.column || '?') + ' › ' + (n.itemLabel || n.itemId) + ' (' + n.itemId + ') — ' + day(n.at) + '\n' + n.note).join('\n\n') + '\n';
-}
-/* ONE FILE, BY EXACT TITLE, in the library imports folder a session already reaches (407); made if missing, else its words replaced. */
-function claudeNotesWrite_(notes) {
-  const folder = libDriveFolder_(), text = claudeNotesText_(notes || claudeNotesOpen_());
-  const f = libDriveFind_(folder.getFilesByName(CLAUDE_NOTES_FILE));
-  if (f) { f.setContent(text); return f.getId(); }
-  return folder.createFile(CLAUDE_NOTES_FILE, text, MimeType.PLAIN_TEXT).getId();
-}
-/* ---------- FILES FOR CLAUDE (515): an admin's files and folders, private, in Drive "Claude inbox" beside Notes for Claude; incorporated only when the owner asks ---------- */
-const CLAUDE_INBOX = 'Claude inbox';
-/* ONE REQUEST'S PART, as base64 characters (8 MiB of file), and the largest file; Drive's resumable upload joins the parts, so no blob is ever whole here. */
-const INBOX_PART_MAX = 11300000;
-const INBOX_FILE_MAX = 500 * 1048576;
-const inboxName_ = v => S(v).replace(/[\u0000-\u001f\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LINE_MAX);
-function inboxRoot_() {
-  const lib = libDriveFolder_();
-  return libDriveFind_(lib.getFoldersByName(CLAUDE_INBOX)) || lib.createFolder(CLAUDE_INBOX);
-}
-/* A FOLDER BY ITS PATH under the inbox, each step made if missing; `.` and `..` are dropped so a path cannot climb out. */
-function inboxFolderAt_(parts, make) {
-  let f = inboxRoot_();
-  for (let i = 0; i < parts.length; i++) {
-    const n = inboxName_(parts[i]);
-    if (!n || n === '.' || n === '..') continue;
-    const it = f.getFoldersByName(n);
-    if (it.hasNext()) f = it.next();
-    else if (make) f = f.createFolder(n);
-    else return null;
-  }
-  return f;
-}
-/* ONE PART OF ONE FILE. `start` 0 opens a Drive resumable session (kept six hours in the cache); the last part closes it and the file exists. */
-function inboxPart_(b) {
-  const batch = inboxName_(b.batch);
-  const rel = S(b.rel).split('/').map(inboxName_).filter(x => x && x !== '.' && x !== '..');
-  if (!batch || !rel.length) throw new Error('Which file? Nothing was sent.');
-  const name = rel.pop();
-  const size = Math.floor(Number(b.size)), start = Math.floor(Number(b.start)) || 0;
-  if (!(size > 0) || size > INBOX_FILE_MAX) throw new Error(name + ' is larger than ' + Math.round(INBOX_FILE_MAX / 1048576) + ' MB.');
-  const data = S(b.data);
-  if (!data || data.length > INBOX_PART_MAX) throw new Error('That part was too large.');
-  const bytes = Utilities.base64Decode(data);
-  if (start < 0 || start + bytes.length > size) throw new Error('That part does not fit the file.');
-  const mime = /^[\w.+-]+\/[\w.+-]+$/.test(S(b.mime)) ? S(b.mime) : 'application/octet-stream';
-  const cache = CacheService.getScriptCache();
-  const key = 'inbox:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, batch + '|' + S(b.rel) + '|' + S(b.upload)));
-  const auth = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
-  let url = start ? cache.get(key) : '';
-  if (!start) {
-    const folder = inboxFolderAt_([batch].concat(rel), true);
-    const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', {
-      method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
-      headers: Object.assign({ 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) }, auth),
-      payload: JSON.stringify({ name: name, parents: [folder.getId()], mimeType: mime }) });
-    const h = res.getHeaders();
-    url = h.Location || h.location || '';
-    if (res.getResponseCode() !== 200 || !url) throw new Error('Drive would not start the upload (' + res.getResponseCode() + ').');
-    cache.put(key, url, 21600);
-  }
-  if (!url) throw new Error('The upload was lost — send that file again.');
-  const end = start + bytes.length - 1;
-  const put = UrlFetchApp.fetch(url, { method: 'put', contentType: mime, muteHttpExceptions: true, payload: bytes,
-    headers: Object.assign({ 'Content-Range': 'bytes ' + start + '-' + end + '/' + size }, auth) });
-  const code = put.getResponseCode();
-  if (code === 308) return { success: true, next: end + 1 };
-  if (code === 200 || code === 201) { cache.remove(key); return { success: true, done: true, id: S((JSON.parse(put.getContentText()) || {}).id) }; }
-  throw new Error('Drive refused that part (' + code + ').');
-}
-/* THE ADDRESSED IDS (498): data/notes-done.json from the site, then GitHub; null when neither answers, so nothing is guessed. */
-function claudeNotesDoneIds_() {
-  return fetchSiteThenRaw_(CLAUDE_NOTES_DONE_FILE, text => {
-    const ids = JSON.parse(text);
-    return Array.isArray(ids) ? ids.map(S).filter(Boolean) : null;
-  }).got;
-}
-/* MARKED DONE ON AN ADMIN'S OPEN (498): each listed id still open becomes done, and the Drive file is rewritten once. Twice does what once did. */
-function claudeNotesDoneSync_(ids) {
-  ids = ids || claudeNotesDoneIds_();
-  if (!ids || !ids.length) return 0;
-  const t = read(TAB.claude_notes);
-  if (!t.sheet) return 0;
-  const want = {};
-  ids.forEach(id => { want[id] = 1; });
-  let n = 0;
-  t.rows.forEach(r => {
-    if (!want[S(r.note_id)] || norm(r.status) === 'done' || norm(r.status) === 'dismissed') return;
-    setCells(t, r, { status: 'done', done_at: new Date() });
-    n++;
-  });
-  if (n) { clearCache(); try { claudeNotesWrite_(); } catch (err) { Logger.log('notes file: ' + err); } }
-  return n;
 }

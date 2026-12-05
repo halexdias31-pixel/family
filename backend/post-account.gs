@@ -18,13 +18,6 @@ function postSavePerson_(body, field, value) {
 
 /* THE LANGUAGE A PERSON READS, chosen in their own settings (js/shell.js langPart_) and kept on their own record's `language`, once:
    only a BCP 47 tag (en, pt-BR; Intl.getCanonicalLocales), stored lower-case as the sign-in reply sends it. because: persons (each reads best in their own language) */
-function postSetLanguage_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me) return refuse_('err-not-signed-in', 'not-signed-in');
-  let l = ''; try { l = Intl.getCanonicalLocales(S(body.language).trim())[0].toLowerCase(); } catch (e) { l = ''; } /* because: world:standards (BCP 47) */
-  if (!l || l.length > TAG_MAX) return refuse_('err-not-found', 'bad-language');
-  return postSavePerson_({ personId: S(me.person_id) }, 'language', l);
-}
 
 /* --- admin: read anyone's profile -------------------------------------------------------- */
 /* ---------- YOUR OWN SETTINGS, READ FRESH § */
@@ -44,13 +37,10 @@ function postLensOpen_(body, action, began) {
   /* NO SECRETS: the PIN, its hash and the session token are never in this shape (`profileOf_` sends the editable fields alone). */
   return jsonOut(settingsOf_(r));
 }
-/* WHO CHANGED SOMEBODY ELSE'S ROW: a lens_log row of ids and the field names, never the values. Not written for your own row. */
+/* WHO CHANGED SOMEBODY ELSE'S ROW: an events_log row (`lens`) of ids and the field names, never the values. Not written for your own row. */
 function lensLog_(me, r, action, fields) {
   if (!me || !r || S(me.person_id) === S(r.person_id)) return;
-  try {
-    addRow(read(TAB.lens_log), { at: new Date(), by_id: S(me.person_id), for_id: S(r.person_id), action: action,
-      fields: (fields || []).join(', ') });
-  } catch (err) { Logger.log('lens log, the change stands (?setup=1 makes the tab): ' + err); }
+  recordEvent_(S(me.person_id), 'lens', action, 'people:' + S(r.person_id), { fields: fields || [] });
 }
 /* ONE PERSON'S SETTINGS AS THE SETTINGS CARDS READ THEM: yours by `myProfile`, somebody else's by `lensOpen`. */
 function settingsOf_(me) {
@@ -362,7 +352,7 @@ function todoBase_(cell) {
    declared as kinds.json `list` (LIST_KINDS in cards-gen.gs): each field's type and size, what an item needs.
    `whole` makes every item whole, each field in its declared order and shape (the import, an assignment's save); `as-is` keeps what the item
    already has and only puts right what is out of shape (the docket's save, a task or food row as sent), so a save never changes good data.
-   No done state (owner, 1 Dec): a past one-off drops out of the Docket when read (dkSort_), never by a write. */
+   No done state (owner, 1 Dec): a past one-off drops out of the Docket when read (tickSort_), never by a write. */
 function listTidy_(kind, items, how) {
   const L = LIST_KINDS[kind];
   if (!L) throw new Error('listTidy_: ' + kind + ' is not a list kind (kinds.json `list`)');
@@ -405,7 +395,7 @@ function listItemTidy_(L, it, whole, n) {
     else if (k !== v && v !== '') { if (k === '' || k === F.def) delete out[F.f]; else out[F.f] = k; }
   });
   /* KEPT, NEVER WRITTEN ANEW (task, 1 Dec; because: world+persons): old stored positions (kinds.json docket.list.kept) are now worked out
-     from time (js/shared.js dkCount_); a whole save carries the item's values through as they came, no code sets them. */
+     from time (js/shared.js tickCount_); a whole save carries the item's values through as they came, no code sets them. */
   if (whole) ((L.kept && L.kept.fields) || []).forEach(f => { if (it[f] !== undefined) out[f] = it[f]; });
   return out;
 }
@@ -463,46 +453,6 @@ function todoTidy_(raw) {
 /* ---------- WHICH EMAILS YOU WANT: ONE TICK ON THE NOTIFICATIONS CARD § */
 /* `postSetNotify_` WAS HERE: saved by the one generic save (items.gs itemSave_, kinds.json `cells`.notify, ITEM_HOOKS_.notify). */
 
-/* a person changes their own profile picture -------------------------------------------- ASKED FOR AS § */
-function postSavePhoto_(body, action, began) {
-  const t = read(TAB.people);
-  const r = findPerson(S(body.name), S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
-  if (t.headers.indexOf('photo') < 0) {
-    return jsonOut({ error: text_('msg-the-people-tab-has-no-photo') });
-  }
-  if (body.remove === true || norm(body.remove) === 'true') {
-    setCell(t, r, 'photo', '');
-    return jsonOut({ success: true, photo: '' });
-  }
-  /* ---------- OR ONE OF THE ELEVEN, CHOSEN IN THE GRID UNDER THE TILES § */
-  if (body.choice !== undefined && S(body.choice).trim() !== '') {
-    const choice = photoChoice_(body.choice);
-    if (!choice) return jsonOut({ error: text_('msg-that-is-not-one-of-the') });
-    setCell(t, r, 'photo', choice);
-    return jsonOut({ success: true, photo: choice });
-  }
-  const raw = S(body.data).trim();
-  if (!rankAtLeast_(r, 'client')) return jsonOut({ error: CHILD_NO_UPLOAD + ' Choose one of the pictures instead.' });
-  if (!/^data:image\/[\w.+-]+;base64,/i.test(raw)) {
-    return refuse_('err-not-a-picture', 'not-a-picture');
-  }
-  /* A CAP, IN DECODED BYTES, for a body the phone has already redrawn at 600px — about 60KB. § */
-  const bytes = Math.floor(raw.split(',')[1].length * 3 / 4);
-  if (bytes > 5 * 1048576) return refuse_('err-picture-too-big', 'too-big');
-  const folder = getPhotoFolder_();
-  if (!folder) {
-    return jsonOut({ error: text_('msg-no-folder-for-pictures-add-a') });
-  }
-  let url = '';
-  try {
-    url = driveKeep_(folder, raw, 'photo-' + (S(r.person_id) || 'person') + '-' + new Date().getTime());
-  } catch (err) {
-    return jsonOut({ error: text_('could-not-save-the-picture') + driveTrouble_(err, whoMay_(r, 'admin')) });
-  }
-  setCell(t, r, 'photo', url);
-  return jsonOut({ success: true, photo: url });
-}
 
 /* ---------- A TUTOR'S INTRO VIDEO, IN 4 MB PARTS (8 Nov): Apps Script cannot hold 100 MB, so each part goes on to a Drive resumable upload. */
 /* The last part shares the file view-by-link and writes its id on the row; 4 MB is a multiple of Drive's 256 KB step. */
@@ -514,21 +464,6 @@ function propFolder_(prop, name) {
   const f = DriveApp.createFolder(name);
   props.setProperty(prop, f.getId());
   return f;
-}
-/* A TUTOR'S EXTRA PHOTO, UPLOADED (8 Nov): one JPEG the phone has redrawn at 1200px; the link goes back to the box and Save keeps it. */
-function postPhotoFile_(body, action, began) {
-  const r = findPerson(S(body.name), S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
-  if (!(hasRole(r, 'tutor') || whoMay_(r, 'admin'))) return jsonOut({ error: text_('msg-only-a-tutor-has-extra-photos') });
-  const raw = S(body.data).trim();
-  if (!/^data:image\/[\w.+-]+;base64,/i.test(raw)) return refuse_('err-not-a-picture', 'not-a-picture');
-  if (Math.floor(raw.split(',')[1].length * 3 / 4) > PHOTO_FILE_MAX_BYTES) return refuse_('err-picture-too-big', 'too-big');
-  try {
-    const url = driveKeep_(propFolder_(PHOTO_FOLDER_PROP, PHOTO_FOLDER_NAME), raw, 'photo-' + (S(r.person_id) || 'tutor') + '-' + Date.now());
-    return jsonOut({ success: true, url });
-  } catch (err) {
-    return jsonOut({ error: text_('msg-could-not-save-the-photo', { v1: driveTrouble_(err, whoMay_(r, 'admin')) })});
-  }
 }
 function postVideoPart_(body, action, began) {
   const t = read(TAB.people);
@@ -578,60 +513,6 @@ function postVideoPart_(body, action, began) {
   }
 }
 
-/* a person says which of the three they are ------------------------------------------------- ASKED FOR AS § */
-function postSetMyRoles_(body, action, began) {
-  const t = read(TAB.people);
-  const r = findPerson('', S(body.personId));
-  if (!r) return refuse_('err-person-not-found', 'not-found');
-  if (t.headers.indexOf('role') < 0) {
-    return jsonOut({ error: text_('msg-the-people-tab-has-no-role') });
-  }
-  const asked = (Array.isArray(body.roles) ? body.roles : S(body.roles).split(','))
-    .map(x => norm(x)).filter(Boolean).map(x => selfRoleAlias_(x) || ROLE_FROM_APP[x] || x);
-  const stray = asked.filter(x => SELF_ROLES.indexOf(x) === -1);
-  if (stray.indexOf('admin') !== -1) {
-    return jsonOut({ error: text_('msg-admin-is-given-by-family-not') });
-  }
-  if (stray.length) {
-    return jsonOut({ error: text_('msg-only-tutor-client-and-student-can', { v1: stray.join('", "') }) });
-  }
-  const want = SELF_ROLES.filter(x => asked.indexOf(x) !== -1);
-  if (!want.length) return jsonOut({ error: text_('msg-keep-at-least-one-ticked') });
-
-  const had = selfRolesOf_(r);
-  const adding = want.filter(x => had.indexOf(x) === -1);
-  const dropping = had.filter(x => want.indexOf(x) === -1);
-  const iAmAdmin = whoMay_(r, 'admin');
-
-  /* THE CHILD'S ACCOUNT. Read as `actingRole_`, so a pending Tutor tick does not count as the
-     adult role that would let Client through. */
-  if (adding.indexOf('client') !== -1 && !iAmAdmin && actingRole_(r) === 'student') {
-    return jsonOut({ error: text_('msg-a-student-account-cannot-make-itself') });
-  }
-  const stuck = dropping.filter(x => x === 'tutor' || x === 'client')
-    .map(x => ({ role: x, n: liveSeatsAs_(r, x).length })).filter(x => x.n);
-  if (stuck.length) {
-    const s = stuck[0];
-    return jsonOut({ error: text_('msg-you-are-in-as-a-that', { v1: s.n, v2: ' ' + plural_(s.n, 'session'), v3: ROLE_LABEL[s.role].toLowerCase(), v4: (s.n === 1 ? 'has' : 'have'), v5: (s.n === 1 ? 'it' : 'them'), v6: (s.n === 1 ? 'it' : 'them') }) });
-  }
-  /* ONE WAY TO JOIN (owner, 4 Dec): a teacher joins as everyone does and ticks Teacher; the role waits (listed pending, a pending role
-     counts for nothing, people.gs) until the keeper lists them, as who teaches children is his to answer for. because: should.once+keeper */
-  if (adding.indexOf('tutor') !== -1 && !iAmAdmin) setCell(t, r, 'listed', LISTED_PENDING);
-
-  if (adding.length || dropping.length) {
-    /* EVERYTHING THAT IS NOT ONE OF THE THREE, KEPT, with admin first so the cell reads the way
-       `mainRole` ranks it — `admin, tutor, head of boxing`, never the title alone. */
-    const rest = rolesOf(r).filter(x => SELF_ROLES.indexOf(roleWord_(x)) === -1);
-    const admin = rest.filter(x => x === 'admin'), other = rest.filter(x => x !== 'admin');
-    setCell(t, r, 'role', roleCell_(admin.concat(want, other)));
-    /* THE TUTOR LIST IS IN THE STORED PAYLOAD — the same reason `setListed` clears it. */
-    clearCache();
-  }
-  /* `notify` RIDES WITH THE ROLES: § */
-  return jsonOut({ success: true, role: toAppRole(mainRole(r)), roles: rolesOf(r).map(toAppRole),
-                   tutorPending: tutorPending_(r), rank: rankOf(r), changed: !!(adding.length || dropping.length),
-                   notify: notifyOf_(r) });
-}
 
 /* ---------- DOCKET (owner, 18 Nov): named lists of things to do, kept in the person's own `todo` cell as JSON — the cell `saveTodo` writes
    and the sign-in reply sends back to that person alone. The import loads whole lists at once: your own, or anybody's for the admin. */
@@ -679,11 +560,11 @@ function postDocketAgain_(body, action, began) {
 
 /* ---------- THE PRIVATE PLAIN-TEXT ADDRESS (owner, 21 Nov; one list, 25 Nov night): `?docket=<token>` answers the owner's Docket as plain text for
    Siri Shortcuts, ChatGPT or Gemini; `&do=add&what=<words>` adds an undated one-off (no tick: owner, 1 Dec). The order is the
-   site's (dkSort_, dkNowNextOf_, dkSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
+   site's (tickSort_, tickNowNextOf_, tickSay_: js/map.js, js/shared.js). The token lives in Script Properties only, never in the
    repo or a log; the owner sees it, or makes a new one, on the Docket (action docketAddress). tools/docket-address.js checks it. */
 const DOCKET_TOKEN_KEY = 'DOCKET_TOKEN';
 /* THE ROTATING LINES' ROWS (owner, 28 Nov; kinds.json docket.list.rotate): each key's spec and its list's rows ({ name, group, styles, place }), read from
-   that list's own tab (food, exercise: the one source), for js/map.js dkRot_ (DK_POOLS). Sent with the Docket's read; set before the address answers. */
+   that list's own tab (food, exercise: the one source), for js/map.js tickRot_ (TICK_POOLS). Sent with the Docket's read; set before the address answers. */
 function docketPools_() {
   const R = ((LIST_KINDS.docket || {}).rotate) || {}, out = {};
   Object.keys(R).forEach(k => { const spec = R[k], L = spec && typeof spec === 'object' ? LIST_KINDS[spec.list] : null;
@@ -692,9 +573,9 @@ function docketPools_() {
     out[k] = { spec: spec, rows: rows.map(r => ({ name: S(r.name), group: S(r.group), styles: S(r.styles), place: S(r.place) })).filter(r => r.name) }; });
   return out;
 }
-const docketPoolsSet_ = () => { const p = docketPools_(); Object.keys(DK_POOLS).forEach(k => delete DK_POOLS[k]); Object.assign(DK_POOLS, p); };
-/* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (dkLeaves_);
-   { say, items, changed }. The plan is the site's (dkSort_, owner 27 Nov). */
+const docketPoolsSet_ = () => { const p = docketPools_(); Object.keys(TICK_POOLS).forEach(k => delete TICK_POOLS[k]); Object.assign(TICK_POOLS, p); };
+/* Pure: the one list's items (changed in place), London's 'YYYY-MM-DD HH:MM', the query ({ do, what }) and the owner's leave times (tickLeaves_);
+   { say, items, changed }. The plan is the site's (tickSort_, owner 27 Nov). */
 function docketAnswer_(items, now, q, leaves) {
   const act = S(q && q.do).toLowerCase(), what = S(q && q.what).slice(0, NOTE_MAX);
   let said = '', changed = false;
@@ -702,11 +583,11 @@ function docketAnswer_(items, now, q, leaves) {
     if (!what) said = text_('dk-say-what');
     else { items.push({ title: what }); changed = true; said = text_('dk-say-added', { title: what, name: 'Docket' }); }
   }
-  return { say: (said ? said + ' ' : '') + dkSay_(dkNowNextOf_(items, now, leaves)), items: items, changed: changed };
+  return { say: (said ? said + ' ' : '') + tickSay_(tickNowNextOf_(items, now, leaves)), items: items, changed: changed };
 }
 const docketNow_ = () => Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH:mm');
 /* THE OWNER'S LEAVE TIMES (the plan, owner 27 Nov; the Timetable tool went the same day): their own events away from home, as the phone reads them. */
-const docketLeaves_ = items => dkLeaves_(items, docketNow_());
+const docketLeaves_ = items => tickLeaves_(items, docketNow_());
 /* The same length and every character compared, so a near miss takes as long as a far one. */
 function docketSame_(a, b) {
   a = S(a); b = S(b);
@@ -722,7 +603,7 @@ function docketAddress_(p) {
   if (!me || !S(me.person_id)) return say(text_('err-docket-owner'));
   let got = null;
   try { got = JSON.parse(S(me.todo)); } catch (e) { got = null; }
-  dkCycleSet_(got);
+  tickCycleSet_(got);
   const lists = got && Array.isArray(got.lists) ? got.lists : [], items = [].concat(...lists.map(L => (L && Array.isArray(L.items) ? L.items : [])));
   docketPoolsSet_();
   /* HOW LONG TO GET THERE (owner, 29 Nov): each event's `lead` worked out from its place, for the plan only; never saved (the tidy drops it). */
@@ -749,19 +630,6 @@ function docketSharedOf_(me) {
     if (!S(o.title)) o.title = lessonHeading_(fmtName_(x.row), x.ls.subject);
     out.push(o); });
   return out;
-}
-/* THE OWNER ASKS FOR THEIR ADDRESS (`docketAddress`): the token, made on first ask; `renew` makes a new one, and the old stops working at once. */
-function postDocketAddress_(body, action, began) {
-  const me = findPerson('', S(body.personId));
-  if (!me || !S(me.person_id)) return refuse_('err-not-signed-in', 'not-signed-in');
-  if (!isOwner_(me)) return refuse_('err-docket-owner', 'not-owner');
-  const props = PropertiesService.getScriptProperties();
-  let token = S(props.getProperty(DOCKET_TOKEN_KEY));
-  if (!token || S(body.renew)) {
-    token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
-    props.setProperty(DOCKET_TOKEN_KEY, token);
-  }
-  return jsonOut({ success: true, token: token });
 }
 
 /* ---------- ASSIGNMENTS WENT INTO THE DOCKET (owner, 27 Nov: the one time list): each is a Docket to-do (its due a date, its minutes from its words,
