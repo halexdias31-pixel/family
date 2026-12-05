@@ -213,8 +213,8 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (d.p === 'font-family' || (d.p === 'font' && !/^(inherit|initial|unset)$/.test(d.v) && !/var\(--font\)/.test(d.v))) say(r, 'a second face', d);
     if (/^(width|max-width|min-width|inline-size|max-inline-size|min-inline-size|flex-basis)$/.test(d.p) && !/^(auto|100%|0|none|var\(--target\))$/.test(d.v) && !(/^body$/.test(r.sel) && d.v === 'var(--measure)')) say(r, 'a second width share', d);
     if ((/^overflow(-x|-inline)?$/.test(d.p) && /scroll|auto/.test(d.v)) || (d.p === 'white-space' && /^(pre|nowrap)$/.test(d.v)) || /\d(vw|svw|lvw|dvw)\b/.test(d.v) && /width|inline-size|^left|^right|margin/.test(d.p)) say(r, 'sideways scroll', d);
-    /* ONE MARK (owner, 4 Dec): a tick before a done item's title. because: site.form */
-    if (d.p === 'content' && !/^(none|normal|''|"")$/.test(d.v) && !(d.v === '"\\2713\\00a0"' && r.sel.split(',').every(x => /^\.(card|item)\[aria-pressed="true"\]/.test(x.trim())) && !tick++)) say(r, 'an icon', d); }));
+    /* ONE MARK (owner, 4 Dec): a tick before a done item's title, and a part-done one's (owner, 5 Dec: not done, part done, done). because: site.form */
+    if (d.p === 'content' && !/^(none|normal|''|"")$/.test(d.v) && !(d.v === '"\\2713\\00a0"' && r.sel.split(',').every(x => /^\.(card|item)\[aria-pressed="(true|mixed)"\]/.test(x.trim())) && !tick++)) say(r, 'an icon', d); }));
   if (all.some(r => /(^|,)\s*pre\b/.test(r.sel) && r.decls.some(d => d.p === 'white-space' && /pre-wrap/.test(d.v))) === false) say({ file: 'css/', line: 0, sel: 'pre' }, 'sideways scroll', { p: 'white-space', v: 'pre lines do not wrap' });
   files.forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; } if (/@font-face/.test(src.replace(/\/\*[\s\S]*?\*\//g, ''))) say({ file: 'css/' + f, line: 0, sel: '@font-face' }, 'a second face', null); });
   let html = ''; try { html = rootRead('index.html'); } catch (e) {}
@@ -262,7 +262,7 @@ function reveals(read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')) {
   return out;
 }
 /* THE FOUR TYPES' OWN RULES (owner, 4 Dec: path, choice, item, done) are not counted as more looks. */
-const TYPE_ = /^(#s-stuff > p\.chips:(first-child > \*|has\(\+ \.card\))|\.card > \.words|\.card > p:first-child, \.item|\.card\[aria-pressed="true"\] > p:first-child::before, \.item\[aria-pressed="true"\]::before)$/;
+const TYPE_ = /^(#s-stuff > p\.chips:(first-child > \*|has\(\+ \.card\))|\.card > \.words|\.card > p:first-child, \.item|\.card\[aria-pressed="true"\] > p:first-child::before, \.item\[aria-pressed="true"\]::before(, \.card\[aria-pressed="mixed"\] > p:first-child::before, \.item\[aria-pressed="mixed"\]::before)?)$/;
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
 function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
