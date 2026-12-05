@@ -108,7 +108,7 @@ function takesAllSeats_(loc) {
 
 /* REFUNDS WERE HERE: no money moves on the site (book-at-once), so the site owes nobody money back. */
 
-function sessionDatesOf(j) {
+function lessonDatesOf(j) {
   return S(j.session_dates).split(',').map(x => x.trim()).filter(Boolean);
 }
 
@@ -274,7 +274,7 @@ function lessonCamePure_(ls, occ) {
 /* ONE SESSION'S MONEY, by the rules it was booked at: `seatPence` / `seatPayPence` are one lesson priced (priceFrom) for 1, 2, … learners.
    Seats = learner-minutes over the lesson's minutes (half the hour each is one seat; both all hour is two), never under one (the hour was
    booked), between whole seats in proportion. Pure. */
-function lessonSessionPure_(ls, occ) {
+function lessonOncePure_(ls, occ) {
   ls = lessonFlatPure_(ls);
   const came = lessonCamePure_(ls, occ), full = Math.round(N(ls && ls.minutes) || 60);
   const seats = Math.max(1, Object.keys(came).reduce((a, k) => a + came[k], 0) / full);
@@ -305,14 +305,14 @@ function lessonMoneyPure_(ls, nowIso, names, prior) {
     const n = booked.length + carry;
     /* DUE BEFORE THE FIRST LESSON (rule 1.39, owner 29 Nov): the payment's due date is the booking's first lesson date, never typed. */
     const due = first.slice(0, ISO_DAY_LEN);
-    /* A VARYING LESSON: each session at its own price (lessonSessionPure_; a session not yet recorded counts everyone due). */
-    const sum = lessonVariesPure_(ls) ? booked.reduce((a, d) => a + lessonSessionPure_(ls, d).pence, 0) + carry * per : n * per;
+    /* A VARYING LESSON: each session at its own price (lessonOncePure_; a session not yet recorded counts everyone due). */
+    const sum = lessonVariesPure_(ls) ? booked.reduce((a, d) => a + lessonOncePure_(ls, d).pence, 0) + carry * per : n * per;
     out.push({ id: 'INV-' + S(ls.id), kind: 'invoice', lessonId: S(ls.id), term: 'invoice', date: due, due, n, pence: sum,
       to: { name: S(nm.family), address: S(nm.address) },
       title: 'Invoice ' + S(nm.family || 'family') + ' \u2014 ' + pounds(sum) + ' (' + ls_(n) + '), due ' + due.slice(8, 10) + '/' + due.slice(5, 7) + '/' + due.slice(0, 4), done: !!paid.invoice });
   }
   const taught = real.filter(d => d < now).length, owed = taught - Math.max(0, Math.floor(N(paid.pay) || 0));
-  const tsum = lessonVariesPure_(ls) ? real.filter(d => d < now).slice(-Math.max(owed, 0) || real.length).reduce((a, d) => a + lessonSessionPure_(ls, d).payPence, 0) : owed * tper;
+  const tsum = lessonVariesPure_(ls) ? real.filter(d => d < now).slice(-Math.max(owed, 0) || real.length).reduce((a, d) => a + lessonOncePure_(ls, d).payPence, 0) : owed * tper;
   if ((tper > 0 || lessonVariesPure_(ls)) && owed > 0 && tsum > 0) out.push({ id: 'PAY-' + S(ls.id) + '-' + taught, kind: 'pay', lessonId: S(ls.id), term: 'pay:' + taught, n: owed, pence: tsum,
     title: 'Pay ' + S(nm.tutor || 'tutor') + ' \u2014 ' + pounds(tsum) + ' (' + ls_(owed) + ')', done: false });
   return out;
@@ -400,7 +400,7 @@ function busyHours(tutorName, from, to) {
     if (key(confirmedTutorOf_(id)) !== key(tutorName)) return;
 
     /* ---------- A SESSION MAY RUN ON MORE THAN ONE DAY, AND THIS MISSED ALL OF THEM § */
-    const when = sessionDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
+    const when = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (when.length && (when[when.length - 1] < lo || when[0] > hi)) return;
 
     /* EVERY BOOKED HOUR, off `slot_codes` (434) — the old weekday + start + length read Mon 10–12 + Fri 16–18 as Fri 10–12. */
@@ -451,7 +451,7 @@ function spaceBusy(label, from, to) {
     if (key(j.venue) !== key(label)) return;
     const id = S(j.job_id) || String(j._row);
     if (!id || jobStatusOf(id) === 'cancelled') return;
-    const when = sessionDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
+    const when = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (when.length && (when[when.length - 1] < lo || when[0] > hi)) return;
     jobCodes_(j).forEach(c => { out[c] = S(j.subject) || 'Booked'; });
   });
@@ -484,7 +484,7 @@ function closeFinishedJobs() {
   const t = read(TAB.jobs);
   const today = new Date(); today.setHours(0, 0, 0, 0);
   t.rows.forEach(j => {
-    const dates = sessionDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
+    const dates = lessonDatesOf(j).map(sheetDate).filter(Boolean).sort((a, b) => a - b);
     if (!dates.length) return;
     if (dates[dates.length - 1] < today && norm(j.status) !== 'ended') {
       setCell(t, j, 'status', 'ended');

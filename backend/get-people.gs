@@ -61,7 +61,7 @@ function tutorSince_(r, qp) {
     read(TAB.jobs).rows.forEach(j => {
       const id = S(j.job_id), who = id ? key(confirmedTutorOf_(id)) : '';
       if (!who) return;
-      sessionDatesOf(j).map(sheetDate).filter(Boolean).forEach(d => { if (!FIRST_LESSONS_[who] || d < FIRST_LESSONS_[who]) FIRST_LESSONS_[who] = d; });
+      lessonDatesOf(j).map(sheetDate).filter(Boolean).forEach(d => { if (!FIRST_LESSONS_[who] || d < FIRST_LESSONS_[who]) FIRST_LESSONS_[who] = d; });
     });
   }
   const first = FIRST_LESSONS_[key(personDisplayName(r))], q = (qp || []).map(x => Number((/\b(19|20)\d\d\b/.exec(x.received) || [])[0])).filter(Boolean);

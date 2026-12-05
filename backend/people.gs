@@ -505,13 +505,13 @@ function hoursRank_(v) {
 function hoursRefusal_(me, asked) {
   if (!me || !asked) return '';
   const has = f => Object.prototype.hasOwnProperty.call(asked, f);
-  const moved = SESSION_FIELDS.filter(f => has(f) && S(asked[f]) !== S(me[f]));
+  const moved = LESSON_FIELDS.filter(f => has(f) && S(asked[f]) !== S(me[f]));
   if (!moved.length) return '';
   const end = f => f === 'min_hours' ? 'shortest' : 'longest';
-  const off = moved.find(f => S(asked[f]) !== '' && SESSION_OPTIONS.indexOf(S(asked[f])) === -1);
+  const off = moved.find(f => S(asked[f]) !== '' && LESSON_OPTIONS.indexOf(S(asked[f])) === -1);
   if (off) {
-    return 'The ' + end(off) + ' session has to be a whole number of hours from ' + SESSION_OPTIONS[0] + ' to '
-         + SESSION_OPTIONS[SESSION_OPTIONS.length - 1] + '.';
+    return 'The ' + end(off) + ' session has to be a whole number of hours from ' + LESSON_OPTIONS[0] + ' to '
+         + LESSON_OPTIONS[LESSON_OPTIONS.length - 1] + '.';
   }
   const got = f => has(f) ? asked[f] : me[f];
   const lo = hoursRank_(got('min_hours')), hi = hoursRank_(got('max_hours'));

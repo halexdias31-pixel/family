@@ -59,7 +59,7 @@ function lessonShape_(me, body, it, opts) {
   let price = ours ? lessonPrice_(pb, tutor, dates, minutes) : {};
   if (!price) return { error: text_('msg-that-lesson-could-not-be-priced') };
   /* LEARNERS THAT VARY EACH WEEK (owner, 30 Nov): every possible learner held; one lesson priced for 1, 2, … of them by the same rules, each
-     session then priced by who came (lessonSessionPure_); the booking's own figures are for everyone, the default. */
+     session then priced by who came (lessonOncePure_); the booking's own figures are for everyone, the default. */
   const varies = TRUE_(body.varies || it.varies) && group.length > 1;
   let seat = null, money = {};
   if (varies && ours) {

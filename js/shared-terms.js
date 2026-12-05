@@ -66,7 +66,7 @@ function num(raw) {
 /* The old name, kept for its callers (core-price.js, book-*.js, booking.gs `P.parseDMY`). */
 function parseDMY(s) { return dateOf_(s); }
 /* ---------- AND THE WEEKS THEY FALL IN STILL COUNT AS WEEKS § */
-function computeSessionDates(dayName, endDateStr, startDateStr) {
+function computeLessonDates(dayName, endDateStr, startDateStr) {
   const DAYS = WEEKDAYS_.map(d => d.toLowerCase());
   const target = DAYS.indexOf(String(dayName||'').toLowerCase().replace(/s$/,''));
   const end = parseDMY(endDateStr);
