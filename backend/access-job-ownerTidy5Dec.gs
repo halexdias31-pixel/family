@@ -44,17 +44,19 @@ const ownerTidyReplyOf_ = got => ownerTidyAll_(got).filter(a => a.x && [ownerTid
    named only by an initial here (no real name in the repository); the owner can write the name in. */
 const OWNER_TIDY_TYRE_DROP_ = ['Check all four tyre pressures against the door-frame sticker', 'Look at each tyre for bulges, cuts or uneven wear'];
 const OWNER_TIDY_TELL_ = "Tell T. I've pumped up the car tyres";
+/* the one-offs -d adds, no date, each found 0 times before and once after. */
+const OWNER_TIDY_ONEOFF_ = [OWNER_TIDY_TELL_, 'Tool: send past papers by post (print-and-post service)'];
 const ownerTidyCount_ = (got, t) => ownerTidyAll_(got).filter(a => a.x && ownerTidyKey_(a.x.title) === ownerTidyKey_(t));
 /* the -d changes, after the counts hold: the tyre checks out, the one-off in. Throws (nothing changed) on any other count. */
 function ownerTidyTyres_(got, L) {
   const d = OWNER_TIDY_TYRE_DROP_.map(t => { const f = ownerTidyCount_(got, t); if (f.length !== 1) throw new Error(f.length + ' "' + t + '" task(s) in the owner\'s todo, not 1 - nothing changed'); return f[0]; });
-  const n = ownerTidyCount_(got, OWNER_TIDY_TELL_).length; if (n !== 0) throw new Error(n + ' "' + OWNER_TIDY_TELL_ + '" task(s) in the owner\'s todo, not 0 - nothing changed');
-  return () => { d.forEach(a => a.L.items.splice(a.L.items.indexOf(a.x), 1)); L.items.push({ title: OWNER_TIDY_TELL_ }); };
+  OWNER_TIDY_ONEOFF_.forEach(t => { const n = ownerTidyCount_(got, t).length; if (n !== 0) throw new Error(n + ' "' + t + '" task(s) in the owner\'s todo, not 0 - nothing changed'); });
+  return () => { d.forEach(a => a.L.items.splice(a.L.items.indexOf(a.x), 1)); OWNER_TIDY_ONEOFF_.forEach(t => L.items.push({ title: t })); };
 }
 const ownerTidyClassIn_ = got => ownerTidyAll_(got).filter(a => a.x && ownerTidyKey_(a.x.title) === ownerTidyKey_(OWNER_TIDY_CLASS_.title)).length === 1;
 const ownerTidyClassAdd_ = L => L.items.push(JSON.parse(JSON.stringify(OWNER_TIDY_CLASS_)));
 /* the whole end state: the tidy and the class, once. */
-const ownerTidyAllDone_ = got => ownerTidyDone_(got) && ownerTidyClassIn_(got) && !ownerTidyReplyOf_(got).length && ownerTidyCount_(got, OWNER_TIDY_TELL_).length === 1 && OWNER_TIDY_TYRE_DROP_.every(t => !ownerTidyCount_(got, t).length);
+const ownerTidyAllDone_ = got => ownerTidyDone_(got) && ownerTidyClassIn_(got) && !ownerTidyReplyOf_(got).length && OWNER_TIDY_ONEOFF_.every(t => ownerTidyCount_(got, t).length === 1) && OWNER_TIDY_TYRE_DROP_.every(t => !ownerTidyCount_(got, t).length);
 /* pure: the cell's object tidied, or null when already so; throws (nothing changed) when a title is not found as often as said. */
 function ownerTidyPure_(got) {
   if (ownerTidyAllDone_(got)) return null;

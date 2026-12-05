@@ -40,7 +40,7 @@ function faults(plant) {
     'Docket/Book Brazil flights for April (London \u2192 Goi\u00e2nia)\nreturn in May',
     'Docket/Tool: AI bedroom and to-do organiser', 'Docket/Book dentist', 'Docket/Read a book', 'Docket/Stock up: rice',
     'Docket/Uni assignment', 'Docket/Pay bills', 'Docket/Pay rent', 'Docket/Build the 3D printer', 'Docket/Tool: an old idea',
-    'Docket/Tool: compile information from an outside organisation (e.g. a university) into one place', 'Docket/Lego circuit', 'Docket/Catechumen class\nJoin link: in Gmail that morning', "Docket/Tell T. I've pumped up the car tyres"];
+    'Docket/Tool: compile information from an outside organisation (e.g. a university) into one place', 'Docket/Lego circuit', 'Docket/Catechumen class\nJoin link: in Gmail that morning', "Docket/Tell T. I've pumped up the car tyres", 'Docket/Tool: send past papers by post (print-and-post service)'];
   if (JSON.stringify(titles) !== JSON.stringify(want)) out.push('the titles after the job: ' + JSON.stringify(titles));
   const P = n => ((g && g.plans) || []).find(p => p.id === n) || {};
   if (P('bible-year').from !== '2026-12-04' || P('wisdom').from !== '2026-12-05' || P('fathers').from !== '2026-12-05') out.push('the plans: ' + JSON.stringify(g && g.plans));
@@ -54,7 +54,7 @@ function faults(plant) {
   /* a cell missing an asked title: the job stops and nothing changes. */
   const cl = it('Catechumen class'); if (cl.rrule !== 'FREQ=WEEKLY;BYDAY=TU' || !/T19:30$/.test(cl.start || '')) out.push('the class not weekly Tuesday 19:30: ' + JSON.stringify(cl));
   /* a cell where the rest of the tidy is already in place (-b or -c ran, the reply renamed): only the class added and the reply deleted. */
-  if (!plant) { const half = g; half.lists[0].items = half.lists[0].items.filter(x => !/^Catechumen/.test(x.title)); half.lists[0].items = half.lists[0].items.filter(x => !/^Tell T\./.test(x.title)); half.lists[0].items.push({ title: 'Reply to Sam to meet up' }); ["Check all four tyre pressures against the door-frame sticker", "Look at each tyre for bulges, cuts or uneven wear"].forEach(t => half.lists[0].items.push({ title: t }));
+  if (!plant) { const half = g; half.lists[0].items = half.lists[0].items.filter(x => !/^Catechumen/.test(x.title)); half.lists[0].items = half.lists[0].items.filter(x => !/^(Tell T\.|Tool: send past)/.test(x.title)); half.lists[0].items.push({ title: 'Reply to Sam to meet up' }); ["Check all four tyre pressures against the door-frame sticker", "Look at each tyre for bulges, cuts or uneven wear"].forEach(t => half.lists[0].items.push({ title: t }));
     const f = faults({ cell: half, quiet: true, only: true }); f.forEach(x => out.push('after -b: ' + x)); }
   if (plant && plant.only) return out;
   if (!plant) { const bad = CELL(); bad.lists[0].items = bad.lists[0].items.filter(x => x.title !== 'Fix the site');
