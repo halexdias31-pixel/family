@@ -17,7 +17,8 @@ function relOfRow_(row, id, listed, age) {
     cares: !!id && acceptedChildren(id).length > 0,
     cared: (!!id && acceptedParents(id).length > 0) || !!S(row && row.parent_email) || (age !== null ? age < adultAge_(row.country) : norm(row && row.said_child) === 'yes'),
     adultAge: age !== null && age >= adultAge_(row.country),
-    signsIn: !!S(row && row.email)
+    /* A PIN SIGNS IN TOO (create account is a handle and a PIN, no email; 5 Dec: such a token was refused, so the payload was a guest's). */
+    signsIn: !!S(row && row.email) || !!S(row && row.pin)
   };
 }
 /* THE ROWS WHOSE RELATIONS AND ROLE CELL GIVE DIFFERENT RANKS, as `id: cell→relations`. because: should.once (all shown is true now: one person, one rank) */
