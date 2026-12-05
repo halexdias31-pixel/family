@@ -7,7 +7,24 @@
 /* because: site.holds (the docket's words, said once) */
 const DOCKET_JOB = 'docket-rows-5dec', DOCKET_KIND = 'docket', DOCKET_LIST = 'Docket', DOCKET_ROW_ = 'docket-';
 /* A TASK ROW'S OWN FIELDS; an item's field of the same name (or one starting with ~) is kept as ~name. */
-const DOCKET_OWN_ = ['list', 'person_id', 'order', 'keys'];
+const DOCKET_OWN_ = ['list', 'person_id', 'order', 'keys', 'text_id'];
+/* A PRAYER SAID ONCE (refactor round 1, 5 Dec): an item whose title is a chapter of a work in data/texts, whole (its first line the chapter's
+   name, the rest its text exactly), is stored as that name and the chapter's id (`text_id`, `prayers/<chapter>`); read, its title is the
+   name and the work's text again, so the Docket reads the same. A title that differs in any letter stays as it is. The texts:
+   backend/docket-gen-texts.gs (tools/docket-texts.js, from tools/lib/texts.js). because: should.once+site.holds */
+const DOCKET_TEXT_JOB = 'docket-texts-5dec';
+const docketTexts_ = () => (typeof DOCKET_TEXTS === 'object' && DOCKET_TEXTS) || {};
+function docketTextOf_(title) {
+  const t = typeof title === 'string' ? title : '', i = t.indexOf('\n'), T = docketTexts_();
+  if (i < 0) return '';
+  const head = t.slice(0, i), rest = t.slice(i + 1);
+  return Object.keys(T).find(k => T[k].say === head && T[k].text === rest) || '';
+}
+/* the chapter whose name is the title's first line (trimmed, any case), whatever follows it. */
+function docketTextNamed_(title) {
+  const head = (typeof title === 'string' ? title : '').split('\n')[0].trim().toLowerCase(), T = docketTexts_();
+  return head ? Object.keys(T).filter(k => T[k].say.trim().toLowerCase() === head) : [];
+}
 const docketEsc_ = k => (DOCKET_OWN_.indexOf(k) !== -1 || k.charAt(0) === '~' ? '~' + k : k);
 const docketUnesc_ = k => (k.charAt(0) === '~' ? k.slice(1) : k);
 const docketIsRow_ = r => S(r && r.kind) === 'task' && S(r && r.id).indexOf(DOCKET_ROW_) === 0;
@@ -22,6 +39,8 @@ function docketFieldsOf_(pid, it, n) {
   const d = {};
   if (!it || typeof it !== 'object' || Array.isArray(it)) d['~raw'] = it === undefined ? null : it;
   else Object.keys(it).forEach(k => { d[docketEsc_(k)] = it[k]; });
+  const tid = d['~raw'] === undefined ? docketTextOf_(d.title) : '';
+  if (tid) { d.title = docketTexts_()[tid].say; d.text_id = tid; }
   d.list = DOCKET_LIST; d.person_id = pid; d.order = n;
   if (!Object.prototype.hasOwnProperty.call(d, '~raw')) {
     const T = thingShape_('task'), back = docketItemOf_(thingFields_(T, thingCells_(T, d)));
@@ -33,6 +52,8 @@ function docketItemOf_(d) {
   if (Object.prototype.hasOwnProperty.call(d, '~raw')) return d['~raw'];
   const ks = Array.isArray(d.keys) ? d.keys : Object.keys(d).filter(k => DOCKET_OWN_.indexOf(k) === -1).map(docketUnesc_), it = {};
   ks.forEach(k => { const s = docketEsc_(k); if (Object.prototype.hasOwnProperty.call(d, s)) it[k] = d[s]; });
+  const x = d.text_id != null && typeof it.title === 'string' ? docketTexts_()[S(d.text_id)] : null;
+  if (x) it.title = it.title + '\n' + x.text;
   return it;
 }
 /* THE HEADER: the cell with each list's items as their count ({"~n": n}); a cell that is not a Docket is kept as it is (`raw`). */
@@ -171,3 +192,34 @@ function proofDocketRows_() {
 }
 /* the things rows a people table holds, so a cut keeps their row numbers true. */
 const docketHeld_ = t => (t && t.moved && t.moved.items && t.moved.items.rows) || [];
+
+/* ---------- PRAYERS INTO THE WORK (one MIGRATIONS job, backup first): each Docket row whose title is a prayer of data/texts/prayers, matched
+   on its first line, keeps the name as its title and points at the chapter (`text_id`); its text must be the work's exactly, else the job
+   stops and nothing changes. A re-run with every prayer pointed at is "nothing to do". because: should.once+should.safe */
+function docketTextsJob_() {
+  const T = () => thingShape_('task');
+  const named = r => { const d = thingFields_(T(), r); return d.text_id != null ? [] : docketTextNamed_(d.title); };
+  return { tab: TAB.things, kinds: ['task'],
+    from: t => t.rows.filter(r => docketIsRow_(r) && named(r).length).map(r => {
+      const d = thingFields_(T(), r), ids = named(r), id = docketTextOf_(d.title);
+      if (ids.length !== 1 || !id) throw new Error('the Docket row ' + S(r.id) + ' is named as a prayer but its text is not the work\'s - nothing changed');
+      return r;
+    }),
+    to: r => {
+      const d = thingFields_(T(), r), id = docketTextOf_(d.title), was = docketItemOf_(d);
+      const n = Object.assign({}, d, { title: docketTexts_()[id].say, text_id: id }), c = thingCells_(T(), n);
+      if (!sameDeepPure_(docketItemOf_(thingFields_(T(), c)), was)) throw new Error('the Docket row ' + S(r.id) + ' would read differently - nothing changed');
+      return { words: c.words, fields: c.fields };
+    },
+    said: l => l.length + ' prayer(s) in the Docket now point at the work Prayers' };
+}
+/* '' when no Docket row holds a prayer's text in its title and every row's `text_id` is a chapter of the work. */
+function proofDocketTexts_() {
+  const T = thingShape_('task'), bad = [];
+  docketImg_().rows.filter(docketIsRow_).forEach(r => {
+    const d = thingFields_(T, r);
+    if (d.text_id != null) { if (!docketTexts_()[S(d.text_id)]) bad.push(S(r.id) + ' points at no chapter (' + S(d.text_id) + ')'); }
+    else if (docketTextNamed_(d.title).length) bad.push(S(r.id) + ' still holds its prayer text');
+  });
+  return bad.join('; ');
+}
