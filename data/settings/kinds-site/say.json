@@ -1,1 +1,0 @@
-"THE SITE (ONE SCHEMA, owner 29 Nov): what is about the site and no one kind. `facets`: the Find facets that read across kinds; a facet one kind lists in find.facets, or reads by its kind (read.by), is in that kind's `facets`. Find's order is sort_order over all of them (tools/lib/site-data.js facets())."
