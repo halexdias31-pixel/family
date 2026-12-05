@@ -354,8 +354,8 @@ function setCell(t, row, field, value) {
   if (!t.sheet || !row) return false;
   writeGuard_(t, { [field]: value });
   recordWrite_(t, row, 'set', [field]);
-  /* THE DOCKET IS STORED AS ONE LIST, whoever writes it (post-account.gs todoOneList_). */
-  if (field === 'todo' && typeof todoOneCell_ === 'function') value = todoOneCell_(value);
+  /* THE DOCKET IS STORED AS ONE LIST, whoever writes it (post-account.gs taskOneList_). */
+  if (field === 'todo' && typeof taskOneCell_ === 'function') value = taskOneCell_(value);
   if (t.moved) {
     if (t.headers.indexOf(field) < 0) t.headers.push(field);
     /* THE NET'S SHORTENED NAMES ARE NOT WRITTEN BACK SHORT, and the kid memo goes, as on a tab (below). */
@@ -416,7 +416,7 @@ function setCells(t, row, values) {
   if (!t.sheet || !row) return [];
   writeGuard_(t, values);
   recordWrite_(t, row, 'set', Object.keys(values || {}));
-  if (values && values.todo !== undefined && typeof todoOneCell_ === 'function') values = Object.assign({}, values, { todo: todoOneCell_(values.todo) });
+  if (values && values.todo !== undefined && typeof taskOneCell_ === 'function') values = Object.assign({}, values, { todo: taskOneCell_(values.todo) });
   if (t.moved) {
     const want = {};
     Object.keys(values || {}).forEach(f => { want[f] = kidNamesKept_(row[f], values[f], f); });

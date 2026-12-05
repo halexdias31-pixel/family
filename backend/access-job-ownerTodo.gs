@@ -3,5 +3,5 @@ function ownerTodoJob_(edit, tidy) {
   return { tab: TAB.people, from: t => { const me = t.rows.find(r => isOwner_(r)); if (!me) throw new Error('no owner found'); return [me]; }, // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
     to: row => { let got = null; try { got = JSON.parse(S(row.todo)); } catch (e) { got = null; }
       const out = got && typeof got === 'object' ? edit(got) : null;
-      return out ? { todo: tidy ? todoTidy_(JSON.stringify(out)) : JSON.stringify(out) } : {}; } };
+      return out ? { todo: tidy ? taskTidy_(JSON.stringify(out)) : JSON.stringify(out) } : {}; } };
 }

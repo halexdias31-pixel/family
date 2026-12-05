@@ -338,10 +338,10 @@ function profileMailSaid_(out, mail, r, adminEditing) {
 
 /* `saveExam` AND `deleteExam` WERE HERE — no screen posted either; exam dates live on the profile (Settings) (431). */
 /* A SAVE BASED ON A STALE DOCKET IS REFUSED (owner, 25 Nov: a backend job rewrote the cell, a phone's cached copy would have put the old lists back):
-   the save carries `base`, todoBase_ of the cell it was read from; a base that is not the cell's now is refused, the reply carrying the cell as it is
-   (`stale`, `todo`, `base`) so the page draws the server's lists. A save that lands answers the stored cell's base. todoBase_ is the same text in
+   the save carries `base`, taskBase_ of the cell it was read from; a base that is not the cell's now is refused, the reply carrying the cell as it is
+   (`stale`, `todo`, `base`) so the page draws the server's lists. A save that lands answers the stored cell's base. taskBase_ is the same text in
    js/map.js; tools/docket-fresh.js checks both. */
-function todoBase_(cell) {
+function taskBase_(cell) {
   let h = 2166136261;
   const s = String(cell == null ? '' : cell);
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
@@ -404,10 +404,10 @@ function listItemTidy_(L, it, whole, n) {
    one list, or one list not named "Docket", is folded into one list "Docket": "Every 8 hours" first, "@ Desk" next, any other after, in their order;
    an item whose title (trimmed, any case) came already is merged into it, the one with more filled fields winning each field it holds, the other's
    kept where it has none; an old-shape item naming a `slot` and holding no `options` gets that slot's option names. The rest of the cell (`slots`
-   with their notes) is left as it was. Every docket write folds through this (todoTidy_, and core.gs setCell/setCells for the `todo` field), so the
+   with their notes) is left as it was. Every docket write folds through this (taskTidy_, and core.gs setCell/setCells for the `todo` field), so the
    two-list shape, from an old cached page or any stale writer, is never stored again. tools/docket-before.js checks it. */
 /* because: should.once (fewest things: the docket as one list) */
-function todoOneList_(t) {
+function taskOneList_(t) {
   if (!t || typeof t !== 'object' || !Array.isArray(t.lists)) return t;
   const lists = t.lists.filter(L => L && typeof L === 'object');
   if (!lists.length || (lists.length === 1 && S(lists[0].name) === 'Docket' && t.lists.length === 1)) return t;
@@ -432,17 +432,17 @@ function todoOneList_(t) {
   }));
   return Object.assign({}, t, { lists: [{ name: 'Docket', items: items }] });
 }
-function todoOneCell_(raw) {
+function taskOneCell_(raw) {
   let t = null;
   try { t = JSON.parse(raw); } catch (e) { return raw; }
-  const o = todoOneList_(t);
+  const o = taskOneList_(t);
   return o === t ? raw : JSON.stringify(o);
 }
-function todoTidy_(raw) {
+function taskTidy_(raw) {
   let t = null;
   try { t = JSON.parse(raw); } catch (e) { return raw; }
   if (!t || !Array.isArray(t.lists)) return raw;
-  t = todoOneList_(t);
+  t = taskOneList_(t);
   t.lists.forEach(function (L) { L.items = listTidy_('docket', L.items || []); });
   return JSON.stringify(t);
 }
@@ -530,8 +530,8 @@ function postDocketImport_(body, action, began) {
   /* EVERYONE HAS A DOCKET (owner, 1 Dec): each signed-in person's own `todo` cell, read and written by them alone; the lessons they are part of
      come from the lesson records (postLessons_), never copied in. The private address (docketAddress) stays the owner's. */
   const target = S(me.person_id);
-  /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its todoBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
-  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: todoBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [] });
+  /* `read: true` ONLY READS (owner, 25 Nov): the cell as it is now and its taskBase_, asked each time the Docket opens, so a cached copy is never drawn or saved. */
+  if (body.read) return jsonOut({ success: true, todo: S(me.todo), base: taskBase_(S(me.todo)), pools: docketPools_(), leads: docketLeads_(docketItemsOf_(me), docketNow_()), birthdays: isOwner_(me) ? docketBirthdays_(me) : [] });
   const lists = docketTidy_(body.lists);
   if (!lists.length) return jsonOut({ error: text_('msg-no-lists-to-import-nothing-was') });
   const cell = JSON.stringify({ v: 1, lists: lists });
@@ -572,7 +572,7 @@ function birthdayItemsPure_(people, today) {
 function docketAgainPure_(raw, id, on) {
   let t = null; try { t = JSON.parse(raw); } catch (e) { return null; }
   if (!t || !Array.isArray(t.lists)) return null;
-  t = todoOneList_(t);
+  t = taskOneList_(t);
   const it = [].concat(...t.lists.map(L => (Array.isArray(L.items) ? L.items : []))).find(x => x && S(x.id) === S(id));
   if (!S(id) || !it) return null;
   if (on) it.again = true; else delete it.again;
@@ -625,7 +625,7 @@ function docketSame_(a, b) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-/* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (todoTidy_, postSavePerson_). */
+/* doGet's `?docket=`: plain text always, a refusal for a wrong or missing token; an add saved as saveTodo saves (taskTidy_, postSavePerson_). */
 function docketAddress_(p) {
   const say = s => ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
   if (!docketSame_(p.docket, PropertiesService.getScriptProperties().getProperty(DOCKET_TOKEN_KEY))) return say(text_('err-docket-token'));
@@ -645,7 +645,7 @@ function docketAddress_(p) {
   r.items = r.items.filter(x => shared.indexOf(x) < 0);
   if (r.changed) {
     const rest = Object.assign({}, got || {}); delete rest.lists;
-    const cell = todoTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', items: r.items }] })));
+    const cell = taskTidy_(JSON.stringify(Object.assign({ v: 1 }, rest, { lists: [{ name: 'Docket', items: r.items }] })));
     if (cell.length > DOCKET_CELL_MAX) return say(text_('err-docket-saved'));
     const out = JSON.parse(postSavePerson_({ personId: S(me.person_id) }, 'todo', cell).getContent());
     if (!out.success) return say(text_('err-docket-saved'));

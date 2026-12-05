@@ -382,11 +382,11 @@ const ITEM_HOOKS_ = {
   /* A TIMETABLE IS SEVEN DAYS OF LISTS. */
   timetable: { pre: (it) => { let t = null; try { t = JSON.parse(S(it.timetable)); } catch (e) { t = null; }
     return t && Array.isArray(t.days) && t.days.length === 7 && t.days.every(Array.isArray) ? '' : 'That is not a timetable — nothing was saved.'; } },
-  /* THE DOCKET: a save based on a stale cell is refused, the cell sent back (todoBase_); the cell is folded and tidied (todoTidy_). */
+  /* THE DOCKET: a save based on a stale cell is refused, the cell sent back (taskBase_); the cell is folded and tidied (taskTidy_). */
   todo: {
-    pre: (it, body, r) => S(body.base) !== todoBase_(S(r.todo)) ? { error: text_('msg-your-docket-changed-elsewhere-reloaded'), stale: true, todo: S(r.todo), base: todoBase_(S(r.todo)) } : '',
-    tidy: it => ({ todo: todoTidy_(S(it.todo)) }),
-    post: (it) => ({ success: true, base: todoBase_(it.todo) }) },
+    pre: (it, body, r) => S(body.base) !== taskBase_(S(r.todo)) ? { error: text_('msg-your-docket-changed-elsewhere-reloaded'), stale: true, todo: S(r.todo), base: taskBase_(S(r.todo)) } : '',
+    tidy: it => ({ todo: taskTidy_(S(it.todo)) }),
+    post: (it) => ({ success: true, base: taskBase_(it.todo) }) },
   /* WHICH EMAILS: the column is the email kind's own (NOTIFY_KINDS), never an always-sent one, only one that reaches them; `yes`/`no`. */
   notify: {
     pre: (it, body, r, v) => { const k = S(body.kind), K = Object.prototype.hasOwnProperty.call(NOTIFY_KINDS, k) ? NOTIFY_KINDS[k] : null;
