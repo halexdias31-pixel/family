@@ -84,14 +84,14 @@ function signRow_(answering) {
     pill_('line', { text: { w: 'sign-pin-label' } }),
     pill_('row', { html: Array.from({ length: SIGN_PIN_LEN }, (x, i) => (i < SIGN.pin.length ? pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u25cf' }) : pill_('said', { text: '\u25cb' }))) }),
     SIGN.said ? pill_('line', { text: SIGN.said }) : '']) + ROW_END_
-    + signKeys_(SIGN.known === false && !SIGN.make && !SIGN.pin.length ? [pill_('choice', { do: 'sign-create', text: { w: 'create-account' } })] : []);
+    + signKeys_((SIGN.known === false || SIGN.make) && !SIGN.pin.length ? [pill_('choice', { do: 'sign-create', on: SIGN.make, text: { w: 'create-account' } })] : []);
   /* SIGNED OUT: the name box alone, saying inside it what to type; Enter (or Go) sends it, so no pill beside it does the same, and the guest
      looks round by the pills of the site already in front of them. The language is that of the device until a person signs in and chooses it in
      their own settings. because: site.form (every thing the site shows is a pill) */
   /* THE DOOR (owner, 4 Dec: sign-in is the one path): after the mark, one row, Guest then the name box. because: site.form */
   return signCard_([pill_('line', { text: { w: 'sign-name-label' } }),
     pill_('name', { attrs: { id: 'in-name', value: SIGN.who }, hint: { w: 'sign-name-hint' }, label: { w: 'sign-name-label' } }),
-    pill_('row', { html: [pill_('choice', { do: 'sign-create', on: SIGN.make, text: { w: 'sign-new-here' } }), pill_('choice', { do: 'sign-guest', text: { w: 'sign-or-guest' } })] })]);
+    pill_('row', { html: [pill_('choice', { do: 'sign-create', on: SIGN.make, text: { w: 'sign-new-here' } }), pill_('choice', { do: 'sign-guest', text: { w: 'guest' } })] })]);
 }
 /* THE ONE SIGN-IN CARD (owner, item 42: a clear title, a labelled name, then the PIN's four boxes; "New here? Create account" quiet beside
    it): a card as every card, its first line the title. because: site.form+persons (see clearly only what stands out) */
