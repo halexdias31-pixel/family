@@ -68,8 +68,10 @@ async function walk(path, signed) {
   }
   /* NO EMPTY PILL, EVER (item 42): every pill or button on the screen has words or a label. */
   const bare = [...w.document.querySelectorAll('#topbar .pill:not([hidden]), #s-stuff .pill, #s-stuff button')].filter(e => !e.textContent.trim() && !e.getAttribute('aria-label') && !e.querySelector('input, svg, img')).length;
+  /* NO EMPTY CARD (hotfix 5 Dec: every tutor card drew empty): a card with no words, once the screen is in, is a fault. */
+  const blank = [...w.document.querySelectorAll('#s-stuff article.card:not([aria-busy])')].filter(e => !e.textContent.trim() && !e.querySelector('img, svg, input, textarea')).length;
   const s = w.document.getElementById('s-stuff'), trouble = w.document.getElementById('boot-trouble');
-  const out = [].concat(missed, errors.map(e => 'page error' + at + ': ' + e), first === false ? ['the first paint has an empty body'] : [], bare ? [bare + ' pill(s) with no words' + at] : [], !s || !s.innerHTML.trim() ? ['the screen drew nothing' + at] : [],
+  const out = [].concat(missed, errors.map(e => 'page error' + at + ': ' + e), first === false ? ['the first paint has an empty body'] : [], bare ? [bare + ' pill(s) with no words' + at] : [], blank ? [blank + ' empty card(s)' + at] : [], !s || !s.innerHTML.trim() ? ['the screen drew nothing' + at] : [],
     trouble ? ['the page says' + at + ': ' + trouble.textContent.trim().slice(0, 200)] : []);
   CLOSED++; w.close();
   return out;
@@ -98,7 +100,7 @@ async function coldOpen() {
   const bad = [await served()].filter(Boolean);
   /* THE WALKS: signed out, the home and Learn › Maths; signed in as the test account, the Docket, Learn and Learn › Maths (skipped, and said
      so, when the secrets are absent). */
-  if (!bad.length) for (const p of [[], ['Guest', 'Learn', 'Maths']]) bad.push(...await walk(p));
+  if (!bad.length) for (const p of [[], ['Guest', 'Learn', 'Maths'], ['Guest', 'Tutoring', 'Tutors']]) bad.push(...await walk(p));
   const both = !!(TEST.handle && TEST.pin);
   if (!bad.length && both) bad.push(...await coldOpen());
   if (!bad.length && both) for (const p of [['Docket'], ['Learn'], ['Learn', 'Maths']]) bad.push(...await walk(p, true));
