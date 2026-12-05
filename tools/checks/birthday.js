@@ -8,7 +8,9 @@ function faults(plant) {
   B = B || require('../lib/backend-vm.js').load();
   const $ = n => B.$(n), M = $('tickMin_'), iso = $('tickIso_'), out = [];
   const occ = plant && plant.occur || $('tickOccur_');
-  const list = (it, a, b) => [...occ(it, M(a), M(b))].map(iso).join(' ');
+  /* on rows: each made-up item first written to a person's Docket rows on a book() and read back (tools/lib/docket-rows.js). */
+  const via = it => (plant && plant.rows ? require('../lib/docket-rows.js').trip(it) : it);
+  const list = (it, a, b) => [...occ(via(it), M(a), M(b))].map(iso).join(' ');
   const leap = { title: 'L', start: '2012-02-29', rrule: 'FREQ=YEARLY', ahead: 0 };
   const got = list(leap, '2026-01-01', '2029-12-31');
   if (got !== '2026-03-01T00:00 2027-03-01T00:00 2028-02-29T00:00 2029-03-01T00:00') out.push('29 February every year: ' + got);
@@ -34,7 +36,7 @@ function faults(plant) {
   return out;
 }
 module.exports = {
-  run: (text, tracked, plant) => faults(plant),
+  run: (text, tracked, plant) => faults(plant).concat(faults(Object.assign({}, plant, { rows: true })).map(x => 'on rows: ' + x)),
   fail: 'a birthday is not on its day every year',
   pass: 'birthdays yearly, 29 February on 1 March, an age only from a real year',
   breaks: [{ what: 'yearly read as once', occur: (it, a, b) => B.$('tickOccur_')(Object.assign({}, it, { rrule: '' }), a, b) },

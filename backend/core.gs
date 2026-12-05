@@ -178,7 +178,8 @@ function storeRead_(name, kinds) {
   /* so a kind whose last row was deleted stays here (never falls back to its stale old tab) and a new row gets every column. */
   const isMark = r => S(ev ? r.what : r.id) === STORE_MARK, marks = all.filter(isMark);
   /* IN THINGS, ONE ROW PER ID (thingsOnce_): a later identical copy is passed over; a differing one stops the read rather than choose. */
-  let mine = all.filter(r => !isMark(r));
+  /* A DOCKET ITEM IS A TASK ROW, but never one of the task list's (store-docket.gs): Find › Tasks shows what it showed. */
+  let mine = all.filter(r => !isMark(r) && !(typeof docketIsRow_ === 'function' && docketIsRow_(r)));
   if (th) {
     const once = thingsOnce_(mine, r => S(r.kind) + '\u0001' + S(r.id), (x, y) => thingKey_(x.id, dOf(x)) === thingKey_(y.id, dOf(y)));
     if (once.clash.length) throw new Error('things holds two different rows for ' + once.clash.length + ' id(s) of ' + kinds.join(', ') + ': nothing read'); // because: should.safe (never choose between two facts)
@@ -273,6 +274,8 @@ function read(name) {
   const t = readTab_(name);
   /* THE TAB'S NAME ON ITS RESULT, so a write knows whose rules it is under (writeGuard_). */
   if (t && !t.tab) Object.defineProperty(t, 'tab', { value: name, enumerable: false });
+  /* EACH PERSON'S DOCKET FROM THEIR ROWS once they are the store (store-docket.gs). */
+  if (name === TAB.people && typeof docketRowsOn_ === 'function' && docketRowsOn_()) docketRead_(t);
   return t;
 }
 function readTab_(name) {
@@ -356,6 +359,8 @@ function setCell(t, row, field, value) {
   recordWrite_(t, row, 'set', [field]);
   /* THE DOCKET IS STORED AS ONE LIST, whoever writes it (post-account.gs taskOneList_). */
   if (field === 'todo' && typeof taskOneCell_ === 'function') value = taskOneCell_(value);
+  /* ONCE THE DOCKET IS ROWS, a todo written is its rows changed (store-docket.gs); the cell is left as it was. */
+  if (field === 'todo' && t.tab === TAB.people && S(row.person_id) && typeof docketRowsOn_ === 'function' && docketRowsOn_()) { row.todo = docketWrite_(S(row.person_id), value, docketHeld_(t)); return true; }
   if (t.moved) {
     if (t.headers.indexOf(field) < 0) t.headers.push(field);
     /* THE NET'S SHORTENED NAMES ARE NOT WRITTEN BACK SHORT, and the kid memo goes, as on a tab (below). */
@@ -417,6 +422,18 @@ function setCells(t, row, values) {
   writeGuard_(t, values);
   recordWrite_(t, row, 'set', Object.keys(values || {}));
   if (values && values.todo !== undefined && typeof taskOneCell_ === 'function') values = Object.assign({}, values, { todo: taskOneCell_(values.todo) });
+  /* ONCE THE DOCKET IS ROWS, a todo written is its rows changed (store-docket.gs); the rest of the row as before. */
+  if (values && values.todo !== undefined && t.tab === TAB.people && S(row.person_id) && typeof docketRowsOn_ === 'function' && docketRowsOn_()) {
+    const v = values.todo, rest = Object.assign({}, values);
+    delete rest.todo;
+    const changed = setCellsNow_(t, row, rest);
+    if (sameCell_(row.todo, v)) return changed;
+    row.todo = docketWrite_(S(row.person_id), v, docketHeld_(t));
+    return changed.concat(['todo']);
+  }
+  return setCellsNow_(t, row, values);
+}
+function setCellsNow_(t, row, values) {
   if (t.moved) {
     const want = {};
     Object.keys(values || {}).forEach(f => { want[f] = kidNamesKept_(row[f], values[f], f); });

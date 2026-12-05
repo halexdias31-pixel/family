@@ -8,7 +8,9 @@ function faults(plant) {
   B = B || require('../lib/backend-vm.js').load();
   const occ = plant && plant.occur || ((it, a, b) => B.tickOccur_ ? B.tickOccur_(it, a, b) : B.$('tickOccur_')(it, a, b));
   const $ = n => B.$(n), M = $('tickMin_'), iso = $('tickIso_'), out = [];
-  const list = (it, a, b) => [...occ(it, M(a), M(b))].map(iso).join(' ');
+  /* on rows: each made-up item first written to a person's Docket rows on a book() and read back (tools/lib/docket-rows.js). */
+  const via = it => (plant && plant.rows ? require('../lib/docket-rows.js').trip(it) : it);
+  const list = (it, a, b) => [...occ(via(it), M(a), M(b))].map(iso).join(' ');
   const wk = { title: 'Bins', start: '2026-12-01T07:00', rrule: 'FREQ=WEEKLY', minutes: 5 };
   const all = list(wk, '2026-11-01', '2027-02-01'), cut = list(Object.assign({ end: '2026-12-22' }, wk), '2026-11-01', '2027-02-01');
   if (all !== '2026-12-01T07:00 2026-12-08T07:00 2026-12-15T07:00 2026-12-22T07:00 2026-12-29T07:00 2027-01-05T07:00 2027-01-12T07:00 2027-01-19T07:00 2027-01-26T07:00') out.push('a weekly task with no end: ' + all);
@@ -37,7 +39,7 @@ function faults(plant) {
   return out;
 }
 module.exports = {
-  run: (text, tracked, plant) => faults(plant),
+  run: (text, tracked, plant) => faults(plant).concat(faults(Object.assign({}, plant, { rows: true })).map(x => 'on rows: ' + x)),
   breaks: [{ what: 'end ignored', occur: (it, a, b) => B.$('tickOccur_')(Object.assign({}, it, { end: '' }), a, b) }],
 };
 if (require.main === module) {

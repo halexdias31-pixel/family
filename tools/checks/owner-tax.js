@@ -17,6 +17,7 @@ function faults(plant) {
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   const $ = c => { try { return B.$('(() => {' + c + '})()'); } catch (e) { return 'threw: ' + e.message; } };
   $('isOwner_ = r => String(r && r.person_id) === "POWN";');
+  if (plant && plant.rows) { const f = require('../lib/docket-rows.js').on($); if (f) { out.push(f); return out; } }
   if (plant && plant.pure) $('ownerTaxPure_ = ' + plant.pure + ';');
   const cellOf = pid => { const r = $('clearCache(); return JSON.stringify(read(TAB.people).rows.find(r => r.person_id === "' + pid + '") || {});'); try { return JSON.parse(JSON.parse(r).todo || 'null'); } catch (e) { return null; } };
   const run = () => $('return migrate_(Object.assign({ id: "owner-tax-5dec", backup: "backup_owner_tax_5dec" }, ownerTaxJob_()));');
@@ -34,7 +35,7 @@ function faults(plant) {
   if (f.date + 'T' + f.time !== '2027-01-31T23:59') out.push('the filing task is not due 2027-01-31 23:59: ' + JSON.stringify(f));
   return out;
 }
-module.exports = { run: (text, tracked, plant) => faults(plant), breaks: [{ what: 'nothing added', pure: 'got => null' }] };
+module.exports = { run: (text, tracked, plant) => faults(plant).concat(faults(Object.assign({}, plant, { rows: true })).map(x => 'on rows: ' + x)), breaks: [{ what: 'nothing added', pure: 'got => null' }] };
 if (require.main === module) {
   const f = faults(); f.forEach(x => console.error('owner-tax: ' + x));
   console.log('owner-tax: ' + (f.length ? 'FAIL' : 'the four tasks added on a book(), backup first, first-line match, filing due 2027-01-31 23:59'));
