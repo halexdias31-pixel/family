@@ -7,7 +7,7 @@
 const THINGS_COLS = ['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'];
 /* THE KINDS MOVED SO FAR, one per PR; tools/things-prove.js checks no code reads their old place. */
 /* because: site.holds (each thing the site holds, moved one kind at a time) */
-function thingsMove_() { return ['fav_link', 'venue', 'product', 'holiday', 'spotlight', 'favourite', 'qualification', 'record', 'report', 'booking', 'receipt', 'family_link', 'setting', 'price_rule', 'work_file', 'push_token', 'application', 'promo_code', 'exam', 'post', 'herd_question', 'room', 'comment', 'trip', 'answer', 'library_card', 'client_error', 'fact', 'partner', 'exercise', 'task', 'drive_area', 'archive', 'alert', 'song', 'media', 'film', 'hire', 'person', 'tutor', 'option', 'food', 'term']; }
+function thingsMove_() { return ['fav_link', 'product', 'holiday', 'spotlight', 'favourite', 'qualification', 'record', 'report', 'booking', 'receipt', 'family_link', 'setting', 'price_rule', 'work_file', 'push_token', 'application', 'promo_code', 'exam', 'post', 'herd_question', 'room', 'comment', 'trip', 'answer', 'library_card', 'client_error', 'fact', 'partner', 'exercise', 'task', 'drive_area', 'archive', 'alert', 'song', 'media', 'film', 'hire', 'person', 'tutor', 'option', 'food', 'term']; }
 function thingsJob_(k) { return 'things-' + k; }
 const thingShape_ = k => thingShapeOf_((ITEM_STORE_KINDS.kinds[k] || {}).thing);
 /* THE ONE WRITE of a things row: its id, and its fields split into the cells. */

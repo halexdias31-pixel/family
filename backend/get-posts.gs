@@ -22,7 +22,7 @@ function getViewerBits_(meAsked, viewerIsAdmin, payload) {
   /* AND ONE PER ROOM, UNDER THE LABEL THE PHONE LOOKS IT UP BY. § */
   try {
     payload.waitlistSeat = {};
-    read(TAB.venues).rows.forEach(v => {
+    placesTab_().rows.forEach(v => {
       const at = S(v.name);
       if (!at) return;
       const labels = [at].concat(read(TAB.rooms).rows

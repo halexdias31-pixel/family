@@ -104,16 +104,34 @@ function lessonPut_(ls) {
   lessonThingsPure_(ls, lessonSetOf_(ls)).forEach(c => thingWrite_(lessonImg_(), c));
   return '';
 }
-/* EVERY PLACE: the place things; until the move venues-places-4dec is proven, the venues rows not yet among them too (one place kind:
-   online when it has a Meet link; every place one thing). because: site.holds+should.once */
-let VENUES_MOVED_ = null;
-function allPlaces_() {
-  const kept = lessonRowsOf_(lessonImg_(), 'place').map(placeJoinPure_);
-  if (VENUES_MOVED_ === null) { try { VENUES_MOVED_ = !!S(PropertiesService.getScriptProperties().getProperty('PROVEN_venues-places-4dec')); } catch (e) { VENUES_MOVED_ = false; } }
-  if (VENUES_MOVED_) return kept;
-  const venues = read(TAB.venues).rows.filter(v => S(v.name) && S(v.venue_id) && !kept.some(p => S(p.id) === S(v.venue_id)))
-    .map(v => venuePlacePure_(v, lessonMeet_));
-  return kept.concat(venues);
+/* EVERY PLACE: the place things (the move venues-places-4dec proven; the venues rows are read by no code). because: site.holds+should.once */
+function allPlaces_() { return lessonRowsOf_(lessonImg_(), 'place').map(placeJoinPure_); }
+/* THE PLACES IN THE VENUES COLUMNS (refactor round 1: one place reader): each place that came from a venue (`venue`) as its venues row was
+   read, venuePlacePure_ undone (id the venue_id, address the town, meet the link), each cell as the sheet hands it (storeCellOut_), every
+   column there, blank ''. { sheet, headers, rows } as read(tab) gave it; placeSet_ its one write. because: site.holds+should.once */
+const PLACE_AS_VENUE = { id: 'venue_id', address: 'town', meet: 'link' }; // because: site.holds (the place words said in the venues columns)
+function venueRowPure_(p, cols) {
+  const r = {}; (cols || []).filter(h => h !== 'name').concat('name').forEach(h => { r[h] = ''; }); // the name last, from the words, as the store read it
+  Object.keys(p || {}).filter(k => k !== 'venue').forEach(k => { r[PLACE_AS_VENUE[k] || k] = storeCellOut_(p[k]); });
+  return r;
+}
+function placesTab_() {
+  const cols = SCHEMA.venues;
+  return { sheet: true, tab: 'places', headers: cols.slice(), rows: allPlaces_().filter(p => p.venue).map(p => venueRowPure_(p, cols)) };
+}
+/* THE ONE WRITE OF A VENUES CELL: onto its place thing (a blank cell left out, as venuePlacePure_ does); the cells that changed. */
+function placeSet_(t, row, values) {
+  const img = lessonImg_(), h = lessonRowsOf_(img, 'place').find(r => S(r.id) === S(row && row.venue_id));
+  if (!h) return [];
+  const p = placeJoinPure_(h), changed = [];
+  Object.keys(values || {}).forEach(f => {
+    const k = VENUE_AS_PLACE[f] || (f === 'link' && S(p.meet) ? 'meet' : f), v = String(values[f] == null ? '' : values[f]).trim();
+    if (S(p[k]) === v) return;
+    if (v === '') delete p[k]; else p[k] = v;
+    row[f] = storeCellOut_(v); changed.push(f);
+  });
+  if (changed.length) { const c = placeThingPure_(p, ''); c.set = S(h.set); thingWrite_(img, c); }
+  return changed;
 }
 /* THE PLACES ONE PERSON KEEPS. */
 function placesOf_(personId) {

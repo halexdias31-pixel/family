@@ -394,7 +394,7 @@ function dpTutors_(add) {
 }
 /* --- venues --- */
 function dpPlaceHours_(add) {
-  read(TAB.venues).rows.forEach(r => {
+  placesTab_().rows.forEach(r => {
     if (!S(r.name)) return;
     if (!Object.keys(availSet(r.availability)).length) {
       add('stops bookings', S(r.name) + ' has no open hours',
@@ -458,7 +458,7 @@ function dpDrive_(add, deep) {
   }
 }
 function dpPlaces_(add, deep) {
-  const vs = read(TAB.venues).rows.filter(r => S(r.name)
+  const vs = placesTab_().rows.filter(r => S(r.name)
     && !/^online$/i.test(S(r.name)) && N(r.cost_per_hour) >= 0);
   const noPost = vs.filter(r => !S(r.postcode)).map(r => S(r.name));
   const notPlaced = vs.filter(r => S(r.postcode) && !(N(r.lat) && N(r.lng))).map(r => S(r.name));

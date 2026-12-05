@@ -45,7 +45,7 @@ function waitlistWhen(jobId) {
    The site's `priceFrom` (js/core-price.js, run here as it stands through `priceCore_`) over the sheet's own rows,
    in the shape the site's payload gives them (`tutorOut_`, `getFamilyPlaces_`, `getPayloadSite_`), so an honest phone and this agree to the penny. */
 function priceData_() {
-  const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows, placeRows = read(TAB.venues).rows;
+  const cfg = config(), sur = surcharges(), rooms = read(TAB.rooms).rows, placeRows = placesTab_().rows;
   return {
     tutors: read(TAB.people).rows.filter(r => personDisplayName(r) && (hasRole(r, 'tutor') || whoMay_(r, 'admin')))
       .map(r => ({ title: personDisplayName(r), personId: S(r.person_id), role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor, keeper: whoMay_(r, 'admin'),
@@ -53,7 +53,7 @@ function priceData_() {
                    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult), dayMult: S(r.day_mult), timeMult: S(r.time_mult),
                    /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */
                    teaches: teachesOf_(r).all, avail: availGridOut(tutorAvail_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)), busy: busyHours(personDisplayName(r)), venues: placesFor_(r, placeRows) })),
-    venues: read(TAB.venues).rows.filter(r => S(r.name)).map(r => ({
+    venues: placesTab_().rows.filter(r => S(r.name)).map(r => ({
       title: S(r.name), link: S(r.link), postcode: S(r.postcode), bestRate: N(r.cost_per_hour), takesAllSeats: TRUE_(r.takes_all_seats),
       minCapacity: N(r.min_students) || 1, maxCapacity: N(r.max_students),
       rooms: rooms.filter(x => key(x.venue) === key(r.name) && ON_(x.active)).map(x => {

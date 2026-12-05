@@ -17,17 +17,17 @@ function faults(plant) {
   mk('things', [['id', 'kind', 'words', 'goal', 'set', 'time', 'fields'],
     row('~moved', 'person', { _headers: people }),
     row('P1', 'person', { person_id: 'P1', first_name: 'Made', pin: '1' }),
-    row('~moved', 'venue', { _headers: ['venue_id', 'name', 'only_on_the_marker'] }),
-    row('V1', 'venue', { venue_id: 'V1', name: 'Hall' }),
+    row('~moved', 'room', { _headers: ['room_id', 'name', 'only_on_the_marker'] }),
+    row('R1', 'room', { room_id: 'R1', name: 'Hall' }),
     row('P2', 'person', { person_id: 'P2', first_name: 'Up' })]);
   mk('events_log', [['at', 'who', 'kind', 'what', 'item', 'data']]); mk('items', [['id', 'kind', 'data_1']]);
   if (plant && plant.pure) $('marksGonePure_ = ' + plant.pure + ';');
-  const view = () => $('clearCache(); return JSON.stringify(["people", "venues"].map(n => { const t = read(n); return [t.headers.slice().sort(), t.rows.map(r => Object.assign({}, r))]; }));');
+  const view = () => $('clearCache(); return JSON.stringify(["people", "rooms"].map(n => { const t = read(n); return [t.headers.slice().sort(), t.rows.map(r => Object.assign({}, r))]; }));');
   const before = view();
   const said = $('return migrate_(Object.assign({ id: "marks-gone-5dec", backup: "backup_marks_gone_5dec" }, marksGoneJob_()));');
   if (/threw/.test(String(said))) { out.push('the job stopped: ' + said); return out; }
   const ids = bk.tabs.things.v.slice(1).map(r => r[0] + ':' + r[1]).join(' ');
-  if (ids !== 'P1:person ~moved:venue V1:venue P2:person') out.push('things after the job: ' + ids);
+  if (ids !== 'P1:person ~moved:room R1:room P2:person') out.push('things after the job: ' + ids);
   if (view() !== before) out.push('a read changed: ' + before + ' -> ' + view());
   if (!bk.tabs.backup_marks_gone_5dec || bk.tabs.backup_marks_gone_5dec.v.length !== 2) out.push('the backup does not hold the one marker deleted');
   if ($('return migrate_(Object.assign({ id: "marks-gone-5dec", backup: "backup_marks_gone_5dec" }, marksGoneJob_()));') !== 'nothing to do') out.push('a re-run was not "nothing to do"');
