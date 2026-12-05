@@ -49,7 +49,7 @@ function priceData_() {
   return {
     tutors: read(TAB.people).rows.filter(r => personDisplayName(r) && (hasRole(r, 'tutor') || whoMay_(r, 'admin')))
       .map(r => ({ title: personDisplayName(r), personId: S(r.person_id), role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor, keeper: whoMay_(r, 'admin'),
-                   rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager),
+                   rate: N(r.rate_per_hour), extraSeat: N(r.extra_seat_rate), manager: S(r.manager), minStudents: N(r.min_students) || 1, maxStudents: N(r.max_students),
                    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult), dayMult: S(r.day_mult), timeMult: S(r.time_mult),
                    /* WHO COULD TAKE A NO-PREFERENCE BOOKING (`openTutors_`): what they teach, when they are free, where. */
                    teaches: teachesOf_(r).all, avail: availGridOut(tutorAvail_(r)), lengths: lessonLengthsPure_(tutorAvail_(r)), busy: busyHours(personDisplayName(r)), venues: venuesFor_(r, venueRows) })),
@@ -86,11 +86,14 @@ function serverPrice_(body, data) {
     sessionDates: dates, tutor: /^(no preference|any)$/i.test(tutor) ? '' : tutor, discount: disc,
     slotCodes: S(body.slots).split(',').map(x => x.trim()).filter(Boolean),
   });
+  /* NEVER MORE CHILDREN THAN THE TUTOR'S MAX (seatsCharged_): such a booking has no price. */
+  if (L.seats && L.seats.over) return null;
   const SH = P.bookShares_(L), e = L.earn;
   if (!SH || !e) return null;
   const p2 = x => String(money_(x));
   return { price: String(SH.pays), profit: String(SH.admin), tutorPay: String(SH.tutor),
-           gross: p2(e.charged), tutorPayout: p2(e.tutorPayout), travel: p2(e.travel), venueCost: p2(e.venue), cardFees: p2(e.cardFees), netProfit: p2(e.net) };
+           gross: p2(e.charged), tutorPayout: p2(e.tutorPayout), travel: p2(e.travel), venueCost: p2(e.venue), cardFees: p2(e.cardFees), netProfit: p2(e.net),
+           /* the seats charged, for the booking flow's adult-only line ("Home books all 4 seats") */ seats: L.seats ? L.seats.n : 1, seatsHome: !!(L.seats && L.seats.home) };
 }
 
 /* ---------- WHAT A WAITLIST SEAT COSTS § */

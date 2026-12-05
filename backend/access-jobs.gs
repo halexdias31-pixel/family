@@ -1,5 +1,21 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE PRICE FORMULA (owner, 5 Dec): the old formula_per_hour, formula_tutor, formula_profit, w, B, c, b and a config rows gone (backup first);
+     setup's seed writes the new wording and P (constants.gs CONFIG_DEFAULTS). Nothing priced or invoiced is touched. */
+  { id: 'price-formula-5dec', proof: () => priceFormulaOld_().join(', '), backups: ['backup_price_formula_5dec'], retry: true,
+    what: 'the old price formula rows (formula_per_hour, formula_tutor, formula_profit, w, B, c, b, a) removed from config, the new wording and P seeded',
+    change: () => ({ tab: TAB.config, from: t => t.rows.filter(r => PRICE_OLD_KEYS_.indexOf(S(r.key).trim()) !== -1), to: () => null,
+      said: l => l.length + ' old formula row(s) removed' }) },
+  /* P003'S RATE AND SEATS (owner, 5 Dec), and the one stored agreement set to what the formula gives (backup first). */
+  { id: 'price-tutor-5dec', proof: () => proofPriceTutor_(), backups: ['backup_price_tutor_5dec'], retry: true,
+    what: "P003's rate 15, min and max students 1; nothing else (backup first)",
+    change: () => ({ parts: [
+      { tab: TAB.people, from: t => priceTutorRow_(t), to: () => Object.assign({}, PRICE_TUTOR_SET_) }] }) },
+  { id: 'price-agreement-5dec', proof: () => priceAgreementWrong_(), backups: ['backup_price_agreement_5dec'], retry: true,
+    what: "agreement A-L-mx7v7sof08b5d's stored amounts set to what the formula gives: £30 a lesson, £30 to the tutor (backup first)",
+    change: () => ({ tab: TAB.things, kinds: ['agreement'], from: t => lessonRowsOf_(t, 'agreement').filter(r => S(r.id) === PRICE_AGREEMENT_ID_ && priceAgreementWrong_(r)),
+      to: r => { const f = jsonOr_(r.fields, {}); Object.assign(f, PRICE_AGREEMENT_SET_); return { fields: JSON.stringify(f) }; },
+      said: l => l.length + ' agreement(s) set to the formula\'s amounts' }) },
   /* THE OWNER'S WEEK (owner, 4 Dec): each weekly lesson set as he said it on its own record, two new places, his Sunday task, one lesson ended, two names capitalised. */
   { id: 'week-schedule-4dec', proof: () => proofWeekSchedule_(), backups: ['backup_week_schedule_4dec'], retry: true,
     what: "the owner's week as he said it: each weekly lesson's day, time, length, place and tutor on its own record, the new places, his Sunday 09:30 task, the ending weekday lesson's last day (Fri 4 Dec), two names with their capital (the old values in backup first)",
