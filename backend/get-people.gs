@@ -2,7 +2,7 @@
 
 /* People into tutors and students. */
 /* ONE TUTOR CARD, AS SENT. */
-function tutorOut_(r, i, name, listed, qp, venuesTab) {
+function tutorOut_(r, i, name, listed, qp, placesTab) {
   return {
     id: i, type: 'tutor', role: ROLE_LABEL[mainRole(r)] || ROLE_LABEL.tutor, child: isChild_(r),
     /* A TITLE IS A SEPARATE FIELD RATHER THAN A LONGER `role` STRING, because `role` is one word: § */
@@ -26,9 +26,9 @@ function tutorOut_(r, i, name, listed, qp, venuesTab) {
     /* A TUTOR'S OWN CUT IS IGNORED SINCE 8 NOV: config B is the one share, so none is sent. */
     /* WHO MANAGES THEM, a person id ('' is the admin) — the site's `chainShares_` walks it to split the extra-seat money. */
     manager: S(r.manager),
-    /* THE VENUES THEY ARE HAPPY AT, off `venues.tutors_happy_here` — `venuesFor_` is the one
+    /* THE VENUES THEY ARE HAPPY AT, off `venues.tutors_happy_here` — `placesFor_` is the one
        reader, and the Settings page is the one writer. Names, in the tab's order. */
-    venues: venuesFor_(r, venuesTab),
+    venues: placesFor_(r, placesTab),
     focus: focusOf_(r.focus),
     xp: N(r.xp), credits: N(r.credits),
     /* THE GAPS IN THEIR DOCKET (owner, 29 Nov: booking.gs tutorAvail_), and the lesson lengths those free blocks allow. */
@@ -132,7 +132,7 @@ function peopleStudent_(r, maySeeChildren, vis, payload) {
   }
 }
 
-function getPeople_(meAsked, viewerIsAdmin, vis, people, venuesTab, payload) {
+function getPeople_(meAsked, viewerIsAdmin, vis, people, placesTab, payload) {
   // --- people -> tutors + students ---------------------------------------------------------
   people.forEach((r, i) => {
     const name = personDisplayName(r);
@@ -147,7 +147,7 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, venuesTab, payload) {
     if ((listed || viewerIsAdmin) && (hasRole(r, 'tutor') || whoMay_(r, 'admin'))) {
       /* READ ONCE, SENT TWICE — `quals` and `qualsParts` below are one list in two spellings. */
       const qp = qualsParts_(r);
-      payload.tutors.push(tutorOut_(r, i, name, listed, qp, venuesTab));
+      payload.tutors.push(tutorOut_(r, i, name, listed, qp, placesTab));
     }
     /* ---------- CHILDREN ARE NOT SENT TO STRANGERS § */
     /* THE TOKEN, NOT THE QUERY STRING. `?person=<any id>` or `?name=<any name>` made somebody a
@@ -174,7 +174,7 @@ function getPeople_(meAsked, viewerIsAdmin, vis, people, venuesTab, payload) {
 
 /* Your family, the venues, the health report, the campaigns and the highlights. */
 /* because: word:look-after (your own family and nobody else's) */
-function getFamilyVenues_(p, meAsked, viewerIsAdmin, venuesTab, payload) {
+function getFamilyPlaces_(p, meAsked, viewerIsAdmin, placesTab, payload) {
   /* ---------- YOUR OWN FAMILY, AND NOBODY ELSE'S § */
   /* BUILT BY `familyOf_` BELOW, so the sign-in reply (`loginReplyFor_`) sends exactly this list in
      exactly this shape — two copies of who counts as your family would be the `childrenOf` fault. */
@@ -185,7 +185,7 @@ function getFamilyVenues_(p, meAsked, viewerIsAdmin, venuesTab, payload) {
   } catch (err) { payload.familyFor = ''; payload.family = []; }
 
   // --- venues -------------------------------------------------------------------------------
-  venuesTab.forEach((r, i) => {
+  placesTab.forEach((r, i) => {
     const title = S(r.name);
     if (!title) return;
     const rate = N(r.cost_per_hour);

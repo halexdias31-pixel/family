@@ -107,13 +107,13 @@ function getPayloadLists_() {
 }
 
 /* The dropdowns, surcharges and the admin's public settings. */
-function getPayloadSite_(cfg, opts, sur, venuesTab) {
+function getPayloadSite_(cfg, opts, sur, placesTab) {
   const payload = {
     // field -> its option list, in the shape the edit forms already read. Built from the
     // `options` tab, so every form and every booking dropdown share one source. Editing a list
     // there takes effect on the next load: nothing to rebuild, nothing to go stale.
     validations: payloadValidations_(opts),
-    dropdowns: payloadDropdowns_(opts, venuesTab),
+    dropdowns: payloadDropdowns_(opts, placesTab),
     /* `subjects` holds the subject surcharges, which is what its name says. § */
     multipliers: { levels: sur.level,
                    subjects: sur.subject,
@@ -165,9 +165,9 @@ function getPayloadRest_(meAsked) {
 }
 
 /* The payload as it starts: every key the site reads, with its empty value, and the small ones filled. */
-function getPayloadInit_(behind, migrated, meAsked, cfg, opts, sur, venuesTab) {
+function getPayloadInit_(behind, migrated, meAsked, cfg, opts, sur, placesTab) {
   const payload = Object.assign(getPayloadHead_(behind, migrated, cfg), getPayloadLists_(),
-    getPayloadSite_(cfg, opts, sur, venuesTab), getPayloadRest_(meAsked));
+    getPayloadSite_(cfg, opts, sur, placesTab), getPayloadRest_(meAsked));
   return payload;
 }
 
@@ -186,11 +186,11 @@ function payloadValidations_(opts) {
 }
 
 /* THE BOOKING FORM'S LISTS, from the options tab and the venues. */
-function payloadDropdowns_(opts, venuesTab) {
+function payloadDropdowns_(opts, placesTab) {
   return {
       levels: opts.level || [], subjects: opts.subject || [], days: opts.weekday || [],
       times: opts.start_time || [], boroughs: opts.borough || [],
-      locations: venuesTab.map(v => S(v.name)).filter(Boolean),
+      locations: placesTab.map(v => S(v.name)).filter(Boolean),
       /* `linkCategories: []` went with the links: sent empty, and read by nothing in `js/`. */
       services: opts.service || [], topics: [], checklists: {},
     };

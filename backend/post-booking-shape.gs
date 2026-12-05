@@ -52,8 +52,8 @@ function lessonShape_(me, body, it, opts) {
   if (cant) return { error: personDisplayName(tutor) + ' already teaches another lesson at that time: choose a time that does not overlap it.', why: 'clash' }; // because: keeper+should.now+persons (the only refusal the world makes: one person in two lessons at once)
   /* THE VENUE AND ROOM HELD TO THEIR DECLARATION (kinds.json booking fields), refused when too long, never cut. */
   /* THE VENUE IS THE PLACE'S, by `placeId` (worked out when shown); typed only when there is no place. */
-  const lsVenue = place ? '' : S(body.venue).trim(), lsRoom = S(body.room).trim();
-  const lsBad = itemKind_('booking').fields.filter(F => F.f === 'venue' || F.f === 'room').map(F => itemField_(F, F.f === 'venue' ? lsVenue : lsRoom).bad).filter(Boolean);
+  const lsPlace = place ? '' : S(body.venue).trim(), lsRoom = S(body.room).trim();
+  const lsBad = itemKind_('booking').fields.filter(F => F.f === 'venue' || F.f === 'room').map(F => itemField_(F, F.f === 'venue' ? lsPlace : lsRoom).bad).filter(Boolean);
   if (lsBad.length) return { error: lsBad.join(' '), why: 'fields' };
   const pb = Object.assign({}, body, { venue: place ? S(place.name) : S(body.venue), meet });
   let price = ours ? lessonPrice_(pb, tutor, dates, minutes) : {};
@@ -73,7 +73,7 @@ function lessonShape_(me, body, it, opts) {
     exdate: ex, moved: Array.isArray(it.moved) ? it.moved : [], dates, term: S(plan.term.name), from, end,
     tutorId: S(tutor.person_id), learnerId: S(learner.person_id), learners: group.map(x => S(x.person_id)), payerId: S(payer.person_id), through, placeId: place ? S(place.id) : '',
     subject: S(body.subject || it.subject).slice(0, LINE_MAX), level: S(body.level || it.level).slice(0, TAG_MAX),
-    venue: lsVenue, room: lsRoom, meet,
+    venue: lsPlace, room: lsRoom, meet,
     paid: {}, bookedAt: now }, seat || {});
   /* ITS MONEY IS ITS AGREEMENT'S (booking.gs agreementMoney_): set to those who agreed, never a child. because: site.holds+keeper */
   if (ours) ls.agreement = Object.assign({ set: agreementSet_(ls), totalPence: price.totalPence, perLessonPence: price.perLessonPence, tutorPayPence: price.tutorPayPence }, money);
