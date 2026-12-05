@@ -6,7 +6,7 @@ const handleSay_ = u => String((u && u.handle) || '').replace(/^@+/, '') || (u &
 function signWho_(box) {
   const who = String((box && box.value) || '').trim();
   if (!who) return;
-  SIGN.who = who; SIGN.step = 'pin'; SIGN.pin = []; SIGN.known = null; SIGN.make = false;
+  SIGN.who = who; SIGN.step = 'pin'; SIGN.pin = []; SIGN.known = null;
   paint();
   api({ action: 'verifyLogin', probe: true, email: who, name: who }).then(d => { if (SIGN.who === who && d && d.probe) { SIGN.known = d.known; paint(); } }).catch(() => {});
 }
@@ -59,9 +59,7 @@ const guestPill_ = () => (!USER && SIGN.step === 'guest' ? pill_('choice', { do:
 function signPath_() {
   if (!USER && SIGN.step === 'guest') return [waitPill_()];
   if (USER || SIGN.step !== 'pin') return null;
-  return [pill_('choice', { do: 'sign-restart', on: true, text: SIGN.who })] /* the pills. because: site.form */
-    .concat(SIGN.make ? [pill_('choice', { do: 'sign-create', on: true, text: { w: 'create-account' } })] : [], SIGN.pin.map((x, i) => pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u2022' })), [waitPill_()],
-      SIGN.said ? [pill_('said', { text: SIGN.said })] : []); /* the pills. because: site.form */
+  return [waitPill_()]; /* the name, the PIN's boxes and what the site said are in the one sign-in card (signCard_). because: site.form */
 }
 /* THE DIGIT KEYS, and any pill beside them. */
 const signKeys_ = (more) => pill_('row', { html: '0123456789'.split('').map(d => pill_('choice', { do: 'sign-digit', data: { d }, text: d })).concat(more || []) });
@@ -82,13 +80,22 @@ function signRow_(answering) {
   if (answering && !SIGN.step && !SIGN.open) return pill_('row', { html: [pill_('choice', { do: 'sign-restart', text: { fact: 'name' } })] });
   /* THE PIN'S KEYS: the next choices, below the path that holds the name and the digits (signPath_). because: site.form */
   /* A HANDLE NOBODY HAS YET: Create account beside the digits, until it or a digit is chosen (owner, 4 Dec). because: site.form */
-  if (SIGN.step === 'pin') return signKeys_(SIGN.known === false && !SIGN.make && !SIGN.pin.length ? [pill_('choice', { do: 'sign-create', text: { w: 'create-account' } })] : []);
+  if (SIGN.step === 'pin') return signCard_([pill_('choice', { do: 'sign-restart', on: true, text: SIGN.who, label: { w: 'sign-name-label' } }),
+    pill_('line', { text: { w: 'sign-pin-label' } }),
+    pill_('row', { html: Array.from({ length: SIGN_PIN_LEN }, (x, i) => (i < SIGN.pin.length ? pill_('choice', { do: 'sign-undigit', data: { i }, on: true, text: '\u25cf' }) : pill_('said', { text: '\u25cb' }))) }),
+    SIGN.said ? pill_('line', { text: SIGN.said }) : '']) + ROW_END_
+    + signKeys_((SIGN.known === false || SIGN.make) && !SIGN.pin.length ? [pill_('choice', { do: 'sign-create', on: SIGN.make, text: { w: 'create-account' } })] : []);
   /* SIGNED OUT: the name box alone, saying inside it what to type; Enter (or Go) sends it, so no pill beside it does the same, and the guest
      looks round by the pills of the site already in front of them. The language is that of the device until a person signs in and chooses it in
      their own settings. because: site.form (every thing the site shows is a pill) */
   /* THE DOOR (owner, 4 Dec: sign-in is the one path): after the mark, one row, Guest then the name box. because: site.form */
-  return pill_('row', { html: [pill_('choice', { do: 'sign-guest', text: { w: 'guest' } }), pill_('name', { attrs: { id: 'in-name', value: SIGN.who }, hint: { fact: 'name' }, label: { fact: 'name' } })] });
+  return signCard_([pill_('line', { text: { w: 'sign-name-label' } }),
+    pill_('name', { attrs: { id: 'in-name', value: SIGN.who }, hint: { w: 'sign-name-hint' }, label: { w: 'sign-name-label' } }),
+    pill_('row', { html: [pill_('choice', { do: 'sign-create', on: SIGN.make, text: { w: 'sign-new-here' } }), pill_('choice', { do: 'sign-guest', text: { w: 'guest' } })] })]);
 }
+/* THE ONE SIGN-IN CARD (owner, item 42: a clear title, a labelled name, then the PIN's four boxes; "New here? Create account" quiet beside
+   it): a card as every card, its first line the title. because: site.form+persons (see clearly only what stands out) */
+const signCard_ = body => pill_('card', { html: [pill_('line', { text: { w: SIGN.make ? 'create-account' : 'sign-in-title' } })].concat(body).filter(Boolean) });
 document.addEventListener('keydown', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && e.key === 'Enter') { e.preventDefault(); asked_(() => signWho_(t)); } });
 document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('sign-box') && !USER && !SIGN.step && String(t.value || '').trim()) asked_(() => signWho_(t)); });
 /* A NAME THAT IS A PERSON'S GOES ON BY ITSELF (owner, 4 Dec: the pathway, not buttons): while the name is typed, once the typing rests the site
