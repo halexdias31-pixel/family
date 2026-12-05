@@ -96,11 +96,20 @@ function lessonSetOf_(ls) {
 function allLessons_() {
   const img = lessonImg_(), ag = {};
   lessonRowsOf_(img, 'agreement').forEach(a => { ag[S(a.id)] = a; });
-  return lessonRowsOf_(img, 'lesson').map(r => { const ls = lessonJoinPure_(r, ag[agreementIdOf_(r.id)] || null); return { ls, row: findPerson('', S(ls.learnerId)) || {} }; });
+  return lessonRowsOf_(img, 'lesson').map(r => { const ls = lessonJoinPure_(r, ag[agreementIdOf_(r.id)] || null); lessonMoneyIn_(ls); return { ls, row: findPerson('', S(ls.learnerId)) || {} }; });
 }
 function lessonFind_(id) { const x = allLessons_().find(y => S(y.ls.id) === S(id)); return x ? x.ls : null; }
 /* THE ONE WRITE OF A LESSON (callers hold the lock): '' or why not. */
+/* THE MONEY AS READ (Mark 2 step 6): an agreement that holds no amounts is given the ones the formula makes now (post-booking.gs
+   lessonMoneyOf_), in memory only; one that still holds amounts from before is read as it is. because: should.once+keeper */
+function lessonMoneyIn_(ls) {
+  if (!ls || !ls.agreement || typeof ls.agreement !== 'object' || agreementMoney_().some(k => ls.agreement[k] !== undefined)) return ls;
+  Object.assign(ls.agreement, lessonMoneyOf_(ls));
+  return ls;
+}
+/* AND AS WRITTEN: an agreement keeps who agreed, never the amounts (they are worked out when read). */
 function lessonPut_(ls) {
+  if (ls && ls.agreement && typeof ls.agreement === 'object') { ls = Object.assign({}, ls, { agreement: Object.assign({}, ls.agreement) }); agreementMoney_().forEach(k => { delete ls.agreement[k]; }); }
   lessonThingsPure_(ls, lessonSetOf_(ls)).forEach(c => thingWrite_(lessonImg_(), c));
   return '';
 }

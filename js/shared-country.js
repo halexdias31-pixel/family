@@ -183,6 +183,6 @@ function tutorCardOf_(r) {
     ageMin: ageOut_(r.age_min), ageMax: ageOut_(r.age_max),
     extraSeat: N(r.extra_seat_rate),
     /* THEIR OWN SUBJECT AND LEVEL MULTIPLIERS (owner, 28 Nov), read by core-price.js `tutorMult_`. */
-    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult)
+    subjectMult: S(r.subject_mult), levelMult: S(r.level_mult), dayMult: S(r.day_mult), timeMult: S(r.time_mult)
   };
 }
