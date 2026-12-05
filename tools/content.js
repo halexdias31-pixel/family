@@ -297,7 +297,7 @@ const MS = {
       const S = cards.find(x => new RegExp(x.id).test(id)), m = S && new RegExp(S.id).exec(id);
       if (!m) { c.miss.push(id + ' (no publisher card in content.json publishers reads this id)'); continue; }
       if (c.overrides[id] != null) { c.out.push({ id, answer: c.overrides[id] }); continue; }
-      const fill = t => t.replace(/\$(\d)/g, (_, n) => m[n]), f = path.join(c.pdfDir, fill(S.file)), q = fill(S.cell);
+      const fill = t => t.replace(/\$(\d)/g, (_, n) => m[n] || '').replace(/\(\)/g, ''), f = path.join(c.pdfDir, fill(S.file)), q = fill(S.cell);
       if (!fs.existsSync(f)) { c.miss.push(id + ' (no ' + path.basename(f) + ')'); continue; }
       const cell = IM.cells(f)[q];
       if (!cell) { c.miss.push(id + ' (no cell ' + q + ')'); continue; }
