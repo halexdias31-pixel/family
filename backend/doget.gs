@@ -221,8 +221,7 @@ function getRequiredTabs_() {
   };
   /* A SETTINGS TAB KEPT (core.gs settingsKept_) was there when it was kept, and any change to the Ledger since is a new key. */
   const kept = { config: configRead_, pricing: surchargesRead_, options: allOptionsRead_ };
-  const missingTabs = Object.keys(REQUIRED_TABS).filter(name => !(kept[name] && settingsKept_(name, kept[name], true) !== undefined)
-    && (name === TAB.venues ? !placesTab_().rows.length : !read(name).sheet)); // the venues are the place things (store-lessons.gs placesTab_)
+  const missingTabs = tabsMissing_(Object.keys(REQUIRED_TABS), kept);
   if (missingTabs.length) return getMissingTabs_(REQUIRED_TABS, missingTabs);
   return null;
 }
@@ -408,4 +407,11 @@ function submissionsFor_(me, isAdmin) {
   if (kids.length) { out.kidNames = {}; kids.forEach(c => { let n = ''; try { n = nameFor_(findPerson(c)); } catch (err) { n = ''; } out.kidNames[c] = n; }); }
   if (isAdmin) out.people = people || {};
   return out;
+}
+
+/* THE REQUIRED TABS NOT THERE: a kept settings tab counts, the venues are the place things (store-lessons.gs placesTab_), any other its sheet.
+   tools/checks/one-place.js runs it on a book(). because: should.safe */
+function tabsMissing_(names, kept) {
+  return names.filter(name => !(kept[name] && settingsKept_(name, kept[name], true) !== undefined)
+    && (name === TAB.venues ? !placesTab_().rows.length : !read(name).sheet));
 }
