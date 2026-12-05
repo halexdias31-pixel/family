@@ -44,7 +44,7 @@ use; plain facts such as dates may stay as cited world facts).
 
 ## The web from premises (owner, 1 Dec: derived by code from hand-written premises, never from world sources)
 - Maths: the one premise is counting as Peano put it (`pr.peano`: there is a first number; every number has a next). The only per-concept
-  input is `data/settings/definitions-maths.json`: each concept defined by its parts (ids). `tools/web-defs.js` (fast step, lib
+  input is `data/settings/definitions.json `subjects.maths``: each concept defined by its parts (ids). `tools/web-defs.js` (fast step, lib
   `tools/lib/defs.js`) derives needs (the parts), order (after every part), groups (concepts sharing their deepest part) and group names
   (that part's name) into `data/web-maths.json`, and fails the build on a part that is no concept, a circular definition, or a concept the
   premise does not reach. Defined: the 13 old premises (now derived from `pr.peano`) and all 144 maths ideas. `tools/concept-web.js` gives a
@@ -52,7 +52,7 @@ use; plain facts such as dates may stay as cited world facts).
   (data/settings/wikidata.json is gone). Next: the 328 UK statement
   concepts (`st.*`, counter `concepts_with_no_definition`) get definitions too.
 - Science (owner, 1 Dec: "there is matter, and it changes", `sc.matter`) and English ("sounds stand for meaning, and marks stand for
-  sounds", `en.sign`): `data/settings/definitions-science.json` and `-english.json` define the core concepts by their parts, derived the
+  sounds", `en.sign`): `data/settings/definitions.json` (`subjects.science`, `subjects.english`) define the core concepts by their parts, derived the
   same way into `data/web-<subject>.json`. `tools/concept-web-subjects.js` adds them to the drafts and links each UK statement to the core
   concepts its words name (rule `names`). Wikidata is gone from both (tools/wikidata-link.js and wikidata-*.json deleted). Counter
   `concepts_reaching_no_premise` (science 177, English 107 at start) lists the statements whose words name no core concept: more

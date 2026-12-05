@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @step fast — each subject's web derived from its definitions (owner, 1 Dec): data/settings/definitions-<subject>.json -> data/web-<subject>.json (needs, order, groups, names); fails on a part that is no concept, a circle, or a concept the subject's premise does not reach */
+/* @step fast — each subject's web derived from its definitions (owner, 1 Dec): data/settings/definitions.json `subjects.<subject>` -> data/web-<subject>.json (needs, order, groups, names); fails on a part that is no concept, a circle, or a concept the subject's premise does not reach */
 /* @family. — tools/web-defs.js EACH WEB, BY CODE FROM ITS PREMISE (owner, 1 Dec: structure from the things themselves, never from
    Wikidata or Wikipedia). Maths: counting (Peano); science: there is matter, and it changes; English: sounds stand for meaning, and marks
    stand for sounds. The definitions are the only per-concept input; tools/lib/defs.js derives the rest. Writes data/web-<subject>.json
@@ -20,5 +20,5 @@ function one(sub) {
 }
 function run() { DF.subjects().forEach(one); }
 module.exports = { run };
-module.exports.io = { reads: ['data/settings/definitions-*.json', 'data/settings/premises.json', 'data/settings/taxonomy.json'], writes: ['data/web-*.json'] };
+module.exports.io = { reads: ['data/settings/definitions.json', 'data/settings/premises.json', 'data/settings/taxonomy.json'], writes: ['data/web-*.json'] };
 main(module, run);

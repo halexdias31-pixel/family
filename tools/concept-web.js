@@ -93,7 +93,7 @@ function draft(d) {
      draft): each premise is a concept with its needs among the premises (rule `premise`). A concept with needs reaches its premises through
      them; a lowest concept (one level order gives no need) needs the premises its own question templates use (rule `derived`, owner 29 Nov:
      the link follows the maths the template really does, not the concept's name). */
-  /* DEFINED (owner, 1 Dec): a concept with a definition (data/settings/definitions-maths.json) needs exactly its parts, and nothing else. */
+  /* DEFINED (owner, 1 Dec): a concept with a definition (data/settings/definitions.json `subjects.maths`) needs exactly its parts, and nothing else. */
   const P = d.premises || { premises: [] };
   const why = id => 'it is defined in terms of ' + (W.names[id] || id);
   concepts.forEach(c => { if (defs[c.id]) c.needs = defs[c.id].map(x => ({ concept: x, rule: 'defined', reason: why(x) })); });
@@ -146,7 +146,7 @@ function topicTags(concepts, M) {
   const depth = {}, dOf = id => depth[id] != null ? depth[id] : (depth[id] = 0, depth[id] = 1 + Math.max(-1, ...((by[id] || {}).needs || []).filter(n => by[n.concept]).map(n => dOf(n.concept))));
   const neededBy = {}; concepts.forEach(c => reach(c.id).forEach(x => { neededBy[x] = (neededBy[x] || 0) + 1; }));
   const order = {}; concepts.map(c => c.id).sort((a, b) => dOf(a) - dOf(b) || (neededBy[b] || 0) - (neededBy[a] || 0) || (a < b ? -1 : 1)).forEach((id, i) => { order[id] = i; });
-  /* NAME (owner, 1 Dec): a defined concept (data/settings/definitions-maths.json) keeps its own name; any other keeps the parser's name
+  /* NAME (owner, 1 Dec): a defined concept (data/settings/definitions.json `subjects.maths`) keeps its own name; any other keeps the parser's name
      (tools/lib/concept-name.js). Groups and their names are the definitions' (tools/web-defs.js), never Wikidata's. */
   const CN = require('./lib/concept-name.js'), K = CN.commands(concepts.filter(c => c.from === 'statement').map(c => c.name));
   /* NO WORLD NAMES (owner, 1 Dec): a defined concept keeps its own name (a premise's, before any colon); none come from Wikidata. */
@@ -386,4 +386,4 @@ function run() {
 module.exports = { templateConcepts, paperLinks, topicTags, UNLINKED, run, render, renderView, VIEW, data, draft, counters, loops, unfounded, OUT, COUNTRY, PREMISES };
 main(module, run);
 /* WHAT THIS STEP READS AND WRITES (tools/build.js derives the build's order from these; `#part` is one generated block of a file). */
-module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/definitions-maths.json", "data/settings/concepts-science.json", "data/settings/concepts-english.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
+module.exports.io = {"reads": ["data/settings/taxonomy.json", "data/settings/isced.json", "data/questions.json", "data/settings/qgen.json", "data/settings/curriculum/**", "data/settings/definitions.json `subjects.maths`", "data/settings/concepts-science.json", "data/settings/concepts-english.json"], "writes": ["data/settings/concepts.json", "data/settings/views/*.json"]};
