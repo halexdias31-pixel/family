@@ -17,16 +17,24 @@ function signDigit_(d) {
   SIGN.pin.push(d); SIGN.said = '';
   if (SIGN.pin.length < SIGN_PIN_LEN) { paint(); return; }
   const who = SIGN.who, pin = SIGN.pin.join(''), make = SIGN.make;
-  SIGN.busy = true; paint();
-  /* the keeper's settled way (data/settings/settings.json choices): choices:sign-in. CREATE ACCOUNT (owner, 4 Dec) is the same path with one more
-     pill: the fourth digit makes the account and signs it in at once. because: keeper */
-  api(make ? { action: 'register', handle: who, pin } : { action: 'verifyLogin', email: who, name: who, pin }).then(d => {
-    SIGN.busy = false; SIGN.pin = [];
-    if (!d || d.error || !d.success) { SIGN.said = (d && d.error) || { w: 'sign-not-matched' }; paint(); return; }
+  /* HOME AT THE FOURTH DIGIT (owner, item 42): the home is drawn at once (the last-known screen, else grey card shapes) while the PIN is checked
+     behind it; a PIN not matched puts the PIN path back with the words inline. because: should.now+world (change takes time) */
+  signSend_(make ? { action: 'register', handle: who, pin } : { action: 'verifyLogin', email: who, name: who, pin }, d => {
     USER = Object.assign({}, d); if (!USER.name) USER.name = d.handle || who; SIGN.make = false;
-    SIGN.step = ''; SIGN.who = handleSay_(USER); saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve(load()).catch(() => {}).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } }); /* SIGNED IN AT ONCE (never left waiting if the payload is not reached: load says No connection) (owner, 4 Dec): the path is [@f.] [handle] […] now, and load paints the home when their payload is in; without this paint the PIN screen stood until the next tap. because: persons (a person notices change) */ /* one name: the alias typed gives way to their handle at once (owner, 4 Dec). because: should.word */
-  /* A FAILED REQUEST SAYS SO IN WORDS, never a silent reset. because: persons (a person notices change) */
-  }).catch(() => { SIGN.busy = false; SIGN.pin = []; SIGN.said = { w: 'sign-unreached' }; paint(); });
+    SIGN.who = handleSay_(USER); saveUser_(); window.PAYLOAD_IN = false; paint(); Promise.resolve(load()).catch(() => {}).then(() => { if (!window.PAYLOAD_IN) { window.PAYLOAD_IN = true; paint(); } });
+  }, { home: true });
+}
+/* ONE SIGN FLOW (owner, item 42): sign in, create account, change PIN, sign out and an ended session share SIGN (one state) and this one way to
+   send: busy while it runs; a reply that is not a match is said inline on the path and the digits start again; no answer at all goes through the
+   one error path (store.js saved_): "No connection · tap to retry", the tap sends it again. because: should.now (fewest things: one error, one way out) */
+function signSend_(body, ok, o = {}) {
+  const step = SIGN.step, again = () => { SIGN.step = step; SIGN.busy = true; SIGN.said = ''; paint(); send(); };
+  const back = () => { SIGN.busy = false; SIGN.pin = []; SIGN.step = step; };
+  const send = () => saved_(api(body).then(d => (d && d.success === false ? { said: d.error || { w: 'sign-not-matched' } } : d)), { again, undo: back })
+    .then(d => { if (!d) return; SIGN.busy = false; SIGN.pin = [];
+      if (d.said) { back(); SIGN.said = d.said; paint(); return; }
+      SIGN.step = ''; ok(d); });
+  SIGN.busy = true; SIGN.said = ''; if (o.home) SIGN.step = ''; paint(); send();
 }
 /* CREATE ACCOUNT, chosen or unchosen: a pill on the path after the handle (owner, 4 Dec). because: site.form */
 function signCreate_() { if (USER || SIGN.busy) return; SIGN.make = !SIGN.make; SIGN.pin = []; SIGN.said = ''; paint(); }
@@ -38,15 +46,11 @@ function signPinDigit_(d) {
   SIGN.pin.push(d); SIGN.said = '';
   if (SIGN.pin.length < 2 * SIGN_PIN_LEN) { paint(); return; }
   const currentPin = SIGN.pin.slice(0, SIGN_PIN_LEN).join(''), newPin = SIGN.pin.slice(SIGN_PIN_LEN).join('');
-  SIGN.busy = true; paint();
-  api({ action: 'changePin', personId: USER.personId || USER.person_id || '', currentPin, newPin }).then(d => {
-    SIGN.busy = false; SIGN.pin = [];
-    if (!d || d.error || !d.success) { SIGN.said = (d && d.error) || { w: 'sign-unreached' }; paint(); return; }
+  signSend_({ action: 'changePin', personId: USER.personId || USER.person_id || '', currentPin, newPin }, d => {
     if (d.token) { USER.token = d.token; saveUser_(); }
-    SIGN.step = ''; SIGN.said = { w: 'pin-changed' }; paint();
-  }).catch(() => { SIGN.busy = false; SIGN.pin = []; SIGN.said = { w: 'sign-unreached' }; paint(); });
+    SIGN.said = { w: 'pin-changed' }; paint(); });
 }
-function signOut_() { USER = null; SIGN.me = false; SIGN.step = ''; SIGN.pin = []; saveUser_(); STUFF.filters = []; load(); }
+function signOut_() { USER = null; SIGN.me = false; SIGN.step = ''; SIGN.pin = []; SIGN.said = ''; SIGN.busy = false; saveUser_(); STUFF.filters = []; load(); }
 /* THE SIGN-IN PATH (owner, 3 Dec: signed out, the front page is all pills): the name typed, then each PIN digit (a dot, never the digit), are
    pills on the one path at the top (shell.js paint), each step one more; then the waiting pill, then what the site said. Choosing the name
    pill starts again; a digit tapped is that digit gone. null when no name is on the path. because: site.form (every thing the site shows is a pill) */
