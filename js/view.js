@@ -62,11 +62,17 @@ function pill_(is, o) {
    (its title, then its parts, whole: nothing folds), and a right circle filled as far as it is done (doneShare_: none, half or full). On a
    task the circle is the one tap that says I did it (o.tick: its key and action); elsewhere it only shows. A done card greys; a lesson is
    the site's one colour turned green. No screen has a card of its own. because: should.once+site.form+persons (see clearly only what stands out) */
+/* A QUESTION'S HEAD IN PILLS (owner, 5 Dec): its number "1(b)(i)" one pill a level (1, b, i), and its marks ("2 marks") a pill, never plain
+   text. because: site.form */
+const QNUM_ = /^(\d+)((?:\([^()]+\))*)$/;
+const headPills_ = slot => { const m = QNUM_.exec(String(slot)); return m ? [m[1]].concat((m[2].match(/[^()]+/g) || [])).map(t => pill_('said', { text: t })).join(' ') : ''; };
+const marksSaid_ = t => { const n = sayRaw_({ w: 'n-marks-say', vars: { n: '\u0001' } }).split('\u0001').map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return t === esc(sayRaw_({ w: 'one-mark' })) || new RegExp('^' + n.join('\\d+') + '$').test(t); };
 const itemCard_ = o => { const s = o.done == null ? null : Math.max(0, Math.min(1, Number(o.done) || 0)), full = s >= 1, half = s > 0 && s < 1;
   const ring = s == null ? '' : o.tick ? pill_('ring-do', { do: 'tick', on: donePressed_(s), label: { w: full ? 'done' : 'dk-did' }, data: Object.assign({ share: half ? 'half' : null }, o.tick) })
     : pill_('ring', { on: full || null, data: { share: half ? 'half' : null } });
   return pill_('card', { attrs: { 'data-state': full ? 'done' : null, 'data-lesson': o.lesson ? 'true' : null }, join: '',
-    html: [o.slot || ring ? pill_('slot', { text: o.slot || '' }) : '', /* no slot and no circle (the sign-in card): the body alone, full width. because: site.form */ pill_('body', { join: '', html: [o.title ? pill_('title', { html: o.title }) : ''].concat(o.html || []) }), ring] }); };
+    html: [o.slot || ring ? (headPills_(o.slot || '') ? pill_('slot', { html: headPills_(o.slot) }) : pill_('slot', { text: o.slot || '' })) : '', /* no slot and no circle (the sign-in card): the body alone, full width. because: site.form */ pill_('body', { join: '', html: [o.title ? pill_('title', { html: headPills_(o.slot || '') && marksSaid_(o.title) ? pill_('said', { text: o.title }) : o.title }) : ''].concat(o.html || []) }), ring] }); };
 /* A RECORD'S OWN MARKUP, made safe (no script, frame or handler), to stand inside a pill. because: word:law */
 function safeHtml_(h) {
   const t = document.createElement('template');

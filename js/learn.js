@@ -61,7 +61,13 @@ function learnRows_() {
   Object.values(LEARN.slices).forEach(s => (s.rows || []).forEach(r => { if (on(r) && KINDS_()[r.kind]) out.push(learnJoin_(r, cards.get(r[J.by]))); }));
   /* A RECORD WHOSE WORDS CAME BACK SHORT IS NOT SHOWN: once asked, a record lacking any field its `lib_has` names (a question without its
      question) would be a card that says nothing true; it waits, unseen, until its words are in. because: word:shows (a false thing shown makes a person know less) */
-  return out.map(x => Object.assign(x, LEARN.words[learnWire_(x)] || {})).filter(x => !learnShort_(x));
+  out.forEach(x => Object.assign(x, LEARN.words[learnWire_(x)] || {}));
+  /* A PART THAT NAMES A FIGURE ITS QUESTION DRAWS ON ANOTHER PART (owner, 5 Dec: "Work out the length of AC" with no triangle): it shows
+     that part's diagram too; in the paper's order the second copy is not drawn again (partSeen_). because: word:shows */
+  const F = learnForm_({ kind: J.kind }).figure || 'diagram', withFig = new Map();
+  out.forEach(x => { if (x[F] && x.paper_id) withFig.set(x.paper_id + '|' + x.question, x[F]); });
+  out.forEach(x => { if (x.figure && !x[F] && withFig.has(x.paper_id + '|' + x.question)) x[F] = withFig.get(x.paper_id + '|' + x.question); });
+  return out.filter(x => !learnShort_(x));
 }
 const learnShort_ = x => { const t = learnWire_(x);
   return !!t && !!LEARN.words[t] && !LEARN.flying.has(t) && String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === ''); };
@@ -84,6 +90,10 @@ const learnComing_ = (items, shown) => { const ix = LEARN.index || {};
     || (shown || []).some(x => LEARN.flying.has(learnWire_(x))); };
 /* THE WORDS OF THE CARDS ON SCREEN: a generated set's from its public file (index.gen), the rest asked of the backend, one kind a call. because: should.now (only the words a person needs now) */
 function learnWords_(shown) {
+  /* a shown part that names a figure held by another part of its question asks for that part's words too (learnRows_ lends its diagram). because: word:shows */
+  const fig = r => r.figure && !/\bdiagram\b/.test(String(r.lib_has || ''));
+  if (shown.some(fig)) { const want = new Set(shown.filter(fig).map(r => r.paper_id + '|' + r.question)), ids = new Set(shown.map(learnWire_));
+    shown = shown.concat(learnRows_().filter(r => /\bdiagram\b/.test(String(r.lib_has || '')) && want.has(r.paper_id + '|' + r.question) && !ids.has(learnWire_(r)))); }
   const ix = LEARN.index || {}, need = shown.filter(x => String(x.lib_has || '').trim() && learnWire_(x) && !LEARN.words[learnWire_(x)] && !LEARN.flying.has(learnWire_(x)));
   /* A FETCH THAT FAILED SAYS NOTHING ABOUT THE WORDS (CI flakes, "no question of Economics opens"; a phone on a bad network): its rows are
      not marked as having come back empty (learnShort_ would hide them for the visit); they are asked again at the next paint. because: should.now */
@@ -237,31 +247,27 @@ function learnHabit_(x) {
 }
 /* A CARD'S ANSWER KEY: a question's wire id, else its habit occurrence's. because: word:derive (least work: a copy is work that helps nobody) */
 const learnKeyOf_ = x => learnWire_(x) || (learnHabit_(x) || {}).t || '';
-/* A NUMBER ANSWER IS TYPED ON THE NUMBER KEYS (owner, 4 Dec): a question whose key is a number opens the phone's decimal keypad; and a Maths
-   question has the signs a keyboard lacks (√ π ² ⁄ × ÷) as pills above its box, each put in where the cursor is (shell.js DO_ ins). The
-   one helper the card calls. because: should.now (fewest steps) */
-const LEARN_SIGNS_ = ['\u221a', '\u03c0', '\u00b2', '\u2044', '\u00d7', '\u00f7'];
-function learnMathsAid_(x, t) {
+/* A NUMBER ANSWER IS TYPED ON THE NUMBER KEYS (owner, 4 Dec): a question whose key is a number opens the phone's decimal keypad. No sign
+   pills and no clear pill (owner, 5 Dec): the learner's own keyboard types and clears. because: should.now (fewest steps) */
+function learnMathsAid_(x) {
   const A = learnAsk_(x), k = A && x[A.key] != null ? markBare_(String(x[A.key]).replace(/<[^>]*>/g, ' ')) : '';
-  const keys = /math/i.test(String(x.subject || '')) ? pill_('row', { html: LEARN_SIGNS_.map(s => pill_('choice', { do: 'ins', data: { k: t, s }, text: s })) }) : '';
-  return { keys, attrs: /^[-+]?\d[\d,]*(\.\d+)?$/.test(k) ? { inputmode: 'decimal' } : {} };
+  return { attrs: /^[-+]?\d[\d,]*(\.\d+)?$/.test(k) ? { inputmode: 'decimal' } : {} };
 }
 /* THE ANSWER PART OF A CARD, ONE MOULD FOR EVERY QUESTION (owner, 1 Dec): a typing box and a drawing surface, then what was given and whether it holds. because: should.grow */
 function learnAnswerPart_(x) {
   if (tickListed_(x)) return ''; /* A LIST'S ITEM IS SAID, NOT ANSWERED (owner, 3 Dec): its circle (tickListPart_) is the person's I did it; no typing box, no drawing surface. because: persons */
   const act = itemAct_(x), A = act === 'answer' && learnAsk_(x), H = act === 'tick' && learnHabit_(x), t = H ? H.t : learnWire_(x); /* the core item's action, worked out. because: should.once */
   if ((!A && !H) || !t) return '';
-  const aid = A ? learnMathsAid_(x, t) : { keys: '', attrs: {} };
+  const aid = A ? learnMathsAid_(x) : { attrs: {} };
   const box = long => pill_('line', { html: pill_(long ? 'long-box' : 'box', { attrs: aid.attrs, data: { k: t }, label: { w: 'answer-place' }, hint: { w: 'your-answer' } }) }),
-    clear = () => pill_('line', { html: itemPill_(x, t, { do: 'answer-clear', text: { w: 'clear' } }) }),
     given = tr => [tr.typed ? pill_('line', { text: tr.typed }) : '', tr.ink ? learnPad_(x, t, tr.ink) : '']; /* the pills. because: site.form */
   if (H) { const tr = LEARN.tried[t]; /* because: persons (a person does some things again and again) */
-    return pill_('answer', { join: '', html: [pill_('line', { text: H.q })].concat(!tr ? [box(false), learnPad_(x, t), clear()] : given(tr)) }); }
+    return pill_('answer', { join: '', html: [pill_('line', { text: H.q })].concat(!tr ? [box(false), learnPad_(x, t)] : given(tr)) }); }
   /* ANSWERABLE ONLY WHOLE: a record whose words (`lib_has`: its text, its figure) are not all in hand is not yet asked. because: word:shows (a false thing shown makes a person know less) */
   if (String(x.lib_has || '').split(/\s+/).filter(Boolean).some(f => x[f] == null || x[f] === '')) return '';
   const tr = LEARN.tried[t];
   const P = learnForm_(x).pad || {}, pad = !!learnDrawKey_(x) || (P.is || []).indexOf(String(x[P.field] || '')) !== -1; /* the drawing surface only where the answer is drawn (kinds.json question answer.form.pad). because: should.now */
-  if (!tr) return pill_('answer', { join: '', html: [pad ? learnPad_(x, t) : '', aid.keys, box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */, clear()] }); /* the figure drawn on first, as the paper has it (form) */ /* Clear under the answer; no pill sends it (learnSend_). because: should.grow+site.form */
+  if (!tr) return pill_('answer', { join: '', html: [pad ? learnPad_(x, t) : '', box(true) /* ONE ANSWER LENGTH (owner, 4 Dec): every answer the one typed pill, growing by whole lines. because: site.form */] }); /* the figure drawn on first, as the paper has it (form) */
   const ok = learnMarkOf_(x, tr.given, tr.ok == null ? 'sent' : tr.ok ? 'right' : 'wrong');
   return pill_('answer', { join: '', html: given(tr).concat(pill_('row', { data: { toggles: true }, html: [itemPill_(x, t, { on: learnFull_(x, tr, ok), text: learnGotSay_(x, tr, ok) })] })) })
     + (x[A.key] == null ? '' : pill_('key', { html: learnHtml_(x[A.key]) + learnAlso_(x, A) })); /* the key shown once answered, with the other forms it accepts said, never a marking rule. because: should.grow */ /* the key shown once answered. because: should.grow */
