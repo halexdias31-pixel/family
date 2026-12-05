@@ -355,10 +355,6 @@ const DO_ = {
   tick: el => itemTick_(el.dataset.k),
   'dk-item': el => tickItem_(el.dataset.k),
   'item-set': itemSetPerson_,
-  /* a sign put in the answer where the cursor is (learn.js learnMathsAid_); nothing else moves. because: should.now */
-  ins: el => { const b = [...document.querySelectorAll('.ans-box')].find(n => n.dataset.k === el.dataset.k); if (!b) return; const s = el.dataset.s, i = b.selectionStart == null ? b.value.length : b.selectionStart, j = b.selectionEnd == null ? i : b.selectionEnd;
-    b.value = b.value.slice(0, i) + s + b.value.slice(j); b.focus(); try { b.setSelectionRange(i + s.length, i + s.length); } catch (e) { /* a box with no cursor */ } },
-  'answer-clear': el => { delete LEARN.strokes[el.dataset.k]; paint(); },
 };
 document.addEventListener('click', e => { const el = e.target.closest && !e.target.closest('[data-was]') && e.target.closest('[data-do]'); if (el && DO_[el.dataset.do]) { ADDR_TAP_ = true; STORE.said = null; /* ONE REPLY PER ACTION: the last one goes on the next tap. because: site.form */ if (el.dataset.do !== 'retry') SAVE.again = null; if (el.dataset.do !== 'undo') SAVE.undo = null; asked_(() => DO_[el.dataset.do](el)); } });
 /* THE PATH IS THE ADDRESS (site.form, owner 4 Dec: one address per thing): the pills chosen, after the site's pill, are the page's address;

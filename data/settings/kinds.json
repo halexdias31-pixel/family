@@ -1335,7 +1335,17 @@
       }
      ]
     }
-   ]
+   ],
+   "header": {
+    "say": "THE DOCKET'S STORED HEADER ROW (backend/store-docket.gs docketHeadOf_, refactor round 1): one things row of kind `docket` per person, id their person_id, no thing shape (every field in `fields`): person_id, and either `cell` (the Docket cell with each list's items as their count {\"~n\": n}; the items are task rows, id docket-…) or `raw` (a cell that is not a Docket, kept as it was).",
+    "in": "things",
+    "id": "person_id",
+    "fields": [
+     "person_id",
+     "cell",
+     "raw"
+    ]
+   }
   },
   "insert": {
    "is": "thing",
@@ -2962,78 +2972,6 @@
     },
     "because": "should+persons"
    },
-   "thing": {
-    "words": "name"
-   }
-  },
-  "project": {
-   "is": "thing",
-   "verbs": {
-    "save": {
-     "roles": [
-      "admin"
-     ]
-    },
-    "delete": {
-     "roles": []
-    }
-   },
-   "tier": "core",
-   "cardFields": {
-    "notes": "drawn from its spec (cardKind_, master template)",
-    "icon": "spark"
-   },
-   "source": "data/projects.json + data-private + Ledger lib_projects",
-   "loader": "js/library.js libProject_",
-   "sheet": {
-    "tab": "lib_projects",
-    "columns": [
-     "project_id",
-     "subject",
-     "level",
-     "exam_board",
-     "project_type"
-    ],
-    "id": "id",
-    "blob": true
-   },
-   "find": {
-    "label": "projects",
-    "facets": [
-     "forLabel",
-     "kindLabel",
-     "kindOwn",
-     "documentType",
-     "subject",
-     "level",
-     "topic",
-     "examBoard"
-    ]
-   },
-   "shape": "Card",
-   "bodyAs": "reference",
-   "card": {
-    "look": "prac proj lib-c kc-facts",
-    "id": [
-     "id",
-     "project_id"
-    ],
-    "tags": [
-     "subject",
-     "level",
-     "board",
-     "exam_board",
-     "documentType",
-     "project_type"
-    ],
-    "lines": true,
-    "parts": [
-     "project"
-    ]
-   },
-   "audience": [
-    "anyone"
-   ],
    "thing": {
     "words": "name"
    }
