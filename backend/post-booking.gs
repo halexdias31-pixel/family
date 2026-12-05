@@ -221,7 +221,7 @@ function postLessonPaid_(body, action, began) {
    ('<start>=<start>=<out>><in>'); the payer (a parent of both) or the owner. The price is not changed (a swap is the same lesson). */
 
 /* --- WHO CAME TO ONE SESSION, AND FOR HOW LONG (owner, 30 Nov: a varying lesson): `came` 'P1:60,P2:0' (minutes each; blank puts back the
-   default, everyone for the whole lesson), only its possible learners; the payer, the tutor or the owner. Price and pay follow (lessonSessionPure_). */
+   default, everyone for the whole lesson), only its possible learners; the payer, the tutor or the owner. Price and pay follow (lessonOncePure_). */
 /* ONE RECORD OF WHAT A PERSON CHOSE ON A LESSON (owner, 4 Dec: a cancel or an end is a record its set sees): an events_log row
    { at, who, kind, what, item things:<id>, data }, one more, never in place of one. because: site.holds */
 /* --- ONE LESSON CANCELLED, IN ONE TAP (owner, 4 Dec): the occurrence at `date` joins the lesson's `exdate`; tapping it again (its pill filled)

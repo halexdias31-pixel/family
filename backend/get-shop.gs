@@ -28,7 +28,7 @@ function getJobs_(meAskedName, viewerIsAdmin, vis, cfg, placesTab, jobsTab, payl
     const caps = [capacityFor('person', confirmedTutor && confirmedTutor.name),
                   capacityFor('venue', j.venue), N(j.max_students)].filter(x => x > 0);
     const maxKids = caps.length ? Math.min.apply(null, caps) : 4;
-    const dates = sessionDatesOf(j);
+    const dates = lessonDatesOf(j);
 
     /* ---------- WHAT A STRANGER MAY SEE OF SOMEBODY ELSE'S BOOKING § */
     /* AGAINST THE NAME THE TOKEN RESOLVED TO. `?name=` here bought the whole of a booking — every

@@ -1,6 +1,6 @@
 /* @family. — core-price.js THE ONE PRICE (owner, 17 Nov): every sum a price is made of, for the site and the server alike. */
 /* tools/cards-gen.js no longer copies it (unification 2): backend/files.json names this file, so Apps Script runs it as it stands (booking.gs priceCore_). */
-/* Pure: it reads DATA, `num`, `norm`, `askProps_`, `spaceFor` and `computeSessionDates`, and the server hands it its own of each. */
+/* Pure: it reads DATA, `num`, `norm`, `askProps_`, `spaceFor` and `computeLessonDates`, and the server hands it its own of each. */
 
 /* R is the hourly rate, and it is the tutor's own. § */
 /* NO PREFERENCE IS THE CHEAPEST TUTOR WHO COULD TAKE IT (owner, 28 Nov; `openTutors_`): no site-wide open rate. */
@@ -313,13 +313,13 @@ function priceDates_(spec, q) {
     .map(r => r.dayName || DAY_FROM_PREFIX[r.day] || '')
     .filter(Boolean))];
   /* ---------- ONE WINDOW PER TERM, NOT ONE ACROSS ALL OF THEM § */
-  /* ONE WINDOW (owner, 28 Nov): the booking's start date to its end date; `computeSessionDates` skips the holidays. */
+  /* ONE WINDOW (owner, 28 Nov): the booking's start date to its end date; `computeLessonDates` skips the holidays. */
   const windows = [{ startDate: q.startDate, lastSun: q.lastSun }];
   const seenDay = {};
   /* THE DATES THE BOOKING CARRIES (`spec.sessionDates`), when given: the server prices those, not a window it would work out again. */
   const sessionDates = spec.sessionDates ? spec.sessionDates.slice() : bookedDays
     .map(d => windows
-      .map(w => computeSessionDates(d, w.lastSun || w.endDate, w.startDate))
+      .map(w => computeLessonDates(d, w.lastSun || w.endDate, w.startDate))
       .reduce((all, list) => all.concat(list), []))
     .reduce((all, list) => all.concat(list), [])
     .filter(dt => { const k = dt.getTime(); if (seenDay[k]) return false; seenDay[k] = 1; return true; })

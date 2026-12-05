@@ -496,8 +496,8 @@ const AGE_FIELDS = PERSON_GROUPS.ages;
 const AGE_OPTIONS = PERSON_GROUPS.ageOptions;
 
 /* ---------- HOW LONG A SESSION WITH THEM IS, SHORTEST TO LONGEST — WRITABLE SINCE docs/history/330 § */
-const SESSION_FIELDS = PERSON_GROUPS.session;
-const SESSION_OPTIONS = PERSON_GROUPS.sessionOptions;
+const LESSON_FIELDS = PERSON_GROUPS.session;
+const LESSON_OPTIONS = PERSON_GROUPS.sessionOptions;
 
 /* ---------- WHAT A TUTOR/CLIENT MAY EDIT: kinds/person.json `pages` (tutor, client, student), each `@name` a group there or one computed here. because: word:derive (least work: a copy is work that helps nobody) */
 const PAGE_PARTS_ = () => ({ photos: PHOTO_FIELDS, quals: QUAL_FIELDS, jobs: JOB_FIELDS, manager: [MANAGER_FIELD],
@@ -522,7 +522,7 @@ const FIELD_OPTIONS = {
 };
 /* ---------- AND THE LISTS THE CODE OWNS, sent in the same `validations` shape § */
 const FIELD_FIXED = { age_min: AGE_OPTIONS, age_max: AGE_OPTIONS,
-                      min_hours: SESSION_OPTIONS, max_hours: SESSION_OPTIONS,
+                      min_hours: LESSON_OPTIONS, max_hours: LESSON_OPTIONS,
                       get travel_mode() { return travelModeField_().options; } }; // because: word:derive (least work: a copy is work that helps nobody)
 /* `RESOURCE_OPTIONS` WAS AN ALIAS FOR `FIELD_OPTIONS`, kept because the resource form read it under that name. § */
 
