@@ -9,9 +9,9 @@ const MIGRATIONS = [
     what: 'a food row Water (group Water, any style) added to things, and the owner\'s "Glass of water" task removed from his todo (backup first)',
     change: () => foodWaterJob_() },
   /* THE OWNER'S DOCKET TIDY (owner, 5 Dec): Bible plan from 4 Dec, Minoxidil, Laundry and Shopping in the cycle, the approved deletes, Lego
-     circuit, two renames, two tool ideas; only his todo cell (backup first). Titles matched on their first line (-b: the first run stopped on multi-line titles; -c adds the Catechumen class, alone if the rest is in place). */
-  { id: 'owner-tidy-5dec-c', proof: () => proofOwnerTidy_(), backups: ['backup_owner_tidy_5dec_c'], retry: true,
-    what: "the owner's todo: the Bible plan from 2026-12-04, Minox named Minoxidil, Laundry and Shopping every part of the day with no time, the approved deletes, Lego circuit added, Reply to Danny to meet up, Brazil flights for April, two tool ideas in Tools, Catechumen class weekly on Tuesdays 19:30 (backup first)",
+     circuit, two renames, two tool ideas; only his todo cell (backup first). Titles matched on their first line (-b: the first run stopped on multi-line titles; -c adds the Catechumen class, alone if the rest is in place; -d deletes the reply task instead of renaming it, renamed or not). */
+  { id: 'owner-tidy-5dec-d', proof: () => proofOwnerTidy_(), backups: ['backup_owner_tidy_5dec_d'], retry: true,
+    what: "the owner's todo: the Bible plan from 2026-12-04, Minox named Minoxidil, Laundry and Shopping every part of the day with no time, the approved deletes, Lego circuit added, the reply task deleted, Brazil flights for April, two tool ideas in Tools, Catechumen class weekly on Tuesdays 19:30, the two tyre checks deleted, a one-off to tell that the tyres are pumped, Tool: send past papers by post (backup first)",
     change: () => ownerTidyJob_() },
   /* THE READING TASK'S NAME (owner, 5 Dec): the one "Read 5 minutes" task in his todo named in full; nothing else touched (backup first). */
   { id: 'read-title-5dec', proof: () => proofReadTitle_(), backups: ['backup_read_title_5dec'], retry: true,
