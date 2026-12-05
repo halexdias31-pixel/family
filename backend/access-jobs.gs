@@ -1,5 +1,10 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* ONE HOME PER SETTING (refactor round 1 b, 6 Dec): the school calendar lives only in settings.json; the holiday_starts and any exam_*_start
+     config rows, read by no code, go (backup first). Nothing priced is touched. */
+  { id: 'one-home-6dec', proof: () => proofOneHome_(), backups: ['backup_one_home_6dec'], retry: true,
+    what: 'the holiday_starts and exam_*_start config rows removed (no code reads them; the school calendar is settings.json\'s) (backup first)',
+    change: () => oneHomeJob_() },
   /* THE DOCKET AS ROWS (owner, 5 Dec; refactor S3): every person's todo cell copied into task rows and one docket header row (store-docket.gs),
      proven to rebuild each cell; the cells kept. Once proven, the rows are the Docket (backup first). */
   /* PRAYERS ARE A WORK (refactor round 1, 5 Dec): each Docket prayer keeps its name and points at its chapter of data/texts "Prayers"; the
