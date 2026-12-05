@@ -78,7 +78,7 @@ function ownerTidyPure_(got) {
   ren.forEach(([a, b]) => { a.x.title = ownerTidyRetitle_(a.x.title, b); });
   cyc.forEach(a => { delete a.x.time; delete a.x.repeat; delete a.x.rrule; a.x.every = 1; });
   drop.forEach(a => { const i = a.L.items.indexOf(a.x); if (i !== -1) a.L.items.splice(i, 1); });
-  /* THE TOOLS ARE THE "Tool: " TASKS (the Docket is one list, post-account.gs todoOneList_; there is no other set): the idea renamed in place, the new one added. */
+  /* THE TOOLS ARE THE "Tool: " TASKS (the Docket is one list, post-account.gs taskOneList_; there is no other set): the idea renamed in place, the new one added. */
   mv.x.title = ownerTidyRetitle_(mv.x.title, OWNER_TIDY_TOOL_MOVE_[1]);
   const dk = mv.L;
   if (!find(OWNER_TIDY_TOOL_NEW_).length) dk.items.push({ title: OWNER_TIDY_TOOL_NEW_ });
