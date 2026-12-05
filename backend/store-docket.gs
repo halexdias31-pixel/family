@@ -77,8 +77,19 @@ const docketImg_ = () => storeImg_(TAB.things, ['task', DOCKET_KIND]);
 function docketRead_(t) {
   if (!t || t.docketed || !t.rows || !t.rows.length || !tabSheet_(TAB.things)) return t;
   Object.defineProperty(t, 'docketed', { value: true, enumerable: false });
-  const by = docketAll_(docketImg_());
-  t.rows.forEach(r => { const b = by[S(r.person_id)]; if (b && b.head) r.todo = docketCellOf_(b.head.d, b.rows.map(x => x.d)); });
+  /* ONLY ON DEMAND (5 Dec): the things rows are read, once per request, the first time any person's `todo` is asked for, and each */
+  /* person's cell rebuilt once, when theirs is; a page load that never looks at a Docket never reads them. Set, it holds what was set. */
+  let by = null;
+  const all = () => by || (by = docketAll_(docketImg_()));
+  const lazy = t.rows.length && t.rows.every(r => Object.prototype.hasOwnProperty.call(r, 'todo'));
+  t.rows.forEach(r => {
+    const make = () => { const b = all()[S(r.person_id)]; return b && b.head ? docketCellOf_(b.head.d, b.rows.map(x => x.d)) : undefined; };
+    if (!lazy) { const v = make(); if (v !== undefined) r.todo = v; return; }
+    let v = r.todo, done = false;
+    Object.defineProperty(r, 'todo', { enumerable: true, configurable: true,
+      get: () => { if (!done) { done = true; const m = make(); if (m !== undefined) v = m; } return v; },
+      set: x => { done = true; v = x; } });
+  });
   return t;
 }
 /* THE ONE WRITE: a person's `todo` as their rows. An unchanged item keeps its row (its order set if it moved); a changed one is set in
