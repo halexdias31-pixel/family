@@ -65,7 +65,7 @@ function lessonShape_(me, body, it, opts) {
   if (varies && ours) {
     const each = group.map((g, i) => (i ? lessonPrice_(pb, tutor, dates, minutes, i + 1) : price));
     if (each.some(x => !x)) return { error: text_('msg-that-lesson-could-not-be-priced') };
-    seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {} }, money = { seatPence: each.map(x => x.perLessonPence), seatPayPence: each.map(x => Math.round(x.tutorPayPence / dates.length)) };
+    seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {} }, money = seatPence_(each, dates.length);
     price = each[each.length - 1];
   } else if (varies) seat = { varies: true, came: it.came && typeof it.came === 'object' ? it.came : {} };
   const ex = (Array.isArray(it.exdate) ? it.exdate : []).filter((d, i, a) => a.indexOf(d) === i);

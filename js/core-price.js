@@ -169,6 +169,16 @@ function bookShares_(L) {
   return { pays, tutor, fees, managers, admin: money_(pays - tutor - fees - up) };
 }
 
+/* A PRICE IN PENCE, SPLIT BY ITS LESSONS (refactor S4a): the one place pounds become pence and a price is shared out over lessons, for the
+   backend's lessons (post-booking.gs lessonPrice_, lessonMoneyOf_, post-booking-shape.gs, booking.gs). `shares` is serverPrice_'s { price, tutorPay }. */
+const lessonShare_ = (pence, lessons) => (lessons ? Math.round((Number(pence) || 0) / lessons) : 0);
+function lessonPence_(shares, lessons) {
+  const total = Math.round((Number(shares.price) || 0) * 100);
+  return { totalPence: total, perLessonPence: Math.round(total / lessons), tutorPayPence: Math.round((Number(shares.tutorPay) || 0) * 100) };
+}
+/* A LESSON PRICED FOR 1, 2, … LEARNERS (`each`, lessonPence_ each): what one lesson costs and pays for each count. */
+const seatPence_ = (each, lessons) => ({ seatPence: each.map(x => x.perLessonPence), seatPayPence: each.map(x => lessonShare_(x.tutorPayPence, lessons)) });
+
 /* THE RUNNING RATE JUST BEFORE A ROW (the breakdown's `of`): `runningAfter` the row above it, so the card and the price round alike. */
 function rateBase(L, key) {
   const at = RATE_KEYS_.indexOf(key);
