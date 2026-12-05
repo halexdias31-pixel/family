@@ -82,8 +82,32 @@ const pick = (pg, t) => pg.evaluate(t => { const b = [...document.querySelectorA
   }
   bad.push(...mk.errors.map(e => 'create/change PIN, page error: ' + e));
   await mk.close();
+  /* A SIGNED-IN OPEN IS NEVER ONLY EMPTY CARDS (owner, 5 Dec: 6-10 s of shapes on his phone). The backend stalled: with this person's last
+     payload kept (store.js dataKeep_), their screen is drawn from it at once; with none, today's date stands before the shapes. A child's is never kept. */
+  const realCard = () => [...document.querySelectorAll('#s-stuff article, #s-stuff .card')].some(a => !a.hasAttribute('aria-busy') && a.textContent.trim());
+  const ad = await SB.open({ as: 'admin' });
+  const keptCopy = await ad.evaluate(() => localStorage.getItem('familyData'));
+  await ad.close();
+  if (!keptCopy) bad.push('kept payload: a signed-in adult\'s payload was not kept for the next open');
+  else {
+    const fast = await SB.open({ as: 'admin', stall: true, seed: { familyData: keptCopy }, ready: false, settle: 3000 });
+    const got = await fast.evaluate(() => ({ keys: Object.keys(DATA || {}).length, busy: document.querySelectorAll('#s-stuff [aria-busy="true"]').length, t: document.getElementById('s-stuff').textContent.trim().slice(0, 120) }));
+    if (!got.keys || got.busy || !got.t) bad.push('kept payload: with the backend stalled, the kept copy was not drawn at once: ' + JSON.stringify(got));
+    bad.push(...fast.errors.map(e => 'kept payload, page error: ' + e)); await fast.close();
+  }
+  /* A FAILED LOAD IS SAID (owner, 5 Dec): the backend's error is drawn with Sign in again, and told once to the log (clientError). */
+  const told = [];
+  const bad1 = await SB.open({ as: 'admin', ready: false, settle: 3000, answer: q => (q.action === 'clientError' ? (told.push(q), { success: true }) : !q.action ? { error: 'boom-test' } : null) });
+  const fail = await bad1.evaluate(() => ({ t: document.getElementById('s-stuff').textContent, again: !!document.querySelector('#s-stuff [data-do="signout"]'), busy: document.querySelectorAll('#s-stuff [aria-busy="true"]').length }));
+  if (!/boom-test/.test(fail.t) || !fail.again || fail.busy) bad.push('failed load: the error and Sign in again were not drawn: ' + JSON.stringify(fail).slice(0, 200));
+  if (told.length !== 1 || !/boom-test/.test(told[0].what || '')) bad.push('failed load: not told to the log once (clientError): ' + told.length);
+  await bad1.close();
+  const cold = await SB.open({ as: 'admin', stall: true, ready: false, settle: 1500 });
+  if (!(await cold.evaluate(realCard))) bad.push('first open: signed in with nothing kept and the backend stalled, only empty card shapes were drawn');
+  await cold.close();
   /* THE SIGNED-IN DOCKET (fixture child P-E1, her one task "Pack the kit bag"). */
   const kid = await SB.open({ as: 'child', ready: () => !!document.querySelector('#s-stuff [data-do="filter"]'), timeout: 60000 });
+  if (await kid.evaluate(() => localStorage.getItem('familyData'))) bad.push('kept payload: a child\'s payload was kept (no copy is kept for one who may not see prices)');
   const task = 'Pack the kit bag', tickOf = t => kid.evaluate(t => { const b = [...document.querySelectorAll('#s-stuff .card [data-do="tick"]')].find(b => (b.closest('.card').querySelector('.item') || {}).textContent === t); /* the one card's circle is its tick (item 20) */
     return b ? b.getAttribute('aria-pressed') + '/' + b.dataset.item : ''; }, t);
   if (!(await pick(kid, 'Docket'))) bad.push('signed in: no Docket choice');
