@@ -25,6 +25,10 @@ const MIGRATIONS = [
     retry: true,
     what: "every alert kept before 4 Dec made a task of the same id in its person's notices list, so a notice is a shared task in their list (alert rows kept; backup_notices_tasks_4dec first)",
     change: noticesTasksJob_ },
+  /* THE AMOUNTS OFF THE AGREEMENTS (owner, 5 Dec): stored amounts the formula makes now taken off; differing ones left and named. */
+  { id: 'agreement-money-5dec', proof: () => proofAgreementMoney_(), backups: ['backup_agreement_money_5dec'], retry: true,
+    what: 'every agreement whose stored amounts the price formula makes now holds who agreed only; one priced differently is left as agreed and named (backup first)',
+    change: () => agreementMoneyJob_() },
   /* THE DAY'S READINGS (owner, 5 Dec): the owner's Bible, Wisdom and Fathers plans made one chapter a day from data/texts, shown all day. */
   { id: 'reading-cycles-5dec', proof: () => proofReadingCycles_(), backups: ['backup_reading_cycles_5dec'], retry: true,
     what: "the owner's Bible, Wisdom and Fathers plans made the day's chapter of each cycle from data/texts (Fathers in order of writing), read in every part of the day (backup first)",
