@@ -6,17 +6,7 @@
    (moneyBarred_ → kidPricesOff_, itemHidden_, agreementSet_). Each break is planted and must be caught. because: keeper+persons */
 'use strict';
 let B;
-/* every person shape: [what, row, payer?, adult?] */
-const PEOPLE = [
-  ['own email, said child, no birth date', { person_id: 'P1', role: 'person', email: 'a@x.invalid', said_child: 'yes' }, false, false],
-  ['own email, nothing said, no birth date', { person_id: 'P2', role: 'person', email: 'b@x.invalid' }, false, false],
-  ['a grown-up named', { person_id: 'P3', role: 'person', parent_email: 'g@x.invalid' }, false, false],
-  ['born under age', { person_id: 'P4', role: 'person', email: 'c@x.invalid', date_of_birth: '2015-01-01' }, false, false],
-  ['said child, then payer', { person_id: 'P5', role: 'person', email: 'd@x.invalid', said_child: 'yes' }, true, false],
-  ['born 18+', { person_id: 'P6', role: 'person', email: 'e@x.invalid', date_of_birth: '1980-01-01' }, false, true],
-  ['said child, born 18+', { person_id: 'P7', role: 'person', email: 'f@x.invalid', said_child: 'yes', date_of_birth: '1980-01-01' }, false, true],
-  ['a payer', { person_id: 'P8', role: 'person', email: 'h@x.invalid' }, true, true],
-  ['a carer of a child, not yet paying', { person_id: 'P9', role: 'person', email: 'i@x.invalid' }, false, true]];
+const { PEOPLE } = require('../fixtures/made-up.js');
 function faults(text, plant) {
   B = B || require('../lib/backend-vm.js').load();
   const out = [], proven = plant && plant.proven || B.$('provenAdultPure_');
