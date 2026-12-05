@@ -42,6 +42,7 @@ function migrate_(job) {
   if (add.length) bk.getRange(bk.getLastRow() + 1, 1, add.length, H.length).setValues(add);
   const now = held();
   if (!lines.every(v => now.indexOf(keyOf(v)) !== -1)) throw new Error('the backup did not read back - nothing changed'); // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
+  if (list.some(x => x.drop && x.t.moved && !(x.row._item && x.row._item._row > 1))) throw new Error('a moved row has no store row - nothing changed'); // because: should.safe
   const cap = MIGRATE_CAP_(), left = [];
   list.forEach(x => (x.f || []).forEach(k => { if (cap[k] && S(x.set[k]).length > cap[k]) throw new Error('a ' + k + ' cell would be over ' + cap[k] + ' characters - nothing was saved'); })); // because: persons (the keeper reads what the job did; sheet rows count from the header, 1)
   /* THE WRITE, under the lock. */
@@ -56,7 +57,7 @@ function migrate_(job) {
     });
     const drops = list.filter(x => x.drop);
     drops.forEach(x => recordWrite_({ tab: x.p.tab, headers: x.t.headers }, x.row, 'delete', []));
-    const at = drops.map(x => x.row._row).sort((a, b) => b - a); /* bottom row first, so the rows above keep their numbers because: persons (the keeper reads what the job did; sheet rows count from the header, 1) */
+    const at = drops.map(x => (x.t.moved ? x.row._item._row : x.row._row)).sort((a, b) => b - a); /* A MOVED TAB'S ROW lives in things at its item's own row, never at its old-tab number. because: should.safe */ /* bottom row first, so the rows above keep their numbers because: persons (the keeper reads what the job did; sheet rows count from the header, 1) */
     for (let i = 0; i < at.length;) { let j = i; while (j + 1 < at.length && at[j + 1] === at[j] - 1) j++; drops[0].t.sheet.deleteRows(at[j], j - i + 1); i = j + 1; }
   }, { block: true, wait: 30000 });
   POST_WROTE = true;

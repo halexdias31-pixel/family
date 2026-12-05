@@ -2,7 +2,7 @@
 const MIGRATIONS = [
   /* ONE PRICE FORMULA (owner, 5 Dec): the old formula_per_hour, formula_tutor, formula_profit, w, B, c, b and a config rows gone (backup first);
      setup's seed writes the new wording and P (constants.gs CONFIG_DEFAULTS). Nothing priced or invoiced is touched. */
-  { id: 'price-formula-5dec', proof: () => priceFormulaOld_().join(', '), backups: ['backup_price_formula_5dec'], retry: true,
+  { id: 'price-formula-5dec', proof: () => proofPriceFormula_(), backups: ['backup_price_formula_5dec'], retry: true,
     what: 'the old price formula rows (formula_per_hour, formula_tutor, formula_profit, w, B, c, b, a) removed from config, the new wording and P seeded',
     change: () => ({ tab: TAB.config, from: t => t.rows.filter(r => PRICE_OLD_KEYS_.indexOf(S(r.key).trim()) !== -1), to: () => null,
       said: l => l.length + ' old formula row(s) removed' }) },

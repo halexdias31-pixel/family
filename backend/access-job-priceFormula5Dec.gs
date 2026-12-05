@@ -1,6 +1,14 @@
 /* ONE PRICE FORMULA (owner, 5 Dec): the config rows the old formula used, said once here; the job (backend/access-jobs.gs price-formula-5dec)
    removes them through migrate_ (backup first). because: should.once */
 const PRICE_OLD_KEYS_ = ['formula_per_hour', 'formula_tutor', 'formula_profit', 'w', 'B', 'c', 'b', 'a'];
+/* ITS PROOF: the five old letters gone, and each formula_* row holds the wording CONFIG_DEFAULTS seeds (seeded on purpose). because: should.once */
+const PRICE_GONE_KEYS_ = ['w', 'B', 'c', 'b', 'a'];
+function proofPriceFormula_() {
+  const rows = read(TAB.config).rows, key = r => S(r.key).trim();
+  const left = rows.filter(r => PRICE_GONE_KEYS_.indexOf(key(r)) !== -1).map(key);
+  const off = CONFIG_DEFAULTS.filter(d => /^formula_/.test(d[0])).filter(d => !rows.some(r => key(r) === d[0] && S(r.what_it_does) === S(d[2]))).map(d => d[0] + ' wording');
+  return left.concat(off).join(', ');
+}
 function priceFormulaOld_() { return read(TAB.config).rows.map(r => S(r.key).trim()).filter(k => PRICE_OLD_KEYS_.indexOf(k) !== -1); }
 /* THE OWNER'S FACTS FOR P003 (5 Dec): rate 15, one seat only, no discount; with them Lucca's 2-hour lesson is family £30, tutor £30,
    business £0, so the one stored agreement's amounts are set to that (the stored tutorPayPence 1400 was wrong). No amount is worked out
