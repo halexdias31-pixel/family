@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const ROOT = path.join(__dirname, '..');
-const SITE = 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/';
+const SITE = process.env.LIVE_SITE || ('https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/'); /* LIVE_SITE: the same checks against a local server */
 const [sha, stamp] = process.argv.slice(2);
 const wait = ms => new Promise(o => setTimeout(o, ms));
 const get = f => fetch(SITE + f + '?_=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => t.trim()).catch(() => '');
@@ -48,6 +48,8 @@ async function signIn(w) {
   await wait(3000);
   return '';
 }
+/* SOMETHING UNDER THE PATH: a part of the screen besides the path's own row. */
+const under = w => [...w.document.querySelectorAll('#s-stuff > *')].slice(1).some(e => e.textContent.trim() || e.querySelector('input, svg, img'));
 async function walk(path, signed) {
   const errors = [], vc = new VirtualConsole(); let first = null;
   vc.on('jsdomError', e => errors.push(String((e && e.message) || e)));
@@ -65,7 +67,14 @@ async function walk(path, signed) {
     for (let i = 0; i < 40 && !b; i++) { b = [...w.document.querySelectorAll('#s-stuff [data-do], #topbar [data-do]')].find(x => x.textContent.trim() === t); if (!b) await wait(500); }
     if (!b) { missed.push('no "' + t + '" to tap' + at); break; }
     b.click(); await wait(2500);
+    if (!under(w)) missed.push('an empty body after tapping "' + t + '"' + at);
   }
+  /* NO EMPTY BODY AFTER ANY PATH CHANGE (owner, 5 Dec): each path pill taken off in turn, from the end, still leaves something drawn under the path. */
+  for (let i = 0; i < 8; i++) { const ps = [...w.document.querySelectorAll('#s-stuff > p.chips:first-child [data-do="unfilter"]')]; if (!ps.length) break;
+    ps[ps.length - 1].click(); await wait(2500); if (!under(w)) { missed.push('an empty body after taking a path pill off' + at); break; } }
+  /* EVERY BUTTON SHOWS A HAND (owner, 5 Dec): cursor: pointer on every button and link on the screen. */
+  const hand = [...w.document.querySelectorAll('#s-stuff button, #s-stuff a[href]')].filter(e => w.getComputedStyle(e).cursor !== 'pointer').length;
+  if (hand) missed.push(hand + ' button(s) without a hand cursor' + at);
   /* NO EMPTY PILL, EVER (item 42): every pill or button on the screen has words or a label. */
   const bare = [...w.document.querySelectorAll('#topbar .pill:not([hidden]), #s-stuff .pill, #s-stuff button')].filter(e => !e.textContent.trim() && !e.getAttribute('aria-label') && !e.querySelector('input, svg, img')).length;
   /* NO EMPTY CARD (hotfix 5 Dec: every tutor card drew empty): a card with no words, once the screen is in, is a fault. */
@@ -97,7 +106,7 @@ async function coldOpen() {
 }
 (async () => {
   if (!/^[0-9a-f]{7,40}$/.test(sha || '') || !/^[0-9a-f]{6,}$/.test(stamp || '')) { console.error('usage: live-check.js <sha> <stamp>'); process.exit(2); }
-  const bad = [await served()].filter(Boolean);
+  const bad = [process.env.LIVE_SITE ? '' : await served()].filter(Boolean);
   /* THE WALKS: signed out, the home and Learn › Maths; signed in as the test account, the Docket, Learn and Learn › Maths (skipped, and said
      so, when the secrets are absent). */
   if (!bad.length) for (const p of [[], ['Guest', 'Learn', 'Maths'], ['Guest', 'Tutoring', 'Tutors']]) bad.push(...await walk(p));

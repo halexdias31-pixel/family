@@ -360,7 +360,7 @@ const makeSet_ = (f, v) => { const k = STUFF.make, K = KINDS_()[k]; if (!K) retu
 /* CHANGE: on a chosen thing a person may change, every field is a pill; tapped, its picks follow; picked, it is written. */
 const changePills_ = x => { const k = x.kind, F = fieldsOf_(k).find(G => G.f === MAKE_.change); MAKE_.at = x;
   return pill_('row', { html: fieldsOf_(k).map(G => pill_('choice', { do: 'change', data: { f: G.f }, on: G.f === MAKE_.change,
-      text: fieldWords_(k, G.f) + ': ' + (x[G.f] == null || x[G.f] === '' ? '\u2014' : fieldSay_(k, G.f, x[G.f])) })) })
+      text: fieldWords_(k, G.f) + ': ' + (x[G.f] == null || x[G.f] === '' ? sayRaw_({ w: 'not-set' }) : fieldSay_(k, G.f, x[G.f])) /* a long dash is said as a comma (sayTidy_): an empty field says so in words */ })) })
     + (F ? pickPart_(k, F, 'change-v') : '') };
 const changeSet_ = (f, v) => { const x = MAKE_.at, K = x && KINDS_()[x.kind]; if (!K) return; const idc = [].concat(K.sheet.id)[0];
   const item = { [idc]: x[idc] || x.id, [f]: v }; x[f] = v; MAKE_.change = ''; writeItem_(x.kind, item); };

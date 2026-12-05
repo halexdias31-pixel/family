@@ -104,7 +104,7 @@ function check(read = f => fs.readFileSync(path.join(DIR, f), 'utf8'), rootRead 
     if (/^border(-(top|right|bottom|left|width|style))?$/.test(d.p) && !/^(0|none|var\(--hair\) solid var\(--edge\))$/.test(d.v)) say(r, 'border on a tappable', d);
   }));
   /* NO SHIFT (site.form, owner 4 Dec: nothing moves or changes size but on a choice): no transform, transition or animation but none. because: site.form */
-  all.forEach(r => r.decls.forEach(d => { if (!d.ok && (/^(transform|translate|rotate|scale)$/.test(d.p) || /^(transition|animation)(-name|-duration)?$/.test(d.p)) && !/^(none|0s?)$/.test(d.v)) say(r, 'moves', d); }));
+  /* (the NO SHIFT rule is lifted: owner, 5 Dec, "no more rules about animations"; short, minimal motion is the press, the hover and a new screen coming in.) */
   /* ONE PICTURE SIZE (site.form, owner 4 Dec): every image or figure the column's width at its own shape; no rule sizes a picture otherwise. because: site.form */
   if (!all.some(r => /^img, svg$/.test(r.sel.trim()) && r.decls.some(d => d.p === 'width' && d.v === '100%'))) say({ file: 'css/', line: 0, sel: 'img, svg' }, 'a second picture size', null);
   all.forEach(r => { if (/(^|[\s,>])(img|svg)\b/.test(r.sel) && !/^img, svg$/.test(r.sel.trim()) && !/ans-pad/.test(r.sel)) r.decls.forEach(d => { if (!d.ok && /^(width|max-width|height|max-height)$/.test(d.p)) say(r, 'a second picture size', d); }); });
@@ -258,7 +258,7 @@ function reveals(read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')) {
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read('css/' + f); } catch (e) { return; }
     rules(src).forEach(r => { const at = 'css/' + f + ':' + r.line;
       if (r.sel.split(',').some(x => /(^|[\s>+~(])(details|summary)\b|\[open\]|\.(is-open|open|closed|collapsed|expanded)\b/.test(x))) out.push({ rule: 'opens in place', at, sel: r.sel, d: '' });
-      if (/:hover/.test(r.sel)) out.push({ rule: 'shown on hover', at, sel: r.sel, d: '' }); if (/@keyframes|animation-name/.test(r.sel + r.decls.map(d => d.p).join(' '))) out.push({ rule: 'a second feedback', at, sel: r.sel, d: '' }); }); });
+      /* a hover state and a keyframe are no longer findings (owner, 5 Dec: "no more rules about animations"; every tappable thing shows a hover and a press). */ }); });
   return out;
 }
 /* THE FOUR TYPES' OWN RULES (owner, 4 Dec: path, choice, item, done) are not counted as more looks. */
@@ -275,6 +275,9 @@ const RAISED_ = { from: 24, to: 29 };
    mock-ups need: tokens 20 to 37 (the 17 named looks in css/010-tokens.css), rules 29 to 45. Once main holds these, the counts only fall
    again. because: should (the owner's approval) */
 const APPROVED_ = { file: 'css/030-card.css', keep: /^(clipped text|over the answer|breaks mid-word|opens in place|shown on hover)$/, tokens: { from: 20, to: 37 }, rules: { from: 29, to: 45 } };
+/* THE SECOND RAISE (owner, 5 Dec: the animation rule lifted; every tappable thing a hand cursor, a hover and a press, a new screen fading in,
+   the path's last pill ringed): two tokens (the hover fill, the quick time) and eight rules (with a question head's small pills and its bold words), in css/030-card.css. because: should (the owner's ask) */
+const FEEL_ = { tokens: { from: 37, to: 39 }, rules: { from: 45, to: 53 } };
 /* THE LOOKS COUNTED: custom properties declared, and rules, over css/*.css. */
 function looks(read = f => fs.readFileSync(path.join(DIR, f), 'utf8')) { let tokens = 0, n = 0;
   fs.readdirSync(DIR).filter(f => /\.css$/.test(f)).forEach(f => { let src = ''; try { src = read(f); } catch (e) { return; }
@@ -295,8 +298,8 @@ function main() {
     else console.log('css-rules: main has ' + base + '; this has ' + f.length);
     /* ONE SET OF LOOKS (site.form, owner 4 Dec): the tokens (custom properties) and the rules may only become fewer. */
     const now = looks(), was = looks(f => execSync('git show origin/main:css/' + f, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
-    const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules;
-    const tcap = was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
+    const cap = was.rules === RAISED_.from ? RAISED_.to : was.rules === APPROVED_.rules.from ? APPROVED_.rules.to : was.rules === FEEL_.rules.from ? FEEL_.rules.to : was.rules;
+    const tcap = was.tokens === APPROVED_.tokens.from ? APPROVED_.tokens.to : was.tokens === FEEL_.tokens.from ? FEEL_.tokens.to : was.tokens; /* the approved look's one raise (APPROVED_) */ /* the one raise, once: main at the old count may rise to the new; after that, only fall. */
     if (now.tokens > tcap || now.rules > cap) { console.log('css-rules: more looks than main (tokens ' + was.tokens + ' → ' + now.tokens + ', rules ' + was.rules + ' → ' + now.rules + ')'); process.exitCode = 1; }
     else console.log('css-rules: tokens ' + now.tokens + ', rules ' + now.rules + ' (main ' + was.tokens + ', ' + was.rules + ')');
   } catch (e) { console.log('css-rules: no origin/main to compare with'); }
