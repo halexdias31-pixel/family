@@ -1,5 +1,10 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* THE VENUE ROWS GONE (owner, 6 Dec, refactor round 1): the venues are the place things (placesTab_); the legacy things rows of kind
+     venue, and any ~moved venue marker, go, each only where its place thing is there (backup first). */
+  { id: 'venues-gone-6dec', proof: () => proofVenuesGone_(), backups: ['backup_venues_gone_6dec'], retry: true,
+    what: 'the legacy venue rows (kind venue) and any ~moved venue marker deleted from things, each only where its place thing is kept; Places reads the same (backup first)',
+    change: () => venuesGoneJob_() },
   /* ONE HOME PER SETTING (refactor round 1 b, 6 Dec): the school calendar lives only in settings.json; the holiday_starts and any exam_*_start
      config rows, read by no code, go (backup first). Nothing priced is touched. */
   { id: 'one-home-6dec', proof: () => proofOneHome_(), backups: ['backup_one_home_6dec'], retry: true,
