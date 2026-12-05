@@ -1,5 +1,9 @@
 /* ---------- THE SHEET CATCHES UP WITH THE CODE, BY ITSELF § */
 const MIGRATIONS = [
+  /* LESSONS END AT THE END OF THE TERM (owner, 5 Dec): each repeating lesson past the end of its term given that day as its end, its booked dates past it dropped (backup first). */
+  { id: 'term-end-5dec', proof: () => proofTermEnd_(), backups: ['backup_term_end_5dec'], retry: true,
+    what: 'every repeating lesson that runs past the end of the school term its next session is in ends on the last day of that term (England: 2026-12-18); its booked dates past it dropped, prices unchanged (backup first)',
+    change: () => termEndJob_() },
   /* TWO SELF ASSESSMENT TASKS (owner, 5 Dec): file and pay due 2027-01-31 23:59; gather income and costs, no date; delete LinkedIn and Facebook accounts, no date; only his todo cell (backup first). */
   { id: 'owner-tax-5dec', proof: () => proofOwnerTax_(), backups: ['backup_owner_tax_5dec'], retry: true,
     what: "the owner's todo given Self Assessment: file 2025/26 tax return and pay (HMRC online) (due 2027-01-31 23:59) and Self Assessment: gather 2025/26 income and costs (Apr 2025–Apr 2026), Delete the LinkedIn account that keeps emailing (uni email) and Delete Facebook account, each no date; titles matched on their first line (backup first)",
