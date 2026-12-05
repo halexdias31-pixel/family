@@ -32,8 +32,10 @@ async function home() {
   w.addEventListener('error', e => errors.push(String((e && e.message) || 'page error')));
   for (let i = 0; i < 40 && !(w.document.getElementById('s-stuff') || {}).innerHTML; i++) await wait(500);
   await wait(3000);
+  /* NO EMPTY PILL, EVER (item 42): every pill or button on the screen has words or a label. */
+  const bare = [...w.document.querySelectorAll('#topbar .pill:not([hidden]), #s-stuff .pill, #s-stuff button')].filter(e => !e.textContent.trim() && !e.getAttribute('aria-label') && !e.querySelector('input, svg, img')).length;
   const s = w.document.getElementById('s-stuff'), trouble = w.document.getElementById('boot-trouble');
-  const out = [].concat(errors.map(e => 'page error: ' + e), first === false ? ['the first paint has an empty body'] : [], !s || !s.innerHTML.trim() ? ['the home screen drew nothing'] : [],
+  const out = [].concat(errors.map(e => 'page error: ' + e), first === false ? ['the first paint has an empty body'] : [], bare ? [bare + ' pill(s) with no words'] : [], !s || !s.innerHTML.trim() ? ['the home screen drew nothing'] : [],
     trouble ? ['the page says: ' + trouble.textContent.trim().slice(0, 200)] : []);
   w.close();
   return out;
